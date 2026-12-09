@@ -59,7 +59,7 @@ def _safe_milestone_dir(base: Path, milestone_id: str) -> Path:
     return target
 
 
-@app.function(volumes={"/data": vol}, cpu=1.0, memory=1024, scaledown_window=120)
+@app.function(volumes={"/data": vol}, cpu=0.5, memory=512, scaledown_window=30)
 @modal.asgi_app()
 def web():
     from fastapi import FastAPI, HTTPException
@@ -70,6 +70,10 @@ def web():
 
     @api.get("/", response_class=HTMLResponse)
     def index() -> str:
+        vol.reload()
+        live_ui = Path("/data/ui.html")
+        if live_ui.exists():
+            return live_ui.read_text(encoding="utf-8")
         return Path("/app/ui.html").read_text(encoding="utf-8")
 
     @api.get("/api/health")

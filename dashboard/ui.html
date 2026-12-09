@@ -1,616 +1,562 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>MUAT Mission Control &amp; Theorem Academy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MUAT — Maximus Powers</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
-  :root {
-    --bg: #0b0e14;
-    --bg-elev: #121722;
-    --bg-card: #161c2a;
-    --bg-hover: #1d2537;
-    --border: #263045;
-    --text: #e6edf7;
-    --muted: #93a1ba;
-    --carbon: #a855f7;
-    --carbon-bg: rgba(168, 85, 247, 0.14);
-    --neon: #06b6d4;
-    --neon-bg: rgba(6, 182, 212, 0.14);
-    --hydrogen: #10b981;
-    --hydrogen-bg: rgba(16, 185, 129, 0.14);
-    --accent: #3b82f6;
-    --success: #22c55e;
-    --warn: #f59e0b;
-    --danger: #ef4444;
-    --radius: 10px;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --sans: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.5;
-  }
-  header {
-    background: var(--bg-elev);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 24px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-  }
-  .topbar {
-    max-width: 1360px;
-    margin: 0 auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .brand-badge {
-    background: linear-gradient(135deg, var(--carbon), var(--neon));
-    color: #fff;
-    font-weight: 800;
-    font-size: 13px;
-    padding: 5px 10px;
-    border-radius: 7px;
-    letter-spacing: 0.04em;
-  }
-  .brand h1 {
-    font-size: 16px;
-    margin: 0;
-    font-weight: 700;
-  }
-  .brand-sub {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .nav-tabs {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .nav-btn {
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 7px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .nav-btn:hover { color: var(--text); background: var(--bg-hover); }
-  .nav-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .pulse-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--success);
-    display: inline-block;
-    box-shadow: 0 0 8px var(--success);
-    margin-right: 5px;
-  }
-  main {
-    max-width: 1360px;
-    margin: 0 auto;
-    padding: 20px 24px 60px;
-  }
-  .hud-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .hud-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 16px;
-  }
-  .hud-label {
-    font-size: 11.5px;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 600;
-  }
-  .hud-val {
-    font-size: 24px;
-    font-weight: 800;
-    font-family: var(--mono);
-    margin-top: 4px;
-  }
-  .hud-sub {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-  .view { display: none; }
-  .view.active { display: block; }
+  @import url("https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono&display=swap");
 
-  .two-col {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --fg: #1c1c1e;
+    --ink: #000;
+    --mute: #6c7078;
+    --hair: #e4e6e9;
+    --line: #cdd1d6;
+    --hot: #2545d3;
+    --mono: "B612 Mono", ui-monospace, Menlo, monospace;
+    --m: 220px;
+    --gut: 44px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, h4, p, ol, ul, dl, dd, blockquote, pre { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  [hidden] { display: none !important; }
+  html { background: var(--bg); }
+  body {
+    font: 15px/1.6 "B612", system-ui, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection { background: var(--ink); color: var(--bg); }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--line);
+  }
+  a:hover { color: var(--ink); text-decoration-color: var(--hot); }
+
+  #pg { padding: 0 clamp(18px, 3.6vw, 60px) 96px; max-width: 1440px; }
+
+  #rail, section {
     display: grid;
-    grid-template-columns: 1.55fr 1fr;
-    gap: 18px;
-    align-items: start;
+    grid-template-columns: var(--m) minmax(0, 1fr);
+    column-gap: var(--gut);
+    padding: 26px 0 46px;
+    background:
+      linear-gradient(var(--hot), var(--hot)) 0 0 / 16px 3px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) 0 0 / var(--m) 3px no-repeat,
+      linear-gradient(var(--line), var(--line)) calc(var(--m) + var(--gut)) 0 / 100% 1px no-repeat;
   }
-  @media (max-width: 980px) {
-    .two-col { grid-template-columns: 1fr; }
-  }
-  .section-title {
-    font-size: 15px;
-    font-weight: 700;
+  #rail { padding-top: 46px; background: none; }
+  #rail > *, section > * { grid-column: 2; }
+  #rail > #meta-col { grid-column: 1; grid-row: 1 / span 5; align-self: start; }
+
+  h1 {
+    font-size: 44px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
     margin: 0 0 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
   }
-  .m-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    margin-bottom: 12px;
-    transition: border-color 0.15s;
+  #rail > p.lede-top {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--ink);
+    max-width: 48em;
   }
-  .m-card:hover { border-color: var(--accent); }
-  .m-head {
+  #rail > p.now { margin-bottom: 10px; font-size: 15px; color: var(--ink); }
+  #rail > p.now::before {
+    content: "Status";
+    font: 11px/1.3 var(--mono);
+    background: var(--hair);
+    padding: 2px 6px;
+    margin-right: 8px;
+  }
+
+  .jump-nav {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
     flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-top: 22px;
+    font: 12.5px/1.6 var(--mono);
   }
-  .m-num {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    padding: 2px 7px;
-    border-radius: 5px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    color: var(--neon);
-    font-weight: 700;
+  .jump-nav a {
+    text-decoration: none;
+    color: var(--mute);
   }
-  .m-title {
-    font-size: 15px;
-    font-weight: 700;
-    margin: 4px 0 3px;
+  .jump-nav a:hover, .jump-nav a.on {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hot);
   }
-  .m-sub {
-    font-size: 12.5px;
-    color: var(--muted);
+
+  section > .sh {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    display: grid;
+    align-content: start;
+    gap: 4px;
   }
-  .pill {
-    font-size: 11px;
-    font-family: var(--mono);
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-weight: 600;
-    border: 1px solid var(--border);
+  h2 { font-size: 15px; color: var(--ink); font-weight: 700; }
+  .sh small { font: 12px/1.5 var(--mono); color: var(--mute); }
+  .sh small.live::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 7px;
+    background: var(--hot);
+    animation: beat 1.4s ease-in-out infinite;
+  }
+  @keyframes beat { 50% { opacity: 0.2; } }
+
+  section > * + * { margin-top: 22px; }
+  section > .sh, section > .sh + * { margin-top: 0; }
+
+  /* Facts key-value rows (exact maximus-powers.com pattern) */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--gut);
+  }
+  .facts div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 14px;
+    padding: 7px 0;
+    border-top: 1px solid var(--hair);
+  }
+  .facts dt { font-size: 13.5px; color: var(--mute); }
+  .facts dd { font: 13.5px/1.6 var(--mono); color: var(--ink); text-align: right; }
+
+  /* Micro square tags (exact maximus-powers.com .k / .tg style) */
+  .k {
+    font: 10.5px/1.3 var(--mono);
+    color: var(--ink);
+    background: var(--hair);
+    padding: 1px 5px;
+    font-style: normal;
+    display: inline-block;
     white-space: nowrap;
   }
-  .pill-warn { background: rgba(245, 158, 11, 0.13); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
-  .pill-ok { background: rgba(34, 197, 94, 0.13); color: var(--success); border-color: rgba(34, 197, 94, 0.35); }
-  .pill-carbon { background: var(--carbon-bg); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.4); }
-  .pill-neon { background: var(--neon-bg); color: #67e8f9; border-color: rgba(6, 182, 212, 0.4); }
-  .pill-hydrogen { background: var(--hydrogen-bg); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+  .k-ok { background: #d5f0dc; }
+  .k-blue { background: #dbe4ff; }
+  .k-amber { background: #fae7b5; }
+  .k-cyan { background: #d4ecf9; }
+  .k-lav { background: #e8dffb; }
+  .k-pink { background: #fadce9; }
 
-  .prog-track {
-    height: 6px;
-    background: var(--bg-elev);
-    border-radius: 3px;
-    margin: 10px 0;
-    overflow: hidden;
+  /* Clean hairline list rows */
+  .rows > li {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 18px;
+    padding: 11px 0;
+    border-top: 1px solid var(--hair);
+    align-items: baseline;
   }
-  .prog-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--neon), var(--carbon));
-    border-radius: 3px;
-  }
-  .gates-row {
+  .row-meta {
+    font: 12px/1.6 var(--mono);
+    color: var(--mute);
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 8px 0 10px;
-  }
-  .gate-chip {
-    font-size: 10.5px;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    color: var(--muted);
-  }
-  .gate-chip.done {
-    color: var(--success);
-    border-color: rgba(34, 197, 94, 0.4);
-    background: rgba(34, 197, 94, 0.1);
-  }
-  .checklist {
-    list-style: none;
-    padding: 0;
-    margin: 8px 0 0;
-    font-size: 12.3px;
-  }
-  .checklist li {
-    padding: 3px 0;
-    color: var(--muted);
-    display: flex;
-    gap: 7px;
+    flex-direction: column;
+    gap: 4px;
     align-items: flex-start;
   }
-  .checklist li.done { color: var(--text); opacity: 0.72; text-decoration: line-through; }
-  .btn-sm {
-    background: var(--bg-hover);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 6px 11px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .btn-sm:hover { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .row-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .row-sub { font-size: 13.5px; color: var(--mute); margin-top: 2px; }
 
-  .agent-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 13px 15px;
-    margin-bottom: 10px;
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px var(--gut);
   }
-  .agent-top {
+  .parts > div > b {
+    display: block;
+    font-size: 12.5px;
+    font-family: var(--mono);
+    font-weight: 400;
+    color: var(--mute);
+    padding-bottom: 6px;
+  }
+  .parts li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 7px 0;
+    border-top: 1px solid var(--hair);
+  }
+
+  /* Minimal text buttons */
+  button.link-btn, a.link-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: 12px/1.8 var(--mono);
+    color: var(--mute);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  button.link-btn:hover, a.link-btn:hover, button.link-btn.on {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--hot);
+  }
+  button.link-btn.on { font-weight: 700; color: var(--hot); }
+
+  /* Collapsible details (exact maximus-powers.com .evo pattern) */
+  details.evo { border-top: 1px solid var(--hair); padding: 8px 0; }
+  details.evo summary {
+    list-style: none;
+    cursor: pointer;
+    font: 12.5px/1.8 var(--mono);
+    color: var(--mute);
+  }
+  details.evo summary::-webkit-details-marker { display: none; }
+  details.evo summary:hover { color: var(--ink); }
+  details.evo summary::after { content: "\00a0+"; }
+  details.evo[open] summary::after { content: "\00a0\2212"; }
+
+  /* Checklist inside milestones */
+  .todo-list { margin-top: 8px; }
+  .todo-list li {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 4px 0;
+    color: var(--fg);
+    display: flex;
+    gap: 8px;
+  }
+  .todo-list li.done { color: var(--mute); text-decoration: line-through; }
+  .todo-mark { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+
+  /* Live Paper Reader (clean white academic sheet, zero heavy chrome) */
+  .ms-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--hair);
+  }
+  .sub-bar {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .rendered-doc { max-width: 52em; padding-top: 8px; }
+  .rendered-doc h3.paper-h1 {
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--ink);
     margin-bottom: 6px;
   }
-  .agent-name { font-weight: 700; font-size: 13.5px; }
-  .agent-task { font-size: 12.3px; color: var(--muted); line-height: 1.45; }
-
-  /* Live Paper Reader layout */
-  .paper-layout {
-    display: grid;
-    grid-template-columns: 270px 1fr;
-    gap: 18px;
-    align-items: start;
-  }
-  @media (max-width: 920px) {
-    .paper-layout { grid-template-columns: 1fr; }
-  }
-  .sidebar-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    position: sticky;
-    top: 76px;
-  }
-  .ms-select-btn {
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid transparent;
-    padding: 8px 10px;
-    border-radius: 7px;
-    font-size: 12.5px;
-    cursor: pointer;
-    margin-bottom: 4px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .ms-select-btn:hover { background: var(--bg-hover); color: var(--text); }
-  .ms-select-btn.active {
-    background: rgba(59, 130, 246, 0.16);
-    border-color: rgba(59, 130, 246, 0.45);
-    color: #fff;
-    font-weight: 600;
-  }
-  .paper-surface {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 26px 32px;
-  }
-  .subtabs {
-    display: flex;
-    gap: 8px;
+  .rendered-doc .doc-meta {
+    font: 12px/1.6 var(--mono);
+    color: var(--mute);
     margin-bottom: 18px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 12px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
   }
-  .rendered-doc h1 { font-size: 21px; line-height: 1.32; margin: 0 0 8px; }
-  .rendered-doc .doc-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; font-family: var(--mono); }
   .rendered-doc .abstract-box {
-    background: var(--bg-elev);
-    border-left: 3px solid var(--accent);
-    padding: 14px 18px;
-    border-radius: 6px;
-    font-size: 13.5px;
+    padding: 12px 0 12px 16px;
+    border-left: 2px solid var(--ink);
+    font-size: 14px;
+    color: var(--fg);
     margin-bottom: 22px;
   }
-  .rendered-doc h2 {
-    font-size: 16.5px;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 6px;
-    margin-top: 24px;
+  .rendered-doc h4.sec-h {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 24px 0 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hair);
+  }
+  .rendered-doc p { margin: 10px 0; font-size: 14.5px; line-height: 1.65; }
+  .rendered-doc ul, .rendered-doc ol { margin: 10px 0 10px 1.3em; }
+  .rendered-doc ul { list-style: disc; }
+  .rendered-doc ol { list-style: decimal; }
+  .rendered-doc li { margin: 4px 0; font-size: 14.5px; }
+  .rendered-doc code, code {
+    font: 12.5px var(--mono);
+    background: #f4f5f7;
+    padding: 1px 4px;
   }
   .thm-block {
-    border: 1px solid var(--border);
-    background: var(--bg-elev);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin: 14px 0;
-    font-size: 13.8px;
+    margin: 16px 0;
+    padding: 10px 0 10px 16px;
+    border-left: 2px solid var(--line);
+    font-size: 14.5px;
   }
-  .thm-block.axiomdef { border-left: 4px solid var(--neon); }
-  .thm-block.postulate { border-left: 4px solid var(--warn); }
-  .thm-block.theorem, .thm-block.corollary { border-left: 4px solid var(--carbon); }
-  .thm-block.lemma, .thm-block.proposition { border-left: 4px solid var(--hydrogen); }
+  .thm-block.theorem, .thm-block.corollary { border-left-color: var(--hot); }
+  .thm-block.axiomdef { border-left-color: var(--ink); }
   .thm-hdr {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 8px;
+    align-items: baseline;
+    gap: 12px;
     font-weight: 700;
-    margin-bottom: 6px;
+    color: var(--ink);
+    margin-bottom: 4px;
     flex-wrap: wrap;
   }
-  pre.code-box {
-    background: #090c12;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    overflow-x: auto;
-    font-family: var(--mono);
-    font-size: 12.5px;
-    line-height: 1.55;
-    color: #dbe6f5;
-  }
-  .sorry-hl {
-    background: rgba(239, 68, 68, 0.24);
-    color: #fca5a5;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-weight: 700;
-  }
 
-  /* Academy styles */
+  pre.code-plain {
+    font: 12.5px/1.55 var(--mono);
+    color: var(--ink);
+    background: #fafafa;
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+    padding: 14px 12px;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .sorry-hl { background: #fadce9; padding: 0 4px; font-weight: 700; }
+
+  /* Interactive Math Playgrounds (minimal hairline ink + cobalt) */
   .sim-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-    gap: 16px;
-    margin-bottom: 26px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 32px;
   }
-  .sim-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-  }
-  .sim-card h3 { margin: 0 0 6px; font-size: 14.5px; }
-  .sim-desc { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
-  .slider-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
-    margin: 7px 0;
-  }
-  .slider-row input[type=range] { flex: 1; accent-color: var(--neon); }
-  .learn-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
-    gap: 14px;
-  }
-  .learn-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    font-size: 13px;
-  }
-  .learn-card h4 { margin: 4px 0 8px; font-size: 14.5px; }
-  .quiz-box {
-    margin-top: 10px;
+  .sim-col {
+    border-top: 1px solid var(--hair);
     padding-top: 10px;
-    border-top: 1px dashed var(--border);
-    font-size: 12.2px;
+    display: grid;
+    gap: 8px;
+    align-content: start;
   }
-  .quiz-ans {
-    display: none;
-    margin-top: 6px;
-    padding: 8px 10px;
-    background: var(--bg-elev);
-    border-radius: 6px;
-    color: #a7f3d0;
+  .sim-col h3 { font-size: 15px; color: var(--ink); }
+  .sim-col p { font-size: 13.5px; color: var(--mute); line-height: 1.5; }
+  .ctrl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font: 12px/1.5 var(--mono);
+    color: var(--mute);
+  }
+  .ctrl-row b { color: var(--ink); font-weight: 400; }
+  .ctrl-row input[type=range] { flex: 1; accent-color: var(--hot); }
+
+  @media (max-width: 1080px) {
+    .sim-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 820px) {
+    #rail, section {
+      grid-template-columns: minmax(0, 1fr);
+      background-size: 16px 3px, 64px 3px, 100% 1px;
+    }
+    #rail > *, section > *, #rail > #meta-col, section > .sh {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    section > .sh {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+    .sh small { margin-left: auto; }
+    h1 { font-size: 34px; }
+    .facts, .parts { grid-template-columns: 1fr; }
+    .rows > li { grid-template-columns: 1fr; gap: 4px; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="topbar">
-    <div class="brand">
-      <span class="brand-badge">MUAT LAB</span>
-      <div>
-        <h1>Meta Universal Approximation Theorem — Mission Control</h1>
-        <div class="brand-sub"><span class="pulse-dot"></span>Pure-Math &amp; Lean 4 Engine · Carbon / Neon / Hydrogen Swarm</div>
-      </div>
+<div id="pg">
+  <header id="rail">
+    <div id="meta-col">
+      <div style="font:12px/1.6 var(--mono);color:var(--mute);">Maximus Powers</div>
+      <div style="font:12px/1.6 var(--mono);color:var(--ink);margin-top:2px;">muat / formal-theory</div>
+      <div style="font:11px/1.6 var(--mono);color:var(--mute);margin-top:14px;" id="sync-stamp">syncing…</div>
     </div>
-    <div class="nav-tabs">
-      <button class="nav-btn active" onclick="switchView('roadmap', this)">1. Roadmap &amp; Live Agents</button>
-      <button class="nav-btn" onclick="switchView('papers', this)">2. In-Progress Papers &amp; Lean</button>
-      <button class="nav-btn" onclick="switchView('academy', this)">3. Theorem Academy (Learn)</button>
-      <button class="nav-btn" onclick="switchView('protocol', this)">4. Ryan Xu QC Gates</button>
-    </div>
-  </div>
-</header>
 
-<main>
-  <!-- Top HUD -->
-  <div class="hud-grid" id="hud"></div>
+    <h1>Meta Universal Approximation Theorem</h1>
+    <p class="now" id="status-line">Pure-math &amp; Lean 4 formalization before large-scale empirical runs.</p>
+    <p class="lede-top">
+      Proving that continuous transformations between neural networks factor through fixed unlabeled behavioral probes into canonical, fixed-size native weights at compute cost proportional to intrinsic behavioral dimension rather than parameter count.
+    </p>
 
-  <!-- VIEW 1: ROADMAP & SWARM -->
-  <section id="view-roadmap" class="view active">
-    <div class="two-col">
+    <nav class="jump-nav">
+      <a href="#sec-hud">01 Telemetry &amp; Swarm</a>
+      <a href="#sec-milestones">02 Milestones &amp; What's Left</a>
+      <a href="#sec-papers">03 Live Papers &amp; Lean</a>
+      <a href="#sec-academy">04 Theorem Academy</a>
+      <a href="#sec-gates">05 Ryan Xu QC Gates</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 01: LIVE TELEMETRY & ACTIVE AGENTS -->
+    <section id="sec-hud">
+      <header class="sh">
+        <h2>Telemetry &amp; Swarm</h2>
+        <small class="live">live</small>
+      </header>
+
+      <dl class="facts" id="hud-facts"></dl>
+
       <div>
-        <div class="section-title">
-          <span>Milestone Directories (<code>milestones/01..06</code>)</span>
-          <span style="font-size:12px;color:var(--muted);" id="last-sync-label"></span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+          <span style="font:12px/1.6 var(--mono);color:var(--mute);">Active &amp; queued agents</span>
+          <span style="display:flex;gap:14px;">
+            <button class="link-btn on" onclick="filterAgents('all', this)">all</button>
+            <button class="link-btn" onclick="filterAgents('carbon', this)">carbon</button>
+            <button class="link-btn" onclick="filterAgents('neon', this)">neon</button>
+            <button class="link-btn" onclick="filterAgents('hydrogen', this)">hydrogen</button>
+          </span>
         </div>
-        <div id="milestones-list"></div>
+        <ul class="rows" id="agents-list"></ul>
       </div>
-      <div>
-        <div class="section-title">
-          <span>Active &amp; Queued Agent Swarm</span>
-          <div style="display:flex;gap:4px;">
-            <button class="btn-sm" onclick="filterAgents('all')">All</button>
-            <button class="btn-sm" onclick="filterAgents('carbon')">Carbon</button>
-            <button class="btn-sm" onclick="filterAgents('neon')">Neon</button>
-            <button class="btn-sm" onclick="filterAgents('hydrogen')">Hydrogen</button>
+    </section>
+
+    <!-- 02: MILESTONES & WHAT'S LEFT -->
+    <section id="sec-milestones">
+      <header class="sh">
+        <h2>Roadmap</h2>
+        <small>milestones/01..06</small>
+      </header>
+
+      <ul class="rows" id="milestones-list"></ul>
+    </section>
+
+    <!-- 03: IN-PROGRESS LATEX PAPERS & LEAN 4 PROOFS -->
+    <section id="sec-papers">
+      <header class="sh">
+        <h2>Working Papers</h2>
+        <small id="active-ms-slug">01_probe_tomography</small>
+      </header>
+
+      <div class="ms-bar" id="paper-ms-list"></div>
+
+      <div class="sub-bar">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;">
+          <button class="link-btn on" id="sub-rendered" onclick="setPaperTab('rendered')">rendered paper</button>
+          <button class="link-btn" id="sub-pdf" onclick="setPaperTab('pdf')">compiled pdf</button>
+          <button class="link-btn" id="sub-lean" onclick="setPaperTab('lean')">lean 4 proof</button>
+          <button class="link-btn" id="sub-raw" onclick="setPaperTab('raw')">raw .tex &amp; falsifiers</button>
+        </div>
+        <a id="pdf-open-link" href="#" target="_blank" class="link-btn">open pdf ↗</a>
+      </div>
+
+      <div id="paper-body"></div>
+    </section>
+
+    <!-- 04: THEOREM ACADEMY (LEARN THE UNDERLYING & TARGET MATH) -->
+    <section id="sec-academy">
+      <header class="sh">
+        <h2>Theorem Academy</h2>
+        <small>intuition &amp; foundations</small>
+      </header>
+
+      <div class="sim-grid">
+        <!-- Sim 1 -->
+        <div class="sim-col">
+          <div><i class="k k-cyan">Paper 2 · Dym et al. '24</i></div>
+          <h3>1. Two-Neuron Tie Cliff vs. Probes</h3>
+          <p>Rotate two 2D neurons <code>(u, v)</code> through 180°. Input-side wire sorting jumps at 90°, while MUAT's probe output stays invariant and smooth.</p>
+          <div class="ctrl-row">
+            <span>θ</span>
+            <input type="range" id="dym-slider" min="0" max="180" value="35" oninput="updateDymSim()" />
+            <b id="dym-val">35°</b>
           </div>
+          <svg id="dym-svg" viewBox="0 0 320 148" width="100%" height="148" style="border:1px solid var(--hair);"></svg>
         </div>
-        <div id="agents-list"></div>
-      </div>
-    </div>
-  </section>
 
-  <!-- VIEW 2: IN-PROGRESS PAPERS & LEAN -->
-  <section id="view-papers" class="view">
-    <div class="paper-layout">
-      <div class="sidebar-card">
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;text-transform:uppercase;">Select Milestone Dir</div>
-        <div id="paper-ms-list"></div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Paper Outline</div>
-        <div id="paper-toc" style="font-size:12px;display:flex;flex-direction:column;gap:5px;"></div>
-      </div>
-      <div class="paper-surface">
-        <div class="subtabs">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn-sm" id="sub-rendered" onclick="setPaperTab('rendered')">Live Rendered Paper</button>
-            <button class="btn-sm" id="sub-pdf" onclick="setPaperTab('pdf')">Compiled LaTeX PDF</button>
-            <button class="btn-sm" id="sub-lean" onclick="setPaperTab('lean')">Lean 4 Proof (.lean)</button>
-            <button class="btn-sm" id="sub-raw" onclick="setPaperTab('raw')">Raw .tex &amp; Falsifiers</button>
+        <!-- Sim 2 -->
+        <div class="sim-col">
+          <div><i class="k k-lav">Paper 3 · Park '24 vs Ortiz-Jiménez '23</i></div>
+          <h3>2. Simplex vs. Linear Merge vs. Box Z</h3>
+          <p>Compare <code>softmax</code> simplex attenuation, linear weight-addition crosstalk far from <code>W₀</code>, and nonlinear box decoding <code>D(z)</code>.</p>
+          <div class="ctrl-row">
+            <span>skill A</span>
+            <input type="range" id="box-a" min="0" max="100" value="100" oninput="updateBoxSim()" />
+            <b id="box-a-val">1.00</b>
           </div>
-          <a id="pdf-open-link" href="#" target="_blank" class="btn-sm" style="text-decoration:none;">Open PDF ↗</a>
+          <div class="ctrl-row">
+            <span>skill B</span>
+            <input type="range" id="box-b" min="0" max="100" value="100" oninput="updateBoxSim()" />
+            <b id="box-b-val">1.00</b>
+          </div>
+          <div class="ctrl-row">
+            <span>curvature</span>
+            <input type="range" id="box-c" min="0" max="80" value="45" oninput="updateBoxSim()" />
+            <b id="box-c-val">0.45</b>
+          </div>
+          <dl class="facts" style="grid-template-columns:1fr;" id="box-bars"></dl>
         </div>
-        <div id="paper-body"></div>
-      </div>
-    </div>
-  </section>
 
-  <!-- VIEW 3: INTERACTIVE THEOREM ACADEMY -->
-  <section id="view-academy" class="view">
-    <div class="section-title">
-      <span>Interactive Visual Playgrounds — Feel Why the Theorems Are True</span>
-    </div>
-    <div class="sim-grid">
-      <!-- SIM 1: Dym-Lawrence-Siegel Tie Cliff -->
-      <div class="sim-card">
-        <span class="pill pill-neon">Paper 2 Intuition · Dym et al. (2024)</span>
-        <h3 style="margin-top:8px;">1. The 2-Neuron Tie Cliff vs. MUAT Probes</h3>
-        <div class="sim-desc">Rotate two 2D neurons <code>(u, v)</code> by 180° until they swap places. Watch <strong>input-side wire sorting</strong> jump across a discontinuity cliff at 90°, while <strong>MUAT's invariant probe signature</strong> stays completely smooth!</div>
-        <div class="slider-row">
-          <span>Rotation θ: <strong id="dym-val">35°</strong></span>
-          <input type="range" id="dym-slider" min="0" max="180" value="35" oninput="updateDymSim()" />
-        </div>
-        <svg id="dym-svg" viewBox="0 0 340 165" width="100%" height="165" style="background:var(--bg-elev);border-radius:8px;border:1px solid var(--border);"></svg>
-      </div>
-
-      <!-- SIM 2: Simplex vs Linear Task Arith vs Nonlinear Box Z -->
-      <div class="sim-card">
-        <span class="pill pill-carbon">Paper 3 Intuition · Park &amp; Veitch '24 vs Ortiz-Jiménez '23</span>
-        <h3 style="margin-top:8px;">2. Simplex vs. Linear Merge vs. Nonlinear Box Z</h3>
-        <div class="sim-desc">Dial Skill A, Skill B, and Nonlinear Curvature (distance from base weights <code>W₀</code>). Compare why <code>softmax</code> halves skills, linear addition suffers crosstalk, and nonlinear <code>D(z)</code> hits <code>(1, 1)</code>.</div>
-        <div class="slider-row">
-          <span>Skill A dial: <strong id="box-a-val">1.00</strong></span>
-          <input type="range" id="box-a" min="0" max="100" value="100" oninput="updateBoxSim()" />
-        </div>
-        <div class="slider-row">
-          <span>Skill B dial: <strong id="box-b-val">1.00</strong></span>
-          <input type="range" id="box-b" min="0" max="100" value="100" oninput="updateBoxSim()" />
-        </div>
-        <div class="slider-row">
-          <span>Distance from W₀ (Curvature): <strong id="box-c-val">0.45</strong></span>
-          <input type="range" id="box-c" min="0" max="80" value="45" oninput="updateBoxSim()" />
-        </div>
-        <div id="box-bars" style="margin-top:10px;font-size:12px;"></div>
-      </div>
-
-      <!-- SIM 3: Probe Limit M vs Behavior Dim k & Goldwasser Spike -->
-      <div class="sim-card">
-        <span class="pill pill-hydrogen">Paper 1 Intuition · Chen &amp; Chen '95 vs Goldwasser '22</span>
-        <h3 style="margin-top:8px;">3. Probe Limit Law (M vs k) &amp; Spike Backdoor</h3>
-        <div class="sim-desc">Change behavior dimension <code>k</code>, probe count <code>M</code>, and parameter count <code>|Θ|</code>. Notice identifiability depends on <code>M ≥ k</code>—never on <code>|Θ|</code>—unless you drop Smoothness (<code>P1</code>)!</div>
-        <div class="slider-row">
-          <span>Behavior Dim k: <strong id="prb-k-val">12</strong></span>
-          <input type="range" id="prb-k" min="2" max="32" value="12" oninput="updateProbeSim()" />
-        </div>
-        <div class="slider-row">
-          <span>Probe Count M: <strong id="prb-m-val">18</strong></span>
-          <input type="range" id="prb-m" min="2" max="40" value="18" oninput="updateProbeSim()" />
-        </div>
-        <div class="slider-row">
-          <span>Model Size |Θ|: <strong id="prb-n-val">7B</strong></span>
-          <input type="range" id="prb-n" min="1" max="4" value="3" oninput="updateProbeSim()" />
-        </div>
-        <div style="margin:8px 0;">
-          <label style="font-size:12px;cursor:pointer;">
-            <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" />
-            Drop Postulate P1 (Inject Goldwasser non-smooth needle backdoor)
+        <!-- Sim 3 -->
+        <div class="sim-col">
+          <div><i class="k k-ok">Paper 1 · Chen '95 vs Goldwasser '22</i></div>
+          <h3>3. Probe Limit (M vs k) &amp; Spike Test</h3>
+          <p>Identifiability depends on <code>M ≥ k</code> rather than parameter count <code>|Θ|</code>—unless smoothness (<code>P1</code>) is dropped.</p>
+          <div class="ctrl-row">
+            <span>dim k</span>
+            <input type="range" id="prb-k" min="2" max="32" value="12" oninput="updateProbeSim()" />
+            <b id="prb-k-val">12</b>
+          </div>
+          <div class="ctrl-row">
+            <span>probes M</span>
+            <input type="range" id="prb-m" min="2" max="40" value="18" oninput="updateProbeSim()" />
+            <b id="prb-m-val">18</b>
+          </div>
+          <div class="ctrl-row">
+            <span>size |Θ|</span>
+            <input type="range" id="prb-n" min="1" max="4" value="3" oninput="updateProbeSim()" />
+            <b id="prb-n-val">7B</b>
+          </div>
+          <label style="font:12px/1.5 var(--mono);color:var(--mute);cursor:pointer;">
+            <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop P1 (inject non-smooth spike)
           </label>
+          <div id="prb-readout" style="font-size:13px;padding-top:6px;border-top:1px solid var(--hair);"></div>
         </div>
-        <div id="prb-readout" style="background:var(--bg-elev);padding:10px 12px;border-radius:8px;border:1px solid var(--border);font-size:12.2px;"></div>
       </div>
-    </div>
 
-    <div class="section-title"><span>Part A: The 7 Underlying Literature Theorems We Build On &amp; Guard Against</span></div>
-    <div class="learn-grid" id="academy-prior" style="margin-bottom:26px;"></div>
-
-    <div class="section-title"><span>Part B: Our 5 Target MUAT Theorems (Plain English → Formal Lean Target)</span></div>
-    <div class="learn-grid" id="academy-ours"></div>
-  </section>
-
-  <!-- VIEW 4: RYAN XU PROTOCOL & INTERROGATION -->
-  <section id="view-protocol" class="view">
-    <div class="two-col">
-      <div class="m-card">
-        <h3 style="margin-top:0;">6-Gate Anti-Cheating Matrix Across Milestones</h3>
-        <p style="font-size:12.5px;color:var(--muted);">In Lean 4, agents cannot fake proofs—so they cheat by weakening theorem statements, assuming vacuous hypotheses, or hiding exponential constants inside <code>∃</code>. No milestone clears until all 6 Ryan Xu gates turn green:</p>
-        <div id="gates-matrix"></div>
+      <div class="parts">
+        <div>
+          <b>Underlying Literature Theorems We Rely On &amp; Guard Against</b>
+          <ul id="academy-prior"></ul>
+        </div>
+        <div>
+          <b>Target Theorems We Are Proving (Milestones 01–05)</b>
+          <ul id="academy-ours"></ul>
+        </div>
       </div>
-      <div class="m-card">
-        <h3 style="margin-top:0;">Live Orchestration Protocol (<code>milestones/ORCHESTRATION.md</code>)</h3>
-        <pre class="code-box" id="orch-md" style="white-space:pre-wrap;"></pre>
-      </div>
-    </div>
-  </section>
-</main>
+    </section>
+
+    <!-- 05: RYAN XU ANTI-CHEATING QUALITY CONTROL -->
+    <section id="sec-gates">
+      <header class="sh">
+        <h2>Quality Control</h2>
+        <small>6-gate protocol</small>
+      </header>
+
+      <ul class="rows" id="gates-matrix"></ul>
+
+      <details class="evo">
+        <summary>Orchestration specification (milestones/ORCHESTRATION.md)</summary>
+        <pre class="code-plain" id="orch-md" style="margin-top:10px;white-space:pre-wrap;"></pre>
+      </details>
+    </section>
+  </main>
+</div>
 
 <script>
 let APP_STATE = null;
@@ -621,268 +567,254 @@ let AGENT_FILTER = "all";
 
 const PRIOR_THEOREMS = [
   {
-    tag: "Foundation · Function Capacity",
-    title: "1. Classical Universal Approximation (Cybenko / Hornik, 1989)",
-    plain: "A standard fixed-architecture neural network with enough hidden units can approximate any smooth input-output rule—including the combination of multiple skills at once—without needing external LoRA attachments.",
-    role: "Justifies Postulate P3: the combined multi-skill behavior actually fits inside one unchanged target network body Θ_B.",
-    quizQ: "Why isn't Classical UAT already MUAT?",
-    quizA: "Classical UAT only says a weight vector w* EXISTS for a function—it gives zero way to read an existing network's weights/probes and directly synthesize w* across architectures without training from scratch!"
+    tag: "Cybenko / Hornik '89",
+    cls: "k-blue",
+    title: "Classical Universal Approximation",
+    plain: "A fixed-architecture network with sufficient width can represent any continuous rule—including multiple skills combined—without external LoRA adapters.",
+    role: "Justifies Postulate P3 (target fixed body Θ_B has room for the composite function).",
+    q: "Why isn't Classical UAT already MUAT?",
+    a: "Classical UAT only proves a weight vector w* exists; it gives no operator to read source models via probes and synthesize w* across architectures without training from scratch."
   },
   {
-    tag: "Foundation · Sensor Probing",
-    title: "2. Nonlinear Operator UAT (Chen & Chen, 1995 / DeepONet, 2021)",
-    plain: "To transform one function into another function, you don't need infinitely many inputs: evaluating the input function on a finite set of fixed 'sensor' points (probes!) is enough for a neural network to predict the transformed function's outputs.",
-    role: "Directly supports Paper 1 (fixed unlabeled probes capture functional operators). MUAT goes further by lifting back into target NETWORK WEIGHTS Θ_B rather than scalar predictions.",
-    quizQ: "What barrier appears when you try to output network weights instead of scalar outputs y?",
-    quizA: "Wire-permutation symmetry! Every hidden layer has d! equivalent weight orderings, causing naive decoders to average them into dead identical neurons."
+    tag: "Chen & Chen '95 · DeepONet '21",
+    cls: "k-cyan",
+    title: "Nonlinear Operator UAT",
+    plain: "Evaluating an input function on a finite set of fixed sensor points (probes) suffices for a neural network to approximate continuous transformations between functions.",
+    role: "Supports Paper 1's fixed-probe representation; MUAT goes further by lifting back into target weights Θ_B rather than scalar outputs.",
+    q: "What breaks when outputting weights instead of function values?",
+    a: "Hidden-unit permutation symmetry (d! equivalent weight sheets), which causes naive MSE decoders to average sheets into identical dead neurons."
   },
   {
-    tag: "Red-Team Boundary · Paper 1",
-    title: "3. Undetectable Cryptographic Backdoors (Goldwasser et al., FOCS 2022)",
-    plain: "If an attacker hides a needle-in-a-haystack trigger (like a 256-bit cryptographic password) inside a network, NO polynomial number of probe queries can ever tell the backdoored model apart from a clean model.",
-    role: "Proves Postulate P1 (bounded smoothness / low-dimensional behavioral variation) is strictly necessary! MUAT catches distributional misalignment (sycophancy, Betley '25 persona shifts), never cryptographic password locks.",
-    quizQ: "What geometric property separates a Goldwasser backdoor from sycophancy or emergent misalignment?",
-    quizA: "Slope (Lipschitz smoothness)! A cryptographic trigger changes behavior sharply on one tiny secret point and 0% everywhere else, whereas sycophancy/persona drift shifts probabilities smoothly across broad everyday prompts."
+    tag: "Goldwasser et al. '22",
+    cls: "k-pink",
+    title: "Cryptographically Undetectable Backdoors",
+    plain: "Under one-way functions, a sharp secret-key trigger backdoor cannot be distinguished from a clean model by any polynomial number of probe queries.",
+    role: "Proves Postulate P1 (smoothness / bounded slope) is strictly required: probes catch distributional shifts (sycophancy, Betley '25 emergent misalignment), never cryptographic point locks.",
+    q: "What separates detectable misalignment from a Goldwasser backdoor?",
+    a: "Lipschitz smoothness: cryptographic triggers spike on one secret input and vanish everywhere else, whereas persona/alignment shifts alter distributions across broad prompts."
   },
   {
-    tag: "Red-Team Boundary · Paper 2",
-    title: "4. Impossibility of Global Continuous Canonicalization (Dym, Lawrence & Siegel, ICML 2024)",
-    plain: "For neurons with ≥2 weights, it is topologically impossible to invent a wire-sorting rule on raw weight space that is continuous everywhere—whenever two neurons rotate and swap roles, any global sorting map MUST jump across a cliff.",
-    role: "Explains why MUAT NEVER sorts weights on the encoder input (we use permutation-invariant probes, which are smooth everywhere) and only lifts on the decoder output from a hole-free box Z into one anchor chamber (P2).",
-    quizQ: "Why doesn't Dym et al.'s impossibility break MUAT's encoder?",
-    quizA: "Because MUAT's encoder never sorts raw input weights! It reads probe responses, which stay identical and 100% smooth even when two hidden neurons cross and swap roles."
+    tag: "Dym, Lawrence & Siegel '24",
+    cls: "k-amber",
+    title: "Impossibility of Global Continuous Canonicalization",
+    plain: "For neurons with ≥2 incoming weights, no deterministic wire-sorting map on raw weight space can be continuous everywhere—it must jump across tie planes.",
+    role: "Explains why MUAT never sorts weights on the encoder input (probes are permutation-invariant and smooth everywhere) and lifts only from contractible box Z into one anchor chamber (P2).",
+    q: "Why doesn't this impossibility break MUAT's encoder?",
+    a: "Because MUAT's encoder reads invariant probe responses rather than canonically sorted raw weights, so neuron swaps cause zero discontinuity."
   },
   {
-    tag: "Foundation · Paper 3",
-    title: "5. Linear Representation & Causal Inner Product (Park, Choe & Veitch, ICML 2024)",
-    plain: "Independent concepts (like Math skill vs. Sycophancy) correspond to perpendicular linear directions ONLY after whitening out dataset correlations (Σ⁻¹). Without whitening—or inside a softmax triangle—pushing one dial bleeds into others.",
-    role: "Governs our orthogonal behavioral box grid Z = [0,1]^k so dialing +Math or -Sycophancy leaves unrelated behaviors untouched.",
-    quizQ: "Why did raw cluster mean-difference vectors bleed across skills in early RepE runs?",
-    quizA: "When two traits co-occur unequally in training checkpoints, raw Euclidean centroids tilt into off-target axes; covariance whitening makes causally independent traits perpendicular."
+    tag: "Park, Choe & Veitch '24",
+    cls: "k-lav",
+    title: "Linear Representation & Causal Inner Product",
+    plain: "Causally separable concepts become orthogonal linear axes only after whitening out dataset co-occurrence correlations (Σ⁻¹).",
+    role: "Defines our orthogonal box coordinates Z = [0,1]^k so editing one behavior leaves off-target behaviors untouched.",
+    q: "Why did unwhitened mean-difference vectors bleed across patterns?",
+    a: "Correlated traits in the model zoo tilt raw Euclidean centroids; precision-matrix whitening restores perpendicular causal directions."
   },
   {
-    tag: "Red-Team Boundary · Paper 3",
-    title: "6. Task Arithmetic in the Tangent Space (Ortiz-Jiménez et al., NeurIPS 2023)",
-    plain: "Simply adding raw weight deltas (W₀ + ΔW₁ + ΔW₂) only works cleanly when models stayed tiny steps ('tangent') from W₀. For heavily post-trained specialists, layer-by-layer nonlinearities create destructive cross-talk.",
-    role: "Proves our decoder D(z) over the weight-delta basis MUST be nonlinear (learning z₁·z₂ compensation terms) and paired with Latent-Space Adam polish.",
-    quizQ: "What happens in a 2-layer network (W₂ + ΔW₂)(W₁ + ΔW₁)x when you add two large deltas?",
-    quizA: "Expanding the product creates cross-terms (ΔW₂_A · ΔW₁_B + ΔW₂_B · ΔW₁_A)x—pure interference that linear weight addition cannot cancel, but a nonlinear decoder D(z_A, z_B) can!"
+    tag: "Ortiz-Jiménez et al. '23",
+    cls: "k-amber",
+    title: "Task Arithmetic in the Tangent Space",
+    plain: "Linear weight addition (W₀ + ΔW₁ + ΔW₂) only avoids interference inside a tiny linearized neighborhood around W₀; large updates suffer nonlinear layer cross-talk.",
+    role: "Proves D(z) must be nonlinear over the weight-delta basis (learning z₁·z₂ compensation terms) + polished via Latent-Space Adam.",
+    q: "Where does linear crosstalk come from in 2 layers?",
+    a: "(W₂ + ΔW₂)(W₁ + ΔW₁)x produces unwanted cross-terms (ΔW₂_A ΔW₁_B + ΔW₂_B ΔW₁_A)x that only a nonlinear decoder D(z_A, z_B) can cancel."
   },
   {
-    tag: "Foundation · Paper 4 Leverage",
-    title: "7. Universal Weight Subspace Hypothesis (Kaushik et al., Dec 2025) & TSV (2025)",
-    plain: "Across 1,100+ independently trained deep models (Mistral, Llama, ViTs), behavioral weight differences naturally concentrate inside a shared tiny spectral subspace (often 16–100 principal directions per layer).",
-    role: "Empirical bedrock of Postulate P4 and our Compute-Leverage Law: our decoder compiles native weights inside rank K ≪ |Θ|, costing hundreds of dollars instead of $50M pretraining.",
-    quizQ: "Does compiling W(z) = W₀ + U_zoo · ψ(z) leave an external LoRA attached at inference time?",
-    quizA: "No! U_zoo · ψ(z) multiplies out and adds directly into the native weight matrix W₀, producing a 100% standard dense model with zero extra inference latency."
+    tag: "Kaushik et al. Dec '25 · TSV '25",
+    cls: "k-ok",
+    title: "Universal Weight Subspace Hypothesis",
+    plain: "Spectral SVD across 1,100+ trained models shows behavioral weight deltas naturally concentrate in a shared low-rank subspace (≤16–100 directions per layer).",
+    role: "Empirical foundation for Postulate P4 and Paper 4's >10,000× compute-leverage ratio.",
+    q: "Does subspace compilation W₀ + U_zoo ψ(z) require runtime LoRA?",
+    a: "No—the delta compiles directly into the dense native weight tensor W₀ with zero runtime adapters."
   }
 ];
 
 const OUR_THEOREMS = [
   {
-    tag: "Milestone 1 · ProbeTomography.lean",
-    title: "Proof 1: Behavioral Tomography & The Probe Limit Law",
-    plain: "Fixed unlabeled probes erase all wire/architecture symmetries, collide whenever M < k, and uniquely pin down any smooth k-dimensional behavior using M = O(k) queries—whether the body has 300 weights or 70 billion.",
-    role: "Makes cross-architecture LLM probing take seconds per model instead of billions of queries."
+    tag: "01 · ProbeTomography.lean",
+    cls: "k-cyan",
+    title: "Behavioral Tomography & Probe Limit Law",
+    plain: "Fixed probes quotient out all wire/architecture symmetries, collide whenever M < k, and uniquely pin down smooth k-dim behaviors in M = O(k) queries independent of |Θ|."
   },
   {
-    tag: "Milestone 2 · SymmetryCollapse.lean",
-    title: "Proof 2: Orbit-Averaging Collapse & Contractible Chamber Lifting",
-    plain: "Proves why every unaligned weight decoder averages exchangeable neurons into identical clones (collapsing width d → 1), and proves smooth single-sheet lifting from the hole-free box Z = [0,1]^k into an anchor-separated target chamber.",
-    role: "Solves the 10-month weight-decoder collapse while dodging Dym et al.'s input-sorting cliff."
+    tag: "02 · SymmetryCollapse.lean",
+    cls: "k-blue",
+    title: "Orbit Collapse & Contractible Chamber Lifting",
+    plain: "Unaligned MSE collapses exchangeable neurons to identical averages (width d → 1); lifting from contractible box Z into an anchor-separated chamber C_δ is smooth and unique."
   },
   {
-    tag: "Milestone 3 · AdditiveSuperposition.lean",
-    title: "Proof 3: Fixed-Size Nonlinear Superposition & Pareto Dominance",
-    plain: "Proves softmax triangles lose ≥50% amplitude on multi-skill combos, whereas a nonlinear decoder on the orthogonal box Z bakes unseen skill combinations into ONE fixed-size network that strictly Pareto-dominates 100% of training parents.",
-    role: "Eliminates width-doubling and LoRAs while proving decoded models can beat every model in their training set."
+    tag: "03 · AdditiveSuperposition.lean",
+    cls: "k-lav",
+    title: "Fixed-Size Nonlinear Superposition & Pareto Dominance",
+    plain: "Simplex latents lose ≥50% multi-skill amplitude; nonlinear D : [0,1]^k → Θ_B bakes unseen skill combos into one fixed-size network that Pareto-dominates 100% of training parents."
   },
   {
-    tag: "Milestone 4 · ComputeLeverage.lean",
-    title: "Proof 4: The Compute-Leverage Law & Latent-Space Adam",
-    plain: "Proves decoder complexity scales with intrinsic subspace rank O(poly(k, K)) independent of |Θ|, reduces gradient noise variance by (|Θ|/k)× in Latent-Space Adam, and enables zero-data synthesis from probe signatures alone.",
-    role: "Guarantees >10,000× compute leverage over frontier training from scratch."
+    tag: "04 · ComputeLeverage.lean",
+    cls: "k-ok",
+    title: "Compute-Leverage Law & Latent-Space Adam",
+    plain: "Subspace-compiled decoding scales as O(poly(k, K)) independent of |Θ|, cuts gradient noise variance by (|Θ|/k)×, and enables zero-data synthesis from probe signatures."
   },
   {
-    tag: "Milestone 5 · MuatSynthesis.lean",
-    title: "Flagship Synthesis: The Meta Universal Approximation Theorem (MUAT)",
-    plain: "Chains Proofs 1–4 into one master law: any continuous multi-model behavioral operator across arbitrary source architectures can be approximated to precision ε into native fixed-size target weights at poly(k, K) cost—with 4-way sharpness proving no postulate can be dropped.",
-    role: "The complete mathematical foundation unlocking Milestone 6 (Frontier Open-LLM Atlas & Pareto-Breaking Model Release)."
+    tag: "05 · MuatSynthesis.lean",
+    cls: "k-amber",
+    title: "Flagship Meta Universal Approximation Theorem",
+    plain: "Unifies Proofs 1–4 into end-to-end ε-accurate cross-architecture native weight synthesis at poly(k, K) cost, paired with 4-way leave-one-postulate-out sharpness counterexamples."
   }
 ];
 
-function switchView(name, btn) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-}
+const GATE_LABELS = {
+  speedup_harness_ready: "100× speedup",
+  by_hand_forensics_done: "10× by-hand",
+  orthogonal_search_done: "10× minimal-prior",
+  non_vacuity_witness_compiled: "witness",
+  leave_one_out_sharpness_proven: "sharpness",
+  zero_sorry_and_clean_axioms: "0-sorry"
+};
 
 function esc(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 async function fetchState() {
   try {
-    const res = await fetch('/api/state');
+    const res = await fetch('/api/state', { cache: 'no-store' });
     APP_STATE = await res.json();
     renderHUD();
-    renderRoadmap();
     renderAgents();
-    renderPaperSidebar();
-    renderProtocol();
-    document.getElementById('last-sync-label').textContent = 'Synced · ' + new Date().toLocaleTimeString();
+    renderMilestones();
+    renderPaperBar();
+    renderGates();
+    document.getElementById('sync-stamp').textContent = 'updated ' + new Date().toLocaleTimeString();
   } catch (e) {
-    console.error('State fetch failed', e);
+    console.error(e);
   }
 }
 
 function renderHUD() {
-  const h = (APP_STATE.project && APP_STATE.project.hud) || {};
-  const agents = (APP_STATE.project && APP_STATE.project.active_agents) || [];
-  const cCount = agents.filter(a => a.tier === 'carbon').length;
-  const nCount = agents.filter(a => a.tier === 'neon').length;
-  const hCount = agents.filter(a => a.tier === 'hydrogen').length;
-  document.getElementById('hud').innerHTML = `
-    <div class="hud-card">
-      <div class="hud-label">Lean 4 Unproven sorrys</div>
-      <div class="hud-val" style="color:${h.total_lean_sorrys === 0 ? 'var(--success)' : 'var(--warn)'};">${h.total_lean_sorrys ?? '—'}</div>
-      <div class="hud-sub">Target: 0 sorry across Milestones 1–5</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">Theorems Verified</div>
-      <div class="hud-val">${h.theorems_verified ?? 0} / ${h.theorems_total ?? 5}</div>
-      <div class="hud-sub">Machine-checked in Lean 4 + Mathlib</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">Non-Vacuity Witnesses</div>
-      <div class="hud-val">${h.witnesses_verified ?? 0} / ${h.witnesses_total ?? 5}</div>
-      <div class="hud-sub">Concrete networks proving P1–P4 non-empty</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">Sharpness Counterexamples</div>
-      <div class="hud-val">${h.sharpness_counterexamples_verified ?? 0} / ${h.sharpness_counterexamples_total ?? 4}</div>
-      <div class="hud-sub">Leave-one-postulate-out necessity proofs</div>
-    </div>
-    <div class="hud-card">
-      <div class="hud-label">Swarm Roster (C · N · H)</div>
-      <div class="hud-val" style="font-size:20px;">
-        <span style="color:var(--carbon)">${cCount}C</span> ·
-        <span style="color:var(--neon)">${nCount}N</span> ·
-        <span style="color:var(--hydrogen)">${hCount}H</span>
-      </div>
-      <div class="hud-sub">Status: ${esc(APP_STATE.project.orchestrator_status)}</div>
-    </div>
-  `;
+  const p = APP_STATE.project || {};
+  const h = p.hud || {};
+  const agents = p.active_agents || [];
+  const cN = agents.filter(a => a.tier === 'carbon').length;
+  const nN = agents.filter(a => a.tier === 'neon').length;
+  const hN = agents.filter(a => a.tier === 'hydrogen').length;
+
+  document.getElementById('status-line').textContent =
+    `${p.orchestrator_status || 'ACTIVE'} — ${p.phase || ''}`;
+
+  const facts = [
+    ["unproven lean sorrys", `${h.total_lean_sorrys ?? '—'} remaining (target 0)`],
+    ["verified theorems", `${h.theorems_verified ?? 0} of ${h.theorems_total ?? 5}`],
+    ["non-vacuity witnesses", `${h.witnesses_verified ?? 0} of ${h.witnesses_total ?? 5}`],
+    ["sharpness counterexamples", `${h.sharpness_counterexamples_verified ?? 0} of ${h.sharpness_counterexamples_total ?? 4}`],
+    ["agent roster", `${cN} carbon · ${nN} neon · ${hN} hydrogen`],
+    ["empirical gate (milestone 06)", h.total_lean_sorrys === 0 ? "unlocked" : "locked until 0 sorry"]
+  ];
+  document.getElementById('hud-facts').innerHTML = facts
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .join('');
 }
 
-const GATE_LABELS = {
-  speedup_harness_ready: "100× Speedup",
-  by_hand_forensics_done: "10× By-Hand",
-  orthogonal_search_done: "10× Minimal-Prior",
-  non_vacuity_witness_compiled: "Witness",
-  leave_one_out_sharpness_proven: "Sharpness",
-  zero_sorry_and_clean_axioms: "0-sorry + Axioms"
-};
-
-function renderRoadmap() {
-  const list = APP_STATE.milestones || [];
-  document.getElementById('milestones-list').innerHTML = list.map(m => {
-    const gates = m.ryan_xu_gates || {};
-    const gateHtml = Object.entries(GATE_LABELS).map(([k, lbl]) =>
-      `<span class="gate-chip ${gates[k] ? 'done' : ''}">${gates[k] ? '✓ ' : '○ '}${lbl}</span>`
-    ).join('');
-    const checkHtml = (m.checklist || []).map(c =>
-      `<li class="${c.done ? 'done' : ''}"><span>${c.done ? '☑' : '☐'}</span><span>${esc(c.item)}</span></li>`
-    ).join('');
-    const sorryBadge = m.lean_file
-      ? `<span class="pill ${m.sorry_count === 0 ? 'pill-ok' : 'pill-warn'}">${m.sorry_count} sorry</span>`
-      : `<span class="pill">Gated on M1–M5</span>`;
-    return `
-      <div class="m-card">
-        <div class="m-head">
-          <div>
-            <span class="m-num">MILESTONE 0${m.number} · milestones/${esc(m.id)}</span>
-            <div class="m-title">${esc(m.short_title)}</div>
-            <div class="m-sub">${esc(m.paper_title)}</div>
-          </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            ${sorryBadge}
-            <button class="btn-sm" onclick="openMilestonePaper('${m.id}')">Open Paper &amp; Lean →</button>
-          </div>
-        </div>
-        <div class="prog-track"><div class="prog-fill" style="width:${m.progress_pct || 10}%"></div></div>
-        <div class="gates-row">${gateHtml}</div>
-        <ul class="checklist">${checkHtml}</ul>
-      </div>
-    `;
-  }).join('');
-}
-
-function filterAgents(tier) {
+function filterAgents(tier, btn) {
   AGENT_FILTER = tier;
+  btn.parentElement.querySelectorAll('.link-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
   renderAgents();
 }
 
 function renderAgents() {
   const agents = ((APP_STATE.project && APP_STATE.project.active_agents) || [])
     .filter(a => AGENT_FILTER === 'all' || a.tier === AGENT_FILTER);
-  document.getElementById('agents-list').innerHTML = agents.map(a => {
-    const pillCls = a.tier === 'carbon' ? 'pill-carbon' : (a.tier === 'neon' ? 'pill-neon' : 'pill-hydrogen');
-    return `
-      <div class="agent-card">
-        <div class="agent-top">
-          <span class="agent-name">${esc(a.name)}</span>
-          <span class="pill ${pillCls}">${esc(a.tier.toUpperCase())} · ${esc(a.status)}</span>
-        </div>
-        <div style="font-size:11.5px;font-family:var(--mono);color:var(--neon);margin-bottom:5px;">
-          dir: milestones/${esc(a.milestone)}
-        </div>
-        <div class="agent-task">${esc(a.current_task)}</div>
+  const tierCls = { carbon: 'k-lav', neon: 'k-cyan', hydrogen: 'k-ok' };
+  document.getElementById('agents-list').innerHTML = agents.map(a => `
+    <li>
+      <div class="row-meta">
+        <i class="k ${tierCls[a.tier] || ''}">${esc(a.tier)} · ${esc(a.status)}</i>
+        <span>${esc(a.milestone)}</span>
       </div>
+      <div>
+        <div class="row-title">${esc(a.name)}</div>
+        <div class="row-sub">${esc(a.current_task)}</div>
+      </div>
+    </li>
+  `).join('');
+}
+
+function renderMilestones() {
+  const list = APP_STATE.milestones || [];
+  document.getElementById('milestones-list').innerHTML = list.map(m => {
+    const doneCount = (m.checklist || []).filter(c => c.done).length;
+    const totCount = (m.checklist || []).length;
+    const sorryTag = m.lean_file
+      ? `<i class="k ${m.sorry_count === 0 ? 'k-ok' : 'k-amber'}">${m.sorry_count} sorry</i>`
+      : `<i class="k">gated on 01–05</i>`;
+    const items = (m.checklist || []).map(c => `
+      <li class="${c.done ? 'done' : ''}">
+        <span class="todo-mark">${c.done ? '[x]' : '[ ]'}</span>
+        <span>${esc(c.item)}</span>
+      </li>
+    `).join('');
+    return `
+      <li>
+        <div class="row-meta">
+          <span>0${m.number} · ${doneCount}/${totCount} done</span>
+          ${sorryTag}
+          <button class="link-btn" onclick="jumpToPaper('${m.id}')">read paper →</button>
+        </div>
+        <div>
+          <div class="row-title">${esc(m.short_title)}</div>
+          <div class="row-sub">${esc(m.paper_title)}</div>
+          <div style="font:11.5px/1.6 var(--mono);color:var(--mute);margin-top:4px;">
+            dir: milestones/${esc(m.id)} ${m.prior_guardrail ? ' · guardrail: ' + esc(m.prior_guardrail.split('—')[0].trim()) : ''}
+          </div>
+          <ul class="todo-list">${items}</ul>
+        </div>
+      </li>
     `;
   }).join('');
 }
 
-function renderPaperSidebar() {
+function renderPaperBar() {
   const list = APP_STATE.milestones || [];
   document.getElementById('paper-ms-list').innerHTML = list.map(m => `
-    <button class="ms-select-btn ${m.id === CURRENT_MS ? 'active' : ''}" onclick="loadMilestone('${m.id}')">
-      <span>0${m.number}. ${esc(m.short_title)}</span>
-      <span style="font-family:var(--mono);font-size:10.5px;opacity:0.8;">${m.lean_file ? (m.sorry_count + 's') : 'gate'}</span>
+    <button class="link-btn ${m.id === CURRENT_MS ? 'on' : ''}" onclick="loadMilestone('${m.id}')">
+      0${m.number} ${esc(m.short_title)} (${m.lean_file ? m.sorry_count + ' sorry' : 'gate'})
     </button>
   `).join('');
 }
 
-async function openMilestonePaper(mid) {
-  CURRENT_MS = mid;
-  switchView('papers', document.querySelectorAll('.nav-btn')[1]);
+async function jumpToPaper(mid) {
   await loadMilestone(mid);
+  document.getElementById('sec-papers').scrollIntoView({ behavior: 'smooth' });
 }
 
 async function loadMilestone(mid) {
   CURRENT_MS = mid;
-  renderPaperSidebar();
-  const res = await fetch('/api/milestone/' + encodeURIComponent(mid));
+  document.getElementById('active-ms-slug').textContent = mid;
+  renderPaperBar();
+  const res = await fetch('/api/milestone/' + encodeURIComponent(mid), { cache: 'no-store' });
   CURRENT_MS_DATA = await res.json();
   const pdfBtn = document.getElementById('pdf-open-link');
   if (CURRENT_MS_DATA.paper_tex) {
-    pdfBtn.style.display = 'inline-block';
+    pdfBtn.hidden = false;
     pdfBtn.href = `/api/milestone/${encodeURIComponent(mid)}/pdf`;
   } else {
-    pdfBtn.style.display = 'none';
+    pdfBtn.hidden = true;
   }
   renderPaperContent();
 }
 
 function setPaperTab(tab) {
   CURRENT_PAPER_TAB = tab;
+  ['rendered', 'pdf', 'lean', 'raw'].forEach(t => {
+    document.getElementById('sub-' + t).classList.toggle('on', t === tab);
+  });
   renderPaperContent();
 }
 
 function parseLatexToHtml(tex) {
-  if (!tex) return { html: '<p style="color:var(--muted)">No LaTeX scratchpad for this milestone (gated on pure-math completion).</p>', toc: [] };
-  const toc = [];
+  if (!tex) return '<p style="color:var(--mute)">No LaTeX working paper for Milestone 06 (locked until Milestones 01–05 reach 0 sorry).</p>';
   const titleMatch = tex.match(/\\title\{([\s\S]*?)\}\s*\\author/);
   const authorMatch = tex.match(/\\author\{([\s\S]*?)\}\s*\\date/);
   const dateMatch = tex.match(/\\date\{([\s\S]*?)\}/);
@@ -891,17 +823,13 @@ function parseLatexToHtml(tex) {
   body = body.split('\\end{document}')[0] || body;
   body = body.replace(/\\maketitle/g, '');
 
-  // Protect math blocks from text replacements
   const mathStore = [];
-  const stashMath = (m) => {
-    mathStore.push(m);
-    return `@@MATH_${mathStore.length - 1}@@`;
-  };
-  body = body.replace(/\\\[[\s\S]*?\\\]/g, stashMath);
-  body = body.replace(/\$\$[\s\S]*?\$\$/g, stashMath);
-  body = body.replace(/\$[^$\n]+\$/g, stashMath);
+  const stash = m => { mathStore.push(m); return `@@MATH_${mathStore.length - 1}@@`; };
+  body = body.replace(/\\\[[\s\S]*?\\\]/g, stash);
+  body = body.replace(/\$\$[\s\S]*?\$\$/g, stash);
+  body = body.replace(/\$[^$\n]+\$/g, stash);
 
-  function fmtInline(str) {
+  function fmt(str) {
     let s = str;
     s = s.replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>');
     s = s.replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>');
@@ -912,25 +840,19 @@ function parseLatexToHtml(tex) {
     return s;
   }
 
-  // Extract status comment tags inside environments
-  function extractStatusBadge(inner) {
+  function statusTag(inner) {
     const m = inner.match(/%\s*\[STATUS:\s*([^\]]+)\]/);
     if (!m) return { badge: '', cleaned: inner };
     const txt = m[1].trim();
-    const cls = txt.includes('0 sorry') || txt.includes('DEFINED') ? 'pill-ok' : 'pill-warn';
-    return {
-      badge: `<span class="pill ${cls}">${esc(txt)}</span>`,
-      cleaned: inner.replace(m[0], '')
-    };
+    const cls = txt.includes('0 sorry') || txt.includes('DEFINED') ? 'k-ok' : 'k-amber';
+    return { badge: `<i class="k ${cls}">${esc(txt)}</i>`, cleaned: inner.replace(m[0], '') };
   }
 
-  // Abstract
   body = body.replace(/\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}/g, (_, inner) => {
-    const st = extractStatusBadge(inner);
-    return `<div class="abstract-box"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong>Abstract (Live Scope &amp; Target)</strong>${st.badge}</div>${fmtInline(st.cleaned.trim())}</div>`;
+    const st = statusTag(inner);
+    return `<div class="abstract-box"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b style="font:12px var(--mono);color:var(--mute);">Abstract</b>${st.badge}</div>${fmt(st.cleaned.trim())}</div>`;
   });
 
-  // Theorem-like environments
   const envs = [
     ['axiomdef', 'Axiom'],
     ['postulate', 'Postulate'],
@@ -939,173 +861,135 @@ function parseLatexToHtml(tex) {
     ['proposition', 'Proposition'],
     ['corollary', 'Corollary']
   ];
-  let thmIdx = 0;
   envs.forEach(([env, label]) => {
     const re = new RegExp(`\\\\begin\\{${env}\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{${env}\\}`, 'g');
-    body = body.replace(re, (_, optTitle, inner) => {
-      thmIdx++;
-      const id = `thm-${thmIdx}`;
-      const st = extractStatusBadge(inner);
-      const heading = optTitle ? `${label} (${fmtInline(optTitle)})` : label;
-      toc.push({ id, label: optTitle ? `${label}: ${optTitle.replace(/\\[a-zA-Z]+/g,'')}` : label });
-      return `<div class="thm-block ${env}" id="${id}"><div class="thm-hdr"><span>${heading}</span>${st.badge}</div><div>${fmtInline(st.cleaned.trim())}</div></div>`;
+    body = body.replace(re, (_, opt, inner) => {
+      const st = statusTag(inner);
+      const heading = opt ? `${label} (${fmt(opt)})` : label;
+      return `<div class="thm-block ${env}"><div class="thm-hdr"><span>${heading}</span>${st.badge}</div><div>${fmt(st.cleaned.trim())}</div></div>`;
     });
   });
 
-  // Lists
   body = body.replace(/\\begin\{(itemize|enumerate)\}([\s\S]*?)\\end\{\1\}/g, (_, kind, inner) => {
     const tag = kind === 'enumerate' ? 'ol' : 'ul';
-    const items = inner.split('\\item').slice(1).map(it => `<li>${fmtInline(it.trim())}</li>`).join('');
+    const items = inner.split('\\item').slice(1).map(it => `<li>${fmt(it.trim())}</li>`).join('');
     return `<${tag}>${items}</${tag}>`;
   });
 
-  // Sections
   let secIdx = 0;
-  body = body.replace(/\\section\{([^{}]*)\}/g, (_, secTitle) => {
+  body = body.replace(/\\section\{([^{}]*)\}/g, (_, t) => {
     secIdx++;
-    const id = `sec-${secIdx}`;
-    const clean = fmtInline(secTitle);
-    toc.unshift({ id, label: `§${secIdx}. ${clean.replace(/<[^>]+>/g,'')}`, isSec: true });
-    return `<h2 id="${id}">${secIdx}. ${clean}</h2>`;
+    return `<h4 class="sec-h">${secIdx}. ${fmt(t)}</h4>`;
   });
 
-  // Remove remaining comment lines
   body = body.replace(/^\s*%.*$/gm, '');
 
-  // Paragraphs
-  const htmlBlocks = body.split(/\n\s*\n/).map(chunk => {
+  const blocks = body.split(/\n\s*\n/).map(chunk => {
     const t = chunk.trim();
     if (!t) return '';
-    if (t.startsWith('<div') || t.startsWith('<h2') || t.startsWith('<ul') || t.startsWith('<ol')) return t;
-    return `<p>${fmtInline(t)}</p>`;
+    if (t.startsWith('<div') || t.startsWith('<h4') || t.startsWith('<ul') || t.startsWith('<ol')) return t;
+    return `<p>${fmt(t)}</p>`;
   }).join('\n');
 
-  let finalHtml = '';
-  if (titleMatch) {
-    finalHtml += `<h1>${fmtInline(titleMatch[1].replace(/\s+/g, ' '))}</h1>`;
-  }
+  let out = '';
+  if (titleMatch) out += `<h3 class="paper-h1">${fmt(titleMatch[1].replace(/\s+/g, ' '))}</h3>`;
   if (authorMatch || dateMatch) {
-    finalHtml += `<div class="doc-meta">${authorMatch ? fmtInline(authorMatch[1].replace(/\\quad/g, ' · ')) : ''} ${dateMatch ? ' — ' + fmtInline(dateMatch[1]) : ''}</div>`;
+    out += `<div class="doc-meta">${authorMatch ? fmt(authorMatch[1].replace(/\\quad/g, ' · ')) : ''}${dateMatch ? ' — ' + fmt(dateMatch[1]) : ''}</div>`;
   }
-  finalHtml += htmlBlocks;
-
-  // Restore math blocks
-  finalHtml = finalHtml.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathStore[Number(idx)]);
-  return { html: `<div class="rendered-doc">${finalHtml}</div>`, toc };
+  out += blocks;
+  out = out.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathStore[Number(idx)]);
+  return `<div class="rendered-doc">${out}</div>`;
 }
 
 function renderPaperContent() {
   if (!CURRENT_MS_DATA) return;
-  const container = document.getElementById('paper-body');
-  const tocEl = document.getElementById('paper-toc');
-
-  ['rendered', 'pdf', 'lean', 'raw'].forEach(t => {
-    const b = document.getElementById('sub-' + t);
-    b.style.borderColor = (t === CURRENT_PAPER_TAB) ? 'var(--accent)' : 'var(--border)';
-    b.style.background = (t === CURRENT_PAPER_TAB) ? 'var(--accent)' : 'var(--bg-hover)';
-    b.style.color = '#fff';
-  });
-
-  const parsed = parseLatexToHtml(CURRENT_MS_DATA.paper_tex);
-  tocEl.innerHTML = parsed.toc.map(item =>
-    `<a href="#${item.id}" style="color:${item.isSec ? 'var(--text)' : 'var(--muted)'};text-decoration:none;padding-left:${item.isSec ? '0' : '8px'};">${esc(item.label)}</a>`
-  ).join('') || '<span style="color:var(--muted)">—</span>';
-
+  const el = document.getElementById('paper-body');
   if (CURRENT_PAPER_TAB === 'rendered') {
     if (CURRENT_MS_DATA.paper_tex) {
-      container.innerHTML = parsed.html;
+      el.innerHTML = parseLatexToHtml(CURRENT_MS_DATA.paper_tex);
       if (window.renderMathInElement) {
-        renderMathInElement(container, {
+        renderMathInElement(el, {
           delimiters: [
-            {left: '$$', right: '$$', display: true},
-            {left: '\\[', right: '\\]', display: true},
-            {left: '$', right: '$', display: false}
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false }
           ],
           throwOnError: false
         });
       }
     } else {
-      container.innerHTML = `<pre class="code-box" style="white-space:pre-wrap;">${esc(CURRENT_MS_DATA.readme_md)}</pre>`;
+      el.innerHTML = `<pre class="code-plain" style="white-space:pre-wrap;">${esc(CURRENT_MS_DATA.readme_md)}</pre>`;
     }
   } else if (CURRENT_PAPER_TAB === 'pdf') {
     if (!CURRENT_MS_DATA.paper_tex) {
-      container.innerHTML = '<p style="color:var(--muted)">No LaTeX file on this milestone.</p>';
+      el.innerHTML = '<p style="color:var(--mute)">No LaTeX file on this milestone.</p>';
     } else {
-      container.innerHTML = `<iframe src="/api/milestone/${encodeURIComponent(CURRENT_MS)}/pdf" style="width:100%;height:760px;border:1px solid var(--border);border-radius:8px;background:#fff;"></iframe>`;
+      el.innerHTML = `<iframe src="/api/milestone/${encodeURIComponent(CURRENT_MS)}/pdf" style="width:100%;height:780px;border:1px solid var(--line);background:#fff;"></iframe>`;
     }
   } else if (CURRENT_PAPER_TAB === 'lean') {
-    const raw = esc(CURRENT_MS_DATA.lean_code || '-- No Lean file for Milestone 06 (empirical gate)');
-    const highlighted = raw.replace(/\bsorry\b/g, '<span class="sorry-hl">sorry</span>');
-    container.innerHTML = `
-      <div style="margin-bottom:10px;font-size:12.5px;color:var(--muted);">
-        File: <code>milestones/${esc(CURRENT_MS)}/${esc(CURRENT_MS_DATA.status.lean_file || '')}</code>
+    const raw = esc(CURRENT_MS_DATA.lean_code || '-- Milestone 06 is gated on Milestones 01–05 reaching 0 sorry.');
+    el.innerHTML = `
+      <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-bottom:6px;">
+        milestones/${esc(CURRENT_MS)}/${esc(CURRENT_MS_DATA.status.lean_file || '')}
       </div>
-      <pre class="code-box">${highlighted}</pre>
+      <pre class="code-plain">${raw.replace(/\bsorry\b/g, '<span class="sorry-hl">sorry</span>')}</pre>
     `;
   } else {
-    container.innerHTML = `
-      <h3 style="margin-top:0;font-size:14px;">Falsifiers &amp; By-Hand Algebra Spec</h3>
-      <pre class="code-box" style="white-space:pre-wrap;">${esc(CURRENT_MS_DATA.falsifier_md || CURRENT_MS_DATA.readme_md)}</pre>
-      <h3 style="font-size:14px;">Raw LaTeX Scratchpad (<code>paper/main.tex</code>)</h3>
-      <pre class="code-box">${esc(CURRENT_MS_DATA.paper_tex || '(none)')}</pre>
+    el.innerHTML = `
+      <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-bottom:4px;">Falsifiers &amp; by-hand algebra</div>
+      <pre class="code-plain" style="white-space:pre-wrap;margin-bottom:18px;">${esc(CURRENT_MS_DATA.falsifier_md || CURRENT_MS_DATA.readme_md)}</pre>
+      <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-bottom:4px;">Raw LaTeX (paper/main.tex)</div>
+      <pre class="code-plain">${esc(CURRENT_MS_DATA.paper_tex || '(none)')}</pre>
     `;
   }
 }
 
-function renderProtocol() {
+function renderGates() {
   document.getElementById('orch-md').textContent = APP_STATE.orchestration_md || '';
-  const rows = (APP_STATE.milestones || []).map(m => {
+  document.getElementById('gates-matrix').innerHTML = (APP_STATE.milestones || []).map(m => {
     const g = m.ryan_xu_gates || {};
+    const chips = Object.entries(GATE_LABELS).map(([k, lbl]) =>
+      `<i class="k ${g[k] ? 'k-ok' : ''}" style="margin-right:5px;margin-bottom:4px;">${g[k] ? '✓ ' : '· '}${lbl}</i>`
+    ).join('');
     return `
-      <div style="padding:10px 0;border-bottom:1px solid var(--border);">
-        <div style="font-weight:700;font-size:13px;margin-bottom:6px;">0${m.number}. ${esc(m.short_title)}</div>
-        <div class="gates-row" style="margin:0;">
-          ${Object.entries(GATE_LABELS).map(([k, lbl]) =>
-            `<span class="gate-chip ${g[k] ? 'done' : ''}">${g[k] ? '✓ ' : '○ '}${lbl}</span>`
-          ).join('')}
+      <li>
+        <div class="row-meta">0${m.number} · ${esc(m.id)}</div>
+        <div>
+          <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">${esc(m.short_title)}</div>
+          <div>${chips}</div>
         </div>
-      </div>
+      </li>
     `;
   }).join('');
-  document.getElementById('gates-matrix').innerHTML = rows;
 }
 
-/* --- INTERACTIVE THEOREM ACADEMY SIMULATORS --- */
+/* --- Minimal Ink + Cobalt Interactive Playgrounds --- */
 function updateDymSim() {
   const deg = Number(document.getElementById('dym-slider').value);
   document.getElementById('dym-val').textContent = deg + '°';
   const rad = deg * Math.PI / 180;
   const ux = Math.cos(rad), uy = Math.sin(rad);
   const vx = -ux, vy = -uy;
-  // Naive lex/x-axis sort jumps sharply at 90 deg when ux crosses 0!
   const swapped = ux < 0;
-  const s1x = swapped ? vx : ux;
   const s1y = swapped ? vy : uy;
-  const cliffNear = Math.abs(deg - 90) <= 6;
+  const cliff = Math.abs(deg - 90) <= 6;
+  const cx = 68, cy = 74, r = 44;
 
-  const cx = 78, cy = 82, r = 48;
-  const svg = document.getElementById('dym-svg');
-  svg.innerHTML = `
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-dasharray="3,3" />
-    <line x1="${cx}" y1="${cy-r-8}" x2="${cx}" y2="${cy+r+8}" stroke="var(--danger)" stroke-width="1" stroke-dasharray="2,2" />
-    <text x="${cx}" y="20" text-anchor="middle" font-size="9.5" fill="var(--muted)">2D Neuron Pair (u, v)</text>
-    <line x1="${cx}" y1="${cy}" x2="${cx + ux*r}" y2="${cy - uy*r}" stroke="var(--neon)" stroke-width="2.5" />
-    <circle cx="${cx + ux*r}" cy="${cy - uy*r}" r="5" fill="var(--neon)" />
-    <line x1="${cx}" y1="${cy}" x2="${cx + vx*r}" y2="${cy - vy*r}" stroke="var(--carbon)" stroke-width="2.5" />
-    <circle cx="${cx + vx*r}" cy="${cy - vy*r}" r="5" fill="var(--carbon)" />
-    <text x="${cx}" y="152" text-anchor="middle" font-size="9" fill="${cliffNear ? 'var(--danger)' : 'var(--muted)'}">
-      ${cliffNear ? '⚡ TIE CLIFF AT 90°!' : 'Red dashed = sort tie plane'}
-    </text>
+  document.getElementById('dym-svg').innerHTML = `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#cdd1d6" stroke-dasharray="2,3" />
+    <line x1="${cx}" y1="${cy-r-8}" x2="${cx}" y2="${cy+r+8}" stroke="#6c7078" stroke-dasharray="2,2" />
+    <line x1="${cx}" y1="${cy}" x2="${cx + ux*r}" y2="${cy - uy*r}" stroke="#2545d3" stroke-width="2" />
+    <circle cx="${cx + ux*r}" cy="${cy - uy*r}" r="4" fill="#2545d3" />
+    <line x1="${cx}" y1="${cy}" x2="${cx + vx*r}" y2="${cy - vy*r}" stroke="#000" stroke-width="2" />
+    <circle cx="${cx + vx*r}" cy="${cy - vy*r}" r="4" fill="#000" />
 
-    <rect x="158" y="16" width="170" height="62" rx="6" fill="var(--bg-card)" stroke="${cliffNear ? 'var(--danger)' : 'var(--border)'}" />
-    <text x="168" y="33" font-size="10" font-weight="700" fill="var(--danger)">Input-Side Wire Sort:</text>
-    <text x="168" y="50" font-size="10.5" font-family="monospace" fill="var(--text)">slot1.y = ${s1y.toFixed(2)}</text>
-    <text x="168" y="66" font-size="9" fill="var(--muted)">Jumps +1.00 → -1.00 at 90°!</text>
+    <text x="138" y="34" font-size="11" font-family="B612 Mono, monospace" fill="#6c7078">input-side wire sort</text>
+    <text x="138" y="52" font-size="12" font-family="B612 Mono, monospace" fill="#000">slot1.y = ${s1y.toFixed(2)} ${cliff ? '(JUMP!)' : ''}</text>
 
-    <rect x="158" y="88" width="170" height="62" rx="6" fill="var(--bg-card)" stroke="var(--success)" />
-    <text x="168" y="105" font-size="10" font-weight="700" fill="var(--success)">MUAT Probe Output f(p):</text>
-    <text x="168" y="122" font-size="10.5" font-family="monospace" fill="var(--text)">ReLU(u·p)+ReLU(v·p) = 1.00</text>
-    <text x="168" y="138" font-size="9" fill="var(--muted)">Zero jump everywhere (C∞)!</text>
+    <line x1="138" y1="72" x2="306" y2="72" stroke="#e4e6e9" />
+
+    <text x="138" y="96" font-size="11" font-family="B612 Mono, monospace" fill="#6c7078">MUAT probe f(p)</text>
+    <text x="138" y="114" font-size="12" font-family="B612 Mono, monospace" fill="#2545d3">invariant = 1.00 (smooth)</text>
   `;
 }
 
@@ -1120,30 +1004,14 @@ function updateBoxSim() {
   const sum = Math.max(a + b, 1e-6);
   const simA = (a + b > 1) ? (a / sum) : a;
   const simB = (a + b > 1) ? (b / sum) : b;
+  const ct = curv * a * b * 0.75;
+  const linA = Math.max(0, a - ct), linB = Math.max(0, b - ct);
 
-  const crosstalk = curv * a * b * 0.75;
-  const linA = Math.max(0, a - crosstalk);
-  const linB = Math.max(0, b - crosstalk);
-
-  const muatA = a;
-  const muatB = b;
-
-  const row = (label, color, sa, sb) => `
-    <div style="margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
-        <strong>${label}</strong>
-        <span style="font-family:var(--mono);">Skill A: ${(sa*100).toFixed(0)}% · Skill B: ${(sb*100).toFixed(0)}%</span>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-        <div style="height:7px;background:var(--bg-elev);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${sa*100}%;background:${color};"></div></div>
-        <div style="height:7px;background:var(--bg-elev);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${sb*100}%;background:${color};"></div></div>
-      </div>
-    </div>
+  document.getElementById('box-bars').innerHTML = `
+    <div><dt>softmax simplex</dt><dd>A ${(simA*100).toFixed(0)}% · B ${(simB*100).toFixed(0)}%</dd></div>
+    <div><dt>linear W₀+ΔW₁+ΔW₂</dt><dd>A ${(linA*100).toFixed(0)}% · B ${(linB*100).toFixed(0)}%</dd></div>
+    <div><dt>nonlinear box D(z)</dt><dd style="color:var(--hot);">A ${(a*100).toFixed(0)}% · B ${(b*100).toFixed(0)}%</dd></div>
   `;
-  document.getElementById('box-bars').innerHTML =
-    row('1. Softmax Simplex ("Radio Buttons")', 'var(--warn)', simA, simB) +
-    row('2. Linear Task Arithmetic (W₀+ΔW₁+ΔW₂)', 'var(--danger)', linA, linB) +
-    row('3. MUAT Nonlinear Box D(z) + Latent Adam', 'var(--success)', muatA, muatB);
 }
 
 function updateProbeSim() {
@@ -1151,54 +1019,62 @@ function updateProbeSim() {
   const M = Number(document.getElementById('prb-m').value);
   const nIdx = Number(document.getElementById('prb-n').value);
   const spike = document.getElementById('prb-spike').checked;
-  const sizes = {1: '345 (5×8 MLP)', 2: '12M (Small Transformer)', 3: '7B (Open LLM)', 4: '70B (Frontier LLM)'};
+  const sizes = { 1: '345', 2: '12M', 3: '7B', 4: '70B' };
   document.getElementById('prb-k-val').textContent = k;
   document.getElementById('prb-m-val').textContent = M;
-  document.getElementById('prb-n-val').textContent = sizes[nIdx].split(' ')[0];
+  document.getElementById('prb-n-val').textContent = sizes[nIdx];
 
   const el = document.getElementById('prb-readout');
   if (spike) {
-    el.innerHTML = `<strong style="color:var(--danger);">✗ UNIDENTIFIABLE (Goldwasser '22 Spike Active):</strong> Without Smoothness (Postulate P1), a needle trigger between your ${M} probes has <strong>0.00 probe delta</strong> and <strong>100% hidden flip</strong> at x* ∉ P!`;
+    el.innerHTML = `<i class="k k-pink">unidentifiable</i> Non-smooth needle trigger evades all ${M} probes (Goldwasser '22).`;
   } else if (M < k) {
-    el.innerHTML = `<strong style="color:var(--warn);">✗ COLLISION GUARANTEED (M = ${M} &lt; k = ${k}):</strong> By Theorem 1.2 (Rank-Nullity), a ${k - M}-dimensional subspace of distinct behaviors produces the exact same ${M}-probe signature!`;
+    el.innerHTML = `<i class="k k-amber">collision (M &lt; k)</i> ${k - M}-dim nullspace of distinct behaviors shares identical signatures.`;
   } else {
     const frame = Math.min(1.0, Math.sqrt((M - k + 1) / k)).toFixed(2);
-    el.innerHTML = `<strong style="color:var(--success);">✓ UNIQUELY PINNED DOWN (M = ${M} ≥ k = ${k}):</strong> Poised probes lock onto the behavior (frame γ ≈ ${frame}) across <strong>${sizes[nIdx]}</strong>—zero dependence on |Θ|!`;
+    el.innerHTML = `<i class="k k-ok">pinned (γ ≈ ${frame})</i> Uniquely identified across ${sizes[nIdx]} weights—independent of |Θ|.`;
   }
 }
 
-function renderAcademyCards() {
-  document.getElementById('academy-prior').innerHTML = PRIOR_THEOREMS.map((t, idx) => `
-    <div class="learn-card">
-      <span class="pill pill-neon">${esc(t.tag)}</span>
-      <h4>${esc(t.title)}</h4>
-      <p style="margin:6px 0;"><strong>Plain English:</strong> ${esc(t.plain)}</p>
-      <p style="margin:6px 0;color:var(--muted);"><strong>How It Connects to MUAT:</strong> ${esc(t.role)}</p>
-      <div class="quiz-box">
-        <button class="btn-sm" onclick="document.getElementById('qa-${idx}').style.display='block'">Check Intuition: ${esc(t.quizQ)}</button>
-        <div class="quiz-ans" id="qa-${idx}">${esc(t.quizA)}</div>
+function renderAcademyLists() {
+  document.getElementById('academy-prior').innerHTML = PRIOR_THEOREMS.map(t => `
+    <li>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;">
+        <b style="color:var(--ink);">${esc(t.title)}</b>
+        <i class="k ${t.cls}">${esc(t.tag)}</i>
       </div>
-    </div>
+      <div>${esc(t.plain)}</div>
+      <div style="color:var(--mute);margin-top:3px;">${esc(t.role)}</div>
+      <details class="evo" style="border-top:0;padding:2px 0 0;">
+        <summary>check intuition: ${esc(t.q)}</summary>
+        <div style="color:var(--ink);padding-top:4px;">${esc(t.a)}</div>
+      </details>
+    </li>
   `).join('');
 
   document.getElementById('academy-ours').innerHTML = OUR_THEOREMS.map(t => `
-    <div class="learn-card">
-      <span class="pill pill-carbon">${esc(t.tag)}</span>
-      <h4>${esc(t.title)}</h4>
-      <p style="margin:6px 0;"><strong>What We Prove:</strong> ${esc(t.plain)}</p>
-      <p style="margin:6px 0;color:var(--muted);"><strong>Why It Matters:</strong> ${esc(t.role)}</p>
-    </div>
+    <li>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;">
+        <b style="color:var(--ink);">${esc(t.title)}</b>
+        <i class="k ${t.cls}">${esc(t.tag)}</i>
+      </div>
+      <div>${esc(t.plain)}</div>
+    </li>
   `).join('');
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-  renderAcademyCards();
+  renderAcademyLists();
   updateDymSim();
   updateBoxSim();
   updateProbeSim();
   await fetchState();
   await loadMilestone(CURRENT_MS);
-  setInterval(fetchState, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) fetchState();
+  });
+  setInterval(() => {
+    if (!document.hidden) fetchState();
+  }, 45000);
 });
 </script>
 </body>
