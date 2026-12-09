@@ -64,13 +64,14 @@ app = modal.App("muat-sprint0-zoo0-and-diagnostics", image=image)
 @app.function(cpu=1.0, memory=1024, timeout=120)
 def run_ruff_check() -> dict[str, Any]:
     targets = [
-        "/repo/model_zoo/dataset_generation/zoo_factory.py",
-        "/repo/dashboard/modal_app.py",
-        "/repo/milestones/scripts/ci_verify.py",
-        "/repo/milestones/scripts/modal_zoo0_sprint0.py",
+        "model_zoo/dataset_generation/zoo_factory.py",
+        "dashboard/modal_app.py",
+        "milestones/scripts/ci_verify.py",
+        "milestones/scripts/modal_zoo0_sprint0.py",
     ]
     proc = subprocess.run(
         ["ruff", "check", "--select", "E,F,I,W,UP,B,FURB,PLW", *targets],
+        cwd="/repo",
         capture_output=True,
         text=True,
         check=False,
@@ -85,6 +86,7 @@ def run_ruff_check() -> dict[str, Any]:
 def build_zoo0_shard(shard_spec: dict[str, Any]) -> list[dict[str, Any]]:
     sys.path.insert(0, "/repo")
     import torch
+
     from model_zoo.dataset_generation.models import (
         SequenceDataset,
         SubjectModelTrainer,
@@ -405,6 +407,7 @@ def assemble_audit_and_run_diagnostics(
     import torch.nn as nn
     from datasets import Dataset, DatasetDict
     from huggingface_hub import HfApi
+
     from model_zoo.dataset_generation.zoo_factory import (
         BilinearDenseB1ArchSpec,
         BilinearDenseB1Net,
@@ -968,13 +971,15 @@ def assemble_audit_and_run_diagnostics(
 
 
 @app.local_entrypoint()
-def main() -> None:
+def main(lint_only: bool = False) -> None:
     t0 = time.perf_counter()
     ruff_res = run_ruff_check.remote()
     if ruff_res["rc"] != 0:
         print("RUFF FAILED:\n", ruff_res["output"])
         raise SystemExit(1)
-    print("RUFF CHECK: All Sprint 0 Python modules passed!")
+    print("RUFF CHECK (cwd=/repo): All Sprint 0 Python modules passed!")
+    if lint_only:
+        return
 
     # Disjoint coordinate grids by split (high-interaction corner in val/sealed)
     train_coords = [
