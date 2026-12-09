@@ -8,7 +8,7 @@
   "progress_pct": 15,
   "lean_file": "lean/ProbeTomography.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 9,
+  "sorry_count": 11,
   "axioms_used": [
     "A1: Implementation Realization & Fibers H_Obs(s)",
     "A2: Fixed-Graph Knockout Ladder (Obs_IO, Obs_1^ko, Obs_2^ko) vs. Separate Collinear-Split Pairing (evalAttr)"
@@ -28,7 +28,8 @@
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
-    "zero_sorry_and_clean_axioms": false
+    "zero_sorry_and_clean_axioms": false,
+    "blind_spec_review_done": false
   },
   "assigned_agents": [
     "speed-neon-1",
@@ -56,5 +57,10 @@
       "item": "Prove off-probe spike sharpness limit & static rotation-ambiguity witness; run fixed-coverage intervention prediction test on Zoo-0 (after S0-05)",
       "done": false
     }
+  ],
+  "verified_decls_count": 1,
+  "total_decls_count": 12,
+  "open_paper_obligations": [
+    "General greedy submodular pair-separation sample-complexity rate & isotropic Gaussian O(k) rotation-invariance lemma (Proposition 3.4b)."
   ]
 }

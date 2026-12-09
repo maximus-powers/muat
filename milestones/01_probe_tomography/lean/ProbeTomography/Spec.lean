@@ -3,6 +3,7 @@ import Mathlib.Algebra.Module.LinearMap.Defs
 import Mathlib.Algebra.Module.Pi
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Set.Basic
 import Mathlib.GroupTheory.GroupAction.Defs
@@ -110,6 +111,19 @@ def maskSingle3 (i : Fin 3) (h : Fin 3 → ℝ) : Fin 3 → ℝ :=
 def maskPair3 (i j : Fin 3) (h : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun k => if k = i ∨ k = j then 0 else h k
 
+def pairKOSqSum3 (agg : (Fin 3 → ℝ) → ℝ) (h : Fin 3 → ℝ) : ℝ :=
+  ((∑ i : Fin 3, ∑ j : Fin 3,
+    if i ≠ j then (agg h - agg (maskPair3 i j h)) ^ 2 else 0)) / 2
+
+def fiberWorstErr {ΘA ΘB Behav : Type} [PseudoMetricSpace Behav]
+    (H : Set ΘA) (RA : ΘA → Behav) (RB : ΘB → Behav) (Ta : Behav → Behav)
+    (w : ΘB) : ℝ :=
+  sSup {r : ℝ | ∃ θ ∈ H, r = dist (RB w) (Ta (RA θ))}
+
+def fiberTargetDiam {ΘA Behav : Type} [PseudoMetricSpace Behav]
+    (H : Set ΘA) (RA : ΘA → Behav) (Ta : Behav → Behav) : ℝ :=
+  sSup {r : ℝ | ∃ θ₁ ∈ H, ∃ θ₂ ∈ H, r = dist (Ta (RA θ₁)) (Ta (RA θ₂))}
+
 abbrev ProbeGaugeAndCrossArchInvariantStmt : Prop :=
   ∀ {X Y G₁ Θ₁ G₂ Θ₂ : Type} [Group G₁] [MulAction G₁ Θ₁] [Group G₂] [MulAction G₂ Θ₂]
     (A₁ : RealizationSys Θ₁ G₁ (X → Y)) (A₂ : RealizationSys Θ₂ G₂ (X → Y))
@@ -129,6 +143,26 @@ abbrev FiberRadiusPointwiseLowerBoundStmt : Prop :=
     ∀ w : ΘB,
       dist (Ta (RA θ₁)) (Ta (RA θ₂)) / 2 ≤
         max (dist (RB w) (Ta (RA θ₁))) (dist (RB w) (Ta (RA θ₂)))
+
+abbrev FiberRadiusExtremumStmt : Prop :=
+  ∀ {ΘA ΘB S Behav : Type} [PseudoMetricSpace Behav] [Nonempty ΘB]
+    (adm : Set ΘA) (obs : ΘA → S) (dS : S → S → ℝ) (η : ℝ) (s : S)
+    (RA : ΘA → Behav) (RB : ΘB → Behav) (Ta : Behav → Behav),
+    let H := ImplFiber adm obs dS η s
+    H.Nonempty →
+    (∃ B : ℝ, ∀ θ₁ ∈ H, ∀ θ₂ ∈ H, dist (Ta (RA θ₁)) (Ta (RA θ₂)) ≤ B) →
+    fiberTargetDiam H RA Ta / 2 ≤
+      sInf {e : ℝ | ∃ w : ΘB, e = fiberWorstErr H RA RB Ta w}
+
+abbrev LipschitzFillDistanceBoundStmt : Prop :=
+  ∀ {X : Type} [PseudoMetricSpace X] {M : ℕ}
+    (D : Set X) (probes : Fin M → X) (f g : X → ℝ) (L h εSamp : ℝ),
+    0 ≤ L → 0 ≤ h → 0 ≤ εSamp →
+    (∀ x y : X, |f x - f y| ≤ L * dist x y) →
+    (∀ x y : X, |g x - g y| ≤ L * dist x y) →
+    (∀ x ∈ D, ∃ i : Fin M, dist x (probes i) ≤ h) →
+    (∀ i : Fin M, |f (probes i) - g (probes i)| ≤ εSamp) →
+    ∀ x ∈ D, |f x - g x| ≤ εSamp + 2 * L * h
 
 abbrev ProbeLowerBoundCollisionStmt : Prop :=
   ∀ {M k : ℕ}, M < k →
@@ -175,10 +209,19 @@ abbrev FixedGraphKnockoutLadderStmt : Prop :=
   let wEven : Fin 2 → ℝ := ![(1 : ℝ) / 2, (1 : ℝ) / 2]
   let wSkew : Fin 2 → ℝ := ![(1 : ℝ) / 4, (3 : ℝ) / 4]
   let u2 : Fin 2 → ℝ → ℝ := fun _ x => relu x
+  let ioRealize : (Fin 2 → ℝ) → (ℝ → ℝ) := fun w x => ∑ i : Fin 2, w i * u2 i x
+  let maxSingleKO1 : (Fin 2 → ℝ) → ℝ :=
+    fun w => max |singleUnitKOEffect w u2 0 1| |singleUnitKOEffect w u2 1 1|
   let ch3 : ℝ → Fin 3 → ℝ := fun x _ => relu x
-  (∀ x : ℝ, (∑ i : Fin 2, wEven i * u2 i x) = (∑ i : Fin 2, wSkew i * u2 i x)) ∧
+  ioRealize wEven = ioRealize wSkew ∧
   singleUnitKOSqSum wEven u2 1 = (1 : ℝ) / 2 ∧
   singleUnitKOSqSum wSkew u2 1 = (5 : ℝ) / 8 ∧
+  maxSingleKO1 wEven = (1 : ℝ) / 2 ∧
+  maxSingleKO1 wSkew = (3 : ℝ) / 4 ∧
+  (∀ {S : Type} (obsBB : (ℝ → ℝ) → S) (pred : S → ℝ),
+    (1 : ℝ) / 8 ≤
+      max |pred (obsBB (ioRealize wEven)) - maxSingleKO1 wEven|
+          |pred (obsBB (ioRealize wSkew)) - maxSingleKO1 wSkew|) ∧
   (∀ (α : Fin 2 → ℝ), (∀ i, 0 < α i) →
     singleUnitKOSqSum (fun i => wSkew i / α i) (fun i x => α i * u2 i x) 1 = (5 : ℝ) / 8) ∧
   (∀ x : ℝ, max2Agg (ch3 x) = max3Agg (ch3 x)) ∧
@@ -186,7 +229,14 @@ abbrev FixedGraphKnockoutLadderStmt : Prop :=
     max2Agg (ch3 x) - max2Agg (maskSingle3 i (ch3 x)) = 0 ∧
     max3Agg (ch3 x) - max3Agg (maskSingle3 i (ch3 x)) = 0) ∧
   (max2Agg (ch3 1) - max2Agg (maskPair3 0 1 (ch3 1)) = 1 ∧
-    max3Agg (ch3 1) - max3Agg (maskPair3 0 1 (ch3 1)) = 0)
+   max2Agg (ch3 1) - max2Agg (maskPair3 0 2 (ch3 1)) = 0 ∧
+   max2Agg (ch3 1) - max2Agg (maskPair3 1 2 (ch3 1)) = 0 ∧
+   (∀ i j : Fin 3, i < j → max3Agg (ch3 1) - max3Agg (maskPair3 i j (ch3 1)) = 0) ∧
+   pairKOSqSum3 max2Agg (ch3 1) = 1 ∧
+   pairKOSqSum3 max3Agg (ch3 1) = 0 ∧
+   (∀ (agg : (Fin 3 → ℝ) → ℝ) (h : Fin 3 → ℝ) (π : Equiv.Perm (Fin 3)),
+     pairKOSqSum3 (fun y => agg (fun k => y (π k))) (fun k => h (π.symm k)) =
+       pairKOSqSum3 agg h))
 
 abbrev CollinearSplitScopeStmt : Prop :=
   let cEven : Fin 2 → Fin 1 → ℝ := fun i _ => (![(1 : ℝ) / 2, (1 : ℝ) / 2] : Fin 2 → ℝ) i
@@ -197,6 +247,9 @@ abbrev CollinearSplitScopeStmt : Prop :=
   let uConst : Fin 1 → ℝ → ℝ := ![fun _ => 2 * relu 1]
   let cRamp : Fin 2 → Fin 3 → ℝ := fun i j => uRamp i (probes3 j)
   let cConst : Fin 1 → Fin 3 → ℝ := fun i j => uConst i (probes3 j)
+  (∀ {M : ℕ} (c : Fin M → ℝ) (α β : ℝ) (φ : (Fin M → ℝ) → ℝ),
+    0 ≤ α → 0 ≤ β → α + β = 1 →
+    evalAttr (![fun j => α * c j, fun j => β * c j]) φ = evalAttr (![c]) φ) ∧
   (∀ φ : (Fin 1 → ℝ) → ℝ,
     evalAttr cEven φ = evalAttr cFour φ ∧ evalAttr cSkew φ = evalAttr cFour φ) ∧
   (∀ x : ℝ, -1 ≤ x → x ≤ 1 → (∑ i : Fin 2, uRamp i x) = (∑ i : Fin 1, uConst i x)) ∧

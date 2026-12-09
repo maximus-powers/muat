@@ -8,7 +8,7 @@
   "progress_pct": 15,
   "lean_file": "lean/MuatSynthesis.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 3,
+  "sorry_count": 5,
   "axioms_used": [
     "A1: Architecture & Gauge Equivalence",
     "A2: Tiered Probe Protocol",
@@ -27,7 +27,8 @@
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
-    "zero_sorry_and_clean_axioms": false
+    "zero_sorry_and_clean_axioms": false,
+    "blind_spec_review_done": false
   },
   "assigned_agents": [
     "orch-carbon-0",
@@ -51,5 +52,10 @@
       "item": "Prove Boundary Taxonomy separating Theorem-Level Information/Capacity Limits (Fiber-Radius, 1-scalar whole-square collision, \u00b1uvX_22 axis-only ambiguity, discrete floor) from Method Refutations (d=3 pairwise, MSE collapse, displacement sums) + clean #print axioms",
       "done": false
     }
+  ],
+  "verified_decls_count": 0,
+  "total_decls_count": 5,
+  "open_paper_obligations": [
+    "Finite-precision fixed-point / floating-point rounding propagation and general abstract-family sampling-to-realization modulus wrapper beyond the two concrete nonlinear ReLU-metanetwork instances."
   ]
 }

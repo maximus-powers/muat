@@ -1,10 +1,10 @@
 {
   "project_name": "MUAT \u2014 Meta Universal Approximation Theorem",
-  "phase": "Sprint 0 Build & Zoo-0 Complete — Running Astra Blind Back-Translation (S0-04)",
+  "phase": "Sprint 0 Build & Zoo-0 Complete \u2014 Running Astra Blind Back-Translation (S0-04)",
   "orchestrator_status": "SPRINT0_BLIND_SPEC_AUDIT",
   "updated_at": "2026-12-09T21:16:00Z",
   "hud": {
-    "total_lean_sorrys": 24,
+    "total_lean_sorrys": 29,
     "theorems_verified": 0,
     "theorems_total": 5,
     "witnesses_verified": 0,
@@ -13,8 +13,10 @@
     "sharpness_counterexamples_total": 6,
     "obstructions_logged": 6,
     "discovery_cap_usd_per_cycle": 3.0,
-    "falsifier_latency_ms": 15.867,
-    "lean_incremental_sec": 8.57
+    "falsifier_latency_ms": 8.188,
+    "lean_incremental_sec": 5.67,
+    "verified_decls_count": 4,
+    "total_decls_count": 33
   },
   "model_hierarchy": {
     "carbon": {

@@ -9,6 +9,12 @@ theorem probe_gauge_and_cross_arch_invariant : ProbeGaugeAndCrossArchInvariantSt
 theorem fiber_radius_pointwise_lower_bound : FiberRadiusPointwiseLowerBoundStmt := by
   sorry
 
+theorem fiber_radius_extremum : FiberRadiusExtremumStmt := by
+  sorry
+
+theorem lipschitz_fill_distance_bound : LipschitzFillDistanceBoundStmt := by
+  sorry
+
 theorem probe_lower_bound_collision : ProbeLowerBoundCollisionStmt := by
   sorry
 

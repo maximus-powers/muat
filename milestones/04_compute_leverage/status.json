@@ -8,7 +8,7 @@
   "progress_pct": 15,
   "lean_file": "lean/ComputeLeverage.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 3,
+  "sorry_count": 4,
   "axioms_used": [
     "A2: 4-Role Isolated Probe Banks (P_enc, P_opt, P_val, P_audit_sealed)",
     "A3: First-Order Probe Metric g_Z(z) = J^T W_probe J"
@@ -29,7 +29,8 @@
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
-    "zero_sorry_and_clean_axioms": false
+    "zero_sorry_and_clean_axioms": false,
+    "blind_spec_review_done": false
   },
   "assigned_agents": [
     "speed-neon-1",
@@ -57,5 +58,10 @@
       "item": "Prove Euclidean Unit-Ball (B_2^N) & Fractional-Rank (K' \u2264 (1-c)N) Subspace Floor + Behavioral Lower-Sensitivity Transfer \u2014 0 sorry",
       "done": false
     }
+  ],
+  "verified_decls_count": 0,
+  "total_decls_count": 4,
+  "open_paper_obligations": [
+    "Measure-theoretic Gaussian expectation wrapper around the orthonormal trace identity, 4-bank statistical generalization bound, and Living vs. Static Codebook retention/capacity falsifier formalization."
   ]
 }

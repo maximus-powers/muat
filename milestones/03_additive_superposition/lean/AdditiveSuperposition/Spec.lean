@@ -81,19 +81,34 @@ abbrev AxisOnlyInteractionNonIdentifiabilityStmt : Prop :=
    bilinearSignedSpec 0 (1, 1) (jointProbe, 0) = 1 ∧
    bilinearSignedSpec (-1) (1, 1) (jointProbe, 0) = 0)
 
+def coupledTwoRayGraph (a : ℝ) (x : ℝ × ℝ) : ℝ :=
+  relu (a * (x.1 + x.2) - 1)
+
 abbrev PreTuningJacobianCertificateStmt : Prop :=
-  (∀ {k : ℕ} (g : (Fin k → ℝ) → ℝ) (z₀ v : Fin k → ℝ) (φ' : ℝ → ℝ) (H : ℝ),
-    0 ≤ H →
+  (∀ {k : ℕ} (Jtarget gProt : (Fin k → ℝ) → ℝ) (z₀ v : Fin k → ℝ)
+    (φ' : ℝ → ℝ) (H α : ℝ),
+    0 ≤ H → 0 < α →
+    Jtarget (fun i => z₀ i + v i) - Jtarget z₀ ≥ α →
     (∀ t ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivAt (fun s : ℝ => g (fun i => z₀ i + s * v i)) (φ' t) t) →
+      HasDerivAt (fun s : ℝ => gProt (fun i => z₀ i + s * v i)) (φ' t) t) →
     φ' 0 = 0 →
     (∀ t ∈ Set.Icc (0 : ℝ) 1, |φ' t - φ' 0| ≤ H * t * (∑ i : Fin k, (v i) ^ 2)) →
-    |g (fun i => z₀ i + v i) - g z₀| ≤ ((1 : ℝ) / 2) * H * (∑ i : Fin k, (v i) ^ 2)) ∧
-  (∀ {Z : Type} (Jtarget gProt : Z → ℝ) (z₀ z' : Z) (α : ℝ),
-    (∀ z, gProt z = Jtarget z) →
-    0 < α →
-    Jtarget z' - Jtarget z₀ = α →
-    |gProt z' - gProt z₀| = α)
+    Jtarget (fun i => z₀ i + v i) - Jtarget z₀ ≥ α ∧
+    |gProt (fun i => z₀ i + v i) - gProt z₀| ≤ ((1 : ℝ) / 2) * H * (∑ i : Fin k, (v i) ^ 2)) ∧
+  (∀ (z₀ : ℝ × ℝ) (α : ℝ),
+    z₀ ∈ UnitSquare → 0 < α → z₀.1 + α ≤ 1 →
+    (∀ x ∈ TwoRayD2, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+      HasDerivAt
+        (fun s : ℝ => twoRayGraph (twoRayCompiler (z₀.1 + s * α, z₀.2)) x) 0 t) ∧
+    twoRayGraph (twoRayCompiler (z₀.1 + α, z₀.2)) (1, 0) -
+      twoRayGraph (twoRayCompiler z₀) (1, 0) = α ∧
+    ∀ x ∈ TwoRayD2,
+      |twoRayGraph (twoRayCompiler (z₀.1 + α, z₀.2)) x -
+        twoRayGraph (twoRayCompiler z₀) x| = 0) ∧
+  (∀ (u₀ α : ℝ),
+    0 ≤ u₀ → 0 < α →
+    coupledTwoRayGraph (1 + u₀ + α) (1, 0) - coupledTwoRayGraph (1 + u₀) (1, 0) = α ∧
+    |coupledTwoRayGraph (1 + u₀ + α) (0, 1) - coupledTwoRayGraph (1 + u₀) (0, 1)| = α)
 
 abbrev DualModeAndOrderedHistoryStmt : Prop :=
   (∀ {Θ Sig Behav : Type} (R : Θ → Behav) (S : Θ → Sig) (θ₁ θ₂ : Θ),

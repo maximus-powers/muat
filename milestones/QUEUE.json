@@ -46,7 +46,7 @@
       "depends_on": ["S0-00"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Frozen Spec/*.lean (0 sorry, 0 ': True', cone_sha256=36106ee44745); queued for S0-04 blind back-translation",
+      "next_command": "Frozen Spec/*.lean v2 (0 sorry, 0 ': True', 33 1-to-1 bound decls, cone=a5a98f432b933677); queued for S0-04 R2",
       "artifacts": [
         "milestones/01_probe_tomography/lean/ProbeTomography.lean",
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean",
@@ -100,7 +100,7 @@
       "depends_on": ["S0-01", "S0-02"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Awaiting Astra blind English back-translation on comment-stripped Spec/*.lean (cone 36106ee44745)",
+      "next_command": "Awaiting Astra S0-04 R2 blind back-translation on updated *Stmt types (cone a5a98f432b933677)",
       "artifacts": [
         "milestones/WITNESS_CONTRACTS.md"
       ],
@@ -116,7 +116,7 @@
       "depends_on": ["S0-00", "S0-03"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Completed: zoo_factory.py + 108-subject Zoo-0 cached on modal://muat-zoos/zoo_0_v1 & private HF maximuspowers/muat-zoo-0-v1 (011034d)",
+      "next_command": "Completed: zoo_factory.py v1.1 + 108-subject row-disjoint Zoo-0 cached on modal://muat-zoos & private HF maximuspowers/muat-zoo-0-v1 (db581e9)",
       "artifacts": [
         "milestones/MODEL_ZOOS.md",
         "model_zoo/dataset_generation/"
@@ -133,7 +133,7 @@
       "depends_on": ["S0-05"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Completed: all 3 kickoff diagnostics + gauge/baseline comparator recorded in milestones/01_probe_tomography/zoo0_manifest.json (0 sealed looks)",
+      "next_command": "Completed: empirical blinded knockout & coupled forward-pass diagnostics + failing negative controls recorded in zoo0_manifest.json (0 sealed looks)",
       "artifacts": [
         "milestones/WITNESS_CONTRACTS.md"
       ],

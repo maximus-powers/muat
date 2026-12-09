@@ -1,13 +1,36 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
+  "checker_version": "2.0.0",
   "lean_toolchain": "leanprover/lean4:v4.16.0",
-  "spec_hashes": {
-    "01_probe_tomography": "3f4902d480f41da91247097aabe17b816499a2d63533e0cd0128ee502a75ae41",
+  "lean_version_verified": "Lean (version 4.16.0, x86_64-unknown-linux-gnu, commit 128a1e6b0a82, Release)",
+  "env_hashes": {
+    "lean-toolchain": "b3f7d43e005c36e7980721171c8809899ec3c0bc338f35568f54606beb7149a8",
+    "lakefile.toml": "9fcbf0606ef4793944b6817bc4964862f453e6b37d5fb5a5f0e197e0f2673cdb",
+    "lake-manifest.json": "13baa8da8b2fc0da615618bdea439a940f00d86e9c1e257fe53186efadc75171"
+  },
+  "spec_file_hashes": {
+    "01_probe_tomography": "a643780f6e6da949c33900a224a856b42deb3ac7ca96ada1697562554d8dab31",
     "02_symmetry_collapse": "0226257352083ed2d9d43b523adcc475de2f61391548531d3a891337f87a782b",
-    "03_additive_superposition": "3333edb99b744f4c603d8fa4cafc02dcf84068f14b06918452336515a6b94b04",
-    "04_compute_leverage": "149b84e2c4bb18032952bd45f7d2b7385a75aa4c52bf67b42a664ff38b53dae0",
-    "05_muat_synthesis": "bf9390214428f3895909f88ca6098978fafd2ee3910571543b08a75c142c2e4f",
-    "transitive_cone_sha256": "36106ee4474528a9911d75e72e85f712377d323a4b2c391d8be656bfe59385c1"
+    "03_additive_superposition": "a0bb3935e5ff0bab75bbe8cbc1a3d798435e46018685de8fbda31b3850c8eaf9",
+    "04_compute_leverage": "72fae3e7eb575a9ea6b938b71fadb9faf0086b9a30334e283baf40cca431f6c0",
+    "05_muat_synthesis": "d15af190d1a4545840d3c867a2642cc4d8cac3194c6f19e2e926974dfc32c5f2"
+  },
+  "inventory_sha256": "4b33d3388b694fc8dcceeccf7312ad7003f240021ed285f467f22dc0f47dbc07",
+  "transitive_cone_sha256": "a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96",
+  "open_paper_obligations": {
+    "01_probe_tomography": [
+      "General greedy submodular pair-separation sample-complexity rate & isotropic Gaussian O(k) rotation-invariance lemma (Proposition 3.4b)."
+    ],
+    "02_symmetry_collapse": [],
+    "03_additive_superposition": [
+      "Multivariable vector-valued protected Fr\u00e9chet-Hessian certificate beyond 1D directional rays and explicit two-ray witnesses."
+    ],
+    "04_compute_leverage": [
+      "Measure-theoretic Gaussian expectation wrapper around the orthonormal trace identity, 4-bank statistical generalization bound, and Living vs. Static Codebook retention/capacity falsifier formalization."
+    ],
+    "05_muat_synthesis": [
+      "Finite-precision fixed-point / floating-point rounding propagation and general abstract-family sampling-to-realization modulus wrapper beyond the two concrete nonlinear ReLU-metanetwork instances."
+    ]
   },
   "blind_back_translation": {
     "approved": false,

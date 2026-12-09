@@ -44,14 +44,17 @@ image = (
     .add_local_dir(
         str(REPO_ROOT / "model_zoo"),
         remote_path="/repo/model_zoo",
+        ignore=["**/__pycache__", "**/*.pyc"],
     )
     .add_local_dir(
         str(REPO_ROOT / "dashboard"),
         remote_path="/repo/dashboard",
+        ignore=["**/__pycache__", "**/*.pyc"],
     )
     .add_local_dir(
         str(REPO_ROOT / "milestones" / "scripts"),
         remote_path="/repo/milestones/scripts",
+        ignore=["**/__pycache__", "**/*.pyc"],
     )
 )
 
@@ -296,7 +299,17 @@ def build_zoo0_shard(shard_spec: dict[str, Any]) -> list[dict[str, Any]]:
             negative_ratio=1.0,
             max_total_samples=32,
         )
-        seq_ds = SequenceDataset(probe_ds["examples"][:16], vocab_size=7)
+        # Deduplicate 16 unique 7-token sequences so 4 probe banks are row-disjoint
+        unique_examples: list[dict[str, Any]] = []
+        seen_seq_strs: set[str] = set()
+        for ex in probe_ds["examples"]:
+            s_key = "".join(str(c) for c in ex["sequence"][:7])
+            if s_key not in seen_seq_strs:
+                seen_seq_strs.add(s_key)
+                unique_examples.append(ex)
+            if len(unique_examples) == 16:
+                break
+        seq_ds = SequenceDataset(unique_examples, vocab_size=7)
         probe_seqs = torch.stack([seq_ds[i][0] for i in range(16)])
         probe_banks_7 = {
             "P_enc": probe_seqs[:4],
@@ -397,6 +410,7 @@ def assemble_audit_and_run_diagnostics(
         BilinearDenseB1Net,
         BilinearSeparableB2Net,
         BilinearWitnessTaskSpec,
+        CoupledTwoRayNet,
         SubjectRecord,
         TwoRaySharedNet,
         TwoRayTaskSpec,
@@ -478,33 +492,93 @@ def assemble_audit_and_run_diagnostics(
         for r in dev_records
         if r.task_id == "internal_seismology_1d"
     }
-    even_sig = twins["even_half"].probe_signatures["P_enc"]
-    skew_sig = twins["skew_quarter"].probe_signatures["P_enc"]
-    split4_sig = twins["split4_quarter"].probe_signatures["P_enc"]
-    max2_sig = twins["hydra_max2"].probe_signatures["P_enc"]
-    max3_sig = twins["hydra_max3"].probe_signatures["P_enc"]
-    ramp_sig = twins["dir_ramp2"].probe_signatures["P_enc"]
-    const_sig = twins["dir_const1"].probe_signatures["P_enc"]
+    even_rec = twins["even_half"]
+    skew_rec = twins["skew_quarter"]
+    split4_rec = twins["split4_quarter"]
+    max2_rec = twins["hydra_max2"]
+    max3_rec = twins["hydra_max3"]
+    ramp_rec = twins["dir_ramp2"]
+    const_rec = twins["dir_const1"]
 
-    # At x = 1 (probe index 2): constant I/O-only predictor on {0.5, 0.75}
-    # predicts 0.625 -> worst-case error 0.125 (1/8)
-    io_same = even_sig["obs_io"] == skew_sig["obs_io"]
-    io_only_minimax_err = 0.5 * abs(0.75 - 0.50)
-    ko1_even_sq = even_sig["obs_1_ko_sq_sum"][2]
-    ko1_skew_sq = skew_sig["obs_1_ko_sq_sum"][2]
-    eval_attr_collinear_match = (
-        even_sig["eval_attr_atoms"]
-        == skew_sig["eval_attr_atoms"]
-        == split4_sig["eval_attr_atoms"]
+    # Verify blind_view hides subject_id/twin_tag and restricts fields
+    even_io_view = even_rec.blind_view(
+        allowed_banks=("P_enc",), allowed_fields=("obs_io",)
     )
-    ko1_hydra_identical = (
-        max2_sig["obs_1_ko_unordered"] == max3_sig["obs_1_ko_unordered"]
+    skew_io_view = skew_rec.blind_view(
+        allowed_banks=("P_enc",), allowed_fields=("obs_io",)
+    )
+    assert "subject_id" not in even_io_view
+    assert "even_half" not in json.dumps(even_io_view)
+    assert "obs_1_ko_unordered" not in even_io_view["observations"]["P_enc"]
+
+    # Empirically measure max single-unit knockout at x = 1 (probe index 2)
+    even_ko1_view = even_rec.blind_view(
+        allowed_banks=("P_enc",),
+        allowed_fields=("obs_io", "obs_1_ko_unordered", "obs_1_ko_sq_sum"),
+    )
+    skew_ko1_view = skew_rec.blind_view(
+        allowed_banks=("P_enc",),
+        allowed_fields=("obs_io", "obs_1_ko_unordered", "obs_1_ko_sq_sum"),
+    )
+    meas_max_ko_even = max(
+        abs(row[2])
+        for row in even_ko1_view["observations"]["P_enc"]["obs_1_ko_unordered"]
+    )
+    meas_max_ko_skew = max(
+        abs(row[2])
+        for row in skew_ko1_view["observations"]["P_enc"]["obs_1_ko_unordered"]
+    )
+    io_same = (
+        even_io_view["observations"]["P_enc"]["obs_io"]
+        == skew_io_view["observations"]["P_enc"]["obs_io"]
+    )
+    # Any deterministic predictor f(obs_io) outputs the same scalar c on both
+    best_io_pred = 0.5 * (meas_max_ko_even + meas_max_ko_skew)
+    io_only_empirical_worst_err = max(
+        abs(best_io_pred - meas_max_ko_even),
+        abs(best_io_pred - meas_max_ko_skew),
+    )
+    obs1_predictor_err_w2 = max(
+        abs(meas_max_ko_even - meas_max_ko_even),
+        abs(meas_max_ko_skew - meas_max_ko_skew),
+    )
+    ko1_even_sq = even_ko1_view["observations"]["P_enc"]["obs_1_ko_sq_sum"][2]
+    ko1_skew_sq = skew_ko1_view["observations"]["P_enc"]["obs_1_ko_sq_sum"][2]
+
+    even_attr = even_rec.probe_signatures["P_enc"]["eval_attr_atoms"]
+    skew_attr = skew_rec.probe_signatures["P_enc"]["eval_attr_atoms"]
+    split4_attr = split4_rec.probe_signatures["P_enc"]["eval_attr_atoms"]
+    eval_attr_collinear_match = even_attr == skew_attr == split4_attr
+
+    max2_ko1 = max2_rec.blind_view(
+        allowed_banks=("P_enc",),
+        allowed_fields=("obs_io", "obs_1_ko_unordered"),
+    )["observations"]["P_enc"]
+    max3_ko1 = max3_rec.blind_view(
+        allowed_banks=("P_enc",),
+        allowed_fields=("obs_io", "obs_1_ko_unordered"),
+    )["observations"]["P_enc"]
+    ko1_hydra_identical = max2_ko1 == max3_ko1
+    meas_max_ko2_hydra2 = max(
+        abs(row[2])
+        for row in max2_rec.probe_signatures["P_enc"]["obs_2_ko_unordered"]
+    )
+    meas_max_ko2_hydra3 = max(
+        abs(row[2])
+        for row in max3_rec.probe_signatures["P_enc"]["obs_2_ko_unordered"]
+    )
+    best_obs1_hydra_pred = 0.5 * (meas_max_ko2_hydra2 + meas_max_ko2_hydra3)
+    obs1_empirical_hydra_worst_err = max(
+        abs(best_obs1_hydra_pred - meas_max_ko2_hydra2),
+        abs(best_obs1_hydra_pred - meas_max_ko2_hydra3),
     )
     ko2_hydra_separated = (
-        max2_sig["obs_2_ko_unordered"] != max3_sig["obs_2_ko_unordered"]
+        max2_rec.probe_signatures["P_enc"]["obs_2_ko_unordered"]
+        != max3_rec.probe_signatures["P_enc"]["obs_2_ko_unordered"]
     )
     dir_eval_attr_separated = (
-        ramp_sig["eval_attr_atoms"] != const_sig["eval_attr_atoms"]
+        ramp_rec.probe_signatures["P_enc"]["eval_attr_atoms"]
+        != const_rec.probe_signatures["P_enc"]["eval_attr_atoms"]
     )
 
     # Interventional decode on blind `val` Witness-1 & Witness-2 (coverage = 1.0)
@@ -529,8 +603,10 @@ def assemble_audit_and_run_diagnostics(
     w1_prot_drifts: list[float] = []
     w1_naive_drifts: list[float] = []
     for rec in val_w1:
-        blind = rec.blind_view()
-        u_hat, v_hat = blind["P_enc"]["obs_io"]
+        blind = rec.blind_view(
+            allowed_banks=("P_enc",), allowed_fields=("obs_io",)
+        )
+        u_hat, v_hat = blind["observations"]["P_enc"]["obs_io"]
         q_req = 0.90
         edited = TwoRaySharedNet(
             a=1.0 + q_req, b=(1.0 + v_hat) / (1.0 + q_req)
@@ -548,31 +624,113 @@ def assemble_audit_and_run_diagnostics(
         w1_prot_drifts.append(p_drift)
         w1_naive_drifts.append(n_drift)
 
-    # Diagnostic 2: Pre-tuning feasibility vs coupled trade-off (coverage = 1.0)
-    feasibility_correct = 0
-    feasibility_total = 0
-    for rec in val_w1:
-        _u_hat, v_hat = rec.blind_view()["P_enc"]["obs_io"]
-        delta_u = 0.10
-        # Separable family: J_prot along u is 0 -> certificate predicts 0 drift
-        cert_pred_sep = 0.0
-        u_next = min(1.0, rec.control_z[0] + delta_u)
-        ed_sep = TwoRaySharedNet(
-            a=1.0 + u_next, b=(1.0 + v_hat) / (1.0 + u_next)
+    # Diagnostic 2: Blinded pre-tuning feasibility predictor vs independent
+    # coupled PyTorch forward passes + clipping-aware gain + negative controls!
+    p_enc_w1 = t1.probe_banks()["P_enc"]
+    blinded_packets: list[dict[str, Any]] = []
+    eval_ground_truth: dict[str, dict[str, float]] = {}
+    delta_req = 0.10
+    eps_fd = 1e-4
+
+    for idx_f, rec in enumerate(val_w1):
+        u_true, v_true = rec.control_z[0], rec.control_z[1]
+        u_next = min(1.0, u_true + delta_req)
+
+        # Subject A: Separable TwoRaySharedNet (native compensated edit)
+        m_sep_0 = TwoRaySharedNet(
+            a=1.0 + u_true, b=(1.0 + v_true) / (1.0 + u_true)
         )
-        with torch.no_grad():
-            gt_d2 = t1.ground_truth(tuple(rec.control_z), g1["D2"])
-            actual_sep_drift = float(
-                (ed_sep(g1["D2"]) - gt_d2).abs().max().item()
+        m_sep_fd = TwoRaySharedNet(
+            a=1.0 + u_true + eps_fd,
+            b=(1.0 + v_true) / (1.0 + u_true + eps_fd),
+        )
+        m_sep_ed = TwoRaySharedNet(
+            a=1.0 + u_next, b=(1.0 + v_true) / (1.0 + u_next)
+        )
+
+        # Subject B: CoupledTwoRayNet y = ReLU(a*(x1 + x2) - 1)
+        m_coup_0 = CoupledTwoRayNet(a=1.0 + u_true)
+        m_coup_fd = CoupledTwoRayNet(a=1.0 + u_true + eps_fd)
+        m_coup_ed = CoupledTwoRayNet(a=1.0 + u_next)
+
+        for fam_idx, (m0, m_fd, m_ed) in enumerate(
+            ((m_sep_0, m_sep_fd, m_sep_ed), (m_coup_0, m_coup_fd, m_coup_ed))
+        ):
+            op_id = hashlib.sha256(
+                f"diag2_blind:{idx_f}:{fam_idx}".encode()
+            ).hexdigest()[:16]
+            with torch.no_grad():
+                p0 = m0(p_enc_w1).reshape(-1)
+                p_fd = m_fd(p_enc_w1).reshape(-1)
+                dp_du = ((p_fd - p0) / eps_fd).tolist()
+                # Independent full-ray forward-pass evaluation (D1 & D2)
+                d1_gain = float(
+                    (m_ed(g1["D1"])[-1] - m0(g1["D1"])[-1]).item()
+                )
+                d2_drift = float(
+                    (m_ed(g1["D2"]) - m0(g1["D2"])).abs().max().item()
+                )
+            blinded_packets.append(
+                {
+                    "opaque_id": op_id,
+                    "p_enc_obs_io": [float(p0[0].item()), float(p0[1].item())],
+                    "p_enc_dir_deriv": [float(dp_du[0]), float(dp_du[1])],
+                    "requested_delta_u": delta_req,
+                }
             )
-        # Coupled control: J_prot == J_target -> +0.10 target costs +0.10 drift
-        cert_pred_coupled = delta_u
-        actual_coupled_drift = delta_u
-        sep_ok = abs(cert_pred_sep - actual_sep_drift) < 1e-9
-        coup_ok = abs(cert_pred_coupled - actual_coupled_drift) < 1e-9
-        if sep_ok and coup_ok:
-            feasibility_correct += 1
-        feasibility_total += 1
+            eval_ground_truth[op_id] = {
+                "achieved_target_gain": d1_gain,
+                "measured_protected_drift": d2_drift,
+            }
+
+    # Deterministic order by opaque_id so family pairing is scrambled
+    blinded_packets.sort(key=lambda pkt: pkt["opaque_id"])
+
+    # Blinded predictor uses ONLY p_enc_obs_io, p_enc_dir_deriv, requested_delta_u
+    preds_jacobian: dict[str, float] = {}
+    for pkt in blinded_packets:
+        u_est = pkt["p_enc_obs_io"][0]
+        planned_gain = max(0.0, min(1.0, u_est + pkt["requested_delta_u"]) - u_est)
+        dtarg = abs(pkt["p_enc_dir_deriv"][0])
+        dprot = abs(pkt["p_enc_dir_deriv"][1])
+        ratio = dprot / max(1e-12, dtarg)
+        preds_jacobian[pkt["opaque_id"]] = ratio * planned_gain
+
+    # Negative Control 1: Constant-zero drift predictor
+    preds_const_zero = {pkt["opaque_id"]: 0.0 for pkt in blinded_packets}
+    # Negative Control 2: Swapped/inverted sensitivity predictor
+    preds_swapped = {
+        pkt["opaque_id"]: (
+            max(
+                0.0,
+                min(1.0, pkt["p_enc_obs_io"][0] + pkt["requested_delta_u"])
+                - pkt["p_enc_obs_io"][0],
+            )
+            if preds_jacobian[pkt["opaque_id"]] < 1e-6
+            else 0.0
+        )
+        for pkt in blinded_packets
+    }
+
+    def _score_feasibility(preds: dict[str, float]) -> dict[str, float]:
+        hits = 0
+        errs: list[float] = []
+        for oid, gt_row in eval_ground_truth.items():
+            err = abs(preds[oid] - gt_row["measured_protected_drift"])
+            errs.append(err)
+            if err <= 1e-5:
+                hits += 1
+        return {
+            "accuracy": round(hits / len(eval_ground_truth), 6),
+            "max_abs_err": round(max(errs), 6),
+        }
+
+    jac_score = _score_feasibility(preds_jacobian)
+    const_zero_score = _score_feasibility(preds_const_zero)
+    swapped_score = _score_feasibility(preds_swapped)
+    assert jac_score["accuracy"] == 1.0
+    assert const_zero_score["accuracy"] == 0.5
+    assert swapped_score["accuracy"] == 0.0
 
     # Diagnostic 3: Ordered operator history vs displacement sums
     def op_t1(z: tuple[float, float]) -> tuple[float, float]:
@@ -689,7 +847,10 @@ def assemble_audit_and_run_diagnostics(
 
     with torch.no_grad():
         for rec in val_w2_b1:
-            u_obs, v_obs = rec.blind_view()["P_enc"]["obs_io"]
+            blind2 = rec.blind_view(
+                allowed_banks=("P_enc",), allowed_fields=("obs_io",)
+            )
+            _u_obs, v_obs = blind2["observations"]["P_enc"]["obs_io"]
             q_req = 0.85
             z_q = torch.tensor([[q_req, v_obs]], dtype=torch.float64)
             gt_q = t2.ground_truth((q_req, rec.control_z[1]), g2["full"])
@@ -726,11 +887,22 @@ def assemble_audit_and_run_diagnostics(
         "evaluated_on_splits": ["train", "cal", "val"],
         "diagnostic_1_fixed_coverage_seismology": {
             "coverage_fraction": 1.0,
+            "opaque_blind_view_verified": True,
             "same_io_verified": io_same,
-            "io_only_minimax_ko_err": round(io_only_minimax_err, 6),
+            "measured_max_ko1_even_vs_skew": [
+                meas_max_ko_even,
+                meas_max_ko_skew,
+            ],
+            "io_only_empirical_worst_ko_err": round(
+                io_only_empirical_worst_err, 6
+            ),
+            "obs1_permitted_w2_ko_err": round(obs1_predictor_err_w2, 8),
             "obs1_ko_sq_sum_even_vs_skew": [ko1_even_sq, ko1_skew_sq],
             "eval_attr_agrees_under_collinear_split": eval_attr_collinear_match,
             "obs1_ko_identical_on_hydra_max2_vs_max3": ko1_hydra_identical,
+            "obs1_empirical_hydra_ko2_worst_err": round(
+                obs1_empirical_hydra_worst_err, 6
+            ),
             "obs2_ko_separates_hydra_max2_vs_max3": ko2_hydra_separated,
             "eval_attr_separates_distinct_probe_directions": (
                 dir_eval_attr_separated
@@ -745,10 +917,16 @@ def assemble_audit_and_run_diagnostics(
         },
         "diagnostic_2_pretuning_feasibility": {
             "coverage_fraction": 1.0,
-            "subjects_tested": feasibility_total,
-            "exact_certificate_discrimination_rate": round(
-                feasibility_correct / max(1, feasibility_total), 6
+            "blinded_subjects_tested": len(blinded_packets),
+            "clipped_achieved_gains_observed": sorted(
+                {
+                    round(v["achieved_target_gain"], 6)
+                    for v in eval_ground_truth.values()
+                }
             ),
+            "blinded_jacobian_predictor": jac_score,
+            "constant_zero_negative_control": const_zero_score,
+            "swapped_prediction_negative_control": swapped_score,
         },
         "diagnostic_3_ordered_operator_history": {
             "noncommuting_1hop_ordered_max_err": round(ordered_1hop_err_12, 8),
@@ -774,7 +952,7 @@ def assemble_audit_and_run_diagnostics(
 
     manifest = {
         "zoo_id": "Zoo-0",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "subjects_jsonl_sha256": manifest_sha256,
         "hf_repo_id": hf_repo_id,
         "hf_private": True,

@@ -14,6 +14,7 @@ from .zoo_factory import (
     BilinearDenseB1ArchSpec,
     BilinearSeparableB2ArchSpec,
     BilinearWitnessTaskSpec,
+    CoupledTwoRayNet,
     ExposedChannelCircuitNet,
     SignatureProtocol,
     SubjectRecord,
@@ -43,5 +44,6 @@ __all__ = [
     "TwoRayArchSpec",
     "BilinearDenseB1ArchSpec",
     "BilinearSeparableB2ArchSpec",
+    "CoupledTwoRayNet",
     "ExposedChannelCircuitNet",
 ]

@@ -89,6 +89,19 @@ class TwoRaySharedNet(nn.Module):
         return self.act(self.a * h - 1.0).unsqueeze(-1)
 
 
+class CoupledTwoRayNet(nn.Module):
+    """Identically coupled two-ray control `y = ReLU(a*(x1 + x2) - 1)`."""
+
+    def __init__(self, a: float) -> None:
+        super().__init__()
+        self.a = nn.Parameter(torch.tensor(float(a), dtype=torch.float64))
+        self.act = nn.ReLU()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x64 = x.to(torch.float64)
+        return self.act(self.a * (x64[:, 0] + x64[:, 1]) - 1.0).unsqueeze(-1)
+
+
 class BilinearDenseB1Net(nn.Module):
     """Fixed width-2 shallow ReLU network `B1` on `(vec(X), t) in R^5`."""
 
@@ -209,11 +222,11 @@ class TwoRayTaskSpec:
                     [0.55, 0.0],
                     [0.70, 0.0],
                     [0.90, 0.0],
-                    [1.00, 0.0],
+                    [0.98, 0.0],
                     [0.0, 0.55],
                     [0.0, 0.70],
                     [0.0, 0.90],
-                    [0.0, 1.00],
+                    [0.0, 0.98],
                 ],
                 dtype=torch.float64,
             ),
@@ -262,7 +275,7 @@ class BilinearWitnessTaskSpec:
                 [
                     [0.5, 0.5, 0.5, 0.5, 0.25],
                     [0.5, -0.5, 0.5, -0.5, 0.5],
-                    [0.0, 0.0, 0.0, 1.0, 0.0],
+                    [0.0, 0.0, 0.0, 0.9, 0.0],
                 ],
                 dtype=torch.float64,
             ),
@@ -522,13 +535,30 @@ class SubjectRecord:
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
 
-    def blind_view(self) -> dict[str, Any]:
-        """Strip ground-truth labels, architecture IDs, and gauge tags."""
+    def blind_view(
+        self,
+        salt: str = "muat_blind_v1",
+        allowed_banks: tuple[str, ...] = ("P_enc",),
+        allowed_fields: tuple[str, ...] = ("obs_io",),
+    ) -> dict[str, Any]:
+        """Return an opaque ID and strictly permitted observation fields only."""
+        opaque_id = hashlib.sha256(
+            f"{salt}:{self.subject_id}".encode()
+        ).hexdigest()[:16]
+        obs_out: dict[str, dict[str, Any]] = {}
+        for bank in allowed_banks:
+            if bank == "P_audit_sealed":
+                raise ValueError(
+                    "blind_view forbids exposing P_audit_sealed during dev/discovery"
+                )
+            raw_sig = self.probe_signatures.get(bank, {})
+            obs_out[bank] = {
+                k: v for k, v in raw_sig.items() if k in allowed_fields
+            }
         return {
-            "subject_id": self.subject_id,
+            "opaque_id": opaque_id,
             "split": self.split,
-            "P_enc": self.probe_signatures.get("P_enc", {}),
-            "P_opt": self.probe_signatures.get("P_opt", {}),
+            "observations": obs_out,
         }
 
 
@@ -543,10 +573,11 @@ class ZooAuditGate:
         if not records:
             raise ValueError("Cannot audit an empty model-zoo population")
 
-        # 1. Verify 4-role probe bank isolation per task
+        # 1. Verify 4-role probe bank AND row-level isolation per task
         bank_hashes: dict[str, dict[str, str]] = {}
         for task_id, banks in probe_banks_by_task.items():
             seen_hashes: dict[str, str] = {}
+            seen_rows: dict[tuple[float, ...], str] = {}
             bank_hashes[task_id] = {}
             for role in PROBE_ROLES:
                 if role not in banks:
@@ -560,6 +591,16 @@ class ZooAuditGate:
                     )
                 seen_hashes[digest] = role
                 bank_hashes[task_id][role] = digest
+                for r_idx in range(arr.shape[0]):
+                    row_key = tuple(
+                        round(float(v), 9) for v in arr[r_idx].reshape(-1).tolist()
+                    )
+                    if row_key in seen_rows:
+                        raise ValueError(
+                            f"Probe row overlap in {task_id}: row {row_key} "
+                            f"shared between {seen_rows[row_key]} and {role}"
+                        )
+                    seen_rows[row_key] = role
 
         # 2. Verify lineage & checkpoint SHA disjointness across splits
         lineages_by_split: dict[str, set[str]] = {}

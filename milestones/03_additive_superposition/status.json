@@ -27,7 +27,8 @@
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
-    "zero_sorry_and_clean_axioms": false
+    "zero_sorry_and_clean_axioms": false,
+    "blind_spec_review_done": false
   },
   "assigned_agents": [
     "forensics-hydrogen-wave",
@@ -55,5 +56,10 @@
       "item": "Prove Ordered Edit-History Compilation vs Non-Commuting ((1,1) vs (1,0)) and Commuting Non-Translation (2x, 3x: 6 vs 4) Displacement Sums + optional two-source corollary \u2014 0 sorry",
       "done": false
     }
+  ],
+  "verified_decls_count": 2,
+  "total_decls_count": 7,
+  "open_paper_obligations": [
+    "Multivariable vector-valued protected Fr\u00e9chet-Hessian certificate beyond 1D directional rays and explicit two-ray witnesses."
   ]
 }

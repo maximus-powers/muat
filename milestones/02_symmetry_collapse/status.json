@@ -27,7 +27,8 @@
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
-    "zero_sorry_and_clean_axioms": false
+    "zero_sorry_and_clean_axioms": false,
+    "blind_spec_review_done": false
   },
   "assigned_agents": [
     "speed-neon-1",
@@ -55,5 +56,8 @@
       "item": "Separate global quotient-section tie obstruction from parameterized chart compilation D_B : Z \u2192 \u0398_B \u2014 0 sorry",
       "done": false
     }
-  ]
+  ],
+  "verified_decls_count": 1,
+  "total_decls_count": 5,
+  "open_paper_obligations": []
 }
