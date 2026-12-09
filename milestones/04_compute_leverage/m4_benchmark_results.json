@@ -1,0 +1,165 @@
+{
+  "ok": true,
+  "ruff_passed": true,
+  "latex_builds": {
+    "01_probe_tomography": {
+      "pdf_compiled": true,
+      "pdf_bytes": 279455
+    },
+    "02_symmetry_collapse": {
+      "pdf_compiled": true,
+      "pdf_bytes": 229107
+    },
+    "03_additive_superposition": {
+      "pdf_compiled": true,
+      "pdf_bytes": 220891
+    },
+    "04_compute_leverage": {
+      "pdf_compiled": true,
+      "pdf_bytes": 260389
+    },
+    "05_muat_synthesis": {
+      "pdf_compiled": true,
+      "pdf_bytes": 244647
+    }
+  },
+  "zoo0_dev_subjects_checked": 87,
+  "sealed_split_looks": 0,
+  "m1_independent_zeroed_weight_ko": {
+    "withheld_test_input": 0.8,
+    "withheld_in_P_enc": false,
+    "fresh_evaluator_fixtures": 24,
+    "order1_width2_twins": {
+      "obs1_direct_max_err": 0.0,
+      "swapped_control_mean_err": 0.2,
+      "io_only_midpoint_worst_err": 0.1,
+      "theoretical_io_floor_at_0p8": 0.1
+    },
+    "order2_hydra_twins": {
+      "obs2_direct_max_err": 0.0,
+      "swapped_control_mean_err": 0.8,
+      "obs1_only_midpoint_worst_err": 0.4,
+      "theoretical_obs1_floor_at_0p8": 0.4
+    }
+  },
+  "m5_relu_spline_convergence": [
+    {
+      "m": 1,
+      "w1_empirical_max_err": 0.30375,
+      "w1_lean_bound": 1.25,
+      "w2_empirical_max_err": 0.0375,
+      "w2_lean_bound": 0.125,
+      "w2_noisy_empirical_max_err": 0.0600693,
+      "w2_noisy_lean_bound": 0.165
+    },
+    {
+      "m": 2,
+      "w1_empirical_max_err": 0.08375,
+      "w1_lean_bound": 0.3125,
+      "w2_empirical_max_err": 0.015,
+      "w2_lean_bound": 0.03125,
+      "w2_noisy_empirical_max_err": 0.0428328,
+      "w2_noisy_lean_bound": 0.07125
+    },
+    {
+      "m": 4,
+      "w1_empirical_max_err": 0.023375,
+      "w1_lean_bound": 0.078125,
+      "w2_empirical_max_err": 0.00375,
+      "w2_lean_bound": 0.0078125,
+      "w2_noisy_empirical_max_err": 0.0342145,
+      "w2_noisy_lean_bound": 0.0478125
+    },
+    {
+      "m": 8,
+      "w1_empirical_max_err": 0.0041526,
+      "w1_lean_bound": 0.0195312,
+      "w2_empirical_max_err": 0.0009375,
+      "w2_lean_bound": 0.0019531,
+      "w2_noisy_empirical_max_err": 0.0317907,
+      "w2_noisy_lean_bound": 0.0419531
+    },
+    {
+      "m": 16,
+      "w1_empirical_max_err": 0.0012987,
+      "w1_lean_bound": 0.0048828,
+      "w2_empirical_max_err": 0.0002344,
+      "w2_lean_bound": 0.0004883,
+      "w2_noisy_empirical_max_err": 0.0313194,
+      "w2_noisy_lean_bound": 0.0404883
+    },
+    {
+      "m": 32,
+      "w1_empirical_max_err": 0.0002857,
+      "w1_lean_bound": 0.0012207,
+      "w2_empirical_max_err": 5.86e-05,
+      "w2_lean_bound": 0.0001221,
+      "w2_noisy_empirical_max_err": 0.0311342,
+      "w2_noisy_lean_bound": 0.0401221
+    }
+  ],
+  "m4_latent_adam_4bank": {
+    "native_param_count_N": 1092,
+    "subspace_rank_K": 10,
+    "latent_dim_k": 4,
+    "probe_bank_isolation_verified": true,
+    "sealed_split_looks": 0,
+    "muat_pullback_latent_update_18steps_16probes": {
+      "mean_deval_rmse": 0.00602,
+      "mean_protected_drift_rmse": 0.00507
+    },
+    "matched_verifier_zeroth_order_spsa_weight_space_18steps": {
+      "mean_deval_rmse": 0.09247
+    },
+    "whitebox_weight_adam_same_16probes_18steps_overfit": {
+      "in_bank_popt_rmse": 0.01847,
+      "off_bank_deval_rmse": 0.06441
+    },
+    "whitebox_weight_adam_128probes_matched_quality": {
+      "mean_steps_to_match_muat": 100.0
+    },
+    "unaligned_weight_task_arithmetic_S64": {
+      "mean_deval_rmse": 0.59674
+    },
+    "goodhart_bank_reuse_negative_control": {
+      "in_bank_penc_rmse": 0.00042,
+      "off_bank_deval_rmse": 0.11683
+    },
+    "amortized_cost_ledger": {
+      "setup_flops_A": 1450735104.0,
+      "per_edit_baseline_flops_b": 41932800.0,
+      "per_edit_muat_flops_c_incl_writes": 2935114.0,
+      "per_edit_flop_ratio_b_over_c": 14.29,
+      "flop_break_even_deployments_N_star": 37.2,
+      "setup_wall_ms": 4121.76,
+      "mean_muat_edit_wall_ms": 15.79,
+      "mean_weight_adam_match_wall_ms": 85.07,
+      "wall_clock_break_even_deployments": 59.5
+    }
+  },
+  "m4_living_vs_static_codebook": {
+    "final_codebook_dim": 8,
+    "total_verifier_budget_charged": 600,
+    "living_promotion_overhead_charged": 176,
+    "living_trials_per_heldout_task": 35,
+    "static_trials_per_heldout_task": 50,
+    "retention_max_drift_on_Z0": 0.0,
+    "shared_motif_depth3_heldout_12tasks": {
+      "living_mean_rmse": 0.02379,
+      "static_equal_cost_mean_rmse": 0.08921,
+      "living_beats_static_at_equal_total_cost": true
+    },
+    "no_shared_motif_falsifier_control_12tasks": {
+      "living_mean_rmse": 0.57875,
+      "static_equal_cost_mean_rmse": 0.53267,
+      "falsifier_rejects_promotion_without_motif_reuse": true
+    }
+  },
+  "saved_figures": [
+    "/home/agent/projects/muat/milestones/figures/fig1_functional_vs_weight_kpi.png",
+    "/home/agent/projects/muat/milestones/figures/fig2_observation_ladder_and_pretuning.png",
+    "/home/agent/projects/muat/milestones/figures/fig3_relu_spline_synthesis_convergence.png",
+    "/home/agent/projects/muat/milestones/figures/fig4_latent_adam_and_codebook_leverage.png"
+  ],
+  "elapsed_sec": 30.55
+}

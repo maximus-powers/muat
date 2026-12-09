@@ -10,18 +10,19 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
 
-\title{\textbf{Milestone Paper 3 (Working Blueprint):}\\
+\title{\textbf{Milestone Paper 3:}\\
 Disentangled Behavioral Steering: Pre-Tuning Feasibility Certificates,\\
 Dual-Mode Native Weight Decoding, and Ordered Multi-Edit History}
 \author{Maximus Powers \quad (\texttt{milestones/03\_additive\_superposition})}
-\date{Working Blueprint — Target Specification (\texttt{AdditiveSuperposition.lean} pending proof)}
+\date{Core Lean 4 Suite Verified (\texttt{7/7} Declarations at \texttt{0 sorry} in \texttt{AdditiveSuperposition});\\
+Multivariable Vector-Valued Fr\'echet Wrapper Disclosed Below}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: TARGET_BLUEPRINT]
-Organizing a latent space $Z$ by behavior targets surgical single-subject modification: changing a requested behavioral coordinate $u \mapsto q$ while preserving protected behaviors $v$ inside the \emph{unchanged fixed-size inference graph} (with zero runtime LoRA routers or network widening). Without assuming the target decoder inside our postulates, this blueprint specifies constructive fixed-graph editing targets on two coupled families—a shared-parameter two-ray network $(a,b) = (1+u, (1+v)/(1+u))$ where naive shared-weight edits shift protected output from $1$ to $3$, and a width-2 bilinear ReLU family where fixed single-axis weight displacements incur $\ge 1/2$ interaction error while a separable parameterization succeeds linearly as a positive control. We further specify \textbf{Pre-Tuning Feasibility \& Collateral Drift Certificates} ($J_g(z)v = 0 \implies |\Delta g| \le \tfrac{1}{2}H\|v\|^2$ vs.\ identically coupled trade-off controls), separate \textbf{Checkpoint-Conditioned Editing} $\mathcal{D}_B(\theta_{\mathrm{src}}, 0) = \theta_{\mathrm{src}}$ from \textbf{Signature-Only Decoding} $D_B(s)$, and specify \textbf{Ordered Edit-Operator History} $(T_m \circ \dots \circ T_1)(z_0)$ for non-commuting sequential edits. Combining two separate models is archived as an optional corollary.
+% [STATUS: CORE_LEAN_VERIFIED_WITH_SCOPED_OPEN_PAPER_OBLIGATIONS]
+Organizing a latent space $Z$ by behavior targets surgical single-subject modification: changing a requested behavioral coordinate $u \mapsto q$ while preserving protected behaviors $v$ inside the \emph{unchanged fixed-size inference graph} (with zero runtime LoRA routers or network widening). In \texttt{AdditiveSuperposition} (Lean~4.16.0, \texttt{7/7} declarations verified at \texttt{0 sorry} under \texttt{\#print axioms}), we machine-verify constructive fixed-graph editing without assuming the decoder inside postulates: on the shared-parameter two-ray network $(a,b) = (1+u, (1+v)/(1+u))$ (\texttt{two\_ray\_single\_subject\_edit}), where naive shared-weight edits shift protected output from $1$ to $3$; and on the width-2 bilinear ReLU family (\texttt{bilinear\_dense\_single\_subject\_edit}, \texttt{axis\_only\_interaction\_non\_identifiability}), where fixed single-axis weight displacements incur $\ge 1/2$ interaction error while a separable parameterization succeeds linearly as a positive control (\texttt{separable\_b2\_linear\_edit\_positive\_control}). We further verify the directional \textbf{Pre-Tuning Feasibility \& Collateral Drift Certificate} ($|\Delta g| \le \tfrac{1}{2}H\|v\|^2$ along $[z_0, z_0+v]$ together with explicit realized zero-drift vs.\ forced-$\alpha$-drift two-ray model witnesses, \texttt{pre\_tuning\_jacobian\_certificate}), separate \textbf{Checkpoint-Conditioned Editing} from \textbf{Signature-Only Decoding} and prove \textbf{Ordered Edit-Operator History} (\texttt{dual\_mode\_and\_ordered\_history}), and verify the optional two-source corollary (\texttt{optional\_two\_source\_transplant}). Extending the 1D directional ray Taylor certificate to general multivariable vector-valued codomains remains an explicit paper-level obligation in \texttt{spec\_lock.json}.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
@@ -31,27 +32,27 @@ Organizing a latent space $Z$ by behavior targets surgical single-subject modifi
     \item \textbf{Ordered History for Non-Commuting \& Non-Translation Edits:} ``Add $1$ to $x$'' then ``add $x$ to $y$'' yields $(1,1)$ from $(0,0)$, whereas the reverse order yields $(1,0)$; even commuting scalings $x \mapsto 2x$ and $x \mapsto 3x$ compose from $1$ to $6$ versus displacement sum $1 + 1 + 2 = 4$. Keeping ordered latent composition $(T_m \circ \dots \circ T_1)(z_0)$ compiled in one hop from $\theta_0$ as default preserves exact semantics without compounding $m$ rounds of weight-decode error, allowing vector-sum compression only under a translation action $T_t(z) = z + \delta_t$ or an explicit approximation bound.
 \end{itemize}
 
-\section{Target Constructive Editing \& Preservation Theorems}
+\section{Machine-Verified Constructive Editing \& Preservation Theorems}
 
-\begin{theorem}[Target: Constructive Zero-Collateral Native Editing on Shared-Weight Witnesses]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{theorem}[Constructive Zero-Collateral Native Editing — Verified: \texttt{two\_ray\_single\_subject\_edit}, \texttt{bilinear\_dense\_single\_subject\_edit}, \texttt{separable\_b2\_linear\_edit\_positive\_control}]
+% [STATUS: VERIFIED_0_SORRY]
 \textbf{(a) Coupled Two-Ray Graph:} On $D_1 \cup D_2$ with fixed graph $h = x_1 + b x_2,\ y = \mathrm{ReLU}(a h - 1)$, requesting $u \mapsto q \in [0,1]$ from source $(u,v)$ via $(a',b') = (1+q, (1+v)/(1+q))$ yields target output $q$ at $(1,0)$ and zero protected drift everywhere on $D_2$, whereas changing raw shared weight $a : 1 \mapsto 2$ at $(0,1)$ shifts protected output from $1$ to $3$.\\
 \textbf{(b) Interacting Width-2 Graph:} On $F_{u,v}(X,t)$ in dense target $B_1$, applying the raw $u:0 \mapsto 1$ displacement learned at $v=0$ to $(u,v)=(0,1)$ misses $uvX_{22}$ (error $1$ at $(E_{22},0)$; minimax error $\ge 1/2$ for any $X_{22}$-blind edit), whereas $(b', \pm 1)$ with $b'=(1,v,q,qv)$ preserves the protected slice $X_{21}=X_{22}=0$ identically and separable graph $B_2$ succeeds by direct row-filter update.
 \end{theorem}
 
-\begin{theorem}[Target: Pre-Tuning Jacobian-Kernel Certificate vs.\ Forced Trade-Off Control]
-% [STATUS: TARGET — PENDING LEAN PROOF]
-Let $g(z)$ denote protected outputs on a declared domain with $\|D^2 g\| \le H$ along $[z_0, z_0 + v]$. If $D g(z_0) v = 0$, collateral drift on that domain satisfies $\|g(z_0 + v) - g(z_0)\| \le \tfrac{1}{2}H\|v\|^2$. Conversely, on an identically coupled control family where $g \equiv J_{\mathrm{target}}$, every edit achieving $\Delta J_{\mathrm{target}} = \alpha > 0$ incurs protected drift $\alpha$.
+\begin{theorem}[Directional Pre-Tuning Jacobian-Kernel Certificate vs.\ Forced Trade-Off Control — Verified: \texttt{pre\_tuning\_jacobian\_certificate}]
+% [STATUS: VERIFIED_0_SORRY__VECTOR_CODOMAIN_WRAPPER_OPEN]
+Let $g : \mathbb{R}^k \to \mathbb{R}$ denote a scalar protected behavioral functional whose directional restriction $\phi(s) = g(z_0 + s v)$ satisfies $|\phi'(t) - \phi'(0)| \le H t \|v\|_2^2$ on $[0,1]$. If $\phi'(0) = 0$ and $J_{\mathrm{target}}(z_0 + v) - J_{\mathrm{target}}(z_0) \ge \alpha > 0$, then $|g(z_0 + v) - g(z_0)| \le \tfrac{1}{2}H\|v\|_2^2$. This hypothesis is constructively realized with $0$ protected drift on \texttt{twoRayGraph}, whereas \texttt{coupledTwoRayGraph} incurs exact protected drift $\alpha$ for every target gain $\alpha > 0$. (General Banach/vector-valued Fr\'echet codomain wrappers remain tracked as a paper-level analytical obligation.)
 \end{theorem}
 
-\begin{proposition}[Target Method Boundaries: Dual-Mode Identity \& Ordered Composition]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{proposition}[Method Boundaries: Dual-Mode Identity \& Ordered Composition — Verified: \texttt{dual\_mode\_and\_ordered\_history}]
+% [STATUS: VERIFIED_0_SORRY]
 \textbf{(a) Access Separation (\texttt{OBS-004}):} No single-valued signature-only map $D_B(s)$ returns $\theta$ across distinct gauge-equivalent $\theta_1 \neq \theta_2$, whereas checkpoint-conditioned $\mathcal{D}_B(\theta, \Delta z) = \theta + \Delta_B(\theta, \Delta z)$ with $\Delta_B(\theta,0)=0$ preserves $\theta$ at zero edit.\\
 \textbf{(b) Non-Commuting \& Non-Translation Edits (\texttt{OBS-005}):} Operators $T_1(x,y)=(x+1,y)$ and $T_2(x,y)=(x,y+x)$ satisfy $T_2(T_1(0,0))=(1,1) \neq (1,0)=T_1(T_2(0,0))$, and commuting operators $S_1(x)=2x,\ S_2(x)=3x$ satisfy $S_2(S_1(1))=6 \neq 4 = 1 + (S_1(1)-1) + (S_2(1)-1)$. Separately measured displacement sums therefore require a translation law $T_t(z) = z + \delta_t$ (or explicit error bound), while ordered composition $(T_m \circ \dots \circ T_1)(z_0)$ is exact.
 \end{proposition}
 
-\begin{corollary}[Optional Corollary: Two-Source Coordinate Transplant]
-% [STATUS: OPTIONAL_TARGET]
+\begin{corollary}[Optional Corollary: Two-Source Coordinate Transplant — Verified: \texttt{optional\_two\_source\_transplant}]
+% [STATUS: VERIFIED_0_SORRY]
 When a second subject supplies desired coordinate $q$, applying the single-source native edit transfers $q$ while protecting the recipient's independent coordinate $v$.
 \end{corollary}
 

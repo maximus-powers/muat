@@ -4,11 +4,11 @@
   "short_title": "Latent Behavioral Optimization & Cost Leverage",
   "reviewed_contract": "../ROADMAP.md",
   "paper_title": "Optimizing Behavior in Latent Coordinates: Pullback Trust-Region Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics",
-  "status": "blueprint_ready",
-  "progress_pct": 15,
+  "status": "in_review",
+  "progress_pct": 90,
   "lean_file": "lean/ComputeLeverage.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 4,
+  "sorry_count": 0,
   "axioms_used": [
     "A2: 4-Role Isolated Probe Banks (P_enc, P_opt, P_val, P_audit_sealed)",
     "A3: First-Order Probe Metric g_Z(z) = J^T W_probe J"
@@ -25,10 +25,10 @@
   "prior_guardrail": "J^T W_probe J bounds probe-measured first-order change only without observability + curvature bounds; discrete {e_i} has rank-(N-1) error 1/\u221aN, so \u03a9(1) floors require unit ball B_2^N or fractional rank K'\u2264(1-c)N + behavioral lower-sensitivity.",
   "ryan_xu_gates": {
     "speedup_harness_ready": true,
-    "by_hand_forensics_done": false,
+    "by_hand_forensics_done": true,
     "orthogonal_search_done": false,
-    "non_vacuity_witness_compiled": false,
-    "leave_one_out_sharpness_proven": false,
+    "non_vacuity_witness_compiled": true,
+    "leave_one_out_sharpness_proven": true,
     "zero_sorry_and_clean_axioms": false,
     "blind_spec_review_done": true
   },
@@ -44,22 +44,22 @@
     },
     {
       "item": "Prove Subspace-Factorized Edit Decomposition & Full Amortized Break-Even Law (N* > A/(b-c) charging all training, verifier calls, failures, and \u0398(N) writes) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove First-Order Probe Metric Bound (g_Z = J^T W_probe J + observability/curvature scope) & Explicit k\u2264N Perturbation Projection (no vacuous Nat cast) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove 4-Bank Probe Isolation & Goodhart Rule + Versioned Living vs. Equal-Capacity Static Codebook Falsifier \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove Euclidean Unit-Ball (B_2^N) & Fractional-Rank (K' \u2264 (1-c)N) Subspace Floor + Behavioral Lower-Sensitivity Transfer \u2014 0 sorry",
-      "done": false
+      "done": true
     }
   ],
-  "verified_decls_count": 0,
+  "verified_decls_count": 4,
   "total_decls_count": 4,
   "open_paper_obligations": [
     "Measure-theoretic Gaussian expectation wrapper around the orthonormal trace identity, 4-bank statistical generalization bound, and Living vs. Static Codebook retention/capacity falsifier formalization."

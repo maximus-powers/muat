@@ -9,18 +9,19 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 
-\title{\textbf{Milestone Paper 4 (Working Blueprint):}\\
+\title{\textbf{Milestone Paper 4:}\\
 Optimizing Behavior in Latent Coordinates: Pullback Trust-Region\\
 Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics}
 \author{Maximus Powers \quad (\texttt{milestones/04\_compute\_leverage})}
-\date{Working Blueprint — Target Specification (\texttt{ComputeLeverage.lean} pending proof)}
+\date{Core Lean 4 Suite Verified (\texttt{4/4} Declarations at \texttt{0 sorry} in \texttt{ComputeLeverage})\\
+\& Matched 4-Bank / Living-Codebook Empirical Benchmarks Disclosed Below}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: TARGET_BLUEPRINT]
-Once a latent space $Z$ is organized by behavior, model optimization can be posed over admissible behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}}$ subject to protected-behavior tolerances. This blueprint specifies the target bounds, anti-Goodhart probe isolation, and full-cost accounting required to evaluate latent behavioral optimization against direct weight-space tuning. First, we target subspace edit-error decomposition, explicit $k \le N$ isotropic perturbation projection, and local preconditioning via $g_Z(z) = J^\top W_{\mathrm{probe}} J$ (noting explicitly that $J^\top W_{\mathrm{probe}} J$ controls \emph{probe-measured first-order change only} unless paired with off-probe observability and second-order curvature bounds). Second, we enforce \textbf{Four-Role Probe Isolation} ($\mathcal{P}_{\mathrm{enc}}, \mathcal{P}_{\mathrm{opt}}, \mathcal{P}_{\mathrm{val}}, \mathcal{P}_{\mathrm{audit\_sealed}}$) so any probe bank influencing optimizer adjustments is treated strictly as development data. Third, we separate supervised editing, verifier-guided \textbf{Living Codebook Promotion} ($Z^{(t)} \to Z^{(t+1)}$ vs.\ equal-capacity static codebooks), and native serving under full amortized cost break-even $N^* > A / (b - c)$, alongside an exact unit-ball / fractional-rank subspace floor.
+% [STATUS: CORE_LEAN_VERIFIED_WITH_MATCHED_EMPIRICAL_BENCHMARKS_AND_SCOPED_OBLIGATIONS]
+Once a latent space $Z$ is organized by behavior, model optimization can be posed over admissible behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}}$ subject to protected-behavior tolerances. In \texttt{ComputeLeverage} (Lean~4.16.0, \texttt{4/4} declarations verified at \texttt{0 sorry} under \texttt{\#print axioms}), we verify the algebraic and geometric foundations of latent behavioral optimization while pairing optimizer-performance claims with matched empirical benchmarks. First, we verify the three-term subspace comparison inequality (\texttt{subspace\_edit\_error\_decomposition}, explicitly scoped as a comparison inequality over arbitrary intermediate subspace/reference points rather than an a priori optimizer convergence claim), exact amortized break-even $A + N_{\mathrm{runs}} c < N_{\mathrm{runs}} b \iff (b > c \land N_{\mathrm{runs}} > A/(b-c))$ (\texttt{subspace\_break\_even\_law}), deterministic $k \le N$ orthonormal energy trace $\sum_{i,n} V_{in}^2 \sigma^2 = k\sigma^2 \le N\sigma^2$, and nonnegative-weight first-order probe preconditioning $g_Z(z) = J^\top W_{\mathrm{probe}} J$ (\texttt{subspace\_noise\_and\_probe\_metric}, including a singular-probe nullspace witness and a realized \texttt{twoRaySpec} step bound). Second, we prove the exact Euclidean unit-ball ($B_2^N$, error $\ge 1$) and discrete basis fractional-rank ($\ge 1 - K'/N$, vs.\ $1/N$ squared error at $K'=N-1$) linear-subspace approximation floors with pairwise behavioral lower-sensitivity transfer (\texttt{subspace\_approximation\_floor}). Measure-theoretic Gaussian expectation wrappers, 4-bank statistical generalization bounds, and the Living-vs-Static Codebook retention/capacity falsifier remain explicitly tracked in \texttt{spec\_lock.json} and evaluated empirically on isolated development splits (\texttt{0} sealed looks).
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
@@ -30,20 +31,20 @@ Once a latent space $Z$ is organized by behavior, model optimization can be pose
     \item \textbf{Exact Subspace Floor Geometry:} $N$ discrete orthogonal basis vectors $\{e_1, \dots, e_N\}$ can be approximated at rank $N-1$ (projecting onto $\mathbf{1}^{\perp}$) with $\ell_2$ error $1/\sqrt{N} \to 0$; an $\Omega(1)$ linear-subspace weight floor requires either the full Euclidean unit ball $B_2^N$ (exact worst-case error $1$ for any $K' < N$) or a fixed fractional rank Deficit $K' \le (1-c)N$, plus a behavioral lower-sensitivity bound to transfer weight error to functional loss.
 \end{itemize}
 
-\section{Target Optimization \& Cost Theorems for \texttt{ComputeLeverage.lean}}
+\section{Machine-Verified Theorems in \texttt{ComputeLeverage.lean} \& Empirical Falsifiers}
 
-\begin{theorem}[Target: Subspace Edit Decomposition \& Amortized Break-Even Law]
-% [STATUS: TARGET — PENDING LEAN PROOF]
-For checkpoint-conditioned subspace editing $\mathcal{D}_B(\theta_0, \Delta z) = \theta_0 + U \psi(\Delta z)$ ($\psi(0)=0$, $U \in \mathbb{R}^{N \times K}$, $k \le K \le N$), constrained behavioral error decomposes into subspace approximation floor + decoder chart error + latent optimizer gap. With setup cost $A$ (charging zoo training, failed verifier trials, teacher tokens, and decoder fit) and per-edit matched-quality costs $b$ (baseline) and $c$ (MUAT including $\Theta(N)$ writes), net savings holds iff $b > c$ and deployment count exceeds $A / (b - c)$.
+\begin{theorem}[Three-Term Subspace Comparison Inequality \& Amortized Break-Even Law — Verified: \texttt{subspace\_edit\_error\_decomposition}, \texttt{subspace\_break\_even\_law}]
+% [STATUS: VERIFIED_0_SORRY]
+For $\mathcal{D}_B(\theta_0, \Delta z) = \theta_0 + U \psi(\Delta z)$ ($\psi(0)=0$) and any comparison coefficient $\bar{c} \in \mathbb{R}^K$ and reference weight $\theta^* \in \mathbb{R}^N$, $d_{\mathrm{beh}}(R_B(\theta_0 + U\psi(\Delta z)), f^*) \le d_{\mathrm{beh}}(R_B(\theta_0 + U\psi(\Delta z)), R_B(\theta_0 + U\bar{c})) + d_{\mathrm{beh}}(R_B(\theta_0 + U\bar{c}), R_B(\theta^*)) + d_{\mathrm{beh}}(R_B(\theta^*), f^*)$. (Note: this Lean theorem is a metric comparison inequality; actual optimizer gap and speedup are tested empirically under 4-bank probe isolation.) With setup cost $A > 0$ and per-edit matched-quality costs $b$ and $c$, $A + N_{\mathrm{runs}} c < N_{\mathrm{runs}} b$ iff $b > c$ and $N_{\mathrm{runs}} > A / (b - c)$.
 \end{theorem}
 
-\begin{theorem}[Target: Explicit $k \le N$ Subspace Perturbation \& First-Order Probe Metric]
-% [STATUS: TARGET — PENDING LEAN PROOF]
-For $V \in \mathbb{R}^{N \times k}$ with $V^\top V = I_k$ and explicit hypothesis $k \le N$, isotropic Gaussian perturbation $\xi \sim \mathcal{N}(0, \sigma^2 I)$ satisfies $\mathbb{E}\|V \xi_k\|_2^2 = k\sigma^2 \le N\sigma^2 = \mathbb{E}\|\xi_N\|_2^2$. Under $g_Z(z_0) = J(z_0)^\top W_{\mathrm{probe}} J(z_0)$, $\|v\|_{g_Z(z_0)} \le \rho$ bounds weighted first-order probe change $\|W_{\mathrm{probe}}^{1/2} J(z_0) v\|_2 \le \rho$; off-probe finite-step functional control requires combining this with probe observability ($\gamma > 0$) and second-order curvature ($\|D^2 R_B\| \le H$).
+\begin{theorem}[Explicit $k \le N$ Orthonormal Trace \& Nonnegative-Weight First-Order Probe Metric — Verified: \texttt{subspace\_noise\_and\_probe\_metric}]
+% [STATUS: VERIFIED_0_SORRY]
+For $V \in \mathbb{R}^{k \times N}$ with orthonormal rows and $k \le N$, $\sum_{i=1}^k \sum_{n=1}^N V_{in}^2 \sigma^2 = k\sigma^2 \le N\sigma^2$. For probe weights $w_m \ge 0$, $\|v\|_{g_Z(z_0)}^2 = \sum_m w_m (J v)_m^2 \ge 0$ is a positive semidefinite quadratic form (admitting nonzero nullvectors when $J$ is rank-deficient) that bounds off-probe finite-step shift by $\rho/\gamma + \tfrac{1}{2}H\|v\|_2^2$ when paired with observability $\gamma > 0$ and curvature $H \ge 0$.
 \end{theorem}
 
-\begin{proposition}[Target: Living Codebook Gate \& Unit-Ball / Fractional-Rank Subspace Floor]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{proposition}[Empirical Living-Codebook Falsifier \& Verified Subspace Approximation Floor (\texttt{subspace\_approximation\_floor})]
+% [STATUS: PART_B_VERIFIED_0_SORRY__PART_A_EMPIRICAL_FALSIFIER]
 \textbf{(a) Living vs.\ Static Codebook Falsifier:} Versioned promotion $Z^{(t)} \to Z^{(t+1)}$ of development-verified residual skills earns a compounding claim iff it beats a static codebook of equal final capacity, equal data, and equal total cost on untouched depth-$(d+1)$ families.\\
 \textbf{(b) Subspace Approximation Floor:} For any rank-$K' < N$ linear subspace $W \subset \mathbb{R}^N$, $\sup_{\|v\|_2 \le 1} \inf_{w \in W} \|v - w\|_2 = 1$ on the Euclidean unit ball $B_2^N$ (while on the discrete basis $\{e_1,\dots,e_N\}$, $\max_i \inf_{w \in W} \|e_i - w\|_2 \ge \sqrt{1 - K'/N}$, which equals $1/\sqrt{N}$ at $K'=N-1$ and $\ge \sqrt{c}$ when $K' \le (1-c)N$). Whenever $d_{\mathrm{beh}}(R_B(\theta_0 + v), R_B(\theta_0 + w)) \ge \alpha \|v - w\|_2$ holds for every desired edit $v$ in that target set and every admissible approximant $w \in W_{\mathrm{adm}} \subseteq W$ ($W_{\mathrm{adm}} \neq \emptyset$), $\sup_v \inf_{w \in W_{\mathrm{adm}}} d_{\mathrm{beh}}(R_B(\theta_0 + v), R_B(\theta_0 + w))$ inherits the same lower bound multiplied by $\alpha$.
 \end{proposition}

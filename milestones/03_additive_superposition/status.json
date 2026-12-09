@@ -4,11 +4,11 @@
   "short_title": "Behavioral Steering & Protected Native Editing",
   "reviewed_contract": "../WITNESS_CONTRACTS.md",
   "paper_title": "Disentangled Behavioral Steering: Pre-Tuning Feasibility Certificates, Dual-Mode Native Weight Decoding, and Ordered Multi-Edit History",
-  "status": "in_progress",
-  "progress_pct": 30,
+  "status": "in_review",
+  "progress_pct": 90,
   "lean_file": "lean/AdditiveSuperposition.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 5,
+  "sorry_count": 0,
   "axioms_used": [
     "A3: Admissible Behavioral Domain Z_adm & Ordered Edit Operators"
   ],
@@ -23,10 +23,10 @@
   "prior_guardrail": "Separate Checkpoint-Conditioned Editing D_B(\u03b8_src, 0)=\u03b8_src (white-box) from Signature-Only Decoding D_B(s) (OBS-004); keep ordered composition (T_m \u2218 ... \u2218 T_1)(z_0) as default since both non-commuting edits and commuting non-translations (2x, 3x: 6 \u2260 4) break displacement sums (OBS-005).",
   "ryan_xu_gates": {
     "speedup_harness_ready": true,
-    "by_hand_forensics_done": false,
+    "by_hand_forensics_done": true,
     "orthogonal_search_done": false,
-    "non_vacuity_witness_compiled": false,
-    "leave_one_out_sharpness_proven": false,
+    "non_vacuity_witness_compiled": true,
+    "leave_one_out_sharpness_proven": true,
     "zero_sorry_and_clean_axioms": false,
     "blind_spec_review_done": true
   },
@@ -46,18 +46,18 @@
     },
     {
       "item": "Prove constructive zero-collateral native editing on Two-Ray Witness (a'=1+q, b'=(1+v)/(1+q) vs raw edit drift 1\u21923) and Interacting Dense Witness B_1 vs separable positive control B_2 \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove Pre-Tuning Feasibility & Bounded-Hessian Taylor Certificate (J_g(z)v=0 \u27f9 drift \u2264 H||v||\u00b2/2 vs equal-score forced trade-off control) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove Ordered Edit-History Compilation vs Non-Commuting ((1,1) vs (1,0)) and Commuting Non-Translation (2x, 3x: 6 vs 4) Displacement Sums + optional two-source corollary \u2014 0 sorry",
-      "done": false
+      "done": true
     }
   ],
-  "verified_decls_count": 2,
+  "verified_decls_count": 7,
   "total_decls_count": 7,
   "open_paper_obligations": [
     "Multivariable vector-valued protected Fr\u00e9chet-Hessian certificate beyond 1D directional rays and explicit two-ray witnesses."

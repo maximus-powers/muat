@@ -4,11 +4,11 @@
   "short_title": "Weight-Gauge Quotients & Stable Behavioral Coordinates",
   "reviewed_contract": "../WITNESS_CONTRACTS.md",
   "paper_title": "Why Raw Weight Space Scrambles Behavior: Discrete Orbit Collapse, Continuous Attention Gauges, and Voronoi Chamber Lifting",
-  "status": "in_progress",
-  "progress_pct": 30,
+  "status": "in_review",
+  "progress_pct": 95,
   "lean_file": "lean/SymmetryCollapse.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 4,
+  "sorry_count": 0,
   "axioms_used": [
     "A1: Discrete (S_d \u22c9 R_{>0}^d), Plain-Head GL(d_head) & RoPE-Commuting Gauge Groups",
     "A2: Gauge-Invariant Behavioral Encoder"
@@ -23,11 +23,11 @@
   "prior_guardrail": "Astra's d=3 3-cycle counterexample refutes pairwise i<j margins (OBS-001); RoPE quarter-turn M=diag(2,1) refutes full GL on rotary heads (-2 \u2260 -1) while \u00b1I collapses MSE; Dym et al. (2024) scopes input quotient sections.",
   "ryan_xu_gates": {
     "speedup_harness_ready": true,
-    "by_hand_forensics_done": false,
+    "by_hand_forensics_done": true,
     "orthogonal_search_done": false,
-    "non_vacuity_witness_compiled": false,
-    "leave_one_out_sharpness_proven": false,
-    "zero_sorry_and_clean_axioms": false,
+    "non_vacuity_witness_compiled": true,
+    "leave_one_out_sharpness_proven": true,
+    "zero_sorry_and_clean_axioms": true,
     "blind_spec_review_done": true
   },
   "assigned_agents": [
@@ -46,18 +46,18 @@
     },
     {
       "item": "Prove full S_d Linear-Assignment Voronoi chamber uniqueness & gap-4 lift on Witness 2 alongside S_2 MSE orbit-average collapse (0 vs 1/2 at (0,1)) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove plain dot-product GL(d_head) invariance vs. RoPE R-commuting subgroup (-2 \u2260 -1 counterexample) & universal \u00b1I Weight-MSE collapse under architecture-scoped functional meta-loss \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Separate global quotient-section tie obstruction from parameterized chart compilation D_B : Z \u2192 \u0398_B \u2014 0 sorry",
-      "done": false
+      "done": true
     }
   ],
-  "verified_decls_count": 1,
+  "verified_decls_count": 5,
   "total_decls_count": 5,
   "open_paper_obligations": []
 }

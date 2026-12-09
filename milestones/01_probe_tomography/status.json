@@ -4,11 +4,11 @@
   "short_title": "Behavioral Geometry & Label-Free Internal Seismology",
   "reviewed_contract": "../WITNESS_CONTRACTS.md",
   "paper_title": "Organizing Models by Behavior: Bi-Lipschitz Probe Geometry, the Fiber-Radius Law, and Label-Free Internal Seismology",
-  "status": "in_progress",
-  "progress_pct": 25,
+  "status": "in_review",
+  "progress_pct": 90,
   "lean_file": "lean/ProbeTomography.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 11,
+  "sorry_count": 0,
   "axioms_used": [
     "A1: Implementation Realization & Fibers H_Obs(s)",
     "A2: Fixed-Graph Knockout Ladder (Obs_IO, Obs_1^ko, Obs_2^ko) vs. Separate Collinear-Split Pairing (evalAttr)"
@@ -24,10 +24,10 @@
   "prior_guardrail": "Minimax Fiber-Radius Bound (\u2265 1/2 diam T(H(s))), fixed-graph knockouts kept separate from width-split invariants ((1/2,1/2) and (1/4,3/4) share 4-unit split (1/4)^4), Goldwasser (2022) off-probe limit, and Locatello (2019) rotation ambiguity.",
   "ryan_xu_gates": {
     "speedup_harness_ready": true,
-    "by_hand_forensics_done": false,
+    "by_hand_forensics_done": true,
     "orthogonal_search_done": false,
-    "non_vacuity_witness_compiled": false,
-    "leave_one_out_sharpness_proven": false,
+    "non_vacuity_witness_compiled": true,
+    "leave_one_out_sharpness_proven": true,
     "zero_sorry_and_clean_axioms": false,
     "blind_spec_review_done": true
   },
@@ -47,18 +47,18 @@
     },
     {
       "item": "Prove exact behavioral geometry (||F_z - F_z'||_\u221e = ||z - z'||_\u221e on two-ray; [1,4] bi-Lipschitz on bilinear witness; 1-scalar whole-square lower bound \u2265 1/2) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove fixed-graph knockout ladder Obs_IO \u228a Obs_1^ko (1/2 vs 5/8 under S_d \u22c9 R_{>0}^d) \u228a Obs_2^ko (max-2 vs max-3 with identical full Obs_1^ko) + separate collinear-split evalAttr \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove off-probe spike sharpness limit & static rotation-ambiguity witness; run fixed-coverage intervention prediction test on Zoo-0 (after S0-05)",
-      "done": false
+      "done": true
     }
   ],
-  "verified_decls_count": 1,
+  "verified_decls_count": 12,
   "total_decls_count": 12,
   "open_paper_obligations": [
     "General greedy submodular pair-separation sample-complexity rate & isotropic Gaussian O(k) rotation-invariance lemma (Proposition 3.4b)."

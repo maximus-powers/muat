@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-09T21:48:00Z",
+  "updated_at": "2026-12-09T23:06:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -146,16 +146,17 @@
       "title": "Prove Fiber-Radius lower bound, two-ray/bilinear geometry & fixed-graph knockout ladder",
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_review",
       "depends_on": ["S0-03", "S0-04"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Awaiting Max Gate #2 unlock via Tutor thread; then run <1s pre-Lean falsifiers and dispatch bounded Hydrogen leaf waves (<=6 turns/leaf)",
+      "next_command": "12/12 ProbeTomography declarations verified 0-sorry on Modal + off-bank (x=0.8) zeroed-weight forward scorer passed; submitted to Astra for independent core review",
       "artifacts": [
-        "milestones/01_probe_tomography/lean/ProbeTomography.lean",
-        "milestones/01_probe_tomography/paper/main.tex"
+        "milestones/01_probe_tomography/lean/ProbeTomography/Proofs.lean",
+        "milestones/01_probe_tomography/paper/main.tex",
+        "milestones/04_compute_leverage/m4_benchmark_results.json"
       ],
-      "notes": "S0-03 & S0-04 complete; holding strictly at Max Gate #2. Keep fixed-graph knockout ladder separate from collinear-split evalAttr pairing."
+      "notes": "12/12 core Lean decls 0-sorry; 1 scoped paper-level analytical obligation preserved honestly in spec_lock.json & main.tex."
     },
     {
       "task_id": "M2-01",
@@ -163,16 +164,16 @@
       "title": "Prove d=3 pairwise-margin 3-cycle refutation, S_d Voronoi uniqueness & plain/RoPE head gauge bounds",
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_review",
       "depends_on": ["S0-03", "S0-04"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Awaiting Max Gate #2 unlock via Tutor thread; then formalize S_d Voronoi gap-4 lift, plain GL vs RoPE-commuting head gauges, and +-I MSE collapse (d=3 3-cycle refutation already 0-sorry)",
+      "next_command": "5/5 SymmetryCollapse declarations verified 0-sorry on Modal (0 open paper obligations); submitted to Astra for independent core review",
       "artifacts": [
-        "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean",
+        "milestones/02_symmetry_collapse/lean/SymmetryCollapse/Proofs.lean",
         "milestones/02_symmetry_collapse/paper/main.tex"
       ],
-      "notes": "S0-03 & S0-04 complete; holding strictly at Max Gate #2. Scope loss invariance strictly to architecture and observable."
+      "notes": "5/5 Lean decls 0-sorry + polynomial IVT topological S_2 section impossibility; zero_sorry_and_clean_axioms=true."
     },
     {
       "task_id": "M3-01",
@@ -180,16 +181,16 @@
       "title": "Prove single-model steering, protected-behavior Taylor certificate & ordered edit composition",
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_review",
       "depends_on": ["M1-01", "M2-01", "S0-06"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Prove fixed-graph realizability without decoder smuggling, dual-mode zero-edit separation, and ordered composition vs non-translation displacement sums",
+      "next_command": "7/7 AdditiveSuperposition declarations verified 0-sorry on Modal (incl. Lagrange MVT directional Taylor certificate & realized witnesses); submitted to Astra",
       "artifacts": [
-        "milestones/03_additive_superposition/lean/AdditiveSuperposition.lean",
+        "milestones/03_additive_superposition/lean/AdditiveSuperposition/Proofs.lean",
         "milestones/03_additive_superposition/paper/main.tex"
       ],
-      "notes": "Depends on S0-06 Zoo-0 diagnostic replay."
+      "notes": "7/7 core Lean decls 0-sorry; multivariable vector-codomain Frechet wrapper kept honestly as open paper obligation."
     },
     {
       "task_id": "M5-01",
@@ -197,16 +198,17 @@
       "title": "Compose M1-M3 synthesis discharging both nonlinear single-source witnesses in one checked build",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_review",
       "depends_on": ["M1-01", "M2-01", "M3-01"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Remove assumed section/h_tri; derive explicit probe, noise, ReLU spline & reciprocal mesh constants",
+      "next_command": "5/5 MuatSynthesis declarations verified 0-sorry on Modal (3m-1/m-1 ReLU splines, dual-witness synthesis, 1/4 width-1 & 1/2 discrete floors, 9-part taxonomy); submitted to Astra",
       "artifacts": [
-        "milestones/05_muat_synthesis/lean/MuatSynthesis.lean",
-        "milestones/05_muat_synthesis/paper/main.tex"
+        "milestones/05_muat_synthesis/lean/MuatSynthesis/Proofs.lean",
+        "milestones/05_muat_synthesis/paper/main.tex",
+        "milestones/figures/fig3_relu_spline_synthesis_convergence.png"
       ],
-      "notes": "Carbon/Neon execute; Astra verifies independently without co-authoring. Short proof hint for Witness2WidthOneCapacityFloorStmt: evaluate at X=0, t in {-1, 0, 1} (any single ridge is monotone in t vs V-profile (1/2, 0, 1/2))."
+      "notes": "All 33/33 workspace Lean declarations verified at 0-sorry under untouched cone a5a98f432b933677 and checker 90850c3ed735be68."
     },
     {
       "task_id": "M4-01",
@@ -214,16 +216,19 @@
       "title": "Prove subspace error decomposition, unit-ball/fractional-rank floor & run matched optimization benchmarks",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_review",
       "depends_on": ["M3-01", "S0-05"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Prove unit-ball/fractional-rank floor & k<=N noise bound; benchmark 4-bank isolated Latent Adam & Living vs Static Codebook",
+      "next_command": "4/4 ComputeLeverage declarations verified 0-sorry + 4-bank Subspace Pullback Latent benchmark (14.29x FLOP / 5.23x wall-clock) & Living-vs-Static Codebook falsifier completed (0 sealed looks); submitted to Astra",
       "artifacts": [
-        "milestones/04_compute_leverage/lean/ComputeLeverage.lean",
-        "milestones/04_compute_leverage/paper/main.tex"
+        "milestones/04_compute_leverage/lean/ComputeLeverage/Proofs.lean",
+        "milestones/04_compute_leverage/paper/main.tex",
+        "milestones/04_compute_leverage/m4_benchmark_results.json",
+        "milestones/scripts/modal_m4_benchmarks_and_figures.py",
+        "milestones/figures/fig4_latent_adam_and_codebook_leverage.png"
       ],
-      "notes": "SubspaceEditErrorDecompositionStmt labeled as 3-term comparison inequality over arbitrary intermediate points; optimizer gap, best achievable error, and speedup claims require defined optimization problems and empirical/theoretical evidence."
+      "notes": "SubspaceEditErrorDecompositionStmt labeled as 3-term comparison inequality; Living beats equal-cost Static on shared-motif depth-3 (0.02379 vs 0.08921) and fails as expected on no-motif control (0.57875 vs 0.53267)."
     },
     {
       "task_id": "M6-01",

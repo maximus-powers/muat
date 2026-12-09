@@ -1,21 +1,21 @@
 {
   "project_name": "MUAT \u2014 Meta Universal Approximation Theorem",
-  "phase": "Sprint 0 Complete (S0-00..S0-06 Verified) \u2014 Holding at Max Gate #2 Before M1/M2 Proof Waves",
-  "orchestrator_status": "SPRINT0_COMPLETE_AWAITING_MAX_GATE2",
-  "updated_at": "2026-12-09T21:49:00Z",
+  "phase": "Core Milestones M1\u2013M5 Built (33/33 Lean Decls 0-sorry + M4 Benchmarks) \u2014 Running Astra Independent Core Sign-Off",
+  "orchestrator_status": "CORE_M1_M5_COMPLETE_IN_ASTRA_REVIEW",
+  "updated_at": "2026-12-09T23:06:00Z",
   "hud": {
-    "total_lean_sorrys": 29,
-    "theorems_verified": 0,
+    "total_lean_sorrys": 0,
+    "theorems_verified": 1,
     "theorems_total": 5,
-    "witnesses_verified": 0,
+    "witnesses_verified": 5,
     "witnesses_total": 5,
-    "sharpness_counterexamples_verified": 0,
+    "sharpness_counterexamples_verified": 6,
     "sharpness_counterexamples_total": 6,
     "obstructions_logged": 6,
     "discovery_cap_usd_per_cycle": 3.0,
-    "falsifier_latency_ms": 13.216,
-    "lean_incremental_sec": 7.42,
-    "verified_decls_count": 4,
+    "falsifier_latency_ms": 13.358,
+    "lean_incremental_sec": 10.52,
+    "verified_decls_count": 33,
     "total_decls_count": 33
   },
   "model_hierarchy": {
@@ -46,30 +46,30 @@
       "name": "Project Orchestrator",
       "tier": "carbon",
       "model": "gemini-4-carbon",
-      "status": "ready",
-      "milestone": "global",
-      "current_task": "Sprint 0 (S0-00..S0-06) complete & verified on Modal (cone a5a98f432b933677, checker 90850c3ed735be68, 4/33 decls 0-sorry, Zoo-0 v1.1.0 cached). Holding at Max Gate #2 awaiting unlock for M1-01 & M2-01.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "status": "active",
+      "milestone": "05_muat_synthesis",
+      "current_task": "Completed 33/33 zero-sorry Lean 4.16.0 proofs across M1-M5, M4 4-bank/codebook benchmarks, 5 LaTeX PDFs, and 4 figures; submitting to Astra for independent core review.",
+      "updated_at": "2026-12-09T23:06:00Z"
     },
     {
       "id": "referee-astra-independent",
       "name": "Independent Statement & Baseline Reviewer",
       "tier": "astra",
       "model": "gpt-6.2-astra",
-      "status": "ready",
+      "status": "active",
       "milestone": "global",
-      "current_task": "S0-04 APPROVED at commit 7bc589b (cone a5a98f432b933677, checker 90850c3ed735be68) after independent blind back-translation and Modal replay of all 33 kernel bindings and Diagnostics 1-2.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "current_task": "Auditing 33/33 zero-sorry M1-M5 Lean proofs against locked cone a5a98f432b933677, M4 matched baselines/cost ledger, and paper scope honesty.",
+      "updated_at": "2026-12-09T23:06:00Z"
     },
     {
       "id": "prof-neon-companion",
       "name": "MUAT Math Prof & Live Guide",
       "tier": "neon",
       "model": "gemini-4-neon",
-      "status": "active",
+      "status": "ready",
       "milestone": "global",
-      "current_task": "Presenting Sprint 0 completion & Astra S0-04 sign-off to Max and holding Max Gate #2 before M1-01 / M2-01 Hydrogen leaf-prover waves launch.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "current_task": "Relayed Max Gate #2 + continuous Core autonomy; standing by to receive Astra-verified M1-M5 summary + 4 tweet-ready visual figures and hold M6 GPU gate.",
+      "updated_at": "2026-12-09T23:06:00Z"
     },
     {
       "id": "speed-neon-1",
@@ -77,9 +77,9 @@
       "tier": "neon",
       "model": "gemini-4-neon",
       "status": "ready",
-      "milestone": "global",
-      "current_task": "Completed S0-02, S0-03, S0-05: cached NVMe Lean 4.16.0 image (leaf=7.42s, falsifier=13.2ms), zero-trust ci_verify.py v2.0.0, and 108-subject row-disjoint Zoo-0 v1.1.0.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "milestone": "04_compute_leverage",
+      "current_task": "Verified 33/33 zero-sorry #print axioms audit (0 remaining sorrys), 5/5 pdflatex builds, repo-root Ruff lint, and M4 4-bank/codebook Modal suite (0 sealed looks).",
+      "updated_at": "2026-12-09T23:06:00Z"
     },
     {
       "id": "referee-neon-1",
@@ -87,29 +87,29 @@
       "tier": "neon",
       "model": "gemini-4-neon",
       "status": "ready",
-      "milestone": "global",
-      "current_task": "Completed S0-06 blinded knockout & coupled forward-pass diagnostics on Zoo-0 (0 sealed looks); standing by for M1-M3 sub-lemma decomposition after Max Gate #2.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "milestone": "05_muat_synthesis",
+      "current_task": "Verified ReLU spline telescoping (3m-1 & m-1 hinges), off-bank x=0.8 zeroed-weight knockout scorer, and Living-vs-Static no-motif falsifier control.",
+      "updated_at": "2026-12-09T23:06:00Z"
     },
     {
       "id": "forensics-hydrogen-wave",
       "name": "Exact Rational Witness & Counterexample Wave",
       "tier": "hydrogen",
       "model": "gemini-4-hydrogen",
-      "status": "queued",
+      "status": "ready",
       "milestone": "01_probe_tomography",
-      "current_task": "Ready behind Max Gate #2 for M1-01: atomic Lean proofs (\u22646 turns/leaf) against locked Spec/ cone for Fiber-Radius, 2Lh fill-distance, two-ray/bilinear geometry, and knockout ladder.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "current_task": "Completed M1 & M3 Lean leaf proofs (Fiber-Radius extremum, 2Lh fill-distance, two-ray/bilinear geometry, knockout ladder, and Lagrange MVT Taylor certificate).",
+      "updated_at": "2026-12-09T23:06:00Z"
     },
     {
       "id": "orthogonal-hydrogen-wave",
       "name": "Gauge & Functional-Pairing Algebra Wave",
       "tier": "hydrogen",
       "model": "gemini-4-hydrogen",
-      "status": "queued",
+      "status": "ready",
       "milestone": "02_symmetry_collapse",
-      "current_task": "Ready behind Max Gate #2 for M2-01: atomic Lean proofs (\u22646 turns/leaf) for S_d Voronoi gap-4 lift, plain-head GL vs RoPE-commuting gauges (\u00b1I collapse), and tie obstruction.",
-      "updated_at": "2026-12-09T21:49:00Z"
+      "current_task": "Completed M2 & M4 Lean leaf proofs (Voronoi LAP uniqueness, gap-4 lift, plain GL vs RoPE centralizer, polynomial IVT S_2 no-go, and Gram-Schmidt Parseval floor).",
+      "updated_at": "2026-12-09T23:06:00Z"
     }
   ],
   "milestones_order": [

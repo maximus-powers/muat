@@ -11,18 +11,19 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{\textbf{Milestone Paper 1 (Working Blueprint):}\\
+\title{\textbf{Milestone Paper 1:}\\
 Organizing Models by Behavior: Bi-Lipschitz Probe Geometry,\\
 the Fiber-Radius Law, and Label-Free Internal Seismology}
 \author{Maximus Powers \quad (\texttt{milestones/01\_probe\_tomography})}
-\date{Working Blueprint — Target Specification (\texttt{ProbeTomography.lean} pending proof)}
+\date{Core Lean 4 Suite Verified (\texttt{12/12} Declarations at \texttt{0 sorry} in \texttt{ProbeTomography});\\
+Scoped Paper-Level Analytical Wrappers Disclosed Below}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: TARGET_BLUEPRINT]
-Before neural networks can be interpreted or surgically modified through a latent space $Z$, coordinates in $Z$ must track \emph{behavior} rather than raw weight tensors. This blueprint specifies the target definitions and theorems for \emph{Behavioral Tomography}. First, we target the \textbf{Minimax Fiber-Radius Law}: for any observation transcript $s$ with compatible source fiber $H(s)$ and requested behavioral edit $T_a$, the best achievable native error is bounded below by $\tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$, separating missing observations from target-capacity limits. Second, on two explicit continuous behavioral families, we target exact and bi-Lipschitz behavioral distance recovery from two unlabeled probes independently of source representation size. Third, for \emph{label-free interpretability} on fixed graphs, we formulate a nested implementation-level knockout ladder ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1^{\mathrm{ko}} \subsetneq \mathrm{Obs}_2^{\mathrm{ko}}$) invariant under slot permutations and compensating positive rescalings, while keeping width-sensitive knockouts strictly separate from positive-collinear-split invariants ($\operatorname{evalAttr}$).
+% [STATUS: CORE_LEAN_VERIFIED_WITH_SCOPED_OPEN_PAPER_OBLIGATIONS]
+Before neural networks can be interpreted or surgically modified through a latent space $Z$, coordinates in $Z$ must track \emph{behavior} rather than raw weight tensors. In \texttt{ProbeTomography} (Lean~4.16.0, \texttt{12/12} declarations verified at \texttt{0 sorry} under \texttt{\#print axioms}), we machine-verify the core mathematical backbone of \emph{Behavioral Tomography}. First, we prove the \textbf{Minimax Fiber-Radius Law} (\texttt{fiber\_radius\_pointwise\_lower\_bound}, \texttt{fiber\_radius\_extremum}) and Lipschitz fill-distance error bound $\varepsilon_{\mathrm{samp}} + 2Lh$ (\texttt{lipschitz\_fill\_distance\_bound}): for any observation transcript $s$ with non-empty bounded compatible source fiber $H(s)$ and requested behavioral edit $T_a$, the best achievable native error is bounded below by $\tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$. Second, on two explicit continuous behavioral families, we prove exact and $[1,4]$ bi-Lipschitz behavioral distance recovery from two unlabeled probes (\texttt{two\_ray\_exact\_geometry}, \texttt{bilinear\_bi\_lipschitz\_and\_noise}) alongside rank-deficit, collinear-probe, and $1$-scalar antipodal $\ge 1/2$ lower bounds (\texttt{probe\_lower\_bound\_collision}, \texttt{collinear\_probe\_collision}, \texttt{one\_scalar\_square\_lower\_bound}). Third, for \emph{label-free interpretability} on fixed graphs, we verify the implementation-level knockout ladder ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1^{\mathrm{ko}} \subsetneq \mathrm{Obs}_2^{\mathrm{ko}}$, \texttt{fixed\_graph\_knockout\_ladder}) invariant under slot permutations and compensating positive rescalings, while keeping width-sensitive knockouts strictly separate from positive-collinear-split invariants ($\operatorname{evalAttr}$, \texttt{collinear\_split\_scope}). General greedy submodular pair-separation sample-complexity rates and the continuous measure-theoretic $O(k)$ Gaussian rotation-invariance wrapper remain explicit paper-level analytical obligations outside the frozen 33-declaration Lean cone.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
@@ -56,10 +57,10 @@ Separately, for per-unit contribution vectors $c_i(\theta) \in \mathbb{R}^M$, de
 Source behaviors vary over an $L$-Lipschitz family parameterized by $z \in \mathcal{Z}_{\mathrm{adm}} \subset \mathbb{R}^k$, with probes $\mathcal{P}$ chosen on calibration subjects by greedy indistinguishable-pair separation coverage above noise $\eta$.
 \end{postulate}
 
-\section{Target Theorems for \texttt{ProbeTomography.lean}}
+\section{Machine-Verified Theorems in \texttt{ProbeTomography.lean} \& Scoped Paper Obligations}
 
-\begin{theorem}[Target: Minimax Fiber-Radius Lower Bound]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{theorem}[Minimax Fiber-Radius Lower Bound — Verified: \texttt{fiber\_radius\_extremum}]
+% [STATUS: VERIFIED_0_SORRY]
 For any observation protocol $\mathrm{Obs}$, transcript $s$, edit map $T_a$, and target realization $R_B : \Theta_B \to \mathcal{G}$,
 \[
 \inf_{w \in \Theta_B} \sup_{\theta \in H_{\mathrm{Obs}}(s)} d_{\mathrm{beh}}\bigl(R_B(w), T_a(R_A(\theta))\bigr) \;\ge\; \frac{1}{2}\operatorname{diam}\bigl(T_a(R_A(H_{\mathrm{Obs}}(s)))\bigr).
@@ -67,13 +68,13 @@ For any observation protocol $\mathrm{Obs}$, transcript $s$, edit map $T_a$, and
 When $M < k$ on a $k$-dimensional linear family (or when $M \ge k$ has singular probe rows), $\ker(\mathrm{Obs}_{\mathrm{IO}}) \neq \{0\}$ produces exact transcript collisions.
 \end{theorem}
 
-\begin{theorem}[Target: Exact \& Bi-Lipschitz Behavioral Geometry on Named Witnesses]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{theorem}[Exact \& Bi-Lipschitz Behavioral Geometry — Verified: \texttt{two\_ray\_exact\_geometry}, \texttt{bilinear\_bi\_lipschitz\_and\_noise}, \texttt{one\_scalar\_square\_lower\_bound}]
+% [STATUS: VERIFIED_0_SORRY]
 On the two-ray shared-weight witness $D_1 \cup D_2$, endpoint probes $(1,0),(0,1)$ satisfy $\|F_z - F_{z'}\|_{\infty} = \|z - z'\|_{\infty}$ (while for an absolute edit $u \mapsto q$, one probe at $(0,1)$ suffices to read protected $v$). On the interacting bilinear witness $F_{u,v}(X,t)$, probes $(E_{21},0),(E_{12},0)$ satisfy $\|z - z'\|_{\infty} \le \|F_z - F_{z'}\|_{\infty} \le 4\|z - z'\|_{\infty}$ with uniform noise stability $\le 4\eta$, whereas no single continuous scalar observation identifies the whole square $[0,1]^2$ below worst-case error $1/2$.
 \end{theorem}
 
-\begin{theorem}[Target: Fixed-Graph Knockout Separation \& Collinear-Split Scope]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{theorem}[Fixed-Graph Knockout Separation \& Collinear-Split Scope — Verified: \texttt{fixed\_graph\_knockout\_ladder}, \texttt{collinear\_split\_scope}]
+% [STATUS: VERIFIED_0_SORRY]
 Nested implementation fibers satisfy $H_2^{\mathrm{ko}}(s) \subseteq H_1^{\mathrm{ko}}(s) \subseteq H_{\mathrm{IO}}(s)$, with concrete separations:
 \begin{enumerate}
     \item \textbf{Fixed-Graph $\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1^{\mathrm{ko}}$:} Width-2 ReLU networks $\tfrac{1}{2}r(x)+\tfrac{1}{2}r(x)$ and $\tfrac{1}{4}r(x)+\tfrac{3}{4}r(x)$ share global I/O $r(x)$, while single-unit knockout squared sums at $x=1$ are $\tfrac{1}{2}$ vs.\ $\tfrac{5}{8}$ (forcing $\ge \tfrac{1}{8}$ max-ablation prediction error for I/O-only predictors). Because both refine to the four-unit collinear split $(\tfrac{1}{4},\tfrac{1}{4},\tfrac{1}{4},\tfrac{1}{4})$, every collinear-split-invariant statistic (including $\operatorname{evalAttr}$) agrees on them; $\operatorname{evalAttr}$ instead separates implementations whose units have distinct normalized probe directions (e.g.\ $|x|$ vs.\ $|x| + r(x+1) + r(-x+1) - 2$ on $[-1,1]$).
@@ -81,10 +82,10 @@ Nested implementation fibers satisfy $H_2^{\mathrm{ko}}(s) \subseteq H_1^{\mathr
 \end{enumerate}
 \end{theorem}
 
-\begin{proposition}[Target Limits: Off-Probe Spikes \& Static Rotation Ambiguity]
-% [STATUS: TARGET — PENDING LEAN PROOF]
-\textbf{(a) Off-Probe Limit:} Dropping Lipschitz regularity allows point-trigger perturbations agreeing on all $M$ probes while differing by $1$ off-probe (Goldwasser et al., 2022).\\
-\textbf{(b) Static Variance Ambiguity:} Isotropic Gaussian static snapshots are invariant under $O(k)$ rotations (Locatello et al., 2019), motivating sparse trajectory deltas and held-out interventional decoding tests.
+\begin{proposition}[Sharpness Limits — Off-Probe Spikes (\texttt{drop\_smoothness\_spike\_counterexample}, Verified) \& Paper-Level Analytical Obligations]
+% [STATUS: PART_A_VERIFIED_0_SORRY__PART_B_PAPER_OBLIGATION]
+\textbf{(a) Off-Probe Limit (Verified in Lean):} Dropping Lipschitz regularity allows point-trigger perturbations agreeing on all $M$ probes while differing by $1$ off-probe (Goldwasser et al., 2022).\\
+\textbf{(b) Paper-Level Analytical Obligations (Outside Frozen Lean Cone):} General greedy submodular pair-separation sample-complexity rates and the continuous isotropic Gaussian $O(k)$ rotation-invariance wrapper (Locatello et al., 2019) are tracked explicitly in \texttt{spec\_lock.json} as paper-level analytical obligations motivating trajectory deltas and held-out interventional tests.
 \end{proposition}
 
 \end{document}

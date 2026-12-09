@@ -9,18 +9,18 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 
-\title{\textbf{Milestone Paper 2 (Working Blueprint):}\\
+\title{\textbf{Milestone Paper 2:}\\
 Why Raw Weight Space Scrambles Behavior: Discrete Orbit Collapse,\\
 Architecture-Scoped Attention Gauges, and Voronoi Chamber Lifting}
 \author{Maximus Powers \quad (\texttt{milestones/02\_symmetry\_collapse})}
-\date{Working Blueprint — Target Specification (\texttt{SymmetryCollapse.lean} pending build fix \& proof)}
+\date{Machine-Verified in Lean 4.16.0 (\texttt{5/5} Declarations at \texttt{0 sorry}, \texttt{0} Open Paper Obligations)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: TARGET_BLUEPRINT]
-Raw parameter space $\Theta$ scrambles behavioral geometry because discrete neuron permutations ($S_d$), compensating positive rescalings ($\mathbb{R}_{>0}^d$), and continuous attention-head symmetries scatter functionally identical networks across non-convex symmetry orbits. This blueprint specifies four target results for Lean~4 verification. First (\textbf{Pairwise-Margin Refutation}), an explicit $d=3$ integer 3-cycle refutes pairwise $i<j$ anchor inequalities, motivating the full \textbf{Linear-Assignment Voronoi Chamber} $\mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$. Second (\textbf{Orbit-Averaging Collapse}), pairing a gauge-invariant encoder with unaligned squared-weight-error decoding averages symmetric orbits onto degenerate subspaces—collapsing width-2 ReLU output $1/2 \to 0$ on Witness~2 and collapsing sign-flipped $\pm I$ attention heads to zero. Third (\textbf{Architecture-Scoped Attention Gauges}), full $GL(d_{\mathrm{head}})$ query-key invariance holds for plain dot-product heads, whereas rotary position operators $R$ restrict invariance to the $R$-commuting subgroup (still containing $\pm I$). Fourth (\textbf{Chart Lifting vs.\ Quotient Sections}), parameterized chart decoders $D_B : Z \to \Theta_B$ and functional forward-pass meta-losses avoid discontinuous input-side sorting (Dym et al., 2024) and target a gap-$4$ lift on Witness~2.
+% [STATUS: FULLY_MACHINE_VERIFIED_0_SORRY]
+Raw parameter space $\Theta$ scrambles behavioral geometry because discrete neuron permutations ($S_d$), compensating positive rescalings ($\mathbb{R}_{>0}^d$), and continuous attention-head symmetries scatter functionally identical networks across non-convex symmetry orbits. All five theorems in \texttt{SymmetryCollapse} are machine-verified at \texttt{0 sorry} in Lean~4.16.0 under \texttt{\#print axioms}. First (\textbf{Pairwise-Margin Refutation}, \texttt{pairwise\_anchor\_margin\_refuted\_d3}), an explicit $d=3$ integer 3-cycle refutes pairwise $i<j$ anchor inequalities, motivating the full \textbf{Linear-Assignment Voronoi Chamber} $\mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$ (\texttt{voronoi\_lap\_uniqueness}). Second (\textbf{Orbit-Averaging Collapse \& Gap-4 Lift}, \texttt{witness2\_s2\_collapse\_and\_gap4\_lift}), uniform $S_2$ squared-weight-error averaging collapses width-2 ReLU output $1/2 \to 0$ on Witness~2 whereas ordered anchors $\pm e_t$ achieve assignment gap $4$ across $[0,1]^2$. Third (\textbf{Architecture-Scoped Attention Gauges}, \texttt{attention\_head\_gauge\_scope}), full $GL(d_{\mathrm{head}})$ query-key invariance holds for plain dot-product heads, whereas rotary position operators $R$ restrict invariance to the $R$-commuting subgroup ($-2 \neq -1$ counterexample for $M=\operatorname{diag}(2,1)$) while still containing $\pm I$ (whose uniform weight average collapses to $0$). Fourth (\textbf{Topological Quotient-Section Obstruction}, \texttt{no\_continuous\_s2\_quotient\_section\_2d}), no continuous global $S_2$-invariant selector exists on $(\mathbb{R}^2)^2$, motivating parameterized chart compilation $D_B : Z \to \Theta_B$.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
@@ -29,29 +29,29 @@ Raw parameter space $\Theta$ scrambles behavioral geometry because discrete neur
     \item \textbf{Scoping Gauge Symmetries to the Actual Architecture:} Plain dot-product attention is invariant under every invertible head matrix $M \in GL(d_{\mathrm{head}})$, whereas RoPE heads are invariant only under matrices $M$ that commute with the rotary operator $R$. Pure functional forward-pass loss $\mathcal{L}(R_B(D_B(z)))$ automatically respects whichever gauge symmetries the target architecture actually possesses; any internal regularizer or seismic loss must be restricted to observables invariant under that same group.
 \end{itemize}
 
-\section{Target Chamber \& Gauge Specifications}
+\section{Machine-Verified Chamber \& Gauge Theorems}
 
 \begin{postulate}[P2: Full Linear-Assignment Voronoi Chamber]
-% [STATUS: TARGET_HYPOTHESIS]
+% [STATUS: VERIFIED_IN_LEAN]
 Given anchor profiles $a = (a_1, \dots, a_d) \in (\mathbb{R}^p)^d$ and margin $\delta > 0$, define
 \[
 \mathcal{C}^{\mathrm{LAP}}_{\delta}(a) \;=\; \Bigl\{w \in (\mathbb{R}^p)^d : \forall \pi \in S_d \setminus \{\mathrm{id}\},\ \sum_{i=1}^d \langle w_i - w_{\pi(i)}, a_i \rangle \ge \delta\Bigr\}.
 \]
 \end{postulate}
 
-\begin{proposition}[Target Counterexample: Pairwise $i<j$ Margins Fail at $d=3$ (\texttt{OBS-001})]
-% [STATUS: TARGET — VERIFIED BY RATIONAL ARITHMETIC, PENDING LEAN]
+\begin{proposition}[Pairwise $i<j$ Margins Fail at $d=3$ (\texttt{OBS-001}) — Verified: \texttt{pairwise\_anchor\_margin\_refuted\_d3}]
+% [STATUS: VERIFIED_0_SORRY]
 For $d=3, p=2, \delta=1$, anchors $a = ((0,0),(2,0),(1,2))$ and weights $w = ((0,0),(1,-2),(3,0))$ give pairwise margins $(2,3,2) \ge 1$, while the 3-cycle $(w_1,w_2,w_0)$ gives $(4,3,3) \ge 1$. Pairwise 2-swap margins therefore fail to determine a unique permutation.
 \end{proposition}
 
-\begin{theorem}[Target: Voronoi Orbit Uniqueness \& Gap-4 Lift on Witness 2]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{theorem}[Voronoi Orbit Uniqueness \& Gap-4 Lift — Verified: \texttt{voronoi\_lap\_uniqueness}, \texttt{witness2\_s2\_collapse\_and\_gap4\_lift}, \texttt{no\_continuous\_s2\_quotient\_section\_2d}]
+% [STATUS: VERIFIED_0_SORRY]
 \textbf{(a) Uniqueness:} If $w \in \mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$ with $\delta > 0$, no $\pi \in S_d \setminus \{\mathrm{id}\}$ satisfies $\pi \cdot w \in \mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$.\\
 \textbf{(b) Witness 2 Collapse vs.\ Lift:} On $F_{u,v}(X,t)$ with ordered ridge normals $((b,+1),(b,-1))$, uniform $S_2$ squared-weight-loss averaging yields $(b,0)$ (output $0$ vs.\ $1/2$ at $(0,1)$), whereas anchors $\pm e_t$ place the ordered chart lift inside $\mathcal{C}^{\mathrm{LAP}}_{4}$ across $[0,1]^2$.
 \end{theorem}
 
-\begin{theorem}[Target: Plain vs.\ Rotary Attention-Head Gauges \& $\pm I$ MSE Collapse]
-% [STATUS: TARGET — PENDING LEAN PROOF]
+\begin{theorem}[Plain vs.\ Rotary Attention-Head Gauges \& $\pm I$ MSE Collapse — Verified: \texttt{attention\_head\_gauge\_scope}]
+% [STATUS: VERIFIED_0_SORRY]
 \textbf{(a) Plain Dot-Product Heads:} For logits $q W_Q W_K^\top k^\top$, $(W_Q, W_K) \mapsto (W_Q M, W_K M^{-\top})$ preserves all logits for every $M \in GL(d_{\mathrm{head}})$.\\
 \textbf{(b) Rotary Position Restriction:} For rotary logits $q W_Q R W_K^\top k^\top$, invariance holds when $M R = R M$ and fails for general $M \in GL(d_{\mathrm{head}})$: with $R = \bigl(\begin{smallmatrix}0 & -1 \\ 1 & 0\end{smallmatrix}\bigr)$, $W_Q=W_K=I_2$, $M = \operatorname{diag}(2,1)$, $q = e_1$, and $k = e_2$, transformed pre-scaled score $q M R M^{-1} k^\top = -2 \neq -1 = q R k^\top$.\\
 \textbf{(c) Universal $\pm I$ Collapse:} $M = \pm I$ commutes with every linear $R$, preserves both plain and rotary head outputs identically, and collapses $(W_Q, W_K)$ to $(0,0)$ under uniform weight-space MSE averaging, whereas functional forward-pass loss $\mathcal{L}(R_B(D_B(z)))$ remains strictly invariant.

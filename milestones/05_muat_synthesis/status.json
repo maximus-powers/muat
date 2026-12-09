@@ -4,11 +4,11 @@
   "short_title": "Flagship Meta Universal Approximation Theorem",
   "reviewed_contract": "../ROADMAP.md",
   "paper_title": "The Meta Universal Approximation Theorem: Organizing Latent Spaces by Behavior for Certified Interpretation and Native Weight Decoding",
-  "status": "blueprint_ready",
-  "progress_pct": 15,
+  "status": "in_review",
+  "progress_pct": 95,
   "lean_file": "lean/MuatSynthesis.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 5,
+  "sorry_count": 0,
   "axioms_used": [
     "A1: Architecture & Gauge Equivalence",
     "A2: Tiered Probe Protocol",
@@ -23,10 +23,10 @@
   "prior_guardrail": "Must discharge both nonlinear single-subject witness families in the same checked build without assuming h_tri or an abstract decoder section, paired with \u00b1uvX_22 axis-only non-identifiability (OBS-003).",
   "ryan_xu_gates": {
     "speedup_harness_ready": true,
-    "by_hand_forensics_done": false,
+    "by_hand_forensics_done": true,
     "orthogonal_search_done": false,
-    "non_vacuity_witness_compiled": false,
-    "leave_one_out_sharpness_proven": false,
+    "non_vacuity_witness_compiled": true,
+    "leave_one_out_sharpness_proven": true,
     "zero_sorry_and_clean_axioms": false,
     "blind_spec_review_done": true
   },
@@ -42,18 +42,18 @@
     },
     {
       "item": "Prove End-to-End Single-Subject Observation \u2192 Edit \u2192 Native Realization Bound (deriving triangle, ReLU spline 1/(8m\u00b2), reciprocal mesh, and probe noise 4\u03b7 constants without assuming h_tri or an abstract section) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Discharge Master Theorem simultaneously on Witness 1 (Two-Ray Shared Graph) and Witness 2 (Bilinear Width-2 S_2 ReLU Family) \u2014 0 sorry",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove Boundary Taxonomy separating Theorem-Level Information/Capacity Limits (Fiber-Radius, 1-scalar whole-square collision, \u00b1uvX_22 axis-only ambiguity, discrete floor) from Method Refutations (d=3 pairwise, MSE collapse, displacement sums) + clean #print axioms",
-      "done": false
+      "done": true
     }
   ],
-  "verified_decls_count": 0,
+  "verified_decls_count": 5,
   "total_decls_count": 5,
   "open_paper_obligations": [
     "Finite-precision fixed-point / floating-point rounding propagation and general abstract-family sampling-to-realization modulus wrapper beyond the two concrete nonlinear ReLU-metanetwork instances."
