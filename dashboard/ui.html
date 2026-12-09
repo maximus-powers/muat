@@ -21,7 +21,7 @@
     --hot: #2545d3;
     --mono: "B612 Mono", ui-monospace, Menlo, monospace;
     --m: 220px;
-    --gut: 44px;
+    --gut: 48px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -30,7 +30,7 @@
   [hidden] { display: none !important; }
   html { background: var(--bg); }
   body {
-    font: 15px/1.6 "B612", system-ui, sans-serif;
+    font: 15px/1.68 "B612", system-ui, sans-serif;
     color: var(--fg);
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
@@ -46,125 +46,122 @@
   }
   a:hover { color: var(--ink); text-decoration-color: var(--hot); }
 
-  #pg { padding: 0 clamp(18px, 3.6vw, 60px) 96px; max-width: 1440px; }
+  #pg { padding: 0 clamp(18px, 3.8vw, 64px) 110px; max-width: 1320px; }
 
-  #rail, section {
+  /* Top header & primary multi-page navigation */
+  #top-hdr {
     display: grid;
     grid-template-columns: var(--m) minmax(0, 1fr);
     column-gap: var(--gut);
-    padding: 26px 0 46px;
+    padding: 36px 0 24px;
+  }
+  #top-brand {
+    font: 12px/1.6 var(--mono);
+    color: var(--mute);
+  }
+  #top-brand b { display: block; color: var(--ink); font-weight: 400; }
+  #top-main h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .page-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font: 13px/1.6 var(--mono);
+  }
+  .page-nav a {
+    text-decoration: none;
+    color: var(--mute);
+    padding-bottom: 3px;
+    border-bottom: 2px solid transparent;
+  }
+  .page-nav a:hover { color: var(--ink); }
+  .page-nav a.active {
+    color: var(--ink);
+    border-bottom-color: var(--hot);
+  }
+
+  /* Two-column Swiss section layout matching maximus-powers.com */
+  .swiss {
+    display: grid;
+    grid-template-columns: var(--m) minmax(0, 1fr);
+    column-gap: var(--gut);
+    padding: 28px 0 48px;
     background:
       linear-gradient(var(--hot), var(--hot)) 0 0 / 16px 3px no-repeat,
       linear-gradient(var(--ink), var(--ink)) 0 0 / var(--m) 3px no-repeat,
       linear-gradient(var(--line), var(--line)) calc(var(--m) + var(--gut)) 0 / 100% 1px no-repeat;
   }
-  #rail { padding-top: 46px; background: none; }
-  #rail > *, section > * { grid-column: 2; }
-  #rail > #meta-col { grid-column: 1; grid-row: 1 / span 5; align-self: start; }
-
-  h1 {
-    font-size: 44px;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    margin: 0 0 12px;
-  }
-  #rail > p.lede-top {
-    font-size: 17px;
-    line-height: 1.5;
-    color: var(--ink);
-    max-width: 48em;
-  }
-  #rail > p.now { margin-bottom: 10px; font-size: 15px; color: var(--ink); }
-  #rail > p.now::before {
-    content: "Status";
-    font: 11px/1.3 var(--mono);
-    background: var(--hair);
-    padding: 2px 6px;
-    margin-right: 8px;
-  }
-
-  .jump-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 24px;
-    margin-top: 22px;
-    font: 12.5px/1.6 var(--mono);
-  }
-  .jump-nav a {
-    text-decoration: none;
-    color: var(--mute);
-  }
-  .jump-nav a:hover, .jump-nav a.on {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--hot);
-  }
-
-  section > .sh {
+  .swiss > .sh {
     grid-column: 1;
-    grid-row: 1 / span 12;
+    align-self: start;
     display: grid;
-    align-content: start;
-    gap: 4px;
+    gap: 6px;
   }
-  h2 { font-size: 15px; color: var(--ink); font-weight: 700; }
+  .swiss > .content {
+    grid-column: 2;
+    min-width: 0;
+  }
+  .sh h2 { font-size: 15px; color: var(--ink); font-weight: 700; }
   .sh small { font: 12px/1.5 var(--mono); color: var(--mute); }
-  .sh small.live::before {
-    content: "";
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    margin-right: 7px;
-    background: var(--hot);
-    animation: beat 1.4s ease-in-out infinite;
+
+  /* Left rail chapter/file navigation on Papers & Learn pages */
+  .side-nav {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
-  @keyframes beat { 50% { opacity: 0.2; } }
+  .side-group {
+    font: 11px/1.6 var(--mono);
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 14px 0 4px;
+  }
+  .side-link {
+    display: block;
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    text-align: left;
+    font: 12.5px/1.45 "B612", system-ui, sans-serif;
+    color: var(--mute);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .side-link:hover { color: var(--ink); }
+  .side-link.active { color: var(--hot); font-weight: 700; }
 
-  section > * + * { margin-top: 22px; }
-  section > .sh, section > .sh + * { margin-top: 0; }
-
-  /* Facts key-value rows (exact maximus-powers.com pattern) */
+  /* Facts key-value rows */
   .facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 var(--gut);
+    max-width: 54em;
   }
   .facts div {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 14px;
-    padding: 7px 0;
+    padding: 8px 0;
     border-top: 1px solid var(--hair);
   }
   .facts dt { font-size: 13.5px; color: var(--mute); }
-  .facts dd { font: 13.5px/1.6 var(--mono); color: var(--ink); text-align: right; }
+  .facts dd { font: 13px/1.6 var(--mono); color: var(--ink); text-align: right; }
 
-  /* Micro square tags (exact maximus-powers.com .k / .tg style) */
-  .k {
-    font: 10.5px/1.3 var(--mono);
-    color: var(--ink);
-    background: var(--hair);
-    padding: 1px 5px;
-    font-style: normal;
-    display: inline-block;
-    white-space: nowrap;
-  }
-  .k-ok { background: #d5f0dc; }
-  .k-blue { background: #dbe4ff; }
-  .k-amber { background: #fae7b5; }
-  .k-cyan { background: #d4ecf9; }
-  .k-lav { background: #e8dffb; }
-  .k-pink { background: #fadce9; }
-
-  /* Clean hairline list rows */
+  /* Clean list rows */
+  .rows { max-width: 54em; }
   .rows > li {
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr);
-    gap: 18px;
-    padding: 11px 0;
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 20px;
+    padding: 14px 0;
     border-top: 1px solid var(--hair);
     align-items: baseline;
   }
@@ -173,494 +170,509 @@
     color: var(--mute);
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    align-items: flex-start;
+    gap: 3px;
   }
-  .row-title { font-size: 15px; font-weight: 700; color: var(--ink); }
-  .row-sub { font-size: 13.5px; color: var(--mute); margin-top: 2px; }
+  .row-title { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+  .row-sub { font-size: 14px; color: var(--mute); margin-top: 2px; }
 
-  .parts {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px var(--gut);
-  }
-  .parts > div > b {
-    display: block;
-    font-size: 12.5px;
-    font-family: var(--mono);
-    font-weight: 400;
-    color: var(--mute);
-    padding-bottom: 6px;
-  }
-  .parts li {
-    font-size: 13.5px;
-    line-height: 1.5;
-    padding: 7px 0;
-    border-top: 1px solid var(--hair);
-  }
-
-  /* Minimal text buttons */
-  button.link-btn, a.link-btn {
-    background: none;
-    border: 0;
-    padding: 0;
-    font: 12px/1.8 var(--mono);
-    color: var(--mute);
-    cursor: pointer;
-    text-decoration: none;
-  }
-  button.link-btn:hover, a.link-btn:hover, button.link-btn.on {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--hot);
-  }
-  button.link-btn.on { font-weight: 700; color: var(--hot); }
-
-  /* Collapsible details (exact maximus-powers.com .evo pattern) */
-  details.evo { border-top: 1px solid var(--hair); padding: 8px 0; }
-  details.evo summary {
-    list-style: none;
-    cursor: pointer;
-    font: 12.5px/1.8 var(--mono);
-    color: var(--mute);
-  }
-  details.evo summary::-webkit-details-marker { display: none; }
-  details.evo summary:hover { color: var(--ink); }
-  details.evo summary::after { content: "\00a0+"; }
-  details.evo[open] summary::after { content: "\00a0\2212"; }
-
-  /* Checklist inside milestones */
-  .todo-list { margin-top: 8px; }
+  .todo-list { margin-top: 10px; }
   .todo-list li {
     font-size: 13.5px;
-    line-height: 1.5;
-    padding: 4px 0;
+    line-height: 1.55;
+    padding: 3px 0;
     color: var(--fg);
     display: flex;
     gap: 8px;
   }
   .todo-list li.done { color: var(--mute); text-decoration: line-through; }
-  .todo-mark { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  .todo-mark { font: 12px/1.55 var(--mono); color: var(--mute); white-space: nowrap; }
 
-  /* Live Paper Reader (clean white academic sheet, zero heavy chrome) */
-  .ms-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--hair);
+  button.txt-btn, a.txt-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: 12px/1.6 var(--mono);
+    color: var(--mute);
+    cursor: pointer;
+    text-decoration: none;
   }
-  .sub-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--hair);
+  button.txt-btn:hover, a.txt-btn:hover { color: var(--ink); text-decoration: underline; }
+  button.txt-btn.active { color: var(--hot); text-decoration: underline; }
+
+  /* Prose & Academic Paper Reading Column (uncluttered, generous breathing room) */
+  .prose {
+    max-width: 46em;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--fg);
   }
-  .rendered-doc { max-width: 52em; padding-top: 8px; }
-  .rendered-doc h3.paper-h1 {
-    font-size: 22px;
-    line-height: 1.3;
+  .prose h2 {
+    font-size: 24px;
+    line-height: 1.28;
     color: var(--ink);
     margin-bottom: 6px;
   }
-  .rendered-doc .doc-meta {
+  .prose .meta-line {
     font: 12px/1.6 var(--mono);
     color: var(--mute);
-    margin-bottom: 18px;
+    margin-bottom: 24px;
   }
-  .rendered-doc .abstract-box {
-    padding: 12px 0 12px 16px;
-    border-left: 2px solid var(--ink);
-    font-size: 14px;
-    color: var(--fg);
-    margin-bottom: 22px;
-  }
-  .rendered-doc h4.sec-h {
-    font-size: 15px;
+  .prose h3 {
+    font-size: 16px;
     font-weight: 700;
     color: var(--ink);
-    margin: 24px 0 8px;
-    padding-top: 12px;
+    margin: 30px 0 10px;
+    padding-top: 14px;
     border-top: 1px solid var(--hair);
   }
-  .rendered-doc p { margin: 10px 0; font-size: 14.5px; line-height: 1.65; }
-  .rendered-doc ul, .rendered-doc ol { margin: 10px 0 10px 1.3em; }
-  .rendered-doc ul { list-style: disc; }
-  .rendered-doc ol { list-style: decimal; }
-  .rendered-doc li { margin: 4px 0; font-size: 14.5px; }
-  .rendered-doc code, code {
+  .prose p { margin: 14px 0; }
+  .prose ul, .prose ol { margin: 12px 0 12px 1.35em; }
+  .prose ul { list-style: disc; }
+  .prose ol { list-style: decimal; }
+  .prose li { margin: 6px 0; }
+  .prose code, code {
     font: 12.5px var(--mono);
-    background: #f4f5f7;
+    background: #f5f6f8;
     padding: 1px 4px;
   }
-  .thm-block {
-    margin: 16px 0;
-    padding: 10px 0 10px 16px;
-    border-left: 2px solid var(--line);
-    font-size: 14.5px;
+  .callout {
+    margin: 20px 0;
+    padding: 2px 0 2px 16px;
+    border-left: 2px solid var(--ink);
   }
-  .thm-block.theorem, .thm-block.corollary { border-left-color: var(--hot); }
-  .thm-block.axiomdef { border-left-color: var(--ink); }
-  .thm-hdr {
+  .callout.subtle { border-left-color: var(--line); }
+  .callout.accent { border-left-color: var(--hot); }
+  .callout-hdr {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--ink);
     margin-bottom: 4px;
-    flex-wrap: wrap;
+  }
+  .status-note {
+    font: 11px/1.4 var(--mono);
+    color: var(--mute);
+    font-weight: 400;
   }
 
   pre.code-plain {
-    font: 12.5px/1.55 var(--mono);
+    font: 12.5px/1.6 var(--mono);
     color: var(--ink);
     background: #fafafa;
     border-top: 1px solid var(--hair);
     border-bottom: 1px solid var(--hair);
-    padding: 14px 12px;
+    padding: 16px 14px;
     overflow-x: auto;
-    white-space: pre;
+    max-width: 56em;
   }
-  .sorry-hl { background: #fadce9; padding: 0 4px; font-weight: 700; }
+  .sorry-hl { text-decoration: underline wavy var(--hot); font-weight: 700; }
 
-  /* Interactive Math Playgrounds (minimal hairline ink + cobalt) */
-  .sim-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px 32px;
-  }
-  .sim-col {
+  details.quiz {
+    margin-top: 22px;
+    padding: 12px 0;
     border-top: 1px solid var(--hair);
-    padding-top: 10px;
-    display: grid;
-    gap: 8px;
-    align-content: start;
+    border-bottom: 1px solid var(--hair);
   }
-  .sim-col h3 { font-size: 15px; color: var(--ink); }
-  .sim-col p { font-size: 13.5px; color: var(--mute); line-height: 1.5; }
-  .ctrl-row {
+  details.quiz summary {
+    list-style: none;
+    cursor: pointer;
+    font: 13px/1.6 var(--mono);
+    color: var(--ink);
+  }
+  details.quiz summary::-webkit-details-marker { display: none; }
+  details.quiz summary::after { content: "  +"; color: var(--mute); }
+  details.quiz[open] summary::after { content: "  \2212"; color: var(--mute); }
+
+  .pager {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--hair);
+    font: 12.5px/1.6 var(--mono);
+  }
+
+  /* Minimal inline interactive sketch box inside lessons */
+  .sketch {
+    margin: 22px 0;
+    padding: 16px 0;
+    border-top: 1px solid var(--hair);
+    border-bottom: 1px solid var(--hair);
+  }
+  .sketch-title {
     font: 12px/1.5 var(--mono);
     color: var(--mute);
+    margin-bottom: 10px;
   }
-  .ctrl-row b { color: var(--ink); font-weight: 400; }
-  .ctrl-row input[type=range] { flex: 1; accent-color: var(--hot); }
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 12px/1.5 var(--mono);
+    color: var(--mute);
+    margin: 6px 0;
+    max-width: 30em;
+  }
+  .ctrl-row span { width: 90px; }
+  .ctrl-row b { color: var(--ink); font-weight: 400; width: 48px; text-align: right; }
+  .ctrl-row input[type=range] { flex: 1; accent-color: var(--ink); }
 
-  @media (max-width: 1080px) {
-    .sim-grid { grid-template-columns: 1fr; }
-  }
   @media (max-width: 820px) {
-    #rail, section {
+    #top-hdr, .swiss {
       grid-template-columns: minmax(0, 1fr);
       background-size: 16px 3px, 64px 3px, 100% 1px;
     }
-    #rail > *, section > *, #rail > #meta-col, section > .sh {
-      grid-column: 1;
-      grid-row: auto;
-    }
-    section > .sh {
-      display: flex;
-      gap: 12px;
-      align-items: baseline;
-      margin-bottom: 14px;
-    }
-    .sh small { margin-left: auto; }
-    h1 { font-size: 34px; }
-    .facts, .parts { grid-template-columns: 1fr; }
+    .swiss > .sh, .swiss > .content { grid-column: 1; }
+    .swiss > .sh { margin-bottom: 18px; }
+    .facts { grid-template-columns: 1fr; }
     .rows > li { grid-template-columns: 1fr; gap: 4px; }
   }
 </style>
 </head>
 <body>
 <div id="pg">
-  <header id="rail">
-    <div id="meta-col">
-      <div style="font:12px/1.6 var(--mono);color:var(--mute);">Maximus Powers</div>
-      <div style="font:12px/1.6 var(--mono);color:var(--ink);margin-top:2px;">muat / formal-theory</div>
-      <div style="font:11px/1.6 var(--mono);color:var(--mute);margin-top:14px;" id="sync-stamp">syncing…</div>
+  <header id="top-hdr">
+    <div id="top-brand">
+      <b>Maximus Powers</b>
+      <span>muat / formal-theory</span>
+      <div id="sync-stamp" style="margin-top:6px;font-size:11px;"></div>
     </div>
-
-    <h1>Meta Universal Approximation Theorem</h1>
-    <p class="now" id="status-line">Pure-math &amp; Lean 4 formalization before large-scale empirical runs.</p>
-    <p class="lede-top">
-      Proving that continuous transformations between neural networks factor through fixed unlabeled behavioral probes into canonical, fixed-size native weights at compute cost proportional to intrinsic behavioral dimension rather than parameter count.
-    </p>
-
-    <nav class="jump-nav">
-      <a href="#sec-hud">01 Telemetry &amp; Swarm</a>
-      <a href="#sec-milestones">02 Milestones &amp; What's Left</a>
-      <a href="#sec-papers">03 Live Papers &amp; Lean</a>
-      <a href="#sec-academy">04 Theorem Academy</a>
-      <a href="#sec-gates">05 Ryan Xu QC Gates</a>
-    </nav>
+    <div id="top-main">
+      <h1>Meta Universal Approximation Theorem</h1>
+      <nav class="page-nav">
+        <a href="/overview" id="nav-overview" onclick="return go('/overview')">01 Roadmap &amp; Agents</a>
+        <a href="/papers" id="nav-papers" onclick="return go('/papers')">02 Working Papers &amp; Lean</a>
+        <a href="/learn" id="nav-learn" onclick="return go('/learn')">03 Learning Guide</a>
+        <a href="/qc" id="nav-qc" onclick="return go('/qc')">04 QC &amp; Protocol</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
-    <!-- 01: LIVE TELEMETRY & ACTIVE AGENTS -->
-    <section id="sec-hud">
+  <!-- PAGE 1: OVERVIEW (ROADMAP & LIVE AGENTS) -->
+  <div id="page-overview" hidden>
+    <div class="swiss">
       <header class="sh">
-        <h2>Telemetry &amp; Swarm</h2>
-        <small class="live">live</small>
+        <h2>Status</h2>
+        <small id="orch-phase-tag">pure math first</small>
       </header>
-
-      <dl class="facts" id="hud-facts"></dl>
-
-      <div>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
-          <span style="font:12px/1.6 var(--mono);color:var(--mute);">Active &amp; queued agents</span>
-          <span style="display:flex;gap:14px;">
-            <button class="link-btn on" onclick="filterAgents('all', this)">all</button>
-            <button class="link-btn" onclick="filterAgents('carbon', this)">carbon</button>
-            <button class="link-btn" onclick="filterAgents('neon', this)">neon</button>
-            <button class="link-btn" onclick="filterAgents('hydrogen', this)">hydrogen</button>
-          </span>
-        </div>
-        <ul class="rows" id="agents-list"></ul>
+      <div class="content">
+        <p style="max-width:46em;margin-bottom:20px;color:var(--ink);" id="orch-summary">
+          Approaching MUAT strictly as pure math and data theory first—verifying every supporting theorem and sharpness counterexample in Lean 4 before running large-scale empirical experiments.
+        </p>
+        <dl class="facts" id="hud-facts"></dl>
       </div>
-    </section>
+    </div>
 
-    <!-- 02: MILESTONES & WHAT'S LEFT -->
-    <section id="sec-milestones">
+    <div class="swiss">
       <header class="sh">
-        <h2>Roadmap</h2>
+        <h2>Milestones</h2>
         <small>milestones/01..06</small>
       </header>
+      <div class="content">
+        <ul class="rows" id="milestones-list"></ul>
+      </div>
+    </div>
 
-      <ul class="rows" id="milestones-list"></ul>
-    </section>
+    <div class="swiss">
+      <header class="sh">
+        <h2>Agent Swarm</h2>
+        <small>carbon · neon · hydrogen</small>
+        <div style="display:flex;flex-direction:column;gap:3px;margin-top:10px;align-items:flex-start;">
+          <button class="txt-btn active" onclick="filterAgents('all', this)">all tiers</button>
+          <button class="txt-btn" onclick="filterAgents('carbon', this)">carbon (orchestrator)</button>
+          <button class="txt-btn" onclick="filterAgents('neon', this)">neon (workhorse &amp; prof)</button>
+          <button class="txt-btn" onclick="filterAgents('hydrogen', this)">hydrogen (10× fan-out)</button>
+        </div>
+      </header>
+      <div class="content">
+        <ul class="rows" id="agents-list"></ul>
+      </div>
+    </div>
+  </div>
 
-    <!-- 03: IN-PROGRESS LATEX PAPERS & LEAN 4 PROOFS -->
-    <section id="sec-papers">
+  <!-- PAGE 2: WORKING PAPERS & LEAN 4 PROOFS (ONE FOCUSED MILESTONE AT A TIME) -->
+  <div id="page-papers" hidden>
+    <div class="swiss">
       <header class="sh">
         <h2>Working Papers</h2>
-        <small id="active-ms-slug">01_probe_tomography</small>
+        <small id="paper-slug-label">01_probe_tomography</small>
+        <div class="side-nav" id="paper-side-nav"></div>
       </header>
-
-      <div class="ms-bar" id="paper-ms-list"></div>
-
-      <div class="sub-bar">
-        <div style="display:flex;gap:18px;flex-wrap:wrap;">
-          <button class="link-btn on" id="sub-rendered" onclick="setPaperTab('rendered')">rendered paper</button>
-          <button class="link-btn" id="sub-pdf" onclick="setPaperTab('pdf')">compiled pdf</button>
-          <button class="link-btn" id="sub-lean" onclick="setPaperTab('lean')">lean 4 proof</button>
-          <button class="link-btn" id="sub-raw" onclick="setPaperTab('raw')">raw .tex &amp; falsifiers</button>
+      <div class="content">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:14px;padding-bottom:12px;margin-bottom:22px;border-bottom:1px solid var(--hair);max-width:46em;">
+          <div style="display:flex;gap:18px;flex-wrap:wrap;">
+            <button class="txt-btn active" id="tab-rendered" onclick="setPaperMode('rendered')">rendered paper</button>
+            <button class="txt-btn" id="tab-pdf" onclick="setPaperMode('pdf')">compiled pdf</button>
+            <button class="txt-btn" id="tab-lean" onclick="setPaperMode('lean')">lean 4 source</button>
+            <button class="txt-btn" id="tab-raw" onclick="setPaperMode('raw')">raw .tex &amp; falsifiers</button>
+          </div>
+          <a id="pdf-ext-link" href="#" target="_blank" class="txt-btn">open pdf ↗</a>
         </div>
-        <a id="pdf-open-link" href="#" target="_blank" class="link-btn">open pdf ↗</a>
+        <div id="paper-stage"></div>
       </div>
+    </div>
+  </div>
 
-      <div id="paper-body"></div>
-    </section>
-
-    <!-- 04: THEOREM ACADEMY (LEARN THE UNDERLYING & TARGET MATH) -->
-    <section id="sec-academy">
+  <!-- PAGE 3: LEARNING GUIDE (ONE FOCUSED CHAPTER PER PAGE, ZERO NOISE) -->
+  <div id="page-learn" hidden>
+    <div class="swiss">
       <header class="sh">
-        <h2>Theorem Academy</h2>
-        <small>intuition &amp; foundations</small>
+        <h2>Learning Guide</h2>
+        <small>13 chapters</small>
+        <nav class="side-nav" id="learn-side-nav"></nav>
       </header>
-
-      <div class="sim-grid">
-        <!-- Sim 1 -->
-        <div class="sim-col">
-          <div><i class="k k-cyan">Paper 2 · Dym et al. '24</i></div>
-          <h3>1. Two-Neuron Tie Cliff vs. Probes</h3>
-          <p>Rotate two 2D neurons <code>(u, v)</code> through 180°. Input-side wire sorting jumps at 90°, while MUAT's probe output stays invariant and smooth.</p>
-          <div class="ctrl-row">
-            <span>θ</span>
-            <input type="range" id="dym-slider" min="0" max="180" value="35" oninput="updateDymSim()" />
-            <b id="dym-val">35°</b>
-          </div>
-          <svg id="dym-svg" viewBox="0 0 320 148" width="100%" height="148" style="border:1px solid var(--hair);"></svg>
-        </div>
-
-        <!-- Sim 2 -->
-        <div class="sim-col">
-          <div><i class="k k-lav">Paper 3 · Park '24 vs Ortiz-Jiménez '23</i></div>
-          <h3>2. Simplex vs. Linear Merge vs. Box Z</h3>
-          <p>Compare <code>softmax</code> simplex attenuation, linear weight-addition crosstalk far from <code>W₀</code>, and nonlinear box decoding <code>D(z)</code>.</p>
-          <div class="ctrl-row">
-            <span>skill A</span>
-            <input type="range" id="box-a" min="0" max="100" value="100" oninput="updateBoxSim()" />
-            <b id="box-a-val">1.00</b>
-          </div>
-          <div class="ctrl-row">
-            <span>skill B</span>
-            <input type="range" id="box-b" min="0" max="100" value="100" oninput="updateBoxSim()" />
-            <b id="box-b-val">1.00</b>
-          </div>
-          <div class="ctrl-row">
-            <span>curvature</span>
-            <input type="range" id="box-c" min="0" max="80" value="45" oninput="updateBoxSim()" />
-            <b id="box-c-val">0.45</b>
-          </div>
-          <dl class="facts" style="grid-template-columns:1fr;" id="box-bars"></dl>
-        </div>
-
-        <!-- Sim 3 -->
-        <div class="sim-col">
-          <div><i class="k k-ok">Paper 1 · Chen '95 vs Goldwasser '22</i></div>
-          <h3>3. Probe Limit (M vs k) &amp; Spike Test</h3>
-          <p>Identifiability depends on <code>M ≥ k</code> rather than parameter count <code>|Θ|</code>—unless smoothness (<code>P1</code>) is dropped.</p>
-          <div class="ctrl-row">
-            <span>dim k</span>
-            <input type="range" id="prb-k" min="2" max="32" value="12" oninput="updateProbeSim()" />
-            <b id="prb-k-val">12</b>
-          </div>
-          <div class="ctrl-row">
-            <span>probes M</span>
-            <input type="range" id="prb-m" min="2" max="40" value="18" oninput="updateProbeSim()" />
-            <b id="prb-m-val">18</b>
-          </div>
-          <div class="ctrl-row">
-            <span>size |Θ|</span>
-            <input type="range" id="prb-n" min="1" max="4" value="3" oninput="updateProbeSim()" />
-            <b id="prb-n-val">7B</b>
-          </div>
-          <label style="font:12px/1.5 var(--mono);color:var(--mute);cursor:pointer;">
-            <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop P1 (inject non-smooth spike)
-          </label>
-          <div id="prb-readout" style="font-size:13px;padding-top:6px;border-top:1px solid var(--hair);"></div>
-        </div>
+      <div class="content">
+        <article class="prose" id="learn-stage"></article>
       </div>
+    </div>
+  </div>
 
-      <div class="parts">
-        <div>
-          <b>Underlying Literature Theorems We Rely On &amp; Guard Against</b>
-          <ul id="academy-prior"></ul>
-        </div>
-        <div>
-          <b>Target Theorems We Are Proving (Milestones 01–05)</b>
-          <ul id="academy-ours"></ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05: RYAN XU ANTI-CHEATING QUALITY CONTROL -->
-    <section id="sec-gates">
+  <!-- PAGE 4: RYAN XU QC GATES & ORCHESTRATION PROTOCOL -->
+  <div id="page-qc" hidden>
+    <div class="swiss">
       <header class="sh">
-        <h2>Quality Control</h2>
-        <small>6-gate protocol</small>
+        <h2>Anti-Cheating QC</h2>
+        <small>6-gate matrix</small>
       </header>
+      <div class="content">
+        <p style="max-width:46em;margin-bottom:18px;">
+          In Lean 4, agents cannot fake proofs once a statement is fixed—so the failure mode to guard against is <em>vacuous or smuggled assumptions</em>. Every milestone must clear all six gates below before advancing.
+        </p>
+        <ul class="rows" id="gates-list"></ul>
+      </div>
+    </div>
 
-      <ul class="rows" id="gates-matrix"></ul>
-
-      <details class="evo">
-        <summary>Orchestration specification (milestones/ORCHESTRATION.md)</summary>
-        <pre class="code-plain" id="orch-md" style="margin-top:10px;white-space:pre-wrap;"></pre>
-      </details>
-    </section>
-  </main>
+    <div class="swiss">
+      <header class="sh">
+        <h2>Orchestration</h2>
+        <small>ORCHESTRATION.md</small>
+      </header>
+      <div class="content">
+        <pre class="code-plain" id="orch-md-box" style="white-space:pre-wrap;"></pre>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
 let APP_STATE = null;
+let CURRENT_PAGE = "overview";
 let CURRENT_MS = "01_probe_tomography";
-let CURRENT_PAPER_TAB = "rendered";
 let CURRENT_MS_DATA = null;
+let PAPER_MODE = "rendered";
+let CURRENT_LESSON = "big-picture";
 let AGENT_FILTER = "all";
 
-const PRIOR_THEOREMS = [
+/* --- 13 FOCUSED LEARNING GUIDE CHAPTERS --- */
+const LESSONS = [
   {
-    tag: "Cybenko / Hornik '89",
-    cls: "k-blue",
-    title: "Classical Universal Approximation",
-    plain: "A fixed-architecture network with sufficient width can represent any continuous rule—including multiple skills combined—without external LoRA adapters.",
-    role: "Justifies Postulate P3 (target fixed body Θ_B has room for the composite function).",
-    q: "Why isn't Classical UAT already MUAT?",
-    a: "Classical UAT only proves a weight vector w* exists; it gives no operator to read source models via probes and synthesize w* across architectures without training from scratch."
+    slug: "big-picture",
+    group: "Overview",
+    title: "00. How Everything Connects to MUAT",
+    meta: "Roadmap of Axioms A1–A3, Postulates P1–P4, and Proofs 1–5",
+    body: `
+      <p>Classical Universal Approximation says a neural network can approximate any continuous mapping from <strong>numbers to numbers</strong> ($x \\mapsto y$). The <strong>Meta Universal Approximation Theorem (MUAT)</strong> asks whether a hypernetwork can approximate any continuous behavioral transformation from <strong>neural networks to neural networks</strong>—across different architectures and without expanding the target network's size or bolting on external LoRAs.</p>
+      <h3>The Four Mathematical Hurdles We Must Prove Away</h3>
+      <ol>
+        <li><strong>The Query Hurdle (Proof 1 — Probe Limit Law):</strong> Why don't you need $70$ billion probe queries to fingerprint a $70$-billion-weight model? Because probes measure degrees of freedom in <em>behavior</em> ($k$), not wire count ($|\\Theta|$).</li>
+        <li><strong>The Wire-Symmetry Hurdle (Proof 2 — Canonical Sheet Lifting):</strong> Every hidden layer of width $d$ has $d!$ identical wire permutations. If a decoder predicts unaligned weights from a behavioral code, it averages all $d!$ permutations and collapses every neuron into the exact same clone.</li>
+        <li><strong>The Composition Hurdle (Proof 3 — Fixed-Size Superposition):</strong> Why did early latent steering act like mutually exclusive radio buttons, and why does naive linear weight addition break when combining strong specialists? Because composable behaviors require an <em>orthogonal box grid</em> $Z = [0,1]^k$ paired with a <em>nonlinear</em> decoder $D(z)$ that compensates for cross-layer interference inside a single fixed-size body.</li>
+        <li><strong>The Economic Hurdle (Proof 4 — Compute-Leverage Law):</strong> Training the MUAT decoder must cost orders of magnitude less than training target models from scratch. Because behavioral weight deltas across trained checkpoints live in a low-rank subspace ($K \\ll |\\Theta|$), subspace-compiled decoding + $k$-dimensional Latent-Space Adam scales with $k$ and $K$ rather than $|\\Theta|$.</li>
+      </ol>
+      <div class="callout">
+        <div class="callout-hdr"><span>Why Axioms vs. Postulates Matter in Lean 4</span></div>
+        <p style="margin:4px 0 0;"><strong>Axioms (A1–A3)</strong> are pure mathematical definitions (true by construction). <strong>Postulates (P1–P4)</strong> are physical properties of real networks entered explicitly as <code>if</code> hypotheses on our theorems—never declared as global Lean <code>axiom</code> cheats—and each postulate has a formal counterexample proving the theorem breaks if you drop it.</p>
+      </div>
+    `,
+    quizQ: "What happens if any one of the four supporting proofs is missing?",
+    quizA: "Without Proof 1, probing scales with billions of weights; without Proof 2, decoded neurons collapse into clones; without Proof 3, skills overwrite each other instead of composing in fixed size; without Proof 4, training the decoder costs as much as pretraining from scratch."
   },
   {
-    tag: "Chen & Chen '95 · DeepONet '21",
-    cls: "k-cyan",
-    title: "Nonlinear Operator UAT",
-    plain: "Evaluating an input function on a finite set of fixed sensor points (probes) suffices for a neural network to approximate continuous transformations between functions.",
-    role: "Supports Paper 1's fixed-probe representation; MUAT goes further by lifting back into target weights Θ_B rather than scalar outputs.",
-    q: "What breaks when outputting weights instead of function values?",
-    a: "Hidden-unit permutation symmetry (d! equivalent weight sheets), which causes naive MSE decoders to average sheets into identical dead neurons."
+    slug: "cybenko-1989",
+    group: "Underlying Foundations",
+    title: "01. Classical UAT (Cybenko & Hornik, 1989)",
+    meta: "Prior Theorem · Justifies Postulate P3 (Target Network Capacity)",
+    body: `
+      <p><strong>Core idea in plain English:</strong> A standard neural network of fixed architecture (provided it is wide enough) can represent <em>any</em> continuous input-output function to arbitrary accuracy $\\varepsilon$—including a function that performs Skill A on some inputs and Skill B on others.</p>
+      <h3>Intuition</h3>
+      <p>When you combine two behaviors into one model, it is tempting to think you must physically grow the network (doubling layer width or attaching external LoRA branches). Classical UAT guarantees that <strong>at least one native weight vector $w^* \\in \\Theta_{\\mathcal{B}}$ already exists inside the unchanged architecture</strong> that implements the combined behavior cleanly.</p>
+      <h3>Formal Statement Used</h3>
+      <div class="callout subtle">
+        For any compact domain $X \\subset \\mathbb{R}^d$, non-polynomial continuous activation $\\sigma$, continuous target $f^* \\in C(X, \\mathbb{R})$, and $\\varepsilon > 0$, there exists a finite width $m$ and parameters $w^* \\in \\Theta_m$ such that $\\sup_{x \\in X} |\\mathrm{Realize}(w^*)(x) - f^*(x)| < \\varepsilon$.
+      </div>
+      <h3>Where Classical UAT Stops (And MUAT Begins)</h3>
+      <p>Classical UAT is purely existential: it tells you a good weight configuration $w^*$ is hiding somewhere inside $\\mathbb{R}^N$, but gives <strong>zero algorithm</strong> to read two existing networks $w_1, w_2$ and synthesize $w^*$ directly without training from scratch on full datasets.</p>
+    `,
+    quizQ: "Why does Classical UAT rule out 'LoRA is necessary' in principle?",
+    quizA: "Because the combined target behavior f* is itself a continuous function on X, so as long as the fixed native architecture has sufficient width m, native weights w* implementing f* already exist inside Θ_B with zero adapters."
   },
   {
-    tag: "Goldwasser et al. '22",
-    cls: "k-pink",
-    title: "Cryptographically Undetectable Backdoors",
-    plain: "Under one-way functions, a sharp secret-key trigger backdoor cannot be distinguished from a clean model by any polynomial number of probe queries.",
-    role: "Proves Postulate P1 (smoothness / bounded slope) is strictly required: probes catch distributional shifts (sycophancy, Betley '25 emergent misalignment), never cryptographic point locks.",
-    q: "What separates detectable misalignment from a Goldwasser backdoor?",
-    a: "Lipschitz smoothness: cryptographic triggers spike on one secret input and vanish everywhere else, whereas persona/alignment shifts alter distributions across broad prompts."
+    slug: "chen-chen-1995",
+    group: "Underlying Foundations",
+    title: "02. Operator UAT (Chen & Chen, 1995 / DeepONet)",
+    meta: "Prior Theorem · Direct Ancestor of Milestone 1",
+    body: `
+      <p><strong>Core idea in plain English:</strong> You can train a neural network to transform <em>entire functions into new functions</em> just by sampling each input function on a finite list of fixed "sensor" inputs (probes).</p>
+      <h3>Intuition</h3>
+      <p>In your original <code>readme.md</code>, you wondered whether a formal extension of Universal Approximation to transformations between functions already existed. In 1995, Tianping Chen and Houyuan Chen proved exactly half of it! They showed that if $\\mathcal{G}$ is any continuous nonlinear operator taking an input function $u$ to an output function $\\mathcal{G}(u)$, you only need to evaluate $u$ at $M$ fixed sensor points $(u(p_1), \\dots, u(p_M))$ to approximate $\\mathcal{G}(u)(y)$ anywhere.</p>
+      <h3>Formal Statement</h3>
+      <div class="callout subtle">
+        Let $V \\subset C(X)$ be compact and $\\mathcal{G} : V \\to C(Y)$ be a continuous operator. For any $\\varepsilon > 0$, there exist $M$ sensor points $p_1, \\dots, p_M \\in X$, branch network weights, and trunk network weights such that $|\\mathcal{G}(u)(y) - \\sum_{r=1}^p b_r(u(p_1), \\dots, u(p_M)) \\, t_r(y)| < \\varepsilon$ for all $u \\in V, y \\in Y$.
+      </div>
+      <h3>Why Chen &amp; Chen Is Not Yet MUAT</h3>
+      <p>Look at what DeepONet outputs: it outputs the <strong>number</strong> $\\mathcal{G}(u)(y)$ at a single query point $y$. It <strong>never outputs the weights $w_B \\in \\Theta_{\\mathcal{B}}$ of a standalone neural network</strong>! The moment you try to map sensor readings back into <em>weight space</em> instead of scalar outputs, you hit the $d!$ wire-permutation crash (Proof 2) and parameter-complexity blowup (Proof 4).</p>
+    `,
+    quizQ: "How should we position MUAT relative to Chen & Chen (1995) in Paper 1 and Paper 5?",
+    quizA: "Chen & Chen proved Universal Operator Approximation into function evaluations; MUAT lifts Operator UAT from function evaluations back into canonical, fixed-size native neural network weight spaces."
   },
   {
-    tag: "Dym, Lawrence & Siegel '24",
-    cls: "k-amber",
-    title: "Impossibility of Global Continuous Canonicalization",
-    plain: "For neurons with ≥2 incoming weights, no deterministic wire-sorting map on raw weight space can be continuous everywhere—it must jump across tie planes.",
-    role: "Explains why MUAT never sorts weights on the encoder input (probes are permutation-invariant and smooth everywhere) and lifts only from contractible box Z into one anchor chamber (P2).",
-    q: "Why doesn't this impossibility break MUAT's encoder?",
-    a: "Because MUAT's encoder reads invariant probe responses rather than canonically sorted raw weights, so neuron swaps cause zero discontinuity."
+    slug: "goldwasser-2022",
+    group: "Underlying Foundations",
+    title: "03. Undetectable Backdoors (Goldwasser et al., 2022)",
+    meta: "Red-Team Guardrail · Proves Postulate P1 (Smoothness) Is Necessary",
+    sketch: "probe",
+    body: `
+      <p><strong>Core idea in plain English:</strong> If a network is allowed to have infinitely sharp, needle-in-a-haystack jumps (like checking for a secret 256-bit cryptographic password), <em>no</em> practical set of fixed probe inputs can ever detect that hidden behavior.</p>
+      <h3>Why This Red-Team Theorem Helps Us</h3>
+      <p>At first glance, Goldwasser et al. (FOCS 2022) sounds scary: doesn't it say black-box probing has fundamental blindspots? Yes—and knowing <em>exactly where</em> that blindspot lives makes our Paper 1 mathematically airtight:</p>
+      <ul>
+        <li><strong>Unbounded slope (cryptographic needle):</strong> Changes behavior on one secret input $x^*$ and stays $0$ everywhere else. No finite probe bank of size $M$ can guarantee hitting $x^*$.</li>
+        <li><strong>Bounded slope / low-dimensional smooth behavior (Postulate P1):</strong> Skills like math reasoning, coding style, sycophancy, or Betley et al. (2025) emergent misalignment shift outputs smoothly across broad regions of input space. Here, $M = O(k)$ probes lock onto the behavior completely—regardless of whether the model has $345$ or $70{,}000{,}000{,}000$ weights!</li>
+      </ul>
+    `,
+    quizQ: "If a reviewer asks 'Doesn't Goldwasser (2022) disprove fixed-probe model auditing?', what is the exact mathematical answer?",
+    quizA: "Goldwasser constructions require exponentially sharp non-smooth decision spikes; Theorem 1 explicitly assumes Postulate P1 (Lipschitz/low-dimensional behavioral variation) and proves a formal sharpness counterexample showing P1 is the exact boundary between O(k) identifiability and needle-in-a-haystack unidentifiability."
   },
   {
-    tag: "Park, Choe & Veitch '24",
-    cls: "k-lav",
-    title: "Linear Representation & Causal Inner Product",
-    plain: "Causally separable concepts become orthogonal linear axes only after whitening out dataset co-occurrence correlations (Σ⁻¹).",
-    role: "Defines our orthogonal box coordinates Z = [0,1]^k so editing one behavior leaves off-target behaviors untouched.",
-    q: "Why did unwhitened mean-difference vectors bleed across patterns?",
-    a: "Correlated traits in the model zoo tilt raw Euclidean centroids; precision-matrix whitening restores perpendicular causal directions."
+    slug: "dym-2024",
+    group: "Underlying Foundations",
+    title: "04. The Wire-Sorting Cliff (Dym, Lawrence & Siegel, 2024)",
+    meta: "Red-Team Guardrail · Shapes Milestone 2 (Why We Never Sort Input Weights)",
+    sketch: "dym",
+    body: `
+      <p><strong>Core idea in plain English:</strong> Once each neuron has $2$ or more weights, it is <em>topologically impossible</em> to invent a deterministic wire-sorting rule across all of weight space that doesn't violently jump across a cliff when two neurons swap roles.</p>
+      <h3>See Why in Two Lines</h3>
+      <p>Imagine a layer with just $2$ neurons in 2D: Neuron 1 is $u(\\theta) = (\\cos\\theta, \\sin\\theta)$ and Neuron 2 is $v(\\theta) = (-\\cos\\theta, -\\sin\\theta)$. As you smoothly rotate $\\theta$ from $0^\\circ$ to $180^\\circ$, the pair $(u, v)$ smoothly trades places to become $(v, u)$—<em>without the two neurons ever even colliding!</em> Any sorting rule that tries to map $(u, v)$ and $(v, u)$ to the exact same "canonical order" is forced to jump discontinuously somewhere along that half-circle.</p>
+      <h3>How MUAT Cleverly Dodges This Impossibility</h3>
+      <ol>
+        <li><strong>Input side (Encoder):</strong> Dym et al.'s cliff hits models that try to sort raw weights <em>before</em> encoding ($W \\mapsto \\mathrm{sort}(W) \\mapsto E$). <strong>MUAT never sorts weights on the input side!</strong> Our encoder reads <em>permutation-invariant probe responses</em>, which stay $100\\%$ constant and smooth all the way from $0^\\circ$ to $180^\\circ$.</li>
+        <li><strong>Output side (Decoder):</strong> Our behavioral coordinate space $Z = [0,1]^k$ is a simple solid box (topologically <em>contractible</em>—no loops or holes!). Lifting from a hole-free box $Z$ into one fixed anchor-separated chamber $\\mathcal{C}_{\\delta}$ of target weights has <strong>zero topological obstruction</strong>.</li>
+      </ol>
+    `,
+    quizQ: "Where in MUAT do we use wire alignment (Probe Re-Basin), and where do we forbid it?",
+    quizA: "We forbid wire-sorting on the encoder input (using invariant probes instead so ties never cause jumps), and apply anchor alignment only to decoder training targets so D : Z → Θ_B maps into a single consistent sheet."
   },
   {
-    tag: "Ortiz-Jiménez et al. '23",
-    cls: "k-amber",
-    title: "Task Arithmetic in the Tangent Space",
-    plain: "Linear weight addition (W₀ + ΔW₁ + ΔW₂) only avoids interference inside a tiny linearized neighborhood around W₀; large updates suffer nonlinear layer cross-talk.",
-    role: "Proves D(z) must be nonlinear over the weight-delta basis (learning z₁·z₂ compensation terms) + polished via Latent-Space Adam.",
-    q: "Where does linear crosstalk come from in 2 layers?",
-    a: "(W₂ + ΔW₂)(W₁ + ΔW₁)x produces unwanted cross-terms (ΔW₂_A ΔW₁_B + ΔW₂_B ΔW₁_A)x that only a nonlinear decoder D(z_A, z_B) can cancel."
+    slug: "park-veitch-2024",
+    group: "Underlying Foundations",
+    title: "05. Causal Inner Products (Park, Choe & Veitch, 2024)",
+    meta: "Prior Theorem (in your docs/related_works) · Governs Our Orthogonal Box Z",
+    body: `
+      <p><strong>Core idea in plain English:</strong> Independent behaviors correspond to perpendicular axes in representation space—<em>but only</em> after you stretch/whiten the space ($\\Sigma^{-1}$) to undo accidental correlations in your training zoo.</p>
+      <h3>Intuition</h3>
+      <p>Suppose in the open-source LLM zoo, models trained heavily on safety RLHF also happen to be extra sycophantic ($70\\%$ correlation). If you take a naive Euclidean average of "safe models minus unsafe models," your steering vector accidentally points diagonally into <em>sycophancy</em> too! Park, Choe &amp; Veitch (ICML 2024) proved that applying precision whitening ($M = \\mathrm{Cov}^{-1}$) rotates causally independent concepts onto truly perpendicular axes $e_1, \\dots, e_k$ so dialing $+e_{\\text{safe}}$ has zero projection onto $e_{\\text{sycophancy}}$.</p>
+    `,
+    quizQ: "Why do we use a Euclidean box [0,1]^k instead of LayerNorm + softmax classification on Z?",
+    quizA: "Softmax forces coordinates to sum to 1 (a triangle/simplex), turning behaviors into mutually exclusive radio buttons; whitened orthogonal axes form a box [0,1]^k where (1,0) + (0,1) = (1,1) activates both skills at full strength."
   },
   {
-    tag: "Kaushik et al. Dec '25 · TSV '25",
-    cls: "k-ok",
-    title: "Universal Weight Subspace Hypothesis",
-    plain: "Spectral SVD across 1,100+ trained models shows behavioral weight deltas naturally concentrate in a shared low-rank subspace (≤16–100 directions per layer).",
-    role: "Empirical foundation for Postulate P4 and Paper 4's >10,000× compute-leverage ratio.",
-    q: "Does subspace compilation W₀ + U_zoo ψ(z) require runtime LoRA?",
-    a: "No—the delta compiles directly into the dense native weight tensor W₀ with zero runtime adapters."
-  }
-];
-
-const OUR_THEOREMS = [
-  {
-    tag: "01 · ProbeTomography.lean",
-    cls: "k-cyan",
-    title: "Behavioral Tomography & Probe Limit Law",
-    plain: "Fixed probes quotient out all wire/architecture symmetries, collide whenever M < k, and uniquely pin down smooth k-dim behaviors in M = O(k) queries independent of |Θ|."
+    slug: "ortiz-jimenez-2023",
+    group: "Underlying Foundations",
+    title: "06. Tangent-Space Task Arithmetic (Ortiz-Jiménez et al., 2023)",
+    meta: "Red-Team Guardrail · Why D(z) Must Be Nonlinear + Polished by Latent Adam",
+    sketch: "box",
+    body: `
+      <p><strong>Core idea in plain English:</strong> Simply adding raw weight deltas ($W_0 + \\Delta W_A + \\Delta W_B$) only avoids skill interference when $\\Delta W_A$ and $\\Delta W_B$ are tiny steps near $W_0$. Once specialist models move far from $W_0$, deeper layers multiply each other's changes and create cross-talk.</p>
+      <h3>The Exact 2-Layer Algebra</h3>
+      <p>Look at a simple 2-layer product $(W_2 + \\Delta W_{2,A} + \\Delta W_{2,B})(W_1 + \\Delta W_{1,A} + \\Delta W_{1,B})x$. When you multiply it out, alongside Skill A and Skill B you get two unwanted cross-terms:</p>
+      <p>$$\\underbrace{\\Delta W_{2,A}\\,\\Delta W_{1,B}\\,x + \\Delta W_{2,B}\\,\\Delta W_{1,A}\\,x}_{\\text{Nonlinear Cross-Task Interference}}$$</p>
+      <p>When $\\Delta W$ is tiny ($0.01$), $\\Delta W_A \\Delta W_B \\approx 0.0001$ (negligible—the "tangent space"). When $\\Delta W$ is large (heavily post-trained specialists), that cross-term wrecks accuracy! That is why <strong>MUAT uses a nonlinear decoder $D(z)$ trained on multi-skill functional loss</strong> (so $D(z_A, z_B)$ outputs the exact quadratic $-z_A z_B$ compensation term!) followed by <strong>Latent-Space Adam polish</strong>.</p>
+    `,
+    quizQ: "Why can a nonlinear hypernetwork decoder D(z) succeed inside the exact same fixed network size where linear weight merging fails?",
+    quizA: "Linear merging is stuck on the flat plane W₀ + z₁ΔW₁ + z₂ΔW₂, whereas the true zero-interference weight manifold inside Θ_B curves quadratically/nonlinearly when two skills share layers—and a nonlinear D(z) follows that curve."
   },
   {
-    tag: "02 · SymmetryCollapse.lean",
-    cls: "k-blue",
-    title: "Orbit Collapse & Contractible Chamber Lifting",
-    plain: "Unaligned MSE collapses exchangeable neurons to identical averages (width d → 1); lifting from contractible box Z into an anchor-separated chamber C_δ is smooth and unique."
+    slug: "kaushik-2025",
+    group: "Underlying Foundations",
+    title: "07. Universal Weight Subspaces (Kaushik et al., Dec 2025)",
+    meta: "Empirical Foundation · Validates Postulate P4 (Compute Leverage)",
+    body: `
+      <p><strong>Core idea in plain English:</strong> Even when hundreds of deep neural networks are trained independently on different tasks and datasets, their weight changes relative to base architecture structure naturally live inside a tiny shared spectral subspace (often just $16$–$100$ principal directions per layer).</p>
+      <h3>Why This Guarantees Our Compute Leverage</h3>
+      <p>Kaushik et al. (Dec 2025) analyzed over $1{,}100$ checkpoints (Mistral-7B, Llama, ViTs) via SVD, and Gargiulo et al. (<em>Task Singular Vectors</em>, CVPR 2025) showed compressing layer deltas $10\\times$ via SVD keeps $99\\%$ of performance. That means relative to a pretrained open backbone $W_0 \\in \\mathbb{R}^N$ ($N \\sim 10^{10}$), our MUAT decoder does <strong>not</strong> need billions of output parameters: it predicts coordinates $\\psi(z) \\in \\mathbb{R}^K$ ($K \\sim 10^2\\text{–}10^3$) in the empirical zoo basis $U_{\\mathrm{zoo}}$, which compile directly into native dense weights $W(z) = W_0 + U_{\\mathrm{zoo}}\\psi(z)$ with zero runtime LoRAs.</p>
+    `,
+    quizQ: "What is the runtime inference overhead of W(z) = W₀ + U_zoo ψ(z) compared to the original base model?",
+    quizA: "Literally zero—U_zoo ψ(z) is added directly into the standard weight matrices once when saving the checkpoint, producing an ordinary dense safetensors model."
   },
   {
-    tag: "03 · AdditiveSuperposition.lean",
-    cls: "k-lav",
-    title: "Fixed-Size Nonlinear Superposition & Pareto Dominance",
-    plain: "Simplex latents lose ≥50% multi-skill amplitude; nonlinear D : [0,1]^k → Θ_B bakes unseen skill combos into one fixed-size network that Pareto-dominates 100% of training parents."
+    slug: "proof-1",
+    group: "Target MUAT Proofs",
+    title: "08. Proof 1: Behavioral Tomography & Probe Limit Law",
+    meta: "milestones/01_probe_tomography · ProbeTomography.lean",
+    body: `
+      <p><strong>What Milestone 1 proves in Lean 4:</strong></p>
+      <ol>
+        <li><strong>Cross-Architecture Quotient Invariance:</strong> Fixed unlabeled probes $S_{\\mathcal{P}}$ assign identical coordinates to any two networks—even from completely different architectures $\\Theta_{\\mathcal{A}} \\neq \\Theta_{\\mathcal{B}}$ or arbitrary wire permutations $g \\in G_{\\mathcal{A}}$—whenever they realize the same input-output behavior.</li>
+        <li><strong>Hard Lower Bound ($M < k$ Collides):</strong> Any probe bank with fewer than $k$ scalar measurements provably maps distinct behaviors in a $k$-dimensional family to the exact same signature.</li>
+        <li><strong>Parameter-Independent Sufficiency ($M = O(k)$):</strong> On a smooth $k$-dimensional behavioral manifold (Postulate P1), $M = O(k)$ poised probes bi-Lipschitzly identify the global function with constants completely independent of parameter count $|\\Theta|$.</li>
+        <li><strong>Sharpness Counterexample:</strong> Dropping P1 admits explicit spike functions invisible to all $M$ probes.</li>
+      </ol>
+    `
   },
   {
-    tag: "04 · ComputeLeverage.lean",
-    cls: "k-ok",
-    title: "Compute-Leverage Law & Latent-Space Adam",
-    plain: "Subspace-compiled decoding scales as O(poly(k, K)) independent of |Θ|, cuts gradient noise variance by (|Θ|/k)×, and enables zero-data synthesis from probe signatures."
+    slug: "proof-2",
+    group: "Target MUAT Proofs",
+    title: "09. Proof 2: Orbit Collapse & Canonical Chamber Lifting",
+    meta: "milestones/02_symmetry_collapse · SymmetryCollapse.lean",
+    body: `
+      <p><strong>What Milestone 2 proves in Lean 4:</strong></p>
+      <ol>
+        <li><strong>Orbit-Barycenter Collapse Theorem:</strong> Pairing any permutation-invariant encoder $E(\\pi \\cdot w) = E(w)$ with unaligned squared-error decoding over symmetric orbits forces the optimal single-valued decoder to output $\\hat{w}_1 = \\dots = \\hat{w}_d = \\bar{w}$, collapsing a width-$d$ layer to effective width $1$.</li>
+        <li><strong>Anchor Chamber Uniqueness &amp; Smooth Lifting:</strong> Inside an anchor-separated chamber $\\mathcal{C}_{\\delta}$ ($\\delta > 0$, Postulate P2), at most one permutation $\\pi \\cdot w$ of any orbit can reside, and continuous families over the contractible box $Z = [0,1]^k$ lift smoothly into $\\mathcal{C}_{\\delta}$ across both MLPs and Transformers.</li>
+        <li><strong>Sharpness Counterexample:</strong> Formal proof on $(\\mathbb{R}^2)^2$ under $S_2$ that global input-side continuous canonicalization fails across tie loops.</li>
+      </ol>
+    `
   },
   {
-    tag: "05 · MuatSynthesis.lean",
-    cls: "k-amber",
-    title: "Flagship Meta Universal Approximation Theorem",
-    plain: "Unifies Proofs 1–4 into end-to-end ε-accurate cross-architecture native weight synthesis at poly(k, K) cost, paired with 4-way leave-one-postulate-out sharpness counterexamples."
+    slug: "proof-3",
+    group: "Target MUAT Proofs",
+    title: "10. Proof 3: Fixed-Size Superposition & Pareto Dominance",
+    meta: "milestones/03_additive_superposition · AdditiveSuperposition.lean",
+    body: `
+      <p><strong>What Milestone 3 proves in Lean 4:</strong></p>
+      <ol>
+        <li><strong>Simplex Attenuation Theorem:</strong> Any latent representation constrained to the probability simplex $\\Delta^{k-1}$ loses at least $1 - 1/m \\ge 50\\%$ amplitude when activating $m \\ge 2$ behaviors simultaneously.</li>
+        <li><strong>Fixed-Size Nonlinear Baking vs. Linear Task Arithmetic:</strong> Explicit 2-layer proof where linear weight addition $W_0 + \\Delta W_1 + \\Delta W_2$ fails via cross-term interference while a nonlinear decoder $D : [0,1]^k \\to \\Theta_{\\mathcal{B}}$ synthesizes exact joint behavior inside the unchanged parameter vector.</li>
+        <li><strong>Strict Pareto Extrapolation Theorem:</strong> Evaluating an $\\varepsilon$-accurate decoder at the clean corner $z^* = (\\mathbf{1}_{\\text{good}}, \\mathbf{0}_{\\text{bad}})$ strictly Pareto-dominates $100\\%$ of single-specialty or collateral-tainted training checkpoints.</li>
+      </ol>
+    `
+  },
+  {
+    slug: "proof-4",
+    group: "Target MUAT Proofs",
+    title: "11. Proof 4: Compute-Leverage Law & Latent-Space Adam",
+    meta: "milestones/04_compute_leverage · ComputeLeverage.lean",
+    body: `
+      <p><strong>What Milestone 4 proves in Lean 4:</strong></p>
+      <ol>
+        <li><strong>Subspace-Compiled Parameter Complexity:</strong> Under Postulate P4 (rank-$K$ weight-delta subspace around $W_0$), $D(z) = W_0 + U(\\psi(z) - \\psi(z_0))$ preserves $D(z_0) = W_0$ identically and requires $O(\\mathrm{poly}(k, K))$ decoder parameters—strictly independent of ambient weight count $N = |\\Theta_{\\mathcal{B}}|$.</li>
+        <li><strong>$(N/k)\\times$ Gradient-Noise Rejection in Latent Adam:</strong> Optimizing in $k$-dimensional latent coordinates eliminates $(N - k)$ off-manifold noise dimensions, preventing catastrophic forgetting of base capabilities.</li>
+        <li><strong>Zero-Data Probe Compilation:</strong> Driving unlabeled probe mismatch $\\|S_{\\mathcal{P}}(\\mathrm{Realize}(D(z))) - s^*\\|_2 \\le \\eta$ bounds global functional error by $O(\\eta / \\gamma)$ with zero labeled task examples.</li>
+      </ol>
+    `
+  },
+  {
+    slug: "proof-5",
+    group: "Target MUAT Proofs",
+    title: "12. Proof 5: Unified Meta Universal Approximation Theorem",
+    meta: "milestones/05_muat_synthesis · MuatSynthesis.lean",
+    body: `
+      <p><strong>What Milestone 5 proves in Lean 4:</strong></p>
+      <p>Imports Milestones 1–4 into a single end-to-end theorem: for any source architectures $\\mathcal{A}_1, \\dots, \\mathcal{A}_r$, fixed-size target architecture $\\mathcal{B}$, continuous multi-model behavioral operator $\\mathcal{F}$, and precision $\\varepsilon > 0$, composing $M = O(k)$ invariant probes $E_{\\mathcal{P}}$, coordinate operator $H_{\\mathcal{F}}$ on $[0,1]^k$, and subspace-compiled canonical decoder $D_{\\mathcal{B}}$ synthesizes native target weights $\\hat{w}_{\\mathcal{B}} \\in \\Theta_{\\mathcal{B}}$ within uniform functional error $\\varepsilon$ at $O(\\mathrm{poly}(k, K))$ complexity—accompanied by the 4-way leave-one-postulate-out sharpness corollary.</p>
+    `
   }
 ];
 
@@ -677,22 +689,63 @@ function esc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+/* --- Clean Multi-Page History Router --- */
+function parseRoute(pathname) {
+  const parts = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
+  const root = parts[0] || 'overview';
+  const sub = parts[1] || null;
+  if (['overview', 'papers', 'learn', 'qc'].includes(root)) {
+    return { page: root, sub };
+  }
+  return { page: 'overview', sub: null };
+}
+
+function go(path) {
+  history.pushState(null, '', path);
+  applyRoute();
+  window.scrollTo(0, 0);
+  return false;
+}
+
+async function applyRoute() {
+  const { page, sub } = parseRoute(location.pathname);
+  CURRENT_PAGE = page;
+  ['overview', 'papers', 'learn', 'qc'].forEach(p => {
+    document.getElementById('page-' + p).hidden = (p !== page);
+    document.getElementById('nav-' + p).classList.toggle('active', p === page);
+  });
+
+  if (page === 'papers') {
+    const targetMs = sub || CURRENT_MS;
+    if (!CURRENT_MS_DATA || CURRENT_MS !== targetMs) {
+      await loadMilestone(targetMs, false);
+    } else {
+      renderPaperSideNav();
+    }
+  } else if (page === 'learn') {
+    CURRENT_LESSON = (sub && LESSONS.some(l => l.slug === sub)) ? sub : CURRENT_LESSON;
+    renderLearnPage();
+  }
+}
+
+window.addEventListener('popstate', applyRoute);
+
+/* --- State Fetch & Overview Renderers --- */
 async function fetchState() {
   try {
     const res = await fetch('/api/state', { cache: 'no-store' });
     APP_STATE = await res.json();
-    renderHUD();
-    renderAgents();
-    renderMilestones();
-    renderPaperBar();
-    renderGates();
-    document.getElementById('sync-stamp').textContent = 'updated ' + new Date().toLocaleTimeString();
+    renderOverview();
+    renderPaperSideNav();
+    renderQC();
+    document.getElementById('sync-stamp').textContent = 'synced ' + new Date().toLocaleTimeString();
   } catch (e) {
     console.error(e);
   }
 }
 
-function renderHUD() {
+function renderOverview() {
+  if (!APP_STATE) return;
   const p = APP_STATE.project || {};
   const h = p.hud || {};
   const agents = p.active_agents || [];
@@ -700,37 +753,64 @@ function renderHUD() {
   const nN = agents.filter(a => a.tier === 'neon').length;
   const hN = agents.filter(a => a.tier === 'hydrogen').length;
 
-  document.getElementById('status-line').textContent =
-    `${p.orchestrator_status || 'ACTIVE'} — ${p.phase || ''}`;
+  document.getElementById('orch-phase-tag').textContent = (p.orchestrator_status || 'ready').toLowerCase().replace(/_/g, ' ');
 
   const facts = [
-    ["unproven lean sorrys", `${h.total_lean_sorrys ?? '—'} remaining (target 0)`],
-    ["verified theorems", `${h.theorems_verified ?? 0} of ${h.theorems_total ?? 5}`],
-    ["non-vacuity witnesses", `${h.witnesses_verified ?? 0} of ${h.witnesses_total ?? 5}`],
-    ["sharpness counterexamples", `${h.sharpness_counterexamples_verified ?? 0} of ${h.sharpness_counterexamples_total ?? 4}`],
-    ["agent roster", `${cN} carbon · ${nN} neon · ${hN} hydrogen`],
-    ["empirical gate (milestone 06)", h.total_lean_sorrys === 0 ? "unlocked" : "locked until 0 sorry"]
+    ["unproven lean sorrys", `${h.total_lean_sorrys ?? '—'} remaining`],
+    ["verified theorems", `${h.theorems_verified ?? 0} / ${h.theorems_total ?? 5}`],
+    ["non-vacuity witnesses", `${h.witnesses_verified ?? 0} / ${h.witnesses_total ?? 5}`],
+    ["sharpness counterexamples", `${h.sharpness_counterexamples_verified ?? 0} / ${h.sharpness_counterexamples_total ?? 4}`],
+    ["swarm roster", `${cN} carbon · ${nN} neon · ${hN} hydrogen`],
+    ["milestone 06 empirical gate", h.total_lean_sorrys === 0 ? "unlocked" : "locked until 0 sorry"]
   ];
   document.getElementById('hud-facts').innerHTML = facts
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
     .join('');
+
+  document.getElementById('milestones-list').innerHTML = (APP_STATE.milestones || []).map(m => {
+    const doneN = (m.checklist || []).filter(c => c.done).length;
+    const totN = (m.checklist || []).length;
+    const sorryTxt = m.lean_file ? `${m.sorry_count} sorry` : 'gated on 01–05';
+    const items = (m.checklist || []).map(c => `
+      <li class="${c.done ? 'done' : ''}">
+        <span class="todo-mark">${c.done ? '[x]' : '[ ]'}</span>
+        <span>${esc(c.item)}</span>
+      </li>
+    `).join('');
+    return `
+      <li>
+        <div class="row-meta">
+          <span style="color:var(--ink);">0${m.number} · ${sorryTxt}</span>
+          <span>${doneN}/${totN} tasks</span>
+          <a class="txt-btn" href="/papers/${encodeURIComponent(m.id)}" onclick="return go('/papers/${encodeURIComponent(m.id)}')" style="margin-top:4px;color:var(--hot);">open paper →</a>
+        </div>
+        <div>
+          <div class="row-title">${esc(m.short_title)}</div>
+          <div class="row-sub">${esc(m.paper_title)}</div>
+          <ul class="todo-list">${items}</ul>
+        </div>
+      </li>
+    `;
+  }).join('');
+
+  renderAgentsList();
 }
 
 function filterAgents(tier, btn) {
   AGENT_FILTER = tier;
-  btn.parentElement.querySelectorAll('.link-btn').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  renderAgents();
+  btn.parentElement.querySelectorAll('.txt-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAgentsList();
 }
 
-function renderAgents() {
+function renderAgentsList() {
+  if (!APP_STATE) return;
   const agents = ((APP_STATE.project && APP_STATE.project.active_agents) || [])
     .filter(a => AGENT_FILTER === 'all' || a.tier === AGENT_FILTER);
-  const tierCls = { carbon: 'k-lav', neon: 'k-cyan', hydrogen: 'k-ok' };
   document.getElementById('agents-list').innerHTML = agents.map(a => `
     <li>
       <div class="row-meta">
-        <i class="k ${tierCls[a.tier] || ''}">${esc(a.tier)} · ${esc(a.status)}</i>
+        <span style="color:var(--ink);">${esc(a.tier)} · ${esc(a.status)}</span>
         <span>${esc(a.milestone)}</span>
       </div>
       <div>
@@ -741,86 +821,53 @@ function renderAgents() {
   `).join('');
 }
 
-function renderMilestones() {
+/* --- Working Papers Page --- */
+function renderPaperSideNav() {
+  if (!APP_STATE) return;
   const list = APP_STATE.milestones || [];
-  document.getElementById('milestones-list').innerHTML = list.map(m => {
-    const doneCount = (m.checklist || []).filter(c => c.done).length;
-    const totCount = (m.checklist || []).length;
-    const sorryTag = m.lean_file
-      ? `<i class="k ${m.sorry_count === 0 ? 'k-ok' : 'k-amber'}">${m.sorry_count} sorry</i>`
-      : `<i class="k">gated on 01–05</i>`;
-    const items = (m.checklist || []).map(c => `
-      <li class="${c.done ? 'done' : ''}">
-        <span class="todo-mark">${c.done ? '[x]' : '[ ]'}</span>
-        <span>${esc(c.item)}</span>
-      </li>
+  document.getElementById('paper-side-nav').innerHTML =
+    `<div class="side-group">Milestones</div>` +
+    list.map(m => `
+      <a class="side-link ${m.id === CURRENT_MS ? 'active' : ''}"
+         href="/papers/${encodeURIComponent(m.id)}"
+         onclick="return go('/papers/${encodeURIComponent(m.id)}')">
+        0${m.number}. ${esc(m.short_title)}
+      </a>
     `).join('');
-    return `
-      <li>
-        <div class="row-meta">
-          <span>0${m.number} · ${doneCount}/${totCount} done</span>
-          ${sorryTag}
-          <button class="link-btn" onclick="jumpToPaper('${m.id}')">read paper →</button>
-        </div>
-        <div>
-          <div class="row-title">${esc(m.short_title)}</div>
-          <div class="row-sub">${esc(m.paper_title)}</div>
-          <div style="font:11.5px/1.6 var(--mono);color:var(--mute);margin-top:4px;">
-            dir: milestones/${esc(m.id)} ${m.prior_guardrail ? ' · guardrail: ' + esc(m.prior_guardrail.split('—')[0].trim()) : ''}
-          </div>
-          <ul class="todo-list">${items}</ul>
-        </div>
-      </li>
-    `;
-  }).join('');
 }
 
-function renderPaperBar() {
-  const list = APP_STATE.milestones || [];
-  document.getElementById('paper-ms-list').innerHTML = list.map(m => `
-    <button class="link-btn ${m.id === CURRENT_MS ? 'on' : ''}" onclick="loadMilestone('${m.id}')">
-      0${m.number} ${esc(m.short_title)} (${m.lean_file ? m.sorry_count + ' sorry' : 'gate'})
-    </button>
-  `).join('');
-}
-
-async function jumpToPaper(mid) {
-  await loadMilestone(mid);
-  document.getElementById('sec-papers').scrollIntoView({ behavior: 'smooth' });
-}
-
-async function loadMilestone(mid) {
+async function loadMilestone(mid, pushUrl = false) {
   CURRENT_MS = mid;
-  document.getElementById('active-ms-slug').textContent = mid;
-  renderPaperBar();
+  if (pushUrl) history.pushState(null, '', '/papers/' + encodeURIComponent(mid));
+  document.getElementById('paper-slug-label').textContent = mid;
+  renderPaperSideNav();
   const res = await fetch('/api/milestone/' + encodeURIComponent(mid), { cache: 'no-store' });
   CURRENT_MS_DATA = await res.json();
-  const pdfBtn = document.getElementById('pdf-open-link');
+  const ext = document.getElementById('pdf-ext-link');
   if (CURRENT_MS_DATA.paper_tex) {
-    pdfBtn.hidden = false;
-    pdfBtn.href = `/api/milestone/${encodeURIComponent(mid)}/pdf`;
+    ext.hidden = false;
+    ext.href = `/api/milestone/${encodeURIComponent(mid)}/pdf`;
   } else {
-    pdfBtn.hidden = true;
+    ext.hidden = true;
   }
-  renderPaperContent();
+  renderPaperStage();
 }
 
-function setPaperTab(tab) {
-  CURRENT_PAPER_TAB = tab;
-  ['rendered', 'pdf', 'lean', 'raw'].forEach(t => {
-    document.getElementById('sub-' + t).classList.toggle('on', t === tab);
+function setPaperMode(mode) {
+  PAPER_MODE = mode;
+  ['rendered', 'pdf', 'lean', 'raw'].forEach(m => {
+    document.getElementById('tab-' + m).classList.toggle('active', m === mode);
   });
-  renderPaperContent();
+  renderPaperStage();
 }
 
-function parseLatexToHtml(tex) {
-  if (!tex) return '<p style="color:var(--mute)">No LaTeX working paper for Milestone 06 (locked until Milestones 01–05 reach 0 sorry).</p>';
+function parseLatexToCleanHtml(tex) {
+  if (!tex) return '<div class="prose"><p style="color:var(--mute)">Milestone 06 has no LaTeX scratchpad—it is gated until Milestones 01–05 reach 0 sorry.</p></div>';
   const titleMatch = tex.match(/\\title\{([\s\S]*?)\}\s*\\author/);
   const authorMatch = tex.match(/\\author\{([\s\S]*?)\}\s*\\date/);
   const dateMatch = tex.match(/\\date\{([\s\S]*?)\}/);
 
-  let body = tex.split('\\begin{document}')[1] || tex;
-  body = body.split('\\end{document}')[0] || body;
+  let body = (tex.split('\\begin{document}')[1] || tex).split('\\end{document}')[0] || '';
   body = body.replace(/\\maketitle/g, '');
 
   const mathStore = [];
@@ -830,43 +877,43 @@ function parseLatexToHtml(tex) {
   body = body.replace(/\$[^$\n]+\$/g, stash);
 
   function fmt(str) {
-    let s = str;
-    s = s.replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>');
-    s = s.replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>');
-    s = s.replace(/\\texttt\{([^{}]*)\}/g, '<code>$1</code>');
-    s = s.replace(/\\_/g, '_').replace(/\\&/g, '&amp;').replace(/\\%/g, '%');
-    s = s.replace(/``/g, '“').replace(/''/g, '”').replace(/---/g, '—').replace(/--/g, '–');
-    s = s.replace(/\\\\/g, '<br/>');
-    return s;
+    return str
+      .replace(/\\textbf\{([^{}]*)\}/g, '<strong>$1</strong>')
+      .replace(/\\emph\{([^{}]*)\}/g, '<em>$1</em>')
+      .replace(/\\texttt\{([^{}]*)\}/g, '<code>$1</code>')
+      .replace(/\\_/g, '_').replace(/\\&/g, '&amp;').replace(/\\%/g, '%')
+      .replace(/``/g, '“').replace(/''/g, '”').replace(/---/g, '—').replace(/--/g, '–')
+      .replace(/\\\\/g, '<br/>');
   }
 
-  function statusTag(inner) {
+  function statusNote(inner) {
     const m = inner.match(/%\s*\[STATUS:\s*([^\]]+)\]/);
-    if (!m) return { badge: '', cleaned: inner };
-    const txt = m[1].trim();
-    const cls = txt.includes('0 sorry') || txt.includes('DEFINED') ? 'k-ok' : 'k-amber';
-    return { badge: `<i class="k ${cls}">${esc(txt)}</i>`, cleaned: inner.replace(m[0], '') };
+    if (!m) return { note: '', cleaned: inner };
+    return {
+      note: `<span class="status-note">${esc(m[1].trim().toLowerCase())}</span>`,
+      cleaned: inner.replace(m[0], '')
+    };
   }
 
   body = body.replace(/\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}/g, (_, inner) => {
-    const st = statusTag(inner);
-    return `<div class="abstract-box"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><b style="font:12px var(--mono);color:var(--mute);">Abstract</b>${st.badge}</div>${fmt(st.cleaned.trim())}</div>`;
+    const st = statusNote(inner);
+    return `<div class="callout"><div class="callout-hdr"><span>Abstract</span>${st.note}</div><p style="margin:4px 0 0;">${fmt(st.cleaned.trim())}</p></div>`;
   });
 
   const envs = [
-    ['axiomdef', 'Axiom'],
-    ['postulate', 'Postulate'],
-    ['theorem', 'Theorem'],
-    ['lemma', 'Lemma'],
-    ['proposition', 'Proposition'],
-    ['corollary', 'Corollary']
+    ['axiomdef', 'Axiom', ''],
+    ['postulate', 'Postulate', 'subtle'],
+    ['theorem', 'Theorem', 'accent'],
+    ['lemma', 'Lemma', 'subtle'],
+    ['proposition', 'Proposition', 'subtle'],
+    ['corollary', 'Corollary', 'accent']
   ];
-  envs.forEach(([env, label]) => {
+  envs.forEach(([env, label, mod]) => {
     const re = new RegExp(`\\\\begin\\{${env}\\}(?:\\[([^\\]]*)\\])?([\\s\\S]*?)\\\\end\\{${env}\\}`, 'g');
     body = body.replace(re, (_, opt, inner) => {
-      const st = statusTag(inner);
-      const heading = opt ? `${label} (${fmt(opt)})` : label;
-      return `<div class="thm-block ${env}"><div class="thm-hdr"><span>${heading}</span>${st.badge}</div><div>${fmt(st.cleaned.trim())}</div></div>`;
+      const st = statusNote(inner);
+      const heading = opt ? `${label} — ${fmt(opt)}` : label;
+      return `<div class="callout ${mod}"><div class="callout-hdr"><span>${heading}</span>${st.note}</div><div>${fmt(st.cleaned.trim())}</div></div>`;
     });
   });
 
@@ -879,7 +926,7 @@ function parseLatexToHtml(tex) {
   let secIdx = 0;
   body = body.replace(/\\section\{([^{}]*)\}/g, (_, t) => {
     secIdx++;
-    return `<h4 class="sec-h">${secIdx}. ${fmt(t)}</h4>`;
+    return `<h3>${secIdx}. ${fmt(t)}</h3>`;
   });
 
   body = body.replace(/^\s*%.*$/gm, '');
@@ -887,114 +934,185 @@ function parseLatexToHtml(tex) {
   const blocks = body.split(/\n\s*\n/).map(chunk => {
     const t = chunk.trim();
     if (!t) return '';
-    if (t.startsWith('<div') || t.startsWith('<h4') || t.startsWith('<ul') || t.startsWith('<ol')) return t;
+    if (t.startsWith('<div') || t.startsWith('<h3') || t.startsWith('<ul') || t.startsWith('<ol')) return t;
     return `<p>${fmt(t)}</p>`;
   }).join('\n');
 
   let out = '';
-  if (titleMatch) out += `<h3 class="paper-h1">${fmt(titleMatch[1].replace(/\s+/g, ' '))}</h3>`;
+  if (titleMatch) out += `<h2>${fmt(titleMatch[1].replace(/\s+/g, ' '))}</h2>`;
   if (authorMatch || dateMatch) {
-    out += `<div class="doc-meta">${authorMatch ? fmt(authorMatch[1].replace(/\\quad/g, ' · ')) : ''}${dateMatch ? ' — ' + fmt(dateMatch[1]) : ''}</div>`;
+    out += `<div class="meta-line">${authorMatch ? fmt(authorMatch[1].replace(/\\quad/g, ' · ')) : ''}${dateMatch ? ' · ' + fmt(dateMatch[1]) : ''}</div>`;
   }
   out += blocks;
   out = out.replace(/@@MATH_(\d+)@@/g, (_, idx) => mathStore[Number(idx)]);
-  return `<div class="rendered-doc">${out}</div>`;
+  return `<article class="prose">${out}</article>`;
 }
 
-function renderPaperContent() {
+function typesetMath(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\[', right: '\\]', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+function renderPaperStage() {
   if (!CURRENT_MS_DATA) return;
-  const el = document.getElementById('paper-body');
-  if (CURRENT_PAPER_TAB === 'rendered') {
+  const el = document.getElementById('paper-stage');
+  if (PAPER_MODE === 'rendered') {
     if (CURRENT_MS_DATA.paper_tex) {
-      el.innerHTML = parseLatexToHtml(CURRENT_MS_DATA.paper_tex);
-      if (window.renderMathInElement) {
-        renderMathInElement(el, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '\\[', right: '\\]', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false
-        });
-      }
+      el.innerHTML = parseLatexToCleanHtml(CURRENT_MS_DATA.paper_tex);
+      typesetMath(el);
     } else {
       el.innerHTML = `<pre class="code-plain" style="white-space:pre-wrap;">${esc(CURRENT_MS_DATA.readme_md)}</pre>`;
     }
-  } else if (CURRENT_PAPER_TAB === 'pdf') {
-    if (!CURRENT_MS_DATA.paper_tex) {
-      el.innerHTML = '<p style="color:var(--mute)">No LaTeX file on this milestone.</p>';
-    } else {
-      el.innerHTML = `<iframe src="/api/milestone/${encodeURIComponent(CURRENT_MS)}/pdf" style="width:100%;height:780px;border:1px solid var(--line);background:#fff;"></iframe>`;
-    }
-  } else if (CURRENT_PAPER_TAB === 'lean') {
+  } else if (PAPER_MODE === 'pdf') {
+    el.innerHTML = CURRENT_MS_DATA.paper_tex
+      ? `<iframe src="/api/milestone/${encodeURIComponent(CURRENT_MS)}/pdf" style="width:100%;max-width:56em;height:800px;border:1px solid var(--line);background:#fff;"></iframe>`
+      : '<p style="color:var(--mute)">No PDF for Milestone 06.</p>';
+  } else if (PAPER_MODE === 'lean') {
     const raw = esc(CURRENT_MS_DATA.lean_code || '-- Milestone 06 is gated on Milestones 01–05 reaching 0 sorry.');
     el.innerHTML = `
-      <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-bottom:6px;">
+      <div style="font:12px/1.6 var(--mono);color:var(--mute);margin-bottom:8px;">
         milestones/${esc(CURRENT_MS)}/${esc(CURRENT_MS_DATA.status.lean_file || '')}
       </div>
       <pre class="code-plain">${raw.replace(/\bsorry\b/g, '<span class="sorry-hl">sorry</span>')}</pre>
     `;
   } else {
     el.innerHTML = `
-      <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-bottom:4px;">Falsifiers &amp; by-hand algebra</div>
-      <pre class="code-plain" style="white-space:pre-wrap;margin-bottom:18px;">${esc(CURRENT_MS_DATA.falsifier_md || CURRENT_MS_DATA.readme_md)}</pre>
-      <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-bottom:4px;">Raw LaTeX (paper/main.tex)</div>
+      <div style="font:12px/1.6 var(--mono);color:var(--mute);margin-bottom:6px;">Falsifiers &amp; by-hand algebra</div>
+      <pre class="code-plain" style="white-space:pre-wrap;margin-bottom:22px;">${esc(CURRENT_MS_DATA.falsifier_md || CURRENT_MS_DATA.readme_md)}</pre>
+      <div style="font:12px/1.6 var(--mono);color:var(--mute);margin-bottom:6px;">Raw LaTeX (paper/main.tex)</div>
       <pre class="code-plain">${esc(CURRENT_MS_DATA.paper_tex || '(none)')}</pre>
     `;
   }
 }
 
-function renderGates() {
-  document.getElementById('orch-md').textContent = APP_STATE.orchestration_md || '';
-  document.getElementById('gates-matrix').innerHTML = (APP_STATE.milestones || []).map(m => {
-    const g = m.ryan_xu_gates || {};
-    const chips = Object.entries(GATE_LABELS).map(([k, lbl]) =>
-      `<i class="k ${g[k] ? 'k-ok' : ''}" style="margin-right:5px;margin-bottom:4px;">${g[k] ? '✓ ' : '· '}${lbl}</i>`
-    ).join('');
-    return `
-      <li>
-        <div class="row-meta">0${m.number} · ${esc(m.id)}</div>
-        <div>
-          <div style="font-weight:700;color:var(--ink);margin-bottom:4px;">${esc(m.short_title)}</div>
-          <div>${chips}</div>
+/* --- Learning Guide Page (One Chapter at a Time, Calm & Uncluttered) --- */
+function renderLearnPage() {
+  const nav = document.getElementById('learn-side-nav');
+  let curGroup = '';
+  let navHtml = '';
+  LESSONS.forEach(l => {
+    if (l.group !== curGroup) {
+      curGroup = l.group;
+      navHtml += `<div class="side-group">${esc(curGroup)}</div>`;
+    }
+    navHtml += `<a class="side-link ${l.slug === CURRENT_LESSON ? 'active' : ''}"
+      href="/learn/${encodeURIComponent(l.slug)}"
+      onclick="return go('/learn/${encodeURIComponent(l.slug)}')">${esc(l.title)}</a>`;
+  });
+  nav.innerHTML = navHtml;
+
+  const idx = LESSONS.findIndex(l => l.slug === CURRENT_LESSON);
+  const lesson = LESSONS[idx >= 0 ? idx : 0];
+  const prev = idx > 0 ? LESSONS[idx - 1] : null;
+  const next = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+
+  let sketchHtml = '';
+  if (lesson.sketch === 'dym') {
+    sketchHtml = `
+      <div class="sketch">
+        <div class="sketch-title">Interactive sketch — rotate two 2D neurons through 180°</div>
+        <div class="ctrl-row">
+          <span>angle θ</span>
+          <input type="range" id="dym-slider" min="0" max="180" value="35" oninput="updateDymSim()" />
+          <b id="dym-val">35°</b>
         </div>
-      </li>
+        <svg id="dym-svg" viewBox="0 0 420 130" width="100%" height="130" style="max-width:34em;margin-top:8px;"></svg>
+      </div>
     `;
-  }).join('');
+  } else if (lesson.sketch === 'box') {
+    sketchHtml = `
+      <div class="sketch">
+        <div class="sketch-title">Interactive sketch — compare softmax simplex, linear merging, and nonlinear box D(z)</div>
+        <div class="ctrl-row"><span>skill A</span><input type="range" id="box-a" min="0" max="100" value="100" oninput="updateBoxSim()" /><b id="box-a-val">1.00</b></div>
+        <div class="ctrl-row"><span>skill B</span><input type="range" id="box-b" min="0" max="100" value="100" oninput="updateBoxSim()" /><b id="box-b-val">1.00</b></div>
+        <div class="ctrl-row"><span>curvature</span><input type="range" id="box-c" min="0" max="80" value="45" oninput="updateBoxSim()" /><b id="box-c-val">0.45</b></div>
+        <dl class="facts" style="grid-template-columns:1fr;max-width:30em;margin-top:10px;" id="box-bars"></dl>
+      </div>
+    `;
+  } else if (lesson.sketch === 'probe') {
+    sketchHtml = `
+      <div class="sketch">
+        <div class="sketch-title">Interactive sketch — vary behavior dimension k, probe count M, and parameter size |Θ|</div>
+        <div class="ctrl-row"><span>dim k</span><input type="range" id="prb-k" min="2" max="32" value="12" oninput="updateProbeSim()" /><b id="prb-k-val">12</b></div>
+        <div class="ctrl-row"><span>probes M</span><input type="range" id="prb-m" min="2" max="40" value="18" oninput="updateProbeSim()" /><b id="prb-m-val">18</b></div>
+        <div class="ctrl-row"><span>weights |Θ|</span><input type="range" id="prb-n" min="1" max="4" value="3" oninput="updateProbeSim()" /><b id="prb-n-val">7B</b></div>
+        <label style="font:12px/1.6 var(--mono);color:var(--mute);cursor:pointer;display:block;margin-top:6px;">
+          <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop Postulate P1 (inject non-smooth needle spike)
+        </label>
+        <p id="prb-readout" style="font:12.5px/1.6 var(--mono);color:var(--ink);margin-top:10px;"></p>
+      </div>
+    `;
+  }
+
+  const quizHtml = lesson.quizQ ? `
+    <details class="quiz">
+      <summary>Self-check: ${esc(lesson.quizQ)}</summary>
+      <p style="margin:10px 0 0;color:var(--fg);">${esc(lesson.quizA)}</p>
+    </details>
+  ` : '';
+
+  const pagerHtml = `
+    <div class="pager">
+      <span>${prev ? `<a href="/learn/${encodeURIComponent(prev.slug)}" onclick="return go('/learn/${encodeURIComponent(prev.slug)}')">← ${esc(prev.title)}</a>` : ''}</span>
+      <span>${next ? `<a href="/learn/${encodeURIComponent(next.slug)}" onclick="return go('/learn/${encodeURIComponent(next.slug)}')">${esc(next.title)} →</a>` : ''}</span>
+    </div>
+  `;
+
+  const stage = document.getElementById('learn-stage');
+  stage.innerHTML = `
+    <h2>${esc(lesson.title)}</h2>
+    <div class="meta-line">${esc(lesson.meta)}</div>
+    ${lesson.body}
+    ${sketchHtml}
+    ${quizHtml}
+    ${pagerHtml}
+  `;
+  typesetMath(stage);
+
+  if (lesson.sketch === 'dym') updateDymSim();
+  if (lesson.sketch === 'box') updateBoxSim();
+  if (lesson.sketch === 'probe') updateProbeSim();
 }
 
-/* --- Minimal Ink + Cobalt Interactive Playgrounds --- */
+/* --- Minimal Monochrome Sketch Updaters --- */
 function updateDymSim() {
-  const deg = Number(document.getElementById('dym-slider').value);
+  const s = document.getElementById('dym-slider');
+  if (!s) return;
+  const deg = Number(s.value);
   document.getElementById('dym-val').textContent = deg + '°';
   const rad = deg * Math.PI / 180;
   const ux = Math.cos(rad), uy = Math.sin(rad);
   const vx = -ux, vy = -uy;
-  const swapped = ux < 0;
-  const s1y = swapped ? vy : uy;
-  const cliff = Math.abs(deg - 90) <= 6;
-  const cx = 68, cy = 74, r = 44;
+  const s1y = (ux < 0) ? vy : uy;
+  const cliff = Math.abs(deg - 90) <= 5;
+  const cx = 64, cy = 65, r = 44;
 
   document.getElementById('dym-svg').innerHTML = `
     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#cdd1d6" stroke-dasharray="2,3" />
     <line x1="${cx}" y1="${cy-r-8}" x2="${cx}" y2="${cy+r+8}" stroke="#6c7078" stroke-dasharray="2,2" />
     <line x1="${cx}" y1="${cy}" x2="${cx + ux*r}" y2="${cy - uy*r}" stroke="#2545d3" stroke-width="2" />
-    <circle cx="${cx + ux*r}" cy="${cy - uy*r}" r="4" fill="#2545d3" />
+    <circle cx="${cx + ux*r}" cy="${cy - uy*r}" r="3.5" fill="#2545d3" />
     <line x1="${cx}" y1="${cy}" x2="${cx + vx*r}" y2="${cy - vy*r}" stroke="#000" stroke-width="2" />
-    <circle cx="${cx + vx*r}" cy="${cy - vy*r}" r="4" fill="#000" />
-
-    <text x="138" y="34" font-size="11" font-family="B612 Mono, monospace" fill="#6c7078">input-side wire sort</text>
-    <text x="138" y="52" font-size="12" font-family="B612 Mono, monospace" fill="#000">slot1.y = ${s1y.toFixed(2)} ${cliff ? '(JUMP!)' : ''}</text>
-
-    <line x1="138" y1="72" x2="306" y2="72" stroke="#e4e6e9" />
-
-    <text x="138" y="96" font-size="11" font-family="B612 Mono, monospace" fill="#6c7078">MUAT probe f(p)</text>
-    <text x="138" y="114" font-size="12" font-family="B612 Mono, monospace" fill="#2545d3">invariant = 1.00 (smooth)</text>
+    <circle cx="${cx + vx*r}" cy="${cy - vy*r}" r="3.5" fill="#000" />
+    <text x="145" y="42" font-size="11.5" font-family="B612 Mono, monospace" fill="#6c7078">input-side wire sort:</text>
+    <text x="145" y="60" font-size="12.5" font-family="B612 Mono, monospace" fill="#000">slot1.y = ${s1y.toFixed(2)} ${cliff ? '← discontinuous jump at 90°' : ''}</text>
+    <text x="145" y="92" font-size="11.5" font-family="B612 Mono, monospace" fill="#6c7078">MUAT invariant probe:</text>
+    <text x="145" y="110" font-size="12.5" font-family="B612 Mono, monospace" fill="#2545d3">f(p) = 1.00 everywhere (zero jump)</text>
   `;
 }
 
 function updateBoxSim() {
-  const a = Number(document.getElementById('box-a').value) / 100;
+  const elA = document.getElementById('box-a');
+  if (!elA) return;
+  const a = Number(elA.value) / 100;
   const b = Number(document.getElementById('box-b').value) / 100;
   const curv = Number(document.getElementById('box-c').value) / 100;
   document.getElementById('box-a-val').textContent = a.toFixed(2);
@@ -1008,14 +1126,16 @@ function updateBoxSim() {
   const linA = Math.max(0, a - ct), linB = Math.max(0, b - ct);
 
   document.getElementById('box-bars').innerHTML = `
-    <div><dt>softmax simplex</dt><dd>A ${(simA*100).toFixed(0)}% · B ${(simB*100).toFixed(0)}%</dd></div>
-    <div><dt>linear W₀+ΔW₁+ΔW₂</dt><dd>A ${(linA*100).toFixed(0)}% · B ${(linB*100).toFixed(0)}%</dd></div>
-    <div><dt>nonlinear box D(z)</dt><dd style="color:var(--hot);">A ${(a*100).toFixed(0)}% · B ${(b*100).toFixed(0)}%</dd></div>
+    <div><dt>softmax simplex (radio buttons)</dt><dd>A ${(simA*100).toFixed(0)}% · B ${(simB*100).toFixed(0)}%</dd></div>
+    <div><dt>linear merge (W₀ + ΔW_A + ΔW_B)</dt><dd>A ${(linA*100).toFixed(0)}% · B ${(linB*100).toFixed(0)}%</dd></div>
+    <div><dt>MUAT nonlinear box D(z)</dt><dd style="color:var(--hot);">A ${(a*100).toFixed(0)}% · B ${(b*100).toFixed(0)}%</dd></div>
   `;
 }
 
 function updateProbeSim() {
-  const k = Number(document.getElementById('prb-k').value);
+  const elK = document.getElementById('prb-k');
+  if (!elK) return;
+  const k = Number(elK.value);
   const M = Number(document.getElementById('prb-m').value);
   const nIdx = Number(document.getElementById('prb-n').value);
   const spike = document.getElementById('prb-spike').checked;
@@ -1024,51 +1144,41 @@ function updateProbeSim() {
   document.getElementById('prb-m-val').textContent = M;
   document.getElementById('prb-n-val').textContent = sizes[nIdx];
 
-  const el = document.getElementById('prb-readout');
+  const out = document.getElementById('prb-readout');
   if (spike) {
-    el.innerHTML = `<i class="k k-pink">unidentifiable</i> Non-smooth needle trigger evades all ${M} probes (Goldwasser '22).`;
+    out.textContent = `unidentifiable — non-smooth spike between your ${M} probes has 0 probe delta (Goldwasser '22).`;
   } else if (M < k) {
-    el.innerHTML = `<i class="k k-amber">collision (M &lt; k)</i> ${k - M}-dim nullspace of distinct behaviors shares identical signatures.`;
+    out.textContent = `collision guaranteed (M < k) — a ${k - M}-dimensional subspace of distinct behaviors shares identical signatures.`;
   } else {
     const frame = Math.min(1.0, Math.sqrt((M - k + 1) / k)).toFixed(2);
-    el.innerHTML = `<i class="k k-ok">pinned (γ ≈ ${frame})</i> Uniquely identified across ${sizes[nIdx]} weights—independent of |Θ|.`;
+    out.textContent = `uniquely pinned (M ≥ k, frame γ ≈ ${frame}) across ${sizes[nIdx]} weights — independent of |Θ|.`;
   }
 }
 
-function renderAcademyLists() {
-  document.getElementById('academy-prior').innerHTML = PRIOR_THEOREMS.map(t => `
-    <li>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;">
-        <b style="color:var(--ink);">${esc(t.title)}</b>
-        <i class="k ${t.cls}">${esc(t.tag)}</i>
-      </div>
-      <div>${esc(t.plain)}</div>
-      <div style="color:var(--mute);margin-top:3px;">${esc(t.role)}</div>
-      <details class="evo" style="border-top:0;padding:2px 0 0;">
-        <summary>check intuition: ${esc(t.q)}</summary>
-        <div style="color:var(--ink);padding-top:4px;">${esc(t.a)}</div>
-      </details>
-    </li>
-  `).join('');
-
-  document.getElementById('academy-ours').innerHTML = OUR_THEOREMS.map(t => `
-    <li>
-      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:3px;">
-        <b style="color:var(--ink);">${esc(t.title)}</b>
-        <i class="k ${t.cls}">${esc(t.tag)}</i>
-      </div>
-      <div>${esc(t.plain)}</div>
-    </li>
-  `).join('');
+/* --- QC Page --- */
+function renderQC() {
+  if (!APP_STATE) return;
+  document.getElementById('orch-md-box').textContent = APP_STATE.orchestration_md || '';
+  document.getElementById('gates-list').innerHTML = (APP_STATE.milestones || []).map(m => {
+    const g = m.ryan_xu_gates || {};
+    const summary = Object.entries(GATE_LABELS)
+      .map(([k, lbl]) => `${g[k] ? '[x]' : '[ ]'} ${lbl}`)
+      .join('   ');
+    return `
+      <li>
+        <div class="row-meta">0${m.number} · ${esc(m.id)}</div>
+        <div>
+          <div class="row-title">${esc(m.short_title)}</div>
+          <div style="font:12px/1.8 var(--mono);color:var(--mute);margin-top:4px;white-space:pre-wrap;">${esc(summary)}</div>
+        </div>
+      </li>
+    `;
+  }).join('');
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-  renderAcademyLists();
-  updateDymSim();
-  updateBoxSim();
-  updateProbeSim();
   await fetchState();
-  await loadMilestone(CURRENT_MS);
+  await applyRoute();
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) fetchState();
   });

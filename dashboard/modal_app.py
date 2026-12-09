@@ -68,13 +68,23 @@ def web():
     api = FastAPI(title="MUAT Mission Control & Theorem Academy")
     milestones_root = Path("/data/milestones")
 
-    @api.get("/", response_class=HTMLResponse)
-    def index() -> str:
+    def _serve_ui() -> str:
         vol.reload()
         live_ui = Path("/data/ui.html")
         if live_ui.exists():
             return live_ui.read_text(encoding="utf-8")
         return Path("/app/ui.html").read_text(encoding="utf-8")
+
+    @api.get("/", response_class=HTMLResponse)
+    @api.get("/overview", response_class=HTMLResponse)
+    @api.get("/papers", response_class=HTMLResponse)
+    @api.get("/papers/{slug}", response_class=HTMLResponse)
+    @api.get("/learn", response_class=HTMLResponse)
+    @api.get("/learn/{slug}", response_class=HTMLResponse)
+    @api.get("/qc", response_class=HTMLResponse)
+    def index(slug: str | None = None) -> str:
+        _ = slug
+        return _serve_ui()
 
     @api.get("/api/health")
     def health() -> dict[str, Any]:
