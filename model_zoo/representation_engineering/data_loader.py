@@ -67,9 +67,14 @@ class RepresentationDatasetLoader:
             self.max_dims = compute_dimensions_from_config(config_with_max_dims)
 
         # load encoder/decoder and tokenizer from checkpoint
-        self.encoder, self.decoder, self.tokenizer, self.latent_dim = (
-            self._load_encoder_decoder()
-        )
+        (
+            self.encoder,
+            self.decoder,
+            self.tokenizer,
+            self.latent_dim,
+            self.full_model,
+            self.norm_stats,
+        ) = self._load_encoder_decoder()
 
         self.models_data = []
         self.pattern_clusters = defaultdict(lambda: {"with": [], "without": []})
@@ -167,15 +172,17 @@ class RepresentationDatasetLoader:
                 strict=False,
             )
 
+        full_model.eval()
+        full_model.to(self.device)
+        encoder = full_model.encoder
         decoder = full_model.decoder
-        decoder.eval()
-        decoder.to(self.device)
+        norm_stats = checkpoint.get("norm_stats")
 
         # load tokenizer from checkpoint config
         tokenizer = WeightTokenizer.from_config(tokenizer_config)
         logger.info(f"Loaded encoder, decoder, and tokenizer (latent_dim={latent_dim})")
 
-        return encoder, decoder, tokenizer, latent_dim
+        return encoder, decoder, tokenizer, latent_dim, full_model, norm_stats
 
     def load_and_encode_models(
         self,
@@ -323,8 +330,26 @@ class RepresentationDatasetLoader:
                         combined_mask = torch.cat([token_mask_flat, sig_mask], dim=0)
                         encoder_mask = combined_mask.unsqueeze(0).to(self.device)
 
+                if self.norm_stats is not None and "input_mean" in self.norm_stats:
+                    in_mean = torch.as_tensor(
+                        self.norm_stats["input_mean"],
+                        dtype=encoder_input.dtype,
+                        device=self.device,
+                    )
+                    in_std = torch.as_tensor(
+                        self.norm_stats["input_std"],
+                        dtype=encoder_input.dtype,
+                        device=self.device,
+                    ).clamp(min=1e-6)
+                    encoder_input = (encoder_input - in_mean) / in_std
+                    if encoder_mask is not None and encoder_input.ndim == 3:
+                        encoder_input = encoder_input * encoder_mask.unsqueeze(-1)
+
                 with torch.no_grad():
-                    latent = self.encoder(encoder_input, encoder_mask)
+                    if self.full_model is not None:
+                        latent = self.full_model.encode(encoder_input, encoder_mask)
+                    else:
+                        latent = self.encoder(encoder_input, encoder_mask)
 
                 latent_vector = latent.squeeze(0).cpu()
 

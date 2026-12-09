@@ -24,6 +24,8 @@ class ModelModifier:
         max_dims: Optional[Dict[str, int]] = None,
         method_names: Optional[List[str]] = None,
         device: str = "cpu",
+        full_model: Optional[torch.nn.Module] = None,
+        norm_stats: Optional[Dict[str, Any]] = None,
     ):
         self.encoder = encoder
         self.decoder = decoder
@@ -32,8 +34,12 @@ class ModelModifier:
         self.max_dims = max_dims
         self.method_names = method_names
         self.device = device
+        self.full_model = full_model
+        self.norm_stats = norm_stats
         self.encoder.eval()
         self.decoder.eval()
+        if self.full_model is not None:
+            self.full_model.eval()
         logger.info(f"Initialized ModelModifier (input_mode={input_mode})")
 
     def modify_model(
@@ -153,15 +159,45 @@ class ModelModifier:
                 original_shapes = tokenized["original_shapes"]
                 num_tokens = tokens.size(0)
 
+        raw_encoder_input = encoder_input
+        if self.norm_stats is not None and "input_mean" in self.norm_stats:
+            in_mean = torch.as_tensor(
+                self.norm_stats["input_mean"],
+                dtype=encoder_input.dtype,
+                device=self.device,
+            )
+            in_std = torch.as_tensor(
+                self.norm_stats["input_std"],
+                dtype=encoder_input.dtype,
+                device=self.device,
+            ).clamp(min=1e-6)
+            encoder_input = (encoder_input - in_mean) / in_std
+            if encoder_mask is not None and encoder_input.ndim == 3:
+                encoder_input = encoder_input * encoder_mask.unsqueeze(-1)
+
+        encoded_memory = None
         with torch.no_grad():
-            latent = self.encoder(encoder_input, encoder_mask)
+            if self.full_model is not None and hasattr(self.full_model, "encode_all"):
+                encoded_memory, latent = self.full_model.encode_all(
+                    encoder_input, encoder_mask
+                )
+            elif self.full_model is not None and hasattr(self.full_model, "encode"):
+                latent = self.full_model.encode(encoder_input, encoder_mask)
+            elif hasattr(self.encoder, "latent_projection"):
+                encoded_memory, latent = self.encoder(
+                    encoder_input, encoder_mask, return_both=True
+                )
+            else:
+                latent = self.encoder(encoder_input, encoder_mask)
 
         original_latent_norm = latent.norm().item()
         logger.debug(f"Original latent norm: {original_latent_norm:.4f}")
 
         # apply steering vectors
         for pattern_name, steering_vector in steering_vectors:
-            steering_vector = steering_vector.to(self.device).unsqueeze(0)
+            steering_vector = steering_vector.to(self.device)
+            if steering_vector.ndim == 1:
+                steering_vector = steering_vector.unsqueeze(0)
             latent = latent + (strength * steering_vector)
             logger.debug(
                 f"Added steering vector for '{pattern_name}' (norm: {steering_vector.norm().item():.4f})"
@@ -174,7 +210,47 @@ class ModelModifier:
 
         # decode back to weights with architecture conditioning (bypasses latent space)
         with torch.no_grad():
-            reconstructed_tokens = self.decoder(latent, arch_spec, num_tokens)
+            if self.full_model is not None:
+                if getattr(self.full_model, "use_film_decoder", False):
+                    reconstructed_tokens = self.full_model.decode_film(
+                        latent,
+                        arch_spec,
+                        num_tokens,
+                        encoded_memory,
+                        raw_signature=raw_encoder_input,
+                    )
+                elif encoded_memory is not None:
+                    reconstructed_tokens = self.full_model.decode(
+                        encoded_memory, latent, arch_spec, num_tokens
+                    )
+                else:
+                    reconstructed_tokens = self.full_model.decode(
+                        latent, arch_spec, num_tokens
+                    )
+            elif encoded_memory is not None and hasattr(
+                self.decoder, "transformer_decoder"
+            ):
+                reconstructed_tokens = self.decoder(
+                    encoded_memory, latent, arch_spec, num_tokens
+                )
+            else:
+                reconstructed_tokens = self.decoder(latent, arch_spec, num_tokens)
+
+            if reconstructed_tokens.ndim == 3 and reconstructed_tokens.size(1) > num_tokens:
+                reconstructed_tokens = reconstructed_tokens[:, :num_tokens, :]
+
+            if self.norm_stats is not None and "target_mean" in self.norm_stats:
+                tgt_mean = torch.as_tensor(
+                    self.norm_stats["target_mean"],
+                    dtype=reconstructed_tokens.dtype,
+                    device=self.device,
+                )
+                tgt_std = torch.as_tensor(
+                    self.norm_stats["target_std"],
+                    dtype=reconstructed_tokens.dtype,
+                    device=self.device,
+                ).clamp(min=1e-6)
+                reconstructed_tokens = reconstructed_tokens * tgt_std + tgt_mean
 
         # create appropriate mask for detokenization
         if self.input_mode == "weights":

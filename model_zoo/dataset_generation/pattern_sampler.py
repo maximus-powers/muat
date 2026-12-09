@@ -230,24 +230,20 @@ class PatternSequenceGenerator:
         return sequences
 
     def _generate_starts_with(self) -> List[Tuple[str, ...]]:
-        """Begins with specific token."""
-        sequences = []
-        for start_token in self.vocab:
-            for tokens in itertools.product(
-                self.vocab, repeat=self.sequence_length - 1
-            ):
-                sequences.append(tuple([start_token] + list(tokens)))
-        return sequences
+        """Begins with specific token (first token in vocab, e.g. 'A')."""
+        start_token = self.vocab[0]
+        return [
+            tuple([start_token] + list(tokens))
+            for tokens in itertools.product(self.vocab, repeat=self.sequence_length - 1)
+        ]
 
     def _generate_ends_with(self) -> List[Tuple[str, ...]]:
-        """Ends with specific token."""
-        sequences = []
-        for end_token in self.vocab:
-            for tokens in itertools.product(
-                self.vocab, repeat=self.sequence_length - 1
-            ):
-                sequences.append(tuple(list(tokens) + [end_token]))
-        return sequences
+        """Ends with specific token (second token in vocab, e.g. 'B')."""
+        end_token = self.vocab[1] if len(self.vocab) > 1 else self.vocab[0]
+        return [
+            tuple(list(tokens) + [end_token])
+            for tokens in itertools.product(self.vocab, repeat=self.sequence_length - 1)
+        ]
 
     def _generate_no_repeats(self) -> List[Tuple[str, ...]]:
         """All tokens are unique."""

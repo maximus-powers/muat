@@ -3,6 +3,8 @@ import numpy as np
 import logging
 from typing import Dict, List, Tuple, Any
 
+from .neuron_utils import _layer_sort_key
+
 logger = logging.getLogger(__name__)
 
 
@@ -51,7 +53,7 @@ class WeightTokenizer:
             else:
                 raise ValueError(f"Unexpected type for weight {key}: {type(value)}")
 
-        sorted_keys = sorted(state_dict_tensors.keys())
+        sorted_keys = sorted(state_dict_tensors.keys(), key=_layer_sort_key)
         original_shapes = [
             (key, tuple(state_dict_tensors[key].shape)) for key in sorted_keys
         ]
@@ -118,8 +120,10 @@ class WeightTokenizer:
         }
 
     def _tokenize_by_neuron(self, input_data, metadata_dict=None) -> Dict[str, Any]:
-        if metadata_dict is None:
-            raise ValueError("metadata_dict is required for neuron-level tokenization")
+        if metadata_dict is None and isinstance(input_data, np.ndarray):
+            raise ValueError(
+                "metadata_dict is required for flat array neuron-level tokenization"
+            )
 
         # compute original_shapes if input is a weights dict (needed for detokenization)
         original_shapes = None
@@ -128,7 +132,7 @@ class WeightTokenizer:
                 state_dict = input_data["weights"]
             else:
                 state_dict = input_data
-            sorted_keys = sorted(state_dict.keys())
+            sorted_keys = sorted(state_dict.keys(), key=_layer_sort_key)
             original_shapes = []
             for key in sorted_keys:
                 value = state_dict[key]
@@ -214,7 +218,7 @@ class WeightTokenizer:
             else:
                 state_dict = input_data
             neurons = []
-            sorted_keys = sorted(state_dict.keys())
+            sorted_keys = sorted(state_dict.keys(), key=_layer_sort_key)
 
             # group weights and biases by layer
             layer_groups = {}
@@ -237,7 +241,7 @@ class WeightTokenizer:
                 layer_groups[layer_name][param_type] = tensor
 
             # extract neurons
-            for layer_name in sorted(layer_groups.keys()):
+            for layer_name in sorted(layer_groups.keys(), key=_layer_sort_key):
                 layer_params = layer_groups[layer_name]
                 weight = layer_params.get("weight", layer_params.get("weights", None))
                 bias = layer_params.get("bias", None)
@@ -288,7 +292,7 @@ class WeightTokenizer:
 
     def _detokenize_neuron_granularity(
         self,
-        all_weights: np.ndarray,
+        real_tokens: np.ndarray,
         original_shapes: List[Tuple[str, Tuple[int, ...]]],
     ) -> Dict[str, torch.Tensor]:
         # Group shapes by layer name
@@ -302,9 +306,10 @@ class WeightTokenizer:
             layer_groups[layer_name][param_type] = (key, shape)
 
         state_dict = {}
-        weight_idx = 0
+        neuron_offset = 0
+        is_2d = real_tokens.ndim == 2
 
-        for layer_name in sorted(layer_groups.keys()):
+        for layer_name in sorted(layer_groups.keys(), key=_layer_sort_key):
             layer = layer_groups[layer_name]
             weight_info = layer.get("weight")
             bias_info = layer.get("bias")
@@ -318,34 +323,30 @@ class WeightTokenizer:
             has_bias = bias_info is not None
             neuron_data_size = input_size + (1 if has_bias else 0)
 
-            # Extract neuron data for this layer
-            layer_data_size = num_neurons * neuron_data_size
-            if weight_idx + layer_data_size > len(all_weights):
-                logger.warning(
-                    f"Not enough weight values for layer {layer_name}. "
-                    f"Expected {layer_data_size}, but only {len(all_weights) - weight_idx} remaining."
-                )
-                # Pad with zeros
-                layer_data = np.zeros(layer_data_size, dtype=np.float32)
-                available = len(all_weights) - weight_idx
-                if available > 0:
-                    layer_data[:available] = all_weights[weight_idx:]
-                weight_idx = len(all_weights)
+            if is_2d:
+                available_neurons = max(0, real_tokens.shape[0] - neuron_offset)
+                layer_tokens = np.zeros((num_neurons, neuron_data_size), dtype=np.float32)
+                take_n = min(num_neurons, available_neurons)
+                take_d = min(neuron_data_size, real_tokens.shape[1])
+                if take_n > 0 and take_d > 0:
+                    layer_tokens[:take_n, :take_d] = real_tokens[
+                        neuron_offset : neuron_offset + take_n, :take_d
+                    ]
+                neuron_offset += num_neurons
+                weights = layer_tokens[:, :input_size]
+                biases = layer_tokens[:, input_size] if has_bias else None
             else:
-                layer_data = all_weights[weight_idx : weight_idx + layer_data_size]
-                weight_idx += layer_data_size
+                layer_data_size = num_neurons * neuron_data_size
+                layer_data = np.zeros(layer_data_size, dtype=np.float32)
+                available = max(0, len(real_tokens) - neuron_offset)
+                if available > 0:
+                    take = min(layer_data_size, available)
+                    layer_data[:take] = real_tokens[neuron_offset : neuron_offset + take]
+                neuron_offset += layer_data_size
+                layer_2d = layer_data.reshape(num_neurons, neuron_data_size)
+                weights = layer_2d[:, :input_size]
+                biases = layer_2d[:, input_size] if has_bias else None
 
-            # De-interleave: extract weights and biases from neuron data
-            weights = []
-            biases = []
-            for n in range(num_neurons):
-                start = n * neuron_data_size
-                neuron_weights = layer_data[start : start + input_size]
-                weights.append(neuron_weights)
-                if has_bias:
-                    biases.append(layer_data[start + input_size])
-
-            # Reconstruct tensors
             state_dict[weight_key] = torch.from_numpy(
                 np.array(weights, dtype=np.float32).reshape(weight_shape)
             )
@@ -376,11 +377,12 @@ class WeightTokenizer:
         # max_neuron_data_size for neuron granularity, chunk_size otherwise
         data_size = self.max_neuron_data_size if self.granularity == "neuron" and self.max_neuron_data_size else self.chunk_size
         weight_values = real_tokens[:, :data_size]
-        all_weights = weight_values.flatten()
 
-        # Use neuron-specific detokenization if applicable
+        # Use neuron-specific detokenization if applicable (pass 2D per-neuron rows to avoid padding stride shift)
         if self.granularity == "neuron":
-            return self._detokenize_neuron_granularity(all_weights, original_shapes)
+            return self._detokenize_neuron_granularity(weight_values, original_shapes)
+
+        all_weights = weight_values.flatten()
 
         # Chunk-based detokenization (original logic)
         # truncate to remove padding using original shapes
@@ -419,7 +421,7 @@ class WeightTokenizer:
 
     def _detokenize_neuron_granularity_differentiable(
         self,
-        all_weights: torch.Tensor,
+        real_tokens: torch.Tensor,
         original_shapes: List[Tuple[str, Tuple[int, ...]]],
     ) -> Dict[str, torch.Tensor]:
         # Group shapes by layer name
@@ -433,9 +435,10 @@ class WeightTokenizer:
             layer_groups[layer_name][param_type] = (key, shape)
 
         state_dict = {}
-        weight_idx = 0
+        neuron_offset = 0
+        is_2d = real_tokens.dim() == 2
 
-        for layer_name in sorted(layer_groups.keys()):
+        for layer_name in sorted(layer_groups.keys(), key=_layer_sort_key):
             layer = layer_groups[layer_name]
             weight_info = layer.get("weight")
             bias_info = layer.get("bias")
@@ -449,39 +452,49 @@ class WeightTokenizer:
             has_bias = bias_info is not None
             neuron_data_size = input_size + (1 if has_bias else 0)
 
-            # Extract neuron data for this layer
-            layer_data_size = num_neurons * neuron_data_size
-            if weight_idx + layer_data_size > all_weights.shape[0]:
-                logger.warning(
-                    f"Not enough weight values for layer {layer_name}. "
-                    f"Expected {layer_data_size}, but only {all_weights.shape[0] - weight_idx} remaining."
-                )
-                # Pad with zeros
-                available = all_weights.shape[0] - weight_idx
-                if available > 0:
-                    layer_data = torch.cat([
-                        all_weights[weight_idx:],
-                        torch.zeros(layer_data_size - available, device=all_weights.device, dtype=all_weights.dtype)
-                    ])
-                else:
-                    layer_data = torch.zeros(layer_data_size, device=all_weights.device, dtype=all_weights.dtype)
-                weight_idx = all_weights.shape[0]
+            if is_2d:
+                available_neurons = max(0, real_tokens.shape[0] - neuron_offset)
+                take_n = min(num_neurons, available_neurons)
+                take_d = min(neuron_data_size, real_tokens.shape[1])
+                sliced = real_tokens[neuron_offset : neuron_offset + take_n, :take_d]
+                if take_d < neuron_data_size or take_n < num_neurons:
+                    sliced = torch.nn.functional.pad(
+                        sliced, (0, neuron_data_size - take_d, 0, num_neurons - take_n)
+                    )
+                neuron_offset += num_neurons
+                layer_data_2d = sliced
             else:
-                layer_data = all_weights[weight_idx : weight_idx + layer_data_size]
-                weight_idx += layer_data_size
+                layer_data_size = num_neurons * neuron_data_size
+                if neuron_offset + layer_data_size > real_tokens.shape[0]:
+                    available = max(0, real_tokens.shape[0] - neuron_offset)
+                    if available > 0:
+                        layer_data = torch.cat([
+                            real_tokens[neuron_offset:],
+                            torch.zeros(
+                                layer_data_size - available,
+                                device=real_tokens.device,
+                                dtype=real_tokens.dtype,
+                            ),
+                        ])
+                    else:
+                        layer_data = torch.zeros(
+                            layer_data_size,
+                            device=real_tokens.device,
+                            dtype=real_tokens.dtype,
+                        )
+                    neuron_offset = real_tokens.shape[0]
+                else:
+                    layer_data = real_tokens[neuron_offset : neuron_offset + layer_data_size]
+                    neuron_offset += layer_data_size
+                layer_data_2d = layer_data.view(num_neurons, neuron_data_size)
 
-            # De-interleave: extract weights and biases from neuron data
-            # Reshape to (num_neurons, neuron_data_size) for easier indexing
-            layer_data_2d = layer_data.view(num_neurons, neuron_data_size)
-
-            # Extract weight columns (all except last if has_bias)
             weight_data = layer_data_2d[:, :input_size]
-            state_dict[weight_key] = weight_data.view(*weight_shape)
+            state_dict[weight_key] = weight_data.reshape(*weight_shape)
 
             if has_bias:
                 bias_key, bias_shape = bias_info
                 bias_data = layer_data_2d[:, input_size]
-                state_dict[bias_key] = bias_data.view(*bias_shape)
+                state_dict[bias_key] = bias_data.reshape(*bias_shape)
 
         return state_dict
 
@@ -506,11 +519,12 @@ class WeightTokenizer:
             else self.chunk_size
         )
         weight_values = real_tokens[:, :data_size]
-        all_weights = weight_values.flatten()
 
-        # Use neuron-specific detokenization if applicable
+        # Use neuron-specific detokenization if applicable (pass 2D per-neuron rows to preserve gradient alignment)
         if self.granularity == "neuron":
-            return self._detokenize_neuron_granularity_differentiable(all_weights, original_shapes)
+            return self._detokenize_neuron_granularity_differentiable(weight_values, original_shapes)
+
+        all_weights = weight_values.flatten()
 
         # Chunk-based detokenization (original logic)
         # truncate to remove padding using original shapes

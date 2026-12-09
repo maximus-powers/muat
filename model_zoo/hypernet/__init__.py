@@ -30,17 +30,43 @@ Key findings:
 """
 
 from hypernet.models import (
+    BehaviorEditor,
     FunctionalHyperNetwork,
     SubjectNetwork,
-    BehaviorEditor,
 )
 from hypernet.models.functional_hypernetwork import HyperNetConfig
+from hypernet.muat_latent_adam import (
+    CANONICAL_5X8_GELU,
+    EXTENDED_PREDICATES,
+    EXTENDED_PROOF_PATTERNS,
+    HETEROGENEOUS_ARCHITECTURES,
+    CausalLatentSteerer,
+    DualConstrainedLatentEditor,
+    LatentSpaceAdamOptimizer,
+    MultiArchMUATHypernetwork,
+    ProbeActivationReBasin,
+    SubjectArchitectureSpec,
+    UniversalProbeSignatureExtractor,
+    train_subject_model_pool,
+)
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"
 
 __all__ = [
-    'FunctionalHyperNetwork',
-    'SubjectNetwork',
-    'BehaviorEditor',
-    'HyperNetConfig',
+    "FunctionalHyperNetwork",
+    "SubjectNetwork",
+    "BehaviorEditor",
+    "HyperNetConfig",
+    "SubjectArchitectureSpec",
+    "CANONICAL_5X8_GELU",
+    "HETEROGENEOUS_ARCHITECTURES",
+    "EXTENDED_PREDICATES",
+    "EXTENDED_PROOF_PATTERNS",
+    "UniversalProbeSignatureExtractor",
+    "ProbeActivationReBasin",
+    "MultiArchMUATHypernetwork",
+    "CausalLatentSteerer",
+    "LatentSpaceAdamOptimizer",
+    "DualConstrainedLatentEditor",
+    "train_subject_model_pool",
 ]

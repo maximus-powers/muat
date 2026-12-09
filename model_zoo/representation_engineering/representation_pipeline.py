@@ -199,6 +199,8 @@ class RepresentationPipeline:
                 max_dims=subject_loader.max_dims,
                 method_names=method_names,
                 device=self.device,
+                full_model=subject_loader.full_model,
+                norm_stats=subject_loader.norm_stats,
             )
 
             evaluator = None

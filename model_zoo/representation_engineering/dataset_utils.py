@@ -20,6 +20,10 @@ class RepresentationEngineeringDatasetBuilder:
         original_metrics: Dict[str, Dict[str, float]],
         modified_weights: Dict[str, torch.Tensor],
         modified_metrics: Dict[str, Dict[str, float]],
+        transformation: Optional[str] = None,
+        source_patterns: Optional[List[str]] = None,
+        target_pattern: Optional[str] = None,
+        strength: Optional[float] = None,
     ):
         original_weights_serialized = self._serialize_weights(original_weights)
         modified_weights_serialized = self._serialize_weights(modified_weights)
@@ -28,6 +32,10 @@ class RepresentationEngineeringDatasetBuilder:
             "original_metrics": json.dumps(original_metrics),
             "modified_model_weights": json.dumps(modified_weights_serialized),
             "modified_metrics": json.dumps(modified_metrics),
+            "transformation": transformation or "steer",
+            "source_patterns": json.dumps(source_patterns or []),
+            "target_pattern": target_pattern or "",
+            "strength": float(strength) if strength is not None else 1.0,
         }
         self.examples.append(example)
         logger.info(f"Added example {len(self.examples)} to dataset builder")
@@ -64,6 +72,10 @@ class RepresentationEngineeringDatasetBuilder:
                 original_metrics=original_metrics,
                 modified_weights=modified_weights,
                 modified_metrics=modified_metrics,
+                transformation=result.get("transformation"),
+                source_patterns=result.get("source_patterns"),
+                target_pattern=result.get("target_pattern"),
+                strength=result.get("strength"),
             )
 
     def build_dataset(self) -> Dataset:
@@ -104,19 +116,34 @@ class RepresentationEngineeringDatasetBuilder:
                 serialized[key] = tensor
         return serialized
 
-    def _create_dataset_card(self, repo_id: str, token: Optional[str] = None):
+    def _create_dataset_card(
+        self,
+        repo_id: str,
+        token: Optional[str] = None,
+        upload: bool = True,
+    ) -> str:
         total_examples = len(self.examples)
         operations = {}
         target_patterns = set()
         success_count = 0
         for example in self.examples:
-            op = example["operation"]
+            op = example.get("operation") or example.get("transformation") or "steer"
             operations[op] = operations.get(op, 0) + 1
-            patterns = json.loads(example["target_patterns"])
-            target_patterns.update(patterns)
-            metrics = json.loads(example["metrics"])
-            if metrics.get("overall_success", False):
-                success_count += 1
+            if "target_patterns" in example:
+                target_patterns.update(json.loads(example["target_patterns"]))
+            elif example.get("target_pattern"):
+                target_patterns.add(example["target_pattern"])
+            if "metrics" in example:
+                metrics = json.loads(example["metrics"])
+                if metrics.get("overall_success", False):
+                    success_count += 1
+            elif "original_metrics" in example and "modified_metrics" in example:
+                orig_m = json.loads(example["original_metrics"])
+                mod_m = json.loads(example["modified_metrics"])
+                tgt = example.get("target_pattern", "")
+                if tgt and tgt in orig_m and tgt in mod_m:
+                    if mod_m[tgt].get("f1", 0.0) > orig_m[tgt].get("f1", 0.0):
+                        success_count += 1
         success_rate = success_count / total_examples if total_examples > 0 else 0
 
         readme = f"""# Representation Engineering Dataset
@@ -206,18 +233,20 @@ If you use this dataset, please cite:
 """
         readme = readme.replace("{repo_id}", repo_id)
 
-        try:
-            readme_api = HfApi(token=token)
-            readme_api.upload_file(
-                path_or_fileobj=readme.encode(),
-                path_in_repo="README.md",
-                repo_id=repo_id,
-                repo_type="dataset",
-                token=token,
-            )
-            logger.info("Dataset card (README.md) uploaded successfully")
-        except Exception as e:
-            logger.warning(f"Failed to upload dataset card: {e}")
+        if upload:
+            try:
+                readme_api = HfApi(token=token)
+                readme_api.upload_file(
+                    path_or_fileobj=readme.encode(),
+                    path_in_repo="README.md",
+                    repo_id=repo_id,
+                    repo_type="dataset",
+                    token=token,
+                )
+                logger.info("Dataset card (README.md) uploaded successfully")
+            except Exception as e:
+                logger.warning(f"Failed to upload dataset card: {e}")
+        return readme
 
     def save_local(self, output_dir: Path):
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -227,4 +256,6 @@ If you use this dataset, please cite:
         json_path = output_dir / "dataset.json"
         with open(json_path, "w") as f:
             json.dump(self.examples, f, indent=2)
+        readme = self._create_dataset_card("local/muat-rep-eng", upload=False)
+        (output_dir / "README.md").write_text(readme)
         logger.info(f"Dataset also saved as JSON: {json_path}")

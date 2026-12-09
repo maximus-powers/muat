@@ -4,9 +4,14 @@ import torch
 from typing import Dict, List, Any, Union
 
 
+def _layer_sort_key(name: str):
+    """Sort parameter/layer names numerically by embedded indices (e.g. network.2 before network.10)."""
+    return tuple(int(part) if part.isdigit() else part for part in name.split("."))
+
+
 def infer_neurons_from_weights(weights_dict: Dict[str, Any]):
     neurons_per_layer = []
-    sorted_keys = sorted(weights_dict.keys())
+    sorted_keys = sorted(weights_dict.keys(), key=_layer_sort_key)
     for key in sorted_keys:
         if "weight" in key.lower() and "bias" not in key.lower():
             weight = weights_dict[key]
@@ -20,7 +25,7 @@ def infer_neurons_from_weights(weights_dict: Dict[str, Any]):
 
 
 def extract_neuron_weights_list(weights_dict: Dict[str, Any]) -> List[np.ndarray]:
-    sorted_keys = sorted(weights_dict.keys())
+    sorted_keys = sorted(weights_dict.keys(), key=_layer_sort_key)
 
     # group weights and biases by layer
     layer_groups = {}
@@ -43,7 +48,7 @@ def extract_neuron_weights_list(weights_dict: Dict[str, Any]) -> List[np.ndarray
     # extract neurons from each layer
     neurons = []
     max_neuron_size = 0
-    for layer_name in sorted(layer_groups.keys()):
+    for layer_name in sorted(layer_groups.keys(), key=_layer_sort_key):
         layer_params = layer_groups[layer_name]
         weight = layer_params.get("weight", layer_params.get("weights", None))
         bias = layer_params.get("bias", None)
@@ -217,7 +222,7 @@ def extract_architecture_spec(weights_dict: Dict[str, Any]) -> Dict[str, Any]:
     if "weights" in weights_dict:
         weights_dict = weights_dict["weights"]
 
-    sorted_keys = sorted(weights_dict.keys())
+    sorted_keys = sorted(weights_dict.keys(), key=_layer_sort_key)
     layer_shapes = []
     weight_layers = []
 
