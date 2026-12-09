@@ -1,0 +1,31 @@
+{
+  "id": "06_empirical_and_open_llms",
+  "number": 6,
+  "short_title": "Frontier Empirical Suite & Open-LLM Release",
+  "paper_title": "Empirical Demonstrations, 14-Day Live X Speedrun & Pareto-Breaking Open-Weight LLM Family",
+  "status": "gated_on_pure_math",
+  "progress_pct": 10,
+  "lean_file": null,
+  "paper_file": null,
+  "sorry_count": 0,
+  "axioms_used": ["Locked behind 0-sorry completion of Milestones 01–05"],
+  "postulates_used": ["Empirically measures P1–P4 constants on real MLPs, Transformers, and Open LLMs"],
+  "prior_support": ["Initial 5-pillar small-scale proof already passing on Modal (commit 94fedab)"],
+  "prior_guardrail": "Strictly gated: zero expensive GPU LLM sweeps until Pure Math Milestones 01–05 hit 0 sorry and pass Adversarial Referee interrogation.",
+  "ryan_xu_gates": {
+    "speedup_harness_ready": true,
+    "by_hand_forensics_done": false,
+    "orthogonal_search_done": false,
+    "non_vacuity_witness_compiled": false,
+    "leave_one_out_sharpness_proven": false,
+    "zero_sorry_and_clean_axioms": false
+  },
+  "assigned_agents": [],
+  "checklist": [
+    {"item": "Initial 5-pillar multi-arch + Latent Adam proof verified on Modal (94fedab)", "done": true},
+    {"item": "[GATE] Milestones 01–05 reach 0 sorry + clean #print axioms + Referee sign-off", "done": false},
+    {"item": "Controlled Ground-Truth Suite: Fixed-size unseen-pair baking (no width doubling) + Probe M curve + Theta raw-weight VAE baseline", "done": false},
+    {"item": "Open-LLM Behavioral Atlas & Betley-style Emergent Misalignment X-Ray across Qwen / Llama / Mistral / Gemma / DeepSeek on Modal GPUs", "done": false},
+    {"item": "Train Subspace-Compiled MUAT Decoder + Latent Adam Polish to cross Δ_PF < 0.00 & stage Open-Weight Release + 14-Day X Speedrun threads", "done": false}
+  ]
+}

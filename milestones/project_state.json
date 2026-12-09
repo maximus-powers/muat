@@ -1,0 +1,106 @@
+{
+  "project_name": "MUAT — Meta Universal Approximation Theorem",
+  "phase": "Pure Math & Data Theory Formalization (Pre-Empirical Gate)",
+  "orchestrator_status": "READY_FOR_KICKOFF",
+  "updated_at": "2026-12-09T18:26:00Z",
+  "hud": {
+    "total_lean_sorrys": 19,
+    "theorems_verified": 0,
+    "theorems_total": 5,
+    "witnesses_verified": 0,
+    "witnesses_total": 5,
+    "sharpness_counterexamples_verified": 0,
+    "sharpness_counterexamples_total": 4,
+    "falsifier_latency_ms": null,
+    "lean_incremental_sec": null,
+    "pareto_frontier_gap_small_scale": 0.34,
+    "pareto_frontier_gap_target": -0.03
+  },
+  "model_hierarchy": {
+    "carbon": {
+      "model_id": "gemini-4-carbon",
+      "role": "Master Orchestrator & Smart Last Line of Defense",
+      "description": "Owns global roadmap, dispatches waves, resolves deadlocks when Neon/Hydrogen fail twice on a lemma, and adjudicates Referee challenges."
+    },
+    "neon": {
+      "model_id": "gemini-4-neon",
+      "role": "Workhorse Formalizers, Adversarial Math Referee, Speedup Engineer & User's Live Math Prof",
+      "description": "Drafts LaTeX outlines, writes Lean 4 structures/proofs, builds Z3/SymPy falsifiers, runs anti-vacuity interrogations, and chats directly with Max."
+    },
+    "hydrogen": {
+      "model_id": "gemini-4-hydrogen",
+      "role": "Wide 10x Parallel Fan-Outs",
+      "description": "10x By-Hand Toy Network Algebra forensics, 10x Minimal-Prior Orthogonal Math formulations, and parallel Lean tactic searches."
+    }
+  },
+  "active_agents": [
+    {
+      "id": "orch-carbon-0",
+      "name": "Project Orchestrator",
+      "tier": "carbon",
+      "model": "gemini-4-carbon",
+      "status": "active",
+      "milestone": "global",
+      "current_task": "Initialized 6 milestone directories, live LaTeX scratchpads, Modal Mission Control web app, and Neon companion thread. Awaiting kickoff for Sprint 0 & Sprint 1.",
+      "updated_at": "2026-12-09T18:26:00Z"
+    },
+    {
+      "id": "prof-neon-companion",
+      "name": "MUAT Math Prof & Live Guide",
+      "tier": "neon",
+      "model": "gemini-4-neon",
+      "status": "ready",
+      "milestone": "global",
+      "current_task": "Standing by in dedicated T3 Code thread to walk Max through theorems, answer intuition questions, and capture new research ideas.",
+      "updated_at": "2026-12-09T18:26:00Z"
+    },
+    {
+      "id": "speed-neon-1",
+      "name": "Iteration Speedup Engineer",
+      "tier": "neon",
+      "model": "gemini-4-neon",
+      "status": "queued",
+      "milestone": "01_probe_tomography",
+      "current_task": "Queued for Sprint 0: Pre-bake Modal Lean 4 + Mathlib4 .olean cache (<1.5s warm check) and 0.05s SymPy/Z3/NumPy counterexample runner.",
+      "updated_at": "2026-12-09T18:26:00Z"
+    },
+    {
+      "id": "referee-neon-1",
+      "name": "Adversarial Math Referee (GUNC Gate)",
+      "tier": "neon",
+      "model": "gemini-4-neon",
+      "status": "queued",
+      "milestone": "global",
+      "current_task": "Queued to interrogate every Lean theorem for smuggled assumptions, vacuous hypotheses, and hidden exponential constants.",
+      "updated_at": "2026-12-09T18:26:00Z"
+    },
+    {
+      "id": "forensics-hydrogen-wave",
+      "name": "10x By-Hand Toy Network Algebra Wave",
+      "tier": "hydrogen",
+      "model": "gemini-4-hydrogen",
+      "status": "queued",
+      "milestone": "01_probe_tomography",
+      "current_task": "Queued for Sprint 1: Hand-solve exact 2–6 neuron ReLU & 1-head Attention weight formulas across symmetry ties, XOR+Majority superposition, and non-tangent shifts.",
+      "updated_at": "2026-12-09T18:26:00Z"
+    },
+    {
+      "id": "orthogonal-hydrogen-wave",
+      "name": "10x Minimal-Prior Orthogonal Math Wave",
+      "tier": "hydrogen",
+      "model": "gemini-4-hydrogen",
+      "status": "queued",
+      "milestone": "02_symmetry_collapse",
+      "current_task": "Queued for Sprint 1: Explore unified operator formulations (Wasserstein neuron measures, RKHS direct compilation, compressed-sensing probes, tropical algebra) without autoencoder priors.",
+      "updated_at": "2026-12-09T18:26:00Z"
+    }
+  ],
+  "milestones_order": [
+    "01_probe_tomography",
+    "02_symmetry_collapse",
+    "03_additive_superposition",
+    "04_compute_leverage",
+    "05_muat_synthesis",
+    "06_empirical_and_open_llms"
+  ]
+}

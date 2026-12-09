@@ -1,0 +1,31 @@
+{
+  "id": "03_additive_superposition",
+  "number": 3,
+  "short_title": "Fixed-Size Superposition & Pareto Dominance",
+  "paper_title": "Beyond the Simplex: Baking Composable Behaviors into Fixed-Size Networks and Crossing the Pareto Frontier",
+  "status": "blueprint_ready",
+  "progress_pct": 15,
+  "lean_file": "lean/AdditiveSuperposition.lean",
+  "paper_file": "paper/main.tex",
+  "sorry_count": 4,
+  "axioms_used": ["A3: Contractible Box Grid Z = [0, 1]^k"],
+  "postulates_used": ["P3: Fixed-Architecture Joint Capacity & Precision-Whitened Causal Separability"],
+  "prior_support": ["Park, Choe & Veitch (ICML 2024) Causal Inner Product", "Zou et al. (2023) RepE", "Cybenko (1989) Classical UAT"],
+  "prior_guardrail": "Ortiz-Jiménez et al. (NeurIPS 2023) — Linear weight addition fails outside the NTK tangent regime; D(z) must be nonlinear over the subspace.",
+  "ryan_xu_gates": {
+    "speedup_harness_ready": false,
+    "by_hand_forensics_done": false,
+    "orthogonal_search_done": false,
+    "non_vacuity_witness_compiled": false,
+    "leave_one_out_sharpness_proven": false,
+    "zero_sorry_and_clean_axioms": false
+  },
+  "assigned_agents": ["forensics-hydrogen-wave", "referee-neon-1"],
+  "checklist": [
+    {"item": "Draft structured LaTeX blueprint & Lean 4 module skeleton", "done": true},
+    {"item": "Prove Theorem 3.1 (Simplex Radio-Button Obstruction: single-label softmax/simplex latents ∑ z_i = 1 forbid simultaneous full-strength multi-skill activation) — 0 sorry", "done": false},
+    {"item": "Prove Theorem 3.2 (Nonlinear Fixed-Size Superposition: nonlinear decoder D : [0,1]^k → Θ_B synthesizes z_0 + e_i + e_j inside ONE unchanged network without width-doubling or LoRA) — 0 sorry", "done": false},
+    {"item": "Prove Theorem 3.3 (Pareto Compositional Dominance: synthesized corner z* strictly Pareto-dominates every single-specialty & collateral-tainted parent checkpoint in the training zoo) — 0 sorry", "done": false},
+    {"item": "Prove Sharpness Counterexample 3.4 (Linear weight addition W_0 + ΔW_1 + ΔW_2 fails on 2-layer nonlinear composition outside tangent regime, cf. Ortiz-Jiménez '23) + Concrete 4-Neuron Fixed-Width ReLU Witness", "done": false}
+  ]
+}

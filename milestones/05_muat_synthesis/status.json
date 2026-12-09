@@ -1,0 +1,30 @@
+{
+  "id": "05_muat_synthesis",
+  "number": 5,
+  "short_title": "Flagship Meta Universal Approximation Theorem",
+  "paper_title": "The Meta Universal Approximation Theorem: Cross-Architecture Behavioral Coordinates and Leveraged Native Weight Synthesis",
+  "status": "blueprint_ready",
+  "progress_pct": 15,
+  "lean_file": "lean/MuatSynthesis.lean",
+  "paper_file": "paper/main.tex",
+  "sorry_count": 3,
+  "axioms_used": ["A1: Gauge & Architecture Symmetry", "A2: Fixed Unlabeled Probe Operator", "A3: Contractible Box Grid Z"],
+  "postulates_used": ["P1: Smooth k-Dim Behaviors", "P2: Anchor-Separated Chamber", "P3: Fixed-Body Capacity & Causal Axes", "P4: Rank-K Weight-Delta Subspace"],
+  "prior_support": ["Unifies Milestones 1–4 (ProbeTomography + SymmetryCollapse + AdditiveSuperposition + ComputeLeverage)"],
+  "prior_guardrail": "Leave-One-Postulate-Out Sharpness Table: Dropping any single postulate P1, P2, P3, or P4 admits a machine-verified counterexample.",
+  "ryan_xu_gates": {
+    "speedup_harness_ready": false,
+    "by_hand_forensics_done": false,
+    "orthogonal_search_done": false,
+    "non_vacuity_witness_compiled": false,
+    "leave_one_out_sharpness_proven": false,
+    "zero_sorry_and_clean_axioms": false
+  },
+  "assigned_agents": ["orch-carbon-0", "referee-neon-1"],
+  "checklist": [
+    {"item": "Draft flagship synthesis LaTeX blueprint & Lean 4 module importing Milestones 1–4", "done": true},
+    {"item": "Prove Master Theorem 5.1 (MUAT: ∀ ε > 0, E_P : Θ_A → Z + T_Z : Z → Z + Subspace-Compiled D_B : Z → Θ_B approximates any continuous behavioral operator across architectures) — 0 sorry", "done": false},
+    {"item": "Prove Master Corollary 5.2 (4-Way Leave-One-Postulate-Out Necessity & Sharpness Theorem combining Counterexamples 1.4, 2.3, 3.4, 4.4) — 0 sorry", "done": false},
+    {"item": "Compile End-to-End Multi-Architecture Concrete Witness (`#print axioms` audit clean across entire Lake graph)", "done": false}
+  ]
+}

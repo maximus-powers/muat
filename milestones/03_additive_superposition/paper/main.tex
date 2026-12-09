@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{axiomdef}{Axiom}
+\newtheorem{postulate}{Postulate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{\textbf{Milestone Paper 3 (Working Blueprint):}\\
+Beyond the Simplex: Baking Composable Behaviors into Fixed-Size Networks and Crossing the Pareto Frontier}
+\author{Maximus Powers \quad (\texttt{milestones/03\_additive\_superposition})}
+\date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{AdditiveSuperposition.lean}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% [STATUS: BLUEPRINT]
+A central fallacy in representation-guided model synthesis is treating multi-behavior composition either via mutually exclusive categorical latent spaces (the probability simplex $\Delta^{k-1}$) or via architecture growth (block-diagonal width doubling and external runtime LoRA adapters). We prove three results for \emph{native, fixed-size} weight synthesis. First (\textbf{Simplex Obstruction}), any latent geometry constrained to $\Delta^{k-1}$ or constant-norm single-label prototypes provably incurs $\ge 1 - 1/m$ per-axis attenuation when activating $m \ge 2$ independent behaviors simultaneously. Second (\textbf{Fixed-Size Nonlinear Superposition}), under precision-whitened orthogonal coordinates $Z = [0,1]^k$ (Park, Choe \& Veitch, 2024) and fixed-body target capacity (Postulate P3), a \emph{nonlinear} decoder $D : [0,1]^k \to \Theta_{\mathcal{B}}$ maps vector addition $z_0 + \sum_{j \in S} e_j$ into a \textbf{single unchanged parameter vector} $w^* \in \Theta_{\mathcal{B}}$ realizing the joint behavior to accuracy $\varepsilon$—strictly outperforming linear weight-space Task Arithmetic outside the local NTK tangent regime (Ortiz-Jim\'enez et al., 2023). Third (\textbf{Pareto Extrapolation}), when training checkpoints span single-skill axes contaminated by separable collateral axes (such as RLHF sycophancy or verbosity), evaluating $D$ at the clean hypercube corner $z^*$ strictly Pareto-dominates $100\%$ of training models.
+\end{abstract}
+
+\section{Plain-English Intuition \& Scope}
+\begin{itemize}
+    \item \textbf{No LoRAs, No Doubling Network Width:} Bolting two models side-by-side is cheating. A single fixed-size neural network already has room to hold multiple behaviors by sharing and rotating internal features—\emph{if} the decoder knows how to adjust for their nonlinear interaction!
+    \item \textbf{Radio Buttons vs.\ Mixing-Board Sliders:} Organizing `Z` with `softmax` builds a triangle (radio buttons: pushing Button B pops Button A out). Organizing `Z` as perpendicular sliders builds a \textbf{box grid} where $(1,0) + (0,1) = (1,1)$ turns \emph{both} behaviors on to $100\%$.
+    \item \textbf{Why $D(z)$ Beats Every Parent Model:} No open-source checkpoint sits at the corner ``Max Math + Max Code + Direct Honesty $-$ Sycophancy.'' Because each axis exists \emph{somewhere} in the zoo, $D(z^*)$ walks to the unoccupied corner of the box and prints a native model better than every single model it learned from.
+\end{itemize}
+
+\section{Postulate P3 \& Main Theorems in \texttt{AdditiveSuperposition.lean}}
+
+\begin{postulate}[P3: Fixed-Body Joint Realizability \& Orthogonal Causal Coordinates]
+% [STATUS: HYPOTHESIS_LOCKED]
+For the target architecture $\mathcal{B}$ of fixed parameter dimension $|\Theta_{\mathcal{B}}|$, there exists a continuous canonical weight map $w^{\star} : [0,1]^k \to \mathcal{C}_{\delta} \subset \Theta_{\mathcal{B}}$ (justified by classical UAT when width $d_{\mathcal{B}} \ge d_{\min}(k, \varepsilon)$) such that the $j$-th behavioral score functional $J_j(\mathrm{Realize}_{\mathcal{B}}(w^{\star}(z))) = z_j$ varies monotonically along coordinate $e_j$ with zero off-target bleed ($\partial J_r / \partial z_j = 0$ for $r \neq j$).
+\end{postulate}
+
+\begin{theorem}[Simplex / Radio-Button Attenuation Bound]
+% [STATUS: IN_PROGRESS — 1 sorry]
+On the probability simplex $\Delta^{k-1} = \{z \in \mathbb{R}_{\ge 0}^k : \sum_{i=1}^k z_i = 1\}$, for any subset $S \subseteq \{1, \dots, k\}$ of $|S| = m \ge 2$ behaviors, every point $z \in \Delta^{k-1}$ suffers worst-case deficit $\max_{j \in S} (1 - z_j) \ge 1 - \frac{1}{m} \ge \frac{1}{2}$, whereas the orthogonal hypercube $[0,1]^k$ achieves $\max_{j \in S}(1 - z_j) = 0$ via vector addition $z_S = \sum_{j \in S} e_j$.
+\end{theorem}
+
+\begin{theorem}[Fixed-Size Nonlinear Baked-In Superposition vs.\ Linear Task Arithmetic]
+% [STATUS: IN_PROGRESS — 1 sorry]
+\textbf{(a) Failure of Linear Weight Addition:} There exist smooth 2-layer networks $W_0, W_1, W_2 \in \Theta_{\mathcal{B}}$ of identical fixed width where $W_1$ implements Skill 1, $W_2$ implements Skill 2, and linear Task Arithmetic $W_0 + (W_1 - W_0) + (W_2 - W_0)$ incurs $\Omega(1)$ cross-term interference error.\\
+\textbf{(b) Nonlinear Decoder Synthesis:} For any $\varepsilon > 0$, a universal hypernetwork decoder $D : [0,1]^k \to \Theta_{\mathcal{B}}$ with zero-initialized residual $D(z_0) = W_0$ approximates $w^{\star}(z)$ uniformly across all $2^k$ multi-skill corners \emph{inside the exact same fixed parameter space $\Theta_{\mathcal{B}}$}.
+\end{theorem}
+
+\begin{theorem}[Strict Pareto Dominance Over Training Zoo Checkpoints]
+% [STATUS: IN_PROGRESS — 2 sorry]
+Suppose a training zoo $\mathcal{Z}_{\mathrm{train}} \subset [0,1]^{k_{\mathrm{good}}} \times [0,1]^{k_{\mathrm{bad}}}$ consists of specialist models where no single training model maximizes more than $s < k_{\mathrm{good}}$ positive behaviors or avoids positive collateral penalty $z_{\mathrm{bad}} > 0$. Then the decoded target $D(z^*)$ at $z^* = (\mathbf{1}_{k_{\mathrm{good}}}, \mathbf{0}_{k_{\mathrm{bad}}})$ (within approximation tolerance $\varepsilon < \Delta_{\mathrm{zoo}}/2$) \textbf{strictly Pareto-dominates $100\%$ of models in $\mathcal{Z}_{\mathrm{train}}$} and achieves negative Pareto Frontier Gap $\Delta_{\mathrm{PF}}(D(z^*)) < 0$ whenever collateral noise degrades specialist scores.
+\end{theorem}
+
+\end{document}

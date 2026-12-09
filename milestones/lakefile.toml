@@ -1,0 +1,28 @@
+name = "muat_formal"
+version = "0.1.0"
+defaultTargets = ["ProbeTomography", "SymmetryCollapse", "AdditiveSuperposition", "ComputeLeverage", "MuatSynthesis"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.16.0"
+
+[[lean_lib]]
+name = "ProbeTomography"
+srcDir = "01_probe_tomography/lean"
+
+[[lean_lib]]
+name = "SymmetryCollapse"
+srcDir = "02_symmetry_collapse/lean"
+
+[[lean_lib]]
+name = "AdditiveSuperposition"
+srcDir = "03_additive_superposition/lean"
+
+[[lean_lib]]
+name = "ComputeLeverage"
+srcDir = "04_compute_leverage/lean"
+
+[[lean_lib]]
+name = "MuatSynthesis"
+srcDir = "05_muat_synthesis/lean"

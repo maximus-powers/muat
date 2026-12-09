@@ -1,0 +1,58 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{axiomdef}{Axiom}
+\newtheorem{postulate}{Postulate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{\textbf{Milestone Paper 4 (Working Blueprint):}\\
+The Compute-Leverage Law: Subspace-Factorized Weight Synthesis and Manifold-Preconditioned Latent Optimization}
+\author{Maximus Powers \quad (\texttt{milestones/04\_compute\_leverage})}
+\date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{ComputeLeverage.lean}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% [STATUS: BLUEPRINT]
+A weight-space foundation model provides a realistic strategic advantage over frontier pretraining \emph{if and only if} the total compute required to train the decoder and synthesize new models is orders of magnitude smaller than training target models directly. Grounded in the empirical discovery that post-trained neural networks converge onto shared low-rank spectral subspaces (\emph{Universal Weight Subspace Hypothesis}, Kaushik et al., 2025), we prove the \textbf{Compute-Leverage Law}. First, when behavioral variations around an open base checkpoint $W_0 \in \mathbb{R}^N$ lie within a rank-$K$ canonical delta subspace ($k \le K \ll N = |\Theta_{\mathcal{B}}|$), compiling native weights via $D(z) = W_0 + U_{\mathrm{zoo}} \psi(z)$ reduces decoder parameter and sample complexity from $\Omega(N)$ to $O(\mathrm{poly}(k, K))$, yielding an amortized compute-leverage ratio $\Lambda_{\mathrm{comp}} = \Theta\!\bigl(\frac{N \cdot T_{\mathrm{pretrain}}}{J \cdot M \cdot N + T_{\mathrm{dec}}(k, K)}\bigr) \gg 10^4$ over from-scratch training. Second, we prove that gradient optimization in latent coordinates $z \in \mathbb{R}^k$ (\textbf{Latent-Space Adam}) eliminates the $N/k$ ambient gradient-variance factor and cancels 1-shot nonlinear cross-task residuals—even in the \textbf{zero-data} regime using only target probe signatures $s^* \in \mathbb{R}^M$.
+\end{abstract}
+
+\section{Plain-English Intuition \& Scope}
+\begin{itemize}
+    \item \textbf{Why Raw-Weight Token Transformers Are Expensive, and MUAT Is Cheap:} Trying to predict every one of $7{,}000{,}000{,}000$ raw weights independently treats world knowledge (already paid for in open base weights $W_0$) as something the hypernetwork must re-memorize. By factoring behavior into the low-rank principal subspace $U_{\mathrm{zoo}}$ discovered across open checkpoints and compiling $W_0 + U_{\mathrm{zoo}} \psi(z)$ directly into dense native matrices, our decoder needs tens of millions of parameters instead of billions—and zero runtime LoRAs!
+    \item \textbf{Why 15 Steps of Latent Adam Polish Crosses the Pareto Line:} Searching $k \approx 64$ clean behavioral dials instead of $7$ billion tangled wires blocks gradient noise from leaking into the $N - k$ off-manifold directions that cause catastrophic forgetting, polishing out the final $5$--$10\%$ of nonlinear skill cross-talk in minutes.
+\end{itemize}
+
+\section{Postulate P4 \& Main Theorems in \texttt{ComputeLeverage.lean}}
+
+\begin{postulate}[P4: Rank-$K$ Canonical Weight-Delta Subspace]
+% [STATUS: HYPOTHESIS_LOCKED]
+Relative to an anchor-aligned base parameter vector $W_0 \in \mathbb{R}^N$, the canonical target weight manifold $w^{\star}(Z) \subset \mathbb{R}^N$ satisfies $\inf_{v \in \mathbb{R}^K} \|(w^{\star}(z) - W_0) - U v\|_2 \le \varepsilon_{\mathrm{sub}}$ for an orthonormal basis $U \in \mathbb{R}^{N \times K}$ with $k \le K \ll N$ (empirically $K \sim 10^2\text{--}10^3$ while $N \sim 10^{10}$, Kaushik et al., 2025).
+\end{postulate}
+
+\begin{theorem}[Subspace-Factorized Decoder Complexity \& Compute-Leverage Ratio]
+% [STATUS: IN_PROGRESS — 1 sorry]
+Under Postulates P1 and P4, a subspace-compiled native weight decoder $D(z) = W_0 + U \psi_{\theta}(z)$ with zero-initialized $\psi_{\theta}(z_0) = 0$ achieves uniform weight approximation $\|D(z) - w^{\star}(z)\|_2 \le \varepsilon_{\mathrm{sub}} + \varepsilon_{\mathrm{dec}}$ using $|\theta| = O(K \cdot (k / \varepsilon_{\mathrm{dec}})^{k/r})$ trainable decoder parameters—\textbf{strictly independent of ambient network size $N = |\Theta_{\mathcal{B}}|$} once $U$ is extracted from $J \ge K$ checkpoints via $O(J K N)$ streaming SVD.
+\end{theorem}
+
+\begin{theorem}[Latent-Space Optimization Acceleration \& Off-Manifold Noise Rejection]
+% [STATUS: IN_PROGRESS — 1 sorry]
+Let $\mathcal{L} : \mathbb{R}^N \to \mathbb{R}$ be $\mu$-strongly convex along a $k$-dimensional isometric decoder subspace $D(z) = W_0 + V z$ ($V^\top V = I_k$) under isotropic stochastic gradient noise $\xi \sim \mathcal{N}(0, \sigma^2 I_N)$. Projected latent updates in $\mathbb{R}^k$ incur trace noise variance $k \sigma^2$ versus $N \sigma^2$ in raw weight space—an exact \textbf{$(N/k)\times$ variance reduction}—and guarantee zero drift in the $(N - k)$-dimensional orthogonal complement (preventing catastrophic forgetting of base knowledge in $W_0$).
+\end{theorem}
+
+\begin{theorem}[Zero-Data Behavioral Synthesis via Probe-Signature Matching]
+% [STATUS: IN_PROGRESS — 1 sorry]
+Combine Milestone 1 (bi-Lipschitz probe frame constant $\gamma > 0$ on $M = O(k)$ probes) with a decoder $D(z)$ realizing behaviors in $\Phi(Z)$. Minimizing unlabeled probe discrepancy $\mathcal{L}_{\mathrm{probe}}(z) = \|S_{\mathcal{P}}(\mathrm{Realize}_{\mathcal{B}}(D(z))) - s^*\|_2^2$ to tolerance $\mathcal{L}_{\mathrm{probe}}(\hat{z}) \le \eta^2$ guarantees global functional accuracy $\sup_{x \in X} |\mathrm{Realize}_{\mathcal{B}}(D(\hat{z}))(x) - f^*(x)| \le (C_{\Phi}/\gamma)\,\eta$ using \textbf{zero labeled task examples}.
+\end{theorem}
+
+\begin{proposition}[Sharpness Counterexample: Incompressible Full-Rank Weight Entropy]
+% [STATUS: IN_PROGRESS — 1 sorry]
+If Postulate P4 is dropped so target weights vary independently with unit variance across all $N$ orthogonal parameter directions ($K = N$), any linear or Lipschitz bottleneck factorizing through dimension $K' < N$ incurs worst-case $\ell_2$ reconstruction error bounded below by $\Omega(\sqrt{N - K'}/N)$ (or $\ge 1$ on unit ball), proving low-rank behavioral delta structure is necessary for $o(N)$-parameter decoding.
+\end{proposition}
+
+\end{document}

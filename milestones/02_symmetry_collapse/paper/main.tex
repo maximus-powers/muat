@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\newtheorem{axiomdef}{Axiom}
+\newtheorem{postulate}{Postulate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\title{\textbf{Milestone Paper 2 (Working Blueprint):}\\
+Why Weight-Space Decoders Collapse:\\
+The Orbit-Averaging Obstruction and Lifting Over Contractible Grids}
+\author{Maximus Powers \quad (\texttt{milestones/02\_symmetry\_collapse})}
+\date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{SymmetryCollapse.lean}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% [STATUS: BLUEPRINT]
+Every hidden layer of width $d$ and every multi-head attention block of $H$ heads admits $d!$ and $H!$ functionally identical parameter permutations. We prove two complementary theorems explaining why naive weight-space autoencoders collapse and how behavioral hypernetworks bypass the topological canonicalization barrier of Dym, Lawrence \& Siegel (2024). First (\textbf{Orbit-Barycenter Collapse}), whenever a gauge-invariant encoder $E(g \cdot w) = E(w)$ is paired with unaligned Euclidean weight reconstruction across uniformly distributed symmetry orbits, the Bayes-optimal single-valued decoder collapses onto the fixed-point subspace $\Theta^{G}$—forcing all exchangeable neurons or heads to become identical dead clones and incurring reconstruction MSE bounded below by the intra-orbit variance. Second (\textbf{Contractible Chamber Lifting}), because MUAT uses \emph{invariant} probes on the encoder input (never sorting raw input weights) and lifts only on the decoder side from a contractible behavioral box $Z = [0,1]^k$ into an anchor-separated Weyl chamber of target weights $\Theta_{\mathcal{B}}$, a smooth Lipschitz decoder section $D : Z \to \Theta_{\mathcal{B}}$ exists with zero topological obstruction.
+\end{abstract}
+
+\section{Plain-English Intuition \& Scope}
+Imagine weight space as a \textbf{stack of $10{,}000$ identical sheets of paper}, one for every way of numbering the hidden wires:
+\begin{itemize}
+    \item \textbf{The Averaging Crash:} A behavioral encoder sees all $10{,}000$ sheets as the exact same point $z$. If you train a deterministic neural decoder $D(z)$ to predict unaligned raw weights, MSE forces it to output the \emph{average} of all $10{,}000$ wire permutations—making Neuron 1, Neuron 2, \dots, Neuron $d$ completely identical!
+    \item \textbf{How we dodge the Dym--Lawrence--Siegel (2024) Cliff:} Trying to sort raw weights \emph{before} encoding ($W \mapsto \mathrm{sort}(W)$) jumps across a cliff whenever two neurons tie. MUAT \textbf{never sorts on the input side} (probe projections are invariant and smooth right through ties), and on the \textbf{output side} it lifts from a hole-free box $Z = [0,1]^k$ into one fixed anchor-sorted sheet!
+\end{itemize}
+
+\section{Postulate P2 \& Main Theorems in \texttt{SymmetryCollapse.lean}}
+
+\begin{postulate}[P2: Anchor-Separated Functional Chamber]
+% [STATUS: HYPOTHESIS_LOCKED]
+Target architecture $\mathcal{B}$ possesses $d$ anchor probe profiles $(a_1, \dots, a_d)$ defining an open chamber $\mathcal{C}_{\delta} = \{w \in \Theta_{\mathcal{B}} : \forall i < j,\ \langle \text{slot}_i(w), a_i - a_j \rangle - \langle \text{slot}_j(w), a_i - a_j \rangle \ge \delta > 0\}$ containing at least one representative of every target behavior $z \in Z$.
+\end{postulate}
+
+\begin{theorem}[Orbit-Barycenter Collapse of Unaligned Weight Decoders]
+% [STATUS: IN_PROGRESS — 1 sorry]
+Let $G = S_d$ act by permuting $d$ exchangeable neuron slots of $w = (w_1, \dots, w_d) \in (\mathbb{R}^p)^d$, and let $E : (\mathbb{R}^p)^d \to Z$ satisfy $E(\pi \cdot w) = E(w)$ for all $\pi \in S_d$. For any orbit uniformly distributed over $\{\pi \cdot w^* : \pi \in S_d\}$, the unique minimizer $\hat{w} = D^*(E(w^*))$ of expected squared weight error $\mathbb{E}_{\pi}[\|D(E(\pi \cdot w^*)) - \pi \cdot w^*\|_2^2]$ satisfies:
+\[
+\hat{w}_1 = \hat{w}_2 = \dots = \hat{w}_d = \bar{w} := \frac{1}{d}\sum_{i=1}^d w^*_i,
+\qquad
+\min_D \mathbb{E}_{\pi}\|D(E(\pi \cdot w^*)) - \pi \cdot w^*\|_2^2 = \sum_{i=1}^d \|w^*_i - \bar{w}\|_2^2.
+\]
+Thus an unaligned decoder reduces an arbitrary width-$d$ layer to effective width $1$!
+\end{theorem}
+
+\begin{theorem}[Smooth Canonical Lifting Over Contractible $Z$ (MLP \& Transformer)]
+% [STATUS: IN_PROGRESS — 2 sorry]
+On the anchor-separated chamber $\mathcal{C}_{\delta}$ (Postulate P2), the quotient projection $\Theta_{\mathcal{B}} \to \Theta_{\mathcal{B}} / G_{\mathcal{B}}$ restricts to an injective bijection on each orbit meeting $\mathcal{C}_{\delta}$, and any continuous behavioral family over the contractible box $Z = [0,1]^k$ admitting chamber representatives lifts to a continuous single-valued map $D^* : Z \to \mathcal{C}_{\delta} \subset \Theta_{\mathcal{B}}$ (applicable both to MLP hidden-unit groups $\prod_{\ell} S_{d_\ell}$ and Transformer residual/head/FFN symmetry groups $O(d_{\mathrm{model}}) \times \prod_{\ell} (S_H \times S_{d_{\mathrm{ff}}})$).
+\end{theorem}
+
+\begin{proposition}[Sharpness Counterexample (Tie-Plane Discontinuity) \& Non-Vacuity Witness]
+% [STATUS: IN_PROGRESS — 1 sorry]
+\textbf{(a) Sharpness of P2 (Dym--Lawrence--Siegel Cliff):} For $d=2$ scalar slots $\Theta = \mathbb{R}^2$ under $S_2 = \{\mathrm{id}, \mathrm{swap}\}$, \emph{no} globally continuous map $\sigma : \mathbb{R}^2 \to \mathbb{R}^2$ can satisfy both $S_2$-invariance $\sigma(x,y) = \sigma(y,x)$ and orbit selection $\sigma(x,y) \in \{(x,y), (y,x)\}$? Wait—note carefully: $(x,y) \mapsto (\max(x,y), \min(x,y))$ \emph{is} continuous on $\mathbb{R}^2$, whereas in vector dimension $p \ge 2$ ($\Theta = (\mathbb{R}^2)^2$ under $S_2$), Dym et al.\ prove \textbf{no globally continuous $S_2$-invariant orbit selector exists on $(\mathbb{R}^2)^2$}! Proving this exact $p=2, d=2$ topological obstruction in Lean 4 makes Paper 2 razor-sharp!\\
+\textbf{(b) Non-Vacuity:} Explicit 2-neuron 2D ReLU layer inside $\mathcal{C}_{\delta}$ with $\delta > 0$.
+\end{proposition}
+
+\end{document}

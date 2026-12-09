@@ -1,0 +1,32 @@
+{
+  "id": "01_probe_tomography",
+  "number": 1,
+  "short_title": "Probe Limit & Behavioral Tomography",
+  "paper_title": "How Many Queries Pin Down a Mind? Cross-Architecture Behavioral Quotients and the Probe Limit Law",
+  "status": "blueprint_ready",
+  "progress_pct": 15,
+  "lean_file": "lean/ProbeTomography.lean",
+  "paper_file": "paper/main.tex",
+  "sorry_count": 4,
+  "axioms_used": ["A1: Gauge & Architecture Symmetry", "A2: Fixed Unlabeled Probe Operator"],
+  "postulates_used": ["P1: Smooth k-Dimensional Behavioral Family"],
+  "prior_support": ["Chen & Chen (1995) Operator UAT", "Lu et al. (2021) DeepONet", "LLMPrint (2025)"],
+  "prior_guardrail": "Goldwasser et al. (FOCS 2022) — Cryptographically undetectable point backdoors prove P1 (smoothness) cannot be dropped.",
+  "ryan_xu_gates": {
+    "speedup_harness_ready": false,
+    "by_hand_forensics_done": false,
+    "orthogonal_search_done": false,
+    "non_vacuity_witness_compiled": false,
+    "leave_one_out_sharpness_proven": false,
+    "zero_sorry_and_clean_axioms": false
+  },
+  "assigned_agents": ["speed-neon-1", "forensics-hydrogen-wave", "referee-neon-1"],
+  "checklist": [
+    {"item": "Draft structured LaTeX blueprint & Lean 4 module skeleton", "done": true},
+    {"item": "Run 10x Hydrogen By-Hand Algebra on 1st-order symmetry blindspots (XOR/parity/palindrome) vs higher-order probes", "done": false},
+    {"item": "Prove Lemma 1.1 (Cross-Architecture Gauge Quotient Factorization) — 0 sorry", "done": false},
+    {"item": "Prove Theorem 1.2 (Information-Theoretic Lower Bound: M < k probes must collide) — 0 sorry", "done": false},
+    {"item": "Prove Theorem 1.3 (Poised Probe Sufficiency: M = O(k) pins Lipschitz k-dim behavior independent of |Θ|) — 0 sorry", "done": false},
+    {"item": "Prove Sharpness Counterexample 1.4 (Dropping P1 allows spike/point backdoors invisible to any M probes, cf. Goldwasser '22) + Concrete ReLU Witness", "done": false}
+  ]
+}
