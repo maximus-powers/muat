@@ -8,26 +8,52 @@
   "progress_pct": 15,
   "lean_file": "lean/AdditiveSuperposition.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 4,
-  "axioms_used": ["A3: Admissible Behavioral Domain Z_adm & Ordered Edit Operators"],
-  "postulates_used": ["P3: Constructive Shared-Weight Realizability & Bounded-Hessian Jacobian Kernel"],
-  "prior_support": ["Park, Choe & Veitch (ICML 2024) Causal Inner Product", "Zou et al. (2023) RepE", "Cybenko (1989) Classical UAT"],
-  "prior_guardrail": "Separate Checkpoint-Conditioned Editing D_B(θ_src, 0)=θ_src (white-box) from Signature-Only Decoding D_B(s) (OBS-004); keep ordered composition (T_m ∘ ... ∘ T_1)(z_0) as default since both non-commuting edits and commuting non-translations (2x, 3x: 6 ≠ 4) break displacement sums (OBS-005).",
+  "sorry_count": 5,
+  "axioms_used": [
+    "A3: Admissible Behavioral Domain Z_adm & Ordered Edit Operators"
+  ],
+  "postulates_used": [
+    "P3: Constructive Shared-Weight Realizability & Bounded-Hessian Jacobian Kernel"
+  ],
+  "prior_support": [
+    "Park, Choe & Veitch (ICML 2024) Causal Inner Product",
+    "Zou et al. (2023) RepE",
+    "Cybenko (1989) Classical UAT"
+  ],
+  "prior_guardrail": "Separate Checkpoint-Conditioned Editing D_B(\u03b8_src, 0)=\u03b8_src (white-box) from Signature-Only Decoding D_B(s) (OBS-004); keep ordered composition (T_m \u2218 ... \u2218 T_1)(z_0) as default since both non-commuting edits and commuting non-translations (2x, 3x: 6 \u2260 4) break displacement sums (OBS-005).",
   "ryan_xu_gates": {
-    "speedup_harness_ready": false,
+    "speedup_harness_ready": true,
     "by_hand_forensics_done": false,
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["forensics-hydrogen-wave", "referee-neon-1"],
+  "assigned_agents": [
+    "forensics-hydrogen-wave",
+    "referee-neon-1"
+  ],
   "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)", "done": true},
-    {"item": "Freeze single-subject edit contracts (target gain + protected drift, without assuming decoder in P3) and separate white-box D_B(θ_src, Δz) from signature-only D_B(s)", "done": false},
-    {"item": "Prove constructive zero-collateral native editing on Two-Ray Witness (a'=1+q, b'=(1+v)/(1+q) vs raw edit drift 1→3) and Interacting Dense Witness B_1 vs separable positive control B_2 — 0 sorry", "done": false},
-    {"item": "Prove Pre-Tuning Feasibility & Bounded-Hessian Taylor Certificate (J_g(z)v=0 ⟹ drift ≤ H||v||²/2 vs equal-score forced trade-off control) — 0 sorry", "done": false},
-    {"item": "Prove Ordered Edit-History Compilation vs Non-Commuting ((1,1) vs (1,0)) and Commuting Non-Translation (2x, 3x: 6 vs 4) Displacement Sums + optional two-source corollary — 0 sorry", "done": false}
+    {
+      "item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)",
+      "done": true
+    },
+    {
+      "item": "Freeze single-subject edit contracts (target gain + protected drift, without assuming decoder in P3) and separate white-box D_B(\u03b8_src, \u0394z) from signature-only D_B(s)",
+      "done": false
+    },
+    {
+      "item": "Prove constructive zero-collateral native editing on Two-Ray Witness (a'=1+q, b'=(1+v)/(1+q) vs raw edit drift 1\u21923) and Interacting Dense Witness B_1 vs separable positive control B_2 \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove Pre-Tuning Feasibility & Bounded-Hessian Taylor Certificate (J_g(z)v=0 \u27f9 drift \u2264 H||v||\u00b2/2 vs equal-score forced trade-off control) \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove Ordered Edit-History Compilation vs Non-Commuting ((1,1) vs (1,0)) and Commuting Non-Translation (2x, 3x: 6 vs 4) Displacement Sums + optional two-source corollary \u2014 0 sorry",
+      "done": false
+    }
   ]
 }

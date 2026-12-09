@@ -9,24 +9,47 @@
   "lean_file": "lean/MuatSynthesis.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 3,
-  "axioms_used": ["A1: Architecture & Gauge Equivalence", "A2: Tiered Probe Protocol", "A3: Admissible Behavioral Chart Z_adm"],
-  "postulates_used": ["P1–P4 Discharged Constructively on Witness 1 & Witness 2 (No Assumed Section / No Assumed h_tri)"],
-  "prior_support": ["Unifies Milestones 1–4 with Explicit ReLU Spline, Probe Noise, and Finite-Precision Constants"],
-  "prior_guardrail": "Must discharge both nonlinear single-subject witness families in the same checked build without assuming h_tri or an abstract decoder section, paired with ±uvX_22 axis-only non-identifiability (OBS-003).",
+  "axioms_used": [
+    "A1: Architecture & Gauge Equivalence",
+    "A2: Tiered Probe Protocol",
+    "A3: Admissible Behavioral Chart Z_adm"
+  ],
+  "postulates_used": [
+    "P1\u2013P4 Discharged Constructively on Witness 1 & Witness 2 (No Assumed Section / No Assumed h_tri)"
+  ],
+  "prior_support": [
+    "Unifies Milestones 1\u20134 with Explicit ReLU Spline, Probe Noise, and Finite-Precision Constants"
+  ],
+  "prior_guardrail": "Must discharge both nonlinear single-subject witness families in the same checked build without assuming h_tri or an abstract decoder section, paired with \u00b1uvX_22 axis-only non-identifiability (OBS-003).",
   "ryan_xu_gates": {
-    "speedup_harness_ready": false,
+    "speedup_harness_ready": true,
     "by_hand_forensics_done": false,
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["orch-carbon-0", "referee-neon-1"],
+  "assigned_agents": [
+    "orch-carbon-0",
+    "referee-neon-1"
+  ],
   "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Draft flagship synthesis LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)", "done": true},
-    {"item": "Prove End-to-End Single-Subject Observation → Edit → Native Realization Bound (deriving triangle, ReLU spline 1/(8m²), reciprocal mesh, and probe noise 4η constants without assuming h_tri or an abstract section) — 0 sorry", "done": false},
-    {"item": "Discharge Master Theorem simultaneously on Witness 1 (Two-Ray Shared Graph) and Witness 2 (Bilinear Width-2 S_2 ReLU Family) — 0 sorry", "done": false},
-    {"item": "Prove Boundary Taxonomy separating Theorem-Level Information/Capacity Limits (Fiber-Radius, 1-scalar whole-square collision, ±uvX_22 axis-only ambiguity, discrete floor) from Method Refutations (d=3 pairwise, MSE collapse, displacement sums) + clean #print axioms", "done": false}
+    {
+      "item": "Draft flagship synthesis LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)",
+      "done": true
+    },
+    {
+      "item": "Prove End-to-End Single-Subject Observation \u2192 Edit \u2192 Native Realization Bound (deriving triangle, ReLU spline 1/(8m\u00b2), reciprocal mesh, and probe noise 4\u03b7 constants without assuming h_tri or an abstract section) \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Discharge Master Theorem simultaneously on Witness 1 (Two-Ray Shared Graph) and Witness 2 (Bilinear Width-2 S_2 ReLU Family) \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove Boundary Taxonomy separating Theorem-Level Information/Capacity Limits (Fiber-Radius, 1-scalar whole-square collision, \u00b1uvX_22 axis-only ambiguity, discrete floor) from Method Refutations (d=3 pairwise, MSE collapse, displacement sums) + clean #print axioms",
+      "done": false
+    }
   ]
 }

@@ -169,13 +169,15 @@ def web():
         for mid in order:
             mdir = milestones_root / mid
             mstatus = _read_json(mdir / "status.json", default={"id": mid})
-            lean_rel = mstatus.get("lean_file")
-            if lean_rel and (mdir / lean_rel).exists():
-                lean_src = _read_text(mdir / lean_rel)
-                unblocked = re.sub(r"/-.*?-/", "", lean_src, flags=re.DOTALL)
-                code_lines = [ln.split("--")[0] for ln in unblocked.splitlines()]
-                code_no_comments = "\n".join(code_lines)
-                live_sorrys = len(re.findall(r"\bsorry\b", code_no_comments))
+            lean_dir = mdir / "lean"
+            if lean_dir.exists():
+                live_sorrys = 0
+                for lf in sorted(lean_dir.rglob("*.lean")):
+                    lean_src = _read_text(lf)
+                    unblocked = re.sub(r"/-.*?-/", "", lean_src, flags=re.DOTALL)
+                    code_lines = [ln.split("--")[0] for ln in unblocked.splitlines()]
+                    code_no_comments = "\n".join(code_lines)
+                    live_sorrys += len(re.findall(r"\bsorry\b", code_no_comments))
                 mstatus["sorry_count"] = live_sorrys
             total_sorrys += int(mstatus.get("sorry_count", 0) or 0)
             milestones.append(mstatus)
@@ -220,6 +222,9 @@ def web():
                 "filename": fname,
                 "content": _read_text(milestones_root / fname),
             }
+        sync_gen = _read_json(
+            milestones_root / "sync_generation.json", default={}
+        )
         return {
             "handoff_md": handoff_md,
             "cold_start_prompt": _extract_resume_prompt(handoff_md),
@@ -227,6 +232,7 @@ def web():
             "ledger": ledger,
             "total_modal_usd": total_usd,
             "sealed_split_looks": sealed_looks,
+            "sync_generation": sync_gen,
             "docs": docs_payload,
         }
 
@@ -242,7 +248,15 @@ def web():
         paper_rel = status.get("paper_file")
         lean_rel = status.get("lean_file")
         paper_tex = _read_text(mdir / paper_rel) if paper_rel else ""
-        lean_code = _read_text(mdir / lean_rel) if lean_rel else ""
+        lean_dir = mdir / "lean"
+        if lean_dir.exists():
+            parts: list[str] = []
+            for lf in sorted(lean_dir.rglob("*.lean")):
+                rel_lf = lf.relative_to(mdir)
+                parts.append(f"-- === {rel_lf} ===\n{_read_text(lf).rstrip()}")
+            lean_code = "\n\n".join(parts)
+        else:
+            lean_code = _read_text(mdir / lean_rel) if lean_rel else ""
         falsifier_md = _read_text(mdir / "falsifiers" / "README.md")
         readme_md = _read_text(mdir / "README.md")
 

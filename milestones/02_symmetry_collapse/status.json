@@ -9,25 +9,51 @@
   "lean_file": "lean/SymmetryCollapse.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 4,
-  "axioms_used": ["A1: Discrete (S_d ⋉ R_{>0}^d), Plain-Head GL(d_head) & RoPE-Commuting Gauge Groups", "A2: Gauge-Invariant Behavioral Encoder"],
-  "postulates_used": ["P2: Linear-Assignment Voronoi Chamber Margin (∑_i ⟨w_i - w_{π(i)}, a_i⟩ ≥ δ) & Architecture-Scoped Functional Meta-Loss"],
-  "prior_support": ["Ainsworth et al. (2023) Git Re-Basin", "Schürholt et al. (2021) Hyper-Representations"],
-  "prior_guardrail": "Astra's d=3 3-cycle counterexample refutes pairwise i<j margins (OBS-001); RoPE quarter-turn M=diag(2,1) refutes full GL on rotary heads (-2 ≠ -1) while ±I collapses MSE; Dym et al. (2024) scopes input quotient sections.",
+  "axioms_used": [
+    "A1: Discrete (S_d \u22c9 R_{>0}^d), Plain-Head GL(d_head) & RoPE-Commuting Gauge Groups",
+    "A2: Gauge-Invariant Behavioral Encoder"
+  ],
+  "postulates_used": [
+    "P2: Linear-Assignment Voronoi Chamber Margin (\u2211_i \u27e8w_i - w_{\u03c0(i)}, a_i\u27e9 \u2265 \u03b4) & Architecture-Scoped Functional Meta-Loss"
+  ],
+  "prior_support": [
+    "Ainsworth et al. (2023) Git Re-Basin",
+    "Sch\u00fcrholt et al. (2021) Hyper-Representations"
+  ],
+  "prior_guardrail": "Astra's d=3 3-cycle counterexample refutes pairwise i<j margins (OBS-001); RoPE quarter-turn M=diag(2,1) refutes full GL on rotary heads (-2 \u2260 -1) while \u00b1I collapses MSE; Dym et al. (2024) scopes input quotient sections.",
   "ryan_xu_gates": {
-    "speedup_harness_ready": false,
+    "speedup_harness_ready": true,
     "by_hand_forensics_done": false,
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["speed-neon-1", "orthogonal-hydrogen-wave"],
+  "assigned_agents": [
+    "speed-neon-1",
+    "orthogonal-hydrogen-wave"
+  ],
   "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)", "done": true},
-    {"item": "Restore clean pinned lake build in SymmetryCollapse.lean and compile exact d=3 integer 3-cycle counterexample against pairwise margins (OBS-001)", "done": false},
-    {"item": "Prove full S_d Linear-Assignment Voronoi chamber uniqueness & gap-4 lift on Witness 2 alongside S_2 MSE orbit-average collapse (0 vs 1/2 at (0,1)) — 0 sorry", "done": false},
-    {"item": "Prove plain dot-product GL(d_head) invariance vs. RoPE R-commuting subgroup (-2 ≠ -1 counterexample) & universal ±I Weight-MSE collapse under architecture-scoped functional meta-loss — 0 sorry", "done": false},
-    {"item": "Separate global quotient-section tie obstruction from parameterized chart compilation D_B : Z → Θ_B — 0 sorry", "done": false}
+    {
+      "item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)",
+      "done": true
+    },
+    {
+      "item": "Restore clean pinned lake build in SymmetryCollapse.lean and compile exact d=3 integer 3-cycle counterexample against pairwise margins (OBS-001)",
+      "done": false
+    },
+    {
+      "item": "Prove full S_d Linear-Assignment Voronoi chamber uniqueness & gap-4 lift on Witness 2 alongside S_2 MSE orbit-average collapse (0 vs 1/2 at (0,1)) \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove plain dot-product GL(d_head) invariance vs. RoPE R-commuting subgroup (-2 \u2260 -1 counterexample) & universal \u00b1I Weight-MSE collapse under architecture-scoped functional meta-loss \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Separate global quotient-section tie obstruction from parameterized chart compilation D_B : Z \u2192 \u0398_B \u2014 0 sorry",
+      "done": false
+    }
   ]
 }

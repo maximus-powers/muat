@@ -1,0 +1,80 @@
+{
+  "zoo_id": "Zoo-0",
+  "version": "1.0.0",
+  "subjects_jsonl_sha256": "d6d5688afb034d729307e71e3a2cdd639c58ab80b08bcb64040b1a5265945d9a",
+  "hf_repo_id": "maximuspowers/muat-zoo-0-v1",
+  "hf_private": true,
+  "hf_commit_oid": "011034db2d8455061a5b0b4e8b3ad7a91e6f5590",
+  "audit": {
+    "audit_passed": true,
+    "total_subjects": 108,
+    "splits": {
+      "train": 16,
+      "cal": 8,
+      "val": 15,
+      "sealed_test": 8
+    },
+    "verified_gauge_groups": 19,
+    "bank_hashes": {
+      "witness1_two_ray": {
+        "P_enc": "7b38b86d9a7e623764dc234b5d8aa67afbf388f139b4dc5a266ed0b4b7a258ea",
+        "P_opt": "adf3a2d4061ec99dfdf679d7239a39308e2b0bd93ac3433186d4e245d6d273ec",
+        "P_val": "a40ec8fae76eabbb3ce9acb08252010d056462657516854704d2305b28737034",
+        "P_audit_sealed": "44e5568dfecd16403e8a22fd0186384099de2e2b68ca11994a63a4fc88909980"
+      },
+      "witness2_bilinear": {
+        "P_enc": "a95f2ab245f2ae061b9458b5b9baf6e776ee63c64e74a4daa863de2219387149",
+        "P_opt": "45ac32bb4edff065a37c6754e1583c1e24fa8f6f60f10dfc20e53e1252cf1a4e",
+        "P_val": "d42cdea37fa0d6bc80f0f7d3346f5635d7f2338efe603bebb75e588eac72d8d4",
+        "P_audit_sealed": "f80e575c261beca79ed396dd1525f91a03f775a6b3e5abec6c5f893b5e9770ef"
+      },
+      "internal_seismology_1d": {
+        "P_enc": "fb1aa2ca369460d48f61985439da718f78b683dc5d09d4cfd4e9024e00c678dc",
+        "P_opt": "fe90fea16d4ed0a029954833c954c215ead1eafd471d2fc995e5f6d738660c87",
+        "P_val": "d285bf8eb995661949fe0bdec55c5af8be449161a3db9ff1b0fba0f0b3bb41a3",
+        "P_audit_sealed": "f45fdb97ab81f04dc82bca44e069fb197d92f250778965ebba6912c949bd7ea3"
+      }
+    }
+  },
+  "diagnostics": {
+    "sealed_split_looks": 0,
+    "evaluated_on_splits": [
+      "train",
+      "cal",
+      "val"
+    ],
+    "diagnostic_1_fixed_coverage_seismology": {
+      "coverage_fraction": 1.0,
+      "same_io_verified": true,
+      "io_only_minimax_ko_err": 0.125,
+      "obs1_ko_sq_sum_even_vs_skew": [
+        0.5,
+        0.625
+      ],
+      "eval_attr_agrees_under_collinear_split": true,
+      "obs1_ko_identical_on_hydra_max2_vs_max3": true,
+      "obs2_ko_separates_hydra_max2_vs_max3": true,
+      "eval_attr_separates_distinct_probe_directions": true,
+      "witness1_blind_val_max_target_err": 0.0,
+      "witness1_blind_val_max_protected_drift": 0.0,
+      "witness1_naive_shared_a_max_protected_drift": 0.287879
+    },
+    "diagnostic_2_pretuning_feasibility": {
+      "coverage_fraction": 1.0,
+      "subjects_tested": 4,
+      "exact_certificate_discrimination_rate": 1.0
+    },
+    "diagnostic_3_ordered_operator_history": {
+      "noncommuting_1hop_ordered_max_err": 0.0,
+      "noncommuting_displacement_sum_err_on_T2_o_T1": 0.4,
+      "commuting_nontranslation_2x_3x_disp_sum_err": 0.3
+    },
+    "diagnostic_4_gauge_loss_and_baselines_witness2_val": {
+      "unaligned_weight_mse_mean_max_err": 0.577438,
+      "functional_meta_loss_mean_max_err": 0.542282,
+      "fixed_single_axis_raw_disp_mean_max_err": 0.648125,
+      "analytic_dense_b1_compiler_max_err": 0.0,
+      "separable_b2_linear_control_max_err": 0.0
+    }
+  }
+}

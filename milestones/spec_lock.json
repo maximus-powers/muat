@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "lean_toolchain": "leanprover/lean4:v4.16.0",
+  "spec_hashes": {
+    "01_probe_tomography": "3f4902d480f41da91247097aabe17b816499a2d63533e0cd0128ee502a75ae41",
+    "02_symmetry_collapse": "0226257352083ed2d9d43b523adcc475de2f61391548531d3a891337f87a782b",
+    "03_additive_superposition": "3333edb99b744f4c603d8fa4cafc02dcf84068f14b06918452336515a6b94b04",
+    "04_compute_leverage": "149b84e2c4bb18032952bd45f7d2b7385a75aa4c52bf67b42a664ff38b53dae0",
+    "05_muat_synthesis": "bf9390214428f3895909f88ca6098978fafd2ee3910571543b08a75c142c2e4f",
+    "transitive_cone_sha256": "36106ee4474528a9911d75e72e85f712377d323a4b2c391d8be656bfe59385c1"
+  },
+  "blind_back_translation": {
+    "approved": false,
+    "reviewer": "astra",
+    "reviewed_cone_sha256": null
+  }
+}

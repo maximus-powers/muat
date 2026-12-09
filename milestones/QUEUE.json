@@ -1,9 +1,10 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-09T20:42:00Z",
+  "updated_at": "2026-12-09T20:48:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
-  "kickoff_authorized": false,
+  "kickoff_authorized": true,
+  "kickoff_authorized_via": "mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067",
   "astra_plan_approved": true,
   "astra_approved_sha": "33427e89878f98c41d575f16083385576da686a1",
   "orchestrator": "carbon",
@@ -21,11 +22,11 @@
       "title": "Astra independent pre-kickoff plan sign-off & Max kickoff authorization",
       "owner_role": "carbon",
       "independent_reviewer": "astra+max",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": [],
       "attempts": 1,
       "max_attempts": 3,
-      "next_command": "Astra APPROVED plan at 33427e89878f98c41d575f16083385576da686a1; awaiting explicit Max kickoff authorization to unlock S0-01/S0-02",
+      "next_command": "Completed: Astra APPROVED at 33427e8 and Max authorized Sprint 0 (S0-01..S0-06) via Tutor thread",
       "artifacts": [
         "milestones/ROADMAP.md",
         "milestones/ORCHESTRATION.md",
@@ -33,7 +34,7 @@
         "milestones/MODEL_ZOOS.md",
         "milestones/HANDOFF.md"
       ],
-      "notes": "astra_plan_approved=true pinned to astra_approved_sha=33427e89878f98c41d575f16083385576da686a1. Hold execution until kickoff_authorized=true from Max."
+      "notes": "astra_plan_approved=true (33427e89878f98c41d575f16083385576da686a1) and kickoff_authorized=true for Sprint 0 within <=$3/cycle cap."
     },
     {
       "task_id": "S0-01",
@@ -41,11 +42,11 @@
       "title": "Freeze M1-M3 single-source edit Specs & indistinguishable-pair counterexample",
       "owner_role": "carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "done",
       "depends_on": ["S0-00"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Write Spec/*.lean target statements + concrete witness slots with zero ': True' stubs",
+      "next_command": "Frozen Spec/*.lean (0 sorry, 0 ': True', cone_sha256=36106ee44745); queued for S0-04 blind back-translation",
       "artifacts": [
         "milestones/01_probe_tomography/lean/ProbeTomography.lean",
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean",
@@ -59,11 +60,11 @@
       "title": "Restore pinned Lean 4.16 build on cached Modal Mathlib volume & measure baselines",
       "owner_role": "neon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "done",
       "depends_on": ["S0-00"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Replay lake exe cache get && lake build on Modal; fix SymmetryCollapse.lean:25:13; record warm compile & falsifier latency",
+      "next_command": "Completed: baseline 25:13 replayed; NVMe Mathlib v4.16.0 image cached (full=35.44s, leaf=8.57s, falsifier=15.87ms); 4 Sprint 0 proofs verified (0 sorry)",
       "artifacts": [
         "milestones/lakefile.toml",
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean"
@@ -76,11 +77,11 @@
       "title": "Build zero-trust ci_verify.py & revision-stamped checkpoint_wave.py",
       "owner_role": "neon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "done",
       "depends_on": ["S0-02"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Implement ci_verify.py (0 sorry, #print axioms whitelist, non-tautology AST, witness replay) and revision-stamped Git+Modal sync check",
+      "next_command": "Completed: ci_verify.py enforces spec_lock.json SHA-256, #print axioms whitelist, Spec-Proof type bindings, and generation-stamped sync.sh",
       "artifacts": [
         "milestones/project_state.json",
         "milestones/HANDOFF.md",
@@ -95,11 +96,11 @@
       "title": "Independent blind back-translation audit on comment-stripped Spec/*.lean",
       "owner_role": "carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_progress",
       "depends_on": ["S0-01", "S0-02"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Carbon exports comment-stripped Spec/*.lean to Astra for independent blind English back-translation vs WITNESS_CONTRACTS.md",
+      "next_command": "Awaiting Astra blind English back-translation on comment-stripped Spec/*.lean (cone 36106ee44745)",
       "artifacts": [
         "milestones/WITNESS_CONTRACTS.md"
       ],
@@ -111,11 +112,11 @@
       "title": "Implement 4-interface Modal->HF Zoo Factory & generate cached Zoo-0",
       "owner_role": "neon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "done",
       "depends_on": ["S0-00", "S0-03"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Refactor dataset_generation into TaskSpec/ArchSpec/SignatureProtocol/ZooAuditGate; run Modal .map() Zoo-0 (~$1-$2) -> HF + /cache/muat-zoos",
+      "next_command": "Completed: zoo_factory.py + 108-subject Zoo-0 cached on modal://muat-zoos/zoo_0_v1 & private HF maximuspowers/muat-zoo-0-v1 (011034d)",
       "artifacts": [
         "milestones/MODEL_ZOOS.md",
         "model_zoo/dataset_generation/"
@@ -128,11 +129,11 @@
       "title": "Run the 3 kickoff diagnostics on cached Zoo-0 (fixed-coverage intervention, feasibility trade-off, ordered edits)",
       "owner_role": "neon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "done",
       "depends_on": ["S0-05"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Execute the 3 preregistered Zoo-0 diagnostics within <=$3/cycle cap and audit against simple baselines",
+      "next_command": "Completed: all 3 kickoff diagnostics + gauge/baseline comparator recorded in milestones/01_probe_tomography/zoo0_manifest.json (0 sealed looks)",
       "artifacts": [
         "milestones/WITNESS_CONTRACTS.md"
       ],

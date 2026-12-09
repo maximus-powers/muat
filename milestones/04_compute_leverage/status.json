@@ -9,25 +9,53 @@
   "lean_file": "lean/ComputeLeverage.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 3,
-  "axioms_used": ["A2: 4-Role Isolated Probe Banks (P_enc, P_opt, P_val, P_audit_sealed)", "A3: First-Order Probe Metric g_Z(z) = J^T W_probe J"],
-  "postulates_used": ["P1: Smooth k-Dim Behaviors", "P4: Low-Rank Behavioral Delta Subspace & External Verifier Signal"],
-  "prior_support": ["Kaushik et al. (Dec 2025) Universal Weight Subspace Hypothesis", "Gargiulo et al. (2025) Task Singular Vectors", "Weight Space Labs (2026) Theta Latent Adam"],
-  "prior_guardrail": "J^T W_probe J bounds probe-measured first-order change only without observability + curvature bounds; discrete {e_i} has rank-(N-1) error 1/√N, so Ω(1) floors require unit ball B_2^N or fractional rank K'≤(1-c)N + behavioral lower-sensitivity.",
+  "axioms_used": [
+    "A2: 4-Role Isolated Probe Banks (P_enc, P_opt, P_val, P_audit_sealed)",
+    "A3: First-Order Probe Metric g_Z(z) = J^T W_probe J"
+  ],
+  "postulates_used": [
+    "P1: Smooth k-Dim Behaviors",
+    "P4: Low-Rank Behavioral Delta Subspace & External Verifier Signal"
+  ],
+  "prior_support": [
+    "Kaushik et al. (Dec 2025) Universal Weight Subspace Hypothesis",
+    "Gargiulo et al. (2025) Task Singular Vectors",
+    "Weight Space Labs (2026) Theta Latent Adam"
+  ],
+  "prior_guardrail": "J^T W_probe J bounds probe-measured first-order change only without observability + curvature bounds; discrete {e_i} has rank-(N-1) error 1/\u221aN, so \u03a9(1) floors require unit ball B_2^N or fractional rank K'\u2264(1-c)N + behavioral lower-sensitivity.",
   "ryan_xu_gates": {
-    "speedup_harness_ready": false,
+    "speedup_harness_ready": true,
     "by_hand_forensics_done": false,
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["speed-neon-1", "referee-neon-1"],
+  "assigned_agents": [
+    "speed-neon-1",
+    "referee-neon-1"
+  ],
   "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)", "done": true},
-    {"item": "Prove Subspace-Factorized Edit Decomposition & Full Amortized Break-Even Law (N* > A/(b-c) charging all training, verifier calls, failures, and Θ(N) writes) — 0 sorry", "done": false},
-    {"item": "Prove First-Order Probe Metric Bound (g_Z = J^T W_probe J + observability/curvature scope) & Explicit k≤N Perturbation Projection (no vacuous Nat cast) — 0 sorry", "done": false},
-    {"item": "Prove 4-Bank Probe Isolation & Goodhart Rule + Versioned Living vs. Equal-Capacity Static Codebook Falsifier — 0 sorry", "done": false},
-    {"item": "Prove Euclidean Unit-Ball (B_2^N) & Fractional-Rank (K' ≤ (1-c)N) Subspace Floor + Behavioral Lower-Sensitivity Transfer — 0 sorry", "done": false}
+    {
+      "item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)",
+      "done": true
+    },
+    {
+      "item": "Prove Subspace-Factorized Edit Decomposition & Full Amortized Break-Even Law (N* > A/(b-c) charging all training, verifier calls, failures, and \u0398(N) writes) \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove First-Order Probe Metric Bound (g_Z = J^T W_probe J + observability/curvature scope) & Explicit k\u2264N Perturbation Projection (no vacuous Nat cast) \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove 4-Bank Probe Isolation & Goodhart Rule + Versioned Living vs. Equal-Capacity Static Codebook Falsifier \u2014 0 sorry",
+      "done": false
+    },
+    {
+      "item": "Prove Euclidean Unit-Ball (B_2^N) & Fractional-Rank (K' \u2264 (1-c)N) Subspace Floor + Behavioral Lower-Sensitivity Transfer \u2014 0 sorry",
+      "done": false
+    }
   ]
 }

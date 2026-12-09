@@ -8,6 +8,20 @@ from .upload_utils import (
     generate_dataset_card_content,
     incremental_save_to_hub,
 )
+from .zoo_factory import (
+    PROBE_ROLES,
+    ArchSpec,
+    BilinearDenseB1ArchSpec,
+    BilinearSeparableB2ArchSpec,
+    BilinearWitnessTaskSpec,
+    ExposedChannelCircuitNet,
+    SignatureProtocol,
+    SubjectRecord,
+    TaskSpec,
+    TwoRayArchSpec,
+    TwoRayTaskSpec,
+    ZooAuditGate,
+)
 
 __all__ = [
     "DatasetGenerationPipeline",
@@ -18,4 +32,16 @@ __all__ = [
     "compute_token_stats",
     "generate_dataset_card_content",
     "incremental_save_to_hub",
+    "PROBE_ROLES",
+    "TaskSpec",
+    "ArchSpec",
+    "SignatureProtocol",
+    "SubjectRecord",
+    "ZooAuditGate",
+    "TwoRayTaskSpec",
+    "BilinearWitnessTaskSpec",
+    "TwoRayArchSpec",
+    "BilinearDenseB1ArchSpec",
+    "BilinearSeparableB2ArchSpec",
+    "ExposedChannelCircuitNet",
 ]
