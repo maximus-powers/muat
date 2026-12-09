@@ -10,7 +10,8 @@
 \newtheorem{proposition}[theorem]{Proposition}
 
 \title{\textbf{Milestone Paper 4 (Working Blueprint):}\\
-The Compute-Leverage Law: Subspace-Factorized Weight Synthesis and Manifold-Preconditioned Latent Optimization}
+Optimizing Behavior in Latent Coordinates: Pullback Trust-Region\\
+Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics}
 \author{Maximus Powers \quad (\texttt{milestones/04\_compute\_leverage})}
 \date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{ComputeLeverage.lean}}
 
@@ -19,40 +20,32 @@ The Compute-Leverage Law: Subspace-Factorized Weight Synthesis and Manifold-Prec
 
 \begin{abstract}
 % [STATUS: BLUEPRINT]
-A weight-space foundation model provides a realistic strategic advantage over frontier pretraining \emph{if and only if} the total compute required to train the decoder and synthesize new models is orders of magnitude smaller than training target models directly. Grounded in the empirical discovery that post-trained neural networks converge onto shared low-rank spectral subspaces (\emph{Universal Weight Subspace Hypothesis}, Kaushik et al., 2025), we prove the \textbf{Compute-Leverage Law}. First, when behavioral variations around an open base checkpoint $W_0 \in \mathbb{R}^N$ lie within a rank-$K$ canonical delta subspace ($k \le K \ll N = |\Theta_{\mathcal{B}}|$), compiling native weights via $D(z) = W_0 + U_{\mathrm{zoo}} \psi(z)$ reduces decoder parameter and sample complexity from $\Omega(N)$ to $O(\mathrm{poly}(k, K))$, yielding an amortized compute-leverage ratio $\Lambda_{\mathrm{comp}} = \Theta\!\bigl(\frac{N \cdot T_{\mathrm{pretrain}}}{J \cdot M \cdot N + T_{\mathrm{dec}}(k, K)}\bigr) \gg 10^4$ over from-scratch training. Second, we prove that gradient optimization in latent coordinates $z \in \mathbb{R}^k$ (\textbf{Latent-Space Adam}) eliminates the $N/k$ ambient gradient-variance factor and cancels 1-shot nonlinear cross-task residuals—even in the \textbf{zero-data} regime using only target probe signatures $s^* \in \mathbb{R}^M$.
+Once a latent space $Z$ is organized by behavior, model optimization can be formulated directly over feasible behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}}$ subject to protected-behavior tolerances: $\max_{z \in \mathcal{Z}_{\mathrm{adm}}} J(R_B(\mathcal{D}_B(\theta_0, z - z_0)))$ s.t.\ $d_{\mathrm{prot}}(z, z_0) \le \delta$. We formalize the mathematical conditions, anti-Goodhart safeguards, and honest full-cost accounting needed for latent behavioral optimization to outperform raw weight-space tuning. First, equipping $Z$ with the probe-estimated \textbf{Pullback Behavioral Metric} $g_Z(z) = J^\top W_{\mathrm{probe}} J$ normalizes optimization steps by true functional change and restricts isotropic perturbation variance by an explicit $k/N$ subspace factor ($k \le N$), while separating attainable subspace approximation error from search error. Second, we enforce \textbf{Four-Role Probe Isolation} ($\mathcal{P}_{\mathrm{enc}}, \mathcal{P}_{\mathrm{opt}}, \mathcal{P}_{\mathrm{val}}, \mathcal{P}_{\mathrm{audit\_sealed}}$) so optimizer adjustments never contaminate confirmation audits. Third, we separate three economic regimes—supervised single-subject editing, non-differentiable verifier search with versioned \textbf{Living Codebook Promotion} ($Z^{(t)} \to Z^{(t+1)}$ vs.\ equal-capacity static codebooks), and zero-router native serving—under a full amortized break-even ledger $N^* > A / (b - c)$.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
 \begin{itemize}
-    \item \textbf{Why Raw-Weight Token Transformers Are Expensive, and MUAT Is Cheap:} Trying to predict every one of $7{,}000{,}000{,}000$ raw weights independently treats world knowledge (already paid for in open base weights $W_0$) as something the hypernetwork must re-memorize. By factoring behavior into the low-rank principal subspace $U_{\mathrm{zoo}}$ discovered across open checkpoints and compiling $W_0 + U_{\mathrm{zoo}} \psi(z)$ directly into dense native matrices, our decoder needs tens of millions of parameters instead of billions—and zero runtime LoRAs!
-    \item \textbf{Why 15 Steps of Latent Adam Polish Crosses the Pareto Line:} Searching $k \approx 64$ clean behavioral dials instead of $7$ billion tangled wires blocks gradient noise from leaking into the $N - k$ off-manifold directions that cause catastrophic forgetting, polishing out the final $5$--$10\%$ of nonlinear skill cross-talk in minutes.
+    \item \textbf{Calibrated Steps in Behavior Space:} Raw latent coordinates can stretch or compress wildly near nonlinear boundaries. Measuring local sensitivity on probes ($g_Z(z)$) turns \texttt{Latent Adam} into a trust-region optimizer where every step changes behavior by a controlled, predictable amount.
+    \item \textbf{Preventing Probe Goodharting:} If you optimize a model against the exact same probes used to score it, the optimizer can game those specific prompts. Keeping optimization probes ($\mathcal{P}_{\mathrm{opt}}$), step-tuning probes ($\mathcal{P}_{\mathrm{val}}$), and final sealed audit probes ($\mathcal{P}_{\mathrm{audit\_sealed}}$) strictly disjoint prevents illusory wins.
+    \item \textbf{Honest Frontier Cost Ledger:} An $N/k$ dimension drop reduces isotropic search variance—crucial when optimizing against non-differentiable verifiers (unit tests, Lean proofs)—but only saves real money when the learned basis preserves the target edit signal and total setup cost $A$ (zoo, verifier failures, basis promotion, and $\Theta(N)$ dense writes) amortizes across $> A/(b-c)$ uses.
 \end{itemize}
 
-\section{Postulate P4 \& Main Theorems in \texttt{ComputeLeverage.lean}}
+\section{Main Optimization \& Cost Theorems in \texttt{ComputeLeverage.lean}}
 
-\begin{postulate}[P4: Rank-$K$ Canonical Weight-Delta Subspace]
-% [STATUS: HYPOTHESIS_LOCKED]
-Relative to an anchor-aligned base parameter vector $W_0 \in \mathbb{R}^N$, the canonical target weight manifold $w^{\star}(Z) \subset \mathbb{R}^N$ satisfies $\inf_{v \in \mathbb{R}^K} \|(w^{\star}(z) - W_0) - U v\|_2 \le \varepsilon_{\mathrm{sub}}$ for an orthonormal basis $U \in \mathbb{R}^{N \times K}$ with $k \le K \ll N$ (empirically $K \sim 10^2\text{--}10^3$ while $N \sim 10^{10}$, Kaushik et al., 2025).
-\end{postulate}
-
-\begin{theorem}[Subspace-Factorized Decoder Complexity \& Compute-Leverage Ratio]
-% [STATUS: IN_PROGRESS — 1 sorry]
-Under Postulates P1 and P4, a subspace-compiled native weight decoder $D(z) = W_0 + U \psi_{\theta}(z)$ with zero-initialized $\psi_{\theta}(z_0) = 0$ achieves uniform weight approximation $\|D(z) - w^{\star}(z)\|_2 \le \varepsilon_{\mathrm{sub}} + \varepsilon_{\mathrm{dec}}$ using $|\theta| = O(K \cdot (k / \varepsilon_{\mathrm{dec}})^{k/r})$ trainable decoder parameters—\textbf{strictly independent of ambient network size $N = |\Theta_{\mathcal{B}}|$} once $U$ is extracted from $J \ge K$ checkpoints via $O(J K N)$ streaming SVD.
+\begin{theorem}[Subspace Edit Signal Decomposition \& Amortized Break-Even Law]
+% [STATUS: IN_PROGRESS]
+For checkpoint-conditioned subspace editing $\mathcal{D}_B(\theta_0, \Delta z) = \theta_0 + U \psi(\Delta z)$ ($\psi(0)=0$, $U \in \mathbb{R}^{N \times K}$, $k \le K \le N$), constrained behavioral optimization error decomposes into \emph{subspace approximation floor} + \emph{decoder chart error} + \emph{latent optimizer gap}. Given total setup cost $A$ (charging all zoo training, failed verifier rollouts, teacher queries, and decoder fitting) and per-edit matched-quality costs $b$ (strongest direct baseline) and $c$ (MUAT including $\Theta(N)$ parameter writes), net compute savings holds if and only if $b > c$ and deployment count exceeds $A / (b - c)$.
 \end{theorem}
 
-\begin{theorem}[Latent-Space Optimization Acceleration \& Off-Manifold Noise Rejection]
-% [STATUS: IN_PROGRESS — 1 sorry]
-Let $\mathcal{L} : \mathbb{R}^N \to \mathbb{R}$ be $\mu$-strongly convex along a $k$-dimensional isometric decoder subspace $D(z) = W_0 + V z$ ($V^\top V = I_k$) under isotropic stochastic gradient noise $\xi \sim \mathcal{N}(0, \sigma^2 I_N)$. Projected latent updates in $\mathbb{R}^k$ incur trace noise variance $k \sigma^2$ versus $N \sigma^2$ in raw weight space—an exact \textbf{$(N/k)\times$ variance reduction}—and guarantee zero drift in the $(N - k)$-dimensional orthogonal complement (preventing catastrophic forgetting of base knowledge in $W_0$).
+\begin{theorem}[Explicit $k \le N$ Subspace Perturbation Bound \& Pullback Trust Region]
+% [STATUS: IN_PROGRESS]
+Let $V \in \mathbb{R}^{N \times k}$ satisfy $V^\top V = I_k$ with explicit dimension bound $k \le N$. Under isotropic Gaussian perturbation $\xi \sim \mathcal{N}(0, \sigma^2 I)$ (stochastic zeroth-order estimation or clipped differential-privacy noise), projected subspace updates satisfy $\mathbb{E}\|V \xi_k\|_2^2 = k\sigma^2 \le N\sigma^2 = \mathbb{E}\|\xi_N\|_2^2$ with zero perturbation in $\mathrm{Im}(V)^{\perp}$, and trust-region step $\|v\|_{g_Z(z_0)} \le \rho$ bounds probe-measured first-order behavioral shift by $\rho$.
 \end{theorem}
 
-\begin{theorem}[Zero-Data Behavioral Synthesis via Probe-Signature Matching]
-% [STATUS: IN_PROGRESS — 1 sorry]
-Combine Milestone 1 (bi-Lipschitz probe frame constant $\gamma > 0$ on $M = O(k)$ probes) with a decoder $D(z)$ realizing behaviors in $\Phi(Z)$. Minimizing unlabeled probe discrepancy $\mathcal{L}_{\mathrm{probe}}(z) = \|S_{\mathcal{P}}(\mathrm{Realize}_{\mathcal{B}}(D(z))) - s^*\|_2^2$ to tolerance $\mathcal{L}_{\mathrm{probe}}(\hat{z}) \le \eta^2$ guarantees global functional accuracy $\sup_{x \in X} |\mathrm{Realize}_{\mathcal{B}}(D(\hat{z}))(x) - f^*(x)| \le (C_{\Phi}/\gamma)\,\eta$ using \textbf{zero labeled task examples}.
-\end{theorem}
-
-\begin{proposition}[Sharpness Counterexample: Incompressible Full-Rank Weight Entropy]
-% [STATUS: IN_PROGRESS — 1 sorry]
-If Postulate P4 is dropped so target weights vary independently with unit variance across all $N$ orthogonal parameter directions ($K = N$), any linear or Lipschitz bottleneck factorizing through dimension $K' < N$ incurs worst-case $\ell_2$ reconstruction error bounded below by $\Omega(\sqrt{N - K'}/N)$ (or $\ge 1$ on unit ball), proving low-rank behavioral delta structure is necessary for $o(N)$-parameter decoding.
+\begin{proposition}[Versioned Living Codebook Falsifier \& Full-Rank Sharpness]
+% [STATUS: SPEC_STAGED]
+\textbf{(a) Living vs.\ Static Codebook Gate:} Versioned promotion $Z^{(t)} \to Z^{(t+1)}$ of development-verified residual skills (with lineage, retention checks, and rollback) earns a compounding-capability claim if and only if it strictly beats a static codebook of equal final capacity, equal data, and equal total charged cost on untouched depth-$(d+1)$ task families.\\
+\textbf{(b) Full-Rank Entropy Sharpness:} When target edits span all $N$ orthogonal weight directions uniformly ($K = N$), any rank-$K' < N$ bottleneck incurs $\Omega(1)$ worst-case approximation loss, retiring $o(N)$ basis compression.
 \end{proposition}
 
 \end{document}

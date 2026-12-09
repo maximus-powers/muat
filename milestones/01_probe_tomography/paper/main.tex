@@ -12,8 +12,8 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \title{\textbf{Milestone Paper 1 (Working Blueprint):}\\
-How Many Queries Pin Down a Mind?\\
-Cross-Architecture Behavioral Quotients and the Probe Limit Law}
+Organizing Models by Behavior: Bi-Lipschitz Probe Geometry,\\
+the Fiber-Radius Law, and Label-Free Internal Seismology}
 \author{Maximus Powers \quad (\texttt{milestones/01\_probe\_tomography})}
 \date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{ProbeTomography.lean}}
 
@@ -22,73 +22,68 @@ Cross-Architecture Behavioral Quotients and the Probe Limit Law}
 
 \begin{abstract}
 % [STATUS: BLUEPRINT]
-If probing a neural network required one query per parameter, fingerprinting or translating a $70$-billion-parameter language model would require $70$ billion forward passes, rendering behavioral weight-space learning impossible. We formalize \emph{Behavioral Tomography} across arbitrary parameterized neural architectures. First, we prove that fixed unlabeled probe operators factor strictly through the cross-architecture functional equivalence quotient, eliminating all internal wire-permutation and basis-scaling symmetries without input-side weight sorting. Second, we prove both halves of the \textbf{Probe Limit Law}: any $k$-dimensional behavioral family provably suffers collisions whenever the scalar probe budget satisfies $M < k$, whereas on $L$-Lipschitz $k$-dimensional behavioral submanifolds, a poised probe bank of size $M = O(k)$ uniquely and bi-Lipschitzly identifies the realized function \emph{completely independently of the raw parameter count $|\Theta|$}. Finally, we prove machine-checked sharpness: dropping the smoothness postulate allows finite-support ``needle'' perturbations (the deterministic core of Goldwasser et al., 2022) that remain invisible to every finite probe bank of size $M$.
+Before neural networks can be interpreted or surgically modified through a latent space $Z$, coordinates in $Z$ must faithfully track \emph{behavior} rather than raw weight tensors. We formalize \emph{Behavioral Tomography} across arbitrary source and target substrates. First, we prove the universal \textbf{Minimax Fiber-Radius Law}: for any possibly adaptive observation transcript $s$ with compatible source fiber $H(s)$ and requested behavioral edit $T_a$, the best achievable native error satisfies $\inf_{w \in \Theta_B}\sup_{f \in H(s)} d_{\mathrm{beh}}(R_B(w), T_a(f)) \ge \tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$, cleanly separating missing observations from target-capacity limits. Second, on explicit continuous behavioral families, a small poised bank of $M = O(k)$ unlabeled probes induces an exact or bi-Lipschitz behavioral metric completely independent of ambient parameter count $|\Theta|$. Third, to enable \emph{label-free interpretability} beyond human checklists, we prove a strict three-level internal observation ladder ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1 \subsetneq \mathrm{Obs}_2$) separating globally I/O-identical networks with distinct internal mechanisms—invariant under neuron permutations, positive rescalings, and positive collinear width splits—paired with greedy pair-separation probe coverage and sparse-delta symmetry breaking against static Gaussian rotation ambiguity.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
-Think of two neural networks with completely different bodies—say a $5\times 8$ GELU network ($345$ weights) and a $3\times 16$ ReLU network ($657$ weights), or `Qwen` and `Llama`. Their raw weight vectors cannot even be subtracted because they live in different spaces, and shuffling hidden wires scrambles the numbers while computing the exact same mind.
-
-Fixed probes act like \textbf{X-ray beams shone through a black box}:
+Two neural networks can compute the exact same behavior with completely different wire orderings or layer widths—or compute opposite behaviors while sitting close in Euclidean weight distance. Organizing a latent space $Z$ by behavior requires three layers of tomography:
 \begin{itemize}
-    \item \textbf{Why probes ignore body shape:} Probes only read input-output (or invariant projected spectrum) responses, automatically gluing every wire-shuffled twin and every different architecture that implements the same function into \emph{one} coordinate.
-    \item \textbf{Why $256$ is not magic:} The number of probes $M$ needed to pin down a model scales with the \emph{degrees of freedom $k$ in how behaviors vary across the family}, never with the millions or billions of wires $|\Theta|$ inside the body.
-    \item \textbf{Why 1st-order correlation probes failed historically:} Linear input-activation correlations $\mathrm{Cov}(a, x_i)$ project functions onto degree-$1$ polynomials, which vanish identically on even/symmetric rules like parity, palindrome, or majority. Full poised probe evaluations eliminate this blindspot.
+    \item \textbf{Behavioral Distance Without Labels:} Fixed unlabeled probes measure how a model responds, gluing wire-permuted and cross-architecture twins to the same coordinate $z \in Z$ at query cost $M = O(k)$ rather than $|\Theta|$.
+    \item \textbf{Why Internal ``Seismology'' Sees What Black-Box I/O Misses:} Just as surface gravity cannot reveal Earth's core (Gauss's theorem), two networks can share identical global input-output functions while relying on brittle vs.\ redundant internal circuits. Measuring gauge-invariant single-unit ($\mathrm{Obs}_1$) and pairwise-knockout ($\mathrm{Obs}_2$) causal attributions exposes unnamed internal circuits without neuron alignment.
+    \item \textbf{Certified Abstention When Probes Cannot Tell:} Whenever two admissible models share transcript $s$ yet require edits $d$ apart, \emph{no} decoder training can beat $d/2$—yielding an immediate certified regression and abstention test.
 \end{itemize}
 
-\section{Mathematical Definitions (Axioms A1--A2 \& Postulate P1)}
+\section{Definitions \& Observation Hierarchy (Axioms A1--A2 \& Postulate P1)}
 
-\begin{axiomdef}[A1: Parameterized Architecture \& Gauge Symmetry Group]
+\begin{axiomdef}[A1: Generic Realization \& Gauge Equivalence]
 % [STATUS: DEFINED_IN_LEAN]
-An architecture $\mathcal{A} = (\Theta_{\mathcal{A}}, G_{\mathcal{A}}, \mathrm{Realize}_{\mathcal{A}})$ consists of a parameter space $\Theta_{\mathcal{A}}$, a symmetry group $G_{\mathcal{A}}$ acting on $\Theta_{\mathcal{A}}$, and a realization map $\mathrm{Realize}_{\mathcal{A}} : \Theta_{\mathcal{A}} \to (X \to Y)$ satisfying exact functional invariance:
-\[
-\forall g \in G_{\mathcal{A}},\ \forall w \in \Theta_{\mathcal{A}},\quad \mathrm{Realize}_{\mathcal{A}}(g \cdot w) = \mathrm{Realize}_{\mathcal{A}}(w).
-\]
+A realization system $\mathcal{B} = (\Theta_{\mathcal{B}}, G_{\mathcal{B}}, R_{\mathcal{B}})$ maps parameters $w \in \Theta_{\mathcal{B}}$ (continuous weights, quantized lattices, or symbolic programs) into behavior space $(X \to Y, d_{\mathrm{beh}})$ such that $\forall g \in G_{\mathcal{B}},\ R_{\mathcal{B}}(g \cdot w) = R_{\mathcal{B}}(w)$.
 \end{axiomdef}
 
-\begin{axiomdef}[A2: Fixed Unlabeled Probe Operator]
-% [STATUS: DEFINED_IN_LEAN]
-Given $M$ unlabeled probe inputs $\mathcal{P} = (p_1, \dots, p_M) \in X^M$ and a scalar observable $\phi : Y \to \mathbb{R}$ (such as pre-sigmoid logit or sequence log-probability contrast), the probe signature map $S_{\mathcal{P}} : \Theta_{\mathcal{A}} \to \mathbb{R}^M$ is
-\[
-S_{\mathcal{P}}(w) = \bigl(\phi(\mathrm{Realize}_{\mathcal{A}}(w)(p_1)), \dots, \phi(\mathrm{Realize}_{\mathcal{A}}(w)(p_M))\bigr).
-\]
+\begin{axiomdef}[A2: Three-Level Gauge-Invariant Observation Ladder]
+% [STATUS: SPEC_STAGED]
+Over probe bank $\mathcal{P} = (p_1, \dots, p_M) \in X^M$, define nested transcripts:
+\begin{enumerate}
+    \item $\mathrm{Obs}_{\mathrm{IO}}(w) = (R(w)(p_j))_{j=1}^M$ (black-box outputs);
+    \item $\mathrm{Obs}_1(w)$ adds unordered single-unit causal knockout profiles $\{\Delta_i(p_j)\}_{i=1}^d$ and the algebraic width-cloning-invariant attribution pairing $\operatorname{evalAttr}(w, \phi) = \sum_{i=1}^d \|c_i\|_1\,\phi(c_i / \|c_i\|_1)$;
+    \item $\mathrm{Obs}_2(w)$ adds budgeted unordered pairwise-knockout interaction residuals $\{\Delta_{\{i,r\}}(p_j)\}_{i < r}$.
+\end{enumerate}
 \end{axiomdef}
 
-\begin{postulate}[P1: Smooth $k$-Dimensional Behavioral Submanifold]
+\begin{postulate}[P1: Bi-Lipschitz Behavioral Chart \& Pair-Separation Coverage]
 % [STATUS: HYPOTHESIS_LOCKED]
-The realized behaviors of the model family lie in the image of a bi-Lipschitz chart $\Phi : B \to C(X, \mathbb{R})$ over a compact convex domain $B \subset \mathbb{R}^k$ of intrinsic behavioral dimension $k$, where every $f \in \Phi(B)$ is $L$-Lipschitz on $(X, d_X)$.
+Source behaviors vary over an $L$-Lipschitz family $\mathcal{F}$ parameterized by behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}} \subset \mathbb{R}^k$, and unlabeled probes $\mathcal{P}$ are selected on calibration subjects by greedy pair-separation coverage above noise floor $\eta$.
 \end{postulate}
 
-\section{Main Theorems Being Proven in \texttt{ProbeTomography.lean}}
+\section{Main Theorems Targeted in \texttt{ProbeTomography.lean}}
 
-\begin{lemma}[Cross-Architecture Gauge Quotient Factorization]
-% [STATUS: IN_PROGRESS — 1 sorry]
-For any two architectures $\mathcal{A}, \mathcal{B}$ and any probe bank $\mathcal{P} \in X^M$, $S_{\mathcal{P}}$ is invariant under $G_{\mathcal{A}}$ and $G_{\mathcal{B}}$ and descends uniquely to the universal behavioral quotient: if $\mathrm{Realize}_{\mathcal{A}}(w_1) = \mathrm{Realize}_{\mathcal{B}}(w_2)$, then $S_{\mathcal{P}}(w_1) = S_{\mathcal{P}}(w_2)$ even when $\dim(\Theta_{\mathcal{A}}) \neq \dim(\Theta_{\mathcal{B}})$.
-\end{lemma}
-
-\begin{theorem}[Probe Limit Law — Part I: Hard Dimension Lower Bound]
-% [STATUS: IN_PROGRESS — 1 sorry]
-Let $\mathcal{F}_k = \{f_c = \sum_{j=1}^k c_j \psi_j : c \in \mathbb{R}^k\}$ be any $k$-dimensional linear behavioral family. For \emph{every} probe bank $\mathcal{P}$ of size $M < k$, there exist distinct behaviors $f_{c_1} \neq f_{c_2}$ in $\mathcal{F}_k$ that collide on the exact same probe signature: $S_{\mathcal{P}}(f_{c_1}) = S_{\mathcal{P}}(f_{c_2})$.
+\begin{theorem}[Minimax Fiber-Radius Lower Bound]
+% [STATUS: SPEC_STAGED]
+For any observation protocol $\mathrm{Obs}$ producing transcript $s$, compatible source set $H(s) = \{f \in \mathcal{F} : \mathrm{Obs}(f) \sim_{\eta} s\}$, target transformation $T_a$, and target realization $R_B : \Theta_B \to \mathcal{G}$,
+\[
+\inf_{w \in \Theta_B} \sup_{f \in H(s)} d_{\mathrm{beh}}\bigl(R_B(w), T_a(f)\bigr) \;\ge\; \frac{1}{2}\operatorname{diam}\bigl(T_a(H(s))\bigr).
+\]
+In particular, when $M < k$ on a $k$-dimensional linear family, $\ker(\mathrm{Obs}_{\mathrm{IO}}) \neq \{0\}$ forces $H(s)$ collisions.
 \end{theorem}
 
-\begin{theorem}[Probe Limit Law — Part II: Parameter-Count-Independent Sufficiency]
-% [STATUS: IN_PROGRESS — 1 sorry]
-Suppose Postulate P1 holds on a $k$-dimensional behavioral family with chart separation $\alpha > 0$ and secant-poised probe bank $\mathcal{P}$ of size $M \ge k$ satisfying lower frame bound $\gamma \|c_1 - c_2\|_2 \le \|S_{\mathcal{P}}(f_{c_1}) - S_{\mathcal{P}}(f_{c_2})\|_2$. Then:
+\begin{theorem}[Exact \& Bi-Lipschitz Behavioral Geometry on Named Witnesses]
+% [STATUS: IN_PROGRESS]
+On the two-ray shared-weight witness $D_1 \cup D_2$, two unlabeled endpoint probes $(1,0),(0,1)$ satisfy exact isometric behavioral geometry $\|F_z - F_{z'}\|_{\infty} = \|z - z'\|_{\infty}$. On the interacting bilinear witness $F_{u,v}(X,t)$, two unlabeled probes $(E_{21},0),(E_{12},0)$ satisfy $\|z - z'\|_{\infty} \le \|F_z - F_{z'}\|_{\infty} \le 4\|z - z'\|_{\infty}$ with uniform probe-noise stability $\le 4\eta$, independent of source representation size.
+\end{theorem}
+
+\begin{theorem}[Strict Three-Level Internal Seismology Separation]
+% [STATUS: SPEC_STAGED]
+Adding internal observations monotonically shrinks compatible fibers ($H_2(s) \subseteq H_1(s) \subseteq H_{\mathrm{IO}}(s)$), with strict intervention-predictive separations:
 \begin{enumerate}
-    \item $S_{\mathcal{P}}$ is injective on the entire behavioral family and admits a $(1/\gamma)$-Lipschitz inverse on its image;
-    \item Uniform functional error across $X$ is bounded by $\sup_{x \in X} |f_1(x) - f_2(x)| \le \frac{C_{\Phi}}{\gamma} \|S_{\mathcal{P}}(f_1) - S_{\mathcal{P}}(f_2)\|_2$, where $M$ and $C_{\Phi}/\gamma$ depend \textbf{zero} on parameter dimension $|\Theta_{\mathcal{A}}|$.
+    \item \textbf{$\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1$:} Two-unit ReLU networks $\tfrac{1}{2}r(x)+\tfrac{1}{2}r(x)$ and $\tfrac{1}{4}r(x)+\tfrac{3}{4}r(x)$ compute $r(x)$ identically on all of $\mathbb{R}$, yet their $S_2 \ltimes \mathbb{R}_{>0}^2$-invariant single-unit knockout squared sums at $x=1$ are $\tfrac{1}{2}$ vs.\ $\tfrac{5}{8}$ (forcing $\ge \tfrac{1}{8}$ max-ablation prediction error for any I/O-only method).
+    \item \textbf{$\mathrm{Obs}_1 \subsetneq \mathrm{Obs}_2$:} Across three active channels $(r(x),r(x),r(x))$, $\max(h_1,h_2)$ and $\max(h_1,h_2,h_3)$ have identical global I/O ($1=1$ at $x=1$) \emph{and} identical single-unit knockouts $(0,0,0)$, yet double knockouts strictly separate them ($\{1,0,0\}$ vs.\ $\{0,0,0\}$).
 \end{enumerate}
 \end{theorem}
 
-\begin{proposition}[Sharpness Counterexample \& Non-Vacuity Witness]
-% [STATUS: IN_PROGRESS — 1 sorry]
-\textbf{(a) Sharpness of P1 (Goldwasser Boundary):} Without Postulate P1 (unbounded Lipschitz constant), for \emph{any} finite probe bank $\mathcal{P} = \{p_1, \dots, p_M\}$ on an infinite or size-$\ge (M+1)$ input space $X$, there exists a ``spike/backdoor'' network $w_{\mathrm{bad}}$ agreeing identically with the clean network $w_0$ on all $M$ probes ($S_{\mathcal{P}}(w_{\mathrm{bad}}) = S_{\mathcal{P}}(w_0)$) while diverging by $\ge 1$ on $x^* \notin \mathcal{P}$.\\
-\textbf{(b) Non-Vacuity:} Explicit 2-layer ReLU networks of width $d \ge k$ satisfy A1, A2, and P1 simultaneously with explicit poised probes of size $M = k$.
+\begin{proposition}[Sharpness Limits: Off-Probe Point Triggers \& Static Rotation Ambiguity]
+% [STATUS: IN_PROGRESS]
+\textbf{(a) Off-Probe Limit:} Without Lipschitz regularity (Postulate P1), for any finite $M$-probe transcript there exist point-trigger perturbations agreeing on all $M$ queries while diverging by $1$ off-probe (Goldwasser et al., 2022).\\
+\textbf{(b) Static Variance Ambiguity:} Isotropic Gaussian static latent snapshots are invariant under $O(k)$ orthogonal rotations (Locatello et al., 2019), requiring sparse update deltas or held-out interventional decoding tests to orient individual behavioral axes.
 \end{proposition}
-
-\section{Relation to Existing Literature}
-\begin{itemize}
-    \item \textbf{Builds on:} Chen \& Chen (1995) and DeepONet (Lu et al., 2021), tightening existential sensor approximation into quantitative parameter-independent $M \asymp k$ identifiability modulo neural weight-space gauge groups.
-    \item \textbf{Respects Boundary:} Goldwasser, Kim, Vaikuntanathan \& Zamir (FOCS 2022), whose cryptographic backdoor construction proves why Postulate P1 (smooth/distributional variation) is strictly required.
-\end{itemize}
 
 \end{document}

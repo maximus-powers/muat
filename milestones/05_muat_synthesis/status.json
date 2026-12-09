@@ -2,16 +2,17 @@
   "id": "05_muat_synthesis",
   "number": 5,
   "short_title": "Flagship Meta Universal Approximation Theorem",
-  "paper_title": "The Meta Universal Approximation Theorem: Cross-Architecture Behavioral Coordinates and Leveraged Native Weight Synthesis",
+  "reviewed_contract": "../ROADMAP.md",
+  "paper_title": "The Meta Universal Approximation Theorem: Organizing Latent Spaces by Behavior for Certified Interpretation and Native Weight Decoding",
   "status": "blueprint_ready",
   "progress_pct": 15,
   "lean_file": "lean/MuatSynthesis.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 3,
-  "axioms_used": ["A1: Gauge & Architecture Symmetry", "A2: Fixed Unlabeled Probe Operator", "A3: Contractible Box Grid Z"],
-  "postulates_used": ["P1: Smooth k-Dim Behaviors", "P2: Anchor-Separated Chamber", "P3: Fixed-Body Capacity & Causal Axes", "P4: Rank-K Weight-Delta Subspace"],
-  "prior_support": ["Unifies Milestones 1–4 (ProbeTomography + SymmetryCollapse + AdditiveSuperposition + ComputeLeverage)"],
-  "prior_guardrail": "Leave-One-Postulate-Out Sharpness Table: Dropping any single postulate P1, P2, P3, or P4 admits a machine-verified counterexample.",
+  "axioms_used": ["A1: Architecture & Gauge Equivalence", "A2: Tiered Probe Protocol", "A3: Admissible Behavioral Chart Z_adm"],
+  "postulates_used": ["P1–P4 Discharged Constructively on Witness 1 & Witness 2 (No Assumed Section / No Assumed h_tri)"],
+  "prior_support": ["Unifies Milestones 1–4 with Explicit ReLU Spline, Probe Noise, and Finite-Precision Constants"],
+  "prior_guardrail": "Must discharge both nonlinear single-subject witness families in the same checked build without assuming h_tri or an abstract decoder section, paired with ±uvX_22 axis-only non-identifiability (OBS-003).",
   "ryan_xu_gates": {
     "speedup_harness_ready": false,
     "by_hand_forensics_done": false,
@@ -20,11 +21,11 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["orch-carbon-0", "referee-neon-1"],
+  "assigned_agents": ["orch-carbon-0", "referee-neon-1", "referee-astra-independent"],
   "checklist": [
     {"item": "Draft flagship synthesis LaTeX blueprint & Lean 4 module importing Milestones 1–4", "done": true},
-    {"item": "Prove Master Theorem 5.1 (MUAT: ∀ ε > 0, E_P : Θ_A → Z + T_Z : Z → Z + Subspace-Compiled D_B : Z → Θ_B approximates any continuous behavioral operator across architectures) — 0 sorry", "done": false},
-    {"item": "Prove Master Corollary 5.2 (4-Way Leave-One-Postulate-Out Necessity & Sharpness Theorem combining Counterexamples 1.4, 2.3, 3.4, 4.4) — 0 sorry", "done": false},
-    {"item": "Compile End-to-End Multi-Architecture Concrete Witness (`#print axioms` audit clean across entire Lake graph)", "done": false}
+    {"item": "Prove End-to-End Single-Subject Observation → Edit → Native Realization Bound (deriving triangle, ReLU spline 1/(8m²), and probe noise 4η constants without assuming h_tri) — 0 sorry", "done": false},
+    {"item": "Discharge Master Theorem simultaneously on Witness 1 (Two-Ray Shared Graph) and Witness 2 (Bilinear Width-2 S_2 ReLU Family) — 0 sorry", "done": false},
+    {"item": "Prove Necessity & Boundary Bundle (Fiber-Radius Lower Bound, d=3 Pairwise Failure, ±uvX_22 Axis-Only Non-Identifiability, Discrete Target Floor) + clean #print axioms audit", "done": false}
   ]
 }

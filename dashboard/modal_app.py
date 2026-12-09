@@ -1,9 +1,9 @@
-"""MUAT Mission Control & Interactive Theorem Academy — Serverless Modal Web App.
+"""MUAT Mission Control & Theorem Academy — Serverless Modal Web App.
 
-Runs 100% off-Pi on Modal (scales to zero when idle, wakes in <1s, zero compute on agents.zeno).
-Reads live milestone progress, active Carbon/Neon/Hydrogen agent telemetry, Lean 4 proofs,
-and in-progress LaTeX paper scratchpads from Modal Volume `muat-mission-control`, and compiles
-live PDFs on demand via `pdflatex`.
+Runs 100% off-Pi on Modal (scales to zero when idle, zero compute on
+agents.zeno). Reads live milestone progress, Carbon/Astra/Neon/Hydrogen
+telemetry, roadmap contracts, Lean 4 proofs, and LaTeX outlines from Modal
+Volume `muat-mission-control`, and compiles PDFs on demand via `pdflatex`.
 """
 from __future__ import annotations
 
@@ -37,6 +37,38 @@ image = (
 
 app = modal.App(APP_NAME, image=image)
 
+DOC_FILES: dict[str, tuple[str, str]] = {
+    "handoff": ("Cold-Start Account Handoff Packet", "HANDOFF.md"),
+    "roadmap": ("Master Roadmap & Robustness Locks", "ROADMAP.md"),
+    "witness_contracts": (
+        "Single-Subject Witness Contracts",
+        "WITNESS_CONTRACTS.md",
+    ),
+    "model_zoos": ("Model-Zoo Ladder (Zoo-0..3)", "MODEL_ZOOS.md"),
+    "scale_extrapolation": (
+        "Larger-Than-Training Decoding (H0)",
+        "SCALE_EXTRAPOLATION.md",
+    ),
+    "application_gates": (
+        "Application & Big-Lab Horizon Gates (H0..H5)",
+        "APPLICATION_GATES.md",
+    ),
+    "obstructions": ("Obstruction & Counterexample Ledger", "OBSTRUCTIONS.md"),
+    "candidates": ("Incubation & Dormant Horizons", "CANDIDATES.md"),
+    "orchestration": (
+        "Faraday-Maxwell & Astra Sounding-Board Protocol",
+        "ORCHESTRATION.md",
+    ),
+}
+
+DEFAULT_RESUME_PROMPT = (
+    "Read milestones/HANDOFF.md, milestones/QUEUE.json, "
+    "milestones/ORCHESTRATION.md, and the tail of milestones/ledger.jsonl. "
+    "Check git status and active branch, verify all gates, and execute the "
+    "next ready task per ORCHESTRATION.md—ending with an atomic "
+    "HANDOFF/QUEUE/ledger commit, git push, and dashboard/sync.sh."
+)
+
 
 def _read_json(path: Path, default: Any = None) -> Any:
     if not path.exists():
@@ -50,8 +82,36 @@ def _read_text(path: Path, default: str = "") -> str:
     return path.read_text(encoding="utf-8")
 
 
+def _read_jsonl(path: Path) -> list[dict[str, Any]]:
+    if not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return rows
+
+
+def _extract_resume_prompt(handoff_md: str) -> str:
+    match = re.search(r"```text\s+([\s\S]*?)```", handoff_md)
+    if match:
+        return match.group(1).strip()
+    return DEFAULT_RESUME_PROMPT
+
+
 def _safe_milestone_dir(base: Path, milestone_id: str) -> Path:
-    if not milestone_id or "/" in milestone_id or "\\" in milestone_id or ".." in milestone_id:
+    invalid = (
+        not milestone_id
+        or "/" in milestone_id
+        or "\\" in milestone_id
+        or ".." in milestone_id
+    )
+    if invalid:
         raise ValueError("Invalid milestone id")
     target = (base / milestone_id).resolve()
     if target.parent != base.resolve() or not target.exists():
@@ -77,6 +137,8 @@ def web():
 
     @api.get("/", response_class=HTMLResponse)
     @api.get("/overview", response_class=HTMLResponse)
+    @api.get("/contracts", response_class=HTMLResponse)
+    @api.get("/contracts/{slug}", response_class=HTMLResponse)
     @api.get("/papers", response_class=HTMLResponse)
     @api.get("/papers/{slug}", response_class=HTMLResponse)
     @api.get("/learn", response_class=HTMLResponse)
@@ -92,6 +154,7 @@ def web():
         return {
             "ok": True,
             "milestones_synced": (milestones_root / "project_state.json").exists(),
+            "roadmap_synced": (milestones_root / "ROADMAP.md").exists(),
         }
 
     @api.get("/api/state")
@@ -107,7 +170,6 @@ def web():
             lean_rel = mstatus.get("lean_file")
             if lean_rel and (mdir / lean_rel).exists():
                 lean_src = _read_text(mdir / lean_rel)
-                # Strip Lean block comments `/- ... -/` and line comments `-- ...`
                 unblocked = re.sub(r"/-.*?-/", "", lean_src, flags=re.DOTALL)
                 code_lines = [ln.split("--")[0] for ln in unblocked.splitlines()]
                 code_no_comments = "\n".join(code_lines)
@@ -118,10 +180,52 @@ def web():
 
         if "hud" in state:
             state["hud"]["total_lean_sorrys"] = total_sorrys
+
+        docs_payload: dict[str, dict[str, str]] = {}
+        for slug, (title, fname) in DOC_FILES.items():
+            docs_payload[slug] = {
+                "slug": slug,
+                "title": title,
+                "filename": fname,
+                "content": _read_text(milestones_root / fname),
+            }
+
         return {
             "project": state,
             "milestones": milestones,
             "orchestration_md": _read_text(milestones_root / "ORCHESTRATION.md"),
+            "docs": docs_payload,
+        }
+
+    @api.get("/api/ops")
+    def get_ops() -> dict[str, Any]:
+        vol.reload()
+        handoff_md = _read_text(milestones_root / "HANDOFF.md")
+        queue = _read_json(milestones_root / "QUEUE.json", default={"tasks": []})
+        ledger = _read_jsonl(milestones_root / "ledger.jsonl")
+        total_usd = round(
+            sum(float(r.get("modal_usd", 0.0) or 0.0) for r in ledger), 4
+        )
+        sealed_looks = max(
+            (int(r.get("sealed_split_looks", 0) or 0) for r in ledger),
+            default=0,
+        )
+        docs_payload: dict[str, dict[str, str]] = {}
+        for slug, (title, fname) in DOC_FILES.items():
+            docs_payload[slug] = {
+                "slug": slug,
+                "title": title,
+                "filename": fname,
+                "content": _read_text(milestones_root / fname),
+            }
+        return {
+            "handoff_md": handoff_md,
+            "cold_start_prompt": _extract_resume_prompt(handoff_md),
+            "queue": queue,
+            "ledger": ledger,
+            "total_modal_usd": total_usd,
+            "sealed_split_looks": sealed_looks,
+            "docs": docs_payload,
         }
 
     @api.get("/api/milestone/{milestone_id}")
@@ -133,8 +237,10 @@ def web():
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
         status = _read_json(mdir / "status.json", default={"id": milestone_id})
-        paper_tex = _read_text(mdir / status["paper_file"]) if status.get("paper_file") else ""
-        lean_code = _read_text(mdir / status["lean_file"]) if status.get("lean_file") else ""
+        paper_rel = status.get("paper_file")
+        lean_rel = status.get("lean_file")
+        paper_tex = _read_text(mdir / paper_rel) if paper_rel else ""
+        lean_code = _read_text(mdir / lean_rel) if lean_rel else ""
         falsifier_md = _read_text(mdir / "falsifiers" / "README.md")
         readme_md = _read_text(mdir / "README.md")
 
@@ -143,7 +249,9 @@ def web():
         if fdir.exists():
             for fp in sorted(fdir.iterdir()):
                 if fp.is_file() and fp.stat().st_size < 200_000:
-                    falsifier_files.append({"name": fp.name, "content": _read_text(fp)})
+                    falsifier_files.append(
+                        {"name": fp.name, "content": _read_text(fp)}
+                    )
 
         return {
             "status": status,
@@ -165,7 +273,10 @@ def web():
         status = _read_json(mdir / "status.json", default={})
         paper_rel = status.get("paper_file")
         if not paper_rel or not (mdir / paper_rel).exists():
-            raise HTTPException(status_code=404, detail="No LaTeX paper file for this milestone")
+            raise HTTPException(
+                status_code=404,
+                detail="No LaTeX paper file for this milestone",
+            )
 
         paper_dir = (mdir / paper_rel).parent
         tex_name = (mdir / paper_rel).name
@@ -180,20 +291,33 @@ def web():
                 tex_name,
             ]
             proc = subprocess.run(
-                cmd, cwd=work, capture_output=True, text=True, timeout=30, check=False
+                cmd,
+                cwd=work,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
             )
             if proc.returncode != 0:
+                err_tail = f"{proc.stdout[-2000:]}\n{proc.stderr[-1000:]}"
                 raise HTTPException(
                     status_code=500,
-                    detail=f"LaTeX compile failed:\n{proc.stdout[-2000:]}\n{proc.stderr[-1000:]}",
+                    detail=f"LaTeX compile failed:\n{err_tail}",
                 )
-            # Second pass for cross-references
             subprocess.run(
-                cmd, cwd=work, capture_output=True, text=True, timeout=30, check=False
+                cmd,
+                cwd=work,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
             )
             pdf_file = work / tex_name.replace(".tex", ".pdf")
             if not pdf_file.exists():
-                raise HTTPException(status_code=500, detail="PDF output missing after pdflatex")
+                raise HTTPException(
+                    status_code=500,
+                    detail="PDF output missing after pdflatex",
+                )
             pdf_bytes = pdf_file.read_bytes()
 
         return Response(

@@ -1,6 +1,6 @@
 # Can MUAT decode a model larger than every model it trained on?
 
-**Yes for emitting weights. We also have an explicit family where increasing width improves behavior. Whether a trained decoder learns a useful size rule, acquires a new capability or saves total compute is open.** This is a separate research question. The [core roadmap](ROADMAP.md) keeps each target graph fixed within each single-subject editing test. Here we vary the graph across tests while still emitting one native checkpoint per target.
+**Yes for emitting weights. We also have an explicit family where increasing width improves behavior. Whether a trained decoder learns a useful size rule, acquires a new capability or saves total compute is open.** Importantly, larger target size is **never an end in itself**: because any fixed parameter budget has a finite capacity ceiling before circuits interfere, decoding onto a larger target canvas (`H0`) serves strictly as the **capacity vehicle** for storing newly refined and verifier-discovered behavioral circuits (`M4` / `H2`) once a smaller body saturates, and is judged by **intelligence/capability gain per total cost** rather than parameter count ([inbox note](inbox_ideas.md)). This is a separate research question from the [core roadmap](ROADMAP.md), which keeps each target graph fixed within each single-subject editing test.
 
 ## An exact width witness
 

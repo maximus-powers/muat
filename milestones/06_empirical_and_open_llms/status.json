@@ -1,17 +1,18 @@
 {
   "id": "06_empirical_and_open_llms",
   "number": 6,
-  "short_title": "Frontier Empirical Suite & Open-LLM Release",
-  "paper_title": "Empirical Demonstrations, 14-Day Live X Speedrun & Pareto-Breaking Open-Weight LLM Family",
+  "short_title": "Model-Zoo Ladder (Zoo-0..3) & Open-Model Observatory",
+  "reviewed_contract": "../MODEL_ZOOS.md",
+  "paper_title": "Empirical Validation Across the Model-Zoo Ladder: Label-Free Circuit Discovery, Surgical Native Behavioral Editing, and Open-Weight Observatory",
   "status": "gated_on_pure_math",
   "progress_pct": 10,
   "lean_file": null,
   "paper_file": null,
   "sorry_count": 0,
-  "axioms_used": ["Locked behind 0-sorry completion of Milestones 01–05"],
-  "postulates_used": ["Empirically measures P1–P4 constants on real MLPs, Transformers, and Open LLMs"],
-  "prior_support": ["Initial 5-pillar small-scale proof already passing on Modal (commit 94fedab)"],
-  "prior_guardrail": "Strictly gated: zero expensive GPU LLM sweeps until Pure Math Milestones 01–05 hit 0 sorry and pass Adversarial Referee interrogation.",
+  "axioms_used": ["Gated behind scoped M1–M5 Lean verification + independent blind statement review"],
+  "postulates_used": ["Tests behavioral geometry, label-free discovery, and surgical decoding across Zoo-0 → Zoo-3 against SAEs, RepEng, I/O-only, and direct tuning"],
+  "prior_support": ["646 existing pytest checks + 165-file evidence checksum verified on Modal; ≤$3/cycle dev diagnostic firewall"],
+  "prior_guardrail": "Strict lineage-grouped splits, provenance-unknown quarantine for wild HF models, full-weight fine-tune controls (not just BR·R^T A LoRA rotations), and 4-bank probe isolation.",
   "ryan_xu_gates": {
     "speedup_harness_ready": true,
     "by_hand_forensics_done": false,
@@ -20,12 +21,12 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": [],
+  "assigned_agents": ["referee-astra-independent"],
   "checklist": [
-    {"item": "Initial 5-pillar multi-arch + Latent Adam proof verified on Modal (94fedab)", "done": true},
-    {"item": "[GATE] Milestones 01–05 reach 0 sorry + clean #print axioms + Referee sign-off", "done": false},
-    {"item": "Controlled Ground-Truth Suite: Fixed-size unseen-pair baking (no width doubling) + Probe M curve + Theta raw-weight VAE baseline", "done": false},
-    {"item": "Open-LLM Behavioral Atlas & Betley-style Emergent Misalignment X-Ray across Qwen / Llama / Mistral / Gemma / DeepSeek on Modal GPUs", "done": false},
-    {"item": "Train Subspace-Compiled MUAT Decoder + Latent Adam Polish to cross Δ_PF < 0.00 & stage Open-Weight Release + 14-Day X Speedrun threads", "done": false}
+    {"item": "Existing repository regression suite (646 pytest + 165-file checksum manifest) verified on Modal", "done": true},
+    {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + Zoo-0 3-diagnostic reproduction", "done": false},
+    {"item": "Zoo-1 (Algorithmic Tiny Transformers + Clock/Pizza & Hydra/Brittle Twins + Control): blind axis discovery & zero-collateral native editing vs SAEs, RepEng, and direct tuning", "done": false},
+    {"item": "Zoo-2 (SmolLM2 / Qwen2.5 Controlled Full-Weight & Adapter Edits + Double-Blind Mystery-Axis Test Zoo-2B): blind quirk localization, surgical native decoding & Latent Adam optimization", "done": false},
+    {"item": "Zoo-3 (Sealed Multi-Family Public HF Checkpoints) + Public Behavioral Observatory & muat verify CLI (human approval gate before any public release)", "done": false}
   ]
 }

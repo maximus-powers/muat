@@ -1,8 +1,8 @@
 {
   "project_name": "MUAT — Meta Universal Approximation Theorem",
-  "phase": "Pure Math & Data Theory Formalization (Pre-Empirical Gate)",
-  "orchestrator_status": "AWAITING_ROADMAP_APPROVAL",
-  "updated_at": "2026-12-09T19:52:56Z",
+  "phase": "Behavior-First Roadmap & Robustness Locks Staged (Awaiting Final Astra Sign-Off & Kickoff)",
+  "orchestrator_status": "AWAITING_ASTRA_APPROVAL",
+  "updated_at": "2026-12-09T20:10:00Z",
   "hud": {
     "total_lean_sorrys": 18,
     "theorems_verified": 0,
@@ -10,32 +10,32 @@
     "witnesses_verified": 0,
     "witnesses_total": 5,
     "sharpness_counterexamples_verified": 0,
-    "sharpness_counterexamples_total": 4,
+    "sharpness_counterexamples_total": 6,
+    "obstructions_logged": 6,
+    "discovery_cap_usd_per_cycle": 3.0,
     "falsifier_latency_ms": null,
-    "lean_incremental_sec": null,
-    "pareto_frontier_gap_small_scale": 0.34,
-    "pareto_frontier_gap_target": -0.03
+    "lean_incremental_sec": null
   },
   "model_hierarchy": {
     "carbon": {
       "model_id": "gemini-4-carbon",
-      "role": "Master Orchestrator & Smart Last Line of Defense",
-      "description": "Owns global roadmap, dispatches waves, resolves deadlocks when Neon/Hydrogen fail twice on a lemma, and adjudicates Referee challenges."
-    },
-    "neon": {
-      "model_id": "gemini-4-neon",
-      "role": "Workhorse Formalizers, Adversarial Math Referee, Speedup Engineer & User's Live Math Prof",
-      "description": "Drafts LaTeX outlines, writes Lean 4 structures/proofs, builds Z3/SymPy falsifiers, runs anti-vacuity interrogations, and chats directly with Max."
-    },
-    "hydrogen": {
-      "model_id": "gemini-4-hydrogen",
-      "role": "Wide 10x Parallel Fan-Outs",
-      "description": "10x By-Hand Toy Network Algebra forensics, 10x Minimal-Prior Orthogonal Math formulations, and parallel Lean tactic searches."
+      "role": "Master Orchestrator & Theoretical Last Line of Defense",
+      "description": "Owns global behavior-first roadmap, stateless hub-and-spoke wave dispatch, crash-only Git/Modal state, and refuter escalation."
     },
     "astra": {
       "model_id": "gpt-6.2-astra",
-      "role": "Independent statement reviewer and baseline challenger",
-      "description": "Reads Lean types without their commentary, challenges the strongest comparator, and records review against a frozen claim and budget."
+      "role": "Cross-Family Statement Reviewer & Baseline Challenger",
+      "description": "Performs blind back-translation on comment-stripped Lean statement types, challenges strongest matched baselines, and audits frozen claims and cost ledgers."
+    },
+    "neon": {
+      "model_id": "gemini-4-neon",
+      "role": "Formalizers, Speedup/CI Engineer, High-Altitude Scout & Live Math Guide",
+      "description": "Maintains working LaTeX drafts and Lean proofs, <1s falsifiers, deterministic ci_verify.py, Curiosity/Candidate audits, and Max's live companion thread."
+    },
+    "hydrogen": {
+      "model_id": "gemini-4-hydrogen",
+      "role": "Wide Parallel Leaf Waves (≤6-Turn Cap)",
+      "description": "Exact closed-form small-network rational witnesses, counterexample replays, and bounded atomic Lean leaf proofs."
     }
   },
   "active_agents": [
@@ -46,8 +46,18 @@
       "model": "gemini-4-carbon",
       "status": "active",
       "milestone": "global",
-      "current_task": "Awaiting Max’s kickoff on milestones/ROADMAP.md. The first gates are the pinned Lean build, behavioral geometry and two single-subject edit contracts.",
-      "updated_at": "2026-12-09T19:24:03Z"
+      "current_task": "Integrated behavior-first roadmap, 8 structural robustness locks, Zoo-0..3 contracts, and H0..H5 firewall. Waiting on Astra final sign-off before kickoff.",
+      "updated_at": "2026-12-09T20:10:00Z"
+    },
+    {
+      "id": "referee-astra-independent",
+      "name": "Independent Statement & Baseline Reviewer",
+      "tier": "astra",
+      "model": "gpt-6.2-astra",
+      "status": "active",
+      "milestone": "global",
+      "current_task": "Reviewing the unified behavior-first roadmap + 8 robustness locks before Sprint 0 kickoff; queued for blind Spec/*.lean back-translation on M1–M3.",
+      "updated_at": "2026-12-09T20:10:00Z"
     },
     {
       "id": "prof-neon-companion",
@@ -56,58 +66,48 @@
       "model": "gemini-4-neon",
       "status": "ready",
       "milestone": "global",
-      "current_task": "Standing by in dedicated T3 Code thread to walk Max through theorems, answer intuition questions, and capture new research ideas.",
-      "updated_at": "2026-12-09T18:26:00Z"
+      "current_task": "Standing by in dedicated T3 Code thread to walk through behavior-organized Z geometry, witnesses, and proof steps in plain English.",
+      "updated_at": "2026-12-09T20:10:00Z"
     },
     {
       "id": "speed-neon-1",
-      "name": "Iteration Speedup Engineer",
+      "name": "Iteration Speedup & Zero-Trust CI Engineer",
       "tier": "neon",
       "model": "gemini-4-neon",
       "status": "queued",
       "milestone": "01_probe_tomography",
-      "current_task": "Queued for kickoff to reproduce the Lean build and measure feedback time on the first claims.",
-      "updated_at": "2026-12-09T19:24:03Z"
+      "current_task": "Queued for Sprint 0 kickoff: restore pinned SymmetryCollapse.lean build on cached Modal Mathlib volume, wire Spec/Proofs split, and enforce deterministic #print axioms CI.",
+      "updated_at": "2026-12-09T20:10:00Z"
     },
     {
       "id": "referee-neon-1",
-      "name": "Adversarial Math Referee (GUNC Gate)",
+      "name": "Lemma Decomposer & Falsifier Engineer",
       "tier": "neon",
       "model": "gemini-4-neon",
       "status": "queued",
       "milestone": "global",
-      "current_task": "Queued to interrogate every Lean theorem for smuggled assumptions, vacuous hypotheses, and hidden exponential constants.",
-      "updated_at": "2026-12-09T18:26:00Z"
+      "current_task": "Queued after kickoff: <1s pre-Lean red-team falsifiers on Witness 1/2, 3 kickoff diagnostics on Zoo-0, and sub-lemma decomposition.",
+      "updated_at": "2026-12-09T20:10:00Z"
     },
     {
       "id": "forensics-hydrogen-wave",
-      "name": "10x By-Hand Toy Network Algebra Wave",
+      "name": "Exact Rational Witness & Counterexample Wave",
       "tier": "hydrogen",
       "model": "gemini-4-hydrogen",
       "status": "queued",
       "milestone": "01_probe_tomography",
-      "current_task": "Queued after statement review for exact counterexamples and independent replays on the two named witness families.",
-      "updated_at": "2026-12-09T19:24:03Z"
+      "current_task": "Queued after blind statement review: atomic Lean proofs (≤6 turns/leaf) for Fiber-Radius bound, 3-level internal observation ladder, and single-subject edit witnesses.",
+      "updated_at": "2026-12-09T20:10:00Z"
     },
     {
       "id": "orthogonal-hydrogen-wave",
-      "name": "10x Minimal-Prior Orthogonal Math Wave",
+      "name": "Gauge & Functional-Pairing Algebra Wave",
       "tier": "hydrogen",
       "model": "gemini-4-hydrogen",
       "status": "queued",
       "milestone": "02_symmetry_collapse",
-      "current_task": "Queued for a specific open question after the first witnesses. Compare against the direct compiler and matched simple baselines.",
-      "updated_at": "2026-12-09T19:24:03Z"
-    },
-    {
-      "id": "referee-astra-independent",
-      "name": "Independent Statement and Baseline Reviewer",
-      "tier": "astra",
-      "model": "gpt-6.2-astra",
-      "status": "queued",
-      "milestone": "global",
-      "current_task": "Queued after kickoff to check Carbon's two witness statements and the fixed-size comparison. An independent Gemini reviewer checks any Astra-authored claim.",
-      "updated_at": "2026-12-09T19:52:56Z"
+      "current_task": "Queued after kickoff: replay d=3 pairwise-margin 3-cycle counterexample, S_d Voronoi assignment uniqueness, GL(d_head) bilinear invariance, and finite attribution pairing.",
+      "updated_at": "2026-12-09T20:10:00Z"
     }
   ],
   "milestones_order": [

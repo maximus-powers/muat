@@ -1,17 +1,18 @@
 {
   "id": "04_compute_leverage",
   "number": 4,
-  "short_title": "Compute-Leverage Law & Latent-Space Adam",
-  "paper_title": "The Compute-Leverage Law: Subspace-Factorized Weight Synthesis and Manifold-Preconditioned Latent Optimization",
+  "short_title": "Latent Behavioral Optimization & Cost Leverage",
+  "reviewed_contract": "../ROADMAP.md",
+  "paper_title": "Optimizing Behavior in Latent Coordinates: Pullback Trust-Region Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics",
   "status": "blueprint_ready",
   "progress_pct": 15,
   "lean_file": "lean/ComputeLeverage.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 3,
-  "axioms_used": ["A2: Fixed Unlabeled Probe Operator", "A3: Contractible Box Grid Z"],
-  "postulates_used": ["P1: Smooth k-Dim Behaviors", "P4: Rank-K Behavioral Weight-Delta Subspace (K ≪ |Θ|)"],
-  "prior_support": ["Kaushik et al. (Dec 2025) Universal Weight Subspace Hypothesis", "Gargiulo et al. (2025) Task Singular Vectors", "Mitchell et al. (2022) MEND", "Weight Space Labs (2026) Theta Latent Adam"],
-  "prior_guardrail": "Theta (2026) — 1-shot deterministic decoding loses high-frequency precision at scale; k-dim Latent-Space Adam polish is mandatory to cross the Pareto frontier.",
+  "axioms_used": ["A2: 4-Role Isolated Probe Banks (P_enc, P_opt, P_val, P_audit_sealed)", "A3: Pullback Behavioral Metric g_Z(z)"],
+  "postulates_used": ["P1: Smooth k-Dim Behaviors", "P4: Low-Rank Behavioral Delta Subspace & External Verifier Signal"],
+  "prior_support": ["Kaushik et al. (Dec 2025) Universal Weight Subspace Hypothesis", "Gargiulo et al. (2025) Task Singular Vectors", "Weight Space Labs (2026) Theta Latent Adam"],
+  "prior_guardrail": "Isotropic rank-k variance projection alone does not guarantee better behavior; price supervised adaptation, non-differentiable verifier search (Living vs Static Codebook), and zero-router native serving separately.",
   "ryan_xu_gates": {
     "speedup_harness_ready": false,
     "by_hand_forensics_done": false,
@@ -20,12 +21,12 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["speed-neon-1", "referee-neon-1"],
+  "assigned_agents": ["speed-neon-1", "referee-neon-1", "referee-astra-independent"],
   "checklist": [
     {"item": "Draft structured LaTeX blueprint & Lean 4 module skeleton", "done": true},
-    {"item": "Prove Theorem 4.1 (Amortized Compute-Leverage Ratio: decoder parameter & sample complexity scales as O(poly(k, K)) independent of ambient |Θ| and pretraining token volume T_world) — 0 sorry", "done": false},
-    {"item": "Prove Theorem 4.2 (Dimension-Reduced Convergence & Noise Shielding of Latent-Space Optimization in ℝ^k vs Ambient Weight Descent in ℝ^|Θ|) — 0 sorry", "done": false},
-    {"item": "Prove Theorem 4.3 (Zero-Data Behavioral Compilation: minimizing ||S_P(Realize(D(z))) - s*||² recovers ε-optimal weights without labeled task datasets) — 0 sorry", "done": false},
-    {"item": "Prove Sharpness Counterexample 4.4 (Full-rank unstructured weight entropy K = |Θ| forces Ω(|Θ|) decoder parameters, destroying compute leverage) + Concrete Subspace Witness", "done": false}
+    {"item": "Prove Subspace-Factorized Edit Complexity & Full Amortized Break-Even Law (N* > A/(b-c) charging all training, verifier calls, failures, and dense writes) — 0 sorry", "done": false},
+    {"item": "Prove Constrained Pullback Trust-Region Optimization & Dimension-k Subspace Noise/DP Projection Bound (k≤N explicit hypothesis, no vacuous Nat cast) — 0 sorry", "done": false},
+    {"item": "Prove 4-Bank Probe Generalization & Goodhart Isolation Bound + Versioned Codebook Promotion Retention/Capacity Falsifier — 0 sorry", "done": false},
+    {"item": "Prove Full-Rank Weight-Entropy Sharpness Counterexample (K = N destroys o(N) parameter compression) — 0 sorry", "done": false}
   ]
 }

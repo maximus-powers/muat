@@ -1,17 +1,18 @@
 {
   "id": "02_symmetry_collapse",
   "number": 2,
-  "short_title": "Orbit Collapse & Canonical Probe Sheets",
-  "paper_title": "Why Weight-Space Decoders Collapse: The Orbit-Averaging Obstruction and Lifting Over Contractible Grids",
+  "short_title": "Weight-Gauge Quotients & Stable Behavioral Coordinates",
+  "reviewed_contract": "../WITNESS_CONTRACTS.md",
+  "paper_title": "Why Raw Weight Space Scrambles Behavior: Discrete Orbit Collapse, Continuous Attention Gauges, and Voronoi Chamber Lifting",
   "status": "blueprint_ready",
   "progress_pct": 15,
   "lean_file": "lean/SymmetryCollapse.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 4,
-  "axioms_used": ["A1: Gauge & Architecture Symmetry", "A2: Fixed Unlabeled Probe Operator", "A3: Contractible Box Grid Z"],
-  "postulates_used": ["P2: Anchor-Separated Functional Slots (Open Weyl Chamber)"],
-  "prior_support": ["Schürholt et al. (2021) Hyper-Representations", "Peebles et al. (2022) G.pt", "Ainsworth et al. (2023) Git Re-Basin"],
-  "prior_guardrail": "Dym, Lawrence & Siegel (ICML 2024) — Global continuous input-side canonicalization on Θ is topologically impossible across neuron ties.",
+  "axioms_used": ["A1: Discrete (S_d ⋉ R_{>0}^d) & Continuous (GL(d_head)) Gauge Groups", "A2: Gauge-Invariant Behavioral Encoder"],
+  "postulates_used": ["P2: Linear-Assignment Voronoi Chamber Margin (∑_i ⟨w_i - w_{π(i)}, a_i⟩ ≥ δ) & Functional Forward-Pass Meta-Loss"],
+  "prior_support": ["Ainsworth et al. (2023) Git Re-Basin", "Schürholt et al. (2021) Hyper-Representations"],
+  "prior_guardrail": "Astra's d=3 3-cycle counterexample refutes pairwise i<j margins (OBS-001); Dym, Lawrence & Siegel (ICML 2024) rules out global continuous input-side quotient sections across ties.",
   "ryan_xu_gates": {
     "speedup_harness_ready": false,
     "by_hand_forensics_done": false,
@@ -20,13 +21,12 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["orthogonal-hydrogen-wave", "referee-neon-1"],
+  "assigned_agents": ["speed-neon-1", "orthogonal-hydrogen-wave", "referee-astra-independent"],
   "checklist": [
     {"item": "Draft structured LaTeX blueprint & Lean 4 module skeleton", "done": true},
-    {"item": "Run 10x Hydrogen Minimal-Prior Wave testing Wasserstein neuron measures & soft Sinkhorn frames vs hard Weyl chamber sorting", "done": false},
-    {"item": "Prove Theorem 2.1 (Orbit-Barycenter Collapse: any G-invariant encoder + unaligned MSE optimal decoder outputs identical exchangeable neurons) — 0 sorry", "done": false},
-    {"item": "Prove Theorem 2.2 (Dodging Dym et al. '24: Lipschitz Canonical Lifting from Contractible Box Z into Anchor-Separated Chamber of Θ_B) — 0 sorry", "done": false},
-    {"item": "Extend Canonical Sheet Structure explicitly to Transformer blocks (Residual Highway + Attention Head + FFN permutation product group) — 0 sorry", "done": false},
-    {"item": "Prove Sharpness Counterexample 2.3 (Tie-plane jump when P2 is violated on raw weights) + Concrete 2-Neuron ReLU Witness", "done": false}
+    {"item": "Restore clean pinned lake build in SymmetryCollapse.lean and compile exact d=3 integer 3-cycle counterexample against pairwise margins (OBS-001)", "done": false},
+    {"item": "Prove full S_d Linear-Assignment Voronoi chamber uniqueness & gap-4 lift on Witness 2 alongside S_2 MSE orbit-average collapse (0 vs 1/2 at (0,1)) — 0 sorry", "done": false},
+    {"item": "Prove continuous GL(d_head) attention-head bilinear invariance ((W_Q M)(W_K M^{-T})^T = W_Q W_K^T) & why raw weight-MSE collapses ±M orbits while functional meta-loss stays invariant — 0 sorry", "done": false},
+    {"item": "Separate global quotient-section tie obstruction from parameterized chart compilation D_B : Z → Θ_B — 0 sorry", "done": false}
   ]
 }

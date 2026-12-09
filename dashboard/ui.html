@@ -25,7 +25,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  body, h1, h2, h3, h4, p, ol, ul, dl, dd, blockquote, pre { margin: 0; }
+  body, h1, h2, h3, h4, p, ol, ul, dl, dd, blockquote, pre, table { margin: 0; }
   ol, ul { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
   html { background: var(--bg); }
@@ -48,7 +48,6 @@
 
   #pg { padding: 0 clamp(18px, 3.8vw, 64px) 110px; max-width: 1320px; }
 
-  /* Top header & primary multi-page navigation */
   #top-hdr {
     display: grid;
     grid-template-columns: var(--m) minmax(0, 1fr);
@@ -70,7 +69,7 @@
   .page-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 28px;
+    gap: 8px 26px;
     font: 13px/1.6 var(--mono);
   }
   .page-nav a {
@@ -85,7 +84,6 @@
     border-bottom-color: var(--hot);
   }
 
-  /* Two-column Swiss section layout matching maximus-powers.com */
   .swiss {
     display: grid;
     grid-template-columns: var(--m) minmax(0, 1fr);
@@ -109,7 +107,6 @@
   .sh h2 { font-size: 15px; color: var(--ink); font-weight: 700; }
   .sh small { font: 12px/1.5 var(--mono); color: var(--mute); }
 
-  /* Left rail chapter/file navigation on Papers & Learn pages */
   .side-nav {
     margin-top: 14px;
     display: flex;
@@ -137,7 +134,6 @@
   .side-link:hover { color: var(--ink); }
   .side-link.active { color: var(--hot); font-weight: 700; }
 
-  /* Facts key-value rows */
   .facts {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -155,11 +151,10 @@
   .facts dt { font-size: 13.5px; color: var(--mute); }
   .facts dd { font: 13px/1.6 var(--mono); color: var(--ink); text-align: right; }
 
-  /* Clean list rows */
-  .rows { max-width: 54em; }
+  .rows { max-width: 56em; }
   .rows > li {
     display: grid;
-    grid-template-columns: 148px minmax(0, 1fr);
+    grid-template-columns: 164px minmax(0, 1fr);
     gap: 20px;
     padding: 14px 0;
     border-top: 1px solid var(--hair);
@@ -199,9 +194,8 @@
   button.txt-btn:hover, a.txt-btn:hover { color: var(--ink); text-decoration: underline; }
   button.txt-btn.active { color: var(--hot); text-decoration: underline; }
 
-  /* Prose & Academic Paper Reading Column (uncluttered, generous breathing room) */
   .prose {
-    max-width: 46em;
+    max-width: 54em;
     font-size: 15px;
     line-height: 1.75;
     color: var(--fg);
@@ -235,6 +229,27 @@
     background: #f5f6f8;
     padding: 1px 4px;
   }
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .prose th, .prose td {
+    text-align: left;
+    vertical-align: top;
+    padding: 9px 10px 9px 0;
+    border-top: 1px solid var(--hair);
+  }
+  .prose th {
+    font: 11.5px/1.5 var(--mono);
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    border-top: 1px solid var(--ink);
+  }
+
   .callout {
     margin: 20px 0;
     padding: 2px 0 2px 16px;
@@ -266,7 +281,7 @@
     border-bottom: 1px solid var(--hair);
     padding: 16px 14px;
     overflow-x: auto;
-    max-width: 56em;
+    max-width: 58em;
   }
   .sorry-hl { text-decoration: underline wavy var(--hot); font-weight: 700; }
 
@@ -295,7 +310,6 @@
     font: 12.5px/1.6 var(--mono);
   }
 
-  /* Minimal inline interactive sketch box inside lessons */
   .sketch {
     margin: 22px 0;
     padding: 16px 0;
@@ -337,30 +351,31 @@
   <header id="top-hdr">
     <div id="top-brand">
       <b>Maximus Powers</b>
-      <span>muat / formal-theory</span>
+      <span>muat / behavioral-z</span>
       <div id="sync-stamp" style="margin-top:6px;font-size:11px;"></div>
     </div>
     <div id="top-main">
       <h1>Meta Universal Approximation Theorem</h1>
       <nav class="page-nav">
         <a href="/overview" id="nav-overview" onclick="return go('/overview')">01 Roadmap &amp; Agents</a>
-        <a href="/papers" id="nav-papers" onclick="return go('/papers')">02 Working Papers &amp; Lean</a>
-        <a href="/learn" id="nav-learn" onclick="return go('/learn')">03 Learning Guide</a>
-        <a href="/qc" id="nav-qc" onclick="return go('/qc')">04 QC &amp; Protocol</a>
+        <a href="/contracts" id="nav-contracts" onclick="return go('/contracts')">02 Contracts &amp; Horizons</a>
+        <a href="/papers" id="nav-papers" onclick="return go('/papers')">03 Working Papers &amp; Lean</a>
+        <a href="/learn" id="nav-learn" onclick="return go('/learn')">04 Learning Guide</a>
+        <a href="/qc" id="nav-qc" onclick="return go('/qc')">05 QC &amp; Ledgers</a>
       </nav>
     </div>
   </header>
 
-  <!-- PAGE 1: OVERVIEW (ROADMAP & LIVE AGENTS) -->
+  <!-- PAGE 1: OVERVIEW (BEHAVIOR-FIRST ROADMAP & LIVE AGENTS) -->
   <div id="page-overview" hidden>
     <div class="swiss">
       <header class="sh">
         <h2>Status</h2>
-        <small id="orch-phase-tag">pure math first</small>
+        <small id="orch-phase-tag">behavior-first spine</small>
       </header>
       <div class="content">
-        <p style="max-width:46em;margin-bottom:20px;color:var(--ink);" id="orch-summary">
-          Approaching MUAT strictly as pure math and data theory first—verifying every supporting theorem and sharpness counterexample in Lean 4 before running large-scale empirical experiments.
+        <p style="max-width:50em;margin-bottom:20px;color:var(--ink);" id="orch-summary">
+          Organizing latent space <em>Z</em> by behavior—first proving bi-Lipschitz behavioral geometry, label-free internal circuit seismology, pre-tuning feasibility certificates, and protected single-subject native weight decoding in Lean 4 before unlocking large model-zoo runs. Combining multiple models is an optional corollary.
         </p>
         <dl class="facts" id="hud-facts"></dl>
       </div>
@@ -368,7 +383,32 @@
 
     <div class="swiss">
       <header class="sh">
-        <h2>Milestones</h2>
+        <h2>Now &amp; Handoff</h2>
+        <small>zero-loss switch</small>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-top:10px;align-items:flex-start;">
+          <button class="txt-btn" id="copy-resume-btn" onclick="copyResumePrompt()" style="color:var(--hot);">copy cold-start prompt ⎘</button>
+          <a class="txt-btn" href="/contracts/handoff" onclick="return go('/contracts/handoff')">open HANDOFF.md →</a>
+        </div>
+      </header>
+      <div class="content">
+        <dl class="facts" id="ops-facts" style="margin-bottom:14px;"></dl>
+        <pre class="code-plain" id="resume-prompt-box" style="white-space:pre-wrap;font-size:12px;"></pre>
+      </div>
+    </div>
+
+    <div class="swiss">
+      <header class="sh">
+        <h2>Execution Queue</h2>
+        <small>QUEUE.json</small>
+      </header>
+      <div class="content">
+        <ul class="rows" id="queue-list"></ul>
+      </div>
+    </div>
+
+    <div class="swiss">
+      <header class="sh">
+        <h2>Core Milestones</h2>
         <small>milestones/01..06</small>
       </header>
       <div class="content">
@@ -379,12 +419,13 @@
     <div class="swiss">
       <header class="sh">
         <h2>Agent Swarm</h2>
-        <small>carbon · neon · hydrogen</small>
+        <small>carbon · astra · neon · hydrogen</small>
         <div style="display:flex;flex-direction:column;gap:3px;margin-top:10px;align-items:flex-start;">
           <button class="txt-btn active" onclick="filterAgents('all', this)">all tiers</button>
           <button class="txt-btn" onclick="filterAgents('carbon', this)">carbon (orchestrator)</button>
-          <button class="txt-btn" onclick="filterAgents('neon', this)">neon (workhorse &amp; prof)</button>
-          <button class="txt-btn" onclick="filterAgents('hydrogen', this)">hydrogen (10× fan-out)</button>
+          <button class="txt-btn" onclick="filterAgents('astra', this)">astra (sounding board &amp; verifier)</button>
+          <button class="txt-btn" onclick="filterAgents('neon', this)">neon (formalizer &amp; guide)</button>
+          <button class="txt-btn" onclick="filterAgents('hydrogen', this)">hydrogen (leaf waves)</button>
         </div>
       </header>
       <div class="content">
@@ -393,7 +434,21 @@
     </div>
   </div>
 
-  <!-- PAGE 2: WORKING PAPERS & LEAN 4 PROOFS (ONE FOCUSED MILESTONE AT A TIME) -->
+  <!-- PAGE 2: CONTRACTS, ROBUSTNESS LOCKS, MODEL ZOOS & HORIZONS -->
+  <div id="page-contracts" hidden>
+    <div class="swiss">
+      <header class="sh">
+        <h2>Contracts &amp; Horizons</h2>
+        <small id="contract-file-label">ROADMAP.md</small>
+        <nav class="side-nav" id="contract-side-nav"></nav>
+      </header>
+      <div class="content">
+        <article class="prose" id="contract-stage"></article>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: WORKING PAPERS & LEAN 4 PROOFS -->
   <div id="page-papers" hidden>
     <div class="swiss">
       <header class="sh">
@@ -402,7 +457,7 @@
         <div class="side-nav" id="paper-side-nav"></div>
       </header>
       <div class="content">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:14px;padding-bottom:12px;margin-bottom:22px;border-bottom:1px solid var(--hair);max-width:46em;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:14px;padding-bottom:12px;margin-bottom:22px;border-bottom:1px solid var(--hair);max-width:54em;">
           <div style="display:flex;gap:18px;flex-wrap:wrap;">
             <button class="txt-btn active" id="tab-rendered" onclick="setPaperMode('rendered')">rendered paper</button>
             <button class="txt-btn" id="tab-pdf" onclick="setPaperMode('pdf')">compiled pdf</button>
@@ -416,12 +471,12 @@
     </div>
   </div>
 
-  <!-- PAGE 3: LEARNING GUIDE (ONE FOCUSED CHAPTER PER PAGE, ZERO NOISE) -->
+  <!-- PAGE 4: LEARNING GUIDE -->
   <div id="page-learn" hidden>
     <div class="swiss">
       <header class="sh">
         <h2>Learning Guide</h2>
-        <small>13 chapters</small>
+        <small>15 chapters</small>
         <nav class="side-nav" id="learn-side-nav"></nav>
       </header>
       <div class="content">
@@ -430,18 +485,38 @@
     </div>
   </div>
 
-  <!-- PAGE 4: RYAN XU QC GATES & ORCHESTRATION PROTOCOL -->
+  <!-- PAGE 5: QC GATES, OBSTRUCTIONS & ORCHESTRATION PROTOCOL -->
   <div id="page-qc" hidden>
     <div class="swiss">
       <header class="sh">
-        <h2>Anti-Cheating QC</h2>
-        <small>6-gate matrix</small>
+        <h2>Zero-Trust QC</h2>
+        <small>6-lock matrix</small>
       </header>
       <div class="content">
-        <p style="max-width:46em;margin-bottom:18px;">
-          In Lean 4, agents cannot fake proofs once a statement is fixed—so the failure mode to guard against is <em>vacuous or smuggled assumptions</em>. Every milestone must clear all six gates below before advancing.
+        <p style="max-width:50em;margin-bottom:18px;">
+          Lean 4 prevents invalid deductions once a statement is frozen—so our primary safeguards block <em>specification gaming</em>, <em>model monoculture</em>, and <em>Goodhart probe overfitting</em>. Carbon orchestrates execution while Astra serves throughout as independent verifier and sounding board on snags.
         </p>
         <ul class="rows" id="gates-list"></ul>
+      </div>
+    </div>
+
+    <div class="swiss">
+      <header class="sh">
+        <h2>Wave Timeline</h2>
+        <small>ledger.jsonl</small>
+      </header>
+      <div class="content">
+        <ul class="rows" id="ledger-list"></ul>
+      </div>
+    </div>
+
+    <div class="swiss">
+      <header class="sh">
+        <h2>Obstructions</h2>
+        <small>OBSTRUCTIONS.md</small>
+      </header>
+      <div class="content">
+        <article class="prose" id="obstructions-box"></article>
       </div>
     </div>
 
@@ -451,7 +526,7 @@
         <small>ORCHESTRATION.md</small>
       </header>
       <div class="content">
-        <pre class="code-plain" id="orch-md-box" style="white-space:pre-wrap;"></pre>
+        <article class="prose" id="orch-md-box"></article>
       </div>
     </div>
   </div>
@@ -459,242 +534,279 @@
 
 <script>
 let APP_STATE = null;
+let OPS_STATE = null;
 let CURRENT_PAGE = "overview";
+let CURRENT_CONTRACT = "roadmap";
 let CURRENT_MS = "01_probe_tomography";
 let CURRENT_MS_DATA = null;
 let PAPER_MODE = "rendered";
 let CURRENT_LESSON = "big-picture";
 let AGENT_FILTER = "all";
 
-/* --- 13 FOCUSED LEARNING GUIDE CHAPTERS --- */
+const CONTRACT_ORDER = [
+  "handoff",
+  "roadmap",
+  "witness_contracts",
+  "model_zoos",
+  "scale_extrapolation",
+  "application_gates",
+  "obstructions",
+  "candidates",
+  "orchestration"
+];
+
+/* --- 15 BEHAVIOR-FIRST LEARNING GUIDE CHAPTERS --- */
 const LESSONS = [
   {
     slug: "big-picture",
     group: "Overview",
-    title: "00. How Everything Connects to MUAT",
-    meta: "Roadmap of Axioms A1–A3, Postulates P1–P4, and Proofs 1–5",
+    title: "00. Organizing Latent Space by Behavior",
+    meta: "Behavior-First MUAT Spine · Interpretability + Targeted Native Decoding",
     body: `
-      <p>Classical Universal Approximation says a neural network can approximate any continuous mapping from <strong>numbers to numbers</strong> ($x \\mapsto y$). The <strong>Meta Universal Approximation Theorem (MUAT)</strong> asks whether a hypernetwork can approximate any continuous behavioral transformation from <strong>neural networks to neural networks</strong>—across different architectures and without expanding the target network's size or bolting on external LoRAs.</p>
-      <h3>The Four Mathematical Hurdles We Must Prove Away</h3>
+      <p>Raw neural network weight space $\\Theta \\subset \\mathbb{R}^N$ is scrambled: two networks with completely different weight vectors can compute the exact same mind, while nudging one shared weight can silently wreck unrelated capabilities. The core goal of <strong>MUAT</strong> is to <strong>organize a latent space $Z$ by behavior</strong>—giving us two linked capabilities:</p>
       <ol>
-        <li><strong>The Query Hurdle (Proof 1 — Probe Limit Law):</strong> Why don't you need $70$ billion probe queries to fingerprint a $70$-billion-weight model? Because probes measure degrees of freedom in <em>behavior</em> ($k$), not wire count ($|\\Theta|$).</li>
-        <li><strong>The Wire-Symmetry Hurdle (Proof 2 — Canonical Sheet Lifting):</strong> Every hidden layer of width $d$ has $d!$ identical wire permutations. If a decoder predicts unaligned weights from a behavioral code, it averages all $d!$ permutations and collapses every neuron into the exact same clone.</li>
-        <li><strong>The Composition Hurdle (Proof 3 — Fixed-Size Superposition):</strong> Why did early latent steering act like mutually exclusive radio buttons, and why does naive linear weight addition break when combining strong specialists? Because composable behaviors require an <em>orthogonal box grid</em> $Z = [0,1]^k$ paired with a <em>nonlinear</em> decoder $D(z)$ that compensates for cross-layer interference inside a single fixed-size body.</li>
-        <li><strong>The Economic Hurdle (Proof 4 — Compute-Leverage Law):</strong> Training the MUAT decoder must cost orders of magnitude less than training target models from scratch. Because behavioral weight deltas across trained checkpoints live in a low-rank subspace ($K \\ll |\\Theta|$), subspace-compiled decoding + $k$-dimensional Latent-Space Adam scales with $k$ and $K$ rather than $|\\Theta|$.</li>
+        <li><strong>Generalizable Behavioral Interpretability:</strong> Locate models in $Z$ so distances track true behavioral distances, discover <em>unnamed</em> internal circuits without human checklists, and predict <em>before tuning</em> what a behavioral change will cost protected behaviors.</li>
+        <li><strong>Targeted Behavioral Editing &amp; Optimization into Native Weights:</strong> Move along a behavioral direction (or optimize a verifier/objective directly in $Z$ via trust-region <code>Latent Adam</code>) and decode a <strong>single fixed-size native checkpoint</strong> with the requested change and certified collateral preservation—without runtime LoRA routers or doubling network width.</li>
       </ol>
       <div class="callout">
-        <div class="callout-hdr"><span>Why Axioms vs. Postulates Matter in Lean 4</span></div>
-        <p style="margin:4px 0 0;"><strong>Axioms (A1–A3)</strong> are pure mathematical definitions (true by construction). <strong>Postulates (P1–P4)</strong> are physical properties of real networks entered explicitly as <code>if</code> hypotheses on our theorems—never declared as global Lean <code>axiom</code> cheats—and each postulate has a formal counterexample proving the theorem breaks if you drop it.</p>
+        <div class="callout-hdr"><span>Why Model Combining Is Only a Corollary</span></div>
+        <p style="margin:4px 0 0;">If coordinates in $Z$ truly correspond to independent behavioral dials on a single subject model, reading a target coordinate value from a second model happens automatically as a side effect. Single-subject behavioral organization, interpretation, and surgical native decoding come first.</p>
       </div>
     `,
-    quizQ: "What happens if any one of the four supporting proofs is missing?",
-    quizA: "Without Proof 1, probing scales with billions of weights; without Proof 2, decoded neurons collapse into clones; without Proof 3, skills overwrite each other instead of composing in fixed size; without Proof 4, training the decoder costs as much as pretraining from scratch."
+    quizQ: "What connects MUAT's interpretability goal directly to its weight-decoding goal?",
+    quizA: "A discovered latent direction earns its interpretation by predicting how an intervention changes behavior, and earns its role in editing when decoding along it produces that requested behavioral change on a held-out subject while preserving protected behaviors."
   },
   {
-    slug: "cybenko-1989",
-    group: "Underlying Foundations",
-    title: "01. Classical UAT (Cybenko & Hornik, 1989)",
-    meta: "Prior Theorem · Justifies Postulate P3 (Target Network Capacity)",
-    body: `
-      <p><strong>Core idea in plain English:</strong> A standard neural network of fixed architecture (provided it is wide enough) can represent <em>any</em> continuous input-output function to arbitrary accuracy $\\varepsilon$—including a function that performs Skill A on some inputs and Skill B on others.</p>
-      <h3>Intuition</h3>
-      <p>When you combine two behaviors into one model, it is tempting to think you must physically grow the network (doubling layer width or attaching external LoRA branches). Classical UAT guarantees that <strong>at least one native weight vector $w^* \\in \\Theta_{\\mathcal{B}}$ already exists inside the unchanged architecture</strong> that implements the combined behavior cleanly.</p>
-      <h3>Formal Statement Used</h3>
-      <div class="callout subtle">
-        For any compact domain $X \\subset \\mathbb{R}^d$, non-polynomial continuous activation $\\sigma$, continuous target $f^* \\in C(X, \\mathbb{R})$, and $\\varepsilon > 0$, there exists a finite width $m$ and parameters $w^* \\in \\Theta_m$ such that $\\sup_{x \\in X} |\\mathrm{Realize}(w^*)(x) - f^*(x)| < \\varepsilon$.
-      </div>
-      <h3>Where Classical UAT Stops (And MUAT Begins)</h3>
-      <p>Classical UAT is purely existential: it tells you a good weight configuration $w^*$ is hiding somewhere inside $\\mathbb{R}^N$, but gives <strong>zero algorithm</strong> to read two existing networks $w_1, w_2$ and synthesize $w^*$ directly without training from scratch on full datasets.</p>
-    `,
-    quizQ: "Why does Classical UAT rule out 'LoRA is necessary' in principle?",
-    quizA: "Because the combined target behavior f* is itself a continuous function on X, so as long as the fixed native architecture has sufficient width m, native weights w* implementing f* already exist inside Θ_B with zero adapters."
-  },
-  {
-    slug: "chen-chen-1995",
-    group: "Underlying Foundations",
-    title: "02. Operator UAT (Chen & Chen, 1995 / DeepONet)",
-    meta: "Prior Theorem · Direct Ancestor of Milestone 1",
-    body: `
-      <p><strong>Core idea in plain English:</strong> You can train a neural network to transform <em>entire functions into new functions</em> just by sampling each input function on a finite list of fixed "sensor" inputs (probes).</p>
-      <h3>Intuition</h3>
-      <p>In your original <code>readme.md</code>, you wondered whether a formal extension of Universal Approximation to transformations between functions already existed. In 1995, Tianping Chen and Houyuan Chen proved exactly half of it! They showed that if $\\mathcal{G}$ is any continuous nonlinear operator taking an input function $u$ to an output function $\\mathcal{G}(u)$, you only need to evaluate $u$ at $M$ fixed sensor points $(u(p_1), \\dots, u(p_M))$ to approximate $\\mathcal{G}(u)(y)$ anywhere.</p>
-      <h3>Formal Statement</h3>
-      <div class="callout subtle">
-        Let $V \\subset C(X)$ be compact and $\\mathcal{G} : V \\to C(Y)$ be a continuous operator. For any $\\varepsilon > 0$, there exist $M$ sensor points $p_1, \\dots, p_M \\in X$, branch network weights, and trunk network weights such that $|\\mathcal{G}(u)(y) - \\sum_{r=1}^p b_r(u(p_1), \\dots, u(p_M)) \\, t_r(y)| < \\varepsilon$ for all $u \\in V, y \\in Y$.
-      </div>
-      <h3>Why Chen &amp; Chen Is Not Yet MUAT</h3>
-      <p>Look at what DeepONet outputs: it outputs the <strong>number</strong> $\\mathcal{G}(u)(y)$ at a single query point $y$. It <strong>never outputs the weights $w_B \\in \\Theta_{\\mathcal{B}}$ of a standalone neural network</strong>! The moment you try to map sensor readings back into <em>weight space</em> instead of scalar outputs, you hit the $d!$ wire-permutation crash (Proof 2) and parameter-complexity blowup (Proof 4).</p>
-    `,
-    quizQ: "How should we position MUAT relative to Chen & Chen (1995) in Paper 1 and Paper 5?",
-    quizA: "Chen & Chen proved Universal Operator Approximation into function evaluations; MUAT lifts Operator UAT from function evaluations back into canonical, fixed-size native neural network weight spaces."
-  },
-  {
-    slug: "goldwasser-2022",
-    group: "Underlying Foundations",
-    title: "03. Undetectable Backdoors (Goldwasser et al., 2022)",
-    meta: "Red-Team Guardrail · Proves Postulate P1 (Smoothness) Is Necessary",
+    slug: "fiber-radius",
+    group: "Core Theory & Limits",
+    title: "01. The Minimax Fiber-Radius Law & Certified Abstention",
+    meta: "Unifies Probe Blindspots, Target Capacity Floors, and Goldwasser (2022)",
     sketch: "probe",
     body: `
-      <p><strong>Core idea in plain English:</strong> If a network is allowed to have infinitely sharp, needle-in-a-haystack jumps (like checking for a secret 256-bit cryptographic password), <em>no</em> practical set of fixed probe inputs can ever detect that hidden behavior.</p>
-      <h3>Why This Red-Team Theorem Helps Us</h3>
-      <p>At first glance, Goldwasser et al. (FOCS 2022) sounds scary: doesn't it say black-box probing has fundamental blindspots? Yes—and knowing <em>exactly where</em> that blindspot lives makes our Paper 1 mathematically airtight:</p>
+      <p><strong>Core idea in plain English:</strong> If two valid models answer every probe identically (producing the same transcript $s$), yet require target behaviors that differ by distance $d$, <em>no</em> decoder in the universe—no matter how big or how long you train it—can beat error $d/2$ on the worst of the two.</p>
+      <div class="callout accent">
+        <div class="callout-hdr"><span>Minimax Fiber-Radius Bound</span></div>
+        $$\\inf_{w \\in \\Theta_B} \\sup_{f \\in H(s)} d_{\\mathrm{beh}}\\bigl(R_B(w), T_a(f)\\bigr) \\;\\ge\\; \\frac{1}{2}\\operatorname{diam}\\bigl(T_a(H(s))\\bigr)$$
+      </div>
+      <h3>Three Distinct Failure Walls Separated</h3>
       <ul>
-        <li><strong>Unbounded slope (cryptographic needle):</strong> Changes behavior on one secret input $x^*$ and stays $0$ everywhere else. No finite probe bank of size $M$ can guarantee hitting $x^*$.</li>
-        <li><strong>Bounded slope / low-dimensional smooth behavior (Postulate P1):</strong> Skills like math reasoning, coding style, sycophancy, or Betley et al. (2025) emergent misalignment shift outputs smoothly across broad regions of input space. Here, $M = O(k)$ probes lock onto the behavior completely—regardless of whether the model has $345$ or $70{,}000{,}000{,}000$ weights!</li>
+        <li><strong>Wall 1 — Observation Blindspot ($\\operatorname{diam}(T_a(H(s))) > 0$):</strong> Includes $M < k$ dimension collisions, axis-only interaction ambiguity ($\\pm uvX_{22}$), and sharp off-probe point triggers (Goldwasser et al., 2022). More decoder training cannot help; you must add an informative observation or abstain.</li>
+        <li><strong>Wall 2 — Target Capacity / Discrete Floor ($\\operatorname{diam} = 0$, but $\\inf_w d > 0$):</strong> Probes identified the behavior, but the fixed target graph (or quantized discrete lattice) lacks capacity.</li>
+        <li><strong>Wall 3 — Gauge / Selector Barrier:</strong> Pointwise solutions exist in $\\Theta_B$, but weight symmetries or discrete jumps break naive regression.</li>
       </ul>
     `,
-    quizQ: "If a reviewer asks 'Doesn't Goldwasser (2022) disprove fixed-probe model auditing?', what is the exact mathematical answer?",
-    quizA: "Goldwasser constructions require exponentially sharp non-smooth decision spikes; Theorem 1 explicitly assumes Postulate P1 (Lipschitz/low-dimensional behavioral variation) and proves a formal sharpness counterexample showing P1 is the exact boundary between O(k) identifiability and needle-in-a-haystack unidentifiability."
+    quizQ: "Why is Milestone 1 useful in production even on tasks where full weight synthesis hits Wall 1 or Wall 2?",
+    quizA: "Because measuring probe discrepancy + fiber uncertainty yields an immediate Certified Behavioral Regression & Abstention Test (muat verify) for auditing quantized, edited, or replacement models."
   },
   {
-    slug: "dym-2024",
-    group: "Underlying Foundations",
-    title: "04. The Wire-Sorting Cliff (Dym, Lawrence & Siegel, 2024)",
-    meta: "Red-Team Guardrail · Shapes Milestone 2 (Why We Never Sort Input Weights)",
+    slug: "internal-seismology",
+    group: "Core Theory & Limits",
+    title: "02. Label-Free Internal Seismology (Obs_IO ⊊ Obs_1 ⊊ Obs_2)",
+    meta: "Gauss's Theorem vs. Seismology · Discovering Unnamed Internal Circuits",
+    body: `
+      <p><strong>Core idea in plain English:</strong> Just as measuring gravity on Earth's surface can never uniquely reveal Earth's liquid core, pure black-box input-output queries ($\mathrm{Obs}_{\mathrm{IO}}$) cannot distinguish two networks that compute the <em>exact same I/O function</em> via completely different internal circuits (e.g., <code>Clock</code> vs. <code>Pizza</code> modular addition, or brittle vs. redundant backup circuits).</p>
+      <h3>The Strict 3-Level Internal Observation Ladder</h3>
+      <ol>
+        <li><strong>$\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1$ (Single-Unit Causal Attribution):</strong> Two networks $\\tfrac{1}{2}r(x)+\\tfrac{1}{2}r(x)$ and $\\tfrac{1}{4}r(x)+\\tfrac{3}{4}r(x)$ compute $r(x)$ identically everywhere, yet unordered single-unit knockout squared sums at $x=1$ are $\\mathbf{1/2}$ vs. $\\mathbf{5/8}$—strictly invariant under $S_d$ permutations and $\\mathbb{R}_{>0}^d$ positive rescalings! Weighting unit probe-directions by causal mass $\\sum_i \\|c_i\\|_1 \\delta_{c_i/\\|c_i\\|_1}$ adds invariance under positive collinear neuron splits across widths.</li>
+        <li><strong>$\\mathrm{Obs}_1 \\subsetneq \\mathrm{Obs}_2$ (Pairwise-Knockout Connectomics):</strong> Across three active channels $(r,r,r)$, 2-way backup $\\max(h_1,h_2)$ and 3-way backup $\\max(h_1,h_2,h_3)$ share identical I/O ($1=1$) <em>and</em> identical single knockouts $(0,0,0)$, yet double knockouts strictly separate them ($\\{1,0,0\\}$ vs. $\\{0,0,0\\}$).</li>
+      </ol>
+      <h3>Breaking Static PCA Rotation Ambiguity (Locatello et al., 2019)</h3>
+      <p>Maximizing raw variance on static Gaussian snapshots leaves an orthogonal rotation ambiguity. We select probes by <strong>greedy indistinguishable-pair separation coverage</strong> under noise budget $\\eta$, break rotation symmetry with sparse trajectory deltas ($\\Delta s_t$) and minimal Jacobian coupling, and test discovered unnamed axes on held-out lineages before unsealing labels.</p>
+    `,
+    quizQ: "Why must a discovered latent axis pass an interventional decode test rather than just correlating with behavior across existing checkpoints?",
+    quizA: "A passive correlation could track a downstream symptom or lineage artifact; interventional decoding verifies that moving along the axis causally produces the predicted behavioral change while preserving protected regions."
+  },
+  {
+    slug: "voronoi-and-dym",
+    group: "Core Theory & Limits",
+    title: "03. Voronoi Chambers, the 3-Cycle Bug & Dym's Sorting Cliff",
+    meta: "Milestone 2 · Discrete Symmetries (S_d ⋉ ℝ_{>0}^d) Without Input Sorting",
     sketch: "dym",
     body: `
-      <p><strong>Core idea in plain English:</strong> Once each neuron has $2$ or more weights, it is <em>topologically impossible</em> to invent a deterministic wire-sorting rule across all of weight space that doesn't violently jump across a cliff when two neurons swap roles.</p>
-      <h3>See Why in Two Lines</h3>
-      <p>Imagine a layer with just $2$ neurons in 2D: Neuron 1 is $u(\\theta) = (\\cos\\theta, \\sin\\theta)$ and Neuron 2 is $v(\\theta) = (-\\cos\\theta, -\\sin\\theta)$. As you smoothly rotate $\\theta$ from $0^\\circ$ to $180^\\circ$, the pair $(u, v)$ smoothly trades places to become $(v, u)$—<em>without the two neurons ever even colliding!</em> Any sorting rule that tries to map $(u, v)$ and $(v, u)$ to the exact same "canonical order" is forced to jump discontinuously somewhere along that half-circle.</p>
-      <h3>How MUAT Cleverly Dodges This Impossibility</h3>
-      <ol>
-        <li><strong>Input side (Encoder):</strong> Dym et al.'s cliff hits models that try to sort raw weights <em>before</em> encoding ($W \\mapsto \\mathrm{sort}(W) \\mapsto E$). <strong>MUAT never sorts weights on the input side!</strong> Our encoder reads <em>permutation-invariant probe responses</em>, which stay $100\\%$ constant and smooth all the way from $0^\\circ$ to $180^\\circ$.</li>
-        <li><strong>Output side (Decoder):</strong> Our behavioral coordinate space $Z = [0,1]^k$ is a simple solid box (topologically <em>contractible</em>—no loops or holes!). Lifting from a hole-free box $Z$ into one fixed anchor-separated chamber $\\mathcal{C}_{\\delta}$ of target weights has <strong>zero topological obstruction</strong>.</li>
-      </ol>
+      <p><strong>Why unaligned MSE collapses width:</strong> On Witness 2, swapping the two hidden ReLU units $((b,+1),(b,-1))$ leaves behavior unchanged, so squared-weight-loss averaging outputs $(b,0)$—dropping output at $(0,1)$ from $1/2$ to $0$.</p>
+      <h3>Why Pairwise $i &lt; j$ Margins Fail at $d = 3$ (OBS-001)</h3>
+      <p>Checking only pairwise 2-swaps is not enough! With anchors $((0,0),(2,0),(1,2))$ and weights $((0,0),(1,-2),(3,0))$, pairwise dot margins are $(2,3,2) \\ge 1$, yet cycling the 3 neurons to $(w_1,w_2,w_0)$ gives $(4,3,3) \\ge 1$! Uniqueness requires the full <strong>$S_d$ Linear-Assignment Voronoi Chamber</strong>:</p>
+      <p>$$\\mathcal{C}^{\\mathrm{LAP}}_{\\delta}(a) = \\Bigl\\{w : \\forall \\pi \\neq \\mathrm{id},\\ \\sum_{i=1}^d \\langle w_i - w_{\\pi(i)}, a_i \\rangle \\ge \\delta\\Bigr\\}.$$</p>
+      <h3>Dodging Dym, Lawrence &amp; Siegel (2024)</h3>
+      <p>Global continuous quotient sections $\\Theta/S_d \\to \\Theta$ jump discontinuously across ties. MUAT never sorts weights on the encoder input (probes are gauge-invariant), and a parameterized chart compiler $D_B : Z \\to \\Theta_B$ only needs an image realizing target behaviors (e.g., Witness 2 stays at constant assignment gap $4$ across $[0,1]^2$).</p>
     `,
-    quizQ: "Where in MUAT do we use wire alignment (Probe Re-Basin), and where do we forbid it?",
-    quizA: "We forbid wire-sorting on the encoder input (using invariant probes instead so ties never cause jumps), and apply anchor alignment only to decoder training targets so D : Z → Θ_B maps into a single consistent sheet."
+    quizQ: "Why does opposite-permutation cancellation immediately prove uniqueness inside C^LAP_δ(a)?",
+    quizA: "If both w and π·w were in C^LAP_δ(a) for π ≠ id, the assignment score difference between id and π would be ≥ δ and ≤ -δ simultaneously, impossible for δ > 0."
   },
   {
-    slug: "park-veitch-2024",
-    group: "Underlying Foundations",
-    title: "05. Causal Inner Products (Park, Choe & Veitch, 2024)",
-    meta: "Prior Theorem (in your docs/related_works) · Governs Our Orthogonal Box Z",
+    slug: "attention-gauges",
+    group: "Core Theory & Limits",
+    title: "04. Continuous Attention Gauges (GL(d_head)) & Functional Meta-Loss",
+    meta: "Robustness Lock #3 · Scaling Decoders from MLPs to Multi-Head Transformers",
     body: `
-      <p><strong>Core idea in plain English:</strong> Independent behaviors correspond to perpendicular axes in representation space—<em>but only</em> after you stretch/whiten the space ($\\Sigma^{-1}$) to undo accidental correlations in your training zoo.</p>
-      <h3>Intuition</h3>
-      <p>Suppose in the open-source LLM zoo, models trained heavily on safety RLHF also happen to be extra sycophantic ($70\\%$ correlation). If you take a naive Euclidean average of "safe models minus unsafe models," your steering vector accidentally points diagonally into <em>sycophancy</em> too! Park, Choe &amp; Veitch (ICML 2024) proved that applying precision whitening ($M = \\mathrm{Cov}^{-1}$) rotates causally independent concepts onto truly perpendicular axes $e_1, \\dots, e_k$ so dialing $+e_{\\text{safe}}$ has zero projection onto $e_{\\text{sycophancy}}$.</p>
+      <p><strong>The Transformer trap:</strong> Even if you fix discrete head and FFN neuron permutations, every attention head has a <em>continuous</em> symmetry: for any invertible matrix $M \\in GL(d_{\\mathrm{head}})$,</p>
+      <p>$$(W_Q M)(W_K M^{-\\top})^\\top = W_Q M M^{-1} W_K^\\top = W_Q W_K^\\top.$$</p>
+      <p>In particular, $M = +I$ and $M = -I$ compute the exact same attention scores everywhere, yet averaging them under raw Weight-MSE gives $\\tfrac{1}{2}(W_Q - W_Q) = \\mathbf{0}$—rank-collapsed dead heads!</p>
+      <h3>The Solution: Direct Functional &amp; Seismic Forward-Pass Meta-Loss</h3>
+      <p>Instead of forcing a learned decoder to guess an arbitrary ground-truth weight gauge via $\\|\\hat{\\theta} - \\theta\\|_2^2$, we differentiate directly through the decoded network's fast forward pass $\\mathcal{L}(R_B(D_B(z)))$ on probe/task minibatches—which is <strong>100% invariant under $S_d$, $\\mathbb{R}_{>0}^d$, $GL(d_{\\mathrm{head}})$, and RMSNorm scale</strong>!</p>
     `,
-    quizQ: "Why do we use a Euclidean box [0,1]^k instead of LayerNorm + softmax classification on Z?",
-    quizA: "Softmax forces coordinates to sum to 1 (a triangle/simplex), turning behaviors into mutually exclusive radio buttons; whitened orthogonal axes form a box [0,1]^k where (1,0) + (0,1) = (1,1) activates both skills at full strength."
+    quizQ: "What role does chamber regularization still play when training with functional forward-pass meta-loss?",
+    quizA: "It prevents individual decoded slots from degenerating onto tie planes or exploding scales while letting the functional forward-pass loss drive behavioral accuracy without gauge collisions."
   },
   {
-    slug: "ortiz-jimenez-2023",
-    group: "Underlying Foundations",
-    title: "06. Tangent-Space Task Arithmetic (Ortiz-Jiménez et al., 2023)",
-    meta: "Red-Team Guardrail · Why D(z) Must Be Nonlinear + Polished by Latent Adam",
+    slug: "dual-mode-decoding",
+    group: "Core Theory & Limits",
+    title: "05. Dual-Mode Decoding: Fluency Preservation Without Shortcuts",
+    meta: "Robustness Lock #1 (OBS-004) · Scaling from 100 Weights to 1B+ Pretrained Models",
+    body: `
+      <p><strong>Why naive weight autoencoders blur pretrained LLMs:</strong> If you force a 64-number vector $z$ to reconstruct all $1{,}500{,}000{,}000$ weights of a pretrained LLM from scratch, tiny reconstruction errors wipe out fluent language and world facts immediately.</p>
+      <h3>Two Distinct Modes With Separate Budgets &amp; Baselines</h3>
+      <ul>
+        <li><strong>Mode A — Signature-Only Decoding $D_B(s)$ (Black/Gray-Box):</strong> Sees <em>only</em> probe transcript $s$. Preserves or compiles target behavior modulo gauge ($R_B(D_B(s)) \\approx f$), and powers cross-architecture/scale-free synthesis—but provably <strong>cannot</strong> return two distinct gauge-equivalent weight files $\\theta_1 \\neq \\theta_2$ from identical signatures.</li>
+        <li><strong>Mode B — Checkpoint-Conditioned Native Editing $\\mathcal{D}_B(\\theta_{\\mathrm{src}}, \\Delta z)$ (White-Box):</strong> Given read access to $\\theta_{\\mathrm{src}}$ plus requested shift $\\Delta z$, enforces exact zero-edit preservation $\\mathcal{D}_B(\\theta_{\\mathrm{src}}, 0) = \\theta_{\\mathrm{src}}$ ($0.00\\%$ fluency blur!) while writing coupled nonlinear updates directly into native weights for $\\Delta z \\neq 0$.</li>
+      </ul>
+    `,
+    quizQ: "Why must Mode A and Mode B never share the same headline credit?",
+    quizA: "Mode B uses white-box access to θ_src to retain unprobed background knowledge at Δz=0; crediting Mode B as 'reconstructing a 1B model from 64 probes alone' would be a false shortcut."
+  },
+  {
+    slug: "single-subject-editing",
+    group: "Core Theory & Limits",
+    title: "06. Zero-Collateral Native Editing & Ordered Edit History",
+    meta: "Milestone 3 · Witness 1, Witness 2, Feasibility Certificates & Non-Commutativity",
     sketch: "box",
     body: `
-      <p><strong>Core idea in plain English:</strong> Simply adding raw weight deltas ($W_0 + \\Delta W_A + \\Delta W_B$) only avoids skill interference when $\\Delta W_A$ and $\\Delta W_B$ are tiny steps near $W_0$. Once specialist models move far from $W_0$, deeper layers multiply each other's changes and create cross-talk.</p>
-      <h3>The Exact 2-Layer Algebra</h3>
-      <p>Look at a simple 2-layer product $(W_2 + \\Delta W_{2,A} + \\Delta W_{2,B})(W_1 + \\Delta W_{1,A} + \\Delta W_{1,B})x$. When you multiply it out, alongside Skill A and Skill B you get two unwanted cross-terms:</p>
-      <p>$$\\underbrace{\\Delta W_{2,A}\\,\\Delta W_{1,B}\\,x + \\Delta W_{2,B}\\,\\Delta W_{1,A}\\,x}_{\\text{Nonlinear Cross-Task Interference}}$$</p>
-      <p>When $\\Delta W$ is tiny ($0.01$), $\\Delta W_A \\Delta W_B \\approx 0.0001$ (negligible—the "tangent space"). When $\\Delta W$ is large (heavily post-trained specialists), that cross-term wrecks accuracy! That is why <strong>MUAT uses a nonlinear decoder $D(z)$ trained on multi-skill functional loss</strong> (so $D(z_A, z_B)$ outputs the exact quadratic $-z_A z_B$ compensation term!) followed by <strong>Latent-Space Adam polish</strong>.</p>
+      <p><strong>Two exact fixed-graph single-subject witnesses (zero network widening, zero LoRA routers):</strong></p>
+      <ol>
+        <li><strong>Coupled Two-Ray Graph ($h = x_1 + b x_2,\\ y = \\mathrm{ReLU}(a h - 1)$):</strong> Endpoint probes $(1,0),(0,1)$ read $(u,v)$ with exact distance $\\|F_z - F_{z'}\\|_\\infty = \\|z - z'\\|_\\infty$. Requesting $u \\mapsto q$ via $(a',b') = (1+q, (1+v)/(1+q))$ sets $(1,0)$ to $q$ with <strong>zero drift</strong> across all of $D_2$, whereas nudging raw shared weight $a: 1 \\mapsto 2$ moves protected output from $1$ to $3$.</li>
+        <li><strong>Interacting Bilinear Width-2 Graph ($F_{u,v}(X,t)$):</strong> Applying the raw $u:0\\mapsto 1$ weight delta from $v=0$ to $(u,v)=(0,1)$ misses $uvX_{22}$ (error $1$ at $E_{22}$), while the nonlinear dense compiler updates $(1,v,q,qv)$ cleanly (and separable graph $B_2$ succeeds linearly as positive control).</li>
+      </ol>
+      <h3>Ordered Edit History vs. Naive Vector Addition (OBS-005)</h3>
+      <p>Sequential edits need not commute: $T_1(x,y)=(x+1,y)$ and $T_2(x,y)=(x,y+x)$ from $(0,0)$ yield $(1,1)$ vs. $(1,0)$ depending on order! Storing the <strong>ordered latent sequence</strong> $z_m = (T_m \\circ \\dots \\circ T_1)(z_0)$ and compiling in one hop from $\\theta_0$ preserves exact non-commutative meaning without compounding $m$ rounds of weight-decode error.</p>
     `,
-    quizQ: "Why can a nonlinear hypernetwork decoder D(z) succeed inside the exact same fixed network size where linear weight merging fails?",
-    quizA: "Linear merging is stuck on the flat plane W₀ + z₁ΔW₁ + z₂ΔW₂, whereas the true zero-interference weight manifold inside Θ_B curves quadratically/nonlinearly when two skills share layers—and a nonlinear D(z) follows that curve."
+    quizQ: "How do we test pre-tuning feasibility certificates before running weight optimization?",
+    quizA: "Compare a Jacobian-nullspace direction J_g(z)v = 0 (bounded drift ≤ ½ H ||v||²) against an identically coupled control family (J_prot ≡ J_target) where gaining 0.1 provably costs 0.1 in protected drift."
   },
   {
-    slug: "kaushik-2025",
-    group: "Underlying Foundations",
-    title: "07. Universal Weight Subspaces (Kaushik et al., Dec 2025)",
-    meta: "Empirical Foundation · Validates Postulate P4 (Compute Leverage)",
+    slug: "latent-optimization",
+    group: "Core Theory & Limits",
+    title: "07. Pullback Trust-Region Latent Adam & 4-Bank Isolation",
+    meta: "Milestone 4 · Calibrated Behavioral Optimization, Anti-Goodharting & Living Codebooks",
     body: `
-      <p><strong>Core idea in plain English:</strong> Even when hundreds of deep neural networks are trained independently on different tasks and datasets, their weight changes relative to base architecture structure naturally live inside a tiny shared spectral subspace (often just $16$–$100$ principal directions per layer).</p>
-      <h3>Why This Guarantees Our Compute Leverage</h3>
-      <p>Kaushik et al. (Dec 2025) analyzed over $1{,}100$ checkpoints (Mistral-7B, Llama, ViTs) via SVD, and Gargiulo et al. (<em>Task Singular Vectors</em>, CVPR 2025) showed compressing layer deltas $10\\times$ via SVD keeps $99\\%$ of performance. That means relative to a pretrained open backbone $W_0 \\in \\mathbb{R}^N$ ($N \\sim 10^{10}$), our MUAT decoder does <strong>not</strong> need billions of output parameters: it predicts coordinates $\\psi(z) \\in \\mathbb{R}^K$ ($K \\sim 10^2\\text{–}10^3$) in the empirical zoo basis $U_{\\mathrm{zoo}}$, which compile directly into native dense weights $W(z) = W_0 + U_{\\mathrm{zoo}}\\psi(z)$ with zero runtime LoRAs.</p>
+      <p><strong>Calibrated steps in curved behavior space:</strong> Equipping $Z$ with the probe-estimated pullback metric $g_Z(z) = J^\\top W_{\\mathrm{probe}} J$ ensures every trust-region step moves by a predictable functional amount and avoids tearing periodic manifolds (like <code>Clock</code> circuits on $S^1$).</p>
+      <h3>Four-Role Probe Isolation (Blocking Goodhart's Law)</h3>
+      <ul>
+        <li><code>P_enc</code>: Fixed public anchors defining coordinates in $Z$.</li>
+        <li><code>P_opt</code>: Queries driving <code>Latent Adam</code> or verifier search.</li>
+        <li><code>P_val</code>: Development probes allowed to tune step sizes or flag probe overfitting.</li>
+        <li><code>P_audit_sealed</code>: Untouched confirmation bank on fresh lineages—never used to adjust hyperparameters.</li>
+      </ul>
+      <h3>Living Codebook Promotion ($Z^{(t)} \\to Z^{(t+1)}$)</h3>
+      <p>When an external verifier (Lean kernel, unit tests) discovers a verified residual capability, promoting it into $Z^{(t+1)}$ is tested head-to-head on untouched depth-$(d+1)$ tasks against a <strong>static codebook of equal final capacity, equal data, and equal total charged cost</strong>.</p>
     `,
-    quizQ: "What is the runtime inference overhead of W(z) = W₀ + U_zoo ψ(z) compared to the original base model?",
-    quizA: "Literally zero—U_zoo ψ(z) is added directly into the standard weight matrices once when saving the checkpoint, producing an ordinary dense safetensors model."
+    quizQ: "What happens if an audit result is used to tweak Latent Adam's trust-region step size?",
+    quizA: "That probe bank immediately becomes development data (P_val); final claims must always be scored on an untouched P_audit_sealed split over fresh subjects."
+  },
+  {
+    slug: "scale-extrapolation",
+    group: "Firewalled Horizons (H0–H5)",
+    title: "08. Decoding Models Larger Than the Training Zoo (H0)",
+    meta: "SCALE_EXTRAPOLATION.md · Root-Cause Fix for WeightTokenizer & Exact z/(8n²) Witness",
+    body: `
+      <p><strong>Why your original neuron tokenizer hit a width ceiling:</strong> In <code>tokenizer.py:254-290</code>, each neuron token stored raw slot-indexed incoming weights padded to <code>max_neuron_data_size</code>, tying token dimension to maximum training width.</p>
+      <h3>Three Mathematical Unlocks for Larger-Than-Training Compilation</h3>
+      <ol>
+        <li><strong>Exact $z/(8n^2)$ Midpoint Quadrature Witness:</strong> On $f_z(x)=\\tfrac{1}{2}zx^2$, a single query $x=1$ recovers $z = 2F_{n_0,z}(1)$ identically from <em>any</em> small width-$n_0$ midpoint model, and a constant-size rule prints unseen width $n \\gg n_0$ with sharp uniform error $z/(8n^2)$ ($16\\times$ sharper from $64 \\to 256$)—provably unreachable by any $n_0$-kink Net2Net cloning!</li>
+        <li><strong>Escaping Bilinear Rank-$r$ Collapse:</strong> A linear edge rule $QK^\\top$ with $r$-dim descriptors caps $\\operatorname{rank}(W) \\le r$ forever; the localized nonlinear rule $\\mathrm{ReLU}(1 - D|u_i - u_j|)$ realizes exact full-rank $I_D$ at <em>any</em> width $D$.</li>
+        <li><strong>Anchored $1/L$ Residual Depth Stacking &amp; $+h(x)-h(x)$ Splits:</strong> Probe-anchored residual channels bound $m$-step depth stacking by Discrete Grönwall accumulation, while exact canceling pairs $+h(x)-h(x)$ preserve step-0 behavior identically and reduce residual error by $(h^\\top e)^2/\\|h\\|^2$ on first polish step.</li>
+      </ol>
+    `,
+    quizQ: "Why can't we verify cross-skill coupling at width 256 just by checking that off-block-diagonal weights look non-zero?",
+    quizA: "Because rotating hidden layers by an orthogonal matrix Q diag(W₁, W₂) Qᵀ makes independent blocks look 100% dense; we must test basis-invariant cross-skill functional counterfactuals on a shared input alphabet."
+  },
+  {
+    slug: "big-lab-horizons",
+    group: "Firewalled Horizons (H0–H5)",
+    title: "09. Routing Around Five Other Big-Lab Monopolies (H1–H5)",
+    meta: "APPLICATION_GATES.md · One-Way Firewall (0% Bloat on Core M1–M5)",
+    body: `
+      <p>Every horizon stays <code>DORMANT</code> ($0 spend) until its Core Lean prerequisite passes and is explicitly unlocked (max 1 active in Track B's 20% Incubation slot):</p>
+      <ul>
+        <li><strong>H1 · Context-to-Weight Fast Memory:</strong> Compiles low-rank rule/domain context shifts into $O(1)$-memory fast weights (bounded sharply by Shannon's $T$-bit lower bound for verbatim random-access needles).</li>
+        <li><strong>H2 · Specialist &amp; Symbolic Function Harvesting:</strong> Active probing ($M=O(k)$) across heterogeneous models/solvers + verifiers vs. raw heavy-tailed web-token resampling.</li>
+        <li><strong>H3 · Looped Recurrent-Depth &amp; 1.58-Bit Transmigration:</strong> Weight-tied cell $F^m$ executes $m$ reasoning steps with $O(1)$ parameters (error $\\le \\varepsilon \\sum_{j=0}^{m-1} L^j$); ternary targets scored under functional distortion.</li>
+        <li><strong>H4 · Sensory-Cortex Multimodal Grafting:</strong> Layerwise cross-column coupling across anchored modality maps $(\\iota_X, \\pi_Y)$ (requiring paired anchors to break permutation symmetry).</li>
+        <li><strong>H5 · High-$m$ Certified Orthogonal Surgery:</strong> Multi-constraint $J_g(z)v = 0$ edits with $\\le \\tfrac{1}{2}H\\|v\\|^2$ Taylor certificates and replayable rollback.</li>
+      </ul>
+    `
+  },
+  {
+    slug: "zoo-ladder",
+    group: "Empirical & Agent Process",
+    title: "10. The 4-Rung Model-Zoo Ladder (Zoo-0 → Zoo-3)",
+    meta: "MODEL_ZOOS.md · Lineage Controls, Mechanistic Twins & Mystery-Axis Blind Tests",
+    body: `
+      <p>Refactoring <code>model_zoo/dataset_generation/</code> into pluggable <code>TaskSpec</code>, <code>ArchSpec</code>, <code>SignatureProtocol</code>, and <code>ZooAuditGate</code> modules streams shards directly from Modal <code>.map()</code> to Hugging Face Hub:</p>
+      <ol>
+        <li><strong>Zoo-0 (Kickoff):</strong> Controlled continuous witnesses, gauge-equivalent pairs, tiny-$\\|\\Delta\\theta\\|$/huge-behavior-shift pairs, and 7-token regression set.</li>
+        <li><strong>Zoo-1 (After M1–M2):</strong> 2–4L Algorithmic Tiny Transformers + <code>Clock vs. Pizza</code> &amp; <code>Hydra vs. Brittle</code> same-I/O twins + grokking trajectories + bounded control task, pitted fairly against SAEs, <code>RepEng</code>, and <code>I/O-only</code>.</li>
+        <li><strong>Zoo-2 (After M3–M4):</strong> <code>SmolLM2-135M</code> / <code>Qwen2.5-0.5B</code> full fine-tunes, reconstructed adapters, independent bases (not just inner $BR\\cdot R^\\top A = BA$ rotations!), and the <strong>Double-Blind Mystery-Axis + Nuisance Test</strong>.</li>
+        <li><strong>Zoo-3 (M6 Gate):</strong> Multi-family public HF checkpoints matched over a tokenizer-agnostic fresh-nonce interface.</li>
+      </ol>
+    `
   },
   {
     slug: "proof-1",
-    group: "Target MUAT Proofs",
-    title: "08. Proof 1: Behavioral Tomography & Probe Limit Law",
-    meta: "milestones/01_probe_tomography · ProbeTomography.lean",
+    group: "Milestone Proof Summaries",
+    title: "11. Milestone 1: Behavioral Geometry & Internal Seismology",
+    meta: "01_probe_tomography · ProbeTomography.lean",
     body: `
-      <p><strong>What Milestone 1 proves in Lean 4:</strong></p>
-      <ol>
-        <li><strong>Cross-Architecture Quotient Invariance:</strong> Fixed unlabeled probes $S_{\\mathcal{P}}$ assign identical coordinates to any two networks—even from completely different architectures $\\Theta_{\\mathcal{A}} \\neq \\Theta_{\\mathcal{B}}$ or arbitrary wire permutations $g \\in G_{\\mathcal{A}}$—whenever they realize the same input-output behavior.</li>
-        <li><strong>Hard Lower Bound ($M < k$ Collides):</strong> Any probe bank with fewer than $k$ scalar measurements provably maps distinct behaviors in a $k$-dimensional family to the exact same signature.</li>
-        <li><strong>Parameter-Independent Sufficiency ($M = O(k)$):</strong> On a smooth $k$-dimensional behavioral manifold (Postulate P1), $M = O(k)$ poised probes bi-Lipschitzly identify the global function with constants completely independent of parameter count $|\\Theta|$.</li>
-        <li><strong>Sharpness Counterexample:</strong> Dropping P1 admits explicit spike functions invisible to all $M$ probes.</li>
-      </ol>
+      <p>Proves the Minimax Fiber-Radius Bound, exact isometric ($\\|z-z'\\|_\\infty$) and $[1,4]$-bi-Lipschitz behavioral geometry on Witnesses 1 &amp; 2 from $2$ unlabeled probes, strict 3-level internal observation separation ($\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1 \\subsetneq \\mathrm{Obs}_2$ using finite algebraic attribution pairings), and off-probe/rotation sharpness limits.</p>
     `
   },
   {
     slug: "proof-2",
-    group: "Target MUAT Proofs",
-    title: "09. Proof 2: Orbit Collapse & Canonical Chamber Lifting",
-    meta: "milestones/02_symmetry_collapse · SymmetryCollapse.lean",
+    group: "Milestone Proof Summaries",
+    title: "12. Milestone 2: Weight-Gauge Quotients & Voronoi Lifting",
+    meta: "02_symmetry_collapse · SymmetryCollapse.lean",
     body: `
-      <p><strong>What Milestone 2 proves in Lean 4:</strong></p>
-      <ol>
-        <li><strong>Orbit-Barycenter Collapse Theorem:</strong> Pairing any permutation-invariant encoder $E(\\pi \\cdot w) = E(w)$ with unaligned squared-error decoding over symmetric orbits forces the optimal single-valued decoder to output $\\hat{w}_1 = \\dots = \\hat{w}_d = \\bar{w}$, collapsing a width-$d$ layer to effective width $1$.</li>
-        <li><strong>Anchor Chamber Uniqueness &amp; Smooth Lifting:</strong> Inside an anchor-separated chamber $\\mathcal{C}_{\\delta}$ ($\\delta > 0$, Postulate P2), at most one permutation $\\pi \\cdot w$ of any orbit can reside, and continuous families over the contractible box $Z = [0,1]^k$ lift smoothly into $\\mathcal{C}_{\\delta}$ across both MLPs and Transformers.</li>
-        <li><strong>Sharpness Counterexample:</strong> Formal proof on $(\\mathbb{R}^2)^2$ under $S_2$ that global input-side continuous canonicalization fails across tie loops.</li>
-      </ol>
+      <p>Restores the pinned Lean build, compiles the exact $d=3$ 3-cycle refutation of pairwise margins (<code>OBS-001</code>), proves full $S_d$ Linear-Assignment Voronoi uniqueness and gap-4 lifting on Witness 2 alongside $S_2$ MSE collapse ($1/2 \\to 0$), and formalizes continuous $GL(d_{\\mathrm{head}})$ attention-head invariance under functional forward-pass meta-loss.</p>
     `
   },
   {
     slug: "proof-3",
-    group: "Target MUAT Proofs",
-    title: "10. Proof 3: Fixed-Size Superposition & Pareto Dominance",
-    meta: "milestones/03_additive_superposition · AdditiveSuperposition.lean",
+    group: "Milestone Proof Summaries",
+    title: "13. Milestone 3: Behavioral Steering & Protected Native Editing",
+    meta: "03_additive_superposition · AdditiveSuperposition.lean",
     body: `
-      <p><strong>What Milestone 3 proves in Lean 4:</strong></p>
-      <ol>
-        <li><strong>Simplex Attenuation Theorem:</strong> Any latent representation constrained to the probability simplex $\\Delta^{k-1}$ loses at least $1 - 1/m \\ge 50\\%$ amplitude when activating $m \\ge 2$ behaviors simultaneously.</li>
-        <li><strong>Fixed-Size Nonlinear Baking vs. Linear Task Arithmetic:</strong> Explicit 2-layer proof where linear weight addition $W_0 + \\Delta W_1 + \\Delta W_2$ fails via cross-term interference while a nonlinear decoder $D : [0,1]^k \\to \\Theta_{\\mathcal{B}}$ synthesizes exact joint behavior inside the unchanged parameter vector.</li>
-        <li><strong>Strict Pareto Extrapolation Theorem:</strong> Evaluating an $\\varepsilon$-accurate decoder at the clean corner $z^* = (\\mathbf{1}_{\\text{good}}, \\mathbf{0}_{\\text{bad}})$ strictly Pareto-dominates $100\\%$ of single-specialty or collateral-tainted training checkpoints.</li>
-      </ol>
+      <p>Discharges constructive zero-collateral native editing on both coupled witnesses without assuming the decoder in P3, proves pre-tuning Jacobian-kernel drift certificates ($\\le \\tfrac{1}{2}H\\|v\\|^2$) vs. equal-score forced trade-offs, separates checkpoint-conditioned $\\mathcal{D}_B(\\theta,0)=\\theta$ from signature-only $D_B(s)$, and proves ordered edit-history compilation on non-commuting edits.</p>
     `
   },
   {
-    slug: "proof-4",
-    group: "Target MUAT Proofs",
-    title: "11. Proof 4: Compute-Leverage Law & Latent-Space Adam",
-    meta: "milestones/04_compute_leverage · ComputeLeverage.lean",
+    slug: "proof-4-5",
+    group: "Milestone Proof Summaries",
+    title: "14. Milestones 4 & 5: Latent Optimization & Flagship MUAT Synthesis",
+    meta: "04_compute_leverage & 05_muat_synthesis",
     body: `
-      <p><strong>What Milestone 4 proves in Lean 4:</strong></p>
-      <ol>
-        <li><strong>Subspace-Compiled Parameter Complexity:</strong> Under Postulate P4 (rank-$K$ weight-delta subspace around $W_0$), $D(z) = W_0 + U(\\psi(z) - \\psi(z_0))$ preserves $D(z_0) = W_0$ identically and requires $O(\\mathrm{poly}(k, K))$ decoder parameters—strictly independent of ambient weight count $N = |\\Theta_{\\mathcal{B}}|$.</li>
-        <li><strong>$(N/k)\\times$ Gradient-Noise Rejection in Latent Adam:</strong> Optimizing in $k$-dimensional latent coordinates eliminates $(N - k)$ off-manifold noise dimensions, preventing catastrophic forgetting of base capabilities.</li>
-        <li><strong>Zero-Data Probe Compilation:</strong> Driving unlabeled probe mismatch $\\|S_{\\mathcal{P}}(\\mathrm{Realize}(D(z))) - s^*\\|_2 \\le \\eta$ bounds global functional error by $O(\\eta / \\gamma)$ with zero labeled task examples.</li>
-      </ol>
-    `
-  },
-  {
-    slug: "proof-5",
-    group: "Target MUAT Proofs",
-    title: "12. Proof 5: Unified Meta Universal Approximation Theorem",
-    meta: "milestones/05_muat_synthesis · MuatSynthesis.lean",
-    body: `
-      <p><strong>What Milestone 5 proves in Lean 4:</strong></p>
-      <p>Imports Milestones 1–4 into a single end-to-end theorem: for any source architectures $\\mathcal{A}_1, \\dots, \\mathcal{A}_r$, fixed-size target architecture $\\mathcal{B}$, continuous multi-model behavioral operator $\\mathcal{F}$, and precision $\\varepsilon > 0$, composing $M = O(k)$ invariant probes $E_{\\mathcal{P}}$, coordinate operator $H_{\\mathcal{F}}$ on $[0,1]^k$, and subspace-compiled canonical decoder $D_{\\mathcal{B}}$ synthesizes native target weights $\\hat{w}_{\\mathcal{B}} \\in \\Theta_{\\mathcal{B}}$ within uniform functional error $\\varepsilon$ at $O(\\mathrm{poly}(k, K))$ complexity—accompanied by the 4-way leave-one-postulate-out sharpness corollary.</p>
+      <p><strong>Milestone 4</strong> proves subspace edit error decomposition, explicit $k \\le N$ noise projection, pullback trust-region calibration, 4-bank Goodhart isolation, and full amortized break-even $N^* &gt; A/(b-c)$ across supervised edits, Living Codebook verifier search, and native serving.</p>
+      <p><strong>Milestone 5</strong> chains Milestones 1–4 end-to-end with explicit ReLU spline ($1/(8m^2)$), reciprocal mesh, and probe-noise ($4\\eta$) constants—discharging both nonlinear single-subject witnesses in one checked Lean build with clean <code>#print axioms</code>.</p>
     `
   }
 ];
 
 const GATE_LABELS = {
-  speedup_harness_ready: "100× speedup",
-  by_hand_forensics_done: "10× by-hand",
-  orthogonal_search_done: "10× minimal-prior",
-  non_vacuity_witness_compiled: "witness",
-  leave_one_out_sharpness_proven: "sharpness",
-  zero_sorry_and_clean_axioms: "0-sorry"
+  speedup_harness_ready: "fast-loop & CI",
+  by_hand_forensics_done: "exact witnesses",
+  orthogonal_search_done: "blind spec review",
+  non_vacuity_witness_compiled: "witness compiled",
+  leave_one_out_sharpness_proven: "sharpness wall",
+  zero_sorry_and_clean_axioms: "0-sorry & axioms"
 };
 
 function esc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-/* --- Clean Multi-Page History Router --- */
 function parseRoute(pathname) {
   const parts = pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean);
   const root = parts[0] || 'overview';
   const sub = parts[1] || null;
-  if (['overview', 'papers', 'learn', 'qc'].includes(root)) {
+  if (['overview', 'contracts', 'papers', 'learn', 'qc'].includes(root)) {
     return { page: root, sub };
   }
   return { page: 'overview', sub: null };
@@ -710,12 +822,15 @@ function go(path) {
 async function applyRoute() {
   const { page, sub } = parseRoute(location.pathname);
   CURRENT_PAGE = page;
-  ['overview', 'papers', 'learn', 'qc'].forEach(p => {
+  ['overview', 'contracts', 'papers', 'learn', 'qc'].forEach(p => {
     document.getElementById('page-' + p).hidden = (p !== page);
     document.getElementById('nav-' + p).classList.toggle('active', p === page);
   });
 
-  if (page === 'papers') {
+  if (page === 'contracts') {
+    if (sub && CONTRACT_ORDER.includes(sub)) CURRENT_CONTRACT = sub;
+    renderContractsPage();
+  } else if (page === 'papers') {
     const targetMs = sub || CURRENT_MS;
     if (!CURRENT_MS_DATA || CURRENT_MS !== targetMs) {
       await loadMilestone(targetMs, false);
@@ -730,12 +845,142 @@ async function applyRoute() {
 
 window.addEventListener('popstate', applyRoute);
 
-/* --- State Fetch & Overview Renderers --- */
+/* --- Lightweight Markdown-to-Clean-HTML Renderer (with Math Preservation) --- */
+function renderMarkdownToHtml(md) {
+  if (!md) return '<p style="color:var(--mute);">Document not synced yet.</p>';
+  const mathStore = [];
+  const stash = m => { mathStore.push(m); return `@@MDMATH_${mathStore.length - 1}@@`; };
+  let src = md.replace(/\$\$[\s\S]*?\$\$/g, stash).replace(/\$[^$\n]+\$/g, stash);
+
+  function inlineFmt(t) {
+    return esc(t)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1 ↗</a>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, lbl, target) => {
+        const clean = target.split('#')[0];
+        const map = {
+          'HANDOFF.md': '/contracts/handoff',
+          'ROADMAP.md': '/contracts/roadmap',
+          '../ROADMAP.md': '/contracts/roadmap',
+          'WITNESS_CONTRACTS.md': '/contracts/witness_contracts',
+          '../WITNESS_CONTRACTS.md': '/contracts/witness_contracts',
+          'MODEL_ZOOS.md': '/contracts/model_zoos',
+          '../MODEL_ZOOS.md': '/contracts/model_zoos',
+          'SCALE_EXTRAPOLATION.md': '/contracts/scale_extrapolation',
+          'APPLICATION_GATES.md': '/contracts/application_gates',
+          'OBSTRUCTIONS.md': '/contracts/obstructions',
+          'CANDIDATES.md': '/contracts/candidates',
+          'ORCHESTRATION.md': '/contracts/orchestration'
+        };
+        if (map[clean]) {
+          return `<a href="${map[clean]}" onclick="return go('${map[clean]}')">${lbl}</a>`;
+        }
+        return `<span>${lbl}</span>`;
+      });
+  }
+
+  const lines = src.split('\n');
+  let html = '';
+  let i = 0;
+  while (i < lines.length) {
+    const ln = lines[i];
+    if (!ln.trim()) { i++; continue; }
+
+    if (ln.startsWith('# ')) {
+      html += `<h2>${inlineFmt(ln.slice(2).trim())}</h2>`;
+      i++;
+      continue;
+    }
+    if (ln.startsWith('## ')) {
+      html += `<h3>${inlineFmt(ln.slice(3).trim())}</h3>`;
+      i++;
+      continue;
+    }
+    if (ln.startsWith('### ')) {
+      html += `<h4 style="font-size:14.5px;font-weight:700;color:var(--ink);margin:18px 0 6px;">${inlineFmt(ln.slice(4).trim())}</h4>`;
+      i++;
+      continue;
+    }
+    if (ln.trim().startsWith('|') && i + 1 < lines.length && lines[i + 1].includes('---')) {
+      const hdrCells = ln.trim().replace(/^\||\|$/g, '').split('|').map(c => `<th>${inlineFmt(c.trim())}</th>`).join('');
+      i += 2;
+      let rowsHtml = '';
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const cells = lines[i].trim().replace(/^\||\|$/g, '').split('|').map(c => `<td>${inlineFmt(c.trim())}</td>`).join('');
+        rowsHtml += `<tr>${cells}</tr>`;
+        i++;
+      }
+      html += `<table><thead><tr>${hdrCells}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+      continue;
+    }
+    if (/^\s*[-*]\s+/.test(ln)) {
+      let items = '';
+      while (i < lines.length && (/^\s*[-*]\s+/.test(lines[i]) || /^\s{2,}\S/.test(lines[i]))) {
+        if (/^\s*[-*]\s+/.test(lines[i])) {
+          items += `<li>${inlineFmt(lines[i].replace(/^\s*[-*]\s+/, ''))}`;
+          i++;
+          while (i < lines.length && /^\s{2,}[-*]\s+/.test(lines[i])) {
+            items += `<br/><span style="color:var(--mute);">•</span> ${inlineFmt(lines[i].replace(/^\s+[-*]\s+/, ''))}`;
+            i++;
+          }
+          items += `</li>`;
+        } else {
+          i++;
+        }
+      }
+      html += `<ul>${items}</ul>`;
+      continue;
+    }
+    if (/^\s*\d+\.\s+/.test(ln)) {
+      let items = '';
+      while (i < lines.length && (/^\s*\d+\.\s+/.test(lines[i]) || /^\s{2,}[-*]\s+/.test(lines[i]))) {
+        if (/^\s*\d+\.\s+/.test(lines[i])) {
+          items += `<li>${inlineFmt(lines[i].replace(/^\s*\d+\.\s+/, ''))}`;
+          i++;
+          while (i < lines.length && /^\s{2,}[-*]\s+/.test(lines[i])) {
+            items += `<br/><span style="color:var(--mute);">•</span> ${inlineFmt(lines[i].replace(/^\s+[-*]\s+/, ''))}`;
+            i++;
+          }
+          items += `</li>`;
+        } else {
+          i++;
+        }
+      }
+      html += `<ol>${items}</ol>`;
+      continue;
+    }
+
+    let para = ln.trim();
+    i++;
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !lines[i].startsWith('#') &&
+      !lines[i].trim().startsWith('|') &&
+      !/^\s*[-*]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i])
+    ) {
+      para += ' ' + lines[i].trim();
+      i++;
+    }
+    html += `<p>${inlineFmt(para)}</p>`;
+  }
+
+  return html.replace(/@@MDMATH_(\d+)@@/g, (_, idx) => mathStore[Number(idx)]);
+}
+
 async function fetchState() {
   try {
-    const res = await fetch('/api/state', { cache: 'no-store' });
-    APP_STATE = await res.json();
+    const [resState, resOps] = await Promise.all([
+      fetch('/api/state', { cache: 'no-store' }),
+      fetch('/api/ops', { cache: 'no-store' })
+    ]);
+    APP_STATE = await resState.json();
+    if (resOps.ok) OPS_STATE = await resOps.json();
     renderOverview();
+    renderContractsPage();
     renderPaperSideNav();
     renderQC();
     document.getElementById('sync-stamp').textContent = 'synced ' + new Date().toLocaleTimeString();
@@ -744,12 +989,26 @@ async function fetchState() {
   }
 }
 
+async function copyResumePrompt() {
+  const promptTxt = (OPS_STATE && OPS_STATE.cold_start_prompt) || '';
+  if (!promptTxt) return;
+  const btn = document.getElementById('copy-resume-btn');
+  try {
+    await navigator.clipboard.writeText(promptTxt);
+    btn.textContent = 'copied prompt ✓';
+  } catch (_) {
+    btn.textContent = 'select box below';
+  }
+  setTimeout(() => { btn.textContent = 'copy cold-start prompt ⎘'; }, 2200);
+}
+
 function renderOverview() {
   if (!APP_STATE) return;
   const p = APP_STATE.project || {};
   const h = p.hud || {};
   const agents = p.active_agents || [];
   const cN = agents.filter(a => a.tier === 'carbon').length;
+  const aN = agents.filter(a => a.tier === 'astra').length;
   const nN = agents.filter(a => a.tier === 'neon').length;
   const hN = agents.filter(a => a.tier === 'hydrogen').length;
 
@@ -757,11 +1016,11 @@ function renderOverview() {
 
   const facts = [
     ["unproven lean sorrys", `${h.total_lean_sorrys ?? '—'} remaining`],
-    ["verified theorems", `${h.theorems_verified ?? 0} / ${h.theorems_total ?? 5}`],
-    ["non-vacuity witnesses", `${h.witnesses_verified ?? 0} / ${h.witnesses_total ?? 5}`],
-    ["sharpness counterexamples", `${h.sharpness_counterexamples_verified ?? 0} / ${h.sharpness_counterexamples_total ?? 4}`],
-    ["swarm roster", `${cN} carbon · ${nN} neon · ${hN} hydrogen`],
-    ["milestone 06 empirical gate", h.total_lean_sorrys === 0 ? "unlocked" : "locked until 0 sorry"]
+    ["verified core theorems", `${h.theorems_verified ?? 0} / ${h.theorems_total ?? 5}`],
+    ["constructive witnesses", `${h.witnesses_verified ?? 0} / ${h.witnesses_total ?? 5}`],
+    ["obstructions logged", `${h.obstructions_logged ?? 6} in OBSTRUCTIONS.md`],
+    ["cross-family roster", `${cN} carbon · ${aN} astra · ${nN} neon · ${hN} hydrogen`],
+    ["dev diagnostic cap", `≤ $${(h.discovery_cap_usd_per_cycle ?? 3).toFixed(2)} / cycle (M6 sealed)`]
   ];
   document.getElementById('hud-facts').innerHTML = facts
     .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
@@ -794,6 +1053,42 @@ function renderOverview() {
   }).join('');
 
   renderAgentsList();
+  renderOpsAndQueue();
+}
+
+function renderOpsAndQueue() {
+  if (!OPS_STATE) return;
+  const q = OPS_STATE.queue || {};
+  const tasks = q.tasks || [];
+  const opsFacts = [
+    ["active branch", q.active_branch || "feat/muat-latent-adam-proof"],
+    ["astra plan gate", q.astra_plan_approved ? "approved" : "awaiting final sign-off"],
+    ["max kickoff gate", q.kickoff_authorized ? "authorized" : "holding (0 spend)"],
+    ["metered modal spend", `$${Number(OPS_STATE.total_modal_usd || 0).toFixed(2)} / $${Number((q.rules && q.rules.dev_discovery_cap_usd_per_cycle) || 3).toFixed(2)} cap`],
+    ["sealed split looks", `${OPS_STATE.sealed_split_looks ?? 0} looks`],
+    ["active horizons", `${(q.rules && q.rules.active_horizons_allowed) ?? 0} (H0–H5 dormant)`]
+  ];
+  document.getElementById('ops-facts').innerHTML = opsFacts
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .join('');
+  document.getElementById('resume-prompt-box').textContent = OPS_STATE.cold_start_prompt || '';
+
+  document.getElementById('queue-list').innerHTML = tasks.map(t => {
+    const deps = (t.depends_on && t.depends_on.length) ? `after ${t.depends_on.join(', ')}` : 'root gate';
+    return `
+      <li>
+        <div class="row-meta">
+          <span style="color:${t.status === 'in_progress' ? 'var(--hot)' : 'var(--ink)'};">${esc(t.task_id)} · ${esc(t.status)}</span>
+          <span>${esc(t.owner_role)}</span>
+          <span>${esc(deps)}</span>
+        </div>
+        <div>
+          <div class="row-title">${esc(t.title)}</div>
+          <div class="row-sub"><code>${esc(t.next_command || '')}</code></div>
+        </div>
+      </li>
+    `;
+  }).join('');
 }
 
 function filterAgents(tier, btn) {
@@ -801,6 +1096,42 @@ function filterAgents(tier, btn) {
   btn.parentElement.querySelectorAll('.txt-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderAgentsList();
+  renderOpsAndQueue();
+}
+
+function renderOpsAndQueue() {
+  if (!OPS_STATE) return;
+  const q = OPS_STATE.queue || {};
+  const tasks = q.tasks || [];
+  const opsFacts = [
+    ["active branch", q.active_branch || "feat/muat-latent-adam-proof"],
+    ["astra plan gate", q.astra_plan_approved ? "approved" : "awaiting final sign-off"],
+    ["max kickoff gate", q.kickoff_authorized ? "authorized" : "holding (0 spend)"],
+    ["metered modal spend", `$${Number(OPS_STATE.total_modal_usd || 0).toFixed(2)} / $${Number((q.rules && q.rules.dev_discovery_cap_usd_per_cycle) || 3).toFixed(2)} cap`],
+    ["sealed split looks", `${OPS_STATE.sealed_split_looks ?? 0} looks`],
+    ["active horizons", `${(q.rules && q.rules.active_horizons_allowed) ?? 0} (H0–H5 dormant)`]
+  ];
+  document.getElementById('ops-facts').innerHTML = opsFacts
+    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+    .join('');
+  document.getElementById('resume-prompt-box').textContent = OPS_STATE.cold_start_prompt || '';
+
+  document.getElementById('queue-list').innerHTML = tasks.map(t => {
+    const deps = (t.depends_on && t.depends_on.length) ? `after ${t.depends_on.join(', ')}` : 'root gate';
+    return `
+      <li>
+        <div class="row-meta">
+          <span style="color:${t.status === 'in_progress' ? 'var(--hot)' : 'var(--ink)'};">${esc(t.task_id)} · ${esc(t.status)}</span>
+          <span>${esc(t.owner_role)}</span>
+          <span>${esc(deps)}</span>
+        </div>
+        <div>
+          <div class="row-title">${esc(t.title)}</div>
+          <div class="row-sub"><code>${esc(t.next_command || '')}</code></div>
+        </div>
+      </li>
+    `;
+  }).join('');
 }
 
 function renderAgentsList() {
@@ -811,6 +1142,7 @@ function renderAgentsList() {
     <li>
       <div class="row-meta">
         <span style="color:var(--ink);">${esc(a.tier)} · ${esc(a.status)}</span>
+        <span>${esc(a.model || '')}</span>
         <span>${esc(a.milestone)}</span>
       </div>
       <div>
@@ -819,6 +1151,27 @@ function renderAgentsList() {
       </div>
     </li>
   `).join('');
+}
+
+/* --- Contracts & Horizons Page --- */
+function renderContractsPage() {
+  if (!APP_STATE || !APP_STATE.docs) return;
+  const docs = APP_STATE.docs;
+  const nav = document.getElementById('contract-side-nav');
+  nav.innerHTML = `<div class="side-group">Roadmap &amp; Governance</div>` +
+    CONTRACT_ORDER.filter(k => docs[k]).map(k => {
+      const d = docs[k];
+      return `<a class="side-link ${k === CURRENT_CONTRACT ? 'active' : ''}"
+        href="/contracts/${encodeURIComponent(k)}"
+        onclick="return go('/contracts/${encodeURIComponent(k)}')">${esc(d.title)}</a>`;
+    }).join('');
+
+  const cur = docs[CURRENT_CONTRACT] || docs.roadmap;
+  if (!cur) return;
+  document.getElementById('contract-file-label').textContent = cur.filename;
+  const stage = document.getElementById('contract-stage');
+  stage.innerHTML = `<div class="meta-line">milestones/${esc(cur.filename)}</div>` + renderMarkdownToHtml(cur.content);
+  typesetMath(stage);
 }
 
 /* --- Working Papers Page --- */
@@ -862,7 +1215,7 @@ function setPaperMode(mode) {
 }
 
 function parseLatexToCleanHtml(tex) {
-  if (!tex) return '<div class="prose"><p style="color:var(--mute)">Milestone 06 has no LaTeX scratchpad—it is gated until Milestones 01–05 reach 0 sorry.</p></div>';
+  if (!tex) return '<div class="prose"><p style="color:var(--mute)">Milestone 06 is gated behind scoped Lean verification of Milestones 01–05 and Zoo-0 reproduction.</p></div>';
   const titleMatch = tex.match(/\\title\{([\s\S]*?)\}\s*\\author/);
   const authorMatch = tex.match(/\\author\{([\s\S]*?)\}\s*\\date/);
   const dateMatch = tex.match(/\\date\{([\s\S]*?)\}/);
@@ -969,7 +1322,8 @@ function renderPaperStage() {
       el.innerHTML = parseLatexToCleanHtml(CURRENT_MS_DATA.paper_tex);
       typesetMath(el);
     } else {
-      el.innerHTML = `<pre class="code-plain" style="white-space:pre-wrap;">${esc(CURRENT_MS_DATA.readme_md)}</pre>`;
+      el.innerHTML = `<article class="prose">${renderMarkdownToHtml(CURRENT_MS_DATA.readme_md)}</article>`;
+      typesetMath(el);
     }
   } else if (PAPER_MODE === 'pdf') {
     el.innerHTML = CURRENT_MS_DATA.paper_tex
@@ -993,7 +1347,7 @@ function renderPaperStage() {
   }
 }
 
-/* --- Learning Guide Page (One Chapter at a Time, Calm & Uncluttered) --- */
+/* --- Learning Guide Page --- */
 function renderLearnPage() {
   const nav = document.getElementById('learn-side-nav');
   let curGroup = '';
@@ -1030,11 +1384,10 @@ function renderLearnPage() {
   } else if (lesson.sketch === 'box') {
     sketchHtml = `
       <div class="sketch">
-        <div class="sketch-title">Interactive sketch — compare softmax simplex, linear merging, and nonlinear box D(z)</div>
-        <div class="ctrl-row"><span>skill A</span><input type="range" id="box-a" min="0" max="100" value="100" oninput="updateBoxSim()" /><b id="box-a-val">1.00</b></div>
-        <div class="ctrl-row"><span>skill B</span><input type="range" id="box-b" min="0" max="100" value="100" oninput="updateBoxSim()" /><b id="box-b-val">1.00</b></div>
-        <div class="ctrl-row"><span>curvature</span><input type="range" id="box-c" min="0" max="80" value="45" oninput="updateBoxSim()" /><b id="box-c-val">0.45</b></div>
-        <dl class="facts" style="grid-template-columns:1fr;max-width:30em;margin-top:10px;" id="box-bars"></dl>
+        <div class="sketch-title">Interactive sketch — single-subject edit u ↦ q holding protected v fixed on h = x₁ + b x₂, y = ReLU(a h − 1)</div>
+        <div class="ctrl-row"><span>target q</span><input type="range" id="box-a" min="0" max="100" value="100" oninput="updateBoxSim()" /><b id="box-a-val">1.00</b></div>
+        <div class="ctrl-row"><span>protected v</span><input type="range" id="box-b" min="0" max="100" value="100" oninput="updateBoxSim()" /><b id="box-b-val">1.00</b></div>
+        <dl class="facts" style="grid-template-columns:1fr;max-width:34em;margin-top:10px;" id="box-bars"></dl>
       </div>
     `;
   } else if (lesson.sketch === 'probe') {
@@ -1045,7 +1398,7 @@ function renderLearnPage() {
         <div class="ctrl-row"><span>probes M</span><input type="range" id="prb-m" min="2" max="40" value="18" oninput="updateProbeSim()" /><b id="prb-m-val">18</b></div>
         <div class="ctrl-row"><span>weights |Θ|</span><input type="range" id="prb-n" min="1" max="4" value="3" oninput="updateProbeSim()" /><b id="prb-n-val">7B</b></div>
         <label style="font:12px/1.6 var(--mono);color:var(--mute);cursor:pointer;display:block;margin-top:6px;">
-          <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop Postulate P1 (inject non-smooth needle spike)
+          <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop Postulate P1 (inject non-smooth off-probe needle)
         </label>
         <p id="prb-readout" style="font:12.5px/1.6 var(--mono);color:var(--ink);margin-top:10px;"></p>
       </div>
@@ -1082,7 +1435,6 @@ function renderLearnPage() {
   if (lesson.sketch === 'probe') updateProbeSim();
 }
 
-/* --- Minimal Monochrome Sketch Updaters --- */
 function updateDymSim() {
   const s = document.getElementById('dym-slider');
   if (!s) return;
@@ -1112,23 +1464,20 @@ function updateDymSim() {
 function updateBoxSim() {
   const elA = document.getElementById('box-a');
   if (!elA) return;
-  const a = Number(elA.value) / 100;
-  const b = Number(document.getElementById('box-b').value) / 100;
-  const curv = Number(document.getElementById('box-c').value) / 100;
-  document.getElementById('box-a-val').textContent = a.toFixed(2);
-  document.getElementById('box-b-val').textContent = b.toFixed(2);
-  document.getElementById('box-c-val').textContent = curv.toFixed(2);
+  const q = Number(elA.value) / 100;
+  const v = Number(document.getElementById('box-b').value) / 100;
+  document.getElementById('box-a-val').textContent = q.toFixed(2);
+  document.getElementById('box-b-val').textContent = v.toFixed(2);
 
-  const sum = Math.max(a + b, 1e-6);
-  const simA = (a + b > 1) ? (a / sum) : a;
-  const simB = (a + b > 1) ? (b / sum) : b;
-  const ct = curv * a * b * 0.75;
-  const linA = Math.max(0, a - ct), linB = Math.max(0, b - ct);
+  const aRaw = 1 + q;
+  const bOrig = 1 + v; /* at u_0 = 0, b_0 = 1 + v */
+  const rawProt = Math.max(0, aRaw * bOrig - 1);
+  const bComp = (1 + v) / (1 + q);
+  const compProt = Math.max(0, aRaw * bComp - 1);
 
   document.getElementById('box-bars').innerHTML = `
-    <div><dt>softmax simplex (radio buttons)</dt><dd>A ${(simA*100).toFixed(0)}% · B ${(simB*100).toFixed(0)}%</dd></div>
-    <div><dt>linear merge (W₀ + ΔW_A + ΔW_B)</dt><dd>A ${(linA*100).toFixed(0)}% · B ${(linB*100).toFixed(0)}%</dd></div>
-    <div><dt>MUAT nonlinear box D(z)</dt><dd style="color:var(--hot);">A ${(a*100).toFixed(0)}% · B ${(b*100).toFixed(0)}%</dd></div>
+    <div><dt>naive shared-weight nudge (a'=${aRaw.toFixed(2)}, b=${bOrig.toFixed(2)})</dt><dd>target ${q.toFixed(2)} · protected ${rawProt.toFixed(2)} (drift +${(rawProt - v).toFixed(2)})</dd></div>
+    <div><dt>MUAT coupled native decode (a'=${aRaw.toFixed(2)}, b'=${bComp.toFixed(2)})</dt><dd style="color:var(--hot);">target ${q.toFixed(2)} · protected ${compProt.toFixed(2)} (drift 0.00)</dd></div>
   `;
 }
 
@@ -1146,19 +1495,41 @@ function updateProbeSim() {
 
   const out = document.getElementById('prb-readout');
   if (spike) {
-    out.textContent = `unidentifiable — non-smooth spike between your ${M} probes has 0 probe delta (Goldwasser '22).`;
+    out.textContent = `fiber diameter ≥ 1 — off-probe needle between your ${M} probes triggers certified abstention (Goldwasser '22).`;
   } else if (M < k) {
-    out.textContent = `collision guaranteed (M < k) — a ${k - M}-dimensional subspace of distinct behaviors shares identical signatures.`;
+    out.textContent = `fiber collision guaranteed (M < k) — a ${k - M}-dimensional subspace shares identical transcripts.`;
   } else {
     const frame = Math.min(1.0, Math.sqrt((M - k + 1) / k)).toFixed(2);
     out.textContent = `uniquely pinned (M ≥ k, frame γ ≈ ${frame}) across ${sizes[nIdx]} weights — independent of |Θ|.`;
   }
 }
 
-/* --- QC Page --- */
+/* --- QC & Ledgers Page --- */
 function renderQC() {
   if (!APP_STATE) return;
-  document.getElementById('orch-md-box').textContent = APP_STATE.orchestration_md || '';
+  const obsEl = document.getElementById('obstructions-box');
+  const orchEl = document.getElementById('orch-md-box');
+  const docs = APP_STATE.docs || {};
+  obsEl.innerHTML = renderMarkdownToHtml(docs.obstructions ? docs.obstructions.content : '');
+  orchEl.innerHTML = renderMarkdownToHtml(APP_STATE.orchestration_md || '');
+  typesetMath(obsEl);
+  typesetMath(orchEl);
+
+  const ledgerRows = (OPS_STATE && OPS_STATE.ledger) ? [...OPS_STATE.ledger].reverse() : [];
+  document.getElementById('ledger-list').innerHTML = ledgerRows.map(r => `
+    <li>
+      <div class="row-meta">
+        <span style="color:var(--ink);">${esc(r.wave_id)} · ${esc(r.verdict)}</span>
+        <span>$${Number(r.modal_usd || 0).toFixed(2)} · ${esc(r.commit_sha || '')}</span>
+        <span>${esc((r.timestamp || '').replace('T', ' ').replace('Z', ''))}</span>
+      </div>
+      <div>
+        <div class="row-title">${esc(r.task_id)} (${esc(r.actor)})</div>
+        <div class="row-sub">${esc(r.summary)}</div>
+      </div>
+    </li>
+  `).join('');
+
   document.getElementById('gates-list').innerHTML = (APP_STATE.milestones || []).map(m => {
     const g = m.ryan_xu_gates || {};
     const summary = Object.entries(GATE_LABELS)

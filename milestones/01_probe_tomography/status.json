@@ -1,17 +1,18 @@
 {
   "id": "01_probe_tomography",
   "number": 1,
-  "short_title": "Probe Limit & Behavioral Tomography",
-  "paper_title": "How Many Queries Pin Down a Mind? Cross-Architecture Behavioral Quotients and the Probe Limit Law",
+  "short_title": "Behavioral Geometry & Label-Free Internal Seismology",
+  "reviewed_contract": "../WITNESS_CONTRACTS.md",
+  "paper_title": "Organizing Models by Behavior: Bi-Lipschitz Probe Geometry, the Fiber-Radius Law, and Label-Free Internal Seismology",
   "status": "blueprint_ready",
   "progress_pct": 15,
   "lean_file": "lean/ProbeTomography.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 4,
-  "axioms_used": ["A1: Gauge & Architecture Symmetry", "A2: Fixed Unlabeled Probe Operator"],
-  "postulates_used": ["P1: Smooth k-Dimensional Behavioral Family"],
-  "prior_support": ["Chen & Chen (1995) Operator UAT", "Lu et al. (2021) DeepONet", "LLMPrint (2025)"],
-  "prior_guardrail": "Goldwasser et al. (FOCS 2022) — Cryptographically undetectable point backdoors prove P1 (smoothness) cannot be dropped.",
+  "axioms_used": ["A1: Gauge & Architecture Equivalence", "A2: Tiered Observation Protocol (Obs_IO, Obs_1, Obs_2)"],
+  "postulates_used": ["P1: Smooth Behavioral Family & Greedy Pair-Separation Coverage"],
+  "prior_support": ["Chen & Chen (1995) Operator UAT", "Nemhauser et al. (1978) Submodular Coverage", "Kornblith et al. (2019) CKA"],
+  "prior_guardrail": "Minimax Fiber-Radius Bound (≥ 1/2 diam T(H(s))), Goldwasser et al. (2022) off-probe point-trigger limit, and Locatello et al. (2019) static Gaussian rotation ambiguity.",
   "ryan_xu_gates": {
     "speedup_harness_ready": false,
     "by_hand_forensics_done": false,
@@ -20,13 +21,12 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["speed-neon-1", "forensics-hydrogen-wave", "referee-neon-1"],
+  "assigned_agents": ["speed-neon-1", "forensics-hydrogen-wave", "referee-astra-independent"],
   "checklist": [
     {"item": "Draft structured LaTeX blueprint & Lean 4 module skeleton", "done": true},
-    {"item": "Run 10x Hydrogen By-Hand Algebra on 1st-order symmetry blindspots (XOR/parity/palindrome) vs higher-order probes", "done": false},
-    {"item": "Prove Lemma 1.1 (Cross-Architecture Gauge Quotient Factorization) — 0 sorry", "done": false},
-    {"item": "Prove Theorem 1.2 (Information-Theoretic Lower Bound: M < k probes must collide) — 0 sorry", "done": false},
-    {"item": "Prove Theorem 1.3 (Poised Probe Sufficiency: M = O(k) pins Lipschitz k-dim behavior independent of |Θ|) — 0 sorry", "done": false},
-    {"item": "Prove Sharpness Counterexample 1.4 (Dropping P1 allows spike/point backdoors invisible to any M probes, cf. Goldwasser '22) + Concrete ReLU Witness", "done": false}
+    {"item": "Freeze Spec/ vs Proofs/ split and pass Astra blind back-translation on Fiber-Radius lower bound & exact bi-Lipschitz distance on Witness 1 & 2", "done": false},
+    {"item": "Prove exact behavioral geometry (||F_z - F_z'||_∞ = ||z - z'||_∞ on two-ray family; [1,4] bi-Lipschitz bounds on interacting family) — 0 sorry", "done": false},
+    {"item": "Prove strict 3-level internal observation ladder: Obs_IO ⊊ Obs_1 (1/2 vs 5/8 rescaling-invariant knockout + algebraic width-cloning pairing) ⊊ Obs_2 (max-2 vs max-3 backup channels) — 0 sorry", "done": false},
+    {"item": "Prove off-probe spike sharpness limit & static rotation-ambiguity witness; run fixed-coverage intervention prediction test on Zoo-0", "done": false}
   ]
 }
