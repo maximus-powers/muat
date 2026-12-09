@@ -4,8 +4,8 @@
   "short_title": "Behavioral Steering & Protected Native Editing",
   "reviewed_contract": "../WITNESS_CONTRACTS.md",
   "paper_title": "Disentangled Behavioral Steering: Pre-Tuning Feasibility Certificates, Dual-Mode Native Weight Decoding, and Ordered Multi-Edit History",
-  "status": "blueprint_ready",
-  "progress_pct": 15,
+  "status": "in_progress",
+  "progress_pct": 30,
   "lean_file": "lean/AdditiveSuperposition.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 5,
@@ -28,7 +28,7 @@
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false,
-    "blind_spec_review_done": false
+    "blind_spec_review_done": true
   },
   "assigned_agents": [
     "forensics-hydrogen-wave",
@@ -42,7 +42,7 @@
     },
     {
       "item": "Freeze single-subject edit contracts (target gain + protected drift, without assuming decoder in P3) and separate white-box D_B(\u03b8_src, \u0394z) from signature-only D_B(s)",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove constructive zero-collateral native editing on Two-Ray Witness (a'=1+q, b'=(1+v)/(1+q) vs raw edit drift 1\u21923) and Interacting Dense Witness B_1 vs separable positive control B_2 \u2014 0 sorry",

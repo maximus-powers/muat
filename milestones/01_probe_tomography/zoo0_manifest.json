@@ -44,6 +44,7 @@
       "val"
     ],
     "diagnostic_1_fixed_coverage_seismology": {
+      "fixture_scope": "controlled_dev_fixtures",
       "coverage_fraction": 1.0,
       "opaque_blind_view_verified": true,
       "same_io_verified": true,
@@ -53,6 +54,16 @@
       ],
       "io_only_empirical_worst_ko_err": 0.125,
       "obs1_permitted_w2_ko_err": 0.0,
+      "obs1_permitted_w2_ko_err_label": "exact_readout_control (modal_zoo0_sprint0.py:541-544); Astra independent zeroed-weight forward replay verified direct_readout_err=0.0, swapped_readout_err=0.25, io_midpoint_worst_err=0.125. Replace self-readout scorer with independent zeroed-weight forwards + swapped control on fresh evaluator-only material/IDs before promoting an empirical prediction claim.",
+      "astra_independent_zeroed_weight_replay": {
+        "withheld_ko_targets": [
+          0.5,
+          0.75
+        ],
+        "direct_readout_err": 0.0,
+        "swapped_readout_err": 0.25,
+        "io_midpoint_worst_err": 0.125
+      },
       "obs1_ko_sq_sum_even_vs_skew": [
         0.5,
         0.625

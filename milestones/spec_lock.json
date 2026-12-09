@@ -33,8 +33,15 @@
     ]
   },
   "blind_back_translation": {
-    "approved": false,
+    "approved": true,
     "reviewer": "astra",
-    "reviewed_cone_sha256": null
+    "reviewed_commit_sha": "7bc589bd540942e83a5950ebf1fb1a87ae72c375",
+    "reviewed_cone_sha256": "a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96",
+    "checker_source_sha256": "90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb",
+    "carry_forward_evidence_labels": [
+      "Diagnostic 1 (modal_zoo0_sprint0.py:541-544): shipped obs1_permitted_w2_ko_err is an exact readout control on controlled fixtures; independent zeroed-weight forward scorer, swapped readout control, and fresh evaluator-only material/IDs required before promoting an empirical prediction claim.",
+      "M4 SubspaceEditErrorDecompositionStmt: three-term comparison inequality over arbitrary intermediate points (cBar, thetaRef); optimizer gap, best achievable error, and speedup claims require defined optimization problems and M4-01 evidence.",
+      "CI provenance: ci_verify.py uses textual import/binding scans and cone version label; recheck any ci_verify.py modifications (differing from checker_source_sha256) independently and compare compiler-reported dependencies before inheriting S0-04 sign-off on later proof commits."
+    ]
   }
 }

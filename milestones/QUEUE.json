@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-09T20:48:00Z",
+  "updated_at": "2026-12-09T21:48:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -96,15 +96,16 @@
       "title": "Independent blind back-translation audit on comment-stripped Spec/*.lean",
       "owner_role": "carbon",
       "independent_reviewer": "astra",
-      "status": "in_progress",
+      "status": "done",
       "depends_on": ["S0-01", "S0-02"],
-      "attempts": 1,
+      "attempts": 2,
       "max_attempts": 2,
-      "next_command": "Awaiting Astra S0-04 R2 blind back-translation on updated *Stmt types (cone a5a98f432b933677)",
+      "next_command": "Completed: Astra S0-04 APPROVED at commit 7bc589bd540942e83a5950ebf1fb1a87ae72c375 (cone a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96, checker 90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb)",
       "artifacts": [
+        "milestones/spec_lock.json",
         "milestones/WITNESS_CONTRACTS.md"
       ],
-      "notes": "Carbon owns export/orchestration; Astra performs independent blind verification only (zero execution ownership); required before Hydrogen leaf waves."
+      "notes": "Astra verified all 33 kernel type bindings on Modal; recheck ci_verify.py edits (differing from checker_source_sha256) and compiler-reported dependencies before inheriting S0-04 sign-off on later proof commits."
     },
     {
       "task_id": "S0-05",
@@ -137,7 +138,7 @@
       "artifacts": [
         "milestones/WITNESS_CONTRACTS.md"
       ],
-      "notes": "Explicitly depends on S0-05 Zoo-0 data task."
+      "notes": "Controlled dev fixtures (0 sealed looks). Shipped obs1_permitted_w2_ko_err (modal_zoo0_sprint0.py:541-544) labeled exact readout control; Astra independent zeroed-weight forward replay passed (0.0 direct vs 0.25 swapped vs 0.125 I/O midpoint); replace self-readout scorer on fresh evaluator-only material/IDs before promoting empirical prediction claims."
     },
     {
       "task_id": "M1-01",
@@ -149,12 +150,12 @@
       "depends_on": ["S0-03", "S0-04"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Run <1s pre-Lean falsifiers, then dispatch bounded Hydrogen leaf waves (<=6 turns/leaf)",
+      "next_command": "Awaiting Max Gate #2 unlock via Tutor thread; then run <1s pre-Lean falsifiers and dispatch bounded Hydrogen leaf waves (<=6 turns/leaf)",
       "artifacts": [
         "milestones/01_probe_tomography/lean/ProbeTomography.lean",
         "milestones/01_probe_tomography/paper/main.tex"
       ],
-      "notes": "Keep fixed-graph knockout ladder separate from collinear-split evalAttr pairing."
+      "notes": "S0-03 & S0-04 complete; holding strictly at Max Gate #2. Keep fixed-graph knockout ladder separate from collinear-split evalAttr pairing."
     },
     {
       "task_id": "M2-01",
@@ -166,12 +167,12 @@
       "depends_on": ["S0-03", "S0-04"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Formalize d=3 3-cycle refutation, S_d Voronoi gap-4 lift, plain GL vs RoPE-commuting head gauges, and +-I MSE collapse",
+      "next_command": "Awaiting Max Gate #2 unlock via Tutor thread; then formalize S_d Voronoi gap-4 lift, plain GL vs RoPE-commuting head gauges, and +-I MSE collapse (d=3 3-cycle refutation already 0-sorry)",
       "artifacts": [
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean",
         "milestones/02_symmetry_collapse/paper/main.tex"
       ],
-      "notes": "Scope loss invariance strictly to architecture and observable."
+      "notes": "S0-03 & S0-04 complete; holding strictly at Max Gate #2. Scope loss invariance strictly to architecture and observable."
     },
     {
       "task_id": "M3-01",
@@ -205,7 +206,7 @@
         "milestones/05_muat_synthesis/lean/MuatSynthesis.lean",
         "milestones/05_muat_synthesis/paper/main.tex"
       ],
-      "notes": "Carbon/Neon execute; Astra verifies independently without co-authoring."
+      "notes": "Carbon/Neon execute; Astra verifies independently without co-authoring. Short proof hint for Witness2WidthOneCapacityFloorStmt: evaluate at X=0, t in {-1, 0, 1} (any single ridge is monotone in t vs V-profile (1/2, 0, 1/2))."
     },
     {
       "task_id": "M4-01",
@@ -222,7 +223,7 @@
         "milestones/04_compute_leverage/lean/ComputeLeverage.lean",
         "milestones/04_compute_leverage/paper/main.tex"
       ],
-      "notes": "Carbon/Neon build; Astra challenges baselines and audits cost ledger independently."
+      "notes": "SubspaceEditErrorDecompositionStmt labeled as 3-term comparison inequality over arbitrary intermediate points; optimizer gap, best achievable error, and speedup claims require defined optimization problems and empirical/theoretical evidence."
     },
     {
       "task_id": "M6-01",

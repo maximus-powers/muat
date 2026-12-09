@@ -28,7 +28,7 @@
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false,
-    "blind_spec_review_done": false
+    "blind_spec_review_done": true
   },
   "assigned_agents": [
     "orch-carbon-0",

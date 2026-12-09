@@ -4,8 +4,8 @@
   "short_title": "Behavioral Geometry & Label-Free Internal Seismology",
   "reviewed_contract": "../WITNESS_CONTRACTS.md",
   "paper_title": "Organizing Models by Behavior: Bi-Lipschitz Probe Geometry, the Fiber-Radius Law, and Label-Free Internal Seismology",
-  "status": "blueprint_ready",
-  "progress_pct": 15,
+  "status": "in_progress",
+  "progress_pct": 25,
   "lean_file": "lean/ProbeTomography.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 11,
@@ -29,7 +29,7 @@
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false,
-    "blind_spec_review_done": false
+    "blind_spec_review_done": true
   },
   "assigned_agents": [
     "speed-neon-1",
@@ -43,7 +43,7 @@
     },
     {
       "item": "Freeze Spec/ vs Proofs/ split and pass Astra blind back-translation on Fiber-Radius lower bound & exact bi-Lipschitz distance on Witness 1 & 2",
-      "done": false
+      "done": true
     },
     {
       "item": "Prove exact behavioral geometry (||F_z - F_z'||_\u221e = ||z - z'||_\u221e on two-ray; [1,4] bi-Lipschitz on bilinear witness; 1-scalar whole-square lower bound \u2265 1/2) \u2014 0 sorry",
