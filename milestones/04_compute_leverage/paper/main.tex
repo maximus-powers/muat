@@ -10,8 +10,8 @@
 \newtheorem{proposition}[theorem]{Proposition}
 
 \title{\textbf{Milestone Paper 4:}\\
-Optimizing Behavior in Latent Coordinates: Pullback Trust-Region\\
-Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics}
+Optimizing Behavior in Latent Coordinates: Pullback Damped Gauss--Newton,\\
+4-Bank Probe Isolation, and Scoped Empirical Falsifiers}
 \author{Maximus Powers \quad (\texttt{milestones/04\_compute\_leverage})}
 \date{Core Lean 4 Suite Verified (\texttt{4/4} Declarations at \texttt{0 sorry} in \texttt{ComputeLeverage})\\
 \& Matched 4-Bank / Living-Codebook Empirical Benchmarks Disclosed Below}
@@ -48,5 +48,13 @@ For $V \in \mathbb{R}^{k \times N}$ with orthonormal rows and $k \le N$, $\sum_{
 \textbf{(a) Living vs.\ Static Codebook Falsifier:} Versioned promotion $Z^{(t)} \to Z^{(t+1)}$ of development-verified residual skills earns a compounding claim iff it beats a static codebook of equal final capacity, equal data, and equal total cost on untouched depth-$(d+1)$ families.\\
 \textbf{(b) Subspace Approximation Floor:} For any rank-$K' < N$ linear subspace $W \subset \mathbb{R}^N$, $\sup_{\|v\|_2 \le 1} \inf_{w \in W} \|v - w\|_2 = 1$ on the Euclidean unit ball $B_2^N$ (while on the discrete basis $\{e_1,\dots,e_N\}$, $\max_i \inf_{w \in W} \|e_i - w\|_2 \ge \sqrt{1 - K'/N}$, which equals $1/\sqrt{N}$ at $K'=N-1$ and $\ge \sqrt{c}$ when $K' \le (1-c)N$). Whenever $d_{\mathrm{beh}}(R_B(\theta_0 + v), R_B(\theta_0 + w)) \ge \alpha \|v - w\|_2$ holds for every desired edit $v$ in that target set and every admissible approximant $w \in W_{\mathrm{adm}} \subseteq W$ ($W_{\mathrm{adm}} \neq \emptyset$), $\sup_v \inf_{w \in W_{\mathrm{adm}}} d_{\mathrm{beh}}(R_B(\theta_0 + v), R_B(\theta_0 + w))$ inherits the same lower bound multiplied by $\alpha$.
 \end{proposition}
+
+\section{Matched Empirical Evaluation \& Falsifier Outcomes}
+All empirical evaluations run with zero zoo-volume mounts (\texttt{0} sealed split looks), strict $\mathcal{P}_{\mathrm{val}}$-only stopping, runtime operation metering, and a single untouched $512$-point $\mathcal{D}_{\mathrm{eval}}$ score (\texttt{seed=601231}):
+\begin{enumerate}
+    \item \textbf{Frozen-Hidden Fixture A (Archived Negative Economic Result):} When first-layer hidden features $(W_1, b_1)$ remain fixed across behavioral coordinates, active-support linear readout least squares on the permitted source checkpoint recovers $16$-probe $\mathcal{P}_{\mathrm{opt}}$ targets to $\sim 5.0 \times 10^{-17}$ $\mathcal{D}_{\mathrm{eval}}$ RMSE ($0.0$ protected drift), retiring latent-chart economic leverage on frozen-hidden-support edits.
+    \item \textbf{Moving-Kink Nonlinear Fixture B ($N=1092$, $64/64$ Active Units, Blind $S_{64}$ Hungarian LAP + Label-Free $\mathcal{P}_{\mathrm{enc}}$ PCA):} When hidden hyperplane normals and kink thresholds move nonlinearly with behavior and $80$ $S_{64}$-permuted calibration checkpoints arrive without generator alignment or true $z$ labels, forward-only Pullback Damped Gauss--Newton (\texttt{Latent-GN}, $k=6, K=24$, $16$ $\mathcal{P}_{\mathrm{opt}}$ probes, $113$ metered decodes and $2{,}216$ probe forwards/task) reaches $0.01383$ $\mathcal{D}_{\mathrm{eval}}$ RMSE ($0.01337$ target, $0.01375$ protected drift), beating source frozen-first-layer readout ridge ($0.15337$), best $80$-checkpoint calibrated frozen-first-layer readout ridge ($0.06257$), aligned $80$-checkpoint linear weight combination ($0.04470$), singular-value-scaled $K=24$ white-box subspace Adam ($0.04001$), nearest-checkpoint $16$-probe white-box weight Adam ($0.07896$), matched-query SPSA ($0.23491$), and $128$-probe white-box weight Adam ($0.06704$). Overdetermined $512$-probe white-box weight Adam matches $\mathcal{P}_{\mathrm{val}}$ tolerance on $2/12$ tasks within $600$ steps ($10/12$ right-censored at $0.02409$ $\mathcal{D}_{\mathrm{eval}}$ RMSE, $938.0\text{M}$ metered FLOPs vs.\ $5.82\text{M}$ FLOPs/task and $52.77\text{G}$ setup FLOPs for MUAT, yielding a right-censored baseline lower bound $N^*_{\mathrm{LB}} \le 56.61$).
+    \item \textbf{Codebook Falsifier (Retention Verified, Single-Stage Compounding Retired):} Relabeling supplied evaluation motifs as an oracle-feature reuse control ($0.02254$ static at $50$ trials vs.\ $0.02379$ at $35$ trials), call-metered blind Stage-1 residual discovery ($148$ discovery+retention calls out of $628$) preserves Stage-0 primitives ($7.3 \times 10^{-8}$ max RMSE vs.\ $0.25625$ unconstrained joint static) and beats untrained random features ($0.05774 < 0.07079$), but loses on fresh depth-3 tasks to Equal-Information Residual Static ($0.05256$) and Direct Hierarchical $2$-Layer Scratch Search ($0.04256$). Single-stage promotion compounding is therefore archived as negative per the pre-registered falsifier contract.
+\end{enumerate}
 
 \end{document}

@@ -1,8 +1,8 @@
 {
   "project_name": "MUAT \u2014 Meta Universal Approximation Theorem",
-  "phase": "Core Milestones M1\u2013M5 Built (33/33 Lean Decls 0-sorry + M4 Benchmarks) \u2014 Running Astra Independent Core Sign-Off",
-  "orchestrator_status": "CORE_M1_M5_COMPLETE_IN_ASTRA_REVIEW",
-  "updated_at": "2026-12-09T23:06:00Z",
+  "phase": "Track A M1\u2013M5 APPROVED (33/33 Lean Decls 0-sorry) \u2014 M4-01 Empirical v2 in Astra Final Check",
+  "orchestrator_status": "TRACK_A_APPROVED_M4_EMPIRICAL_V2_IN_ASTRA_REVIEW",
+  "updated_at": "2026-12-09T23:41:00Z",
   "hud": {
     "total_lean_sorrys": 0,
     "theorems_verified": 1,
@@ -13,8 +13,8 @@
     "sharpness_counterexamples_total": 6,
     "obstructions_logged": 6,
     "discovery_cap_usd_per_cycle": 3.0,
-    "falsifier_latency_ms": 13.358,
-    "lean_incremental_sec": 10.52,
+    "falsifier_latency_ms": 13.614,
+    "lean_incremental_sec": 14.64,
     "verified_decls_count": 33,
     "total_decls_count": 33
   },
@@ -48,8 +48,8 @@
       "model": "gemini-4-carbon",
       "status": "active",
       "milestone": "05_muat_synthesis",
-      "current_task": "Completed 33/33 zero-sorry Lean 4.16.0 proofs across M1-M5, M4 4-bank/codebook benchmarks, 5 LaTeX PDFs, and 4 figures; submitting to Astra for independent core review.",
-      "updated_at": "2026-12-09T23:06:00Z"
+      "current_task": "Track A M1-M5 (33/33 Lean 0-sorry) APPROVED by Astra at ff9f40c; submitted corrected M4-01 v2 calibrated moving-kink & metered codebook falsifier artifacts for final Core closure.",
+      "updated_at": "2026-12-09T23:41:00Z"
     },
     {
       "id": "referee-astra-independent",
@@ -58,8 +58,8 @@
       "model": "gpt-6.2-astra",
       "status": "active",
       "milestone": "global",
-      "current_task": "Auditing 33/33 zero-sorry M1-M5 Lean proofs against locked cone a5a98f432b933677, M4 matched baselines/cost ledger, and paper scope honesty.",
-      "updated_at": "2026-12-09T23:06:00Z"
+      "current_task": "Approved Track A M1-M5 (33/33 Lean 0-sorry) at ff9f40c; verifying M4-01 v2 calibrated P_val-stopped benchmarks, negative-result archives, and homogeneous figure units.",
+      "updated_at": "2026-12-09T23:41:00Z"
     },
     {
       "id": "prof-neon-companion",

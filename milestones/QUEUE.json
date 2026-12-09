@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-09T23:06:00Z",
+  "updated_at": "2026-12-09T23:41:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -146,11 +146,11 @@
       "title": "Prove Fiber-Radius lower bound, two-ray/bilinear geometry & fixed-graph knockout ladder",
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
-      "status": "in_review",
+      "status": "done",
       "depends_on": ["S0-03", "S0-04"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "12/12 ProbeTomography declarations verified 0-sorry on Modal + off-bank (x=0.8) zeroed-weight forward scorer passed; submitted to Astra for independent core review",
+      "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (12/12 ProbeTomography 0-sorry + off-bank x=0.8 zeroed-weight forward scorer reproduced)",
       "artifacts": [
         "milestones/01_probe_tomography/lean/ProbeTomography/Proofs.lean",
         "milestones/01_probe_tomography/paper/main.tex",
@@ -164,11 +164,11 @@
       "title": "Prove d=3 pairwise-margin 3-cycle refutation, S_d Voronoi uniqueness & plain/RoPE head gauge bounds",
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
-      "status": "in_review",
+      "status": "done",
       "depends_on": ["S0-03", "S0-04"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "5/5 SymmetryCollapse declarations verified 0-sorry on Modal (0 open paper obligations); submitted to Astra for independent core review",
+      "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (5/5 SymmetryCollapse 0-sorry, 0 open paper obligations)",
       "artifacts": [
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse/Proofs.lean",
         "milestones/02_symmetry_collapse/paper/main.tex"
@@ -181,11 +181,11 @@
       "title": "Prove single-model steering, protected-behavior Taylor certificate & ordered edit composition",
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
-      "status": "in_review",
+      "status": "done",
       "depends_on": ["M1-01", "M2-01", "S0-06"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "7/7 AdditiveSuperposition declarations verified 0-sorry on Modal (incl. Lagrange MVT directional Taylor certificate & realized witnesses); submitted to Astra",
+      "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (7/7 AdditiveSuperposition 0-sorry)",
       "artifacts": [
         "milestones/03_additive_superposition/lean/AdditiveSuperposition/Proofs.lean",
         "milestones/03_additive_superposition/paper/main.tex"
@@ -198,11 +198,11 @@
       "title": "Compose M1-M3 synthesis discharging both nonlinear single-source witnesses in one checked build",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "in_review",
+      "status": "done",
       "depends_on": ["M1-01", "M2-01", "M3-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "5/5 MuatSynthesis declarations verified 0-sorry on Modal (3m-1/m-1 ReLU splines, dual-witness synthesis, 1/4 width-1 & 1/2 discrete floors, 9-part taxonomy); submitted to Astra",
+      "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (5/5 MuatSynthesis 0-sorry + spline measurements reproduced)",
       "artifacts": [
         "milestones/05_muat_synthesis/lean/MuatSynthesis/Proofs.lean",
         "milestones/05_muat_synthesis/paper/main.tex",
@@ -218,9 +218,9 @@
       "independent_reviewer": "astra",
       "status": "in_review",
       "depends_on": ["M3-01", "S0-05"],
-      "attempts": 1,
+      "attempts": 2,
       "max_attempts": 2,
-      "next_command": "4/4 ComputeLeverage declarations verified 0-sorry + 4-bank Subspace Pullback Latent benchmark (14.29x FLOP / 5.23x wall-clock) & Living-vs-Static Codebook falsifier completed (0 sealed looks); submitted to Astra",
+      "next_command": "4/4 ComputeLeverage Lean decls APPROVED at ff9f40c; M4 v2 empirical update (archived Fixture A negative result, calibrated blind-LAP moving-kink Latent-GN 0.01383 vs 0.04001 SV-subspace/0.04470 aligned-comb/0.06257 80-ckpt readout/2-of-12 censored 512p WB Adam N*_LB<=56.61, and retired single-stage codebook compounding 0.05774 vs 0.05256/0.04256) submitted to Astra",
       "artifacts": [
         "milestones/04_compute_leverage/lean/ComputeLeverage/Proofs.lean",
         "milestones/04_compute_leverage/paper/main.tex",
@@ -228,7 +228,7 @@
         "milestones/scripts/modal_m4_benchmarks_and_figures.py",
         "milestones/figures/fig4_latent_adam_and_codebook_leverage.png"
       ],
-      "notes": "SubspaceEditErrorDecompositionStmt labeled as 3-term comparison inequality; Living beats equal-cost Static on shared-motif depth-3 (0.02379 vs 0.08921) and fails as expected on no-motif control (0.57875 vs 0.53267)."
+      "notes": "Split verdict at ff9f40cc8dcb95055cbaa2ba82b4ef7a7b6e6775: Track A 4/4 Lean APPROVED; empirical promotion corrected with zero zoo mount, homogeneous fig1 units, archived frozen-hidden negative result, calibrated blind-LAP P_val-stopped moving-kink baselines, and retired single-stage codebook compounding."
     },
     {
       "task_id": "M6-01",

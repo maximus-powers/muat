@@ -3,9 +3,9 @@
   "number": 4,
   "short_title": "Latent Behavioral Optimization & Cost Leverage",
   "reviewed_contract": "../ROADMAP.md",
-  "paper_title": "Optimizing Behavior in Latent Coordinates: Pullback Trust-Region Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics",
+  "paper_title": "Optimizing Behavior in Latent Coordinates: Pullback Damped Gauss-Newton, 4-Bank Probe Isolation, and Scoped Empirical Falsifiers",
   "status": "in_review",
-  "progress_pct": 90,
+  "progress_pct": 95,
   "lean_file": "lean/ComputeLeverage.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 0,
@@ -51,7 +51,7 @@
       "done": true
     },
     {
-      "item": "Prove 4-Bank Probe Isolation & Goodhart Rule + Versioned Living vs. Equal-Capacity Static Codebook Falsifier \u2014 0 sorry",
+      "item": "Run calibrated P_val-stopped Moving-Kink evaluation (archiving Fixture A frozen-hidden negative result) + metered blind Codebook discovery falsifier (retiring single-stage compounding while verifying Stage-0 retention)",
       "done": true
     },
     {

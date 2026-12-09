@@ -16,15 +16,19 @@
     },
     "04_compute_leverage": {
       "pdf_compiled": true,
-      "pdf_bytes": 260389
+      "pdf_bytes": 272713
     },
     "05_muat_synthesis": {
       "pdf_compiled": true,
       "pdf_bytes": 244647
     }
   },
-  "zoo0_dev_subjects_checked": 87,
-  "sealed_split_looks": 0,
+  "zero_sealed_access_receipt": {
+    "zoo_volume_mounted": false,
+    "cache_path_exists_in_container": false,
+    "subjects_jsonl_opened": false,
+    "sealed_split_looks": 0
+  },
   "m1_independent_zeroed_weight_ko": {
     "withheld_test_input": 0.8,
     "withheld_in_P_enc": false,
@@ -98,62 +102,155 @@
       "w2_noisy_lean_bound": 0.0401221
     }
   ],
-  "m4_latent_adam_4bank": {
-    "native_param_count_N": 1092,
-    "subspace_rank_K": 10,
-    "latent_dim_k": 4,
-    "probe_bank_isolation_verified": true,
-    "sealed_split_looks": 0,
-    "muat_pullback_latent_update_18steps_16probes": {
-      "mean_deval_rmse": 0.00602,
-      "mean_protected_drift_rmse": 0.00507
+  "m4_fixture_a_frozen_hidden_negative_archive": {
+    "audited_commit_sha": "ff9f40cc8dcb95055cbaa2ba82b4ef7a7b6e6775",
+    "verdict": "NEGATIVE_ECONOMIC_RESULT_LEVERAGE_RETIRED_ON_FROZEN_HIDDEN_FIXTURE",
+    "reason": "In ff9f40c Fixture A, hidden weights (W_1, b_1) were fixed across z and 48/64 hidden slots were disconnected. Freezing the permitted source first layer and solving active-support linear least squares on the same 16 P_opt probes achieves machine-precision recovery (~1e-16), dominating MUAT (~0.0060) at negligible compute.",
+    "frozen_first_layer_active_readout_lstsq_16p": {
+      "fresh_deval_seed601231_mean_rmse": 4.964300899893753e-17,
+      "fresh_deval_seed601231_protected_drift": 0.0
     },
-    "matched_verifier_zeroth_order_spsa_weight_space_18steps": {
-      "mean_deval_rmse": 0.09247
-    },
-    "whitebox_weight_adam_same_16probes_18steps_overfit": {
-      "in_bank_popt_rmse": 0.01847,
-      "off_bank_deval_rmse": 0.06441
-    },
-    "whitebox_weight_adam_128probes_matched_quality": {
-      "mean_steps_to_match_muat": 100.0
-    },
-    "unaligned_weight_task_arithmetic_S64": {
-      "mean_deval_rmse": 0.59674
-    },
-    "goodhart_bank_reuse_negative_control": {
-      "in_bank_penc_rmse": 0.00042,
-      "off_bank_deval_rmse": 0.11683
-    },
-    "amortized_cost_ledger": {
-      "setup_flops_A": 1450735104.0,
-      "per_edit_baseline_flops_b": 41932800.0,
-      "per_edit_muat_flops_c_incl_writes": 2935114.0,
-      "per_edit_flop_ratio_b_over_c": 14.29,
-      "flop_break_even_deployments_N_star": 37.2,
-      "setup_wall_ms": 4121.76,
-      "mean_muat_edit_wall_ms": 15.79,
-      "mean_weight_adam_match_wall_ms": 85.07,
-      "wall_clock_break_even_deployments": 59.5
+    "preserved_ff9f40c_muat_dev_observations": {
+      "committed_artifact_rmse": 0.00602,
+      "astra_replay_rmse": 0.005985,
+      "local_seed_replay_rmse": 0.00597,
+      "committed_protected_drift": 0.00507
     }
   },
-  "m4_living_vs_static_codebook": {
-    "final_codebook_dim": 8,
-    "total_verifier_budget_charged": 600,
-    "living_promotion_overhead_charged": 176,
-    "living_trials_per_heldout_task": 35,
-    "static_trials_per_heldout_task": 50,
-    "retention_max_drift_on_Z0": 0.0,
-    "shared_motif_depth3_heldout_12tasks": {
-      "living_mean_rmse": 0.02379,
-      "static_equal_cost_mean_rmse": 0.08921,
-      "living_beats_static_at_equal_total_cost": true
+  "m4_fixture_b_moving_kink_calibrated": {
+    "benchmark_version": "m4_v2_moving_kink_blind_lap_pval_stopped",
+    "native_param_count_N": 1092,
+    "active_hidden_units": "64/64",
+    "calibration_models_S64_permuted": 80,
+    "generator_alignment_used": false,
+    "true_z_labels_used_in_setup_or_inference": false,
+    "subspace_rank_K": 24,
+    "label_free_latent_dim_k": 6,
+    "stopping_bank": "P_val_only_zero_D_eval_reads",
+    "untouched_eval_bank": "D_eval_512pts_seed601231_evaluated_once",
+    "muat_pullback_damped_gauss_newton_forward_only_16p": {
+      "mean_deval_total_rmse": 0.01383,
+      "mean_deval_target_ch01_rmse": 0.01337,
+      "mean_deval_protected_ch23_drift": 0.01375,
+      "metered_decodes_per_task": 113.0,
+      "metered_probe_forwards_per_task": 2216.0
     },
-    "no_shared_motif_falsifier_control_12tasks": {
-      "living_mean_rmse": 0.57875,
-      "static_equal_cost_mean_rmse": 0.53267,
-      "falsifier_rejects_promotion_without_motif_reuse": true
+    "source_frozen_first_layer_readout_ridge_16p_pval_tuned": {
+      "mean_deval_total_rmse": 0.15337
+    },
+    "calibrated_80ckpt_best_frozen_first_layer_readout_ridge_16p": {
+      "mean_deval_total_rmse": 0.06257,
+      "mean_deval_protected_ch23_drift": 0.06828
+    },
+    "calibrated_aligned_80ckpt_linear_weight_combination_16p": {
+      "mean_deval_total_rmse": 0.0447
+    },
+    "calibrated_aligned_K24_subspace_whitebox_adam_16p_pval_stopped": {
+      "unscaled_mean_deval_total_rmse": 0.07022,
+      "unscaled_protected_ch23_drift": 0.07672,
+      "sv_preconditioned_l2_mean_deval_total_rmse": 0.04001,
+      "sv_preconditioned_l2_protected_ch23_drift": 0.04755
+    },
+    "matched_verifier_zeroth_order_spsa_weight_space_16p": {
+      "mean_deval_total_rmse": 0.23491
+    },
+    "whitebox_weight_adam_same_16p_pval_stopped": {
+      "source_init_inbank_popt_rmse": 0.0388,
+      "source_init_deval_total_rmse": 0.18318,
+      "calibrated_nearest_ckpt_deval_total_rmse": 0.07896
+    },
+    "whitebox_weight_adam_128p_underdetermined_300steps_pval_selected": {
+      "mean_deval_total_rmse": 0.06704
+    },
+    "whitebox_weight_adam_512p_overdetermined_pval_stopped_comparator": {
+      "pval_matched_tasks": 2,
+      "pval_censored_tasks_at_cap600": 10,
+      "pval_matched_rate": 0.1667,
+      "mean_steps_to_pval_stop_or_cap": 557.5,
+      "mean_deval_total_rmse": 0.02409,
+      "mean_deval_protected_ch23_drift": 0.00497,
+      "unconditional_matched_quality_achieved": false
+    },
+    "unaligned_weight_task_arithmetic_S64": {
+      "mean_deval_total_rmse": 0.59467
+    },
+    "goodhart_penc_reuse_negative_control": {
+      "in_bank_penc_rmse": 0.00091,
+      "off_bank_deval_rmse": 0.27888
+    },
+    "metered_amortized_cost_ledger": {
+      "setup_flops_A_incl_lap_svd_chart": 52774740480.0,
+      "per_edit_dense_wb_flops_b_incl_pval_checks": 938023632.0,
+      "per_edit_muat_flops_c_incl_val_decodes_and_writes": 5819100.0,
+      "per_edit_flop_ratio_b_over_c": 161.2,
+      "flop_break_even_deployments_N_star": 56.61,
+      "ledger_qualification": "censored_lower_bound_on_dense_adam_due_to_unmatched_tasks",
+      "runtime_observation_tag": "modal_4cpu_debian_py312_torch_float64",
+      "setup_wall_ms": 3478.84,
+      "mean_muat_edit_wall_ms": 12.49,
+      "mean_dense_weight_adam_wall_ms": 626.04,
+      "wall_clock_speedup_ratio": 50.11,
+      "wall_clock_break_even_deployments": 5.67
     }
+  },
+  "m4_living_vs_equal_info_static_codebook": {
+    "benchmark_version": "m4_v2_executed_blind_discovery_metered",
+    "archived_ff9f40c_oracle_control": {
+      "audited_commit_sha": "ff9f40cc8dcb95055cbaa2ba82b4ef7a7b6e6775",
+      "label": "ORACLE_SUPPLIED_FEATURE_REUSE_CONTROL_NOT_DISCOVERY",
+      "living_supplied_motifs_35trials_rmse": 0.02379,
+      "static_random_features_50trials_rmse": 0.08921,
+      "astra_same_8_oracle_features_static_50trials_rmse": 0.02254,
+      "finding": "Supplying exact evaluation motifs vs random features tests feature expressivity, not discovery or versioned promotion; when static is given the same 8 oracle features at the outset with all 50 trials, it scores 0.02254 vs 0.02379."
+    },
+    "final_codebook_dim": 8,
+    "total_call_budget_cap": 628,
+    "metered_stage1_discovery_only_calls": 144,
+    "metered_stage1_discovery_plus_retention_calls": 148,
+    "stage0_primitive_retention_weight_solved_max_rmse": {
+      "living_orthogonal_residual_append": 7e-08,
+      "equal_info_unconstrained_joint_static": 0.25625
+    },
+    "fresh_stage2_families": {
+      "family1_shared_motif_depth3": {
+        "living_discovered_orth_rmse": 0.05774,
+        "living_total_calls_charged": 628,
+        "equal_info_joint_static_rmse": 0.08647,
+        "equal_info_joint_static_calls_charged": 628,
+        "equal_info_residual_static_rmse": 0.05256,
+        "equal_info_residual_static_calls_charged": 628,
+        "direct_hierarchical_scratch_rmse": 0.04256,
+        "direct_hierarchical_scratch_calls_charged": 624,
+        "untrained_random_static_rmse": 0.07079,
+        "untrained_random_static_calls_charged": 624
+      },
+      "family2_shifted_threshold_depth3": {
+        "living_discovered_orth_rmse": 0.06541,
+        "living_total_calls_charged": 628,
+        "equal_info_joint_static_rmse": 0.08519,
+        "equal_info_joint_static_calls_charged": 628,
+        "equal_info_residual_static_rmse": 0.06035,
+        "equal_info_residual_static_calls_charged": 628,
+        "direct_hierarchical_scratch_rmse": 0.05722,
+        "direct_hierarchical_scratch_calls_charged": 624,
+        "untrained_random_static_rmse": 0.08781,
+        "untrained_random_static_calls_charged": 624
+      },
+      "family3_disjoint_unstructured_control": {
+        "living_discovered_orth_rmse": 0.81541,
+        "living_total_calls_charged": 628,
+        "equal_info_joint_static_rmse": 0.76134,
+        "equal_info_joint_static_calls_charged": 628,
+        "equal_info_residual_static_rmse": 0.83051,
+        "equal_info_residual_static_calls_charged": 628,
+        "direct_hierarchical_scratch_rmse": 0.75187,
+        "direct_hierarchical_scratch_calls_charged": 624,
+        "untrained_random_static_rmse": 0.76202,
+        "untrained_random_static_calls_charged": 624
+      }
+    },
+    "living_strictly_beats_all_equal_info_and_scratch_comparators": false,
+    "honest_falsifier_conclusion": "NEGATIVE / RETIRED SINGLE-STAGE COMPOUNDING CLAIM: Under equal metered verifier budgets (628 vs 624 calls), Living blind residual discovery (0.05774) preserves Stage-0 primitives (7.31e-08 vs 0.25625 unconstrained joint static) and beats untrained random static (0.07079) and unconstrained joint static (0.08647), but LOSES on fresh depth-3 RMSE to both Equal-Information Residual Static (0.05256) and Direct Hierarchical 2-Layer Scratch Search (0.04256). Single-stage promotion advantage is archived as negative per the pre-registered falsifier contract."
   },
   "saved_figures": [
     "/home/agent/projects/muat/milestones/figures/fig1_functional_vs_weight_kpi.png",
@@ -161,5 +258,5 @@
     "/home/agent/projects/muat/milestones/figures/fig3_relu_spline_synthesis_convergence.png",
     "/home/agent/projects/muat/milestones/figures/fig4_latent_adam_and_codebook_leverage.png"
   ],
-  "elapsed_sec": 30.55
+  "elapsed_sec": 40.1
 }
