@@ -13,39 +13,39 @@
 Optimizing Behavior in Latent Coordinates: Pullback Trust-Region\\
 Latent Adam, 4-Bank Probe Isolation, and Versioned Codebook Economics}
 \author{Maximus Powers \quad (\texttt{milestones/04\_compute\_leverage})}
-\date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{ComputeLeverage.lean}}
+\date{Working Blueprint — Target Specification (\texttt{ComputeLeverage.lean} pending proof)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: BLUEPRINT]
-Once a latent space $Z$ is organized by behavior, model optimization can be formulated directly over feasible behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}}$ subject to protected-behavior tolerances: $\max_{z \in \mathcal{Z}_{\mathrm{adm}}} J(R_B(\mathcal{D}_B(\theta_0, z - z_0)))$ s.t.\ $d_{\mathrm{prot}}(z, z_0) \le \delta$. We formalize the mathematical conditions, anti-Goodhart safeguards, and honest full-cost accounting needed for latent behavioral optimization to outperform raw weight-space tuning. First, equipping $Z$ with the probe-estimated \textbf{Pullback Behavioral Metric} $g_Z(z) = J^\top W_{\mathrm{probe}} J$ normalizes optimization steps by true functional change and restricts isotropic perturbation variance by an explicit $k/N$ subspace factor ($k \le N$), while separating attainable subspace approximation error from search error. Second, we enforce \textbf{Four-Role Probe Isolation} ($\mathcal{P}_{\mathrm{enc}}, \mathcal{P}_{\mathrm{opt}}, \mathcal{P}_{\mathrm{val}}, \mathcal{P}_{\mathrm{audit\_sealed}}$) so optimizer adjustments never contaminate confirmation audits. Third, we separate three economic regimes—supervised single-subject editing, non-differentiable verifier search with versioned \textbf{Living Codebook Promotion} ($Z^{(t)} \to Z^{(t+1)}$ vs.\ equal-capacity static codebooks), and zero-router native serving—under a full amortized break-even ledger $N^* > A / (b - c)$.
+% [STATUS: TARGET_BLUEPRINT]
+Once a latent space $Z$ is organized by behavior, model optimization can be posed over admissible behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}}$ subject to protected-behavior tolerances. This blueprint specifies the target bounds, anti-Goodhart probe isolation, and full-cost accounting required to evaluate latent behavioral optimization against direct weight-space tuning. First, we target subspace edit-error decomposition, explicit $k \le N$ isotropic perturbation projection, and local preconditioning via $g_Z(z) = J^\top W_{\mathrm{probe}} J$ (noting explicitly that $J^\top W_{\mathrm{probe}} J$ controls \emph{probe-measured first-order change only} unless paired with off-probe observability and second-order curvature bounds). Second, we enforce \textbf{Four-Role Probe Isolation} ($\mathcal{P}_{\mathrm{enc}}, \mathcal{P}_{\mathrm{opt}}, \mathcal{P}_{\mathrm{val}}, \mathcal{P}_{\mathrm{audit\_sealed}}$) so any probe bank influencing optimizer adjustments is treated strictly as development data. Third, we separate supervised editing, verifier-guided \textbf{Living Codebook Promotion} ($Z^{(t)} \to Z^{(t+1)}$ vs.\ equal-capacity static codebooks), and native serving under full amortized cost break-even $N^* > A / (b - c)$, alongside an exact unit-ball / fractional-rank subspace floor.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
 \begin{itemize}
-    \item \textbf{Calibrated Steps in Behavior Space:} Raw latent coordinates can stretch or compress wildly near nonlinear boundaries. Measuring local sensitivity on probes ($g_Z(z)$) turns \texttt{Latent Adam} into a trust-region optimizer where every step changes behavior by a controlled, predictable amount.
-    \item \textbf{Preventing Probe Goodharting:} If you optimize a model against the exact same probes used to score it, the optimizer can game those specific prompts. Keeping optimization probes ($\mathcal{P}_{\mathrm{opt}}$), step-tuning probes ($\mathcal{P}_{\mathrm{val}}$), and final sealed audit probes ($\mathcal{P}_{\mathrm{audit\_sealed}}$) strictly disjoint prevents illusory wins.
-    \item \textbf{Honest Frontier Cost Ledger:} An $N/k$ dimension drop reduces isotropic search variance—crucial when optimizing against non-differentiable verifiers (unit tests, Lean proofs)—but only saves real money when the learned basis preserves the target edit signal and total setup cost $A$ (zoo, verifier failures, basis promotion, and $\Theta(N)$ dense writes) amortizes across $> A/(b-c)$ uses.
+    \item \textbf{Local Probe Preconditioning (With Honest Scope):} Preconditioning \texttt{Latent Adam} by $g_Z(z) = J^\top W_{\mathrm{probe}} J$ normalizes first-order change on the measured probes; bounding actual finite-step off-probe shift additionally requires probe observability and bounded Hessian curvature.
+    \item \textbf{Four-Role Probe Isolation:} Any audit bank used to tune step sizes or stop early becomes development data ($\mathcal{P}_{\mathrm{val}}$); final claims require an untouched $\mathcal{P}_{\mathrm{audit\_sealed}}$ split on fresh subjects.
+    \item \textbf{Exact Subspace Floor Geometry:} $N$ discrete orthogonal basis vectors $\{e_1, \dots, e_N\}$ can be approximated at rank $N-1$ (projecting onto $\mathbf{1}^{\perp}$) with $\ell_2$ error $1/\sqrt{N} \to 0$; an $\Omega(1)$ linear-subspace weight floor requires either the full Euclidean unit ball $B_2^N$ (exact worst-case error $1$ for any $K' < N$) or a fixed fractional rank Deficit $K' \le (1-c)N$, plus a behavioral lower-sensitivity bound to transfer weight error to functional loss.
 \end{itemize}
 
-\section{Main Optimization \& Cost Theorems in \texttt{ComputeLeverage.lean}}
+\section{Target Optimization \& Cost Theorems for \texttt{ComputeLeverage.lean}}
 
-\begin{theorem}[Subspace Edit Signal Decomposition \& Amortized Break-Even Law]
-% [STATUS: IN_PROGRESS]
-For checkpoint-conditioned subspace editing $\mathcal{D}_B(\theta_0, \Delta z) = \theta_0 + U \psi(\Delta z)$ ($\psi(0)=0$, $U \in \mathbb{R}^{N \times K}$, $k \le K \le N$), constrained behavioral optimization error decomposes into \emph{subspace approximation floor} + \emph{decoder chart error} + \emph{latent optimizer gap}. Given total setup cost $A$ (charging all zoo training, failed verifier rollouts, teacher queries, and decoder fitting) and per-edit matched-quality costs $b$ (strongest direct baseline) and $c$ (MUAT including $\Theta(N)$ parameter writes), net compute savings holds if and only if $b > c$ and deployment count exceeds $A / (b - c)$.
+\begin{theorem}[Target: Subspace Edit Decomposition \& Amortized Break-Even Law]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+For checkpoint-conditioned subspace editing $\mathcal{D}_B(\theta_0, \Delta z) = \theta_0 + U \psi(\Delta z)$ ($\psi(0)=0$, $U \in \mathbb{R}^{N \times K}$, $k \le K \le N$), constrained behavioral error decomposes into subspace approximation floor + decoder chart error + latent optimizer gap. With setup cost $A$ (charging zoo training, failed verifier trials, teacher tokens, and decoder fit) and per-edit matched-quality costs $b$ (baseline) and $c$ (MUAT including $\Theta(N)$ writes), net savings holds iff $b > c$ and deployment count exceeds $A / (b - c)$.
 \end{theorem}
 
-\begin{theorem}[Explicit $k \le N$ Subspace Perturbation Bound \& Pullback Trust Region]
-% [STATUS: IN_PROGRESS]
-Let $V \in \mathbb{R}^{N \times k}$ satisfy $V^\top V = I_k$ with explicit dimension bound $k \le N$. Under isotropic Gaussian perturbation $\xi \sim \mathcal{N}(0, \sigma^2 I)$ (stochastic zeroth-order estimation or clipped differential-privacy noise), projected subspace updates satisfy $\mathbb{E}\|V \xi_k\|_2^2 = k\sigma^2 \le N\sigma^2 = \mathbb{E}\|\xi_N\|_2^2$ with zero perturbation in $\mathrm{Im}(V)^{\perp}$, and trust-region step $\|v\|_{g_Z(z_0)} \le \rho$ bounds probe-measured first-order behavioral shift by $\rho$.
+\begin{theorem}[Target: Explicit $k \le N$ Subspace Perturbation \& First-Order Probe Metric]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+For $V \in \mathbb{R}^{N \times k}$ with $V^\top V = I_k$ and explicit hypothesis $k \le N$, isotropic Gaussian perturbation $\xi \sim \mathcal{N}(0, \sigma^2 I)$ satisfies $\mathbb{E}\|V \xi_k\|_2^2 = k\sigma^2 \le N\sigma^2 = \mathbb{E}\|\xi_N\|_2^2$. Under $g_Z(z_0) = J(z_0)^\top W_{\mathrm{probe}} J(z_0)$, $\|v\|_{g_Z(z_0)} \le \rho$ bounds weighted first-order probe change $\|W_{\mathrm{probe}}^{1/2} J(z_0) v\|_2 \le \rho$; off-probe finite-step functional control requires combining this with probe observability ($\gamma > 0$) and second-order curvature ($\|D^2 R_B\| \le H$).
 \end{theorem}
 
-\begin{proposition}[Versioned Living Codebook Falsifier \& Full-Rank Sharpness]
-% [STATUS: SPEC_STAGED]
-\textbf{(a) Living vs.\ Static Codebook Gate:} Versioned promotion $Z^{(t)} \to Z^{(t+1)}$ of development-verified residual skills (with lineage, retention checks, and rollback) earns a compounding-capability claim if and only if it strictly beats a static codebook of equal final capacity, equal data, and equal total charged cost on untouched depth-$(d+1)$ task families.\\
-\textbf{(b) Full-Rank Entropy Sharpness:} When target edits span all $N$ orthogonal weight directions uniformly ($K = N$), any rank-$K' < N$ bottleneck incurs $\Omega(1)$ worst-case approximation loss, retiring $o(N)$ basis compression.
+\begin{proposition}[Target: Living Codebook Gate \& Unit-Ball / Fractional-Rank Subspace Floor]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+\textbf{(a) Living vs.\ Static Codebook Falsifier:} Versioned promotion $Z^{(t)} \to Z^{(t+1)}$ of development-verified residual skills earns a compounding claim iff it beats a static codebook of equal final capacity, equal data, and equal total cost on untouched depth-$(d+1)$ families.\\
+\textbf{(b) Subspace Approximation Floor:} For any rank-$K' < N$ linear subspace $W \subset \mathbb{R}^N$, $\sup_{\|v\|_2 \le 1} \inf_{w \in W} \|v - w\|_2 = 1$ on the Euclidean unit ball $B_2^N$ (while on the discrete basis $\{e_1,\dots,e_N\}$, $\max_i \inf_{w \in W} \|e_i - w\|_2 \ge \sqrt{1 - K'/N}$, which equals $1/\sqrt{N}$ at $K'=N-1$ and $\ge \sqrt{c}$ when $K' \le (1-c)N$). Under lower behavioral sensitivity $d_{\mathrm{beh}}(R_B(\theta_0 + v), R_B(\theta_0)) \ge \alpha \|v - w\|_2$ across $W$, the same lower bounds multiply by $\alpha$ in function space.
 \end{proposition}
 
 \end{document}

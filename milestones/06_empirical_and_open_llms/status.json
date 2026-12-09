@@ -11,20 +11,21 @@
   "sorry_count": 0,
   "axioms_used": ["Gated behind scoped M1–M5 Lean verification + independent blind statement review"],
   "postulates_used": ["Tests behavioral geometry, label-free discovery, and surgical decoding across Zoo-0 → Zoo-3 against SAEs, RepEng, I/O-only, and direct tuning"],
-  "prior_support": ["646 existing pytest checks + 165-file evidence checksum verified on Modal; ≤$3/cycle dev diagnostic firewall"],
+  "prior_support": ["Prior baseline 9e7ad67/85c4c2a recorded 646 pytest + 165-file evidence checksum pass; ≤$3/cycle dev diagnostic firewall after kickoff"],
   "prior_guardrail": "Strict lineage-grouped splits, provenance-unknown quarantine for wild HF models, full-weight fine-tune controls (not just BR·R^T A LoRA rotations), and 4-bank probe isolation.",
   "ryan_xu_gates": {
-    "speedup_harness_ready": true,
+    "speedup_harness_ready": false,
     "by_hand_forensics_done": false,
     "orthogonal_search_done": false,
     "non_vacuity_witness_compiled": false,
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["referee-astra-independent"],
+  "assigned_agents": ["orch-carbon-0", "speed-neon-1"],
+  "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Existing repository regression suite (646 pytest + 165-file checksum manifest) verified on Modal", "done": true},
-    {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + Zoo-0 3-diagnostic reproduction", "done": false},
+    {"item": "Prior-baseline repository regression suite (646 pytest + 165-file checksum manifest recorded at 9e7ad67/85c4c2a; re-verify in Sprint 0 CI)", "done": true},
+    {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + S0-05/S0-06 Zoo-0 3-diagnostic reproduction", "done": false},
     {"item": "Zoo-1 (Algorithmic Tiny Transformers + Clock/Pizza & Hydra/Brittle Twins + Control): blind axis discovery & zero-collateral native editing vs SAEs, RepEng, and direct tuning", "done": false},
     {"item": "Zoo-2 (SmolLM2 / Qwen2.5 Controlled Full-Weight & Adapter Edits + Double-Blind Mystery-Axis Test Zoo-2B): blind quirk localization, surgical native decoding & Latent Adam optimization", "done": false},
     {"item": "Zoo-3 (Sealed Multi-Family Public HF Checkpoints) + Public Behavioral Observatory & muat verify CLI (human approval gate before any public release)", "done": false}

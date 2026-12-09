@@ -15,75 +15,76 @@
 Organizing Models by Behavior: Bi-Lipschitz Probe Geometry,\\
 the Fiber-Radius Law, and Label-Free Internal Seismology}
 \author{Maximus Powers \quad (\texttt{milestones/01\_probe\_tomography})}
-\date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{ProbeTomography.lean}}
+\date{Working Blueprint — Target Specification (\texttt{ProbeTomography.lean} pending proof)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: BLUEPRINT]
-Before neural networks can be interpreted or surgically modified through a latent space $Z$, coordinates in $Z$ must faithfully track \emph{behavior} rather than raw weight tensors. We formalize \emph{Behavioral Tomography} across arbitrary source and target substrates. First, we prove the universal \textbf{Minimax Fiber-Radius Law}: for any possibly adaptive observation transcript $s$ with compatible source fiber $H(s)$ and requested behavioral edit $T_a$, the best achievable native error satisfies $\inf_{w \in \Theta_B}\sup_{f \in H(s)} d_{\mathrm{beh}}(R_B(w), T_a(f)) \ge \tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$, cleanly separating missing observations from target-capacity limits. Second, on explicit continuous behavioral families, a small poised bank of $M = O(k)$ unlabeled probes induces an exact or bi-Lipschitz behavioral metric completely independent of ambient parameter count $|\Theta|$. Third, to enable \emph{label-free interpretability} beyond human checklists, we prove a strict three-level internal observation ladder ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1 \subsetneq \mathrm{Obs}_2$) separating globally I/O-identical networks with distinct internal mechanisms—invariant under neuron permutations, positive rescalings, and positive collinear width splits—paired with greedy pair-separation probe coverage and sparse-delta symmetry breaking against static Gaussian rotation ambiguity.
+% [STATUS: TARGET_BLUEPRINT]
+Before neural networks can be interpreted or surgically modified through a latent space $Z$, coordinates in $Z$ must track \emph{behavior} rather than raw weight tensors. This blueprint specifies the target definitions and theorems for \emph{Behavioral Tomography}. First, we target the \textbf{Minimax Fiber-Radius Law}: for any observation transcript $s$ with compatible source fiber $H(s)$ and requested behavioral edit $T_a$, the best achievable native error is bounded below by $\tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$, separating missing observations from target-capacity limits. Second, on two explicit continuous behavioral families, we target exact and bi-Lipschitz behavioral distance recovery from two unlabeled probes independently of source representation size. Third, for \emph{label-free interpretability} on fixed graphs, we formulate a nested implementation-level knockout ladder ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1^{\mathrm{ko}} \subsetneq \mathrm{Obs}_2^{\mathrm{ko}}$) invariant under slot permutations and compensating positive rescalings, while keeping width-sensitive knockouts strictly separate from positive-collinear-split invariants ($\operatorname{evalAttr}$).
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
-Two neural networks can compute the exact same behavior with completely different wire orderings or layer widths—or compute opposite behaviors while sitting close in Euclidean weight distance. Organizing a latent space $Z$ by behavior requires three layers of tomography:
+Two neural networks can compute the exact same behavior with different wire orderings or layer widths—or compute opposite behaviors while sitting close in Euclidean weight distance. Organizing a latent space $Z$ by behavior targets three layers of tomography:
 \begin{itemize}
-    \item \textbf{Behavioral Distance Without Labels:} Fixed unlabeled probes measure how a model responds, gluing wire-permuted and cross-architecture twins to the same coordinate $z \in Z$ at query cost $M = O(k)$ rather than $|\Theta|$.
-    \item \textbf{Why Internal ``Seismology'' Sees What Black-Box I/O Misses:} Just as surface gravity cannot reveal Earth's core (Gauss's theorem), two networks can share identical global input-output functions while relying on brittle vs.\ redundant internal circuits. Measuring gauge-invariant single-unit ($\mathrm{Obs}_1$) and pairwise-knockout ($\mathrm{Obs}_2$) causal attributions exposes unnamed internal circuits without neuron alignment.
-    \item \textbf{Certified Abstention When Probes Cannot Tell:} Whenever two admissible models share transcript $s$ yet require edits $d$ apart, \emph{no} decoder training can beat $d/2$—yielding an immediate certified regression and abstention test.
+    \item \textbf{Behavioral Distance Without Labels:} Poised unlabeled probes measure functional responses, mapping gauge-equivalent reparametrizations to the same coordinate $z \in Z$. Note that $M \ge k$ queries are necessary for whole-family recovery, never sufficient without probe conditioning ($\gamma > 0$).
+    \item \textbf{Fixed-Graph Knockout Seismology vs.\ Split-Invariant Attribution:} Pure black-box outputs ($\mathrm{Obs}_{\mathrm{IO}}$) cannot distinguish two networks computing the exact same global function via brittle vs.\ redundant internal circuits. On a fixed graph, unordered single-unit ($\mathrm{Obs}_1^{\mathrm{ko}}$) and double-unit ($\mathrm{Obs}_2^{\mathrm{ko}}$) knockouts expose hidden redundancy under $S_d \ltimes \mathbb{R}_{>0}^d$. Changing width by splitting units alters raw knockouts, so width-split invariance is formulated separately via directional mass attribution.
+    \item \textbf{Certified Abstention When Probes Cannot Tell:} Whenever two admissible models share transcript $s$ yet require edits $d$ apart, no compiler can beat $d/2$—motivating a certified regression and abstention test.
 \end{itemize}
 
-\section{Definitions \& Observation Hierarchy (Axioms A1--A2 \& Postulate P1)}
+\section{Target Definitions (Axioms A1--A2 \& Postulate P1)}
 
-\begin{axiomdef}[A1: Generic Realization \& Gauge Equivalence]
+\begin{axiomdef}[A1: Generic Realization \& Implementation Fibers]
 % [STATUS: DEFINED_IN_LEAN]
-A realization system $\mathcal{B} = (\Theta_{\mathcal{B}}, G_{\mathcal{B}}, R_{\mathcal{B}})$ maps parameters $w \in \Theta_{\mathcal{B}}$ (continuous weights, quantized lattices, or symbolic programs) into behavior space $(X \to Y, d_{\mathrm{beh}})$ such that $\forall g \in G_{\mathcal{B}},\ R_{\mathcal{B}}(g \cdot w) = R_{\mathcal{B}}(w)$.
+A realization system $\mathcal{B} = (\Theta_{\mathcal{B}}, G_{\mathcal{B}}, R_{\mathcal{B}})$ maps implementations $\theta \in \Theta_{\mathcal{B}}$ into behavior space $(X \to Y, d_{\mathrm{beh}})$ with $\forall g \in G_{\mathcal{B}},\ R_{\mathcal{B}}(g \cdot \theta) = R_{\mathcal{B}}(\theta)$. For an observation map $\mathrm{Obs} : \Theta_{\mathcal{A}} \to \mathcal{S}$ (which may include internal interventions), the compatible implementation fiber at transcript $s$ under noise $\eta$ is $H_{\mathrm{Obs}}(s) = \{\theta \in \Theta_{\mathcal{A},\mathrm{adm}} : d_{\mathcal{S}}(\mathrm{Obs}(\theta), s) \le \eta\}$.
 \end{axiomdef}
 
-\begin{axiomdef}[A2: Three-Level Gauge-Invariant Observation Ladder]
-% [STATUS: SPEC_STAGED]
-Over probe bank $\mathcal{P} = (p_1, \dots, p_M) \in X^M$, define nested transcripts:
+\begin{axiomdef}[A2: Fixed-Graph Knockout Ladder vs.\ Collinear-Split Pairing]
+% [STATUS: TARGET_SPEC]
+Over probe bank $\mathcal{P} = (p_1, \dots, p_M) \in X^M$ on a fixed exposed channel graph of width $d$:
 \begin{enumerate}
-    \item $\mathrm{Obs}_{\mathrm{IO}}(w) = (R(w)(p_j))_{j=1}^M$ (black-box outputs);
-    \item $\mathrm{Obs}_1(w)$ adds unordered single-unit causal knockout profiles $\{\Delta_i(p_j)\}_{i=1}^d$ and the algebraic width-cloning-invariant attribution pairing $\operatorname{evalAttr}(w, \phi) = \sum_{i=1}^d \|c_i\|_1\,\phi(c_i / \|c_i\|_1)$;
-    \item $\mathrm{Obs}_2(w)$ adds budgeted unordered pairwise-knockout interaction residuals $\{\Delta_{\{i,r\}}(p_j)\}_{i < r}$.
+    \item $\mathrm{Obs}_{\mathrm{IO}}(\theta) = (R(\theta)(p_j))_{j=1}^M$ (black-box outputs);
+    \item $\mathrm{Obs}_1^{\mathrm{ko}}(\theta) = (\mathrm{Obs}_{\mathrm{IO}}(\theta), \{\!\!\{ \Delta_i(\theta)(P) \}\!\!\}_{i=1}^d)$, the unordered multiset of single-channel knockout changes ($S_d \ltimes \mathbb{R}_{>0}^d$-invariant on fixed graphs, width-sensitive under unit splitting);
+    \item $\mathrm{Obs}_2^{\mathrm{ko}}(\theta) = (\mathrm{Obs}_1^{\mathrm{ko}}(\theta), \{\!\!\{ \Delta_{\{i,r\}}(\theta)(P) \}\!\!\}_{1 \le i < r \le d})$, adding unordered pairwise-knockout changes.
 \end{enumerate}
+Separately, for per-unit contribution vectors $c_i(\theta) \in \mathbb{R}^M$, define the positive-collinear-split-invariant pairing $\operatorname{evalAttr}(\theta, \phi) = \sum_{i : c_i \neq 0} \|c_i\|_1\,\phi(c_i / \|c_i\|_1)$.
 \end{axiomdef}
 
 \begin{postulate}[P1: Bi-Lipschitz Behavioral Chart \& Pair-Separation Coverage]
-% [STATUS: HYPOTHESIS_LOCKED]
-Source behaviors vary over an $L$-Lipschitz family $\mathcal{F}$ parameterized by behavioral coordinates $z \in \mathcal{Z}_{\mathrm{adm}} \subset \mathbb{R}^k$, and unlabeled probes $\mathcal{P}$ are selected on calibration subjects by greedy pair-separation coverage above noise floor $\eta$.
+% [STATUS: TARGET_HYPOTHESIS]
+Source behaviors vary over an $L$-Lipschitz family parameterized by $z \in \mathcal{Z}_{\mathrm{adm}} \subset \mathbb{R}^k$, with probes $\mathcal{P}$ chosen on calibration subjects by greedy indistinguishable-pair separation coverage above noise $\eta$.
 \end{postulate}
 
-\section{Main Theorems Targeted in \texttt{ProbeTomography.lean}}
+\section{Target Theorems for \texttt{ProbeTomography.lean}}
 
-\begin{theorem}[Minimax Fiber-Radius Lower Bound]
-% [STATUS: SPEC_STAGED]
-For any observation protocol $\mathrm{Obs}$ producing transcript $s$, compatible source set $H(s) = \{f \in \mathcal{F} : \mathrm{Obs}(f) \sim_{\eta} s\}$, target transformation $T_a$, and target realization $R_B : \Theta_B \to \mathcal{G}$,
+\begin{theorem}[Target: Minimax Fiber-Radius Lower Bound]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+For any observation protocol $\mathrm{Obs}$, transcript $s$, edit map $T_a$, and target realization $R_B : \Theta_B \to \mathcal{G}$,
 \[
-\inf_{w \in \Theta_B} \sup_{f \in H(s)} d_{\mathrm{beh}}\bigl(R_B(w), T_a(f)\bigr) \;\ge\; \frac{1}{2}\operatorname{diam}\bigl(T_a(H(s))\bigr).
+\inf_{w \in \Theta_B} \sup_{\theta \in H_{\mathrm{Obs}}(s)} d_{\mathrm{beh}}\bigl(R_B(w), T_a(R_A(\theta))\bigr) \;\ge\; \frac{1}{2}\operatorname{diam}\bigl(T_a(R_A(H_{\mathrm{Obs}}(s)))\bigr).
 \]
-In particular, when $M < k$ on a $k$-dimensional linear family, $\ker(\mathrm{Obs}_{\mathrm{IO}}) \neq \{0\}$ forces $H(s)$ collisions.
+When $M < k$ on a $k$-dimensional linear family (or when $M \ge k$ has singular probe rows), $\ker(\mathrm{Obs}_{\mathrm{IO}}) \neq \{0\}$ produces exact transcript collisions.
 \end{theorem}
 
-\begin{theorem}[Exact \& Bi-Lipschitz Behavioral Geometry on Named Witnesses]
-% [STATUS: IN_PROGRESS]
-On the two-ray shared-weight witness $D_1 \cup D_2$, two unlabeled endpoint probes $(1,0),(0,1)$ satisfy exact isometric behavioral geometry $\|F_z - F_{z'}\|_{\infty} = \|z - z'\|_{\infty}$. On the interacting bilinear witness $F_{u,v}(X,t)$, two unlabeled probes $(E_{21},0),(E_{12},0)$ satisfy $\|z - z'\|_{\infty} \le \|F_z - F_{z'}\|_{\infty} \le 4\|z - z'\|_{\infty}$ with uniform probe-noise stability $\le 4\eta$, independent of source representation size.
+\begin{theorem}[Target: Exact \& Bi-Lipschitz Behavioral Geometry on Named Witnesses]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+On the two-ray shared-weight witness $D_1 \cup D_2$, endpoint probes $(1,0),(0,1)$ satisfy $\|F_z - F_{z'}\|_{\infty} = \|z - z'\|_{\infty}$ (while for an absolute edit $u \mapsto q$, one probe at $(0,1)$ suffices to read protected $v$). On the interacting bilinear witness $F_{u,v}(X,t)$, probes $(E_{21},0),(E_{12},0)$ satisfy $\|z - z'\|_{\infty} \le \|F_z - F_{z'}\|_{\infty} \le 4\|z - z'\|_{\infty}$ with uniform noise stability $\le 4\eta$, whereas no single continuous scalar observation identifies the whole square $[0,1]^2$ below worst-case error $1/2$.
 \end{theorem}
 
-\begin{theorem}[Strict Three-Level Internal Seismology Separation]
-% [STATUS: SPEC_STAGED]
-Adding internal observations monotonically shrinks compatible fibers ($H_2(s) \subseteq H_1(s) \subseteq H_{\mathrm{IO}}(s)$), with strict intervention-predictive separations:
+\begin{theorem}[Target: Fixed-Graph Knockout Separation \& Collinear-Split Scope]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+Nested implementation fibers satisfy $H_2^{\mathrm{ko}}(s) \subseteq H_1^{\mathrm{ko}}(s) \subseteq H_{\mathrm{IO}}(s)$, with concrete separations:
 \begin{enumerate}
-    \item \textbf{$\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1$:} Two-unit ReLU networks $\tfrac{1}{2}r(x)+\tfrac{1}{2}r(x)$ and $\tfrac{1}{4}r(x)+\tfrac{3}{4}r(x)$ compute $r(x)$ identically on all of $\mathbb{R}$, yet their $S_2 \ltimes \mathbb{R}_{>0}^2$-invariant single-unit knockout squared sums at $x=1$ are $\tfrac{1}{2}$ vs.\ $\tfrac{5}{8}$ (forcing $\ge \tfrac{1}{8}$ max-ablation prediction error for any I/O-only method).
-    \item \textbf{$\mathrm{Obs}_1 \subsetneq \mathrm{Obs}_2$:} Across three active channels $(r(x),r(x),r(x))$, $\max(h_1,h_2)$ and $\max(h_1,h_2,h_3)$ have identical global I/O ($1=1$ at $x=1$) \emph{and} identical single-unit knockouts $(0,0,0)$, yet double knockouts strictly separate them ($\{1,0,0\}$ vs.\ $\{0,0,0\}$).
+    \item \textbf{Fixed-Graph $\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1^{\mathrm{ko}}$:} Width-2 ReLU networks $\tfrac{1}{2}r(x)+\tfrac{1}{2}r(x)$ and $\tfrac{1}{4}r(x)+\tfrac{3}{4}r(x)$ share global I/O $r(x)$, while single-unit knockout squared sums at $x=1$ are $\tfrac{1}{2}$ vs.\ $\tfrac{5}{8}$ (forcing $\ge \tfrac{1}{8}$ max-ablation prediction error for I/O-only predictors). Because both refine to the four-unit collinear split $(\tfrac{1}{4},\tfrac{1}{4},\tfrac{1}{4},\tfrac{1}{4})$, every collinear-split-invariant statistic (including $\operatorname{evalAttr}$) agrees on them; $\operatorname{evalAttr}$ instead separates implementations whose units have distinct normalized probe directions (e.g.\ $|x|$ vs.\ $|x| + r(x+1) + r(-x+1) - 2$ on $[-1,1]$).
+    \item \textbf{Fixed-Graph $\mathrm{Obs}_1^{\mathrm{ko}} \subsetneq \mathrm{Obs}_2^{\mathrm{ko}}$:} Over three exposed channels $(r(x),r(x),r(x))$, $\max(h_1,h_2)$ and $\max(h_1,h_2,h_3)$ have identical global I/O ($r(x)$) \emph{and} identical full $\mathrm{Obs}_1^{\mathrm{ko}}$ transcripts (unordered single-channel knockouts $\{0,0,0\}$ everywhere), while unordered double-channel knockouts at $x=1$ strictly separate them ($\{1,0,0\}$ vs.\ $\{0,0,0\}$).
 \end{enumerate}
 \end{theorem}
 
-\begin{proposition}[Sharpness Limits: Off-Probe Point Triggers \& Static Rotation Ambiguity]
-% [STATUS: IN_PROGRESS]
-\textbf{(a) Off-Probe Limit:} Without Lipschitz regularity (Postulate P1), for any finite $M$-probe transcript there exist point-trigger perturbations agreeing on all $M$ queries while diverging by $1$ off-probe (Goldwasser et al., 2022).\\
-\textbf{(b) Static Variance Ambiguity:} Isotropic Gaussian static latent snapshots are invariant under $O(k)$ orthogonal rotations (Locatello et al., 2019), requiring sparse update deltas or held-out interventional decoding tests to orient individual behavioral axes.
+\begin{proposition}[Target Limits: Off-Probe Spikes \& Static Rotation Ambiguity]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+\textbf{(a) Off-Probe Limit:} Dropping Lipschitz regularity allows point-trigger perturbations agreeing on all $M$ probes while differing by $1$ off-probe (Goldwasser et al., 2022).\\
+\textbf{(b) Static Variance Ambiguity:} Isotropic Gaussian static snapshots are invariant under $O(k)$ rotations (Locatello et al., 2019), motivating sparse trajectory deltas and held-out interventional decoding tests.
 \end{proposition}
 
 \end{document}

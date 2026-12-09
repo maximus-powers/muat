@@ -11,48 +11,50 @@
 
 \title{\textbf{Milestone Paper 2 (Working Blueprint):}\\
 Why Raw Weight Space Scrambles Behavior: Discrete Orbit Collapse,\\
-Continuous Attention Gauges, and Voronoi Chamber Lifting}
+Architecture-Scoped Attention Gauges, and Voronoi Chamber Lifting}
 \author{Maximus Powers \quad (\texttt{milestones/02\_symmetry\_collapse})}
-\date{Live Working Draft — Target: \texttt{0 sorry} in \texttt{SymmetryCollapse.lean}}
+\date{Working Blueprint — Target Specification (\texttt{SymmetryCollapse.lean} pending build fix \& proof)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: BLUEPRINT]
-Raw parameter space $\Theta$ cannot serve directly as a behavioral latent space because discrete neuron permutations ($S_d$), positive activation rescalings ($\mathbb{R}_{>0}^d$), and continuous multi-head attention transformations ($GL(d_{\mathrm{head}})$) scatter functionally identical networks across disconnected or curved symmetry orbits. We establish four results. First (\textbf{Pairwise-Margin Counterexample}), we prove via an explicit $d=3$ integer 3-cycle that pairwise $i<j$ anchor inequalities fail to pick a unique permutation, correcting naive chamber definitions to the full \textbf{Linear-Assignment Voronoi Chamber} $\mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$. Second (\textbf{Orbit-Averaging Collapse}), pairing any gauge-invariant encoder with unaligned squared-weight-error decoding averages symmetric orbits onto degenerate fixed-point subspaces—collapsing width-2 ReLU networks from output $1/2$ to $0$ on Witness~2 and collapsing $\pm M \in GL(d_{\mathrm{head}})$ attention heads to zero. Third (\textbf{Parameterized Chart Lifting vs.\ Quotient Sections}), while global continuous quotient sections $\Theta/S_d \to \Theta$ are topologically obstructed across ties (Dym et al., 2024), parameterized chart decoders $D_B : Z \to \Theta_B$ and direct functional forward-pass meta-losses require no global input-side sorting and lift Witness~2 cleanly with assignment gap $4$.
+% [STATUS: TARGET_BLUEPRINT]
+Raw parameter space $\Theta$ scrambles behavioral geometry because discrete neuron permutations ($S_d$), compensating positive rescalings ($\mathbb{R}_{>0}^d$), and continuous attention-head symmetries scatter functionally identical networks across non-convex symmetry orbits. This blueprint specifies four target results for Lean~4 verification. First (\textbf{Pairwise-Margin Refutation}), an explicit $d=3$ integer 3-cycle refutes pairwise $i<j$ anchor inequalities, motivating the full \textbf{Linear-Assignment Voronoi Chamber} $\mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$. Second (\textbf{Orbit-Averaging Collapse}), pairing a gauge-invariant encoder with unaligned squared-weight-error decoding averages symmetric orbits onto degenerate subspaces—collapsing width-2 ReLU output $1/2 \to 0$ on Witness~2 and collapsing sign-flipped $\pm I$ attention heads to zero. Third (\textbf{Architecture-Scoped Attention Gauges}), full $GL(d_{\mathrm{head}})$ query-key invariance holds for plain dot-product heads, whereas rotary position operators $R$ restrict invariance to the $R$-commuting subgroup (still containing $\pm I$). Fourth (\textbf{Chart Lifting vs.\ Quotient Sections}), parameterized chart decoders $D_B : Z \to \Theta_B$ and functional forward-pass meta-losses avoid discontinuous input-side sorting (Dym et al., 2024) and target a gap-$4$ lift on Witness~2.
 \end{abstract}
 
 \section{Plain-English Intuition \& Scope}
 \begin{itemize}
-    \item \textbf{Why Weight-MSE Breaks Behavioral Decoders:} A behavioral code $z \in Z$ only describes \emph{what} the network computes, not which wire slot is numbered $1$ or which internal basis matrix $M$ an attention head chose. Training a decoder with raw Weight-MSE forces it to average all equivalent wire orderings and head rotations, outputting dead, collapsed neurons.
-    \item \textbf{Two Complementary Fixes:} For small constructive chambers, the full Linear-Assignment Voronoi margin pins a single consistent slot assignment. For Multi-Head Transformers with continuous $GL(d_{\mathrm{head}})$ head gauges, training the decoder via \textbf{functional and seismic probe loss through the decoded forward pass} bypasses weight-gauge collisions altogether.
+    \item \textbf{Why Weight-MSE Collapses Behavioral Decoders:} A behavioral code $z \in Z$ specifies \emph{what} a model computes, not which wire slot is numbered $1$ or whether an attention head's query and key matrices are multiplied by $+1$ or $-1$. Unaligned Weight-MSE averages $+W_Q$ and $-W_Q$ to zero.
+    \item \textbf{Scoping Gauge Symmetries to the Actual Architecture:} Plain dot-product attention is invariant under every invertible head matrix $M \in GL(d_{\mathrm{head}})$, whereas RoPE heads are invariant only under matrices $M$ that commute with the rotary operator $R$. Pure functional forward-pass loss $\mathcal{L}(R_B(D_B(z)))$ automatically respects whichever gauge symmetries the target architecture actually possesses; any internal regularizer or seismic loss must be restricted to observables invariant under that same group.
 \end{itemize}
 
-\section{Voronoi Assignment Chambers \& Continuous Gauges}
+\section{Target Chamber \& Gauge Specifications}
 
 \begin{postulate}[P2: Full Linear-Assignment Voronoi Chamber]
-% [STATUS: HYPOTHESIS_LOCKED]
-Given anchor profiles $a = (a_1, \dots, a_d) \in (\mathbb{R}^p)^d$ and margin $\delta > 0$, the Linear-Assignment Voronoi chamber is
+% [STATUS: TARGET_HYPOTHESIS]
+Given anchor profiles $a = (a_1, \dots, a_d) \in (\mathbb{R}^p)^d$ and margin $\delta > 0$, define
 \[
 \mathcal{C}^{\mathrm{LAP}}_{\delta}(a) \;=\; \Bigl\{w \in (\mathbb{R}^p)^d : \forall \pi \in S_d \setminus \{\mathrm{id}\},\ \sum_{i=1}^d \langle w_i - w_{\pi(i)}, a_i \rangle \ge \delta\Bigr\}.
 \]
 \end{postulate}
 
-\begin{proposition}[Counterexample to Pairwise $i<j$ Anchor Margins (\texttt{OBS-001})]
-% [STATUS: VERIFIED_ALGEBRAICALLY]
-For $d=3, p=2, \delta=1$, anchors $a = ((0,0),(2,0),(1,2))$ and weights $w = ((0,0),(1,-2),(3,0))$ satisfy all pairwise margins $\langle w_i - w_j, a_i - a_j \rangle = (2,3,2) \ge 1$, while the 3-cycle $w' = (w_1,w_2,w_0)$ yields pairwise margins $(4,3,3) \ge 1$. Thus pairwise $2$-swap margins do not imply orbit uniqueness for $d \ge 3$.
+\begin{proposition}[Target Counterexample: Pairwise $i<j$ Margins Fail at $d=3$ (\texttt{OBS-001})]
+% [STATUS: TARGET — VERIFIED BY RATIONAL ARITHMETIC, PENDING LEAN]
+For $d=3, p=2, \delta=1$, anchors $a = ((0,0),(2,0),(1,2))$ and weights $w = ((0,0),(1,-2),(3,0))$ give pairwise margins $(2,3,2) \ge 1$, while the 3-cycle $(w_1,w_2,w_0)$ gives $(4,3,3) \ge 1$. Pairwise 2-swap margins therefore fail to determine a unique permutation.
 \end{proposition}
 
-\begin{theorem}[Voronoi Orbit Uniqueness \& Gap-4 Lifting on Witness 2]
-% [STATUS: IN_PROGRESS]
-\textbf{(a) Uniqueness:} If $w \in \mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$ with $\delta > 0$, then for every $\pi \in S_d \setminus \{\mathrm{id}\}$, $\pi \cdot w \notin \mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$ (opposite assignment differences sum to zero and cannot both be $\ge \delta$).\\
-\textbf{(b) Witness 2 Collapse vs.\ Lift:} On the width-2 family $F_{u,v}(X,t)$ with ordered ridge normals $((b,+1),(b,-1))$, uniform $S_2$ squared-weight-loss averaging yields $(b,0)$ with functional error $1/2$ at $(X,t)=(0,1)$, whereas anchors $\pm e_t$ place the constructive lift inside $\mathcal{C}^{\mathrm{LAP}}_{4}$ uniformly over $[0,1]^2$.
+\begin{theorem}[Target: Voronoi Orbit Uniqueness \& Gap-4 Lift on Witness 2]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+\textbf{(a) Uniqueness:} If $w \in \mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$ with $\delta > 0$, no $\pi \in S_d \setminus \{\mathrm{id}\}$ satisfies $\pi \cdot w \in \mathcal{C}^{\mathrm{LAP}}_{\delta}(a)$.\\
+\textbf{(b) Witness 2 Collapse vs.\ Lift:} On $F_{u,v}(X,t)$ with ordered ridge normals $((b,+1),(b,-1))$, uniform $S_2$ squared-weight-loss averaging yields $(b,0)$ (output $0$ vs.\ $1/2$ at $(0,1)$), whereas anchors $\pm e_t$ place the ordered chart lift inside $\mathcal{C}^{\mathrm{LAP}}_{4}$ across $[0,1]^2$.
 \end{theorem}
 
-\begin{theorem}[Continuous Attention-Head Gauge Invariance \& Functional Meta-Loss]
-% [STATUS: SPEC_STAGED]
-For any attention head $(W_Q, W_K, W_V, W_O)$ and invertible $M_1, M_2 \in GL(d_{\mathrm{head}})$, transforming $(W_Q, W_K) \mapsto (W_Q M_1, W_K M_1^{-\top})$ and $(W_V, W_O) \mapsto (W_V M_2, M_2^{-1} W_O)$ preserves attention logits and head outputs identically everywhere on $X$, yet uniform weight-space averaging over $\{+I, -I\} \subset GL(d_{\mathrm{head}})$ collapses $(W_Q, W_K, W_V, W_O)$ to zero. Minimizing functional forward-pass loss $\mathcal{L}(R_B(D_B(z)))$ is strictly invariant under $S_d \ltimes \mathbb{R}_{>0}^d \times GL(d_{\mathrm{head}})$.
+\begin{theorem}[Target: Plain vs.\ Rotary Attention-Head Gauges \& $\pm I$ MSE Collapse]
+% [STATUS: TARGET — PENDING LEAN PROOF]
+\textbf{(a) Plain Dot-Product Heads:} For logits $q W_Q W_K^\top k^\top$, $(W_Q, W_K) \mapsto (W_Q M, W_K M^{-\top})$ preserves all logits for every $M \in GL(d_{\mathrm{head}})$.\\
+\textbf{(b) Rotary Position Restriction:} For rotary logits $q W_Q R W_K^\top k^\top$, invariance holds when $M R = R M$ and fails for general $M \in GL(d_{\mathrm{head}})$: with $R = \bigl(\begin{smallmatrix}0 & -1 \\ 1 & 0\end{smallmatrix}\bigr)$, $W_Q=W_K=I_2$, $M = \operatorname{diag}(2,1)$, $q = e_1$, and $k = e_2$, transformed pre-scaled score $q M R M^{-1} k^\top = -2 \neq -1 = q R k^\top$.\\
+\textbf{(c) Universal $\pm I$ Collapse:} $M = \pm I$ commutes with every linear $R$, preserves both plain and rotary head outputs identically, and collapses $(W_Q, W_K)$ to $(0,0)$ under uniform weight-space MSE averaging, whereas functional forward-pass loss $\mathcal{L}(R_B(D_B(z)))$ remains strictly invariant.
 \end{theorem}
 
 \end{document}

@@ -63,10 +63,12 @@ DOC_FILES: dict[str, tuple[str, str]] = {
 
 DEFAULT_RESUME_PROMPT = (
     "Read milestones/HANDOFF.md, milestones/QUEUE.json, "
-    "milestones/ORCHESTRATION.md, and the tail of milestones/ledger.jsonl. "
-    "Check git status and active branch, verify all gates, and execute the "
-    "next ready task per ORCHESTRATION.md—ending with an atomic "
-    "HANDOFF/QUEUE/ledger commit, git push, and dashboard/sync.sh."
+    "milestones/ORCHESTRATION.md, and the tail of milestones/ledger.jsonl "
+    "from Git. Verify active branch, commit SHA, and gates; Carbon "
+    "orchestrates the next ready task per ORCHESTRATION.md while consulting "
+    "Astra strictly as independent verifier/sounding board, ending with a "
+    "revision-stamped HANDOFF/QUEUE/ledger commit, git push, and "
+    "dashboard/sync.sh."
 )
 
 

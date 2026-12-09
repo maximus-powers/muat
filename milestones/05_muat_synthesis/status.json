@@ -21,11 +21,12 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["orch-carbon-0", "referee-neon-1", "referee-astra-independent"],
+  "assigned_agents": ["orch-carbon-0", "referee-neon-1"],
+  "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Draft flagship synthesis LaTeX blueprint & Lean 4 module importing Milestones 1–4", "done": true},
-    {"item": "Prove End-to-End Single-Subject Observation → Edit → Native Realization Bound (deriving triangle, ReLU spline 1/(8m²), and probe noise 4η constants without assuming h_tri) — 0 sorry", "done": false},
+    {"item": "Draft flagship synthesis LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)", "done": true},
+    {"item": "Prove End-to-End Single-Subject Observation → Edit → Native Realization Bound (deriving triangle, ReLU spline 1/(8m²), reciprocal mesh, and probe noise 4η constants without assuming h_tri or an abstract section) — 0 sorry", "done": false},
     {"item": "Discharge Master Theorem simultaneously on Witness 1 (Two-Ray Shared Graph) and Witness 2 (Bilinear Width-2 S_2 ReLU Family) — 0 sorry", "done": false},
-    {"item": "Prove Necessity & Boundary Bundle (Fiber-Radius Lower Bound, d=3 Pairwise Failure, ±uvX_22 Axis-Only Non-Identifiability, Discrete Target Floor) + clean #print axioms audit", "done": false}
+    {"item": "Prove Boundary Taxonomy separating Theorem-Level Information/Capacity Limits (Fiber-Radius, 1-scalar whole-square collision, ±uvX_22 axis-only ambiguity, discrete floor) from Method Refutations (d=3 pairwise, MSE collapse, displacement sums) + clean #print axioms", "done": false}
   ]
 }

@@ -7,49 +7,48 @@
 \newtheorem{postulate}{Postulate}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
 
 \title{\textbf{Milestone Paper 5 (Flagship Synthesis Blueprint):}\\
 The Meta Universal Approximation Theorem: Organizing Latent Spaces\\
 by Behavior for Certified Interpretation and Native Weight Decoding}
 \author{Maximus Powers \quad (\texttt{milestones/05\_muat\_synthesis})}
-\date{Live Working Draft — Unifies Papers 1--4 in \texttt{MuatSynthesis.lean}}
+\date{Working Blueprint — Target Synthesis Specification (\texttt{MuatSynthesis.lean} pending proof)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-% [STATUS: BLUEPRINT]
-Classical Universal Approximation Theorems approximate mappings between vector spaces ($x \mapsto y$), and Operator Universal Approximation Theorems (Chen \& Chen, 1995) approximate mappings from functions to scalar evaluations ($f \mapsto T(f)(y)$). Neither establishes when a neural system can locate an observed subject model in a \textbf{behavior-organized latent space $Z$}, predict which behavioral changes are feasible without collateral damage, and \textbf{decode a requested behavioral edit or optimization directly into fixed-size native weights}. Unifying Milestones~1--4 without assuming an undischarged decoder section or triangle hypothesis, we prove the \textbf{Meta Universal Approximation Theorem (MUAT)}: for named continuous behavioral families with explicit observation, regularity, and fixed-graph realization moduli, finite unlabeled probes $S$, encoder $E$, latent edit operator $A_a$, and bounded ReLU metanetwork decoder $D_B$ achieve $\sup_{f \in \mathcal{F},\, a \in \mathcal{A}} d_{\mathrm{beh}}(R_B(D_B(A_a(E(S(f))))), T_a(f)) \le \varepsilon$ with separate target-gain and protected-region guarantees. Both nonlinear single-subject witness families discharge every hypothesis constructively inside the same Lean~4 build, paired with exact necessity and non-identifiability boundaries.
+% [STATUS: TARGET_BLUEPRINT]
+Classical Universal Approximation Theorems approximate mappings between vector spaces ($x \mapsto y$), and Operator Universal Approximation Theorems (Chen \& Chen, 1995) approximate mappings from functions to scalar evaluations ($f \mapsto T(f)(y)$). Neither specifies when a system can locate an observed subject model in a \textbf{behavior-organized latent space $Z$}, certify which behavioral edits are feasible within protected tolerances, and \textbf{decode a requested edit directly into fixed-size native weights}. This flagship blueprint states the target \textbf{Meta Universal Approximation Theorem (MUAT)} to be proved in Lean~4 (currently $0$ completed Lean proofs, $18$ open \texttt{sorry}s across the workspace): on named continuous behavioral families with explicit observation, regularity, and fixed-graph realization moduli—and without assuming an undischarged decoder section or triangle inequality \texttt{h\_tri}—finite unlabeled probes $S$, encoder $E$, edit map $A_a$, and bounded ReLU metanetwork decoder $D_B$ target uniform error $\sup_{f \in \mathcal{F},\, a \in \mathcal{A}} d_{\mathrm{beh}}(R_B(D_B(A_a(E(S(f))))), T_a(f)) \le \varepsilon$. Both nonlinear single-subject witness families are required to discharge every hypothesis in the same checked build, accompanied by theorem-level impossibility boundaries and separate method-failure counterexamples.
 \end{abstract}
 
-\section{End-to-End Architecture: Behavior-Organized $Z$ to Native Weights}
+\section{Target End-to-End Pipeline: Behavior-Organized $Z$ to Native Weights}
 \begin{enumerate}
-    \item \textbf{Behavioral Location \& Internal Seismology ($f \xrightarrow{S} s \xrightarrow{E} z \in Z$, Paper 1):} Poised unlabeled probes and gauge-invariant causal knockout profiles ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1 \subsetneq \mathrm{Obs}_2$) place equivalent reparametrizations at neighbors in $Z$ and certify observation uncertainty via the Fiber-Radius lower bound.
-    \item \textbf{Gauge-Consistent Representation ($Z \leftrightarrow \Theta_B / G_B$, Paper 2):} Parameterized Voronoi chamber lifting ($\mathcal{C}^{\mathrm{LAP}}_{\delta}$) and functional forward-pass meta-losses avoid $S_d$ and $GL(d_{\mathrm{head}})$ orbit-averaging collapse without discontinuous input-side weight sorting.
-    \item \textbf{Certified Single-Subject Steering \& Ordered Editing ($z \xrightarrow{A_a} z' \xrightarrow{D_B} \Theta_B$, Paper 3):} Pre-tuning Jacobian-kernel certificates separate zero-collateral edits from forced trade-offs; checkpoint-conditioned ($\mathcal{D}_B(\theta_{\mathrm{src}},0)=\theta_{\mathrm{src}}$) or constructive native compilers write coupled nonlinear weight changes directly into the unchanged graph while preserving ordered multi-edit semantics.
-    \item \textbf{Constrained Latent Optimization \& Firewalled Scale Extensions (Paper 4 \& \texttt{H0--H5}):} Pullback trust-region \texttt{Latent Adam} under 4-bank probe isolation optimizes behavioral objectives within protected tolerances, while larger-than-training decoding (\texttt{H0}, midpoint witness error $z/(8n^2)$ and $\mathrm{ReLU}(1 - D|u_i - u_j|) = I_D$) and optional application gates advance strictly behind one-way prerequisites.
+    \item \textbf{Behavioral Location \& Internal Seismology ($f \xrightarrow{S} s \xrightarrow{E} z \in Z$, Paper 1 Target):} Poised unlabeled probes and fixed-graph knockout profiles ($\mathrm{Obs}_{\mathrm{IO}} \subsetneq \mathrm{Obs}_1^{\mathrm{ko}} \subsetneq \mathrm{Obs}_2^{\mathrm{ko}}$) map gauge-equivalent implementations to neighbors in $Z$ and bound irreducible uncertainty via the Fiber-Radius law.
+    \item \textbf{Gauge-Consistent Representation ($Z \leftrightarrow \Theta_B / G_B$, Paper 2 Target):} Parameterized Voronoi chamber lifting ($\mathcal{C}^{\mathrm{LAP}}_{\delta}$) and architecture-scoped functional forward-pass meta-losses avoid discrete $S_d$ and continuous attention-head ($\pm I$, plain $GL$, or RoPE-centralizer) averaging collapse without input-side weight sorting.
+    \item \textbf{Certified Single-Subject Steering \& Ordered Editing ($z \xrightarrow{A_a} z' \xrightarrow{D_B} \Theta_B$, Paper 3 Target):} Pre-tuning Jacobian-kernel certificates separate local zero-collateral directions from forced trade-offs; checkpoint-conditioned ($\mathcal{D}_B(\theta_{\mathrm{src}},0)=\theta_{\mathrm{src}}$) or constructive native compilers write coupled nonlinear weight updates directly into the fixed graph while preserving ordered multi-edit history.
+    \item \textbf{Constrained Latent Optimization \& Firewalled Horizons (Paper 4 Target \& \texttt{H0--H5}):} Four-bank probe isolation and local probe preconditioning govern \texttt{Latent Adam} and Living Codebook falsifiers, while scale-extrapolative capacity unpacking (\texttt{H0} paired with \texttt{H2} verifier search) remains gated behind Core prerequisites.
 \end{enumerate}
 
-\section{Flagship Synthesis \& Necessity Bundle in \texttt{MuatSynthesis.lean}}
+\section{Target Synthesis Theorem \& Boundary Taxonomy for \texttt{MuatSynthesis.lean}}
 
-\begin{theorem}[Scoped Meta Universal Approximation \& Constructive Witness Discharge]
-% [STATUS: IN_PROGRESS]
-Fix behavior family $\mathcal{F}$, behavioral metric $d_{\mathrm{beh}}$, observation map $S$ with noise tolerance $\eta$, admissible edit requests $\mathcal{A}$, and fixed target realization $R_B : \Theta_B \to \mathcal{G}$. Deriving sensing, spline-circuit, and Lipschitz propagation constants directly from family properties (with zero assumed section or assumed \texttt{h\_tri}):
+\begin{theorem}[Target: Scoped Meta Universal Approximation \& Dual-Witness Discharge]
+% [STATUS: TARGET — 0 PROVED IN LEAN YET]
+Fix behavior family $\mathcal{F}$, metric $d_{\mathrm{beh}}$, observation map $S$ with noise tolerance $\eta$, edit requests $\mathcal{A}$, and fixed target realization $R_B : \Theta_B \to \mathcal{G}$. Deriving sensing, spline-circuit, and Lipschitz propagation constants directly from family properties (removing \texttt{h\_tri} and any assumed abstract section):
 \begin{enumerate}
-    \item \textbf{Two-Ray Coupled Graph:} $2$ probes + bounded ReLU reciprocal/product spline compiler achieve uniform target and protected error $\le \eta + \varepsilon$ on $D_1 \cup D_2$ inside fixed graph $h = x_1 + b x_2,\ y = \mathrm{ReLU}(a h - 1)$.
-    \item \textbf{Bilinear Interacting Width-2 Graph:} $2$ probes + gap-$4$ Voronoi lift + mesh-$1/m$ square-spline ReLU metanetwork ($3m-1$ interior knots) achieve uniform error $\le 4\eta + 1/(8m^2)$ across $[-1,1]^{2\times 2}\times[-1,1]$ inside fixed width-$2$ graph $B_1$.
+    \item \textbf{Target Instance A (Two-Ray Coupled Graph):} Endpoint probes (or $1$ probe at $(0,1)$ for absolute $u \mapsto q$) + bounded ReLU reciprocal/product spline compiler target uniform target and protected error $\le \eta + \varepsilon$ on $D_1 \cup D_2$ inside fixed graph $h = x_1 + b x_2,\ y = \mathrm{ReLU}(a h - 1)$.
+    \item \textbf{Target Instance B (Bilinear Interacting Width-2 Graph):} Two coordinate probes + gap-$4$ Voronoi lift + mesh-$1/m$ square-spline ReLU metanetwork ($3m-1$ interior knots) target uniform error $\le 4\eta + 1/(8m^2)$ across $[-1,1]^{2\times 2}\times[-1,1]$ inside fixed width-$2$ graph $B_1$.
 \end{enumerate}
 \end{theorem}
 
-\begin{corollary}[Four-Wall Necessity \& Non-Identifiability Boundary]
-% [STATUS: IN_PROGRESS]
-Removing any core structural condition triggers a machine-verified obstruction:
+\begin{proposition}[Target Boundary Taxonomy: Theorem Limits vs.\ Method Refutations]
+% [STATUS: TARGET — PENDING LEAN VERIFICATION]
+We separate universal information/capacity limits from counterexamples that refute specific baseline methods without blocking MUAT existence:
 \begin{itemize}
-    \item \textbf{Wall 1 (Observation Blindspot):} Transcript collisions force error $\ge \tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$ ($M=1$ antipodal collision on $[0,1]^2$; $\pm uvX_{22}$ axis-only learning non-identifiability \texttt{OBS-003}; off-probe spikes).
-    \item \textbf{Wall 2 (Target Capacity / Discrete Floor):} Width-$1$ shallow ReLU networks fail Witness~2's two interior kink patches; continuous exact maps from connected controls into finite discrete quantized weights are constant.
-    \item \textbf{Wall 3 (Gauge \& Naive Edit Failure):} Pairwise $d=3$ margins fail 3-cycles (\texttt{OBS-001}); unaligned $S_2$ MSE collapses output $1/2 \to 0$; fixed raw single-axis displacements incur error $\ge 1/2$ on dense $B_1$.
-    \item \textbf{Wall 4 (Access \& Non-Commutativity):} Signature-only decoders cannot return distinct gauge-equivalent source checkpoints (\texttt{OBS-004}), and commutative vector sums fail ordered non-commuting edits (\texttt{OBS-005}).
+    \item \textbf{Theorem-Level Information \& Capacity Limits:} (i) Fiber-Radius lower bound $\ge \tfrac{1}{2}\operatorname{diam}(T_a(H(s)))$ (including $1$-scalar antipodal collision for \emph{whole-behavior identification} on $[0,1]^2$, $\pm uvX_{22}$ axis-only learning ambiguity \texttt{OBS-003}, and off-probe spikes); (ii) fixed-graph capacity and discrete floors (width-$1$ failure on Witness~2's two interior kink patches; constant continuous exact maps from connected controls into discrete quantized weights).
+    \item \textbf{Method-Specific Refutations (Not Existence Impossibilities):} Pairwise $d=3$ 2-swap sorting (\texttt{OBS-001}), unaligned $S_2$ or $\pm I$ Weight-MSE averaging, fixed single-axis raw weight displacements on dense $B_1$, signature-only exact source-checkpoint recovery across gauges (\texttt{OBS-004}), and commutative vector sums on non-commuting edit sequences (\texttt{OBS-005}).
 \end{itemize}
-\end{corollary}
+\end{proposition}
 
 \end{document}

@@ -34,10 +34,10 @@ Use the [reviewed roadmap](ROADMAP.md) for milestone order, claim scope, robustn
 
 ## 3. Mandatory End-of-Wave Checkpoint & Zero-Loss Account Switching
 
-To guarantee that switching LLM accounts, sessions, or machines mid-project loses **zero context** and keeps the live Mission Control web app identical to repository truth, **every wave must terminate atomically** with this five-step sequence:
+To ensure that switching LLM accounts, sessions, or machines mid-project loses **zero committed progress** and keeps the live Mission Control web app replayable from repository truth, **every wave terminates** with this revision-stamped sequence:
 
-1. **Deterministic Verification:** Run `ci_verify.py` on Modal (sole writer of verified badges in [`project_state.json`](project_state.json)).
-2. **Hot-Swap State Update:** Overwrite [`HANDOFF.md`](HANDOFF.md) (`<100` lines: active branch/SHA, last wave, next ready tasks, pending Astra/Max gates, and 1-line cold-start prompt), update task statuses/attempt counters in [`QUEUE.json`](QUEUE.json), and append one immutable record (including metered `modal_usd` and `sealed_split_looks`) to [`ledger.jsonl`](ledger.jsonl).
-3. **Git Commit & Push:** Commit and push to `origin` so remote Git holds the complete cold-start state.
-4. **Live Web App Sync:** Run `bash dashboard/sync.sh` to push `milestones/` and `dashboard/ui.html` straight to Modal Volume `muat-mission-control` (served dynamically via `vol.reload()` with zero container rebuild needed).
-5. **Cold-Start Resume From Any Account:** Any fresh session resumes in `<30s` by reading `HANDOFF.md`, `QUEUE.json`, `ORCHESTRATION.md`, and the tail of `ledger.jsonl`.
+1. **Deterministic Verification (`S0-03` Target):** Run `ci_verify.py` on Modal (sole writer of verified badges in [`project_state.json`](project_state.json) once deployed in Sprint 0).
+2. **Revision-Stamped Handoff State:** Overwrite [`HANDOFF.md`](HANDOFF.md) (`<100` lines: active branch, reviewed/verified commit SHA, wave ID, next ready tasks, pending Astra/Max gates, and 1-line cold-start prompt), update task statuses/attempt counters in [`QUEUE.json`](QUEUE.json), and append one record (with `wave_id`, `commit_sha`, metered `modal_usd`, and `sealed_split_looks`) to [`ledger.jsonl`](ledger.jsonl).
+3. **Git Commit & Push:** Commit and push to `origin` so Git is the single canonical source of truth.
+4. **Replayable Web App Sync:** Run `bash dashboard/sync.sh` to upload `milestones/` and `dashboard/ui.html` to Modal Volume `muat-mission-control` (note: `sync.sh` performs two sequential uploads replayable from Git; `S0-03` adds generation/SHA matching before the UI labels a wave verified-synced).
+5. **Cold-Start Resume From Any Account:** Any fresh session resumes in `<30s` by reading `HANDOFF.md`, `QUEUE.json`, `ORCHESTRATION.md`, and the tail of `ledger.jsonl` from Git.

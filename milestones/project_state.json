@@ -1,8 +1,8 @@
 {
   "project_name": "MUAT — Meta Universal Approximation Theorem",
-  "phase": "Behavior-First Roadmap & Robustness Locks Staged (Awaiting Final Astra Sign-Off & Kickoff)",
+  "phase": "Behavior-First Target Blueprints & Astra Review Fixes Staged (0 Lean Theorems Proved Yet — Awaiting Astra Sign-Off & Max Kickoff)",
   "orchestrator_status": "AWAITING_ASTRA_APPROVAL",
-  "updated_at": "2026-12-09T20:10:00Z",
+  "updated_at": "2026-12-09T20:38:00Z",
   "hud": {
     "total_lean_sorrys": 18,
     "theorems_verified": 0,
@@ -106,8 +106,8 @@
       "model": "gemini-4-hydrogen",
       "status": "queued",
       "milestone": "02_symmetry_collapse",
-      "current_task": "Queued after kickoff: replay d=3 pairwise-margin 3-cycle counterexample, S_d Voronoi assignment uniqueness, GL(d_head) bilinear invariance, and finite attribution pairing.",
-      "updated_at": "2026-12-09T20:10:00Z"
+      "current_task": "Queued after kickoff: replay d=3 pairwise-margin 3-cycle counterexample, S_d Voronoi assignment uniqueness, plain-head GL vs RoPE-commuting gauges (±I collapse), and split-invariant evalAttr.",
+      "updated_at": "2026-12-09T20:38:00Z"
     }
   ],
   "milestones_order": [

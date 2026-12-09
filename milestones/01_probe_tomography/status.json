@@ -9,10 +9,10 @@
   "lean_file": "lean/ProbeTomography.lean",
   "paper_file": "paper/main.tex",
   "sorry_count": 4,
-  "axioms_used": ["A1: Gauge & Architecture Equivalence", "A2: Tiered Observation Protocol (Obs_IO, Obs_1, Obs_2)"],
+  "axioms_used": ["A1: Implementation Realization & Fibers H_Obs(s)", "A2: Fixed-Graph Knockout Ladder (Obs_IO, Obs_1^ko, Obs_2^ko) vs. Separate Collinear-Split Pairing (evalAttr)"],
   "postulates_used": ["P1: Smooth Behavioral Family & Greedy Pair-Separation Coverage"],
   "prior_support": ["Chen & Chen (1995) Operator UAT", "Nemhauser et al. (1978) Submodular Coverage", "Kornblith et al. (2019) CKA"],
-  "prior_guardrail": "Minimax Fiber-Radius Bound (≥ 1/2 diam T(H(s))), Goldwasser et al. (2022) off-probe point-trigger limit, and Locatello et al. (2019) static Gaussian rotation ambiguity.",
+  "prior_guardrail": "Minimax Fiber-Radius Bound (≥ 1/2 diam T(H(s))), fixed-graph knockouts kept separate from width-split invariants ((1/2,1/2) and (1/4,3/4) share 4-unit split (1/4)^4), Goldwasser (2022) off-probe limit, and Locatello (2019) rotation ambiguity.",
   "ryan_xu_gates": {
     "speedup_harness_ready": false,
     "by_hand_forensics_done": false,
@@ -21,12 +21,13 @@
     "leave_one_out_sharpness_proven": false,
     "zero_sorry_and_clean_axioms": false
   },
-  "assigned_agents": ["speed-neon-1", "forensics-hydrogen-wave", "referee-astra-independent"],
+  "assigned_agents": ["speed-neon-1", "forensics-hydrogen-wave"],
+  "independent_reviewer": "referee-astra-independent",
   "checklist": [
-    {"item": "Draft structured LaTeX blueprint & Lean 4 module skeleton", "done": true},
+    {"item": "Draft structured LaTeX target blueprint & Lean 4 module skeleton (0 proved in Lean yet)", "done": true},
     {"item": "Freeze Spec/ vs Proofs/ split and pass Astra blind back-translation on Fiber-Radius lower bound & exact bi-Lipschitz distance on Witness 1 & 2", "done": false},
-    {"item": "Prove exact behavioral geometry (||F_z - F_z'||_∞ = ||z - z'||_∞ on two-ray family; [1,4] bi-Lipschitz bounds on interacting family) — 0 sorry", "done": false},
-    {"item": "Prove strict 3-level internal observation ladder: Obs_IO ⊊ Obs_1 (1/2 vs 5/8 rescaling-invariant knockout + algebraic width-cloning pairing) ⊊ Obs_2 (max-2 vs max-3 backup channels) — 0 sorry", "done": false},
-    {"item": "Prove off-probe spike sharpness limit & static rotation-ambiguity witness; run fixed-coverage intervention prediction test on Zoo-0", "done": false}
+    {"item": "Prove exact behavioral geometry (||F_z - F_z'||_∞ = ||z - z'||_∞ on two-ray; [1,4] bi-Lipschitz on bilinear witness; 1-scalar whole-square lower bound ≥ 1/2) — 0 sorry", "done": false},
+    {"item": "Prove fixed-graph knockout ladder Obs_IO ⊊ Obs_1^ko (1/2 vs 5/8 under S_d ⋉ R_{>0}^d) ⊊ Obs_2^ko (max-2 vs max-3 with identical full Obs_1^ko) + separate collinear-split evalAttr — 0 sorry", "done": false},
+    {"item": "Prove off-probe spike sharpness limit & static rotation-ambiguity witness; run fixed-coverage intervention prediction test on Zoo-0 (after S0-05)", "done": false}
   ]
 }

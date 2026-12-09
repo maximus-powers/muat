@@ -1,9 +1,12 @@
 {
-  "schema_version": "1.0.0",
-  "updated_at": "2026-12-09T20:14:00Z",
+  "schema_version": "1.1.0",
+  "updated_at": "2026-12-09T20:29:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
+  "reviewed_target_ref": "origin/feat/muat-latent-adam-proof (latest HEAD)",
   "kickoff_authorized": false,
   "astra_plan_approved": false,
+  "orchestrator": "carbon",
+  "standing_independent_verifier": "astra",
   "rules": {
     "leaf_prover_max_turns": 6,
     "decomposition_escalation_after_failed_waves": 2,
@@ -14,43 +17,47 @@
     {
       "task_id": "S0-00",
       "milestone": "global",
-      "title": "Astra final plan sign-off & Max kickoff approval",
-      "owner_role": "astra+max",
+      "title": "Astra independent pre-kickoff plan sign-off & Max kickoff authorization",
+      "owner_role": "carbon",
+      "independent_reviewer": "astra+max",
       "status": "in_progress",
       "depends_on": [],
       "attempts": 0,
       "max_attempts": 3,
-      "next_command": "Review staged milestones/ diff on PR #1 and await explicit Max kickoff",
+      "next_command": "Verify latest origin/feat/muat-latent-adam-proof HEAD diff with Astra and await explicit Max kickoff",
       "artifacts": [
         "milestones/ROADMAP.md",
         "milestones/ORCHESTRATION.md",
         "milestones/WITNESS_CONTRACTS.md",
-        "milestones/MODEL_ZOOS.md"
+        "milestones/MODEL_ZOOS.md",
+        "milestones/HANDOFF.md"
       ],
-      "notes": "No paid Modal runs or proof waves may start until kickoff_authorized=true."
+      "notes": "No paid Modal science runs or proof waves may start until astra_plan_approved=true and kickoff_authorized=true."
     },
     {
       "task_id": "S0-01",
       "milestone": "01_probe_tomography",
       "title": "Freeze M1-M3 single-source edit Specs & indistinguishable-pair counterexample",
       "owner_role": "carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-00"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Write Spec/*.lean statements + concrete witness slots with zero ': True' stubs",
+      "next_command": "Write Spec/*.lean target statements + concrete witness slots with zero ': True' stubs",
       "artifacts": [
         "milestones/01_probe_tomography/lean/ProbeTomography.lean",
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean",
-        "milestones/03_additive_superposition/lean/"
+        "milestones/03_additive_superposition/lean/AdditiveSuperposition.lean"
       ],
-      "notes": "Freeze full transitive semantic cone (defs, metrics, imports)."
+      "notes": "Hash full transitive semantic cone (defs, metrics, hypotheses, imports)."
     },
     {
       "task_id": "S0-02",
       "milestone": "global",
       "title": "Restore pinned Lean 4.16 build on cached Modal Mathlib volume & measure baselines",
       "owner_role": "neon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-00"],
       "attempts": 0,
@@ -60,46 +67,49 @@
         "milestones/lakefile.toml",
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean"
       ],
-      "notes": "Replace monolithic 'import Mathlib' with targeted imports; anchor latency budgets to measured Sprint 0 baselines."
+      "notes": "Replace monolithic 'import Mathlib' with targeted imports."
     },
     {
       "task_id": "S0-03",
       "milestone": "global",
-      "title": "Deploy zero-trust ci_verify.py & atomic checkpoint_wave.py (Git + Modal Mission Control sync)",
+      "title": "Build zero-trust ci_verify.py & revision-stamped checkpoint_wave.py",
       "owner_role": "neon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-02"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Build immutable ci_verify.py (0 sorry, #print axioms whitelist, non-tautology AST, witness & falsifier replay) and checkpoint_wave.py",
+      "next_command": "Implement ci_verify.py (0 sorry, #print axioms whitelist, non-tautology AST, witness replay) and revision-stamped Git+Modal sync check",
       "artifacts": [
         "milestones/project_state.json",
         "milestones/HANDOFF.md",
         "milestones/ledger.jsonl",
         "dashboard/sync.sh"
       ],
-      "notes": "ci_verify.py becomes sole writer of verified badges; workers cannot edit checker scripts."
+      "notes": "ci_verify.py becomes sole writer of verified badges; verifies matching wave_id/commit_sha generation."
     },
     {
       "task_id": "S0-04",
       "milestone": "global",
-      "title": "Astra blind cross-family back-translation on comment-stripped Spec/*.lean",
-      "owner_role": "astra",
+      "title": "Independent blind back-translation audit on comment-stripped Spec/*.lean",
+      "owner_role": "carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-01", "S0-02"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Strip comments from Spec/*.lean; translate literal Lean types to English; diff vs WITNESS_CONTRACTS.md",
+      "next_command": "Carbon exports comment-stripped Spec/*.lean to Astra for independent blind English back-translation vs WITNESS_CONTRACTS.md",
       "artifacts": [
         "milestones/WITNESS_CONTRACTS.md"
       ],
-      "notes": "Required before launching Hydrogen Tier-1 proof waves (Max Gate #2)."
+      "notes": "Carbon owns export/orchestration; Astra performs independent blind verification only (zero execution ownership); required before Hydrogen leaf waves."
     },
     {
       "task_id": "S0-05",
       "milestone": "01_probe_tomography",
       "title": "Implement 4-interface Modal->HF Zoo Factory & generate cached Zoo-0",
       "owner_role": "neon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-00", "S0-03"],
       "attempts": 0,
@@ -109,13 +119,30 @@
         "milestones/MODEL_ZOOS.md",
         "model_zoo/dataset_generation/"
       ],
-      "notes": "Zoo-1..3 strictly deferred until parent M1-M4 gates pass."
+      "notes": "Prerequisite for all Zoo-0 empirical diagnostics; Zoo-1..3 strictly deferred."
+    },
+    {
+      "task_id": "S0-06",
+      "milestone": "01_probe_tomography",
+      "title": "Run the 3 kickoff diagnostics on cached Zoo-0 (fixed-coverage intervention, feasibility trade-off, ordered edits)",
+      "owner_role": "neon",
+      "independent_reviewer": "astra",
+      "status": "blocked",
+      "depends_on": ["S0-05"],
+      "attempts": 0,
+      "max_attempts": 2,
+      "next_command": "Execute the 3 preregistered Zoo-0 diagnostics within <=$3/cycle cap and audit against simple baselines",
+      "artifacts": [
+        "milestones/WITNESS_CONTRACTS.md"
+      ],
+      "notes": "Explicitly depends on S0-05 Zoo-0 data task."
     },
     {
       "task_id": "M1-01",
       "milestone": "01_probe_tomography",
-      "title": "Prove Fiber-Radius lower bound, two-ray distance & 3-level observation ladder",
+      "title": "Prove Fiber-Radius lower bound, two-ray/bilinear geometry & fixed-graph knockout ladder",
       "owner_role": "hydrogen->neon->carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-03", "S0-04"],
       "attempts": 0,
@@ -125,75 +152,82 @@
         "milestones/01_probe_tomography/lean/ProbeTomography.lean",
         "milestones/01_probe_tomography/paper/main.tex"
       ],
-      "notes": "Dual-key verified requires CI replay + Astra scope sign-off."
+      "notes": "Keep fixed-graph knockout ladder separate from collinear-split evalAttr pairing."
     },
     {
       "task_id": "M2-01",
       "milestone": "02_symmetry_collapse",
-      "title": "Replay d=3 pairwise-margin 3-cycle counterexample & prove behavioral gauge invariance",
+      "title": "Prove d=3 pairwise-margin 3-cycle refutation, S_d Voronoi uniqueness & plain/RoPE head gauge bounds",
       "owner_role": "hydrogen->neon->carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["S0-03", "S0-04"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Formalize d=3 3-cycle refutation, S_d Voronoi assignment uniqueness & GL(d_head) bilinear invariance",
+      "next_command": "Formalize d=3 3-cycle refutation, S_d Voronoi gap-4 lift, plain GL vs RoPE-commuting head gauges, and +-I MSE collapse",
       "artifacts": [
         "milestones/02_symmetry_collapse/lean/SymmetryCollapse.lean",
         "milestones/02_symmetry_collapse/paper/main.tex"
       ],
-      "notes": "Use finite algebraic functional pairings over MeasureTheory bloat."
+      "notes": "Scope loss invariance strictly to architecture and observable."
     },
     {
       "task_id": "M3-01",
       "milestone": "03_additive_superposition",
-      "title": "Prove single-model steering & protected-behavior bounds on both constructive witnesses",
+      "title": "Prove single-model steering, protected-behavior Taylor certificate & ordered edit composition",
       "owner_role": "hydrogen->neon->carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
-      "depends_on": ["M1-01", "M2-01"],
+      "depends_on": ["M1-01", "M2-01", "S0-06"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Prove fixed-graph realizability without decoder smuggling + Zoo-0 pre-tuning feasibility/collateral diagnostics",
+      "next_command": "Prove fixed-graph realizability without decoder smuggling, dual-mode zero-edit separation, and ordered composition vs non-translation displacement sums",
       "artifacts": [
-        "milestones/03_additive_superposition/paper/main.tex",
-        "milestones/WITNESS_CONTRACTS.md"
+        "milestones/03_additive_superposition/lean/AdditiveSuperposition.lean",
+        "milestones/03_additive_superposition/paper/main.tex"
       ],
-      "notes": "Compare analytic edit vs raw-weight edit & matched baselines."
+      "notes": "Depends on S0-06 Zoo-0 diagnostic replay."
     },
     {
       "task_id": "M5-01",
       "milestone": "05_muat_synthesis",
-      "title": "Compose M1-M3 synthesis with both nonlinear single-source witnesses discharging all hypotheses",
-      "owner_role": "carbon+astra",
+      "title": "Compose M1-M3 synthesis discharging both nonlinear single-source witnesses in one checked build",
+      "owner_role": "neon->carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["M1-01", "M2-01", "M3-01"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Remove assumed section/h_tri; derive explicit probe, noise, regularity & circuit-size constants",
+      "next_command": "Remove assumed section/h_tri; derive explicit probe, noise, ReLU spline & reciprocal mesh constants",
       "artifacts": [
+        "milestones/05_muat_synthesis/lean/MuatSynthesis.lean",
         "milestones/05_muat_synthesis/paper/main.tex"
       ],
-      "notes": "Unlocks Zoo-1 (Transformers + 1M/1T/1C) empirical replication."
+      "notes": "Carbon/Neon execute; Astra verifies independently without co-authoring."
     },
     {
       "task_id": "M4-01",
       "milestone": "04_compute_leverage",
-      "title": "Bounded behavioral optimization in Z vs matched direct tuning & verifier search",
-      "owner_role": "neon+astra",
+      "title": "Prove subspace error decomposition, unit-ball/fractional-rank floor & run matched optimization benchmarks",
+      "owner_role": "neon->carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["M3-01", "S0-05"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Run equal-budget Latent Adam / pullback trust-region optimization vs weight-space SGD/LoRA/RLVR & RepEng",
+      "next_command": "Prove unit-ball/fractional-rank floor & k<=N noise bound; benchmark 4-bank isolated Latent Adam & Living vs Static Codebook",
       "artifacts": [
+        "milestones/04_compute_leverage/lean/ComputeLeverage.lean",
         "milestones/04_compute_leverage/paper/main.tex"
       ],
-      "notes": "Charge all training, search, zoo, verifier, and failed-trial costs symmetrically."
+      "notes": "Carbon/Neon build; Astra challenges baselines and audits cost ledger independently."
     },
     {
       "task_id": "M6-01",
       "milestone": "06_empirical_and_open_llms",
       "title": "Advance Zoo-1 -> Zoo-2 (HF + Double-Blind Zoo-2B) -> Zoo-3 (Multi-Family HF)",
-      "owner_role": "carbon+neon+astra",
+      "owner_role": "neon->carbon",
+      "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["M5-01", "M4-01"],
       "attempts": 0,
@@ -203,7 +237,7 @@
         "milestones/MODEL_ZOOS.md",
         "milestones/06_empirical_and_open_llms/status.json"
       ],
-      "notes": "Sealed M6 data stays locked until M1-M5 verified and Max authorizes promotion."
+      "notes": "Carbon/Neon execute; Astra reviews preregistration, baseline parity, and promotion independently."
     }
   ]
 }

@@ -555,22 +555,22 @@ const CONTRACT_ORDER = [
   "orchestration"
 ];
 
-/* --- 15 BEHAVIOR-FIRST LEARNING GUIDE CHAPTERS --- */
+/* --- 15 BEHAVIOR-FIRST LEARNING GUIDE CHAPTERS (TARGET BLUEPRINTS: 0 PROVED IN LEAN YET) --- */
 const LESSONS = [
   {
     slug: "big-picture",
     group: "Overview",
     title: "00. Organizing Latent Space by Behavior",
-    meta: "Behavior-First MUAT Spine · Interpretability + Targeted Native Decoding",
+    meta: "Behavior-First Target Spine · 0 Lean Proofs Completed Yet (18 Open sorrys)",
     body: `
-      <p>Raw neural network weight space $\\Theta \\subset \\mathbb{R}^N$ is scrambled: two networks with completely different weight vectors can compute the exact same mind, while nudging one shared weight can silently wreck unrelated capabilities. The core goal of <strong>MUAT</strong> is to <strong>organize a latent space $Z$ by behavior</strong>—giving us two linked capabilities:</p>
+      <p>Raw neural network weight space $\\Theta \\subset \\mathbb{R}^N$ is scrambled: two networks with completely different weight vectors can compute the exact same function, while nudging one shared weight can silently wreck unrelated capabilities. The core goal of <strong>MUAT</strong> is to <strong>organize a latent space $Z$ by behavior</strong>—targeting two linked capabilities (currently staged as candidate blueprints awaiting Lean 4 proof and empirical tests):</p>
       <ol>
-        <li><strong>Generalizable Behavioral Interpretability:</strong> Locate models in $Z$ so distances track true behavioral distances, discover <em>unnamed</em> internal circuits without human checklists, and predict <em>before tuning</em> what a behavioral change will cost protected behaviors.</li>
-        <li><strong>Targeted Behavioral Editing &amp; Optimization into Native Weights:</strong> Move along a behavioral direction (or optimize a verifier/objective directly in $Z$ via trust-region <code>Latent Adam</code>) and decode a <strong>single fixed-size native checkpoint</strong> with the requested change and certified collateral preservation—without runtime LoRA routers or doubling network width.</li>
+        <li><strong>Generalizable Behavioral Interpretability:</strong> Locate models in $Z$ so distances track behavioral distances, test whether <em>unnamed</em> internal circuits can be separated without human checklists, and test whether pre-tuning certificates predict what a behavioral change will cost protected behaviors.</li>
+        <li><strong>Targeted Behavioral Editing &amp; Optimization into Native Weights:</strong> Move along a behavioral direction (or optimize an objective directly in $Z$ via trust-region <code>Latent Adam</code>) and decode a <strong>single fixed-size native checkpoint</strong> with the requested change and bounded collateral drift—without runtime LoRA routers or doubling network width.</li>
       </ol>
       <div class="callout">
-        <div class="callout-hdr"><span>Why Model Combining Is Only a Corollary</span></div>
-        <p style="margin:4px 0 0;">If coordinates in $Z$ truly correspond to independent behavioral dials on a single subject model, reading a target coordinate value from a second model happens automatically as a side effect. Single-subject behavioral organization, interpretation, and surgical native decoding come first.</p>
+        <div class="callout-hdr"><span>Why Model Combining Is Only an Optional Corollary</span></div>
+        <p style="margin:4px 0 0;">If coordinates in $Z$ truly correspond to independent behavioral controls on a single subject model, reading a target coordinate value from a second model happens as an optional corollary. Single-subject behavioral organization, interpretation, and surgical native decoding come first.</p>
       </div>
     `,
     quizQ: "What connects MUAT's interpretability goal directly to its weight-decoding goal?",
@@ -579,128 +579,131 @@ const LESSONS = [
   {
     slug: "fiber-radius",
     group: "Core Theory & Limits",
-    title: "01. The Minimax Fiber-Radius Law & Certified Abstention",
-    meta: "Unifies Probe Blindspots, Target Capacity Floors, and Goldwasser (2022)",
+    title: "01. The Minimax Fiber-Radius Law & Probe Conditioning",
+    meta: "Target Blueprint · Separates Observation Blindspots, Capacity Floors & Method Failures",
     sketch: "probe",
     body: `
-      <p><strong>Core idea in plain English:</strong> If two valid models answer every probe identically (producing the same transcript $s$), yet require target behaviors that differ by distance $d$, <em>no</em> decoder in the universe—no matter how big or how long you train it—can beat error $d/2$ on the worst of the two.</p>
+      <p><strong>Core idea in plain English:</strong> If two admissible models answer every probe identically (producing the same transcript $s$), yet require target behaviors that differ by distance $d$, <em>no</em> decoder—no matter how big or how long you train it—can beat error $d/2$ on the worst of the two.</p>
       <div class="callout accent">
-        <div class="callout-hdr"><span>Minimax Fiber-Radius Bound</span></div>
-        $$\\inf_{w \\in \\Theta_B} \\sup_{f \\in H(s)} d_{\\mathrm{beh}}\\bigl(R_B(w), T_a(f)\\bigr) \\;\\ge\\; \\frac{1}{2}\\operatorname{diam}\\bigl(T_a(H(s))\\bigr)$$
+        <div class="callout-hdr"><span>Target Theorem — Minimax Fiber-Radius Lower Bound</span><span class="status-note">pending lean proof</span></div>
+        $$\\inf_{w \\in \\Theta_B} \\sup_{\\theta \\in H_{\\mathrm{Obs}}(s)} d_{\\mathrm{beh}}\\bigl(R_B(w), T_a(R_A(\\theta))\\bigr) \\;\\ge\\; \\frac{1}{2}\\operatorname{diam}\\bigl(T_a(R_A(H_{\\mathrm{Obs}}(s)))\\bigr)$$
       </div>
-      <h3>Three Distinct Failure Walls Separated</h3>
+      <h3>Query Count $M \\ge k$ Is Necessary for Whole-Family Recovery, Never Sufficient</h3>
+      <p>Counting probes ($M \\ge k$) never guarantees identifiability by itself: two collinear probes $(1,0)$ and $(2,0)$ have $M = k = 2$ yet leave coordinate $2$ completely unobserved ($\\sigma_{\\min} = 0$). Also note the task dependence: on $[0,1]^2$, one continuous scalar probe cannot identify the <em>whole behavior</em> below worst-case error $1/2$ (antipodal boundary collision), whereas for a known absolute edit $u \\mapsto q$ on Witness 1 or 2, a single probe reading protected $v$ suffices to print the edited target.</p>
+      <h3>Separating Theorem-Level Limits from Method-Specific Refutations</h3>
       <ul>
-        <li><strong>Wall 1 — Observation Blindspot ($\\operatorname{diam}(T_a(H(s))) > 0$):</strong> Includes $M < k$ dimension collisions, axis-only interaction ambiguity ($\\pm uvX_{22}$), and sharp off-probe point triggers (Goldwasser et al., 2022). More decoder training cannot help; you must add an informative observation or abstain.</li>
-        <li><strong>Wall 2 — Target Capacity / Discrete Floor ($\\operatorname{diam} = 0$, but $\\inf_w d > 0$):</strong> Probes identified the behavior, but the fixed target graph (or quantized discrete lattice) lacks capacity.</li>
-        <li><strong>Wall 3 — Gauge / Selector Barrier:</strong> Pointwise solutions exist in $\\Theta_B$, but weight symmetries or discrete jumps break naive regression.</li>
+        <li><strong>Theorem-Level Limits:</strong> Fiber-Radius collisions ($M &lt; k$, singular probes, $\\pm uvX_{22}$ axis-only ambiguity, Goldwasser '22 off-probe spikes) and fixed-graph/discrete target capacity floors.</li>
+        <li><strong>Method-Specific Refutations (Not Existence Impossibilities):</strong> Pairwise $d=3$ sorting (<code>OBS-001</code>), unaligned Weight-MSE averaging, fixed single-axis raw displacements, signature-only exact source-checkpoint recovery across gauges (<code>OBS-004</code>), and displacement sums on non-translation edits (<code>OBS-005</code>).</li>
       </ul>
     `,
-    quizQ: "Why is Milestone 1 useful in production even on tasks where full weight synthesis hits Wall 1 or Wall 2?",
-    quizA: "Because measuring probe discrepancy + fiber uncertainty yields an immediate Certified Behavioral Regression & Abstention Test (muat verify) for auditing quantized, edited, or replacement models."
+    quizQ: "Why does M ≥ k fail to certify identifiability without checking probe conditioning?",
+    quizA: "Because M redundant or collinear queries (such as (1,0) and (2,0) on ℝ²) have rank < k and minimum singular value σ_min = 0, leaving a non-trivial nullspace of indistinguishable behaviors."
   },
   {
     slug: "internal-seismology",
     group: "Core Theory & Limits",
-    title: "02. Label-Free Internal Seismology (Obs_IO ⊊ Obs_1 ⊊ Obs_2)",
-    meta: "Gauss's Theorem vs. Seismology · Discovering Unnamed Internal Circuits",
+    title: "02. Fixed-Graph Knockout Seismology vs. Collinear-Split Attribution",
+    meta: "Target Blueprint · Keeping Fixed-Graph Knockouts Separate from Width-Split Invariants",
     body: `
-      <p><strong>Core idea in plain English:</strong> Just as measuring gravity on Earth's surface can never uniquely reveal Earth's liquid core, pure black-box input-output queries ($\mathrm{Obs}_{\mathrm{IO}}$) cannot distinguish two networks that compute the <em>exact same I/O function</em> via completely different internal circuits (e.g., <code>Clock</code> vs. <code>Pizza</code> modular addition, or brittle vs. redundant backup circuits).</p>
-      <h3>The Strict 3-Level Internal Observation Ladder</h3>
+      <p><strong>Core idea in plain English:</strong> Pure black-box input-output queries ($\\mathrm{Obs}_{\\mathrm{IO}}$) cannot distinguish two networks that compute the <em>exact same global I/O function</em> via brittle vs. redundant internal circuits. However, raw unit knockouts and width-splitting invariants have <strong>strictly different symmetry scopes</strong> and must not be conflated.</p>
+      <h3>1. Fixed-Graph Knockout Ladder ($\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1^{\\mathrm{ko}} \\subsetneq \\mathrm{Obs}_2^{\\mathrm{ko}}$)</h3>
+      <p>Defined on implementations of a <strong>fixed exposed graph</strong> under slot permutations $S_d$ and compensating positive rescalings $\\mathbb{R}_{>0}^d$:</p>
       <ol>
-        <li><strong>$\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1$ (Single-Unit Causal Attribution):</strong> Two networks $\\tfrac{1}{2}r(x)+\\tfrac{1}{2}r(x)$ and $\\tfrac{1}{4}r(x)+\\tfrac{3}{4}r(x)$ compute $r(x)$ identically everywhere, yet unordered single-unit knockout squared sums at $x=1$ are $\\mathbf{1/2}$ vs. $\\mathbf{5/8}$—strictly invariant under $S_d$ permutations and $\\mathbb{R}_{>0}^d$ positive rescalings! Weighting unit probe-directions by causal mass $\\sum_i \\|c_i\\|_1 \\delta_{c_i/\\|c_i\\|_1}$ adds invariance under positive collinear neuron splits across widths.</li>
-        <li><strong>$\\mathrm{Obs}_1 \\subsetneq \\mathrm{Obs}_2$ (Pairwise-Knockout Connectomics):</strong> Across three active channels $(r,r,r)$, 2-way backup $\\max(h_1,h_2)$ and 3-way backup $\\max(h_1,h_2,h_3)$ share identical I/O ($1=1$) <em>and</em> identical single knockouts $(0,0,0)$, yet double knockouts strictly separate them ($\\{1,0,0\\}$ vs. $\\{0,0,0\\}$).</li>
+        <li><strong>$\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1^{\\mathrm{ko}}$:</strong> Width-2 ReLU networks $\\tfrac{1}{2}r(x)+\\tfrac{1}{2}r(x)$ and $\\tfrac{1}{4}r(x)+\\tfrac{3}{4}r(x)$ compute $r(x)$ identically everywhere, while unordered single-unit knockout squared sums at $x=1$ are $\\mathbf{1/2}$ vs. $\\mathbf{5/8}$ (invariant under $S_2 \\ltimes \\mathbb{R}_{>0}^2$).</li>
+        <li><strong>$\\mathrm{Obs}_1^{\\mathrm{ko}} \\subsetneq \\mathrm{Obs}_2^{\\mathrm{ko}}$:</strong> Across three channels $(r(x),r(x),r(x))$, 2-way backup $\\max(h_1,h_2)$ and 3-way backup $\\max(h_1,h_2,h_3)$ share identical global I/O <em>and</em> identical full $\\mathrm{Obs}_1^{\\mathrm{ko}}$ transcripts (all single knockouts are $0$ everywhere), while unordered pairwise knockouts at $x=1$ strictly separate them ($\\{1,0,0\\}$ vs. $\\{0,0,0\\}$).</li>
       </ol>
-      <h3>Breaking Static PCA Rotation Ambiguity (Locatello et al., 2019)</h3>
-      <p>Maximizing raw variance on static Gaussian snapshots leaves an orthogonal rotation ambiguity. We select probes by <strong>greedy indistinguishable-pair separation coverage</strong> under noise budget $\\eta$, break rotation symmetry with sparse trajectory deltas ($\\Delta s_t$) and minimal Jacobian coupling, and test discovered unnamed axes on held-out lineages before unsealing labels.</p>
+      <h3>2. Why Width-Splitting Requires a Separate Invariant ($\\operatorname{evalAttr}$)</h3>
+      <p>Raw knockouts are <strong>width-sensitive</strong>: both $(1/2,1/2)$ and $(1/4,3/4)$ refine via positive collinear splitting into the <em>exact same</em> 4-unit network $(1/4,1/4,1/4,1/4)$! Consequently, every positive-collinear-split-invariant statistic—including $\\operatorname{evalAttr}(\\theta,\\phi) = \\sum_{c_i \\neq 0} \\|c_i\\|_1 \\phi(c_i / \\|c_i\\|_1)$—agrees on $(1/2,1/2)$ and $(1/4,3/4)$, and instead separates implementations whose active units point in distinct normalized probe directions.</p>
     `,
-    quizQ: "Why must a discovered latent axis pass an interventional decode test rather than just correlating with behavior across existing checkpoints?",
-    quizA: "A passive correlation could track a downstream symptom or lineage artifact; interventional decoding verifies that moving along the axis causally produces the predicted behavioral change while preserving protected regions."
+    quizQ: "Why must every positive-collinear-split-invariant statistic agree on the width-2 models (1/2, 1/2) and (1/4, 3/4)?",
+    quizA: "Because splitting (1/2, 1/2) into (1/4, 1/4) + (1/4, 1/4) and splitting (1/4, 3/4) into (1/4) + (1/4, 1/4, 1/4) yields the exact same 4-unit network (1/4, 1/4, 1/4, 1/4)."
   },
   {
     slug: "voronoi-and-dym",
     group: "Core Theory & Limits",
-    title: "03. Voronoi Chambers, the 3-Cycle Bug & Dym's Sorting Cliff",
-    meta: "Milestone 2 · Discrete Symmetries (S_d ⋉ ℝ_{>0}^d) Without Input Sorting",
+    title: "03. Voronoi Chambers, the 3-Cycle Refutation & Dym's Sorting Cliff",
+    meta: "Milestone 2 Target Blueprint · Discrete Symmetries (S_d ⋉ ℝ_{>0}^d) Without Input Sorting",
     sketch: "dym",
     body: `
-      <p><strong>Why unaligned MSE collapses width:</strong> On Witness 2, swapping the two hidden ReLU units $((b,+1),(b,-1))$ leaves behavior unchanged, so squared-weight-loss averaging outputs $(b,0)$—dropping output at $(0,1)$ from $1/2$ to $0$.</p>
-      <h3>Why Pairwise $i &lt; j$ Margins Fail at $d = 3$ (OBS-001)</h3>
-      <p>Checking only pairwise 2-swaps is not enough! With anchors $((0,0),(2,0),(1,2))$ and weights $((0,0),(1,-2),(3,0))$, pairwise dot margins are $(2,3,2) \\ge 1$, yet cycling the 3 neurons to $(w_1,w_2,w_0)$ gives $(4,3,3) \\ge 1$! Uniqueness requires the full <strong>$S_d$ Linear-Assignment Voronoi Chamber</strong>:</p>
+      <p><strong>Method Refutation 1 — Unaligned Weight-MSE collapses width:</strong> On Witness 2, swapping the two hidden ReLU units $((b,+1),(b,-1))$ leaves behavior unchanged, so squared-weight-loss averaging outputs $(b,0)$—dropping output at $(0,1)$ from $1/2$ to $0$.</p>
+      <h3>Method Refutation 2 — Pairwise $i &lt; j$ Margins Fail at $d = 3$ (OBS-001)</h3>
+      <p>Checking only pairwise 2-swaps fails to pick a unique ordering! With anchors $((0,0),(2,0),(1,2))$ and weights $((0,0),(1,-2),(3,0))$, pairwise dot margins are $(2,3,2) \\ge 1$, yet cycling the 3 slots to $(w_1,w_2,w_0)$ gives $(4,3,3) \\ge 1$. Uniqueness requires the full <strong>$S_d$ Linear-Assignment Voronoi Chamber</strong>:</p>
       <p>$$\\mathcal{C}^{\\mathrm{LAP}}_{\\delta}(a) = \\Bigl\\{w : \\forall \\pi \\neq \\mathrm{id},\\ \\sum_{i=1}^d \\langle w_i - w_{\\pi(i)}, a_i \\rangle \\ge \\delta\\Bigr\\}.$$</p>
-      <h3>Dodging Dym, Lawrence &amp; Siegel (2024)</h3>
-      <p>Global continuous quotient sections $\\Theta/S_d \\to \\Theta$ jump discontinuously across ties. MUAT never sorts weights on the encoder input (probes are gauge-invariant), and a parameterized chart compiler $D_B : Z \\to \\Theta_B$ only needs an image realizing target behaviors (e.g., Witness 2 stays at constant assignment gap $4$ across $[0,1]^2$).</p>
+      <h3>Chart Decoders vs. Global Quotient Sections (Dym, Lawrence &amp; Siegel, 2024)</h3>
+      <p>Global continuous quotient sections $\\Theta/S_d \\to \\Theta$ jump discontinuously across ties. MUAT never sorts weights on the encoder input (probes are gauge-invariant), and a parameterized chart compiler $D_B : Z \\to \\Theta_B$ only targets an image realizing the family (e.g., Witness 2 stays at constant assignment gap $4$ across $[0,1]^2$).</p>
     `,
-    quizQ: "Why does opposite-permutation cancellation immediately prove uniqueness inside C^LAP_δ(a)?",
+    quizQ: "Why does opposite-permutation cancellation prove uniqueness inside C^LAP_δ(a)?",
     quizA: "If both w and π·w were in C^LAP_δ(a) for π ≠ id, the assignment score difference between id and π would be ≥ δ and ≤ -δ simultaneously, impossible for δ > 0."
   },
   {
     slug: "attention-gauges",
     group: "Core Theory & Limits",
-    title: "04. Continuous Attention Gauges (GL(d_head)) & Functional Meta-Loss",
-    meta: "Robustness Lock #3 · Scaling Decoders from MLPs to Multi-Head Transformers",
+    title: "04. Plain vs. RoPE Attention Gauges & Architecture-Scoped Meta-Loss",
+    meta: "Robustness Lock #3 Target · Scoping Head Symmetries to the Actual Architecture",
     body: `
-      <p><strong>The Transformer trap:</strong> Even if you fix discrete head and FFN neuron permutations, every attention head has a <em>continuous</em> symmetry: for any invertible matrix $M \\in GL(d_{\\mathrm{head}})$,</p>
-      <p>$$(W_Q M)(W_K M^{-\\top})^\\top = W_Q M M^{-1} W_K^\\top = W_Q W_K^\\top.$$</p>
-      <p>In particular, $M = +I$ and $M = -I$ compute the exact same attention scores everywhere, yet averaging them under raw Weight-MSE gives $\\tfrac{1}{2}(W_Q - W_Q) = \\mathbf{0}$—rank-collapsed dead heads!</p>
-      <h3>The Solution: Direct Functional &amp; Seismic Forward-Pass Meta-Loss</h3>
-      <p>Instead of forcing a learned decoder to guess an arbitrary ground-truth weight gauge via $\\|\\hat{\\theta} - \\theta\\|_2^2$, we differentiate directly through the decoded network's fast forward pass $\\mathcal{L}(R_B(D_B(z)))$ on probe/task minibatches—which is <strong>100% invariant under $S_d$, $\\mathbb{R}_{>0}^d$, $GL(d_{\\mathrm{head}})$, and RMSNorm scale</strong>!</p>
+      <p><strong>Plain Dot-Product Heads vs. Rotary (RoPE) Heads:</strong> Discrete neuron permutations do not quotient continuous attention-head symmetries, and those continuous symmetries depend strictly on whether the head uses rotary position operators:</p>
+      <ul>
+        <li><strong>Plain Dot-Product Head ($q W_Q W_K^\\top k^\\top$):</strong> Invariant under the full invertible group $M \\in GL(d_{\\mathrm{head}})$ via $(W_Q, W_K) \\mapsto (W_Q M, W_K M^{-\\top})$.</li>
+        <li><strong>Rotary Head ($q W_Q R W_K^\\top k^\\top$):</strong> Invariant <em>only</em> when $M$ commutes with $R$ ($MR = RM$)! Counterexample: with quarter-turn $R = \\bigl(\\begin{smallmatrix}0 & -1 \\\\ 1 & 0\\end{smallmatrix}\\bigr)$, $W_Q=W_K=I_2$, $M = \\operatorname{diag}(2,1)$, $q=e_1, k=e_2$, transformed pre-scaled logit $q M R M^{-1} k^\\top = -2 \\neq -1 = q R k^\\top$.</li>
+        <li><strong>Universal $\\pm I$ Weight-MSE Collapse:</strong> $M = \\pm I$ commutes with <em>every</em> linear $R$, preserves both plain and RoPE outputs identically, and averages $(+W_Q) + (-W_Q) = \\mathbf{0}$ under unaligned Weight-MSE!</li>
+      </ul>
+      <h3>Architecture-Scoped Functional Meta-Loss</h3>
+      <p>Pure functional forward-pass loss $\\mathcal{L}(R_B(D_B(z)))$ automatically respects whichever gauge symmetries the target architecture actually possesses; any added internal or knockout regularizer must be restricted to observables invariant under that same architecture-specific group.</p>
     `,
-    quizQ: "What role does chamber regularization still play when training with functional forward-pass meta-loss?",
-    quizA: "It prevents individual decoded slots from degenerating onto tie planes or exploding scales while letting the functional forward-pass loss drive behavioral accuracy without gauge collisions."
+    quizQ: "Why doesn't full GL(d_head) invariance hold on an attention head with rotary positional embeddings (RoPE)?",
+    quizA: "Because q (W_Q M) R (W_K M^{-T})^T k^T = q W_Q (M R M^{-1}) W_K^T k^T equals q W_Q R W_K^T k^T across queries and keys only when M R M^{-1} = R (i.e., M commutes with R)."
   },
   {
     slug: "dual-mode-decoding",
     group: "Core Theory & Limits",
     title: "05. Dual-Mode Decoding: Fluency Preservation Without Shortcuts",
-    meta: "Robustness Lock #1 (OBS-004) · Scaling from 100 Weights to 1B+ Pretrained Models",
+    meta: "Robustness Lock #1 (OBS-004) · Separating Signature-Only vs. Checkpoint-Conditioned Access",
     body: `
-      <p><strong>Why naive weight autoencoders blur pretrained LLMs:</strong> If you force a 64-number vector $z$ to reconstruct all $1{,}500{,}000{,}000$ weights of a pretrained LLM from scratch, tiny reconstruction errors wipe out fluent language and world facts immediately.</p>
+      <p><strong>Why naive weight autoencoders blur pretrained LLMs:</strong> Forcing a 64-number vector $z$ to reconstruct all $10^9$ weights of a pretrained LLM from scratch causes tiny weight errors that degrade unprobed fluency and world facts.</p>
       <h3>Two Distinct Modes With Separate Budgets &amp; Baselines</h3>
       <ul>
-        <li><strong>Mode A — Signature-Only Decoding $D_B(s)$ (Black/Gray-Box):</strong> Sees <em>only</em> probe transcript $s$. Preserves or compiles target behavior modulo gauge ($R_B(D_B(s)) \\approx f$), and powers cross-architecture/scale-free synthesis—but provably <strong>cannot</strong> return two distinct gauge-equivalent weight files $\\theta_1 \\neq \\theta_2$ from identical signatures.</li>
-        <li><strong>Mode B — Checkpoint-Conditioned Native Editing $\\mathcal{D}_B(\\theta_{\\mathrm{src}}, \\Delta z)$ (White-Box):</strong> Given read access to $\\theta_{\\mathrm{src}}$ plus requested shift $\\Delta z$, enforces exact zero-edit preservation $\\mathcal{D}_B(\\theta_{\\mathrm{src}}, 0) = \\theta_{\\mathrm{src}}$ ($0.00\\%$ fluency blur!) while writing coupled nonlinear updates directly into native weights for $\\Delta z \\neq 0$.</li>
+        <li><strong>Mode A — Signature-Only Decoding $D_B(s)$ (Black/Gray-Box):</strong> Sees <em>only</em> probe transcript $s$. Targets behavioral compilation modulo gauge ($R_B(D_B(s)) \\approx f$), but provably <strong>cannot</strong> return two distinct gauge-equivalent weight files $\\theta_1 \\neq \\theta_2$ from identical signatures.</li>
+        <li><strong>Mode B — Checkpoint-Conditioned Native Editing $\\mathcal{D}_B(\\theta_{\\mathrm{src}}, \\Delta z)$ (White-Box):</strong> Given read access to $\\theta_{\\mathrm{src}}$ plus requested shift $\\Delta z$, enforces exact zero-edit preservation $\\mathcal{D}_B(\\theta_{\\mathrm{src}}, 0) = \\theta_{\\mathrm{src}}$ while targeting coupled nonlinear updates in native weights for $\\Delta z \\neq 0$.</li>
       </ul>
     `,
     quizQ: "Why must Mode A and Mode B never share the same headline credit?",
-    quizA: "Mode B uses white-box access to θ_src to retain unprobed background knowledge at Δz=0; crediting Mode B as 'reconstructing a 1B model from 64 probes alone' would be a false shortcut."
+    quizA: "Mode B uses white-box access to θ_src to retain unprobed background knowledge at Δz=0; crediting Mode B as 'reconstructing a 1B model from 64 probes alone' would be an invalid shortcut."
   },
   {
     slug: "single-subject-editing",
     group: "Core Theory & Limits",
-    title: "06. Zero-Collateral Native Editing & Ordered Edit History",
-    meta: "Milestone 3 · Witness 1, Witness 2, Feasibility Certificates & Non-Commutativity",
+    title: "06. Zero-Collateral Native Editing & Ordered Operator Composition",
+    meta: "Milestone 3 Target Blueprint · Witnesses 1 & 2, Feasibility Certificates & Non-Translation Edits",
     sketch: "box",
     body: `
-      <p><strong>Two exact fixed-graph single-subject witnesses (zero network widening, zero LoRA routers):</strong></p>
+      <p><strong>Two target fixed-graph single-subject witnesses (zero network widening, zero LoRA routers):</strong></p>
       <ol>
-        <li><strong>Coupled Two-Ray Graph ($h = x_1 + b x_2,\\ y = \\mathrm{ReLU}(a h - 1)$):</strong> Endpoint probes $(1,0),(0,1)$ read $(u,v)$ with exact distance $\\|F_z - F_{z'}\\|_\\infty = \\|z - z'\\|_\\infty$. Requesting $u \\mapsto q$ via $(a',b') = (1+q, (1+v)/(1+q))$ sets $(1,0)$ to $q$ with <strong>zero drift</strong> across all of $D_2$, whereas nudging raw shared weight $a: 1 \\mapsto 2$ moves protected output from $1$ to $3$.</li>
-        <li><strong>Interacting Bilinear Width-2 Graph ($F_{u,v}(X,t)$):</strong> Applying the raw $u:0\\mapsto 1$ weight delta from $v=0$ to $(u,v)=(0,1)$ misses $uvX_{22}$ (error $1$ at $E_{22}$), while the nonlinear dense compiler updates $(1,v,q,qv)$ cleanly (and separable graph $B_2$ succeeds linearly as positive control).</li>
+        <li><strong>Coupled Two-Ray Graph ($h = x_1 + b x_2,\\ y = \\mathrm{ReLU}(a h - 1)$):</strong> Endpoint probes $(1,0),(0,1)$ read $(u,v)$ with $\\|F_z - F_{z'}\\|_\\infty = \\|z - z'\\|_\\infty$. Requesting $u \\mapsto q$ via $(a',b') = (1+q, (1+v)/(1+q))$ sets $(1,0)$ to $q$ with <strong>zero drift</strong> across $D_2$, whereas nudging raw shared weight $a: 1 \\mapsto 2$ shifts protected output from $1$ to $3$.</li>
+        <li><strong>Interacting Bilinear Width-2 Graph ($F_{u,v}(X,t)$):</strong> Applying the raw $u:0\\mapsto 1$ weight delta from $v=0$ to $(u,v)=(0,1)$ misses $uvX_{22}$ (error $1$ at $E_{22}$), while $(1,v,q,qv)$ updates the coupled term cleanly (and separable graph $B_2$ succeeds linearly as a positive control).</li>
       </ol>
-      <h3>Ordered Edit History vs. Naive Vector Addition (OBS-005)</h3>
-      <p>Sequential edits need not commute: $T_1(x,y)=(x+1,y)$ and $T_2(x,y)=(x,y+x)$ from $(0,0)$ yield $(1,1)$ vs. $(1,0)$ depending on order! Storing the <strong>ordered latent sequence</strong> $z_m = (T_m \\circ \\dots \\circ T_1)(z_0)$ and compiling in one hop from $\\theta_0$ preserves exact non-commutative meaning without compounding $m$ rounds of weight-decode error.</p>
+      <h3>Ordered Composition vs. Displacement Sums — Even When Edits Commute! (OBS-005)</h3>
+      <p>Summing separately measured displacements $z_0 + \\sum_t \\Delta z_t$ fails in <em>two</em> ways: (i) non-commuting edits $T_1(x,y)=(x+1,y)$ and $T_2(x,y)=(x,y+x)$ from $(0,0)$ yield $(1,1)$ vs. $(1,0)$; and (ii) <strong>commuting non-translations</strong> $S_1(x)=2x$ and $S_2(x)=3x$ commute ($6=6$), yet from $1$ compose to $6$ whereas adding their individual displacements gives $1 + (2-1) + (3-1) = 4 \\neq 6$! Ordered operator composition $(T_m \\circ \\dots \\circ T_1)(z_0)$ compiled in one hop from $\\theta_0$ is the default; vector sums are valid only under a translation action $T_t(z) = z + \\delta_t$ or an explicit error bound.</p>
     `,
-    quizQ: "How do we test pre-tuning feasibility certificates before running weight optimization?",
-    quizA: "Compare a Jacobian-nullspace direction J_g(z)v = 0 (bounded drift ≤ ½ H ||v||²) against an identically coupled control family (J_prot ≡ J_target) where gaining 0.1 provably costs 0.1 in protected drift."
+    quizQ: "Does commutativity of two edit operators T_1 and T_2 guarantee that adding their individual displacements from z_0 gives T_2(T_1(z_0))?",
+    quizA: "No! S_1(x)=2x and S_2(x)=3x commute (S_2(S_1(1))=6), yet adding their individual displacements from 1 gives 1 + 1 + 2 = 4 ≠ 6. Displacement additivity requires a translation law T_t(z) = z + δ_t."
   },
   {
     slug: "latent-optimization",
     group: "Core Theory & Limits",
-    title: "07. Pullback Trust-Region Latent Adam & 4-Bank Isolation",
-    meta: "Milestone 4 · Calibrated Behavioral Optimization, Anti-Goodharting & Living Codebooks",
+    title: "07. Probe-Metric Preconditioning, Subspace Floors & 4-Bank Isolation",
+    meta: "Milestone 4 Target Blueprint · Honest First-Order Metric Scope, B_2^N Floor & Anti-Goodharting",
     body: `
-      <p><strong>Calibrated steps in curved behavior space:</strong> Equipping $Z$ with the probe-estimated pullback metric $g_Z(z) = J^\\top W_{\\mathrm{probe}} J$ ensures every trust-region step moves by a predictable functional amount and avoids tearing periodic manifolds (like <code>Clock</code> circuits on $S^1$).</p>
-      <h3>Four-Role Probe Isolation (Blocking Goodhart's Law)</h3>
+      <p><strong>Honest Scope of $g_Z(z) = J^\\top W_{\\mathrm{probe}} J$:</strong> Preconditioning <code>Latent Adam</code> by $g_Z(z_0)$ bounds <strong>probe-measured first-order change</strong> $\\|W_{\\mathrm{probe}}^{1/2} J(z_0)v\\|_2 \\le \\rho$ only. Bounding actual finite-step off-probe behavioral shift requires combining this with probe observability ($\\gamma &gt; 0$) and bounded second-order curvature ($\\|D^2 R_B\\| \\le H$).</p>
+      <h3>Exact Subspace Floor Geometry ($B_2^N$ vs. Discrete Basis $\\{e_i\\}$)</h3>
+      <p>$N$ discrete orthogonal unit vectors $\\{e_1,\\dots,e_N\\}$ can be approximated at rank $N-1$ (projecting onto $\\mathbf{1}^\\perp$) with error $1/\\sqrt{N} \\to 0$—not $\\Omega(1)$! A true $\\Omega(1)$ linear-subspace weight floor holds on the <strong>full Euclidean unit ball $B_2^N$</strong> (exact worst-case error $1$ for every rank $K' &lt; N$) or under a fixed fractional rank deficit $K' \\le (1-c)N$ (error $\\ge \\sqrt{c}$), and requires a behavioral lower-sensitivity assumption to transfer weight error into functional loss.</p>
+      <h3>Four-Role Probe Isolation &amp; Living Codebook Gate</h3>
       <ul>
-        <li><code>P_enc</code>: Fixed public anchors defining coordinates in $Z$.</li>
-        <li><code>P_opt</code>: Queries driving <code>Latent Adam</code> or verifier search.</li>
-        <li><code>P_val</code>: Development probes allowed to tune step sizes or flag probe overfitting.</li>
-        <li><code>P_audit_sealed</code>: Untouched confirmation bank on fresh lineages—never used to adjust hyperparameters.</li>
+        <li><code>P_enc</code> (coordinate anchors), <code>P_opt</code> (optimizer queries), <code>P_val</code> (development step-size/early-stop checks), and <code>P_audit_sealed</code> (untouched confirmation split on fresh lineages).</li>
+        <li><strong>Living Codebook ($Z^{(t)} \\to Z^{(t+1)}$):</strong> Must beat a static codebook of equal final capacity, equal data, and equal total charged cost on untouched depth-$(d+1)$ families.</li>
       </ul>
-      <h3>Living Codebook Promotion ($Z^{(t)} \\to Z^{(t+1)}$)</h3>
-      <p>When an external verifier (Lean kernel, unit tests) discovers a verified residual capability, promoting it into $Z^{(t+1)}$ is tested head-to-head on untouched depth-$(d+1)$ tasks against a <strong>static codebook of equal final capacity, equal data, and equal total charged cost</strong>.</p>
     `,
-    quizQ: "What happens if an audit result is used to tweak Latent Adam's trust-region step size?",
-    quizA: "That probe bank immediately becomes development data (P_val); final claims must always be scored on an untouched P_audit_sealed split over fresh subjects."
+    quizQ: "Why doesn't the discrete orthogonal set {e_1, ..., e_N} give an Ω(1) error floor against rank-(N-1) subspaces?",
+    quizA: "Projecting onto the (N-1)-dimensional hyperplane orthogonal to (1,1,...,1) approximates every e_i within distance 1/√N → 0. An Ω(1) floor requires the full unit ball B_2^N or fractional rank K' ≤ (1-c)N."
   },
   {
     slug: "scale-extrapolation",
@@ -752,39 +755,39 @@ const LESSONS = [
   },
   {
     slug: "proof-1",
-    group: "Milestone Proof Summaries",
-    title: "11. Milestone 1: Behavioral Geometry & Internal Seismology",
-    meta: "01_probe_tomography · ProbeTomography.lean",
+    group: "Milestone Blueprint Summaries",
+    title: "11. Milestone 1 Target: Behavioral Geometry & Knockout Seismology",
+    meta: "01_probe_tomography · Target Blueprint (ProbeTomography.lean pending proof)",
     body: `
-      <p>Proves the Minimax Fiber-Radius Bound, exact isometric ($\\|z-z'\\|_\\infty$) and $[1,4]$-bi-Lipschitz behavioral geometry on Witnesses 1 &amp; 2 from $2$ unlabeled probes, strict 3-level internal observation separation ($\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1 \\subsetneq \\mathrm{Obs}_2$ using finite algebraic attribution pairings), and off-probe/rotation sharpness limits.</p>
+      <p><strong>Target specification (0 proved in Lean yet):</strong> Targets the Minimax Fiber-Radius Lower Bound, exact isometric ($\\|z-z'\\|_\\infty$) and $[1,4]$-bi-Lipschitz behavioral geometry on Witnesses 1 &amp; 2 (noting 1 probe at $(0,1)$ suffices for absolute $u \\mapsto q$ on two-ray, while 1 continuous scalar cannot identify the whole square $[0,1]^2$ below error $1/2$), fixed-graph knockout separations $\\mathrm{Obs}_{\\mathrm{IO}} \\subsetneq \\mathrm{Obs}_1^{\\mathrm{ko}} \\subsetneq \\mathrm{Obs}_2^{\\mathrm{ko}}$ (kept strictly separate from positive-collinear-split $\\operatorname{evalAttr}$), and off-probe/rotation limits.</p>
     `
   },
   {
     slug: "proof-2",
-    group: "Milestone Proof Summaries",
-    title: "12. Milestone 2: Weight-Gauge Quotients & Voronoi Lifting",
-    meta: "02_symmetry_collapse · SymmetryCollapse.lean",
+    group: "Milestone Blueprint Summaries",
+    title: "12. Milestone 2 Target: Weight-Gauge Quotients & Voronoi Lifting",
+    meta: "02_symmetry_collapse · Target Blueprint (SymmetryCollapse.lean pending build fix & proof)",
     body: `
-      <p>Restores the pinned Lean build, compiles the exact $d=3$ 3-cycle refutation of pairwise margins (<code>OBS-001</code>), proves full $S_d$ Linear-Assignment Voronoi uniqueness and gap-4 lifting on Witness 2 alongside $S_2$ MSE collapse ($1/2 \\to 0$), and formalizes continuous $GL(d_{\\mathrm{head}})$ attention-head invariance under functional forward-pass meta-loss.</p>
+      <p><strong>Target specification (0 proved in Lean yet):</strong> Targets restoring the pinned Lean build, compiling the exact $d=3$ 3-cycle refutation of pairwise margins (<code>OBS-001</code>), proving full $S_d$ Linear-Assignment Voronoi uniqueness and gap-4 lifting on Witness 2 alongside $S_2$ Weight-MSE collapse ($1/2 \\to 0$), and formalizing plain dot-product $GL(d_{\\mathrm{head}})$ invariance vs. RoPE $R$-commuting head gauges ($-2 \\neq -1$ counterexample; universal $\\pm I$ MSE collapse) under architecture-scoped functional meta-loss.</p>
     `
   },
   {
     slug: "proof-3",
-    group: "Milestone Proof Summaries",
-    title: "13. Milestone 3: Behavioral Steering & Protected Native Editing",
-    meta: "03_additive_superposition · AdditiveSuperposition.lean",
+    group: "Milestone Blueprint Summaries",
+    title: "13. Milestone 3 Target: Behavioral Steering & Protected Native Editing",
+    meta: "03_additive_superposition · Target Blueprint (AdditiveSuperposition.lean pending proof)",
     body: `
-      <p>Discharges constructive zero-collateral native editing on both coupled witnesses without assuming the decoder in P3, proves pre-tuning Jacobian-kernel drift certificates ($\\le \\tfrac{1}{2}H\\|v\\|^2$) vs. equal-score forced trade-offs, separates checkpoint-conditioned $\\mathcal{D}_B(\\theta,0)=\\theta$ from signature-only $D_B(s)$, and proves ordered edit-history compilation on non-commuting edits.</p>
+      <p><strong>Target specification (0 proved in Lean yet):</strong> Targets constructive zero-collateral native editing on both coupled witnesses without assuming the decoder in P3, pre-tuning Jacobian-kernel drift certificates ($\\le \\tfrac{1}{2}H\\|v\\|^2$) vs. equal-score forced trade-offs, access separation between checkpoint-conditioned $\\mathcal{D}_B(\\theta,0)=\\theta$ and signature-only $D_B(s)$, and ordered operator composition $(T_m \\circ \\dots \\circ T_1)(z_0)$ vs. both non-commuting and commuting non-translation ($2x, 3x: 6 \\neq 4$) displacement sums.</p>
     `
   },
   {
     slug: "proof-4-5",
-    group: "Milestone Proof Summaries",
-    title: "14. Milestones 4 & 5: Latent Optimization & Flagship MUAT Synthesis",
-    meta: "04_compute_leverage & 05_muat_synthesis",
+    group: "Milestone Blueprint Summaries",
+    title: "14. Milestones 4 & 5 Targets: Latent Optimization & Flagship MUAT Synthesis",
+    meta: "04_compute_leverage & 05_muat_synthesis · Target Blueprints (0 proved in Lean yet)",
     body: `
-      <p><strong>Milestone 4</strong> proves subspace edit error decomposition, explicit $k \\le N$ noise projection, pullback trust-region calibration, 4-bank Goodhart isolation, and full amortized break-even $N^* &gt; A/(b-c)$ across supervised edits, Living Codebook verifier search, and native serving.</p>
-      <p><strong>Milestone 5</strong> chains Milestones 1–4 end-to-end with explicit ReLU spline ($1/(8m^2)$), reciprocal mesh, and probe-noise ($4\\eta$) constants—discharging both nonlinear single-subject witnesses in one checked Lean build with clean <code>#print axioms</code>.</p>
+      <p><strong>Milestone 4 Target:</strong> Subspace edit error decomposition, explicit $k \\le N$ noise projection, first-order probe metric $g_Z = J^\\top W_{\\mathrm{probe}} J$ (with explicit observability + curvature requirements for off-probe control), Euclidean unit-ball ($B_2^N$) and fractional-rank ($K' \\le (1-c)N$) subspace floors with behavioral lower-sensitivity transfer, 4-bank Goodhart isolation, and full amortized break-even $N^* &gt; A/(b-c)$.</p>
+      <p><strong>Milestone 5 Target:</strong> Chains Milestones 1–4 end-to-end without assuming <code>h_tri</code> or an abstract section—deriving explicit ReLU spline ($1/(8m^2)$), reciprocal mesh, and probe-noise ($4\\eta$) constants to discharge both nonlinear single-subject witnesses in one checked Lean build while separating theorem-level limits from method refutations.</p>
     `
   }
 ];
@@ -1075,11 +1078,13 @@ function renderOpsAndQueue() {
 
   document.getElementById('queue-list').innerHTML = tasks.map(t => {
     const deps = (t.depends_on && t.depends_on.length) ? `after ${t.depends_on.join(', ')}` : 'root gate';
+    const rev = t.independent_reviewer ? `verifier: ${t.independent_reviewer}` : '';
     return `
       <li>
         <div class="row-meta">
           <span style="color:${t.status === 'in_progress' ? 'var(--hot)' : 'var(--ink)'};">${esc(t.task_id)} · ${esc(t.status)}</span>
-          <span>${esc(t.owner_role)}</span>
+          <span>exec: ${esc(t.owner_role)}</span>
+          ${rev ? `<span>${esc(rev)}</span>` : ''}
           <span>${esc(deps)}</span>
         </div>
         <div>
@@ -1096,42 +1101,6 @@ function filterAgents(tier, btn) {
   btn.parentElement.querySelectorAll('.txt-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   renderAgentsList();
-  renderOpsAndQueue();
-}
-
-function renderOpsAndQueue() {
-  if (!OPS_STATE) return;
-  const q = OPS_STATE.queue || {};
-  const tasks = q.tasks || [];
-  const opsFacts = [
-    ["active branch", q.active_branch || "feat/muat-latent-adam-proof"],
-    ["astra plan gate", q.astra_plan_approved ? "approved" : "awaiting final sign-off"],
-    ["max kickoff gate", q.kickoff_authorized ? "authorized" : "holding (0 spend)"],
-    ["metered modal spend", `$${Number(OPS_STATE.total_modal_usd || 0).toFixed(2)} / $${Number((q.rules && q.rules.dev_discovery_cap_usd_per_cycle) || 3).toFixed(2)} cap`],
-    ["sealed split looks", `${OPS_STATE.sealed_split_looks ?? 0} looks`],
-    ["active horizons", `${(q.rules && q.rules.active_horizons_allowed) ?? 0} (H0–H5 dormant)`]
-  ];
-  document.getElementById('ops-facts').innerHTML = opsFacts
-    .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
-    .join('');
-  document.getElementById('resume-prompt-box').textContent = OPS_STATE.cold_start_prompt || '';
-
-  document.getElementById('queue-list').innerHTML = tasks.map(t => {
-    const deps = (t.depends_on && t.depends_on.length) ? `after ${t.depends_on.join(', ')}` : 'root gate';
-    return `
-      <li>
-        <div class="row-meta">
-          <span style="color:${t.status === 'in_progress' ? 'var(--hot)' : 'var(--ink)'};">${esc(t.task_id)} · ${esc(t.status)}</span>
-          <span>${esc(t.owner_role)}</span>
-          <span>${esc(deps)}</span>
-        </div>
-        <div>
-          <div class="row-title">${esc(t.title)}</div>
-          <div class="row-sub"><code>${esc(t.next_command || '')}</code></div>
-        </div>
-      </li>
-    `;
-  }).join('');
 }
 
 function renderAgentsList() {
@@ -1393,12 +1362,15 @@ function renderLearnPage() {
   } else if (lesson.sketch === 'probe') {
     sketchHtml = `
       <div class="sketch">
-        <div class="sketch-title">Interactive sketch — vary behavior dimension k, probe count M, and parameter size |Θ|</div>
-        <div class="ctrl-row"><span>dim k</span><input type="range" id="prb-k" min="2" max="32" value="12" oninput="updateProbeSim()" /><b id="prb-k-val">12</b></div>
-        <div class="ctrl-row"><span>probes M</span><input type="range" id="prb-m" min="2" max="40" value="18" oninput="updateProbeSim()" /><b id="prb-m-val">18</b></div>
-        <div class="ctrl-row"><span>weights |Θ|</span><input type="range" id="prb-n" min="1" max="4" value="3" oninput="updateProbeSim()" /><b id="prb-n-val">7B</b></div>
+        <div class="sketch-title">Illustrative 2D linear toy probe matrix P (k = 2 coordinates; exact σ_min(P), not a general certificate)</div>
+        <div class="ctrl-row"><span>probes M</span><input type="range" id="prb-m" min="1" max="3" value="2" oninput="updateProbeSim()" /><b id="prb-m-val">2</b></div>
+        <div class="ctrl-row"><span>row2 angle</span><input type="range" id="prb-ang" min="0" max="90" value="90" oninput="updateProbeSim()" /><b id="prb-ang-val">90°</b></div>
+        <div class="ctrl-row"><span>noise η</span><input type="range" id="prb-eta" min="0" max="20" value="5" oninput="updateProbeSim()" /><b id="prb-eta-val">0.05</b></div>
         <label style="font:12px/1.6 var(--mono);color:var(--mute);cursor:pointer;display:block;margin-top:6px;">
-          <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop Postulate P1 (inject non-smooth off-probe needle)
+          <input type="checkbox" id="prb-collinear" onchange="updateProbeSim()" /> force collinear rows (1,0), (2,0)... (shows M ≥ k with σ_min = 0)
+        </label>
+        <label style="font:12px/1.6 var(--mono);color:var(--mute);cursor:pointer;display:block;margin-top:3px;">
+          <input type="checkbox" id="prb-spike" onchange="updateProbeSim()" /> drop Lipschitz P1 (inject off-probe point spike between queries)
         </label>
         <p id="prb-readout" style="font:12.5px/1.6 var(--mono);color:var(--ink);margin-top:10px;"></p>
       </div>
@@ -1482,25 +1454,47 @@ function updateBoxSim() {
 }
 
 function updateProbeSim() {
-  const elK = document.getElementById('prb-k');
-  if (!elK) return;
-  const k = Number(elK.value);
-  const M = Number(document.getElementById('prb-m').value);
-  const nIdx = Number(document.getElementById('prb-n').value);
+  const elM = document.getElementById('prb-m');
+  if (!elM) return;
+  const M = Number(elM.value);
+  const angDeg = Number(document.getElementById('prb-ang').value);
+  const eta = Number(document.getElementById('prb-eta').value) / 100;
+  const collinear = document.getElementById('prb-collinear').checked;
   const spike = document.getElementById('prb-spike').checked;
-  const sizes = { 1: '345', 2: '12M', 3: '7B', 4: '70B' };
-  document.getElementById('prb-k-val').textContent = k;
+
   document.getElementById('prb-m-val').textContent = M;
-  document.getElementById('prb-n-val').textContent = sizes[nIdx];
+  document.getElementById('prb-ang-val').textContent = angDeg + '°';
+  document.getElementById('prb-eta-val').textContent = eta.toFixed(2);
+
+  /* Build explicit M x 2 toy probe matrix P */
+  const rad = (angDeg * Math.PI) / 180;
+  const rows = [[1, 0]];
+  if (M >= 2) rows.push(collinear ? [2, 0] : [Math.cos(rad), Math.sin(rad)]);
+  if (M >= 3) rows.push(collinear ? [3, 0] : [Math.SQRT1_2, Math.SQRT1_2]);
+
+  /* Exact 2x2 Gram matrix G = P^T P and smallest singular value sigma_min(P) */
+  let g11 = 0, g12 = 0, g22 = 0;
+  rows.forEach(([r1, r2]) => {
+    g11 += r1 * r1;
+    g12 += r1 * r2;
+    g22 += r2 * r2;
+  });
+  const tr = g11 + g22;
+  const disc = Math.sqrt(Math.max(0, (g11 - g22) * (g11 - g22) + 4 * g12 * g12));
+  const lamMin = Math.max(0, 0.5 * (tr - disc));
+  const sigmaMin = Math.sqrt(lamMin);
+  const matTxt = rows.map(([a, b]) => `(${a.toFixed(2)}, ${b.toFixed(2)})`).join(', ');
 
   const out = document.getElementById('prb-readout');
   if (spike) {
-    out.textContent = `fiber diameter ≥ 1 — off-probe needle between your ${M} probes triggers certified abstention (Goldwasser '22).`;
-  } else if (M < k) {
-    out.textContent = `fiber collision guaranteed (M < k) — a ${k - M}-dimensional subspace shares identical transcripts.`;
+    out.textContent = `P = [${matTxt}] → off-probe point spike between queries makes fiber diameter ≥ 1 (Goldwasser '22 limit).`;
+  } else if (M < 2) {
+    out.textContent = `P = [${matTxt}] (M = 1 < k = 2) → exact σ_min(P) = 0.000; coordinate 2 is completely unidentifiable.`;
+  } else if (sigmaMin < 1e-6) {
+    out.textContent = `P = [${matTxt}] (M = ${M} ≥ k = 2, but collinear/degenerate!) → exact σ_min(P) = 0.000; M ≥ k alone does NOT pin z.`;
   } else {
-    const frame = Math.min(1.0, Math.sqrt((M - k + 1) / k)).toFixed(2);
-    out.textContent = `uniquely pinned (M ≥ k, frame γ ≈ ${frame}) across ${sizes[nIdx]} weights — independent of |Θ|.`;
+    const worstBound = (Math.sqrt(M) * eta / sigmaMin).toFixed(3);
+    out.textContent = `P = [${matTxt}] → exact σ_min(P) = ${sigmaMin.toFixed(3)} > 0; linear ℓ₂ recovery error ≤ √M·η / σ_min = ${worstBound}.`;
   }
 }
 
