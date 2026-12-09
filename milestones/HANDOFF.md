@@ -3,10 +3,11 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and replayably synced to `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-09T20:29:00Z`
-- **Active Branch:** `feat/muat-latent-adam-proof` (review target: current branch HEAD superseding `b6ae3e4` and earlier PR #1 `9e7ad67`)
-- **Phase:** Behavior-First Roadmap & Astra Review Corrections Staged — **Awaiting Final Astra Sign-Off on Current HEAD + Max Kickoff Approval**
-- **Repo / Spend Gate:** All `.lean` files remain untouched (`18` open `sorry`s; `SymmetryCollapse.lean:25:13` baseline failure unedited). Hold all Sprint 0 proof waves & paid Modal runs until (1) Astra approves the current `feat/muat-latent-adam-proof` HEAD and (2) Max explicitly greenlights kickoff.
+- **Updated:** `2026-12-09T20:42:00Z`
+- **Active Branch:** `feat/muat-latent-adam-proof`
+- **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`** — pinned so moving branch HEAD cannot silently inherit approval for unreviewed spec changes)
+- **Phase:** Behavior-First Roadmap & All Pre-Kickoff Fixes **APPROVED by Astra** — **Awaiting Max Kickoff Authorization**
+- **Repo / Spend Gate:** All `.lean` files remain untouched (`18` open `sorry`s; `SymmetryCollapse.lean:25:13` baseline failure unedited). Hold all Sprint 0 proof waves & paid Modal runs until Max explicitly greenlights kickoff.
 - **Cumulative Modal Spend (Active Cycle):** `$0.00` science/zoo spend (Cap: `≤$3.00/cycle` dev discovery after kickoff; `$0` sealed `M6` spend)
 - **Sealed Split Looks:** `0`
 
@@ -27,8 +28,8 @@ See [`milestones/QUEUE.json`](QUEUE.json) for full DAG (`owner_role` = execution
 5. **`S0-05` (`owner: neon`, `reviewer: astra`):** Refactor `model_zoo/dataset_generation/` into `TaskSpec`/`ArchSpec`/`SignatureProtocol`/`ZooAuditGate` and generate cached `Zoo-0` (`~$1–$2` Modal `.map()` → Modal Vol + HF), unlocking `Zoo-0` diagnostics.
 
 ## 4. Pending Human & Independent-Verifier Gates
-- **Astra Gate:** Final pre-kickoff sign-off on current `feat/muat-latent-adam-proof` HEAD.
-- **Max Gate #1 (Kickoff):** Approve Sprint 0 execution & `≤$3/cycle` Track B development budget.
+- **Astra Pre-Kickoff Plan Gate:** **`APPROVED`** (`astra_approved_sha = 33427e89878f98c41d575f16083385576da686a1`).
+- **Max Gate #1 (Kickoff — ACTIVE):** Approve Sprint 0 execution (`S0-01..S0-06`) & `≤$3/cycle` Track B development budget.
 - **Max Gate #2 (Post-`S0-04`):** Review blind back-translated `M1–M3` specs before launching Hydrogen leaf-prover waves.
 
 ## 5. One-Line Cold-Start Resume Prompt (For Switching Accounts)

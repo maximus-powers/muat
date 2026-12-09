@@ -1063,9 +1063,10 @@ function renderOpsAndQueue() {
   if (!OPS_STATE) return;
   const q = OPS_STATE.queue || {};
   const tasks = q.tasks || [];
+  const astraSha = q.astra_approved_sha ? ` (${String(q.astra_approved_sha).slice(0, 7)})` : "";
   const opsFacts = [
     ["active branch", q.active_branch || "feat/muat-latent-adam-proof"],
-    ["astra plan gate", q.astra_plan_approved ? "approved" : "awaiting final sign-off"],
+    ["astra plan gate", q.astra_plan_approved ? `approved${astraSha}` : "awaiting final sign-off"],
     ["max kickoff gate", q.kickoff_authorized ? "authorized" : "holding (0 spend)"],
     ["metered modal spend", `$${Number(OPS_STATE.total_modal_usd || 0).toFixed(2)} / $${Number((q.rules && q.rules.dev_discovery_cap_usd_per_cycle) || 3).toFixed(2)} cap`],
     ["sealed split looks", `${OPS_STATE.sealed_split_looks ?? 0} looks`],

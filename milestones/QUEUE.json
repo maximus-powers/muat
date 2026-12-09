@@ -1,10 +1,11 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-09T20:29:00Z",
+  "updated_at": "2026-12-09T20:42:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
-  "reviewed_target_ref": "origin/feat/muat-latent-adam-proof (latest HEAD)",
+  "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": false,
-  "astra_plan_approved": false,
+  "astra_plan_approved": true,
+  "astra_approved_sha": "33427e89878f98c41d575f16083385576da686a1",
   "orchestrator": "carbon",
   "standing_independent_verifier": "astra",
   "rules": {
@@ -22,9 +23,9 @@
       "independent_reviewer": "astra+max",
       "status": "in_progress",
       "depends_on": [],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 3,
-      "next_command": "Verify latest origin/feat/muat-latent-adam-proof HEAD diff with Astra and await explicit Max kickoff",
+      "next_command": "Astra APPROVED plan at 33427e89878f98c41d575f16083385576da686a1; awaiting explicit Max kickoff authorization to unlock S0-01/S0-02",
       "artifacts": [
         "milestones/ROADMAP.md",
         "milestones/ORCHESTRATION.md",
@@ -32,7 +33,7 @@
         "milestones/MODEL_ZOOS.md",
         "milestones/HANDOFF.md"
       ],
-      "notes": "No paid Modal science runs or proof waves may start until astra_plan_approved=true and kickoff_authorized=true."
+      "notes": "astra_plan_approved=true pinned to astra_approved_sha=33427e89878f98c41d575f16083385576da686a1. Hold execution until kickoff_authorized=true from Max."
     },
     {
       "task_id": "S0-01",
