@@ -2,7 +2,7 @@
 
 Inspired by Ryan Xu's (`ry-xu/mag-research`) autonomous scientific discovery engine, adapted for **Pure Math, Data Theory, and Machine-Verified Lean 4 Proofs**.
 
-Use the [reviewed roadmap](ROADMAP.md) for milestone order, claim scope, and go/no-go decisions. The [first witness contracts](WITNESS_CONTRACTS.md) give the inputs and outputs for the initial review. Max authorizes kickoff.
+Use the [reviewed roadmap](ROADMAP.md) for milestone order, claim scope, and go/no-go decisions. The [first witness contracts](WITNESS_CONTRACTS.md) specify single-subject behavior geometry, targeted native editing and preservation. The [model-zoo ladder](MODEL_ZOOS.md) defines how these claims are challenged on new populations. Max authorizes kickoff.
 
 ## 1. Three-Tier Agent Hierarchy
 
@@ -25,6 +25,8 @@ Use the [reviewed roadmap](ROADMAP.md) for milestone order, claim scope, and go/
 6. **Live Transparency in `paper/main.tex` + Mission Control:** Keep each milestone's `paper/main.tex` structured as a clean, readable academic outline reflecting exact current proof progress, and sync `/home/agent/projects/muat/milestones` to Modal Volume `muat-mission-control` after every wave.
 
 ## Independent review and feedback
+
+Carbon owns the mathematical proposal. Astra is the standing cross-family statement reviewer and baseline challenger when Gemini workers author a claim. If Astra authors it, assign independent review to the other model family. Keep the sealed evaluator independent of both builder and baseline tuner. Record the reviewer, statement version and release decision with each promotion.
 
 After kickoff, hash the theorem statements **and their definitions, hypotheses, metrics and imports** separately from proof search. A reviewer from a different model family reads the Lean types without prose, restates the claim, and then compares it with the paper and witness. A change in meaning requires a versioned amendment with its reason. A solver timeout is inconclusive. A finite search that passes supplies test evidence. Reserve “proved” for a kernel-checked result with the reviewed trust assumptions. At a stalled lemma, decompose it once, then ask an independent reviewer to refute it or find a smaller diagnostic before adding workers.
 

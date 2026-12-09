@@ -2,7 +2,7 @@
   "project_name": "MUAT — Meta Universal Approximation Theorem",
   "phase": "Pure Math & Data Theory Formalization (Pre-Empirical Gate)",
   "orchestrator_status": "AWAITING_ROADMAP_APPROVAL",
-  "updated_at": "2026-12-09T19:24:03Z",
+  "updated_at": "2026-12-09T19:52:56Z",
   "hud": {
     "total_lean_sorrys": 18,
     "theorems_verified": 0,
@@ -31,6 +31,11 @@
       "model_id": "gemini-4-hydrogen",
       "role": "Wide 10x Parallel Fan-Outs",
       "description": "10x By-Hand Toy Network Algebra forensics, 10x Minimal-Prior Orthogonal Math formulations, and parallel Lean tactic searches."
+    },
+    "astra": {
+      "model_id": "gpt-6.2-astra",
+      "role": "Independent statement reviewer and baseline challenger",
+      "description": "Reads Lean types without their commentary, challenges the strongest comparator, and records review against a frozen claim and budget."
     }
   },
   "active_agents": [
@@ -41,7 +46,7 @@
       "model": "gemini-4-carbon",
       "status": "active",
       "milestone": "global",
-      "current_task": "Awaiting Max’s kickoff on milestones/ROADMAP.md. The first gates are the pinned Lean build and the two witness contracts.",
+      "current_task": "Awaiting Max’s kickoff on milestones/ROADMAP.md. The first gates are the pinned Lean build, behavioral geometry and two single-subject edit contracts.",
       "updated_at": "2026-12-09T19:24:03Z"
     },
     {
@@ -93,6 +98,16 @@
       "milestone": "02_symmetry_collapse",
       "current_task": "Queued for a specific open question after the first witnesses. Compare against the direct compiler and matched simple baselines.",
       "updated_at": "2026-12-09T19:24:03Z"
+    },
+    {
+      "id": "referee-astra-independent",
+      "name": "Independent Statement and Baseline Reviewer",
+      "tier": "astra",
+      "model": "gpt-6.2-astra",
+      "status": "queued",
+      "milestone": "global",
+      "current_task": "Queued after kickoff to check Carbon's two witness statements and the fixed-size comparison. An independent Gemini reviewer checks any Astra-authored claim.",
+      "updated_at": "2026-12-09T19:52:56Z"
     }
   ],
   "milestones_order": [
