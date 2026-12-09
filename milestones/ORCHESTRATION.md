@@ -2,6 +2,8 @@
 
 Inspired by Ryan Xu's (`ry-xu/mag-research`) autonomous scientific discovery engine, adapted for **Pure Math, Data Theory, and Machine-Verified Lean 4 Proofs**.
 
+Use the [reviewed roadmap](ROADMAP.md) for milestone order, claim scope, and go/no-go decisions. The [first witness contracts](WITNESS_CONTRACTS.md) give the inputs and outputs for the initial review. Max authorizes kickoff.
+
 ## 1. Three-Tier Agent Hierarchy
 
 | Tier | Model | Responsibilities | Escalation Rule |
@@ -12,12 +14,18 @@ Inspired by Ryan Xu's (`ry-xu/mag-research`) autonomous scientific discovery eng
 
 ## 2. Six Non-Negotiable Ryan Xu Scientific Rules
 
-1. **100× Iteration Speedup First:** Never iterate on 20-minute cold Mathlib builds. Keep a persistent Modal Volume (`/cache/lean-mathlib`) + fast `0.05s` SymPy/Z3/NumPy falsifiers so bad conjectures die in milliseconds.
+1. **Measure iteration time.** Establish a reproducible pinned build and replay the exact counterexamples first. Cache Mathlib and expand parallel work where the measured delay warrants it.
 2. **Interrogate Every Claim (3 Anti-Cheating Locks):**
    - **No Smuggled Conclusions:** Postulates must describe intrinsic properties of networks/functions, never assume the existence of the target decoder.
    - **Mandatory Non-Vacuity Witness:** Every main theorem must compile alongside a concrete `example` network in Lean 4 proving all hypotheses hold simultaneously.
    - **Explicit Quantitative Bounds:** State explicit formulas for probe size $M$, subspace rank $K$, error $\varepsilon$, and FLOP complexity—never hide exponential blowups inside bare `∃`.
 3. **Mine Toy Data By Hand When Stuck:** Solve exact 3–6 neuron networks analytically on failure boundaries to expose the true algebraic synthesis operator.
 4. **Question Multi-Phase Splits With Minimal Priors:** Test whether probing, coordinate embedding, wire alignment, and weight decoding unify into a cleaner single operator.
-5. **Leave-One-Postulate-Out Sharpness Ablations:** Every postulate $P_i$ in a theorem must have a verified counterexample when $P_i$ is dropped; otherwise delete $P_i$ and simplify the theorem.
+5. **Test necessity claims.** Name the conclusion and keep the other assumptions in force when dropping a postulate. Record a countermodel, a proof that the assumption can be removed, or an open necessity question.
 6. **Live Transparency in `paper/main.tex` + Mission Control:** Keep each milestone's `paper/main.tex` structured as a clean, readable academic outline reflecting exact current proof progress, and sync `/home/agent/projects/muat/milestones` to Modal Volume `muat-mission-control` after every wave.
+
+## Independent review and feedback
+
+After kickoff, hash the theorem statements **and their definitions, hypotheses, metrics and imports** separately from proof search. A reviewer from a different model family reads the Lean types without prose, restates the claim, and then compares it with the paper and witness. A change in meaning requires a versioned amendment with its reason. A solver timeout is inconclusive. A finite search that passes supplies test evidence. Reserve “proved” for a kernel-checked result with the reviewed trust assumptions. At a stalled lemma, decompose it once, then ask an independent reviewer to refute it or find a smaller diagnostic before adding workers.
+
+For empirical comparisons, separate the method builder, a reviewer tasked with strengthening the baseline, and the holder of the sealed evaluator. Freeze the evaluator and its data independently of a candidate implementation. Record every look, failure, data and compute allowance, and compare with a simple positive control that should win. Derive verified status from replayable outputs at a commit plus the independent statement review. Keep a short record per obstruction with claim version, minimal replay, scope, reason to stop and evidence that would reopen it. A theorem-level impossibility, a failure at one scale, and an invalid run have different scopes.

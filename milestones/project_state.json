@@ -1,10 +1,10 @@
 {
   "project_name": "MUAT — Meta Universal Approximation Theorem",
   "phase": "Pure Math & Data Theory Formalization (Pre-Empirical Gate)",
-  "orchestrator_status": "READY_FOR_KICKOFF",
-  "updated_at": "2026-12-09T18:26:00Z",
+  "orchestrator_status": "AWAITING_ROADMAP_APPROVAL",
+  "updated_at": "2026-12-09T19:24:03Z",
   "hud": {
-    "total_lean_sorrys": 19,
+    "total_lean_sorrys": 18,
     "theorems_verified": 0,
     "theorems_total": 5,
     "witnesses_verified": 0,
@@ -41,8 +41,8 @@
       "model": "gemini-4-carbon",
       "status": "active",
       "milestone": "global",
-      "current_task": "Initialized 6 milestone directories, live LaTeX scratchpads, Modal Mission Control web app, and Neon companion thread. Awaiting kickoff for Sprint 0 & Sprint 1.",
-      "updated_at": "2026-12-09T18:26:00Z"
+      "current_task": "Awaiting Max’s kickoff on milestones/ROADMAP.md. The first gates are the pinned Lean build and the two witness contracts.",
+      "updated_at": "2026-12-09T19:24:03Z"
     },
     {
       "id": "prof-neon-companion",
@@ -61,8 +61,8 @@
       "model": "gemini-4-neon",
       "status": "queued",
       "milestone": "01_probe_tomography",
-      "current_task": "Queued for Sprint 0: Pre-bake Modal Lean 4 + Mathlib4 .olean cache (<1.5s warm check) and 0.05s SymPy/Z3/NumPy counterexample runner.",
-      "updated_at": "2026-12-09T18:26:00Z"
+      "current_task": "Queued for kickoff to reproduce the Lean build and measure feedback time on the first claims.",
+      "updated_at": "2026-12-09T19:24:03Z"
     },
     {
       "id": "referee-neon-1",
@@ -81,8 +81,8 @@
       "model": "gemini-4-hydrogen",
       "status": "queued",
       "milestone": "01_probe_tomography",
-      "current_task": "Queued for Sprint 1: Hand-solve exact 2–6 neuron ReLU & 1-head Attention weight formulas across symmetry ties, XOR+Majority superposition, and non-tangent shifts.",
-      "updated_at": "2026-12-09T18:26:00Z"
+      "current_task": "Queued after statement review for exact counterexamples and independent replays on the two named witness families.",
+      "updated_at": "2026-12-09T19:24:03Z"
     },
     {
       "id": "orthogonal-hydrogen-wave",
@@ -91,8 +91,8 @@
       "model": "gemini-4-hydrogen",
       "status": "queued",
       "milestone": "02_symmetry_collapse",
-      "current_task": "Queued for Sprint 1: Explore unified operator formulations (Wasserstein neuron measures, RKHS direct compilation, compressed-sensing probes, tropical algebra) without autoencoder priors.",
-      "updated_at": "2026-12-09T18:26:00Z"
+      "current_task": "Queued for a specific open question after the first witnesses. Compare against the direct compiler and matched simple baselines.",
+      "updated_at": "2026-12-09T19:24:03Z"
     }
   ],
   "milestones_order": [

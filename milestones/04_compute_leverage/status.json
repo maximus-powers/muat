@@ -7,7 +7,7 @@
   "progress_pct": 15,
   "lean_file": "lean/ComputeLeverage.lean",
   "paper_file": "paper/main.tex",
-  "sorry_count": 4,
+  "sorry_count": 3,
   "axioms_used": ["A2: Fixed Unlabeled Probe Operator", "A3: Contractible Box Grid Z"],
   "postulates_used": ["P1: Smooth k-Dim Behaviors", "P4: Rank-K Behavioral Weight-Delta Subspace (K ≪ |Θ|)"],
   "prior_support": ["Kaushik et al. (Dec 2025) Universal Weight Subspace Hypothesis", "Gargiulo et al. (2025) Task Singular Vectors", "Mitchell et al. (2022) MEND", "Weight Space Labs (2026) Theta Latent Adam"],
