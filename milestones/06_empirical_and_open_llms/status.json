@@ -29,7 +29,7 @@
     {"item": "Zoo-1 Phase 1 CLOSED & APPROVED by Astra at 709319a9 (receipt 3ac13df7..., 117/117 gate decisions, 56/56 paired margins, 14/14 scope checks, $4.59302134 / $12.00 billed; ZOO1_PHASE1_REPORT.md + fig5..fig7)", "done": true},
     {"item": "9/9 0-sorry Lean 4.16.0 Wave-1 MuatExtensions APPROVED at f1815c96 + M6-02A (~30K C1-C5) one-look confirmatory receipt VERIFIED by Astra at d900528 (receipt bd65eed4..., 0/666 disagreements, $4.5505/$9.20; ZOO1_C_SUITE_REPORT.md + fig8..fig9)", "done": true},
     {"item": "Wave-2 9-Prop FrameworkWave2Spec.lean + 9/9 0-sorry FrameworkWave2Proofs.lean APPROVED by Astra at 7a18530 (51/51 total 0-sorry Lean 4.16.0 declarations!)", "done": true},
-    {"item": "C1-R (~30K zero-overlap independent-block pooled conditional-simplex replication, manifest 702d87bc...): 240/240 sealed checkpoints generated (b48fda02..., 239/240 qualified, $0.9078/$1.20), awaiting Astra one-shot dispatch release", "done": false},
+    {"item": "C1-R (~30K zero-overlap independent-block pooled conditional-simplex replication): one-look confirmatory audit EXECUTED (receipt 2ce6b4d4..., $0.9823/$1.20; sampled512 5/6 conditions with corner UCB 0.0851 > 0.060 -> retired under OBS-017; exact_logit_pooled 0.0273 & direct_192_lora 0.0198 pass 6/6), submitted to Astra for replay & next-branch release", "done": true},
     {"item": "M6-02B Progressive Scaling Ladder (30K -> 100K -> 300K [width/depth + 2nd arch] -> 1M -> 3M -> 10M hard overnight ceiling, Astra-audited per rung)", "done": false},
     {"item": "[HELD AT $0] Zoo-2 (100M-1B Open LLMs SmolLM2/Qwen2.5), Zoo-3 (Multi-Family HF), H0-H5 Horizons, and Public Releases", "done": false}
   ]
