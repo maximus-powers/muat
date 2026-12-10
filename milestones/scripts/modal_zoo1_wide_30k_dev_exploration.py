@@ -5115,7 +5115,10 @@ def run_wide_30k_dev_exploration_remote() -> dict[str, Any]:
 
 @app.function(cpu=2.0, timeout=180)
 def verify_scoped_lint_and_json_remote() -> dict[str, Any]:
-    """Run off-Pi scoped Ruff lint and JSON/JSONL schema checks with zero GPU/vault access."""
+    """Run off-Pi scoped Ruff lint, JSON/JSONL schema checks, and W1-W6 report-to-receipt parity."""
+    import hashlib
+    import re
+
     lint_targets = [
         "/repo/milestones/scripts/modal_zoo1_wide_30k_dev_exploration.py",
         "/repo/milestones/scripts/modal_zoo1_s_c1e_runner.py",
@@ -5147,6 +5150,235 @@ def verify_scoped_lint_and_json_remote() -> dict[str, Any]:
     for jf in json_files:
         obj = json.loads(Path(jf).read_text(encoding="utf-8"))
         parsed_counts[Path(jf).name] = len(obj)
+
+    raw_path = Path(
+        "/repo/milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration.json"
+    )
+    raw_sha = hashlib.sha256(raw_path.read_bytes()).hexdigest()
+    assert raw_sha == "4ea88168d87d9dbb89bed28013744db8dd27261ecf79e7ac11aca66b20d29449", (
+        f"Immutable raw receipt SHA changed: {raw_sha}"
+    )
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+
+    # Check 0 file:/// links and 0 stale pre-run numbers across all milestones/ docs
+    banned_stale_tokens = (
+        "file:///",
+        "0.369478",
+        "76.8x",
+        "0.1456",
+        "0.1404",
+        "0.172531",
+        "0.264015",
+        "0.221977",
+        "0.159268",
+        "0.119426",
+        "0.6556",
+        "0.6254",
+        "0.172643",
+        "0.427591",
+        "0.033290",
+        "0.089036",
+        "28,232",
+        "33,680",
+        "25.92s",
+        "61.29s",
+        "realization floor",
+        "realization ceiling",
+    )
+    md_checked = 0
+    for md_p in sorted(Path("/repo/milestones").rglob("*.md")):
+        txt_m = md_p.read_text(encoding="utf-8")
+        md_checked += 1
+        for btok in banned_stale_tokens:
+            assert btok not in txt_m, f"Banned stale token {btok!r} found in {md_p}"
+
+    errata_txt = Path(
+        "/repo/milestones/06_empirical_and_open_llms/"
+        "zoo1_wide_30k_dev_exploration_errata_v1_1.json"
+    ).read_text(encoding="utf-8")
+    for btok in ("28,232", "33,680", "0.369478", "0.159268"):
+        assert btok not in errata_txt, f"Banned stale token {btok!r} in errata sidecar"
+
+    rep_txt = Path(
+        "/repo/milestones/06_empirical_and_open_llms/ZOO1_WIDE_30K_ABLATION_REPORT.md"
+    ).read_text(encoding="utf-8")
+
+    def _nums(cell_s: str) -> list[float]:
+        cleaned = re.sub(r"`[^`]*_[^`]*`", " ", cell_s)
+        return [
+            float(m.replace(",", ""))
+            for m in re.findall(
+                r"[-+]?\d[\d,]*\.?\d*(?:e[-+]?\d+)?",
+                cleaned,
+                flags=re.IGNORECASE,
+            )
+        ]
+
+    def _parse_section_tables(sec_hdr: str, next_hdr: str) -> list[list[list[str]]]:
+        s_i = rep_txt.index(sec_hdr)
+        e_i = rep_txt.index(next_hdr, s_i) if next_hdr else len(rep_txt)
+        blk = rep_txt[s_i:e_i]
+        tables: list[list[list[str]]] = []
+        cur: list[list[str]] = []
+        for ln_t in blk.splitlines():
+            st = ln_t.strip()
+            if st.startswith("|") and st.endswith("|"):
+                cells = [c.strip() for c in st.strip("|").split("|")]
+                if all(set(c) <= {"-", ":"} and len(c) >= 3 for c in cells):
+                    continue
+                cur.append(cells)
+            elif cur:
+                tables.append(cur)
+                cur = []
+        if cur:
+            tables.append(cur)
+        return tables
+
+    w1_tables = _parse_section_tables("## 1. Suite W1:", "## 2. Suite W2:")
+    assert len(w1_tables) == 2, f"Expected 2 W1 tables, got {len(w1_tables)}"
+    t11_rows = w1_tables[0][1:]
+    t12_rows = w1_tables[1][1:]
+    assert len(t11_rows) == 12 and len(t12_rows) == 2
+
+    w1_raw = raw["part1_suite_w1_representation_complexity_vs_supervision"]["by_architecture"]
+    w1_order = [
+        ("c_mlp_30k", "whitened_pca_ridge__plain_prob", None),
+        ("c_mlp_30k", "whitened_pca_ridge__calibrated_centered_log", None),
+        ("c_mlp_30k", "deepsets_supervised_coord__plain_prob", "deepsets"),
+        ("c_mlp_30k", "deepsets_supervised_coord__calibrated_centered_log", "deepsets"),
+        ("c_mlp_30k", "set_attn_supervised_coord__plain_prob", "set_attn"),
+        ("c_mlp_30k", "set_attn_supervised_coord__calibrated_centered_log", "set_attn"),
+        ("c_tf_30k", "whitened_pca_ridge__plain_prob", None),
+        ("c_tf_30k", "whitened_pca_ridge__calibrated_centered_log", None),
+        ("c_tf_30k", "deepsets_supervised_coord__plain_prob", "deepsets"),
+        ("c_tf_30k", "deepsets_supervised_coord__calibrated_centered_log", "deepsets"),
+        ("c_tf_30k", "set_attn_supervised_coord__plain_prob", "set_attn"),
+        ("c_tf_30k", "set_attn_supervised_coord__calibrated_centered_log", "set_attn"),
+    ]
+    checked_cells = 0
+    for row_cells, (arch_k, arm_k, p_fam) in zip(t11_rows, w1_order, strict=True):
+        assert row_cells[2].strip("`") == arch_k
+        arm_d = w1_raw[arch_k]["arms"][arm_k]
+        exp_perm = (
+            0.0
+            if p_fam is None
+            else float(w1_raw[arch_k]["keyed_permutation_invariance_max_abs_z_shift"][p_fam])
+        )
+        exp_vals = [
+            exp_perm,
+            float(arm_d["prompt_order_permuted_uv_mse"]),
+            float(arm_d["clean_uv_mse"]["mean"]),
+            float(arm_d["broken_prompt_response_pairing_uv_mse"]),
+            float(arm_d["broken_pairing_uv_mse_degradation_ratio"]),
+            float(arm_d["downstream_native_head_corner_target_tv"]["mean"]),
+            float(arm_d["broken_pairing_downstream_corner_target_tv"]),
+        ]
+        for col_i, ev in enumerate(exp_vals, start=3):
+            got = _nums(row_cells[col_i])[0]
+            assert abs(got - ev) <= 1e-6, (
+                f"W1.1 mismatch ({arch_k}, {arm_k}, col={col_i}): got {got}, expected {ev}"
+            )
+            checked_cells += 1
+
+    for row_cells, arch_k in zip(t12_rows, ("c_mlp_30k", "c_tf_30k"), strict=True):
+        assert row_cells[0].strip("`") == arch_k
+        u_pred = w1_raw[arch_k]["unlabeled_heldout_96prompt_response_prediction"]
+        u_arm = w1_raw[arch_k]["arms"][
+            "unlabeled_heldout_response_frozen_set_encoder__plain_prob"
+        ]
+        p_sh = float(
+            w1_raw[arch_k]["keyed_permutation_invariance_max_abs_z_shift"]["unlabeled_ae"]
+        )
+        assert abs(_nums(row_cells[1])[0] - p_sh) <= 1e-10
+        assert abs(_nums(row_cells[2])[0] - float(u_pred["heldout_dev_96prompt_js_mean"])) <= 1e-6
+        assert abs(_nums(row_cells[3])[0] - float(u_pred["heldout_dev_96prompt_tv_mean"])) <= 1e-6
+        assert (
+            abs(_nums(row_cells[4])[0] - float(u_pred["evaluator_only_global_linear_uv_mse"]))
+            <= 1e-6
+        )
+        assert (
+            abs(_nums(row_cells[5])[0] - float(u_pred["evaluator_only_global_linear_uv_r2"]))
+            <= 1e-6
+        )
+        assert abs(_nums(row_cells[6])[0] - float(u_arm["clean_uv_mse"]["mean"])) <= 1e-6
+        brk_pair = _nums(row_cells[7])
+        assert abs(brk_pair[0] - float(u_arm["broken_prompt_response_pairing_uv_mse"])) <= 1e-6
+        assert abs(brk_pair[1] - float(u_arm["broken_pairing_uv_mse_degradation_ratio"])) <= 1e-4
+        assert (
+            abs(
+                _nums(row_cells[8])[0]
+                - float(u_arm["downstream_native_head_corner_target_tv"]["mean"])
+            )
+            <= 1e-6
+        )
+        assert (
+            abs(_nums(row_cells[9])[0] - float(u_arm["broken_pairing_downstream_corner_target_tv"]))
+            <= 1e-6
+        )
+        checked_cells += 10
+
+    w2_tables = _parse_section_tables("## 2. Suite W2:", "## 3. Suite W3:")
+    assert len(w2_tables) == 1
+    t2_rows = w2_tables[0][1:]
+    assert len(t2_rows) == 8
+    w2_pool = raw["part2_suite_w2_locate_editing_error_all_8_dev_blocks"][
+        "all_8_independent_dev_blocks_pooled"
+    ]
+    w2_keys = [
+        "inferred_packet_coords__closed_form_native_ridge_head",
+        "inferred_packet_coords__source_local_lowrank_internal_plus_head",
+        "inferred_packet_coords__matched_direct_merged_lora_r4",
+        "inferred_packet_coords__cross_lineage_shared_block_diag_skip_r8",
+        "privileged_known_oracle_coords__closed_form_native_ridge_head",
+        "privileged_known_oracle_coords__source_local_lowrank_internal_plus_head",
+        "privileged_known_oracle_coords__matched_direct_merged_lora_r4",
+        "privileged_known_oracle_coords__cross_lineage_shared_block_diag_skip_r8",
+    ]
+    for row_cells, wk in zip(t2_rows, w2_keys, strict=True):
+        wd = w2_pool[wk]
+        ctv = _nums(row_cells[2])
+        assert abs(ctv[0] - float(wd["heldout_emitted_corner_target_tv"]["mean"])) <= 1e-6
+        assert abs(ctv[1] - float(wd["heldout_emitted_corner_target_tv"]["lcb_95"])) <= 1e-6
+        assert abs(ctv[2] - float(wd["heldout_emitted_corner_target_tv"]["ucb_95"])) <= 1e-6
+        assert (
+            abs(_nums(row_cells[3])[0] - float(wd["heldout_emitted_corner_class1_mae"]["mean"]))
+            <= 1e-6
+        )
+        assert (
+            abs(_nums(row_cells[4])[0] - float(wd["heldout_protected_drift_tv"]["mean"])) <= 1e-6
+        )
+        assert abs(_nums(row_cells[5])[0] - float(wd["heldout_flip_target_tv"]["mean"])) <= 1e-6
+        assert (
+            abs(_nums(row_cells[6])[0] - float(wd["heldout_flip_protected_tv"]["mean"])) <= 1e-6
+        )
+        assert (
+            abs(_nums(row_cells[7])[0] - float(wd["native_realization_penc_gap_tv"]["mean"]))
+            <= 1e-6
+        )
+        g9c = _nums(row_cells[8])
+        assert abs(g9c[0] - float(wd["g9_source_disagreement_corner"]["mean"])) <= 1e-6
+        assert abs(g9c[1] - float(wd["g9_source_disagreement_corner"]["lcb_95"])) <= 1e-6
+        g9f = _nums(row_cells[9])
+        assert abs(g9f[0] - float(wd["g9_source_disagreement_flip"]["mean"])) <= 1e-6
+        assert abs(g9f[1] - float(wd["g9_source_disagreement_flip"]["lcb_95"])) <= 1e-6
+        checked_cells += 12
+
+    for req_tok in (
+        "32.753s",
+        "41.889s",
+        "0.208008",
+        "0.392226",
+        "0.017136",
+        "318,240",
+        "318,928",
+        "27,992",
+        "39,128",
+        "33,560",
+        "384 B",
+        "128 B",
+    ):
+        assert req_tok in rep_txt, f"Missing required verified token {req_tok!r} in report"
+
     ledger_lines = (
         Path("/repo/milestones/ledger.jsonl")
         .read_text(encoding="utf-8")
@@ -5165,6 +5397,9 @@ def verify_scoped_lint_and_json_remote() -> dict[str, Any]:
         "ruff_stdout": proc.stdout.strip(),
         "lint_targets_checked": len(lint_targets),
         "json_files_verified": parsed_counts,
+        "immutable_raw_receipt_sha256": raw_sha,
+        "markdown_files_scanned_for_stale_tokens": md_checked,
+        "w1_w2_exact_receipt_cells_verified": checked_cells,
         "ledger_rows_verified": len(ledger_lines),
         "latest_wave_id": last_row["wave_id"],
     }
