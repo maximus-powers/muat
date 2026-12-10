@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T04:48:00Z",
+  "updated_at": "2026-12-10T06:16:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -13,6 +13,9 @@
   "m6_zoo1_phase1_cap_usd": 12.0,
   "m6_zoo1_phase1_method_freeze_approved": true,
   "m6_zoo1_phase1_method_freeze_sha": "cfffd88a4e7c88ac4cdc170b77e90103337ba66a",
+  "m6_zoo1_phase1_dispatch_approved_sha": "26ef145ae77ef126441cf3a4ec187dddc890bc6b",
+  "m6_zoo1_phase1_sealed_looks": 1,
+  "m6_zoo1_phase1_billed_usd": 4.593021,
   "m6_overnight_through_10m_authorized": true,
   "m6_overnight_hard_param_ceiling": 10000000,
   "orchestrator": "carbon",
@@ -248,9 +251,10 @@
       "depends_on": ["M5-01", "M4-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Astra SCIENTIFIC METHOD FREEZE APPROVED at cfffd88 (v2 bundle 46e1f1d6..., binding 8d7abb77...); guarded one-shot runner & dummy preflight staged for Astra guard sign-off before single real P_audit_sealed (4c53243b...) run",
+      "next_command": "Single guarded one-shot P_audit_sealed run completed (ap-sU1SJHNHQiPi7QtosRrTES, 1 look, $4.5930 / $12.00 total billed); zoo1_sealed_confirmatory_results.json + ZOO1_PHASE1_REPORT.md + fig5..fig7 submitted to Astra for 117-decision gate replay & M6-01 final sign-off",
       "artifacts": [
         "milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md",
+        "milestones/06_empirical_and_open_llms/ZOO1_PHASE1_REPORT.md",
         "milestones/06_empirical_and_open_llms/zoo1_phase1_manifest.json",
         "milestones/06_empirical_and_open_llms/zoo1_sentinel_report.json",
         "milestones/06_empirical_and_open_llms/zoo1_train_cal_report.json",
@@ -258,6 +262,10 @@
         "milestones/06_empirical_and_open_llms/frozen_dev_configs.json",
         "milestones/06_empirical_and_open_llms/zoo1_dev_results.json",
         "milestones/06_empirical_and_open_llms/zoo1_oneshot_guard_preflight.json",
+        "milestones/06_empirical_and_open_llms/zoo1_sealed_confirmatory_results.json",
+        "milestones/figures/fig5_zoo1_exp1_surgical_editing.png",
+        "milestones/figures/fig6_zoo1_exp2_discovery_and_arithmetic.png",
+        "milestones/figures/fig7_zoo1_exp3_cross_arch_translation.png",
         "model_zoo/dataset_generation/zoo1_phase1.py",
         "model_zoo/dataset_generation/zoo1_compilers.py",
         "model_zoo/dataset_generation/zoo1_evaluator.py",
@@ -266,7 +274,7 @@
         "milestones/scripts/modal_zoo1_dev_experiments.py",
         "milestones/scripts/modal_zoo1_guarded_oneshot_runner.py"
       ],
-      "notes": "Authorized by Max via Tutor (<=$12.00 Phase 1 Modal cap; $4.29 spent so far). Retained as standalone native-compilation regression control."
+      "notes": "Authorized by Max via Tutor (<=$12.00 Phase 1 Modal cap; $4.5930 exact provider-billed USD across all Phase 1 apps). One-shot sealed audit permanently locked (1 look) and retained as standalone native-compilation regression control."
     },
     {
       "task_id": "M6-02",
@@ -274,11 +282,11 @@
       "title": "M6-02A (~30K 5-Exp Complexity Isolation C1-C5) -> M6-02B Progressive Scaling Ladder (30K -> 100K -> 300K -> 1M -> 3M -> 10M)",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "pending",
+      "status": "in_progress",
       "depends_on": ["M6-01"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Overnight AFK authorized up to 10M params: ZOO1_COMPLEXITY_AND_SCALING_PREREG.md + ROADMAP/MODEL_ZOOS staged for Astra co-sign alongside M6-01 one-shot guard; execute C1..C5 at ~30K first, then earn S1..S6 (hard stop at 10M)",
+      "next_command": "Astra co-signed M6-02A template; C1 binomial/4-corner/3-zone doc refinements applied; building ~30K C1-C5 manifests, escrow reserves, and dev pipelines before S1..S6 (hard stop <=10,000,000 params)",
       "artifacts": [
         "milestones/ROADMAP.md",
         "milestones/MODEL_ZOOS.md",

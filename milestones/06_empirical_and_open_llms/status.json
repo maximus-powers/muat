@@ -5,7 +5,7 @@
   "reviewed_contract": "../MODEL_ZOOS.md",
   "paper_title": "Empirical Validation Across the Model-Zoo Ladder: Label-Free Circuit Discovery, Surgical Native Behavioral Editing, and Open-Weight Observatory",
   "status": "in_progress",
-  "progress_pct": 40,
+  "progress_pct": 55,
   "lean_file": null,
   "paper_file": null,
   "sorry_count": 0,
@@ -26,7 +26,7 @@
   "checklist": [
     {"item": "Prior-baseline repository regression suite (646 pytest + 165-file checksum manifest recorded at 9e7ad67/85c4c2a; re-verify in Sprint 0 CI)", "done": true},
     {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + S0-05/S0-06 Zoo-0 3-diagnostic reproduction", "done": true},
-    {"item": "Zoo-1 Phase 1 (Authorized <=$12 cap — Astra SCIENTIFIC METHOD FREEZE APPROVED at cfffd88; guarded one-shot runner & dummy preflight staged for single P_audit_sealed run)", "done": false},
+    {"item": "Zoo-1 Phase 1 (One-shot P_audit_sealed run completed at $4.5930 / $12.00 cap; ZOO1_PHASE1_REPORT.md + fig5..fig7 submitted to Astra for 117-decision gate replay)", "done": true},
     {"item": "M6-02A (~30K 5-Exp Complexity Isolation C1-C5: same-input interaction + sibling exceptions, noisy/rare + keyed set encoder, factorized/shared-block decoder rank, compressed internal probes, ambiguous edit + search)", "done": false},
     {"item": "M6-02B Progressive Scaling Ladder (30K -> 100K -> 300K [width/depth + 2nd arch] -> 1M -> 3M -> 10M hard overnight ceiling, Astra-audited per rung)", "done": false},
     {"item": "[HELD AT $0] Zoo-2 (100M-1B Open LLMs SmolLM2/Qwen2.5), Zoo-3 (Multi-Family HF), H0-H5 Horizons, and Public Releases", "done": false}
