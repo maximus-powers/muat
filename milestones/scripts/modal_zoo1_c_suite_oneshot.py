@@ -61,6 +61,55 @@ PINNED_KEY_BINDING = "muat-zoo1-v4-evaluator-master"
 PINNED_EVALUATOR_SECRET_ENV = "MUAT_ZOO1_EVALUATOR_V4"
 PROD_CLAIM_NAMESPACE = "prod_zoo1_c_suite_v2"
 
+# Explicit immutable M6-02A provenance pins (Astra approved at f1917cb7...)
+PINNED_FREEZE_COMMIT_SHA = "f1917cb76f40e16fe41cc6a4f24d529aa37ed7d3"
+PINNED_MANIFEST_CANONICAL_SHA256 = (
+    "851e67ed492e1e5b64eb7e22fece86557399c62c932b9c024bc9b9b8d62c0741"
+)
+PINNED_FROZEN_BUNDLE_REL_PATH = "frozen_c_suite_v2_51f13d9465a5.pt"
+PINNED_FROZEN_BUNDLE_SHA256 = (
+    "ac3f615d13c9bdf7c122c0c231cf519d6eb69126fdea2a6328fcb3432a6dde8d"
+)
+PINNED_FIT_BINDING_DIGEST = (
+    "51f13d9465a5160395ef7969acbbd9ad8cb198f0464a5e1deafce0768a062465"
+)
+PINNED_DEV_744_CKPTS_SHA256 = (
+    "a5fca0123ee9d75621d92516e9f74c32b3facab747f22e044fc63a482af22f25"
+)
+PINNED_C12_ESCROW_SHA256 = (
+    "df1febfd17dd46fa27ac7a66c9fa0db72ed5638887e64cc717920d4e32e045a4"
+)
+PINNED_C5_ESCROW_SHA256 = (
+    "0023bcb3e6dca0b6c8033cb67f661f6d205c759ca019bc0f99bf0bd3981d89c9"
+)
+PINNED_SEALED_304_JSON_SHA256 = (
+    "091b4f72e91b61134d94f4bff81aee36ac8443d50bf14b2c26d1082a0b7a49f5"
+)
+PINNED_OPENING_COMMITMENT_SHA256 = (
+    "6ac25db02d6032a56440f1f5e73db230d082bc2ff8b17fed6d1119c6c3af0080"
+)
+PINNED_CIPHERTEXT_FILE_SHA256 = (
+    "900b5d09cec8b6e4776a019e38dcfe01091ff6078bcf8b79bfc174686c916fac"
+)
+PINNED_SCIENTIFIC_MODULE_DIGESTS = {
+    "model_zoo/dataset_generation/zoo1_c_tasks.py": (
+        "4ad6230e9933c1c199dd0108eb3c84a1e56e543da25121c7aecf234c4c3325d1"
+    ),
+    "model_zoo/dataset_generation/zoo1_c_compilers.py": (
+        "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d"
+    ),
+    "model_zoo/dataset_generation/zoo1_c_evaluator.py": (
+        "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30"
+    ),
+    "model_zoo/dataset_generation/zoo1_c_scorer.py": (
+        "67f24440e295373984f27a32ad0fb5bac4fdf266f3e0e6c2cf0ad7201abfa032"
+    ),
+}
+PINNED_EVAL_AMENDMENTS_PATH = "model_zoo/dataset_generation/zoo1_c_eval_amendments.py"
+PINNED_EVAL_AMENDMENTS_SHA256 = (
+    "540f32092bd085c980c08b7e799aece8293bcd4397af1aa9f294b60dc8425838"
+)
+
 M6_02A_SCIENTIFIC_MODULES = [
     "model_zoo/dataset_generation/zoo1_c_tasks.py",
     "model_zoo/dataset_generation/zoo1_c_compilers.py",
@@ -69,6 +118,7 @@ M6_02A_SCIENTIFIC_MODULES = [
 ]
 M6_02A_ALL_RUFF_FILES = [
     *M6_02A_SCIENTIFIC_MODULES,
+    PINNED_EVAL_AMENDMENTS_PATH,
     "milestones/scripts/modal_zoo1_c_suite_dev.py",
     "milestones/scripts/modal_zoo1_c_suite_oneshot.py",
 ]
@@ -449,27 +499,61 @@ def _verify_remote_code_and_bundle_pins(
     c12_pools: dict[str, Any],
     c5_pools: dict[str, Any],
 ) -> dict[str, Any]:
-    """Recompute runner + module digests inside the remote worker and verify pins!"""
+    """Recompute manifest body, runner, adapter, & module digests against explicit pins!"""
+    manifest_body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    recomputed_manifest_sha = _sha256_bytes(
+        json.dumps(
+            manifest_body, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+    )
+    if (
+        recomputed_manifest_sha != PINNED_MANIFEST_CANONICAL_SHA256
+        or manifest.get("manifest_sha256") != PINNED_MANIFEST_CANONICAL_SHA256
+    ):
+        raise GuardVerificationError(
+            f"Recomputed manifest body SHA {recomputed_manifest_sha} mismatch!"
+        )
+    if bundle.get("fit_binding_digest") != PINNED_FIT_BINDING_DIGEST:
+        raise GuardVerificationError("Bundle fit_binding_digest mismatch!")
     fb = bundle["fit_binding_payload"]
-    if fb["manifest_sha256"] != manifest["manifest_sha256"]:
+    if fb["manifest_sha256"] != PINNED_MANIFEST_CANONICAL_SHA256:
         raise GuardVerificationError("Bundle manifest_sha256 mismatch!")
-    if fb["c12_escrow_sha256"] != c12_pools["escrow_candidate_reserve_sha256"]:
+    if (
+        fb["c12_escrow_sha256"] != PINNED_C12_ESCROW_SHA256
+        or c12_pools["escrow_candidate_reserve_sha256"] != PINNED_C12_ESCROW_SHA256
+    ):
         raise GuardVerificationError("Bundle c12_escrow_sha256 mismatch!")
-    if fb["c5_escrow_sha256"] != c5_pools["escrow_withheld_candidate_sha256"]:
+    if (
+        fb["c5_escrow_sha256"] != PINNED_C5_ESCROW_SHA256
+        or c5_pools["escrow_withheld_candidate_sha256"] != PINNED_C5_ESCROW_SHA256
+    ):
         raise GuardVerificationError("Bundle c5_escrow_sha256 mismatch!")
 
     actual_mod_digests: dict[str, str] = {}
     for rel in M6_02A_SCIENTIFIC_MODULES:
         d = _sha256_bytes((repo_root_in_container / rel).read_bytes())
         actual_mod_digests[rel] = d
-        if fb["scientific_module_digests"].get(rel) != d:
+        if (
+            d != PINNED_SCIENTIFIC_MODULE_DIGESTS[rel]
+            or fb["scientific_module_digests"].get(rel) != d
+        ):
             raise GuardVerificationError(
-                f"Scientific module {rel} changed since frozen bundle fit!"
+                f"Scientific module {rel} changed from pinned f1917cb digest!"
             )
+
+    amend_sha = _sha256_bytes(
+        (repo_root_in_container / PINNED_EVAL_AMENDMENTS_PATH).read_bytes()
+    )
+    if amend_sha != PINNED_EVAL_AMENDMENTS_SHA256:
+        raise GuardVerificationError(
+            f"Eval amendments SHA {amend_sha} != pinned {PINNED_EVAL_AMENDMENTS_SHA256}!"
+        )
 
     runner_p = repo_root_in_container / "milestones/scripts/modal_zoo1_c_suite_oneshot.py"
     runner_sha = _sha256_bytes(runner_p.read_bytes())
     return {
+        "recomputed_manifest_canonical_sha256": recomputed_manifest_sha,
+        "verified_eval_amendments_sha256": amend_sha,
         "verified_runner_script_sha256": runner_sha,
         "verified_scientific_module_digests": actual_mod_digests,
     }
@@ -644,6 +728,10 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     import torch
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+    from model_zoo.dataset_generation.zoo1_c_eval_amendments import (
+        compute_pre_open_evaluation_amendments,
+        verify_exact_fractional_coverage_unit_tests,
+    )
     from model_zoo.dataset_generation.zoo1_c_evaluator import (
         deterministic_hash_subsample_seqs,
     )
@@ -832,6 +920,28 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     )
     _assert_pure_aggregates_no_leakage(surrogate_scored)
 
+    cov_unit_tests = verify_exact_fractional_coverage_unit_tests()
+    surrogate_amendments = compute_pre_open_evaluation_amendments(
+        split_name="dev_val",
+        manifest=manifest,
+        bundle=bundle,
+        ckpt_root=ckpt_root,
+        c12_pools=c12_p,
+        eval_c12_seqs=deterministic_hash_subsample_seqs(
+            dev_eval_seqs, 3072, "surrogate_c12_3072"
+        ),
+        eval_c2_dark_seqs=c12_p["dark_dev_eval_seqs"],
+        device="cuda",
+        seed_offset=900,
+    )
+    _assert_pure_aggregates_no_leakage(surrogate_amendments)
+    assert (
+        surrogate_amendments["c1_pre_open_amendments"][
+            "applicable_axes_only_theoretical_bounds"
+        ]["applicable_split_equal_weight_cell_floor"]
+        == 0.171875
+    )
+
     # Assert frozen-bundle C4 active-toggle check passes at ALL 4 byte budgets!
     c4_curves = surrogate_scored["C4_mechanistic_twins_and_byte_sketches"]["curves"]
     for gkey, gdict in c4_curves.items():
@@ -860,6 +970,8 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
         "verified_dev_744_checkpoints_sha256": f_art["dev_744_checkpoints_agg_sha256"],
         "dummy_aes256_gcm_and_bad_trigger_rejection_verified": True,
         "c4_frozen_bundle_active_toggle_all_budgets_verified": True,
+        "exact_fractional_coverage_n48_n64_unit_tests": cov_unit_tests,
+        "dev_applicable_11_over_64_axes_bound_and_source_preserving_direct192_verified": True,
         "full_shared_scorer_surrogate_dryrun_cohorts": sorted(surrogate_scored.keys()),
     }
 
@@ -1239,6 +1351,104 @@ def generate_sealed_c_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 @app.function(
+    cpu=2.0,
+    memory=4096,
+    timeout=600,
+    volumes={"/vol/c_sealed": c_sealed_vol.read_only()},
+)
+def inspect_sealed_304_qc_and_path_bijection() -> dict[str, Any]:
+    """Read-only 304-path set bijection & QC failure listing (`0` dev/vault mounts!)."""
+    import torch
+
+    manifest = json.loads(
+        Path(
+            "/repo/milestones/06_empirical_and_open_llms/zoo1_c_suite_manifest.json"
+        ).read_text(encoding="utf-8")
+    )
+    manifest_body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    recomp_m = _sha256_bytes(
+        json.dumps(
+            manifest_body, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+    )
+    assert recomp_m == PINNED_MANIFEST_CANONICAL_SHA256
+
+    sealed_root = Path("/vol/c_sealed/checkpoints")
+    expected_paths: set[Path] = set()
+    s_digests: dict[str, str] = {}
+    failed_subjects: list[dict[str, Any]] = []
+    qc_grp: dict[str, dict[str, int]] = {}
+    n_qual = 0
+
+    for cname, subs in manifest["cohorts"].items():
+        for s in subs:
+            if s["split"] == "sealed_test":
+                sp = (sealed_root / cname / f"{s['subject_id']}.pt").resolve()
+                if not sp.exists():
+                    raise GuardVerificationError(f"Missing sealed ckpt {sp}")
+                expected_paths.add(sp)
+                raw_pt = sp.read_bytes()
+                s_digests[s["subject_id"]] = _sha256_bytes(raw_pt)
+                bl = torch.load(io.BytesIO(raw_pt), map_location="cpu", weights_only=True)
+                qual = bool(bl["qualified"])
+                strat = (
+                    s.get("family")
+                    or s.get("pair_kind")
+                    or s.get("role")
+                    or "default"
+                )
+                gk = f"{cname}::{s['arch_id']}::{strat}"
+                ge = qc_grp.setdefault(gk, {"qualified": 0, "failed": 0, "total": 0})
+                ge["total"] += 1
+                if qual:
+                    n_qual += 1
+                    ge["qualified"] += 1
+                else:
+                    ge["failed"] += 1
+                    failed_subjects.append(
+                        {
+                            "subject_id": s["subject_id"],
+                            "cohort": cname,
+                            "arch_id": s["arch_id"],
+                            "stratum": strat,
+                            "binding_digest": bl.get("binding_digest", ""),
+                        }
+                    )
+
+    actual_files = {p.resolve() for p in sealed_root.rglob("*.pt")}
+    if actual_files != expected_paths:
+        raise GuardVerificationError(
+            f"304 file-set mismatch: extra={len(actual_files - expected_paths)}, "
+            f"missing={len(expected_paths - actual_files)}"
+        )
+    assert len(s_digests) == 304
+    agg_sha = _sha256_bytes(
+        (json.dumps(s_digests, sort_keys=True) + "\n").encode("utf-8")
+    )
+    if agg_sha != PINNED_SEALED_304_JSON_SHA256:
+        raise GuardVerificationError(f"304 digest {agg_sha} != pinned!")
+
+    return {
+        "recomputed_manifest_canonical_sha256": recomp_m,
+        "exact_304_manifest_path_bijection_verified": True,
+        "extra_pt_files_on_volume": 0,
+        "missing_pt_files_on_volume": 0,
+        "sealed_test_total": 304,
+        "sealed_test_qualified": n_qual,
+        "sealed_test_failed": 304 - n_qual,
+        "failed_subjects_all_retained_under_intent_to_test": failed_subjects,
+        "breakdown_by_cohort_arch_stratum": {
+            gk: {
+                **gv,
+                "qual_rate": round(gv["qualified"] / max(1, gv["total"]), 4),
+            }
+            for gk, gv in sorted(qc_grp.items())
+        },
+        "sealed_304_checkpoints_json_sha256": agg_sha,
+    }
+
+
+@app.function(
     gpu="L4",
     cpu=4.0,
     memory=8192,
@@ -1266,6 +1476,9 @@ def execute_private_oneshot_c_suite_audit(
     import numpy as np
     import torch
 
+    from model_zoo.dataset_generation.zoo1_c_eval_amendments import (
+        compute_pre_open_evaluation_amendments,
+    )
     from model_zoo.dataset_generation.zoo1_c_scorer import (
         score_frozen_c_suite_on_split,
     )
@@ -1301,9 +1514,19 @@ def execute_private_oneshot_c_suite_audit(
     c_dev_vol.reload()
     c_sealed_vol.reload()
 
-    b_path = Path("/vol/c_dev") / f_art["frozen_bundle_rel_path"]
+    if expected_commitment_sha256 != PINNED_OPENING_COMMITMENT_SHA256:
+        raise GuardVerificationError("Opening commitment != pinned Astra commitment!")
+    if freeze_commit_sha != PINNED_FREEZE_COMMIT_SHA:
+        raise GuardVerificationError("freeze_commit_sha != pinned f1917cb7...!")
+    if expected_sealed_304_json_sha256 != PINNED_SEALED_304_JSON_SHA256:
+        raise GuardVerificationError("expected_sealed_304_json_sha256 != pinned!")
+
+    b_path = Path("/vol/c_dev") / PINNED_FROZEN_BUNDLE_REL_PATH
     raw_b = b_path.read_bytes()
-    if _sha256_bytes(raw_b) != f_art["frozen_bundle_sha256"]:
+    if (
+        _sha256_bytes(raw_b) != PINNED_FROZEN_BUNDLE_SHA256
+        or f_art["frozen_bundle_sha256"] != PINNED_FROZEN_BUNDLE_SHA256
+    ):
         raise GuardVerificationError("Frozen C-suite bundle SHA-256 mismatch!")
     bundle = torch.load(io.BytesIO(raw_b), map_location="cpu", weights_only=False)
 
@@ -1312,29 +1535,38 @@ def execute_private_oneshot_c_suite_audit(
     )
 
     sealed_root = Path("/vol/c_sealed/checkpoints")
+    expected_paths: set[Path] = set()
     s_digests: dict[str, str] = {}
     for cname, subs in manifest["cohorts"].items():
         for s in subs:
             if s["split"] == "sealed_test":
-                sp = sealed_root / cname / f"{s['subject_id']}.pt"
+                sp = (sealed_root / cname / f"{s['subject_id']}.pt").resolve()
                 if not sp.exists():
                     raise GuardVerificationError(f"Missing sealed ckpt {sp}")
+                expected_paths.add(sp)
                 s_digests[s["subject_id"]] = _sha256_bytes(sp.read_bytes())
+    actual_pt_files = {p.resolve() for p in sealed_root.rglob("*.pt")}
+    if actual_pt_files != expected_paths:
+        raise GuardVerificationError(
+            "Sealed checkpoint file-set mismatch against 304 manifest paths!"
+        )
     assert len(s_digests) == 304
     actual_s_sha = _sha256_bytes(
         (json.dumps(s_digests, sort_keys=True) + "\n").encode("utf-8")
     )
-    if actual_s_sha != expected_sealed_304_json_sha256:
+    if actual_s_sha != PINNED_SEALED_304_JSON_SHA256:
         raise GuardVerificationError("304 sealed_test checkpoints SHA-256 mismatch!")
 
     expected_aad = (
-        f"{PINNED_ESCROW_SCHEMA}|{freeze_commit_sha}|"
-        f"{f_art['c12_escrow_candidate_reserve_sha256']}|"
-        f"{f_art['c5_escrow_withheld_candidate_sha256']}|"
-        f"{f_art['manifest_sha256']}"
+        f"{PINNED_ESCROW_SCHEMA}|{PINNED_FREEZE_COMMIT_SHA}|"
+        f"{PINNED_C12_ESCROW_SHA256}|"
+        f"{PINNED_C5_ESCROW_SHA256}|"
+        f"{PINNED_MANIFEST_CANONICAL_SHA256}"
     )
     envelope_path = Path("/evaluator/c-suite-v1.sealed.json")
     _verify_public_escrow_header(envelope_path, expected_aad)
+    if _sha256_bytes(envelope_path.read_bytes()) != PINNED_CIPHERTEXT_FILE_SHA256:
+        raise GuardVerificationError("Ciphertext file SHA-256 != pinned 900b5d09...!")
 
     def _run_private_evaluation_once() -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -1379,20 +1611,40 @@ def execute_private_oneshot_c_suite_audit(
             device="cuda",
             seed_offset=100,
         )
+        amendments = compute_pre_open_evaluation_amendments(
+            split_name="sealed_test",
+            manifest=manifest,
+            bundle=bundle,
+            ckpt_root=sealed_root,
+            c12_pools=c12_pools,
+            eval_c12_seqs=audit_c12_seqs,
+            eval_c2_dark_seqs=c12_pools["dark_sealed_eval_seqs"],
+            device="cuda",
+            seed_offset=100,
+        )
 
         return {
             "schema_version": "muat_m6_02a_c_suite_sealed_confirmatory_v2",
             "sealed_split_looks": 1,
-            "freeze_commit_sha": freeze_commit_sha,
+            "freeze_commit_sha": PINNED_FREEZE_COMMIT_SHA,
             "runner_git_sha_at_first_claim": runner_git_sha,
             "runner_script_sha256_verified_in_worker": self_runner_sha,
+            "recomputed_manifest_canonical_sha256": pin_report[
+                "recomputed_manifest_canonical_sha256"
+            ],
+            "verified_eval_amendments_sha256": pin_report[
+                "verified_eval_amendments_sha256"
+            ],
             "verified_scientific_module_digests": pin_report[
                 "verified_scientific_module_digests"
             ],
+            "verified_frozen_bundle_sha256": PINNED_FROZEN_BUNDLE_SHA256,
             "sealed_304_checkpoints_json_sha256": actual_s_sha,
+            "ciphertext_file_sha256_verified": PINNED_CIPHERTEXT_FILE_SHA256,
             "escrow_verification_receipt": escrow_rec,
             "eval_elapsed_sec": round(time.perf_counter() - t0, 3),
             "sealed_test_evaluation": scored,
+            "pre_open_evaluation_amendments": amendments,
         }
 
     return _execute_cross_container_durable_claim(
@@ -1442,12 +1694,22 @@ def main(
         )
         if not billing_snap["within_cap"]:
             raise GuardVerificationError(f"C-suite cap exceeded: {billing_snap}")
+        race_cids = {r["container_id"] for r in race_res}
         out_obj = {
             "preflight": pf,
             "provider_billing_guard": billing_snap,
             "multi_container_race": {
                 "race_workers": race_res,
-                "fresh_retry_worker": retry_res,
+                "distinct_concurrent_race_container_ids": len(race_cids),
+                "cached_retry_worker": retry_res,
+                "retry_reused_warm_loser_container_id": bool(
+                    retry_res["container_id"] in race_cids
+                ),
+                "container_pool_note": (
+                    "Two concurrent race workers ran in 2 distinct Modal container IDs; "
+                    "the sequential cached retry may reuse the idle warm losing container "
+                    "while verifying durable Volume/Dict result recovery with 0 opens/scores."
+                ),
                 "total_opens": total_opens,
                 "total_scores": total_scores,
             },
@@ -1462,6 +1724,37 @@ def main(
             json.dumps(out_obj, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
         print(f"Dummy preflight PASSED -> {out_p}")
+        return
+
+    if mode == "inspect-sealed-qc-receipt":
+        insp = inspect_sealed_304_qc_and_path_bijection.remote()
+        rec_p = (
+            REPO_ROOT
+            / "milestones"
+            / "06_empirical_and_open_llms"
+            / "zoo1_c_suite_sealed_checkpoints_receipt.json"
+        )
+        rec_p.write_text(
+            json.dumps(
+                {
+                    **insp,
+                    "manifest_sha256": PINNED_MANIFEST_CANONICAL_SHA256,
+                    "intent_to_test_all_scheduled_subjects_retained": True,
+                    "regenerated_incomplete_writes": [],
+                    "provider_billing_snapshot": query_provider_c_suite_billing_summary(
+                        in_flight_reservation_usd=0.60
+                    ),
+                    "escrow_vault_mounted": False,
+                    "dev_bundle_mounted": False,
+                    "sealed_split_looks": 0,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        print(f"Updated 304 sealed checkpoints QC receipt -> {rec_p}")
         return
 
     if mode == "generate-sealed-only":

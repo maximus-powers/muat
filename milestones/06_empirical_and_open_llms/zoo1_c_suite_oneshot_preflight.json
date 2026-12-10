@@ -1,28 +1,31 @@
 {
   "multi_container_race": {
-    "fresh_retry_worker": {
-      "container_id": "ta-01M9FJWB5M7H0Z9GK9Z5XCHEQR",
+    "cached_retry_worker": {
+      "container_id": "ta-01M9FN5DEN7VH50GH6RBXTYZVR",
       "fresh": false,
       "opens": 0,
       "scores": 0,
       "status": "won_or_cached"
     },
+    "container_pool_note": "Two concurrent race workers ran in 2 distinct Modal container IDs; the sequential cached retry may reuse the idle warm losing container while verifying durable Volume/Dict result recovery with 0 opens/scores.",
+    "distinct_concurrent_race_container_ids": 2,
     "race_workers": [
       {
-        "container_id": "ta-01M9FJWBG41HSXAYNSTM36N9CR",
-        "fresh": true,
-        "opens": 1,
-        "scores": 1,
-        "status": "won_or_cached"
-      },
-      {
-        "container_id": "ta-01M9FJWB5M7H0Z9GK9Z5XCHEQR",
+        "container_id": "ta-01M9FN5DEN7VH50GH6RBXTYZVR",
         "fresh": false,
         "opens": 0,
         "scores": 0,
         "status": "rejected_contender"
+      },
+      {
+        "container_id": "ta-01M9FN5DPW3EYXJJGT0AYAK59R",
+        "fresh": true,
+        "opens": 1,
+        "scores": 1,
+        "status": "won_or_cached"
       }
     ],
+    "retry_reused_warm_loser_container_id": true,
     "total_opens": 1,
     "total_scores": 1
   },
@@ -32,7 +35,12 @@
       "outer_decrypt_calls": 0
     },
     "c4_frozen_bundle_active_toggle_all_budgets_verified": true,
+    "dev_applicable_11_over_64_axes_bound_and_source_preserving_direct192_verified": true,
     "dummy_aes256_gcm_and_bad_trigger_rejection_verified": true,
+    "exact_fractional_coverage_n48_n64_unit_tests": {
+      "constant_risk_30pct_control_abstention_and_0_order_diff_verified": true,
+      "n48_and_n64_exact_70pct_85pct_verified": true
+    },
     "full_shared_scorer_surrogate_dryrun_cohorts": [
       "C1_continuous_interaction_and_siblings",
       "C2_access_rare_and_keyed_set_encoder",
@@ -40,10 +48,12 @@
       "C4_mechanistic_twins_and_byte_sketches",
       "C5_ambiguous_edit_and_post_freeze_search"
     ],
+    "recomputed_manifest_canonical_sha256": "851e67ed492e1e5b64eb7e22fece86557399c62c932b9c024bc9b9b8d62c0741",
     "ruff_passed": true,
     "verified_dev_744_checkpoints_sha256": "a5fca0123ee9d75621d92516e9f74c32b3facab747f22e044fc63a482af22f25",
+    "verified_eval_amendments_sha256": "540f32092bd085c980c08b7e799aece8293bcd4397af1aa9f294b60dc8425838",
     "verified_frozen_bundle_sha256": "ac3f615d13c9bdf7c122c0c231cf519d6eb69126fdea2a6328fcb3432a6dde8d",
-    "verified_runner_script_sha256": "5a199bd4b327b0fbc7afb18fce51b7d97678bd3ee4430bdb6f4ee70df9b11420",
+    "verified_runner_script_sha256": "be2b2f3e959425048cf387ac607c6d89f83e877b0c8d5a600114c30ae2a7325b",
     "verified_scientific_module_digests": {
       "model_zoo/dataset_generation/zoo1_c_compilers.py": "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d",
       "model_zoo/dataset_generation/zoo1_c_evaluator.py": "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30",
@@ -56,8 +66,8 @@
     "breakdown_by_app_description": {
       "muat-c-cohort-independent-review": {
         "distinct_app_ids": 2,
-        "hourly_entries": 3,
-        "settled_usd": 0.04614259
+        "hourly_entries": 4,
+        "settled_usd": 0.07960464
       },
       "muat-zoo1-c-suite-dev-pipeline": {
         "distinct_app_ids": 18,
@@ -65,9 +75,14 @@
         "settled_usd": 2.92637325
       },
       "muat-zoo1-c-suite-guarded-oneshot": {
-        "distinct_app_ids": 2,
-        "hourly_entries": 2,
-        "settled_usd": 0.08291025
+        "distinct_app_ids": 8,
+        "hourly_entries": 9,
+        "settled_usd": 0.95504252
+      },
+      "muat-zoo1-c-suite-paradigm-ablations-dev": {
+        "distinct_app_ids": 6,
+        "hourly_entries": 6,
+        "settled_usd": 0.11838655
       },
       "muat-zoo1-s-ladder-runner": {
         "distinct_app_ids": 4,
@@ -82,8 +97,8 @@
       "description",
       "cost"
     ],
-    "settled_c_suite_total_usd": 3.05542609,
-    "settled_plus_reservation_usd": 3.50542609,
+    "settled_c_suite_total_usd": 4.07940696,
+    "settled_plus_reservation_usd": 4.52940696,
     "within_cap": true
   }
 }

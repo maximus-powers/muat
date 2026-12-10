@@ -1,6 +1,6 @@
 {
   "schema_version": "muat_m6_02a_provider_billing_receipt_v1",
-  "captured_at_utc": "2026-12-10T08:53:30Z",
+  "captured_at_utc": "2026-12-10T09:40:00Z",
   "billing_command": "modal billing report --for 'this week' --resolution h --json",
   "json_fields_verified": [
     "object_id",
@@ -17,16 +17,22 @@
       "includes_failed_and_canceled_dev_waves": true
     },
     "muat-zoo1-c-suite-guarded-oneshot": {
-      "distinct_apps": 1,
-      "hourly_entries": 1,
-      "settled_usd": 0.05035411,
-      "note": "dummy-preflight ap-VMKzP5YguxANL0ma0Bpk3R (0 sealed/vault mounts)"
+      "distinct_apps": 8,
+      "hourly_entries": 9,
+      "settled_usd": 0.95504252,
+      "note": "Includes 304 sealed_test checkpoint generation (ap-HApaWxdj7ik5CkBXsiJNdX), read-only 304 path-bijection QC inspection (ap-M6ZjyCT46YUECuqZDK43eD), and amended dummy-preflights including ap-NrCf9c8g93de49AvKUfFOB (0 vault/escrow opens)"
+    },
+    "muat-zoo1-c-suite-paradigm-ablations-dev": {
+      "distinct_apps": 6,
+      "hourly_entries": 6,
+      "settled_usd": 0.11838655,
+      "note": "Read-only train_cal -> dev_val P1..P4 paradigm ablation sweep (ap-yop2QI3E0GV49kkJxaIlJ9, 0 sealed/vault mounts)"
     },
     "muat-c-cohort-independent-review": {
       "distinct_apps": 2,
-      "hourly_entries": 3,
-      "settled_usd": 0.02751948,
-      "note": "Astra independent read-only cohort verification"
+      "hourly_entries": 4,
+      "settled_usd": 0.07960464,
+      "note": "Astra independent read-only cohort & bundle verification"
     }
   },
   "separate_s_ladder_smoke_app": {
@@ -36,18 +42,17 @@
       "settled_usd": 0.00157332
     }
   },
-  "settled_c_suite_subtotal_usd": 3.00424684,
+  "settled_c_suite_subtotal_usd": 4.07940696,
   "in_flight_unsettled_hourly_reservation": {
     "apps_covered": [
-      "ap-iMPO5GgWGSdtO22BIzAXrc (10m L4 dev freeze)",
-      "ap-VMKzP5YguxANL0ma0Bpk3R (dummy preflight)",
-      "post-billing-fix dummy-preflight pin refresh"
+      "ap-NrCf9c8g93de49AvKUfFOB (latest dummy-preflight tail)",
+      "upcoming single guarded execute-oneshot L4 evaluation (~4-5 min)"
     ],
     "reserved_usd": 0.45
   },
-  "total_charged_plus_reserved_c_suite_usd": 3.45424684,
+  "total_charged_plus_reserved_c_suite_usd": 4.52940696,
   "dev_stage_subcap_usd": 6.2,
   "c_suite_total_cap_usd": 9.2,
-  "remaining_headroom_under_c_suite_cap_usd": 5.74575316,
+  "remaining_headroom_under_c_suite_cap_usd": 4.67059304,
   "within_all_caps": true
 }

@@ -3,7 +3,7 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and generation-stamped on `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-10T08:55:00Z`
+- **Updated:** `2026-12-10T09:41:00Z`
 - **Active Branch:** `feat/muat-latent-adam-proof`
 - **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`**)
 - **Frozen Spec Cone & Astra `S0-04` Lock (`spec_lock.json` v2.0.0 — `APPROVED`, Untouched):**
@@ -17,9 +17,14 @@
   - `m6_01_sealed_audit_approved_sha`: **`709319a9da69fddba7a656aa66fd64f4e1302fac`** (**`M6-01 SEALED AGGREGATE AUDIT APPROVED`** — receipt `3ac13df7b930593ac799f34cf96b8b4f055471fd95d1e424a5c0aec2524d9ebd`, `117/117` gate decisions, `56/56` paired margins, `14/14` scope checks, `$4.59302134 / $12.00` provider billing verified)
 - **Astra Approved `9/9` `0-sorry` Lean `v4.16.0` Extension Package (`lean_extensions/MuatExtensions/`):**
   - `lean_extensions_approved_sha`: **`f1815c9619e18102faa47db441ec4cee1b21fb8a`** (**`9/9 LEAN EXTENSION PROOFS APPROVED`** — `Spec.lean` `3389073b...`, `Proofs.lean` `6448b526...`, `AddonSpec.lean` `88a7b9da...`, `AddonProofs.lean` `ae8815ae...`; `42/42` total `0-sorry` kernel-checked theorems across Core + Extensions; 2 reviewer-checked optional post-gate extensions queued in `lean_extensions/REVIEWER_QUEUED_OPTIONAL_CUBIC_FALLBACK.md`)
-- **Phase:** **`M6-02A` (`~30K` `C1–C5` Dev Method Freeze & Full `(3072, 48, 4096, 3072)` Non-Escrow Surrogate Dummy Preflight COMPLETE — Submitted to Astra for Method-Freeze, `--mode generate-sealed-only` Approval & Escrow Commitment)**
-- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6-01` Phase 1 `$4.5930 / $12.00` (closed); `M6-02A` `C1–C5` settled `$3.0042` + `$0.4500` unsettled reservation = **`$3.4542 / $9.20`** (`$5.7458` headroom; S-ladder smoke `$0.0016`)
-- **Sealed Split Looks:** `1` (`M6-01` `P_audit_sealed` permanently claimed and locked; **`0` looks and `0` `sealed_test` checkpoints generated yet on `M6-02A` `C1–C5` and `M6-02B` `S1–S6`**)
+- **Astra Approved `M6-02A` Method Freeze & `304`-Checkpoint Sealed Generation:**
+  - `m6_02a_method_freeze_approved_sha`: **`f1917cb76f40e16fe41cc6a4f24d529aa37ed7d3`** (`frozen_c_suite_v2_51f13d9465a5.pt` `ac3f615d13c9bdf7c122c0c231cf519d6eb69126fdea2a6328fcb3432a6dde8d`, manifest `851e67ed492e1e5b64eb7e22fece86557399c62c932b9c024bc9b9b8d62c0741`)
+  - `astra_c_suite_public_opening_commitment_sha256`: **`6ac25db02d6032a56440f1f5e73db230d082bc2ff8b17fed6d1119c6c3af0080`** (ciphertext SHA-256 `900b5d09cec8b6e4776a019e38dcfe01091ff6078bcf8b79bfc174686c916fac`, counts `(3072, 48, 4096, 3072)`)
+  - `sealed_304_checkpoints_json_sha256`: **`091b4f72e91b61134d94f4bff81aee36ac8443d50bf14b2c26d1082a0b7a49f5`** (`281/304 = 92.43%` qualified, `0` extra/missing `.pt` files, `0` vault/escrow opens)
+  - `verified_eval_amendments_sha256`: **`540f32092bd085c980c08b7e799aece8293bcd4397af1aa9f294b60dc8425838`** & `verified_runner_script_sha256`: **`be2b2f3e959425048cf387ac607c6d89f83e877b0c8d5a600114c30ae2a7325b`**
+- **Phase:** **`M6-02A` (`304/304` `sealed_test` Checkpoints Generated, `P1..P4` Wide Dev Paradigm Ablations Logged, & Amended One-Shot Runner Preflight Verified — Submitted to Astra for Final ONE-SHOT DISPATCH RELEASE)**
+- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6-01` Phase 1 `$4.5930 / $12.00` (closed); `M6-02A` `C1–C5` settled `$4.0794` + `$0.4500` reservation = **`$4.5294 / $9.20`** (`$4.6706` headroom; S-ladder smoke `$0.0016`)
+- **Sealed Split Looks:** `1` (`M6-01` `P_audit_sealed` permanently claimed and locked; **`0` looks on `M6-02A` `C1–C5` (`304` sealed checkpoints ready, vault unopened) and `0` looks on `M6-02B` `S1–S6`**)
 - **Overnight Authorization Boundary:** Max authorized autonomous execution via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) through **`10.0M` unique parameters (`M6-02B` `S6`)** ONLY, with Astra (`bb08651c-9bb8-418f-ad60-2cb7aafe4153`) co-signing and auditing every rung. `M6-03` (`100M+` LLMs), `Zoo-3`, `H0–H5`, and public releases remain **strictly at `$0.00`**.
 
 ## 2. Summary of Completed Milestones (`M1–M5` + `M6-01` One-Look Sealed Audit)
@@ -32,7 +37,7 @@
 
 ## 3. Immediate Next Queue (`M6-02A` `~30K` `C1–C5` -> `M6-02B` `30K..10M`)
 1. **[DONE & APPROVED] `M6-01` Confirmatory Receipt & `ZOO1_PHASE1_REPORT.md`:** Approved by Astra at `709319a9da69fddba7a656aa66fd64f4e1302fac` (`117/117` gate decisions, `$4.593021 / $12.00`); bounded precision errata applied at `6a416fe`.
-2. **[SUBMITTED FOR ASTRA METHOD-FREEZE & SEALED-GEN APPROVAL] `M6-02A` (`~30K` 5-Experiment Complexity Isolation `C1–C5`, Budget `≤ $9.20`):** Frozen bundle `frozen_c_suite_v2_51f13d9465a5.pt` (`ac3f615d13c9bdf7c122c0c231cf519d6eb69126fdea2a6328fcb3432a6dde8d`), `744` `dev/cal` checkpoints (`a5fca0123ee9d75621d92516e9f74c32b3facab747f22e044fc63a482af22f25`, `664/744` accumulated vs `661/744` first-wave, all `744` retained under intent-to-test), full `(3072, 48, 4096, 3072)` non-escrow surrogate dummy preflight & 3-container race (`1` open, `1` score; `0` sealed mounts), and fail-closed lowercase provider billing receipt (`$3.0042` settled + `$0.45` reserved = `$3.4542 / $9.20`) ready for Astra sign-off.
+2. **[SUBMITTED FOR ASTRA ONE-SHOT DISPATCH RELEASE] `M6-02A` (`~30K` 5-Experiment Complexity Isolation `C1–C5`, Budget `≤ $9.20`):** Astra approved Method Freeze & `304`-checkpoint generation at `f1917cb7` and committed `/evaluator/c-suite-v1.sealed.json` (`6ac25db02d6032a56440f1f5e73db230d082bc2ff8b17fed6d1119c6c3af0080`, ciphertext `900b5d09...`). All `304/304` `sealed_test` checkpoints generated & bijection-verified (`091b4f72e91b61134d94f4bff81aee36ac8443d50bf14b2c26d1082a0b7a49f5`, `281/304 = 92.43%` qualified, `0` vault opens); signed pre-open evaluation adapter `zoo1_c_eval_amendments.py` (`540f3209...`), hard-pinned runner `modal_zoo1_c_suite_oneshot.py` (`be2b2f3e...`), and read-only `P1..P4` wide paradigm ablations (`zoo1_c_paradigm_ablations_dev.json`) verified (`$4.0794` settled + `$0.45` reserved = `$4.5294 / $9.20`).
 3. **[QUEUED] `M6-02B` (`S1: 30K -> S2: 100K -> S3: 300K [Wide/Deep + 2nd Arch] -> S4: 1M -> S5: 3M -> S6: <= 9.97M`):** Hard stop at `<= 10,000,000` unique parameters (`$0` on `M6-03` `100M+` LLMs).
 
 ## 4. One-Line Cold-Start Resume Prompt

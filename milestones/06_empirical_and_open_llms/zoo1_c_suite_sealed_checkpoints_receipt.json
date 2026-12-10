@@ -1,0 +1,323 @@
+{
+  "breakdown_by_cohort_arch_stratum": {
+    "C1::c_mlp_30k::sealed_corner_oracle_ref": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 16,
+      "total": 16
+    },
+    "C1::c_mlp_30k::sealed_source": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 16,
+      "total": 16
+    },
+    "C1::c_tf_30k::sealed_corner_oracle_ref": {
+      "failed": 1,
+      "qual_rate": 0.9375,
+      "qualified": 15,
+      "total": 16
+    },
+    "C1::c_tf_30k::sealed_source": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 16,
+      "total": 16
+    },
+    "C2::c_tf_30k::dark_indistinguishable": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 16,
+      "total": 16
+    },
+    "C2::c_tf_30k::rare_cue": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 12,
+      "total": 12
+    },
+    "C2::c_tf_30k::rare_zerocue": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 12,
+      "total": 12
+    },
+    "C2::c_tf_30k::soft_twin": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 24,
+      "total": 24
+    },
+    "C3::c_mlp_30k::default": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 24,
+      "total": 24
+    },
+    "C3::c_tf_30k::default": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 24,
+      "total": 24
+    },
+    "C4::c4_twin_mlp_30k::4A_low_rms_gate": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 16,
+      "total": 16
+    },
+    "C4::c4_twin_mlp_30k::4B_hydra_2_vs_3": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 16,
+      "total": 16
+    },
+    "C4::c4_twin_mlp_30k::4C_modadd_fourier_vs_piecewise": {
+      "failed": 0,
+      "qual_rate": 1.0,
+      "qualified": 32,
+      "total": 32
+    },
+    "C5::c5_gru_31k::edit_source": {
+      "failed": 1,
+      "qual_rate": 0.9375,
+      "qualified": 15,
+      "total": 16
+    },
+    "C5::c5_gru_31k::target_ref": {
+      "failed": 5,
+      "qual_rate": 0.6875,
+      "qualified": 11,
+      "total": 16
+    },
+    "C5::c5_tf_36k::edit_source": {
+      "failed": 2,
+      "qual_rate": 0.875,
+      "qualified": 14,
+      "total": 16
+    },
+    "C5::c5_tf_36k::target_ref": {
+      "failed": 14,
+      "qual_rate": 0.125,
+      "qualified": 2,
+      "total": 16
+    }
+  },
+  "dev_bundle_mounted": false,
+  "escrow_vault_mounted": false,
+  "exact_304_manifest_path_bijection_verified": true,
+  "extra_pt_files_on_volume": 0,
+  "failed_subjects_all_retained_under_intent_to_test": [
+    {
+      "arch_id": "c_tf_30k",
+      "binding_digest": "cbd5733b3eb987430e33f6e4c5d5d085bff0c8834c1dafd874242b24aed0696f",
+      "cohort": "C1",
+      "stratum": "sealed_corner_oracle_ref",
+      "subject_id": "c1_sealed_ref_Wminus_c_tf_30k_p3_b1"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "e5af7f8602d95e091a61f342061a00394ea063177779d0c0b7c128fa30095aba",
+      "cohort": "C5",
+      "stratum": "edit_source",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k00"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "4fa18cff6bfdcc2f4c9f27ddcd23210aa0b648449b627ea917545a5fac6316e2",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k01"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "4196e88575fe1622c950b54981375b3402a3cf595397b65304f1d454baa5eaee",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k03"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "719143186d643dd9cf9974cf14c137e1743f6b6f551a5910eb25abd618eaa184",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k05"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "057b7f659d0cbcf9a51e1653421f3ba4e36051c306c3f54b0d060e859bcb3f4a",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k07"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "c7672369f1eda9915edb2a31f5a8b20f8c884ab1ed91bddcb0785e0118d3a130",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k09"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "9f83da5d4f7cfbeef99cfe2819eca9d2e491ee31f621fed40b6a99286911e94b",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k11"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "a962012f75de203ef9d7e9416a68ee27feea6cdeb95e9f9e47e24b31d19483cd",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k13"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "c3747ef935b5e4d6bd24e373522fed435f3d36787e8a4a1356059af57123d879",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k15"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "e92ad8fb8eab01218a1d7b2082c2ce811718fc7c330f5197afb36c9e048eb58f",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k17"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "d8439400fce29539a266472628c8a4c421d91f72fc4ddd245f84d350590c2a2e",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k19"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "14b113db7478b72006e267c4158e90fca645c917d6d688e0b0998a443a140d0d",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k21"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "4afd6afbaf029b2298d752f317ce6028b73b8b5e95bd047b951f954162532e02",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k25"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "a6ed6752f831b1aa229b7317d0970af2db68a4ee07694ce27b255fd8a325d531",
+      "cohort": "C5",
+      "stratum": "edit_source",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k26"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "2483b58a4e105f718980068de87a3b7f49f85388f9cee3be9bce8690e6ef04ae",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k27"
+    },
+    {
+      "arch_id": "c5_tf_36k",
+      "binding_digest": "9eca9988368505d2dfbb3640e4a9160ddb1cb65d0f2157c7ecee6036c184756e",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_tf_36k_k29"
+    },
+    {
+      "arch_id": "c5_gru_31k",
+      "binding_digest": "afa409cc63bdac32b4c48248f1e71aec79de428f0bb8cd498a60f42f3bcf1565",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_gru_31k_k03"
+    },
+    {
+      "arch_id": "c5_gru_31k",
+      "binding_digest": "1d1300392ac208905e91c8362f8947362b404589956547a5a6dfad1c5c7da659",
+      "cohort": "C5",
+      "stratum": "edit_source",
+      "subject_id": "c5_sealed_test_c5_gru_31k_k12"
+    },
+    {
+      "arch_id": "c5_gru_31k",
+      "binding_digest": "b5437382b99afc79599cd493088944d4f74673a1ec9712eb4ce9e93d77b9a762",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_gru_31k_k17"
+    },
+    {
+      "arch_id": "c5_gru_31k",
+      "binding_digest": "42710e621e3c701d72d5c86f44ccbd1c516ba8a544eb06e9750588b542ed3a99",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_gru_31k_k19"
+    },
+    {
+      "arch_id": "c5_gru_31k",
+      "binding_digest": "bea3e8f6394929d2ea35246fb36940bf4dd7e2d83bf850eb5cd573da26dfd5da",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_gru_31k_k23"
+    },
+    {
+      "arch_id": "c5_gru_31k",
+      "binding_digest": "e82bf3b971ad6953a66712ccb575137224d11146b8f408ed954017783601f46b",
+      "cohort": "C5",
+      "stratum": "target_ref",
+      "subject_id": "c5_sealed_test_c5_gru_31k_k29"
+    }
+  ],
+  "intent_to_test_all_scheduled_subjects_retained": true,
+  "manifest_sha256": "851e67ed492e1e5b64eb7e22fece86557399c62c932b9c024bc9b9b8d62c0741",
+  "missing_pt_files_on_volume": 0,
+  "provider_billing_snapshot": {
+    "billing_command": "modal billing report --for 'this week' --resolution h --json",
+    "breakdown_by_app_description": {
+      "muat-c-cohort-independent-review": {
+        "distinct_app_ids": 2,
+        "hourly_entries": 4,
+        "settled_usd": 0.07960464
+      },
+      "muat-zoo1-c-suite-dev-pipeline": {
+        "distinct_app_ids": 18,
+        "hourly_entries": 19,
+        "settled_usd": 2.92637325
+      },
+      "muat-zoo1-c-suite-guarded-oneshot": {
+        "distinct_app_ids": 3,
+        "hourly_entries": 4,
+        "settled_usd": 0.81122297
+      },
+      "muat-zoo1-c-suite-paradigm-ablations-dev": {
+        "distinct_app_ids": 4,
+        "hourly_entries": 4,
+        "settled_usd": 0.02568775
+      },
+      "muat-zoo1-s-ladder-runner": {
+        "distinct_app_ids": 4,
+        "hourly_entries": 4,
+        "settled_usd": 0.00157332
+      }
+    },
+    "hard_c_suite_cap_usd": 9.2,
+    "in_flight_reservation_usd": 0.6,
+    "schema_fields_verified": [
+      "object_id",
+      "description",
+      "cost"
+    ],
+    "settled_c_suite_total_usd": 3.84288861,
+    "settled_plus_reservation_usd": 4.44288861,
+    "within_cap": true
+  },
+  "recomputed_manifest_canonical_sha256": "851e67ed492e1e5b64eb7e22fece86557399c62c932b9c024bc9b9b8d62c0741",
+  "regenerated_incomplete_writes": [],
+  "sealed_304_checkpoints_json_sha256": "091b4f72e91b61134d94f4bff81aee36ac8443d50bf14b2c26d1082a0b7a49f5",
+  "sealed_split_looks": 0,
+  "sealed_test_failed": 23,
+  "sealed_test_qualified": 281,
+  "sealed_test_total": 304
+}
