@@ -25,6 +25,23 @@ class WeightTokenBatch:
     orig_shape: tuple[int, int]
 
 
+def _factor_2d_block_shape(chunk_size: int) -> tuple[int, int]:
+    """Factor ``chunk_size`` into near-square ``(side_r, side_c)`` with ``side_r > 1``."""
+    if chunk_size < 4:
+        raise ValueError("block_2d requires factorable chunk_size >= 4.")
+    root = int(chunk_size**0.5)
+    side_r = 1
+    for cand in range(root, 1, -1):
+        if chunk_size % cand == 0:
+            side_r = cand
+            break
+    if side_r <= 1:
+        raise ValueError(
+            f"block_2d requires composite 2D chunk_size, got prime {chunk_size}."
+        )
+    return side_r, chunk_size // side_r
+
+
 def tokenize_weight_matrix(
     weight: torch.Tensor,
     chunk_size: int = 32,
@@ -56,25 +73,23 @@ def tokenize_weight_matrix(
         tokens = padded.reshape(-1, chunk_size)
         mask = mask_2d.reshape(-1, chunk_size)
     elif layout == "block_2d":
-        side = max(1, round(chunk_size**0.5))
-        if side * side != chunk_size:
-            raise ValueError("block_2d requires chunk_size to be a perfect square.")
-        pad_r = (side - (d_out % side)) % side
-        pad_c = (side - (d_in % side)) % side
+        side_r, side_c = _factor_2d_block_shape(chunk_size)
+        pad_r = (side_r - (d_out % side_r)) % side_r
+        pad_c = (side_c - (d_in % side_c)) % side_c
         padded = torch.nn.functional.pad(weight, (0, pad_c, 0, pad_r))
         mask_2d = torch.nn.functional.pad(
             torch.ones_like(weight, dtype=torch.bool),
             (0, pad_c, 0, pad_r),
             value=False,
         )
-        nr, nc = padded.shape[0] // side, padded.shape[1] // side
+        nr, nc = padded.shape[0] // side_r, padded.shape[1] // side_c
         tokens = (
-            padded.reshape(nr, side, nc, side)
+            padded.reshape(nr, side_r, nc, side_c)
             .permute(0, 2, 1, 3)
             .reshape(nr * nc, chunk_size)
         )
         mask = (
-            mask_2d.reshape(nr, side, nc, side)
+            mask_2d.reshape(nr, side_r, nc, side_c)
             .permute(0, 2, 1, 3)
             .reshape(nr * nc, chunk_size)
         )
@@ -86,7 +101,14 @@ def tokenize_weight_matrix(
     elif layout == "balanced_svd":
         b_bal, a_bal, _ = canonical_balanced_lora_factors(weight, rank=min(d_out, d_in))
         stacked = torch.cat([b_bal.transpose(0, 1), a_bal], dim=1)
-        return tokenize_weight_matrix(stacked, chunk_size=chunk_size, layout="row")
+        sub = tokenize_weight_matrix(stacked, chunk_size=chunk_size, layout="row")
+        return WeightTokenBatch(
+            layout="balanced_svd",
+            tokens=sub.tokens,
+            valid_mask=sub.valid_mask,
+            chunk_size=chunk_size,
+            orig_shape=(d_out, d_in),
+        )
     else:
         raise ValueError(f"Unsupported layout: {layout}")
 
