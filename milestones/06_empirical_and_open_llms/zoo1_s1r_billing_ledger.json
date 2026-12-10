@@ -184,6 +184,70 @@
       "worker_elapsed_secs": [
         9.8611
       ]
+    },
+    {
+      "app_id": "ap-vEgnHAvMATqPZTJX4RfmzI",
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_a45b99be47",
+      "error_summary": "No module named 'tensorboard'",
+      "failed_unix": 1796935134.682,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935126.419,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-3peUiE6DNh7dMCIGNQGV2W",
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_f8e1b7beab",
+      "error_summary": "Scoped Ruff failed:\nSIM102 Use a single `if` statement instead of nested `if` statements\n   --> milestones/scripts/modal_zoo1_s1r_v1_2_driver.py:194:17\n    |\n192 |           if isinstance(node, ast.Call):\n193 |               for arg in node",
+      "failed_unix": 1796935177.862,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935163.76,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-TyH0cHeq9abVHLNzhDv1J4",
+      "completed_unix": 1796935210.229,
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_5a529cfa26",
+      "metered_upper_usd": 0.001742,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935196.889,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        1.3484
+      ]
+    },
+    {
+      "app_id": "ap-DZ0PwEG1YW0Sj9Bh0xLUzz",
+      "completed_unix": 1796935304.851,
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_95973d3cca",
+      "metered_upper_usd": 0.001739,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935289.001,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        1.2975
+      ]
     }
   ],
   "hard_combined_c1e_plus_s_cap_usd": 18.0,

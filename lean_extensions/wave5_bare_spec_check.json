@@ -1,0 +1,17 @@
+{
+  "comment_free_verified": true,
+  "elapsed_sec": 73.989,
+  "hydrated_lean_image_object_id": "im-f06ac3gWrgtTxAl6uHSqUF",
+  "lean_4_16_0_wave5_bare_spec_ok": true,
+  "prior_extension_files_verified": 10,
+  "wave5_proofs_present": false,
+  "wave5_prop_declarations_checked": [
+    "Muat.Extensions.ChunkSplittingCovarianceLossStmt",
+    "Muat.Extensions.ProbeRankEckartYoungAndAnchorBridgeStmt",
+    "Muat.Extensions.AlphaEditNullspaceCapacityWallStmt",
+    "Muat.Extensions.WidthInvariantSpectralDampingStmt",
+    "Muat.Extensions.ResidualSpanRankAndBalancedLoRAGaugeStmt"
+  ],
+  "wave5_spec_sha256": "de412cbb72fa92218db76d27883cfc40a377e7d04476889476e20bcebc19a8d7",
+  "wave_verified": 5
+}
