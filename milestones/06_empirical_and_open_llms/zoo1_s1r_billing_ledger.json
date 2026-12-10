@@ -1,0 +1,501 @@
+{
+  "container_overhead_sec": 30.0,
+  "entries": [
+    {
+      "app_id": "ap-kTKfYiRbVryIdz02pufD1a",
+      "entry_id": "S1R_build_manifest_cpu_smoke_f78605b51d",
+      "error_summary": "Scoped Ruff failed:\nS112 `try`-`except`-`continue` detected, consider logging the exception\n    --> milestones/scripts/modal_zoo1_s1r_runner.py:1613:9\n     |\n1611 |                   digests[sid] = _sha256_bytes(raw)\n1612 |                 ",
+      "failed_unix": 1796926590.601,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796926576.954,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-WyOfC2LaYsnAscFAHVTpH6",
+      "entry_id": "S1R_build_manifest_cpu_smoke_66cdb070cb",
+      "error_summary": "'retention_mean'",
+      "failed_unix": 1796926645.33,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796926633.92,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-mnugkcxE28UYJeYevLo3Wd",
+      "entry_id": "S1R_build_manifest_cpu_smoke_7520b3d4c5",
+      "error_summary": "",
+      "failed_unix": 1796926692.575,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796926679.507,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-sCxL5FQjBkQ2xinKuqiwUU",
+      "completed_unix": 1796926757.656,
+      "entry_id": "S1R_build_manifest_cpu_smoke_34df14d1a0",
+      "metered_upper_usd": 0.001759,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796926742.464,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        1.6681
+      ]
+    },
+    {
+      "app_id": "ap-ofGqqjfT4uzDxUY9J2fpeL",
+      "completed_unix": 1796927000.576,
+      "entry_id": "S1R_build_manifest_cpu_smoke_32a4c40a63",
+      "metered_upper_usd": 0.00176,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796926984.518,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        1.6841
+      ]
+    },
+    {
+      "app_id": "ap-Sb4x3FLNXBksI5b6gNRyvC",
+      "completed_unix": 1796928830.819,
+      "entry_id": "S1R_build_manifest_cpu_smoke_b944a79def",
+      "metered_upper_usd": 0.003455,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796928787.612,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        32.1904
+      ]
+    },
+    {
+      "app_id": "ap-dJVepGIkLFD1RihHp43jgb",
+      "completed_unix": 1796928941.117,
+      "entry_id": "S1R_build_manifest_cpu_smoke_596c894527",
+      "metered_upper_usd": 0.003713,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796928891.382,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        36.84
+      ]
+    },
+    {
+      "app_id": "ap-PaFq8ERmFfxbKfazdsWXqn",
+      "completed_unix": 1796930203.738,
+      "entry_id": "S1R_stage_a_teacher_factorial_3xL4_e574e2eebd",
+      "metered_upper_usd": 0.331581,
+      "n_workers": 3,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.54625,
+      "rung_id": "S1R",
+      "stage": "stage_a_teacher_factorial_3xL4",
+      "started_unix": 1796929817.119,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 540,
+      "worker_elapsed_secs": [
+        311.9609,
+        299.1316,
+        336.9011
+      ]
+    },
+    {
+      "app_id": "ap-Uwvm82XgfclrRq4HNBRHfp",
+      "completed_unix": 1796930801.961,
+      "entry_id": "S1R_build_manifest_cpu_smoke_cbeea17806",
+      "metered_upper_usd": 0.003591,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796930755.044,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        34.6457
+      ]
+    },
+    {
+      "app_id": "ap-yjLrZgwR1XJQRP8voG246X",
+      "completed_unix": 1796932484.312,
+      "entry_id": "S1R_cold_sentinel_2blocks_l4_673725a03f",
+      "metered_upper_usd": 0.285698,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.5175,
+      "rung_id": "S1R",
+      "stage": "cold_sentinel_2blocks_l4",
+      "started_unix": 1796931910.586,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        279.2365,
+        555.1222
+      ]
+    },
+    {
+      "app_id": "ap-KzMSR3Ta6Ls8mjQeyG9ikN",
+      "completed_unix": 1796932623.441,
+      "entry_id": "S1R_export_saved_sentinel_qc_cpu_0108800163",
+      "metered_upper_usd": 0.002215,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "rung_id": "S1R",
+      "stage": "export_saved_sentinel_qc_cpu",
+      "started_unix": 1796932601.87,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        9.8611
+      ]
+    },
+    {
+      "app_id": "ap-vEgnHAvMATqPZTJX4RfmzI",
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_a45b99be47",
+      "error_summary": "No module named 'tensorboard'",
+      "failed_unix": 1796935134.682,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935126.419,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-3peUiE6DNh7dMCIGNQGV2W",
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_f8e1b7beab",
+      "error_summary": "Scoped Ruff failed:\nSIM102 Use a single `if` statement instead of nested `if` statements\n   --> milestones/scripts/modal_zoo1_s1r_v1_2_driver.py:194:17\n    |\n192 |           if isinstance(node, ast.Call):\n193 |               for arg in node",
+      "failed_unix": 1796935177.862,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935163.76,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-TyH0cHeq9abVHLNzhDv1J4",
+      "completed_unix": 1796935210.229,
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_5a529cfa26",
+      "metered_upper_usd": 0.001742,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935196.889,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        1.3484
+      ]
+    },
+    {
+      "app_id": "ap-DZ0PwEG1YW0Sj9Bh0xLUzz",
+      "completed_unix": 1796935304.851,
+      "entry_id": "S1R_build_v1_2_manifest_cpu_smoke_95973d3cca",
+      "metered_upper_usd": 0.001739,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_v1_2_manifest_cpu_smoke",
+      "started_unix": 1796935289.001,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        1.2975
+      ]
+    },
+    {
+      "app_id": "ap-bCKFKkJxGcQcN54HbyLNv5",
+      "completed_unix": 1796936806.322,
+      "entry_id": "S1R_cold_sentinel_v1_2_tf_blk01_gru_blk02_l4_39aed3b51e",
+      "metered_upper_usd": 0.278134,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.5175,
+      "rung_id": "S1R",
+      "stage": "cold_sentinel_v1_2_tf_blk01_gru_blk02_l4",
+      "started_unix": 1796936251.019,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        276.7121,
+        533.967
+      ]
+    },
+    {
+      "app_id": "ap-vhz9oJNqqJG2B0VCnw2tLB",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_5dea5ab6ac",
+      "error_summary": "cannot import name 'verify_markdown_hygiene' from 'model_zoo.muat_lib.harness.report_gen' (/repo/model_zoo/muat_lib/harness/report_gen.py)",
+      "failed_unix": 1796937374.475,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937355.746,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-77RYqLDG9Sz8HMMDoZSK6y",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_e34b09755e",
+      "error_summary": "Scoped Ruff failed:\nTRY004 Prefer `TypeError` exception for invalid type\n   --> model_zoo/muat_lib/harness/billing_guard.py:297:13\n    |\n295 |         rows = json.loads(proc.stdout)\n296 |         if not isinstance(rows, list):\n297 |        ",
+      "failed_unix": 1796937448.621,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937437.912,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-RgWrEB8p4lQD6yAOd68jls",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_59257f1f36",
+      "error_summary": "",
+      "failed_unix": 1796937487.852,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937472.402,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-ckyTXfWkQR3f9IPIDYST79",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_10cd4b05f5",
+      "error_summary": "",
+      "failed_unix": 1796937606.62,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937591.525,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-5qPrtQzepU8p3gBsqRi3PV",
+      "completed_unix": 1796937697.712,
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_95b9b8f926",
+      "metered_upper_usd": 0.001899,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937681.228,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        4.1858
+      ]
+    },
+    {
+      "app_id": "ap-CPrRMu5uVo2xBJubrxK17m",
+      "completed_unix": 1796937774.545,
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_08c8a107c9",
+      "metered_upper_usd": 0.001824,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937758.241,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        2.836
+      ]
+    },
+    {
+      "app_id": "ap-UpA9xlJPhQdA97iEcSMqjv",
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_inspect_and_cached_qc_cpu_1796939702706_68",
+      "error_summary": "v1.1_blk00_cached 30-slot aggregate SHA 0a36a88fc8831eee8fe86cba7fe34ab6e59b4b419481bb2a449bbebf6acd9d6e != pinned 3a5184f24a7e04b9e84f2011fba91d4579e2226d4f607ac39a4aa2d6b0c2e9dc!",
+      "failed_unix": 1796939725.221,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_inspect_and_cached_qc_cpu",
+      "started_unix": 1796939702.707,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "s1r",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "completed_unix": 1796939802.541,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_inspect_and_cached_qc_cpu_1796939780315_69",
+      "metered_upper_usd": 0.002218,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_inspect_and_cached_qc_cpu",
+      "started_unix": 1796939780.316,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        9.9185
+      ]
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "completed_unix": 1796940416.536,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_train_wave0_3xL4_1796939804690_70",
+      "metered_upper_usd": 0.38294,
+      "n_workers": 3,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.77625,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_train_wave0_3xL4",
+      "started_unix": 1796939804.69,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        273.1636,
+        543.921,
+        291.683
+      ]
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "completed_unix": 1796940960.868,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_train_wave1_3xL4_1796940418380_71",
+      "metered_upper_usd": 0.450391,
+      "n_workers": 3,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.77625,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_train_wave1_3xL4",
+      "started_unix": 1796940418.381,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        277.4043,
+        523.8171,
+        518.6988
+      ]
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_val_20arm_native_editor_and_ablations_l4_1796940964824_72",
+      "error_summary": "setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (3,) + inhomogeneous part.",
+      "failed_unix": 1796941080.423,
+      "metered_upper_usd": 0.20125,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.20125,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_val_20arm_native_editor_and_ablations_l4",
+      "started_unix": 1796940964.825,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "s1r",
+      "timeout_sec": 600
+    },
+    {
+      "app_id": "ap-gn4qRfFJmdd25fdQ8m1owJ",
+      "completed_unix": 1796941607.864,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_val_20arm_native_editor_and_ablations_l4_1796941458585_76",
+      "metered_upper_usd": 0.052511,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.20125,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_val_20arm_native_editor_and_ablations_l4",
+      "started_unix": 1796941458.586,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 600,
+      "worker_elapsed_secs": [
+        134.3808
+      ]
+    },
+    {
+      "app_id": "ap-h1osIYvGYA7s5LEOY9bwfx",
+      "completed_unix": 1796943464.595,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_export_v1_2_dev_parity_sidecar_readonly_l4_1796943422153_78",
+      "metered_upper_usd": 0.018357,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.124583,
+      "rung_id": "S1R",
+      "stage": "export_v1_2_dev_parity_sidecar_readonly_l4",
+      "started_unix": 1796943422.153,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 360,
+      "worker_elapsed_secs": [
+        27.4654
+      ]
+    }
+  ],
+  "hard_combined_c1e_plus_s_cap_usd": 50.0,
+  "hard_s1r_subcap_usd": 4.75,
+  "schema_version": "muat_zoo1_s1r_billing_ledger_v1"
+}

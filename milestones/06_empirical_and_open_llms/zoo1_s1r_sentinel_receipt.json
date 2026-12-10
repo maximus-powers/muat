@@ -1,0 +1,127 @@
+{
+  "all_architectures_pass_85pct_qc": false,
+  "billing_after_sentinel": {
+    "active_rung": "S1R",
+    "combined_effective_spent_usd": 6.938135,
+    "combined_remaining_headroom_usd": 11.061865,
+    "combined_worst_case_committed_usd": 6.938135,
+    "hard_combined_cap_usd": 18.0,
+    "hard_s1r_subcap_usd": 2.5,
+    "inflight_s1r_entries_count": 3,
+    "next_stage_upper_bound_usd": 0.0,
+    "prior_c1e_plus_s1_plus_wide30k_union_effective_usd": 5.919339,
+    "provider_settled_c1e_usd": 1.552083,
+    "provider_settled_s1r_usd": 0.949577,
+    "provider_settled_s_prior_usd": 1.709179,
+    "s1r_effective_spent_usd": 1.018796,
+    "s1r_external_verifier_apps": {
+      "ap-7lHodJH5BxR0anVEJJvuUw": {
+        "cost_usd": 0.11350549,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-LPFKggHl7oCEa8cktFyyIO": {
+        "cost_usd": 0.11972967,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-gMvB8STt9Rn1tqZYB7D71R": {
+        "cost_usd": 0.10900421,
+        "description": "muat-zoo1-s1r-independent-review"
+      }
+    },
+    "s1r_external_verifier_settled_usd": 0.342239,
+    "s1r_remaining_headroom_usd": 1.481204,
+    "s1r_worst_case_committed_usd": 1.018796
+  },
+  "cold_fresh_unique_models_trained": 26,
+  "cold_sec_per_unique_model": 32.090719,
+  "manifest_sha256_verified": "8620077339810bd3d9f349dbc4409c5aa7d63f4a3c4a595d564085e458cecc03",
+  "modal_app_id": "ap-yjLrZgwR1XJQRP8voG246X",
+  "per_architecture_qc": {
+    "s1_gru_35k": {
+      "block_id": "S1R_dev_val_s1_gru_35k_blk00",
+      "by_role": {
+        "block_axes_cal": {
+          "scheduled_slots": 9,
+          "untouched_d_eval_dev_qualified_slots": 6,
+          "xqc_js_le_0p035_slots": 9,
+          "xqc_qualified_slots": 6
+        },
+        "block_oneshot_05_05": {
+          "scheduled_slots": 2,
+          "untouched_d_eval_dev_qualified_slots": 2,
+          "xqc_js_le_0p035_slots": 2,
+          "xqc_qualified_slots": 2
+        },
+        "block_source": {
+          "scheduled_slots": 4,
+          "untouched_d_eval_dev_qualified_slots": 0,
+          "xqc_js_le_0p035_slots": 4,
+          "xqc_qualified_slots": 0
+        }
+      },
+      "min_required_slots_out_of_15": 13,
+      "min_required_unique_weights_out_of_13": 12,
+      "scheduled_slots": 15,
+      "unique_weights": 13,
+      "untouched_d_eval_dev_qualified_slots": 8,
+      "untouched_d_eval_dev_qualified_unique_weights": 8,
+      "untouched_d_eval_dev_slot_qualification_rate": 0.533333,
+      "untouched_d_eval_dev_unique_weight_qualification_rate": 0.615385,
+      "xqc_qualified_slots": 8,
+      "xqc_qualified_unique_weights": 8,
+      "xqc_slot_qualification_rate": 0.533333,
+      "xqc_unique_weight_qualification_rate": 0.615385
+    },
+    "s1_tf_34k": {
+      "block_id": "S1R_dev_val_s1_tf_34k_blk00",
+      "by_role": {
+        "block_axes_cal": {
+          "scheduled_slots": 9,
+          "untouched_d_eval_dev_qualified_slots": 7,
+          "xqc_js_le_0p035_slots": 9,
+          "xqc_qualified_slots": 7
+        },
+        "block_oneshot_05_05": {
+          "scheduled_slots": 2,
+          "untouched_d_eval_dev_qualified_slots": 2,
+          "xqc_js_le_0p035_slots": 2,
+          "xqc_qualified_slots": 2
+        },
+        "block_source": {
+          "scheduled_slots": 4,
+          "untouched_d_eval_dev_qualified_slots": 4,
+          "xqc_js_le_0p035_slots": 4,
+          "xqc_qualified_slots": 4
+        }
+      },
+      "min_required_slots_out_of_15": 13,
+      "min_required_unique_weights_out_of_13": 12,
+      "scheduled_slots": 15,
+      "unique_weights": 13,
+      "untouched_d_eval_dev_qualified_slots": 13,
+      "untouched_d_eval_dev_qualified_unique_weights": 11,
+      "untouched_d_eval_dev_slot_qualification_rate": 0.866667,
+      "untouched_d_eval_dev_unique_weight_qualification_rate": 0.846154,
+      "xqc_qualified_slots": 13,
+      "xqc_qualified_unique_weights": 11,
+      "xqc_slot_qualification_rate": 0.866667,
+      "xqc_unique_weight_qualification_rate": 0.846154
+    }
+  },
+  "projected_remaining_s1r_train_plus_eval_usd": 3.098229,
+  "rung_id": "S1R",
+  "runner_sha256_verified": "520549f86340f86b0ba78579d3806227007c5b1220f255817b4ad8042c9e7688",
+  "same_sign_byte_identical_source_pairs": 4,
+  "schema_version": "muat_zoo1_s1r_sentinel_receipt_v1",
+  "selected_recipe_id": "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw",
+  "sentinel_blocks": [
+    "S1R_dev_val_s1_gru_35k_blk00",
+    "S1R_dev_val_s1_tf_34k_blk00"
+  ],
+  "sentinel_cost_screen_passed": false,
+  "sentinel_qualification_rate": 0.7,
+  "sentinel_qualified_slots": 21,
+  "sentinel_total_slots": 30,
+  "stage_a_receipt_sha256_verified": "eaf939992f3678877fa63f2d595d47deaf446a635318324df9483f3dc78afd30",
+  "summed_gpu_elapsed_sec": 834.3587
+}
