@@ -113,6 +113,42 @@
       "worker_elapsed_secs": [
         36.84
       ]
+    },
+    {
+      "app_id": "ap-PaFq8ERmFfxbKfazdsWXqn",
+      "completed_unix": 1796930203.738,
+      "entry_id": "S1R_stage_a_teacher_factorial_3xL4_e574e2eebd",
+      "metered_upper_usd": 0.331581,
+      "n_workers": 3,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.54625,
+      "rung_id": "S1R",
+      "stage": "stage_a_teacher_factorial_3xL4",
+      "started_unix": 1796929817.119,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 540,
+      "worker_elapsed_secs": [
+        311.9609,
+        299.1316,
+        336.9011
+      ]
+    },
+    {
+      "app_id": "ap-Uwvm82XgfclrRq4HNBRHfp",
+      "completed_unix": 1796930801.961,
+      "entry_id": "S1R_build_manifest_cpu_smoke_cbeea17806",
+      "metered_upper_usd": 0.003591,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "build_manifest_cpu_smoke",
+      "started_unix": 1796930755.044,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        34.6457
+      ]
     }
   ],
   "hard_combined_c1e_plus_s_cap_usd": 18.0,

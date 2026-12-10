@@ -84,7 +84,7 @@ S1R_BUILD_SMOKE_CPU_TIMEOUT_SEC = 240
 S1R_MINI_SMOKE_L4_TIMEOUT_SEC = 240
 S1R_STAGE_A_N_WORKERS = 3
 S1R_STAGE_A_L4_TIMEOUT_SEC = 540
-S1R_SHARD_L4_TIMEOUT_SEC = 450
+S1R_SHARD_L4_TIMEOUT_SEC = 780
 S1R_EVAL_L4_TIMEOUT_SEC = 540
 S1R_PREFLIGHT_L4_TIMEOUT_SEC = 480
 S1R_DUMMY_CPU_TIMEOUT_SEC = 180
@@ -161,6 +161,7 @@ KNOWN_PRIOR_S1_AND_WAVE8_EXTERNAL_APPS: frozenset[str] = frozenset(
 KNOWN_EXTERNAL_S1R_REVIEW_APPS: frozenset[str] = frozenset(
     {
         "ap-LPFKggHl7oCEa8cktFyyIO",
+        "ap-7lHodJH5BxR0anVEJJvuUw",
     }
 )
 
@@ -774,9 +775,326 @@ def _compute_s1r_stage_a_execution_binding(
     }
 
 
+def _summarize_stage_a_recipe_runs(
+    subjects_list: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Recompute Stage-A recipe summary from raw per-subject JS/top-1/KL/fact/nuisance metrics."""
+    if not isinstance(subjects_list, list) or len(subjects_list) != 4:
+        got_desc = (
+            len(subjects_list) if isinstance(subjects_list, list) else type(subjects_list)
+        )
+        raise S1RGuardError(f"Expected 4 paired Stage-A subjects, got {got_desc}")
+    h_list: list[dict[str, Any]] = []
+    q_list: list[dict[str, Any]] = []
+    for s in subjects_list:
+        h = s.get("fresh_lineage_holdout_720_w5_complement_keys")
+        q = s.get("historical_s1_xqc_540_benchmark_keys")
+        if not isinstance(h, dict) or not isinstance(q, dict):
+            raise S1RGuardError("Missing subject holdout_720 or historical_xqc block!")
+        recomp_hq = bool(
+            float(h["qc_js_divergence"]) <= 0.035
+            and float(h["qc_present_fact_top1_agreement"]) >= 0.90
+        )
+        recomp_qq = bool(
+            float(q["qc_js_divergence"]) <= 0.035
+            and float(q["qc_present_fact_top1_agreement"]) >= 0.90
+        )
+        if bool(h.get("qualified")) != recomp_hq or bool(q.get("qualified")) != recomp_qq:
+            raise S1RGuardError(
+                "Subject qualified boolean does not match raw JS<=0.035 & present_top1>=0.90!"
+            )
+        h_list.append(h)
+        q_list.append(q)
+
+    tf_flips = [
+        float(
+            s["fresh_lineage_holdout_720_w5_complement_keys"][
+                "nuisance_x6_plus_minus_8"
+            ]["fact_3way_234_flip_rate"]
+        )
+        for s in subjects_list
+        if s["arch_id"] == "s1_tf_34k"
+    ]
+    gru_flips = [
+        float(
+            s["fresh_lineage_holdout_720_w5_complement_keys"][
+                "nuisance_x6_plus_minus_8"
+            ]["fact_3way_234_flip_rate"]
+        )
+        for s in subjects_list
+        if s["arch_id"] == "s1_gru_35k"
+    ]
+    if len(tf_flips) != 2 or len(gru_flips) != 2:
+        raise S1RGuardError("Expected 2 s1_tf_34k and 2 s1_gru_35k Stage-A subjects!")
+    return {
+        "n_paired_subjects": len(subjects_list),
+        "holdout_720_qualified_count": sum(1 for h in h_list if bool(h["qualified"])),
+        "historical_xqc_540_qualified_count": sum(
+            1 for q in q_list if bool(q["qualified"])
+        ),
+        "mean_holdout_720_js_divergence": round(
+            sum(float(h["qc_js_divergence"]) for h in h_list) / len(h_list), 6
+        ),
+        "mean_holdout_720_present_top1": round(
+            sum(float(h["qc_present_fact_top1_agreement"]) for h in h_list)
+            / len(h_list),
+            6,
+        ),
+        "mean_holdout_720_forward_kl_nats": round(
+            sum(float(h["kl_and_group_chain"]["full_forward_kl_nats"]) for h in h_list)
+            / len(h_list),
+            6,
+        ),
+        "min_ordinary_fact_3way_234_acc": round(
+            min(
+                float(h["ordinary_fact_d_pres_nonsib"]["fact_3way_234_top1_accuracy"])
+                for h in h_list
+            ),
+            6,
+        ),
+        "min_d_sib_source_style_acc": round(
+            min(
+                float(h["sibling_style_d_sib"]["source_style_top1_accuracy"])
+                for h in h_list
+            ),
+            6,
+        ),
+        "tf_mean_nuisance_fact234_flip_rate": round(
+            sum(tf_flips) / len(tf_flips), 6
+        ),
+        "gru_mean_nuisance_fact234_flip_rate": round(
+            sum(gru_flips) / len(gru_flips), 6
+        ),
+        "max_arch_mean_nuisance_fact234_flip_rate": round(
+            max(sum(tf_flips) / len(tf_flips), sum(gru_flips) / len(gru_flips)),
+            6,
+        ),
+        "mean_train_wall_sec_per_subject": round(
+            sum(float(s["training_execution"]["train_wall_sec"]) for s in subjects_list)
+            / len(subjects_list),
+            4,
+        ),
+    }
+
+
+def _select_s1r_stage_a_winning_recipe_pure(
+    recipe_summaries: Mapping[str, Mapping[str, Any]],
+    candidate_recipes: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Pure-stdlib Stage-A deterministic winning-recipe selector (`0` local torch imports)."""
+
+    def _passes_stage_a_gate(r_id: str) -> bool:
+        rec = candidate_recipes[r_id]
+        if not bool(rec["eligible_for_promotion"]):
+            return False
+        s = recipe_summaries[r_id]
+        return bool(
+            int(s["holdout_720_qualified_count"]) == 4
+            and float(s["min_ordinary_fact_3way_234_acc"]) >= 0.92
+            and float(s["min_d_sib_source_style_acc"]) >= 0.95
+            and float(s["max_arch_mean_nuisance_fact234_flip_rate"]) <= 0.08
+        )
+
+    raw_1x_ids = [
+        "A0_exact_s1_b512_3060fam_wd1e4",
+        "A2_coverage_b512_6658fam_wd1e4",
+        "A3_wd_b512_6658fam_wd1e2",
+        "A4_context_resample_b512_6658fam_wd1e2",
+        "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
+        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+    ]
+    passing_raw_1x = [r for r in raw_1x_ids if _passes_stage_a_gate(r)]
+    if passing_raw_1x:
+        chosen = min(
+            passing_raw_1x,
+            key=lambda r: float(recipe_summaries[r]["mean_holdout_720_forward_kl_nats"]),
+        )
+        return {
+            "stage_a_passed": True,
+            "selected_recipe_id": chosen,
+            "selected_tier": "TIER1_RAW_CATEGORICAL_1X_EXPOSURE",
+            "promotion_scope_label": str(candidate_recipes[chosen]["promotion_scope_label"]),
+            "passing_raw_1x_candidates": passing_raw_1x,
+        }
+
+    r_2x = "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+    if _passes_stage_a_gate(r_2x):
+        return {
+            "stage_a_passed": True,
+            "selected_recipe_id": r_2x,
+            "selected_tier": "TIER1B_RAW_CATEGORICAL_2X_EXPOSURE",
+            "promotion_scope_label": str(candidate_recipes[r_2x]["promotion_scope_label"]),
+            "passing_raw_1x_candidates": [],
+        }
+
+    r_struct = "A7_structured_cyclic_residue_b512_6658fam_wd1e2"
+    r_scram = "A8_scrambled_token_groups_b512_6658fam_wd1e2"
+    scram_s = recipe_summaries[r_scram]
+    scram_would_pass = bool(
+        int(scram_s["holdout_720_qualified_count"]) == 4
+        and float(scram_s["min_ordinary_fact_3way_234_acc"]) >= 0.92
+        and float(scram_s["min_d_sib_source_style_acc"]) >= 0.95
+        and float(scram_s["max_arch_mean_nuisance_fact234_flip_rate"]) <= 0.08
+    )
+    if _passes_stage_a_gate(r_struct) and not scram_would_pass:
+        return {
+            "stage_a_passed": True,
+            "selected_recipe_id": r_struct,
+            "selected_tier": "TIER2_STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_SUBSPACE",
+            "promotion_scope_label": str(
+                candidate_recipes[r_struct]["promotion_scope_label"]
+            ),
+            "scrambled_falsifier_passed": scram_would_pass,
+        }
+
+    return {
+        "stage_a_passed": False,
+        "selected_recipe_id": None,
+        "selected_tier": "HOLD_NO_ELIGIBLE_TEACHER_RECIPE_QUALIFIED",
+        "promotion_scope_label": "NONE_STAGE_A_HELD",
+        "scrambled_falsifier_passed": scram_would_pass,
+    }
+
+
+def _replay_and_verify_complete_stage_a_subject_rows_and_selector(
+    rec: Mapping[str, Any],
+    manifest: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Verify all `48` `v1` subject rows + `8` `v2` rows and replay the Stage-A selector."""
+    cand_map = manifest["candidate_stage_a_recipes"]
+    exp_specs = manifest["stage_a_paired_dev_subjects"]
+    det = rec.get("detailed_recipe_runs")
+    if not isinstance(det, dict) or set(det.keys()) != set(cand_map.keys()):
+        raise S1RGuardError(
+            "Stage-A receipt missing complete 12-recipe detailed_recipe_runs!"
+        )
+    recomputed_summaries: dict[str, dict[str, Any]] = {}
+    n_v1_rows = 0
+    for r_id, c_rec in cand_map.items():
+        r_block = det.get(r_id)
+        if not isinstance(r_block, dict):
+            raise S1RGuardError(f"Malformed detailed_recipe_runs[{r_id!r}]!")
+        subs = r_block.get("subjects")
+        if not isinstance(subs, list) or len(subs) != len(exp_specs):
+            raise S1RGuardError(
+                f"Recipe {r_id!r} has {len(subs) if isinstance(subs, list) else 'non-list'} "
+                f"subjects; expected {len(exp_specs)}!"
+            )
+        for s_row, sp in zip(subs, exp_specs, strict=True):
+            if (
+                s_row.get("stage_a_subject_id") != sp["stage_a_subject_id"]
+                or s_row.get("arch_id") != sp["arch_id"]
+                or s_row.get("role") != sp["role"]
+                or int(s_row.get("lineage_seed", -1)) != int(sp["lineage_seed"])
+            ):
+                raise S1RGuardError(
+                    f"Subject metadata mismatch in {r_id!r}: {s_row.get('stage_a_subject_id')}"
+                )
+            tr_ex = s_row.get("training_execution", {})
+            if (
+                not isinstance(tr_ex, dict)
+                or bool(tr_ex.get("dry_run_iterator_only", True))
+                or int(tr_ex.get("total_updates_executed", -1))
+                != int(c_rec["total_updates"])
+                or int(tr_ex.get("total_examples_executed", -1))
+                != int(c_rec["total_examples"])
+                or int(tr_ex.get("total_tokens_executed", -1))
+                != int(c_rec["total_tokens"])
+            ):
+                raise S1RGuardError(
+                    f"Subject training_execution mismatch in {r_id!r}/{sp['stage_a_subject_id']}!"
+                )
+            n_v1_rows += 1
+        try:
+            recomputed_summaries[r_id] = _summarize_stage_a_recipe_runs(subs)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise S1RGuardError(
+                f"Incomplete subject metrics in {r_id!r}: {exc}"
+            ) from exc
+
+    if n_v1_rows != 48:
+        raise S1RGuardError(f"Expected 48 v1 Stage-A subject rows, got {n_v1_rows}!")
+    if rec.get("recipe_summaries_on_holdout_720_and_historical_xqc") != recomputed_summaries:
+        raise S1RGuardError(
+            "Stage-A recipe_summaries_on_holdout_720_and_historical_xqc != recomputed 48-row summaries!"
+        )
+
+    expected_v2_keys = {
+        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+        "A7_structured_cyclic_residue_b512_6658fam_wd1e2",
+    }
+    det_v2 = rec.get("detailed_v2_within_universe_runs")
+    if not isinstance(det_v2, dict) or set(det_v2.keys()) != expected_v2_keys:
+        raise S1RGuardError(
+            "Stage-A receipt missing complete 2-recipe detailed_v2_within_universe_runs!"
+        )
+    recomputed_v2_summaries: dict[str, dict[str, Any]] = {}
+    n_v2_rows = 0
+    for r_v2 in sorted(expected_v2_keys):
+        s_list = det_v2.get(r_v2)
+        if not isinstance(s_list, list) or len(s_list) != len(exp_specs):
+            raise S1RGuardError(f"Malformed v2 subject list for {r_v2!r}!")
+        q_v2_cnt = 0
+        js_v2_vals: list[float] = []
+        f3_v2_vals: list[float] = []
+        for s_row, sp in zip(s_list, exp_specs, strict=True):
+            if (
+                s_row.get("stage_a_subject_id") != sp["stage_a_subject_id"]
+                or s_row.get("arch_id") != sp["arch_id"]
+                or int(s_row.get("lineage_seed_v2", -1))
+                != int(sp["lineage_seed"]) + 10000
+            ):
+                raise S1RGuardError(f"v2 subject metadata mismatch in {r_v2!r}!")
+            dv2 = s_row.get("within_v2_shifted_universe_holdout_720")
+            if not isinstance(dv2, dict):
+                raise S1RGuardError(f"Missing v2 holdout metrics in {r_v2!r}!")
+            recomp_q = bool(
+                float(dv2["qc_js_divergence"]) <= 0.035
+                and float(dv2["qc_present_fact_top1_agreement"]) >= 0.90
+            )
+            if bool(dv2.get("qualified")) != recomp_q:
+                raise S1RGuardError(f"v2 qualified boolean mismatch in {r_v2!r}!")
+            if recomp_q:
+                q_v2_cnt += 1
+            js_v2_vals.append(float(dv2["qc_js_divergence"]))
+            f3_v2_vals.append(
+                float(
+                    dv2["ordinary_fact_d_pres_nonsib"]["fact_3way_234_top1_accuracy"]
+                )
+            )
+            n_v2_rows += 1
+        recomputed_v2_summaries[r_v2] = {
+            "replication_scope": "WITHIN_V2_SHIFTED_UNIVERSE_HELDOUT_FAMILY_REPLICATION",
+            "n_v2_subjects": len(s_list),
+            "v2_within_universe_qualified_count": q_v2_cnt,
+            "mean_v2_js_divergence": round(sum(js_v2_vals) / len(js_v2_vals), 6),
+            "min_v2_ordinary_fact_3way_234_acc": round(min(f3_v2_vals), 6),
+        }
+    if n_v2_rows != 8:
+        raise S1RGuardError(f"Expected 8 v2 replication subject rows, got {n_v2_rows}!")
+    if (
+        rec.get("v2_shifted24_within_universe_replication_summaries")
+        != recomputed_v2_summaries
+    ):
+        raise S1RGuardError(
+            "Stage-A v2_shifted24_within_universe_replication_summaries != recomputed 8-row summaries!"
+        )
+
+    replayed_sel = _select_s1r_stage_a_winning_recipe_pure(
+        recomputed_summaries, cand_map
+    )
+    if rec.get("winning_recipe_selection") != replayed_sel:
+        raise S1RGuardError(
+            f"Stage-A winning_recipe_selection {rec.get('winning_recipe_selection')} != "
+            f"replayed 48-row selector {replayed_sel}!"
+        )
+    return replayed_sel
+
+
 def _check_existing_stage_a_receipt_before_reserve(
     stage_a_path: Path,
     expected_binding: Mapping[str, Any],
+    manifest: Mapping[str, Any],
 ) -> dict[str, Any] | None:
     """Return verified existing Stage-A PASS or fail closed on HOLD/mismatch BEFORE reserving compute!"""
     if not stage_a_path.exists():
@@ -808,10 +1126,12 @@ def _check_existing_stage_a_receipt_before_reserve(
             "Existing Stage-A receipt on disk does not match current manifest/runner/module "
             "binding; refusing overwrite or new compute reservation!"
         )
-    sel = rec.get("winning_recipe_selection", {})
-    if not isinstance(sel, dict) or not bool(sel.get("stage_a_passed", False)):
+    replayed_sel = _replay_and_verify_complete_stage_a_subject_rows_and_selector(
+        rec, manifest
+    )
+    if not bool(replayed_sel.get("stage_a_passed", False)):
         raise S1RGuardError(
-            f"Existing verified Stage-A receipt is on HOLD ({sel}); refusing retry, "
+            f"Existing verified Stage-A receipt is on HOLD ({replayed_sel}); refusing retry, "
             "overwrite, or new compute reservation!"
         )
     return {
@@ -825,7 +1145,7 @@ def _validate_s1r_stage_a_receipt(
     manifest: dict[str, Any],
     repo_root: Path | None = None,
 ) -> tuple[dict[str, Any], str, dict[str, Any]]:
-    """Fail-closed validation of `zoo1_s1r_stage_a_teacher_dev_receipt.json` before cohort steps."""
+    """Fail-closed validation + 48-subject selector replay of Stage-A receipt before cohort steps."""
     man_sha = _recompute_canonical_s1r_manifest_sha256_pure(manifest)
     if not stage_a_path.exists():
         raise S1RGuardError(
@@ -853,10 +1173,12 @@ def _validate_s1r_stage_a_receipt(
             raise S1RGuardError(
                 "Scientific module digests changed since Stage-A receipt!"
             )
-    sel = rec.get("winning_recipe_selection", {})
-    if not isinstance(sel, dict) or not bool(sel.get("stage_a_passed", False)):
-        raise S1RGuardError(f"Stage-A teacher selection did NOT pass: {sel}")
-    sel_id = str(sel.get("selected_recipe_id", "")).strip()
+    replayed_sel = _replay_and_verify_complete_stage_a_subject_rows_and_selector(
+        rec, manifest
+    )
+    if not bool(replayed_sel.get("stage_a_passed", False)):
+        raise S1RGuardError(f"Stage-A teacher selection did NOT pass: {replayed_sel}")
+    sel_id = str(replayed_sel.get("selected_recipe_id", "")).strip()
     cand_map = manifest["candidate_stage_a_recipes"]
     if sel_id not in cand_map or not bool(cand_map[sel_id]["eligible_for_promotion"]):
         raise S1RGuardError(f"Ineligible or unknown Stage-A selected_recipe_id={sel_id!r}!")
@@ -1302,85 +1624,6 @@ def _verify_s1r_pre_claim_public_pins(
     return manifest, pools, aad_str, act_mods
 
 
-def _select_s1r_stage_a_winning_recipe_pure(
-    recipe_summaries: Mapping[str, Mapping[str, Any]],
-    candidate_recipes: Mapping[str, Mapping[str, Any]],
-) -> dict[str, Any]:
-    """Pure-stdlib Stage-A deterministic winning-recipe selector (`0` local torch imports)."""
-
-    def _passes_stage_a_gate(r_id: str) -> bool:
-        rec = candidate_recipes[r_id]
-        if not bool(rec["eligible_for_promotion"]):
-            return False
-        s = recipe_summaries[r_id]
-        return bool(
-            int(s["holdout_720_qualified_count"]) == 4
-            and float(s["min_ordinary_fact_3way_234_acc"]) >= 0.92
-            and float(s["min_d_sib_source_style_acc"]) >= 0.95
-            and float(s["max_arch_mean_nuisance_fact234_flip_rate"]) <= 0.08
-        )
-
-    raw_1x_ids = [
-        "A0_exact_s1_b512_3060fam_wd1e4",
-        "A2_coverage_b512_6658fam_wd1e4",
-        "A3_wd_b512_6658fam_wd1e2",
-        "A4_context_resample_b512_6658fam_wd1e2",
-        "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
-        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
-    ]
-    passing_raw_1x = [r for r in raw_1x_ids if _passes_stage_a_gate(r)]
-    if passing_raw_1x:
-        chosen = min(
-            passing_raw_1x,
-            key=lambda r: float(recipe_summaries[r]["mean_holdout_720_forward_kl_nats"]),
-        )
-        return {
-            "stage_a_passed": True,
-            "selected_recipe_id": chosen,
-            "selected_tier": "TIER1_RAW_CATEGORICAL_1X_EXPOSURE",
-            "promotion_scope_label": str(candidate_recipes[chosen]["promotion_scope_label"]),
-            "passing_raw_1x_candidates": passing_raw_1x,
-        }
-
-    r_2x = "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
-    if _passes_stage_a_gate(r_2x):
-        return {
-            "stage_a_passed": True,
-            "selected_recipe_id": r_2x,
-            "selected_tier": "TIER1B_RAW_CATEGORICAL_2X_EXPOSURE",
-            "promotion_scope_label": str(candidate_recipes[r_2x]["promotion_scope_label"]),
-            "passing_raw_1x_candidates": [],
-        }
-
-    r_struct = "A7_structured_cyclic_residue_b512_6658fam_wd1e2"
-    r_scram = "A8_scrambled_token_groups_b512_6658fam_wd1e2"
-    scram_s = recipe_summaries[r_scram]
-    scram_would_pass = bool(
-        int(scram_s["holdout_720_qualified_count"]) == 4
-        and float(scram_s["min_ordinary_fact_3way_234_acc"]) >= 0.92
-        and float(scram_s["min_d_sib_source_style_acc"]) >= 0.95
-        and float(scram_s["max_arch_mean_nuisance_fact234_flip_rate"]) <= 0.08
-    )
-    if _passes_stage_a_gate(r_struct) and not scram_would_pass:
-        return {
-            "stage_a_passed": True,
-            "selected_recipe_id": r_struct,
-            "selected_tier": "TIER2_STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_SUBSPACE",
-            "promotion_scope_label": str(
-                candidate_recipes[r_struct]["promotion_scope_label"]
-            ),
-            "scrambled_falsifier_passed": scram_would_pass,
-        }
-
-    return {
-        "stage_a_passed": False,
-        "selected_recipe_id": None,
-        "selected_tier": "HOLD_NO_ELIGIBLE_TEACHER_RECIPE_QUALIFIED",
-        "promotion_scope_label": "NONE_STAGE_A_HELD",
-        "scrambled_falsifier_passed": scram_would_pass,
-    }
-
-
 @app.function(cpu=2.0, memory=4096, timeout=S1R_BUILD_SMOKE_CPU_TIMEOUT_SEC)
 def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
     """Run scoped Ruff, AST & timeout checks, 136/136 v1 + v2 disjointness, F_3 & contract smoke."""
@@ -1718,15 +1961,27 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
     assert missing_ledger_caught
 
     # Verify Stage-A pre-reservation PASS recovery / HOLD fail-closed / binding-mismatch fail-closed
-    # AND cold-sentinel 12/13 & 13/15 integer threshold enforcement (11/13 rejected!)
+    # AND rejection of synthetic PASS with missing 48+8 subject rows (Astra pre-sentinel check!),
+    # plus cold-sentinel 12/13 & 13/15 integer threshold enforcement (11/13 rejected!)
+    from model_zoo.dataset_generation.zoo1_s_c1e_transport import (
+        canonical_c5_family_keys_from_seqs,
+    )
+
     repo_r = Path("/repo")
     cur_runner_sha = _sha256_bytes(runner_p.read_bytes())
     sa_bind = _compute_s1r_stage_a_execution_binding(repo_r, manifest, cur_runner_sha)
+    committed_sa_p = m6_repo / "zoo1_s1r_stage_a_teacher_dev_receipt.json"
+    stage_a_companion_audit: dict[str, Any] | None = None
+
     with tempfile.TemporaryDirectory() as gtmp:
         gp = Path(gtmp)
         sa_f = gp / "sa.json"
-        assert _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind) is None
-        sa_pass_obj = {
+        assert (
+            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind, manifest)
+            is None
+        )
+        # 1. Row-less synthetic PASS MUST be rejected by BOTH helpers!
+        sa_rowless_obj = {
             "schema_version": "muat_zoo1_s1r_stage_a_teacher_dev_receipt_v1",
             "manifest_sha256_verified": sa_bind["manifest_sha256"],
             "runner_sha256_verified": sa_bind["runner_sha256"],
@@ -1739,29 +1994,286 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
             ],
             "winning_recipe_selection": s1_sel,
         }
-        sa_f.write_text(json.dumps(sa_pass_obj), encoding="utf-8")
-        rec_hit = _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind)
+        sa_f.write_text(json.dumps(sa_rowless_obj), encoding="utf-8")
+        rowless_rejected = 0
+        for r_fn in (
+            lambda: _check_existing_stage_a_receipt_before_reserve(
+                sa_f, sa_bind, manifest
+            ),
+            lambda: _validate_s1r_stage_a_receipt(sa_f, manifest, repo_root=repo_r),
+        ):
+            try:
+                r_fn()
+                raise RuntimeError("Row-less synthetic PASS receipt was not rejected!")
+            except S1RGuardError:
+                rowless_rejected += 1
+        assert rowless_rejected == 2
+
+        # 2. Verify committed immutable Stage-A receipt (48 v1 + 8 v2 rows) if present!
+        assert committed_sa_p.exists(), f"Expected committed Stage-A receipt at {committed_sa_p}"
+        ver_sa_rec, ver_sa_sha, ver_sel_rec = _validate_s1r_stage_a_receipt(
+            committed_sa_p, manifest, repo_root=repo_r
+        )
+        assert (
+            ver_sel_rec["recipe_id"] == "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+        )
+
+        # Clone real 48+8-row receipt with current runner binding to test PASS recovery, HOLD rejection, and tampered-row rejection!
+        sa_valid_clone = {
+            **ver_sa_rec,
+            "runner_sha256_verified": sa_bind["runner_sha256"],
+            "stage_a_execution_binding_sha256": sa_bind[
+                "stage_a_execution_binding_sha256"
+            ],
+        }
+        sa_f.write_text(json.dumps(sa_valid_clone), encoding="utf-8")
+        rec_hit = _check_existing_stage_a_receipt_before_reserve(
+            sa_f, sa_bind, manifest
+        )
         assert rec_hit is not None
 
-        # HOLD receipt must raise S1RGuardError before reservation
-        sa_hold_obj = {**sa_pass_obj, "winning_recipe_selection": s3_sel}
-        sa_f.write_text(json.dumps(sa_hold_obj), encoding="utf-8")
+        # Tampering with a single subject's raw JS divergence to break qualification MUST be rejected!
+        sa_tampered_row = json.loads(json.dumps(sa_valid_clone))
+        sa_tampered_row["detailed_recipe_runs"][
+            "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+        ]["subjects"][0]["fresh_lineage_holdout_720_w5_complement_keys"][
+            "qc_js_divergence"
+        ] = 0.095
+        sa_f.write_text(json.dumps(sa_tampered_row), encoding="utf-8")
+        tampered_row_caught = False
+        try:
+            _validate_s1r_stage_a_receipt(sa_f, manifest, repo_root=repo_r)
+        except S1RGuardError:
+            tampered_row_caught = True
+        assert tampered_row_caught
+
+        # Genuine 48-row HOLD receipt (where A6 also failed raw JS) MUST fail closed before reservation!
+        sa_genuine_hold = json.loads(json.dumps(sa_valid_clone))
+        for subj_h in sa_genuine_hold["detailed_recipe_runs"][
+            "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+        ]["subjects"]:
+            h_blk = subj_h["fresh_lineage_holdout_720_w5_complement_keys"]
+            h_blk["qc_js_divergence"] = 0.080
+            h_blk["qualified"] = False
+        sa_genuine_hold["recipe_summaries_on_holdout_720_and_historical_xqc"][
+            "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+        ] = _summarize_stage_a_recipe_runs(
+            sa_genuine_hold["detailed_recipe_runs"][
+                "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+            ]["subjects"]
+        )
+        sa_genuine_hold["winning_recipe_selection"] = (
+            _select_s1r_stage_a_winning_recipe_pure(
+                sa_genuine_hold["recipe_summaries_on_holdout_720_and_historical_xqc"],
+                manifest["candidate_stage_a_recipes"],
+            )
+        )
+        assert not sa_genuine_hold["winning_recipe_selection"]["stage_a_passed"]
+        sa_f.write_text(json.dumps(sa_genuine_hold), encoding="utf-8")
         hold_caught = False
         try:
-            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind)
+            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind, manifest)
         except S1RGuardError:
             hold_caught = True
         assert hold_caught
 
         # Mismatched runner SHA must raise S1RGuardError before reservation
-        sa_bad_bind = {**sa_pass_obj, "runner_sha256_verified": "0" * 64}
+        sa_bad_bind = {**sa_valid_clone, "runner_sha256_verified": "0" * 64}
         sa_f.write_text(json.dumps(sa_bad_bind), encoding="utf-8")
         mismatch_caught = False
         try:
-            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind)
+            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind, manifest)
         except S1RGuardError:
             mismatch_caught = True
         assert mismatch_caught
+
+        # Build deterministic companion audit (48 v1 rows + 8 v2 rows + shifted-nuisance pool membership labels!)
+        u3060_kset = canonical_c5_family_keys_from_seqs(pools["U_train_3060_seqs"])
+        u6658_kset = canonical_c5_family_keys_from_seqs(pools["U_train_6658_seqs"])
+        uv2_kset = canonical_c5_family_keys_from_seqs(v2_pools["U_train_v2_6658_seqs"])
+
+        def _count_in_pool(
+            arr_np: Any, kset: set[tuple[int, int, int, int]]
+        ) -> tuple[int, int]:
+            tot = int(arr_np.shape[0])
+            in_cnt = sum(
+                1
+                for r in arr_np
+                if (int(r[4]), int(r[5]) & ~1, int(r[6]), int(r[7])) in kset
+            )
+            return in_cnt, tot
+
+        sa_in_3060, sa_tot = _count_in_pool(
+            pools["nuisance_stage_a_shift_seqs"], u3060_kset
+        )
+        sa_in_6658, _ = _count_in_pool(
+            pools["nuisance_stage_a_shift_seqs"], u6658_kset
+        )
+        xqc_in_3060, xqc_tot = _count_in_pool(
+            pools["nuisance_xqc_76_shift_seqs"], u3060_kset
+        )
+        xqc_in_6658, _ = _count_in_pool(
+            pools["nuisance_xqc_76_shift_seqs"], u6658_kset
+        )
+        v2_in_train, v2_tot = _count_in_pool(
+            v2_pools["nuisance_v2_shift_seqs"], uv2_kset
+        )
+        assert sa_in_3060 == 113 and sa_tot == 249 and sa_in_6658 == 249
+        assert xqc_in_3060 == 76 and xqc_tot == 76 and xqc_in_6658 == 76
+        assert v2_in_train == v2_tot
+
+        v1_48_rows: list[dict[str, Any]] = []
+        for r_id, c_rec in manifest["candidate_stage_a_recipes"].items():
+            t_pool = str(c_rec["train_pool"])
+            is_narrow = t_pool == "U_train_3060"
+            in_c = sa_in_3060 if is_narrow else sa_in_6658
+            memb_lbl = (
+                f"PARTIAL_{sa_in_3060}_OF_{sa_tot}_IN_NARROW_U_TRAIN_3060__"
+                f"{sa_tot - sa_in_3060}_UNSEEN_IN_U6658_MINUS_U3060"
+                if is_narrow
+                else f"FULL_{sa_in_6658}_OF_{sa_tot}_IN_EXPANDED_U_TRAIN_6658"
+            )
+            for s_row in ver_sa_rec["detailed_recipe_runs"][r_id]["subjects"]:
+                h_m = s_row["fresh_lineage_holdout_720_w5_complement_keys"]
+                q_m = s_row["historical_s1_xqc_540_benchmark_keys"]
+                tr_m = s_row["training_execution"]
+                v1_48_rows.append(
+                    {
+                        "recipe_id": r_id,
+                        "train_pool": t_pool,
+                        "stage_a_subject_id": s_row["stage_a_subject_id"],
+                        "arch_id": s_row["arch_id"],
+                        "role": s_row["role"],
+                        "u": s_row["u"],
+                        "v": s_row["v"],
+                        "world_strength": s_row["world_strength"],
+                        "lineage_seed": s_row["lineage_seed"],
+                        "total_updates_executed": tr_m["total_updates_executed"],
+                        "total_examples_executed": tr_m["total_examples_executed"],
+                        "total_tokens_executed": tr_m["total_tokens_executed"],
+                        "train_wall_sec": tr_m["train_wall_sec"],
+                        "holdout_720_qualified": h_m["qualified"],
+                        "holdout_720_js_divergence": h_m["qc_js_divergence"],
+                        "holdout_720_present_top1": h_m[
+                            "qc_present_fact_top1_agreement"
+                        ],
+                        "holdout_720_forward_kl_nats": h_m["kl_and_group_chain"][
+                            "full_forward_kl_nats"
+                        ],
+                        "holdout_720_fact_3way_234_acc": h_m[
+                            "ordinary_fact_d_pres_nonsib"
+                        ]["fact_3way_234_top1_accuracy"],
+                        "holdout_720_d_sib_acc": h_m["sibling_style_d_sib"][
+                            "source_style_top1_accuracy"
+                        ],
+                        "holdout_720_nuisance_x6_pm8_fact234_flip_rate": h_m[
+                            "nuisance_x6_plus_minus_8"
+                        ]["fact_3way_234_flip_rate"],
+                        "holdout_720_nuisance_x6_pm8_mean_tv": h_m[
+                            "nuisance_x6_plus_minus_8"
+                        ]["mean_full_tv"],
+                        "holdout_720_nuisance_orig_unseen_fact234_acc": h_m[
+                            "nuisance_x6_plus_minus_8"
+                        ]["orig_3way_fact234_acc"],
+                        "holdout_720_nuisance_shifted_endpoint_fact234_acc": h_m[
+                            "nuisance_x6_plus_minus_8"
+                        ]["shifted_train_key_3way_fact234_acc"],
+                        "holdout_720_nuisance_shifted_in_recipe_train_pool_pairs": in_c,
+                        "holdout_720_nuisance_total_pairs": sa_tot,
+                        "holdout_720_nuisance_shifted_membership_label": memb_lbl,
+                        "xqc_540_qualified": q_m["qualified"],
+                        "xqc_540_js_divergence": q_m["qc_js_divergence"],
+                        "xqc_540_fact_3way_234_acc": q_m[
+                            "ordinary_fact_d_pres_nonsib"
+                        ]["fact_3way_234_top1_accuracy"],
+                        "xqc_540_nuisance_shifted_in_recipe_train_pool_pairs": xqc_tot,
+                        "xqc_540_nuisance_total_pairs": xqc_tot,
+                    }
+                )
+        assert len(v1_48_rows) == 48
+
+        v2_8_rows: list[dict[str, Any]] = []
+        for r_v2 in sorted(
+            ver_sa_rec["detailed_v2_within_universe_runs"].keys()
+        ):
+            for s_row in ver_sa_rec["detailed_v2_within_universe_runs"][r_v2]:
+                dv2 = s_row["within_v2_shifted_universe_holdout_720"]
+                tr_v2 = s_row["training_execution"]
+                v2_8_rows.append(
+                    {
+                        "recipe_id": r_v2,
+                        "replication_scope": s_row["replication_scope"],
+                        "stage_a_subject_id": s_row["stage_a_subject_id"],
+                        "arch_id": s_row["arch_id"],
+                        "lineage_seed_v2": s_row["lineage_seed_v2"],
+                        "total_updates_executed": tr_v2["total_updates_executed"],
+                        "total_examples_executed": tr_v2["total_examples_executed"],
+                        "total_tokens_executed": tr_v2["total_tokens_executed"],
+                        "train_wall_sec": tr_v2["train_wall_sec"],
+                        "v2_holdout_720_qualified": dv2["qualified"],
+                        "v2_holdout_720_js_divergence": dv2["qc_js_divergence"],
+                        "v2_holdout_720_present_top1": dv2[
+                            "qc_present_fact_top1_agreement"
+                        ],
+                        "v2_holdout_720_forward_kl_nats": dv2["kl_and_group_chain"][
+                            "full_forward_kl_nats"
+                        ],
+                        "v2_holdout_720_fact_3way_234_acc": dv2[
+                            "ordinary_fact_d_pres_nonsib"
+                        ]["fact_3way_234_top1_accuracy"],
+                        "v2_holdout_720_d_sib_acc": dv2["sibling_style_d_sib"][
+                            "source_style_top1_accuracy"
+                        ],
+                        "v2_holdout_720_nuisance_x6_pm8_fact234_flip_rate": dv2[
+                            "nuisance_x6_plus_minus_8"
+                        ]["fact_3way_234_flip_rate"],
+                        "v2_holdout_720_nuisance_shifted_in_v2_train_pairs": v2_in_train,
+                        "v2_holdout_720_nuisance_total_pairs": v2_tot,
+                    }
+                )
+        assert len(v2_8_rows) == 8
+
+        stage_a_companion_audit = {
+            "schema_version": "muat_zoo1_s1r_stage_a_companion_audit_v1",
+            "immutable_stage_a_receipt_sha256": ver_sa_sha,
+            "manifest_sha256_verified": manifest["manifest_sha256"],
+            "verified_v1_subject_row_count": len(v1_48_rows),
+            "verified_v2_replication_row_count": len(v2_8_rows),
+            "replayed_winning_recipe_selection": ver_sa_rec[
+                "winning_recipe_selection"
+            ],
+            "nuisance_shifted_endpoint_training_membership_by_pool": {
+                "holdout_720_x6_pm8_total_pairs": sa_tot,
+                "narrow_U_train_3060_recipes_A0_A1": {
+                    "shifted_keys_in_actual_train_pool": sa_in_3060,
+                    "shifted_keys_outside_train_pool_in_U6658_minus_U3060": sa_tot
+                    - sa_in_3060,
+                    "in_train_fraction": round(sa_in_3060 / float(sa_tot), 6),
+                    "membership_label": (
+                        "PARTIAL_113_OF_249_IN_NARROW_U_TRAIN_3060__136_UNSEEN_IN_U6658_MINUS_U3060"
+                    ),
+                },
+                "expanded_U_train_6658_recipes_A2_to_A9": {
+                    "shifted_keys_in_actual_train_pool": sa_in_6658,
+                    "shifted_keys_outside_train_pool": 0,
+                    "in_train_fraction": 1.0,
+                    "membership_label": "FULL_249_OF_249_IN_EXPANDED_U_TRAIN_6658",
+                },
+                "historical_xqc_540_x6_pm8_all_v1_recipes": {
+                    "total_pairs": xqc_tot,
+                    "in_U_train_3060": xqc_in_3060,
+                    "in_U_train_6658": xqc_in_6658,
+                    "in_train_fraction": 1.0,
+                },
+                "v2_shifted24_holdout_720_x6_pm8": {
+                    "total_pairs": v2_tot,
+                    "in_U_train_v2_6658": v2_in_train,
+                    "in_train_fraction": 1.0,
+                },
+            },
+            "v1_48_subject_rows": v1_48_rows,
+            "v2_8_within_universe_replication_rows": v2_8_rows,
+        }
 
         # Sentinel 12/13 & 13/15 integer check: 11/13 unique weights (84.62%) MUST fail!
         sent_f = gp / "sent.json"
@@ -1929,6 +2441,7 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
         ],
         "fp64_logsumexp_tail_200_kl_nats": kl_tail["full_forward_kl_nats"],
         "width_clone_and_dual_gram_checks": clone_checks,
+        "stage_a_companion_audit": stage_a_companion_audit,
         "manifest": manifest,
     }
 
@@ -3034,80 +3547,6 @@ def execute_private_oneshot_s1r_audit_l4(
     )
 
 
-def _summarize_stage_a_recipe_runs(
-    subjects_list: list[dict[str, Any]],
-) -> dict[str, Any]:
-    h_list = [s["fresh_lineage_holdout_720_w5_complement_keys"] for s in subjects_list]
-    q_list = [s["historical_s1_xqc_540_benchmark_keys"] for s in subjects_list]
-    tf_flips = [
-        float(
-            s["fresh_lineage_holdout_720_w5_complement_keys"][
-                "nuisance_x6_plus_minus_8"
-            ]["fact_3way_234_flip_rate"]
-        )
-        for s in subjects_list
-        if s["arch_id"] == "s1_tf_34k"
-    ]
-    gru_flips = [
-        float(
-            s["fresh_lineage_holdout_720_w5_complement_keys"][
-                "nuisance_x6_plus_minus_8"
-            ]["fact_3way_234_flip_rate"]
-        )
-        for s in subjects_list
-        if s["arch_id"] == "s1_gru_35k"
-    ]
-    return {
-        "n_paired_subjects": len(subjects_list),
-        "holdout_720_qualified_count": sum(1 for h in h_list if h["qualified"]),
-        "historical_xqc_540_qualified_count": sum(1 for q in q_list if q["qualified"]),
-        "mean_holdout_720_js_divergence": round(
-            sum(float(h["qc_js_divergence"]) for h in h_list) / len(h_list), 6
-        ),
-        "mean_holdout_720_present_top1": round(
-            sum(float(h["qc_present_fact_top1_agreement"]) for h in h_list) / len(h_list),
-            6,
-        ),
-        "mean_holdout_720_forward_kl_nats": round(
-            sum(float(h["kl_and_group_chain"]["full_forward_kl_nats"]) for h in h_list)
-            / len(h_list),
-            6,
-        ),
-        "min_ordinary_fact_3way_234_acc": round(
-            min(
-                float(h["ordinary_fact_d_pres_nonsib"]["fact_3way_234_top1_accuracy"])
-                for h in h_list
-            ),
-            6,
-        ),
-        "min_d_sib_source_style_acc": round(
-            min(
-                float(h["sibling_style_d_sib"]["source_style_top1_accuracy"])
-                for h in h_list
-            ),
-            6,
-        ),
-        "tf_mean_nuisance_fact234_flip_rate": round(
-            sum(tf_flips) / max(1, len(tf_flips)), 6
-        ),
-        "gru_mean_nuisance_fact234_flip_rate": round(
-            sum(gru_flips) / max(1, len(gru_flips)), 6
-        ),
-        "max_arch_mean_nuisance_fact234_flip_rate": round(
-            max(
-                sum(tf_flips) / max(1, len(tf_flips)),
-                sum(gru_flips) / max(1, len(gru_flips)),
-            ),
-            6,
-        ),
-        "mean_train_wall_sec_per_subject": round(
-            sum(float(s["training_execution"]["train_wall_sec"]) for s in subjects_list)
-            / len(subjects_list),
-            4,
-        ),
-    }
-
-
 @app.local_entrypoint()
 def main(
     mode: str = "build-manifest-and-smoke",
@@ -3172,6 +3611,15 @@ def main(
         manifest_p.write_text(
             json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
+        if cpu_out.get("stage_a_companion_audit") is not None:
+            comp_p = m6_dir / "zoo1_s1r_stage_a_companion_audit.json"
+            comp_p.write_text(
+                json.dumps(
+                    cpu_out["stage_a_companion_audit"], indent=2, sort_keys=True
+                )
+                + "\n",
+                encoding="utf-8",
+            )
 
         gpu_smoke_out: dict[str, Any] | None = None
         if not cpu_only:
@@ -3234,7 +3682,7 @@ def main(
         )
         # Return verified existing PASS or fail closed on HOLD/mismatch BEFORE reserving compute!
         existing_sa = _check_existing_stage_a_receipt_before_reserve(
-            stage_a_p, sa_binding
+            stage_a_p, sa_binding, manifest
         )
         if existing_sa is not None:
             bill_now = compute_effective_s1r_and_global_spend_summary(
