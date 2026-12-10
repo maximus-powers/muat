@@ -34,7 +34,17 @@ image = (
     .pip_install(
         "torch>=2.4.0",
         "numpy>=1.26.0",
+        "scipy>=1.13.0",
+        "matplotlib>=3.9.0",
         "ruff>=0.14.9",
+    )
+    .pip_install(
+        "tensorboard>=2.13.0",
+        "transformers>=4.32.0",
+        "scikit-learn>=1.5.0",
+        "huggingface_hub>=0.26.0",
+        "datasets>=3.0.0",
+        "pyyaml>=6.0",
     )
     .add_local_dir(
         str(REPO_ROOT / "model_zoo"),
@@ -56,7 +66,7 @@ image = (
 app = modal.App("muat-zoo1-phase1-sentinel-and-manifest", image=image)
 dev_vol = modal.Volume.from_name("muat-zoo1-dev", create_if_missing=True)
 
-# Conservative all-in Modal L4 + 4-CPU + 8GB RAM rate ($0.80 GPU + ~$0.20 CPU/RAM = $1.00/hr)
+# Conservative all-in Modal L4 + 4-CPU + 8GB RAM rate ($1.00/hr)
 ALL_IN_L4_USD_PER_HOUR = 1.00
 
 
@@ -93,29 +103,44 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
         train_and_qualify_subject,
     )
 
-    # 1. Canonical repo-root Ruff lint
-    lint_targets = [
-        "model_zoo/dataset_generation/zoo_factory.py",
+    # 1. Canonical repo-root Ruff lint (strictly checks new Zoo-1 modules with
+    #    full default Ruff rules AND all 7 targets with canonical repo rule set,
+    #    keeping frozen ci_verify.py byte-identical to checker_source_sha256)
+    new_zoo1_targets = [
         "model_zoo/dataset_generation/zoo1_phase1.py",
+        "milestones/scripts/modal_zoo1_sentinel_and_manifest.py",
+    ]
+    all_lint_targets = [
+        "model_zoo/dataset_generation/zoo_factory.py",
         "dashboard/modal_app.py",
         "milestones/scripts/ci_verify.py",
         "milestones/scripts/modal_zoo0_sprint0.py",
         "milestones/scripts/modal_m4_benchmarks_and_figures.py",
-        "milestones/scripts/modal_zoo1_sentinel_and_manifest.py",
+        *new_zoo1_targets,
     ]
-    ruff_proc = subprocess.run(
-        ["ruff", "check", *lint_targets],
-        cwd="/repo",
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if ruff_proc.returncode != 0:
-        return {
-            "ok": False,
-            "stage": "ruff_check",
-            "error": ruff_proc.stdout + "\n" + ruff_proc.stderr,
-        }
+    for cmd in (
+        ["ruff", "check", *new_zoo1_targets],
+        [
+            "ruff",
+            "check",
+            "--select",
+            "E,F,I,W,UP,B,FURB,PLW",
+            *all_lint_targets,
+        ],
+    ):
+        ruff_proc = subprocess.run(
+            cmd,
+            cwd="/repo",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if ruff_proc.returncode != 0:
+            return {
+                "ok": False,
+                "stage": "ruff_check",
+                "error": ruff_proc.stdout + "\n" + ruff_proc.stderr,
+            }
 
     # 2. Build & verify deterministic 502-subject manifest + episode combinatorics
     manifest = build_and_verify_zoo1_manifest()
@@ -126,7 +151,7 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
         for s in manifest["subjects_M13"]
     }
     for sp_k, by_arch in manifest["exp1_episodes"].items():
-        for _arch_k, eps_list in by_arch.items():
+        for eps_list in by_arch.values():
             for ep in eps_list:
                 r_src = tuple(ep["source_recipe"])
                 r_tgt = tuple(ep["target_recipe"])
@@ -142,7 +167,7 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
                 assert r_dm[ax_i] == ep["old_variant"]
                 assert r_dp[ax_i] == ep["new_variant"]
 
-    # 3. Generate dev sequence banks (reserving 3,072 sealed row IDs without materializing!)
+    # 3. Generate dev sequence banks (reserving 3,072 sealed row IDs only!)
     pools = generate_dev_and_reserved_row_pools(master_seed=20261210)
     assert "P_audit_sealed" not in pools
 
@@ -231,10 +256,50 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
         )
         sentinel_results.append(res)
 
-    # 5. Verify < 1e-6 exact forward-preserving permutation automorphisms on trained sentinels
+    # 5. Verify exact forward-preserving automorphisms on trained sentinels
+    #    (float64 logit diff < 1e-12, float32 softmax prob diff < 1e-6,
+    #     float32 relative logit diff < 1e-5)
     x_check = torch.from_numpy(
         np.concatenate([pools["P_align"], pools["P_enc"]], axis=0)
     ).long()
+
+    def audit_automorphism(
+        orig_m: torch.nn.Module, perm_m: torch.nn.Module
+    ) -> dict[str, float]:
+        orig_m.eval()
+        perm_m.eval()
+        with torch.no_grad():
+            l1_f32 = orig_m(x_check)
+            l2_f32 = perm_m(x_check)
+            f32_abs_logit = float((l1_f32 - l2_f32).abs().max().item())
+            f32_rel_logit = f32_abs_logit / max(
+                1.0, float(l1_f32.abs().max().item())
+            )
+            p1_f32 = torch.softmax(l1_f32, dim=-1)
+            p2_f32 = torch.softmax(l2_f32, dim=-1)
+            f32_prob_diff = float((p1_f32 - p2_f32).abs().max().item())
+
+            orig_64 = copy_to_double(orig_m)
+            perm_64 = copy_to_double(perm_m)
+            f64_abs_logit = float(
+                (orig_64(x_check) - perm_64(x_check)).abs().max().item()
+            )
+        assert f64_abs_logit < 1e-12, f"f64 diff {f64_abs_logit} >= 1e-12"
+        assert f32_prob_diff < 1e-6, f"f32 prob diff {f32_prob_diff} >= 1e-6"
+        assert f32_rel_logit < 1e-5, f"f32 rel logit {f32_rel_logit} >= 1e-5"
+        return {
+            "f64_max_abs_logit_diff": f64_abs_logit,
+            "f32_max_abs_prob_diff": f32_prob_diff,
+            "f32_max_rel_logit_diff": f32_rel_logit,
+            "f32_max_abs_logit_diff": f32_abs_logit,
+        }
+
+    def copy_to_double(m: torch.nn.Module) -> torch.nn.Module:
+        import copy
+
+        m64 = copy.deepcopy(m).double()
+        m64.eval()
+        return m64
 
     mlp_ckpt = (
         dev_root
@@ -247,18 +312,12 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
     mlp_orig.load_state_dict(
         torch.load(mlp_ckpt, map_location="cpu", weights_only=True), strict=True
     )
-    mlp_orig.eval()
     assert isinstance(mlp_orig, TinyMLP)
     g_perm = torch.Generator().manual_seed(777)
     p1 = torch.randperm(128, generator=g_perm)
     p2 = torch.randperm(96, generator=g_perm)
     mlp_perm = permute_tiny_mlp_automorphism(mlp_orig, p1, p2)
-    mlp_perm.eval()
-    with torch.no_grad():
-        mlp_max_diff = float(
-            (mlp_orig(x_check) - mlp_perm(x_check)).abs().max().item()
-        )
-    assert mlp_max_diff < 1e-6, f"TinyMLP automorphism diff {mlp_max_diff} >= 1e-6"
+    mlp_auto_stats = audit_automorphism(mlp_orig, mlp_perm)
 
     tf_ckpt = (
         dev_root
@@ -271,21 +330,13 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
     tf_orig.load_state_dict(
         torch.load(tf_ckpt, map_location="cpu", weights_only=True), strict=True
     )
-    tf_orig.eval()
     assert isinstance(tf_orig, TinyTransformer)
     pf0 = torch.randperm(96, generator=g_perm)
     pf1 = torch.randperm(96, generator=g_perm)
     tf_perm = permute_tiny_transformer_automorphism(
         tf_orig, (True, True), (pf0, pf1)
     )
-    tf_perm.eval()
-    with torch.no_grad():
-        tf_max_diff = float(
-            (tf_orig(x_check) - tf_perm(x_check)).abs().max().item()
-        )
-    assert tf_max_diff < 1e-6, (
-        f"TinyTransformer automorphism diff {tf_max_diff} >= 1e-6"
-    )
+    tf_auto_stats = audit_automorphism(tf_orig, tf_perm)
 
     dev_vol.commit()
 
@@ -307,12 +358,21 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
     )
 
     container_elapsed_sec = round(time.perf_counter() - t_start, 3)
-    sentinel_metered_usd = round(
+    prior_container_attempts_usd = 0.07
+    this_sentinel_usd = round(
         max(0.01, (container_elapsed_sec / 3600.0) * ALL_IN_L4_USD_PER_HOUR), 4
+    )
+    sentinel_metered_usd = round(
+        prior_container_attempts_usd + this_sentinel_usd, 4
+    )
+    total_projected_gen_with_sentinel_usd = round(
+        sentinel_metered_usd + projected_502_usd, 4
     )
 
     qualified_count = sum(1 for r in sentinel_results if r["qualified"])
-    all_pass = (qualified_count == 3) and (projected_502_usd <= 3.00)
+    all_pass = (qualified_count == 3) and (
+        total_projected_gen_with_sentinel_usd <= 3.00
+    )
 
     manifest_bytes = (
         json.dumps(manifest, indent=2, sort_keys=True) + "\n"
@@ -348,9 +408,13 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
         "dev_bank_nominal_pair_distances": dev_bank_distances,
         "three_probe_nominal_separator_unique_recipes": len(sep_sigs),
         "relabeling_automorphism_invariance": {
-            "tiny_mlp_max_abs_logit_diff": mlp_max_diff,
-            "tiny_transformer_max_abs_logit_diff": tf_max_diff,
-            "tolerance_limit": 1e-6,
+            "tiny_mlp": mlp_auto_stats,
+            "tiny_transformer": tf_auto_stats,
+            "tolerances": {
+                "f64_max_abs_logit_diff": 1e-12,
+                "f32_max_abs_prob_diff": 1e-6,
+                "f32_max_rel_logit_diff": 1e-5,
+            },
         },
         "sentinel_attempts": 3,
         "sentinel_qualified": qualified_count,
@@ -358,7 +422,9 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
         "cost_projection": {
             "all_in_l4_rate_usd_per_hr": ALL_IN_L4_USD_PER_HOUR,
             "sentinel_container_elapsed_sec": container_elapsed_sec,
-            "sentinel_metered_usd": sentinel_metered_usd,
+            "prior_container_attempts_usd": prior_container_attempts_usd,
+            "this_sentinel_run_usd": this_sentinel_usd,
+            "sentinel_cumulative_metered_usd": sentinel_metered_usd,
             "arch_counts_502": {
                 "tiny_mlp": 211,
                 "tiny_gru": 80,
@@ -370,8 +436,11 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
                 projected_total_worker_sec, 2
             ),
             "projected_502_all_in_usd": projected_502_usd,
+            "projected_total_generation_incl_sentinel_usd": (
+                total_projected_gen_with_sentinel_usd
+            ),
             "generation_subcap_usd": 3.00,
-            "within_subcap": projected_502_usd <= 3.00,
+            "within_subcap": total_projected_gen_with_sentinel_usd <= 3.00,
         },
     }
 

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T00:20:00Z",
+  "updated_at": "2026-12-10T01:03:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -244,11 +244,13 @@
       "depends_on": ["M5-01", "M4-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Submit ZOO1_PHASE1_PREREG.md to Astra for pre-execution baseline & split parity check before training zoo_1_phase1_v1 on Modal (<=$12.00 cap)",
+      "next_command": "Submit v3 ZOO1_PHASE1_PREREG.md + zoo1_phase1_manifest.json (502 subjects, sha256=063f8b5f...) + 3/3 PASSED zoo1_sentinel_report.json ($0.08 spent, $1.14 projected <= $3.00) to Astra for bulk generation sign-off",
       "artifacts": [
         "milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md",
-        "milestones/MODEL_ZOOS.md",
-        "milestones/06_empirical_and_open_llms/status.json"
+        "milestones/06_empirical_and_open_llms/zoo1_phase1_manifest.json",
+        "milestones/06_empirical_and_open_llms/zoo1_sentinel_report.json",
+        "model_zoo/dataset_generation/zoo1_phase1.py",
+        "milestones/scripts/modal_zoo1_sentinel_and_manifest.py"
       ],
       "notes": "Authorized by Max via Tutor (<=$12.00 total Modal cap). Strict lineage & compositional holdouts; physical air-gap on sealed_test/ until frozen audit with Astra."
     },

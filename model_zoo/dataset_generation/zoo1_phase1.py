@@ -1,4 +1,4 @@
-"""Zoo-1 Phase 1 Specialist Small-Model Suite: Rules, Single-Head Architectures & Manifest.
+"""Zoo-1 Phase 1 Specialist Small-Model Suite: Rules, Architectures & Manifest.
 
 Implements the pre-registered `Zoo-1` Phase 1 (`Exp #1–#3`) specification:
 - Single-head discrete sequence universe `x = [t_0, d_1..d_6]` (`V=11, L=7 -> R^8`,
@@ -20,8 +20,8 @@ from typing import Any
 
 import numpy as np
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 VOCAB_SIZE = 11
 SEQ_LEN = 7
@@ -271,7 +271,7 @@ def build_arch(arch_id: str, init_seed: int) -> nn.Module:
 def permute_tiny_mlp_automorphism(
     model: TinyMLP, perm1: torch.Tensor, perm2: torch.Tensor
 ) -> TinyMLP:
-    """Apply exact `S_128 x S_96` hidden-neuron permutation preserving forward outputs."""
+    """Apply exact `S_128 x S_96` hidden permutation preserving outputs."""
     out = TinyMLP()
     with torch.no_grad():
         out.fc1.weight.copy_(model.fc1.weight[perm1])
@@ -501,28 +501,108 @@ def train_and_qualify_subject(
 
     model = build_arch(arch_id, init_seed=seed).to(device)
     param_count = sum(p.numel() for p in model.parameters())
-    optimizer = torch.optim.AdamW(
-        model.parameters(), lr=3e-3, weight_decay=wd
-    )
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-        optimizer, T_max=epochs, eta_min=1e-4
-    )
 
     g_shuf = torch.Generator(device="cpu")
     g_shuf.manual_seed(seed * 997 + 31)
     n_rows = x_train.shape[0]
+    assert n_rows % batch_size == 0
 
-    model.train()
-    for _ep in range(epochs):
-        perm = torch.randperm(n_rows, generator=g_shuf).to(device)
-        for start in range(0, n_rows, batch_size):
-            idx = perm[start : start + batch_size]
-            optimizer.zero_grad(set_to_none=True)
-            logits = model(x_train[idx])
-            loss = F.cross_entropy(logits, y_train[idx])
-            loss.backward()
+    if device == "cuda":
+        all_perms = torch.stack(
+            [torch.randperm(n_rows, generator=g_shuf) for _ in range(epochs)]
+        ).to(device)
+        static_x = torch.empty(
+            (batch_size, SEQ_LEN), dtype=torch.long, device=device
+        )
+        static_y = torch.empty((batch_size,), dtype=torch.long, device=device)
+        saved_init = {
+            k: v.detach().clone() for k, v in model.state_dict().items()
+        }
+
+        # Warm up cuBLAS/cuDNN workspaces on a side stream before graph capture
+        lr_warm = torch.tensor(3e-3, dtype=torch.float32, device=device)
+        opt_warm = torch.optim.AdamW(
+            model.parameters(),
+            lr=lr_warm,
+            weight_decay=wd,
+            capturable=True,
+            foreach=True,
+        )
+        s_warm = torch.cuda.Stream()
+        s_warm.wait_stream(torch.cuda.current_stream())
+        model.train()
+        with torch.cuda.stream(s_warm):
+            for w_i in range(3):
+                w_idx = all_perms[
+                    0, w_i * batch_size : (w_i + 1) * batch_size
+                ]
+                static_x.copy_(x_train[w_idx])
+                static_y.copy_(y_train[w_idx])
+                opt_warm.zero_grad(set_to_none=False)
+                w_loss = F.cross_entropy(model(static_x), static_y)
+                w_loss.backward()
+                opt_warm.step()
+        torch.cuda.current_stream().wait_stream(s_warm)
+        del opt_warm
+
+        # Restore exact initial weights and allocate static grad/AdamW buffers
+        model.load_state_dict(saved_init, strict=True)
+        model.train()
+        lr_tensor = torch.tensor(3e-3, dtype=torch.float32, device=device)
+        optimizer = torch.optim.AdamW(
+            model.parameters(),
+            lr=lr_tensor,
+            weight_decay=wd,
+            capturable=True,
+            foreach=True,
+        )
+        for p in model.parameters():
+            if p.requires_grad:
+                p.grad = torch.zeros_like(p)
+                optimizer.state[p] = {
+                    "step": torch.zeros((), dtype=torch.float32, device=device),
+                    "exp_avg": torch.zeros_like(p),
+                    "exp_avg_sq": torch.zeros_like(p),
+                }
+
+        g_cuda = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(g_cuda):
+            optimizer.zero_grad(set_to_none=False)
+            g_logits = model(static_x)
+            g_loss = F.cross_entropy(g_logits, static_y)
+            g_loss.backward()
             optimizer.step()
-        scheduler.step()
+
+        for ep in range(epochs):
+            cos_lr = 1e-4 + 0.5 * (3e-3 - 1e-4) * (
+                1.0 + float(np.cos(np.pi * ep / epochs))
+            )
+            lr_tensor.fill_(cos_lr)
+            perm = all_perms[ep]
+            for start in range(0, n_rows, batch_size):
+                idx = perm[start : start + batch_size]
+                static_x.copy_(x_train[idx])
+                static_y.copy_(y_train[idx])
+                g_cuda.replay()
+        torch.cuda.synchronize()
+    else:
+        optimizer = torch.optim.AdamW(
+            model.parameters(), lr=3e-3, weight_decay=wd
+        )
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimizer, T_max=epochs, eta_min=1e-4
+        )
+        model.train()
+        for _ep in range(epochs):
+            perm = torch.randperm(n_rows, generator=g_shuf).to(device)
+            for start in range(0, n_rows, batch_size):
+                idx = perm[start : start + batch_size]
+                optimizer.zero_grad(set_to_none=True)
+                logits = model(x_train[idx])
+                loss = F.cross_entropy(logits, y_train[idx])
+                loss.backward()
+                optimizer.step()
+            scheduler.step()
 
     save_path.parent.mkdir(parents=True, exist_ok=True)
     cpu_state = {k: v.detach().cpu() for k, v in model.state_dict().items()}
@@ -564,7 +644,7 @@ def train_and_qualify_subject(
 def compute_bank_pair_distance_summary(
     recipes: list[tuple[int, int, int]], bank_seqs: np.ndarray
 ) -> dict[str, Any]:
-    """Compute exact nominal disagreement support across all recipe pairs on a dev bank."""
+    """Compute exact nominal disagreement support across recipe pairs on bank."""
     outs = [evaluate_nominal_recipe(r, bank_seqs) for r in recipes]
     min_disagree = bank_seqs.shape[0]
     min_pair: tuple[tuple[int, int, int], tuple[int, int, int]] | None = None
@@ -842,7 +922,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
     axis_names = ("A", "B", "C")
 
     for arch in ("tiny_mlp", "tiny_transformer"):
-        # Dev-Val: 12 dev-withheld edits (4 A + 4 B + 4 C) + 12 seen edits (4 A + 4 B + 4 C)
+        # Dev-Val: 12 dev-withheld edits (4A+4B+4C) + 12 seen edits (4A+4B+4C)
         dv_pool = index_split_m13("dev_val", arch)
         dv_eps: list[dict[str, Any]] = []
         dv_wh_specs = [
@@ -860,7 +940,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
         ]
         ep_n = 0
         for src_r, tgt_r, ax_i in dv_wh_specs:
-            # Take 1 lineage for the 4 A recipes, 2 lineages for the 2 B and 2 C recipes -> 4+4+4=12!
+            # 1 lineage for 4 A recipes, 2 lineages for 2 B & 2 C -> 4+4+4=12!
             n_use = 1 if ax_i == 0 else 2
             for l_k in range(n_use):
                 src_id = dv_pool[src_r][l_k]
@@ -886,7 +966,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
                 ep_n += 1
 
         dv_seen_specs = [
-            # 4 A edits (1 <-> 2) across 4 distinct source lineages (disjoint contrast background)
+            # 4 A edits (1 <-> 2) across 4 source lineages (disjoint contrast)
             ((1, 1, 1), (2, 1, 1), 0, (0,)),
             ((2, 1, 1), (1, 1, 1), 0, (0,)),
             ((1, 2, 2), (2, 2, 2), 0, (0,)),
@@ -988,7 +1068,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
                 sum(1 for e in sl_eps if e["edit_axis"] == ax_chk) == 6
             )
 
-        # Clean explicit 6 A + 6 B + 6 C = 18 sealed seen edits with disjoint contrast backgrounds:
+        # Clean explicit 6A + 6B + 6C = 18 sealed seen edits (disjoint contrast):
         sl_seen_clean = [
             # 6 A edits (1 <-> 2)
             ((1, 1, 1), (2, 1, 1), 0, (0,)),

@@ -3,7 +3,7 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and generation-stamped on `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-10T00:20:00Z`
+- **Updated:** `2026-12-10T01:03:00Z`
 - **Active Branch:** `feat/muat-latent-adam-proof`
 - **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`**)
 - **Frozen Spec Cone & Astra `S0-04` Lock (`spec_lock.json` v2.0.0 — `APPROVED`, Untouched):**
@@ -11,8 +11,8 @@
   - `transitive_cone_sha256`: `a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96`
   - `checker_source_sha256`: `90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb`
 - **Astra Approved Core `M1–M5` SHA (`astra_core_approved_sha`):** `66b0aa8175e99950ae4868f0e302f7d0ad3eedfd` (**`CORE M1-M5 APPROVED · M4-01 APPROVED`**)
-- **Phase:** **`M6-01` (`Zoo-1` Phase 1: Experiments #1–#3) AUTHORIZED BY MAX (`≤ $12.00` Modal Cap) — Reviewing Preregistration `ZOO1_PHASE1_PREREG.md` with Astra Before Generating SGD Specialist Zoo** (`Zoo-1` Phase 2 #4–#5, `Zoo-2`/`Zoo-3` LLMs, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
-- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 `$0.00 / $12.00` cap
+- **Phase:** **`M6-01` (`Zoo-1` Phase 1: Experiments #1–#3) — `3/3` Sentinel PASSED (`TinyMLP` `99.94%`, `TinyGRU` `98.70%`, `TinyTransformer` `100.0%` QC; `$1.14 <= $3.00` Projected `502`-Model Cost) & v3 Manifest Locked (`063f8b5f...`) — Awaiting Astra Bulk Generation Sign-Off** (`Zoo-1` Phase 2 #4–#5, `Zoo-2`/`Zoo-3` LLMs, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
+- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 **`$0.08 / $12.00` cap** (`$0.08 / $3.00` generation sub-cap)
 - **Sealed Split Looks:** `0`
 - **Communication Route:** Max authorized `Zoo-1` Phase 1 (`Exp #1–#3`, `≤$12.00` Modal cap) via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) immediately following Astra's combined Core `M1–M5` approval (`66b0aa8175e99950ae4868f0e302f7d0ad3eedfd`).
 
