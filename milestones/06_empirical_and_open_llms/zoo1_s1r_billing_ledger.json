@@ -474,6 +474,25 @@
       "worker_elapsed_secs": [
         134.3808
       ]
+    },
+    {
+      "app_id": "ap-h1osIYvGYA7s5LEOY9bwfx",
+      "completed_unix": 1796943464.595,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_export_v1_2_dev_parity_sidecar_readonly_l4_1796943422153_78",
+      "metered_upper_usd": 0.018357,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.124583,
+      "rung_id": "S1R",
+      "stage": "export_v1_2_dev_parity_sidecar_readonly_l4",
+      "started_unix": 1796943422.153,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 360,
+      "worker_elapsed_secs": [
+        27.4654
+      ]
     }
   ],
   "hard_combined_c1e_plus_s_cap_usd": 50.0,

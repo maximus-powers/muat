@@ -1403,6 +1403,72 @@
       "worker_elapsed_secs": [
         194.107
       ]
+    },
+    {
+      "app_id": "ap-h1osIYvGYA7s5LEOY9bwfx",
+      "completed_unix": 1796943464.595,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_export_v1_2_dev_parity_sidecar_readonly_l4_1796943422153_78",
+      "metered_upper_usd": 0.018357,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.124583,
+      "rung_id": "S1R",
+      "stage": "export_v1_2_dev_parity_sidecar_readonly_l4",
+      "started_unix": 1796943422.153,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 360,
+      "worker_elapsed_secs": [
+        27.4654
+      ]
+    },
+    {
+      "app_id": "ap-HRx5isnwefc9QyOggx1pyM",
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796943617508_79",
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796943617.508,
+      "status": "RESERVED",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-2NrqpRYeJH5SoDeJn7j6sQ",
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796943969432_80",
+      "error_summary": "Scoped Ruff failed:\nSIM102 Use a single `if` statement instead of nested `if` statements\n   --> model_zoo/muat_lib/s1r_v1_2_transport_shim.py:709:13\n    |\n707 |                   \"max_abs_diff_vs_canonical_gate_scorer\": round(max_d, 8),\n708 |               }\n709 | /             if enforce_canonical_",
+      "failed_unix": 1796943979.177,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796943969.433,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-NeqIPaW2kMWl1QBDtL2EF5",
+      "completed_unix": 1796944211.371,
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796944008545_81",
+      "metered_upper_usd": 0.025166,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796944008.545,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        196.496
+      ]
     }
   ],
   "global_project_cap_usd": 50.0,
@@ -1442,6 +1508,11 @@
       "cost_usd": 0.01069582,
       "description": "muat-lean-wave4-proofs-verifier",
       "study_id": "lean_waves"
+    },
+    "ap-2NrqpRYeJH5SoDeJn7j6sQ": {
+      "cost_usd": 0.00095802,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
     },
     "ap-2kNA5fw2uALTOmQF5NS34v": {
       "cost_usd": 0.052411,
@@ -1583,6 +1654,16 @@
       "description": "muat-zoo1-s-c1e-ladder-runner",
       "study_id": "s_prior"
     },
+    "ap-AUYCLonCAiSvEs2XADZeSX": {
+      "cost_usd": 0.00019941,
+      "description": "muat-zoo1-s1r-independent-review",
+      "study_id": "s1r"
+    },
+    "ap-B1phO8R3hX3kszKoYPusX3": {
+      "cost_usd": 0.06144971,
+      "description": "muat-zoo1-s1r-independent-review",
+      "study_id": "s1r"
+    },
     "ap-BjVXozHp4h2DJmm4eveHXm": {
       "cost_usd": 0.01483901,
       "description": "muat-zoo1-c1e-continuous-runner",
@@ -1637,6 +1718,11 @@
       "cost_usd": 0.00886196,
       "description": "muat-lean-wave4-spec-verifier",
       "study_id": "lean_waves"
+    },
+    "ap-HtO6YUIcw2bzIjBITNiXna": {
+      "cost_usd": 0.08390463,
+      "description": "muat-zoo1-s1r-independent-review",
+      "study_id": "s1r"
     },
     "ap-I6hs9tMEhay4xoaN2SXi3P": {
       "cost_usd": 2.23e-05,
@@ -1697,6 +1783,11 @@
       "cost_usd": 0.15505586,
       "description": "muat-zoo1-s-c1e-wide-30k-dev-exploration",
       "study_id": "s_prior"
+    },
+    "ap-NeqIPaW2kMWl1QBDtL2EF5": {
+      "cost_usd": 0.01255332,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
     },
     "ap-NlaeDHTv4x77XaO75nGBKR": {
       "cost_usd": 0.00112238,
@@ -1963,6 +2054,11 @@
       "description": "muat-zoo1-s1r-v1-2-pilot-driver",
       "study_id": "s1r"
     },
+    "ap-h1osIYvGYA7s5LEOY9bwfx": {
+      "cost_usd": 0.01313316,
+      "description": "muat-zoo1-s1r-v1-2-pilot-driver",
+      "study_id": "s1r"
+    },
     "ap-h25G8dkdcdtY3XYJs8P1bQ": {
       "cost_usd": 0.00035169,
       "description": "muat-zoo1-s-c1e-ladder-runner",
@@ -2037,6 +2133,11 @@
       "cost_usd": 0.00182863,
       "description": "muat-zoo1-c1e-continuous-runner",
       "study_id": "c1e"
+    },
+    "ap-o2y73vdqIJ12WMuQpnimIu": {
+      "cost_usd": 0.08411077,
+      "description": "muat-zoo1-s1r-independent-review",
+      "study_id": "s1r"
     },
     "ap-oJXqRs3ywNLemnWtaUwBaC": {
       "cost_usd": 0.00081836,
@@ -2144,7 +2245,7 @@
       "study_id": "ablation_lane"
     },
     "ap-xEbjaad4pATi5cdb3OSG1f": {
-      "cost_usd": 0.0105583,
+      "cost_usd": 0.01393431,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },

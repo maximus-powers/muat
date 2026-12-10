@@ -23,9 +23,18 @@ from typing import Any
 
 import modal
 
-REPO_ROOT = Path("/home/agent/projects/muat")
+_THIS_FILE = Path(__file__).resolve()
+REPO_ROOT = (
+    _THIS_FILE.parents[2]
+    if len(_THIS_FILE.parents) > 2 and (_THIS_FILE.parents[2] / "milestones").exists()
+    else Path("/opt/muat_lean_base")
+)
 MILESTONES_DIR = REPO_ROOT / "milestones"
-EXT_DIR = REPO_ROOT / "lean_extensions"
+EXT_DIR = (
+    REPO_ROOT / "lean_extensions"
+    if (REPO_ROOT / "lean_extensions").exists()
+    else Path("/src/lean_extensions")
+)
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -277,12 +286,12 @@ def main(
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     from model_zoo.muat_lib.harness.billing_guard import (
-        SHARED_BILLING_REGISTRY_RELPATH,
         BatchReservationSpec,
         ProjectBillingGuard,
+        resolve_shared_billing_registry_path,
     )
 
-    guard = ProjectBillingGuard(REPO_ROOT / SHARED_BILLING_REGISTRY_RELPATH)
+    guard = ProjectBillingGuard(resolve_shared_billing_registry_path(REPO_ROOT))
     _ = guard.sync_all_sources(REPO_ROOT)
     eid = guard.reserve_batch(
         BatchReservationSpec(

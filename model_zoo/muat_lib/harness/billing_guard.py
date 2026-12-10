@@ -17,6 +17,7 @@ import contextlib
 import fcntl
 import json
 import math
+import os
 import subprocess
 import time
 from collections.abc import Iterator, Mapping
@@ -36,6 +37,10 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-siTihGqMVk7R8kh052lRvn": "s1r",
     "ap-gf5QjyiH6SWMER6heYrZ1i": "s1r",
     "ap-4DgOqxlLzwFmWNLSuqX1f8": "s1r",
+    "ap-HtO6YUIcw2bzIjBITNiXna": "s1r",
+    "ap-B1phO8R3hX3kszKoYPusX3": "s1r",
+    "ap-AUYCLonCAiSvEs2XADZeSX": "s1r",
+    "ap-o2y73vdqIJ12WMuQpnimIu": "s1r",
     # Wave-5+ & prior Lean wave independent review apps (booked once per ID)
     "ap-231GNefmvoE9WyOIItBXR6": "lean_waves",
     "ap-OSEvZTVznqmXxlOF4DSjOE": "lean_waves",
@@ -79,6 +84,20 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
 
 
 SHARED_BILLING_REGISTRY_RELPATH = "milestones/shared_project_billing_registry.json"
+CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH = Path(
+    "/home/agent/projects/muat/milestones/shared_project_billing_registry.json"
+)
+
+
+def resolve_shared_billing_registry_path(repo_root: Path | None = None) -> Path:
+    """Resolve the single cross-worktree OS-locked shared billing registry path."""
+    env_override = os.environ.get("MUAT_AUTHORITATIVE_BILLING_REGISTRY", "").strip()
+    if env_override:
+        return Path(env_override).resolve()
+    if CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.exists():
+        return CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.resolve()
+    base = repo_root.resolve() if repo_root is not None else Path.cwd().resolve()
+    return (base / SHARED_BILLING_REGISTRY_RELPATH).resolve()
 
 DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "c1e": 2.50,

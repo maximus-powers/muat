@@ -47,6 +47,20 @@ V1_2_SENTINEL_SHARD_L4_TIMEOUT_SEC = 780
 V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC = 240
 V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC = 780
 V1_2_DEV_EVAL_L4_TIMEOUT_SEC = 600
+V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC = 360
+
+PINNED_V1_2_DEV_CAL_TRAINING_RECEIPT_SHA256 = (
+    "d6fbf2767f033e431956c9e71c0e178fc93778fffcf8f4c8a7dcd94ee5635e41"
+)
+PINNED_V1_2_DEV_RESULTS_SHA256 = (
+    "3e74494554032296f2c25d908669fcf33e840002ebd2970f527fdf67f545030f"
+)
+PINNED_V1_2_DEV_PARADIGM_ABLATIONS_SHA256 = (
+    "05782e0b052b7788168720a0607910ab5a33a12668a4d46831bf6c8a14eabee1"
+)
+PINNED_V1_2_DEV_CAL_150SLOT_AGGREGATE_SHA256 = (
+    "98653f90ac07e59833503aa50b68114052f1b1fccebcfd35d4ff66cf67eabc86"
+)
 
 PINNED_APPROVED_COLD_PILOT_DRIVER_SHA256 = (
     "58e40c473c71b6ec2360bdbb6a881090301ce004d2f812fcd2964b652fb2ce27"
@@ -225,6 +239,9 @@ def _verify_v1_2_driver_ast(driver_path: Path) -> dict[str, int]:
         "evaluate_s1r_v1_2_dev_val_and_render_report_l4": (
             "V1_2_DEV_EVAL_L4_TIMEOUT_SEC"
         ),
+        "export_s1r_v1_2_dev_parity_sidecar_l4": (
+            "V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC"
+        ),
     }
     const_vals = {
         "V1_2_BUILD_SMOKE_CPU_TIMEOUT_SEC": V1_2_BUILD_SMOKE_CPU_TIMEOUT_SEC,
@@ -233,6 +250,7 @@ def _verify_v1_2_driver_ast(driver_path: Path) -> dict[str, int]:
         "V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC": V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC,
         "V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC": V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC,
         "V1_2_DEV_EVAL_L4_TIMEOUT_SEC": V1_2_DEV_EVAL_L4_TIMEOUT_SEC,
+        "V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC": V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC,
     }
     found: dict[str, int] = {}
     for node in ast.walk(tree):
@@ -2569,6 +2587,84 @@ def evaluate_s1r_v1_2_dev_val_and_render_report_l4(
     }
 
 
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=16384,
+    timeout=V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC,
+    volumes={"/dev_vol": s_c1e_dev_vol},
+)
+def export_s1r_v1_2_dev_parity_sidecar_l4(
+    frozen_dev_results_raw: bytes,
+    expected_dev_results_sha256: str,
+    expected_train_rec_sha256: str,
+    expected_paradigm_ab_sha256: str,
+    expected_150slot_agg_sha256: str,
+    measured_offline_teacher_gpu_ms_per_ckpt: float,
+    driver_sha: str,
+) -> dict[str, Any]:
+    """Read-only L4 export of `zoo1_s1r_v1_2_dev_parity_sidecar.json` (`0` receipt edits)."""
+    import sys
+
+    sys.path.insert(0, "/repo")
+    from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
+        build_s1r_manifest,
+        generate_s1r_family_pools,
+        verify_canonical_s1r_manifest_dict,
+    )
+    from model_zoo.muat_lib.s1r_v1_2_transport_shim import (
+        build_s1r_v1_2_dev_parity_sidecar,
+    )
+
+    t0 = time.perf_counter()
+    if _sha256_bytes(frozen_dev_results_raw) != expected_dev_results_sha256:
+        raise S1RV12GuardError("Immutable dev_results bytes SHA mismatch in worker!")
+    frozen_doc = json.loads(frozen_dev_results_raw.decode("utf-8"))
+
+    s_c1e_dev_vol.reload()
+    pools = generate_s1r_family_pools()
+    manifest = build_s1r_manifest(pools=pools)
+    _ = verify_canonical_s1r_manifest_dict(manifest, PINNED_V1_1_MANIFEST_BODY_SHA256)
+
+    ckpt_dir = Path("/dev_vol/s1r_checkpoints")
+    pub_subs = [
+        s for s in manifest["subjects"] if s["split"] in ("train_cal", "dev_val")
+    ]
+    dmap = {
+        str(s["subject_id"]): _sha256_bytes(
+            (ckpt_dir / f"{s['subject_id']}.pt").read_bytes()
+        )
+        for s in pub_subs
+    }
+    recomp_150_sha = _sha256_bytes(
+        "\n".join(f"{k}:{dmap[k]}" for k in sorted(dmap)).encode("utf-8")
+    )
+    if recomp_150_sha != expected_150slot_agg_sha256:
+        raise S1RV12GuardError(
+            f"150-slot digest {recomp_150_sha} != pinned {expected_150slot_agg_sha256}!"
+        )
+
+    sidecar = build_s1r_v1_2_dev_parity_sidecar(
+        split_name="dev_val",
+        manifest=manifest,
+        ckpt_root=ckpt_dir,
+        pools=pools,
+        eval_seqs=pools["D_eval_dev_seqs"],
+        frozen_dev_results_doc=frozen_doc,
+        frozen_dev_results_sha256=expected_dev_results_sha256,
+        frozen_training_receipt_sha256=expected_train_rec_sha256,
+        frozen_paradigm_ablations_sha256=expected_paradigm_ab_sha256,
+        device="cuda",
+        measured_offline_teacher_gpu_ms_per_ckpt=measured_offline_teacher_gpu_ms_per_ckpt,
+    )
+    sidecar["driver_sha256_verified"] = driver_sha
+    sidecar["worker_elapsed_sec"] = round(time.perf_counter() - t0, 4)
+    return {
+        "sidecar_doc": sidecar,
+        "worker_elapsed_sec": sidecar["worker_elapsed_sec"],
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "build-v1-2-manifest-and-cpu-smoke",
@@ -2770,9 +2866,9 @@ def main(
         import math
 
         from model_zoo.muat_lib.harness.billing_guard import (
-            SHARED_BILLING_REGISTRY_RELPATH,
             BatchReservationSpec,
             ProjectBillingGuard,
+            resolve_shared_billing_registry_path,
         )
 
         if not confirm_astra_s1r_v1_2_dev_cal_approved:
@@ -2883,7 +2979,7 @@ def main(
             qc_summary_by_cell = {}
             need_train_or_inspect = True
 
-        guard = ProjectBillingGuard(REPO_ROOT / SHARED_BILLING_REGISTRY_RELPATH)
+        guard = ProjectBillingGuard(resolve_shared_billing_registry_path(REPO_ROOT))
 
         def _reserve_shared_and_local(
             stage_nm: str,
@@ -3249,6 +3345,130 @@ def main(
                     "promotion_decision": promo_out,
                     "qc_summary_by_split_and_arch": qc_summary_by_cell,
                     "shared_billing_after_dev_val": bill_final,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
+        return
+
+    if mode == "export-v1-2-dev-parity-sidecar":
+        from model_zoo.muat_lib.harness.billing_guard import (
+            BatchReservationSpec,
+            ProjectBillingGuard,
+            resolve_shared_billing_registry_path,
+        )
+
+        dev_cal_train_rec_p = m6_dir / "zoo1_s1r_v1_2_dev_cal_training_receipt.json"
+        dev_res_p = m6_dir / "zoo1_s1r_v1_2_dev_results.json"
+        dev_ab_p = m6_dir / "zoo1_s1r_v1_2_dev_paradigm_ablations.json"
+        dev_parity_sidecar_p = m6_dir / "zoo1_s1r_v1_2_dev_parity_sidecar.json"
+
+        for p_chk, exp_sha in (
+            (v1_2_sent_p, PINNED_V1_2_SENTINEL_RECEIPT_SHA256),
+            (v1_2_comp_p, PINNED_V1_2_SENTINEL_COMPANION_SHA256),
+            (dev_cal_train_rec_p, PINNED_V1_2_DEV_CAL_TRAINING_RECEIPT_SHA256),
+            (dev_res_p, PINNED_V1_2_DEV_RESULTS_SHA256),
+            (dev_ab_p, PINNED_V1_2_DEV_PARADIGM_ABLATIONS_SHA256),
+        ):
+            if not p_chk.exists():
+                raise S1RV12GuardError(f"Missing pinned immutable artifact: {p_chk}")
+            act_sha = _sha256_bytes(p_chk.read_bytes())
+            if act_sha != exp_sha:
+                raise S1RV12GuardError(
+                    f"Immutable artifact modified: {p_chk.name} {act_sha} != {exp_sha}"
+                )
+
+        sent_rec = json.loads(v1_2_sent_p.read_text(encoding="utf-8"))
+        offline_ms = round(float(sent_rec["cold_sec_per_unique_model"]) * 1000.0, 3)
+
+        guard = ProjectBillingGuard(resolve_shared_billing_registry_path(REPO_ROOT))
+        _ = guard.sync_all_sources(REPO_ROOT)
+        eid_ps = guard.reserve_batch(
+            BatchReservationSpec(
+                study_id="s1r",
+                stage="export_v1_2_dev_parity_sidecar_readonly_l4",
+                decorated_timeout_sec=V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC,
+                n_workers=1,
+                rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+                container_overhead_sec=CONTAINER_OVERHEAD_SEC,
+            ),
+            study_subcap_usd=UNLOCKED_S1R_SUBCAP_WITH_CONTINGENCY_USD,
+            actual_worker_timeout_sec=V1_2_DEV_PARITY_SIDECAR_L4_TIMEOUT_SEC,
+            app_id=str(getattr(app, "app_id", "") or ""),
+        )
+        reg_now = guard.load_registry()
+        ent_obj = next(e for e in reg_now["entries"] if e["entry_id"] == eid_ps)
+        _mirror_entry_into_s1r_study_ledger(ledger_p, ent_obj)
+        try:
+            out_ps = export_s1r_v1_2_dev_parity_sidecar_l4.remote(
+                dev_res_p.read_bytes(),
+                PINNED_V1_2_DEV_RESULTS_SHA256,
+                PINNED_V1_2_DEV_CAL_TRAINING_RECEIPT_SHA256,
+                PINNED_V1_2_DEV_PARADIGM_ABLATIONS_SHA256,
+                PINNED_V1_2_DEV_CAL_150SLOT_AGGREGATE_SHA256,
+                offline_ms,
+                driver_sha,
+            )
+            ent_fin = guard.finalize_batch(
+                eid_ps,
+                succeeded=True,
+                worker_elapsed_secs=[float(out_ps["worker_elapsed_sec"])],
+                app_id=str(getattr(app, "app_id", "") or ""),
+            )
+            _mirror_entry_into_s1r_study_ledger(ledger_p, ent_fin)
+        except Exception as exc:
+            ent_fail = guard.finalize_batch(
+                eid_ps,
+                succeeded=False,
+                app_id=str(getattr(app, "app_id", "") or ""),
+                error_summary=str(exc),
+            )
+            _mirror_entry_into_s1r_study_ledger(ledger_p, ent_fail)
+            raise
+
+        bill_ps = guard.sync_all_sources(REPO_ROOT)
+        sidecar_doc = out_ps["sidecar_doc"]
+        sidecar_doc["modal_app_id"] = str(getattr(app, "app_id", "") or "")
+        sidecar_doc["shared_billing_after_parity_sidecar"] = bill_ps
+        dev_parity_sidecar_p.write_text(
+            json.dumps(sidecar_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        # Re-verify all 5 immutable receipts remain 100% byte-identical after writing sidecar
+        for p_chk, exp_sha in (
+            (v1_2_sent_p, PINNED_V1_2_SENTINEL_RECEIPT_SHA256),
+            (v1_2_comp_p, PINNED_V1_2_SENTINEL_COMPANION_SHA256),
+            (dev_cal_train_rec_p, PINNED_V1_2_DEV_CAL_TRAINING_RECEIPT_SHA256),
+            (dev_res_p, PINNED_V1_2_DEV_RESULTS_SHA256),
+            (dev_ab_p, PINNED_V1_2_DEV_PARADIGM_ABLATIONS_SHA256),
+        ):
+            if _sha256_bytes(p_chk.read_bytes()) != exp_sha:
+                raise S1RV12GuardError(f"Immutable receipt {p_chk.name} altered!")
+
+        canon = sidecar_doc["canonical_scaling_law_measurement_contract_v1_2"]
+        print(
+            json.dumps(
+                {
+                    "canonical_gate_scorer_parity_checks": canon[
+                        "canonical_gate_scorer_parity_checks"
+                    ],
+                    "dev_parity_sidecar_sha256": _sha256_bytes(
+                        dev_parity_sidecar_p.read_bytes()
+                    ),
+                    "driver_sha256": driver_sha,
+                    "historical_v1_1_addon_observations_and_corrections": sidecar_doc[
+                        "historical_v1_1_addon_observations_and_corrections"
+                    ],
+                    "modal_app_id": sidecar_doc["modal_app_id"],
+                    "mode": mode,
+                    "per_architecture_canonical_summary": canon[
+                        "per_architecture_canonical_summary"
+                    ],
+                    "shared_billing_after_parity_sidecar": bill_ps,
+                    "stage1_vs_stage2_penc_corner_decomposition": canon[
+                        "stage1_vs_stage2_penc_corner_decomposition"
+                    ]["summary_by_arch_and_pooled"],
+                    "worker_elapsed_sec": out_ps["worker_elapsed_sec"],
                 },
                 indent=2,
                 sort_keys=True,

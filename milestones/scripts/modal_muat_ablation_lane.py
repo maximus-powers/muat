@@ -15,7 +15,12 @@ from typing import Any
 
 import modal
 
-REPO_ROOT = Path("/home/agent/projects/muat")
+_THIS_FILE = Path(__file__).resolve()
+REPO_ROOT = (
+    _THIS_FILE.parents[2]
+    if len(_THIS_FILE.parents) > 2 and (_THIS_FILE.parents[2] / "milestones").exists()
+    else Path("/workspace/muat")
+)
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -236,12 +241,12 @@ def main(suite: str = "smoke-all", full_pytest: bool = True) -> None:
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     from model_zoo.muat_lib.harness.billing_guard import (
-        SHARED_BILLING_REGISTRY_RELPATH,
         BatchReservationSpec,
         ProjectBillingGuard,
+        resolve_shared_billing_registry_path,
     )
 
-    guard = ProjectBillingGuard(REPO_ROOT / SHARED_BILLING_REGISTRY_RELPATH)
+    guard = ProjectBillingGuard(resolve_shared_billing_registry_path(REPO_ROOT))
     _ = guard.sync_all_sources(REPO_ROOT)
     active_aid = str(getattr(app, "app_id", "") or "")
     eid = guard.reserve_batch(

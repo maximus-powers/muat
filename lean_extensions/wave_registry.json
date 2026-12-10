@@ -245,7 +245,7 @@
       "proof_relpath": "MuatExtensions/FrameworkWave5Proofs.lean",
       "spec_import": "MuatExtensions.FrameworkWave5Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave5Spec.lean",
-      "status": "PROOFS_VERIFIED_PENDING_ASTRA_REPLAY"
+      "status": "APPROVED"
     }
   }
 }

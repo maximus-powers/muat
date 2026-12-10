@@ -54,3 +54,6 @@ node_modules/
 .next/
 out/
 .turbo/
+
+# Local OS file locks
+milestones/shared_project_billing_registry.json.lock

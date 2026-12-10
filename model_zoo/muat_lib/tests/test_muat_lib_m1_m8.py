@@ -27,6 +27,7 @@ from model_zoo.muat_lib.harness.billing_guard import (
     BillingCapExceededError,
     ProjectBillingGuard,
     classify_project_modal_app,
+    resolve_shared_billing_registry_path,
 )
 from model_zoo.muat_lib.harness.report_gen import (
     JsonBoundColumn,
@@ -372,6 +373,10 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert classify_project_modal_app("ap-bGNhLwHKvLTtaeEu96d54Z", "review") == "s1r"
     assert classify_project_modal_app("ap-gf5QjyiH6SWMER6heYrZ1i", "review") == "s1r"
     assert classify_project_modal_app("ap-4DgOqxlLzwFmWNLSuqX1f8", "review") == "s1r"
+    assert classify_project_modal_app("ap-HtO6YUIcw2bzIjBITNiXna", "review") == "s1r"
+    assert classify_project_modal_app("ap-B1phO8R3hX3kszKoYPusX3", "review") == "s1r"
+    assert classify_project_modal_app("ap-AUYCLonCAiSvEs2XADZeSX", "review") == "s1r"
+    assert classify_project_modal_app("ap-o2y73vdqIJ12WMuQpnimIu", "review") == "s1r"
     assert (
         classify_project_modal_app("ap-OSEvZTVznqmXxlOF4DSjOE", "review") == "lean_waves"
     )
@@ -400,6 +405,18 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert d2["study_subcaps_usd"]["s1r"] == 4.75
     assert d2["study_subcaps_usd"]["ablation_lane"] == 3.75
     assert len(d2["allocation_transfers"]) == 1
+    env_reg = tmp_path / "env_shared_reg.json"
+    monkey_env_prev = sys.modules["os"].environ.get("MUAT_AUTHORITATIVE_BILLING_REGISTRY")
+    try:
+        sys.modules["os"].environ["MUAT_AUTHORITATIVE_BILLING_REGISTRY"] = str(env_reg)
+        assert resolve_shared_billing_registry_path(fake_repo) == env_reg.resolve()
+    finally:
+        if monkey_env_prev is None:
+            sys.modules["os"].environ.pop("MUAT_AUTHORITATIVE_BILLING_REGISTRY", None)
+        else:
+            sys.modules["os"].environ["MUAT_AUTHORITATIVE_BILLING_REGISTRY"] = (
+                monkey_env_prev
+            )
 
 
 def test_s1r_v1_2_margin_aware_qc_exact_passes_and_hedge_swap_fails() -> None:
@@ -482,6 +499,26 @@ def test_s1r_v1_2_transport_shim_mini_fixture_end_to_end(tmp_path: Path) -> None
     )
     assert len(res["arms"]) == 20
     addon = res["scaling_law_measurement_contract_v1_1"]
-    assert addon["contract_version"] == "SCALING_LAW_MEASUREMENT_CONTRACT_v1.1"
+    assert (
+        addon["contract_version"]
+        == "SCALING_LAW_MEASUREMENT_CONTRACT_v1.2_PARITY_VERIFIED"
+    )
+    assert addon["coord_encoder_ridge_used"] == 0.5
+    for meth_k, p_chk in addon["canonical_gate_scorer_parity_checks"].items():
+        assert p_chk["max_abs_diff_vs_canonical_gate_scorer"] <= 2e-6, (meth_k, p_chk)
+    clone_sum = addon["width_clone_and_dual_gram_diagnostics_summary"]
+    assert clone_sum["n_checked_distinct_source_models"] == 4
+    assert clone_sum["by_architecture"]["s1_gru_35k"]["n_distinct_source_models"] == 2
+    assert clone_sum["by_architecture"]["s1_tf_34k"]["n_distinct_source_models"] == 2
+    assert (
+        addon["matched_access_arm6_economics"][
+            "save_reload_verifications_per_command_both_sides"
+        ]
+        == 1
+    )
+    decomp = addon["stage1_vs_stage2_penc_corner_decomposition"][
+        "summary_by_arch_and_pooled"
+    ]
+    assert set(decomp.keys()) == {"s1_gru_35k", "s1_tf_34k", "pooled_all_episodes"}
     assert len(addon["granular_per_block_scaling_contract_rows"]) > 20
 
