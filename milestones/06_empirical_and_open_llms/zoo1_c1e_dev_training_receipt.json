@@ -1,0 +1,128 @@
+{
+  "billing_before_dev_evaluator": {
+    "downstream_reserve_usd": 0.0,
+    "effective_spent_usd": 0.693619,
+    "external_c1e_settled_usd": 0.0003,
+    "external_c1e_with_buffer_usd": 0.02,
+    "hard_c1e_cap_usd": 2.5,
+    "inflight_or_failed_unsettled_entries": 1,
+    "next_stage_upper_bound_usd": 0.182083,
+    "preledger_runner_settled_usd": 0.043699,
+    "provider_settled_c1e_usd": 0.55519623,
+    "remaining_headroom_after_committed_usd": 1.624298,
+    "unsettled_local_excess_usd": 0.118723,
+    "within_cap": true,
+    "worst_case_committed_usd": 0.875702
+  },
+  "manifest_sha256": "9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad",
+  "schema_version": "muat_zoo1_c1e_dev_training_receipt_v1",
+  "sentinel_cost_screen": {
+    "billing_after_sentinel": {
+      "downstream_reserve_usd": 0.0,
+      "effective_spent_usd": 0.183039,
+      "external_c1e_settled_usd": 0.0003,
+      "external_c1e_with_buffer_usd": 0.02,
+      "hard_c1e_cap_usd": 2.5,
+      "inflight_or_failed_unsettled_entries": 1,
+      "next_stage_upper_bound_usd": 0.0,
+      "preledger_runner_settled_usd": 0.043699,
+      "provider_settled_c1e_usd": 0.10626235,
+      "remaining_headroom_after_committed_usd": 2.316961,
+      "unsettled_local_excess_usd": 0.057077,
+      "within_cap": true,
+      "worst_case_committed_usd": 0.183039
+    },
+    "full_container_rate_usd_per_hr": 1.15,
+    "hard_c1e_cap_usd": 2.5,
+    "manifest_sha256": "9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad",
+    "passes_sentinel_qc_and_projection_gate": true,
+    "per_unique_model_cold_gpu_sec": 10.1912,
+    "projected_remaining_dev_and_eval_usd": 0.5765,
+    "projected_remaining_full_c1e_usd": 1.4741,
+    "projected_total_c1e_all_in_no_double_count_usd": 1.6571,
+    "retained_failed_sentinel_subject_ids": [],
+    "runner_script_sha256": "d0c43e34c46198ea1205b98e24f6915ccb2934c58af6420ae2a75c34c4f75996",
+    "schema_version": "muat_zoo1_c1e_cold_sentinel_receipt_v1",
+    "sentinel_30_slots_digests_sha256": "744eaa04a83c61769ab47bea3d5c8b5efb050317c02c934094cbddb9b89e4ccd",
+    "sentinel_blocks": [
+      "c1e_dev_val_c_mlp_30k_blk00",
+      "c1e_dev_val_c_tf_30k_blk00"
+    ],
+    "sentinel_byte_identical_boundary_source_pairs": 4,
+    "sentinel_cached_reused": 0,
+    "sentinel_cold_timing": true,
+    "sentinel_fresh_trained": 26,
+    "sentinel_gpu_sum_sec": 264.97,
+    "sentinel_qc_by_arch_and_role": {
+      "c_mlp_30k::block_axes_cal": {
+        "qualified": 9,
+        "total": 9
+      },
+      "c_mlp_30k::block_oneshot_05_05": {
+        "qualified": 2,
+        "total": 2
+      },
+      "c_mlp_30k::block_source": {
+        "qualified": 4,
+        "total": 4
+      },
+      "c_tf_30k::block_axes_cal": {
+        "qualified": 9,
+        "total": 9
+      },
+      "c_tf_30k::block_oneshot_05_05": {
+        "qualified": 2,
+        "total": 2
+      },
+      "c_tf_30k::block_source": {
+        "qualified": 4,
+        "total": 4
+      }
+    },
+    "sentinel_qual_rate": 1.0,
+    "sentinel_qualified": 30,
+    "sentinel_total_slots": 30,
+    "sentinel_wall_sec": 184.991,
+    "shard_worker_timeout_sec": 480,
+    "single_shard_worker_upper_bound_usd": 0.162917
+  },
+  "training_summary": {
+    "dev_val_qual_rate": 1.0,
+    "max_concurrent_subbatch_workers_used": 5,
+    "min_cohort_qual_gate": 0.85,
+    "n_cached_reused_slots": 30,
+    "n_fresh_trained_in_this_run": 130,
+    "n_qualified_accumulated": 180,
+    "n_qualified_fresh_in_this_run": 150,
+    "qc_by_arch_and_role": {
+      "c_mlp_30k::block_axes_cal": {
+        "qualified": 54,
+        "total": 54
+      },
+      "c_mlp_30k::block_oneshot_05_05": {
+        "qualified": 12,
+        "total": 12
+      },
+      "c_mlp_30k::block_source": {
+        "qualified": 24,
+        "total": 24
+      },
+      "c_tf_30k::block_axes_cal": {
+        "qualified": 54,
+        "total": 54
+      },
+      "c_tf_30k::block_oneshot_05_05": {
+        "qualified": 12,
+        "total": 12
+      },
+      "c_tf_30k::block_source": {
+        "qualified": 24,
+        "total": 24
+      }
+    },
+    "retained_failed_subject_ids": [],
+    "shard_worker_timeout_sec": 480,
+    "total_slots": 180,
+    "train_cal_qual_rate": 1.0
+  }
+}

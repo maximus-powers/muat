@@ -1,0 +1,65 @@
+{
+  "cached_retry": {
+    "container": "ta-01M9FZR8NKSNMAD1R5X50HN5XR",
+    "fresh": false,
+    "opens": 0,
+    "recovered": true,
+    "scores": 0,
+    "status": "OK"
+  },
+  "manifest_sha256": "9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad",
+  "paired_control_intervals_all_4_complete_arms_verified": true,
+  "pre_claim_public_tamper_rejections": 5,
+  "provider_and_ledger_billing": {
+    "downstream_reserve_usd": 0.0,
+    "effective_spent_usd": 0.798344,
+    "external_c1e_settled_usd": 0.0003,
+    "external_c1e_with_buffer_usd": 0.02,
+    "hard_c1e_cap_usd": 2.5,
+    "inflight_or_failed_unsettled_entries": 1,
+    "next_stage_upper_bound_usd": 0.0,
+    "preledger_runner_settled_usd": 0.043699,
+    "provider_settled_c1e_usd": 0.67143253,
+    "remaining_headroom_after_committed_usd": 1.701656,
+    "unsettled_local_excess_usd": 0.107211,
+    "within_cap": true,
+    "worst_case_committed_usd": 0.798344
+  },
+  "reserve_sha256": "b66a4c3ce7b2115bd65a2b2e3035351b8ddb22453676dc8404c54bf77a9462b9",
+  "ruff_and_ast_verified": {
+    "ast_decrypt_placement": {
+      "callback_decrypt_calls": 1,
+      "outer_decrypt_calls": 0
+    },
+    "cpu_elapsed_sec": 0.081,
+    "ruff_clean": true
+  },
+  "runner_script_sha256": "827e8e17bb7db04f8fa7789e81d958ad5fa4618ec62f4cf028b8642795d2d047",
+  "scientific_module_digests": {
+    "model_zoo/dataset_generation/zoo1_c1e_continuous_exact.py": "12a4e42b04edd5a2fa3a7d2fb7633e57d31c6436eee6d4219a6780dd80c0de27",
+    "model_zoo/dataset_generation/zoo1_c1r_replication.py": "0ac16cdaf59728722721cbd07115e1255efe288c8952f5d569b3b9cce1e3827d",
+    "model_zoo/dataset_generation/zoo1_c_compilers.py": "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d",
+    "model_zoo/dataset_generation/zoo1_c_evaluator.py": "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30",
+    "model_zoo/dataset_generation/zoo1_c_tasks.py": "4ad6230e9933c1c199dd0108eb3c84a1e56e543da25121c7aecf234c4c3325d1"
+  },
+  "surrogate_dry_run_ok": true,
+  "total_opens": 1,
+  "total_scores": 1,
+  "two_container_race": [
+    {
+      "container": "ta-01M9FZR8GX2HPW9RV9C92AMP4R",
+      "fresh": true,
+      "opens": 1,
+      "recovered": false,
+      "scores": 1,
+      "status": "OK"
+    },
+    {
+      "container": "ta-01M9FZR8NKSNMAD1R5X50HN5XR",
+      "error": "Commitment 54c8e0a1486a5fcad1a11b201e7da58392c14a3863cb8968faeb23ab7bfa0297 already claimed!",
+      "opens": 0,
+      "scores": 0,
+      "status": "REJECTED_CONTENDER"
+    }
+  ]
+}

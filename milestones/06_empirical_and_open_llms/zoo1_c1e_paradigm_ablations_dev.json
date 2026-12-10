@@ -1,0 +1,435 @@
+{
+  "architectures": {
+    "c_mlp_30k": {
+      "decoder_paradigms_corner_joint_mae": {
+        "blind_192_dual_axis_variance_discovery_head_regime_e": {
+          "episode_mean": 0.022257,
+          "lcb_95": 0.01992,
+          "lcb_95_one_sided": 0.020061,
+          "mean": 0.022257,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.023931,
+          "ucb_95_one_sided": 0.023791
+        },
+        "cross_lineage_global_basis_r24_regime_e": {
+          "episode_mean": 0.209179,
+          "lcb_95": 0.114482,
+          "lcb_95_one_sided": 0.119888,
+          "mean": 0.209179,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.303877,
+          "ucb_95_one_sided": 0.286946
+        },
+        "cross_lineage_per_layer_uv_r8_no_diag_regime_e": {
+          "episode_mean": 0.172092,
+          "lcb_95": 0.139199,
+          "lcb_95_one_sided": 0.139964,
+          "mean": 0.172092,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.211519,
+          "ucb_95_one_sided": 0.204985
+        },
+        "cross_lineage_shared_block_diag_skip_r8_regime_e": {
+          "episode_mean": 0.161375,
+          "lcb_95": 0.126226,
+          "lcb_95_one_sided": 0.131235,
+          "mean": 0.161375,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.196524,
+          "ucb_95_one_sided": 0.190674
+        },
+        "local_frame_head_only_regime_e": {
+          "episode_mean": 0.022457,
+          "lcb_95": 0.019882,
+          "lcb_95_one_sided": 0.020726,
+          "mean": 0.022457,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.024189,
+          "ucb_95_one_sided": 0.024118
+        },
+        "local_frame_multilayer_uv_diag_skip_r8_regime_e": {
+          "episode_mean": 0.022368,
+          "lcb_95": 0.019712,
+          "lcb_95_one_sided": 0.020537,
+          "mean": 0.022368,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.024199,
+          "ucb_95_one_sided": 0.024069
+        },
+        "nadaraya_watson_gaussian_smoothing_plus_head_regime_e": {
+          "episode_mean": 0.204589,
+          "lcb_95": 0.163482,
+          "lcb_95_one_sided": 0.165235,
+          "mean": 0.204589,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.245696,
+          "ucb_95_one_sided": 0.245159
+        }
+      },
+      "decoder_paradigms_protected_drift_mae": {
+        "blind_192_dual_axis_variance_discovery_head_regime_e": {
+          "episode_mean": 0.003429,
+          "lcb_95": 0.002264,
+          "lcb_95_one_sided": 0.002338,
+          "mean": 0.003429,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.005014,
+          "ucb_95_one_sided": 0.004883
+        },
+        "cross_lineage_global_basis_r24_regime_e": {
+          "episode_mean": 0.027278,
+          "lcb_95": 0.017403,
+          "lcb_95_one_sided": 0.017543,
+          "mean": 0.027278,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.041176,
+          "ucb_95_one_sided": 0.039678
+        },
+        "cross_lineage_per_layer_uv_r8_no_diag_regime_e": {
+          "episode_mean": 0.030685,
+          "lcb_95": 0.021093,
+          "lcb_95_one_sided": 0.021416,
+          "mean": 0.030685,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.040277,
+          "ucb_95_one_sided": 0.039713
+        },
+        "cross_lineage_shared_block_diag_skip_r8_regime_e": {
+          "episode_mean": 0.032415,
+          "lcb_95": 0.020047,
+          "lcb_95_one_sided": 0.020301,
+          "mean": 0.032415,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.044783,
+          "ucb_95_one_sided": 0.04375
+        },
+        "local_frame_head_only_regime_e": {
+          "episode_mean": 0.003429,
+          "lcb_95": 0.002264,
+          "lcb_95_one_sided": 0.002338,
+          "mean": 0.003429,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.005014,
+          "ucb_95_one_sided": 0.004883
+        },
+        "local_frame_multilayer_uv_diag_skip_r8_regime_e": {
+          "episode_mean": 0.003427,
+          "lcb_95": 0.002267,
+          "lcb_95_one_sided": 0.002333,
+          "mean": 0.003427,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.005009,
+          "ucb_95_one_sided": 0.004874
+        },
+        "nadaraya_watson_gaussian_smoothing_plus_head_regime_e": {
+          "episode_mean": 0.006413,
+          "lcb_95": 0.00467,
+          "lcb_95_one_sided": 0.004958,
+          "mean": 0.006413,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.008107,
+          "ucb_95_one_sided": 0.007868
+        }
+      },
+      "decoder_param_footprints": {
+        "global_basis_r24_params": 702512,
+        "per_layer_uv_r8_params": 425616,
+        "shared_block_diag_skip_r8_params": 155841,
+        "shared_vs_global_ratio": 0.22183
+      },
+      "encoder_paradigms_uv_mse": {
+        "affine_ridge_prob_only_penc": {
+          "episode_mean": 2e-05,
+          "lcb_95": 9e-06,
+          "lcb_95_one_sided": 1.1e-05,
+          "mean": 2e-05,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 3e-05,
+          "ucb_95_one_sided": 3e-05
+        },
+        "affine_ridge_prob_plus_0p15_centered_logit_penc": {
+          "episode_mean": 0.000257,
+          "lcb_95": 0.000231,
+          "lcb_95_one_sided": 0.000234,
+          "mean": 0.000257,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.000284,
+          "ucb_95_one_sided": 0.000281
+        },
+        "canonical_keyed_deepsets_penc": {
+          "episode_mean": 0.009669,
+          "lcb_95": 0.002452,
+          "lcb_95_one_sided": 0.002453,
+          "mean": 0.009669,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.02193,
+          "ucb_95_one_sided": 0.021388
+        },
+        "canonical_keyed_deepsets_unseen_bank": {
+          "episode_mean": 0.137278,
+          "lcb_95": 0.106206,
+          "lcb_95_one_sided": 0.110689,
+          "mean": 0.137278,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.168351,
+          "ucb_95_one_sided": 0.16664
+        },
+        "keyed_self_attn_set_transformer_penc": {
+          "episode_mean": 0.000403,
+          "lcb_95": 0.000299,
+          "lcb_95_one_sided": 0.000311,
+          "mean": 0.000403,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.000523,
+          "ucb_95_one_sided": 0.000511
+        },
+        "keyed_self_attn_set_transformer_unseen_bank": {
+          "episode_mean": 0.084421,
+          "lcb_95": 0.083258,
+          "lcb_95_one_sided": 0.08331,
+          "mean": 0.084421,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.085606,
+          "ucb_95_one_sided": 0.085532
+        }
+      }
+    },
+    "c_tf_30k": {
+      "decoder_paradigms_corner_joint_mae": {
+        "blind_192_dual_axis_variance_discovery_head_regime_e": {
+          "episode_mean": 0.148304,
+          "lcb_95": 0.081174,
+          "lcb_95_one_sided": 0.091065,
+          "mean": 0.148304,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.215434,
+          "ucb_95_one_sided": 0.205374
+        },
+        "cross_lineage_global_basis_r24_regime_e": {
+          "episode_mean": 0.387846,
+          "lcb_95": 0.268763,
+          "lcb_95_one_sided": 0.281324,
+          "mean": 0.387846,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.512414,
+          "ucb_95_one_sided": 0.494369
+        },
+        "cross_lineage_per_layer_uv_r8_no_diag_regime_e": {
+          "episode_mean": 0.386124,
+          "lcb_95": 0.25177,
+          "lcb_95_one_sided": 0.261137,
+          "mean": 0.386124,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.532878,
+          "ucb_95_one_sided": 0.520478
+        },
+        "cross_lineage_shared_block_diag_skip_r8_regime_e": {
+          "episode_mean": 0.404789,
+          "lcb_95": 0.305706,
+          "lcb_95_one_sided": 0.308697,
+          "mean": 0.404789,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.539873,
+          "ucb_95_one_sided": 0.526345
+        },
+        "local_frame_head_only_regime_e": {
+          "episode_mean": 0.052855,
+          "lcb_95": 0.042265,
+          "lcb_95_one_sided": 0.044217,
+          "mean": 0.052855,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.06162,
+          "ucb_95_one_sided": 0.060747
+        },
+        "local_frame_multilayer_uv_diag_skip_r8_regime_e": {
+          "episode_mean": 0.052851,
+          "lcb_95": 0.042237,
+          "lcb_95_one_sided": 0.044189,
+          "mean": 0.052851,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.061611,
+          "ucb_95_one_sided": 0.060708
+        },
+        "nadaraya_watson_gaussian_smoothing_plus_head_regime_e": {
+          "episode_mean": 0.204342,
+          "lcb_95": 0.161646,
+          "lcb_95_one_sided": 0.165533,
+          "mean": 0.204342,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.247038,
+          "ucb_95_one_sided": 0.246232
+        }
+      },
+      "decoder_paradigms_protected_drift_mae": {
+        "blind_192_dual_axis_variance_discovery_head_regime_e": {
+          "episode_mean": 0.029017,
+          "lcb_95": 0.021094,
+          "lcb_95_one_sided": 0.021334,
+          "mean": 0.029017,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.0367,
+          "ucb_95_one_sided": 0.035664
+        },
+        "cross_lineage_global_basis_r24_regime_e": {
+          "episode_mean": 0.032907,
+          "lcb_95": 0.027781,
+          "lcb_95_one_sided": 0.028829,
+          "mean": 0.032907,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.037963,
+          "ucb_95_one_sided": 0.036985
+        },
+        "cross_lineage_per_layer_uv_r8_no_diag_regime_e": {
+          "episode_mean": 0.029552,
+          "lcb_95": 0.020308,
+          "lcb_95_one_sided": 0.020523,
+          "mean": 0.029552,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.041998,
+          "ucb_95_one_sided": 0.038582
+        },
+        "cross_lineage_shared_block_diag_skip_r8_regime_e": {
+          "episode_mean": 0.029123,
+          "lcb_95": 0.022088,
+          "lcb_95_one_sided": 0.022836,
+          "mean": 0.029123,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.036157,
+          "ucb_95_one_sided": 0.035684
+        },
+        "local_frame_head_only_regime_e": {
+          "episode_mean": 0.025564,
+          "lcb_95": 0.018873,
+          "lcb_95_one_sided": 0.020474,
+          "mean": 0.025564,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.032831,
+          "ucb_95_one_sided": 0.030902
+        },
+        "local_frame_multilayer_uv_diag_skip_r8_regime_e": {
+          "episode_mean": 0.025564,
+          "lcb_95": 0.018868,
+          "lcb_95_one_sided": 0.020446,
+          "mean": 0.025564,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.032846,
+          "ucb_95_one_sided": 0.030681
+        },
+        "nadaraya_watson_gaussian_smoothing_plus_head_regime_e": {
+          "episode_mean": 0.01576,
+          "lcb_95": 0.012374,
+          "lcb_95_one_sided": 0.013171,
+          "mean": 0.01576,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.018892,
+          "ucb_95_one_sided": 0.018349
+        }
+      },
+      "decoder_param_footprints": {
+        "global_basis_r24_params": 980912,
+        "per_layer_uv_r8_params": 756336,
+        "shared_block_diag_skip_r8_params": 225985,
+        "shared_vs_global_ratio": 0.23038
+      },
+      "encoder_paradigms_uv_mse": {
+        "affine_ridge_prob_only_penc": {
+          "episode_mean": 9.8e-05,
+          "lcb_95": 2.4e-05,
+          "lcb_95_one_sided": 2.8e-05,
+          "mean": 9.8e-05,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.000171,
+          "ucb_95_one_sided": 0.000166
+        },
+        "affine_ridge_prob_plus_0p15_centered_logit_penc": {
+          "episode_mean": 0.005885,
+          "lcb_95": 0.002525,
+          "lcb_95_one_sided": 0.002659,
+          "mean": 0.005885,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.009653,
+          "ucb_95_one_sided": 0.009245
+        },
+        "canonical_keyed_deepsets_penc": {
+          "episode_mean": 0.001621,
+          "lcb_95": 0.000857,
+          "lcb_95_one_sided": 0.000859,
+          "mean": 0.001621,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.003044,
+          "ucb_95_one_sided": 0.003018
+        },
+        "canonical_keyed_deepsets_unseen_bank": {
+          "episode_mean": 0.142861,
+          "lcb_95": 0.107147,
+          "lcb_95_one_sided": 0.109544,
+          "mean": 0.142861,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.189099,
+          "ucb_95_one_sided": 0.178575
+        },
+        "keyed_self_attn_set_transformer_penc": {
+          "episode_mean": 0.003564,
+          "lcb_95": 0.000383,
+          "lcb_95_one_sided": 0.000509,
+          "mean": 0.003564,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.007279,
+          "ucb_95_one_sided": 0.007152
+        },
+        "keyed_self_attn_set_transformer_unseen_bank": {
+          "episode_mean": 0.023334,
+          "lcb_95": 0.010365,
+          "lcb_95_one_sided": 0.011107,
+          "mean": 0.023334,
+          "n_clusters": 4,
+          "n_episodes": 16,
+          "ucb_95": 0.036687,
+          "ucb_95_one_sided": 0.036302
+        }
+      }
+    }
+  },
+  "evaluation_scope": "unseen_dev_val_subjects_AND_disjoint_unseen_eval_prompts_D_eval_dev_c1e (hyperdecoders fit strictly on disjoint U_train_c1e[::48] 512-row slice; 0 prompt overlap with D_eval_dev_c1e).",
+  "note": "Executed strictly on train_cal -> dev_val on muat-zoo1-c1e-dev (0 sealed_test touch, 0 vault mount).",
+  "schema_version": "muat_zoo1_c1e_dev_paradigm_ablations_v2"
+}

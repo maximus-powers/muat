@@ -1976,9 +1976,19 @@ def run_c1e_surrogate_dummy_preflight(
         device="cuda",
     )
     _assert_pure_aggregates(surr)
+    for g_arm in (
+        "primary_pooled_blend_head",
+        "same_packet_pooled_poly2_head",
+        "same_packet_blend_multilayer_factorized",
+        "same_packet_poly2_multilayer_factorized",
+    ):
+        pci = surr["gate_evaluations"][g_arm].get("paired_control_intervals", {})
+        if len(pci) != 7:
+            raise C1EGuardError(f"Missing 7 paired_control_intervals on {g_arm}")
     return {
         "pre_claim_public_tamper_rejections": rejected_tampers,
         "surrogate_dry_run_ok": True,
+        "paired_control_intervals_all_4_complete_arms_verified": True,
         "n_arms_scored": len(surr["arms"]),
         "gpu_elapsed_sec": round(time.perf_counter() - t_surr0, 3),
         "dummy_commitment": comm,
@@ -2684,6 +2694,20 @@ def main(
     res_sha = manifest["pool_digests"]["escrow_candidate_reserve_c1e_sha256"]
 
     if mode == "dummy-preflight":
+        eid_lint, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="dummy_preflight_cpu_ruff_and_ast",
+            n_workers=1,
+            timeout_sec=INSPECT_CPU_TIMEOUT_SEC,
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+        lint_pre = verify_c1e_runner_ruff_and_ast.remote()
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_lint,
+            [float(lint_pre["cpu_elapsed_sec"])],
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
         f_sha = freeze_commit_sha or "dummy_freeze_sha"
         race_cpu_ub = _worker_batch_upper_bound_usd(
             3, DUMMY_CPU_TIMEOUT_SEC, CPU_HELPER_CONTAINER_USD_PER_HR
@@ -2750,6 +2774,10 @@ def main(
                 "pre_claim_public_tamper_rejections"
             ],
             "surrogate_dry_run_ok": pre["surrogate_dry_run_ok"],
+            "paired_control_intervals_all_4_complete_arms_verified": pre[
+                "paired_control_intervals_all_4_complete_arms_verified"
+            ],
+            "ruff_and_ast_verified": lint_pre,
             "two_container_race": race_2,
             "cached_retry": retry_1,
             "total_opens": tot_opens,
@@ -2922,14 +2950,34 @@ def main(
         )
         wall_1s = time.perf_counter() - t_1s0
         ev_sec_1s = float(res_1s["result"].get("evaluation_elapsed_sec", 0.0))
-        _finalize_c1e_stage_after_return(
+        bill_after_1s = _finalize_c1e_stage_after_return(
             ledger_path,
             eid_1s,
             [max(ev_sec_1s, wall_1s)],
             rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
         )
+        cb_res_bytes = (
+            json.dumps(res_1s["result"], indent=2, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        conf_payload = {
+            **res_1s["result"],
+            "guard_delivery_provenance": {
+                "fresh_evaluation_executed": bool(
+                    res_1s["fresh_evaluation_executed"]
+                ),
+                "recovered_from_durable_claim": bool(
+                    res_1s["recovered_from_durable_claim"]
+                ),
+                "delivery_modal_app_id": str(app.app_id or ""),
+                "recorded_durable_callback_result_sha256": _sha256_bytes(
+                    cb_res_bytes
+                ),
+                "post_oneshot_provider_and_ledger_billing": bill_after_1s,
+            },
+        }
+        _assert_pure_aggregates(conf_payload)
         conf_path.write_text(
-            json.dumps(res_1s["result"], indent=2, sort_keys=True) + "\n",
+            json.dumps(conf_payload, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         print(

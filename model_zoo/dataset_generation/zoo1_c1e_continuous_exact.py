@@ -1722,17 +1722,20 @@ def score_c1e_on_split(
         ni_ci = cluster_bootstrap_ci(
             diff_vs_ind_lora, store[cand_key]["blocks"], seed=bootstrap_seed + 901
         )
-        t_ax = _tost_corner(cand_key, "axes_only", 0.015)["verdict"] == "SUPERIOR"
-        t_so = _tost_corner(cand_key, sopt_key, 0.015)["verdict"] == "SUPERIOR"
-        t_ps = _tost_corner(cand_key, psnap_key, 0.015)["verdict"] == "SUPERIOR"
-        t_cf_s = _tost_cf_delta(cand_key, sopt_key, 0.025)["verdict"] == "SUPERIOR"
-        t_cf_p = _tost_cf_delta(cand_key, psnap_key, 0.025)["verdict"] == "SUPERIOR"
-        t_unp = (
-            _tost_corner(cand_key, "unpooled_192_degree2_poly_regime_e", 0.015)[
-                "verdict"
-            ]
-            == "SUPERIOR"
+        tost_ax = _tost_corner(cand_key, "axes_only", 0.015)
+        tost_so = _tost_corner(cand_key, sopt_key, 0.015)
+        tost_ps = _tost_corner(cand_key, psnap_key, 0.015)
+        tost_cf_s = _tost_cf_delta(cand_key, sopt_key, 0.025)
+        tost_cf_p = _tost_cf_delta(cand_key, psnap_key, 0.025)
+        tost_unp = _tost_corner(
+            cand_key, "unpooled_192_degree2_poly_regime_e", 0.015
         )
+        t_ax = tost_ax["verdict"] == "SUPERIOR"
+        t_so = tost_so["verdict"] == "SUPERIOR"
+        t_ps = tost_ps["verdict"] == "SUPERIOR"
+        t_cf_s = tost_cf_s["verdict"] == "SUPERIOR"
+        t_cf_p = tost_cf_p["verdict"] == "SUPERIOR"
+        t_unp = tost_unp["verdict"] == "SUPERIOR"
         sl_ci = co["same_sign_counterfactual_amplitude"][
             "same_sign_pair_amplitude_slope_ratio"
         ]
@@ -1788,6 +1791,15 @@ def score_c1e_on_split(
             "noninferiority_diff_vs_ind_poly2_lora_ucb_one_sided": ni_ci[
                 "ucb_95_one_sided"
             ],
+            "paired_control_intervals": {
+                "vs_axes_only_corner_d0p015": tost_ax,
+                "vs_sign_only_opt_corner_d0p015": tost_so,
+                "vs_public_fit_and_dev_snap_corner_d0p015": tost_ps,
+                "vs_sign_only_opt_cf_delta_d0p025": tost_cf_s,
+                "vs_public_fit_and_dev_snap_cf_delta_d0p025": tost_cf_p,
+                "vs_unpooled_192_poly2_corner_d0p015": tost_unp,
+                "diff_vs_independent_same_packet_poly2_lora_corner": ni_ci,
+            },
             "all_8_conditions_pass": bool(
                 c1 and c2 and c3 and c4 and c5 and c6 and c7 and c8
             ),

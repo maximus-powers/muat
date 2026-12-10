@@ -73,6 +73,149 @@
         91.072,
         173.898
       ]
+    },
+    {
+      "app_id": "ap-146vEFUxdQF7Wb5lpsZ6jB",
+      "completed_at_unix": 1796905889.305,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796905867.997,
+      "effective_spent_before_dispatch_usd": 0.183039,
+      "entry_id": "dev_remaining_cpu_cache_inspect:febde3dcd7",
+      "metered_upper_usd": 0.002624,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.13326615,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "stage": "dev_remaining_cpu_cache_inspect",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        17.237
+      ]
+    },
+    {
+      "app_id": "ap-146vEFUxdQF7Wb5lpsZ6jB",
+      "completed_at_unix": 1796906093.564,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796905896.631,
+      "effective_spent_before_dispatch_usd": 0.185663,
+      "entry_id": "dev_cal_rem_subbatch_00_5w:113e5eb8f7",
+      "metered_upper_usd": 0.248697,
+      "n_workers": 5,
+      "provider_settled_at_dispatch_usd": 0.13326615,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.814583,
+      "stage": "dev_cal_rem_subbatch_00_5w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        89.754,
+        88.844,
+        88.396,
+        183.807,
+        177.73
+      ]
+    },
+    {
+      "app_id": "ap-146vEFUxdQF7Wb5lpsZ6jB",
+      "completed_at_unix": 1796906287.952,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906101.983,
+      "effective_spent_before_dispatch_usd": 0.43436,
+      "entry_id": "dev_cal_rem_subbatch_01_5w:12738c3c38",
+      "metered_upper_usd": 0.259259,
+      "n_workers": 5,
+      "provider_settled_at_dispatch_usd": 0.29906813,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.814583,
+      "stage": "dev_cal_rem_subbatch_01_5w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        154.241,
+        74.001,
+        87.211,
+        167.024,
+        179.115
+      ]
+    },
+    {
+      "app_id": "ap-146vEFUxdQF7Wb5lpsZ6jB",
+      "completed_at_unix": 1796906436.629,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906293.299,
+      "effective_spent_before_dispatch_usd": 0.693619,
+      "entry_id": "dev_evaluator_and_paradigm_ablations:b369ba783b",
+      "metered_upper_usd": 0.055366,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.55519623,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.182083,
+      "stage": "dev_evaluator_and_paradigm_ablations",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 540,
+      "worker_elapsed_secs": [
+        143.321
+      ]
+    },
+    {
+      "app_id": "ap-PbAxawGamLGKiOh5qzf7Vx",
+      "completed_at_unix": 1796906580.461,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906576.919,
+      "effective_spent_before_dispatch_usd": 0.748985,
+      "entry_id": "dummy_preflight_cpu_ruff_and_ast:bed50cb6c7",
+      "metered_upper_usd": 0.001671,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.65799354,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "stage": "dummy_preflight_cpu_ruff_and_ast",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        0.081
+      ]
+    },
+    {
+      "app_id": "ap-PbAxawGamLGKiOh5qzf7Vx",
+      "completed_at_unix": 1796906683.722,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906583.863,
+      "effective_spent_before_dispatch_usd": 0.750656,
+      "entry_id": "dummy_preflight_surrogate_gpu:caffafdc6f",
+      "metered_upper_usd": 0.041482,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.65799354,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.162917,
+      "stage": "dummy_preflight_surrogate_gpu",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        99.858
+      ]
+    },
+    {
+      "app_id": "ap-PbAxawGamLGKiOh5qzf7Vx",
+      "completed_at_unix": 1796906695.384,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906688.145,
+      "effective_spent_before_dispatch_usd": 0.792138,
+      "entry_id": "dummy_preflight_cpu_race_and_retry:98e6f58001",
+      "metered_upper_usd": 0.006206,
+      "n_workers": 3,
+      "provider_settled_at_dispatch_usd": 0.67143253,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.035,
+      "stage": "dummy_preflight_cpu_race_and_retry",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        7.238,
+        7.238,
+        7.238
+      ]
     }
   ],
   "eval_worker_timeout_sec": 540,
