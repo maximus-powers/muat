@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "mode": "dummy_guard_preflight",
+  "mode": "dummy_guard_preflight_v2_cross_container",
   "zero_sealed_access": {
     "sealed_volume_mounted": false,
     "evaluator_vault_mounted": false,
@@ -31,15 +31,31 @@
     "tampered_1byte_ckpt_rejected": true,
     "extra_rogue_ckpt_file_rejected": true,
     "missing_ckpt_file_rejected": true,
-    "aes256_gcm_aad_and_compact_json_commitment_verified": true,
+    "exact_single_key_binding_verified": "muat-zoo1-v4-evaluator-master",
+    "exact_64byte_second_half_slice_aes256_gcm_verified": true,
+    "first_half_slice_key_rejected": true,
     "wrong_escrow_commitment_rejected": true,
-    "durable_claim_first_run_eval_calls": 1,
-    "durable_claim_retry_eval_calls": 1,
-    "durable_claim_changed_code_sha_eval_calls": 1,
-    "concurrent_2process_race_total_eval_calls": 1,
-    "concurrent_contender_rejected": true,
-    "orphaned_crashed_claim_rejected_zero_evals": true,
-    "raw_logit_and_nonce_leak_filter_verified": true
+    "raw_logit_and_nonce_leak_filter_verified": true,
+    "dual_manifest_m13_and_m2_nominal_separation_verified": true,
+    "all_11_deterministic_banks_array_equal_verified": true,
+    "tampered_penc_bank_array_rejected": true
   },
-  "elapsed_sec": 8.758
+  "cross_container_modal_claim_race": {
+    "backend": "modal.Dict.put(skip_if_exists=True) + modal.Volume permanent record (0 open descriptors)",
+    "race_container_task_ids": [
+      "ta-01M9F7P0E56NKPNXKFBA0S61SR",
+      "ta-01M9F7P120R9KTBMB1RESXDNMR"
+    ],
+    "fresh_postcheck_container_task_id": "ta-01M9F7P971SAN2TY5JZATMS7PR",
+    "race_container_nodes_count": 2,
+    "winner_count": 1,
+    "rejected_contender_count": 1,
+    "total_eval_executions_across_all_containers": 1,
+    "fresh_separate_worker_retry_recovered": true,
+    "changed_code_sha_retry_recovered": true,
+    "post_7day_dict_expiry_volume_recovery_verified": true,
+    "orphaned_claim_fail_closed_verified": true,
+    "throwaway_namespace_cleaned": true
+  },
+  "elapsed_sec": 27.609
 }

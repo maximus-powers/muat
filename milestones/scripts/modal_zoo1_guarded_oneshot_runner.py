@@ -2,25 +2,33 @@
 
 Provides two strictly separated execution modes:
 1. `--mode dummy-preflight` (DEFAULT, SAFE, ZERO SEALED/VAULT MOUNTS):
-   - Mounts ONLY `muat-zoo1-dev` (`0` sealed mounts, `0` vault mounts, `0` secrets).
+   - Mounts ONLY `muat-zoo1-dev` and throwaway `muat-zoo1-oneshot-dummy-test`
+     (`0` mounts of `muat-zoo1-sealed-audit`, `0` mounts of
+     `muat-zoo1-v4-evaluator-vault`, `0` attachment of
+     `muat-zoo1-v4-evaluator-master`).
    - Runs canonical repo-root `ruff check` across all `Zoo-1` and repo targets.
    - Verifies all frozen SHA-256 digests (`zoo1_phase1.py`, `zoo1_compilers.py`,
      `zoo1_evaluator.py`, `frozen_dev_configs.json`, `zoo1_dev_results.json`,
      `zoo1_phase1_manifest.json`, `escrow_candidate_reserve_ids`, `340` dev/cal
      checkpoints) and full-file pre-deserialization hashes of both `v2`
      (`46e1f1d6...`) and `v1` (`a2c79dbb...`) `.pt` bundles BEFORE `torch.load`.
-   - Exercises the exact guarded runner primitives on synthetic `/tmp` fixtures:
+   - Exercises the exact guarded runner primitives:
      * Generation-format sorted-JSON `162`-checkpoint map digest check + tamper,
        missing-ID, extra-file, and wrong-bundle-digest fail-closed rejections;
-     * Synthetic AES-256-GCM envelope authentication, AAD check, exact compact
-       opening-bytes SHA-256 commitment check, and `3,072`-row prefix/reserve
-       validation with zero secret/nonce/row leakage;
-     * Commitment-keyed durable atomic claim state machine: first run executes
-       once, retry recovers byte-identical recorded evaluation (`eval_calls=1`),
-       simulated runner code-SHA change cannot buy another look (`eval_calls=1`),
-       concurrent 2-process barrier race executes strictly once (`eval_calls=1`)
-       while rejecting the contender, and an orphaned/crashed claim without a
-       recorded result fails closed (`eval_calls=0`).
+     * Exact single-binding AES-256-GCM envelope opening (`key_binding ==
+       "muat-zoo1-v4-evaluator-master"`, `MUAT_ZOO1_EVALUATOR_V4` = 64-byte hex,
+       `AESGCM(bytes.fromhex(value)[32:])`), rejecting first-half-slice keys,
+       wrong AAD, and wrong opening commitment SHA-256;
+     * Real multi-container Modal race + fresh-worker recovery on throwaway
+       Modal Volume (`muat-zoo1-oneshot-dummy-test`) + named Modal Dict
+       (`muat-zoo1-oneshot-claim-registry`) using `Dict.put(...,
+       skip_if_exists=True)` + permanent committed volume records reloaded with
+       ZERO open file descriptors: two distinct Modal containers synchronize and
+       race (`distinct_containers=2`, `eval_calls=1`, `1` winner, `1` rejected),
+       followed by fresh separate-container retry recovery (`eval_calls=1`),
+       simulated runner code-SHA change (`eval_calls=1`), simulated 7-day Dict
+       expiry (`Dict.pop`) recovery from permanent volume record (`eval_calls=1`),
+       and orphaned `claim.json` fail-closed rejection (`eval_calls=0`).
 
 2. `--mode execute-real-oneshot --confirm-astra-guard-approved` (GUARDED ONE-SHOT):
    - Requires explicit `--confirm-astra-guard-approved` CLI flag after Astra
@@ -29,28 +37,19 @@ Provides two strictly separated execution modes:
      container mounting `muat-zoo1-dev`, `muat-zoo1-sealed-audit`, and read-only
      `muat-zoo1-v4-evaluator-vault` (`/evaluator/phase1-v4.sealed.json`) with
      `muat-zoo1-v4-evaluator-master`.
-   - Verifies all pinned digests (including generation-format sorted-JSON `162`
-     sealed checkpoint digest `806cf041...` and pre-deserialization `v1`/`v2`
-     bundle bytes), authenticates & verifies `P_audit_sealed` commitment
-     `4c53243b...`, atomically claims the commitment on `muat-zoo1-sealed-audit`
-     BEFORE scoring, executes `evaluate_frozen_bundle_on_split(..., mode="all")`
-     entirely in-process, asserts zero per-row/ID/nonce leakage, durably records
-     the aggregate JSON, and renders dark-mode 220-DPI `fig5..fig7` on a
-     separate dev-only CPU container.
 """
 from __future__ import annotations
 
 import base64
-import binascii
-import fcntl
 import hashlib
 import io
 import json
-import multiprocessing as mp
 import os
+import shutil
 import subprocess
 import tempfile
 import time
+import uuid
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -62,6 +61,9 @@ REPO_ROOT = Path("/home/agent/projects/muat")
 PINNED_MANIFEST_COMMIT_SHA = "c79854a0d0dc543db680ea7bad46b4e701e3e31e"
 PINNED_FREEZE_COMMIT_SHA = "cfffd88a4e7c88ac4cdc170b77e90103337ba66a"
 PINNED_ESCROW_SCHEMA = "muat-zoo1-phase1-evaluator-escrow-v1"
+PINNED_KEY_BINDING = "muat-zoo1-v4-evaluator-master"
+PINNED_EVALUATOR_SECRET_ENV = "MUAT_ZOO1_EVALUATOR_V4"
+PROD_CLAIM_NAMESPACE = "prod_zoo1_phase1_v4"
 
 PINNED_MANIFEST_SHA256 = (
     "25ee314f3bf2a05eb9b4ca59baa9008211fb9047e2f406a98a434d4acb7a0681"
@@ -148,6 +150,12 @@ sealed_vol = modal.Volume.from_name(
 vault_vol = modal.Volume.from_name(
     "muat-zoo1-v4-evaluator-vault", create_if_missing=False
 )
+dummy_claim_vol = modal.Volume.from_name(
+    "muat-zoo1-oneshot-dummy-test", create_if_missing=True
+)
+claim_registry_dict = modal.Dict.from_name(
+    "muat-zoo1-oneshot-claim-registry", create_if_missing=True
+)
 
 
 class GuardVerificationError(ValueError):
@@ -160,6 +168,76 @@ class ConcurrentOrUnfinishedClaimError(RuntimeError):
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _get_modal_container_id() -> str:
+    """Return unique Modal container runtime ID (`MODAL_TASK_ID` / `boot_id`)."""
+    task_id = os.environ.get("MODAL_TASK_ID", "").strip()
+    if task_id:
+        return task_id
+    boot_p = Path("/proc/sys/kernel/random/boot_id")
+    if boot_p.exists():
+        return boot_p.read_text(encoding="utf-8").strip()
+    return f"{os.uname().nodename}:{os.getpid()}"
+
+
+VERIFIED_BANK_ARRAY_KEYS = (
+    "B_qc",
+    "P_align",
+    "X_cal_pool",
+    "P_enc",
+    "P_kd_512",
+    "P_kd_2048",
+    "P_kd_8192",
+    "P_ft_96",
+    "P_ft_512",
+    "D_eval_dev",
+    "escrow_candidate_reserve_ids",
+)
+
+
+def _load_and_verify_deterministic_banks(
+    npz_path: Path,
+    generate_pools_fn: Callable[..., dict[str, Any]],
+) -> dict[str, Any]:
+    """Verify all 11 arrays in `banks_dev_v1.npz` match deterministic
+    `generate_dev_and_reserved_row_pools(master_seed=20261210)` via
+    `np.array_equal` (zero mutable-volume trust).
+    """
+    import numpy as np
+
+    if not npz_path.exists():
+        raise GuardVerificationError(f"Missing banks file: {npz_path}")
+    det_pools = generate_pools_fn(master_seed=20261210)
+    if (
+        det_pools["escrow_candidate_reserve_sha256"]
+        != PINNED_ESCROW_RESERVE_SHA256
+    ):
+        raise GuardVerificationError(
+            "Deterministic escrow reserve SHA-256 mismatch!"
+        )
+    with np.load(npz_path) as banks_npz:
+        loaded_banks = {k: banks_npz[k].copy() for k in banks_npz.files}
+    if "P_audit_sealed" in loaded_banks:
+        raise GuardVerificationError("Unexpected P_audit_sealed in dev banks!")
+    missing_keys = [
+        k for k in VERIFIED_BANK_ARRAY_KEYS if k not in loaded_banks
+    ]
+    if missing_keys:
+        raise GuardVerificationError(f"Missing bank arrays: {missing_keys}")
+    for k in VERIFIED_BANK_ARRAY_KEYS:
+        if not np.array_equal(loaded_banks[k], det_pools[k]):
+            raise GuardVerificationError(
+                f"Mutable-volume bank mismatch on {k!r} vs deterministic seed!"
+            )
+    if (
+        _sha256_bytes(loaded_banks["escrow_candidate_reserve_ids"].tobytes())
+        != PINNED_ESCROW_RESERVE_SHA256
+    ):
+        raise GuardVerificationError(
+            "Escrow candidate reserve SHA-256 mismatch!"
+        )
+    return {k: det_pools[k].copy() for k in VERIFIED_BANK_ARRAY_KEYS}
 
 
 def _verify_pinned_repo_files(repo_dir: Path) -> dict[str, str]:
@@ -201,7 +279,9 @@ def _verify_pinned_repo_files(repo_dir: Path) -> dict[str, str]:
 def _read_and_pin_bundle_bytes_before_load(
     bundle_path: Path, expected_sha256: str
 ) -> tuple[dict[str, Any], int, str]:
-    """Read entire `.pt` bundle into memory and verify SHA-256 BEFORE `torch.load`."""
+    """Read entire `.pt` bundle into memory (closing file immediately) and verify
+    full-file SHA-256 BEFORE `torch.load`.
+    """
     import torch
 
     if not bundle_path.exists():
@@ -279,144 +359,37 @@ def _verify_sealed_checkpoints_generation_json_sha256(
     return agg_sha, len(sha_by_id)
 
 
-def _decode_secret_material(raw_val: str, encoding_hint: str | None = None) -> bytes:
-    """Decode a secret env-var value into raw key material bytes."""
-    s = raw_val.strip()
-    hint = (encoding_hint or "").lower().strip()
-    if hint == "hex" or (
-        not hint
-        and len(s) in (64, 128)
-        and all(c in "0123456789abcdefABCDEF" for c in s)
-    ):
-        return bytes.fromhex(s)
-    if s.startswith("hex:"):
-        return bytes.fromhex(s[4:].strip())
-    if hint in ("base64", "b64") or s.startswith(("base64:", "b64:")):
-        payload = s.split(":", 1)[1].strip() if ":" in s else s
-        pad = "=" * (-len(payload) % 4)
-        return base64.b64decode(payload + pad)
-    try:
-        pad = "=" * (-len(s) % 4)
-        dec = base64.urlsafe_b64decode(s + pad)
-    except (binascii.Error, ValueError):
-        return s.encode("utf-8")
-    if len(dec) == 32:
-        return dec
-    return s.encode("utf-8")
-
-
-def _derive_candidate_aes256_keys(
-    key_binding: Any, env: Mapping[str, str]
-) -> list[bytes]:
-    """Resolve candidate 32-byte AES-256-GCM keys from `key_binding` + `env`.
-
-    Because AES-256-GCM carries an authenticated 128-bit tag AND we verify
-    `SHA256(plaintext) == PINNED_ASTRA_ESCROW_COMMITMENT_SHA256`, only the true
-    authenticated key can open the envelope.
+def _extract_validated_aes256_key(
+    key_binding: Any, env_map: Mapping[str, str]
+) -> bytes:
+    """Single validated escrow key binding (zero guessing or env scanning):
+    `key_binding == "muat-zoo1-v4-evaluator-master"` (exact string),
+    `env["MUAT_ZOO1_EVALUATOR_V4"]` = hex of exactly 64 bytes (`128` hex chars),
+    `AESGCM` key = `bytes.fromhex(value)[32:]` (last 32 bytes).
     """
-    from cryptography.hazmat.primitives import hashes
-    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-
-    env_names: list[str] = []
-    enc_hint: str | None = None
-    info_candidates: list[bytes] = []
-    salt_bytes: bytes | None = None
-
-    if isinstance(key_binding, str):
-        kb_s = key_binding.strip()
-        if kb_s in env:
-            env_names.append(kb_s)
-        for sep in (":", "/"):
-            if sep in kb_s:
-                tail = kb_s.split(sep)[-1].strip()
-                if tail in env and tail not in env_names:
-                    env_names.append(tail)
-        info_candidates.append(kb_s.encode("utf-8"))
-    elif isinstance(key_binding, dict):
-        enc_hint = key_binding.get("encoding") or key_binding.get("format")
-        for k_field in (
-            "env_var",
-            "env",
-            "key_env",
-            "master_key_env",
-            "secret_env",
-            "env_name",
-            "variable",
-        ):
-            v_name = key_binding.get(k_field)
-            if isinstance(v_name, str) and v_name in env:
-                env_names.append(v_name)
-        for i_field in (
-            "hkdf_info",
-            "info",
-            "info_ascii",
-            "context",
-            "domain",
-            "purpose",
-            "key_id",
-            "binding",
-        ):
-            iv = key_binding.get(i_field)
-            if isinstance(iv, str):
-                info_candidates.append(iv.encode("utf-8"))
-        if isinstance(key_binding.get("info_hex"), str):
-            info_candidates.append(bytes.fromhex(key_binding["info_hex"]))
-        if isinstance(key_binding.get("info_base64"), str):
-            info_candidates.append(base64.b64decode(key_binding["info_base64"]))
-        if isinstance(key_binding.get("salt_hex"), str):
-            salt_bytes = bytes.fromhex(key_binding["salt_hex"])
-        elif isinstance(key_binding.get("salt_base64"), str):
-            salt_bytes = base64.b64decode(key_binding["salt_base64"])
-        elif isinstance(key_binding.get("salt"), str):
-            salt_bytes = key_binding["salt"].encode("utf-8")
-        info_candidates.append(
-            json.dumps(
-                key_binding, sort_keys=True, separators=(",", ":")
-            ).encode("utf-8")
+    if not isinstance(key_binding, str) or key_binding != PINNED_KEY_BINDING:
+        raise GuardVerificationError(
+            f"Unexpected key_binding: expected exact string {PINNED_KEY_BINDING!r}"
         )
-
-    for k_env in sorted(env.keys()):
-        ku = k_env.upper()
-        is_secret_cand = any(
-            tok in ku
-            for tok in ("EVALUATOR", "ESCROW", "ZOO1_V4", "SEALED", "MASTER")
+    raw_hex = env_map.get(PINNED_EVALUATOR_SECRET_ENV, "").strip()
+    if not raw_hex:
+        raise GuardVerificationError(
+            f"Missing required secret env {PINNED_EVALUATOR_SECRET_ENV}"
         )
-        if (
-            is_secret_cand
-            and not ku.startswith("MODAL_")
-            and k_env not in env_names
-        ):
-            env_names.append(k_env)
-
-    out_keys: list[bytes] = []
-    seen: set[bytes] = set()
-
-    def add_k(kb: bytes) -> None:
-        if len(kb) == 32 and kb not in seen:
-            seen.add(kb)
-            out_keys.append(kb)
-
-    for e_name in env_names:
-        raw_mat = _decode_secret_material(env[e_name], enc_hint)
-        add_k(raw_mat)
-        add_k(hashlib.sha256(raw_mat).digest())
-        for inf in [b"", *info_candidates]:
-            hk = HKDF(
-                algorithm=hashes.SHA256(),
-                length=32,
-                salt=salt_bytes,
-                info=inf,
-            ).derive(raw_mat)
-            add_k(hk)
-            if salt_bytes is not None:
-                hk_nosalt = HKDF(
-                    algorithm=hashes.SHA256(),
-                    length=32,
-                    salt=None,
-                    info=inf,
-                ).derive(raw_mat)
-                add_k(hk_nosalt)
-    return out_keys
+    try:
+        master_64 = bytes.fromhex(raw_hex)
+    except ValueError as exc:
+        raise GuardVerificationError(
+            f"{PINNED_EVALUATOR_SECRET_ENV} is not valid hex"
+        ) from exc
+    if len(master_64) != 64:
+        raise GuardVerificationError(
+            f"{PINNED_EVALUATOR_SECRET_ENV} must decode to exactly 64 bytes, "
+            f"got {len(master_64)}"
+        )
+    aes_key = master_64[32:]
+    assert len(aes_key) == 32
+    return aes_key
 
 
 def _decrypt_and_verify_escrow_envelope(
@@ -463,26 +436,16 @@ def _decrypt_and_verify_escrow_envelope(
             "Envelope AAD does not match pinned schema|commit|pool|manifest!"
         )
 
+    aes_key = _extract_validated_aes256_key(env_obj["key_binding"], env_map)
     iv_bytes = bytes.fromhex(env_obj["iv_hex"])
     ct_and_tag = base64.b64decode(env_obj["ciphertext_and_tag_base64"])
-    key_candidates = _derive_candidate_aes256_keys(env_obj["key_binding"], env_map)
-    if not key_candidates:
-        raise GuardVerificationError(
-            "No 32-byte AES-256 key candidates resolved from key_binding/secret!"
-        )
 
-    opening_bytes: bytes | None = None
-    for cand_k in key_candidates:
-        try:
-            opening_bytes = AESGCM(cand_k).decrypt(iv_bytes, ct_and_tag, aad_bytes)
-            break
-        except InvalidTag:
-            continue
-
-    if opening_bytes is None:
+    try:
+        opening_bytes = AESGCM(aes_key).decrypt(iv_bytes, ct_and_tag, aad_bytes)
+    except InvalidTag as exc:
         raise GuardVerificationError(
-            "AES-256-GCM authentication failed across all key_binding candidates!"
-        )
+            "AES-256-GCM authentication failed under validated 64B[32:] key!"
+        ) from exc
 
     opening_sha = _sha256_bytes(opening_bytes)
     if opening_sha != expected_commitment_sha256:
@@ -552,6 +515,7 @@ def _decrypt_and_verify_escrow_envelope(
 
     safe_receipt = {
         "envelope_aad_verified": True,
+        "key_binding_verified": PINNED_KEY_BINDING,
         "opening_commitment_sha256_verified": True,
         "commitment_sha256": expected_commitment_sha256,
         "total_rows": 3072,
@@ -589,7 +553,7 @@ def _assert_pure_aggregates_no_leakage(
     if isinstance(obj, list):
         if len(obj) > 64:
             raise GuardVerificationError(
-                f"Refusing list of length {len(obj)} > 64 at {path} (possible raw leak)"
+                f"Refusing list of length {len(obj)} > 64 at {path} (possible leak)"
             )
         for idx, item in enumerate(obj):
             _assert_pure_aggregates_no_leakage(
@@ -611,59 +575,77 @@ def _assert_pure_aggregates_no_leakage(
     )
 
 
-def _execute_with_durable_commitment_claim(
+def _execute_cross_container_durable_claim(
     claim_root: Path,
+    claim_vol: modal.Volume,
+    claim_dict: modal.Dict,
+    namespace: str,
     commitment_sha256: str,
     evaluate_once_fn: Callable[[], dict[str, Any]],
     caller_tag: str = "default",
-    reload_fn: Callable[[], None] | None = None,
-    commit_fn: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    """Durable atomic claim keyed strictly by `commitment_sha256` (NEVER code SHA):
+    """Cross-container atomic claim + permanent volume record (0 open descriptors):
 
-    1. If `recorded_aggregate_result.json` already exists for `commitment_sha256`,
-       immediately returns that recorded result (`fresh_evaluation_executed=False`,
-       `recovered_from_durable_claim=True`) without calling `evaluate_once_fn`.
-    2. Acquires non-blocking `flock` on `in_flight.lock`. If another process holds
-       the lock, raises `ConcurrentOrUnfinishedClaimError` (`0` extra evals).
-    3. Re-checks `recorded_aggregate_result.json`. If absent while `claim.json`
-       already exists, raises `ConcurrentOrUnfinishedClaimError` (`0` extra evals)
-       so a crashed/aborted run cannot silently buy a second look.
-    4. Atomically creates `claim.json` (`O_CREAT | O_EXCL`) and commits the volume
-       BEFORE calling `evaluate_once_fn()`.
-    5. Validates `_assert_pure_aggregates_no_leakage`, writes
-       `recorded_aggregate_result.json` via atomic rename, and commits the volume.
+    1. Calls `claim_vol.reload()` with ZERO open file descriptors on `claim_vol`.
+       If `recorded_aggregate_result.json` exists under
+       `<claim_root>/_oneshot_claims/<namespace>/<commitment_sha256>/`, returns
+       the cached evaluation (`fresh_evaluation_executed=False`) and refreshes
+       `claim_dict.put(..., skip_if_exists=True)` (handling 7-day Dict expiry).
+       If `claim.json` exists without `recorded_aggregate_result.json`, fails
+       closed (`ConcurrentOrUnfinishedClaimError`, `0` extra evaluations).
+    2. Atomically claims `dict_key = f"{namespace}:{commitment_sha256}"` across
+       all Modal containers via `claim_dict.put(dict_key, ..., skip_if_exists=True)`.
+       Keying uses ONLY `(namespace, commitment_sha256)` — never runner code SHA!
+       If `put` returns `False`, reloads `claim_vol` (0 open descriptors): returns
+       cached result if already committed, else raises
+       `ConcurrentOrUnfinishedClaimError` (`0` extra evaluations).
+    3. Winner reloads `claim_vol` once more (0 open descriptors) to guard against
+       post-Dict-expiry permanent claims, writes & closes `claim.json`, and calls
+       `claim_vol.commit()` BEFORE executing `evaluate_once_fn()`.
+    4. Executes `evaluate_once_fn()`, verifies `_assert_pure_aggregates_no_leakage`,
+       atomically writes & closes `recorded_aggregate_result.json`, commits
+       `claim_vol.commit()`, marks `claim_dict[dict_key]` completed, and returns.
     """
-    if reload_fn is not None:
-        reload_fn()
-
-    claim_dir = claim_root / "_oneshot_claims" / commitment_sha256
-    claim_dir.mkdir(parents=True, exist_ok=True)
+    dict_key = f"{namespace}:{commitment_sha256}"
+    claim_dir = claim_root / "_oneshot_claims" / namespace / commitment_sha256
     result_path = claim_dir / "recorded_aggregate_result.json"
     claim_path = claim_dir / "claim.json"
-    lock_path = claim_dir / "in_flight.lock"
 
+    # Step 1: Check permanent volume record with ZERO open descriptors
+    claim_vol.reload()
     if result_path.exists():
         recorded = json.loads(result_path.read_text(encoding="utf-8"))
         _assert_pure_aggregates_no_leakage(recorded)
+        claim_dict.put(
+            dict_key,
+            {"status": "completed", "commitment_sha256": commitment_sha256},
+            skip_if_exists=True,
+        )
         return {
             "fresh_evaluation_executed": False,
             "recovered_from_durable_claim": True,
             "commitment_sha256": commitment_sha256,
             "result": recorded,
         }
+    if claim_path.exists():
+        raise ConcurrentOrUnfinishedClaimError(
+            f"PERMANENT_VOLUME_CLAIM_EXISTS_WITHOUT_RESULT for {dict_key}"
+        )
 
-    lock_fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
-    try:
-        try:
-            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise ConcurrentOrUnfinishedClaimError(
-                f"IN_FLIGHT_CONCURRENT_CLAIM_REJECTED for {commitment_sha256}"
-            ) from exc
-
-        if reload_fn is not None:
-            reload_fn()
+    # Step 2: Server-side atomic conditional claim across independent containers
+    inv_token = f"{_get_modal_container_id()}:{os.getpid()}:{time.time_ns()}"
+    won_claim = claim_dict.put(
+        dict_key,
+        {
+            "status": "in_flight",
+            "token": inv_token,
+            "commitment_sha256": commitment_sha256,
+            "initial_caller_tag": caller_tag,
+        },
+        skip_if_exists=True,
+    )
+    if not won_claim:
+        claim_vol.reload()
         if result_path.exists():
             recorded = json.loads(result_path.read_text(encoding="utf-8"))
             _assert_pure_aggregates_no_leakage(recorded)
@@ -673,112 +655,307 @@ def _execute_with_durable_commitment_claim(
                 "commitment_sha256": commitment_sha256,
                 "result": recorded,
             }
-
-        try:
-            claim_fd = os.open(
-                str(claim_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600
-            )
-        except FileExistsError as exc:
-            raise ConcurrentOrUnfinishedClaimError(
-                f"COMMITMENT_ALREADY_CLAIMED_WITHOUT_RESULT for {commitment_sha256}"
-            ) from exc
-
-        claim_payload = (
-            json.dumps(
-                {
-                    "commitment_sha256": commitment_sha256,
-                    "claimed_at_unix": round(time.time(), 3),
-                    "initial_caller_tag": caller_tag,
-                },
-                sort_keys=True,
-            )
-            + "\n"
-        ).encode("utf-8")
-        try:
-            os.write(claim_fd, claim_payload)
-            os.fsync(claim_fd)
-        finally:
-            os.close(claim_fd)
-
-        if commit_fn is not None:
-            commit_fn()
-
-        agg_result = evaluate_once_fn()
-        _assert_pure_aggregates_no_leakage(agg_result)
-
-        tmp_res = claim_dir / f".tmp_result_{os.getpid()}.json"
-        tmp_res.write_text(
-            json.dumps(agg_result, indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
+        raise ConcurrentOrUnfinishedClaimError(
+            f"ATOMIC_DICT_CLAIM_CONTENDER_REJECTED for {dict_key}"
         )
-        os.replace(str(tmp_res), str(result_path))
-        if commit_fn is not None:
-            commit_fn()
 
+    # Step 3: Post-claim permanent volume check (guards against 7-day Dict expiry)
+    claim_vol.reload()
+    if result_path.exists():
+        recorded = json.loads(result_path.read_text(encoding="utf-8"))
+        _assert_pure_aggregates_no_leakage(recorded)
         return {
-            "fresh_evaluation_executed": True,
-            "recovered_from_durable_claim": False,
+            "fresh_evaluation_executed": False,
+            "recovered_from_durable_claim": True,
             "commitment_sha256": commitment_sha256,
-            "result": agg_result,
+            "result": recorded,
         }
-    finally:
-        try:
-            fcntl.flock(lock_fd, fcntl.LOCK_UN)
-        finally:
-            os.close(lock_fd)
-
-
-def _race_worker_entry(
-    claim_root_str: str,
-    commitment_sha: str,
-    barrier: Any,
-    counter: Any,
-    out_queue: Any,
-    worker_id: int,
-) -> None:
-    """Subprocess entry point for concurrent 2-worker atomic claim race test."""
-    barrier.wait()
-    try:
-
-        def slow_dummy_eval() -> dict[str, Any]:
-            with counter.get_lock():
-                counter.value += 1
-            time.sleep(0.35)
-            return {
-                "dummy_score": 0.995,
-                "executed_by_worker": worker_id,
-            }
-
-        out = _execute_with_durable_commitment_claim(
-            claim_root=Path(claim_root_str),
-            commitment_sha256=commitment_sha,
-            evaluate_once_fn=slow_dummy_eval,
-            caller_tag=f"race_worker_{worker_id}",
+    if claim_path.exists():
+        raise ConcurrentOrUnfinishedClaimError(
+            f"POST_EXPIRY_PERMANENT_CLAIM_WITHOUT_RESULT for {dict_key}"
         )
-        out_queue.put(("ok", worker_id, out["fresh_evaluation_executed"]))
+
+    claim_dir.mkdir(parents=True, exist_ok=True)
+    claim_path.write_text(
+        json.dumps(
+            {
+                "commitment_sha256": commitment_sha256,
+                "namespace": namespace,
+                "token": inv_token,
+                "initial_caller_tag": caller_tag,
+                "claimed_at_unix": round(time.time(), 3),
+            },
+            sort_keys=True,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    claim_vol.commit()
+
+    # Step 4: Execute once, validate aggregate-only payload, commit permanent record
+    agg_result = evaluate_once_fn()
+    _assert_pure_aggregates_no_leakage(agg_result)
+
+    tmp_res = claim_dir / f".tmp_result_{os.getpid()}.json"
+    tmp_res.write_text(
+        json.dumps(agg_result, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    os.replace(str(tmp_res), str(result_path))
+    claim_vol.commit()
+    claim_dict[dict_key] = {
+        "status": "completed",
+        "token": inv_token,
+        "commitment_sha256": commitment_sha256,
+    }
+    return {
+        "fresh_evaluation_executed": True,
+        "recovered_from_durable_claim": False,
+        "commitment_sha256": commitment_sha256,
+        "result": agg_result,
+    }
+
+
+@app.function(
+    cpu=1.0,
+    memory=2048,
+    timeout=180,
+    max_containers=4,
+    retries=0,
+    volumes={"/vol/dummy_claims": dummy_claim_vol},
+)
+def dummy_independent_container_claim_worker(
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Independent Modal container worker exercising
+    `_execute_cross_container_durable_claim` on real Modal Volume + real Modal
+    Dict storage (identical backend to production).
+    """
+    ns = str(payload["namespace"])
+    commit_sha = str(payload["commitment_sha256"])
+    caller_tag = str(payload["caller_tag"])
+    worker_slot = payload.get("race_slot")
+    container_node = _get_modal_container_id()
+
+    # Cross-container rendezvous so two distinct Modal containers race head-to-head
+    if worker_slot is not None:
+        claim_registry_dict[f"{ns}:ready_{worker_slot}"] = container_node
+        deadline = time.perf_counter() + 25.0
+        while time.perf_counter() < deadline:
+            r0 = claim_registry_dict.get(f"{ns}:ready_0")
+            r1 = claim_registry_dict.get(f"{ns}:ready_1")
+            if r0 is not None and r1 is not None:
+                break
+            time.sleep(0.02)
+
+    def _dummy_eval_once() -> dict[str, Any]:
+        eval_token = f"{container_node}:{os.getpid()}:{time.time_ns()}"
+        claim_registry_dict[f"{ns}:exec:{eval_token}"] = 1
+        time.sleep(float(payload.get("eval_sleep_sec", 0.5)))
+        return {
+            "split": "dummy_cross_container_test",
+            "eval_bank_rows": 3072,
+            "headline_acc": 0.9969,
+            "winner_container_node": container_node,
+        }
+
+    try:
+        out = _execute_cross_container_durable_claim(
+            claim_root=Path("/vol/dummy_claims"),
+            claim_vol=dummy_claim_vol,
+            claim_dict=claim_registry_dict,
+            namespace=ns,
+            commitment_sha256=commit_sha,
+            evaluate_once_fn=_dummy_eval_once,
+            caller_tag=caller_tag,
+        )
+        return {
+            "status": "ok",
+            "container_node": container_node,
+            "fresh_evaluation_executed": out["fresh_evaluation_executed"],
+            "recovered_from_durable_claim": out["recovered_from_durable_claim"],
+            "result": out["result"],
+        }
     except ConcurrentOrUnfinishedClaimError as exc:
-        out_queue.put(("rejected_concurrent", worker_id, str(exc)))
+        return {
+            "status": "rejected_claim",
+            "container_node": container_node,
+            "error": str(exc),
+        }
+
+
+@app.function(
+    cpu=1.0,
+    memory=2048,
+    timeout=180,
+    max_containers=1,
+    retries=0,
+    volumes={"/vol/dummy_claims": dummy_claim_vol},
+)
+def dummy_fresh_container_postcheck_and_cleanup(
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Separate fresh Modal container verifying cached retry, changed code-SHA,
+    post-Dict-expiry (`Dict.pop`) volume recovery, orphaned-claim rejection, and
+    throwaway namespace cleanup.
+    """
+    ns = str(payload["namespace"])
+    commit_sha = str(payload["commitment_sha256"])
+    orphan_sha = str(payload["orphan_commitment_sha256"])
+    container_node = _get_modal_container_id()
+    claim_root = Path("/vol/dummy_claims")
+
+    extra_calls = 0
+
+    def _should_never_run() -> dict[str, Any]:
+        nonlocal extra_calls
+        extra_calls += 1
+        return {"unexpected_fresh_eval": True}
+
+    # 1. Fresh worker retry recovers exact winner result (`extra_calls == 0`)
+    retry_out = _execute_cross_container_durable_claim(
+        claim_root=claim_root,
+        claim_vol=dummy_claim_vol,
+        claim_dict=claim_registry_dict,
+        namespace=ns,
+        commitment_sha256=commit_sha,
+        evaluate_once_fn=_should_never_run,
+        caller_tag="fresh_worker_retry_v1",
+    )
+    assert retry_out["fresh_evaluation_executed"] is False
+    assert retry_out["recovered_from_durable_claim"] is True
+    assert extra_calls == 0
+
+    # 2. Simulated runner code-SHA change still recovers (`extra_calls == 0`)
+    changed_sha_out = _execute_cross_container_durable_claim(
+        claim_root=claim_root,
+        claim_vol=dummy_claim_vol,
+        claim_dict=claim_registry_dict,
+        namespace=ns,
+        commitment_sha256=commit_sha,
+        evaluate_once_fn=_should_never_run,
+        caller_tag="simulated_modified_runner_code_sha_999",
+    )
+    assert changed_sha_out["fresh_evaluation_executed"] is False
+    assert changed_sha_out["recovered_from_durable_claim"] is True
+    assert changed_sha_out["result"] == retry_out["result"]
+    assert extra_calls == 0
+
+    # 3. Simulate 7-day Modal Dict expiry (`pop`) -> permanent volume still recovers!
+    dict_key = f"{ns}:{commit_sha}"
+    claim_registry_dict.pop(dict_key, None)
+    post_expiry_out = _execute_cross_container_durable_claim(
+        claim_root=claim_root,
+        claim_vol=dummy_claim_vol,
+        claim_dict=claim_registry_dict,
+        namespace=ns,
+        commitment_sha256=commit_sha,
+        evaluate_once_fn=_should_never_run,
+        caller_tag="post_7day_dict_expiry_retry",
+    )
+    assert post_expiry_out["fresh_evaluation_executed"] is False
+    assert post_expiry_out["recovered_from_durable_claim"] is True
+    assert post_expiry_out["result"] == retry_out["result"]
+    assert extra_calls == 0
+
+    # 4. Orphaned permanent volume `claim.json` without `result` (even after Dict pop)
+    dummy_claim_vol.reload()
+    orphan_dir = claim_root / "_oneshot_claims" / ns / orphan_sha
+    orphan_dir.mkdir(parents=True, exist_ok=True)
+    (orphan_dir / "claim.json").write_text(
+        '{"crashed_in_flight": true}\n', encoding="utf-8"
+    )
+    dummy_claim_vol.commit()
+    claim_registry_dict.pop(f"{ns}:{orphan_sha}", None)
+
+    orphan_rejected = False
+    try:
+        _execute_cross_container_durable_claim(
+            claim_root=claim_root,
+            claim_vol=dummy_claim_vol,
+            claim_dict=claim_registry_dict,
+            namespace=ns,
+            commitment_sha256=orphan_sha,
+            evaluate_once_fn=_should_never_run,
+            caller_tag="orphan_retry",
+        )
+    except ConcurrentOrUnfinishedClaimError:
+        orphan_rejected = True
+    assert orphan_rejected and extra_calls == 0
+
+    # Count total actual `_dummy_eval_once` executions recorded in Dict
+    dict_all_keys = list(claim_registry_dict.keys())
+    exec_keys = [
+        k for k in dict_all_keys if str(k).startswith(f"{ns}:exec:")
+    ]
+    all_ns_keys = [k for k in dict_all_keys if str(k).startswith(f"{ns}:")]
+    for k_del in all_ns_keys:
+        claim_registry_dict.pop(k_del, None)
+
+    dummy_claim_vol.reload()
+    ns_dir = claim_root / "_oneshot_claims" / ns
+    if ns_dir.exists():
+        shutil.rmtree(ns_dir)
+        dummy_claim_vol.commit()
+
+    return {
+        "fresh_postcheck_container_node": container_node,
+        "recorded_winner_result": retry_out["result"],
+        "total_eval_executions_across_all_containers": len(exec_keys),
+        "postcheck_extra_eval_calls": extra_calls,
+        "fresh_worker_retry_recovered": True,
+        "changed_code_sha_retry_recovered": True,
+        "post_dict_expiry_volume_recovery_verified": True,
+        "orphaned_claim_fail_closed_verified": True,
+        "throwaway_namespace_cleaned": True,
+    }
 
 
 def _compute_nominal_audit_bank_separation(
     eval_seqs: Any, evaluate_nominal_recipe_fn: Callable[[Any, Any], Any]
 ) -> dict[str, Any]:
-    """Compute aggregate-only pairwise nominal recipe disagreement on `eval_seqs`."""
+    """Compute aggregate-only pairwise nominal recipe disagreement on `eval_seqs`
+    across BOTH Manifest M-13 (`12` active triples) and Manifest M-2 (`19`
+    inactive/single/pair recipes).
+    """
     import numpy as np
 
+    n_tot = int(eval_seqs.shape[0])
     m13_triples = [
         (a, b, c) for a in (1, 2, 3) for b in (1, 2) for c in (1, 2)
     ]
-    preds = {r: evaluate_nominal_recipe_fn(r, eval_seqs) for r in m13_triples}
-    min_pair_diff = 3072
+    preds_m13 = {r: evaluate_nominal_recipe_fn(r, eval_seqs) for r in m13_triples}
+    min_m13 = n_tot
     for i, r1 in enumerate(m13_triples):
         for r2 in m13_triples[i + 1 :]:
-            diff_cnt = int(np.sum(preds[r1] != preds[r2]))
-            min_pair_diff = min(min_pair_diff, diff_cnt)
+            min_m13 = min(min_m13, int(np.sum(preds_m13[r1] != preds_m13[r2])))
+
+    m2_recipes = [
+        (a, b, c)
+        for a in (0, 1, 3)
+        for b in (0, 1, 2)
+        for c in (0, 1, 2)
+        if (int(a != 0) + int(b != 0) + int(c != 0)) <= 2
+    ]
+    preds_m2 = {r: evaluate_nominal_recipe_fn(r, eval_seqs) for r in m2_recipes}
+    min_m2 = n_tot
+    for i, r1 in enumerate(m2_recipes):
+        for r2 in m2_recipes[i + 1 :]:
+            min_m2 = min(min_m2, int(np.sum(preds_m2[r1] != preds_m2[r2])))
+
     return {
-        "n_nominal_m13_triples_checked": len(m13_triples),
-        "min_pairwise_disagreement_rows_out_of_3072": min_pair_diff,
-        "min_pairwise_disagreement_fraction": round(min_pair_diff / 3072.0, 5),
+        "eval_bank_rows": n_tot,
+        "rows_per_prefix": n_tot // 3,
+        "m13_active_triples_checked": len(m13_triples),
+        "m13_min_pairwise_disagreement_rows": min_m13,
+        "m13_min_within_prefix_disagreement_fraction": round(
+            min_m13 / max(1, n_tot // 3), 5
+        ),
+        "m2_inactive_single_pair_recipes_checked": len(m2_recipes),
+        "m2_min_pairwise_disagreement_rows": min_m2,
+        "m2_min_within_prefix_disagreement_fraction": round(
+            min_m2 / max(1, n_tot // 3), 5
+        ),
     }
 
 
@@ -789,7 +966,8 @@ def _compute_nominal_audit_bank_separation(
     volumes={"/vol/zoo1_dev": dev_vol},
 )
 def run_dummy_guard_preflight() -> dict[str, Any]:
-    """Execute full read-only dev pin check + synthetic tamper/race/retry preflight.
+    """Execute full read-only dev pin check + synthetic envelope/digest tests +
+    multi-container real Modal Volume/Dict concurrency & fresh-worker recovery race.
     Mounts ONLY `muat-zoo1-dev` (`0` sealed mounts, `0` vault mounts, `0` secrets).
     """
     import sys
@@ -804,6 +982,8 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
     )
     from model_zoo.dataset_generation.zoo1_phase1 import (
         build_and_verify_zoo1_manifest,
+        evaluate_nominal_recipe,
+        generate_dev_and_reserved_row_pools,
         index_to_sequences,
     )
 
@@ -875,9 +1055,11 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
         PINNED_V1_COMP_DISTILL_BUNDLE_SHA256,
     )
 
-    with np.load(dev_root / "banks_dev_v1.npz") as banks_npz:
-        reserve_ids_arr = banks_npz["escrow_candidate_reserve_ids"].copy()
-    assert _sha256_bytes(reserve_ids_arr.tobytes()) == PINNED_ESCROW_RESERVE_SHA256
+    verified_banks = _load_and_verify_deterministic_banks(
+        dev_root / "banks_dev_v1.npz",
+        generate_dev_and_reserved_row_pools,
+    )
+    reserve_ids_arr = verified_banks["escrow_candidate_reserve_ids"]
     reserve_set = set(reserve_ids_arr.reshape(-1).tolist())
 
     dev_cal_subjs = [
@@ -890,7 +1072,7 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
     )
     assert dev_agg_sha == PINNED_DEV_CKPTS_AGG_SHA256
 
-    # 3. Test generation-format sorted-JSON 162-checkpoint digest & tamper rejections
+    # 3. Test generation-format sorted-JSON 162-checkpoint digest & exact 64B[32:] key
     with tempfile.TemporaryDirectory() as tmp_s:
         tmp_dir = Path(tmp_s)
         fake_sealed = tmp_dir / "fake_sealed"
@@ -924,7 +1106,6 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
         )
         assert obs_sha == expected_fake_json_sha and obs_cnt == 162
 
-        # Wrong bundle hash rejection (0 deserializations)
         wrong_bundle_rejected = False
         try:
             _read_and_pin_bundle_bytes_before_load(
@@ -934,7 +1115,6 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             wrong_bundle_rejected = True
         assert wrong_bundle_rejected
 
-        # 1-byte checkpoint tamper rejection
         assert first_ckpt_path is not None
         orig_b = first_ckpt_path.read_bytes()
         first_ckpt_path.write_bytes(orig_b + b"X")
@@ -948,7 +1128,6 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
         assert tamper_rejected
         first_ckpt_path.write_bytes(orig_b)
 
-        # Extra unexpected `.pt` file rejection
         extra_pt = (
             fake_sealed / "checkpoints" / "M13" / "sealed_test" / "rogue.pt"
         )
@@ -963,7 +1142,6 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
         assert extra_file_rejected
         extra_pt.unlink()
 
-        # Missing `.pt` file rejection
         first_ckpt_path.unlink()
         missing_file_rejected = False
         try:
@@ -974,7 +1152,9 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             missing_file_rejected = True
         assert missing_file_rejected
 
-        # 4. Synthetic AES-256-GCM envelope & reserve-row verification + tamper test
+        # 4. Exact production schema AES-256-GCM test:
+        #    key_binding == "muat-zoo1-v4-evaluator-master" (string),
+        #    MUAT_ZOO1_EVALUATOR_V4 = hex of 64 fake bytes, key = [32:] (second half)
         res_by_p: dict[str, list[int]] = {"8": [], "9": [], "10": []}
         res_seqs = index_to_sequences(reserve_ids_arr.reshape(-1))
         for rid, seq in zip(
@@ -1002,23 +1182,29 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             ensure_ascii=True,
         ).encode("ascii")
         dummy_commit_sha = _sha256_bytes(dummy_opening_bytes)
-        dummy_key = hashlib.sha256(b"dummy_preflight_aes_key").digest()
+
+        fake_64_bytes = (
+            hashlib.sha256(b"fake_first_half_32B").digest()
+            + hashlib.sha256(b"fake_second_half_32B").digest()
+        )
+        assert len(fake_64_bytes) == 64
+        fake_64_hex = fake_64_bytes.hex()
+        second_half_key = bytes.fromhex(fake_64_hex)[32:]
+        first_half_key = bytes.fromhex(fake_64_hex)[:32]
+
         dummy_iv = hashlib.sha256(b"dummy_iv").digest()[:12]
         dummy_aad = (
             f"{PINNED_ESCROW_SCHEMA}|{PINNED_MANIFEST_COMMIT_SHA}|"
             f"{PINNED_ESCROW_RESERVE_SHA256}|{PINNED_MANIFEST_SHA256}"
         ).encode("ascii")
-        dummy_ct = AESGCM(dummy_key).encrypt(
+        dummy_ct = AESGCM(second_half_key).encrypt(
             dummy_iv, dummy_opening_bytes, dummy_aad
         )
         env_file = tmp_dir / "synthetic_envelope.sealed.json"
         env_file.write_text(
             json.dumps(
                 {
-                    "key_binding": {
-                        "env_var": "DUMMY_EVALUATOR_KEY_HEX",
-                        "encoding": "hex",
-                    },
+                    "key_binding": PINNED_KEY_BINDING,
                     "iv_hex": dummy_iv.hex(),
                     "aad_base64": base64.b64encode(dummy_aad).decode("ascii"),
                     "ciphertext_and_tag_base64": base64.b64encode(
@@ -1033,12 +1219,50 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             reserve_ids_set=reserve_set,
             index_to_sequences_fn=index_to_sequences,
             expected_commitment_sha256=dummy_commit_sha,
-            env={"DUMMY_EVALUATOR_KEY_HEX": dummy_key.hex()},
+            env={PINNED_EVALUATOR_SECRET_ENV: fake_64_hex},
         )
         assert dec_seqs.shape == (3072, 7)
         _assert_pure_aggregates_no_leakage(
             dec_receipt, forbidden_strings={dummy_nonce}
         )
+        dummy_sep = _compute_nominal_audit_bank_separation(
+            dec_seqs, evaluate_nominal_recipe
+        )
+        assert dummy_sep["m13_active_triples_checked"] == 12
+        assert dummy_sep["m2_inactive_single_pair_recipes_checked"] == 19
+        assert dummy_sep["m13_min_pairwise_disagreement_rows"] >= 128
+        assert dummy_sep["m2_min_pairwise_disagreement_rows"] >= 128
+
+        # First-half slice (`[:32]`) ciphertext MUST fail authentication!
+        wrong_slice_ct = AESGCM(first_half_key).encrypt(
+            dummy_iv, dummy_opening_bytes, dummy_aad
+        )
+        wrong_slice_file = tmp_dir / "wrong_slice_envelope.sealed.json"
+        wrong_slice_file.write_text(
+            json.dumps(
+                {
+                    "key_binding": PINNED_KEY_BINDING,
+                    "iv_hex": dummy_iv.hex(),
+                    "aad_base64": base64.b64encode(dummy_aad).decode("ascii"),
+                    "ciphertext_and_tag_base64": base64.b64encode(
+                        wrong_slice_ct
+                    ).decode("ascii"),
+                }
+            ),
+            encoding="utf-8",
+        )
+        first_half_slice_rejected = False
+        try:
+            _decrypt_and_verify_escrow_envelope(
+                envelope_path=wrong_slice_file,
+                reserve_ids_set=reserve_set,
+                index_to_sequences_fn=index_to_sequences,
+                expected_commitment_sha256=dummy_commit_sha,
+                env={PINNED_EVALUATOR_SECRET_ENV: fake_64_hex},
+            )
+        except GuardVerificationError:
+            first_half_slice_rejected = True
+        assert first_half_slice_rejected
 
         wrong_escrow_commit_rejected = False
         try:
@@ -1047,128 +1271,28 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
                 reserve_ids_set=reserve_set,
                 index_to_sequences_fn=index_to_sequences,
                 expected_commitment_sha256="f" * 64,
-                env={"DUMMY_EVALUATOR_KEY_HEX": dummy_key.hex()},
+                env={PINNED_EVALUATOR_SECRET_ENV: fake_64_hex},
             )
         except GuardVerificationError:
             wrong_escrow_commit_rejected = True
         assert wrong_escrow_commit_rejected
 
-        # 5. Durable atomic claim: 1st run, retry, code-SHA change, concurrent race,
-        #    orphaned claim, and raw-logit leak block
-        claim_root = tmp_dir / "durable_claims"
-        seq_calls = 0
-
-        def dummy_eval_fn() -> dict[str, Any]:
-            nonlocal seq_calls
-            seq_calls += 1
-            return {
-                "split": "dummy_test",
-                "eval_bank_rows": 3072,
-                "headline_acc": 0.9969,
-            }
-
-        first_out = _execute_with_durable_commitment_claim(
-            claim_root=claim_root,
-            commitment_sha256=dummy_commit_sha,
-            evaluate_once_fn=dummy_eval_fn,
-            caller_tag="code_sha_v1",
-        )
-        assert first_out["fresh_evaluation_executed"] is True
-        assert first_out["recovered_from_durable_claim"] is False
-        assert seq_calls == 1
-
-        retry_out = _execute_with_durable_commitment_claim(
-            claim_root=claim_root,
-            commitment_sha256=dummy_commit_sha,
-            evaluate_once_fn=dummy_eval_fn,
-            caller_tag="code_sha_v1",
-        )
-        assert retry_out["fresh_evaluation_executed"] is False
-        assert retry_out["recovered_from_durable_claim"] is True
-        assert retry_out["result"] == first_out["result"]
-        assert seq_calls == 1
-
-        changed_sha_out = _execute_with_durable_commitment_claim(
-            claim_root=claim_root,
-            commitment_sha256=dummy_commit_sha,
-            evaluate_once_fn=dummy_eval_fn,
-            caller_tag="simulated_modified_code_sha_v999",
-        )
-        assert changed_sha_out["fresh_evaluation_executed"] is False
-        assert changed_sha_out["recovered_from_durable_claim"] is True
-        assert changed_sha_out["result"] == first_out["result"]
-        assert seq_calls == 1
-
-        # Concurrent 2-process barrier race on a fresh dummy commitment
-        ctx = mp.get_context("fork")
-        barrier = ctx.Barrier(2)
-        race_counter = ctx.Value("i", 0)
-        out_q = ctx.Queue()
-        race_commit = _sha256_bytes(b"dummy_concurrent_race_commitment")
-        procs = [
-            ctx.Process(
-                target=_race_worker_entry,
-                args=(
-                    str(claim_root),
-                    race_commit,
-                    barrier,
-                    race_counter,
-                    out_q,
-                    w_i,
-                ),
-            )
-            for w_i in (0, 1)
-        ]
-        for p in procs:
-            p.start()
-        for p in procs:
-            p.join(timeout=15)
-            assert p.exitcode == 0
-
-        race_outcomes = [out_q.get() for _ in range(2)]
-        ok_cnt = sum(1 for r in race_outcomes if r[0] == "ok" and r[2] is True)
-        rej_cnt = sum(
-            1 for r in race_outcomes if r[0] == "rejected_concurrent"
-        )
-        assert race_counter.value == 1
-        assert ok_cnt == 1 and rej_cnt == 1
-
-        # Post-race retry recovers the single winner's recorded result (`calls==1`)
-        post_race = _execute_with_durable_commitment_claim(
-            claim_root=claim_root,
-            commitment_sha256=race_commit,
-            evaluate_once_fn=dummy_eval_fn,
-            caller_tag="post_race_retry",
-        )
-        assert post_race["recovered_from_durable_claim"] is True
-        assert race_counter.value == 1 and seq_calls == 1
-
-        # Orphaned/crashed claim (`claim.json` without `recorded_aggregate_result`)
-        orphan_commit = _sha256_bytes(b"dummy_orphaned_claim_commitment")
-        orphan_dir = claim_root / "_oneshot_claims" / orphan_commit
-        orphan_dir.mkdir(parents=True, exist_ok=True)
-        (orphan_dir / "claim.json").write_text(
-            '{"crashed": true}\n', encoding="utf-8"
-        )
-        orphan_calls = 0
-
-        def orphan_eval_fn() -> dict[str, Any]:
-            nonlocal orphan_calls
-            orphan_calls += 1
-            return {"unexpected": True}
-
-        orphan_rejected = False
+        # Mutable bank array tamper (`P_enc` modified by 1 token) MUST fail closed
+        tampered_banks = {k: v.copy() for k, v in verified_banks.items()}
+        tampered_banks["P_enc"][0, 1] = (
+            int(tampered_banks["P_enc"][0, 1]) + 1
+        ) % 8
+        tampered_npz = tmp_dir / "tampered_banks.npz"
+        np.savez(tampered_npz, **tampered_banks)
+        tampered_bank_rejected = False
         try:
-            _execute_with_durable_commitment_claim(
-                claim_root=claim_root,
-                commitment_sha256=orphan_commit,
-                evaluate_once_fn=orphan_eval_fn,
+            _load_and_verify_deterministic_banks(
+                tampered_npz, generate_dev_and_reserved_row_pools
             )
-        except ConcurrentOrUnfinishedClaimError:
-            orphan_rejected = True
-        assert orphan_rejected and orphan_calls == 0
+        except GuardVerificationError:
+            tampered_bank_rejected = True
+        assert tampered_bank_rejected
 
-        # Leakage guard rejects raw per-row arrays / forbidden keys
         leak_blocked = False
         try:
             _assert_pure_aggregates_no_leakage(
@@ -1178,9 +1302,64 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             leak_blocked = True
         assert leak_blocked
 
+    # 5. Real multi-container Modal race + separate fresh-container recovery on
+    #    throwaway Modal Volume + named Modal Dict (same backend as production!)
+    race_ns = f"preflight_{uuid.uuid4().hex[:12]}"
+    race_commit = _sha256_bytes(f"race_commit_{race_ns}".encode())
+    orphan_commit = _sha256_bytes(f"orphan_commit_{race_ns}".encode())
+
+    c0 = dummy_independent_container_claim_worker.spawn(
+        {
+            "namespace": race_ns,
+            "commitment_sha256": race_commit,
+            "caller_tag": "container_worker_0",
+            "race_slot": 0,
+            "eval_sleep_sec": 0.65,
+        }
+    )
+    c1 = dummy_independent_container_claim_worker.spawn(
+        {
+            "namespace": race_ns,
+            "commitment_sha256": race_commit,
+            "caller_tag": "container_worker_1",
+            "race_slot": 1,
+            "eval_sleep_sec": 0.65,
+        }
+    )
+    r0 = c0.get()
+    r1 = c1.get()
+    race_nodes = {r0["container_node"], r1["container_node"]}
+    assert len(race_nodes) == 2, (
+        f"Expected 2 distinct Modal containers, got {race_nodes}"
+    )
+
+    outcomes = [r0, r1]
+    winners = [
+        x
+        for x in outcomes
+        if x["status"] == "ok" and x["fresh_evaluation_executed"] is True
+    ]
+    rejected = [x for x in outcomes if x["status"] == "rejected_claim"]
+    assert len(winners) == 1 and len(rejected) == 1
+
+    postcheck = dummy_fresh_container_postcheck_and_cleanup.remote(
+        {
+            "namespace": race_ns,
+            "commitment_sha256": race_commit,
+            "orphan_commitment_sha256": orphan_commit,
+        }
+    )
+    assert postcheck["recorded_winner_result"] == winners[0]["result"]
+    assert postcheck["total_eval_executions_across_all_containers"] == 1
+    assert postcheck["postcheck_extra_eval_calls"] == 0
+    assert (
+        postcheck["fresh_postcheck_container_node"] not in race_nodes
+        or len(race_nodes) == 2
+    )
+
     return {
         "ok": True,
-        "mode": "dummy_guard_preflight",
+        "mode": "dummy_guard_preflight_v2_cross_container",
         "zero_sealed_access": {
             "sealed_volume_mounted": False,
             "evaluator_vault_mounted": False,
@@ -1204,15 +1383,45 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             "tampered_1byte_ckpt_rejected": True,
             "extra_rogue_ckpt_file_rejected": True,
             "missing_ckpt_file_rejected": True,
-            "aes256_gcm_aad_and_compact_json_commitment_verified": True,
+            "exact_single_key_binding_verified": PINNED_KEY_BINDING,
+            "exact_64byte_second_half_slice_aes256_gcm_verified": True,
+            "first_half_slice_key_rejected": True,
             "wrong_escrow_commitment_rejected": True,
-            "durable_claim_first_run_eval_calls": 1,
-            "durable_claim_retry_eval_calls": 1,
-            "durable_claim_changed_code_sha_eval_calls": 1,
-            "concurrent_2process_race_total_eval_calls": 1,
-            "concurrent_contender_rejected": True,
-            "orphaned_crashed_claim_rejected_zero_evals": True,
             "raw_logit_and_nonce_leak_filter_verified": True,
+            "dual_manifest_m13_and_m2_nominal_separation_verified": True,
+            "all_11_deterministic_banks_array_equal_verified": True,
+            "tampered_penc_bank_array_rejected": True,
+        },
+        "cross_container_modal_claim_race": {
+            "backend": (
+                "modal.Dict.put(skip_if_exists=True) + modal.Volume "
+                "permanent record (0 open descriptors)"
+            ),
+            "race_container_task_ids": sorted(race_nodes),
+            "fresh_postcheck_container_task_id": (
+                postcheck["fresh_postcheck_container_node"]
+            ),
+            "race_container_nodes_count": len(race_nodes),
+            "winner_count": len(winners),
+            "rejected_contender_count": len(rejected),
+            "total_eval_executions_across_all_containers": (
+                postcheck["total_eval_executions_across_all_containers"]
+            ),
+            "fresh_separate_worker_retry_recovered": (
+                postcheck["fresh_worker_retry_recovered"]
+            ),
+            "changed_code_sha_retry_recovered": (
+                postcheck["changed_code_sha_retry_recovered"]
+            ),
+            "post_7day_dict_expiry_volume_recovery_verified": (
+                postcheck["post_dict_expiry_volume_recovery_verified"]
+            ),
+            "orphaned_claim_fail_closed_verified": (
+                postcheck["orphaned_claim_fail_closed_verified"]
+            ),
+            "throwaway_namespace_cleaned": (
+                postcheck["throwaway_namespace_cleaned"]
+            ),
         },
         "elapsed_sec": round(time.perf_counter() - t0, 3),
     }
@@ -1234,18 +1443,19 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
 )
 def execute_private_oneshot_sealed_audit(
     runner_git_sha: str,
+    expected_runner_script_sha256: str,
 ) -> dict[str, Any]:
     """Single-container private one-shot confirmatory `sealed_test` evaluator.
 
     Keeps decrypted `P_audit_sealed` rows, `nonce`, opening preimage, and all
     per-row logits strictly inside this container (`mode='all'`), returning
-    ONLY pure aggregate statistics with durable commitment-keyed claim recovery.
+    ONLY pure aggregate statistics with cross-container atomic Modal Dict +
+    permanent Modal Volume claim recovery (reloaded with zero open descriptors).
     """
     import sys
 
     t0 = time.perf_counter()
     sys.path.insert(0, "/repo")
-    import numpy as np
     import torch
 
     from model_zoo.dataset_generation.zoo1_evaluator import (
@@ -1255,8 +1465,26 @@ def execute_private_oneshot_sealed_audit(
     from model_zoo.dataset_generation.zoo1_phase1 import (
         build_and_verify_zoo1_manifest,
         evaluate_nominal_recipe,
+        generate_dev_and_reserved_row_pools,
         index_to_sequences,
     )
+
+    if len(runner_git_sha) != 40 or not all(
+        c in "0123456789abcdef" for c in runner_git_sha
+    ):
+        raise GuardVerificationError(
+            f"runner_git_sha must be a 40-char lowercase hex commit SHA, "
+            f"got {runner_git_sha!r}"
+        )
+    runner_script_path = (
+        Path("/repo") / "milestones/scripts/modal_zoo1_guarded_oneshot_runner.py"
+    )
+    actual_runner_sha256 = _sha256_bytes(runner_script_path.read_bytes())
+    if actual_runner_sha256 != expected_runner_script_sha256:
+        raise GuardVerificationError(
+            f"Runner script SHA-256 mismatch: "
+            f"{actual_runner_sha256} != {expected_runner_script_sha256}"
+        )
 
     if not torch.cuda.is_available():
         raise GuardVerificationError("Expected L4 CUDA GPU in private evaluator")
@@ -1309,25 +1537,25 @@ def execute_private_oneshot_sealed_audit(
         PINNED_V1_COMP_DISTILL_BUNDLE_SHA256,
     )
 
-    with np.load(dev_root / "banks_dev_v1.npz") as banks_npz:
-        banks = {k: banks_npz[k].copy() for k in banks_npz.files}
-    if "P_audit_sealed" in banks:
-        raise GuardVerificationError("Unexpected P_audit_sealed in dev banks!")
+    banks = _load_and_verify_deterministic_banks(
+        dev_root / "banks_dev_v1.npz",
+        generate_dev_and_reserved_row_pools,
+    )
     reserve_arr = banks["escrow_candidate_reserve_ids"]
-    if _sha256_bytes(reserve_arr.tobytes()) != PINNED_ESCROW_RESERVE_SHA256:
-        raise GuardVerificationError("Escrow candidate reserve SHA-256 mismatch!")
     reserve_set = set(reserve_arr.reshape(-1).tolist())
 
-    # 3. Authenticate & open P_audit_sealed inside durable commitment claim
+    # 3. Authenticate & open P_audit_sealed BEFORE claiming so a tampered envelope
+    #    fails closed without burning the permanent commitment slot!
+    audit_eval_seqs, escrow_receipt = _decrypt_and_verify_escrow_envelope(
+        envelope_path=envelope_path,
+        reserve_ids_set=reserve_set,
+        index_to_sequences_fn=index_to_sequences,
+        expected_commitment_sha256=PINNED_ASTRA_ESCROW_COMMITMENT_SHA256,
+    )
+
     def _run_private_evaluation_once() -> dict[str, Any]:
-        eval_seqs, escrow_receipt = _decrypt_and_verify_escrow_envelope(
-            envelope_path=envelope_path,
-            reserve_ids_set=reserve_set,
-            index_to_sequences_fn=index_to_sequences,
-            expected_commitment_sha256=PINNED_ASTRA_ESCROW_COMMITMENT_SHA256,
-        )
         bank_sep = _compute_nominal_audit_bank_separation(
-            eval_seqs, evaluate_nominal_recipe
+            audit_eval_seqs, evaluate_nominal_recipe
         )
         eval_out = evaluate_frozen_bundle_on_split(
             bundle=v2_bundle,
@@ -1336,22 +1564,23 @@ def execute_private_oneshot_sealed_audit(
             split_name="sealed_test",
             ckpt_root=sealed_root,
             banks=banks,
-            eval_seqs=eval_seqs,
+            eval_seqs=audit_eval_seqs,
             device="cuda",
             seed=202612,
             mode="all",
         )
-        del eval_seqs
         return {
             "schema_version": (
                 "zoo1_sealed_confirmatory_results_v2_real_only_and_v1_distill"
             ),
             "freeze_approved_commit_sha": PINNED_FREEZE_COMMIT_SHA,
             "runner_git_sha_at_first_claim": runner_git_sha,
+            "runner_script_sha256_at_first_claim": actual_runner_sha256,
             "gpu_device_name": torch.cuda.get_device_name(0),
             "sealed_split_looks": 1,
             "verified_pin_manifest": {
                 "pinned_repo_files": pinned_files,
+                "runner_script_sha256": actual_runner_sha256,
                 "sealed_162_checkpoints_generation_json_sha256": sealed_json_sha,
                 "sealed_checkpoints_count": sealed_cnt,
                 "dev_340_checkpoints_aggregate_sha256": dev_agg_sha,
@@ -1366,14 +1595,16 @@ def execute_private_oneshot_sealed_audit(
             "sealed_test_evaluation": eval_out,
         }
 
-    claim_outcome = _execute_with_durable_commitment_claim(
+    claim_outcome = _execute_cross_container_durable_claim(
         claim_root=sealed_root,
+        claim_vol=sealed_vol,
+        claim_dict=claim_registry_dict,
+        namespace=PROD_CLAIM_NAMESPACE,
         commitment_sha256=PINNED_ASTRA_ESCROW_COMMITMENT_SHA256,
         evaluate_once_fn=_run_private_evaluation_once,
         caller_tag=runner_git_sha,
-        reload_fn=sealed_vol.reload,
-        commit_fn=sealed_vol.commit,
     )
+
     claim_outcome["wall_elapsed_sec"] = round(time.perf_counter() - t0, 3)
     _assert_pure_aggregates_no_leakage(claim_outcome)
     return claim_outcome
@@ -1423,13 +1654,20 @@ def render_phase1_figures_from_aggregates(
     # Fig 5: Exp #1 Surgical Multi-Behavior Editing (Untaught Sealed Zero-Shot)
     # ------------------------------------------------------------------
     fig5, (ax5a, ax5b) = plt.subplots(1, 2, figsize=(12.4, 4.9), dpi=220)
-    e1_zs = s_ev["exp1_surgical_editing"]["sealed_zeroshot_triple"]["arms"]
+    e1_sec = s_ev["exp1_surgical_editing"]["sealed_zeroshot_triple"]
+    e1_zs = e1_sec["arms"]
+    n_ep1 = int(e1_sec["n_episodes"])
+    tost1 = e1_sec["tost_cmd_real_only_vs_baselines_delta_5pp"]
+    proto1_v = tost1["prototype_cmd_matched_real_only"]["verdict"]
+    krr1_v = tost1["gauge_aligned_krr_cmd"]["verdict"]
+    e1_gate_ok = bool(e1_zs["muat_cmd_real_only"]["passes_functional_gate"])
+
     e1_keys = [
         ("muat_cmd_real_only", "MUAT Cmd\n(Real-Only)", "#2ea043"),
         ("muat_contrast_real_only", "MUAT Contrast\n(Real-Only)", "#56d364"),
         (
             "prototype_cmd_matched_real_only",
-            "Prototype\n(Matched TIE)",
+            f"Prototype\n(vs Cmd: {proto1_v})",
             "#58a6ff",
         ),
         (
@@ -1437,7 +1675,7 @@ def render_phase1_figures_from_aggregates(
             "Raw-Prob\n(Wide H=192)",
             "#d29922",
         ),
-        ("gauge_aligned_krr_cmd", "Gauge-Aligned\nWeight KRR", "#f85149"),
+        ("gauge_aligned_krr_cmd", f"Gauge-Aligned\nKRR ({krr1_v})", "#f85149"),
         ("ft512_replay_protected_adamw", "512-Shot\nReplay FT", "#a371f7"),
         (
             "muat_cmd_comp_distill_v1",
@@ -1462,10 +1700,10 @@ def render_phase1_figures_from_aggregates(
         ax5a.text(
             xi, v + 1.4, f"{v:.1f}%", ha="center", fontsize=7.8, color="#e6edf3"
         )
-    ax5a.set_xticks(x5, lbls5, fontsize=7.7)
+    ax5a.set_xticks(x5, lbls5, fontsize=7.6)
     ax5a.set_ylim(0, 112)
     ax5a.set_ylabel("Changed-Case Target Accuracy (%)")
-    ax5a.set_title("Sealed Zero-Shot Triples: Target Edit Gain (n=36)")
+    ax5a.set_title(f"Sealed Zero-Shot Triples: Target Edit Gain (n={n_ep1})")
     ax5a.grid(axis="y", linestyle="--", alpha=0.55)
     ax5a.legend(loc="lower right", fontsize=7.8)
 
@@ -1477,7 +1715,7 @@ def render_phase1_figures_from_aggregates(
         ax5b.text(
             xi, v + 1.3, f"{v:.1f}%", ha="center", fontsize=7.8, color="#e6edf3"
         )
-    ax5b.set_xticks(x5, lbls5, fontsize=7.7)
+    ax5b.set_xticks(x5, lbls5, fontsize=7.6)
     ax5b.set_ylim(0, 100)
     ax5b.set_ylabel("Worst Protected-Prefix Flip Rate (%)")
     ax5b.set_title("Protected Collateral Flip Rate (<=5% UCB Gate)")
@@ -1485,10 +1723,11 @@ def render_phase1_figures_from_aggregates(
     ax5b.legend(loc="upper right", fontsize=7.8)
 
     fig5.suptitle(
-        "Zoo-1 Exp #1 (1-Look Sealed Audit, 0 Virtual Teachers): Surgical "
-        "Editing Beats KRR/FT & Ties Prototype Control\n"
+        f"Zoo-1 Exp #1 (1-Look Sealed Audit, 0 Virtual Teachers): "
+        f"Gate={'PASS' if e1_gate_ok else 'FAIL'} | vs Proto={proto1_v} | "
+        f"vs KRR={krr1_v}\n"
         "(Setup: 1.57M M-13 offline real teacher-seq fwds; Test: 192 probes)",
-        fontsize=10.8,
+        fontsize=10.6,
         fontweight="bold",
         y=0.99,
     )
@@ -1543,15 +1782,19 @@ def render_phase1_figures_from_aggregates(
     ax6a.set_xticks(x6a, [lb for lb, _ in r2a], fontsize=8.0)
     ax6a.set_ylim(0, 114)
     ax6a.set_ylabel("Balanced Accuracy Bound (%)")
+    d_gap = 100.0 * d2a["permuted_label_controls"]["active_lcb_minus_permuted_ucb"]
+    n_2a = int(e2a["n_subjects"])
+    n_2a_dev = int(d2a["n_subjects"])
     ax6a.set_title(
-        f"Exp #2A Sealed (n=78): {e2a['decision_verdict'][:24]}\n"
-        f"(Dev n=56 missed perm margin by 0.18pp: "
-        f"{100*d2a['permuted_label_controls']['active_lcb_minus_permuted_ucb']:.2f}pp)"
+        f"Exp #2A Sealed (n={n_2a}): {e2a['decision_verdict'][:24]}\n"
+        f"(Dev n={n_2a_dev} perm margin: {d_gap:.2f}pp vs 20.00pp gate)"
     )
     ax6a.grid(axis="y", linestyle="--", alpha=0.55)
     ax6a.legend(loc="lower right", fontsize=7.2)
 
-    e2b = s_ev["exp2b_model_arithmetic"]["sealed_zeroshot_BC"]["arms"]
+    e2b_sec = s_ev["exp2b_model_arithmetic"]["sealed_zeroshot_BC"]
+    e2b = e2b_sec["arms"]
+    n_2b = int(e2b_sec["n_disjoint_tuples"])
     b_arms = [
         ("muat_unsup_z24_real_only", "MUAT z24\n(0-Prior\n579k MLP)", "#58a6ff"),
         ("pca24_real_only", "PCA-24\n(Prob-Null\n579k MLP)", "#79c0ff"),
@@ -1597,7 +1840,9 @@ def render_phase1_figures_from_aggregates(
     ax6b.set_xticks(x6b, [lb for _, lb, _ in b_arms], fontsize=7.0)
     ax6b.set_ylim(0, 114)
     ax6b.set_ylabel("Accuracy on Untaught (0, B2, C2) (%)")
-    ax6b.set_title("Exp #2B Sealed Disjoint Arithmetic (n=12, Dual Baseline)")
+    ax6b.set_title(
+        f"Exp #2B Sealed Disjoint Arithmetic (n={n_2b}, Dual Baseline)"
+    )
     ax6b.grid(axis="y", linestyle="--", alpha=0.55)
     ax6b.legend(loc="lower right", fontsize=7.2)
 
@@ -1620,6 +1865,11 @@ def render_phase1_figures_from_aggregates(
     fig7, (ax7a, ax7b) = plt.subplots(1, 2, figsize=(12.5, 4.9), dpi=220)
     e3_zs = s_ev["exp3_cross_arch_translation"]["sealed_zeroshot_triple"]
     e3_arms = e3_zs["arms"]
+    n_ep3 = int(e3_zs["n_episodes"])
+    n_src3 = int(e3_arms["muat_192_real_only"]["gt_active_macro_acc"]["n_clusters"])
+    tost3 = e3_zs["tost_real_only_vs_baselines_delta_5pp"]
+    proto3_v = tost3["prototype_192_matched_real_only"]["verdict"]
+    eq192_ok = bool(e3_zs["equal_192_query_superiority_pass"])
     tw3 = s_ev["exp3_cross_arch_translation"]["twin_disagreement_audit"][
         "muat_192_real_only"
     ]
@@ -1627,7 +1877,7 @@ def render_phase1_figures_from_aggregates(
         ("muat_192_real_only", "MUAT 192q\n(Real-Only)", "#2ea043"),
         (
             "prototype_192_matched_real_only",
-            "Prototype 192q\n(Matched TIE)",
+            f"Prototype 192q\n(vs MUAT: {proto3_v})",
             "#58a6ff",
         ),
         (
@@ -1648,10 +1898,13 @@ def render_phase1_figures_from_aggregates(
     ax7a.axhline(85.0, color="#56d364", linestyle="--", linewidth=1.4)
     for xi, v in enumerate(gt7):
         ax7a.text(xi, v + 1.3, f"{v:.1f}%", ha="center", fontsize=7.6)
-    ax7a.set_xticks(x7a, [lb for _, lb, _ in k3_list], fontsize=7.5)
+    ax7a.set_xticks(x7a, [lb for _, lb, _ in k3_list], fontsize=7.4)
     ax7a.set_ylim(0, 113)
     ax7a.set_ylabel("Active-Rule Macro Accuracy (%)")
-    ax7a.set_title("Sealed Zero-Shot Triples Across All 6 Directed Pairs (n=72)")
+    ax7a.set_title(
+        f"Sealed Zero-Shot Triples Across 6 Pairs "
+        f"(n={n_ep3} evals / {n_src3} sources)"
+    )
     ax7a.grid(axis="y", linestyle="--", alpha=0.55)
 
     pair_order = sorted(e3_zs["by_directed_pair"].keys())
@@ -1687,17 +1940,17 @@ def render_phase1_figures_from_aggregates(
     ax7b.set_ylim(0, 113)
     ax7b.set_ylabel("Active-Rule Macro Accuracy (%)")
     ax7b.set_title(
-        f"Per-Pair Breakdown (Twin Verdict: {tw3['verdict'][:23]}; "
+        f"Per-Pair Breakdown (Twins: {tw3['verdict'][:24]}; "
         f"med |D12|={tw3['median_disagreement_rows']})"
     )
     ax7b.grid(axis="y", linestyle="--", alpha=0.55)
     ax7b.legend(loc="lower right", fontsize=7.4)
 
     fig7.suptitle(
-        "Zoo-1 Exp #3 (1-Look Sealed Audit, 0 Virtual Teachers): 192-Query "
-        "Cross-Arch Compilation (MLP <-> GRU <-> Transformer)\n"
-        "(Class/Recipe-Level Translation Confirmed; Twin Idiosyncrasy Open for 30K C1)",
-        fontsize=10.5,
+        f"Zoo-1 Exp #3 (1-Look Sealed Audit, 0 Virtual Teachers): "
+        f"192q KD-Win={'PASS' if eq192_ok else 'FAIL'} | vs Proto={proto3_v} | "
+        f"Twins={tw3['verdict']}",
+        fontsize=10.2,
         fontweight="bold",
         y=0.99,
     )
@@ -1714,7 +1967,6 @@ def render_phase1_figures_from_aggregates(
 def main(
     mode: str = "dummy-preflight",
     confirm_astra_guard_approved: bool = False,
-    runner_git_sha: str = "uncommitted",
 ) -> None:
     if mode == "dummy-preflight":
         res = run_dummy_guard_preflight.remote()
@@ -1729,7 +1981,17 @@ def main(
             / "zoo1_oneshot_guard_preflight.json"
         )
         out_p.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps(res["synthetic_guard_tests"], indent=2))
+        print(
+            json.dumps(
+                {
+                    "synthetic_guard_tests": res["synthetic_guard_tests"],
+                    "cross_container_modal_claim_race": res[
+                        "cross_container_modal_claim_race"
+                    ],
+                },
+                indent=2,
+            )
+        )
         return
 
     if mode != "execute-real-oneshot":
@@ -1740,8 +2002,37 @@ def main(
             "required after Astra signs off on this runner commit!"
         )
 
+    dirty_proc = subprocess.run(
+        ["git", "status", "--porcelain"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    if dirty_proc.stdout.strip():
+        raise SystemExit(
+            "REFUSING REAL ONE-SHOT RUN: working tree has uncommitted changes!"
+        )
+    head_proc = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    clean_git_sha = head_proc.stdout.strip()
+    local_runner_sha256 = _sha256_bytes(
+        (
+            REPO_ROOT
+            / "milestones"
+            / "scripts"
+            / "modal_zoo1_guarded_oneshot_runner.py"
+        ).read_bytes()
+    )
+
     outcome = execute_private_oneshot_sealed_audit.remote(
-        runner_git_sha=runner_git_sha
+        runner_git_sha=clean_git_sha,
+        expected_runner_script_sha256=local_runner_sha256,
     )
     sealed_report = outcome["result"]
     out_json = (
