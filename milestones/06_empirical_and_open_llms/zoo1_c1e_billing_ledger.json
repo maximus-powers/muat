@@ -1,0 +1,83 @@
+{
+  "container_overhead_sec": 30.0,
+  "entries": [
+    {
+      "app_id": "ap-jWbiGEn8Pi2XxnzcLcPz3W",
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796905243.518,
+      "effective_spent_before_dispatch_usd": 0.063699,
+      "entry_id": "sentinel_cpu_ruff_and_ast:e7ee3f86bf",
+      "metered_upper_usd": 0.011667,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.04399899,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "stage": "sentinel_cpu_ruff_and_ast",
+      "status": "IN_FLIGHT",
+      "timeout_sec": 180
+    },
+    {
+      "app_id": "ap-ywlElLmuIqQwoUy5oWdCst",
+      "completed_at_unix": 1796905291.493,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796905287.187,
+      "effective_spent_before_dispatch_usd": 0.075366,
+      "entry_id": "sentinel_cpu_ruff_and_ast:a3e2754926",
+      "metered_upper_usd": 0.001672,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.04399899,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "stage": "sentinel_cpu_ruff_and_ast",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        0.095
+      ]
+    },
+    {
+      "app_id": "ap-ywlElLmuIqQwoUy5oWdCst",
+      "completed_at_unix": 1796905306.889,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796905294.571,
+      "effective_spent_before_dispatch_usd": 0.077038,
+      "entry_id": "sentinel_cpu_cache_inspect:f36e1f1190",
+      "metered_upper_usd": 0.002191,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.04399899,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "stage": "sentinel_cpu_cache_inspect",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        9.434
+      ]
+    },
+    {
+      "app_id": "ap-ywlElLmuIqQwoUy5oWdCst",
+      "completed_at_unix": 1796905492.206,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796905312.115,
+      "effective_spent_before_dispatch_usd": 0.079229,
+      "entry_id": "sentinel_2blk_subbatch_00_2w:e8af70a38a",
+      "metered_upper_usd": 0.10381,
+      "n_workers": 2,
+      "provider_settled_at_dispatch_usd": 0.04402972,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.325833,
+      "stage": "sentinel_2blk_subbatch_00_2w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        91.072,
+        173.898
+      ]
+    }
+  ],
+  "eval_worker_timeout_sec": 540,
+  "full_l4_container_usd_per_hr": 1.15,
+  "hard_c1e_cap_usd": 2.5,
+  "schema_version": "muat_zoo1_c1e_billing_ledger_v1",
+  "shard_worker_timeout_sec": 480
+}

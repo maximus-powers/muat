@@ -1,30 +1,37 @@
 """Modal Runner for Zoo-1 C1-E (~30K Continuous-Interaction Local-Checkpoint `Regime E`).
 
 Modes:
-1. `--mode build-manifest-and-smoke` (DEFAULT, CPU-ONLY, $0 GPU, 0 VOLUMES):
+1. `--mode build-manifest-and-smoke` (DEFAULT, CPU-ONLY + mini-fixture smoke):
    - Runs repo-root `ruff check` on `zoo1_c1e_continuous_exact.py` and this runner.
    - Builds deterministic `420`-slot (`4` `train_cal`, `8` `dev_val`, `16` `sealed_test`
      independent same-sign counterfactual blocks) `zoo1_c1e_manifest.json` and verifies
      `0 / 168` cross-generation overlaps against all 24 `M6-02A` & `C1-R` row pools.
    - Executes cold active-toggle, non-interference, rational-floor, and permutation
      gauge-equivariance checks, plus a full end-to-end `score_c1e_on_split` public
-     synthetic dry-run across all 13 arms!
+     synthetic dry-run across all 16 arms!
    - Verifies AST decrypt placement (`outer=0, cb=1`).
-2. `--mode run-dev-only --confirm-astra-c1e-manifest-cosigned`:
-   - Runs Wave-0 cold 2-block (`26`-model) sentinel cost screen (`<= $2.50` hard cap),
-     trains `52` unique `train_cal` + `104` unique `dev_val` checkpoints on
-     `muat-zoo1-c1e-dev` (`0` sealed/vault mounts, `0` sealed checkpoints!), and
-     runs both `score_c1e_on_split("dev_val", ...)` and
-     `run_c1e_dev_paradigm_ablations(...)`.
-3. `--mode dummy-preflight`:
+2. `--mode run-sentinel-only --confirm-astra-c1e-sentinel-approved`:
+   - Bounded Wave-0 cold 2-block (`26` unique cold models) sentinel (`timeout=480s`,
+     worst-case reservation `2 x $0.162917 = $0.325833 <= $2.50`), persisting
+     `zoo1_c1e_cold_sentinel_receipt.json` and `zoo1_c1e_billing_ledger.json`,
+     and stopping without auto-advancing.
+3. `--mode run-dev-remaining --confirm-astra-c1e-dev-remaining-approved`:
+   - Reuses all `30` cached sentinel slots (`0` retraining), projects only remaining
+     untrained unique models, trains remaining `10` `train_cal + dev_val` blocks (`130`
+     unique models) in sequential timeout-bounded sub-batches (`<= 5` 1-block workers,
+     `timeout=480s`) with unsettled reservation tracking, rechecks `>= 85%` QC & billing
+     before `evaluate_c1e_dev_and_paradigm_ablations` (`timeout=540s`), and retains
+     all intermediate receipts on any failed gate.
+4. `--mode dummy-preflight`:
    - Verifies `5/5` pre-claim public tamper rejections (`0` opens / `0` scores),
      `64B[32:]` AES-256-GCM dummy envelope, surrogate dry-run, and 2-container race
      + cached retry (`total_opens=1, total_scores=1`).
-4. `--mode generate-sealed-only --confirm-astra-c1e-sealed-gen-approved`:
+5. `--mode generate-sealed-only --confirm-astra-c1e-sealed-gen-approved`:
    - Trains `208` unique `sealed_test` checkpoints (`240` slots across `16` blocks)
-     on `muat-zoo1-c1e-sealed` (`0` vault mount, `0` escrow open!).
-5. `--mode execute-oneshot --confirm-astra-c1e-oneshot-approved`:
-   - Single guarded `0 -> 1` evaluation on `/evaluator/c1e-v1.sealed.json`.
+     on `muat-zoo1-c1e-sealed` (`0` vault mount, `0` escrow open!) in sequential
+     timeout-bounded sub-batches (`<= 5` 1-block workers, `timeout=480s`).
+6. `--mode execute-oneshot --confirm-astra-c1e-oneshot-approved`:
+   - Single guarded `0 -> 1` evaluation (`timeout=540s`) on `/evaluator/c1e-v1.sealed.json`.
 """
 from __future__ import annotations
 
@@ -51,7 +58,20 @@ import modal
 REPO_ROOT = Path("/home/agent/projects/muat")
 HARD_C1E_CAP_USD = 2.50
 FULL_L4_CONTAINER_USD_PER_HR = 1.15
+CPU_HELPER_CONTAINER_USD_PER_HR = 0.20
+CONTAINER_OVERHEAD_SEC = 30.0
+SHARD_WORKER_TIMEOUT_SEC = 480
+EVAL_WORKER_TIMEOUT_SEC = 540
+PREFLIGHT_GPU_TIMEOUT_SEC = 480
+DUMMY_CPU_TIMEOUT_SEC = 180
+INSPECT_CPU_TIMEOUT_SEC = 180
+MAX_CONCURRENT_SHARD_WORKERS = 5
+EXTERNAL_REVIEW_CPU_BUFFER_USD = 0.02
 MIN_COHORT_QUAL_RATE = 0.85
+SENTINEL_BLOCK_IDS = (
+    "c1e_dev_val_c_mlp_30k_blk00",
+    "c1e_dev_val_c_tf_30k_blk00",
+)
 PINNED_PREOPEN_MANIFEST_SHA256 = (
     "9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad"
 )
@@ -74,6 +94,7 @@ C1E_RUFF_FILES = [
     "model_zoo/dataset_generation/zoo1_c1e_continuous_exact.py",
     "milestones/scripts/modal_zoo1_c1e_runner.py",
     "milestones/scripts/modal_verify_lean_wave3_spec.py",
+    "milestones/scripts/modal_verify_lean_wave3_proofs.py",
 ]
 
 image = (
@@ -138,10 +159,24 @@ def _get_container_id() -> str:
     return f"local-{os.getpid()}"
 
 
-def query_provider_c1e_billing_summary(
-    in_flight_reservation_usd: float = 0.25,
-) -> dict[str, Any]:
-    """Fail-closed lowercase Modal provider billing check for `*c1e*` apps."""
+def _worker_batch_upper_bound_usd(
+    n_workers: int,
+    timeout_sec: int,
+    rate_usd_per_hr: float = FULL_L4_CONTAINER_USD_PER_HR,
+) -> float:
+    """Actual hard upper bound for `n_workers` running up to `timeout_sec` + boot/teardown overhead."""
+    if n_workers <= 0:
+        return 0.0
+    return round(
+        float(n_workers)
+        * ((float(timeout_sec) + CONTAINER_OVERHEAD_SEC) / 3600.0)
+        * float(rate_usd_per_hr),
+        6,
+    )
+
+
+def query_provider_c1e_settled_by_app() -> dict[str, Any]:
+    """Fail-closed lowercase Modal provider billing query grouped by `object_id` for `*c1e*` apps."""
     proc = subprocess.run(
         [
             "modal",
@@ -162,6 +197,8 @@ def query_provider_c1e_billing_summary(
     rows = json.loads(proc.stdout)
     if not isinstance(rows, list) or not rows:
         raise C1EGuardError("Malformed Modal billing JSON!")
+    by_app: dict[str, float] = {}
+    by_app_desc: dict[str, str] = {}
     total = 0.0
     for row in rows:
         if (
@@ -174,17 +211,210 @@ def query_provider_c1e_billing_summary(
         c_val = float(row["cost"])
         if not math.isfinite(c_val) or c_val < 0.0:
             raise C1EGuardError(f"Invalid cost: {row!r}")
-        desc = str(row["description"]).lower()
-        if "c1e" in desc or "c1-e" in desc:
+        desc = str(row["description"])
+        desc_l = desc.lower()
+        if "c1e" in desc_l or "c1-e" in desc_l:
+            oid = str(row["object_id"]).strip()
+            if not oid:
+                raise C1EGuardError(f"Empty object_id in C1-E billing row: {row!r}")
+            by_app[oid] = round(by_app.get(oid, 0.0) + c_val, 8)
+            by_app_desc[oid] = desc
             total += c_val
-    tot_plus_res = round(total + in_flight_reservation_usd, 8)
     return {
-        "settled_c1e_usd": round(total, 8),
-        "in_flight_reservation_usd": round(in_flight_reservation_usd, 4),
-        "settled_plus_reservation_usd": tot_plus_res,
-        "hard_c1e_cap_usd": HARD_C1E_CAP_USD,
-        "within_cap": bool(tot_plus_res <= HARD_C1E_CAP_USD),
+        "settled_c1e_total_usd": round(total, 8),
+        "settled_by_app_id": by_app,
+        "settled_desc_by_app_id": by_app_desc,
     }
+
+
+def _load_c1e_billing_ledger(ledger_path: Path) -> dict[str, Any]:
+    if ledger_path.exists():
+        data = json.loads(ledger_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+            raise C1EGuardError(f"Corrupt C1-E billing ledger at {ledger_path}")
+        return data
+    return {
+        "schema_version": "muat_zoo1_c1e_billing_ledger_v1",
+        "hard_c1e_cap_usd": HARD_C1E_CAP_USD,
+        "full_l4_container_usd_per_hr": FULL_L4_CONTAINER_USD_PER_HR,
+        "container_overhead_sec": CONTAINER_OVERHEAD_SEC,
+        "shard_worker_timeout_sec": SHARD_WORKER_TIMEOUT_SEC,
+        "eval_worker_timeout_sec": EVAL_WORKER_TIMEOUT_SEC,
+        "entries": [],
+    }
+
+
+def _save_c1e_billing_ledger(ledger_path: Path, ledger: dict[str, Any]) -> None:
+    tmp_p = ledger_path.with_suffix(".json.tmp")
+    tmp_p.write_text(
+        json.dumps(ledger, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    tmp_p.replace(ledger_path)
+
+
+def compute_effective_c1e_spend_summary(
+    ledger_path: Path,
+    next_stage_upper_bound_usd: float = 0.0,
+    downstream_reserve_usd: float = 0.0,
+) -> dict[str, Any]:
+    """Reconcile settled provider spend with unsettled/in-flight local reservations by `app_id`.
+
+    - Any `*c1e*` `object_id` outside `ledger` (e.g., pre-ledger mini-fixture smoke or
+      Astra's independent `*c1e*` verifier apps) contributes 100% of its provider-settled
+      spend, floored by `EXTERNAL_REVIEW_CPU_BUFFER_USD` (`$0.02`) for external verifier
+      apps not yet settled.
+    - Each `app_id` in `ledger` contributes `max(provider_settled[app_id], sum_batches_charge)`,
+      where each batch charges its full timeout+overhead `reserved_upper_bound_usd` while
+      `IN_FLIGHT` (or on abnormal exit) and `(elapsed_sec + CONTAINER_OVERHEAD_SEC) * rate`
+      once `COMPLETED_LOCAL`. Unsettled charges never vanish before hourly settlement, and
+      settled charges are never double-counted against the same `app_id`.
+    """
+    prov = query_provider_c1e_settled_by_app()
+    settled_by_app = prov["settled_by_app_id"]
+    desc_by_app = prov["settled_desc_by_app_id"]
+    ledger = _load_c1e_billing_ledger(ledger_path)
+
+    local_by_app: dict[str, float] = {}
+    inflight_entries = 0
+    for ent in ledger["entries"]:
+        aid = str(ent["app_id"])
+        st = str(ent.get("status", "IN_FLIGHT"))
+        if st == "COMPLETED_LOCAL":
+            chg = float(ent["metered_upper_usd"])
+        else:
+            chg = float(ent["reserved_upper_bound_usd"])
+            inflight_entries += 1
+        local_by_app[aid] = round(local_by_app.get(aid, 0.0) + chg, 8)
+
+    preledger_our_runner_settled_usd = 0.0
+    external_settled_usd = 0.0
+    for aid, scost in settled_by_app.items():
+        if aid in local_by_app:
+            continue
+        if desc_by_app.get(aid, "") == "muat-zoo1-c1e-continuous-runner":
+            preledger_our_runner_settled_usd += scost
+        else:
+            external_settled_usd += scost
+
+    external_with_buffer_usd = max(EXTERNAL_REVIEW_CPU_BUFFER_USD, external_settled_usd)
+
+    reconciled_ledger_apps_usd = 0.0
+    unsettled_local_excess_usd = 0.0
+    for aid, lcost in local_by_app.items():
+        scost = settled_by_app.get(aid, 0.0)
+        reconciled_ledger_apps_usd += max(scost, lcost)
+        unsettled_local_excess_usd += max(0.0, lcost - scost)
+
+    effective_spent = round(
+        preledger_our_runner_settled_usd
+        + external_with_buffer_usd
+        + reconciled_ledger_apps_usd,
+        6,
+    )
+    worst_case_committed = round(
+        effective_spent
+        + float(next_stage_upper_bound_usd)
+        + float(downstream_reserve_usd),
+        6,
+    )
+    return {
+        "provider_settled_c1e_usd": prov["settled_c1e_total_usd"],
+        "preledger_runner_settled_usd": round(preledger_our_runner_settled_usd, 6),
+        "external_c1e_settled_usd": round(external_settled_usd, 6),
+        "external_c1e_with_buffer_usd": round(external_with_buffer_usd, 6),
+        "unsettled_local_excess_usd": round(unsettled_local_excess_usd, 6),
+        "inflight_or_failed_unsettled_entries": inflight_entries,
+        "effective_spent_usd": effective_spent,
+        "next_stage_upper_bound_usd": round(float(next_stage_upper_bound_usd), 6),
+        "downstream_reserve_usd": round(float(downstream_reserve_usd), 6),
+        "worst_case_committed_usd": worst_case_committed,
+        "remaining_headroom_after_committed_usd": round(
+            HARD_C1E_CAP_USD - worst_case_committed, 6
+        ),
+        "hard_c1e_cap_usd": HARD_C1E_CAP_USD,
+        "within_cap": bool(worst_case_committed <= HARD_C1E_CAP_USD),
+    }
+
+
+def _reserve_c1e_stage_before_launch(
+    ledger_path: Path,
+    stage: str,
+    n_workers: int,
+    timeout_sec: int,
+    rate_usd_per_hr: float = FULL_L4_CONTAINER_USD_PER_HR,
+    downstream_reserve_usd: float = 0.0,
+    on_fail_callback: Callable[[dict[str, Any]], None] | None = None,
+) -> tuple[str, dict[str, Any]]:
+    """Persist worst-case `IN_FLIGHT` reservation BEFORE spawning any Modal worker."""
+    aid = str(app.app_id or "").strip()
+    if not aid:
+        raise C1EGuardError("Modal app.app_id missing; refusing untracked dispatch!")
+    upper_usd = _worker_batch_upper_bound_usd(n_workers, timeout_sec, rate_usd_per_hr)
+    summary = compute_effective_c1e_spend_summary(
+        ledger_path,
+        next_stage_upper_bound_usd=upper_usd,
+        downstream_reserve_usd=downstream_reserve_usd,
+    )
+    if not summary["within_cap"]:
+        if on_fail_callback is not None:
+            on_fail_callback(summary)
+        raise C1EGuardError(
+            f"Worst-case C1-E budget gate blocked stage '{stage}': {summary}"
+        )
+    ledger = _load_c1e_billing_ledger(ledger_path)
+    entry_id = f"{stage}:{uuid.uuid4().hex[:10]}"
+    ledger["entries"].append(
+        {
+            "entry_id": entry_id,
+            "app_id": aid,
+            "stage": stage,
+            "status": "IN_FLIGHT",
+            "n_workers": int(n_workers),
+            "timeout_sec": int(timeout_sec),
+            "container_overhead_sec": CONTAINER_OVERHEAD_SEC,
+            "rate_usd_per_hr": float(rate_usd_per_hr),
+            "reserved_upper_bound_usd": upper_usd,
+            "metered_upper_usd": upper_usd,
+            "provider_settled_at_dispatch_usd": summary["provider_settled_c1e_usd"],
+            "effective_spent_before_dispatch_usd": summary["effective_spent_usd"],
+            "dispatched_at_unix": round(time.time(), 3),
+        }
+    )
+    _save_c1e_billing_ledger(ledger_path, ledger)
+    return entry_id, summary
+
+
+def _finalize_c1e_stage_after_return(
+    ledger_path: Path,
+    entry_id: str,
+    worker_elapsed_secs: list[float],
+    rate_usd_per_hr: float = FULL_L4_CONTAINER_USD_PER_HR,
+) -> dict[str, Any]:
+    """Convert `IN_FLIGHT` timeout reservation to conservative metered container charge."""
+    ledger = _load_c1e_billing_ledger(ledger_path)
+    found = False
+    for ent in ledger["entries"]:
+        if ent.get("entry_id") == entry_id:
+            res_ub = float(ent["reserved_upper_bound_usd"])
+            metered = round(
+                sum(
+                    ((max(0.0, float(s)) + CONTAINER_OVERHEAD_SEC) / 3600.0)
+                    * float(rate_usd_per_hr)
+                    for s in worker_elapsed_secs
+                ),
+                6,
+            )
+            ent["status"] = "COMPLETED_LOCAL"
+            ent["worker_elapsed_secs"] = [round(float(s), 3) for s in worker_elapsed_secs]
+            ent["metered_upper_usd"] = min(res_ub, max(0.0001, metered))
+            ent["completed_at_unix"] = round(time.time(), 3)
+            found = True
+            break
+    if not found:
+        raise C1EGuardError(f"Missing billing ledger entry {entry_id}")
+    _save_c1e_billing_ledger(ledger_path, ledger)
+    return compute_effective_c1e_spend_summary(ledger_path)
 
 
 def _extract_aes256_key(key_binding: Any, env_map: Mapping[str, str]) -> bytes:
@@ -1302,12 +1532,152 @@ def _train_c1e_shard_impl(payload: dict[str, Any], ckpt_dir: Path) -> dict[str, 
     }
 
 
+@app.function(cpu=1.0, memory=1024, timeout=INSPECT_CPU_TIMEOUT_SEC)
+def verify_c1e_runner_ruff_and_ast() -> dict[str, Any]:
+    """Fast CPU-only Ruff + AST placement check before spawning any GPU workers."""
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        ["ruff", "check", *C1E_RUFF_FILES],
+        cwd="/repo",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise C1EGuardError(f"Ruff failed:\n{proc.stdout}\n{proc.stderr}")
+    ast_check = _verify_c1e_ast_placement(
+        Path("/repo/milestones/scripts/modal_zoo1_c1e_runner.py")
+    )
+    return {
+        "ruff_clean": True,
+        "ast_decrypt_placement": ast_check,
+        "cpu_elapsed_sec": round(time.perf_counter() - t0, 3),
+    }
+
+
+def _inspect_cached_subjects_impl(
+    subjects: list[dict[str, Any]],
+    ckpt_dir: Path,
+) -> dict[str, Any]:
+    import sys
+
+    t0 = time.perf_counter()
+    sys.path.insert(0, "/repo")
+    import torch
+
+    from model_zoo.dataset_generation.zoo1_c1e_continuous_exact import (
+        generate_c1e_row_pools,
+    )
+
+    pools = generate_c1e_row_pools()
+    pool_digests = pools["pool_digests"]
+    cached_digests: dict[str, str] = {}
+    cached_records: list[dict[str, Any]] = []
+    uncached_subjects: list[dict[str, Any]] = []
+    corrupt_or_incomplete_ids: list[str] = []
+
+    for spec in subjects:
+        sid = spec["subject_id"]
+        out_p = ckpt_dir / f"{sid}.pt"
+        exp_bind = _expected_c1e_binding(spec, pool_digests)
+        if not out_p.exists():
+            uncached_subjects.append(spec)
+            continue
+        try:
+            raw_b = out_p.read_bytes()
+            bl = torch.load(io.BytesIO(raw_b), map_location="cpu", weights_only=True)
+        except (RuntimeError, EOFError, zipfile.BadZipFile, pickle.UnpicklingError):
+            corrupt_or_incomplete_ids.append(sid)
+            uncached_subjects.append(spec)
+            continue
+        if (
+            isinstance(bl, dict)
+            and "state_dict" in bl
+            and bl.get("binding_digest") == exp_bind
+            and isinstance(bl.get("qualified"), bool)
+        ):
+            cached_digests[sid] = _sha256_bytes(raw_b)
+            cached_records.append(
+                {
+                    "subject_id": sid,
+                    "arch_id": spec["arch_id"],
+                    "role": spec["role"],
+                    "qualified": bool(bl["qualified"]),
+                    "qc_js": float(bl.get("qc_js", -1.0)),
+                    "cached": True,
+                }
+            )
+        else:
+            corrupt_or_incomplete_ids.append(sid)
+            uncached_subjects.append(spec)
+
+    uncached_block_ids = sorted({s["cluster_block_id"] for s in uncached_subjects})
+    uncached_blk_set = set(uncached_block_ids)
+    # Any block with >=1 uncached slot is dispatched as a whole block so in-worker paired
+    # boundary-source cache sharing holds; already-valid slots inside that block reuse on disk.
+    pending_block_subjects = [
+        s for s in subjects if s["cluster_block_id"] in uncached_blk_set
+    ]
+    fully_cached_records = [
+        rc
+        for rc, sp in zip(
+            cached_records,
+            [s for s in subjects if s["subject_id"] in cached_digests],
+            strict=True,
+        )
+        if sp["cluster_block_id"] not in uncached_blk_set
+    ]
+    fully_cached_digests = {
+        s["subject_id"]: cached_digests[s["subject_id"]]
+        for s in subjects
+        if s["subject_id"] in cached_digests
+        and s["cluster_block_id"] not in uncached_blk_set
+    }
+    rem_unique_bindings = {
+        _expected_c1e_binding(s, pool_digests) for s in uncached_subjects
+    }
+    return {
+        "n_inspected_slots": len(subjects),
+        "n_cached_valid_slots": len(cached_digests),
+        "n_uncached_slots": len(uncached_subjects),
+        "n_remaining_unique_models": len(rem_unique_bindings),
+        "uncached_block_ids": uncached_block_ids,
+        "corrupt_or_incomplete_ids": corrupt_or_incomplete_ids,
+        "fully_cached_digests": fully_cached_digests,
+        "fully_cached_records": fully_cached_records,
+        "pending_block_subjects": pending_block_subjects,
+        "cpu_elapsed_sec": round(time.perf_counter() - t0, 3),
+    }
+
+
+@app.function(
+    cpu=1.0,
+    memory=2048,
+    timeout=INSPECT_CPU_TIMEOUT_SEC,
+    volumes={"/vol/c1e_dev": c1e_dev_vol.read_only()},
+)
+def inspect_c1e_dev_cached_subjects(subjects: list[dict[str, Any]]) -> dict[str, Any]:
+    return _inspect_cached_subjects_impl(subjects, Path("/vol/c1e_dev/checkpoints"))
+
+
+@app.function(
+    cpu=1.0,
+    memory=2048,
+    timeout=INSPECT_CPU_TIMEOUT_SEC,
+    volumes={"/vol/c1e_sealed": c1e_sealed_vol.read_only()},
+)
+def inspect_c1e_sealed_cached_subjects(
+    subjects: list[dict[str, Any]],
+) -> dict[str, Any]:
+    return _inspect_cached_subjects_impl(subjects, Path("/vol/c1e_sealed/checkpoints"))
+
+
 @app.function(
     gpu="L4",
     cpu=2.0,
     memory=4096,
-    timeout=1800,
-    max_containers=8,
+    timeout=SHARD_WORKER_TIMEOUT_SEC,
+    max_containers=MAX_CONCURRENT_SHARD_WORKERS,
     volumes={"/vol/c1e_dev": c1e_dev_vol},
 )
 def train_c1e_dev_or_cal_shard(payload: dict[str, Any]) -> dict[str, Any]:
@@ -1322,7 +1692,7 @@ def train_c1e_dev_or_cal_shard(payload: dict[str, Any]) -> dict[str, Any]:
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=1800,
+    timeout=EVAL_WORKER_TIMEOUT_SEC,
     volumes={"/vol/c1e_dev": c1e_dev_vol.read_only()},
 )
 def evaluate_c1e_dev_and_paradigm_ablations() -> dict[str, Any]:
@@ -1363,6 +1733,7 @@ def evaluate_c1e_dev_and_paradigm_ablations() -> dict[str, Any]:
     n_dev_pairs = _assert_paired_boundary_source_digests_equal(dev_subs, dmap)
     assert n_cal_pairs == 8 and n_dev_pairs == 16
 
+    t0 = time.perf_counter()
     scored = score_c1e_on_split(
         "dev_val",
         manifest,
@@ -1380,6 +1751,7 @@ def evaluate_c1e_dev_and_paradigm_ablations() -> dict[str, Any]:
         "dev_cal_180_checkpoints_agg_sha256": sha256_canonical_json(dmap),
         "cal_byte_identical_same_sign_source_pairs": n_cal_pairs,
         "dev_byte_identical_same_sign_source_pairs": n_dev_pairs,
+        "gpu_elapsed_sec": round(time.perf_counter() - t0, 3),
         "dev_val_evaluation": scored,
         "paradigm_ablations_dev": ablations,
     }
@@ -1389,8 +1761,8 @@ def evaluate_c1e_dev_and_paradigm_ablations() -> dict[str, Any]:
     gpu="L4",
     cpu=2.0,
     memory=4096,
-    timeout=1800,
-    max_containers=8,
+    timeout=SHARD_WORKER_TIMEOUT_SEC,
+    max_containers=MAX_CONCURRENT_SHARD_WORKERS,
     volumes={"/vol/c1e_sealed": c1e_sealed_vol},
 )
 def train_c1e_sealed_shard(payload: dict[str, Any]) -> dict[str, Any]:
@@ -1404,7 +1776,7 @@ def train_c1e_sealed_shard(payload: dict[str, Any]) -> dict[str, Any]:
 @app.function(
     cpu=1.0,
     memory=2048,
-    timeout=300,
+    timeout=DUMMY_CPU_TIMEOUT_SEC,
     max_containers=4,
     volumes={"/vol/dummy": dummy_vol},
 )
@@ -1463,7 +1835,7 @@ def _race_c1e_dummy_worker(payload: dict[str, Any]) -> dict[str, Any]:
     gpu="L4",
     cpu=2.0,
     memory=4096,
-    timeout=900,
+    timeout=PREFLIGHT_GPU_TIMEOUT_SEC,
     volumes={"/vol/c1e_dev": c1e_dev_vol.read_only(), "/vol/dummy": dummy_vol},
 )
 def run_c1e_surrogate_dummy_preflight(
@@ -1594,6 +1966,7 @@ def run_c1e_surrogate_dummy_preflight(
         aad_s,
         env=fake_env,
     )
+    t_surr0 = time.perf_counter()
     surr = score_c1e_on_split(
         "dev_val",
         manifest,
@@ -1607,6 +1980,7 @@ def run_c1e_surrogate_dummy_preflight(
         "pre_claim_public_tamper_rejections": rejected_tampers,
         "surrogate_dry_run_ok": True,
         "n_arms_scored": len(surr["arms"]),
+        "gpu_elapsed_sec": round(time.perf_counter() - t_surr0, 3),
         "dummy_commitment": comm,
         "dummy_ct_b64": base64.b64encode(ct).decode("ascii"),
         "dummy_iv_hex": iv.hex(),
@@ -1619,7 +1993,7 @@ def run_c1e_surrogate_dummy_preflight(
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=1800,
+    timeout=EVAL_WORKER_TIMEOUT_SEC,
     secrets=[modal.Secret.from_name("muat-zoo1-v4-evaluator-master")],
     volumes={
         "/vol/c1e_sealed": c1e_sealed_vol,
@@ -1722,18 +2096,147 @@ def execute_private_oneshot_c1e_audit(
     )
 
 
-def _partition_whole_blocks(
-    subjects: list[dict[str, Any]],
-    n_shards: int,
-) -> list[dict[str, Any]]:
+def _single_block_payloads(subjects: list[dict[str, Any]]) -> list[dict[str, Any]]:
     by_blk: dict[str, list[dict[str, Any]]] = {}
     for s in subjects:
         by_blk.setdefault(s["cluster_block_id"], []).append(s)
-    blk_keys = sorted(by_blk.keys())
-    shards: list[list[dict[str, Any]]] = [[] for _ in range(n_shards)]
-    for idx, bk in enumerate(blk_keys):
-        shards[idx % n_shards].extend(by_blk[bk])
-    return [{"subjects": sh} for sh in shards if sh]
+    return [
+        {"cluster_block_id": bk, "subjects": by_blk[bk]}
+        for bk in sorted(by_blk.keys())
+    ]
+
+
+def _verify_local_pinned_manifest(man_path: Path) -> dict[str, Any]:
+    manifest = json.loads(man_path.read_text(encoding="utf-8"))
+    man_body_recomp = _sha256_bytes(
+        json.dumps(
+            {k: v for k, v in manifest.items() if k != "manifest_sha256"},
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ).encode("ascii")
+    )
+    if (
+        manifest.get("manifest_sha256") != PINNED_PREOPEN_MANIFEST_SHA256
+        or man_body_recomp != PINNED_PREOPEN_MANIFEST_SHA256
+    ):
+        raise C1EGuardError("Canonical manifest_sha256 mismatch against pinned co-sign!")
+    if (
+        manifest.get("pool_digests", {}).get("escrow_candidate_reserve_c1e_sha256")
+        != PINNED_PREOPEN_RESERVE_SHA256
+    ):
+        raise C1EGuardError("Local reserve_sha256 != PINNED_PREOPEN_RESERVE_SHA256!")
+    return manifest
+
+
+def _run_guarded_single_block_subbatches(
+    pending_subjects: list[dict[str, Any]],
+    shard_modal_fn: modal.Function,
+    ledger_path: Path,
+    stage_prefix: str,
+    downstream_reserve_usd: float,
+    partial_receipt_path: Path,
+    prior_digests: Mapping[str, str],
+    prior_records: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], int]:
+    """Dispatch 1-block-per-worker tasks in sequential worst-case-bounded sub-batches.
+
+    Every sub-batch persists an `IN_FLIGHT` reservation for
+    `n_sub * ((SHARD_WORKER_TIMEOUT_SEC + CONTAINER_OVERHEAD_SEC) / 3600) * $1.15`
+    and guarantees `effective_spent_usd + subbatch_upper_bound + downstream_reserve <= $2.50`
+    BEFORE `.map(...)` is called. If headroom shrinks, sub-batch worker count shrinks
+    automatically; if `< 1` worker fits, partial state is saved to disk before raising.
+    """
+    block_tasks = _single_block_payloads(pending_subjects)
+    single_ub = _worker_batch_upper_bound_usd(
+        1, SHARD_WORKER_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
+    )
+    completed_results: list[dict[str, Any]] = []
+    accum_digests = dict(prior_digests)
+    accum_records = list(prior_records)
+    idx = 0
+    sub_idx = 0
+    max_batch_used = 0
+
+    while idx < len(block_tasks):
+        cur_bill = compute_effective_c1e_spend_summary(ledger_path)
+        avail_for_shards = (
+            HARD_C1E_CAP_USD
+            - float(cur_bill["effective_spent_usd"])
+            - float(downstream_reserve_usd)
+        )
+        max_affordable = math.floor(avail_for_shards / single_ub + 1e-9)
+        if max_affordable < 1:
+            partial_receipt_path.write_text(
+                json.dumps(
+                    {
+                        "status": "COST_GATE_STOP_BEFORE_SUBBATCH",
+                        "stage_prefix": stage_prefix,
+                        "completed_blocks_in_run": idx,
+                        "total_pending_blocks": len(block_tasks),
+                        "retained_completed_slots": len(accum_records),
+                        "retained_digests_count": len(accum_digests),
+                        "billing_summary": cur_bill,
+                        "required_single_worker_upper_bound_usd": single_ub,
+                        "downstream_reserve_usd": downstream_reserve_usd,
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            raise C1EGuardError(
+                f"Insufficient worst-case headroom for next '{stage_prefix}' worker: {cur_bill}"
+            )
+        n_sub = min(
+            len(block_tasks) - idx,
+            MAX_CONCURRENT_SHARD_WORKERS,
+            max_affordable,
+        )
+        max_batch_used = max(max_batch_used, n_sub)
+        sub_tasks = block_tasks[idx : idx + n_sub]
+        entry_id, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage=f"{stage_prefix}_subbatch_{sub_idx:02d}_{n_sub}w",
+            n_workers=n_sub,
+            timeout_sec=SHARD_WORKER_TIMEOUT_SEC,
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+            downstream_reserve_usd=downstream_reserve_usd,
+        )
+        t_b0 = time.perf_counter()
+        sub_res = list(shard_modal_fn.map(sub_tasks))
+        sub_wall = time.perf_counter() - t_b0
+        # Conservative per-worker elapsed: at least internal gpu_elapsed_sec (and capture wall floor)
+        per_worker_floor = sub_wall / float(max(1, n_sub))
+        elapsed_list = [
+            max(float(r["gpu_elapsed_sec"]), per_worker_floor) for r in sub_res
+        ]
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            entry_id,
+            elapsed_list,
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+        )
+        for r in sub_res:
+            completed_results.append(r)
+            accum_digests.update(r["digests"])
+            accum_records.extend(r["records"])
+        idx += n_sub
+        sub_idx += 1
+
+    return completed_results, max_batch_used
+
+
+def _qc_strata_summary(records: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    by_strata: dict[str, dict[str, int]] = {}
+    for rc in records:
+        sk = f"{rc['arch_id']}::{rc['role']}"
+        st = by_strata.setdefault(sk, {"total": 0, "qualified": 0})
+        st["total"] += 1
+        if rc["qualified"]:
+            st["qualified"] += 1
+    return by_strata
 
 
 @app.local_entrypoint()
@@ -1742,6 +2245,8 @@ def main(
     freeze_commit_sha: str = "",
     commitment_sha256: str = "",
     ciphertext_file_sha256: str = "",
+    confirm_astra_c1e_sentinel_approved: bool = False,
+    confirm_astra_c1e_dev_remaining_approved: bool = False,
     confirm_astra_c1e_manifest_cosigned: bool = False,
     confirm_astra_c1e_sealed_gen_approved: bool = False,
     confirm_astra_c1e_oneshot_approved: bool = False,
@@ -1749,6 +2254,9 @@ def main(
     out_dir = REPO_ROOT / "milestones/06_empirical_and_open_llms"
     man_path = out_dir / "zoo1_c1e_manifest.json"
     smoke_path = out_dir / "zoo1_c1e_preopen_smoke.json"
+    ledger_path = out_dir / "zoo1_c1e_billing_ledger.json"
+    cold_sent_local = out_dir / "zoo1_c1e_cold_sentinel_receipt.json"
+    dev_train_rec_path = out_dir / "zoo1_c1e_dev_training_receipt.json"
     dev_path = out_dir / "zoo1_c1e_dev_results.json"
     ab_path = out_dir / "zoo1_c1e_paradigm_ablations_dev.json"
     pre_path = out_dir / "zoo1_c1e_oneshot_preflight.json"
@@ -1771,72 +2279,164 @@ def main(
         return
 
     if mode == "run-dev-only":
-        if not confirm_astra_c1e_manifest_cosigned:
-            raise C1EGuardError("Missing --confirm-astra-c1e-manifest-cosigned")
-        manifest = json.loads(man_path.read_text(encoding="utf-8"))
-        man_body_recomp = _sha256_bytes(
-            json.dumps(
-                {k: v for k, v in manifest.items() if k != "manifest_sha256"},
-                sort_keys=True,
-                separators=(",", ":"),
-                ensure_ascii=True,
-            ).encode("ascii")
+        _ = confirm_astra_c1e_manifest_cosigned
+        raise C1EGuardError(
+            "Auto-advancing '--mode run-dev-only' is disabled per Astra budget guard. "
+            "Use '--mode run-sentinel-only --confirm-astra-c1e-sentinel-approved' first, "
+            "then '--mode run-dev-remaining --confirm-astra-c1e-dev-remaining-approved'."
         )
-        if (
-            manifest.get("manifest_sha256") != PINNED_PREOPEN_MANIFEST_SHA256
-            or man_body_recomp != PINNED_PREOPEN_MANIFEST_SHA256
-        ):
-            raise C1EGuardError("Canonical manifest_sha256 mismatch before dev!")
-        if (
-            manifest.get("pool_digests", {}).get("escrow_candidate_reserve_c1e_sha256")
-            != PINNED_PREOPEN_RESERVE_SHA256
-        ):
-            raise C1EGuardError("Local reserve_sha256 != PINNED_PREOPEN_RESERVE_SHA256!")
 
-        bill_pre = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.20)
-        if not bill_pre["within_cap"]:
-            raise C1EGuardError(f"Billing cap exceeded before sentinel: {bill_pre}")
+    if mode == "run-sentinel-only":
+        if not confirm_astra_c1e_sentinel_approved:
+            raise C1EGuardError("Missing --confirm-astra-c1e-sentinel-approved")
+        manifest = _verify_local_pinned_manifest(man_path)
 
-        dev_cal_subs = [
+        # 1. Fast CPU Ruff + AST check & volume cache inspection (metered in ledger)
+        eid_lint, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="sentinel_cpu_ruff_and_ast",
+            n_workers=1,
+            timeout_sec=INSPECT_CPU_TIMEOUT_SEC,
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+        lint_res = verify_c1e_runner_ruff_and_ast.remote()
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_lint,
+            [float(lint_res["cpu_elapsed_sec"])],
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+
+        sent_ids = set(SENTINEL_BLOCK_IDS)
+        sent_subs = [
             s
             for s in manifest["subjects"]
             if s["split"] in ("train_cal", "dev_val")
+            and s["cluster_block_id"] in sent_ids
         ]
+        assert len(sent_subs) == 30
 
-        # Wave-0 cold 2-block sentinel (`1` MLP + `1` TF = 26 unique models)
-        sent_ids = {"c1e_dev_val_c_mlp_30k_blk00", "c1e_dev_val_c_tf_30k_blk00"}
-        sent_subs = [s for s in dev_cal_subs if s["cluster_block_id"] in sent_ids]
-        rem_subs = [s for s in dev_cal_subs if s["cluster_block_id"] not in sent_ids]
+        eid_insp, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="sentinel_cpu_cache_inspect",
+            n_workers=1,
+            timeout_sec=INSPECT_CPU_TIMEOUT_SEC,
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+        insp = inspect_c1e_dev_cached_subjects.remote(sent_subs)
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_insp,
+            [float(insp["cpu_elapsed_sec"])],
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
 
         t_s0 = time.perf_counter()
-        sent_shards = _partition_whole_blocks(sent_subs, 2)
-        sent_res = list(train_c1e_dev_or_cal_shard.map(sent_shards))
+        if insp["pending_block_subjects"]:
+            sent_res, _ = _run_guarded_single_block_subbatches(
+                insp["pending_block_subjects"],
+                train_c1e_dev_or_cal_shard,
+                ledger_path=ledger_path,
+                stage_prefix="sentinel_2blk",
+                downstream_reserve_usd=0.0,
+                partial_receipt_path=cold_sent_local,
+                prior_digests=insp["fully_cached_digests"],
+                prior_records=insp["fully_cached_records"],
+            )
+        else:
+            sent_res = []
         sent_wall = round(time.perf_counter() - t_s0, 3)
-        sent_fresh = sum(int(r["n_fresh_trained"]) for r in sent_res)
-        sent_qual = sum(int(r["n_qualified_accumulated"]) for r in sent_res)
-        sent_tot = sum(int(r["n_total"]) for r in sent_res)
-        sent_qual_rate = round(sent_qual / float(max(sent_tot, 1)), 6)
 
-        cold_sent_local = out_dir / "zoo1_c1e_cold_sentinel_receipt.json"
+        sent_digests = dict(insp["fully_cached_digests"])
+        sent_records = list(insp["fully_cached_records"])
+        for r in sent_res:
+            sent_digests.update(r["digests"])
+            sent_records.extend(r["records"])
+        assert len(sent_digests) == 30 and len(sent_records) == 30
+        n_sent_pairs = _assert_paired_boundary_source_digests_equal(
+            sent_subs, sent_digests
+        )
+        assert n_sent_pairs == 4
+
+        sent_fresh = sum(int(r["n_fresh_trained"]) for r in sent_res)
+        sent_qual = sum(1 for rc in sent_records if rc["qualified"])
+        sent_tot = len(sent_records)
+        sent_qual_rate = round(sent_qual / float(sent_tot), 6)
+        failed_sent_ids = sorted(
+            rc["subject_id"] for rc in sent_records if not rc["qualified"]
+        )
+        bill_after_sent = compute_effective_c1e_spend_summary(ledger_path)
+
         if sent_fresh == 26:
             sent_gpu_sum = sum(float(r["gpu_elapsed_sec"]) for r in sent_res)
-            # Full container rate ($1.15/hr = L4 + vCPU + RAM + margin); 364 / 26 = 14x + 360s eval/preflight
-            est_full_usd = round(
-                (sent_gpu_sum * 14.0 + 360.0) * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
+            per_model_cold_sec = sent_gpu_sum / 26.0
+            # Count ONLY remaining untrained work (130 remaining dev/cal + 208 sealed = 338 unique models
+            # across 26 remaining blocks, plus dev eval + dummy preflight + sealed oneshot = ~300s GPU).
+            rem_dev_eval_sec = (
+                130.0 * per_model_cold_sec
+                + 10.0 * CONTAINER_OVERHEAD_SEC
+                + 150.0
+                + CONTAINER_OVERHEAD_SEC
+            )
+            rem_sealed_and_audit_sec = (
+                208.0 * per_model_cold_sec
+                + 16.0 * CONTAINER_OVERHEAD_SEC
+                + 150.0
+                + 2.0 * CONTAINER_OVERHEAD_SEC
+            )
+            proj_rem_dev_usd = round(
+                rem_dev_eval_sec * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0), 4
+            )
+            proj_rem_full_usd = round(
+                (rem_dev_eval_sec + rem_sealed_and_audit_sec)
+                * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
                 4,
             )
+            proj_total_all_in_usd = round(
+                float(bill_after_sent["effective_spent_usd"]) + proj_rem_full_usd, 4
+            )
             sentinel_receipt = {
+                "schema_version": "muat_zoo1_c1e_cold_sentinel_receipt_v1",
+                "manifest_sha256": manifest["manifest_sha256"],
+                "runner_script_sha256": _sha256_bytes(
+                    (
+                        REPO_ROOT / "milestones/scripts/modal_zoo1_c1e_runner.py"
+                    ).read_bytes()
+                ),
                 "sentinel_blocks": sorted(sent_ids),
                 "sentinel_cold_timing": True,
                 "sentinel_wall_sec": sent_wall,
                 "sentinel_gpu_sum_sec": round(sent_gpu_sum, 3),
+                "per_unique_model_cold_gpu_sec": round(per_model_cold_sec, 4),
                 "sentinel_fresh_trained": sent_fresh,
+                "sentinel_cached_reused": sum(
+                    int(r["n_cached_reused"]) for r in sent_res
+                ),
                 "sentinel_qualified": sent_qual,
                 "sentinel_total_slots": sent_tot,
                 "sentinel_qual_rate": sent_qual_rate,
+                "sentinel_byte_identical_boundary_source_pairs": n_sent_pairs,
+                "sentinel_qc_by_arch_and_role": _qc_strata_summary(sent_records),
+                "retained_failed_sentinel_subject_ids": failed_sent_ids,
+                "sentinel_30_slots_digests_sha256": _sha256_bytes(
+                    json.dumps(
+                        sent_digests, sort_keys=True, separators=(",", ":")
+                    ).encode("ascii")
+                ),
+                "shard_worker_timeout_sec": SHARD_WORKER_TIMEOUT_SEC,
+                "single_shard_worker_upper_bound_usd": _worker_batch_upper_bound_usd(
+                    1, SHARD_WORKER_TIMEOUT_SEC
+                ),
                 "full_container_rate_usd_per_hr": FULL_L4_CONTAINER_USD_PER_HR,
-                "projected_full_c1e_all_in_usd": est_full_usd,
+                "billing_after_sentinel": bill_after_sent,
+                "projected_remaining_dev_and_eval_usd": proj_rem_dev_usd,
+                "projected_remaining_full_c1e_usd": proj_rem_full_usd,
+                "projected_total_c1e_all_in_no_double_count_usd": proj_total_all_in_usd,
                 "hard_c1e_cap_usd": HARD_C1E_CAP_USD,
+                "passes_sentinel_qc_and_projection_gate": bool(
+                    sent_qual_rate >= MIN_COHORT_QUAL_RATE
+                    and proj_total_all_in_usd <= HARD_C1E_CAP_USD
+                ),
             }
             cold_sent_local.write_text(
                 json.dumps(sentinel_receipt, indent=2, sort_keys=True) + "\n",
@@ -1848,49 +2448,120 @@ def main(
                     f"Warm sentinel replay (fresh={sent_fresh} < 26) without persisted cold receipt!"
                 )
             sentinel_receipt = json.loads(cold_sent_local.read_text(encoding="utf-8"))
-            est_full_usd = float(sentinel_receipt["projected_full_c1e_all_in_usd"])
+            sentinel_receipt["latest_warm_reuse_billing"] = bill_after_sent
 
         if sent_qual_rate < MIN_COHORT_QUAL_RATE:
-            dev_path.write_text(
-                json.dumps({"qc_stop_sentinel": sentinel_receipt}, indent=2) + "\n",
-                encoding="utf-8",
-            )
             raise C1EGuardError(
-                f"Sentinel QC {sent_qual_rate:.4f} < {MIN_COHORT_QUAL_RATE}!"
+                f"Sentinel QC {sent_qual_rate:.4f} < {MIN_COHORT_QUAL_RATE}; cold receipt retained at {cold_sent_local}!"
             )
-
-        # Fresh billing check after sentinel with stage reservation for 130 remaining dev/cal models (5x sentinel)
-        est_rem_dev_usd = round(
-            (float(sentinel_receipt["sentinel_gpu_sum_sec"]) * 5.0 + 90.0)
-            * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
-            4,
-        )
-        bill_mid = query_provider_c1e_billing_summary(
-            in_flight_reservation_usd=max(0.25, est_rem_dev_usd)
-        )
         if (
-            not bill_mid["within_cap"]
-            or bill_mid["settled_c1e_usd"] + est_full_usd > HARD_C1E_CAP_USD
+            float(sentinel_receipt["projected_total_c1e_all_in_no_double_count_usd"])
+            > HARD_C1E_CAP_USD
         ):
-            dev_path.write_text(
+            raise C1EGuardError(
+                f"Projected C1-E all-in spend exceeds ${HARD_C1E_CAP_USD}; cold receipt retained at {cold_sent_local}!"
+            )
+        print(json.dumps(sentinel_receipt, indent=2, sort_keys=True))
+        return
+
+    if mode == "run-dev-remaining":
+        if not confirm_astra_c1e_dev_remaining_approved:
+            raise C1EGuardError("Missing --confirm-astra-c1e-dev-remaining-approved")
+        manifest = _verify_local_pinned_manifest(man_path)
+        if not cold_sent_local.exists():
+            raise C1EGuardError(
+                f"Missing persisted cold sentinel receipt at {cold_sent_local}; run-sentinel-only first!"
+            )
+        sentinel_receipt = json.loads(cold_sent_local.read_text(encoding="utf-8"))
+        per_model_cold_sec = float(sentinel_receipt["per_unique_model_cold_gpu_sec"])
+
+        dev_cal_subs = [
+            s
+            for s in manifest["subjects"]
+            if s["split"] in ("train_cal", "dev_val")
+        ]
+        assert len(dev_cal_subs) == 180
+
+        # Inspect already-cached valid slots on /vol/c1e_dev/checkpoints (reusing all 30 sentinel
+        # slots and any prior completed blocks on resume without spawning GPU containers for them!)
+        eid_insp, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="dev_remaining_cpu_cache_inspect",
+            n_workers=1,
+            timeout_sec=INSPECT_CPU_TIMEOUT_SEC,
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+        insp_dev = inspect_c1e_dev_cached_subjects.remote(dev_cal_subs)
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_insp,
+            [float(insp_dev["cpu_elapsed_sec"])],
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+
+        n_rem_dev_unique = int(insp_dev["n_remaining_unique_models"])
+        n_rem_dev_blocks = len(insp_dev["uncached_block_ids"])
+        eval_upper_usd = _worker_batch_upper_bound_usd(
+            1, EVAL_WORKER_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
+        )
+
+        # Remaining-work-only projection (ZERO re-counting of already-trained checkpoints!)
+        rem_dev_plus_eval_proj_usd = round(
+            (
+                n_rem_dev_unique * per_model_cold_sec
+                + n_rem_dev_blocks * CONTAINER_OVERHEAD_SEC
+                + 150.0
+                + CONTAINER_OVERHEAD_SEC
+            )
+            * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
+            6,
+        )
+        bill_before_rem = compute_effective_c1e_spend_summary(ledger_path)
+        if (
+            float(bill_before_rem["effective_spent_usd"]) + rem_dev_plus_eval_proj_usd
+            > HARD_C1E_CAP_USD
+        ):
+            dev_train_rec_path.write_text(
                 json.dumps(
-                    {"cost_stop_sentinel": sentinel_receipt, "billing": bill_mid},
+                    {
+                        "status": "PROJECTED_REMAINING_COST_STOP",
+                        "n_remaining_dev_unique_models": n_rem_dev_unique,
+                        "projected_remaining_dev_plus_eval_usd": rem_dev_plus_eval_proj_usd,
+                        "billing": bill_before_rem,
+                        "sentinel_receipt": sentinel_receipt,
+                    },
                     indent=2,
+                    sort_keys=True,
                 )
                 + "\n",
                 encoding="utf-8",
             )
             raise C1EGuardError(
-                f"Projected C1-E spend exceeds ${HARD_C1E_CAP_USD}: {sentinel_receipt} / {bill_mid}"
+                f"Remaining dev+eval projection exceeds ${HARD_C1E_CAP_USD}: {bill_before_rem}"
             )
 
-        headroom_usd = max(0.0, HARD_C1E_CAP_USD - bill_mid["settled_c1e_usd"])
-        n_rem_workers = min(6, max(1, int(headroom_usd / 0.25)))
-        rem_shards = _partition_whole_blocks(rem_subs, n_rem_workers)
-        rem_res = list(train_c1e_dev_or_cal_shard.map(rem_shards))
-        all_sh = sent_res + rem_res
+        if insp_dev["pending_block_subjects"]:
+            rem_res, max_batch_w = _run_guarded_single_block_subbatches(
+                insp_dev["pending_block_subjects"],
+                train_c1e_dev_or_cal_shard,
+                ledger_path=ledger_path,
+                stage_prefix="dev_cal_rem",
+                downstream_reserve_usd=eval_upper_usd,
+                partial_receipt_path=dev_train_rec_path,
+                prior_digests=insp_dev["fully_cached_digests"],
+                prior_records=insp_dev["fully_cached_records"],
+            )
+        else:
+            rem_res = []
+            max_batch_w = 0
 
-        all_recs = [rc for r in all_sh for rc in r["records"]]
+        all_digests = dict(insp_dev["fully_cached_digests"])
+        all_recs = list(insp_dev["fully_cached_records"])
+        for r in rem_res:
+            all_digests.update(r["digests"])
+            all_recs.extend(r["records"])
+        assert len(all_digests) == 180 and len(all_recs) == 180
+
         cal_ids = {
             s["subject_id"] for s in dev_cal_subs if s["split"] == "train_cal"
         }
@@ -1905,21 +2576,67 @@ def main(
         failed_dev_cal_ids = sorted(
             rc["subject_id"] for rc in all_recs if not rc["qualified"]
         )
+        training_summary = {
+            "total_slots": 180,
+            "n_qualified_accumulated": sum(1 for rc in all_recs if rc["qualified"]),
+            "n_qualified_fresh_in_this_run": sum(
+                int(r["n_qualified_fresh_wave"]) for r in rem_res
+            ),
+            "train_cal_qual_rate": round(cal_q_rate, 6),
+            "dev_val_qual_rate": round(dev_q_rate, 6),
+            "min_cohort_qual_gate": MIN_COHORT_QUAL_RATE,
+            "qc_by_arch_and_role": _qc_strata_summary(all_recs),
+            "retained_failed_subject_ids": failed_dev_cal_ids,
+            "n_fresh_trained_in_this_run": sum(
+                int(r["n_fresh_trained"]) for r in rem_res
+            ),
+            "n_cached_reused_slots": len(insp_dev["fully_cached_records"])
+            + sum(int(r["n_cached_reused"]) for r in rem_res),
+            "max_concurrent_subbatch_workers_used": max_batch_w,
+            "shard_worker_timeout_sec": SHARD_WORKER_TIMEOUT_SEC,
+        }
+        bill_pre_eval = compute_effective_c1e_spend_summary(
+            ledger_path, next_stage_upper_bound_usd=eval_upper_usd
+        )
+        # Always persist completed dev/cal training summary BEFORE QC or pre-eval budget gate!
+        dev_train_rec_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": "muat_zoo1_c1e_dev_training_receipt_v1",
+                    "manifest_sha256": manifest["manifest_sha256"],
+                    "sentinel_cost_screen": sentinel_receipt,
+                    "training_summary": training_summary,
+                    "billing_before_dev_evaluator": bill_pre_eval,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
         if cal_q_rate < MIN_COHORT_QUAL_RATE or dev_q_rate < MIN_COHORT_QUAL_RATE:
             raise C1EGuardError(
-                f"Dev/Cal QC below {MIN_COHORT_QUAL_RATE}: cal={cal_q_rate:.4f}, dev={dev_q_rate:.4f}"
+                f"Dev/Cal QC below {MIN_COHORT_QUAL_RATE}: cal={cal_q_rate:.4f}, dev={dev_q_rate:.4f} "
+                f"(receipt retained at {dev_train_rec_path})"
             )
 
-        bill_before_eval = query_provider_c1e_billing_summary(
-            in_flight_reservation_usd=0.20
+        eid_eval, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="dev_evaluator_and_paradigm_ablations",
+            n_workers=1,
+            timeout_sec=EVAL_WORKER_TIMEOUT_SEC,
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
         )
-        if not bill_before_eval["within_cap"]:
-            raise C1EGuardError(
-                f"Billing cap exceeded before dev evaluator: {bill_before_eval}"
-            )
-
+        t_ev0 = time.perf_counter()
         ev_out = evaluate_c1e_dev_and_paradigm_ablations.remote()
-        bill_post = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.05)
+        ev_wall = time.perf_counter() - t_ev0
+        bill_post = _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_eval,
+            [max(float(ev_out.get("gpu_elapsed_sec", 0.0)), ev_wall)],
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+        )
 
         ab_path.write_text(
             json.dumps(ev_out["paradigm_ablations_dev"], indent=2, sort_keys=True)
@@ -1927,24 +2644,9 @@ def main(
             encoding="utf-8",
         )
         full_dev = {
-            "schema_version": "muat_zoo1_c1e_dev_results_v2",
+            "schema_version": "muat_zoo1_c1e_dev_results_v3",
             "sentinel_cost_screen": sentinel_receipt,
-            "training_summary": {
-                "total_slots": sum(int(r["n_total"]) for r in all_sh),
-                "n_qualified_accumulated": sum(
-                    int(r["n_qualified_accumulated"]) for r in all_sh
-                ),
-                "n_qualified_fresh_wave": sum(
-                    int(r["n_qualified_fresh_wave"]) for r in all_sh
-                ),
-                "train_cal_qual_rate": round(cal_q_rate, 6),
-                "dev_val_qual_rate": round(dev_q_rate, 6),
-                "min_cohort_qual_gate": MIN_COHORT_QUAL_RATE,
-                "retained_failed_subject_ids": failed_dev_cal_ids,
-                "n_fresh_trained": sum(int(r["n_fresh_trained"]) for r in all_sh),
-                "n_cached_reused": sum(int(r["n_cached_reused"]) for r in all_sh),
-                "bounded_shard_workers_used": n_rem_workers,
-            },
+            "training_summary": training_summary,
             "manifest_sha256": ev_out["manifest_sha256"],
             "dev_cal_180_checkpoints_agg_sha256": ev_out[
                 "dev_cal_180_checkpoints_agg_sha256"
@@ -1955,7 +2657,7 @@ def main(
             "dev_byte_identical_same_sign_source_pairs": ev_out[
                 "dev_byte_identical_same_sign_source_pairs"
             ],
-            "provider_billing": bill_post,
+            "provider_and_ledger_billing": bill_post,
             "dev_val_evaluation": ev_out["dev_val_evaluation"],
         }
         dev_path.write_text(
@@ -1977,15 +2679,35 @@ def main(
         rel: _sha256_bytes((REPO_ROOT / rel).read_bytes())
         for rel in C1E_SCIENTIFIC_MODULES
     }
-    manifest = json.loads(man_path.read_text(encoding="utf-8"))
+    manifest = _verify_local_pinned_manifest(man_path)
     man_sha = manifest["manifest_sha256"]
     res_sha = manifest["pool_digests"]["escrow_candidate_reserve_c1e_sha256"]
 
     if mode == "dummy-preflight":
         f_sha = freeze_commit_sha or "dummy_freeze_sha"
+        race_cpu_ub = _worker_batch_upper_bound_usd(
+            3, DUMMY_CPU_TIMEOUT_SEC, CPU_HELPER_CONTAINER_USD_PER_HR
+        )
+        eid_pre, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="dummy_preflight_surrogate_gpu",
+            n_workers=1,
+            timeout_sec=PREFLIGHT_GPU_TIMEOUT_SEC,
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+            downstream_reserve_usd=race_cpu_ub,
+        )
+        t_p0 = time.perf_counter()
         pre = run_c1e_surrogate_dummy_preflight.remote(
             f_sha, runner_sha, man_sha, res_sha, mod_digests
         )
+        p_wall = time.perf_counter() - t_p0
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_pre,
+            [max(float(pre.get("gpu_elapsed_sec", 0.0)), p_wall)],
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+        )
+
         race_ns = f"dummy_c1e_race_{uuid.uuid4().hex[:10]}"
         r_payload = {
             "namespace": race_ns,
@@ -1995,8 +2717,24 @@ def main(
             "aad_str": pre["dummy_aad_str"],
             "fake_secret_hex": pre["dummy_fake_secret_hex"],
         }
+        eid_race, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="dummy_preflight_cpu_race_and_retry",
+            n_workers=3,
+            timeout_sec=DUMMY_CPU_TIMEOUT_SEC,
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+        t_r0 = time.perf_counter()
         race_2 = list(_race_c1e_dummy_worker.map([r_payload, r_payload]))
         retry_1 = _race_c1e_dummy_worker.remote(r_payload)
+        r_wall = time.perf_counter() - t_r0
+        bill_after_pre = _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_race,
+            [r_wall, r_wall, r_wall],
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+
         tot_opens = sum(int(x["opens"]) for x in race_2) + int(retry_1["opens"])
         tot_scores = sum(int(x["scores"]) for x in race_2) + int(retry_1["scores"])
         if tot_opens != 1 or tot_scores != 1:
@@ -2016,6 +2754,7 @@ def main(
             "cached_retry": retry_1,
             "total_opens": tot_opens,
             "total_scores": tot_scores,
+            "provider_and_ledger_billing": bill_after_pre,
         }
         pre_path.write_text(
             json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -2026,87 +2765,151 @@ def main(
     if mode == "generate-sealed-only":
         if not confirm_astra_c1e_sealed_gen_approved:
             raise C1EGuardError("Missing --confirm-astra-c1e-sealed-gen-approved")
-        if man_sha != PINNED_PREOPEN_MANIFEST_SHA256:
-            raise C1EGuardError("man_sha != PINNED_PREOPEN_MANIFEST_SHA256")
-        if res_sha != PINNED_PREOPEN_RESERVE_SHA256:
-            raise C1EGuardError("res_sha != PINNED_PREOPEN_RESERVE_SHA256")
-        bill = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.65)
-        if not bill["within_cap"]:
-            raise C1EGuardError(f"Billing cap exceeded before sealed gen: {bill}")
-
         sealed_subs = [
             s for s in manifest["subjects"] if s["split"] == "sealed_test"
         ]
-        headroom_s = max(0.0, HARD_C1E_CAP_USD - bill["settled_c1e_usd"])
-        n_s_workers = min(8, max(1, int(headroom_s / 0.20)))
-        shards = _partition_whole_blocks(sealed_subs, n_s_workers)
-        sh_res = list(train_c1e_sealed_shard.map(shards))
-        dmap: dict[str, str] = {}
-        recs: list[dict[str, Any]] = []
+        assert len(sealed_subs) == 240
+
+        eid_sinsp, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="sealed_gen_cpu_cache_inspect",
+            n_workers=1,
+            timeout_sec=INSPECT_CPU_TIMEOUT_SEC,
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+        insp_s = inspect_c1e_sealed_cached_subjects.remote(sealed_subs)
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_sinsp,
+            [float(insp_s["cpu_elapsed_sec"])],
+            rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
+        )
+
+        oneshot_upper_usd = _worker_batch_upper_bound_usd(
+            1, EVAL_WORKER_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
+        )
+        if cold_sent_local.exists():
+            s_cold = json.loads(cold_sent_local.read_text(encoding="utf-8"))
+            pm_sec = float(s_cold["per_unique_model_cold_gpu_sec"])
+            n_rem_s = int(insp_s["n_remaining_unique_models"])
+            n_rem_s_blks = len(insp_s["uncached_block_ids"])
+            rem_s_proj = round(
+                (
+                    n_rem_s * pm_sec
+                    + n_rem_s_blks * CONTAINER_OVERHEAD_SEC
+                    + 90.0
+                    + CONTAINER_OVERHEAD_SEC
+                )
+                * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
+                6,
+            )
+            b_pre_s = compute_effective_c1e_spend_summary(ledger_path)
+            if float(b_pre_s["effective_spent_usd"]) + rem_s_proj > HARD_C1E_CAP_USD:
+                sckpt_path.write_text(
+                    json.dumps(
+                        {
+                            "status": "PROJECTED_SEALED_COST_STOP",
+                            "n_remaining_sealed_unique_models": n_rem_s,
+                            "projected_remaining_sealed_plus_oneshot_usd": rem_s_proj,
+                            "billing": b_pre_s,
+                        },
+                        indent=2,
+                        sort_keys=True,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+                raise C1EGuardError(
+                    f"Projected remaining sealed+oneshot spend exceeds ${HARD_C1E_CAP_USD}: {b_pre_s}"
+                )
+
+        if insp_s["pending_block_subjects"]:
+            sh_res, max_s_batch_w = _run_guarded_single_block_subbatches(
+                insp_s["pending_block_subjects"],
+                train_c1e_sealed_shard,
+                ledger_path=ledger_path,
+                stage_prefix="sealed_gen",
+                downstream_reserve_usd=oneshot_upper_usd,
+                partial_receipt_path=sckpt_path,
+                prior_digests=insp_s["fully_cached_digests"],
+                prior_records=insp_s["fully_cached_records"],
+            )
+        else:
+            sh_res = []
+            max_s_batch_w = 0
+
+        dmap = dict(insp_s["fully_cached_digests"])
+        recs = list(insp_s["fully_cached_records"])
         for r in sh_res:
             dmap.update(r["digests"])
             recs.extend(r["records"])
-        assert len(dmap) == 240
+        assert len(dmap) == 240 and len(recs) == 240
         n_eq = _assert_paired_boundary_source_digests_equal(sealed_subs, dmap)
         assert n_eq == 32
-        sealed_qual_tot = sum(int(r["n_qualified_accumulated"]) for r in sh_res)
+        sealed_qual_tot = sum(1 for rc in recs if rc["qualified"])
         sealed_qual_rate = round(sealed_qual_tot / 240.0, 6)
-        if sealed_qual_rate < MIN_COHORT_QUAL_RATE:
-            raise C1EGuardError(
-                f"Sealed QC {sealed_qual_rate:.4f} < {MIN_COHORT_QUAL_RATE}!"
-            )
 
-        from model_zoo.dataset_generation.zoo1_c_tasks import sha256_canonical_json
+        agg_sha = _sha256_bytes(
+            json.dumps(
+                dmap, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+            ).encode("ascii")
+        )
+        by_strata = _qc_strata_summary(recs)
+        failed_ids = sorted(
+            rc["subject_id"] for rc in recs if not rc["qualified"]
+        )
 
-        agg_sha = sha256_canonical_json(dmap)
-        by_strata: dict[str, dict[str, int]] = {}
-        failed_ids: list[str] = []
-        for rc in recs:
-            sk = f"{rc['arch_id']}::{rc['role']}"
-            st = by_strata.setdefault(sk, {"total": 0, "qualified": 0})
-            st["total"] += 1
-            if rc["qualified"]:
-                st["qualified"] += 1
-            else:
-                failed_ids.append(rc["subject_id"])
-
-        bill_after = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.05)
+        bill_after = compute_effective_c1e_spend_summary(
+            ledger_path, next_stage_upper_bound_usd=oneshot_upper_usd
+        )
         s_rec = {
-            "schema_version": "muat_zoo1_c1e_sealed_checkpoints_receipt_v1",
+            "schema_version": "muat_zoo1_c1e_sealed_checkpoints_receipt_v2",
             "manifest_sha256": man_sha,
             "runner_script_sha256": runner_sha,
             "sealed_240_checkpoints_json_sha256": agg_sha,
             "total_slots": 240,
-            "n_qualified_accumulated": sum(
-                int(r["n_qualified_accumulated"]) for r in sh_res
-            ),
+            "n_qualified_accumulated": sealed_qual_tot,
             "n_qualified_fresh_wave": sum(
                 int(r["n_qualified_fresh_wave"]) for r in sh_res
             ),
+            "sealed_qual_rate": sealed_qual_rate,
             "n_fresh_trained": sum(int(r["n_fresh_trained"]) for r in sh_res),
-            "n_cached_reused": sum(int(r["n_cached_reused"]) for r in sh_res),
+            "n_cached_reused": len(insp_s["fully_cached_records"])
+            + sum(int(r["n_cached_reused"]) for r in sh_res),
+            "max_concurrent_subbatch_workers_used": max_s_batch_w,
+            "shard_worker_timeout_sec": SHARD_WORKER_TIMEOUT_SEC,
             "same_sign_byte_identical_boundary_source_pairs": n_eq,
             "qc_by_arch_and_role": by_strata,
-            "retained_failed_subject_ids": sorted(failed_ids),
+            "retained_failed_subject_ids": failed_ids,
             "vault_mounts": 0,
             "escrow_opens": 0,
-            "provider_billing": bill_after,
+            "provider_and_ledger_billing": bill_after,
         }
+        # Persist receipt BEFORE checking >=85% QC gate so results are retained on failure!
         sckpt_path.write_text(
             json.dumps(s_rec, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
+        if sealed_qual_rate < MIN_COHORT_QUAL_RATE:
+            raise C1EGuardError(
+                f"Sealed QC {sealed_qual_rate:.4f} < {MIN_COHORT_QUAL_RATE} (receipt retained at {sckpt_path})!"
+            )
         print(json.dumps(s_rec, indent=2, sort_keys=True))
         return
 
     if mode == "execute-oneshot":
         if not confirm_astra_c1e_oneshot_approved:
             raise C1EGuardError("Missing --confirm-astra-c1e-oneshot-approved")
-        bill = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.08)
-        if not bill["within_cap"]:
-            raise C1EGuardError(f"Billing cap exceeded before oneshot: {bill}")
         s_rec = json.loads(sckpt_path.read_text(encoding="utf-8"))
         if float(s_rec["n_qualified_accumulated"]) / 240.0 < MIN_COHORT_QUAL_RATE:
             raise C1EGuardError("Sealed cohort QC < 85%; oneshot blocked!")
+        eid_1s, _ = _reserve_c1e_stage_before_launch(
+            ledger_path,
+            stage="sealed_oneshot_confirmatory_audit",
+            n_workers=1,
+            timeout_sec=EVAL_WORKER_TIMEOUT_SEC,
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
+        )
+        t_1s0 = time.perf_counter()
         res_1s = execute_private_oneshot_c1e_audit.remote(
             freeze_commit_sha,
             commitment_sha256,
@@ -2116,6 +2919,14 @@ def main(
             ciphertext_file_sha256,
             s_rec["sealed_240_checkpoints_json_sha256"],
             mod_digests,
+        )
+        wall_1s = time.perf_counter() - t_1s0
+        ev_sec_1s = float(res_1s["result"].get("evaluation_elapsed_sec", 0.0))
+        _finalize_c1e_stage_after_return(
+            ledger_path,
+            eid_1s,
+            [max(ev_sec_1s, wall_1s)],
+            rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
         )
         conf_path.write_text(
             json.dumps(res_1s["result"], indent=2, sort_keys=True) + "\n",
