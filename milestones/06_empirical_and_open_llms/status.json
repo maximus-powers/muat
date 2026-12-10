@@ -5,9 +5,9 @@
   "reviewed_contract": "../MODEL_ZOOS.md",
   "paper_title": "Empirical Validation Across the Model-Zoo Ladder: Label-Free Circuit Discovery, Surgical Native Behavioral Editing, and Open-Weight Observatory",
   "status": "in_progress",
-  "progress_pct": 85,
-  "lean_file": "../../lean_extensions/MuatExtensions/FrameworkWave2Proofs.lean",
-  "paper_file": "ZOO1_C1R_REPORT.md",
+  "progress_pct": 88,
+  "lean_file": "../../lean_extensions/MuatExtensions/FrameworkWave3Proofs.lean",
+  "paper_file": "ZOO1_C1E_REPORT.md",
   "sorry_count": 0,
   "axioms_used": ["propext", "Classical.choice", "Quot.sound"],
   "postulates_used": ["Tests behavioral geometry, label-free discovery, and surgical decoding across Zoo-0 → Zoo-3 against SAEs, RepEng, I/O-only, and direct tuning"],
@@ -30,7 +30,8 @@
     {"item": "9/9 0-sorry Lean 4.16.0 Wave-1 MuatExtensions APPROVED at f1815c96 + M6-02A (~30K C1-C5) one-look confirmatory receipt VERIFIED by Astra at d900528 (receipt bd65eed4..., 0/666 disagreements, $4.5505/$9.20; ZOO1_C_SUITE_REPORT.md + fig8..fig9)", "done": true},
     {"item": "Wave-2 9-Prop FrameworkWave2Spec.lean + 9/9 0-sorry FrameworkWave2Proofs.lean APPROVED by Astra at 7a18530 (51/51 total 0-sorry Lean 4.16.0 declarations!)", "done": true},
     {"item": "C1-R (~30K zero-overlap independent-block replication) APPROVED & CLOSED by Astra at ef6c897 (receipt 2ce6b4d4..., $0.9823/$1.20; sampled512 0.065754 corner MAE / UCB 0.085147 > 0.060, 24/32 qualifying sibling pairs across 12/16 blocks, group size 48 -> S1 NOT EARNED & retired under OBS-017; exact_logit_pooled 0.027342 & direct_192_lora 0.019840 meet all 4 absolute bounds & both sibling decisions; ZOO1_C1R_REPORT.md)", "done": true},
-    {"item": "[GATED: S1 NOT EARNED ON C1-R SAMPLED-512 BRANCH] Fresh separately preregistered ~30K study required before M6-02B S1-S6 (Alt A: exact-prob continuous held-out interaction strengths vs same-access regression/native controls; Alt B: fixed-512-draw interior query-location design 49/16 vs 49/32 + 2nd cubic location, counting teacher costs)", "done": false},
+    {"item": "Wave-3 4-Prop FrameworkWave3Spec.lean + 4/4 0-sorry FrameworkWave3Proofs.lean APPROVED by Astra at 8d1b3a11 (55/55 total 0-sorry Lean 4.16.0 declarations!) + C1-E (~30K zero-overlap continuous-interaction exact-probability local-checkpoint Regime E study) APPROVED by Astra at 0be48dae (receipt 7b7f900f..., $1.6549/$2.50, 8/8 primary gates PASS, S1 EARNED with exact_prob_pooled_blend_head_regime_e & FINE_WITHIN_WING_AND_CROSS_WING_EARNED under exact-probability/paired-cal access; poly2->LoRA lower point corner MAE 0.027596 vs 0.032703 TIE at 0.015 / NI UCB 0.010495; blend vs poly2 head INCONCLUSIVE at 0.010; multilayer blend TIE 2.7e-5; ZOO1_C1E_REPORT.md)", "done": true},
+    {"item": "[ACTIVE: S1 EARNED FROM C1-E] M6-02B Progressive Scaling Ladder S1 (~34K) -> S2 (~103K) -> S3 (~305K) -> S4 (~1.04M) -> S5 (~3.04M) -> S6 (<= 9.97M) rung-by-rung under <=$18.00 shared C1-E + S1..S6 cap (~$16.345 remaining), gated on Astra pre-gen sign-off, dev freeze, and 1-look sealed audit per rung", "done": false},
     {"item": "[HELD AT $0] Zoo-2 (100M-1B Open LLMs SmolLM2/Qwen2.5), Zoo-3 (Multi-Family HF), H0-H5 Horizons, and Public Releases", "done": false}
   ]
 }

@@ -1,0 +1,123 @@
+{
+  "adapted_log_gap_synthetic_group_size": 48,
+  "all_rungs_manifest_sha256": {
+    "S1": "5b08e7a4d64831ebffe965b8351479fdba2fed0cddf79bf40ba02bb212dabb01",
+    "S2": "a3395974a5d0205fa8f9740e3d28293d5e01a9a0a9c28399ac5076866e0db2b9",
+    "S3": "fb26fa86f0bf9537187f254842748a6ba27ff193a04480768b112f529a6bd650",
+    "S4": "c037aee7f3fc282d4d1b83931ccf98389229fb0700c392ecf24f47ac4ed55781",
+    "S5": "fd2658e9f22edf7860d6b55d328175579228d63cb53587e2cd08d6fd790bcc9e",
+    "S6": "db79a2fc8439f3657b7fe557a9e4785b5d37b5a7c21d6c6b15ac92458bee708f"
+  },
+  "all_rungs_verified_param_counts": {
+    "S1": {
+      "s1_gru_35k": 35608,
+      "s1_tf_34k": 33976
+    },
+    "S2": {
+      "s2_tf_103k": 103368
+    },
+    "S3": {
+      "s3_gru_304k": 304608,
+      "s3_tf_305k_deep": 305056,
+      "s3_tf_305k_wide": 305192
+    },
+    "S4": {
+      "s4_tf_1m": 1040168
+    },
+    "S5": {
+      "s5_tf_3m": 3042688
+    },
+    "S6": {
+      "s6_gru_9p56m": 9556904,
+      "s6_tf_9p97m": 9967240
+    }
+  },
+  "ask_subaction_swap_falsifier_full_tv_jump": 0.236306,
+  "ast_decrypt_placement": {
+    "callback_decrypt_calls": 1,
+    "other_top_decrypt_calls": 0,
+    "outer_decrypt_calls": 0
+  },
+  "complement_factual_perm_falsifier_full_tv_jump": 0.26536,
+  "cuda_l4_mini_fixture_smoke": {
+    "ablation_arches_verified": [
+      "s1_gru_35k",
+      "s1_tf_34k"
+    ],
+    "cuda_device_name": "NVIDIA L4",
+    "forward_vs_reversed_arm_order_max_tv_diff": 0.0,
+    "gpu_elapsed_sec": 40.162,
+    "n_arms_scored": 19
+  },
+  "escrow_tamper_rejections": 3,
+  "escrow_withheld_candidate_sha256": "8091dbe646baea9f0136c1ec2cffd36b64f7c59c0161b245195556d1ade9ff80",
+  "gru_functional_forward_diff": 2.980232238769531e-07,
+  "gru_hidden_permutation_gauge_equiv_diff": 8.791685104370117e-07,
+  "gru_merged_lora_adapted_matrices": 5,
+  "gru_merged_lora_head_norm_delta": 0.176054,
+  "gru_merged_lora_ih1_norm_delta": 0.947507,
+  "gru_multilayer_vs_head_diff": 0.004114,
+  "gru_zero_edit_diff": 0.0,
+  "intra_wing_same_sign_ask_shift": 0.05578,
+  "literal_c1e_additive_gap_synthetic_group_size": 96,
+  "live_combined_billing_snapshot": {
+    "active_rung": "S1",
+    "active_rung_effective_spent_usd": 0.252364,
+    "active_rung_remaining_headroom_usd": 2.047636,
+    "active_rung_subcap_usd": 2.3,
+    "active_rung_worst_case_committed_usd": 0.252364,
+    "c1e_effective_all_in_usd": 1.795202,
+    "combined_effective_spent_usd": 2.047566,
+    "combined_remaining_headroom_usd": 15.952434,
+    "combined_worst_case_committed_usd": 2.047566,
+    "downstream_rung_reserve_usd": 0.0,
+    "hard_combined_cap_usd": 18.0,
+    "inflight_s_entries_count": 6,
+    "next_stage_upper_bound_usd": 0.0,
+    "provider_settled_c1e_usd": 1.552083,
+    "provider_settled_s_ladder_usd": 0.0346,
+    "s_ladder_effective_all_in_usd": 0.252364,
+    "s_unsettled_local_excess_usd": 0.199338
+  },
+  "manifest_sha256": "5b08e7a4d64831ebffe965b8351479fdba2fed0cddf79bf40ba02bb212dabb01",
+  "rung_id": "S1",
+  "runner_sha256": "76d2bd30025cfa5b5fea71254cc2c06b82015c3fc0dbfcf52bdfba11e31d087f",
+  "sampled512_exact_prob_noninterference_diff": 0.0,
+  "scientific_module_digests": {
+    "model_zoo/dataset_generation/zoo1_c1e_continuous_exact.py": "12a4e42b04edd5a2fa3a7d2fb7633e57d31c6436eee6d4219a6780dd80c0de27",
+    "model_zoo/dataset_generation/zoo1_c1r_replication.py": "0ac16cdaf59728722721cbd07115e1255efe288c8952f5d569b3b9cce1e3827d",
+    "model_zoo/dataset_generation/zoo1_c_compilers.py": "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d",
+    "model_zoo/dataset_generation/zoo1_c_evaluator.py": "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30",
+    "model_zoo/dataset_generation/zoo1_c_tasks.py": "4ad6230e9933c1c199dd0108eb3c84a1e56e543da25121c7aecf234c4c3325d1",
+    "model_zoo/dataset_generation/zoo1_s_c1e_transport.py": "aa2760dabd8683fce246fe6a9042163aa40834c9b934f18600c733040056354b",
+    "model_zoo/dataset_generation/zoo1_s_ladder.py": "cb11cecc690c292ceae9d4e2348a464263a109c35aaa5967bd8a2a1974138f49"
+  },
+  "scoped_ruff_exit_0": true,
+  "scoped_ruff_files": [
+    "model_zoo/dataset_generation/zoo1_s_c1e_transport.py",
+    "milestones/scripts/modal_zoo1_s_c1e_runner.py"
+  ],
+  "undisclosed_160_row_noninterference_verified": true,
+  "valid_escrow_sample_meta": {
+    "intact_8row_groups_verified": 384,
+    "length_mode_counts_verified": [
+      1536,
+      1536
+    ],
+    "scenario_row_counts_verified": {
+      "scenario_6_rows": 1536,
+      "scenario_7_rows": 1536
+    },
+    "subdomain_counts_verified": [
+      768,
+      768,
+      1344,
+      192
+    ],
+    "tone_counts_verified": [
+      1536,
+      1536
+    ]
+  },
+  "verified_empty_pairwise_canonical_family_intersections": 120
+}
