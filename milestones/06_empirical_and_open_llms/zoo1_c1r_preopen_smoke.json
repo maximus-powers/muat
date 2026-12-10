@@ -4,23 +4,44 @@
     "outer_decrypt_calls": 0
   },
   "counts": {
+    "d_eval_dev_rows": 3072,
     "dev_val_independent_blocks": 8,
     "dev_val_slots": 120,
     "dev_val_source_episodes": 32,
+    "dev_val_unique_checkpoints": 104,
+    "escrow_candidate_reserve_rows": 32768,
+    "excluded_prior_m602a_named_pools": 18,
+    "excluded_prior_m602a_union_rows": 55584,
     "sealed_test_independent_blocks": 16,
     "sealed_test_slots": 240,
     "sealed_test_source_episodes": 64,
-    "total_slots": 360
+    "sealed_test_unique_checkpoints": 208,
+    "total_slots": 360,
+    "u_train_rows": 24576,
+    "x_qc_rows": 2048
   },
+  "cross_generation_m602a_max_overlap_rows": 0,
+  "cross_generation_m602a_pool_pair_checks": 108,
   "gap_clustering_recovered_joint_rows": 48,
-  "manifest_sha256": "09b1359942b148ef6a39d7df01ec4a4152d43b76977af840bcc54b3fddc5fd43",
+  "manifest_sha256": "702d87bcb4a45e04d3b397447ac33ae021909e2042f0f14523821361643ccc7d",
   "ruff_passed": true,
   "sampled512_undisclosed_exact_logit_sensitivity": 0.0,
-  "sampled512_wplus_vs_wminus_active_toggle_max_shift": 0.689605,
+  "sampled512_vs_masked_joint_blend_max_diff": 0.0,
+  "sampled512_vs_pure_degree2_poly_analytic_diff": 0.000656,
+  "sampled512_vs_pure_degree2_poly_peaked_synthetic_diff": 0.13712,
+  "sampled512_wplus_vs_wminus_active_toggle_max_shift": 0.522936,
   "scientific_module_digests": {
-    "model_zoo/dataset_generation/zoo1_c1r_replication.py": "fa8979d2fc432daf1602ace75cc948e3232063b916efa463bd3681dfffbae29f",
+    "model_zoo/dataset_generation/zoo1_c1r_replication.py": "0ac16cdaf59728722721cbd07115e1255efe288c8952f5d569b3b9cce1e3827d",
     "model_zoo/dataset_generation/zoo1_c_compilers.py": "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d",
     "model_zoo/dataset_generation/zoo1_c_evaluator.py": "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30",
     "model_zoo/dataset_generation/zoo1_c_tasks.py": "4ad6230e9933c1c199dd0108eb3c84a1e56e543da25121c7aecf234c4c3325d1"
+  },
+  "whole_block_sharding_unique_trainings": {
+    "dev_val_cold_trainings_across_8_shards": 104,
+    "sealed_test_cold_trainings_across_8_shards": 208,
+    "sentinel_wave0_arches": [
+      "c_mlp_30k",
+      "c_tf_30k"
+    ]
   }
 }

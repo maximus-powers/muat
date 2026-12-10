@@ -346,6 +346,94 @@ def _execute_durable_claim(
     }
 
 
+def _verify_c1r_pre_claim_public_pins(
+    repo_root: Path,
+    env_path: Path,
+    freeze_commit_sha: str,
+    expected_commitment_sha256: str,
+    expected_runner_sha256: str,
+    expected_manifest_sha256: str,
+    expected_reserve_sha256: str,
+    expected_ciphertext_file_sha256: str,
+    expected_module_digests: Mapping[str, str],
+) -> tuple[dict[str, Any], dict[str, Any], str, dict[str, str]]:
+    """Enforce ALL public pins BEFORE durable claim (`0` opens / `0` scores on tamper!)."""
+    from model_zoo.dataset_generation.zoo1_c1r_replication import (
+        build_c1r_manifest,
+        generate_c1r_row_pools,
+    )
+    from model_zoo.dataset_generation.zoo1_c_tasks import sha256_canonical_json
+
+    for pin_name, pin_val in (
+        ("expected_commitment_sha256", expected_commitment_sha256),
+        ("expected_runner_sha256", expected_runner_sha256),
+        ("expected_manifest_sha256", expected_manifest_sha256),
+        ("expected_reserve_sha256", expected_reserve_sha256),
+        ("expected_ciphertext_file_sha256", expected_ciphertext_file_sha256),
+    ):
+        if not isinstance(pin_val, str) or len(pin_val) != 64:
+            raise C1RGuardError(f"Mandatory 64-hex pin missing/invalid: {pin_name}")
+    if not freeze_commit_sha or len(freeze_commit_sha) < 7:
+        raise C1RGuardError("Mandatory freeze_commit_sha missing!")
+
+    self_sha = _sha256_bytes(
+        (repo_root / "milestones/scripts/modal_zoo1_c1r_runner.py").read_bytes()
+    )
+    if self_sha != expected_runner_sha256:
+        raise C1RGuardError(f"Runner SHA {self_sha} != {expected_runner_sha256}")
+
+    if set(expected_module_digests.keys()) != set(C1R_SCIENTIFIC_MODULES):
+        raise C1RGuardError("expected_module_digests keys != C1R_SCIENTIFIC_MODULES")
+    act_mods: dict[str, str] = {}
+    for rel in C1R_SCIENTIFIC_MODULES:
+        act_sha = _sha256_bytes((repo_root / rel).read_bytes())
+        if act_sha != expected_module_digests[rel]:
+            raise C1RGuardError(
+                f"Scientific module tamper on {rel}: {act_sha} != {expected_module_digests[rel]}"
+            )
+        act_mods[rel] = act_sha
+
+    manifest = json.loads(
+        (
+            repo_root / "milestones/06_empirical_and_open_llms/zoo1_c1r_manifest.json"
+        ).read_text(encoding="utf-8")
+    )
+    manifest_body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    recomputed_man_sha = sha256_canonical_json(manifest_body)
+    regenerated_man_sha = build_c1r_manifest()["manifest_sha256"]
+    if (
+        recomputed_man_sha != expected_manifest_sha256
+        or manifest.get("manifest_sha256") != expected_manifest_sha256
+        or regenerated_man_sha != expected_manifest_sha256
+    ):
+        raise C1RGuardError("Recomputed canonical manifest SHA-256 mismatch!")
+
+    pools = generate_c1r_row_pools()
+    act_res_sha = pools["pool_digests"]["escrow_candidate_reserve_c1r_sha256"]
+    if act_res_sha != expected_reserve_sha256:
+        raise C1RGuardError(f"Reserve SHA {act_res_sha} != {expected_reserve_sha256}")
+
+    if not env_path.exists():
+        raise C1RGuardError(f"Missing escrow envelope {env_path}")
+    raw_ct_file = env_path.read_bytes()
+    act_ct_sha = _sha256_bytes(raw_ct_file)
+    if act_ct_sha != expected_ciphertext_file_sha256:
+        raise C1RGuardError(
+            f"Ciphertext SHA {act_ct_sha} != {expected_ciphertext_file_sha256}"
+        )
+    aad_str = (
+        f"{PINNED_ESCROW_SCHEMA}|{freeze_commit_sha}|"
+        f"{act_res_sha}|{recomputed_man_sha}"
+    )
+    env_obj = json.loads(raw_ct_file.decode("utf-8"))
+    if env_obj.get("key_binding") != PINNED_KEY_BINDING:
+        raise C1RGuardError("Public header key_binding mismatch!")
+    if base64.b64decode(env_obj.get("aad_base64", "")) != aad_str.encode("ascii"):
+        raise C1RGuardError("Public header AAD mismatch!")
+
+    return manifest, pools, aad_str, act_mods
+
+
 @app.function(cpu=2.0, memory=4096, timeout=300)
 def build_c1r_manifest_and_cpu_smoke() -> dict[str, Any]:
     """Zero-GPU pre-data manifest builder + Ruff + cold non-interference unit checks."""
@@ -372,11 +460,16 @@ def build_c1r_manifest_and_cpu_smoke() -> dict[str, Any]:
         BOUNDARY_AXES_GRID_9,
         build_c1r_manifest,
         generate_c1r_row_pools,
+        infer_gap_pooled_conditional_simplex_05,
         predict_c1r_arm_penc_probs,
+    )
+    from model_zoo.dataset_generation.zoo1_c_compilers import (
+        predict_c1_surface_from_opaque_packet,
     )
     from model_zoo.dataset_generation.zoo1_c_tasks import (
         c1_target_probs,
         c12_index_to_sequences,
+        generate_c12_row_pools,
     )
 
     pools = generate_c1r_row_pools()
@@ -457,6 +550,92 @@ def build_c1r_manifest_and_cpu_smoke() -> dict[str, Any]:
     assert sign_toggle_diff > 0.35, f"Sampled512 active-toggle too weak: {sign_toggle_diff}"
     assert gsz_a == 48, f"Expected gap clustering to recover 48 joint rows, got {gsz_a}"
 
+    # True masked-sample vs 0.75-prob + 0.25-log blend parity test (Astra item i):
+    pooled_05, _, _ = infer_gap_pooled_conditional_simplex_05(
+        ax_sigs, ax_uv, emp_wp, diag32
+    )
+    masked_only_pkt = {
+        "axes_sigs": ax_sigs,
+        "axes_uv": ax_uv,
+        "oneshot_exact_probs": pooled_05,
+    }
+    out_blend = predict_c1_surface_from_opaque_packet(
+        "joint_1shot_exact_logits", src_p, 0.0, 0.75, 1.0, 1.0, masked_only_pkt
+    )
+    out_poly_only = predict_c1_surface_from_opaque_packet(
+        "degree2_tensor_poly_1shot", src_p, 0.0, 0.75, 1.0, 1.0, masked_only_pkt
+    )
+    blend_parity_diff = float(np.max(np.abs(out_a - out_blend)))
+    vs_pure_poly_diff = float(np.max(np.abs(out_a - out_poly_only)))
+    # Also test a peaked non-quadratic synthetic source (where 0.25 log-shift diverges
+    # strongly from pure linear probability-shift, reproducing Astra's ~0.18 cold test!):
+    peaked_src = np.full((192, 8), 0.002, dtype=np.float32)
+    peaked_src[:, 0] = 0.986
+    out_peak_primary, _ = predict_c1r_arm_penc_probs(
+        "sampled512_conditional_simplex_pooled",
+        peaked_src,
+        0.0,
+        0.75,
+        1.0,
+        1.0,
+        pkt_a,
+        diag32,
+    )
+    out_peak_poly = predict_c1_surface_from_opaque_packet(
+        "degree2_tensor_poly_1shot", peaked_src, 0.0, 0.75, 1.0, 1.0, masked_only_pkt
+    )
+    vs_pure_poly_peaked_diff = float(np.max(np.abs(out_peak_primary - out_peak_poly)))
+    assert blend_parity_diff == 0.0, f"Masked-sample vs blend mismatch: {blend_parity_diff}"
+    assert vs_pure_poly_diff > 5e-4, f"Analytic blend vs poly diff too small: {vs_pure_poly_diff}"
+    assert vs_pure_poly_peaked_diff > 0.05, (
+        f"Peaked synthetic blend vs pure polynomial diff too small: {vs_pure_poly_peaked_diff}"
+    )
+
+    # Explicit 108-pair cross-generation zero-overlap audit vs M6-02A (Astra item ii):
+    prior_m602a = generate_c12_row_pools(master_seed=20261220)
+    prior_named = {
+        k: set(np.asarray(v, dtype=np.int64).tolist())
+        for k, v in sorted(prior_m602a.items())
+        if k.endswith("_ids")
+    }
+    new_named = {
+        k: set(np.asarray(pools[k], dtype=np.int64).tolist())
+        for k in (
+            "U_train_ids",
+            "X_qc_ids",
+            "P_enc_c1r_ids",
+            "P_opt_192_c1r_ids",
+            "D_eval_dev_c1r_ids",
+            "escrow_candidate_reserve_c1r_ids",
+        )
+    }
+    n_pair_checks = 0
+    max_overlap = 0
+    for nk, ns in new_named.items():
+        for ok, os_set in prior_named.items():
+            ov = len(ns & os_set)
+            assert ov == 0, f"Overlap {ov} between {nk} and {ok}"
+            max_overlap = max(max_overlap, ov)
+            n_pair_checks += 1
+
+    # Explicit whole-block sharding unique-binding check (Astra item iii):
+    dev_subs = [s for s in manifest["subjects"] if s["split"] == "dev_val"]
+    sealed_subs = [s for s in manifest["subjects"] if s["split"] == "sealed_test"]
+    dev_shards = _build_whole_block_shards(dev_subs, n_shards=8)
+    sealed_shards = _build_whole_block_shards(sealed_subs, n_shards=8)
+    dev_cold = sum(
+        len({_expected_c1r_binding(s, pools["pool_digests"]) for s in sh["subjects"]})
+        for sh in dev_shards
+    )
+    sealed_cold = sum(
+        len({_expected_c1r_binding(s, pools["pool_digests"]) for s in sh["subjects"]})
+        for sh in sealed_shards
+    )
+    assert dev_cold == 104, f"Expected 104 dev cold trainings, got {dev_cold}"
+    assert sealed_cold == 208, f"Expected 208 sealed cold trainings, got {sealed_cold}"
+    assert {s["arch_id"] for s in dev_shards[0]["subjects"]} == {"c_mlp_30k"}
+    assert {s["arch_id"] for s in dev_shards[1]["subjects"]} == {"c_tf_30k"}
+
     mod_digests = {
         rel: _sha256_bytes((Path("/repo") / rel).read_bytes())
         for rel in C1R_SCIENTIFIC_MODULES
@@ -467,10 +646,22 @@ def build_c1r_manifest_and_cpu_smoke() -> dict[str, Any]:
             "ruff_passed": True,
             "ast_decrypt_placement": ast_chk,
             "sampled512_undisclosed_exact_logit_sensitivity": exact_logit_leak_diff,
+            "sampled512_vs_masked_joint_blend_max_diff": blend_parity_diff,
+            "sampled512_vs_pure_degree2_poly_analytic_diff": round(vs_pure_poly_diff, 6),
+            "sampled512_vs_pure_degree2_poly_peaked_synthetic_diff": round(
+                vs_pure_poly_peaked_diff, 6
+            ),
             "sampled512_wplus_vs_wminus_active_toggle_max_shift": round(
                 sign_toggle_diff, 6
             ),
             "gap_clustering_recovered_joint_rows": gsz_a,
+            "cross_generation_m602a_pool_pair_checks": n_pair_checks,
+            "cross_generation_m602a_max_overlap_rows": max_overlap,
+            "whole_block_sharding_unique_trainings": {
+                "dev_val_cold_trainings_across_8_shards": dev_cold,
+                "sealed_test_cold_trainings_across_8_shards": sealed_cold,
+                "sentinel_wave0_arches": ["c_mlp_30k", "c_tf_30k"],
+            },
             "scientific_module_digests": mod_digests,
         },
     }
@@ -511,9 +702,61 @@ def _expected_c1r_binding(
     )
 
 
+def _build_whole_block_shards(
+    split_subs: list[dict[str, Any]], n_shards: int = 8
+) -> list[dict[str, Any]]:
+    """Partition by WHOLE `cluster_block_id`, interleaved `(MLP, TF, MLP, TF, ...)`.
+
+    Guarantees:
+    - Every paired `W+/W-` boundary source twin sits on the SAME worker (`104` cold
+      trainings across 8 `dev_val` shards, `208` across 8 `sealed_test` shards).
+    - `shards[:2]` is always `1` complete `c_mlp_30k` block + `1` complete `c_tf_30k`
+      block for metered Wave-0 sentinel cost verification!
+    """
+    by_blk: dict[str, list[dict[str, Any]]] = {}
+    for s in split_subs:
+        by_blk.setdefault(s["cluster_block_id"], []).append(s)
+    mlp_blks = sorted(k for k, v in by_blk.items() if v[0]["arch_id"] == "c_mlp_30k")
+    tf_blks = sorted(k for k, v in by_blk.items() if v[0]["arch_id"] == "c_tf_30k")
+    assert len(mlp_blks) == len(tf_blks)
+    interleaved: list[str] = []
+    for mb, tb in zip(mlp_blks, tf_blks, strict=True):
+        interleaved.extend([mb, tb])
+    assert len(interleaved) % n_shards == 0
+    blks_per_shard = len(interleaved) // n_shards
+    shards: list[dict[str, Any]] = []
+    for sh_i in range(n_shards):
+        chosen = interleaved[sh_i * blks_per_shard : (sh_i + 1) * blks_per_shard]
+        sh_subs: list[dict[str, Any]] = []
+        for bid in chosen:
+            sh_subs.extend(by_blk[bid])
+        shards.append({"shard_id": sh_i, "block_ids": chosen, "subjects": sh_subs})
+    return shards
+
+
+def _assert_paired_boundary_source_digests_equal(
+    split_subs: list[dict[str, Any]], digests_map: Mapping[str, str]
+) -> int:
+    """Assert every paired `W+/W-` boundary source twin has identical file SHA-256."""
+    blk_ids = sorted({s["cluster_block_id"] for s in split_subs})
+    n_pairs = 0
+    for bid in blk_ids:
+        for sib_k in (0, 1):
+            kp = f"{bid}_src_Wplus_s{sib_k}"
+            km = f"{bid}_src_Wminus_s{sib_k}"
+            if digests_map.get(kp) != digests_map.get(km) or not digests_map.get(kp):
+                raise C1RGuardError(
+                    f"Paired boundary source digest mismatch: {kp}={digests_map.get(kp)} "
+                    f"vs {km}={digests_map.get(km)}"
+                )
+            n_pairs += 1
+    return n_pairs
+
+
 def _train_c1r_shard_impl(payload: dict[str, Any], ckpt_dir: Path) -> dict[str, Any]:
     import sys
 
+    t_start = time.perf_counter()
     sys.path.insert(0, "/repo")
     import torch
 
@@ -561,6 +804,8 @@ def _train_c1r_shard_impl(payload: dict[str, Any], ckpt_dir: Path) -> dict[str, 
                 and bl.get("binding_digest") == exp_bind
                 and isinstance(bl.get("qualified"), bool)
             ):
+                if float(spec["u"]) * float(spec["v"]) == 0.0:
+                    mem_cache[exp_bind] = raw_old
                 digests[sid] = _sha256_bytes(raw_old)
                 q_flag = bool(bl["qualified"])
                 if q_flag:
@@ -654,6 +899,7 @@ def _train_c1r_shard_impl(payload: dict[str, Any], ckpt_dir: Path) -> dict[str, 
         "n_qualified": n_qual,
         "n_fresh_trained": n_fresh_trained,
         "n_cached_reused": n_cached_reused,
+        "gpu_elapsed_sec": round(time.perf_counter() - t_start, 3),
         "regenerated_incomplete_writes": regen_incomp,
         "digests": digests,
         "records": records,
@@ -703,12 +949,14 @@ def evaluate_c1r_dev_split() -> dict[str, Any]:
     )
     pools = generate_c1r_row_pools()
     ckpt_root = Path("/vol/c1r_dev/checkpoints")
+    dev_subs = [s for s in manifest["subjects"] if s["split"] == "dev_val"]
     dmap = {}
-    for s in manifest["subjects"]:
-        if s["split"] == "dev_val":
-            p = ckpt_root / f"{s['subject_id']}.pt"
-            dmap[s["subject_id"]] = _sha256_bytes(p.read_bytes())
+    for s in dev_subs:
+        p = ckpt_root / f"{s['subject_id']}.pt"
+        dmap[s["subject_id"]] = _sha256_bytes(p.read_bytes())
     assert len(dmap) == 120
+    n_eq_pairs = _assert_paired_boundary_source_digests_equal(dev_subs, dmap)
+    assert n_eq_pairs == 16
     scored = score_c1r_on_split(
         "dev_val",
         manifest,
@@ -721,6 +969,7 @@ def evaluate_c1r_dev_split() -> dict[str, Any]:
     return {
         "manifest_sha256": manifest["manifest_sha256"],
         "dev_120_checkpoints_agg_sha256": sha256_canonical_json(dmap),
+        "boundary_wplus_wminus_byte_identical_pairs": n_eq_pairs,
         "dev_val_evaluation": scored,
     }
 
@@ -819,7 +1068,8 @@ def run_c1r_dummy_preflight() -> dict[str, Any]:
     dummy_op = {"c1r_audit_row_ids": non_esc, "escrow_nonce": "dummy_c1r"}
     op_b = json.dumps(dummy_op, sort_keys=True, separators=(",", ":")).encode("ascii")
     comm = _sha256_bytes(op_b)
-    aad = f"{PINNED_ESCROW_SCHEMA}|dummy|{manifest['manifest_sha256']}"
+    res_sha = pools["pool_digests"]["escrow_candidate_reserve_c1r_sha256"]
+    aad = f"{PINNED_ESCROW_SCHEMA}|dummy00|{res_sha}|{manifest['manifest_sha256']}"
     iv = b"\x05" * 12
     ct = AESGCM(bytes.fromhex(fake_hex)[32:]).encrypt(iv, op_b, aad.encode("ascii"))
     tp = Path("/tmp/dummy_c1r_escrow.json")
@@ -834,6 +1084,43 @@ def run_c1r_dummy_preflight() -> dict[str, Any]:
         ),
         encoding="utf-8",
     )
+    ct_sha = _sha256_bytes(tp.read_bytes())
+    runner_sha = _sha256_bytes(
+        Path("/repo/milestones/scripts/modal_zoo1_c1r_runner.py").read_bytes()
+    )
+    mod_digs = {
+        rel: _sha256_bytes((Path("/repo") / rel).read_bytes())
+        for rel in C1R_SCIENTIFIC_MODULES
+    }
+    # Verify happy-path pre-claim public pin check AND 4 tamper cases (0 opens, 0 scores!)
+    _verify_c1r_pre_claim_public_pins(
+        Path("/repo"),
+        tp,
+        "dummy00",
+        comm,
+        runner_sha,
+        manifest["manifest_sha256"],
+        res_sha,
+        ct_sha,
+        mod_digs,
+    )
+    bad_mods = dict(mod_digs)
+    bad_mods[C1R_SCIENTIFIC_MODULES[-1]] = "0" * 64
+    tamper_cases = [
+        ("empty_ciphertext_pin", (comm, runner_sha, manifest["manifest_sha256"], res_sha, "", mod_digs)),
+        ("wrong_ciphertext_pin", (comm, runner_sha, manifest["manifest_sha256"], res_sha, "1" * 64, mod_digs)),
+        ("wrong_manifest_pin", (comm, runner_sha, "2" * 64, res_sha, ct_sha, mod_digs)),
+        ("wrong_reserve_pin", (comm, runner_sha, manifest["manifest_sha256"], "3" * 64, ct_sha, mod_digs)),
+        ("tampered_module_pin", (comm, runner_sha, manifest["manifest_sha256"], res_sha, ct_sha, bad_mods)),
+    ]
+    for tname, targs in tamper_cases:
+        tamper_rejected = False
+        try:
+            _verify_c1r_pre_claim_public_pins(Path("/repo"), tp, "dummy00", *targs)
+        except C1RGuardError:
+            tamper_rejected = True
+        assert tamper_rejected, f"Tamper case {tname} was NOT rejected pre-claim!"
+
     rids, rec = _decrypt_and_verify_c1r_escrow(
         tp, set(pools["U_train_ids"].tolist()), comm, aad, env=fake_env
     )
@@ -850,13 +1137,10 @@ def run_c1r_dummy_preflight() -> dict[str, Any]:
     _assert_pure_aggregates(scored)
     return {
         "manifest_sha256": manifest["manifest_sha256"],
-        "verified_runner_script_sha256": _sha256_bytes(
-            Path("/repo/milestones/scripts/modal_zoo1_c1r_runner.py").read_bytes()
-        ),
-        "verified_scientific_module_digests": {
-            rel: _sha256_bytes((Path("/repo") / rel).read_bytes())
-            for rel in C1R_SCIENTIFIC_MODULES
-        },
+        "reserve_sha256": res_sha,
+        "verified_runner_script_sha256": runner_sha,
+        "verified_scientific_module_digests": mod_digs,
+        "pre_claim_public_tamper_cases_rejected": len(tamper_cases),
         "surrogate_dryrun_passed": True,
     }
 
@@ -876,64 +1160,56 @@ def execute_private_oneshot_c1r_audit(
     expected_commitment_sha256: str,
     freeze_commit_sha: str,
     expected_runner_sha256: str,
+    expected_manifest_sha256: str,
+    expected_reserve_sha256: str,
     expected_sealed_240_json_sha256: str,
-    expected_ciphertext_file_sha256: str = "",
+    expected_ciphertext_file_sha256: str,
+    expected_module_digests: dict[str, str],
 ) -> dict[str, Any]:
     """Single guarded `0 -> 1` confirmatory opening of `/evaluator/c1r-v1.sealed.json`."""
     import sys
 
     sys.path.insert(0, "/repo")
-    from model_zoo.dataset_generation.zoo1_c1r_replication import (
-        generate_c1r_row_pools,
-        score_c1r_on_split,
-    )
+    from model_zoo.dataset_generation.zoo1_c1r_replication import score_c1r_on_split
     from model_zoo.dataset_generation.zoo1_c_tasks import c12_index_to_sequences
 
-    self_sha = _sha256_bytes(
-        Path("/repo/milestones/scripts/modal_zoo1_c1r_runner.py").read_bytes()
+    env_path = Path("/evaluator/c1r-v1.sealed.json")
+    vault_vol.reload()
+    manifest, pools, aad_str, act_mods = _verify_c1r_pre_claim_public_pins(
+        Path("/repo"),
+        env_path,
+        freeze_commit_sha,
+        expected_commitment_sha256,
+        expected_runner_sha256,
+        expected_manifest_sha256,
+        expected_reserve_sha256,
+        expected_ciphertext_file_sha256,
+        expected_module_digests,
     )
-    if self_sha != expected_runner_sha256:
-        raise C1RGuardError(f"Runner SHA {self_sha} != {expected_runner_sha256}")
+    self_sha = expected_runner_sha256
 
-    manifest = json.loads(
-        Path(
-            "/repo/milestones/06_empirical_and_open_llms/zoo1_c1r_manifest.json"
-        ).read_text(encoding="utf-8")
-    )
-    pools = generate_c1r_row_pools()
     c1r_sealed_vol.reload()
     sealed_root = Path("/vol/c1r_sealed/checkpoints")
     s_digests: dict[str, str] = {}
     exp_paths: set[Path] = set()
-    for s in manifest["subjects"]:
-        if s["split"] == "sealed_test":
-            sp = (sealed_root / f"{s['subject_id']}.pt").resolve()
-            if not sp.exists():
-                raise C1RGuardError(f"Missing sealed ckpt {sp}")
-            exp_paths.add(sp)
-            s_digests[s["subject_id"]] = _sha256_bytes(sp.read_bytes())
+    sealed_subs = [s for s in manifest["subjects"] if s["split"] == "sealed_test"]
+    for s in sealed_subs:
+        sp = (sealed_root / f"{s['subject_id']}.pt").resolve()
+        if not sp.exists():
+            raise C1RGuardError(f"Missing sealed ckpt {sp}")
+        exp_paths.add(sp)
+        s_digests[s["subject_id"]] = _sha256_bytes(sp.read_bytes())
     actual_pts = {p.resolve() for p in sealed_root.rglob("*.pt")}
     if actual_pts != exp_paths or len(s_digests) != 240:
         raise C1RGuardError("240-checkpoint set bijection mismatch!")
+    n_eq_sealed = _assert_paired_boundary_source_digests_equal(sealed_subs, s_digests)
+    if n_eq_sealed != 32:
+        raise C1RGuardError(f"Expected 32 equal boundary source pairs, got {n_eq_sealed}")
     actual_240_sha = _sha256_bytes(
         (json.dumps(s_digests, sort_keys=True) + "\n").encode("utf-8")
     )
     if actual_240_sha != expected_sealed_240_json_sha256:
         raise C1RGuardError("240-checkpoint aggregate SHA mismatch!")
-
-    env_path = Path("/evaluator/c1r-v1.sealed.json")
-    aad_str = (
-        f"{PINNED_ESCROW_SCHEMA}|{freeze_commit_sha}|"
-        f"{pools['pool_digests']['escrow_candidate_reserve_c1r_sha256']}|"
-        f"{manifest['manifest_sha256']}"
-    )
-    if expected_ciphertext_file_sha256:
-        vault_vol.reload()
-        act_ct_sha = _sha256_bytes(env_path.read_bytes())
-        if act_ct_sha != expected_ciphertext_file_sha256:
-            raise C1RGuardError(
-                f"Ciphertext SHA {act_ct_sha} != {expected_ciphertext_file_sha256}"
-            )
 
     def _run_private_evaluation_once() -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -956,8 +1232,12 @@ def execute_private_oneshot_c1r_audit(
         return {
             "freeze_commit_sha": freeze_commit_sha,
             "runner_script_sha256_verified": self_sha,
-            "manifest_sha256": manifest["manifest_sha256"],
+            "scientific_module_digests_verified": act_mods,
+            "manifest_sha256": expected_manifest_sha256,
+            "reserve_sha256_verified": expected_reserve_sha256,
+            "ciphertext_file_sha256_verified": expected_ciphertext_file_sha256,
             "sealed_240_checkpoints_json_sha256": actual_240_sha,
+            "boundary_wplus_wminus_byte_identical_pairs": n_eq_sealed,
             "escrow_verification_receipt": esc_rec,
             "eval_elapsed_sec": round(time.perf_counter() - t0, 3),
             "sealed_test_evaluation": scored,
@@ -1020,8 +1300,21 @@ def main(
             (out_dir / "zoo1_c1r_manifest.json").read_text(encoding="utf-8")
         )
         dev_subs = [s for s in manifest["subjects"] if s["split"] == "dev_val"]
-        shards = [{"shard_id": i, "subjects": dev_subs[i::8]} for i in range(8)]
-        sh_outs = list(train_c1r_dev_shard.map(shards))
+        shards = _build_whole_block_shards(dev_subs, n_shards=8)
+        # Stage 1: Metered Wave-0 Sentinel (1 MLP block + 1 TF block = 26 unique ckpts)
+        sent_outs = list(train_c1r_dev_shard.map(shards[:2]))
+        sent_gpu_sec = sum(float(o["gpu_elapsed_sec"]) for o in sent_outs)
+        # 24 total blocks across dev(8) + sealed(16) = 12x the 2-block sentinel!
+        # Modal L4 + 2 CPU + 4 GiB RAM ~= $0.88/hr = $0.0002444/sec, plus $0.12 eval margin
+        proj_train_and_eval_usd = round(12.0 * sent_gpu_sec * (0.88 / 3600.0) + 0.12, 6)
+        bill_mid = query_provider_c1r_billing_summary(in_flight_reservation_usd=0.0)
+        if bill_mid["settled_c1r_usd"] + proj_train_and_eval_usd > HARD_C1R_CAP_USD:
+            raise RuntimeError(
+                f"Sentinel cost gate tripped: settled={bill_mid['settled_c1r_usd']} + "
+                f"projected={proj_train_and_eval_usd} > {HARD_C1R_CAP_USD}!"
+            )
+        rem_outs = list(train_c1r_dev_shard.map(shards[2:]))
+        sh_outs = sent_outs + rem_outs
         tot_q = sum(o["n_qualified"] for o in sh_outs)
         if tot_q / len(dev_subs) < 0.85:
             raise RuntimeError(f"C1-R dev QC {tot_q}/{len(dev_subs)} < 85%!")
@@ -1042,6 +1335,8 @@ def main(
             "total": len(dev_subs),
             "first_wave_fresh_trained": sum(o["n_fresh_trained"] for o in sh_outs),
             "cached_reused_slots": sum(o["n_cached_reused"] for o in sh_outs),
+            "sentinel_2block_gpu_sec": round(sent_gpu_sec, 3),
+            "projected_full_c1r_usd_from_sentinel": proj_train_and_eval_usd,
             "qc_by_arch_and_role": dev_strata,
             "failed_subject_ids_retained": sorted(dev_failed),
         }
@@ -1096,7 +1391,7 @@ def main(
             (out_dir / "zoo1_c1r_manifest.json").read_text(encoding="utf-8")
         )
         s_subs = [s for s in manifest["subjects"] if s["split"] == "sealed_test"]
-        shards = [{"shard_id": i, "subjects": s_subs[i::8]} for i in range(8)]
+        shards = _build_whole_block_shards(s_subs, n_shards=8)
         sh_outs = list(train_c1r_sealed_shard.map(shards))
         tot_q = sum(o["n_qualified"] for o in sh_outs)
         if tot_q / len(s_subs) < 0.85:
@@ -1106,6 +1401,8 @@ def main(
         for o in sh_outs:
             merged_d.update(o["digests"])
             all_recs.extend(o["records"])
+        n_eq_sealed = _assert_paired_boundary_source_digests_equal(s_subs, merged_d)
+        assert n_eq_sealed == 32
         by_strata: dict[str, dict[str, int]] = {}
         failed_ids: list[str] = []
         for r in all_recs:
@@ -1130,6 +1427,7 @@ def main(
                         o["n_fresh_trained"] for o in sh_outs
                     ),
                     "cached_reused_slots": sum(o["n_cached_reused"] for o in sh_outs),
+                    "boundary_wplus_wminus_byte_identical_pairs": n_eq_sealed,
                     "qc_by_arch_and_role": by_strata,
                     "failed_subject_ids_retained": sorted(failed_ids),
                     "sealed_240_checkpoints_json_sha256": s240_sha,
@@ -1148,12 +1446,18 @@ def main(
     if mode != "execute-oneshot" or not confirm_astra_c1r_oneshot_approved:
         raise RuntimeError("Requires --mode execute-oneshot --confirm-astra-c1r-oneshot-approved")
     runner_sha = _sha256_bytes(Path(__file__).read_bytes())
+    pf_meta = json.loads(
+        (out_dir / "zoo1_c1r_oneshot_preflight.json").read_text(encoding="utf-8")
+    )["preflight"]
     res = execute_private_oneshot_c1r_audit.remote(
         commitment_sha256,
         freeze_commit_sha,
         runner_sha,
+        pf_meta["manifest_sha256"],
+        pf_meta["reserve_sha256"],
         sealed_240_json_sha256,
         ciphertext_file_sha256,
+        pf_meta["verified_scientific_module_digests"],
     )
     res["provider_billing_post_eval"] = query_provider_c1r_billing_summary(0.20)
     out_p = out_dir / "zoo1_c1r_sealed_confirmatory_results.json"

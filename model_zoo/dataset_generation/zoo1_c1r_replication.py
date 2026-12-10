@@ -39,6 +39,7 @@ from model_zoo.dataset_generation.zoo1_c_tasks import (
     c1_target_probs,
     c12_index_to_sequences,
     count_unique_params,
+    generate_c12_row_pools,
     sha256_array,
     sha256_canonical_json,
 )
@@ -75,26 +76,40 @@ BOUNDARY_SOURCES_4: tuple[tuple[float, float], ...] = (
 
 
 def generate_c1r_row_pools(master_seed: int = C1R_MASTER_SEED) -> dict[str, Any]:
-    """Generate fresh disjoint stratified `{0..7}^6` pools for `C1-R`."""
+    """Generate fresh disjoint `{0..7}^6` pools excluding ALL prior `M6-02A` C12 banks."""
+    prior_m602a = generate_c12_row_pools(master_seed=20261220)
+    prior_named_pools: dict[str, set[int]] = {
+        k: set(np.asarray(v, dtype=np.int64).tolist())
+        for k, v in sorted(prior_m602a.items())
+        if k.endswith("_ids")
+    }
+    assert "escrow_candidate_reserve_ids" in prior_named_pools
+    prior_union: set[int] = set().union(*prior_named_pools.values())
+
     all_ids = np.arange(C12_STANDARD_UNIVERSE, dtype=np.int64)
-    all_seqs = c12_index_to_sequences(all_ids)
-    q_mod = (all_seqs[:, 0] + all_seqs[:, 1]) & 3
+    avail_mask = np.array([int(i) not in prior_union for i in all_ids], dtype=bool)
+    avail_ids = all_ids[avail_mask]
+    avail_seqs = c12_index_to_sequences(avail_ids)
+    q_mod = (avail_seqs[:, 0] + avail_seqs[:, 1]) & 3
 
     rng = np.random.default_rng(master_seed)
     buckets: list[np.ndarray] = []
+    available_per_bucket: list[int] = []
     for b in range(4):
-        b_ids = all_ids[q_mod == b].copy()
+        b_ids = avail_ids[q_mod == b].copy()
         rng.shuffle(b_ids)
-        assert b_ids.shape[0] == 65536
+        available_per_bucket.append(int(b_ids.shape[0]))
+        # Need 6144 + 512 + 48 + 48 + 768 + 8192 = 15712 <= ~51700 untouched rows/bucket
+        assert b_ids.shape[0] >= 15712, f"Bucket {b} untouched count {b_ids.shape[0]} < 15712"
         buckets.append(b_ids)
 
-    # Disjoint per-bucket slices (sum = 12288+512+48+48+768+8192 = 21856 <= 65536)
-    u_train = np.concatenate([bk[:12288] for bk in buckets], axis=0)
-    x_qc = np.concatenate([bk[12288:12800] for bk in buckets], axis=0)
-    penc_raw = np.concatenate([bk[12800:12848] for bk in buckets], axis=0)
-    popt_raw = np.concatenate([bk[12848:12896] for bk in buckets], axis=0)
-    d_eval_dev = np.concatenate([bk[12896:13664] for bk in buckets], axis=0)
-    escrow_res = np.concatenate([bk[13664:21856] for bk in buckets], axis=0)
+    # Disjoint per-bucket slices (sum = 6144+512+48+48+768+8192 = 15712/bucket = 62848 total)
+    u_train = np.concatenate([bk[:6144] for bk in buckets], axis=0)
+    x_qc = np.concatenate([bk[6144:6656] for bk in buckets], axis=0)
+    penc_raw = np.concatenate([bk[6656:6704] for bk in buckets], axis=0)
+    popt_raw = np.concatenate([bk[6704:6752] for bk in buckets], axis=0)
+    d_eval_dev = np.concatenate([bk[6752:7520] for bk in buckets], axis=0)
+    escrow_res = np.concatenate([bk[7520:15712] for bk in buckets], axis=0)
 
     # Shuffle P_enc and P_opt deterministically so row index carries 0 q_mod order leak!
     rng_shuf = np.random.default_rng(master_seed + 77)
@@ -111,14 +126,30 @@ def generate_c1r_row_pools(master_seed: int = C1R_MASTER_SEED) -> dict[str, Any]
     chosen_32 = np.sort(rng_diag.choice(q0_positions, size=32, replace=False))
     diag32_indices = [int(i) for i in chosen_32.tolist()]
 
-    # Verify strict pairwise disjointness across all 6 pools
-    pools_list = [u_train, x_qc, penc_ids, popt_ids, d_eval_dev, escrow_res]
+    # Verify strict pairwise disjointness across all 6 C1-R pools AND 0 overlap with M6-02A!
+    named_c1r = {
+        "U_train_ids": u_train,
+        "X_qc_ids": x_qc,
+        "P_enc_c1r_ids": penc_ids,
+        "P_opt_192_c1r_ids": popt_ids,
+        "D_eval_dev_c1r_ids": d_eval_dev,
+        "escrow_candidate_reserve_c1r_ids": escrow_res,
+    }
+    pools_list = list(named_c1r.values())
     total_len = sum(int(arr.shape[0]) for arr in pools_list)
-    union_len = len(set(np.concatenate(pools_list, axis=0).tolist()))
-    assert total_len == union_len, "Pool overlap detected in C1-R!"
+    new_union_set = set(np.concatenate(pools_list, axis=0).tolist())
+    assert total_len == len(new_union_set), "Pool overlap detected in C1-R!"
+    for new_name, new_arr in named_c1r.items():
+        ns = set(new_arr.tolist())
+        for old_name, old_set in prior_named_pools.items():
+            ov = len(ns & old_set)
+            assert ov == 0, f"Cross-generation overlap {ov} between {new_name} and {old_name}!"
 
     return {
         "master_seed": master_seed,
+        "excluded_prior_m602a_named_pools_count": len(prior_named_pools),
+        "excluded_prior_m602a_union_rows": len(prior_union),
+        "available_untouched_per_qmod_bucket": available_per_bucket,
         "U_train_ids": u_train,
         "X_qc_ids": x_qc,
         "P_enc_c1r_ids": penc_ids,
@@ -261,11 +292,25 @@ def build_c1r_manifest(master_seed: int = C1R_MASTER_SEED) -> dict[str, Any]:
         "counts": {
             "total_slots": len(subjects),
             "dev_val_slots": sum(1 for s in subjects if s["split"] == "dev_val"),
+            "dev_val_unique_checkpoints": 104,
             "sealed_test_slots": sum(1 for s in subjects if s["split"] == "sealed_test"),
+            "sealed_test_unique_checkpoints": 208,
             "dev_val_independent_blocks": 8,
             "sealed_test_independent_blocks": 16,
             "dev_val_source_episodes": 32,
             "sealed_test_source_episodes": 64,
+            "u_train_rows": int(pools["U_train_ids"].shape[0]),
+            "x_qc_rows": int(pools["X_qc_ids"].shape[0]),
+            "d_eval_dev_rows": int(pools["D_eval_dev_c1r_ids"].shape[0]),
+            "escrow_candidate_reserve_rows": int(
+                pools["escrow_candidate_reserve_c1r_ids"].shape[0]
+            ),
+            "excluded_prior_m602a_named_pools": pools[
+                "excluded_prior_m602a_named_pools_count"
+            ],
+            "excluded_prior_m602a_union_rows": pools[
+                "excluded_prior_m602a_union_rows"
+            ],
         },
         "independent_blocks": block_summaries,
         "subjects": subjects,
@@ -354,6 +399,8 @@ def predict_c1r_arm_penc_probs(
 
     if arm_name == "sampled512_conditional_simplex_pooled":
         # Reads ONLY `diag32_sampled512_probs` (`(32, 8)`): 0 exact-logit access!
+        # Routes `pooled_05` through `joint_1shot_exact_logits` (`0.75` prob-shift +
+        # `0.25` log-shift blend), keeping `degree2_tensor_poly_1shot` separate!
         pooled_05, grp, _ = infer_gap_pooled_conditional_simplex_05(
             axes_sigs,
             axes_uv,
@@ -367,7 +414,7 @@ def predict_c1r_arm_penc_probs(
         }
         return (
             predict_c1_surface_from_opaque_packet(
-                "degree2_tensor_poly_1shot",
+                "joint_1shot_exact_logits",
                 src_penc_probs,
                 u_src_hat,
                 v_src_hat,
@@ -390,7 +437,7 @@ def predict_c1r_arm_penc_probs(
         }
         return (
             predict_c1_surface_from_opaque_packet(
-                "degree2_tensor_poly_1shot",
+                "joint_1shot_exact_logits",
                 src_penc_probs,
                 u_src_hat,
                 v_src_hat,

@@ -1,12 +1,20 @@
 {
   "counts": {
+    "d_eval_dev_rows": 3072,
     "dev_val_independent_blocks": 8,
     "dev_val_slots": 120,
     "dev_val_source_episodes": 32,
+    "dev_val_unique_checkpoints": 104,
+    "escrow_candidate_reserve_rows": 32768,
+    "excluded_prior_m602a_named_pools": 18,
+    "excluded_prior_m602a_union_rows": 55584,
     "sealed_test_independent_blocks": 16,
     "sealed_test_slots": 240,
     "sealed_test_source_episodes": 64,
-    "total_slots": 360
+    "sealed_test_unique_checkpoints": 208,
+    "total_slots": 360,
+    "u_train_rows": 24576,
+    "x_qc_rows": 2048
   },
   "disclosed_class_idx": 1,
   "disclosed_diag32_indices": [
@@ -549,15 +557,15 @@
       ]
     }
   ],
-  "manifest_sha256": "09b1359942b148ef6a39d7df01ec4a4152d43b76977af840bcc54b3fddc5fd43",
+  "manifest_sha256": "702d87bcb4a45e04d3b397447ac33ae021909e2042f0f14523821361643ccc7d",
   "master_seed": 20270315,
   "pool_digests": {
-    "D_eval_dev_c1r_sha256": "09ec7c0e1f042f58da133d531679dc83fe3d138edf282dc1c452d14bde19bd15",
-    "P_enc_c1r_sha256": "85de9f81f898dbfc0a2a31e55ecb6ceda956fa0a3ede10aec679199fe0659e3a",
-    "P_opt_192_c1r_sha256": "e599bf470754a3b608f6536a8b95174b6112373e1db5b24882df636017c66a95",
-    "U_train_sha256": "3588e82e1865de7f9b81d03fbd81ba2578722a5f922c7c9fe2d96cd1c01e82ef",
-    "X_qc_sha256": "b46342209595155527127c2e477d295b44511ae41537c8582c03d6bcf4eb23f0",
-    "escrow_candidate_reserve_c1r_sha256": "d3f1d883bc72062f73b6b1cb5d45917b4155aef6905c84134a6db6f5b8110b8c"
+    "D_eval_dev_c1r_sha256": "e9b6e2804d8816c0636c2a438dfbe183c56b7e024a4ed32594c3789f80d05920",
+    "P_enc_c1r_sha256": "b0789318c342ab0b2ef3e5da65d87d3d24c5600b36dfefa9f3fb7b82ff3d950a",
+    "P_opt_192_c1r_sha256": "514b163809ef05d74ef17ad8edada60c05e2f59e2a55c9c3bda5a1d6ae3b76db",
+    "U_train_sha256": "954cc042049b3bbd2404794135fb6f72940720febe2954024dbcedff2624473a",
+    "X_qc_sha256": "a5a4976d48e3b3009a424800ca58392b0a0078e9f2fca5e9f26759f25792a0d2",
+    "escrow_candidate_reserve_c1r_sha256": "6368c91c11fe17842b33c360448ad1681a30b69f1fa306253cf7dc295244966e"
   },
   "rule_version": "muat_m6_02a_c1r_independent_block_v1",
   "schema_version": "muat_zoo1_c1r_manifest_v1",

@@ -8,10 +8,10 @@
 
 ---
 
-## 1. Fresh Row Pools & Disclosed Diagnostic Protocol (`master_seed = 20270315`)
+## 1. Fresh Zero-Overlap Row Pools & Disclosed Diagnostic Protocol (`master_seed = 20270315`)
 
-Disjoint stratified partition of `{0..7}^6` (`262,144` rows, `4` equal `q_mod = (t_0 + t_1) & 3` buckets of `65,536` rows each; `0` overlap with `M6-02A` seed `20261220`):
-1. **`U_train_ids` (`49,152` rows; `12,288 / bucket`):** Subject training pool (`52` epochs cosine AdamW via frozen `train_c_subject(..., epochs=52, batch_size=512)`).
+Strict zero-overlap stratified partition of the untouched remainder of `{0..7}^6` after **explicitly excluding the union of all 18 named `*_ids` row pools from `M6-02A` (`generate_c12_row_pools(master_seed=20261220)`, including the entire `12,288`-row `M6-02A` `escrow_candidate_reserve_ids`; `0 / 108` cross-generation pool intersections)**:
+1. **`U_train_ids` (`24,576` rows; `6,144 / bucket`):** Subject training pool (`52` epochs cosine AdamW via frozen `train_c_subject(..., epochs=52, batch_size=512)`, `2,496` optimizer steps per unique model).
 2. **`X_qc_ids` (`2,048` rows; `512 / bucket`):** Qualification pool (`JS <= 0.035`; cohort QC gate `>= 85%`; **100% of scheduled slots retained under strict intent-to-test** with pass-or-fail idempotent caching).
 3. **`P_enc_c1r_ids` (`192` rows; `48 / bucket`, deterministically shuffled so row index carries `0` bucket order information):**
    - **Disclosed `32` Diagnostic Query Indices (`diag32_indices`) & Class Coordinate (`class_idx = 1`):** A fixed deterministic `32`-prompt subset of the `48` `q_mod == 0` rows in `P_enc_c1r_ids` is disclosed as the `32`-prompt diagnostic panel (`16` independent categorical draws per prompt = **`512` total diagnostic draws**), while the remaining `16` `q_mod == 0` rows and `144` non-joint rows in `P_enc_c1r_ids` are unlabeled and must be partitioned by boundary-response gap clustering.
@@ -32,6 +32,7 @@ To guarantee that cluster bootstrap (`10,000` draws, seed `20270333`) resamples 
 - **Split Allocation:**
   - **`dev_val`:** **`8` independent blocks** (`4` `c_mlp_30k` [`27,992` params] + `4` `c_tf_30k` [`39,128` params], 1 full cycle of `{0.75, 1.0}^2` per architecture) = `120` manifest slots (`104` unique checkpoints, `32` source episodes across `8` independent clusters).
   - **`sealed_test`:** **`16` independent blocks** (`8` `c_mlp_30k` + `8` `c_tf_30k`, 2 full balanced cycles of `{0.75, 1.0}^2` per architecture) = `240` manifest slots (`208` unique checkpoints, **`64` source episodes across `16` independent clusters**).
+  - **Whole-Block Sharding & Staged Sentinel Cost Gate:** Shards partition whole `cluster_block_id` units (`1` block/shard in `dev_val`, `2` blocks/shard in `sealed_test`) so paired `W+/W-` boundary source twins share a worker (`104` unique `dev_val` trainings + `208` unique `sealed_test` trainings, with disk-seeded `mem_cache` on resume and asserted `16/16` dev + `32/32` sealed byte-identical `W+/W-` boundary source pairs). `--mode run-dev-only` executes a metered Wave-0 sentinel (`1` MLP block + `1` TF block = `26` unique models) first and fails closed before launching the remaining `6` dev blocks if projected full `C1-R` L4 spend exceeds `$1.20`.
 
 ---
 
@@ -43,7 +44,7 @@ All hyperparameters (`ridge_coord = 0.5`, `ridge_axes = 1e-3`, `ridge_quad = 1e-
    - Fits block $b$'s affine coordinate encoder `(u_hat, v_hat)` and degree-2 probability-space axes baseline `mu_05` (`X = [1, u, v, u^2, v^2]`, `(X^T X + 0.001 I)^{-1} X^T Y`, clipped `[1e-4, 1]` and row-normalized) on block $b$'s `9` boundary checkpoints (`axes_sigs`).
    - Computes pooled class-1 mean `p1_new` strictly from the `32` disclosed diagnostic prompts' `512` sampled draws (`16` draws/prompt with `0.15` axes-center pseudocount).
    - For each of `192` rows `j`, computes `d_j = mean_over_axis_models[(Y_{axis,j,1} - median_{i in I} Y_{axis,i,1})^2]`, sorts `d` across all `192` rows (`0` hard-coded `48`!), and sets threshold `tau` at the lower endpoint of its largest consecutive gap (first on ties, deterministic).
-   - On `d_j <= tau`, replaces `mu_{j,1}` with `p1_new` and multiplies every other `mu_{j,c}` by `(1 - p1_new) / (1 - mu_{j,1})`, then runs the existing one-shot degree-2 probability fit (`degree2_tensor_poly_1shot`) and emits **one single standalone reloaded native checkpoint per command** via `apply_gauge_equivariant_native_head_edit`.
+   - On `d_j <= tau`, replaces `mu_{j,1}` with `p1_new` and multiplies every other `mu_{j,c}` by `(1 - p1_new) / (1 - mu_{j,1})`, then routes the pooled `(0.5, 0.5)` packet through the registered `joint_1shot_exact_logits` surface (`0.75` probability-shift + `0.25` log-shift blend, keeping `degree2_tensor_poly_1shot` as its separate pure-polynomial baseline) and emits **one single standalone reloaded native checkpoint per command** via `apply_gauge_equivariant_native_head_edit`.
 2. **`exact_logit_conditional_simplex_pooled` (`SEPARATELY_LABELED_EXACT_LOGIT_CONTROL`):** Same pooled conditional-simplex pipeline using exact softmax class-1 mean on `diag32_indices`.
 3. **`unpooled_joint_1shot_sampled512` (`PRIOR_UNPOOLED_SAMPLED512_CONTROL`):** Original `M6-02A` unpooled per-row `512`-draw method.
 4. **`unpooled_joint_1shot_exact_logits` (`PRIOR_UNPOOLED_EXACT_LOGIT_CONTROL`):** Original `M6-02A` unpooled per-row exact-logit method.
