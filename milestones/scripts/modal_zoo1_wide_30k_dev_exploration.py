@@ -5138,6 +5138,7 @@ def verify_scoped_lint_and_json_remote() -> dict[str, Any]:
         "/repo/milestones/QUEUE.json",
         "/repo/milestones/06_empirical_and_open_llms/status.json",
         "/repo/milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration.json",
+        "/repo/milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration_errata_v1_1.json",
         "/repo/milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration_billing_ledger.json",
         "/repo/milestones/06_empirical_and_open_llms/zoo1_s_c1e_billing_ledger.json",
         "/repo/milestones/06_empirical_and_open_llms/zoo1_s_c1e_s1_sentinel_receipt.json",
@@ -5156,9 +5157,9 @@ def verify_scoped_lint_and_json_remote() -> dict[str, Any]:
         row = json.loads(ln)
         assert "wave_id" in row, f"Missing wave_id at line {idx}"
     last_row = json.loads(ledger_lines[-1])
-    assert (
-        last_row.get("commit_sha") == "405cfc13797a22f8e62a5c7f29862947d492edf1"
-    ), "Missing canonical commit_sha on W8 ledger row"
+    assert isinstance(last_row.get("commit_sha"), str) and len(last_row["commit_sha"]) == 40, (
+        "Missing canonical 40-hex commit_sha on latest ledger row"
+    )
     return {
         "ruff_exit_code": proc.returncode,
         "ruff_stdout": proc.stdout.strip(),

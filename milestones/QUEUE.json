@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T16:40:00Z",
+  "updated_at": "2026-12-10T17:02:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -375,11 +375,12 @@
       "depends_on": ["M6-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Wave-4 5/5 0-sorry Lean 4.16.0 proofs APPROVED at 405cfc13797a22f8e62a5c7f29862947d492edf1 (60/60 total repo declarations; ap-5PxYC0vTZcs7ZHyyX1WFav & repo regression ap-zokrs3VaOdrV3ZNnZJT1ov) and 6-part wide ~30K dev exploration (Suites W1-W6, ap-dkINC03ZSySAOPN5X1b03O) + SCALING_LAW_MEASUREMENT_CONTRACT.md + ZOO1_WIDE_30K_ABLATION_REPORT.md COMPLETED ($4.659271/$18.00 combined runner effective ledger, 0 sealed looks on S1-S6). Stage SHA-preserving rollup PR into main after verification (never squash/rebase); S1 remaining cohort stays HELD under OBS-020/OBS-023 pending a fresh frozen prospective S1-R teacher/compute preregistration and cold pilot.",
+      "next_command": "Wave-4 5/5 0-sorry Lean 4.16.0 proofs APPROVED at 405cfc13797a22f8e62a5c7f29862947d492edf1 (60/60 total repo declarations; ap-5PxYC0vTZcs7ZHyyX1WFav & repo regression ap-zokrs3VaOdrV3ZNnZJT1ov) and 6-part wide ~30K dev exploration (Suites W1-W6, ap-dkINC03ZSySAOPN5X1b03O; Astra replay ap-kVAwfnSsvGuvUAhDF3BdrJ & repo check ap-wkiL5YbRCvWID0VndeklsW) + SCALING_LAW_MEASUREMENT_CONTRACT.md v1.1 + ZOO1_WIDE_30K_ABLATION_REPORT.md v1.1 + zoo1_wide_30k_dev_exploration_errata_v1_1.json COMPLETED ($5.370591/$18.00 exact union-by-app-id retaining failed reservations, 0 sealed looks on S1-S6). Stage SHA-preserving rollup PR into main (never squash/rebase); S1 remaining cohort stays HELD under OBS-020/OBS-023 ($2.864069 > $2.30 S1 subcap), and any prospective S1-R teacher development is a separate budget stage.",
       "artifacts": [
         "milestones/06_empirical_and_open_llms/SCALING_LAW_MEASUREMENT_CONTRACT.md",
         "milestones/06_empirical_and_open_llms/ZOO1_WIDE_30K_ABLATION_REPORT.md",
         "milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration.json",
+        "milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration_errata_v1_1.json",
         "milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration_billing_ledger.json",
         "milestones/scripts/modal_zoo1_wide_30k_dev_exploration.py",
         "lean_extensions/MuatExtensions/FrameworkWave4Spec.lean",

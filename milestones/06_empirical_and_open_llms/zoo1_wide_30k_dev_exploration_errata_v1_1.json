@@ -1,0 +1,63 @@
+{
+  "astra_independent_receipt_replay_app_id": "ap-kVAwfnSsvGuvUAhDF3BdrJ",
+  "astra_repo_regression_app_id": "ap-wkiL5YbRCvWID0VndeklsW",
+  "base_commit_sha": "e60c2e6eecb9f60701989df8f834bb4afaa989ac",
+  "deduplicated_billing_reconciliation_as_of_e60c2e6": {
+    "c1e_effective_all_in_usd": 1.795202,
+    "combined_runner_effective_ledger_usd": 4.659271,
+    "dedicated_exploration_apps_already_settled_in_external_s_usd": 0.68952008,
+    "dedicated_wide_30k_exploration_ledger_usd": 1.40084,
+    "double_counted_sum_in_raw_receipt_usd": 6.060111,
+    "hard_combined_cap_usd": 18.0,
+    "prospective_s1r_budget_governance": "SEPARATE_BUDGET_STAGE_REQUIRED_SINCE_S1_2p864069_EXCEEDS_2p30_SUBCAP",
+    "s1_effective_all_in_usd": 2.864069,
+    "s1_subcap_usd": 2.3,
+    "subsequent_booked_verifier_apps": [
+      "ap-yoUlo1QJFj8LETpaMxgKYF",
+      "ap-kVAwfnSsvGuvUAhDF3BdrJ",
+      "ap-wkiL5YbRCvWID0VndeklsW"
+    ],
+    "union_by_app_id_retaining_failed_reservations_headroom_usd": 12.629409,
+    "union_by_app_id_retaining_failed_reservations_usd": 5.370591
+  },
+  "errata_items": [
+    {
+      "id": "ERR-W1-ARCH-COUNTS-AND-HELDOUT96",
+      "suite": "W1",
+      "summary": "Each architecture fits on 30 train_cal slots (26 distinct weights) and evaluates on 4 dev_val blocks (60 scheduled slots / 52 distinct weights; 16 scored source episodes / 8 distinct boundary source weights). Both supervised keyed neural arms use 4-head MultiheadAttention (CanonicalKeyedSetEncoder uses 2-MLP fuse + mean+amax pooling under raw key deepsets_supervised_coord__*; KeyedSelfAttnEncoder uses single-linear concat + mean pooling under set_attn_supervised_coord__*); only UnlabeledHeldoutResponseAutoencoder.encode is purely elementwise. Canonical prompt-key sorting + Whitened PCA-8 + Ridge is an exact (0.0 drift) prompt-order-invariant linear control. In the unlabeled autoencoder, 'held-out 96' means withheld from each dev_val subject's 96-prompt context; all 192 canonical prompt identities appear across random 96/96 splits during train_cal training."
+    },
+    {
+      "id": "ERR-W2-DECODER-STAGE-SCOPE",
+      "suite": "W2",
+      "summary": "The failure of cross_lineage_shared_block_diag_skip_r8 under privileged oracle (u,v,lambda) coordinates (0.300117 -> 0.299374 corner TV) isolates the bottleneck to the tested cross-lineage decoder stage rather than coordinate inference; establishing hidden-basis gauge misalignment causally requires a positive gauge-aligned cross-lineage control."
+    },
+    {
+      "id": "ERR-W3-CONFOUNDS-AND-TASK-LAW-LABELS",
+      "suite": "W3",
+      "summary": "In W3A, direct_unconstrained_no_replay_lora_r4_negative_control omits q==3 source replay while also changing 48->80 steps, lr 0.003->0.025, and 96->64 optimization prompts. In W3A and W6.2, chart-search arms (pca_latent_*, learned_deepsets_latent_*, pca3_pullback_latent_gn16) construct P_opt/P_val target labels by calling c1e_target_probs on inferred coordinates, granting parametric task-law access not used by packet-only closed-form blending."
+    },
+    {
+      "id": "ERR-W4-OPTIONAL-512B-SLICE-AND-CORNER-TOST",
+      "suite": "W4",
+      "summary": "In Core-Inc-1, 512 B is the optional appended tail-64 internal/knockout descriptor slice while all arms also derive (u,v) from the full 192x8 behavioral I/O signature on P_enc; exported TOST verdicts (delta=0.010) specifically test corner target TV."
+    },
+    {
+      "id": "ERR-W5-CONFOUNDED-RECIPE-EXPOSURE-FAMILY-UNIVERSE-AND-FACT-FORMULA",
+      "suite": "W5",
+      "summary": "Actual S1 pilot used B=512, 52 epochs, 3-epoch warm-up, LR=0.0035 (1,272,960 examples across 2,496 steps), whereas W5's 3,060-family baseline used B=128, LR=0.0032 per-step warm-up (318,240 examples across 2,496 steps = 1/4 total exposure). Expanded W5 recipes simultaneously changed family coverage (3,060->7,378), context repetition (8->4 or resampled), and weight decay (1e-4->1e-2/3e-2); the 7,378 pool is the full reserve-disjoint complement of the 5,804 common eval/probe + 6 rung-reserve families inside the 13x6x13x13 = 13,182 canonical universe, so the original 3,060 U_train families are a subset of 7,378 (not disjoint from old training). Residual x6+-8 top-1 nuisance flips reach 25.00% (19/76, s1_gru_35k src_high_s0 at wd=1e-2) and 15.79% (12/76, s1_tf_34k src_high_s0 at wd=3e-2; 9.21% at wd=1e-2), with 0/12 recipe-subject QC passes. The exact S1 ordinary-fact target action index is 2 + ((tokens[4] + 2*tokens[5] + tokens[7]) % 3), depending on variable tokens[7] rather than +1."
+    },
+    {
+      "id": "ERR-W6-SHARED-SURFACE-COUNTERS-LOGSUMEXP-DF-EFF-AND-POWERLAW",
+      "suite": "W6",
+      "summary": "W6.2 feeds both closed_form_local_frame_blend_head (16.282 ms) and 48-step Merged-LoRA (264.719 ms) the same precomputed exact_prob_pooled_blend_head_regime_e target surface (16.2580x same-surface solver speedup; paired block bootstrap ridge - LoRA48 corner target KL -0.000681 [-0.003330, +0.002515], flip +0.000255 [-0.001031, +0.001603]; target-KL-only parity check), whereas preregistered C1-E Arm 6 builds its own pooled poly2 surface. Logical 1-tier setup is 10 models / 1,760 calls vs 11 models / 2,112 executed sequence evaluations in the timed 73.06 ms 2-tier block; warm head writes are 520 (c_mlp_30k) vs 392 (c_tf_30k) and full-model writes are 28,232 vs 39,128. W6.3 draws are nested over m only at fixed R with R-keyed RNG seeds and fixed 0.15 Dirichlet smoothing (512-draw contrast is descriptive). In W6.4 (lines 4860-4865), feature_clone_proportional_d_div_64 scales the bias penalty with r_eff = rb*(d/64) in the real editor while computing df_eff with bias_ridge=rb (these differ for c_tf_30k d=48, so c_tf_30k proportional-sweep df_eff is marked diagnostic; the separate fixed-bias 2x width-clone algebra remains exact). W6 casts FP32 softmax to FP64 (all 80 rows finite), whereas future tail-scaling rungs must use FP64 logits/log_softmax (logsumexp) and leave chain-rule residual null on +inf support mismatch. Three monotone points need not admit a finite offset power law (e.g. N=(1,2,4), L=(3,2,1)); the >=4-rung degree-of-freedom and held-out-scale guard stands."
+    }
+  ],
+  "immutable_raw_receipt_path": "milestones/06_empirical_and_open_llms/zoo1_wide_30k_dev_exploration.json",
+  "immutable_raw_receipt_sha256": "4ea88168d87d9dbb89bed28013744db8dd27261ecf79e7ac11aca66b20d29449",
+  "prospective_s1r_design_requirements": {
+    "family_universe_constraint": "13x6x13x13 = 13,182 total canonical families; W5 used the full 7,378 complement of the 5,804 common eval/probe + 6 rung-reserve families (with 3,060 subset of 7,378). Keep all 6 original rung reserves untouched; disclose reused keys in dev diagnostics; for fresh cold evaluation either freeze a versioned balanced expanded payload universe (with explicit OOD scope) or explicitly justify fresh-lineage replication on pre-existing family keys.",
+    "frozen_s1_baseline_preserved": "7/30 slots, 5/26 distinct weights, 0 native editor scores, receipt 7e84b6c8...",
+    "one_factor_at_a_time_dev_protocol": "First reproduce exact S1 trajectory (B=512, 52 epochs, 3-epoch warm-up, LR=0.0035, 1,272,960 examples) vs B=128 (318,240 examples); pair architectures, init, prompt streams, and tokens while varying ONE ingredient (family coverage at fixed rows/updates, then decay/context) with an equivalent total-exposure raw-token control; test raw categorical vs residue/cyclic features vs frequency- and dimension-matched scrambled token groups (fixed masks, no answer token) alongside F3 affine dev-pivot rank check."
+  },
+  "schema_version": "muat_zoo1_wide_30k_dev_exploration_errata_v1_1"
+}

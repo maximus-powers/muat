@@ -1,8 +1,8 @@
 # Zoo-1 `C1-E` Confirmatory Report: Continuous-Interaction Exact-Probability Local-Checkpoint Editing (`Regime E`)
 
 - **Confirmatory Receipt Commit:** `0be48dae86dbf956a80546ef5576fc6e23c3d09b`
-- **Immutable Confirmatory Receipt:** [`zoo1_c1e_sealed_confirmatory_results.json`](file:///home/agent/projects/muat/milestones/06_empirical_and_open_llms/zoo1_c1e_sealed_confirmatory_results.json) (SHA-256 `7b7f900f43892b2d225cbc1a322e49a45e9836b1991c32e04bb70433bd4f4a81`; durable callback payload SHA-256 `a2dea582949212747932c415dd5679ba3d56cc3116354dd972cdd343407ea702`)
-- **Freeze Commit:** `303fa8e593e6498770e29c026b9a2df1ed773470` (preregistration [`ZOO1_C1E_CONTINUOUS_EXACT_PREREG.md`](file:///home/agent/projects/muat/milestones/06_empirical_and_open_llms/ZOO1_C1E_CONTINUOUS_EXACT_PREREG.md), canonical `manifest_sha256` `9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad`, escrow reserve `b66a4c3ce7b2115bd65a2b2e3035351b8ddb22453676dc8404c54bf77a9462b9`)
+- **Immutable Confirmatory Receipt:** [`zoo1_c1e_sealed_confirmatory_results.json`](zoo1_c1e_sealed_confirmatory_results.json) (SHA-256 `7b7f900f43892b2d225cbc1a322e49a45e9836b1991c32e04bb70433bd4f4a81`; durable callback payload SHA-256 `a2dea582949212747932c415dd5679ba3d56cc3116354dd972cdd343407ea702`)
+- **Freeze Commit:** `303fa8e593e6498770e29c026b9a2df1ed773470` (preregistration [`ZOO1_C1E_CONTINUOUS_EXACT_PREREG.md`](ZOO1_C1E_CONTINUOUS_EXACT_PREREG.md), canonical `manifest_sha256` `9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad`, escrow reserve `b66a4c3ce7b2115bd65a2b2e3035351b8ddb22453676dc8404c54bf77a9462b9`)
 - **Escrow & Guard Provenance:** Modal app `ap-2kNA5fw2uALTOmQF5NS34v`, opening commitment `2bc0d4b415b3e8872b9230f1cf84d097d8daba15d9817cd7b5e01315c7a27858`, ciphertext file `39065236d508c3c7d0dece66ed632f51912518b807a9cc2569eba28fec632b60`, `240 / 240` sealed checkpoints `249b3abbb16134ecbd1281db43f398205bf547b37d9bae77143906280b1b26ce` (`32 / 32` byte-identical same-sign boundary source pairs), `fresh_evaluation_executed = true`, `recovered_from_durable_claim = false`, `q_mod_stratum_counts_verified = [768, 768, 768, 768]` (`3,072` rows, `1` look total)
 - **All-In `C1-E` Spend:** **`$1.654921 / $2.50`** effective spent (`$1.36694120` provider settled + `$0.268493` unsettled local excess + `$0.020000` external verifier CPU buffer; `$0.845079` headroom remaining under the `$2.50` `C1-E` cap)
 - **Primary Decision:** **`8 / 8` PRIMARY CONDITIONS PASS (`overall_c1e_pass_earns_s1 = true`)**
@@ -71,7 +71,7 @@ To eliminate discrete lookup shortcuts:
 
 ## 3. Multi-Paradigm Ablation Findings (`train_cal -> dev_val`, Zero `sealed_test` Touch)
 
-Evaluated strictly on unseen `dev_val` subjects and disjoint unseen `D_eval_dev_c1e` prompts (with learned hyperdecoders fit on the disjoint `[128, 128, 128, 128]` stratified `U_train_c1e[::48]` bank; [`zoo1_c1e_paradigm_ablations_dev.json`](file:///home/agent/projects/muat/milestones/06_empirical_and_open_llms/zoo1_c1e_paradigm_ablations_dev.json)):
+Evaluated strictly on unseen `dev_val` subjects and disjoint unseen `D_eval_dev_c1e` prompts (with learned hyperdecoders fit on the disjoint `[128, 128, 128, 128]` stratified `U_train_c1e[::48]` bank; [`zoo1_c1e_paradigm_ablations_dev.json`](zoo1_c1e_paradigm_ablations_dev.json)):
 
 1. **Local-Frame Gauge-Equivariant `Regime E` vs. Cross-Lineage Raw-Weight `Δθ(z)` Hyperdecoders (`7×–9×` Error Drop):**
    - Cross-lineage raw-weight `Δθ(z)` hyperdecoders fail across independent SGD seeds (`Global Basis r=24`: `0.2092` MLP / `0.3878` TF; `Per-Layer UV r=8`: `0.1721` MLP / `0.3861` TF; `Shared-Block + Diag-Skip r=8` [`22.2%–23.0%` param footprint]: `0.1614` MLP / `0.4048` TF), as does `Nadaraya-Watson Gaussian smoothing + head` (`0.2046` / `0.2043`).
