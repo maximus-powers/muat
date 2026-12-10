@@ -246,6 +246,43 @@
       "spec_import": "MuatExtensions.FrameworkWave5Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave5Spec.lean",
       "status": "APPROVED"
+    },
+    "6": {
+      "bindings": [
+        [
+          "Muat.Extensions.HistogramSampledExcessBrierAndCollisionUnbiasednessStmt",
+          "Muat.Extensions.histogram_sampled_excess_brier_and_collision_unbiasedness",
+          "wave6_ext_33"
+        ],
+        [
+          "Muat.Extensions.SubdomainWeightedDualGramWoodburyEquivalenceAndImbalanceCrowdingStmt",
+          "Muat.Extensions.subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding",
+          "wave6_ext_34"
+        ],
+        [
+          "Muat.Extensions.UpstreamSurfaceCorruptionPropagationAndSourceAnchoredMaskingGainStmt",
+          "Muat.Extensions.upstream_surface_corruption_propagation_and_source_anchored_masking_gain",
+          "wave6_ext_35"
+        ],
+        [
+          "Muat.Extensions.PreEditMRISubspaceCosineMinNormBlowupBoundStmt",
+          "Muat.Extensions.pre_edit_mri_subspace_cosine_min_norm_blowup_bound",
+          "wave6_ext_36"
+        ],
+        [
+          "Muat.Extensions.TwoLayerBlockwiseLinearizedFeatureSpanExpansionStmt",
+          "Muat.Extensions.two_layer_blockwise_linearized_feature_span_expansion",
+          "wave6_ext_37"
+        ]
+      ],
+      "files": {},
+      "proof_imports": [
+        "MuatExtensions.FrameworkWave6Proofs"
+      ],
+      "proof_relpath": "MuatExtensions/FrameworkWave6Proofs.lean",
+      "spec_import": "MuatExtensions.FrameworkWave6Spec",
+      "spec_relpath": "MuatExtensions/FrameworkWave6Spec.lean",
+      "status": "BARE_SPEC_STAGED"
     }
   }
 }
