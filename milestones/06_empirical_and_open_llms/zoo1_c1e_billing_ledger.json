@@ -216,6 +216,113 @@
         7.238,
         7.238
       ]
+    },
+    {
+      "app_id": "ap-7WR3wwSmBFNPv9oF4ePDFu",
+      "completed_at_unix": 1796906846.737,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906830.228,
+      "effective_spent_before_dispatch_usd": 0.798344,
+      "entry_id": "sealed_gen_cpu_cache_inspect:f5fa3af4bc",
+      "metered_upper_usd": 0.00239,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 0.68639538,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "stage": "sealed_gen_cpu_cache_inspect",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        13.021
+      ]
+    },
+    {
+      "app_id": "ap-7WR3wwSmBFNPv9oF4ePDFu",
+      "completed_at_unix": 1796906953.559,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906854.046,
+      "effective_spent_before_dispatch_usd": 0.800734,
+      "entry_id": "sealed_gen_subbatch_00_5w:6ebb522a3a",
+      "metered_upper_usd": 0.193453,
+      "n_workers": 5,
+      "provider_settled_at_dispatch_usd": 0.68639538,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.814583,
+      "stage": "sealed_gen_subbatch_00_5w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        89.309,
+        90.413,
+        90.806,
+        93.336,
+        91.727
+      ]
+    },
+    {
+      "app_id": "ap-7WR3wwSmBFNPv9oF4ePDFu",
+      "completed_at_unix": 1796907125.335,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796906958.895,
+      "effective_spent_before_dispatch_usd": 0.994187,
+      "entry_id": "sealed_gen_subbatch_01_5w:6389d1694d",
+      "metered_upper_usd": 0.222591,
+      "n_workers": 5,
+      "provider_settled_at_dispatch_usd": 0.76174582,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.814583,
+      "stage": "sealed_gen_subbatch_01_5w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        75.609,
+        75.867,
+        75.187,
+        164.721,
+        155.422
+      ]
+    },
+    {
+      "app_id": "ap-7WR3wwSmBFNPv9oF4ePDFu",
+      "completed_at_unix": 1796907310.197,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796907131.424,
+      "effective_spent_before_dispatch_usd": 1.216778,
+      "entry_id": "sealed_gen_subbatch_02_5w:15a2c286fb",
+      "metered_upper_usd": 0.308163,
+      "n_workers": 5,
+      "provider_settled_at_dispatch_usd": 0.97650703,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.814583,
+      "stage": "sealed_gen_subbatch_02_5w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        159.574,
+        161.973,
+        158.237,
+        160.859,
+        174.041
+      ]
+    },
+    {
+      "app_id": "ap-7WR3wwSmBFNPv9oF4ePDFu",
+      "completed_at_unix": 1796907481.083,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796907318.064,
+      "effective_spent_before_dispatch_usd": 1.524941,
+      "entry_id": "sealed_gen_subbatch_03_1w:07cc6f1c00",
+      "metered_upper_usd": 0.061659,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 1.14549441,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.162917,
+      "stage": "sealed_gen_subbatch_03_1w",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        163.018
+      ]
     }
   ],
   "eval_worker_timeout_sec": 540,

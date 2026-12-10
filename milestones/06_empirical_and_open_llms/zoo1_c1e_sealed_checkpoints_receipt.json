@@ -1,0 +1,59 @@
+{
+  "escrow_opens": 0,
+  "manifest_sha256": "9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad",
+  "max_concurrent_subbatch_workers_used": 5,
+  "n_cached_reused": 0,
+  "n_fresh_trained": 208,
+  "n_qualified_accumulated": 240,
+  "n_qualified_fresh_wave": 240,
+  "provider_and_ledger_billing": {
+    "downstream_reserve_usd": 0.0,
+    "effective_spent_usd": 1.5866,
+    "external_c1e_settled_usd": 0.000513,
+    "external_c1e_with_buffer_usd": 0.02,
+    "hard_c1e_cap_usd": 2.5,
+    "inflight_or_failed_unsettled_entries": 1,
+    "next_stage_upper_bound_usd": 0.182083,
+    "preledger_runner_settled_usd": 0.043699,
+    "provider_settled_c1e_usd": 1.32218444,
+    "remaining_headroom_after_committed_usd": 0.731317,
+    "unsettled_local_excess_usd": 0.244928,
+    "within_cap": true,
+    "worst_case_committed_usd": 1.768683
+  },
+  "qc_by_arch_and_role": {
+    "c_mlp_30k::block_axes_cal": {
+      "qualified": 72,
+      "total": 72
+    },
+    "c_mlp_30k::block_oneshot_05_05": {
+      "qualified": 16,
+      "total": 16
+    },
+    "c_mlp_30k::block_source": {
+      "qualified": 32,
+      "total": 32
+    },
+    "c_tf_30k::block_axes_cal": {
+      "qualified": 72,
+      "total": 72
+    },
+    "c_tf_30k::block_oneshot_05_05": {
+      "qualified": 16,
+      "total": 16
+    },
+    "c_tf_30k::block_source": {
+      "qualified": 32,
+      "total": 32
+    }
+  },
+  "retained_failed_subject_ids": [],
+  "runner_script_sha256": "827e8e17bb7db04f8fa7789e81d958ad5fa4618ec62f4cf028b8642795d2d047",
+  "same_sign_byte_identical_boundary_source_pairs": 32,
+  "schema_version": "muat_zoo1_c1e_sealed_checkpoints_receipt_v2",
+  "sealed_240_checkpoints_json_sha256": "249b3abbb16134ecbd1281db43f398205bf547b37d9bae77143906280b1b26ce",
+  "sealed_qual_rate": 1.0,
+  "shard_worker_timeout_sec": 480,
+  "total_slots": 240,
+  "vault_mounts": 0
+}
