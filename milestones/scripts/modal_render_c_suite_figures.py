@@ -449,7 +449,7 @@ def render_c_suite_figures_remote(
     ax.set_xticks(x5)
     ax.set_xticklabels(c5_arms, fontsize=8.4)
     ax.set_ylabel("Net Rubric Utility Gain (Higher Better)")
-    ax.set_title("C. C5B Post-Freeze Search (Simplicity Rule: PCA-Z > MUAT-Z)")
+    ax.set_title("C. C5B Search (PCA LCB +0.098 < +0.12; Control Carry)")
     ax.legend(fontsize=8.0, loc="upper left")
     ax.grid(axis="y", alpha=0.25)
 

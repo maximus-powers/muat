@@ -1,0 +1,26 @@
+{
+  "ast_decrypt_placement": {
+    "callback_decrypt_calls": 1,
+    "outer_decrypt_calls": 0
+  },
+  "counts": {
+    "dev_val_independent_blocks": 8,
+    "dev_val_slots": 120,
+    "dev_val_source_episodes": 32,
+    "sealed_test_independent_blocks": 16,
+    "sealed_test_slots": 240,
+    "sealed_test_source_episodes": 64,
+    "total_slots": 360
+  },
+  "gap_clustering_recovered_joint_rows": 48,
+  "manifest_sha256": "09b1359942b148ef6a39d7df01ec4a4152d43b76977af840bcc54b3fddc5fd43",
+  "ruff_passed": true,
+  "sampled512_undisclosed_exact_logit_sensitivity": 0.0,
+  "sampled512_wplus_vs_wminus_active_toggle_max_shift": 0.689605,
+  "scientific_module_digests": {
+    "model_zoo/dataset_generation/zoo1_c1r_replication.py": "fa8979d2fc432daf1602ace75cc948e3232063b916efa463bd3681dfffbae29f",
+    "model_zoo/dataset_generation/zoo1_c_compilers.py": "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d",
+    "model_zoo/dataset_generation/zoo1_c_evaluator.py": "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30",
+    "model_zoo/dataset_generation/zoo1_c_tasks.py": "4ad6230e9933c1c199dd0108eb3c84a1e56e543da25121c7aecf234c4c3325d1"
+  }
+}

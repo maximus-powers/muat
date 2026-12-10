@@ -111,7 +111,10 @@ abbrev SelectiveAbstentionTotalVariationBoundStmt : Prop :=
    ((1 : ℝ) / 4) * expectedAbstain p a + ((3 : ℝ) / 4) * expectedAbstain q a = (3 : ℝ) / 10 ∧
    totalVariation p q = (2 : ℝ) / 3) ∧
   (∀ {n : ℕ} (p a : Fin n → ℝ),
-    totalVariation p p = 0 ∧ expectedAbstain p a = expectedAbstain p a)
+    (∑ i : Fin n, p i) = 1 →
+    (∀ i : Fin n, 0 ≤ a i ∧ a i ≤ 1) →
+    ¬ ((4 : ℝ) / 5 ≤ expectedAbstain p a ∧
+      ((1 : ℝ) / 4) * expectedAbstain p a + ((3 : ℝ) / 4) * expectedAbstain p a ≤ (3 : ℝ) / 10))
 
 abbrev TwoProbeArbitraryVsOneProbeUnitSingletonInversionStmt : Prop :=
   (∀ {d : ℕ} (i₁ j₁ i₂ j₂ : Fin d) (a₁ a₂ : ℝ),
