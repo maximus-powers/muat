@@ -316,28 +316,58 @@ def permute_tiny_transformer_automorphism(
     return out
 
 
+def _collect_primary_train_cal_seeds() -> tuple[int, ...]:
+    """Return the exact 224 pre-declared primary `train_cal` lineage seeds."""
+    seeds: list[int] = []
+    seed_m13_tr = 10000
+    for r_t in TRAIN_CAL_TRIPLES:
+        for arch in ARCH_IDS:
+            for n_i in range(4):
+                if r_t == (3, 1, 2) and arch == "tiny_mlp" and n_i == 0:
+                    s_use = 10012
+                elif r_t == (3, 1, 2) and arch == "tiny_gru" and n_i == 1:
+                    s_use = 10013
+                elif (
+                    r_t == (3, 1, 2)
+                    and arch == "tiny_transformer"
+                    and n_i == 2
+                ):
+                    s_use = 10014
+                else:
+                    while seed_m13_tr in (10012, 10013, 10014):
+                        seed_m13_tr += 1
+                    s_use = seed_m13_tr
+                    seed_m13_tr += 1
+                seeds.append(s_use)
+    seeds.extend(range(11000, 11000 + 128))
+    assert len(seeds) == 224 and len(set(seeds)) == 224
+    return tuple(seeds)
+
+
 def generate_dev_and_reserved_row_pools(
     master_seed: int = 20261210,
 ) -> dict[str, Any]:
-    """Partition the 786,432 sequence universe into disjoint bank families + train pool.
+    """Partition the 786,432 universe into dev banks, escrow reserve & train pools.
 
-    IMPORTANT: Does NOT materialize `P_audit_sealed`sequences for development use;
-    it reserves the exact `3,072` sealed row indices (`1,024`/prefix) as off-limits
-    IDs excluded from `U_train` and all dev banks, while only the future frozen
-    evaluator materializes `P_audit_sealed`.
+    Zero-retraining cryptographic escrow (Astra Fix #2):
+    - Keeps the original `master_seed=20261210` partition identical so all 224
+      primary `train_cal` seeds (including the 3 saved sentinels) are preserved
+      with zero retraining.
+    - Identifies all `u_train_by_prefix` row IDs untouched by all 224 primary
+      `train_cal` draws (`6,415 / 6,248 / 6,313` rows by prefix), reserves
+      `4,096` untouched row IDs per prefix (`12,288` total) as the public
+      exclusion pool `escrow_candidate_reserve_by_prefix`, and removes all
+      `12,288` rows from `u_train_post_escrow_by_prefix` (`247,616`/prefix =
+      `742,848` total) used for all `train_cal` backup retries, `dev_val`, and
+      `sealed_test` subjects.
+    - The independent verifier privately selects and commits to `1,024`/prefix
+      (`3,072` rows) inside `escrow_candidate_reserve_by_prefix` as
+      `P_audit_sealed`, so exact test membership cannot be reconstructed from
+      development code.
     """
     rng = np.random.default_rng(master_seed)
-    # Stratified per-prefix sampling so every bank is exactly prefix-balanced
     per_prefix_size = 8**6  # 262,144 rows per prefix
 
-    # Per-prefix allocations across disjoint bank families:
-    # B_qc: 512/prefix (1,536)
-    # P_align: 22, 21, 21 -> 64 total
-    # X_cal_pool: 5462, 5461, 5461 -> 16,384 total
-    # P_ft_512: 170, 171, 171 -> 512 total (nests P_ft_96: 32/prefix = 96)
-    # P_kd_8192: 2731, 2731, 2730 -> 8,192 total (nests P_enc=64/p=192, 512, 2048)
-    # D_eval_dev: 512/prefix (1,536)
-    # Reserved sealed indices (not exposed as dev inputs!): 1,024/prefix (3,072)
     allocs = {
         "B_qc": (512, 512, 512),
         "P_align": (22, 21, 21),
@@ -345,7 +375,7 @@ def generate_dev_and_reserved_row_pools(
         "P_ft_512": (170, 171, 171),
         "P_kd_8192": (2731, 2731, 2730),
         "D_eval_dev": (512, 512, 512),
-        "_sealed_reserved_ids_only": (1024, 1024, 1024),
+        "_legacy_reserved_unused": (1024, 1024, 1024),
     }
 
     family_ids: dict[str, list[np.ndarray]] = {k: [] for k in allocs}
@@ -361,8 +391,6 @@ def generate_dev_and_reserved_row_pools(
             cursor += c_n
         u_train_by_prefix.append(perm_p[cursor:])
 
-    # Verify strict pairwise disjointness across ALL 7 reserved bank families
-    # and U_train!
     flat_families: dict[str, np.ndarray] = {
         k: np.concatenate(v) for k, v in family_ids.items()
     }
@@ -374,10 +402,52 @@ def generate_dev_and_reserved_row_pools(
     assert total_unique == UNIVERSE_SIZE
     assert sum(len(s) for s in all_sets) == UNIVERSE_SIZE
 
+    # Compute exact untouched rows across all 224 primary train_cal seeds
+    primary_cal_seeds = _collect_primary_train_cal_seeds()
+    used_cal_by_p: list[set[int]] = [set(), set(), set()]
+    for s_cal in primary_cal_seeds:
+        lrng = np.random.default_rng(s_cal * 131 + 17)
+        for p_i in range(3):
+            drawn = lrng.choice(
+                u_train_by_prefix[p_i], size=4096, replace=False
+            )
+            used_cal_by_p[p_i].update(drawn.tolist())
+
+    untouched_counts_by_prefix: list[int] = []
+    escrow_candidate_reserve_by_prefix: list[np.ndarray] = []
+    u_train_post_escrow_by_prefix: list[np.ndarray] = []
+
+    for p_i in range(3):
+        u_p = u_train_by_prefix[p_i]
+        is_used = np.isin(u_p, np.fromiter(used_cal_by_p[p_i], dtype=np.int64))
+        untouched_p = np.sort(u_p[~is_used])
+        untouched_counts_by_prefix.append(int(untouched_p.shape[0]))
+        assert untouched_p.shape[0] >= 4096
+        erng = np.random.default_rng(master_seed + 777 + p_i)
+        chosen_escrow = np.sort(
+            erng.choice(untouched_p, size=4096, replace=False)
+        )
+        escrow_candidate_reserve_by_prefix.append(chosen_escrow)
+        keep_mask = ~np.isin(u_p, chosen_escrow)
+        post_p = u_p[keep_mask]
+        assert post_p.shape[0] == u_p.shape[0] - 4096
+        assert not bool(np.any(np.isin(post_p, chosen_escrow)))
+        assert len(set(chosen_escrow.tolist()) & used_cal_by_p[p_i]) == 0
+        u_train_post_escrow_by_prefix.append(post_p)
+
+    escrow_reserve_matrix = np.stack(
+        escrow_candidate_reserve_by_prefix, axis=0
+    )  # (3, 4096)
+    escrow_flat_set = set(escrow_reserve_matrix.reshape(-1).tolist())
+    assert len(escrow_flat_set) == 3 * 4096
+    for fam_k, fam_arr in flat_families.items():
+        assert len(escrow_flat_set & set(fam_arr.tolist())) == 0, fam_k
+
     # Build nested P_kd ladder (P_enc [192] < P_kd_512 < P_kd_2048 < P_kd_8192)
-    # with globally shuffled stable opaque probe order on P_enc!
     kd_by_p = family_ids["P_kd_8192"]
-    penc_raw = np.concatenate([kd_by_p[0][:64], kd_by_p[1][:64], kd_by_p[2][:64]])
+    penc_raw = np.concatenate(
+        [kd_by_p[0][:64], kd_by_p[1][:64], kd_by_p[2][:64]]
+    )
     rng_shuf = np.random.default_rng(master_seed + 99)
     penc_order = rng_shuf.permutation(192)
     p_enc_ids = penc_raw[penc_order]
@@ -397,6 +467,7 @@ def generate_dev_and_reserved_row_pools(
     )
     p_ft_512_ids = np.concatenate(ft_by_p)
 
+    u_post_total = sum(int(a.shape[0]) for a in u_train_post_escrow_by_prefix)
     return {
         "B_qc": index_to_sequences(flat_families["B_qc"]),
         "P_align": index_to_sequences(flat_families["P_align"]),
@@ -408,12 +479,19 @@ def generate_dev_and_reserved_row_pools(
         "P_ft_96": index_to_sequences(p_ft_96_ids),
         "P_ft_512": index_to_sequences(p_ft_512_ids),
         "D_eval_dev": index_to_sequences(flat_families["D_eval_dev"]),
+        "u_train_primary_cal_only_by_prefix": u_train_by_prefix,
         "u_train_by_prefix": u_train_by_prefix,
-        "reserved_total_rows": UNIVERSE_SIZE - int(u_train_all.shape[0]),
-        "u_train_total_rows": int(u_train_all.shape[0]),
-        "sealed_reserved_sha256": hashlib.sha256(
-            flat_families["_sealed_reserved_ids_only"].tobytes()
+        "u_train_post_escrow_by_prefix": u_train_post_escrow_by_prefix,
+        "escrow_candidate_reserve_ids": escrow_reserve_matrix,
+        "escrow_untouched_cal_counts_by_prefix": untouched_counts_by_prefix,
+        "escrow_candidate_reserve_per_prefix": 4096,
+        "escrow_candidate_reserve_total_rows": 12288,
+        "escrow_candidate_reserve_sha256": hashlib.sha256(
+            escrow_reserve_matrix.tobytes()
         ).hexdigest(),
+        "reserved_total_rows": UNIVERSE_SIZE - u_post_total,
+        "u_train_primary_cal_total_rows": int(u_train_all.shape[0]),
+        "u_train_post_escrow_total_rows": u_post_total,
     }
 
 
@@ -478,10 +556,13 @@ def train_and_qualify_subject(
     save_path: Path,
     device: str = "cuda",
     batch_size: int = 128,
+    seed_override: int | None = None,
+    attempt_index: int = 0,
 ) -> dict[str, Any]:
     """Train one subject from scratch via AdamW, save bare `state_dict`, and QC."""
     t0 = time.perf_counter()
-    seed = int(subj["lineage_seed"])
+    nominal_seed = int(subj["lineage_seed"])
+    seed = nominal_seed if seed_override is None else int(seed_override)
     recipe = (
         int(subj["recipe"][0]),
         int(subj["recipe"][1]),
@@ -542,6 +623,7 @@ def train_and_qualify_subject(
                 w_loss = F.cross_entropy(model(static_x), static_y)
                 w_loss.backward()
                 opt_warm.step()
+                del w_loss
         torch.cuda.current_stream().wait_stream(s_warm)
         del opt_warm
 
@@ -633,7 +715,9 @@ def train_and_qualify_subject(
         "weight_decay": wd,
         "epochs": epochs,
         "batch_size": batch_size,
-        "lineage_seed": seed,
+        "lineage_seed": nominal_seed,
+        "trained_seed": seed,
+        "attempt_index": attempt_index,
         "param_count": param_count,
         "train_wall_sec": train_wall_sec,
         "checkpoint_sha256": ckpt_sha256,
@@ -722,11 +806,35 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
                     make_subj("M13", "train_cal", arch, r_t, n_i, s_use)
                 )
 
+    def balanced_nuisance_cells(
+        cnt: int,
+        pair_ctr: dict[str, int],
+        triple_ctr: dict[str, int],
+        arch_key: str,
+    ) -> list[int]:
+        if cnt == 4:
+            return [0, 1, 2, 3]
+        if cnt == 2:
+            p_v = pair_ctr.get(arch_key, 0)
+            pair_ctr[arch_key] = p_v + 1
+            return [0, 3] if (p_v % 2 == 0) else [1, 2]
+        if cnt == 3:
+            t_v = triple_ctr.get(arch_key, 0)
+            triple_ctr[arch_key] = t_v + 1
+            omit = 3 - (t_v % 4)
+            return [idx for idx in range(4) if idx != omit]
+        if cnt == 6:
+            return [0, 3, 1, 2, 0, 3]
+        raise ValueError(f"Unsupported recipe multiplicity: {cnt}")
+
     # 1b. dev_val M-13: all 8 seen triples * 2 lineages + 2 dev_withheld * 2 lineages
-    #     = 20/arch * 3 archs = 60 subjects
+    #     = 20/arch * 3 archs = 60 subjects (balanced 5/5/5/5 nuisance cells/arch!)
+    m13_dv_p: dict[str, int] = {}
+    m13_dv_t: dict[str, int] = {}
     seed_m13_dv = 20000
     for r_t in TRAIN_CAL_TRIPLES + DEV_WITHHELD_TRIPLES:
         for arch in ARCH_IDS:
+            n_cells = balanced_nuisance_cells(2, m13_dv_p, m13_dv_t, arch)
             for l_i in range(2):
                 subjects_m13.append(
                     make_subj(
@@ -734,7 +842,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
                         "dev_val",
                         arch,
                         r_t,
-                        (seed_m13_dv + l_i) % 4,
+                        n_cells[l_i],
                         seed_m13_dv,
                     )
                 )
@@ -744,22 +852,30 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
     #     - 4 zero-shot neighbor seen sources {(2,1,1),(3,1,2),(3,2,1),(1,2,2)} * 3
     #     - 4 remaining seen triples {(1,1,1),(2,1,2),(1,2,1),(2,2,2)} * 2
     #     - 2 confirmatory zero-shot triples {(3,2,2),(3,1,1)} * 4 (exact 2x2)
-    #     = (12 + 8 + 8) = 28/arch * 3 archs = 84 subjects
+    #     = (12 + 8 + 8) = 28/arch * 3 archs = 84 subjects (balanced 7/7/7/7/arch!)
     zs_neighbor_seen = ((2, 1, 1), (3, 1, 2), (3, 2, 1), (1, 2, 2))
     other_seen = ((1, 1, 1), (2, 1, 2), (1, 2, 1), (2, 2, 2))
+    m13_sl_p: dict[str, int] = {}
+    m13_sl_t: dict[str, int] = {}
     seed_m13_sl = 30000
     for r_t in zs_neighbor_seen:
         for arch in ARCH_IDS:
+            n_cells = balanced_nuisance_cells(3, m13_sl_p, m13_sl_t, arch)
             for l_i in range(3):
                 subjects_m13.append(
-                    make_subj("M13", "sealed_test", arch, r_t, l_i % 4, seed_m13_sl)
+                    make_subj(
+                        "M13", "sealed_test", arch, r_t, n_cells[l_i], seed_m13_sl
+                    )
                 )
                 seed_m13_sl += 1
     for r_t in other_seen:
         for arch in ARCH_IDS:
+            n_cells = balanced_nuisance_cells(2, m13_sl_p, m13_sl_t, arch)
             for l_i in range(2):
                 subjects_m13.append(
-                    make_subj("M13", "sealed_test", arch, r_t, l_i % 4, seed_m13_sl)
+                    make_subj(
+                        "M13", "sealed_test", arch, r_t, n_cells[l_i], seed_m13_sl
+                    )
                 )
                 seed_m13_sl += 1
     for r_t in SEALED_ZEROSHOT_TRIPLES:
@@ -818,13 +934,18 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
         ((0, 2, 1), 2),
         ((0, 1, 1), 2),  # Dev-withheld (B1, C1)
     )
-    assert sum(cnt for _r, cnt in m2_dev_counts) == 28  # 28 * 2 = 56
+    assert sum(cnt for _r, cnt in m2_dev_counts) == 28  # 28 * 2 = 56 (7/7/7/7/arch)
+    m2_dv_p: dict[str, int] = {}
+    m2_dv_t: dict[str, int] = {}
     seed_m2_dv = 21000
     for r_t, cnt in m2_dev_counts:
         for arch in EXP2_ARCH_IDS:
+            n_cells = balanced_nuisance_cells(cnt, m2_dv_p, m2_dv_t, arch)
             for l_i in range(cnt):
                 subjects_m2.append(
-                    make_subj("M2", "dev_val", arch, r_t, l_i % 4, seed_m2_dv)
+                    make_subj(
+                        "M2", "dev_val", arch, r_t, n_cells[l_i], seed_m2_dv
+                    )
                 )
                 seed_m2_dv += 1
 
@@ -843,13 +964,18 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
         ((0, 2, 1), 2),
         ((0, 2, 2), 4),  # Confirmatory zero-shot (B2, C2) * 4 (exact 2x2)
     )
-    assert sum(cnt for _r, cnt in m2_sealed_counts) == 39  # 39 * 2 = 78
+    assert sum(cnt for _r, cnt in m2_sealed_counts) == 39  # 39 * 2 = 78 (20/19 opt)
+    m2_sl_p: dict[str, int] = {}
+    m2_sl_t: dict[str, int] = {}
     seed_m2_sl = 31000
     for r_t, cnt in m2_sealed_counts:
         for arch in EXP2_ARCH_IDS:
+            n_cells = balanced_nuisance_cells(cnt, m2_sl_p, m2_sl_t, arch)
             for l_i in range(cnt):
                 subjects_m2.append(
-                    make_subj("M2", "sealed_test", arch, r_t, l_i % 4, seed_m2_sl)
+                    make_subj(
+                        "M2", "sealed_test", arch, r_t, n_cells[l_i], seed_m2_sl
+                    )
                 )
                 seed_m2_sl += 1
 
@@ -858,6 +984,53 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
     assert len(all_subjects) == 502
     assert len({s["lineage_seed"] for s in all_subjects}) == 502
     assert len({s["subject_id"] for s in all_subjects}) == 502
+
+    # Assert exact nuisance balance across every (manifest, split, arch) cell!
+    nuisance_balance_summary: dict[str, dict[str, Any]] = {}
+    for m_name, s_list, a_list in (
+        ("M13", subjects_m13, ARCH_IDS),
+        ("M2", subjects_m2, EXP2_ARCH_IDS),
+    ):
+        for sp_k in ("train_cal", "dev_val", "sealed_test"):
+            for a_k in a_list:
+                sub_cell = [
+                    s
+                    for s in s_list
+                    if s["split"] == sp_k and s["arch_id"] == a_k
+                ]
+                n_tot = len(sub_cell)
+                n_low_wd = sum(
+                    1 for s in sub_cell if s["weight_decay"] < 1e-3
+                )
+                n_120_ep = sum(1 for s in sub_cell if s["epochs"] == 120)
+                # Every even cell is exact 50/50; odd 39 cell is exact 20/19!
+                assert abs(2 * n_low_wd - n_tot) <= 1, (
+                    m_name,
+                    sp_k,
+                    a_k,
+                    n_low_wd,
+                    n_tot,
+                )
+                assert abs(2 * n_120_ep - n_tot) <= 1, (
+                    m_name,
+                    sp_k,
+                    a_k,
+                    n_120_ep,
+                    n_tot,
+                )
+                nuisance_balance_summary[f"{m_name}_{sp_k}_{a_k}"] = {
+                    "total": n_tot,
+                    "low_wd_count": n_low_wd,
+                    "high_wd_count": n_tot - n_low_wd,
+                    "epochs_120_count": n_120_ep,
+                    "epochs_150_count": n_tot - n_120_ep,
+                    "tag_counts": {
+                        nt: sum(
+                            1 for s in sub_cell if s["nuisance_tag"] == nt
+                        )
+                        for nt in ("n00", "n01", "n10", "n11")
+                    },
+                }
 
     # ------------------------------------------------------------------
     # 3. Exact Exp #1 Episode Enumeration (Dev & Sealed, Seen & Withheld)
@@ -1332,6 +1505,10 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
         "dev_val": [],
         "sealed_test": [],
     }
+    exp3_unique_source_twin_pairs: dict[str, list[dict[str, Any]]] = {
+        "dev_val": [],
+        "sealed_test": [],
+    }
     for sp_name, wh_set, str_wh, str_sn in (
         (
             "dev_val",
@@ -1348,13 +1525,32 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
     ):
         for src_arch in ARCH_IDS:
             src_pool = index_split_m13(sp_name, src_arch)
+            for r_tup, s_ids in sorted(src_pool.items()):
+                stratum_lbl = str_wh if r_tup in wh_set else str_sn
+                for p_idx in range(len(s_ids) // 2):
+                    exp3_unique_source_twin_pairs[sp_name].append(
+                        {
+                            "source_twin_cluster_id": (
+                                f"srctwin_{sp_name}_{src_arch}_"
+                                f"r{r_tup[0]}{r_tup[1]}{r_tup[2]}_p{p_idx}"
+                            ),
+                            "stratum": stratum_lbl,
+                            "source_arch": src_arch,
+                            "recipe": list(r_tup),
+                            "source_1_id": s_ids[2 * p_idx],
+                            "source_2_id": s_ids[2 * p_idx + 1],
+                            "target_archs": [
+                                a for a in ARCH_IDS if a != src_arch
+                            ],
+                        }
+                    )
             for tgt_arch in ARCH_IDS:
                 if src_arch == tgt_arch:
                     continue
                 tgt_pool = index_split_m13(sp_name, tgt_arch)
                 for r_tup, s_ids in sorted(src_pool.items()):
                     stratum_lbl = str_wh if r_tup in wh_set else str_sn
-                    # Disjoint non-overlapping twin pairs {(s_0, s_1), (s_2, s_3)}
+                    # Directed evaluations (cluster by source_twin_cluster_id!)
                     for p_idx in range(len(s_ids) // 2):
                         s1_id = s_ids[2 * p_idx]
                         s2_id = s_ids[2 * p_idx + 1]
@@ -1362,6 +1558,10 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
                             {
                                 "twin_pair_id": (
                                     f"twin_{sp_name}_{src_arch}_to_{tgt_arch}_"
+                                    f"r{r_tup[0]}{r_tup[1]}{r_tup[2]}_p{p_idx}"
+                                ),
+                                "source_twin_cluster_id": (
+                                    f"srctwin_{sp_name}_{src_arch}_"
                                     f"r{r_tup[0]}{r_tup[1]}{r_tup[2]}_p{p_idx}"
                                 ),
                                 "stratum": stratum_lbl,
@@ -1393,7 +1593,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
                         )
 
     return {
-        "schema_version": "zoo1_phase1_manifest_v1",
+        "schema_version": "zoo1_phase1_manifest_v2_balanced_escrow",
         "total_subjects": len(all_subjects),
         "counts": {
             "M13_total": len(subjects_m13),
@@ -1405,6 +1605,7 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
             "M2_dev_val": 56,
             "M2_sealed_test": 78,
         },
+        "nuisance_balance_summary": nuisance_balance_summary,
         "sentinel_subjects": [
             {**s, "recipe": list(s["recipe"])} for s in SENTINEL_SUBJECTS
         ],
@@ -1415,13 +1616,20 @@ def build_and_verify_zoo1_manifest() -> dict[str, Any]:
         "exp3_translation_counts": {
             "dev_val_total": len(exp3_episodes["dev_val"]),
             "sealed_test_total": len(exp3_episodes["sealed_test"]),
-            "dev_val_disjoint_twin_pairs": len(
+            "dev_val_unique_source_twin_clusters": len(
+                exp3_unique_source_twin_pairs["dev_val"]
+            ),
+            "sealed_test_unique_source_twin_clusters": len(
+                exp3_unique_source_twin_pairs["sealed_test"]
+            ),
+            "dev_val_directed_twin_evals": len(
                 exp3_disjoint_twin_pairs["dev_val"]
             ),
-            "sealed_test_disjoint_twin_pairs": len(
+            "sealed_test_directed_twin_evals": len(
                 exp3_disjoint_twin_pairs["sealed_test"]
             ),
         },
+        "exp3_unique_source_twin_pairs": exp3_unique_source_twin_pairs,
         "exp3_disjoint_twin_pairs": exp3_disjoint_twin_pairs,
         "exp3_episodes": exp3_episodes,
     }

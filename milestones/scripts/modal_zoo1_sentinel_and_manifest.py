@@ -386,9 +386,13 @@ def run_sentinel_and_manifest() -> dict[str, Any]:
         "zero_sealed_access": {
             "sealed_volume_mounted": False,
             "p_audit_sealed_materialized": False,
-            "sealed_reserved_ids_sha256": pools["sealed_reserved_sha256"],
+            "escrow_candidate_reserve_sha256": pools[
+                "escrow_candidate_reserve_sha256"
+            ],
             "reserved_total_rows": pools["reserved_total_rows"],
-            "u_train_total_rows": pools["u_train_total_rows"],
+            "u_train_post_escrow_total_rows": pools[
+                "u_train_post_escrow_total_rows"
+            ],
         },
         "manifest_sha256": manifest_sha256,
         "manifest_counts": manifest["counts"],

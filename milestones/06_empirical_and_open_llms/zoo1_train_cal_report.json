@@ -1,0 +1,269 @@
+{
+  "ok": true,
+  "ruff_passed": true,
+  "manifest_schema_version": "zoo1_phase1_manifest_v2_balanced_escrow",
+  "manifest_sha256": "25ee314f3bf2a05eb9b4ca59baa9008211fb9047e2f406a98a434d4acb7a0681",
+  "nuisance_balance_summary": {
+    "M13_train_cal_tiny_mlp": {
+      "total": 32,
+      "low_wd_count": 16,
+      "high_wd_count": 16,
+      "epochs_120_count": 16,
+      "epochs_150_count": 16,
+      "tag_counts": {
+        "n00": 8,
+        "n01": 8,
+        "n10": 8,
+        "n11": 8
+      }
+    },
+    "M13_train_cal_tiny_gru": {
+      "total": 32,
+      "low_wd_count": 16,
+      "high_wd_count": 16,
+      "epochs_120_count": 16,
+      "epochs_150_count": 16,
+      "tag_counts": {
+        "n00": 8,
+        "n01": 8,
+        "n10": 8,
+        "n11": 8
+      }
+    },
+    "M13_train_cal_tiny_transformer": {
+      "total": 32,
+      "low_wd_count": 16,
+      "high_wd_count": 16,
+      "epochs_120_count": 16,
+      "epochs_150_count": 16,
+      "tag_counts": {
+        "n00": 8,
+        "n01": 8,
+        "n10": 8,
+        "n11": 8
+      }
+    },
+    "M13_dev_val_tiny_mlp": {
+      "total": 20,
+      "low_wd_count": 10,
+      "high_wd_count": 10,
+      "epochs_120_count": 10,
+      "epochs_150_count": 10,
+      "tag_counts": {
+        "n00": 5,
+        "n01": 5,
+        "n10": 5,
+        "n11": 5
+      }
+    },
+    "M13_dev_val_tiny_gru": {
+      "total": 20,
+      "low_wd_count": 10,
+      "high_wd_count": 10,
+      "epochs_120_count": 10,
+      "epochs_150_count": 10,
+      "tag_counts": {
+        "n00": 5,
+        "n01": 5,
+        "n10": 5,
+        "n11": 5
+      }
+    },
+    "M13_dev_val_tiny_transformer": {
+      "total": 20,
+      "low_wd_count": 10,
+      "high_wd_count": 10,
+      "epochs_120_count": 10,
+      "epochs_150_count": 10,
+      "tag_counts": {
+        "n00": 5,
+        "n01": 5,
+        "n10": 5,
+        "n11": 5
+      }
+    },
+    "M13_sealed_test_tiny_mlp": {
+      "total": 28,
+      "low_wd_count": 14,
+      "high_wd_count": 14,
+      "epochs_120_count": 14,
+      "epochs_150_count": 14,
+      "tag_counts": {
+        "n00": 7,
+        "n01": 7,
+        "n10": 7,
+        "n11": 7
+      }
+    },
+    "M13_sealed_test_tiny_gru": {
+      "total": 28,
+      "low_wd_count": 14,
+      "high_wd_count": 14,
+      "epochs_120_count": 14,
+      "epochs_150_count": 14,
+      "tag_counts": {
+        "n00": 7,
+        "n01": 7,
+        "n10": 7,
+        "n11": 7
+      }
+    },
+    "M13_sealed_test_tiny_transformer": {
+      "total": 28,
+      "low_wd_count": 14,
+      "high_wd_count": 14,
+      "epochs_120_count": 14,
+      "epochs_150_count": 14,
+      "tag_counts": {
+        "n00": 7,
+        "n01": 7,
+        "n10": 7,
+        "n11": 7
+      }
+    },
+    "M2_train_cal_tiny_mlp": {
+      "total": 64,
+      "low_wd_count": 32,
+      "high_wd_count": 32,
+      "epochs_120_count": 32,
+      "epochs_150_count": 32,
+      "tag_counts": {
+        "n00": 16,
+        "n01": 16,
+        "n10": 16,
+        "n11": 16
+      }
+    },
+    "M2_train_cal_tiny_transformer": {
+      "total": 64,
+      "low_wd_count": 32,
+      "high_wd_count": 32,
+      "epochs_120_count": 32,
+      "epochs_150_count": 32,
+      "tag_counts": {
+        "n00": 16,
+        "n01": 16,
+        "n10": 16,
+        "n11": 16
+      }
+    },
+    "M2_dev_val_tiny_mlp": {
+      "total": 28,
+      "low_wd_count": 14,
+      "high_wd_count": 14,
+      "epochs_120_count": 14,
+      "epochs_150_count": 14,
+      "tag_counts": {
+        "n00": 7,
+        "n01": 7,
+        "n10": 7,
+        "n11": 7
+      }
+    },
+    "M2_dev_val_tiny_transformer": {
+      "total": 28,
+      "low_wd_count": 14,
+      "high_wd_count": 14,
+      "epochs_120_count": 14,
+      "epochs_150_count": 14,
+      "tag_counts": {
+        "n00": 7,
+        "n01": 7,
+        "n10": 7,
+        "n11": 7
+      }
+    },
+    "M2_sealed_test_tiny_mlp": {
+      "total": 39,
+      "low_wd_count": 20,
+      "high_wd_count": 19,
+      "epochs_120_count": 20,
+      "epochs_150_count": 19,
+      "tag_counts": {
+        "n00": 11,
+        "n01": 9,
+        "n10": 9,
+        "n11": 10
+      }
+    },
+    "M2_sealed_test_tiny_transformer": {
+      "total": 39,
+      "low_wd_count": 20,
+      "high_wd_count": 19,
+      "epochs_120_count": 20,
+      "epochs_150_count": 19,
+      "tag_counts": {
+        "n00": 11,
+        "n01": 9,
+        "n10": 9,
+        "n11": 10
+      }
+    }
+  },
+  "escrow_exclusion_pool": {
+    "sealed_volume_mounted": false,
+    "p_audit_sealed_materialized": false,
+    "untouched_primary_cal_counts_by_prefix": [
+      6415,
+      6248,
+      6313
+    ],
+    "escrow_candidate_reserve_per_prefix": 4096,
+    "escrow_candidate_reserve_total_rows": 12288,
+    "escrow_candidate_reserve_sha256": "3aedcd90ce2b4040c6dca0a16b13913367d321cea0a160cd8c8a31f65e672b34",
+    "u_train_post_escrow_total_rows": 742848,
+    "dev_volume_path": "/vol/zoo1_dev/banks_dev_v1.npz::escrow_candidate_reserve_ids"
+  },
+  "train_cal_generation": {
+    "total_train_cal_slots": 224,
+    "reused_sentinel_slots": 3,
+    "newly_trained_slots": 221,
+    "total_backup_retries": 2,
+    "dev_val_trained_yet": 0,
+    "sealed_test_trained_yet": 0,
+    "qualification_by_arch": {
+      "tiny_mlp": {
+        "slots": 96,
+        "first_attempt_qualified": 96,
+        "first_attempt_rate": 1.0,
+        "final_qualified": 96,
+        "final_rate": 1.0,
+        "backup_retries_used": 0,
+        "mean_overall_qc_acc": 0.99995,
+        "min_prefix_qc_acc": 0.99805
+      },
+      "tiny_gru": {
+        "slots": 32,
+        "first_attempt_qualified": 30,
+        "first_attempt_rate": 0.9375,
+        "final_qualified": 32,
+        "final_rate": 1.0,
+        "backup_retries_used": 2,
+        "mean_overall_qc_acc": 0.99658,
+        "min_prefix_qc_acc": 0.96094
+      },
+      "tiny_transformer": {
+        "slots": 96,
+        "first_attempt_qualified": 96,
+        "first_attempt_rate": 1.0,
+        "final_qualified": 96,
+        "final_rate": 1.0,
+        "backup_retries_used": 0,
+        "mean_overall_qc_acc": 0.99997,
+        "min_prefix_qc_acc": 0.99609
+      }
+    }
+  },
+  "metered_cost": {
+    "num_l4_shards": 8,
+    "sum_l4_worker_elapsed_sec": 1267.635,
+    "max_shard_wall_sec": 228.708,
+    "coordinator_cpu_elapsed_sec": 274.678,
+    "this_wave_listed_usd": 0.3384,
+    "this_wave_conservative_usd": 0.3666,
+    "prior_sentinel_and_astra_cpu_allowance_usd": 0.09,
+    "cumulative_generation_conservative_usd": 0.4566,
+    "projected_remaining_278_slots_conservative_usd": 0.4612,
+    "generation_subcap_usd": 3.0
+  }
+}
