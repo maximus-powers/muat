@@ -50,6 +50,14 @@ import modal
 
 REPO_ROOT = Path("/home/agent/projects/muat")
 HARD_C1E_CAP_USD = 2.50
+FULL_L4_CONTAINER_USD_PER_HR = 1.15
+MIN_COHORT_QUAL_RATE = 0.85
+PINNED_PREOPEN_MANIFEST_SHA256 = (
+    "9832dd22aa88a4884421d9912ec385d4d1ee362c592bffad6bbbaa19e6c069ad"
+)
+PINNED_PREOPEN_RESERVE_SHA256 = (
+    "b66a4c3ce7b2115bd65a2b2e3035351b8ddb22453676dc8404c54bf77a9462b9"
+)
 PINNED_ESCROW_SCHEMA = "muat-zoo1-c1e-evaluator-escrow-v1"
 PINNED_KEY_BINDING = "muat-zoo1-v4-evaluator-master"
 PINNED_EVALUATOR_SECRET_ENV = "MUAT_ZOO1_EVALUATOR_V4"
@@ -263,12 +271,38 @@ def _decrypt_and_verify_c1e_escrow(
         raise C1EGuardError("c1e_audit_row_ids must be 3072 unique IDs!")
     if not set(rids).issubset(reserve_id_set):
         raise C1EGuardError("c1e_audit_row_ids outside escrow reserve!")
+    import numpy as np
+
+    from model_zoo.dataset_generation.zoo1_c_tasks import c12_index_to_sequences
+
+    r_seqs = c12_index_to_sequences(np.asarray(rids, dtype=np.int64))
+    q_audit = (r_seqs[:, 0] + r_seqs[:, 1]) & 3
+    q_counts = [int((q_audit == b).sum()) for b in range(4)]
+    if q_counts != [768, 768, 768, 768]:
+        raise C1EGuardError(
+            f"c1e_audit_row_ids q_mod counts {q_counts} != [768, 768, 768, 768]!"
+        )
     return rids, {
         "commitment_sha256": expected_commitment_sha256,
         "envelope_aad_verified": True,
         "c1e_audit_rows": 3072,
+        "q_mod_stratum_counts_verified": q_counts,
         "private_nonce_and_row_ids_redacted": True,
     }
+
+
+def _assert_exact_checkpoint_file_bijection(
+    ckpt_root: Path,
+    expected_subjects: list[dict[str, Any]],
+) -> None:
+    expected_files = {f"{s['subject_id']}.pt" for s in expected_subjects}
+    actual_files = {p.name for p in ckpt_root.glob("*.pt")}
+    extra = sorted(actual_files - expected_files)
+    missing = sorted(expected_files - actual_files)
+    if extra or missing:
+        raise C1EGuardError(
+            f"Checkpoint directory bijection mismatch: extra={extra[:5]}, missing={missing[:5]}"
+        )
 
 
 def _assert_pure_aggregates(obj: Any, path: str = "root") -> None:
@@ -513,6 +547,7 @@ def build_c1e_manifest_and_cpu_smoke() -> dict[str, Any]:
         generate_c1e_row_pools,
         predict_c1e_arm_penc_probs,
         score_c1e_on_split,
+        select_single_complete_promoted_arm,
     )
     from model_zoo.dataset_generation.zoo1_c_compilers import (
         apply_gauge_equivariant_native_head_edit,
@@ -550,8 +585,66 @@ def build_c1e_manifest_and_cpu_smoke() -> dict[str, Any]:
 
     p05_low = c1e_target_probs(penc_seqs, 0.5, 0.5, 0.145, 0)
     p05_high = c1e_target_probs(penc_seqs, 0.5, 0.5, 0.375, 0)
-    pkt_low = conceal_and_permute_axes_packet(axes_sigs, axes_uv, p05_low, "smoke_lo")
-    pkt_high = conceal_and_permute_axes_packet(axes_sigs, axes_uv, p05_high, "smoke_hi")
+    pkt_low = conceal_and_permute_axes_packet(axes_sigs, axes_uv, p05_low, "blk_a")
+    pkt_high = conceal_and_permute_axes_packet(
+        axes_sigs[::-1], axes_uv[::-1], p05_high, "blk_b"
+    )
+    assert np.array_equal(pkt_low["axes_uv"], pkt_high["axes_uv"])
+
+    # Synthetic 4-branch unit test of `select_single_complete_promoted_arm`
+    arm_p = "exact_prob_pooled_blend_head_regime_e"
+    arm_q = "exact_prob_pooled_poly2_head_regime_e"
+    arm_bm = "exact_prob_pooled_blend_multilayer_factorized_regime_e"
+    arm_qm = "exact_prob_pooled_poly2_multilayer_factorized_regime_e"
+    iw_fine = {
+        k: {
+            "paired_gain_over_wing_midpoint_lcb_95_one_sided": 0.012,
+            "intra_wing_slope_lcb_95": 0.80,
+            "intra_wing_slope_ucb_95": 1.20,
+        }
+        for k in (arm_p, arm_q, arm_bm, arm_qm)
+    }
+    iw_coarse = {
+        k: {
+            "paired_gain_over_wing_midpoint_lcb_95_one_sided": -0.001,
+            "intra_wing_slope_lcb_95": 0.10,
+            "intra_wing_slope_ucb_95": 1.10,
+        }
+        for k in (arm_p, arm_q, arm_bm, arm_qm)
+    }
+    g_all_pass = {k: {"all_8_conditions_pass": True} for k in (arm_p, arm_q, arm_bm, arm_qm)}
+    t_tie = {
+        "primary_vs_same_packet_poly2_head_simplicity_d0p010": {"verdict": "TIE"},
+        "poly2_multilayer_vs_poly2_head_simplicity_d0p010": {"verdict": "TIE"},
+        "poly2_multilayer_vs_blend_multilayer_simplicity_d0p010": {"verdict": "TIE"},
+        "multilayer_factorized_vs_primary_simplicity_d0p010": {"verdict": "TIE"},
+    }
+    d_poly_h = select_single_complete_promoted_arm(g_all_pass, t_tie, iw_fine)
+    assert d_poly_h["promoted_complete_arm"] == arm_q
+    assert d_poly_h["earned_s1_resolution_scope"] == "FINE_WITHIN_WING_AND_CROSS_WING_EARNED"
+    d_coarse = select_single_complete_promoted_arm(g_all_pass, t_tie, iw_coarse)
+    assert (
+        d_coarse["earned_s1_resolution_scope"]
+        == "COARSE_BETWEEN_WING_ONLY_WITHIN_WING_INCONCLUSIVE"
+    )
+    d_poly_ml = select_single_complete_promoted_arm(
+        g_all_pass,
+        {
+            **t_tie,
+            "poly2_multilayer_vs_poly2_head_simplicity_d0p010": {"verdict": "SUPERIOR"},
+        },
+        iw_fine,
+    )
+    assert d_poly_ml["promoted_complete_arm"] == arm_qm
+    d_prim_only = select_single_complete_promoted_arm(
+        {**g_all_pass, arm_q: {"all_8_conditions_pass": False}},
+        {
+            **t_tie,
+            "primary_vs_same_packet_poly2_head_simplicity_d0p010": {"verdict": "SUPERIOR"},
+        },
+        iw_fine,
+    )
+    assert d_prim_only["promoted_complete_arm"] == arm_p
 
     # (a) Non-interference of undisclosed 160 rows on all diag32-pooled arms
     p05_corrupt = p05_low.copy()
@@ -788,8 +881,13 @@ def build_c1e_manifest_and_cpu_smoke() -> dict[str, Any]:
         sealed_floors["disclosed_wing_midpoint_intra_wing_pair_delta_mae_floor"] > 0.025
     )
 
-    # (f) Public synthetic end-to-end `score_c1e_on_split` dry-run across all 14 arms!
-    synth_blks = {"c1e_dev_val_c_mlp_30k_blk00", "c1e_dev_val_c_tf_30k_blk00"}
+    # (f) Public synthetic end-to-end `score_c1e_on_split` dry-run across all 16 arms!
+    synth_blks = {
+        "c1e_dev_val_c_mlp_30k_blk00",
+        "c1e_dev_val_c_mlp_30k_blk01",
+        "c1e_dev_val_c_tf_30k_blk00",
+        "c1e_dev_val_c_tf_30k_blk01",
+    }
     synth_man = {
         **manifest,
         "subjects": [
@@ -866,7 +964,7 @@ def build_c1e_manifest_and_cpu_smoke() -> dict[str, Any]:
         )
         _assert_pure_aggregates(synth_eval)
         assert set(synth_eval["arms"].keys()) == set(C1E_REGISTERED_ARMS)
-        assert synth_eval["n_same_sign_counterfactual_pairs"] == 4
+        assert synth_eval["n_same_sign_counterfactual_pairs"] == 8
 
     return {
         "manifest": manifest,
@@ -898,13 +996,141 @@ def build_c1e_manifest_and_cpu_smoke() -> dict[str, Any]:
                 gauge_equiv_diff, 8
             ),
             "public_synthetic_scorer_dry_run": {
-                "executed_all_15_arms": True,
+                "executed_all_16_arms": True,
                 "n_blocks": synth_eval["n_independent_cluster_blocks"],
                 "n_episodes": synth_eval["n_source_episodes"],
                 "n_same_sign_cf_pairs": synth_eval["n_same_sign_counterfactual_pairs"],
+                "canonical_axes_order_zero_block_tier_bits": True,
+                "simplicity_4branch_unit_checks_passed": True,
                 "pure_aggregates_verified": True,
             },
         },
+    }
+
+
+@app.function(gpu="L4", cpu=2.0, memory=4096, timeout=300)
+def verify_c1e_gpu_mini_fixture_smoke() -> dict[str, Any]:
+    """Execute BOTH `score_c1e_on_split` and `run_c1e_dev_paradigm_ablations` on CUDA L4."""
+    import sys
+
+    sys.path.insert(0, "/repo")
+    import torch
+
+    from model_zoo.dataset_generation.zoo1_c1e_continuous_exact import (
+        C1E_REGISTERED_ARMS,
+        build_c1e_manifest,
+        c1e_target_probs,
+        generate_c1e_row_pools,
+        run_c1e_dev_paradigm_ablations,
+        score_c1e_on_split,
+    )
+    from model_zoo.dataset_generation.zoo1_c_tasks import (
+        c12_index_to_sequences,
+        train_c_subject,
+    )
+
+    pools = generate_c1e_row_pools()
+    manifest = build_c1e_manifest()
+    keep_blks = {
+        "c1e_train_cal_c_mlp_30k_blk00",
+        "c1e_train_cal_c_tf_30k_blk00",
+        "c1e_dev_val_c_mlp_30k_blk00",
+        "c1e_dev_val_c_mlp_30k_blk01",
+        "c1e_dev_val_c_tf_30k_blk00",
+        "c1e_dev_val_c_tf_30k_blk01",
+    }
+    mini_man = {
+        **manifest,
+        "independent_blocks": [
+            b
+            for b in manifest["independent_blocks"]
+            if b["cluster_block_id"] in keep_blks or b["split"] == "sealed_test"
+        ],
+        "subjects": [
+            s for s in manifest["subjects"] if s["cluster_block_id"] in keep_blks
+        ],
+    }
+    tr_t = (
+        torch.from_numpy(c12_index_to_sequences(pools["U_train_c1e_ids"][::96]))
+        .long()
+        .to("cuda")
+    )
+    qc_t = (
+        torch.from_numpy(c12_index_to_sequences(pools["X_qc_c1e_ids"][::16]))
+        .long()
+        .to("cuda")
+    )
+    with tempfile.TemporaryDirectory() as td:
+        tp = Path(td)
+        mc: dict[str, bytes] = {}
+        for sp in mini_man["subjects"]:
+            bk = _expected_c1e_binding(sp, pools["pool_digests"])
+            of = tp / f"{sp['subject_id']}.pt"
+            if bk in mc:
+                of.write_bytes(mc[bk])
+                continue
+            ptr = torch.from_numpy(
+                c1e_target_probs(
+                    tr_t.cpu().numpy(),
+                    sp["u"],
+                    sp["v"],
+                    sp["world_strength"],
+                    sp["sib_id"],
+                )
+            ).to("cuda")
+            pqc = torch.from_numpy(
+                c1e_target_probs(
+                    qc_t.cpu().numpy(),
+                    sp["u"],
+                    sp["v"],
+                    sp["world_strength"],
+                    sp["sib_id"],
+                )
+            ).to("cuda")
+            m_s, _ = train_c_subject(
+                sp["arch_id"],
+                tr_t,
+                ptr,
+                qc_t,
+                pqc,
+                lineage_seed=int(sp["lineage_seed"]),
+                epochs=1,
+                batch_size=256,
+            )
+            torch.save(
+                {
+                    "state_dict": {
+                        k: v.detach().cpu() for k, v in m_s.state_dict().items()
+                    },
+                    "binding_digest": bk,
+                    "qualified": True,
+                    "qc_js": 0.01,
+                },
+                of,
+            )
+            if float(sp["u"]) * float(sp["v"]) == 0.0:
+                mc[bk] = of.read_bytes()
+
+        sc_gpu = score_c1e_on_split(
+            "dev_val",
+            mini_man,
+            tp,
+            pools,
+            c12_index_to_sequences(pools["D_eval_dev_c1e_ids"][::6]),
+            device="cuda",
+            direct_steps=2,
+        )
+        _assert_pure_aggregates(sc_gpu)
+        assert set(sc_gpu["arms"].keys()) == set(C1E_REGISTERED_ARMS)
+        ab_gpu = run_c1e_dev_paradigm_ablations(
+            mini_man, tp, pools, device="cuda"
+        )
+        assert set(ab_gpu["architectures"].keys()) == {"c_mlp_30k", "c_tf_30k"}
+
+    return {
+        "cuda_l4_mini_fixture_scorer_16_arms_ok": True,
+        "cuda_l4_mini_fixture_paradigm_ablations_ok": True,
+        "ablation_evaluation_scope": ab_gpu["evaluation_scope"],
     }
 
 
@@ -1124,6 +1350,7 @@ def evaluate_c1e_dev_and_paradigm_ablations() -> dict[str, Any]:
     dev_cal_subs = [
         s for s in manifest["subjects"] if s["split"] in ("train_cal", "dev_val")
     ]
+    _assert_exact_checkpoint_file_bijection(ckpt_root, dev_cal_subs)
     dmap = {}
     for s in dev_cal_subs:
         p = ckpt_root / f"{s['subject_id']}.pt"
@@ -1259,7 +1486,11 @@ def run_c1e_surrogate_dummy_preflight(
     from model_zoo.dataset_generation.zoo1_c_tasks import c12_index_to_sequences
 
     pools = generate_c1e_row_pools()
-    res_ids = pools["escrow_candidate_reserve_c1e_ids"][:3072].tolist()
+    res_arr = pools["escrow_candidate_reserve_c1e_ids"]
+    # Draw 768 distinct rows per q_mod bucket (32,768 = 4 x 8,192 buckets)
+    res_ids = []
+    for b_i in range(4):
+        res_ids.extend(res_arr[b_i * 8192 : b_i * 8192 + 768].tolist())
     op_bytes = json.dumps({"c1e_audit_row_ids": res_ids}).encode("utf-8")
     comm = _sha256_bytes(op_bytes)
     aad_s = (
@@ -1322,6 +1553,40 @@ def run_c1e_surrogate_dummy_preflight(
     assert rejected_tampers == 5
 
     manifest, _, _, _ = _verify_c1e_pre_claim_public_pins(**base_kw)
+    # Also verify unstratified 3,072 draw (`[3072, 0, 0, 0]`) is rejected by `_decrypt_and_verify_c1e_escrow`!
+    bad_unstrat_op = json.dumps(
+        {"c1e_audit_row_ids": res_arr[:3072].tolist()}
+    ).encode("utf-8")
+    bad_unstrat_comm = _sha256_bytes(bad_unstrat_op)
+    bad_unstrat_ct = AESGCM(fake_64[32:]).encrypt(
+        iv, bad_unstrat_op, aad_s.encode("ascii")
+    )
+    bad_env_p = Path("/tmp/c1e_bad_unstrat_escrow.json")
+    bad_env_p.write_text(
+        json.dumps(
+            {
+                "key_binding": PINNED_KEY_BINDING,
+                "iv_hex": iv.hex(),
+                "aad_base64": base64.b64encode(aad_s.encode("ascii")).decode("ascii"),
+                "ciphertext_and_tag_base64": base64.b64encode(bad_unstrat_ct).decode(
+                    "ascii"
+                ),
+            }
+        ),
+        encoding="utf-8",
+    )
+    try:
+        _decrypt_and_verify_c1e_escrow(
+            bad_env_p,
+            set(res_arr.tolist()),
+            bad_unstrat_comm,
+            aad_s,
+            env=fake_env,
+        )
+        raise RuntimeError("Unstratified 3,072 draw unexpectedly accepted!")
+    except C1EGuardError:
+        pass
+
     rids_dec, _ = _decrypt_and_verify_c1e_escrow(
         env_p,
         set(pools["escrow_candidate_reserve_c1e_ids"].tolist()),
@@ -1399,6 +1664,7 @@ def execute_private_oneshot_c1e_audit(
     c1e_sealed_vol.reload()
     ckpt_root = Path("/vol/c1e_sealed/checkpoints")
     sealed_subs = [s for s in manifest["subjects"] if s["split"] == "sealed_test"]
+    _assert_exact_checkpoint_file_bijection(ckpt_root, sealed_subs)
     dmap = {}
     for s in sealed_subs:
         p = ckpt_root / f"{s['subject_id']}.pt"
@@ -1491,25 +1757,46 @@ def main(
 
     if mode == "build-manifest-and-smoke":
         res = build_c1e_manifest_and_cpu_smoke.remote()
+        gpu_mini = verify_c1e_gpu_mini_fixture_smoke.remote()
+        smoke_full = {**res["smoke"], "cuda_l4_mini_fixture_smoke": gpu_mini}
         man_path.write_text(
             json.dumps(res["manifest"], indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
         smoke_path.write_text(
-            json.dumps(res["smoke"], indent=2, sort_keys=True) + "\n",
+            json.dumps(smoke_full, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
-        print(json.dumps(res["smoke"], indent=2, sort_keys=True))
+        print(json.dumps(smoke_full, indent=2, sort_keys=True))
         return
 
     if mode == "run-dev-only":
         if not confirm_astra_c1e_manifest_cosigned:
             raise C1EGuardError("Missing --confirm-astra-c1e-manifest-cosigned")
-        bill_pre = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.60)
-        if not bill_pre["within_cap"]:
-            raise C1EGuardError(f"Billing cap exceeded before dev: {bill_pre}")
-
         manifest = json.loads(man_path.read_text(encoding="utf-8"))
+        man_body_recomp = _sha256_bytes(
+            json.dumps(
+                {k: v for k, v in manifest.items() if k != "manifest_sha256"},
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=True,
+            ).encode("ascii")
+        )
+        if (
+            manifest.get("manifest_sha256") != PINNED_PREOPEN_MANIFEST_SHA256
+            or man_body_recomp != PINNED_PREOPEN_MANIFEST_SHA256
+        ):
+            raise C1EGuardError("Canonical manifest_sha256 mismatch before dev!")
+        if (
+            manifest.get("pool_digests", {}).get("escrow_candidate_reserve_c1e_sha256")
+            != PINNED_PREOPEN_RESERVE_SHA256
+        ):
+            raise C1EGuardError("Local reserve_sha256 != PINNED_PREOPEN_RESERVE_SHA256!")
+
+        bill_pre = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.20)
+        if not bill_pre["within_cap"]:
+            raise C1EGuardError(f"Billing cap exceeded before sentinel: {bill_pre}")
+
         dev_cal_subs = [
             s
             for s in manifest["subjects"]
@@ -1525,29 +1812,111 @@ def main(
         sent_shards = _partition_whole_blocks(sent_subs, 2)
         sent_res = list(train_c1e_dev_or_cal_shard.map(sent_shards))
         sent_wall = round(time.perf_counter() - t_s0, 3)
-        sent_gpu_sum = sum(float(r["gpu_elapsed_sec"]) for r in sent_res)
-        # L4 ~$0.80/hr = $0.0002222/s; 364 total unique models vs 26 sentinel models (~14x)
-        est_full_gpu_usd = round((sent_gpu_sum * 14.0 + 300.0) * (0.80 / 3600.0), 4)
-        sentinel_receipt = {
-            "sentinel_blocks": sorted(sent_ids),
-            "sentinel_wall_sec": sent_wall,
-            "sentinel_gpu_sum_sec": round(sent_gpu_sum, 3),
-            "sentinel_fresh_trained": sum(int(r["n_fresh_trained"]) for r in sent_res),
-            "projected_full_c1e_gpu_usd": est_full_gpu_usd,
-            "hard_c1e_cap_usd": HARD_C1E_CAP_USD,
-        }
-        if bill_pre["settled_c1e_usd"] + est_full_gpu_usd > HARD_C1E_CAP_USD:
+        sent_fresh = sum(int(r["n_fresh_trained"]) for r in sent_res)
+        sent_qual = sum(int(r["n_qualified_accumulated"]) for r in sent_res)
+        sent_tot = sum(int(r["n_total"]) for r in sent_res)
+        sent_qual_rate = round(sent_qual / float(max(sent_tot, 1)), 6)
+
+        cold_sent_local = out_dir / "zoo1_c1e_cold_sentinel_receipt.json"
+        if sent_fresh == 26:
+            sent_gpu_sum = sum(float(r["gpu_elapsed_sec"]) for r in sent_res)
+            # Full container rate ($1.15/hr = L4 + vCPU + RAM + margin); 364 / 26 = 14x + 360s eval/preflight
+            est_full_usd = round(
+                (sent_gpu_sum * 14.0 + 360.0) * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
+                4,
+            )
+            sentinel_receipt = {
+                "sentinel_blocks": sorted(sent_ids),
+                "sentinel_cold_timing": True,
+                "sentinel_wall_sec": sent_wall,
+                "sentinel_gpu_sum_sec": round(sent_gpu_sum, 3),
+                "sentinel_fresh_trained": sent_fresh,
+                "sentinel_qualified": sent_qual,
+                "sentinel_total_slots": sent_tot,
+                "sentinel_qual_rate": sent_qual_rate,
+                "full_container_rate_usd_per_hr": FULL_L4_CONTAINER_USD_PER_HR,
+                "projected_full_c1e_all_in_usd": est_full_usd,
+                "hard_c1e_cap_usd": HARD_C1E_CAP_USD,
+            }
+            cold_sent_local.write_text(
+                json.dumps(sentinel_receipt, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+        else:
+            if not cold_sent_local.exists():
+                raise C1EGuardError(
+                    f"Warm sentinel replay (fresh={sent_fresh} < 26) without persisted cold receipt!"
+                )
+            sentinel_receipt = json.loads(cold_sent_local.read_text(encoding="utf-8"))
+            est_full_usd = float(sentinel_receipt["projected_full_c1e_all_in_usd"])
+
+        if sent_qual_rate < MIN_COHORT_QUAL_RATE:
             dev_path.write_text(
-                json.dumps({"cost_stop_sentinel": sentinel_receipt}, indent=2) + "\n",
+                json.dumps({"qc_stop_sentinel": sentinel_receipt}, indent=2) + "\n",
                 encoding="utf-8",
             )
             raise C1EGuardError(
-                f"Projected C1-E spend exceeds ${HARD_C1E_CAP_USD}: {sentinel_receipt}"
+                f"Sentinel QC {sent_qual_rate:.4f} < {MIN_COHORT_QUAL_RATE}!"
             )
 
-        rem_shards = _partition_whole_blocks(rem_subs, 8)
+        # Fresh billing check after sentinel with stage reservation for 130 remaining dev/cal models (5x sentinel)
+        est_rem_dev_usd = round(
+            (float(sentinel_receipt["sentinel_gpu_sum_sec"]) * 5.0 + 90.0)
+            * (FULL_L4_CONTAINER_USD_PER_HR / 3600.0),
+            4,
+        )
+        bill_mid = query_provider_c1e_billing_summary(
+            in_flight_reservation_usd=max(0.25, est_rem_dev_usd)
+        )
+        if (
+            not bill_mid["within_cap"]
+            or bill_mid["settled_c1e_usd"] + est_full_usd > HARD_C1E_CAP_USD
+        ):
+            dev_path.write_text(
+                json.dumps(
+                    {"cost_stop_sentinel": sentinel_receipt, "billing": bill_mid},
+                    indent=2,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            raise C1EGuardError(
+                f"Projected C1-E spend exceeds ${HARD_C1E_CAP_USD}: {sentinel_receipt} / {bill_mid}"
+            )
+
+        headroom_usd = max(0.0, HARD_C1E_CAP_USD - bill_mid["settled_c1e_usd"])
+        n_rem_workers = min(6, max(1, int(headroom_usd / 0.25)))
+        rem_shards = _partition_whole_blocks(rem_subs, n_rem_workers)
         rem_res = list(train_c1e_dev_or_cal_shard.map(rem_shards))
         all_sh = sent_res + rem_res
+
+        all_recs = [rc for r in all_sh for rc in r["records"]]
+        cal_ids = {
+            s["subject_id"] for s in dev_cal_subs if s["split"] == "train_cal"
+        }
+        cal_recs = [rc for rc in all_recs if rc["subject_id"] in cal_ids]
+        dev_recs = [rc for rc in all_recs if rc["subject_id"] not in cal_ids]
+        cal_q_rate = sum(1 for rc in cal_recs if rc["qualified"]) / float(
+            len(cal_recs)
+        )
+        dev_q_rate = sum(1 for rc in dev_recs if rc["qualified"]) / float(
+            len(dev_recs)
+        )
+        failed_dev_cal_ids = sorted(
+            rc["subject_id"] for rc in all_recs if not rc["qualified"]
+        )
+        if cal_q_rate < MIN_COHORT_QUAL_RATE or dev_q_rate < MIN_COHORT_QUAL_RATE:
+            raise C1EGuardError(
+                f"Dev/Cal QC below {MIN_COHORT_QUAL_RATE}: cal={cal_q_rate:.4f}, dev={dev_q_rate:.4f}"
+            )
+
+        bill_before_eval = query_provider_c1e_billing_summary(
+            in_flight_reservation_usd=0.20
+        )
+        if not bill_before_eval["within_cap"]:
+            raise C1EGuardError(
+                f"Billing cap exceeded before dev evaluator: {bill_before_eval}"
+            )
 
         ev_out = evaluate_c1e_dev_and_paradigm_ablations.remote()
         bill_post = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.05)
@@ -1558,7 +1927,7 @@ def main(
             encoding="utf-8",
         )
         full_dev = {
-            "schema_version": "muat_zoo1_c1e_dev_results_v1",
+            "schema_version": "muat_zoo1_c1e_dev_results_v2",
             "sentinel_cost_screen": sentinel_receipt,
             "training_summary": {
                 "total_slots": sum(int(r["n_total"]) for r in all_sh),
@@ -1568,8 +1937,13 @@ def main(
                 "n_qualified_fresh_wave": sum(
                     int(r["n_qualified_fresh_wave"]) for r in all_sh
                 ),
+                "train_cal_qual_rate": round(cal_q_rate, 6),
+                "dev_val_qual_rate": round(dev_q_rate, 6),
+                "min_cohort_qual_gate": MIN_COHORT_QUAL_RATE,
+                "retained_failed_subject_ids": failed_dev_cal_ids,
                 "n_fresh_trained": sum(int(r["n_fresh_trained"]) for r in all_sh),
                 "n_cached_reused": sum(int(r["n_cached_reused"]) for r in all_sh),
+                "bounded_shard_workers_used": n_rem_workers,
             },
             "manifest_sha256": ev_out["manifest_sha256"],
             "dev_cal_180_checkpoints_agg_sha256": ev_out[
@@ -1652,6 +2026,10 @@ def main(
     if mode == "generate-sealed-only":
         if not confirm_astra_c1e_sealed_gen_approved:
             raise C1EGuardError("Missing --confirm-astra-c1e-sealed-gen-approved")
+        if man_sha != PINNED_PREOPEN_MANIFEST_SHA256:
+            raise C1EGuardError("man_sha != PINNED_PREOPEN_MANIFEST_SHA256")
+        if res_sha != PINNED_PREOPEN_RESERVE_SHA256:
+            raise C1EGuardError("res_sha != PINNED_PREOPEN_RESERVE_SHA256")
         bill = query_provider_c1e_billing_summary(in_flight_reservation_usd=0.65)
         if not bill["within_cap"]:
             raise C1EGuardError(f"Billing cap exceeded before sealed gen: {bill}")
@@ -1659,7 +2037,9 @@ def main(
         sealed_subs = [
             s for s in manifest["subjects"] if s["split"] == "sealed_test"
         ]
-        shards = _partition_whole_blocks(sealed_subs, 8)
+        headroom_s = max(0.0, HARD_C1E_CAP_USD - bill["settled_c1e_usd"])
+        n_s_workers = min(8, max(1, int(headroom_s / 0.20)))
+        shards = _partition_whole_blocks(sealed_subs, n_s_workers)
         sh_res = list(train_c1e_sealed_shard.map(shards))
         dmap: dict[str, str] = {}
         recs: list[dict[str, Any]] = []
@@ -1669,6 +2049,12 @@ def main(
         assert len(dmap) == 240
         n_eq = _assert_paired_boundary_source_digests_equal(sealed_subs, dmap)
         assert n_eq == 32
+        sealed_qual_tot = sum(int(r["n_qualified_accumulated"]) for r in sh_res)
+        sealed_qual_rate = round(sealed_qual_tot / 240.0, 6)
+        if sealed_qual_rate < MIN_COHORT_QUAL_RATE:
+            raise C1EGuardError(
+                f"Sealed QC {sealed_qual_rate:.4f} < {MIN_COHORT_QUAL_RATE}!"
+            )
 
         from model_zoo.dataset_generation.zoo1_c_tasks import sha256_canonical_json
 
@@ -1719,6 +2105,8 @@ def main(
         if not bill["within_cap"]:
             raise C1EGuardError(f"Billing cap exceeded before oneshot: {bill}")
         s_rec = json.loads(sckpt_path.read_text(encoding="utf-8"))
+        if float(s_rec["n_qualified_accumulated"]) / 240.0 < MIN_COHORT_QUAL_RATE:
+            raise C1EGuardError("Sealed cohort QC < 85%; oneshot blocked!")
         res_1s = execute_private_oneshot_c1e_audit.remote(
             freeze_commit_sha,
             commitment_sha256,

@@ -27,6 +27,11 @@
     "verified_empty_cross_gen_intersections": 168,
     "x_qc_rows": 2048
   },
+  "cuda_l4_mini_fixture_smoke": {
+    "ablation_evaluation_scope": "unseen_dev_val_subjects_AND_disjoint_unseen_eval_prompts_D_eval_dev_c1e (hyperdecoders fit strictly on disjoint U_train_c1e[::48] 512-row slice; 0 prompt overlap with D_eval_dev_c1e).",
+    "cuda_l4_mini_fixture_paradigm_ablations_ok": true,
+    "cuda_l4_mini_fixture_scorer_16_arms_ok": true
+  },
   "escrow_candidate_reserve_c1e_sha256": "b66a4c3ce7b2115bd65a2b2e3035351b8ddb22453676dc8404c54bf77a9462b9",
   "inferred_lambda_low_high": [
     0.145,
@@ -39,11 +44,13 @@
   "multilayer_zero_edit_max_diff": 0.0,
   "primary_same_sign_0p145_vs_0p375_joint_diff": 0.055773,
   "public_synthetic_scorer_dry_run": {
-    "executed_all_15_arms": true,
-    "n_blocks": 2,
-    "n_episodes": 8,
-    "n_same_sign_cf_pairs": 4,
-    "pure_aggregates_verified": true
+    "canonical_axes_order_zero_block_tier_bits": true,
+    "executed_all_16_arms": true,
+    "n_blocks": 4,
+    "n_episodes": 16,
+    "n_same_sign_cf_pairs": 8,
+    "pure_aggregates_verified": true,
+    "simplicity_4branch_unit_checks_passed": true
   },
   "ruff_clean": true,
   "schedule_certified_analytical_floors": {

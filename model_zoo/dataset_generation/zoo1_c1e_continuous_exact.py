@@ -607,13 +607,10 @@ def conceal_and_permute_axes_packet(
     axes_sigs: np.ndarray,
     axes_uv: np.ndarray,
     oneshot_exact_probs: np.ndarray,
-    block_salt: str,
+    _block_salt: str = "",
 ) -> dict[str, np.ndarray]:
-    """Hash-permute the 9 boundary slots and strip all metadata before method calls."""
-    seed_int = int.from_bytes(
-        hashlib.sha256(block_salt.encode("utf-8")).digest()[:8], "little"
-    )
-    perm = np.random.default_rng(seed_int).permutation(axes_sigs.shape[0])
+    """Canonically sort the 9 boundary slots by `(u, v)` (`0` block or tier bits!)."""
+    perm = np.lexsort((axes_uv[:, 1], axes_uv[:, 0]))
     return {
         "axes_sigs": np.ascontiguousarray(axes_sigs[perm]),
         "axes_uv": np.ascontiguousarray(axes_uv[perm]),
@@ -835,6 +832,7 @@ def predict_c1e_arm_penc_probs(
 
     if arm_name in (
         "exact_prob_pooled_poly2_head_regime_e",
+        "exact_prob_pooled_poly2_multilayer_factorized_regime_e",
         "same_packet_poly2_merged_lora_r4",
     ):
         pooled_05, grp, _ = infer_gap_pooled_conditional_simplex_05(
@@ -928,6 +926,7 @@ C1E_REGISTERED_ARMS: tuple[str, ...] = (
     "exact_prob_pooled_blend_head_regime_e",
     "exact_prob_pooled_poly2_head_regime_e",
     "exact_prob_pooled_blend_multilayer_factorized_regime_e",
+    "exact_prob_pooled_poly2_multilayer_factorized_regime_e",
     "same_packet_poly2_merged_lora_r4",
     "sign_only_weighted_median_opt_control",
     "sign_only_half_0p50_control",
@@ -941,6 +940,81 @@ C1E_REGISTERED_ARMS: tuple[str, ...] = (
     "matched_surface_blend_adamw_decoder_control",
     "privileged_oracle_192_popt_merged_lora_r4",
 )
+
+
+def select_single_complete_promoted_arm(
+    gates_by_arm: dict[str, dict[str, Any]],
+    tost_verdicts: dict[str, dict[str, Any]],
+    intra_wing_contrast_by_arm: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Deterministically pick ONE tested complete `{blend,poly2} x {head,multilayer}` arm."""
+    prim = "exact_prob_pooled_blend_head_regime_e"
+    poly_h = "exact_prob_pooled_poly2_head_regime_e"
+    blend_ml = "exact_prob_pooled_blend_multilayer_factorized_regime_e"
+    poly_ml = "exact_prob_pooled_poly2_multilayer_factorized_regime_e"
+
+    if not bool(gates_by_arm[prim]["all_8_conditions_pass"]):
+        return {
+            "promoted_complete_arm": "NONE_S1_NOT_EARNED",
+            "earned_s1_resolution_scope": "NONE_S1_NOT_EARNED",
+            "fine_within_wing_native_contrast_passed": False,
+        }
+
+    p_poly_h = bool(gates_by_arm[poly_h]["all_8_conditions_pass"])
+    p_blend_ml = bool(gates_by_arm[blend_ml]["all_8_conditions_pass"])
+    p_poly_ml = bool(gates_by_arm[poly_ml]["all_8_conditions_pass"])
+
+    v_prim_vs_poly_h = tost_verdicts[
+        "primary_vs_same_packet_poly2_head_simplicity_d0p010"
+    ]["verdict"]
+    v_poly_ml_vs_poly_h = tost_verdicts[
+        "poly2_multilayer_vs_poly2_head_simplicity_d0p010"
+    ]["verdict"]
+    v_poly_ml_vs_blend_ml = tost_verdicts[
+        "poly2_multilayer_vs_blend_multilayer_simplicity_d0p010"
+    ]["verdict"]
+    v_blend_ml_vs_prim = tost_verdicts[
+        "multilayer_factorized_vs_primary_simplicity_d0p010"
+    ]["verdict"]
+
+    poly_surface_ties_or_wins = p_poly_h and v_prim_vs_poly_h in ("TIE", "INFERIOR")
+    if poly_surface_ties_or_wins:
+        if (
+            p_poly_ml
+            and v_poly_ml_vs_poly_h == "SUPERIOR"
+            and (not p_blend_ml or v_poly_ml_vs_blend_ml in ("TIE", "SUPERIOR"))
+        ):
+            chosen = poly_ml
+        else:
+            chosen = poly_h
+    elif (
+        p_poly_ml
+        and v_poly_ml_vs_blend_ml in ("TIE", "SUPERIOR")
+        and p_blend_ml
+        and v_blend_ml_vs_prim == "SUPERIOR"
+    ):
+        chosen = poly_ml
+    elif p_blend_ml and v_blend_ml_vs_prim == "SUPERIOR":
+        chosen = blend_ml
+    else:
+        chosen = prim
+
+    iw = intra_wing_contrast_by_arm[chosen]
+    fine_ok = bool(
+        iw["paired_gain_over_wing_midpoint_lcb_95_one_sided"] > 0.0
+        and iw["intra_wing_slope_lcb_95"] > 0.35
+        and iw["intra_wing_slope_ucb_95"] <= 1.65
+    )
+    scope = (
+        "FINE_WITHIN_WING_AND_CROSS_WING_EARNED"
+        if fine_ok
+        else "COARSE_BETWEEN_WING_ONLY_WITHIN_WING_INCONCLUSIVE"
+    )
+    return {
+        "promoted_complete_arm": chosen,
+        "earned_s1_resolution_scope": scope,
+        "fine_within_wing_native_contrast_passed": fine_ok,
+    }
 
 
 def score_c1e_on_split(
@@ -1016,6 +1090,9 @@ def score_c1e_on_split(
             "cf_slope_ratio": [],
             "cf_signed_dlam_mae": [],
             "cf_blocks": [],
+            "intra_cf_delta_mae": [],
+            "intra_cf_slope_ratio": [],
+            "intra_cf_blocks": [],
             "corner_pairs": [],
             "flip_pairs": [],
         }
@@ -1030,6 +1107,11 @@ def score_c1e_on_split(
     lam_teacher_list: list[float] = []
     lam_blocks: list[str] = []
 
+    blk_regime_map = {
+        b["cluster_block_id"]: str(b["regime_tag"])
+        for b in manifest["independent_blocks"]
+        if b["split"] == split_name
+    }
     split_subs = [s for s in manifest["subjects"] if s["split"] == split_name]
     by_block: dict[str, list[dict[str, Any]]] = {}
     for s in split_subs:
@@ -1065,8 +1147,9 @@ def score_c1e_on_split(
             with torch.no_grad():
                 p_os = F.softmax(m_os(x_penc), dim=-1).cpu().numpy().astype(np.float32)
                 p_os_ev = F.softmax(m_os(x_eval), dim=-1).cpu().numpy()
+            # Common block-level salt `blk_id` -> identical boundary ordering across both tiers!
             c_pkt = conceal_and_permute_axes_packet(
-                axes_sigs_raw, axes_uv_raw, p_os, f"{blk_id}::{tier}"
+                axes_sigs_raw, axes_uv_raw, p_os, blk_id
             )
             concealed_packets[tier] = c_pkt
 
@@ -1369,9 +1452,9 @@ def score_c1e_on_split(
                             cal_dict,
                             disclosed_wing_midpoints=wing_mids,
                         )
-                        if (
-                            arm
-                            == "exact_prob_pooled_blend_multilayer_factorized_regime_e"
+                        if arm in (
+                            "exact_prob_pooled_blend_multilayer_factorized_regime_e",
+                            "exact_prob_pooled_poly2_multilayer_factorized_regime_e",
                         ):
                             em_c = apply_gauge_equivariant_multilayer_factorized_edit(
                                 mc, sc["arch_id"], x_penc, pt_c_surf
@@ -1468,6 +1551,10 @@ def score_c1e_on_split(
                     )
                 )
                 store[arm]["cf_blocks"].append(blk_id)
+                if "intra" in blk_regime_map[blk_id]:
+                    store[arm]["intra_cf_delta_mae"].append(float(abs(d_pred - d_true)))
+                    store[arm]["intra_cf_slope_ratio"].append(float(d_pred / d_true))
+                    store[arm]["intra_cf_blocks"].append(blk_id)
 
     arms_out: dict[str, Any] = {}
     for idx_a, arm in enumerate(C1E_REGISTERED_ARMS):
@@ -1523,6 +1610,12 @@ def score_c1e_on_split(
             "same_sign_counterfactual_amplitude": {
                 "same_sign_pair_delta_mae": cfd_ci,
                 "same_sign_pair_amplitude_slope_ratio": cfs_ci,
+                "intra_wing_only_pair_delta_mae": cluster_bootstrap_ci(
+                    st["intra_cf_delta_mae"], st["intra_cf_blocks"], seed=b_s + 11
+                ),
+                "intra_wing_only_amplitude_slope_ratio": cluster_bootstrap_ci(
+                    st["intra_cf_slope_ratio"], st["intra_cf_blocks"], seed=b_s + 12
+                ),
             },
         }
 
@@ -1547,6 +1640,7 @@ def score_c1e_on_split(
     prim_key = "exact_prob_pooled_blend_head_regime_e"
     poly_key = "exact_prob_pooled_poly2_head_regime_e"
     ml_key = "exact_prob_pooled_blend_multilayer_factorized_regime_e"
+    poly_ml_key = "exact_prob_pooled_poly2_multilayer_factorized_regime_e"
     ind_lora_key = "same_packet_poly2_merged_lora_r4"
     sopt_key = "sign_only_weighted_median_opt_control"
     psnap_key = "public_fit_and_dev_nearest_snap_control"
@@ -1589,11 +1683,20 @@ def score_c1e_on_split(
         "multilayer_factorized_vs_primary_simplicity_d0p010": _tost_corner(
             ml_key, prim_key, 0.010
         ),
+        "poly2_multilayer_vs_poly2_head_simplicity_d0p010": _tost_corner(
+            poly_ml_key, poly_key, 0.010
+        ),
+        "poly2_multilayer_vs_blend_multilayer_simplicity_d0p010": _tost_corner(
+            poly_ml_key, ml_key, 0.010
+        ),
         "same_packet_poly2_head_vs_axes_only_corner_d0p015": _tost_corner(
             poly_key, "axes_only", 0.015
         ),
         "multilayer_factorized_vs_axes_only_corner_d0p015": _tost_corner(
             ml_key, "axes_only", 0.015
+        ),
+        "poly2_multilayer_vs_axes_only_corner_d0p015": _tost_corner(
+            poly_ml_key, "axes_only", 0.015
         ),
         "independent_same_packet_poly2_lora_vs_axes_only_corner_d0p015": _tost_corner(
             ind_lora_key, "axes_only", 0.015
@@ -1690,34 +1793,41 @@ def score_c1e_on_split(
             ),
         }
 
-    prim_gates = _eval_8_conditions(prim_key)
-    poly_gates = _eval_8_conditions(poly_key)
-    ml_gates = _eval_8_conditions(ml_key)
+    def _intra_wing_native_contrast(cand_key: str) -> dict[str, Any]:
+        gains = [
+            w - c
+            for w, c in zip(
+                store[wmid_key]["intra_cf_delta_mae"],
+                store[cand_key]["intra_cf_delta_mae"],
+                strict=True,
+            )
+        ]
+        g_ci = cluster_bootstrap_ci(
+            gains, store[cand_key]["intra_cf_blocks"], seed=bootstrap_seed + 920
+        )
+        sl_ci = arms_out[cand_key]["same_sign_counterfactual_amplitude"][
+            "intra_wing_only_amplitude_slope_ratio"
+        ]
+        return {
+            "paired_gain_over_wing_midpoint_mean": g_ci["mean"],
+            "paired_gain_over_wing_midpoint_lcb_95_one_sided": g_ci[
+                "lcb_95_one_sided"
+            ],
+            "intra_wing_slope_mean": sl_ci["mean"],
+            "intra_wing_slope_lcb_95": sl_ci["lcb_95"],
+            "intra_wing_slope_ucb_95": sl_ci["ucb_95"],
+            "n_intra_wing_blocks": g_ci["n_clusters"],
+        }
 
-    earns_s1 = bool(prim_gates["all_8_conditions_pass"])
-    t_poly_vs_prim = tost_map["primary_vs_same_packet_poly2_head_simplicity_d0p010"][
-        "verdict"
-    ]
-    t_ml_vs_prim = tost_map["multilayer_factorized_vs_primary_simplicity_d0p010"][
-        "verdict"
-    ]
-
-    if not earns_s1:
-        promoted_surface = "NONE_S1_NOT_EARNED"
-        promoted_editor = "NONE_S1_NOT_EARNED"
-    else:
-        if poly_gates["all_8_conditions_pass"] and t_poly_vs_prim in (
-            "TIE",
-            "INFERIOR",
-        ):
-            promoted_surface = "pooled_poly2_wins_by_simplicity"
-        else:
-            promoted_surface = "pooled_prob_log_blend"
-
-        if ml_gates["all_8_conditions_pass"] and t_ml_vs_prim == "SUPERIOR":
-            promoted_editor = "multilayer_factorized_diag_skip_regime_e"
-        else:
-            promoted_editor = "head_only_regime_e_wins_by_simplicity"
+    gates_4 = {
+        prim_key: _eval_8_conditions(prim_key),
+        poly_key: _eval_8_conditions(poly_key),
+        ml_key: _eval_8_conditions(ml_key),
+        poly_ml_key: _eval_8_conditions(poly_ml_key),
+    }
+    intra_4 = {k: _intra_wing_native_contrast(k) for k in gates_4}
+    earns_s1 = bool(gates_4[prim_key]["all_8_conditions_pass"])
+    simp_dec = select_single_complete_promoted_arm(gates_4, tost_map, intra_4)
 
     lam_nom_arr = np.asarray(lam_nom_list, dtype=np.float64)
     lam_hat_arr = np.asarray(lam_hat_list, dtype=np.float64)
@@ -1775,14 +1885,13 @@ def score_c1e_on_split(
         "arms": arms_out,
         "paired_tost_verdicts": tost_map,
         "gate_evaluations": {
-            "primary_pooled_blend_head": prim_gates,
-            "same_packet_pooled_poly2_head": poly_gates,
-            "same_packet_multilayer_factorized": ml_gates,
+            "primary_pooled_blend_head": gates_4[prim_key],
+            "same_packet_pooled_poly2_head": gates_4[poly_key],
+            "same_packet_blend_multilayer_factorized": gates_4[ml_key],
+            "same_packet_poly2_multilayer_factorized": gates_4[poly_ml_key],
+            "intra_wing_native_contrasts": intra_4,
             "overall_c1e_pass_earns_s1": earns_s1,
-            "simplicity_promotion_decision": {
-                "promoted_surface": promoted_surface,
-                "promoted_editor": promoted_editor,
-            },
+            "simplicity_and_resolution_promotion_decision": simp_dec,
         },
     }
 
@@ -1804,9 +1913,19 @@ def run_c1e_dev_paradigm_ablations(
     penc_seqs = c12_index_to_sequences(pools["P_enc_c1e_ids"])
     punseen_seqs = c12_index_to_sequences(pools["P_enc_unseen_c1e_ids"])
     eval_seqs = c12_index_to_sequences(pools["D_eval_dev_c1e_ids"])
+    # Disjoint stratified 512-row hyperdecoder fit bank from `U_train_c1e_ids` (`0` overlap with `D_eval_dev_c1e_ids`!)
+    hyper_fit_ids = pools["U_train_c1e_ids"][::48]
+    assert hyper_fit_ids.shape[0] == 512
+    assert set(hyper_fit_ids.tolist()).isdisjoint(
+        set(pools["D_eval_dev_c1e_ids"].tolist())
+    )
+    hyper_fit_seqs = c12_index_to_sequences(hyper_fit_ids)
+    q_hfit = (hyper_fit_seqs[:, 0] + hyper_fit_seqs[:, 1]) & 3
+    assert [int((q_hfit == b).sum()) for b in range(4)] == [128, 128, 128, 128]
 
     x_penc = torch.from_numpy(penc_seqs).long().to(device)
     x_punseen = torch.from_numpy(punseen_seqs).long().to(device)
+    x_hyper_fit = torch.from_numpy(hyper_fit_seqs).long().to(device)
     x_eval = torch.from_numpy(eval_seqs).long().to(device)
     q_eval = (eval_seqs[:, 0] + eval_seqs[:, 1]) & 3
     m_j_ev = q_eval == 0
@@ -1861,7 +1980,7 @@ def run_c1e_dev_paradigm_ablations(
             if s["split"] == "dev_val" and s["arch_id"] == aid
         ]
 
-        cal_resps_can, cal_z_targets, cal_flat_params, cal_eval_probs = [], [], [], []
+        cal_resps_can, cal_z_targets, cal_flat_params, cal_fit_probs = [], [], [], []
         cal_penc_probs_raw: list[np.ndarray] = []
         for s in cal_subs:
             m = load_ckpt(s)
@@ -1869,10 +1988,10 @@ def run_c1e_dev_paradigm_ablations(
             with torch.no_grad():
                 pr_can = F.softmax(m(x_penc_can), dim=-1)
                 pr_raw = F.softmax(m(x_penc), dim=-1).cpu().numpy()
-                pr_ev = F.softmax(m(x_eval[:512]), dim=-1)
+                pr_fit = F.softmax(m(x_hyper_fit), dim=-1)
             cal_resps_can.append(pr_can)
             cal_penc_probs_raw.append(pr_raw)
-            cal_eval_probs.append(pr_ev)
+            cal_fit_probs.append(pr_fit)
             u_v, v_v = float(s["u"]), float(s["v"])
             lam_v = float(s["world_strength"])
             cal_z_targets.append([u_v, v_v, lam_v * u_v * v_v])
@@ -1880,6 +1999,8 @@ def run_c1e_dev_paradigm_ablations(
         r_cal_st = torch.stack(cal_resps_can, dim=0)
         z_cal_st = torch.tensor(cal_z_targets, dtype=torch.float32, device=device)
         p_can_exp = x_penc_can.unsqueeze(0).expand(r_cal_st.shape[0], -1, -1)
+        rep_cal = torch.ones((r_cal_st.shape[0], 192, 1), device=device)
+        rep_one = torch.ones((1, 192, 1), device=device)
 
         enc_ds = CanonicalKeyedSetEncoder(z_dim=3).to(device)
         enc_sa = KeyedSelfAttnSetEncoder(z_dim=3).to(device)
@@ -1887,7 +2008,9 @@ def run_c1e_dev_paradigm_ablations(
             opt_e = torch.optim.AdamW(enc_m.parameters(), lr=3e-3, weight_decay=1e-4)
             for _ in range(120):
                 if is_ds:
-                    pred_z, _ = enc_m(p_can_exp, r_cal_st)
+                    pred_z, _ = enc_m.forward_sorted_batch(
+                        p_can_exp, r_cal_st, rep_cal, canonicalize=False
+                    )
                 else:
                     pred_z = enc_m(p_can_exp, r_cal_st)
                 loss_e = F.mse_loss(pred_z, z_cal_st)
@@ -1908,31 +2031,25 @@ def run_c1e_dev_paradigm_ablations(
         ).to(device)
 
         fl_cal_st = torch.stack(cal_flat_params, dim=0)
-        pe_cal_st = torch.stack(cal_eval_probs, dim=0)
-        x_tr_sub = x_eval[:512]
+        pe_cal_st = torch.stack(cal_fit_probs, dim=0)
         bnd_indices = [
             i for i, s in enumerate(cal_subs) if float(s["u"]) * float(s["v"]) == 0.0
         ]
 
-        for dec_m in (dec_sb, dec_gb, dec_uv):
+        for dec_idx, dec_m in enumerate((dec_sb, dec_gb, dec_uv)):
             opt_d = torch.optim.AdamW(dec_m.parameters(), lr=2.5e-3, weight_decay=1e-4)
-            g_d = torch.Generator(device=device).manual_seed(202749)
+            rng_d = np.random.default_rng(202749 + dec_idx * 17)
             for _ in range(90):
                 src_picks = [
-                    bnd_indices[
-                        int(
-                            torch.randint(
-                                0, len(bnd_indices), (1,), generator=g_d
-                            ).item()
-                        )
-                    ]
-                    for _ in range(8)
+                    bnd_indices[int(k)]
+                    for k in rng_d.integers(0, len(bnd_indices), size=8)
                 ]
-                tgt_picks = torch.randint(
-                    0, len(cal_subs), (8,), generator=g_d
-                ).tolist()
-                r_idx = torch.randperm(512, generator=g_d, device=device)[:128]
-                xb = x_tr_sub[r_idx]
+                tgt_picks = [
+                    int(k) for k in rng_d.integers(0, len(cal_subs), size=8)
+                ]
+                r_idx_np = rng_d.choice(512, size=128, replace=False)
+                r_idx = torch.from_numpy(r_idx_np).long().to(device)
+                xb = x_hyper_fit[r_idx]
                 fl_s = fl_cal_st[src_picks]
                 zs = z_cal_st[src_picks]
                 zt = z_cal_st[tgt_picks]
@@ -2036,7 +2153,7 @@ def run_c1e_dev_paradigm_ablations(
                 with torch.no_grad():
                     pos = F.softmax(mos(x_penc), dim=-1).cpu().numpy().astype(np.float32)
                 os_pkts[tier] = conceal_and_permute_axes_packet(
-                    axes_sigs, axes_uv, pos, f"{blk_id}::{tier}::ab"
+                    axes_sigs, axes_uv, pos, f"{blk_id}::ab"
                 )
 
             for sc in src_s:
@@ -2049,8 +2166,12 @@ def run_c1e_dev_paradigm_ablations(
                     pr_can_s = F.softmax(mc(x_penc_can), dim=-1).unsqueeze(0)
                     pr_uns_s = F.softmax(mc(x_puns_can), dim=-1).unsqueeze(0)
                     sev = F.softmax(mc(x_eval), dim=-1).cpu().numpy()
-                    z_ds_p, _ = enc_ds(x_penc_can.unsqueeze(0), pr_can_s)
-                    z_ds_u, _ = enc_ds(x_puns_can.unsqueeze(0), pr_uns_s)
+                    z_ds_p, _ = enc_ds.forward_sorted_batch(
+                        x_penc_can.unsqueeze(0), pr_can_s, rep_one, canonicalize=False
+                    )
+                    z_ds_u, _ = enc_ds.forward_sorted_batch(
+                        x_puns_can.unsqueeze(0), pr_uns_s, rep_one, canonicalize=False
+                    )
                     z_sa_p = enc_sa(x_penc_can.unsqueeze(0), pr_can_s)
                     z_sa_u = enc_sa(x_puns_can.unsqueeze(0), pr_uns_s)
 
@@ -2223,7 +2344,12 @@ def run_c1e_dev_paradigm_ablations(
         }
 
     return {
-        "schema_version": "muat_zoo1_c1e_dev_paradigm_ablations_v1",
+        "schema_version": "muat_zoo1_c1e_dev_paradigm_ablations_v2",
+        "evaluation_scope": (
+            "unseen_dev_val_subjects_AND_disjoint_unseen_eval_prompts_D_eval_dev_c1e "
+            "(hyperdecoders fit strictly on disjoint U_train_c1e[::48] 512-row slice; "
+            "0 prompt overlap with D_eval_dev_c1e)."
+        ),
         "note": (
             "Executed strictly on train_cal -> dev_val on muat-zoo1-c1e-dev "
             "(0 sealed_test touch, 0 vault mount)."

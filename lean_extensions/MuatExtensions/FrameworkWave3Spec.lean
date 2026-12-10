@@ -21,7 +21,7 @@ def fourCornerMeanErr (f g : ℝ → ℝ → ℝ) : ℝ :=
 def recoverBilinearLambda (u0 v0 pObs : ℝ) : ℝ :=
   4 * (pObs - ((1 : ℝ) / 2 + ((1 : ℝ) / 4) * (u0 - v0))) / (u0 * v0)
 
-def sealedPosAmps : Fin 4 → ℝ :=
+def illustrativeFourAmps : Fin 4 → ℝ :=
   ![(3 : ℝ) / 10, (3 : ℝ) / 4, (19 : ℝ) / 20, (7 : ℝ) / 5]
 
 def nearestTwoAnchorPos (a : ℝ) : ℝ :=
@@ -63,23 +63,28 @@ abbrev ContinuousSameSignCounterfactualAndMenuFloorStmt : Prop :=
     (∀ q : ℝ → ℝ → ℝ,
       (833 : ℝ) / 5120 ≤
         ((∑ k : Fin 4,
-            (fourCornerMeanErr q (continuousBilinearProb (sealedPosAmps k)) +
-             fourCornerMeanErr q (continuousBilinearProb (-sealedPosAmps k)))) / 8)) ∧
+            (fourCornerMeanErr q (continuousBilinearProb (illustrativeFourAmps k)) +
+             fourCornerMeanErr q (continuousBilinearProb (-illustrativeFourAmps k)))) / 8)) ∧
     ((∑ k : Fin 4,
-        (fourCornerMeanErr (continuousBilinearProb 0) (continuousBilinearProb (sealedPosAmps k)) +
+        (fourCornerMeanErr (continuousBilinearProb 0)
+            (continuousBilinearProb (illustrativeFourAmps k)) +
          fourCornerMeanErr (continuousBilinearProb 0)
-           (continuousBilinearProb (-sealedPosAmps k)))) / 8) = (833 : ℝ) / 5120) ∧
+           (continuousBilinearProb (-illustrativeFourAmps k)))) / 8) = (833 : ℝ) / 5120) ∧
   ((∀ c : ℝ,
       (637 : ℝ) / 10240 ≤
         (∑ k : Fin 4,
           fourCornerMeanErr (continuousBilinearProb c)
-            (continuousBilinearProb (sealedPosAmps k))) / 4) ∧
+            (continuousBilinearProb (illustrativeFourAmps k))) / 4) ∧
     (3 : ℝ) / 50 < (637 : ℝ) / 10240 ∧
     ((∑ k : Fin 4,
         fourCornerMeanErr (continuousBilinearProb ((17 : ℝ) / 20))
-          (continuousBilinearProb (sealedPosAmps k))) / 4) = (637 : ℝ) / 10240 ∧
-    (∀ c u v : ℝ,
-      continuousBilinearProb c u v - continuousBilinearProb c u v = 0) ∧
+          (continuousBilinearProb (illustrativeFourAmps k))) / 4) = (637 : ℝ) / 10240 ∧
+    (∀ (q : ℝ → ℝ → ℝ) (lamLo lamHi : ℝ),
+      fourCornerMeanErr (continuousBilinearProb lamHi) (continuousBilinearProb lamLo) =
+        ((49 : ℝ) / 256) * |lamHi - lamLo| ∧
+      ((49 : ℝ) / 256) * |lamHi - lamLo| ≤
+        fourCornerMeanErr q (continuousBilinearProb lamLo) +
+          fourCornerMeanErr q (continuousBilinearProb lamHi)) ∧
     fourCornerMeanErr (continuousBilinearProb ((3 : ℝ) / 4))
       (continuousBilinearProb ((3 : ℝ) / 10)) = (441 : ℝ) / 5120 ∧
     fourCornerMeanErr (continuousBilinearProb ((7 : ℝ) / 5))
@@ -90,8 +95,8 @@ abbrev ContinuousSameSignCounterfactualAndMenuFloorStmt : Prop :=
     nearestTwoAnchorPos ((7 : ℝ) / 5) = (3 : ℝ) / 2 ∧
     ((∑ k : Fin 4,
         fourCornerMeanErr
-          (continuousBilinearProb (nearestTwoAnchorPos (sealedPosAmps k)))
-          (continuousBilinearProb (sealedPosAmps k))) / 4) = (637 : ℝ) / 10240)
+          (continuousBilinearProb (nearestTwoAnchorPos (illustrativeFourAmps k)))
+          (continuousBilinearProb (illustrativeFourAmps k))) / 4) = (637 : ℝ) / 10240)
 
 abbrev InteriorQueryLocationBilinearLeverageStmt : Prop :=
   (∀ u0 v0 lam : ℝ, u0 * v0 ≠ 0 →

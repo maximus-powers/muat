@@ -1,5 +1,5 @@
 {
-  "elapsed_sec": 71.028,
+  "elapsed_sec": 82.711,
   "lean_4_16_0_wave3_bare_spec_ok": true,
   "prior_6_extension_files_byte_identical": true,
   "wave3_proofs_present": false,
@@ -9,5 +9,5 @@
     "Muat.Extensions.SubdomainMaskingNoiseSuppressionStmt",
     "Muat.Extensions.OrthogonalGaugeEquivariantLocalFrameEditStmt"
   ],
-  "wave3_spec_sha256": "7b4d3db788cce2ef704da28b19ad912e4b2d2911cb3dc8731e068c23ee51739b"
+  "wave3_spec_sha256": "be3004ac919213caff0891a36a44610c9f5b56d55236fe27c149765ec3383768"
 }
