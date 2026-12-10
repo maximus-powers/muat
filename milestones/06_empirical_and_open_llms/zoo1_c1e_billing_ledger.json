@@ -323,6 +323,25 @@
       "worker_elapsed_secs": [
         163.018
       ]
+    },
+    {
+      "app_id": "ap-2kNA5fw2uALTOmQF5NS34v",
+      "completed_at_unix": 1796907780.068,
+      "container_overhead_sec": 30.0,
+      "dispatched_at_unix": 1796907596.19,
+      "effective_spent_before_dispatch_usd": 1.5866,
+      "entry_id": "sealed_oneshot_confirmatory_audit:d5a9caef0a",
+      "metered_upper_usd": 0.068321,
+      "n_workers": 1,
+      "provider_settled_at_dispatch_usd": 1.33990408,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.182083,
+      "stage": "sealed_oneshot_confirmatory_audit",
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 540,
+      "worker_elapsed_secs": [
+        183.875
+      ]
     }
   ],
   "eval_worker_timeout_sec": 540,
