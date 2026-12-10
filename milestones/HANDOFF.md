@@ -3,7 +3,7 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and generation-stamped on `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-10T10:51:00Z`
+- **Updated:** `2026-12-10T10:59:00Z`
 - **Active Branch:** `feat/muat-latent-adam-proof`
 - **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`**)
 - **Frozen Spec Cone & Astra `S0-04` Lock (`spec_lock.json` v2.0.0 — `APPROVED`, Untouched):**
@@ -22,9 +22,10 @@
   - `m6_02a_method_freeze_approved_sha`: `f1917cb76f40e16fe41cc6a4f24d529aa37ed7d3` · `m6_02a_dispatch_approved_sha`: `73b142ee1c74f4f512fb18152bffa7ffd0ed7c97`
   - `m6_02a_confirmatory_receipt_verified_sha`: **`d900528bcd9f1d8e41b42c41c391c913b36c2084`** (**`M6-02A ONE-LOOK RECEIPT VERIFIED`** — `zoo1_c_suite_sealed_confirmatory_results.json` SHA-256 **`bd65eed416fd192b72b94145db7aeaecf71b8ba616399af4a97d4bb4c19537b4`**, `0` disagreements across `666` checks; Disposition **A**: `~30K` `C1-R` first)
   - `c1r_dev_approved_sha`: `b391aebb04d99a51c8287c7762ee52b6d30d7fa1` / `7a18530ce0023e7bda257c5d0b9150f1bafc43de` (manifest `702d87bcb4a45e04d3b397447ac33ae021909e2042f0f14523821361643ccc7d`, reserve `6368c91c11fe17842b33c360448ad1681a30b69f1fa306253cf7dc295244966e`, runner `3a19742e2baa72832d16773c4b80793783d417b66f54bbc6c4de20d464540c13` — all untouched!)
-  - `C1-R` Dev & Preflight Receipts (`0` sealed ckpts generated, `0` sealed looks): `zoo1_c1r_dev_results.json` (`dev_120_checkpoints_agg_sha256 = 5fa5fc0194fbba5d67be2ad6747b448ae036e6115ea1331c5b61208165c82f8b`, `118/120` qualified, `16/16` byte-identical `W+/W-` boundary pairs, cold 2-block sentinel `262.80s` projecting `$0.8909 <= $1.20`) + `zoo1_c1r_oneshot_preflight.json` (`5/5` pre-claim tamper rejections, 2-container race `(1,1)` vs `(0,0)`, settled `$0.4273` + `$0.01` review = `$0.4373 / $1.20`).
-- **Phase:** **`51/51` Lean `4.16.0` Theorems APPROVED · `C1-R` Dev-Freeze & One-Shot Preflight Submitted to Astra for `240`-Checkpoint Sealed Generation & Escrow Commitment**
-- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6-01` Phase 1 `$4.5930 / $12.00` (closed); `M6-02A` `C1–C5` `$4.5505 / $9.20` (closed); `C1-R` settled `$0.4273` + `$0.0100` Astra review CPU = **`$0.4373 / $1.20`**; S-ladder smoke `$0.0016`
+  - `c1r_sealed_gen_approved_sha`: `2071be6eb20f482e39b4faceb1ada0f0052ebb69` (Astra escrow `/evaluator/c1r-v1.sealed.json`: commitment `7e324bb8d8b81c39effd77aa10eb25b2cbd065e50ff8bbf92d0bb19da698ee62`, ciphertext `7e07d4a21965c0fe58eb7198785c65c5c54b83b8541e3158d7020a84d1b3e90c`)
+  - `C1-R` `240`-Checkpoint Sealed Receipt (`0` vault opens, `0` sealed looks): `zoo1_c1r_sealed_checkpoints_receipt.json` (`sealed_240_checkpoints_json_sha256 = b48fda02eec5ea5fd71a6f3d0c9c6a6320686b08746885e95fb830626150f929`, `239/240` [`99.58%`] qualified, `208` fresh cold trainings, `32/32` byte-identical `W+/W-` boundary pairs, `1` failed slot `c1r_sealed_test_c_tf_30k_blk04_axes_02` retained).
+- **Phase:** **`51/51` Lean `4.16.0` Theorems APPROVED · `C1-R` `240`-Checkpoint Sealed Receipt Submitted to Astra for One-Shot Dispatch Release**
+- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6-01` Phase 1 `$4.5930 / $12.00` (closed); `M6-02A` `C1–C5` `$4.5505 / $9.20` (closed); `C1-R` settled `$0.8978` (incl. `muat-zoo1-c1r-independent-review`) + `$0.0100` prior shared-review CPU = **`$0.9078 / $1.20`** (`$0.2922` headroom for `~$0.04` 1-shot eval); S-ladder smoke `$0.0016`
 - **Sealed Split Looks:** `2` (`M6-01` `P_audit_sealed` `1` look permanently locked; **`M6-02A` `C1–C5` `1` look permanently claimed & locked**; **`0` looks on `M6-02B` `S1–S6`**)
 - **Overnight Authorization Boundary:** Max authorized autonomous execution via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) through **`10.0M` unique parameters (`M6-02B` `S6`)** ONLY, with Astra (`bb08651c-9bb8-418f-ad60-2cb7aafe4153`) co-signing and auditing every rung. `M6-03` (`100M+` LLMs), `Zoo-3`, `H0–H5`, and public releases remain **strictly at `$0.00`**.
 

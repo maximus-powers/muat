@@ -1,0 +1,46 @@
+{
+  "boundary_wplus_wminus_byte_identical_pairs": 32,
+  "cached_reused_slots": 0,
+  "failed_subject_ids_retained": [
+    "c1r_sealed_test_c_tf_30k_blk04_axes_02"
+  ],
+  "first_wave_fresh_trained": 208,
+  "manifest_sha256": "702d87bcb4a45e04d3b397447ac33ae021909e2042f0f14523821361643ccc7d",
+  "provider_billing": {
+    "hard_c1r_cap_usd": 1.2,
+    "in_flight_reservation_usd": 0.25,
+    "settled_c1r_usd": 0.86649769,
+    "settled_plus_reservation_usd": 1.11649769,
+    "within_cap": true
+  },
+  "qc_by_arch_and_role": {
+    "c_mlp_30k:block_axes_cal": {
+      "qualified": 72,
+      "total": 72
+    },
+    "c_mlp_30k:block_oneshot_05_05": {
+      "qualified": 16,
+      "total": 16
+    },
+    "c_mlp_30k:block_source": {
+      "qualified": 32,
+      "total": 32
+    },
+    "c_tf_30k:block_axes_cal": {
+      "qualified": 71,
+      "total": 72
+    },
+    "c_tf_30k:block_oneshot_05_05": {
+      "qualified": 16,
+      "total": 16
+    },
+    "c_tf_30k:block_source": {
+      "qualified": 32,
+      "total": 32
+    }
+  },
+  "sealed_240_checkpoints_json_sha256": "b48fda02eec5ea5fd71a6f3d0c9c6a6320686b08746885e95fb830626150f929",
+  "sealed_split_looks": 0,
+  "sealed_test_qualified": 239,
+  "sealed_test_total": 240
+}
