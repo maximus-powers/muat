@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T03:02:00Z",
+  "updated_at": "2026-12-10T04:48:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -244,7 +244,7 @@
       "depends_on": ["M5-01", "M4-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "502/502 models generated ($1.2138/$3.00; sealed digest 806cf041...) & frozen method bundle (a2c79dbb...) evaluated on dev_val (0 sealed looks; $2.3392/$12.00 total); awaiting Astra Method-Freeze sign-off & P_audit_sealed (4c53243b...) path for one-shot confirmatory audit + figures",
+      "next_command": "Digest-keyed v2 real-only bundle (46e1f1d6..., binding 8d7abb777e8a..., 0 virtual teachers) + preserved v1 distill bundle (a2c79dbb...) + 3,072-row dev dry-run complete (0 sealed looks; $4.2875/$12.00 total); awaiting Astra v2 Method-Freeze sign-off & P_audit_sealed (4c53243b...) handoff",
       "artifacts": [
         "milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md",
         "milestones/06_empirical_and_open_llms/zoo1_phase1_manifest.json",

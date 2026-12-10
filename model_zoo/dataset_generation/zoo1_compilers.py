@@ -1,14 +1,22 @@
 """Zoo-1 Phase 1 (`Exp #1–#3`): Behavioral Encoders, Native Compilers & Baselines.
 
-Implements the preregistered (`ZOO1_PHASE1_PREREG.md` v4) method & comparator suite
-with strict standalone native `state_dict` save/reload (`strict=True`), zero oracle
-rule queries during training, `< 1e-12` `float64` / `< 1e-6` `float32` probability
-automorphism verification on aligned weight baselines, and `10,000`-resample cluster
-bootstrap confidence intervals + TOST equivalence decisions.
+Implements the preregistered (`ZOO1_PHASE1_PREREG.md` v5 prospective method-freeze)
+compiler and comparator suite:
+- Strict `real_train_cal_teachers_only` native hypernetwork compilation (`0` virtual
+  or synthesized parallelogram teachers, exact matched `(teacher, X_cal_pool)` draws,
+  and matched parameter-count controls across MUAT, PCA-24, and Raw-Prob),
+- Preserved `compositional_distillation` (`v1`) comparator support,
+- Order-invariant (`100%` row-permutation-invariant) unsupervised `P_null` origin and
+  extreme-ray initialization on `Manifest M-2`,
+- Post-attention-residual-faithful `< 1e-12` `float64` / `< 1e-6` `float32` prob
+  automorphism verification for `TinyMLP` and `TinyTransformer`,
+- Standalone native `state_dict` save/reload (`strict=True`), `10,000`-resample
+  cluster bootstrap confidence intervals, and paired TOST equivalence decisions.
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +44,8 @@ def logits_to_signature(penc_logits: np.ndarray) -> tuple[np.ndarray, np.ndarray
     """Convert `(N, 192, 8)` `P_enc` logits to `(probs_flat, full_3072_sig)`.
 
     Uses only unlabeled `P_enc` outputs per checkpoint; per-checkpoint logit-std
-    scaling removes global confidence-scale nuisances (`weight_decay`/`epochs`).
+    clamping (`max(1.0, std)`) removes global confidence-scale nuisances
+    (`weight_decay`/`epochs`) with zero recipe, prefix, or seed metadata.
     """
     t_l = torch.from_numpy(penc_logits).float()
     probs = torch.softmax(t_l, dim=-1)
@@ -148,7 +157,14 @@ def functional_arch_forward(
 
 
 class LowRankHyperDecoder(nn.Module):
-    """Standalone native weight compiler emitting exact `state_dict` tensors."""
+    """Standalone native weight compiler emitting exact `state_dict` tensors.
+
+    Supports three head modes (`head_mode`):
+    - `'layernorm_mlp'` (preserved `v1` compositional distillation schema),
+    - `'noln_mlp'` (scale-preserving 2-layer GELU MLP without norm distortion),
+    - `'affine'` (strictly linear/additive coefficient map `Linear(d_in, rank)`
+      with zero cross-coordinate nonlinearities for additive superposition).
+    """
 
     def __init__(
         self,
@@ -157,11 +173,15 @@ class LowRankHyperDecoder(nn.Module):
         rank: int = 24,
         hidden_dim: int = 192,
         init_seed: int = 202612,
+        head_mode: str = "layernorm_mlp",
     ) -> None:
         super().__init__()
+        assert head_mode in ("layernorm_mlp", "noln_mlp", "affine")
         self.arch_id = arch_id
         self.d_in = d_in
         self.rank = rank
+        self.hidden_dim = hidden_dim
+        self.head_mode = head_mode
         torch.manual_seed(init_seed)
         template = build_arch(arch_id, init_seed=init_seed + 11)
         self.param_specs: list[tuple[str, tuple[int, ...], int]] = []
@@ -174,18 +194,33 @@ class LowRankHyperDecoder(nn.Module):
         full_init = torch.cat(flat_init, dim=0)
         total_params = int(full_init.numel())
 
-        self.net = nn.Sequential(
-            nn.LayerNorm(d_in),
-            nn.Linear(d_in, hidden_dim),
-            nn.GELU(),
-            nn.Linear(hidden_dim, hidden_dim),
-            nn.GELU(),
-            nn.Linear(hidden_dim, rank),
-        )
+        if head_mode == "layernorm_mlp":
+            self.net: nn.Module = nn.Sequential(
+                nn.LayerNorm(d_in),
+                nn.Linear(d_in, hidden_dim),
+                nn.GELU(),
+                nn.Linear(hidden_dim, hidden_dim),
+                nn.GELU(),
+                nn.Linear(hidden_dim, rank),
+            )
+        elif head_mode == "noln_mlp":
+            self.net = nn.Sequential(
+                nn.Linear(d_in, hidden_dim),
+                nn.GELU(),
+                nn.Linear(hidden_dim, hidden_dim),
+                nn.GELU(),
+                nn.Linear(hidden_dim, rank),
+            )
+        else:
+            self.net = nn.Linear(d_in, rank)
+
         self.theta_base = nn.Parameter(full_init.clone())
         self.theta_basis = nn.Parameter(
             torch.randn(total_params, rank) * 0.015
         )
+
+    def count_parameters(self) -> int:
+        return sum(int(p.numel()) for p in self.parameters())
 
     def emit_flat(self, u: torch.Tensor) -> torch.Tensor:
         """Emit `(B, N_params)` flat native parameter vectors."""
@@ -207,6 +242,40 @@ class LowRankHyperDecoder(nn.Module):
         """Compile a 1D conditioning vector `u_1d` into a standalone `state_dict`."""
         flat = self.emit_flat(u_1d.unsqueeze(0))[0]
         return self.unflatten_single(flat)
+
+
+def solve_param_matched_hidden_dim(
+    d_in_target: int,
+    d_in_ref: int,
+    hidden_ref: int,
+    rank: int,
+    head_mode: str,
+) -> int:
+    """Find `hidden_dim` for `d_in_target` matching `d_in_ref`'s parameter count."""
+    if head_mode == "affine":
+        return 0
+    ln_ref = 2 * d_in_ref if head_mode == "layernorm_mlp" else 0
+    ref_head = (
+        ln_ref
+        + (d_in_ref * hidden_ref + hidden_ref)
+        + (hidden_ref * hidden_ref + hidden_ref)
+        + (hidden_ref * rank + rank)
+    )
+    ln_tgt = 2 * d_in_target if head_mode == "layernorm_mlp" else 0
+    best_h = 16
+    best_gap = 10**12
+    for h_cand in range(8, 256):
+        cand_head = (
+            ln_tgt
+            + (d_in_target * h_cand + h_cand)
+            + (h_cand * h_cand + h_cand)
+            + (h_cand * rank + rank)
+        )
+        gap = abs(cand_head - ref_head)
+        if gap < best_gap:
+            best_gap = gap
+            best_h = h_cand
+    return best_h
 
 
 def reload_and_predict_standalone(
@@ -239,66 +308,49 @@ def reload_and_predict_standalone(
     return logits
 
 
-def discover_unlabeled_simplex_parallelograms(
-    penc_probs: np.ndarray,
-    max_triples: int = 768,
-    seed: int = 202612,
-) -> list[tuple[int, int, int]]:
-    """Find unlabeled `train_cal` triples `(i, j, k)` whose `P_i - P_j + P_k`
-    forms a non-trivial valid probability distribution across all `192` probes.
-
-    Uses ZERO recipe, prefix, or concept labels.
-    """
-    n_cal = penc_probs.shape[0]
-    preds = penc_probs.argmax(axis=-1)  # (N, 192)
-    disagree = (preds[:, None, :] != preds[None, :, :]).sum(axis=-1)  # (N, N)
-
-    rng = np.random.default_rng(seed)
-    valid: list[tuple[int, int, int]] = []
-    # Enumerate candidate pairs (i, j) and (k, j) with non-trivial disagreement
-    for j in range(n_cal):
-        nbrs = [idx for idx in range(n_cal) if disagree[idx, j] >= 18]
-        if len(nbrs) < 2:
-            continue
-        rng.shuffle(nbrs)
-        for a_idx in range(min(len(nbrs), 20)):
-            i = nbrs[a_idx]
-            for b_idx in range(a_idx + 1, min(len(nbrs), 20)):
-                k = nbrs[b_idx]
-                if disagree[i, k] < 18:
-                    continue
-                pv = penc_probs[i] - penc_probs[j] + penc_probs[k]  # (192, 8)
-                if float(pv.min()) > -0.14 and float(pv.max(axis=-1).mean()) > 0.90:
-                    valid.append((i, j, k))
-    rng.shuffle(valid)
-    return valid[:max_triples]
-
-
-def train_functional_hyperdecoder(
+def train_functional_hyperdecoder_real_only(
     arch_id: str,
     cond_vectors: np.ndarray,
     teacher_xcal_probs: np.ndarray,
     xcal_seqs: np.ndarray,
-    penc_probs_for_virt: np.ndarray,
+    teacher_subject_ids: list[str],
+    teacher_recipes: list[tuple[int, int, int]],
+    forbidden_heldout_recipes: set[tuple[int, int, int]],
     init_base_state: dict[str, torch.Tensor] | None = None,
-    rank: int = 32,
+    rank: int = 24,
     hidden_dim: int = 192,
-    steps: int = 2200,
-    lr: float = 3e-3,
-    seed: int = 202612,
+    head_mode: str = "affine",
+    epochs: int = 300,
+    batch_models: int = 8,
+    lr: float = 2e-3,
+    draw_seed: int = 202612,
+    init_seed: int = 202612,
     device: str = "cuda",
-) -> LowRankHyperDecoder:
-    """Train a `LowRankHyperDecoder` via `functional_call` teacher distillation on
-    `train_cal` + `X_cal_pool` ONLY (identical protocol across MUAT and all
-    signature-to-weight falsifiers; zero oracle rules, zero `dev_val`/`sealed_test`).
+) -> tuple[LowRankHyperDecoder, dict[str, Any]]:
+    """Train a `LowRankHyperDecoder` strictly on REAL `train_cal` checkpoints ONLY.
+
+    Guarantees:
+    - ZERO virtual/synthesized parallelogram teachers (`virtual_batches == 0`),
+    - Verified absence of all dev-withheld and confirmatory held-out recipes,
+    - Exact shared `(teacher_batch, X_cal_pool_512)` sequence draws controlled by
+      `draw_seed` so MUAT, PCA, and Raw-Prob comparators receive identical batches.
     """
-    torch.manual_seed(seed)
+    distinct_recipes = sorted({tuple(r) for r in teacher_recipes})
+    assert set(distinct_recipes).isdisjoint(forbidden_heldout_recipes), (
+        f"Held-out recipe leak in real teachers: "
+        f"{set(distinct_recipes) & forbidden_heldout_recipes}"
+    )
+    assert len(teacher_subject_ids) == cond_vectors.shape[0]
+    assert len(teacher_recipes) == cond_vectors.shape[0]
+
+    torch.manual_seed(init_seed)
     decoder = LowRankHyperDecoder(
         arch_id=arch_id,
         d_in=int(cond_vectors.shape[1]),
         rank=rank,
         hidden_dim=hidden_dim,
-        init_seed=seed,
+        init_seed=init_seed,
+        head_mode=head_mode,
     ).to(device)
     if init_base_state is not None:
         flat_parts = [
@@ -324,10 +376,6 @@ def train_functional_hyperdecoder(
     p_cal = torch.from_numpy(teacher_xcal_probs).float().to(device)
     x_cal = torch.from_numpy(xcal_seqs).long().to(device)
 
-    virt_triples = discover_unlabeled_simplex_parallelograms(
-        penc_probs_for_virt, max_triples=1024, seed=seed
-    )
-
     def unflatten_batched(flat_b: torch.Tensor) -> dict[str, torch.Tensor]:
         out_d: dict[str, torch.Tensor] = {}
         bsz_m = flat_b.shape[0]
@@ -351,69 +399,93 @@ def train_functional_hyperdecoder(
     except RuntimeError:
         use_vmap = False
 
-    opt = torch.optim.AdamW(decoder.parameters(), lr=lr, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(
-        opt, T_max=steps, eta_min=1e-4
-    )
-    rng = np.random.default_rng(seed + 55)
     n_cal = cond_vectors.shape[0]
     n_x = xcal_seqs.shape[0]
+    assert n_cal % batch_models == 0
+    steps_per_epoch = n_cal // batch_models
+    total_steps = epochs * steps_per_epoch
+
+    opt = torch.optim.AdamW(decoder.parameters(), lr=lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+        opt, T_max=total_steps, eta_min=1e-4
+    )
+    rng = np.random.default_rng(draw_seed)
+
+    real_batches_executed = 0
+    recipe_batch_exposures: dict[str, int] = {
+        str(r): 0 for r in distinct_recipes
+    }
 
     decoder.train()
-    for _step_i in range(steps):
-        opt.zero_grad(set_to_none=True)
-        x_idx = torch.from_numpy(rng.choice(n_x, size=512, replace=False)).to(
-            device
-        )
-        x_sub = x_cal[x_idx]
+    for _ep_i in range(epochs):
+        perm = rng.permutation(n_cal)
+        for st_off in range(0, n_cal, batch_models):
+            opt.zero_grad(set_to_none=True)
+            real_ids = perm[st_off : st_off + batch_models]
+            x_idx_np = rng.choice(n_x, size=512, replace=False)
+            x_idx = torch.from_numpy(x_idx_np).to(device)
+            x_sub = x_cal[x_idx]
 
-        real_ids = rng.choice(n_cal, size=6, replace=False)
-        u_batch_list = [u_cal[int(idx)] for idx in real_ids]
-        p_tgt_list = [p_cal[int(idx), x_idx] for idx in real_ids]
+            t_ids = torch.from_numpy(real_ids).long().to(device)
+            u_batch = u_cal[t_ids]
+            p_targets = p_cal[t_ids][:, x_idx, :]  # (B_m, 512, 8)
+            flat_thetas = decoder.emit_flat(u_batch)
 
-        if virt_triples:
-            v_picks = rng.choice(len(virt_triples), size=6, replace=True)
-            for vp in v_picks:
-                i_t, j_t, k_t = virt_triples[int(vp)]
-                u_batch_list.append(u_cal[i_t] - u_cal[j_t] + u_cal[k_t])
-                pv_raw = torch.clamp(
-                    p_cal[i_t, x_idx] - p_cal[j_t, x_idx] + p_cal[k_t, x_idx],
-                    min=1e-6,
-                )
-                p_tgt_list.append(pv_raw / pv_raw.sum(dim=-1, keepdim=True))
+            if use_vmap:
+                logits_all = batched_fwd(unflatten_batched(flat_thetas), x_sub)
+                log_q_all = F.log_softmax(logits_all, dim=-1)
+                loss_mean = -(p_targets * log_q_all).sum(dim=-1).mean()
+            else:
+                loss_total = torch.zeros((), device=device)
+                for b_i in range(u_batch.shape[0]):
+                    p_dict = decoder.unflatten_single(flat_thetas[b_i])
+                    logits_b = functional_arch_forward(
+                        arch_id, template, p_dict, x_sub
+                    )
+                    log_q = F.log_softmax(logits_b, dim=-1)
+                    loss_total = (
+                        loss_total
+                        - (p_targets[b_i] * log_q).sum(dim=-1).mean()
+                    )
+                loss_mean = loss_total / float(u_batch.shape[0])
 
-        u_batch = torch.stack(u_batch_list, dim=0)
-        p_targets = torch.stack(p_tgt_list, dim=0)  # (B_m, 512, 8)
-        flat_thetas = decoder.emit_flat(u_batch)
+            loss_mean.backward()
+            torch.nn.utils.clip_grad_norm_(decoder.parameters(), 2.0)
+            opt.step()
+            sched.step()
 
-        if use_vmap:
-            logits_all = batched_fwd(unflatten_batched(flat_thetas), x_sub)
-            log_q_all = F.log_softmax(logits_all, dim=-1)
-            loss_mean = -(p_targets * log_q_all).sum(dim=-1).mean()
-        else:
-            loss_total = torch.zeros((), device=device)
-            for b_i in range(u_batch.shape[0]):
-                p_dict = decoder.unflatten_single(flat_thetas[b_i])
-                logits_b = functional_arch_forward(
-                    arch_id, template, p_dict, x_sub
-                )
-                log_q = F.log_softmax(logits_b, dim=-1)
-                loss_total = (
-                    loss_total - (p_targets[b_i] * log_q).sum(dim=-1).mean()
-                )
-            loss_mean = loss_total / float(u_batch.shape[0])
-
-        loss_mean.backward()
-        torch.nn.utils.clip_grad_norm_(decoder.parameters(), 2.0)
-        opt.step()
-        sched.step()
+            real_batches_executed += 1
+            for rid in real_ids.tolist():
+                rk = str(tuple(teacher_recipes[int(rid)]))
+                recipe_batch_exposures[rk] += 1
 
     decoder.eval()
-    return decoder
+    provenance = {
+        "sampler_mode": "real_train_cal_teachers_only",
+        "arch_id": arch_id,
+        "d_in": int(cond_vectors.shape[1]),
+        "rank": rank,
+        "hidden_dim": hidden_dim,
+        "head_mode": head_mode,
+        "decoder_total_params": decoder.count_parameters(),
+        "epochs": epochs,
+        "batch_models": batch_models,
+        "total_gradient_steps": total_steps,
+        "real_teacher_batches": real_batches_executed,
+        "virtual_parallelogram_triples": 0,
+        "virtual_parallelogram_batches": 0,
+        "draw_seed": draw_seed,
+        "n_real_teachers": n_cal,
+        "real_teacher_subject_ids": list(teacher_subject_ids),
+        "distinct_real_teacher_recipes": [list(r) for r in distinct_recipes],
+        "heldout_recipes_verified_absent": True,
+        "recipe_teacher_exposures": recipe_batch_exposures,
+    }
+    return decoder, provenance
 
 
 # ======================================================================
-# Unsupervised Behavioral Discovery & Additive Encoder (`Exp #2`, 0 Labels)
+# Order-Invariant Unsupervised Discovery & Additive Encoder (`Exp #2`)
 # ======================================================================
 
 
@@ -422,7 +494,7 @@ class UnsupervisedBehavioralEncoder(nn.Module):
     `train_cal` `P_enc` matrices (`0` concept, prefix, recipe, or nuisance tags).
     """
 
-    def __init__(self, d_in: int = 3072, d_z: int = 6) -> None:
+    def __init__(self, d_in: int = 3072, d_z: int = 24) -> None:
         super().__init__()
         self.d_z = d_z
         self.enc = nn.Sequential(
@@ -433,16 +505,33 @@ class UnsupervisedBehavioralEncoder(nn.Module):
             nn.GELU(),
             nn.Linear(64, d_z),
         )
-        # Nonnegative/sparse behavioral dictionary reconstructing Delta P_enc
         self.dict_w = nn.Linear(d_z, 192 * NUM_CLASSES, bias=False)
 
     def forward(self, sig: torch.Tensor) -> torch.Tensor:
         return torch.sigmoid(self.enc(sig))
 
 
+def canonical_signature_row_order(full_sig: np.ndarray) -> np.ndarray:
+    """Return a deterministic content-addressed row permutation for `full_sig`
+    so every unsupervised estimator is 100% invariant to input subject ordering.
+    """
+    digests: list[tuple[str, int]] = []
+    for idx in range(full_sig.shape[0]):
+        q_bytes = np.round(full_sig[idx], 4).astype(np.float32).tobytes()
+        h = hashlib.sha256(q_bytes).hexdigest()
+        digests.append((h, idx))
+    digests.sort(key=lambda item: item[0])
+    return np.array([item[1] for item in digests], dtype=np.int64)
+
+
 def discover_unsupervised_null_baseline(penc_probs: np.ndarray) -> np.ndarray:
     """Infer the universal inactive baseline `P_null` (`192 x 8`) purely from
-    unlabeled additive cancellation `P_i + P_j - P_k` across `train_cal_exp2`.
+    EXHAUSTIVE unlabeled additive cancellation `P_i + P_j - P_k` across all
+    qualifying triples `(i < j, k)` in `train_cal_exp2`.
+
+    Because ALL qualifying triples `(i < j, k)` are aggregated without any
+    row-order truncation cap, `P_null` is a symmetric set function of the
+    unlabeled calibration set (`0` difference under any row permutation!).
     """
     n_cal = penc_probs.shape[0]
     preds = penc_probs.argmax(axis=-1)
@@ -450,23 +539,28 @@ def discover_unsupervised_null_baseline(penc_probs: np.ndarray) -> np.ndarray:
 
     cands: list[np.ndarray] = []
     for k in range(n_cal):
-        for i in range(n_cal):
-            if disagree[i, k] < 25:
-                continue
-            for j in range(i + 1, n_cal):
-                if disagree[j, k] < 25 or disagree[i, j] < 50:
-                    continue
-                q = penc_probs[i] + penc_probs[j] - penc_probs[k]
-                if float(q.min()) > -0.12 and float(q.max(axis=-1).mean()) > 0.94:
-                    cands.append(q)
-                    if len(cands) >= 96:
-                        break
-            if len(cands) >= 96:
-                break
-        if len(cands) >= 96:
-            break
-    assert len(cands) >= 8, "Expected unlabeled additive triples in train_cal"
-    med = np.median(np.stack(cands, axis=0), axis=0)
+        valid_i = np.nonzero(disagree[:, k] >= 25)[0]
+        if valid_i.size < 2:
+            continue
+        ia, ib = np.triu_indices(valid_i.size, k=1)
+        ii = valid_i[ia]
+        jj = valid_i[ib]
+        keep_ij = disagree[ii, jj] >= 50
+        ii = ii[keep_ij]
+        jj = jj[keep_ij]
+        if ii.size == 0:
+            continue
+        qs = penc_probs[ii] + penc_probs[jj] - penc_probs[k][None, :, :]
+        q_mins = qs.min(axis=(1, 2))
+        q_peaks = qs.max(axis=-1).mean(axis=-1)
+        keep = (q_mins > -0.10) & (q_peaks > 0.95)
+        if np.any(keep):
+            cands.append(qs[keep])
+
+    assert cands, "Expected unlabeled additive triples in train_cal"
+    all_cands = np.concatenate(cands, axis=0)
+    assert all_cands.shape[0] >= 8
+    med = np.median(all_cands, axis=0)
     med = np.clip(med, 0.0, 1.0)
     return (med / np.maximum(med.sum(axis=-1, keepdims=True), 1e-6)).astype(
         np.float32
@@ -474,16 +568,13 @@ def discover_unsupervised_null_baseline(penc_probs: np.ndarray) -> np.ndarray:
 
 
 def _extract_unlabeled_extreme_rays(
-    delta_p: np.ndarray, d_z: int
+    delta_p_canon: np.ndarray, d_z: int
 ) -> np.ndarray:
-    """Unsupervised extreme-ray dictionary initialization on `Delta P` (`0` labels).
-
-    Identifies displacement vectors in `train_cal` that cannot be decomposed as
-    `Delta P_u + Delta P_v` of two distinct displacements, then clusters them
-    by cosine similarity to seed `dict_w`.
+    """Order-invariant unlabeled extreme-ray dictionary initialization on
+    content-canonicalized `delta_p_canon` (`0` labels).
     """
-    n = delta_p.shape[0]
-    norms = np.linalg.norm(delta_p, axis=1)
+    n = delta_p_canon.shape[0]
+    norms = np.linalg.norm(delta_p_canon, axis=1)
     irreducible: list[int] = []
     for k in range(n):
         if norms[k] < 1.0:
@@ -492,27 +583,28 @@ def _extract_unlabeled_extreme_rays(
         for i in range(n):
             if abs(norms[i] - norms[k]) < 0.5 or norms[i] > norms[k]:
                 continue
-            rem = delta_p[k] - delta_p[i]
-            dists = np.linalg.norm(delta_p - rem[None, :], axis=1)
+            rem = delta_p_canon[k] - delta_p_canon[i]
+            dists = np.linalg.norm(delta_p_canon - rem[None, :], axis=1)
             if float(dists.min()) < 2.2:
                 decomposable = True
                 break
         if not decomposable:
             irreducible.append(k)
 
-    # Greedy cosine clustering of irreducible rays into up to d_z centroids
+    # Sort irreducible indices by decreasing norm for canonical greedy clustering
+    irreducible.sort(key=lambda idx: (-round(float(norms[idx]), 5), idx))
     rays: list[np.ndarray] = []
     used = np.zeros(len(irreducible), dtype=bool)
     for idx_a, r_a in enumerate(irreducible):
         if used[idx_a]:
             continue
-        v_a = delta_p[r_a]
+        v_a = delta_p_canon[r_a]
         group = [v_a]
         used[idx_a] = True
         for idx_b in range(idx_a + 1, len(irreducible)):
             if used[idx_b]:
                 continue
-            v_b = delta_p[irreducible[idx_b]]
+            v_b = delta_p_canon[irreducible[idx_b]]
             cos = float(
                 np.dot(v_a, v_b)
                 / max(1e-6, np.linalg.norm(v_a) * np.linalg.norm(v_b))
@@ -522,57 +614,131 @@ def _extract_unlabeled_extreme_rays(
                 used[idx_b] = True
         rays.append(np.mean(np.stack(group, axis=0), axis=0))
 
-    # Pad or trim to d_z columns
-    rng = np.random.default_rng(202612)
-    while len(rays) < d_z:
-        rays.append(
-            rng.normal(0.0, 0.02, size=(delta_p.shape[1],)).astype(np.float32)
+    # Fill any remaining dictionary atoms (e.g. when d_z=24 > 6 rays) via top
+    # residual SVD directions of delta_p_canon (100% deterministic & unlabeled!)
+    if len(rays) < d_z:
+        ray_mat = (
+            np.stack(rays, axis=1)
+            if rays
+            else np.zeros((delta_p_canon.shape[1], 0), dtype=np.float32)
         )
+        if ray_mat.shape[1] > 0:
+            q_orth, _ = np.linalg.qr(ray_mat)
+            proj = (delta_p_canon @ q_orth) @ q_orth.T
+            rem_dp = delta_p_canon - proj
+        else:
+            rem_dp = delta_p_canon
+        _u_r, _s_r, vt_r = np.linalg.svd(rem_dp, full_matrices=False)
+        need = d_z - len(rays)
+        for extra_i in range(need):
+            if extra_i < vt_r.shape[0]:
+                v_svd = vt_r[extra_i].astype(np.float32)
+                # Canonical sign: make largest-magnitude entry positive
+                max_pos = int(np.argmax(np.abs(v_svd)))
+                if v_svd[max_pos] < 0:
+                    v_svd = -v_svd
+                rays.append(v_svd * 0.5)
+            else:
+                rays.append(
+                    np.zeros((delta_p_canon.shape[1],), dtype=np.float32)
+                )
+
     return np.stack(rays[:d_z], axis=1).astype(np.float32)  # (1536, d_z)
+
+
+def _discover_closed_calibration_quads_exhaustive(
+    penc_probs_canon: np.ndarray,
+    device: str = "cuda",
+) -> list[tuple[int, int, int, int]]:
+    """Find closed unlabeled additive quadruples `(i, j, k, l)` inside `train_cal`
+    where `P_i - P_j + P_k ≈ P_l` (`l` is an EXISTING real `train_cal` subject!),
+    vectorized on GPU via `torch.cdist(..., p=1.0)`.
+    """
+    n_cal = penc_probs_canon.shape[0]
+    preds = penc_probs_canon.argmax(axis=-1)
+    disagree = (preds[:, None, :] != preds[None, :, :]).sum(axis=-1)
+    flat_t = (
+        torch.from_numpy(penc_probs_canon.reshape(n_cal, -1))
+        .float()
+        .to(device)
+    )
+    dim_f = float(flat_t.shape[1])
+
+    quads: list[tuple[float, int, int, int, int]] = []
+    with torch.no_grad():
+        for j in range(n_cal):
+            nbrs = np.nonzero(disagree[:, j] >= 18)[0]
+            if nbrs.size < 2:
+                continue
+            ia, ib = np.triu_indices(nbrs.size, k=1)
+            ii = nbrs[ia]
+            kk = nbrs[ib]
+            keep_ik = disagree[ii, kk] >= 18
+            ii = ii[keep_ik]
+            kk = kk[keep_ik]
+            if ii.size == 0:
+                continue
+            t_i = torch.from_numpy(ii).long().to(device)
+            t_k = torch.from_numpy(kk).long().to(device)
+            pv = flat_t[t_i] - flat_t[j : j + 1] + flat_t[t_k]
+            dists = torch.cdist(pv, flat_t, p=1.0) / dim_f
+            min_vals, min_idx = dists.min(dim=1)
+            hit_mask = (min_vals < 0.028).cpu().numpy()
+            if not np.any(hit_mask):
+                continue
+            hit_pos = np.nonzero(hit_mask)[0]
+            mv_np = min_vals.cpu().numpy()
+            ml_np = min_idx.cpu().numpy()
+            for p_idx in hit_pos.tolist():
+                i_v = int(ii[p_idx])
+                k_v = int(kk[p_idx])
+                l_v = int(ml_np[p_idx])
+                if l_v not in (i_v, j, k_v):
+                    quads.append(
+                        (round(float(mv_np[p_idx]), 6), i_v, j, k_v, l_v)
+                    )
+    quads.sort()
+    return [(i, j, k, best_l) for _e, i, j, k, best_l in quads[:256]]
 
 
 def train_unsupervised_exp2_encoder(
     penc_probs_cal: np.ndarray,
     full_sig_cal: np.ndarray,
-    d_z: int = 6,
-    steps: int = 1200,
+    d_z: int = 24,
+    steps: int = 1400,
     seed: int = 202612,
     device: str = "cuda",
 ) -> tuple[UnsupervisedBehavioralEncoder, np.ndarray]:
-    """Train `UnsupervisedBehavioralEncoder` on `M-2 train_cal` with ZERO labels."""
-    torch.manual_seed(seed)
-    p_null = discover_unsupervised_null_baseline(penc_probs_cal)
-    delta_p = (penc_probs_cal - p_null[None, :, :]).reshape(
-        penc_probs_cal.shape[0], -1
-    )
+    """Train `UnsupervisedBehavioralEncoder` on `M-2 train_cal` with ZERO labels
+    and 100% invariance to `train_cal` subject row ordering.
+    """
+    canon_order = canonical_signature_row_order(full_sig_cal)
+    probs_c = penc_probs_cal[canon_order]
+    sig_c = full_sig_cal[canon_order]
+
+    p_null = discover_unsupervised_null_baseline(probs_c)
+    delta_p = (probs_c - p_null[None, :, :]).reshape(probs_c.shape[0], -1)
     init_dict = _extract_unlabeled_extreme_rays(delta_p, d_z=d_z)
 
-    preds = penc_probs_cal.argmax(axis=-1)
+    preds = probs_c.argmax(axis=-1)
     agree = (preds[:, None, :] == preds[None, :, :]).mean(axis=-1)
     pos_mask = torch.from_numpy((agree > 0.90).astype(np.float32)).to(device)
     neg_mask = torch.from_numpy((agree < 0.84).astype(np.float32)).to(device)
-
-    virt_triples = discover_unlabeled_simplex_parallelograms(
-        penc_probs_cal, max_triples=512, seed=seed
+    closed_quads = _discover_closed_calibration_quads_exhaustive(
+        probs_c, device=device
     )
-    closed_quads: list[tuple[int, int, int, int]] = []
-    for i_t, j_t, k_t in virt_triples:
-        pv = penc_probs_cal[i_t] - penc_probs_cal[j_t] + penc_probs_cal[k_t]
-        dists = np.abs(penc_probs_cal - pv[None, :, :]).mean(axis=(1, 2))
-        best_l = int(np.argmin(dists))
-        if float(dists[best_l]) < 0.03:
-            closed_quads.append((i_t, j_t, k_t, best_l))
 
+    torch.manual_seed(seed)
     model = UnsupervisedBehavioralEncoder(
-        d_in=full_sig_cal.shape[1], d_z=d_z
+        d_in=sig_c.shape[1], d_z=d_z
     ).to(device)
     with torch.no_grad():
         model.dict_w.weight.copy_(torch.from_numpy(init_dict).to(device))
 
-    x_sig = torch.from_numpy(full_sig_cal).float().to(device)
+    x_sig = torch.from_numpy(sig_c).float().to(device)
     y_dp = torch.from_numpy(delta_p).float().to(device)
 
-    opt = torch.optim.AdamW(model.parameters(), lr=2.5e-3, weight_decay=1e-4)
+    opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=1e-4)
     for _st in range(steps):
         opt.zero_grad(set_to_none=True)
         z = model(x_sig)
@@ -587,7 +753,7 @@ def train_unsupervised_exp2_encoder(
             F.relu(0.9 - torch.sqrt(pw_dist2 + 1e-8)) * neg_mask
         ).sum() / torch.clamp(neg_mask.sum(), min=1.0)
 
-        loss_sparse = 0.02 * z.mean() + 0.05 * (z * (1.0 - z)).mean()
+        loss_sparse = 0.03 * z.mean() + 0.05 * (z * (1.0 - z)).mean()
         w_cols = F.normalize(model.dict_w.weight, dim=0)
         gram = w_cols.t() @ w_cols
         off_diag = gram - torch.diag(torch.diag(gram))
@@ -595,10 +761,10 @@ def train_unsupervised_exp2_encoder(
 
         loss_para = torch.zeros((), device=device)
         if closed_quads:
-            qi = [q[0] for q in closed_quads[:128]]
-            qj = [q[1] for q in closed_quads[:128]]
-            qk = [q[2] for q in closed_quads[:128]]
-            ql = [q[3] for q in closed_quads[:128]]
+            qi = [q[0] for q in closed_quads]
+            qj = [q[1] for q in closed_quads]
+            qk = [q[2] for q in closed_quads]
+            ql = [q[3] for q in closed_quads]
             loss_para = F.mse_loss(z[qi] - z[qj] + z[qk], z[ql])
 
         loss = (
@@ -607,7 +773,7 @@ def train_unsupervised_exp2_encoder(
             + 0.3 * loss_push
             + loss_sparse
             + 0.3 * loss_orth
-            + 2.0 * loss_para
+            + 2.5 * loss_para
         )
         loss.backward()
         opt.step()
@@ -661,14 +827,12 @@ def train_m13_factorized_encoder(
     full_sig_cal: np.ndarray,
     recipes_cal: np.ndarray,
     d_slot: int = 8,
-    steps: int = 800,
+    steps: int = 900,
     seed: int = 202612,
     device: str = "cuda",
 ) -> tuple[FactorizedBehavioralEncoder, dict[str, dict[int, np.ndarray]]]:
     """Calibrate `FactorizedBehavioralEncoder` across all `96` `M-13 train_cal`
-    checkpoints (`TinyMLP`, `TinyGRU`, `TinyTransformer`) so registered axis
-    commands `(Axis X -> Variant v)` and unlabeled contrast arithmetic
-    `z(src) + z(donor_+) - z(donor_-)` share one unified cross-arch chart.
+    checkpoints (`TinyMLP`, `TinyGRU`, `TinyTransformer`).
     """
     torch.manual_seed(seed)
     enc = FactorizedBehavioralEncoder(
@@ -688,7 +852,6 @@ def train_m13_factorized_encoder(
             + F.cross_entropy(enc.cls_b(zb), yb)
             + F.cross_entropy(enc.cls_c(zc), yc)
         )
-        # Pull same-factor slots tightly together across architectures & nuisances!
         loss_cluster = torch.zeros((), device=device)
         for z_s, y_s, n_v in ((za, ya, 3), (zb, yb, 2), (zc, yc, 2)):
             for v_i in range(n_v):
@@ -759,6 +922,19 @@ def verify_automorphism_tolerance(
     }
 
 
+def _preln_attention_residual(blk: _PreLNBlock, h: torch.Tensor) -> torch.Tensor:
+    """Compute exact post-attention residual `h_mid = h + attn_out(ln1(h))`."""
+    bsz, seqlen, d_m = h.shape
+    qkv = blk.qkv(blk.ln1(h)).view(bsz, seqlen, 3, blk.n_heads, blk.head_dim)
+    q = qkv[:, :, 0].transpose(1, 2)
+    k = qkv[:, :, 1].transpose(1, 2)
+    v = qkv[:, :, 2].transpose(1, 2)
+    scores = (q @ k.transpose(-2, -1)) / (blk.head_dim**0.5)
+    attn = torch.softmax(scores, dim=-1)
+    ctx = (attn @ v).transpose(1, 2).contiguous().view(bsz, seqlen, d_m)
+    return h + blk.out_proj(ctx)
+
+
 def align_model_to_anchor_exact_gauge(
     arch_id: str,
     anchor: nn.Module,
@@ -766,8 +942,8 @@ def align_model_to_anchor_exact_gauge(
     p_align_seqs: np.ndarray,
 ) -> tuple[nn.Module, dict[str, Any]]:
     """Activation-matched Git-Re-Basin Hungarian permutation alignment to `anchor`
-    with verified `<1e-12` `float64` / `<1e-6` `float32` prob forward invariance
-    and automatic identity fallback.
+    using exact post-attention residuals for Transformer FFN matching and verified
+    `<1e-12` `float64` / `<1e-6` `float32` prob forward invariance.
     """
     x_al = torch.from_numpy(p_align_seqs).long()
     anchor.eval()
@@ -776,14 +952,18 @@ def align_model_to_anchor_exact_gauge(
     if arch_id == "tiny_mlp":
         assert isinstance(anchor, TinyMLP) and isinstance(subject, TinyMLP)
         with torch.no_grad():
-            oh = F.one_hot(x_al, num_classes=11).float().reshape(x_al.shape[0], -1)
-            a_h1 = F.gelu(anchor.fc1(oh))  # (64, 128)
+            oh = (
+                F.one_hot(x_al, num_classes=11)
+                .float()
+                .reshape(x_al.shape[0], -1)
+            )
+            a_h1 = F.gelu(anchor.fc1(oh))
             s_h1 = F.gelu(subject.fc1(oh))
             sim1 = (a_h1.t() @ s_h1).cpu().numpy()
             _, col1 = linear_sum_assignment(-sim1)
             perm1 = torch.from_numpy(col1).long()
 
-            a_h2 = F.gelu(anchor.fc2(a_h1))  # (64, 96)
+            a_h2 = F.gelu(anchor.fc2(a_h1))
             s_h2 = F.gelu(subject.fc2(s_h1))
             sim2 = (a_h2.t() @ s_h2).cpu().numpy()
             _, col2 = linear_sum_assignment(-sim2)
@@ -807,22 +987,26 @@ def align_model_to_anchor_exact_gauge(
             for l_i in range(2):
                 ba = anchor.blocks[l_i]
                 bs = subject.blocks[l_i]
-                assert isinstance(ba, _PreLNBlock) and isinstance(bs, _PreLNBlock)
-                # Compare attention head norm/correlation for 2-head swap decision
+                assert isinstance(ba, _PreLNBlock) and isinstance(
+                    bs, _PreLNBlock
+                )
                 qa = ba.qkv(ba.ln1(ha)).view(-1, 3, 2, ba.head_dim)
                 qs = bs.qkv(bs.ln1(hs)).view(-1, 3, 2, bs.head_dim)
                 keep_score = float((qa * qs).sum().item())
                 swap_score = float((qa * qs[:, :, [1, 0], :]).sum().item())
                 swaps.append(swap_score > keep_score)
 
-                fa = F.gelu(ba.ff1(ba.ln2(ha))).reshape(-1, 96)
-                fs = F.gelu(bs.ff1(bs.ln2(hs))).reshape(-1, 96)
+                # Feed ACTUAL post-attention residual into ln2 -> ff1!
+                ha_mid = _preln_attention_residual(ba, ha)
+                hs_mid = _preln_attention_residual(bs, hs)
+                fa = F.gelu(ba.ff1(ba.ln2(ha_mid))).reshape(-1, 96)
+                fs = F.gelu(bs.ff1(bs.ln2(hs_mid))).reshape(-1, 96)
                 sim_ff = (fa.t() @ fs).cpu().numpy()
                 _, col_ff = linear_sum_assignment(-sim_ff)
                 ff_perms.append(torch.from_numpy(col_ff).long())
 
-                ha = ba(ha)
-                hs = bs(hs)
+                ha = ha_mid + ba.ff2(F.gelu(ba.ff1(ba.ln2(ha_mid))))
+                hs = hs_mid + bs.ff2(F.gelu(bs.ff1(bs.ln2(hs_mid))))
 
         cand = permute_tiny_transformer_automorphism(
             subject, (swaps[0], swaps[1]), (ff_perms[0], ff_perms[1])
@@ -837,7 +1021,9 @@ def align_model_to_anchor_exact_gauge(
 
 def flatten_model_params(model: nn.Module) -> np.ndarray:
     return (
-        torch.cat([p.detach().cpu().float().reshape(-1) for p in model.parameters()])
+        torch.cat(
+            [p.detach().cpu().float().reshape(-1) for p in model.parameters()]
+        )
         .numpy()
         .astype(np.float32)
     )
@@ -884,14 +1070,14 @@ class GaussianKRRWeightCompiler:
         self.sigma = max(1e-3, sigma_mult * med_dist)
         k_mat = np.exp(-sq / (2.0 * self.sigma**2))
         k_reg = k_mat + ridge_lambda * np.eye(self.x_cal.shape[0])
-        self.dual_weights = np.linalg.solve(k_reg, self.y_cal)  # (N_cal, N_params)
+        self.dual_weights = np.linalg.solve(k_reg, self.y_cal)
 
     def predict_state_dict(
         self, query_probs_1d: np.ndarray
     ) -> dict[str, torch.Tensor]:
         q = query_probs_1d.astype(np.float64)[None, :]
         sq_q = np.sum((q - self.x_cal) ** 2, axis=-1)
-        k_q = np.exp(-sq_q / (2.0 * self.sigma**2))  # (N_cal,)
+        k_q = np.exp(-sq_q / (2.0 * self.sigma**2))
         w_pred = (k_q @ self.dual_weights).astype(np.float32)
         return unflatten_to_state_dict(self.arch_id, w_pred)
 
@@ -902,17 +1088,15 @@ def fit_per_factor_response_prototypes(
     """Estimate per-factor `P_enc` response prototypes & probe masks on `train_cal`
     WITHOUT inspecting `P_enc` input tokens (`t_0` never read!).
     """
-    # Infer which of the 192 probes respond to axis A, B, or C purely from
-    # between-variant variance across `train_cal`!
-    p_cal = penc_probs_cal  # (N, 192, 8)
+    p_cal = penc_probs_cal
     axis_var = np.zeros((3, 192), dtype=np.float64)
     for ax_i, variants in ((0, (1, 2, 3)), (1, (1, 2)), (2, (1, 2))):
         means = np.stack(
             [p_cal[recipes_cal[:, ax_i] == v].mean(axis=0) for v in variants],
             axis=0,
-        )  # (V, 192, 8)
+        )
         axis_var[ax_i] = means.var(axis=0).sum(axis=-1)
-    inferred_axis_of_probe = np.argmax(axis_var, axis=0)  # (192,) in {0, 1, 2}
+    inferred_axis_of_probe = np.argmax(axis_var, axis=0)
 
     prototypes: dict[int, dict[int, np.ndarray]] = {0: {}, 1: {}, 2: {}}
     for ax_i, variants in ((0, (1, 2, 3)), (1, (1, 2)), (2, (1, 2))):
@@ -983,11 +1167,9 @@ def run_exp1_supervised_ft_arms(
         src_preds = m_src(x_all).argmax(dim=-1).cpu().numpy()
 
     true_tgt_y = evaluate_nominal_recipe(target_recipe, ft_seqs)
-    # Target labels on edited prefix; source-predicted labels on protected prefixes!
     is_tgt = ft_seqs[:, 0] == edit_prefix
     replay_y = np.where(is_tgt, true_tgt_y, src_preds)
 
-    # Stratified 80/20 internal train/stop split per prefix
     tr_idx_list: list[int] = []
     va_idx_list: list[int] = []
     for p_tok in PREFIX_TOKENS:
@@ -1137,7 +1319,6 @@ def run_exp3_blackbox_kd(
     best_va = 1e9
     best_sd: dict[str, torch.Tensor] | None = None
 
-    # Equal-query 192-KD tests both (1e-3, 3e-3); higher-query uses cosine 3e-3
     lr_grid: tuple[float, ...] = (
         (1e-3, 3e-3) if n_train <= 200 else (3e-3,)
     )
@@ -1197,27 +1378,33 @@ def evaluate_repeng_runtime_hook_non_native(
     dp_state: dict[str, torch.Tensor],
     penc_seqs: np.ndarray,
     eval_seqs: np.ndarray,
+    p_align_seqs: np.ndarray | None = None,
+    gauge_align_donors: bool = False,
     alpha: float = 1.0,
     device: str = "cuda",
 ) -> np.ndarray:
     """Non-native runtime RepEng activation-steering hook (`h + alpha*(h_+ - h_-)`),
-    evaluated strictly in its separate non-native runtime-hook category.
+    evaluated strictly in its separate non-native runtime-hook category (both
+    unaligned cross-lineage and `<1e-12`-verified `P_align` gauge-aligned).
     """
-    m_src = build_arch(arch_id, init_seed=0).to(device)
-    m_dm = build_arch(arch_id, init_seed=0).to(device)
-    m_dp = build_arch(arch_id, init_seed=0).to(device)
-    m_src.load_state_dict(
-        {k: v.to(device) for k, v in src_state.items()}, strict=True
-    )
-    m_dm.load_state_dict(
-        {k: v.to(device) for k, v in dm_state.items()}, strict=True
-    )
-    m_dp.load_state_dict(
-        {k: v.to(device) for k, v in dp_state.items()}, strict=True
-    )
-    m_src.eval()
-    m_dm.eval()
-    m_dp.eval()
+    m_src_cpu = build_arch(arch_id, init_seed=0)
+    m_dm_cpu = build_arch(arch_id, init_seed=0)
+    m_dp_cpu = build_arch(arch_id, init_seed=0)
+    m_src_cpu.load_state_dict(src_state, strict=True)
+    m_dm_cpu.load_state_dict(dm_state, strict=True)
+    m_dp_cpu.load_state_dict(dp_state, strict=True)
+
+    if gauge_align_donors and p_align_seqs is not None:
+        m_dm_cpu, _ = align_model_to_anchor_exact_gauge(
+            arch_id, m_src_cpu, m_dm_cpu, p_align_seqs
+        )
+        m_dp_cpu, _ = align_model_to_anchor_exact_gauge(
+            arch_id, m_src_cpu, m_dp_cpu, p_align_seqs
+        )
+
+    m_src = m_src_cpu.to(device).eval()
+    m_dm = m_dm_cpu.to(device).eval()
+    m_dp = m_dp_cpu.to(device).eval()
 
     x_p = torch.from_numpy(penc_seqs).long().to(device)
     x_e = torch.from_numpy(eval_seqs).long().to(device)
@@ -1234,10 +1421,9 @@ def evaluate_repeng_runtime_hook_non_native(
         raise ValueError(f"Unsupported RepEng arch: {arch_id}")
 
     with torch.no_grad():
-        # Weight each probe by donor contrast difference so inactive probes cancel!
         p_dm = torch.softmax(m_dm(x_p), dim=-1)
         p_dp = torch.softmax(m_dp(x_p), dim=-1)
-        w_p = 0.5 * (p_dp - p_dm).abs().sum(dim=-1, keepdim=True)  # (192, 1)
+        w_p = 0.5 * (p_dp - p_dm).abs().sum(dim=-1, keepdim=True)
         w_sum = torch.clamp(w_p.sum(), min=1e-4)
         steer_vec = (
             (penultimate(m_dp, x_p) - penultimate(m_dm, x_p)) * w_p
@@ -1283,7 +1469,6 @@ def cluster_bootstrap_ci(
             "n_clusters": k_c,
         }
     rng = np.random.default_rng(seed)
-    # Weight each cluster by its size so bootstrap targets episode mean
     c_sizes = np.array(
         [sum(1 for cid in cluster_ids if cid == uc) for uc in unique_clusters],
         dtype=np.float64,
