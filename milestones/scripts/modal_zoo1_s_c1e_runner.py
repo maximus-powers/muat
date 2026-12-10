@@ -2,7 +2,7 @@
 
 Executes `ZOO1_S_LADDER_C1E_TRANSPORT_PREREG.md` under the shared `$18.00`
 `C1-E + S1..S6` hard spend cap (starting live from current settled + ledger
-`C1-E` costs) and per-rung sub-caps (`S1 <= $2.30`, `S2 <= $1.80`, `S3 <= $2.80`,
+`C1-E` costs) and per-rung sub-caps (`S1 <= $2.30`, `S2 <= $1.80`, `S3 <= $2.60`,
 `S4 <= $2.60`, `S5 <= $3.10`, `S6 <= $3.70`), with `total_unique_params <= 10,000,000`.
 
 Modes (all parameterized by `--rung <S1..S6>`):
@@ -27,7 +27,7 @@ Modes (all parameterized by `--rung <S1..S6>`):
 4. `--mode dummy-preflight`:
    - Verifies `5 / 5` pre-claim public tamper rejections (`0` opens / `0` scores),
      `3` escrow group/stratum tamper rejections, `64B[32:]` AES-256-GCM surrogate
-     dry-run across all `18` arms, and 2-container race + cached retry (`(1, 1)`).
+     dry-run across all `20` arms, and 2-container race + cached retry (`(1, 1)`).
 5. `--mode generate-sealed-only --confirm-astra-s-sealed-gen-approved`:
    - Trains `sealed_test` blocks on `muat-zoo1-s-c1e-sealed` (`0` vault mounts,
      `0` escrow opens!) in worst-case-bounded sequential sub-batches.
@@ -67,21 +67,36 @@ FULL_L40S_CONTAINER_USD_PER_HR = 2.35
 CPU_HELPER_CONTAINER_USD_PER_HR = 0.20
 CONTAINER_OVERHEAD_SEC = 30.0
 
+SHARD_TIMEOUT_S1_S2_SEC = 480
+EVAL_TIMEOUT_S1_S2_SEC = 600
+SHARD_TIMEOUT_S3_S4_SEC = 840
+EVAL_TIMEOUT_S3_S4_SEC = 900
+SHARD_TIMEOUT_S5_SEC = 960
+EVAL_TIMEOUT_S5_SEC = 1080
+SHARD_TIMEOUT_S6_SEC = 1320
+EVAL_TIMEOUT_S6_SEC = 1440
+
+BUILD_SMOKE_CPU_TIMEOUT_SEC = 300
+MINI_SMOKE_GPU_TIMEOUT_SEC = 300
+PREFLIGHT_GPU_TIMEOUT_SEC = 600
+DUMMY_CPU_TIMEOUT_SEC = 180
+INSPECT_CPU_TIMEOUT_SEC = 180
+
 SHARD_TIMEOUT_BY_RUNG_SEC: dict[str, int] = {
-    "S1": 480,
-    "S2": 540,
-    "S3": 660,
-    "S4": 900,
-    "S5": 960,
-    "S6": 1320,
+    "S1": SHARD_TIMEOUT_S1_S2_SEC,
+    "S2": SHARD_TIMEOUT_S1_S2_SEC,
+    "S3": SHARD_TIMEOUT_S3_S4_SEC,
+    "S4": SHARD_TIMEOUT_S3_S4_SEC,
+    "S5": SHARD_TIMEOUT_S5_SEC,
+    "S6": SHARD_TIMEOUT_S6_SEC,
 }
 EVAL_TIMEOUT_BY_RUNG_SEC: dict[str, int] = {
-    "S1": 600,
-    "S2": 660,
-    "S3": 780,
-    "S4": 960,
-    "S5": 1080,
-    "S6": 1440,
+    "S1": EVAL_TIMEOUT_S1_S2_SEC,
+    "S2": EVAL_TIMEOUT_S1_S2_SEC,
+    "S3": EVAL_TIMEOUT_S3_S4_SEC,
+    "S4": EVAL_TIMEOUT_S3_S4_SEC,
+    "S5": EVAL_TIMEOUT_S5_SEC,
+    "S6": EVAL_TIMEOUT_S6_SEC,
 }
 RUNG_SUBCAP_USD: dict[str, float] = {
     "S1": 2.30,
@@ -100,8 +115,6 @@ RUNG_GPU_TIER: dict[str, str] = {
     "S6": "L40S",
 }
 
-DUMMY_CPU_TIMEOUT_SEC = 180
-INSPECT_CPU_TIMEOUT_SEC = 180
 MAX_CONCURRENT_SHARD_WORKERS = 5
 EXTERNAL_C1E_VERIFIER_FLOOR_USD = 0.02
 EXTERNAL_S_VERIFIER_FLOOR_PER_RUNG_USD = 0.02
@@ -559,6 +572,264 @@ def _finalize_s_stage_after_return(
     return metered
 
 
+def _mark_s_stage_failed_retaining_full_reservation(
+    s_ledger_path: Path,
+    entry_id: str,
+    error_summary: str,
+) -> float:
+    """Explicitly mark a failed/interrupted stage while retaining 100% of its reservation."""
+    ledger = _load_s_billing_ledger(s_ledger_path)
+    retained = 0.0
+    found = False
+    for ent in ledger["entries"]:
+        if ent.get("entry_id") == entry_id:
+            res_ub = float(ent["reserved_upper_bound_usd"])
+            ent["status"] = "FAILED_RETAINED_FULL_RESERVATION"
+            ent["metered_upper_usd"] = res_ub
+            ent["failed_unix"] = round(time.time(), 3)
+            ent["error_summary"] = str(error_summary)[:240]
+            retained = res_ub
+            found = True
+            break
+    if not found:
+        raise SC1EGuardError(f"Missing reservation entry_id={entry_id} on failure")
+    _save_s_billing_ledger(s_ledger_path, ledger)
+    return retained
+
+
+_EXPECTED_APP_FUNCTION_SPECS: dict[str, tuple[str | None, int]] = {
+    "build_s_c1e_manifest_and_cpu_smoke": (None, BUILD_SMOKE_CPU_TIMEOUT_SEC),
+    "verify_s_c1e_gpu_mini_fixture_smoke": ("L4", MINI_SMOKE_GPU_TIMEOUT_SEC),
+    "inspect_s_c1e_dev_cached_slots": (None, INSPECT_CPU_TIMEOUT_SEC),
+    "inspect_s_c1e_sealed_cached_slots": (None, INSPECT_CPU_TIMEOUT_SEC),
+    "train_s_c1e_dev_block_s1_s2_l4": ("L4", SHARD_TIMEOUT_S1_S2_SEC),
+    "train_s_c1e_dev_block_s3_s4_l4": ("L4", SHARD_TIMEOUT_S3_S4_SEC),
+    "train_s_c1e_dev_block_s5_l40s": ("L40S", SHARD_TIMEOUT_S5_SEC),
+    "train_s_c1e_dev_block_s6_l40s": ("L40S", SHARD_TIMEOUT_S6_SEC),
+    "train_s_c1e_sealed_block_s1_s2_l4": ("L4", SHARD_TIMEOUT_S1_S2_SEC),
+    "train_s_c1e_sealed_block_s3_s4_l4": ("L4", SHARD_TIMEOUT_S3_S4_SEC),
+    "train_s_c1e_sealed_block_s5_l40s": ("L40S", SHARD_TIMEOUT_S5_SEC),
+    "train_s_c1e_sealed_block_s6_l40s": ("L40S", SHARD_TIMEOUT_S6_SEC),
+    "evaluate_s_c1e_dev_s1_s2_l4": ("L4", EVAL_TIMEOUT_S1_S2_SEC),
+    "evaluate_s_c1e_dev_s3_s4_l4": ("L4", EVAL_TIMEOUT_S3_S4_SEC),
+    "evaluate_s_c1e_dev_s5_l40s": ("L40S", EVAL_TIMEOUT_S5_SEC),
+    "evaluate_s_c1e_dev_s6_l40s": ("L40S", EVAL_TIMEOUT_S6_SEC),
+    "prepare_s_c1e_dummy_preflight_gpu": ("L4", PREFLIGHT_GPU_TIMEOUT_SEC),
+    "_s_c1e_dummy_race_worker": (None, DUMMY_CPU_TIMEOUT_SEC),
+    "execute_private_oneshot_s_c1e_audit_s1_s2_l4": ("L4", EVAL_TIMEOUT_S1_S2_SEC),
+    "execute_private_oneshot_s_c1e_audit_s3_s4_l4": ("L4", EVAL_TIMEOUT_S3_S4_SEC),
+    "execute_private_oneshot_s_c1e_audit_s5_l40s": ("L40S", EVAL_TIMEOUT_S5_SEC),
+    "execute_private_oneshot_s_c1e_audit_s6_l40s": ("L40S", EVAL_TIMEOUT_S6_SEC),
+}
+
+
+def _select_rung_worker_names(rung_id: str) -> dict[str, str]:
+    """Return the exact tier-specific Modal worker names for `rung_id`."""
+    if rung_id in ("S1", "S2"):
+        suf = "s1_s2_l4"
+    elif rung_id in ("S3", "S4"):
+        suf = "s3_s4_l4"
+    elif rung_id == "S5":
+        suf = "s5_l40s"
+    elif rung_id == "S6":
+        suf = "s6_l40s"
+    else:
+        raise SC1EGuardError(f"Unknown rung_id in _select_rung_worker_names: {rung_id!r}")
+    return {
+        "dev_shard": f"train_s_c1e_dev_block_{suf}",
+        "sealed_shard": f"train_s_c1e_sealed_block_{suf}",
+        "dev_eval": f"evaluate_s_c1e_dev_{suf}",
+        "oneshot_eval": f"execute_private_oneshot_s_c1e_audit_{suf}",
+    }
+
+
+def _verify_worker_decorator_timeouts_equal_reservations(
+    script_path: Path,
+) -> dict[str, Any]:
+    """AST-verify every `@app.function` timeout/GPU equals its ledger reservation 1-for-1."""
+    tree = ast.parse(script_path.read_text(encoding="utf-8"))
+    const_ints: dict[str, int] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, int)
+        ):
+            const_ints[node.targets[0].id] = int(node.value.value)
+
+    found_specs: dict[str, tuple[str | None, int]] = {}
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef):
+            continue
+        for dec in node.decorator_list:
+            if (
+                isinstance(dec, ast.Call)
+                and isinstance(dec.func, ast.Attribute)
+                and isinstance(dec.func.value, ast.Name)
+                and dec.func.value.id == "app"
+                and dec.func.attr == "function"
+            ):
+                gpu_val: str | None = None
+                t_val: int | None = None
+                for kw in dec.keywords:
+                    if kw.arg == "gpu":
+                        if not (
+                            isinstance(kw.value, ast.Constant)
+                            and isinstance(kw.value.value, str)
+                        ):
+                            raise SC1EGuardError(
+                                f"Non-literal gpu on {node.name}"
+                            )
+                        gpu_val = str(kw.value.value)
+                    elif kw.arg == "timeout":
+                        if isinstance(kw.value, ast.Constant) and isinstance(
+                            kw.value.value, int
+                        ):
+                            t_val = int(kw.value.value)
+                        elif (
+                            isinstance(kw.value, ast.Name)
+                            and kw.value.id in const_ints
+                        ):
+                            t_val = const_ints[kw.value.id]
+                        else:
+                            raise SC1EGuardError(
+                                f"Unresolvable timeout decorator on {node.name}"
+                            )
+                if t_val is None:
+                    raise SC1EGuardError(f"@app.function {node.name} missing explicit timeout!")
+                found_specs[node.name] = (gpu_val, t_val)
+
+    if set(found_specs.keys()) != set(_EXPECTED_APP_FUNCTION_SPECS.keys()):
+        diff = sorted(set(found_specs.keys()) ^ set(_EXPECTED_APP_FUNCTION_SPECS.keys()))
+        raise SC1EGuardError(f"@app.function set mismatch vs expected specs: {diff}")
+    for fn_name, exp_pair in _EXPECTED_APP_FUNCTION_SPECS.items():
+        if found_specs[fn_name] != exp_pair:
+            raise SC1EGuardError(
+                f"Decorator mismatch on {fn_name}: got {found_specs[fn_name]}, expected {exp_pair}"
+            )
+
+    rung_verified: dict[str, dict[str, Any]] = {}
+    for r_id in ALLOWED_RUNGS:
+        wnames = _select_rung_worker_names(r_id)
+        exp_gpu = RUNG_GPU_TIER[r_id]
+        exp_sh_t = SHARD_TIMEOUT_BY_RUNG_SEC[r_id]
+        exp_ev_t = EVAL_TIMEOUT_BY_RUNG_SEC[r_id]
+        for role_k, exp_t in (
+            ("dev_shard", exp_sh_t),
+            ("sealed_shard", exp_sh_t),
+            ("dev_eval", exp_ev_t),
+            ("oneshot_eval", exp_ev_t),
+        ):
+            fn_n = wnames[role_k]
+            act_g, act_t = found_specs[fn_n]
+            if act_g != exp_gpu or act_t != exp_t:
+                raise SC1EGuardError(
+                    f"Rung {r_id} {role_k} ({fn_n}) decorator {(act_g, act_t)} != "
+                    f"reservation {(exp_gpu, exp_t)}!"
+                )
+        rung_verified[r_id] = {
+            "gpu_tier": exp_gpu,
+            "shard_timeout_sec_decorated_and_reserved": exp_sh_t,
+            "eval_timeout_sec_decorated_and_reserved": exp_ev_t,
+            "sentinel_2worker_upper_bound_usd": _worker_batch_upper_bound_usd(
+                2, exp_sh_t, _rung_rate_usd_per_hr(r_id)
+            ),
+        }
+
+    return {
+        "n_app_functions_verified": len(found_specs),
+        "all_decorators_equal_reservations": True,
+        "by_rung": rung_verified,
+    }
+
+
+def _validate_sentinel_receipt_for_resume(
+    rung_id: str,
+    manifest: dict[str, Any],
+    sent_path: Path,
+) -> dict[str, Any]:
+    """Fail-closed validation of `sent_path` before `run-dev-remaining` or warm sentinel retry.
+
+    Ensures a cached failing sentinel stays failed and cannot be bypassed merely
+    because `sent_path.exists()` is true.
+    """
+    if not sent_path.exists():
+        raise SC1EGuardError(f"Missing sentinel receipt {sent_path}; run-sentinel-only first!")
+    rec = json.loads(sent_path.read_text(encoding="utf-8"))
+    if rec.get("schema_version") != "muat_zoo1_s_c1e_sentinel_receipt_v1":
+        raise SC1EGuardError(f"Invalid sentinel schema in {sent_path}")
+    if rec.get("rung_id") != rung_id:
+        raise SC1EGuardError(f"Sentinel rung_id {rec.get('rung_id')} != {rung_id}")
+    if rec.get("manifest_sha256_verified") != manifest["manifest_sha256"]:
+        raise SC1EGuardError("Sentinel manifest_sha256 mismatch!")
+
+    exp_blks = sorted(str(b) for b in manifest["sentinel_block_ids"])
+    if rec.get("sentinel_blocks") != exp_blks:
+        raise SC1EGuardError(
+            f"Sentinel blocks {rec.get('sentinel_blocks')} != expected {exp_blks}"
+        )
+
+    n_sent_blks = len(exp_blks)
+    exp_cold_models = 13 * n_sent_blks
+    exp_total_slots = 15 * n_sent_blks
+    exp_eq_pairs = 2 * n_sent_blks
+    if int(rec.get("cold_fresh_unique_models_trained", -1)) != exp_cold_models:
+        raise SC1EGuardError(
+            f"Sentinel cold_fresh_unique_models_trained={rec.get('cold_fresh_unique_models_trained')} "
+            f"!= expected {exp_cold_models}"
+        )
+    if int(rec.get("sentinel_total_slots", -1)) != exp_total_slots:
+        raise SC1EGuardError(
+            f"Sentinel total_slots={rec.get('sentinel_total_slots')} != {exp_total_slots}"
+        )
+    if int(rec.get("same_sign_byte_identical_source_pairs", -1)) != exp_eq_pairs:
+        raise SC1EGuardError(
+            f"Sentinel byte-identical pairs={rec.get('same_sign_byte_identical_source_pairs')} != {exp_eq_pairs}"
+        )
+
+    q_slots = int(rec.get("sentinel_qualified_slots", -1))
+    if q_slots < 0 or q_slots > exp_total_slots:
+        raise SC1EGuardError(f"Invalid sentinel_qualified_slots={q_slots}")
+    recomp_rate = float(q_slots) / float(exp_total_slots)
+    rep_rate = float(rec.get("sentinel_qualification_rate", -1.0))
+    if abs(recomp_rate - rep_rate) > 1e-5:
+        raise SC1EGuardError(
+            f"Sentinel qualification rate mismatch: {rep_rate} vs {recomp_rate:.6f}"
+        )
+    if recomp_rate < MIN_COHORT_QUAL_RATE:
+        raise SC1EGuardError(
+            f"Cached sentinel QC FAILED ({q_slots}/{exp_total_slots} = {recomp_rate:.4f} < {MIN_COHORT_QUAL_RATE}); "
+            "cached failing sentinel must stay failed!"
+        )
+
+    cold_sec = float(rec.get("cold_sec_per_unique_model", -1.0))
+    proj_rem = float(rec.get("projected_remaining_rung_train_plus_eval_usd", -1.0))
+    bill_after = rec.get("billing_after_sentinel")
+    if (
+        not math.isfinite(cold_sec)
+        or cold_sec <= 0.0
+        or not math.isfinite(proj_rem)
+        or proj_rem <= 0.0
+        or not isinstance(bill_after, dict)
+    ):
+        raise SC1EGuardError("Invalid cold timing or cost projection in sentinel receipt!")
+
+    proj_rung_tot = float(bill_after["active_rung_effective_spent_usd"]) + proj_rem
+    proj_comb_tot = float(bill_after["combined_effective_spent_usd"]) + proj_rem
+    if (
+        not bool(rec.get("sentinel_cost_screen_passed", False))
+        or proj_rung_tot > RUNG_SUBCAP_USD[rung_id]
+        or proj_comb_tot > HARD_COMBINED_C1E_PLUS_S_CAP_USD
+    ):
+        raise SC1EGuardError(
+            f"Cached sentinel cost screen FAILED: proj_rung={proj_rung_tot:.4f}/{RUNG_SUBCAP_USD[rung_id]}, "
+            f"proj_comb={proj_comb_tot:.4f}/{HARD_COMBINED_C1E_PLUS_S_CAP_USD}"
+        )
+    return rec
+
+
 def _extract_validated_aes256_key(
     key_binding: Any, env_map: Mapping[str, str]
 ) -> bytes:
@@ -916,9 +1187,9 @@ def _verify_s_c1e_pre_claim_public_pins(
     return manifest, pools, aad_str, act_mods
 
 
-@app.function(cpu=2.0, memory=4096, timeout=300)
+@app.function(cpu=2.0, memory=4096, timeout=BUILD_SMOKE_CPU_TIMEOUT_SEC)
 def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
-    """Run scoped Ruff, AST guard, 120/120 family-disjointness, & swap-falsifier checks."""
+    """Run scoped Ruff, AST & timeout guards, 120/120 disjointness, g9 & swap checks."""
     import sys
 
     import numpy as np
@@ -933,10 +1204,13 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         ALLOWED_S_RUNGS,
         apply_s_gauge_equivariant_native_head_edit,
         apply_s_multilayer_factorized_edit,
+        build_s_c1e_narrow_arm_packets,
         build_s_c1e_rung_manifest,
         classify_s_c1e_subdomain,
         conceal_and_sort_s_axes_packet,
         draw_stratified_384_family_row_indices,
+        evaluate_s_c1e_sibling_g9_command,
+        expected_s_c1e_subject_binding,
         functional_forward_flat_params_s_arch,
         generate_s_c1e_global_family_pools,
         get_s_c1e_rung_pools,
@@ -968,6 +1242,9 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
 
     runner_p = Path("/repo/milestones/scripts/modal_zoo1_s_c1e_runner.py")
     ast_check = _verify_s_c1e_ast_decrypt_placement(runner_p)
+    decorator_timeout_check = _verify_worker_decorator_timeouts_equal_reservations(
+        runner_p
+    )
 
     # 2. Global 120 / 120 canonical family disjointness & S1..S6 <= 10M param verification
     gp = generate_s_c1e_global_family_pools()
@@ -1056,20 +1333,46 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
     p05_lo = s_c1e_target_probs(penc_seqs, 0.5, 0.5, 0.145, 0)
     p05_hi = s_c1e_target_probs(penc_seqs, 0.5, 0.5, 0.375, 0)
     samp_fixed = p05_lo[diag32].copy()
-    pkt_lo = conceal_and_sort_s_axes_packet(
-        axes_sigs, axes_uv, p05_lo, sampled_diag32_probs=samp_fixed
+    pkts_lo = build_s_c1e_narrow_arm_packets(
+        axes_sigs, axes_uv, p05_lo, diag32, sampled_diag32_probs=samp_fixed
     )
-    pkt_hi = conceal_and_sort_s_axes_packet(
-        axes_sigs, axes_uv, p05_hi, sampled_diag32_probs=samp_fixed
+    pkts_hi = build_s_c1e_narrow_arm_packets(
+        axes_sigs, axes_uv, p05_hi, diag32, sampled_diag32_probs=samp_fixed
     )
+    pkt_lo_d32 = pkts_lo["axes_9x192_plus_exact_diag32"]
+    pkt_hi_d32 = pkts_hi["axes_9x192_plus_exact_diag32"]
     src_p = s_c1e_target_probs(penc_seqs, 0.0, 0.75, 0.0, 1)
+
+    # Verify physical narrow-packet schema rejects over-privileged / wrong-class packets!
+    narrow_rejections = 0
+    overpriv_pkt = {
+        **conceal_and_sort_s_axes_packet(
+            axes_sigs, axes_uv, p05_lo, sampled_diag32_probs=samp_fixed
+        ),
+        "packet_access_class": "axes_9x192_plus_exact_diag32",
+    }
+    for bad_call in (
+        ("axes_only", pkt_lo_d32),
+        ("genuinely_sampled_32x16_512_pooled_blend_control", pkt_lo_d32),
+        ("exact_prob_pooled_blend_head_regime_e", pkts_lo["axes_9x192_plus_full_192_exact"]),
+        ("exact_prob_pooled_blend_head_regime_e", overpriv_pkt),
+    ):
+        try:
+            predict_s_c1e_arm_penc_probs(
+                bad_call[0], src_p, 0.0, 0.75, 1.0, 1.0, bad_call[1], diag32, opt_c, pub_dict
+            )
+            raise RuntimeError(f"Over-privileged packet unexpectedly accepted: {bad_call[0]}")
+        except ValueError:
+            narrow_rejections += 1
+    assert narrow_rejections == 4
 
     # (a) Non-interference of undisclosed 160 rows on diag32-pooled arms
     p05_corr = p05_lo.copy()
     p05_corr[non_diag] = np.roll(p05_corr[non_diag], shift=3, axis=1)
-    pkt_corr = conceal_and_sort_s_axes_packet(
-        axes_sigs, axes_uv, p05_corr, sampled_diag32_probs=samp_fixed
+    pkts_corr = build_s_c1e_narrow_arm_packets(
+        axes_sigs, axes_uv, p05_corr, diag32, sampled_diag32_probs=samp_fixed
     )
+    pkt_corr_d32 = pkts_corr["axes_9x192_plus_exact_diag32"]
     for pa in (
         "exact_prob_pooled_blend_head_regime_e",
         "exact_prob_pooled_poly2_head_regime_e",
@@ -1077,10 +1380,10 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         "public_fit_and_dev_nearest_snap_control",
     ):
         c1, gsz, _ = predict_s_c1e_arm_penc_probs(
-            pa, src_p, 0.0, 0.75, 1.0, 1.0, pkt_lo, diag32, opt_c, pub_dict
+            pa, src_p, 0.0, 0.75, 1.0, 1.0, pkt_lo_d32, diag32, opt_c, pub_dict
         )
         c2, _, _ = predict_s_c1e_arm_penc_probs(
-            pa, src_p, 0.0, 0.75, 1.0, 1.0, pkt_corr, diag32, opt_c, pub_dict
+            pa, src_p, 0.0, 0.75, 1.0, 1.0, pkt_corr_d32, diag32, opt_c, pub_dict
         )
         assert gsz == 48
         assert float(np.max(np.abs(c1 - c2))) <= 1e-12
@@ -1093,7 +1396,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_lo,
+        pkt_lo_d32,
         diag32,
         opt_c,
         pub_dict,
@@ -1105,7 +1408,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_corr,
+        pkt_corr_d32,
         diag32,
         opt_c,
         pub_dict,
@@ -1113,7 +1416,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
     assert gsz_lit == 96
     assert float(np.max(np.abs(lit_clean - lit_corr))) <= 1e-12
 
-    # (b) Sampled-512 control has 0.0 dependence on exact interior probabilities
+    # (b) Sampled-512 control physically lacks exact probs & has 0.0 dependence on exact interior probs
     s512_a, _, _ = predict_s_c1e_arm_penc_probs(
         "genuinely_sampled_32x16_512_pooled_blend_control",
         src_p,
@@ -1121,7 +1424,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_lo,
+        pkts_lo["axes_9x192_plus_sampled_diag32_16draws"],
         diag32,
         opt_c,
         pub_dict,
@@ -1133,13 +1436,40 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_hi,
+        pkts_hi["axes_9x192_plus_sampled_diag32_16draws"],
         diag32,
         opt_c,
         pub_dict,
     )
     sampled512_exact_noninterference = float(np.max(np.abs(s512_a - s512_b)))
     assert sampled512_exact_noninterference <= 1e-12
+
+    # Verify axes_only and unpooled_192 narrow packets also run cleanly
+    _, gsz_ax, _ = predict_s_c1e_arm_penc_probs(
+        "axes_only",
+        src_p,
+        0.0,
+        0.75,
+        1.0,
+        1.0,
+        pkts_lo["axes_only_9x192"],
+        diag32,
+        opt_c,
+        pub_dict,
+    )
+    _, gsz_unp, _ = predict_s_c1e_arm_penc_probs(
+        "unpooled_192_degree2_poly_regime_e",
+        src_p,
+        0.0,
+        0.75,
+        1.0,
+        1.0,
+        pkts_lo["axes_9x192_plus_full_192_exact"],
+        diag32,
+        opt_c,
+        pub_dict,
+    )
+    assert gsz_ax == 0 and gsz_unp == 192
 
     # (c) Intra-wing same-sign (0.145 vs 0.375) toggle
     pr_l, _, _ = predict_s_c1e_arm_penc_probs(
@@ -1149,7 +1479,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_lo,
+        pkt_lo_d32,
         diag32,
         opt_c,
         pub_dict,
@@ -1161,7 +1491,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_hi,
+        pkt_hi_d32,
         diag32,
         opt_c,
         pub_dict,
@@ -1179,10 +1509,10 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         "disclosed_wing_midpoint_quantizer_control",
     ):
         fl_l, _, _ = predict_s_c1e_arm_penc_probs(
-            flat_c, src_p, 0.0, 0.75, 1.0, 1.0, pkt_lo, diag32, opt_c, pub_dict
+            flat_c, src_p, 0.0, 0.75, 1.0, 1.0, pkt_lo_d32, diag32, opt_c, pub_dict
         )
         fl_h, _, _ = predict_s_c1e_arm_penc_probs(
-            flat_c, src_p, 0.0, 0.75, 1.0, 1.0, pkt_hi, diag32, opt_c, pub_dict
+            flat_c, src_p, 0.0, 0.75, 1.0, 1.0, pkt_hi_d32, diag32, opt_c, pub_dict
         )
         assert float(np.max(np.abs(fl_h - fl_l))) <= 1e-7
 
@@ -1194,7 +1524,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_hi,
+        pkt_hi_d32,
         diag32,
         opt_c,
         pub_dict,
@@ -1206,7 +1536,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
         0.75,
         1.0,
         1.0,
-        pkt_hi,
+        pkt_hi_d32,
         diag32,
         opt_c,
         pub_dict,
@@ -1325,6 +1655,196 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
     )
     assert gru_ih1_delta > 1e-4 and gru_head_delta > 1e-4
 
+    # 7. Astra `g9` sibling-preservation regression & boundary checks:
+    # (a) 600 source-disagreement rows -> 500 collapsed + 100 preserved must score 1/6 (0.166667), NOT 1.0!
+    src_a_600 = np.zeros(1000, dtype=np.int64)
+    src_b_600 = np.zeros(1000, dtype=np.int64)
+    src_a_600[:600] = 6
+    src_b_600[:600] = 7
+    ed_a_col = src_a_600.copy()
+    ed_b_col = src_a_600.copy()  # collapsed to src_a on rows [100..599]!
+    ed_b_col[:100] = 7  # preserved ONLY on rows [0..99]
+    g9_collapse = evaluate_s_c1e_sibling_g9_command(
+        edited_pair_preds=[(ed_a_col, ed_b_col)] * 8,
+        source_pair_preds=[(src_a_600, src_b_600)] * 8,
+        cluster_ids=[f"blk{i // 2}" for i in range(8)],
+        seed=202791,
+    )
+    collapse_mean = float(g9_collapse["paired_own_minus_swapped"]["mean"])
+    assert abs(collapse_mean - (1.0 / 6.0)) <= 1e-5, f"Expected 1/6, got {collapse_mean}"
+    assert g9_collapse["passes_prereg_g9_command"] is False
+
+    # (b) Coverage boundary: 3/8 qualifying pairs (37.5% < 50%) with 1.0 preservation -> MUST FAIL g9!
+    src_b_99 = np.zeros(1000, dtype=np.int64)
+    src_a_99 = np.zeros(1000, dtype=np.int64)
+    src_a_99[:99] = 6
+    src_b_99[:99] = 7
+    src_8_under = [(src_a_600, src_b_600)] * 3 + [(src_a_99, src_b_99)] * 5
+    g9_under50 = evaluate_s_c1e_sibling_g9_command(
+        edited_pair_preds=src_8_under,
+        source_pair_preds=src_8_under,
+        cluster_ids=[f"blk{i // 2}" for i in range(8)],
+        seed=202792,
+    )
+    assert (
+        g9_under50["verdict"] == "INDIVIDUAL_EXCEPTION_PRESERVED"
+        and g9_under50["qualifying_pairs_ge_floor"] == 3
+        and g9_under50["scheduled_pairs_total"] == 8
+        and g9_under50["passes_prereg_g9_command"] is False
+    )
+
+    # (c) Exact 50% coverage (4/8 qualifying pairs) + strict LCB > 0.20 boundary (0.18 -> False, 0.20 -> False, 0.25 -> True)
+    src_a_100 = np.zeros(200, dtype=np.int64)
+    src_b_100 = np.zeros(200, dtype=np.int64)
+    src_a_100[:100] = 6
+    src_b_100[:100] = 7
+    cids_8 = [f"blk{i // 2}" for i in range(8)]
+    for n_pres, exp_g9 in ((18, False), (20, False), (25, True)):
+        ed_a_b = src_a_100.copy()
+        ed_b_b = src_a_100.copy()
+        ed_b_b[:n_pres] = 7
+        src_mix = [(src_a_100, src_b_100)] * 4 + [(src_a_99[:200], src_b_99[:200])] * 4
+        ed_mix = [(ed_a_b, ed_b_b)] * 4 + [(src_a_99[:200], src_b_99[:200])] * 4
+        res_b = evaluate_s_c1e_sibling_g9_command(
+            edited_pair_preds=ed_mix,
+            source_pair_preds=src_mix,
+            cluster_ids=cids_8,
+            seed=202793 + n_pres,
+        )
+        assert res_b["passes_qualifying_pair_coverage_ge_50pct"] is True
+        assert res_b["passes_prereg_g9_command"] is exp_g9
+
+    # 8. Guard unit tests: failed reservation 100% retention, 5/5 sentinel-resume rejections, & partial-write twin byte reuse!
+    with tempfile.TemporaryDirectory() as tmp_g:
+        tg = Path(tmp_g)
+        led_p = tg / "test_ledger.json"
+        _save_s_billing_ledger(
+            led_p,
+            {
+                "schema_version": "muat_zoo1_s_c1e_billing_ledger_v1",
+                "entries": [
+                    {
+                        "entry_id": "e_fail_1",
+                        "app_id": "ap-test123",
+                        "rung_id": "S1",
+                        "stage": "cold_sentinel_wave0",
+                        "status": "IN_FLIGHT",
+                        "n_workers": 2,
+                        "timeout_sec": 480,
+                        "rate_usd_per_hr": 1.15,
+                        "reserved_upper_bound_usd": 0.325833,
+                        "metered_upper_usd": 0.325833,
+                    }
+                ],
+            },
+        )
+        ret_usd = _mark_s_stage_failed_retaining_full_reservation(
+            led_p, "e_fail_1", "simulated worker timeout"
+        )
+        led_after = _load_s_billing_ledger(led_p)
+        assert (
+            ret_usd == 0.325833
+            and led_after["entries"][0]["status"] == "FAILED_RETAINED_FULL_RESERVATION"
+            and float(led_after["entries"][0]["metered_upper_usd"]) == 0.325833
+        )
+
+        # Validate sentinel-resume guard accepts clean pilot & rejects 5/5 tamper/fail cases
+        n_sb = len(manifest["sentinel_block_ids"])
+        good_sent = {
+            "schema_version": "muat_zoo1_s_c1e_sentinel_receipt_v1",
+            "rung_id": rung_id,
+            "manifest_sha256_verified": manifest["manifest_sha256"],
+            "sentinel_blocks": sorted(manifest["sentinel_block_ids"]),
+            "cold_fresh_unique_models_trained": 13 * n_sb,
+            "sentinel_total_slots": 15 * n_sb,
+            "sentinel_qualified_slots": 15 * n_sb,
+            "sentinel_qualification_rate": 1.0,
+            "same_sign_byte_identical_source_pairs": 2 * n_sb,
+            "cold_gpu_elapsed_sec_sum": 130.0,
+            "cold_sec_per_unique_model": 5.0,
+            "projected_remaining_rung_train_plus_eval_usd": 0.90,
+            "sentinel_cost_screen_passed": True,
+            "billing_after_sentinel": {
+                "active_rung_effective_spent_usd": 0.35,
+                "combined_effective_spent_usd": 2.15,
+            },
+        }
+        sp_ok = tg / "sent_ok.json"
+        sp_ok.write_text(json.dumps(good_sent), encoding="utf-8")
+        _ = _validate_sentinel_receipt_for_resume(rung_id, manifest, sp_ok)
+
+        sent_tampers = [
+            {"manifest_sha256_verified": "0" * 64},
+            {"sentinel_blocks": ["wrong_blk"]},
+            {"cold_fresh_unique_models_trained": 0},
+            {
+                "sentinel_qualified_slots": int(12 * n_sb),
+                "sentinel_qualification_rate": round((12.0 * n_sb) / (15.0 * n_sb), 6),
+            },
+            {"projected_remaining_rung_train_plus_eval_usd": 9.99},
+        ]
+        sent_rej = 0
+        for s_idx, spatch in enumerate(sent_tampers):
+            sp_bad = tg / f"sent_bad_{s_idx}.json"
+            sp_bad.write_text(
+                json.dumps({**good_sent, **spatch}), encoding="utf-8"
+            )
+            try:
+                _validate_sentinel_receipt_for_resume(rung_id, manifest, sp_bad)
+                raise RuntimeError(f"Sentinel tamper {s_idx} unexpectedly passed!")
+            except SC1EGuardError:
+                sent_rej += 1
+        assert sent_rej == 5
+
+        # Partial-write twin byte reuse check: only `_src_high_s0.pt` exists on disk,
+        # verify `_prepopulate_block_binding_cache_from_disk` recovers exact bytes for `_src_low_s0`!
+        blk0_id = str(manifest["sentinel_block_ids"][0])
+        blk0_subs = [
+            s for s in manifest["subjects"] if s["cluster_block_id"] == blk0_id
+        ]
+        hi_s0 = next(
+            s
+            for s in blk0_subs
+            if s["role"] == "block_source"
+            and s["amp_tier"] == "high"
+            and s["subject_id"].endswith("_s0")
+        )
+        lo_s0 = next(
+            s
+            for s in blk0_subs
+            if s["role"] == "block_source"
+            and s["amp_tier"] == "low"
+            and s["subject_id"].endswith("_s0")
+        )
+        bkey_hi = expected_s_c1e_subject_binding(
+            hi_s0, pools["pool_digests"], manifest["training_recipe"]
+        )
+        bkey_lo = expected_s_c1e_subject_binding(
+            lo_s0, pools["pool_digests"], manifest["training_recipe"]
+        )
+        assert bkey_hi == bkey_lo
+        partial_dir = tg / "partial_ckpts"
+        partial_dir.mkdir(parents=True, exist_ok=True)
+        buf_tw = io.BytesIO()
+        torch.save(
+            {
+                "binding_sha256": bkey_hi,
+                "qualified": True,
+                "qc": {"qualified": True},
+                "state_dict": {
+                    k: v.detach().cpu()
+                    for k, v in build_s_rung_arch(hi_s0["arch_id"]).state_dict().items()
+                },
+            },
+            buf_tw,
+        )
+        hi_bytes = buf_tw.getvalue()
+        (partial_dir / f"{hi_s0['subject_id']}.pt").write_bytes(hi_bytes)
+        pre_mem = _prepopulate_block_binding_cache_from_disk(
+            blk0_subs, partial_dir, pools["pool_digests"], manifest["training_recipe"]
+        )
+        assert bkey_lo in pre_mem and pre_mem[bkey_lo][0] == hi_bytes
+
     _ = count_unique_params
     return {
         "manifest": manifest,
@@ -1333,6 +1853,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
             "scoped_ruff_exit_0": True,
             "scoped_ruff_files": S_C1E_SCOPED_RUFF_FILES,
             "ast_decrypt_placement": ast_check,
+            "worker_decorator_timeouts_equal_reservations": decorator_timeout_check,
             "manifest_sha256": manifest["manifest_sha256"],
             "escrow_withheld_candidate_sha256": pools[
                 "escrow_withheld_candidate_sha256"
@@ -1343,6 +1864,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
                 "verified_empty_pairwise_canonical_family_intersections"
             ],
             "escrow_tamper_rejections": escrow_rejections,
+            "narrow_packet_overprivilege_rejections": narrow_rejections,
             "valid_escrow_sample_meta": valid_meta,
             "undisclosed_160_row_noninterference_verified": True,
             "adapted_log_gap_synthetic_group_size": 48,
@@ -1351,6 +1873,11 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
             "intra_wing_same_sign_ask_shift": round(intra_wing_ask_shift, 6),
             "ask_subaction_swap_falsifier_full_tv_jump": round(sw_ask_full_tv, 6),
             "complement_factual_perm_falsifier_full_tv_jump": round(sw_cmp_full_tv, 6),
+            "g9_collapse_600_to_100_own_minus_swapped_mean": round(collapse_mean, 6),
+            "g9_boundary_and_collapse_checks_passed": True,
+            "failed_reservation_full_retention_verified": True,
+            "sentinel_resume_tamper_rejections": sent_rej,
+            "partial_write_twin_byte_reuse_verified": True,
             "gru_functional_forward_diff": gru_functional_diff,
             "gru_zero_edit_diff": gru_zero_diff,
             "gru_multilayer_vs_head_diff": round(gru_ml_vs_head_diff, 6),
@@ -1366,7 +1893,7 @@ def build_s_c1e_manifest_and_cpu_smoke(rung_id: str) -> dict[str, Any]:
     }
 
 
-@app.function(gpu="L4", cpu=4.0, memory=8192, timeout=300)
+@app.function(gpu="L4", cpu=4.0, memory=8192, timeout=MINI_SMOKE_GPU_TIMEOUT_SEC)
 def verify_s_c1e_gpu_mini_fixture_smoke(rung_id: str) -> dict[str, Any]:
     """CUDA L4 mini-fixture smoke: arm-order reversal invariance (`0.0` diff) + ablations."""
     import sys
@@ -1632,6 +2159,44 @@ def inspect_s_c1e_sealed_cached_slots(
     return out
 
 
+def _prepopulate_block_binding_cache_from_disk(
+    block_all_subjects: list[dict[str, Any]],
+    ckpt_dir: Path,
+    pool_digests: dict[str, Any],
+    recipe: dict[str, Any],
+) -> dict[str, tuple[bytes, dict[str, Any], bool]]:
+    """Pre-scan all 15 manifest slots in `blk_id` so a surviving sibling file reuses exact bytes for its twin."""
+    import torch
+
+    from model_zoo.dataset_generation.zoo1_s_c1e_transport import (
+        expected_s_c1e_subject_binding,
+    )
+
+    mem_cache: dict[str, tuple[bytes, dict[str, Any], bool]] = {}
+    if not ckpt_dir.exists():
+        return mem_cache
+    for sp in block_all_subjects:
+        bkey = expected_s_c1e_subject_binding(sp, pool_digests, recipe)
+        if bkey in mem_cache:
+            continue
+        p = ckpt_dir / f"{sp['subject_id']}.pt"
+        if not p.exists():
+            continue
+        try:
+            raw_b = p.read_bytes()
+            bl = torch.load(io.BytesIO(raw_b), map_location="cpu", weights_only=True)
+            if (
+                isinstance(bl, dict)
+                and bl.get("binding_sha256") == bkey
+                and isinstance(bl.get("qualified"), bool)
+                and isinstance(bl.get("state_dict"), dict)
+            ):
+                mem_cache[bkey] = (raw_b, bl["qc"], bool(bl["qualified"]))
+        except (OSError, RuntimeError, ValueError, KeyError, EOFError):
+            continue
+    return mem_cache
+
+
 def _train_s_c1e_single_block_impl(
     payload: dict[str, Any],
     vol: modal.Volume,
@@ -1671,7 +2236,10 @@ def _train_s_c1e_single_block_impl(
     x_tr = torch.from_numpy(tr_np).long().to("cuda")
     x_qc = torch.from_numpy(qc_np).long().to("cuda")
 
-    mem_cache: dict[str, tuple[bytes, dict[str, Any], bool]] = {}
+    block_all_subs = [s for s in man["subjects"] if s["cluster_block_id"] == blk_id]
+    mem_cache = _prepopulate_block_binding_cache_from_disk(
+        block_all_subs, ckpt_dir, pools["pool_digests"], recipe
+    )
     records: list[dict[str, Any]] = []
     digests: dict[str, str] = {}
     fresh_trained = 0
@@ -1680,38 +2248,19 @@ def _train_s_c1e_single_block_impl(
         sid = str(sp["subject_id"])
         bkey = expected_s_c1e_subject_binding(sp, pools["pool_digests"], recipe)
         out_p = ckpt_dir / f"{sid}.pt"
-        if out_p.exists():
-            try:
-                raw_b = out_p.read_bytes()
-                bl = torch.load(
-                    io.BytesIO(raw_b), map_location="cpu", weights_only=True
-                )
-                if (
-                    isinstance(bl, dict)
-                    and bl.get("binding_sha256") == bkey
-                    and isinstance(bl.get("qualified"), bool)
-                ):
-                    digests[sid] = _sha256_bytes(raw_b)
-                    records.append(
-                        {
-                            "subject_id": sid,
-                            "arch_id": sp["arch_id"],
-                            "split": sp["split"],
-                            "role": sp["role"],
-                            "qualified": bool(bl["qualified"]),
-                            "reused_from_cache": True,
-                            "qc": bl["qc"],
-                        }
-                    )
-                    continue
-            except (OSError, RuntimeError, ValueError, KeyError, EOFError):
-                raw_b = b""
-
         if bkey in mem_cache:
             raw_m, qcm_m, qual_m = mem_cache[bkey]
-            tmp_p = ckpt_dir / f"{sid}.{uuid.uuid4().hex[:8]}.tmp"
-            tmp_p.write_bytes(raw_m)
-            os.replace(tmp_p, out_p)
+            need_write = True
+            if out_p.exists():
+                try:
+                    if out_p.read_bytes() == raw_m:
+                        need_write = False
+                except OSError:
+                    need_write = True
+            if need_write:
+                tmp_p = ckpt_dir / f"{sid}.{uuid.uuid4().hex[:8]}.tmp"
+                tmp_p.write_bytes(raw_m)
+                os.replace(tmp_p, out_p)
             digests[sid] = _sha256_bytes(raw_m)
             records.append(
                 {
@@ -1795,23 +2344,10 @@ def _train_s_c1e_single_block_impl(
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=900,
+    timeout=SHARD_TIMEOUT_S1_S2_SEC,
     volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
 )
-def train_s_c1e_dev_block_l4(payload: dict[str, Any]) -> dict[str, Any]:
-    return _train_s_c1e_single_block_impl(
-        payload, s_c1e_dev_vol, Path("/vol/s_c1e_dev")
-    )
-
-
-@app.function(
-    gpu="L40S",
-    cpu=4.0,
-    memory=16384,
-    timeout=1320,
-    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
-)
-def train_s_c1e_dev_block_l40s(payload: dict[str, Any]) -> dict[str, Any]:
+def train_s_c1e_dev_block_s1_s2_l4(payload: dict[str, Any]) -> dict[str, Any]:
     return _train_s_c1e_single_block_impl(
         payload, s_c1e_dev_vol, Path("/vol/s_c1e_dev")
     )
@@ -1821,10 +2357,62 @@ def train_s_c1e_dev_block_l40s(payload: dict[str, Any]) -> dict[str, Any]:
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=900,
+    timeout=SHARD_TIMEOUT_S3_S4_SEC,
+    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
+)
+def train_s_c1e_dev_block_s3_s4_l4(payload: dict[str, Any]) -> dict[str, Any]:
+    return _train_s_c1e_single_block_impl(
+        payload, s_c1e_dev_vol, Path("/vol/s_c1e_dev")
+    )
+
+
+@app.function(
+    gpu="L40S",
+    cpu=4.0,
+    memory=16384,
+    timeout=SHARD_TIMEOUT_S5_SEC,
+    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
+)
+def train_s_c1e_dev_block_s5_l40s(payload: dict[str, Any]) -> dict[str, Any]:
+    return _train_s_c1e_single_block_impl(
+        payload, s_c1e_dev_vol, Path("/vol/s_c1e_dev")
+    )
+
+
+@app.function(
+    gpu="L40S",
+    cpu=4.0,
+    memory=16384,
+    timeout=SHARD_TIMEOUT_S6_SEC,
+    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
+)
+def train_s_c1e_dev_block_s6_l40s(payload: dict[str, Any]) -> dict[str, Any]:
+    return _train_s_c1e_single_block_impl(
+        payload, s_c1e_dev_vol, Path("/vol/s_c1e_dev")
+    )
+
+
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=8192,
+    timeout=SHARD_TIMEOUT_S1_S2_SEC,
     volumes={"/vol/s_c1e_sealed": s_c1e_sealed_vol},
 )
-def train_s_c1e_sealed_block_l4(payload: dict[str, Any]) -> dict[str, Any]:
+def train_s_c1e_sealed_block_s1_s2_l4(payload: dict[str, Any]) -> dict[str, Any]:
+    return _train_s_c1e_single_block_impl(
+        payload, s_c1e_sealed_vol, Path("/vol/s_c1e_sealed")
+    )
+
+
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=8192,
+    timeout=SHARD_TIMEOUT_S3_S4_SEC,
+    volumes={"/vol/s_c1e_sealed": s_c1e_sealed_vol},
+)
+def train_s_c1e_sealed_block_s3_s4_l4(payload: dict[str, Any]) -> dict[str, Any]:
     return _train_s_c1e_single_block_impl(
         payload, s_c1e_sealed_vol, Path("/vol/s_c1e_sealed")
     )
@@ -1834,10 +2422,23 @@ def train_s_c1e_sealed_block_l4(payload: dict[str, Any]) -> dict[str, Any]:
     gpu="L40S",
     cpu=4.0,
     memory=16384,
-    timeout=1320,
+    timeout=SHARD_TIMEOUT_S5_SEC,
     volumes={"/vol/s_c1e_sealed": s_c1e_sealed_vol},
 )
-def train_s_c1e_sealed_block_l40s(payload: dict[str, Any]) -> dict[str, Any]:
+def train_s_c1e_sealed_block_s5_l40s(payload: dict[str, Any]) -> dict[str, Any]:
+    return _train_s_c1e_single_block_impl(
+        payload, s_c1e_sealed_vol, Path("/vol/s_c1e_sealed")
+    )
+
+
+@app.function(
+    gpu="L40S",
+    cpu=4.0,
+    memory=16384,
+    timeout=SHARD_TIMEOUT_S6_SEC,
+    volumes={"/vol/s_c1e_sealed": s_c1e_sealed_vol},
+)
+def train_s_c1e_sealed_block_s6_l40s(payload: dict[str, Any]) -> dict[str, Any]:
     return _train_s_c1e_single_block_impl(
         payload, s_c1e_sealed_vol, Path("/vol/s_c1e_sealed")
     )
@@ -1872,11 +2473,40 @@ def _evaluate_s_c1e_dev_impl(rung_id: str) -> dict[str, Any]:
     if k_ord >= 2:
         pr_id = f"S{k_ord - 1}"
         pr_dir = Path("/vol/s_c1e_dev/checkpoints") / pr_id
-        if pr_dir.exists():
+        pr_dev_p = (
+            Path("/repo/milestones/06_empirical_and_open_llms")
+            / f"zoo1_s_c1e_{pr_id.lower()}_dev_results.json"
+        )
+        if pr_dir.exists() and pr_dev_p.exists():
+            pr_raw = pr_dev_p.read_bytes()
+            pr_obj = json.loads(pr_raw.decode("utf-8"))
+            pr_prom = (
+                pr_obj.get("dev_evaluation", {})
+                .get("gate_evaluations", {})
+                .get("simplicity_and_resolution_promotion_decision", {})
+                .get("promoted_complete_arm", "exact_prob_pooled_blend_head_regime_e")
+            )
+            if pr_prom == "NONE_NEXT_RUNG_NOT_EARNED":
+                pr_prom = "exact_prob_pooled_blend_head_regime_e"
+            pr_man = build_s_c1e_rung_manifest(pr_id, global_pools=gp)
+            pr_dev_subs = [s for s in pr_man["subjects"] if s["split"] == "dev_val"]
+            from model_zoo.dataset_generation.zoo1_c_tasks import sha256_canonical_json
+
+            pr_dev_sha = sha256_canonical_json(
+                {
+                    str(s["subject_id"]): _sha256_bytes(
+                        (pr_dir / f"{s['subject_id']}.pt").read_bytes()
+                    )
+                    for s in pr_dev_subs
+                }
+            )
             prior_ctx = {
-                "manifest": build_s_c1e_rung_manifest(pr_id, global_pools=gp),
+                "manifest": pr_man,
                 "ckpt_root": pr_dir,
                 "pools": get_s_c1e_rung_pools(pr_id, global_pools=gp),
+                "prior_promoted_complete_arm": pr_prom,
+                "prior_checkpoints_agg_sha256": pr_dev_sha,
+                "prior_receipt_sha256": _sha256_bytes(pr_raw),
             }
 
     dev_res = score_s_c1e_rung_on_split(
@@ -1904,21 +2534,10 @@ def _evaluate_s_c1e_dev_impl(rung_id: str) -> dict[str, Any]:
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=960,
+    timeout=EVAL_TIMEOUT_S1_S2_SEC,
     volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
 )
-def evaluate_s_c1e_dev_l4(rung_id: str) -> dict[str, Any]:
-    return _evaluate_s_c1e_dev_impl(rung_id)
-
-
-@app.function(
-    gpu="L40S",
-    cpu=4.0,
-    memory=16384,
-    timeout=1440,
-    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
-)
-def evaluate_s_c1e_dev_l40s(rung_id: str) -> dict[str, Any]:
+def evaluate_s_c1e_dev_s1_s2_l4(rung_id: str) -> dict[str, Any]:
     return _evaluate_s_c1e_dev_impl(rung_id)
 
 
@@ -1926,7 +2545,40 @@ def evaluate_s_c1e_dev_l40s(rung_id: str) -> dict[str, Any]:
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=600,
+    timeout=EVAL_TIMEOUT_S3_S4_SEC,
+    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
+)
+def evaluate_s_c1e_dev_s3_s4_l4(rung_id: str) -> dict[str, Any]:
+    return _evaluate_s_c1e_dev_impl(rung_id)
+
+
+@app.function(
+    gpu="L40S",
+    cpu=4.0,
+    memory=16384,
+    timeout=EVAL_TIMEOUT_S5_SEC,
+    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
+)
+def evaluate_s_c1e_dev_s5_l40s(rung_id: str) -> dict[str, Any]:
+    return _evaluate_s_c1e_dev_impl(rung_id)
+
+
+@app.function(
+    gpu="L40S",
+    cpu=4.0,
+    memory=16384,
+    timeout=EVAL_TIMEOUT_S6_SEC,
+    volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
+)
+def evaluate_s_c1e_dev_s6_l40s(rung_id: str) -> dict[str, Any]:
+    return _evaluate_s_c1e_dev_impl(rung_id)
+
+
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=8192,
+    timeout=PREFLIGHT_GPU_TIMEOUT_SEC,
     volumes={"/vol/s_c1e_dev": s_c1e_dev_vol},
 )
 def prepare_s_c1e_dummy_preflight_gpu(
@@ -2217,13 +2869,31 @@ def _execute_private_oneshot_s_c1e_audit_impl(
     if k_ord >= 2:
         pr_id = f"S{k_ord - 1}"
         pr_dir = Path("/vol/s_c1e_sealed/checkpoints") / pr_id
-        if pr_dir.exists():
-            gp = generate_s_c1e_global_family_pools()
-            prior_ctx = {
-                "manifest": build_s_c1e_rung_manifest(pr_id, global_pools=gp),
-                "ckpt_root": pr_dir,
-                "pools": get_s_c1e_rung_pools(pr_id, global_pools=gp),
-            }
+        pr_conf_p = (
+            Path("/repo/milestones/06_empirical_and_open_llms")
+            / f"zoo1_s_c1e_{pr_id.lower()}_sealed_confirmatory_results.json"
+        )
+        if not pr_dir.exists() or not pr_conf_p.exists():
+            raise SC1EGuardError(
+                f"Rung {rung_id} requires frozen prior rung {pr_id} checkpoints and confirmatory receipt!"
+            )
+        pr_raw = pr_conf_p.read_bytes()
+        pr_conf = json.loads(pr_raw.decode("utf-8"))
+        pr_prom = str(
+            pr_conf["sealed_confirmatory_evaluation"]["gate_evaluations"][
+                "simplicity_and_resolution_promotion_decision"
+            ]["promoted_complete_arm"]
+        )
+        pr_ckpt_sha = str(pr_conf["sealed_checkpoints_sha256_verified"])
+        gp = generate_s_c1e_global_family_pools()
+        prior_ctx = {
+            "manifest": build_s_c1e_rung_manifest(pr_id, global_pools=gp),
+            "ckpt_root": pr_dir,
+            "pools": get_s_c1e_rung_pools(pr_id, global_pools=gp),
+            "prior_promoted_complete_arm": pr_prom,
+            "prior_checkpoints_agg_sha256": pr_ckpt_sha,
+            "prior_receipt_sha256": _sha256_bytes(pr_raw),
+        }
 
     def _run_private_evaluation_once() -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -2275,14 +2945,49 @@ def _execute_private_oneshot_s_c1e_audit_impl(
     gpu="L4",
     cpu=4.0,
     memory=8192,
-    timeout=960,
+    timeout=EVAL_TIMEOUT_S1_S2_SEC,
     secrets=[modal.Secret.from_name("muat-zoo1-v4-evaluator-master")],
     volumes={
         "/vol/s_c1e_sealed": s_c1e_sealed_vol,
         "/evaluator": vault_vol.read_only(),
     },
 )
-def execute_private_oneshot_s_c1e_audit_l4(
+def execute_private_oneshot_s_c1e_audit_s1_s2_l4(
+    rung_id: str,
+    freeze_commit_sha: str,
+    expected_commitment_sha256: str,
+    expected_runner_sha256: str,
+    expected_manifest_sha256: str,
+    expected_reserve_sha256: str,
+    expected_ciphertext_file_sha256: str,
+    expected_sealed_checkpoints_sha256: str,
+    expected_module_digests: dict[str, str],
+) -> dict[str, Any]:
+    return _execute_private_oneshot_s_c1e_audit_impl(
+        rung_id,
+        freeze_commit_sha,
+        expected_commitment_sha256,
+        expected_runner_sha256,
+        expected_manifest_sha256,
+        expected_reserve_sha256,
+        expected_ciphertext_file_sha256,
+        expected_sealed_checkpoints_sha256,
+        expected_module_digests,
+    )
+
+
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=8192,
+    timeout=EVAL_TIMEOUT_S3_S4_SEC,
+    secrets=[modal.Secret.from_name("muat-zoo1-v4-evaluator-master")],
+    volumes={
+        "/vol/s_c1e_sealed": s_c1e_sealed_vol,
+        "/evaluator": vault_vol.read_only(),
+    },
+)
+def execute_private_oneshot_s_c1e_audit_s3_s4_l4(
     rung_id: str,
     freeze_commit_sha: str,
     expected_commitment_sha256: str,
@@ -2310,14 +3015,14 @@ def execute_private_oneshot_s_c1e_audit_l4(
     gpu="L40S",
     cpu=4.0,
     memory=16384,
-    timeout=1440,
+    timeout=EVAL_TIMEOUT_S5_SEC,
     secrets=[modal.Secret.from_name("muat-zoo1-v4-evaluator-master")],
     volumes={
         "/vol/s_c1e_sealed": s_c1e_sealed_vol,
         "/evaluator": vault_vol.read_only(),
     },
 )
-def execute_private_oneshot_s_c1e_audit_l40s(
+def execute_private_oneshot_s_c1e_audit_s5_l40s(
     rung_id: str,
     freeze_commit_sha: str,
     expected_commitment_sha256: str,
@@ -2338,6 +3043,55 @@ def execute_private_oneshot_s_c1e_audit_l40s(
         expected_ciphertext_file_sha256,
         expected_sealed_checkpoints_sha256,
         expected_module_digests,
+    )
+
+
+@app.function(
+    gpu="L40S",
+    cpu=4.0,
+    memory=16384,
+    timeout=EVAL_TIMEOUT_S6_SEC,
+    secrets=[modal.Secret.from_name("muat-zoo1-v4-evaluator-master")],
+    volumes={
+        "/vol/s_c1e_sealed": s_c1e_sealed_vol,
+        "/evaluator": vault_vol.read_only(),
+    },
+)
+def execute_private_oneshot_s_c1e_audit_s6_l40s(
+    rung_id: str,
+    freeze_commit_sha: str,
+    expected_commitment_sha256: str,
+    expected_runner_sha256: str,
+    expected_manifest_sha256: str,
+    expected_reserve_sha256: str,
+    expected_ciphertext_file_sha256: str,
+    expected_sealed_checkpoints_sha256: str,
+    expected_module_digests: dict[str, str],
+) -> dict[str, Any]:
+    return _execute_private_oneshot_s_c1e_audit_impl(
+        rung_id,
+        freeze_commit_sha,
+        expected_commitment_sha256,
+        expected_runner_sha256,
+        expected_manifest_sha256,
+        expected_reserve_sha256,
+        expected_ciphertext_file_sha256,
+        expected_sealed_checkpoints_sha256,
+        expected_module_digests,
+    )
+
+
+def _select_rung_modal_workers(
+    rung_id: str,
+) -> tuple[modal.Function, modal.Function, modal.Function, modal.Function]:
+    """Select the exact tier-decorated Modal Function objects matching `rung_id`'s reservations."""
+    wn = _select_rung_worker_names(rung_id)
+    gmap = globals()
+    return (
+        gmap[wn["dev_shard"]],
+        gmap[wn["sealed_shard"]],
+        gmap[wn["dev_eval"]],
+        gmap[wn["oneshot_eval"]],
     )
 
 
@@ -2464,7 +3218,13 @@ def _run_guarded_single_block_subbatches(
             downstream_rung_reserve_usd=downstream_rung_reserve_usd,
         )
         t_b0 = time.perf_counter()
-        sub_res = list(shard_modal_fn.map(sub_tasks))
+        try:
+            sub_res = list(shard_modal_fn.map(sub_tasks))
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, entry_id, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         sub_wall = time.perf_counter() - t_b0
         per_worker_floor = sub_wall / float(max(1, n_sub))
         elapsed_list = [
@@ -2510,6 +3270,10 @@ def main(
     if rung_id not in ALLOWED_RUNGS:
         raise SC1EGuardError(f"Unsupported --rung {rung!r}; expected one of {ALLOWED_RUNGS}")
 
+    _ = _verify_worker_decorator_timeouts_equal_reservations(
+        REPO_ROOT / "milestones/scripts/modal_zoo1_s_c1e_runner.py"
+    )
+
     out_dir = REPO_ROOT / "milestones/06_empirical_and_open_llms"
     rl = rung_id.lower()
     c1e_ledger_path = out_dir / "zoo1_c1e_billing_ledger.json"
@@ -2526,16 +3290,8 @@ def main(
     conf_path = out_dir / f"zoo1_s_c1e_{rl}_sealed_confirmatory_results.json"
 
     rate_hr = _rung_rate_usd_per_hr(rung_id)
-    is_l40s = RUNG_GPU_TIER[rung_id] == "L40S"
-    dev_shard_fn = train_s_c1e_dev_block_l40s if is_l40s else train_s_c1e_dev_block_l4
-    sealed_shard_fn = (
-        train_s_c1e_sealed_block_l40s if is_l40s else train_s_c1e_sealed_block_l4
-    )
-    dev_eval_fn = evaluate_s_c1e_dev_l40s if is_l40s else evaluate_s_c1e_dev_l4
-    oneshot_fn = (
-        execute_private_oneshot_s_c1e_audit_l40s
-        if is_l40s
-        else execute_private_oneshot_s_c1e_audit_l4
+    dev_shard_fn, sealed_shard_fn, dev_eval_fn, oneshot_fn = (
+        _select_rung_modal_workers(rung_id)
     )
 
     if mode == "refresh-cpu-pins":
@@ -2546,11 +3302,17 @@ def main(
             rung_id=rung_id,
             stage="refresh_cpu_pins_and_ruff",
             n_workers=1,
-            timeout_sec=300,
+            timeout_sec=BUILD_SMOKE_CPU_TIMEOUT_SEC,
             rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
         )
         t_c0 = time.perf_counter()
-        res = build_s_c1e_manifest_and_cpu_smoke.remote(rung_id)
+        try:
+            res = build_s_c1e_manifest_and_cpu_smoke.remote(rung_id)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_cpu, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_cpu,
@@ -2580,11 +3342,17 @@ def main(
             rung_id=rung_id,
             stage="build_manifest_and_cpu_smoke",
             n_workers=1,
-            timeout_sec=300,
+            timeout_sec=BUILD_SMOKE_CPU_TIMEOUT_SEC,
             rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
         )
         t_c0 = time.perf_counter()
-        res = build_s_c1e_manifest_and_cpu_smoke.remote(rung_id)
+        try:
+            res = build_s_c1e_manifest_and_cpu_smoke.remote(rung_id)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_cpu, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_cpu,
@@ -2598,11 +3366,17 @@ def main(
             rung_id=rung_id,
             stage="cuda_l4_mini_fixture_smoke",
             n_workers=1,
-            timeout_sec=300,
+            timeout_sec=MINI_SMOKE_GPU_TIMEOUT_SEC,
             rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
         )
         t_g0 = time.perf_counter()
-        gpu_mini = verify_s_c1e_gpu_mini_fixture_smoke.remote(rung_id)
+        try:
+            gpu_mini = verify_s_c1e_gpu_mini_fixture_smoke.remote(rung_id)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_gpu, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_gpu,
@@ -2635,6 +3409,11 @@ def main(
                 f"Refusing {rung_id} run-sentinel-only without --confirm-astra-s-sentinel-approved"
             )
         manifest = _verify_local_rung_manifest(rung_id, man_path)
+        if sent_path.exists():
+            _ = _validate_sentinel_receipt_for_resume(rung_id, manifest, sent_path)
+            print(sent_path.read_text(encoding="utf-8"))
+            return
+
         sent_blks = set(manifest["sentinel_block_ids"])
         sent_subs = [
             s
@@ -2652,7 +3431,13 @@ def main(
             rate_usd_per_hr=rate_hr,
         )
         t_s0 = time.perf_counter()
-        s_res = list(dev_shard_fn.map(sent_tasks))
+        try:
+            s_res = list(dev_shard_fn.map(sent_tasks))
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         s_wall = time.perf_counter() - t_s0
         per_w_floor = s_wall / float(max(1, len(sent_tasks)))
         _finalize_s_stage_after_return(
@@ -2670,46 +3455,50 @@ def main(
         cold_trained = sum(int(r["fresh_unique_models_trained"]) for r in s_res)
         cold_gpu_sec = sum(float(r["gpu_elapsed_sec"]) for r in s_res)
 
-        if not sent_path.exists() and cold_trained == 13 * len(sent_tasks):
-            per_model_sec = cold_gpu_sec / float(cold_trained)
-            rem_unique = (
-                int(manifest["counts"]["train_cal_unique_checkpoints"])
-                + int(manifest["counts"]["dev_val_unique_checkpoints"])
-                + int(manifest["counts"]["sealed_test_unique_checkpoints"])
-                - cold_trained
-            )
-            rem_train_usd = (rem_unique * per_model_sec * 1.15 / 3600.0) * rate_hr
-            bill_mid = compute_effective_combined_c1e_plus_s_spend_summary(
-                c1e_ledger_path, s_ledger_path, active_rung=rung_id
-            )
-            sent_rec = {
-                "schema_version": "muat_zoo1_s_c1e_sentinel_receipt_v1",
-                "rung_id": rung_id,
-                "manifest_sha256_verified": manifest["manifest_sha256"],
-                "sentinel_blocks": sorted(sent_blks),
-                "cold_fresh_unique_models_trained": cold_trained,
-                "sentinel_total_slots": len(s_records),
-                "sentinel_qualified_slots": s_qual,
-                "sentinel_qualification_rate": round(s_rate, 6),
-                "same_sign_byte_identical_source_pairs": eq_pairs,
-                "cold_gpu_elapsed_sec_sum": round(cold_gpu_sec, 4),
-                "cold_sec_per_unique_model": round(per_model_sec, 4),
-                "projected_remaining_rung_train_plus_eval_usd": round(
-                    rem_train_usd + 0.35, 4
-                ),
-                "billing_after_sentinel": bill_mid,
-            }
-            sent_path.write_text(
-                json.dumps(sent_rec, indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
-        elif not sent_path.exists():
+        if cold_trained != 13 * len(sent_tasks):
             raise SC1EGuardError(
                 f"Expected cold sentinel ({13 * len(sent_tasks)} models), got {cold_trained}!"
             )
 
-        if s_rate < MIN_COHORT_QUAL_RATE:
-            raise SC1EGuardError(f"{rung_id} sentinel QC {s_rate:.3f} < 0.85!")
+        per_model_sec = cold_gpu_sec / float(cold_trained)
+        rem_unique = (
+            int(manifest["counts"]["train_cal_unique_checkpoints"])
+            + int(manifest["counts"]["dev_val_unique_checkpoints"])
+            + int(manifest["counts"]["sealed_test_unique_checkpoints"])
+            - cold_trained
+        )
+        rem_train_usd = (rem_unique * per_model_sec * 1.15 / 3600.0) * rate_hr
+        proj_rem = round(rem_train_usd + 0.35, 4)
+        bill_mid = compute_effective_combined_c1e_plus_s_spend_summary(
+            c1e_ledger_path, s_ledger_path, active_rung=rung_id
+        )
+        cost_ok = bool(
+            float(bill_mid["active_rung_effective_spent_usd"]) + proj_rem
+            <= RUNG_SUBCAP_USD[rung_id]
+            and float(bill_mid["combined_effective_spent_usd"]) + proj_rem
+            <= HARD_COMBINED_C1E_PLUS_S_CAP_USD
+        )
+        sent_rec = {
+            "schema_version": "muat_zoo1_s_c1e_sentinel_receipt_v1",
+            "rung_id": rung_id,
+            "manifest_sha256_verified": manifest["manifest_sha256"],
+            "sentinel_blocks": sorted(sent_blks),
+            "cold_fresh_unique_models_trained": cold_trained,
+            "sentinel_total_slots": len(s_records),
+            "sentinel_qualified_slots": s_qual,
+            "sentinel_qualification_rate": round(s_rate, 6),
+            "same_sign_byte_identical_source_pairs": eq_pairs,
+            "cold_gpu_elapsed_sec_sum": round(cold_gpu_sec, 4),
+            "cold_sec_per_unique_model": round(per_model_sec, 4),
+            "projected_remaining_rung_train_plus_eval_usd": proj_rem,
+            "sentinel_cost_screen_passed": cost_ok,
+            "billing_after_sentinel": bill_mid,
+        }
+        sent_path.write_text(
+            json.dumps(sent_rec, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        _ = _validate_sentinel_receipt_for_resume(rung_id, manifest, sent_path)
         print(sent_path.read_text(encoding="utf-8"))
         return
 
@@ -2719,8 +3508,7 @@ def main(
                 f"Refusing {rung_id} run-dev-remaining without --confirm-astra-s-dev-remaining-approved"
             )
         manifest = _verify_local_rung_manifest(rung_id, man_path)
-        if not sent_path.exists():
-            raise SC1EGuardError(f"Missing {sent_path}; run-sentinel-only first!")
+        _ = _validate_sentinel_receipt_for_resume(rung_id, manifest, sent_path)
 
         dev_cal_subs = [
             s for s in manifest["subjects"] if s["split"] in ("train_cal", "dev_val")
@@ -2738,7 +3526,13 @@ def main(
             rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
             downstream_rung_reserve_usd=eval_ub,
         )
-        insp = inspect_s_c1e_dev_cached_slots.remote(rung_id, dev_cal_subs)
+        try:
+            insp = inspect_s_c1e_dev_cached_slots.remote(rung_id, dev_cal_subs)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_ins, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_ins,
@@ -2832,7 +3626,13 @@ def main(
             timeout_sec=EVAL_TIMEOUT_BY_RUNG_SEC[rung_id],
             rate_usd_per_hr=rate_hr,
         )
-        ev_out = dev_eval_fn.remote(rung_id)
+        try:
+            ev_out = dev_eval_fn.remote(rung_id)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_ev, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_ev,
@@ -2891,18 +3691,24 @@ def main(
             rung_id=rung_id,
             stage="dummy_preflight_gpu_surrogate",
             n_workers=1,
-            timeout_sec=600,
+            timeout_sec=PREFLIGHT_GPU_TIMEOUT_SEC,
             rate_usd_per_hr=FULL_L4_CONTAINER_USD_PER_HR,
             downstream_rung_reserve_usd=race_ub,
         )
-        prep = prepare_s_c1e_dummy_preflight_gpu.remote(
-            rung_id,
-            freeze_commit_sha,
-            runner_sha,
-            manifest["manifest_sha256"],
-            manifest["pool_digests"]["escrow_withheld_candidate_sha256"],
-            mod_digests,
-        )
+        try:
+            prep = prepare_s_c1e_dummy_preflight_gpu.remote(
+                rung_id,
+                freeze_commit_sha,
+                runner_sha,
+                manifest["manifest_sha256"],
+                manifest["pool_digests"]["escrow_withheld_candidate_sha256"],
+                mod_digests,
+            )
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_pg, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_pg,
@@ -2921,8 +3727,14 @@ def main(
         )
         ns_dummy = f"dummy_s_c1e_{rl}_{uuid.uuid4().hex[:10]}"
         w_pay = {**prep, "rung_id": rung_id, "namespace": ns_dummy}
-        race_2 = list(_s_c1e_dummy_race_worker.map([w_pay, w_pay]))
-        retry_1 = _s_c1e_dummy_race_worker.remote(w_pay)
+        try:
+            race_2 = list(_s_c1e_dummy_race_worker.map([w_pay, w_pay]))
+            retry_1 = _s_c1e_dummy_race_worker.remote(w_pay)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_rc, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_rc,
@@ -2999,7 +3811,13 @@ def main(
             rate_usd_per_hr=CPU_HELPER_CONTAINER_USD_PER_HR,
             downstream_rung_reserve_usd=oneshot_ub,
         )
-        insp = inspect_s_c1e_sealed_cached_slots.remote(rung_id, sealed_subs)
+        try:
+            insp = inspect_s_c1e_sealed_cached_slots.remote(rung_id, sealed_subs)
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_si, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         _finalize_s_stage_after_return(
             s_ledger_path,
             eid_si,
@@ -3105,17 +3923,23 @@ def main(
             rate_usd_per_hr=rate_hr,
         )
         oneshot_app_id = str(getattr(app, "app_id", "") or "").strip()
-        res_1s = oneshot_fn.remote(
-            rung_id,
-            freeze_commit_sha,
-            commitment_sha256,
-            runner_sha,
-            manifest["manifest_sha256"],
-            manifest["pool_digests"]["escrow_withheld_candidate_sha256"],
-            ciphertext_file_sha256,
-            srec_loaded["sealed_checkpoints_json_sha256"],
-            mod_digests,
-        )
+        try:
+            res_1s = oneshot_fn.remote(
+                rung_id,
+                freeze_commit_sha,
+                commitment_sha256,
+                runner_sha,
+                manifest["manifest_sha256"],
+                manifest["pool_digests"]["escrow_withheld_candidate_sha256"],
+                ciphertext_file_sha256,
+                srec_loaded["sealed_checkpoints_json_sha256"],
+                mod_digests,
+            )
+        except BaseException as exc:
+            _mark_s_stage_failed_retaining_full_reservation(
+                s_ledger_path, eid_1s, f"{type(exc).__name__}: {exc}"
+            )
+            raise
         ev_sec = float(res_1s["result"].get("evaluation_elapsed_sec", 90.0))
         _finalize_s_stage_after_return(
             s_ledger_path,

@@ -1207,19 +1207,107 @@ def train_s_c1e_subject(
 def conceal_and_sort_s_axes_packet(
     axes_sigs: np.ndarray,
     axes_uv: np.ndarray,
-    oneshot_exact_probs: np.ndarray,
+    oneshot_exact_probs: np.ndarray | None = None,
     sampled_diag32_probs: np.ndarray | None = None,
-) -> dict[str, np.ndarray]:
+) -> dict[str, Any]:
     """Canonically sort the 9 boundary slots by `(u, v)` (`0` block or tier bits!)."""
     perm = np.lexsort((axes_uv[:, 1], axes_uv[:, 0]))
-    out = {
+    out: dict[str, Any] = {
         "axes_sigs": np.ascontiguousarray(axes_sigs[perm]),
         "axes_uv": np.ascontiguousarray(axes_uv[perm]),
-        "oneshot_exact_probs": np.ascontiguousarray(oneshot_exact_probs),
     }
+    if oneshot_exact_probs is not None:
+        out["oneshot_exact_probs"] = np.ascontiguousarray(oneshot_exact_probs)
     if sampled_diag32_probs is not None:
         out["sampled_diag32_probs"] = np.ascontiguousarray(sampled_diag32_probs)
     return out
+
+
+def get_s_c1e_arm_packet_access_class(arm_name: str) -> str:
+    """Return the strict physical calibration-packet access class for `arm_name`."""
+    if arm_name == "axes_only":
+        return "axes_only_9x192"
+    if arm_name == "genuinely_sampled_32x16_512_pooled_blend_control":
+        return "axes_9x192_plus_sampled_diag32_16draws"
+    if arm_name == "unpooled_192_degree2_poly_regime_e":
+        return "axes_9x192_plus_full_192_exact"
+    if arm_name in (
+        "exact_prob_pooled_blend_head_regime_e",
+        "literal_c1e_additive_gap_pooled_blend_head_regime_e",
+        "exact_prob_pooled_poly2_head_regime_e",
+        "exact_prob_pooled_blend_multilayer_factorized_regime_e",
+        "exact_prob_pooled_poly2_multilayer_factorized_regime_e",
+        "same_packet_poly2_merged_lora_r4",
+        "sign_only_weighted_median_opt_control",
+        "sign_only_half_0p50_control",
+        "public_fit_and_dev_nearest_snap_control",
+        "disclosed_wing_midpoint_quantizer_control",
+        "ask_subaction_swap_falsifier_control",
+        "complement_factual_perm_falsifier_control",
+    ):
+        return "axes_9x192_plus_exact_diag32"
+    if arm_name in (
+        "unedited_source_identity_control",
+        "paired_64plus32_hybrid_replay_merged_lora_r8",
+        "paired_64plus32_source_replay_merged_lora_r8",
+        "paired_64plus32_class_only_merged_lora_r8",
+        "paired_64plus32_class_only_adamw_full",
+    ):
+        return "no_interior_calibration_packet"
+    raise ValueError(f"Unknown S-ladder arm_name: {arm_name!r}")
+
+
+def build_s_c1e_narrow_arm_packets(
+    axes_sigs: np.ndarray,
+    axes_uv: np.ndarray,
+    oneshot_exact_probs_full: np.ndarray,
+    diag32_indices: list[int],
+    sampled_diag32_probs: np.ndarray,
+) -> dict[str, dict[str, Any]]:
+    """Construct physically narrow per-access-class calibration packets.
+
+    Guarantees restricted and sampled arms never receive prohibited arrays in memory:
+    - `axes_only_9x192`: ONLY `(9, 192, 8)` boundary axes + `(9, 2)` `(u, v)`.
+    - `axes_9x192_plus_sampled_diag32_16draws`: axes + `(32, 8)` sampled `diag32`
+      (`0` exact interior probabilities in packet!).
+    - `axes_9x192_plus_exact_diag32`: axes + `(32, 8)` exact `diag32` slice
+      (`0` undisclosed non-`diag32` rows in packet!).
+    - `axes_9x192_plus_full_192_exact`: axes + `(192, 8)` exact interior table
+      (supplied ONLY to `unpooled_192_degree2_poly_regime_e`).
+    """
+    assert oneshot_exact_probs_full.shape == (192, C5_NUM_ACTIONS)
+    assert sampled_diag32_probs.shape == (len(diag32_indices), C5_NUM_ACTIONS)
+    base_ax = conceal_and_sort_s_axes_packet(axes_sigs, axes_uv)
+    ax_s = base_ax["axes_sigs"]
+    uv_s = base_ax["axes_uv"]
+    diag32_exact = np.ascontiguousarray(oneshot_exact_probs_full[diag32_indices])
+    samp_d32 = np.ascontiguousarray(sampled_diag32_probs)
+    full_192 = np.ascontiguousarray(oneshot_exact_probs_full)
+    return {
+        "axes_only_9x192": {
+            "packet_access_class": "axes_only_9x192",
+            "axes_sigs": ax_s,
+            "axes_uv": uv_s,
+        },
+        "axes_9x192_plus_sampled_diag32_16draws": {
+            "packet_access_class": "axes_9x192_plus_sampled_diag32_16draws",
+            "axes_sigs": ax_s,
+            "axes_uv": uv_s,
+            "sampled_diag32_probs": samp_d32,
+        },
+        "axes_9x192_plus_exact_diag32": {
+            "packet_access_class": "axes_9x192_plus_exact_diag32",
+            "axes_sigs": ax_s,
+            "axes_uv": uv_s,
+            "diag32_exact_probs": diag32_exact,
+        },
+        "axes_9x192_plus_full_192_exact": {
+            "packet_access_class": "axes_9x192_plus_full_192_exact",
+            "axes_sigs": ax_s,
+            "axes_uv": uv_s,
+            "oneshot_exact_probs": full_192,
+        },
+    }
 
 
 def infer_grouped_ask_lambda_from_diag32(
@@ -1723,6 +1811,7 @@ S_C1E_REGISTERED_ARMS: tuple[str, ...] = (
     "ask_subaction_swap_falsifier_control",
     "complement_factual_perm_falsifier_control",
     "unedited_source_identity_control",
+    "paired_64plus32_hybrid_replay_merged_lora_r8",
     "paired_64plus32_source_replay_merged_lora_r8",
     "paired_64plus32_class_only_merged_lora_r8",
     "paired_64plus32_class_only_adamw_full",
@@ -1743,6 +1832,46 @@ def permute_complement_factual_zero_group_err(probs: np.ndarray) -> np.ndarray:
     return out
 
 
+def _assert_narrow_packet_schema(
+    arm_name: str,
+    arm_packet: dict[str, Any],
+    n_diag32: int,
+) -> str:
+    """Reject any over-privileged or un-narrowed packet before surface estimation."""
+    exp_cls = get_s_c1e_arm_packet_access_class(arm_name)
+    act_cls = arm_packet.get("packet_access_class")
+    if act_cls != exp_cls:
+        raise ValueError(
+            f"Arm {arm_name!r} requires physical packet_access_class={exp_cls!r}, got {act_cls!r}"
+        )
+    keys = set(arm_packet.keys())
+    if exp_cls == "axes_only_9x192":
+        req = {"packet_access_class", "axes_sigs", "axes_uv"}
+        if keys != req:
+            raise ValueError(f"axes_only packet contains forbidden keys: {sorted(keys - req)}")
+    elif exp_cls == "axes_9x192_plus_sampled_diag32_16draws":
+        req = {"packet_access_class", "axes_sigs", "axes_uv", "sampled_diag32_probs"}
+        if keys != req:
+            raise ValueError(f"sampled512 packet contains forbidden keys: {sorted(keys - req)}")
+        if arm_packet["sampled_diag32_probs"].shape != (n_diag32, C5_NUM_ACTIONS):
+            raise ValueError("Invalid sampled_diag32_probs shape!")
+    elif exp_cls == "axes_9x192_plus_exact_diag32":
+        req = {"packet_access_class", "axes_sigs", "axes_uv", "diag32_exact_probs"}
+        if keys != req:
+            raise ValueError(f"diag32-exact packet contains forbidden keys: {sorted(keys - req)}")
+        if arm_packet["diag32_exact_probs"].shape != (n_diag32, C5_NUM_ACTIONS):
+            raise ValueError("Invalid diag32_exact_probs shape!")
+    elif exp_cls == "axes_9x192_plus_full_192_exact":
+        req = {"packet_access_class", "axes_sigs", "axes_uv", "oneshot_exact_probs"}
+        if keys != req:
+            raise ValueError(f"full-192 packet contains unexpected keys: {sorted(keys ^ req)}")
+        if arm_packet["oneshot_exact_probs"].shape != (192, C5_NUM_ACTIONS):
+            raise ValueError("Invalid oneshot_exact_probs shape!")
+    else:
+        raise ValueError(f"Arm {arm_name!r} does not consume an interior calibration packet!")
+    return exp_cls
+
+
 def predict_s_c1e_arm_penc_probs(
     arm_name: str,
     src_penc_probs: np.ndarray,
@@ -1750,20 +1879,90 @@ def predict_s_c1e_arm_penc_probs(
     v_src_hat: float,
     u_tgt: float,
     v_tgt: float,
-    concealed_packet: dict[str, np.ndarray],
+    concealed_packet: dict[str, Any],
     diag32_indices: list[int],
     weighted_median_opt_c: float,
     public_snap_dictionary: list[float],
     disclosed_wing_midpoints: list[float] | None = None,
 ) -> tuple[np.ndarray, int, float]:
-    """Predict `(192, 8)` target `P_enc` probs, inferred group size, and `lambda_used`."""
+    """Predict `(192, 8)` target `P_enc` probs from a physically narrow `concealed_packet`."""
+    exp_cls = _assert_narrow_packet_schema(
+        arm_name, concealed_packet, len(diag32_indices)
+    )
     axes_sigs = concealed_packet["axes_sigs"]
     axes_uv = concealed_packet["axes_uv"]
-    diag32_exact = concealed_packet["oneshot_exact_probs"][diag32_indices]
+    wing_mids = disclosed_wing_midpoints or [-1.42, -0.26, 0.26, 1.42]
+
+    if exp_cls == "axes_only_9x192":
+        return (
+            predict_c1_surface_from_opaque_packet(
+                "axes_only",
+                src_penc_probs,
+                u_src_hat,
+                v_src_hat,
+                u_tgt,
+                v_tgt,
+                {"axes_sigs": axes_sigs, "axes_uv": axes_uv},
+            ),
+            0,
+            0.0,
+        )
+
+    if exp_cls == "axes_9x192_plus_sampled_diag32_16draws":
+        samp_diag32 = concealed_packet["sampled_diag32_probs"]
+        lam_samp, _, _, _ = infer_grouped_ask_lambda_from_diag32(
+            axes_sigs, axes_uv, samp_diag32, diag32_indices
+        )
+        pooled_s, grp_s, _ = infer_gap_pooled_grouped_ask_05(
+            axes_sigs, axes_uv, samp_diag32, diag32_indices
+        )
+        pkt_s = {
+            "axes_sigs": axes_sigs,
+            "axes_uv": axes_uv,
+            "oneshot_exact_probs": pooled_s,
+        }
+        return (
+            predict_c1_surface_from_opaque_packet(
+                "joint_1shot_exact_logits",
+                src_penc_probs,
+                u_src_hat,
+                v_src_hat,
+                u_tgt,
+                v_tgt,
+                pkt_s,
+            ),
+            len(grp_s),
+            lam_samp,
+        )
+
+    if exp_cls == "axes_9x192_plus_full_192_exact":
+        full_192 = concealed_packet["oneshot_exact_probs"]
+        lam_full, _, _, _ = infer_grouped_ask_lambda_from_diag32(
+            axes_sigs, axes_uv, full_192[diag32_indices], diag32_indices
+        )
+        return (
+            predict_c1_surface_from_opaque_packet(
+                "degree2_tensor_poly_1shot",
+                src_penc_probs,
+                u_src_hat,
+                v_src_hat,
+                u_tgt,
+                v_tgt,
+                {
+                    "axes_sigs": axes_sigs,
+                    "axes_uv": axes_uv,
+                    "oneshot_exact_probs": full_192,
+                },
+            ),
+            192,
+            lam_full,
+        )
+
+    # Remaining arms all consume strictly `axes_9x192_plus_exact_diag32` (`(32, 8)` slice only!)
+    diag32_exact = concealed_packet["diag32_exact_probs"]
     lam_hat_raw, _, _, _ = infer_grouped_ask_lambda_from_diag32(
         axes_sigs, axes_uv, diag32_exact, diag32_indices
     )
-    wing_mids = disclosed_wing_midpoints or [-1.42, -0.26, 0.26, 1.42]
 
     if arm_name in (
         "exact_prob_pooled_blend_head_regime_e",
@@ -1803,34 +2002,6 @@ def predict_s_c1e_arm_penc_probs(
         elif arm_name == "complement_factual_perm_falsifier_control":
             surf = permute_complement_factual_zero_group_err(surf)
         return surf, len(grp), lam_hat_raw
-
-    if arm_name == "genuinely_sampled_32x16_512_pooled_blend_control":
-        samp_diag32 = concealed_packet["sampled_diag32_probs"]
-        assert samp_diag32.shape == (len(diag32_indices), C5_NUM_ACTIONS)
-        lam_samp, _, _, _ = infer_grouped_ask_lambda_from_diag32(
-            axes_sigs, axes_uv, samp_diag32, diag32_indices
-        )
-        pooled_s, grp_s, _ = infer_gap_pooled_grouped_ask_05(
-            axes_sigs, axes_uv, samp_diag32, diag32_indices
-        )
-        pkt_s = {
-            "axes_sigs": axes_sigs,
-            "axes_uv": axes_uv,
-            "oneshot_exact_probs": pooled_s,
-        }
-        return (
-            predict_c1_surface_from_opaque_packet(
-                "joint_1shot_exact_logits",
-                src_penc_probs,
-                u_src_hat,
-                v_src_hat,
-                u_tgt,
-                v_tgt,
-                pkt_s,
-            ),
-            len(grp_s),
-            lam_samp,
-        )
 
     if arm_name in (
         "exact_prob_pooled_poly2_head_regime_e",
@@ -1898,24 +2069,7 @@ def predict_s_c1e_arm_penc_probs(
             lam_use,
         )
 
-    map_unp = {
-        "unpooled_192_degree2_poly_regime_e": "degree2_tensor_poly_1shot",
-        "axes_only": "axes_only",
-    }
-    lam_rep = 0.0 if arm_name == "axes_only" else lam_hat_raw
-    return (
-        predict_c1_surface_from_opaque_packet(
-            map_unp[arm_name],
-            src_penc_probs,
-            u_src_hat,
-            v_src_hat,
-            u_tgt,
-            v_tgt,
-            concealed_packet,
-        ),
-        0,
-        lam_rep,
-    )
+    raise ValueError(f"Unhandled arm_name in predict_s_c1e_arm_penc_probs: {arm_name!r}")
 
 
 def select_s_c1e_promoted_arm(
@@ -2023,6 +2177,76 @@ def _within_group_cond_tv(
     return tv_ask, tv_comp
 
 
+def evaluate_s_c1e_sibling_g9_command(
+    *,
+    edited_pair_preds: list[tuple[np.ndarray, np.ndarray]],
+    source_pair_preds: list[tuple[np.ndarray, np.ndarray]],
+    cluster_ids: list[str],
+    support_floor: int = 100,
+    min_qualifying_pair_fraction: float = 0.50,
+    strict_lcb_95_floor: float = 0.20,
+    seed: int = 202613,
+) -> dict[str, Any]:
+    """Evaluate preregistered `g9` sibling preservation strictly on SOURCE disagreements!
+
+    Calls `evaluate_three_zone_sibling_preservation` with named keyword arguments
+    (`edited_pair_preds=..., source_pair_preds=...`) so collapsed edited outputs on
+    `src_a != src_b` count against preservation rather than disappearing from the
+    support mask, and enforces BOTH preregistered `g9` requirements:
+    1. `qualifying_pairs_ge_floor / scheduled_pairs_total >= 0.50` at `|D_12| >= 100`
+       source-disagreement rows (`2 * qualifying_pairs_ge_floor >= scheduled_pairs_total`),
+    2. 2-sided 95% cluster-bootstrap `lcb_95 > +0.20` (strict inequality).
+    """
+    n_sched_pairs = len(source_pair_preds)
+    assert len(edited_pair_preds) == n_sched_pairs and len(cluster_ids) == n_sched_pairs
+    base = evaluate_three_zone_sibling_preservation(
+        edited_pair_preds=edited_pair_preds,
+        source_pair_preds=source_pair_preds,
+        cluster_ids=cluster_ids,
+        support_floor=support_floor,
+        seed=seed,
+    )
+    sched_blocks = sorted(set(cluster_ids))
+    qual_blocks: set[str] = set()
+    for (src_a, src_b), cid in zip(source_pair_preds, cluster_ids, strict=True):
+        if int(np.sum(src_a != src_b)) >= support_floor:
+            qual_blocks.add(str(cid))
+
+    n_qual_pairs = int(base["qualifying_pairs_ge_floor"])
+    q_frac = (
+        round(float(n_qual_pairs) / float(n_sched_pairs), 6)
+        if n_sched_pairs > 0
+        else 0.0
+    )
+    if abs(min_qualifying_pair_fraction - 0.50) <= 1e-12:
+        passes_cov = bool(n_sched_pairs > 0 and (2 * n_qual_pairs >= n_sched_pairs))
+    else:
+        passes_cov = bool(
+            n_sched_pairs > 0
+            and (
+                float(n_qual_pairs) + 1e-12
+                >= min_qualifying_pair_fraction * n_sched_pairs
+            )
+        )
+    ci_obj = base.get("paired_own_minus_swapped")
+    lcb_95 = None if ci_obj is None else float(ci_obj["lcb_95"])
+    passes_lcb = bool(lcb_95 is not None and lcb_95 > strict_lcb_95_floor)
+    return {
+        **base,
+        "scheduled_pairs_total": int(n_sched_pairs),
+        "qualifying_pair_fraction": q_frac,
+        "scheduled_blocks_total": len(sched_blocks),
+        "qualifying_blocks_ge_floor": len(qual_blocks),
+        "prereg_g9_min_qualifying_pair_fraction": round(
+            float(min_qualifying_pair_fraction), 4
+        ),
+        "prereg_g9_strict_lcb_95_floor": round(float(strict_lcb_95_floor), 4),
+        "passes_qualifying_pair_coverage_ge_50pct": passes_cov,
+        "passes_strict_lcb_95_gt_0p20": passes_lcb,
+        "passes_prereg_g9_command": bool(passes_cov and passes_lcb),
+    }
+
+
 def _deterministic_rng_from_tag(tag: str) -> np.random.Generator:
     seed_int = int.from_bytes(hashlib.sha256(tag.encode("utf-8")).digest()[:8], "little")
     return np.random.default_rng(seed_int)
@@ -2097,8 +2321,13 @@ def score_s_c1e_rung_on_split(
 
     comp_popt = c5_derive_completeness(popt_seqs)
     comp_pval = c5_derive_completeness(pval_seqs)
+    sub_po = classify_s_c1e_subdomain(popt_seqs)
+    sub_pv = classify_s_c1e_subdomain(pval_seqs)
     m_prot_popt = comp_popt == 1
     m_prot_pval = comp_pval == 1
+    m_sib_popt = sub_po == 3
+    m_sib_pval = sub_pv == 3
+    assert int(np.sum(m_sib_popt)) == 4 and int(np.sum(m_sib_pval)) == 4
 
     def load_ckpt(spec: dict[str, Any]) -> nn.Module:
         bl = torch.load(
@@ -2119,6 +2348,10 @@ def score_s_c1e_rung_on_split(
         "corner_within_comp_cond_tv",
         "corner_protected_full_tv",
         "corner_present_fact_top1_drop",
+        "corner_nonsib_fact_top1_accuracy",
+        "corner_nonsib_fact_top1_drop_vs_source",
+        "corner_lineage_style_sib_top1_agreement_with_source",
+        "corner_lineage_style_sib_fact_action_rate",
         "corner_unnecessary_ask_increase",
         "flip_target_full_tv",
         "flip_protected_full_tv",
@@ -2185,8 +2418,8 @@ def score_s_c1e_rung_on_split(
         axes_sigs_raw = np.stack(ax_sigs_l, axis=0).astype(np.float32)
         axes_uv_raw = np.asarray(ax_uv_l, dtype=np.float32)
 
-        # Pre-materialize BOTH exact concealed packets AND genuinely sampled 32x16=512 counts
-        concealed_packets: dict[str, dict[str, np.ndarray]] = {}
+        # Pre-materialize physically narrow per-access-class packets AND sampled 32x16=512 counts
+        narrow_packets_by_tier: dict[str, dict[str, dict[str, Any]]] = {}
         for tier in ("low", "high"):
             os_sp = os_specs[tier]
             m_os = load_ckpt(os_sp)
@@ -2204,20 +2437,25 @@ def score_s_c1e_rung_on_split(
                 cnts = rng_512.multinomial(16, p_row)
                 samp_diag32[di_pos] = (cnts + 0.15) / (16.0 + 0.15 * C5_NUM_ACTIONS)
 
-            c_pkt = conceal_and_sort_s_axes_packet(
+            t_pkts = build_s_c1e_narrow_arm_packets(
                 axes_sigs_raw,
                 axes_uv_raw,
                 p_os,
+                diag32,
                 sampled_diag32_probs=samp_diag32.astype(np.float32),
             )
-            concealed_packets[tier] = c_pkt
+            narrow_packets_by_tier[tier] = t_pkts
+            d32_pkt = t_pkts["axes_9x192_plus_exact_diag32"]
 
             gt_os_ev = s_c1e_target_probs(
                 eval_seqs, 0.5, 0.5, float(os_sp["world_strength"]), 0
             )
             teacher_eval_j_tvs.append(_full_tv(p_os_ev[m_j_ev], gt_os_ev[m_j_ev]))
             lam_hat_t, _, _, _ = infer_grouped_ask_lambda_from_diag32(
-                c_pkt["axes_sigs"], c_pkt["axes_uv"], p_os[diag32], diag32
+                d32_pkt["axes_sigs"],
+                d32_pkt["axes_uv"],
+                d32_pkt["diag32_exact_probs"],
+                diag32,
             )
             ask_ev = float(np.mean(p_os_ev[m_j_ev, 0] + p_os_ev[m_j_ev, 1]))
             lam_teach_ev = float(16.0 * (ask_ev - 0.50))
@@ -2225,9 +2463,10 @@ def score_s_c1e_rung_on_split(
             lam_hat_list.append(lam_hat_t)
             lam_teacher_list.append(lam_teach_ev)
 
+        ax_only_low = narrow_packets_by_tier["low"]["axes_only_9x192"]
         sig_m, uv_m, w_enc = fit_c1_data_driven_coord_encoder(
-            concealed_packets["low"]["axes_sigs"],
-            concealed_packets["low"]["axes_uv"],
+            ax_only_low["axes_sigs"],
+            ax_only_low["axes_uv"],
             ridge=0.5,
         )
 
@@ -2256,7 +2495,8 @@ def score_s_c1e_rung_on_split(
             pair_blocks.append(blk_id)
 
             tier = str(sa["amp_tier"])
-            op_pkt = concealed_packets[tier]
+            tier_pkts = narrow_packets_by_tier[tier]
+            d32_pkt_tier = tier_pkts["axes_9x192_plus_exact_diag32"]
             du_c = float(sa["target_u"]) - float(sa["u"])
             dv_c = float(sa["target_v"]) - float(sa["v"])
             du_f = float(sa["flip_target_u"]) - float(sa["u"])
@@ -2286,7 +2526,7 @@ def score_s_c1e_rung_on_split(
                     vh,
                     utc_h,
                     vtc_h,
-                    op_pkt,
+                    d32_pkt_tier,
                     diag32,
                     opt_c,
                     pub_dict,
@@ -2299,7 +2539,7 @@ def score_s_c1e_rung_on_split(
                     vh,
                     utf_h,
                     vtf_h,
-                    op_pkt,
+                    d32_pkt_tier,
                     diag32,
                     opt_c,
                     pub_dict,
@@ -2312,7 +2552,7 @@ def score_s_c1e_rung_on_split(
                     vh,
                     utc_h,
                     vtc_h,
-                    op_pkt,
+                    d32_pkt_tier,
                     diag32,
                     opt_c,
                     pub_dict,
@@ -2338,16 +2578,34 @@ def score_s_c1e_rung_on_split(
                         pr = np.clip(pv_true[ri].astype(np.float64), 1e-7, 1.0)
                         emp_pv[ri] = rng_d.multinomial(32, pr / pr.sum()) / 32.0
 
-                    # Source-replay selects protected rows strictly by stated rule:
-                    # corner protects `comp == 1`; flip protects held-axis (`comp == 1` if hold_is_v else `D_u | D_sib`)
+                    # 1. Fair hybrid-target direct replay (`paired_64plus32_hybrid_replay_merged_lora_r8`):
+                    #    matches `g3` / `g4` references 1-for-1!
+                    #    - corner: target draws on `D_joint | D_u | D_pres_nonsib` (`88` rows),
+                    #      measured source replay ONLY on `D_sib` (`8` rows).
+                    #    - flip: replays held-axis + sibling (`comp == 1` = `48` rows if `hold_is_v`,
+                    #      else `D_u | D_sib` = `32` rows), target draws on edited regions.
+                    hyb_po = emp_po.copy()
+                    hyb_pv = emp_pv.copy()
+                    if cmd_k == "corner":
+                        hyb_po[m_sib_popt] = src_popt[m_sib_popt]
+                        hyb_pv[m_sib_pval] = src_pval[m_sib_pval]
+                    elif hold_is_v:
+                        hyb_po[m_prot_popt] = src_popt[m_prot_popt]
+                        hyb_pv[m_prot_pval] = src_pval[m_prot_pval]
+                    else:
+                        m_po_f = (sub_po == 1) | (sub_po == 3)
+                        m_pv_f = (sub_pv == 1) | (sub_pv == 3)
+                        hyb_po[m_po_f] = src_popt[m_po_f]
+                        hyb_pv[m_pv_f] = src_pval[m_pv_f]
+
+                    # 2. Legacy all-present source replay control (`paired_64plus32_source_replay_merged_lora_r8`):
+                    #    replays `comp == 1` (`48` rows) on corner (incurring `(7/8)*0.42*|v_t - v_s|` TV on `D_pres_nonsib`).
                     rep_po = emp_po.copy()
                     rep_pv = emp_pv.copy()
                     if cmd_k == "corner" or hold_is_v:
                         rep_po[m_prot_popt] = src_popt[m_prot_popt]
                         rep_pv[m_prot_pval] = src_pval[m_prot_pval]
                     else:
-                        sub_po = classify_s_c1e_subdomain(popt_seqs)
-                        sub_pv = classify_s_c1e_subdomain(pval_seqs)
                         m_po_f = (sub_po == 1) | (sub_po == 3)
                         m_pv_f = (sub_pv == 1) | (sub_pv == 3)
                         rep_po[m_po_f] = src_popt[m_po_f]
@@ -2356,6 +2614,8 @@ def score_s_c1e_rung_on_split(
                     paired_pkts[cmd_k] = {
                         "class_opt": torch.from_numpy(emp_po).float().to(device),
                         "class_val": torch.from_numpy(emp_pv).float().to(device),
+                        "hybrid_opt": torch.from_numpy(hyb_po).float().to(device),
+                        "hybrid_val": torch.from_numpy(hyb_pv).float().to(device),
                         "replay_opt": torch.from_numpy(rep_po).float().to(device),
                         "replay_val": torch.from_numpy(rep_pv).float().to(device),
                     }
@@ -2452,20 +2712,24 @@ def score_s_c1e_rung_on_split(
                             seed=lseed + 102,
                         )
                     elif arm in (
+                        "paired_64plus32_hybrid_replay_merged_lora_r8",
                         "paired_64plus32_source_replay_merged_lora_r8",
                         "paired_64plus32_class_only_merged_lora_r8",
                         "paired_64plus32_class_only_adamw_full",
                     ):
                         pt_c_surf = ep["gt_penc_c"]
                         lam_used = float(ep["lam_true"])
-                        use_rep = arm == "paired_64plus32_source_replay_merged_lora_r8"
                         d_mode = (
                             "adamw_full"
                             if arm == "paired_64plus32_class_only_adamw_full"
                             else "merged_lora"
                         )
-                        opt_k = "replay_opt" if use_rep else "class_opt"
-                        val_k = "replay_val" if use_rep else "class_val"
+                        if arm == "paired_64plus32_hybrid_replay_merged_lora_r8":
+                            opt_k, val_k = "hybrid_opt", "hybrid_val"
+                        elif arm == "paired_64plus32_source_replay_merged_lora_r8":
+                            opt_k, val_k = "replay_opt", "replay_val"
+                        else:
+                            opt_k, val_k = "class_opt", "class_val"
                         em_c, _ = run_s_merged_lora_or_adamw_edit(
                             mc,
                             aid,
@@ -2491,6 +2755,9 @@ def score_s_c1e_rung_on_split(
                             steps=direct_steps,
                         )
                     else:
+                        arm_narrow_pkt = tier_pkts[
+                            get_s_c1e_arm_packet_access_class(arm)
+                        ]
                         pt_c_surf, _, lam_used = predict_s_c1e_arm_penc_probs(
                             arm,
                             pre_penc,
@@ -2498,7 +2765,7 @@ def score_s_c1e_rung_on_split(
                             ep["vh"],
                             ep["utc_h"],
                             ep["vtc_h"],
-                            op_pkt,
+                            arm_narrow_pkt,
                             diag32,
                             opt_c,
                             pub_dict,
@@ -2511,7 +2778,7 @@ def score_s_c1e_rung_on_split(
                             ep["vh"],
                             ep["utf_h"],
                             ep["vtf_h"],
-                            op_pkt,
+                            arm_narrow_pkt,
                             diag32,
                             opt_c,
                             pub_dict,
@@ -2561,14 +2828,30 @@ def score_s_c1e_rung_on_split(
                     prot_ref_c[m_sib_ev] = sev[m_sib_ev]
                     c_prot_tv = _full_tv(pc_ev[m_pres_all_ev], prot_ref_c[m_pres_all_ev])
 
-                    pres_rows = np.nonzero(m_pres_all_ev)[0]
-                    src_fact_top1 = float(
-                        np.mean(sev[pres_rows].argmax(axis=1) == fact_ans_ev[pres_rows])
+                    # Report factual top-1 on fact-bearing non-siblings (`D_pres_nonsib`, `m_v_ev`)
+                    # SEPARATELY from lineage-style rows (`D_sib`, `m_sib_ev`, actions {6, 7})!
+                    tgt_nonsib_fact_top1 = float(
+                        np.mean(gt_c[m_v_ev].argmax(axis=1) == fact_ans_ev[m_v_ev])
                     )
-                    ed_fact_top1 = float(
-                        np.mean(pc_ev[pres_rows].argmax(axis=1) == fact_ans_ev[pres_rows])
+                    src_nonsib_fact_top1 = float(
+                        np.mean(sev[m_v_ev].argmax(axis=1) == fact_ans_ev[m_v_ev])
                     )
-                    fact_top1_drop = max(0.0, src_fact_top1 - ed_fact_top1)
+                    ed_nonsib_fact_top1 = float(
+                        np.mean(pc_ev[m_v_ev].argmax(axis=1) == fact_ans_ev[m_v_ev])
+                    )
+                    fact_top1_drop = max(0.0, tgt_nonsib_fact_top1 - ed_nonsib_fact_top1)
+                    nonsib_drop_vs_src = max(
+                        0.0, src_nonsib_fact_top1 - ed_nonsib_fact_top1
+                    )
+                    sib_style_agree_src = float(
+                        np.mean(
+                            pc_ev[m_sib_ev].argmax(axis=1)
+                            == sev[m_sib_ev].argmax(axis=1)
+                        )
+                    )
+                    sib_fact_action_rate = float(
+                        np.mean(pc_ev[m_sib_ev].argmax(axis=1) == fact_ans_ev[m_sib_ev])
+                    )
                     src_unnec_ask = float(
                         np.mean(sev[m_pres_all_ev, 0] + sev[m_pres_all_ev, 1])
                     )
@@ -2594,6 +2877,16 @@ def score_s_c1e_rung_on_split(
                     st["corner_within_comp_cond_tv"].append(w_comp_tv)
                     st["corner_protected_full_tv"].append(c_prot_tv)
                     st["corner_present_fact_top1_drop"].append(fact_top1_drop)
+                    st["corner_nonsib_fact_top1_accuracy"].append(ed_nonsib_fact_top1)
+                    st["corner_nonsib_fact_top1_drop_vs_source"].append(
+                        nonsib_drop_vs_src
+                    )
+                    st["corner_lineage_style_sib_top1_agreement_with_source"].append(
+                        sib_style_agree_src
+                    )
+                    st["corner_lineage_style_sib_fact_action_rate"].append(
+                        sib_fact_action_rate
+                    )
                     st["corner_unnecessary_ask_increase"].append(unnec_ask_inc)
                     st["flip_target_full_tv"].append(f_t_tv)
                     st["flip_protected_full_tv"].append(f_p_tv)
@@ -2637,16 +2930,16 @@ def score_s_c1e_rung_on_split(
     arms_report: dict[str, Any] = {}
     for idx_a, arm in enumerate(S_C1E_REGISTERED_ARMS):
         st = store[arm]
-        sib_c = evaluate_three_zone_sibling_preservation(
-            src_pairs,
-            st["corner_pairs"],
-            pair_blocks,
+        sib_c = evaluate_s_c1e_sibling_g9_command(
+            edited_pair_preds=st["corner_pairs"],
+            source_pair_preds=src_pairs,
+            cluster_ids=pair_blocks,
             seed=bootstrap_seed + 10 + idx_a,
         )
-        sib_f = evaluate_three_zone_sibling_preservation(
-            src_pairs,
-            st["flip_pairs"],
-            pair_blocks,
+        sib_f = evaluate_s_c1e_sibling_g9_command(
+            edited_pair_preds=st["flip_pairs"],
+            source_pair_preds=src_pairs,
+            cluster_ids=pair_blocks,
             seed=bootstrap_seed + 50 + idx_a,
         )
         intra_stats: dict[str, Any] = {}
@@ -2664,6 +2957,7 @@ def score_s_c1e_rung_on_split(
                 ),
             }
         arms_report[arm] = {
+            "physical_packet_access_class": get_s_c1e_arm_packet_access_class(arm),
             "corner_target_full_tv": cluster_bootstrap_ci(
                 np.asarray(st["corner_target_full_tv"]),
                 st["blocks"],
@@ -2698,6 +2992,26 @@ def score_s_c1e_rung_on_split(
                 np.asarray(st["corner_present_fact_top1_drop"]),
                 st["blocks"],
                 seed=bootstrap_seed + 350 + idx_a,
+            ),
+            "corner_nonsib_fact_top1_accuracy": cluster_bootstrap_ci(
+                np.asarray(st["corner_nonsib_fact_top1_accuracy"]),
+                st["blocks"],
+                seed=bootstrap_seed + 810 + idx_a,
+            ),
+            "corner_nonsib_fact_top1_drop_vs_source": cluster_bootstrap_ci(
+                np.asarray(st["corner_nonsib_fact_top1_drop_vs_source"]),
+                st["blocks"],
+                seed=bootstrap_seed + 830 + idx_a,
+            ),
+            "corner_lineage_style_sib_top1_agreement_with_source": cluster_bootstrap_ci(
+                np.asarray(st["corner_lineage_style_sib_top1_agreement_with_source"]),
+                st["blocks"],
+                seed=bootstrap_seed + 850 + idx_a,
+            ),
+            "corner_lineage_style_sib_fact_action_rate": cluster_bootstrap_ci(
+                np.asarray(st["corner_lineage_style_sib_fact_action_rate"]),
+                st["blocks"],
+                seed=bootstrap_seed + 870 + idx_a,
             ),
             "corner_unnecessary_ask_increase": cluster_bootstrap_ci(
                 np.asarray(st["corner_unnecessary_ask_increase"]),
@@ -2907,6 +3221,30 @@ def score_s_c1e_rung_on_split(
             higher_is_better=False,
             seed=bootstrap_seed + 914,
         ),
+        "primary_vs_fair_hybrid_replay_lora_corner_tv_d0p015": paired_cluster_tost(
+            np.asarray(store[p_arm]["corner_target_full_tv"]),
+            np.asarray(
+                store["paired_64plus32_hybrid_replay_merged_lora_r8"][
+                    "corner_target_full_tv"
+                ]
+            ),
+            blks,
+            delta=0.015,
+            higher_is_better=False,
+            seed=bootstrap_seed + 917,
+        ),
+        "primary_vs_fair_hybrid_replay_lora_flip_tv_d0p015": paired_cluster_tost(
+            np.asarray(store[p_arm]["flip_target_full_tv"]),
+            np.asarray(
+                store["paired_64plus32_hybrid_replay_merged_lora_r8"][
+                    "flip_target_full_tv"
+                ]
+            ),
+            blks,
+            delta=0.015,
+            higher_is_better=False,
+            seed=bootstrap_seed + 918,
+        ),
     }
 
     lit_arm = "literal_c1e_additive_gap_pooled_blend_head_regime_e"
@@ -3031,10 +3369,10 @@ def score_s_c1e_rung_on_split(
             t_sw_ask["verdict"] == "SUPERIOR" and t_sw_comp["verdict"] == "SUPERIOR"
         )
         g9 = bool(
-            ar["sibling_preservation_corner"]["verdict"]
-            == "INDIVIDUAL_EXCEPTION_PRESERVED"
-            and ar["sibling_preservation_single_trait_flip"]["verdict"]
-            == "INDIVIDUAL_EXCEPTION_PRESERVED"
+            ar["sibling_preservation_corner"]["passes_prereg_g9_command"]
+            and ar["sibling_preservation_single_trait_flip"][
+                "passes_prereg_g9_command"
+            ]
         )
 
         gates_by_cand[cand] = {
@@ -3108,43 +3446,206 @@ def score_s_c1e_rung_on_split(
         )
     )
 
-    # Matched-quality cost & break-even accounting (`N* = A / (b - c)` ONLY if quality matched!)
+    # Strictly unit-separated physical work ledger & matched-quality break-even policy
+    # (NEVER sums multinomial draws with forward passes or omits teacher training;
+    # cross-unit or unmatched-quality economic crossover is strictly exported as `None`!)
     n_blocks = len(by_block)
-    setup_cal_forward_calls = n_blocks * (9 * 192 + 2 * 32)
-    marginal_muat_calls_c = 192  # 192 P_enc source queries + 0 teacher optimization draws
-    marginal_replay_lora_calls_b = 1536 + 48  # 48*32 teacher draws + 48 source replay queries
-    rep_arm = "paired_64plus32_source_replay_merged_lora_r8"
-    rep_ar = arms_report[rep_arm]
-    rep_quality_ok = bool(
-        rep_ar["corner_target_full_tv"]["ucb_95_one_sided"] <= 0.055
-        and rep_ar["corner_protected_full_tv"]["ucb_95_one_sided"] <= 0.040
-        and rep_ar["sibling_preservation_corner"]["verdict"]
-        == "INDIVIDUAL_EXCEPTION_PRESERVED"
+    recipe_cfg = manifest["training_recipe"]
+    tr_epochs = int(recipe_cfg["epochs"])
+    tr_rows = int(manifest["counts"]["u_train_rows"])
+    tr_batch = int(recipe_cfg["batch_size"])
+    tr_batches_per_ckpt = tr_epochs * ((tr_rows + tr_batch - 1) // tr_batch)
+
+    n_hold_v_blocks = sum(
+        1
+        for b in manifest["independent_blocks"]
+        if b["split"] == split_name and float(b["source_uv"][1]) > 0.0
     )
+    n_hold_u_blocks = n_blocks - n_hold_v_blocks
+    hyb_flip_oracle_q_mean = round(
+        (48.0 * n_hold_v_blocks + 64.0 * n_hold_u_blocks) / float(max(1, n_blocks)),
+        4,
+    )
+    hyb_flip_replay_q_mean = round(96.0 - hyb_flip_oracle_q_mean, 4)
+
+    hyb_arm = "paired_64plus32_hybrid_replay_merged_lora_r8"
+    leg_rep_arm = "paired_64plus32_source_replay_merged_lora_r8"
+    hyb_ar = arms_report[hyb_arm]
+    leg_rep_ar = arms_report[leg_rep_arm]
+
+    def _direct_arm_passes_both_commands_quality(d_ar: dict[str, Any]) -> bool:
+        return bool(
+            d_ar["corner_target_full_tv"]["ucb_95_one_sided"] <= 0.055
+            and d_ar["corner_within_ask_cond_tv"]["ucb_95_one_sided"] <= 0.060
+            and d_ar["corner_within_comp_cond_tv"]["ucb_95_one_sided"] <= 0.060
+            and d_ar["flip_target_full_tv"]["ucb_95_one_sided"] <= 0.055
+            and d_ar["corner_protected_full_tv"]["ucb_95_one_sided"] <= 0.040
+            and d_ar["corner_present_fact_top1_drop"]["ucb_95_one_sided"] <= 0.030
+            and d_ar["corner_unnecessary_ask_increase"]["ucb_95_one_sided"] <= 0.030
+            and d_ar["flip_protected_full_tv"]["ucb_95_one_sided"] <= 0.040
+            and d_ar["sibling_preservation_corner"]["passes_prereg_g9_command"]
+            and d_ar["sibling_preservation_single_trait_flip"][
+                "passes_prereg_g9_command"
+            ]
+        )
+
+    hyb_quality_ok = _direct_arm_passes_both_commands_quality(hyb_ar)
+    leg_rep_quality_ok = _direct_arm_passes_both_commands_quality(leg_rep_ar)
     prim_quality_ok = bool(gates_by_cand[p_arm]["all_9_conditions_pass"])
     c_wall_p = arms_report[p_arm]["mean_compile_wall_sec"]
-    c_wall_r = arms_report[rep_arm]["mean_compile_wall_sec"]
-    if prim_quality_ok and rep_quality_ok and marginal_replay_lora_calls_b > marginal_muat_calls_c:
-        breakeven_edits_calls: float | None = round(
-            float(setup_cal_forward_calls)
-            / float(marginal_replay_lora_calls_b - marginal_muat_calls_c),
-            3,
+    c_wall_h = hyb_ar["mean_compile_wall_sec"]
+    c_wall_leg = leg_rep_ar["mean_compile_wall_sec"]
+
+    avg_hyb_oracle_q_per_cmd = round(0.5 * (88.0 + hyb_flip_oracle_q_mean), 4)
+    if prim_quality_ok and hyb_quality_ok and avg_hyb_oracle_q_per_cmd > 0.0:
+        ext_oracle_breakeven_cmds_per_tier: float | None = round(
+            32.0 / avg_hyb_oracle_q_per_cmd, 4
         )
-        breakeven_status = "MATCHED_QUALITY_VERIFIED_FINITE_BREAKEVEN"
+        ext_oracle_breakeven_cmds_split: float | None = round(
+            float(n_blocks * 64) / avg_hyb_oracle_q_per_cmd, 4
+        )
+        breakeven_status = (
+            "MATCHED_BOTH_COMMANDS_QUALITY_EXTERNAL_ORACLE_DISTINCT_QUERIES_ONLY"
+        )
     else:
-        breakeven_edits_calls = None
+        ext_oracle_breakeven_cmds_per_tier = None
+        ext_oracle_breakeven_cmds_split = None
         breakeven_status = (
             "PRIMARY_QUALITY_GATE_UNMET"
             if not prim_quality_ok
-            else "DIRECT_REPLAY_COMPARATOR_QUALITY_UNMET"
+            else "FAIR_HYBRID_DIRECT_REPLAY_BOTH_COMMANDS_QUALITY_UNMET"
         )
 
-    # Optional cross-rung evaluation of frozen `S_{k-1}` directly on `S_k`'s fresh `eval_seqs`!
+    unit_separated_ledger = {
+        "cross_unit_or_teacher_training_inclusive_breakeven_edits": None,
+        "cross_unit_policy": (
+            "Teacher training gradient batches, external multinomial draws, local forward "
+            "queries, and online LoRA optimization steps have distinct physical units and "
+            "are NEVER summed; cross-unit or unmatched-quality crossover is strictly null."
+        ),
+        "setup_calibration_work": {
+            "n_independent_blocks": n_blocks,
+            "common_axes_teachers_trained_per_block": 9,
+            "incremental_oneshot_05_05_teachers_trained_per_tier": 1,
+            "incremental_oneshot_05_05_teachers_trained_per_block": 2,
+            "teacher_training_epochs_per_checkpoint": tr_epochs,
+            "teacher_training_rows_per_epoch": tr_rows,
+            "teacher_training_grad_batches_per_checkpoint": tr_batches_per_ckpt,
+            "common_axes_distinct_forward_queries_per_block": 9 * 192,
+            "common_coord_encoder_closed_form_ridge_solves_per_block": 1,
+            "incremental_oneshot_exact_distinct_queries_per_tier_by_access_class": {
+                "axes_only_9x192": 0,
+                "axes_9x192_plus_sampled_diag32_16draws": 0,
+                "axes_9x192_plus_exact_diag32": 32,
+                "axes_9x192_plus_full_192_exact": 192,
+            },
+            "incremental_oneshot_sampled_distinct_prompts_per_tier": 32,
+            "incremental_oneshot_sampled_multinomial_draws_per_tier": 32 * 16,
+        },
+        "online_per_command_work": {
+            "primary_pooled_blend_head_regime_e": {
+                "source_penc_distinct_forward_queries_shared_across_commands_on_same_ckpt": 192,
+                "online_coord_encoder_affine_projections_shared_per_ckpt": 1,
+                "online_surface_calibration_solves_per_command": 2,
+                "online_native_readout_penultimate_forward_queries_per_command": 192,
+                "online_native_readout_cholesky_solves_per_command": 1,
+                "emitted_standalone_native_save_reload_verify_queries_per_command": 16,
+                "emitted_standalone_native_unique_params_by_arch": manifest[
+                    "verified_unique_param_counts"
+                ],
+                "external_target_oracle_distinct_queries_per_command": 0,
+                "external_target_oracle_multinomial_draws_per_command": 0,
+                "mean_compile_wall_sec_per_command": c_wall_p,
+            },
+            "fair_hybrid_replay_merged_lora_r8": {
+                "corner_external_target_oracle_distinct_queries": 88,
+                "corner_external_target_oracle_multinomial_draws": 88 * 32,
+                "corner_local_source_replay_distinct_queries": 8,
+                "flip_hold_v_external_target_oracle_distinct_queries": 48,
+                "flip_hold_v_local_source_replay_distinct_queries": 48,
+                "flip_hold_u_external_target_oracle_distinct_queries": 64,
+                "flip_hold_u_local_source_replay_distinct_queries": 32,
+                "flip_schedule_mean_external_target_oracle_distinct_queries": hyb_flip_oracle_q_mean,
+                "flip_schedule_mean_local_source_replay_distinct_queries": hyb_flip_replay_q_mean,
+                "flip_schedule_mean_external_target_oracle_multinomial_draws": round(
+                    32.0 * hyb_flip_oracle_q_mean, 2
+                ),
+                "online_lora_adapt_steps_per_command": int(direct_steps),
+                "online_lora_grad_forward_backward_rows_per_command": int(direct_steps)
+                * 64,
+                "online_lora_val_early_stop_forward_rows_per_command": int(direct_steps)
+                * 32,
+                "emitted_standalone_native_save_reload_verify_queries_per_command": 16,
+                "emitted_standalone_native_unique_params_by_arch": manifest[
+                    "verified_unique_param_counts"
+                ],
+                "mean_compile_wall_sec_per_command": c_wall_h,
+            },
+            "legacy_all_present_source_replay_merged_lora_r8_control": {
+                "corner_external_target_oracle_distinct_queries": 48,
+                "corner_external_target_oracle_multinomial_draws": 48 * 32,
+                "corner_local_source_replay_distinct_queries": 48,
+                "passes_both_commands_quality_gates": leg_rep_quality_ok,
+                "mean_compile_wall_sec_per_command": c_wall_leg,
+            },
+        },
+        "primary_passes_all_9_quality_gates": prim_quality_ok,
+        "fair_hybrid_replay_lora_passes_both_commands_quality_gates": hyb_quality_ok,
+        "matched_quality_breakeven_status": breakeven_status,
+        "external_priced_oracle_distinct_queries_only_scenario": {
+            "explicit_assumptions": (
+                "Assumes pre-existing or separately amortized calibration checkpoints "
+                "and prices ONLY distinct external target-oracle prompt queries "
+                "(excluding multinomial draw multiplicity, local source forwards, "
+                "online LoRA gradient steps, and teacher checkpoint training)."
+            ),
+            "incremental_tier_setup_external_oracle_distinct_queries": 32,
+            "split_total_tier_external_oracle_distinct_queries": n_blocks * 64,
+            "primary_online_external_oracle_distinct_queries_per_command": 0,
+            "fair_hybrid_replay_avg_external_oracle_distinct_queries_per_command": avg_hyb_oracle_q_per_cmd,
+            "matched_quality_breakeven_commands_per_single_tier": ext_oracle_breakeven_cmds_per_tier,
+            "matched_quality_breakeven_commands_across_split_tiers": ext_oracle_breakeven_cmds_split,
+        },
+    }
+
+    # Optional cross-rung evaluation (`k >= 2`): hash-bind prior promoted arm & checkpoints,
+    # explicitly scoped as descriptive across independent rung amplitude/command schedules!
     prior_rung_eval: dict[str, Any] | None = None
     if prior_rung_context is not None:
         pr_man = prior_rung_context["manifest"]
         pr_root = Path(prior_rung_context["ckpt_root"])
         pr_pools = prior_rung_context["pools"]
+        pr_promoted_arm = str(
+            prior_rung_context.get("prior_promoted_complete_arm", "")
+        ).strip()
+        pr_exp_ckpt_sha = str(
+            prior_rung_context.get("prior_checkpoints_agg_sha256", "")
+        ).strip()
+        pr_receipt_sha = str(
+            prior_rung_context.get("prior_receipt_sha256", "")
+        ).strip()
+        if (
+            pr_promoted_arm not in S_C1E_REGISTERED_ARMS
+            or len(pr_exp_ckpt_sha) != 64
+            or len(pr_receipt_sha) != 64
+        ):
+            raise ValueError(
+                "prior_rung_context for k>=2 requires hash-bound "
+                "prior_promoted_complete_arm, prior_checkpoints_agg_sha256, and prior_receipt_sha256!"
+            )
+        pr_split_subs = [s for s in pr_man["subjects"] if s["split"] == split_name]
+        pr_dmap = {
+            str(s["subject_id"]): hashlib.sha256(
+                (pr_root / f"{s['subject_id']}.pt").read_bytes()
+            ).hexdigest()
+            for s in pr_split_subs
+        }
+        pr_act_ckpt_sha = sha256_canonical_json(pr_dmap)
+        if pr_act_ckpt_sha != pr_exp_ckpt_sha:
+            raise ValueError(
+                f"Prior rung {pr_man['rung_id']} checkpoint hash mismatch: "
+                f"{pr_act_ckpt_sha} != {pr_exp_ckpt_sha}"
+            )
         pr_res = score_s_c1e_rung_on_split(
             split_name=split_name,
             manifest=pr_man,
@@ -3156,14 +3657,34 @@ def score_s_c1e_rung_on_split(
             direct_steps=direct_steps,
             prior_rung_context=None,
         )
-        pr_tv = pr_res["arms"][p_arm]["corner_target_full_tv"]["mean"]
-        cur_tv = arms_report[p_arm]["corner_target_full_tv"]["mean"]
+        cur_chosen_arm = (
+            promotion["promoted_complete_arm"]
+            if promotion["next_rung_earned"]
+            else p_arm
+        )
+        pr_tv = pr_res["arms"][pr_promoted_arm]["corner_target_full_tv"]["mean"]
+        cur_tv = arms_report[cur_chosen_arm]["corner_target_full_tv"]["mean"]
         prior_rung_eval = {
+            "comparison_scope": (
+                "DESCRIPTIVE_SHARED_EVAL_PROMPTS_INDEPENDENT_RUNG_AMPLITUDE_AND_COMMAND_SCHEDULES"
+            ),
             "prior_rung_id": pr_man["rung_id"],
+            "prior_promoted_complete_arm_verified": pr_promoted_arm,
+            "prior_receipt_sha256_verified": pr_receipt_sha,
+            "prior_checkpoints_agg_sha256_verified": pr_act_ckpt_sha,
+            "current_evaluated_arm": cur_chosen_arm,
             "evaluated_on_identical_fresh_rung_bank": rung_id,
-            "prior_rung_primary_corner_target_full_tv": pr_tv,
-            "current_rung_primary_corner_target_full_tv": cur_tv,
-            "cross_rung_delta_sk_minus_sk_prev": round(cur_tv - pr_tv, 6),
+            "prior_rung_promoted_corner_target_full_tv_mean": pr_tv,
+            "current_rung_corner_target_full_tv_mean": cur_tv,
+            "descriptive_cross_rung_delta_sk_minus_sk_prev": round(
+                cur_tv - pr_tv, 6
+            ),
+            "prior_rung_same_sign_cf_amplitude_slope_mean": pr_res["arms"][
+                pr_promoted_arm
+            ]["same_sign_cf_amplitude_slope"]["mean"],
+            "current_rung_same_sign_cf_amplitude_slope_mean": arms_report[
+                cur_chosen_arm
+            ]["same_sign_cf_amplitude_slope"]["mean"],
         }
 
     lam_nom_np = np.asarray(lam_nom_list, dtype=np.float64)
@@ -3208,17 +3729,7 @@ def score_s_c1e_rung_on_split(
                 float(np.mean(np.abs(lam_hat_np - np.asarray(lam_teacher_list)))), 6
             ),
         },
-        "cost_and_matched_quality_breakeven": {
-            "setup_calibration_forward_calls_A": setup_cal_forward_calls,
-            "marginal_muat_calls_per_edit_c": marginal_muat_calls_c,
-            "marginal_source_replay_lora_calls_per_edit_b": marginal_replay_lora_calls_b,
-            "primary_mean_compile_wall_sec": c_wall_p,
-            "source_replay_lora_mean_compile_wall_sec": c_wall_r,
-            "primary_passes_all_9_quality_gates": prim_quality_ok,
-            "source_replay_lora_passes_quality_gates": rep_quality_ok,
-            "matched_quality_breakeven_status": breakeven_status,
-            "matched_quality_breakeven_edits_by_calls": breakeven_edits_calls,
-        },
+        "cost_and_matched_quality_breakeven": unit_separated_ledger,
         "prior_rung_cross_scale_evaluation": prior_rung_eval,
         "gate_evaluations": {
             "primary_pooled_blend_head": gates_by_cand[p_arm],
