@@ -1,0 +1,16 @@
+{
+  "compiler_output": "",
+  "declaration_count": 5,
+  "declarations": [
+    "SingletonEnergyAndDiagSkipRankStmt",
+    "WorldSignIndependentInteractionFloorStmt",
+    "DisjointPromptBlockAffineRankStmt",
+    "RareMotifSamplingAndAbstentionStmt",
+    "GramRightIsometryAndRescalingScopeStmt"
+  ],
+  "lean_version": "Lean (version 4.16.0, x86_64-unknown-linux-gnu, commit 128a1e6b0a82, Release)",
+  "ok": true,
+  "spec_bytes": 7927,
+  "spec_sha256": "3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2",
+  "typecheck_elapsed_sec": 16.89
+}
