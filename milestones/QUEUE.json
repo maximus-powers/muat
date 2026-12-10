@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-09T23:41:00Z",
+  "updated_at": "2026-12-10T00:05:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -220,7 +220,7 @@
       "depends_on": ["M3-01", "S0-05"],
       "attempts": 2,
       "max_attempts": 2,
-      "next_command": "4/4 ComputeLeverage Lean decls APPROVED at ff9f40c; M4 v2 empirical update (archived Fixture A negative result, calibrated blind-LAP moving-kink Latent-GN 0.01383 vs 0.04001 SV-subspace/0.04470 aligned-comb/0.06257 80-ckpt readout/2-of-12 censored 512p WB Adam N*_LB<=56.61, and retired single-stage codebook compounding 0.05774 vs 0.05256/0.04256) submitted to Astra",
+      "next_command": "4/4 ComputeLeverage Lean decls APPROVED; M4 v3 bounded closure (archived Fixture A negative & single-stage codebook negative accepted at 0aadc69 + Astra scope-aware Gaussian-KRR native block control 0.000452 vs Latent-GN 0.01322 winning 12/12, P_val-only curves, 25.6k/819.2k separate bwd counts, numeric N* crossover retired, 4 real residual-static retention checks 1.78e-7, and exact Lean witness-point/bound Fig 1) submitted to Astra",
       "artifacts": [
         "milestones/04_compute_leverage/lean/ComputeLeverage/Proofs.lean",
         "milestones/04_compute_leverage/paper/main.tex",
@@ -228,7 +228,7 @@
         "milestones/scripts/modal_m4_benchmarks_and_figures.py",
         "milestones/figures/fig4_latent_adam_and_codebook_leverage.png"
       ],
-      "notes": "Split verdict at ff9f40cc8dcb95055cbaa2ba82b4ef7a7b6e6775: Track A 4/4 Lean APPROVED; empirical promotion corrected with zero zoo mount, homogeneous fig1 units, archived frozen-hidden negative result, calibrated blind-LAP P_val-stopped moving-kink baselines, and retired single-stage codebook compounding."
+      "notes": "Track A 33/33 Lean APPROVED & Fixture A / codebook negatives ACCEPTED at 0aadc69; v3 archives scope-aware Gaussian-KRR positive control on block-separable Fixture B while retiring Latent-GN advantage & numeric N* crossover headlines."
     },
     {
       "task_id": "M6-01",

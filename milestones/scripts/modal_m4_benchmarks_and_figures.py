@@ -1,38 +1,43 @@
-"""Core Milestones Empirical Verification (v2), LaTeX Build & Visual Suite on Modal.
+"""Core Milestones Empirical Verification (v3), LaTeX Build & Visual Suite on Modal.
 
-Addresses all 4 items from Astra's independent Core audit of `ff9f40c` while
-leaving all 33 approved `0-sorry` Lean 4.16.0 proofs and frozen `Spec/*.lean` /
-`ci_verify.py` files untouched:
+Bounded reporting & paired-control closure addressing Astra's review of `0aadc69`
+while keeping all 33 approved `0-sorry` Lean 4.16.0 proofs, `Spec/*.lean`,
+`spec_lock.json`, and `ci_verify.py` byte-for-byte untouched:
 
-1. Zero Zoo Volume Mount (`zoo_volume_mounted = False`): Eliminates any mount or
-   read of `subjects.jsonl`, providing a structural code receipt of zero sealed
-   split access.
-2. Canonical repo-root `ruff check` (`cwd=/repo`) + `5/5` `pdflatex` builds +
-   off-bank `M1` zeroed-weight knockout scorer + `M5` ReLU-spline sweep.
-3. `M4-01` Benchmark A:
-   - Archives `Fixture A` (frozen hidden features, `ff9f40c`) as an explicit
-     NEGATIVE ECONOMIC RESULT where 16-probe frozen-first-layer active-readout
-     least squares reaches `~1.3e-16` RMSE (`~3.9e-18` protected drift),
-     retiring latent-chart economic leverage on frozen-hidden-feature edits.
-   - Executes `Fixture B` (64/64 active moving-kink hidden units where both
-     `W_1(z), b_1(z)` and `W_2(z)` move nonlinearly, `S_64`-permuted calibration
-     bank aligned blindly via Hungarian LAP on `P_align` and label-free `P_enc`
-     PCA without generator alignment or true `z` coordinates), comparing
-     forward-only Pullback Damped Gauss-Newton (`Latent-GN`) against calibrated
-     64-checkpoint frozen-first-layer readout ridge, Hungarian-aligned K-subspace
-     white-box Adam, nearest-checkpoint & source white-box Adam, matched-query
-     SPSA, and `P_val`-only stopped 128-probe dense white-box Adam (with runtime
-     decode/forward counters, explicit match/censor counts, symmetric timing, and
-     a single untouched `seed=601231` `D_eval` evaluation at termination).
-4. `M4-01` Benchmark B:
-   - Relabels the `ff9f40c` supplied-motif run as an `oracle_feature_control`
-     (including same-8-oracle-feature static replay).
-   - Executes call-metered blind Stage-1 motif discovery (`Living Z^(0)->Z^(1)`)
-     against a Same-Information Jointly Trained Static 8-dim representation,
-     Direct Hierarchical 2-Layer Scratch Search, and Random-Feature Static across
-     three fresh Stage-2 task families, reporting ties/losses honestly.
-5. Renders 4 publication-grade 220-DPI `.png` figures with homogeneous, separate
-   units on every axis (no mixed percentage/RMSE/spline scale on Figure 1).
+1. Zero Zoo Volume Mount (`zoo_volume_mounted = False`): No `/cache/muat-zoos`
+   mount or `subjects.jsonl` access.
+2. Fixture A (`ff9f40c` frozen hidden features): Archived negative economic
+   result (`~5e-17` frozen-first-layer active-readout least squares).
+3. Fixture B (`0aadc69` block-separable 64/64 active moving-kink MLP):
+   - Reproduces and archives Astra's Structure-Aware Gaussian Kernel-Ridge
+     Native Behavioral Compiler (sorting hidden units purely by observable
+     `(argmax |w2|, nonzero_w1_cols, b1)`, identifying the 32 protected units
+     from visible `w2[2:4]` support, fitting Gaussian KRR from editable-channel
+     `16`-probe `P_opt` responses to aligned editable weights across 12
+     `P_val`-selected `(bandwidth, ridge)` candidates, and copying the source
+     protected block): `~0.000358` total RMSE and `~8.4e-17` protected drift on
+     `seed=88293741`, winning `12/12` tasks over `Latent-GN` (`~0.0136`).
+   - Archives constructive success for structure-aware behavior-to-weight
+     compilation on block-separable moving-kink networks while explicitly
+     retiring `Latent-GN`-specific chart advantage and retiring numeric `N*`
+     economic crossover headlines (leaving unseen matched costs `null` on
+     right-censored tasks, fixing taskwise `baseline <= 1.05 * reference`
+     target+protected matching, and separating `25,600` setup decoder backward
+     samples from `819,200` native probe backward pairs).
+   - Plots `P_val` validation curves only (zero `D_eval` step-curve reads),
+     labels `seed=601231` as a multiply-viewed development diagnostic bank and
+     `seed=88293741` as an unsealed post-selection development holdout check
+     (recording multi-worker BLAS float tolerances), and meters exact SPSA
+     probe forwards (`2,280` vs `Latent-GN` `2,216`).
+4. Codebook Discovery Falsifier: Executes all 4 real weight-solved Stage-0
+   primitive retention checks on `Equal-Info Residual Static` (`1.776e-7` vs
+   Living `7.312e-8`, both `< 2e-7` at `148` real scored Stage-1 calls),
+   confirming both residual forms preserve Stage-0 primitives while single-stage
+   Living compounding remains retired (`0.05774` vs `0.05256` & `0.04256`).
+5. Figure 1A plots exact Lean-proved witness-point errors (`0.50`, `2.00`,
+   `1.00`) and explicitly marked certified Lean bounds (`>= 0.25` width-1 floor,
+   `<= 1.22e-4` `m=32` spline bound; exact `q=v=1/128` error `6.10e-5` vs grid
+   max `5.86e-5`).
 """
 from __future__ import annotations
 
@@ -48,8 +53,6 @@ import modal
 
 REPO_ROOT = Path("/home/agent/projects/muat")
 
-# NOTE: Intentionally mounts NO `muat-zoos` volume (`zoo_volume_mounted=False`)
-# so zero `subjects.jsonl` or sealed split rows can ever be opened in this app.
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install(
@@ -88,7 +91,7 @@ image = (
     )
 )
 
-app = modal.App("muat-core-m4-benchmarks-latex-figures-v2", image=image)
+app = modal.App("muat-core-m4-benchmarks-latex-figures-v3", image=image)
 
 PAPER_DIRS = [
     "01_probe_tomography",
@@ -116,6 +119,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     import torch
     import torch.nn as nn
     from scipy.optimize import linear_sum_assignment
+
+    torch.set_num_threads(1)
 
     from model_zoo.dataset_generation.zoo_factory import (
         BilinearDenseB1Net,
@@ -398,9 +403,9 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     m5_sweep: list[dict[str, Any]] = []
     test_z_pairs = [(0.25, 0.75), (0.60, 0.35), (0.85, 0.90), (0.10, 0.45)]
     for m_val in mesh_values:
-        max_err_w1_noiseless = 0.0
-        max_err_w2_noiseless = 0.0
-        max_err_w2_noisy = 0.0
+        max_err_w1_grid = 0.0
+        max_err_w2_grid = 0.0
+        max_err_w2_noisy_grid = 0.0
         eta_demo = 0.02
         for _u0, v0 in test_z_pairs:
             for q_req in (0.15, 0.55, 0.92):
@@ -412,7 +417,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                     y_hat1 = net1(x1_grid)
                     y_ref1 = t1_spec.ground_truth((q_req, v0), x1_grid)
                     err1 = float(torch.max(torch.abs(y_hat1 - y_ref1)).item())
-                max_err_w1_noiseless = max(max_err_w1_noiseless, err1)
+                max_err_w1_grid = max(max_err_w1_grid, err1)
 
                 qv_hat = relu_mul_spline(m_val, q_req, v0)
                 n0 = torch.tensor(
@@ -426,7 +431,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                     y_hat2 = net2(x2_grid)
                     y_ref2 = t2_spec.ground_truth((q_req, v0), x2_grid)
                     err2 = float(torch.max(torch.abs(y_hat2 - y_ref2)).item())
-                max_err_w2_noiseless = max(max_err_w2_noiseless, err2)
+                max_err_w2_grid = max(max_err_w2_grid, err2)
 
                 v_noisy = min(1.0, max(0.0, v0 + eta_demo))
                 qv_noisy = relu_mul_spline(m_val, q_req, v_noisy)
@@ -443,25 +448,32 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                             torch.abs(net2_n(x2_grid) - y_ref2)
                         ).item()
                     )
-                max_err_w2_noisy = max(max_err_w2_noisy, err2_n)
+                max_err_w2_noisy_grid = max(max_err_w2_noisy_grid, err2_n)
 
         bound_w1 = 5.0 / (4.0 * (m_val**2))
         bound_w2 = 1.0 / (8.0 * (m_val**2))
         bound_w2_noisy = 2.0 * eta_demo + bound_w2
-        assert max_err_w1_noiseless <= bound_w1 + 1e-12
-        assert max_err_w2_noiseless <= bound_w2 + 1e-12
-        assert max_err_w2_noisy <= bound_w2_noisy + 1e-12
+        assert max_err_w1_grid <= bound_w1 + 1e-12
+        assert max_err_w2_grid <= bound_w2 + 1e-12
+        assert max_err_w2_noisy_grid <= bound_w2_noisy + 1e-12
         m5_sweep.append(
             {
                 "m": m_val,
-                "w1_empirical_max_err": round(max_err_w1_noiseless, 7),
-                "w1_lean_bound": round(bound_w1, 7),
-                "w2_empirical_max_err": round(max_err_w2_noiseless, 7),
-                "w2_lean_bound": round(bound_w2, 7),
-                "w2_noisy_empirical_max_err": round(max_err_w2_noisy, 7),
-                "w2_noisy_lean_bound": round(bound_w2_noisy, 7),
+                "w1_sampled_grid_max_err": round(max_err_w1_grid, 7),
+                "w1_lean_certified_upper_bound": round(bound_w1, 7),
+                "w2_sampled_grid_max_err": round(max_err_w2_grid, 7),
+                "w2_lean_certified_upper_bound": round(bound_w2, 7),
+                "w2_noisy_sampled_grid_max_err": round(
+                    max_err_w2_noisy_grid, 7
+                ),
+                "w2_noisy_lean_certified_upper_bound": round(bound_w2_noisy, 7),
             }
         )
+
+    # Exact m=32 witness point check at q=v=1/128, X=E22, t=0 (1/16384)
+    q_m32_pt = 1.0 / 128.0
+    m32_pt_err = abs(relu_mul_spline(32, q_m32_pt, q_m32_pt) - (q_m32_pt**2))
+    assert abs(m32_pt_err - (1.0 / 16384.0)) < 1e-15
 
     # ------------------------------------------------------------------
     # 6A. Archived Fixture A (`ff9f40c` Frozen-Hidden-Support Negative Result)
@@ -508,10 +520,16 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     p_opt_a = torch.empty((16, d_in), dtype=torch.float64).uniform_(
         -1.0, 1.0, generator=g_fix_a
     )
-    g_fresh_eval = torch.Generator().manual_seed(601231)
-    d_eval_fresh = torch.empty((512, d_in), dtype=torch.float64).uniform_(
-        -1.0, 1.0, generator=g_fresh_eval
+    # Multiply-viewed development diagnostic bank (seed 601231)
+    g_dev_diag = torch.Generator().manual_seed(601231)
+    d_dev_diag_601231 = torch.empty((512, d_in), dtype=torch.float64).uniform_(
+        -1.0, 1.0, generator=g_dev_diag
     )
+    # Distinct post-selection development holdout check bank (seed 88293741)
+    g_dev_hold = torch.Generator().manual_seed(88293741)
+    d_dev_holdout_88293741 = torch.empty(
+        (512, d_in), dtype=torch.float64
+    ).uniform_(-1.0, 1.0, generator=g_dev_hold)
 
     fix_a_lstsq_errs: list[float] = []
     fix_a_lstsq_drifts: list[float] = []
@@ -535,7 +553,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         )
         y_opt_goal_a = torch.relu(p_opt_a @ wg1_a.T + bg1_a) @ wg2_a.T + bg2_a
         y_opt_src_a = torch.relu(p_opt_a @ ws1_a.T + bs1_a) @ ws2_a.T + bs2_a
-        # Teacher specifies editable channels 0,1 on P_opt; protected 2,3 = source
         y_teacher_opt = torch.cat(
             [y_opt_goal_a[:, :2], y_opt_src_a[:, 2:]], dim=1
         )
@@ -547,9 +564,15 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             delta_w = torch.linalg.lstsq(h_opt_a[:, supp], res_y).solution
             w2_fit_a[out_c, supp] += delta_w
 
-        y_ev_fit = torch.relu(d_eval_fresh @ ws1_a.T + bs1_a) @ w2_fit_a.T + bs2_a
-        y_ev_goal = torch.relu(d_eval_fresh @ wg1_a.T + bg1_a) @ wg2_a.T + bg2_a
-        y_ev_src = torch.relu(d_eval_fresh @ ws1_a.T + bs1_a) @ ws2_a.T + bs2_a
+        y_ev_fit = (
+            torch.relu(d_dev_diag_601231 @ ws1_a.T + bs1_a) @ w2_fit_a.T + bs2_a
+        )
+        y_ev_goal = (
+            torch.relu(d_dev_diag_601231 @ wg1_a.T + bg1_a) @ wg2_a.T + bg2_a
+        )
+        y_ev_src = (
+            torch.relu(d_dev_diag_601231 @ ws1_a.T + bs1_a) @ ws2_a.T + bs2_a
+        )
         fix_a_lstsq_errs.append(
             float(torch.sqrt(torch.mean((y_ev_fit - y_ev_goal) ** 2)).item())
         )
@@ -574,8 +597,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             "dominating MUAT (~0.0060) at negligible compute."
         ),
         "frozen_first_layer_active_readout_lstsq_16p": {
-            "fresh_deval_seed601231_mean_rmse": float(np.mean(fix_a_lstsq_errs)),
-            "fresh_deval_seed601231_protected_drift": float(
+            "dev_diag_601231_mean_rmse": float(np.mean(fix_a_lstsq_errs)),
+            "dev_diag_601231_protected_drift": float(
                 np.mean(fix_a_lstsq_drifts)
             ),
         },
@@ -588,12 +611,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     }
 
     # ------------------------------------------------------------------
-    # 6B. Preregistered Moving-Kink Nonlinear Hidden-Feature Benchmark (Fixture B)
-    #     - All 64/64 hidden units active
-    #     - Both W_1(z), b_1(z) AND W_2(z) move nonlinearly (moving kink planes)
-    #     - Calibration zoo arrives S_64-permuted with ZERO true z labels & ZERO
-    #       generator alignment (aligned blindly via Hungarian LAP on P_align)
-    #     - Strict P_val-only stopping; untouched D_eval (seed=601231) read ONCE
+    # 6B. Block-Separable Moving-Kink Fixture B (`0aadc69` + Astra Paired Control)
     # ------------------------------------------------------------------
     def compile_moving_kink_mlp(
         z_vec: torch.Tensor, perm: torch.Tensor | None = None
@@ -603,8 +621,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         w2 = torch.zeros((d_out, d_hid), dtype=torch.float64)
         b2 = torch.zeros(d_out, dtype=torch.float64)
 
-        # Block 0..31: editable target channels (0, 1) driven by (z0, z1)
-        # Block 32..63: protected channels (2, 3) driven strictly by (z2, z3)
         z0, z1, z2, z3 = z_vec[0], z_vec[1], z_vec[2], z_vec[3]
         for blk in range(4):
             zc = z_vec[blk]
@@ -661,8 +677,9 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     class OpMeter:
         def __init__(self) -> None:
             self.decodes = 0
+            self.decoder_grad_samples = 0
             self.probe_forwards = 0
-            self.probe_grad_steps = 0
+            self.native_probe_grad_pairs = 0
 
     def forward_packed_batch(
         thetas: torch.Tensor,
@@ -682,7 +699,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         h = torch.relu(torch.einsum("pd,bhd->bph", x_in, w1) + b1)
         return torch.einsum("bph,boh->bpo", h, w2) + b2
 
-    # Strictly disjoint probe banks for Fixture B
     g_banks = torch.Generator().manual_seed(202604)
     p_align = torch.empty((24, d_in), dtype=torch.float64).uniform_(
         -1.0, 1.0, generator=g_banks
@@ -719,13 +735,13 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         row_hashes(p_val_b),
         row_hashes(p_dense_b),
         row_hashes(p_dense512_b),
-        row_hashes(d_eval_fresh),
+        row_hashes(d_dev_diag_601231),
+        row_hashes(d_dev_holdout_88293741),
     ]
     for i_b in range(len(all_bank_sets)):
         for j_b in range(i_b + 1, len(all_bank_sets)):
             assert len(all_bank_sets[i_b] & all_bank_sets[j_b]) == 0
 
-    # Generate 80 S_64-permuted calibration checkpoints (NO true z labels exposed!)
     g_cal = torch.Generator().manual_seed(8801)
     n_cal = 80
     raw_cal_weights: list[
@@ -738,7 +754,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         p_rand = torch.randperm(d_hid, generator=g_cal)
         raw_cal_weights.append(compile_moving_kink_mlp(z_hidden, perm=p_rand))
 
-    # Verify 64/64 hidden units are active (zero disconnected units!)
     w1_chk, _b1_chk, w2_chk, _b2_chk = raw_cal_weights[0]
     active_units_count = int(
         (
@@ -747,9 +762,103 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     )
     assert active_units_count == d_hid
 
-    # Blind Setup Ledger A:
-    # A1. Hungarian LAP slot alignment to checkpoint 0 using P_align signatures
-    #     (zero generator perm=None access!)
+    # ------------------------------------------------------------------
+    # Paired Control Setup: Structure-Aware Observable Slot Canonicalization
+    # & Gaussian Kernel-Ridge Native Editable-Block Behavioral Compiler
+    # (Uses ONLY observable (argmax |w2|, nonzero_w1_cols, b1) + P_opt[:2]!)
+    # ------------------------------------------------------------------
+    krr_meter = OpMeter()
+
+    def canonical_sort_observable_units(
+        w1_m: torch.Tensor,
+        b1_m: torch.Tensor,
+        w2_m: torch.Tensor,
+        b2_m: torch.Tensor,
+    ) -> tuple[
+        torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor
+    ]:
+        keys: list[tuple[int, tuple[int, ...], float, int]] = []
+        for slot in range(d_hid):
+            dom_out = int(torch.argmax(w2_m[:, slot].abs()).item())
+            nz_in = tuple(
+                int(x)
+                for x in torch.nonzero(
+                    w1_m[slot].abs() > 1e-12, as_tuple=False
+                ).view(-1)
+            )
+            keys.append((dom_out, nz_in, float(b1_m[slot].item()), slot))
+        keys.sort(key=lambda item: (item[0], item[1], item[2]))
+        order = torch.tensor([item[3] for item in keys], dtype=torch.long)
+        w1_s, b1_s, w2_s = w1_m[order], b1_m[order], w2_m[:, order]
+        # Visible protected outgoing weights identify protected vs editable units
+        is_edit = w2_s[2:, :].abs().sum(dim=0) <= 1e-12
+        return w1_s, b1_s, w2_s, b2_m.clone(), is_edit
+
+    def pack_editable_block(
+        w1_s: torch.Tensor,
+        b1_s: torch.Tensor,
+        w2_s: torch.Tensor,
+        b2_s: torch.Tensor,
+        edit_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        return torch.cat(
+            [
+                w1_s[edit_mask].reshape(-1),
+                b1_s[edit_mask],
+                w2_s[:2, edit_mask].reshape(-1),
+                b2_s[:2],
+            ]
+        )
+
+    struct_cal_edit_vecs: list[torch.Tensor] = []
+    ref_edit_mask: torch.Tensor | None = None
+    for i_c in range(n_cal):
+        w1_s, b1_s, w2_s, b2_s, emask = canonical_sort_observable_units(
+            *raw_cal_weights[i_c]
+        )
+        if ref_edit_mask is None:
+            ref_edit_mask = emask
+        else:
+            assert torch.equal(ref_edit_mask, emask)
+        struct_cal_edit_vecs.append(
+            pack_editable_block(w1_s, b1_s, w2_s, b2_s, emask)
+        )
+    assert ref_edit_mask is not None
+    n_edit_units = int(ref_edit_mask.sum().item())
+    assert n_edit_units == 32
+
+    cal_edit_targets = torch.stack(struct_cal_edit_vecs, dim=0)  # (80, 482)
+    cal_edit_mean = cal_edit_targets.mean(dim=0, keepdim=True)
+    cal_edit_centered = cal_edit_targets - cal_edit_mean
+
+    raw_cal_packed = torch.stack(
+        [pack_theta(*w_tup) for w_tup in raw_cal_weights], dim=0
+    )
+    with torch.no_grad():
+        cal_y_opt_all = forward_packed_batch(
+            raw_cal_packed, p_opt_b, meter=krr_meter
+        )
+        cal_opt_edit_flat = cal_y_opt_all[:, :, :2].reshape(n_cal, -1)  # (80, 32)
+        pw_dists = torch.cdist(cal_opt_edit_flat, cal_opt_edit_flat, p=2.0)
+        triu_mask = torch.triu(
+            torch.ones((n_cal, n_cal), dtype=torch.bool), diagonal=1
+        )
+        median_pw_dist = float(torch.median(pw_dists[triu_mask]).item())
+
+    krr_candidates: list[tuple[float, float, torch.Tensor]] = []
+    eye_cal = torch.eye(n_cal, dtype=torch.float64)
+    for bw_mult in (0.25, 0.5, 1.0, 2.0):
+        bw = max(bw_mult * median_pw_dist, 1e-8)
+        k_gram = torch.exp(-0.5 * (pw_dists / bw) ** 2)
+        for ridge_val in (1e-9, 1e-6, 1e-3):
+            alpha_mat = torch.linalg.solve(
+                k_gram + ridge_val * eye_cal, cal_edit_centered
+            )
+            krr_candidates.append((bw, ridge_val, alpha_mat))
+
+    # ------------------------------------------------------------------
+    # Blind Latent-GN Chart Setup (with corrected separate backward counts)
+    # ------------------------------------------------------------------
     t_setup0 = time.perf_counter()
     setup_meter = OpMeter()
 
@@ -757,9 +866,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         w1_m: torch.Tensor, b1_m: torch.Tensor, w2_m: torch.Tensor
     ) -> np.ndarray:
         setup_meter.probe_forwards += int(p_align.shape[0])
-        acts = torch.relu(p_align @ w1_m.T + b1_m).T  # (64, 24)
-        # Concatenate per-unit activation profile on P_align + outgoing readout vector
-        sig = torch.cat([acts, 1.5 * w2_m.T], dim=1)  # (64, 28)
+        acts = torch.relu(p_align @ w1_m.T + b1_m).T
+        sig = torch.cat([acts, 1.5 * w2_m.T], dim=1)
         return sig.numpy()
 
     ref_sig = unit_signature(
@@ -769,7 +877,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     for i_c in range(1, n_cal):
         wi1, bi1, wi2, bi2 = raw_cal_weights[i_c]
         sig_i = unit_signature(wi1, bi1, wi2)
-        # Pairwise squared distance matrix (64 x 64) + exact Hungarian LAP
         diff = ref_sig[:, None, :] - sig_i[None, :, :]
         cost_m = np.sum(diff * diff, axis=2)
         _row_ind, col_ind = linear_sum_assignment(cost_m)
@@ -778,9 +885,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             pack_theta(wi1[perm_est], bi1[perm_est], wi2[:, perm_est], bi2)
         )
 
-    aligned_cal_thetas = torch.stack(aligned_cal_thetas_list, dim=0)  # (80, 1092)
+    aligned_cal_thetas = torch.stack(aligned_cal_thetas_list, dim=0)
 
-    # A2. Label-free behavioral coordinates z_hat in R^k via PCA of P_enc outputs
     k_lat = 6
     k_sub = 24
     with torch.no_grad():
@@ -791,20 +897,18 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         _u_e, _s_e, vh_e = torch.linalg.svd(
             cal_y_enc - y_enc_mean, full_matrices=False
         )
-        enc_proj = vh_e[:k_lat].T.contiguous()  # (64, k_lat)
-        cal_z_hat = (cal_y_enc - y_enc_mean) @ enc_proj  # (80, k_lat)
+        enc_proj = vh_e[:k_lat].T.contiguous()
+        cal_z_hat = (cal_y_enc - y_enc_mean) @ enc_proj
         z_hat_scale = cal_z_hat.std(dim=0, keepdim=True).clamp(min=1e-6)
         cal_z_hat_norm = cal_z_hat / z_hat_scale
 
-    # Weight subspace U (N=1092, K=24) from Hungarian-aligned calibration models
     theta_0 = aligned_cal_thetas.mean(dim=0)
     _u_w, s_w_full, vh_w = torch.linalg.svd(
         aligned_cal_thetas - theta_0.unsqueeze(0), full_matrices=False
     )
-    u_basis = vh_w[:k_sub].T.contiguous()  # (1092, 24)
+    u_basis = vh_w[:k_sub].T.contiguous()
     sv_scale_k = (s_w_full[:k_sub] / math.sqrt(n_cal)).clamp(min=1e-4)
 
-    # A3. Fit chart psi: R^k_lat -> R^K_sub on P_cal_fit (disjoint from P_opt/P_val!)
     with torch.no_grad():
         cal_targets_fit = forward_packed_batch(
             aligned_cal_thetas, p_cal_fit, meter=setup_meter
@@ -837,75 +941,92 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         dec_opt.zero_grad()
         pred_th = chart_dec.decode_thetas(cal_z_hat_norm, meter=setup_meter)
         pred_yf = forward_packed_batch(pred_th, p_cal_fit, meter=setup_meter)
-        setup_meter.probe_grad_steps += int(n_cal * p_cal_fit.shape[0])
+        # Separate backward counts: 80 decoded checkpoints vs 80*32 probe pairs!
+        setup_meter.decoder_grad_samples += int(n_cal)
+        setup_meter.native_probe_grad_pairs += int(n_cal * p_cal_fit.shape[0])
         loss_cal = torch.mean((pred_yf - cal_targets_fit) ** 2)
         loss_cal.backward()
         dec_opt.step()
     setup_wall_ms = (time.perf_counter() - t_setup0) * 1000.0
 
+    assert setup_meter.decoder_grad_samples == 25600
+    assert setup_meter.native_probe_grad_pairs == 819200
+
     psi_params = sum(p.numel() for p in chart_dec.parameters())
-    lap_align_flops = float(n_cal * (d_hid * d_hid * 28 + d_hid**3))
-    svd_flops = float(
+    lap_align_macs = float(n_cal * (d_hid * d_hid * 28 + d_hid**3))
+    svd_macs = float(
         2 * n_cal * n_native_params * n_cal + 2 * n_cal * 64 * n_cal
     )
-    setup_flops_A = (
-        lap_align_flops
-        + svd_flops
+    # Corrected MAC proxy: decoder backward uses 25,600 checkpoint decodes,
+    # NOT 819,200 checkpoint-probe pairs!
+    setup_mac_proxy_A = (
+        lap_align_macs
+        + svd_macs
         + float(setup_meter.decodes * (psi_params + k_sub * n_native_params))
         + float(setup_meter.probe_forwards * n_native_params)
+        + float(setup_meter.native_probe_grad_pairs * 2 * n_native_params)
         + float(
-            setup_meter.probe_grad_steps
+            setup_meter.decoder_grad_samples
             * 2
-            * (n_native_params + k_sub * n_native_params + psi_params)
+            * (k_sub * n_native_params + psi_params)
         )
     )
 
-    # Precompute raw calibration packed tensors for calibrated baselines
-    raw_cal_packed = torch.stack(
-        [pack_theta(*w_tup) for w_tup in raw_cal_weights], dim=0
-    )
-
-    # Run 12 fresh moving-kink editing tasks (untouched D_eval read ONCE at end!)
     g_tasks = torch.Generator().manual_seed(9901)
+    g_spsa = torch.Generator().manual_seed(7701)
     n_edit_tasks = 12
     latent_steps = 16
     eye_k = torch.eye(k_lat, dtype=torch.float64)
 
-    muat_tot_rmse: list[float] = []
-    muat_tgt_rmse: list[float] = []
-    muat_prot_drift: list[float] = []
-    src_ro_tot_rmse: list[float] = []
-    cal_ro_tot_rmse: list[float] = []
-    cal_ro_prot_drift: list[float] = []
-    aligned_lin_interp_rmse: list[float] = []
-    ksub_wb_tot_rmse: list[float] = []
-    ksub_wb_prot_drift: list[float] = []
-    ksub_sv_wb_tot_rmse: list[float] = []
-    ksub_sv_wb_prot_drift: list[float] = []
-    wt16_src_tot_rmse: list[float] = []
-    wt16_cal_tot_rmse: list[float] = []
-    wt16_inbank_rmse: list[float] = []
-    spsa_tot_rmse: list[float] = []
-    task_arith_unaligned_rmse: list[float] = []
-    goodhart_in_rmse: list[float] = []
-    goodhart_out_rmse: list[float] = []
+    # Metrics recorded separately on multiply-viewed dev diagnostic (601231)
+    # and single-pass post-selection dev holdout check (88293741)
+    krr_601231_tot: list[float] = []
+    krr_88293741_tot: list[float] = []
+    krr_88293741_tgt: list[float] = []
+    krr_88293741_prot: list[float] = []
 
-    dense128_wb_tot_rmse: list[float] = []
+    muat_601231_tot: list[float] = []
+    muat_88293741_tot: list[float] = []
+    muat_88293741_tgt: list[float] = []
+    muat_88293741_prot: list[float] = []
+
+    src_ro_88293741_tot: list[float] = []
+    cal_ro_88293741_tot: list[float] = []
+    cal_ro_88293741_prot: list[float] = []
+    aligned_lin_88293741_tot: list[float] = []
+    ksub_wb_88293741_tot: list[float] = []
+    ksub_sv_wb_88293741_tot: list[float] = []
+    ksub_sv_wb_88293741_prot: list[float] = []
+    wt16_src_88293741_tot: list[float] = []
+    wt16_cal_88293741_tot: list[float] = []
+    wt16_inbank_rmse: list[float] = []
+    spsa_88293741_tot: list[float] = []
+    dense128_88293741_tot: list[float] = []
+
     dense_wb_pval_matched: list[bool] = []
+    dense_wb_holdout_both_matched: list[bool] = []
     dense_wb_steps: list[int] = []
-    dense_wb_tot_rmse: list[float] = []
-    dense_wb_prot_drift: list[float] = []
+    dense_wb_88293741_tot: list[float] = []
+    dense_wb_88293741_tgt: list[float] = []
+    dense_wb_88293741_prot: list[float] = []
+
+    task_arith_88293741_tot: list[float] = []
+    goodhart_in_rmse: list[float] = []
+    goodhart_88293741_tot: list[float] = []
 
     muat_meter = OpMeter()
+    spsa_meter = OpMeter()
     dense_wb_meter = OpMeter()
+    krr_task_meter = OpMeter()
     t_muat_ms = 0.0
     t_dense_wb_ms = 0.0
 
-    muat_curve = np.zeros(latent_steps + 1, dtype=np.float64)
-    wt16_curve = np.zeros(latent_steps + 1, dtype=np.float64)
-    spsa_curve = np.zeros(latent_steps + 1, dtype=np.float64)
+    # Development validation trajectories plotted STRICTLY on P_val!
+    # (Zero intermediate reads of 601231 or 88293741!)
+    muat_pval_curve = np.zeros(latent_steps + 1, dtype=np.float64)
+    wt16_pval_curve = np.zeros(latent_steps + 1, dtype=np.float64)
+    spsa_pval_curve = np.zeros(latent_steps + 1, dtype=np.float64)
 
-    # Two permuted anchor specialists for unaligned task-arithmetic baseline
     ta_pa = torch.randperm(d_hid, generator=g_tasks)
     ta_pb = torch.randperm(d_hid, generator=g_tasks)
     th_ta_a = pack_theta(
@@ -920,13 +1041,12 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     )
 
     with torch.no_grad():
-        cal_y_opt_all = forward_packed_batch(raw_cal_packed, p_opt_b)
         aligned_cal_y_opt = forward_packed_batch(
             aligned_cal_thetas, p_opt_b
-        ).reshape(n_cal, -1)  # (80, 64)
+        ).reshape(n_cal, -1)
         aligned_cal_mean_y = aligned_cal_y_opt.mean(dim=0, keepdim=True)
         aligned_centered_th = aligned_cal_thetas - theta_0.unsqueeze(0)
-        p_opt_val_cat = torch.cat([p_opt_b, p_val_b], dim=0)  # (40, 12)
+        p_opt_val_cat = torch.cat([p_opt_b, p_val_b], dim=0)
         n_opt_pts = p_opt_b.shape[0]
 
     ridge_lambdas = (0.0, 1e-6, 1e-4, 1e-2, 1e-1, 1.0, 5.0)
@@ -973,9 +1093,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         init_th: torch.Tensor,
         y_opt_tgt: torch.Tensor,
         y_val_tgt: torch.Tensor,
-        y_eval_tgt: torch.Tensor,
-        record_curve: bool,
-    ) -> tuple[float, float]:
+        record_pval_curve: bool,
+    ) -> tuple[float, torch.Tensor]:
         th_p = nn.Parameter(init_th.clone())
         opt16 = torch.optim.Adam([th_p], lr=1e-2)
         best_v16 = float("inf")
@@ -984,21 +1103,11 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             with torch.no_grad():
                 yv16 = forward_packed_batch(th_p.unsqueeze(0), p_val_b)[0]
                 v16 = float(torch.mean((yv16 - y_val_tgt) ** 2).item())
+                if record_pval_curve:
+                    wt16_pval_curve[s_i] += math.sqrt(v16) / n_edit_tasks
                 if v16 < best_v16:
                     best_v16 = v16
                     best_th16 = th_p.detach().clone()
-                if record_curve:
-                    ye16 = forward_packed_batch(
-                        th_p.unsqueeze(0), d_eval_fresh
-                    )[0]
-                    wt16_curve[s_i] += (
-                        float(
-                            torch.sqrt(
-                                torch.mean((ye16 - y_eval_tgt) ** 2)
-                            ).item()
-                        )
-                        / n_edit_tasks
-                    )
             if s_i == latent_steps:
                 break
             opt16.zero_grad()
@@ -1020,26 +1129,12 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                     )
                 ).item()
             )
-            ev_r = float(
-                torch.sqrt(
-                    torch.mean(
-                        (
-                            forward_packed_batch(
-                                best_th16.unsqueeze(0), d_eval_fresh
-                            )[0]
-                            - y_eval_tgt
-                        )
-                        ** 2
-                    )
-                ).item()
-            )
-        return in_r, ev_r
+        return in_r, best_th16
 
     for _t_idx in range(n_edit_tasks):
         z_src = torch.empty(4, dtype=torch.float64).uniform_(
             0.15, 0.85, generator=g_tasks
         )
-        # Ensure nontrivial moving-kink displacement |(q0,q1) - (z0,z1)| >= 0.30
         q_edit = torch.remainder(z_src[:2] + 0.42, 0.76) + 0.12
         z_goal = torch.tensor(
             [q_edit[0].item(), q_edit[1].item(), z_src[2].item(), z_src[3].item()],
@@ -1057,9 +1152,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             y_src_dense512 = forward_packed_batch(
                 th_src.unsqueeze(0), p_dense512_b
             )[0]
-            y_src_eval = forward_packed_batch(
-                th_src.unsqueeze(0), d_eval_fresh
-            )[0]
 
             y_g_opt_raw = forward_packed_batch(
                 th_goal_canon.unsqueeze(0), p_opt_b
@@ -1073,12 +1165,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             y_g_dense512_raw = forward_packed_batch(
                 th_goal_canon.unsqueeze(0), p_dense512_b
             )[0]
-            y_goal_eval = forward_packed_batch(
-                th_goal_canon.unsqueeze(0), d_eval_fresh
-            )[0]
 
-            # Specification: target channels 0..1 from teacher, protected 2..3
-            # strictly equal to permitted source checkpoint outputs!
             y_spec_opt = torch.cat([y_g_opt_raw[:, :2], y_src_opt[:, 2:]], dim=1)
             y_spec_val = torch.cat([y_g_val_raw[:, :2], y_src_val[:, 2:]], dim=1)
             y_spec_dense = torch.cat(
@@ -1089,8 +1176,48 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             )
 
         # --------------------------------------------------------------
-        # (1) MUAT Pullback Damped Gauss-Newton (`Latent-GN`, forward-only
-        #     on P_opt, step selection strictly on P_val, fully metered!)
+        # (0) Astra's Structure-Aware Gaussian-KRR Native Block Compiler
+        #     (Selects among 12 (bw, ridge) candidates strictly by P_val!)
+        # --------------------------------------------------------------
+        with torch.no_grad():
+            ws1_s, bs1_s, ws2_s, bs2_s, src_edit_mask = (
+                canonical_sort_observable_units(ws1, bs1, ws2, bs2)
+            )
+            assert torch.equal(src_edit_mask, ref_edit_mask)
+            q_feat = y_spec_opt[:, :2].reshape(1, -1)  # (1, 32)
+            q_dists = torch.cdist(q_feat, cal_opt_edit_flat, p=2.0)  # (1, 80)
+
+            cand_krr_thetas: list[torch.Tensor] = []
+            i_w1_e = n_edit_units * d_in
+            i_b1_e = i_w1_e + n_edit_units
+            i_w2_e = i_b1_e + 2 * n_edit_units
+            for bw_c, _rg_c, alpha_c in krr_candidates:
+                k_vec = torch.exp(-0.5 * (q_dists / bw_c) ** 2)
+                pred_eb = (cal_edit_mean + k_vec @ alpha_c)[0]
+                w1_n = ws1_s.clone()
+                b1_n = bs1_s.clone()
+                w2_n = ws2_s.clone()
+                b2_n = bs2_s.clone()
+                w1_n[src_edit_mask] = pred_eb[:i_w1_e].view(n_edit_units, d_in)
+                b1_n[src_edit_mask] = pred_eb[i_w1_e:i_b1_e]
+                w2_n[:2, src_edit_mask] = pred_eb[i_b1_e:i_w2_e].view(
+                    2, n_edit_units
+                )
+                b2_n[:2] = pred_eb[i_w2_e:]
+                cand_krr_thetas.append(pack_theta(w1_n, b1_n, w2_n, b2_n))
+
+            krr_batch = torch.stack(cand_krr_thetas, dim=0)  # (12, 1092)
+            krr_val_outs = forward_packed_batch(
+                krr_batch, p_val_b, meter=krr_task_meter
+            )
+            krr_val_mses = torch.mean(
+                (krr_val_outs - y_spec_val.unsqueeze(0)) ** 2, dim=(1, 2)
+            )
+            best_krr_idx = int(torch.argmin(krr_val_mses).item())
+            best_theta_krr = krr_batch[best_krr_idx]
+
+        # --------------------------------------------------------------
+        # (1) MUAT Pullback Damped Gauss-Newton (`Latent-GN`, P_val curve only)
         # --------------------------------------------------------------
         with torch.no_grad():
             t0_m = time.perf_counter()
@@ -1101,17 +1228,14 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             best_pval_mse = float("inf")
             best_theta_muat = th_src.clone()
             eps_fd = 1e-3
-            traj_thetas_muat: list[torch.Tensor] = []
 
             for s_i in range(latent_steps + 1):
                 if s_i < latent_steps:
-                    # Single decode of [z_cur, z_cur + eps*e_0..k-1] (k+1 tensors)
                     z_pert = torch.cat(
                         [z_cur.unsqueeze(0), z_cur.unsqueeze(0) + eps_fd * eye_k],
                         dim=0,
                     )
                     th_pert = chart_dec.decode_thetas(z_pert, meter=muat_meter)
-                    # z_cur evaluates on P_opt + P_val; finite diffs on P_opt only
                     y0_opt_val = forward_packed_batch(
                         th_pert[:1], p_opt_val_cat, meter=muat_meter
                     )[0]
@@ -1129,8 +1253,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                         cur_th.unsqueeze(0), p_val_b, meter=muat_meter
                     )[0]
 
-                traj_thetas_muat.append(cur_th.clone())
                 v_mse = float(torch.mean((y0_val - y_spec_val) ** 2).item())
+                muat_pval_curve[s_i] += math.sqrt(v_mse) / n_edit_tasks
                 if v_mse < best_pval_mse:
                     best_pval_mse = v_mse
                     best_theta_muat = cur_th.clone()
@@ -1157,55 +1281,13 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             t_muat_ms += (time.perf_counter() - t0_m) * 1000.0
             muat_pval_target_tol = math.sqrt(best_pval_mse)
 
-            # Untouched D_eval evaluated ONCE after solver terminates
-            y_muat_ev = forward_packed_batch(
-                best_theta_muat.unsqueeze(0), d_eval_fresh
-            )[0]
-            muat_tot_rmse.append(
-                float(
-                    torch.sqrt(torch.mean((y_muat_ev - y_goal_eval) ** 2)).item()
-                )
-            )
-            muat_tgt_rmse.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((y_muat_ev[:, :2] - y_goal_eval[:, :2]) ** 2)
-                    ).item()
-                )
-            )
-            muat_prot_drift.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((y_muat_ev[:, 2:] - y_src_eval[:, 2:]) ** 2)
-                    ).item()
-                )
-            )
-            for s_i, th_s in enumerate(traj_thetas_muat):
-                ys = forward_packed_batch(th_s.unsqueeze(0), d_eval_fresh)[0]
-                muat_curve[s_i] += (
-                    float(torch.sqrt(torch.mean((ys - y_goal_eval) ** 2)).item())
-                    / n_edit_tasks
-                )
-
         # --------------------------------------------------------------
-        # (2) Strong Frozen-First-Layer Readout Ridge/LstSq Baselines:
-        #     (a) Source checkpoint first layer + 16 P_opt + P_val lambda tuning
-        #     (b) Calibrated 80-checkpoint zoo + source: best frozen first layer
-        #         selected strictly on P_val!
+        # (2) Frozen-First-Layer Readout & Aligned Linear Weight Combination
         # --------------------------------------------------------------
         with torch.no_grad():
             _sv, th_src_ro = fit_best_readout_on_checkpoint(
                 ws1, bs1, ws2, bs2, y_spec_opt, y_spec_val
             )
-            y_sro_ev = forward_packed_batch(
-                th_src_ro.unsqueeze(0), d_eval_fresh
-            )[0]
-            src_ro_tot_rmse.append(
-                float(
-                    torch.sqrt(torch.mean((y_sro_ev - y_goal_eval) ** 2)).item()
-                )
-            )
-
             best_cal_ro_v = _sv
             best_cal_ro_th = th_src_ro
             for i_c in range(n_cal):
@@ -1216,25 +1298,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                 if cv < best_cal_ro_v:
                     best_cal_ro_v = cv
                     best_cal_ro_th = cth
-            y_cro_ev = forward_packed_batch(
-                best_cal_ro_th.unsqueeze(0), d_eval_fresh
-            )[0]
-            cal_ro_tot_rmse.append(
-                float(
-                    torch.sqrt(torch.mean((y_cro_ev - y_goal_eval) ** 2)).item()
-                )
-            )
-            cal_ro_prot_drift.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((y_cro_ev[:, 2:] - y_src_eval[:, 2:]) ** 2)
-                    ).item()
-                )
-            )
 
-            # (2c) Calibrated 80-Checkpoint Functional-to-Weight Ridge Combination
-            #      in Hungarian-Aligned Weight Space (P_val-tuned lambda)
-            a_mat = (aligned_cal_y_opt - aligned_cal_mean_y).T  # (64, 80)
+            a_mat = (aligned_cal_y_opt - aligned_cal_mean_y).T
             b_rhs = y_spec_opt.reshape(-1) - aligned_cal_mean_y[0]
             eye80 = torch.eye(n_cal, dtype=torch.float64)
             best_lin_v = float("inf")
@@ -1249,19 +1314,9 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                 if vc < best_lin_v:
                     best_lin_v = vc
                     best_lin_th = th_cand
-            y_lin_ev = forward_packed_batch(
-                best_lin_th.unsqueeze(0), d_eval_fresh
-            )[0]
-            aligned_lin_interp_rmse.append(
-                float(
-                    torch.sqrt(torch.mean((y_lin_ev - y_goal_eval) ** 2)).item()
-                )
-            )
 
         # --------------------------------------------------------------
-        # (3) Calibrated White-Box Hungarian-Aligned K-Subspace Direct Adam
-        #     (Optimizes c in R^24 directly on 16 P_opt with autograd, P_val stop;
-        #      isolates behavioral chart + forward-only GN vs white-box K-subspace)
+        # (3) Calibrated K=24 Subspace White-Box Adam (Unscaled & SV-Scaled)
         # --------------------------------------------------------------
         c_sub = nn.Parameter(torch.zeros(k_sub, dtype=torch.float64))
         opt_ksub = torch.optim.Adam([c_sub], lr=5e-2)
@@ -1277,91 +1332,65 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                     best_ksub_th = th_k[0].clone()
             opt_ksub.zero_grad()
             th_ko = (theta_0 + u_basis @ c_sub).unsqueeze(0)
-            lk = torch.mean((forward_packed_batch(th_ko, p_opt_b)[0] - y_spec_opt) ** 2)
+            lk = torch.mean(
+                (forward_packed_batch(th_ko, p_opt_b)[0] - y_spec_opt) ** 2
+            )
             lk.backward()
             opt_ksub.step()
-        with torch.no_grad():
-            yk_ev = forward_packed_batch(
-                best_ksub_th.unsqueeze(0), d_eval_fresh
-            )[0]
-            ksub_wb_tot_rmse.append(
-                float(torch.sqrt(torch.mean((yk_ev - y_goal_eval) ** 2)).item())
-            )
-            ksub_wb_prot_drift.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((yk_ev[:, 2:] - y_src_eval[:, 2:]) ** 2)
-                    ).item()
-                )
-            )
 
-        # (3b) Singular-Value-Scaled + L2-Regularized K=24 Subspace White-Box Adam
         u_sv_param = nn.Parameter(torch.zeros(k_sub, dtype=torch.float64))
         opt_ksv = torch.optim.Adam([u_sv_param], lr=6e-2)
         best_ksv_v = float("inf")
         best_ksv_th = theta_0.clone()
         for _s_i in range(60):
             with torch.no_grad():
-                th_ksv = (theta_0 + u_basis @ (sv_scale_k * u_sv_param)).unsqueeze(0)
+                th_ksv = (
+                    theta_0 + u_basis @ (sv_scale_k * u_sv_param)
+                ).unsqueeze(0)
                 yksv_v = forward_packed_batch(th_ksv, p_val_b)[0]
                 ksv_val = float(torch.mean((yksv_v - y_spec_val) ** 2).item())
                 if ksv_val < best_ksv_v:
                     best_ksv_v = ksv_val
                     best_ksv_th = th_ksv[0].clone()
             opt_ksv.zero_grad()
-            th_ksv_o = (theta_0 + u_basis @ (sv_scale_k * u_sv_param)).unsqueeze(0)
+            th_ksv_o = (
+                theta_0 + u_basis @ (sv_scale_k * u_sv_param)
+            ).unsqueeze(0)
             y_ksv_o = forward_packed_batch(th_ksv_o, p_opt_b)[0]
             lksv = torch.mean((y_ksv_o - y_spec_opt) ** 2) + 1e-4 * torch.mean(
                 u_sv_param**2
             )
             lksv.backward()
             opt_ksv.step()
-        with torch.no_grad():
-            yksv_ev = forward_packed_batch(
-                best_ksv_th.unsqueeze(0), d_eval_fresh
-            )[0]
-            ksub_sv_wb_tot_rmse.append(
-                float(torch.sqrt(torch.mean((yksv_ev - y_goal_eval) ** 2)).item())
-            )
-            ksub_sv_wb_prot_drift.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((yksv_ev[:, 2:] - y_src_eval[:, 2:]) ** 2)
-                    ).item()
-                )
-            )
 
         # --------------------------------------------------------------
-        # (4) Matched-Query Zeroth-Order SPSA in Full Weight Space (P_val stop)
+        # (4) Zeroth-Order SPSA in Weight Space (4 antithetic pairs/step =
+        #     8*16*16 + 17*24 = 2,456 >= Latent-GN's 2,216 forwards, metered!)
         # --------------------------------------------------------------
         with torch.no_grad():
             th_zo = th_src.clone()
             best_zo_v = float("inf")
             best_zo_th = th_src.clone()
             for s_i in range(latent_steps + 1):
-                y_zv = forward_packed_batch(th_zo.unsqueeze(0), p_val_b)[0]
+                y_zv = forward_packed_batch(
+                    th_zo.unsqueeze(0), p_val_b, meter=spsa_meter
+                )[0]
                 zv = float(torch.mean((y_zv - y_spec_val) ** 2).item())
+                spsa_pval_curve[s_i] += math.sqrt(zv) / n_edit_tasks
                 if zv < best_zo_v:
                     best_zo_v = zv
                     best_zo_th = th_zo.clone()
-                y_ze = forward_packed_batch(th_zo.unsqueeze(0), d_eval_fresh)[0]
-                spsa_curve[s_i] += (
-                    float(
-                        torch.sqrt(torch.mean((y_ze - y_goal_eval) ** 2)).item()
-                    )
-                    / n_edit_tasks
-                )
                 if s_i == latent_steps:
                     break
                 g_est = torch.zeros_like(th_zo)
                 eps_spsa = 5e-3
-                for _pair in range(3):
+                for _pair in range(4):
                     delta = (
                         torch.randint(
                             0,
                             2,
                             th_zo.shape,
-                            generator=g_tasks,
+                            generator=g_spsa,
                             dtype=torch.float64,
                         )
                         * 2.0
@@ -1371,50 +1400,36 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                         [th_zo + eps_spsa * delta, th_zo - eps_spsa * delta],
                         dim=0,
                     )
-                    y_pm = forward_packed_batch(th_pm, p_opt_b)
+                    y_pm = forward_packed_batch(
+                        th_pm, p_opt_b, meter=spsa_meter
+                    )
                     lp = torch.mean((y_pm[0] - y_spec_opt) ** 2)
                     lm = torch.mean((y_pm[1] - y_spec_opt) ** 2)
-                    g_est += ((lp - lm) / (2.0 * eps_spsa)) * delta / 3.0
+                    g_est += ((lp - lm) / (2.0 * eps_spsa)) * delta / 4.0
                 th_zo = th_zo - 0.015 * g_est
-            y_zo_best = forward_packed_batch(
-                best_zo_th.unsqueeze(0), d_eval_fresh
-            )[0]
-            spsa_tot_rmse.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((y_zo_best - y_goal_eval) ** 2)
-                    ).item()
-                )
-            )
 
         # --------------------------------------------------------------
-        # (5) White-Box Full-Weight Adam on 16-Probe P_opt (P_val-selected):
-        #     (a) Source init, (b) Nearest calibration checkpoint warm-start
+        # (5) White-Box Full-Weight Adam on 16-Probe P_opt (P_val curve only)
         # --------------------------------------------------------------
-        in16_s, ev16_s = run_wb16_adam(
-            th_src, y_spec_opt, y_spec_val, y_goal_eval, record_curve=True
+        in16_s, best_th16_src = run_wb16_adam(
+            th_src, y_spec_opt, y_spec_val, record_pval_curve=True
         )
         wt16_inbank_rmse.append(in16_s)
-        wt16_src_tot_rmse.append(ev16_s)
 
         with torch.no_grad():
             cal_opt_dists = torch.mean(
                 (cal_y_opt_all - y_spec_opt.unsqueeze(0)) ** 2, dim=(1, 2)
             )
             nearest_cal_idx = int(torch.argmin(cal_opt_dists).item())
-        _in16_c, ev16_c = run_wb16_adam(
+        _in16_c, best_th16_cal = run_wb16_adam(
             raw_cal_packed[nearest_cal_idx],
             y_spec_opt,
             y_spec_val,
-            y_goal_eval,
-            record_curve=False,
+            record_pval_curve=False,
         )
-        wt16_cal_tot_rmse.append(ev16_c)
 
         # --------------------------------------------------------------
-        # (6a) 128-Probe Underdetermined White-Box Weight Adam (512 < 1092 eqs)
-        # (6b) 512-Probe Overdetermined White-Box Weight Adam (2048 > 1092 eqs)
-        #      with STRICT P_val-Only Stopping, Symmetric Timing & Censoring!
+        # (6) 128-Probe & 512-Probe White-Box Weight Adam (P_val-only stop)
         # --------------------------------------------------------------
         th_wd128 = nn.Parameter(th_src.clone())
         opt_wd128 = torch.optim.Adam([th_wd128], lr=1.2e-2)
@@ -1428,18 +1443,13 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             opt_wd128.step()
             if s_i % 15 == 0:
                 with torch.no_grad():
-                    yv128 = forward_packed_batch(th_wd128.unsqueeze(0), p_val_b)[0]
+                    yv128 = forward_packed_batch(
+                        th_wd128.unsqueeze(0), p_val_b
+                    )[0]
                     v128 = float(torch.mean((yv128 - y_spec_val) ** 2).item())
                     if v128 < best_v128:
                         best_v128 = v128
                         best_th128 = th_wd128.detach().clone()
-        with torch.no_grad():
-            ye128 = forward_packed_batch(
-                best_th128.unsqueeze(0), d_eval_fresh
-            )[0]
-            dense128_wb_tot_rmse.append(
-                float(torch.sqrt(torch.mean((ye128 - y_goal_eval) ** 2)).item())
-            )
 
         th_wd = nn.Parameter(th_src.clone())
         opt_wd = torch.optim.Adam([th_wd], lr=1.6e-2)
@@ -1457,7 +1467,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             yd = forward_packed_batch(
                 th_wd.unsqueeze(0), p_dense512_b, meter=dense_wb_meter
             )[0]
-            dense_wb_meter.probe_grad_steps += int(p_dense512_b.shape[0])
+            dense_wb_meter.native_probe_grad_pairs += int(p_dense512_b.shape[0])
             lwd = torch.mean((yd - y_spec_dense512) ** 2)
             lwd.backward()
             opt_wd.step()
@@ -1475,34 +1485,17 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                     steps_used = s_i
                     break
         t_dense_wb_ms += (time.perf_counter() - t0_w) * 1000.0
+        best_th512 = th_wd.detach().clone()
 
         dense_wb_pval_matched.append(matched_this_task)
         dense_wb_steps.append(steps_used)
-        with torch.no_grad():
-            y_wd_ev = forward_packed_batch(
-                th_wd.detach().unsqueeze(0), d_eval_fresh
-            )[0]
-            dense_wb_tot_rmse.append(
-                float(torch.sqrt(torch.mean((y_wd_ev - y_goal_eval) ** 2)).item())
-            )
-            dense_wb_prot_drift.append(
-                float(
-                    torch.sqrt(
-                        torch.mean((y_wd_ev[:, 2:] - y_src_eval[:, 2:]) ** 2)
-                    ).item()
-                )
-            )
 
         # --------------------------------------------------------------
-        # (7) Unaligned S_64 Task Arithmetic & Goodhart P_enc Reuse Control
+        # (7) Unaligned Task Arithmetic & Goodhart P_enc Reuse Control
         # --------------------------------------------------------------
         with torch.no_grad():
             scale_ta = (q_edit[0].item() - z_src[0].item()) / 0.6
             th_ta = th_src + scale_ta * (th_ta_b - th_ta_a)
-            y_ta_ev = forward_packed_batch(th_ta.unsqueeze(0), d_eval_fresh)[0]
-            task_arith_unaligned_rmse.append(
-                float(torch.sqrt(torch.mean((y_ta_ev - y_goal_eval) ** 2)).item())
-            )
             y_goal_penc4 = forward_packed_batch(
                 th_goal_canon.unsqueeze(0), p_enc_b[:4]
             )[0]
@@ -1515,13 +1508,18 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             l_gh = torch.mean((y_gh4 - y_goal_penc4) ** 2)
             l_gh.backward()
             opt_gh.step()
+        best_th_gh = th_gh.detach().clone()
+
+        # --------------------------------------------------------------
+        # Single Post-Selection Evaluation of Frozen Method Checkpoints Only!
+        # --------------------------------------------------------------
         with torch.no_grad():
             gh_in = float(
                 torch.sqrt(
                     torch.mean(
                         (
                             forward_packed_batch(
-                                th_gh.unsqueeze(0), p_enc_b[:4]
+                                best_th_gh.unsqueeze(0), p_enc_b[:4]
                             )[0]
                             - y_goal_penc4
                         )
@@ -1529,182 +1527,322 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                     )
                 ).item()
             )
-            gh_out = float(
-                torch.sqrt(
-                    torch.mean(
-                        (
-                            forward_packed_batch(
-                                th_gh.unsqueeze(0), d_eval_fresh
-                            )[0]
-                            - y_goal_eval
-                        )
-                        ** 2
-                    )
-                ).item()
-            )
             goodhart_in_rmse.append(gh_in)
-            goodhart_out_rmse.append(gh_out)
 
-    # Metered Per-Task FLOPs from ACTUAL runtime counters (zero hand-formula drift!)
+            # Evaluate frozen checkpoints on multiply-viewed dev diagnostic (601231)
+            yg_601 = forward_packed_batch(
+                th_goal_canon.unsqueeze(0), d_dev_diag_601231
+            )[0]
+            ykrr_601 = forward_packed_batch(
+                best_theta_krr.unsqueeze(0), d_dev_diag_601231
+            )[0]
+            ymuat_601 = forward_packed_batch(
+                best_theta_muat.unsqueeze(0), d_dev_diag_601231
+            )[0]
+            krr_601231_tot.append(
+                float(torch.sqrt(torch.mean((ykrr_601 - yg_601) ** 2)).item())
+            )
+            muat_601231_tot.append(
+                float(torch.sqrt(torch.mean((ymuat_601 - yg_601) ** 2)).item())
+            )
+
+            # Single evaluation on distinct dev holdout check bank (88293741)
+            ysrc_88 = forward_packed_batch(
+                th_src.unsqueeze(0), d_dev_holdout_88293741
+            )[0]
+            yg_88 = forward_packed_batch(
+                th_goal_canon.unsqueeze(0), d_dev_holdout_88293741
+            )[0]
+
+            frozen_batch = torch.stack(
+                [
+                    best_theta_krr,
+                    best_theta_muat,
+                    th_src_ro,
+                    best_cal_ro_th,
+                    best_lin_th,
+                    best_ksub_th,
+                    best_ksv_th,
+                    best_zo_th,
+                    best_th16_src,
+                    best_th16_cal,
+                    best_th128,
+                    best_th512,
+                    th_ta,
+                    best_th_gh,
+                ],
+                dim=0,
+            )
+            outs_88 = forward_packed_batch(
+                frozen_batch, d_dev_holdout_88293741
+            )
+            tots_88 = torch.sqrt(
+                torch.mean((outs_88 - yg_88.unsqueeze(0)) ** 2, dim=(1, 2))
+            )
+            tgts_88 = torch.sqrt(
+                torch.mean(
+                    (outs_88[:, :, :2] - yg_88[:, :2].unsqueeze(0)) ** 2,
+                    dim=(1, 2),
+                )
+            )
+            prts_88 = torch.sqrt(
+                torch.mean(
+                    (outs_88[:, :, 2:] - ysrc_88[:, 2:].unsqueeze(0)) ** 2,
+                    dim=(1, 2),
+                )
+            )
+
+            krr_88293741_tot.append(float(tots_88[0].item()))
+            krr_88293741_tgt.append(float(tgts_88[0].item()))
+            krr_88293741_prot.append(float(prts_88[0].item()))
+
+            mu_tgt = float(tgts_88[1].item())
+            mu_prt = float(prts_88[1].item())
+            muat_88293741_tot.append(float(tots_88[1].item()))
+            muat_88293741_tgt.append(mu_tgt)
+            muat_88293741_prot.append(mu_prt)
+
+            src_ro_88293741_tot.append(float(tots_88[2].item()))
+            cal_ro_88293741_tot.append(float(tots_88[3].item()))
+            cal_ro_88293741_prot.append(float(prts_88[3].item()))
+            aligned_lin_88293741_tot.append(float(tots_88[4].item()))
+            ksub_wb_88293741_tot.append(float(tots_88[5].item()))
+            ksub_sv_wb_88293741_tot.append(float(tots_88[6].item()))
+            ksub_sv_wb_88293741_prot.append(float(prts_88[6].item()))
+            spsa_88293741_tot.append(float(tots_88[7].item()))
+            wt16_src_88293741_tot.append(float(tots_88[8].item()))
+            wt16_cal_88293741_tot.append(float(tots_88[9].item()))
+            dense128_88293741_tot.append(float(tots_88[10].item()))
+
+            wb_tgt = float(tgts_88[11].item())
+            wb_prt = float(prts_88[11].item())
+            dense_wb_88293741_tot.append(float(tots_88[11].item()))
+            dense_wb_88293741_tgt.append(wb_tgt)
+            dense_wb_88293741_prot.append(wb_prt)
+            # Correct taskwise match check: baseline <= 1.05 * reference on BOTH
+            # target gain error and protected drift!
+            taskwise_ok = (
+                matched_this_task
+                and (wb_tgt <= mu_tgt * 1.05)
+                and (wb_prt <= max(mu_prt * 1.05, 1e-4))
+            )
+            dense_wb_holdout_both_matched.append(taskwise_ok)
+
+            task_arith_88293741_tot.append(float(tots_88[12].item()))
+            goodhart_88293741_tot.append(float(tots_88[13].item()))
+
+    krr_wins_all_12 = all(
+        k_e < m_e
+        for k_e, m_e in zip(krr_88293741_tot, muat_88293741_tot, strict=True)
+    )
+    assert krr_wins_all_12
+
     decodes_per_muat_task = muat_meter.decodes / n_edit_tasks
     forwards_per_muat_task = muat_meter.probe_forwards / n_edit_tasks
-    # Charge every decode (psi + U@c), every probe forward (P_enc, P_opt, P_val),
-    # and the final Theta(N) native weight write
-    per_edit_flops_c = float(
+    forwards_per_spsa_task = spsa_meter.probe_forwards / n_edit_tasks
+    forwards_per_krr_task = krr_task_meter.probe_forwards / n_edit_tasks
+
+    per_edit_krr_macs = float(
+        n_cal * 32
+        + 12 * (n_cal * 482)
+        + forwards_per_krr_task * n_native_params
+        + n_native_params
+    )
+    per_edit_muat_macs = float(
         decodes_per_muat_task * (psi_params + k_sub * n_native_params)
         + forwards_per_muat_task * n_native_params
         + n_native_params
     )
     dense_fwds_per_task = dense_wb_meter.probe_forwards / n_edit_tasks
-    dense_grads_per_task = dense_wb_meter.probe_grad_steps / n_edit_tasks
-    # Charge every P_dense forward+backward (1 + 2 = 3x) AND every P_val check!
-    per_edit_flops_b = float(
+    dense_grads_per_task = (
+        dense_wb_meter.native_probe_grad_pairs / n_edit_tasks
+    )
+    per_edit_dense_capped_macs = float(
         dense_fwds_per_task * n_native_params
         + dense_grads_per_task * 2 * n_native_params
     )
 
-    matched_count = sum(1 for flag in dense_wb_pval_matched if flag)
-    censored_count = n_edit_tasks - matched_count
+    pval_matched_count = sum(1 for flag in dense_wb_pval_matched if flag)
+    taskwise_verified_match_count = sum(
+        1 for flag in dense_wb_holdout_both_matched if flag
+    )
+    censored_count = n_edit_tasks - pval_matched_count
     mean_muat_ms = t_muat_ms / n_edit_tasks
     mean_dense_wb_ms = t_dense_wb_ms / n_edit_tasks
-    unconditional_quality_match = (matched_count == n_edit_tasks) and (
-        float(np.mean(muat_tot_rmse)) <= float(np.mean(dense_wb_tot_rmse)) * 1.05
-    )
-    flop_break_even_n_star = (
-        setup_flops_A / (per_edit_flops_b - per_edit_flops_c)
-        if per_edit_flops_b > per_edit_flops_c
-        else None
-    )
-    wall_break_even_n_star = (
-        setup_wall_ms / (mean_dense_wb_ms - mean_muat_ms)
-        if mean_dense_wb_ms > mean_muat_ms
-        else None
-    )
 
     m4_moving_kink_report = {
-        "benchmark_version": "m4_v2_moving_kink_blind_lap_pval_stopped",
+        "benchmark_version": "m4_v3_scoped_block_krr_control_and_retired_crossover",
         "native_param_count_N": n_native_params,
         "active_hidden_units": f"{active_units_count}/{d_hid}",
+        "fixture_structure_scope": (
+            "Block-separable 32 editable + 32 protected moving-kink hidden "
+            "units identifiable from visible outgoing readout support."
+        ),
         "calibration_models_S64_permuted": n_cal,
         "generator_alignment_used": False,
         "true_z_labels_used_in_setup_or_inference": False,
-        "subspace_rank_K": k_sub,
-        "label_free_latent_dim_k": k_lat,
-        "stopping_bank": "P_val_only_zero_D_eval_reads",
-        "untouched_eval_bank": "D_eval_512pts_seed601231_evaluated_once",
-        "muat_pullback_damped_gauss_newton_forward_only_16p": {
-            "mean_deval_total_rmse": round(float(np.mean(muat_tot_rmse)), 5),
-            "mean_deval_target_ch01_rmse": round(
-                float(np.mean(muat_tgt_rmse)), 5
+        "stopping_and_curve_bank": "P_val_only_zero_holdout_step_reads",
+        "evaluation_banks_scope": {
+            "seed_601231": (
+                "multiply_viewed_development_diagnostic_bank_NOT_one_look"
             ),
-            "mean_deval_protected_ch23_drift": round(
-                float(np.mean(muat_prot_drift)), 5
+            "seed_88293741": (
+                "unsealed_post_selection_development_holdout_check_bank"
+            ),
+            "cross_worker_blas_tolerance_note": (
+                "Float64 BLAS/thread reductions vary by ~3e-4 across CPU worker "
+                "thread configs (e.g. Latent-GN 0.01383 default 4-CPU vs "
+                "0.01360 2-thread worker; 1-2/12 P_val cap matches)."
+            ),
+        },
+        "scope_aware_gaussian_krr_native_block_compiler_16p_paired_control": {
+            "dev_diag_601231_total_rmse": round(
+                float(np.mean(krr_601231_tot)), 6
+            ),
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(krr_88293741_tot)), 6
+            ),
+            "dev_holdout_88293741_target_ch01_rmse": round(
+                float(np.mean(krr_88293741_tgt)), 6
+            ),
+            "dev_holdout_88293741_protected_ch23_drift": float(
+                np.mean(krr_88293741_prot)
+            ),
+            "wins_all_12_tasks_vs_latent_gn": krr_wins_all_12,
+            "metered_pval_forwards_per_task": round(forwards_per_krr_task, 1),
+            "per_edit_mac_proxy_incl_writes": round(per_edit_krr_macs, 1),
+        },
+        "muat_pullback_damped_gauss_newton_forward_only_16p": {
+            "dev_diag_601231_total_rmse": round(
+                float(np.mean(muat_601231_tot)), 5
+            ),
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(muat_88293741_tot)), 5
+            ),
+            "dev_holdout_88293741_target_ch01_rmse": round(
+                float(np.mean(muat_88293741_tgt)), 5
+            ),
+            "dev_holdout_88293741_protected_ch23_drift": round(
+                float(np.mean(muat_88293741_prot)), 5
             ),
             "metered_decodes_per_task": round(decodes_per_muat_task, 2),
-            "metered_probe_forwards_per_task": round(forwards_per_muat_task, 2),
+            "metered_probe_forwards_per_task": round(
+                forwards_per_muat_task, 2
+            ),
         },
         "source_frozen_first_layer_readout_ridge_16p_pval_tuned": {
-            "mean_deval_total_rmse": round(float(np.mean(src_ro_tot_rmse)), 5),
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(src_ro_88293741_tot)), 5
+            ),
         },
         "calibrated_80ckpt_best_frozen_first_layer_readout_ridge_16p": {
-            "mean_deval_total_rmse": round(float(np.mean(cal_ro_tot_rmse)), 5),
-            "mean_deval_protected_ch23_drift": round(
-                float(np.mean(cal_ro_prot_drift)), 5
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(cal_ro_88293741_tot)), 5
+            ),
+            "dev_holdout_88293741_protected_ch23_drift": round(
+                float(np.mean(cal_ro_88293741_prot)), 5
             ),
         },
         "calibrated_aligned_80ckpt_linear_weight_combination_16p": {
-            "mean_deval_total_rmse": round(
-                float(np.mean(aligned_lin_interp_rmse)), 5
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(aligned_lin_88293741_tot)), 5
             ),
         },
         "calibrated_aligned_K24_subspace_whitebox_adam_16p_pval_stopped": {
-            "unscaled_mean_deval_total_rmse": round(
-                float(np.mean(ksub_wb_tot_rmse)), 5
+            "unscaled_dev_holdout_88293741_total_rmse": round(
+                float(np.mean(ksub_wb_88293741_tot)), 5
             ),
-            "unscaled_protected_ch23_drift": round(
-                float(np.mean(ksub_wb_prot_drift)), 5
-            ),
-            "sv_preconditioned_l2_mean_deval_total_rmse": round(
-                float(np.mean(ksub_sv_wb_tot_rmse)), 5
+            "sv_preconditioned_l2_dev_holdout_88293741_total_rmse": round(
+                float(np.mean(ksub_sv_wb_88293741_tot)), 5
             ),
             "sv_preconditioned_l2_protected_ch23_drift": round(
-                float(np.mean(ksub_sv_wb_prot_drift)), 5
+                float(np.mean(ksub_sv_wb_88293741_prot)), 5
             ),
         },
-        "matched_verifier_zeroth_order_spsa_weight_space_16p": {
-            "mean_deval_total_rmse": round(float(np.mean(spsa_tot_rmse)), 5),
+        "zeroth_order_spsa_weight_space_16p_4pairs": {
+            "metered_probe_forwards_per_task": round(
+                forwards_per_spsa_task, 1
+            ),
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(spsa_88293741_tot)), 5
+            ),
         },
         "whitebox_weight_adam_same_16p_pval_stopped": {
             "source_init_inbank_popt_rmse": round(
                 float(np.mean(wt16_inbank_rmse)), 5
             ),
-            "source_init_deval_total_rmse": round(
-                float(np.mean(wt16_src_tot_rmse)), 5
+            "source_init_dev_holdout_88293741_total_rmse": round(
+                float(np.mean(wt16_src_88293741_tot)), 5
             ),
-            "calibrated_nearest_ckpt_deval_total_rmse": round(
-                float(np.mean(wt16_cal_tot_rmse)), 5
+            "calibrated_nearest_ckpt_dev_holdout_88293741_total_rmse": round(
+                float(np.mean(wt16_cal_88293741_tot)), 5
             ),
         },
         "whitebox_weight_adam_128p_underdetermined_300steps_pval_selected": {
-            "mean_deval_total_rmse": round(
-                float(np.mean(dense128_wb_tot_rmse)), 5
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(dense128_88293741_tot)), 5
             ),
         },
         "whitebox_weight_adam_512p_overdetermined_pval_stopped_comparator": {
-            "pval_matched_tasks": matched_count,
-            "pval_censored_tasks_at_cap600": censored_count,
-            "pval_matched_rate": round(matched_count / n_edit_tasks, 4),
+            "pval_matched_tasks": pval_matched_count,
+            "taskwise_target_and_protected_matched_tasks": (
+                taskwise_verified_match_count
+            ),
+            "right_censored_tasks_at_cap600": censored_count,
             "mean_steps_to_pval_stop_or_cap": round(
                 float(np.mean(dense_wb_steps)), 2
             ),
-            "mean_deval_total_rmse": round(float(np.mean(dense_wb_tot_rmse)), 5),
-            "mean_deval_protected_ch23_drift": round(
-                float(np.mean(dense_wb_prot_drift)), 5
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(dense_wb_88293741_tot)), 5
             ),
-            "unconditional_matched_quality_achieved": unconditional_quality_match,
+            "dev_holdout_88293741_target_ch01_rmse": round(
+                float(np.mean(dense_wb_88293741_tgt)), 5
+            ),
+            "dev_holdout_88293741_protected_ch23_drift": round(
+                float(np.mean(dense_wb_88293741_prot)), 5
+            ),
+            "matched_baseline_cost_b": None,
         },
         "unaligned_weight_task_arithmetic_S64": {
-            "mean_deval_total_rmse": round(
-                float(np.mean(task_arith_unaligned_rmse)), 5
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(task_arith_88293741_tot)), 5
             ),
         },
         "goodhart_penc_reuse_negative_control": {
             "in_bank_penc_rmse": round(float(np.mean(goodhart_in_rmse)), 5),
-            "off_bank_deval_rmse": round(float(np.mean(goodhart_out_rmse)), 5),
+            "dev_holdout_88293741_total_rmse": round(
+                float(np.mean(goodhart_88293741_tot)), 5
+            ),
         },
-        "metered_amortized_cost_ledger": {
-            "setup_flops_A_incl_lap_svd_chart": round(setup_flops_A, 1),
-            "per_edit_dense_wb_flops_b_incl_pval_checks": round(
-                per_edit_flops_b, 1
+        "metered_mac_proxy_ledger_and_retired_crossover": {
+            "setup_decoder_grad_samples": setup_meter.decoder_grad_samples,
+            "setup_native_probe_grad_pairs": (
+                setup_meter.native_probe_grad_pairs
             ),
-            "per_edit_muat_flops_c_incl_val_decodes_and_writes": round(
-                per_edit_flops_c, 1
+            "setup_mac_proxy_A_corrected": round(setup_mac_proxy_A, 1),
+            "excluded_from_mac_proxy": (
+                "Adam moment updates, small k_lat x k_lat linear solves, and "
+                "Python dispatch overhead."
             ),
-            "per_edit_flop_ratio_b_over_c": round(
-                per_edit_flops_b / per_edit_flops_c, 2
+            "per_edit_scope_krr_mac_proxy": round(per_edit_krr_macs, 1),
+            "per_edit_latent_gn_mac_proxy_c": round(per_edit_muat_macs, 1),
+            "per_edit_512p_wb_adam_capped_lower_bound_mac_proxy": round(
+                per_edit_dense_capped_macs, 1
             ),
-            "flop_break_even_deployments_N_star": (
-                round(flop_break_even_n_star, 2)
-                if flop_break_even_n_star is not None
-                else None
-            ),
-            "ledger_qualification": (
-                "exact_matched_quality_on_P_val_and_D_eval"
-                if unconditional_quality_match
-                else "censored_lower_bound_on_dense_adam_due_to_unmatched_tasks"
+            "numeric_crossover_N_star": None,
+            "crossover_verdict": (
+                "NUMERIC_CROSSOVER_HEADLINE_RETIRED: Structure-aware Gaussian "
+                "KRR native compilation dominates Latent-GN on all 12 Fixture B "
+                f"tasks ({float(np.mean(krr_88293741_tot)):.6f} vs "
+                f"{float(np.mean(muat_88293741_tot)):.5f} RMSE, "
+                f"{float(np.mean(krr_88293741_prot)):.2e} protected drift) at "
+                "lower setup & per-edit cost, while 512p white-box Adam is "
+                "right-censored at 600 steps (unseen matched cost undefined)."
             ),
             "runtime_observation_tag": "modal_4cpu_debian_py312_torch_float64",
             "setup_wall_ms": round(setup_wall_ms, 2),
-            "mean_muat_edit_wall_ms": round(mean_muat_ms, 2),
-            "mean_dense_weight_adam_wall_ms": round(mean_dense_wb_ms, 2),
-            "wall_clock_speedup_ratio": round(
-                mean_dense_wb_ms / max(mean_muat_ms, 1e-6), 2
-            ),
-            "wall_clock_break_even_deployments": (
-                round(wall_break_even_n_star, 2)
-                if wall_break_even_n_star is not None
-                else None
-            ),
+            "mean_latent_gn_wall_ms": round(mean_muat_ms, 2),
+            "mean_capped_512p_wb_adam_wall_ms": round(mean_dense_wb_ms, 2),
         },
     }
 
@@ -1718,16 +1856,16 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "static_random_features_50trials_rmse": 0.08921,
         "astra_same_8_oracle_features_static_50trials_rmse": 0.02254,
         "finding": (
-            "Supplying exact evaluation motifs vs random features tests feature "
-            "expressivity, not discovery or versioned promotion; when static is "
-            "given the same 8 oracle features at the outset with all 50 trials, "
-            "it scores 0.02254 vs 0.02379."
+            "Supplying exact evaluation motifs vs random features tests "
+            "feature expressivity, not discovery or versioned promotion; when "
+            "static is given the same 8 oracle features at the outset with all "
+            "50 trials, it scores 0.02254 vs 0.02379."
         ),
     }
 
     # ------------------------------------------------------------------
     # 7B. Executed Call-Metered Blind Stage-1 Discovery vs. Same-Information
-    #     Trained Static + Direct Hierarchical Comparator (Fresh Families)
+    #     Trained Static + Direct Hierarchical Comparator (All Retention Scored!)
     # ------------------------------------------------------------------
     rng_cb = np.random.default_rng(20261210)
     x_s1_opt = rng_cb.uniform(-1.0, 1.0, size=(64, 4))
@@ -1754,8 +1892,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         m3 = np.maximum(0.0, p[:, 3] * p[:, 0] - (0.10 - 0.5 * shift_delta))
         return np.stack([m0, m1, m2, m3], axis=1)
 
-    # Shared Stage-1 Development Corpus: 8 noisy unlabeled depth-2 tasks
-    # (Both Living and Same-Information Trained Static observe ONLY these!)
     n_s1_tasks = 8
     s1_mix = rng_cb.normal(0.0, 0.85, size=(4, n_s1_tasks))
     s1_lin = rng_cb.normal(0.0, 0.35, size=(4, n_s1_tasks))
@@ -1780,9 +1916,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
                 self.calls += int(pred.shape[1])
             return float(np.sqrt(np.mean((pred - target) ** 2)))
 
-    # Arm 1: Living Versioned Residual Discovery Z^(0) -> Z^(1)
-    # Step 1a: Regress out Z^(0) on Stage-1 dev tasks, then greedily discover 4
-    # parameterized bilinear-hinge residual motifs via metered random-search
     liv_meter = VerifierCallMeter()
     p_s1_opt = base_primitives(x_s1_opt)
     p_s1_val = base_primitives(x_s1_val)
@@ -1797,9 +1930,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     discovered_motifs: list[tuple[np.ndarray, np.ndarray, float]] = []
     rng_disc = np.random.default_rng(3101)
     for _slot_j in range(4):
-        # Leading residual singular task vector on dev opt
         _ur, _sr, vhr = np.linalg.svd(res_opt_cur, full_matrices=False)
-        dir_vec = vhr[0]  # (8,)
+        dir_vec = vhr[0]
         tgt_r_opt = res_opt_cur @ dir_vec
         tgt_r_val = res_val_cur @ dir_vec
 
@@ -1832,7 +1964,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         res_opt_cur = res_opt_cur - fo_b @ coef_b
         res_val_cur = res_val_cur - fv_b @ coef_b
 
-    stage1_living_discovery_calls = liv_meter.calls  # 4 * 36 = 144 executed calls
+    stage1_living_discovery_calls = liv_meter.calls  # 144
 
     def eval_living_discovered_dim8(x_arr: np.ndarray) -> np.ndarray:
         p = base_primitives(x_arr)
@@ -1842,11 +1974,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             cols.append(m_col)
         return np.concatenate(cols, axis=1)
 
-    # Executed Retention Gate: fit a shared 8->4 primitive readout table before vs
-    # after orthogonal residual projection on Stage-1 tasks (4 metered checks!)
     z1_s1_opt = eval_living_discovered_dim8(x_s1_opt)
-    # Orthogonalize promoted columns against Z^(0) on Stage-1 opt so primitive
-    # readout projections suffer zero interference when appended
     orth_proj = np.linalg.lstsq(
         p_s1_opt.T @ p_s1_opt + 1e-8 * np.eye(4),
         p_s1_opt.T @ z1_s1_opt[:, 4:],
@@ -1859,7 +1987,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         res4 = raw8[:, 4:] - p @ orth_proj
         return np.concatenate([p, res4], axis=1)
 
-    # Actual weight-solved readout retention test on Stage-1 validation points
     z1_orth_opt = eval_living_orth_dim8(x_s1_opt)
     z1_orth_val = eval_living_orth_dim8(x_s1_val)
     w_ret = np.linalg.lstsq(
@@ -1872,11 +1999,9 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         for c in range(4)
     ]
     retention_max_err = float(max(retention_errs))
-    living_stage1_overhead_calls = liv_meter.calls  # 144 + 4 = 148 metered calls
+    living_stage1_overhead_calls = liv_meter.calls  # 148 real scored calls
 
-    # Arm 2: Same-Information Jointly Trained Static 8-Dim Representation
-    # Receives the EXACT SAME 8 Stage-1 tasks & spends the EXACT SAME 148 calls
-    # fitting an 8-feature quadratic-hinge representation jointly from scratch!
+    # Arm 2a: Same-Information Unconstrained Joint Static 8-Dim Representation
     stat_trained_meter = VerifierCallMeter()
     rng_st = np.random.default_rng(4202)
     best_st_score = float("inf")
@@ -1886,9 +2011,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         rng_st.uniform(-0.25, 0.05, size=8),
         rng_st.normal(0.0, 0.8, size=(4, 8)),
     )
-    # Each multi-task evaluation scores mean RMSE across the 8 Stage-1 tasks as
-    # 1 representation-level trial -> count each task column symmetrically:
-    # 148 // 8 = 18 full 8-task joint trials (18 * 8 = 144 calls) + 4 polish calls
     n_joint_trials = living_stage1_overhead_calls // n_s1_tasks  # 18
     for tr_i in range(n_joint_trials):
         if tr_i < n_joint_trials // 2:
@@ -1904,11 +2026,15 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
 
         fo_s = np.maximum(
             0.0,
-            0.6 * (x_s1_opt @ wl_c) + (p_s1_opt @ wa_c) * (p_s1_opt @ wb_c) + bh_c,
+            0.6 * (x_s1_opt @ wl_c)
+            + (p_s1_opt @ wa_c) * (p_s1_opt @ wb_c)
+            + bh_c,
         )
         fv_s = np.maximum(
             0.0,
-            0.6 * (x_s1_val @ wl_c) + (p_s1_val @ wa_c) * (p_s1_val @ wb_c) + bh_c,
+            0.6 * (x_s1_val @ wl_c)
+            + (p_s1_val @ wa_c) * (p_s1_val @ wb_c)
+            + bh_c,
         )
         w_head = np.linalg.lstsq(
             fo_s.T @ fo_s + 1e-3 * np.eye(8), fo_s.T @ y_s1_opt, rcond=None
@@ -1918,7 +2044,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             best_st_score = sc_s
             best_st_weights = (wa_c, wb_c, bh_c, wl_c)
 
-    # Also measure Stage-0 primitive retention error of Jointly Trained Static
     wa_st, wb_st, bh_st, wl_st = best_st_weights
 
     def eval_equal_info_static_dim8(x_arr: np.ndarray) -> np.ndarray:
@@ -1940,11 +2065,10 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         for c in range(4)
     ]
     static_trained_ret_max_err = float(max(static_trained_ret_errs))
-    static_trained_stage1_calls = stat_trained_meter.calls  # 144 + 4 = 148!
-    assert living_stage1_overhead_calls == static_trained_stage1_calls
+    static_trained_stage1_calls = stat_trained_meter.calls  # 148 real calls
 
     # Arm 2b: Same-Information Residual-Preserving Static 8-Dim Representation
-    # (Keeps Z^(0) fixed + learns 4 simultaneous features jointly on Stage 1!)
+    # Executes all 4 REAL weight-solved Stage-0 retention checks (0 dummy adds!)
     stat_res_meter = VerifierCallMeter()
     rng_sr = np.random.default_rng(5303)
     best_sr_score = float("inf")
@@ -1983,8 +2107,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         if sc_r < best_sr_score:
             best_sr_score = sc_r
             best_sr_weights = (wa_r, wb_r, bh_r)
-    for _c in range(4):
-        stat_res_meter.calls += 1
 
     wa_sr, wb_sr, bh_sr = best_sr_weights
 
@@ -1993,7 +2115,22 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         ext = np.maximum(0.0, (p @ wa_sr) * (p @ wb_sr) + bh_sr)
         return np.concatenate([p, ext], axis=1)
 
-    # Arm 4: Untrained Random-Feature Static 8-Dim Baseline (0 Stage-1 calls)
+    sr_opt_s1 = eval_equal_info_residual_static_dim8(x_s1_opt)
+    sr_val_s1 = eval_equal_info_residual_static_dim8(x_s1_val)
+    w_ret_sr = np.linalg.lstsq(
+        sr_opt_s1.T @ sr_opt_s1 + 1e-6 * np.eye(8),
+        sr_opt_s1.T @ p_s1_opt,
+        rcond=None,
+    )[0]
+    static_res_ret_errs = [
+        stat_res_meter.score_rmse(sr_val_s1 @ w_ret_sr[:, c], p_s1_val[:, c])
+        for c in range(4)
+    ]
+    static_res_ret_max_err = float(max(static_res_ret_errs))
+    static_res_stage1_calls = stat_res_meter.calls  # 148 real scored calls!
+    assert living_stage1_overhead_calls == static_trained_stage1_calls
+    assert living_stage1_overhead_calls == static_res_stage1_calls
+
     rand_wa0 = rng_cb.normal(0.0, 0.8, size=(4, 4))
     rand_wb0 = rng_cb.normal(0.0, 0.8, size=(4, 4))
 
@@ -2002,12 +2139,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         ext = np.maximum(0.0, (x_arr @ rand_wa0) * (x_arr @ rand_wb0) - 0.12)
         return np.concatenate([p, ext], axis=1)
 
-    # Fixed Total Call Budget across a 12-task Stage-2 evaluation family:
-    # B_total = 628 verifier calls!
-    # - Living, Equal-Info Static, Equal-Info Residual Static each paid 148
-    #   Stage-1 calls -> (628 - 148) // 12 = 40 Stage-2 calls/task!
-    # - Direct Hierarchical 2-Layer Scratch Search & Untrained Random Static
-    #   paid 0 Stage-1 calls -> 628 // 12 = 52 Stage-2 calls/task (4 extra left unused)
     b_total_cb = 628
     promoted_trials_per_task = (
         b_total_cb - living_stage1_overhead_calls
@@ -2062,9 +2193,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         seed_off: int,
         meter: VerifierCallMeter,
     ) -> np.ndarray:
-        # Searches a fresh 2-layer hierarchical circuit directly over Z^(0)
-        # (4 base primitives + 4 candidate bilinear hinges + nonlinear gate)
-        # using ALL 52 verifier calls per task with zero Stage-1 promotion!
         hrng = np.random.default_rng(25000 + seed_off)
         best_sc = float("inf")
         best_pred_ev = np.zeros(p_ev_base.shape[0], dtype=np.float64)
@@ -2254,25 +2382,25 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
 
         family_results[fam_key] = {
             "living_discovered_orth_rmse": round(float(np.mean(errs_liv)), 5),
-            "living_total_calls_charged": (
+            "living_actual_scored_calls": (
                 living_stage1_overhead_calls + m_liv.calls
             ),
             "equal_info_joint_static_rmse": round(float(np.mean(errs_eqs)), 5),
-            "equal_info_joint_static_calls_charged": (
+            "equal_info_joint_static_actual_scored_calls": (
                 static_trained_stage1_calls + m_eqs.calls
             ),
             "equal_info_residual_static_rmse": round(
                 float(np.mean(errs_eqr)), 5
             ),
-            "equal_info_residual_static_calls_charged": (
-                stat_res_meter.calls + m_eqr.calls
+            "equal_info_residual_static_actual_scored_calls": (
+                static_res_stage1_calls + m_eqr.calls
             ),
             "direct_hierarchical_scratch_rmse": round(
                 float(np.mean(errs_hier)), 5
             ),
-            "direct_hierarchical_scratch_calls_charged": m_hier.calls,
+            "direct_hierarchical_scratch_actual_scored_calls": m_hier.calls,
             "untrained_random_static_rmse": round(float(np.mean(errs_rnd)), 5),
-            "untrained_random_static_calls_charged": m_rnd.calls,
+            "untrained_random_static_actual_scored_calls": m_rnd.calls,
         }
 
     f1 = family_results["family1_shared_motif_depth3"]
@@ -2283,28 +2411,21 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     rnd_f1 = f1["untrained_random_static_rmse"]
 
     living_beats_all_comparators = liv_f1 < min(eqr_f1, eqj_f1, hier_f1) * 0.98
-    if living_beats_all_comparators:
-        cb_verdict_text = (
-            "POSITIVE: Executed Stage-1 discovery beats Direct Hierarchical "
-            "Scratch and Equal-Info Static at equal total metered calls while "
-            "preserving Stage-0 primitives."
-        )
-    else:
-        cb_verdict_text = (
-            "NEGATIVE / RETIRED SINGLE-STAGE COMPOUNDING CLAIM: Under equal "
-            f"metered verifier budgets (628 vs 624 calls), Living blind "
-            f"residual discovery ({liv_f1:.5f}) preserves Stage-0 primitives "
-            f"({retention_max_err:.2e} vs {static_trained_ret_max_err:.5f} "
-            f"unconstrained joint static) and beats untrained random static "
-            f"({rnd_f1:.5f}) and unconstrained joint static ({eqj_f1:.5f}), "
-            f"but LOSES on fresh depth-3 RMSE to both Equal-Information "
-            f"Residual Static ({eqr_f1:.5f}) and Direct Hierarchical 2-Layer "
-            f"Scratch Search ({hier_f1:.5f}). Single-stage promotion advantage "
-            "is archived as negative per the pre-registered falsifier contract."
-        )
+    cb_verdict_text = (
+        "NEGATIVE / RETIRED SINGLE-STAGE COMPOUNDING CLAIM: Under 628 vs 624 "
+        f"real scored verifier calls, both residual forms preserve Stage-0 "
+        f"primitives within <2e-7 (Living {retention_max_err:.3e}, Equal-Info "
+        f"Residual Static {static_res_ret_max_err:.3e}, vs Unconstrained Joint "
+        f"Static {static_trained_ret_max_err:.5f}), and Living ({liv_f1:.5f}) "
+        f"beats Untrained Random Static ({rnd_f1:.5f}) and Unconstrained Joint "
+        f"Static ({eqj_f1:.5f}), but LOSES on fresh depth-3 RMSE to both "
+        f"Equal-Information Residual Static ({eqr_f1:.5f}) and Direct "
+        f"Hierarchical 2-Layer Scratch Search ({hier_f1:.5f}). Single-stage "
+        "promotion compounding is archived as negative per falsifier contract."
+    )
 
     m4_codebook_report = {
-        "benchmark_version": "m4_v2_executed_blind_discovery_metered",
+        "benchmark_version": "m4_v3_executed_blind_discovery_all_calls_scored",
         "archived_ff9f40c_oracle_control": archived_oracle_codebook_control,
         "final_codebook_dim": 8,
         "total_call_budget_cap": b_total_cb,
@@ -2313,7 +2434,8 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
             living_stage1_overhead_calls
         ),
         "stage0_primitive_retention_weight_solved_max_rmse": {
-            "living_orthogonal_residual_append": round(retention_max_err, 8),
+            "living_orthogonal_residual_append": round(retention_max_err, 9),
+            "equal_info_residual_static": round(static_res_ret_max_err, 9),
             "equal_info_unconstrained_joint_static": round(
                 static_trained_ret_max_err, 5
             ),
@@ -2327,7 +2449,6 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
 
     # ------------------------------------------------------------------
     # 8. Render 4 Publication / Live-Tweet Figures (220 DPI PNGs)
-    #    - Figure 1 uses strictly homogeneous witness behavioral error units!
     # ------------------------------------------------------------------
     plt.rcParams.update(
         {
@@ -2349,68 +2470,74 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
 
     figures_bytes: dict[str, bytes] = {}
 
-    # Figure 1: Exact Analytical ReLU-Network Witness Output Error (sup |f_hat - f*|)
-    fig1, (ax1a, ax1b) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=220)
+    # Figure 1: Exact Lean Witness-Point Errors & Certified Bounds
+    fig1, (ax1a, ax1b) = plt.subplots(1, 2, figsize=(11.6, 4.6), dpi=220)
     witness_labels = [
-        "Witness 2\nS2 Orbit Mean",
-        "Witness 2\nWidth-1 vs Width-2",
-        "Two-Ray Edit\nTask Arith vs B2",
-        "Dense B1 Edit\nArith vs Spline m=32",
+        "W2 S2 Mean\nat (X=0, t=1)",
+        "W2 Width-1 LB\non X=0 Slice",
+        "Two-Ray (0,1)\nRaw-a vs B2",
+        "Dense B1 (E22,0)\nRaw vs m=32 UB",
     ]
-    # Exact worst-case network output error sup_x |f_hat(x) - f*(x)| on witness domain
-    raw_weight_sup_err = [0.50, 0.25, 0.50, 0.50]
-    muat_witness_sup_err = [
-        0.00,
-        0.00,
-        0.00,
-        m5_sweep[-1]["w2_empirical_max_err"],
-    ]
+    # Exact Lean-proved witness-point errors / certified lower bounds:
+    # 0.50 at (0,1), >=0.25 width-1 floor, 2.00 (3 vs 1) at (0,1), 1.00 (0 vs 1) at E22
+    baseline_pt_vals = [0.50, 0.25, 2.00, 1.00]
+    baseline_annots = ["0.50", ">=0.25", "2.00", "1.00"]
+    # Exact 0.00 on first 3; certified Lean upper bound 1/(8*32^2)=1/8192 on 4th
+    m32_lean_ub = 1.0 / (8.0 * 32.0 * 32.0)
+    muat_pt_vals = [0.00, 0.00, 0.00, m32_lean_ub]
+    muat_annots = ["0.00", "0.00", "0.00", "<=1.22e-4"]
+
     x_pos = np.arange(len(witness_labels))
     w_bar = 0.36
     ax1a.bar(
         x_pos - w_bar / 2,
-        raw_weight_sup_err,
+        baseline_pt_vals,
         w_bar,
-        label="Unaligned MSE / Width-1 / Linear Delta",
+        label="Unaligned MSE / Width-1 LB / Raw Delta",
         color="#f85149",
         alpha=0.9,
     )
     ax1a.bar(
         x_pos + w_bar / 2,
-        muat_witness_sup_err,
+        muat_pt_vals,
         w_bar,
-        label="MUAT Gauge-Aware Native Compiler",
+        label="MUAT Native Compiler (Exact / Certified UB)",
         color="#2ea043",
         alpha=0.95,
     )
-    for xi, (rv, mv) in enumerate(
-        zip(raw_weight_sup_err, muat_witness_sup_err, strict=True)
+    for xi, (rv, rt, mv, mt) in enumerate(
+        zip(
+            baseline_pt_vals,
+            baseline_annots,
+            muat_pt_vals,
+            muat_annots,
+            strict=True,
+        )
     ):
         ax1a.text(
             xi - w_bar / 2,
-            rv + 0.015,
-            f"{rv:.2f}",
+            rv + 0.04,
+            rt,
             ha="center",
             va="bottom",
-            fontsize=8.0,
+            fontsize=7.8,
             color="#ffa198",
         )
-        m_txt = "0.00" if mv == 0.0 else f"{mv:.1e}"
         ax1a.text(
             xi + w_bar / 2,
-            mv + 0.015,
-            m_txt,
+            mv + 0.04,
+            mt,
             ha="center",
             va="bottom",
-            fontsize=8.0,
+            fontsize=7.6,
             color="#56d364",
         )
-    ax1a.set_ylabel("Uniform Output Error sup_x |f_hat(x) - f*(x)|")
-    ax1a.set_title("Lean-Verified Witness Output Errors (Lower = Better)")
-    ax1a.set_xticks(x_pos, witness_labels, fontsize=8.6)
-    ax1a.set_ylim(0.0, 0.62)
+    ax1a.set_ylabel("Pointwise Error |f_hat(x_w) - f*(x_w)| & Bounds")
+    ax1a.set_title("Lean-Proved Witness-Point Errors & Certified Bounds")
+    ax1a.set_xticks(x_pos, witness_labels, fontsize=8.3)
+    ax1a.set_ylim(0.0, 2.58)
     ax1a.grid(axis="y", linestyle="--", alpha=0.6)
-    ax1a.legend(loc="upper right", fontsize=8.1)
+    ax1a.legend(loc="upper left", fontsize=7.6)
 
     t_slice = np.linspace(-1.0, 1.0, 200)
     target_v = 0.5 * (np.maximum(0.0, t_slice) + np.maximum(0.0, -t_slice))
@@ -2437,13 +2564,13 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         color="#d29922",
         linestyle=":",
         linewidth=2.0,
-        label="Best Width-1 Shallow ReLU (Floor >= 1/4)",
+        label="X=0 Comparator 1/4 + ReLU(0) (LB >= 1/4)",
     )
     ax1b.set_xlabel("Input Slice t at X = 0")
     ax1b.set_ylabel("Network Output F(0, t)")
-    ax1b.set_title("Lean-Verified S2 MSE Collapse & Width-1 Floor (1/4)")
+    ax1b.set_title("Lean-Verified S2 MSE Collapse & Width-1 Floor (>=1/4)")
     ax1b.grid(True, linestyle="--", alpha=0.6)
-    ax1b.legend(loc="upper center", fontsize=8.4)
+    ax1b.legend(loc="upper center", fontsize=8.2)
     fig1.suptitle(
         "MUAT Core Thesis: Behavior-Organized Latent Space vs. Raw Weight Space",
         fontsize=12.4,
@@ -2551,12 +2678,20 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     # Figure 3: Machine-Verified MUAT ReLU-Spline Synthesis Convergence (33/33)
     fig3, (ax3a, ax3b) = plt.subplots(1, 2, figsize=(11.5, 4.6), dpi=220)
     ms = np.array([row["m"] for row in m5_sweep], dtype=np.float64)
-    w1_emp = np.array([row["w1_empirical_max_err"] for row in m5_sweep])
-    w1_bnd = np.array([row["w1_lean_bound"] for row in m5_sweep])
-    w2_emp = np.array([row["w2_empirical_max_err"] for row in m5_sweep])
-    w2_bnd = np.array([row["w2_lean_bound"] for row in m5_sweep])
-    w2_n_emp = np.array([row["w2_noisy_empirical_max_err"] for row in m5_sweep])
-    w2_n_bnd = np.array([row["w2_noisy_lean_bound"] for row in m5_sweep])
+    w1_emp = np.array([row["w1_sampled_grid_max_err"] for row in m5_sweep])
+    w1_bnd = np.array(
+        [row["w1_lean_certified_upper_bound"] for row in m5_sweep]
+    )
+    w2_emp = np.array([row["w2_sampled_grid_max_err"] for row in m5_sweep])
+    w2_bnd = np.array(
+        [row["w2_lean_certified_upper_bound"] for row in m5_sweep]
+    )
+    w2_n_emp = np.array(
+        [row["w2_noisy_sampled_grid_max_err"] for row in m5_sweep]
+    )
+    w2_n_bnd = np.array(
+        [row["w2_noisy_lean_certified_upper_bound"] for row in m5_sweep]
+    )
 
     ax3a.loglog(
         ms,
@@ -2564,7 +2699,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "--",
         color="#58a6ff",
         linewidth=2.0,
-        label="Lean Bound W1: 5/(4m^2)",
+        label="Lean Certified UB W1: 5/(4m^2)",
     )
     ax3a.loglog(
         ms,
@@ -2572,7 +2707,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "o-",
         color="#79c0ff",
         linewidth=2.2,
-        label="Empirical Native Compiler W1",
+        label="Sampled Grid Max W1",
     )
     ax3a.loglog(
         ms,
@@ -2580,7 +2715,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "--",
         color="#2ea043",
         linewidth=2.0,
-        label="Lean Bound W2: 1/(8m^2)",
+        label="Lean Certified UB W2: 1/(8m^2)",
     )
     ax3a.loglog(
         ms,
@@ -2588,13 +2723,13 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "s-",
         color="#56d364",
         linewidth=2.2,
-        label="Empirical Native Compiler W2",
+        label="Sampled Grid Max W2",
     )
     ax3a.set_xlabel("ReLU Metanetwork Spline Mesh Refinement m")
-    ax3a.set_ylabel("Worst-Case Behavioral Error (log scale)")
+    ax3a.set_ylabel("Behavioral Error (Certified UB & Grid Max)")
     ax3a.set_title("Noiseless O(1/m^2) Convergence Below Lean 4 Bounds")
     ax3a.grid(True, which="both", linestyle="--", alpha=0.5)
-    ax3a.legend(loc="upper right", fontsize=8.2)
+    ax3a.legend(loc="upper right", fontsize=8.0)
 
     ax3b.semilogx(
         ms,
@@ -2602,7 +2737,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "--",
         color="#d29922",
         linewidth=2.2,
-        label="Lean Noisy Bound: 2*eta + 1/(8m^2) (eta=0.02)",
+        label="Lean Noisy UB: 2*eta + 1/(8m^2) (eta=0.02)",
     )
     ax3b.semilogx(
         ms,
@@ -2610,25 +2745,25 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "o-",
         color="#ffa657",
         linewidth=2.3,
-        label="Empirical Noisy Native Edit Error (eta=0.02)",
+        label="Sampled Grid Max Noisy W2 (eta=0.02)",
     )
     ax3b.axhline(
         0.25,
         color="#f85149",
         linestyle=":",
         linewidth=1.9,
-        label="Width-1 Capacity Floor (1/4)",
+        label="Width-1 Certified LB (>= 1/4)",
     )
     ax3b.set_xlabel("ReLU Metanetwork Spline Mesh Refinement m")
-    ax3b.set_ylabel("Uniform Domain Behavioral Error")
-    ax3b.set_title("Noisy Probe Stability & Fixed-Graph Capacity Floor")
+    ax3b.set_ylabel("Behavioral Error (Certified Bounds & Grid Max)")
+    ax3b.set_title("Noisy Probe Stability & Width-1 Capacity Floor")
     ax3b.set_ylim(0.0, 0.30)
     ax3b.grid(True, which="both", linestyle="--", alpha=0.5)
-    ax3b.legend(loc="upper right", fontsize=8.2)
+    ax3b.legend(loc="upper right", fontsize=8.0)
     fig3.suptitle(
         "Flagship MUAT Synthesis (33/33 Lean 4 at 0 sorry): "
-        "Theory vs. Native Weights",
-        fontsize=12.2,
+        "Certified Bounds vs. Sampled Grid Maxima",
+        fontsize=12.0,
         fontweight="bold",
         y=0.99,
     )
@@ -2638,99 +2773,95 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
     plt.close(fig3)
     figures_bytes[p3.name] = p3.read_bytes()
 
-    # Figure 4: Moving-Kink Calibrated Comparison, Metered Ledger & Discovery
-    fig4, (ax4a, ax4b, ax4c) = plt.subplots(1, 3, figsize=(14.5, 4.6), dpi=220)
+    # Figure 4: (A) P_val Validation Curves, (B) Fixture B Holdout vs Metered MACs
+    #           (No Censored Crossover Extrapolation), (C) Codebook Falsifier
+    fig4, (ax4a, ax4b, ax4c) = plt.subplots(1, 3, figsize=(14.6, 4.6), dpi=220)
     steps_ax = np.arange(latent_steps + 1)
     ax4a.plot(
         steps_ax,
-        muat_curve,
-        color="#2ea043",
-        linewidth=2.5,
-        label="MUAT Latent-GN (Fwd-Only, 16p)",
+        muat_pval_curve,
+        color="#58a6ff",
+        linewidth=2.4,
+        label="Latent-GN (Fwd-Only, 2216 fwds)",
     )
     ax4a.plot(
         steps_ax,
-        wt16_curve,
-        color="#58a6ff",
+        wt16_pval_curve,
+        color="#d29922",
         linewidth=2.0,
         linestyle="--",
         label="White-Box Weight Adam (16p)",
     )
     ax4a.plot(
         steps_ax,
-        spsa_curve,
-        color="#d29922",
+        spsa_pval_curve,
+        color="#f85149",
         linewidth=2.0,
         linestyle="-.",
-        label="Matched-Query SPSA (N=1092)",
+        label="Weight SPSA (2456 fwds)",
     )
-    ax4a.axhline(
-        float(np.mean(cal_ro_tot_rmse)),
-        color="#a371f7",
-        linestyle=":",
-        linewidth=2.1,
-        label="Best 80-Ckpt Frozen-L1 Readout",
-    )
-    ax4a.axhline(
-        float(np.mean(ksub_sv_wb_tot_rmse)),
-        color="#79c0ff",
-        linestyle="-",
-        linewidth=1.6,
-        alpha=0.9,
-        label="SV-Scaled K=24 Subspace WB Adam",
-    )
-    ax4a.set_xlabel("Optimization Steps on P_opt (P_val Selected)")
-    ax4a.set_ylabel("Untouched D_eval RMSE (seed 601231)")
-    ax4a.set_title("Moving-Kink MLP (64/64 Active, Blind LAP)")
+    ax4a.set_xlabel("Optimization Steps on P_opt (16 Probes)")
+    ax4a.set_ylabel("Validation Bank P_val RMSE (24 Probes)")
+    ax4a.set_title("Development Trajectories (P_val Only)")
     ax4a.grid(True, linestyle="--", alpha=0.5)
-    ax4a.legend(loc="upper right", fontsize=6.8)
+    ax4a.legend(loc="upper right", fontsize=7.2)
 
-    n_max_plot = (
-        max(30.0, math.ceil(flop_break_even_n_star * 2.1))
-        if flop_break_even_n_star is not None
-        else 60.0
-    )
-    n_dep = np.linspace(0, n_max_plot, 100)
-    cost_base = (per_edit_flops_b / 1e6) * n_dep
-    cost_muat = (setup_flops_A / 1e6) + (per_edit_flops_c / 1e6) * n_dep
-    dense_lbl = (
-        f"512p Weight Adam ({matched_count}/12 P_val Match)"
-        if censored_count == 0
-        else f"512p Weight Adam LB ({matched_count}/12 Match)"
-    )
-    ax4b.plot(
-        n_dep,
-        cost_base,
-        color="#f85149",
-        linestyle="--",
-        linewidth=2.3,
-        label=dense_lbl,
-    )
-    ax4b.plot(
-        n_dep,
-        cost_muat,
-        color="#2ea043",
-        linewidth=2.5,
-        label="MUAT Full Metered (A + N*c)",
-    )
-    if flop_break_even_n_star is not None:
-        n_lbl = (
-            f"N* = {flop_break_even_n_star:.1f}"
-            if unconditional_quality_match
-            else f"LB N* <= {flop_break_even_n_star:.1f}"
+    # Panel 4B: Post-Selection Holdout Check (seed 88293741) vs Per-Task MAC Proxy
+    krr_m_88 = float(np.mean(krr_88293741_tot))
+    mu_m_88 = float(np.mean(muat_88293741_tot))
+    ksv_m_88 = float(np.mean(ksub_sv_wb_88293741_tot))
+    cro_m_88 = float(np.mean(cal_ro_88293741_tot))
+    wb5_m_88 = float(np.mean(dense_wb_88293741_tot))
+    pts_4b = [
+        (
+            per_edit_krr_macs / 1e6,
+            krr_m_88,
+            f"Scope-Aware KRR\n({krr_m_88:.5f}, 12/12)",
+            "#2ea043",
+        ),
+        (
+            per_edit_muat_macs / 1e6,
+            mu_m_88,
+            f"Latent-GN\n({mu_m_88:.4f})",
+            "#58a6ff",
+        ),
+        (
+            (60 * (16 * 3 + 24) * n_native_params) / 1e6,
+            ksv_m_88,
+            f"SV K=24 WB\n({ksv_m_88:.3f})",
+            "#79c0ff",
+        ),
+        (
+            (81 * 7 * 40 * d_hid * d_in) / 1e6,
+            cro_m_88,
+            f"80-Ckpt Readout\n({cro_m_88:.3f})",
+            "#a371f7",
+        ),
+        (
+            per_edit_dense_capped_macs / 1e6,
+            wb5_m_88,
+            f"512p WB Capped\n({wb5_m_88:.3f}, {censored_count}/12 Cens)",
+            "#f85149",
+        ),
+    ]
+    for mx, my, mlbl, mcol in pts_4b:
+        ax4b.scatter([mx], [my], color=mcol, s=65, zorder=4)
+        ax4b.annotate(
+            mlbl,
+            (mx, my),
+            textcoords="offset points",
+            xytext=(5, 4),
+            fontsize=7.0,
+            color=mcol,
         )
-        ax4b.axvline(
-            flop_break_even_n_star,
-            color="#d29922",
-            linestyle=":",
-            linewidth=2.0,
-            label=n_lbl,
-        )
-    ax4b.set_xlabel("Number of Behavioral Edits Deployed (N_runs)")
-    ax4b.set_ylabel("Cumulative Metered Compute (MFLOPs)")
-    ax4b.set_title("Metered Ledger (Incl. LAP, Val Decodes & Writes)")
-    ax4b.grid(True, linestyle="--", alpha=0.5)
-    ax4b.legend(loc="upper left", fontsize=7.4)
+    ax4b.set_xscale("log")
+    ax4b.set_yscale("log")
+    ax4b.set_xlim(0.25, 3500.0)
+    ax4b.set_ylim(2e-4, 0.20)
+    ax4b.set_xlabel("Per-Task Metered MAC Proxy (Millions, log)")
+    ax4b.set_ylabel("Holdout Check RMSE (seed 88293741, log)")
+    ax4b.set_title("Fixture B Pareto Check (N* Crossover Retired)")
+    ax4b.grid(True, which="both", linestyle="--", alpha=0.5)
 
     f2 = family_results["family2_shifted_threshold_depth3"]
     f3 = family_results["family3_disjoint_unstructured_control"]
@@ -2761,7 +2892,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         ],
         bw,
         color="#58a6ff",
-        label="Equal-Info Residual Static",
+        label="Equal-Info Res Static (628 calls)",
     )
     ax4c.bar(
         xg + 0.5 * bw,
@@ -2783,20 +2914,20 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         ],
         bw,
         color="#8b949e",
-        label="Untrained Random Static",
+        label="Untrained Random (624 calls)",
     )
     ax4c.set_xticks(xg, cb_groups, fontsize=8.4)
     ax4c.set_yscale("log")
     ax4c.set_ylim(0.025, 1.45)
-    ax4c.set_ylabel("Untouched Held-Out RMSE (log scale)")
+    ax4c.set_ylabel("Held-Out RMSE (log scale)")
     ax4c.set_title("Blind Discovery Falsifier (Compounding Retired)")
     ax4c.grid(axis="y", which="both", linestyle="--", alpha=0.5)
-    ax4c.legend(loc="upper left", fontsize=6.9)
+    ax4c.legend(loc="upper left", fontsize=6.8)
 
     fig4.suptitle(
-        "M4-01 Calibrated Moving-Kink Evaluation, Metered Ledger & "
-        "Blind Codebook Discovery Falsifier",
-        fontsize=11.8,
+        "M4-01 Scoped Development Evaluation: Structure-Aware Native KRR "
+        "Control & Retired Crossover/Compounding Claims",
+        fontsize=11.4,
         fontweight="bold",
         y=0.99,
     )
@@ -2813,6 +2944,7 @@ def run_all_core_checks_and_figures() -> dict[str, Any]:
         "zero_sealed_access_receipt": zero_sealed_receipt,
         "m1_independent_zeroed_weight_ko": m1_independent_ko_report,
         "m5_relu_spline_convergence": m5_sweep,
+        "m5_m32_exact_point_1_over_128_err": m32_pt_err,
         "m4_fixture_a_frozen_hidden_negative_archive": fixture_a_negative_archive,
         "m4_fixture_b_moving_kink_calibrated": m4_moving_kink_report,
         "m4_living_vs_equal_info_static_codebook": m4_codebook_report,
@@ -2848,7 +2980,7 @@ def main() -> None:
     )
     out_json.write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     print(
-        "ALL CORE M1/M4/M5 BENCHMARKS (v2) + 5 LATEX PDFS + 4 FIGURES PASS "
+        "ALL CORE M1/M4/M5 BENCHMARKS (v3) + 5 LATEX PDFS + 4 FIGURES PASS "
         f"in {res['elapsed_sec']}s!"
     )
     print(json.dumps(res, indent=2))

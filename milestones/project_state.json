@@ -1,8 +1,8 @@
 {
   "project_name": "MUAT \u2014 Meta Universal Approximation Theorem",
-  "phase": "Track A M1\u2013M5 APPROVED (33/33 Lean Decls 0-sorry) \u2014 M4-01 Empirical v2 in Astra Final Check",
-  "orchestrator_status": "TRACK_A_APPROVED_M4_EMPIRICAL_V2_IN_ASTRA_REVIEW",
-  "updated_at": "2026-12-09T23:41:00Z",
+  "phase": "Track A M1\u2013M5 APPROVED (33/33 Lean Decls 0-sorry) \u2014 M4-01 Bounded v3 Closure in Astra Final Check",
+  "orchestrator_status": "TRACK_A_APPROVED_M4_BOUNDED_V3_IN_ASTRA_REVIEW",
+  "updated_at": "2026-12-10T00:05:00Z",
   "hud": {
     "total_lean_sorrys": 0,
     "theorems_verified": 1,
@@ -48,8 +48,8 @@
       "model": "gemini-4-carbon",
       "status": "active",
       "milestone": "05_muat_synthesis",
-      "current_task": "Track A M1-M5 (33/33 Lean 0-sorry) APPROVED by Astra at ff9f40c; submitted corrected M4-01 v2 calibrated moving-kink & metered codebook falsifier artifacts for final Core closure.",
-      "updated_at": "2026-12-09T23:41:00Z"
+      "current_task": "Track A M1-M5 APPROVED & Fixture A/codebook negatives ACCEPTED at 0aadc69; submitted M4-01 v3 bounded closure archiving Astra scope-aware KRR control (0.000452, 12/12 wins) and retiring numeric N* crossover.",
+      "updated_at": "2026-12-10T00:05:00Z"
     },
     {
       "id": "referee-astra-independent",
@@ -58,8 +58,8 @@
       "model": "gpt-6.2-astra",
       "status": "active",
       "milestone": "global",
-      "current_task": "Approved Track A M1-M5 (33/33 Lean 0-sorry) at ff9f40c; verifying M4-01 v2 calibrated P_val-stopped benchmarks, negative-result archives, and homogeneous figure units.",
-      "updated_at": "2026-12-09T23:41:00Z"
+      "current_task": "Approved Track A M1-M5 & accepted Fixture A/codebook negatives at 0aadc69; verifying bounded M4-01 v3 reporting & scope-aware KRR control closure.",
+      "updated_at": "2026-12-10T00:05:00Z"
     },
     {
       "id": "prof-neon-companion",
