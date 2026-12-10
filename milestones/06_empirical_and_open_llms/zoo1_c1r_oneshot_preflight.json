@@ -1,0 +1,45 @@
+{
+  "preflight": {
+    "manifest_sha256": "702d87bcb4a45e04d3b397447ac33ae021909e2042f0f14523821361643ccc7d",
+    "pre_claim_public_tamper_cases_rejected": 5,
+    "reserve_sha256": "6368c91c11fe17842b33c360448ad1681a30b69f1fa306253cf7dc295244966e",
+    "surrogate_dryrun_passed": true,
+    "verified_runner_script_sha256": "3a19742e2baa72832d16773c4b80793783d417b66f54bbc6c4de20d464540c13",
+    "verified_scientific_module_digests": {
+      "model_zoo/dataset_generation/zoo1_c1r_replication.py": "0ac16cdaf59728722721cbd07115e1255efe288c8952f5d569b3b9cce1e3827d",
+      "model_zoo/dataset_generation/zoo1_c_compilers.py": "1f5a82849a4a6b19157c998ca99ba7504b913818aec50c803526f86a77b8648d",
+      "model_zoo/dataset_generation/zoo1_c_evaluator.py": "00d0f43af2f7666a8debe4ae42bf4aaa0831f4c8d3e34be61ef4f348d1711d30",
+      "model_zoo/dataset_generation/zoo1_c_tasks.py": "4ad6230e9933c1c199dd0108eb3c84a1e56e543da25121c7aecf234c4c3325d1"
+    }
+  },
+  "provider_billing": {
+    "hard_c1r_cap_usd": 1.2,
+    "in_flight_reservation_usd": 0.2,
+    "settled_c1r_usd": 0.42732789,
+    "settled_plus_reservation_usd": 0.62732789,
+    "within_cap": true
+  },
+  "race_workers": [
+    {
+      "container_id": "ta-01M9FS6CZ5NBWE7XR3C4D6D2ER",
+      "fresh": true,
+      "opens": 1,
+      "scores": 1,
+      "status": "won_or_cached"
+    },
+    {
+      "container_id": "ta-01M9FS6CPTBFQ7K4A5JSYN88NR",
+      "fresh": false,
+      "opens": 0,
+      "scores": 0,
+      "status": "rejected_contender"
+    }
+  ],
+  "retry_worker": {
+    "container_id": "ta-01M9FS6CPTBFQ7K4A5JSYN88NR",
+    "fresh": false,
+    "opens": 0,
+    "scores": 0,
+    "status": "won_or_cached"
+  }
+}
