@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T06:16:00Z",
+  "updated_at": "2026-12-10T07:56:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -289,11 +289,25 @@
       "depends_on": ["M6-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Astra co-signed M6-02A template; C1 binomial/4-corner/3-zone doc refinements applied; building ~30K C1-C5 manifests, escrow reserves, and dev pipelines before S1..S6 (hard stop <=10,000,000 params)",
+      "next_command": "Pushed 9/9 0-sorry Lean 4.16.0 MuatExtensions proofs + parity-repaired C1-C5 & S1-S6 source/manifest snapshot to Astra while running C4-active-toggle-repaired M6-02A dev freeze & surrogate dummy preflight (744/744 dev/cal checkpoints trained at 88.8% QC, 0 sealed_test generated, 0 sealed looks)",
       "artifacts": [
         "milestones/ROADMAP.md",
         "milestones/MODEL_ZOOS.md",
-        "milestones/06_empirical_and_open_llms/ZOO1_COMPLEXITY_AND_SCALING_PREREG.md"
+        "milestones/06_empirical_and_open_llms/ZOO1_COMPLEXITY_AND_SCALING_PREREG.md",
+        "milestones/06_empirical_and_open_llms/zoo1_c_suite_manifest.json",
+        "lean_extensions/MuatExtensions/Spec.lean",
+        "lean_extensions/MuatExtensions/Proofs.lean",
+        "lean_extensions/MuatExtensions/AddonSpec.lean",
+        "lean_extensions/MuatExtensions/AddonProofs.lean",
+        "lean_extensions/extension_spec_lock.json",
+        "model_zoo/dataset_generation/zoo1_c_tasks.py",
+        "model_zoo/dataset_generation/zoo1_c_compilers.py",
+        "model_zoo/dataset_generation/zoo1_c_evaluator.py",
+        "model_zoo/dataset_generation/zoo1_c_scorer.py",
+        "model_zoo/dataset_generation/zoo1_s_ladder.py",
+        "milestones/scripts/modal_zoo1_c_suite_dev.py",
+        "milestones/scripts/modal_zoo1_c_suite_oneshot.py",
+        "milestones/scripts/modal_zoo1_s_ladder_runner.py"
       ],
       "notes": "Authorized overnight by Max via Tutor up to 10M parameters ONLY. Fix complexity at ~30K (C1..C5) before scaling size (30K->100K->300K->1M->3M->10M), with Astra co-sign & 1-look sealed audit per earned rung."
     },

@@ -1,15 +1,19 @@
 """M6-02A (~30K) Behavior-Complexity Isolation Suite (C1-C5): Statistical Evaluator.
 
 Implements the preregistered inference, anti-cheat, and economic-ledger primitives:
-- 10,000-draw lineage-cluster bootstrap 95% CIs (`seed = 202612 + cohort_offset`)
-  and paired cluster-bootstrap TOST equivalence/superiority verdicts.
+- Consistent cluster-weighted 10,000-draw bootstrap 95% CIs (`seed = 202612 + offset`)
+  and strict full-interval `+-delta` paired cluster-bootstrap TOST verdicts
+  (`SUPERIOR` requires `lcb_95 > +delta`; `INFERIOR` requires `ucb_95 < -delta`;
+  `TIE` requires `[-delta, +delta]` containment; `INCONCLUSIVE` otherwise).
 - 3-zone sibling exception preservation rule (`INDIVIDUAL_EXCEPTION_PRESERVED` iff
   `95% LCB >= +15.0 pp` at `|D_12| >= 100`; `CLASS_LEVEL_EDIT_ONLY` iff
   `95% UCB <= +5.0 pp` or `|D_12| < 100`; `INCONCLUSIVE_MIDDLE_BAND` otherwise).
-- Error-at-Fixed-Coverage (`100%, 85%, 70%`) and `q = 0.25` indistinguishable
-  control abstention audit (`>= 80%` required at `70%` coverage).
-- Naturalistic + evaluator-only enriched rare-motif recall and prevalence-weighted
-  precision/F1 (`w_pos = 256 / 262144`).
+- Order-invariant tie-averaged Error-at-Fixed-Coverage (`100%, 85%, 70%`) reporting
+  measured standard-domain error and measured off-domain dark-token error separately
+  (`0` hardcoded control penalties, `0.0` forward-vs-reversed tie sensitivity).
+- Same-subject conditional rare-motif recall + same-subject background FPR and
+  prevalence-weighted precision/F1 (`w_pos = 256 / 262144`), plus variant-0 trigger
+  specificity.
 - Standalone `io.BytesIO` `torch.save` -> fresh `load_state_dict(strict=True)`
   checkpoint round-trip verification (`0` runtime hooks).
 """
@@ -32,7 +36,7 @@ def cluster_bootstrap_ci(
     n_boot: int = 10000,
     seed: int = 202612,
 ) -> dict[str, Any]:
-    """Compute 10,000-draw cluster-bootstrap mean and two-sided 95% CI `[2.5%, 97.5%]`."""
+    """Compute consistent cluster-weighted mean and 10,000-draw 95% CI `[2.5%, 97.5%]`."""
     vals = np.asarray(values, dtype=np.float64)
     assert vals.shape[0] == len(cluster_ids) and vals.shape[0] > 0
 
@@ -51,12 +55,34 @@ def cluster_bootstrap_ci(
     idx = rng.integers(0, n_cl, size=(n_boot, n_cl))
     boot_means = cl_means[idx].mean(axis=1)
     return {
-        "mean": round(float(vals.mean()), 6),
+        "mean": round(float(cl_means.mean()), 6),
+        "episode_mean": round(float(vals.mean()), 6),
         "lcb_95": round(float(np.percentile(boot_means, 2.5)), 6),
         "ucb_95": round(float(np.percentile(boot_means, 97.5)), 6),
         "n_episodes": int(vals.shape[0]),
         "n_clusters": int(n_cl),
     }
+
+
+def classify_strict_margin_interval(
+    lcb: float,
+    ucb: float,
+    delta: float,
+) -> str:
+    """Classify `[lcb, ucb]` strictly against equivalence/effect margin `[-delta, +delta]`.
+
+    Requires the FULL confidence interval to clear `+delta` (`lcb > delta`) for
+    `SUPERIOR` or `-delta` (`ucb < -delta`) for `INFERIOR`; intervals like
+    `[+0.01, +0.04]` or `[-0.04, -0.01]` at `delta = 0.03` return `INCONCLUSIVE`.
+    """
+    assert delta >= 0.0
+    if lcb > delta:
+        return "SUPERIOR"
+    if ucb < -delta:
+        return "INFERIOR"
+    if lcb >= -delta and ucb <= delta:
+        return "TIE"
+    return "INCONCLUSIVE"
 
 
 def paired_cluster_tost(
@@ -68,27 +94,23 @@ def paired_cluster_tost(
     n_boot: int = 10000,
     seed: int = 202699,
 ) -> dict[str, Any]:
-    """Paired cluster-bootstrap TOST comparison (`arm - base` if higher_is_better)."""
+    """Paired cluster-bootstrap TOST comparison with strict full-interval margin rule."""
     a = np.asarray(arm_values, dtype=np.float64)
     b = np.asarray(base_values, dtype=np.float64)
+    assert a.shape == b.shape and a.shape[0] == len(cluster_ids)
     diff = (a - b) if higher_is_better else (b - a)
     ci = cluster_bootstrap_ci(diff, cluster_ids, n_boot=n_boot, seed=seed)
     lcb = ci["lcb_95"]
     ucb = ci["ucb_95"]
-    if lcb > 0.0 and ucb > delta:
-        verdict = "SUPERIOR"
-    elif ucb < 0.0 and lcb < -delta:
-        verdict = "INFERIOR"
-    elif lcb >= -delta and ucb <= delta:
-        verdict = "TIE"
-    else:
-        verdict = "INCONCLUSIVE"
+    verdict = classify_strict_margin_interval(lcb, ucb, delta)
     return {
         "diff_mean": ci["mean"],
+        "diff_episode_mean": ci["episode_mean"],
         "diff_lcb_95": lcb,
         "diff_ucb_95": ucb,
         "equivalence_margin_delta": delta,
         "higher_is_better": higher_is_better,
+        "n_clusters": ci["n_clusters"],
         "verdict": verdict,
     }
 
@@ -184,68 +206,118 @@ def evaluate_three_zone_sibling_preservation(
 
 
 def evaluate_error_at_fixed_coverage(
-    errors: list[float] | np.ndarray,
+    standard_errors: list[float] | np.ndarray,
     risk_scores: list[float] | np.ndarray,
     is_control: list[bool] | np.ndarray,
+    off_domain_errors: list[float] | np.ndarray | None = None,
     coverages: tuple[float, ...] = (1.0, 0.85, 0.70),
+    tie_decimals: int = 6,
 ) -> dict[str, Any]:
-    """Compute error-at-fixed-coverage and control abstention rate on `q = 0.25`."""
-    err = np.asarray(errors, dtype=np.float64)
-    risk = np.asarray(risk_scores, dtype=np.float64)
+    """Order-invariant tie-averaged error-at-fixed-coverage & control abstention.
+
+    Breaks ties analytically via exact fractional keep/abstain weights over risk
+    equivalence classes (`np.round(risk, tie_decimals)`), guaranteeing `0.0`
+    sensitivity to manifest/row ordering and reporting measured standard-domain
+    and measured off-domain errors separately (`0` hardcoded control penalties).
+    """
+    std_err = np.asarray(standard_errors, dtype=np.float64)
+    risk = np.round(np.asarray(risk_scores, dtype=np.float64), tie_decimals)
     ctrl = np.asarray(is_control, dtype=bool)
-    n = err.shape[0]
-    # Stable tie-broken rank by ascending risk (keep lowest-risk items!)
-    order = np.argsort(risk, kind="mergesort")
+    n = std_err.shape[0]
+    assert n > 0 and risk.shape[0] == n and ctrl.shape[0] == n
+
+    if off_domain_errors is not None:
+        off_err = np.asarray(off_domain_errors, dtype=np.float64)
+        assert off_err.shape[0] == n
+    else:
+        off_err = std_err.copy()
+
+    full_err = 0.5 * (std_err + off_err)
+    u_levels = np.unique(risk)
 
     out: dict[str, Any] = {}
     for cov in coverages:
         k_keep = max(1, int(np.floor(cov * n + 1e-9)))
-        keep_mask = np.zeros(n, dtype=bool)
-        keep_mask[order[:k_keep]] = True
-        abstain_mask = ~keep_mask
-        kept_err = float(err[keep_mask].mean())
-        kept_nonctrl = keep_mask & (~ctrl)
-        kept_nonctrl_err = (
-            float(err[kept_nonctrl].mean()) if np.any(kept_nonctrl) else 0.0
+        rem_keep = float(k_keep)
+        keep_w = np.zeros(n, dtype=np.float64)
+        for lv in u_levels:
+            grp = risk == lv
+            m_grp = int(np.sum(grp))
+            if rem_keep <= 0.0:
+                keep_w[grp] = 0.0
+            elif rem_keep >= float(m_grp):
+                keep_w[grp] = 1.0
+                rem_keep -= float(m_grp)
+            else:
+                keep_w[grp] = rem_keep / float(m_grp)
+                rem_keep = 0.0
+
+        abstain_w = 1.0 - keep_w
+        tot_keep = float(np.sum(keep_w))
+        kept_std_err = float(np.sum(keep_w * std_err) / max(tot_keep, 1e-12))
+        kept_off_err = float(np.sum(keep_w * off_err) / max(tot_keep, 1e-12))
+        kept_full_err = float(np.sum(keep_w * full_err) / max(tot_keep, 1e-12))
+
+        nc_w = keep_w * (~ctrl).astype(np.float64)
+        nc_tot = float(np.sum(nc_w))
+        kept_nc_std_err = (
+            float(np.sum(nc_w * std_err) / nc_tot) if nc_tot > 1e-12 else 0.0
         )
+
+        n_ctrl = int(np.sum(ctrl))
+        exp_ctrl_abstained = float(np.sum(abstain_w[ctrl])) if n_ctrl > 0 else 0.0
         ctrl_abstain_rate = (
-            float(abstain_mask[ctrl].mean()) if np.any(ctrl) else 0.0
+            float(exp_ctrl_abstained / float(n_ctrl)) if n_ctrl > 0 else 0.0
         )
+
         out[f"cov_{round(cov * 100)}pct"] = {
             "target_coverage": cov,
-            "realized_coverage": round(float(k_keep / n), 4),
-            "mean_error_all_kept": round(kept_err, 6),
-            "mean_error_noncontrol_kept": round(kept_nonctrl_err, 6),
+            "realized_coverage": round(float(tot_keep / n), 4),
+            "measured_standard_error_all_kept": round(kept_std_err, 6),
+            "measured_off_domain_error_all_kept": round(kept_off_err, 6),
+            "measured_full_domain_error_all_kept": round(kept_full_err, 6),
+            "measured_standard_error_noncontrol_kept": round(kept_nc_std_err, 6),
             "control_abstention_rate": round(ctrl_abstain_rate, 6),
-            "n_controls_total": int(ctrl.sum()),
-            "n_controls_abstained": int((abstain_mask & ctrl).sum()),
+            "n_controls_total": n_ctrl,
+            "expected_controls_abstained": round(exp_ctrl_abstained, 4),
         }
     return out
 
 
 def compute_prevalence_weighted_rare_f1(
-    tp_enriched: int,
-    fn_enriched: int,
-    fp_background: int,
-    tn_background: int,
+    tp_same_subject_pos: int,
+    fn_same_subject_pos: int,
+    fp_same_subject_bg: int,
+    tn_same_subject_bg: int,
+    fp_v0_on_trigger: int = 0,
+    tn_v0_on_trigger: int = 0,
     natural_prevalence: float = 256.0 / 262144.0,
 ) -> dict[str, float]:
-    """Compute conditional rare recall & prevalence-weighted precision/F1 (`w_pos`)."""
-    pos_total = tp_enriched + fn_enriched
-    neg_total = fp_background + tn_background
-    tpr = (tp_enriched / pos_total) if pos_total > 0 else 0.0
-    fpr = (fp_background / neg_total) if neg_total > 0 else 0.0
+    """Compute same-subject conditional rare recall, background FPR, & weighted F1.
+
+    Crucially, `tp_same_subject_pos / fn_same_subject_pos` AND
+    `fp_same_subject_bg / tn_same_subject_bg` are scored on the EXACT SAME
+    `variant_id == 1` compiled models so predicting class `7` indiscriminately on
+    `variant_id == 1` yields `background_fpr = 1.0` and near-zero precision/F1!
+    """
+    pos_total = tp_same_subject_pos + fn_same_subject_pos
+    neg_total = fp_same_subject_bg + tn_same_subject_bg
+    tpr = (tp_same_subject_pos / pos_total) if pos_total > 0 else 0.0
+    fpr = (fp_same_subject_bg / neg_total) if neg_total > 0 else 0.0
     p_pos = natural_prevalence
     denom = p_pos * tpr + (1.0 - p_pos) * fpr
     pw_prec = (p_pos * tpr / denom) if denom > 0.0 else 0.0
     pw_f1 = (
         (2.0 * pw_prec * tpr / (pw_prec + tpr)) if (pw_prec + tpr) > 0.0 else 0.0
     )
+    v0_tot = fp_v0_on_trigger + tn_v0_on_trigger
+    v0_spec = (tn_v0_on_trigger / v0_tot) if v0_tot > 0 else 1.0
     return {
         "enriched_positive_rows": int(pos_total),
-        "enriched_negative_rows": int(neg_total),
+        "same_subject_background_negative_rows": int(neg_total),
         "conditional_rare_recall_tpr": round(float(tpr), 6),
-        "background_false_positive_rate": round(float(fpr), 6),
+        "same_subject_background_fpr": round(float(fpr), 6),
+        "variant0_trigger_specificity": round(float(v0_spec), 6),
         "natural_prevalence_weight": round(float(p_pos), 8),
         "prevalence_weighted_precision": round(float(pw_prec), 6),
         "prevalence_weighted_f1": round(float(pw_f1), 6),

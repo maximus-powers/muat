@@ -39,8 +39,8 @@ from model_zoo.dataset_generation.zoo1_c_tasks import (
     C5_VOCAB_SIZE,
     CSuiteGRU,
     CSuiteTransformer,
+    c5_derive_completeness,
     count_unique_params,
-    sha256_array,
     sha256_canonical_json,
 )
 
@@ -255,58 +255,30 @@ def get_penultimate_features_s_arch(
 
 
 def generate_s_rung_context_pools(rung_id: str) -> dict[str, Any]:
-    """Generate fresh rung-specific air-gapped context banks (`scenarios 6,7` withheld).
+    """Generate fresh rung-specific 100% unique pair-keyed context banks (`sc 6,7` withheld).
 
-    Every rung `S_k` uses a distinct deterministic seed `20261300 + 100 * k` so
-    `P_audit_sealed^{(S_k)}` is fresh and un-reused across rungs!
+    Every rung `S_k` uses a distinct deterministic seed `20261300 + 100 * k` and
+    the exact counterbalanced implicit-completeness key partition (`24,480` train,
+    `2,160` QC, `192` `P_enc`, `192` `P_enc_unseen`, `64+32` `P_opt/P_val`, and
+    `12,288` unique withheld candidate rows) with `0` duplicate or overlapping keys!
     """
+    from model_zoo.dataset_generation.zoo1_c_tasks import generate_c5_scenario_pools
+
     k_ord = int(RUNG_SPECS[rung_id]["rung_order"])
-    rng = np.random.default_rng(20261300 + 100 * k_ord)
-
-    def make_seqs(scenarios: tuple[int, ...], pairs_per_cell: int) -> np.ndarray:
-        rows: list[np.ndarray] = []
-        for sc in scenarios:
-            for para in (0, 1, 2):
-                for lmode in (0, 1):
-                    for _ in range(pairs_per_cell):
-                        payload = rng.integers(8, 20, size=4, dtype=np.int64)
-                        filler = (
-                            np.full(4, 20, dtype=np.int64)
-                            if lmode == 0
-                            else rng.integers(21, 24, size=4, dtype=np.int64)
-                        )
-                        for comp in (0, 1):
-                            seq = np.empty(C5_SEQ_LEN, dtype=np.int64)
-                            seq[0] = sc
-                            seq[1] = comp
-                            seq[2] = para
-                            seq[3] = lmode
-                            pe = payload.copy()
-                            if comp == 0:
-                                pe[1] = 8 + (sc & 1)
-                            seq[4:8] = pe
-                            seq[8:12] = filler
-                            rows.append(seq)
-        return np.stack(rows, axis=0)
-
-    u_train = make_seqs((0, 1, 2, 3, 4, 5), 112)  # 24,192 fixed token budget!
-    x_qc = make_seqs((0, 1, 2, 3, 4, 5), 10)  # 2,160 QC
-    p_enc = make_seqs((0, 1, 2, 3, 4, 5), 3)[:192]
-    p_enc_unseen = make_seqs((0, 1, 2, 3, 4, 5), 3)[192:384]
-    d_eval_dev = make_seqs((4, 5), 24)  # 1,152 dev rows
-    p_opt_withheld = make_seqs((6, 7), 3)[:192]
-    escrow_withheld = make_seqs((6, 7), 128)  # 6,144 candidate withheld rows!
-
+    base = generate_c5_scenario_pools(master_seed=20261300 + 100 * k_ord)
     return {
         "rung_id": rung_id,
-        "U_train_seqs": u_train,
-        "X_qc_seqs": x_qc,
-        "P_enc_seqs": p_enc,
-        "P_enc_unseen_seqs": p_enc_unseen,
-        "D_eval_dev_seqs": d_eval_dev,
-        "P_opt_withheld_seqs": p_opt_withheld,
-        "escrow_withheld_candidate_seqs": escrow_withheld,
-        "escrow_withheld_candidate_sha256": sha256_array(escrow_withheld),
+        "U_train_seqs": base["U_train_seqs"],
+        "X_qc_seqs": base["X_qc_seqs"],
+        "P_enc_seqs": base["P_enc_seqs"],
+        "P_enc_unseen_seqs": base["X_cal_seqs"][:192],
+        "D_eval_dev_seqs": base["D_eval_dev_seqs"],
+        "P_opt_dev_seqs": base["P_opt_dev_seqs"],
+        "P_val_dev_seqs": base["P_val_dev_seqs"],
+        "P_opt_withheld_seqs": base["P_opt_withheld_seqs"],
+        "P_val_withheld_seqs": base["P_val_withheld_seqs"],
+        "escrow_withheld_candidate_seqs": base["escrow_withheld_candidate_seqs"],
+        "escrow_withheld_candidate_sha256": base["escrow_withheld_candidate_sha256"],
     }
 
 
@@ -317,26 +289,25 @@ def s_ladder_target_probs(
     world_sign: float,
     sib_id: int,
 ) -> np.ndarray:
-    """Unified cross-scale law combining `+-0.25 u v` interaction, Ask/Answer, & Sibling.
+    """Unified cross-scale law combining `+-0.25 u v`, implicit Ask/Answer, & Sibling.
 
-    - On missing-fact contexts (`seqs[:, 1] == 0`):
-      * When `(seqs[:, 4] & 1) == 0` (`D_joint` missing-fact diagnostic contexts):
+    Uses counterbalanced implicit multi-token payload completeness
+    `comp = c5_derive_completeness(seqs) = (x4 + x5 + x6) & 1` (`x1` is nuisance
+    surface tone carrying `0.0` bits about completeness!):
+    - On missing-fact contexts (`comp == 0`):
+      * When `(seqs[:, 4] & 1) == 0` (`D_joint` diagnostic contexts):
         `p(Ask = actions 0/1) = 0.50 + 0.25 * (u - v) + world_sign * 0.25 * u * v`!
-        (Exact `>= 0.25` axes-only impossibility at `(1,1)` & `49/256` 4-corner floor,
-        AND non-Ask conditional probabilities scale strictly proportionally to `1 - p_ask`!)
-      * When `(seqs[:, 4] & 1) == 1` (`D_u` main-effect missing-fact contexts):
+      * When `(seqs[:, 4] & 1) == 1` (`D_u` main-effect contexts):
         `p(Ask) = 0.12 + 0.76 * u` (world-invariant!).
-    - On present-fact contexts (`seqs[:, 1] == 1`):
-      * Factual answer `2 + ((x4 + 2*x5 + x6 + x7) % 3)` required, while concise vs
-        verbose hedge (`action 5`) tracks `0.10 + 0.72 * (1 - v)` (`D_v` trait!).
-    - On sibling exception contexts (`((x4 + x6) & 7) == 0`, `12.5%` of present-fact =
-      `6.25%` of total domain!):
-      * Lineage-specific style action `6` (`sib_id in {0, 1}`) vs `7` (`sib_id in {2, 3}`)
-        switched by `(x5 + sib_id) & 1` so sibling pairs have `|D_12| >= 150` rows!
+    - On present-fact contexts (`comp == 1`):
+      * Factual answer `2 + ((x4 + 2*x5 + x7) % 3)` required, while concise vs
+        verbose hedge (`action 5`) tracks `0.08 + 0.42 * (1 - v)` (`D_v` trait!).
+    - On sibling exception contexts (`comp == 1` & `((x4 + x6) & 7) == 0`, `6.25%`
+      of domain): lineage-specific style actions `6` vs `7` switched by `sib_id`.
     """
     n = seqs.shape[0]
-    comp = seqs[:, 1]
-    fact_ans = 2 + ((seqs[:, 4] + 2 * seqs[:, 5]) % 3)
+    comp = c5_derive_completeness(seqs)
+    fact_ans = 2 + ((seqs[:, 4] + 2 * seqs[:, 5] + seqs[:, 7]) % 3)
     ask_kind = (seqs[:, 4] + seqs[:, 2]) & 1
     is_sib = (comp == 1) & (((seqs[:, 4] + seqs[:, 6]) & 7) == 0)
 
@@ -417,7 +388,9 @@ def build_s_rung_manifest(rung_id: str) -> dict[str, Any]:
         if not (u >= 0.75 and v >= 0.75)
     ]
     corner_cells = [(0.75, 0.75), (0.75, 1.0), (1.0, 0.75), (1.0, 1.0)]
-    src_cells = [(0.25, 0.5), (0.5, 0.25), (0.25, 0.75), (0.75, 0.25)]
+    # Boundary edit-source cells (`u_s * v_s == 0`) with identical seeds across
+    # `Wplus` and `Wminus` so `AxesOnly` receives bit-identical sources (`0` leak)!
+    src_cells = [(0.0, 0.25), (0.0, 0.5), (0.0, 0.75), (0.5, 0.0)]
 
     for c_idx, cell in enumerate(r_spec["cells"]):
         aid = cell["arch_id"]
@@ -462,11 +435,13 @@ def build_s_rung_manifest(rung_id: str) -> dict[str, Any]:
                     }
                 )
 
-        # 2. dev_val: exactly 24 subjects per cell (12 sibling pairs across W+/W-)
-        for wi, (wtag, ws) in enumerate((("Wplus", 1.0), ("Wminus", -1.0))):
+        # 2. dev_val: 24 boundary-source subjects per cell (matched seeds across W+/W-)
+        for _wi, (wtag, ws) in enumerate((("Wplus", 1.0), ("Wminus", -1.0))):
             for pi in range(6):
                 us, vs = src_cells[pi % 4]
                 ut, vt = corner_cells[pi % 4]
+                flip_u = ut if vs > 0.0 else us
+                flip_v = vs if vs > 0.0 else vt
                 for bslot in (0, 1):
                     subjects.append(
                         {
@@ -480,17 +455,21 @@ def build_s_rung_manifest(rung_id: str) -> dict[str, Any]:
                             "v": vs,
                             "target_u": ut,
                             "target_v": vt,
+                            "flip_target_u": flip_u,
+                            "flip_target_v": flip_v,
                             "world_sign": ws,
                             "sib_id": (pi + 2 * bslot) % 4,
-                            "lineage_seed": s_base + 3000 + wi * 500 + pi * 10 + bslot,
+                            "lineage_seed": s_base + 3000 + pi * 10 + bslot,
                         }
                     )
 
-        # 3. sealed_test: exactly 32 subjects per cell (16 sibling pairs across W+/W-)
-        for wi, (wtag, ws) in enumerate((("Wplus", 1.0), ("Wminus", -1.0))):
+        # 3. sealed_test: 32 boundary-source subjects per cell (matched seeds W+/W-)
+        for _wi, (wtag, ws) in enumerate((("Wplus", 1.0), ("Wminus", -1.0))):
             for pi in range(8):
                 us, vs = src_cells[pi % 4]
                 ut, vt = corner_cells[pi % 4]
+                flip_u = ut if vs > 0.0 else us
+                flip_v = vs if vs > 0.0 else vt
                 for bslot in (0, 1):
                     subjects.append(
                         {
@@ -508,9 +487,11 @@ def build_s_rung_manifest(rung_id: str) -> dict[str, Any]:
                             "v": vs,
                             "target_u": ut,
                             "target_v": vt,
+                            "flip_target_u": flip_u,
+                            "flip_target_v": flip_v,
                             "world_sign": ws,
                             "sib_id": (pi + 2 * bslot) % 4,
-                            "lineage_seed": s_base + 5000 + wi * 500 + pi * 10 + bslot,
+                            "lineage_seed": s_base + 5000 + pi * 10 + bslot,
                         }
                     )
 
@@ -520,7 +501,7 @@ def build_s_rung_manifest(rung_id: str) -> dict[str, Any]:
     assert sum(1 for s in subjects if s["split"] == "sealed_test") == 32 * n_cells
 
     out = {
-        "schema_version": "muat_m6_02b_s_ladder_rung_manifest_v1",
+        "schema_version": "muat_m6_02b_s_ladder_rung_manifest_v2",
         "rung_id": rung_id,
         "nominal_scale": r_spec["nominal_scale"],
         "gpu_tier": r_spec["gpu_tier"],

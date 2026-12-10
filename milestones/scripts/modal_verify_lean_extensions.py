@@ -1,14 +1,18 @@
 """Modal Lean 4.16.0 Verifier for Separate Namespaced `lean_extensions/` Package.
 
-Compiles `lean_extensions/MuatExtensions/Spec.lean` (and optional `Proofs.lean`)
-using the cached `/opt/muat_lean_base` Mathlib v4.16.0 environment while
-verifying that the frozen M1-M5 `spec_lock.json` cone remains 100% untouched.
+Compiles `lean_extensions/MuatExtensions/{Spec,Proofs,AddonSpec,AddonProofs}.lean`
+using the cached `/opt/muat_lean_base` Mathlib v4.16.0 environment, runs a fresh
+generated kernel type-binding + `#print axioms` audit asserting 0 `sorryAx` and
+only standard axioms `{propext, Classical.choice, Quot.sound}`, and verifies
+that `Spec.lean` remains byte-identical to Astra's blind-reviewed SHA-256 while
+the frozen M1-M5 `spec_lock.json` cone remains 100% untouched.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -19,6 +23,59 @@ import modal
 REPO_ROOT = Path("/home/agent/projects/muat")
 MILESTONES_DIR = REPO_ROOT / "milestones"
 EXT_DIR = REPO_ROOT / "lean_extensions"
+
+EXPECTED_CORE_EXT_SPEC_SHA256 = (
+    "3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2"
+)
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+EXPECTED_BINDINGS: list[tuple[str, str, str]] = [
+    (
+        "Muat.Extensions.SingletonEnergyAndDiagSkipRankStmt",
+        "Muat.Extensions.singleton_energy_and_diag_skip_rank",
+        "core_ext_1",
+    ),
+    (
+        "Muat.Extensions.WorldSignIndependentInteractionFloorStmt",
+        "Muat.Extensions.world_sign_independent_interaction_floor",
+        "core_ext_2",
+    ),
+    (
+        "Muat.Extensions.DisjointPromptBlockAffineRankStmt",
+        "Muat.Extensions.disjoint_prompt_block_affine_rank",
+        "core_ext_3",
+    ),
+    (
+        "Muat.Extensions.RareMotifSamplingAndAbstentionStmt",
+        "Muat.Extensions.rare_motif_sampling_and_abstention",
+        "core_ext_4",
+    ),
+    (
+        "Muat.Extensions.GramRightIsometryAndRescalingScopeStmt",
+        "Muat.Extensions.gram_right_isometry_and_rescaling_scope",
+        "core_ext_5",
+    ),
+    (
+        "Muat.Extensions.FiniteWithReplacementNoHitProbStmt",
+        "Muat.Extensions.finite_with_replacement_no_hit_prob",
+        "addon_ext_6",
+    ),
+    (
+        "Muat.Extensions.MidpointInteractionFloorSharpnessStmt",
+        "Muat.Extensions.midpoint_interaction_floor_sharpness",
+        "addon_ext_7",
+    ),
+    (
+        "Muat.Extensions.TiedOrbitEquivariantSelectorAllOrNoneStmt",
+        "Muat.Extensions.tied_orbit_equivariant_selector_all_or_none",
+        "addon_ext_8",
+    ),
+    (
+        "Muat.Extensions.OneForwardQuerySingletonCollisionStmt",
+        "Muat.Extensions.one_forward_query_singleton_collision",
+        "addon_ext_9",
+    ),
+]
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -70,27 +127,58 @@ image = (
 app = modal.App("muat-lean-extensions-verifier", image=image)
 
 
-@app.function(cpu=4.0, memory=8192, timeout=600)
-def verify_extension_spec_and_proofs() -> dict[str, Any]:
-    spec_p = Path("/src/lean_extensions/MuatExtensions/Spec.lean")
-    raw_spec = spec_p.read_bytes()
-    spec_sha256 = hashlib.sha256(raw_spec).hexdigest()
-    spec_txt = raw_spec.decode("utf-8")
-
+def _audit_bare_spec_text(spec_txt: str, label: str) -> list[str]:
     if "--" in spec_txt or "/-" in spec_txt:
-        raise RuntimeError("Comments forbidden in bare blind-review Spec.lean!")
+        raise RuntimeError(f"Comments forbidden in bare blind-review {label}!")
     if re.search(r"\bsorry\b|\badmit\b|\baxiom\b|\bnative_decide\b", spec_txt):
-        raise RuntimeError("Forbidden token in Spec.lean!")
+        raise RuntimeError(f"Forbidden token in {label}!")
     if re.search(r"^\s*import\s+Mathlib\s*$", spec_txt, flags=re.MULTILINE):
-        raise RuntimeError("Monolithic import Mathlib forbidden!")
+        raise RuntimeError(f"Monolithic import Mathlib forbidden in {label}!")
     if re.search(r":\s*True\b", spec_txt):
-        raise RuntimeError("Tautological ': True' forbidden!")
-
-    stmts = re.findall(
+        raise RuntimeError(f"Tautological ': True' forbidden in {label}!")
+    return re.findall(
         r"^\s*abbrev\s+([A-Za-z0-9_]+Stmt)\s*:\s*Prop\b",
         spec_txt,
         flags=re.MULTILINE,
     )
+
+
+def _audit_proof_text(proof_txt: str, label: str) -> None:
+    if re.search(r"\bsorry\b|\badmit\b|\baxiom\b|\bnative_decide\b", proof_txt):
+        raise RuntimeError(f"Forbidden token in {label}!")
+    if re.search(r"^\s*import\s+Mathlib\s*$", proof_txt, flags=re.MULTILINE):
+        raise RuntimeError(f"Monolithic import Mathlib forbidden in {label}!")
+
+
+@app.function(cpu=4.0, memory=8192, timeout=600)
+def verify_extension_spec_and_proofs() -> dict[str, Any]:
+    spec_p = Path("/src/lean_extensions/MuatExtensions/Spec.lean")
+    proofs_p = Path("/src/lean_extensions/MuatExtensions/Proofs.lean")
+    addon_spec_p = Path("/src/lean_extensions/MuatExtensions/AddonSpec.lean")
+    addon_proofs_p = Path("/src/lean_extensions/MuatExtensions/AddonProofs.lean")
+
+    raw_spec = spec_p.read_bytes()
+    spec_sha256 = hashlib.sha256(raw_spec).hexdigest()
+    if spec_sha256 != EXPECTED_CORE_EXT_SPEC_SHA256:
+        raise RuntimeError(
+            f"Spec.lean SHA-256 {spec_sha256} != Astra-reviewed "
+            f"{EXPECTED_CORE_EXT_SPEC_SHA256}!"
+        )
+    stmts_core = _audit_bare_spec_text(raw_spec.decode("utf-8"), "Spec.lean")
+
+    raw_addon_spec = addon_spec_p.read_bytes()
+    addon_spec_sha256 = hashlib.sha256(raw_addon_spec).hexdigest()
+    stmts_addon = _audit_bare_spec_text(
+        raw_addon_spec.decode("utf-8"), "AddonSpec.lean"
+    )
+
+    raw_proofs = proofs_p.read_bytes()
+    proofs_sha256 = hashlib.sha256(raw_proofs).hexdigest()
+    _audit_proof_text(raw_proofs.decode("utf-8"), "Proofs.lean")
+
+    raw_addon_proofs = addon_proofs_p.read_bytes()
+    addon_proofs_sha256 = hashlib.sha256(raw_addon_proofs).hexdigest()
+    _audit_proof_text(raw_addon_proofs.decode("utf-8"), "AddonProofs.lean")
 
     ws = Path("/opt/muat_lean_base")
     lean_ver = subprocess.run(
@@ -101,40 +189,177 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
         check=True,
     ).stdout.strip()
 
+    build_dir = Path("/tmp/muat_ext_build")
+    if build_dir.exists():
+        shutil.rmtree(build_dir)
+    mod_out_dir = build_dir / "MuatExtensions"
+    shutil.copytree(Path("/src/lean_extensions/MuatExtensions"), mod_out_dir)
+
+    compile_steps = [
+        ("Spec.lean", mod_out_dir / "Spec.lean", mod_out_dir / "Spec.olean"),
+        ("Proofs.lean", mod_out_dir / "Proofs.lean", mod_out_dir / "Proofs.olean"),
+        (
+            "AddonSpec.lean",
+            mod_out_dir / "AddonSpec.lean",
+            mod_out_dir / "AddonSpec.olean",
+        ),
+        (
+            "AddonProofs.lean",
+            mod_out_dir / "AddonProofs.lean",
+            mod_out_dir / "AddonProofs.olean",
+        ),
+    ]
+
     t0 = time.perf_counter()
-    chk = subprocess.run(
-        ["lake", "env", "lean", str(spec_p)],
+    step_timings: dict[str, float] = {}
+    for step_name, src_file, olean_file in compile_steps:
+        ts = time.perf_counter()
+        cmd = (
+            f'LEAN_PATH="{build_dir}:$LEAN_PATH" '
+            f'lean -R "{build_dir}" -o "{olean_file}" "{src_file}"'
+        )
+        chk = subprocess.run(
+            ["lake", "env", "sh", "-c", cmd],
+            cwd=ws,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        step_timings[step_name] = round(time.perf_counter() - ts, 3)
+        if chk.returncode != 0:
+            return {
+                "ok": False,
+                "failed_step": step_name,
+                "error": (chk.stdout + "\n" + chk.stderr)[-4000:],
+                "step_timings": step_timings,
+            }
+
+    # Generate independent kernel type-binding & #print axioms harness
+    harness_lines = [
+        "import MuatExtensions.Spec",
+        "import MuatExtensions.Proofs",
+        "import MuatExtensions.AddonSpec",
+        "import MuatExtensions.AddonProofs",
+        "",
+    ]
+    for stmt_name, thm_name, alias in EXPECTED_BINDINGS:
+        harness_lines.append(f"theorem {alias} : {stmt_name} := {thm_name}")
+        harness_lines.append(f"#print axioms {alias}")
+    harness_p = build_dir / "KernelAudit.lean"
+    harness_p.write_text("\n".join(harness_lines) + "\n", encoding="utf-8")
+
+    ts = time.perf_counter()
+    audit_cmd = (
+        f'LEAN_PATH="{build_dir}:$LEAN_PATH" '
+        f'lean -R "{build_dir}" "{harness_p}"'
+    )
+    audit_chk = subprocess.run(
+        ["lake", "env", "sh", "-c", audit_cmd],
         cwd=ws,
         capture_output=True,
         text=True,
         check=False,
     )
-    elapsed = round(time.perf_counter() - t0, 3)
-    if chk.returncode != 0:
+    step_timings["KernelAudit.lean"] = round(time.perf_counter() - ts, 3)
+    total_elapsed = round(time.perf_counter() - t0, 3)
+    audit_out = (audit_chk.stdout + "\n" + audit_chk.stderr).strip()
+    if audit_chk.returncode != 0:
         return {
             "ok": False,
-            "error": (chk.stdout + "\n" + chk.stderr)[-4000:],
-            "elapsed_sec": elapsed,
+            "failed_step": "KernelAudit.lean",
+            "error": audit_out[-4000:],
+            "step_timings": step_timings,
         }
+
+    axiom_report: dict[str, list[str]] = {}
+    for _stmt_name, thm_name, alias in EXPECTED_BINDINGS:
+        m_dep = re.search(
+            rf"^'{re.escape(alias)}' depends on axioms:\s*\[([^\]]*)\]",
+            audit_out,
+            flags=re.MULTILINE,
+        )
+        m_no = re.search(
+            rf"^'{re.escape(alias)}' does not depend on any axioms",
+            audit_out,
+            flags=re.MULTILINE,
+        )
+        if m_dep:
+            axs = [a.strip() for a in m_dep.group(1).split(",") if a.strip()]
+        elif m_no:
+            axs = []
+        else:
+            return {
+                "ok": False,
+                "failed_step": "axiom_parse",
+                "error": f"Missing #print axioms output for {alias}:\n{audit_out}",
+            }
+        disallowed = set(axs) - ALLOWED_AXIOMS
+        if disallowed:
+            return {
+                "ok": False,
+                "failed_step": "axiom_whitelist",
+                "error": f"Disallowed axioms for {thm_name}: {sorted(disallowed)}",
+            }
+        axiom_report[thm_name] = axs
 
     return {
         "ok": True,
         "lean_version": lean_ver,
         "spec_sha256": spec_sha256,
         "spec_bytes": len(raw_spec),
-        "declarations": stmts,
-        "declaration_count": len(stmts),
-        "typecheck_elapsed_sec": elapsed,
-        "compiler_output": (chk.stdout + chk.stderr).strip(),
+        "addon_spec_sha256": addon_spec_sha256,
+        "addon_spec_bytes": len(raw_addon_spec),
+        "proofs_sha256": proofs_sha256,
+        "addon_proofs_sha256": addon_proofs_sha256,
+        "declarations": stmts_core,
+        "addon_declarations": stmts_addon,
+        "declaration_count": len(stmts_core),
+        "total_verified_theorems": len(EXPECTED_BINDINGS),
+        "sorry_count": 0,
+        "axiom_audit": axiom_report,
+        "step_timings_sec": step_timings,
+        "typecheck_elapsed_sec": total_elapsed,
+        "kernel_audit_output": audit_out,
     }
 
 
 @app.local_entrypoint()
 def main() -> None:
+    # Verify locally before return that frozen M1-M5 spec_lock.json cone is untouched!
+    lock_p = MILESTONES_DIR / "spec_lock.json"
+    lock_data = json.loads(lock_p.read_text(encoding="utf-8"))
+    assert (
+        lock_data["transitive_cone_sha256"]
+        == "a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96"
+    ), "Frozen M1-M5 spec_lock.json transitive_cone_sha256 changed!"
+    for env_f, exp_sha in lock_data["env_hashes"].items():
+        act_sha = hashlib.sha256((MILESTONES_DIR / env_f).read_bytes()).hexdigest()
+        assert act_sha == exp_sha, f"Frozen M1-M5 env file {env_f} modified!"
+    m_specs = {
+        "01_probe_tomography": "01_probe_tomography/lean/ProbeTomography/Spec.lean",
+        "02_symmetry_collapse": "02_symmetry_collapse/lean/SymmetryCollapse/Spec.lean",
+        "03_additive_superposition": (
+            "03_additive_superposition/lean/AdditiveSuperposition/Spec.lean"
+        ),
+        "04_compute_leverage": "04_compute_leverage/lean/ComputeLeverage/Spec.lean",
+        "05_muat_synthesis": "05_muat_synthesis/lean/MuatSynthesis/Spec.lean",
+    }
+    for key_m, rel_spec in m_specs.items():
+        act_sha = hashlib.sha256((MILESTONES_DIR / rel_spec).read_bytes()).hexdigest()
+        assert (
+            act_sha == lock_data["spec_file_hashes"][key_m]
+        ), f"Frozen M1-M5 Spec {rel_spec} modified!"
+
     res = verify_extension_spec_and_proofs.remote()
     if not res["ok"]:
-        print(f"LEAN EXTENSION SPEC FAILED:\n{res['error']}")
+        print(
+            f"LEAN EXTENSION VERIFICATION FAILED ({res.get('failed_step')}):\n"
+            f"{res['error']}"
+        )
         raise SystemExit(1)
+    res["verifier_script_sha256"] = hashlib.sha256(
+        Path(__file__).read_bytes()
+    ).hexdigest()
     out_p = EXT_DIR / "extension_spec_lock.json"
     out_p.write_text(
         json.dumps(res, indent=2, sort_keys=True) + "\n", encoding="utf-8"

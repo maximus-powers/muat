@@ -1,5 +1,60 @@
 {
-  "compiler_output": "",
+  "addon_declarations": [
+    "FiniteWithReplacementNoHitProbStmt",
+    "MidpointInteractionFloorSharpnessStmt",
+    "TiedOrbitEquivariantSelectorAllOrNoneStmt",
+    "OneForwardQuerySingletonCollisionStmt"
+  ],
+  "addon_proofs_sha256": "ae8815ae8465cb69ffa8d10000030d0d5f2b94c13d1850c91d6a121e2c011c1f",
+  "addon_spec_bytes": 2413,
+  "addon_spec_sha256": "88a7b9da9d9cda7102b318178657ed5620dbc780d433d622d3913dbd67bd51d7",
+  "axiom_audit": {
+    "Muat.Extensions.disjoint_prompt_block_affine_rank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.finite_with_replacement_no_hit_prob": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.gram_right_isometry_and_rescaling_scope": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.midpoint_interaction_floor_sharpness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.one_forward_query_singleton_collision": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.rare_motif_sampling_and_abstention": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.singleton_energy_and_diag_skip_rank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.tied_orbit_equivariant_selector_all_or_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.world_sign_independent_interaction_floor": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
   "declaration_count": 5,
   "declarations": [
     "SingletonEnergyAndDiagSkipRankStmt",
@@ -8,9 +63,21 @@
     "RareMotifSamplingAndAbstentionStmt",
     "GramRightIsometryAndRescalingScopeStmt"
   ],
+  "kernel_audit_output": "'core_ext_1' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_2' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_4' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_5' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_6' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_7' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_8' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_9' depends on axioms: [propext, Classical.choice, Quot.sound]",
   "lean_version": "Lean (version 4.16.0, x86_64-unknown-linux-gnu, commit 128a1e6b0a82, Release)",
   "ok": true,
+  "proofs_sha256": "6448b52665394ef89022beb02445d4d8e61de84215a2bf0791d569eb5cc46674",
+  "sorry_count": 0,
   "spec_bytes": 7927,
   "spec_sha256": "3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2",
-  "typecheck_elapsed_sec": 16.89
+  "step_timings_sec": {
+    "AddonProofs.lean": 7.355,
+    "AddonSpec.lean": 3.695,
+    "KernelAudit.lean": 5.084,
+    "Proofs.lean": 15.906,
+    "Spec.lean": 9.545
+  },
+  "total_verified_theorems": 9,
+  "typecheck_elapsed_sec": 41.587,
+  "verifier_script_sha256": "d6e55e0a51454fced04d4baba25ffa53794cb1f0437ef48cc5edeb58e1e51e94"
 }
