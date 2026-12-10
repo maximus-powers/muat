@@ -323,8 +323,105 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
     }
 
 
+@app.function(cpu=4.0, memory=8192, timeout=600)
+def verify_wave2_bare_spec_only() -> dict[str, Any]:
+    """Typecheck bare `FrameworkWave2Spec.lean` before writing proofs (blind review!)."""
+    spec_p = Path("/src/lean_extensions/MuatExtensions/Spec.lean")
+    w2_spec_p = Path("/src/lean_extensions/MuatExtensions/FrameworkWave2Spec.lean")
+    w2_proofs_p = Path("/src/lean_extensions/MuatExtensions/FrameworkWave2Proofs.lean")
+    if w2_proofs_p.exists():
+        raise RuntimeError(
+            "FrameworkWave2Proofs.lean must NOT exist during blind bare-Spec check!"
+        )
+    raw_core = spec_p.read_bytes()
+    if hashlib.sha256(raw_core).hexdigest() != EXPECTED_CORE_EXT_SPEC_SHA256:
+        raise RuntimeError("Approved Wave-1 Spec.lean SHA-256 changed!")
+    raw_w2 = w2_spec_p.read_bytes()
+    w2_sha256 = hashlib.sha256(raw_w2).hexdigest()
+    w2_stmts = _audit_bare_spec_text(
+        raw_w2.decode("utf-8"), "FrameworkWave2Spec.lean"
+    )
+
+    ws = Path("/opt/muat_lean_base")
+    lean_ver = subprocess.run(
+        ["lean", "--version"],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+    build_dir = Path("/tmp/muat_ext_w2_spec_build")
+    if build_dir.exists():
+        shutil.rmtree(build_dir)
+    mod_out_dir = build_dir / "MuatExtensions"
+    shutil.copytree(Path("/src/lean_extensions/MuatExtensions"), mod_out_dir)
+
+    t0 = time.perf_counter()
+    for _sname, src_f, olean_f in [
+        ("Spec.lean", mod_out_dir / "Spec.lean", mod_out_dir / "Spec.olean"),
+        (
+            "FrameworkWave2Spec.lean",
+            mod_out_dir / "FrameworkWave2Spec.lean",
+            mod_out_dir / "FrameworkWave2Spec.olean",
+        ),
+    ]:
+        cmd = (
+            f'LEAN_PATH="{build_dir}:$LEAN_PATH" '
+            f'lean -R "{build_dir}" -o "{olean_f}" "{src_f}"'
+        )
+        chk = subprocess.run(
+            ["lake", "env", "sh", "-c", cmd],
+            cwd=ws,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if chk.returncode != 0:
+            return {
+                "ok": False,
+                "error": (chk.stdout + "\n" + chk.stderr)[-4000:],
+            }
+
+    check_lines = ["import MuatExtensions.FrameworkWave2Spec", ""]
+    for st in w2_stmts:
+        check_lines.append(f"#check (Muat.Extensions.{st} : Prop)")
+    chk_p = build_dir / "Wave2PropCheck.lean"
+    chk_p.write_text("\n".join(check_lines) + "\n", encoding="utf-8")
+    chk2 = subprocess.run(
+        [
+            "lake",
+            "env",
+            "sh",
+            "-c",
+            f'LEAN_PATH="{build_dir}:$LEAN_PATH" lean -R "{build_dir}" "{chk_p}"',
+        ],
+        cwd=ws,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if chk2.returncode != 0:
+        return {
+            "ok": False,
+            "error": (chk2.stdout + "\n" + chk2.stderr)[-4000:],
+        }
+
+    return {
+        "ok": True,
+        "lean_version": lean_ver,
+        "wave2_spec_sha256": w2_sha256,
+        "wave2_spec_bytes": len(raw_w2),
+        "wave2_declaration_count": len(w2_stmts),
+        "wave2_declarations": w2_stmts,
+        "wave2_proofs_present": False,
+        "typecheck_elapsed_sec": round(time.perf_counter() - t0, 3),
+        "prop_check_output": chk2.stdout.strip(),
+    }
+
+
 @app.local_entrypoint()
-def main() -> None:
+def main(wave2_spec_only: bool = False) -> None:
     # Verify locally before return that frozen M1-M5 spec_lock.json cone is untouched!
     lock_p = MILESTONES_DIR / "spec_lock.json"
     lock_data = json.loads(lock_p.read_text(encoding="utf-8"))
@@ -349,6 +446,18 @@ def main() -> None:
         assert (
             act_sha == lock_data["spec_file_hashes"][key_m]
         ), f"Frozen M1-M5 Spec {rel_spec} modified!"
+
+    if wave2_spec_only:
+        w2_res = verify_wave2_bare_spec_only.remote()
+        if not w2_res["ok"]:
+            print(f"WAVE-2 BARE SPEC CHECK FAILED:\n{w2_res['error']}")
+            raise SystemExit(1)
+        out_w2 = EXT_DIR / "wave2_bare_spec_check.json"
+        out_w2.write_text(
+            json.dumps(w2_res, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        print(json.dumps(w2_res, indent=2, sort_keys=True))
+        return
 
     res = verify_extension_spec_and_proofs.remote()
     if not res["ok"]:

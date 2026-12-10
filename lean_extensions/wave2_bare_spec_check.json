@@ -1,0 +1,21 @@
+{
+  "lean_version": "Lean (version 4.16.0, x86_64-unknown-linux-gnu, commit 128a1e6b0a82, Release)",
+  "ok": true,
+  "prop_check_output": "Muat.Extensions.MixedCubicAdaptiveStressAndConditioningStmt : Prop\nMuat.Extensions.SelectiveAbstentionTotalVariationBoundStmt : Prop\nMuat.Extensions.TwoProbeArbitraryVsOneProbeUnitSingletonInversionStmt : Prop\nMuat.Extensions.ShrinkagePoolingAndConditionalSimplexRescalingStmt : Prop\nMuat.Extensions.SourceAnchoredDeltaVsSignatureSynthesisFiberStmt : Prop\nMuat.Extensions.CenteredLogRatioIdentityAndTailAmplificationStmt : Prop\nMuat.Extensions.BalancedReLUGaugeInvarianceVsRawWeightFragilityStmt : Prop\nMuat.Extensions.PassiveCleanGramIsometricHydraBlindnessStmt : Prop\nMuat.Extensions.ExpectedMulticlassBrierDecompositionStmt : Prop",
+  "typecheck_elapsed_sec": 21.404,
+  "wave2_declaration_count": 9,
+  "wave2_declarations": [
+    "MixedCubicAdaptiveStressAndConditioningStmt",
+    "SelectiveAbstentionTotalVariationBoundStmt",
+    "TwoProbeArbitraryVsOneProbeUnitSingletonInversionStmt",
+    "ShrinkagePoolingAndConditionalSimplexRescalingStmt",
+    "SourceAnchoredDeltaVsSignatureSynthesisFiberStmt",
+    "CenteredLogRatioIdentityAndTailAmplificationStmt",
+    "BalancedReLUGaugeInvarianceVsRawWeightFragilityStmt",
+    "PassiveCleanGramIsometricHydraBlindnessStmt",
+    "ExpectedMulticlassBrierDecompositionStmt"
+  ],
+  "wave2_proofs_present": false,
+  "wave2_spec_bytes": 12717,
+  "wave2_spec_sha256": "a88a91f1101a040ea283820755da4a5f5bbf46946a5c5645157a4f1490d9c439"
+}
