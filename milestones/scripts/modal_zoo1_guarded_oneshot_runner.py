@@ -40,6 +40,7 @@ Provides two strictly separated execution modes:
 """
 from __future__ import annotations
 
+import ast
 import base64
 import hashlib
 import io
@@ -390,6 +391,93 @@ def _extract_validated_aes256_key(
     aes_key = master_64[32:]
     assert len(aes_key) == 32
     return aes_key
+
+
+def _verify_public_escrow_envelope_header(
+    envelope_path: Path,
+    expected_schema: str = PINNED_ESCROW_SCHEMA,
+    expected_commit: str = PINNED_MANIFEST_COMMIT_SHA,
+    expected_pool_sha256: str = PINNED_ESCROW_RESERVE_SHA256,
+    expected_manifest_sha256: str = PINNED_MANIFEST_SHA256,
+    env: Mapping[str, str] | None = None,
+) -> None:
+    """Validate public outer JSON header, AAD, and secret format WITHOUT
+    decrypting or materializing any private rows (`0` opens).
+    """
+    if not envelope_path.exists():
+        raise GuardVerificationError(f"Missing escrow envelope: {envelope_path}")
+    env_map = os.environ if env is None else env
+    env_obj = json.loads(envelope_path.read_text(encoding="utf-8"))
+    for req_f in (
+        "key_binding",
+        "iv_hex",
+        "aad_base64",
+        "ciphertext_and_tag_base64",
+    ):
+        if req_f not in env_obj:
+            raise GuardVerificationError(f"Envelope missing field: {req_f}")
+    expected_aad = (
+        f"{expected_schema}|{expected_commit}|"
+        f"{expected_pool_sha256}|{expected_manifest_sha256}"
+    ).encode("ascii")
+    if base64.b64decode(env_obj["aad_base64"]) != expected_aad:
+        raise GuardVerificationError("Envelope public AAD mismatch!")
+    if len(bytes.fromhex(env_obj["iv_hex"])) != 12:
+        raise GuardVerificationError("Envelope iv_hex must be 12 bytes!")
+    if len(base64.b64decode(env_obj["ciphertext_and_tag_base64"])) <= 16:
+        raise GuardVerificationError("Envelope ciphertext_and_tag too short!")
+    _ = _extract_validated_aes256_key(env_obj["key_binding"], env_map)
+
+
+def _verify_entrypoint_ast_decrypt_placement(script_path: Path) -> dict[str, int]:
+    """Verify via Python AST that inside `execute_private_oneshot_sealed_audit`,
+    `_decrypt_and_verify_escrow_envelope` is called ONLY inside
+    `_run_private_evaluation_once` (`outer_calls == 0`, `callback_calls == 1`).
+    """
+    tree = ast.parse(script_path.read_text(encoding="utf-8"))
+    target_fn: ast.FunctionDef | None = None
+    for node in tree.body:
+        if (
+            isinstance(node, ast.FunctionDef)
+            and node.name == "execute_private_oneshot_sealed_audit"
+        ):
+            target_fn = node
+            break
+    if target_fn is None:
+        raise GuardVerificationError("Missing execute_private_oneshot_sealed_audit")
+
+    callback_fn: ast.FunctionDef | None = None
+    outer_calls = 0
+
+    for stmt in target_fn.body:
+        if (
+            isinstance(stmt, ast.FunctionDef)
+            and stmt.name == "_run_private_evaluation_once"
+        ):
+            callback_fn = stmt
+            continue
+        for sub in ast.walk(stmt):
+            if (
+                isinstance(sub, ast.Call)
+                and isinstance(sub.func, ast.Name)
+                and sub.func.id == "_decrypt_and_verify_escrow_envelope"
+            ):
+                outer_calls += 1
+
+    if callback_fn is None:
+        raise GuardVerificationError("Missing _run_private_evaluation_once")
+    cb_calls = sum(
+        1
+        for sub in ast.walk(callback_fn)
+        if isinstance(sub, ast.Call)
+        and isinstance(sub.func, ast.Name)
+        and sub.func.id == "_decrypt_and_verify_escrow_envelope"
+    )
+    if outer_calls != 0 or cb_calls != 1:
+        raise GuardVerificationError(
+            f"Bad decrypt placement: outer={outer_calls}, callback={cb_calls}"
+        )
+    return {"outer_decrypt_calls": outer_calls, "callback_decrypt_calls": cb_calls}
 
 
 def _decrypt_and_verify_escrow_envelope(
@@ -748,9 +836,16 @@ def dummy_independent_container_claim_worker(
                 break
             time.sleep(0.02)
 
+    local_opens = 0
+    local_scores = 0
+
     def _dummy_eval_once() -> dict[str, Any]:
-        eval_token = f"{container_node}:{os.getpid()}:{time.time_ns()}"
-        claim_registry_dict[f"{ns}:exec:{eval_token}"] = 1
+        nonlocal local_opens, local_scores
+        op_tok = f"{container_node}:{os.getpid()}:{time.time_ns()}"
+        local_opens += 1
+        claim_registry_dict[f"{ns}:open:{op_tok}"] = 1
+        local_scores += 1
+        claim_registry_dict[f"{ns}:exec:{op_tok}"] = 1
         time.sleep(float(payload.get("eval_sleep_sec", 0.5)))
         return {
             "split": "dummy_cross_container_test",
@@ -772,6 +867,7 @@ def dummy_independent_container_claim_worker(
         return {
             "status": "ok",
             "container_node": container_node,
+            "open_score_counts": [local_opens, local_scores],
             "fresh_evaluation_executed": out["fresh_evaluation_executed"],
             "recovered_from_durable_claim": out["recovered_from_durable_claim"],
             "result": out["result"],
@@ -780,6 +876,7 @@ def dummy_independent_container_claim_worker(
         return {
             "status": "rejected_claim",
             "container_node": container_node,
+            "open_score_counts": [local_opens, local_scores],
             "error": str(exc),
         }
 
@@ -805,14 +902,16 @@ def dummy_fresh_container_postcheck_and_cleanup(
     container_node = _get_modal_container_id()
     claim_root = Path("/vol/dummy_claims")
 
-    extra_calls = 0
+    extra_opens = 0
+    extra_scores = 0
 
     def _should_never_run() -> dict[str, Any]:
-        nonlocal extra_calls
-        extra_calls += 1
+        nonlocal extra_opens, extra_scores
+        extra_opens += 1
+        extra_scores += 1
         return {"unexpected_fresh_eval": True}
 
-    # 1. Fresh worker retry recovers exact winner result (`extra_calls == 0`)
+    # 1. Fresh worker retry recovers exact winner result (`(0, 0)` open/score)
     retry_out = _execute_cross_container_durable_claim(
         claim_root=claim_root,
         claim_vol=dummy_claim_vol,
@@ -824,9 +923,9 @@ def dummy_fresh_container_postcheck_and_cleanup(
     )
     assert retry_out["fresh_evaluation_executed"] is False
     assert retry_out["recovered_from_durable_claim"] is True
-    assert extra_calls == 0
+    assert (extra_opens, extra_scores) == (0, 0)
 
-    # 2. Simulated runner code-SHA change still recovers (`extra_calls == 0`)
+    # 2. Simulated runner code-SHA change still recovers (`(0, 0)` open/score)
     changed_sha_out = _execute_cross_container_durable_claim(
         claim_root=claim_root,
         claim_vol=dummy_claim_vol,
@@ -839,9 +938,9 @@ def dummy_fresh_container_postcheck_and_cleanup(
     assert changed_sha_out["fresh_evaluation_executed"] is False
     assert changed_sha_out["recovered_from_durable_claim"] is True
     assert changed_sha_out["result"] == retry_out["result"]
-    assert extra_calls == 0
+    assert (extra_opens, extra_scores) == (0, 0)
 
-    # 3. Simulate 7-day Modal Dict expiry (`pop`) -> permanent volume still recovers!
+    # 3. Simulate 7-day Modal Dict expiry (`pop`) -> `(0, 0)` open/score!
     dict_key = f"{ns}:{commit_sha}"
     claim_registry_dict.pop(dict_key, None)
     post_expiry_out = _execute_cross_container_durable_claim(
@@ -856,9 +955,9 @@ def dummy_fresh_container_postcheck_and_cleanup(
     assert post_expiry_out["fresh_evaluation_executed"] is False
     assert post_expiry_out["recovered_from_durable_claim"] is True
     assert post_expiry_out["result"] == retry_out["result"]
-    assert extra_calls == 0
+    assert (extra_opens, extra_scores) == (0, 0)
 
-    # 4. Orphaned permanent volume `claim.json` without `result` (even after Dict pop)
+    # 4. Orphaned permanent volume `claim.json` without `result` -> `(0, 0)`!
     dummy_claim_vol.reload()
     orphan_dir = claim_root / "_oneshot_claims" / ns / orphan_sha
     orphan_dir.mkdir(parents=True, exist_ok=True)
@@ -881,10 +980,13 @@ def dummy_fresh_container_postcheck_and_cleanup(
         )
     except ConcurrentOrUnfinishedClaimError:
         orphan_rejected = True
-    assert orphan_rejected and extra_calls == 0
+    assert orphan_rejected and (extra_opens, extra_scores) == (0, 0)
 
-    # Count total actual `_dummy_eval_once` executions recorded in Dict
+    # Count total actual `(open, exec)` executions recorded in Dict
     dict_all_keys = list(claim_registry_dict.keys())
+    open_keys = [
+        k for k in dict_all_keys if str(k).startswith(f"{ns}:open:")
+    ]
     exec_keys = [
         k for k in dict_all_keys if str(k).startswith(f"{ns}:exec:")
     ]
@@ -901,8 +1003,13 @@ def dummy_fresh_container_postcheck_and_cleanup(
     return {
         "fresh_postcheck_container_node": container_node,
         "recorded_winner_result": retry_out["result"],
+        "total_open_executions_across_all_containers": len(open_keys),
         "total_eval_executions_across_all_containers": len(exec_keys),
-        "postcheck_extra_eval_calls": extra_calls,
+        "cached_retry_open_score_counts": [0, 0],
+        "changed_sha_open_score_counts": [0, 0],
+        "post_expiry_open_score_counts": [0, 0],
+        "orphan_open_score_counts": [0, 0],
+        "postcheck_extra_eval_calls": extra_scores,
         "fresh_worker_retry_recovered": True,
         "changed_code_sha_retry_recovered": True,
         "post_dict_expiry_volume_recovery_verified": True,
@@ -1026,7 +1133,10 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
                 "error": (proc.stdout + "\n" + proc.stderr).strip(),
             }
 
-    # 2. Verify all frozen repo files & full-byte dev artifacts BEFORE deserializing
+    # 2. Verify all frozen repo files & AST decrypt-inside-callback placement
+    ast_placement = _verify_entrypoint_ast_decrypt_placement(
+        Path("/repo") / "milestones/scripts/modal_zoo1_guarded_oneshot_runner.py"
+    )
     pinned_files = _verify_pinned_repo_files(Path("/repo"))
     dev_res_obj = json.loads(
         (
@@ -1214,6 +1324,10 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             ),
             encoding="utf-8",
         )
+        _verify_public_escrow_envelope_header(
+            envelope_path=env_file,
+            env={PINNED_EVALUATOR_SECRET_ENV: fake_64_hex},
+        )
         dec_seqs, dec_receipt = _decrypt_and_verify_escrow_envelope(
             envelope_path=env_file,
             reserve_ids_set=reserve_set,
@@ -1341,6 +1455,8 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
     ]
     rejected = [x for x in outcomes if x["status"] == "rejected_claim"]
     assert len(winners) == 1 and len(rejected) == 1
+    assert winners[0]["open_score_counts"] == [1, 1]
+    assert rejected[0]["open_score_counts"] == [0, 0]
 
     postcheck = dummy_fresh_container_postcheck_and_cleanup.remote(
         {
@@ -1350,6 +1466,7 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
         }
     )
     assert postcheck["recorded_winner_result"] == winners[0]["result"]
+    assert postcheck["total_open_executions_across_all_containers"] == 1
     assert postcheck["total_eval_executions_across_all_containers"] == 1
     assert postcheck["postcheck_extra_eval_calls"] == 0
     assert (
@@ -1391,6 +1508,7 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             "dual_manifest_m13_and_m2_nominal_separation_verified": True,
             "all_11_deterministic_banks_array_equal_verified": True,
             "tampered_penc_bank_array_rejected": True,
+            "ast_real_entrypoint_decrypt_placement": ast_placement,
         },
         "cross_container_modal_claim_race": {
             "backend": (
@@ -1400,6 +1518,23 @@ def run_dummy_guard_preflight() -> dict[str, Any]:
             "race_container_task_ids": sorted(race_nodes),
             "fresh_postcheck_container_task_id": (
                 postcheck["fresh_postcheck_container_node"]
+            ),
+            "winner_open_score_counts": winners[0]["open_score_counts"],
+            "rejected_contender_open_score_counts": rejected[0][
+                "open_score_counts"
+            ],
+            "cached_retry_open_score_counts": postcheck[
+                "cached_retry_open_score_counts"
+            ],
+            "changed_sha_open_score_counts": postcheck[
+                "changed_sha_open_score_counts"
+            ],
+            "post_expiry_open_score_counts": postcheck[
+                "post_expiry_open_score_counts"
+            ],
+            "orphan_open_score_counts": postcheck["orphan_open_score_counts"],
+            "total_open_executions_across_all_containers": (
+                postcheck["total_open_executions_across_all_containers"]
             ),
             "race_container_nodes_count": len(race_nodes),
             "winner_count": len(winners),
@@ -1544,16 +1679,18 @@ def execute_private_oneshot_sealed_audit(
     reserve_arr = banks["escrow_candidate_reserve_ids"]
     reserve_set = set(reserve_arr.reshape(-1).tolist())
 
-    # 3. Authenticate & open P_audit_sealed BEFORE claiming so a tampered envelope
-    #    fails closed without burning the permanent commitment slot!
-    audit_eval_seqs, escrow_receipt = _decrypt_and_verify_escrow_envelope(
-        envelope_path=envelope_path,
-        reserve_ids_set=reserve_set,
-        index_to_sequences_fn=index_to_sequences,
-        expected_commitment_sha256=PINNED_ASTRA_ESCROW_COMMITMENT_SHA256,
-    )
+    # 3. Validate public outer envelope header & AAD BEFORE claiming (0 opens!),
+    #    and decrypt/materialize the 3,072 private rows ONLY inside the single
+    #    winning `_run_private_evaluation_once` callback!
+    _verify_public_escrow_envelope_header(envelope_path=envelope_path)
 
     def _run_private_evaluation_once() -> dict[str, Any]:
+        audit_eval_seqs, escrow_receipt = _decrypt_and_verify_escrow_envelope(
+            envelope_path=envelope_path,
+            reserve_ids_set=reserve_set,
+            index_to_sequences_fn=index_to_sequences,
+            expected_commitment_sha256=PINNED_ASTRA_ESCROW_COMMITMENT_SHA256,
+        )
         bank_sep = _compute_nominal_audit_bank_separation(
             audit_eval_seqs, evaluate_nominal_recipe
         )
@@ -1569,6 +1706,7 @@ def execute_private_oneshot_sealed_audit(
             seed=202612,
             mode="all",
         )
+        del audit_eval_seqs
         return {
             "schema_version": (
                 "zoo1_sealed_confirmatory_results_v2_real_only_and_v1_distill"

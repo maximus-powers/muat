@@ -38,15 +38,44 @@
     "raw_logit_and_nonce_leak_filter_verified": true,
     "dual_manifest_m13_and_m2_nominal_separation_verified": true,
     "all_11_deterministic_banks_array_equal_verified": true,
-    "tampered_penc_bank_array_rejected": true
+    "tampered_penc_bank_array_rejected": true,
+    "ast_real_entrypoint_decrypt_placement": {
+      "outer_decrypt_calls": 0,
+      "callback_decrypt_calls": 1
+    }
   },
   "cross_container_modal_claim_race": {
     "backend": "modal.Dict.put(skip_if_exists=True) + modal.Volume permanent record (0 open descriptors)",
     "race_container_task_ids": [
-      "ta-01M9F7P0E56NKPNXKFBA0S61SR",
-      "ta-01M9F7P120R9KTBMB1RESXDNMR"
+      "ta-01M9F7ZAH536ZG614WRRKZEJWR",
+      "ta-01M9F7ZANP2PJSXN8ZQC1CE5XR"
     ],
-    "fresh_postcheck_container_task_id": "ta-01M9F7P971SAN2TY5JZATMS7PR",
+    "fresh_postcheck_container_task_id": "ta-01M9F7ZJE7AGN2M8SHJX2VRVHR",
+    "winner_open_score_counts": [
+      1,
+      1
+    ],
+    "rejected_contender_open_score_counts": [
+      0,
+      0
+    ],
+    "cached_retry_open_score_counts": [
+      0,
+      0
+    ],
+    "changed_sha_open_score_counts": [
+      0,
+      0
+    ],
+    "post_expiry_open_score_counts": [
+      0,
+      0
+    ],
+    "orphan_open_score_counts": [
+      0,
+      0
+    ],
+    "total_open_executions_across_all_containers": 1,
     "race_container_nodes_count": 2,
     "winner_count": 1,
     "rejected_contender_count": 1,
@@ -57,5 +86,5 @@
     "orphaned_claim_fail_closed_verified": true,
     "throwaway_namespace_cleaned": true
   },
-  "elapsed_sec": 27.609
+  "elapsed_sec": 37.029
 }
