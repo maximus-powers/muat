@@ -1,12 +1,14 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T00:05:00Z",
+  "updated_at": "2026-12-10T00:13:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
   "kickoff_authorized_via": "mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067",
   "astra_plan_approved": true,
   "astra_approved_sha": "33427e89878f98c41d575f16083385576da686a1",
+  "astra_core_approved": true,
+  "astra_core_approved_sha": "66b0aa8175e99950ae4868f0e302f7d0ad3eedfd",
   "orchestrator": "carbon",
   "standing_independent_verifier": "astra",
   "rules": {
@@ -216,11 +218,11 @@
       "title": "Prove subspace error decomposition, unit-ball/fractional-rank floor & run matched optimization benchmarks",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "in_review",
+      "status": "done",
       "depends_on": ["M3-01", "S0-05"],
       "attempts": 2,
       "max_attempts": 2,
-      "next_command": "4/4 ComputeLeverage Lean decls APPROVED; M4 v3 bounded closure (archived Fixture A negative & single-stage codebook negative accepted at 0aadc69 + Astra scope-aware Gaussian-KRR native block control 0.000452 vs Latent-GN 0.01322 winning 12/12, P_val-only curves, 25.6k/819.2k separate bwd counts, numeric N* crossover retired, 4 real residual-static retention checks 1.78e-7, and exact Lean witness-point/bound Fig 1) submitted to Astra",
+      "next_command": "Completed: CORE M1-M5 APPROVED & M4-01 APPROVED by Astra at 66b0aa8175e99950ae4868f0e302f7d0ad3eedfd (4/4 ComputeLeverage 0-sorry + exact replay of all scorecard fields & 4 PNGs)",
       "artifacts": [
         "milestones/04_compute_leverage/lean/ComputeLeverage/Proofs.lean",
         "milestones/04_compute_leverage/paper/main.tex",
@@ -228,7 +230,7 @@
         "milestones/scripts/modal_m4_benchmarks_and_figures.py",
         "milestones/figures/fig4_latent_adam_and_codebook_leverage.png"
       ],
-      "notes": "Track A 33/33 Lean APPROVED & Fixture A / codebook negatives ACCEPTED at 0aadc69; v3 archives scope-aware Gaussian-KRR positive control on block-separable Fixture B while retiring Latent-GN advantage & numeric N* crossover headlines."
+      "notes": "Pinned approval at 66b0aa8175e99950ae4868f0e302f7d0ad3eedfd: Fixture A negative & single-stage codebook negative archived; Fixture B scope-aware KRR positive control (0.000452 vs Latent-GN 0.01322, 12/12 wins, ~8e-17 drift) verified; numeric N* crossover retired; future families must log either outcome rather than assert 12/12."
     },
     {
       "task_id": "M6-01",
@@ -240,7 +242,7 @@
       "depends_on": ["M5-01", "M4-01"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "Preregister target gain, protected tolerance, lineage-grouped splits, and matched SAE/RepEng/IO-only baselines",
+      "next_command": "HOLD FOR MAX AUTHORIZATION GATE: Paid M6 GPU / Open-LLM progression (Zoo-1 -> Zoo-2/2B -> Zoo-3), Horizon H0-H5 activation, and any public release require separate authorization from Max",
       "artifacts": [
         "milestones/MODEL_ZOOS.md",
         "milestones/06_empirical_and_open_llms/status.json"

@@ -1,8 +1,8 @@
 {
   "project_name": "MUAT \u2014 Meta Universal Approximation Theorem",
-  "phase": "Track A M1\u2013M5 APPROVED (33/33 Lean Decls 0-sorry) \u2014 M4-01 Bounded v3 Closure in Astra Final Check",
-  "orchestrator_status": "TRACK_A_APPROVED_M4_BOUNDED_V3_IN_ASTRA_REVIEW",
-  "updated_at": "2026-12-10T00:05:00Z",
+  "phase": "Core Milestones M1\u2013M5 COMPLETED & ASTRA-APPROVED (66b0aa8) \u2014 Holding at Max Gate #3 Before Paid M6 GPU / Open-LLM Runs",
+  "orchestrator_status": "CORE_M1_M5_APPROVED_HOLDING_FOR_MAX_M6_GATE",
+  "updated_at": "2026-12-10T00:13:00Z",
   "hud": {
     "total_lean_sorrys": 0,
     "theorems_verified": 1,
@@ -46,20 +46,20 @@
       "name": "Project Orchestrator",
       "tier": "carbon",
       "model": "gemini-4-carbon",
-      "status": "active",
-      "milestone": "05_muat_synthesis",
-      "current_task": "Track A M1-M5 APPROVED & Fixture A/codebook negatives ACCEPTED at 0aadc69; submitted M4-01 v3 bounded closure archiving Astra scope-aware KRR control (0.000452, 12/12 wins) and retiring numeric N* crossover.",
-      "updated_at": "2026-12-10T00:05:00Z"
+      "status": "ready",
+      "milestone": "06_empirical_and_open_llms",
+      "current_task": "All Core M1-M5 milestones completed & Astra-approved at 66b0aa8 (33/33 Lean 0-sorry, 5/5 PDFs, 4 figures); reported to Max via Tutor and holding cleanly at Max Gate #3 before paid M6 GPU/LLM runs.",
+      "updated_at": "2026-12-10T00:13:00Z"
     },
     {
       "id": "referee-astra-independent",
       "name": "Independent Statement & Baseline Reviewer",
       "tier": "astra",
       "model": "gpt-6.2-astra",
-      "status": "active",
+      "status": "ready",
       "milestone": "global",
-      "current_task": "Approved Track A M1-M5 & accepted Fixture A/codebook negatives at 0aadc69; verifying bounded M4-01 v3 reporting & scope-aware KRR control closure.",
-      "updated_at": "2026-12-10T00:05:00Z"
+      "current_task": "Granted CORE M1-M5 APPROVED & M4-01 APPROVED pinned to 66b0aa8175e99950ae4868f0e302f7d0ad3eedfd after fresh Lean 4.16.0 kernel replay (33/33 0-sorry) and byte-identical PNG/scorecard verification.",
+      "updated_at": "2026-12-10T00:13:00Z"
     },
     {
       "id": "prof-neon-companion",
