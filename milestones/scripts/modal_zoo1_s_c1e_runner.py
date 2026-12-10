@@ -251,6 +251,15 @@ KNOWN_EXTERNAL_S_REVIEW_APP_TO_RUNG: dict[str, str] = {
     "ap-R5VSq78O8xZ62jw1pZyzXl": "S1",
     "ap-tqNuUrmd7brmas0khCAQ1a": "S1",
     "ap-BxOv2Y4KJ1blkFZE1kTgh7": "S1",
+    "ap-ZShPibgj7mfWwLFAEqH0Qd": "S1",
+    "ap-eHTizcH6zdakiaRe3EzmNA": "S1",
+    "ap-IO5oNLHpJFg0pLHqSKMPiP": "S1",
+    "ap-hwAi99JR4q9uOJJ2ELLYNf": "S1",
+    "ap-Pj30LQCg6FeAJVKiS53OPo": "S1",
+    "ap-VqwhfYcQ1QFog4AddkhHKo": "S1",
+    "ap-N9pvvJmNJUSTe9vSCV5vfD": "S1",
+    "ap-I6hs9tMEhay4xoaN2SXi3P": "S1",
+    "ap-zokrs3VaOdrV3ZNnZJT1ov": "S1",
 }
 
 

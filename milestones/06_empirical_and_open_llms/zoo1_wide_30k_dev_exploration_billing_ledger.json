@@ -1,0 +1,80 @@
+{
+  "container_overhead_sec": 30.0,
+  "entries": [
+    {
+      "app_id": "ap-8O6vlYafR6m3WssplZBNPV",
+      "entry_id": "wide_30k_dev_exploration_l4_57c1a39a0a",
+      "error_summary": "AssertionError()",
+      "failed_unix": 1796917830.53,
+      "metered_upper_usd": 0.297083,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.297083,
+      "stage": "wide_30k_dev_exploration_l4",
+      "started_unix": 1796917506.073,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 900
+    },
+    {
+      "app_id": "ap-hlglcSjy2exVeLQGkV39OR",
+      "entry_id": "wide_30k_dev_exploration_l4_844b96bdac",
+      "error_summary": "KeyError('P_audit_reserve_seqs')",
+      "failed_unix": 1796918268.092,
+      "metered_upper_usd": 0.297083,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.297083,
+      "stage": "wide_30k_dev_exploration_l4",
+      "started_unix": 1796917893.393,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 900
+    },
+    {
+      "app_id": "ap-NaPmRGPm3ENzHqteA7oJTO",
+      "entry_id": "wide_30k_dev_exploration_l4_2c5fbae4fa",
+      "error_summary": "TypeError(\"'NoneType' object is not subscriptable\")",
+      "failed_unix": 1796918878.547,
+      "metered_upper_usd": 0.297083,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.297083,
+      "stage": "wide_30k_dev_exploration_l4",
+      "started_unix": 1796918335.752,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 900
+    },
+    {
+      "app_id": "ap-FN8ZwMYl2YLeFqw8TpbrsI",
+      "entry_id": "wide_30k_dev_exploration_l4_8562b9c3db",
+      "error_summary": "KeyError('ci95')",
+      "failed_unix": 1796919561.086,
+      "metered_upper_usd": 0.277917,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.277917,
+      "stage": "wide_30k_dev_exploration_l4",
+      "started_unix": 1796918993.873,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 840
+    },
+    {
+      "app_id": "ap-dkINC03ZSySAOPN5X1b03O",
+      "completed_unix": 1796920347.894,
+      "entry_id": "wide_30k_dev_exploration_l4_839e6cfbc3",
+      "metered_upper_usd": 0.231674,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.297083,
+      "stage": "wide_30k_dev_exploration_l4",
+      "started_unix": 1796919652.65,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 900,
+      "worker_elapsed_secs": [
+        695.2398
+      ]
+    }
+  ],
+  "hard_combined_c1e_plus_s_cap_usd": 18.0,
+  "hard_dev_exploration_cycle_cap_usd": 3.0,
+  "schema_version": "muat_zoo1_wide_30k_dev_exploration_billing_ledger_v1"
+}

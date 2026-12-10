@@ -5,9 +5,9 @@
   "reviewed_contract": "../MODEL_ZOOS.md",
   "paper_title": "Empirical Validation Across the Model-Zoo Ladder: Label-Free Circuit Discovery, Surgical Native Behavioral Editing, and Open-Weight Observatory",
   "status": "in_progress",
-  "progress_pct": 88,
-  "lean_file": "../../lean_extensions/MuatExtensions/FrameworkWave3Proofs.lean",
-  "paper_file": "ZOO1_C1E_REPORT.md",
+  "progress_pct": 90,
+  "lean_file": "../../lean_extensions/MuatExtensions/FrameworkWave4Proofs.lean",
+  "paper_file": "ZOO1_WIDE_30K_ABLATION_REPORT.md",
   "sorry_count": 0,
   "axioms_used": ["propext", "Classical.choice", "Quot.sound"],
   "postulates_used": ["Tests behavioral geometry, label-free discovery, and surgical decoding across Zoo-0 → Zoo-3 against SAEs, RepEng, I/O-only, and direct tuning"],
@@ -32,7 +32,8 @@
     {"item": "C1-R (~30K zero-overlap independent-block replication) APPROVED & CLOSED by Astra at ef6c897 (receipt 2ce6b4d4..., $0.9823/$1.20; sampled512 0.065754 corner MAE / UCB 0.085147 > 0.060, 24/32 qualifying sibling pairs across 12/16 blocks, group size 48 -> S1 NOT EARNED & retired under OBS-017; exact_logit_pooled 0.027342 & direct_192_lora 0.019840 meet all 4 absolute bounds & both sibling decisions; ZOO1_C1R_REPORT.md)", "done": true},
     {"item": "Wave-3 4-Prop FrameworkWave3Spec.lean + 4/4 0-sorry FrameworkWave3Proofs.lean APPROVED by Astra at 8d1b3a11 (55/55 total 0-sorry Lean 4.16.0 declarations!) + C1-E (~30K zero-overlap continuous-interaction exact-probability local-checkpoint Regime E study) APPROVED by Astra at 0be48dae (receipt 7b7f900f..., $1.6549/$2.50, 8/8 primary gates PASS, S1 EARNED with exact_prob_pooled_blend_head_regime_e & FINE_WITHIN_WING_AND_CROSS_WING_EARNED under exact-probability/paired-cal access; poly2->LoRA lower point corner MAE 0.027596 vs 0.032703 TIE at 0.015 / NI UCB 0.010495; blend vs poly2 head INCONCLUSIVE at 0.010; multilayer blend TIE 2.7e-5; ZOO1_C1E_REPORT.md)", "done": true},
     {"item": "M6-02B S1 (~34K) runner/scorer patch APPROVED at ad87648ae (646 pytest, tsc, scoped ruff exit 0) + 26-model cold sentinel EXECUTED & HELD AT PRE-DEV SCREENS (receipt 7e84b6c8..., 7/30=23.33%<85% teacher QC & $2.0554 projected remaining > $2.30 S1 sub-cap; zero-retraining forensics ap-UHZhUwXZKPoGKdc85ssLyZ / Astra ap-R5VSq78O8xZ62jw1pZyzXl measured out-of-family ordinary-fact drop 97.84%->49.30% TF & 100.0%->87.87% GRU + v=0 near-tie while parity Ask & D_sib 99.1%/97.2% generalized; S1 native editor unevaluated; OBS-020)", "done": true},
-    {"item": "[ACTIVE: WIDE ~30K DEV PARADIGM & INCUBATION EXPLORATION; S1 REMAINING COHORT HELD] Execute 4-part ~30K train_cal -> dev_val exploration on cached volumes ($2.3385/$18.00 spent, $15.6615 remaining, 0 sealed looks); any prospective S1-R teacher/compute redesign requires a fresh frozen preregistration & cold pilot before S1..S6 (<= 9.97M) scaling", "done": false},
+    {"item": "Wave-4 5-Prop FrameworkWave4Spec.lean (eaf9c739...) + 5/5 0-sorry FrameworkWave4Proofs.lean (45c90d2e...) APPROVED by Astra at 405cfc13797a22f8e62a5c7f29862947d492edf1 (60/60 total 0-sorry Lean 4.16.0 declarations across 33 Core + 27 extensions; linear F_3 label assumption in #5 & binary TV u/2 unseen-mass bound in #4; 646 pytest, tsc, scoped Ruff exit 0 in ap-zokrs3VaOdrV3ZNnZJT1ov) + 6-part wide ~30K dev exploration (Suites W1-W6, ap-dkINC03ZSySAOPN5X1b03O, 0 vault mounts) + SCALING_LAW_MEASUREMENT_CONTRACT.md + ZOO1_WIDE_30K_ABLATION_REPORT.md COMPLETED (OBS-021..OBS-023; 16.26x matched-packet latency speedup 16.28ms vs 264.72ms Arm-6 LoRA; $4.6593/$18.00 combined runner ledger)", "done": true},
+    {"item": "[HELD AT S1 COLD SENTINEL OBS-020/OBS-023; 0 SEALED LOOKS] Stage SHA-preserving rollup milestone PR into main after verification (never squash/rebase); any prospective S1-R teacher/compute redesign requires a fresh frozen preregistration & cold pilot before S1..S6 (<= 9.97M) scaling", "done": false},
     {"item": "[HELD AT $0] Zoo-2 (100M-1B Open LLMs SmolLM2/Qwen2.5), Zoo-3 (Multi-Family HF), H0-H5 Horizons, and Public Releases", "done": false}
   ]
 }
