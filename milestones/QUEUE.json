@@ -369,7 +369,7 @@
       "depends_on": ["M6-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "S1 (~34K) cold sentinel (ad87648ae, receipt 7e84b6c8...) halted cleanly at both pre-dev screens (7/30=23.33%<85% teacher QC due to disjoint payload-family fact overfitting + v=0 near-tie, and $2.0554 projected remaining rung cost > $2.30 S1 sub-cap; OBS-020 HOLD REMAINING COHORT, 0 sealed looks, S1 native editor unevaluated, C1-E 0be48dae 8/8 PASS untouched). Execute 4-part wide ~30K dev-only paradigm & incubation exploration reusing cached C1-E (180/180), M6-02A (744), and S1 pilot (30-slot) volumes ($15.6615 remaining under $18.00 shared cap); any revised S1-R teacher/compute recipe requires a separate frozen prospective preregistration and pilot.",
+      "next_command": "S1 (~34K) cold sentinel (ad87648ae, receipt 7e84b6c8...) halted cleanly at both pre-dev screens (7/30=23.33%<85% teacher QC with a large out-of-family ordinary-fact drop across disjoint payload families + v=0 near-tie, and $2.0554 projected remaining rung cost > $2.30 S1 sub-cap; OBS-020 HOLD REMAINING COHORT, 0 sealed looks, S1 native editor unevaluated, C1-E 0be48dae 8/8 PASS untouched). Coordinate additive Wave-4 Lean bare spec + execute 4-part wide ~30K dev-only paradigm & incubation exploration reusing cached C1-E (180/180), M6-02A (744), and S1 pilot (30-slot) volumes ($15.6615 remaining under $18.00 shared cap); any revised S1-R teacher/compute recipe requires a separate frozen prospective preregistration and pilot.",
       "artifacts": [
         "milestones/ROADMAP.md",
         "milestones/MODEL_ZOOS.md",

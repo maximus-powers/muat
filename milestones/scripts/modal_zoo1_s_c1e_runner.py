@@ -249,6 +249,8 @@ KNOWN_EXTERNAL_S_REVIEW_APP_TO_RUNG: dict[str, str] = {
     "ap-xIBxMRgluVsEHRJnEJeaNJ": "S1",
     "ap-uVB1N8GPRdFWW7PC1pEWJz": "S1",
     "ap-R5VSq78O8xZ62jw1pZyzXl": "S1",
+    "ap-tqNuUrmd7brmas0khCAQ1a": "S1",
+    "ap-BxOv2Y4KJ1blkFZE1kTgh7": "S1",
 }
 
 

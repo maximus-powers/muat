@@ -1,0 +1,16 @@
+{
+  "comment_free_verified": true,
+  "elapsed_sec": 125.211,
+  "hydrated_lean_image_object_id": "im-f06ac3gWrgtTxAl6uHSqUF",
+  "lean_4_16_0_wave4_bare_spec_ok": true,
+  "prior_8_extension_files_byte_identical": true,
+  "wave4_proofs_present": false,
+  "wave4_prop_declarations_checked": [
+    "Muat.Extensions.HierarchicalTwoLevelPolicyTotalVariationDecompositionStmt",
+    "Muat.Extensions.SiblingRetentionDenominatorInversionAndCollapseCounterexampleStmt",
+    "Muat.Extensions.ArgmaxMarginStabilityAndLowMarginPopulationFlipBoundStmt",
+    "Muat.Extensions.KeyedPanelRecoveryUnkeyedAmbiguityAndUnseenMassMinimaxStmt",
+    "Muat.Extensions.F3LinearFeatureSpanIdentifiabilityDualityStmt"
+  ],
+  "wave4_spec_sha256": "eaf9c739ce64f47dfa9c555f7f589f9961232c3f3b8e5f6d6a287ad62bbe63fb"
+}
