@@ -1,0 +1,89 @@
+{
+  "schema_version": "frozen_dev_configs_v1",
+  "frozen_at": "2026-12-10T03:02:00Z",
+  "zero_sealed_access_during_dev": {
+    "sealed_volume_mounted": false,
+    "p_audit_sealed_accessed": false,
+    "sealed_split_looks": 0
+  },
+  "immutable_digests": {
+    "approved_manifest_commit_sha": "c79854a0d0dc543db680ea7bad46b4e701e3e31e",
+    "approved_manifest_sha256": "25ee314f3bf2a05eb9b4ca59baa9008211fb9047e2f406a98a434d4acb7a0681",
+    "escrow_candidate_reserve_sha256": "3aedcd90ce2b4040c6dca0a16b13913367d321cea0a160cd8c8a31f65e672b34",
+    "astra_private_escrow_commitment_sha256": "4c53243b9ea0816c62b9f83a6d4a2188b513ead4d01f598e48611c63f51a2acc",
+    "sealed_checkpoints_aggregate_sha256": "806cf041095c901a6e02cc9687dd878421203265b1109f3a0cb4d5b228738238",
+    "frozen_bundle_volume_path": "muat-zoo1-dev:/vol/zoo1_dev/frozen_zoo1_methods_v1.pt",
+    "frozen_bundle_sha256": "a2c79dbb3a4ccde7d5857b264b121b081f5ec25b40118a4caa010e122ec5eda5"
+  },
+  "probe_signature_representation": {
+    "bank": "P_enc (192 unlabeled sequences = 64/prefix, globally shuffled)",
+    "dim": 3072,
+    "formula": "concat(softmax(logits), (logits - mean(logits, axis=-1)) / max(1.0, std(logits - mean(logits, axis=-1))))",
+    "exposed_metadata": "none (zero recipe, prefix, architecture, nuisance, or seed tags)"
+  },
+  "frozen_encoders_and_native_compilers": {
+    "m13_factorized_encoder": {
+      "module": "FactorizedBehavioralEncoder",
+      "architecture": "3072 -> Linear(256)+LN+GELU -> Linear(128)+GELU -> 3xLinear(8)+tanh (d_z=24)",
+      "train_split": "M-13 train_cal ONLY (96 checkpoints across TinyMLP, TinyGRU, TinyTransformer)",
+      "optimizer": "AdamW(lr=2e-3, weight_decay=1e-4, steps=900)",
+      "seed": 202612
+    },
+    "m2_unsupervised_encoder": {
+      "module": "UnsupervisedBehavioralEncoder",
+      "architecture": "3072 -> Linear(256)+LN+GELU -> Linear(64)+GELU -> Linear(6)+sigmoid (d_z=6)",
+      "train_split": "M-2 train_cal ONLY (128 checkpoints across TinyMLP, TinyTransformer)",
+      "labels_exposed": "ZERO (unlabeled P_null cancellation + unlabeled extreme-ray init + Delta-P dictionary reconstruction + behavioral agreement pull/push + closed-parallelogram consistency)",
+      "optimizer": "AdamW(lr=2.5e-3, weight_decay=1e-4, steps=1400)",
+      "seed": 202642
+    },
+    "native_hypernetwork_decoders": {
+      "module": "LowRankHyperDecoder (identical capacity, loss, batching, and steps across MUAT, Raw-Prob, and PCA-6 falsifiers)",
+      "rank": 32,
+      "hidden_dim": 192,
+      "train_split": "train_cal + X_cal_pool (16,384 unlabeled sequences) + unlabeled simplex-valid virtual parallelograms ONLY (zero oracle rules, zero dev_val/sealed_test)",
+      "batch_composition": "6 real train_cal teachers + 6 unlabeled virtual parallelograms x 512 X_cal_pool sequences per step",
+      "optimizer": "AdamW(lr=3e-3 -> 1e-4 cosine, weight_decay=1e-4, grad_clip=2.0, steps=2200)",
+      "standalone_emission": "Saves raw float32 state_dict to disk and reloads into bare build_arch(arch_id) with strict=True and zero runtime hooks/routers"
+    }
+  },
+  "frozen_comparators_and_baselines": {
+    "gauge_automorphism_verification": {
+      "float64_max_abs_logit_diff_lt": 1e-12,
+      "float32_max_abs_softmax_diff_lt": 1e-6,
+      "float32_max_rel_logit_diff_lt": 1e-5,
+      "fallback": "identity permutation if tolerance violated"
+    },
+    "probe_to_weight_gaussian_krr": {
+      "grid_sigma_mult": [0.5, 1.0, 2.0],
+      "grid_ridge_lambda": [0.0001, 0.01, 0.1],
+      "selection_split": "dev_val episodes[:8] on D_eval_dev ONLY (persisted inside frozen_zoo1_methods_v1.pt::krr_models)"
+    },
+    "repeng_non_native_runtime_hook": {
+      "grid_alpha": [0.5, 1.0, 2.0],
+      "selection_split": "dev_val episodes[:8] on D_eval_dev ONLY (persisted inside frozen_zoo1_methods_v1.pt::repeng_best_alpha)",
+      "category": "separate_non_native_runtime_hook"
+    },
+    "exp1_supervised_ft_arms": {
+      "packets": ["P_ft_96", "P_ft_512"],
+      "internal_split": "80% train / 20% early-stop stratified per prefix",
+      "arms": ["frozen_backbone_readout (lr in {3e-3, 1e-2}, 80 epochs)", "target_only_adamw_ft (lr=2e-3->1e-4, 80 epochs)", "replay_protected_adamw_ft (lr=2e-3->1e-4, 80 epochs)"]
+    },
+    "exp2a_posthoc_discovery_probes": {
+      "fitted_on": "M-2 dev_val ONLY (56 checkpoints; persisted inside frozen_zoo1_methods_v1.pt::exp2a_frozen_probes)",
+      "confirmatory_application": "100% frozen linear weights + frozen 1-to-1 Hungarian coordinate permutation applied to M-2 sealed_test (78 checkpoints) with zero refitting"
+    },
+    "exp3_blackbox_kd_ladder": {
+      "equal_query_192_kd": "156 train + 36 early-stop inside P_enc (strictly 192 source queries), lr in {1e-3, 3e-3}, 90 epochs, 0.5*KL(T=1)+0.5*CE (both Scratch and 156-query Calibrated Nearest-Target-Checkpoint Warm-Start)",
+      "higher_query_ladder": "512 (435/77, 80 ep), 2048 (1741/307, 75 ep), 8192 (6963/1229, 70 ep), lr=3e-3->1e-4 cosine"
+    }
+  },
+  "metered_modal_billing_before_sealed_audit": {
+    "generation_502_models_plus_escrow_checks_usd": 1.213805,
+    "generation_subcap_usd": 3.0,
+    "dev_training_and_dev_val_eval_usd": 1.125418,
+    "cumulative_zoo1_phase1_usd": 2.339223,
+    "total_phase1_cap_usd": 12.0,
+    "remaining_budget_headroom_usd": 9.660777
+  }
+}

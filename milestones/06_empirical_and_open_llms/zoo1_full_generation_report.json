@@ -1,0 +1,160 @@
+{
+  "ok": true,
+  "approved_manifest_commit_sha": "c79854a0d0dc543db680ea7bad46b4e701e3e31e",
+  "approved_manifest_sha256": "25ee314f3bf2a05eb9b4ca59baa9008211fb9047e2f406a98a434d4acb7a0681",
+  "escrow_candidate_reserve_sha256": "3aedcd90ce2b4040c6dca0a16b13913367d321cea0a160cd8c8a31f65e672b34",
+  "astra_private_escrow_commitment_sha256": "4c53243b9ea0816c62b9f83a6d4a2188b513ead4d01f598e48611c63f51a2acc",
+  "total_subjects_generated": 502,
+  "combined_502_qualification_by_arch": {
+    "tiny_mlp": {
+      "total_slots": 211,
+      "first_attempt_qualified": 211,
+      "first_attempt_rate": 1.0,
+      "final_qualified": 211,
+      "total_backup_retries": 0
+    },
+    "tiny_gru": {
+      "total_slots": 80,
+      "first_attempt_qualified": 74,
+      "first_attempt_rate": 0.925,
+      "final_qualified": 80,
+      "total_backup_retries": 8
+    },
+    "tiny_transformer": {
+      "total_slots": 211,
+      "first_attempt_qualified": 211,
+      "first_attempt_rate": 1.0,
+      "final_qualified": 211,
+      "total_backup_retries": 0
+    }
+  },
+  "dev_val_116_wave": {
+    "slots": 116,
+    "qualification_by_arch": {
+      "tiny_mlp": {
+        "slots": 48,
+        "first_attempt_qualified": 48,
+        "first_attempt_rate": 1.0,
+        "final_qualified": 48,
+        "backup_retries_used": 0
+      },
+      "tiny_gru": {
+        "slots": 20,
+        "first_attempt_qualified": 19,
+        "first_attempt_rate": 0.95,
+        "final_qualified": 20,
+        "backup_retries_used": 2
+      },
+      "tiny_transformer": {
+        "slots": 48,
+        "first_attempt_qualified": 48,
+        "first_attempt_rate": 1.0,
+        "final_qualified": 48,
+        "backup_retries_used": 0
+      }
+    },
+    "sum_l4_worker_elapsed_sec": 735.246,
+    "coord_elapsed_sec": 146.512
+  },
+  "sealed_test_162_wave_airgapped": {
+    "slots": 162,
+    "qualification_by_arch": {
+      "tiny_mlp": {
+        "slots": 67,
+        "first_attempt_qualified": 67,
+        "first_attempt_rate": 1.0,
+        "final_qualified": 67,
+        "backup_retries_used": 0
+      },
+      "tiny_gru": {
+        "slots": 28,
+        "first_attempt_qualified": 25,
+        "first_attempt_rate": 0.89286,
+        "final_qualified": 28,
+        "backup_retries_used": 4
+      },
+      "tiny_transformer": {
+        "slots": 67,
+        "first_attempt_qualified": 67,
+        "first_attempt_rate": 1.0,
+        "final_qualified": 67,
+        "backup_retries_used": 0
+      }
+    },
+    "sealed_checkpoints_aggregate_sha256": "806cf041095c901a6e02cc9687dd878421203265b1109f3a0cb4d5b228738238",
+    "sum_l4_worker_elapsed_sec": 932.111,
+    "coord_elapsed_sec": 172.745
+  },
+  "budget_guard_audit_log": [
+    {
+      "stage": "dev_val_primary_116",
+      "n_subjects": 116,
+      "live_provider_zoo1_usd": 0.061862,
+      "effective_committed_usd": 0.061862,
+      "in_flight_reservation_usd": 0.546,
+      "projected_ceiling_usd": 0.607862,
+      "hard_subcap_usd": 3.0,
+      "approved": true
+    },
+    {
+      "stage": "dev_val_backup_k1",
+      "n_subjects": 1,
+      "live_provider_zoo1_usd": 0.061862,
+      "effective_committed_usd": 0.322344,
+      "in_flight_reservation_usd": 0.0453,
+      "projected_ceiling_usd": 0.367644,
+      "hard_subcap_usd": 3.0,
+      "approved": true
+    },
+    {
+      "stage": "dev_val_backup_k2",
+      "n_subjects": 1,
+      "live_provider_zoo1_usd": 0.061862,
+      "effective_committed_usd": 0.324827,
+      "in_flight_reservation_usd": 0.0453,
+      "projected_ceiling_usd": 0.370127,
+      "hard_subcap_usd": 3.0,
+      "approved": true
+    },
+    {
+      "stage": "sealed_test_primary_162_plus_retry_reserve",
+      "n_subjects": 162,
+      "live_provider_zoo1_usd": 0.061862,
+      "effective_committed_usd": 0.327331,
+      "in_flight_reservation_usd": 0.7116,
+      "projected_ceiling_usd": 1.038931,
+      "hard_subcap_usd": 3.0,
+      "approved": true
+    },
+    {
+      "stage": "sealed_test_backup_k1",
+      "n_subjects": 3,
+      "live_provider_zoo1_usd": 0.061862,
+      "effective_committed_usd": 0.65483,
+      "in_flight_reservation_usd": 0.0758,
+      "projected_ceiling_usd": 0.73063,
+      "hard_subcap_usd": 3.0,
+      "approved": true
+    },
+    {
+      "stage": "sealed_test_backup_k2",
+      "n_subjects": 1,
+      "live_provider_zoo1_usd": 0.061862,
+      "effective_committed_usd": 0.660924,
+      "in_flight_reservation_usd": 0.0453,
+      "projected_ceiling_usd": 0.706224,
+      "hard_subcap_usd": 3.0,
+      "approved": true
+    }
+  ],
+  "metered_cost": {
+    "provider_zoo1_billed_00_00_utc_only_usd": 0.061862,
+    "provider_zoo1_billed_before_278_wave_full_today_usd": 0.522202,
+    "provider_zoo1_278_wave_app_ap_JTgySsxLfQfy4gmPtreMJG_usd": 0.691603,
+    "this_278_wave_conservative_worker_estimate_usd": 0.6011,
+    "exact_provider_zoo1_total_502_generation_usd": 1.213805,
+    "hard_generation_subcap_usd": 3.0,
+    "within_subcap": true,
+    "remaining_m6_phase1_reserve_usd": 10.786195
+  }
+}

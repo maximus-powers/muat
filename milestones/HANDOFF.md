@@ -3,7 +3,7 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and generation-stamped on `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-10T01:28:00Z`
+- **Updated:** `2026-12-10T03:02:00Z`
 - **Active Branch:** `feat/muat-latent-adam-proof`
 - **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`**)
 - **Frozen Spec Cone & Astra `S0-04` Lock (`spec_lock.json` v2.0.0 — `APPROVED`, Untouched):**
@@ -11,8 +11,8 @@
   - `transitive_cone_sha256`: `a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96`
   - `checker_source_sha256`: `90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb`
 - **Astra Approved Core `M1–M5` SHA (`astra_core_approved_sha`):** `66b0aa8175e99950ae4868f0e302f7d0ad3eedfd` (**`CORE M1-M5 APPROVED · M4-01 APPROVED`**)
-- **Phase:** **`M6-01` (`Zoo-1` Phase 1: Experiments #1–#3) — `224/224` `train_cal` Wave GENERATED (`TinyMLP` `100%`, `TinyGRU` `93.75%->100%`, `TinyTransformer` `100%`; `$0.46 / $3.00` Spent) & v4 Balanced/Escrow Manifest Locked (`25ee314f...`, `12,288`-Row Escrow Reserve `3aedcd90...`) — Awaiting Astra Private `P_audit_sealed` Commitment & Remaining `278`-Slot Approval** (`Zoo-1` Phase 2 #4–#5, `Zoo-2`/`Zoo-3` LLMs, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
-- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 **`$0.46 / $12.00` cap** (`$0.4566 / $3.00` generation sub-cap incl. `$0.01` Astra CPU allowance)
+- **Phase:** **`M6-01` (`Zoo-1` Phase 1: Experiments #1–#3) — ALL `502 / 502` `Zoo-1` Models GENERATED (`$1.2138 / $3.00` Exact Provider Billing; Air-Gapped `162` `sealed_test` Digest `806cf041...`), Frozen Method Bundle (`a2c79dbb...`) & Full `dev_val` Evaluation COMPLETED (`0` Sealed Looks) — Awaiting Astra Method-Freeze Approval & `P_audit_sealed` (`4c53243b...`) One-Shot Audit Handoff** (`Zoo-1` Phase 2 #4–#5, `Zoo-2`/`Zoo-3` LLMs, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
+- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 **`$2.3392 / $12.00` cap** (`$1.2138 / $3.00` exact provider billing for all `502` models + `$1.1254` dev training/eval; `$9.6608` headroom remaining)
 - **Sealed Split Looks:** `0`
 - **Communication Route:** Max authorized `Zoo-1` Phase 1 (`Exp #1–#3`, `≤$12.00` Modal cap) via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) immediately following Astra's combined Core `M1–M5` approval (`66b0aa8175e99950ae4868f0e302f7d0ad3eedfd`).
 
@@ -27,9 +27,9 @@
   - **`M4-01` Codebook Falsifier (`Residual Retention Verified, Single-Stage Compounding Retired`):** Both residual forms preserve Stage-0 primitives within `< 2e-7` across 4 real scored checks (`7.31e-8` Living vs `1.78e-7` Equal-Info Residual Static at `148` real scored Stage-1 calls, vs `0.25625` unconstrained joint static), while Living (`0.05774`, `628` calls) loses on fresh depth-3 tasks to Equal-Info Residual Static (`0.05256`, `628` calls) and Direct Hierarchical 2-Layer Scratch Search (`0.04256`, `624` calls); single-stage compounding is retired.
 
 ## 3. Immediate Next Queue (`M6` Phase 1 Authorized `≤ $12.00`)
-1. **Astra Preregistration Check (`M6-01`):** Review `milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md` with Astra (`bb08651c-9bb8-418f-ad60-2cb7aafe4153`) before training any `Zoo-1` checkpoints.
-2. **Generate SGD-Trained `Zoo-1` Phase 1 Population (`train_cal/`, `dev_val/`, physical air-gapped `sealed_test/`)** across `TinyMLP`, `TinyGRU`, `TinyTransformer` on Modal + private HF (`maximuspowers/muat-zoo-1-phase1-v1`).
-3. **Execute `Exp #1` (Surgical Editing), `Exp #2` (Unsupervised Discovery & Model Arithmetic), and `Exp #3` (Cross-Architecture Translation)** on `dev_val/`, freeze all encoders/decoders, run one-time `sealed_test/` audit with Astra, and report back to Max via Tutor (`M6-02` Phase 2 #4–#5, `M6-03` LLMs, `H0–H5`, and public releases strictly held at `$0`).
+1. **[DONE] `502 / 502` `Zoo-1` Phase 1 Population Generated (`$1.2138 / $3.00` Sub-Cap):** `224` `train_cal` + `116` `dev_val` on `muat-zoo1-dev`; `162` `sealed_test` physically air-gapped on `muat-zoo1-sealed-audit` (`sealed_checkpoints_aggregate_sha256 = 806cf041095c901a6e02cc9687dd878421203265b1109f3a0cb4d5b228738238`; combined primary qualification `TinyMLP` `211/211=100%`, `TinyTransformer` `211/211=100%`, `TinyGRU` `74/80=92.5% -> 80/80=100%`).
+2. **[DONE] `Exp #1–#3` Dev Training, Method Freeze (`a2c79dbb...`), & `dev_val` Evaluation (`0` Sealed Looks):** Frozen bundle persisted at `muat-zoo1-dev:/vol/zoo1_dev/frozen_zoo1_methods_v1.pt` (`a2c79dbb3a4ccde7d5857b264b121b081f5ec25b40118a4caa010e122ec5eda5`); `zoo1_dev_results.json` & `frozen_dev_configs.json` committed (`#1` `100%` changed-case / `0.0%` flip on `dev_withheld_triple`, `+73.2 pp` over Gauge-Aligned KRR, `TIE` with functional response-prototype/contrast->native decoder; `#2A` `100%` balanced discovery / `50.0%` nuisance -> `CONFIRMED`; `#2B` `99.90%` joint arithmetic, `+75.3 pp` over Git-Re-Basin, `+9.73 pp` [`INCONCLUSIVE` on `n=8` dev] vs Raw-Prob->Native Decoder, `TIE` with `PCA-6`; `#3` `99.98%` cross-arch translation across all 6 pairs, `+77.1 pp` over Scratch `192-KD`, `+21.2 pp` over Calibrated Warm-Start `192-KD`, `+27.1 pp` over `42x`-query `8,192-KD`, `CLASS_LEVEL_TRANSLATION_ONLY` on twins).
+3. **[ACTIVE] Astra Method-Freeze Sign-Off -> One-Shot `sealed_test` Audit (`P_audit_sealed` `4c53243b...`) + Publication Figures (`fig5..fig7`) -> Deliver to Max via Tutor** (`M6-02` Phase 2 #4–#5, `M6-03` LLMs, `H0–H5`, and public releases strictly held at `$0`).
 
 ## 4. One-Line Cold-Start Resume Prompt (For Switching Accounts)
 ```text
