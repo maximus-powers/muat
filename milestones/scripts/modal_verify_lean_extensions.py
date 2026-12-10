@@ -27,6 +27,12 @@ EXT_DIR = REPO_ROOT / "lean_extensions"
 EXPECTED_CORE_EXT_SPEC_SHA256 = (
     "3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2"
 )
+EXPECTED_ADDON_SPEC_SHA256 = (
+    "88a7b9da9d9cda7102b318178657ed5620dbc780d433d622d3913dbd67bd51d7"
+)
+EXPECTED_WAVE2_SPEC_SHA256 = (
+    "e88693b0304c53065afa258075007a6ab83452dbaaa3b18957d055dc06d7d38c"
+)
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 EXPECTED_BINDINGS: list[tuple[str, str, str]] = [
@@ -74,6 +80,51 @@ EXPECTED_BINDINGS: list[tuple[str, str, str]] = [
         "Muat.Extensions.OneForwardQuerySingletonCollisionStmt",
         "Muat.Extensions.one_forward_query_singleton_collision",
         "addon_ext_9",
+    ),
+    (
+        "Muat.Extensions.MixedCubicAdaptiveStressAndConditioningStmt",
+        "Muat.Extensions.mixed_cubic_adaptive_stress_and_conditioning",
+        "wave2_ext_10",
+    ),
+    (
+        "Muat.Extensions.SelectiveAbstentionTotalVariationBoundStmt",
+        "Muat.Extensions.selective_abstention_total_variation_bound",
+        "wave2_ext_11",
+    ),
+    (
+        "Muat.Extensions.TwoProbeArbitraryVsOneProbeUnitSingletonInversionStmt",
+        "Muat.Extensions.two_probe_arbitrary_vs_one_probe_unit_singleton_inversion",
+        "wave2_ext_12",
+    ),
+    (
+        "Muat.Extensions.ShrinkagePoolingAndConditionalSimplexRescalingStmt",
+        "Muat.Extensions.shrinkage_pooling_and_conditional_simplex_rescaling",
+        "wave2_ext_13",
+    ),
+    (
+        "Muat.Extensions.SourceAnchoredDeltaVsSignatureSynthesisFiberStmt",
+        "Muat.Extensions.source_anchored_delta_vs_signature_synthesis_fiber",
+        "wave2_ext_14",
+    ),
+    (
+        "Muat.Extensions.CenteredLogRatioIdentityAndTailAmplificationStmt",
+        "Muat.Extensions.centered_log_ratio_identity_and_tail_amplification",
+        "wave2_ext_15",
+    ),
+    (
+        "Muat.Extensions.BalancedReLUGaugeInvarianceVsRawWeightFragilityStmt",
+        "Muat.Extensions.balanced_relu_gauge_invariance_vs_raw_weight_fragility",
+        "wave2_ext_16",
+    ),
+    (
+        "Muat.Extensions.PassiveCleanGramIsometricHydraBlindnessStmt",
+        "Muat.Extensions.passive_clean_gram_isometric_hydra_blindness",
+        "wave2_ext_17",
+    ),
+    (
+        "Muat.Extensions.ExpectedMulticlassBrierDecompositionStmt",
+        "Muat.Extensions.expected_multiclass_brier_decomposition",
+        "wave2_ext_18",
     ),
 ]
 
@@ -156,6 +207,8 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
     proofs_p = Path("/src/lean_extensions/MuatExtensions/Proofs.lean")
     addon_spec_p = Path("/src/lean_extensions/MuatExtensions/AddonSpec.lean")
     addon_proofs_p = Path("/src/lean_extensions/MuatExtensions/AddonProofs.lean")
+    w2_spec_p = Path("/src/lean_extensions/MuatExtensions/FrameworkWave2Spec.lean")
+    w2_proofs_p = Path("/src/lean_extensions/MuatExtensions/FrameworkWave2Proofs.lean")
 
     raw_spec = spec_p.read_bytes()
     spec_sha256 = hashlib.sha256(raw_spec).hexdigest()
@@ -168,8 +221,24 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
 
     raw_addon_spec = addon_spec_p.read_bytes()
     addon_spec_sha256 = hashlib.sha256(raw_addon_spec).hexdigest()
+    if addon_spec_sha256 != EXPECTED_ADDON_SPEC_SHA256:
+        raise RuntimeError(
+            f"AddonSpec.lean SHA-256 {addon_spec_sha256} != Astra-approved "
+            f"{EXPECTED_ADDON_SPEC_SHA256}!"
+        )
     stmts_addon = _audit_bare_spec_text(
         raw_addon_spec.decode("utf-8"), "AddonSpec.lean"
+    )
+
+    raw_w2_spec = w2_spec_p.read_bytes()
+    w2_spec_sha256 = hashlib.sha256(raw_w2_spec).hexdigest()
+    if w2_spec_sha256 != EXPECTED_WAVE2_SPEC_SHA256:
+        raise RuntimeError(
+            f"FrameworkWave2Spec.lean SHA-256 {w2_spec_sha256} != bare-pinned "
+            f"{EXPECTED_WAVE2_SPEC_SHA256}!"
+        )
+    stmts_w2 = _audit_bare_spec_text(
+        raw_w2_spec.decode("utf-8"), "FrameworkWave2Spec.lean"
     )
 
     raw_proofs = proofs_p.read_bytes()
@@ -179,6 +248,10 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
     raw_addon_proofs = addon_proofs_p.read_bytes()
     addon_proofs_sha256 = hashlib.sha256(raw_addon_proofs).hexdigest()
     _audit_proof_text(raw_addon_proofs.decode("utf-8"), "AddonProofs.lean")
+
+    raw_w2_proofs = w2_proofs_p.read_bytes()
+    w2_proofs_sha256 = hashlib.sha256(raw_w2_proofs).hexdigest()
+    _audit_proof_text(raw_w2_proofs.decode("utf-8"), "FrameworkWave2Proofs.lean")
 
     ws = Path("/opt/muat_lean_base")
     lean_ver = subprocess.run(
@@ -207,6 +280,16 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
             "AddonProofs.lean",
             mod_out_dir / "AddonProofs.lean",
             mod_out_dir / "AddonProofs.olean",
+        ),
+        (
+            "FrameworkWave2Spec.lean",
+            mod_out_dir / "FrameworkWave2Spec.lean",
+            mod_out_dir / "FrameworkWave2Spec.olean",
+        ),
+        (
+            "FrameworkWave2Proofs.lean",
+            mod_out_dir / "FrameworkWave2Proofs.lean",
+            mod_out_dir / "FrameworkWave2Proofs.olean",
         ),
     ]
 
@@ -240,6 +323,8 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
         "import MuatExtensions.Proofs",
         "import MuatExtensions.AddonSpec",
         "import MuatExtensions.AddonProofs",
+        "import MuatExtensions.FrameworkWave2Spec",
+        "import MuatExtensions.FrameworkWave2Proofs",
         "",
     ]
     for stmt_name, thm_name, alias in EXPECTED_BINDINGS:
@@ -309,10 +394,14 @@ def verify_extension_spec_and_proofs() -> dict[str, Any]:
         "spec_bytes": len(raw_spec),
         "addon_spec_sha256": addon_spec_sha256,
         "addon_spec_bytes": len(raw_addon_spec),
+        "wave2_spec_sha256": w2_spec_sha256,
+        "wave2_spec_bytes": len(raw_w2_spec),
         "proofs_sha256": proofs_sha256,
         "addon_proofs_sha256": addon_proofs_sha256,
+        "wave2_proofs_sha256": w2_proofs_sha256,
         "declarations": stmts_core,
         "addon_declarations": stmts_addon,
+        "wave2_declarations": stmts_w2,
         "declaration_count": len(stmts_core),
         "total_verified_theorems": len(EXPECTED_BINDINGS),
         "sorry_count": 0,

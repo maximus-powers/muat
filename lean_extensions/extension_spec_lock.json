@@ -9,7 +9,22 @@
   "addon_spec_bytes": 2413,
   "addon_spec_sha256": "88a7b9da9d9cda7102b318178657ed5620dbc780d433d622d3913dbd67bd51d7",
   "axiom_audit": {
+    "Muat.Extensions.balanced_relu_gauge_invariance_vs_raw_weight_fragility": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.centered_log_ratio_identity_and_tail_amplification": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "Muat.Extensions.disjoint_prompt_block_affine_rank": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.expected_multiclass_brier_decomposition": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -29,7 +44,17 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "Muat.Extensions.mixed_cubic_adaptive_stress_and_conditioning": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "Muat.Extensions.one_forward_query_singleton_collision": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.passive_clean_gram_isometric_hydra_blindness": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -39,12 +64,32 @@
       "Classical.choice",
       "Quot.sound"
     ],
+    "Muat.Extensions.selective_abstention_total_variation_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.shrinkage_pooling_and_conditional_simplex_rescaling": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "Muat.Extensions.singleton_energy_and_diag_skip_rank": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
+    "Muat.Extensions.source_anchored_delta_vs_signature_synthesis_fiber": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
     "Muat.Extensions.tied_orbit_equivariant_selector_all_or_none": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Muat.Extensions.two_probe_arbitrary_vs_one_probe_unit_singleton_inversion": [
       "propext",
       "Classical.choice",
       "Quot.sound"
@@ -63,7 +108,7 @@
     "RareMotifSamplingAndAbstentionStmt",
     "GramRightIsometryAndRescalingScopeStmt"
   ],
-  "kernel_audit_output": "'core_ext_1' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_2' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_4' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_5' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_6' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_7' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_8' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_9' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "kernel_audit_output": "'core_ext_1' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_2' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_3' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_4' depends on axioms: [propext, Classical.choice, Quot.sound]\n'core_ext_5' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_6' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_7' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_8' depends on axioms: [propext, Classical.choice, Quot.sound]\n'addon_ext_9' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_10' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_11' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_12' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_13' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_14' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_15' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_16' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_17' depends on axioms: [propext, Classical.choice, Quot.sound]\n'wave2_ext_18' depends on axioms: [propext, Classical.choice, Quot.sound]",
   "lean_version": "Lean (version 4.16.0, x86_64-unknown-linux-gnu, commit 128a1e6b0a82, Release)",
   "ok": true,
   "proofs_sha256": "6448b52665394ef89022beb02445d4d8e61de84215a2bf0791d569eb5cc46674",
@@ -71,13 +116,29 @@
   "spec_bytes": 7927,
   "spec_sha256": "3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2",
   "step_timings_sec": {
-    "AddonProofs.lean": 7.355,
-    "AddonSpec.lean": 3.695,
-    "KernelAudit.lean": 5.084,
-    "Proofs.lean": 15.906,
-    "Spec.lean": 9.545
+    "AddonProofs.lean": 6.491,
+    "AddonSpec.lean": 3.222,
+    "FrameworkWave2Proofs.lean": 22.481,
+    "FrameworkWave2Spec.lean": 4.483,
+    "KernelAudit.lean": 7.992,
+    "Proofs.lean": 14.901,
+    "Spec.lean": 16.515
   },
-  "total_verified_theorems": 9,
-  "typecheck_elapsed_sec": 41.587,
-  "verifier_script_sha256": "d6e55e0a51454fced04d4baba25ffa53794cb1f0437ef48cc5edeb58e1e51e94"
+  "total_verified_theorems": 18,
+  "typecheck_elapsed_sec": 76.084,
+  "verifier_script_sha256": "ddee38ce7e157796cdd3b803322487e8ddcd3b1adf26d95082db4ca1139de4ca",
+  "wave2_declarations": [
+    "MixedCubicAdaptiveStressAndConditioningStmt",
+    "SelectiveAbstentionTotalVariationBoundStmt",
+    "TwoProbeArbitraryVsOneProbeUnitSingletonInversionStmt",
+    "ShrinkagePoolingAndConditionalSimplexRescalingStmt",
+    "SourceAnchoredDeltaVsSignatureSynthesisFiberStmt",
+    "CenteredLogRatioIdentityAndTailAmplificationStmt",
+    "BalancedReLUGaugeInvarianceVsRawWeightFragilityStmt",
+    "PassiveCleanGramIsometricHydraBlindnessStmt",
+    "ExpectedMulticlassBrierDecompositionStmt"
+  ],
+  "wave2_proofs_sha256": "93b6a7f13ffc5fa4742ac394a694ac17a81a9354a0d8f3757c8228d2f11fcf4a",
+  "wave2_spec_bytes": 12880,
+  "wave2_spec_sha256": "e88693b0304c53065afa258075007a6ab83452dbaaa3b18957d055dc06d7d38c"
 }

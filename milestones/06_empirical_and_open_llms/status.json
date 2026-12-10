@@ -28,7 +28,7 @@
     {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + S0-05/S0-06 Zoo-0 3-diagnostic reproduction", "done": true},
     {"item": "Zoo-1 Phase 1 CLOSED & APPROVED by Astra at 709319a9 (receipt 3ac13df7..., 117/117 gate decisions, 56/56 paired margins, 14/14 scope checks, $4.59302134 / $12.00 billed; ZOO1_PHASE1_REPORT.md + fig5..fig7)", "done": true},
     {"item": "9/9 0-sorry Lean 4.16.0 Wave-1 MuatExtensions APPROVED at f1815c96 + M6-02A (~30K C1-C5) one-look confirmatory receipt VERIFIED by Astra at d900528 (receipt bd65eed4..., 0/666 disagreements, $4.5505/$9.20; ZOO1_C_SUITE_REPORT.md + fig8..fig9)", "done": true},
-    {"item": "Wave-2 9-Prop FrameworkWave2Spec.lean (#2 delta bare spec e88693b0...) -> 51/51 total 0-sorry theorems + C1-R (~30K independent-block pooled conditional-simplex replication, manifest 09b13599..., <=$1.20)", "done": false},
+    {"item": "Wave-2 9-Prop FrameworkWave2Spec.lean (APPROVED e88693b0...) + 9/9 0-sorry FrameworkWave2Proofs.lean (51/51 total 0-sorry Lean 4.16.0 theorems) + repaired zero-overlap C1-R pre-open manifest (702d87bc..., <=$1.20)", "done": false},
     {"item": "M6-02B Progressive Scaling Ladder (30K -> 100K -> 300K [width/depth + 2nd arch] -> 1M -> 3M -> 10M hard overnight ceiling, Astra-audited per rung)", "done": false},
     {"item": "[HELD AT $0] Zoo-2 (100M-1B Open LLMs SmolLM2/Qwen2.5), Zoo-3 (Multi-Family HF), H0-H5 Horizons, and Public Releases", "done": false}
   ]
