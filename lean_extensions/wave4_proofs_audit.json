@@ -1,0 +1,146 @@
+{
+  "axioms_by_theorem": {
+    "addon_ext_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "addon_ext_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "addon_ext_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "addon_ext_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "elapsed_sec": 128.589,
+  "hydrated_lean_image_object_id": "im-f06ac3gWrgtTxAl6uHSqUF",
+  "lean_4_16_0_all_27_extension_theorems_verified": true,
+  "prior_files_byte_identical": true,
+  "total_repo_verified_declarations": 60,
+  "wave4_proofs_sha256": "45c90d2ece2ac861770d1e17093c4ed21c633628784bc37e1562e062180ab54d",
+  "wave4_spec_sha256": "eaf9c739ce64f47dfa9c555f7f589f9961232c3f3b8e5f6d6a287ad62bbe63fb"
+}
