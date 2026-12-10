@@ -4,8 +4,8 @@
   "short_title": "Model-Zoo Ladder (Zoo-0..3) & Open-Model Observatory",
   "reviewed_contract": "../MODEL_ZOOS.md",
   "paper_title": "Empirical Validation Across the Model-Zoo Ladder: Label-Free Circuit Discovery, Surgical Native Behavioral Editing, and Open-Weight Observatory",
-  "status": "gated_on_pure_math",
-  "progress_pct": 10,
+  "status": "in_progress",
+  "progress_pct": 25,
   "lean_file": null,
   "paper_file": null,
   "sorry_count": 0,
@@ -25,9 +25,10 @@
   "independent_reviewer": "referee-astra-independent",
   "checklist": [
     {"item": "Prior-baseline repository regression suite (646 pytest + 165-file checksum manifest recorded at 9e7ad67/85c4c2a; re-verify in Sprint 0 CI)", "done": true},
-    {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + S0-05/S0-06 Zoo-0 3-diagnostic reproduction", "done": false},
-    {"item": "Zoo-1 (Algorithmic Tiny Transformers + Clock/Pizza & Hydra/Brittle Twins + Control): blind axis discovery & zero-collateral native editing vs SAEs, RepEng, and direct tuning", "done": false},
-    {"item": "Zoo-2 (SmolLM2 / Qwen2.5 Controlled Full-Weight & Adapter Edits + Double-Blind Mystery-Axis Test Zoo-2B): blind quirk localization, surgical native decoding & Latent Adam optimization", "done": false},
-    {"item": "Zoo-3 (Sealed Multi-Family Public HF Checkpoints) + Public Behavioral Observatory & muat verify CLI (human approval gate before any public release)", "done": false}
+    {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + S0-05/S0-06 Zoo-0 3-diagnostic reproduction", "done": true},
+    {"item": "Zoo-1 Phase 1 (Authorized <=$12 cap — Exp #1 Surgical Multi-Behavior Editing, Exp #2 Unsupervised Discovery & Model Arithmetic, Exp #3 Cross-Architecture Translation MLP<->GRU<->Transformer)", "done": false},
+    {"item": "[HELD] Zoo-1 Phase 2 (Exp #4 Mechanistic Twins + Exp #5 Small-Scale Vision/Control Cross-Modality — held until Phase 1 #1-#3 lands & is audited)", "done": false},
+    {"item": "[HELD] Zoo-2 (SmolLM2 / Qwen2.5 Open LLMs + Double-Blind Mystery-Axis Test Zoo-2B) — held at $0 spend until Max reviews Zoo-1", "done": false},
+    {"item": "[HELD] Zoo-3 (Sealed Multi-Family Public HF Checkpoints) + Public Behavioral Observatory (human approval gate before any public release)", "done": false}
   ]
 }

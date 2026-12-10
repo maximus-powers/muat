@@ -3,7 +3,7 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and generation-stamped on `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-10T00:13:00Z`
+- **Updated:** `2026-12-10T00:20:00Z`
 - **Active Branch:** `feat/muat-latent-adam-proof`
 - **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`**)
 - **Frozen Spec Cone & Astra `S0-04` Lock (`spec_lock.json` v2.0.0 — `APPROVED`, Untouched):**
@@ -11,10 +11,10 @@
   - `transitive_cone_sha256`: `a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96`
   - `checker_source_sha256`: `90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb`
 - **Astra Approved Core `M1–M5` SHA (`astra_core_approved_sha`):** `66b0aa8175e99950ae4868f0e302f7d0ad3eedfd` (**`CORE M1-M5 APPROVED · M4-01 APPROVED`**)
-- **Phase:** **ALL CORE MILESTONES `M1-01` THROUGH `M5-01` COMPLETED & INDEPENDENTLY APPROVED BY ASTRA** — **Holding Cleanly at Max Gate #3 (`M6-01` Paid GPU / Open-LLM Progression, `H0–H5` Horizons, and Public Release Require Max's Explicit Authorization)**
-- **Cumulative Metered Modal Spend (Active Cycle):** `~$0.58` / `$3.00` dev discovery cap (`$0.00` sealed `M6` spend)
-- **Sealed Split Looks:** `0` (`zoo_volume_mounted = false`)
-- **Communication Route:** Reporting verified Core `M1–M5` summary + 4 tweet-ready `.png` figures to Max via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) and pausing cleanly before `M6-01`.
+- **Phase:** **`M6-01` (`Zoo-1` Phase 1: Experiments #1–#3) AUTHORIZED BY MAX (`≤ $12.00` Modal Cap) — Reviewing Preregistration `ZOO1_PHASE1_PREREG.md` with Astra Before Generating SGD Specialist Zoo** (`Zoo-1` Phase 2 #4–#5, `Zoo-2`/`Zoo-3` LLMs, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
+- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 `$0.00 / $12.00` cap
+- **Sealed Split Looks:** `0`
+- **Communication Route:** Max authorized `Zoo-1` Phase 1 (`Exp #1–#3`, `≤$12.00` Modal cap) via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) immediately following Astra's combined Core `M1–M5` approval (`66b0aa8175e99950ae4868f0e302f7d0ad3eedfd`).
 
 ## 2. Core Milestones (`M1`–`M5`) Verified & Astra-Approved Deliverables
 - **`33 / 33` Machine-Verified Lean `v4.16.0` Declarations at `0 sorry` (`ci_verify.py` v2.0.0, Independently Replayed by Astra):**
@@ -26,8 +26,10 @@
   - **`M4-01` Fixture B (`0aadc69` / `66b0aa8` Block-Separable `64/64` Moving-Kink MLP — Constructive Structure-Aware Native Compilation Positive Control; `Latent-GN` & Numeric `N*` Crossover Retired):** Observable unit canonicalization + `P_val`-selected Gaussian KRR from `16`-probe editable-channel `P_opt` responses to aligned editable weights + copied source protected block achieves `0.000452` holdout-check RMSE (`0.000640` target, `7.84e-17` protected drift on `seed=88293741`), winning `12/12` tasks over blind-LAP `Latent-GN` (`0.01322`), SV-scaled `K=24` white-box subspace Adam (`0.03541`), aligned `80`-ckpt linear weight combination (`0.04316`), best `80`-ckpt frozen-L1 readout ridge (`0.06863`), `2,456`-forward SPSA (`0.29400`), and `600`-step right-censored `512p` white-box Adam (`11/12` censored, `0/12` taskwise target+protected matches, `0.02989` RMSE, unseen matched cost & numeric `N*` crossover `null`). *(Carry-forward note: the `12/12` assertion is a regression check for this archived draw; future families must log either outcome.)*
   - **`M4-01` Codebook Falsifier (`Residual Retention Verified, Single-Stage Compounding Retired`):** Both residual forms preserve Stage-0 primitives within `< 2e-7` across 4 real scored checks (`7.31e-8` Living vs `1.78e-7` Equal-Info Residual Static at `148` real scored Stage-1 calls, vs `0.25625` unconstrained joint static), while Living (`0.05774`, `628` calls) loses on fresh depth-3 tasks to Equal-Info Residual Static (`0.05256`, `628` calls) and Direct Hierarchical 2-Layer Scratch Search (`0.04256`, `624` calls); single-stage compounding is retired.
 
-## 3. Immediate Next Gate (Paused for Max)
-1. **Max Gate #3 (`M6-01` Paid GPU / Open-LLM Progression):** Await Max's review of Core `M1–M5` and explicit authorization before preregistering & launching `Zoo-1 → Zoo-2/2B → Zoo-3` GPU/LLM runs, activating any `H0–H5` Horizon track, or making any public release.
+## 3. Immediate Next Queue (`M6` Phase 1 Authorized `≤ $12.00`)
+1. **Astra Preregistration Check (`M6-01`):** Review `milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md` with Astra (`bb08651c-9bb8-418f-ad60-2cb7aafe4153`) before training any `Zoo-1` checkpoints.
+2. **Generate SGD-Trained `Zoo-1` Phase 1 Population (`train_cal/`, `dev_val/`, physical air-gapped `sealed_test/`)** across `TinyMLP`, `TinyGRU`, `TinyTransformer` on Modal + private HF (`maximuspowers/muat-zoo-1-phase1-v1`).
+3. **Execute `Exp #1` (Surgical Editing), `Exp #2` (Unsupervised Discovery & Model Arithmetic), and `Exp #3` (Cross-Architecture Translation)** on `dev_val/`, freeze all encoders/decoders, run one-time `sealed_test/` audit with Astra, and report back to Max via Tutor (`M6-02` Phase 2 #4–#5, `M6-03` LLMs, `H0–H5`, and public releases strictly held at `$0`).
 
 ## 4. One-Line Cold-Start Resume Prompt (For Switching Accounts)
 ```text

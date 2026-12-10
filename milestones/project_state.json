@@ -1,8 +1,8 @@
 {
   "project_name": "MUAT \u2014 Meta Universal Approximation Theorem",
-  "phase": "Core Milestones M1\u2013M5 COMPLETED & ASTRA-APPROVED (66b0aa8) \u2014 Holding at Max Gate #3 Before Paid M6 GPU / Open-LLM Runs",
-  "orchestrator_status": "CORE_M1_M5_APPROVED_HOLDING_FOR_MAX_M6_GATE",
-  "updated_at": "2026-12-10T00:13:00Z",
+  "phase": "Core M1\u2013M5 APPROVED (66b0aa8) \u00b7 M6 Phase 1 (Zoo-1 Exp #1\u2013#3, <=$12 Cap) Authorized & Preregistered",
+  "orchestrator_status": "M6_ZOO1_PHASE1_PREREG_IN_ASTRA_REVIEW",
+  "updated_at": "2026-12-10T00:20:00Z",
   "hud": {
     "total_lean_sorrys": 0,
     "theorems_verified": 1,
@@ -46,10 +46,10 @@
       "name": "Project Orchestrator",
       "tier": "carbon",
       "model": "gemini-4-carbon",
-      "status": "ready",
+      "status": "active",
       "milestone": "06_empirical_and_open_llms",
-      "current_task": "All Core M1-M5 milestones completed & Astra-approved at 66b0aa8 (33/33 Lean 0-sorry, 5/5 PDFs, 4 figures); reported to Max via Tutor and holding cleanly at Max Gate #3 before paid M6 GPU/LLM runs.",
-      "updated_at": "2026-12-10T00:13:00Z"
+      "current_task": "Max authorized M6 Phase 1 (Zoo-1 Exp #1-#3, <=$12 cap); drafted ZOO1_PHASE1_PREREG.md and consulting Astra on split/baseline parity before training SGD specialist zoo on Modal.",
+      "updated_at": "2026-12-10T00:20:00Z"
     },
     {
       "id": "referee-astra-independent",

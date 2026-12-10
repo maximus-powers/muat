@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T00:13:00Z",
+  "updated_at": "2026-12-10T00:20:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -9,6 +9,8 @@
   "astra_approved_sha": "33427e89878f98c41d575f16083385576da686a1",
   "astra_core_approved": true,
   "astra_core_approved_sha": "66b0aa8175e99950ae4868f0e302f7d0ad3eedfd",
+  "m6_zoo1_phase1_authorized": true,
+  "m6_zoo1_phase1_cap_usd": 12.0,
   "orchestrator": "carbon",
   "standing_independent_verifier": "astra",
   "rules": {
@@ -235,19 +237,52 @@
     {
       "task_id": "M6-01",
       "milestone": "06_empirical_and_open_llms",
-      "title": "Advance Zoo-1 -> Zoo-2 (HF + Double-Blind Zoo-2B) -> Zoo-3 (Multi-Family HF)",
+      "title": "Zoo-1 Phase 1 (Exp #1-#3): Surgical Multi-Behavior Editing, Unsupervised Discovery/Arithmetic & Cross-Arch Translation",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "in_progress",
       "depends_on": ["M5-01", "M4-01"],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
-      "next_command": "HOLD FOR MAX AUTHORIZATION GATE: Paid M6 GPU / Open-LLM progression (Zoo-1 -> Zoo-2/2B -> Zoo-3), Horizon H0-H5 activation, and any public release require separate authorization from Max",
+      "next_command": "Submit ZOO1_PHASE1_PREREG.md to Astra for pre-execution baseline & split parity check before training zoo_1_phase1_v1 on Modal (<=$12.00 cap)",
       "artifacts": [
+        "milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md",
         "milestones/MODEL_ZOOS.md",
         "milestones/06_empirical_and_open_llms/status.json"
       ],
-      "notes": "Carbon/Neon execute; Astra reviews preregistration, baseline parity, and promotion independently."
+      "notes": "Authorized by Max via Tutor (<=$12.00 total Modal cap). Strict lineage & compositional holdouts; physical air-gap on sealed_test/ until frozen audit with Astra."
+    },
+    {
+      "task_id": "M6-02",
+      "milestone": "06_empirical_and_open_llms",
+      "title": "Zoo-1 Phase 2 (Exp #4 Mechanistic Twins + Exp #5 Vision/Control Cross-Modality)",
+      "owner_role": "neon->carbon",
+      "independent_reviewer": "astra",
+      "status": "blocked",
+      "depends_on": ["M6-01"],
+      "attempts": 0,
+      "max_attempts": 2,
+      "next_command": "HELD BY MAX ($0 spend): Wait until Zoo-1 Phase 1 (#1-#3) lands and passes Astra audit",
+      "artifacts": [
+        "milestones/MODEL_ZOOS.md"
+      ],
+      "notes": "Explicitly held until Phase 1 (#1-#3) completes and is reviewed."
+    },
+    {
+      "task_id": "M6-03",
+      "milestone": "06_empirical_and_open_llms",
+      "title": "Zoo-2 (SmolLM2/Qwen2.5 Open LLMs + Zoo-2B) -> Zoo-3 (Multi-Family HF)",
+      "owner_role": "neon->carbon",
+      "independent_reviewer": "astra",
+      "status": "blocked",
+      "depends_on": ["M6-02"],
+      "attempts": 0,
+      "max_attempts": 2,
+      "next_command": "HELD BY MAX ($0 spend): Do NOT touch real LLMs, H0-H5 Horizons, or public releases until Max reviews Zoo-1",
+      "artifacts": [
+        "milestones/MODEL_ZOOS.md"
+      ],
+      "notes": "Strictly held at $0 spend per Max's directive."
     }
   ]
 }
