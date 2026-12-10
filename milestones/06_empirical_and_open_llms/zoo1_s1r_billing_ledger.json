@@ -360,9 +360,123 @@
       "worker_elapsed_secs": [
         2.836
       ]
+    },
+    {
+      "app_id": "ap-UpA9xlJPhQdA97iEcSMqjv",
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_inspect_and_cached_qc_cpu_1796939702706_68",
+      "error_summary": "v1.1_blk00_cached 30-slot aggregate SHA 0a36a88fc8831eee8fe86cba7fe34ab6e59b4b419481bb2a449bbebf6acd9d6e != pinned 3a5184f24a7e04b9e84f2011fba91d4579e2226d4f607ac39a4aa2d6b0c2e9dc!",
+      "failed_unix": 1796939725.221,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_inspect_and_cached_qc_cpu",
+      "started_unix": 1796939702.707,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "s1r",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "completed_unix": 1796939802.541,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_inspect_and_cached_qc_cpu_1796939780315_69",
+      "metered_upper_usd": 0.002218,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_inspect_and_cached_qc_cpu",
+      "started_unix": 1796939780.316,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        9.9185
+      ]
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "completed_unix": 1796940416.536,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_train_wave0_3xL4_1796939804690_70",
+      "metered_upper_usd": 0.38294,
+      "n_workers": 3,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.77625,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_train_wave0_3xL4",
+      "started_unix": 1796939804.69,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        273.1636,
+        543.921,
+        291.683
+      ]
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "completed_unix": 1796940960.868,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_cal_train_wave1_3xL4_1796940418380_71",
+      "metered_upper_usd": 0.450391,
+      "n_workers": 3,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.77625,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_cal_train_wave1_3xL4",
+      "started_unix": 1796940418.381,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        277.4043,
+        523.8171,
+        518.6988
+      ]
+    },
+    {
+      "app_id": "ap-jHtvrO984aShf23sOwiNIh",
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_val_20arm_native_editor_and_ablations_l4_1796940964824_72",
+      "error_summary": "setting an array element with a sequence. The requested array has an inhomogeneous shape after 1 dimensions. The detected shape was (3,) + inhomogeneous part.",
+      "failed_unix": 1796941080.423,
+      "metered_upper_usd": 0.20125,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.20125,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_val_20arm_native_editor_and_ablations_l4",
+      "started_unix": 1796940964.825,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "s1r",
+      "timeout_sec": 600
+    },
+    {
+      "app_id": "ap-gn4qRfFJmdd25fdQ8m1owJ",
+      "completed_unix": 1796941607.864,
+      "container_overhead_sec": 30.0,
+      "entry_id": "s1r_v1_2_dev_val_20arm_native_editor_and_ablations_l4_1796941458585_76",
+      "metered_upper_usd": 0.052511,
+      "n_workers": 1,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.20125,
+      "rung_id": "S1R",
+      "stage": "v1_2_dev_val_20arm_native_editor_and_ablations_l4",
+      "started_unix": 1796941458.586,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "s1r",
+      "timeout_sec": 600,
+      "worker_elapsed_secs": [
+        134.3808
+      ]
     }
   ],
-  "hard_combined_c1e_plus_s_cap_usd": 18.0,
-  "hard_s1r_subcap_usd": 2.5,
+  "hard_combined_c1e_plus_s_cap_usd": 50.0,
+  "hard_s1r_subcap_usd": 4.75,
   "schema_version": "muat_zoo1_s1r_billing_ledger_v1"
 }

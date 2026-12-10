@@ -81,7 +81,12 @@ def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-@app.function(cpu=4.0, memory=8192, timeout=900)
+LEAN_WAVE_VERIFY_CPU_TIMEOUT_SEC = 900
+LEAN_WAVE_VERIFY_CPU_RATE_USD_PER_HR = 0.40
+LEAN_WAVE_STUDY_SUBCAP_USD = 1.50
+
+
+@app.function(cpu=4.0, memory=8192, timeout=LEAN_WAVE_VERIFY_CPU_TIMEOUT_SEC)
 def verify_lean_wave_remote(wave: int, mode: str) -> dict[str, Any]:
     """Run deterministic Lean 4.16.0 bare-spec or proof verification for wave N."""
     if mode not in ("bare-spec", "proofs"):
@@ -267,7 +272,46 @@ def main(
     write_receipt: bool = True,
 ) -> None:
     """CLI entrypoint writing deterministic audit JSON under lean_extensions/."""
-    res = verify_lean_wave_remote.remote(wave=wave, mode=mode)
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from model_zoo.muat_lib.harness.billing_guard import (
+        SHARED_BILLING_REGISTRY_RELPATH,
+        BatchReservationSpec,
+        ProjectBillingGuard,
+    )
+
+    guard = ProjectBillingGuard(REPO_ROOT / SHARED_BILLING_REGISTRY_RELPATH)
+    _ = guard.sync_all_sources(REPO_ROOT)
+    eid = guard.reserve_batch(
+        BatchReservationSpec(
+            study_id="lean_waves",
+            stage=f"verify_wave{wave}_{mode}",
+            decorated_timeout_sec=LEAN_WAVE_VERIFY_CPU_TIMEOUT_SEC,
+            n_workers=1,
+            rate_usd_per_hr=LEAN_WAVE_VERIFY_CPU_RATE_USD_PER_HR,
+        ),
+        study_subcap_usd=LEAN_WAVE_STUDY_SUBCAP_USD,
+        actual_worker_timeout_sec=LEAN_WAVE_VERIFY_CPU_TIMEOUT_SEC,
+        app_id=str(getattr(app, "app_id", "") or ""),
+    )
+    try:
+        res = verify_lean_wave_remote.remote(wave=wave, mode=mode)
+        guard.finalize_batch(
+            eid,
+            succeeded=True,
+            worker_elapsed_secs=[float(res["elapsed_sec"])],
+            app_id=str(getattr(app, "app_id", "") or ""),
+        )
+    except Exception as exc:
+        guard.finalize_batch(
+            eid,
+            succeeded=False,
+            app_id=str(getattr(app, "app_id", "") or ""),
+            error_summary=str(exc),
+        )
+        raise
     res["hydrated_lean_image_object_id"] = str(image.object_id or "")
     if write_receipt and wave >= 5:
         suffix = "bare_spec_check.json" if mode == "bare-spec" else "proofs_audit.json"

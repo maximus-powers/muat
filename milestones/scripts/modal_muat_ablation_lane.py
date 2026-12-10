@@ -38,7 +38,12 @@ image = (
     .add_local_dir(
         str(REPO_ROOT / "model_zoo"),
         remote_path="/workspace/muat/model_zoo",
-        ignore=["**/__pycache__", "**/*.pyc", "**/runs/**"],
+        ignore=[
+            "**/__pycache__",
+            "**/*.pyc",
+            "**/runs/**",
+            "**/related_works/**/*.pdf",
+        ],
     )
     .add_local_dir(
         str(REPO_ROOT / "milestones"),
@@ -64,7 +69,12 @@ SCOPED_RUFF_TARGETS = [
 ]
 
 
-@app.function(cpu=4.0, memory=8192, timeout=420)
+ABLATION_CPU_TIMEOUT_SEC = 420
+ABLATION_CPU_RATE_USD_PER_HR = 0.40
+ABLATION_STUDY_SUBCAP_USD = 3.75
+
+
+@app.function(cpu=4.0, memory=8192, timeout=ABLATION_CPU_TIMEOUT_SEC)
 def run_ablation_and_regression_remote(
     suite: str = "smoke-all",
     run_full_pytest: bool = True,
@@ -221,7 +231,48 @@ def run_ablation_and_regression_remote(
 @app.local_entrypoint()
 def main(suite: str = "smoke-all", full_pytest: bool = True) -> None:
     """Run fast dev-only modular M1-M8 ablation & regression check on Modal CPU."""
-    res = run_ablation_and_regression_remote.remote(
-        suite=suite, run_full_pytest=full_pytest
+    import sys
+
+    if str(REPO_ROOT) not in sys.path:
+        sys.path.insert(0, str(REPO_ROOT))
+    from model_zoo.muat_lib.harness.billing_guard import (
+        SHARED_BILLING_REGISTRY_RELPATH,
+        BatchReservationSpec,
+        ProjectBillingGuard,
     )
+
+    guard = ProjectBillingGuard(REPO_ROOT / SHARED_BILLING_REGISTRY_RELPATH)
+    _ = guard.sync_all_sources(REPO_ROOT)
+    active_aid = str(getattr(app, "app_id", "") or "")
+    eid = guard.reserve_batch(
+        BatchReservationSpec(
+            study_id="ablation_lane",
+            stage=f"ablation_{suite}",
+            decorated_timeout_sec=ABLATION_CPU_TIMEOUT_SEC,
+            n_workers=1,
+            rate_usd_per_hr=ABLATION_CPU_RATE_USD_PER_HR,
+        ),
+        study_subcap_usd=ABLATION_STUDY_SUBCAP_USD,
+        actual_worker_timeout_sec=ABLATION_CPU_TIMEOUT_SEC,
+        app_id=active_aid,
+    )
+    try:
+        res = run_ablation_and_regression_remote.remote(
+            suite=suite, run_full_pytest=full_pytest
+        )
+        guard.finalize_batch(
+            eid,
+            succeeded=True,
+            worker_elapsed_secs=[float(res["elapsed_sec"])],
+            app_id=str(getattr(app, "app_id", "") or ""),
+        )
+    except Exception as exc:
+        guard.finalize_batch(
+            eid,
+            succeeded=False,
+            app_id=str(getattr(app, "app_id", "") or ""),
+            error_summary=str(exc),
+        )
+        raise
+    res["shared_billing_summary"] = guard.sync_all_sources(REPO_ROOT)
     print(json.dumps(res, indent=2, sort_keys=True))

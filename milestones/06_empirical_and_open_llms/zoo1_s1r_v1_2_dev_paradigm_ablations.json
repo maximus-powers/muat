@@ -1,0 +1,42 @@
+{
+  "architecture_spec_rung": "S1",
+  "bound_dev_cal_150slot_checkpoints_aggregate_sha256": "98653f90ac07e59833503aa50b68114052f1b1fccebcfd35d4ff66cf67eabc86",
+  "bound_dev_cal_training_receipt_sha256": "d6fbf2767f033e431956c9e71c0e178fc93778fffcf8f4c8a7dcd94ee5635e41",
+  "by_arch": {
+    "s1_gru_35k": {
+      "coord_inference_seen_penc_affine_prob_only_mse": 1.3e-05,
+      "coord_inference_seen_penc_keyed_deepsets_mse": 0.005145,
+      "coord_inference_seen_penc_keyed_set_transformer_mse": 0.002733,
+      "coord_inference_unseen_bank_keyed_deepsets_mse": 0.004448,
+      "coord_inference_unseen_bank_keyed_set_transformer_mse": 0.003256,
+      "cross_lineage_shared_block_diag_skip_r8_dev_corner_full_tv": 0.070397,
+      "global_basis_bare_24N_fp32_mib": 3.26,
+      "global_basis_r24_full_module_params_if_instantiated": 893008,
+      "hyperdecoder_fit_bank_disjoint_from_eval": "X_cal_fit_seqs (512 rows, 0 overlap with D_eval_dev_seqs)",
+      "shared_block_diag_skip_r8_fp32_mib": 0.7696,
+      "shared_block_diag_skip_r8_params": 201753,
+      "shared_block_ratio_to_subject_params": 5.6659,
+      "subject_unique_params": 35608
+    },
+    "s1_tf_34k": {
+      "coord_inference_seen_penc_affine_prob_only_mse": 7.5e-05,
+      "coord_inference_seen_penc_keyed_deepsets_mse": 0.004572,
+      "coord_inference_seen_penc_keyed_set_transformer_mse": 0.004368,
+      "coord_inference_unseen_bank_keyed_deepsets_mse": 0.004876,
+      "coord_inference_unseen_bank_keyed_set_transformer_mse": 0.004245,
+      "cross_lineage_shared_block_diag_skip_r8_dev_corner_full_tv": 0.333722,
+      "global_basis_bare_24N_fp32_mib": 3.1106,
+      "global_basis_r24_full_module_params_if_instantiated": 852208,
+      "hyperdecoder_fit_bank_disjoint_from_eval": "X_cal_fit_seqs (512 rows, 0 overlap with D_eval_dev_seqs)",
+      "shared_block_diag_skip_r8_fp32_mib": 0.892,
+      "shared_block_diag_skip_r8_params": 233841,
+      "shared_block_ratio_to_subject_params": 6.8825,
+      "subject_unique_params": 33976
+    }
+  },
+  "driver_sha256_verified": "56324c075fb9d3aa90320fc517f5478f84c00286855b70896735f528f6c307bf",
+  "rung_id": "S1R",
+  "schema_version": "muat_zoo1_s1r_v1_2_dev_paradigm_ablations_v1",
+  "scope": "DEV_VAL_UNSEEN_SUBJECTS_AND_DISJOINT_EVAL_PROMPTS_ZERO_SEALED_TOUCH",
+  "study_id": "S1R"
+}

@@ -34,13 +34,19 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-tnvX23nyozFcSBEZ0EgjXB": "s1r",
     "ap-mSA5ZM8syAaRcclNhNJ1rm": "s1r",
     "ap-siTihGqMVk7R8kh052lRvn": "s1r",
+    "ap-gf5QjyiH6SWMER6heYrZ1i": "s1r",
+    "ap-4DgOqxlLzwFmWNLSuqX1f8": "s1r",
     # Wave-5+ & prior Lean wave independent review apps (booked once per ID)
     "ap-231GNefmvoE9WyOIItBXR6": "lean_waves",
+    "ap-OSEvZTVznqmXxlOF4DSjOE": "lean_waves",
     "ap-5PxYC0vTZcs7ZHyyX1WFav": "lean_waves",
     "ap-qi3P0OoZK7U32hQkVSYlXV": "lean_waves",
     "ap-jEvn0bf8REEseSFePIYajq": "lean_waves",
     "ap-ElPqlZ76KjnHuddR8d7K6Z": "lean_waves",
     "ap-GyoAIuKVBs8oE4wpETlJGr": "lean_waves",
+    # Docs & related-works library builder apps (booked once per ID)
+    "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
+    "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",
     # Archived S1 & wide-30k external review apps
     "ap-6Smh09mJy1upMgXpfBB7bc": "s_prior",
     "ap-L9tZoPEhQ4J7MS14TTJqOC": "s_prior",
@@ -72,12 +78,47 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
 }
 
 
+SHARED_BILLING_REGISTRY_RELPATH = "milestones/shared_project_billing_registry.json"
+
+DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
+    "c1e": 2.50,
+    "s_prior": 4.50,
+    "s1r": 4.75,
+    "lean_waves": 1.50,
+    "ablation_lane": 3.75,
+    "docs_infra": 0.25,
+}
+
+APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
+    {
+        "amount_usd": 0.25,
+        "approved_at_commit": "6c78b8511e6a404ab9d51ad2b52b4ea0ef3aed17",
+        "authority": (
+            "Max $50.00 global cap + Astra co-signed $0.25 contingency transfer "
+            "(ap-gf5QjyiH6SWMER6heYrZ1i)"
+        ),
+        "from_study_id": "ablation_lane",
+        "from_subcap_after_usd": 3.75,
+        "from_subcap_before_usd": 4.00,
+        "to_study_id": "s1r",
+        "to_subcap_after_usd": 4.75,
+        "to_subcap_before_usd": 4.50,
+    }
+]
+
+
 def classify_project_modal_app(app_id: str, description: str) -> str | None:
     """Classify a Modal `app_id` + description across empirical, Lean, & ablation lanes."""
     aid = app_id.strip()
     if aid in KNOWN_EXTERNAL_APP_STUDY_MAP:
         return KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
     dl = description.strip().lower()
+    if (
+        "related-works" in dl
+        or "related_works" in dl
+        or "verify-docs-and-dashboard" in dl
+    ):
+        return "docs_infra"
     if "lean-wave" in dl or "lean_wave" in dl or "verify-lean" in dl or "verify_lean" in dl:
         return "lean_waves"
     if "ablation-lane" in dl or "ablation_lane" in dl or "prior-inc" in dl:
@@ -96,6 +137,7 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
         or "s1_" in dl
         or "wide-30k" in dl
         or "wide_30k" in dl
+        or "scaling-curve-review" in dl
     ):
         return "s_prior"
     if "c1e" in dl or "c1-e" in dl:
@@ -178,7 +220,8 @@ class ProjectBillingGuard:
                 "schema_version": "muat_shared_billing_registry_v2",
                 "global_project_cap_usd": self.global_project_cap_usd,
                 "historical_closed_spend_usd": self.historical_closed_spend_usd,
-                "study_subcaps_usd": {},
+                "study_subcaps_usd": dict(DEFAULT_STUDY_SUBCAPS_USD),
+                "allocation_transfers": list(APPROVED_ALLOCATION_TRANSFERS),
                 "provider_settled_apps": {},
                 "entries": [],
             }
@@ -313,6 +356,74 @@ class ProjectBillingGuard:
                 "study_id": fam,
             }
         return self.record_settled_provider_apps(agg)
+
+    def import_historical_study_ledgers(self, repo_root: Path) -> dict[str, Any]:
+        """Idempotently import all historical local study ledgers under exclusive lock."""
+        m6 = repo_root.resolve() / "milestones/06_empirical_and_open_llms"
+        sources: tuple[tuple[str, Path], ...] = (
+            ("c1e", m6 / "zoo1_c1e_billing_ledger.json"),
+            ("s_prior", m6 / "zoo1_s_c1e_billing_ledger.json"),
+            ("s_prior", m6 / "zoo1_wide_30k_dev_exploration_billing_ledger.json"),
+            ("s1r", m6 / "zoo1_s1r_billing_ledger.json"),
+        )
+        with self._exclusive_registry_lock():
+            data = self._load_registry_unlocked()
+            subcaps = data.setdefault("study_subcaps_usd", {})
+            for sid, cap_val in DEFAULT_STUDY_SUBCAPS_USD.items():
+                subcaps[sid] = float(cap_val)
+            data["allocation_transfers"] = list(APPROVED_ALLOCATION_TRANSFERS)
+
+            entries: list[dict[str, Any]] = data.setdefault("entries", [])
+            by_eid: dict[str, dict[str, Any]] = {
+                str(e["entry_id"]): e for e in entries if "entry_id" in e
+            }
+            for study_id, lpath in sources:
+                if not lpath.exists():
+                    continue
+                raw_doc = json.loads(lpath.read_text(encoding="utf-8"))
+                for raw_ent in raw_doc.get("entries", []):
+                    eid = str(raw_ent["entry_id"])
+                    norm_ent = {
+                        **raw_ent,
+                        "app_id": str(raw_ent.get("app_id") or "").strip(),
+                        "entry_id": eid,
+                        "study_id": study_id,
+                    }
+                    if eid in by_eid:
+                        by_eid[eid].update(norm_ent)
+                    else:
+                        entries.append(norm_ent)
+                        by_eid[eid] = norm_ent
+            self._save_registry_unlocked(data)
+            return data
+
+    def sync_all_sources(
+        self,
+        repo_root: Path,
+        period: str = "this week",
+    ) -> dict[str, Any]:
+        """Import historical local ledgers, sync Modal provider rows, & summarize."""
+        _ = self.import_historical_study_ledgers(repo_root)
+        data = self.sync_from_modal_billing_cli(period=period)
+        subcaps = data.get("study_subcaps_usd", DEFAULT_STUDY_SUBCAPS_USD)
+        by_study = {
+            sid: self.compute_effective_spend(data, study_id=sid)
+            for sid in sorted(subcaps.keys())
+        }
+        all_time_total = self.compute_effective_spend(data, study_id=None)
+        return {
+            "all_time_total_project_effective_usd": all_time_total,
+            "allocation_transfers": data.get("allocation_transfers", []),
+            "effective_by_study_usd": by_study,
+            "global_project_cap_usd": float(
+                data.get("global_project_cap_usd", self.global_project_cap_usd)
+            ),
+            "historical_closed_spend_usd": float(
+                data.get("historical_closed_spend_usd", self.historical_closed_spend_usd)
+            ),
+            "registry_path": str(self.registry_path),
+            "study_subcaps_usd": dict(subcaps),
+        }
 
     def reserve_batch(
         self,

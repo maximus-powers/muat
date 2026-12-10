@@ -31,8 +31,11 @@ REPO_ROOT = Path("/home/agent/projects/muat")
 
 HARD_PRE_COSIGN_S1R_SUBCAP_USD = 2.50
 POST_COSIGN_CONDITIONAL_S1R_SUBCAP_USD = 4.50
+UNLOCKED_S1R_SUBCAP_WITH_CONTINGENCY_USD = 4.75
 GLOBAL_TOTAL_PROJECT_CAP_USD = 50.00
 HISTORICAL_CLOSED_PRE_C1E_USD = 10.705772
+MIN_COHORT_V1_2_QUAL_RATE = 0.85
+MAX_CONCURRENT_V1_2_DEV_CAL_SHARDS = 3
 
 FULL_L4_CONTAINER_USD_PER_HR = 1.15
 CPU_HELPER_CONTAINER_USD_PER_HR = 0.20
@@ -41,12 +44,27 @@ CONTAINER_OVERHEAD_SEC = 30.0
 V1_2_BUILD_SMOKE_CPU_TIMEOUT_SEC = 240
 V1_2_SIDECAR_AUDIT_CPU_TIMEOUT_SEC = 240
 V1_2_SENTINEL_SHARD_L4_TIMEOUT_SEC = 780
+V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC = 240
+V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC = 780
+V1_2_DEV_EVAL_L4_TIMEOUT_SEC = 600
 
 PINNED_APPROVED_COLD_PILOT_DRIVER_SHA256 = (
     "58e40c473c71b6ec2360bdbb6a881090301ce004d2f812fcd2964b652fb2ce27"
 )
 PINNED_V1_2_SCORER_SHA256 = (
     "ba9612a4e5d10310bb2917d140485759108cb6d91d81084e424b4e1679c22a74"
+)
+PINNED_V1_2_SENTINEL_RECEIPT_SHA256 = (
+    "869ad95e9207b0c706b9faafa66c25b25da7116eac13bb59ebe5c156363f90a1"
+)
+PINNED_V1_2_SENTINEL_COMPANION_SHA256 = (
+    "ab7c53de268d25636622b91388a819fe54adc8d7491f1c039d973e8b46d1a547"
+)
+PINNED_V1_2_SENTINEL_30SLOT_AGGREGATE_SHA256 = (
+    "b8a775d56d1458936fd7cf0815b21d7724f21c476ba2671e73e4bda45ec00f95"
+)
+PINNED_V1_1_BLK00_30SLOT_AGGREGATE_SHA256 = (
+    "3a5184f24a7e04b9e84f2011fba91d4579e2226d4f607ac39a4aa2d6b0c2e9dc"
 )
 
 PINNED_V1_1_MANIFEST_BODY_SHA256 = (
@@ -110,7 +128,12 @@ image = (
     .add_local_dir(
         str(REPO_ROOT / "model_zoo"),
         remote_path="/repo/model_zoo",
-        ignore=["**/__pycache__", "**/*.pyc", "**/runs/**"],
+        ignore=[
+            "**/__pycache__",
+            "**/*.pyc",
+            "**/runs/**",
+            "**/related_works/**/*.pdf",
+        ],
     )
     .add_local_dir(
         str(REPO_ROOT / "milestones"),
@@ -195,11 +218,21 @@ def _verify_v1_2_driver_ast(driver_path: Path) -> dict[str, int]:
             "V1_2_SIDECAR_AUDIT_CPU_TIMEOUT_SEC"
         ),
         "train_s1r_v1_2_sentinel_block_l4": "V1_2_SENTINEL_SHARD_L4_TIMEOUT_SEC",
+        "inspect_and_v1_2_qc_cached_dev_cal_cpu": (
+            "V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC"
+        ),
+        "train_s1r_v1_2_dev_cal_block_l4": "V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC",
+        "evaluate_s1r_v1_2_dev_val_and_render_report_l4": (
+            "V1_2_DEV_EVAL_L4_TIMEOUT_SEC"
+        ),
     }
     const_vals = {
         "V1_2_BUILD_SMOKE_CPU_TIMEOUT_SEC": V1_2_BUILD_SMOKE_CPU_TIMEOUT_SEC,
         "V1_2_SIDECAR_AUDIT_CPU_TIMEOUT_SEC": V1_2_SIDECAR_AUDIT_CPU_TIMEOUT_SEC,
         "V1_2_SENTINEL_SHARD_L4_TIMEOUT_SEC": V1_2_SENTINEL_SHARD_L4_TIMEOUT_SEC,
+        "V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC": V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC,
+        "V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC": V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC,
+        "V1_2_DEV_EVAL_L4_TIMEOUT_SEC": V1_2_DEV_EVAL_L4_TIMEOUT_SEC,
     }
     found: dict[str, int] = {}
     for node in ast.walk(tree):
@@ -1514,10 +1547,1033 @@ def export_v1_2_sidecar_and_interior_audit_remote(
     }
 
 
+def _mirror_entry_into_s1r_study_ledger(
+    ledger_p: Path,
+    ent: dict[str, Any],
+    *,
+    s1r_subcap_usd: float = UNLOCKED_S1R_SUBCAP_WITH_CONTINGENCY_USD,
+) -> None:
+    """Keep study-level `zoo1_s1r_billing_ledger.json` synchronized with shared registry."""
+    if ledger_p.exists():
+        doc = json.loads(ledger_p.read_text(encoding="utf-8"))
+    else:
+        doc = {
+            "container_overhead_sec": CONTAINER_OVERHEAD_SEC,
+            "entries": [],
+            "schema_version": "muat_zoo1_s1r_billing_ledger_v1",
+        }
+    doc["hard_s1r_subcap_usd"] = float(s1r_subcap_usd)
+    doc["hard_combined_c1e_plus_s_cap_usd"] = GLOBAL_TOTAL_PROJECT_CAP_USD
+    entries: list[dict[str, Any]] = doc.setdefault("entries", [])
+    mirror_ent = {**ent, "rung_id": "S1R"}
+    replaced = False
+    for idx, existing in enumerate(entries):
+        if existing.get("entry_id") == ent["entry_id"]:
+            entries[idx] = mirror_ent
+            replaced = True
+            break
+    if not replaced:
+        entries.append(mirror_ent)
+    tmp_p = ledger_p.with_suffix(".json.tmp")
+    tmp_p.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp_p.replace(ledger_p)
+
+
+@app.function(
+    cpu=2.0,
+    memory=4096,
+    timeout=V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC,
+    volumes={"/dev_vol": s_c1e_dev_vol},
+)
+def inspect_and_v1_2_qc_cached_dev_cal_cpu(
+    selected_recipe: dict[str, Any],
+    stage_a_sha: str,
+) -> dict[str, Any]:
+    """Run Ruff, verify pinned 30-slot pilot & blk00 digests, and v1.2-QC cached dev/cal blocks."""
+    import sys
+
+    import torch
+    import torch.nn.functional as F
+
+    sys.path.insert(0, "/repo")
+    from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
+        C5_VOCAB_SIZE,
+        _build_arch_for_recipe,
+        build_s1r_manifest,
+        expected_s1r_subject_binding,
+        generate_s1r_family_pools,
+    )
+    from model_zoo.dataset_generation.zoo1_s_c1e_transport import s_c1e_target_probs
+    from model_zoo.muat_lib.s1r_v1_2_margin_qc import (
+        evaluate_sentinel_architecture_block_gate,
+        score_s1r_v1_2_margin_aware_teacher_probs,
+    )
+
+    t0 = time.perf_counter()
+    repo_r = Path("/repo")
+    ruff_proc = subprocess.run(
+        ["ruff", "check", *V1_2_SCOPED_RUFF_TARGETS],
+        cwd=repo_r,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ruff_proc.returncode != 0:
+        raise S1RV12GuardError(
+            f"Scoped Ruff failed:\n{ruff_proc.stdout}\n{ruff_proc.stderr}"
+        )
+
+    _ = _verify_v1_2_driver_ast(repo_r / "milestones/scripts/modal_zoo1_s1r_v1_2_driver.py")
+    _ = _verify_frozen_v1_1_pins(repo_r)
+    act_scorer_sha = _sha256_bytes(
+        (repo_r / "model_zoo/muat_lib/s1r_v1_2_margin_qc.py").read_bytes()
+    )
+    if act_scorer_sha != PINNED_V1_2_SCORER_SHA256:
+        raise S1RV12GuardError(
+            f"Scorer SHA {act_scorer_sha} != {PINNED_V1_2_SCORER_SHA256}"
+        )
+
+    s_c1e_dev_vol.reload()
+    ckpt_dir = Path("/dev_vol/s1r_checkpoints")
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    pools = generate_s1r_family_pools()
+    v1_1_man = build_s1r_manifest(pools=pools)
+    if v1_1_man["manifest_sha256"] != PINNED_V1_1_MANIFEST_BODY_SHA256:
+        raise S1RV12GuardError("Recomputed v1.1 manifest body SHA mismatch!")
+
+    pub_subs = [
+        s for s in v1_1_man["subjects"] if s["split"] in ("train_cal", "dev_val")
+    ]
+    pub_blks = sorted(
+        b["cluster_block_id"]
+        for b in v1_1_man["independent_blocks"]
+        if b["split"] in ("train_cal", "dev_val")
+    )
+    if len(pub_subs) != 150 or len(pub_blks) != 10:
+        raise S1RV12GuardError(
+            f"Expected 10 train_cal/dev_val blocks (150 slots), got {len(pub_blks)} ({len(pub_subs)})"
+        )
+
+    allowed_pt_names = {f"{s['subject_id']}.pt" for s in pub_subs}
+    existing_pt_names = {
+        p.name for p in ckpt_dir.glob("*.pt") if not p.name.startswith(".")
+    }
+    rogue_pts = sorted(existing_pt_names - allowed_pt_names)
+    if rogue_pts:
+        raise S1RV12GuardError(
+            f"Rogue/non-dev_cal checkpoint files found on dev_vol: {rogue_pts[:5]}"
+        )
+
+    def _verify_pinned_30slot_pilot_group(
+        group_name: str,
+        blk_ids: tuple[str, str],
+        expected_agg_sha: str,
+        *,
+        use_canonical_json: bool = False,
+    ) -> str:
+        g_subs = [s for s in pub_subs if s["cluster_block_id"] in blk_ids]
+        if len(g_subs) != 30:
+            raise S1RV12GuardError(f"{group_name} expected 30 slots, got {len(g_subs)}")
+        dmap: dict[str, str] = {}
+        for sp in g_subs:
+            sid = str(sp["subject_id"])
+            fp = ckpt_dir / f"{sid}.pt"
+            if not fp.exists():
+                raise S1RV12GuardError(f"Missing pinned {group_name} checkpoint: {sid}.pt")
+            dmap[sid] = _sha256_bytes(fp.read_bytes())
+        if use_canonical_json:
+            raw_agg = json.dumps(dmap, sort_keys=True, separators=(",", ":")).encode(
+                "ascii"
+            )
+        else:
+            raw_agg = "\n".join(f"{k}:{dmap[k]}" for k in sorted(dmap)).encode("utf-8")
+        agg = _sha256_bytes(raw_agg)
+        if agg != expected_agg_sha:
+            raise S1RV12GuardError(
+                f"{group_name} 30-slot aggregate SHA {agg} != pinned {expected_agg_sha}!"
+            )
+        return agg
+
+    v1_2_pilot_agg = _verify_pinned_30slot_pilot_group(
+        "v1.2_fresh_pilot",
+        V1_2_SENTINEL_BLOCK_IDS,
+        PINNED_V1_2_SENTINEL_30SLOT_AGGREGATE_SHA256,
+        use_canonical_json=False,
+    )
+    v1_1_blk00_agg = _verify_pinned_30slot_pilot_group(
+        "v1.1_blk00_cached",
+        ("S1R_dev_val_s1_gru_35k_blk00", "S1R_dev_val_s1_tf_34k_blk00"),
+        PINNED_V1_1_BLK00_30SLOT_AGGREGATE_SHA256,
+        use_canonical_json=True,
+    )
+
+    x_xqc_t = torch.from_numpy(pools["X_qc_seqs"]).long()
+    x_dev_t = torch.from_numpy(pools["D_eval_dev_seqs"]).long()
+
+    cached_complete_blocks: list[str] = []
+    remaining_blocks: list[str] = []
+    digests: dict[str, str] = {}
+    xqc_v1_2_by_id: dict[str, dict[str, Any]] = {}
+    dev_v1_2_by_id: dict[str, dict[str, Any]] = {}
+    distinct_rows: list[dict[str, Any]] = []
+    twin_rows: list[dict[str, Any]] = []
+    block_gates: dict[str, dict[str, Any]] = {}
+    repaired_twins_total = 0
+
+    for blk_id in pub_blks:
+        blk_subs = [s for s in pub_subs if s["cluster_block_id"] == blk_id]
+        by_bind: dict[str, list[dict[str, Any]]] = {}
+        for sp in blk_subs:
+            bk = expected_s1r_subject_binding(
+                sp, pools["pool_digests"], selected_recipe, stage_a_sha
+            )
+            by_bind.setdefault(bk, []).append(sp)
+        if len(by_bind) != 13 or len(blk_subs) != 15:
+            raise S1RV12GuardError(f"Block {blk_id} binding/slot count != 13/15!")
+
+        surviving_by_bind: dict[str, tuple[bytes, dict[str, Any]]] = {}
+        for bk, grp in by_bind.items():
+            for sp in grp:
+                fp = ckpt_dir / f"{sp['subject_id']}.pt"
+                if not fp.exists():
+                    continue
+                try:
+                    raw = fp.read_bytes()
+                    bl = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+                    if (
+                        isinstance(bl, dict)
+                        and bl.get("binding_key") == bk
+                        and bl.get("arch_id") == sp["arch_id"]
+                        and isinstance(bl.get("state_dict"), dict)
+                    ):
+                        m_chk = _build_arch_for_recipe(str(sp["arch_id"]), C5_VOCAB_SIZE)
+                        m_chk.load_state_dict(bl["state_dict"], strict=True)
+                        surviving_by_bind[bk] = (raw, bl)
+                        break
+                except (OSError, RuntimeError, ValueError, KeyError, EOFError):
+                    continue
+
+        if len(surviving_by_bind) < 13:
+            remaining_blocks.append(blk_id)
+            continue
+
+        cached_complete_blocks.append(blk_id)
+        blk_rep_ids: list[str] = []
+        blk_twins = 0
+        for bk, grp in sorted(by_bind.items(), key=lambda kv: kv[1][0]["subject_id"]):
+            rep = grp[0]
+            rep_id = str(rep["subject_id"])
+            blk_rep_ids.append(rep_id)
+            raw_bytes, bl = surviving_by_bind[bk]
+            d_hex = _sha256_bytes(raw_bytes)
+            for sp in grp:
+                sid = str(sp["subject_id"])
+                fp = ckpt_dir / f"{sid}.pt"
+                if not fp.exists() or fp.read_bytes() != raw_bytes:
+                    tmp_p = ckpt_dir / f".{sid}.{uuid.uuid4().hex[:8]}.pt.tmp"
+                    tmp_p.write_bytes(raw_bytes)
+                    os.replace(tmp_p, fp)
+                    repaired_twins_total += 1
+                digests[sid] = d_hex
+
+            u_val = float(rep["u"])
+            v_val = float(rep["v"])
+            w_str = float(rep["world_strength"])
+            eff_lam = 0.0 if (u_val * v_val == 0.0) else w_str
+            sib_id = int(rep["sib_id"])
+
+            mod = _build_arch_for_recipe(str(rep["arch_id"]), C5_VOCAB_SIZE)
+            mod.load_state_dict(bl["state_dict"], strict=True)
+            mod.eval()
+            with torch.no_grad():
+                q_xqc_np = F.softmax(mod(x_xqc_t).float(), dim=-1).numpy()
+                q_dev_np = F.softmax(mod(x_dev_t).float(), dim=-1).numpy()
+            p_xqc_np = s_c1e_target_probs(pools["X_qc_seqs"], u_val, v_val, eff_lam, sib_id)
+            p_dev_np = s_c1e_target_probs(
+                pools["D_eval_dev_seqs"], u_val, v_val, eff_lam, sib_id
+            )
+            v1_2_xqc = score_s1r_v1_2_margin_aware_teacher_probs(
+                pools["X_qc_seqs"], p_xqc_np, q_xqc_np
+            )
+            v1_2_dev = score_s1r_v1_2_margin_aware_teacher_probs(
+                pools["D_eval_dev_seqs"], p_dev_np, q_dev_np
+            )
+            for sp in grp:
+                sid = str(sp["subject_id"])
+                xqc_v1_2_by_id[sid] = v1_2_xqc
+                dev_v1_2_by_id[sid] = v1_2_dev
+
+            tr_exec = bl.get("training_execution", {})
+            qc_m = bl.get("qc_metrics", {})
+            distinct_rows.append(
+                {
+                    "arch_id": str(rep["arch_id"]),
+                    "binding_key": bk,
+                    "checkpoint_pt_sha256": d_hex,
+                    "cluster_block_id": blk_id,
+                    "covered_slot_subject_ids": [str(sp["subject_id"]) for sp in grp],
+                    "d_eval_dev_384_v1_2": v1_2_dev,
+                    "is_duplicated_boundary_source_pair": len(grp) == 2,
+                    "lineage_seed": int(rep["lineage_seed"]),
+                    "origin": (
+                        "cached_v1_2_pilot"
+                        if blk_id in V1_2_SENTINEL_BLOCK_IDS
+                        else "cached_pre_existing_dev_vol"
+                    ),
+                    "representative_subject_id": rep_id,
+                    "role": str(rep["role"]),
+                    "sib_id": sib_id,
+                    "split": str(rep["split"]),
+                    "train_wall_sec": float(tr_exec.get("train_wall_sec", 0.0)),
+                    "u": u_val,
+                    "v": v_val,
+                    "world_strength": w_str,
+                    "xqc_540_nuisance_x6_pm8": qc_m.get("nuisance_x6_plus_minus_8"),
+                    "xqc_540_v1_2": v1_2_xqc,
+                }
+            )
+            if len(grp) == 2:
+                s0, s1 = grp[0], grp[1]
+                eq_ok = digests[str(s0["subject_id"])] == digests[str(s1["subject_id"])]
+                if eq_ok:
+                    blk_twins += 1
+                twin_rows.append(
+                    {
+                        "arch_id": str(rep["arch_id"]),
+                        "byte_identical_verified": eq_ok,
+                        "cluster_block_id": blk_id,
+                        "high_or_second_slot_id": str(s1["subject_id"]),
+                        "lineage_seed": int(rep["lineage_seed"]),
+                        "low_or_first_slot_id": str(s0["subject_id"]),
+                        "role": str(rep["role"]),
+                        "sib_id": sib_id,
+                        "slot_0_pt_sha256": digests[str(s0["subject_id"])],
+                        "slot_1_pt_sha256": digests[str(s1["subject_id"])],
+                        "split": str(rep["split"]),
+                        "u": u_val,
+                        "v": v_val,
+                    }
+                )
+        if blk_twins != 2:
+            raise S1RV12GuardError(
+                f"Cached block {blk_id} twin byte-match count {blk_twins} != 2!"
+            )
+        block_gates[blk_id] = evaluate_sentinel_architecture_block_gate(
+            block_id=blk_id,
+            arch_id=str(blk_subs[0]["arch_id"]),
+            block_subjects=blk_subs,
+            representative_unique_ids=blk_rep_ids,
+            xqc_v1_2_by_id=xqc_v1_2_by_id,
+            dev_v1_2_by_id=dev_v1_2_by_id,
+        )
+
+    if repaired_twins_total > 0:
+        s_c1e_dev_vol.commit()
+
+    return {
+        "block_gates": block_gates,
+        "cached_complete_blocks": cached_complete_blocks,
+        "dev_v1_2_by_id": dev_v1_2_by_id,
+        "digests": digests,
+        "distinct_rows": distinct_rows,
+        "remaining_blocks": remaining_blocks,
+        "repaired_twins_total": repaired_twins_total,
+        "twin_rows": twin_rows,
+        "v1_1_blk00_30slot_aggregate_sha256_verified": v1_1_blk00_agg,
+        "v1_2_pilot_30slot_aggregate_sha256_verified": v1_2_pilot_agg,
+        "worker_elapsed_sec": round(time.perf_counter() - t0, 4),
+        "xqc_v1_2_by_id": xqc_v1_2_by_id,
+    }
+
+
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=16384,
+    timeout=V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC,
+    volumes={"/dev_vol": s_c1e_dev_vol},
+)
+def train_s1r_v1_2_dev_cal_block_l4(
+    block_id: str,
+    block_subjects: list[dict[str, Any]],
+    selected_recipe: dict[str, Any],
+    stage_a_sha: str,
+) -> dict[str, Any]:
+    """Train or resume 13 A6 weights (15 slots) for one dev/cal block on L4 with v1.2 QC."""
+    import sys
+
+    import torch
+    import torch.nn.functional as F
+
+    sys.path.insert(0, "/repo")
+    from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
+        C5_VOCAB_SIZE,
+        _build_arch_for_recipe,
+        evaluate_s1r_teacher_diagnostics,
+        expected_s1r_subject_binding,
+        generate_s1r_family_pools,
+        train_s1r_subject_with_recipe,
+    )
+    from model_zoo.dataset_generation.zoo1_s_c1e_transport import s_c1e_target_probs
+    from model_zoo.muat_lib.s1r_v1_2_margin_qc import (
+        evaluate_sentinel_architecture_block_gate,
+        score_s1r_v1_2_margin_aware_teacher_probs,
+    )
+
+    t0 = time.perf_counter()
+    if any(s.get("split") not in ("train_cal", "dev_val") for s in block_subjects):
+        raise S1RV12GuardError(f"Non-dev/cal split passed to dev/cal worker: {block_id}")
+
+    dev_t = torch.device("cuda")
+    s_c1e_dev_vol.reload()
+    ckpt_dir = Path("/dev_vol/s1r_checkpoints")
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    pools = generate_s1r_family_pools()
+    tr_seqs = pools["U_train_6658_seqs"]
+
+    by_bind: dict[str, list[dict[str, Any]]] = {}
+    for sp in block_subjects:
+        bk = expected_s1r_subject_binding(
+            sp, pools["pool_digests"], selected_recipe, stage_a_sha
+        )
+        by_bind.setdefault(bk, []).append(sp)
+    if len(by_bind) != 13 or len(block_subjects) != 15:
+        raise S1RV12GuardError(
+            f"Block {block_id} expected 13 unique bindings & 15 slots, "
+            f"got {len(by_bind)} & {len(block_subjects)}"
+        )
+
+    fresh_unique_trained = 0
+    cached_unique_reused = 0
+    repaired_twins = 0
+    digests: dict[str, str] = {}
+    xqc_v1_2_by_id: dict[str, dict[str, Any]] = {}
+    dev_v1_2_by_id: dict[str, dict[str, Any]] = {}
+    distinct_rows: list[dict[str, Any]] = []
+    twin_rows: list[dict[str, Any]] = []
+    rep_unique_ids: list[str] = []
+
+    x_xqc_t = torch.from_numpy(pools["X_qc_seqs"]).long().to(dev_t)
+    x_dev_t = torch.from_numpy(pools["D_eval_dev_seqs"]).long().to(dev_t)
+
+    for bk, grp in sorted(by_bind.items(), key=lambda kv: kv[1][0]["subject_id"]):
+        rep = grp[0]
+        rep_id = str(rep["subject_id"])
+        rep_unique_ids.append(rep_id)
+        u_val = float(rep["u"])
+        v_val = float(rep["v"])
+        w_str = float(rep["world_strength"])
+        eff_lam = 0.0 if (u_val * v_val == 0.0) else w_str
+        sib_id = int(rep["sib_id"])
+
+        surviving_bytes: bytes | None = None
+        surviving_blob: dict[str, Any] | None = None
+        for sp in grp:
+            fp = ckpt_dir / f"{sp['subject_id']}.pt"
+            if not fp.exists():
+                continue
+            try:
+                raw = fp.read_bytes()
+                bl = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
+                if (
+                    isinstance(bl, dict)
+                    and bl.get("binding_key") == bk
+                    and bl.get("arch_id") == sp["arch_id"]
+                    and isinstance(bl.get("state_dict"), dict)
+                ):
+                    m_chk = _build_arch_for_recipe(str(sp["arch_id"]), C5_VOCAB_SIZE)
+                    m_chk.load_state_dict(bl["state_dict"], strict=True)
+                    surviving_bytes = raw
+                    surviving_blob = bl
+                    break
+            except (OSError, RuntimeError, ValueError, KeyError, EOFError):
+                continue
+
+        if surviving_bytes is not None and surviving_blob is not None:
+            cached_unique_reused += 1
+            raw_bytes = surviving_bytes
+            d_hex = _sha256_bytes(raw_bytes)
+            mod = _build_arch_for_recipe(str(rep["arch_id"]), C5_VOCAB_SIZE).to(dev_t)
+            mod.load_state_dict(surviving_blob["state_dict"], strict=True)
+            mod.eval()
+            with torch.no_grad():
+                q_xqc_np = F.softmax(mod(x_xqc_t).float(), dim=-1).cpu().numpy()
+                q_dev_np = F.softmax(mod(x_dev_t).float(), dim=-1).cpu().numpy()
+            p_xqc_np = s_c1e_target_probs(pools["X_qc_seqs"], u_val, v_val, eff_lam, sib_id)
+            p_dev_np = s_c1e_target_probs(
+                pools["D_eval_dev_seqs"], u_val, v_val, eff_lam, sib_id
+            )
+            v1_2_xqc = score_s1r_v1_2_margin_aware_teacher_probs(
+                pools["X_qc_seqs"], p_xqc_np, q_xqc_np
+            )
+            v1_2_dev = score_s1r_v1_2_margin_aware_teacher_probs(
+                pools["D_eval_dev_seqs"], p_dev_np, q_dev_np
+            )
+            tr_wall = float(
+                surviving_blob.get("training_execution", {}).get("train_wall_sec", 0.0)
+            )
+            nuis_xqc = surviving_blob.get("qc_metrics", {}).get("nuisance_x6_plus_minus_8")
+            origin_lbl = "recovered_surviving_dev_vol"
+            for sp in grp:
+                sid = str(sp["subject_id"])
+                fp = ckpt_dir / f"{sid}.pt"
+                if not fp.exists() or fp.read_bytes() != raw_bytes:
+                    tmp_p = ckpt_dir / f".{sid}.{uuid.uuid4().hex[:8]}.pt.tmp"
+                    tmp_p.write_bytes(raw_bytes)
+                    os.replace(tmp_p, fp)
+                    repaired_twins += 1
+                digests[sid] = d_hex
+                xqc_v1_2_by_id[sid] = v1_2_xqc
+                dev_v1_2_by_id[sid] = v1_2_dev
+        else:
+            mod, tr_meta = train_s1r_subject_with_recipe(
+                arch_id=str(rep["arch_id"]),
+                train_seqs_np=tr_seqs,
+                u_val=u_val,
+                v_val=v_val,
+                world_strength=w_str,
+                sib_id=sib_id,
+                lineage_seed=int(rep["lineage_seed"]),
+                recipe=selected_recipe,
+                device=dev_t,
+                payload_start=8,
+                base_vocab_size=C5_VOCAB_SIZE,
+            )
+            assert mod is not None
+            fresh_unique_trained += 1
+            qc_xqc_v1_1 = evaluate_s1r_teacher_diagnostics(
+                mod,
+                pools["X_qc_seqs"],
+                u_val,
+                v_val,
+                w_str,
+                sib_id,
+                dev_t,
+                nuisance_orig_np=pools["nuisance_xqc_76_orig_seqs"],
+                nuisance_shift_np=pools["nuisance_xqc_76_shift_seqs"],
+                token_repr=str(selected_recipe["token_repr"]),
+                base_vocab_size=C5_VOCAB_SIZE,
+            )
+            qc_dev_v1_1 = evaluate_s1r_teacher_diagnostics(
+                mod,
+                pools["D_eval_dev_seqs"],
+                u_val,
+                v_val,
+                w_str,
+                sib_id,
+                dev_t,
+                token_repr=str(selected_recipe["token_repr"]),
+                base_vocab_size=C5_VOCAB_SIZE,
+            )
+            mod.eval()
+            with torch.no_grad():
+                q_xqc_np = F.softmax(mod(x_xqc_t).float(), dim=-1).cpu().numpy()
+                q_dev_np = F.softmax(mod(x_dev_t).float(), dim=-1).cpu().numpy()
+            p_xqc_np = s_c1e_target_probs(pools["X_qc_seqs"], u_val, v_val, eff_lam, sib_id)
+            p_dev_np = s_c1e_target_probs(
+                pools["D_eval_dev_seqs"], u_val, v_val, eff_lam, sib_id
+            )
+            v1_2_xqc = score_s1r_v1_2_margin_aware_teacher_probs(
+                pools["X_qc_seqs"], p_xqc_np, q_xqc_np
+            )
+            v1_2_dev = score_s1r_v1_2_margin_aware_teacher_probs(
+                pools["D_eval_dev_seqs"], p_dev_np, q_dev_np
+            )
+            cpu_sd = {k: v.detach().cpu() for k, v in mod.state_dict().items()}
+            buf = io.BytesIO()
+            torch.save(
+                {
+                    "rung_id": "S1R",
+                    "arch_id": str(rep["arch_id"]),
+                    "binding_key": bk,
+                    "selected_recipe_id": str(selected_recipe["recipe_id"]),
+                    "stage_a_receipt_sha256": stage_a_sha,
+                    "training_execution": tr_meta,
+                    "qc_metrics": qc_xqc_v1_1,
+                    "untouched_d_eval_dev_qc": qc_dev_v1_1,
+                    "v1_2_margin_qc_xqc_540": v1_2_xqc,
+                    "v1_2_margin_qc_d_eval_dev_384": v1_2_dev,
+                    "state_dict": cpu_sd,
+                },
+                buf,
+            )
+            raw_bytes = buf.getvalue()
+            d_hex = _sha256_bytes(raw_bytes)
+            tr_wall = float(tr_meta["train_wall_sec"])
+            nuis_xqc = qc_xqc_v1_1["nuisance_x6_plus_minus_8"]
+            origin_lbl = "fresh_trained_v1_2_dev_cal_l4"
+            for sp in grp:
+                sid = str(sp["subject_id"])
+                fp = ckpt_dir / f"{sid}.pt"
+                tmp_p = ckpt_dir / f".{sid}.{uuid.uuid4().hex[:8]}.pt.tmp"
+                tmp_p.write_bytes(raw_bytes)
+                os.replace(tmp_p, fp)
+                digests[sid] = d_hex
+                xqc_v1_2_by_id[sid] = v1_2_xqc
+                dev_v1_2_by_id[sid] = v1_2_dev
+
+        distinct_rows.append(
+            {
+                "arch_id": str(rep["arch_id"]),
+                "binding_key": bk,
+                "checkpoint_pt_sha256": d_hex,
+                "cluster_block_id": block_id,
+                "covered_slot_subject_ids": [str(sp["subject_id"]) for sp in grp],
+                "d_eval_dev_384_v1_2": v1_2_dev,
+                "is_duplicated_boundary_source_pair": len(grp) == 2,
+                "lineage_seed": int(rep["lineage_seed"]),
+                "origin": origin_lbl,
+                "representative_subject_id": rep_id,
+                "role": str(rep["role"]),
+                "sib_id": sib_id,
+                "split": str(rep["split"]),
+                "train_wall_sec": tr_wall,
+                "u": u_val,
+                "v": v_val,
+                "world_strength": w_str,
+                "xqc_540_nuisance_x6_pm8": nuis_xqc,
+                "xqc_540_v1_2": v1_2_xqc,
+            }
+        )
+        if len(grp) == 2:
+            s0, s1 = grp[0], grp[1]
+            twin_rows.append(
+                {
+                    "arch_id": str(rep["arch_id"]),
+                    "byte_identical_verified": (
+                        digests[str(s0["subject_id"])] == digests[str(s1["subject_id"])]
+                    ),
+                    "cluster_block_id": block_id,
+                    "high_or_second_slot_id": str(s1["subject_id"]),
+                    "lineage_seed": int(rep["lineage_seed"]),
+                    "low_or_first_slot_id": str(s0["subject_id"]),
+                    "role": str(rep["role"]),
+                    "sib_id": sib_id,
+                    "slot_0_pt_sha256": digests[str(s0["subject_id"])],
+                    "slot_1_pt_sha256": digests[str(s1["subject_id"])],
+                    "split": str(rep["split"]),
+                    "u": u_val,
+                    "v": v_val,
+                }
+            )
+
+    s_c1e_dev_vol.commit()
+    eq_pairs = sum(1 for r in twin_rows if r["byte_identical_verified"])
+    if eq_pairs != 2:
+        raise S1RV12GuardError(f"Block {block_id} twin byte-match count {eq_pairs} != 2")
+
+    arch_id = str(block_subjects[0]["arch_id"])
+    gate_res = evaluate_sentinel_architecture_block_gate(
+        block_id=block_id,
+        arch_id=arch_id,
+        block_subjects=block_subjects,
+        representative_unique_ids=rep_unique_ids,
+        xqc_v1_2_by_id=xqc_v1_2_by_id,
+        dev_v1_2_by_id=dev_v1_2_by_id,
+    )
+    return {
+        "arch_gate_result": gate_res,
+        "arch_id": arch_id,
+        "block_id": block_id,
+        "cached_unique_models_reused": cached_unique_reused,
+        "dev_v1_2_by_id": dev_v1_2_by_id,
+        "digests": digests,
+        "distinct_rows": distinct_rows,
+        "fresh_unique_models_trained": fresh_unique_trained,
+        "repaired_twins": repaired_twins,
+        "representative_unique_weight_ids": rep_unique_ids,
+        "same_sign_byte_identical_source_pairs": eq_pairs,
+        "twin_rows": twin_rows,
+        "worker_elapsed_sec": round(time.perf_counter() - t0, 4),
+        "xqc_v1_2_by_id": xqc_v1_2_by_id,
+    }
+
+
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=16384,
+    timeout=V1_2_DEV_EVAL_L4_TIMEOUT_SEC,
+    volumes={"/dev_vol": s_c1e_dev_vol},
+)
+def evaluate_s1r_v1_2_dev_val_and_render_report_l4(
+    selected_recipe: dict[str, Any],
+    stage_a_sha: str,
+    expected_150slot_agg_sha256: str,
+    qc_summary_by_cell: dict[str, Any],
+    measured_offline_teacher_gpu_ms_per_ckpt: float,
+    driver_sha: str,
+) -> dict[str, Any]:
+    """Run 20-arm S1-R native editor evaluation + paradigm ablations on dev_val (0 sealed!)."""
+    import sys
+    import tempfile
+
+    import numpy as np
+    import torch
+    import torch.nn.functional as F
+
+    sys.path.insert(0, "/repo")
+    from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
+        C5_VOCAB_SIZE,
+        _build_arch_for_recipe,
+        build_s1r_manifest,
+        generate_s1r_family_pools,
+        run_s1r_dev_paradigm_ablations,
+        verify_canonical_s1r_manifest_dict,
+    )
+    from model_zoo.dataset_generation.zoo1_s_c1e_transport import (
+        S_C1E_REGISTERED_ARMS,
+        classify_s_c1e_subdomain,
+    )
+    from model_zoo.muat_lib.harness.report_gen import (
+        JsonBoundColumn,
+        render_json_bound_markdown_table,
+        verify_markdown_repo_hygiene,
+        verify_markdown_table_against_json,
+    )
+    from model_zoo.muat_lib.s1r_v1_2_transport_shim import score_s1r_v1_2_rung_on_split
+
+    t0 = time.perf_counter()
+    s_c1e_dev_vol.reload()
+    pools = generate_s1r_family_pools()
+    manifest = build_s1r_manifest(pools=pools)
+    _ = verify_canonical_s1r_manifest_dict(manifest, PINNED_V1_1_MANIFEST_BODY_SHA256)
+    manifest["training_recipe"] = {
+        "batch_size": 512 if "b512" in str(selected_recipe["batch_mode"]) else 128,
+        "epochs": int(selected_recipe["total_updates"]) // 48,
+        "grad_clip_norm": 1.0,
+        "lr": float(selected_recipe["lr"]),
+        "selected_recipe_id": str(selected_recipe["recipe_id"]),
+        "stage_a_receipt_sha256": stage_a_sha,
+        "warmup_epochs": max(1, int(selected_recipe["warmup_updates"]) // 48),
+        "weight_decay": float(selected_recipe["weight_decay"]),
+    }
+
+    ckpt_dir = Path("/dev_vol/s1r_checkpoints")
+    pub_subs = [
+        s for s in manifest["subjects"] if s["split"] in ("train_cal", "dev_val")
+    ]
+    expected_names = {f"{s['subject_id']}.pt" for s in pub_subs}
+    actual_names = {
+        p.name for p in ckpt_dir.glob("*.pt") if not p.name.startswith(".")
+    }
+    if actual_names != expected_names:
+        missing = sorted(expected_names - actual_names)[:5]
+        extra = sorted(actual_names - expected_names)[:5]
+        raise S1RV12GuardError(
+            f"150-file dev/cal checkpoint bijection failed: missing={missing}, extra={extra}"
+        )
+
+    dmap = {
+        str(s["subject_id"]): _sha256_bytes(
+            (ckpt_dir / f"{s['subject_id']}.pt").read_bytes()
+        )
+        for s in pub_subs
+    }
+    recomp_150_sha = _sha256_bytes(
+        "\n".join(f"{k}:{dmap[k]}" for k in sorted(dmap)).encode("utf-8")
+    )
+    if recomp_150_sha != expected_150slot_agg_sha256:
+        raise S1RV12GuardError(
+            f"Evaluator 150-slot aggregate SHA {recomp_150_sha} != {expected_150slot_agg_sha256}!"
+        )
+
+    dev_score = score_s1r_v1_2_rung_on_split(
+        split_name="dev_val",
+        manifest=manifest,
+        ckpt_root=ckpt_dir,
+        pools=pools,
+        eval_seqs=pools["D_eval_dev_seqs"],
+        device="cuda",
+        measured_offline_teacher_gpu_ms_per_ckpt=measured_offline_teacher_gpu_ms_per_ckpt,
+    )
+    dev_ablations = run_s1r_dev_paradigm_ablations(
+        manifest=manifest,
+        ckpt_root=ckpt_dir,
+        pools=pools,
+        device="cuda",
+    )
+
+    # Descriptive interior D_joint Ask-mass diagnostic across all 20 train_cal + dev_val interiors
+    dev_seqs = pools["D_eval_dev_seqs"]
+    penc_seqs = pools["P_enc_seqs"]
+    diag32_idx = np.asarray(pools["disclosed_diag32_indices"], dtype=np.int64)
+    m_joint_dev = classify_s_c1e_subdomain(dev_seqs) == 0
+    x_dev_t = torch.from_numpy(dev_seqs).long().to("cuda")
+    x_penc_t = torch.from_numpy(penc_seqs).long().to("cuda")
+
+    int_subs = [s for s in pub_subs if s["role"] == "block_oneshot_05_05"]
+    int_by_blk: dict[str, list[dict[str, Any]]] = {}
+    for sp in sorted(int_subs, key=lambda r: (r["cluster_block_id"], r["subject_id"])):
+        sid = str(sp["subject_id"])
+        bl = torch.load(ckpt_dir / f"{sid}.pt", map_location="cpu", weights_only=True)
+        mod = _build_arch_for_recipe(str(sp["arch_id"]), C5_VOCAB_SIZE).to("cuda")
+        mod.load_state_dict(bl["state_dict"], strict=True)
+        mod.eval()
+        with torch.no_grad():
+            q_dev = F.softmax(mod(x_dev_t).float(), dim=-1).cpu().numpy()
+            q_penc = F.softmax(mod(x_penc_t).float(), dim=-1).cpu().numpy()
+        u_v, v_v, lam_v = (
+            float(sp["u"]),
+            float(sp["v"]),
+            float(sp["world_strength"]),
+        )
+        t_ask = float(0.50 + 0.25 * (u_v - v_v) + 0.25 * lam_v * u_v * v_v)
+        q_ask_dev = float(np.mean(q_dev[m_joint_dev, 0] + q_dev[m_joint_dev, 1]))
+        q_ask_diag32 = float(np.mean(q_penc[diag32_idx, 0] + q_penc[diag32_idx, 1]))
+        int_by_blk.setdefault(str(sp["cluster_block_id"]), []).append(
+            {
+                "arch_id": str(sp["arch_id"]),
+                "cluster_block_id": str(sp["cluster_block_id"]),
+                "d_eval_dev_768_joint_p_ask": round(q_ask_dev, 6),
+                "diag32_joint_p_ask": round(q_ask_diag32, 6),
+                "implied_lambda_hat_dev": round((q_ask_dev - 0.50) / 0.0625, 6),
+                "split": str(sp["split"]),
+                "subject_id": sid,
+                "target_joint_p_ask": round(t_ask, 6),
+                "true_world_lambda": round(lam_v, 6),
+            }
+        )
+    interior_pair_rows: list[dict[str, Any]] = []
+    for blk_id, items in sorted(int_by_blk.items()):
+        low_r = next(r for r in items if r["subject_id"].endswith("_os05_low"))
+        high_r = next(r for r in items if r["subject_id"].endswith("_os05_high"))
+        t_d = round(high_r["target_joint_p_ask"] - low_r["target_joint_p_ask"], 6)
+        m_d = round(
+            high_r["d_eval_dev_768_joint_p_ask"] - low_r["d_eval_dev_768_joint_p_ask"],
+            6,
+        )
+        d32_d = round(high_r["diag32_joint_p_ask"] - low_r["diag32_joint_p_ask"], 6)
+        interior_pair_rows.append(
+            {
+                "arch_id": low_r["arch_id"],
+                "cluster_block_id": blk_id,
+                "d_eval_direction_agrees": bool((t_d * m_d) > 0.0),
+                "diag32_delta_high_minus_low": d32_d,
+                "diag32_direction_agrees": bool((t_d * d32_d) > 0.0),
+                "lambda_high": high_r["true_world_lambda"],
+                "lambda_low": low_r["true_world_lambda"],
+                "measured_d_eval_delta_high_minus_low": m_d,
+                "split": low_r["split"],
+                "target_delta_high_minus_low": t_d,
+            }
+        )
+
+    # Programmatic JSON-bound tables for ZOO1_S1R_V1_2_DEV_REPORT.md
+    qc_rows_list = [
+        {"cell": k, **v} for k, v in sorted(qc_summary_by_cell.items())
+    ]
+    qc_cols = [
+        JsonBoundColumn("Split :: Arch", "cell", "`{}`"),
+        JsonBoundColumn("Slots", "total_slots"),
+        JsonBoundColumn("Unique", "total_unique_weights"),
+        JsonBoundColumn("X_qc Slots", "xqc_v1_2_qualified_slots"),
+        JsonBoundColumn("X_qc Unique", "xqc_v1_2_qualified_unique_weights"),
+        JsonBoundColumn("D_eval Slots", "d_eval_dev_v1_2_qualified_slots"),
+        JsonBoundColumn("D_eval Unique", "d_eval_dev_v1_2_qualified_unique_weights"),
+        JsonBoundColumn("Cell Gate (>=85%)", "cell_passed_v1_2_85pct_gate"),
+    ]
+    qc_md = render_json_bound_markdown_table(qc_rows_list, qc_cols)
+    _ = verify_markdown_table_against_json(qc_md, qc_rows_list, qc_cols)
+
+    arm_rows_flat: list[dict[str, Any]] = []
+    for idx_a, arm_nm in enumerate(S_C1E_REGISTERED_ARMS, start=1):
+        ar = dev_score["arms"][arm_nm]
+        sib_c = ar["sibling_preservation_corner"]
+        sib_f = ar["sibling_preservation_single_trait_flip"]
+        sib_c_ci = sib_c.get("paired_own_minus_swapped") or {}
+        arm_rows_flat.append(
+            {
+                "access": ar["physical_packet_access_class"],
+                "arm": arm_nm,
+                "cf_mae_ucb": ar["same_sign_cf_ask_delta_mae"]["ucb_95_one_sided"],
+                "cf_slope_mean": ar["same_sign_cf_amplitude_slope"]["mean"],
+                "compile_ms": round(float(ar["mean_compile_wall_sec"]) * 1000.0, 3),
+                "corner_prot_ucb": ar["corner_protected_full_tv"]["ucb_95_one_sided"],
+                "corner_tv_mean": ar["corner_target_full_tv"]["mean"],
+                "corner_tv_ucb": ar["corner_target_full_tv"]["ucb_95_one_sided"],
+                "flip_prot_ucb": ar["flip_protected_full_tv"]["ucb_95_one_sided"],
+                "flip_tv_mean": ar["flip_target_full_tv"]["mean"],
+                "flip_tv_ucb": ar["flip_target_full_tv"]["ucb_95_one_sided"],
+                "g9_both_ok": bool(
+                    sib_c["passes_prereg_g9_command"]
+                    and sib_f["passes_prereg_g9_command"]
+                ),
+                "g9_corner_mean": float(sib_c_ci.get("mean", 0.0)),
+                "idx": idx_a,
+            }
+        )
+    arm_cols = [
+        JsonBoundColumn("#", "idx"),
+        JsonBoundColumn("Arm", "arm", "`{}`"),
+        JsonBoundColumn("Access Class", "access", "`{}`"),
+        JsonBoundColumn("Corner TV Mean", "corner_tv_mean", "{:.6f}"),
+        JsonBoundColumn("Corner TV UCB95", "corner_tv_ucb", "{:.6f}"),
+        JsonBoundColumn("Flip TV Mean", "flip_tv_mean", "{:.6f}"),
+        JsonBoundColumn("Flip TV UCB95", "flip_tv_ucb", "{:.6f}"),
+        JsonBoundColumn("Corner Prot UCB95", "corner_prot_ucb", "{:.6f}"),
+        JsonBoundColumn("Flip Prot UCB95", "flip_prot_ucb", "{:.6f}"),
+        JsonBoundColumn("CF Slope Mean", "cf_slope_mean", "{:.6f}"),
+        JsonBoundColumn("g9 Corner Mean", "g9_corner_mean", "{:.6f}"),
+        JsonBoundColumn("g9 Both Pass", "g9_both_ok"),
+        JsonBoundColumn("Compile ms", "compile_ms", "{:.3f}"),
+    ]
+    arms_md = render_json_bound_markdown_table(arm_rows_flat, arm_cols)
+    _ = verify_markdown_table_against_json(arms_md, arm_rows_flat, arm_cols)
+
+    cand_map = [
+        ("exact_prob_pooled_blend_head_regime_e", "primary_pooled_blend_head"),
+        (
+            "literal_c1e_additive_gap_pooled_blend_head_regime_e",
+            "literal_c1e_additive_gap_pooled_blend_head",
+        ),
+        ("exact_prob_pooled_poly2_head_regime_e", "same_packet_pooled_poly2_head"),
+        (
+            "exact_prob_pooled_blend_multilayer_factorized_regime_e",
+            "same_packet_blend_multilayer_factorized",
+        ),
+        (
+            "exact_prob_pooled_poly2_multilayer_factorized_regime_e",
+            "same_packet_poly2_multilayer_factorized",
+        ),
+    ]
+    gate_rows_flat: list[dict[str, Any]] = []
+    for arm_id, g_key in cand_map:
+        ge = dev_score["gate_evaluations"][g_key]
+        gate_rows_flat.append(
+            {
+                "all_9": ge["all_9_conditions_pass"],
+                "arm": arm_id,
+                "g1": ge["g1_corner_target_and_within_group_tv_ok"],
+                "g2": ge["g2_flip_target_full_tv_ok"],
+                "g3": ge["g3_corner_protected_tv_and_fact_ok"],
+                "g4": ge["g4_flip_protected_full_tv_ok"],
+                "g5": ge["g5_same_sign_cf_delta_and_slope_ok"],
+                "g6": ge["g6_beats_axes_sign_and_public_snap"],
+                "g7": ge["g7_beats_unpooled_and_noninferior_to_same_packet_lora"],
+                "g8": ge["g8_beats_both_zero_group_err_swap_falsifiers"],
+                "g9": ge["g9_preserves_3zone_sibling_exceptions"],
+                "ni_ucb": ge["noninferiority_diff_vs_same_packet_poly2_lora"][
+                    "ucb_95_one_sided"
+                ],
+            }
+        )
+    gate_cols = [
+        JsonBoundColumn("Candidate Arm", "arm", "`{}`"),
+        JsonBoundColumn("g1", "g1"),
+        JsonBoundColumn("g2", "g2"),
+        JsonBoundColumn("g3", "g3"),
+        JsonBoundColumn("g4", "g4"),
+        JsonBoundColumn("g5", "g5"),
+        JsonBoundColumn("g6", "g6"),
+        JsonBoundColumn("g7", "g7"),
+        JsonBoundColumn("g8", "g8"),
+        JsonBoundColumn("g9", "g9"),
+        JsonBoundColumn("NI vs Arm6 UCB95", "ni_ucb", "{:.6f}"),
+        JsonBoundColumn("All 9 Pass", "all_9"),
+    ]
+    gates_md = render_json_bound_markdown_table(gate_rows_flat, gate_cols)
+    _ = verify_markdown_table_against_json(gates_md, gate_rows_flat, gate_cols)
+
+    ab_rows_flat = [
+        {"arch_id": aid, **vals}
+        for aid, vals in sorted(dev_ablations["by_arch"].items())
+    ]
+    ab_cols = [
+        JsonBoundColumn("Arch", "arch_id", "`{}`"),
+        JsonBoundColumn("Subject Params", "subject_unique_params"),
+        JsonBoundColumn("Shared-Block r8 Params", "shared_block_diag_skip_r8_params"),
+        JsonBoundColumn("Shared-Block MiB", "shared_block_diag_skip_r8_fp32_mib", "{:.4f}"),
+        JsonBoundColumn("Affine Seen MSE", "coord_inference_seen_penc_affine_prob_only_mse", "{:.6f}"),
+        JsonBoundColumn("DeepSets Unseen MSE", "coord_inference_unseen_bank_keyed_deepsets_mse", "{:.6f}"),
+        JsonBoundColumn("SetTF Unseen MSE", "coord_inference_unseen_bank_keyed_set_transformer_mse", "{:.6f}"),
+        JsonBoundColumn("Shared-Block Dev TV", "cross_lineage_shared_block_diag_skip_r8_dev_corner_full_tv", "{:.6f}"),
+    ]
+    ab_md = render_json_bound_markdown_table(ab_rows_flat, ab_cols)
+    _ = verify_markdown_table_against_json(ab_md, ab_rows_flat, ab_cols)
+
+    int_pair_cols = [
+        JsonBoundColumn("Split", "split", "`{}`"),
+        JsonBoundColumn("Block ID", "cluster_block_id", "`{}`"),
+        JsonBoundColumn("Arch", "arch_id", "`{}`"),
+        JsonBoundColumn("lam_low", "lambda_low", "{:.6f}"),
+        JsonBoundColumn("lam_high", "lambda_high", "{:.6f}"),
+        JsonBoundColumn("Target Delta pAsk", "target_delta_high_minus_low", "{:.6f}"),
+        JsonBoundColumn("D_eval Delta pAsk", "measured_d_eval_delta_high_minus_low", "{:.6f}"),
+        JsonBoundColumn("D_eval Sign OK", "d_eval_direction_agrees"),
+        JsonBoundColumn("diag32 Delta pAsk", "diag32_delta_high_minus_low", "{:.6f}"),
+        JsonBoundColumn("diag32 Sign OK", "diag32_direction_agrees"),
+    ]
+    int_pair_md = render_json_bound_markdown_table(interior_pair_rows, int_pair_cols)
+    _ = verify_markdown_table_against_json(int_pair_md, interior_pair_rows, int_pair_cols)
+
+    promo = dev_score["gate_evaluations"]["simplicity_and_resolution_promotion_decision"]
+    s0_diag = dev_score["stage0_teacher_and_lambda_diagnostics"]
+    prim_pass = bool(dev_score["gate_evaluations"]["overall_s_rung_pass_earns_next_rung"])
+    dev_report_md = "\n".join(
+        [
+            "# `M6-02B` (`S1-R v1.2`: `~34K`) Development Split (`train_cal` + `dev_val`, `150` Slots / `130` Unique `A6` Weights) Native Behavioral Weight-Editor Report",
+            "",
+            f"- **Development Split Disposition (`dev_val`, `6` Independent Cluster Blocks / `24` Source Episodes / `12` Same-Sign Pairs):** **`primary_passes_all_9_gates = {prim_pass}`** (`promoted_complete_arm = {promo.get('promoted_complete_arm')}`, `resolution_claim = {promo.get('resolution_claim')}`, `method_transfer_scope = {promo.get('method_transfer_scope')}`, `literal_c1e_additive_gap_passes_all_9_gates = {promo.get('literal_c1e_additive_gap_passes_all_9_gates')}`)",
+            "- **Strict Stage Boundary:** **`dev/cal` ONLY (`0` `sealed_test` checkpoints generated, `0` `muat-zoo1-s-c1e-sealed` or `muat-zoo1-v4-evaluator-vault` mounts; sealed generation and one-look escrow evaluation remain strictly separate Astra-gated approvals).**",
+            "- **Cryptographic Provenance & Co-Signed Bindings:**",
+            f"  - **`150`-Slot `train_cal` + `dev_val` Checkpoint Aggregate SHA-256 (`muat-zoo1-s-c1e-dev:/s1r_checkpoints/`):** **`{recomp_150_sha}`** (`130` distinct `A6` weights, `20 / 20` byte-identical boundary source twin pairs)",
+            f"  - **Preserved `30`-Slot Sub-Aggregates Verified On-Disk:** `v1.2` pilot `{PINNED_V1_2_SENTINEL_30SLOT_AGGREGATE_SHA256}` ([zoo1_s1r_v1_2_sentinel_receipt.json](zoo1_s1r_v1_2_sentinel_receipt.json) `{PINNED_V1_2_SENTINEL_RECEIPT_SHA256}`, companion `{PINNED_V1_2_SENTINEL_COMPANION_SHA256}`) and `v1.1` `blk00` `{PINNED_V1_1_BLK00_30SLOT_AGGREGATE_SHA256}`",
+            f"  - **Driver, Scorer, & Manifest Pins:** driver `{driver_sha}`, `v1.2` QC scorer `{PINNED_V1_2_SCORER_SHA256}`, `v1.2` manifest `{PINNED_V1_2_MANIFEST_BODY_SHA256}`, frozen `v1.1` transport module `{PINNED_V1_1_TEACHER_MODULE_SHA256}`",
+            f"  - **Stage-0 Locator & Teacher Diagnostics (`dev_val`):** adapted multiplicative-gap inferred `D_joint` group cardinality `min={s0_diag['inferred_joint_group_size_cardinality_only']['min']}, median={s0_diag['inferred_joint_group_size_cardinality_only']['median']}, max={s0_diag['inferred_joint_group_size_cardinality_only']['max']}` vs. literal `C1-E` additive-gap `min={s0_diag['literal_c1e_additive_gap_group_size_cardinality_only']['min']}, median={s0_diag['literal_c1e_additive_gap_group_size_cardinality_only']['median']}, max={s0_diag['literal_c1e_additive_gap_group_size_cardinality_only']['max']}`; `signed_lambda_hat_vs_nominal_pearson_r = {s0_diag['signed_lambda_hat_vs_nominal_pearson_r']}` (`MAE vs teacher = {s0_diag['signed_lambda_hat_vs_teacher_mae_mean']}`).",
+            "",
+            "---",
+            "",
+            "## 1. Cohort `v1.2` Margin-Aware Teacher Qualification Summary (`10` Blocks = `150` Slots / `130` Unique `A6` Weights)",
+            "",
+            qc_md,
+            "",
+            "---",
+            "",
+            "## 2. Primary & Complete-Candidate `9`-Gate Evaluation Table (`dev_val`, `6` Independent Blocks)",
+            "",
+            gates_md,
+            "",
+            "---",
+            "",
+            "## 3. All `20` Parity-Locked `S1-R` Arms on `dev_val` (JSON-Bound to `zoo1_s1r_v1_2_dev_results.json`)",
+            "",
+            arms_md,
+            "",
+            "---",
+            "",
+            "## 4. Disjoint-Bank (`train_cal -> dev_val`) Coordinate Encoder & Shared-Block Hyperdecoder Paradigm Ablations",
+            "",
+            ab_md,
+            "",
+            "---",
+            "",
+            "## 5. Descriptive Interior `(u=0.50, v=0.50)` Within-Block `(high - low)` `D_joint` Ask-Mass Pairs (`10` Blocks)",
+            "",
+            int_pair_md,
+            "",
+        ]
+    )
+    with tempfile.TemporaryDirectory() as tmpd:
+        tmp_rep = Path(tmpd) / "ZOO1_S1R_V1_2_DEV_REPORT.md"
+        tmp_rep.write_text(dev_report_md, encoding="utf-8")
+        _ = verify_markdown_repo_hygiene([tmp_rep])
+
+    return {
+        "descriptive_interior_within_block_pairs": interior_pair_rows,
+        "dev_cal_150slot_checkpoints_aggregate_sha256_verified": recomp_150_sha,
+        "dev_paradigm_ablations": dev_ablations,
+        "dev_report_md": dev_report_md,
+        "dev_val_results": dev_score,
+        "worker_elapsed_sec": round(time.perf_counter() - t0, 4),
+    }
+
+
 @app.local_entrypoint()
 def main(
     mode: str = "build-v1-2-manifest-and-cpu-smoke",
     confirm_astra_s1r_v1_2_sentinel_approved: bool = False,
+    confirm_astra_s1r_v1_2_dev_cal_approved: bool = False,
 ) -> None:
     """CLI entrypoint for S1-R v1.2 manifest/smoke build and gated fresh 26-model pilot."""
     import sys
@@ -1703,6 +2759,496 @@ def main(
                         "descriptive_interior_joint_row_ask_mass_diagnostic"
                     ]["within_block_high_minus_low_pairs"],
                     "s1r_effective_spent_usd": bill_sc["s1r_effective_spent_usd"],
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
+        return
+
+    if mode == "run-v1-2-dev-cal-remaining-and-score":
+        import math
+
+        from model_zoo.muat_lib.harness.billing_guard import (
+            SHARED_BILLING_REGISTRY_RELPATH,
+            BatchReservationSpec,
+            ProjectBillingGuard,
+        )
+
+        if not confirm_astra_s1r_v1_2_dev_cal_approved:
+            raise S1RV12GuardError(
+                "dev/cal continuation requires --confirm-astra-s1r-v1-2-dev-cal-approved!"
+            )
+        if not v1_2_man_p.exists() or not v1_2_sent_p.exists() or not v1_2_comp_p.exists():
+            raise S1RV12GuardError("Missing pinned v1.2 manifest, receipt, or companion!")
+        if scorer_sha != PINNED_V1_2_SCORER_SHA256:
+            raise S1RV12GuardError("Co-signed v1.2 scorer SHA mismatch!")
+        if _sha256_bytes(v1_2_sent_p.read_bytes()) != PINNED_V1_2_SENTINEL_RECEIPT_SHA256:
+            raise S1RV12GuardError(
+                "zoo1_s1r_v1_2_sentinel_receipt.json SHA != pinned 869ad95e...!"
+            )
+        if _sha256_bytes(v1_2_comp_p.read_bytes()) != PINNED_V1_2_SENTINEL_COMPANION_SHA256:
+            raise S1RV12GuardError(
+                "zoo1_s1r_v1_2_sentinel_companion.json SHA != pinned ab7c53de...!"
+            )
+
+        v1_2_man = json.loads(v1_2_man_p.read_text(encoding="utf-8"))
+        _ = _canonical_v1_2_manifest_sha256(v1_2_man, PINNED_V1_2_MANIFEST_BODY_SHA256)
+        sent_rec = _validate_v1_2_sentinel_receipt_for_resume(
+            v1_2_sent_p,
+            v1_2_comp_p,
+            v1_2_man,
+            PINNED_V1_2_MANIFEST_BODY_SHA256,
+            {PINNED_APPROVED_COLD_PILOT_DRIVER_SHA256, driver_sha},
+            scorer_sha,
+        )
+        if (
+            sent_rec.get("sentinel_30slot_checkpoints_aggregate_sha256")
+            != PINNED_V1_2_SENTINEL_30SLOT_AGGREGATE_SHA256
+        ):
+            raise S1RV12GuardError("v1.2 pilot 30-slot aggregate digest mismatch!")
+
+        v1_1_man = json.loads(v1_1_man_p.read_text(encoding="utf-8"))
+        _, stage_a_sha, selected_recipe = _validate_s1r_stage_a_receipt(
+            stage_a_p, v1_1_man, repo_root=REPO_ROOT
+        )
+        if (
+            stage_a_sha != PINNED_STAGE_A_RECEIPT_SHA256
+            or str(selected_recipe["recipe_id"]) != PINNED_SELECTED_RECIPE_ID
+        ):
+            raise S1RV12GuardError("Stage-A receipt or winning recipe A6 mismatch!")
+
+        dev_cal_train_rec_p = m6_dir / "zoo1_s1r_v1_2_dev_cal_training_receipt.json"
+        dev_res_p = m6_dir / "zoo1_s1r_v1_2_dev_results.json"
+        dev_ab_p = m6_dir / "zoo1_s1r_v1_2_dev_paradigm_ablations.json"
+        dev_rep_p = m6_dir / "ZOO1_S1R_V1_2_DEV_REPORT.md"
+
+        rem_blks: list[str] = []
+        fresh_trained_total = 0
+        if dev_cal_train_rec_p.exists():
+            prev_tr = json.loads(dev_cal_train_rec_p.read_text(encoding="utf-8"))
+            if prev_tr.get("all_dev_cal_cells_pass_v1_2_85pct_qc") is not True:
+                raise S1RV12GuardError(
+                    "Cached zoo1_s1r_v1_2_dev_cal_training_receipt.json recorded QC HOLD; "
+                    "refusing to overwrite or reserve new compute!"
+                )
+            if (
+                prev_tr.get("v1_2_manifest_sha256_verified")
+                != PINNED_V1_2_MANIFEST_BODY_SHA256
+                or prev_tr.get("v1_2_margin_qc_module_sha256_verified") != scorer_sha
+                or len(prev_tr.get("all_150_slot_digests", {})) != 150
+                or len(prev_tr.get("all_130_distinct_checkpoints", [])) != 130
+                or len(prev_tr.get("all_20_boundary_source_twin_pairs", [])) != 20
+            ):
+                raise S1RV12GuardError(
+                    "Existing zoo1_s1r_v1_2_dev_cal_training_receipt.json failed schema/pin check!"
+                )
+            recomp_from_tr = _sha256_bytes(
+                "\n".join(
+                    f"{k}:{prev_tr['all_150_slot_digests'][k]}"
+                    for k in sorted(prev_tr["all_150_slot_digests"])
+                ).encode("utf-8")
+            )
+            if recomp_from_tr != prev_tr.get("dev_cal_150slot_checkpoints_aggregate_sha256"):
+                raise S1RV12GuardError(
+                    "Recomputed 150-slot digest != stored dev_cal_150slot_checkpoints_aggregate_sha256!"
+                )
+            if dev_res_p.exists() and dev_ab_p.exists() and dev_rep_p.exists():
+                prev_res = json.loads(dev_res_p.read_text(encoding="utf-8"))
+                print(
+                    json.dumps(
+                        {
+                            "dev_cal_150slot_checkpoints_aggregate_sha256": recomp_from_tr,
+                            "mode": mode,
+                            "primary_passes_all_9_gates": prev_res["dev_val_results"][
+                                "gate_evaluations"
+                            ]["overall_s_rung_pass_earns_next_rung"],
+                            "recovered_existing_v1_2_dev_cal_results": True,
+                            "zero_new_compute_reserved": True,
+                        },
+                        indent=2,
+                        sort_keys=True,
+                    )
+                )
+                return
+            agg_150_sha = recomp_from_tr
+            qc_summary_by_cell = prev_tr["qc_summary_by_split_and_arch"]
+            rem_blks = ["RESUMED_FROM_VERIFIED_150SLOT_TRAINING_RECEIPT"] * int(
+                prev_tr["fresh_blocks_trained_count"]
+            )
+            fresh_trained_total = int(prev_tr["fresh_unique_models_trained_in_continuation"])
+            need_train_or_inspect = False
+        else:
+            agg_150_sha = ""
+            qc_summary_by_cell = {}
+            need_train_or_inspect = True
+
+        guard = ProjectBillingGuard(REPO_ROOT / SHARED_BILLING_REGISTRY_RELPATH)
+
+        def _reserve_shared_and_local(
+            stage_nm: str,
+            n_w: int,
+            t_sec: int,
+            rate_hr: float,
+        ) -> str:
+            _ = guard.sync_all_sources(REPO_ROOT)
+            act_aid = str(getattr(app, "app_id", "") or "")
+            e_id = guard.reserve_batch(
+                BatchReservationSpec(
+                    study_id="s1r",
+                    stage=stage_nm,
+                    decorated_timeout_sec=t_sec,
+                    n_workers=n_w,
+                    rate_usd_per_hr=rate_hr,
+                    container_overhead_sec=CONTAINER_OVERHEAD_SEC,
+                ),
+                study_subcap_usd=UNLOCKED_S1R_SUBCAP_WITH_CONTINGENCY_USD,
+                actual_worker_timeout_sec=t_sec,
+                app_id=act_aid,
+            )
+            reg_now = guard.load_registry()
+            ent_obj = next(e for e in reg_now["entries"] if e["entry_id"] == e_id)
+            _mirror_entry_into_s1r_study_ledger(ledger_p, ent_obj)
+            return e_id
+
+        def _finalize_shared_and_local(
+            e_id: str,
+            *,
+            ok: bool,
+            elapsed_list: list[float] | None = None,
+            err_msg: str = "",
+        ) -> None:
+            ent_fin = guard.finalize_batch(
+                e_id,
+                succeeded=ok,
+                worker_elapsed_secs=elapsed_list,
+                app_id=str(getattr(app, "app_id", "") or ""),
+                error_summary=err_msg,
+            )
+            _mirror_entry_into_s1r_study_ledger(ledger_p, ent_fin)
+
+        if need_train_or_inspect:
+            # 1. Inspect & re-verify cached pilot + blk00 checkpoints under v1.2 QC
+            eid_insp = _reserve_shared_and_local(
+                "v1_2_dev_cal_inspect_and_cached_qc_cpu",
+                1,
+                V1_2_DEV_CAL_INSPECT_CPU_TIMEOUT_SEC,
+                CPU_HELPER_CONTAINER_USD_PER_HR,
+            )
+            try:
+                insp = inspect_and_v1_2_qc_cached_dev_cal_cpu.remote(
+                    selected_recipe, stage_a_sha
+                )
+                _finalize_shared_and_local(
+                    eid_insp,
+                    ok=True,
+                    elapsed_list=[float(insp["worker_elapsed_sec"])],
+                )
+            except Exception as exc:
+                _finalize_shared_and_local(eid_insp, ok=False, err_msg=str(exc))
+                raise
+
+            pub_subs = [
+                s for s in v1_1_man["subjects"] if s["split"] in ("train_cal", "dev_val")
+            ]
+            digests_150: dict[str, str] = dict(insp["digests"])
+            xqc_v1_2_map: dict[str, dict[str, Any]] = dict(insp["xqc_v1_2_by_id"])
+            dev_v1_2_map: dict[str, dict[str, Any]] = dict(insp["dev_v1_2_by_id"])
+            distinct_130: list[dict[str, Any]] = list(insp["distinct_rows"])
+            twins_20: list[dict[str, Any]] = list(insp["twin_rows"])
+            block_gates_10: dict[str, dict[str, Any]] = dict(insp["block_gates"])
+
+            rem_blks = sorted(insp["remaining_blocks"])
+            fresh_trained_total = 0
+            summed_new_train_gpu_sec = 0.0
+            wave_idx = 0
+            cursor = 0
+            while cursor < len(rem_blks):
+                batch_blks = rem_blks[
+                    cursor : cursor + MAX_CONCURRENT_V1_2_DEV_CAL_SHARDS
+                ]
+                b_args = [
+                    (
+                        b_id,
+                        [s for s in pub_subs if s["cluster_block_id"] == b_id],
+                        selected_recipe,
+                        stage_a_sha,
+                    )
+                    for b_id in batch_blks
+                ]
+                eid_w = _reserve_shared_and_local(
+                    f"v1_2_dev_cal_train_wave{wave_idx}_{len(b_args)}xL4",
+                    len(b_args),
+                    V1_2_DEV_CAL_SHARD_L4_TIMEOUT_SEC,
+                    FULL_L4_CONTAINER_USD_PER_HR,
+                )
+                try:
+                    w_outs = list(train_s1r_v1_2_dev_cal_block_l4.starmap(b_args))
+                    _finalize_shared_and_local(
+                        eid_w,
+                        ok=True,
+                        elapsed_list=[float(o["worker_elapsed_sec"]) for o in w_outs],
+                    )
+                except Exception as exc:
+                    _finalize_shared_and_local(eid_w, ok=False, err_msg=str(exc))
+                    raise
+
+                for o in w_outs:
+                    fresh_trained_total += int(o["fresh_unique_models_trained"])
+                    summed_new_train_gpu_sec += float(o["worker_elapsed_sec"])
+                    digests_150.update(o["digests"])
+                    xqc_v1_2_map.update(o["xqc_v1_2_by_id"])
+                    dev_v1_2_map.update(o["dev_v1_2_by_id"])
+                    distinct_130.extend(o["distinct_rows"])
+                    twins_20.extend(o["twin_rows"])
+                    block_gates_10[str(o["block_id"])] = o["arch_gate_result"]
+                cursor += len(batch_blks)
+                wave_idx += 1
+
+            if len(digests_150) != 150 or len(distinct_130) != 130 or len(twins_20) != 20:
+                raise S1RV12GuardError(
+                    f"Expected 150 slots / 130 unique / 20 twin pairs, got "
+                    f"{len(digests_150)} / {len(distinct_130)} / {len(twins_20)}!"
+                )
+            if sum(1 for t in twins_20 if t["byte_identical_verified"]) != 20:
+                raise S1RV12GuardError(
+                    "Not all 20 boundary source twin pairs are byte-identical!"
+                )
+
+            agg_150_sha = _sha256_bytes(
+                "\n".join(
+                    f"{k}:{digests_150[k]}" for k in sorted(digests_150)
+                ).encode("utf-8")
+            )
+            agg_150_json_sha = _sha256_bytes(
+                json.dumps(
+                    digests_150, sort_keys=True, separators=(",", ":")
+                ).encode("ascii")
+            )
+
+            qc_summary_by_cell = {}
+            all_cells_pass = True
+            for sp_nm in ("train_cal", "dev_val"):
+                for aid in ("s1_tf_34k", "s1_gru_35k"):
+                    cell_subs = [
+                        s
+                        for s in pub_subs
+                        if s["split"] == sp_nm and s["arch_id"] == aid
+                    ]
+                    cell_uniq = [
+                        s
+                        for s in cell_subs
+                        if not str(s["subject_id"]).endswith(
+                            ("_src_high_s0", "_src_high_s1")
+                        )
+                    ]
+                    min_s = math.ceil(MIN_COHORT_V1_2_QUAL_RATE * len(cell_subs))
+                    min_u = math.ceil(MIN_COHORT_V1_2_QUAL_RATE * len(cell_uniq))
+                    xs = sum(
+                        1
+                        for s in cell_subs
+                        if xqc_v1_2_map[str(s["subject_id"])]["qualified_v1_2"]
+                    )
+                    xu = sum(
+                        1
+                        for s in cell_uniq
+                        if xqc_v1_2_map[str(s["subject_id"])]["qualified_v1_2"]
+                    )
+                    ds = sum(
+                        1
+                        for s in cell_subs
+                        if dev_v1_2_map[str(s["subject_id"])]["qualified_v1_2"]
+                    )
+                    du = sum(
+                        1
+                        for s in cell_uniq
+                        if dev_v1_2_map[str(s["subject_id"])]["qualified_v1_2"]
+                    )
+                    cell_ok = bool(
+                        xs >= min_s and xu >= min_u and ds >= min_s and du >= min_u
+                    )
+                    if not cell_ok:
+                        all_cells_pass = False
+                    qc_summary_by_cell[f"{sp_nm}::{aid}"] = {
+                        "arch_id": aid,
+                        "cell_passed_v1_2_85pct_gate": cell_ok,
+                        "d_eval_dev_v1_2_qualified_slots": ds,
+                        "d_eval_dev_v1_2_qualified_unique_weights": du,
+                        "d_eval_dev_v1_2_slot_rate": round(ds / float(len(cell_subs)), 6),
+                        "d_eval_dev_v1_2_unique_rate": round(
+                            du / float(len(cell_uniq)), 6
+                        ),
+                        "min_required_slots": min_s,
+                        "min_required_unique_weights": min_u,
+                        "split": sp_nm,
+                        "total_slots": len(cell_subs),
+                        "total_unique_weights": len(cell_uniq),
+                        "xqc_v1_2_qualified_slots": xs,
+                        "xqc_v1_2_qualified_unique_weights": xu,
+                        "xqc_v1_2_slot_rate": round(xs / float(len(cell_subs)), 6),
+                        "xqc_v1_2_unique_rate": round(xu / float(len(cell_uniq)), 6),
+                    }
+
+            bill_after_train = guard.sync_all_sources(REPO_ROOT)
+            distinct_130_sorted = sorted(
+                distinct_130, key=lambda r: str(r["representative_subject_id"])
+            )
+            twins_20_sorted = sorted(
+                twins_20,
+                key=lambda r: (
+                    str(r["cluster_block_id"]),
+                    str(r["low_or_first_slot_id"]),
+                ),
+            )
+            train_rec_doc = {
+                "all_20_boundary_source_twin_pairs": twins_20_sorted,
+                "all_130_distinct_checkpoints": distinct_130_sorted,
+                "all_150_slot_digests": dict(sorted(digests_150.items())),
+                "all_dev_cal_cells_pass_v1_2_85pct_qc": all_cells_pass,
+                "block_level_v1_2_gates": dict(sorted(block_gates_10.items())),
+                "cached_blocks_verified_count": len(insp["cached_complete_blocks"]),
+                "dev_cal_150slot_checkpoints_aggregate_sha256": agg_150_sha,
+                "dev_cal_150slot_checkpoints_canonical_json_sha256": agg_150_json_sha,
+                "driver_sha256_verified": driver_sha,
+                "fresh_blocks_trained_count": len(rem_blks),
+                "fresh_unique_models_trained_in_continuation": fresh_trained_total,
+                "modal_app_id": str(getattr(app, "app_id", "") or ""),
+                "pinned_v1_1_blk00_30slot_aggregate_sha256_verified": insp[
+                    "v1_1_blk00_30slot_aggregate_sha256_verified"
+                ],
+                "pinned_v1_2_pilot_30slot_aggregate_sha256_verified": insp[
+                    "v1_2_pilot_30slot_aggregate_sha256_verified"
+                ],
+                "pinned_v1_2_sentinel_companion_sha256_verified": (
+                    PINNED_V1_2_SENTINEL_COMPANION_SHA256
+                ),
+                "pinned_v1_2_sentinel_receipt_sha256_verified": (
+                    PINNED_V1_2_SENTINEL_RECEIPT_SHA256
+                ),
+                "protocol_version": "v1.2_dev_cal_only_150slot_cohort_and_20arm_eval",
+                "qc_summary_by_split_and_arch": qc_summary_by_cell,
+                "rung_id": "S1R",
+                "same_sign_byte_identical_source_pairs_verified": 20,
+                "schema_version": "muat_zoo1_s1r_v1_2_dev_cal_training_receipt_v1",
+                "scope_enforcement": {
+                    "evaluator_vault_mounted": False,
+                    "sealed_test_checkpoints_generated": 0,
+                    "sealed_volume_mounted": False,
+                },
+                "selected_recipe_id": PINNED_SELECTED_RECIPE_ID,
+                "shared_billing_after_dev_cal_training": bill_after_train,
+                "stage_a_receipt_sha256_verified": stage_a_sha,
+                "summed_new_training_gpu_elapsed_sec": round(summed_new_train_gpu_sec, 4),
+                "v1_1_manifest_sha256_verified": PINNED_V1_1_MANIFEST_BODY_SHA256,
+                "v1_2_manifest_sha256_verified": PINNED_V1_2_MANIFEST_BODY_SHA256,
+                "v1_2_margin_qc_module_sha256_verified": scorer_sha,
+            }
+            dev_cal_train_rec_p.write_text(
+                json.dumps(train_rec_doc, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            if not all_cells_pass:
+                raise S1RV12GuardError(
+                    f"S1-R v1.2 dev/cal cohort QC HOLD; preserved receipt at {dev_cal_train_rec_p}!"
+                )
+
+        # 2. Evaluate 20-arm native behavioral weight editor + paradigm ablations on dev_val
+        offline_ms = round(float(sent_rec["cold_sec_per_unique_model"]) * 1000.0, 3)
+        eid_eval = _reserve_shared_and_local(
+            "v1_2_dev_val_20arm_native_editor_and_ablations_l4",
+            1,
+            V1_2_DEV_EVAL_L4_TIMEOUT_SEC,
+            FULL_L4_CONTAINER_USD_PER_HR,
+        )
+        try:
+            ev_out = evaluate_s1r_v1_2_dev_val_and_render_report_l4.remote(
+                selected_recipe,
+                stage_a_sha,
+                agg_150_sha,
+                qc_summary_by_cell,
+                offline_ms,
+                driver_sha,
+            )
+            _finalize_shared_and_local(
+                eid_eval,
+                ok=True,
+                elapsed_list=[float(ev_out["worker_elapsed_sec"])],
+            )
+        except Exception as exc:
+            _finalize_shared_and_local(eid_eval, ok=False, err_msg=str(exc))
+            raise
+
+        bill_final = guard.sync_all_sources(REPO_ROOT)
+        train_rec_sha = _sha256_bytes(dev_cal_train_rec_p.read_bytes())
+        dev_ab_doc = {
+            "bound_dev_cal_150slot_checkpoints_aggregate_sha256": agg_150_sha,
+            "bound_dev_cal_training_receipt_sha256": train_rec_sha,
+            "driver_sha256_verified": driver_sha,
+            "schema_version": "muat_zoo1_s1r_v1_2_dev_paradigm_ablations_v1",
+            **ev_out["dev_paradigm_ablations"],
+        }
+        dev_ab_p.write_text(
+            json.dumps(dev_ab_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        dev_ab_sha = _sha256_bytes(dev_ab_p.read_bytes())
+
+        dev_res_doc = {
+            "bound_dev_cal_150slot_checkpoints_aggregate_sha256": agg_150_sha,
+            "bound_dev_cal_training_receipt_sha256": train_rec_sha,
+            "bound_dev_paradigm_ablations_sha256": dev_ab_sha,
+            "bound_v1_2_sentinel_companion_sha256": PINNED_V1_2_SENTINEL_COMPANION_SHA256,
+            "bound_v1_2_sentinel_receipt_sha256": PINNED_V1_2_SENTINEL_RECEIPT_SHA256,
+            "descriptive_interior_within_block_pairs": ev_out[
+                "descriptive_interior_within_block_pairs"
+            ],
+            "dev_eval_worker_elapsed_sec": ev_out["worker_elapsed_sec"],
+            "dev_val_results": ev_out["dev_val_results"],
+            "driver_sha256_verified": driver_sha,
+            "modal_app_id": str(getattr(app, "app_id", "") or ""),
+            "protocol_version": "v1.2_dev_cal_only_150slot_cohort_and_20arm_eval",
+            "qc_summary_by_split_and_arch": qc_summary_by_cell,
+            "rung_id": "S1R",
+            "schema_version": "muat_zoo1_s1r_v1_2_dev_results_v1",
+            "scope_enforcement": {
+                "evaluator_vault_mounted": False,
+                "sealed_test_checkpoints_generated": 0,
+                "sealed_volume_mounted": False,
+            },
+            "selected_recipe_id": PINNED_SELECTED_RECIPE_ID,
+            "shared_billing_after_dev_val_evaluation": bill_final,
+            "stage_a_receipt_sha256_verified": stage_a_sha,
+            "v1_1_manifest_sha256_verified": PINNED_V1_1_MANIFEST_BODY_SHA256,
+            "v1_2_manifest_sha256_verified": PINNED_V1_2_MANIFEST_BODY_SHA256,
+            "v1_2_margin_qc_module_sha256_verified": scorer_sha,
+        }
+        dev_res_p.write_text(
+            json.dumps(dev_res_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        dev_rep_p.write_text(str(ev_out["dev_report_md"]), encoding="utf-8")
+
+        promo_out = ev_out["dev_val_results"]["gate_evaluations"][
+            "simplicity_and_resolution_promotion_decision"
+        ]
+        print(
+            json.dumps(
+                {
+                    "dev_cal_150slot_checkpoints_aggregate_sha256": agg_150_sha,
+                    "dev_cal_training_receipt_sha256": train_rec_sha,
+                    "dev_eval_worker_elapsed_sec": ev_out["worker_elapsed_sec"],
+                    "dev_paradigm_ablations_sha256": dev_ab_sha,
+                    "dev_report_sha256": _sha256_bytes(dev_rep_p.read_bytes()),
+                    "dev_results_sha256": _sha256_bytes(dev_res_p.read_bytes()),
+                    "driver_sha256": driver_sha,
+                    "fresh_blocks_trained_count": len(rem_blks),
+                    "fresh_unique_models_trained": fresh_trained_total,
+                    "modal_app_id": str(getattr(app, "app_id", "") or ""),
+                    "mode": mode,
+                    "primary_gate_flags": ev_out["dev_val_results"]["gate_evaluations"][
+                        "primary_pooled_blend_head"
+                    ],
+                    "promotion_decision": promo_out,
+                    "qc_summary_by_split_and_arch": qc_summary_by_cell,
+                    "shared_billing_after_dev_val": bill_final,
                 },
                 indent=2,
                 sort_keys=True,

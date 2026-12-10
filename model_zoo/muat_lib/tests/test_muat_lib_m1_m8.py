@@ -370,6 +370,36 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert classify_project_modal_app("ap-mSA5ZM8syAaRcclNhNJ1rm", "review") == "s1r"
     assert classify_project_modal_app("ap-siTihGqMVk7R8kh052lRvn", "review") == "s1r"
     assert classify_project_modal_app("ap-bGNhLwHKvLTtaeEu96d54Z", "review") == "s1r"
+    assert classify_project_modal_app("ap-gf5QjyiH6SWMER6heYrZ1i", "review") == "s1r"
+    assert classify_project_modal_app("ap-4DgOqxlLzwFmWNLSuqX1f8", "review") == "s1r"
+    assert (
+        classify_project_modal_app("ap-OSEvZTVznqmXxlOF4DSjOE", "review") == "lean_waves"
+    )
+    assert (
+        classify_project_modal_app("ap-1M9m60A2pVHjo1KT1rmRki", "custom") == "docs_infra"
+    )
+    assert (
+        classify_project_modal_app("ap-new", "muat-related-works-library-builder")
+        == "docs_infra"
+    )
+
+    # Verify idempotent historical study ledger import & $0.25 contingency allocation metadata
+    fake_repo = tmp_path / "fake_repo"
+    m6_dir = fake_repo / "milestones/06_empirical_and_open_llms"
+    m6_dir.mkdir(parents=True)
+    (m6_dir / "zoo1_s1r_billing_ledger.json").write_text(
+        '{"entries": [{"app_id": "ap-s1r-1", "entry_id": "s1r_e1", '
+        '"metered_upper_usd": 0.25, "reserved_upper_bound_usd": 0.50, '
+        '"status": "COMPLETED_LOCAL"}]}\n',
+        encoding="utf-8",
+    )
+    imp_guard = ProjectBillingGuard(tmp_path / "imp_reg.json")
+    d1 = imp_guard.import_historical_study_ledgers(fake_repo)
+    d2 = imp_guard.import_historical_study_ledgers(fake_repo)
+    assert len(d1["entries"]) == 1 and len(d2["entries"]) == 1
+    assert d2["study_subcaps_usd"]["s1r"] == 4.75
+    assert d2["study_subcaps_usd"]["ablation_lane"] == 3.75
+    assert len(d2["allocation_transfers"]) == 1
 
 
 def test_s1r_v1_2_margin_aware_qc_exact_passes_and_hedge_swap_fails() -> None:
@@ -410,4 +440,48 @@ def test_s1r_v1_2_margin_aware_qc_exact_passes_and_hedge_swap_fails() -> None:
         ]["near_tie_mean_decision_regret"]
         == 0.03
     )
+
+
+def test_s1r_v1_2_transport_shim_mini_fixture_end_to_end(tmp_path: Path) -> None:
+    from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
+        build_s1r_manifest,
+        generate_s1r_family_pools,
+    )
+    from model_zoo.dataset_generation.zoo1_s_ladder import build_s_rung_arch
+    from model_zoo.muat_lib.s1r_v1_2_transport_shim import score_s1r_v1_2_rung_on_split
+
+    pools = generate_s1r_family_pools()
+    manifest = build_s1r_manifest(pools=pools)
+    mini_blks = {"S1R_dev_val_s1_tf_34k_blk00", "S1R_dev_val_s1_gru_35k_blk00"}
+    mini_man = {
+        **manifest,
+        "independent_blocks": [
+            b
+            for b in manifest["independent_blocks"]
+            if b["cluster_block_id"] in mini_blks
+        ],
+        "subjects": [
+            s for s in manifest["subjects"] if s["cluster_block_id"] in mini_blks
+        ],
+    }
+    for s in mini_man["subjects"]:
+        torch.manual_seed(int(s["lineage_seed"]))
+        m = build_s_rung_arch(s["arch_id"])
+        torch.save({"state_dict": m.state_dict()}, tmp_path / f"{s['subject_id']}.pt")
+
+    ev_mini = pools["D_eval_dev_seqs"].reshape(384, 8, 12)[::16].reshape(-1, 12)
+    res = score_s1r_v1_2_rung_on_split(
+        split_name="dev_val",
+        manifest=mini_man,
+        ckpt_root=tmp_path,
+        pools=pools,
+        eval_seqs=ev_mini,
+        device="cpu",
+        direct_steps=2,
+        measured_offline_teacher_gpu_ms_per_ckpt=31180.0,
+    )
+    assert len(res["arms"]) == 20
+    addon = res["scaling_law_measurement_contract_v1_1"]
+    assert addon["contract_version"] == "SCALING_LAW_MEASUREMENT_CONTRACT_v1.1"
+    assert len(addon["granular_per_block_scaling_contract_rows"]) > 20
 
