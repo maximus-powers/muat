@@ -149,6 +149,41 @@
       "worker_elapsed_secs": [
         34.6457
       ]
+    },
+    {
+      "app_id": "ap-yjLrZgwR1XJQRP8voG246X",
+      "completed_unix": 1796932484.312,
+      "entry_id": "S1R_cold_sentinel_2blocks_l4_673725a03f",
+      "metered_upper_usd": 0.285698,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.5175,
+      "rung_id": "S1R",
+      "stage": "cold_sentinel_2blocks_l4",
+      "started_unix": 1796931910.586,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        279.2365,
+        555.1222
+      ]
+    },
+    {
+      "app_id": "ap-KzMSR3Ta6Ls8mjQeyG9ikN",
+      "completed_unix": 1796932623.441,
+      "entry_id": "S1R_export_saved_sentinel_qc_cpu_0108800163",
+      "metered_upper_usd": 0.002215,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.011667,
+      "rung_id": "S1R",
+      "stage": "export_saved_sentinel_qc_cpu",
+      "started_unix": 1796932601.87,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 180,
+      "worker_elapsed_secs": [
+        9.8611
+      ]
     }
   ],
   "hard_combined_c1e_plus_s_cap_usd": 18.0,
