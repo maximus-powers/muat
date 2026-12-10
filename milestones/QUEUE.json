@@ -11,6 +11,10 @@
   "astra_core_approved_sha": "66b0aa8175e99950ae4868f0e302f7d0ad3eedfd",
   "m6_zoo1_phase1_authorized": true,
   "m6_zoo1_phase1_cap_usd": 12.0,
+  "m6_zoo1_phase1_method_freeze_approved": true,
+  "m6_zoo1_phase1_method_freeze_sha": "cfffd88a4e7c88ac4cdc170b77e90103337ba66a",
+  "m6_overnight_through_10m_authorized": true,
+  "m6_overnight_hard_param_ceiling": 10000000,
   "orchestrator": "carbon",
   "standing_independent_verifier": "astra",
   "rules": {
@@ -244,7 +248,7 @@
       "depends_on": ["M5-01", "M4-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Digest-keyed v2 real-only bundle (46e1f1d6..., binding 8d7abb777e8a..., 0 virtual teachers) + preserved v1 distill bundle (a2c79dbb...) + 3,072-row dev dry-run complete (0 sealed looks; $4.2875/$12.00 total); awaiting Astra v2 Method-Freeze sign-off & P_audit_sealed (4c53243b...) handoff",
+      "next_command": "Astra SCIENTIFIC METHOD FREEZE APPROVED at cfffd88 (v2 bundle 46e1f1d6..., binding 8d7abb77...); guarded one-shot runner & dummy preflight staged for Astra guard sign-off before single real P_audit_sealed (4c53243b...) run",
       "artifacts": [
         "milestones/06_empirical_and_open_llms/ZOO1_PHASE1_PREREG.md",
         "milestones/06_empirical_and_open_llms/zoo1_phase1_manifest.json",
@@ -253,46 +257,50 @@
         "milestones/06_empirical_and_open_llms/zoo1_full_generation_report.json",
         "milestones/06_empirical_and_open_llms/frozen_dev_configs.json",
         "milestones/06_empirical_and_open_llms/zoo1_dev_results.json",
+        "milestones/06_empirical_and_open_llms/zoo1_oneshot_guard_preflight.json",
         "model_zoo/dataset_generation/zoo1_phase1.py",
         "model_zoo/dataset_generation/zoo1_compilers.py",
         "model_zoo/dataset_generation/zoo1_evaluator.py",
         "milestones/scripts/modal_zoo1_train_cal_gen.py",
         "milestones/scripts/modal_zoo1_dev_and_sealed_gen.py",
-        "milestones/scripts/modal_zoo1_dev_experiments.py"
+        "milestones/scripts/modal_zoo1_dev_experiments.py",
+        "milestones/scripts/modal_zoo1_guarded_oneshot_runner.py"
       ],
-      "notes": "Authorized by Max via Tutor (<=$12.00 total Modal cap). Strict lineage & compositional holdouts; physical air-gap on sealed_test/ until frozen audit with Astra."
+      "notes": "Authorized by Max via Tutor (<=$12.00 Phase 1 Modal cap; $4.29 spent so far). Retained as standalone native-compilation regression control."
     },
     {
       "task_id": "M6-02",
       "milestone": "06_empirical_and_open_llms",
-      "title": "Zoo-1 Phase 2 (Exp #4 Mechanistic Twins + Exp #5 Vision/Control Cross-Modality)",
+      "title": "M6-02A (~30K 5-Exp Complexity Isolation C1-C5) -> M6-02B Progressive Scaling Ladder (30K -> 100K -> 300K -> 1M -> 3M -> 10M)",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
+      "status": "pending",
       "depends_on": ["M6-01"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "HELD BY MAX ($0 spend): Wait until Zoo-1 Phase 1 (#1-#3) lands and passes Astra audit",
+      "next_command": "Overnight AFK authorized up to 10M params: ZOO1_COMPLEXITY_AND_SCALING_PREREG.md + ROADMAP/MODEL_ZOOS staged for Astra co-sign alongside M6-01 one-shot guard; execute C1..C5 at ~30K first, then earn S1..S6 (hard stop at 10M)",
       "artifacts": [
-        "milestones/MODEL_ZOOS.md"
+        "milestones/ROADMAP.md",
+        "milestones/MODEL_ZOOS.md",
+        "milestones/06_empirical_and_open_llms/ZOO1_COMPLEXITY_AND_SCALING_PREREG.md"
       ],
-      "notes": "Explicitly held until Phase 1 (#1-#3) completes and is reviewed."
+      "notes": "Authorized overnight by Max via Tutor up to 10M parameters ONLY. Fix complexity at ~30K (C1..C5) before scaling size (30K->100K->300K->1M->3M->10M), with Astra co-sign & 1-look sealed audit per earned rung."
     },
     {
       "task_id": "M6-03",
       "milestone": "06_empirical_and_open_llms",
-      "title": "Zoo-2 (SmolLM2/Qwen2.5 Open LLMs + Zoo-2B) -> Zoo-3 (Multi-Family HF)",
+      "title": "Zoo-2 (SmolLM2/Qwen2.5 100M-1B Open LLMs + Zoo-2B) -> Zoo-3 (Multi-Family HF)",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
       "status": "blocked",
       "depends_on": ["M6-02"],
       "attempts": 0,
       "max_attempts": 2,
-      "next_command": "HELD BY MAX ($0 spend): Do NOT touch real LLMs, H0-H5 Horizons, or public releases until Max reviews Zoo-1",
+      "next_command": "STRICTLY HELD AT $0 OVERNIGHT: Hard stop at 10M params (M6-02B S6); do NOT touch 100M+ LLMs, Zoo-3, H0-H5 Horizons, or public releases",
       "artifacts": [
         "milestones/MODEL_ZOOS.md"
       ],
-      "notes": "Strictly held at $0 spend per Max's directive."
+      "notes": "Strictly held at $0 spend per Max's overnight ceiling."
     }
   ]
 }

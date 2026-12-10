@@ -26,9 +26,9 @@
   "checklist": [
     {"item": "Prior-baseline repository regression suite (646 pytest + 165-file checksum manifest recorded at 9e7ad67/85c4c2a; re-verify in Sprint 0 CI)", "done": true},
     {"item": "[GATE] Scoped M1–M5 Lean proofs (0 sorry, clean #print axioms, Astra blind back-translation) + S0-05/S0-06 Zoo-0 3-diagnostic reproduction", "done": true},
-    {"item": "Zoo-1 Phase 1 (Authorized <=$12 cap — Exp #1 Surgical Multi-Behavior Editing, Exp #2 Unsupervised Discovery & Model Arithmetic, Exp #3 Cross-Architecture Translation MLP<->GRU<->Transformer)", "done": false},
-    {"item": "[HELD] Zoo-1 Phase 2 (Exp #4 Mechanistic Twins + Exp #5 Small-Scale Vision/Control Cross-Modality — held until Phase 1 #1-#3 lands & is audited)", "done": false},
-    {"item": "[HELD] Zoo-2 (SmolLM2 / Qwen2.5 Open LLMs + Double-Blind Mystery-Axis Test Zoo-2B) — held at $0 spend until Max reviews Zoo-1", "done": false},
-    {"item": "[HELD] Zoo-3 (Sealed Multi-Family Public HF Checkpoints) + Public Behavioral Observatory (human approval gate before any public release)", "done": false}
+    {"item": "Zoo-1 Phase 1 (Authorized <=$12 cap — Astra SCIENTIFIC METHOD FREEZE APPROVED at cfffd88; guarded one-shot runner & dummy preflight staged for single P_audit_sealed run)", "done": false},
+    {"item": "M6-02A (~30K 5-Exp Complexity Isolation C1-C5: same-input interaction + sibling exceptions, noisy/rare + keyed set encoder, factorized/shared-block decoder rank, compressed internal probes, ambiguous edit + search)", "done": false},
+    {"item": "M6-02B Progressive Scaling Ladder (30K -> 100K -> 300K [width/depth + 2nd arch] -> 1M -> 3M -> 10M hard overnight ceiling, Astra-audited per rung)", "done": false},
+    {"item": "[HELD AT $0] Zoo-2 (100M-1B Open LLMs SmolLM2/Qwen2.5), Zoo-3 (Multi-Family HF), H0-H5 Horizons, and Public Releases", "done": false}
   ]
 }

@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "mode": "dummy_guard_preflight",
+  "zero_sealed_access": {
+    "sealed_volume_mounted": false,
+    "evaluator_vault_mounted": false,
+    "evaluator_secret_attached": false,
+    "sealed_split_looks": 0
+  },
+  "ruff_passed": true,
+  "pinned_repo_files_verified": {
+    "model_zoo/dataset_generation/zoo1_phase1.py": "47cfa75e8d81174db6da9f2650b9c7c84c09e6a6ac7c74fb188216ceb3e00554",
+    "model_zoo/dataset_generation/zoo1_compilers.py": "42c41a462fb0cb0d0bb22c653298d12040755dcb5d8249d40caef291f352ce8c",
+    "model_zoo/dataset_generation/zoo1_evaluator.py": "970f2fc9a7c24ac3be3ab961fbff9d7a10e90875f1f8d61d3fac63b23aca4d0e",
+    "milestones/06_empirical_and_open_llms/zoo1_phase1_manifest.json": "25ee314f3bf2a05eb9b4ca59baa9008211fb9047e2f406a98a434d4acb7a0681",
+    "milestones/06_empirical_and_open_llms/frozen_dev_configs.json": "174c9d198bb03adf4add465cb7a707dbc4e032f4229bcea770e0ce6ee5917f5a",
+    "milestones/06_empirical_and_open_llms/zoo1_dev_results.json": "a077bd5ce435fdc901a7da5bc59cacd3b00de25f855bce2f7bdf852dcbdc9f6b"
+  },
+  "pre_deserialization_bundle_verification": {
+    "v2_real_only_bytes": 148373379,
+    "v2_real_only_sha256": "46e1f1d643501f6272375127553f16408087332eff970af71cc60c85c21dd075",
+    "v2_fit_binding_digest": "8d7abb777e8a10298b799448581e25ef9a79896a955733b6f51fb4f7b02c2e53",
+    "v1_comp_distill_bytes": 126895419,
+    "v1_comp_distill_sha256": "a2c79dbb3a4ccde7d5857b264b121b081f5ec25b40118a4caa010e122ec5eda5",
+    "dev_340_checkpoints_aggregate_sha256": "9d65c6d39ba70ae6f66a4a961ff7dc925e0ab225faf5fff3e09b48af40ffeaaa",
+    "escrow_reserve_ids_sha256": "3aedcd90ce2b4040c6dca0a16b13913367d321cea0a160cd8c8a31f65e672b34"
+  },
+  "synthetic_guard_tests": {
+    "sorted_json_162_ckpt_digest_verified": true,
+    "wrong_bundle_digest_rejected_before_load": true,
+    "tampered_1byte_ckpt_rejected": true,
+    "extra_rogue_ckpt_file_rejected": true,
+    "missing_ckpt_file_rejected": true,
+    "aes256_gcm_aad_and_compact_json_commitment_verified": true,
+    "wrong_escrow_commitment_rejected": true,
+    "durable_claim_first_run_eval_calls": 1,
+    "durable_claim_retry_eval_calls": 1,
+    "durable_claim_changed_code_sha_eval_calls": 1,
+    "concurrent_2process_race_total_eval_calls": 1,
+    "concurrent_contender_rejected": true,
+    "orphaned_crashed_claim_rejected_zero_evals": true,
+    "raw_logit_and_nonce_leak_filter_verified": true
+  },
+  "elapsed_sec": 8.758
+}

@@ -3,7 +3,7 @@
 > **Purpose:** Single-file state snapshot in Git so any fresh agent or switched provider account can resume in `<30s` with zero chat history. Updated at the end of every wave (`wave_id` + `commit_sha`) and generation-stamped on `modal://muat-mission-control`.
 
 ## 1. Current State Snapshot
-- **Updated:** `2026-12-10T04:48:00Z`
+- **Updated:** `2026-12-10T05:19:00Z`
 - **Active Branch:** `feat/muat-latent-adam-proof`
 - **Astra Approved Plan SHA (`astra_approved_sha`):** `33427e89878f98c41d575f16083385576da686a1` (**`APPROVED`**)
 - **Frozen Spec Cone & Astra `S0-04` Lock (`spec_lock.json` v2.0.0 — `APPROVED`, Untouched):**
@@ -11,10 +11,11 @@
   - `transitive_cone_sha256`: `a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96`
   - `checker_source_sha256`: `90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb`
 - **Astra Approved Core `M1–M5` SHA (`astra_core_approved_sha`):** `66b0aa8175e99950ae4868f0e302f7d0ad3eedfd` (**`CORE M1-M5 APPROVED · M4-01 APPROVED`**)
-- **Phase:** **`M6-01` (`Zoo-1` Phase 1: Experiments #1–#3) — ALL `502 / 502` Models GENERATED (`$1.2138 / $3.00`), Digest-Keyed v2 Strict Real-Teachers-Only Method Bundle (`46e1f1d6...`, `0` Virtual Teachers) + Preserved v1 Compositional-Distillation Bundle (`a2c79dbb...`) + `3,072`-Row Dev Dry-Run COMPLETED (`0` Sealed Looks) — Resubmitted to Astra for Method-Freeze Sign-Off & One-Shot `P_audit_sealed` (`4c53243b...`) Release** (`Zoo-1` Phase 2 #4–#5, `Zoo-2`/`Zoo-3` LLMs, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
-- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 **`$4.2875 / $12.00` cap** (`$1.2138 / $3.00` `502`-model generation + `$3.0737` v1/v2 dev fits, Astra audits, & `3,072`-row dry-run; `$7.7125` headroom remaining)
+- **Astra Approved `Zoo-1` Phase 1 Scientific Method Freeze (`m6_zoo1_phase1_method_freeze_sha`):** `cfffd88a4e7c88ac4cdc170b77e90103337ba66a` (**`SCIENTIFIC METHOD FREEZE APPROVED`** for `v2` bundle `46e1f1d6...`, binding `8d7abb77...`, `0` virtual teachers, `0` sealed looks)
+- **Phase:** **`M6-01` Guarded One-Shot Runner + Dummy Preflight (`modal_zoo1_guarded_oneshot_runner.py`) & `M6-02` Overnight Preregistration (`ZOO1_COMPLEXITY_AND_SCALING_PREREG.md`: `~30K` `C1–C5` Complexity Isolation + `30K → 10M` Progressive Scaling Ladder) Staged for Concurrent Astra Co-Sign** (`Zoo-2` `100M–1B` LLMs, `Zoo-3`, `H0–H5` Horizons, and public releases remain **HELD at `$0.00`**)
+- **Cumulative Metered Modal Spend:** Core cycle `$0.58 / $3.00` (closed); `M6` Phase 1 **`$4.30 / $12.00` cap** (`$1.2138 / $3.00` `502`-model generation + `$3.08` dev fits, dry-run, & dummy guard preflight; `~$7.70` Phase 1 headroom remaining)
 - **Sealed Split Looks:** `0`
-- **Communication Route:** Max authorized `Zoo-1` Phase 1 (`Exp #1–#3`, `≤$12.00` Modal cap) via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) immediately following Astra's combined Core `M1–M5` approval (`66b0aa8175e99950ae4868f0e302f7d0ad3eedfd`).
+- **Communication Route:** Max granted overnight AFK authorization via Tutor (`mcp:launch:213670967c4d2a3252cc9e1bfdea453dc393fc2c4f8f3495eaf5c38297cd1067`) to complete `Zoo-1` Phase 1 (`<= $12` cap), execute the `~30K` 5-experiment complexity isolation suite (`C1–C5`), and climb the progressive scaling ladder up to **`10M` parameters (`S1–S6`)** with Astra (`bb08651c-9bb8-418f-ad60-2cb7aafe4153`) co-signing and auditing every rung.
 
 ## 2. Core Milestones (`M1`–`M5`) Verified & Astra-Approved Deliverables
 - **`33 / 33` Machine-Verified Lean `v4.16.0` Declarations at `0 sorry` (`ci_verify.py` v2.0.0, Independently Replayed by Astra):**
