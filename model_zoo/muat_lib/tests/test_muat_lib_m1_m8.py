@@ -26,6 +26,7 @@ from model_zoo.muat_lib.harness.billing_guard import (
     BatchReservationSpec,
     BillingCapExceededError,
     ProjectBillingGuard,
+    classify_project_modal_app,
 )
 from model_zoo.muat_lib.harness.report_gen import (
     JsonBoundColumn,
@@ -290,6 +291,85 @@ def test_harness_billing_guard_and_json_report_gen(tmp_path: Path) -> None:
     tampered = md.replace("0.0198", "0.0999")
     with pytest.raises(ValueError, match="Table mismatch"):
         verify_markdown_table_against_json(tampered, records, cols)
+
+
+def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
+    tmp_path: Path,
+) -> None:
+    reg_path = tmp_path / "shared_billing_registry.json"
+    lock_path = tmp_path / "shared_billing_registry.json.lock"
+    guard = ProjectBillingGuard(
+        reg_path,
+        global_project_cap_usd=50.0,
+        historical_closed_spend_usd=10.0,
+        lock_path=lock_path,
+    )
+    # Public fixture: $0.40 + $0.30 reserved and $0.10 provisionally settled under one app ID
+    # must reconcile max(0.10, 0.40 + 0.30) == 0.70 (NOT 0.10!).
+    fixture = {
+        "schema_version": "muat_shared_billing_registry_v2",
+        "global_project_cap_usd": 50.0,
+        "historical_closed_spend_usd": 10.0,
+        "study_subcaps_usd": {"S2_DEV": 2.50},
+        "provider_settled_apps": {
+            "ap-shared-1": {
+                "cost_usd": 0.10,
+                "description": "muat-zoo1-s2-runner",
+                "study_id": "S2_DEV",
+            }
+        },
+        "entries": [
+            {
+                "app_id": "ap-shared-1",
+                "entry_id": "e1",
+                "reserved_upper_bound_usd": 0.40,
+                "status": "RESERVED",
+                "study_id": "S2_DEV",
+            },
+            {
+                "app_id": "ap-shared-1",
+                "entry_id": "e2",
+                "reserved_upper_bound_usd": 0.30,
+                "status": "RESERVED",
+                "study_id": "S2_DEV",
+            },
+            {
+                "app_id": "",
+                "entry_id": "e3_unattrib_1",
+                "reserved_upper_bound_usd": 0.15,
+                "status": "RESERVED",
+                "study_id": "S2_DEV",
+            },
+            {
+                "app_id": "",
+                "entry_id": "e4_unattrib_2",
+                "reserved_upper_bound_usd": 0.25,
+                "status": "RESERVED",
+                "study_id": "S2_DEV",
+            },
+        ],
+    }
+    guard.save_registry(fixture)
+    assert lock_path.exists()
+    loaded = guard.load_registry()
+    # 0.70 (shared app max(0.10, 0.40+0.30)) + 0.15 + 0.25 (unattributed) == 1.10
+    assert abs(guard.compute_effective_spend(loaded, study_id="S2_DEV") - 1.10) < 1e-6
+    assert abs(guard.compute_effective_spend(loaded, study_id=None) - 11.10) < 1e-6
+
+    # Once provider settlement rises to $0.85 > $0.70, max(0.85, 0.70) == 0.85 -> 1.25
+    updated = guard.record_settled_provider_apps(
+        {"ap-shared-1": {"cost_usd": 0.85, "study_id": "S2_DEV"}}
+    )
+    assert abs(guard.compute_effective_spend(updated, study_id="S2_DEV") - 1.25) < 1e-6
+
+    # Verify classifier covers generic Lean, ablation lane, and explicit external review apps
+    assert classify_project_modal_app("ap-231GNefmvoE9WyOIItBXR6", "custom") == "lean_waves"
+    assert classify_project_modal_app("ap-xyz", "muat-lean-wave-verifier") == "lean_waves"
+    assert classify_project_modal_app("ap-xyz", "muat-ablation-lane") == "ablation_lane"
+    assert classify_project_modal_app("ap-tnvX23nyozFcSBEZ0EgjXB", "review") == "s1r"
+    assert classify_project_modal_app("ap-mSA5ZM8syAaRcclNhNJ1rm", "review") == "s1r"
+    assert classify_project_modal_app("ap-siTihGqMVk7R8kh052lRvn", "review") == "s1r"
+    assert classify_project_modal_app("ap-bGNhLwHKvLTtaeEu96d54Z", "review") == "s1r"
 
 
 def test_s1r_v1_2_margin_aware_qc_exact_passes_and_hedge_swap_fails() -> None:

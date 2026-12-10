@@ -1,0 +1,166 @@
+{
+  "all_architectures_pass_v1_2_85pct_qc": true,
+  "all_time_total_project_spent_after_pilot_usd": 18.294894,
+  "billing_after_v1_2_sentinel": {
+    "active_rung": "S1R",
+    "combined_effective_spent_usd": 7.589122,
+    "combined_remaining_headroom_usd": 10.410878,
+    "combined_worst_case_committed_usd": 7.589122,
+    "hard_combined_cap_usd": 18.0,
+    "hard_s1r_subcap_usd": 2.5,
+    "inflight_s1r_entries_count": 5,
+    "next_stage_upper_bound_usd": 0.0,
+    "prior_c1e_plus_s1_plus_wide30k_union_effective_usd": 5.919468,
+    "provider_settled_c1e_usd": 1.552083,
+    "provider_settled_s1r_usd": 1.548437,
+    "provider_settled_s_prior_usd": 1.709308,
+    "s1r_effective_spent_usd": 1.669654,
+    "s1r_external_verifier_apps": {
+      "ap-3nBfm9t6urqFAdxUYpPAyf": {
+        "cost_usd": 0.00271354,
+        "description": "muat-zoo1-s1r-v1-2-pilot-driver"
+      },
+      "ap-7lHodJH5BxR0anVEJJvuUw": {
+        "cost_usd": 0.11350549,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-LPFKggHl7oCEa8cktFyyIO": {
+        "cost_usd": 0.11972967,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-bGNhLwHKvLTtaeEu96d54Z": {
+        "cost_usd": 0.11041166,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-gMvB8STt9Rn1tqZYB7D71R": {
+        "cost_usd": 0.10900421,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-mSA5ZM8syAaRcclNhNJ1rm": {
+        "cost_usd": 0.04955449,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-siTihGqMVk7R8kh052lRvn": {
+        "cost_usd": 0.04973547,
+        "description": "muat-zoo1-s1r-independent-review"
+      },
+      "ap-tnvX23nyozFcSBEZ0EgjXB": {
+        "cost_usd": 0.11303902,
+        "description": "muat-zoo1-s1r-independent-review"
+      }
+    },
+    "s1r_external_verifier_settled_usd": 0.667694,
+    "s1r_remaining_headroom_usd": 0.830346,
+    "s1r_worst_case_committed_usd": 1.669654
+  },
+  "cold_fresh_unique_models_trained": 26,
+  "cold_sec_per_unique_model": 31.179965,
+  "driver_sha256_verified": "58e40c473c71b6ec2360bdbb6a881090301ce004d2f812fcd2964b652fb2ce27",
+  "modal_app_id": "ap-bCKFKkJxGcQcN54HbyLNv5",
+  "per_architecture_v1_2_qc": {
+    "s1_gru_35k": {
+      "arch_id": "s1_gru_35k",
+      "arch_passed_v1_2_gate": true,
+      "block_id": "S1R_dev_val_s1_gru_35k_blk02",
+      "by_role": {
+        "block_axes_cal": {
+          "d_eval_dev_v1_1_ref_qualified_slots": 7,
+          "d_eval_dev_v1_2_qualified_slots": 9,
+          "scheduled_slots": 9,
+          "xqc_v1_1_ref_qualified_slots": 7,
+          "xqc_v1_2_qualified_slots": 9
+        },
+        "block_oneshot_05_05": {
+          "d_eval_dev_v1_1_ref_qualified_slots": 2,
+          "d_eval_dev_v1_2_qualified_slots": 2,
+          "scheduled_slots": 2,
+          "xqc_v1_1_ref_qualified_slots": 2,
+          "xqc_v1_2_qualified_slots": 2
+        },
+        "block_source": {
+          "d_eval_dev_v1_1_ref_qualified_slots": 0,
+          "d_eval_dev_v1_2_qualified_slots": 4,
+          "scheduled_slots": 4,
+          "xqc_v1_1_ref_qualified_slots": 0,
+          "xqc_v1_2_qualified_slots": 4
+        }
+      },
+      "d_eval_dev_v1_2_qualified_slots": 15,
+      "d_eval_dev_v1_2_qualified_unique_weights": 13,
+      "d_eval_dev_v1_2_slot_qualification_rate": 1.0,
+      "d_eval_dev_v1_2_unique_weight_qualification_rate": 1.0,
+      "min_required_slots_out_of_15": 13,
+      "min_required_unique_weights_out_of_13": 12,
+      "scheduled_slots": 15,
+      "unique_weights": 13,
+      "xqc_v1_2_qualified_slots": 15,
+      "xqc_v1_2_qualified_unique_weights": 13,
+      "xqc_v1_2_slot_qualification_rate": 1.0,
+      "xqc_v1_2_unique_weight_qualification_rate": 1.0
+    },
+    "s1_tf_34k": {
+      "arch_id": "s1_tf_34k",
+      "arch_passed_v1_2_gate": true,
+      "block_id": "S1R_dev_val_s1_tf_34k_blk01",
+      "by_role": {
+        "block_axes_cal": {
+          "d_eval_dev_v1_1_ref_qualified_slots": 7,
+          "d_eval_dev_v1_2_qualified_slots": 9,
+          "scheduled_slots": 9,
+          "xqc_v1_1_ref_qualified_slots": 7,
+          "xqc_v1_2_qualified_slots": 9
+        },
+        "block_oneshot_05_05": {
+          "d_eval_dev_v1_1_ref_qualified_slots": 2,
+          "d_eval_dev_v1_2_qualified_slots": 2,
+          "scheduled_slots": 2,
+          "xqc_v1_1_ref_qualified_slots": 2,
+          "xqc_v1_2_qualified_slots": 2
+        },
+        "block_source": {
+          "d_eval_dev_v1_1_ref_qualified_slots": 4,
+          "d_eval_dev_v1_2_qualified_slots": 4,
+          "scheduled_slots": 4,
+          "xqc_v1_1_ref_qualified_slots": 4,
+          "xqc_v1_2_qualified_slots": 4
+        }
+      },
+      "d_eval_dev_v1_2_qualified_slots": 15,
+      "d_eval_dev_v1_2_qualified_unique_weights": 13,
+      "d_eval_dev_v1_2_slot_qualification_rate": 1.0,
+      "d_eval_dev_v1_2_unique_weight_qualification_rate": 1.0,
+      "min_required_slots_out_of_15": 13,
+      "min_required_unique_weights_out_of_13": 12,
+      "scheduled_slots": 15,
+      "unique_weights": 13,
+      "xqc_v1_2_qualified_slots": 15,
+      "xqc_v1_2_qualified_unique_weights": 13,
+      "xqc_v1_2_slot_qualification_rate": 1.0,
+      "xqc_v1_2_unique_weight_qualification_rate": 1.0
+    }
+  },
+  "pilot_within_current_2p50_s1r_subcap": true,
+  "post_cosign_4p50_cost_projection_passed": true,
+  "preserved_v1_1_sentinel_receipt_sha256": "adc43e6eb05e440ae505c3531d3e7152b2268b1b941dd1b081a8b2425ae96373",
+  "projected_remaining_18block_train_plus_eval_usd": 2.744452,
+  "protocol_version": "v1.2_prospective_margin_aware_fresh_26model_pilot",
+  "remaining_untrained_blocks_count": 18,
+  "remaining_untrained_unique_models_count": 234,
+  "rung_id": "S1R",
+  "same_sign_byte_identical_source_pairs": 4,
+  "schema_version": "muat_zoo1_s1r_v1_2_sentinel_receipt_v1",
+  "selected_recipe_id": "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw",
+  "sentinel_30slot_checkpoints_aggregate_sha256": "b8a775d56d1458936fd7cf0815b21d7724f21c476ba2671e73e4bda45ec00f95",
+  "sentinel_blocks": [
+    "S1R_dev_val_s1_gru_35k_blk02",
+    "S1R_dev_val_s1_tf_34k_blk01"
+  ],
+  "sentinel_d_eval_dev_v1_2_qualification_rate": 1.0,
+  "sentinel_d_eval_dev_v1_2_qualified_slots": 30,
+  "sentinel_total_slots": 30,
+  "stage_a_receipt_sha256_verified": "eaf939992f3678877fa63f2d595d47deaf446a635318324df9483f3dc78afd30",
+  "summed_gpu_elapsed_sec": 810.6791,
+  "v1_2_companion_sha256": "ab7c53de268d25636622b91388a819fe54adc8d7491f1c039d973e8b46d1a547",
+  "v1_2_manifest_sha256_verified": "2df9bf364059058616dae15b4460b1b09c8119bb884a6d189aa41d8915bad67e",
+  "v1_2_margin_qc_module_sha256_verified": "ba9612a4e5d10310bb2917d140485759108cb6d91d81084e424b4e1679c22a74"
+}

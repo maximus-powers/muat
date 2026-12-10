@@ -248,6 +248,118 @@
       "worker_elapsed_secs": [
         1.2975
       ]
+    },
+    {
+      "app_id": "ap-bCKFKkJxGcQcN54HbyLNv5",
+      "completed_unix": 1796936806.322,
+      "entry_id": "S1R_cold_sentinel_v1_2_tf_blk01_gru_blk02_l4_39aed3b51e",
+      "metered_upper_usd": 0.278134,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.5175,
+      "rung_id": "S1R",
+      "stage": "cold_sentinel_v1_2_tf_blk01_gru_blk02_l4",
+      "started_unix": 1796936251.019,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 780,
+      "worker_elapsed_secs": [
+        276.7121,
+        533.967
+      ]
+    },
+    {
+      "app_id": "ap-vhz9oJNqqJG2B0VCnw2tLB",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_5dea5ab6ac",
+      "error_summary": "cannot import name 'verify_markdown_hygiene' from 'model_zoo.muat_lib.harness.report_gen' (/repo/model_zoo/muat_lib/harness/report_gen.py)",
+      "failed_unix": 1796937374.475,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937355.746,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-77RYqLDG9Sz8HMMDoZSK6y",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_e34b09755e",
+      "error_summary": "Scoped Ruff failed:\nTRY004 Prefer `TypeError` exception for invalid type\n   --> model_zoo/muat_lib/harness/billing_guard.py:297:13\n    |\n295 |         rows = json.loads(proc.stdout)\n296 |         if not isinstance(rows, list):\n297 |        ",
+      "failed_unix": 1796937448.621,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937437.912,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-RgWrEB8p4lQD6yAOd68jls",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_59257f1f36",
+      "error_summary": "",
+      "failed_unix": 1796937487.852,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937472.402,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-ckyTXfWkQR3f9IPIDYST79",
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_10cd4b05f5",
+      "error_summary": "",
+      "failed_unix": 1796937606.62,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937591.525,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-5qPrtQzepU8p3gBsqRi3PV",
+      "completed_unix": 1796937697.712,
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_95b9b8f926",
+      "metered_upper_usd": 0.001899,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937681.228,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        4.1858
+      ]
+    },
+    {
+      "app_id": "ap-CPrRMu5uVo2xBJubrxK17m",
+      "completed_unix": 1796937774.545,
+      "entry_id": "S1R_verify_v1_2_resume_guard_and_interior_sidecar_cpu_08c8a107c9",
+      "metered_upper_usd": 0.001824,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1R",
+      "stage": "verify_v1_2_resume_guard_and_interior_sidecar_cpu",
+      "started_unix": 1796937758.241,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        2.836
+      ]
     }
   ],
   "hard_combined_c1e_plus_s_cap_usd": 18.0,

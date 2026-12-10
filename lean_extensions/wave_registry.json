@@ -236,6 +236,7 @@
         ]
       ],
       "files": {
+        "MuatExtensions/FrameworkWave5Proofs.lean": "4e93c5b8cbc013a1345dc1e069521ae8e62943130bc13bf604987f59e8ea6550",
         "MuatExtensions/FrameworkWave5Spec.lean": "de412cbb72fa92218db76d27883cfc40a377e7d04476889476e20bcebc19a8d7"
       },
       "proof_imports": [
@@ -244,7 +245,7 @@
       "proof_relpath": "MuatExtensions/FrameworkWave5Proofs.lean",
       "spec_import": "MuatExtensions.FrameworkWave5Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave5Spec.lean",
-      "status": "BARE_SPEC_STAGED"
+      "status": "PROOFS_VERIFIED_PENDING_ASTRA_REPLAY"
     }
   }
 }

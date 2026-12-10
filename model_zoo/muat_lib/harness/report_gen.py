@@ -56,6 +56,9 @@ def render_json_bound_markdown_table(
     """Render a deterministic GitHub-Flavored Markdown table from JSON records."""
     if not columns:
         raise ValueError("At least one JsonBoundColumn is required.")
+    for col in columns:
+        if "|" in col.header:
+            raise ValueError(f"Unescaped pipe '|' forbidden in table header: {col.header}")
     header_line = "| " + " | ".join(c.header for c in columns) + " |"
     sep_line = "|" + "|".join("---" for _ in columns) + "|"
     body_lines = [
