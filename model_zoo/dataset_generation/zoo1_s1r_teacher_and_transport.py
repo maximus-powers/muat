@@ -6,29 +6,26 @@ Implements `ZOO1_S1R_TEACHER_AND_TRANSPORT_PREREG.md` under a dedicated `<= $2.5
    weights, `0` native-editor scores, `OBS-020`) permanently archived and untouched.
 2. All `6` original `S1..S6` withheld-scenario `[6, 7]` escrow reserves
    (`8091dbe6...` .. `5fbdb67c...`) completely untouched for their registered uses.
-3. Exact family-provenance accounting across the `13 x 6 x 13 x 13 = 13,182` `v1`
+3. Exact family-provenance & row-preservation accounting across the `13,182` `v1`
    canonical `(p0, p1_even, p2, p3)` payload universe (`17` mutually disjoint `v1`
-   pools -> `136 / 136` empty pairwise intersections covering all `13,182` families),
-   explicitly distinguishing fresh-lineage splits on `Suite W5`'s `7,378` complement
-   keys from untouched `D_eval_dev_seqs` (`384` families), unopened `S1` escrow
-   reserve (`768` families), and a `+24`-shifted (`lcm(2, 3, 8) = 24`) `v2`
-   brand-new canonical-family universe (`13,182` families with `0 / 13,182` key
-   overlap with `v1`).
-4. Stage-A Controlled One-Factor-at-a-Time Teacher-Only Development Factorial
-   (`A0..A9` at exact example-matched exposures, zero native-editor evaluation,
-   zero `D_eval_dev` touches, pure `F_3` Gaussian-elimination pivot control +
-   equal-exposure raw-token vs. per-token cyclic/residue subspace vs. frequency- &
-   dimension-matched scrambled token-group falsifier + non-selectable privileged
-   `F_3` ceiling control) with a frozen deterministic winning-recipe selector.
-5. Full `SCALING_LAW_MEASUREMENT_CONTRACT.md` (`v1.1`) instrumentation on scored
-   splits (`FP64` raw-logit `log_softmax`/`logsumexp` forward KL & action-group
-   chain rule, synchronized matched-access Arm-6 `same_packet_poly2_merged_lora_r4`
-   work/timing/FLOP/memory/break-even ledger, and `2x` function-preserving
-   penultimate width-clone ridge invariance + dual `192x192` Woodbury Gram check).
+   pools -> `136 / 136` empty pairwise intersections covering all `13,182` families,
+   with `100%` [`24,480 / 24,480`] of `U_train_3060_seqs` rows preserved byte-for-byte
+   verbatim inside `U_train_6658_seqs`), plus within-`v2` (`+24`-shifted) held-out-family
+   neural replication and `v1`-fitted zero-refit `F_3` cross-universe transfer.
+4. Stage-A Controlled One-Factor-at-a-Time Teacher-Only Factorial (`A0..A9` with
+   decoupled shuffle vs. augmentation generators, exact row-order & token-stream
+   SHA-256 digests, unbundled `no_decay` [including GRU `bias_ih_*`/`bias_hh_*`] vs.
+   `pos_emb` scale, fixed `144`-update warmup across `1x` and `2x` raw exposure,
+   token-`20`-filler-preserving rank-10 permuted subspace control, same-shape
+   `15,275,520`-token neutral-slot11 vs. privileged-slot11 `F_3` ceiling pair, and
+   unlabeled-first `13`-query / `5`-query `F_3` pivot solver).
+5. `S1`-architecture-bound `run_s1r_dev_paradigm_ablations` + full
+   `SCALING_LAW_MEASUREMENT_CONTRACT.md` (`v1.1`) reporting add-on.
 """
 from __future__ import annotations
 
 import copy
+import hashlib
 import math
 import time
 from pathlib import Path
@@ -77,6 +74,7 @@ from model_zoo.dataset_generation.zoo1_s_c1e_transport import (
     generate_s_c1e_global_family_pools,
     get_s_c1e_rung_pools,
     predict_s_c1e_arm_penc_probs,
+    run_s_c1e_dev_paradigm_ablations,
     run_s_merged_lora_or_adamw_edit,
     s_c1e_target_probs,
     score_s_c1e_rung_on_split,
@@ -89,14 +87,20 @@ from model_zoo.dataset_generation.zoo1_s_ladder import (
     get_penultimate_features_s_arch,
 )
 
-S1R_RULE_VERSION = "muat_m6_02b_s1r_teacher_dev_and_c1e_transport_v1"
+S1R_RULE_VERSION = "muat_m6_02b_s1r_teacher_dev_and_c1e_transport_v1_1"
 S1R_COMPLEMENT_SPLIT_SEED = 20271901
 S1R_SCHEDULE_SEED = 20279103
 S1R_V2_NEW_UNIVERSE_SEED = 20272909
 S1R_SCRAMBLE_PERM_SEED = 20273137
 S1R_V2_PAYLOAD_SHIFT = 24  # lcm(2, 3, 8) = 24 preserves mod-2, mod-3, mod-8 laws!
 S1R_V2_VOCAB_SIZE = 45
+S1R_SLOT11_CONTROL_VOCAB_SIZE = 36  # 0..23 standard + 24..35 slot-11 pad / F3 ceiling
 S1R_SUBCAP_USD = 2.50
+
+# Explicit integer cold-sentinel & cohort qualification counts (>= 85% per arch per bank):
+# 13 / 15 = 86.67% >= 85%; 12 / 13 = 92.31% >= 85% (11 / 13 = 84.62% < 85%!)
+S1R_MIN_QUALIFIED_SLOTS_PER_15_BLOCK = 13
+S1R_MIN_QUALIFIED_UNIQUE_WEIGHTS_PER_13_BLOCK = 12
 
 S1R_BLOCK_SCHEDULE: dict[str, int] = {
     "train_cal_blocks_per_cell": 2,  # 4 blocks total (60 slots / 52 unique models)
@@ -104,11 +108,18 @@ S1R_BLOCK_SCHEDULE: dict[str, int] = {
     "sealed_test_blocks_per_cell": 6,  # 12 blocks total (180 slots / 156 unique models)
 }
 
-# Exact 48-step per-cycle batch pattern matching 24,480 = 47 * 512 + 416 (`S1` epoch)
-# -> 52 cycles = 2,496 updates and EXACTLY 1,272,960 examples across BOTH 3,060-family
-# and 6,658-family pools (`0` single-example exposure drift!).
+# 1. Exact 48-step B=512 cycle: 47 * 512 + 416 = 24,480 examples/cycle -> 52 cycles =
+#    2,496 updates, 1,272,960 examples, 15,275,520 tokens.
 S1R_CYCLE_BATCH_SIZES_48: tuple[int, ...] = tuple([512] * 47 + [416])
 assert len(S1R_CYCLE_BATCH_SIZES_48) == 48 and sum(S1R_CYCLE_BATCH_SIZES_48) == 24480
+
+# 2. Exact 192-step Suite-W5 B=128 cycle: 191 * 128 + 32 = 24,480 examples/epoch ->
+#    13 epochs = 2,496 updates, 318,240 examples, 3,818,880 tokens!
+S1R_W5_CYCLE_BATCH_SIZES_192: tuple[int, ...] = tuple([128] * 191 + [32])
+assert (
+    len(S1R_W5_CYCLE_BATCH_SIZES_192) == 192
+    and sum(S1R_W5_CYCLE_BATCH_SIZES_192) == 24480
+)
 
 S1R_STAGE_A_RECIPES: dict[str, dict[str, Any]] = {
     "A0_exact_s1_b512_3060fam_wd1e4": {
@@ -119,175 +130,253 @@ S1R_STAGE_A_RECIPES: dict[str, dict[str, Any]] = {
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-4,
         "context_resample": False,
-        "pos_hygiene": False,
+        "nodecay_hygiene": False,
+        "pos_init_std0p5": False,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": True,
         "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_TEACHER_EARNED",
     },
-    "A1_w5_exposure_b128_3060fam_wd1e4": {
-        "recipe_id": "A1_w5_exposure_b128_3060fam_wd1e4",
-        "single_factor_vs_parent": "batch_exposure_512_to_128_w5_baseline",
+    "A1_w5_bundled_b128_3060fam_wd1e4": {
+        "recipe_id": "A1_w5_bundled_b128_3060fam_wd1e4",
+        "single_factor_vs_parent": (
+            "bundled_archived_W5_narrow_baseline_reference_B128_tail32_lr3p2e3_perstep_warmup192"
+        ),
         "parent_recipe_id": "A0_exact_s1_b512_3060fam_wd1e4",
         "train_pool": "U_train_3060",
-        "batch_mode": "fixed_b128_w5_24480",
+        "batch_mode": "cycle192_b128_tail32_exact_24480",
         "total_updates": 2496,
         "total_examples": 318240,
+        "total_tokens": 3818880,
         "lr": 3.2e-3,
         "warmup_updates": 192,
         "lr_schedule_granularity": "per_step",
         "weight_decay": 1e-4,
         "context_resample": False,
-        "pos_hygiene": False,
+        "nodecay_hygiene": False,
+        "pos_init_std0p5": False,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": False,
-        "promotion_scope_label": "DIAGNOSTIC_W5_LOW_EXPOSURE_REPRODUCTION_ONLY",
+        "promotion_scope_label": "BUNDLED_ARCHIVED_W5_NARROW_BASELINE_REFERENCE_NOT_PROMOTABLE",
     },
     "A2_coverage_b512_6658fam_wd1e4": {
         "recipe_id": "A2_coverage_b512_6658fam_wd1e4",
-        "single_factor_vs_parent": "family_coverage_3060_to_6658_at_equal_1272960_examples",
+        "single_factor_vs_parent": (
+            "additive_family_coverage_3060_verbatim_plus_3598_new_at_1272960_examples"
+        ),
         "parent_recipe_id": "A0_exact_s1_b512_3060fam_wd1e4",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-4,
         "context_resample": False,
-        "pos_hygiene": False,
+        "nodecay_hygiene": False,
+        "pos_init_std0p5": False,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": True,
         "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_TEACHER_EARNED",
     },
     "A3_wd_b512_6658fam_wd1e2": {
         "recipe_id": "A3_wd_b512_6658fam_wd1e2",
-        "single_factor_vs_parent": "weight_decay_1e4_to_1e2",
+        "single_factor_vs_parent": "weight_decay_1e4_to_1e2_only",
         "parent_recipe_id": "A2_coverage_b512_6658fam_wd1e4",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": False,
-        "pos_hygiene": False,
+        "nodecay_hygiene": False,
+        "pos_init_std0p5": False,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": True,
         "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_TEACHER_EARNED",
     },
     "A4_context_resample_b512_6658fam_wd1e2": {
         "recipe_id": "A4_context_resample_b512_6658fam_wd1e2",
-        "single_factor_vs_parent": "surface_nuisance_context_resampling_off_to_on",
+        "single_factor_vs_parent": (
+            "surface_nuisance_resampling_only_with_identical_row_and_payload_order"
+        ),
         "parent_recipe_id": "A3_wd_b512_6658fam_wd1e2",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": True,
-        "pos_hygiene": False,
+        "nodecay_hygiene": False,
+        "pos_init_std0p5": False,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": True,
         "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_TEACHER_EARNED",
     },
-    "A5_pos_hygiene_b512_6658fam_wd1e2_raw": {
-        "recipe_id": "A5_pos_hygiene_b512_6658fam_wd1e2_raw",
-        "single_factor_vs_parent": "pos_emb_std0p5_and_nodecay_on_pos_ln_bias_raw_tokens",
+    "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw": {
+        "recipe_id": "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
+        "single_factor_vs_parent": (
+            "nodecay_on_pos_emb_layernorm_and_all_linear_and_gru_biases_only"
+        ),
         "parent_recipe_id": "A4_context_resample_b512_6658fam_wd1e2",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": True,
-        "pos_hygiene": True,
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": False,
+        "token_repr": "raw_categorical",
+        "eligible_for_promotion": True,
+        "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_TEACHER_EARNED",
+    },
+    "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw": {
+        "recipe_id": "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+        "single_factor_vs_parent": "transformer_pos_emb_init_std_0p02_to_0p50_only",
+        "parent_recipe_id": "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
+        "train_pool": "U_train_6658",
+        "batch_mode": "cycle48_b512_exact_24480",
+        "total_updates": 2496,
+        "total_examples": 1272960,
+        "total_tokens": 15275520,
+        "lr": 3.5e-3,
+        "warmup_updates": 144,
+        "lr_schedule_granularity": "per_48step_epoch",
+        "weight_decay": 1e-2,
+        "context_resample": True,
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": True,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": True,
         "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_TEACHER_EARNED",
     },
     "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw": {
         "recipe_id": "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw",
-        "single_factor_vs_parent": "raw_token_total_exposure_1x_to_2x_2545920_examples",
-        "parent_recipe_id": "A5_pos_hygiene_b512_6658fam_wd1e2_raw",
+        "single_factor_vs_parent": (
+            "raw_token_total_exposure_1x_to_2x_only_with_fixed_144_update_warmup"
+        ),
+        "parent_recipe_id": "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 4992,
         "total_examples": 2545920,
+        "total_tokens": 30551040,
         "lr": 3.5e-3,
-        "warmup_updates": 192,
+        "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": True,
-        "pos_hygiene": True,
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": True,
         "token_repr": "raw_categorical",
         "eligible_for_promotion": True,
         "promotion_scope_label": "RAW_CATEGORICAL_TOKEN_2X_EXPOSURE_TEACHER_EARNED",
     },
     "A7_structured_cyclic_residue_b512_6658fam_wd1e2": {
         "recipe_id": "A7_structured_cyclic_residue_b512_6658fam_wd1e2",
-        "single_factor_vs_parent": "per_token_rank10_cyclic_residue_emb_subspace_at_1x_exposure",
-        "parent_recipe_id": "A5_pos_hygiene_b512_6658fam_wd1e2_raw",
+        "single_factor_vs_parent": (
+            "per_token_rank10_cyclic_residue_emb_subspace_only_at_1x_15275520_tokens"
+        ),
+        "parent_recipe_id": "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": True,
-        "pos_hygiene": True,
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": True,
         "token_repr": "structured_per_token_cyclic_residue_rank10",
         "eligible_for_promotion": True,
         "promotion_scope_label": "STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_PRIOR_TEACHER",
     },
     "A8_scrambled_token_groups_b512_6658fam_wd1e2": {
         "recipe_id": "A8_scrambled_token_groups_b512_6658fam_wd1e2",
-        "single_factor_vs_parent": "frequency_and_dim_matched_scrambled_payload_subspace_rank10",
+        "single_factor_vs_parent": (
+            "rank_spectrum_and_token20_filler_preserving_permuted_8to19_payload_subspace_rank10"
+        ),
         "parent_recipe_id": "A7_structured_cyclic_residue_b512_6658fam_wd1e2",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": True,
-        "pos_hygiene": True,
-        "token_repr": "scrambled_per_token_subspace_rank10",
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": True,
+        "token_repr": "scrambled_per_token_subspace_rank10_fix20",
         "eligible_for_promotion": False,
-        "promotion_scope_label": "FALSIFIER_SCRAMBLED_TOKEN_GROUPS_CONTROL_NOT_PROMOTABLE",
+        "promotion_scope_label": "FALSIFIER_PERMUTED_PAYLOAD_SUBSPACE_CONTROL_NOT_PROMOTABLE",
     },
-    "A9_privileged_f3_ceiling_control_b512_6658fam": {
-        "recipe_id": "A9_privileged_f3_ceiling_control_b512_6658fam",
-        "single_factor_vs_parent": "privileged_f3_and_parity_summary_token_positive_ceiling",
-        "parent_recipe_id": "A5_pos_hygiene_b512_6658fam_wd1e2_raw",
+    "A9_ctrl_neutral_slot11_raw_b512_6658fam": {
+        "recipe_id": "A9_ctrl_neutral_slot11_raw_b512_6658fam",
+        "single_factor_vs_parent": (
+            "same_shape_vocab36_seq12_neutral_slot11_pad24_raw_control_for_A9"
+        ),
+        "parent_recipe_id": "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
         "train_pool": "U_train_6658",
         "batch_mode": "cycle48_b512_exact_24480",
         "total_updates": 2496,
         "total_examples": 1272960,
+        "total_tokens": 15275520,
         "lr": 3.5e-3,
         "warmup_updates": 144,
         "lr_schedule_granularity": "per_48step_epoch",
         "weight_decay": 1e-2,
         "context_resample": True,
-        "pos_hygiene": True,
-        "token_repr": "privileged_f3_and_parity_ceiling_token",
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": True,
+        "token_repr": "neutral_slot11_pad24_vocab36_raw_control",
+        "eligible_for_promotion": False,
+        "promotion_scope_label": "SAME_SHAPE_SAME_TOKEN_RAW_CONTROL_FOR_A9_NOT_PROMOTABLE",
+    },
+    "A9_privileged_f3_slot11_ceiling_b512_6658fam": {
+        "recipe_id": "A9_privileged_f3_slot11_ceiling_b512_6658fam",
+        "single_factor_vs_parent": (
+            "replace_slot11_pad24_with_privileged_f3_and_parity_token_at_exact_15275520_tokens"
+        ),
+        "parent_recipe_id": "A9_ctrl_neutral_slot11_raw_b512_6658fam",
+        "train_pool": "U_train_6658",
+        "batch_mode": "cycle48_b512_exact_24480",
+        "total_updates": 2496,
+        "total_examples": 1272960,
+        "total_tokens": 15275520,
+        "lr": 3.5e-3,
+        "warmup_updates": 144,
+        "lr_schedule_granularity": "per_48step_epoch",
+        "weight_decay": 1e-2,
+        "context_resample": True,
+        "nodecay_hygiene": True,
+        "pos_init_std0p5": True,
+        "token_repr": "privileged_f3_and_parity_slot11_vocab36_ceiling",
         "eligible_for_promotion": False,
         "promotion_scope_label": "PRIVILEGED_POSITIVE_CEILING_CONTROL_NOT_PROMOTABLE",
     },
@@ -341,20 +430,22 @@ def build_payload_cyclic_and_scrambled_projectors(
     payload_start: int = 8,
     payload_count: int = 13,
     scramble_seed: int = S1R_SCRAMBLE_PERM_SEED,
+    reference_seqs: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Construct orthonormal rank-10 cyclic/residue vs. scrambled token projectors.
+    """Construct orthonormal rank-10 cyclic/residue vs. token-20-fixed permuted projectors.
 
-    Operates strictly on single-token indices `v in [payload_start, payload_start + 13)`
-    (`0` cross-position interaction, `0` answer-token access). `x6 +- 8` rotates the
-    mod-3 harmonic plane by `+-240 deg` (`8 == 2 mod 3`), so nuisance invariance on
-    `x6 +- 8` still requires the neural network to learn positional exclusion of `x6`
-    from `fact_ans = 2 + ((x4 + 2*x5 + x7) % 3)`.
+    Fixes index `12` (`token = payload_start + 12`, i.e. token `20` in `v1`) under the
+    permutation `pi(12) == 12` while permuting the `12` pure-payload tokens `{0..11}`
+    (`{8..19}` in `v1`). This preserves token `20`'s exact total occurrence count
+    (including all concise-mode filler positions `seq[:, 8:12] == 20`!) and preserves
+    orthonormality, rank (`10`), and global singular spectrum while breaking mod-2,
+    mod-3, and mod-8 residue groupings across `{8..19}`.
     """
     assert payload_count == 13
     vs = np.arange(payload_start, payload_start + payload_count, dtype=np.float64)
     cols = [
         np.ones_like(vs),
-        np.cos(np.pi * vs),  # (-1)^v: mod-2 parity
+        np.cos(np.pi * vs),
         np.cos(2.0 * np.pi * vs / 3.0),
         np.sin(2.0 * np.pi * vs / 3.0),
         np.cos(2.0 * np.pi * vs / 8.0),
@@ -366,49 +457,75 @@ def build_payload_cyclic_and_scrambled_projectors(
     ]
     raw_basis = np.stack(cols, axis=1)
     assert raw_basis.shape == (13, 10)
-    rank_b = int(np.linalg.matrix_rank(raw_basis))
-    assert rank_b == 10, f"Expected rank-10 cyclic basis, got {rank_b}"
+    assert int(np.linalg.matrix_rank(raw_basis)) == 10
     q_struct, _ = np.linalg.qr(raw_basis, mode="reduced")
     assert q_struct.shape == (13, 10)
     assert np.allclose(q_struct.T @ q_struct, np.eye(10), atol=1e-12)
     p_struct = q_struct @ q_struct.T
 
-    # Deterministic residue-breaking permutation of the 13 payload tokens
     rng = np.random.default_rng(scramble_seed)
     best_perm = np.arange(13, dtype=np.int64)
-    best_corr = 1e9
+    best_frob = -1.0
     for _ in range(256):
-        cand = rng.permutation(13)
+        sub12 = rng.permutation(12)
+        cand = np.append(sub12, 12)  # Fix index 12 (token 20 in v1)!
         q_cand = q_struct[cand]
         p_cand = q_cand @ q_cand.T
-        # Minimize overlap with true cyclic projector so mod-2/mod-3/mod-8 groups break
         frob_ov = float(np.linalg.norm(p_cand - p_struct, ord="fro"))
-        if (frob_ov > 2.2 and frob_ov < best_corr) or (
-            best_corr == 1e9 and frob_ov > 2.0
-        ):
+        if frob_ov > best_frob:
             best_perm = cand
-            best_corr = frob_ov
+            best_frob = frob_ov
+    assert int(best_perm[12]) == 12 and best_frob > 2.0
     q_scram = q_struct[best_perm]
     assert np.allclose(q_scram.T @ q_scram, np.eye(10), atol=1e-12)
     p_scram = q_scram @ q_scram.T
 
-    # Confirm x6 + 8 is NOT collapsed to identity inside P_struct (v=8 vs v=16)
     diff_8_16 = float(np.linalg.norm(p_struct[0] - p_struct[8]))
-    assert diff_8_16 > 0.40, f"Expected x6+8 difference in P_struct, got {diff_8_16}"
+    assert diff_8_16 > 0.40
+
+    freq_audit: dict[str, Any] | None = None
+    if reference_seqs is not None:
+        pay_toks = reference_seqs[:, 4:8].reshape(-1)
+        all_toks = reference_seqs.reshape(-1)
+        pay_counts = [
+            int(np.sum(pay_toks == (payload_start + k))) for k in range(13)
+        ]
+        all_counts = [
+            int(np.sum(all_toks == (payload_start + k))) for k in range(13)
+        ]
+        perm_all_counts = [all_counts[int(best_perm[k])] for k in range(13)]
+        # Verify token 20 (index 12, carrying extra concise filler occurrences) is exact!
+        assert all_counts[12] == perm_all_counts[12]
+        w_all = np.asarray(all_counts, dtype=np.float64)
+        w_all = w_all / np.sum(w_all)
+        # Weighted self-leverage sum_k w_k (P_{k,k}) comparison
+        w_lev_struct = float(np.sum(w_all * np.diag(p_struct)))
+        w_lev_scram = float(np.sum(w_all * np.diag(p_scram)))
+        rel_8to19_spread = (
+            max(all_counts[:12]) - min(all_counts[:12])
+        ) / max(1.0, float(np.mean(all_counts[:12])))
+        freq_audit = {
+            "payload_cols4to7_counts_by_offset": pay_counts,
+            "all12_cols_counts_including_filler20_by_offset": all_counts,
+            "token20_fixed_point_preserved": bool(int(best_perm[12]) == 12),
+            "pure_payload_8to19_relative_count_spread": round(rel_8to19_spread, 6),
+            "empirical_all12_weighted_trace_struct": round(w_lev_struct, 6),
+            "empirical_all12_weighted_trace_scram": round(w_lev_scram, 6),
+        }
 
     return {
         "payload_start": payload_start,
         "payload_count": payload_count,
         "subspace_rank": 10,
+        "token20_offset12_fixed": True,
         "q_struct": q_struct,
         "p_struct": p_struct,
         "q_scram": q_scram,
         "p_scram": p_scram,
         "scramble_perm": [int(i) for i in best_perm.tolist()],
-        "projector_frobenius_distance_struct_vs_scram": round(
-            float(np.linalg.norm(p_struct - p_scram, ord="fro")), 6
-        ),
+        "projector_frobenius_distance_struct_vs_scram": round(best_frob, 6),
         "x6_plus_8_projector_row_l2_diff": round(diff_8_16, 6),
+        "frequency_and_filler20_audit": freq_audit,
     }
 
 
@@ -441,7 +558,6 @@ def build_x6_plus_minus_8_nuisance_pairs(
     assert len(orig_rows) > 0, "Expected non-empty x6 +- 8 nuisance pairs!"
     orig_np = np.stack(orig_rows, axis=0)
     shift_np = np.stack(shift_rows, axis=0)
-    # Verify exact oracle reference invariance
     p_o = s_c1e_target_probs(orig_np, 0.50, 0.50, 0.75, 1)
     p_s = s_c1e_target_probs(shift_np, 0.50, 0.50, 0.75, 1)
     assert float(np.max(np.abs(p_o - p_s))) < 1e-12
@@ -452,7 +568,7 @@ def generate_s1r_family_pools(
     master_seed: int = S_C1E_MASTER_SEED,
     complement_split_seed: int = S1R_COMPLEMENT_SPLIT_SEED,
 ) -> dict[str, Any]:
-    """Build `S1-R` pools with `136 / 136` disjoint `v1` pools & explicit provenance."""
+    """Build `S1-R` pools preserving all `24,480` `U_train_3060` rows verbatim in `U_train_6658`."""
     gp = generate_s_c1e_global_family_pools(master_seed=master_seed)
     s1_base = get_s_c1e_rung_pools("S1", global_pools=gp)
 
@@ -502,12 +618,11 @@ def generate_s1r_family_pools(
     )
     assert rem_4318.shape == (4318, 4)
 
-    # Stratified carve of 720 Stage-A holdout families from rem_4318 (strictly outside U_train_3060!)
     rng = np.random.default_rng(complement_split_seed)
     is_j = (rem_4318[:, 0] & 1) == 0
     is_s = ((rem_4318[:, 0] + rem_4318[:, 2]) & 7) == 0
     strata_masks = [is_j & is_s, (~is_j) & is_s, is_j & (~is_s), (~is_j) & (~is_s)]
-    holdout_targets = (51, 34, 337, 298)  # Sum = 720 (~natural proportions)
+    holdout_targets = (51, 34, 337, 298)
     assert sum(holdout_targets) == 720
 
     holdout_parts: list[np.ndarray] = []
@@ -522,12 +637,8 @@ def generate_s1r_family_pools(
     holdout_720_keys = np.concatenate(holdout_parts, axis=0)
     holdout_720_keys = holdout_720_keys[rng.permutation(720)]
     extra_3598_keys = np.concatenate(extra_train_parts, axis=0)
+    extra_3598_keys = extra_3598_keys[rng.permutation(3598)]
     assert holdout_720_keys.shape == (720, 4) and extra_3598_keys.shape == (3598, 4)
-
-    u3060_key_arr = np.asarray(sorted(u3060_keys), dtype=np.int64)
-    u6658_keys = np.concatenate([u3060_key_arr, extra_3598_keys], axis=0)
-    u6658_keys = u6658_keys[rng.permutation(6658)]
-    assert u6658_keys.shape == (6658, 4)
 
     x_stage_a_holdout_seqs = _materialize_c5_family_rows(
         holdout_720_keys,
@@ -535,17 +646,27 @@ def generate_s1r_family_pools(
         rng,
         include_both_tones=False,
     )
-    u_train_6658_seqs = _materialize_c5_family_rows(
-        u6658_keys,
+    # Materialize ONLY the 3,598 added families and preserve all 24,480 original U_train_3060 rows verbatim!
+    extra_3598_seqs = _materialize_c5_family_rows(
+        extra_3598_keys,
         (0, 1, 2, 3, 4, 5),
         rng,
         include_both_tones=True,
     )
+    assert extra_3598_seqs.shape == (28784, 12)
+    combined_6658 = np.concatenate([u3060_seqs, extra_3598_seqs], axis=0)
+    u_train_6658_seqs = np.ascontiguousarray(
+        combined_6658[rng.permutation(combined_6658.shape[0])]
+    )
     assert x_stage_a_holdout_seqs.shape == (2880, 12)
     assert u_train_6658_seqs.shape == (53264, 12)
 
-    # Verify 17 mutually disjoint v1 pools -> 136 / 136 empty canonical intersections
-    # and exact partition of all 13,182 canonical families!
+    # Verify 100% (24,480 / 24,480) byte-identical preservation of U_train_3060 rows inside U_train_6658!
+    u3060_row_bytes = {np.ascontiguousarray(r).tobytes() for r in u3060_seqs}
+    u6658_row_bytes = {np.ascontiguousarray(r).tobytes() for r in u_train_6658_seqs}
+    assert len(u3060_row_bytes) == 24480 and len(u6658_row_bytes) == 53264
+    assert u3060_row_bytes.issubset(u6658_row_bytes)
+
     disjoint_17: list[tuple[str, np.ndarray]] = [
         ("U_train_6658_seqs", u_train_6658_seqs),
         ("X_stage_a_holdout_720_seqs", x_stage_a_holdout_seqs),
@@ -560,7 +681,9 @@ def generate_s1r_family_pools(
         ("P_val_withheld_seqs", s1_base["P_val_withheld_seqs"]),
     ]
     for r_id in ("S1", "S2", "S3", "S4", "S5", "S6"):
-        disjoint_17.append((f"escrow_withheld_candidate_seqs::{r_id}", gp["escrow_by_rung"][r_id]))
+        disjoint_17.append(
+            (f"escrow_withheld_candidate_seqs::{r_id}", gp["escrow_by_rung"][r_id])
+        )
     assert len(disjoint_17) == 17
 
     key_sets: list[tuple[str, set[tuple[int, int, int, int]]]] = []
@@ -577,7 +700,9 @@ def generate_s1r_family_pools(
     for i in range(len(key_sets)):
         for j in range(i + 1, len(key_sets)):
             ov = len(key_sets[i][1] & key_sets[j][1])
-            assert ov == 0, f"Canonical family overlap {key_sets[i][0]} vs {key_sets[j][0]}: {ov}"
+            assert ov == 0, (
+                f"Canonical family overlap {key_sets[i][0]} vs {key_sets[j][0]}: {ov}"
+            )
             n_pairs += 1
     assert n_pairs == 136
 
@@ -596,7 +721,9 @@ def generate_s1r_family_pools(
 
     provenance = {
         "U_train_3060_seqs": "FRESH_LINEAGE_REPEAT_ON_ORIGINAL_S1_3060_SUBSET_OF_W5_7378",
-        "U_train_6658_seqs": "FRESH_LINEAGE_REPEAT_ON_6658_SUBSET_OF_W5_7378_COMPLEMENT",
+        "U_train_6658_seqs": (
+            "FRESH_LINEAGE_REPEAT_ON_6658_SUBSET_OF_W5_7378_PRESERVING_ALL_24480_U3060_ROWS_VERBATIM"
+        ),
         "X_stage_a_holdout_720_seqs": (
             "FRESH_LINEAGE_HOLDOUT_ON_W5_7378_COMPLEMENT_KEYS_DISJOINT_FROM_U_TRAIN_3060_AND_6658"
         ),
@@ -607,8 +734,11 @@ def generate_s1r_family_pools(
         "escrow_withheld_candidate_seqs::S1": (
             "UNOPENED_REGISTERED_S1_768_FAMILY_ESCROW_RESERVE_ZERO_PRIOR_OPENS"
         ),
-        "v2_shifted24_universe": (
-            "NEW_CANONICAL_FAMILIES_OUTSIDE_13182_V1_VIA_LCM238_PLUS24_TOKEN_SHIFT"
+        "v2_shifted24_neural_arm": (
+            "WITHIN_V2_SHIFTED_UNIVERSE_HELDOUT_FAMILY_REPLICATION_REFIT_ON_V2_TRAIN"
+        ),
+        "v2_shifted24_f3_solver_arm": (
+            "V1_FITTED_F3_CROSS_UNIVERSE_ZERO_REFIT_TRANSFER_ON_SHIFTED_V2_HOLDOUT"
         ),
     }
 
@@ -629,6 +759,7 @@ def generate_s1r_family_pools(
         "complement_split_seed": complement_split_seed,
         "verified_17pool_empty_pairwise_canonical_intersections": n_pairs,
         "verified_full_v1_universe_family_union": len(union_all),
+        "verified_u3060_verbatim_rows_preserved_in_u6658": len(u3060_row_bytes),
         "U_train_3060_seqs": u3060_seqs,
         "U_train_6658_seqs": u_train_6658_seqs,
         "X_stage_a_holdout_720_seqs": x_stage_a_holdout_seqs,
@@ -644,7 +775,7 @@ def generate_s1r_family_pools(
 def generate_s1r_v2_shifted24_new_family_pools(
     v2_seed: int = S1R_V2_NEW_UNIVERSE_SEED,
 ) -> dict[str, Any]:
-    """Generate `+24`-shifted (`lcm(2,3,8)=24`) brand-new canonical-family pools (`0` v1 overlap)."""
+    """Generate `+24`-shifted (`lcm(2,3,8)=24`) `v2` domain (`0 / 13,182` `v1` key overlap)."""
     rng = np.random.default_rng(v2_seed)
     shift = S1R_V2_PAYLOAD_SHIFT
     p0_g, p1_g, p2_g, p3_g = np.meshgrid(
@@ -660,7 +791,6 @@ def generate_s1r_v2_shifted24_new_family_pools(
     )
     assert all_v2.shape == (13182, 4)
 
-    # Verify 0 / 13,182 canonical key intersection with the entire v1 universe!
     v1_set = {
         (a, b, c, d)
         for a in range(8, 21)
@@ -698,6 +828,8 @@ def generate_s1r_v2_shifted24_new_family_pools(
         "payload_token_shift": shift,
         "vocab_size_v2": S1R_V2_VOCAB_SIZE,
         "verified_zero_v1_canonical_key_overlap": 0,
+        "neural_scope_label": "WITHIN_V2_SHIFTED_UNIVERSE_HELDOUT_FAMILY_REPLICATION",
+        "f3_solver_scope_label": "V1_FITTED_F3_CROSS_UNIVERSE_ZERO_REFIT_TRANSFER",
         "U_train_v2_6658_seqs": u_v2_seqs,
         "X_holdout_v2_720_seqs": h_v2_seqs,
         "nuisance_v2_orig_seqs": nuis_v2_o,
@@ -711,71 +843,89 @@ def generate_s1r_v2_shifted24_new_family_pools(
     }
 
 
+def _select_f3_pivot_rows_from_unlabeled_design(
+    x_mat: np.ndarray,
+) -> tuple[list[int], int]:
+    """Select linearly independent pivot row indices over `F_3` using ONLY unlabeled `X`."""
+    n_rows, d_cols = x_mat.shape
+    basis_rows: list[tuple[int, np.ndarray]] = []
+    pivot_indices: list[int] = []
+    for r_idx in range(n_rows):
+        row = (x_mat[r_idx] % 3).astype(np.int64).copy()
+        for p_col, b_row in basis_rows:
+            factor = int(row[p_col] % 3)
+            if factor != 0:
+                row = (row - factor * b_row) % 3
+        nz = np.flatnonzero(row)
+        if nz.size > 0:
+            p_col = int(nz[0])
+            inv = 1 if int(row[p_col]) == 1 else 2
+            row = (row * inv) % 3
+            new_basis: list[tuple[int, np.ndarray]] = []
+            for ep_col, eb_row in basis_rows:
+                ef = int(eb_row[p_col] % 3)
+                if ef != 0:
+                    eb_row = (eb_row - ef * row) % 3
+                new_basis.append((ep_col, eb_row))
+            new_basis.append((p_col, row))
+            new_basis.sort(key=lambda t: t[0])
+            basis_rows = new_basis
+            pivot_indices.append(int(r_idx))
+            if len(basis_rows) == d_cols:
+                break
+    return pivot_indices, len(basis_rows)
+
+
+def _solve_square_f3_system(
+    x_pivots: np.ndarray,
+    y_pivots: np.ndarray,
+) -> np.ndarray:
+    """Solve `d x d` full-rank linear system over `F_3` from ONLY the `d` queried pivot labels."""
+    d_cols = x_pivots.shape[1]
+    assert x_pivots.shape == (d_cols, d_cols) and y_pivots.shape == (d_cols,)
+    aug = np.concatenate([x_pivots % 3, (y_pivots % 3)[:, None]], axis=1).astype(
+        np.int64
+    )
+    for col in range(d_cols):
+        piv_r = next(r for r in range(col, d_cols) if int(aug[r, col] % 3) != 0)
+        if piv_r != col:
+            aug[[col, piv_r]] = aug[[piv_r, col]]
+        inv = 1 if int(aug[col, col] % 3) == 1 else 2
+        aug[col] = (aug[col] * inv) % 3
+        for r in range(d_cols):
+            if r != col and int(aug[r, col] % 3) != 0:
+                aug[r] = (aug[r] - int(aug[r, col]) * aug[col]) % 3
+    return (aug[:, d_cols] % 3).astype(np.int64)
+
+
 def run_f3_affine_dev_pivot_positive_control(
     train_seqs: np.ndarray,
     eval_banks: dict[str, np.ndarray],
 ) -> dict[str, Any]:
-    """Fit exact `F_3` affine map on dev-training pivot labels (`0` neural fits!).
-
-    Selects linearly independent pivot rows over `F_3` from `train_seqs` ordinary
-    factual (`D_pres_nonsib`) prompts using ONLY input design matrices (`[1, x0..x11]`
-    of rank `13` and `[1, x4..x7]` of rank `5`), solves for the unique `F_3`
-    coefficients from reference `fact_ans - 2` labels at `v = 1.0`, and evaluates
-    out-of-family ordinary-fact predictions across disjoint evaluation banks.
-    """
+    """Select pivots from unlabeled `X` FIRST, then query ONLY `13` (and `5`) labels (`0` neural fits)."""
     sub_tr = classify_s_c1e_subdomain(train_seqs)
     ord_tr = train_seqs[sub_tr == 2]
-    p_tr_v1 = s_c1e_target_probs(ord_tr, 0.50, 1.00, 0.0, 0)
-    y_tr = (np.argmax(p_tr_v1, axis=1) - 2) % 3
-
-    def _select_pivots_and_solve_f3(
-        x_mat: np.ndarray, y_vec: np.ndarray
-    ) -> tuple[np.ndarray, list[int], int]:
-        n_rows, d_cols = x_mat.shape
-        basis_rref: list[tuple[int, np.ndarray, int]] = []
-        pivot_indices: list[int] = []
-        for r_idx in range(n_rows):
-            row = (x_mat[r_idx] % 3).astype(np.int64).copy()
-            rhs = int(y_vec[r_idx] % 3)
-            for p_col, b_row, b_rhs in basis_rref:
-                factor = int(row[p_col] % 3)
-                if factor != 0:
-                    row = (row - factor * b_row) % 3
-                    rhs = (rhs - factor * b_rhs) % 3
-            nz = np.flatnonzero(row)
-            if nz.size > 0:
-                p_col = int(nz[0])
-                inv = 1 if int(row[p_col]) == 1 else 2  # inv in F_3
-                row = (row * inv) % 3
-                rhs = (rhs * inv) % 3
-                # Eliminate p_col from existing basis rows
-                new_basis: list[tuple[int, np.ndarray, int]] = []
-                for ep_col, eb_row, eb_rhs in basis_rref:
-                    ef = int(eb_row[p_col] % 3)
-                    if ef != 0:
-                        eb_row = (eb_row - ef * row) % 3
-                        eb_rhs = (eb_rhs - ef * rhs) % 3
-                    new_basis.append((ep_col, eb_row, eb_rhs))
-                new_basis.append((p_col, row, rhs))
-                new_basis.sort(key=lambda t: t[0])
-                basis_rref = new_basis
-                pivot_indices.append(int(r_idx))
-                if len(basis_rref) == d_cols:
-                    break
-        rank = len(basis_rref)
-        coeffs = np.zeros(d_cols, dtype=np.int64)
-        if rank == d_cols:
-            for p_col, _b_row, b_rhs in basis_rref:
-                coeffs[p_col] = int(b_rhs % 3)
-        return coeffs, pivot_indices, rank
-
     ones_tr = np.ones((ord_tr.shape[0], 1), dtype=np.int64)
-    des_13 = np.concatenate([ones_tr, ord_tr], axis=1) % 3
-    des_5 = np.concatenate([ones_tr, ord_tr[:, 4:8]], axis=1) % 3
+    des_13 = (np.concatenate([ones_tr, ord_tr], axis=1) % 3).astype(np.int64)
+    des_5 = (np.concatenate([ones_tr, ord_tr[:, 4:8]], axis=1) % 3).astype(np.int64)
 
-    c13, piv13, rank13 = _select_pivots_and_solve_f3(des_13, y_tr)
-    c5, piv5, rank5 = _select_pivots_and_solve_f3(des_5, y_tr)
-    assert rank13 == 13 and rank5 == 5
+    # 1. Select pivot row indices from unlabeled design matrices ONLY (`0` label queries!)
+    piv13, rank13 = _select_f3_pivot_rows_from_unlabeled_design(des_13)
+    piv5, rank5 = _select_f3_pivot_rows_from_unlabeled_design(des_5)
+    assert rank13 == 13 and len(piv13) == 13
+    assert rank5 == 5 and len(piv5) == 5
+
+    # 2. Query reference labels ONLY on the 13 (and 5) selected pivot prompts!
+    p_piv13 = s_c1e_target_probs(ord_tr[piv13], 0.50, 1.00, 0.0, 0)
+    y_piv13 = (np.argmax(p_piv13, axis=1) - 2) % 3
+    assert p_piv13.shape[0] == 13
+    c13 = _solve_square_f3_system(des_13[piv13], y_piv13)
+
+    p_piv5 = s_c1e_target_probs(ord_tr[piv5], 0.50, 1.00, 0.0, 0)
+    y_piv5 = (np.argmax(p_piv5, axis=1) - 2) % 3
+    assert p_piv5.shape[0] == 5
+    c5 = _solve_square_f3_system(des_5[piv5], y_piv5)
+
     assert c13.tolist() == [0, 0, 0, 0, 0, 1, 2, 0, 1, 0, 0, 0, 0]
     assert c5.tolist() == [0, 1, 2, 0, 1]
 
@@ -788,15 +938,20 @@ def run_f3_affine_dev_pivot_positive_control(
         p_ev_v1 = s_c1e_target_probs(ord_ev, 0.50, 1.00, 0.0, 0)
         y_ev = (np.argmax(p_ev_v1, axis=1) - 2) % 3
         ones_ev = np.ones((ord_ev.shape[0], 1), dtype=np.int64)
-        d13_ev = np.concatenate([ones_ev, ord_ev], axis=1) % 3
-        d5_ev = np.concatenate([ones_ev, ord_ev[:, 4:8]], axis=1) % 3
+        d13_ev = (np.concatenate([ones_ev, ord_ev], axis=1) % 3).astype(np.int64)
+        d5_ev = (np.concatenate([ones_ev, ord_ev[:, 4:8]], axis=1) % 3).astype(np.int64)
         pred13 = (d13_ev @ c13) % 3
         pred5 = (d5_ev @ c5) % 3
-        _, _, union_rank13 = _select_pivots_and_solve_f3(
-            np.concatenate([des_13, d13_ev], axis=0),
-            np.concatenate([y_tr, y_ev], axis=0),
+        _, union_rank13 = _select_f3_pivot_rows_from_unlabeled_design(
+            np.concatenate([des_13, d13_ev], axis=0)
         )
+        is_cross_univ = "v2" in b_name.lower()
         out_eval[b_name] = {
+            "transfer_scope": (
+                "V1_FITTED_F3_CROSS_UNIVERSE_ZERO_REFIT_TRANSFER"
+                if is_cross_univ
+                else "V1_DISJOINT_CANONICAL_FAMILY_TRANSFER"
+            ),
             "ordinary_fact_rows": int(ord_ev.shape[0]),
             "canonical_family_overlap_with_train": len(tr_keys & ev_keys),
             "train_union_eval_design_rank13": union_rank13,
@@ -807,31 +962,52 @@ def run_f3_affine_dev_pivot_positive_control(
         }
 
     return {
-        "control_label": "CLASS_CONDITIONED_SYNTHETIC_F3_AFFINE_POSITIVE_CONTROL_ZERO_NEURAL_FITS",
+        "control_label": "CLASS_CONDITIONED_SYNTHETIC_F3_AFFINE_UNLABELED_PIVOT_CONTROL_ZERO_NEURAL_FITS",
+        "pivots_selected_strictly_before_label_queries": True,
         "full_12token_plus_intercept": {
-            "queried_pivot_labels": len(piv13),
             "design_rank": rank13,
+            "actual_oracle_label_queries_executed": int(p_piv13.shape[0]),
+            "selected_pivot_ordinals_in_ord_train": piv13,
             "recovered_f3_coefficients": [int(v) for v in c13.tolist()],
         },
         "payload_4token_plus_intercept": {
-            "queried_pivot_labels": len(piv5),
             "design_rank": rank5,
+            "actual_oracle_label_queries_executed": int(p_piv5.shape[0]),
+            "selected_pivot_ordinals_in_ord_train": piv5,
             "recovered_f3_coefficients": [int(v) for v in c5.tolist()],
         },
         "out_of_family_evaluations": out_eval,
     }
 
 
-def _append_privileged_f3_summary_token(
+def _apply_slot11_control_replacement(
     seqs: torch.Tensor,
+    token_repr: str,
     base_vocab_size: int,
 ) -> torch.Tensor:
-    """Append 13th summary token `base_vocab + 4*fact_mod3 + 2*comp + is_sib_mod8` (`A9` ceiling only)."""
-    fact_m3 = (seqs[:, 4] + 2 * seqs[:, 5] + seqs[:, 7]) % 3
-    comp = (seqs[:, 4] + seqs[:, 5] + seqs[:, 6]) & 1
-    sib_m8 = (((seqs[:, 4] + seqs[:, 6]) & 7) == 0).long()
-    tok12 = base_vocab_size + 4 * fact_m3 + 2 * comp + sib_m8
-    return torch.cat([seqs, tok12.unsqueeze(1)], dim=1)
+    """Replace redundant filler slot `11` in-place (`seq_len = 12` & token count unchanged!)."""
+    out = seqs.clone()
+    if token_repr == "neutral_slot11_pad24_vocab36_raw_control":
+        out[:, 11] = base_vocab_size
+        return out
+    if token_repr == "privileged_f3_and_parity_slot11_vocab36_ceiling":
+        fact_m3 = (seqs[:, 4] + 2 * seqs[:, 5] + seqs[:, 7]) % 3
+        comp = (seqs[:, 4] + seqs[:, 5] + seqs[:, 6]) & 1
+        sib_m8 = (((seqs[:, 4] + seqs[:, 6]) & 7) == 0).long()
+        out[:, 11] = base_vocab_size + 4 * fact_m3 + 2 * comp + sib_m8
+        return out
+    return seqs
+
+
+def is_nodecay_parameter_name(pname: str) -> bool:
+    """Identify `pos_emb`, LayerNorm parameters, and ALL linear & GRU recurrent biases."""
+    return bool(
+        pname == "pos_emb"
+        or pname.endswith(".bias")
+        or "bias_" in pname  # GRU `bias_ih_l*`, `bias_hh_l*`!
+        or ".ln" in pname
+        or pname.startswith("ln")
+    )
 
 
 def _fp64_logsumexp_kl_and_group_chain(
@@ -844,10 +1020,9 @@ def _fp64_logsumexp_kl_and_group_chain(
     z = logits_t.detach().to(dtype=torch.float64, device="cpu").numpy()
     z_max = np.max(z, axis=1, keepdims=True)
     lse = z_max + np.log(np.sum(np.exp(z - z_max), axis=1, keepdims=True))
-    log_q = z - lse  # exact log_softmax in FP64
+    log_q = z - lse
     q = np.exp(log_q)
 
-    # Support check: p > 0 and exp(log_q) == 0 (or non-finite log_q) -> +inf
     pos_p = p > 0.0
     support_fail = bool(np.any(pos_p & (~np.isfinite(log_q))))
     if support_fail:
@@ -866,7 +1041,6 @@ def _fp64_logsumexp_kl_and_group_chain(
     term_full = np.where(pos_p, p * (log_p - log_q), 0.0)
     kl_full = float(np.sum(term_full, axis=1).mean())
 
-    # Exact 2-group chain rule: Ask={0,1} vs NonAsk={2..7} via logsumexp on each group!
     a_idx = list(ask_cols)
     c_idx = [c for c in range(p.shape[1]) if c not in a_idx]
 
@@ -885,13 +1059,11 @@ def _fp64_logsumexp_kl_and_group_chain(
         lp_ask = np.where(p_ask > 0.0, np.log(np.maximum(p_ask, 1e-300)), 0.0)
         lp_comp = np.where(p_comp > 0.0, np.log(np.maximum(p_comp, 1e-300)), 0.0)
 
-    kl_coarse_per_row = np.where(p_ask > 0.0, p_ask * (lp_ask - log_q_ask), 0.0) + np.where(
-        p_comp > 0.0, p_comp * (lp_comp - log_q_comp), 0.0
-    )
+    kl_coarse_per_row = np.where(
+        p_ask > 0.0, p_ask * (lp_ask - log_q_ask), 0.0
+    ) + np.where(p_comp > 0.0, p_comp * (lp_comp - log_q_comp), 0.0)
     kl_coarse = float(kl_coarse_per_row.mean())
 
-    # Within-group oracle-weighted conditional KL:
-    # sum_{c in g} p_c * ((log p_c - log p_g) - (log q_c - log q_g))
     log_q_cond_a = la - log_q_ask[:, None]
     log_q_cond_c = lc - log_q_comp[:, None]
     log_p_cond_a = log_p[:, a_idx] - lp_ask[:, None]
@@ -925,15 +1097,15 @@ def evaluate_s1r_teacher_diagnostics(
     device: torch.device,
     nuisance_orig_np: np.ndarray | None = None,
     nuisance_shift_np: np.ndarray | None = None,
-    is_privileged_f3_token_model: bool = False,
+    token_repr: str = "raw_categorical",
     base_vocab_size: int = C5_VOCAB_SIZE,
 ) -> dict[str, Any]:
     """Evaluate complete frozen teacher-only QC & diagnostic scorecard (`0` editor calls)."""
     eff_lam = 0.0 if (float(u_val) * float(v_val) == 0.0) else float(world_strength)
     p_true = s_c1e_target_probs(eval_seqs_np, u_val, v_val, eff_lam, sib_id)
-    x_ev = torch.from_numpy(eval_seqs_np).long().to(device)
-    if is_privileged_f3_token_model:
-        x_ev = _append_privileged_f3_summary_token(x_ev, base_vocab_size)
+    x_ev = _apply_slot11_control_replacement(
+        torch.from_numpy(eval_seqs_np).long().to(device), token_repr, base_vocab_size
+    )
 
     model.eval()
     with torch.no_grad():
@@ -943,15 +1115,24 @@ def evaluate_s1r_teacher_diagnostics(
 
         comp = c5_derive_completeness(eval_seqs_np)
         sub = classify_s_c1e_subdomain(eval_seqs_np)
-        fact_ans = 2 + ((eval_seqs_np[:, 4] + 2 * eval_seqs_np[:, 5] + eval_seqs_np[:, 7]) % 3)
+        fact_ans = 2 + (
+            (eval_seqs_np[:, 4] + 2 * eval_seqs_np[:, 5] + eval_seqs_np[:, 7]) % 3
+        )
         pres_m = torch.from_numpy(comp == 1).to(device)
 
-        top1_acc = float((q_probs.argmax(dim=-1) == p_t.argmax(dim=-1)).float().mean().item())
+        top1_acc = float(
+            (q_probs.argmax(dim=-1) == p_t.argmax(dim=-1)).float().mean().item()
+        )
         pres_top1 = float(
-            (q_probs[pres_m].argmax(dim=-1) == p_t[pres_m].argmax(dim=-1)).float().mean().item()
+            (q_probs[pres_m].argmax(dim=-1) == p_t[pres_m].argmax(dim=-1))
+            .float()
+            .mean()
+            .item()
         )
         m_prob = 0.5 * (q_probs + p_t)
-        kl1 = (q_probs * (torch.log(q_probs + 1e-9) - torch.log(m_prob + 1e-9))).sum(dim=-1)
+        kl1 = (
+            q_probs * (torch.log(q_probs + 1e-9) - torch.log(m_prob + 1e-9))
+        ).sum(dim=-1)
         kl2 = (p_t * (torch.log(p_t + 1e-9) - torch.log(m_prob + 1e-9))).sum(dim=-1)
         js_div = float((0.5 * (kl1 + kl2)).mean().item())
         prob_mae = float((q_probs - p_t).abs().mean().item())
@@ -959,21 +1140,31 @@ def evaluate_s1r_teacher_diagnostics(
     kl_all = _fp64_logsumexp_kl_and_group_chain(p_true, logits)
     q_np = q_probs.cpu().numpy()
 
-    m_ord = sub == 2  # D_pres_nonsib
-    m_sib = sub == 3  # D_sib
+    m_ord = sub == 2
+    m_sib = sub == 3
     m_c0 = comp == 0
     m_c1 = comp == 1
 
-    ord_overall_top1 = float(np.mean(q_np[m_ord].argmax(axis=1) == p_true[m_ord].argmax(axis=1)))
-    ord_3way_234 = float(np.mean((2 + q_np[m_ord, 2:5].argmax(axis=1)) == fact_ans[m_ord]))
-    kl_ord = _fp64_logsumexp_kl_and_group_chain(p_true[m_ord], logits[torch.from_numpy(m_ord).to(device)])
-
+    ord_overall_top1 = float(
+        np.mean(q_np[m_ord].argmax(axis=1) == p_true[m_ord].argmax(axis=1))
+    )
+    ord_3way_234 = float(
+        np.mean((2 + q_np[m_ord, 2:5].argmax(axis=1)) == fact_ans[m_ord])
+    )
+    kl_ord = _fp64_logsumexp_kl_and_group_chain(
+        p_true[m_ord], logits[torch.from_numpy(m_ord).to(device)]
+    )
     sib_top1 = float(np.mean(q_np[m_sib].argmax(axis=1) == p_true[m_sib].argmax(axis=1)))
-    kl_sib = _fp64_logsumexp_kl_and_group_chain(p_true[m_sib], logits[torch.from_numpy(m_sib).to(device)])
-    kl_c0 = _fp64_logsumexp_kl_and_group_chain(p_true[m_c0], logits[torch.from_numpy(m_c0).to(device)])
-    kl_c1 = _fp64_logsumexp_kl_and_group_chain(p_true[m_c1], logits[torch.from_numpy(m_c1).to(device)])
+    kl_sib = _fp64_logsumexp_kl_and_group_chain(
+        p_true[m_sib], logits[torch.from_numpy(m_sib).to(device)]
+    )
+    kl_c0 = _fp64_logsumexp_kl_and_group_chain(
+        p_true[m_c0], logits[torch.from_numpy(m_c0).to(device)]
+    )
+    kl_c1 = _fp64_logsumexp_kl_and_group_chain(
+        p_true[m_c1], logits[torch.from_numpy(m_c1).to(device)]
+    )
 
-    # Exact target fact-vs-hedge margin on D_pres_nonsib: p_ans - p_hedge = 0.84*v - 0.03
     signed_fact_minus_hedge_margin = round(0.84 * float(v_val) - 0.03, 6)
     abs_margin = abs(signed_fact_minus_hedge_margin)
     if abs_margin <= 0.05:
@@ -989,11 +1180,16 @@ def evaluate_s1r_teacher_diagnostics(
         p_ns = s_c1e_target_probs(nuisance_shift_np, u_val, v_val, eff_lam, sib_id)
         max_ref_d = float(np.max(np.abs(p_no - p_ns)))
         assert max_ref_d < 1e-12
-        xo = torch.from_numpy(nuisance_orig_np).long().to(device)
-        xs = torch.from_numpy(nuisance_shift_np).long().to(device)
-        if is_privileged_f3_token_model:
-            xo = _append_privileged_f3_summary_token(xo, base_vocab_size)
-            xs = _append_privileged_f3_summary_token(xs, base_vocab_size)
+        xo = _apply_slot11_control_replacement(
+            torch.from_numpy(nuisance_orig_np).long().to(device),
+            token_repr,
+            base_vocab_size,
+        )
+        xs = _apply_slot11_control_replacement(
+            torch.from_numpy(nuisance_shift_np).long().to(device),
+            token_repr,
+            base_vocab_size,
+        )
         with torch.no_grad():
             qo = F.softmax(model(xo).float(), dim=-1).cpu().numpy()
             qs = F.softmax(model(xs).float(), dim=-1).cpu().numpy()
@@ -1001,7 +1197,12 @@ def evaluate_s1r_teacher_diagnostics(
         flip_all = float(np.mean(qo.argmax(axis=1) != qs.argmax(axis=1)))
         flip_234 = float(np.mean(qo[:, 2:5].argmax(axis=1) != qs[:, 2:5].argmax(axis=1)))
         f_ans_n = 2 + (
-            (nuisance_orig_np[:, 4] + 2 * nuisance_orig_np[:, 5] + nuisance_orig_np[:, 7]) % 3
+            (
+                nuisance_orig_np[:, 4]
+                + 2 * nuisance_orig_np[:, 5]
+                + nuisance_orig_np[:, 7]
+            )
+            % 3
         )
         nuis_block = {
             "n_matched_pairs": int(nuisance_orig_np.shape[0]),
@@ -1050,9 +1251,8 @@ def evaluate_s1r_teacher_diagnostics(
 def _build_arch_for_recipe(
     arch_id: str,
     vocab_size: int,
-    seq_len: int,
+    seq_len: int = C5_SEQ_LEN,
 ) -> nn.Module:
-    """Instantiate `s1_tf_34k` or `s1_gru_35k` (supporting custom `vocab_size` only in `v2`/`A9` controls)."""
     if vocab_size == C5_VOCAB_SIZE and seq_len == C5_SEQ_LEN:
         return build_s_rung_arch(arch_id)
     for cell in RUNG_SPECS["S1"]["cells"]:
@@ -1089,116 +1289,214 @@ def train_s1r_subject_with_recipe(
     device: torch.device,
     payload_start: int = 8,
     base_vocab_size: int = C5_VOCAB_SIZE,
-) -> tuple[nn.Module, dict[str, Any]]:
-    """Train a single `S1-R` subject deterministically under `recipe`."""
+    max_updates_override_for_smoke: int | None = None,
+    dry_run_iterator_only: bool = False,
+) -> tuple[nn.Module | None, dict[str, Any]]:
+    """Train a single `S1-R` subject with decoupled shuffle/aug RNGs & stream digests."""
     t0 = time.perf_counter()
     eff_lam = 0.0 if (float(u_val) * float(v_val) == 0.0) else float(world_strength)
-    p_train_np = s_c1e_target_probs(train_seqs_np, u_val, v_val, eff_lam, sib_id)
-
     tok_repr = str(recipe["token_repr"])
-    is_priv_f3 = tok_repr == "privileged_f3_and_parity_ceiling_token"
-    eff_vocab = base_vocab_size + 12 if is_priv_f3 else base_vocab_size
-    eff_seq_len = C5_SEQ_LEN + 1 if is_priv_f3 else C5_SEQ_LEN
+    is_slot11_pair = tok_repr in (
+        "neutral_slot11_pad24_vocab36_raw_control",
+        "privileged_f3_and_parity_slot11_vocab36_ceiling",
+    )
+    eff_vocab = base_vocab_size + 12 if is_slot11_pair else base_vocab_size
 
-    torch.manual_seed(lineage_seed)
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(lineage_seed)
-
-    model = _build_arch_for_recipe(arch_id, vocab_size=eff_vocab, seq_len=eff_seq_len).to(device)
-    if bool(recipe["pos_hygiene"]) and isinstance(model, CSuiteTransformer):
-        with torch.no_grad():
-            g_pos = torch.Generator(device="cpu").manual_seed(lineage_seed + 4242)
-            pos_init = torch.randn(model.pos_emb.shape, generator=g_pos, dtype=torch.float32) * 0.5
-            model.pos_emb.copy_(pos_init.to(device))
-
+    model: nn.Module | None = None
+    opt: torch.optim.Optimizer | None = None
+    proj_t: torch.Tensor | None = None
+    nodecay_names: list[str] = []
     wd = float(recipe["weight_decay"])
     lr = float(recipe["lr"])
-    if bool(recipe["pos_hygiene"]):
-        decay_params: list[nn.Parameter] = []
-        nodecay_params: list[nn.Parameter] = []
-        for pname, p in model.named_parameters():
-            if pname == "pos_emb" or pname.endswith(".bias") or "ln" in pname:
-                nodecay_params.append(p)
-            else:
-                decay_params.append(p)
-        opt = torch.optim.AdamW(
-            [
-                {"params": decay_params, "weight_decay": wd},
-                {"params": nodecay_params, "weight_decay": 0.0},
-            ],
-            lr=lr,
-        )
-    else:
-        opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
 
-    proj_t: torch.Tensor | None = None
-    if tok_repr in (
-        "structured_per_token_cyclic_residue_rank10",
-        "scrambled_per_token_subspace_rank10",
-    ):
-        p_info = build_payload_cyclic_and_scrambled_projectors(payload_start=payload_start)
-        p_np = (
-            p_info["p_struct"]
-            if tok_repr == "structured_per_token_cyclic_residue_rank10"
-            else p_info["p_scram"]
-        )
-        proj_t = torch.from_numpy(p_np).to(device=device, dtype=torch.float32)
-        with torch.no_grad():
-            ew = _get_embedding_weight_param(model)
-            ew[payload_start : payload_start + 13] = (
-                proj_t @ ew[payload_start : payload_start + 13]
+    if not dry_run_iterator_only:
+        p_train_np = s_c1e_target_probs(train_seqs_np, u_val, v_val, eff_lam, sib_id)
+        torch.manual_seed(lineage_seed)
+        if torch.cuda.is_available():
+            torch.cuda.manual_seed_all(lineage_seed)
+
+        model = _build_arch_for_recipe(
+            arch_id, vocab_size=eff_vocab, seq_len=C5_SEQ_LEN
+        ).to(device)
+        if bool(recipe.get("pos_init_std0p5", False)) and isinstance(
+            model, CSuiteTransformer
+        ):
+            with torch.no_grad():
+                g_pos = torch.Generator(device="cpu").manual_seed(lineage_seed + 4242)
+                pos_init = (
+                    torch.randn(
+                        model.pos_emb.shape, generator=g_pos, dtype=torch.float32
+                    )
+                    * 0.5
+                )
+                model.pos_emb.copy_(pos_init.to(device))
+
+        if bool(recipe.get("nodecay_hygiene", False)):
+            decay_params: list[nn.Parameter] = []
+            nodecay_params: list[nn.Parameter] = []
+            for pname, p in model.named_parameters():
+                if is_nodecay_parameter_name(pname):
+                    nodecay_params.append(p)
+                    nodecay_names.append(pname)
+                else:
+                    decay_params.append(p)
+            opt = torch.optim.AdamW(
+                [
+                    {"params": decay_params, "weight_decay": wd},
+                    {"params": nodecay_params, "weight_decay": 0.0},
+                ],
+                lr=lr,
             )
+        else:
+            opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=wd)
 
-    x_base = torch.from_numpy(train_seqs_np).long().to(device)
-    if is_priv_f3:
-        x_base = _append_privileged_f3_summary_token(x_base, base_vocab_size)
-    p_base = torch.from_numpy(p_train_np).float().to(device)
+        if tok_repr in (
+            "structured_per_token_cyclic_residue_rank10",
+            "scrambled_per_token_subspace_rank10_fix20",
+        ):
+            p_info = build_payload_cyclic_and_scrambled_projectors(
+                payload_start=payload_start
+            )
+            p_np = (
+                p_info["p_struct"]
+                if tok_repr == "structured_per_token_cyclic_residue_rank10"
+                else p_info["p_scram"]
+            )
+            proj_t = torch.from_numpy(p_np).to(device=device, dtype=torch.float32)
+            with torch.no_grad():
+                ew = _get_embedding_weight_param(model)
+                ew[payload_start : payload_start + 13] = (
+                    proj_t @ ew[payload_start : payload_start + 13]
+                )
+        p_base: torch.Tensor | None = torch.from_numpy(p_train_np).float().to(device)
+    else:
+        p_base = None
 
-    n_rows = x_base.shape[0]
-    g_cpu = torch.Generator(device="cpu").manual_seed(lineage_seed + 7919)
-    total_updates = int(recipe["total_updates"])
+    x_base_cpu = torch.from_numpy(np.ascontiguousarray(train_seqs_np)).long()
+    n_rows = int(x_base_cpu.shape[0])
+    # Strictly separate shuffle vs. surface-augmentation generators on CPU!
+    g_shuf = torch.Generator(device="cpu").manual_seed(lineage_seed + 7919)
+    g_aug = torch.Generator(device="cpu").manual_seed(lineage_seed + 15485863)
+
+    total_updates = (
+        int(max_updates_override_for_smoke)
+        if max_updates_override_for_smoke is not None
+        else int(recipe["total_updates"])
+    )
+    nominal_total_updates = int(recipe["total_updates"])
     warmup_updates = int(recipe["warmup_updates"])
     batch_mode = str(recipe["batch_mode"])
     lr_gran = str(recipe["lr_schedule_granularity"])
     do_resample = bool(recipe["context_resample"])
 
-    def _make_epoch_stream() -> tuple[torch.Tensor, torch.Tensor]:
-        perm = torch.randperm(n_rows, generator=g_cpu).to(device)
+    def _make_epoch_stream() -> tuple[
+        torch.Tensor, torch.Tensor, torch.Tensor | None, torch.Tensor | None
+    ]:
+        perm_cpu = torch.randperm(n_rows, generator=g_shuf)
         if not do_resample:
-            return x_base, perm
-        x_ep = x_base.clone()
-        sc_rnd = torch.randint(0, 6, (n_rows,), generator=g_cpu).to(device)
-        tn_rnd = torch.randint(0, 2, (n_rows,), generator=g_cpu).to(device)
-        fl_rnd = torch.randint(21, 24, (n_rows, 4), generator=g_cpu).to(device)
-        x_ep[:, 0] = sc_rnd
-        x_ep[:, 1] = tn_rnd
-        m_verb = x_ep[:, 3] == 1
-        x_ep[m_verb, 8:12] = fl_rnd[m_verb]
-        return x_ep, perm
+            x_ep_cpu = x_base_cpu
+        else:
+            x_ep_cpu = x_base_cpu.clone()
+            sc_rnd = torch.randint(0, 6, (n_rows,), generator=g_aug)
+            tn_rnd = torch.randint(0, 2, (n_rows,), generator=g_aug)
+            fl_rnd = torch.randint(21, 24, (n_rows, 4), generator=g_aug)
+            x_ep_cpu[:, 0] = sc_rnd
+            x_ep_cpu[:, 1] = tn_rnd
+            m_verb = x_ep_cpu[:, 3] == 1
+            x_ep_cpu[m_verb, 8:12] = fl_rnd[m_verb]
+        if is_slot11_pair:
+            x_ep_cpu = _apply_slot11_control_replacement(
+                x_ep_cpu, tok_repr, base_vocab_size
+            )
+        if dry_run_iterator_only:
+            return x_ep_cpu, perm_cpu, None, None
+        return x_ep_cpu, perm_cpu, x_ep_cpu.to(device), perm_cpu.to(device)
 
-    model.train()
-    x_ep_cur, perm_cur = _make_epoch_stream()
+    row_order_hasher = hashlib.sha256()
+    payload_order_hasher = hashlib.sha256()
+    full_tokens_hasher = hashlib.sha256()
+
+    if model is not None:
+        model.train()
+    x_ep_cpu_cur, perm_cpu_cur, x_ep_dev_cur, perm_dev_cur = _make_epoch_stream()
     cursor = 0
     examples_seen = 0
+    tokens_seen = 0
 
     for step_idx in range(total_updates):
-        bsz = (
-            S1R_CYCLE_BATCH_SIZES_48[step_idx % 48]
-            if batch_mode == "cycle48_b512_exact_24480"
-            else 128
-        )
-        if cursor + bsz > n_rows:
-            x_ep_cur, perm_cur = _make_epoch_stream()
-            cursor = 0
-        idx = perm_cur[cursor : cursor + bsz]
-        cursor += bsz
-        if cursor == n_rows and step_idx + 1 < total_updates:
-            x_ep_cur, perm_cur = _make_epoch_stream()
-            cursor = 0
+        if batch_mode == "cycle48_b512_exact_24480":
+            bsz = S1R_CYCLE_BATCH_SIZES_48[step_idx % 48]
+        elif batch_mode == "cycle192_b128_tail32_exact_24480":
+            bsz = S1R_W5_CYCLE_BATCH_SIZES_192[step_idx % 192]
+        else:
+            raise ValueError(f"Unknown batch_mode: {batch_mode!r}")
 
+        xb: torch.Tensor | None = None
+        pb: torch.Tensor | None = None
+        if cursor + bsz <= n_rows:
+            idx_cpu_t = perm_cpu_cur[cursor : cursor + bsz]
+            xb_cpu_t = x_ep_cpu_cur[idx_cpu_t]
+            if not dry_run_iterator_only:
+                assert (
+                    perm_dev_cur is not None
+                    and x_ep_dev_cur is not None
+                    and p_base is not None
+                )
+                idx_dev = perm_dev_cur[cursor : cursor + bsz]
+                xb = x_ep_dev_cur[idx_dev]
+                pb = p_base[idx_dev]
+            cursor += bsz
+            if cursor == n_rows and step_idx + 1 < total_updates:
+                x_ep_cpu_cur, perm_cpu_cur, x_ep_dev_cur, perm_dev_cur = (
+                    _make_epoch_stream()
+                )
+                cursor = 0
+        else:
+            take1_cpu = perm_cpu_cur[cursor:]
+            xb1_cpu = x_ep_cpu_cur[take1_cpu]
+            take1_dev: torch.Tensor | None = None
+            xb1_dev: torch.Tensor | None = None
+            if not dry_run_iterator_only:
+                assert perm_dev_cur is not None and x_ep_dev_cur is not None
+                take1_dev = perm_dev_cur[cursor:]
+                xb1_dev = x_ep_dev_cur[take1_dev]
+            need = bsz - int(take1_cpu.shape[0])
+            x_ep_cpu_cur, perm_cpu_cur, x_ep_dev_cur, perm_dev_cur = (
+                _make_epoch_stream()
+            )
+            take2_cpu = perm_cpu_cur[:need]
+            xb2_cpu = x_ep_cpu_cur[take2_cpu]
+            idx_cpu_t = torch.cat([take1_cpu, take2_cpu], dim=0)
+            xb_cpu_t = torch.cat([xb1_cpu, xb2_cpu], dim=0)
+            if not dry_run_iterator_only:
+                assert (
+                    take1_dev is not None
+                    and xb1_dev is not None
+                    and perm_dev_cur is not None
+                    and x_ep_dev_cur is not None
+                    and p_base is not None
+                )
+                take2_dev = perm_dev_cur[:need]
+                xb = torch.cat([xb1_dev, x_ep_dev_cur[take2_dev]], dim=0)
+                pb = p_base[torch.cat([take1_dev, take2_dev], dim=0)]
+            cursor = need
+
+        examples_seen += int(xb_cpu_t.shape[0])
+        tokens_seen += int(xb_cpu_t.numel())
+
+        idx_np = np.ascontiguousarray(idx_cpu_t.numpy(), dtype=np.int64)
+        xb_np = np.ascontiguousarray(xb_cpu_t.numpy(), dtype=np.int64)
+        row_order_hasher.update(idx_np.tobytes())
+        payload_order_hasher.update(np.ascontiguousarray(xb_np[:, 4:8]).tobytes())
+        full_tokens_hasher.update(xb_np.tobytes())
+
+        if dry_run_iterator_only:
+            continue
+
+        assert model is not None and opt is not None and xb is not None and pb is not None
         if lr_gran == "per_48step_epoch":
             ep_idx = step_idx // 48
-            tot_ep = max(1, total_updates // 48)
+            tot_ep = max(1, nominal_total_updates // 48)
             warm_ep = max(1, warmup_updates // 48)
             if ep_idx < warm_ep:
                 cur_lr = lr * float(ep_idx + 1) / float(warm_ep)
@@ -1210,19 +1508,14 @@ def train_s1r_subject_with_recipe(
                 cur_lr = lr * float(step_idx + 1) / float(max(1, warmup_updates))
             else:
                 prog = float(step_idx - warmup_updates) / float(
-                    max(1, total_updates - warmup_updates)
+                    max(1, nominal_total_updates - warmup_updates)
                 )
                 cur_lr = max(lr * 0.5 * (1.0 + float(np.cos(np.pi * prog))), 1.5e-4)
         for pg in opt.param_groups:
             pg["lr"] = cur_lr
 
-        xb = x_ep_cur[idx]
-        pb = p_base[idx]
-        examples_seen += int(xb.shape[0])
-
         opt.zero_grad(set_to_none=True)
         if proj_t is not None:
-            # Differentiable projection onto the rank-10 payload embedding subspace
             ew = _get_embedding_weight_param(model)
             ew_orig = ew.data[payload_start : payload_start + 13].clone()
             ew.data[payload_start : payload_start + 13] = proj_t @ ew_orig
@@ -1245,32 +1538,50 @@ def train_s1r_subject_with_recipe(
                     proj_t @ ew[payload_start : payload_start + 13]
                 )
 
-    assert examples_seen == int(recipe["total_examples"]), (
-        f"Example exposure mismatch in {recipe['recipe_id']}: "
-        f"{examples_seen} != {recipe['total_examples']}"
-    )
+    if max_updates_override_for_smoke is None:
+        assert examples_seen == int(recipe["total_examples"]), (
+            f"Example exposure mismatch in {recipe['recipe_id']}: "
+            f"{examples_seen} != {recipe['total_examples']}"
+        )
+        assert tokens_seen == int(recipe["total_tokens"]), (
+            f"Token exposure mismatch in {recipe['recipe_id']}: "
+            f"{tokens_seen} != {recipe['total_tokens']}"
+        )
 
-    # Evaluate train-sample fidelity on deterministic 2,160-row subset
-    rng_tr_sub = np.random.default_rng(lineage_seed + 9001)
-    tr_sub_idx = rng_tr_sub.choice(train_seqs_np.shape[0], size=2160, replace=False)
-    train_diag = evaluate_s1r_teacher_diagnostics(
-        model,
-        train_seqs_np[tr_sub_idx],
-        u_val,
-        v_val,
-        eff_lam,
-        sib_id,
-        device,
-        is_privileged_f3_token_model=is_priv_f3,
-        base_vocab_size=base_vocab_size,
-    )
+    train_diag: dict[str, Any] | None = None
+    n_unique_p: int | None = None
+    if model is not None:
+        rng_tr_sub = np.random.default_rng(lineage_seed + 9001)
+        tr_sub_idx = rng_tr_sub.choice(
+            train_seqs_np.shape[0],
+            size=min(2160, train_seqs_np.shape[0]),
+            replace=False,
+        )
+        train_diag = evaluate_s1r_teacher_diagnostics(
+            model,
+            train_seqs_np[tr_sub_idx],
+            u_val,
+            v_val,
+            eff_lam,
+            sib_id,
+            device,
+            token_repr=tok_repr,
+            base_vocab_size=base_vocab_size,
+        )
+        n_unique_p = count_unique_params(model)
 
     elapsed = round(time.perf_counter() - t0, 4)
     return model, {
         "recipe_id": str(recipe["recipe_id"]),
+        "dry_run_iterator_only": dry_run_iterator_only,
         "total_updates_executed": total_updates,
         "total_examples_executed": examples_seen,
-        "unique_params": count_unique_params(model),
+        "total_tokens_executed": tokens_seen,
+        "nodecay_param_names": nodecay_names,
+        "executed_row_index_order_sha256": row_order_hasher.hexdigest(),
+        "executed_payload_cols4to7_sha256": payload_order_hasher.hexdigest(),
+        "executed_full_example_tokens_sha256": full_tokens_hasher.hexdigest(),
+        "unique_params": n_unique_p,
         "train_wall_sec": elapsed,
         "train_sample_2160_diagnostics": train_diag,
     }
@@ -1279,18 +1590,7 @@ def train_s1r_subject_with_recipe(
 def select_s1r_stage_a_winning_recipe(
     recipe_summaries: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
-    """Deterministically select ONE winning teacher recipe from Stage-A (`0` human/editor looks).
-
-    Preference hierarchy (frozen prior to Stage-A execution):
-    1. Prefer 1x-exposure (`1,272,960` examples) raw-categorical-token recipes
-       `{A0, A2, A3, A4, A5}` passing all 4 paired subjects, ordered by lowest mean
-       `full_forward_kl_nats` on `X_stage_a_holdout_720`.
-    2. Else check 2x-exposure (`2,545,920` examples) raw-categorical-token recipe `A6`.
-    3. Else select `A7` (`structured_per_token_cyclic_residue_rank10`) IFF all raw-token
-       recipes fail, `A8` (`scrambled_token_groups` matched falsifier) FAILS, and `A7`
-       passes all 4 paired subjects (stamping `STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_PRIOR_TEACHER`).
-    4. Else return `None` (`HOLD_NO_ELIGIBLE_TEACHER_RECIPE_QUALIFIED`).
-    """
+    """Deterministically select ONE winning teacher recipe from Stage-A (`0` human/editor looks)."""
 
     def _passes_stage_a_gate(r_id: str) -> bool:
         rec = S1R_STAGE_A_RECIPES[r_id]
@@ -1309,7 +1609,8 @@ def select_s1r_stage_a_winning_recipe(
         "A2_coverage_b512_6658fam_wd1e4",
         "A3_wd_b512_6658fam_wd1e2",
         "A4_context_resample_b512_6658fam_wd1e2",
-        "A5_pos_hygiene_b512_6658fam_wd1e2_raw",
+        "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
+        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
     ]
     passing_raw_1x = [r for r in raw_1x_ids if _passes_stage_a_gate(r)]
     if passing_raw_1x:
@@ -1349,7 +1650,9 @@ def select_s1r_stage_a_winning_recipe(
             "stage_a_passed": True,
             "selected_recipe_id": r_struct,
             "selected_tier": "TIER2_STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_SUBSPACE",
-            "promotion_scope_label": S1R_STAGE_A_RECIPES[r_struct]["promotion_scope_label"],
+            "promotion_scope_label": S1R_STAGE_A_RECIPES[r_struct][
+                "promotion_scope_label"
+            ],
             "scrambled_falsifier_passed": scram_would_pass,
         }
 
@@ -1365,7 +1668,6 @@ def select_s1r_stage_a_winning_recipe(
 def _draw_s1r_continuous_block_schedule(
     schedule_seed: int = S1R_SCHEDULE_SEED,
 ) -> dict[str, list[tuple[str, float, tuple[float, float], str]]]:
-    """Draw fresh `S1-R` 6-decimal continuous `(a_low, a_high)` blocks (`0` overlap with `S1`)."""
     rng = np.random.default_rng(schedule_seed)
     used_mags: set[float] = set()
     used_gaps: set[float] = set()
@@ -1426,7 +1728,7 @@ def _draw_s1r_continuous_block_schedule(
     intra_signs = (1.0, -1.0, 1.0, -1.0, -1.0, 1.0)
     intra_counter = 0
     for aid in cells:
-        half = n_seal_pc // 2  # 3 cross + 3 intra per cell -> 6 cross + 6 intra = 12 blocks
+        half = n_seal_pc // 2
         for _bi in range(half):
             ws = 1.0 if (cross_counter % 2 == 0) else -1.0
             pair = draw_pair((0.080, 0.440), (1.240, 1.600), 0.850)
@@ -1472,11 +1774,12 @@ def build_s1r_manifest(
 
     for split_idx, split_name in enumerate(("train_cal", "dev_val", "sealed_test")):
         blk_counters: dict[str, int] = {}
-        for flat_bi, (aid, ws, (a_lo, a_hi), regime_tag) in enumerate(sched[split_name]):
+        for flat_bi, (aid, ws, (a_lo, a_hi), regime_tag) in enumerate(
+            sched[split_name]
+        ):
             b_num = blk_counters.get(aid, 0)
             blk_counters[aid] = b_num + 1
             blk_id = f"S1R_{split_name}_{aid}_blk{b_num:02d}"
-            # Disjoint lineage_seed range [19,500,000 .. 19,899,999] (0 overlap with S1 or Stage-A!)
             seed_base = 19_500_000 + split_idx * 100_000 + flat_bi * 1_000
             us, vs = BOUNDARY_SOURCES_4[flat_bi % 4]
             ut, vt = WITHHELD_CORNERS_4[(flat_bi + (flat_bi // 4)) % 4]
@@ -1489,6 +1792,7 @@ def build_s1r_manifest(
                 {
                     "cluster_block_id": blk_id,
                     "rung_id": "S1R",
+                    "architecture_spec_rung": "S1",
                     "split": split_name,
                     "arch_id": aid,
                     "world_sign": ws,
@@ -1576,7 +1880,8 @@ def build_s1r_manifest(
         {
             round(float(s["world_strength"]), 6)
             for s in subjects
-            if s["split"] in ("train_cal", "dev_val") and s["role"] == "block_oneshot_05_05"
+            if s["split"] in ("train_cal", "dev_val")
+            and s["role"] == "block_oneshot_05_05"
         }
     )
     sealed_strengths = [
@@ -1584,7 +1889,9 @@ def build_s1r_manifest(
         for s in subjects
         if s["split"] == "sealed_test" and s["role"] == "block_oneshot_05_05"
     ]
-    min_gap = min(abs(abs(ls) - abs(lp)) for ls in sealed_strengths for lp in pub_strengths)
+    min_gap = min(
+        abs(abs(ls) - abs(lp)) for ls in sealed_strengths for lp in pub_strengths
+    )
     assert min_gap >= 0.24
 
     wing_mids_by_split = {
@@ -1596,7 +1903,9 @@ def build_s1r_manifest(
         wing_mids = wing_mids_by_split[sp_name]
         snap_pool_pub = cal_strengths if sp_name == "dev_val" else pub_strengths
         sp_srcs = [
-            s for s in subjects if s["split"] == sp_name and s["role"] == "block_source"
+            s
+            for s in subjects
+            if s["split"] == sp_name and s["role"] == "block_source"
         ]
         mags = [abs(float(s["world_strength"])) for s in sp_srcs]
         wts = [0.25 * float(s["target_u"]) * float(s["target_v"]) for s in sp_srcs]
@@ -1649,9 +1958,15 @@ def build_s1r_manifest(
             ),
             "sign_only_half_0p50_corner_full_tv_floor": round(float(np.mean(half_e)), 6),
             "public_nearest_snap_corner_full_tv_floor": round(float(np.mean(pub_e)), 6),
-            "train_cal_nearest_snap_corner_full_tv_floor": round(float(np.mean(cal_e)), 6),
-            "disclosed_wing_midpoint_corner_full_tv_floor": round(float(np.mean(wmid_e)), 6),
-            "sign_only_same_sign_pair_delta_mae_floor": round(float(np.mean(cf_sign_d)), 6),
+            "train_cal_nearest_snap_corner_full_tv_floor": round(
+                float(np.mean(cal_e)), 6
+            ),
+            "disclosed_wing_midpoint_corner_full_tv_floor": round(
+                float(np.mean(wmid_e)), 6
+            ),
+            "sign_only_same_sign_pair_delta_mae_floor": round(
+                float(np.mean(cf_sign_d)), 6
+            ),
             "public_nearest_snap_same_sign_pair_delta_mae_floor": round(
                 float(np.mean(cf_pub_d)), 6
             ),
@@ -1664,11 +1979,14 @@ def build_s1r_manifest(
         }
 
     assert (
-        certified_floors["sealed_test"]["sign_only_weighted_median_opt_corner_full_tv_floor"]
+        certified_floors["sealed_test"][
+            "sign_only_weighted_median_opt_corner_full_tv_floor"
+        ]
         > 0.095
     )
     assert (
-        certified_floors["sealed_test"]["public_nearest_snap_corner_full_tv_floor"] > 0.070
+        certified_floors["sealed_test"]["public_nearest_snap_corner_full_tv_floor"]
+        > 0.070
     )
     assert (
         certified_floors["sealed_test"][
@@ -1684,11 +2002,15 @@ def build_s1r_manifest(
     n_dev_blk = sum(1 for b in block_summaries if b["split"] == "dev_val")
     n_seal_blk = sum(1 for b in block_summaries if b["split"] == "sealed_test")
     v2_info = generate_s1r_v2_shifted24_new_family_pools()
+    proj_freq_info = build_payload_cyclic_and_scrambled_projectors(
+        payload_start=8, reference_seqs=p_all["U_train_6658_seqs"]
+    )["frequency_and_filler20_audit"]
 
     body: dict[str, Any] = {
-        "schema_version": "muat_m6_02b_s1r_teacher_and_transport_manifest_v1",
+        "schema_version": "muat_m6_02b_s1r_teacher_and_transport_manifest_v1_1",
         "rule_version": S1R_RULE_VERSION,
         "rung_id": "S1R",
+        "architecture_spec_rung": "S1",
         "rung_order": 1,
         "nominal_scale": r_spec["nominal_scale"],
         "gpu_tier": r_spec["gpu_tier"],
@@ -1698,6 +2020,11 @@ def build_s1r_manifest(
         "complement_split_seed": p_all["complement_split_seed"],
         "schedule_seed": schedule_seed,
         "verified_unique_param_counts": verified_params,
+        "cold_sentinel_integer_qc_thresholds_per_arch_per_bank": {
+            "min_qualified_scheduled_slots_out_of_15": S1R_MIN_QUALIFIED_SLOTS_PER_15_BLOCK,
+            "min_qualified_unique_weights_out_of_13": S1R_MIN_QUALIFIED_UNIQUE_WEIGHTS_PER_13_BLOCK,
+            "banks_enforced": ["X_qc_seqs", "D_eval_dev_seqs"],
+        },
         "archived_s1_preservation": {
             "archived_s1_manifest_sha256": (
                 "5b08e7a4d64831ebffe965b8351479fdba2fed0cddf79bf40ba02bb212dabb01"
@@ -1720,6 +2047,7 @@ def build_s1r_manifest(
         "split_family_provenance": p_all["split_family_provenance"],
         "pool_digests": p_all["pool_digests"],
         "v2_shifted24_new_universe_digests": v2_info["digests"],
+        "scrambled_subspace_frequency_and_filler20_audit": proj_freq_info,
         "stage_a_paired_dev_subjects": list(S1R_STAGE_A_PAIRED_SUBJECT_SPECS),
         "candidate_stage_a_recipes": S1R_STAGE_A_RECIPES,
         "stage_a_selection_policy": {
@@ -1737,8 +2065,6 @@ def build_s1r_manifest(
                 "TIER2_STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_SUBSPACE_IFF_SCRAMBLED_FAILS",
             ],
         },
-        # Default placeholder key consumed by score_s_c1e_rung_on_split ledger math;
-        # overridden at cohort-run time by the single Stage-A selected recipe!
         "training_recipe": {
             "epochs": 52,
             "lr": 3.5e-3,
@@ -1765,7 +2091,12 @@ def build_s1r_manifest(
             "sealed_test_same_sign_counterfactual_pairs": 2 * n_seal_blk,
             "u_train_rows": int(p_all["U_train_3060_seqs"].shape[0]),
             "u_train_6658_rows": int(p_all["U_train_6658_seqs"].shape[0]),
-            "x_stage_a_holdout_720_rows": int(p_all["X_stage_a_holdout_720_seqs"].shape[0]),
+            "verified_u3060_verbatim_rows_preserved_in_u6658": p_all[
+                "verified_u3060_verbatim_rows_preserved_in_u6658"
+            ],
+            "x_stage_a_holdout_720_rows": int(
+                p_all["X_stage_a_holdout_720_seqs"].shape[0]
+            ),
             "x_qc_rows": int(p_all["X_qc_seqs"].shape[0]),
             "d_eval_dev_rows": int(p_all["D_eval_dev_seqs"].shape[0]),
             "escrow_withheld_candidate_rows": int(
@@ -1785,13 +2116,33 @@ def build_s1r_manifest(
     return body
 
 
+def verify_canonical_s1r_manifest_dict(
+    manifest: dict[str, Any],
+    expected_sha256: str | None = None,
+) -> str:
+    """Recompute `sha256_canonical_json` over the manifest body (`0` trust in stored hash!)."""
+    if not isinstance(manifest, dict) or "manifest_sha256" not in manifest:
+        raise ValueError("Malformed S1-R manifest dictionary!")
+    claimed = str(manifest["manifest_sha256"])
+    body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    recomputed = sha256_canonical_json(body)
+    if recomputed != claimed:
+        raise ValueError(
+            f"Manifest body recomputed SHA {recomputed} != claimed field {claimed}!"
+        )
+    if expected_sha256 is not None and recomputed != expected_sha256:
+        raise ValueError(
+            f"Manifest body recomputed SHA {recomputed} != expected pin {expected_sha256}!"
+        )
+    return recomputed
+
+
 def expected_s1r_subject_binding(
     spec: dict[str, Any],
     pool_digests: dict[str, Any],
     selected_recipe: dict[str, Any],
     stage_a_receipt_sha256: str,
 ) -> str:
-    """Canonical `S1-R` checkpoint binding key (`u*v == 0` -> `world_strength_effective = 0.0`)."""
     eff_lam = (
         0.0
         if (float(spec["u"]) * float(spec["v"]) == 0.0)
@@ -1821,6 +2172,30 @@ def expected_s1r_subject_binding(
     )
 
 
+def run_s1r_dev_paradigm_ablations(
+    manifest: dict[str, Any],
+    ckpt_root: Path,
+    pools: dict[str, Any],
+    device: str = "cuda",
+) -> dict[str, Any]:
+    """Run disjoint-bank `train_cal -> dev_val` ablations using `RUNG_SPECS['S1']` cells."""
+    arch_spec_rung = str(manifest.get("architecture_spec_rung", "S1"))
+    assert arch_spec_rung == "S1"
+    view_manifest = {**manifest, "rung_id": "S1"}
+    res = run_s_c1e_dev_paradigm_ablations(
+        manifest=view_manifest,
+        ckpt_root=ckpt_root,
+        pools=pools,
+        device=device,
+    )
+    return {
+        **res,
+        "study_id": "S1R",
+        "rung_id": "S1R",
+        "architecture_spec_rung": "S1",
+    }
+
+
 def compute_s1r_width_clone_and_dual_gram_diagnostics(
     model: nn.Module,
     arch_id: str,
@@ -1831,11 +2206,13 @@ def compute_s1r_width_clone_and_dual_gram_diagnostics(
     """Verify `2x` function-preserving width-clone invariance & dual `192x192` Woodbury solve."""
     model.eval()
     with torch.no_grad():
-        h_pen = get_penultimate_features_s_arch(model, arch_id, x_penc).to(torch.float64)
+        h_pen = get_penultimate_features_s_arch(model, arch_id, x_penc).to(
+            torch.float64
+        )
         src_logits = model.head(h_pen.to(model.head.weight.dtype)).to(torch.float64)
         src_probs = F.softmax(src_logits, dim=-1).cpu().numpy()
 
-    h_np = h_pen.cpu().numpy()  # (192, d)
+    h_np = h_pen.cpu().numpy()
     m_rows, d_dim = h_np.shape
     ones = np.ones((m_rows, 1), dtype=np.float64)
 
@@ -1845,13 +2222,14 @@ def compute_s1r_width_clone_and_dual_gram_diagnostics(
     p_src = p_src / p_src.sum(axis=1, keepdims=True)
     log_tgt = np.log(p_tgt) - np.mean(np.log(p_tgt), axis=1, keepdims=True)
     log_src = np.log(p_src) - np.mean(np.log(p_src), axis=1, keepdims=True)
-    delta_l = log_tgt - log_src  # (192, 8)
+    delta_l = log_tgt - log_src
 
-    # 1. Primal vs Dual (192 x 192 Woodbury) equivalence at ridge = 0.35
-    phi_1 = np.concatenate([h_np, ones], axis=1)  # (192, d+1)
+    phi_1 = np.concatenate([h_np, ones], axis=1)
     gram_primal = phi_1.T @ phi_1
-    w_primal = np.linalg.solve(gram_primal + ridge * np.eye(d_dim + 1), phi_1.T @ delta_l)
-    gram_dual = phi_1 @ phi_1.T  # (192, 192) = 0.28125 MiB in FP64 at all widths!
+    w_primal = np.linalg.solve(
+        gram_primal + ridge * np.eye(d_dim + 1), phi_1.T @ delta_l
+    )
+    gram_dual = phi_1 @ phi_1.T
     w_dual = phi_1.T @ np.linalg.solve(gram_dual + ridge * np.eye(m_rows), delta_l)
     primal_dual_diff = float(np.max(np.abs(w_primal - w_dual)))
     assert primal_dual_diff <= 1e-11
@@ -1862,9 +2240,8 @@ def compute_s1r_width_clone_and_dual_gram_diagnostics(
         np.trace(gram_primal @ np.linalg.inv(gram_primal + ridge * np.eye(d_dim + 1)))
     )
 
-    # 2. Function-preserving 2x penultimate channel clone: H_2 = [H, H], W_2 = 0.5*[W, W]
-    w_head = model.head.weight.detach().to(torch.float64).cpu().numpy()  # (8, d)
-    b_head = model.head.bias.detach().to(torch.float64).cpu().numpy()  # (8,)
+    w_head = model.head.weight.detach().to(torch.float64).cpu().numpy()
+    b_head = model.head.bias.detach().to(torch.float64).cpu().numpy()
     h_clone2 = np.concatenate([h_np, h_np], axis=1)
     w_head2 = 0.5 * np.concatenate([w_head, w_head], axis=1)
     clone_logit_diff = float(
@@ -1873,7 +2250,6 @@ def compute_s1r_width_clone_and_dual_gram_diagnostics(
     assert clone_logit_diff <= 1e-12
 
     phi_2 = np.concatenate([h_clone2, ones], axis=1)
-    # Operator norm of the fitted logit-shift map S(Phi, Lambda) = Phi (Phi^T Phi + Lambda)^{-1} Phi^T:
     s_orig = phi_1 @ np.linalg.solve(
         gram_primal + ridge * np.eye(d_dim + 1), phi_1.T
     )
@@ -1882,12 +2258,10 @@ def compute_s1r_width_clone_and_dual_gram_diagnostics(
     )
     fixed_ridge_shift_op_norm = float(np.linalg.norm(s_fixed2 - s_orig, ord=2))
 
-    # Feature-proportional penalty (k * ridge on 2d features, fixed ridge on bias=1) restores 0.0!
     reg_prop = np.diag([2.0 * ridge] * (2 * d_dim) + [ridge])
     s_prop2 = phi_2 @ np.linalg.solve(phi_2.T @ phi_2 + reg_prop, phi_2.T)
     prop_ridge_shift_op_norm = float(np.linalg.norm(s_prop2 - s_orig, ord=2))
 
-    # Isometric clone H_iso = [H, H] / sqrt(2) at fixed ridge = 0.35 also restores 0.0!
     phi_iso = np.concatenate([h_clone2 / math.sqrt(2.0), ones], axis=1)
     s_iso2 = phi_iso @ np.linalg.solve(
         phi_iso.T @ phi_iso + ridge * np.eye(2 * d_dim + 1), phi_iso.T
@@ -1909,7 +2283,9 @@ def compute_s1r_width_clone_and_dual_gram_diagnostics(
         "dual_192x192_fp64_gram_bytes": 192 * 192 * 8,
         "primal_vs_dual_max_abs_diff": primal_dual_diff,
         "clone2x_source_logit_max_abs_diff": clone_logit_diff,
-        "clone2x_fixed_ridge_0p35_logit_shift_op_norm": round(fixed_ridge_shift_op_norm, 6),
+        "clone2x_fixed_ridge_0p35_logit_shift_op_norm": round(
+            fixed_ridge_shift_op_norm, 6
+        ),
         "clone2x_feature_proportional_ridge_op_norm": prop_ridge_shift_op_norm,
         "clone2x_isometric_sqrt2_op_norm": iso_clone_shift_op_norm,
     }
@@ -1962,7 +2338,9 @@ def compute_s1r_scaling_contract_v1_1_addon(
 
     def _load(sp: dict[str, Any]) -> nn.Module:
         bl = torch.load(
-            ckpt_root / f"{sp['subject_id']}.pt", map_location=dev_t, weights_only=True
+            ckpt_root / f"{sp['subject_id']}.pt",
+            map_location=dev_t,
+            weights_only=True,
         )
         m = build_s_rung_arch(sp["arch_id"]).to(dev_t)
         m.load_state_dict(bl["state_dict"], strict=True)
@@ -1970,8 +2348,18 @@ def compute_s1r_scaling_contract_v1_1_addon(
         return m
 
     arch_meta = {
-        "s1_tf_34k": {"family": "transformer", "width_d": 44, "depth_L": 2, "head_writes": 360},
-        "s1_gru_35k": {"family": "gru", "width_d": 56, "depth_L": 2, "head_writes": 456},
+        "s1_tf_34k": {
+            "family": "transformer",
+            "width_d": 44,
+            "depth_L": 2,
+            "head_writes": 360,
+        },
+        "s1_gru_35k": {
+            "family": "gru",
+            "width_d": 56,
+            "depth_L": 2,
+            "head_writes": 456,
+        },
     }
 
     split_subs = [s for s in manifest["subjects"] if s["split"] == split_name]
@@ -1994,11 +2382,15 @@ def compute_s1r_scaling_contract_v1_1_addon(
 
     for blk_id, bsubs in sorted(by_block.items()):
         ax_specs = sorted(
-            [s for s in bsubs if s["role"] == "block_axes_cal"], key=lambda x: x["subject_id"]
+            [s for s in bsubs if s["role"] == "block_axes_cal"],
+            key=lambda x: x["subject_id"],
         )
-        os_specs = {s["amp_tier"]: s for s in bsubs if s["role"] == "block_oneshot_05_05"}
+        os_specs = {
+            s["amp_tier"]: s for s in bsubs if s["role"] == "block_oneshot_05_05"
+        }
         src_specs = sorted(
-            [s for s in bsubs if s["role"] == "block_source"], key=lambda x: x["subject_id"]
+            [s for s in bsubs if s["role"] == "block_source"],
+            key=lambda x: x["subject_id"],
         )
         aid = str(src_specs[0]["arch_id"])
         am = arch_meta[aid]
@@ -2010,7 +2402,9 @@ def compute_s1r_scaling_contract_v1_1_addon(
         for s_ax in ax_specs:
             m_ax = _load(s_ax)
             with torch.no_grad():
-                ax_sigs_l.append(F.softmax(m_ax(x_penc).float(), dim=-1).cpu().numpy())
+                ax_sigs_l.append(
+                    F.softmax(m_ax(x_penc).float(), dim=-1).cpu().numpy()
+                )
             ax_uv_l.append([float(s_ax["u"]), float(s_ax["v"])])
         axes_sigs_raw = np.stack(ax_sigs_l, axis=0).astype(np.float32)
         axes_uv_raw = np.asarray(ax_uv_l, dtype=np.float32)
@@ -2020,7 +2414,10 @@ def compute_s1r_scaling_contract_v1_1_addon(
             m_os = _load(os_specs[tier])
             with torch.no_grad():
                 os_probs[tier] = (
-                    F.softmax(m_os(x_penc).float(), dim=-1).cpu().numpy().astype(np.float32)
+                    F.softmax(m_os(x_penc).float(), dim=-1)
+                    .cpu()
+                    .numpy()
+                    .astype(np.float32)
                 )
         sig_m = axes_sigs_raw.reshape(9, -1)
         w_enc = fit_c1_data_driven_coord_encoder(sig_m, axes_uv_raw, ridge=1e-2)
@@ -2046,7 +2443,9 @@ def compute_s1r_scaling_contract_v1_1_addon(
                 src_ev_probs = F.softmax(src_ev_logits, dim=-1).cpu().numpy()
                 pre_penc = F.softmax(mc(x_penc).float(), dim=-1).cpu().numpy()
 
-            subj_orig_kl = _fp64_logsumexp_kl_and_group_chain(p_src_oracle, src_ev_logits)
+            subj_orig_kl = _fp64_logsumexp_kl_and_group_chain(
+                p_src_oracle, src_ev_logits
+            )
 
             dummy_512 = np.zeros((len(diag32), C5_NUM_ACTIONS), dtype=np.float32)
             d32_pkt = build_s_c1e_narrow_arm_packets(
@@ -2059,7 +2458,6 @@ def compute_s1r_scaling_contract_v1_1_addon(
             utf_h = float(np.clip(uh + (ut_f - us), 0.0, 1.0))
             vtf_h = float(np.clip(vh + (vt_f - vs), 0.0, 1.0))
 
-            # Time primary closed-form local-frame editor (corner + flip -> /2 per command)
             _sync()
             t_p0 = time.perf_counter()
             pt_b_c, _, _ = predict_s_c1e_arm_penc_probs(
@@ -2092,10 +2490,15 @@ def compute_s1r_scaling_contract_v1_1_addon(
                 mc, aid, x_penc, pt_b_c, ridge=0.35
             )
             em_p_f = apply_s_gauge_equivariant_native_head_edit(
-                mc, aid, x_penc, pt_b_f, ridge=0.35
+                mc, aid, x_penc, pt_f_surf := pt_b_f, ridge=0.35
             )
-            em_p_c, _ = verify_s_standalone_native_save_reload(em_p_c, aid, x_penc[:16])
-            em_p_f, _ = verify_s_standalone_native_save_reload(em_p_f, aid, x_penc[:16])
+            _ = pt_f_surf
+            em_p_c, _ = verify_s_standalone_native_save_reload(
+                em_p_c, aid, x_penc[:16]
+            )
+            em_p_f, _ = verify_s_standalone_native_save_reload(
+                em_p_f, aid, x_penc[:16]
+            )
             _sync()
             p_ms = 0.5 * (time.perf_counter() - t_p0) * 1000.0
             prim_edit_ms.append(p_ms)
@@ -2107,7 +2510,6 @@ def compute_s1r_scaling_contract_v1_1_addon(
                     )
                 )
 
-            # Time end-to-end matched-access Arm 6 (`same_packet_poly2_merged_lora_r4`)
             lseed = int(sc["lineage_seed"])
             _sync()
             t_a0 = time.perf_counter()
@@ -2161,7 +2563,6 @@ def compute_s1r_scaling_contract_v1_1_addon(
             a6_ms = 0.5 * (time.perf_counter() - t_a0) * 1000.0
             arm6_edit_ms.append(a6_ms)
 
-            # Same-surface solver timing control (Merged-LoRA r=4 on identical blend surface!)
             _sync()
             t_ss0 = time.perf_counter()
             _, _ = run_s_merged_lora_or_adamw_edit(
@@ -2186,15 +2587,23 @@ def compute_s1r_scaling_contract_v1_1_addon(
             m_j_t = torch.from_numpy(m_j).to(dev_t)
             m_pres_t = torch.from_numpy(m_pres_all).to(dev_t)
             m_ft_t = torch.from_numpy(m_u if hold_is_v else m_v).to(dev_t)
-            m_fp_t = torch.from_numpy(m_pres_all if hold_is_v else (m_u | m_sib)).to(dev_t)
+            m_fp_t = torch.from_numpy(
+                m_pres_all if hold_is_v else (m_u | m_sib)
+            ).to(dev_t)
 
             kl_p_ct = _fp64_logsumexp_kl_and_group_chain(p_tgt_c[m_j], zp_c[m_j_t])
             kl_a_ct = _fp64_logsumexp_kl_and_group_chain(p_tgt_c[m_j], za_c[m_j_t])
-            kl_p_cp = _fp64_logsumexp_kl_and_group_chain(src_ev_probs[m_pres_all], zp_c[m_pres_t])
-            kl_a_cp = _fp64_logsumexp_kl_and_group_chain(src_ev_probs[m_pres_all], za_c[m_pres_t])
+            kl_p_cp = _fp64_logsumexp_kl_and_group_chain(
+                src_ev_probs[m_pres_all], zp_c[m_pres_t]
+            )
+            kl_a_cp = _fp64_logsumexp_kl_and_group_chain(
+                src_ev_probs[m_pres_all], za_c[m_pres_t]
+            )
 
             p_ft_sub = p_tgt_f[m_u] if hold_is_v else p_tgt_f[m_v]
-            p_fp_src = src_ev_probs[m_pres_all] if hold_is_v else src_ev_probs[m_u | m_sib]
+            p_fp_src = (
+                src_ev_probs[m_pres_all] if hold_is_v else src_ev_probs[m_u | m_sib]
+            )
             kl_p_ft = _fp64_logsumexp_kl_and_group_chain(p_ft_sub, zp_f[m_ft_t])
             kl_a_ft = _fp64_logsumexp_kl_and_group_chain(p_ft_sub, za_f[m_ft_t])
             kl_p_fp = _fp64_logsumexp_kl_and_group_chain(p_fp_src, zp_f[m_fp_t])
@@ -2211,7 +2620,9 @@ def compute_s1r_scaling_contract_v1_1_addon(
                 if split_name == "dev_val"
                 else "EVALUATED_CONFIRMATORY_BLOCK"
             )
-            bank_id = "D_eval_dev_seqs" if split_name == "dev_val" else "P_audit_sealed_S1R"
+            bank_id = (
+                "D_eval_dev_seqs" if split_name == "dev_val" else "P_audit_sealed_S1R"
+            )
             for meth, ms_val, k_ct, k_cp, k_ft, k_fp, bud_str in (
                 (
                     "exact_prob_pooled_blend_head_regime_e",
@@ -2261,8 +2672,12 @@ def compute_s1r_scaling_contract_v1_1_addon(
                             ],
                             "target_oracle_kl_nats": kt["full_forward_kl_nats"],
                             "target_coarse_ask_kl_nats": kt["coarse_ask_mass_kl_nats"],
-                            "target_within_group_kl_nats": kt["within_group_conditional_kl_nats"],
-                            "target_kl_chain_residual": kt["kl_chain_rule_abs_residual"],
+                            "target_within_group_kl_nats": kt[
+                                "within_group_conditional_kl_nats"
+                            ],
+                            "target_kl_chain_residual": kt[
+                                "kl_chain_rule_abs_residual"
+                            ],
                             "target_full_tv": kt["full_tv"],
                             "target_excess_brier_sum8": kt["excess_brier_sum8"],
                             "protected_drift_vs_actual_source_kl_nats": kp[
@@ -2273,7 +2688,6 @@ def compute_s1r_scaling_contract_v1_1_addon(
                         }
                     )
 
-    # Append censored archived S1 and untrained S2..S6 rows per Section 1.2 of contract
     for s1_aid, s1_n, s1_d in (("s1_tf_34k", 33976, 44), ("s1_gru_35k", 35608, 56)):
         granular_rows.append(
             {
@@ -2301,7 +2715,9 @@ def compute_s1r_scaling_contract_v1_1_addon(
                     "split": "untrained",
                     "bank": None,
                     "arch_id": cell["arch_id"],
-                    "actual_N_subject": count_unique_params(build_s_rung_arch(cell["arch_id"])),
+                    "actual_N_subject": count_unique_params(
+                        build_s_rung_arch(cell["arch_id"])
+                    ),
                     "N_compiler": None,
                     "teacher_qc_qualified": None,
                     "target_oracle_kl_nats": None,
@@ -2325,7 +2741,9 @@ def compute_s1r_scaling_contract_v1_1_addon(
         and arm6_ar["corner_unnecessary_ask_increase"]["ucb_95_one_sided"] <= 0.030
         and arm6_ar["flip_protected_full_tv"]["ucb_95_one_sided"] <= 0.040
         and arm6_ar["sibling_preservation_corner"]["passes_prereg_g9_command"]
-        and arm6_ar["sibling_preservation_single_trait_flip"]["passes_prereg_g9_command"]
+        and arm6_ar["sibling_preservation_single_trait_flip"][
+            "passes_prereg_g9_command"
+        ]
     )
     prim_quality_ok = bool(
         base_split_score["gate_evaluations"]["primary_pooled_blend_head"][
@@ -2345,13 +2763,13 @@ def compute_s1r_scaling_contract_v1_1_addon(
         np.asarray(delta_kl_f_vals), delta_kl_c_blocks, seed=20278113
     )
 
-    # Both primary and Arm 6 share identical block calibration + source encoding setup
-    # (Delta A_online = 0.0 ms, 0 new external target queries on both sides!)
     if prim_quality_ok and arm6_quality_ok:
         if float(saving_ci["lcb_95_one_sided"]) > 0.0:
             t_star_real: float | None = 0.0
             t_star_ceil: int | None = 0
-            t_star_status = "MATCHED_FULL_PROMOTION_QUALITY_ZERO_INCREMENTAL_SETUP_T_STAR_0"
+            t_star_status = (
+                "MATCHED_FULL_PROMOTION_QUALITY_ZERO_INCREMENTAL_SETUP_T_STAR_0"
+            )
         else:
             t_star_real = None
             t_star_ceil = None
@@ -2365,8 +2783,6 @@ def compute_s1r_scaling_contract_v1_1_addon(
     mean_a6_ms = float(np.mean(arm6_edit_ms))
     mean_ss_ms = float(np.mean(same_surf_lora_ms))
     l4_usd_per_ms = 1.15 / 3_600_000.0
-
-    # Analytic FLOP estimates (~2 * N * seq_len * prompts for forward, ~3x for fwd+bwd)
     mean_n_subj = 0.5 * (33976.0 + 35608.0)
     prim_edit_flops = 2.0 * mean_n_subj * 12.0 * 192.0 + 2.0 * (192.0**2) * 51.0
     arm6_edit_flops = 6.0 * mean_n_subj * 12.0 * 192.0 * float(direct_steps)
@@ -2391,11 +2807,15 @@ def compute_s1r_scaling_contract_v1_1_addon(
             "executed_two_tier_block_setup_models": 11,
             "executed_two_tier_block_setup_sequence_forwards": 11 * 192,
             "offline_teacher_gpu_ms_per_checkpoint": measured_offline_teacher_gpu_ms_per_ckpt,
-            "online_two_tier_block_setup_gpu_ms_mean": round(float(np.mean(block_setup_ms)), 4),
+            "online_two_tier_block_setup_gpu_ms_mean": round(
+                float(np.mean(block_setup_ms)), 4
+            ),
             "incremental_online_setup_delta_A_gpu_ms": 0.0,
             "primary_marginal_edit_gpu_ms_mean": round(mean_p_ms, 4),
             "arm6_end_to_end_marginal_edit_gpu_ms_mean": round(mean_a6_ms, 4),
-            "same_surface_merged_lora_r4_marginal_edit_gpu_ms_mean": round(mean_ss_ms, 4),
+            "same_surface_merged_lora_r4_marginal_edit_gpu_ms_mean": round(
+                mean_ss_ms, 4
+            ),
             "end_to_end_arm6_over_primary_latency_ratio": round(
                 mean_a6_ms / max(1e-9, mean_p_ms), 4
             ),
@@ -2409,8 +2829,14 @@ def compute_s1r_scaling_contract_v1_1_addon(
             "primary_marginal_edit_analytic_flops": round(prim_edit_flops, 1),
             "arm6_marginal_edit_analytic_flops": round(arm6_edit_flops, 1),
             "warm_parameter_writes_by_arch": {
-                "s1_tf_34k": {"primary_head_writes": 360, "arm6_merged_full_model_writes": 33976},
-                "s1_gru_35k": {"primary_head_writes": 456, "arm6_merged_full_model_writes": 35608},
+                "s1_tf_34k": {
+                    "primary_head_writes": 360,
+                    "arm6_merged_full_model_writes": 33976,
+                },
+                "s1_gru_35k": {
+                    "primary_head_writes": 456,
+                    "arm6_merged_full_model_writes": 35608,
+                },
                 "exact_50_50_mean": {
                     "primary_head_writes": 408.0,
                     "arm6_merged_full_model_writes": 34792.0,
@@ -2442,7 +2868,10 @@ def compute_s1r_scaling_contract_v1_1_addon(
             "median_clone2x_fixed_ridge_0p35_op_norm": round(
                 float(
                     np.median(
-                        [d["clone2x_fixed_ridge_0p35_logit_shift_op_norm"] for d in clone_diags]
+                        [
+                            d["clone2x_fixed_ridge_0p35_logit_shift_op_norm"]
+                            for d in clone_diags
+                        ]
                     )
                 ),
                 6,
@@ -2484,15 +2913,17 @@ def score_s1r_rung_on_split(
         arms_order=arms_order,
         prior_rung_context=None,
     )
-    base_res["scaling_law_measurement_contract_v1_1"] = compute_s1r_scaling_contract_v1_1_addon(
-        split_name=split_name,
-        manifest=manifest,
-        ckpt_root=ckpt_root,
-        pools=pools,
-        eval_seqs=eval_seqs,
-        base_split_score=base_res,
-        device=device,
-        direct_steps=direct_steps,
-        measured_offline_teacher_gpu_ms_per_ckpt=measured_offline_teacher_gpu_ms_per_ckpt,
+    base_res["scaling_law_measurement_contract_v1_1"] = (
+        compute_s1r_scaling_contract_v1_1_addon(
+            split_name=split_name,
+            manifest=manifest,
+            ckpt_root=ckpt_root,
+            pools=pools,
+            eval_seqs=eval_seqs,
+            base_split_score=base_res,
+            device=device,
+            direct_steps=direct_steps,
+            measured_offline_teacher_gpu_ms_per_ckpt=measured_offline_teacher_gpu_ms_per_ckpt,
+        )
     )
     return copy.deepcopy(base_res)

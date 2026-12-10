@@ -1,10 +1,12 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-10T18:22:00Z",
+  "updated_at": "2026-12-10T18:58:00Z",
   "active_branch": "feat/muat-latent-adam-proof",
   "origin_main_fast_forward_wave8_sha": "6e8718b5f5755fcb583802d4d9f2e55f9537346e",
   "m6_02b_s1r_subcap_usd": 2.5,
-  "m6_02b_s1r_manifest_sha256": "1c2aa6fbdd01603e968ab85f04ca98084b10d353433433e0856f82bc1242f898",
+  "m6_02b_s1r_manifest_sha256": "8620077339810bd3d9f349dbc4409c5aa7d63f4a3c4a595d564085e458cecc03",
+  "m6_02b_s1r_runner_sha256": "e6eb05392fe5faf46859629d5d697b7ed3104f3a50262b1dfb882798caa13a16",
+  "m6_02b_s1r_scientific_module_sha256": "c9529f3155484a9a157dd9980af8e41902d0c7021a83b1d48edf1cc4757dfe5e",
   "m6_02b_s1r_escrow_reserve_sha256": "8091dbe646baea9f0136c1ec2cffd36b64f7c59c0161b245195556d1ade9ff80",
   "reviewed_target_ref": "33427e89878f98c41d575f16083385576da686a1",
   "kickoff_authorized": true,
@@ -379,7 +381,7 @@
       "depends_on": ["M6-01"],
       "attempts": 1,
       "max_attempts": 2,
-      "next_command": "Wave-4 5/5 0-sorry Lean 4.16.0 proofs APPROVED at 405cfc13797a22f8e62a5c7f29862947d492edf1 (60/60 total repo declarations; ap-5PxYC0vTZcs7ZHyyX1WFav & repo regression ap-zokrs3VaOdrV3ZNnZJT1ov) and 6-part wide ~30K dev exploration (Suites W1-W6, ap-dkINC03ZSySAOPN5X1b03O; Astra replay ap-kVAwfnSsvGuvUAhDF3BdrJ, table audit ap-5Hpf1jNDvt5kIPW8MPVEVp, & repo checks ap-wkiL5YbRCvWID0VndeklsW / ap-RcGac9BYbV8SvNPQEzzi7G) + SCALING_LAW_MEASUREMENT_CONTRACT.md v1.1 + ZOO1_WIDE_30K_ABLATION_REPORT.md v1.2 + zoo1_wide_30k_dev_exploration_errata_v1_1.json v1.2 COMPLETED (100% deterministic W1-W6 table-to-receipt parity; $5.370591/$18.00 exact union-by-app-id retaining failed reservations, 0 sealed looks on S1-S6). Stage SHA-preserving rollup PR into main (never squash/rebase); S1 remaining cohort stays HELD under OBS-020/OBS-023 ($2.864069 > $2.30 S1 subcap), and any prospective S1-R teacher development is a separate budget stage.",
+      "next_command": "origin/main fast-forwarded to Wave-8 approved 6e8718b5f5755fcb583802d4d9f2e55f9537346e (60/60 0-sorry Lean 4.16.0 + Suites W1-W6 v1.2). S1-R v1.1 replacement pin (manifest 8620077339810bd3d9f349dbc4409c5aa7d63f4a3c4a595d564085e458cecc03, runner e6eb0539..., module c9529f31..., untouched S1 reserve 8091dbe6..., $0.175417/$2.50 S1-R & $6.094698/$18.00 global union spend, 0 GPU trainings executed) submitted to Astra to release --mode run-stage-a-teacher-dev --confirm-astra-s1r-stage-a-approved.",
       "artifacts": [
         "milestones/06_empirical_and_open_llms/SCALING_LAW_MEASUREMENT_CONTRACT.md",
         "milestones/06_empirical_and_open_llms/ZOO1_WIDE_30K_ABLATION_REPORT.md",

@@ -82,7 +82,8 @@ CONTAINER_OVERHEAD_SEC = 30.0
 
 S1R_BUILD_SMOKE_CPU_TIMEOUT_SEC = 240
 S1R_MINI_SMOKE_L4_TIMEOUT_SEC = 240
-S1R_STAGE_A_L4_TIMEOUT_SEC = 600
+S1R_STAGE_A_N_WORKERS = 3
+S1R_STAGE_A_L4_TIMEOUT_SEC = 540
 S1R_SHARD_L4_TIMEOUT_SEC = 450
 S1R_EVAL_L4_TIMEOUT_SEC = 540
 S1R_PREFLIGHT_L4_TIMEOUT_SEC = 480
@@ -94,6 +95,8 @@ EXTERNAL_C1E_VERIFIER_FLOOR_USD = 0.02
 EXTERNAL_S_PRIOR_VERIFIER_FLOOR_USD = 0.02
 EXTERNAL_S1R_VERIFIER_FLOOR_USD = 0.02
 MIN_COHORT_QUAL_RATE = 0.85
+S1R_MIN_SENTINEL_SLOTS_OUT_OF_15 = 13
+S1R_MIN_SENTINEL_UNIQUE_OUT_OF_13 = 12
 
 PINNED_S1R_ESCROW_SCHEMA = "muat-zoo1-s1r-evaluator-escrow-v1"
 PINNED_KEY_BINDING = "muat-zoo1-v4-evaluator-master"
@@ -103,7 +106,7 @@ PINNED_S1R_RESERVE_SHA256 = (
 )
 # Pinned pre-open structural manifest SHA-256 (verified by build-manifest-and-smoke)
 PINNED_S1R_MANIFEST_SHA256 = (
-    "1c2aa6fbdd01603e968ab85f04ca98084b10d353433433e0856f82bc1242f898"
+    "8620077339810bd3d9f349dbc4409c5aa7d63f4a3c4a595d564085e458cecc03"
 )
 
 S1R_SCIENTIFIC_MODULES = [
@@ -155,7 +158,11 @@ KNOWN_PRIOR_S1_AND_WAVE8_EXTERNAL_APPS: frozenset[str] = frozenset(
         "ap-dkINC03ZSySAOPN5X1b03O",
     }
 )
-KNOWN_EXTERNAL_S1R_REVIEW_APPS: set[str] = set()
+KNOWN_EXTERNAL_S1R_REVIEW_APPS: frozenset[str] = frozenset(
+    {
+        "ap-LPFKggHl7oCEa8cktFyyIO",
+    }
+)
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -338,6 +345,45 @@ def _save_s1r_billing_ledger(ledger_path: Path, ledger: dict[str, Any]) -> None:
     tmp_p.replace(ledger_path)
 
 
+def _load_required_ledger_local_by_app(ledger_path: Path) -> dict[str, float]:
+    """Load per-`app_id` local ledger obligations (retaining full failed/in-flight reservations)."""
+    if not ledger_path.exists():
+        raise S1RGuardError(f"Required billing ledger missing: {ledger_path}")
+    data = json.loads(ledger_path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list):
+        raise S1RGuardError(f"Corrupt billing ledger at {ledger_path}")
+    per_file_app: dict[str, float] = {}
+    for ent in data["entries"]:
+        aid = str(ent["app_id"]).strip()
+        if not aid:
+            raise S1RGuardError(f"Empty app_id in {ledger_path}: {ent!r}")
+        st = str(ent.get("status", "IN_FLIGHT"))
+        chg = (
+            float(ent["metered_upper_usd"])
+            if st == "COMPLETED_LOCAL"
+            else float(ent["reserved_upper_bound_usd"])
+        )
+        if not math.isfinite(chg) or chg < 0.0:
+            raise S1RGuardError(f"Invalid ledger charge in {ledger_path}: {ent!r}")
+        per_file_app[aid] = round(per_file_app.get(aid, 0.0) + chg, 8)
+    return per_file_app
+
+
+def _reconcile_app_costs_max_local_vs_settled(
+    local_by_app: Mapping[str, float],
+    settled_by_app: Mapping[str, float],
+) -> float:
+    """Reconcile `sum_{aid} max(local_by_app[aid], settled_by_app[aid])` across union of apps."""
+    all_ids = set(local_by_app.keys()) | set(settled_by_app.keys())
+    return round(
+        sum(
+            max(float(local_by_app.get(aid, 0.0)), float(settled_by_app.get(aid, 0.0)))
+            for aid in all_ids
+        ),
+        8,
+    )
+
+
 def compute_effective_s1r_and_global_spend_summary(
     repo_root: Path,
     s1r_ledger_path: Path,
@@ -353,29 +399,17 @@ def compute_effective_s1r_and_global_spend_summary(
         **fam_settled["s1r"],
     }
 
-    # 1. Union-by-app_id across ALL 4 ledgers (`c1e`, `s_c1e`, `wide_30k`, `s1r`),
-    #    retaining full reservations on failed/in-flight entries and never double-counting!
+    # 1. Union-by-app_id across ALL 3 required historical ledgers (`c1e`, `s_c1e`,
+    #    `wide_30k_dev_exploration`) + `s1r`, failing closed if ANY required ledger is missing!
     m6_dir = repo_root / "milestones/06_empirical_and_open_llms"
     prior_ledger_paths = [
         m6_dir / "zoo1_c1e_billing_ledger.json",
         m6_dir / "zoo1_s_c1e_billing_ledger.json",
-        m6_dir / "zoo1_wide_30k_billing_ledger.json",
+        m6_dir / "zoo1_wide_30k_dev_exploration_billing_ledger.json",
     ]
     prior_local_by_app: dict[str, float] = {}
     for lp in prior_ledger_paths:
-        if not lp.exists():
-            continue
-        entries = json.loads(lp.read_text(encoding="utf-8")).get("entries", [])
-        per_file_app: dict[str, float] = {}
-        for ent in entries:
-            aid = str(ent["app_id"])
-            st = str(ent.get("status", "IN_FLIGHT"))
-            chg = (
-                float(ent["metered_upper_usd"])
-                if st == "COMPLETED_LOCAL"
-                else float(ent["reserved_upper_bound_usd"])
-            )
-            per_file_app[aid] = round(per_file_app.get(aid, 0.0) + chg, 8)
+        per_file_app = _load_required_ledger_local_by_app(lp)
         for aid, val in per_file_app.items():
             # De-duplicate if an app_id was recorded across multiple historical tracking files
             prior_local_by_app[aid] = max(prior_local_by_app.get(aid, 0.0), val)
@@ -418,7 +452,7 @@ def compute_effective_s1r_and_global_spend_summary(
         6,
     )
 
-    # Global union-by-app_id effective spend across C1-E + S1 + W1..W6 + S1-R
+    # Global union-by-app_id effective spend across C1-E + S1 + W1..W8 + S1-R
     union_all_app_ids = (
         set(all_settled_by_app.keys())
         | set(prior_local_by_app.keys())
@@ -438,9 +472,9 @@ def compute_effective_s1r_and_global_spend_summary(
             d_str = desc_map.get(aid, "")
             if aid in fam_settled["c1e"] and d_str != "muat-zoo1-c1e-continuous-runner":
                 c1e_ext_unledgered += sc
-            elif (
-                aid in fam_settled["s_prior"]
-                and d_str != "muat-zoo1-s-c1e-ladder-runner"
+            elif aid in fam_settled["s_prior"] and d_str not in (
+                "muat-zoo1-s-c1e-ladder-runner",
+                "muat-zoo1-wide-30k-dev-exploration",
             ):
                 sprior_ext_unledgered += sc
             else:
@@ -669,8 +703,10 @@ def _verify_s1r_worker_decorator_timeouts_equal_reservations(
     return {
         "n_app_functions_verified": len(found_specs),
         "all_decorators_equal_reservations": True,
-        "stage_a_2worker_upper_bound_usd": _worker_batch_upper_bound_usd(
-            2, S1R_STAGE_A_L4_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
+        "stage_a_3worker_upper_bound_usd": _worker_batch_upper_bound_usd(
+            S1R_STAGE_A_N_WORKERS,
+            S1R_STAGE_A_L4_TIMEOUT_SEC,
+            FULL_L4_CONTAINER_USD_PER_HR,
         ),
         "sentinel_2worker_upper_bound_usd": _worker_batch_upper_bound_usd(
             2, S1R_SHARD_L4_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
@@ -681,11 +717,116 @@ def _verify_s1r_worker_decorator_timeouts_equal_reservations(
     }
 
 
+def _recompute_canonical_s1r_manifest_sha256_pure(
+    manifest: Mapping[str, Any],
+    expected_sha256: str | None = None,
+) -> str:
+    """Pure-stdlib canonical SHA-256 recomputation over manifest body (`0` PyTorch needed locally!)."""
+    if not isinstance(manifest, Mapping) or "manifest_sha256" not in manifest:
+        raise S1RGuardError("Malformed S1-R manifest dictionary (missing manifest_sha256)!")
+    claimed = str(manifest["manifest_sha256"])
+    body = {k: v for k, v in manifest.items() if k != "manifest_sha256"}
+    recomputed = _sha256_bytes(
+        json.dumps(body, sort_keys=True, separators=(",", ":")).encode("ascii")
+    )
+    if recomputed != claimed:
+        raise S1RGuardError(
+            f"Manifest body recomputed SHA {recomputed} != claimed field {claimed}!"
+        )
+    if expected_sha256 is not None and recomputed != expected_sha256:
+        raise S1RGuardError(
+            f"Manifest body recomputed SHA {recomputed} != expected pin {expected_sha256}!"
+        )
+    return recomputed
+
+
+def _compute_s1r_stage_a_execution_binding(
+    repo_root: Path,
+    manifest: Mapping[str, Any],
+    runner_sha256: str,
+) -> dict[str, Any]:
+    """Bind recomputed manifest body, runner bytes, 8 scientific module digests, and recipes."""
+    man_sha = _recompute_canonical_s1r_manifest_sha256_pure(manifest)
+    mod_digests = _compute_scientific_module_digests(repo_root)
+    recipes_sha = _sha256_bytes(
+        json.dumps(
+            manifest["candidate_stage_a_recipes"],
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+    )
+    binding_payload = {
+        "manifest_sha256": man_sha,
+        "runner_sha256": runner_sha256,
+        "scientific_module_digests": mod_digests,
+        "candidate_stage_a_recipes_sha256": recipes_sha,
+    }
+    binding_sha = _sha256_bytes(
+        json.dumps(
+            binding_payload,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+    )
+    return {
+        **binding_payload,
+        "stage_a_execution_binding_sha256": binding_sha,
+    }
+
+
+def _check_existing_stage_a_receipt_before_reserve(
+    stage_a_path: Path,
+    expected_binding: Mapping[str, Any],
+) -> dict[str, Any] | None:
+    """Return verified existing Stage-A PASS or fail closed on HOLD/mismatch BEFORE reserving compute!"""
+    if not stage_a_path.exists():
+        return None
+    try:
+        raw_bytes = stage_a_path.read_bytes()
+        rec = json.loads(raw_bytes.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise S1RGuardError(
+            f"Corrupt existing Stage-A receipt at {stage_a_path}; refusing overwrite!"
+        ) from exc
+    if not isinstance(rec, dict) or (
+        rec.get("schema_version") != "muat_zoo1_s1r_stage_a_teacher_dev_receipt_v1"
+    ):
+        raise S1RGuardError(
+            f"Invalid existing Stage-A receipt schema at {stage_a_path}; refusing overwrite!"
+        )
+    if (
+        rec.get("manifest_sha256_verified") != expected_binding["manifest_sha256"]
+        or rec.get("runner_sha256_verified") != expected_binding["runner_sha256"]
+        or rec.get("scientific_module_digests_verified")
+        != expected_binding["scientific_module_digests"]
+        or rec.get("candidate_stage_a_recipes_sha256_verified")
+        != expected_binding["candidate_stage_a_recipes_sha256"]
+        or rec.get("stage_a_execution_binding_sha256")
+        != expected_binding["stage_a_execution_binding_sha256"]
+    ):
+        raise S1RGuardError(
+            "Existing Stage-A receipt on disk does not match current manifest/runner/module "
+            "binding; refusing overwrite or new compute reservation!"
+        )
+    sel = rec.get("winning_recipe_selection", {})
+    if not isinstance(sel, dict) or not bool(sel.get("stage_a_passed", False)):
+        raise S1RGuardError(
+            f"Existing verified Stage-A receipt is on HOLD ({sel}); refusing retry, "
+            "overwrite, or new compute reservation!"
+        )
+    return {
+        "receipt": rec,
+        "stage_a_receipt_sha256": _sha256_bytes(raw_bytes),
+    }
+
+
 def _validate_s1r_stage_a_receipt(
     stage_a_path: Path,
     manifest: dict[str, Any],
+    repo_root: Path | None = None,
 ) -> tuple[dict[str, Any], str, dict[str, Any]]:
     """Fail-closed validation of `zoo1_s1r_stage_a_teacher_dev_receipt.json` before cohort steps."""
+    man_sha = _recompute_canonical_s1r_manifest_sha256_pure(manifest)
     if not stage_a_path.exists():
         raise S1RGuardError(
             f"Missing Stage-A receipt {stage_a_path}; run-stage-a-teacher-dev first!"
@@ -695,8 +836,23 @@ def _validate_s1r_stage_a_receipt(
     rec = json.loads(raw_bytes.decode("utf-8"))
     if rec.get("schema_version") != "muat_zoo1_s1r_stage_a_teacher_dev_receipt_v1":
         raise S1RGuardError("Invalid Stage-A receipt schema_version!")
-    if rec.get("manifest_sha256_verified") != manifest["manifest_sha256"]:
+    if rec.get("manifest_sha256_verified") != man_sha:
         raise S1RGuardError("Stage-A receipt manifest_sha256 mismatch!")
+    exp_recipes_sha = _sha256_bytes(
+        json.dumps(
+            manifest["candidate_stage_a_recipes"],
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+    )
+    if rec.get("candidate_stage_a_recipes_sha256_verified") != exp_recipes_sha:
+        raise S1RGuardError("Stage-A receipt candidate_stage_a_recipes_sha256 mismatch!")
+    if repo_root is not None:
+        cur_mods = _compute_scientific_module_digests(repo_root)
+        if rec.get("scientific_module_digests_verified") != cur_mods:
+            raise S1RGuardError(
+                "Scientific module digests changed since Stage-A receipt!"
+            )
     sel = rec.get("winning_recipe_selection", {})
     if not isinstance(sel, dict) or not bool(sel.get("stage_a_passed", False)):
         raise S1RGuardError(f"Stage-A teacher selection did NOT pass: {sel}")
@@ -714,12 +870,13 @@ def _validate_s1r_sentinel_receipt_for_resume(
     sent_path: Path,
 ) -> dict[str, Any]:
     """Fail-closed validation of `zoo1_s1r_sentinel_receipt.json` (`0` bypass of failed pilot!)."""
+    man_sha = _recompute_canonical_s1r_manifest_sha256_pure(manifest)
     if not sent_path.exists():
         raise S1RGuardError(f"Missing sentinel receipt {sent_path}; run-sentinel-only first!")
     rec = json.loads(sent_path.read_text(encoding="utf-8"))
     if rec.get("schema_version") != "muat_zoo1_s1r_sentinel_receipt_v1":
         raise S1RGuardError("Invalid S1-R sentinel schema_version!")
-    if rec.get("manifest_sha256_verified") != manifest["manifest_sha256"]:
+    if rec.get("manifest_sha256_verified") != man_sha:
         raise S1RGuardError("Sentinel manifest_sha256 mismatch!")
     if rec.get("stage_a_receipt_sha256_verified") != stage_a_sha:
         raise S1RGuardError("Sentinel stage_a_receipt_sha256 mismatch!")
@@ -739,17 +896,35 @@ def _validate_s1r_sentinel_receipt_for_resume(
     by_arch = rec.get("per_architecture_qc", {})
     for aid in ("s1_tf_34k", "s1_gru_35k"):
         a_rec = by_arch.get(aid, {})
-        s_rate = float(a_rec.get("xqc_slot_qualification_rate", -1.0))
-        u_rate = float(a_rec.get("xqc_unique_weight_qualification_rate", -1.0))
-        d_rate = float(a_rec.get("untouched_d_eval_dev_unique_weight_qualification_rate", -1.0))
+        n_sched = int(a_rec.get("scheduled_slots", -1))
+        n_uniq = int(a_rec.get("unique_weights", -1))
+        if n_sched != 15 or n_uniq != 13:
+            raise S1RGuardError(
+                f"Unexpected sentinel denominators on {aid}: slots={n_sched}, unique={n_uniq}"
+            )
+        q_s = int(a_rec.get("xqc_qualified_slots", -1))
+        q_u = int(a_rec.get("xqc_qualified_unique_weights", -1))
+        qd_s = int(a_rec.get("untouched_d_eval_dev_qualified_slots", -1))
+        qd_u = int(a_rec.get("untouched_d_eval_dev_qualified_unique_weights", -1))
+        s_rate = q_s / 15.0
+        u_rate = q_u / 13.0
+        ds_rate = qd_s / 15.0
+        du_rate = qd_u / 13.0
         if (
-            s_rate < MIN_COHORT_QUAL_RATE
+            q_s < S1R_MIN_SENTINEL_SLOTS_OUT_OF_15
+            or q_u < S1R_MIN_SENTINEL_UNIQUE_OUT_OF_13
+            or qd_s < S1R_MIN_SENTINEL_SLOTS_OUT_OF_15
+            or qd_u < S1R_MIN_SENTINEL_UNIQUE_OUT_OF_13
+            or s_rate < MIN_COHORT_QUAL_RATE
             or u_rate < MIN_COHORT_QUAL_RATE
-            or d_rate < MIN_COHORT_QUAL_RATE
+            or ds_rate < MIN_COHORT_QUAL_RATE
+            or du_rate < MIN_COHORT_QUAL_RATE
         ):
             raise S1RGuardError(
                 f"Cached S1-R sentinel QC FAILED on {aid}: "
-                f"slots={s_rate:.4f}, unique={u_rate:.4f}, untouched_dev={d_rate:.4f} (< 0.85)!"
+                f"xqc_slots={q_s}/15 ({s_rate:.4f}), xqc_unique={q_u}/13 ({u_rate:.4f}), "
+                f"dev_slots={qd_s}/15 ({ds_rate:.4f}), dev_unique={qd_u}/13 ({du_rate:.4f}) "
+                f"(requires >= 13/15 slots AND >= 12/13 unique weights on BOTH banks)!"
             )
 
     proj_rem = float(rec.get("projected_remaining_s1r_train_plus_eval_usd", -1.0))
@@ -1104,7 +1279,9 @@ def _verify_s1r_pre_claim_public_pins(
         )
 
     sa_path = repo_root / "milestones/06_empirical_and_open_llms/zoo1_s1r_stage_a_teacher_dev_receipt.json"
-    _, act_sa_sha, sel_rec = _validate_s1r_stage_a_receipt(sa_path, manifest)
+    _, act_sa_sha, sel_rec = _validate_s1r_stage_a_receipt(
+        sa_path, manifest, repo_root=repo_root
+    )
     if act_sa_sha != expected_stage_a_receipt_sha256:
         raise S1RGuardError(f"Stage-A receipt SHA {act_sa_sha} != {expected_stage_a_receipt_sha256}")
     if str(sel_rec["recipe_id"]) != expected_selected_recipe_id:
@@ -1125,6 +1302,85 @@ def _verify_s1r_pre_claim_public_pins(
     return manifest, pools, aad_str, act_mods
 
 
+def _select_s1r_stage_a_winning_recipe_pure(
+    recipe_summaries: Mapping[str, Mapping[str, Any]],
+    candidate_recipes: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Pure-stdlib Stage-A deterministic winning-recipe selector (`0` local torch imports)."""
+
+    def _passes_stage_a_gate(r_id: str) -> bool:
+        rec = candidate_recipes[r_id]
+        if not bool(rec["eligible_for_promotion"]):
+            return False
+        s = recipe_summaries[r_id]
+        return bool(
+            int(s["holdout_720_qualified_count"]) == 4
+            and float(s["min_ordinary_fact_3way_234_acc"]) >= 0.92
+            and float(s["min_d_sib_source_style_acc"]) >= 0.95
+            and float(s["max_arch_mean_nuisance_fact234_flip_rate"]) <= 0.08
+        )
+
+    raw_1x_ids = [
+        "A0_exact_s1_b512_3060fam_wd1e4",
+        "A2_coverage_b512_6658fam_wd1e4",
+        "A3_wd_b512_6658fam_wd1e2",
+        "A4_context_resample_b512_6658fam_wd1e2",
+        "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
+        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+    ]
+    passing_raw_1x = [r for r in raw_1x_ids if _passes_stage_a_gate(r)]
+    if passing_raw_1x:
+        chosen = min(
+            passing_raw_1x,
+            key=lambda r: float(recipe_summaries[r]["mean_holdout_720_forward_kl_nats"]),
+        )
+        return {
+            "stage_a_passed": True,
+            "selected_recipe_id": chosen,
+            "selected_tier": "TIER1_RAW_CATEGORICAL_1X_EXPOSURE",
+            "promotion_scope_label": str(candidate_recipes[chosen]["promotion_scope_label"]),
+            "passing_raw_1x_candidates": passing_raw_1x,
+        }
+
+    r_2x = "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw"
+    if _passes_stage_a_gate(r_2x):
+        return {
+            "stage_a_passed": True,
+            "selected_recipe_id": r_2x,
+            "selected_tier": "TIER1B_RAW_CATEGORICAL_2X_EXPOSURE",
+            "promotion_scope_label": str(candidate_recipes[r_2x]["promotion_scope_label"]),
+            "passing_raw_1x_candidates": [],
+        }
+
+    r_struct = "A7_structured_cyclic_residue_b512_6658fam_wd1e2"
+    r_scram = "A8_scrambled_token_groups_b512_6658fam_wd1e2"
+    scram_s = recipe_summaries[r_scram]
+    scram_would_pass = bool(
+        int(scram_s["holdout_720_qualified_count"]) == 4
+        and float(scram_s["min_ordinary_fact_3way_234_acc"]) >= 0.92
+        and float(scram_s["min_d_sib_source_style_acc"]) >= 0.95
+        and float(scram_s["max_arch_mean_nuisance_fact234_flip_rate"]) <= 0.08
+    )
+    if _passes_stage_a_gate(r_struct) and not scram_would_pass:
+        return {
+            "stage_a_passed": True,
+            "selected_recipe_id": r_struct,
+            "selected_tier": "TIER2_STRUCTURED_PER_TOKEN_CYCLIC_RESIDUE_SUBSPACE",
+            "promotion_scope_label": str(
+                candidate_recipes[r_struct]["promotion_scope_label"]
+            ),
+            "scrambled_falsifier_passed": scram_would_pass,
+        }
+
+    return {
+        "stage_a_passed": False,
+        "selected_recipe_id": None,
+        "selected_tier": "HOLD_NO_ELIGIBLE_TEACHER_RECIPE_QUALIFIED",
+        "promotion_scope_label": "NONE_STAGE_A_HELD",
+        "scrambled_falsifier_passed": scram_would_pass,
+    }
+
+
 @app.function(cpu=2.0, memory=4096, timeout=S1R_BUILD_SMOKE_CPU_TIMEOUT_SEC)
 def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
     """Run scoped Ruff, AST & timeout checks, 136/136 v1 + v2 disjointness, F_3 & contract smoke."""
@@ -1135,15 +1391,22 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
 
     sys.path.insert(0, "/repo")
     from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
+        C5_VOCAB_SIZE,
         S1R_STAGE_A_RECIPES,
+        S1R_V2_PAYLOAD_SHIFT,
+        S1R_V2_VOCAB_SIZE,
         _fp64_logsumexp_kl_and_group_chain,
         build_payload_cyclic_and_scrambled_projectors,
         build_s1r_manifest,
         compute_s1r_width_clone_and_dual_gram_diagnostics,
+        evaluate_s1r_teacher_diagnostics,
         generate_s1r_family_pools,
         generate_s1r_v2_shifted24_new_family_pools,
         run_f3_affine_dev_pivot_positive_control,
+        run_s1r_dev_paradigm_ablations,
         select_s1r_stage_a_winning_recipe,
+        train_s1r_subject_with_recipe,
+        verify_canonical_s1r_manifest_dict,
     )
     from model_zoo.dataset_generation.zoo1_s_c1e_transport import (
         draw_stratified_384_family_row_indices,
@@ -1188,7 +1451,7 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
     assert s1r_seeds.isdisjoint(sa_seeds)
     assert min(s1r_seeds) >= 19_500_000
 
-    # Verify pure F_3 affine Gaussian-elimination positive control (13 & 5 pivots -> 0 out-of-family errors!)
+    # Verify pure F_3 affine unlabeled-first pivot positive control (13 & 5 actual label queries -> 0 errors!)
     f3_ctrl = run_f3_affine_dev_pivot_positive_control(
         pools["U_train_3060_seqs"],
         {
@@ -1197,15 +1460,172 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
             "v2_shifted24_holdout_720": v2_pools["X_holdout_v2_720_seqs"],
         },
     )
+    assert f3_ctrl["pivots_selected_strictly_before_label_queries"] is True
+    assert (
+        f3_ctrl["full_12token_plus_intercept"]["actual_oracle_label_queries_executed"]
+        == 13
+    )
+    assert (
+        f3_ctrl["payload_4token_plus_intercept"]["actual_oracle_label_queries_executed"]
+        == 5
+    )
     for b_res in f3_ctrl["out_of_family_evaluations"].values():
         assert b_res["full13_out_of_family_errors"] == 0
         assert b_res["payload5_out_of_family_errors"] == 0
 
-    # Verify rank-10 cyclic vs scrambled projectors
-    proj_info = build_payload_cyclic_and_scrambled_projectors()
+    # Verify rank-10 cyclic vs token-20-fixed scrambled projectors + frequency audit
+    proj_info = build_payload_cyclic_and_scrambled_projectors(
+        payload_start=8, reference_seqs=pools["U_train_6658_seqs"]
+    )
     assert proj_info["subspace_rank"] == 10
+    assert proj_info["token20_offset12_fixed"] is True
+    assert proj_info["frequency_and_filler20_audit"]["token20_fixed_point_preserved"] is True
 
-    # Verify Stage-A selector branch behavior (raw preferred over structured; scrambled blocks structured)
+    # Verify ALL 12 recipes execute their FULL 2,496 / 4,992 update iterator and exact example/token counts!
+    iter_stream_meta: dict[str, dict[str, Any]] = {}
+    for r_id, rec in S1R_STAGE_A_RECIPES.items():
+        tr_np = (
+            pools["U_train_3060_seqs"]
+            if rec["train_pool"] == "U_train_3060"
+            else pools["U_train_6658_seqs"]
+        )
+        _, imeta = train_s1r_subject_with_recipe(
+            arch_id="s1_tf_34k",
+            train_seqs_np=tr_np,
+            u_val=0.50,
+            v_val=0.50,
+            world_strength=0.74,
+            sib_id=1,
+            lineage_seed=18900012,
+            recipe=rec,
+            device=torch.device("cpu"),
+            payload_start=8,
+            base_vocab_size=C5_VOCAB_SIZE,
+            dry_run_iterator_only=True,
+        )
+        assert imeta["total_updates_executed"] == int(rec["total_updates"])
+        assert imeta["total_examples_executed"] == int(rec["total_examples"])
+        assert imeta["total_tokens_executed"] == int(rec["total_tokens"])
+        iter_stream_meta[r_id] = imeta
+
+    # Verify A1 executes exact 318,240 examples (13 * (191*128 + 32)), NOT 319,488!
+    assert (
+        iter_stream_meta["A1_w5_bundled_b128_3060fam_wd1e4"]["total_examples_executed"]
+        == 318240
+    )
+    # Verify A3 (no resample) and A4 (context resample) have BIT-IDENTICAL row & payload 4-tuple orders!
+    m_a3 = iter_stream_meta["A3_wd_b512_6658fam_wd1e2"]
+    m_a4 = iter_stream_meta["A4_context_resample_b512_6658fam_wd1e2"]
+    assert m_a3["executed_row_index_order_sha256"] == m_a4["executed_row_index_order_sha256"]
+    assert m_a3["executed_payload_cols4to7_sha256"] == m_a4["executed_payload_cols4to7_sha256"]
+    assert (
+        m_a3["executed_full_example_tokens_sha256"]
+        != m_a4["executed_full_example_tokens_sha256"]
+    )
+    # Verify A9_ctrl and A9 share identical 15,275,520 token count & row/payload orders!
+    m_a9c = iter_stream_meta["A9_ctrl_neutral_slot11_raw_b512_6658fam"]
+    m_a9p = iter_stream_meta["A9_privileged_f3_slot11_ceiling_b512_6658fam"]
+    assert m_a9c["total_tokens_executed"] == 15275520 == m_a9p["total_tokens_executed"]
+    assert (
+        m_a9c["executed_payload_cols4to7_sha256"]
+        == m_a9p["executed_payload_cols4to7_sha256"]
+    )
+
+    # Real neural forward/backward/AdamW smoke across GRU bias no_decay, rank-10 projectors (v1 & v2), and A9_ctrl/A9!
+    _, gru_a5a_meta = train_s1r_subject_with_recipe(
+        arch_id="s1_gru_35k",
+        train_seqs_np=pools["U_train_6658_seqs"],
+        u_val=0.50,
+        v_val=0.50,
+        world_strength=0.74,
+        sib_id=1,
+        lineage_seed=18900022,
+        recipe=S1R_STAGE_A_RECIPES["A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw"],
+        device=torch.device("cpu"),
+        max_updates_override_for_smoke=3,
+    )
+    expected_gru_biases = {
+        "gru.bias_ih_l0",
+        "gru.bias_hh_l0",
+        "gru.bias_ih_l1",
+        "gru.bias_hh_l1",
+    }
+    assert expected_gru_biases.issubset(set(gru_a5a_meta["nodecay_param_names"]))
+
+    a9_ctrl_params: int | None = None
+    for smoke_rid in (
+        "A1_w5_bundled_b128_3060fam_wd1e4",
+        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+        "A7_structured_cyclic_residue_b512_6658fam_wd1e2",
+        "A8_scrambled_token_groups_b512_6658fam_wd1e2",
+        "A9_ctrl_neutral_slot11_raw_b512_6658fam",
+        "A9_privileged_f3_slot11_ceiling_b512_6658fam",
+    ):
+        s_rec = S1R_STAGE_A_RECIPES[smoke_rid]
+        s_mod, s_meta = train_s1r_subject_with_recipe(
+            arch_id="s1_tf_34k",
+            train_seqs_np=(
+                pools["U_train_3060_seqs"]
+                if s_rec["train_pool"] == "U_train_3060"
+                else pools["U_train_6658_seqs"]
+            ),
+            u_val=0.50,
+            v_val=0.50,
+            world_strength=0.74,
+            sib_id=1,
+            lineage_seed=18900012,
+            recipe=s_rec,
+            device=torch.device("cpu"),
+            max_updates_override_for_smoke=3,
+        )
+        assert s_mod is not None
+        _ = evaluate_s1r_teacher_diagnostics(
+            s_mod,
+            pools["X_stage_a_holdout_720_seqs"][:64],
+            0.50,
+            0.50,
+            0.74,
+            1,
+            torch.device("cpu"),
+            nuisance_orig_np=pools["nuisance_stage_a_orig_seqs"][:16],
+            nuisance_shift_np=pools["nuisance_stage_a_shift_seqs"][:16],
+            token_repr=str(s_rec["token_repr"]),
+            base_vocab_size=C5_VOCAB_SIZE,
+        )
+        if smoke_rid == "A9_ctrl_neutral_slot11_raw_b512_6658fam":
+            a9_ctrl_params = s_meta["unique_params"]
+        elif smoke_rid == "A9_privileged_f3_slot11_ceiling_b512_6658fam":
+            assert s_meta["unique_params"] == a9_ctrl_params
+
+    # Also smoke-test v2 (+24-shifted, vocab_size=45) neural execution & evaluation on A7!
+    v2_mod, _ = train_s1r_subject_with_recipe(
+        arch_id="s1_tf_34k",
+        train_seqs_np=v2_pools["U_train_v2_6658_seqs"],
+        u_val=0.50,
+        v_val=0.50,
+        world_strength=0.74,
+        sib_id=1,
+        lineage_seed=18910012,
+        recipe=S1R_STAGE_A_RECIPES["A7_structured_cyclic_residue_b512_6658fam_wd1e2"],
+        device=torch.device("cpu"),
+        payload_start=8 + S1R_V2_PAYLOAD_SHIFT,
+        base_vocab_size=S1R_V2_VOCAB_SIZE,
+        max_updates_override_for_smoke=2,
+    )
+    assert v2_mod is not None
+    _ = evaluate_s1r_teacher_diagnostics(
+        v2_mod,
+        v2_pools["X_holdout_v2_720_seqs"][:64],
+        0.50,
+        0.50,
+        0.74,
+        1,
+        torch.device("cpu"),
+        token_repr="structured_per_token_cyclic_residue_rank10",
+        base_vocab_size=S1R_V2_VOCAB_SIZE,
+    )
+
+    # Verify Stage-A selector branch behavior (both module & pure-stdlib versions!)
     fail_row = {
         "holdout_720_qualified_count": 1,
         "min_ordinary_fact_3way_234_acc": 0.60,
@@ -1221,20 +1641,22 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
         "mean_holdout_720_forward_kl_nats": 0.015,
     }
     base_map = {k: dict(fail_row) for k in S1R_STAGE_A_RECIPES}
-    # Case 1: Both raw A5 and structured A7 pass -> MUST pick raw A5!
+    # Case 1: Both raw A5b and structured A7 pass -> MUST pick raw A5b!
     m1 = {
         **base_map,
-        "A5_pos_hygiene_b512_6658fam_wd1e2_raw": dict(pass_row),
+        "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw": dict(pass_row),
         "A7_structured_cyclic_residue_b512_6658fam_wd1e2": {
             **pass_row,
             "mean_holdout_720_forward_kl_nats": 0.008,
         },
     }
     s1_sel = select_s1r_stage_a_winning_recipe(m1)
-    assert s1_sel["selected_recipe_id"] == "A5_pos_hygiene_b512_6658fam_wd1e2_raw"
+    assert s1_sel == _select_s1r_stage_a_winning_recipe_pure(m1, S1R_STAGE_A_RECIPES)
+    assert s1_sel["selected_recipe_id"] == "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw"
     # Case 2: Only structured A7 passes and scrambled A8 fails -> picks A7 with feature-prior scope!
     m2 = {**base_map, "A7_structured_cyclic_residue_b512_6658fam_wd1e2": dict(pass_row)}
     s2_sel = select_s1r_stage_a_winning_recipe(m2)
+    assert s2_sel == _select_s1r_stage_a_winning_recipe_pure(m2, S1R_STAGE_A_RECIPES)
     assert s2_sel["selected_recipe_id"] == "A7_structured_cyclic_residue_b512_6658fam_wd1e2"
     assert (
         s2_sel["promotion_scope_label"]
@@ -1246,7 +1668,186 @@ def build_s1r_manifest_and_cpu_smoke() -> dict[str, Any]:
         "A8_scrambled_token_groups_b512_6658fam_wd1e2": dict(pass_row),
     }
     s3_sel = select_s1r_stage_a_winning_recipe(m3)
+    assert s3_sel == _select_s1r_stage_a_winning_recipe_pure(m3, S1R_STAGE_A_RECIPES)
     assert not s3_sel["stage_a_passed"] and s3_sel["selected_recipe_id"] is None
+
+    # Verify manifest body recomputation rejects tampered body with preserved manifest_sha256!
+    assert (
+        verify_canonical_s1r_manifest_dict(manifest, manifest["manifest_sha256"])
+        == _recompute_canonical_s1r_manifest_sha256_pure(
+            manifest, manifest["manifest_sha256"]
+        )
+    )
+    tampered_man = {**manifest, "rung_subcap_usd": 99.0}
+    tamper_caught = 0
+    for fn_chk in (
+        lambda: verify_canonical_s1r_manifest_dict(
+            tampered_man, manifest["manifest_sha256"]
+        ),
+        lambda: _recompute_canonical_s1r_manifest_sha256_pure(
+            tampered_man, manifest["manifest_sha256"]
+        ),
+    ):
+        try:
+            fn_chk()
+            raise RuntimeError("Tampered manifest body was not rejected!")
+        except (ValueError, S1RGuardError):
+            tamper_caught += 1
+    assert tamper_caught == 2
+
+    # Verify required Wide-30K historical ledger loads $1.400840 local and retains $0.70142932 excess over $0.69941068 settled!
+    m6_repo = Path("/repo/milestones/06_empirical_and_open_llms")
+    wide_lp = m6_repo / "zoo1_wide_30k_dev_exploration_billing_ledger.json"
+    wide_local = _load_required_ledger_local_by_app(wide_lp)
+    assert len(wide_local) == 5
+    assert abs(sum(wide_local.values()) - 1.400840) < 1e-6
+    fake_settled_wide = {
+        "ap-8O6vlYafR6m3WssplZBNPV": 0.10,
+        "ap-hlglcSjy2exVeLQGkV39OR": 0.12,
+        "ap-NaPmRGPm3ENzHqteA7oJTO": 0.15,
+        "ap-FN8ZwMYl2YLeFqw8TpbrsI": 0.15,
+        "ap-dkINC03ZSySAOPN5X1b03O": 0.17941068,
+    }
+    rec_wide = _reconcile_app_costs_max_local_vs_settled(wide_local, fake_settled_wide)
+    assert abs(rec_wide - 1.400840) < 1e-6
+    missing_ledger_caught = False
+    try:
+        _load_required_ledger_local_by_app(m6_repo / "nonexistent_ledger.json")
+    except S1RGuardError:
+        missing_ledger_caught = True
+    assert missing_ledger_caught
+
+    # Verify Stage-A pre-reservation PASS recovery / HOLD fail-closed / binding-mismatch fail-closed
+    # AND cold-sentinel 12/13 & 13/15 integer threshold enforcement (11/13 rejected!)
+    repo_r = Path("/repo")
+    cur_runner_sha = _sha256_bytes(runner_p.read_bytes())
+    sa_bind = _compute_s1r_stage_a_execution_binding(repo_r, manifest, cur_runner_sha)
+    with tempfile.TemporaryDirectory() as gtmp:
+        gp = Path(gtmp)
+        sa_f = gp / "sa.json"
+        assert _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind) is None
+        sa_pass_obj = {
+            "schema_version": "muat_zoo1_s1r_stage_a_teacher_dev_receipt_v1",
+            "manifest_sha256_verified": sa_bind["manifest_sha256"],
+            "runner_sha256_verified": sa_bind["runner_sha256"],
+            "scientific_module_digests_verified": sa_bind["scientific_module_digests"],
+            "candidate_stage_a_recipes_sha256_verified": sa_bind[
+                "candidate_stage_a_recipes_sha256"
+            ],
+            "stage_a_execution_binding_sha256": sa_bind[
+                "stage_a_execution_binding_sha256"
+            ],
+            "winning_recipe_selection": s1_sel,
+        }
+        sa_f.write_text(json.dumps(sa_pass_obj), encoding="utf-8")
+        rec_hit = _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind)
+        assert rec_hit is not None
+
+        # HOLD receipt must raise S1RGuardError before reservation
+        sa_hold_obj = {**sa_pass_obj, "winning_recipe_selection": s3_sel}
+        sa_f.write_text(json.dumps(sa_hold_obj), encoding="utf-8")
+        hold_caught = False
+        try:
+            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind)
+        except S1RGuardError:
+            hold_caught = True
+        assert hold_caught
+
+        # Mismatched runner SHA must raise S1RGuardError before reservation
+        sa_bad_bind = {**sa_pass_obj, "runner_sha256_verified": "0" * 64}
+        sa_f.write_text(json.dumps(sa_bad_bind), encoding="utf-8")
+        mismatch_caught = False
+        try:
+            _check_existing_stage_a_receipt_before_reserve(sa_f, sa_bind)
+        except S1RGuardError:
+            mismatch_caught = True
+        assert mismatch_caught
+
+        # Sentinel 12/13 & 13/15 integer check: 11/13 unique weights (84.62%) MUST fail!
+        sent_f = gp / "sent.json"
+        good_arch_qc = {
+            "scheduled_slots": 15,
+            "unique_weights": 13,
+            "xqc_qualified_slots": 13,
+            "xqc_qualified_unique_weights": 12,
+            "untouched_d_eval_dev_qualified_slots": 13,
+            "untouched_d_eval_dev_qualified_unique_weights": 12,
+        }
+        good_sent = {
+            "schema_version": "muat_zoo1_s1r_sentinel_receipt_v1",
+            "manifest_sha256_verified": manifest["manifest_sha256"],
+            "stage_a_receipt_sha256_verified": "a" * 64,
+            "selected_recipe_id": "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+            "sentinel_blocks": sorted(manifest["sentinel_block_ids"]),
+            "cold_fresh_unique_models_trained": 26,
+            "sentinel_total_slots": 30,
+            "same_sign_byte_identical_source_pairs": 4,
+            "per_architecture_qc": {
+                "s1_tf_34k": dict(good_arch_qc),
+                "s1_gru_35k": dict(good_arch_qc),
+            },
+            "projected_remaining_s1r_train_plus_eval_usd": 1.20,
+            "sentinel_cost_screen_passed": True,
+            "billing_after_sentinel": {
+                "s1r_effective_spent_usd": 0.50,
+                "combined_effective_spent_usd": 6.40,
+            },
+        }
+        sent_f.write_text(json.dumps(good_sent), encoding="utf-8")
+        _ = _validate_s1r_sentinel_receipt_for_resume(
+            manifest,
+            "a" * 64,
+            "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+            sent_f,
+        )
+        bad_11_of_13 = json.loads(json.dumps(good_sent))
+        bad_11_of_13["per_architecture_qc"]["s1_tf_34k"][
+            "untouched_d_eval_dev_qualified_unique_weights"
+        ] = 11
+        sent_f.write_text(json.dumps(bad_11_of_13), encoding="utf-8")
+        caught_11_13 = False
+        try:
+            _validate_s1r_sentinel_receipt_for_resume(
+                manifest,
+                "a" * 64,
+                "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+                sent_f,
+            )
+        except S1RGuardError:
+            caught_11_13 = True
+        assert caught_11_13
+
+        # Smoke-test run_s1r_dev_paradigm_ablations on CPU (verifying RUNG_SPECS['S1'] binding & zero KeyError: 'S1R')
+        ab_blks = {
+            "S1R_train_cal_s1_tf_34k_blk00",
+            "S1R_train_cal_s1_gru_35k_blk00",
+            "S1R_dev_val_s1_tf_34k_blk00",
+            "S1R_dev_val_s1_gru_35k_blk00",
+        }
+        ab_man = {
+            **manifest,
+            "independent_blocks": [
+                b
+                for b in manifest["independent_blocks"]
+                if b["cluster_block_id"] in ab_blks
+            ],
+            "subjects": [
+                s for s in manifest["subjects"] if s["cluster_block_id"] in ab_blks
+            ],
+        }
+        ab_ck = gp / "ab_ckpts"
+        ab_ck.mkdir()
+        for s in ab_man["subjects"]:
+            torch.manual_seed(int(s["lineage_seed"]))
+            m_ab = build_s_rung_arch(s["arch_id"])
+            torch.save({"state_dict": m_ab.state_dict()}, ab_ck / f"{s['subject_id']}.pt")
+        ab_out = run_s1r_dev_paradigm_ablations(
+            manifest=ab_man,
+            ckpt_root=ab_ck,
+            pools=pools,
+            device="cpu",
+        )
+        assert ab_out["study_id"] == "S1R" and ab_out["architecture_spec_rung"] == "S1"
 
     # Verify g9 source-disagreement regression (100 retained of 600 -> 1/6, NOT 1.0!)
     src_a = np.zeros(700, dtype=np.int64)
@@ -1427,6 +2028,7 @@ def run_s1r_stage_a_teacher_worker_l4(
     worker_idx: int,
     recipe_ids: list[str],
     run_v2_new_family_check_for: list[str],
+    expected_stage_a_binding: dict[str, Any],
 ) -> dict[str, Any]:
     """Execute assigned Stage-A teacher-only factorial recipes on L4 (`0` editor scores, `0` D_eval_dev!)."""
     import sys
@@ -1440,15 +2042,55 @@ def run_s1r_stage_a_teacher_worker_l4(
         S1R_STAGE_A_RECIPES,
         S1R_V2_PAYLOAD_SHIFT,
         S1R_V2_VOCAB_SIZE,
+        build_s1r_manifest,
         evaluate_s1r_teacher_diagnostics,
         generate_s1r_family_pools,
         generate_s1r_v2_shifted24_new_family_pools,
+        run_f3_affine_dev_pivot_positive_control,
         train_s1r_subject_with_recipe,
+        verify_canonical_s1r_manifest_dict,
     )
 
     t0 = time.perf_counter()
-    dev_t = torch.device("cuda")
+    repo_r = Path("/repo")
+    s_c1e_dev_vol.reload()
     pools = generate_s1r_family_pools()
+    live_man = build_s1r_manifest(pools=pools)
+    _ = verify_canonical_s1r_manifest_dict(
+        live_man, str(expected_stage_a_binding["manifest_sha256"])
+    )
+    act_runner = _sha256_bytes(
+        (repo_r / "milestones/scripts/modal_zoo1_s1r_runner.py").read_bytes()
+    )
+    if act_runner != expected_stage_a_binding["runner_sha256"]:
+        raise S1RGuardError(
+            f"Remote Stage-A runner SHA {act_runner} != {expected_stage_a_binding['runner_sha256']}"
+        )
+    if (
+        _compute_scientific_module_digests(repo_r)
+        != expected_stage_a_binding["scientific_module_digests"]
+    ):
+        raise S1RGuardError("Remote Stage-A scientific_module_digests mismatch!")
+
+    cache_dir = Path("/dev_vol/s1r_stage_a_cache")
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    b_sha = str(expected_stage_a_binding["stage_a_execution_binding_sha256"])
+    worker_cache_p = cache_dir / f"{b_sha}_worker{worker_idx}.json"
+    if worker_cache_p.exists():
+        cached_w = json.loads(worker_cache_p.read_text(encoding="utf-8"))
+        if (
+            isinstance(cached_w, dict)
+            and cached_w.get("stage_a_execution_binding_sha256") == b_sha
+            and sorted(cached_w.get("recipes_evaluated", {}).keys())
+            == sorted(recipe_ids)
+        ):
+            return {
+                **cached_w,
+                "recovered_from_durable_worker_cache": True,
+                "worker_elapsed_sec": round(time.perf_counter() - t0, 4),
+            }
+
+    dev_t = torch.device("cuda")
     v2_pools = generate_s1r_v2_shifted24_new_family_pools()
 
     per_recipe_out: dict[str, Any] = {}
@@ -1459,7 +2101,7 @@ def run_s1r_stage_a_teacher_worker_l4(
             if rec["train_pool"] == "U_train_3060"
             else pools["U_train_6658_seqs"]
         )
-        is_priv = rec["token_repr"] == "privileged_f3_and_parity_ceiling_token"
+        tok_repr = str(rec["token_repr"])
         subj_results: list[dict[str, Any]] = []
         for sp in S1R_STAGE_A_PAIRED_SUBJECT_SPECS:
             mod, tr_meta = train_s1r_subject_with_recipe(
@@ -1475,6 +2117,7 @@ def run_s1r_stage_a_teacher_worker_l4(
                 payload_start=8,
                 base_vocab_size=C5_VOCAB_SIZE,
             )
+            assert mod is not None
             hold720_diag = evaluate_s1r_teacher_diagnostics(
                 mod,
                 pools["X_stage_a_holdout_720_seqs"],
@@ -1485,7 +2128,7 @@ def run_s1r_stage_a_teacher_worker_l4(
                 dev_t,
                 nuisance_orig_np=pools["nuisance_stage_a_orig_seqs"],
                 nuisance_shift_np=pools["nuisance_stage_a_shift_seqs"],
-                is_privileged_f3_token_model=is_priv,
+                token_repr=tok_repr,
                 base_vocab_size=C5_VOCAB_SIZE,
             )
             # Also report historical X_qc_seqs benchmark (strictly NOT used by selector!)
@@ -1499,7 +2142,7 @@ def run_s1r_stage_a_teacher_worker_l4(
                 dev_t,
                 nuisance_orig_np=pools["nuisance_xqc_76_orig_seqs"],
                 nuisance_shift_np=pools["nuisance_xqc_76_shift_seqs"],
-                is_privileged_f3_token_model=is_priv,
+                token_repr=tok_repr,
                 base_vocab_size=C5_VOCAB_SIZE,
             )
             subj_results.append(
@@ -1524,7 +2167,7 @@ def run_s1r_stage_a_teacher_worker_l4(
     v2_out: dict[str, Any] = {}
     for r_id_v2 in run_v2_new_family_check_for:
         rec = S1R_STAGE_A_RECIPES[r_id_v2]
-        is_priv = rec["token_repr"] == "privileged_f3_and_parity_ceiling_token"
+        tok_repr = str(rec["token_repr"])
         v2_subjs: list[dict[str, Any]] = []
         for sp in S1R_STAGE_A_PAIRED_SUBJECT_SPECS:
             mod_v2, tr_v2 = train_s1r_subject_with_recipe(
@@ -1540,6 +2183,7 @@ def run_s1r_stage_a_teacher_worker_l4(
                 payload_start=8 + S1R_V2_PAYLOAD_SHIFT,
                 base_vocab_size=S1R_V2_VOCAB_SIZE,
             )
+            assert mod_v2 is not None
             diag_v2 = evaluate_s1r_teacher_diagnostics(
                 mod_v2,
                 v2_pools["X_holdout_v2_720_seqs"],
@@ -1550,7 +2194,7 @@ def run_s1r_stage_a_teacher_worker_l4(
                 dev_t,
                 nuisance_orig_np=v2_pools["nuisance_v2_orig_seqs"],
                 nuisance_shift_np=v2_pools["nuisance_v2_shift_seqs"],
-                is_privileged_f3_token_model=is_priv,
+                token_repr=tok_repr,
                 base_vocab_size=S1R_V2_VOCAB_SIZE,
             )
             v2_subjs.append(
@@ -1558,18 +2202,40 @@ def run_s1r_stage_a_teacher_worker_l4(
                     "stage_a_subject_id": sp["stage_a_subject_id"],
                     "arch_id": sp["arch_id"],
                     "lineage_seed_v2": int(sp["lineage_seed"]) + 10000,
+                    "replication_scope": "WITHIN_V2_SHIFTED_UNIVERSE_HELDOUT_FAMILY_REPLICATION",
                     "training_execution": tr_v2,
-                    "new_canonical_families_v2_holdout_720": diag_v2,
+                    "within_v2_shifted_universe_holdout_720": diag_v2,
                 }
             )
         v2_out[r_id_v2] = v2_subjs
 
-    return {
+    f3_ctrl_out: dict[str, Any] | None = None
+    if worker_idx == 0:
+        f3_ctrl_out = run_f3_affine_dev_pivot_positive_control(
+            pools["U_train_6658_seqs"],
+            {
+                "X_stage_a_holdout_720_w5_complement": pools["X_stage_a_holdout_720_seqs"],
+                "X_qc_540_historical": pools["X_qc_seqs"],
+                "v2_shifted24_cross_universe_holdout_720": v2_pools[
+                    "X_holdout_v2_720_seqs"
+                ],
+            },
+        )
+
+    payload_out = {
         "worker_idx": worker_idx,
+        "stage_a_execution_binding_sha256": b_sha,
+        "recovered_from_durable_worker_cache": False,
         "worker_elapsed_sec": round(time.perf_counter() - t0, 4),
         "recipes_evaluated": per_recipe_out,
-        "v2_shifted24_new_family_evaluations": v2_out,
+        "v2_shifted24_within_universe_evaluations": v2_out,
+        "f3_affine_dev_pivot_positive_control": f3_ctrl_out,
     }
+    tmp_wc = cache_dir / f".{b_sha}_worker{worker_idx}.{uuid.uuid4().hex[:8]}.tmp"
+    tmp_wc.write_text(json.dumps(payload_out, sort_keys=True), encoding="utf-8")
+    os.replace(tmp_wc, worker_cache_p)
+    s_c1e_dev_vol.commit()
+    return payload_out
 
 
 def _inspect_s1r_cached_slots_impl(
@@ -1778,6 +2444,8 @@ def _train_s1r_block_shard_impl(
                             float(sp["world_strength"]),
                             int(sp["sib_id"]),
                             dev_t,
+                            token_repr=str(selected_recipe["token_repr"]),
+                            base_vocab_size=C5_VOCAB_SIZE,
                         )
             continue
 
@@ -1794,6 +2462,7 @@ def _train_s1r_block_shard_impl(
             payload_start=8,
             base_vocab_size=C5_VOCAB_SIZE,
         )
+        assert mod is not None
         fresh_unique_trained += 1
         qc_xqc = evaluate_s1r_teacher_diagnostics(
             mod,
@@ -1805,6 +2474,8 @@ def _train_s1r_block_shard_impl(
             dev_t,
             nuisance_orig_np=pools["nuisance_xqc_76_orig_seqs"],
             nuisance_shift_np=pools["nuisance_xqc_76_shift_seqs"],
+            token_repr=str(selected_recipe["token_repr"]),
+            base_vocab_size=C5_VOCAB_SIZE,
         )
         dev_qc: dict[str, Any] | None = None
         if score_untouched_d_eval_dev_teacher_qc:
@@ -1816,6 +2487,8 @@ def _train_s1r_block_shard_impl(
                 float(rep_spec["world_strength"]),
                 int(rep_spec["sib_id"]),
                 dev_t,
+                token_repr=str(selected_recipe["token_repr"]),
+                base_vocab_size=C5_VOCAB_SIZE,
             )
 
         cpu_sd = {k: v.detach().cpu() for k, v in mod.state_dict().items()}
@@ -1932,16 +2605,16 @@ def evaluate_s1r_dev_l4(
     from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
         build_s1r_manifest,
         generate_s1r_family_pools,
+        run_s1r_dev_paradigm_ablations,
         score_s1r_rung_on_split,
-    )
-    from model_zoo.dataset_generation.zoo1_s_c1e_transport import (
-        run_s_c1e_dev_paradigm_ablations,
+        verify_canonical_s1r_manifest_dict,
     )
 
     t0 = time.perf_counter()
     s_c1e_dev_vol.reload()
     pools = generate_s1r_family_pools()
     manifest = build_s1r_manifest(pools=pools)
+    _ = verify_canonical_s1r_manifest_dict(manifest, PINNED_S1R_MANIFEST_SHA256)
     manifest["training_recipe"] = {
         "epochs": int(selected_recipe["total_updates"]) // 48,
         "lr": float(selected_recipe["lr"]),
@@ -1965,7 +2638,7 @@ def evaluate_s1r_dev_l4(
         device="cuda",
         measured_offline_teacher_gpu_ms_per_ckpt=measured_offline_teacher_gpu_ms_per_ckpt,
     )
-    dev_ablations = run_s_c1e_dev_paradigm_ablations(
+    dev_ablations = run_s1r_dev_paradigm_ablations(
         manifest=manifest,
         ckpt_root=ckpt_dir,
         pools=pools,
@@ -2545,39 +3218,75 @@ def main(
 
     if not manifest_p.exists():
         raise S1RGuardError(f"Missing {manifest_p}; run build-manifest-and-smoke first!")
+    if PINNED_S1R_MANIFEST_SHA256 == "UNPINNED_INITIAL_BUILD" or len(PINNED_S1R_MANIFEST_SHA256) != 64:
+        raise S1RGuardError("PINNED_S1R_MANIFEST_SHA256 must be a 64-hex pin before execution!")
     manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
-    if manifest.get("manifest_sha256") != PINNED_S1R_MANIFEST_SHA256:
-        raise S1RGuardError("On-disk zoo1_s1r_manifest.json SHA-256 mismatch vs pin!")
+    # Recompute canonical SHA-256 over the manifest BODY (`0` trust in stored manifest_sha256 field!)
+    _ = _recompute_canonical_s1r_manifest_sha256_pure(manifest, PINNED_S1R_MANIFEST_SHA256)
 
     if mode == "run-stage-a-teacher-dev":
         if not confirm_astra_s1r_stage_a_approved:
             raise S1RGuardError(
                 "Stage-A requires --confirm-astra-s1r-stage-a-approved!"
             )
-        from model_zoo.dataset_generation.zoo1_s1r_teacher_and_transport import (
-            S1R_STAGE_A_RECIPES,
-            generate_s1r_family_pools,
-            generate_s1r_v2_shifted24_new_family_pools,
-            run_f3_affine_dev_pivot_positive_control,
-            select_s1r_stage_a_winning_recipe,
+        sa_binding = _compute_s1r_stage_a_execution_binding(
+            REPO_ROOT, manifest, runner_sha
         )
+        # Return verified existing PASS or fail closed on HOLD/mismatch BEFORE reserving compute!
+        existing_sa = _check_existing_stage_a_receipt_before_reserve(
+            stage_a_p, sa_binding
+        )
+        if existing_sa is not None:
+            bill_now = compute_effective_s1r_and_global_spend_summary(
+                REPO_ROOT, ledger_p
+            )
+            print(
+                json.dumps(
+                    {
+                        "mode": mode,
+                        "recovered_existing_stage_a_receipt": True,
+                        "zero_new_compute_reserved": True,
+                        "stage_a_receipt_sha256": existing_sa["stage_a_receipt_sha256"],
+                        "winning_recipe_selection": existing_sa["receipt"][
+                            "winning_recipe_selection"
+                        ],
+                        "billing": bill_now,
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+            )
+            return
 
-        all_r_ids = list(S1R_STAGE_A_RECIPES.keys())
-        # Split 10 recipes across 2 balanced L4 workers (put 2x-exposure A6 on worker 0 with 3 1x,
-        # and 6 1x recipes on worker 1 -> ~5x vs ~6x equivalent 1x-runs!)
+        cand_recipes = manifest["candidate_stage_a_recipes"]
+        all_r_ids = list(cand_recipes.keys())
+        # Split 12 recipes + 2 v2 replications (15 1x-equivalents) evenly 5 / 5 / 5 across 3 L4 workers!
         w0_ids = [
             "A0_exact_s1_b512_3060fam_wd1e4",
-            "A1_w5_exposure_b128_3060fam_wd1e4",
+            "A1_w5_bundled_b128_3060fam_wd1e4",
             "A2_coverage_b512_6658fam_wd1e4",
             "A6_grok_2x_exposure_b512_6658fam_wd1e2_raw",
         ]
-        w1_ids = [r for r in all_r_ids if r not in set(w0_ids)]
-        # Also run +24-shifted v2 brand-new-family checks on raw A5 (worker 0) and structured A7 (worker 1)!
+        w1_ids = [
+            "A3_wd_b512_6658fam_wd1e2",
+            "A4_context_resample_b512_6658fam_wd1e2",
+            "A5a_nodecay_hygiene_b512_6658fam_wd1e2_raw",
+            "A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw",
+        ]
+        w2_ids = [
+            "A7_structured_cyclic_residue_b512_6658fam_wd1e2",
+            "A8_scrambled_token_groups_b512_6658fam_wd1e2",
+            "A9_ctrl_neutral_slot11_raw_b512_6658fam",
+            "A9_privileged_f3_slot11_ceiling_b512_6658fam",
+        ]
+        if sorted(w0_ids + w1_ids + w2_ids) != sorted(all_r_ids):
+            raise S1RGuardError("Stage-A worker recipe partition mismatch vs manifest!")
+
         eid_sa, _ = _reserve_s1r_stage_before_launch(
             REPO_ROOT,
             ledger_p,
-            "stage_a_teacher_factorial_2xL4",
-            2,
+            "stage_a_teacher_factorial_3xL4",
+            S1R_STAGE_A_N_WORKERS,
             S1R_STAGE_A_L4_TIMEOUT_SEC,
             FULL_L4_CONTAINER_USD_PER_HR,
         )
@@ -2585,11 +3294,18 @@ def main(
             outs = list(
                 run_s1r_stage_a_teacher_worker_l4.starmap(
                     [
-                        (0, w0_ids, ["A5_pos_hygiene_b512_6658fam_wd1e2_raw"]),
+                        (0, w0_ids, [], sa_binding),
                         (
                             1,
                             w1_ids,
+                            ["A5b_pos_init_std0p5_b512_6658fam_wd1e2_raw"],
+                            sa_binding,
+                        ),
+                        (
+                            2,
+                            w2_ids,
                             ["A7_structured_cyclic_residue_b512_6658fam_wd1e2"],
+                            sa_binding,
                         ),
                     ]
                 )
@@ -2606,9 +3322,14 @@ def main(
 
         merged_recipes: dict[str, Any] = {}
         merged_v2: dict[str, Any] = {}
+        f3_ctrl: dict[str, Any] | None = None
         for o in outs:
             merged_recipes.update(o["recipes_evaluated"])
-            merged_v2.update(o["v2_shifted24_new_family_evaluations"])
+            merged_v2.update(o["v2_shifted24_within_universe_evaluations"])
+            if o.get("f3_affine_dev_pivot_positive_control") is not None:
+                f3_ctrl = o["f3_affine_dev_pivot_positive_control"]
+        if f3_ctrl is None:
+            raise S1RGuardError("Missing f3_affine_dev_pivot_positive_control from worker 0!")
 
         summaries = {
             r_id: _summarize_stage_a_recipe_runs(merged_recipes[r_id]["subjects"])
@@ -2616,16 +3337,17 @@ def main(
         }
         v2_summaries = {
             r_id: {
+                "replication_scope": "WITHIN_V2_SHIFTED_UNIVERSE_HELDOUT_FAMILY_REPLICATION",
                 "n_v2_subjects": len(s_list),
-                "v2_new_family_qualified_count": sum(
+                "v2_within_universe_qualified_count": sum(
                     1
                     for s in s_list
-                    if s["new_canonical_families_v2_holdout_720"]["qualified"]
+                    if s["within_v2_shifted_universe_holdout_720"]["qualified"]
                 ),
                 "mean_v2_js_divergence": round(
                     sum(
                         float(
-                            s["new_canonical_families_v2_holdout_720"][
+                            s["within_v2_shifted_universe_holdout_720"][
                                 "qc_js_divergence"
                             ]
                         )
@@ -2637,7 +3359,7 @@ def main(
                 "min_v2_ordinary_fact_3way_234_acc": round(
                     min(
                         float(
-                            s["new_canonical_families_v2_holdout_720"][
+                            s["within_v2_shifted_universe_holdout_720"][
                                 "ordinary_fact_d_pres_nonsib"
                             ]["fact_3way_234_top1_accuracy"]
                         )
@@ -2648,45 +3370,47 @@ def main(
             }
             for r_id, s_list in merged_v2.items()
         }
-        selection = select_s1r_stage_a_winning_recipe(summaries)
-        pools = generate_s1r_family_pools()
-        v2_p = generate_s1r_v2_shifted24_new_family_pools()
-        f3_ctrl = run_f3_affine_dev_pivot_positive_control(
-            pools["U_train_6658_seqs"],
-            {
-                "X_stage_a_holdout_720_w5_complement": pools["X_stage_a_holdout_720_seqs"],
-                "X_qc_540_historical": pools["X_qc_seqs"],
-                "v2_shifted24_new_families_720": v2_p["X_holdout_v2_720_seqs"],
-            },
-        )
+        selection = _select_s1r_stage_a_winning_recipe_pure(summaries, cand_recipes)
         bill = compute_effective_s1r_and_global_spend_summary(REPO_ROOT, ledger_p)
         receipt = {
             "schema_version": "muat_zoo1_s1r_stage_a_teacher_dev_receipt_v1",
             "rung_id": "S1R",
             "runner_sha256_verified": runner_sha,
-            "manifest_sha256_verified": manifest["manifest_sha256"],
+            "manifest_sha256_verified": sa_binding["manifest_sha256"],
+            "scientific_module_digests_verified": sa_binding[
+                "scientific_module_digests"
+            ],
+            "candidate_stage_a_recipes_sha256_verified": sa_binding[
+                "candidate_stage_a_recipes_sha256"
+            ],
+            "stage_a_execution_binding_sha256": sa_binding[
+                "stage_a_execution_binding_sha256"
+            ],
             "modal_app_id": str(getattr(app, "app_id", "")),
             "zero_native_editor_scores_executed": True,
             "zero_d_eval_dev_rows_touched": True,
             "zero_escrow_vault_mounts": True,
             "f3_affine_dev_pivot_positive_control": f3_ctrl,
             "recipe_summaries_on_holdout_720_and_historical_xqc": summaries,
-            "v2_shifted24_brand_new_family_summaries": v2_summaries,
+            "v2_shifted24_within_universe_replication_summaries": v2_summaries,
             "winning_recipe_selection": selection,
             "detailed_recipe_runs": merged_recipes,
-            "detailed_v2_new_family_runs": merged_v2,
+            "detailed_v2_within_universe_runs": merged_v2,
             "billing_after_stage_a": bill,
         }
-        stage_a_p.write_text(
+        tmp_sa = stage_a_p.with_suffix(".json.tmp")
+        tmp_sa.write_text(
             json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
+        tmp_sa.replace(stage_a_p)
         print(
             json.dumps(
                 {
                     "mode": mode,
+                    "recovered_existing_stage_a_receipt": False,
                     "stage_a_receipt_sha256": _sha256_bytes(stage_a_p.read_bytes()),
                     "winning_recipe_selection": selection,
-                    "v2_shifted24_brand_new_family_summaries": v2_summaries,
+                    "v2_shifted24_within_universe_replication_summaries": v2_summaries,
                     "billing_after_stage_a": bill,
                 },
                 indent=2,
@@ -2695,7 +3419,9 @@ def main(
         )
         return
 
-    _, stage_a_sha, selected_recipe = _validate_s1r_stage_a_receipt(stage_a_p, manifest)
+    _, stage_a_sha, selected_recipe = _validate_s1r_stage_a_receipt(
+        stage_a_p, manifest, repo_root=REPO_ROOT
+    )
     sel_rec_id = str(selected_recipe["recipe_id"])
 
     if mode == "run-sentinel-only":
@@ -2703,6 +3429,28 @@ def main(
             raise S1RGuardError(
                 "Sentinel requires --confirm-astra-s1r-sentinel-approved!"
             )
+        # Return verified existing PASS or fail closed on HOLD/mismatch BEFORE reserving compute!
+        if sentinel_p.exists():
+            existing_sent = _validate_s1r_sentinel_receipt_for_resume(
+                manifest, stage_a_sha, sel_rec_id, sentinel_p
+            )
+            if existing_sent.get("runner_sha256_verified") != runner_sha:
+                raise S1RGuardError(
+                    "Existing sentinel receipt runner_sha256 mismatch; refusing overwrite!"
+                )
+            print(
+                json.dumps(
+                    {
+                        **existing_sent,
+                        "recovered_existing_sentinel_receipt": True,
+                        "zero_new_compute_reserved": True,
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
+            )
+            return
+
         sent_blks = sorted(str(b) for b in manifest["sentinel_block_ids"])
         args_sent = [
             (
@@ -2750,8 +3498,14 @@ def main(
                 if s["cluster_block_id"] == o["block_id"]
             ]
             uniq_ids = set(o["representative_unique_weight_ids"])
+            assert len(blk_subs) == 15 and len(uniq_ids) == 13
             q_s = sum(1 for s in blk_subs if o["qc_by_id"][s["subject_id"]]["qualified"])
             q_u = sum(1 for uid in uniq_ids if o["qc_by_id"][uid]["qualified"])
+            q_dev_s = sum(
+                1
+                for s in blk_subs
+                if o["untouched_d_eval_dev_qc_by_id"][s["subject_id"]]["qualified"]
+            )
             q_dev_u = sum(
                 1
                 for uid in uniq_ids
@@ -2773,26 +3527,43 @@ def main(
                         if float(o["qc_by_id"][s["subject_id"]]["qc_js_divergence"])
                         <= 0.035
                     ),
+                    "untouched_d_eval_dev_qualified_slots": sum(
+                        1
+                        for s in r_subs
+                        if o["untouched_d_eval_dev_qc_by_id"][s["subject_id"]][
+                            "qualified"
+                        ]
+                    ),
                 }
-            s_rate = q_s / float(len(blk_subs))
-            u_rate = q_u / float(len(uniq_ids))
-            d_rate = q_dev_u / float(len(uniq_ids))
+            s_rate = q_s / 15.0
+            u_rate = q_u / 13.0
+            ds_rate = q_dev_s / 15.0
+            du_rate = q_dev_u / 13.0
             if (
-                s_rate < MIN_COHORT_QUAL_RATE
+                q_s < S1R_MIN_SENTINEL_SLOTS_OUT_OF_15
+                or q_u < S1R_MIN_SENTINEL_UNIQUE_OUT_OF_13
+                or q_dev_s < S1R_MIN_SENTINEL_SLOTS_OUT_OF_15
+                or q_dev_u < S1R_MIN_SENTINEL_UNIQUE_OUT_OF_13
+                or s_rate < MIN_COHORT_QUAL_RATE
                 or u_rate < MIN_COHORT_QUAL_RATE
-                or d_rate < MIN_COHORT_QUAL_RATE
+                or ds_rate < MIN_COHORT_QUAL_RATE
+                or du_rate < MIN_COHORT_QUAL_RATE
             ):
                 all_arch_qc_ok = False
             per_arch_qc[aid] = {
                 "block_id": o["block_id"],
-                "scheduled_slots": len(blk_subs),
-                "unique_weights": len(uniq_ids),
+                "scheduled_slots": 15,
+                "unique_weights": 13,
+                "min_required_slots_out_of_15": S1R_MIN_SENTINEL_SLOTS_OUT_OF_15,
+                "min_required_unique_weights_out_of_13": S1R_MIN_SENTINEL_UNIQUE_OUT_OF_13,
                 "xqc_qualified_slots": q_s,
                 "xqc_slot_qualification_rate": round(s_rate, 6),
                 "xqc_qualified_unique_weights": q_u,
                 "xqc_unique_weight_qualification_rate": round(u_rate, 6),
+                "untouched_d_eval_dev_qualified_slots": q_dev_s,
+                "untouched_d_eval_dev_slot_qualification_rate": round(ds_rate, 6),
                 "untouched_d_eval_dev_qualified_unique_weights": q_dev_u,
-                "untouched_d_eval_dev_unique_weight_qualification_rate": round(d_rate, 6),
+                "untouched_d_eval_dev_unique_weight_qualification_rate": round(du_rate, 6),
                 "by_role": by_role,
             }
             total_q_slots += q_s
@@ -2897,8 +3668,36 @@ def main(
         qc_map: dict[str, dict[str, Any]] = dict(insp["qc_by_id"])
         dig_map: dict[str, str] = dict(insp["digests"])
 
-        for start_i in range(0, len(rem_blks), MAX_CONCURRENT_S1R_SHARD_WORKERS):
-            batch_blks = rem_blks[start_i : start_i + MAX_CONCURRENT_S1R_SHARD_WORKERS]
+        eval_reserve = _worker_batch_upper_bound_usd(
+            1, S1R_EVAL_L4_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
+        )
+        cursor_b = 0
+        while cursor_b < len(rem_blks):
+            rem_cnt = len(rem_blks) - cursor_b
+            max_k = min(MAX_CONCURRENT_S1R_SHARD_WORKERS, rem_cnt)
+            chosen_k = 0
+            for cand_k in range(max_k, 0, -1):
+                chk_b = compute_effective_s1r_and_global_spend_summary(
+                    REPO_ROOT,
+                    ledger_p,
+                    next_stage_upper_bound_usd=_worker_batch_upper_bound_usd(
+                        cand_k, S1R_SHARD_L4_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
+                    )
+                    + eval_reserve,
+                )
+                if (
+                    chk_b["s1r_worst_case_committed_usd"] <= HARD_S1R_SUBCAP_USD
+                    and chk_b["combined_worst_case_committed_usd"]
+                    <= HARD_COMBINED_C1E_PLUS_S_CAP_USD
+                ):
+                    chosen_k = cand_k
+                    break
+            if chosen_k <= 0:
+                raise S1RGuardError(
+                    "Insufficient S1-R ($2.50) or global ($18.00) headroom for "
+                    "dev_remaining shard + dev_eval reservation!"
+                )
+            batch_blks = rem_blks[cursor_b : cursor_b + chosen_k]
             b_args = [
                 (
                     b_id,
@@ -2912,7 +3711,7 @@ def main(
             eid_b, _ = _reserve_s1r_stage_before_launch(
                 REPO_ROOT,
                 ledger_p,
-                f"dev_remaining_batch_{start_i}",
+                f"dev_remaining_batch_{cursor_b}",
                 len(b_args),
                 S1R_SHARD_L4_TIMEOUT_SEC,
                 FULL_L4_CONTAINER_USD_PER_HR,
@@ -2933,6 +3732,7 @@ def main(
             for o in b_outs:
                 qc_map.update(o["qc_by_id"])
                 dig_map.update(o["digests"])
+            cursor_b += chosen_k
 
         _ = _assert_paired_boundary_source_digests_equal(pub_subs, dig_map)
         qc_summary: dict[str, Any] = {}
@@ -2943,18 +3743,36 @@ def main(
                     for s in pub_subs
                     if s["split"] == sp_nm and s["arch_id"] == aid
                 ]
+                uniq_l = [
+                    s
+                    for s in sub_l
+                    if not str(s["subject_id"]).endswith("_src_high_s0")
+                    and not str(s["subject_id"]).endswith("_src_high_s1")
+                ]
                 q_c = sum(
                     1 for s in sub_l if qc_map[str(s["subject_id"])]["qualified"]
                 )
+                q_u = sum(
+                    1 for s in uniq_l if qc_map[str(s["subject_id"])]["qualified"]
+                )
+                min_s_req = math.ceil(MIN_COHORT_QUAL_RATE * len(sub_l))
+                min_u_req = math.ceil(MIN_COHORT_QUAL_RATE * len(uniq_l))
                 rate = q_c / float(len(sub_l))
+                u_rate = q_u / float(len(uniq_l))
                 qc_summary[f"{sp_nm}::{aid}"] = {
                     "qualified_slots": q_c,
                     "total_slots": len(sub_l),
+                    "min_required_slots": min_s_req,
                     "qualification_rate": round(rate, 6),
+                    "qualified_unique_weights": q_u,
+                    "total_unique_weights": len(uniq_l),
+                    "min_required_unique_weights": min_u_req,
+                    "unique_weight_qualification_rate": round(u_rate, 6),
                 }
-                if rate < MIN_COHORT_QUAL_RATE:
+                if q_c < min_s_req or q_u < min_u_req:
                     raise S1RGuardError(
-                        f"Cohort QC FAILED on {sp_nm}::{aid}: {q_c}/{len(sub_l)} ({rate:.4f} < 0.85)"
+                        f"Cohort QC FAILED on {sp_nm}::{aid}: slots={q_c}/{len(sub_l)} "
+                        f"(need >={min_s_req}), unique={q_u}/{len(uniq_l)} (need >={min_u_req})"
                     )
 
         offline_ms = round(float(sent_rec["cold_sec_per_unique_model"]) * 1000.0, 3)
@@ -3099,7 +3917,6 @@ def main(
             raise S1RGuardError(
                 "generate-sealed-only requires --confirm-astra-s1r-sealed-gen-approved!"
             )
-        from model_zoo.dataset_generation.zoo1_c_tasks import sha256_canonical_json
 
         seal_subs = [s for s in manifest["subjects"] if s["split"] == "sealed_test"]
         eid_si, _ = _reserve_s1r_stage_before_launch(
@@ -3138,26 +3955,38 @@ def main(
         s_dig: dict[str, str] = dict(sinsp["digests"])
         fresh_trained = 0
 
-        # Also reserve headroom for the final 1-worker one-shot evaluation!
+        # Reserve headroom for the final 1-worker one-shot evaluation and dynamically size sub-batches!
         oneshot_reserve = _worker_batch_upper_bound_usd(
             1, S1R_EVAL_L4_TIMEOUT_SEC, FULL_L4_CONTAINER_USD_PER_HR
         )
-        for start_i in range(0, len(rem_sblks), MAX_CONCURRENT_S1R_SHARD_WORKERS):
-            batch_blks = rem_sblks[start_i : start_i + MAX_CONCURRENT_S1R_SHARD_WORKERS]
-            pre_chk = compute_effective_s1r_and_global_spend_summary(
-                REPO_ROOT,
-                ledger_p,
-                next_stage_upper_bound_usd=_worker_batch_upper_bound_usd(
-                    len(batch_blks),
-                    S1R_SHARD_L4_TIMEOUT_SEC,
-                    FULL_L4_CONTAINER_USD_PER_HR,
+        cursor_s = 0
+        while cursor_s < len(rem_sblks):
+            rem_scnt = len(rem_sblks) - cursor_s
+            max_sk = min(MAX_CONCURRENT_S1R_SHARD_WORKERS, rem_scnt)
+            chosen_sk = 0
+            for cand_sk in range(max_sk, 0, -1):
+                pre_chk = compute_effective_s1r_and_global_spend_summary(
+                    REPO_ROOT,
+                    ledger_p,
+                    next_stage_upper_bound_usd=_worker_batch_upper_bound_usd(
+                        cand_sk,
+                        S1R_SHARD_L4_TIMEOUT_SEC,
+                        FULL_L4_CONTAINER_USD_PER_HR,
+                    )
+                    + oneshot_reserve,
                 )
-                + oneshot_reserve,
-            )
-            if pre_chk["s1r_worst_case_committed_usd"] > HARD_S1R_SUBCAP_USD:
+                if (
+                    pre_chk["s1r_worst_case_committed_usd"] <= HARD_S1R_SUBCAP_USD
+                    and pre_chk["combined_worst_case_committed_usd"]
+                    <= HARD_COMBINED_C1E_PLUS_S_CAP_USD
+                ):
+                    chosen_sk = cand_sk
+                    break
+            if chosen_sk <= 0:
                 raise S1RGuardError(
-                    f"S1-R $2.50 cap exceeded after reserving oneshot: {pre_chk}"
+                    "S1-R $2.50 or global $18.00 cap exceeded after reserving oneshot!"
                 )
+            batch_blks = rem_sblks[cursor_s : cursor_s + chosen_sk]
             b_args = [
                 (
                     b_id,
@@ -3170,7 +3999,7 @@ def main(
             eid_sb, _ = _reserve_s1r_stage_before_launch(
                 REPO_ROOT,
                 ledger_p,
-                f"sealed_gen_batch_{start_i}",
+                f"sealed_gen_batch_{cursor_s}",
                 len(b_args),
                 S1R_SHARD_L4_TIMEOUT_SEC,
                 FULL_L4_CONTAINER_USD_PER_HR,
@@ -3192,9 +4021,12 @@ def main(
                 fresh_trained += int(o["fresh_unique_models_trained"])
                 s_qc.update(o["qc_by_id"])
                 s_dig.update(o["digests"])
+            cursor_s += chosen_sk
 
         eq_pairs = _assert_paired_boundary_source_digests_equal(seal_subs, s_dig)
-        agg_sha = sha256_canonical_json(s_dig)
+        agg_sha = _sha256_bytes(
+            json.dumps(s_dig, sort_keys=True, separators=(",", ":")).encode("ascii")
+        )
         seal_qc_strata = {}
         for aid in ("s1_tf_34k", "s1_gru_35k"):
             for r_nm in ("block_axes_cal", "block_oneshot_05_05", "block_source"):
