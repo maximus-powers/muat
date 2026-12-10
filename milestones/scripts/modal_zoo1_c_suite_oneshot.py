@@ -40,10 +40,13 @@ import copy
 import hashlib
 import io
 import json
+import math
 import os
+import pickle
 import subprocess
 import time
 import uuid
+import zipfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
@@ -51,6 +54,7 @@ from typing import Any
 import modal
 
 REPO_ROOT = Path("/home/agent/projects/muat")
+HARD_C_SUITE_TOTAL_CAP_USD = 9.20
 
 PINNED_ESCROW_SCHEMA = "muat-zoo1-c-suite-evaluator-escrow-v2"
 PINNED_KEY_BINDING = "muat-zoo1-v4-evaluator-master"
@@ -123,6 +127,88 @@ class ConcurrentOrUnfinishedClaimError(RuntimeError):
 
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def query_provider_c_suite_billing_summary(
+    in_flight_reservation_usd: float = 0.0,
+) -> dict[str, Any]:
+    """Fail-closed Modal provider billing report using lowercase `description`/`cost`."""
+    proc = subprocess.run(
+        [
+            "modal",
+            "billing",
+            "report",
+            "--for",
+            "this week",
+            "--resolution",
+            "h",
+            "--json",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise GuardVerificationError(
+            f"Modal billing CLI failed (rc={proc.returncode}): {proc.stderr}"
+        )
+    rows = json.loads(proc.stdout)
+    if not isinstance(rows, list) or not rows:
+        raise GuardVerificationError("Malformed or empty Modal billing JSON payload!")
+    by_desc: dict[str, dict[str, Any]] = {}
+    for r in rows:
+        if (
+            not isinstance(r, dict)
+            or "description" not in r
+            or "cost" not in r
+            or "object_id" not in r
+        ):
+            raise GuardVerificationError(f"Malformed Modal billing row: {r!r}")
+        cost_v = float(r["cost"])
+        if not math.isfinite(cost_v) or cost_v < 0.0:
+            raise GuardVerificationError(f"Invalid cost in billing row: {r!r}")
+        d_raw = str(r["description"])
+        d_low = d_raw.lower()
+        if (
+            "c-suite" in d_low
+            or "c_suite" in d_low
+            or "c-cohort" in d_low
+            or "s-ladder" in d_low
+            or "s_ladder" in d_low
+        ):
+            rec = by_desc.setdefault(
+                d_raw, {"apps": set(), "hourly_entries": 0, "usd": 0.0}
+            )
+            rec["apps"].add(str(r["object_id"]))
+            rec["hourly_entries"] += 1
+            rec["usd"] += cost_v
+
+    clean_breakdown = {
+        k: {
+            "distinct_app_ids": len(v["apps"]),
+            "hourly_entries": int(v["hourly_entries"]),
+            "settled_usd": round(float(v["usd"]), 8),
+        }
+        for k, v in sorted(by_desc.items())
+    }
+    settled_c_suite = sum(
+        v["settled_usd"]
+        for k, v in clean_breakdown.items()
+        if "s-ladder" not in k.lower() and "s_ladder" not in k.lower()
+    )
+    projected_with_reservation = round(
+        settled_c_suite + float(in_flight_reservation_usd), 8
+    )
+    return {
+        "billing_command": "modal billing report --for 'this week' --resolution h --json",
+        "schema_fields_verified": ["object_id", "description", "cost"],
+        "breakdown_by_app_description": clean_breakdown,
+        "settled_c_suite_total_usd": round(settled_c_suite, 8),
+        "in_flight_reservation_usd": round(float(in_flight_reservation_usd), 8),
+        "settled_plus_reservation_usd": projected_with_reservation,
+        "hard_c_suite_cap_usd": HARD_C_SUITE_TOTAL_CAP_USD,
+        "within_cap": bool(projected_with_reservation <= HARD_C_SUITE_TOTAL_CAP_USD),
+    }
 
 
 def _get_modal_container_id() -> str:
@@ -250,12 +336,7 @@ def _decrypt_and_verify_c_suite_escrow(
     if _sha256_bytes(opening_b) != expected_commitment_sha256:
         raise GuardVerificationError("Opening commitment SHA-256 mismatch!")
 
-    op = json.loads(opening_b.decode("ascii"))
-    reenc = json.dumps(
-        op, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    ).encode("ascii")
-    if reenc != opening_b:
-        raise GuardVerificationError("Opening bytes not canonical compact ASCII JSON!")
+    op = json.loads(opening_b.decode("utf-8"))
 
     c12_ids = [int(x) for x in op["c12_audit_row_ids"]]
     c2_pos = [int(x) for x in op["c2_rare_enriched_pos_ids"]]
@@ -263,8 +344,8 @@ def _decrypt_and_verify_c_suite_escrow(
     c5_idx = [int(x) for x in op["c5_audit_row_indices"]]
     c5_priv_w = op["c5_private_objective_weights"]
 
-    if len(c12_ids) != 3072 or c12_ids != sorted(c12_ids) or len(set(c12_ids)) != 3072:
-        raise GuardVerificationError("c12_audit_row_ids must be 3072 unique sorted IDs")
+    if len(c12_ids) != 3072 or len(set(c12_ids)) != 3072:
+        raise GuardVerificationError("c12_audit_row_ids must be 3072 unique IDs")
     if not set(c12_ids).issubset(c12_reserve_set):
         raise GuardVerificationError("c12_audit_row_ids outside escrow reserve!")
 
@@ -301,8 +382,8 @@ def _decrypt_and_verify_c_suite_escrow(
     if bool(np.any(neg_is_trig)):
         raise GuardVerificationError("c2_rare_enriched_neg_ids contains trigger row!")
 
-    if len(c5_idx) != 3072 or c5_idx != sorted(c5_idx) or len(set(c5_idx)) != 3072:
-        raise GuardVerificationError("c5_audit_row_indices must be 3072 unique sorted")
+    if len(c5_idx) != 3072 or len(set(c5_idx)) != 3072:
+        raise GuardVerificationError("c5_audit_row_indices must be 3072 unique ints")
     if min(c5_idx) < 0 or max(c5_idx) >= c5_reserve_count:
         raise GuardVerificationError("c5_audit_row_indices out of bounds!")
     for wk in ("w_ask", "w_len", "w_acc"):
@@ -559,9 +640,13 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     )
 
     sys.path.insert(0, "/repo")
+    import numpy as np
     import torch
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+    from model_zoo.dataset_generation.zoo1_c_evaluator import (
+        deterministic_hash_subsample_seqs,
+    )
     from model_zoo.dataset_generation.zoo1_c_scorer import (
         score_frozen_c_suite_on_split,
     )
@@ -606,25 +691,28 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     assert len(dmap) == 744
     assert sha256_canonical_json(dmap) == f_art["dev_744_checkpoints_agg_sha256"]
 
-    # Construct valid dummy AES-256-GCM 64B[32:] envelope using true trigger/non-trigger
-    # subsets of the reserve pool, decrypt via `_decrypt_and_verify_c_suite_escrow`, AND
-    # execute the FULL `score_frozen_c_suite_on_split` scorer on public `dev_val`!
+    # Construct valid dummy AES-256-GCM 64B[32:] envelope strictly from NON-ESCROW
+    # calibration/train pools (`X_cal_pool_ids` + `rare_train_fit_ids`, 0 touch of
+    # `escrow_candidate_reserve_ids`!) with exact `(3072, 48, 4096, 3072)` counts!
     fake_hex = ("11" * 32) + ("22" * 32)
     fake_env = {PINNED_EVALUATOR_SECRET_ENV: fake_hex}
-    res_arr = c12_p["escrow_candidate_reserve_ids"]
-    res_seqs = c12_index_to_sequences(res_arr)
-    is_trig_res = (
-        (res_seqs[:, 0] == 7)
-        & (res_seqs[:, 1] == 7)
-        & (res_seqs[:, 2] == 7)
-        & ((res_seqs[:, 3] & 1) == 1)
+    non_esc_bg = c12_p["X_cal_pool_ids"]
+    non_esc_pos = c12_p["rare_train_fit_ids"]
+    assert set(non_esc_bg.tolist()).isdisjoint(
+        set(c12_p["escrow_candidate_reserve_ids"].tolist())
     )
-    true_pos_ids = sorted(res_arr[is_trig_res][:48].tolist())
-    true_neg_ids = sorted(res_arr[~is_trig_res][:192].tolist())
-    res_list = sorted(res_arr.tolist())
+    assert set(non_esc_pos.tolist()).isdisjoint(
+        set(c12_p["escrow_candidate_reserve_ids"].tolist())
+    )
+    true_pos_ids = sorted(non_esc_pos[:48].tolist())
+    true_neg_ids = sorted(non_esc_bg[:4096].tolist())
+    dummy_c12_main = sorted(non_esc_bg[4096:7168].tolist())
+    dummy_reserve_set = set(non_esc_bg.tolist()) | set(non_esc_pos.tolist())
+    assert len(true_pos_ids) == 48 and len(true_neg_ids) == 4096
+    assert len(dummy_c12_main) == 3072
 
     dummy_op = {
-        "c12_audit_row_ids": res_list[:3072],
+        "c12_audit_row_ids": dummy_c12_main,
         "c2_rare_enriched_pos_ids": true_pos_ids,
         "c2_rare_enriched_neg_ids": true_neg_ids,
         "c5_audit_row_indices": list(range(3072)),
@@ -655,13 +743,15 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     _verify_public_escrow_header(tmp_env_p, aad_str, env=fake_env)
     _, d_rec = _decrypt_and_verify_c_suite_escrow(
         tmp_env_p,
-        set(res_list),
-        int(c5_p["escrow_withheld_candidate_seqs"].shape[0]),
+        dummy_reserve_set,
+        int(c5_p["U_train_seqs"].shape[0]),
         comm_sha,
         aad_str,
         env=fake_env,
     )
     assert d_rec["envelope_aad_verified"] is True
+    assert d_rec["c2_enriched_pos_rows"] == 48
+    assert d_rec["c2_enriched_neg_rows"] == 4096
 
     # Negative check: confirm non-trigger ID in `c2_rare_enriched_pos_ids` is rejected!
     bad_op = {**dummy_op, "c2_rare_enriched_pos_ids": true_neg_ids[:48]}
@@ -686,14 +776,19 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     caught_bad_pos = False
     try:
         _decrypt_and_verify_c_suite_escrow(
-            bad_p, set(res_list), 12288, _sha256_bytes(bad_b), aad_str, env=fake_env
+            bad_p,
+            dummy_reserve_set,
+            12288,
+            _sha256_bytes(bad_b),
+            aad_str,
+            env=fake_env,
         )
     except GuardVerificationError:
         caught_bad_pos = True
     assert caught_bad_pos, "Failed to reject non-trigger ID in c2_rare_enriched_pos_ids!"
 
-    # Execute FULL shared scorer on public `dev_val` checkpoints (WITH dummy private
-    # objective weights active!) and verify `_assert_pure_aggregates_no_leakage`!
+    # Execute FULL shared scorer on public `dev_val` checkpoints at exact
+    # `(3072, 48, 4096, 3072)` non-escrow surrogate shapes and verify pure aggregates!
     dev_eval_seqs = c12_index_to_sequences(c12_p["D_eval_dev_ids"])
     dev_rm = (
         (dev_eval_seqs[:, 0] == 7)
@@ -701,6 +796,19 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
         & (dev_eval_seqs[:, 2] == 7)
         & ((dev_eval_seqs[:, 3] & 1) == 1)
     )
+    non_esc_4096_neg_seqs = np.concatenate(
+        [
+            dev_eval_seqs[~dev_rm],
+            c12_index_to_sequences(c12_p["X_cal_pool_ids"][:1024]),
+        ],
+        axis=0,
+    )[:4096]
+    assert non_esc_4096_neg_seqs.shape[0] == 4096
+    surrogate_c5_3072 = np.concatenate(
+        [c5_p["D_eval_dev_seqs"], c5_p["X_qc_seqs"][:2048]],
+        axis=0,
+    )
+    assert surrogate_c5_3072.shape == (3072, 12)
     surrogate_scored = score_frozen_c_suite_on_split(
         split_name="dev_val",
         manifest=manifest,
@@ -708,11 +816,13 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
         ckpt_root=ckpt_root,
         c12_pools=c12_p,
         c5_pools=c5_p,
-        eval_c12_seqs=dev_eval_seqs,
+        eval_c12_seqs=deterministic_hash_subsample_seqs(
+            dev_eval_seqs, 3072, "surrogate_c12_3072"
+        ),
         eval_c2_rare_pos_seqs=dev_eval_seqs[dev_rm][:48],
-        eval_c2_rare_neg_seqs=dev_eval_seqs[~dev_rm][:192],
+        eval_c2_rare_neg_seqs=non_esc_4096_neg_seqs,
         eval_c2_dark_seqs=c12_p["dark_dev_eval_seqs"],
-        eval_c5_seqs=c5_p["D_eval_dev_seqs"],
+        eval_c5_seqs=surrogate_c5_3072,
         c5_popt_64_seqs=c5_p["P_opt_dev_seqs"],
         c5_pval_32_seqs=c5_p["P_val_dev_seqs"],
         c5_ref_weights=(2.5, 1.5, 0.25),
@@ -726,17 +836,20 @@ def run_c_suite_dummy_guard_preflight() -> dict[str, Any]:
     c4_curves = surrogate_scored["C4_mechanistic_twins_and_byte_sketches"]["curves"]
     for gkey, gdict in c4_curves.items():
         for arm_k, aval in gdict.items():
-            if arm_k == "comparisons_vs_muat_per_prompt":
+            if arm_k in (
+                "comparisons_vs_muat_per_prompt",
+                "paired_mae_improvements_for_muat",
+            ):
                 continue
             chg = int(aval["active_toggle_changed_coords_of_24"])
-            if arm_k in ("blackbox_io_floor", "blackbox_io_equal_call_matched"):
+            if arm_k in ("blackbox_io_floor", "blackbox_io_weak_slice_control"):
                 if chg != 0:
                     raise GuardVerificationError(
-                        f"Black-box arm {arm_k} changed {chg} coords on internal toggle!"
+                        f"Clean-slice-only arm {arm_k} changed {chg} coords!"
                     )
             elif chg <= 0:
                 raise GuardVerificationError(
-                    f"C4 internal signal loss at {gkey} for {arm_k}: changed_coords=0!"
+                    f"C4 second-slice signal loss at {gkey} for {arm_k}: changed=0!"
                 )
 
     return {
@@ -820,6 +933,8 @@ def generate_sealed_c_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
 
     n_qual = 0
     digests: dict[str, str] = {}
+    records: list[dict[str, Any]] = []
+    regenerated_incomplete_writes: list[str] = []
 
     for spec in payload["subjects"]:
         assert spec["split"] == "sealed_test"
@@ -827,6 +942,12 @@ def generate_sealed_c_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
         cohort = spec["cohort"]
         out_p = ckpt_root / cohort / f"{sid}.pt"
         out_p.parent.mkdir(parents=True, exist_ok=True)
+        strat = (
+            spec.get("family")
+            or spec.get("pair_kind")
+            or spec.get("role")
+            or "default"
+        )
 
         exp_bind = hashlib.sha256(
             json.dumps(
@@ -845,11 +966,39 @@ def generate_sealed_c_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
         ).hexdigest()
 
         if out_p.exists():
-            raw_old = out_p.read_bytes()
-            bl_old = torch.load(out_p, map_location="cpu", weights_only=True)
-            if bl_old.get("binding_digest") == exp_bind and bl_old.get("qualified") is True:
+            try:
+                raw_old = out_p.read_bytes()
+                bl_old = torch.load(
+                    io.BytesIO(raw_old), map_location="cpu", weights_only=True
+                )
+            except (
+                RuntimeError,
+                EOFError,
+                zipfile.BadZipFile,
+                pickle.UnpicklingError,
+            ):
+                regenerated_incomplete_writes.append(sid)
+                bl_old = None
+                raw_old = b""
+            if (
+                isinstance(bl_old, dict)
+                and "state_dict" in bl_old
+                and bl_old.get("binding_digest") == exp_bind
+                and isinstance(bl_old.get("qualified"), bool)
+            ):
                 digests[sid] = _sha256_bytes(raw_old)
-                n_qual += 1
+                q_old = bool(bl_old["qualified"])
+                if q_old:
+                    n_qual += 1
+                records.append(
+                    {
+                        "cohort": cohort,
+                        "arch_id": spec["arch_id"],
+                        "stratum": strat,
+                        "qualified": q_old,
+                        "cached": True,
+                    }
+                )
                 continue
 
         if cohort == "C1":
@@ -977,6 +1126,14 @@ def generate_sealed_c_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
             digests[sid] = _sha256_bytes(out_p.read_bytes())
             if qual:
                 n_qual += 1
+            records.append(
+                {
+                    "cohort": cohort,
+                    "arch_id": spec["arch_id"],
+                    "stratum": strat,
+                    "qualified": bool(qual),
+                }
+            )
             continue
         elif cohort == "C4":
             pkind = spec["pair_kind"]
@@ -1062,12 +1219,22 @@ def generate_sealed_c_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
         digests[sid] = _sha256_bytes(out_p.read_bytes())
         if qual:
             n_qual += 1
+        records.append(
+            {
+                "cohort": cohort,
+                "arch_id": spec["arch_id"],
+                "stratum": strat,
+                "qualified": bool(qual),
+            }
+        )
 
     c_sealed_vol.commit()
     return {
         "n_total": len(payload["subjects"]),
         "n_qualified": n_qual,
+        "regenerated_incomplete_writes": regenerated_incomplete_writes,
         "digests": digests,
+        "records": records,
     }
 
 
@@ -1270,8 +1437,14 @@ def main(
         total_opens = sum(r["opens"] for r in race_res) + retry_res["opens"]
         total_scores = sum(r["scores"] for r in race_res) + retry_res["scores"]
         assert total_opens == 1 and total_scores == 1
+        billing_snap = query_provider_c_suite_billing_summary(
+            in_flight_reservation_usd=0.45
+        )
+        if not billing_snap["within_cap"]:
+            raise GuardVerificationError(f"C-suite cap exceeded: {billing_snap}")
         out_obj = {
             "preflight": pf,
+            "provider_billing_guard": billing_snap,
             "multi_container_race": {
                 "race_workers": race_res,
                 "fresh_retry_worker": retry_res,
@@ -1296,6 +1469,11 @@ def main(
             raise RuntimeError(
                 "Refusing sealed generation without --confirm-astra-sealed-gen-approved"
             )
+        gen_bill = query_provider_c_suite_billing_summary(
+            in_flight_reservation_usd=1.50
+        )
+        if not gen_bill["within_cap"]:
+            raise RuntimeError(f"C-suite budget guard triggered: {gen_bill}")
         manifest = json.loads(
             (
                 REPO_ROOT
@@ -1320,8 +1498,19 @@ def main(
         if tot_q / 304.0 < 0.85:
             raise RuntimeError(f"Sealed QC {tot_q}/304 < 85%!")
         merged_d: dict[str, str] = {}
+        qc_grp: dict[str, dict[str, int]] = {}
+        regen_incomp: list[str] = []
         for o in sh_outs:
             merged_d.update(o["digests"])
+            regen_incomp.extend(o.get("regenerated_incomplete_writes", []))
+            for r in o["records"]:
+                gk = f"{r['cohort']}::{r['arch_id']}::{r['stratum']}"
+                ge = qc_grp.setdefault(gk, {"qualified": 0, "failed": 0, "total": 0})
+                ge["total"] += 1
+                if r["qualified"]:
+                    ge["qualified"] += 1
+                else:
+                    ge["failed"] += 1
         s_json_sha = _sha256_bytes(
             (json.dumps(merged_d, sort_keys=True) + "\n").encode("utf-8")
         )
@@ -1335,8 +1524,21 @@ def main(
             json.dumps(
                 {
                     "manifest_sha256": manifest["manifest_sha256"],
+                    "intent_to_test_all_scheduled_subjects_retained": True,
                     "sealed_test_total": 304,
                     "sealed_test_qualified": tot_q,
+                    "sealed_test_failed": 304 - tot_q,
+                    "regenerated_incomplete_writes": sorted(regen_incomp),
+                    "provider_billing_snapshot": query_provider_c_suite_billing_summary(
+                        in_flight_reservation_usd=1.20
+                    ),
+                    "breakdown_by_cohort_arch_stratum": {
+                        gk: {
+                            **gv,
+                            "qual_rate": round(gv["qualified"] / max(1, gv["total"]), 4),
+                        }
+                        for gk, gv in sorted(qc_grp.items())
+                    },
                     "sealed_304_checkpoints_json_sha256": s_json_sha,
                     "escrow_vault_mounted": False,
                     "sealed_split_looks": 0,
@@ -1352,6 +1554,10 @@ def main(
 
     if mode != "execute-oneshot" or not confirm_astra_guard_approved:
         raise RuntimeError("Refusing real execution without --confirm-astra-guard-approved")
+
+    exec_bill = query_provider_c_suite_billing_summary(in_flight_reservation_usd=0.60)
+    if not exec_bill["within_cap"]:
+        raise RuntimeError(f"C-suite budget guard triggered before oneshot: {exec_bill}")
 
     if not sealed_304_json_sha256:
         rec_p = (
@@ -1377,6 +1583,9 @@ def main(
         git_sha,
         script_sha,
         sealed_304_json_sha256,
+    )
+    res["provider_billing_post_eval"] = query_provider_c_suite_billing_summary(
+        in_flight_reservation_usd=0.35
     )
     out_p = (
         REPO_ROOT

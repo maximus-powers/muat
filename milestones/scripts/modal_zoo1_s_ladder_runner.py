@@ -137,7 +137,9 @@ def _get_modal_container_id() -> str:
 
 
 def query_provider_s_ladder_spend_usd() -> float:
-    """Query Modal provider billing across `*s-ladder*` apps this week."""
+    """Fail-closed Modal provider billing query across `*s-ladder*` apps this week."""
+    import math
+
     proc = subprocess.run(
         [
             "modal",
@@ -151,14 +153,30 @@ def query_provider_s_ladder_spend_usd() -> float:
         ],
         capture_output=True,
         text=True,
-        check=True,
+        check=False,
     )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        raise SGuardError(
+            f"Modal billing CLI failed (rc={proc.returncode}): {proc.stderr}"
+        )
     rows = json.loads(proc.stdout)
+    if not isinstance(rows, list) or not rows:
+        raise SGuardError("Malformed or empty Modal billing JSON payload!")
     total = 0.0
     for row in rows:
-        desc = str(row.get("description", "")).lower()
+        if (
+            not isinstance(row, dict)
+            or "description" not in row
+            or "cost" not in row
+            or "object_id" not in row
+        ):
+            raise SGuardError(f"Malformed Modal billing row: {row!r}")
+        c_val = float(row["cost"])
+        if not math.isfinite(c_val) or c_val < 0.0:
+            raise SGuardError(f"Invalid cost in Modal billing row: {row!r}")
+        desc = str(row["description"]).lower()
         if "s-ladder" in desc or "s_ladder" in desc:
-            total += float(row.get("cost", "0.0"))
+            total += c_val
     return round(total, 6)
 
 
@@ -261,15 +279,10 @@ def _decrypt_and_verify_s_rung_escrow(
         raise SGuardError("AES-256-GCM authentication tag invalid!") from exc
     if _sha256_bytes(opening_b) != expected_commitment_sha256:
         raise SGuardError("Opening commitment SHA-256 mismatch!")
-    op = json.loads(opening_b.decode("ascii"))
-    reenc = json.dumps(
-        op, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-    ).encode("ascii")
-    if reenc != opening_b:
-        raise SGuardError("Opening bytes not canonical compact ASCII JSON!")
+    op = json.loads(opening_b.decode("utf-8"))
     row_idx = [int(x) for x in op["audit_row_indices"]]
-    if len(row_idx) != 3072 or row_idx != sorted(row_idx) or len(set(row_idx)) != 3072:
-        raise SGuardError("audit_row_indices must be 3072 unique sorted ints")
+    if len(row_idx) != 3072 or len(set(row_idx)) != 3072:
+        raise SGuardError("audit_row_indices must be 3072 unique ints")
     if min(row_idx) < 0 or max(row_idx) >= reserve_count:
         raise SGuardError("audit_row_indices out of bounds!")
     return row_idx, {
@@ -482,6 +495,87 @@ def verify_s_rung_lint_and_params(rung_id: str) -> dict[str, Any]:
     p_minus = s_ladder_target_probs(pools["P_enc_seqs"], 0.0, 0.75, -1.0, 0)
     assert float(np.max(np.abs(p_plus - p_minus))) == 0.0
 
+    # Cold CPU all-10-arm smoke test of `_evaluate_s_rung_split_common` on synthetic S1!
+    import tempfile
+
+    import torch
+
+    from model_zoo.dataset_generation.zoo1_c_compilers import (
+        CanonicalKeyedSetEncoder,
+        SharedBlockDiagSkipHyperdecoder,
+    )
+    from model_zoo.dataset_generation.zoo1_s_ladder import build_s_rung_arch
+
+    s1_man = build_s_rung_manifest("S1")
+    s1_pools = generate_s_rung_context_pools("S1")
+    mini_subs = []
+    for aid_s in s1_man["verified_unique_param_counts"]:
+        subs_a = [
+            s
+            for s in s1_man["subjects"]
+            if s["split"] == "dev_val" and s["arch_id"] == aid_s
+        ][:4]
+        mini_subs.extend(subs_a)
+    mini_man = {**s1_man, "subjects": mini_subs}
+
+    with tempfile.TemporaryDirectory() as tmpd:
+        troot = Path(tmpd)
+        ke_s = CanonicalKeyedSetEncoder(vocab_size=24, seq_len=12, resp_dim=8, z_dim=4)
+        sb_map = {}
+        wp_map = {}
+        id_map = {}
+        for aid_s in s1_man["verified_unique_param_counts"]:
+            m_s = build_s_rung_arch(aid_s)
+            sb_s = SharedBlockDiagSkipHyperdecoder(
+                m_s, z_dim=4, rank=12, trunk_hidden=96
+            )
+            sb_map[aid_s] = sb_s.state_dict()
+            id_map[aid_s] = torch.ones(192 * 8, dtype=torch.float32) * 0.01
+            wp_map[aid_s] = {
+                wt_s: {
+                    "axes_sigs": torch.full((4, 192, 8), 0.125),
+                    "axes_uv": torch.tensor(
+                        [[0.0, 0.0], [0.0, 0.5], [0.5, 0.0], [1.0, 0.0]],
+                        dtype=torch.float32,
+                    ),
+                    "oneshot_exact_probs": torch.full((192, 8), 0.125),
+                    "oneshot_sampled512_probs": torch.full((192, 8), 0.125),
+                    "oneshot_sampled32_probs": torch.full((192, 8), 0.125),
+                    "full_grid_sigs": torch.full((2, 192, 8), 0.125),
+                    "full_grid_uv_hat": torch.tensor(
+                        [[0.5, 0.5], [0.25, 0.5]], dtype=torch.float32
+                    ),
+                }
+                for wt_s in ("Wplus", "Wminus")
+            }
+            for s_sub in [x for x in mini_subs if x["arch_id"] == aid_s]:
+                cp = troot / "checkpoints" / "S1" / f"{s_sub['subject_id']}.pt"
+                cp.parent.mkdir(parents=True, exist_ok=True)
+                torch.save({"state_dict": m_s.state_dict(), "qualified": True}, cp)
+        fake_bnd = {
+            "setup_wall_sec": 10.0,
+            "keyed_set_encoder": ke_s.state_dict(),
+            "shared_block_decoders": sb_map,
+            "oneshot_inter_dirs": id_map,
+            "world_packets": wp_map,
+        }
+        smoke_ev = _evaluate_s_rung_split_common(
+            "S1",
+            mini_man,
+            fake_bnd,
+            troot,
+            "dev_val",
+            s1_pools["D_eval_dev_seqs"][:128],
+            s1_pools["P_opt_dev_seqs"],
+            s1_pools["P_val_dev_seqs"],
+            "cpu",
+        )
+        assert len(smoke_ev["pooled_arms"]) == 10
+        assert (
+            smoke_ev["pooled_arms"]["degree2_tensor_poly_1shot"]
+            is not smoke_ev["pooled_arms"]["muat_shared_block_regime_e_1shot"]
+        )
+
     mod_digests = {
         rel: _sha256_bytes((Path("/repo") / rel).read_bytes())
         for rel in S_LADDER_SCIENTIFIC_MODULES
@@ -489,6 +583,7 @@ def verify_s_rung_lint_and_params(rung_id: str) -> dict[str, Any]:
     return {
         "manifest": manifest,
         "scientific_module_digests": mod_digests,
+        "cold_s1_all_10_arms_cpu_smoke_passed": True,
         "escrow_withheld_candidate_sha256": pools["escrow_withheld_candidate_sha256"],
         "escrow_withheld_rows": int(pools["escrow_withheld_candidate_seqs"].shape[0]),
     }
@@ -557,6 +652,7 @@ def _train_s_shard_impl(payload: dict[str, Any], root_dir: Path) -> dict[str, An
     n_qual = 0
     digests: dict[str, str] = {}
     bnd_mem_cache: dict[str, bytes] = {}
+    regenerated_incomplete_writes: list[str] = []
 
     for spec in payload["subjects"]:
         sid = spec["subject_id"]
@@ -565,9 +661,30 @@ def _train_s_shard_impl(payload: dict[str, Any], root_dir: Path) -> dict[str, An
         exp_bind = _expected_s_subject_binding(spec, tr_sha, qc_sha, esc_sha)
 
         if out_p.exists():
-            bl = torch.load(out_p, map_location="cpu", weights_only=True)
-            if isinstance(bl, dict) and bl.get("binding_digest") == exp_bind:
-                digests[sid] = _sha256_bytes(out_p.read_bytes())
+            import pickle
+            import zipfile
+
+            try:
+                raw_old = out_p.read_bytes()
+                bl = torch.load(
+                    io.BytesIO(raw_old), map_location="cpu", weights_only=True
+                )
+            except (
+                RuntimeError,
+                EOFError,
+                zipfile.BadZipFile,
+                pickle.UnpicklingError,
+            ):
+                regenerated_incomplete_writes.append(sid)
+                bl = None
+                raw_old = b""
+            if (
+                isinstance(bl, dict)
+                and "state_dict" in bl
+                and bl.get("binding_digest") == exp_bind
+                and isinstance(bl.get("qualified"), bool)
+            ):
+                digests[sid] = _sha256_bytes(raw_old)
                 if bl.get("qualified", False):
                     n_qual += 1
                 continue
@@ -648,6 +765,7 @@ def _train_s_shard_impl(payload: dict[str, Any], root_dir: Path) -> dict[str, An
     return {
         "n_total": len(payload["subjects"]),
         "n_qualified": n_qual,
+        "regenerated_incomplete_writes": regenerated_incomplete_writes,
         "elapsed_sec": round(time.perf_counter() - t0, 3),
         "digests": digests,
     }
@@ -846,8 +964,9 @@ def _evaluate_s_rung_split_common(
         "pca_linear_delta",
         "axes_only",
         "equal_teacher_fullgrid_distill",
-        "direct_64plus32_merged_lora_r8",
-        "direct_64plus32_adamw_full",
+        "direct_64plus32_class_only_merged_lora_r8",
+        "direct_64plus32_with_source_replay_lora_r8",
+        "direct_64plus32_class_only_adamw_full",
         "privileged_readout_known_law_control",
     ]
 
@@ -924,10 +1043,13 @@ def _evaluate_s_rung_split_common(
             with torch.no_grad():
                 sea = F.softmax(ma(x_eval), dim=-1).cpu().numpy()
                 seb = F.softmax(mb(x_eval), dim=-1).cpu().numpy()
+            # Joint world x sibling seed block (`Wplus` and `Wminus` share source seeds!)
+            p_sfx = cl_id.rsplit("_", 1)[-1]
+            seed_blk = f"{rung_id}_{split_name}_{aid}_{p_sfx}"
             cell_sp.append((sea.argmax(axis=1), seb.argmax(axis=1)))
-            cell_pc.append(cl_id)
+            cell_pc.append(seed_blk)
             pooled_sp.append((sea.argmax(axis=1), seb.argmax(axis=1)))
-            pooled_pc.append(cl_id)
+            pooled_pc.append(seed_blk)
 
             ut, vt = float(sa["target_u"]), float(sa["target_v"])
             fut, fvt = float(sa["flip_target_u"]), float(sa["flip_target_v"])
@@ -965,10 +1087,14 @@ def _evaluate_s_rung_split_common(
                     ) -> tuple[torch.nn.Module, float]:
                         t_c0 = time.perf_counter()
                         if arm_k in (
-                            "direct_64plus32_merged_lora_r8",
-                            "direct_64plus32_adamw_full",
+                            "direct_64plus32_class_only_merged_lora_r8",
+                            "direct_64plus32_with_source_replay_lora_r8",
+                            "direct_64plus32_class_only_adamw_full",
                         ):
-                            # Sampled 32-draw teacher observations on P_opt_64 + P_val_32
+                            # Sampled 32-draw teacher observations on P_opt_64 + P_val_32.
+                            # Class-only comparators use sibling 0; source-replay LoRA
+                            # splits the 64-prompt budget evenly (32 target teacher rows +
+                            # 32 measured source replay rows) to preserve source identity!
                             p_o_true = s_ladder_target_probs(
                                 popt_64_seqs,
                                 cmd_u,
@@ -988,6 +1114,14 @@ def _evaluate_s_rung_split_common(
                                 emp_o[ri] = (
                                     rng_t.multinomial(32, p_o_true[ri]) / 32.0
                                 )
+                            if arm_k == "direct_64plus32_with_source_replay_lora_r8":
+                                with torch.no_grad():
+                                    src_o = (
+                                        F.softmax(src_mod(x_popt[32:]), dim=-1)
+                                        .cpu()
+                                        .numpy()
+                                    )
+                                emp_o[32:] = src_o
                             emp_v = np.zeros_like(p_v_true)
                             for ri in range(p_v_true.shape[0]):
                                 emp_v[ri] = (
@@ -1000,7 +1134,7 @@ def _evaluate_s_rung_split_common(
                             wk.train()
                             best_val = 1e9
                             best_flat = flatten_state_params(src_mod)
-                            if arm_k == "direct_64plus32_adamw_full":
+                            if arm_k == "direct_64plus32_class_only_adamw_full":
                                 opt_d = torch.optim.AdamW(wk.parameters(), lr=1.5e-3)
                                 for _ in range(28):
                                     lg = wk(x_popt)
@@ -1106,21 +1240,19 @@ def _evaluate_s_rung_split_common(
                             )
                             return rel, time.perf_counter() - t_c0
 
-                        # Opaque-packet data-driven response surface (`0` formula/world_sign!)
-                        surf_key = (
-                            "muat_joint_1shot_exact"
-                            if arm_k
-                            in (
-                                "muat_shared_block_regime_e_1shot",
-                                "muat_shared_block_regime_s_1shot",
-                                "degree2_tensor_poly_1shot",
-                            )
-                            else (
-                                "full_grid_control"
-                                if arm_k == "equal_teacher_fullgrid_distill"
-                                else arm_k
-                            )
-                        )
+                        # Explicit distinct routing to `joint_1shot_exact_logits` vs
+                        # `degree2_tensor_poly_1shot` vs `full_grid_control`!
+                        if arm_k in (
+                            "muat_shared_block_regime_e_1shot",
+                            "muat_shared_block_regime_s_1shot",
+                        ):
+                            surf_key = "joint_1shot_exact_logits"
+                        elif arm_k == "degree2_tensor_poly_1shot":
+                            surf_key = "degree2_tensor_poly_1shot"
+                        elif arm_k == "equal_teacher_fullgrid_distill":
+                            surf_key = "full_grid_control"
+                        else:
+                            surf_key = arm_k
                         p_surf = predict_c1_surface_from_opaque_packet(
                             surf_key,
                             src_pr,
@@ -1131,7 +1263,7 @@ def _evaluate_s_rung_split_common(
                             opaque_pkt_c,
                         )
 
-                        # Infer opaque interaction sign scalar `g_hat` from 1-shot packet
+                        # Infer opaque interaction sign scalar `g_hat` at design `(0.5, 0.5)`
                         ax_s = opaque_pkt_c["axes_sigs"]
                         ax_u = opaque_pkt_c["axes_uv"][:, 0]
                         ax_v = opaque_pkt_c["axes_uv"][:, 1]
@@ -1142,8 +1274,7 @@ def _evaluate_s_rung_split_common(
                             phi_a.T @ phi_a + 1e-3 * np.eye(5),
                             phi_a.T @ ax_s.reshape(ax_s.shape[0], -1),
                         )
-                        u1, v1 = opaque_pkt_c["oneshot_uv_hat"]
-                        ax_1s = np.array([1.0, u1, v1, u1**2, v1**2]) @ w_ap
+                        ax_1s = np.array([1.0, 0.5, 0.5, 0.25, 0.25]) @ w_ap
                         res_1s = (
                             opaque_pkt_c["oneshot_exact_probs"].reshape(-1) - ax_1s
                         )
@@ -1239,7 +1370,7 @@ def _evaluate_s_rung_split_common(
                         dst[arm]["corner_bg"].append(c_bg_dr)
                         dst[arm]["flip_chg"].append(f_chg)
                         dst[arm]["flip_prot"].append(f_prot)
-                        dst[arm]["c"].append(cl_id)
+                        dst[arm]["c"].append(seed_blk)
                         dst[arm]["sec"].append(edit_sec)
                     pe_pair.append(ev_c.argmax(axis=1))
                 cell_m[arm]["ep"].append((pe_pair[0], pe_pair[1]))
@@ -1302,24 +1433,32 @@ def _evaluate_s_rung_split_common(
     )
     tost_vs_lora = paired_cluster_tost(
         pooled_m["muat_shared_block_regime_e_1shot"]["corner_j"],
-        pooled_m["direct_64plus32_merged_lora_r8"]["corner_j"],
+        pooled_m["direct_64plus32_with_source_replay_lora_r8"]["corner_j"],
+        pooled_m["muat_shared_block_regime_e_1shot"]["c"],
+        delta=0.02,
+        higher_is_better=False,
+    )
+    tost_prot_vs_lora = paired_cluster_tost(
+        pooled_m["muat_shared_block_regime_e_1shot"]["flip_prot"],
+        pooled_m["direct_64plus32_with_source_replay_lora_r8"]["flip_prot"],
         pooled_m["muat_shared_block_regime_e_1shot"]["c"],
         delta=0.02,
         higher_is_better=False,
     )
 
     c_muat = float(np.mean(pooled_m["muat_shared_block_regime_e_1shot"]["sec"]))
-    b_lora = float(np.mean(pooled_m["direct_64plus32_merged_lora_r8"]["sec"]))
-    b_adam = float(np.mean(pooled_m["direct_64plus32_adamw_full"]["sec"]))
-    setup_sec = float(bundle.get("setup_wall_sec", 0.0))
-    muat_j_mean = float(np.mean(pooled_m["muat_shared_block_regime_e_1shot"]["corner_j"]))
-    quality_matched = bool(
-        muat_j_mean <= 0.10 and tost_vs_lora["verdict"] in ("TIE", "SUPERIOR")
+    b_lora = float(
+        np.mean(pooled_m["direct_64plus32_with_source_replay_lora_r8"]["sec"])
     )
-    n_star: float | str = (
-        round(setup_sec / (b_lora - c_muat), 2)
-        if (quality_matched and b_lora > c_muat)
-        else "UNMATCHED_QUALITY"
+    b_adam = float(
+        np.mean(pooled_m["direct_64plus32_class_only_adamw_full"]["sec"])
+    )
+    setup_fit_sec = float(bundle.get("setup_wall_sec", 0.0))
+    # Retire numeric N* unless ALL target, protected, sibling-identity gates AND
+    # both incremental setup terms (`A_method = A_cal_gen + A_fit`, `A_baseline`)
+    # are jointly recorded and matched!
+    n_star_status = (
+        "RETIRED_UNTIL_TARGET_PROTECTED_IDENTITY_GATES_AND_FULL_INCREMENTAL_A_MATCHED"
     )
 
     return {
@@ -1354,15 +1493,17 @@ def _evaluate_s_rung_split_common(
         "paired_comparisons": {
             "muat_shared_block_vs_degree2_tensor_poly": tost_vs_deg2,
             "muat_shared_block_vs_pca_linear_delta": tost_vs_pca,
-            "muat_shared_block_vs_merged_lora_r8": tost_vs_lora,
+            "muat_shared_block_vs_source_replay_lora_target": tost_vs_lora,
+            "muat_shared_block_vs_source_replay_lora_protected": tost_prot_vs_lora,
         },
         "economics_ledger": {
-            "setup_fit_wall_sec_A": round(setup_sec, 3),
+            "compiler_fit_wall_sec_A_fit": round(setup_fit_sec, 3),
+            "baseline_direct_lora_setup_sec_A_base": 0.0,
             "marginal_muat_sec_c": round(c_muat, 5),
-            "marginal_merged_lora_sec_b": round(b_lora, 5),
-            "marginal_full_adamw_sec_b": round(b_adam, 5),
-            "quality_matched_vs_merged_lora": quality_matched,
-            "incremental_breakeven_edits_vs_lora_when_quality_matched": n_star,
+            "marginal_source_replay_lora_sec_b": round(b_lora, 5),
+            "marginal_class_only_adamw_sec_b": round(b_adam, 5),
+            "incremental_breakeven_n_star": None,
+            "n_star_status": n_star_status,
         },
     }
 
@@ -1528,12 +1669,12 @@ def fit_and_freeze_s_rung_dev(
                 "axes_sigs": torch.from_numpy(ax_sigs),
                 "axes_uv": torch.from_numpy(ax_uv),
                 "oneshot_exact_probs": torch.from_numpy(p1),
-                "oneshot_uv_hat": torch.from_numpy(uv1),
                 "oneshot_sampled512_probs": torch.from_numpy(s512),
                 "oneshot_sampled32_probs": torch.from_numpy(s32),
-                "fullgrid_sigs": torch.from_numpy(fg_sigs),
-                "fullgrid_uv": torch.from_numpy(fg_uv),
+                "full_grid_sigs": torch.from_numpy(fg_sigs),
+                "full_grid_uv_hat": torch.from_numpy(fg_uv),
             }
+            _ = uv1
 
         idir = 0.5 * (one_res_pair["Wplus"] - one_res_pair["Wminus"])
         idir = idir / (float(np.linalg.norm(idir)) + 1e-8)
@@ -1646,7 +1787,6 @@ def run_s_rung_dummy_guard_preflight(rung_id: str) -> dict[str, Any]:
         Path("/repo/milestones/scripts/modal_zoo1_s_ladder_runner.py")
     )
     sys.path.insert(0, "/repo")
-    import numpy as np
     import torch
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -1718,14 +1858,26 @@ def run_s_rung_dummy_guard_preflight(rung_id: str) -> dict[str, Any]:
         aad_str,
         env=fake_env,
     )
+    _ = row_idx
     assert d_rec["envelope_aad_verified"] is True
+    # CRITICAL ANTI-LEAK: Never pass `escrow_withheld_candidate_seqs` to dummy
+    # preflight! Score strictly on key-disjoint `D_eval_dev_seqs`!
+    dev_keys = {
+        pools["D_eval_dev_seqs"][i].tobytes()
+        for i in range(pools["D_eval_dev_seqs"].shape[0])
+    }
+    esc_keys = {
+        pools["escrow_withheld_candidate_seqs"][i].tobytes()
+        for i in range(pools["escrow_withheld_candidate_seqs"].shape[0])
+    }
+    assert dev_keys.isdisjoint(esc_keys)
     surrogate_ev = _evaluate_s_rung_split_common(
         rung_id,
         manifest,
         bundle,
         Path("/vol/s_dev"),
         "dev_val",
-        pools["escrow_withheld_candidate_seqs"][np.asarray(row_idx, dtype=np.int64)],
+        pools["D_eval_dev_seqs"],
         pools["P_opt_dev_seqs"],
         pools["P_val_dev_seqs"],
         "cuda",

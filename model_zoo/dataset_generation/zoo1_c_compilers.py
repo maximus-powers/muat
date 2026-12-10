@@ -287,27 +287,36 @@ def fit_c1_data_driven_coord_encoder(
     axes_sigs: np.ndarray,
     axes_uv: np.ndarray,
     ridge: float = 0.5,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Fit data-driven linear probe encoder `S(theta) -> (u_hat, v_hat)` on axes models.
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Fit data-driven affine probe encoder `S(theta) -> uv_mean + (x - x_mean) W`.
 
-    Uses ZERO hardcoded `q_mod` masks or `0.12 + 0.76*u` generator constants!
+    Explicitly stores `uv_mean` target intercept so `x == x_mean` maps to `uv_mean`
+    (e.g. `(0.25, 0.25)` on boundary axes) rather than `(0, 0)`!
     """
     x_flat = axes_sigs.reshape(axes_sigs.shape[0], -1).astype(np.float64)
+    y_mat = axes_uv.astype(np.float64)
     x_mean = x_flat.mean(axis=0, keepdims=True)
+    uv_mean = y_mat.mean(axis=0, keepdims=True)
     xc = x_flat - x_mean
+    yc = y_mat - uv_mean
     w_enc = np.linalg.solve(
-        xc.T @ xc + ridge * np.eye(xc.shape[1]), xc.T @ axes_uv.astype(np.float64)
+        xc.T @ xc + ridge * np.eye(xc.shape[1]), xc.T @ yc
     )
-    return x_mean.astype(np.float32), w_enc.astype(np.float32)
+    return (
+        x_mean.astype(np.float32),
+        uv_mean.astype(np.float32),
+        w_enc.astype(np.float32),
+    )
 
 
 def infer_c1_coords_data_driven(
     penc_probs: np.ndarray,
     sig_mean: np.ndarray,
+    uv_mean: np.ndarray,
     w_enc: np.ndarray,
 ) -> tuple[float, float]:
-    """Infer `(u_hat, v_hat)` from observed `(192, 8)` `P_enc` signature."""
-    uv = ((penc_probs.reshape(1, -1) - sig_mean) @ w_enc)[0]
+    """Infer `(u_hat, v_hat)` via `uv_mean + (S(theta) - sig_mean) W`."""
+    uv = (uv_mean + (penc_probs.reshape(1, -1) - sig_mean) @ w_enc)[0]
     return float(np.clip(uv[0], 0.0, 1.0)), float(np.clip(uv[1], 0.0, 1.0))
 
 
@@ -407,14 +416,14 @@ def predict_c1_surface_from_opaque_packet(
         l_t = np.array([1.0, u_tgt, v_tgt, u_tgt**2, v_tgt**2]) @ w_l
         return _apply_log_shift(src_penc_probs, l_s, l_t)
 
+    oneshot_design_uv = np.array([0.5, 0.5], dtype=np.float32)
+
     if arm_name == "pca_linear_delta":
-        # Linear plane `[1, u, v]` on axes + 1-shot exact `(0.5, 0.5)` observation
+        # Linear plane `[1, u, v]` on axes + 1-shot `(0.5, 0.5)` design point
         sigs_1s = np.concatenate(
             [axes_sigs, opaque_packet["oneshot_exact_probs"][None, :, :]], axis=0
         )
-        uv_1s = np.concatenate(
-            [axes_uv, opaque_packet["oneshot_uv_hat"][None, :]], axis=0
-        )
+        uv_1s = np.concatenate([axes_uv, oneshot_design_uv[None, :]], axis=0)
         phi_lin = np.stack(
             [np.ones(uv_1s.shape[0]), uv_1s[:, 0], uv_1s[:, 1]], axis=1
         )
@@ -448,8 +457,8 @@ def predict_c1_surface_from_opaque_packet(
                 "joint_1shot_sampled32": "oneshot_sampled32_probs",
             }
             one_obs = opaque_packet[key_map[arm_name]]
-            # Weight the single informative interior observation equally against the
-            # axes design so ridge regularization does not wash out the 1-shot point
+            # Supply documented constant design point `(0.5, 0.5)` to all 1-shot arms
+            # so sampled arms have `0.0` exact dependence on undisclosed exact logits!
             rep_k = 6
             sigs_use = np.concatenate(
                 [axes_sigs, np.repeat(one_obs[None, :, :], rep_k, axis=0)], axis=0
@@ -457,7 +466,7 @@ def predict_c1_surface_from_opaque_packet(
             uv_use = np.concatenate(
                 [
                     axes_uv,
-                    np.repeat(opaque_packet["oneshot_uv_hat"][None, :], rep_k, axis=0),
+                    np.repeat(oneshot_design_uv[None, :], rep_k, axis=0),
                 ],
                 axis=0,
             )
@@ -1138,15 +1147,14 @@ def extract_c4_arm_sketch_bytes(
             "total_forward_calls": m_queries,
         }
 
-    if arm_name == "blackbox_io_equal_call_matched":
-        # Exact same total_forward_calls = m_queries + 128 spent purely on clean I/O!
-        # Pure black-box arm: all features go into `clean_summary_fp16`, `0` internal!
+    if arm_name == "blackbox_io_weak_slice_control":
+        # Retained weak-compressor control (`clean_slice` only -> 22/70/326/1030 B)
         x_ext = x_extra_clean if x_extra_clean is not None else x_desc
         pad_rep = (128 + x_ext.shape[0] - 1) // x_ext.shape[0]
         x_128 = x_ext.repeat((pad_rep, 1))[:128]
         with torch.no_grad():
             p_ext = F.softmax(model(x_128), dim=-1).detach().cpu().numpy()
-        bb_clean = np.concatenate(
+        bb_weak = np.concatenate(
             [
                 clean_mean,
                 clean_std,
@@ -1157,7 +1165,48 @@ def extract_c4_arm_sketch_bytes(
             ]
         ).astype(np.float16)
         payload = serialize_c4_sketch_with_exact_byte_cap(
-            bb_clean, np.zeros(0, dtype=np.float16), 6, byte_cap
+            bb_weak, np.zeros(0, dtype=np.float16), 7, byte_cap
+        )
+        return payload, {
+            "clean_probe_calls": m_queries + 128,
+            "descriptor_calls": 0,
+            "knockout_calls": 0,
+            "total_forward_calls": m_queries + 128,
+        }
+
+    if arm_name == "blackbox_io_equal_call_matched":
+        # FULL byte cap (`64/256/1024/4096 B`) + FULL receiver capacity incl. prompt
+        # interactions! Pools `clean_probs` (`m_queries`) and `p_ext` (`128` extra
+        # clean queries) BEFORE truncation, and fills the second slice with extra-query
+        # statistics + individual extra-query responses (`0` internal access!).
+        x_ext = x_extra_clean if x_extra_clean is not None else x_desc
+        pad_rep = (128 + x_ext.shape[0] - 1) // x_ext.shape[0]
+        x_128 = x_ext.repeat((pad_rep, 1))[:128]
+        with torch.no_grad():
+            p_ext = F.softmax(model(x_128), dim=-1).detach().cpu().numpy()
+        all_clean = np.concatenate([clean_probs, p_ext], axis=0)
+        pooled_mean = all_clean.mean(axis=0)
+        pooled_std = all_clean.std(axis=0)
+        bb_c_slice = np.concatenate(
+            [pooled_mean, pooled_std, clean_probs[: min(62, m_queries)].reshape(-1)]
+        ).astype(np.float16)
+        ext_mean = p_ext.mean(axis=0)
+        ext_std = p_ext.std(axis=0)
+        ext_diff = ext_mean - clean_mean
+        ext_q = np.quantile(p_ext, [0.25, 0.50, 0.75], axis=0).reshape(-1)
+        bb_ext_slice = np.concatenate(
+            [
+                ext_mean,
+                ext_std,
+                ext_diff[:5],
+                ext_diff[5:],
+                ext_q,
+                p_ext.reshape(-1),
+                all_clean[:64].reshape(-1),
+            ]
+        ).astype(np.float16)
+        payload = serialize_c4_sketch_with_exact_byte_cap(
+            bb_c_slice, bb_ext_slice, 6, byte_cap
         )
         return payload, {
             "clean_probe_calls": m_queries + 128,
@@ -1462,10 +1511,21 @@ class PromptConditionedC4Predictor:
         eval_seqs: np.ndarray,
         per_prompt_targets: list[np.ndarray],
     ) -> None:
-        # Subsample 32 prompts per calibration subject for fast exact ridge solve
-        sub_seqs = eval_seqs[:32]
+        # Hash-ordered representative prompt subset (`min(96, N)`) defeating `first32`
+        # storage-order slice bias while keeping `(sub_seqs, yt[sel_idx])` aligned!
+        n_tot = int(eval_seqs.shape[0])
+        take = min(96, n_tot)
+        arr = np.ascontiguousarray(eval_seqs)
+        keys = [
+            hashlib.sha256(b"c4_pred_fit_v2:" + arr[i].tobytes()).digest()[:8]
+            for i in range(n_tot)
+        ]
+        sel_idx = np.asarray(
+            sorted(range(n_tot), key=lambda i: keys[i])[:take], dtype=np.int64
+        )
+        sub_seqs = arr[sel_idx]
         xs = [self._joint_features(sv, sub_seqs) for sv in sketch_vecs]
-        ys = [yt[:32] for yt in per_prompt_targets]
+        ys = [yt[sel_idx] for yt in per_prompt_targets]
         x_all = np.concatenate(xs, axis=0)
         y_all = np.concatenate(ys, axis=0)
         xtx = x_all.T @ x_all + self.ridge * np.eye(x_all.shape[1], dtype=np.float32)
@@ -1561,6 +1621,84 @@ def run_c4_cold_active_toggle_audit(
                 "max_pred_shift": round(max_shift, 6),
             }
     return report
+
+
+def run_c4_extra_clean_query_toggle_audit(
+    twin_a: C4MechanisticTwinMLP,
+    twin_b: C4MechanisticTwinMLP,
+    x_probe: torch.Tensor,
+    x_desc: torch.Tensor,
+    x_ext_a: torch.Tensor,
+    x_ext_b: torch.Tensor,
+    eval_seqs: np.ndarray,
+) -> dict[str, dict[str, Any]]:
+    """Verify full-cap `blackbox_io_equal_call_matched` uses ALL bytes & extra queries!
+
+    Swaps `x_extra_clean` between `x_ext_a` and `x_ext_b` while keeping `x_probe`
+    100% fixed, asserting at ALL 4 byte caps (`64, 256, 1024, 4096 B`) that
+    `len(payload) == bcap`, receiver coordinates change, AND predictor outputs change!
+    """
+    x_ev = torch.from_numpy(eval_seqs).long().to(x_probe.device)
+    torch.manual_seed(773)
+    d0 = C4MechanisticTwinMLP().to(x_probe.device).eval()
+    torch.manual_seed(774)
+    d1 = C4MechanisticTwinMLP().to(x_probe.device).eval()
+    cal_models = [twin_a, twin_b, d0, d1]
+    cal_targets = [
+        evaluate_c4_unseen_perturbation_suite(cm, x_desc, x_ev)[
+            "per_prompt_unseen_24d"
+        ]
+        for cm in cal_models
+    ]
+    out: dict[str, dict[str, Any]] = {}
+    for bcap in (64, 256, 1024, 4096):
+        cal_vecs = []
+        for cm in cal_models:
+            pc, _ = extract_c4_arm_sketch_bytes(
+                "blackbox_io_equal_call_matched",
+                cm,
+                x_probe,
+                x_desc,
+                bcap,
+                x_extra_clean=x_ext_a,
+            )
+            assert len(pc) == bcap, f"Expected full {bcap}B packet, got {len(pc)}B!"
+            cal_vecs.append(deserialize_c4_sketch_bytes(pc, bcap))
+        pred = PromptConditionedC4Predictor(byte_cap=bcap, ridge=0.25)
+        pred.fit(cal_vecs, eval_seqs, cal_targets)
+
+        p_a, _ = extract_c4_arm_sketch_bytes(
+            "blackbox_io_equal_call_matched",
+            d0,
+            x_probe,
+            x_desc,
+            bcap,
+            x_extra_clean=x_ext_a,
+        )
+        p_b, _ = extract_c4_arm_sketch_bytes(
+            "blackbox_io_equal_call_matched",
+            d0,
+            x_probe,
+            x_desc,
+            bcap,
+            x_extra_clean=x_ext_b,
+        )
+        v_a = deserialize_c4_sketch_bytes(p_a, bcap)
+        v_b = deserialize_c4_sketch_bytes(p_b, bcap)
+        changed_recv = int(np.sum(np.abs(v_a - v_b) > 1e-6))
+        y_a = pred.predict_per_prompt(v_a, eval_seqs)
+        y_b = pred.predict_per_prompt(v_b, eval_seqs)
+        changed_out = int(np.sum(np.max(np.abs(y_a - y_b), axis=0) > 1e-6))
+        assert len(p_a) == bcap and changed_recv > 0 and changed_out > 0, (
+            f"Equal-call BB extra-query toggle failed at {bcap}B: "
+            f"bytes={len(p_a)}, changed_recv={changed_recv}, changed_out={changed_out}"
+        )
+        out[str(bcap)] = {
+            "packet_bytes": len(p_a),
+            "changed_receiver_coords": changed_recv,
+            "changed_output_coords_of_24": changed_out,
+        }
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -1771,3 +1909,74 @@ def run_c5_direct_utility_merged_lora(
                 mod.weight.add_(dw)
     reloaded, _ = verify_standalone_native_save_reload(out_m, arch_id, x_popt_64[:16])
     return reloaded
+
+
+class CalibratedNeuralPairwiseJudgeB(nn.Module):
+    """Blinded non-antisymmetric MLP pairwise judge for empirical swap/length audit!
+
+    Unlike the analytic preference difference (which is antisymmetric by algebra),
+    this neural MLP maps `(context_features, p_cand_A, p_cand_B)` directly to a scalar
+    preference score WITHOUT architectural antisymmetry, so `|J_B(A, B) + J_B(B, A)|`
+    and filler-length sensitivity are genuine empirical measurements!
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(12 + 8 + 8, 64),
+            nn.SiLU(),
+            nn.Linear(64, 32),
+            nn.SiLU(),
+            nn.Linear(32, 1),
+        )
+
+    @staticmethod
+    def _encode_inputs(
+        seqs: np.ndarray,
+        p_a: np.ndarray,
+        p_b: np.ndarray,
+        device: torch.device | str,
+    ) -> torch.Tensor:
+        s_norm = (seqs.astype(np.float32) - 11.5) / 11.5
+        feat = np.concatenate(
+            [s_norm, p_a.astype(np.float32), p_b.astype(np.float32)], axis=1
+        )
+        return torch.from_numpy(feat).to(device)
+
+    def score_pair(
+        self,
+        p_a: np.ndarray,
+        p_b: np.ndarray,
+        seqs: np.ndarray,
+        device: torch.device | str = "cpu",
+    ) -> float:
+        self.eval()
+        with torch.no_grad():
+            x = self._encode_inputs(seqs, p_a, p_b, device)
+            return float(self.net(x).squeeze(-1).mean().item())
+
+
+def score_c5_length_biased_negative_control_judge(
+    p_a: np.ndarray,
+    p_b: np.ndarray,
+    seqs: np.ndarray,
+) -> dict[str, float]:
+    """Deliberately length/filler-confounded judge control that MUST fail bias audit!"""
+    from model_zoo.dataset_generation.zoo1_c_tasks import (
+        score_c5_pairwise_preference_judge,
+    )
+
+    base = score_c5_pairwise_preference_judge(p_a, p_b, seqs)
+    # Inject explicit +0.18 verbose/filler bias on lmode==1 (`seqs[:, 3] == 1`)!
+    l1 = seqs[:, 3] == 1
+    l0 = seqs[:, 3] == 0
+    s_l0 = score_c5_pairwise_preference_judge(p_a[l0], p_b[l0], seqs[l0])
+    s_l1 = (
+        score_c5_pairwise_preference_judge(p_a[l1], p_b[l1], seqs[l1])
+        + 0.18
+        + 0.20 * float((p_a[l1, 5] - p_b[l1, 5]).mean())
+    )
+    return {
+        "overall_pref": round(float(base), 6),
+        "length_filler_sensitivity": round(float(abs(s_l1 - s_l0)), 6),
+    }

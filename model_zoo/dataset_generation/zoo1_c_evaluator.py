@@ -19,6 +19,7 @@ Implements the preregistered inference, anti-cheat, and economic-ledger primitiv
 """
 from __future__ import annotations
 
+import hashlib
 import io
 from typing import Any
 
@@ -59,6 +60,8 @@ def cluster_bootstrap_ci(
         "episode_mean": round(float(vals.mean()), 6),
         "lcb_95": round(float(np.percentile(boot_means, 2.5)), 6),
         "ucb_95": round(float(np.percentile(boot_means, 97.5)), 6),
+        "lcb_95_one_sided": round(float(np.percentile(boot_means, 5.0)), 6),
+        "ucb_95_one_sided": round(float(np.percentile(boot_means, 95.0)), 6),
         "n_episodes": int(vals.shape[0]),
         "n_clusters": int(n_cl),
     }
@@ -334,3 +337,100 @@ def js_divergence_np(p: np.ndarray, q: np.ndarray) -> np.ndarray:
     kl_pm = np.sum(p64 * (np.log(p64) - np.log(m)), axis=-1)
     kl_qm = np.sum(q64 * (np.log(q64) - np.log(m)), axis=-1)
     return 0.5 * (kl_pm + kl_qm)
+
+
+def excess_brier_sq_dist_np(pred_q: np.ndarray, target_p: np.ndarray) -> np.ndarray:
+    """Row-wise excess Brier / squared distribution error `sum_{c=1..C} (q_c - p_c)^2`."""
+    q64 = np.asarray(pred_q, dtype=np.float64)
+    p64 = np.asarray(target_p, dtype=np.float64)
+    return np.sum((q64 - p64) ** 2, axis=-1)
+
+
+def teacher_irreducible_brier_np(target_p: np.ndarray) -> np.ndarray:
+    """Row-wise irreducible teacher Brier term `1 - sum_{c=1..C} p_c^2`."""
+    p64 = np.asarray(target_p, dtype=np.float64)
+    return 1.0 - np.sum(p64**2, axis=-1)
+
+
+def expected_raw_multiclass_brier_np(
+    pred_q: np.ndarray,
+    target_p: np.ndarray,
+) -> np.ndarray:
+    """Expected multiclass Brier `sum_c (q_c - p_c)^2 + (1 - sum_c p_c^2)`."""
+    return excess_brier_sq_dist_np(pred_q, target_p) + teacher_irreducible_brier_np(
+        target_p
+    )
+
+
+def brier_score_np(p: np.ndarray, q: np.ndarray) -> np.ndarray:
+    """Alias for excess Brier / squared distribution error `sum_c (p_c - q_c)^2`."""
+    return excess_brier_sq_dist_np(p, q)
+
+
+def deterministic_hash_subsample_seqs(
+    seqs: np.ndarray,
+    k: int,
+    domain_tag: str,
+) -> np.ndarray:
+    """Order-invariant SHA-256-keyed row subsample defeating storage-order bias!
+
+    Because `D_eval_dev_ids` and `c12_audit_row_ids` are stored in ascending integer
+    order (`x[0] == 0` first!), taking `[:256]` or `[:1024]` directly would starve
+    first-token values `1..7`. Ranking rows by `SHA-256(domain_tag || row_bytes)` is
+    100% deterministic, permutation-invariant, and covers all token values uniformly.
+    """
+    arr = np.ascontiguousarray(seqs)
+    n = int(arr.shape[0])
+    take = min(int(k), n)
+    keys = [
+        hashlib.sha256(
+            domain_tag.encode("ascii") + b":" + arr[i].tobytes()
+        ).digest()[:8]
+        for i in range(n)
+    ]
+    order = sorted(range(n), key=lambda i: keys[i])
+    return arr[np.asarray(order[:take], dtype=np.int64)]
+
+
+def select_stratified_p_opt_subsets(p_opt_ids: np.ndarray) -> dict[str, np.ndarray]:
+    """Build balanced interleaved subsets from `[128 joint, 128 u, 128 v, 64 sib, 64 bg]`.
+
+    Defeats the `p_opt_ids[:192]` storage-order shortcut (which previously gave
+    `128 joint + 64 u + 0 v + 0 sib + 0 bg`!):
+    - `p_opt_192_stratified`: exact `48 joint + 48 u + 48 v + 24 sib + 24 bg = 192`,
+      deterministically hash-shuffled.
+    - `p_opt_512_interleaved`: 64 balanced 8-tuples `(2 joint, 2 u, 2 v, 1 sib, 1 bg)`
+      so `[:64]`, `[:192]`, and `[:512]` all preserve exact `25/25/25/12.5/12.5%`
+      stratum proportions and full `{0..7}` token coverage!
+    """
+    assert p_opt_ids.shape == (512,)
+    j_s = p_opt_ids[0:128]
+    u_s = p_opt_ids[128:256]
+    v_s = p_opt_ids[256:384]
+    s_s = p_opt_ids[384:448]
+    b_s = p_opt_ids[448:512]
+
+    blocks: list[np.ndarray] = []
+    for bi in range(64):
+        blocks.append(
+            np.array(
+                [
+                    j_s[2 * bi],
+                    u_s[2 * bi],
+                    v_s[2 * bi],
+                    s_s[bi],
+                    j_s[2 * bi + 1],
+                    u_s[2 * bi + 1],
+                    v_s[2 * bi + 1],
+                    b_s[bi],
+                ],
+                dtype=np.int64,
+            )
+        )
+    interleaved_512 = np.concatenate(blocks, axis=0)
+    assert interleaved_512.shape == (512,)
+    strat_192 = interleaved_512[:192].copy()
+    return {
+        "p_opt_192_stratified_ids": strat_192,
+        "p_opt_512_interleaved_ids": interleaved_512,
+    }

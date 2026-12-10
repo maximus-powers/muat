@@ -19,9 +19,13 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import io
 import json
+import math
+import pickle
 import subprocess
 import time
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -74,21 +78,44 @@ c_dev_vol = modal.Volume.from_name("muat-zoo1-c-dev", create_if_missing=True)
 
 
 def query_provider_c_suite_spend_usd() -> float:
-    """Read cumulative `*c-suite*` spend from Modal provider billing CLI."""
+    """Fail-closed Modal provider billing query using lowercase `description`/`cost`."""
     proc = subprocess.run(
-        ["modal", "billing", "report", "--for", "this week", "--json"],
+        [
+            "modal",
+            "billing",
+            "report",
+            "--for",
+            "this week",
+            "--resolution",
+            "h",
+            "--json",
+        ],
         capture_output=True,
         text=True,
         check=False,
     )
     if proc.returncode != 0 or not proc.stdout.strip():
-        return 0.0
+        raise RuntimeError(
+            f"Modal billing CLI unavailable (rc={proc.returncode}): {proc.stderr}"
+        )
     rows = json.loads(proc.stdout)
+    if not isinstance(rows, list) or not rows:
+        raise RuntimeError("Malformed/empty Modal billing JSON payload!")
     tot = 0.0
     for r in rows:
-        desc = str(r.get("Description", "") or r.get("App Name", "")).lower()
-        if "c-suite" in desc or "c_suite" in desc:
-            tot += float(r.get("Cost", 0.0))
+        if (
+            not isinstance(r, dict)
+            or "description" not in r
+            or "cost" not in r
+            or "object_id" not in r
+        ):
+            raise RuntimeError(f"Malformed Modal billing row: {r!r}")
+        cost_val = float(r["cost"])
+        if not math.isfinite(cost_val) or cost_val < 0.0:
+            raise RuntimeError(f"Invalid cost value in billing row: {r!r}")
+        desc = str(r["description"]).lower()
+        if "c-suite" in desc or "c_suite" in desc or "c-cohort" in desc:
+            tot += cost_val
     return round(tot, 6)
 
 
@@ -144,12 +171,19 @@ def run_preflight_lint_and_contract_audit() -> dict[str, Any]:
         encode_c3_matrix_unified_probes,
         evaluate_c4_unseen_perturbation_suite,
         extract_c4_arm_sketch_bytes,
+        fit_c1_data_driven_coord_encoder,
+        infer_c1_coords_data_driven,
         invert_c3_2probe_analytic_control,
+        predict_c1_surface_from_opaque_packet,
         run_c4_cold_active_toggle_audit,
+        run_c4_extra_clean_query_toggle_audit,
+        score_c5_length_biased_negative_control_judge,
     )
     from model_zoo.dataset_generation.zoo1_c_evaluator import (
         classify_strict_margin_interval,
+        deterministic_hash_subsample_seqs,
         evaluate_error_at_fixed_coverage,
+        select_stratified_p_opt_subsets,
     )
     from model_zoo.dataset_generation.zoo1_c_tasks import (
         apply_exact_gauge_blinding,
@@ -204,6 +238,98 @@ def run_preflight_lint_and_contract_audit() -> dict[str, Any]:
             p_minus = c1_target_probs(sample_seqs, u, v, -1.0, sib)
             max_bnd_diff = max(max_bnd_diff, float(np.max(np.abs(p_plus - p_minus))))
     assert max_bnd_diff == 0.0
+
+    # Cold affine `(0.25, 0.25)` intercept & no-op + undisclosed-logit invariance!
+    toy_ax_uv = np.array(
+        [
+            [0.0, 0.0],
+            [0.0, 0.25],
+            [0.0, 0.5],
+            [0.0, 0.75],
+            [0.0, 1.0],
+            [0.25, 0.0],
+            [0.5, 0.0],
+            [0.75, 0.0],
+            [1.0, 0.0],
+        ],
+        dtype=np.float32,
+    )
+    # Note: mean of `[[0,0], [0,.5], [0,1], [.5,0], [1,0], [0,0]]` is `(0.25, 0.25)`!
+    toy_uv6 = np.array(
+        [[0.0, 0.0], [0.0, 0.5], [0.0, 1.0], [0.5, 0.0], [1.0, 0.0], [0.0, 0.0]],
+        dtype=np.float32,
+    )
+    assert np.allclose(toy_uv6.mean(axis=0), [0.25, 0.25])
+    rng_toy = np.random.default_rng(1234)
+    b0 = rng_toy.uniform(0.05, 0.20, size=(1, 192, 8)).astype(np.float32)
+    du_t = rng_toy.normal(0.0, 0.02, size=(1, 192, 8)).astype(np.float32)
+    dv_t = rng_toy.normal(0.0, 0.02, size=(1, 192, 8)).astype(np.float32)
+    toy_sigs = np.clip(
+        b0 + toy_uv6[:, 0:1, None] * du_t + toy_uv6[:, 1:2, None] * dv_t, 1e-3, 1.0
+    )
+    sm_t, uvm_t, we_t = fit_c1_data_driven_coord_encoder(
+        toy_sigs, toy_uv6, ridge=1e-6
+    )
+    uh_mean, vh_mean = infer_c1_coords_data_driven(
+        toy_sigs.mean(axis=0), sm_t, uvm_t, we_t
+    )
+    assert abs(uh_mean - 0.25) < 1e-4 and abs(vh_mean - 0.25) < 1e-4
+
+    pkt_a = {
+        "axes_sigs": np.clip(
+            b0 + toy_ax_uv[:, 0:1, None] * du_t + toy_ax_uv[:, 1:2, None] * dv_t,
+            1e-3,
+            1.0,
+        ),
+        "axes_uv": toy_ax_uv,
+        "oneshot_exact_probs": np.full((192, 8), 0.125, dtype=np.float32),
+        "oneshot_sampled512_probs": np.full((192, 8), 0.125, dtype=np.float32),
+        "oneshot_sampled32_probs": np.full((192, 8), 0.125, dtype=np.float32),
+        "full_grid_sigs": np.full((2, 192, 8), 0.125, dtype=np.float32),
+        "full_grid_uv_hat": np.array([[0.5, 0.5], [0.25, 0.5]], dtype=np.float32),
+    }
+    pkt_b = {
+        **pkt_a,
+        "oneshot_exact_probs": np.tile(
+            np.array([0.86, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02], dtype=np.float32),
+            (192, 1),
+        ),
+    }
+    src_norm = pkt_a["axes_sigs"][1] / pkt_a["axes_sigs"][1].sum(axis=-1, keepdims=True)
+    noop_out = predict_c1_surface_from_opaque_packet(
+        "joint_1shot_exact_logits", src_norm, 0.0, 0.25, 0.0, 0.25, pkt_a
+    )
+    assert float(np.max(np.abs(noop_out - src_norm))) < 1e-5
+    s512_a = predict_c1_surface_from_opaque_packet(
+        "joint_1shot_sampled512", src_norm, 0.0, 0.25, 1.0, 1.0, pkt_a
+    )
+    s512_b = predict_c1_surface_from_opaque_packet(
+        "joint_1shot_sampled512", src_norm, 0.0, 0.25, 1.0, 1.0, pkt_b
+    )
+    s32_a = predict_c1_surface_from_opaque_packet(
+        "joint_1shot_sampled32", src_norm, 0.0, 0.25, 1.0, 1.0, pkt_a
+    )
+    s32_b = predict_c1_surface_from_opaque_packet(
+        "joint_1shot_sampled32", src_norm, 0.0, 0.25, 1.0, 1.0, pkt_b
+    )
+    assert float(np.max(np.abs(s512_a - s512_b))) == 0.0
+    assert float(np.max(np.abs(s32_a - s32_b))) == 0.0
+
+    # Stratified P_opt & hash-subsampled sorted-bank token coverage check!
+    popt_sub = select_stratified_p_opt_subsets(c12_pools["P_opt_ids"])
+    s192_seqs = c12_index_to_sequences(popt_sub["p_opt_192_stratified_ids"])
+    qm_192 = (s192_seqs[:, 0] + s192_seqs[:, 1]) & 3
+    sib_192 = (qm_192 == 3) & (s192_seqs[:, 2] < 2)
+    assert (
+        int((qm_192 == 0).sum()) == 48
+        and int((qm_192 == 1).sum()) == 48
+        and int((qm_192 == 2).sum()) == 48
+        and int(sib_192.sum()) == 24
+        and int(((qm_192 == 3) & (~sib_192)).sum()) == 24
+    )
+    sorted_dev_seqs = c12_index_to_sequences(c12_pools["D_eval_dev_ids"])
+    h256 = deterministic_hash_subsample_seqs(sorted_dev_seqs, 256, "c1_blind_dose_eval_v2")
+    assert set(np.unique(h256[:, 0]).tolist()) == {0, 1, 2, 3, 4, 5, 6, 7}
 
     p_wp = c1_target_probs(sample_seqs, 0.75, 0.75, 1.0, 0)
     p_wm = c1_target_probs(sample_seqs, 0.75, 0.75, -1.0, 0)
@@ -352,6 +478,16 @@ def run_preflight_lint_and_contract_audit() -> dict[str, Any]:
     active_toggle_audit = run_c4_cold_active_toggle_audit(
         m4b_0, m4b_1, x_c4[:64], x_c4[:32], sample_seqs[64:128]
     )
+    x_ext_alt = torch.from_numpy(sorted_dev_seqs[512:640]).long()
+    extra_query_bb_toggle = run_c4_extra_clean_query_toggle_audit(
+        m4b_0,
+        m4b_1,
+        x_c4[:64],
+        x_c4[:32],
+        x_c4[32:96],
+        x_ext_alt,
+        sample_seqs[64:128],
+    )
 
     byte_lengths: dict[str, int] = {}
     for bcap in (64, 256, 1024, 4096):
@@ -386,6 +522,10 @@ def run_preflight_lint_and_contract_audit() -> dict[str, Any]:
     assert abs(j_fwd) > 0.10  # Non-zero distinct-candidate preference!
     assert abs(j_fwd + j_rev) < 1e-12  # Exact pairwise A/B swap antisymmetry!
     assert c5_rub["length_filler_sensitivity"] <= 1e-6
+    biased_ctrl = score_c5_length_biased_negative_control_judge(
+        c5_p_a, c5_p_b, c5_pools["D_eval_dev_seqs"]
+    )
+    assert biased_ctrl["length_filler_sensitivity"] > 0.05
 
     code_digests = {
         rel: hashlib.sha256((Path("/repo") / rel).read_bytes()).hexdigest()
@@ -432,6 +572,13 @@ def run_preflight_lint_and_contract_audit() -> dict[str, Any]:
             "c4_muat_sketch_1024b_tie_orbit_gauge_max_diff": max_gauge_sketch_diff,
             "c4_cold_active_toggle_all_budgets_passed": True,
             "c4_cold_active_toggle_summary": active_toggle_audit,
+            "c4_equal_call_bb_extra_query_toggle_summary": extra_query_bb_toggle,
+            "c1_affine_intercept_0p25_and_noop_verified": True,
+            "c1_sampled_undisclosed_exact_logit_diff": 0.0,
+            "stratified_popt_192_and_hash256_all8_tokens_verified": True,
+            "c5_biased_length_control_caught_sensitivity": biased_ctrl[
+                "length_filler_sensitivity"
+            ],
             "c4_packed_sketch_bytes": byte_lengths,
             "c5_pairwise_ab_swap_sensitivity": float(abs(j_fwd + j_rev)),
             "c5_length_filler_sensitivity": c5_rub["length_filler_sensitivity"],
@@ -510,6 +657,7 @@ def train_c_dev_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
     base_cache: dict[tuple[str, int, int], torch.nn.Module] = {}
 
     results: list[dict[str, Any]] = []
+    regenerated_incomplete_writes: list[str] = []
     for spec in payload["subjects"]:
         assert spec["split"] in ("train_cal", "dev_val")
         sid = spec["subject_id"]
@@ -528,11 +676,25 @@ def train_c_dev_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
         )
 
         if out_path.exists() and not payload.get("force_retrain", False):
-            raw_old = out_path.read_bytes()
-            saved_blob = torch.load(out_path, map_location="cpu", weights_only=True)
+            try:
+                raw_old = out_path.read_bytes()
+                saved_blob = torch.load(
+                    io.BytesIO(raw_old), map_location="cpu", weights_only=True
+                )
+            except (
+                RuntimeError,
+                EOFError,
+                zipfile.BadZipFile,
+                pickle.UnpicklingError,
+            ):
+                regenerated_incomplete_writes.append(sid)
+                saved_blob = None
+                raw_old = b""
             if (
-                saved_blob.get("binding_digest") == exp_bind
-                and saved_blob.get("qualified") is True
+                isinstance(saved_blob, dict)
+                and "state_dict" in saved_blob
+                and saved_blob.get("binding_digest") == exp_bind
+                and isinstance(saved_blob.get("qualified"), bool)
                 and int(saved_blob.get("qc", {}).get("qc_rows", 0)) > 0
             ):
                 results.append(
@@ -542,7 +704,7 @@ def train_c_dev_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
                         "split": spec["split"],
                         "arch_id": spec["arch_id"],
                         "cached": True,
-                        "qualified": True,
+                        "qualified": bool(saved_blob["qualified"]),
                         "qc": saved_blob["qc"],
                         "sha256": hashlib.sha256(raw_old).hexdigest(),
                     }
@@ -831,6 +993,7 @@ def train_c_dev_subject_shard(payload: dict[str, Any]) -> dict[str, Any]:
         "n_subjects": len(results),
         "n_qualified": sum(1 for r in results if r["qualified"]),
         "n_salvaged_cached": sum(1 for r in results if r["cached"]),
+        "regenerated_incomplete_writes": regenerated_incomplete_writes,
         "elapsed_sec": round(time.perf_counter() - t0, 3),
         "records": results,
     }
@@ -860,12 +1023,14 @@ def fit_and_evaluate_c_suite_dev(
         AnalyticMatrixGlobalBasisDecoder,
         AnalyticMatrixPureUVDecoder,
         AnalyticMatrixSharedDiagSkipDecoder,
+        CalibratedNeuralPairwiseJudgeB,
         CanonicalKeyedSetEncoder,
         GlobalBasisHyperdecoder,
         KeyedKernelLinearRidgeBaseline,
         PerLayerFactorizedHyperdecoder,
         PromptConditionedC4Predictor,
         SharedBlockDiagSkipHyperdecoder,
+        apply_gauge_equivariant_native_head_edit,
         build_c3_analytic_splits,
         deserialize_c4_sketch_bytes,
         evaluate_c4_unseen_perturbation_suite,
@@ -874,6 +1039,9 @@ def fit_and_evaluate_c_suite_dev(
         flatten_state_params,
         functional_forward_flat_params,
         infer_c1_coords_data_driven,
+    )
+    from model_zoo.dataset_generation.zoo1_c_evaluator import (
+        select_stratified_p_opt_subsets,
     )
     from model_zoo.dataset_generation.zoo1_c_scorer import (
         make_c3_analytic_input_tensors,
@@ -887,6 +1055,7 @@ def fit_and_evaluate_c_suite_dev(
         count_unique_params,
         generate_c5_scenario_pools,
         generate_c12_row_pools,
+        score_c5_pairwise_preference_judge,
         sha256_canonical_json,
     )
 
@@ -941,16 +1110,21 @@ def fit_and_evaluate_c_suite_dev(
     axes_uv_all = np.array(
         [[r["spec"]["u"], r["spec"]["v"]] for r in bnd_all], dtype=np.float32
     )
-    coord_sig_mean, coord_w_enc = fit_c1_data_driven_coord_encoder(
+    coord_sig_mean, coord_uv_mean, coord_w_enc = fit_c1_data_driven_coord_encoder(
         axes_sigs_all, axes_uv_all
     )
 
     rng_samp = np.random.default_rng(20261241)
     world_packets: dict[str, dict[str, dict[str, torch.Tensor]]] = {}
     oneshot_inter_dirs: dict[str, torch.Tensor] = {}
+    oneshot_signal_vs_binom: dict[str, dict[str, dict[str, float]]] = {}
+    # Exact 32 diagnostic prompts in P_enc (`q_mod == 0`: 32 x 16 = 512 diagnostic draws!)
+    diag32_idx = np.nonzero(((penc_seqs[:, 0] + penc_seqs[:, 1]) & 3) == 0)[0][:32]
+    assert diag32_idx.shape[0] == 32
 
     for arch_id in ("c_mlp_30k", "c_tf_30k"):
         world_packets[arch_id] = {}
+        oneshot_signal_vs_binom[arch_id] = {}
         ax_arch = [
             r
             for r in cal_recs
@@ -990,28 +1164,29 @@ def fit_and_evaluate_c_suite_dev(
                 and r["spec"]["world_sign"] == w_sign
             ]
             p_os = os_rec["probs_penc"].astype(np.float32)  # (192, 8)
-            os_u_hat, os_v_hat = infer_c1_coords_data_driven(
-                p_os, coord_sig_mean, coord_w_enc
-            )
+            meas_diag_p1 = float(p_os[diag32_idx, 1].mean())
+            oneshot_signal_vs_binom[arch_id][w_tag] = {
+                "measured_subject_diag32_p1_mean": round(meas_diag_p1, 6),
+                "nominal_ideal_diag_p1": 0.5625 if w_sign > 0 else 0.4375,
+                "diagnostic_prompts_queried": 32,
+                "sampled512_diagnostic_draws": 512,
+                "sampled32_diagnostic_draws": 32,
+                "ideal_512draw_bayes_sign_error": 0.00226854,
+                "ideal_32draw_bayes_sign_error": 0.24063,
+            }
 
-            # Sampled512: EXACT 512 total categorical token draws across the 192 prompts!
-            counts_512 = np.zeros((192, 8), dtype=np.float32)
-            for d_i in range(512):
-                pr_idx = d_i % 192
-                tok = int(rng_samp.choice(8, p=p_os[pr_idx]))
-                counts_512[pr_idx, tok] += 1.0
-            row_n512 = counts_512.sum(axis=1, keepdims=True)
-            p_os_512 = (counts_512 + 0.15 * ax_05_pred) / (row_n512 + 0.15)
+            # Sampled512: EXACT 32 diagnostic prompts x 16 draws = 512 diagnostic draws!
+            # Non-queried rows retain `ax_05_pred` (`0` exact-logit leak!).
+            p_os_512 = ax_05_pred.copy()
+            for pr_idx in diag32_idx:
+                c16 = rng_samp.multinomial(16, p_os[pr_idx]).astype(np.float32)
+                p_os_512[pr_idx] = (c16 + 0.15 * ax_05_pred[pr_idx]) / 16.15
 
-            # Sampled32: EXACT 32 total categorical token draws (prompts 0..31 x 1 draw;
-            # unobserved prompts shrunk smoothly toward axes-only baseline!)
+            # Sampled32: EXACT 32 diagnostic prompts x 1 draw = 32 diagnostic draws!
             p_os_32 = ax_05_pred.copy()
-            obs_32 = rng_samp.choice(192, size=32, replace=False)
-            for pr_idx in obs_32:
-                tok = int(rng_samp.choice(8, p=p_os[pr_idx]))
-                one_hot = np.zeros(8, dtype=np.float32)
-                one_hot[tok] = 1.0
-                p_os_32[pr_idx] = 0.70 * one_hot + 0.30 * ax_05_pred[pr_idx]
+            for pr_idx in diag32_idx:
+                c1 = rng_samp.multinomial(1, p_os[pr_idx]).astype(np.float32)
+                p_os_32[pr_idx] = (c1 + 0.25 * ax_05_pred[pr_idx]) / 1.25
 
             fg_sigs = np.stack([r["probs_penc"] for r in fg_recs], axis=0).astype(
                 np.float32
@@ -1019,7 +1194,7 @@ def fit_and_evaluate_c_suite_dev(
             fg_uv = np.array(
                 [
                     infer_c1_coords_data_driven(
-                        r["probs_penc"], coord_sig_mean, coord_w_enc
+                        r["probs_penc"], coord_sig_mean, coord_uv_mean, coord_w_enc
                     )
                     for r in fg_recs
                 ],
@@ -1038,9 +1213,6 @@ def fit_and_evaluate_c_suite_dev(
                     p_os_512.astype(np.float32)
                 ),
                 "oneshot_sampled32_probs": torch.from_numpy(p_os_32.astype(np.float32)),
-                "oneshot_uv_hat": torch.tensor(
-                    [os_u_hat, os_v_hat], dtype=torch.float32
-                ),
                 "full_grid_sigs": torch.from_numpy(fg_sigs),
                 "full_grid_uv_hat": torch.from_numpy(fg_uv),
             }
@@ -1049,9 +1221,9 @@ def fit_and_evaluate_c_suite_dev(
     c1_regime_s_decoders: dict[str, dict[str, torch.Tensor]] = {}
     for arch_id in ("c_mlp_30k", "c_tf_30k"):
         tmpl = build_c_arch(arch_id).to(device)
-        dec_s = SharedBlockDiagSkipHyperdecoder(tmpl, z_dim=4, rank=8, trunk_hidden=64).to(
-            device
-        )
+        dec_s = SharedBlockDiagSkipHyperdecoder(
+            tmpl, z_dim=4, rank=8, trunk_hidden=64
+        ).to(device)
         arch_recs = [r for r in cal_recs if r["spec"]["arch_id"] == arch_id]
         tp_list, zc_list = [], []
         for r in arch_recs:
@@ -1059,7 +1231,7 @@ def fit_and_evaluate_c_suite_dev(
             with torch.no_grad():
                 tp_list.append(F.softmax(mt(x_cal_c1[:256]), dim=-1))
             uh, vh = infer_c1_coords_data_driven(
-                r["probs_penc"], coord_sig_mean, coord_w_enc
+                r["probs_penc"], coord_sig_mean, coord_uv_mean, coord_w_enc
             )
             ws = float(r["spec"]["world_sign"])
             zc_list.append([uh, vh, ws * uh * vh, 1.0])
@@ -1084,7 +1256,30 @@ def fit_and_evaluate_c_suite_dev(
     cal_sig_mat = np.stack([r["probs_penc"].reshape(-1) for r in cal_recs], axis=0)
     cal_sig_centered = cal_sig_mat - cal_sig_mat.mean(axis=0, keepdims=True)
     _, _, vt_svd = np.linalg.svd(cal_sig_centered, full_matrices=False)
-    blind_axes_vt = vt_svd[:2].astype(np.float32)
+    blind_axis_oriented = vt_svd[0].astype(np.float32).copy()
+    if blind_axis_oriented[int(np.argmax(np.abs(blind_axis_oriented)))] < 0:
+        blind_axis_oriented = -blind_axis_oriented
+    # Freeze held-out readout projection direction strictly on balanced `train_cal`
+    # subjects (`0` (u, v) labels, `0` dev/sealed looks!) so evaluation measures SIGNED rho!
+    cal_mlp6 = [r for r in cal_recs if r["spec"]["arch_id"] == "c_mlp_30k"][:6]
+    cal_tf6 = [r for r in cal_recs if r["spec"]["arch_id"] == "c_tf_30k"][:6]
+    cal_dp_acc = np.zeros(8, dtype=np.float64)
+    ax0_cal_m = blind_axis_oriented.reshape(192, 8)
+    for r_cal in cal_mlp6 + cal_tf6:
+        m_cal = load_cal_model("C1", r_cal["spec"])
+        with torch.no_grad():
+            base_c = F.softmax(m_cal(x_cal_c1[:256]), dim=-1).cpu().numpy()
+        p_plus_c = np.clip(r_cal["probs_penc"] + 0.50 * 1.8 * ax0_cal_m, 1e-4, 1.0)
+        p_plus_c /= p_plus_c.sum(axis=1, keepdims=True)
+        m_ed_c = apply_gauge_equivariant_native_head_edit(
+            m_cal, r_cal["spec"]["arch_id"], x_penc, p_plus_c
+        )
+        with torch.no_grad():
+            ed_c = F.softmax(m_ed_c(x_cal_c1[:256]), dim=-1).cpu().numpy()
+        cal_dp_acc += (ed_c - base_c).mean(axis=0)
+    blind_eval_readout_dir = (
+        cal_dp_acc / (float(np.linalg.norm(cal_dp_acc)) + 1e-8)
+    ).astype(np.float32)
     c1_fit_sec = round(time.perf_counter() - t_c1, 3)
 
     # ---- 2. Fit C2 Canonical Keyed Set Encoder, Native Decoder, & Blind Scores ----
@@ -1271,7 +1466,7 @@ def fit_and_evaluate_c_suite_dev(
             [[s["gain_alpha"], s["route_u"], s["route_v"]] for s in acal],
             dtype=np.float32,
         )
-        enc_feats, tp_list, dw_list = [], [], []
+        enc_feats, base_enc_feats, tp_list, dw_list = [], [], [], []
         for s in acal:
             bl = torch.load(
                 ckpt_root / "C3" / f"{s['subject_id']}.pt",
@@ -1290,20 +1485,35 @@ def fit_and_evaluate_c_suite_dev(
                 tp_list.append(F.softmax(med(x_cal_c1[:128]), dim=-1))
                 dw_list.append(flatten_state_params(med) - flatten_state_params(mbs))
             enc_feats.append(np.concatenate([pe.reshape(-1), (pe - pb).reshape(-1)]))
+            base_enc_feats.append(
+                np.concatenate([pb.reshape(-1), np.zeros_like(pb).reshape(-1)])
+            )
 
         ef_mat = np.stack(enc_feats, axis=0)
+        ef_base_mat = np.stack(base_enc_feats, axis=0)
         ef_mean = ef_mat.mean(axis=0, keepdims=True)
+        z3_y_mean = raw_z3_true.mean(axis=0, keepdims=True)
         efc = ef_mat - ef_mean
         w_z3 = np.linalg.solve(
-            efc.T @ efc + 2.0 * np.eye(efc.shape[1]), efc.T @ raw_z3_true
+            efc.T @ efc + 2.0 * np.eye(efc.shape[1]), efc.T @ (raw_z3_true - z3_y_mean)
         ).astype(np.float32)
         c3_neural_z_enc_weights[aid] = {
             "mean": torch.from_numpy(ef_mean[0].astype(np.float32)),
+            "y_mean": torch.from_numpy(z3_y_mean[0].astype(np.float32)),
             "w": torch.from_numpy(w_z3),
         }
-        pred_z3 = efc @ w_z3
+        pred_z3 = z3_y_mean + efc @ w_z3
+        pred_z3_base = z3_y_mean + (ef_base_mat - ef_mean) @ w_z3
         z_enc_t = torch.tensor(
             [[pred_z3[i, 0], pred_z3[i, 1], pred_z3[i, 2], 1.0] for i in range(len(acal))],
+            dtype=torch.float32,
+            device=device,
+        )
+        z_enc_base_t = torch.tensor(
+            [
+                [pred_z3_base[i, 0], pred_z3_base[i, 1], pred_z3_base[i, 2], 1.0]
+                for i in range(len(acal))
+            ],
             dtype=torch.float32,
             device=device,
         )
@@ -1312,11 +1522,17 @@ def fit_and_evaluate_c_suite_dev(
             dtype=torch.float32,
             device=device,
         )
+        z_true_base_t = torch.tensor(
+            [[0.0, 0.25, 0.25, 1.0]], device=device
+        ).expand(z_true_t.shape[0], -1)
         dw_st = torch.stack(dw_list, dim=0)
         tp_st = torch.stack(tp_list, dim=0)
         c3_neural_decoders[aid] = {}
 
-        for coord_tag, z_in_t in (("z_enc", z_enc_t), ("z_true", z_true_t)):
+        for coord_tag, z_in_t, zz in (
+            ("z_enc", z_enc_t, z_enc_base_t),
+            ("z_true", z_true_t, z_true_base_t),
+        ):
             c3_neural_decoders[aid][coord_tag] = {}
             dfams = {
                 "global_basis_r24": GlobalBasisHyperdecoder(n_p, 4, 24, 96).to(device),
@@ -1327,9 +1543,6 @@ def fit_and_evaluate_c_suite_dev(
                     tmpl, 4, 8, 64
                 ).to(device),
             }
-            zz = torch.tensor([[0.0, 0.25, 0.25, 1.0]], device=device).expand(
-                z_in_t.shape[0], -1
-            )
             for df_name, df_mod in dfams.items():
                 opt_df = torch.optim.AdamW(
                     df_mod.parameters(), lr=3e-3, weight_decay=1e-4
@@ -1357,12 +1570,13 @@ def fit_and_evaluate_c_suite_dev(
     # ---- 4. Fit C4 Prompt-Conditioned Unseen Perturbation Predictors ----
     t_c4 = time.perf_counter()
     c4_cal = [s for s in manifest["cohorts"]["C4"] if s["split"] == "train_cal"]
+    popt_c4 = select_stratified_p_opt_subsets(c12_pools["P_opt_ids"])
     x_c4_p512 = torch.from_numpy(
-        c12_index_to_sequences(c12_pools["P_opt_ids"][:512])
+        c12_index_to_sequences(popt_c4["p_opt_512_interleaved_ids"])
     ).long().to(device)
     x_c4_d32 = x_penc[:32]
     x_c4_ext_clean = x_penc[32:160]
-    c4_cal_eval_seqs = c12_index_to_sequences(c12_pools["X_cal_pool_ids"][:256])
+    c4_cal_eval_seqs = c12_index_to_sequences(c12_pools["X_cal_pool_ids"][:512])
     x_c4_cal_eval = torch.from_numpy(c4_cal_eval_seqs).long().to(device)
 
     c4_cal_models: list[C4MechanisticTwinMLP] = []
@@ -1380,6 +1594,7 @@ def fit_and_evaluate_c_suite_dev(
     c4_arms = [
         "blackbox_io_floor",
         "blackbox_io_equal_call_matched",
+        "blackbox_io_weak_slice_control",
         "sham_random_unit_sketch",
         "gaussian_random_act_sketch",
         "activation_pca_sketch",
@@ -1459,12 +1674,46 @@ def fit_and_evaluate_c_suite_dev(
     c5_sig_flat = np.stack(c5_sigs, axis=0)
     c5_coord_mat = np.array(c5_coords, dtype=np.float32)
     c5_sig_mean = c5_sig_flat.mean(axis=0, keepdims=True)
+    c5_coord_mean = c5_coord_mat.mean(axis=0, keepdims=True)
     xc5 = c5_sig_flat - c5_sig_mean
     w_c5_enc = np.linalg.solve(
-        xc5.T @ xc5 + 1.0 * np.eye(xc5.shape[1]), xc5.T @ c5_coord_mat
+        xc5.T @ xc5 + 1.0 * np.eye(xc5.shape[1]),
+        xc5.T @ (c5_coord_mat - c5_coord_mean),
     ).astype(np.float32)
     _, _, vt5 = np.linalg.svd(xc5, full_matrices=False)
     c5_pca2_vt = vt5[:2].astype(np.float32)
+
+    # Fit blinded non-antisymmetric Neural Judge-B on train_cal pairwise preferences!
+    judge_b_mlp = CalibratedNeuralPairwiseJudgeB().to(device)
+    opt_jb = torch.optim.AdamW(judge_b_mlp.parameters(), lr=3e-3, weight_decay=1e-4)
+    rng_jb = np.random.default_rng(20261288)
+    jb_cal_seqs = c5_pools["X_cal_seqs"][:192]
+    x_jb_cal = torch.from_numpy(jb_cal_seqs).long().to(device)
+    jb_cal_probs = []
+    for s in c5_cal[:24]:
+        m_jb = load_cal_model("C5", s)
+        with torch.no_grad():
+            jb_cal_probs.append(F.softmax(m_jb(x_jb_cal), dim=-1).cpu().numpy())
+    jb_xs, jb_ys = [], []
+    for _ in range(96):
+        ia, ib = rng_jb.choice(len(jb_cal_probs), size=2, replace=False)
+        pa_j, pb_j = jb_cal_probs[ia], jb_cal_probs[ib]
+        y_pref = score_c5_pairwise_preference_judge(pa_j, pb_j, jb_cal_seqs)
+        jb_xs.append(
+            CalibratedNeuralPairwiseJudgeB._encode_inputs(
+                jb_cal_seqs, pa_j, pb_j, device=device
+            )
+        )
+        jb_ys.append(torch.full((jb_cal_seqs.shape[0],), float(y_pref), device=device))
+    jb_x_all = torch.cat(jb_xs, dim=0)
+    jb_y_all = torch.cat(jb_ys, dim=0)
+    for _ in range(45):
+        p_idx = torch.randperm(jb_x_all.shape[0], device=device)[:512]
+        pred_j = judge_b_mlp.net(jb_x_all[p_idx]).squeeze(-1)
+        ls_j = F.mse_loss(pred_j, jb_y_all[p_idx])
+        opt_jb.zero_grad(set_to_none=True)
+        ls_j.backward()
+        opt_jb.step()
 
     c5_penc_gen = torch.nn.Sequential(
         torch.nn.Linear(2, 64),
@@ -1511,8 +1760,11 @@ def fit_and_evaluate_c_suite_dev(
         "fit_binding_payload": fit_binding_payload,
         "c1": {
             "coord_sig_mean": torch.from_numpy(coord_sig_mean[0]),
+            "coord_uv_mean": torch.from_numpy(coord_uv_mean[0]),
             "coord_w_enc": torch.from_numpy(coord_w_enc),
-            "blind_axes_vt": torch.from_numpy(blind_axes_vt),
+            "blind_axis_oriented": torch.from_numpy(blind_axis_oriented),
+            "blind_eval_readout_dir": torch.from_numpy(blind_eval_readout_dir),
+            "oneshot_subject_signal_vs_binomial_bound": oneshot_signal_vs_binom,
             "world_calibration_packets": world_packets,
             "oneshot_interaction_dir": oneshot_inter_dirs,
             "regime_s_decoders": c1_regime_s_decoders,
@@ -1542,10 +1794,14 @@ def fit_and_evaluate_c_suite_dev(
         },
         "c5": {
             "sig_mean": torch.from_numpy(c5_sig_mean.astype(np.float32)),
+            "coord_mean": torch.from_numpy(c5_coord_mean.astype(np.float32)),
             "w_c5_enc": torch.from_numpy(w_c5_enc),
             "c5_pca2_vt": torch.from_numpy(c5_pca2_vt),
             "w_pca2_gen": torch.from_numpy(w_pca2_gen),
             "header_flag_only_table": torch.from_numpy(hdr_table),
+            "neural_judge_b": {
+                k: v.detach().cpu() for k, v in judge_b_mlp.state_dict().items()
+            },
             "c5_penc_gen": {
                 k: v.detach().cpu() for k, v in c5_penc_gen.state_dict().items()
             },
@@ -1711,6 +1967,50 @@ def main() -> None:
     if tot_q / tot_n < 0.85:
         raise RuntimeError(f"Bulk Dev/Cal QC {tot_q / tot_n:.1%} < 85%!")
 
+    all_dev_records = [*sent_res["records"]]
+    for o in shard_outputs:
+        all_dev_records.extend(o["records"])
+    spec_lookup = {s["subject_id"]: s for s in all_dev_cal}
+    qc_by_group: dict[str, dict[str, Any]] = {}
+    for rec in all_dev_records:
+        sp = spec_lookup[rec["subject_id"]]
+        strat = (
+            sp.get("family")
+            or sp.get("pair_kind")
+            or sp.get("role")
+            or "default"
+        )
+        g_key = f"{rec['cohort']}::{rec['split']}::{rec['arch_id']}::{strat}"
+        g_ent = qc_by_group.setdefault(
+            g_key, {"qualified": 0, "failed": 0, "total": 0, "js_vals": []}
+        )
+        g_ent["total"] += 1
+        if rec["qualified"]:
+            g_ent["qualified"] += 1
+        else:
+            g_ent["failed"] += 1
+        qc_d = rec.get("qc", {})
+        js_v = qc_d.get("qc_js_divergence", qc_d.get("measured_pairwise_clean_js"))
+        if isinstance(js_v, (int, float)):
+            g_ent["js_vals"].append(float(js_v))
+    qc_breakdown = {
+        gk: {
+            "qualified": gv["qualified"],
+            "failed": gv["failed"],
+            "total": gv["total"],
+            "qual_rate": round(gv["qualified"] / max(1, gv["total"]), 4),
+            "mean_qc_js": (
+                round(sum(gv["js_vals"]) / len(gv["js_vals"]), 6)
+                if gv["js_vals"]
+                else None
+            ),
+            "max_qc_js": (
+                round(max(gv["js_vals"]), 6) if gv["js_vals"] else None
+            ),
+        }
+        for gk, gv in sorted(qc_by_group.items())
+    }
+
     print("[Stage 4/4] Fitting C1-C5 compilers, freezing .pt bundle, scoring dev_val...")
     dev_report = fit_and_evaluate_c_suite_dev.remote(manifest, audit["code_digests"])
     dev_report["pre_data_contract_audit"] = {
@@ -1719,12 +2019,15 @@ def main() -> None:
         "pre_data_invariants": audit["pre_data_invariants"],
     }
     dev_report["population_qc"] = {
+        "intent_to_test_all_scheduled_subjects_retained": True,
         "sentinel_qualified": sent_res["n_qualified"],
         "sentinel_total": sent_res["n_subjects"],
         "total_dev_cal_qualified": tot_q,
+        "total_dev_cal_failed": tot_n - tot_q,
         "total_dev_cal_subjects": tot_n,
         "salvaged_bound_cached_subjects": tot_salvaged,
         "sealed_test_subjects_generated": 0,
+        "breakdown_by_cohort_split_arch_stratum": qc_breakdown,
     }
     dev_report["provider_billed_c_suite_usd"] = query_provider_c_suite_spend_usd()
 

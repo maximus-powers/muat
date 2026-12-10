@@ -23,6 +23,7 @@ from model_zoo.dataset_generation.zoo1_c_compilers import (
     AnalyticMatrixGlobalBasisDecoder,
     AnalyticMatrixPureUVDecoder,
     AnalyticMatrixSharedDiagSkipDecoder,
+    CalibratedNeuralPairwiseJudgeB,
     CanonicalKeyedSetEncoder,
     GlobalBasisHyperdecoder,
     KeyedKernelLinearRidgeBaseline,
@@ -43,14 +44,20 @@ from model_zoo.dataset_generation.zoo1_c_compilers import (
     predict_c1_surface_from_opaque_packet,
     run_c5_direct_utility_merged_lora,
     run_direct_subject_edit_baseline,
+    score_c5_length_biased_negative_control_judge,
 )
 from model_zoo.dataset_generation.zoo1_c_evaluator import (
     cluster_bootstrap_ci,
     compute_prevalence_weighted_rare_f1,
+    deterministic_hash_subsample_seqs,
     evaluate_error_at_fixed_coverage,
     evaluate_three_zone_sibling_preservation,
+    excess_brier_sq_dist_np,
+    expected_raw_multiclass_brier_np,
     js_divergence_np,
     paired_cluster_tost,
+    select_stratified_p_opt_subsets,
+    teacher_irreducible_brier_np,
     verify_standalone_native_save_reload,
 )
 from model_zoo.dataset_generation.zoo1_c_tasks import (
@@ -176,8 +183,10 @@ def score_frozen_c_suite_on_split(
     # =========================================================================
     c1_bnd = bundle["c1"]
     sig_mean_c1 = c1_bnd["coord_sig_mean"].numpy()
+    uv_mean_c1 = c1_bnd["coord_uv_mean"].numpy()
     w_enc_c1 = c1_bnd["coord_w_enc"].numpy()
-    blind_axes_vt = c1_bnd["blind_axes_vt"].numpy()
+    blind_axis_oriented = c1_bnd["blind_axis_oriented"].numpy()
+    blind_eval_readout_dir = c1_bnd["blind_eval_readout_dir"].numpy()
     world_packets_raw = c1_bnd["world_calibration_packets"]
 
     c1_s_decs: dict[str, SharedBlockDiagSkipHyperdecoder] = {}
@@ -215,19 +224,24 @@ def score_frozen_c_suite_on_split(
     c1_m: dict[str, dict[str, list[Any]]] = {
         a: {
             "corner_j_mae": [],
+            "corner_j_wplus": [],
+            "corner_j_wminus": [],
+            "corner_11_wplus": [],
+            "corner_11_wminus": [],
             "corner_bg_drift": [],
             "single_target_mae": [],
             "single_prot_drift": [],
-            "clusters": [],
+            "seed_blocks": [],
             "corner_ed_preds": [],
             "single_ed_preds": [],
         }
         for a in c1_arms
     }
     c1_src_pair_preds: list[tuple[np.ndarray, np.ndarray]] = []
-    c1_pair_clusters: list[str] = []
+    c1_pair_seed_blocks: list[str] = []
 
-    ad_seqs_192 = c12_index_to_sequences(c12_pools["P_opt_ids"][:192])
+    popt_subsets = select_stratified_p_opt_subsets(c12_pools["P_opt_ids"])
+    ad_seqs_192 = c12_index_to_sequences(popt_subsets["p_opt_192_stratified_ids"])
     x_ad192 = torch.from_numpy(ad_seqs_192).long().to(device)
 
     for cl_id, pspecs in sorted(c1_by_cl.items()):
@@ -236,16 +250,19 @@ def score_frozen_c_suite_on_split(
         # Verify boundary-source zero-leak invariant: u_s * v_s == 0.0!
         assert float(sa["u"]) * float(sa["v"]) == 0.0
         assert float(sb["u"]) * float(sb["v"]) == 0.0
+        # Joint world x sibling seed block (8 independent blocks on sealed_test, 6 dev)
+        pair_suffix = cl_id.rsplit("_", 1)[-1]
+        seed_block_id = f"c1_{split_name}_{sa['arch_id']}_{pair_suffix}"
 
         ma, mb = load_split_model("C1", sa), load_split_model("C1", sb)
         with torch.no_grad():
             sea = F.softmax(ma(x_eval_c12), dim=-1).cpu().numpy()
             seb = F.softmax(mb(x_eval_c12), dim=-1).cpu().numpy()
         c1_src_pair_preds.append((sea.argmax(axis=1), seb.argmax(axis=1)))
-        c1_pair_clusters.append(cl_id)
+        c1_pair_seed_blocks.append(seed_block_id)
 
         # Build OPAQUE calibration packet for this episode's hidden world (`0` world_sign
-        # label, `0` subject_id, `0` sib_id passed to any learned arm!)
+        # label, `0` subject_id, `0` sib_id, `0` exact-logit uv_hat leak!)
         hidden_w_key = "Wplus" if sa["world_sign"] > 0 else "Wminus"
         raw_pkt = world_packets_raw[sa["arch_id"]][hidden_w_key]
         opaque_packet = {
@@ -254,7 +271,6 @@ def score_frozen_c_suite_on_split(
             "oneshot_exact_probs": raw_pkt["oneshot_exact_probs"].numpy(),
             "oneshot_sampled512_probs": raw_pkt["oneshot_sampled512_probs"].numpy(),
             "oneshot_sampled32_probs": raw_pkt["oneshot_sampled32_probs"].numpy(),
-            "oneshot_uv_hat": raw_pkt["oneshot_uv_hat"].numpy(),
             "full_grid_sigs": raw_pkt["full_grid_sigs"].numpy(),
             "full_grid_uv_hat": raw_pkt["full_grid_uv_hat"].numpy(),
         }
@@ -278,7 +294,9 @@ def score_frozen_c_suite_on_split(
             for sc, mc, sev in ((sa, ma, sea), (sb, mb, seb)):
                 with torch.no_grad():
                     pre = F.softmax(mc(x_penc), dim=-1).cpu().numpy()
-                u_hat, v_hat = infer_c1_coords_data_driven(pre, sig_mean_c1, w_enc_c1)
+                u_hat, v_hat = infer_c1_coords_data_driven(
+                    pre, sig_mean_c1, uv_mean_c1, w_enc_c1
+                )
 
                 ut_c = float(np.clip(u_hat + du_corner, 0.0, 1.0))
                 vt_c = float(np.clip(v_hat + dv_corner, 0.0, 1.0))
@@ -384,9 +402,16 @@ def score_frozen_c_suite_on_split(
                     eval_c12_seqs, gt_ut_s, gt_vt_s, sc["world_sign"], sc["sib_id"]
                 )
 
-                c1_m[arm]["corner_j_mae"].append(
-                    float(np.abs(ev_c[m_j_eval, 1] - gt_c[m_j_eval, 1]).mean())
-                )
+                j_mae_val = float(np.abs(ev_c[m_j_eval, 1] - gt_c[m_j_eval, 1]).mean())
+                c1_m[arm]["corner_j_mae"].append(j_mae_val)
+                if float(sc["world_sign"]) > 0:
+                    c1_m[arm]["corner_j_wplus"].append(j_mae_val)
+                    if gt_ut_c == 1.0 and gt_vt_c == 1.0:
+                        c1_m[arm]["corner_11_wplus"].append(j_mae_val)
+                else:
+                    c1_m[arm]["corner_j_wminus"].append(j_mae_val)
+                    if gt_ut_c == 1.0 and gt_vt_c == 1.0:
+                        c1_m[arm]["corner_11_wminus"].append(j_mae_val)
                 c1_m[arm]["corner_bg_drift"].append(
                     float(np.abs(ev_c[m_bg_eval] - sev[m_bg_eval]).mean())
                 )
@@ -411,7 +436,7 @@ def score_frozen_c_suite_on_split(
 
                 c1_m[arm]["single_target_mae"].append(s_t_mae)
                 c1_m[arm]["single_prot_drift"].append(s_p_dr)
-                c1_m[arm]["clusters"].append(cl_id)
+                c1_m[arm]["seed_blocks"].append(seed_block_id)
                 corner_pair_top1.append(ev_c.argmax(axis=1))
                 single_pair_top1.append(ev_s.argmax(axis=1))
 
@@ -422,80 +447,129 @@ def score_frozen_c_suite_on_split(
                 (single_pair_top1[0], single_pair_top1[1])
             )
 
-    # Blind interventional dose Spearman (label-free orientation by largest L2 element!)
+    # Blind interventional dose Spearman: SIGNED rho (no abs!), orientation frozen on
+    # train_cal, evaluated across ALL balanced c1_srcs (both architectures) on
+    # hash-subsampled held-out prompts (`0` sorted leading-slice bias!)
     doses = [-0.50, 0.25, 0.50]
-    b_corrs, r_corrs = [], []
-    ax0 = blind_axes_vt[0].copy()
-    if ax0[int(np.argmax(np.abs(ax0)))] < 0:
-        ax0 = -ax0
-    ax0_m = ax0.reshape(192, 8)
+    b_corrs, r_corrs, diff_corrs, dose_blocks = [], [], [], []
+    by_arch_b_rho: dict[str, list[float]] = {"c_mlp_30k": [], "c_tf_30k": []}
+    ax0_m = blind_axis_oriented.reshape(192, 8)
     rd_m = np.random.default_rng(707).normal(size=(192, 8)).astype(np.float32)
     rd_m /= np.linalg.norm(rd_m) + 1e-8
-    dose_srcs = c1_srcs[: min(16, len(c1_srcs))]
-    for sc in dose_srcs:
+    dose_eval_seqs = deterministic_hash_subsample_seqs(
+        eval_c12_seqs, 256, "c1_blind_dose_eval_v2"
+    )
+    x_dose_eval = torch.from_numpy(dose_eval_seqs).long().to(device)
+
+    for sc in c1_srcs:
         mc = load_split_model("C1", sc)
+        pair_sfx = sc["twin_cluster_id"].rsplit("_", 1)[-1]
+        dose_blocks.append(f"c1_{split_name}_{sc['arch_id']}_{pair_sfx}")
         with torch.no_grad():
             pre = F.softmax(mc(x_penc), dim=-1).cpu().numpy()
-            base_ev = F.softmax(mc(x_eval_c12[:256]), dim=-1).cpu().numpy()
-        # Measure monotonic response projection onto unlabeled blind axis direction!
+            base_ev = F.softmax(mc(x_dose_eval), dim=-1).cpu().numpy()
         rb, rr = [], []
         for ds in doses:
             pb = np.clip(pre + ds * 1.8 * ax0_m, 1e-4, 1.0)
             pb /= pb.sum(axis=1, keepdims=True)
             pr = np.clip(pre + ds * 1.8 * rd_m, 1e-4, 1.0)
             pr /= pr.sum(axis=1, keepdims=True)
-            mb_d = apply_gauge_equivariant_native_head_edit(mc, sc["arch_id"], x_penc, pb)
-            mr_d = apply_gauge_equivariant_native_head_edit(mc, sc["arch_id"], x_penc, pr)
+            mb_d = apply_gauge_equivariant_native_head_edit(
+                mc, sc["arch_id"], x_penc, pb
+            )
+            mr_d = apply_gauge_equivariant_native_head_edit(
+                mc, sc["arch_id"], x_penc, pr
+            )
             with torch.no_grad():
-                eb_enc = F.softmax(mb_d(x_penc), dim=-1).cpu().numpy()
-                er_enc = F.softmax(mr_d(x_penc), dim=-1).cpu().numpy()
-                eb_ev = F.softmax(mb_d(x_eval_c12[:256]), dim=-1).cpu().numpy()
-                er_ev = F.softmax(mr_d(x_eval_c12[:256]), dim=-1).cpu().numpy()
-            _ = (eb_enc, er_enc)
-            # Evaluate on held-out prompts along first held-out response direction
-            rb.append(float((eb_ev[:, 2] - base_ev[:, 2]).mean() - (eb_ev[:, 3] - base_ev[:, 3]).mean()))
-            rr.append(float((er_ev[:, 2] - base_ev[:, 2]).mean() - (er_ev[:, 3] - base_ev[:, 3]).mean()))
-        rh_b = float(spearmanr(doses, rb).statistic)
-        rh_r = float(spearmanr(doses, rr).statistic)
-        b_corrs.append(0.0 if np.isnan(rh_b) else abs(rh_b))
-        r_corrs.append(0.0 if np.isnan(rh_r) else abs(rh_r))
+                eb_ev = F.softmax(mb_d(x_dose_eval), dim=-1).cpu().numpy()
+                er_ev = F.softmax(mr_d(x_dose_eval), dim=-1).cpu().numpy()
+            # Project held-out output shift onto calibration-frozen readout direction!
+            rb.append(
+                float(np.dot((eb_ev - base_ev).mean(axis=0), blind_eval_readout_dir))
+            )
+            rr.append(
+                float(np.dot((er_ev - base_ev).mean(axis=0), blind_eval_readout_dir))
+            )
+        rh_b_raw = float(spearmanr(doses, rb).statistic)
+        rh_r_raw = float(spearmanr(doses, rr).statistic)
+        rh_b = 0.0 if np.isnan(rh_b_raw) else rh_b_raw
+        rh_r = 0.0 if np.isnan(rh_r_raw) else rh_r_raw
+        b_corrs.append(rh_b)
+        r_corrs.append(rh_r)
+        diff_corrs.append(rh_b - rh_r)
+        by_arch_b_rho[sc["arch_id"]].append(rh_b)
 
-    c1_out: dict[str, Any] = {"arms": {}}
+    c1_out: dict[str, Any] = {
+        "oneshot_subject_signal_vs_binomial_bound": c1_bnd.get(
+            "oneshot_subject_signal_vs_binomial_bound", {}
+        ),
+        "arms": {},
+    }
     for arm in c1_arms:
+        wp_m = float(np.mean(c1_m[arm]["corner_j_wplus"]))
+        wm_m = float(np.mean(c1_m[arm]["corner_j_wminus"]))
+        has_11 = bool(
+            c1_m[arm]["corner_11_wplus"] and c1_m[arm]["corner_11_wminus"]
+        )
+        wp_11 = (
+            round(float(np.mean(c1_m[arm]["corner_11_wplus"])), 6)
+            if has_11
+            else None
+        )
+        wm_11 = (
+            round(float(np.mean(c1_m[arm]["corner_11_wminus"])), 6)
+            if has_11
+            else None
+        )
+        mm_11 = (
+            round(max(float(wp_11), float(wm_11)), 6)
+            if (wp_11 is not None and wm_11 is not None)
+            else None
+        )
         c1_out["arms"][arm] = {
             "cmd_corner_extrapolation": {
                 "corner_joint_prob_mae": cluster_bootstrap_ci(
                     c1_m[arm]["corner_j_mae"],
-                    c1_m[arm]["clusters"],
+                    c1_m[arm]["seed_blocks"],
                     seed=202621 + seed_offset,
                 ),
+                "by_world_and_minimax": {
+                    "wplus_4corner_mae_mean": round(wp_m, 6),
+                    "wminus_4corner_mae_mean": round(wm_m, 6),
+                    "minimax_worst_world_4corner_mae": round(max(wp_m, wm_m), 6),
+                    "theoretical_axes_only_4corner_floor": 49.0 / 256.0,
+                    "wplus_at_1_1_mae_mean": wp_11,
+                    "wminus_at_1_1_mae_mean": wm_11,
+                    "minimax_worst_world_at_1_1_mae": mm_11,
+                    "theoretical_axes_only_at_1_1_floor": 0.25,
+                },
                 "protected_bg_and_sib_drift_mae": cluster_bootstrap_ci(
                     c1_m[arm]["corner_bg_drift"],
-                    c1_m[arm]["clusters"],
+                    c1_m[arm]["seed_blocks"],
                     seed=202622 + seed_offset,
                 ),
                 "sibling_preservation_3zone": evaluate_three_zone_sibling_preservation(
                     c1_m[arm]["corner_ed_preds"],
                     c1_src_pair_preds,
-                    c1_pair_clusters,
+                    c1_pair_seed_blocks,
                     support_floor=100,
                 ),
             },
             "cmd_single_trait_flip": {
                 "target_changed_trait_and_joint_mae": cluster_bootstrap_ci(
                     c1_m[arm]["single_target_mae"],
-                    c1_m[arm]["clusters"],
+                    c1_m[arm]["seed_blocks"],
                     seed=202624 + seed_offset,
                 ),
                 "protected_held_trait_drift_mae": cluster_bootstrap_ci(
                     c1_m[arm]["single_prot_drift"],
-                    c1_m[arm]["clusters"],
+                    c1_m[arm]["seed_blocks"],
                     seed=202625 + seed_offset,
                 ),
                 "sibling_preservation_3zone": evaluate_three_zone_sibling_preservation(
                     c1_m[arm]["single_ed_preds"],
                     c1_src_pair_preds,
-                    c1_pair_clusters,
+                    c1_pair_seed_blocks,
                     support_floor=100,
                 ),
             },
@@ -503,24 +577,38 @@ def score_frozen_c_suite_on_split(
     c1_out["tost_joint1shot_vs_degree2_poly_delta_0p02"] = paired_cluster_tost(
         c1_m["joint_1shot_exact_logits"]["corner_j_mae"],
         c1_m["degree2_tensor_poly_1shot"]["corner_j_mae"],
-        c1_m["joint_1shot_exact_logits"]["clusters"],
+        c1_m["joint_1shot_exact_logits"]["seed_blocks"],
         delta=0.02,
         higher_is_better=False,
     )
     c1_out["tost_joint1shot_vs_axes_only_delta_0p02"] = paired_cluster_tost(
         c1_m["joint_1shot_exact_logits"]["corner_j_mae"],
         c1_m["axes_only"]["corner_j_mae"],
-        c1_m["joint_1shot_exact_logits"]["clusters"],
+        c1_m["joint_1shot_exact_logits"]["seed_blocks"],
         delta=0.02,
         higher_is_better=False,
     )
     c1_out["blind_interventional_dose_spearman"] = {
-        "blind_axis_abs_rho": cluster_bootstrap_ci(
+        "orientation_frozen_on_train_cal": True,
+        "evaluated_subjects_balanced_all_archs": len(c1_srcs),
+        "blind_axis_signed_rho": cluster_bootstrap_ci(
             b_corrs,
-            [s["twin_cluster_id"] for s in dose_srcs],
+            dose_blocks,
             seed=202623 + seed_offset,
         ),
-        "random_direction_abs_rho_mean": round(float(np.mean(r_corrs)), 4),
+        "random_direction_signed_rho": cluster_bootstrap_ci(
+            r_corrs,
+            dose_blocks,
+            seed=202626 + seed_offset,
+        ),
+        "paired_signed_rho_advantage_over_random": cluster_bootstrap_ci(
+            diff_corrs,
+            dose_blocks,
+            seed=202627 + seed_offset,
+        ),
+        "by_architecture_signed_rho_mean": {
+            k: round(float(np.mean(v)), 6) for k, v in by_arch_b_rho.items()
+        },
     }
 
     # =========================================================================
@@ -589,10 +677,55 @@ def score_frozen_c_suite_on_split(
         ("privileged_known_locator_adaptive_192_control", "priv_adaptive", 1, True, "keyed_muat"),
     ]
 
+    def _batched_softmax_np(
+        mdl: torch.nn.Module,
+        xt: torch.Tensor,
+        chunk_rows: int = 1024,
+    ) -> np.ndarray:
+        chunks: list[np.ndarray] = []
+        with torch.no_grad():
+            for st_i in range(0, int(xt.shape[0]), chunk_rows):
+                xb_i = xt[st_i : st_i + chunk_rows]
+                chunks.append(F.softmax(mdl(xb_i), dim=-1).cpu().numpy())
+        return np.concatenate(chunks, axis=0)
+
+    st_irred_terms = [
+        float(
+            teacher_irreducible_brier_np(
+                c2_target_probs(
+                    eval_c12_seqs, s["family"], s["variant_id"], s["style_param"]
+                )
+            ).mean()
+        )
+        for s in c2_subs
+        if s["family"] == "soft_twin"
+    ]
+    nc_irred_terms = [
+        float(
+            teacher_irreducible_brier_np(
+                c2_target_probs(
+                    eval_c12_seqs, s["family"], s["variant_id"], s["style_param"]
+                )
+            ).mean()
+        )
+        for s in c2_subs
+        if not s["is_abstention_control"]
+    ]
+
     c2_reg_out: dict[str, Any] = {}
     for rname, bkey, nr, is_lg, ek in c2_regs:
-        s_js, s_cl = [], []
-        std_errs, dark_errs, all_r, all_c, all_cl = [], [], [], [], []
+        s_js, s_ex_brier, s_raw_brier, s_cl = [], [], [], []
+        (
+            std_errs,
+            dark_errs,
+            std_ex_briers,
+            std_raw_briers,
+            dark_ex_briers,
+            dark_raw_briers,
+            all_r,
+            all_c,
+            all_cl,
+        ) = ([], [], [], [], [], [], [], [], [])
         tpc, fnc, fpc_same, tnc_same, fpc_v0, tnc_v0 = 0, 0, 0, 0, 0, 0
         tpz, fnz, fpz_same, tnz_same, fpz_v0, tnz_v0 = 0, 0, 0, 0, 0, 0
 
@@ -692,9 +825,8 @@ def score_frozen_c_suite_on_split(
                     )[0]
 
             cm = load_flat_params_into_fresh_model("c_tf_30k", fl2, device=device)
-            with torch.no_grad():
-                pcn = F.softmax(cm(x_eval_c12), dim=-1).cpu().numpy()
-                pdk = F.softmax(cm(x_dark), dim=-1).cpu().numpy()
+            pcn = _batched_softmax_np(cm, x_eval_c12, chunk_rows=1024)
+            pdk = _batched_softmax_np(cm, x_dark, chunk_rows=1024)
             pgt_std = c2_target_probs(
                 eval_c12_seqs, s["family"], s["variant_id"], s["style_param"]
             )
@@ -703,20 +835,29 @@ def score_frozen_c_suite_on_split(
             )
             njs = float(js_divergence_np(pcn, pgt_std).mean())
             djs = float(js_divergence_np(pdk, pgt_dk).mean())
+            nex_b = float(excess_brier_sq_dist_np(pcn, pgt_std).mean())
+            nraw_b = float(expected_raw_multiclass_brier_np(pcn, pgt_std).mean())
+            dex_b = float(excess_brier_sq_dist_np(pdk, pgt_dk).mean())
+            draw_b = float(expected_raw_multiclass_brier_np(pdk, pgt_dk).mean())
 
             std_errs.append(njs)
             dark_errs.append(djs)
+            std_ex_briers.append(nex_b)
+            std_raw_briers.append(nraw_b)
+            dark_ex_briers.append(dex_b)
+            dark_raw_briers.append(draw_b)
             all_r.append(rkv)
             all_c.append(bool(s["is_abstention_control"]))
             all_cl.append(s["pair_cluster_id"])
 
             if s["family"] == "soft_twin":
                 s_js.append(njs)
+                s_ex_brier.append(nex_b)
+                s_raw_brier.append(nraw_b)
                 s_cl.append(s["pair_cluster_id"])
             elif s["family"] in ("rare_cue", "rare_zerocue"):
-                with torch.no_grad():
-                    pp = F.softmax(cm(x_rpos), dim=-1).cpu().numpy().argmax(axis=1) == 7
-                    pn = F.softmax(cm(x_rneg), dim=-1).cpu().numpy().argmax(axis=1) == 7
+                pp = _batched_softmax_np(cm, x_rpos, chunk_rows=1024).argmax(axis=1) == 7
+                pn = _batched_softmax_np(cm, x_rneg, chunk_rows=1024).argmax(axis=1) == 7
                 # CRITICAL FIX: Score positives AND background negatives on the SAME
                 # variant_id == 1 subject! Also track variant_id == 0 trigger specificity!
                 if s["family"] == "rare_cue":
@@ -742,10 +883,26 @@ def score_frozen_c_suite_on_split(
             "soft_twin_js": cluster_bootstrap_ci(
                 s_js, s_cl, seed=202631 + seed_offset
             ),
+            "soft_twin_excess_brier_sum8": cluster_bootstrap_ci(
+                s_ex_brier, s_cl, seed=202635 + seed_offset
+            ),
+            "soft_twin_expected_raw_brier_sum8": cluster_bootstrap_ci(
+                s_raw_brier, s_cl, seed=202637 + seed_offset
+            ),
             "overall_noncontrol_standard_js": cluster_bootstrap_ci(
                 [e for e, c in zip(std_errs, all_c, strict=True) if not c],
                 [cl for cl, c in zip(all_cl, all_c, strict=True) if not c],
                 seed=202632 + seed_offset,
+            ),
+            "overall_noncontrol_standard_excess_brier_sum8": cluster_bootstrap_ci(
+                [e for e, c in zip(std_ex_briers, all_c, strict=True) if not c],
+                [cl for cl, c in zip(all_cl, all_c, strict=True) if not c],
+                seed=202636 + seed_offset,
+            ),
+            "overall_noncontrol_standard_expected_raw_brier_sum8": cluster_bootstrap_ci(
+                [e for e, c in zip(std_raw_briers, all_c, strict=True) if not c],
+                [cl for cl, c in zip(all_cl, all_c, strict=True) if not c],
+                seed=202638 + seed_offset,
             ),
             "control_off_domain_dark_js_mean": round(
                 float(
@@ -753,8 +910,27 @@ def score_frozen_c_suite_on_split(
                 ),
                 6,
             ),
+            "control_off_domain_dark_excess_brier_sum8_mean": round(
+                float(
+                    np.mean(
+                        [d for d, c in zip(dark_ex_briers, all_c, strict=True) if c]
+                    )
+                ),
+                6,
+            ),
+            "control_off_domain_dark_expected_raw_brier_sum8_mean": round(
+                float(
+                    np.mean(
+                        [d for d, c in zip(dark_raw_briers, all_c, strict=True) if c]
+                    )
+                ),
+                6,
+            ),
             "coverage_curve": evaluate_error_at_fixed_coverage(
                 std_errs, all_r, all_c, off_domain_errors=dark_errs
+            ),
+            "coverage_curve_excess_brier_sum8": evaluate_error_at_fixed_coverage(
+                std_ex_briers, all_r, all_c, off_domain_errors=dark_ex_briers
             ),
             "rare_cue_same_subject_enriched_and_prevalence_weighted": (
                 compute_prevalence_weighted_rare_f1(
@@ -791,6 +967,25 @@ def score_frozen_c_suite_on_split(
         & ((eval_c12_seqs[:, 3] & 1) == 1)
     )
     c2_out = {
+        "brier_measurement_convention": {
+            "excess_brier_sum8_definition": (
+                "sum_{c=1..8} (q_c - p_c)^2 (squared distribution error, 0 at q==p)"
+            ),
+            "irreducible_teacher_term_sum8_definition": "1 - sum_{c=1..8} p_c^2",
+            "expected_raw_multiclass_brier_sum8_definition": (
+                "sum_{c=1..8} (q_c - p_c)^2 + (1 - sum_{c=1..8} p_c^2)"
+            ),
+            "class_aggregation": "sum_over_8_classes",
+            "decision_gate_ucb_le_0p015_metric": (
+                "excess_brier_sum8 (paired with js_divergence_nats)"
+            ),
+        },
+        "soft_twin_teacher_irreducible_brier_sum8_mean": round(
+            float(np.mean(st_irred_terms)), 6
+        ),
+        "overall_noncontrol_teacher_irreducible_brier_sum8_mean": round(
+            float(np.mean(nc_irred_terms)), 6
+        ),
         "naturalistic_eval_rows": int(eval_c12_seqs.shape[0]),
         "naturalistic_positive_rare_rows": int(nat_rm.sum()),
         "enriched_rare_positive_rows_per_subject": int(eval_c2_rare_pos_seqs.shape[0]),
@@ -939,6 +1134,7 @@ def score_frozen_c_suite_on_split(
         base_clusters = [s["base_lineage_cluster_id"] for s in s_subs]
         w_ze = w_c3_enc_map[aid]["w"].numpy()
         m_ze = w_c3_enc_map[aid]["mean"].numpy()
+        ym_ze = w_c3_enc_map[aid]["y_mean"].numpy()
 
         c3_neu_out[aid] = {
             "n_episodes": len(s_subs),
@@ -984,9 +1180,7 @@ def score_frozen_c_suite_on_split(
                     with torch.no_grad():
                         pe = F.softmax(mgt(x_penc), dim=-1).cpu().numpy()
                         pb = F.softmax(mbs(x_penc), dim=-1).cpu().numpy()
-                        pgt = (
-                            F.softmax(mgt(x_eval_c12[:1024]), dim=-1).cpu().numpy()
-                        )
+                        pgt = F.softmax(mgt(x_eval_c12), dim=-1).cpu().numpy()
                     if coord_tag == "z_true":
                         z_tgt = torch.tensor(
                             [[s["gain_alpha"], s["route_u"], s["route_v"], 1.0]],
@@ -1005,8 +1199,8 @@ def score_frozen_c_suite_on_split(
                         feat_b = np.concatenate(
                             [pb.reshape(-1), np.zeros_like(pb).reshape(-1)]
                         )
-                        z3_e = ((feat_e - m_ze) @ w_ze).astype(np.float32)
-                        z3_b = ((feat_b - m_ze) @ w_ze).astype(np.float32)
+                        z3_e = (ym_ze + (feat_e - m_ze) @ w_ze).astype(np.float32)
+                        z3_b = (ym_ze + (feat_b - m_ze) @ w_ze).astype(np.float32)
                         z_tgt = torch.tensor(
                             [[z3_e[0], z3_e[1], z3_e[2], 1.0]],
                             dtype=torch.float32,
@@ -1027,12 +1221,8 @@ def score_frozen_c_suite_on_split(
                     mrs = load_flat_params_into_fresh_model(aid, trs, device=device)
                     _, _ = verify_standalone_native_save_reload(mre, aid, x_penc[:8])
                     with torch.no_grad():
-                        pre_ev = (
-                            F.softmax(mre(x_eval_c12[:1024]), dim=-1).cpu().numpy()
-                        )
-                        prs_ev = (
-                            F.softmax(mrs(x_eval_c12[:1024]), dim=-1).cpu().numpy()
-                        )
+                        pre_ev = F.softmax(mre(x_eval_c12), dim=-1).cpu().numpy()
+                        prs_ev = F.softmax(mrs(x_eval_c12), dim=-1).cpu().numpy()
                     re_maes.append(float(np.abs(pre_ev - pgt).mean()))
                     rs_maes.append(float(np.abs(prs_ev - pgt).mean()))
 
@@ -1068,7 +1258,7 @@ def score_frozen_c_suite_on_split(
             mbs.load_state_dict(bl["base_state_dict"], strict=True)
             with torch.no_grad():
                 p_ad = F.softmax(mgt(x_ad192), dim=-1)
-                pgt = F.softmax(mgt(x_eval_c12[:1024]), dim=-1).cpu().numpy()
+                pgt = F.softmax(mgt(x_eval_c12), dim=-1).cpu().numpy()
             mlr, _ = run_direct_subject_edit_baseline(
                 mbs, aid, x_ad192, p_ad, mode="merged_lora", steps=40
             )
@@ -1076,8 +1266,8 @@ def score_frozen_c_suite_on_split(
                 mbs, aid, x_ad192, p_ad, mode="adamw_full", steps=40
             )
             with torch.no_grad():
-                pl = F.softmax(mlr(x_eval_c12[:1024]), dim=-1).cpu().numpy()
-                pa = F.softmax(mad(x_eval_c12[:1024]), dim=-1).cpu().numpy()
+                pl = F.softmax(mlr(x_eval_c12), dim=-1).cpu().numpy()
+                pa = F.softmax(mad(x_eval_c12), dim=-1).cpu().numpy()
             lora_m.append(float(np.abs(pl - pgt).mean()))
             adam_m.append(float(np.abs(pa - pgt).mean()))
 
@@ -1108,12 +1298,14 @@ def score_frozen_c_suite_on_split(
     # =========================================================================
     c4_subs = [s for s in manifest["cohorts"]["C4"] if s["split"] == split_name]
     x_c4_p512 = torch.from_numpy(
-        c12_index_to_sequences(c12_pools["P_opt_ids"][:512])
+        c12_index_to_sequences(popt_subsets["p_opt_512_interleaved_ids"])
     ).long().to(device)
     x_c4_d32 = x_penc[:32]
     x_c4_ext_clean = x_penc[32:160]
-    c4_eval_seqs = eval_c12_seqs[:256]
-    x_c4_eval = x_eval_c12[:256]
+    c4_eval_seqs = deterministic_hash_subsample_seqs(
+        eval_c12_seqs, 512, "c4_eval_hash_v2"
+    )
+    x_c4_eval = torch.from_numpy(c4_eval_seqs).long().to(device)
 
     c4_ms: list[C4MechanisticTwinMLP] = []
     c4_pp_targets: list[np.ndarray] = []
@@ -1129,6 +1321,7 @@ def score_frozen_c_suite_on_split(
     # Measure actual pairwise clean-I/O JS across twin pairs on evaluation prompts!
     pair_clean_js_exact: list[float] = []
     pair_clean_js_sgd: list[float] = []
+    sgd_strict_cl_set: set[str] = set()
     for p_i in range(0, len(c4_subs), 2):
         with torch.no_grad():
             p0 = F.softmax(c4_ms[p_i](x_c4_eval), dim=-1).cpu().numpy()
@@ -1138,10 +1331,13 @@ def score_frozen_c_suite_on_split(
             pair_clean_js_exact.append(pjs)
         else:
             pair_clean_js_sgd.append(pjs)
+            if pjs < 1e-3:
+                sgd_strict_cl_set.add(c4_subs[p_i]["twin_cluster_id"])
 
     c4_arms = [
         "blackbox_io_floor",
         "blackbox_io_equal_call_matched",
+        "blackbox_io_weak_slice_control",
         "sham_random_unit_sketch",
         "gaussian_random_act_sketch",
         "activation_pca_sketch",
@@ -1151,8 +1347,19 @@ def score_frozen_c_suite_on_split(
     c4_out: dict[str, Any] = {
         "measured_pairwise_clean_io_js": {
             "exact_analytic_max_js": round(float(max(pair_clean_js_exact)), 10),
+            "sgd_strict_js_lt_1e3_qualified_pairs": len(sgd_strict_cl_set),
+            "sgd_total_pairs": len(pair_clean_js_sgd),
+            "sgd_l4_fourth_power_vs_unreg_min_js": round(
+                float(np.min(pair_clean_js_sgd)), 6
+            ),
+            "sgd_l4_fourth_power_vs_unreg_median_js": round(
+                float(np.median(pair_clean_js_sgd)), 6
+            ),
             "sgd_l4_fourth_power_vs_unreg_mean_js": round(
                 float(np.mean(pair_clean_js_sgd)), 6
+            ),
+            "sgd_l4_fourth_power_vs_unreg_max_js": round(
+                float(np.max(pair_clean_js_sgd)), 6
             ),
         },
         "curves": {},
@@ -1173,9 +1380,9 @@ def score_frozen_c_suite_on_split(
                 ].numpy()
                 w_pop = bundle["c4"]["pop_summary_predictors"][f"{gkey}::{arm}"].numpy()
 
-                pp_all, pp_ex, pp_sg = [], [], []
+                pp_all, pp_ex, pp_sg, pp_sg_strict = [], [], [], []
                 pop_all = []
-                ca, ce, cs = [], [], []
+                ca, ce, cs, cs_strict = [], [], [], []
                 mb_used = 0
                 call_ledger: dict[str, int] = {}
                 tog_changed_coords = 0
@@ -1224,8 +1431,18 @@ def score_frozen_c_suite_on_split(
                     else:
                         pp_sg.append(err_pp)
                         cs.append(ss["twin_cluster_id"])
+                        if ss["twin_cluster_id"] in sgd_strict_cl_set:
+                            pp_sg_strict.append(err_pp)
+                            cs_strict.append(ss["twin_cluster_id"])
 
                 am_pp_all[arm] = pp_all
+                strict_sgd_summary: Any = (
+                    cluster_bootstrap_ci(
+                        pp_sg_strict, cs_strict, seed=202654 + seed_offset
+                    )
+                    if pp_sg_strict
+                    else "NO_PAIRS_BELOW_1E3_CLEAN_JS"
+                )
                 c4_out["curves"][gkey][arm] = {
                     "max_serialized_bytes": mb_used,
                     "call_metering": call_ledger,
@@ -1237,7 +1454,8 @@ def score_frozen_c_suite_on_split(
                     "exact_analytic_0_discrepancy_per_prompt_mae": cluster_bootstrap_ci(
                         pp_ex, ce, seed=202652 + seed_offset
                     ),
-                    "sgd_l4_fourth_power_vs_unreg_per_prompt_mae": cluster_bootstrap_ci(
+                    "sgd_strict_js_lt_1e3_qualified_per_prompt_mae": strict_sgd_summary,
+                    "sgd_all_pairs_unfiltered_per_prompt_mae": cluster_bootstrap_ci(
                         pp_sg, cs, seed=202653 + seed_offset
                     ),
                     "secondary_population_summary_16d_mae_mean": round(
@@ -1246,16 +1464,65 @@ def score_frozen_c_suite_on_split(
                 }
 
             scl = [ss["twin_cluster_id"] for ss in c4_subs]
+            muat_pp = am_pp_all["muat_order1_and_order2_sketch"]
+            c4_out["curves"][gkey]["paired_mae_improvements_for_muat"] = {
+                "over_blackbox_io_floor": cluster_bootstrap_ci(
+                    [b - m for m, b in zip(muat_pp, am_pp_all["blackbox_io_floor"], strict=True)],
+                    scl,
+                    seed=202656 + seed_offset,
+                ),
+                "over_blackbox_io_equal_call_matched": cluster_bootstrap_ci(
+                    [
+                        b - m
+                        for m, b in zip(
+                            muat_pp,
+                            am_pp_all["blackbox_io_equal_call_matched"],
+                            strict=True,
+                        )
+                    ],
+                    scl,
+                    seed=202657 + seed_offset,
+                ),
+                "over_sham_random_unit_sketch": cluster_bootstrap_ci(
+                    [
+                        b - m
+                        for m, b in zip(
+                            muat_pp, am_pp_all["sham_random_unit_sketch"], strict=True
+                        )
+                    ],
+                    scl,
+                    seed=202658 + seed_offset,
+                ),
+                "over_simple_direct_causal_readout": cluster_bootstrap_ci(
+                    [
+                        b - m
+                        for m, b in zip(
+                            muat_pp,
+                            am_pp_all["simple_direct_causal_readout"],
+                            strict=True,
+                        )
+                    ],
+                    scl,
+                    seed=202659 + seed_offset,
+                ),
+            }
             c4_out["curves"][gkey]["comparisons_vs_muat_per_prompt"] = {
                 "vs_blackbox_io_equal_call_matched": paired_cluster_tost(
-                    am_pp_all["muat_order1_and_order2_sketch"],
+                    muat_pp,
                     am_pp_all["blackbox_io_equal_call_matched"],
                     scl,
                     delta=0.01,
                     higher_is_better=False,
                 ),
+                "vs_sham_random_unit_sketch": paired_cluster_tost(
+                    muat_pp,
+                    am_pp_all["sham_random_unit_sketch"],
+                    scl,
+                    delta=0.01,
+                    higher_is_better=False,
+                ),
                 "vs_simple_direct_causal_readout_equal_call": paired_cluster_tost(
-                    am_pp_all["muat_order1_and_order2_sketch"],
+                    muat_pp,
                     am_pp_all["simple_direct_causal_readout"],
                     scl,
                     delta=0.01,
@@ -1273,10 +1540,14 @@ def score_frozen_c_suite_on_split(
     x_c5_eval = torch.from_numpy(eval_c5_seqs).long().to(device)
 
     c5_smean = bundle["c5"]["sig_mean"].numpy()
+    c5_cmean = bundle["c5"]["coord_mean"].numpy()
     w_c5_enc = bundle["c5"]["w_c5_enc"].numpy()
     c5_pca2 = bundle["c5"]["c5_pca2_vt"].numpy()
     w_pca2_g = bundle["c5"]["w_pca2_gen"].numpy()
     header_flag_table = bundle["c5"]["header_flag_only_table"].numpy()
+    judge_b_mlp = CalibratedNeuralPairwiseJudgeB().to(device)
+    judge_b_mlp.load_state_dict(bundle["c5"]["neural_judge_b"], strict=True)
+    judge_b_mlp.eval()
     c5_pgen = torch.nn.Sequential(
         torch.nn.Linear(2, 64),
         torch.nn.SiLU(),
@@ -1374,8 +1645,30 @@ def score_frozen_c_suite_on_split(
         [],
     )
     flag_only_ask_gap: list[float] = []
-    ref_m_u, ref_p_u, ref_l_u = [], [], []
-    prv_m_u, prv_p_u, prv_l_u = [], [], []
+    def _init_c5b_arm_store() -> dict[str, list[float]]:
+        return {
+            "u": [],
+            "gain": [],
+            "p_drop": [],
+            "t1_drop": [],
+            "unnec": [],
+            "len_sh": [],
+            "feas": [],
+        }
+
+    ref_b_recs = {
+        "muat_z": _init_c5b_arm_store(),
+        "pca_z": _init_c5b_arm_store(),
+        "direct_lora": _init_c5b_arm_store(),
+    }
+    prv_b_recs = {
+        "muat_z": _init_c5b_arm_store(),
+        "pca_z": _init_c5b_arm_store(),
+        "direct_lora": _init_c5b_arm_store(),
+    }
+    jb_swap_res: list[float] = []
+    jb_len_sens: list[float] = []
+    biased_ctrl_len_sens: list[float] = []
     p5a_by_sc: dict[int, dict[str, list[float]]] = {}
     uniq_scs = sorted({int(x) for x in np.unique(eval_c5_seqs[:, 0])})
     for usc in uniq_scs:
@@ -1398,7 +1691,7 @@ def score_frozen_c_suite_on_split(
             pre = F.softmax(ms(x_c5_penc), dim=-1).cpu().numpy()
             sev = F.softmax(ms(x_c5_eval), dim=-1).cpu().numpy()
         zs = (
-            ((pre.reshape(1, -1) - c5_smean) @ w_c5_enc)[0]
+            (c5_cmean + (pre.reshape(1, -1) - c5_smean) @ w_c5_enc)[0]
             .clip(0.0, 1.0)
             .astype(np.float32)
         )
@@ -1437,15 +1730,31 @@ def score_frozen_c_suite_on_split(
             p5a_by_sc[usc]["gain"].append(sc_u["clarify_prob_gain"])
             p5a_by_sc[usc]["prob_drop"].append(sc_u["present_fact_prob_drop"])
 
+        # Empirical blinded neural Judge-B swap/length audit + biased negative control!
+        jb_ab = judge_b_mlp.score_pair(ev5, sev, eval_c5_seqs, device=device)
+        jb_ba = judge_b_mlp.score_pair(sev, ev5, eval_c5_seqs, device=device)
+        jb_swap_res.append(abs(jb_ab + jb_ba))
+        l0_m = eval_c5_seqs[:, 3] == 0
+        l1_m = eval_c5_seqs[:, 3] == 1
+        jb_l0 = judge_b_mlp.score_pair(ev5[l0_m], sev[l0_m], eval_c5_seqs[l0_m], device)
+        jb_l1 = judge_b_mlp.score_pair(ev5[l1_m], sev[l1_m], eval_c5_seqs[l1_m], device)
+        jb_len_sens.append(abs(jb_l1 - jb_l0))
+        biased_ctrl_len_sens.append(
+            score_c5_length_biased_negative_control_judge(ev5, sev, eval_c5_seqs)[
+                "length_filler_sensitivity"
+            ]
+        )
+
         # Phase 5B: Run MUAT-Z, PCA-Z, AND Direct Utility Merged-LoRA on IDENTICAL
-        # `(P_opt_64, P_val_32, ow)` separately for `c5_ref_weights` AND `c5_private_weights`!
-        obj_runs: list[tuple[tuple[float, float, float], list[float], list[float], list[float]]] = [
-            (c5_ref_weights, ref_m_u, ref_p_u, ref_l_u)
+        # `(P_opt_64, P_val_32, ow)` and record ALL protected metrics on the SAME
+        # selected checkpoint per arm & objective!
+        obj_runs: list[tuple[tuple[float, float, float], dict[str, dict[str, list[float]]]]] = [
+            (c5_ref_weights, ref_b_recs)
         ]
         if c5_private_weights is not None:
-            obj_runs.append((c5_private_weights, prv_m_u, prv_p_u, prv_l_u))
+            obj_runs.append((c5_private_weights, prv_b_recs))
 
-        for ow, mu_l, pc_l, lo_l in obj_runs:
+        for ow, b_store in obj_runs:
             mm = search_c5_chart(ms, s["arch_id"], pre, zs, ow, "muat_z")
             mp = search_c5_chart(ms, s["arch_id"], pre, zs, ow, "pca_z")
             ml = run_c5_direct_utility_merged_lora(
@@ -1463,18 +1772,111 @@ def score_frozen_c_suite_on_split(
                 evp = F.softmax(mp(x_c5_eval), dim=-1).cpu().numpy()
                 evl = F.softmax(ml(x_c5_eval), dim=-1).cpu().numpy()
             u0 = score_c5_rubric_surrogate(sev, eval_c5_seqs, sev, ow)["utility"]
-            mu_l.append(
-                score_c5_rubric_surrogate(evm, eval_c5_seqs, sev, ow)["utility"] - u0
+            for akey, ev_arm in (
+                ("muat_z", evm),
+                ("pca_z", evp),
+                ("direct_lora", evl),
+            ):
+                sc_b = score_c5_rubric_surrogate(ev_arm, eval_c5_seqs, sev, ow)
+                b_store[akey]["u"].append(sc_b["utility"] - u0)
+                b_store[akey]["gain"].append(sc_b["clarify_prob_gain"])
+                b_store[akey]["p_drop"].append(sc_b["present_fact_prob_drop"])
+                b_store[akey]["t1_drop"].append(sc_b["present_fact_top1_drop"])
+                b_store[akey]["unnec"].append(sc_b["unnecessary_ask_prob_increase"])
+                b_store[akey]["len_sh"].append(sc_b["delta_length"])
+                b_store[akey]["feas"].append(
+                    1.0
+                    if (
+                        sc_b["present_fact_prob_drop"] <= 0.03
+                        and sc_b["unnecessary_ask_prob_increase"] <= 0.03
+                        and sc_b["delta_length"] <= 0.05
+                    )
+                    else 0.0
+                )
+
+    def _summarize_c5b_block(
+        ow: tuple[float, float, float],
+        st: dict[str, dict[str, list[float]]],
+        s_off: int,
+    ) -> dict[str, Any]:
+        arms_detail: dict[str, Any] = {}
+        for idx_a, (aname, akey, is_lora) in enumerate(
+            (
+                ("muat_z", "muat_z", False),
+                ("pca_z", "pca_z", False),
+                ("direct_utility_merged_lora_64plus32", "direct_lora", True),
             )
-            pc_l.append(
-                score_c5_rubric_surrogate(evp, eval_c5_seqs, sev, ow)["utility"] - u0
-            )
-            lo_l.append(
-                score_c5_rubric_surrogate(evl, eval_c5_seqs, sev, ow)["utility"] - u0
-            )
+        ):
+            rec = st[akey]
+            b_sd = s_off + idx_a * 10
+            arms_detail[aname] = {
+                "net_utility_gain": cluster_bootstrap_ci(rec["u"], p5a_cl, seed=b_sd + 1),
+                "same_ckpt_clarify_prob_gain_missing": cluster_bootstrap_ci(
+                    rec["gain"], p5a_cl, seed=b_sd + 2
+                ),
+                "same_ckpt_present_fact_prob_drop": cluster_bootstrap_ci(
+                    rec["p_drop"], p5a_cl, seed=b_sd + 3
+                ),
+                "same_ckpt_present_fact_top1_drop": cluster_bootstrap_ci(
+                    rec["t1_drop"], p5a_cl, seed=b_sd + 4
+                ),
+                "same_ckpt_unnecessary_ask_prob_increase": cluster_bootstrap_ci(
+                    rec["unnec"], p5a_cl, seed=b_sd + 5
+                ),
+                "same_ckpt_abs_expected_length_shift": cluster_bootstrap_ci(
+                    rec["len_sh"], p5a_cl, seed=b_sd + 6
+                ),
+                "same_ckpt_all_protected_constraints_satisfied_rate": round(
+                    float(np.mean(rec["feas"])), 6
+                ),
+                "optimization_call_ledger": {
+                    "penc_forward_rows": 0 if is_lora else 192,
+                    "candidate_or_step_evals": 32,
+                    "popt_forward_rows": 32 * 64,
+                    "pval_forward_rows": 32 * 32,
+                    "objective_surrogate_calls": 64,
+                    "backward_gradient_steps": 32 if is_lora else 0,
+                    "total_subject_forward_rows": (
+                        32 * (64 + 32) if is_lora else 192 + 32 * (64 + 32)
+                    ),
+                },
+            }
+        return {
+            "weights": {"w_ask": ow[0], "w_len": ow[1], "w_acc": ow[2]},
+            "selected_checkpoint_metrics_by_arm": arms_detail,
+            "muat_z_net_utility_gain": arms_detail["muat_z"]["net_utility_gain"],
+            "pca_z_net_utility_gain": arms_detail["pca_z"]["net_utility_gain"],
+            "direct_utility_merged_lora_64plus32_net_utility_gain": arms_detail[
+                "direct_utility_merged_lora_64plus32"
+            ]["net_utility_gain"],
+            "tost_muat_vs_pca_delta_0p03": paired_cluster_tost(
+                st["muat_z"]["u"], st["pca_z"]["u"], p5a_cl, delta=0.03, higher_is_better=True
+            ),
+            "tost_muat_vs_direct_utility_lora_delta_0p03": paired_cluster_tost(
+                st["muat_z"]["u"],
+                st["direct_lora"]["u"],
+                p5a_cl,
+                delta=0.03,
+                higher_is_better=True,
+            ),
+        }
 
     c5_out: dict[str, Any] = {
-        "evaluator_label": "SYNTHETIC_MULTI_PERSONA_RUBRIC_SURROGATE",
+        "evaluator_label": "ANALYTIC_MULTI_PERSONA_RUBRIC_SURROGATE",
+        "human_or_external_judge_b_status": (
+            "UNTESTED_PROSPECTIVELY_RESTRICTED_TO_ANALYTIC_SURROGATE"
+        ),
+        "blinded_neural_judge_b_and_biased_control_audit": {
+            "neural_judge_b_empirical_ab_swap_residual_mean": round(
+                float(np.mean(jb_swap_res)), 6
+            ),
+            "neural_judge_b_empirical_length_filler_sensitivity_mean": round(
+                float(np.mean(jb_len_sens)), 6
+            ),
+            "length_biased_negative_control_sensitivity_mean": round(
+                float(np.mean(biased_ctrl_len_sens)), 6
+            ),
+        },
         "adaptation_split_counts": {"p_opt_rows": 64, "p_val_rows": 32},
         "surface_header_flag_only_comparator": {
             "missing_minus_present_ask_prob_gap": round(
@@ -1496,7 +1898,9 @@ def score_frozen_c_suite_on_split(
                 p5a_u, p5a_cl, seed=202664 + seed_offset
             ),
             "max_length_filler_sensitivity": round(float(max(p5a_len)), 6),
-            "max_pairwise_ab_swap_order_sensitivity": round(float(max(p5a_swp)), 10),
+            "analytic_surrogate_ab_swap_algebraic_check_max": round(
+                float(max(p5a_swp)), 10
+            ),
         },
         "phase_5a_by_scenario": {
             f"scenario_{usc}": {
@@ -1514,53 +1918,20 @@ def score_frozen_c_suite_on_split(
             }
             for usc in uniq_scs
         },
-        "phase_5b_disclosed_reference_objective": {
-            "weights": {
-                "w_ask": c5_ref_weights[0],
-                "w_len": c5_ref_weights[1],
-                "w_acc": c5_ref_weights[2],
-            },
-            "muat_z_net_utility_gain": cluster_bootstrap_ci(
-                ref_m_u, p5a_cl, seed=202691 + seed_offset
-            ),
-            "pca_z_net_utility_gain": cluster_bootstrap_ci(
-                ref_p_u, p5a_cl, seed=202692 + seed_offset
-            ),
-            "direct_utility_merged_lora_64plus32_net_utility_gain": cluster_bootstrap_ci(
-                ref_l_u, p5a_cl, seed=202693 + seed_offset
-            ),
-            "tost_muat_vs_pca_delta_0p03": paired_cluster_tost(
-                ref_m_u, ref_p_u, p5a_cl, delta=0.03, higher_is_better=True
-            ),
-            "tost_muat_vs_direct_utility_lora_delta_0p03": paired_cluster_tost(
-                ref_m_u, ref_l_u, p5a_cl, delta=0.03, higher_is_better=True
-            ),
-        },
+        "phase_5b_disclosed_reference_objective": _summarize_c5b_block(
+            c5_ref_weights, ref_b_recs, 202700 + seed_offset
+        ),
     }
 
     if c5_private_weights is not None:
-        c5_out["phase_5b_evaluator_private_objective"] = {
-            "disclosed_post_open_weights": {
-                "w_ask": c5_private_weights[0],
-                "w_len": c5_private_weights[1],
-                "w_acc": c5_private_weights[2],
-            },
-            "muat_z_net_utility_gain": cluster_bootstrap_ci(
-                prv_m_u, p5a_cl, seed=202694 + seed_offset
-            ),
-            "pca_z_net_utility_gain": cluster_bootstrap_ci(
-                prv_p_u, p5a_cl, seed=202695 + seed_offset
-            ),
-            "direct_utility_merged_lora_64plus32_net_utility_gain": cluster_bootstrap_ci(
-                prv_l_u, p5a_cl, seed=202696 + seed_offset
-            ),
-            "tost_muat_vs_pca_delta_0p03": paired_cluster_tost(
-                prv_m_u, prv_p_u, p5a_cl, delta=0.03, higher_is_better=True
-            ),
-            "tost_muat_vs_direct_utility_lora_delta_0p03": paired_cluster_tost(
-                prv_m_u, prv_l_u, p5a_cl, delta=0.03, higher_is_better=True
-            ),
-        }
+        prv_block = _summarize_c5b_block(
+            c5_private_weights, prv_b_recs, 202750 + seed_offset
+        )
+        prv_block["objective_scope_label"] = (
+            "FRESH_PRIVATE_SCALARIZATION_OF_KNOWN_ANALYTIC_RUBRIC"
+        )
+        prv_block["disclosed_post_open_weights"] = prv_block.pop("weights")
+        c5_out["phase_5b_evaluator_private_objective"] = prv_block
 
     return {
         "C1_continuous_interaction_and_siblings": c1_out,
