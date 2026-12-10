@@ -243,10 +243,38 @@ def _worker_batch_upper_bound_usd(
     )
 
 
+KNOWN_EXTERNAL_S_REVIEW_APP_TO_RUNG: dict[str, str] = {
+    "ap-6Smh09mJy1upMgXpfBB7bc": "S1",
+    "ap-L9tZoPEhQ4J7MS14TTJqOC": "S1",
+    "ap-xIBxMRgluVsEHRJnEJeaNJ": "S1",
+    "ap-uVB1N8GPRdFWW7PC1pEWJz": "S1",
+    "ap-R5VSq78O8xZ62jw1pZyzXl": "S1",
+}
+
+
+def _attribute_external_s_app_to_rung(app_id: str, desc: str) -> str | None:
+    """Attribute an external S-ladder verifier app to `S1..S6` (or `None` if unapportioned)."""
+    if app_id in KNOWN_EXTERNAL_S_REVIEW_APP_TO_RUNG:
+        return KNOWN_EXTERNAL_S_REVIEW_APP_TO_RUNG[app_id]
+    dl = desc.lower()
+    for r_id in ALLOWED_RUNGS:
+        rl = r_id.lower()
+        if f"-{rl}" in dl or f"_{rl}" in dl or f" {rl}" in dl:
+            return r_id
+    return None
+
+
 def _classify_billing_family(desc: str) -> str | None:
     """Classify Modal app description into `'c1e'` or `'s_ladder'` (never double-counting)."""
     dl = desc.lower()
-    if "s-c1e" in dl or "s_c1e" in dl or "s-ladder" in dl or "s_ladder" in dl:
+    if (
+        "s-c1e" in dl
+        or "s_c1e" in dl
+        or "s-ladder" in dl
+        or "s_ladder" in dl
+        or "s1-" in dl
+        or "s1_" in dl
+    ):
         return "s_ladder"
     if "c1e" in dl or "c1-e" in dl:
         return "c1e"
@@ -334,6 +362,7 @@ def _load_s_billing_ledger(ledger_path: Path) -> dict[str, Any]:
 
 
 def _save_s_billing_ledger(ledger_path: Path, ledger: dict[str, Any]) -> None:
+    ledger["rung_subcaps_usd"] = RUNG_SUBCAP_USD
     tmp_p = ledger_path.with_suffix(".json.tmp")
     tmp_p.write_text(
         json.dumps(ledger, indent=2, sort_keys=True) + "\n",
@@ -415,21 +444,39 @@ def compute_effective_combined_c1e_plus_s_spend_summary(
 
     s_preledger_our_runner = 0.0
     s_ext_settled = 0.0
+    s_ext_by_rung: dict[str, float] = {r: 0.0 for r in ALLOWED_RUNGS}
+    s_ext_unapportioned = 0.0
+    s_ext_apps_detail: dict[str, dict[str, Any]] = {}
     for aid, sc in s_settled.items():
         if aid in s_local_by_app:
             continue
-        if desc_map.get(aid, "") == "muat-zoo1-s-c1e-ladder-runner":
+        d_str = desc_map.get(aid, "")
+        if d_str == "muat-zoo1-s-c1e-ladder-runner":
             s_preledger_our_runner += sc
         else:
             s_ext_settled += sc
+            attr_r = _attribute_external_s_app_to_rung(aid, d_str)
+            if attr_r is not None:
+                s_ext_by_rung[attr_r] = round(s_ext_by_rung[attr_r] + sc, 8)
+            else:
+                s_ext_unapportioned = round(s_ext_unapportioned + sc, 8)
+            s_ext_apps_detail[aid] = {
+                "attributed_rung": attr_r or "UNAPPORTIONED_CHARGED_CONSERVATIVELY",
+                "cost_usd": round(sc, 8),
+                "description": d_str,
+            }
 
     active_rungs_touched = {
         str(ent.get("rung_id", active_rung)) for ent in s_ledger["entries"]
     } | {active_rung}
-    s_ext_with_floor = max(
-        EXTERNAL_S_VERIFIER_FLOOR_PER_RUNG_USD * float(len(active_rungs_touched)),
-        s_ext_settled,
-    )
+    s_ext_with_floor = sum(
+        max(EXTERNAL_S_VERIFIER_FLOOR_PER_RUNG_USD, s_ext_by_rung[r_t])
+        for r_t in active_rungs_touched
+    ) + sum(
+        s_ext_by_rung[r_u]
+        for r_u in ALLOWED_RUNGS
+        if r_u not in active_rungs_touched
+    ) + s_ext_unapportioned
     s_reconciled = 0.0
     s_unsettled_excess = 0.0
     active_rung_settled_excess = 0.0
@@ -445,10 +492,16 @@ def compute_effective_combined_c1e_plus_s_spend_summary(
     )
     combined_effective_usd = round(c1e_effective_usd + s_effective_usd, 6)
 
+    # Conservative per-rung attribution: charge rung's attributed external review apps
+    # PLUS 100% of any unapportioned external S-ladder review apps (>= $0.02 floor).
+    active_rung_ext_conservative = max(
+        EXTERNAL_S_VERIFIER_FLOOR_PER_RUNG_USD,
+        s_ext_by_rung[active_rung] + s_ext_unapportioned,
+    )
     rung_effective_usd = round(
         s_local_by_rung[active_rung]
         + active_rung_settled_excess
-        + EXTERNAL_S_VERIFIER_FLOOR_PER_RUNG_USD
+        + active_rung_ext_conservative
         + (s_preledger_our_runner if active_rung == "S1" else 0.0),
         6,
     )
@@ -472,6 +525,9 @@ def compute_effective_combined_c1e_plus_s_spend_summary(
         "active_rung_subcap_usd": rung_subcap,
         "provider_settled_c1e_usd": round(prov["settled_c1e_total_usd"], 6),
         "provider_settled_s_ladder_usd": round(prov["settled_s_ladder_total_usd"], 6),
+        "external_s_verifier_settled_usd": round(s_ext_settled, 6),
+        "external_s_verifier_unapportioned_usd": round(s_ext_unapportioned, 6),
+        "external_s_verifier_apps": s_ext_apps_detail,
         "c1e_effective_all_in_usd": c1e_effective_usd,
         "s_ladder_effective_all_in_usd": s_effective_usd,
         "combined_effective_spent_usd": combined_effective_usd,
@@ -498,6 +554,7 @@ def _reserve_s_stage_before_launch(
     timeout_sec: int,
     rate_usd_per_hr: float,
     downstream_rung_reserve_usd: float = 0.0,
+    active_app_id: str | None = None,
 ) -> tuple[str, dict[str, Any]]:
     stage_ub = _worker_batch_upper_bound_usd(n_workers, timeout_sec, rate_usd_per_hr)
     pre = compute_effective_combined_c1e_plus_s_spend_summary(
@@ -517,7 +574,7 @@ def _reserve_s_stage_before_launch(
             f"RUNG {rung_id} SUB-CAP STOP before '{stage}': "
             f"{pre['active_rung_worst_case_committed_usd']} > {RUNG_SUBCAP_USD[rung_id]}"
         )
-    app_id = str(getattr(app, "app_id", "") or "").strip()
+    app_id = str(active_app_id or getattr(app, "app_id", "") or "").strip()
     if not app_id:
         raise SC1EGuardError("Active Modal app.app_id missing inside local_entrypoint!")
     entry_id = f"{rung_id}_{stage}_{uuid.uuid4().hex[:10]}"

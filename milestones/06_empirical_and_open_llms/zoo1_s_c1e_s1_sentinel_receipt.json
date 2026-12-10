@@ -1,0 +1,37 @@
+{
+  "billing_after_sentinel": {
+    "active_rung": "S1",
+    "active_rung_effective_spent_usd": 0.41729,
+    "active_rung_remaining_headroom_usd": 1.88271,
+    "active_rung_subcap_usd": 2.3,
+    "active_rung_worst_case_committed_usd": 0.41729,
+    "c1e_effective_all_in_usd": 1.795202,
+    "combined_effective_spent_usd": 2.316095,
+    "combined_remaining_headroom_usd": 15.683905,
+    "combined_worst_case_committed_usd": 2.316095,
+    "downstream_rung_reserve_usd": 0.0,
+    "hard_combined_cap_usd": 18.0,
+    "inflight_s_entries_count": 6,
+    "next_stage_upper_bound_usd": 0.0,
+    "provider_settled_c1e_usd": 1.552083,
+    "provider_settled_s_ladder_usd": 0.280235,
+    "s_ladder_effective_all_in_usd": 0.520893,
+    "s_unsettled_local_excess_usd": 0.240659
+  },
+  "cold_fresh_unique_models_trained": 26,
+  "cold_gpu_elapsed_sec_sum": 357.103,
+  "cold_sec_per_unique_model": 13.7347,
+  "manifest_sha256_verified": "5b08e7a4d64831ebffe965b8351479fdba2fed0cddf79bf40ba02bb212dabb01",
+  "projected_remaining_rung_train_plus_eval_usd": 2.0554,
+  "rung_id": "S1",
+  "same_sign_byte_identical_source_pairs": 4,
+  "schema_version": "muat_zoo1_s_c1e_sentinel_receipt_v1",
+  "sentinel_blocks": [
+    "S1_dev_val_s1_gru_35k_blk00",
+    "S1_dev_val_s1_tf_34k_blk00"
+  ],
+  "sentinel_cost_screen_passed": false,
+  "sentinel_qualification_rate": 0.233333,
+  "sentinel_qualified_slots": 7,
+  "sentinel_total_slots": 30
+}

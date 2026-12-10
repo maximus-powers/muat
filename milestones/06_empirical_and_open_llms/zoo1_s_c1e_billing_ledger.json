@@ -180,13 +180,63 @@
       "worker_elapsed_secs": [
         55.4993
       ]
+    },
+    {
+      "app_id": "ap-W1vMJa1VpGU88QUvcWQ1Hm",
+      "completed_unix": 1796912878.997,
+      "entry_id": "S1_cold_sentinel_wave0_f09073f341",
+      "metered_upper_usd": 0.135015,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 0.325833,
+      "rung_id": "S1",
+      "stage": "cold_sentinel_wave0",
+      "started_unix": 1796912626.343,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        126.3257,
+        236.329
+      ]
+    },
+    {
+      "app_id": "ap-gQFqGmCSpdRbDwYiwKSUrt",
+      "entry_id": "S1_zero_retraining_pilot_teacher_forensics_cpu_65507beb2a",
+      "error_summary": "ModuleNotFoundError: No module named 'tensorboard'",
+      "failed_unix": 1796913195.869,
+      "metered_upper_usd": 0.015,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1",
+      "stage": "zero_retraining_pilot_teacher_forensics_cpu",
+      "started_unix": 1796913188.049,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "timeout_sec": 240
+    },
+    {
+      "app_id": "ap-UHZhUwXZKPoGKdc85ssLyZ",
+      "completed_unix": 1796913269.946,
+      "entry_id": "S1_zero_retraining_pilot_teacher_forensics_cpu_cb14a741e2",
+      "metered_upper_usd": 0.003462,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.2,
+      "reserved_upper_bound_usd": 0.015,
+      "rung_id": "S1",
+      "stage": "zero_retraining_pilot_teacher_forensics_cpu",
+      "started_unix": 1796913237.638,
+      "status": "COMPLETED_LOCAL",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        32.3075
+      ]
     }
   ],
   "hard_combined_c1e_plus_s_cap_usd": 18.0,
   "rung_subcaps_usd": {
     "S1": 2.3,
     "S2": 1.8,
-    "S3": 2.8,
+    "S3": 2.6,
     "S4": 2.6,
     "S5": 3.1,
     "S6": 3.7
