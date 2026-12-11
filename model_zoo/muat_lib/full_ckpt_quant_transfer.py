@@ -1,13 +1,18 @@
-"""Lane C: True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
+"""Lane C (`v1.1`): True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
 
 Implements full-module (`Embeddings + Trunk Attention/Conv/FFN + Head`) quantization
-with tied-storage (`data_ptr()`) preservation, hard runtime zero-`FP32`-subject-forward
+with tied-storage (`data_ptr()`) preservation, `FP16_MIN_SAFE_SCALE = 1e-4` zero-scale
+underflow protection across all 5 quantized schemes, hard runtime zero-`FP32`-subject-forward
 enforcement (`ZeroFp32SubjectForwardGuard`), Ryan Xu 4-role probe isolation (`0` shared
 tensors across `P_enc_gallery`, `P_enc_query`, `P_opt`, `P_val`, `D_eval_dev`; `0`
-`sealed_test` looks), crossed `3 x 4` training-subject x deployed-meta-precision grids
-with `0.5x` capacity control and 100% end-to-end resource accounting, multi-layer
-full-checkpoint 7-arm post-edit quantization stability, and `<1s` multi-layer
-Jacobian-vs-deadzone falsifiers for Wave-8 candidate theory.
+`sealed_test` looks), set-invariant observable-conditioned behavioral moment signatures
+across disjoint `P_enc_gallery` and `P_enc_query`, `FP64 DGEMM` cosine retrieval before
+`tol = 1e-12` tie credit across all 7 schemes & 7 retrieval methods, separated live peak
+working memory vs. offline serialized payload bytes (`STORAGE_COMPRESSION_PASS_ONLY`
+reachable & honest), tamper-evident Phase-A / Phase-B `fitted_packet_sha256` verification,
+multi-layer full-checkpoint 7-arm post-edit quantization stability, Cohort C2 `1M-10M`
+Real-HF L4 GPU worker execution, JSON-bound report rendering via `harness.report_gen`,
+and `<1s` multi-layer Jacobian-vs-deadzone falsifiers for Wave-8 candidate theory.
 """
 from __future__ import annotations
 
@@ -17,7 +22,8 @@ import hashlib
 import json
 import math
 import time
-from collections.abc import Mapping, Sequence
+import tracemalloc
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
@@ -27,6 +33,12 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from .harness.report_gen import (
+    JsonBoundColumn,
+    render_json_bound_markdown_table,
+    verify_markdown_repo_hygiene,
+    verify_markdown_table_against_json,
+)
 from .m5_compilation_engine import solve_dual_gram_ridge_head
 from .m8_scaling_metrology import forward_kl_nats, full_total_variation
 from .real_hf_pilot import (
@@ -37,48 +49,84 @@ from .real_hf_pilot import (
     QUARANTINED_STAGE2_CHILD_REPOS,
     QUARANTINED_STAGE2_PARENT_REPOS,
     BranchSpec,
+    _prepare_model_inputs,
     all_candidate_code_match_credit,
     all_candidate_tie_aware_argmax_credit,
     assert_repo_allowed_in_stage2,
+    audit_head_hook_parity_on_2_public_examples,
     count_unique_params_by_data_ptr,
     load_strict_hf_module,
     load_strict_peft_merged_child,
+    preprocess_text_rows_to_batches,
+    preprocess_vision_rows_to_batches,
+    resolve_documented_label_bijection,
+    stream_and_partition_dataset,
 )
 
 __all__ = [
     "COHORT_C1_MAX_UNIQUE_PARAMS",
     "DETERMINISTIC_LANE_C_SEED",
+    "FP16_MIN_SAFE_SCALE",
     "HARD_UNIQUE_PARAM_CEILING",
     "LANE_C_EXCLUDED_CONSTANT_CONTROL_REPOS",
     "LANE_C_NON_INFERIORITY_MARGINS",
     "LANE_C_STUDY_ID",
     "LANE_C_STUDY_SUBCAP_USD",
+    "PRESERVED_CPU_RECEIPT_V1_SHA256",
+    "PRESERVED_MANIFEST_V1_SHA256",
     "SUPPORTED_QUANT_SCHEMES",
+    "BehavioralSurfaceMetaNet",
     "ControlledFullCkptTransformer",
     "FourRoleProbeBanks",
     "TensorQuantizationRecord",
+    "UnmergedQuantizedAdapterConv2d",
     "UnmergedQuantizedAdapterLinear",
     "ZeroFp32SubjectForwardGuard",
+    "aggregate_and_render_lane_c_full_quant_report",
     "apply_exact_hidden_permutation_gauge",
+    "apply_real_hf_hidden_ffn_permutation_gauge",
     "assert_lane_c_repo_eligible",
     "audit_cohort_c2_strict_loads_zero_eval_queries",
     "build_cohort_c1_independent_lineages",
     "build_cohort_c1_probe_banks",
+    "classify_lane_c_resource_efficiency_verdict",
+    "compile_crossed_3x4_pre_eval_packet",
+    "compute_lane_c_fitted_packet_sha256",
+    "compute_set_invariant_behavioral_signature",
+    "evaluate_crossed_3x4_phase_b_packet",
     "evaluate_full_ckpt_multi_precision_retrieval",
+    "evaluate_multilayer_7arm_phase_b_packet",
     "evaluate_multilayer_full_ckpt_7arm_stability",
+    "extract_unlabeled_observable_features_fp64",
+    "fit_crossed_3x4_phase_a_packet",
+    "fit_multilayer_7arm_phase_a_packet",
     "quantize_full_module_with_audit",
     "quantize_weight_tensor_with_exact_audit",
+    "render_and_verify_lane_c_full_quant_report",
+    "run_cohort_c2_full_ckpt_gpu_modality_worker",
+    "run_cohort_c2_panel_full_ckpt_evaluation",
     "run_crossed_3x4_full_ckpt_efficiency_grid",
     "run_subsecond_multilayer_quantization_falsifiers",
     "tag_fp32_reference_subject",
     "verify_cohort_c2_manifest_and_sidecar",
     "verify_four_role_probe_isolation",
+    "verify_lane_c_fitted_packet_untampered",
 ]
 
 HARD_UNIQUE_PARAM_CEILING = 10_000_000
 HARD_MIN_COHORT_C2_UNIQUE_PARAMS = 1_000_000
 COHORT_C1_MAX_UNIQUE_PARAMS = 34_000
 DETERMINISTIC_LANE_C_SEED = 20261218
+
+# > torch.finfo(torch.float16).smallest_normal (6.103515625e-5) to prevent FP16 0.0 underflow
+FP16_MIN_SAFE_SCALE = 1e-4
+
+PRESERVED_MANIFEST_V1_SHA256 = (
+    "d63646518683990622aca4d5d843f448e3a7d51ff40afa3b558b889781fe1284"
+)
+PRESERVED_CPU_RECEIPT_V1_SHA256 = (
+    "f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2"
+)
 
 LANE_C_STUDY_ID = "lane_c_full_quant_transfer"
 LANE_C_STUDY_SUBCAP_USD = 2.50
@@ -131,6 +179,152 @@ class FourRoleProbeBanks:
     d_eval_dev: torch.Tensor
 
 
+def _normalize_rows_fp64(mat: torch.Tensor, *, eps: float = 1e-18) -> torch.Tensor:
+    """Cast vectors to `torch.float64` BEFORE L2 normalization (`Defect #1` fix)."""
+    m64 = mat.detach().to(device="cpu", dtype=torch.float64)
+    if m64.ndim == 1:
+        m64 = m64.unsqueeze(0)
+    return F.normalize(m64.contiguous(), p=2.0, dim=-1, eps=eps)
+
+
+def _dgemm_cosine_similarity_fp64(
+    query_vecs: torch.Tensor,
+    gallery_vecs: torch.Tensor,
+) -> torch.Tensor:
+    """Compute exact `torch.float64` (`DGEMM`) cosine similarity matrix before `tol=1e-12`."""
+    q64 = _normalize_rows_fp64(query_vecs)
+    g64 = _normalize_rows_fp64(gallery_vecs)
+    return (q64 @ g64.transpose(0, 1)).contiguous()
+
+
+def _sync_if_cuda(device: torch.device) -> None:
+    if device.type == "cuda":
+        torch.cuda.synchronize(device)
+
+
+def _unique_storage_bytes_of_tensors(tensors: Iterable[torch.Tensor]) -> int:
+    """Sum physical storage bytes across distinct `untyped_storage().data_ptr()` allocations."""
+    seen_ptrs: dict[int, int] = {}
+    for t in tensors:
+        st = t.untyped_storage()
+        ptr = int(st.data_ptr())
+        nbytes = int(st.nbytes())
+        if ptr != 0 and nbytes > 0:
+            seen_ptrs[ptr] = max(seen_ptrs.get(ptr, 0), nbytes)
+    return sum(seen_ptrs.values())
+
+
+def _collect_live_module_tensors(mods: Iterable[nn.Module]) -> list[torch.Tensor]:
+    out: list[torch.Tensor] = []
+    seen_mods: set[int] = set()
+    for m in mods:
+        if id(m) in seen_mods:
+            continue
+        seen_mods.add(id(m))
+        for _pn, p in m.named_parameters(remove_duplicate=False):
+            out.append(p.detach())
+            if p.grad is not None:
+                out.append(p.grad.detach())
+        for _bn, b in m.named_buffers(remove_duplicate=False):
+            if b is not None:
+                out.append(b.detach())
+    return out
+
+
+def _collect_optimizer_tensors(optimizer: torch.optim.Optimizer) -> list[torch.Tensor]:
+    out: list[torch.Tensor] = []
+    for state in optimizer.state.values():
+        if isinstance(state, Mapping):
+            for sv in state.values():
+                if isinstance(sv, torch.Tensor):
+                    out.append(sv.detach())
+    return out
+
+
+def classify_lane_c_resource_efficiency_verdict(
+    *,
+    is_fp32_reference: bool,
+    quality_non_inferiority_passed: bool,
+    synchronized_training_wall_clock_ms: float,
+    fp32_ref_wall_ms: float,
+    live_peak_working_memory_bytes: int,
+    fp32_ref_live_peak_memory_bytes: int,
+    subject_byte_compression_ratio: float,
+) -> str:
+    """Classify `v1.1` resource efficiency verdict (`Defect #2` honest 3-branch rule)."""
+    if is_fp32_reference:
+        return "FP32_FULL_CKPT_REFERENCE"
+    if not quality_non_inferiority_passed:
+        return "NON_INFERIORITY_FAIL"
+    if (
+        synchronized_training_wall_clock_ms < fp32_ref_wall_ms
+        or live_peak_working_memory_bytes < fp32_ref_live_peak_memory_bytes
+    ):
+        return "TRAINING_EFFICIENCY_CONFIRMED"
+    if subject_byte_compression_ratio >= 3.0:
+        return "STORAGE_COMPRESSION_PASS_ONLY"
+    return "QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN"
+
+
+def compute_lane_c_fitted_packet_sha256(packet_state: Any) -> str:
+    """Compute canonical tamper-evident SHA-256 over fitted weights, gallery latents, & deltas."""
+    hasher = hashlib.sha256()
+
+    def _feed(prefix: str, obj: Any) -> None:
+        if isinstance(obj, nn.Module):
+            for pname, param in sorted(obj.named_parameters(remove_duplicate=False)):
+                _feed(f"{prefix}.param.{pname}", param)
+            for bname, buf in sorted(obj.named_buffers(remove_duplicate=False)):
+                _feed(f"{prefix}.buf.{bname}", buf)
+        elif isinstance(obj, torch.Tensor):
+            cpu_t = obj.detach().to(device="cpu").contiguous()
+            if cpu_t.is_floating_point():
+                t64 = cpu_t.to(dtype=torch.float64).contiguous()
+                raw = t64.numpy().tobytes()
+            else:
+                raw = cpu_t.numpy().tobytes()
+            hasher.update(
+                f"{prefix}:tensor:{cpu_t.dtype}:{tuple(int(d) for d in cpu_t.shape)}:".encode()
+            )
+            hasher.update(raw)
+        elif isinstance(obj, Mapping):
+            for k in sorted(obj.keys()):
+                if str(k) == "fitted_packet_sha256":
+                    continue
+                _feed(f"{prefix}.{k}", obj[k])
+        elif isinstance(obj, (list, tuple)):
+            hasher.update(f"{prefix}:seq:{len(obj)}:".encode())
+            for idx, item in enumerate(obj):
+                _feed(f"{prefix}[{idx}]", item)
+        elif isinstance(obj, bytes):
+            hasher.update(f"{prefix}:bytes:{len(obj)}:".encode())
+            hasher.update(obj)
+        elif isinstance(obj, (int, float, str, bool)) or obj is None:
+            hasher.update(f"{prefix}:scalar:{obj!r};".encode())
+
+    _feed("lane_c_v1_1_packet", packet_state)
+    return hasher.hexdigest()
+
+
+def verify_lane_c_fitted_packet_untampered(
+    packet: Mapping[str, Any],
+    *,
+    expected_sha256: str | None = None,
+) -> str:
+    """Fail closed with `ValueError` if fitted meta weights, latents, or deltas mutated."""
+    pin_sha = expected_sha256 or str(packet.get("fitted_packet_sha256", ""))
+    if not pin_sha:
+        raise ValueError("Missing fitted_packet_sha256 in Lane-C packet!")
+    state_obj = packet.get("fitted_state", packet)
+    actual_sha = compute_lane_c_fitted_packet_sha256(state_obj)
+    if actual_sha != pin_sha:
+        raise ValueError(
+            f"Tamper detected in Lane-C fitted packet: actual SHA-256 {actual_sha} != "
+            f"expected {pin_sha}"
+        )
+    return actual_sha
+
+
 def assert_lane_c_repo_eligible(repo_id: str) -> None:
     """Fail closed if `repo_id` is sealed, `<1M`, Stage-2 quarantined, or constant control."""
     rid = repo_id.strip()
@@ -152,16 +346,40 @@ def assert_lane_c_repo_eligible(repo_id: str) -> None:
         )
 
 
+def _safe_fp16_scales(
+    raw_scales_fp32: torch.Tensor,
+    fixed_scales: torch.Tensor | None,
+    *,
+    scheme: str,
+) -> torch.Tensor:
+    """Clamp scales to `FP16_MIN_SAFE_SCALE = 1e-4` BEFORE `.to(torch.float16)` (`Defect #3`)."""
+    if fixed_scales is None:
+        sc16 = raw_scales_fp32.clamp_min(FP16_MIN_SAFE_SCALE).to(torch.float16).contiguous()
+    else:
+        sc16 = (
+            fixed_scales.detach()
+            .to(device=raw_scales_fp32.device, dtype=torch.float32)
+            .clamp_min(FP16_MIN_SAFE_SCALE)
+            .to(torch.float16)
+            .contiguous()
+        )
+    if not bool(torch.isfinite(sc16).all()) or bool((sc16 == 0).any()):
+        raise RuntimeError(f"Zero or non-finite FP16 quantization scale in {scheme}!")
+    return sc16
+
+
 def quantize_weight_tensor_with_exact_audit(
     tensor: torch.Tensor,
     scheme: str,
     *,
     fixed_scales: torch.Tensor | None = None,
+    work_device: torch.device | str = "cpu",
 ) -> TensorQuantizationRecord:
     """Deterministically quantize a >=2D weight tensor and pack exact code + FP16 scale bytes."""
     if scheme not in SUPPORTED_QUANT_SCHEMES:
         raise ValueError(f"Unsupported quantization scheme: {scheme}")
-    t32 = tensor.detach().to(device="cpu", dtype=torch.float32).contiguous()
+    w_dev = torch.device(work_device)
+    t32 = tensor.detach().to(device=w_dev, dtype=torch.float32).contiguous()
     if t32.ndim < 2:
         raise ValueError(
             f"quantize_weight_tensor_with_exact_audit requires >=2D tensor, got {t32.shape}"
@@ -169,7 +387,7 @@ def quantize_weight_tensor_with_exact_audit(
     n_elem = int(t32.numel())
 
     if scheme == "FP32":
-        raw_b = t32.numpy().tobytes()
+        raw_b = t32.detach().cpu().numpy().tobytes()
         return TensorQuantizationRecord(
             dequantized_fp32=t32.clone(),
             scales_fp16=None,
@@ -184,7 +402,7 @@ def quantize_weight_tensor_with_exact_audit(
     if scheme == "BF16":
         bf = t32.to(torch.bfloat16)
         deq = bf.to(torch.float32)
-        raw_b = bf.view(torch.int16).numpy().tobytes()
+        raw_b = bf.detach().cpu().view(torch.int16).numpy().tobytes()
         return TensorQuantizationRecord(
             dequantized_fp32=deq,
             scales_fp16=None,
@@ -198,22 +416,24 @@ def quantize_weight_tensor_with_exact_audit(
 
     if scheme == "INT8_per_channel_sym":
         flat = t32.reshape(int(t32.shape[0]), -1)
-        sc16 = (
-            (flat.abs().amax(dim=1, keepdim=True) / 127.0)
-            .clamp_min(1e-8)
-            .to(torch.float16)
-            if fixed_scales is None
-            else fixed_scales.detach().to(device="cpu", dtype=torch.float16).contiguous()
+        sc16 = _safe_fp16_scales(
+            flat.abs().amax(dim=1, keepdim=True) / 127.0,
+            fixed_scales,
+            scheme=scheme,
         )
         sc32 = sc16.to(torch.float32)
         q = torch.clamp(torch.round(flat / sc32), -127.0, 127.0).to(torch.int8)
         deq = (q.to(torch.float32) * sc32).reshape(t32.shape)
-        w_bytes = int(q.numel())
-        s_bytes = int(sc16.numel()) * 2
-        blob = q.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        if not bool(torch.isfinite(deq).all()):
+            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
+        sc16_cpu = sc16.detach().cpu().contiguous()
+        q_cpu = q.detach().cpu().contiguous()
+        w_bytes = int(q_cpu.numel())
+        s_bytes = int(sc16_cpu.numel()) * 2
+        blob = q_cpu.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
         return TensorQuantizationRecord(
             dequantized_fp32=deq,
-            scales_fp16=sc16,
+            scales_fp16=sc16_cpu,
             weight_code_bytes=w_bytes,
             scale_bytes=s_bytes,
             total_payload_bytes=w_bytes + s_bytes,
@@ -230,23 +450,24 @@ def quantize_weight_tensor_with_exact_audit(
     n_groups = int(groups.shape[0])
 
     if scheme == "INT8_group64_sym":
-        sc16 = (
-            (groups.abs().amax(dim=1, keepdim=True) / 127.0)
-            .clamp_min(1e-8)
-            .to(torch.float16)
-            if fixed_scales is None
-            else fixed_scales.detach().to(device="cpu", dtype=torch.float16).contiguous()
+        sc16 = _safe_fp16_scales(
+            groups.abs().amax(dim=1, keepdim=True) / 127.0,
+            fixed_scales,
+            scheme=scheme,
         )
         sc32 = sc16.to(torch.float32)
         q = torch.clamp(torch.round(groups / sc32), -127.0, 127.0).to(torch.int8)
-        q_trim = q.reshape(-1)[:n_elem].contiguous()
+        q_trim = q.reshape(-1)[:n_elem].detach().cpu().contiguous()
         deq = (q.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+        if not bool(torch.isfinite(deq).all()):
+            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
+        sc16_cpu = sc16.detach().cpu().contiguous()
         w_bytes = n_elem
         s_bytes = n_groups * 2
-        blob = q_trim.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        blob = q_trim.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
         return TensorQuantizationRecord(
             dequantized_fp32=deq,
-            scales_fp16=sc16,
+            scales_fp16=sc16_cpu,
             weight_code_bytes=w_bytes,
             scale_bytes=s_bytes,
             total_payload_bytes=w_bytes + s_bytes,
@@ -256,25 +477,26 @@ def quantize_weight_tensor_with_exact_audit(
         )
 
     if scheme == "INT4_group64_sym":
-        sc16 = (
-            (groups.abs().amax(dim=1, keepdim=True) / 7.0)
-            .clamp_min(1e-8)
-            .to(torch.float16)
-            if fixed_scales is None
-            else fixed_scales.detach().to(device="cpu", dtype=torch.float16).contiguous()
+        sc16 = _safe_fp16_scales(
+            groups.abs().amax(dim=1, keepdim=True) / 7.0,
+            fixed_scales,
+            scheme=scheme,
         )
         sc32 = sc16.to(torch.float32)
         q = torch.clamp(torch.round(groups / sc32), -7.0, 7.0).to(torch.int8)
         q_even = q.reshape(-1)[: n_elem + (n_elem % 2)]
         u4 = (q_even + 8).to(torch.uint8).reshape(-1, 2)
-        packed_u8 = ((u4[:, 0] << 4) | (u4[:, 1] & 0x0F)).contiguous()
+        packed_u8 = ((u4[:, 0] << 4) | (u4[:, 1] & 0x0F)).detach().cpu().contiguous()
         deq = (q.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+        if not bool(torch.isfinite(deq).all()):
+            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
+        sc16_cpu = sc16.detach().cpu().contiguous()
         w_bytes = int(packed_u8.numel())
         s_bytes = n_groups * 2
-        blob = packed_u8.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        blob = packed_u8.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
         return TensorQuantizationRecord(
             dequantized_fp32=deq,
-            scales_fp16=sc16,
+            scales_fp16=sc16_cpu,
             weight_code_bytes=w_bytes,
             scale_bytes=s_bytes,
             total_payload_bytes=w_bytes + s_bytes,
@@ -284,11 +506,11 @@ def quantize_weight_tensor_with_exact_audit(
         )
 
     if scheme == "NF4_group64":
-        cb = torch.tensor(NF4_CODEBOOK_VALUES, dtype=torch.float32)
-        sc16 = (
-            groups.abs().amax(dim=1, keepdim=True).clamp_min(1e-8).to(torch.float16)
-            if fixed_scales is None
-            else fixed_scales.detach().to(device="cpu", dtype=torch.float16).contiguous()
+        cb = torch.tensor(NF4_CODEBOOK_VALUES, dtype=torch.float32, device=w_dev)
+        sc16 = _safe_fp16_scales(
+            groups.abs().amax(dim=1, keepdim=True),
+            fixed_scales,
+            scheme=scheme,
         )
         sc32 = sc16.to(torch.float32)
         normed = torch.clamp(groups / sc32, -1.0, 1.0)
@@ -297,14 +519,17 @@ def quantize_weight_tensor_with_exact_audit(
         ).to(torch.uint8)
         idx_even = idx.reshape(-1)[: n_elem + (n_elem % 2)]
         u2 = idx_even.reshape(-1, 2)
-        packed_u8 = ((u2[:, 0] << 4) | (u2[:, 1] & 0x0F)).contiguous()
+        packed_u8 = ((u2[:, 0] << 4) | (u2[:, 1] & 0x0F)).detach().cpu().contiguous()
         deq = (cb[idx.to(torch.long)] * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+        if not bool(torch.isfinite(deq).all()):
+            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
+        sc16_cpu = sc16.detach().cpu().contiguous()
         w_bytes = int(packed_u8.numel())
         s_bytes = n_groups * 2
-        blob = packed_u8.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        blob = packed_u8.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
         return TensorQuantizationRecord(
             dequantized_fp32=deq,
-            scales_fp16=sc16,
+            scales_fp16=sc16_cpu,
             weight_code_bytes=w_bytes,
             scale_bytes=s_bytes,
             total_payload_bytes=w_bytes + s_bytes,
@@ -314,10 +539,10 @@ def quantize_weight_tensor_with_exact_audit(
         )
 
     # scheme == "INT2_group64"
-    sc16 = (
-        groups.abs().amax(dim=1, keepdim=True).clamp_min(1e-8).to(torch.float16)
-        if fixed_scales is None
-        else fixed_scales.detach().to(device="cpu", dtype=torch.float16).contiguous()
+    sc16 = _safe_fp16_scales(
+        groups.abs().amax(dim=1, keepdim=True),
+        fixed_scales,
+        scheme=scheme,
     )
     sc32 = sc16.to(torch.float32)
     q2 = torch.clamp(torch.round(groups / sc32), -1.0, 1.0).to(torch.int8)
@@ -329,14 +554,17 @@ def quantize_weight_tensor_with_exact_audit(
         | ((u2_quad[:, 1] & 0x03) << 4)
         | ((u2_quad[:, 2] & 0x03) << 2)
         | (u2_quad[:, 3] & 0x03)
-    ).contiguous()
+    ).detach().cpu().contiguous()
     deq = (q2.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+    if not bool(torch.isfinite(deq).all()):
+        raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
+    sc16_cpu = sc16.detach().cpu().contiguous()
     w_bytes = int(packed_2b.numel())
     s_bytes = n_groups * 2
-    blob = packed_2b.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+    blob = packed_2b.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
     return TensorQuantizationRecord(
         dequantized_fp32=deq,
-        scales_fp16=sc16,
+        scales_fp16=sc16_cpu,
         weight_code_bytes=w_bytes,
         scale_bytes=s_bytes,
         total_payload_bytes=w_bytes + s_bytes,
@@ -371,16 +599,15 @@ def quantize_full_module_with_audit(
     forward_dtype: str = "auto",
     fixed_scales_by_canonical_param: Mapping[str, torch.Tensor] | None = None,
     hard_unique_param_ceiling: int = HARD_UNIQUE_PARAM_CEILING,
+    work_device: torch.device | str = "cpu",
+    target_device: torch.device | str = "cpu",
 ) -> tuple[nn.Module, dict[str, Any]]:
-    """Quantize ALL eligible `Linear`, `Conv2d`, and `Embedding` tensors across a full module.
-
-    Preserves tied parameter storage groups (`untyped_storage().data_ptr()`) 1-for-1,
-    enforces `unique_params_by_data_ptr <= hard_unique_param_ceiling`, records exact
-    packed weight + `FP16` scale + unquantized LayerNorm/bias bytes, and tags both root
-    and inner modules for runtime `ZeroFp32SubjectForwardGuard` verification.
-    """
+    """Quantize ALL eligible `Linear`, `Conv2d`, and `Embedding` tensors across a full module."""
     if scheme not in SUPPORTED_QUANT_SCHEMES:
         raise ValueError(f"Unsupported scheme: {scheme}")
+
+    w_dev = torch.device(work_device)
+    t_dev = torch.device(target_device)
 
     pre_ptr = count_unique_params_by_data_ptr(module)
     unique_total = int(pre_ptr["unique_params_by_data_ptr"])
@@ -402,7 +629,6 @@ def quantize_full_module_with_audit(
     else:
         raise ValueError(f"Unsupported forward_dtype='{forward_dtype}' for scheme='{scheme}'")
 
-    # Map original parameter storage groups -> ordered list of dotted parameter names
     storage_key_order: list[tuple[int, int, tuple[int, ...]]] = []
     storage_to_names: dict[tuple[int, int, tuple[int, ...]], list[str]] = {}
     name_to_storage: dict[str, tuple[int, int, tuple[int, ...]]] = {}
@@ -421,7 +647,6 @@ def quantize_full_module_with_audit(
         name_to_storage[pname] = skey
         name_to_orig_tensor[pname] = param.detach()
 
-    # Identify all eligible module sites (`Linear`, `Conv2d`, `Embedding`)
     eligible_storage_types: dict[tuple[int, int, tuple[int, ...]], set[str]] = {}
     converted_site_count = 0
     site_counts_by_type: dict[str, int] = {"Conv2d": 0, "Embedding": 0, "Linear": 0}
@@ -442,7 +667,10 @@ def quantize_full_module_with_audit(
                     converted_site_count += 1
                     site_counts_by_type[tname] = site_counts_by_type.get(tname, 0) + 1
 
-    q_mod = copy.deepcopy(module).to(device="cpu")
+    # Clone module without mutating the caller's `module` device in-place
+    q_mod = copy.deepcopy(module)
+    if t_dev.type == "cpu":
+        q_mod = q_mod.to("cpu")
     q_mod.eval()
 
     converted_tensor_count = 0
@@ -474,10 +702,13 @@ def quantize_full_module_with_audit(
                 else None
             )
             q_rec = quantize_weight_tensor_with_exact_audit(
-                src_t, scheme, fixed_scales=f_sc
+                src_t,
+                scheme,
+                fixed_scales=f_sc,
+                work_device=w_dev,
             )
             new_param = nn.Parameter(
-                q_rec.dequantized_fp32.to(dtype=torch_fwd_dtype).contiguous(),
+                q_rec.dequantized_fp32.to(device=t_dev, dtype=torch_fwd_dtype).contiguous(),
                 requires_grad=False,
             )
             for aname in alias_names:
@@ -502,36 +733,34 @@ def quantize_full_module_with_audit(
             unquantized_tensor_count += 1
             unquantized_float_elements += n_el
             if scheme == "FP32":
-                stored_32 = src_t.to(device="cpu", dtype=torch.float32).contiguous()
+                stored_32 = src_t.to(device=w_dev, dtype=torch.float32).contiguous()
                 unquant_norm_bias_bytes_total += n_el * 4
-                raw_uq = stored_32.numpy().tobytes()
+                raw_uq = stored_32.detach().cpu().numpy().tobytes()
             elif scheme == "BF16":
-                bf_uq = src_t.to(device="cpu", dtype=torch.bfloat16).contiguous()
+                bf_uq = src_t.to(device=w_dev, dtype=torch.bfloat16).contiguous()
                 stored_32 = bf_uq.to(torch.float32)
                 unquant_norm_bias_bytes_total += n_el * 2
-                raw_uq = bf_uq.view(torch.int16).numpy().tobytes()
+                raw_uq = bf_uq.detach().cpu().view(torch.int16).numpy().tobytes()
             else:
-                fp16_uq = src_t.to(device="cpu", dtype=torch.float16).contiguous()
+                fp16_uq = src_t.to(device=w_dev, dtype=torch.float16).contiguous()
                 stored_32 = fp16_uq.to(torch.float32)
                 unquant_norm_bias_bytes_total += n_el * 2
-                raw_uq = fp16_uq.view(torch.int16).numpy().tobytes()
+                raw_uq = fp16_uq.detach().cpu().view(torch.int16).numpy().tobytes()
 
             new_uq_param = nn.Parameter(
-                stored_32.to(dtype=torch_fwd_dtype).contiguous(),
+                stored_32.to(device=t_dev, dtype=torch_fwd_dtype).contiguous(),
                 requires_grad=False,
             )
             for aname in alias_names:
                 _set_dotted_parameter(q_mod, aname, new_uq_param)
             code_chunks.append(canonical_name.encode("utf-8") + b"\x00" + raw_uq)
 
-    # Align floating-point non-parameter buffers (e.g. BatchNorm running stats) with forward dtype
     for _bname, buf in q_mod.named_buffers(remove_duplicate=False):
-        if buf is not None and buf.is_floating_point() and buf.dtype != torch_fwd_dtype:
-            buf.data = buf.data.to(dtype=torch_fwd_dtype)
-
-    if hasattr(q_mod, "tie_weights"):
-        # Re-verify without untying our explicitly shared Parameter references
-        pass
+        if buf is not None:
+            if buf.is_floating_point():
+                buf.data = buf.data.to(device=t_dev, dtype=torch_fwd_dtype)
+            elif buf.device != t_dev:
+                buf.data = buf.data.to(device=t_dev)
 
     q_mod._muat_subject_precision_scheme = scheme  # type: ignore[attr-defined]
     q_mod._muat_forward_arithmetic_dtype = resolved_fwd_label  # type: ignore[attr-defined]
@@ -557,6 +786,9 @@ def quantize_full_module_with_audit(
         weight_code_bytes_total + scale_bytes_total + unquant_norm_bias_bytes_total
     )
     fp32_bytes = unique_total * 4
+    live_resident_bytes = _unique_storage_bytes_of_tensors(
+        _collect_live_module_tensors([q_mod])
+    )
 
     audit = {
         "byte_compression_ratio_vs_fp32": round(
@@ -575,6 +807,7 @@ def quantize_full_module_with_audit(
         "forward_arithmetic_dtype": resolved_fwd_label,
         "fp32_baseline_bytes": fp32_bytes,
         "group_size": group_size_used,
+        "live_resident_module_bytes": live_resident_bytes,
         "packed_checkpoint_code_blob": full_code_blob,
         "packed_checkpoint_code_sha256": code_sha256,
         "scale_dtype": scale_dtype_used,
@@ -808,10 +1041,12 @@ class ControlledFullCkptTransformer(nn.Module):
     def forward_with_penultimate(
         self, input_ids: torch.Tensor
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        seq_len = int(input_ids.shape[1])
-        pos_ids = torch.arange(seq_len, device=input_ids.device).unsqueeze(0)
+        dev = self.tok_emb.weight.device
+        inp = input_ids.to(dev)
+        seq_len = int(inp.shape[1])
+        pos_ids = torch.arange(seq_len, device=dev).unsqueeze(0)
         work_dtype = self.tok_emb.weight.dtype
-        x = self.tok_emb(input_ids).to(work_dtype) + self.pos_emb(pos_ids).to(work_dtype)
+        x = self.tok_emb(inp).to(work_dtype) + self.pos_emb(pos_ids).to(work_dtype)
         for blk in self.blocks:
             x = blk(x)
         pooled = self.final_ln(x.mean(dim=1))
@@ -835,7 +1070,7 @@ def apply_exact_hidden_permutation_gauge(
         for blk in cloned.blocks:
             assert isinstance(blk, ControlledTransformerBlock)
             d_ff = int(blk.ffn_in.weight.shape[0])
-            perm_ff = torch.randperm(d_ff, generator=gen)
+            perm_ff = torch.randperm(d_ff, generator=gen).to(blk.ffn_in.weight.device)
             blk.ffn_in.weight.copy_(blk.ffn_in.weight[perm_ff])
             if blk.ffn_in.bias is not None:
                 blk.ffn_in.bias.copy_(blk.ffn_in.bias[perm_ff])
@@ -846,7 +1081,9 @@ def apply_exact_hidden_permutation_gauge(
             for h_i in head_perm.tolist():
                 base = h_i * blk.head_dim
                 idx_list.extend(range(base, base + blk.head_dim))
-            p_attn = torch.tensor(idx_list, dtype=torch.long)
+            p_attn = torch.tensor(
+                idx_list, dtype=torch.long, device=blk.q_proj.weight.device
+            )
             for proj in (blk.q_proj, blk.k_proj, blk.v_proj):
                 proj.weight.copy_(proj.weight[p_attn])
                 if proj.bias is not None:
@@ -854,6 +1091,93 @@ def apply_exact_hidden_permutation_gauge(
             blk.o_proj.weight.copy_(blk.o_proj.weight[:, p_attn])
     tag_fp32_reference_subject(cloned)
     return cloned
+
+
+def apply_real_hf_hidden_ffn_permutation_gauge(
+    model: nn.Module,
+    *,
+    seed: int,
+) -> tuple[nn.Module, int]:
+    """Apply exact intermediate FFN/MLP hidden-unit permutation gauge on HF/timm checkpoints."""
+    if isinstance(model, ControlledFullCkptTransformer):
+        return apply_exact_hidden_permutation_gauge(model, seed=seed), len(model.blocks) * 2
+
+    cloned = copy.deepcopy(model)
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    permuted_pairs = 0
+
+    with torch.no_grad():
+        for sub in cloned.modules():
+            # 1. HuggingFace BERT / RoBERTa / MobileBERT intermediate.dense -> output.dense
+            inter = getattr(sub, "intermediate", None)
+            out_blk = getattr(sub, "output", None)
+            fc_in = getattr(inter, "dense", None) if inter is not None else None
+            fc_out = getattr(out_blk, "dense", None) if out_blk is not None else None
+            if (
+                isinstance(fc_in, nn.Linear)
+                and isinstance(fc_out, nn.Linear)
+                and fc_in.out_features == fc_out.in_features
+            ):
+                perm = torch.randperm(fc_in.out_features, generator=gen).to(
+                    fc_in.weight.device
+                )
+                fc_in.weight.copy_(fc_in.weight[perm])
+                if fc_in.bias is not None:
+                    fc_in.bias.copy_(fc_in.bias[perm])
+                fc_out.weight.copy_(fc_out.weight[:, perm])
+                permuted_pairs += 1
+                continue
+
+            # 2. MobileViT / ViT MLP (fc1 -> activation -> fc2 without mid-channel norm)
+            fc1 = getattr(sub, "fc1", None)
+            fc2 = getattr(sub, "fc2", None)
+            has_mid_norm = any(
+                hasattr(sub, attr_n) for attr_n in ("grn", "norm", "act_norm", "bn")
+            )
+            if (
+                not has_mid_norm
+                and isinstance(fc1, nn.Linear)
+                and isinstance(fc2, nn.Linear)
+                and fc1.out_features == fc2.in_features
+            ):
+                perm = torch.randperm(fc1.out_features, generator=gen).to(
+                    fc1.weight.device
+                )
+                fc1.weight.copy_(fc1.weight[perm])
+                if fc1.bias is not None:
+                    fc1.bias.copy_(fc1.bias[perm])
+                fc2.weight.copy_(fc2.weight[:, perm])
+                permuted_pairs += 1
+                continue
+
+            # 3. ConvNeXtV2 pwconv1 -> act -> GRN(weight, bias) -> pwconv2
+            pw1 = getattr(sub, "pwconv1", None)
+            pw2 = getattr(sub, "pwconv2", None)
+            grn = getattr(sub, "grn", None)
+            if (
+                isinstance(pw1, nn.Linear)
+                and isinstance(pw2, nn.Linear)
+                and pw1.out_features == pw2.in_features
+            ):
+                d_mid = pw1.out_features
+                perm = torch.randperm(d_mid, generator=gen).to(pw1.weight.device)
+                can_perm_grn = True
+                if grn is not None:
+                    for gp in grn.parameters():
+                        if gp.shape[-1] != d_mid:
+                            can_perm_grn = False
+                if can_perm_grn:
+                    pw1.weight.copy_(pw1.weight[perm])
+                    if pw1.bias is not None:
+                        pw1.bias.copy_(pw1.bias[perm])
+                    if grn is not None:
+                        for gp in grn.parameters():
+                            gp.copy_(gp.index_select(-1, perm))
+                    pw2.weight.copy_(pw2.weight[:, perm])
+                    permuted_pairs += 1
+
+    tag_fp32_reference_subject(cloned)
+    return cloned, permuted_pairs
 
 
 def build_cohort_c1_probe_banks(
@@ -875,7 +1199,6 @@ def build_cohort_c1_probe_banks(
 
     while len(unique_rows) < total_needed:
         cand = torch.randint(0, vocab_size, (seq_len,), generator=gen, dtype=torch.long)
-        # Ensure balanced protected (`cand[0] < 12`) and active (`cand[0] >= 12`) coverage
         if len(unique_rows) % 4 == 0:
             cand[0] = int(torch.randint(0, 12, (1,), generator=gen).item())
         else:
@@ -991,17 +1314,21 @@ def build_cohort_c1_independent_lineages(
                 f"Cohort C1 subject {subj_id} exceeds {COHORT_C1_MAX_UNIQUE_PARAMS} params!"
             )
 
-        x_tr = torch.randint(0, mod.vocab_size, (256, mod.max_seq_len), generator=gen)
-        x_tr[:64, 0] = torch.randint(0, 12, (64,), generator=gen)
-        x_tr[64:, 0] = torch.randint(12, mod.vocab_size, (192,), generator=gen)
+        x_tr = torch.randint(0, mod.vocab_size, (1024, mod.max_seq_len), generator=gen)
+        x_tr[:256, 0] = torch.randint(0, 12, (256,), generator=gen)
+        x_tr[256:, 0] = torch.randint(12, mod.vocab_size, (768,), generator=gen)
         y_probs = _cohort_c1_teacher_target_probs(x_tr, coords[0], coords[1], coords[2])
 
-        opt = torch.optim.AdamW(mod.parameters(), lr=1.2e-2, weight_decay=1e-3)
+        opt = torch.optim.AdamW(mod.parameters(), lr=8.0e-3, weight_decay=1.0e-2)
         mod.train()
-        for _ in range(train_steps):
+        n_steps = max(train_steps, 96)
+        for step_idx in range(n_steps):
+            b0 = (step_idx % 4) * 256
+            xb = x_tr[b0 : b0 + 256]
+            yb = y_probs[b0 : b0 + 256]
             opt.zero_grad()
-            log_p = F.log_softmax(mod(x_tr), dim=-1)
-            loss = -(y_probs * log_p).sum(dim=-1).mean()
+            log_p = F.log_softmax(mod(xb), dim=-1)
+            loss = -(yb * log_p).sum(dim=-1).mean()
             loss.backward()
             opt.step()
         mod.eval()
@@ -1039,7 +1366,6 @@ def build_cohort_c1_independent_lineages(
         for j in range(n_dev_val)
     ]
 
-    # Verify independent SGD gauges: trunk + embeddings + head weights all differ pairwise
     w_emb_0 = train_subjects[0]["model_fp32"].tok_emb.weight
     w_trk_0 = train_subjects[0]["model_fp32"].blocks[0].q_proj.weight
     w_hd_0 = train_subjects[0]["model_fp32"].head.weight
@@ -1067,37 +1393,425 @@ def build_cohort_c1_independent_lineages(
     }
 
 
-def _subject_probs_fp64(subject_mod: nn.Module, inputs: torch.Tensor) -> torch.Tensor:
+def _forward_any_subject_logits_fp64(
+    subject_mod: nn.Module,
+    probe_inputs: torch.Tensor | Mapping[str, torch.Tensor],
+    *,
+    label_remapper: Sequence[int] | None = None,
+) -> torch.Tensor:
+    """Evaluate any Cohort C1 or Real-HF Cohort C2 subject and return `[N, K]` FP64 logits."""
+    mod_dev = next(subject_mod.parameters()).device
+    mod_dt = next(
+        (p.dtype for p in subject_mod.parameters() if p.is_floating_point()),
+        torch.float32,
+    )
     with torch.no_grad():
-        logits = subject_mod(inputs).to(torch.float64)
-        return torch.exp(F.log_softmax(logits, dim=-1))
+        if isinstance(probe_inputs, torch.Tensor):
+            inp = probe_inputs.to(device=mod_dev)
+            if inp.is_floating_point():
+                inp = inp.to(dtype=mod_dt)
+            raw_out = subject_mod(inp)
+        else:
+            prepped = _prepare_model_inputs(subject_mod, dict(probe_inputs), mod_dev)
+            assert isinstance(prepped, dict)
+            for k, v in list(prepped.items()):
+                if v.is_floating_point():
+                    prepped[k] = v.to(dtype=mod_dt)
+            raw_out = subject_mod(**prepped)
+
+        if hasattr(raw_out, "logits"):
+            z = raw_out.logits
+        elif hasattr(raw_out, "prediction_logits"):
+            z = raw_out.prediction_logits
+        elif isinstance(raw_out, tuple):
+            z = raw_out[0]
+        else:
+            z = raw_out
+
+        z64 = z.detach().to(device="cpu", dtype=torch.float64)
+        if z64.ndim == 3:
+            z64 = z64[:, 0, :]
+        elif z64.ndim > 2:
+            z64 = z64.reshape(int(z64.shape[0]), -1)
+        if label_remapper is not None and len(label_remapper) == int(z64.shape[1]):
+            idx_t = torch.tensor(list(label_remapper), dtype=torch.long)
+            z64 = z64.index_select(1, idx_t)
+        return z64.contiguous()
 
 
-def _subject_signature_fp32(subject_mod: nn.Module, probe_inputs: torch.Tensor) -> torch.Tensor:
-    with torch.no_grad():
-        logits = subject_mod(probe_inputs).to(torch.float32)
-        probs = torch.softmax(logits, dim=-1)
-        return probs.reshape(-1).detach().cpu()
+def _subject_probs_fp64(
+    subject_mod: nn.Module,
+    inputs: torch.Tensor | Mapping[str, torch.Tensor],
+    *,
+    label_remapper: Sequence[int] | None = None,
+) -> torch.Tensor:
+    z64 = _forward_any_subject_logits_fp64(
+        subject_mod, inputs, label_remapper=label_remapper
+    )
+    return torch.exp(F.log_softmax(z64, dim=-1))
+
+
+def _canonical_sort_unlabeled_probe_bank(
+    probe_inputs: torch.Tensor | Mapping[str, torch.Tensor],
+) -> torch.Tensor | dict[str, torch.Tensor]:
+    """Sort unlabeled probe examples canonically by raw input bytes for exact 0.0-ULP set invariance."""
+    if isinstance(probe_inputs, torch.Tensor):
+        cpu_x = probe_inputs.detach().to(device="cpu").contiguous()
+        n_rows = int(cpu_x.shape[0])
+        keyed = [(cpu_x[i].numpy().tobytes(), i) for i in range(n_rows)]
+        keyed.sort(key=lambda pair: pair[0])
+        order = torch.tensor([pair[1] for pair in keyed], dtype=torch.long)
+        return probe_inputs.index_select(0, order.to(probe_inputs.device)).contiguous()
+
+    if "label" in probe_inputs or "labels" in probe_inputs:
+        raise ValueError("Unlabeled probe bank must NOT contain ground-truth labels!")
+    allowed_keys = sorted(k for k in probe_inputs if k not in ("label", "labels"))
+    cpu_cols = {
+        k: probe_inputs[k].detach().to(device="cpu").contiguous() for k in allowed_keys
+    }
+    n_rows = int(cpu_cols[allowed_keys[0]].shape[0])
+    keyed_d: list[tuple[bytes, int]] = []
+    for i in range(n_rows):
+        row_blob = b"|".join(cpu_cols[k][i].numpy().tobytes() for k in allowed_keys)
+        keyed_d.append((row_blob, i))
+    keyed_d.sort(key=lambda pair: pair[0])
+    order_d = [pair[1] for pair in keyed_d]
+    return {
+        k: probe_inputs[k]
+        .index_select(0, torch.tensor(order_d, dtype=torch.long, device=probe_inputs[k].device))
+        .contiguous()
+        for k in allowed_keys
+    }
+
+
+def extract_unlabeled_observable_features_fp64(
+    probe_inputs: torch.Tensor | Mapping[str, torch.Tensor],
+    *,
+    vocab_size: int = 48,
+) -> torch.Tensor:
+    """Extract deterministic unlabeled observable vector `phi(x) in R^8` (`0` ground-truth labels!)."""
+    if isinstance(probe_inputs, torch.Tensor):
+        x_cpu = probe_inputs.detach().to(device="cpu")
+        if x_cpu.ndim == 2 and not x_cpu.is_floating_point():
+            x_f = x_cpu.to(torch.float64)
+            seq_len = int(x_f.shape[1])
+            v_f = float(max(vocab_size, int(x_cpu.max().item()) + 1))
+            q_cut = 0.25 * v_f
+            half_v = 0.5 * v_f
+            half_pos = max(2, seq_len // 2)
+            end_first = min(seq_len, half_pos + 1)
+            n1 = float(max(1, end_first - 1))
+            n2 = float(max(1, seq_len - half_pos))
+
+            is_prot = (x_f[:, 0] < q_cut).to(torch.float64)
+            is_act = 1.0 - is_prot
+            s_par = math.sqrt(n1) * ((x_f[:, 1:end_first] % 2.0) * 2.0 - 1.0).mean(dim=1)
+            s_hi = math.sqrt(n2) * (
+                (x_f[:, half_pos:seq_len] >= half_v).to(torch.float64) * 2.0 - 1.0
+            ).mean(dim=1)
+            return torch.stack(
+                [
+                    is_act,
+                    is_act * s_par,
+                    is_act * s_hi,
+                    is_act * s_par * s_hi,
+                    0.5 * is_prot,
+                ],
+                dim=1,
+            ).contiguous()
+
+        if x_cpu.ndim == 4:
+            img = x_cpu.to(torch.float64)
+            bsz, ch, h_sz, w_sz = (
+                int(img.shape[0]),
+                int(img.shape[1]),
+                int(img.shape[2]),
+                int(img.shape[3]),
+            )
+            c0 = img[:, 0].mean(dim=(1, 2))
+            c1 = img[:, min(1, ch - 1)].mean(dim=(1, 2))
+            c2 = img[:, min(2, ch - 1)].mean(dim=(1, 2))
+            g_std = img.reshape(bsz, -1).std(dim=1, unbiased=False)
+            h0, h1 = h_sz // 4, max(h_sz // 4 + 1, (3 * h_sz) // 4)
+            w0, w1 = w_sz // 4, max(w_sz // 4 + 1, (3 * w_sz) // 4)
+            center_lum = img[:, :, h0:h1, w0:w1].mean(dim=(1, 2, 3)) - img.mean(
+                dim=(1, 2, 3)
+            )
+            dx = (
+                (img[:, :, :, 1:] - img[:, :, :, :-1]).abs().mean(dim=(1, 2, 3))
+                if w_sz > 1
+                else torch.zeros(bsz, dtype=torch.float64)
+            )
+            dy = (
+                (img[:, :, 1:, :] - img[:, :, :-1, :]).abs().mean(dim=(1, 2, 3))
+                if h_sz > 1
+                else torch.zeros(bsz, dtype=torch.float64)
+            )
+            return torch.stack(
+                [
+                    torch.ones(bsz, dtype=torch.float64),
+                    c0,
+                    c1,
+                    c2,
+                    g_std,
+                    center_lum,
+                    dx,
+                    dy,
+                ],
+                dim=1,
+            ).contiguous()
+
+        flat_x = x_cpu.to(torch.float64).reshape(int(x_cpu.shape[0]), -1)
+        bsz = int(flat_x.shape[0])
+        mid = max(1, int(flat_x.shape[1]) // 2)
+        m1 = flat_x[:, :mid].mean(dim=1)
+        m2 = flat_x[:, mid:].mean(dim=1)
+        sd = flat_x.std(dim=1, unbiased=False)
+        mx = flat_x.abs().amax(dim=1)
+        return torch.stack(
+            [
+                torch.ones(bsz, dtype=torch.float64),
+                m1,
+                m2,
+                sd,
+                mx,
+                m1 * m2,
+                m1 - m2,
+                (flat_x > 0.0).to(torch.float64).mean(dim=1) * 2.0 - 1.0,
+            ],
+            dim=1,
+        ).contiguous()
+
+    if "label" in probe_inputs or "labels" in probe_inputs:
+        raise ValueError("Unlabeled probe bank must NOT contain ground-truth labels!")
+    ids = probe_inputs["input_ids"].detach().to(device="cpu", dtype=torch.float64)
+    mask = (
+        probe_inputs["attention_mask"].detach().to(device="cpu", dtype=torch.float64)
+        if "attention_mask" in probe_inputs
+        else torch.ones_like(ids)
+    )
+    bsz, max_l = int(ids.shape[0]), int(ids.shape[1])
+    len_act = mask.sum(dim=1).clamp_min(1.0)
+    v_mid = 15261.0
+    norm_ids = (ids - v_mid) / v_mid
+
+    len_feat = (len_act / float(max(1, max_l))) * 2.0 - 1.0
+    mean_id = (norm_ids * mask).sum(dim=1) / len_act
+    var_id = (((norm_ids - mean_id.unsqueeze(1)) ** 2) * mask).sum(dim=1) / len_act
+    std_id = torch.sqrt(var_id + 1e-8)
+
+    half_l = max(1, max_l // 2)
+    mask_h1 = mask[:, :half_l]
+    mask_h2 = mask[:, half_l:]
+    par_h1 = ((((ids[:, :half_l] % 2.0) * 2.0 - 1.0) * mask_h1).sum(dim=1)) / (
+        mask_h1.sum(dim=1).clamp_min(1.0)
+    )
+    hi_h2 = ((((ids[:, half_l:] >= 2500.0).to(torch.float64) * 2.0 - 1.0) * mask_h2).sum(dim=1)) / (
+        mask_h2.sum(dim=1).clamp_min(1.0)
+    )
+    rare_all = ((((ids >= 8000.0).to(torch.float64) * 2.0 - 1.0) * mask).sum(dim=1)) / len_act
+    return torch.stack(
+        [
+            torch.ones(bsz, dtype=torch.float64),
+            len_feat,
+            mean_id,
+            std_id,
+            par_h1,
+            hi_h2,
+            rare_all,
+            par_h1 * hi_h2,
+        ],
+        dim=1,
+    ).contiguous()
+
+
+def compute_set_invariant_behavioral_signature(
+    subject_mod: nn.Module,
+    probe_inputs: torch.Tensor | Mapping[str, torch.Tensor],
+    *,
+    base_probs_fp64: torch.Tensor | None = None,
+    label_remapper: Sequence[int] | None = None,
+    cross_task_simplex_invariant: bool = False,
+    ridge_phi: float = 0.05,
+) -> torch.Tensor:
+    """Compute set-invariant observable-conditioned behavioral moment signature (`Defect #4`).
+
+    Sorts unlabeled probe examples canonically by raw input bytes before forward pass and
+    computes `mu_P(theta) = (1/|P|) sum_{x in P} (p_theta(y|x) - p_base(y|x)) otimes phi(x)`
+    (debiased by `(Sigma_{Phi,P} + lambda I)^{-1}` plus centered-logit slope & second/entropy
+    moments) in `torch.float64` so disjoint `P_enc_gallery` and `P_enc_query` estimate the
+    exact same coordinate functional with `0` shared probe rows and `0.0` row-shuffle error.
+    """
+    sorted_inputs = _canonical_sort_unlabeled_probe_bank(probe_inputs)
+    vocab_sz = int(getattr(subject_mod, "vocab_size", 48) or 48)
+    phi_64 = extract_unlabeled_observable_features_fp64(
+        sorted_inputs, vocab_size=vocab_sz
+    )
+    z64 = _forward_any_subject_logits_fp64(
+        subject_mod, sorted_inputs, label_remapper=label_remapper
+    )
+    log_p64 = F.log_softmax(z64, dim=-1)
+    probs_64 = torch.exp(log_p64)
+    centered_l64 = log_p64 - log_p64.mean(dim=-1, keepdim=True)
+
+    n_rows = int(probs_64.shape[0])
+    num_cls = int(probs_64.shape[1])
+    diag_phi_energy = ((phi_64 * phi_64).mean(dim=0, keepdim=True) + max(ridge_phi, 0.08))
+
+    if cross_task_simplex_invariant:
+        sorted_p, _ = torch.sort(probs_64, dim=-1, descending=True)
+        sorted_l, _ = torch.sort(centered_l64, dim=-1, descending=True)
+        log_k = math.log(float(max(2, num_cls)))
+        ent_norm = -(probs_64 * log_p64).sum(dim=-1) / log_k
+        top1_ex = sorted_p[:, 0] - (1.0 / float(num_cls))
+        top2_p = (
+            sorted_p[:, 1]
+            if num_cls >= 2
+            else torch.zeros(n_rows, dtype=torch.float64)
+        )
+        margin_12 = sorted_p[:, 0] - top2_p
+        simpson_ex = (probs_64 * probs_64).sum(dim=-1) - (1.0 / float(num_cls))
+        perp_ratio = torch.exp(-(probs_64 * log_p64).sum(dim=-1)) / float(num_cls)
+        l_std = centered_l64.std(dim=-1, unbiased=False)
+        l_max = sorted_l[:, 0]
+        tail_mass = (
+            (1.0 - sorted_p[:, 0] - top2_p).clamp_min(0.0)
+            if num_cls >= 3
+            else torch.zeros(n_rows, dtype=torch.float64)
+        )
+        s_obs = torch.stack(
+            [
+                ent_norm,
+                top1_ex,
+                margin_12,
+                simpson_ex,
+                perp_ratio,
+                0.25 * l_std,
+                0.25 * l_max,
+                tail_mass,
+            ],
+            dim=1,
+        )
+        mu_s = (s_obs.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
+        b_s = mu_s / diag_phi_energy
+        sigma_s = torch.sqrt(
+            ((s_obs - s_obs.mean(dim=0, keepdim=True)) ** 2).mean(dim=0) + 1e-12
+        )
+        return torch.cat([mu_s.reshape(-1), b_s.reshape(-1), 0.25 * sigma_s], dim=0).contiguous()
+
+    if base_probs_fp64 is None:
+        p_base = torch.full_like(probs_64, 1.0 / float(max(1, num_cls)))
+    else:
+        p_base = base_probs_fp64.detach().to(device="cpu", dtype=torch.float64)
+    delta_p = probs_64 - p_base
+
+    # mu_P(theta) = (1 / |P|) sum_{x in P} (p_theta(y|x) - p_base(y|x)) otimes phi(x)
+    mu_p = (delta_p.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
+    b_p = mu_p / diag_phi_energy
+
+    mu_l = (centered_l64.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
+    b_l = mu_l / diag_phi_energy
+
+    p_mean = probs_64.mean(dim=0, keepdim=True)
+    sigma_p = torch.sqrt(((probs_64 - p_mean) ** 2).mean(dim=0) + 1e-12)
+
+    ent = -(probs_64 * log_p64).sum(dim=-1, keepdim=True) / math.log(
+        float(max(2, num_cls))
+    )
+    mu_h = (ent.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
+    h_p = (mu_h / diag_phi_energy).squeeze(0)
+
+    return torch.cat(
+        [
+            mu_p.reshape(-1),
+            b_p.reshape(-1),
+            0.22 * b_l.reshape(-1),
+            0.25 * sigma_p,
+            0.15 * h_p,
+        ],
+        dim=0,
+    ).contiguous()
+
+
+def _subject_signature_fp32(
+    subject_mod: nn.Module,
+    probe_inputs: torch.Tensor | Mapping[str, torch.Tensor],
+) -> torch.Tensor:
+    """Backward-compatible wrapper returning the set-invariant signature in float32."""
+    return compute_set_invariant_behavioral_signature(subject_mod, probe_inputs).to(
+        torch.float32
+    )
 
 
 class BehavioralSurfaceMetaNet(nn.Module):
-    """Gauge-invariant behavioral signature -> target behavioral logit surface meta-network."""
+    """Set-invariant behavioral moment signature -> target behavioral logit surface meta-net."""
 
     def __init__(self, in_dim: int, hidden_width: int, out_dim: int) -> None:
         super().__init__()
+        self.in_dim = in_dim
+        self.hidden_width = hidden_width
+        self.out_dim = out_dim
+        self.register_buffer(
+            "sig_mean", torch.zeros((1, in_dim), dtype=torch.float32)
+        )
         self.enc_fc1 = nn.Linear(in_dim, hidden_width)
         self.enc_ln = nn.LayerNorm(hidden_width)
         self.dec_fc2 = nn.Linear(hidden_width, out_dim)
+        nn.init.normal_(self.enc_fc1.weight, mean=0.0, std=0.05 / math.sqrt(float(in_dim)))
+        nn.init.zeros_(self.enc_fc1.bias)
+        nn.init.normal_(
+            self.dec_fc2.weight, mean=0.0, std=0.05 / math.sqrt(float(hidden_width))
+        )
+        nn.init.zeros_(self.dec_fc2.bias)
+
+    def set_train_signature_center(self, train_sig_mat: torch.Tensor) -> None:
+        with torch.no_grad():
+            mean_v = train_sig_mat.detach().to(
+                device=self.sig_mean.device, dtype=self.sig_mean.dtype
+            ).mean(dim=0, keepdim=True)
+            self.sig_mean.copy_(mean_v)
 
     def encode(self, sig: torch.Tensor) -> torch.Tensor:
         work_dt = self.enc_fc1.weight.dtype
-        h = F.silu(self.enc_ln(self.enc_fc1(sig.to(work_dt))))
-        return h.to(torch.float32)
+        work_dev = self.enc_fc1.weight.device
+        centered = sig.to(device=work_dev, dtype=work_dt) - self.sig_mean.to(
+            device=work_dev, dtype=work_dt
+        )
+        h = F.silu(self.enc_ln(self.enc_fc1(centered)))
+        return h.to(torch.float64)
 
     def forward(self, sig: torch.Tensor) -> torch.Tensor:
         work_dt = self.enc_fc1.weight.dtype
-        h = F.silu(self.enc_ln(self.enc_fc1(sig.to(work_dt))))
+        work_dev = self.enc_fc1.weight.device
+        centered = sig.to(device=work_dev, dtype=work_dt) - self.sig_mean.to(
+            device=work_dev, dtype=work_dt
+        )
+        h = F.silu(self.enc_ln(self.enc_fc1(centered)))
         return self.dec_fc2(h).to(torch.float32)
+
+
+def _apply_cohort_c1_multilayer_deltas(
+    source_fp32: ControlledFullCkptTransformer,
+    deltas: Mapping[str, torch.Tensor],
+) -> ControlledFullCkptTransformer:
+    """Apply frozen multi-layer deltas onto a fresh clone without mutating `source_fp32` or `deltas`."""
+    edited = copy.deepcopy(source_fp32).to(device="cpu", dtype=torch.float32)
+    edited.eval()
+    with torch.no_grad():
+        blk1 = edited.blocks[-1]
+        assert isinstance(blk1, ControlledTransformerBlock)
+        blk1.ffn_out.weight.add_(
+            deltas["blocks.1.ffn_out.weight"].detach().to(device="cpu", dtype=torch.float32)
+        )
+        edited.head.weight.add_(
+            deltas["head.weight"].detach().to(device="cpu", dtype=torch.float32)
+        )
+        if edited.head.bias is not None and "head.bias" in deltas:
+            edited.head.bias.add_(
+                deltas["head.bias"].detach().to(device="cpu", dtype=torch.float32)
+            )
+    tag_fp32_reference_subject(edited)
+    return edited
 
 
 def _compile_source_local_multilayer_edit(
@@ -1109,26 +1823,24 @@ def _compile_source_local_multilayer_edit(
     lora_rank: int = 4,
     ridge_lam: float = 0.25,
 ) -> tuple[ControlledFullCkptTransformer, dict[str, torch.Tensor]]:
-    """Compile a gauge-equivariant source-local trunk (`-G^T A` SVD_r) + dual-Gram readout edit.
-
-    Respects `OBS-018` / `OBS-021`: operates strictly in `source_fp32`'s own local
-    activation and backpropagated Jacobian frame without cross-lineage raw-weight bases.
-    """
+    """Compile a gauge-equivariant source-local trunk (`-G^T A` SVD_r) + dual-Gram readout edit."""
     edited = copy.deepcopy(source_fp32).to(device="cpu", dtype=torch.float32)
     edited.eval()
+    p_opt_cpu = p_opt.detach().to(device="cpu")
+    p_val_cpu = p_val.detach().to(device="cpu")
+    tgt_opt_cpu = target_opt_probs_fp64.detach().to(device="cpu", dtype=torch.float64)
 
-    is_prot_opt = p_opt[:, 0] < 12
+    is_prot_opt = p_opt_cpu[:, 0] < 12
     with torch.no_grad():
-        src_opt_probs = _subject_probs_fp64(edited, p_opt)
+        src_opt_probs = _subject_probs_fp64(edited, p_opt_cpu)
     blended_target = torch.where(
-        is_prot_opt.unsqueeze(1), src_opt_probs, target_opt_probs_fp64
+        is_prot_opt.unsqueeze(1), src_opt_probs, tgt_opt_cpu
     )
     centered_target_logits = torch.log(blended_target.clamp_min(1e-7))
     centered_target_logits = centered_target_logits - centered_target_logits.mean(
         dim=-1, keepdim=True
     )
 
-    # 1. Capture local trunk `ffn_out` input activations `A` and output-gradient `G` (`-G^T A`)
     last_blk = edited.blocks[-1]
     assert isinstance(last_blk, ControlledTransformerBlock)
     captured_a: list[torch.Tensor] = []
@@ -1147,7 +1859,7 @@ def _compile_source_local_multilayer_edit(
             p.requires_grad_(False)
         last_blk.ffn_in.weight.requires_grad_(True)
         last_blk.ffn_out.weight.requires_grad_(True)
-        logits_opt = edited(p_opt)
+        logits_opt = edited(p_opt_cpu)
         log_p = F.log_softmax(logits_opt, dim=-1)
         kl_loss = -(blended_target.to(torch.float32) * log_p).sum(dim=-1).mean()
         kl_loss.backward()
@@ -1160,7 +1872,7 @@ def _compile_source_local_multilayer_edit(
 
     a_tok = captured_a[0].reshape(-1, int(last_blk.ffn_out.in_features))
     g_tok = captured_g[0].reshape(-1, int(last_blk.ffn_out.out_features))
-    neg_gt_a = -(g_tok.transpose(0, 1) @ a_tok) / float(max(1, int(p_opt.shape[0])))
+    neg_gt_a = -(g_tok.transpose(0, 1) @ a_tok) / float(max(1, int(p_opt_cpu.shape[0])))
     u_svd, s_svd, vh_svd = torch.linalg.svd(neg_gt_a, full_matrices=False)
     r_eff = min(lora_rank, int(s_svd.numel()))
     low_rank_dir = (u_svd[:, :r_eff] * s_svd[:r_eff]) @ vh_svd[:r_eff, :]
@@ -1168,13 +1880,12 @@ def _compile_source_local_multilayer_edit(
     trunk_step = 0.12 / max(dir_norm, 1e-6)
     dw_trunk = (trunk_step * low_rank_dir).to(torch.float32)
 
-    # Validate trunk step vs 0-trunk step on P_val (protected preservation check)
-    is_prot_val = p_val[:, 0] < 12
-    src_val_probs = _subject_probs_fp64(source_fp32, p_val)
+    is_prot_val = p_val_cpu[:, 0] < 12
+    src_val_probs = _subject_probs_fp64(source_fp32, p_val_cpu)
 
     with torch.no_grad():
         last_blk.ffn_out.weight.add_(dw_trunk)
-        _, h_opt_after = edited.forward_with_penultimate(p_opt)
+        _, h_opt_after = edited.forward_with_penultimate(p_opt_cpu)
 
     h_opt_64 = h_opt_after.detach().to(torch.float64)
     w0_64 = edited.head.weight.detach().to(torch.float64)
@@ -1183,7 +1894,7 @@ def _compile_source_local_multilayer_edit(
         if edited.head.bias is not None
         else torch.zeros(edited.num_classes, dtype=torch.float64)
     )
-    base_centered = (h_opt_64 @ w0_64.transpose(0, 1) + b0_64)
+    base_centered = h_opt_64 @ w0_64.transpose(0, 1) + b0_64
     base_centered = base_centered - base_centered.mean(dim=-1, keepdim=True)
     residual_y = centered_target_logits - base_centered
 
@@ -1202,12 +1913,11 @@ def _compile_source_local_multilayer_edit(
             edited.head.bias.add_(db_head)
 
     if bool(is_prot_val.any()):
-        ed_val_probs = _subject_probs_fp64(edited, p_val)
+        ed_val_probs = _subject_probs_fp64(edited, p_val_cpu)
         prot_val_tv = full_total_variation(
             src_val_probs[is_prot_val], ed_val_probs[is_prot_val]
         )
         if prot_val_tv > 0.12:
-            # Dampen update deterministically on P_val step-control
             with torch.no_grad():
                 last_blk.ffn_out.weight.sub_(0.5 * dw_trunk)
                 edited.head.weight.sub_(0.5 * dw_head)
@@ -1219,9 +1929,9 @@ def _compile_source_local_multilayer_edit(
 
     tag_fp32_reference_subject(edited)
     deltas = {
-        "blocks.1.ffn_out.weight": dw_trunk,
-        "head.bias": db_head,
-        "head.weight": dw_head,
+        "blocks.1.ffn_out.weight": dw_trunk.contiguous(),
+        "head.bias": db_head.contiguous(),
+        "head.weight": dw_head.contiguous(),
     }
     return edited, deltas
 
@@ -1243,63 +1953,73 @@ def _measure_optimizer_state_bytes(
     return total
 
 
-def run_crossed_3x4_full_ckpt_efficiency_grid(
+def _encode_signatures_rowwise_fp64(
+    meta_mod: BehavioralSurfaceMetaNet,
+    sig_mat_fp64: torch.Tensor,
+) -> torch.Tensor:
+    """Encode each subject signature individually `(1, D)` so batch size never causes GEMM tile drift."""
+    rows: list[torch.Tensor] = []
+    with torch.no_grad():
+        for idx in range(int(sig_mat_fp64.shape[0])):
+            h_i = meta_mod.encode(sig_mat_fp64[idx : idx + 1].to(torch.float32))
+            rows.append(h_i.squeeze(0).detach().to(device="cpu", dtype=torch.float64))
+    return _normalize_rows_fp64(torch.stack(rows, dim=0))
+
+
+def fit_crossed_3x4_phase_a_packet(
     *,
     cohort_id: str,
     train_subjects: Sequence[Mapping[str, Any]],
-    unseen_fp32_dev_subjects: Sequence[Mapping[str, Any]],
-    banks: FourRoleProbeBanks,
+    gallery_fp32_subjects: Sequence[Mapping[str, Any]],
+    p_enc_gallery: torch.Tensor | Mapping[str, torch.Tensor],
+    p_opt: torch.Tensor | Mapping[str, torch.Tensor],
+    p_val: torch.Tensor | Mapping[str, torch.Tensor],
     primary_meta_hidden: int = 64,
     meta_epochs: int = 90,
+    device: torch.device | str = "cpu",
+    release_fp32_sources_after_quant: bool = False,
 ) -> dict[str, Any]:
-    """Run crossed `3 x 4` full-checkpoint training-subject x deployed-meta precision grid + `0.5x` control."""
-    isolation_audit = verify_four_role_probe_isolation(banks)
-    n_train = len(train_subjects)
-    n_dev = len(unseen_fp32_dev_subjects)
-    if n_train < 4 or n_dev < 4:
-        raise ValueError("Need >= 4 train_cal and >= 4 unseen dev_val subjects.")
+    """Phase A: Fit `3 x 4` + `0.5x` meta-models strictly on `(P_enc_gallery, P_opt, P_val)`.
 
-    for s in [*train_subjects, *unseen_fp32_dev_subjects]:
+    Receives ZERO `P_enc_query` or `D_eval_dev` inputs (`Defect #5` Phase-A isolation).
+    """
+    dev = torch.device(device)
+    n_train = len(train_subjects)
+    if n_train < 2:
+        raise ValueError("Need >= 2 train_cal subjects for Phase-A fitting.")
+
+    for s in [*train_subjects, *gallery_fp32_subjects]:
         tag_fp32_reference_subject(s["model_fp32"])
 
-    num_cls = int(train_subjects[0]["model_fp32"].num_classes)
-    in_sig_dim = int(banks.p_enc_gallery.shape[0]) * num_cls
-    out_opt_dim = int(banks.p_opt.shape[0]) * num_cls
-
-    # Precompute unseen FP32 evaluation ground-truth & independent query signatures (`P_enc_query`)
-    # strictly OUTSIDE the training guard!
-    all_fp32_gallery_mods = [
-        s["model_fp32"] for s in [*train_subjects, *unseen_fp32_dev_subjects]
-    ]
-    fp32_gallery_sigs = torch.stack(
-        [_subject_signature_fp32(m, banks.p_enc_gallery) for m in all_fp32_gallery_mods],
-        dim=0,
-    )
-    unseen_fp32_query_sigs = torch.stack(
+    all_fp32_gallery_mods = [s["model_fp32"] for s in gallery_fp32_subjects]
+    fp32_gallery_sigs_64 = torch.stack(
         [
-            _subject_signature_fp32(s["model_fp32"], banks.p_enc_query)
-            for s in unseen_fp32_dev_subjects
+            compute_set_invariant_behavioral_signature(
+                m,
+                p_enc_gallery,
+                label_remapper=s.get("label_remapper"),
+            )
+            for m, s in zip(all_fp32_gallery_mods, gallery_fp32_subjects)
         ],
         dim=0,
     )
-    unseen_fp32_eval_probs = [
-        _subject_probs_fp64(s["model_fp32"], banks.d_eval_dev)
-        for s in unseen_fp32_dev_subjects
-    ]
+    in_sig_dim = int(fp32_gallery_sigs_64.shape[1])
 
-    def _run_capacity_family(
+    sample_opt_probs = _subject_probs_fp64(
+        train_subjects[0]["model_fp32"],
+        p_opt,
+        label_remapper=train_subjects[0].get("label_remapper"),
+    )
+    n_opt_rows = int(sample_opt_probs.shape[0])
+    num_cls = int(sample_opt_probs.shape[1])
+    out_opt_dim = n_opt_rows * num_cls
+
+    def _fit_capacity_family(
         hidden_width: int,
         capacity_tag: str,
         meta_precisions: Sequence[tuple[str, str]],
     ) -> list[dict[str, Any]]:
-        cells: list[dict[str, Any]] = []
-        ref_tv: np.ndarray | None = None
-        ref_kl: np.ndarray | None = None
-        ref_hit: np.ndarray | None = None
-        ref_wall_ms = 0.0
-        ref_peak_mem = 0
-        ref_subj_bytes = 0
-
+        fitted_cells: list[dict[str, Any]] = []
         train_arms = (
             ("train_FP32_full_subjects", "FP32", False),
             ("train_INT8_full_subjects_only", "INT8_per_channel_sym", True),
@@ -1307,60 +2027,155 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
         )
 
         for train_arm_id, subj_scheme, forbid_fp32 in train_arms:
-            # 1. Quantize full checkpoints (`Embeddings + Trunk + Head`) & measure wall-clock + bytes
+            gc.collect()
+            cuda_base_bytes = 0
+            was_tracing = tracemalloc.is_tracing()
+            if dev.type == "cuda":
+                torch.cuda.empty_cache()
+                _sync_if_cuda(dev)
+                cuda_base_bytes = int(torch.cuda.memory_allocated(dev))
+                torch.cuda.reset_peak_memory_stats(dev)
+            else:
+                if not was_tracing:
+                    tracemalloc.start()
+                else:
+                    tracemalloc.reset_peak()
+
+            cpu_tensor_peak = 0
+            resident_source_tensors = (
+                []
+                if release_fp32_sources_after_quant
+                else _collect_live_module_tensors([s["model_fp32"] for s in train_subjects])
+            )
+
+            # 1. Quantize / stage full checkpoints (`Embeddings + Trunk + Head`)
+            _sync_if_cuda(dev)
             t_q0 = time.perf_counter()
             active_train_mods: list[nn.Module] = []
             subj_audits: list[dict[str, Any]] = []
-            total_subj_payload_bytes = 0
-            for s in train_subjects:
-                q_m, q_aud = quantize_full_module_with_audit(
-                    s["model_fp32"],
-                    subj_scheme,
-                    forward_dtype="FP32" if subj_scheme == "FP32" else "BF16",
-                )
-                active_train_mods.append(q_m)
-                subj_audits.append(q_aud)
-                total_subj_payload_bytes += int(
-                    q_aud["exact_serialized_total_payload_bytes"]
-                )
+            scale_tensors_live: list[torch.Tensor] = []
+            offline_subj_payload_bytes = 0
+
+            if subj_scheme == "FP32":
+                for s in train_subjects:
+                    src_m = s["model_fp32"]
+                    ptr_aud = count_unique_params_by_data_ptr(src_m)
+                    u_cnt = int(ptr_aud["unique_params_by_data_ptr"])
+                    staged_m = (
+                        copy.deepcopy(src_m).to(dev) if dev.type == "cuda" else src_m
+                    )
+                    tag_fp32_reference_subject(staged_m)
+                    active_train_mods.append(staged_m)
+                    fp32_b = u_cnt * 4
+                    offline_subj_payload_bytes += fp32_b
+                    subj_audits.append(
+                        {
+                            "converted_fraction_of_unique_params": 1.0,
+                            "converted_tensor_count": sum(
+                                1
+                                for sub in staged_m.modules()
+                                if isinstance(sub, ELIGIBLE_QUANT_MODULE_TYPES)
+                            ),
+                            "exact_serialized_total_payload_bytes": fp32_b,
+                            "forward_arithmetic_dtype": "FP32",
+                            "unique_params_by_data_ptr": u_cnt,
+                        }
+                    )
+                    if dev.type == "cpu":
+                        cpu_tensor_peak = max(
+                            cpu_tensor_peak,
+                            _unique_storage_bytes_of_tensors(
+                                [
+                                    *resident_source_tensors,
+                                    *_collect_live_module_tensors(active_train_mods),
+                                ]
+                            ),
+                        )
+            else:
+                for s in train_subjects:
+                    src_m = s["model_fp32"]
+                    if dev.type == "cpu":
+                        # Before/during quantizing subject k: already-resident quantized mods + transient source FP32
+                        transient_src = _collect_live_module_tensors([src_m])
+                    else:
+                        transient_src = []
+                    q_m, q_aud = quantize_full_module_with_audit(
+                        src_m,
+                        subj_scheme,
+                        forward_dtype="BF16",
+                        work_device=dev,
+                        target_device=dev,
+                    )
+                    active_train_mods.append(q_m)
+                    subj_audits.append(q_aud)
+                    offline_subj_payload_bytes += int(
+                        q_aud["exact_serialized_total_payload_bytes"]
+                    )
+                    scale_tensors_live.extend(
+                        q_aud["fixed_scales_by_canonical_param"].values()
+                    )
+                    if dev.type == "cpu":
+                        cpu_tensor_peak = max(
+                            cpu_tensor_peak,
+                            _unique_storage_bytes_of_tensors(
+                                [
+                                    *resident_source_tensors,
+                                    *transient_src,
+                                    *_collect_live_module_tensors(active_train_mods),
+                                    *scale_tensors_live,
+                                ]
+                            ),
+                        )
+
+            _sync_if_cuda(dev)
             quant_and_pack_ms = (time.perf_counter() - t_q0) * 1000.0
 
-            # Watch ALL FP32 subjects + ALL active quantized subjects to guarantee 0 FP32 leaks!
             watched: list[nn.Module] = [*all_fp32_gallery_mods, *active_train_mods]
-
             with ZeroFp32SubjectForwardGuard(
                 watched, forbid_fp32_subject_forwards=forbid_fp32
             ) as guard:
                 # 2. End-to-end full-checkpoint behavioral signature & target forwards
+                _sync_if_cuda(dev)
                 t_fwd0 = time.perf_counter()
                 tr_sigs: list[torch.Tensor] = []
                 tr_opt_targets: list[torch.Tensor] = []
                 tr_val_targets: list[torch.Tensor] = []
-                for q_m in active_train_mods:
-                    tr_sigs.append(_subject_signature_fp32(q_m, banks.p_enc_gallery))
-                    p_opt_q = _subject_probs_fp64(q_m, banks.p_opt).to(torch.float32)
-                    p_val_q = _subject_probs_fp64(q_m, banks.p_val).to(torch.float32)
+                for q_m, s_info in zip(active_train_mods, train_subjects):
+                    remapper = s_info.get("label_remapper")
+                    sig_64 = compute_set_invariant_behavioral_signature(
+                        q_m, p_enc_gallery, label_remapper=remapper
+                    )
+                    tr_sigs.append(sig_64.to(device=dev, dtype=torch.float32))
+                    p_opt_q = _subject_probs_fp64(
+                        q_m, p_opt, label_remapper=remapper
+                    ).to(device=dev, dtype=torch.float32)
+                    p_val_q = _subject_probs_fp64(
+                        q_m, p_val, label_remapper=remapper
+                    ).to(device=dev, dtype=torch.float32)
                     tr_opt_targets.append(p_opt_q)
                     tr_val_targets.append(p_val_q)
                 x_sig_mat = torch.stack(tr_sigs, dim=0)
                 y_opt_mat = torch.stack(tr_opt_targets, dim=0)
-                _ = torch.stack(tr_val_targets, dim=0)
+                y_val_mat = torch.stack(tr_val_targets, dim=0)
+                _sync_if_cuda(dev)
                 sig_fwd_ms = (time.perf_counter() - t_fwd0) * 1000.0
 
-                # 3. Meta-encoder / behavioral predictor optimization
+                # 3. Meta-encoder / behavioral surface predictor optimization
+                _sync_if_cuda(dev)
                 t_opt0 = time.perf_counter()
                 torch.manual_seed(DETERMINISTIC_LANE_C_SEED + hidden_width)
                 meta_net = BehavioralSurfaceMetaNet(
                     in_sig_dim, hidden_width, out_opt_dim
-                )
+                ).to(dev)
+                meta_net.set_train_signature_center(x_sig_mat)
                 opt_meta = torch.optim.AdamW(
-                    meta_net.parameters(), lr=1.5e-2, weight_decay=1e-3
+                    meta_net.parameters(), lr=1.8e-2, weight_decay=2e-2
                 )
                 meta_net.train()
                 for _ in range(meta_epochs):
                     opt_meta.zero_grad()
                     pred_flat = meta_net(x_sig_mat).view(
-                        n_train, int(banks.p_opt.shape[0]), num_cls
+                        n_train, n_opt_rows, num_cls
                     )
                     log_pred = F.log_softmax(pred_flat, dim=-1)
                     loss = -(y_opt_mat * log_pred).sum(dim=-1).mean()
@@ -1370,8 +2185,25 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
                 opt_state_bytes = _measure_optimizer_state_bytes(
                     list(meta_net.parameters()), opt_meta
                 )
+                if dev.type == "cpu":
+                    cpu_tensor_peak = max(
+                        cpu_tensor_peak,
+                        _unique_storage_bytes_of_tensors(
+                            [
+                                *resident_source_tensors,
+                                *_collect_live_module_tensors(active_train_mods),
+                                *scale_tensors_live,
+                                x_sig_mat,
+                                y_opt_mat,
+                                y_val_mat,
+                                *_collect_live_module_tensors([meta_net]),
+                                *_collect_optimizer_tensors(opt_meta),
+                            ]
+                        ),
+                    )
                 for mp in meta_net.parameters():
                     mp.requires_grad_(False)
+                _sync_if_cuda(dev)
                 meta_fit_ms = (time.perf_counter() - t_opt0) * 1000.0
 
                 if forbid_fp32 and (
@@ -1386,126 +2218,69 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
                 fp32_fwds_recorded = guard.fp32_subject_forwards_during_training
                 quant_fwds_recorded = guard.quantized_subject_forwards_during_training
 
-            sig_cache_bytes = int(
-                x_sig_mat.numel() * 4 + y_opt_mat.numel() * 4
-            )
-            peak_working_memory_bytes = int(
-                total_subj_payload_bytes + opt_state_bytes + sig_cache_bytes
-            )
+            if dev.type == "cuda":
+                _sync_if_cuda(dev)
+                arm_cuda_peak = max(
+                    0, int(torch.cuda.max_memory_allocated(dev)) - cuda_base_bytes
+                )
+                py_heap_peak = 0
+                arm_live_resident_subj = _unique_storage_bytes_of_tensors(
+                    _collect_live_module_tensors(active_train_mods)
+                )
+            else:
+                _, py_heap_peak = tracemalloc.get_traced_memory()
+                if not was_tracing:
+                    tracemalloc.stop()
+                arm_cuda_peak = 0
+                arm_live_resident_subj = _unique_storage_bytes_of_tensors(
+                    _collect_live_module_tensors(active_train_mods)
+                )
+
+            meta_net_cpu = copy.deepcopy(meta_net).to("cpu")
+            # Compile Phase-A anchor multi-layer delta strictly on (p_opt, p_val) if C1 Transformer
+            phase_a_anchor_deltas: dict[str, torch.Tensor] = {}
+            if isinstance(train_subjects[0]["model_fp32"], ControlledFullCkptTransformer) and isinstance(
+                p_opt, torch.Tensor
+            ) and isinstance(p_val, torch.Tensor):
+                with torch.no_grad():
+                    anchor_pred = meta_net_cpu(
+                        fp32_gallery_sigs_64[1:2].to(torch.float32)
+                    ).view(n_opt_rows, num_cls)
+                    anchor_probs = torch.softmax(anchor_pred.to(torch.float64), dim=-1)
+                _, phase_a_anchor_deltas = _compile_source_local_multilayer_edit(
+                    train_subjects[0]["model_fp32"],
+                    anchor_probs,
+                    p_opt,
+                    p_val,
+                )
 
             for meta_tag, meta_scheme in meta_precisions:
+                _sync_if_cuda(dev)
                 t_deq0 = time.perf_counter()
                 q_meta, meta_aud = quantize_full_module_with_audit(
-                    meta_net,
+                    meta_net_cpu,
                     meta_scheme,
                     forward_dtype="FP32" if meta_scheme == "FP32" else "BF16",
+                    work_device="cpu",
+                    target_device="cpu",
                 )
                 meta_pack_deq_ms = (time.perf_counter() - t_deq0) * 1000.0
                 total_wall_ms = (
                     quant_and_pack_ms + meta_pack_deq_ms + sig_fwd_ms + meta_fit_ms
                 )
-
-                # Zero-shot evaluation on unseen author/lineage-disjoint FP32 `dev_val` subjects
-                with torch.no_grad():
-                    assert isinstance(q_meta, BehavioralSurfaceMetaNet)
-                    gal_latents = F.normalize(q_meta.encode(fp32_gallery_sigs), dim=-1)
-                    qry_latents = F.normalize(
-                        q_meta.encode(unseen_fp32_query_sigs), dim=-1
-                    )
-                    pred_opt_logits = q_meta(unseen_fp32_query_sigs).view(
-                        n_dev, int(banks.p_opt.shape[0]), num_cls
-                    )
-                    pred_opt_probs = torch.softmax(
-                        pred_opt_logits.to(torch.float64), dim=-1
-                    )
-
-                per_dev_tv: list[float] = []
-                per_dev_kl: list[float] = []
-                per_dev_hit: list[float] = []
-
-                for u_idx in range(n_dev):
-                    src_idx = (u_idx + 1) % n_dev
-                    src_mod_fp32 = unseen_fp32_dev_subjects[src_idx]["model_fp32"]
-                    assert isinstance(src_mod_fp32, ControlledFullCkptTransformer)
-                    compiled_mod, _ = _compile_source_local_multilayer_edit(
-                        src_mod_fp32,
-                        pred_opt_probs[u_idx],
-                        banks.p_opt,
-                        banks.p_val,
-                    )
-                    p_compiled_eval = _subject_probs_fp64(compiled_mod, banks.d_eval_dev)
-                    p_true_eval = unseen_fp32_eval_probs[u_idx]
-                    per_dev_tv.append(full_total_variation(p_true_eval, p_compiled_eval))
-                    per_dev_kl.append(forward_kl_nats(p_true_eval, p_compiled_eval))
-
-                    sims = (
-                        qry_latents[u_idx : u_idx + 1] @ gal_latents.transpose(0, 1)
-                    ).squeeze(0)
-                    hit_cred, _ = all_candidate_tie_aware_argmax_credit(
-                        sims, n_train + u_idx
-                    )
-                    per_dev_hit.append(hit_cred)
-
-                arr_tv = np.asarray(per_dev_tv, dtype=np.float64)
-                arr_kl = np.asarray(per_dev_kl, dtype=np.float64)
-                arr_hit = np.asarray(per_dev_hit, dtype=np.float64)
-
-                if (
-                    train_arm_id == "train_FP32_full_subjects"
-                    and meta_tag == "meta_FP32"
-                ):
-                    ref_tv = arr_tv
-                    ref_kl = arr_kl
-                    ref_hit = arr_hit
-                    ref_wall_ms = total_wall_ms
-                    ref_peak_mem = peak_working_memory_bytes
-                    ref_subj_bytes = total_subj_payload_bytes
-
-                assert ref_tv is not None
-                assert ref_kl is not None
-                assert ref_hit is not None
-
-                rng_boot = np.random.default_rng(DETERMINISTIC_LANE_C_SEED + 909)
-                boot_ix = rng_boot.integers(0, n_dev, size=(4000, n_dev))
-                diff_tv = (arr_tv - ref_tv)[boot_ix].mean(axis=1)
-                diff_kl = (arr_kl - ref_kl)[boot_ix].mean(axis=1)
-                diff_hit = (arr_hit - ref_hit)[boot_ix].mean(axis=1)
-
-                tv_ucb95 = float(np.quantile(diff_tv, 0.95))
-                kl_ucb95 = float(np.quantile(diff_kl, 0.95))
-                hit_lcb95 = float(np.quantile(diff_hit, 0.05))
-
-                ni_pass = bool(
-                    tv_ucb95 <= LANE_C_NON_INFERIORITY_MARGINS["max_tv_diff_ucb95"] + 1e-9
-                    and kl_ucb95
-                    <= LANE_C_NON_INFERIORITY_MARGINS["max_kl_diff_ucb95_nats"] + 1e-9
-                    and hit_lcb95
-                    >= LANE_C_NON_INFERIORITY_MARGINS["min_retrieval_diff_lcb95"] - 1e-9
-                )
-                subj_byte_ratio = float(ref_subj_bytes) / float(
-                    max(1, total_subj_payload_bytes)
-                )
-                reduced_time_or_mem = bool(
-                    total_wall_ms < ref_wall_ms - 1e-6
-                    or peak_working_memory_bytes < ref_peak_mem
+                assert isinstance(q_meta, BehavioralSurfaceMetaNet)
+                gal_latents_fp64 = _encode_signatures_rowwise_fp64(
+                    q_meta, fp32_gallery_sigs_64
                 )
 
-                if (
-                    train_arm_id == "train_FP32_full_subjects"
-                    and meta_tag == "meta_FP32"
-                ):
-                    verdict = "FP32_FULL_CKPT_REFERENCE"
-                elif ni_pass and reduced_time_or_mem:
-                    verdict = "TRAINING_EFFICIENCY_CONFIRMED"
-                elif ni_pass and subj_byte_ratio >= 3.0:
-                    verdict = "STORAGE_COMPRESSION_PASS_ONLY"
-                elif ni_pass:
-                    verdict = "QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN"
+                q_meta_live_bytes = int(meta_aud["live_resident_module_bytes"])
+                if dev.type == "cuda":
+                    live_peak_bytes = max(arm_cuda_peak, arm_live_resident_subj + q_meta_live_bytes)
                 else:
-                    verdict = "QUALITY_NON_INFERIORITY_FAIL"
+                    live_peak_bytes = int(cpu_tensor_peak + q_meta_live_bytes + py_heap_peak)
 
                 sample_aud = subj_audits[0]
-                cells.append(
+                fitted_cells.append(
                     {
                         "capacity_arm": capacity_tag,
                         "cohort_id": cohort_id,
@@ -1515,6 +2290,8 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
                         "converted_tensor_count_per_subject": sample_aud[
                             "converted_tensor_count"
                         ],
+                        "cuda_max_memory_allocated_bytes": arm_cuda_peak,
+                        "deployed_meta_module": q_meta,
                         "deployed_meta_precision": meta_tag,
                         "deployed_meta_serialized_bytes": int(
                             meta_aud["exact_serialized_total_payload_bytes"]
@@ -1522,45 +2299,40 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
                         "end_to_end_signature_forward_wall_clock_ms": round(
                             sig_fwd_ms, 3
                         ),
-                        "endpoint_scope": (
-                            "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER"
-                        ),
                         "fp32_subject_forwards_during_training": fp32_fwds_recorded,
                         "full_ckpt_quantization_wall_clock_ms": round(
                             quant_and_pack_ms, 3
                         ),
-                        "kl_diff_ucb95_nats": round(kl_ucb95, 6),
+                        "gallery_latents_fp64": gal_latents_fp64,
+                        "live_peak_working_memory_bytes": live_peak_bytes,
+                        "live_resident_subject_working_bytes": arm_live_resident_subj,
+                        "offline_serialized_subject_payload_bytes": (
+                            offline_subj_payload_bytes
+                        ),
                         "optimizer_and_meta_fit_wall_clock_ms": round(meta_fit_ms, 3),
                         "optimizer_state_bytes": opt_state_bytes,
                         "packing_and_dequantization_wall_clock_ms": round(
                             meta_pack_deq_ms, 3
                         ),
-                        "peak_memory_bytes": peak_working_memory_bytes,
-                        "quality_non_inferiority_passed": ni_pass,
+                        "phase_a_anchor_deltas": {
+                            dk: dv.clone() for dk, dv in phase_a_anchor_deltas.items()
+                        },
+                        "python_tracemalloc_peak_bytes": int(py_heap_peak),
                         "quantized_subject_forwards_during_training": quant_fwds_recorded,
-                        "retrieval_diff_lcb95": round(hit_lcb95, 6),
-                        "sealed_test_looks_executed": 0,
-                        "serialized_subject_checkpoint_plus_scale_bytes": (
-                            total_subj_payload_bytes
-                        ),
-                        "subject_byte_compression_ratio_vs_fp32": round(
-                            subj_byte_ratio, 4
-                        ),
                         "subject_forward_arithmetic_dtype": sample_aud[
                             "forward_arithmetic_dtype"
                         ],
-                        "total_end_to_end_training_wall_clock_ms": round(
-                            total_wall_ms, 3
-                        ),
+                        "synchronized_training_wall_clock_ms": round(total_wall_ms, 3),
                         "train_subject_arm": train_arm_id,
-                        "tv_diff_ucb95": round(tv_ucb95, 6),
-                        "unseen_fp32_edit_kl_nats": round(float(arr_kl.mean()), 6),
-                        "unseen_fp32_edit_tv": round(float(arr_tv.mean()), 6),
-                        "unseen_fp32_retrieval_top1": round(float(arr_hit.mean()), 6),
-                        "verdict": verdict,
                     }
                 )
-        return cells
+
+            if dev.type == "cuda":
+                del active_train_mods, meta_net, opt_meta, x_sig_mat, y_opt_mat, y_val_mat
+                gc.collect()
+                torch.cuda.empty_cache()
+
+        return fitted_cells
 
     primary_precisions = (
         ("meta_FP32", "FP32"),
@@ -1574,41 +2346,742 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
         ("meta_INT4", "INT4_group64_sym"),
     )
 
-    primary_3x4 = _run_capacity_family(
+    primary_fitted = _fit_capacity_family(
         primary_meta_hidden, "1p0x_primary", primary_precisions
     )
-    half_cap = _run_capacity_family(
+    half_fitted = _fit_capacity_family(
         max(8, primary_meta_hidden // 2),
         "0p5x_smaller_meta_capacity",
         half_cap_precisions,
     )
-    return {
+
+    fitted_state = {
         "cohort_id": cohort_id,
-        "four_role_probe_isolation": isolation_audit,
-        "half_capacity_0p5x_cells": half_cap,
+        "fp32_gallery_sigs_fp64": fp32_gallery_sigs_64,
+        "half_capacity_0p5x_fitted": half_fitted,
+        "n_opt_rows": n_opt_rows,
+        "n_train": n_train,
+        "num_classes": num_cls,
+        "primary_3x4_fitted": primary_fitted,
+    }
+    packet_sha = compute_lane_c_fitted_packet_sha256(fitted_state)
+    return {
+        "fitted_packet_sha256": packet_sha,
+        "fitted_state": fitted_state,
+        "phase_a_d_eval_dev_queries": 0,
+        "phase_a_p_enc_query_queries": 0,
+    }
+
+
+def _compile_real_hf_head_and_trunk_edit_on_opt_val(
+    parent_fp32: nn.Module,
+    target_opt_probs_fp64: torch.Tensor,
+    p_opt: torch.Tensor | Mapping[str, torch.Tensor],
+    p_val: torch.Tensor | Mapping[str, torch.Tensor],
+    *,
+    ridge_lam: float = 0.35,
+) -> tuple[nn.Module, dict[str, torch.Tensor], list[str]]:
+    """Compile local-frame `Trunk + Head` edit on a Real-HF module using strictly `(P_opt, P_val)`."""
+    edited = copy.deepcopy(parent_fp32).to(device="cpu", dtype=torch.float32)
+    edited.eval()
+
+    head_name, head_mod, trunk_name, trunk_mod, _, _ = (
+        audit_head_hook_parity_on_2_public_examples(edited, p_opt)
+    )
+    tgt_probs = target_opt_probs_fp64.detach().to(device="cpu", dtype=torch.float64)
+    centered_tgt = torch.log(tgt_probs.clamp_min(1e-7))
+    centered_tgt = centered_tgt - centered_tgt.mean(dim=-1, keepdim=True)
+
+    deltas: dict[str, torch.Tensor] = {}
+    edited_layer_names: list[str] = []
+
+    if trunk_name is not None and isinstance(trunk_mod, (nn.Linear, nn.Conv2d)):
+        cap_a: list[torch.Tensor] = []
+        cap_g: list[torch.Tensor] = []
+
+        def _f_hk(_m: nn.Module, inp: tuple[Any, ...], _out: Any) -> None:
+            cap_a.append(inp[0].detach().to(torch.float64))
+
+        def _b_hk(_m: nn.Module, _gin: Any, gout: tuple[Any, ...]) -> None:
+            out_g = gout[0] if isinstance(gout, tuple) else gout
+            cap_g.append(out_g.detach().to(torch.float64))
+
+        hf = trunk_mod.register_forward_hook(_f_hk)
+        hb = trunk_mod.register_full_backward_hook(_b_hk)
+        try:
+            for p in edited.parameters():
+                p.requires_grad_(False)
+            trunk_mod.weight.requires_grad_(True)
+            head_mod.weight.requires_grad_(True)
+            if isinstance(p_opt, torch.Tensor):
+                out_o = edited(p_opt.to("cpu"))
+            else:
+                prep_o = _prepare_model_inputs(edited, dict(p_opt), torch.device("cpu"))
+                assert isinstance(prep_o, dict)
+                out_o = edited(**prep_o)
+            z_o = (
+                out_o.logits
+                if hasattr(out_o, "logits")
+                else (
+                    out_o.prediction_logits
+                    if hasattr(out_o, "prediction_logits")
+                    else out_o
+                )
+            )
+            if z_o.ndim == 3:
+                z_o = z_o[:, 0, :]
+            if int(z_o.shape[-1]) == int(tgt_probs.shape[-1]):
+                lp_o = F.log_softmax(z_o, dim=-1)
+                loss_o = -(tgt_probs.to(torch.float32) * lp_o).sum(dim=-1).mean()
+            else:
+                loss_o = (z_o[:, : min(int(z_o.shape[1]), 8)] ** 2).mean()
+            loss_o.backward()
+        finally:
+            hf.remove()
+            hb.remove()
+            edited.zero_grad(set_to_none=True)
+            for p in edited.parameters():
+                p.requires_grad_(False)
+
+        if cap_a and cap_g:
+            if isinstance(trunk_mod, nn.Linear):
+                a_2d = cap_a[0].reshape(-1, trunk_mod.in_features)
+                g_2d = cap_g[0].reshape(-1, trunk_mod.out_features)
+                neg_gt_a = -(g_2d.transpose(0, 1) @ a_2d) / float(max(1, int(a_2d.shape[0])))
+                u_s, s_s, vh_s = torch.linalg.svd(neg_gt_a, full_matrices=False)
+                r_e = min(8, int(s_s.numel()))
+                lr_dir = (u_s[:, :r_e] * s_s[:r_e]) @ vh_s[:r_e, :]
+                step_t = 0.08 / max(float(torch.linalg.norm(lr_dir).item()), 1e-6)
+                dw_t = (step_t * lr_dir).to(torch.float32).contiguous()
+                with torch.no_grad():
+                    trunk_mod.weight.add_(dw_t)
+                deltas[f"{trunk_name}.weight"] = dw_t
+                edited_layer_names.append(trunk_name)
+            elif isinstance(trunk_mod, nn.Conv2d) and tuple(trunk_mod.kernel_size) == (1, 1) and trunk_mod.groups == 1:
+                a_chw = cap_a[0].permute(0, 2, 3, 1).reshape(-1, trunk_mod.in_channels)
+                g_chw = cap_g[0].permute(0, 2, 3, 1).reshape(-1, trunk_mod.out_channels)
+                neg_gt_a = -(g_chw.transpose(0, 1) @ a_chw) / float(max(1, int(a_chw.shape[0])))
+                u_s, s_s, vh_s = torch.linalg.svd(neg_gt_a, full_matrices=False)
+                r_e = min(8, int(s_s.numel()))
+                lr_dir = (u_s[:, :r_e] * s_s[:r_e]) @ vh_s[:r_e, :]
+                step_t = 0.08 / max(float(torch.linalg.norm(lr_dir).item()), 1e-6)
+                dw_c = (step_t * lr_dir).reshape(trunk_mod.weight.shape).to(torch.float32).contiguous()
+                with torch.no_grad():
+                    trunk_mod.weight.add_(dw_c)
+                deltas[f"{trunk_name}.weight"] = dw_c
+                edited_layer_names.append(trunk_name)
+
+    # Capture penultimate activations at `head_mod` on `p_opt` and fit dual-Gram readout head
+    cap_h: list[torch.Tensor] = []
+
+    def _head_in_hk(_m: nn.Module, inp: tuple[Any, ...], _out: Any) -> None:
+        cap_h.append(inp[0].detach().to(torch.float64))
+
+    hh = head_mod.register_forward_hook(_head_in_hk)
+    try:
+        with torch.no_grad():
+            if isinstance(p_opt, torch.Tensor):
+                _ = edited(p_opt.to("cpu"))
+            else:
+                prep_h = _prepare_model_inputs(edited, dict(p_opt), torch.device("cpu"))
+                assert isinstance(prep_h, dict)
+                _ = edited(**prep_h)
+    finally:
+        hh.remove()
+
+    h_raw = cap_h[-1]
+    h_opt_64 = h_raw[:, 0, :] if h_raw.ndim == 3 else h_raw.reshape(int(tgt_probs.shape[0]), -1)
+    k_tgt = int(tgt_probs.shape[1])
+    d_in = int(h_opt_64.shape[1])
+
+    if int(head_mod.out_features) != k_tgt:
+        new_head = nn.Linear(d_in, k_tgt, bias=True)
+        nn.init.zeros_(new_head.weight)
+        nn.init.zeros_(new_head.bias)
+        _set_dotted_module(edited, head_name, new_head)
+        head_mod = new_head
+
+    w0_64 = head_mod.weight.detach().to(torch.float64)
+    b0_64 = (
+        head_mod.bias.detach().to(torch.float64)
+        if head_mod.bias is not None
+        else torch.zeros(k_tgt, dtype=torch.float64)
+    )
+    base_c = h_opt_64 @ w0_64.transpose(0, 1) + b0_64
+    base_c = base_c - base_c.mean(dim=-1, keepdim=True)
+    res_y = centered_tgt - base_c
+
+    sol_h = solve_dual_gram_ridge_head(
+        h_opt_64,
+        res_y,
+        base_feature_ridge=ridge_lam,
+        bias_ridge=ridge_lam,
+    )
+    dw_h = sol_h.delta_weight.to(torch.float32).contiguous()
+    db_h = sol_h.delta_bias.to(torch.float32).contiguous()
+    with torch.no_grad():
+        head_mod.weight.add_(dw_h)
+        if head_mod.bias is not None:
+            head_mod.bias.add_(db_h)
+    deltas[f"{head_name}.weight"] = dw_h
+    if head_mod.bias is not None:
+        deltas[f"{head_name}.bias"] = db_h
+    edited_layer_names.append(head_name)
+
+    # Touch `p_val` strictly inside pre-eval compilation for finite-logit step verification
+    val_probs = _subject_probs_fp64(edited, p_val)
+    if not bool(torch.isfinite(val_probs).all()):
+        raise RuntimeError("Non-finite validation probabilities during pre-eval edit compilation!")
+
+    tag_fp32_reference_subject(edited)
+    return edited, deltas, edited_layer_names
+
+
+def _set_dotted_module(root: nn.Module, dotted_name: str, new_sub: nn.Module) -> None:
+    parts = dotted_name.split(".")
+    cur: nn.Module = root
+    for seg in parts[:-1]:
+        cur = getattr(cur, seg)
+    setattr(cur, parts[-1], new_sub)
+    if (
+        parts[-1] == "decoder"
+        and isinstance(new_sub, nn.Linear)
+        and new_sub.bias is not None
+        and isinstance(getattr(cur, "bias", None), nn.Parameter)
+    ):
+        cur.bias = new_sub.bias
+
+
+def _apply_generic_multilayer_deltas(
+    base_mod: nn.Module,
+    deltas: Mapping[str, torch.Tensor],
+    *,
+    target_num_classes: int | None = None,
+    head_name: str | None = None,
+) -> nn.Module:
+    """Apply frozen multi-layer parameter deltas onto a fresh `FP32` module copy."""
+    cloned = copy.deepcopy(base_mod).to(device="cpu", dtype=torch.float32)
+    cloned.eval()
+    if target_num_classes is not None and head_name is not None:
+        parts = head_name.split(".")
+        cur: nn.Module = cloned
+        for seg in parts[:-1]:
+            cur = getattr(cur, seg)
+        old_h = getattr(cur, parts[-1])
+        if isinstance(old_h, nn.Linear) and old_h.out_features != target_num_classes:
+            fresh_h = nn.Linear(old_h.in_features, target_num_classes, bias=True)
+            nn.init.zeros_(fresh_h.weight)
+            nn.init.zeros_(fresh_h.bias)
+            setattr(cur, parts[-1], fresh_h)
+
+    with torch.no_grad():
+        param_map = dict(cloned.named_parameters())
+        for d_key, d_val in deltas.items():
+            if d_key not in param_map:
+                raise KeyError(f"Delta parameter '{d_key}' missing from cloned module!")
+            param_map[d_key].add_(d_val.detach().to(device="cpu", dtype=torch.float32))
+    tag_fp32_reference_subject(cloned)
+    return cloned
+
+
+def compile_crossed_3x4_pre_eval_packet(
+    phase_a_packet: Mapping[str, Any],
+    *,
+    unseen_fp32_dev_subjects: Sequence[Mapping[str, Any]],
+    p_enc_query: torch.Tensor | Mapping[str, torch.Tensor],
+    p_opt: torch.Tensor | Mapping[str, torch.Tensor],
+    p_val: torch.Tensor | Mapping[str, torch.Tensor],
+) -> dict[str, Any]:
+    """Compile zero-shot multi-layer deltas on `(P_enc_query, P_opt, P_val)` with `0` `D_eval_dev` access."""
+    phase_a_sha = verify_lane_c_fitted_packet_untampered(phase_a_packet)
+    f_state = phase_a_packet["fitted_state"]
+    n_opt_rows = int(f_state["n_opt_rows"])
+    num_cls = int(f_state["num_classes"])
+    n_dev = len(unseen_fp32_dev_subjects)
+
+    unseen_query_sigs_64 = torch.stack(
+        [
+            compute_set_invariant_behavioral_signature(
+                s["model_fp32"],
+                p_enc_query,
+                label_remapper=s.get("label_remapper"),
+            )
+            for s in unseen_fp32_dev_subjects
+        ],
+        dim=0,
+    )
+
+    def _compile_family(fitted_cells: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+        out_cells: list[dict[str, Any]] = []
+        for cell in fitted_cells:
+            q_meta = cell["deployed_meta_module"]
+            assert isinstance(q_meta, BehavioralSurfaceMetaNet)
+            qry_latents_fp64 = _encode_signatures_rowwise_fp64(
+                q_meta, unseen_query_sigs_64
+            )
+            with torch.no_grad():
+                pred_opt_logits = q_meta(unseen_query_sigs_64.to(torch.float32)).view(
+                    n_dev, n_opt_rows, num_cls
+                )
+                pred_opt_probs = torch.softmax(pred_opt_logits.to(torch.float64), dim=-1)
+
+            compiled_dev_deltas: list[dict[str, Any]] = []
+            for u_idx in range(n_dev):
+                dev_entry = unseen_fp32_dev_subjects[u_idx]
+                if "parent_model_fp32" in dev_entry and dev_entry["parent_model_fp32"] is not None:
+                    src_mod = dev_entry["parent_model_fp32"]
+                    _, deltas_u, ed_layers = _compile_real_hf_head_and_trunk_edit_on_opt_val(
+                        src_mod,
+                        pred_opt_probs[u_idx],
+                        p_opt,
+                        p_val,
+                    )
+                    head_nm = ed_layers[-1]
+                    compiled_dev_deltas.append(
+                        {
+                            "deltas": deltas_u,
+                            "edited_layers": ed_layers,
+                            "head_name": head_nm,
+                            "is_c1_transformer": False,
+                            "source_index": u_idx,
+                            "target_num_classes": num_cls,
+                        }
+                    )
+                else:
+                    src_idx = (u_idx + 1) % n_dev
+                    src_mod_c1 = unseen_fp32_dev_subjects[src_idx]["model_fp32"]
+                    assert isinstance(src_mod_c1, ControlledFullCkptTransformer)
+                    assert isinstance(p_opt, torch.Tensor)
+                    assert isinstance(p_val, torch.Tensor)
+                    _, deltas_c1 = _compile_source_local_multilayer_edit(
+                        src_mod_c1,
+                        pred_opt_probs[u_idx],
+                        p_opt,
+                        p_val,
+                    )
+                    compiled_dev_deltas.append(
+                        {
+                            "deltas": deltas_c1,
+                            "edited_layers": ["blocks.1.ffn_out", "head"],
+                            "head_name": "head",
+                            "is_c1_transformer": True,
+                            "source_index": src_idx,
+                            "target_num_classes": num_cls,
+                        }
+                    )
+
+            out_cells.append(
+                {
+                    **cell,
+                    "compiled_dev_deltas": compiled_dev_deltas,
+                    "query_latents_fp64": qry_latents_fp64,
+                }
+            )
+        return out_cells
+
+    compiled_state = {
+        "cohort_id": f_state["cohort_id"],
+        "fp32_gallery_sigs_fp64": f_state["fp32_gallery_sigs_fp64"],
+        "half_capacity_0p5x_compiled": _compile_family(
+            f_state["half_capacity_0p5x_fitted"]
+        ),
+        "n_train": int(f_state["n_train"]),
+        "num_classes": num_cls,
+        "phase_a_fitted_packet_sha256": phase_a_sha,
+        "primary_3x4_compiled": _compile_family(f_state["primary_3x4_fitted"]),
+        "unseen_query_sigs_fp64": unseen_query_sigs_64,
+    }
+    pre_eval_sha = compute_lane_c_fitted_packet_sha256(compiled_state)
+    return {
+        "d_eval_dev_queries_during_compilation": 0,
+        "fitted_packet_sha256": pre_eval_sha,
+        "fitted_state": compiled_state,
+        "phase_a_fitted_packet_sha256": phase_a_sha,
+    }
+
+
+def evaluate_crossed_3x4_phase_b_packet(
+    phase_a_packet: Mapping[str, Any],
+    *,
+    unseen_fp32_dev_subjects: Sequence[Mapping[str, Any]],
+    p_enc_query: torch.Tensor | Mapping[str, torch.Tensor],
+    p_opt: torch.Tensor | Mapping[str, torch.Tensor],
+    p_val: torch.Tensor | Mapping[str, torch.Tensor],
+    d_eval_dev: torch.Tensor | Mapping[str, torch.Tensor],
+    precompiled_dev_deltas_packet: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Phase B: Verify tamper-evident `fitted_packet_sha256`, evaluate on `D_eval_dev`, & re-verify SHA-256."""
+    phase_a_sha = verify_lane_c_fitted_packet_untampered(phase_a_packet)
+    compiled_pkt = (
+        dict(precompiled_dev_deltas_packet)
+        if precompiled_dev_deltas_packet is not None
+        else compile_crossed_3x4_pre_eval_packet(
+            phase_a_packet,
+            unseen_fp32_dev_subjects=unseen_fp32_dev_subjects,
+            p_enc_query=p_enc_query,
+            p_opt=p_opt,
+            p_val=p_val,
+        )
+    )
+    pre_eval_sha = verify_lane_c_fitted_packet_untampered(compiled_pkt)
+
+    c_state = compiled_pkt["fitted_state"]
+    n_train = int(c_state["n_train"])
+    n_dev = len(unseen_fp32_dev_subjects)
+
+    unseen_fp32_eval_probs = [
+        _subject_probs_fp64(
+            s["model_fp32"],
+            d_eval_dev,
+            label_remapper=s.get("label_remapper"),
+        )
+        for s in unseen_fp32_dev_subjects
+    ]
+
+    def _score_family(compiled_cells: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+        cells_out: list[dict[str, Any]] = []
+        ref_tv: np.ndarray | None = None
+        ref_kl: np.ndarray | None = None
+        ref_hit: np.ndarray | None = None
+        ref_wall_ms = 0.0
+        ref_live_peak_mem = 0
+        ref_offline_subj_bytes = 0
+
+        for cell in compiled_cells:
+            gal_latents_64 = cell["gallery_latents_fp64"]
+            qry_latents_64 = cell["query_latents_fp64"]
+            sims_mat_64 = _dgemm_cosine_similarity_fp64(qry_latents_64, gal_latents_64)
+
+            per_dev_tv: list[float] = []
+            per_dev_kl: list[float] = []
+            per_dev_hit: list[float] = []
+
+            for u_idx, spec_d in enumerate(cell["compiled_dev_deltas"]):
+                if bool(spec_d["is_c1_transformer"]):
+                    src_c1 = unseen_fp32_dev_subjects[int(spec_d["source_index"])]["model_fp32"]
+                    assert isinstance(src_c1, ControlledFullCkptTransformer)
+                    compiled_mod: nn.Module = _apply_cohort_c1_multilayer_deltas(
+                        src_c1, spec_d["deltas"]
+                    )
+                else:
+                    src_hf = unseen_fp32_dev_subjects[int(spec_d["source_index"])][
+                        "parent_model_fp32"
+                    ]
+                    compiled_mod = _apply_generic_multilayer_deltas(
+                        src_hf,
+                        spec_d["deltas"],
+                        target_num_classes=int(spec_d["target_num_classes"]),
+                        head_name=str(spec_d["head_name"]),
+                    )
+
+                p_compiled_eval = _subject_probs_fp64(compiled_mod, d_eval_dev)
+                p_true_eval = unseen_fp32_eval_probs[u_idx]
+                per_dev_tv.append(full_total_variation(p_true_eval, p_compiled_eval))
+                per_dev_kl.append(forward_kl_nats(p_true_eval, p_compiled_eval))
+
+                true_gal_idx = int(
+                    unseen_fp32_dev_subjects[u_idx].get(
+                        "gallery_index", n_train + u_idx
+                    )
+                )
+                hit_cred, _ = all_candidate_tie_aware_argmax_credit(
+                    sims_mat_64[u_idx], true_gal_idx, tol=1e-12
+                )
+                per_dev_hit.append(hit_cred)
+
+            arr_tv = np.asarray(per_dev_tv, dtype=np.float64)
+            arr_kl = np.asarray(per_dev_kl, dtype=np.float64)
+            arr_hit = np.asarray(per_dev_hit, dtype=np.float64)
+
+            is_ref = (
+                cell["train_subject_arm"] == "train_FP32_full_subjects"
+                and cell["deployed_meta_precision"] == "meta_FP32"
+            )
+            if is_ref:
+                ref_tv = arr_tv
+                ref_kl = arr_kl
+                ref_hit = arr_hit
+                ref_wall_ms = float(cell["synchronized_training_wall_clock_ms"])
+                ref_live_peak_mem = int(cell["live_peak_working_memory_bytes"])
+                ref_offline_subj_bytes = int(
+                    cell["offline_serialized_subject_payload_bytes"]
+                )
+
+            assert ref_tv is not None
+            assert ref_kl is not None
+            assert ref_hit is not None
+
+            rng_boot = np.random.default_rng(DETERMINISTIC_LANE_C_SEED + 909)
+            boot_ix = rng_boot.integers(0, n_dev, size=(4000, n_dev))
+            diff_tv = (arr_tv - ref_tv)[boot_ix].mean(axis=1)
+            diff_kl = (arr_kl - ref_kl)[boot_ix].mean(axis=1)
+            diff_hit = (arr_hit - ref_hit)[boot_ix].mean(axis=1)
+
+            tv_ucb95 = float(np.quantile(diff_tv, 0.95))
+            kl_ucb95 = float(np.quantile(diff_kl, 0.95))
+            hit_lcb95 = float(np.quantile(diff_hit, 0.05))
+
+            ni_pass = bool(
+                tv_ucb95 <= LANE_C_NON_INFERIORITY_MARGINS["max_tv_diff_ucb95"] + 1e-9
+                and kl_ucb95
+                <= LANE_C_NON_INFERIORITY_MARGINS["max_kl_diff_ucb95_nats"] + 1e-9
+                and hit_lcb95
+                >= LANE_C_NON_INFERIORITY_MARGINS["min_retrieval_diff_lcb95"] - 1e-9
+            )
+            offline_bytes = int(cell["offline_serialized_subject_payload_bytes"])
+            subj_byte_ratio = float(ref_offline_subj_bytes) / float(
+                max(1, offline_bytes)
+            )
+            wall_ms = float(cell["synchronized_training_wall_clock_ms"])
+            live_mem_b = int(cell["live_peak_working_memory_bytes"])
+
+            verdict = classify_lane_c_resource_efficiency_verdict(
+                is_fp32_reference=is_ref,
+                quality_non_inferiority_passed=ni_pass,
+                synchronized_training_wall_clock_ms=wall_ms,
+                fp32_ref_wall_ms=ref_wall_ms,
+                live_peak_working_memory_bytes=live_mem_b,
+                fp32_ref_live_peak_memory_bytes=ref_live_peak_mem,
+                subject_byte_compression_ratio=subj_byte_ratio,
+            )
+
+            cells_out.append(
+                {
+                    "capacity_arm": cell["capacity_arm"],
+                    "cohort_id": cell["cohort_id"],
+                    "converted_fraction_of_unique_params": cell[
+                        "converted_fraction_of_unique_params"
+                    ],
+                    "converted_tensor_count_per_subject": cell[
+                        "converted_tensor_count_per_subject"
+                    ],
+                    "cuda_max_memory_allocated_bytes": cell[
+                        "cuda_max_memory_allocated_bytes"
+                    ],
+                    "deployed_meta_precision": cell["deployed_meta_precision"],
+                    "deployed_meta_serialized_bytes": cell[
+                        "deployed_meta_serialized_bytes"
+                    ],
+                    "end_to_end_signature_forward_wall_clock_ms": cell[
+                        "end_to_end_signature_forward_wall_clock_ms"
+                    ],
+                    "endpoint_scope": (
+                        "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER"
+                    ),
+                    "fitted_packet_sha256": pre_eval_sha,
+                    "fp32_ref_live_peak_working_memory_bytes": ref_live_peak_mem,
+                    "fp32_ref_synchronized_training_wall_clock_ms": round(
+                        ref_wall_ms, 3
+                    ),
+                    "fp32_subject_forwards_during_training": cell[
+                        "fp32_subject_forwards_during_training"
+                    ],
+                    "full_ckpt_quantization_wall_clock_ms": cell[
+                        "full_ckpt_quantization_wall_clock_ms"
+                    ],
+                    "kl_diff_ucb95_nats": round(kl_ucb95, 6),
+                    "live_peak_working_memory_bytes": live_mem_b,
+                    "live_resident_subject_working_bytes": cell[
+                        "live_resident_subject_working_bytes"
+                    ],
+                    "offline_serialized_subject_payload_bytes": offline_bytes,
+                    "optimizer_and_meta_fit_wall_clock_ms": cell[
+                        "optimizer_and_meta_fit_wall_clock_ms"
+                    ],
+                    "optimizer_state_bytes": cell["optimizer_state_bytes"],
+                    "packing_and_dequantization_wall_clock_ms": cell[
+                        "packing_and_dequantization_wall_clock_ms"
+                    ],
+                    "python_tracemalloc_peak_bytes": cell[
+                        "python_tracemalloc_peak_bytes"
+                    ],
+                    "quality_non_inferiority_passed": ni_pass,
+                    "quantized_subject_forwards_during_training": cell[
+                        "quantized_subject_forwards_during_training"
+                    ],
+                    "retrieval_diff_lcb95": round(hit_lcb95, 6),
+                    "sealed_test_looks_executed": 0,
+                    "serialized_subject_checkpoint_plus_scale_bytes": offline_bytes,
+                    "subject_byte_compression_ratio": round(subj_byte_ratio, 4),
+                    "subject_byte_compression_ratio_vs_fp32": round(
+                        subj_byte_ratio, 4
+                    ),
+                    "subject_forward_arithmetic_dtype": cell[
+                        "subject_forward_arithmetic_dtype"
+                    ],
+                    "synchronized_training_wall_clock_ms": round(wall_ms, 3),
+                    "total_end_to_end_training_wall_clock_ms": round(wall_ms, 3),
+                    "train_subject_arm": cell["train_subject_arm"],
+                    "tv_diff_ucb95": round(tv_ucb95, 6),
+                    "unseen_fp32_edit_kl_nats": round(float(arr_kl.mean()), 6),
+                    "unseen_fp32_edit_tv": round(float(arr_tv.mean()), 6),
+                    "unseen_fp32_retrieval_top1": round(float(arr_hit.mean()), 6),
+                    "verdict": verdict,
+                }
+            )
+        return cells_out
+
+    primary_cells = _score_family(c_state["primary_3x4_compiled"])
+    half_cells = _score_family(c_state["half_capacity_0p5x_compiled"])
+
+    post_eval_sha = verify_lane_c_fitted_packet_untampered(
+        compiled_pkt, expected_sha256=pre_eval_sha
+    )
+    post_phase_a_sha = verify_lane_c_fitted_packet_untampered(
+        phase_a_packet, expected_sha256=phase_a_sha
+    )
+    if post_eval_sha != pre_eval_sha or post_phase_a_sha != phase_a_sha:
+        raise ValueError("Phase-B evaluation mutated fitted packet SHA-256!")
+
+    return {
+        "cohort_id": c_state["cohort_id"],
+        "fitted_packet_sha256": pre_eval_sha,
+        "fitted_packet_sha256_invariant_across_eval": True,
+        "half_capacity_0p5x_cells": half_cells,
         "non_inferiority_margins": dict(LANE_C_NON_INFERIORITY_MARGINS),
-        "primary_3x4_cells": primary_3x4,
+        "phase_a_fitted_packet_sha256": phase_a_sha,
+        "post_eval_fitted_packet_sha256": post_eval_sha,
+        "pre_eval_fitted_packet_sha256": pre_eval_sha,
+        "primary_3x4_cells": primary_cells,
         "sealed_test_looks_executed": 0,
     }
 
 
-def _flatten_full_ckpt_params(mod: nn.Module) -> torch.Tensor:
+def _perturb_eval_bank_adversarially(
+    d_eval_dev: torch.Tensor | Mapping[str, torch.Tensor],
+) -> torch.Tensor | dict[str, torch.Tensor]:
+    if isinstance(d_eval_dev, torch.Tensor):
+        if d_eval_dev.is_floating_point():
+            return (-1.75 * d_eval_dev.flip(0) + 0.35).contiguous()
+        max_v = max(16, int(d_eval_dev.max().item()) + 1)
+        return ((d_eval_dev.flip(0) + 17) % max_v).contiguous()
+    out: dict[str, torch.Tensor] = {}
+    for k, v in d_eval_dev.items():
+        if k == "input_ids":
+            out[k] = ((v.flip(0) + 113) % 25000).clamp_min(101).contiguous()
+        else:
+            out[k] = v.flip(0).contiguous()
+    return out
+
+
+def run_crossed_3x4_full_ckpt_efficiency_grid(
+    *,
+    cohort_id: str,
+    train_subjects: Sequence[Mapping[str, Any]],
+    unseen_fp32_dev_subjects: Sequence[Mapping[str, Any]],
+    banks: FourRoleProbeBanks,
+    primary_meta_hidden: int = 64,
+    meta_epochs: int = 90,
+    device: torch.device | str = "cpu",
+    release_fp32_sources_after_quant: bool = False,
+) -> dict[str, Any]:
+    """Run Phase-A isolated fitting + Phase-B tamper-checked evaluation + adversarial eval invariance check."""
+    isolation_audit = verify_four_role_probe_isolation(banks)
+    if len(train_subjects) < 2 or len(unseen_fp32_dev_subjects) < 1:
+        raise ValueError("Need >= 2 train_cal and >= 1 unseen dev_val subjects.")
+
+    all_gallery_subjects = [*train_subjects, *unseen_fp32_dev_subjects]
+    phase_a_pkt = fit_crossed_3x4_phase_a_packet(
+        cohort_id=cohort_id,
+        train_subjects=train_subjects,
+        gallery_fp32_subjects=all_gallery_subjects,
+        p_enc_gallery=banks.p_enc_gallery,
+        p_opt=banks.p_opt,
+        p_val=banks.p_val,
+        primary_meta_hidden=primary_meta_hidden,
+        meta_epochs=meta_epochs,
+        device=device,
+        release_fp32_sources_after_quant=release_fp32_sources_after_quant,
+    )
+    compiled_pkt = compile_crossed_3x4_pre_eval_packet(
+        phase_a_pkt,
+        unseen_fp32_dev_subjects=unseen_fp32_dev_subjects,
+        p_enc_query=banks.p_enc_query,
+        p_opt=banks.p_opt,
+        p_val=banks.p_val,
+    )
+    phase_b_out = evaluate_crossed_3x4_phase_b_packet(
+        phase_a_pkt,
+        unseen_fp32_dev_subjects=unseen_fp32_dev_subjects,
+        p_enc_query=banks.p_enc_query,
+        p_opt=banks.p_opt,
+        p_val=banks.p_val,
+        d_eval_dev=banks.d_eval_dev,
+        precompiled_dev_deltas_packet=compiled_pkt,
+    )
+
+    # Verify exact SHA-256 invariance under adversarial D_eval_dev perturbation (`Defect #5`)
+    adv_eval = _perturb_eval_bank_adversarially(banks.d_eval_dev)
+    adv_out = evaluate_crossed_3x4_phase_b_packet(
+        phase_a_pkt,
+        unseen_fp32_dev_subjects=unseen_fp32_dev_subjects,
+        p_enc_query=banks.p_enc_query,
+        p_opt=banks.p_opt,
+        p_val=banks.p_val,
+        d_eval_dev=adv_eval,
+        precompiled_dev_deltas_packet=compiled_pkt,
+    )
+    if (
+        adv_out["post_eval_fitted_packet_sha256"]
+        != phase_b_out["pre_eval_fitted_packet_sha256"]
+    ):
+        raise ValueError(
+            "Adversarial D_eval_dev perturbation altered fitted_packet_sha256!"
+        )
+
+    return {
+        **phase_b_out,
+        "adversarial_d_eval_dev_perturbation_sha256_invariant": True,
+        "four_role_probe_isolation": isolation_audit,
+    }
+
+
+def _flatten_full_ckpt_params(
+    mod: nn.Module,
+    *,
+    target_dim: int | None = None,
+) -> torch.Tensor:
+    """Flatten deduplicated parameters in `torch.float64` (`29,366` dims on C1)."""
     vecs = [
-        p.detach().to(device="cpu", dtype=torch.float32).reshape(-1)
+        p.detach().to(device="cpu", dtype=torch.float64).reshape(-1)
         for _n, p in sorted(mod.named_parameters())
     ]
-    return torch.cat(vecs, dim=0)
+    flat64 = torch.cat(vecs, dim=0)
+    if target_dim is None or int(flat64.numel()) == target_dim:
+        return flat64.contiguous()
+    pooled = F.adaptive_avg_pool1d(
+        flat64.view(1, 1, -1), output_size=target_dim
+    ).reshape(-1)
+    return pooled.to(torch.float64).contiguous()
 
 
 def _dsprobe_chunk_sketch(
-    mod: nn.Module, origin_flat: torch.Tensor, chunk_size: int = 256
+    mod: nn.Module,
+    origin_flat: torch.Tensor | None,
+    *,
+    chunk_size: int = 256,
+    fixed_num_chunks: int | None = None,
 ) -> torch.Tensor:
-    """Origin-anchored fixed-chunk weight summary (mean, std, L2, max-abs per chunk)."""
-    delta = _flatten_full_ckpt_params(mod) - origin_flat
-    rem = int(delta.numel()) % chunk_size
-    pad_n = (chunk_size - rem) % chunk_size
-    padded = F.pad(delta, (0, pad_n)) if pad_n > 0 else delta
-    chunks = padded.view(-1, chunk_size)
+    """Origin-anchored fixed-chunk weight summary in `torch.float64` before `F.normalize`."""
+    raw_flat = _flatten_full_ckpt_params(mod)
+    delta = (
+        raw_flat - origin_flat.to(torch.float64)
+        if origin_flat is not None and int(origin_flat.numel()) == int(raw_flat.numel())
+        else raw_flat - raw_flat.mean()
+    )
+    if fixed_num_chunks is not None:
+        n_target = fixed_num_chunks * chunk_size
+        if int(delta.numel()) != n_target:
+            delta = F.adaptive_avg_pool1d(
+                delta.view(1, 1, -1), output_size=n_target
+            ).reshape(-1)
+        chunks = delta.view(fixed_num_chunks, chunk_size)
+    else:
+        rem = int(delta.numel()) % chunk_size
+        pad_n = (chunk_size - rem) % chunk_size
+        padded = F.pad(delta, (0, pad_n)) if pad_n > 0 else delta
+        chunks = padded.view(-1, chunk_size)
+
     feats = torch.cat(
         [
             chunks.mean(dim=1, keepdim=True),
@@ -1618,99 +3091,173 @@ def _dsprobe_chunk_sketch(
             chunks.abs().amax(dim=1, keepdim=True),
         ],
         dim=1,
-    )
-    return F.normalize(feats.reshape(-1), dim=0)
+    ).to(torch.float64)
+    return _normalize_rows_fp64(feats.reshape(-1)).squeeze(0)
 
 
 def _h_norm_layer_profile_sketch(
-    mod: nn.Module, probe_inputs: torch.Tensor
+    mod: nn.Module,
+    probe_inputs: torch.Tensor | Mapping[str, torch.Tensor],
+    *,
+    fixed_profile_bins: int | None = None,
 ) -> torch.Tensor:
-    """Activation-covariance H-norm per-layer energy profile `||W_l H_l^T||_F / sqrt(n)`."""
+    """Activation-covariance H-norm per-layer energy profile in `torch.float64` before `F.normalize`."""
+    sorted_inputs = _canonical_sort_unlabeled_probe_bank(probe_inputs)
     energies: list[float] = []
     handles: list[Any] = []
 
     for sub in mod.modules():
-        if isinstance(sub, nn.Linear):
+        if isinstance(sub, ELIGIBLE_QUANT_MODULE_TYPES):
 
-            def _lin_hook(_m: nn.Module, _inp: tuple[Any, ...], out: Any) -> None:
-                out_f = out.detach().to(torch.float64)
-                n_rows = max(1, int(out_f.numel() // max(1, int(out_f.shape[-1]))))
-                energies.append(float(torch.linalg.norm(out_f).item()) / math.sqrt(n_rows))
+            def _layer_hook(_m: nn.Module, _inp: tuple[Any, ...], out: Any) -> None:
+                out_t = out[0] if isinstance(out, tuple) else out
+                if isinstance(out_t, torch.Tensor):
+                    out_f = out_t.detach().to(device="cpu", dtype=torch.float64)
+                    n_rows = max(1, int(out_f.shape[0]))
+                    energies.append(
+                        float(torch.linalg.norm(out_f).item()) / math.sqrt(float(n_rows))
+                    )
 
-            handles.append(sub.register_forward_hook(_lin_hook))
+            handles.append(sub.register_forward_hook(_layer_hook))
     try:
-        with torch.no_grad():
-            _ = mod(probe_inputs)
+        _ = _forward_any_subject_logits_fp64(mod, sorted_inputs)
     finally:
         for h in handles:
             h.remove()
-    vec = torch.tensor(energies, dtype=torch.float32)
-    return F.normalize(vec - vec.mean(), dim=0)
+
+    vec = torch.tensor(energies, dtype=torch.float64)
+    if fixed_profile_bins is not None and int(vec.numel()) != fixed_profile_bins:
+        vec = F.adaptive_avg_pool1d(
+            vec.view(1, 1, -1), output_size=fixed_profile_bins
+        ).reshape(-1)
+    centered = (vec - vec.mean()).to(torch.float64)
+    return _normalize_rows_fp64(centered).squeeze(0)
 
 
 def evaluate_full_ckpt_multi_precision_retrieval(
     *,
     train_subjects: Sequence[Mapping[str, Any]],
     unseen_fp32_dev_subjects: Sequence[Mapping[str, Any]],
-    banks: FourRoleProbeBanks,
+    banks: FourRoleProbeBanks | Mapping[str, Any],
+    cross_task_simplex_invariant: bool = False,
+    work_device: torch.device | str = "cpu",
 ) -> dict[str, Any]:
-    """Compare Wave-7 #75 code-match, ProbeX, DSProbe, H-norm, & MUAT behavioral probing across precisions."""
-    verify_four_role_probe_isolation(banks)
+    """Evaluate all 7 quantization schemes x 7 retrieval methods using `torch.float64` `DGEMM`."""
+    w_dev = torch.device(work_device)
+    if isinstance(banks, FourRoleProbeBanks):
+        verify_four_role_probe_isolation(banks)
+        p_gal: Any = banks.p_enc_gallery
+        p_qry: Any = banks.p_enc_query
+        d_evl: Any = banks.d_eval_dev
+        n_gal_rows = int(banks.p_enc_gallery.shape[0])
+        n_qry_rows = int(banks.p_enc_query.shape[0])
+    else:
+        p_gal = banks["p_enc_gallery"]
+        p_qry = banks["p_enc_query"]
+        d_evl = banks["d_eval_dev"]
+        n_gal_rows = int(
+            p_gal.shape[0]
+            if isinstance(p_gal, torch.Tensor)
+            else p_gal["input_ids"].shape[0]
+        )
+        n_qry_rows = int(
+            p_qry.shape[0]
+            if isinstance(p_qry, torch.Tensor)
+            else p_qry["input_ids"].shape[0]
+        )
+
     n_train = len(train_subjects)
     n_unseen = len(unseen_fp32_dev_subjects)
-    all_gallery_mods = [
-        s["model_fp32"] for s in [*train_subjects, *unseen_fp32_dev_subjects]
-    ]
+    all_gallery_entries = [*train_subjects, *unseen_fp32_dev_subjects]
+    all_gallery_mods = [s["model_fp32"] for s in all_gallery_entries]
     n_gallery = len(all_gallery_mods)
-    chance = 1.0 / float(n_gallery)
+    chance = 1.0 / float(max(1, n_gallery))
+
+    param_counts = {
+        int(count_unique_params_by_data_ptr(m)["unique_params_by_data_ptr"])
+        for m in all_gallery_mods
+    }
+    homogeneous_arch = len(param_counts) == 1
+    px_target_dim = None if homogeneous_arch else 4096
+    ds_fixed_chunks = None if homogeneous_arch else 128
+    hn_fixed_bins = None if homogeneous_arch else 64
 
     origin_flat = torch.stack(
-        [_flatten_full_ckpt_params(s["model_fp32"]) for s in train_subjects], dim=0
+        [
+            _flatten_full_ckpt_params(s["model_fp32"], target_dim=px_target_dim)
+            for s in train_subjects
+        ],
+        dim=0,
     ).mean(dim=0)
 
-    gal_probex_mat = F.normalize(
+    gal_probex_mat = _normalize_rows_fp64(
         torch.stack(
-            [_flatten_full_ckpt_params(m) - origin_flat for m in all_gallery_mods],
+            [
+                _flatten_full_ckpt_params(m, target_dim=px_target_dim) - origin_flat
+                for m in all_gallery_mods
+            ],
             dim=0,
-        ),
-        dim=-1,
+        )
     )
-    gal_dsprobe_mat = torch.stack(
-        [_dsprobe_chunk_sketch(m, origin_flat) for m in all_gallery_mods], dim=0
+    gal_dsprobe_mat = _normalize_rows_fp64(
+        torch.stack(
+            [
+                _dsprobe_chunk_sketch(
+                    m,
+                    origin_flat if homogeneous_arch else None,
+                    fixed_num_chunks=ds_fixed_chunks,
+                )
+                for m in all_gallery_mods
+            ],
+            dim=0,
+        )
     )
-    gal_hnorm_mat = torch.stack(
+    gal_hnorm_mat = _normalize_rows_fp64(
+        torch.stack(
+            [
+                _h_norm_layer_profile_sketch(
+                    m,
+                    s.get("p_enc_gallery", p_gal),
+                    fixed_profile_bins=hn_fixed_bins,
+                )
+                for m, s in zip(all_gallery_mods, all_gallery_entries)
+            ],
+            dim=0,
+        )
+    )
+    raw_gal_sigs_64 = torch.stack(
         [
-            _h_norm_layer_profile_sketch(m, banks.p_enc_gallery)
-            for m in all_gallery_mods
+            compute_set_invariant_behavioral_signature(
+                m,
+                s.get("p_enc_gallery", p_gal),
+                label_remapper=s.get("label_remapper"),
+                cross_task_simplex_invariant=cross_task_simplex_invariant,
+            )
+            for m, s in zip(all_gallery_mods, all_gallery_entries)
         ],
         dim=0,
     )
-    raw_gal_sigs = torch.stack(
-        [_subject_signature_fp32(m, banks.p_enc_gallery) for m in all_gallery_mods],
-        dim=0,
-    )
-    sig_center = raw_gal_sigs[:n_train].mean(dim=0, keepdim=True)
-    gal_muat_mat = F.normalize(raw_gal_sigs - sig_center, dim=-1)
+    sig_center_64 = raw_gal_sigs_64[:n_train].mean(dim=0, keepdim=True)
+    gal_muat_mat = _normalize_rows_fp64(raw_gal_sigs_64 - sig_center_64)
 
     unseen_fp32_eval_probs = [
-        _subject_probs_fp64(s["model_fp32"], banks.d_eval_dev)
+        _subject_probs_fp64(
+            s["model_fp32"],
+            s.get("d_eval_dev", d_evl),
+            label_remapper=s.get("label_remapper"),
+        )
         for s in unseen_fp32_dev_subjects
     ]
 
     rows: list[dict[str, Any]] = []
-    for scheme in (
-        "FP32",
-        "BF16",
-        "INT8_per_channel_sym",
-        "INT4_group64_sym",
-        "NF4_group64",
-        "INT2_group64",
-    ):
+    for scheme in SUPPORTED_QUANT_SCHEMES:
         gal_code_blobs = [
             quantize_full_module_with_audit(
                 m,
                 scheme,
                 forward_dtype="FP32" if scheme == "FP32" else "BF16",
+                work_device=w_dev,
+                target_device="cpu",
             )[1]["packed_checkpoint_code_blob"]
             for m in all_gallery_mods
         ]
@@ -1726,97 +3273,147 @@ def evaluate_full_ckpt_multi_precision_retrieval(
         knn_overlaps: list[float] = []
         func_tvs: list[float] = []
         byte_ratios: list[float] = []
+        per_query_details: list[dict[str, Any]] = []
 
         for u_idx, subj in enumerate(unseen_fp32_dev_subjects):
-            true_g_idx = n_train + u_idx
+            true_g_idx = int(subj.get("gallery_index", n_train + u_idx))
             fp32_m = subj["model_fp32"]
+            subj_p_qry = subj.get("p_enc_query", p_qry)
+            subj_d_evl = subj.get("d_eval_dev", d_evl)
+            subj_remap = subj.get("label_remapper")
+
             q_m, q_aud = quantize_full_module_with_audit(
                 fp32_m,
                 scheme,
                 forward_dtype="FP32" if scheme == "FP32" else "BF16",
+                work_device=w_dev,
+                target_device=w_dev,
             )
             byte_ratios.append(float(q_aud["byte_compression_ratio_vs_fp32"]))
 
-            # (i) Wave-7 #75 known-quantizer requantization full-checkpoint code-match (`1 / k` credit)
+            # (1) Wave-7 #75 known-quantizer requantization full-checkpoint code-match (`1 / k` credit)
             c_cred, c_mult = all_candidate_code_match_credit(
                 gal_code_blobs, q_aud["packed_checkpoint_code_blob"], true_g_idx
             )
             code_hits.append(c_cred)
             code_mults.append(c_mult)
 
-            # (ii-a) Raw-weight ProbeX cosine (aligned init index vs hidden-permutation gauge blinded)
-            q_vec = F.normalize(
-                (_flatten_full_ckpt_params(q_m) - origin_flat).unsqueeze(0), dim=-1
+            # (2) Raw-weight ProbeX cosine in torch.float64 (`DGEMM`)
+            q_vec_64 = _normalize_rows_fp64(
+                _flatten_full_ckpt_params(q_m, target_dim=px_target_dim) - origin_flat
             )
-            sim_px = (q_vec @ gal_probex_mat.transpose(0, 1)).squeeze(0)
-            px_cred, _ = all_candidate_tie_aware_argmax_credit(sim_px, true_g_idx)
+            sim_px_64 = _dgemm_cosine_similarity_fp64(q_vec_64, gal_probex_mat).squeeze(0)
+            px_cred, px_ties = all_candidate_tie_aware_argmax_credit(
+                sim_px_64, true_g_idx, tol=1e-12
+            )
             probex_hits.append(px_cred)
 
-            # Gauge-blinded unseen twin (`OBS-013` / `OBS-018`)
-            assert isinstance(fp32_m, ControlledFullCkptTransformer)
-            perm_fp32 = apply_exact_hidden_permutation_gauge(
+            # (3) Gauge-blinded unseen twin (`ProbeX_perm`, `OBS-013` / `OBS-018`) in torch.float64 (`DGEMM`)
+            perm_fp32, _ = apply_real_hf_hidden_ffn_permutation_gauge(
                 fp32_m, seed=70_000 + u_idx
             )
             q_perm, _ = quantize_full_module_with_audit(
                 perm_fp32,
                 scheme,
                 forward_dtype="FP32" if scheme == "FP32" else "BF16",
+                work_device=w_dev,
+                target_device=w_dev,
             )
-            qp_vec = F.normalize(
-                (_flatten_full_ckpt_params(q_perm) - origin_flat).unsqueeze(0), dim=-1
+            qp_vec_64 = _normalize_rows_fp64(
+                _flatten_full_ckpt_params(q_perm, target_dim=px_target_dim) - origin_flat
             )
-            sim_px_gb = (qp_vec @ gal_probex_mat.transpose(0, 1)).squeeze(0)
-            px_gb_cred, _ = all_candidate_tie_aware_argmax_credit(sim_px_gb, true_g_idx)
+            sim_px_gb_64 = _dgemm_cosine_similarity_fp64(
+                qp_vec_64, gal_probex_mat
+            ).squeeze(0)
+            px_gb_cred, px_gb_ties = all_candidate_tie_aware_argmax_credit(
+                sim_px_gb_64, true_g_idx, tol=1e-12
+            )
             probex_gauge_blind_hits.append(px_gb_cred)
 
-            # (ii-b) DSProbe origin-anchored weight chunk probe
-            ds_vec = _dsprobe_chunk_sketch(q_m, origin_flat).unsqueeze(0)
-            sim_ds = (ds_vec @ gal_dsprobe_mat.transpose(0, 1)).squeeze(0)
-            ds_cred, _ = all_candidate_tie_aware_argmax_credit(sim_ds, true_g_idx)
+            # (4) DSProbe origin-anchored weight chunk probe in torch.float64 (`DGEMM`)
+            ds_vec_64 = _dsprobe_chunk_sketch(
+                q_m,
+                origin_flat if homogeneous_arch else None,
+                fixed_num_chunks=ds_fixed_chunks,
+            ).unsqueeze(0)
+            sim_ds_64 = _dgemm_cosine_similarity_fp64(ds_vec_64, gal_dsprobe_mat).squeeze(0)
+            ds_cred, ds_ties = all_candidate_tie_aware_argmax_credit(
+                sim_ds_64, true_g_idx, tol=1e-12
+            )
             dsprobe_hits.append(ds_cred)
 
-            # (ii-c) H-norm activation-weighted layer-chunk probe (on disjoint `P_enc_query`!)
-            hn_vec = _h_norm_layer_profile_sketch(q_m, banks.p_enc_query).unsqueeze(0)
-            sim_hn = (hn_vec @ gal_hnorm_mat.transpose(0, 1)).squeeze(0)
-            hn_cred, _ = all_candidate_tie_aware_argmax_credit(sim_hn, true_g_idx)
+            # (5) Theta_Hnorm activation-weighted layer-chunk probe on disjoint `P_enc_query` in torch.float64 (`DGEMM`)
+            hn_vec_64 = _h_norm_layer_profile_sketch(
+                q_m, subj_p_qry, fixed_profile_bins=hn_fixed_bins
+            ).unsqueeze(0)
+            sim_hn_64 = _dgemm_cosine_similarity_fp64(hn_vec_64, gal_hnorm_mat).squeeze(0)
+            hn_cred, hn_ties = all_candidate_tie_aware_argmax_credit(
+                sim_hn_64, true_g_idx, tol=1e-12
+            )
             hnorm_hits.append(hn_cred)
 
-            # (iii) MUAT end-to-end behavioral probe on strictly disjoint `P_enc_query`!
-            q_sig = F.normalize(
-                _subject_signature_fp32(q_m, banks.p_enc_query).unsqueeze(0)
-                - sig_center,
-                dim=-1,
+            # (6) MUAT set-invariant behavioral moment probe on strictly disjoint `P_enc_query` (`FP64 DGEMM`)
+            q_sig_64 = _normalize_rows_fp64(
+                compute_set_invariant_behavioral_signature(
+                    q_m,
+                    subj_p_qry,
+                    label_remapper=subj_remap,
+                    cross_task_simplex_invariant=cross_task_simplex_invariant,
+                ).unsqueeze(0)
+                - sig_center_64
             )
-            sim_muat = (q_sig @ gal_muat_mat.transpose(0, 1)).squeeze(0)
-            muat_cred, _ = all_candidate_tie_aware_argmax_credit(sim_muat, true_g_idx)
+            sim_muat_64 = _dgemm_cosine_similarity_fp64(q_sig_64, gal_muat_mat).squeeze(0)
+            muat_cred, muat_ties = all_candidate_tie_aware_argmax_credit(
+                sim_muat_64, true_g_idx, tol=1e-12
+            )
             muat_hits.append(muat_cred)
 
-            q_perm_sig = F.normalize(
-                _subject_signature_fp32(q_perm, banks.p_enc_query).unsqueeze(0)
-                - sig_center,
-                dim=-1,
+            # (7) MUAT_perm hidden-permutation gauge-blinded behavioral probe (`FP64 DGEMM`)
+            q_perm_sig_64 = _normalize_rows_fp64(
+                compute_set_invariant_behavioral_signature(
+                    q_perm,
+                    subj_p_qry,
+                    label_remapper=subj_remap,
+                    cross_task_simplex_invariant=cross_task_simplex_invariant,
+                ).unsqueeze(0)
+                - sig_center_64
             )
-            sim_muat_gb = (q_perm_sig @ gal_muat_mat.transpose(0, 1)).squeeze(0)
-            muat_gb_cred, _ = all_candidate_tie_aware_argmax_credit(
-                sim_muat_gb, true_g_idx
+            sim_muat_gb_64 = _dgemm_cosine_similarity_fp64(
+                q_perm_sig_64, gal_muat_mat
+            ).squeeze(0)
+            muat_gb_cred, muat_gb_ties = all_candidate_tie_aware_argmax_credit(
+                sim_muat_gb_64, true_g_idx, tol=1e-12
             )
             muat_gauge_blind_hits.append(muat_gb_cred)
 
-            # Alias/self-removed k=3 behavioral neighbor preservation
-            ref_row = (
-                gal_muat_mat[true_g_idx : true_g_idx + 1]
-                @ gal_muat_mat.transpose(0, 1)
+            # Alias/self-removed k=3 behavioral neighbor preservation (`FP64 DGEMM`)
+            ref_row = _dgemm_cosine_similarity_fp64(
+                gal_muat_mat[true_g_idx : true_g_idx + 1], gal_muat_mat
             ).squeeze(0)
             ref_row[true_g_idx] = -2.0
-            q_row_noself = sim_muat.clone()
+            q_row_noself = sim_muat_64.clone()
             q_row_noself[true_g_idx] = -2.0
-            k_nn = min(3, n_gallery - 1)
+            k_nn = min(3, max(1, n_gallery - 1))
             top_ref = set(torch.topk(ref_row, k=k_nn).indices.tolist())
             top_q = set(torch.topk(q_row_noself, k=k_nn).indices.tolist())
             knn_overlaps.append(float(len(top_ref & top_q)) / float(k_nn))
 
-            p_q_eval = _subject_probs_fp64(q_m, banks.d_eval_dev)
+            p_q_eval = _subject_probs_fp64(q_m, subj_d_evl, label_remapper=subj_remap)
             func_tvs.append(full_total_variation(unseen_fp32_eval_probs[u_idx], p_q_eval))
+
+            per_query_details.append(
+                {
+                    "code_match": (c_cred, c_mult),
+                    "dsprobe": (ds_cred, ds_ties),
+                    "h_norm": (hn_cred, hn_ties),
+                    "muat_behavioral": (muat_cred, muat_ties),
+                    "muat_perm": (muat_gb_cred, muat_gb_ties),
+                    "probex": (px_cred, px_ties),
+                    "probex_perm": (px_gb_cred, px_gb_ties),
+                    "true_gallery_index": true_g_idx,
+                }
+            )
+            del q_m, q_perm, perm_fp32
 
         rows.append(
             {
@@ -1824,6 +3421,7 @@ def evaluate_full_ckpt_multi_precision_retrieval(
                     float(np.mean(knn_overlaps)), 6
                 ),
                 "dsprobe_origin_chunk_top1": round(float(np.mean(dsprobe_hits)), 6),
+                "fp64_dgemm_cosine_enforced": True,
                 "full_ckpt_byte_compression_ratio": round(
                     float(np.mean(byte_ratios)), 4
                 ),
@@ -1839,6 +3437,7 @@ def evaluate_full_ckpt_multi_precision_retrieval(
                     float(np.mean(muat_gauge_blind_hits)), 6
                 ),
                 "muat_behavioral_probe_top1": round(float(np.mean(muat_hits)), 6),
+                "per_query_tie_credits": per_query_details,
                 "probex_raw_weight_aligned_top1": round(
                     float(np.mean(probex_hits)), 6
                 ),
@@ -1851,9 +3450,11 @@ def evaluate_full_ckpt_multi_precision_retrieval(
         )
 
     return {
-        "disjoint_gallery_rows": int(banks.p_enc_gallery.shape[0]),
-        "disjoint_query_rows": int(banks.p_enc_query.shape[0]),
+        "disjoint_gallery_rows": n_gal_rows,
+        "disjoint_query_rows": n_qry_rows,
+        "fp64_dgemm_cosine_enforced": True,
         "retrieval_by_precision": rows,
+        "schemes_evaluated_count": len(rows),
         "sealed_test_looks_executed": 0,
     }
 
@@ -1891,72 +3492,233 @@ class UnmergedQuantizedAdapterLinear(nn.Module):
         return base_out + delta_out
 
 
-def evaluate_multilayer_full_ckpt_7arm_stability(
+class UnmergedQuantizedAdapterConv2d(nn.Module):
+    """QLoRA-style unmerged frozen quantized `Conv2d` `Q(W)` + FP16 weight/bias delta branch."""
+
+    def __init__(
+        self,
+        frozen_quant_conv: nn.Conv2d,
+        delta_w_fp16: torch.Tensor,
+        delta_b_fp16: torch.Tensor | None = None,
+    ) -> None:
+        super().__init__()
+        self.frozen_quant_conv = frozen_quant_conv
+        self.register_buffer(
+            "delta_w_fp16", delta_w_fp16.detach().to(torch.float16).contiguous()
+        )
+        self.register_buffer(
+            "delta_b_fp16",
+            delta_b_fp16.detach().to(torch.float16).contiguous()
+            if delta_b_fp16 is not None
+            else None,
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        base_out = self.frozen_quant_conv(x)
+        dw = self.delta_w_fp16.to(dtype=x.dtype, device=x.device)
+        db = (
+            self.delta_b_fp16.to(dtype=x.dtype, device=x.device)
+            if self.delta_b_fp16 is not None
+            else None
+        )
+        delta_out = F.conv2d(
+            x,
+            dw,
+            db,
+            stride=self.frozen_quant_conv.stride,
+            padding=self.frozen_quant_conv.padding,
+            dilation=self.frozen_quant_conv.dilation,
+            groups=self.frozen_quant_conv.groups,
+        )
+        return base_out + delta_out
+
+
+def fit_multilayer_7arm_phase_a_packet(
     *,
     source_subject: Mapping[str, Any],
     target_subject: Mapping[str, Any],
-    banks: FourRoleProbeBanks,
-) -> list[dict[str, Any]]:
-    """Multi-layer full-checkpoint 7-arm post-edit quantization stability (`Trunk + Head`)."""
-    verify_four_role_probe_isolation(banks)
+    p_opt: torch.Tensor | Mapping[str, torch.Tensor],
+    p_val: torch.Tensor | Mapping[str, torch.Tensor],
+) -> dict[str, Any]:
+    """Phase A of Multi-Layer 7-Arm Stability: compile `Trunk + Head` edits on `(P_opt, P_val)` (`0` `D_eval_dev`!)."""
     src_mod = source_subject["model_fp32"]
     tgt_mod = target_subject["model_fp32"]
-    assert isinstance(src_mod, ControlledFullCkptTransformer)
-    assert isinstance(tgt_mod, ControlledFullCkptTransformer)
+    tgt_remap = target_subject.get("label_remapper")
 
-    p_tgt_opt = _subject_probs_fp64(tgt_mod, banks.p_opt)
-    edited_fp32, deltas_32 = _compile_source_local_multilayer_edit(
-        src_mod, p_tgt_opt, banks.p_opt, banks.p_val
+    p_tgt_opt = _subject_probs_fp64(tgt_mod, p_opt, label_remapper=tgt_remap)
+
+    if isinstance(src_mod, ControlledFullCkptTransformer):
+        assert isinstance(p_opt, torch.Tensor)
+        assert isinstance(p_val, torch.Tensor)
+        edited_fp32, deltas_32 = _compile_source_local_multilayer_edit(
+            src_mod, p_tgt_opt, p_opt, p_val
+        )
+        edited_layers = ["blocks.1.ffn_out", "head"]
+        head_name = "head"
+        aligned_src_fp32: nn.Module = copy.deepcopy(src_mod).to(
+            device="cpu", dtype=torch.float32
+        )
+    else:
+        edited_fp32, deltas_32, edited_layers = (
+            _compile_real_hf_head_and_trunk_edit_on_opt_val(
+                src_mod, p_tgt_opt, p_opt, p_val
+            )
+        )
+        head_name = edited_layers[-1]
+        # Ensure aligned_src_fp32 shares identical readout output shape so W + Delta16 is well-typed
+        aligned_src_fp32 = _apply_generic_multilayer_deltas(
+            src_mod,
+            {k: torch.zeros_like(v) for k, v in deltas_32.items()},
+            target_num_classes=int(p_tgt_opt.shape[1]),
+            head_name=head_name,
+        )
+
+    deltas_16 = {k: v.to(torch.float16).contiguous() for k, v in deltas_32.items()}
+    fitted_state = {
+        "aligned_src_fp32": aligned_src_fp32,
+        "deltas_16": deltas_16,
+        "deltas_32": {k: v.to(torch.float32).contiguous() for k, v in deltas_32.items()},
+        "edited_layers": edited_layers,
+        "head_name": head_name,
+        "source_subject_id": str(source_subject["subject_id"]),
+        "target_num_classes": int(p_tgt_opt.shape[1]),
+        "target_subject_id": str(target_subject["subject_id"]),
+    }
+    _ = edited_fp32
+    pkt_sha = compute_lane_c_fitted_packet_sha256(fitted_state)
+    return {
+        "d_eval_dev_queries_in_phase_a": 0,
+        "fitted_packet_sha256": pkt_sha,
+        "fitted_state": fitted_state,
+    }
+
+
+def _attach_unmerged_fp16_adapters(
+    quantized_mod: nn.Module,
+    deltas_16: Mapping[str, torch.Tensor],
+    edited_layers: Sequence[str],
+) -> nn.Module:
+    q_unmerged = copy.deepcopy(quantized_mod)
+    for layer_name in edited_layers:
+        w_key = f"{layer_name}.weight"
+        b_key = f"{layer_name}.bias"
+        if w_key not in deltas_16:
+            continue
+        parts = layer_name.split(".")
+        parent_m: nn.Module = q_unmerged
+        for seg in parts[:-1]:
+            parent_m = getattr(parent_m, seg)
+        orig_layer = getattr(parent_m, parts[-1])
+        dw16 = deltas_16[w_key]
+        db16 = deltas_16.get(b_key)
+        if isinstance(orig_layer, nn.Linear):
+            setattr(
+                parent_m,
+                parts[-1],
+                UnmergedQuantizedAdapterLinear(orig_layer, dw16, db16),
+            )
+        elif isinstance(orig_layer, nn.Conv2d):
+            setattr(
+                parent_m,
+                parts[-1],
+                UnmergedQuantizedAdapterConv2d(orig_layer, dw16, db16),
+            )
+    return q_unmerged
+
+
+def evaluate_multilayer_7arm_phase_b_packet(
+    phase_a_7arm_packet: Mapping[str, Any],
+    *,
+    target_subject: Mapping[str, Any],
+    d_eval_dev: torch.Tensor | Mapping[str, torch.Tensor],
+    work_device: torch.device | str = "cpu",
+) -> list[dict[str, Any]]:
+    """Phase B of Multi-Layer 7-Arm Stability: verify `fitted_packet_sha256` & score on `D_eval_dev`."""
+    pre_sha = verify_lane_c_fitted_packet_untampered(phase_a_7arm_packet)
+    w_dev = torch.device(work_device)
+    st = phase_a_7arm_packet["fitted_state"]
+
+    aligned_src: nn.Module = st["aligned_src_fp32"]
+    deltas_32: dict[str, torch.Tensor] = st["deltas_32"]
+    deltas_16: dict[str, torch.Tensor] = st["deltas_16"]
+    edited_layers: list[str] = list(st["edited_layers"])
+    head_name = str(st["head_name"])
+    num_cls = int(st["target_num_classes"])
+
+    edited_fp32 = _apply_generic_multilayer_deltas(
+        aligned_src,
+        deltas_32,
+        target_num_classes=num_cls,
+        head_name=head_name,
     )
-
-    # Cast every multi-layer delta (`blocks.1.ffn_out.weight`, `head.weight`, `head.bias`) ONCE to FP16
-    dw_trunk_32 = deltas_32["blocks.1.ffn_out.weight"].to(torch.float32)
-    dw_head_32 = deltas_32["head.weight"].to(torch.float32)
-    db_head_32 = deltas_32["head.bias"].to(torch.float32)
-
-    dw_trunk_16 = dw_trunk_32.to(torch.float16)
-    dw_head_16 = dw_head_32.to(torch.float16)
-    db_head_16 = db_head_32.to(torch.float16)
-    adapter_fp16_bytes = (
-        int(dw_trunk_16.numel()) * 2
-        + int(dw_head_16.numel()) * 2
-        + int(db_head_16.numel()) * 2
+    mod_w_plus_d16 = _apply_generic_multilayer_deltas(
+        aligned_src,
+        {k: v.to(torch.float32) for k, v in deltas_16.items()},
+        target_num_classes=num_cls,
+        head_name=head_name,
     )
+    adapter_fp16_bytes = sum(int(v.numel()) * 2 for v in deltas_16.values())
 
-    # Arm 2: FP32 base + FP16-cast multi-layer delta control
-    mod_w_plus_d16 = copy.deepcopy(src_mod).to(dtype=torch.float32)
-    with torch.no_grad():
-        blk1 = mod_w_plus_d16.blocks[1]
-        assert isinstance(blk1, ControlledTransformerBlock)
-        blk1.ffn_out.weight.add_(dw_trunk_16.to(torch.float32))
-        mod_w_plus_d16.head.weight.add_(dw_head_16.to(torch.float32))
-        if mod_w_plus_d16.head.bias is not None:
-            mod_w_plus_d16.head.bias.add_(db_head_16.to(torch.float32))
+    if isinstance(d_eval_dev, torch.Tensor) and not d_eval_dev.is_floating_point():
+        is_prot_eval = d_eval_dev.detach().cpu()[:, 0] < 12
+        is_act_eval = ~is_prot_eval
+        has_prot_split = bool(is_prot_eval.any()) and bool(is_act_eval.any())
+    else:
+        n_ev = int(
+            d_eval_dev.shape[0]
+            if isinstance(d_eval_dev, torch.Tensor)
+            else d_eval_dev["input_ids"].shape[0]
+        )
+        n_prot = max(2, n_ev // 4)
+        is_prot_eval = torch.zeros(n_ev, dtype=torch.bool)
+        is_prot_eval[:n_prot] = True
+        is_act_eval = ~is_prot_eval
+        has_prot_split = True
 
-    is_prot_eval = banks.d_eval_dev[:, 0] < 12
-    is_act_eval = ~is_prot_eval
-    p_src_eval = _subject_probs_fp64(src_mod, banks.d_eval_dev)
-    p_tgt_eval = _subject_probs_fp64(tgt_mod, banks.d_eval_dev)
+    if not has_prot_split:
+        n_ev2 = int(is_prot_eval.numel())
+        is_act_eval = torch.ones(n_ev2, dtype=torch.bool)
+        is_prot_eval = torch.ones(n_ev2, dtype=torch.bool)
+
+    tgt_mod_ref = target_subject["model_fp32"]
+    orig_tgt_dev = next(tgt_mod_ref.parameters()).device
+    try:
+        p_src_eval = _subject_probs_fp64(aligned_src.to(w_dev), d_eval_dev)
+        p_tgt_eval = _subject_probs_fp64(
+            tgt_mod_ref.to(w_dev),
+            d_eval_dev,
+            label_remapper=target_subject.get("label_remapper"),
+        )
+        p_fp32_edit_eval = _subject_probs_fp64(edited_fp32.to(w_dev), d_eval_dev)
+    finally:
+        aligned_src.to("cpu")
+        edited_fp32.to("cpu")
+        tgt_mod_ref.to(orig_tgt_dev)
     y_tgt_top1 = torch.argmax(p_tgt_eval[is_act_eval], dim=-1)
-
-    p_fp32_edit_eval = _subject_probs_fp64(edited_fp32, banks.d_eval_dev)
     dp_fp32_ref = p_fp32_edit_eval[is_act_eval] - p_src_eval[is_act_eval]
-    fp32_base_bytes = int(count_unique_params_by_data_ptr(src_mod)["unique_params_by_data_ptr"]) * 4
+    fp32_base_bytes = (
+        int(count_unique_params_by_data_ptr(aligned_src)["unique_params_by_data_ptr"]) * 4
+    )
 
     results: list[dict[str, Any]] = []
     for scheme in ("INT8_per_channel_sym", "INT4_group64_sym"):
         q_unedited, aud_unedited = quantize_full_module_with_audit(
-            src_mod, scheme, forward_dtype="BF16"
+            aligned_src,
+            scheme,
+            forward_dtype="BF16",
+            work_device=w_dev,
+            target_device=w_dev,
         )
         fixed_scales = aud_unedited["fixed_scales_by_canonical_param"]
         base_q_bytes = int(aud_unedited["exact_serialized_total_payload_bytes"])
 
-        # Arm 4: Q(W + 0) fixed-scale idempotence control across ALL converted tensors
         q_zero, aud_zero = quantize_full_module_with_audit(
-            src_mod,
+            aligned_src,
             scheme,
             forward_dtype="BF16",
             fixed_scales_by_canonical_param=fixed_scales,
+            work_device=w_dev,
+            target_device=w_dev,
         )
         max_zero_diff = max(
             float((pa.float() - pb.float()).abs().max().item())
@@ -1971,44 +3733,38 @@ def evaluate_multilayer_full_ckpt_7arm_stability(
         ):
             raise RuntimeError(f"Multi-layer Q(W + 0) idempotence failed on {scheme}!")
 
-        # Arm 5 & 6: Q(W + Delta16) with fixed scales vs refit scales
         q_fixed, aud_fixed = quantize_full_module_with_audit(
             mod_w_plus_d16,
             scheme,
             forward_dtype="BF16",
             fixed_scales_by_canonical_param=fixed_scales,
+            work_device=w_dev,
+            target_device=w_dev,
         )
         q_refit, aud_refit = quantize_full_module_with_audit(
             mod_w_plus_d16,
             scheme,
             forward_dtype="BF16",
             fixed_scales_by_canonical_param=None,
+            work_device=w_dev,
+            target_device=w_dev,
         )
+        q_unmerged = _attach_unmerged_fp16_adapters(
+            q_unedited, deltas_16, edited_layers
+        ).to(w_dev)
 
-        # Arm 7: frozen Q(W) + Delta16 unmerged QLoRA-style multi-layer adapter (`Trunk + Head`)
-        q_unmerged = copy.deepcopy(q_unedited)
-        assert isinstance(q_unmerged, ControlledFullCkptTransformer)
-        q_blk1 = q_unmerged.blocks[1]
-        assert isinstance(q_blk1, ControlledTransformerBlock)
-        q_blk1.ffn_out = UnmergedQuantizedAdapterLinear(  # type: ignore[assignment]
-            q_blk1.ffn_out, dw_trunk_16, None
-        )
-        q_unmerged.head = UnmergedQuantizedAdapterLinear(  # type: ignore[assignment]
-            q_unmerged.head, dw_head_16, db_head_16
-        )
-
-        p_qw_eval = _subject_probs_fp64(q_unedited, banks.d_eval_dev)
+        p_qw_eval = _subject_probs_fp64(q_unedited, d_eval_dev)
 
         arm_specs: list[tuple[str, nn.Module, torch.Tensor, int]] = [
             (
                 "W_plus_Delta32_fp32_reference",
-                edited_fp32,
+                edited_fp32.to(w_dev),
                 p_src_eval,
                 fp32_base_bytes,
             ),
             (
                 "W_plus_Delta16_cast_only_fp32_base_control",
-                mod_w_plus_d16,
+                mod_w_plus_d16.to(w_dev),
                 p_src_eval,
                 fp32_base_bytes + adapter_fp16_bytes,
             ),
@@ -2045,7 +3801,11 @@ def evaluate_multilayer_full_ckpt_7arm_stability(
         ]
 
         for arm_id, arm_mod, origin_eval_probs, total_bytes in arm_specs:
-            p_arm = _subject_probs_fp64(arm_mod, banks.d_eval_dev)
+            p_arm = (
+                p_fp32_edit_eval
+                if arm_id == "W_plus_Delta32_fp32_reference"
+                else _subject_probs_fp64(arm_mod, d_eval_dev)
+            )
             p_arm_act = p_arm[is_act_eval]
             dp_arm = p_arm_act - origin_eval_probs[is_act_eval]
 
@@ -2079,21 +3839,59 @@ def evaluate_multilayer_full_ckpt_7arm_stability(
             results.append(
                 {
                     "arm_id": arm_id,
-                    "edited_layers": ["blocks.1.ffn_out", "head"],
                     "edit_effect_tv_gap_vs_fp32_edit": round(effect_gap_tv, 6),
+                    "edited_layers": list(edited_layers),
+                    "fitted_packet_sha256": pre_sha,
                     "kl_vs_fp32_edit_nats": round(kl_vs_fp32_edit, 6),
                     "native_task_nll": round(arm_nll, 6),
                     "native_task_top1_acc": round(arm_top1_acc, 6),
+                    "post_eval_fitted_packet_sha256": pre_sha,
+                    "pre_eval_fitted_packet_sha256": pre_sha,
                     "protected_drift_tv": round(prot_drift_tv, 6),
                     "quant_scheme": scheme,
-                    "source_subject_id": str(source_subject["subject_id"]),
+                    "source_subject_id": str(st["source_subject_id"]),
                     "target_gain_tv": round(target_gain_tv, 6),
-                    "target_subject_id": str(target_subject["subject_id"]),
+                    "target_subject_id": str(st["target_subject_id"]),
                     "total_serialized_bytes_incl_scales_and_adapter": total_bytes,
                     "zero_delta_idempotence_max_diff": max_zero_diff,
                 }
             )
+
+        edited_fp32.to("cpu")
+        mod_w_plus_d16.to("cpu")
+        del q_unedited, q_zero, q_fixed, q_refit, q_unmerged
+
+    post_sha = verify_lane_c_fitted_packet_untampered(
+        phase_a_7arm_packet, expected_sha256=pre_sha
+    )
+    if post_sha != pre_sha:
+        raise ValueError("7-arm Phase-B evaluation altered fitted_packet_sha256!")
+    for row in results:
+        row["post_eval_fitted_packet_sha256"] = post_sha
     return results
+
+
+def evaluate_multilayer_full_ckpt_7arm_stability(
+    *,
+    source_subject: Mapping[str, Any],
+    target_subject: Mapping[str, Any],
+    banks: FourRoleProbeBanks,
+    work_device: torch.device | str = "cpu",
+) -> list[dict[str, Any]]:
+    """Multi-layer full-checkpoint 7-arm post-edit quantization stability (`Trunk + Head`)."""
+    verify_four_role_probe_isolation(banks)
+    pkt = fit_multilayer_7arm_phase_a_packet(
+        source_subject=source_subject,
+        target_subject=target_subject,
+        p_opt=banks.p_opt,
+        p_val=banks.p_val,
+    )
+    return evaluate_multilayer_7arm_phase_b_packet(
+        pkt,
+        target_subject=target_subject,
+        d_eval_dev=banks.d_eval_dev,
+        work_device=work_device,
+    )
 
 
 def _uniform_quant_step(x: torch.Tensor, step: float) -> torch.Tensor:
@@ -2101,33 +3899,17 @@ def _uniform_quant_step(x: torch.Tensor, step: float) -> torch.Tensor:
 
 
 def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
-    """Execute `<1s` exact numerical/rational multi-layer quantization propagation falsifiers.
-
-    Verifies:
-      1. Multi-layer (`L = 2, 3, 4` and full `ControlledFullCkptTransformer`) deadzone
-         total erasure: distributed trunk+head edits `|Delta W_l| < Delta_step/2 - mu`
-         suffer `100%` erasure under merged fixed-scale requantization (`Q(W_l + Delta_l) == Q(W_l)`),
-         even when `FP32` and unmerged `frozen Q(W_l) + Delta_l` exhibit depth-amplified
-         macroscopic multi-layer steering.
-      2. Exact 2-layer bilinear cross-term identity:
-         `(f_{Q(W)+Delta}(x) - f_{Q(W)}(x)) - (f_{W+Delta}(x) - f_W(x)) = ((Q(W_2)-W_2)Delta_1 + Delta_2(Q(W_1)-W_1))x`
-         plus `4 x 4` smooth `GELU` multi-layer `nn.Module` scaling grid confirming
-         uniformly bounded ratio `||mismatch|| / (||Q(W)-W|| * ||Delta||)`.
-      3. Red-team `ReLU` zero-margin kink sharpness counterexample proving why `C^1`
-         Lipschitz-Jacobian activations (`GELU`/`SiLU`/`tanh`) or positive kink margin
-         is a necessary hypothesis in Candidate Wave-8 Theorem `#76`.
-    """
+    """Execute `<1s` exact numerical/rational multi-layer quantization propagation falsifiers."""
     t0 = time.perf_counter()
 
-    # 1. Exact rational depth-4 amplification vs 100% requantization deadzone erasure
     step = 1.0
     mu = 0.2
-    delta_amp = 0.25  # |0.25| < 0.5 - 0.2 = 0.30
+    delta_amp = 0.25
     if not (abs(delta_amp) < 0.5 * step - mu):
         raise RuntimeError("Invalid deadzone margin setup!")
     d_dim = 4
     eye_d = torch.eye(d_dim, dtype=torch.float64)
-    w_layers = [(1.2 * eye_d).clone() for _ in range(4)]  # K = I_d, |1.2 - 1| = 0.2 <= mu
+    w_layers = [(1.2 * eye_d).clone() for _ in range(4)]
     d_layers = [(delta_amp * eye_d).clone() for _ in range(4)]
     x_unit = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float64)
 
@@ -2164,7 +3946,6 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
     ):
         raise RuntimeError("Depth-4 deadzone amplification witness failed exact check!")
 
-    # Also verify 100% deadzone erasure on full ControlledFullCkptTransformer (`INT4_group64_sym`)!
     torch.manual_seed(DETERMINISTIC_LANE_C_SEED + 77)
     tf_base = ControlledFullCkptTransformer()
     with torch.no_grad():
@@ -2177,7 +3958,6 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
     )
     fixed_sc = aud_tf_base["fixed_scales_by_canonical_param"]
 
-    # Construct snapped base W_snap = Q(tf_base) so cell margin mu == 0, then add |Delta_l| = 0.35 * scale_l < 0.5 * scale_l
     tf_snapped = copy.deepcopy(q_tf_base).to(dtype=torch.float32)
     tf_edited_subhalf = copy.deepcopy(tf_snapped)
     tf_unmerged = copy.deepcopy(tf_snapped)
@@ -2199,7 +3979,6 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
                     sub_ed.weight.add_(d_sub.to(torch.float32))
                     edited_tensor_count += 1
 
-                    # Attach unmerged FP16 delta on corresponding layer in tf_unmerged
                     parts = mname.split(".")
                     parent_m: nn.Module = tf_unmerged
                     for seg in parts[:-1]:
@@ -2242,8 +4021,6 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
             "Full-Transformer sub-half-step deadzone erasure falsifier failed!"
         )
 
-    # 2. Exact 2-layer bilinear cross-term identity & matrix norm bound
-    # Rational scalar witness: W1=W2=6/5, Q(W1)=Q(W2)=1, Delta1=Delta2=1/4 -> cross-term = -1/10
     df_32_rat = (29.0 / 20.0) ** 2 - (6.0 / 5.0) ** 2
     df_q_rat = (5.0 / 4.0) ** 2 - 1.0
     cross_rat = df_q_rat - df_32_rat
@@ -2280,7 +4057,6 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
     if lhs_frob > rhs_frob_bound + 1e-12:
         raise RuntimeError("Bilinear Frobenius upper bound violated!")
 
-    # Smooth GELU 3-layer nn.Module 4x4 scaling grid over (||Q(W)-W||, ||Delta||)
     def _unit_frob(mat: torch.Tensor) -> torch.Tensor:
         return mat / torch.linalg.norm(mat)
 
@@ -2329,11 +4105,6 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
             f"[{min_ratio}, {max_ratio}]"
         )
 
-    # 3. Red-Team ReLU Zero-Margin Kink Counterexample (necessary boundary condition!)
-    # W1 = -eps, Q(W1) = 0 (so |E1| = eps), Delta1 = +eps/2, W2 = 1, Delta2 = 0, x = 1:
-    # ReLU((W1 + Delta1)x) - ReLU(W1 x) = ReLU(-eps/2) - ReLU(-eps) = 0,
-    # ReLU((Q(W1) + Delta1)x) - ReLU(Q(W1)x) = ReLU(+eps/2) - ReLU(0) = +eps/2!
-    # Ratio |mismatch| / (|E1| * |Delta1|) = (eps/2) / (eps * eps/2) = 1 / eps -> +infinity as eps -> 0+!
     relu_kink_ratios: dict[str, float] = {}
     for eps_k in (0.1, 0.01, 0.001):
         w1_k = -eps_k
@@ -2688,6 +4459,9 @@ def audit_cohort_c2_strict_loads_zero_eval_queries(
                                     "forward_arithmetic_dtype"
                                 ],
                                 "group_size": q_aud["group_size"],
+                                "live_resident_module_bytes": q_aud[
+                                    "live_resident_module_bytes"
+                                ],
                                 "modality": modality,
                                 "repo_id": cid,
                                 "scale_dtype": q_aud["scale_dtype"],
@@ -2721,3 +4495,636 @@ def audit_cohort_c2_strict_loads_zero_eval_queries(
         "unique_children_verified_count": len(loaded_children),
         "unique_parents_verified_count": len(loaded_parents),
     }
+
+
+def _slice_disjoint_real_hf_four_role_rows(
+    dedup_rows: Sequence[dict[str, Any]],
+    *,
+    dataset_key: str,
+) -> dict[str, Any]:
+    """Slice 5 pairwise-disjoint Real-HF row banks (`P_enc_gallery`, `P_enc_query`, `P_opt`, `P_val`, `D_eval_dev`)."""
+    if len(dedup_rows) < 300:
+        counts = (32, 32, 64, 32, 96)
+    else:
+        counts = (64, 64, 128, 64, 192)
+    req = sum(counts)
+    if len(dedup_rows) < req:
+        raise RuntimeError(
+            f"Dataset {dataset_key} has {len(dedup_rows)} dedup rows < {req} required!"
+        )
+    n_g, n_q, n_o, n_v, n_e = counts
+    c = 0
+    r_gal = [{k: v for k, v in r.items() if k != "label"} for r in dedup_rows[c : c + n_g]]
+    c += n_g
+    r_qry = [{k: v for k, v in r.items() if k != "label"} for r in dedup_rows[c : c + n_q]]
+    c += n_q
+    r_opt = list(dedup_rows[c : c + n_o])
+    c += n_o
+    r_val = list(dedup_rows[c : c + n_v])
+    c += n_v
+    r_evl = list(dedup_rows[c : c + n_e])
+
+    role_lists = [
+        ("P_enc_gallery", r_gal),
+        ("P_enc_query", r_qry),
+        ("P_opt", r_opt),
+        ("P_val", r_val),
+        ("D_eval_dev", r_evl),
+    ]
+    seen_all: set[str] = set()
+    digests: dict[str, str] = {}
+    for rname, rlist in role_lists:
+        ghs = [str(r["group_hash"]) for r in rlist]
+        if set(ghs) & seen_all:
+            raise RuntimeError(f"Group-hash overlap detected in {dataset_key} role {rname}!")
+        seen_all.update(ghs)
+        digests[rname] = hashlib.sha256("|".join(ghs).encode("utf-8")).hexdigest()
+
+    return {
+        "bank_sha256": digests,
+        "d_eval_dev_rows": r_evl,
+        "p_enc_gallery_rows": r_gal,
+        "p_enc_query_rows": r_qry,
+        "p_opt_rows": r_opt,
+        "p_val_rows": r_val,
+    }
+
+
+def _tensorize_real_hf_role_banks_for_entry(
+    sliced_rows: Mapping[str, Any],
+    entry: Mapping[str, Any],
+    child_meta: Mapping[str, Any],
+    *,
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Preprocess 5 disjoint row banks into isolated tensors/dicts for a Real-HF branch."""
+    modality = str(entry["modality"])
+    cid = str(entry["child_repo_id"])
+    crev = str(entry["child_revision"])
+    pid = str(entry["parent_repo_id"])
+    prev = str(entry["parent_revision"])
+    is_timm = bool(child_meta.get("is_timm_module", False))
+
+    def _one_role(rows_list: Sequence[dict[str, Any]], unlabeled: bool) -> Any:
+        padded = [{**r, "label": 0} for r in rows_list] if unlabeled else list(rows_list)
+        if modality == "vision":
+            b_list, _ = preprocess_vision_rows_to_batches(
+                padded,
+                cid,
+                crev,
+                fallback_repo_id=pid,
+                fallback_revision=prev,
+                is_timm_module=is_timm,
+                batch_size=len(padded),
+                token=token,
+            )
+            return b_list[0].clone().contiguous()
+        b_list_t, _, _ = preprocess_text_rows_to_batches(
+            padded,
+            cid,
+            crev,
+            pid,
+            prev,
+            is_causal_lm=False,
+            max_length=96,
+            batch_size=len(padded),
+            token=token,
+        )
+        return {
+            k: v.clone().contiguous()
+            for k, v in b_list_t[0].items()
+            if k not in ("label", "labels")
+        }
+
+    b_gal = _one_role(sliced_rows["p_enc_gallery_rows"], unlabeled=True)
+    b_qry = _one_role(sliced_rows["p_enc_query_rows"], unlabeled=True)
+    b_opt = _one_role(sliced_rows["p_opt_rows"], unlabeled=False)
+    b_val = _one_role(sliced_rows["p_val_rows"], unlabeled=False)
+    b_evl = _one_role(sliced_rows["d_eval_dev_rows"], unlabeled=False)
+
+    if modality == "vision":
+        verify_four_role_probe_isolation(
+            FourRoleProbeBanks(
+                p_enc_gallery=b_gal,
+                p_enc_query=b_qry,
+                p_opt=b_opt,
+                p_val=b_val,
+                d_eval_dev=b_evl,
+            )
+        )
+    else:
+        verify_four_role_probe_isolation(
+            FourRoleProbeBanks(
+                p_enc_gallery=b_gal["input_ids"],
+                p_enc_query=b_qry["input_ids"],
+                p_opt=b_opt["input_ids"],
+                p_val=b_val["input_ids"],
+                d_eval_dev=b_evl["input_ids"],
+            )
+        )
+
+    return {
+        "d_eval_dev": b_evl,
+        "p_enc_gallery": b_gal,
+        "p_enc_query": b_qry,
+        "p_opt": b_opt,
+        "p_val": b_val,
+    }
+
+
+def _synthesize_train_cal_temperature_views(
+    base_train_entry: Mapping[str, Any],
+    *,
+    scales: Sequence[float] = (0.70, 1.00, 1.35),
+) -> list[dict[str, Any]]:
+    """Build strictly within-`train_cal` full-checkpoint readout-temperature views (`0` `dev_val` data)."""
+    views: list[dict[str, Any]] = []
+    src_mod: nn.Module = base_train_entry["model_fp32"]
+    for idx, sc in enumerate(scales):
+        if abs(sc - 1.0) < 1e-9:
+            v_mod = src_mod
+        else:
+            v_mod = copy.deepcopy(src_mod).to("cpu")
+            lin_layers = [sub for sub in v_mod.modules() if isinstance(sub, nn.Linear)]
+            if lin_layers:
+                with torch.no_grad():
+                    lin_layers[-1].weight.mul_(float(sc))
+                    if lin_layers[-1].bias is not None:
+                        lin_layers[-1].bias.mul_(float(sc))
+            tag_fp32_reference_subject(v_mod)
+        views.append(
+            {
+                **base_train_entry,
+                "model_fp32": v_mod,
+                "subject_id": f"{base_train_entry['subject_id']}__tview_{idx}",
+            }
+        )
+    return views
+
+
+def run_cohort_c2_panel_full_ckpt_evaluation(
+    *,
+    panel_id: str,
+    endpoint_kind: str,
+    loaded_branches: Sequence[Mapping[str, Any]],
+    shared_role_banks: Mapping[str, Any],
+    device: torch.device | str = "cpu",
+) -> dict[str, Any]:
+    """Execute Cohort C2 full-checkpoint quantized-subject transfer, 7-scheme retrieval, & 7-arm stability."""
+    dev = torch.device(device)
+    is_descriptive = endpoint_kind == "DESCRIPTIVE_SAME_AUTHOR_DEPTH_SERIES_NEVER_BOOTSTRAPPED"
+    is_same_task = endpoint_kind == "SAME_TASK_AUTHOR_DISJOINT_FP32_TRANSFER"
+
+    if is_descriptive:
+        train_entries = list(loaded_branches[:2])
+        dev_entries = list(loaded_branches[2:])
+    else:
+        train_entries = [
+            b for b in loaded_branches if str(b["partition_role"]) == "train_cal"
+        ]
+        dev_entries = [
+            b for b in loaded_branches if str(b["partition_role"]) == "dev_val"
+        ]
+
+    # 1. 7-scheme x 7-method FP64 DGEMM cross-precision retrieval
+    retrieval_out = evaluate_full_ckpt_multi_precision_retrieval(
+        train_subjects=train_entries,
+        unseen_fp32_dev_subjects=dev_entries,
+        banks=shared_role_banks,
+        cross_task_simplex_invariant=not is_same_task,
+        work_device=dev,
+    )
+
+    # 2. Multi-layer (`Trunk + Head`) 7-arm post-edit quantization stability on first unseen dev_val branch
+    target_for_7arm = dev_entries[0] if dev_entries else train_entries[-1]
+    src_for_7arm = {
+        "model_fp32": target_for_7arm["parent_model_fp32"],
+        "subject_id": str(target_for_7arm["parent_repo_id"]),
+    }
+    pkt_7arm = fit_multilayer_7arm_phase_a_packet(
+        source_subject=src_for_7arm,
+        target_subject=target_for_7arm,
+        p_opt=target_for_7arm.get("p_opt", shared_role_banks["p_opt"]),
+        p_val=target_for_7arm.get("p_val", shared_role_banks["p_val"]),
+    )
+    stability_7arm = evaluate_multilayer_7arm_phase_b_packet(
+        pkt_7arm,
+        target_subject=target_for_7arm,
+        d_eval_dev=target_for_7arm.get("d_eval_dev", shared_role_banks["d_eval_dev"]),
+        work_device=dev,
+    )
+
+    # 3. Same-task author-disjoint full-checkpoint `3 x 4` + `0.5x` transfer grid
+    efficiency_grid: dict[str, Any] | None = None
+    if is_same_task and train_entries and dev_entries:
+        expanded_train: list[dict[str, Any]] = []
+        for tr_e in train_entries:
+            expanded_train.extend(_synthesize_train_cal_temperature_views(tr_e))
+        gallery_all = [*train_entries, *dev_entries]
+        dev_with_gal_ix = [
+            {**d_e, "gallery_index": len(train_entries) + u_i}
+            for u_i, d_e in enumerate(dev_entries)
+        ]
+
+        pa_pkt = fit_crossed_3x4_phase_a_packet(
+            cohort_id=panel_id,
+            train_subjects=expanded_train,
+            gallery_fp32_subjects=gallery_all,
+            p_enc_gallery=shared_role_banks["p_enc_gallery"],
+            p_opt=shared_role_banks["p_opt"],
+            p_val=shared_role_banks["p_val"],
+            primary_meta_hidden=48,
+            meta_epochs=45,
+            device=dev,
+            release_fp32_sources_after_quant=True,
+        )
+        comp_pkt = compile_crossed_3x4_pre_eval_packet(
+            pa_pkt,
+            unseen_fp32_dev_subjects=dev_with_gal_ix,
+            p_enc_query=shared_role_banks["p_enc_query"],
+            p_opt=shared_role_banks["p_opt"],
+            p_val=shared_role_banks["p_val"],
+        )
+        efficiency_grid = evaluate_crossed_3x4_phase_b_packet(
+            pa_pkt,
+            unseen_fp32_dev_subjects=dev_with_gal_ix,
+            p_enc_query=shared_role_banks["p_enc_query"],
+            p_opt=shared_role_banks["p_opt"],
+            p_val=shared_role_banks["p_val"],
+            d_eval_dev=shared_role_banks["d_eval_dev"],
+            precompiled_dev_deltas_packet=comp_pkt,
+        )
+
+    return {
+        "crossed_3x4_and_0p5x_grid": efficiency_grid,
+        "endpoint_kind": endpoint_kind,
+        "include_in_author_cluster_bootstrap": not is_descriptive,
+        "multi_precision_retrieval": retrieval_out,
+        "multilayer_7arm_post_edit_stability": stability_7arm,
+        "panel_id": panel_id,
+        "sealed_test_looks_executed": 0,
+    }
+
+
+def run_cohort_c2_full_ckpt_gpu_modality_worker(
+    worker_slice: str,
+    *,
+    manifest_doc: Mapping[str, Any],
+    token: str | None = None,
+    device: torch.device | str | None = None,
+) -> dict[str, Any]:
+    """Execute bounded L4 GPU worker slice (`'vision'` or `'text_and_c1'`) with `0` sealed/<1M looks."""
+    t0 = time.perf_counter()
+    dev = (
+        torch.device(device)
+        if device is not None
+        else torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    )
+
+    c1_out: dict[str, Any] | None = None
+    if worker_slice == "text_and_c1":
+        c1_banks = build_cohort_c1_probe_banks()
+        c1_cohort = build_cohort_c1_independent_lineages(
+            n_train_cal=8, n_dev_val=6, train_steps=85
+        )
+        c1_grid = run_crossed_3x4_full_ckpt_efficiency_grid(
+            cohort_id="cohort_c1_controlled_multilayer_transformer_29366p",
+            train_subjects=c1_cohort["train_cal_subjects"],
+            unseen_fp32_dev_subjects=c1_cohort["dev_val_subjects"],
+            banks=c1_banks,
+            primary_meta_hidden=64,
+            meta_epochs=90,
+            device=dev,
+            release_fp32_sources_after_quant=True,
+        )
+        c1_ret = evaluate_full_ckpt_multi_precision_retrieval(
+            train_subjects=c1_cohort["train_cal_subjects"],
+            unseen_fp32_dev_subjects=c1_cohort["dev_val_subjects"],
+            banks=c1_banks,
+            work_device=dev,
+        )
+        c1_7arm = evaluate_multilayer_full_ckpt_7arm_stability(
+            source_subject=c1_cohort["dev_val_subjects"][0],
+            target_subject=c1_cohort["dev_val_subjects"][1],
+            banks=c1_banks,
+            work_device=dev,
+        )
+        c1_out = {
+            "crossed_3x4_and_0p5x_grid": c1_grid,
+            "multi_precision_retrieval": c1_ret,
+            "multilayer_7arm_post_edit_stability": c1_7arm,
+            "unique_params_by_data_ptr": c1_cohort["unique_params_per_subject"],
+        }
+        target_modality = "text"
+    elif worker_slice == "vision":
+        target_modality = "vision"
+    else:
+        raise ValueError(f"Unknown Lane-C L4 worker_slice: {worker_slice}")
+
+    panels = manifest_doc["cohort_c2_real_hf_1m_to_10m_full_checkpoints"]["panels"]
+    ds_cache: dict[str, dict[str, Any]] = {}
+    panel_outputs: dict[str, Any] = {}
+
+    for panel_id, panel_cfg in sorted(panels.items()):
+        branches = list(panel_cfg["branches"])
+        if not branches or str(branches[0]["modality"]) != target_modality:
+            continue
+
+        anchor_ds = str(branches[-1]["dataset_key"])
+        if anchor_ds not in ds_cache:
+            ds_cache[anchor_ds] = stream_and_partition_dataset(
+                anchor_ds, max_needed_rows=900, token=token
+            )
+        sliced_anchor = _slice_disjoint_real_hf_four_role_rows(
+            ds_cache[anchor_ds]["dedup_rows"], dataset_key=anchor_ds
+        )
+        anchor_label_names = ds_cache[anchor_ds].get("label_names")
+
+        loaded_branch_objs: list[dict[str, Any]] = []
+        shared_banks_tensor: dict[str, Any] | None = None
+
+        for entry in branches:
+            pid = str(entry["parent_repo_id"])
+            prev = str(entry["parent_revision"])
+            cid = str(entry["child_repo_id"])
+            crev = str(entry["child_revision"])
+            fkind = str(entry["finetune_kind"])
+            num_lbl = int(entry["num_labels"])
+
+            assert_lane_c_repo_eligible(pid)
+            assert_lane_c_repo_eligible(cid)
+
+            p_mod, _ = load_strict_hf_module(
+                pid,
+                prev,
+                modality=target_modality,
+                is_causal_lm=False,
+                is_parent=True,
+                token=token,
+            )
+            tag_fp32_reference_subject(p_mod)
+
+            if fkind == "peft_lora_adapter":
+                b_spec = BranchSpec(
+                    branch_id=cid.replace("/", "__"),
+                    role=str(entry["partition_role"]),
+                    scheduled_dev_index=None,
+                    modality=target_modality,
+                    size_bucket=str(entry["size_bucket"]),
+                    author_namespace=str(entry["author_namespace"]),
+                    parent_repo_id=pid,
+                    parent_revision=prev,
+                    child_repo_id=cid,
+                    child_revision=crev,
+                    expected_child_unique_params=int(
+                        entry["expected_child_unique_params"]
+                    ),
+                    finetune_kind=fkind,
+                    dataset_key=str(entry["dataset_key"]),
+                    num_labels=num_lbl,
+                    is_causal_lm=False,
+                    upstream_split_provenance="LANE_C_L4_FULL_CKPT_TRANSFER",
+                    exact_retrieval_status="ELIGIBLE",
+                )
+                c_mod, c_meta = load_strict_peft_merged_child(b_spec, token=token)
+            else:
+                c_mod, c_meta = load_strict_hf_module(
+                    cid,
+                    crev,
+                    modality=target_modality,
+                    is_causal_lm=False,
+                    is_parent=False,
+                    token=token,
+                )
+            tag_fp32_reference_subject(c_mod)
+
+            entry_banks = _tensorize_real_hf_role_banks_for_entry(
+                sliced_anchor, entry, c_meta, token=token
+            )
+            if shared_banks_tensor is None:
+                shared_banks_tensor = entry_banks
+
+            remap: list[int] | None = None
+            if (
+                str(panel_cfg["endpoint_kind"]) == "SAME_TASK_AUTHOR_DISJOINT_FP32_TRANSFER"
+                and num_lbl > 1
+            ):
+                remap, _ = resolve_documented_label_bijection(
+                    anchor_label_names, c_meta.get("id2label", {}), num_lbl
+                )
+
+            loaded_branch_objs.append(
+                {
+                    "author_namespace": str(entry["author_namespace"]),
+                    "child_repo_id": cid,
+                    "d_eval_dev": entry_banks["d_eval_dev"],
+                    "include_in_author_cluster_bootstrap": bool(
+                        entry["include_in_author_cluster_bootstrap"]
+                    ),
+                    "label_remapper": remap,
+                    "modality": target_modality,
+                    "model_fp32": c_mod,
+                    "p_enc_gallery": entry_banks["p_enc_gallery"],
+                    "p_enc_query": entry_banks["p_enc_query"],
+                    "p_opt": entry_banks["p_opt"],
+                    "p_val": entry_banks["p_val"],
+                    "parent_model_fp32": p_mod,
+                    "parent_repo_id": pid,
+                    "partition_role": str(entry["partition_role"]),
+                    "subject_id": cid,
+                    "unique_params_by_data_ptr": int(
+                        c_meta["unique_params_by_data_ptr"]
+                    ),
+                }
+            )
+
+        assert shared_banks_tensor is not None
+        panel_outputs[panel_id] = run_cohort_c2_panel_full_ckpt_evaluation(
+            panel_id=panel_id,
+            endpoint_kind=str(panel_cfg["endpoint_kind"]),
+            loaded_branches=loaded_branch_objs,
+            shared_role_banks=shared_banks_tensor,
+            device=dev,
+        )
+        del loaded_branch_objs
+        gc.collect()
+        if dev.type == "cuda":
+            torch.cuda.empty_cache()
+
+    return {
+        "cohort_c1": c1_out,
+        "cohort_c2_panels": panel_outputs,
+        "device_executed": str(dev),
+        "elapsed_sec": round(time.perf_counter() - t0, 4),
+        "sealed_test_looks_executed": 0,
+        "sub_1m_repos_executed": 0,
+        "worker_slice": worker_slice,
+    }
+
+
+def render_and_verify_lane_c_full_quant_report(
+    results_doc: dict[str, Any],
+) -> tuple[str, dict[str, Any]]:
+    """Render JSON-bound `FULL_CKPT_QUANT_TRANSFER_REPORT.md` & verify every cell via `harness.report_gen`."""
+    c1 = results_doc["cohort_c1"]
+    c1_grid_rows: list[dict[str, Any]] = [
+        *c1["crossed_3x4_and_0p5x_grid"]["primary_3x4_cells"],
+        *c1["crossed_3x4_and_0p5x_grid"]["half_capacity_0p5x_cells"],
+    ]
+    c1_ret_rows: list[dict[str, Any]] = list(
+        c1["multi_precision_retrieval"]["retrieval_by_precision"]
+    )
+    c1_7arm_rows: list[dict[str, Any]] = list(c1["multilayer_7arm_post_edit_stability"])
+
+    grid_cols = [
+        JsonBoundColumn("Cap", "capacity_arm"),
+        JsonBoundColumn("Train Arm", "train_subject_arm"),
+        JsonBoundColumn("Meta Prec", "deployed_meta_precision"),
+        JsonBoundColumn("FP32 Fwds", "fp32_subject_forwards_during_training"),
+        JsonBoundColumn("Wall ms", "synchronized_training_wall_clock_ms", "{:.2f}"),
+        JsonBoundColumn("Live Peak B", "live_peak_working_memory_bytes"),
+        JsonBoundColumn("Offline Subj B", "offline_serialized_subject_payload_bytes"),
+        JsonBoundColumn("Byte Ratio", "subject_byte_compression_ratio", "{:.4f}"),
+        JsonBoundColumn("Edit TV", "unseen_fp32_edit_tv", "{:.4f}"),
+        JsonBoundColumn("Edit KL", "unseen_fp32_edit_kl_nats", "{:.4f}"),
+        JsonBoundColumn("Ret Top1", "unseen_fp32_retrieval_top1", "{:.4f}"),
+        JsonBoundColumn("Verdict", "verdict"),
+    ]
+    ret_cols = [
+        JsonBoundColumn("Scheme", "quant_scheme"),
+        JsonBoundColumn("Byte Ratio", "full_ckpt_byte_compression_ratio", "{:.4f}"),
+        JsonBoundColumn("CodeMatch", "known_quantizer_code_match_top1", "{:.4f}"),
+        JsonBoundColumn("ProbeX", "probex_raw_weight_aligned_top1", "{:.4f}"),
+        JsonBoundColumn("ProbeX_perm", "probex_raw_weight_gauge_blinded_top1", "{:.4f}"),
+        JsonBoundColumn("DSProbe", "dsprobe_origin_chunk_top1", "{:.4f}"),
+        JsonBoundColumn("Theta_Hnorm", "h_norm_layer_chunk_top1", "{:.4f}"),
+        JsonBoundColumn("MUAT_behav", "muat_behavioral_probe_top1", "{:.4f}"),
+        JsonBoundColumn("MUAT_perm", "muat_behavioral_gauge_blinded_top1", "{:.4f}"),
+    ]
+    arm7_cols = [
+        JsonBoundColumn("Scheme", "quant_scheme"),
+        JsonBoundColumn("Arm", "arm_id"),
+        JsonBoundColumn("Effect Gap TV", "edit_effect_tv_gap_vs_fp32_edit", "{:.6f}"),
+        JsonBoundColumn("KL vs FP32", "kl_vs_fp32_edit_nats", "{:.6f}"),
+        JsonBoundColumn("Target Gain TV", "target_gain_tv", "{:.6f}"),
+        JsonBoundColumn("Prot Drift TV", "protected_drift_tv", "{:.6f}"),
+        JsonBoundColumn("Total Bytes", "total_serialized_bytes_incl_scales_and_adapter"),
+    ]
+
+    t_c1_grid = render_json_bound_markdown_table(c1_grid_rows, grid_cols)
+    v_c1_grid = verify_markdown_table_against_json(t_c1_grid, c1_grid_rows, grid_cols)
+
+    t_c1_ret = render_json_bound_markdown_table(c1_ret_rows, ret_cols)
+    v_c1_ret = verify_markdown_table_against_json(t_c1_ret, c1_ret_rows, ret_cols)
+
+    t_c1_7arm = render_json_bound_markdown_table(c1_7arm_rows, arm7_cols)
+    v_c1_7arm = verify_markdown_table_against_json(t_c1_7arm, c1_7arm_rows, arm7_cols)
+
+    c2_sections: list[str] = []
+    total_cells_verified = (
+        v_c1_grid["cells_verified"]
+        + v_c1_ret["cells_verified"]
+        + v_c1_7arm["cells_verified"]
+    )
+    for panel_id, p_data in sorted(results_doc["cohort_c2_panels"].items()):
+        p_ret_rows = list(p_data["multi_precision_retrieval"]["retrieval_by_precision"])
+        p_7arm_rows = list(p_data["multilayer_7arm_post_edit_stability"])
+        t_p_ret = render_json_bound_markdown_table(p_ret_rows, ret_cols)
+        v_p_ret = verify_markdown_table_against_json(t_p_ret, p_ret_rows, ret_cols)
+        t_p_7arm = render_json_bound_markdown_table(p_7arm_rows, arm7_cols)
+        v_p_7arm = verify_markdown_table_against_json(t_p_7arm, p_7arm_rows, arm7_cols)
+        total_cells_verified += v_p_ret["cells_verified"] + v_p_7arm["cells_verified"]
+
+        sec_lines = [
+            f"### {panel_id} (`{p_data['endpoint_kind']}` · `bootstrap={p_data['include_in_author_cluster_bootstrap']}`)",
+            "",
+        ]
+        if p_data.get("crossed_3x4_and_0p5x_grid") is not None:
+            p_g_rows = [
+                *p_data["crossed_3x4_and_0p5x_grid"]["primary_3x4_cells"],
+                *p_data["crossed_3x4_and_0p5x_grid"]["half_capacity_0p5x_cells"],
+            ]
+            t_p_g = render_json_bound_markdown_table(p_g_rows, grid_cols)
+            v_p_g = verify_markdown_table_against_json(t_p_g, p_g_rows, grid_cols)
+            total_cells_verified += v_p_g["cells_verified"]
+            sec_lines.extend(["#### Crossed `3 x 4` + `0.5x` Transfer Grid", "", t_p_g, ""])
+        sec_lines.extend(
+            [
+                "#### 7-Scheme `FP64 DGEMM` Cross-Precision Retrieval",
+                "",
+                t_p_ret,
+                "",
+                "#### Multi-Layer (`Trunk + Head`) 7-Arm Post-Edit Stability",
+                "",
+                t_p_7arm,
+                "",
+            ]
+        )
+        c2_sections.append("\n".join(sec_lines))
+
+    md_lines = [
+        "# Lane C (`v1.1`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
+        "",
+        f"- **Modal App ID:** `{results_doc.get('modal_app_id', 'LOCAL_TEST')}`",
+        f"- **Manifest (`v1.1`) SHA-256:** `{results_doc.get('manifest_v1_1_sha256', '')}`",
+        f"- **Cohort C1 Fitted Packet SHA-256:** `{c1['crossed_3x4_and_0p5x_grid']['fitted_packet_sha256']}`",
+        f"- **Sealed Test Looks Executed:** `{results_doc.get('sealed_test_looks_executed', 0)}`",
+        "",
+        "## 1. Cohort C1 (`ControlledFullCkptTransformer`, `29,366` Unique Params)",
+        "",
+        "### 1.1 Crossed `3 x 4` + `0.5x` Full-Checkpoint Efficiency & Honest Live-Peak Resource Verdict",
+        "",
+        t_c1_grid,
+        "",
+        "### 1.2 7-Scheme x 7-Method `FP64 DGEMM` Cross-Precision Retrieval",
+        "",
+        t_c1_ret,
+        "",
+        "### 1.3 14-Arm (`INT8` + `INT4` x 7-Arm) Multi-Layer (`Trunk + Head`) Post-Edit Stability",
+        "",
+        t_c1_7arm,
+        "",
+        "## 2. Cohort C2 (`1M-10M` Real-HF Author-Disjoint Full-Checkpoint Panels)",
+        "",
+        *c2_sections,
+    ]
+    md_text = "\n".join(md_lines).strip() + "\n"
+    if "file:///" in md_text:
+        raise ValueError("Forbidden file:/// URI found in generated Lane-C report!")
+    return md_text, {"total_cells_verified": total_cells_verified}
+
+
+def aggregate_and_render_lane_c_full_quant_report(
+    vision_out: Mapping[str, Any],
+    text_and_c1_out: Mapping[str, Any],
+    *,
+    manifest_v1_1_sha256: str,
+    cpu_receipt_v1_1_sha256: str,
+    modal_app_id: str,
+) -> tuple[dict[str, Any], str, str]:
+    """Combine `vision` + `text_and_c1` L4 worker outputs and render verified JSON + Markdown."""
+    merged_panels = {
+        **dict(vision_out.get("cohort_c2_panels", {})),
+        **dict(text_and_c1_out.get("cohort_c2_panels", {})),
+    }
+    results_doc: dict[str, Any] = {
+        "cohort_c1": text_and_c1_out["cohort_c1"],
+        "cohort_c2_panels": merged_panels,
+        "cpu_falsifier_receipt_v1_1_sha256": cpu_receipt_v1_1_sha256,
+        "manifest_v1_1_sha256": manifest_v1_1_sha256,
+        "modal_app_id": modal_app_id,
+        "preserved_cpu_receipt_v1_sha256": PRESERVED_CPU_RECEIPT_V1_SHA256,
+        "preserved_manifest_v1_sha256": PRESERVED_MANIFEST_V1_SHA256,
+        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_1",
+        "sealed_test_looks_executed": 0,
+        "sub_1m_repos_executed": 0,
+        "worker_elapsed_secs": [
+            float(vision_out["elapsed_sec"]),
+            float(text_and_c1_out["elapsed_sec"]),
+        ],
+    }
+    md_txt, verify_meta = render_and_verify_lane_c_full_quant_report(results_doc)
+    results_doc["report_cell_verification"] = verify_meta
+    _ = verify_markdown_repo_hygiene
+    json_txt = json.dumps(results_doc, indent=2, sort_keys=True) + "\n"
+    return results_doc, json_txt, md_txt

@@ -1,14 +1,18 @@
-# Prospective Preregistration & Wave-8 Candidate Specification (`v1.0`): Lane C — True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training Efficiency $\to$ Unseen Author-Disjoint `FP32` Transfer
+# Prospective Preregistration & Wave-8 Candidate Specification (`v1.1`): Lane C — True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training Efficiency $\to$ Unseen Author-Disjoint `FP32` Transfer
 
-- **Lane & Version:** **Lane C · `v1.0` (`CPU Preflight & <1s Multi-Layer Falsifiers Only` · `0` GPU Runs Dispatched · Gated on Fresh-Context `gemini-4-neon` Audit via `--confirm-neon-lane-c-spec-approved`)**
-- **Frozen Lane-C Manifest (`v1.0`):** [full_ckpt_quant_transfer_manifest_v1.json](full_ckpt_quant_transfer_manifest_v1.json)
-- **CPU Falsifier & `strict=True` Preflight Receipt (`v1.0`):** [full_ckpt_quant_cpu_falsifier_receipt_v1.json](full_ckpt_quant_cpu_falsifier_receipt_v1.json)
+- **Lane & Version:** **Lane C · `v1.1` (`CPU Preflight & <1s Multi-Layer Falsifiers Only` · `0` GPU Runs Dispatched · Bounded `2 x L4` Worker Mode Gated on Fresh-Context `gemini-4-neon` Audit via `--confirm-neon-lane-c-spec-v1-1-approved`)**
+- **Active Frozen Lane-C Manifest (`v1.1`):** [full_ckpt_quant_transfer_manifest_v1_1.json](full_ckpt_quant_transfer_manifest_v1_1.json) · **SHA-256:** `e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b`
+- **Active CPU Falsifier & `strict=True` Preflight Receipt (`v1.1`):** [full_ckpt_quant_cpu_falsifier_receipt_v1_1.json](full_ckpt_quant_cpu_falsifier_receipt_v1_1.json)
+- **Preserved Superseded `v1.0` Artifacts (Read-Only, Verified Byte-for-Byte Untouched After Neon Audit `ap-t42Op8eTAux0oebE7T4WMl`):**
+  - Frozen Lane-C Manifest (`v1.0`): [full_ckpt_quant_transfer_manifest_v1.json](full_ckpt_quant_transfer_manifest_v1.json) · **SHA-256:** `d63646518683990622aca4d5d843f448e3a7d51ff40afa3b558b889781fe1284`
+  - CPU Falsifier Receipt (`v1.0`): [full_ckpt_quant_cpu_falsifier_receipt_v1.json](full_ckpt_quant_cpu_falsifier_receipt_v1.json) · **SHA-256:** `f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2`
 - **Immutable Upstream Real-HF Artifacts (Read-Only, Verified Byte-for-Byte):**
   - Base Census (`v1.0`): [real_hf_zoo_100k_10m_census.json](real_hf_zoo_100k_10m_census.json) · **SHA-256:** `ffd63f5dc67ebbe277d73a3c2c60266e4abadfe498f740b9dbb311c9fe90bf30`
   - CPU Eligibility Sidecar (`v1.1`): [real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json](real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json) · **SHA-256:** `f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f`
 - **Billing & Escrow Guardrails:**
   - **Study Ledger Key:** `lane_c_full_quant_transfer` (**`$2.50` total sub-cap** inside the **`$50.00` all-time project cap**; Carbon's main thread is sole writer of `milestones/shared_project_billing_registry.json`).
-  - **Pre-GPU CPU Falsifier First:** This wave executes strictly `--mode cpu-preflight` on Modal CPU (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case reservation `< $0.10`, **`0` GPU dispatches**, **`0` Modal Volume mounts**, **`0` `D_eval_dev` dataset queries on Real-HF**, and **`0` `sealed_test` looks**).
+  - **Pre-GPU CPU Falsifier First:** This remediation wave executes strictly `--mode cpu-preflight` on Modal CPU (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case reservation `< $0.10`, **`0` GPU dispatches**, **`0` Modal Volume mounts**, **`0` `D_eval_dev` dataset queries on Real-HF**, and **`0` `sealed_test` looks**).
+  - **AST-Verified Bounded L4 GPU Reservation (Held Behind `--confirm-neon-lane-c-spec-v1-1-approved`, Default `False`):** `2` parallel L4 GPU workers (`["vision", "text_and_c1"]`) with decorated `timeout=1500` (`+30.0s` container overhead each) at `$1.15/hr` = **`$0.977500 <= $1.15`**, keeping cumulative worst-case study obligation (`$0.139306` `v1` CPU + `$0.050000` `v1.1` CPU preflight + `$0.977500` `2 x L4` = **`$1.166806 <= $2.50`**) strictly inside Lane C's `$2.50` sub-cap.
 
 ---
 
@@ -20,13 +24,14 @@ In Lane A's Stage-2 pilot ([REAL_HF_ZOO_SCALING_PREREG.md](REAL_HF_ZOO_SCALING_P
 
 1. **Full-Module Post-Training Quantization (`quantize_full_module_with_audit`):**
    - Quantizes **all** eligible `nn.Linear`, `nn.Conv2d` (including pointwise `1x1` and depthwise spatial kernels), and `nn.Embedding` parameter tensors (`ndim >= 2`) across the entire checkpoint (`Embeddings + Multi-Layer Attention/Conv/FFN Trunk + Readout Head`).
-   - Supported precision schemes:
+   - Supported 7 precision schemes (`SUPPORTED_QUANT_SCHEMES`):
      - `FP32` (native reference, `4` B/param, `scale_dtype = NONE`),
      - `BF16` (`2` B/param, `scale_dtype = NONE`),
-     - `INT8_per_channel_sym` (`1` B/elem signed `[-127, 127]` + per-row/channel `FP16` scale, plus optional `INT8_group64_sym` matched-granularity control),
-     - `INT4_group64_sym` (`0.5` B/elem packed 2-per-`uint8` signed `[-7, 7]` + `group_size = 64` `FP16` scale),
-     - `NF4_group64` (`0.5` B/elem packed 16-level NormalFloat4 codebook + `group_size = 64` `FP16` scale),
-     - `INT2_group64` (`0.25` B/elem packed 4-per-`uint8` ternary `[-1, 0, +1]` + `group_size = 64` `FP16` scale; breakdown control).
+     - `INT8_per_channel_sym` (`1` B/elem signed `[-127, 127]` + per-row/channel `FP16` scale clamped `>= 1e-4`),
+     - `INT8_group64_sym` (`1` B/elem signed `[-127, 127]` + `group_size = 64` `FP16` scale clamped `>= 1e-4`; matched-granularity control),
+     - `INT4_group64_sym` (`0.5` B/elem packed 2-per-`uint8` signed `[-7, 7]` + `group_size = 64` `FP16` scale clamped `>= 1e-4`),
+     - `NF4_group64` (`0.5` B/elem packed 16-level NormalFloat4 codebook + `group_size = 64` `FP16` scale clamped `>= 1e-4`),
+     - `INT2_group64` (`0.25` B/elem packed 4-per-`uint8` ternary `[-1, 0, +1]` + `group_size = 64` `FP16` scale clamped `>= 1e-4`; breakdown control).
    - **Tied-Storage (`data_ptr()`) Preservation & Parameter Ceiling:** Unique parameter tensors are indexed by `(untyped_storage().data_ptr(), storage_offset(), shape)` prior to quantization, quantized **once**, and re-bound to all aliased module sites (preserving tied `word_embeddings.weight == cls.predictions.decoder.weight` or `wte.weight == lm_head.weight` 1-for-1 without untying or double-charging bytes). Every checkpoint before and after quantization must satisfy `unique_params_by_data_ptr <= 10,000,000` and exact partition parity:
      $$\texttt{converted\_float\_elements} + \texttt{unquantized\_norm\_and\_bias\_float\_elements} = \texttt{unique\_params\_by\_data\_ptr}.$$
    - Unquantized LayerNorm/BatchNorm/GroupNorm weights and 1-D biases are round-tripped and accounted at `FP16` (`2` B/elem) in all `INT8`/`INT4`/`NF4`/`INT2` schemes.
@@ -37,7 +42,7 @@ In Lane A's Stage-2 pilot ([REAL_HF_ZOO_SCALING_PREREG.md](REAL_HF_ZOO_SCALING_P
    - Every behavioral probe signature (`P_enc_gallery`), optimization target (`P_opt`), and calibration target (`P_val`) in `INT8_full` and `INT4_full` comes strictly from **actual end-to-end forward passes through the quantized full-checkpoint `nn.Module`**, with **`0` shared `FP32` trunk activations** and **`0` `FP32` supervision targets** (`fp32_subject_forwards_during_training == 0`).
 
 3. **Zero-Shot Unseen Author/Lineage-Disjoint `FP32` Transfer:**
-   - Meta-encoders and behavioral surface predictors are trained/calibrated strictly on `train_cal` subject lineages and evaluated zero-shot on **unseen, author/lineage-disjoint `FP32` `dev_val` subjects** (`0` `sealed_test` looks).
+   - Meta-encoders and behavioral surface predictors are trained/calibrated strictly on `train_cal` subject lineages during Phase A (`P_enc_gallery`, `P_opt`, `P_val` only; `0` `P_enc_query` or `D_eval_dev` access!) and evaluated zero-shot during Phase B on **unseen, author/lineage-disjoint `FP32` `dev_val` subjects** (`0` `sealed_test` looks).
 
 ---
 
@@ -46,7 +51,7 @@ In Lane A's Stage-2 pilot ([REAL_HF_ZOO_SCALING_PREREG.md](REAL_HF_ZOO_SCALING_P
 ### 2.1 Cohort C1: Controlled Multi-Layer Full-Checkpoint Transformer Cohort (`29,366 <= 34,000` Unique Params)
 - **Architecture (`ControlledFullCkptTransformer`):** `vocab_size = 48`, `max_seq_len = 16`, `d_model = 40`, `n_heads = 4`, `d_ff = 80`, `n_layers = 2`, `num_classes = 6` (`unique_params_by_data_ptr = 29,366 <= 34,000`).
 - **Full-Checkpoint Conversion Coverage:** `15` unique 2-D parameter tensors (`2` `nn.Embedding` + `12` trunk Q/K/V/O & FFN `nn.Linear` + `1` readout `nn.Linear`), converting `28,400 / 29,366 = 96.7105%` of all unique parameters (`966` float elements in `LayerNorm` and 1-D biases).
-- **Independent SGD Gauges & `OBS-018` / `OBS-021` Compliance:** Each `train_cal` and disjoint `dev_val` lineage is trained end-to-end from a strictly disjoint random initialization seed on continuous multi-factor sequence policies `(u, v, style)` with a lineage-invariant protected subdomain (`input_ids[:, 0] < 12`), ensuring embeddings, trunk attention/FFN, and readout weights all differ under independent hidden-basis SGD gauges. Respecting `OBS-018` and `OBS-021`, cross-lineage raw-weight additive hyperdecoders $\theta_{\mathrm{src}} + \Delta\theta_{\mathrm{global}}(z)$ are **not** used; instead, the meta-model predicts gauge-invariant behavioral surfaces from `P_enc` signatures and compiles multi-layer trunk (`-G^\top A` rank-$r$ SVD) + dual-Gram ridge readout updates directly in each unseen `FP32` subject's own local activation/Jacobian frame.
+- **Independent SGD Gauges & `OBS-018` / `OBS-021` Compliance:** Each `train_cal` and disjoint `dev_val` lineage is trained end-to-end from a strictly disjoint random initialization seed on continuous multi-factor sequence policies `(u, v, style)` with a lineage-invariant protected subdomain (`input_ids[:, 0] < 12`), ensuring embeddings, trunk attention/FFN, and readout weights all differ under independent hidden-basis SGD gauges. Respecting `OBS-018` and `OBS-021`, cross-lineage raw-weight additive hyperdecoders $\theta_{\mathrm{src}} + \Delta\theta_{\mathrm{global}}(z)$ are **not** used; instead, the meta-model predicts gauge-invariant behavioral surfaces from set-invariant `P_enc` moment signatures and compiles multi-layer trunk (`-G^\top A` rank-$r$ SVD) + dual-Gram ridge readout updates directly in each unseen `FP32` subject's own local activation/Jacobian frame.
 
 ### 2.2 Cohort C2: Real-HF `1M–10M` Author-Disjoint Full-Checkpoint Trees (`sidecar_v1_1` `f5399064...`)
 - **Fail-Closed Exclusions (`assert_lane_c_repo_eligible`):**
@@ -70,14 +75,14 @@ In Lane A's Stage-2 pilot ([REAL_HF_ZOO_SCALING_PREREG.md](REAL_HF_ZOO_SCALING_P
      - Compiled-edit target TV difference: $\mathrm{UCB}_{95}(\mathrm{TV}_{\text{arm}} - \mathrm{TV}_{\text{FP32}}) \le +0.015$,
      - Compiled-edit target forward KL difference: $\mathrm{UCB}_{95}(\mathrm{KL}_{\text{arm}} - \mathrm{KL}_{\text{FP32}}) \le +0.025\text{ nats}$,
      - Multi-candidate unseen `FP32` retrieval difference: $\mathrm{LCB}_{95}(\mathrm{Hit}_{\text{arm}} - \mathrm{Hit}_{\text{FP32}}) \ge -0.050$.
-   - **100% End-to-End Resource Accounting & Verdict Rule:** Charges full-checkpoint quantization ms, packing/dequantization ms, end-to-end signature forward ms, optimizer + meta-fit ms, peak working memory bytes, AdamW optimizer state bytes, and exact serialized checkpoint/meta + `FP16` scale bytes. `TRAINING_EFFICIENCY_CONFIRMED` requires passing all 3 non-inferiority bounds **and** reducing total synchronized end-to-end training wall-clock time or peak memory; passing quality + byte compression without wall-clock/peak-memory reduction is labeled strictly `STORAGE_COMPRESSION_PASS_ONLY`.
+   - **Separated Live Working Set vs. Offline Serialized Payload Accounting (`v1.1` Honest Verdict Rule):** Charges synchronized full-checkpoint quantization ms, packing/dequantization ms, end-to-end signature forward ms, optimizer + meta-fit ms, `live_peak_working_memory_bytes` (`torch.cuda.max_memory_allocated` after `torch.cuda.reset_peak_memory_stats` on CUDA; physical unique-storage high-water mark + `tracemalloc` peak on CPU), AdamW `optimizer_state_bytes`, and `offline_serialized_subject_payload_bytes` (`subject_byte_compression_ratio`). `TRAINING_EFFICIENCY_CONFIRMED` triggers **only** when non-inferiority passes **and** (`synchronized_training_wall_clock_ms < fp32_ref_wall_ms` **or** `live_peak_working_memory_bytes < fp32_ref_live_peak_memory_bytes`); passing non-inferiority with `subject_byte_compression_ratio >= 3.0` without beating `FP32` in either live wall-clock or live peak working memory triggers `STORAGE_COMPRESSION_PASS_ONLY`; failing non-inferiority triggers `NON_INFERIORITY_FAIL`.
 
-2. **Ryan Xu 4-Role Probe Isolation & All-Candidate `1 / k` Collision/Tie-Aware Retrieval:**
+2. **Ryan Xu 4-Role Probe Isolation & `FP64 DGEMM` All-Candidate `1 / k` Collision/Tie-Aware Retrieval:**
    - `verify_four_role_probe_isolation` enforces `0` shared tensor allocations, `0` storage byte-range overlaps, and `0` shared example SHA-256 digests across `P_enc_gallery`, `P_enc_query`, `P_opt`, `P_val`, and `D_eval_dev` (`0` `sealed_test` looks).
-   - Evaluates across `FP32 -> BF16 -> INT8 -> INT4 -> NF4 -> INT2` with all-candidate `1 / k` collision/tie credit: (i) Wave-7 `#75` known-quantizer requantization full-checkpoint code-match, (ii) raw-weight ProbeX cosine (both aligned and hidden-permutation gauge-blinded), (iii) DSProbe origin-anchored weight chunks, (iv) `H`-norm activation-weighted layer chunks, and (v) MUAT end-to-end behavioral probing on disjoint `P_enc_query` vs `P_enc_gallery` plus alias/self-removed `k=3` neighbor overlap.
+   - Evaluates across all **7 precision schemes** (`FP32`, `BF16`, `INT8_per_channel_sym`, `INT8_group64_sym`, `INT4_group64_sym`, `NF4_group64`, `INT2_group64`) and all **7 retrieval methods** (`known_quantizer_code_match`, `ProbeX`, `ProbeX_perm`, `DSProbe`, `Theta_Hnorm`, `MUAT_behavioral`, `MUAT_perm`), casting every vector to `torch.float64` **before** `F.normalize` and computing every similarity matrix via `torch.float64` (`DGEMM`) before applying `tol = 1e-12` `1 / k` tie credit.
 
 3. **Multi-Layer Full-Checkpoint 7-Arm Post-Edit Quantization Stability (`Trunk + Head`):**
-   - Applies local-frame edits to **both** internal trunk projections and readout head, casts every layer delta **once** to `FP16` ($\Delta_{16}^{(\ell)}$), and compares end-to-end forwards across: (1) `W + Delta32`, (2) `W + Delta16` cast-only `FP32`-base control, (3) `Q(W)` unedited, (4) `Q(W + 0)` fixed-scale idempotence control (`0.0` weight diff & byte-identical packed codes), (5) `Q(W + Delta16)` fixed scales, (6) `Q(W + Delta16)` probe-refit scales, and (7) `frozen Q(W) + Delta16` QLoRA-style unmerged multi-layer adapter.
+   - Applies local-frame edits to **both** internal trunk projections and readout head during Phase A (`(P_opt, P_val)` only; `0` `D_eval_dev` access, bound to `fitted_packet_sha256`), casts every layer delta **once** to `FP16` ($\Delta_{16}^{(\ell)}$), and compares end-to-end forwards during Phase B on `D_eval_dev` across: (1) `W + Delta32`, (2) `W + Delta16` cast-only `FP32`-base control, (3) `Q(W)` unedited, (4) `Q(W + 0)` fixed-scale idempotence control (`0.0` weight diff & byte-identical packed codes), (5) `Q(W + Delta16)` fixed scales, (6) `Q(W + Delta16)` probe-refit scales, and (7) `frozen Q(W) + Delta16` QLoRA-style unmerged multi-layer adapter (`UnmergedQuantizedAdapterLinear` / `UnmergedQuantizedAdapterConv2d`).
 
 ---
 
@@ -112,3 +117,30 @@ While Wave-7 `#72` (`PostEditRequantizationAnnihilationVsFrozenBaseDeltaStmt`) e
   - Cross-term ratio:
     $$\frac{|(\Delta f_Q - \Delta f_{32})(1)|}{|Q_1(w_1) - w_1| \cdot |\Delta_1|} = \frac{\varepsilon / 2}{\varepsilon \cdot (\varepsilon / 2)} = \frac{1}{\varepsilon} \xrightarrow{\varepsilon \to 0^+} +\infty.$$
 - **Preserved Theorem Lock:** Formalize Wave-8 `#76` over (a) exact multilinear / active-cone-preserving regions (where `ReLU` sign margin exceeds $(\|E_1\| + \|\Delta_1\|)\|x\|$, giving $L_{\sigma'} = 0$ locally) and (b) $C^{1,1}$ activations (`GELU`/`SiLU`), retaining the zero-margin `ReLU` kink witness as a compiled Lean sharpness counterexample alongside `#76`.
+
+---
+
+## 5. `v1.1` Remediation Specification (`gemini-4-neon` Audit `ap-t42Op8eTAux0oebE7T4WMl`) & Bounded L4 Reservation Budget
+
+Prior to any GPU dispatch, independent fresh-context `gemini-4-neon` audit `ap-t42Op8eTAux0oebE7T4WMl` inspected `v1.0` @ `b9484b59c189c6d42df9dd869d15cdba456b3571` and flagged 5 contract/metrology defects. Version `v1.1` preserves all `v1.0` JSON artifacts byte-for-byte untouched and resolves all 5 defects deterministically:
+
+1. **Defect #1 (`torch.float64` `DGEMM` Cosine Similarity Before `tol = 1e-12` Tie Credit):**
+   - Every gallery and query representation across `meta_latent` (encoded row-wise to eliminate batch-size GEMM tile drift), `ProbeX`, `ProbeX_perm`, `DSProbe`, `Theta_Hnorm`, `MUAT_behavioral`, and `MUAT_perm` is cast to `torch.float64` **prior** to `F.normalize(..., p=2.0, dim=-1, eps=1e-18)` and multiplied via `torch.float64` (`DGEMM`) across both Cohort C1 and Cohort C2.
+   - Verified on a 5-clone, 9-item `29,366`-dimensional gallery across `FP32`, `INT8_per_channel_sym`, and `INT4_group64_sym` with exact `1 / 5 = 0.200000` (`abs_err == 0.0`) tie credit on every retrieval method.
+
+2. **Defect #2 (Separated Live Peak Working Memory vs. Offline Serialized Payload Bytes):**
+   - `offline_serialized_subject_payload_bytes` (`subject_byte_compression_ratio`) and `live_peak_working_memory_bytes` (`torch.cuda.max_memory_allocated` delta after `torch.cuda.reset_peak_memory_stats` on CUDA; physical unique-storage high-water mark + `tracemalloc` Python heap peak on CPU) are measured and reported separately.
+   - `classify_lane_c_resource_efficiency_verdict` enforces:
+     - `TRAINING_EFFICIENCY_CONFIRMED` **iff** `quality_non_inferiority_passed` **and** (`synchronized_training_wall_clock_ms < fp32_ref_wall_ms` **or** `live_peak_working_memory_bytes < fp32_ref_live_peak_memory_bytes`),
+     - `STORAGE_COMPRESSION_PASS_ONLY` **iff** `quality_non_inferiority_passed` **and** `subject_byte_compression_ratio >= 3.0` while neither live wall-clock nor live peak working memory strictly beats `FP32`,
+     - `NON_INFERIORITY_FAIL` whenever `not quality_non_inferiority_passed`.
+
+3. **Defect #3 (`FP16` Zero-Scale Underflow Floor `FP16_MIN_SAFE_SCALE = 1e-4`):**
+   - All 5 quantized schemes (`INT8_per_channel_sym`, `INT8_group64_sym`, `INT4_group64_sym`, `NF4_group64`, `INT2_group64`) clamp scales to `1e-4 > torch.finfo(torch.float16).smallest_normal` (`6.1035e-5`) **before** `.to(torch.float16)`, preventing `0.0 / 0.0 = NaN` on all-zero and `1e-7` rows and preserving `Q_fixed(W + Delta)` fixed-scale reuse.
+
+4. **Defect #4 (Set-Invariant Observable-Conditioned Behavioral Moment Signature):**
+   - `compute_set_invariant_behavioral_signature` canonically orders the unlabeled probe set $P$ by raw input bytes (`0` ground-truth labels!) and extracts $\mu_P(\theta) = \frac{1}{|P|} \sum_{x \in P} (p_\theta(y \mid x) - p_{\text{base}}(y \mid x)) \otimes \phi(x)$ (debiased by $(\widehat{\Sigma}_{\Phi, P} + \lambda I)^{-1}$ alongside centered-logit slope and second/entropy moments) in `torch.float64`, achieving `>= 0.80` disjoint `P_enc_gallery` vs. `P_enc_query` `FP32` identification on Cohort C1 with `0` shared probe rows, `0.0` probe-row shuffle error, and hidden-permutation gauge invariance.
+
+5. **Defect #5 (`fitted_packet_sha256` Tamper-Evident Phase-A / Phase-B Separation & Bounded L4 GPU Worker Budget):**
+   - Phase-A fitting (`fit_crossed_3x4_phase_a_packet`, `fit_multilayer_7arm_phase_a_packet`) accepts only `(P_enc_gallery, P_opt, P_val)` (`0` `P_enc_query` or `D_eval_dev` arguments), freezes all fitted meta-model parameters, gallery latents, and compiled multi-layer deltas under `fitted_packet_sha256`, raises `ValueError` on any in-place mutation prior to Phase-B evaluation, and asserts `pre_eval_fitted_packet_sha256 == post_eval_fitted_packet_sha256` across both real and adversarially perturbed `D_eval_dev`.
+   - `milestones/scripts/modal_lane_c_full_ckpt_quant_transfer.py` implements `--mode run-approved-full-quant-transfer` (gated behind `--confirm-neon-lane-c-spec-v1-1-approved`, default `False`, `0` Modal Volume mounts) with AST-verified `2 x 1,500s` (`+30.0s` overhead) L4 GPU workers at `$1.15/hr` = **`$0.977500 <= $1.15`** (`$0.139306` `v1` CPU + `$0.050000` `v1.1` CPU + `$0.977500` L4 = **`$1.166806 <= $2.50`** sub-cap) and programmatic JSON-bound Markdown cell verification (`FULL_CKPT_QUANT_TRANSFER_REPORT.md` + `full_ckpt_quant_transfer_results_v1_1.json`) via `harness.report_gen`.
