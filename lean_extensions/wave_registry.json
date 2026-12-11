@@ -275,14 +275,21 @@
           "wave6_ext_37"
         ]
       ],
-      "files": {},
+      "files": {
+        "MuatExtensions/FrameworkWave6Proofs.lean": "4ef21af042f74774a49f3270daedc1df0828913c8b58004a76fe437f297ee596",
+        "MuatExtensions/FrameworkWave6Spec.lean": "6474a7b3772e2f43270b3d4a514c0f25a281bac21880edcbd1d1f20bd0bcf03e"
+      },
       "proof_imports": [
         "MuatExtensions.FrameworkWave6Proofs"
       ],
       "proof_relpath": "MuatExtensions/FrameworkWave6Proofs.lean",
+      "scope_notes": {
+        "wave6_ext_34_thm67": "Unweighted loss has total row weight nMaj + nRare, balanced loss has total row weight 2, and the same numerical ridge lambda is applied to both; (1 + lambda) * nRare < nMaj + lambda is exact for those objectives (at equal total row mass and equal lambda the shared-feature criterion simplifies to nMaj > nRare).",
+        "wave6_ext_37_thm70": "On the 4x2 witness, squared Frobenius residuals for head-only, internal-only, joint first-order linearized (H dW2 + Z dW1 W2), and exact finite joint editing are 2, 2, 1, and 0 respectively; the bilinear cross-term (Z dW1) dW2 supplies the sole missing entry (row 4, output 2)."
+      },
       "spec_import": "MuatExtensions.FrameworkWave6Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave6Spec.lean",
-      "status": "BARE_SPEC_STAGED"
+      "status": "PROOFS_VERIFIED_PENDING_ASTRA_REPLAY"
     }
   }
 }
