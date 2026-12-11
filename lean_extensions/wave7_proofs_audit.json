@@ -1,0 +1,222 @@
+{
+  "axioms_by_theorem": {
+    "addon_ext_6": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "addon_ext_7": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "addon_ext_8": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "addon_ext_9": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_1": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_2": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_3": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_4": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "core_ext_5": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_10": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_11": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_12": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_13": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_14": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_15": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_16": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_17": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave2_ext_18": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_19": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_20": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_21": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave3_ext_22": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_23": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_24": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_25": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_26": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave4_ext_27": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave5_ext_28": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave5_ext_29": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave5_ext_30": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave5_ext_31": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave5_ext_32": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave6_ext_33": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave6_ext_34": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave6_ext_35": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave6_ext_36": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave6_ext_37": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave7_ext_38": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave7_ext_39": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave7_ext_40": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave7_ext_41": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "wave7_ext_42": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "elapsed_sec": 230.487,
+  "extension_theorems_verified": 42,
+  "hydrated_lean_image_object_id": "im-f06ac3gWrgtTxAl6uHSqUF",
+  "prior_extension_files_verified": 14,
+  "total_repo_verified_declarations": 75,
+  "wave7_proofs_sha256": "b7396261e2142f2025d12c5f85abcde50c90f65615eddd3d9350acfbb48c993d",
+  "wave7_spec_sha256": "86a2824f0f9cd114be6dc3a05c4ee3c96b89cd2ffa8f00220c8334729c7ddc06",
+  "wave_verified": 7
+}

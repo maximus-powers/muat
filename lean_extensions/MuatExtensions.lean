@@ -1,0 +1,16 @@
+import MuatExtensions.Spec
+import MuatExtensions.Proofs
+import MuatExtensions.AddonSpec
+import MuatExtensions.AddonProofs
+import MuatExtensions.FrameworkWave2Spec
+import MuatExtensions.FrameworkWave2Proofs
+import MuatExtensions.FrameworkWave3Spec
+import MuatExtensions.FrameworkWave3Proofs
+import MuatExtensions.FrameworkWave4Spec
+import MuatExtensions.FrameworkWave4Proofs
+import MuatExtensions.FrameworkWave5Spec
+import MuatExtensions.FrameworkWave5Proofs
+import MuatExtensions.FrameworkWave6Spec
+import MuatExtensions.FrameworkWave6Proofs
+import MuatExtensions.FrameworkWave7Spec
+import MuatExtensions.FrameworkWave7Proofs
