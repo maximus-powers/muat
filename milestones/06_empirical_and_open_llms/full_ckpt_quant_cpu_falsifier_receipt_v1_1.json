@@ -1,0 +1,3434 @@
+{
+  "ast_driver_and_gpu_reservation_verification": {
+    "cpu_preflight_timeout_sec": 420,
+    "cpu_preflight_worst_case_reservation_usd": 0.05,
+    "gpus_bound": {
+      "run_lane_c_cpu_preflight_remote": null,
+      "run_lane_c_l4_worker_remote": "L4"
+    },
+    "l4_worker_count": 2,
+    "l4_worker_timeout_sec": 1500,
+    "l4_worst_case_reservation_usd": 0.9775,
+    "modal_volume_mounts_detected": 0,
+    "timeouts": {
+      "run_lane_c_cpu_preflight_remote": 420,
+      "run_lane_c_l4_worker_remote": 1500
+    },
+    "worst_case_study_total_after_v1_plus_v1_1_cpu_plus_l4_usd": 1.166806
+  },
+  "billing_ledger_handoff_for_carbon": {
+    "all_lane_c_dispatches_incl_failed_attempts": [
+      {
+        "app_id": "ap-1TafNh5A2gvbsRaLSE4nwI",
+        "container_overhead_sec": 30.0,
+        "entry_id": "lane_c_full_quant_transfer_lane_c_full_ckpt_quant_cpu_preflight_v1_1_1796973611708_0",
+        "error_summary": "Lane-C Ruff check failed:\nSIM401 Use `packet.get(\"fitted_state\", packet)` instead of an `if` block\n   --> model_zoo/muat_lib/full_ckpt_quant_transfer.py:318:17\n    |\n316 |     if not pin_sha:\n317 |         raise ValueError(\"Missing fitted_packet_sha256 in Lane-C packet!\")\n318 |     state_obj = packe",
+        "failed_unix": 1796973619.463,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+        "started_unix": 1796973611.709,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "lane_c_full_quant_transfer",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-DS65VGrnWwHBmqgnM7UV8M",
+        "container_overhead_sec": 30.0,
+        "entry_id": "lane_c_full_quant_transfer_lane_c_full_ckpt_quant_cpu_preflight_v1_1_1796973668256_1",
+        "error_summary": "Lane-C pytest failed:\nFFF.FFFF.F..                                                             [100%]\n=================================== FAILURES ===================================\n_ test_full_module_quantization_covers_linear_conv2d_embedding_and_preserves_tied_storage _\n\n    def test_full_module",
+        "failed_unix": 1796973826.877,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+        "started_unix": 1796973668.256,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "lane_c_full_quant_transfer",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-w9j4EgZ6uYx2vDCTAobva0",
+        "container_overhead_sec": 30.0,
+        "entry_id": "lane_c_full_quant_transfer_lane_c_full_ckpt_quant_cpu_preflight_v1_1_1796973955386_2",
+        "error_summary": "Lane-C Ruff check failed:\nRUF015 Prefer `next(iter(shared_c1_cohort_8x6[\"dev_val_subjects\"]))` over single element slice\n   --> model_zoo/muat_lib/tests/test_full_ckpt_quant_transfer.py:156:19\n    |\n154 |     )\n155 |     train_4 = list(shared_c1_cohort_8x6[\"train_cal_subjects\"])[:4]\n156 |     proto_",
+        "failed_unix": 1796973963.684,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+        "started_unix": 1796973955.386,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "lane_c_full_quant_transfer",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-9wB4LgVKnaLM6fwTkts8Pb",
+        "container_overhead_sec": 30.0,
+        "entry_id": "lane_c_full_quant_transfer_lane_c_full_ckpt_quant_cpu_preflight_v1_1_1796974000942_3",
+        "error_summary": "Lane-C pytest failed:\n.F..F.......                                                             [100%]\n=================================== FAILURES ===================================\n_____ test_defect1_five_clone_9item_29366d_fp64_dgemm_exact_0p2_tie_credit _____\n\nshared_c1_cohort_8x6 = {'dev_val_su",
+        "failed_unix": 1796974062.899,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+        "started_unix": 1796974000.942,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "lane_c_full_quant_transfer",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-qqFFgkVqvLdPrmN79TzCjg",
+        "container_overhead_sec": 30.0,
+        "entry_id": "lane_c_full_quant_transfer_lane_c_full_ckpt_quant_cpu_preflight_v1_1_1796974125676_4",
+        "error_summary": "Lane-C pytest failed:\n.F..F.......                                                             [100%]\n=================================== FAILURES ===================================\n_____ test_defect1_five_clone_9item_29366d_fp64_dgemm_exact_0p2_tie_credit _____\n\nshared_c1_cohort_8x6 = {'dev_val_su",
+        "failed_unix": 1796974269.479,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+        "started_unix": 1796974125.676,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "lane_c_full_quant_transfer",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-WDUQOorpYeiwFwFBxpVUyX",
+        "completed_unix": 1796974641.631,
+        "container_overhead_sec": 30.0,
+        "entry_id": "lane_c_full_quant_transfer_lane_c_full_ckpt_quant_cpu_preflight_v1_1_1796974397176_5",
+        "metered_upper_usd": 0.030112,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+        "started_unix": 1796974397.176,
+        "status": "COMPLETED_LOCAL",
+        "study_id": "lane_c_full_quant_transfer",
+        "timeout_sec": 420,
+        "worker_elapsed_secs": [
+          241.0112
+        ]
+      }
+    ],
+    "app_id": "ap-WDUQOorpYeiwFwFBxpVUyX",
+    "container_overhead_sec": 30.0,
+    "cumulative_lane_c_local_effective_usd": 0.280112,
+    "decorated_timeout_sec": 420,
+    "elapsed_sec": 241.0112,
+    "future_gpu_ast_verified_reservation_usd": 0.9775,
+    "future_gpu_gate_cli_flag": "--confirm-neon-lane-c-spec-v1-1-approved",
+    "future_gpu_gate_default": false,
+    "future_gpu_mode": "run-approved-full-quant-transfer",
+    "gpu_dispatches_executed": 0,
+    "local_isolated_billing_registry_path": "/tmp/lane_c_v1_1_reg.json",
+    "metered_upper_usd": 0.030112,
+    "n_workers": 1,
+    "prior_v1_cpu_effective_usd": 0.139306,
+    "rate_usd_per_hr": 0.4,
+    "reserved_upper_bound_usd": 0.05,
+    "study_id": "lane_c_full_quant_transfer",
+    "study_subcap_usd": 2.5
+  },
+  "candidate_wave8_theory_and_obstruction_summary": {
+    "candidate_obstruction_id": "OBS-CAND-WAVE8-RELU-KINK",
+    "candidate_obstruction_tag": "[HARD-IMPOSSIBILITY]",
+    "candidate_theorem_id": "Wave-8 #76 (MultiLayerRequantizationDeadzoneVsJacobianCrossTermBoundStmt)",
+    "exact_2layer_bilinear_cross_term_law": "(f_{Q(W)+Delta}(x) - f_{Q(W)}(x)) - (f_{W+Delta}(x) - f_W(x)) = ((Q(W_2) - W_2) Delta_1 + Delta_2 (Q(W_1) - W_1)) x",
+    "relu_zero_margin_kink_counterexample": "w_1 = -eps, Q_1(w_1) = 0, Delta_1 = +eps/2, w_2 = 1, Delta_2 = 0, x = 1 => |mismatch| / (|Q_1(w_1) - w_1| * |Delta_1|) = 1 / eps -> +infinity as eps -> 0+",
+    "smooth_c11_lip_jacobian_scaling_verified": true
+  },
+  "code_collision_2way_tie_credit_verified": {
+    "credit_returned": 0.5,
+    "multiplicity_returned": 2
+  },
+  "cohort_c1_synthetic_full_ckpt_transformer_verification": {
+    "crossed_3x4_and_0p5x_grid": {
+      "adversarial_d_eval_dev_perturbation_sha256_invariant": true,
+      "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+      "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+      "fitted_packet_sha256_invariant_across_eval": true,
+      "four_role_probe_isolation": {
+        "bank_row_counts": {
+          "D_eval_dev": 48,
+          "P_enc_gallery": 24,
+          "P_enc_query": 24,
+          "P_opt": 32,
+          "P_val": 24
+        },
+        "bank_sha256": {
+          "D_eval_dev": "f493d5c7d58fc9d28464c1e6920533bdcdfc33ebf90789f11169bce2cc54aca9",
+          "P_enc_gallery": "46278a0313bf62dfb8251ffd2891680941f07db608ac00f921257e693e9afb45",
+          "P_enc_query": "5248d2896e9d63eb6e9162084ff444447b637eb0fdef1ef279098bb67285a5af",
+          "P_opt": "25cc66b39e567b35e1187cd8d70bb9846b8bfdf87e94bc3831b7c6ef24c0e303",
+          "P_val": "7cd649a46e0fc48d7d363baba16d21a8896ce04536ff7b1e42a3824e38886ca1"
+        },
+        "p_enc_gallery_vs_p_enc_query_shared_rows": 0,
+        "p_enc_gallery_vs_p_enc_query_shared_tensors": 0,
+        "pairwise_disjoint_pairs_verified": 10,
+        "sealed_test_looks_executed": 0
+      },
+      "half_capacity_0p5x_cells": [
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_FP32",
+          "deployed_meta_serialized_bytes": 38656,
+          "end_to_end_signature_forward_wall_clock_ms": 77.748,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 60.296,
+          "kl_diff_ucb95_nats": 0.0,
+          "live_peak_working_memory_bytes": 2440230,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 196.991,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.037,
+          "python_tracemalloc_peak_bytes": 352710,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 336.072,
+          "total_end_to_end_training_wall_clock_ms": 336.072,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": 0.0,
+          "unseen_fp32_edit_kl_nats": 0.023157,
+          "unseen_fp32_edit_tv": 0.08038,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "FP32_FULL_CKPT_REFERENCE"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT8",
+          "deployed_meta_serialized_bytes": 10400,
+          "end_to_end_signature_forward_wall_clock_ms": 77.748,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 60.296,
+          "kl_diff_ucb95_nats": 2.6e-05,
+          "live_peak_working_memory_bytes": 2420700,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 196.991,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.449,
+          "python_tracemalloc_peak_bytes": 352710,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 336.484,
+          "total_end_to_end_training_wall_clock_ms": 336.484,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": 4.7e-05,
+          "unseen_fp32_edit_kl_nats": 0.023162,
+          "unseen_fp32_edit_tv": 0.080394,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "TRAINING_EFFICIENCY_CONFIRMED"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT4",
+          "deployed_meta_serialized_bytes": 5558,
+          "end_to_end_signature_forward_wall_clock_ms": 77.748,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 60.296,
+          "kl_diff_ucb95_nats": 0.000623,
+          "live_peak_working_memory_bytes": 2420700,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 196.991,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.561,
+          "python_tracemalloc_peak_bytes": 352710,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 336.597,
+          "total_end_to_end_training_wall_clock_ms": 336.597,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": 0.000985,
+          "unseen_fp32_edit_kl_nats": 0.023368,
+          "unseen_fp32_edit_tv": 0.080743,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "TRAINING_EFFICIENCY_CONFIRMED"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_FP32",
+          "deployed_meta_serialized_bytes": 38656,
+          "end_to_end_signature_forward_wall_clock_ms": 223.601,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 317.608,
+          "kl_diff_ucb95_nats": 0.000131,
+          "live_peak_working_memory_bytes": 3895190,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 183.322,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.049,
+          "python_tracemalloc_peak_bytes": 1327734,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 725.58,
+          "total_end_to_end_training_wall_clock_ms": 725.58,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.000479,
+          "unseen_fp32_edit_kl_nats": 0.02314,
+          "unseen_fp32_edit_tv": 0.080406,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT8",
+          "deployed_meta_serialized_bytes": 10400,
+          "end_to_end_signature_forward_wall_clock_ms": 223.601,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 317.608,
+          "kl_diff_ucb95_nats": 0.000127,
+          "live_peak_working_memory_bytes": 3875660,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 183.322,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.454,
+          "python_tracemalloc_peak_bytes": 1327734,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 725.984,
+          "total_end_to_end_training_wall_clock_ms": 725.984,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.000481,
+          "unseen_fp32_edit_kl_nats": 0.023141,
+          "unseen_fp32_edit_tv": 0.080392,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT4",
+          "deployed_meta_serialized_bytes": 5558,
+          "end_to_end_signature_forward_wall_clock_ms": 223.601,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 317.608,
+          "kl_diff_ucb95_nats": 0.000468,
+          "live_peak_working_memory_bytes": 3875660,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 183.322,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.582,
+          "python_tracemalloc_peak_bytes": 1327734,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 726.112,
+          "total_end_to_end_training_wall_clock_ms": 726.112,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.00082,
+          "unseen_fp32_edit_kl_nats": 0.023435,
+          "unseen_fp32_edit_tv": 0.080826,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_FP32",
+          "deployed_meta_serialized_bytes": 38656,
+          "end_to_end_signature_forward_wall_clock_ms": 227.631,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 377.339,
+          "kl_diff_ucb95_nats": 0.000471,
+          "live_peak_working_memory_bytes": 3817233,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 184.197,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 0.999,
+          "python_tracemalloc_peak_bytes": 1252753,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 790.166,
+          "total_end_to_end_training_wall_clock_ms": 790.166,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": -0.000389,
+          "unseen_fp32_edit_kl_nats": 0.022374,
+          "unseen_fp32_edit_tv": 0.077499,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT8",
+          "deployed_meta_serialized_bytes": 10400,
+          "end_to_end_signature_forward_wall_clock_ms": 227.631,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 377.339,
+          "kl_diff_ucb95_nats": 0.000485,
+          "live_peak_working_memory_bytes": 3797703,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 184.197,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.334,
+          "python_tracemalloc_peak_bytes": 1252753,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 790.501,
+          "total_end_to_end_training_wall_clock_ms": 790.501,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": -0.000341,
+          "unseen_fp32_edit_kl_nats": 0.022383,
+          "unseen_fp32_edit_tv": 0.077526,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "0p5x_smaller_meta_capacity",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT4",
+          "deployed_meta_serialized_bytes": 5558,
+          "end_to_end_signature_forward_wall_clock_ms": 227.631,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2440230,
+          "fp32_ref_synchronized_training_wall_clock_ms": 336.072,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 377.339,
+          "kl_diff_ucb95_nats": 0.000664,
+          "live_peak_working_memory_bytes": 3797703,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 184.197,
+          "optimizer_state_bytes": 154648,
+          "packing_and_dequantization_wall_clock_ms": 1.648,
+          "python_tracemalloc_peak_bytes": 1252753,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 790.815,
+          "total_end_to_end_training_wall_clock_ms": 790.815,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": -0.000132,
+          "unseen_fp32_edit_kl_nats": 0.022499,
+          "unseen_fp32_edit_tv": 0.077835,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        }
+      ],
+      "non_inferiority_margins": {
+        "max_kl_diff_ucb95_nats": 0.025,
+        "max_tv_diff_ucb95": 0.015,
+        "min_retrieval_diff_lcb95": -0.05
+      },
+      "phase_a_fitted_packet_sha256": "fe2a352b855c0d9fee8bdaf74168d831b7d6a9dd44f9f4090349ce7b0f2f96b7",
+      "post_eval_fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+      "pre_eval_fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+      "primary_3x4_cells": [
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_FP32",
+          "deployed_meta_serialized_bytes": 76544,
+          "end_to_end_signature_forward_wall_clock_ms": 81.312,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 61.011,
+          "kl_diff_ucb95_nats": 0.0,
+          "live_peak_working_memory_bytes": 2690429,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 203.759,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.375,
+          "python_tracemalloc_peak_bytes": 413469,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 347.457,
+          "total_end_to_end_training_wall_clock_ms": 347.457,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": 0.0,
+          "unseen_fp32_edit_kl_nats": 0.023021,
+          "unseen_fp32_edit_tv": 0.080161,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "FP32_FULL_CKPT_REFERENCE"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_BF16",
+          "deployed_meta_serialized_bytes": 38272,
+          "end_to_end_signature_forward_wall_clock_ms": 81.312,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 61.011,
+          "kl_diff_ucb95_nats": 7e-06,
+          "live_peak_working_memory_bytes": 2651955,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 203.759,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.176,
+          "python_tracemalloc_peak_bytes": 413469,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 347.258,
+          "total_end_to_end_training_wall_clock_ms": 347.258,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": 1.3e-05,
+          "unseen_fp32_edit_kl_nats": 0.023016,
+          "unseen_fp32_edit_tv": 0.080149,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "TRAINING_EFFICIENCY_CONFIRMED"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT8",
+          "deployed_meta_serialized_bytes": 20032,
+          "end_to_end_signature_forward_wall_clock_ms": 81.312,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 61.011,
+          "kl_diff_ucb95_nats": 2e-06,
+          "live_peak_working_memory_bytes": 2651955,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 203.759,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.716,
+          "python_tracemalloc_peak_bytes": 413469,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 347.798,
+          "total_end_to_end_training_wall_clock_ms": 347.798,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": -1.4e-05,
+          "unseen_fp32_edit_kl_nats": 0.023012,
+          "unseen_fp32_edit_tv": 0.080132,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "TRAINING_EFFICIENCY_CONFIRMED"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 1.0,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT4",
+          "deployed_meta_serialized_bytes": 10730,
+          "end_to_end_signature_forward_wall_clock_ms": 81.312,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 24,
+          "full_ckpt_quantization_wall_clock_ms": 61.011,
+          "kl_diff_ucb95_nats": 0.000342,
+          "live_peak_working_memory_bytes": 2651955,
+          "live_resident_subject_working_bytes": 1879424,
+          "offline_serialized_subject_payload_bytes": 939712,
+          "optimizer_and_meta_fit_wall_clock_ms": 203.759,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.833,
+          "python_tracemalloc_peak_bytes": 413469,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 0,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 939712,
+          "subject_byte_compression_ratio": 1.0,
+          "subject_byte_compression_ratio_vs_fp32": 1.0,
+          "subject_forward_arithmetic_dtype": "FP32",
+          "synchronized_training_wall_clock_ms": 347.915,
+          "total_end_to_end_training_wall_clock_ms": 347.915,
+          "train_subject_arm": "train_FP32_full_subjects",
+          "tv_diff_ucb95": 0.000614,
+          "unseen_fp32_edit_kl_nats": 0.023186,
+          "unseen_fp32_edit_tv": 0.080408,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "TRAINING_EFFICIENCY_CONFIRMED"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_FP32",
+          "deployed_meta_serialized_bytes": 76544,
+          "end_to_end_signature_forward_wall_clock_ms": 220.602,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 312.274,
+          "kl_diff_ucb95_nats": 0.000108,
+          "live_peak_working_memory_bytes": 4081914,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 198.925,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.089,
+          "python_tracemalloc_peak_bytes": 1325018,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 732.891,
+          "total_end_to_end_training_wall_clock_ms": 732.891,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.00022,
+          "unseen_fp32_edit_kl_nats": 0.02304,
+          "unseen_fp32_edit_tv": 0.080188,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_BF16",
+          "deployed_meta_serialized_bytes": 38272,
+          "end_to_end_signature_forward_wall_clock_ms": 220.602,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 312.274,
+          "kl_diff_ucb95_nats": 0.000122,
+          "live_peak_working_memory_bytes": 4043440,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 198.925,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.022,
+          "python_tracemalloc_peak_bytes": 1325018,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 732.824,
+          "total_end_to_end_training_wall_clock_ms": 732.824,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.000232,
+          "unseen_fp32_edit_kl_nats": 0.023045,
+          "unseen_fp32_edit_tv": 0.080191,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT8",
+          "deployed_meta_serialized_bytes": 20032,
+          "end_to_end_signature_forward_wall_clock_ms": 220.602,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 312.274,
+          "kl_diff_ucb95_nats": 0.000118,
+          "live_peak_working_memory_bytes": 4043440,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 198.925,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.494,
+          "python_tracemalloc_peak_bytes": 1325018,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 733.296,
+          "total_end_to_end_training_wall_clock_ms": 733.296,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.000224,
+          "unseen_fp32_edit_kl_nats": 0.023044,
+          "unseen_fp32_edit_tv": 0.080189,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT4",
+          "deployed_meta_serialized_bytes": 10730,
+          "end_to_end_signature_forward_wall_clock_ms": 220.602,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 312.274,
+          "kl_diff_ucb95_nats": 0.000399,
+          "live_peak_working_memory_bytes": 4043440,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 252736,
+          "optimizer_and_meta_fit_wall_clock_ms": 198.925,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.525,
+          "python_tracemalloc_peak_bytes": 1325018,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 252736,
+          "subject_byte_compression_ratio": 3.7182,
+          "subject_byte_compression_ratio_vs_fp32": 3.7182,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 733.327,
+          "total_end_to_end_training_wall_clock_ms": 733.327,
+          "train_subject_arm": "train_INT8_full_subjects_only",
+          "tv_diff_ucb95": 0.000822,
+          "unseen_fp32_edit_kl_nats": 0.023224,
+          "unseen_fp32_edit_tv": 0.080592,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_FP32",
+          "deployed_meta_serialized_bytes": 76544,
+          "end_to_end_signature_forward_wall_clock_ms": 218.953,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 378.892,
+          "kl_diff_ucb95_nats": 0.000979,
+          "live_peak_working_memory_bytes": 3963494,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 190.708,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.041,
+          "python_tracemalloc_peak_bytes": 1209574,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 789.594,
+          "total_end_to_end_training_wall_clock_ms": 789.594,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": 0.000855,
+          "unseen_fp32_edit_kl_nats": 0.022631,
+          "unseen_fp32_edit_tv": 0.078409,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_BF16",
+          "deployed_meta_serialized_bytes": 38272,
+          "end_to_end_signature_forward_wall_clock_ms": 218.953,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 378.892,
+          "kl_diff_ucb95_nats": 0.000998,
+          "live_peak_working_memory_bytes": 3925020,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 190.708,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.026,
+          "python_tracemalloc_peak_bytes": 1209574,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 789.579,
+          "total_end_to_end_training_wall_clock_ms": 789.579,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": 0.000892,
+          "unseen_fp32_edit_kl_nats": 0.022652,
+          "unseen_fp32_edit_tv": 0.078452,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT8",
+          "deployed_meta_serialized_bytes": 20032,
+          "end_to_end_signature_forward_wall_clock_ms": 218.953,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 378.892,
+          "kl_diff_ucb95_nats": 0.00097,
+          "live_peak_working_memory_bytes": 3925020,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 190.708,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.536,
+          "python_tracemalloc_peak_bytes": 1209574,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 790.089,
+          "total_end_to_end_training_wall_clock_ms": 790.089,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": 0.000844,
+          "unseen_fp32_edit_kl_nats": 0.022629,
+          "unseen_fp32_edit_tv": 0.078413,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        },
+        {
+          "capacity_arm": "1p0x_primary",
+          "cohort_id": "cohort_c1_controlled_multilayer_transformer_29366p",
+          "converted_fraction_of_unique_params": 0.967105,
+          "converted_tensor_count_per_subject": 15,
+          "cuda_max_memory_allocated_bytes": 0,
+          "deployed_meta_precision": "meta_INT4",
+          "deployed_meta_serialized_bytes": 10730,
+          "end_to_end_signature_forward_wall_clock_ms": 218.953,
+          "endpoint_scope": "TRUE_FULL_CHECKPOINT_EMB_TRUNK_HEAD_AUTHOR_DISJOINT_FP32_TRANSFER",
+          "fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+          "fp32_ref_live_peak_working_memory_bytes": 2690429,
+          "fp32_ref_synchronized_training_wall_clock_ms": 347.457,
+          "fp32_subject_forwards_during_training": 0,
+          "full_ckpt_quantization_wall_clock_ms": 378.892,
+          "kl_diff_ucb95_nats": 0.001364,
+          "live_peak_working_memory_bytes": 3925020,
+          "live_resident_subject_working_bytes": 469856,
+          "offline_serialized_subject_payload_bytes": 136160,
+          "optimizer_and_meta_fit_wall_clock_ms": 190.708,
+          "optimizer_state_bytes": 306200,
+          "packing_and_dequantization_wall_clock_ms": 1.548,
+          "python_tracemalloc_peak_bytes": 1209574,
+          "quality_non_inferiority_passed": true,
+          "quantized_subject_forwards_during_training": 24,
+          "retrieval_diff_lcb95": 0.0,
+          "sealed_test_looks_executed": 0,
+          "serialized_subject_checkpoint_plus_scale_bytes": 136160,
+          "subject_byte_compression_ratio": 6.9015,
+          "subject_byte_compression_ratio_vs_fp32": 6.9015,
+          "subject_forward_arithmetic_dtype": "BF16",
+          "synchronized_training_wall_clock_ms": 790.101,
+          "total_end_to_end_training_wall_clock_ms": 790.101,
+          "train_subject_arm": "train_INT4_full_subjects_only",
+          "tv_diff_ucb95": 0.001592,
+          "unseen_fp32_edit_kl_nats": 0.022927,
+          "unseen_fp32_edit_tv": 0.079086,
+          "unseen_fp32_retrieval_top1": 0.833333,
+          "verdict": "STORAGE_COMPRESSION_PASS_ONLY"
+        }
+      ],
+      "sealed_test_looks_executed": 0
+    },
+    "fp32_forward_runtime_trap_raised_runtime_error": true,
+    "multi_precision_retrieval": {
+      "disjoint_gallery_rows": 24,
+      "disjoint_query_rows": 24,
+      "fp64_dgemm_cosine_enforced": true,
+      "retrieval_by_precision": [
+        {
+          "alias_removed_k3_neighbor_overlap": 0.944444,
+          "dsprobe_origin_chunk_top1": 1.0,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 1.0,
+          "functional_tv_vs_fp32_full_ckpt": 0.0,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 1.0,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 0.833333,
+          "muat_behavioral_probe_top1": 0.833333,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "FP32",
+          "unseen_queries": 6
+        },
+        {
+          "alias_removed_k3_neighbor_overlap": 0.944444,
+          "dsprobe_origin_chunk_top1": 1.0,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 2.0,
+          "functional_tv_vs_fp32_full_ckpt": 0.000766,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 1.0,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 0.833333,
+          "muat_behavioral_probe_top1": 0.833333,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "BF16",
+          "unseen_queries": 6
+        },
+        {
+          "alias_removed_k3_neighbor_overlap": 0.944444,
+          "dsprobe_origin_chunk_top1": 1.0,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 3.7182,
+          "functional_tv_vs_fp32_full_ckpt": 0.001484,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 1.0,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 0.833333,
+          "muat_behavioral_probe_top1": 0.833333,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "INT8_per_channel_sym",
+          "unseen_queries": 6
+        },
+        {
+          "alias_removed_k3_neighbor_overlap": 0.944444,
+          "dsprobe_origin_chunk_top1": 1.0,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 3.7625,
+          "functional_tv_vs_fp32_full_ckpt": 0.001519,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 1.0,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 0.833333,
+          "muat_behavioral_probe_top1": 0.833333,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "INT8_group64_sym",
+          "unseen_queries": 6
+        },
+        {
+          "alias_removed_k3_neighbor_overlap": 0.888889,
+          "dsprobe_origin_chunk_top1": 1.0,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 6.9015,
+          "functional_tv_vs_fp32_full_ckpt": 0.022914,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 1.0,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 0.833333,
+          "muat_behavioral_probe_top1": 0.833333,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "INT4_group64_sym",
+          "unseen_queries": 6
+        },
+        {
+          "alias_removed_k3_neighbor_overlap": 0.944444,
+          "dsprobe_origin_chunk_top1": 1.0,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 6.9015,
+          "functional_tv_vs_fp32_full_ckpt": 0.018588,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 1.0,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 1.0,
+          "muat_behavioral_probe_top1": 1.0,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "NF4_group64",
+          "unseen_queries": 6
+        },
+        {
+          "alias_removed_k3_neighbor_overlap": 0.666667,
+          "dsprobe_origin_chunk_top1": 0.833333,
+          "fp64_dgemm_cosine_enforced": true,
+          "full_ckpt_byte_compression_ratio": 11.8411,
+          "functional_tv_vs_fp32_full_ckpt": 0.14121,
+          "gallery_candidates": 14,
+          "h_norm_layer_chunk_top1": 0.666667,
+          "known_quantizer_code_match_top1": 1.0,
+          "mean_code_collision_multiplicity": 1.0,
+          "metadata_shape_chance": 0.071429,
+          "muat_behavioral_gauge_blinded_top1": 0.333333,
+          "muat_behavioral_probe_top1": 0.333333,
+          "per_query_tie_credits": [
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                0.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 8
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                0.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 9
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 10
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                0.0,
+                1
+              ],
+              "muat_perm": [
+                0.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 11
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                1.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 12
+            },
+            {
+              "code_match": [
+                1.0,
+                1
+              ],
+              "dsprobe": [
+                0.0,
+                1
+              ],
+              "h_norm": [
+                1.0,
+                1
+              ],
+              "muat_behavioral": [
+                1.0,
+                1
+              ],
+              "muat_perm": [
+                1.0,
+                1
+              ],
+              "probex": [
+                1.0,
+                1
+              ],
+              "probex_perm": [
+                1.0,
+                1
+              ],
+              "true_gallery_index": 13
+            }
+          ],
+          "probex_raw_weight_aligned_top1": 1.0,
+          "probex_raw_weight_gauge_blinded_top1": 1.0,
+          "quant_scheme": "INT2_group64",
+          "unseen_queries": 6
+        }
+      ],
+      "schemes_evaluated_count": 7,
+      "sealed_test_looks_executed": 0
+    },
+    "multilayer_7arm_post_edit_stability": [
+      {
+        "arm_id": "W_plus_Delta32_fp32_reference",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.0,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.0,
+        "native_task_nll": 1.719546,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.086904,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.040207,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 117464,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "W_plus_Delta16_cast_only_fp32_base_control",
+        "edit_effect_tv_gap_vs_fp32_edit": 6.1e-05,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.0,
+        "native_task_nll": 1.719539,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.086919,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.040218,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 124356,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_unedited_quantization_drift_only",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.078478,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.025547,
+        "native_task_nll": 1.695977,
+        "native_task_top1_acc": 0.222222,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.001322,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.000482,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 31592,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_plus_zero_idempotence_control",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.078478,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.025547,
+        "native_task_nll": 1.695977,
+        "native_task_top1_acc": 0.222222,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.001322,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.000482,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 31592,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_plus_Delta16_fixed_scales",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.034663,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.004858,
+        "native_task_nll": 1.774151,
+        "native_task_top1_acc": 0.222222,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.083768,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.031769,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 31592,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_plus_Delta16_probe_refit_scales",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.002118,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 1.8e-05,
+        "native_task_nll": 1.716886,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.088373,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.040739,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 31592,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "frozen_Q_W_plus_Delta16_qlora_unmerged_adapter",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.001533,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 1e-05,
+        "native_task_nll": 1.717905,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.087953,
+        "quant_scheme": "INT8_per_channel_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.040709,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 38484,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "W_plus_Delta32_fp32_reference",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.0,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.0,
+        "native_task_nll": 1.719546,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.086904,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.040207,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 117464,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "W_plus_Delta16_cast_only_fp32_base_control",
+        "edit_effect_tv_gap_vs_fp32_edit": 6.1e-05,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.0,
+        "native_task_nll": 1.719539,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.086919,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.040218,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 124356,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_unedited_quantization_drift_only",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.078478,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.025784,
+        "native_task_nll": 1.681428,
+        "native_task_top1_acc": 0.25,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.018749,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": -0.001372,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 17020,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_plus_zero_idempotence_control",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.078478,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.025784,
+        "native_task_nll": 1.681428,
+        "native_task_top1_acc": 0.25,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.018749,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": -0.001372,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 17020,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_plus_Delta16_fixed_scales",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.036523,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.003232,
+        "native_task_nll": 1.752721,
+        "native_task_top1_acc": 0.361111,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.084056,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.035732,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 17020,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "Q_W_plus_Delta16_probe_refit_scales",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.038471,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.003077,
+        "native_task_nll": 1.760224,
+        "native_task_top1_acc": 0.305556,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.089835,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.032966,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 17020,
+        "zero_delta_idempotence_max_diff": 0.0
+      },
+      {
+        "arm_id": "frozen_Q_W_plus_Delta16_qlora_unmerged_adapter",
+        "edit_effect_tv_gap_vs_fp32_edit": 0.011874,
+        "edited_layers": [
+          "blocks.1.ffn_out",
+          "head"
+        ],
+        "fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "kl_vs_fp32_edit_nats": 0.000901,
+        "native_task_nll": 1.706931,
+        "native_task_top1_acc": 0.277778,
+        "post_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "pre_eval_fitted_packet_sha256": "95a48c1a8518bc6ced8800037341c24fbeffaf6210401b544f65a1b262147483",
+        "protected_drift_tv": 0.084771,
+        "quant_scheme": "INT4_group64_sym",
+        "source_subject_id": "c1_dev_val_00",
+        "target_gain_tv": 0.038778,
+        "target_subject_id": "c1_dev_val_01",
+        "total_serialized_bytes_incl_scales_and_adapter": 23912,
+        "zero_delta_idempotence_max_diff": 0.0
+      }
+    ],
+    "unique_params_by_data_ptr": 29366
+  },
+  "cohort_c2_real_hf_live_strict_and_ceiling_audit": {
+    "children_strict_loaded": [
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 3401203,
+        "modality": "vision",
+        "module_class": "ConvNextV2ForImageClassification",
+        "repo_id": "FraunhoferIOSB/convnextv2-atto-1k-224-finetuned-gtsrb",
+        "revision": "50b332c2790726d880a0df483db5c7563c53e630",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 3401203,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "peft_lora_adapter",
+        "manifest_sidecar_child_unique_params": 1971733,
+        "modality": "vision",
+        "module_class": "MobileViTForImageClassification",
+        "repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+        "revision": "59a9eac80d0095d392a768056191560f276ac631",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 1971733,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 5002373,
+        "modality": "vision",
+        "module_class": "MobileViTForImageClassification",
+        "repo_id": "Tr13/my_awesome_food_model",
+        "revision": "f5e60c68b32ae5b04b954a7e97efca59e197c25a",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 5002373,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 6642565,
+        "modality": "vision",
+        "module_class": "EfficientNetForImageClassification",
+        "repo_id": "gabrielganan/efficientnet_b1-food101",
+        "revision": "43641fcf5d5c6749c4ce712e8bf443549052b229",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 6642565,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4783238,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_emotion",
+        "revision": "9bba2955c7393f0b29fe7d4aafbc4e6edb8c39d9",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4783238,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4790204,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+        "revision": "0162e37f3d296b9b77f45995e90444b30d9db4b6",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4790204,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 5179782,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "gokuls/bert_uncased_L-6_H-128_A-2_emotion",
+        "revision": "4192b6d44b83344bf0966031f911f80abba21056",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 5179782,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 5576326,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "gokuls/bert_uncased_L-8_H-128_A-2_emotion",
+        "revision": "175e2943f2f1662837c74e26cb045a5b59401b5a",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 5576326,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4782851,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        "revision": "7a6efb68deb12205f175e8bf89f83a694bdaf86d",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4782851,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4887125,
+        "modality": "vision",
+        "module_class": "ConvNextV2ForImageClassification",
+        "repo_id": "lakshyaM/convnextv2_femto_food101",
+        "revision": "9b3915e6e634a97b6c23270f1c2349e9424871c6",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4887125,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4386178,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "lindeberg/tiny-bert-sst2-distilled",
+        "revision": "55a3d2336d7ea753795c2ac50a3097f8cf566478",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4386178,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4386178,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "marklkelly/bert-tiny-injection-detector",
+        "revision": "a599dc7ab2552bca0d097e2b4afa7cb584638da4",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4386178,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 2272550,
+        "modality": "vision",
+        "module_class": "MobileNetV2ForImageClassification",
+        "repo_id": "neghani/plantvillage-mobilenetv2",
+        "revision": "d33601185b32cf05b3942661b8d84ffb86dc48ec",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 2272550,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 1520931,
+        "modality": "vision",
+        "module_class": "TimmWrapperForImageClassification",
+        "repo_id": "omaralshareef/beans-image-classifier",
+        "revision": "1772cc5e6da235a6ed02809442919904db436701",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 1520931,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 2353253,
+        "modality": "vision",
+        "module_class": "MobileNetV2ForImageClassification",
+        "repo_id": "rajkr/mobilenet-v2-food101",
+        "revision": "0dea82e70d00f786f2029d8487d845a5cfc2d64a",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 2353253,
+        "within_10m_ceiling": true
+      },
+      {
+        "finetune_kind": "full_weight_finetune",
+        "manifest_sidecar_child_unique_params": 4386178,
+        "modality": "text",
+        "module_class": "BertForSequenceClassification",
+        "repo_id": "xuancoblab2023/tiny-bert-sst2-distilled",
+        "revision": "2069895b5184ce108139265d91f7e2234e0a70bf",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 4386178,
+        "within_10m_ceiling": true
+      }
+    ],
+    "d_eval_dev_queries_executed": 0,
+    "full_checkpoint_quantization_showcase_audits": [
+      {
+        "byte_compression_ratio_vs_fp32": 3.936588,
+        "converted_by_layer_type": {
+          "Conv2d": 0,
+          "Embedding": 3,
+          "Linear": 14
+        },
+        "converted_float_elements": 4382464,
+        "converted_fraction_of_unique_params": 0.999153,
+        "converted_tensor_count": 17,
+        "exact_serialized_total_payload_bytes": 4456832,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": null,
+        "live_resident_module_bytes": 8780548,
+        "modality": "text",
+        "repo_id": "lindeberg/tiny-bert-sst2-distilled",
+        "scale_dtype": "FP16",
+        "scheme": "INT8_per_channel_sym",
+        "serialized_scale_bytes": 66940,
+        "unique_params_by_data_ptr": 4386178,
+        "unquantized_norm_and_bias_float_elements": 3714
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 7.511826,
+        "converted_by_layer_type": {
+          "Conv2d": 0,
+          "Embedding": 3,
+          "Linear": 14
+        },
+        "converted_float_elements": 4382464,
+        "converted_fraction_of_unique_params": 0.999153,
+        "converted_tensor_count": 17,
+        "exact_serialized_total_payload_bytes": 2335612,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": 64,
+        "live_resident_module_bytes": 8780548,
+        "modality": "text",
+        "repo_id": "lindeberg/tiny-bert-sst2-distilled",
+        "scale_dtype": "FP16",
+        "scheme": "INT4_group64_sym",
+        "serialized_scale_bytes": 136952,
+        "unique_params_by_data_ptr": 4386178,
+        "unquantized_norm_and_bias_float_elements": 3714
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 3.935334,
+        "converted_by_layer_type": {
+          "Conv2d": 0,
+          "Embedding": 3,
+          "Linear": 26
+        },
+        "converted_float_elements": 4775808,
+        "converted_fraction_of_unique_params": 0.998527,
+        "converted_tensor_count": 29,
+        "exact_serialized_total_payload_bytes": 4861444,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": null,
+        "live_resident_module_bytes": 9573894,
+        "modality": "text",
+        "repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        "scale_dtype": "FP16",
+        "scheme": "INT8_per_channel_sym",
+        "serialized_scale_bytes": 71550,
+        "unique_params_by_data_ptr": 4782851,
+        "unquantized_norm_and_bias_float_elements": 7043
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 7.498883,
+        "converted_by_layer_type": {
+          "Conv2d": 0,
+          "Embedding": 3,
+          "Linear": 26
+        },
+        "converted_float_elements": 4775808,
+        "converted_fraction_of_unique_params": 0.998527,
+        "converted_tensor_count": 29,
+        "exact_serialized_total_payload_bytes": 2551234,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": 64,
+        "live_resident_module_bytes": 9573894,
+        "modality": "text",
+        "repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        "scale_dtype": "FP16",
+        "scheme": "INT4_group64_sym",
+        "serialized_scale_bytes": 149244,
+        "unique_params_by_data_ptr": 4782851,
+        "unquantized_norm_and_bias_float_elements": 7043
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 3.886815,
+        "converted_by_layer_type": {
+          "Conv2d": 52,
+          "Embedding": 0,
+          "Linear": 1
+        },
+        "converted_float_elements": 2319040,
+        "converted_fraction_of_unique_params": 0.985461,
+        "converted_tensor_count": 53,
+        "exact_serialized_total_payload_bytes": 2421780,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": null,
+        "live_resident_module_bytes": 4775146,
+        "modality": "vision",
+        "repo_id": "rajkr/mobilenet-v2-food101",
+        "scale_dtype": "FP16",
+        "scheme": "INT8_per_channel_sym",
+        "serialized_scale_bytes": 34314,
+        "unique_params_by_data_ptr": 2353253,
+        "unquantized_norm_and_bias_float_elements": 34213
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 7.238429,
+        "converted_by_layer_type": {
+          "Conv2d": 52,
+          "Embedding": 0,
+          "Linear": 1
+        },
+        "converted_float_elements": 2319040,
+        "converted_fraction_of_unique_params": 0.985461,
+        "converted_tensor_count": 53,
+        "exact_serialized_total_payload_bytes": 1300422,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": 64,
+        "live_resident_module_bytes": 4775146,
+        "modality": "vision",
+        "repo_id": "rajkr/mobilenet-v2-food101",
+        "scale_dtype": "FP16",
+        "scheme": "INT4_group64_sym",
+        "serialized_scale_bytes": 72476,
+        "unique_params_by_data_ptr": 2353253,
+        "unquantized_norm_and_bias_float_elements": 34213
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 3.908346,
+        "converted_by_layer_type": {
+          "Conv2d": 35,
+          "Embedding": 0,
+          "Linear": 55
+        },
+        "converted_float_elements": 1950320,
+        "converted_fraction_of_unique_params": 0.98914,
+        "converted_tensor_count": 90,
+        "exact_serialized_total_payload_bytes": 2017972,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": null,
+        "live_resident_module_bytes": 3960618,
+        "modality": "vision",
+        "repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+        "scale_dtype": "FP16",
+        "scheme": "INT8_per_channel_sym",
+        "serialized_scale_bytes": 24826,
+        "unique_params_by_data_ptr": 1971733,
+        "unquantized_norm_and_bias_float_elements": 21413
+      },
+      {
+        "byte_compression_ratio_vs_fp32": 7.30993,
+        "converted_by_layer_type": {
+          "Conv2d": 35,
+          "Embedding": 0,
+          "Linear": 55
+        },
+        "converted_float_elements": 1950320,
+        "converted_fraction_of_unique_params": 0.98914,
+        "converted_tensor_count": 90,
+        "exact_serialized_total_payload_bytes": 1078934,
+        "forward_arithmetic_dtype": "BF16",
+        "group_size": 64,
+        "live_resident_module_bytes": 3960618,
+        "modality": "vision",
+        "repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+        "scale_dtype": "FP16",
+        "scheme": "INT4_group64_sym",
+        "serialized_scale_bytes": 60948,
+        "unique_params_by_data_ptr": 1971733,
+        "unquantized_norm_and_bias_float_elements": 21413
+      }
+    ],
+    "parents_strict_loaded": [
+      {
+        "module_class": "MobileViTForImageClassification",
+        "repo_id": "apple/mobilevit-small",
+        "revision": "6c8612545dc98676d27bc518fa521d9e9af23e34",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 5578632,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "MobileViTForImageClassification",
+        "repo_id": "apple/mobilevit-x-small",
+        "revision": "0f4f298e136829c566224228d82066548a9082de",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 2317848,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "ConvNextV2ForImageClassification",
+        "repo_id": "facebook/convnextv2-atto-1k-224",
+        "revision": "c7eab08296c3bca2631738322afc3d05373acc8f",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 3708400,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "ConvNextV2ForImageClassification",
+        "repo_id": "facebook/convnextv2-femto-1k-224",
+        "revision": "05179f87f208539e5e3632c5742b06cb99f5fb63",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 5233240,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "BertForPreTraining",
+        "repo_id": "google/bert_uncased_L-2_H-128_A-2",
+        "revision": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+        "strict_true_verified": true,
+        "tied_groups_count": 2,
+        "unique_params_by_data_ptr": 4433468,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "BertForPreTraining",
+        "repo_id": "google/bert_uncased_L-4_H-128_A-2",
+        "revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+        "strict_true_verified": true,
+        "tied_groups_count": 2,
+        "unique_params_by_data_ptr": 4830012,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "BertForPreTraining",
+        "repo_id": "google/bert_uncased_L-6_H-128_A-2",
+        "revision": "cc3ddb10622cdf031e6c96cf314284cd788bc24b",
+        "strict_true_verified": true,
+        "tied_groups_count": 2,
+        "unique_params_by_data_ptr": 5226556,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "BertForPreTraining",
+        "repo_id": "google/bert_uncased_L-8_H-128_A-2",
+        "revision": "015be1772f53aaa32683e3bd44ab075708f25812",
+        "strict_true_verified": true,
+        "tied_groups_count": 2,
+        "unique_params_by_data_ptr": 5623100,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "EfficientNetForImageClassification",
+        "repo_id": "google/efficientnet-b1",
+        "revision": "92124c4cfc1097e83e74fe6ed79e85bd0201c6a2",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 7794184,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "MobileNetV2ForImageClassification",
+        "repo_id": "google/mobilenet_v2_1.0_224",
+        "revision": "75e607b00aeae1297cc89d026a118bce012f5c5a",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 3506153,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "BertForPreTraining",
+        "repo_id": "prajjwal1/bert-tiny",
+        "revision": "6f75de8b60a9f8a2fdf7b69cbd86d9e64bcb3837",
+        "strict_true_verified": true,
+        "tied_groups_count": 2,
+        "unique_params_by_data_ptr": 4433468,
+        "within_10m_ceiling": true
+      },
+      {
+        "module_class": "MobileNetV3",
+        "repo_id": "timm/mobilenetv3_small_100.lamb_in1k",
+        "revision": "76b303ec28c466e9df37f4745dfb7aef20ab87ae",
+        "strict_true_verified": true,
+        "tied_groups_count": 0,
+        "unique_params_by_data_ptr": 2542856,
+        "within_10m_ceiling": true
+      }
+    ],
+    "sealed_test_queries_executed": 0,
+    "unique_children_verified_count": 16,
+    "unique_parents_verified_count": 12
+  },
+  "cohort_c2_sidecar_and_escrow_contract": {
+    "branches_verified": 16,
+    "census_v1_sha256": "ffd63f5dc67ebbe277d73a3c2c60266e4abadfe498f740b9dbb311c9fe90bf30",
+    "descriptive_authors_isolated": [
+      "gokuls"
+    ],
+    "dev_val_authors": [
+      "gabrielganan",
+      "gokulsrinivasagan",
+      "lakshyam",
+      "omaralshareef",
+      "saeid",
+      "tr13",
+      "xuancoblab2023"
+    ],
+    "evalstate_constant_negative_control_excluded": true,
+    "quarantined_electra_tiny_excluded": true,
+    "sealed_and_sub1m_repos_excluded": true,
+    "sidecar_v1_1_sha256": "f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f",
+    "train_cal_authors": [
+      "fraunhoferiosb",
+      "lindeberg",
+      "marklkelly",
+      "neghani",
+      "rajkr"
+    ],
+    "zero_train_dev_author_overlap": true
+  },
+  "elapsed_sec": 241.0112,
+  "gpu_dispatches_executed": 0,
+  "manifest_v1_1_sha256": "e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b",
+  "markdown_repo_hygiene": {
+    "handoff_lines": 77,
+    "markdown_files_checked": 36
+  },
+  "modal_app_id": "ap-WDUQOorpYeiwFwFBxpVUyX",
+  "prereg_markdown_sha256": "4be98ad608504f87ff9df67464a3b68180a7f0e2f2fcabf864260e2d4aca9679",
+  "preserved_v1_artifacts_verified": {
+    "milestones/06_empirical_and_open_llms/full_ckpt_quant_cpu_falsifier_receipt_v1.json": "f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2",
+    "milestones/06_empirical_and_open_llms/full_ckpt_quant_transfer_manifest_v1.json": "d63646518683990622aca4d5d843f448e3a7d51ff40afa3b558b889781fe1284"
+  },
+  "pytest_stdout": "............                                                             [100%]\n12 passed, 1 warning in 114.53s (0:01:54)",
+  "ruff_stdout": "All checks passed!",
+  "schema_version": "muat_lane_c_full_ckpt_cpu_falsifier_receipt_v1_1",
+  "sealed_test_looks_executed": 0,
+  "subsecond_multilayer_quantization_falsifiers": {
+    "bilinear_2layer_exact_identity_max_residual": 3.2335245592207684e-15,
+    "bilinear_2layer_frob_lhs": 0.62789516,
+    "bilinear_2layer_frob_upper_bound": 7.21469264,
+    "bilinear_rational_1x1_witness_cross_term": -0.10000000000000009,
+    "depth4_amplification_vs_deadzone_erasure": {
+      "fp32_depth4_output_shift": 2.34690625,
+      "merged_requant_depth4_output_shift": 0.0,
+      "merged_requant_erased_fraction": 1.0,
+      "unmerged_frozen_qw_plus_delta_depth4_output_shift": 1.44140625
+    },
+    "elapsed_sec": 0.056359,
+    "full_transformer_13_linear_subhalf_step_erasure": {
+      "edited_linear_tensors": 13,
+      "fp32_edited_max_logit_shift": 0.666384,
+      "merged_fixed_scale_requant_max_logit_shift": 0.0,
+      "packed_code_identical_to_unedited": true,
+      "unmerged_frozen_qw_plus_delta16_max_logit_shift": 0.666383
+    },
+    "relu_zero_margin_kink_blowup_ratios_1_over_eps": {
+      "0.001": 1000.0,
+      "0.01": 100.0,
+      "0.1": 10.0
+    },
+    "smooth_gelu_3layer_normalized_cross_term_ratio_band": {
+      "grid_points": 16,
+      "max_ratio": 0.157475,
+      "min_ratio": 0.156931,
+      "ratio_spread_max_over_min": 1.003463
+    },
+    "subsecond_budget_passed": true
+  },
+  "v1_1_remediation_verification_summary": {
+    "defect_1_five_clone_9item_29366d_fp64_dgemm_tie_credits": {
+      "max_abs_error_vs_0p2": 0.0,
+      "tie_credits_by_scheme": {
+        "FP32": {
+          "dsprobe_origin_chunk_top1": 0.2,
+          "h_norm_layer_chunk_top1": 0.2,
+          "known_quantizer_code_match_top1": 0.2,
+          "muat_behavioral_gauge_blinded_top1": 0.2,
+          "muat_behavioral_probe_top1": 0.2,
+          "probex_raw_weight_aligned_top1": 0.2,
+          "probex_raw_weight_gauge_blinded_top1": 0.2
+        },
+        "INT4_group64_sym": {
+          "dsprobe_origin_chunk_top1": 0.2,
+          "h_norm_layer_chunk_top1": 0.2,
+          "known_quantizer_code_match_top1": 0.2,
+          "muat_behavioral_gauge_blinded_top1": 0.2,
+          "muat_behavioral_probe_top1": 0.2,
+          "probex_raw_weight_aligned_top1": 0.2,
+          "probex_raw_weight_gauge_blinded_top1": 0.2
+        },
+        "INT8_per_channel_sym": {
+          "dsprobe_origin_chunk_top1": 0.2,
+          "h_norm_layer_chunk_top1": 0.2,
+          "known_quantizer_code_match_top1": 0.2,
+          "muat_behavioral_gauge_blinded_top1": 0.2,
+          "muat_behavioral_probe_top1": 0.2,
+          "probex_raw_weight_aligned_top1": 0.2,
+          "probex_raw_weight_gauge_blinded_top1": 0.2
+        }
+      }
+    },
+    "defect_2_resource_verdict_branches_verified": {
+      "NON_INFERIORITY_FAIL": "NON_INFERIORITY_FAIL",
+      "STORAGE_COMPRESSION_PASS_ONLY": "STORAGE_COMPRESSION_PASS_ONLY",
+      "TRAINING_EFFICIENCY_CONFIRMED": "TRAINING_EFFICIENCY_CONFIRMED",
+      "observed_c1_in_ram_cpu_verdicts": [
+        "FP32_FULL_CKPT_REFERENCE",
+        "STORAGE_COMPRESSION_PASS_ONLY",
+        "TRAINING_EFFICIENCY_CONFIRMED"
+      ]
+    },
+    "defect_3_fp16_zero_and_subnormal_scale_audit": {
+      "fp16_min_safe_scale_floor": 0.0001,
+      "schemes_checked": {
+        "INT2_group64": {
+          "min_scale_fp16": 0.00010002,
+          "nan_or_inf_dequant_count": 0,
+          "zero_scale_count": 0
+        },
+        "INT4_group64_sym": {
+          "min_scale_fp16": 0.00010002,
+          "nan_or_inf_dequant_count": 0,
+          "zero_scale_count": 0
+        },
+        "INT8_group64_sym": {
+          "min_scale_fp16": 0.00010002,
+          "nan_or_inf_dequant_count": 0,
+          "zero_scale_count": 0
+        },
+        "INT8_per_channel_sym": {
+          "min_scale_fp16": 0.00010002,
+          "nan_or_inf_dequant_count": 0,
+          "zero_scale_count": 0
+        },
+        "NF4_group64": {
+          "min_scale_fp16": 0.00010002,
+          "nan_or_inf_dequant_count": 0,
+          "zero_scale_count": 0
+        }
+      }
+    },
+    "defect_4_disjoint_set_invariant_behavioral_probe": {
+      "c1_fp32_behavioral_gauge_blinded_top1": 0.833333,
+      "c1_fp32_behavioral_probe_top1": 0.833333,
+      "c1_train_fp32_meta_fp32_retrieval_top1": 0.833333,
+      "p_enc_gallery_vs_p_enc_query_shared_rows": 0,
+      "probe_row_shuffle_max_abs_diff": 0.0
+    },
+    "defect_5_fitted_packet_sha256_tamper_and_l4_budget": {
+      "adversarial_d_eval_dev_perturbation_sha256_invariant": true,
+      "c1_post_eval_fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+      "c1_pre_eval_fitted_packet_sha256": "6664a4bd9a7b2361b34f03c12e19ec7fc0fdbdafde902ae9defc76bfd1c0199b",
+      "in_place_mutation_raised_value_error": true,
+      "l4_ast_verified_reservation_usd": 0.9775
+    }
+  }
+}

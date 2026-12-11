@@ -1,0 +1,489 @@
+{
+  "billing_and_compute_guardrails": {
+    "authoritative_billing_study_id": "lane_c_full_quant_transfer",
+    "cpu_preflight_max_spend_target_usd": 0.1,
+    "cpu_preflight_rate_usd_per_hr": 0.4,
+    "cpu_preflight_timeout_sec": 420,
+    "cpu_preflight_vcpu": 4.0,
+    "cpu_preflight_worst_case_reservation_usd": 0.05,
+    "future_gpu_gate_cli_flag": "--confirm-neon-lane-c-spec-v1-1-approved",
+    "future_gpu_gate_default": false,
+    "future_gpu_mode": "run-approved-full-quant-transfer",
+    "global_project_cap_usd": 50.0,
+    "gpu_runs_dispatched_in_this_wave": 0,
+    "l4_container_overhead_sec": 30.0,
+    "l4_rate_usd_per_hr": 1.15,
+    "l4_reservation_ceiling_usd": 1.15,
+    "l4_worker_count": 2,
+    "l4_worker_modalities": [
+      "vision",
+      "text_and_c1"
+    ],
+    "l4_worker_timeout_sec": 1500,
+    "l4_worst_case_reservation_usd": 0.9775,
+    "modal_app_name": "muat-lane-c-full-quant-transfer",
+    "modal_volume_mounts_allowed": 0,
+    "prior_v1_cpu_effective_usd": 0.139306,
+    "sealed_test_looks_allowed": 0,
+    "study_subcap_usd": 2.5
+  },
+  "cohort_c1_controlled_multilayer_full_ckpt_transformers": {
+    "architecture": "ControlledFullCkptTransformer (tok_emb + pos_emb + 2x[MultiHeadSelfAttention(Q,K,V,O) + LayerNorm + GELU_FFN(in,out) + LayerNorm] + final_ln + head)",
+    "compilation_paradigm": "GAUGE_EQUIVARIANT_SOURCE_LOCAL_FRAME_M4_M5_NO_CROSS_LINEAGE_RAW_WEIGHT_HYPERDECODER",
+    "converted_eligible_module_types": [
+      "nn.Embedding",
+      "nn.Linear"
+    ],
+    "converted_float_elements": 28400,
+    "converted_fraction_of_unique_params": 0.967105,
+    "converted_unique_tensor_count": 15,
+    "dev_val_unseen_fp32_lineages_count": 6,
+    "hard_max_unique_params_by_data_ptr": 34000,
+    "independent_sgd_gauges_across_subjects": true,
+    "respects_obstructions": [
+      "OBS-013",
+      "OBS-018",
+      "OBS-021"
+    ],
+    "train_cal_lineages_count": 8,
+    "unique_params_by_data_ptr": 29366,
+    "unquantized_layernorm_and_bias_float_elements": 966,
+    "zero_author_lineage_overlap": true
+  },
+  "cohort_c2_real_hf_1m_to_10m_full_checkpoints": {
+    "explicit_exclusions_enforced": {
+      "constant_dfit_negative_control_excluded": [
+        "evalstate/food101-mobilenet-demo"
+      ],
+      "forbidden_sealed_or_skipped_sub1m_repos": [
+        "apple/mobilevit-xx-small",
+        "facebook/convnextv2-pico-1k-224",
+        "gokuls/bert_uncased_L-12_H-128_A-2_emotion",
+        "gokuls/bert_uncased_L-12_H-128_A-2_massive",
+        "google/bert_uncased_L-12_H-128_A-2",
+        "google/t5-efficient-tiny",
+        "matthieulel/convnextv2-pico-1k-224-galaxy10-decals-full-v2",
+        "roneneldan/TinyStories-8M"
+      ],
+      "quarantined_stage2_repos_excluded": [
+        "anhleHGF/tiny-electra-sst2-distilled",
+        "bsu-slim/electra-tiny"
+      ]
+    },
+    "hard_min_unique_params_by_data_ptr": 1000000,
+    "hard_unique_param_ceiling": 10000000,
+    "immutable_base_census_v1_sha256": "ffd63f5dc67ebbe277d73a3c2c60266e4abadfe498f740b9dbb311c9fe90bf30",
+    "immutable_sidecar_v1_1_sha256": "f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f",
+    "panels": {
+      "panel_c2_t1_same_task_bert_sst2_2way": {
+        "branches": [
+          {
+            "author_namespace": "lindeberg",
+            "child_repo_id": "lindeberg/tiny-bert-sst2-distilled",
+            "child_revision": "55a3d2336d7ea753795c2ac50a3097f8cf566478",
+            "dataset_key": "nyu-mll/glue::sst2",
+            "expected_child_unique_params": 4386178,
+            "expected_parent_unique_params": 4433468,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "text",
+            "notes": "Active train_cal BERT L-2_H-128_A-2 SST-2 full-checkpoint lineage.",
+            "num_labels": 2,
+            "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+            "parent_revision": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+            "partition_role": "train_cal",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "xuancoblab2023",
+            "child_repo_id": "xuancoblab2023/tiny-bert-sst2-distilled",
+            "child_revision": "2069895b5184ce108139265d91f7e2234e0a70bf",
+            "dataset_key": "nyu-mll/glue::sst2",
+            "expected_child_unique_params": 4386178,
+            "expected_parent_unique_params": 4433468,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": false,
+            "modality": "text",
+            "notes": "Unseen dev_val FP32 SST-2 target with declared polarity alignment; flagged descriptive-fidelity per Stage-2 v1.2.3 prescore.",
+            "num_labels": 2,
+            "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+            "parent_revision": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+            "partition_role": "dev_val",
+            "size_bucket": "1M_to_5M"
+          }
+        ],
+        "endpoint_kind": "SAME_TASK_AUTHOR_DISJOINT_FP32_TRANSFER",
+        "shared_label_space": "GLUE SST-2 2-way sentiment simplex"
+      },
+      "panel_c2_t2_cross_task_bert_representation_and_retrieval": {
+        "branches": [
+          {
+            "author_namespace": "marklkelly",
+            "child_repo_id": "marklkelly/bert-tiny-injection-detector",
+            "child_revision": "a599dc7ab2552bca0d097e2b4afa7cb584638da4",
+            "dataset_key": "prompt_injection_2way",
+            "expected_child_unique_params": 4386178,
+            "expected_parent_unique_params": 4433468,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "text",
+            "notes": "Parent prajjwal1/bert-tiny verified 0.0-diff exact port of google/bert_uncased_L-2_H-128_A-2.",
+            "num_labels": 2,
+            "parent_repo_id": "prajjwal1/bert-tiny",
+            "parent_revision": "6f75de8b60a9f8a2fdf7b69cbd86d9e64bcb3837",
+            "partition_role": "train_cal",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "gokulsrinivasagan",
+            "child_repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+            "child_revision": "7a6efb68deb12205f175e8bf89f83a694bdaf86d",
+            "dataset_key": "nyu-mll/glue::mnli_matched",
+            "expected_child_unique_params": 4782851,
+            "expected_parent_unique_params": 4830012,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "text",
+            "notes": "Unseen dev_val FP32 BERT L-4_H-128_A-2 MNLI 3-way cross-task representation/retrieval & local-frame target.",
+            "num_labels": 3,
+            "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+            "parent_revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+            "partition_role": "dev_val",
+            "size_bucket": "1M_to_5M"
+          }
+        ],
+        "endpoint_kind": "CROSS_TASK_REPRESENTATION_AND_RETRIEVAL",
+        "shared_label_space": "Incompatible task heads (zero private-head leakage; set-invariant simplex behavioral moments & self-contained local-frame adaptation)"
+      },
+      "panel_c2_t3_descriptive_gokuls_depth_series_L4_to_L8": {
+        "branches": [
+          {
+            "author_namespace": "gokuls",
+            "child_repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_emotion",
+            "child_revision": "9bba2955c7393f0b29fe7d4aafbc4e6edb8c39d9",
+            "dataset_key": "dair-ai/emotion",
+            "expected_child_unique_params": 4783238,
+            "expected_parent_unique_params": 4830012,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": false,
+            "modality": "text",
+            "notes": "Non-sealed L-4 H=128 Emotion 6-way descriptive depth rung (<= 5.63M).",
+            "num_labels": 6,
+            "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+            "parent_revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+            "partition_role": "descriptive_same_author_depth_series",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "gokuls",
+            "child_repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+            "child_revision": "0162e37f3d296b9b77f45995e90444b30d9db4b6",
+            "dataset_key": "massive_en_60way",
+            "expected_child_unique_params": 4790204,
+            "expected_parent_unique_params": 4830012,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": false,
+            "modality": "text",
+            "notes": "Non-sealed L-4 H=128 MASSIVE 60-way descriptive task contrast (<= 5.63M).",
+            "num_labels": 60,
+            "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+            "parent_revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+            "partition_role": "descriptive_same_author_depth_series",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "gokuls",
+            "child_repo_id": "gokuls/bert_uncased_L-6_H-128_A-2_emotion",
+            "child_revision": "4192b6d44b83344bf0966031f911f80abba21056",
+            "dataset_key": "dair-ai/emotion",
+            "expected_child_unique_params": 5179782,
+            "expected_parent_unique_params": 5226556,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": false,
+            "modality": "text",
+            "notes": "Non-sealed L-6 H=128 Emotion 6-way descriptive depth rung (<= 5.63M).",
+            "num_labels": 6,
+            "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2",
+            "parent_revision": "cc3ddb10622cdf031e6c96cf314284cd788bc24b",
+            "partition_role": "descriptive_same_author_depth_series",
+            "size_bucket": "5M_to_10M"
+          },
+          {
+            "author_namespace": "gokuls",
+            "child_repo_id": "gokuls/bert_uncased_L-8_H-128_A-2_emotion",
+            "child_revision": "175e2943f2f1662837c74e26cb045a5b59401b5a",
+            "dataset_key": "dair-ai/emotion",
+            "expected_child_unique_params": 5576326,
+            "expected_parent_unique_params": 5623100,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": false,
+            "modality": "text",
+            "notes": "Non-sealed L-8 H=128 Emotion 6-way descriptive depth rung (<= 5.63M; L-12 sealed escrow strictly untouched).",
+            "num_labels": 6,
+            "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2",
+            "parent_revision": "015be1772f53aaa32683e3bd44ab075708f25812",
+            "partition_role": "descriptive_same_author_depth_series",
+            "size_bucket": "5M_to_10M"
+          }
+        ],
+        "endpoint_kind": "DESCRIPTIVE_SAME_AUTHOR_DEPTH_SERIES_NEVER_BOOTSTRAPPED",
+        "shared_label_space": "Fixed-author H=128 depth propagation diagnostic across L in {4, 6, 8} (all <= 5.63M unique params)"
+      },
+      "panel_c2_v1_same_task_food101_101way": {
+        "branches": [
+          {
+            "author_namespace": "rajkr",
+            "child_repo_id": "rajkr/mobilenet-v2-food101",
+            "child_revision": "0dea82e70d00f786f2029d8487d845a5cfc2d64a",
+            "dataset_key": "ethz/food101",
+            "expected_child_unique_params": 2353253,
+            "expected_parent_unique_params": 3506153,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "Active non-constant train_cal Food-101 101-way full checkpoint (evalstate constant control excluded).",
+            "num_labels": 101,
+            "parent_repo_id": "google/mobilenet_v2_1.0_224",
+            "parent_revision": "75e607b00aeae1297cc89d026a118bce012f5c5a",
+            "partition_role": "train_cal",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "saeid",
+            "child_repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+            "child_revision": "59a9eac80d0095d392a768056191560f276ac631",
+            "dataset_key": "ethz/food101",
+            "expected_child_unique_params": 1971733,
+            "expected_parent_unique_params": 2317848,
+            "finetune_kind": "peft_lora_adapter",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "Unseen dev_val FP32 Food-101 101-way merged PEFT LoRA full-module strict=True reload.",
+            "num_labels": 101,
+            "parent_repo_id": "apple/mobilevit-x-small",
+            "parent_revision": "0f4f298e136829c566224228d82066548a9082de",
+            "partition_role": "dev_val",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "lakshyam",
+            "child_repo_id": "lakshyaM/convnextv2_femto_food101",
+            "child_revision": "9b3915e6e634a97b6c23270f1c2349e9424871c6",
+            "dataset_key": "ethz/food101",
+            "expected_child_unique_params": 4887125,
+            "expected_parent_unique_params": 5233240,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "Unseen dev_val FP32 Food-101 101-way ConvNeXtV2-Femto full checkpoint.",
+            "num_labels": 101,
+            "parent_repo_id": "facebook/convnextv2-femto-1k-224",
+            "parent_revision": "05179f87f208539e5e3632c5742b06cb99f5fb63",
+            "partition_role": "dev_val",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "tr13",
+            "child_repo_id": "Tr13/my_awesome_food_model",
+            "child_revision": "f5e60c68b32ae5b04b954a7e97efca59e197c25a",
+            "dataset_key": "ethz/food101",
+            "expected_child_unique_params": 5002373,
+            "expected_parent_unique_params": 5578632,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "Unseen dev_val FP32 Food-101 101-way MobileViT-Small 5M-10M full checkpoint.",
+            "num_labels": 101,
+            "parent_repo_id": "apple/mobilevit-small",
+            "parent_revision": "6c8612545dc98676d27bc518fa521d9e9af23e34",
+            "partition_role": "dev_val",
+            "size_bucket": "5M_to_10M"
+          },
+          {
+            "author_namespace": "gabrielganan",
+            "child_repo_id": "gabrielganan/efficientnet_b1-food101",
+            "child_revision": "43641fcf5d5c6749c4ce712e8bf443549052b229",
+            "dataset_key": "ethz/food101",
+            "expected_child_unique_params": 6642565,
+            "expected_parent_unique_params": 7794184,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "Unseen dev_val FP32 Food-101 101-way EfficientNet-B1 5M-10M full checkpoint.",
+            "num_labels": 101,
+            "parent_repo_id": "google/efficientnet-b1",
+            "parent_revision": "92124c4cfc1097e83e74fe6ed79e85bd0201c6a2",
+            "partition_role": "dev_val",
+            "size_bucket": "5M_to_10M"
+          }
+        ],
+        "endpoint_kind": "SAME_TASK_AUTHOR_DISJOINT_FP32_TRANSFER",
+        "shared_label_space": "Food-101 101-way classification simplex across 5 active non-constant authors"
+      },
+      "panel_c2_v2_cross_task_vision_representation_and_retrieval": {
+        "branches": [
+          {
+            "author_namespace": "fraunhoferiosb",
+            "child_repo_id": "FraunhoferIOSB/convnextv2-atto-1k-224-finetuned-gtsrb",
+            "child_revision": "50b332c2790726d880a0df483db5c7563c53e630",
+            "dataset_key": "tanganke/gtsrb",
+            "expected_child_unique_params": 3401203,
+            "expected_parent_unique_params": 3708400,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "train_cal ConvNeXtV2-Atto GTSRB 43-way cross-task full checkpoint.",
+            "num_labels": 43,
+            "parent_repo_id": "facebook/convnextv2-atto-1k-224",
+            "parent_revision": "c7eab08296c3bca2631738322afc3d05373acc8f",
+            "partition_role": "train_cal",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "neghani",
+            "child_repo_id": "neghani/plantvillage-mobilenetv2",
+            "child_revision": "d33601185b32cf05b3942661b8d84ffb86dc48ec",
+            "dataset_key": "plantvillage_38way",
+            "expected_child_unique_params": 2272550,
+            "expected_parent_unique_params": 3506153,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "train_cal MobileNetV2 PlantVillage 38-way cross-task full checkpoint.",
+            "num_labels": 38,
+            "parent_repo_id": "google/mobilenet_v2_1.0_224",
+            "parent_revision": "75e607b00aeae1297cc89d026a118bce012f5c5a",
+            "partition_role": "train_cal",
+            "size_bucket": "1M_to_5M"
+          },
+          {
+            "author_namespace": "omaralshareef",
+            "child_repo_id": "omaralshareef/beans-image-classifier",
+            "child_revision": "1772cc5e6da235a6ed02809442919904db436701",
+            "dataset_key": "AI-Lab-Makerere/beans",
+            "expected_child_unique_params": 1520931,
+            "expected_parent_unique_params": 2542856,
+            "finetune_kind": "full_weight_finetune",
+            "include_in_author_cluster_bootstrap": true,
+            "modality": "vision",
+            "notes": "Unseen dev_val FP32 MobileNetV3-Small Beans 3-way cross-task full checkpoint.",
+            "num_labels": 3,
+            "parent_repo_id": "timm/mobilenetv3_small_100.lamb_in1k",
+            "parent_revision": "76b303ec28c466e9df37f4745dfb7aef20ab87ae",
+            "partition_role": "dev_val",
+            "size_bucket": "1M_to_5M"
+          }
+        ],
+        "endpoint_kind": "CROSS_TASK_REPRESENTATION_AND_RETRIEVAL",
+        "shared_label_space": "Incompatible task heads (set-invariant simplex behavioral moments & self-contained local-frame adaptation)"
+      }
+    }
+  },
+  "crossed_3x4_grid_and_resource_contract": {
+    "charged_end_to_end_resources": [
+      "full_ckpt_quantization_wall_clock_ms",
+      "packing_and_dequantization_wall_clock_ms",
+      "end_to_end_signature_forward_wall_clock_ms",
+      "optimizer_and_meta_fit_wall_clock_ms",
+      "synchronized_training_wall_clock_ms",
+      "live_peak_working_memory_bytes",
+      "offline_serialized_subject_payload_bytes",
+      "subject_byte_compression_ratio",
+      "optimizer_state_bytes",
+      "deployed_meta_serialized_bytes"
+    ],
+    "deployed_meta_precisions": [
+      "meta_FP32",
+      "meta_BF16",
+      "meta_INT8",
+      "meta_INT4"
+    ],
+    "four_role_probe_isolation": {
+      "d_eval_dev_overlap_with_training_or_calibration": 0,
+      "p_enc_gallery_vs_p_enc_query_shared_rows": 0,
+      "p_enc_gallery_vs_p_enc_query_shared_tensors": 0,
+      "phase_a_d_eval_dev_or_p_enc_query_access": 0,
+      "roles": [
+        "P_enc_gallery",
+        "P_enc_query",
+        "P_opt",
+        "P_val",
+        "D_eval_dev"
+      ],
+      "sealed_test_looks": 0
+    },
+    "multilayer_7arm_post_edit_stability": [
+      "W_plus_Delta32_fp32_reference",
+      "W_plus_Delta16_cast_only_fp32_base_control",
+      "Q_W_unedited_quantization_drift_only",
+      "Q_W_plus_zero_idempotence_control",
+      "Q_W_plus_Delta16_fixed_scales",
+      "Q_W_plus_Delta16_probe_refit_scales",
+      "frozen_Q_W_plus_Delta16_qlora_unmerged_adapter"
+    ],
+    "non_inferiority_margins": {
+      "max_kl_diff_ucb95_nats": 0.025,
+      "max_tv_diff_ucb95": 0.015,
+      "min_retrieval_diff_lcb95": -0.05
+    },
+    "resource_verdict_contract": {
+      "NON_INFERIORITY_FAIL": "not quality_non_inferiority_passed",
+      "STORAGE_COMPRESSION_PASS_ONLY": "quality_non_inferiority_passed and subject_byte_compression_ratio >= 3.0 and not (synchronized_training_wall_clock_ms < fp32_ref_wall_ms or live_peak_working_memory_bytes < fp32_ref_live_peak_memory_bytes)",
+      "TRAINING_EFFICIENCY_CONFIRMED": "quality_non_inferiority_passed and (synchronized_training_wall_clock_ms < fp32_ref_wall_ms or live_peak_working_memory_bytes < fp32_ref_live_peak_memory_bytes)"
+    },
+    "retrieval_methods_with_fp64_dgemm_and_1_over_k_tie_credit": [
+      "known_quantizer_full_ckpt_code_match_wave7_75",
+      "probex_raw_weight_aligned_fp64_dgemm",
+      "probex_raw_weight_gauge_blinded_fp64_dgemm",
+      "dsprobe_origin_anchored_weight_chunk_fp64_dgemm",
+      "h_norm_activation_weighted_layer_chunk_fp64_dgemm",
+      "muat_end_to_end_behavioral_moment_probe_fp64_dgemm",
+      "muat_end_to_end_behavioral_gauge_blinded_fp64_dgemm"
+    ],
+    "secondary_meta_capacity_control": "0.5x_smaller_meta_capacity_paired_with_matched_0.5x_FP32_control",
+    "subject_quantization_schemes_audited": [
+      "FP32",
+      "BF16",
+      "INT8_per_channel_sym",
+      "INT8_group64_sym",
+      "INT4_group64_sym",
+      "NF4_group64",
+      "INT2_group64"
+    ],
+    "training_subject_precision_arms": [
+      {
+        "arm_id": "train_FP32_full_subjects",
+        "fp32_subject_forwards_during_training": "100pct_native_fp32",
+        "runtime_hook_forbids_fp32": false,
+        "subject_scheme": "FP32"
+      },
+      {
+        "arm_id": "train_INT8_full_subjects_only",
+        "fp32_subject_forwards_during_training": 0,
+        "runtime_hook_forbids_fp32": true,
+        "subject_scheme": "INT8_per_channel_sym"
+      },
+      {
+        "arm_id": "train_INT4_full_subjects_only",
+        "fp32_subject_forwards_during_training": 0,
+        "runtime_hook_forbids_fp32": true,
+        "subject_scheme": "INT4_group64_sym"
+      }
+    ]
+  },
+  "deterministic_seed": 20261218,
+  "lane_id": "Lane_C_True_Full_Checkpoint_Quantized_Subject_Transfer",
+  "preserved_v1_artifacts": {
+    "cpu_falsifier_receipt_v1_sha256": "f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2",
+    "manifest_v1_sha256": "d63646518683990622aca4d5d843f448e3a7d51ff40afa3b558b889781fe1284",
+    "neon_audit_app_id": "ap-t42Op8eTAux0oebE7T4WMl"
+  },
+  "schema_version": "muat_lane_c_full_ckpt_quant_transfer_manifest_v1_1",
+  "v1_1_remediation_contracts": {
+    "defect_1_fp64_dgemm_cosine_before_tol_1e_12": true,
+    "defect_2_live_peak_working_memory_vs_offline_payload_separated": true,
+    "defect_3_fp16_min_safe_scale_floor": 0.0001,
+    "defect_4_set_invariant_observable_conditioned_behavioral_signature": true,
+    "defect_5_tamper_evident_fitted_packet_sha256_and_ast_bounded_l4_worker": true
+  }
+}
