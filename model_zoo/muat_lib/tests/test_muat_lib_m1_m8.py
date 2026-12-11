@@ -382,12 +382,21 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
         classify_project_modal_app("ap-OSEvZTVznqmXxlOF4DSjOE", "review") == "lean_waves"
     )
     assert (
-        classify_project_modal_app("ap-ITe4TfScU43sfXaR1FeM0k", "review")
-        == "lean_waves"
+        classify_project_modal_app("ap-ITe4TfScU43sfXaR1FeM0k", "review") == "lean_waves"
     )
     assert (
-        classify_project_modal_app("ap-d1WjwgPhgIlV1uL4RCkUcc", "review")
-        == "lean_waves"
+        classify_project_modal_app("ap-d1WjwgPhgIlV1uL4RCkUcc", "review") == "lean_waves"
+    )
+    assert (
+        classify_project_modal_app("ap-1GwKCk0nRwpjUvQqkcANih", "review") == "lean_waves"
+    )
+    assert (
+        classify_project_modal_app("ap-vrZBfgnBuuKu0ev1ztANnA", "review")
+        == "ablation_lane"
+    )
+    assert (
+        classify_project_modal_app("ap-xiqhB56nyesDgJA07pPZ2W", "review")
+        == "ablation_lane"
     )
     assert (
         classify_project_modal_app("ap-1M9m60A2pVHjo1KT1rmRki", "custom") == "docs_infra"

@@ -19,6 +19,7 @@ __all__ = [
     "m6_multi_edit_composition",
     "m7_cross_tree_bridge",
     "m8_scaling_metrology",
+    "prior_art_comparability",
     "s1r_v1_2_margin_qc",
 ]
 

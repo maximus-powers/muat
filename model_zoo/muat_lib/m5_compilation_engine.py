@@ -30,12 +30,13 @@ def solve_dual_gram_ridge_head(
     base_feature_ridge: float = 0.35,
     bias_ridge: float = 0.35,
     width_clone_factor: float = 1.0,
+    sample_weights: torch.Tensor | None = None,
 ) -> HeadEditSolution:
-    """Solve min ||H dW^T + 1 db^T - dY||_F^2 + (k*lambda_0)||dW||_F^2 + lambda_b||db||_2^2.
+    """Solve weighted/unweighted dual-Gram ridge head compilation in FP64.
 
-    Uses the m x m FP64 dual kernel (1/(k*lambda_0) H H^T + 1/lambda_b 1 1^T + I_m),
-    agreeing with primal ridge to ~1e-13 while keeping bias penalty fixed under
-    k-fold feature cloning.
+    Minimizes ``sum_i w_i ||h_i dW^T + db^T - dy_i||_2^2 + (k*lambda_0)||dW||_F^2
+    + lambda_b||db||_2^2`` via the m x m FP64 dual kernel, agreeing with primal
+    ridge to ~1e-13 while keeping bias penalty fixed under k-fold feature cloning.
     """
     orig_dtype = h_features.dtype
     h64 = h_features.to(torch.float64)
@@ -46,14 +47,29 @@ def solve_dual_gram_ridge_head(
     if lam_f <= 0.0 or lam_b <= 0.0:
         raise ValueError("Feature and bias ridge penalties must be strictly positive.")
 
-    gram_m = (h64 @ h64.transpose(0, 1)) / lam_f
-    gram_m = gram_m + (1.0 / lam_b)
-    eye_m = torch.eye(n_prompts, dtype=torch.float64, device=h64.device)
-    alpha = torch.linalg.solve(gram_m + eye_m, y64)
+    if sample_weights is None:
+        gram_m = (h64 @ h64.transpose(0, 1)) / lam_f
+        gram_m = gram_m + (1.0 / lam_b)
+        eye_m = torch.eye(n_prompts, dtype=torch.float64, device=h64.device)
+        alpha = torch.linalg.solve(gram_m + eye_m, y64)
+        dw = (alpha.transpose(0, 1) @ h64) / lam_f
+        db = alpha.sum(dim=0) / lam_b
+    else:
+        w64 = sample_weights.to(device=h64.device, dtype=torch.float64).reshape(
+            n_prompts
+        )
+        if torch.any(w64 <= 0.0):
+            raise ValueError("sample_weights must be strictly positive.")
+        s64 = torch.sqrt(w64)
+        h_tilde = h64 * s64.unsqueeze(1)
+        y_tilde = y64 * s64.unsqueeze(1)
+        gram_m = (h_tilde @ h_tilde.transpose(0, 1)) / lam_f
+        gram_m = gram_m + torch.outer(s64, s64) / lam_b
+        eye_m = torch.eye(n_prompts, dtype=torch.float64, device=h64.device)
+        alpha_tilde = torch.linalg.solve(gram_m + eye_m, y_tilde)
+        dw = (alpha_tilde.transpose(0, 1) @ h_tilde) / lam_f
+        db = (alpha_tilde.transpose(0, 1) @ s64) / lam_b
 
-    # dW: (C_out, d_hid), db: (C_out,)
-    dw = (alpha.transpose(0, 1) @ h64) / lam_f
-    db = alpha.sum(dim=0) / lam_b
     return HeadEditSolution(
         delta_weight=dw.to(orig_dtype),
         delta_bias=db.to(orig_dtype),
@@ -69,6 +85,7 @@ def solve_primal_ridge_head(
     base_feature_ridge: float = 0.35,
     bias_ridge: float = 0.35,
     width_clone_factor: float = 1.0,
+    sample_weights: torch.Tensor | None = None,
 ) -> HeadEditSolution:
     """Reference O(d^3) primal ridge solver for numerical primal-dual parity checks."""
     orig_dtype = h_features.dtype
@@ -80,6 +97,15 @@ def solve_primal_ridge_head(
 
     ones = torch.ones((n_prompts, 1), dtype=torch.float64, device=h64.device)
     design = torch.cat([h64, ones], dim=1)
+    if sample_weights is not None:
+        w64 = sample_weights.to(device=h64.device, dtype=torch.float64).reshape(
+            n_prompts
+        )
+        if torch.any(w64 <= 0.0):
+            raise ValueError("sample_weights must be strictly positive.")
+        s_col = torch.sqrt(w64).unsqueeze(1)
+        design = design * s_col
+        y64 = y64 * s_col
     reg_diag = torch.cat(
         [
             torch.full((d_hid,), lam_f, dtype=torch.float64, device=h64.device),

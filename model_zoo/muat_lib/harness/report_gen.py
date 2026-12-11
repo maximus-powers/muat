@@ -20,6 +20,7 @@ class JsonBoundColumn:
     dotted_path: str
     fmt: str = "{}"
     scale: float = 1.0
+    none_str: str = "null"
 
 
 def resolve_dotted_path(record: dict[str, Any], dotted_path: str) -> Any:
@@ -41,7 +42,7 @@ def format_bound_cell(record: dict[str, Any], col: JsonBoundColumn) -> str:
     """Format one JSON-bound value deterministically."""
     raw = resolve_dotted_path(record, col.dotted_path)
     if raw is None:
-        return "null"
+        return col.none_str
     if isinstance(raw, bool):
         return "PASS" if raw else "FAIL"
     if isinstance(raw, (int, float)) and col.scale != 1.0:

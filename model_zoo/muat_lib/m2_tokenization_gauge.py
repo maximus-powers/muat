@@ -25,6 +25,23 @@ class WeightTokenBatch:
     orig_shape: tuple[int, int]
 
 
+def _factor_2d_block_shape(chunk_size: int) -> tuple[int, int]:
+    """Factor ``chunk_size`` into near-square ``(side_r, side_c)`` with ``side_r > 1``."""
+    if chunk_size < 4:
+        raise ValueError("block_2d requires factorable chunk_size >= 4.")
+    root = int(chunk_size**0.5)
+    side_r = 1
+    for cand in range(root, 1, -1):
+        if chunk_size % cand == 0:
+            side_r = cand
+            break
+    if side_r <= 1:
+        raise ValueError(
+            f"block_2d requires composite 2D chunk_size, got prime {chunk_size}."
+        )
+    return side_r, chunk_size // side_r
+
+
 def tokenize_weight_matrix(
     weight: torch.Tensor,
     chunk_size: int = 32,
@@ -56,25 +73,23 @@ def tokenize_weight_matrix(
         tokens = padded.reshape(-1, chunk_size)
         mask = mask_2d.reshape(-1, chunk_size)
     elif layout == "block_2d":
-        side = max(1, round(chunk_size**0.5))
-        if side * side != chunk_size:
-            raise ValueError("block_2d requires chunk_size to be a perfect square.")
-        pad_r = (side - (d_out % side)) % side
-        pad_c = (side - (d_in % side)) % side
+        side_r, side_c = _factor_2d_block_shape(chunk_size)
+        pad_r = (side_r - (d_out % side_r)) % side_r
+        pad_c = (side_c - (d_in % side_c)) % side_c
         padded = torch.nn.functional.pad(weight, (0, pad_c, 0, pad_r))
         mask_2d = torch.nn.functional.pad(
             torch.ones_like(weight, dtype=torch.bool),
             (0, pad_c, 0, pad_r),
             value=False,
         )
-        nr, nc = padded.shape[0] // side, padded.shape[1] // side
+        nr, nc = padded.shape[0] // side_r, padded.shape[1] // side_c
         tokens = (
-            padded.reshape(nr, side, nc, side)
+            padded.reshape(nr, side_r, nc, side_c)
             .permute(0, 2, 1, 3)
             .reshape(nr * nc, chunk_size)
         )
         mask = (
-            mask_2d.reshape(nr, side, nc, side)
+            mask_2d.reshape(nr, side_r, nc, side_c)
             .permute(0, 2, 1, 3)
             .reshape(nr * nc, chunk_size)
         )
@@ -86,7 +101,14 @@ def tokenize_weight_matrix(
     elif layout == "balanced_svd":
         b_bal, a_bal, _ = canonical_balanced_lora_factors(weight, rank=min(d_out, d_in))
         stacked = torch.cat([b_bal.transpose(0, 1), a_bal], dim=1)
-        return tokenize_weight_matrix(stacked, chunk_size=chunk_size, layout="row")
+        sub = tokenize_weight_matrix(stacked, chunk_size=chunk_size, layout="row")
+        return WeightTokenBatch(
+            layout="balanced_svd",
+            tokens=sub.tokens,
+            valid_mask=sub.valid_mask,
+            chunk_size=chunk_size,
+            orig_shape=(d_out, d_in),
+        )
     else:
         raise ValueError(f"Unsupported layout: {layout}")
 
@@ -102,24 +124,55 @@ def tokenize_weight_matrix(
 def h_norm_covariance_loss_decomposition(
     delta_w_chunks: list[torch.Tensor],
     act_chunks: list[torch.Tensor],
+    *,
+    full_delta_w: torch.Tensor | None = None,
+    full_act: torch.Tensor | None = None,
 ) -> dict[str, torch.Tensor]:
     """Decompose functional activation error Tr(dW Sigma_H dW^T) across weight chunks.
 
-    Returns exact full error, chunk-diagonal error, and cross-chunk covariance term
-    verifying L_full == L_diag + L_cross.
+    Computes the unchunked full activation error ``||H dW^T||_F^2``, the chunk-diagonal
+    sum ``sum_i ||H_i dW_i^T||_F^2``, and the signed off-diagonal cross-covariance
+    ``2 * sum_{i < j} <H_i dW_i^T, H_j dW_j^T>`` independently (never as ``full - diag``).
     """
     if len(delta_w_chunks) != len(act_chunks) or not delta_w_chunks:
         raise ValueError("delta_w_chunks and act_chunks must be non-empty equal lists.")
-    chunk_outputs = [act @ dw.transpose(0, 1) for dw, act in zip(delta_w_chunks, act_chunks)]
-    summed = sum(chunk_outputs)
-    full_loss = (summed * summed).sum()
-    diag_loss = sum((out * out).sum() for out in chunk_outputs)
-    cross_loss = full_loss - diag_loss
-    raw_frob = sum((dw * dw).sum() for dw in delta_w_chunks)
+    dw_full = (
+        full_delta_w
+        if full_delta_w is not None
+        else torch.cat(delta_w_chunks, dim=1)
+    )
+    act_full = (
+        full_act
+        if full_act is not None
+        else torch.cat(act_chunks, dim=1)
+    )
+    unchunked_out = act_full @ dw_full.transpose(0, 1)
+    full_loss = (unchunked_out * unchunked_out).sum()
+
+    chunk_outputs = [
+        act @ dw.transpose(0, 1)
+        for dw, act in zip(delta_w_chunks, act_chunks, strict=True)
+    ]
+    z0 = torch.zeros((), dtype=full_loss.dtype, device=full_loss.device)
+    diag_loss = sum(((out * out).sum() for out in chunk_outputs), start=z0)
+
+    signed_cross = torch.zeros((), dtype=full_loss.dtype, device=full_loss.device)
+    n_chunks = len(chunk_outputs)
+    for i in range(n_chunks):
+        out_i = chunk_outputs[i]
+        for j in range(i + 1, n_chunks):
+            signed_cross = signed_cross + 2.0 * (out_i * chunk_outputs[j]).sum()
+
+    abs_res = (full_loss - (diag_loss + signed_cross)).abs()
+    rel_res = abs_res / torch.clamp_min(full_loss, 1.0)
+    raw_frob = sum(((dw * dw).sum() for dw in delta_w_chunks), start=z0)
     return {
         "full_h_norm_sq": full_loss,
         "chunk_diag_sq": diag_loss,
-        "cross_chunk_covariance": cross_loss,
+        "cross_chunk_covariance": signed_cross,
+        "signed_cross_chunk_covariance": signed_cross,
+        "abs_decomposition_residual": abs_res,
+        "rel_decomposition_residual": rel_res,
         "raw_frobenius_sq": raw_frob,
     }
 
