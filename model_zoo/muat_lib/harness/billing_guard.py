@@ -86,6 +86,7 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-KriCgdOjM8uJ9ZitjBRzTE": "neon_independent_verifiers",
     "ap-6BHep5GWvR4hQ2wf8FL9XF": "neon_independent_verifiers",
     "ap-t42Op8eTAux0oebE7T4WMl": "neon_independent_verifiers",
+    "ap-18KLF3nmiUKWHRuhmckGx6": "neon_independent_verifiers",
     # Lane B Multi-Scale B=1..10 Complexity Sweep apps (booked once per ID)
     "ap-71Iaur902O9FQFXvg9DZHD": "lane_b_b10_multiscale",
     "ap-gsAYeRy4oOaoS5jIloLA4v": "lane_b_b10_multiscale",

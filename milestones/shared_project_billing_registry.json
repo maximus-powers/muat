@@ -2877,6 +2877,24 @@
       "worker_elapsed_secs": [
         70.689
       ]
+    },
+    {
+      "app_id": "ap-18KLF3nmiUKWHRuhmckGx6",
+      "completed_unix": 1796972290.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_a_results_audit_1796972140000_164",
+      "metered_upper_usd": 0.018491,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.036667,
+      "stage": "neon_lane_a_v1_2_4_receipt_and_report_adversarial_audit",
+      "started_unix": 1796972140.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 300,
+      "worker_elapsed_secs": [
+        136.417
+      ]
     }
   ],
   "global_project_cap_usd": 50.0,
