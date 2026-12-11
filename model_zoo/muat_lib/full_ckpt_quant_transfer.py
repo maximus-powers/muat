@@ -1,4 +1,4 @@
-"""Lane C (`v1.2`): True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
+"""Lane C (`v1.3`): True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
 
 Implements full-module (`Embeddings + Trunk Attention/Conv/FFN + Head`) quantization
 with tied-storage (`data_ptr()`) preservation, `FP16_MIN_SAFE_SCALE = 1e-4` zero-scale
@@ -75,9 +75,12 @@ __all__ = [
     "LANE_C_STUDY_ID",
     "LANE_C_STUDY_SUBCAP_USD",
     "PRESERVED_CPU_RECEIPT_V1_1_SHA256",
+    "PRESERVED_CPU_RECEIPT_V1_2_SHA256",
     "PRESERVED_CPU_RECEIPT_V1_SHA256",
     "PRESERVED_MANIFEST_V1_1_SHA256",
+    "PRESERVED_MANIFEST_V1_2_SHA256",
     "PRESERVED_MANIFEST_V1_SHA256",
+    "PROTOCOL_VERSION",
     "SUPPORTED_QUANT_SCHEMES",
     "BehavioralSurfaceMetaNet",
     "ControlledFullCkptTransformer",
@@ -126,6 +129,8 @@ DETERMINISTIC_LANE_C_SEED = 20261218
 # > torch.finfo(torch.float16).smallest_normal (6.103515625e-5) to prevent FP16 0.0 underflow
 FP16_MIN_SAFE_SCALE = 1e-4
 
+PROTOCOL_VERSION = "v1.3"
+
 PRESERVED_MANIFEST_V1_SHA256 = (
     "d63646518683990622aca4d5d843f448e3a7d51ff40afa3b558b889781fe1284"
 )
@@ -137,6 +142,12 @@ PRESERVED_MANIFEST_V1_1_SHA256 = (
 )
 PRESERVED_CPU_RECEIPT_V1_1_SHA256 = (
     "3cef2a5d718a7901723e338413aa889b19a7b8ef7e2cbe80209a3ce33e262c65"
+)
+PRESERVED_MANIFEST_V1_2_SHA256 = (
+    "cf04418eed9a2673cbf1f56219bd6d882cbea855715048a41c1c9c47e4331ed3"
+)
+PRESERVED_CPU_RECEIPT_V1_2_SHA256 = (
+    "f3ba55dc54e42978891bf8e2d41bf33d18eda082a993027da602bd2ac0c15d58"
 )
 
 LANE_C_STUDY_ID = "lane_c_full_quant_transfer"
@@ -281,12 +292,15 @@ def classify_lane_c_resource_efficiency_verdict(
     live_peak_working_memory_bytes: int,
     fp32_ref_live_peak_memory_bytes: int,
     subject_byte_compression_ratio: float,
+    is_quantized_subject_training: bool = True,
 ) -> str:
-    """Classify `v1.1` resource efficiency verdict (`Defect #2` honest 3-branch rule)."""
+    """Classify `v1.3` resource efficiency verdict (`Defect #2` + `v1.3` quantized-subject gate)."""
     if is_fp32_reference:
         return "FP32_FULL_CKPT_REFERENCE"
     if not quality_non_inferiority_passed:
         return "NON_INFERIORITY_FAIL"
+    if not is_quantized_subject_training:
+        return "QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN"
     if (
         synchronized_training_wall_clock_ms < fp32_ref_wall_ms
         or live_peak_working_memory_bytes < fp32_ref_live_peak_memory_bytes
@@ -2290,6 +2304,9 @@ def fit_crossed_3x4_phase_a_packet(
                 )
 
             meta_net_cpu = copy.deepcopy(meta_net).to("cpu")
+            train_meta_live_bytes = _unique_storage_bytes_of_tensors(
+                _collect_live_module_tensors([meta_net_cpu])
+            )
             # Compile Phase-A anchor multi-layer delta strictly on (p_opt, p_val) if C1 Transformer
             phase_a_anchor_deltas: dict[str, torch.Tensor] = {}
             if isinstance(train_subjects[0]["model_fp32"], ControlledFullCkptTransformer) and isinstance(
@@ -2309,16 +2326,28 @@ def fit_crossed_3x4_phase_a_packet(
                 )
 
             for meta_tag, meta_scheme in meta_precisions:
-                _sync_if_cuda(dev)
-                t_deq0 = time.perf_counter()
-                q_meta, meta_aud = quantize_full_module_with_audit(
-                    meta_net_cpu,
-                    meta_scheme,
-                    forward_dtype="FP32" if meta_scheme == "FP32" else "BF16",
-                    work_device="cpu",
-                    target_device="cpu",
-                )
-                meta_pack_deq_ms = (time.perf_counter() - t_deq0) * 1000.0
+                if meta_scheme == "FP32":
+                    q_meta, meta_aud = quantize_full_module_with_audit(
+                        meta_net_cpu,
+                        meta_scheme,
+                        forward_dtype="FP32",
+                        work_device="cpu",
+                        target_device="cpu",
+                    )
+                    meta_pack_deq_ms = 0.0
+                else:
+                    _sync_if_cuda(dev)
+                    t_deq0 = time.perf_counter()
+                    q_meta, meta_aud = quantize_full_module_with_audit(
+                        meta_net_cpu,
+                        meta_scheme,
+                        forward_dtype="BF16",
+                        work_device="cpu",
+                        target_device="cpu",
+                    )
+                    meta_pack_deq_ms = max(
+                        0.0, (time.perf_counter() - t_deq0) * 1000.0
+                    )
                 total_wall_ms = (
                     quant_and_pack_ms + meta_pack_deq_ms + sig_fwd_ms + meta_fit_ms
                 )
@@ -2330,13 +2359,16 @@ def fit_crossed_3x4_phase_a_packet(
                 q_meta_live_bytes = int(meta_aud["live_resident_module_bytes"])
                 if dev.type == "cuda":
                     live_peak_bytes = int(
-                        max(arm_cuda_peak, arm_live_resident_subj + q_meta_live_bytes)
+                        max(
+                            arm_cuda_peak,
+                            arm_live_resident_subj + train_meta_live_bytes,
+                        )
                     )
                 else:
                     live_peak_bytes = int(
                         max(
                             cpu_tensor_peak + py_heap_peak,
-                            arm_live_resident_subj + q_meta_live_bytes,
+                            arm_live_resident_subj + train_meta_live_bytes,
                         )
                     )
 
@@ -2352,6 +2384,7 @@ def fit_crossed_3x4_phase_a_packet(
                             "converted_tensor_count"
                         ],
                         "cuda_max_memory_allocated_bytes": arm_cuda_peak,
+                        "deployed_meta_live_resident_bytes": q_meta_live_bytes,
                         "deployed_meta_module": q_meta,
                         "deployed_meta_precision": meta_tag,
                         "deployed_meta_serialized_bytes": int(
@@ -2959,6 +2992,9 @@ def evaluate_crossed_3x4_phase_b_packet(
                 live_peak_working_memory_bytes=live_mem_b,
                 fp32_ref_live_peak_memory_bytes=ref_live_peak_mem,
                 subject_byte_compression_ratio=subj_byte_ratio,
+                is_quantized_subject_training=(
+                    cell["train_subject_arm"] != "train_FP32_full_subjects"
+                ),
             )
 
             cells_out.append(
@@ -2974,6 +3010,9 @@ def evaluate_crossed_3x4_phase_b_packet(
                     "cuda_max_memory_allocated_bytes": cell[
                         "cuda_max_memory_allocated_bytes"
                     ],
+                    "deployed_meta_live_resident_bytes": int(
+                        cell["deployed_meta_live_resident_bytes"]
+                    ),
                     "deployed_meta_precision": cell["deployed_meta_precision"],
                     "deployed_meta_serialized_bytes": cell[
                         "deployed_meta_serialized_bytes"
@@ -5461,14 +5500,17 @@ def render_and_verify_lane_c_full_quant_report(
 
     manifest_sha = str(
         results_doc.get(
-            "manifest_v1_2_sha256", results_doc.get("manifest_v1_1_sha256", "")
+            "manifest_v1_3_sha256",
+            results_doc.get(
+                "manifest_v1_2_sha256", results_doc.get("manifest_v1_1_sha256", "")
+            ),
         )
     )
     md_lines = [
-        "# Lane C (`v1.2`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
+        f"# Lane C (`{PROTOCOL_VERSION}`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
         "",
         f"- **Modal App ID:** `{results_doc.get('modal_app_id', 'LOCAL_TEST')}`",
-        f"- **Manifest (`v1.2`) SHA-256:** `{manifest_sha}`",
+        f"- **Manifest (`{PROTOCOL_VERSION}`) SHA-256:** `{manifest_sha}`",
         f"- **Cohort C1 Fitted Packet SHA-256:** `{c1['crossed_3x4_and_0p5x_grid']['fitted_packet_sha256']}`",
         f"- **Sealed Test Looks Executed:** `{results_doc.get('sealed_test_looks_executed', 0)}`",
         "",
@@ -5501,14 +5543,23 @@ def aggregate_and_render_lane_c_full_quant_report(
     text_and_c1_out: Mapping[str, Any],
     *,
     modal_app_id: str,
+    manifest_v1_3_sha256: str | None = None,
+    cpu_receipt_v1_3_sha256: str | None = None,
     manifest_v1_2_sha256: str | None = None,
     cpu_receipt_v1_2_sha256: str | None = None,
     manifest_v1_1_sha256: str | None = None,
     cpu_receipt_v1_1_sha256: str | None = None,
 ) -> tuple[dict[str, Any], str, str]:
     """Combine `vision` + `text_and_c1` L4 worker outputs and render verified JSON + Markdown."""
-    eff_manifest_sha = manifest_v1_2_sha256 or manifest_v1_1_sha256 or ""
-    eff_receipt_sha = cpu_receipt_v1_2_sha256 or cpu_receipt_v1_1_sha256 or ""
+    eff_manifest_sha = (
+        manifest_v1_3_sha256 or manifest_v1_2_sha256 or manifest_v1_1_sha256 or ""
+    )
+    eff_receipt_sha = (
+        cpu_receipt_v1_3_sha256
+        or cpu_receipt_v1_2_sha256
+        or cpu_receipt_v1_1_sha256
+        or ""
+    )
     merged_panels = {
         **dict(vision_out.get("cohort_c2_panels", {})),
         **dict(text_and_c1_out.get("cohort_c2_panels", {})),
@@ -5516,14 +5567,17 @@ def aggregate_and_render_lane_c_full_quant_report(
     results_doc: dict[str, Any] = {
         "cohort_c1": text_and_c1_out["cohort_c1"],
         "cohort_c2_panels": merged_panels,
-        "cpu_falsifier_receipt_v1_2_sha256": eff_receipt_sha,
-        "manifest_v1_2_sha256": eff_manifest_sha,
+        "cpu_falsifier_receipt_v1_3_sha256": eff_receipt_sha,
+        "manifest_v1_3_sha256": eff_manifest_sha,
         "modal_app_id": modal_app_id,
         "preserved_cpu_receipt_v1_1_sha256": PRESERVED_CPU_RECEIPT_V1_1_SHA256,
+        "preserved_cpu_receipt_v1_2_sha256": PRESERVED_CPU_RECEIPT_V1_2_SHA256,
         "preserved_cpu_receipt_v1_sha256": PRESERVED_CPU_RECEIPT_V1_SHA256,
         "preserved_manifest_v1_1_sha256": PRESERVED_MANIFEST_V1_1_SHA256,
+        "preserved_manifest_v1_2_sha256": PRESERVED_MANIFEST_V1_2_SHA256,
         "preserved_manifest_v1_sha256": PRESERVED_MANIFEST_V1_SHA256,
-        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_2",
+        "protocol_version": PROTOCOL_VERSION,
+        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_3",
         "sealed_test_looks_executed": 0,
         "sub_1m_repos_executed": 0,
         "worker_elapsed_secs": [

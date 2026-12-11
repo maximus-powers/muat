@@ -1,8 +1,11 @@
-# Prospective Preregistration & Wave-8 Candidate Specification (`v1.2`): Lane C — True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training Efficiency $\to$ Unseen Author-Disjoint `FP32` Transfer
+# Prospective Preregistration & Wave-8 Candidate Specification (`v1.3`): Lane C — True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training Efficiency $\to$ Unseen Author-Disjoint `FP32` Transfer
 
-- **Lane & Version:** **Lane C · `v1.2` (`CPU Preflight & <1s Multi-Layer Falsifiers Only` · `0` GPU Runs Dispatched · Bounded `2 x L4` Worker Mode Gated on Fresh-Context `gemini-4-neon` Audit via `--confirm-neon-lane-c-spec-v1-2-approved`)**
-- **Active Frozen Lane-C Manifest (`v1.2`):** [full_ckpt_quant_transfer_manifest_v1_2.json](full_ckpt_quant_transfer_manifest_v1_2.json) · **SHA-256:** `cf04418eed9a2673cbf1f56219bd6d882cbea855715048a41c1c9c47e4331ed3`
-- **Active CPU Falsifier & `strict=True` Preflight Receipt (`v1.2`):** [full_ckpt_quant_cpu_falsifier_receipt_v1_2.json](full_ckpt_quant_cpu_falsifier_receipt_v1_2.json)
+- **Lane & Version:** **Lane C · `v1.3` (`CPU Preflight & <1s Multi-Layer Falsifiers Only` · `0` GPU Runs Dispatched · Bounded `2 x L4` Worker Mode Gated on Fresh-Context `gemini-4-neon` Audit via `--confirm-neon-lane-c-spec-v1-3-approved`)**
+- **Active Frozen Lane-C Manifest (`v1.3`):** [full_ckpt_quant_transfer_manifest_v1_3.json](full_ckpt_quant_transfer_manifest_v1_3.json) · **SHA-256:** `cbd8b7adbabdcafd3de755ebb3f4be85046ba7fd51c1c0ef57dc1c31bae46229`
+- **Active CPU Falsifier & `strict=True` Preflight Receipt (`v1.3`):** [full_ckpt_quant_cpu_falsifier_receipt_v1_3.json](full_ckpt_quant_cpu_falsifier_receipt_v1_3.json)
+- **Preserved Superseded `v1.2` Artifacts (Read-Only, Verified Byte-for-Byte Untouched After Neon Audit `ap-G7DjvuAUq3GQmuwpCzk4ZT`):**
+  - Frozen Lane-C Manifest (`v1.2`): [full_ckpt_quant_transfer_manifest_v1_2.json](full_ckpt_quant_transfer_manifest_v1_2.json) · **SHA-256:** `cf04418eed9a2673cbf1f56219bd6d882cbea855715048a41c1c9c47e4331ed3`
+  - CPU Falsifier Receipt (`v1.2`): [full_ckpt_quant_cpu_falsifier_receipt_v1_2.json](full_ckpt_quant_cpu_falsifier_receipt_v1_2.json) · **SHA-256:** `f3ba55dc54e42978891bf8e2d41bf33d18eda082a993027da602bd2ac0c15d58`
 - **Preserved Superseded `v1.1` Artifacts (Read-Only, Verified Byte-for-Byte Untouched After Neon Audit `ap-RmBT5RpKVfZZal8oG8ZmZT`):**
   - Frozen Lane-C Manifest (`v1.1`): [full_ckpt_quant_transfer_manifest_v1_1.json](full_ckpt_quant_transfer_manifest_v1_1.json) · **SHA-256:** `e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b`
   - CPU Falsifier Receipt (`v1.1`): [full_ckpt_quant_cpu_falsifier_receipt_v1_1.json](full_ckpt_quant_cpu_falsifier_receipt_v1_1.json) · **SHA-256:** `3cef2a5d718a7901723e338413aa889b19a7b8ef7e2cbe80209a3ce33e262c65`
@@ -14,8 +17,8 @@
   - CPU Eligibility Sidecar (`v1.1`): [real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json](real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json) · **SHA-256:** `f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f`
 - **Billing & Escrow Guardrails:**
   - **Study Ledger Key:** `lane_c_full_quant_transfer` (**`$2.50` total sub-cap** inside the **`$50.00` all-time project cap**; Carbon's main thread is sole writer of `milestones/shared_project_billing_registry.json`).
-  - **Pre-GPU CPU Falsifier First:** This `v1.2` surgical remediation wave executes strictly `--mode cpu-preflight` on Modal CPU (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case reservation `< $0.10`, **`0` GPU dispatches**, **`0` Modal Volume mounts**, **`0` `D_eval_dev` dataset queries on Real-HF**, and **`0` `sealed_test` looks**).
-  - **AST-Verified Bounded L4 GPU Reservation (Held Behind `--confirm-neon-lane-c-spec-v1-2-approved`, Default `False`):** `2` parallel L4 GPU workers (`["vision", "text_and_c1"]`) with decorated `timeout=1500` (`+30.0s` container overhead each) at `$1.15/hr` = **`$0.977500 <= $1.15`**, keeping cumulative worst-case study obligation (`$0.139306` `v1` CPU + `$0.280112` `v1.1` CPU + `$0.050000` `v1.2` CPU preflight + `$0.977500` `2 x L4` = **`$1.446918 <= $2.50`**) strictly inside Lane C's `$2.50` sub-cap (`>$1.05` headroom).
+  - **Pre-GPU CPU Falsifier First:** This `v1.3` surgical metrology remediation wave executes strictly `--mode cpu-preflight` on Modal CPU (`cpu=4.0`, `timeout=600`, `$0.40/hr`, `$0.070000` worst-case reservation `< $0.10`, **`0` GPU dispatches**, **`0` Modal Volume mounts**, **`0` `D_eval_dev` dataset queries on Real-HF**, and **`0` `sealed_test` looks**).
+  - **AST-Verified Bounded L4 GPU Reservation (Held Behind `--confirm-neon-lane-c-spec-v1-3-approved`, Default `False`):** `2` parallel L4 GPU workers (`["vision", "text_and_c1"]`) with decorated `timeout=1500` (`+30.0s` container overhead each) at `$1.15/hr` = **`$0.977500 <= $1.15`**, keeping cumulative worst-case study obligation (`$0.518946` prior `v1`+`v1.1`+`v1.2` CPU + `$0.070000` `v1.3` CPU preflight + `$0.977500` `2 x L4` = **`$1.566446 <= $2.50`**) strictly inside Lane C's `$2.50` sub-cap (`>$0.93` headroom).
 
 ---
 
@@ -172,3 +175,19 @@ Independent fresh-context `gemini-4-neon` audit `ap-RmBT5RpKVfZZal8oG8ZmZT` dry-
    - Uses `_set_dotted_module(cloned, head_name, fresh_h)` inside `_apply_generic_multilayer_deltas` (eliminating dangling `30,522`-element `cls.predictions.bias` parameters on BERT `L-2`/`L-4`, verified live in `cpu-preflight`).
    - Computes CPU `live_peak_working_memory_bytes = max(cpu_tensor_peak + py_heap_peak, arm_live_resident_subj + q_meta_live_bytes)` (matching the CUDA high-water mark branch) so `train_FP32_full_subjects + meta_BF16/INT8/INT4` cannot artificially undercut `train_FP32_full_subjects + meta_FP32`'s training peak on CPU.
    - Gates `--mode run-approved-full-quant-transfer` behind `--confirm-neon-lane-c-spec-v1-2-approved` (default `False`).
+
+---
+
+## 7. `v1.3` Surgical Wall-Clock & Working-Memory Metrology Amendment (`gemini-4-neon` Audit `ap-G7DjvuAUq3GQmuwpCzk4ZT`)
+
+Independent fresh-context `gemini-4-neon` audit `ap-G7DjvuAUq3GQmuwpCzk4ZT` verified `v1.2` @ `876b3c64d2e07287591cb8ca993b17f63da6d982` on Modal CPU across all architectural hooks/proxies, `work_device` threading, 3-seed (`20261218`, `20269991`, `20267777`) full-Gram `n=64` retrieval (`0.833333–1.000000`) & 5-clone ties (`0.200000`, `0.0` err), BERT bias-aliasing, 7-Real-HF-arch dry-runs, `16/16` pytest, and Ruff, isolating one remaining `train_FP32_full_subjects` metrology defect. Version `v1.3` preserves **all** `v1.0`, `v1.1`, and `v1.2` JSON artifacts byte-for-byte untouched and resolves this defect cleanly before any GPU dispatch:
+
+1. **Zero Post-Hoc Packing/Dequantization Timer on Unquantized `meta_FP32` Reference:**
+   - In `fit_crossed_3x4_phase_a_packet`, when `meta_scheme == "FP32"`, `meta_pack_deq_ms` is recorded as `0.0` (calling `quantize_full_module_with_audit` outside the timer strictly for serialized payload accounting), eliminating cold-cache `copy.deepcopy` / serialization audit overhead from `meta_FP32`'s training wall-clock so `meta_{BF16,INT8,INT4}` on `train_FP32_full_subjects` satisfy `synchronized_training_wall_clock_ms >= fp32_ref_synchronized_training_wall_clock_ms`.
+
+2. **Actual `AdamW`-Fitted `train_meta_live_bytes` in Training `live_peak_working_memory_bytes`:**
+   - Computes `train_meta_live_bytes` once on the `FP32` `meta_net` trained during `AdamW` fitting and uses `train_meta_live_bytes` (rather than post-hoc deployed `q_meta_live_bytes`) inside both the CUDA (`max(arm_cuda_peak, arm_live_resident_subj + train_meta_live_bytes)`) and CPU (`max(cpu_tensor_peak + py_heap_peak, arm_live_resident_subj + train_meta_live_bytes)`) training `live_peak_working_memory_bytes` formulas, while recording `deployed_meta_live_resident_bytes` separately alongside `deployed_meta_serialized_bytes`.
+
+3. **Explicit `is_quantized_subject_training` Gate in `classify_lane_c_resource_efficiency_verdict` & `v1.3` L4 Flag:**
+   - Adds `is_quantized_subject_training: bool = True` to `classify_lane_c_resource_efficiency_verdict` and passes `is_quantized_subject_training=(cell["train_subject_arm"] != "train_FP32_full_subjects")` in `_score_family`, guaranteeing that unquantized `FP32`-subject cells (`0%` quantized training subjects) never emit `TRAINING_EFFICIENCY_CONFIRMED` (falling through to `QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN` when non-inferiority passes), enforced by assertions in pytest and both `cpu-preflight` and `run-approved-full-quant-transfer` (`--confirm-neon-lane-c-spec-v1-3-approved`, default `False`).
+

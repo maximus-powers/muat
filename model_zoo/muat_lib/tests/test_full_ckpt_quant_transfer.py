@@ -1,4 +1,4 @@
-"""Unit & <1s Falsifier Tests for Lane C (`v1.2`) True Full-Checkpoint Quantized Transfer."""
+"""Unit & <1s Falsifier Tests for Lane C (`v1.3`) True Full-Checkpoint Quantized Transfer."""
 from __future__ import annotations
 
 import copy
@@ -22,9 +22,12 @@ from model_zoo.muat_lib.full_ckpt_quant_transfer import (
     COHORT_C1_MAX_UNIQUE_PARAMS,
     FP16_MIN_SAFE_SCALE,
     PRESERVED_CPU_RECEIPT_V1_1_SHA256,
+    PRESERVED_CPU_RECEIPT_V1_2_SHA256,
     PRESERVED_CPU_RECEIPT_V1_SHA256,
     PRESERVED_MANIFEST_V1_1_SHA256,
+    PRESERVED_MANIFEST_V1_2_SHA256,
     PRESERVED_MANIFEST_V1_SHA256,
+    PROTOCOL_VERSION,
     SUPPORTED_QUANT_SCHEMES,
     ControlledFullCkptTransformer,
     FourRoleProbeBanks,
@@ -843,12 +846,15 @@ def test_cohort_c2_manifest_v1_preserved_and_v1_1_sidecar_contract() -> None:
         with pytest.raises(RuntimeError):
             assert_lane_c_repo_eligible(forbidden)
 
+    assert PROTOCOL_VERSION == "v1.3"
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
     v1_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1.json"
     v1_receipt_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1.json"
     v1_1_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_1.json"
     v1_1_receipt_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_1.json"
     v1_2_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
+    v1_2_receipt_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_2.json"
+    v1_3_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_3.json"
 
     assert (
         hashlib.sha256(v1_manifest_path.read_bytes()).hexdigest()
@@ -866,8 +872,21 @@ def test_cohort_c2_manifest_v1_preserved_and_v1_1_sidecar_contract() -> None:
         hashlib.sha256(v1_1_receipt_path.read_bytes()).hexdigest()
         == PRESERVED_CPU_RECEIPT_V1_1_SHA256
     )
+    assert (
+        hashlib.sha256(v1_2_manifest_path.read_bytes()).hexdigest()
+        == PRESERVED_MANIFEST_V1_2_SHA256
+    )
+    assert (
+        hashlib.sha256(v1_2_receipt_path.read_bytes()).hexdigest()
+        == PRESERVED_CPU_RECEIPT_V1_2_SHA256
+    )
 
-    for mp in (v1_manifest_path, v1_1_manifest_path, v1_2_manifest_path):
+    for mp in (
+        v1_manifest_path,
+        v1_1_manifest_path,
+        v1_2_manifest_path,
+        v1_3_manifest_path,
+    ):
         manifest_doc = json.loads(mp.read_text(encoding="utf-8"))
         summary = verify_cohort_c2_manifest_and_sidecar(
             manifest_doc,
@@ -896,21 +915,22 @@ def test_modal_lane_c_driver_ast_zero_volumes_and_bounded_l4_budget() -> None:
 
     raw_main = getattr(getattr(mod.main, "info", None), "raw_f", mod.main)
     main_params = inspect.signature(raw_main).parameters
-    assert "confirm_neon_lane_c_spec_v1_2_approved" in main_params
-    assert main_params["confirm_neon_lane_c_spec_v1_2_approved"].default is False
+    assert "confirm_neon_lane_c_spec_v1_3_approved" in main_params
+    assert main_params["confirm_neon_lane_c_spec_v1_3_approved"].default is False
 
     ast_meta = mod.verify_lane_c_driver_ast_and_zero_volumes(driver_path)
-    assert ast_meta["l4_gate_kwarg"] == "confirm_neon_lane_c_spec_v1_2_approved"
+    assert ast_meta["l4_gate_kwarg"] == "confirm_neon_lane_c_spec_v1_3_approved"
     assert ast_meta["l4_gate_default"] is False
     assert ast_meta["modal_volume_mounts_detected"] == 0
-    assert ast_meta["cpu_preflight_timeout_sec"] == 420
-    assert ast_meta["cpu_preflight_worst_case_reservation_usd"] == 0.05
+    assert ast_meta["cpu_preflight_timeout_sec"] == 600
+    assert ast_meta["cpu_preflight_worst_case_reservation_usd"] == 0.07
+    assert ast_meta["prior_cumulative_cpu_spend_usd"] == 0.518946
     assert ast_meta["l4_worker_count"] == 2
     assert ast_meta["l4_worker_timeout_sec"] == 1500
     assert ast_meta["l4_worst_case_reservation_usd"] == 0.9775
     assert ast_meta["l4_worst_case_reservation_usd"] <= 1.15
     assert (
-        ast_meta["worst_case_study_total_after_prior_cpu_plus_v1_2_cpu_plus_l4_usd"]
+        ast_meta["worst_case_study_total_after_prior_cpu_plus_v1_3_cpu_plus_l4_usd"]
         <= 2.50
     )
 
@@ -1189,4 +1209,102 @@ def test_v1_2_fix4_seed_20269991_full_gram_n64_retrieval_and_5clone_dev3_tie() -
                 f"seed=20269991 {target_scheme} {metric_key} = {row[metric_key]} != 0.2"
             )
 
+
+def test_v1_3_train_fp32_full_subjects_wall_clock_live_peak_and_verdict_metrology(
+    shared_c1_cohort_8x6: dict[str, Any],
+) -> None:
+    """v1.3: unquantized train_FP32_full_subjects must never claim TRAINING_EFFICIENCY_CONFIRMED or undercut meta_FP32."""
+    # 1. Direct verdict classifier guard when is_quantized_subject_training=False
+    for subj_ratio in (1.0, 6.9):
+        v_unquant = classify_lane_c_resource_efficiency_verdict(
+            is_fp32_reference=False,
+            quality_non_inferiority_passed=True,
+            synchronized_training_wall_clock_ms=10.0,
+            fp32_ref_wall_ms=100.0,
+            live_peak_working_memory_bytes=100_000,
+            fp32_ref_live_peak_memory_bytes=1_000_000,
+            subject_byte_compression_ratio=subj_ratio,
+            is_quantized_subject_training=False,
+        )
+        assert v_unquant != "TRAINING_EFFICIENCY_CONFIRMED"
+        assert v_unquant == "QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN"
+
+    assert (
+        classify_lane_c_resource_efficiency_verdict(
+            is_fp32_reference=False,
+            quality_non_inferiority_passed=False,
+            synchronized_training_wall_clock_ms=10.0,
+            fp32_ref_wall_ms=100.0,
+            live_peak_working_memory_bytes=100_000,
+            fp32_ref_live_peak_memory_bytes=1_000_000,
+            subject_byte_compression_ratio=1.0,
+            is_quantized_subject_training=False,
+        )
+        == "NON_INFERIORITY_FAIL"
+    )
+    assert (
+        classify_lane_c_resource_efficiency_verdict(
+            is_fp32_reference=True,
+            quality_non_inferiority_passed=True,
+            synchronized_training_wall_clock_ms=100.0,
+            fp32_ref_wall_ms=100.0,
+            live_peak_working_memory_bytes=1_000_000,
+            fp32_ref_live_peak_memory_bytes=1_000_000,
+            subject_byte_compression_ratio=1.0,
+            is_quantized_subject_training=False,
+        )
+        == "FP32_FULL_CKPT_REFERENCE"
+    )
+
+    # 2. End-to-end crossed 3x4 + 0.5x grid metrology check across all train_FP32_full_subjects cells
+    banks = build_cohort_c1_probe_banks(
+        n_enc_gallery=16,
+        n_enc_query=16,
+        n_opt=16,
+        n_val=12,
+        n_eval_dev=24,
+    )
+    grid_out = run_crossed_3x4_full_ckpt_efficiency_grid(
+        cohort_id="cohort_c1_v1_3_fp32_metrology_test",
+        train_subjects=shared_c1_cohort_8x6["train_cal_subjects"][:4],
+        unseen_fp32_dev_subjects=shared_c1_cohort_8x6["dev_val_subjects"][:3],
+        banks=banks,
+        primary_meta_hidden=24,
+        meta_epochs=25,
+    )
+    all_cells = [
+        *grid_out["primary_3x4_cells"],
+        *grid_out["half_capacity_0p5x_cells"],
+    ]
+    assert len(all_cells) == 21
+
+    fp32_subj_cells = [
+        c for c in all_cells if c["train_subject_arm"] == "train_FP32_full_subjects"
+    ]
+    assert len(fp32_subj_cells) == 7
+
+    for c in all_cells:
+        assert int(c["deployed_meta_live_resident_bytes"]) > 0
+        if c["deployed_meta_precision"] == "meta_FP32":
+            assert float(c["packing_and_dequantization_wall_clock_ms"]) == 0.0
+
+    for c in fp32_subj_cells:
+        assert c["verdict"] != "TRAINING_EFFICIENCY_CONFIRMED"
+        assert int(c["live_peak_working_memory_bytes"]) == int(
+            c["fp32_ref_live_peak_working_memory_bytes"]
+        )
+        if c["deployed_meta_precision"] == "meta_FP32":
+            assert c["verdict"] == "FP32_FULL_CKPT_REFERENCE"
+            assert float(c["packing_and_dequantization_wall_clock_ms"]) == 0.0
+            assert float(c["synchronized_training_wall_clock_ms"]) == float(
+                c["fp32_ref_synchronized_training_wall_clock_ms"]
+            )
+        else:
+            assert c["verdict"] in (
+                "QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN",
+                "NON_INFERIORITY_FAIL",
+            )
+            assert float(c["synchronized_training_wall_clock_ms"]) >= float(
+                c["fp32_ref_synchronized_training_wall_clock_ms"]
+            )
 

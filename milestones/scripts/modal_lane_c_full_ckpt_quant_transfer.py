@@ -1,26 +1,27 @@
-"""Off-Pi Modal Driver (`v1.2`) for Lane C Full-Checkpoint Quantized-Subject Transfer.
+"""Off-Pi Modal Driver (`v1.3`) for Lane C Full-Checkpoint Quantized-Subject Transfer.
 
 Supports:
-  1. `--mode cpu-preflight` (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case
-     reservation `< $0.10`, ZERO GPU dispatches, ZERO Modal Volume mounts, ZERO `D_eval_dev`
-     dataset queries on Real-HF, ZERO `sealed_test` looks):
-     - Verifies byte-for-byte preservation of frozen `v1` & `v1.1` artifacts (`d6364651...`,
-       `f6382bcb...`, `e9a5efdb...`, `3cef2a5d...`),
-     - Runs scoped Ruff, Markdown hygiene (`0` `file:///` links), and full `v1.2` pytest suite,
+  1. `--mode cpu-preflight` (or `--mode cpu-falsifiers`, `cpu=4.0`, `timeout=600`, `$0.40/hr`,
+     `$0.070000` worst-case reservation `< $0.10`, ZERO GPU dispatches, ZERO Modal Volume mounts,
+     ZERO `D_eval_dev` dataset queries on Real-HF, ZERO `sealed_test` looks):
+     - Verifies byte-for-byte preservation of frozen `v1`, `v1.1`, & `v1.2` artifacts (`d6364651...`,
+       `f6382bcb...`, `e9a5efdb...`, `3cef2a5d...`, `cf04418e...`, `f3ba55dc...`),
+     - Runs scoped Ruff, Markdown hygiene (`0` `file:///` links), and full `v1.3` pytest suite,
      - Executes `<1s` Wave-8 `#76` multi-layer deadzone-vs-Jacobian falsifiers,
-     - Verifies all `v1.1` + `v1.2` remediation contracts on Cohort C1 (`seed=20261218` &
-       `seed=20269991`, full-Gram `n=64` retrieval `>= 0.80` & `0.200000` 5-clone ties) and
+     - Verifies all `v1.1` + `v1.2` + `v1.3` remediation contracts on Cohort C1 (`seed=20261218` &
+       `seed=20269991`, full-Gram `n=64` retrieval `>= 0.80` & `0.200000` 5-clone ties, and `v1.3`
+       `train_FP32_full_subjects` wall-clock, peak working memory, & verdict invariants) and
        Cohort C2 `strict=True` + live `MobileNetV3`/`MobileNetV2`/BERT dry-runs (`0` `D_eval_dev` queries),
-     - Emits `full_ckpt_quant_cpu_falsifier_receipt_v1_2.json`.
-  2. `--mode run-approved-full-quant-transfer --confirm-neon-lane-c-spec-v1-2-approved`
+     - Emits `full_ckpt_quant_cpu_falsifier_receipt_v1_3.json`.
+  2. `--mode run-approved-full-quant-transfer --confirm-neon-lane-c-spec-v1-3-approved`
      (default `False`, fail-closed until independent fresh-context `gemini-4-neon` sign-off):
      - Books `2 x 1,500s` (`+30s` overhead) L4 GPU workers at `$1.15/hr` = `$0.977500 <= $1.15`
-       (strictly inside Lane C's `$2.50` sub-cap after `$0.419418` prior `v1`+`v1.1` CPU + `v1.2` CPU preflight),
+       (strictly inside Lane C's `$2.50` sub-cap after `$0.518946` prior `v1`+`v1.1`+`v1.2` CPU + `v1.3` CPU preflight),
      - Executes Cohort C1 + Cohort C2 (`1M-10M` Real-HF author-disjoint full-checkpoint
        `INT8`/`INT4` -> unseen `FP32` transfer, 7-scheme `FP64 DGEMM` retrieval, and
        multi-layer `Trunk + Head` 7-arm post-edit quantization stability on L4 GPUs),
      - Renders & cell-verifies `FULL_CKPT_QUANT_TRANSFER_REPORT.md` +
-       `full_ckpt_quant_transfer_results_v1_2.json` via `harness.report_gen`.
+       `full_ckpt_quant_transfer_results_v1_3.json` via `harness.report_gen`.
 """
 from __future__ import annotations
 
@@ -31,6 +32,7 @@ import json
 import os
 import subprocess
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +45,7 @@ REPO_ROOT = (
     else Path("/workspace/muat")
 )
 
-LANE_C_CPU_PREFLIGHT_TIMEOUT_SEC = 420
+LANE_C_CPU_PREFLIGHT_TIMEOUT_SEC = 600
 LANE_C_CPU_RATE_USD_PER_HR = 0.40
 LANE_C_L4_WORKER_TIMEOUT_SEC = 1500
 LANE_C_L4_WORKER_COUNT = 2
@@ -52,7 +54,8 @@ LANE_C_L4_RESERVATION_CEILING_USD = 1.15
 LANE_C_CONTAINER_OVERHEAD_SEC = 30.0
 LANE_C_PRIOR_V1_CPU_SPEND_USD = 0.139306
 LANE_C_PRIOR_V1_1_CPU_SPEND_USD = 0.280112
-LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD = 0.419418
+LANE_C_PRIOR_V1_2_CPU_SPEND_USD = 0.099528
+LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD = 0.518946
 LANE_C_STUDY_ID = "lane_c_full_quant_transfer"
 LANE_C_STUDY_SUBCAP_USD = 2.50
 
@@ -68,6 +71,12 @@ PRESERVED_V1_ARTIFACTS: dict[str, str] = {
     ),
     "milestones/06_empirical_and_open_llms/full_ckpt_quant_cpu_falsifier_receipt_v1_1.json": (
         "3cef2a5d718a7901723e338413aa889b19a7b8ef7e2cbe80209a3ce33e262c65"
+    ),
+    "milestones/06_empirical_and_open_llms/full_ckpt_quant_transfer_manifest_v1_2.json": (
+        "cf04418eed9a2673cbf1f56219bd6d882cbea855715048a41c1c9c47e4331ed3"
+    ),
+    "milestones/06_empirical_and_open_llms/full_ckpt_quant_cpu_falsifier_receipt_v1_2.json": (
+        "f3ba55dc54e42978891bf8e2d41bf33d18eda082a993027da602bd2ac0c15d58"
     ),
 }
 
@@ -123,17 +132,93 @@ app = modal.App("muat-lane-c-full-quant-transfer", image=image)
 
 
 def verify_preserved_v1_artifacts(root: Path) -> dict[str, str]:
-    """Verify byte-for-byte SHA-256 preservation of `v1` & `v1.1` manifests and CPU receipts."""
+    """Verify byte-for-byte SHA-256 preservation of `v1`, `v1.1`, & `v1.2` manifests and CPU receipts."""
     verified: dict[str, str] = {}
     for rel, exp_sha in PRESERVED_V1_ARTIFACTS.items():
         fpath = root / rel
         act_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
         if act_sha != exp_sha:
             raise RuntimeError(
-                f"Preserved Lane-C v1/v1.1 artifact mutated ({rel}): {act_sha} != {exp_sha}"
+                f"Preserved Lane-C v1/v1.1/v1.2 artifact mutated ({rel}): {act_sha} != {exp_sha}"
             )
         verified[rel] = act_sha
     return verified
+
+
+def _verify_fp32_subject_cells_metrology(
+    grid_doc: Mapping[str, Any],
+    *,
+    context_label: str,
+) -> dict[str, Any]:
+    """Enforce `v1.3` unquantized `train_FP32_full_subjects` wall-clock, peak-memory, and verdict invariants."""
+    all_cells = [
+        *grid_doc.get("primary_3x4_cells", []),
+        *grid_doc.get("half_capacity_0p5x_cells", []),
+    ]
+    fp32_subj_cells = [
+        c for c in all_cells if c["train_subject_arm"] == "train_FP32_full_subjects"
+    ]
+    if not fp32_subj_cells:
+        raise RuntimeError(
+            f"No train_FP32_full_subjects cells found in {context_label}!"
+        )
+
+    for c in all_cells:
+        if c["deployed_meta_precision"] == "meta_FP32":
+            assert float(c["packing_and_dequantization_wall_clock_ms"]) == 0.0, (
+                f"{context_label}: meta_FP32 packing_and_dequantization_wall_clock_ms "
+                f"{c['packing_and_dequantization_wall_clock_ms']} != 0.0"
+            )
+
+    for c in fp32_subj_cells:
+        assert c["verdict"] != "TRAINING_EFFICIENCY_CONFIRMED", (
+            f"{context_label}: unquantized train_FP32_full_subjects cell "
+            f"({c['capacity_arm']}, {c['deployed_meta_precision']}) falsely emitted "
+            "TRAINING_EFFICIENCY_CONFIRMED!"
+        )
+        assert int(c["live_peak_working_memory_bytes"]) == int(
+            c["fp32_ref_live_peak_working_memory_bytes"]
+        ), (
+            f"{context_label}: train_FP32_full_subjects live_peak_working_memory_bytes drift: "
+            f"{c['live_peak_working_memory_bytes']} != "
+            f"{c['fp32_ref_live_peak_working_memory_bytes']}"
+        )
+        assert float(c["synchronized_training_wall_clock_ms"]) >= float(
+            c["fp32_ref_synchronized_training_wall_clock_ms"]
+        ), (
+            f"{context_label}: train_FP32_full_subjects ({c['capacity_arm']}, "
+            f"{c['deployed_meta_precision']}) undercut meta_FP32 wall-clock: "
+            f"{c['synchronized_training_wall_clock_ms']} < "
+            f"{c['fp32_ref_synchronized_training_wall_clock_ms']}"
+        )
+
+    return {
+        "cells_checked": len(fp32_subj_cells),
+        "fp32_subject_verdicts": [
+            {
+                "capacity_arm": str(c["capacity_arm"]),
+                "deployed_meta_live_resident_bytes": int(
+                    c["deployed_meta_live_resident_bytes"]
+                ),
+                "deployed_meta_precision": str(c["deployed_meta_precision"]),
+                "fp32_ref_synchronized_training_wall_clock_ms": float(
+                    c["fp32_ref_synchronized_training_wall_clock_ms"]
+                ),
+                "live_peak_working_memory_bytes": int(
+                    c["live_peak_working_memory_bytes"]
+                ),
+                "packing_and_dequantization_wall_clock_ms": float(
+                    c["packing_and_dequantization_wall_clock_ms"]
+                ),
+                "synchronized_training_wall_clock_ms": float(
+                    c["synchronized_training_wall_clock_ms"]
+                ),
+                "verdict": str(c["verdict"]),
+            }
+            for c in fp32_subj_cells
+        ],
+        "zero_false_training_efficiency_on_fp32_subjects": True,
+    }
 
 
 def verify_lane_c_driver_ast_and_zero_volumes(
@@ -168,7 +253,7 @@ def verify_lane_c_driver_ast_and_zero_volumes(
                 node.args.defaults
             )
             for arg_node, def_node in zip(all_args, defaults_pad):
-                if arg_node.arg == "confirm_neon_lane_c_spec_v1_2_approved":
+                if arg_node.arg == "confirm_neon_lane_c_spec_v1_3_approved":
                     l4_gate_kwarg_found = True
                     if isinstance(def_node, ast.Constant) and def_node.value is False:
                         l4_gate_default_false = True
@@ -208,7 +293,7 @@ def verify_lane_c_driver_ast_and_zero_volumes(
         raise RuntimeError(f"Missing AST timeout binding: {found_timeouts}")
     if not (l4_gate_kwarg_found and l4_gate_default_false):
         raise RuntimeError(
-            "Missing confirm_neon_lane_c_spec_v1_2_approved: bool = False gate on main()!"
+            "Missing confirm_neon_lane_c_spec_v1_3_approved: bool = False gate on main()!"
         )
 
     cpu_ub_usd = round(
@@ -245,13 +330,16 @@ def verify_lane_c_driver_ast_and_zero_volumes(
         "cpu_preflight_worst_case_reservation_usd": cpu_ub_usd,
         "gpus_bound": found_gpus,
         "l4_gate_default": False,
-        "l4_gate_kwarg": "confirm_neon_lane_c_spec_v1_2_approved",
+        "l4_gate_kwarg": "confirm_neon_lane_c_spec_v1_3_approved",
         "l4_worker_count": LANE_C_L4_WORKER_COUNT,
         "l4_worker_timeout_sec": found_timeouts["run_lane_c_l4_worker_remote"],
         "l4_worst_case_reservation_usd": l4_ub_usd,
         "modal_volume_mounts_detected": 0,
         "prior_cumulative_cpu_spend_usd": LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD,
         "timeouts": found_timeouts,
+        "worst_case_study_total_after_prior_cpu_plus_v1_3_cpu_plus_l4_usd": (
+            worst_case_total_with_prior
+        ),
         "worst_case_study_total_after_prior_cpu_plus_v1_2_cpu_plus_l4_usd": (
             worst_case_total_with_prior
         ),
@@ -305,14 +393,14 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
     from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
     from model_zoo.muat_lib.real_hf_pilot import all_candidate_code_match_credit
 
-    preserved_v1_and_v1_1 = verify_preserved_v1_artifacts(work_root)
+    preserved_v1_v1_1_and_v1_2 = verify_preserved_v1_artifacts(work_root)
     ast_check = verify_lane_c_driver_ast_and_zero_volumes(
         work_root / "milestones" / "scripts" / "modal_lane_c_full_ckpt_quant_transfer.py"
     )
 
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
     prereg_path = m6_dir / "FULL_CKPT_QUANT_TRANSFER_PREREG.md"
-    manifest_v1_2_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
+    manifest_v1_3_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_3.json"
     sidecar_path = m6_dir / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json"
     census_path = m6_dir / "real_hf_zoo_100k_10m_census.json"
 
@@ -388,16 +476,30 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
         banks=c1_banks,
     )
 
-    # Verify Fix #5b CPU peak working memory parity across train_FP32_full_subjects meta precisions
+    # Verify Fix #5b + v1.3 wall-clock, peak working memory, & verdict parity across train_FP32_full_subjects
+    v1_3_fp32_metrology = _verify_fp32_subject_cells_metrology(
+        c1_grid, context_label="cpu_preflight_cohort_c1"
+    )
     fp32_arm_peaks = [
         int(c["live_peak_working_memory_bytes"])
         for c in c1_grid["primary_3x4_cells"]
         if c["train_subject_arm"] == "train_FP32_full_subjects"
     ]
-    if min(fp32_arm_peaks) < fp32_arm_peaks[0]:
+    if min(fp32_arm_peaks) != max(fp32_arm_peaks):
         raise RuntimeError(
-            f"Fix #5b violation: train_FP32_full_subjects meta_BF16/INT8/INT4 undercut meta_FP32 peak: {fp32_arm_peaks}"
+            f"v1.3 training peak violation: train_FP32_full_subjects live_peak_working_memory_bytes not equal: {fp32_arm_peaks}"
         )
+    v1_3_unquantized_verdict_gate = classify_lane_c_resource_efficiency_verdict(
+        is_fp32_reference=False,
+        quality_non_inferiority_passed=True,
+        synchronized_training_wall_clock_ms=50.0,
+        fp32_ref_wall_ms=100.0,
+        live_peak_working_memory_bytes=400_000,
+        fp32_ref_live_peak_memory_bytes=1_000_000,
+        subject_byte_compression_ratio=1.0,
+        is_quantized_subject_training=False,
+    )
+    assert v1_3_unquantized_verdict_gate == "QUALITY_NON_INFERIOR_NO_RESOURCE_GAIN"
 
     # Verify Fix #4 >= 0.80 disjoint identification gate on primary seed (20261218)
     fp32_ret_row = next(
@@ -604,8 +706,8 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
             f"2-way code collision check failed: {(tie_credit_2way, tie_mult_2way)}"
         )
 
-    # 6. Cohort C2 Real-HF Manifest v1.2 + Live CPU `strict=True`, `<= 10M`, & `v1.2` Surgical Dry-Runs (0 D_eval_dev / 0 sealed_test queries!)
-    manifest_doc = json.loads(manifest_v1_2_path.read_text(encoding="utf-8"))
+    # 6. Cohort C2 Real-HF Manifest v1.3 + Live CPU `strict=True`, `<= 10M`, & `v1.2` Surgical Dry-Runs (0 D_eval_dev / 0 sealed_test queries!)
+    manifest_doc = json.loads(manifest_v1_3_path.read_text(encoding="utf-8"))
     c2_sidecar_check = verify_cohort_c2_manifest_and_sidecar(
         manifest_doc, sidecar_path=sidecar_path, census_path=census_path
     )
@@ -657,12 +759,13 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
         "cohort_c2_v1_2_live_cpu_dry_runs": c2_v1_2_live_dry_runs,
         "elapsed_sec": elapsed_sec,
         "gpu_dispatches_executed": 0,
-        "manifest_v1_2_sha256": hashlib.sha256(
-            manifest_v1_2_path.read_bytes()
+        "manifest_v1_3_sha256": hashlib.sha256(
+            manifest_v1_3_path.read_bytes()
         ).hexdigest(),
         "markdown_repo_hygiene": md_hygiene,
         "prereg_markdown_sha256": hashlib.sha256(prereg_path.read_bytes()).hexdigest(),
-        "preserved_v1_and_v1_1_artifacts_verified": preserved_v1_and_v1_1,
+        "preserved_v1_and_v1_1_artifacts_verified": preserved_v1_v1_1_and_v1_2,
+        "preserved_v1_v1_1_and_v1_2_artifacts_verified": preserved_v1_v1_1_and_v1_2,
         "pytest_stdout": py_proc.stdout.strip(),
         "ruff_stdout": ruff_proc.stdout.strip(),
         "sealed_test_looks_executed": 0,
@@ -768,6 +871,10 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
             ],
             "fix_5b_train_fp32_live_peak_working_memory_by_meta_prec": fp32_arm_peaks,
         },
+        "v1_3_remediation_verification_summary": {
+            "cohort_c1_train_fp32_full_subjects_metrology": v1_3_fp32_metrology,
+            "unquantized_subject_verdict_gate_returns": v1_3_unquantized_verdict_gate,
+        },
     }
 
 
@@ -779,7 +886,7 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
     secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
 def run_lane_c_l4_worker_remote(worker_slice: str) -> dict[str, Any]:
-    """Execute bounded L4 GPU worker slice (`'vision'` or `'text_and_c1'`) after Neon `v1.2` approval."""
+    """Execute bounded L4 GPU worker slice (`'vision'` or `'text_and_c1'`) after Neon `v1.3` approval."""
     import sys
 
     work_root = Path("/workspace/muat")
@@ -796,13 +903,13 @@ def run_lane_c_l4_worker_remote(worker_slice: str) -> dict[str, Any]:
 
     verify_preserved_v1_artifacts(work_root)
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
-    manifest_v1_2_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
-    receipt_v1_2_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_2.json"
-    if not manifest_v1_2_path.exists() or not receipt_v1_2_path.exists():
+    manifest_v1_3_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_3.json"
+    receipt_v1_3_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_3.json"
+    if not manifest_v1_3_path.exists() or not receipt_v1_3_path.exists():
         raise RuntimeError(
-            "Missing frozen v1.2 manifest or CPU falsifier receipt inside L4 container!"
+            "Missing frozen v1.3 manifest or CPU falsifier receipt inside L4 container!"
         )
-    manifest_doc = json.loads(manifest_v1_2_path.read_text(encoding="utf-8"))
+    manifest_doc = json.loads(manifest_v1_3_path.read_text(encoding="utf-8"))
     verify_cohort_c2_manifest_and_sidecar(
         manifest_doc,
         sidecar_path=m6_dir / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json",
@@ -814,19 +921,31 @@ def run_lane_c_l4_worker_remote(worker_slice: str) -> dict[str, Any]:
         or os.environ.get("HUGGINGFACE_TOKEN")
         or None
     )
-    return run_cohort_c2_full_ckpt_gpu_modality_worker(
+    worker_out = run_cohort_c2_full_ckpt_gpu_modality_worker(
         worker_slice,
         manifest_doc=manifest_doc,
         token=token,
     )
+    if worker_out.get("cohort_c1") is not None:
+        _verify_fp32_subject_cells_metrology(
+            worker_out["cohort_c1"]["crossed_3x4_and_0p5x_grid"],
+            context_label="l4_worker_cohort_c1",
+        )
+    for panel_id, p_data in sorted(worker_out.get("cohort_c2_panels", {}).items()):
+        if p_data.get("crossed_3x4_and_0p5x_grid") is not None:
+            _verify_fp32_subject_cells_metrology(
+                p_data["crossed_3x4_and_0p5x_grid"],
+                context_label=f"l4_worker_{panel_id}",
+            )
+    return worker_out
 
 
 def _render_and_verify_lane_c_report_stdlib(
     vision_out: dict[str, Any],
     text_and_c1_out: dict[str, Any],
     *,
-    manifest_v1_2_sha256: str,
-    cpu_receipt_v1_2_sha256: str,
+    manifest_v1_3_sha256: str,
+    cpu_receipt_v1_3_sha256: str,
     modal_app_id: str,
     fin_entry: dict[str, Any],
 ) -> tuple[dict[str, Any], str, str]:
@@ -842,6 +961,9 @@ def _render_and_verify_lane_c_report_stdlib(
         **dict(text_and_c1_out.get("cohort_c2_panels", {})),
     }
     c1 = text_and_c1_out["cohort_c1"]
+    _verify_fp32_subject_cells_metrology(
+        c1["crossed_3x4_and_0p5x_grid"], context_label="report_cohort_c1"
+    )
     c1_grid_rows: list[dict[str, Any]] = [
         *c1["crossed_3x4_and_0p5x_grid"]["primary_3x4_cells"],
         *c1["crossed_3x4_and_0p5x_grid"]["half_capacity_0p5x_cells"],
@@ -913,6 +1035,10 @@ def _render_and_verify_lane_c_report_stdlib(
             "",
         ]
         if p_data.get("crossed_3x4_and_0p5x_grid") is not None:
+            _verify_fp32_subject_cells_metrology(
+                p_data["crossed_3x4_and_0p5x_grid"],
+                context_label=f"report_{panel_id}",
+            )
             p_g_rows = [
                 *p_data["crossed_3x4_and_0p5x_grid"]["primary_3x4_cells"],
                 *p_data["crossed_3x4_and_0p5x_grid"]["half_capacity_0p5x_cells"],
@@ -938,10 +1064,10 @@ def _render_and_verify_lane_c_report_stdlib(
     md_text = (
         "\n".join(
             [
-                "# Lane C (`v1.2`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
+                "# Lane C (`v1.3`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
                 "",
                 f"- **Modal App ID:** `{modal_app_id}`",
-                f"- **Manifest (`v1.2`) SHA-256:** `{manifest_v1_2_sha256}`",
+                f"- **Manifest (`v1.3`) SHA-256:** `{manifest_v1_3_sha256}`",
                 f"- **Cohort C1 Fitted Packet SHA-256:** `{c1['crossed_3x4_and_0p5x_grid']['fitted_packet_sha256']}`",
                 "- **Sealed Test Looks Executed:** `0`",
                 "",
@@ -972,13 +1098,14 @@ def _render_and_verify_lane_c_report_stdlib(
     results_doc: dict[str, Any] = {
         "cohort_c1": c1,
         "cohort_c2_panels": merged_panels,
-        "cpu_falsifier_receipt_v1_2_sha256": cpu_receipt_v1_2_sha256,
+        "cpu_falsifier_receipt_v1_3_sha256": cpu_receipt_v1_3_sha256,
         "l4_billing_entry": fin_entry,
-        "manifest_v1_2_sha256": manifest_v1_2_sha256,
+        "manifest_v1_3_sha256": manifest_v1_3_sha256,
         "modal_app_id": modal_app_id,
-        "preserved_v1_and_v1_1_artifacts": PRESERVED_V1_ARTIFACTS,
+        "preserved_v1_v1_1_and_v1_2_artifacts": PRESERVED_V1_ARTIFACTS,
+        "protocol_version": "v1.3",
         "report_cell_verification": {"total_cells_verified": total_cells_verified},
-        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_2",
+        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_3",
         "sealed_test_looks_executed": 0,
         "sub_1m_repos_executed": 0,
         "worker_elapsed_secs": [
@@ -993,9 +1120,9 @@ def _render_and_verify_lane_c_report_stdlib(
 @app.local_entrypoint()
 def main(
     mode: str = "cpu-preflight",
-    confirm_neon_lane_c_spec_v1_2_approved: bool = False,
+    confirm_neon_lane_c_spec_v1_3_approved: bool = False,
 ) -> None:
-    """Execute Lane-C `v1.2` off-Pi Modal CPU preflight or Neon-gated bounded `2 x L4` full transfer."""
+    """Execute Lane-C `v1.3` off-Pi Modal CPU preflight or Neon-gated bounded `2 x L4` full transfer."""
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -1013,17 +1140,17 @@ def main(
 
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
     prereg_local = m6_dir / "FULL_CKPT_QUANT_TRANSFER_PREREG.md"
-    manifest_v1_2_local = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
-    receipt_v1_2_local = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_2.json"
+    manifest_v1_3_local = m6_dir / "full_ckpt_quant_transfer_manifest_v1_3.json"
+    receipt_v1_3_local = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_3.json"
 
     reg_path = resolve_shared_billing_registry_path(REPO_ROOT)
     guard = ProjectBillingGuard(reg_path)
     active_aid = str(getattr(app, "app_id", "") or "")
 
-    if mode == "cpu-preflight":
+    if mode in ("cpu-preflight", "cpu-falsifiers"):
         spec_cpu = BatchReservationSpec(
             study_id=LANE_C_STUDY_ID,
-            stage="lane_c_full_ckpt_quant_cpu_preflight_v1_2",
+            stage="lane_c_full_ckpt_quant_cpu_preflight_v1_3",
             decorated_timeout_sec=LANE_C_CPU_PREFLIGHT_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=LANE_C_CPU_RATE_USD_PER_HR,
@@ -1059,15 +1186,21 @@ def main(
             )
             raise
 
+        _verify_fp32_subject_cells_metrology(
+            res["cohort_c1_synthetic_full_ckpt_transformer_verification"][
+                "crossed_3x4_and_0p5x_grid"
+            ],
+            context_label="local_entrypoint_cpu_preflight_cohort_c1",
+        )
         local_prereg_sha = hashlib.sha256(prereg_local.read_bytes()).hexdigest()
-        local_manifest_v1_2_sha = hashlib.sha256(
-            manifest_v1_2_local.read_bytes()
+        local_manifest_v1_3_sha = hashlib.sha256(
+            manifest_v1_3_local.read_bytes()
         ).hexdigest()
         if (
             res["prereg_markdown_sha256"] != local_prereg_sha
-            or res["manifest_v1_2_sha256"] != local_manifest_v1_2_sha
+            or res["manifest_v1_3_sha256"] != local_manifest_v1_3_sha
         ):
-            raise RuntimeError("Local vs remote prereg/manifest_v1_2 SHA-256 mismatch!")
+            raise RuntimeError("Local vs remote prereg/manifest_v1_3 SHA-256 mismatch!")
         verify_preserved_v1_artifacts(REPO_ROOT)
 
         reg_snapshot = guard.load_registry()
@@ -1093,7 +1226,7 @@ def main(
             "future_gpu_ast_verified_reservation_usd": float(
                 ast_meta["l4_worst_case_reservation_usd"]
             ),
-            "future_gpu_gate_cli_flag": "--confirm-neon-lane-c-spec-v1-2-approved",
+            "future_gpu_gate_cli_flag": "--confirm-neon-lane-c-spec-v1-3-approved",
             "future_gpu_gate_default": False,
             "future_gpu_mode": "run-approved-full-quant-transfer",
             "gpu_dispatches_executed": 0,
@@ -1102,6 +1235,7 @@ def main(
             "n_workers": 1,
             "prior_cumulative_cpu_effective_usd": LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD,
             "prior_v1_1_cpu_effective_usd": LANE_C_PRIOR_V1_1_CPU_SPEND_USD,
+            "prior_v1_2_cpu_effective_usd": LANE_C_PRIOR_V1_2_CPU_SPEND_USD,
             "prior_v1_cpu_effective_usd": LANE_C_PRIOR_V1_CPU_SPEND_USD,
             "rate_usd_per_hr": LANE_C_CPU_RATE_USD_PER_HR,
             "reserved_upper_bound_usd": float(spec_cpu.upper_bound_usd),
@@ -1109,10 +1243,11 @@ def main(
             "study_subcap_usd": LANE_C_STUDY_SUBCAP_USD,
         }
         res["modal_app_id"] = fin_aid
-        res["schema_version"] = "muat_lane_c_full_ckpt_cpu_falsifier_receipt_v1_2"
+        res["protocol_version"] = "v1.3"
+        res["schema_version"] = "muat_lane_c_full_ckpt_cpu_falsifier_receipt_v1_3"
 
         receipt_txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
-        receipt_v1_2_local.write_text(receipt_txt, encoding="utf-8")
+        receipt_v1_3_local.write_text(receipt_txt, encoding="utf-8")
         receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
         verify_preserved_v1_artifacts(REPO_ROOT)
 
@@ -1125,11 +1260,11 @@ def main(
                     "billing_ledger_handoff_for_carbon": res[
                         "billing_ledger_handoff_for_carbon"
                     ],
-                    "manifest_v1_2_sha256": local_manifest_v1_2_sha,
+                    "manifest_v1_3_sha256": local_manifest_v1_3_sha,
                     "modal_app_id": fin_aid,
                     "prereg_markdown_sha256": local_prereg_sha,
-                    "preserved_v1_and_v1_1_artifacts_verified": PRESERVED_V1_ARTIFACTS,
-                    "receipt_v1_2_sha256": receipt_sha,
+                    "preserved_v1_v1_1_and_v1_2_artifacts_verified": PRESERVED_V1_ARTIFACTS,
+                    "receipt_v1_3_sha256": receipt_sha,
                 },
                 indent=2,
                 sort_keys=True,
@@ -1138,20 +1273,20 @@ def main(
         return
 
     if mode == "run-approved-full-quant-transfer":
-        if not confirm_neon_lane_c_spec_v1_2_approved:
+        if not confirm_neon_lane_c_spec_v1_3_approved:
             raise RuntimeError(
-                "Refusing L4 GPU dispatch without --confirm-neon-lane-c-spec-v1-2-approved "
-                "(requires independent fresh-context gemini-4-neon v1.2 spec & CPU receipt audit)!"
+                "Refusing L4 GPU dispatch without --confirm-neon-lane-c-spec-v1-3-approved "
+                "(requires independent fresh-context gemini-4-neon v1.3 spec & CPU receipt audit)!"
             )
-        if not manifest_v1_2_local.exists() or not receipt_v1_2_local.exists():
+        if not manifest_v1_3_local.exists() or not receipt_v1_3_local.exists():
             raise RuntimeError(
-                "Run --mode cpu-preflight first so manifest_v1_2 and cpu_falsifier_receipt_v1_2 exist!"
+                "Run --mode cpu-preflight first so manifest_v1_3 and cpu_falsifier_receipt_v1_3 exist!"
             )
         verify_preserved_v1_artifacts(REPO_ROOT)
 
         spec_l4 = BatchReservationSpec(
             study_id=LANE_C_STUDY_ID,
-            stage="lane_c_full_ckpt_quant_transfer_2xL4_v1_2",
+            stage="lane_c_full_ckpt_quant_transfer_2xL4_v1_3",
             decorated_timeout_sec=LANE_C_L4_WORKER_TIMEOUT_SEC,
             n_workers=LANE_C_L4_WORKER_COUNT,
             rate_usd_per_hr=LANE_C_L4_RATE_USD_PER_HR,
@@ -1194,18 +1329,18 @@ def main(
             )
             raise
 
-        manifest_sha = hashlib.sha256(manifest_v1_2_local.read_bytes()).hexdigest()
-        cpu_rec_sha = hashlib.sha256(receipt_v1_2_local.read_bytes()).hexdigest()
+        manifest_sha = hashlib.sha256(manifest_v1_3_local.read_bytes()).hexdigest()
+        cpu_rec_sha = hashlib.sha256(receipt_v1_3_local.read_bytes()).hexdigest()
         _results_doc, json_txt, md_txt = _render_and_verify_lane_c_report_stdlib(
             vision_out,
             text_and_c1_out,
-            manifest_v1_2_sha256=manifest_sha,
-            cpu_receipt_v1_2_sha256=cpu_rec_sha,
+            manifest_v1_3_sha256=manifest_sha,
+            cpu_receipt_v1_3_sha256=cpu_rec_sha,
             modal_app_id=fin_aid,
             fin_entry=fin_entry,
         )
 
-        results_path = m6_dir / "full_ckpt_quant_transfer_results_v1_2.json"
+        results_path = m6_dir / "full_ckpt_quant_transfer_results_v1_3.json"
         report_path = m6_dir / "FULL_CKPT_QUANT_TRANSFER_REPORT.md"
         results_path.write_text(json_txt, encoding="utf-8")
         report_path.write_text(md_txt, encoding="utf-8")
@@ -1238,5 +1373,5 @@ def main(
         return
 
     raise ValueError(
-        f"Unsupported mode '{mode}'; expected 'cpu-preflight' or 'run-approved-full-quant-transfer'."
+        f"Unsupported mode '{mode}'; expected 'cpu-preflight', 'cpu-falsifiers', or 'run-approved-full-quant-transfer'."
     )
