@@ -320,6 +320,7 @@
         ]
       ],
       "files": {
+        "MuatExtensions/FrameworkWave7Proofs.lean": "b7396261e2142f2025d12c5f85abcde50c90f65615eddd3d9350acfbb48c993d",
         "MuatExtensions/FrameworkWave7Spec.lean": "86a2824f0f9cd114be6dc3a05c4ee3c96b89cd2ffa8f00220c8334729c7ddc06"
       },
       "proof_imports": [
@@ -328,7 +329,7 @@
       "proof_relpath": "MuatExtensions/FrameworkWave7Proofs.lean",
       "spec_import": "MuatExtensions.FrameworkWave7Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave7Spec.lean",
-      "status": "BARE_SPEC_STAGED"
+      "status": "PROOFS_VERIFIED_AWAITING_ASTRA_REPLAY"
     }
   }
 }
