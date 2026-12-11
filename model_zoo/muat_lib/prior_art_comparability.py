@@ -84,6 +84,9 @@ from .harness.report_gen import (
 PINNED_S1R_V1_2_150SLOT_AGGREGATE_SHA256 = (
     "98653f90ac07e59833503aa50b68114052f1b1fccebcfd35d4ff66cf67eabc86"
 )
+PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256 = (
+    "60ffd92dd1594ddc7463953004e9b35f6552a0d487401150ce02b2dab656a4cf"
+)
 
 PRIOR_INC_CHUNK_SIZES: tuple[int, ...] = (16, 32, 64)
 PRIOR_INC_LAYOUTS: tuple[m2_tokenization_gauge.ChunkLayout, ...] = (
@@ -387,12 +390,14 @@ def _set_model_parameter_by_name(
 def evaluate_checkpoint_token_reconstruction(
     model: nn.Module,
     layer_records: list[tuple[str, torch.Tensor, torch.Tensor]],
-    x_eval: torch.Tensor,
-    orig_eval_probs: torch.Tensor,
+    x_eval: torch.Tensor | None,
+    orig_eval_probs: torch.Tensor | None,
     chunk_size: int,
     layout: m2_tokenization_gauge.ChunkLayout,
     token_rank: int = 8,
     h_norm_whiten: bool = False,
+    evaluate_eval_kl: bool = True,
+    collect_multi_group_rel_residuals: list[float] | None = None,
 ) -> dict[str, float]:
     """Tokenize all 2D matrices, apply rank-``r`` token bottleneck, & score H-norm/KL."""
     batches: list[m2_tokenization_gauge.WeightTokenBatch] = []
@@ -423,10 +428,16 @@ def evaluate_checkpoint_token_reconstruction(
         counts.append(int(tb.tokens.shape[0]))
 
     stacked_tokens = torch.cat([b.tokens for b in batches], dim=0)
+    n_tok_total = int(stacked_tokens.shape[0])
+    r_eff = min(int(token_rank), n_tok_total, int(chunk_size))
+    retained_scalars = int(r_eff * (n_tok_total + int(chunk_size)))
+    retained_fp32_bytes = 4 * retained_scalars
     recon_stacked = _rank_r_project_tokens(stacked_tokens, rank=token_rank)
 
-    work = copy.deepcopy(model)
-    work.eval()
+    work: nn.Module | None = None
+    if evaluate_eval_kl:
+        work = copy.deepcopy(model)
+        work.eval()
     total_numel = 0
     total_valid_slots = 0
     total_token_slots = int(stacked_tokens.numel())
@@ -435,6 +446,8 @@ def evaluate_checkpoint_token_reconstruction(
     diag_h_norm_mse_sum = 0.0
     cross_cov_mse_sum = 0.0
     max_decomp_res = 0.0
+    max_decomp_rel_res = 0.0
+    n_multi_group_matrices = 0
 
     offset = 0
     for (p_name, w_orig, act), tb, n_tok, inv_sqrt in zip(
@@ -467,14 +480,29 @@ def evaluate_checkpoint_token_reconstruction(
             for start in range(0, d_in, chunk_size)
         ]
         dec = m2_tokenization_gauge.h_norm_covariance_loss_decomposition(
-            dw_chunks, act_chunks
+            dw_chunks,
+            act_chunks,
+            full_delta_w=dw64,
+            full_act=a64,
         )
         m_samp = max(float(a64.shape[0]), 1.0)
         f_sq = float(dec["full_h_norm_sq"].item())
         d_sq = float(dec["chunk_diag_sq"].item())
-        c_sq = float(dec["cross_chunk_covariance"].item())
+        c_sq = float(dec["signed_cross_chunk_covariance"].item())
         r_sq = float(dec["raw_frobenius_sq"].item())
-        max_decomp_res = max(max_decomp_res, abs(f_sq - (d_sq + c_sq)))
+        abs_res = float(dec["abs_decomposition_residual"].item())
+        rel_res = float(dec["rel_decomposition_residual"].item())
+        if rel_res > 1e-11:
+            raise RuntimeError(
+                f"Signed H-norm decomposition relative residual {rel_res} > 1e-11 "
+                f"on {p_name} (c={chunk_size}, layout={layout})"
+            )
+        max_decomp_res = max(max_decomp_res, abs_res)
+        max_decomp_rel_res = max(max_decomp_rel_res, rel_res)
+        if len(dw_chunks) > 1:
+            n_multi_group_matrices += 1
+            if collect_multi_group_rel_residuals is not None:
+                collect_multi_group_rel_residuals.append(rel_res)
 
         full_h_norm_mse_sum += f_sq / m_samp
         diag_h_norm_mse_sum += d_sq / m_samp
@@ -483,21 +511,33 @@ def evaluate_checkpoint_token_reconstruction(
         total_numel += int(w64.numel())
         total_valid_slots += int(tb.valid_mask.sum().item())
 
-        _set_model_parameter_by_name(work, p_name, w_hat64)
+        if work is not None:
+            _set_model_parameter_by_name(work, p_name, w_hat64)
 
-    with torch.no_grad():
-        recon_probs = F.softmax(work(x_eval).to(torch.float64), dim=-1)
-
-    eval_kl = m8_scaling_metrology.forward_kl_nats(orig_eval_probs, recon_probs)
-    eval_tv = m8_scaling_metrology.full_total_variation(orig_eval_probs, recon_probs)
+    eval_kl = 0.0
+    eval_tv = 0.0
+    if evaluate_eval_kl:
+        assert work is not None and x_eval is not None and orig_eval_probs is not None
+        with torch.no_grad():
+            recon_probs = F.softmax(work(x_eval).to(torch.float64), dim=-1)
+        eval_kl = m8_scaling_metrology.forward_kl_nats(orig_eval_probs, recon_probs)
+        eval_tv = m8_scaling_metrology.full_total_variation(
+            orig_eval_probs, recon_probs
+        )
     return {
-        "num_tokens": float(stacked_tokens.shape[0]),
+        "num_tokens": float(n_tok_total),
         "valid_fill_ratio": float(total_valid_slots) / max(float(total_token_slots), 1.0),
+        "retained_svd_factor_scalars": float(retained_scalars),
+        "retained_fp32_payload_bytes": float(retained_fp32_bytes),
+        "subject_2d_weight_scalars": float(total_numel),
+        "subject_2d_weight_fp32_bytes": float(4 * total_numel),
         "raw_frobenius_mse": raw_frob_sq_sum / max(float(total_numel), 1.0),
         "full_h_norm_mse": full_h_norm_mse_sum,
         "chunk_diag_h_norm_mse": diag_h_norm_mse_sum,
         "cross_chunk_covariance_mse": cross_cov_mse_sum,
         "max_h_norm_decomp_abs_residual": max_decomp_res,
+        "max_h_norm_decomp_rel_residual": max_decomp_rel_res,
+        "n_multi_group_matrices": float(n_multi_group_matrices),
         "downstream_eval_kl_nats": eval_kl,
         "downstream_eval_tv": eval_tv,
     }
@@ -638,6 +678,20 @@ def run_prior_inc_1_tokenization_and_h_norm_sweep(
                         "valid_fill_ratio": round(
                             float(np.mean([r["valid_fill_ratio"] for r in cell])), 4
                         ),
+                        "retained_svd_factor_scalars": round(
+                            float(
+                                np.mean(
+                                    [r["retained_svd_factor_scalars"] for r in cell]
+                                )
+                            )
+                        ),
+                        "retained_fp32_payload_bytes": round(
+                            float(
+                                np.mean(
+                                    [r["retained_fp32_payload_bytes"] for r in cell]
+                                )
+                            )
+                        ),
                         "raw_frobenius_mse_mean": round(
                             float(np.mean([r["raw_frobenius_mse"] for r in cell])), 6
                         ),
@@ -655,6 +709,14 @@ def run_prior_inc_1_tokenization_and_h_norm_sweep(
                                         abs(r["cross_chunk_covariance_mse"])
                                         for r in cell
                                     ]
+                                )
+                            ),
+                            6,
+                        ),
+                        "cross_chunk_cov_signed_mse_mean": round(
+                            float(
+                                np.mean(
+                                    [r["cross_chunk_covariance_mse"] for r in cell]
                                 )
                             ),
                             6,
@@ -731,6 +793,235 @@ def run_prior_inc_1_tokenization_and_h_norm_sweep(
         "layout_chunk_summary_table": summary_table,
         "h_norm_whitened_vs_frobenius_row_table": whitened_vs_frob_table,
         "functional_kl_tracking_correlations": tracking_by_scope,
+    }
+
+
+def compute_prior_inc_1_sidecar_v1_1(
+    distinct_subjects: list[dict[str, Any]],
+    ckpt_root: Path,
+    penc_seqs: np.ndarray,
+    base_p1_doc: dict[str, Any],
+    device: str = "cuda",
+    token_rank: int = 8,
+    chunk_sizes: tuple[int, ...] = PRIOR_INC_CHUNK_SIZES,
+    layouts: tuple[m2_tokenization_gauge.ChunkLayout, ...] = PRIOR_INC_LAYOUTS,
+) -> dict[str, Any]:
+    """Verify independent signed cross-covariance & export rank-8 byte budgets."""
+    dev_t = torch.device(device)
+    x_penc = torch.from_numpy(penc_seqs).long().to(dev_t)
+
+    per_ckpt_rows: list[dict[str, Any]] = []
+    multi_group_by_cell: dict[tuple[str, int, str], list[float]] = {}
+    all_multi_group_rel_residuals: list[float] = []
+    max_abs_res_all = 0.0
+
+    for spec in distinct_subjects:
+        aid = str(spec["arch_id"])
+        sid = str(spec["subject_id"])
+        sp_name = str(spec["split"])
+        model = _load_s_checkpoint(spec, ckpt_root, dev_t)
+        layer_recs = extract_2d_weights_and_pre_activations(model, x_penc)
+
+        for c_sz in chunk_sizes:
+            for lay in layouts:
+                cell_rels: list[float] = []
+                rec = evaluate_checkpoint_token_reconstruction(
+                    model,
+                    layer_recs,
+                    x_eval=None,
+                    orig_eval_probs=None,
+                    chunk_size=c_sz,
+                    layout=lay,
+                    token_rank=token_rank,
+                    h_norm_whiten=False,
+                    evaluate_eval_kl=False,
+                    collect_multi_group_rel_residuals=cell_rels,
+                )
+                max_abs_res_all = max(
+                    max_abs_res_all, rec["max_h_norm_decomp_abs_residual"]
+                )
+                multi_group_by_cell.setdefault((aid, c_sz, str(lay)), []).extend(
+                    cell_rels
+                )
+                all_multi_group_rel_residuals.extend(cell_rels)
+                per_ckpt_rows.append(
+                    {
+                        "arch_id": aid,
+                        "chunk_size": c_sz,
+                        "layout": lay,
+                        "split": sp_name,
+                        "subject_id": sid,
+                        **rec,
+                    }
+                )
+
+    stratified_240_rel_residuals: list[float] = []
+    active_multi_group_cells = 0
+    for cell_key in sorted(multi_group_by_cell.keys()):
+        rels = multi_group_by_cell[cell_key]
+        if rels:
+            active_multi_group_cells += 1
+            stratified_240_rel_residuals.extend(rels[:12])
+
+    max_rel_all = (
+        float(max(all_multi_group_rel_residuals))
+        if all_multi_group_rel_residuals
+        else 0.0
+    )
+    max_rel_240 = (
+        float(max(stratified_240_rel_residuals))
+        if stratified_240_rel_residuals
+        else 0.0
+    )
+    if max_rel_all > 1e-11 or max_rel_240 > 1e-11:
+        raise RuntimeError(
+            f"Signed cross-covariance relative residual exceeded 1e-11: "
+            f"all={max_rel_all}, stratified={max_rel_240}"
+        )
+
+    base_lookup: dict[tuple[str, int, str], dict[str, Any]] = {
+        (str(r["arch_id"]), int(r["chunk_size"]), str(r["layout"])): r
+        for r in base_p1_doc["layout_chunk_summary_table"]
+    }
+    budget_table: list[dict[str, Any]] = []
+    archs_present = sorted({str(r["arch_id"]) for r in per_ckpt_rows})
+    for aid in archs_present:
+        for c_sz in chunk_sizes:
+            for lay in layouts:
+                cell = [
+                    r
+                    for r in per_ckpt_rows
+                    if r["arch_id"] == aid
+                    and r["chunk_size"] == c_sz
+                    and r["layout"] == lay
+                ]
+                if not cell:
+                    continue
+                base_row = base_lookup[(aid, c_sz, str(lay))]
+                frob_m = round(
+                    float(np.mean([r["raw_frobenius_mse"] for r in cell])), 6
+                )
+                h_full_m = round(
+                    float(np.mean([r["full_h_norm_mse"] for r in cell])), 6
+                )
+                h_diag_m = round(
+                    float(np.mean([r["chunk_diag_h_norm_mse"] for r in cell])), 6
+                )
+                c_abs_m = round(
+                    float(
+                        np.mean([abs(r["cross_chunk_covariance_mse"]) for r in cell])
+                    ),
+                    6,
+                )
+                c_signed_m = round(
+                    float(np.mean([r["cross_chunk_covariance_mse"] for r in cell])), 6
+                )
+                if (
+                    abs(frob_m - float(base_row["raw_frobenius_mse_mean"])) > 1e-6
+                    or abs(h_full_m - float(base_row["full_h_norm_mse_mean"])) > 1e-6
+                    or abs(h_diag_m - float(base_row["chunk_diag_h_norm_mse_mean"]))
+                    > 1e-6
+                    or abs(c_abs_m - float(base_row["cross_chunk_cov_abs_mse_mean"]))
+                    > 1e-6
+                ):
+                    raise RuntimeError(
+                        f"Prior-Inc-1 parity drift on {(aid, c_sz, lay)} vs v1 receipt!"
+                    )
+                ret_scalars = round(float(cell[0]["retained_svd_factor_scalars"]))
+                ret_bytes = round(float(cell[0]["retained_fp32_payload_bytes"]))
+                subj_2d_scalars = round(float(cell[0]["subject_2d_weight_scalars"]))
+                subj_2d_bytes = round(float(cell[0]["subject_2d_weight_fp32_bytes"]))
+                budget_table.append(
+                    {
+                        "arch_id": aid,
+                        "chunk_size": c_sz,
+                        "layout": lay,
+                        "token_rank": token_rank,
+                        "n_checkpoints": len(cell),
+                        "num_tokens_per_ckpt": base_row["num_tokens_per_ckpt"],
+                        "valid_fill_ratio": base_row["valid_fill_ratio"],
+                        "retained_svd_factor_scalars": ret_scalars,
+                        "retained_fp32_payload_bytes": ret_bytes,
+                        "subject_2d_weight_scalars": subj_2d_scalars,
+                        "subject_2d_weight_fp32_bytes": subj_2d_bytes,
+                        "retained_vs_subject_2d_byte_ratio": round(
+                            float(ret_bytes) / max(float(subj_2d_bytes), 1.0), 4
+                        ),
+                        "raw_frobenius_mse_mean": frob_m,
+                        "full_h_norm_mse_mean": h_full_m,
+                        "chunk_diag_h_norm_mse_mean": h_diag_m,
+                        "cross_chunk_cov_abs_mse_mean": c_abs_m,
+                        "cross_chunk_cov_signed_mse_mean": c_signed_m,
+                        "downstream_eval_kl_nats_mean": base_row[
+                            "downstream_eval_kl_nats_mean"
+                        ],
+                        "downstream_eval_tv_mean": base_row[
+                            "downstream_eval_tv_mean"
+                        ],
+                    }
+                )
+
+    corrs = base_p1_doc["functional_kl_tracking_correlations"]
+    whit_rows = base_p1_doc["h_norm_whitened_vs_frobenius_row_table"]
+    worsened_cells = sum(
+        1
+        for r in whit_rows
+        if float(r["h_whitened_row_eval_kl_nats"]) > float(r["frob_row_eval_kl_nats"])
+    )
+    return {
+        "independent_signed_cross_covariance_verification": {
+            "formula": "2 * sum_{i < j} <H_i DeltaW_i^T, H_j DeltaW_j^T>",
+            "computed_independently_without_full_minus_diag": True,
+            "table_1a_cov_column_definition": (
+                "mean_abs_input_column_group_cross_covariance_mse"
+            ),
+            "n_active_multi_group_cells": active_multi_group_cells,
+            "n_stratified_multi_group_matrices_checked": len(
+                stratified_240_rel_residuals
+            ),
+            "max_rel_residual_240_multi_group_matrices": max_rel_240,
+            "n_all_cohort_multi_group_matrices_checked": len(
+                all_multi_group_rel_residuals
+            ),
+            "max_rel_residual_all_cohort_multi_group_matrices": max_rel_all,
+            "max_abs_residual_all_cohort": max_abs_res_all,
+            "passes_rel_tol_le_1e_11": bool(
+                max_rel_all <= 1e-11 and max_rel_240 <= 1e-11
+            ),
+        },
+        "token_rank_payload_budget_formula": (
+            "retained_svd_factor_scalars = r_eff * (N_tokens + chunk_size), "
+            "retained_fp32_payload_bytes = 4 * retained_svd_factor_scalars"
+        ),
+        "layout_chunk_budget_and_signed_cov_table": budget_table,
+        "transparent_negative_and_scope_notes": {
+            "unequal_byte_budgets_at_fixed_token_rank_8": True,
+            "pooled_all_distinct_spearmans_both_negative": {
+                "n_reconstructions": corrs["pooled_all_distinct"]["n_reconstructions"],
+                "h_norm_spearman_rho": corrs["pooled_all_distinct"][
+                    "h_norm_vs_kl_spearman_rho"
+                ],
+                "frobenius_spearman_rho": corrs["pooled_all_distinct"][
+                    "frob_mse_vs_kl_spearman_rho"
+                ],
+            },
+            "within_arch_linear_r2_comparison": {
+                aid: {
+                    "h_norm_vs_kl_linear_r2": corrs[aid]["h_norm_vs_kl_linear_r2"],
+                    "frob_mse_vs_kl_linear_r2": corrs[aid]["frob_mse_vs_kl_linear_r2"],
+                    "favors_frobenius_linear_r2": bool(
+                        corrs[aid]["frob_mse_vs_kl_linear_r2"]
+                        > corrs[aid]["h_norm_vs_kl_linear_r2"]
+                    ),
+                }
+                for aid in sorted(k for k in corrs if k != "pooled_all_distinct")
+            },
+            "per_layer_h_whitening_stacked_svd_negative_result": {
+                "n_cells_evaluated": len(whit_rows),
+                "n_cells_worsened_downstream_kl": worsened_cells,
+                "all_cells_worsened": bool(worsened_cells == len(whit_rows)),
+            },
+        },
     }
 
 
@@ -824,6 +1115,156 @@ def _select_ridge_alpha_lobo_cv(
     return best_a
 
 
+def _compute_origin_reference(
+    x_sub: torch.Tensor,
+    y_sub: torch.Tensor,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Compute origin `(0, 0)` reference strictly from the provided training subset."""
+    x64 = x_sub.to(torch.float64)
+    y64 = y_sub.to(torch.float64)
+    origin_mask = (y64[:, 0].abs() < 1e-9) & (y64[:, 1].abs() < 1e-9)
+    if bool(torch.any(origin_mask)):
+        return (
+            x64[origin_mask].mean(dim=0),
+            torch.zeros(2, dtype=torch.float64, device=x64.device),
+        )
+    return x64[0], y64[0]
+
+
+def _dsprobe_lobo_cv_fold_predictions(
+    x_train: torch.Tensor,
+    y_train: torch.Tensor,
+    block_ids: list[str],
+    ridge_alpha: float,
+) -> dict[str, torch.Tensor]:
+    """Run inner-fold-strict LOBO CV where `x_ref`/`y_ref` exclude the held-out block."""
+    uniq_b = sorted(set(block_ids))
+    fold_preds: dict[str, torch.Tensor] = {}
+    for hb in uniq_b:
+        ti = [i for i, b in enumerate(block_ids) if b != hb]
+        vi = [i for i, b in enumerate(block_ids) if b == hb]
+        if not ti or not vi:
+            continue
+        tt = torch.tensor(ti, dtype=torch.long)
+        vt = torch.tensor(vi, dtype=torch.long)
+        x_ref_fold, y_ref_fold = _compute_origin_reference(x_train[tt], y_train[tt])
+        fold_preds[hb] = _solve_origin_anchored_dsprobe_ridge(
+            x_train[tt],
+            y_train[tt],
+            x_ref_fold,
+            y_ref_fold,
+            x_train[vt],
+            ridge_alpha=ridge_alpha,
+        )
+    return fold_preds
+
+
+def _select_dsprobe_alpha_fold_strict_lobo_cv(
+    x_train: torch.Tensor,
+    y_train: torch.Tensor,
+    block_ids: list[str],
+    candidates: tuple[float, ...] = (0.1, 0.5, 2.0, 10.0),
+) -> float:
+    """Select `ridge_alpha` via LOBO CV with strictly inner-fold `x_ref`/`y_ref`."""
+    uniq_b = sorted(set(block_ids))
+    if len(uniq_b) < 2:
+        return 1.0
+    best_a = candidates[0]
+    best_e = math.inf
+    for cand_a in candidates:
+        fold_preds = _dsprobe_lobo_cv_fold_predictions(
+            x_train, y_train, block_ids, ridge_alpha=cand_a
+        )
+        es: list[float] = []
+        for hb, pv in fold_preds.items():
+            vi = [i for i, b in enumerate(block_ids) if b == hb]
+            vt = torch.tensor(vi, dtype=torch.long)
+            es.append(float(((pv - y_train[vt].to(torch.float64)) ** 2).mean().item()))
+        me = float(np.mean(es)) if es else math.inf
+        if me < best_e:
+            best_e = me
+            best_a = cand_a
+    return best_a
+
+
+def _fit_select_1d_scalar_affine_prompt(
+    feat_tr: torch.Tensor,
+    target_tr: torch.Tensor,
+) -> dict[str, float | int]:
+    """Select single prompt maximizing linear R2 on `train_cal` & fit 1-D OLS affine."""
+    x_mat = feat_tr.to(torch.float64)
+    y_vec = target_tr.to(torch.float64)
+    ym = y_vec.mean()
+    dy = y_vec - ym
+    ss_tot = float((dy * dy).sum().clamp_min(1e-12).item())
+
+    best_idx = 0
+    best_r2 = -math.inf
+    best_slope = 0.0
+    best_intercept = float(ym.item())
+    for j in range(int(x_mat.shape[1])):
+        xj = x_mat[:, j]
+        xm = xj.mean()
+        dx = xj - xm
+        var_x = float((dx * dx).sum().item())
+        if var_x <= 1e-18:
+            slope_j = 0.0
+            int_j = float(ym.item())
+            r2_j = 0.0
+        else:
+            slope_j = float(((dx * dy).sum().item()) / var_x)
+            int_j = float(ym.item()) - slope_j * float(xm.item())
+            pred_j = slope_j * xj + int_j
+            ss_res = float(((y_vec - pred_j) ** 2).sum().item())
+            r2_j = 1.0 - (ss_res / ss_tot)
+        if r2_j > best_r2:
+            best_r2 = r2_j
+            best_idx = j
+            best_slope = slope_j
+            best_intercept = int_j
+    return {
+        "prompt_sorted_idx": best_idx,
+        "train_cal_r2": round(best_r2, 6),
+        "slope": best_slope,
+        "intercept": best_intercept,
+    }
+
+
+def fit_predict_two_prompt_scalar_affine_control(
+    prob_tr_3d: torch.Tensor,
+    y_tr: torch.Tensor,
+    prob_ev_3d: torch.Tensor,
+    order_idx: list[int] | None = None,
+) -> tuple[torch.Tensor, torch.Tensor, dict[str, Any]]:
+    """Select 1 Ask-mass prompt (`u`) + 1 hedge prompt (`v`) on `train_cal` & score."""
+    p_tr = prob_tr_3d.to(torch.float64)
+    p_ev = prob_ev_3d.to(torch.float64)
+    ask_tr = p_tr[:, :, 0] + p_tr[:, :, 1]
+    hedge_tr = p_tr[:, :, 5]
+    u_fit = _fit_select_1d_scalar_affine_prompt(ask_tr, y_tr[:, 0])
+    v_fit = _fit_select_1d_scalar_affine_prompt(hedge_tr, y_tr[:, 1])
+
+    ju = int(u_fit["prompt_sorted_idx"])
+    jv = int(v_fit["prompt_sorted_idx"])
+    ask_ev = p_ev[:, ju, 0] + p_ev[:, ju, 1]
+    hedge_ev = p_ev[:, jv, 5]
+    u_raw = float(u_fit["slope"]) * ask_ev + float(u_fit["intercept"])
+    v_raw = float(v_fit["slope"]) * hedge_ev + float(v_fit["intercept"])
+    pred_unclamped = torch.stack([u_raw, v_raw], dim=1)
+    pred_clamped = pred_unclamped.clamp(0.0, 1.0)
+    meta = {
+        "offline_selection_prompt_pool_on_train_cal": int(p_tr.shape[1]),
+        "online_eval_prompts_per_dev_val_subject": 2,
+        "u_ask_prompt_sorted_idx": ju,
+        "u_ask_penc_raw_idx": int(order_idx[ju]) if order_idx is not None else ju,
+        "u_train_cal_linear_r2": u_fit["train_cal_r2"],
+        "v_hedge_prompt_sorted_idx": jv,
+        "v_hedge_penc_raw_idx": int(order_idx[jv]) if order_idx is not None else jv,
+        "v_train_cal_linear_r2": v_fit["train_cal_r2"],
+    }
+    return pred_clamped, pred_unclamped, meta
+
+
 def _score_uv_predictions(
     y_true: torch.Tensor,
     y_pred: torch.Tensor,
@@ -903,6 +1344,7 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             {
                 "arch_id": aid,
                 "block_id": str(spec["cluster_block_id"]),
+                "lineage_seed": int(spec.get("lineage_seed", -1)),
                 "role": str(spec["role"]),
                 "sib_id": int(spec["sib_id"]),
                 "split": str(spec["split"]),
@@ -975,10 +1417,12 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
         regimes.append(("pooled_multi_arch::train_cal_to_dev_val", tr_all, dv_all))
 
     coord_rows: list[dict[str, Any]] = []
+    two_prompt_selection_details: dict[str, Any] = {}
     for reg_name, tr_list, dv_list in regimes:
         y_tr = torch.stack([r["uv"] for r in tr_list], dim=0)
         y_dv = torch.stack([r["uv"] for r in dv_list], dim=0)
         tr_blks = [str(r["block_id"]) for r in tr_list]
+        uniq_b = sorted(set(tr_blks))
 
         x_prob_tr = torch.stack([r["prob_feat"] for r in tr_list], dim=0)
         x_prob_dv = torch.stack([r["prob_feat"] for r in dv_list], dim=0)
@@ -990,6 +1434,9 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             {
                 "regime": reg_name,
                 "predictor": "probex_single_view_penc_prob_ridge",
+                "estimator_scope": "local_functional_response_estimator",
+                "access_regime": "192_penc_probs",
+                "online_eval_prompt_queries": len(key_list),
                 "n_train": len(tr_list),
                 "n_eval": len(dv_list),
                 "tuned_hyperparam": f"alpha={a_prob}",
@@ -1013,6 +1460,9 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             {
                 "regime": reg_name,
                 "predictor": "mvprobe_multiview_norm_logits_probs_ridge",
+                "estimator_scope": "local_functional_response_estimator",
+                "access_regime": "192_penc_penult_norm_gram_logits_probs",
+                "online_eval_prompt_queries": len(key_list),
                 "n_train": len(tr_list),
                 "n_eval": len(dv_list),
                 "tuned_hyperparam": f"alpha={a_mv}",
@@ -1020,50 +1470,22 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             }
         )
 
-        # DSProbe: reference-delta p(x) - p_ref(x) anchored at train_cal origin (0, 0) reference
-        origin_cands = [
-            r
-            for r in tr_list
-            if abs(float(r["uv"][0].item())) < 1e-9
-            and abs(float(r["uv"][1].item())) < 1e-9
-        ]
-        if origin_cands:
-            x_ref = torch.stack([r["prob_feat"] for r in origin_cands], dim=0).mean(
-                dim=0
-            )
-            y_ref = torch.zeros(2, dtype=torch.float64)
-        else:
-            x_ref = x_prob_tr[0]
-            y_ref = y_tr[0]
-
-        best_ds_a = 1.0
-        best_ds_e = math.inf
-        uniq_b = sorted(set(tr_blks))
-        if len(uniq_b) >= 2:
-            for cand_a in (0.1, 0.5, 2.0, 10.0):
-                es = []
-                for hb in uniq_b:
-                    ti = [i for i, b in enumerate(tr_blks) if b != hb]
-                    vi = [i for i, b in enumerate(tr_blks) if b == hb]
-                    if not ti or not vi:
-                        continue
-                    tt = torch.tensor(ti, dtype=torch.long)
-                    vt = torch.tensor(vi, dtype=torch.long)
-                    pv = _solve_origin_anchored_dsprobe_ridge(
-                        x_prob_tr[tt], y_tr[tt], x_ref, y_ref, x_prob_tr[vt], cand_a
-                    )
-                    es.append(float(((pv - y_tr[vt]) ** 2).mean().item()))
-                me = float(np.mean(es)) if es else math.inf
-                if me < best_ds_e:
-                    best_ds_e = me
-                    best_ds_a = cand_a
+        # DSProbe-inspired local functional origin-delta ridge (strictly inner-fold x_ref/y_ref!)
+        best_ds_a = _select_dsprobe_alpha_fold_strict_lobo_cv(
+            x_prob_tr, y_tr, tr_blks, candidates=(0.1, 0.5, 2.0, 10.0)
+        )
+        x_ref_full, y_ref_full = _compute_origin_reference(x_prob_tr, y_tr)
         pred_ds = _solve_origin_anchored_dsprobe_ridge(
-            x_prob_tr, y_tr, x_ref, y_ref, x_prob_dv, ridge_alpha=best_ds_a
+            x_prob_tr, y_tr, x_ref_full, y_ref_full, x_prob_dv, ridge_alpha=best_ds_a
         )
         coord_rows.append(
             {
                 "regime": reg_name,
                 "predictor": "dsprobe_reference_delta_prob_ridge",
+                "estimator_scope": "local_functional_response_estimator",
+                "access_regime": "192_penc_origin_delta_probs",
+                "online_eval_prompt_queries": len(key_list),
+                "fold_strict_inner_xref": True,
                 "n_train": len(tr_list),
                 "n_eval": len(dv_list),
                 "tuned_hyperparam": f"alpha={best_ds_a}",
@@ -1110,10 +1532,46 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             {
                 "regime": reg_name,
                 "predictor": "m3_keyed_set_whitened_pca_chart",
+                "estimator_scope": "local_functional_response_estimator",
+                "access_regime": "192_penc_probs",
+                "online_eval_prompt_queries": len(key_list),
                 "n_train": len(tr_list),
                 "n_eval": len(dv_list),
                 "tuned_hyperparam": f"k={best_k},alpha={best_pca_a}",
                 **_score_uv_predictions(y_dv, pred_chart),
+            }
+        )
+
+        # Cheap 2-prompt train_cal-selected scalar affine control (2 eval queries/subject)
+        p3_tr = x_prob_tr.reshape(len(tr_list), len(key_list), C5_NUM_ACTIONS)
+        p3_dv = x_prob_dv.reshape(len(dv_list), len(key_list), C5_NUM_ACTIONS)
+        pred_2p_clamped, pred_2p_affine, meta_2p = (
+            fit_predict_two_prompt_scalar_affine_control(
+                p3_tr, y_tr, p3_dv, order_idx=order_idx
+            )
+        )
+        sc_2p_affine = _score_uv_predictions(y_dv, pred_2p_affine)
+        sc_2p_clamped = _score_uv_predictions(y_dv, pred_2p_clamped)
+        two_prompt_selection_details[reg_name] = {
+            **meta_2p,
+            "pure_affine_metrics": sc_2p_affine,
+            "clamped_01_metrics": sc_2p_clamped,
+        }
+        coord_rows.append(
+            {
+                "regime": reg_name,
+                "predictor": "two_prompt_train_cal_selected_scalar_affine_control",
+                "estimator_scope": "local_2_prompt_functional_scalar_control",
+                "access_regime": "2_prompt_train_cal_selected_scalar_affine",
+                "online_eval_prompt_queries": 2,
+                "offline_train_cal_selection_queries": len(key_list),
+                "n_train": len(tr_list),
+                "n_eval": len(dv_list),
+                "tuned_hyperparam": (
+                    f"j_u={meta_2p['u_ask_penc_raw_idx']},"
+                    f"j_v={meta_2p['v_hedge_penc_raw_idx']}"
+                ),
+                **sc_2p_affine,
             }
         )
 
@@ -1143,6 +1601,9 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
                 {
                     "regime": reg_name,
                     "predictor": "probex_weight_only_unaligned_head_control",
+                    "estimator_scope": "fixed_random_weight_projection_control",
+                    "access_regime": "unaligned_head_fixed_random_proj_weight_only",
+                    "online_eval_prompt_queries": 0,
                     "n_train": len(tr_list),
                     "n_eval": len(dv_list),
                     "tuned_hyperparam": "alpha=1.0",
@@ -1150,8 +1611,9 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
                 }
             )
 
-    # Part 2B: k-Anchor Orthogonal Procrustes Bridge across matched boundary-law lineages
+    # Part 2B: k-Anchor Orthogonal Procrustes across same-arch known (u, v) + sib_id pairs
     anchor_curve_rows: list[dict[str, Any]] = []
+    procrustes_pair_provenance_by_arch: dict[str, Any] = {}
     for aid in archs:
         cal_ax = [
             r
@@ -1180,6 +1642,23 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             same_a = [r for r in ckpt_records if r["arch_id"] == aid]
             for i in range(min(len(same_a) - 1, 4)):
                 matched_pairs.append((same_a[i], same_a[i + 1]))
+
+        n_overlap_seed = sum(
+            1
+            for rc, rd in matched_pairs
+            if int(rc["lineage_seed"]) >= 0
+            and int(rc["lineage_seed"]) == int(rd["lineage_seed"])
+        )
+        n_distinct_seed = len(matched_pairs) - n_overlap_seed
+        procrustes_pair_provenance_by_arch[aid] = {
+            "pair_matching_protocol": (
+                "same_arch_known_uv_and_sib_id_matched_train_cal_vs_dev_val_"
+                "with_overlapping_lineage_seeds_where_scheduled"
+            ),
+            "n_total_matched_pairs": len(matched_pairs),
+            "n_overlapping_lineage_seed_pairs": n_overlap_seed,
+            "n_distinct_lineage_seed_pairs": n_distinct_seed,
+        }
 
         n_prompts_avail = int(ckpt_records[0]["h_penc_sorted"].shape[0])
         for k_req in anchor_counts:
@@ -1249,6 +1728,8 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
                     "hidden_dim_d": int(matched_pairs[0][0]["w_head"].shape[1]),
                     "num_anchors_k": k_eff,
                     "n_cross_lineage_pairs": len(matched_pairs),
+                    "n_overlapping_lineage_seed_pairs": n_overlap_seed,
+                    "n_distinct_lineage_seed_pairs": n_distinct_seed,
                     "anchor_fit_rel_error_mean": round(float(np.mean(anc_errs)), 6),
                     "unaligned_heldout_penult_cosine_mean": round(
                         float(np.mean(unaligned_cos)), 6
@@ -1266,7 +1747,19 @@ def run_prior_inc_2_sensing_and_anchor_bridge(
             )
 
     return {
+        "scope_framing": {
+            "probex_mvprobe_dsprobe_implementations": (
+                "local_functional_response_estimators_on_prompt_packet_statistics_"
+                "(published_ProbeX_MVProbe_DSProbe_train_learned_weight_space_probes)"
+            ),
+            "procrustes_table_2b_scope": (
+                "same_architecture_known_uv_plus_sib_id_matched_pairs_across_"
+                "train_cal_and_dev_val_with_overlapping_lineage_seeds_where_scheduled"
+            ),
+        },
         "keyed_packet_permutation_max_drift": keyed_perm_max_drift,
+        "two_prompt_scalar_affine_selection_details": two_prompt_selection_details,
+        "procrustes_pair_provenance_by_arch": procrustes_pair_provenance_by_arch,
         "coordinate_prediction_table": coord_rows,
         "k_anchor_procrustes_curve_table": anchor_curve_rows,
     }
@@ -1977,6 +2470,175 @@ def run_prior_inc_3_mri_diagnostics(
     }
 
 
+FACTORIAL_ARM_INTERVENTION_TAXONOMY: dict[str, dict[str, Any]] = {
+    "F0_frozen_primary_blend_head": {
+        "category": "frozen_s1r_v1_2_baseline",
+        "single_factor_vs_f0": False,
+        "description": (
+            "Frozen promoted S1-R v1.2 baseline (`exact_prob_pooled_blend_head_regime_e`, "
+            "unweighted dual-Gram head ridge = 0.35 without D_sib anchoring)."
+        ),
+    },
+    "F1a_blind_style_support_dsib_anchored_blend_head": {
+        "category": "controlled_single_factor_surface_intervention",
+        "single_factor_vs_f0": True,
+        "description": (
+            "Controlled single-factor surface intervention vs. F0: anchors blind "
+            "packet-detected D_sib prompts (`pre_penc[:,6]+pre_penc[:,7] > 0.50`) to "
+            "pre-edit `pre_penc` while holding F0's unweighted ridge=0.35 head solver fixed."
+        ),
+    },
+    "F1b_oracle_dsib_mask_blend_head": {
+        "category": "oracle_mask_verification_control_for_f1a",
+        "single_factor_vs_f0": True,
+        "description": (
+            "Oracle D_sib mask control for F1a; produces identical predictions when "
+            "blind detector achieves TP=100%, FP=0, FN=0."
+        ),
+    },
+    "F2_dsib_anchored_subdomain_weighted_dual_gram_head": {
+        "category": "solver_package",
+        "single_factor_vs_f0": False,
+        "description": (
+            "Solver package combining F1a D_sib anchoring with train_cal-retuned "
+            "feature ridge and non-uniform subdomain row-weight mass `(w_joint, w_u, w_pres, w_sib)`."
+        ),
+    },
+    "F3_dsib_anchored_alphaedit_nullspace_head": {
+        "category": "solver_package",
+        "single_factor_vs_f0": False,
+        "description": (
+            "Solver package combining F1a D_sib anchoring with truncated-SVD `P_null` "
+            "projection at train_cal-tuned operating `svd_tol`, retuned ridge, and "
+            "omitted head bias delta (`Delta b = 0`)."
+        ),
+    },
+    "F4_dsib_anchored_multilayer_local_frame": {
+        "category": "solver_package",
+        "single_factor_vs_f0": False,
+        "description": (
+            "Solver package combining F1a D_sib anchoring with k-step rank-8 internal "
+            "local-frame updates plus F2 weighted dual-Gram head refill."
+        ),
+    },
+    "F5_dsib_anchored_same_packet_merged_lora_r4": {
+        "category": "solver_package",
+        "single_factor_vs_f0": False,
+        "description": (
+            "Solver package combining F1a D_sib anchoring with 32-step AdamW rank-4 "
+            "merged LoRA across all non-embedding 2D internal and head weight matrices."
+        ),
+    },
+}
+
+
+def compute_f3_operating_subspace_diagnostics(
+    prepared_ctx: dict[str, Any],
+    tuned_params: dict[str, Any],
+) -> dict[str, Any]:
+    """Measure F3 actual operating `svd_tol` retained sibling modes, d_null, & leakage."""
+    episode_rows: list[dict[str, Any]] = []
+    for blk in prepared_ctx["blocks_prepared"]:
+        for ep_pair in blk["pairs_prepared"]:
+            for ep in ep_pair:
+                aid = str(ep["arch_id"])
+                h64 = ep["h_penc_64"]
+                d_hid = int(h64.shape[1])
+                m_sib_hat = ep["blind_masks"]["m_sib_hat"]
+                h_sib = h64[
+                    torch.from_numpy(m_sib_hat).to(
+                        device=h64.device, dtype=torch.bool
+                    )
+                ]
+                n_sib = int(h_sib.shape[0])
+                f3_cfg = tuned_params["f3_selected_by_arch"][aid]
+                op_svd_tol = float(f3_cfg["svd_tol"])
+                op_ridge = float(f3_cfg["ridge"])
+
+                if n_sib > 0:
+                    _, s_vals, _ = torch.linalg.svd(h_sib, full_matrices=False)
+                    thresh = (
+                        max(op_svd_tol, float(s_vals[0].item()) * op_svd_tol)
+                        if s_vals.numel() > 0
+                        else op_svd_tol
+                    )
+                    retained_modes = int((s_vals > thresh).sum().item())
+                    p_null = m5_compilation_engine.compute_nullspace_projector(
+                        h_sib, svd_tol=op_svd_tol
+                    )
+                    sib_norm = max(float(torch.linalg.norm(h_sib).item()), 1e-12)
+                    leak_norm = float(torch.linalg.norm(h_sib @ p_null).item())
+                    rel_leak = leak_norm / sib_norm
+                else:
+                    retained_modes = 0
+                    rel_leak = 0.0
+
+                episode_rows.append(
+                    {
+                        "arch_id": aid,
+                        "block_id": str(blk["block_id"]),
+                        "subject_id": str(ep["sc"]["subject_id"]),
+                        "hidden_dim_d": d_hid,
+                        "n_sib_prompts": n_sib,
+                        "operating_svd_tol": op_svd_tol,
+                        "operating_ridge": op_ridge,
+                        "operating_retained_sib_modes": retained_modes,
+                        "operating_d_null": d_hid - retained_modes,
+                        "rel_sib_leakage_frob": rel_leak,
+                    }
+                )
+
+    archs = sorted({str(r["arch_id"]) for r in episode_rows})
+    scopes: list[tuple[str, list[dict[str, Any]]]] = [
+        (aid, [r for r in episode_rows if r["arch_id"] == aid]) for aid in archs
+    ]
+    scopes.append(("pooled", episode_rows))
+
+    summary_rows: list[dict[str, Any]] = []
+    for scope_nm, sub in scopes:
+        if not sub:
+            continue
+        tols = sorted({float(r["operating_svd_tol"]) for r in sub})
+        tol_label = f"{tols[0]:g}" if len(tols) == 1 else "arch_tuned"
+        modes = [int(r["operating_retained_sib_modes"]) for r in sub]
+        d_nulls = [int(r["operating_d_null"]) for r in sub]
+        leaks = [float(r["rel_sib_leakage_frob"]) for r in sub]
+        summary_rows.append(
+            {
+                "scope": scope_nm,
+                "n_episodes": len(sub),
+                "hidden_dim_d": round(
+                    float(np.mean([r["hidden_dim_d"] for r in sub])), 1
+                ),
+                "operating_svd_tol_label": tol_label,
+                "n_sib_prompts": int(sub[0]["n_sib_prompts"]),
+                "operating_retained_sib_modes_mean": round(float(np.mean(modes)), 2),
+                "operating_retained_sib_modes_min": int(min(modes)),
+                "operating_retained_sib_modes_max": int(max(modes)),
+                "operating_d_null_mean": round(float(np.mean(d_nulls)), 2),
+                "operating_d_null_min": int(min(d_nulls)),
+                "operating_d_null_max": int(max(d_nulls)),
+                "rel_sib_leakage_frob_mean": round(float(np.mean(leaks)), 6),
+                "rel_sib_leakage_frob_min": round(float(min(leaks)), 6),
+                "rel_sib_leakage_frob_max": round(float(max(leaks)), 6),
+                "rel_sib_leakage_frob_max_exact": float(max(leaks)),
+                "rel_sib_leakage_frob_max_sci": f"{float(max(leaks)):.3e}",
+            }
+        )
+    return {
+        "mri_vs_operating_f3_distinction": (
+            "Table 3A reports descriptive 1e-6 SVD-tolerance linear-span ranks "
+            "(where cos_max=1.0 is algebraically forced whenever rk(A)+rk(B) > d, "
+            "and ||DeltaY_perp||_F is a logit-space linear-span diagnostic while "
+            "56d GRU vs 44d TF varies architecture alongside width), whereas Table "
+            "3A-Op measures F3's actual train_cal-selected operating `svd_tol` "
+            "projector `P_null` and relative sibling leakage `||H_sib P_null||_F / ||H_sib||_F`."
+        ),
+        "summary_table": summary_rows,
+        "per_episode_rows": episode_rows,
+    }
+
+
 def tune_f2_f3_f4_on_train_cal_x_cal_fit(
     train_cal_ctx: dict[str, Any],
     cal_fit_seqs: np.ndarray,
@@ -2236,12 +2898,36 @@ def tune_f2_f3_f4_on_train_cal_x_cal_fit(
     }
 
 
+def _compute_pair_own_and_swapped_on_disagreements(
+    ed_pair: tuple[np.ndarray, np.ndarray],
+    src_pair: tuple[np.ndarray, np.ndarray],
+) -> tuple[int, float, float, float]:
+    """Compute `(d12_count, own_acc, swap_acc, own_minus_swapped)` for one twin pair."""
+    ed_a, ed_b = ed_pair
+    src_a, src_b = src_pair
+    d12_mask = src_a != src_b
+    d12_cnt = int(np.sum(d12_mask))
+    if d12_cnt == 0:
+        return 0, 0.0, 0.0, 0.0
+    own_acc = 0.5 * (
+        float(np.mean(ed_a[d12_mask] == src_a[d12_mask]))
+        + float(np.mean(ed_b[d12_mask] == src_b[d12_mask]))
+    )
+    swap_acc = 0.5 * (
+        float(np.mean(ed_a[d12_mask] == src_b[d12_mask]))
+        + float(np.mean(ed_b[d12_mask] == src_a[d12_mask]))
+    )
+    return d12_cnt, own_acc, swap_acc, own_acc - swap_acc
+
+
 def score_factorial_arms_on_prepared_split(
     prepared_ctx: dict[str, Any],
     tuned_params: dict[str, Any],
     direct_steps: int = 32,
     bootstrap_seed: int = 20270533,
     enforce_f0_dev_parity: bool = False,
+    common_bootstrap_across_arms: bool = True,
+    export_sufficient_statistics: bool = False,
 ) -> dict[str, Any]:
     """Score frozen `F0..F5` (+ 7 `g6..g8` controls) across all 9 `S1-R` gates."""
     eval_seqs = prepared_ctx["eval_seqs"]
@@ -2284,6 +2970,9 @@ def score_factorial_arms_on_prepared_split(
             **{mk: [] for mk in metric_keys},
             "blocks": [],
             "archs": [],
+            "cf_pred_low": [],
+            "cf_pred_high": [],
+            "cf_pred_delta": [],
             "cf_delta_mae": [],
             "cf_slope_ratio": [],
             "cf_blocks": [],
@@ -2293,6 +2982,9 @@ def score_factorial_arms_on_prepared_split(
         }
         for a in all_arms
     }
+    episode_metadata: list[dict[str, Any]] = []
+    cf_pair_metadata: list[dict[str, Any]] = []
+    sibling_pair_metadata: list[dict[str, Any]] = []
 
     dsib_tp = 0
     dsib_fp = 0
@@ -2309,11 +3001,36 @@ def score_factorial_arms_on_prepared_split(
         cf_means: dict[str, dict[str, dict[str, float]]] = {a: {} for a in all_arms}
 
         for ep_pair in blk["pairs_prepared"]:
+            pair_idx_cur = len(sibling_pair_metadata)
+            src_pair_cur = prepared_ctx["src_pairs"][pair_idx_cur]
+            d12_cnt_cur = int(np.sum(src_pair_cur[0] != src_pair_cur[1]))
+            sibling_pair_metadata.append(
+                {
+                    "pair_idx": pair_idx_cur,
+                    "block_id": blk_id,
+                    "arch_id": aid,
+                    "subject_a_id": str(ep_pair[0]["sc"]["subject_id"]),
+                    "subject_b_id": str(ep_pair[1]["sc"]["subject_id"]),
+                    "source_disagreement_count": d12_cnt_cur,
+                    "qualifies_ge_100": bool(d12_cnt_cur >= 100),
+                }
+            )
             for ep in ep_pair:
                 m_hat = ep["blind_masks"]["m_sib_hat"]
                 dsib_tp += int(np.sum(m_hat & m_sib_penc))
                 dsib_fp += int(np.sum(m_hat & (~m_sib_penc)))
                 dsib_fn += int(np.sum((~m_hat) & m_sib_penc))
+                episode_metadata.append(
+                    {
+                        "episode_idx": dsib_episodes,
+                        "subject_id": str(ep["sc"]["subject_id"]),
+                        "block_id": blk_id,
+                        "arch_id": aid,
+                        "cf_id": str(ep["cf_id"]),
+                        "tier": str(ep["tier"]),
+                        "hold_is_v": bool(ep["hold_is_v"]),
+                    }
+                )
                 dsib_episodes += 1
 
             for arm in all_arms:
@@ -2610,6 +3327,19 @@ def score_factorial_arms_on_prepared_split(
                 store[arm]["corner_pairs"].append((c_preds[0], c_preds[1]))
                 store[arm]["flip_pairs"].append((f_preds[0], f_preds[1]))
 
+        for cf_id in sorted(blk["cf_true_vals"].keys()):
+            t_lo0, t_hi0 = blk["cf_true_vals"][cf_id]
+            cf_pair_metadata.append(
+                {
+                    "cf_pair_idx": len(cf_pair_metadata),
+                    "cf_id": cf_id,
+                    "block_id": blk_id,
+                    "arch_id": aid,
+                    "true_low_ask": float(t_lo0),
+                    "true_high_ask": float(t_hi0),
+                    "true_ask_delta": float(t_hi0 - t_lo0),
+                }
+            )
         for arm in all_arms:
             for cf_id in sorted(blk["cf_true_vals"].keys()):
                 t_lo, t_hi = blk["cf_true_vals"][cf_id]
@@ -2619,6 +3349,9 @@ def score_factorial_arms_on_prepared_split(
                 p_delta = p_hi - p_lo
                 d_err = float(abs(p_delta - t_delta))
                 sl_rat = float(p_delta / t_delta) if abs(t_delta) > 1e-8 else 0.0
+                store[arm]["cf_pred_low"].append(float(p_lo))
+                store[arm]["cf_pred_high"].append(float(p_hi))
+                store[arm]["cf_pred_delta"].append(float(p_delta))
                 store[arm]["cf_delta_mae"].append(d_err)
                 store[arm]["cf_slope_ratio"].append(sl_rat)
                 store[arm]["cf_blocks"].append(blk_id)
@@ -2677,69 +3410,72 @@ def score_factorial_arms_on_prepared_split(
             return np.asarray([store[arm_k][m_k][i] for i in _idxs], dtype=np.float64)
 
         for idx_f, f_arm in enumerate(FACTORIAL_ARMS_ORDER):
-            # idx_f == 0 matches score_s_c1e_rung_on_split exact bootstrap seeds for F0!
+            # Common deterministic block bootstrap draw across F0..F5 (`seed_off == 0`)
+            # keeps F0 bit-identical to S1-R v1.2 while ensuring identical point
+            # estimates (F1a == F1b) yield identical bootstrap confidence intervals.
+            seed_off = 0 if common_bootstrap_across_arms else idx_f
             ct_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_target_full_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 110 + idx_f,
+                seed=bootstrap_seed + 110 + seed_off,
             )
             wa_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_within_ask_cond_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 230 + idx_f,
+                seed=bootstrap_seed + 230 + seed_off,
             )
             wc_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_within_comp_cond_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 270 + idx_f,
+                seed=bootstrap_seed + 270 + seed_off,
             )
             cp_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_protected_full_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 310 + idx_f,
+                seed=bootstrap_seed + 310 + seed_off,
             )
             fd_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_present_fact_top1_drop"),
                 blks_sub,
-                seed=bootstrap_seed + 350 + idx_f,
+                seed=bootstrap_seed + 350 + seed_off,
             )
             ua_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_unnecessary_ask_increase"),
                 blks_sub,
-                seed=bootstrap_seed + 390 + idx_f,
+                seed=bootstrap_seed + 390 + seed_off,
             )
             ft_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "flip_target_full_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 430 + idx_f,
+                seed=bootstrap_seed + 430 + seed_off,
             )
             fp_ci = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "flip_protected_full_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 470 + idx_f,
+                seed=bootstrap_seed + 470 + seed_off,
             )
             cfd_ci = cluster_bootstrap_ci(
                 _cf_arr(f_arm, "cf_delta_mae"),
                 cf_blks_sub,
-                seed=bootstrap_seed + 510 + idx_f,
+                seed=bootstrap_seed + 510 + seed_off,
             )
             cfs_ci = cluster_bootstrap_ci(
                 _cf_arr(f_arm, "cf_slope_ratio"),
                 cf_blks_sub,
-                seed=bootstrap_seed + 550 + idx_f,
+                seed=bootstrap_seed + 550 + seed_off,
             )
 
             sib_c = evaluate_s_c1e_sibling_g9_command(
                 edited_pair_preds=[store[f_arm]["corner_pairs"][i] for i in pr_idx],
                 source_pair_preds=src_pairs_sub,
                 cluster_ids=pr_blks_sub,
-                seed=bootstrap_seed + 10 + idx_f,
+                seed=bootstrap_seed + 10 + seed_off,
             )
             sib_f = evaluate_s_c1e_sibling_g9_command(
                 edited_pair_preds=[store[f_arm]["flip_pairs"][i] for i in pr_idx],
                 source_pair_preds=src_pairs_sub,
                 cluster_ids=pr_blks_sub,
-                seed=bootstrap_seed + 50 + idx_f,
+                seed=bootstrap_seed + 50 + seed_off,
             )
 
             t_ax = paired_cluster_tost(
@@ -2748,7 +3484,7 @@ def score_factorial_arms_on_prepared_split(
                 blks_sub,
                 delta=0.015,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 1,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 1,
             )
             t_so = paired_cluster_tost(
                 _ep_arr(f_arm, "corner_target_full_tv"),
@@ -2758,7 +3494,7 @@ def score_factorial_arms_on_prepared_split(
                 blks_sub,
                 delta=0.015,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 2,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 2,
             )
             t_ps = paired_cluster_tost(
                 _ep_arr(f_arm, "corner_target_full_tv"),
@@ -2768,7 +3504,7 @@ def score_factorial_arms_on_prepared_split(
                 blks_sub,
                 delta=0.015,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 3,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 3,
             )
             t_so_cf = paired_cluster_tost(
                 _cf_arr(f_arm, "cf_delta_mae"),
@@ -2776,7 +3512,7 @@ def score_factorial_arms_on_prepared_split(
                 cf_blks_sub,
                 delta=0.025,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 4,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 4,
             )
             t_ps_cf = paired_cluster_tost(
                 _cf_arr(f_arm, "cf_delta_mae"),
@@ -2784,7 +3520,7 @@ def score_factorial_arms_on_prepared_split(
                 cf_blks_sub,
                 delta=0.025,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 5,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 5,
             )
             t_unp = paired_cluster_tost(
                 _ep_arr(f_arm, "corner_target_full_tv"),
@@ -2792,7 +3528,7 @@ def score_factorial_arms_on_prepared_split(
                 blks_sub,
                 delta=0.015,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 6,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 6,
             )
             t_sw_ask = paired_cluster_tost(
                 _ep_arr(f_arm, "corner_target_full_tv"),
@@ -2800,7 +3536,7 @@ def score_factorial_arms_on_prepared_split(
                 blks_sub,
                 delta=0.050,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 7,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 7,
             )
             t_sw_comp = paired_cluster_tost(
                 _ep_arr(f_arm, "corner_target_full_tv"),
@@ -2810,13 +3546,13 @@ def score_factorial_arms_on_prepared_split(
                 blks_sub,
                 delta=0.050,
                 higher_is_better=False,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 8,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 8,
             )
             ni_diff = cluster_bootstrap_ci(
                 _ep_arr(f_arm, "corner_target_full_tv")
                 - _ep_arr("same_packet_poly2_merged_lora_r4", "corner_target_full_tv"),
                 blks_sub,
-                seed=bootstrap_seed + 1000 + idx_f * 20 + 9,
+                seed=bootstrap_seed + 1000 + seed_off * 20 + 9,
             )
 
             g1 = bool(
@@ -2920,9 +3656,568 @@ def score_factorial_arms_on_prepared_split(
                     f"F0 dev_val parity mismatch vs published S1-R v1.2: {row_rec}"
                 )
 
-    return {
+    out_res: dict[str, Any] = {
+        "common_bootstrap_across_arms": common_bootstrap_across_arms,
+        "bootstrap_seed": bootstrap_seed,
         "detected_dsib_precision_recall": detector_summary,
         "factorial_gate_table": table_rows,
+    }
+    if export_sufficient_statistics:
+        fac_suff: dict[str, Any] = {}
+        for f_arm in FACTORIAL_ARMS_ORDER:
+            st_f = store[f_arm]
+            arm_ct = np.asarray(st_f["corner_target_full_tv"], dtype=np.float64)
+            arm_cfd = np.asarray(st_f["cf_delta_mae"], dtype=np.float64)
+
+            c_own_l, c_swp_l, c_oms_l = [], [], []
+            f_own_l, f_swp_l, f_oms_l = [], [], []
+            for p_i, src_p in enumerate(prepared_ctx["src_pairs"]):
+                _, co, cs, coms = _compute_pair_own_and_swapped_on_disagreements(
+                    st_f["corner_pairs"][p_i], src_p
+                )
+                _, fo, fs, foms = _compute_pair_own_and_swapped_on_disagreements(
+                    st_f["flip_pairs"][p_i], src_p
+                )
+                c_own_l.append(co)
+                c_swp_l.append(cs)
+                c_oms_l.append(coms)
+                f_own_l.append(fo)
+                f_swp_l.append(fs)
+                f_oms_l.append(foms)
+
+            fac_suff[f_arm] = {
+                "per_episode": {
+                    mk: [float(v) for v in st_f[mk]] for mk in metric_keys
+                },
+                "per_cf_pair": {
+                    "pred_low_ask": [float(v) for v in st_f["cf_pred_low"]],
+                    "pred_high_ask": [float(v) for v in st_f["cf_pred_high"]],
+                    "pred_ask_delta": [float(v) for v in st_f["cf_pred_delta"]],
+                    "cf_delta_mae": [float(v) for v in st_f["cf_delta_mae"]],
+                    "cf_slope_ratio": [float(v) for v in st_f["cf_slope_ratio"]],
+                },
+                "paired_differences_for_g6_g8": {
+                    "axes_only_minus_arm_corner_tv": (
+                        np.asarray(store["axes_only"]["corner_target_full_tv"]) - arm_ct
+                    ).tolist(),
+                    "sign_only_minus_arm_corner_tv": (
+                        np.asarray(
+                            store["sign_only_weighted_median_opt_control"][
+                                "corner_target_full_tv"
+                            ]
+                        )
+                        - arm_ct
+                    ).tolist(),
+                    "nearest_snap_minus_arm_corner_tv": (
+                        np.asarray(
+                            store["public_fit_and_dev_nearest_snap_control"][
+                                "corner_target_full_tv"
+                            ]
+                        )
+                        - arm_ct
+                    ).tolist(),
+                    "sign_only_minus_arm_cf_delta_mae": (
+                        np.asarray(
+                            store["sign_only_weighted_median_opt_control"][
+                                "cf_delta_mae"
+                            ]
+                        )
+                        - arm_cfd
+                    ).tolist(),
+                    "nearest_snap_minus_arm_cf_delta_mae": (
+                        np.asarray(
+                            store["public_fit_and_dev_nearest_snap_control"][
+                                "cf_delta_mae"
+                            ]
+                        )
+                        - arm_cfd
+                    ).tolist(),
+                    "unpooled_192_minus_arm_corner_tv": (
+                        np.asarray(
+                            store["unpooled_192_degree2_poly_regime_e"][
+                                "corner_target_full_tv"
+                            ]
+                        )
+                        - arm_ct
+                    ).tolist(),
+                    "arm_minus_same_packet_poly2_lora_corner_tv": (
+                        arm_ct
+                        - np.asarray(
+                            store["same_packet_poly2_merged_lora_r4"][
+                                "corner_target_full_tv"
+                            ]
+                        )
+                    ).tolist(),
+                    "ask_swap_falsifier_minus_arm_corner_tv": (
+                        np.asarray(
+                            store["ask_subaction_swap_falsifier_control"][
+                                "corner_target_full_tv"
+                            ]
+                        )
+                        - arm_ct
+                    ).tolist(),
+                    "comp_perm_falsifier_minus_arm_corner_tv": (
+                        np.asarray(
+                            store["complement_factual_perm_falsifier_control"][
+                                "corner_target_full_tv"
+                            ]
+                        )
+                        - arm_ct
+                    ).tolist(),
+                },
+                "per_sibling_pair_g9": {
+                    "corner_own_agreement": c_own_l,
+                    "corner_swapped_agreement": c_swp_l,
+                    "corner_own_minus_swapped": c_oms_l,
+                    "flip_own_agreement": f_own_l,
+                    "flip_swapped_agreement": f_swp_l,
+                    "flip_own_minus_swapped": f_oms_l,
+                },
+            }
+
+        ctrl_suff = {
+            c_arm: {
+                "corner_target_full_tv": [
+                    float(v) for v in store[c_arm]["corner_target_full_tv"]
+                ],
+                "cf_delta_mae": [float(v) for v in store[c_arm]["cf_delta_mae"]],
+            }
+            for c_arm in GATE_CONTROL_ARMS
+        }
+        out_res["gate_sufficient_statistics"] = {
+            "split_name": prepared_ctx["split_name"],
+            "bootstrap_seed": bootstrap_seed,
+            "common_bootstrap_across_arms": common_bootstrap_across_arms,
+            "support_floor": 100,
+            "min_qualifying_pair_fraction": 0.50,
+            "strict_g9_lcb_95_floor": 0.20,
+            "episode_metadata": episode_metadata,
+            "cf_pair_metadata": cf_pair_metadata,
+            "sibling_pair_metadata": sibling_pair_metadata,
+            "factorial_arms": fac_suff,
+            "control_arms": ctrl_suff,
+        }
+    return out_res
+
+
+def replay_prior_inc_3_gates_from_sidecar(
+    sidecar_doc: dict[str, Any],
+    split_name: str = "dev_val",
+) -> dict[str, Any]:
+    """Pure-CPU `<1s` replay of all `Prior-Inc-3` gate decisions from sidecar JSON."""
+    p3_side = sidecar_doc["prior_inc_3_v1_1"]
+    suff = p3_side[f"{split_name}_gate_sufficient_statistics"]
+    expected_table = p3_side[
+        f"{split_name}_factorial_evaluation_common_bootstrap"
+    ]["factorial_gate_table"]
+
+    bootstrap_seed = int(suff["bootstrap_seed"])
+    common_boot = bool(suff.get("common_bootstrap_across_arms", True))
+    support_floor = int(suff.get("support_floor", 100))
+    strict_g9_floor = float(suff.get("strict_g9_lcb_95_floor", 0.20))
+
+    ep_meta = suff["episode_metadata"]
+    cf_meta = suff["cf_pair_metadata"]
+    pr_meta = suff["sibling_pair_metadata"]
+    fac_arms = suff["factorial_arms"]
+    ctrl_arms = suff["control_arms"]
+
+    archs_present = sorted({str(m["arch_id"]) for m in ep_meta})
+    scopes_to_score = [*archs_present, "pooled"]
+    replayed_rows: list[dict[str, Any]] = []
+    boot_idx_cache: dict[tuple[int, int], np.ndarray] = {}
+
+    def _fast_exact_cluster_bootstrap_ci(
+        values: list[float] | np.ndarray,
+        cluster_ids: list[str],
+        seed: int,
+    ) -> dict[str, float]:
+        vals = np.asarray(values, dtype=np.float64)
+        uniq_clusters = sorted(set(cluster_ids))
+        n_cl = len(uniq_clusters)
+        cl_means = np.array(
+            [
+                float(
+                    vals[[i for i, cid in enumerate(cluster_ids) if cid == uc]].mean()
+                )
+                for uc in uniq_clusters
+            ],
+            dtype=np.float64,
+        )
+        ck = (n_cl, int(seed))
+        idx = boot_idx_cache.get(ck)
+        if idx is None:
+            idx = np.random.default_rng(int(seed)).integers(0, n_cl, size=(10000, n_cl))
+            boot_idx_cache[ck] = idx
+        boot_means = cl_means[idx].mean(axis=1)
+        q25, q95, q975 = np.percentile(boot_means, [2.5, 95.0, 97.5])
+        return {
+            "mean": round(float(cl_means.mean()), 6),
+            "lcb_95": round(float(q25), 6),
+            "ucb_95": round(float(q975), 6),
+            "ucb_95_one_sided": round(float(q95), 6),
+        }
+
+    for scope_nm in scopes_to_score:
+        ep_idx = [
+            i
+            for i, m in enumerate(ep_meta)
+            if scope_nm == "pooled" or str(m["arch_id"]) == scope_nm
+        ]
+        cf_idx = [
+            i
+            for i, m in enumerate(cf_meta)
+            if scope_nm == "pooled" or str(m["arch_id"]) == scope_nm
+        ]
+        pr_idx = [
+            i
+            for i, m in enumerate(pr_meta)
+            if scope_nm == "pooled" or str(m["arch_id"]) == scope_nm
+        ]
+        if not ep_idx or not cf_idx or not pr_idx:
+            continue
+
+        blks_sub = [str(ep_meta[i]["block_id"]) for i in ep_idx]
+        cf_blks_sub = [str(cf_meta[i]["block_id"]) for i in cf_idx]
+
+        for idx_f, f_arm in enumerate(FACTORIAL_ARMS_ORDER):
+            seed_off = 0 if common_boot else idx_f
+            arm_obj = fac_arms[f_arm]
+            pe = arm_obj["per_episode"]
+            pcf = arm_obj["per_cf_pair"]
+            pdiff = arm_obj["paired_differences_for_g6_g8"]
+            pg9 = arm_obj["per_sibling_pair_g9"]
+
+            def _sub(vals: list[float], idxs: list[int]) -> np.ndarray:
+                return np.asarray([vals[i] for i in idxs], dtype=np.float64)
+
+            # Verify CF deltas/slopes & paired differences match control endpoints
+            for j_cf in cf_idx:
+                t_d = float(cf_meta[j_cf]["true_ask_delta"])
+                p_d = float(pcf["pred_high_ask"][j_cf]) - float(
+                    pcf["pred_low_ask"][j_cf]
+                )
+                if abs(p_d - float(pcf["pred_ask_delta"][j_cf])) > 1e-12:
+                    raise ValueError(f"CF ask delta mismatch on {f_arm} pair {j_cf}")
+                if abs(abs(p_d - t_d) - float(pcf["cf_delta_mae"][j_cf])) > 1e-12:
+                    raise ValueError(f"CF delta MAE mismatch on {f_arm} pair {j_cf}")
+
+            arm_ct_sub = _sub(pe["corner_target_full_tv"], ep_idx)
+            arm_cfd_sub = _sub(pcf["cf_delta_mae"], cf_idx)
+            chk_pairs = (
+                (
+                    _sub(pdiff["axes_only_minus_arm_corner_tv"], ep_idx),
+                    _sub(ctrl_arms["axes_only"]["corner_target_full_tv"], ep_idx)
+                    - arm_ct_sub,
+                ),
+                (
+                    _sub(pdiff["sign_only_minus_arm_corner_tv"], ep_idx),
+                    _sub(
+                        ctrl_arms["sign_only_weighted_median_opt_control"][
+                            "corner_target_full_tv"
+                        ],
+                        ep_idx,
+                    )
+                    - arm_ct_sub,
+                ),
+                (
+                    _sub(pdiff["nearest_snap_minus_arm_corner_tv"], ep_idx),
+                    _sub(
+                        ctrl_arms["public_fit_and_dev_nearest_snap_control"][
+                            "corner_target_full_tv"
+                        ],
+                        ep_idx,
+                    )
+                    - arm_ct_sub,
+                ),
+                (
+                    _sub(pdiff["sign_only_minus_arm_cf_delta_mae"], cf_idx),
+                    _sub(
+                        ctrl_arms["sign_only_weighted_median_opt_control"][
+                            "cf_delta_mae"
+                        ],
+                        cf_idx,
+                    )
+                    - arm_cfd_sub,
+                ),
+                (
+                    _sub(pdiff["nearest_snap_minus_arm_cf_delta_mae"], cf_idx),
+                    _sub(
+                        ctrl_arms["public_fit_and_dev_nearest_snap_control"][
+                            "cf_delta_mae"
+                        ],
+                        cf_idx,
+                    )
+                    - arm_cfd_sub,
+                ),
+                (
+                    _sub(pdiff["unpooled_192_minus_arm_corner_tv"], ep_idx),
+                    _sub(
+                        ctrl_arms["unpooled_192_degree2_poly_regime_e"][
+                            "corner_target_full_tv"
+                        ],
+                        ep_idx,
+                    )
+                    - arm_ct_sub,
+                ),
+                (
+                    _sub(pdiff["arm_minus_same_packet_poly2_lora_corner_tv"], ep_idx),
+                    arm_ct_sub
+                    - _sub(
+                        ctrl_arms["same_packet_poly2_merged_lora_r4"][
+                            "corner_target_full_tv"
+                        ],
+                        ep_idx,
+                    ),
+                ),
+                (
+                    _sub(pdiff["ask_swap_falsifier_minus_arm_corner_tv"], ep_idx),
+                    _sub(
+                        ctrl_arms["ask_subaction_swap_falsifier_control"][
+                            "corner_target_full_tv"
+                        ],
+                        ep_idx,
+                    )
+                    - arm_ct_sub,
+                ),
+                (
+                    _sub(pdiff["comp_perm_falsifier_minus_arm_corner_tv"], ep_idx),
+                    _sub(
+                        ctrl_arms["complement_factual_perm_falsifier_control"][
+                            "corner_target_full_tv"
+                        ],
+                        ep_idx,
+                    )
+                    - arm_ct_sub,
+                ),
+            )
+            for lhs_d, rhs_d in chk_pairs:
+                if float(np.max(np.abs(lhs_d - rhs_d))) > 1e-12:
+                    raise ValueError(f"Paired endpoint diff mismatch on {f_arm}")
+
+            ct_ci = _fast_exact_cluster_bootstrap_ci(
+                arm_ct_sub, blks_sub, seed=bootstrap_seed + 110 + seed_off
+            )
+            wa_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["corner_within_ask_cond_tv"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 230 + seed_off,
+            )
+            wc_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["corner_within_comp_cond_tv"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 270 + seed_off,
+            )
+            cp_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["corner_protected_full_tv"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 310 + seed_off,
+            )
+            fd_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["corner_present_fact_top1_drop"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 350 + seed_off,
+            )
+            ua_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["corner_unnecessary_ask_increase"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 390 + seed_off,
+            )
+            ft_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["flip_target_full_tv"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 430 + seed_off,
+            )
+            fp_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pe["flip_protected_full_tv"], ep_idx),
+                blks_sub,
+                seed=bootstrap_seed + 470 + seed_off,
+            )
+            cfd_ci = _fast_exact_cluster_bootstrap_ci(
+                arm_cfd_sub, cf_blks_sub, seed=bootstrap_seed + 510 + seed_off
+            )
+            cfs_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pcf["cf_slope_ratio"], cf_idx),
+                cf_blks_sub,
+                seed=bootstrap_seed + 550 + seed_off,
+            )
+
+            def _replay_g9_cmd(
+                oms_all: list[float],
+                cmd_seed: int,
+                _pr_idx: list[int] = pr_idx,
+            ) -> tuple[bool, dict[str, float]]:
+                n_sched = len(_pr_idx)
+                qual_vals: list[float] = []
+                qual_blks: list[str] = []
+                for p_i in _pr_idx:
+                    if int(pr_meta[p_i]["source_disagreement_count"]) >= support_floor:
+                        qual_vals.append(float(oms_all[p_i]))
+                        qual_blks.append(str(pr_meta[p_i]["block_id"]))
+                passes_cov = bool(n_sched > 0 and (2 * len(qual_vals) >= n_sched))
+                if not qual_vals:
+                    return False, {"mean": 0.0, "lcb_95": -1.0}
+                ci_g9 = _fast_exact_cluster_bootstrap_ci(
+                    qual_vals, qual_blks, seed=cmd_seed
+                )
+                passes_lcb = bool(float(ci_g9["lcb_95"]) > strict_g9_floor)
+                return bool(passes_cov and passes_lcb), {
+                    "mean": float(ci_g9["mean"]),
+                    "lcb_95": float(ci_g9["lcb_95"]),
+                }
+
+            g9_c_ok, sib_c_ci = _replay_g9_cmd(
+                pg9["corner_own_minus_swapped"], bootstrap_seed + 10 + seed_off
+            )
+            g9_f_ok, sib_f_ci = _replay_g9_cmd(
+                pg9["flip_own_minus_swapped"], bootstrap_seed + 50 + seed_off
+            )
+
+            def _superior(
+                diff_vec: np.ndarray,
+                c_ids: list[str],
+                margin: float,
+                s_val: int,
+            ) -> bool:
+                ci_d = _fast_exact_cluster_bootstrap_ci(diff_vec, c_ids, seed=s_val)
+                return bool(float(ci_d["lcb_95"]) > margin)
+
+            s_base_tost = bootstrap_seed + 1000 + seed_off * 20
+            g6 = bool(
+                _superior(
+                    _sub(pdiff["axes_only_minus_arm_corner_tv"], ep_idx),
+                    blks_sub,
+                    0.015,
+                    s_base_tost + 1,
+                )
+                and _superior(
+                    _sub(pdiff["sign_only_minus_arm_corner_tv"], ep_idx),
+                    blks_sub,
+                    0.015,
+                    s_base_tost + 2,
+                )
+                and _superior(
+                    _sub(pdiff["nearest_snap_minus_arm_corner_tv"], ep_idx),
+                    blks_sub,
+                    0.015,
+                    s_base_tost + 3,
+                )
+                and _superior(
+                    _sub(pdiff["sign_only_minus_arm_cf_delta_mae"], cf_idx),
+                    cf_blks_sub,
+                    0.025,
+                    s_base_tost + 4,
+                )
+                and _superior(
+                    _sub(pdiff["nearest_snap_minus_arm_cf_delta_mae"], cf_idx),
+                    cf_blks_sub,
+                    0.025,
+                    s_base_tost + 5,
+                )
+            )
+            ni_ci = _fast_exact_cluster_bootstrap_ci(
+                _sub(pdiff["arm_minus_same_packet_poly2_lora_corner_tv"], ep_idx),
+                blks_sub,
+                seed=s_base_tost + 9,
+            )
+            g7 = bool(
+                _superior(
+                    _sub(pdiff["unpooled_192_minus_arm_corner_tv"], ep_idx),
+                    blks_sub,
+                    0.015,
+                    s_base_tost + 6,
+                )
+                and float(ni_ci["ucb_95_one_sided"]) <= 0.015
+            )
+            g8 = bool(
+                _superior(
+                    _sub(pdiff["ask_swap_falsifier_minus_arm_corner_tv"], ep_idx),
+                    blks_sub,
+                    0.050,
+                    s_base_tost + 7,
+                )
+                and _superior(
+                    _sub(pdiff["comp_perm_falsifier_minus_arm_corner_tv"], ep_idx),
+                    blks_sub,
+                    0.050,
+                    s_base_tost + 8,
+                )
+            )
+            g1 = bool(
+                ct_ci["ucb_95_one_sided"] <= 0.055
+                and wa_ci["ucb_95_one_sided"] <= 0.060
+                and wc_ci["ucb_95_one_sided"] <= 0.060
+            )
+            g2 = bool(ft_ci["ucb_95_one_sided"] <= 0.055)
+            g3 = bool(
+                cp_ci["ucb_95_one_sided"] <= 0.040
+                and fd_ci["ucb_95_one_sided"] <= 0.030
+                and ua_ci["ucb_95_one_sided"] <= 0.030
+            )
+            g4 = bool(fp_ci["ucb_95_one_sided"] <= 0.040)
+            g5 = bool(
+                cfd_ci["ucb_95_one_sided"] <= 0.035
+                and cfs_ci["lcb_95"] >= 0.70
+                and cfs_ci["ucb_95"] <= 1.30
+            )
+            g9 = bool(g9_c_ok and g9_f_ok)
+            gates_vec = (g1, g2, g3, g4, g5, g6, g7, g8, g9)
+
+            replayed_rows.append(
+                {
+                    "split": split_name,
+                    "scope": scope_nm,
+                    "arm": f_arm,
+                    "n_episodes": len(ep_idx),
+                    "corner_target_tv": round(float(ct_ci["mean"]), 6),
+                    "corner_target_tv_ucb95": round(
+                        float(ct_ci["ucb_95_one_sided"]), 6
+                    ),
+                    "flip_target_tv": round(float(ft_ci["mean"]), 6),
+                    "flip_target_tv_ucb95": round(float(ft_ci["ucb_95_one_sided"]), 6),
+                    "corner_hybrid_prot_tv": round(float(cp_ci["mean"]), 6),
+                    "corner_hybrid_prot_tv_ucb95": round(
+                        float(cp_ci["ucb_95_one_sided"]), 6
+                    ),
+                    "flip_prot_tv": round(float(fp_ci["mean"]), 6),
+                    "flip_prot_tv_ucb95": round(float(fp_ci["ucb_95_one_sided"]), 6),
+                    "cf_slope": round(float(cfs_ci["mean"]), 6),
+                    "g9_corner_mean": round(float(sib_c_ci["mean"]), 6),
+                    "g9_corner_lcb95": round(float(sib_c_ci["lcb_95"]), 6),
+                    "g9_flip_lcb95": round(float(sib_f_ci["lcb_95"]), 6),
+                    "compile_ms": round(
+                        float(np.mean(_sub(pe["compile_ms"], ep_idx))), 3
+                    ),
+                    "stage1_dsib_surface_tv": round(
+                        float(np.mean(_sub(pe["penc_surf_sib_vs_src_tv"], ep_idx))), 6
+                    ),
+                    "stage2_penc_realization_tv": round(
+                        float(np.mean(_sub(pe["penc_real_gap_tv"], ep_idx))), 6
+                    ),
+                    "g1": g1,
+                    "g2": g2,
+                    "g3": g3,
+                    "g4": g4,
+                    "g5": g5,
+                    "g6": g6,
+                    "g7": g7,
+                    "g8": g8,
+                    "g9": g9,
+                    "gates_passed_count": int(sum(1 for g in gates_vec if g)),
+                    "all_9_gates_pass": bool(all(gates_vec)),
+                }
+            )
+
+    if replayed_rows != expected_table:
+        raise RuntimeError(
+            f"CPU replay mismatch vs sidecar table on split={split_name}!"
+        )
+    return {
+        "split_name": split_name,
+        "n_rows_replayed": len(replayed_rows),
+        "n_gate_flags_replayed": 9 * len(replayed_rows),
+        "exact_table_match": True,
+        "replayed_rows": replayed_rows,
     }
 
 
@@ -3128,12 +4423,11 @@ def _sample_invertible_lora_gauge_g(
     return g_mat.to(device), g_inv.to(device)
 
 
-def run_prior_inc_4_continuous_gauge_and_lora_merging(
+def run_prior_inc_4b_lora_gauge_merging(
     dev_ctx: dict[str, Any],
-    tuned_params: dict[str, Any],
     lora_steps: int = 24,
 ) -> dict[str, Any]:
-    """Run ``Prior-Inc-4`` `(D, R)` gauge blinding & balanced LoRA merging benchmarks."""
+    """Evaluate rank-4 LoRA gauge `B' = B G, A' = G^-1 A` merging on `dev_val` sources."""
     x_penc = dev_ctx["x_penc"]
     x_eval = dev_ctx["x_eval"]
     eval_seqs = dev_ctx["eval_seqs"]
@@ -3143,6 +4437,268 @@ def run_prior_inc_4_continuous_gauge_and_lora_merging(
     m_j_ev = sub_eval == 0
     m_sib_ev = sub_eval == 3
     m_pres_all_ev = (sub_eval == 2) | m_sib_ev
+
+    distinct_eps: list[dict[str, Any]] = []
+    for blk in dev_ctx["blocks_prepared"]:
+        for ep_pair in blk["pairs_prepared"]:
+            for ep in ep_pair:
+                if not _is_duplicate_high_source_twin(str(ep["sc"]["subject_id"])):
+                    distinct_eps.append(ep)
+
+    lora_merge_acc: dict[tuple[str, str], list[dict[str, float | None]]] = {}
+    gen_g = torch.Generator(device="cpu").manual_seed(20261299)
+    min_rel_sv_gap = math.inf
+    n_mat_checked = 0
+
+    for idx_e, ep in enumerate(distinct_eps):
+        aid = str(ep["arch_id"])
+        mc = ep["mc"]
+        sev = ep["sev"]
+        gt_c = ep["gt_ev_c"]
+        prot_ref_c = gt_c.copy()
+        prot_ref_c[m_sib_ev] = sev[m_sib_ev]
+
+        pt_c_f1a = ep["pt_blend_c"].copy()
+        m_sib_hat = ep["blind_masks"]["m_sib_hat"]
+        pt_c_f1a[m_sib_hat] = ep["pre_penc"][m_sib_hat]
+        p_tgt_t = torch.from_numpy(pt_c_f1a).float().to(device)
+
+        base_factors = fit_rank_r_lora_adapter_factors(
+            mc,
+            x_penc,
+            p_tgt_t,
+            lora_rank=4,
+            steps=lora_steps,
+            seed=int(ep["sc"]["lineage_seed"]) + 401 + idx_e,
+        )
+
+        # Build gauge-skewed twin adapter B' = B G, A' = G^-1 A (identical B'A' == BA!)
+        skewed_factors: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
+        naive_deltas: dict[str, torch.Tensor] = {}
+        elem_deltas: dict[str, torch.Tensor] = {}
+        balanced_deltas: dict[str, torch.Tensor] = {}
+        exact_deltas: dict[str, torch.Tensor] = {}
+
+        naive_num_sq = 0.0
+        elem_num_sq = 0.0
+        bal_num_sq = 0.0
+        true_den_sq = 0.0
+
+        for p_name, (b_mat, a_mat) in base_factors.items():
+            r_eff = int(b_mat.shape[1])
+            g_mat, g_inv = _sample_invertible_lora_gauge_g(r_eff, gen_g, device)
+            b_skew = b_mat @ g_mat
+            a_skew = g_inv @ a_mat
+            skewed_factors[p_name] = (b_skew, a_skew)
+
+            true_dw = b_mat @ a_mat
+            skew_dw = b_skew @ a_skew
+            exact_deltas[p_name] = true_dw
+
+            # 1. Naive unbalanced factor averaging: (0.5*(B + B')) @ (0.5*(A + A'))
+            dw_naive = (0.5 * (b_mat + b_skew)) @ (0.5 * (a_mat + a_skew))
+            naive_deltas[p_name] = dw_naive
+
+            # 2. Elementary full-matrix delta mean: 0.5*(B_1 A_1 + B_2 A_2) (no SVD!)
+            dw_elem = 0.5 * (true_dw + skew_dw)
+            elem_deltas[p_name] = dw_elem
+
+            # 3. Canonical balanced LoRA factor averaging (AA^T = B^T B + sign anchor)
+            b_c1, a_c1, s_c1 = m2_tokenization_gauge.canonical_balanced_lora_factors(
+                true_dw, rank=r_eff
+            )
+            b_c2, a_c2, _ = m2_tokenization_gauge.canonical_balanced_lora_factors(
+                skew_dw, rank=r_eff
+            )
+            if int(s_c1.numel()) >= 2:
+                s0 = max(float(s_c1[0].item()), 1e-12)
+                gaps = (s_c1[:-1] - s_c1[1:]) / s0
+                min_rel_sv_gap = min(min_rel_sv_gap, float(gaps.min().item()))
+                n_mat_checked += 1
+
+            dw_bal = (0.5 * (b_c1 + b_c2)) @ (0.5 * (a_c1 + a_c2))
+            balanced_deltas[p_name] = dw_bal
+
+            naive_num_sq += float(((dw_naive - true_dw) ** 2).sum().item())
+            elem_num_sq += float(((dw_elem - true_dw) ** 2).sum().item())
+            bal_num_sq += float(((dw_bal - true_dw) ** 2).sum().item())
+            true_den_sq += float((true_dw * true_dw).sum().item())
+
+        rel_err_naive = math.sqrt(naive_num_sq / max(true_den_sq, 1e-24))
+        rel_err_elem = math.sqrt(elem_num_sq / max(true_den_sq, 1e-24))
+        rel_err_bal = math.sqrt(bal_num_sq / max(true_den_sq, 1e-24))
+
+        m_true1 = materialize_model_with_lora_deltas(mc, aid, exact_deltas, x_penc)
+        m_true2 = materialize_model_with_lora_deltas(
+            mc,
+            aid,
+            {k: b_s @ a_s for k, (b_s, a_s) in skewed_factors.items()},
+            x_penc,
+        )
+        m_naive = materialize_model_with_lora_deltas(mc, aid, naive_deltas, x_penc)
+        m_elem = materialize_model_with_lora_deltas(mc, aid, elem_deltas, x_penc)
+        m_bal = materialize_model_with_lora_deltas(mc, aid, balanced_deltas, x_penc)
+
+        with torch.no_grad():
+            z_t1 = m_true1(x_eval).to(torch.float64)
+            z_t2 = m_true2(x_eval).to(torch.float64)
+            p_true = F.softmax(z_t1, dim=-1)
+            p_naive = F.softmax(m_naive(x_eval).to(torch.float64), dim=-1)
+            p_elem = F.softmax(m_elem(x_eval).to(torch.float64), dim=-1)
+            p_bal = F.softmax(m_bal(x_eval).to(torch.float64), dim=-1)
+            p_func = F.softmax(0.5 * (z_t1 + z_t2), dim=-1)
+
+        gt_c_j_t = torch.from_numpy(gt_c[m_j_ev]).to(
+            device=device, dtype=torch.float64
+        )
+        prot_t = torch.from_numpy(prot_ref_c[m_pres_all_ev]).to(
+            device=device, dtype=torch.float64
+        )
+        m_j_t = torch.from_numpy(m_j_ev).to(device=device, dtype=torch.bool)
+        m_pres_t = torch.from_numpy(m_pres_all_ev).to(device=device, dtype=torch.bool)
+
+        method_specs: tuple[tuple[str, float | None, torch.Tensor], ...] = (
+            ("naive_unbalanced_factor_avg", rel_err_naive, p_naive),
+            ("elementary_full_matrix_delta_avg", rel_err_elem, p_elem),
+            ("canonical_balanced_lora_factors", rel_err_bal, p_bal),
+            ("function_space_logit_composition", None, p_func),
+        )
+        for meth_nm, rel_w, p_out in method_specs:
+            rec_m: dict[str, float | None] = {
+                "weight_merge_rel_frob_err": rel_w,
+                "gauge_skew_policy_tv_drift": m8_scaling_metrology.full_total_variation(
+                    p_true, p_out
+                ),
+                "gauge_skew_policy_kl_nats": m8_scaling_metrology.forward_kl_nats(
+                    p_true, p_out
+                ),
+                "corner_target_kl_nats": m8_scaling_metrology.forward_kl_nats(
+                    gt_c_j_t, p_out[m_j_t]
+                ),
+                "corner_target_tv": m8_scaling_metrology.full_total_variation(
+                    gt_c_j_t, p_out[m_j_t]
+                ),
+                "corner_hybrid_prot_tv": m8_scaling_metrology.full_total_variation(
+                    prot_t, p_out[m_pres_t]
+                ),
+            }
+            lora_merge_acc.setdefault((aid, meth_nm), []).append(rec_m)
+            lora_merge_acc.setdefault(("pooled", meth_nm), []).append(rec_m)
+
+    lora_merge_table: list[dict[str, Any]] = []
+    archs_present = sorted({str(e["arch_id"]) for e in distinct_eps})
+    for scope_nm in (*archs_present, "pooled"):
+        for meth_nm in (
+            "naive_unbalanced_factor_avg",
+            "elementary_full_matrix_delta_avg",
+            "canonical_balanced_lora_factors",
+            "function_space_logit_composition",
+        ):
+            rows_m = lora_merge_acc.get((scope_nm, meth_nm), [])
+            if not rows_m:
+                continue
+            w_vals = [
+                float(r["weight_merge_rel_frob_err"])
+                for r in rows_m
+                if r["weight_merge_rel_frob_err"] is not None
+            ]
+            w_mean: float | None = (
+                round(float(np.mean(w_vals)), 6) if w_vals else None
+            )
+            lora_merge_table.append(
+                {
+                    "scope": scope_nm,
+                    "merge_method": meth_nm,
+                    "n_distinct_sources": len(rows_m),
+                    "weight_merge_rel_frob_err": w_mean,
+                    "gauge_skew_policy_tv_drift": round(
+                        float(
+                            np.mean(
+                                [
+                                    float(r["gauge_skew_policy_tv_drift"] or 0.0)
+                                    for r in rows_m
+                                ]
+                            )
+                        ),
+                        6,
+                    ),
+                    "gauge_skew_policy_kl_nats": round(
+                        float(
+                            np.mean(
+                                [
+                                    float(r["gauge_skew_policy_kl_nats"] or 0.0)
+                                    for r in rows_m
+                                ]
+                            )
+                        ),
+                        6,
+                    ),
+                    "corner_target_kl_nats": round(
+                        float(
+                            np.mean(
+                                [float(r["corner_target_kl_nats"] or 0.0) for r in rows_m]
+                            )
+                        ),
+                        6,
+                    ),
+                    "corner_target_tv": round(
+                        float(
+                            np.mean([float(r["corner_target_tv"] or 0.0) for r in rows_m])
+                        ),
+                        6,
+                    ),
+                    "corner_hybrid_prot_tv": round(
+                        float(
+                            np.mean(
+                                [float(r["corner_hybrid_prot_tv"] or 0.0) for r in rows_m]
+                            )
+                        ),
+                        6,
+                    ),
+                }
+            )
+
+    clean_gap = 0.0 if not math.isfinite(min_rel_sv_gap) else min_rel_sv_gap
+    return {
+        "lora_gauge_merging_table": lora_merge_table,
+        "lora_gauge_merging_scope_and_spectrum_metadata": {
+            "adapter_pair_protocol": (
+                "one_fitted_rank4_adapter_plus_one_gauge_equivalent_BG_GinvA_copy_"
+                "per_distinct_dev_val_boundary_source"
+            ),
+            "n_distinct_dev_val_boundary_sources": len(distinct_eps),
+            "n_adapter_matrices_checked_for_sv_gap": n_mat_checked,
+            "min_rel_singular_value_gap": round(clean_gap, 8),
+            "all_tested_spectra_strictly_distinct": bool(clean_gap > 1e-6),
+            "svd_sign_anchor_scope": (
+                "Deterministic largest-magnitude left-singular-vector sign anchoring "
+                "is unique on tested distinct-singular-value spectra; repeated singular "
+                "values carry an O(m) rotational degeneracy."
+            ),
+            "function_space_weight_metric_note": (
+                "function_space_logit_composition emits no single merged weight matrix, "
+                "so weight_merge_rel_frob_err is None (null in JSON, N/A in Table 4B)."
+            ),
+            "elementary_full_update_vs_factor_space_note": (
+                "elementary_full_matrix_delta_avg computes 0.5*(B_1 A_1 + B_2 A_2) in "
+                "full-matrix update space (achieving exact 0.000000 weight error on "
+                "gauge-equivalent copies without SVD, at rank <= 2r on heterogeneous "
+                "adapters), whereas canonical_balanced_lora_factors canonicalizes and "
+                "averages directly in rank-r factor space."
+            ),
+        },
+    }
+
+
+def run_prior_inc_4_continuous_gauge_and_lora_merging(
+    dev_ctx: dict[str, Any],
+    tuned_params: dict[str, Any],
+    lora_steps: int = 24,
+) -> dict[str, Any]:
+    """Run ``Prior-Inc-4`` `(D, R)` gauge blinding & balanced LoRA merging benchmarks."""
+    x_penc = dev_ctx["x_penc"]
+    x_eval = dev_ctx["x_eval"]
+    device = x_penc.device
 
     # Collect distinct boundary source episodes (skip duplicate _src_high_* weights)
     distinct_eps: list[dict[str, Any]] = []
@@ -3335,176 +4891,11 @@ def run_prior_inc_4_continuous_gauge_and_lora_merging(
         ),
     }
 
-    # Part 4B: Unbalanced Rank-4 LoRA Gauge B' = B G, A' = G^-1 A Merging on Real Checkpoints
-    lora_merge_acc: dict[tuple[str, str], list[dict[str, float]]] = {}
-    gen_g = torch.Generator(device="cpu").manual_seed(20261299)
-
-    for idx_e, ep in enumerate(distinct_eps):
-        aid = str(ep["arch_id"])
-        mc = ep["mc"]
-        sev = ep["sev"]
-        gt_c = ep["gt_ev_c"]
-        prot_ref_c = gt_c.copy()
-        prot_ref_c[m_sib_ev] = sev[m_sib_ev]
-
-        pt_c_f1a = ep["pt_blend_c"].copy()
-        m_sib_hat = ep["blind_masks"]["m_sib_hat"]
-        pt_c_f1a[m_sib_hat] = ep["pre_penc"][m_sib_hat]
-        p_tgt_t = torch.from_numpy(pt_c_f1a).float().to(device)
-
-        base_factors = fit_rank_r_lora_adapter_factors(
-            mc,
-            x_penc,
-            p_tgt_t,
-            lora_rank=4,
-            steps=lora_steps,
-            seed=int(ep["sc"]["lineage_seed"]) + 401 + idx_e,
-        )
-
-        # Build gauge-skewed twin adapter B' = B G, A' = G^-1 A (identical B'A' == BA!)
-        skewed_factors: dict[str, tuple[torch.Tensor, torch.Tensor]] = {}
-        naive_deltas: dict[str, torch.Tensor] = {}
-        balanced_deltas: dict[str, torch.Tensor] = {}
-        exact_deltas: dict[str, torch.Tensor] = {}
-
-        naive_num_sq = 0.0
-        bal_num_sq = 0.0
-        true_den_sq = 0.0
-
-        for p_name, (b_mat, a_mat) in base_factors.items():
-            r_eff = int(b_mat.shape[1])
-            g_mat, g_inv = _sample_invertible_lora_gauge_g(r_eff, gen_g, device)
-            b_skew = b_mat @ g_mat
-            a_skew = g_inv @ a_mat
-            skewed_factors[p_name] = (b_skew, a_skew)
-
-            true_dw = b_mat @ a_mat
-            exact_deltas[p_name] = true_dw
-
-            # 1. Naive unbalanced factor averaging: (0.5*(B + B')) @ (0.5*(A + A'))
-            dw_naive = (0.5 * (b_mat + b_skew)) @ (0.5 * (a_mat + a_skew))
-            naive_deltas[p_name] = dw_naive
-
-            # 2. Canonical balanced LoRA factor averaging (AA^T = B^T B + sign anchor)
-            b_c1, a_c1, _ = m2_tokenization_gauge.canonical_balanced_lora_factors(
-                b_mat @ a_mat, rank=r_eff
-            )
-            b_c2, a_c2, _ = m2_tokenization_gauge.canonical_balanced_lora_factors(
-                b_skew @ a_skew, rank=r_eff
-            )
-            dw_bal = (0.5 * (b_c1 + b_c2)) @ (0.5 * (a_c1 + a_c2))
-            balanced_deltas[p_name] = dw_bal
-
-            naive_num_sq += float(((dw_naive - true_dw) ** 2).sum().item())
-            bal_num_sq += float(((dw_bal - true_dw) ** 2).sum().item())
-            true_den_sq += float((true_dw * true_dw).sum().item())
-
-        rel_err_naive = math.sqrt(naive_num_sq / max(true_den_sq, 1e-24))
-        rel_err_bal = math.sqrt(bal_num_sq / max(true_den_sq, 1e-24))
-
-        m_true1 = materialize_model_with_lora_deltas(mc, aid, exact_deltas, x_penc)
-        m_true2 = materialize_model_with_lora_deltas(
-            mc,
-            aid,
-            {k: b_s @ a_s for k, (b_s, a_s) in skewed_factors.items()},
-            x_penc,
-        )
-        m_naive = materialize_model_with_lora_deltas(mc, aid, naive_deltas, x_penc)
-        m_bal = materialize_model_with_lora_deltas(mc, aid, balanced_deltas, x_penc)
-
-        with torch.no_grad():
-            z_t1 = m_true1(x_eval).to(torch.float64)
-            z_t2 = m_true2(x_eval).to(torch.float64)
-            p_true = F.softmax(z_t1, dim=-1)
-            p_naive = F.softmax(m_naive(x_eval).to(torch.float64), dim=-1)
-            p_bal = F.softmax(m_bal(x_eval).to(torch.float64), dim=-1)
-            p_func = F.softmax(0.5 * (z_t1 + z_t2), dim=-1)
-
-        gt_c_j_t = torch.from_numpy(gt_c[m_j_ev]).to(
-            device=device, dtype=torch.float64
-        )
-        prot_t = torch.from_numpy(prot_ref_c[m_pres_all_ev]).to(
-            device=device, dtype=torch.float64
-        )
-        m_j_t = torch.from_numpy(m_j_ev).to(device=device, dtype=torch.bool)
-        m_pres_t = torch.from_numpy(m_pres_all_ev).to(device=device, dtype=torch.bool)
-
-        for meth_nm, rel_w, p_out in (
-            ("naive_unbalanced_factor_avg", rel_err_naive, p_naive),
-            ("canonical_balanced_lora_factors", rel_err_bal, p_bal),
-            ("function_space_logit_composition", 0.0, p_func),
-        ):
-            rec_m = {
-                "weight_merge_rel_frob_err": rel_w,
-                "gauge_skew_policy_tv_drift": m8_scaling_metrology.full_total_variation(
-                    p_true, p_out
-                ),
-                "gauge_skew_policy_kl_nats": m8_scaling_metrology.forward_kl_nats(
-                    p_true, p_out
-                ),
-                "corner_target_kl_nats": m8_scaling_metrology.forward_kl_nats(
-                    gt_c_j_t, p_out[m_j_t]
-                ),
-                "corner_target_tv": m8_scaling_metrology.full_total_variation(
-                    gt_c_j_t, p_out[m_j_t]
-                ),
-                "corner_hybrid_prot_tv": m8_scaling_metrology.full_total_variation(
-                    prot_t, p_out[m_pres_t]
-                ),
-            }
-            lora_merge_acc.setdefault((aid, meth_nm), []).append(rec_m)
-            lora_merge_acc.setdefault(("pooled", meth_nm), []).append(rec_m)
-
-    lora_merge_table: list[dict[str, Any]] = []
-    archs_present = sorted({str(e["arch_id"]) for e in distinct_eps})
-    for scope_nm in (*archs_present, "pooled"):
-        for meth_nm in (
-            "naive_unbalanced_factor_avg",
-            "canonical_balanced_lora_factors",
-            "function_space_logit_composition",
-        ):
-            rows_m = lora_merge_acc.get((scope_nm, meth_nm), [])
-            if not rows_m:
-                continue
-            lora_merge_table.append(
-                {
-                    "scope": scope_nm,
-                    "merge_method": meth_nm,
-                    "n_distinct_sources": len(rows_m),
-                    "weight_merge_rel_frob_err": round(
-                        float(
-                            np.mean([r["weight_merge_rel_frob_err"] for r in rows_m])
-                        ),
-                        6,
-                    ),
-                    "gauge_skew_policy_tv_drift": round(
-                        float(
-                            np.mean([r["gauge_skew_policy_tv_drift"] for r in rows_m])
-                        ),
-                        6,
-                    ),
-                    "gauge_skew_policy_kl_nats": round(
-                        float(
-                            np.mean([r["gauge_skew_policy_kl_nats"] for r in rows_m])
-                        ),
-                        6,
-                    ),
-                    "corner_target_kl_nats": round(
-                        float(np.mean([r["corner_target_kl_nats"] for r in rows_m])), 6
-                    ),
-                    "corner_target_tv": round(
-                        float(np.mean([r["corner_target_tv"] for r in rows_m])), 6
-                    ),
-                    "corner_hybrid_prot_tv": round(
-                        float(np.mean([r["corner_hybrid_prot_tv"] for r in rows_m])), 6
-                    ),
-                }
-            )
-
+    part_4b = run_prior_inc_4b_lora_gauge_merging(dev_ctx, lora_steps=lora_steps)
     return {
         "continuous_dr_gauge_transformer_summary": dr_summary,
         "continuous_dr_gauge_per_checkpoint": dr_rows,
-        "lora_gauge_merging_table": lora_merge_table,
+        **part_4b,
     }
 
 
@@ -3629,9 +5020,262 @@ def run_full_prior_inc_1_to_4_s1r_suite(
     }
 
 
+def build_prior_inc_1_to_4_sidecar_v1_1(
+    base_results_doc: dict[str, Any],
+    base_receipt_sha256: str,
+    ckpt_root: Path,
+    manifest: dict[str, Any] | None = None,
+    pools: dict[str, Any] | None = None,
+    expected_150slot_sha256: str | None = PINNED_S1R_V1_2_150SLOT_AGGREGATE_SHA256,
+    device: str = "cuda",
+    direct_steps: int = 32,
+    lora_gauge_steps: int = 24,
+    enforce_f0_dev_parity: bool = True,
+    modal_app_id: str = "",
+) -> dict[str, Any]:
+    """Emit hash-bound `v1.1` sidecar preserving `v1` receipt byte-identical."""
+    t_start = time.perf_counter()
+    cohort = verify_and_index_s1r_public_cohort(
+        ckpt_root=ckpt_root,
+        manifest=manifest,
+        pools=pools,
+        expected_150slot_sha256=expected_150slot_sha256,
+    )
+    live_pools = cohort["pools"]
+    live_manifest = cohort["manifest"]
+    distinct_subs = cohort["distinct_subjects"]
+    penc_seqs = live_pools["P_enc_seqs"]
+    penc_unseen_seqs = live_pools["P_enc_unseen_seqs"]
+    eval_seqs = live_pools["D_eval_dev_seqs"]
+
+    # 1. Suite 1: independent signed cross-covariance + rank-8 byte budgets
+    t1 = time.perf_counter()
+    p1_side = compute_prior_inc_1_sidecar_v1_1(
+        distinct_subjects=distinct_subs,
+        ckpt_root=ckpt_root,
+        penc_seqs=penc_seqs,
+        base_p1_doc=base_results_doc["prior_inc_1_m2_tokenization_and_h_norm"],
+        device=device,
+        token_rank=8,
+    )
+    p1_sec = round(time.perf_counter() - t1, 3)
+
+    # 2. Suite 2: fold-strict DSProbe x_ref + 2-prompt scalar affine control + framing
+    t2 = time.perf_counter()
+    p2_side = run_prior_inc_2_sensing_and_anchor_bridge(
+        distinct_subjects=distinct_subs,
+        ckpt_root=ckpt_root,
+        penc_seqs=penc_seqs,
+        penc_unseen_seqs=penc_unseen_seqs,
+        eval_seqs=eval_seqs,
+        device=device,
+    )
+    base_p2_lookup = {
+        (str(r["regime"]), str(r["predictor"])): r
+        for r in base_results_doc["prior_inc_2_m1_m7_sensing_and_anchor_bridge"][
+            "coordinate_prediction_table"
+        ]
+    }
+    for row2 in p2_side["coordinate_prediction_table"]:
+        key2 = (str(row2["regime"]), str(row2["predictor"]))
+        if (
+            key2 in base_p2_lookup
+            and row2["predictor"] != "dsprobe_reference_delta_prob_ridge"
+        ):
+            b2 = base_p2_lookup[key2]
+            if (
+                abs(float(row2["uv_mse"]) - float(b2["uv_mse"])) > 1e-6
+                or abs(float(row2["uv_r2"]) - float(b2["uv_r2"])) > 1e-6
+            ):
+                raise RuntimeError(f"Prior-Inc-2 parity drift on unchanged {key2}!")
+    p2_sec = round(time.perf_counter() - t2, 3)
+
+    # 3. Suite 3: operating F3 SVD diagnostics + common bootstrap draw + sufficient stats
+    t3 = time.perf_counter()
+    dev_t = torch.device(device)
+    train_cal_ctx = _prepare_split_episode_contexts(
+        "train_cal", live_manifest, ckpt_root, live_pools, eval_seqs, dev_t
+    )
+    dev_val_ctx = _prepare_split_episode_contexts(
+        "dev_val", live_manifest, ckpt_root, live_pools, eval_seqs, dev_t
+    )
+    base_p3 = base_results_doc["prior_inc_3_m3_m4_m5_obs025_mri_and_factorial"]
+    tuned = base_p3["train_cal_only_hyperparameter_tuning"]
+    f3_op_dev = compute_f3_operating_subspace_diagnostics(dev_val_ctx, tuned)
+    f3_op_cal = compute_f3_operating_subspace_diagnostics(train_cal_ctx, tuned)
+
+    fac_cal_common = score_factorial_arms_on_prepared_split(
+        train_cal_ctx,
+        tuned,
+        direct_steps=direct_steps,
+        enforce_f0_dev_parity=False,
+        common_bootstrap_across_arms=True,
+        export_sufficient_statistics=True,
+    )
+    fac_dev_common = score_factorial_arms_on_prepared_split(
+        dev_val_ctx,
+        tuned,
+        direct_steps=direct_steps,
+        enforce_f0_dev_parity=enforce_f0_dev_parity,
+        common_bootstrap_across_arms=True,
+        export_sufficient_statistics=True,
+    )
+
+    # Verify deterministic point estimates match v1 receipt & F1a == F1b CIs match
+    # whenever the blind D_sib detector matches the oracle mask (FP == 0, FN == 0)!
+    for sp_key, fac_new_obj, old_tbl in (
+        (
+            "train_cal",
+            fac_cal_common,
+            base_p3["train_cal_factorial_evaluation"]["factorial_gate_table"],
+        ),
+        (
+            "dev_val",
+            fac_dev_common,
+            base_p3["dev_val_factorial_evaluation"]["factorial_gate_table"],
+        ),
+    ):
+        new_tbl = fac_new_obj["factorial_gate_table"]
+        det_sp = fac_new_obj["detected_dsib_precision_recall"]
+        exact_blind_oracle_match = (
+            int(det_sp["false_positives"]) == 0
+            and int(det_sp["false_negatives"]) == 0
+        )
+        old_by_sa = {(str(r["scope"]), str(r["arm"])): r for r in old_tbl}
+        new_by_sa = {(str(r["scope"]), str(r["arm"])): r for r in new_tbl}
+        for (sc_nm, arm_nm), nr in new_by_sa.items():
+            orow = old_by_sa[(sc_nm, arm_nm)]
+            for pt_col in (
+                "corner_target_tv",
+                "flip_target_tv",
+                "corner_hybrid_prot_tv",
+                "flip_prot_tv",
+                "cf_slope",
+                "g9_corner_mean",
+                "stage1_dsib_surface_tv",
+                "stage2_penc_realization_tv",
+            ):
+                if abs(float(nr[pt_col]) - float(orow[pt_col])) > 2e-6:
+                    raise RuntimeError(
+                        f"Point-estimate drift on {sp_key} {(sc_nm, arm_nm)} {pt_col}: "
+                        f"{nr[pt_col]} vs {orow[pt_col]}"
+                    )
+        if exact_blind_oracle_match:
+            for sc_nm in {str(r["scope"]) for r in new_tbl}:
+                r_f1a = new_by_sa[
+                    (sc_nm, "F1a_blind_style_support_dsib_anchored_blend_head")
+                ]
+                r_f1b = new_by_sa[(sc_nm, "F1b_oracle_dsib_mask_blend_head")]
+                for ci_col in (
+                    "corner_target_tv_ucb95",
+                    "flip_target_tv_ucb95",
+                    "corner_hybrid_prot_tv_ucb95",
+                    "flip_prot_tv_ucb95",
+                    "g9_corner_lcb95",
+                    "g9_flip_lcb95",
+                ):
+                    if r_f1a[ci_col] != r_f1b[ci_col]:
+                        raise RuntimeError(
+                            f"Common bootstrap CI mismatch F1a vs F1b on {sp_key}/{sc_nm} "
+                            f"{ci_col}: {r_f1a[ci_col]} != {r_f1b[ci_col]}"
+                        )
+    p3_sec = round(time.perf_counter() - t3, 3)
+
+    # 4. Suite 4: Part 4B elementary_full_matrix_delta_avg + None/N/A function-space
+    t4 = time.perf_counter()
+    p4_side = run_prior_inc_4b_lora_gauge_merging(
+        dev_val_ctx, lora_steps=lora_gauge_steps
+    )
+    base_p4_lookup = {
+        (str(r["scope"]), str(r["merge_method"])): r
+        for r in base_results_doc["prior_inc_4_m2_m6_continuous_gauge_and_lora_merge"][
+            "lora_gauge_merging_table"
+        ]
+    }
+    for row4 in p4_side["lora_gauge_merging_table"]:
+        key4 = (str(row4["scope"]), str(row4["merge_method"]))
+        if key4 in base_p4_lookup:
+            b4 = base_p4_lookup[key4]
+            for mcol in (
+                "gauge_skew_policy_tv_drift",
+                "gauge_skew_policy_kl_nats",
+                "corner_target_kl_nats",
+                "corner_target_tv",
+                "corner_hybrid_prot_tv",
+            ):
+                if abs(float(row4[mcol]) - float(b4[mcol])) > 2e-6:
+                    raise RuntimeError(f"Prior-Inc-4 parity drift on {key4} {mcol}!")
+    p4_sec = round(time.perf_counter() - t4, 3)
+
+    cal_suff = fac_cal_common.pop("gate_sufficient_statistics")
+    dev_suff = fac_dev_common.pop("gate_sufficient_statistics")
+
+    sidecar_doc: dict[str, Any] = {
+        "schema_version": "muat_prior_inc_1_to_4_s1r_comparability_sidecar_v1_1",
+        "study_id": "ablation_lane",
+        "suite": "export-prior-inc-sidecar-v1-1",
+        "modal_app_id": modal_app_id,
+        "base_receipt_relpath": (
+            "milestones/06_empirical_and_open_llms/"
+            "prior_inc_1_to_4_comparability_results.json"
+        ),
+        "base_receipt_sha256": base_receipt_sha256,
+        "scope_and_isolation": {
+            "dev_volume_mounted_read_only": True,
+            "sealed_or_vault_volumes_mounted": 0,
+            "sealed_reserve_looks": 0,
+            "verified_150slot_public_aggregate_sha256": cohort["aggregate_sha256"],
+            "n_public_slots_verified": cohort["n_public_slots"],
+            "n_distinct_checkpoints_verified": cohort["n_distinct_checkpoints"],
+            "n_byte_identical_source_twin_pairs_verified": cohort[
+                "n_verified_byte_identical_twin_pairs"
+            ],
+        },
+        "sidecar_timings_sec": {
+            "prior_inc_1_sidecar_sec": p1_sec,
+            "prior_inc_2_sidecar_sec": p2_sec,
+            "prior_inc_3_sidecar_sec": p3_sec,
+            "prior_inc_4_sidecar_sec": p4_sec,
+            "total_elapsed_sec": round(time.perf_counter() - t_start, 3),
+        },
+        "prior_inc_1_v1_1": p1_side,
+        "prior_inc_2_v1_1": p2_side,
+        "prior_inc_3_v1_1": {
+            "arm_intervention_taxonomy": FACTORIAL_ARM_INTERVENTION_TAXONOMY,
+            "dev_val_f3_operating_subspace_diagnostics": f3_op_dev,
+            "train_cal_f3_operating_subspace_diagnostics": f3_op_cal,
+            "train_cal_factorial_evaluation_common_bootstrap": fac_cal_common,
+            "dev_val_factorial_evaluation_common_bootstrap": fac_dev_common,
+            "train_cal_gate_sufficient_statistics": cal_suff,
+            "dev_val_gate_sufficient_statistics": dev_suff,
+        },
+        "prior_inc_4_v1_1": p4_side,
+    }
+
+    t_rep_dev = time.perf_counter()
+    rep_dev = replay_prior_inc_3_gates_from_sidecar(sidecar_doc, split_name="dev_val")
+    dev_rep_sec = round(time.perf_counter() - t_rep_dev, 4)
+    t_rep_cal = time.perf_counter()
+    rep_cal = replay_prior_inc_3_gates_from_sidecar(sidecar_doc, split_name="train_cal")
+    cal_rep_sec = round(time.perf_counter() - t_rep_cal, 4)
+    sidecar_doc["prior_inc_3_v1_1"]["cpu_sidecar_replay_verification"] = {
+        "dev_val_gate_flags_replayed": rep_dev["n_gate_flags_replayed"],
+        "dev_val_cpu_replay_elapsed_sec": dev_rep_sec,
+        "train_cal_gate_flags_replayed": rep_cal["n_gate_flags_replayed"],
+        "train_cal_cpu_replay_elapsed_sec": cal_rep_sec,
+        "exact_table_match": bool(
+            rep_dev["exact_table_match"] and rep_cal["exact_table_match"]
+        ),
+        "cpu_replay_elapsed_sec": round(dev_rep_sec + cal_rep_sec, 4),
+    }
+    return sidecar_doc
+
+
 def render_and_verify_prior_inc_1_to_4_report(
     results_doc: dict[str, Any],
     json_receipt_sha256: str = "",
+    sidecar_doc: dict[str, Any] | None = None,
+    sidecar_sha256: str = "",
 ) -> str:
     """Render 100% JSON-bound `PRIOR_INC_1_TO_4_ABLATION_REPORT.md` & verify cells."""
     iso = results_doc["scope_and_isolation"]
@@ -3641,28 +5285,59 @@ def render_and_verify_prior_inc_1_to_4_report(
     p3 = results_doc["prior_inc_3_m3_m4_m5_obs025_mri_and_factorial"]
     p4 = results_doc["prior_inc_4_m2_m6_continuous_gauge_and_lora_merge"]
 
-    # Table 1A: Prior-Inc-1 layout x chunk sweep
-    p1_cols = [
-        JsonBoundColumn("Arch", "arch_id", "`{}`"),
-        JsonBoundColumn("Chunk c", "chunk_size"),
-        JsonBoundColumn("Layout", "layout", "`{}`"),
-        JsonBoundColumn("Tokens/Ckpt", "num_tokens_per_ckpt", "{:.1f}"),
-        JsonBoundColumn("Fill Ratio", "valid_fill_ratio", "{:.4f}"),
-        JsonBoundColumn("Raw Frob MSE", "raw_frobenius_mse_mean", "{:.6f}"),
-        JsonBoundColumn("Full H-Norm MSE", "full_h_norm_mse_mean", "{:.6f}"),
-        JsonBoundColumn("Cross-Chunk Cov", "cross_chunk_cov_abs_mse_mean", "{:.6f}"),
-        JsonBoundColumn("Eval KL (nats)", "downstream_eval_kl_nats_mean", "{:.6f}"),
-        JsonBoundColumn("Eval TV", "downstream_eval_tv_mean", "{:.6f}"),
-    ]
-    p1_recs = p1["layout_chunk_summary_table"]
+    if (
+        sidecar_doc is not None
+        and json_receipt_sha256
+        and str(sidecar_doc.get("base_receipt_sha256", "")) != json_receipt_sha256
+    ):
+        raise ValueError(
+            f"Sidecar base_receipt_sha256 {sidecar_doc.get('base_receipt_sha256')} "
+            f"!= results_doc SHA-256 {json_receipt_sha256}"
+        )
+
+    # Table 1A: Prior-Inc-1 layout x chunk sweep (+ rank-8 byte budgets & signed cov)
+    if sidecar_doc is not None:
+        p1_s = sidecar_doc["prior_inc_1_v1_1"]
+        p1_recs = p1_s["layout_chunk_budget_and_signed_cov_table"]
+        p1_cols = [
+            JsonBoundColumn("Arch", "arch_id", "`{}`"),
+            JsonBoundColumn("Chunk c", "chunk_size"),
+            JsonBoundColumn("Layout", "layout", "`{}`"),
+            JsonBoundColumn("Tokens/Ckpt", "num_tokens_per_ckpt", "{:.1f}"),
+            JsonBoundColumn("Fill Ratio", "valid_fill_ratio", "{:.4f}"),
+            JsonBoundColumn("Retained Scalars", "retained_svd_factor_scalars"),
+            JsonBoundColumn("FP32 Bytes", "retained_fp32_payload_bytes"),
+            JsonBoundColumn("Raw Frob MSE", "raw_frobenius_mse_mean", "{:.6f}"),
+            JsonBoundColumn("Full H-Norm MSE", "full_h_norm_mse_mean", "{:.6f}"),
+            JsonBoundColumn("Abs Cross Cov", "cross_chunk_cov_abs_mse_mean", "{:.6f}"),
+            JsonBoundColumn(
+                "Signed Cross Cov", "cross_chunk_cov_signed_mse_mean", "{:.6f}"
+            ),
+            JsonBoundColumn("Eval KL (nats)", "downstream_eval_kl_nats_mean", "{:.6f}"),
+            JsonBoundColumn("Eval TV", "downstream_eval_tv_mean", "{:.6f}"),
+        ]
+    else:
+        p1_recs = p1["layout_chunk_summary_table"]
+        p1_cols = [
+            JsonBoundColumn("Arch", "arch_id", "`{}`"),
+            JsonBoundColumn("Chunk c", "chunk_size"),
+            JsonBoundColumn("Layout", "layout", "`{}`"),
+            JsonBoundColumn("Tokens/Ckpt", "num_tokens_per_ckpt", "{:.1f}"),
+            JsonBoundColumn("Fill Ratio", "valid_fill_ratio", "{:.4f}"),
+            JsonBoundColumn("Raw Frob MSE", "raw_frobenius_mse_mean", "{:.6f}"),
+            JsonBoundColumn("Full H-Norm MSE", "full_h_norm_mse_mean", "{:.6f}"),
+            JsonBoundColumn(
+                "Cross-Chunk Cov", "cross_chunk_cov_abs_mse_mean", "{:.6f}"
+            ),
+            JsonBoundColumn("Eval KL (nats)", "downstream_eval_kl_nats_mean", "{:.6f}"),
+            JsonBoundColumn("Eval TV", "downstream_eval_tv_mean", "{:.6f}"),
+        ]
     p1_md = render_json_bound_markdown_table(p1_recs, p1_cols)
     _ = verify_markdown_table_against_json(p1_md, p1_recs, p1_cols)
 
     # Table 1B: Prior-Inc-1 H-norm vs Frobenius correlation summary
     corr_map = p1["functional_kl_tracking_correlations"]
-    corr_recs = [
-        {"scope": k, **v} for k, v in corr_map.items()
-    ]
+    corr_recs = [{"scope": k, **v} for k, v in corr_map.items()]
     p1_corr_cols = [
         JsonBoundColumn("Scope", "scope", "`{}`"),
         JsonBoundColumn("N Recons", "n_reconstructions"),
@@ -3690,11 +5365,18 @@ def render_and_verify_prior_inc_1_to_4_report(
     p1_w_md = render_json_bound_markdown_table(p1_w_recs, p1_w_cols)
     _ = verify_markdown_table_against_json(p1_w_md, p1_w_recs, p1_w_cols)
 
-    # Table 2A: Prior-Inc-2 Coordinate predictors
-    p2_c_recs = p2["coordinate_prediction_table"]
+    # Table 2A: Prior-Inc-2 Coordinate predictors (fold-strict DSProbe + 2-prompt affine)
+    p2_live = sidecar_doc["prior_inc_2_v1_1"] if sidecar_doc is not None else p2
+    p2_c_recs = p2_live["coordinate_prediction_table"]
+    has_access_col = bool(p2_c_recs and "access_regime" in p2_c_recs[0])
     p2_c_cols = [
         JsonBoundColumn("Transfer Regime", "regime", "`{}`"),
         JsonBoundColumn("Predictor", "predictor", "`{}`"),
+        *(
+            [JsonBoundColumn("Access Regime", "access_regime", "`{}`")]
+            if has_access_col
+            else []
+        ),
         JsonBoundColumn("Train N", "n_train"),
         JsonBoundColumn("Eval N", "n_eval"),
         JsonBoundColumn("(u, v) MSE", "uv_mse", "{:.6f}"),
@@ -3705,7 +5387,7 @@ def render_and_verify_prior_inc_1_to_4_report(
     _ = verify_markdown_table_against_json(p2_c_md, p2_c_recs, p2_c_cols)
 
     # Table 2B: Prior-Inc-2 k-anchor Procrustes curve
-    p2_k_recs = p2["k_anchor_procrustes_curve_table"]
+    p2_k_recs = p2_live["k_anchor_procrustes_curve_table"]
     p2_k_cols = [
         JsonBoundColumn("Arch", "arch_id", "`{}`"),
         JsonBoundColumn("Width d", "hidden_dim_d"),
@@ -3728,7 +5410,7 @@ def render_and_verify_prior_inc_1_to_4_report(
     p2_k_md = render_json_bound_markdown_table(p2_k_recs, p2_k_cols)
     _ = verify_markdown_table_against_json(p2_k_md, p2_k_recs, p2_k_cols)
 
-    # Table 3A: Prior-Inc-3 M4 Pre-Edit MRI on dev_val
+    # Table 3A: Prior-Inc-3 M4 Pre-Edit MRI on dev_val (1e-6 SVD tolerance)
     mri_recs = p3["dev_val_pre_edit_mri"]["summary_table"]
     mri_cols = [
         JsonBoundColumn("Scope", "scope", "`{}`"),
@@ -3750,7 +5432,34 @@ def render_and_verify_prior_inc_1_to_4_report(
     mri_md = render_json_bound_markdown_table(mri_recs, mri_cols)
     _ = verify_markdown_table_against_json(mri_md, mri_recs, mri_cols)
 
-    # Table 3B & 3C: Prior-Inc-3 F0..F5 Factorial on train_cal and dev_val
+    # Table 3A-Op: F3 actual operating svd_tol subspace & leakage diagnostics
+    f3_op_md = ""
+    if sidecar_doc is not None:
+        f3_op_recs = sidecar_doc["prior_inc_3_v1_1"][
+            "dev_val_f3_operating_subspace_diagnostics"
+        ]["summary_table"]
+        f3_op_cols = [
+            JsonBoundColumn("Scope", "scope", "`{}`"),
+            JsonBoundColumn("Eps", "n_episodes"),
+            JsonBoundColumn("Width d", "hidden_dim_d", "{:.1f}"),
+            JsonBoundColumn("Op svd_tol", "operating_svd_tol_label", "`{}`"),
+            JsonBoundColumn(
+                "Modes Mean (/12)", "operating_retained_sib_modes_mean", "{:.2f}"
+            ),
+            JsonBoundColumn("Modes Min", "operating_retained_sib_modes_min"),
+            JsonBoundColumn("Modes Max", "operating_retained_sib_modes_max"),
+            JsonBoundColumn("Op d_null Mean", "operating_d_null_mean", "{:.2f}"),
+            JsonBoundColumn("Op d_null Min", "operating_d_null_min"),
+            JsonBoundColumn("Op d_null Max", "operating_d_null_max"),
+            JsonBoundColumn("Leakage Mean", "rel_sib_leakage_frob_mean", "{:.6f}"),
+            JsonBoundColumn("Leakage Min", "rel_sib_leakage_frob_min", "{:.6f}"),
+            JsonBoundColumn("Leakage Max", "rel_sib_leakage_frob_max", "{:.6f}"),
+            JsonBoundColumn("Leakage Max (Sci)", "rel_sib_leakage_frob_max_sci", "`{}`"),
+        ]
+        f3_op_md = render_json_bound_markdown_table(f3_op_recs, f3_op_cols)
+        _ = verify_markdown_table_against_json(f3_op_md, f3_op_recs, f3_op_cols)
+
+    # Table 3C & 3D: Prior-Inc-3 F0..F5 Factorial on train_cal and dev_val
     fac_cols = [
         JsonBoundColumn("Scope", "scope", "`{}`"),
         JsonBoundColumn("Arm", "arm", "`{}`"),
@@ -3766,15 +5475,24 @@ def render_and_verify_prior_inc_1_to_4_report(
         JsonBoundColumn("Gates (/9)", "gates_passed_count"),
         JsonBoundColumn("All 9 Pass", "all_9_gates_pass"),
     ]
-    fac_cal_recs = p3["train_cal_factorial_evaluation"]["factorial_gate_table"]
+    if sidecar_doc is not None:
+        fac_cal_recs = sidecar_doc["prior_inc_3_v1_1"][
+            "train_cal_factorial_evaluation_common_bootstrap"
+        ]["factorial_gate_table"]
+        fac_dev_recs = sidecar_doc["prior_inc_3_v1_1"][
+            "dev_val_factorial_evaluation_common_bootstrap"
+        ]["factorial_gate_table"]
+    else:
+        fac_cal_recs = p3["train_cal_factorial_evaluation"]["factorial_gate_table"]
+        fac_dev_recs = p3["dev_val_factorial_evaluation"]["factorial_gate_table"]
+
     fac_cal_md = render_json_bound_markdown_table(fac_cal_recs, fac_cols)
     _ = verify_markdown_table_against_json(fac_cal_md, fac_cal_recs, fac_cols)
 
-    fac_dev_recs = p3["dev_val_factorial_evaluation"]["factorial_gate_table"]
     fac_dev_md = render_json_bound_markdown_table(fac_dev_recs, fac_cols)
     _ = verify_markdown_table_against_json(fac_dev_md, fac_dev_recs, fac_cols)
 
-    # Table 3D: Detailed UCB95 & Stage-1/Stage-2 breakdown on dev_val
+    # Table 3E: Detailed UCB95 & Stage-1/Stage-2 breakdown on dev_val
     fac_ucb_cols = [
         JsonBoundColumn("Scope", "scope", "`{}`"),
         JsonBoundColumn("Arm", "arm", "`{}`"),
@@ -3797,7 +5515,7 @@ def render_and_verify_prior_inc_1_to_4_report(
     fac_dev_ucb_md = render_json_bound_markdown_table(fac_dev_recs, fac_ucb_cols)
     _ = verify_markdown_table_against_json(fac_dev_ucb_md, fac_dev_recs, fac_ucb_cols)
 
-    # Table 3E: F4 train_cal k in {1, 2, 4} local-frame step curve
+    # Table 3B: F4 train_cal k in {1, 2, 4} local-frame step curve
     k_recs = p3["train_cal_only_hyperparameter_tuning"]["f4_train_cal_k_step_curve"]
     k_cols = [
         JsonBoundColumn("Arch", "arch_id", "`{}`"),
@@ -3834,12 +5552,18 @@ def render_and_verify_prior_inc_1_to_4_report(
     dr_md = render_json_bound_markdown_table(dr_sum_recs, dr_cols)
     _ = verify_markdown_table_against_json(dr_md, dr_sum_recs, dr_cols)
 
-    lora_recs = p4["lora_gauge_merging_table"]
+    p4_live = sidecar_doc["prior_inc_4_v1_1"] if sidecar_doc is not None else p4
+    lora_recs = p4_live["lora_gauge_merging_table"]
     lora_cols = [
         JsonBoundColumn("Scope", "scope", "`{}`"),
         JsonBoundColumn("Merge Method", "merge_method", "`{}`"),
         JsonBoundColumn("Sources", "n_distinct_sources"),
-        JsonBoundColumn("Weight Merge Rel Err", "weight_merge_rel_frob_err", "{:.6f}"),
+        JsonBoundColumn(
+            "Weight Merge Rel Err",
+            "weight_merge_rel_frob_err",
+            "{:.6f}",
+            none_str="N/A",
+        ),
         JsonBoundColumn("Gauge Skew TV Drift", "gauge_skew_policy_tv_drift", "{:.6f}"),
         JsonBoundColumn("Gauge Skew KL", "gauge_skew_policy_kl_nats", "{:.6f}"),
         JsonBoundColumn("Corner Target KL", "corner_target_kl_nats", "{:.6f}"),
@@ -3856,15 +5580,94 @@ def render_and_verify_prior_inc_1_to_4_report(
         if json_receipt_sha256
         else ""
     )
-
-    lines = [
+    header_lines = [
         "# Controlled Prior-Art Comparability (`Prior-Inc-1..4`) & `S1-R` `OBS-025` Factorial Diagnosis Report",
         "",
-        f"- **JSON Source of Truth:** [prior_inc_1_to_4_comparability_results.json](prior_inc_1_to_4_comparability_results.json){sha_note}",
-        f"- **Read-Only Cohort Digest Verified:** `{iso['verified_150slot_public_aggregate_sha256']}` (`{iso['n_public_slots_verified']}` public slots, `{iso['n_distinct_checkpoints_verified']}` distinct `A6` weights, `{iso['n_byte_identical_source_twin_pairs_verified']}` byte-identical boundary source twin pairs)",
-        f"- **Strict Air-Gap & Volume Isolation:** `dev_volume_mounted_read_only = {iso['dev_volume_mounted_read_only']}`, `sealed_or_vault_volumes_mounted = {iso['sealed_or_vault_volumes_mounted']}`, `sealed_reserve_looks = {iso['sealed_reserve_looks']}`",
-        f"- **Modal L4 Suite Timings:** `total = {timings['total_elapsed_sec']}s` (`Prior-Inc-1 = {timings['prior_inc_1_sec']}s`, `Prior-Inc-2 = {timings['prior_inc_2_sec']}s`, `Prior-Inc-3 = {timings['prior_inc_3_sec']}s`, `Prior-Inc-4 = {timings['prior_inc_4_sec']}s`)",
-        f"- **Blind Packet-Only `D_sib` Detector (`pre_penc[:, 6] + pre_penc[:, 7] > 0.50`):** `train_cal` precision `{det_cal['precision']}` / recall `{det_cal['recall']}` (`TP={det_cal['true_positives']}, FP={det_cal['false_positives']}, FN={det_cal['false_negatives']}`); `dev_val` precision `{det_dev['precision']}` / recall `{det_dev['recall']}` (`TP={det_dev['true_positives']}, FP={det_dev['false_positives']}, FN={det_dev['false_negatives']}`)",
+        f"- **Immutable `v1` JSON Receipt:** [prior_inc_1_to_4_comparability_results.json](prior_inc_1_to_4_comparability_results.json){sha_note}",
+    ]
+    if sidecar_doc is not None:
+        sc_sha_note = (
+            f" · **Sidecar SHA-256:** `{sidecar_sha256}`" if sidecar_sha256 else ""
+        )
+        sc_t = sidecar_doc["sidecar_timings_sec"]
+        header_lines.append(
+            f"- **Hash-Bound `v1.1` Parity & Scope Sidecar:** [prior_inc_1_to_4_comparability_sidecar_v1_1.json](prior_inc_1_to_4_comparability_sidecar_v1_1.json){sc_sha_note} (`base_receipt_sha256` verified; sidecar L4 elapsed `{sc_t['total_elapsed_sec']}s`)"
+        )
+    header_lines.extend(
+        [
+            f"- **Read-Only Cohort Digest Verified:** `{iso['verified_150slot_public_aggregate_sha256']}` (`{iso['n_public_slots_verified']}` public slots, `{iso['n_distinct_checkpoints_verified']}` distinct `A6` weights, `{iso['n_byte_identical_source_twin_pairs_verified']}` byte-identical boundary source twin pairs)",
+            f"- **Strict Air-Gap & Volume Isolation:** `dev_volume_mounted_read_only = {iso['dev_volume_mounted_read_only']}`, `sealed_or_vault_volumes_mounted = {iso['sealed_or_vault_volumes_mounted']}`, `sealed_reserve_looks = {iso['sealed_reserve_looks']}`",
+            f"- **Modal L4 `v1` Suite Timings:** `total = {timings['total_elapsed_sec']}s` (`Prior-Inc-1 = {timings['prior_inc_1_sec']}s`, `Prior-Inc-2 = {timings['prior_inc_2_sec']}s`, `Prior-Inc-3 = {timings['prior_inc_3_sec']}s`, `Prior-Inc-4 = {timings['prior_inc_4_sec']}s`)",
+            f"- **Blind Packet-Only `D_sib` Detector (`pre_penc[:, 6] + pre_penc[:, 7] > 0.50`):** `train_cal` precision `{det_cal['precision']}` / recall `{det_cal['recall']}` (`TP={det_cal['true_positives']}, FP={det_cal['false_positives']}, FN={det_cal['false_negatives']}`); `dev_val` precision `{det_dev['precision']}` / recall `{det_dev['recall']}` (`TP={det_dev['true_positives']}, FP={det_dev['false_positives']}, FN={det_dev['false_negatives']}`)",
+        ]
+    )
+
+    p1_notes: list[str] = []
+    if sidecar_doc is not None:
+        cov_ver = sidecar_doc["prior_inc_1_v1_1"][
+            "independent_signed_cross_covariance_verification"
+        ]
+        neg_n = sidecar_doc["prior_inc_1_v1_1"]["transparent_negative_and_scope_notes"]
+        sp_n = neg_n["pooled_all_distinct_spearmans_both_negative"]
+        tf_r2 = neg_n["within_arch_linear_r2_comparison"].get("s1_tf_34k", {})
+        w_neg = neg_n["per_layer_h_whitening_stacked_svd_negative_result"]
+        p1_notes = [
+            "",
+            "**`Prior-Inc-1` Scope, Byte-Budget, & Negative-Result Notes (`v1.1`):**",
+            f"- **Independent Signed Cross-Covariance Identity:** Computing the signed off-diagonal term independently as `2 * sum_{{i < j}} <H_i DeltaW_i^T, H_j DeltaW_j^T>` (never `full - diag`) against the unchunked product `||H DeltaW^T||_F^2` satisfies `|full - (diag + signed_cross)| / max(1.0, full) <= 1e-11` across all `{cov_ver['n_stratified_multi_group_matrices_checked']}` stratified real multi-group weight matrices (`max = {cov_ver['max_rel_residual_240_multi_group_matrices']:.3e}`) and all `{cov_ver['n_all_cohort_multi_group_matrices_checked']}` cohort multi-group matrix reconstructions (`max = {cov_ver['max_rel_residual_all_cohort_multi_group_matrices']:.3e}`). Table 1A reports both mean `|L_cross|` (`Abs Cross Cov`) and signed mean `L_cross` (`Signed Cross Cov`) over input-column groups of width `c`.",
+            "- **Unequal Retained Scalar & Byte Budgets at Fixed `token_rank = 8`:** Projecting an `(N_tokens, c)` stacked token matrix onto fixed `token_rank = 8` retains `8 * (N_tokens + c)` factored scalars (`32 * (N_tokens + c)` FP32 bytes), so parameter/byte budgets vary substantially across `c` and `layout` (shown explicitly in `Retained Scalars` and `FP32 Bytes`).",
+            f"- **Negative Pooled Spearmans & Architecture Split (`Table 1B`):** Across all `{sp_n['n_reconstructions']}` pooled reconstructions, **both Spearman rank correlations with downstream policy KL are negative** (`{sp_n['h_norm_spearman_rho']:.6f}` `H`-norm, `{sp_n['frobenius_spearman_rho']:.6f}` Frobenius) due to opposite scaling of weight MSE vs. Eval KL across chunk sizes `c in {{16, 32, 64}}`. Within `s1_tf_34k`, linear $R^2$ **favors unweighted Frobenius MSE over empirical `H`-norm MSE** (`{tf_r2.get('frob_mse_vs_kl_linear_r2', 0.0):.6f}` vs. `{tf_r2.get('h_norm_vs_kl_linear_r2', 0.0):.6f}`).",
+            f"- **Stacked `H`-Whitening Negative Result (`Table 1C`):** Per-layer `H`-whitening followed by a single cross-layer stacked-token SVD **worsens downstream policy KL in `{w_neg['n_cells_worsened_downstream_kl']} / {w_neg['n_cells_evaluated']}` cells** (`KL Gain Ratio < 1.0x` everywhere).",
+        ]
+
+    p2_notes_a = [
+        "- **Estimator Scope & Access Regimes:** `probex_single_view_penc_prob_ridge`, `mvprobe_multiview_norm_logits_probs_ridge`, and `dsprobe_reference_delta_prob_ridge` are **local functional/response estimators** operating on prompt-packet responses (`access_regime` column below), whereas published ProbeX, MVProbe, and DSProbe train learned weight-space probes. `dsprobe_reference_delta_prob_ridge` selects/averages `(x_ref, y_ref)` strictly **inside each inner LOBO CV training fold** (`train_cal` only). `two_prompt_train_cal_selected_scalar_affine_control` selects `1` Ask-mass prompt (`p_0 + p_1` vs. `u`) and `1` hedge prompt (`p_5` vs. `v`) offline over the `192` `P_enc` prompts on `train_cal` only, then evaluates using **only `2` prompt queries per `dev_val` subject**.",
+        "",
+    ]
+    prov_2b = p2_live.get("procrustes_pair_provenance_by_arch", {})
+    prov_bits = [
+        f"`{a_k}`: `{v['n_total_matched_pairs']}` pairs (`{v['n_overlapping_lineage_seed_pairs']}` overlapping lineage seeds, `{v['n_distinct_lineage_seed_pairs']}` distinct lineage seeds)"
+        for a_k, v in sorted(prov_bits_src.items())
+    ] if (prov_bits_src := prov_2b) else []
+    prov_suffix = f" ({'; '.join(prov_bits)})" if prov_bits else ""
+    p2_notes_b = [
+        f"- **Pair Provenance Scope:** Evaluates **same-architecture, known `(u, v)` + `sib_id` matched `block_axes_cal` pairs across `train_cal <-> dev_val` (with overlapping lineage seeds where scheduled)**{prov_suffix}.",
+        "",
+    ]
+
+    p3_mri_notes = [
+        "- **Linear-Span MRI vs. Operating `F3` Subspace:** Table 3A uses a `1e-6` SVD cutoff (`rk(H_sib 12) = 12.00`, nominal `d_null = 44.00` GRU / `32.00` TF); `cos(J, Prot96) = 1.000000` is algebraically forced whenever `rk(H_joint) + rk(H_prot) > d`. `dY_perp Frob (F1a)` (`||DeltaY_perp||_F` on all `192` centered `P_enc` logits) is a **descriptive logit-space linear-span diagnostic** separate from held-out policy TV, and the `56d` `s1_gru_35k` vs. `44d` `s1_tf_34k` contrast varies architecture alongside width.",
+    ]
+    p3_op_section: list[str] = []
+    p3_fac_notes: list[str] = [
+        "- **Intervention Taxonomy & Common Bootstrap Seed:** **`F0 -> F1a`** is the **controlled single-factor surface intervention** (anchoring blind-detected `D_sib` prompts to `pre_penc` while keeping `F0`'s unweighted `ridge = 0.35` dual-Gram head solver fixed; `F1b` verifies oracle-mask equivalence). **`F2`** (retunes feature ridge + subdomain row-weight mass), **`F3`** (projects onto operating `P_null` subspace + retunes ridge + omits head bias delta), **`F4`** (2-layer `k`-step rank-8 internal local-frame + `F2` dual-Gram head refill), and **`F5`** (32-step AdamW rank-4 merged LoRA across internal + head layers) are **solver packages**.",
+    ]
+    if sidecar_doc is not None:
+        rep_meta = sidecar_doc["prior_inc_3_v1_1"]["cpu_sidecar_replay_verification"]
+        p3_op_section = [
+            "",
+            "### 3A-Op. `F3` Actual Operating `svd_tol` Retained Sibling Modes, `d_null`, & Nullspace Leakage (`dev_val`)",
+            "",
+            f3_op_md,
+        ]
+        p3_fac_notes.append(
+            f"- **Common Block Bootstrap Draw & Self-Contained `<1s` CPU Gate Replay:** All `F0..F5` arms share a single common deterministic block bootstrap draw per metric (`common_bootstrap_across_arms = True`), so identical point estimates (`F1a == F1b`) produce identical bootstrap intervals. Complete per-episode and per-pair sufficient statistics behind all `9` gates (`g1..g9`) are exported in `prior_inc_1_to_4_comparability_sidecar_v1_1.json` and verified via `replay_prior_inc_3_gates_from_sidecar` (`{rep_meta['dev_val_gate_flags_replayed']}` `dev_val` gate flags replayed on CPU in `{rep_meta['dev_val_cpu_replay_elapsed_sec']}s`; `{rep_meta['train_cal_gate_flags_replayed']}` `train_cal` gate flags in `{rep_meta['train_cal_cpu_replay_elapsed_sec']}s`)."
+        )
+    p3_fac_notes.append("")
+
+    p4_meta = p4_live.get("lora_gauge_merging_scope_and_spectrum_metadata", {})
+    min_gap_txt = (
+        f" (`min_rel_singular_value_gap = {p4_meta['min_rel_singular_value_gap']:.8f}` across `{p4_meta['n_adapter_matrices_checked_for_sv_gap']}` fitted adapter matrices)"
+        if "min_rel_singular_value_gap" in p4_meta
+        else ""
+    )
+    p4_notes_b = [
+        f"- **Adapter-Pair Scope, `N/A` Ensemble Metric, & Full-Matrix Mean Comparator:** Evaluates `1` fitted rank-4 LoRA adapter `(B_1, A_1)` and `1` gauge-equivalent copy `B_2 = B_1 G, A_2 = G^-1 A` per distinct `dev_val` boundary source (`12` sources: `6` GRU, `6` TF), with deterministic SVD sign anchoring scoped to distinct-singular-value spectra{min_gap_txt}. `function_space_logit_composition` emits no single merged weight matrix and is reported as `N/A` (`null` in JSON). `elementary_full_matrix_delta_avg` (`0.5 * (B_1 A_1 + B_2 A_2)`) achieves `0.000000` weight error and `0.000000` gauge skew drift in full-matrix update space without SVD, distinguishing dense/full-matrix update averaging from rank-`r` factor-space canonicalization (`canonical_balanced_lora_factors`).",
+        "",
+    ]
+
+    lines = [
+        *header_lines,
         "",
         "---",
         "",
@@ -3881,36 +5684,43 @@ def render_and_verify_prior_inc_1_to_4_report(
         "### 1C. `H`-Norm-Whitened vs. Raw Frobenius `row` Token Subspace at Matched Token Budget",
         "",
         p1_w_md,
+        *p1_notes,
         "",
         "---",
         "",
-        "## 2. `Prior-Inc-2` (`M1` + `M3` + `M7`): ProbeX / MVProbe / DSProbe / Keyed Set Charts & `k`-Anchor Procrustes Bridge",
+        "## 2. `Prior-Inc-2` (`M1` + `M3` + `M7`): Local Functional `(u, v)` Estimators & `k`-Anchor Procrustes Bridge",
         "",
         "### 2A. `(u, v)` Behavioral Coordinate Transfer (`train_cal` `52` Distinct -> `dev_val` `78` Distinct & Cross-Architecture)",
         "",
+        *p2_notes_a,
         p2_c_md,
         "",
-        "### 2B. `k`-Anchor Orthogonal Procrustes Alignment Across Independent-Seed `train_cal <-> dev_val` Lineages",
+        "### 2B. `k`-Anchor Orthogonal Procrustes Alignment Across Same-Architecture Known `(u, v)` + `sib_id` Matched `train_cal <-> dev_val` Pairs",
         "",
+        *p2_notes_b,
         p2_k_md,
         "",
         "---",
         "",
-        "## 3. `Prior-Inc-3` (`M3` + `M4` + `M5`): Pre-Edit MRI & One-Factor-at-a-Time `F0..F5` Factorial Diagnosis of `OBS-025`",
+        "## 3. `Prior-Inc-3` (`M3` + `M4` + `M5`): Pre-Edit MRI, Single-Factor `F0 -> F1a` Cure, & `F2..F5` Solver-Package Diagnosis of `OBS-025`",
         "",
-        "### 3A. `M4` Pre-Edit Penultimate MRI Across `24` `dev_val` Source Episodes (`12` `s1_gru_35k`, `12` `s1_tf_34k`)",
+        "### 3A. `M4` Pre-Edit Penultimate Linear-Span MRI (`1e-6` SVD Cutoff) Across `24` `dev_val` Source Episodes",
+        "",
+        *p3_mri_notes,
         "",
         mri_md,
+        *p3_op_section,
         "",
         "### 3B. `F4` Multi-Step `k in {1, 2, 4}` Local-Frame Tuning Curve on `train_cal` (`X_cal_fit_seqs` `512` Rows Only)",
         "",
         k_md,
         "",
-        "### 3C. `train_cal` (`4` Blocks / `16` Episodes) `F0..F5` Factorial Evaluation on `D_eval_dev_seqs`",
+        "### 3C. `train_cal` (`4` Blocks / `16` Episodes) `F0..F5` Evaluation on `D_eval_dev_seqs` (Common Block Bootstrap Seed)",
         "",
+        *p3_fac_notes,
         fac_cal_md,
         "",
-        "### 3D. `dev_val` (`6` Blocks / `24` Episodes) Frozen `F0..F5` Factorial Evaluation on `D_eval_dev_seqs`",
+        "### 3D. `dev_val` (`6` Blocks / `24` Episodes) Frozen `F0..F5` Evaluation on `D_eval_dev_seqs` (Common Block Bootstrap Seed)",
         "",
         fac_dev_md,
         "",
@@ -3928,6 +5738,7 @@ def render_and_verify_prior_inc_1_to_4_report(
         "",
         "### 4B. Unbalanced Rank-4 LoRA Gauge `B' = B G, A' = G^-1 A` Merging on Real `dev_val` Boundary Sources",
         "",
+        *p4_notes_b,
         lora_md,
         "",
     ]

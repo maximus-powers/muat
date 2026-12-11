@@ -124,24 +124,55 @@ def tokenize_weight_matrix(
 def h_norm_covariance_loss_decomposition(
     delta_w_chunks: list[torch.Tensor],
     act_chunks: list[torch.Tensor],
+    *,
+    full_delta_w: torch.Tensor | None = None,
+    full_act: torch.Tensor | None = None,
 ) -> dict[str, torch.Tensor]:
     """Decompose functional activation error Tr(dW Sigma_H dW^T) across weight chunks.
 
-    Returns exact full error, chunk-diagonal error, and cross-chunk covariance term
-    verifying L_full == L_diag + L_cross.
+    Computes the unchunked full activation error ``||H dW^T||_F^2``, the chunk-diagonal
+    sum ``sum_i ||H_i dW_i^T||_F^2``, and the signed off-diagonal cross-covariance
+    ``2 * sum_{i < j} <H_i dW_i^T, H_j dW_j^T>`` independently (never as ``full - diag``).
     """
     if len(delta_w_chunks) != len(act_chunks) or not delta_w_chunks:
         raise ValueError("delta_w_chunks and act_chunks must be non-empty equal lists.")
-    chunk_outputs = [act @ dw.transpose(0, 1) for dw, act in zip(delta_w_chunks, act_chunks)]
-    summed = sum(chunk_outputs)
-    full_loss = (summed * summed).sum()
-    diag_loss = sum((out * out).sum() for out in chunk_outputs)
-    cross_loss = full_loss - diag_loss
-    raw_frob = sum((dw * dw).sum() for dw in delta_w_chunks)
+    dw_full = (
+        full_delta_w
+        if full_delta_w is not None
+        else torch.cat(delta_w_chunks, dim=1)
+    )
+    act_full = (
+        full_act
+        if full_act is not None
+        else torch.cat(act_chunks, dim=1)
+    )
+    unchunked_out = act_full @ dw_full.transpose(0, 1)
+    full_loss = (unchunked_out * unchunked_out).sum()
+
+    chunk_outputs = [
+        act @ dw.transpose(0, 1)
+        for dw, act in zip(delta_w_chunks, act_chunks, strict=True)
+    ]
+    z0 = torch.zeros((), dtype=full_loss.dtype, device=full_loss.device)
+    diag_loss = sum(((out * out).sum() for out in chunk_outputs), start=z0)
+
+    signed_cross = torch.zeros((), dtype=full_loss.dtype, device=full_loss.device)
+    n_chunks = len(chunk_outputs)
+    for i in range(n_chunks):
+        out_i = chunk_outputs[i]
+        for j in range(i + 1, n_chunks):
+            signed_cross = signed_cross + 2.0 * (out_i * chunk_outputs[j]).sum()
+
+    abs_res = (full_loss - (diag_loss + signed_cross)).abs()
+    rel_res = abs_res / torch.clamp_min(full_loss, 1.0)
+    raw_frob = sum(((dw * dw).sum() for dw in delta_w_chunks), start=z0)
     return {
         "full_h_norm_sq": full_loss,
         "chunk_diag_sq": diag_loss,
-        "cross_chunk_covariance": cross_loss,
+        "cross_chunk_covariance": signed_cross,
+        "signed_cross_chunk_covariance": signed_cross,
+        "abs_decomposition_residual": abs_res,
+        "rel_decomposition_residual": rel_res,
         "raw_frobenius_sq": raw_frob,
     }
 

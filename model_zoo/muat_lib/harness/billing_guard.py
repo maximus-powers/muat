@@ -41,6 +41,7 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-B1phO8R3hX3kszKoYPusX3": "s1r",
     "ap-AUYCLonCAiSvEs2XADZeSX": "s1r",
     "ap-o2y73vdqIJ12WMuQpnimIu": "s1r",
+    "ap-6bcgdGyO5wHWficO9cpKgh": "s1r",
     # Wave-5+ & prior Lean wave independent review apps (booked once per ID)
     "ap-231GNefmvoE9WyOIItBXR6": "lean_waves",
     "ap-OSEvZTVznqmXxlOF4DSjOE": "lean_waves",
@@ -49,6 +50,12 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-jEvn0bf8REEseSFePIYajq": "lean_waves",
     "ap-ElPqlZ76KjnHuddR8d7K6Z": "lean_waves",
     "ap-GyoAIuKVBs8oE4wpETlJGr": "lean_waves",
+    "ap-ITe4TfScU43sfXaR1FeM0k": "lean_waves",
+    "ap-d1WjwgPhgIlV1uL4RCkUcc": "lean_waves",
+    "ap-1GwKCk0nRwpjUvQqkcANih": "lean_waves",
+    # Prior-Inc-1..4 ablation lane independent review apps (booked once per ID)
+    "ap-vrZBfgnBuuKu0ev1ztANnA": "ablation_lane",
+    "ap-xiqhB56nyesDgJA07pPZ2W": "ablation_lane",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",

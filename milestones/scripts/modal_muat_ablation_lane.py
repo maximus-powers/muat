@@ -79,8 +79,12 @@ SCOPED_RUFF_TARGETS = [
 ABLATION_CPU_TIMEOUT_SEC = 420
 ABLATION_CPU_RATE_USD_PER_HR = 0.40
 ABLATION_S1R_L4_TIMEOUT_SEC = 600
+ABLATION_SIDECAR_L4_TIMEOUT_SEC = 300
 ABLATION_S1R_L4_RATE_USD_PER_HR = 1.15
 ABLATION_STUDY_SUBCAP_USD = 3.75
+PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256 = (
+    "60ffd92dd1594ddc7463953004e9b35f6552a0d487401150ce02b2dab656a4cf"
+)
 
 
 def verify_ablation_lane_ast_and_volume_hygiene(
@@ -97,6 +101,10 @@ def verify_ablation_lane_ast_and_volume_hygiene(
         "run_prior_inc_1_to_4_s1r_l4_remote": (
             "ABLATION_S1R_L4_TIMEOUT_SEC",
             ABLATION_S1R_L4_TIMEOUT_SEC,
+        ),
+        "run_export_prior_inc_sidecar_v1_1_l4_remote": (
+            "ABLATION_SIDECAR_L4_TIMEOUT_SEC",
+            ABLATION_SIDECAR_L4_TIMEOUT_SEC,
         ),
     }
     found: dict[str, int] = {}
@@ -372,6 +380,103 @@ def run_prior_inc_1_to_4_s1r_l4_remote(
     }
 
 
+@app.function(
+    gpu="L4",
+    cpu=4.0,
+    memory=16384,
+    timeout=ABLATION_SIDECAR_L4_TIMEOUT_SEC,
+    volumes={"/dev_vol": s_c1e_dev_vol.read_only()},
+)
+def run_export_prior_inc_sidecar_v1_1_l4_remote(
+    modal_app_id: str = "",
+) -> dict[str, Any]:
+    """Export hash-bound `v1.1` sidecar & report while preserving `v1` receipt."""
+    import sys
+    import tempfile
+
+    t0 = time.perf_counter()
+    work_root = Path("/workspace/muat")
+    if str(work_root) not in sys.path:
+        sys.path.insert(0, str(work_root))
+
+    from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
+    from model_zoo.muat_lib.prior_art_comparability import (
+        PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256,
+        PINNED_S1R_V1_2_150SLOT_AGGREGATE_SHA256,
+        build_prior_inc_1_to_4_sidecar_v1_1,
+        render_and_verify_prior_inc_1_to_4_report,
+    )
+
+    ruff_proc = subprocess.run(
+        ["ruff", "check", *SCOPED_RUFF_TARGETS],
+        cwd=work_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ruff_proc.returncode != 0:
+        raise RuntimeError(
+            f"Scoped Ruff failed:\n{ruff_proc.stdout}\n{ruff_proc.stderr}"
+        )
+
+    base_json_path = (
+        work_root
+        / "milestones"
+        / "06_empirical_and_open_llms"
+        / "prior_inc_1_to_4_comparability_results.json"
+    )
+    base_bytes = base_json_path.read_bytes()
+    base_sha256 = hashlib.sha256(base_bytes).hexdigest()
+    if base_sha256 != PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256:
+        raise RuntimeError(
+            f"Immutable v1 receipt SHA-256 mismatch on remote image: "
+            f"{base_sha256} != {PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256}"
+        )
+    base_doc = json.loads(base_bytes.decode("utf-8"))
+
+    sidecar_doc = build_prior_inc_1_to_4_sidecar_v1_1(
+        base_results_doc=base_doc,
+        base_receipt_sha256=base_sha256,
+        ckpt_root=Path("/dev_vol/s1r_checkpoints"),
+        expected_150slot_sha256=PINNED_S1R_V1_2_150SLOT_AGGREGATE_SHA256,
+        device="cuda",
+        direct_steps=32,
+        lora_gauge_steps=24,
+        enforce_f0_dev_parity=True,
+        modal_app_id=modal_app_id,
+    )
+
+    sidecar_text = json.dumps(sidecar_doc, indent=2, sort_keys=True) + "\n"
+    sidecar_sha256 = hashlib.sha256(sidecar_text.encode("utf-8")).hexdigest()
+    report_md = render_and_verify_prior_inc_1_to_4_report(
+        base_doc,
+        json_receipt_sha256=base_sha256,
+        sidecar_doc=sidecar_doc,
+        sidecar_sha256=sidecar_sha256,
+    )
+    report_sha256 = hashlib.sha256(report_md.encode("utf-8")).hexdigest()
+
+    with tempfile.TemporaryDirectory() as tmpd:
+        tmp_md = Path(tmpd) / "PRIOR_INC_1_TO_4_ABLATION_REPORT.md"
+        tmp_md.write_text(report_md, encoding="utf-8")
+        hygiene = verify_markdown_repo_hygiene([tmp_md])
+
+    return {
+        "base_receipt_sha256": base_sha256,
+        "elapsed_sec": round(time.perf_counter() - t0, 3),
+        "hygiene": hygiene,
+        "report_md": report_md,
+        "report_sha256": report_sha256,
+        "scoped_ruff": ruff_proc.stdout.strip(),
+        "sealed_or_vault_volumes_mounted": 0,
+        "sidecar_sha256": sidecar_sha256,
+        "sidecar_text": sidecar_text,
+        "verified_150slot_sha256": sidecar_doc["scope_and_isolation"][
+            "verified_150slot_public_aggregate_sha256"
+        ],
+    }
+
+
 @app.local_entrypoint()
 def main(suite: str = "smoke-all", full_pytest: bool = True) -> None:
     """Run dev-only modular M1-M8 prior-art sweeps or full CPU regression on Modal."""
@@ -390,6 +495,100 @@ def main(suite: str = "smoke-all", full_pytest: bool = True) -> None:
     guard = ProjectBillingGuard(resolve_shared_billing_registry_path(REPO_ROOT))
     _ = guard.sync_all_sources(REPO_ROOT)
     active_aid = str(getattr(app, "app_id", "") or "")
+
+    if suite == "export-prior-inc-sidecar-v1-1":
+        m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
+        base_json_path = m6_dir / "prior_inc_1_to_4_comparability_results.json"
+        sidecar_path = m6_dir / "prior_inc_1_to_4_comparability_sidecar_v1_1.json"
+        md_path = m6_dir / "PRIOR_INC_1_TO_4_ABLATION_REPORT.md"
+
+        pre_sha = hashlib.sha256(base_json_path.read_bytes()).hexdigest()
+        if pre_sha != PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256:
+            raise RuntimeError(
+                f"Pre-run immutable v1 receipt SHA {pre_sha} != "
+                f"{PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256}"
+            )
+
+        eid = guard.reserve_batch(
+            BatchReservationSpec(
+                study_id="ablation_lane",
+                stage="ablation_export_prior_inc_sidecar_v1_1_l4",
+                decorated_timeout_sec=ABLATION_SIDECAR_L4_TIMEOUT_SEC,
+                n_workers=1,
+                rate_usd_per_hr=ABLATION_S1R_L4_RATE_USD_PER_HR,
+            ),
+            study_subcap_usd=ABLATION_STUDY_SUBCAP_USD,
+            actual_worker_timeout_sec=ast_timeouts[
+                "run_export_prior_inc_sidecar_v1_1_l4_remote"
+            ],
+            app_id=active_aid,
+        )
+        try:
+            out = run_export_prior_inc_sidecar_v1_1_l4_remote.remote(
+                modal_app_id=active_aid
+            )
+            guard.finalize_batch(
+                eid,
+                succeeded=True,
+                worker_elapsed_secs=[float(out["elapsed_sec"])],
+                app_id=str(getattr(app, "app_id", "") or ""),
+            )
+        except Exception as exc:
+            guard.finalize_batch(
+                eid,
+                succeeded=False,
+                app_id=str(getattr(app, "app_id", "") or ""),
+                error_summary=str(exc),
+            )
+            raise
+
+        sidecar_path.write_text(str(out["sidecar_text"]), encoding="utf-8")
+        md_path.write_text(str(out["report_md"]), encoding="utf-8")
+
+        post_sha = hashlib.sha256(base_json_path.read_bytes()).hexdigest()
+        if post_sha != PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256:
+            raise RuntimeError(
+                f"Post-run immutable v1 receipt SHA {post_sha} != "
+                f"{PINNED_PRIOR_INC_1_TO_4_V1_RECEIPT_SHA256}"
+            )
+        act_sidecar_sha = hashlib.sha256(sidecar_path.read_bytes()).hexdigest()
+        if act_sidecar_sha != out["sidecar_sha256"]:
+            raise RuntimeError(
+                f"Written sidecar SHA {act_sidecar_sha} != {out['sidecar_sha256']}"
+            )
+        act_report_sha = hashlib.sha256(md_path.read_bytes()).hexdigest()
+        if act_report_sha != out["report_sha256"]:
+            raise RuntimeError(
+                f"Written report SHA {act_report_sha} != {out['report_sha256']}"
+            )
+
+        md_files = sorted((REPO_ROOT / "milestones").rglob("*.md"))
+        hygiene_all = verify_markdown_repo_hygiene(
+            md_files, handoff_path=REPO_ROOT / "milestones" / "HANDOFF.md"
+        )
+        billing_after = guard.sync_all_sources(REPO_ROOT)
+        print(
+            json.dumps(
+                {
+                    "base_receipt_path": str(base_json_path.relative_to(REPO_ROOT)),
+                    "base_receipt_sha256_preserved": post_sha,
+                    "elapsed_sec": out["elapsed_sec"],
+                    "hygiene": hygiene_all,
+                    "modal_app_id": str(getattr(app, "app_id", "") or active_aid),
+                    "report_markdown_path": str(md_path.relative_to(REPO_ROOT)),
+                    "report_sha256": act_report_sha,
+                    "sealed_or_vault_volumes_mounted": 0,
+                    "shared_billing_summary": billing_after,
+                    "sidecar_json_path": str(sidecar_path.relative_to(REPO_ROOT)),
+                    "sidecar_sha256": act_sidecar_sha,
+                    "suite": suite,
+                    "verified_150slot_sha256": out["verified_150slot_sha256"],
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
+        return
 
     if suite == "prior-inc-1-to-4-s1r":
         eid = guard.reserve_batch(
