@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import time
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +16,10 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     ATLAS_SCHEMA_VERSION,
     BEHAVIORAL_Z_DIM,
     CIFAR_C_15_CORRUPTIONS,
+    REGIME_A_WITHIN_BACKBONE_LABEL,
+    REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
     STAGE1_HARD_UNIQUE_PARAM_CEILING,
+    STAGE1B_LLM_EVAL_SAMPLE_SPEC,
     AAEfficiencyMetrology,
     BalancedSVDMSEHyperDecoder,
     HyperTangentUnifiedDecoder,
@@ -26,17 +30,23 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     TinyQwen3,
     UniversalLayerDescriptor,
     VisionContaminationFirewall,
+    analyze_continuous_spectrum_and_qr_probe_leverage,
     analyze_post_training_capability_geometry,
     apply_deterministic_cifar_c_corruption,
     audit_zero_label_forensics_and_quant_collapse,
+    build_disjoint_keyed_text_probe_suite,
+    build_disjoint_keyed_vision_probe_suite,
     build_five_heterogeneous_toy_subjects,
     build_subject_base_tangent_frames,
+    build_subject_zero_shot_behavioral_jacobian_frames,
     build_synthetic_orthonormal_tangent_frame,
     compute_aa_mirror_intelligence_index,
+    compute_continuous_spectral_effective_rank_metrics,
     count_subject_unique_storage_params,
     deploy_subject_precision_variants,
     discover_adapted_subject_modules,
     encode_full_subject_behavioral_signature,
+    encode_hf_subject_keyed_behavioral_packet,
     evaluate_cross_arch_merge_applicability,
     evaluate_held_out_family_linear_geometry,
     evaluate_ifeval_constraints,
@@ -46,6 +56,8 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     export_standalone_merged_full_weight_model,
     extract_full_weight_specialist_balanced_targets,
     extract_peft_lora_balanced_targets,
+    extract_probex_dsprobe_weight_summary,
+    extract_trained_backbone_skill_tangent_frame,
     fingerprint_distillation_ancestry,
     forward_subject_with_decoded_factors,
     grade_bbh_response,
@@ -58,6 +70,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     merge_ties,
     reload_standalone_merged_full_weight_model,
     run_flagship1_unified_subsecond_falsifiers,
+    run_stage1b_miniature_cpu_dry_run_pipeline,
     search_cross_architecture_functional_neighbors,
     validate_peft_lora_adapter_eligibility,
     verify_stage1_manifest_ceiling_and_peft_hygiene,
@@ -74,6 +87,10 @@ def test_unified_subsecond_falsifiers_under_1s() -> None:
     assert receipt["f7_stage2_native_8b_shape_decode"]["max_8b_balanced_gauge_err"] <= 1e-11
     assert receipt["f8_muat_atlas_interpretability_and_int2_collapse"]["int2_collapse_flagged"] is True
     assert receipt["f9_standalone_merged_safetensors_export"]["peft_dependency_required"] is False
+    f10 = receipt["f10_continuous_spectrum_qr_leverage_and_two_regime_frames"]
+    assert f10["p16_qr_logdet_gain_over_random"] > 1.0
+    assert f10["regime_a_shift_energy_captured"] > 0.999
+    assert f10["regime_b_jacobian_orthonormality_err"] <= 1e-12
 
 
 def test_full_weight_specialist_extraction_and_tied_param_count() -> None:
@@ -556,3 +573,154 @@ def test_stage1_manifest_v1_1_ceiling_and_peft_lora_hygiene() -> None:
         verify_stage1_manifest_ceiling_and_peft_hygiene(
             bad_doc, STAGE1_HARD_UNIQUE_PARAM_CEILING
         )
+
+
+def test_keyed_256_probe_sensing_and_probex_dsprobe_lofo_no_leakage() -> None:
+    txt_suite = build_disjoint_keyed_text_probe_suite()
+    vis_suite = build_disjoint_keyed_vision_probe_suite(image_size=16)
+    assert len(txt_suite) == 256
+    assert len(vis_suite) == 256
+
+    ax0, pr0, ref0, foil0 = txt_suite[0]
+    assert ax0 == "coding" and pr0 and ref0 != foil0
+    counts_txt = {}
+    for p in txt_suite:
+        counts_txt[p.axis] = counts_txt.get(p.axis, 0) + 1
+    assert counts_txt == {
+        "coding": 64,
+        "general_knowledge": 64,
+        "knowledge_work_if": 64,
+        "science_math": 64,
+    }
+    counts_vis = {}
+    for vp in vis_suite:
+        counts_vis[vp.axis] = counts_vis.get(vp.axis, 0) + 1
+    assert counts_vis == {
+        "vis_aerial_texture": 85,
+        "vis_fine_grained": 86,
+        "vis_robustness_15c": 85,
+    }
+
+    # Tokenizer- & vocabulary-size-invariant sensing across heterogeneous vocab sizes (48 vs 192)
+    llm_v48 = TinyQwen3(vocab_size=48, d_model=20, d_ff=40, n_layers=1)
+    llm_v192 = TinyQwen3(vocab_size=192, d_model=24, d_ff=48, n_layers=1)
+    bert_m = TinyBERT(vocab_size=56, d_model=20, num_classes=3)
+    mvit_m, _, _ = build_five_heterogeneous_toy_subjects(seed=11)["tiny_mobilevit"]
+
+    p_llm48 = encode_hf_subject_keyed_behavioral_packet(
+        llm_v48, modality="causal_llm", text_probes=txt_suite, batch_size=64
+    )
+    p_llm48_self = encode_hf_subject_keyed_behavioral_packet(
+        llm_v48,
+        modality="causal_llm",
+        text_probes=txt_suite,
+        base_response_256=p_llm48["probe_response_256"],
+        batch_size=64,
+    )
+    p_llm192 = encode_hf_subject_keyed_behavioral_packet(
+        llm_v192, modality="causal_llm", text_probes=txt_suite, batch_size=64
+    )
+    p_bert = encode_hf_subject_keyed_behavioral_packet(
+        bert_m, modality="masked_text_encoder", text_probes=txt_suite[:32], batch_size=16
+    )
+    p_vis = encode_hf_subject_keyed_behavioral_packet(
+        mvit_m, modality="vision", vision_probes=vis_suite[:32], batch_size=16
+    )
+
+    assert p_llm48["probe_response_256"].shape == (256,)
+    assert p_llm192["probe_response_256"].shape == (256,)
+    assert float(torch.linalg.norm(p_llm48_self["z_centered"]).item()) == 0.0
+    assert p_bert["z_universal"].shape == (BEHAVIORAL_Z_DIM,)
+    assert p_vis["z_universal"].shape == (BEHAVIORAL_Z_DIM,)
+
+    px_summary = extract_probex_dsprobe_weight_summary(llm_v192)
+    assert px_summary.shape == (16,) and torch.isfinite(px_summary).all()
+
+
+def test_continuous_spectrum_qr_leverage_and_two_regime_frames() -> None:
+    gen = torch.Generator(device="cpu")
+    gen.manual_seed(20260412)
+    u_m, _ = torch.linalg.qr(torch.randn((18, 4), generator=gen, dtype=torch.float64))
+    s_m = torch.tensor([5.0, 2.5, 1.2, 0.7], dtype=torch.float64)
+    v_hi, _ = torch.linalg.qr(torch.randn((20, 4), generator=gen, dtype=torch.float64))
+    v_lo = 0.03 * torch.randn((236, 4), generator=gen, dtype=torch.float64)
+    mat = (u_m * s_m.unsqueeze(0)) @ torch.cat([v_hi * 2.2, v_lo], dim=0).T
+
+    spec = compute_continuous_spectral_effective_rank_metrics(mat)
+    assert spec["d_z_95_integer"] - 1.0 < spec["b_eff_95_continuous"] <= float(spec["d_z_95_integer"])
+    assert spec["b_eff_participation_ratio"] > 1.0
+    assert spec["b_eff_shannon_singular_entropy"] > 1.0
+    assert spec["b_eff_energy_entropy"] > 1.0
+
+    qr_diag = analyze_continuous_spectrum_and_qr_probe_leverage(
+        mat, subset_budgets=(16, 32, 64, 128), n_random_trials=5
+    )
+    assert set(qr_diag["budget_comparisons_qr_vs_random"].keys()) == {"16", "32", "64", "128"}
+    assert qr_diag["budget_comparisons_qr_vs_random"]["16"]["d_optimality_logdet_gain_over_random"] > 0.5
+
+    cap = analyze_post_training_capability_geometry(
+        torch.zeros(4, dtype=torch.float64),
+        {
+            "coder": torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float64),
+            "opposing": torch.tensor([-1.0, 0.0, 0.0, 0.0], dtype=torch.float64),
+        },
+    )
+    assert abs(cap["pairwise_principal_angles_deg"]["coder"]["opposing"] - 0.0) < 1e-3
+    assert abs(cap["pairwise_signed_directional_angles_deg"]["coder"]["opposing"] - 180.0) < 1e-3
+
+    # Regime A & Regime B frame builders
+    q3 = TinyQwen3(vocab_size=48, d_model=24, d_ff=48, n_layers=1)
+    descs = discover_adapted_subject_modules(
+        q3, modality="causal_llm", arch_family="qwen3_qknorm_causal"
+    )
+    w0 = q3.layers[0].gate_proj.weight.detach()
+    dw = torch.randn((48, 3), generator=gen) @ torch.randn((3, 24), generator=gen)
+    fr_a = extract_trained_backbone_skill_tangent_frame(
+        "layers.0.gate_proj", w0, [dw], basis_k=12, r_each=3
+    )
+    assert fr_a.u0.shape == (48, 12) and fr_a.v0.shape == (24, 12)
+
+    toks = torch.randint(1, 40, (3, 6), generator=gen)
+    fr_b_map = build_subject_zero_shot_behavioral_jacobian_frames(
+        q3,
+        descs,
+        [lambda m, _i=i: m(toks)[:, -1, _i * 6 : (_i + 1) * 6].sum() for i in range(3)],
+        basis_k=10,
+        r_per_axis=3,
+    )
+    assert set(fr_b_map.keys()) == {d.module_name for d in descs}
+
+
+def test_stage1b_end_to_end_miniature_pipeline_and_report_verifier(tmp_path: Path) -> None:
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        verify_flagship1_driver_ast_and_phase1b_gate,
+    )
+
+    t0 = time.perf_counter()
+    out = run_stage1b_miniature_cpu_dry_run_pipeline(tmp_path / "stage1b_mini_dry_run")
+    elapsed = time.perf_counter() - t0
+    assert elapsed < 5.0, f"Stage-1B miniature dry-run exceeded 5.0s: {elapsed:.3f}s"
+
+    atlas_doc = out["atlas_doc"]
+    assert Path(out["atlas_path"]).exists()
+    assert "continuous_spectrum_and_qr_diagnostics" in atlas_doc
+    assert "capability_geometry" in atlas_doc
+    assert atlas_doc["num_stage2_metadata_slots"] == 1
+    assert atlas_doc["num_nodes"] == atlas_doc["num_stage1_measured_nodes"] + 1
+
+    rep_text = Path(out["report_path"]).read_text(encoding="utf-8")
+    assert STAGE1B_LLM_EVAL_SAMPLE_SPEC in rep_text
+    assert REGIME_A_WITHIN_BACKBONE_LABEL in rep_text
+    assert REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL in rep_text
+    assert "STRUCTURALLY_NA_ZERO_TARGET_ADAPTERS" in rep_text
+    assert "file:///" not in rep_text
+    assert out["report_audit"]["total_cells_verified"] > 100
+
+    # Verify AST gate on modal_flagship1_hyper_decoder.py
+    ast_audit = verify_flagship1_driver_ast_and_phase1b_gate()
+    assert ast_audit["phase1b_gate_cli_flag"] == "--confirm-astra-flagship1-stage1b-approved"
+    assert ast_audit["phase1b_gate_default"] is False
+    assert ast_audit["phase1b_gpu_worker_count"] == 6
+    assert ast_audit["phase1b_gpu_worker_timeout_sec"] == 3600
+    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 6.9575) < 1e-6
+    assert ast_audit["hf_hub_upload_calls_found"] == 0
