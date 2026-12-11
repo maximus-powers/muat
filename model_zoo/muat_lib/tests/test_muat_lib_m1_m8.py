@@ -377,8 +377,17 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert classify_project_modal_app("ap-B1phO8R3hX3kszKoYPusX3", "review") == "s1r"
     assert classify_project_modal_app("ap-AUYCLonCAiSvEs2XADZeSX", "review") == "s1r"
     assert classify_project_modal_app("ap-o2y73vdqIJ12WMuQpnimIu", "review") == "s1r"
+    assert classify_project_modal_app("ap-6bcgdGyO5wHWficO9cpKgh", "review") == "s1r"
     assert (
         classify_project_modal_app("ap-OSEvZTVznqmXxlOF4DSjOE", "review") == "lean_waves"
+    )
+    assert (
+        classify_project_modal_app("ap-ITe4TfScU43sfXaR1FeM0k", "review")
+        == "lean_waves"
+    )
+    assert (
+        classify_project_modal_app("ap-d1WjwgPhgIlV1uL4RCkUcc", "review")
+        == "lean_waves"
     )
     assert (
         classify_project_modal_app("ap-1M9m60A2pVHjo1KT1rmRki", "custom") == "docs_infra"
