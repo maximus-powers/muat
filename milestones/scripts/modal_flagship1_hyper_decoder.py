@@ -18,23 +18,25 @@ Supports:
      - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_census.json` and
        `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_1.json`
        (leaving historical `flagship1_phase1a_manifest_v1.json` untouched).
-  2. `--mode phase1a-preflight` (`cpu=4.0`, `timeout=300`, `$0.40/hr`, `$0.036667` worst-case
-     reservation, `0` GPUs, `0` Modal Volumes):
+  2. `--mode phase1a-preflight` (`cpu=4.0`, `timeout=360`, `$0.40/hr`, `$0.043333` worst-case
+     reservation + `$0.070000` isolated CPU code judge smoke check, `0` GPUs, `0` Modal Volumes):
      - Runs scoped `ruff check`, full `pytest` (`0` deselected, `0` skipped, including
-       end-to-end Stage-1B miniature CPU dry-run), `verify_markdown_repo_hygiene`
-       (`0` `file:///`, `HANDOFF.md < 85` lines), 10-part `<1s` CPU falsifiers (`F1..F10`),
-       byte-for-byte SHA-256 preservation checks on all 5 frozen historical artifacts
-       (`census.json`, `manifest_v1.json`, `receipt_v1.json`, `manifest_v1_1.json`,
-       `receipt_v1_1.json`), and `v1.2` Stage-1 `<= 2.0B` + PEFT `LORA` eligibility checks.
-     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_2.json` and
-       `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_2.json`.
-  3. `--mode phase1b-stage1-gpu --confirm-astra-flagship1-stage1b-approved`
-     (AST-gated default `False`, fail-closed until Astra `v1.2` review & Stage-1B unlock):
-     - Causally clean 3-Wave `6 x L4` GPU execution DAG (`3,600s + 30s` at `$1.15/hr` =
-       `$6.957500 <= $11.00` worst-case reserved, leaving `>$4.50` buffer inside `$12.00`
-       `flagship1_hyper_decoder` sub-cap), staging decoded standalone `BF16` `model.safetensors`
-       checkpoints, `INT8` QLoRA-stable artifacts, and `muat_hf_atlas.json` strictly on Modal
-       Volume `muat-flagship1-hyper-decoder` (`0` public Hugging Face uploads!).
+       end-to-end Stage-1B miniature CPU dry-run and Astra `Items 1..8` unit tests),
+       `verify_markdown_repo_hygiene` (`0` `file:///`, `HANDOFF.md < 85` lines), 10-part
+       `<1s` CPU falsifiers (`F1..F10`), byte-for-byte SHA-256 preservation checks on all
+       7 frozen historical artifacts (`census.json`, `manifest_v1.json`, `receipt_v1.json`,
+       `manifest_v1_1.json`, `receipt_v1_1.json`, `manifest_v1_2.json`, `receipt_v1_2.json`),
+       mandatory repo & pinned 40-char dataset SHA validation, programmatic streaming peak-RAM
+       (`<= 8.0 GiB` at `1.78B`) & per-shard wall-clock audit, and a live isolated
+       `block_network=True, secrets=[], volumes={}` CPU code judge smoke test.
+     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_3.json` and
+       `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_3.json`.
+  3. `--mode phase1b-stage1-gpu --confirm-astra-flagship1-stage1b-approved --authoritative-reservation-entry-id <id>`
+     (AST-gated default `False`, fail-closed pre-bound single-writer authoritative reservation):
+     - Causally & temporally isolated 3-Wave `6 x L4` (`$6.957500`) + `2 x Isolated CPU Judge`
+       (`$0.140000`) execution DAG (`$7.097500 <= $11.00` total worst-case reserved inside
+       `$12.00` `flagship1_hyper_decoder` sub-cap), with `0` held-out `D_eval` access before
+       Wave-2 `pre_eval_freeze_manifest.json` seal (`0` public Hugging Face uploads!).
 """
 from __future__ import annotations
 
@@ -62,10 +64,13 @@ REPO_ROOT = (
 
 FLAGSHIP1_STUDY_ID = "flagship1_hyper_decoder"
 FLAGSHIP1_STUDY_SUBCAP_USD = 12.00
-FLAGSHIP1_PHASE1A_CPU_CEILING_USD = 0.54
-FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC = 300
+FLAGSHIP1_PHASE1A_CPU_CEILING_USD = 1.05
+FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC = 360
+FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC = 600
+FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT = 2
 FLAGSHIP1_CPU_RATE_USD_PER_HR = 0.40
 FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT = 6
+FLAGSHIP1_PHASE1B_GPU_WORKER_MEMORY_MB = 32768
 FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC = 3600
 FLAGSHIP1_L4_RATE_USD_PER_HR = 1.15
 FLAGSHIP1_PHASE1B_RESERVATION_CEILING_USD = 11.00
@@ -87,6 +92,12 @@ PINNED_HISTORICAL_MANIFEST_V1_1_SHA256 = (
 PINNED_HISTORICAL_RECEIPT_V1_1_SHA256 = (
     "85269f0c3af166a224edc63295d08656b401caf2e823c64f51a99e674c78d61a"
 )
+PINNED_HISTORICAL_MANIFEST_V1_2_SHA256 = (
+    "8820a02f8895a5902d46fc1019aa7c69794dc78ac2e3c80c87c7282c4ba93980"
+)
+PINNED_HISTORICAL_RECEIPT_V1_2_SHA256 = (
+    "b2b305932938a880388dfbba540c5d4d39aa7740e1b6aac15802c07b06ba5b45"
+)
 
 FORBIDDEN_HF_HUB_UPLOAD_CALLS: frozenset[str] = frozenset(
     {
@@ -98,6 +109,122 @@ FORBIDDEN_HF_HUB_UPLOAD_CALLS: frozenset[str] = frozenset(
         "create_commit",
     }
 )
+
+FORBIDDEN_GPU_WORKER_CODE_EXEC_CALLS: frozenset[str] = frozenset(
+    {
+        "execute_python_code_sandboxed",
+        "grade_coding_candidate_sandboxed",
+        "run_isolated_cpu_code_judge_batch",
+    }
+)
+
+# Single source-of-truth constant dict referenced directly by Shards 0-5 (ZERO ad-hoc worker repo literals!)
+STAGE1B_TRAINING_AND_REGIME_B_REPOS: dict[str, Any] = {
+    "bert_regime_a": {
+        "origin": "google/bert_uncased_L-4_H-128_A-2",
+        "specialists": {
+            "massive_l4": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+            "mnli_l4": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        },
+    },
+    "cross_scale_contrasts": [
+        {
+            "from_repo": "Qwen/Qwen3-0.6B-Base",
+            "label": "Qwen3-0.6B-Base_to_Qwen3-1.7B",
+            "to_repo": "Qwen/Qwen3-1.7B",
+        },
+        {
+            "from_repo": "Qwen/Qwen2.5-0.5B",
+            "label": "Qwen2.5-0.5B_to_Qwen2.5-1.5B",
+            "to_repo": "Qwen/Qwen2.5-1.5B",
+        },
+    ],
+    "extra_1b_plus_eval_anchors": [
+        "EleutherAI/pythia-1b-deduped",
+    ],
+    "llm_1p5b_regime_a": {
+        "origin": "Qwen/Qwen2.5-1.5B-Instruct",
+        "specialists": {
+            "coder_1p5b": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+            "math_1p5b": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+            "r1_distill_1p5b": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        },
+    },
+    "llm_regime_b_targets": {
+        "llama_1b": {
+            "arch_family": "llama_smollm_falcon_olmo_pythia",
+            "export_slug": "llama3p2_1b_zero_shot_hyper_tangent_bf16",
+            "repo_id": "meta-llama/Llama-3.2-1B-Instruct",
+        },
+        "qwen3_0p6b": {
+            "arch_family": "qwen3_qknorm_causal",
+            "export_slug": "qwen3_0p6b_zero_shot_hyper_tangent_bf16",
+            "repo_id": "Qwen/Qwen3-0.6B",
+        },
+        "qwen3_1p7b": {
+            "arch_family": "qwen3_qknorm_causal",
+            "export_slug": "qwen3_1p7b_zero_shot_hyper_tangent_bf16",
+            "repo_id": "Qwen/Qwen3-1.7B",
+        },
+    },
+    "llm_sub1b_regime_a": {
+        "origin": "Qwen/Qwen2.5-0.5B-Instruct",
+        "specialists": {
+            "coder_0p5b": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+        },
+    },
+    "same_size_post_training_trees": [
+        {
+            "origin": "Qwen/Qwen2.5-1.5B",
+            "specialists": {
+                "Coder-1.5B-Instruct": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+                "Instruct-1.5B": "Qwen/Qwen2.5-1.5B-Instruct",
+                "Math-1.5B-Instruct": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+                "R1-Distill-1.5B": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+            },
+        },
+        {
+            "origin": "Qwen/Qwen2.5-1.5B-Instruct",
+            "specialists": {
+                "Coder-1.5B-Instruct": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+                "Math-1.5B-Instruct": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+                "R1-Distill-1.5B": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+            },
+        },
+        {
+            "origin": "Qwen/Qwen2.5-0.5B",
+            "specialists": {
+                "Coder-0.5B-Instruct": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+                "Instruct-0.5B": "Qwen/Qwen2.5-0.5B-Instruct",
+            },
+        },
+        {
+            "origin": "Qwen/Qwen3-0.6B-Base",
+            "specialists": {
+                "Qwen3-0.6B": "Qwen/Qwen3-0.6B",
+            },
+        },
+        {
+            "origin": "Qwen/Qwen3-1.7B-Base",
+            "specialists": {
+                "Qwen3-1.7B": "Qwen/Qwen3-1.7B",
+            },
+        },
+        {
+            "origin": "HuggingFaceTB/SmolLM2-1.7B",
+            "specialists": {
+                "SmolLM2-1.7B-Instruct": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+            },
+        },
+    ],
+    "vision_regime_a": {
+        "origin": "google/vit-base-patch16-224",
+        "specialists": {
+            "oxford_iiit_pets_vit_base": "ISxOdin/vit-base-oxford-iiit-pets",
+            "ul_base_vit_base": "sharmajai901/UL_base_classification",
+        },
+    },
+}
 
 TIER2_STRATIFIED_LLM_ANCHOR_REPOS: list[str] = [
     "HuggingFaceTB/SmolLM2-135M",
@@ -422,6 +549,7 @@ image = (
     .pip_install(
         "datasets>=4.0.0",
         "huggingface_hub>=0.30.0",
+        "langdetect>=1.0.9",
         "numpy>=1.26.4",
         "peft>=0.14.0",
         "pillow>=10.4.0",
@@ -477,10 +605,244 @@ def _scan_ast_for_forbidden_hf_uploads(py_path: Path) -> list[str]:
     return hits
 
 
+def collect_mandatory_stage1b_repo_ids_stdlib(
+    manifest_doc: dict[str, Any],
+) -> set[str]:
+    """Collect every mandatory Stage-1B repo ID across anchors, training/Regime-B, & trajectories."""
+    atlas_spec = dict(manifest_doc.get("co_headline_1_muat_atlas_spec") or {})
+    mandatory: set[str] = set()
+    mandatory.update(str(r) for r in TIER2_VISION_ANCHOR_REPOS)
+    mandatory.update(str(r) for r in TIER2_STRATIFIED_LLM_ANCHOR_REPOS)
+    mandatory.update(
+        str(r) for r in atlas_spec.get("tier2_vision_anchor_panel_repos", ())
+    )
+    mandatory.update(
+        str(r) for r in atlas_spec.get("tier2_stratified_llm_anchor_panel_repos", ())
+    )
+    mandatory.update(
+        str(r) for r in atlas_spec.get("precision_trajectory_representatives", ())
+    )
+
+    for grp_key in (
+        "vision_regime_a",
+        "bert_regime_a",
+        "llm_sub1b_regime_a",
+        "llm_1p5b_regime_a",
+    ):
+        grp = dict(STAGE1B_TRAINING_AND_REGIME_B_REPOS[grp_key])
+        mandatory.add(str(grp["origin"]))
+        mandatory.update(str(v) for v in dict(grp["specialists"]).values())
+
+    for rb_meta in dict(STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_regime_b_targets"]).values():
+        mandatory.add(str(rb_meta["repo_id"]))
+
+    mandatory.update(
+        str(r) for r in STAGE1B_TRAINING_AND_REGIME_B_REPOS["extra_1b_plus_eval_anchors"]
+    )
+    for tree in STAGE1B_TRAINING_AND_REGIME_B_REPOS["same_size_post_training_trees"]:
+        mandatory.add(str(tree["origin"]))
+        mandatory.update(str(v) for v in dict(tree["specialists"]).values())
+    for cs in STAGE1B_TRAINING_AND_REGIME_B_REPOS["cross_scale_contrasts"]:
+        mandatory.add(str(cs["from_repo"]))
+        mandatory.add(str(cs["to_repo"]))
+
+    for l_rec in manifest_doc.get("stage1_verified_peft_lora_nodes", ()):
+        mandatory.add(str(l_rec["base_repo_id"]))
+    return mandatory
+
+
+def validate_all_stage1b_referenced_repos_against_manifest_stdlib(
+    manifest_doc: dict[str, Any],
+) -> dict[str, Any]:
+    """Pure-stdlib pre-launch validator usable on `agents.zeno` host & inside Modal workers."""
+    s1_by_repo = {
+        str(m["repo_id"]): dict(m) for m in manifest_doc.get("stage1_active_models", ())
+    }
+    mandatory = collect_mandatory_stage1b_repo_ids_stdlib(manifest_doc)
+    missing: list[str] = []
+    invalid: list[str] = []
+    for rid in sorted(mandatory):
+        rec = s1_by_repo.get(rid)
+        if rec is None:
+            missing.append(rid)
+            continue
+        sha = str(rec.get("sha", ""))
+        u_p = int(rec.get("exact_unique_storage_params", 0) or 0)
+        if (
+            bool(rec.get("stage2_evidence_gated_only"))
+            or u_p <= 0
+            or u_p > STAGE1_UNIQUE_PARAM_CEILING
+            or not re.fullmatch(r"[0-9a-f]{40}", sha)
+        ):
+            invalid.append(rid)
+
+    if missing or invalid:
+        raise RuntimeError(
+            f"Stage-1B referenced repo pre-validation failed: missing={missing}, invalid={invalid}"
+        )
+
+    # Verify same-trunk shape parity on all Regime-A & same-size post-training shift pairs
+    checked_pairs = 0
+    for grp_key in (
+        "vision_regime_a",
+        "bert_regime_a",
+        "llm_sub1b_regime_a",
+        "llm_1p5b_regime_a",
+    ):
+        grp = dict(STAGE1B_TRAINING_AND_REGIME_B_REPOS[grp_key])
+        o_rec = s1_by_repo[str(grp["origin"])]
+        for sp_repo in dict(grp["specialists"]).values():
+            s_rec = s1_by_repo[str(sp_repo)]
+            for k_dim in ("modality", "hidden_size", "intermediate_size", "num_hidden_layers"):
+                if o_rec.get(k_dim) != s_rec.get(k_dim):
+                    raise RuntimeError(
+                        f"Same-trunk parity breach in {grp_key} ({grp['origin']} -> {sp_repo}) "
+                        f"on {k_dim}: {o_rec.get(k_dim)} != {s_rec.get(k_dim)}"
+                    )
+            checked_pairs += 1
+
+    for tree in STAGE1B_TRAINING_AND_REGIME_B_REPOS["same_size_post_training_trees"]:
+        o_rec = s1_by_repo[str(tree["origin"])]
+        for sp_repo in dict(tree["specialists"]).values():
+            s_rec = s1_by_repo[str(sp_repo)]
+            for k_dim in ("modality", "hidden_size", "intermediate_size", "num_hidden_layers"):
+                if o_rec.get(k_dim) != s_rec.get(k_dim):
+                    raise RuntimeError(
+                        f"Same-size post-training tree parity breach ({tree['origin']} -> {sp_repo}) "
+                        f"on {k_dim}: {o_rec.get(k_dim)} != {s_rec.get(k_dim)}"
+                    )
+            checked_pairs += 1
+
+    return {
+        "all_referenced_repos_verified": True,
+        "mandatory_unique_repos_checked": len(mandatory),
+        "same_trunk_pairs_verified": checked_pairs,
+    }
+
+
+def compute_stage1b_total_worst_case_reservation_usd() -> dict[str, float]:
+    """Compute exact Stage-1B worst-case reservation (`6 x L4` + `2 x Isolated CPU Judge`)."""
+    gpu_ub = round(
+        (float(FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC) + FLAGSHIP1_CONTAINER_OVERHEAD_SEC)
+        * float(FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT)
+        * FLAGSHIP1_L4_RATE_USD_PER_HR
+        / 3600.0,
+        6,
+    )
+    judge_ub = round(
+        (float(FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC) + FLAGSHIP1_CONTAINER_OVERHEAD_SEC)
+        * float(FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT)
+        * FLAGSHIP1_CPU_RATE_USD_PER_HR
+        / 3600.0,
+        6,
+    )
+    total_ub = round(gpu_ub + judge_ub, 6)
+    return {
+        "isolated_cpu_judge_reservation_usd": judge_ub,
+        "l4_gpu_workers_reservation_usd": gpu_ub,
+        "total_stage1b_reservation_usd": total_ub,
+    }
+
+
+def bind_and_verify_authoritative_stage1b_reservation(
+    guard: Any,
+    *,
+    entry_id: str,
+    app_id: str,
+    min_reserved_usd: float = 7.0975,
+    expected_study_id: str = FLAGSHIP1_STUDY_ID,
+    study_subcap_usd: float = FLAGSHIP1_STUDY_SUBCAP_USD,
+) -> dict[str, Any]:
+    """Item 8: Atomically verify & bind live Modal `app_id` onto pre-reserved authoritative entry."""
+    from model_zoo.muat_lib.harness.billing_guard import BillingCapExceededError
+
+    clean_eid = str(entry_id or "").strip()
+    clean_aid = str(app_id or "").strip()
+    if not clean_eid:
+        raise ValueError(
+            "Stage-1B requires non-empty --authoritative-reservation-entry-id!"
+        )
+    if not clean_aid:
+        raise ValueError("Stage-1B reservation binding requires non-empty live Modal app_id!")
+
+    with guard._exclusive_registry_lock():
+        data = guard._load_registry_unlocked()
+        target_ent: dict[str, Any] | None = None
+        for ent in data.get("entries", []):
+            if str(ent.get("entry_id", "")) == clean_eid:
+                target_ent = ent
+                break
+        if target_ent is None:
+            raise KeyError(
+                f"Authoritative reservation entry_id {clean_eid!r} not found in {guard.registry_path}!"
+            )
+        if str(target_ent.get("study_id", "")) != expected_study_id:
+            raise RuntimeError(
+                f"Reservation {clean_eid!r} belongs to study {target_ent.get('study_id')!r}, "
+                f"expected {expected_study_id!r}"
+            )
+        if str(target_ent.get("status", "")) != "RESERVED":
+            raise RuntimeError(
+                f"Reservation {clean_eid!r} must have status 'RESERVED', got {target_ent.get('status')!r}"
+            )
+        res_usd = float(target_ent.get("reserved_upper_bound_usd", 0.0))
+        if res_usd + 1e-9 < float(min_reserved_usd):
+            raise BillingCapExceededError(
+                f"Under-reserved Stage-1B entry {clean_eid!r}: reserved ${res_usd:.6f} "
+                f"< required ${float(min_reserved_usd):.6f} ($6.957500 6xL4 + $0.140000 2xCPU Judge)!"
+            )
+        existing_aid = str(target_ent.get("app_id") or "").strip()
+        if existing_aid and existing_aid != clean_aid:
+            raise RuntimeError(
+                f"Reservation {clean_eid!r} already bound to app_id {existing_aid!r} != {clean_aid!r}"
+            )
+
+        target_ent["app_id"] = clean_aid
+        target_ent["bound_unix"] = round(time.time(), 3)
+
+        study_eff = guard.compute_effective_spend(data, study_id=expected_study_id)
+        if study_eff > float(study_subcap_usd) + 1e-9:
+            raise BillingCapExceededError(
+                f"Study {expected_study_id} effective spend ${study_eff:.6f} > ${study_subcap_usd:.2f}"
+            )
+        global_cap = float(
+            data.get("global_project_cap_usd", guard.global_project_cap_usd)
+        )
+        proj_eff = guard.compute_effective_spend(data, study_id=None)
+        if proj_eff > global_cap + 1e-9:
+            raise BillingCapExceededError(
+                f"Global project effective spend ${proj_eff:.6f} > ${global_cap:.2f}"
+            )
+
+        guard._save_registry_unlocked(data)
+        return dict(target_ent)
+
+
+def compute_stage1b_combined_l4_equivalent_elapsed_secs(
+    gpu_worker_elapsed_secs: list[float],
+    cpu_judge_elapsed_secs: list[float],
+    *,
+    entry_rate_usd_per_hr: float = FLAGSHIP1_L4_RATE_USD_PER_HR,
+    cpu_rate_usd_per_hr: float = FLAGSHIP1_CPU_RATE_USD_PER_HR,
+    overhead_sec: float = FLAGSHIP1_CONTAINER_OVERHEAD_SEC,
+) -> list[float]:
+    """Fold CPU judge metered cost (`(s + 30s) * $0.40/hr`) into `finalize_batch` elapsed secs."""
+    if not gpu_worker_elapsed_secs:
+        raise ValueError("gpu_worker_elapsed_secs must be non-empty")
+    out = [float(s) for s in gpu_worker_elapsed_secs]
+    judge_equiv_sec = sum(
+        (float(cs) + float(overhead_sec))
+        * (float(cpu_rate_usd_per_hr) / float(entry_rate_usd_per_hr))
+        for cs in cpu_judge_elapsed_secs
+    )
+    out[0] = round(out[0] + judge_equiv_sec, 6)
+    return out
+
+
 def verify_flagship1_driver_ast_and_phase1b_gate(
     script_path: Path = _THIS_FILE,
 ) -> dict[str, Any]:
-    """Fail-closed AST check binding Phase 1A 0-GPU limits, Astra Stage-1B gate, & 0 HF uploads."""
+    """Fail-closed AST check binding Phase 1A 0-GPU limits, isolated CPU Judge, Stage-1B gate, & 0 HF uploads."""
     src = script_path.read_text(encoding="utf-8")
     tree = ast.parse(src, filename=str(script_path))
 
@@ -497,6 +859,12 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
             None,
             False,
         ),
+        "run_flagship1_isolated_cpu_code_judge_remote": (
+            "FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC",
+            FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
+            None,
+            False,
+        ),
         "run_flagship1_phase1b_stage1_gpu_worker_remote": (
             "FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC",
             FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
@@ -509,6 +877,10 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
     found_gpus: dict[str, str | None] = {}
     gate_found = False
     gate_default_false = False
+    auth_res_kwarg_found = False
+    judge_isolation_verified = False
+    gpu_worker_memory_mb = 0
+    gpu_worker_forbidden_exec_calls: list[str] = []
 
     for node in ast.walk(tree):
         if isinstance(node, ast.FunctionDef) and node.name == "main":
@@ -521,7 +893,28 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
                     gate_found = True
                     if isinstance(def_node, ast.Constant) and def_node.value is False:
                         gate_default_false = True
+                if (
+                    arg_node.arg == "authoritative_reservation_entry_id"
+                    and isinstance(def_node, ast.Constant)
+                    and def_node.value == ""
+                ):
+                    auth_res_kwarg_found = True
+
         if isinstance(node, ast.FunctionDef):
+            if node.name == "run_flagship1_phase1b_stage1_gpu_worker_remote":
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call):
+                        fn = sub.func
+                        fn_name = (
+                            fn.attr
+                            if isinstance(fn, ast.Attribute)
+                            else (fn.id if isinstance(fn, ast.Name) else "")
+                        )
+                        if fn_name in FORBIDDEN_GPU_WORKER_CODE_EXEC_CALLS:
+                            gpu_worker_forbidden_exec_calls.append(
+                                f"{node.name}:{sub.lineno}:{fn_name}"
+                            )
+
             for dec in node.decorator_list:
                 if not isinstance(dec, ast.Call):
                     continue
@@ -531,20 +924,51 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
                     raise RuntimeError(f"Unregistered @app.function '{node.name}' in AST!")
                 exp_t_name, exp_t_val, exp_gpu, allow_vol = expected_fns[node.name]
                 seen_gpu: str | None = None
-                seen_vol = False
+                seen_vol_nonempty = False
+                seen_vol_empty_dict = False
+                seen_secrets_empty_list = False
+                seen_block_network_true = False
                 for kw in dec.keywords:
                     if kw.arg == "volumes":
-                        seen_vol = True
-                        if not allow_vol:
-                            raise RuntimeError(
-                                f"Forbidden Modal Volume mount on Phase 1A function {node.name}!"
-                            )
+                        if isinstance(kw.value, ast.Dict) and len(kw.value.keys) == 0:
+                            seen_vol_empty_dict = True
+                        else:
+                            seen_vol_nonempty = True
+                            if not allow_vol:
+                                raise RuntimeError(
+                                    f"Forbidden Modal Volume mount on function {node.name}!"
+                                )
+                    if (
+                        kw.arg == "secrets"
+                        and isinstance(kw.value, ast.List)
+                        and len(kw.value.elts) == 0
+                    ):
+                        seen_secrets_empty_list = True
+                    if (
+                        kw.arg == "block_network"
+                        and isinstance(kw.value, ast.Constant)
+                        and kw.value.value is True
+                    ):
+                        seen_block_network_true = True
+                    if kw.arg == "memory" and node.name == "run_flagship1_phase1b_stage1_gpu_worker_remote":
+                        if isinstance(kw.value, ast.Constant) and isinstance(
+                            kw.value.value, int
+                        ):
+                            gpu_worker_memory_mb = int(kw.value.value)
+                        elif (
+                            isinstance(kw.value, ast.Name)
+                            and kw.value.id == "FLAGSHIP1_PHASE1B_GPU_WORKER_MEMORY_MB"
+                        ):
+                            gpu_worker_memory_mb = FLAGSHIP1_PHASE1B_GPU_WORKER_MEMORY_MB
                     if kw.arg == "gpu":
-                        if not isinstance(kw.value, ast.Constant) or not isinstance(
+                        if isinstance(kw.value, ast.Constant) and kw.value.value is None:
+                            seen_gpu = None
+                        elif not isinstance(kw.value, ast.Constant) or not isinstance(
                             kw.value.value, str
                         ):
                             raise RuntimeError(f"{node.name} gpu must be string literal!")
-                        seen_gpu = kw.value.value
+                        else:
+                            seen_gpu = kw.value.value
                     if kw.arg == "timeout":
                         if not isinstance(kw.value, ast.Name) or kw.value.id != exp_t_name:
                             raise RuntimeError(
@@ -555,8 +979,20 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
                     raise RuntimeError(
                         f"{node.name} GPU mismatch: got {seen_gpu!r} vs {exp_gpu!r}"
                     )
-                if allow_vol and not seen_vol:
+                if allow_vol and not seen_vol_nonempty:
                     raise RuntimeError(f"{node.name} must bind flagship1 Modal Volume!")
+                if node.name == "run_flagship1_isolated_cpu_code_judge_remote":
+                    if not (
+                        seen_gpu is None
+                        and seen_block_network_true
+                        and seen_secrets_empty_list
+                        and seen_vol_empty_dict
+                    ):
+                        raise RuntimeError(
+                            "run_flagship1_isolated_cpu_code_judge_remote MUST bind "
+                            "gpu=None, block_network=True, secrets=[], volumes={}!"
+                        )
+                    judge_isolation_verified = True
                 found_gpus[node.name] = seen_gpu
 
     if set(found_timeouts.keys()) != set(expected_fns.keys()):
@@ -564,6 +1000,21 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
     if not (gate_found and gate_default_false):
         raise RuntimeError(
             "Missing confirm_astra_flagship1_stage1b_approved: bool = False on main()!"
+        )
+    if not auth_res_kwarg_found:
+        raise RuntimeError(
+            "Missing authoritative_reservation_entry_id: str = '' on main()!"
+        )
+    if not judge_isolation_verified:
+        raise RuntimeError("Missing AST-verified isolated CPU code judge function!")
+    if gpu_worker_forbidden_exec_calls:
+        raise RuntimeError(
+            f"Forbidden Python code execution calls found inside GPU worker: "
+            f"{gpu_worker_forbidden_exec_calls}"
+        )
+    if gpu_worker_memory_mb < 32768:
+        raise RuntimeError(
+            f"GPU worker host memory must be >= 32768 MiB, got {gpu_worker_memory_mb}"
         )
 
     # Enforce ZERO Hugging Face Hub upload calls anywhere in Flagship 1
@@ -580,33 +1031,52 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
         / 3600.0,
         6,
     )
-    phase1a_two_run_ub = round(2.0 * single_cpu_ub, 6)
-    phase1b_gpu_ub = round(
-        (float(FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC) + FLAGSHIP1_CONTAINER_OVERHEAD_SEC)
-        * float(FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT)
-        * FLAGSHIP1_L4_RATE_USD_PER_HR
+    single_judge_ub = round(
+        (float(FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC) + FLAGSHIP1_CONTAINER_OVERHEAD_SEC)
+        * FLAGSHIP1_CPU_RATE_USD_PER_HR
         / 3600.0,
         6,
     )
+    phase1a_two_run_ub = round(2.0 * single_cpu_ub, 6)
+    stage1b_res = compute_stage1b_total_worst_case_reservation_usd()
+    phase1b_gpu_ub = stage1b_res["l4_gpu_workers_reservation_usd"]
+    phase1b_judge_ub = stage1b_res["isolated_cpu_judge_reservation_usd"]
+    phase1b_total_ub = stage1b_res["total_stage1b_reservation_usd"]
+
     if phase1a_two_run_ub >= FLAGSHIP1_PHASE1A_CPU_CEILING_USD:
         raise RuntimeError(
             f"Phase 1A 2-run CPU reservation ${phase1a_two_run_ub:.6f} >= "
             f"${FLAGSHIP1_PHASE1A_CPU_CEILING_USD:.2f}!"
         )
-    if phase1b_gpu_ub > FLAGSHIP1_PHASE1B_RESERVATION_CEILING_USD + 1e-9:
+    if phase1b_total_ub > FLAGSHIP1_PHASE1B_RESERVATION_CEILING_USD + 1e-9:
         raise RuntimeError(
-            f"Phase 1B GPU reservation ${phase1b_gpu_ub:.6f} > $11.00 ceiling!"
+            f"Phase 1B total reservation ${phase1b_total_ub:.6f} > $11.00 ceiling!"
         )
     if abs(phase1b_gpu_ub - 6.9575) > 1e-6:
         raise RuntimeError(
             f"Expected 6 x L4 @ 3600s reservation $6.957500, got ${phase1b_gpu_ub:.6f}"
         )
-    if phase1a_two_run_ub + phase1b_gpu_ub > FLAGSHIP1_STUDY_SUBCAP_USD + 1e-9:
-        raise RuntimeError("Phase 1A + Phase 1B exceeds $12.00 Flagship 1 sub-cap!")
+    if abs(phase1b_judge_ub - 0.14) > 1e-6:
+        raise RuntimeError(
+            f"Expected 2 x CPU Judge @ 600s reservation $0.140000, got ${phase1b_judge_ub:.6f}"
+        )
+    if abs(phase1b_total_ub - 7.0975) > 1e-6:
+        raise RuntimeError(
+            f"Expected total Stage-1B reservation $7.097500, got ${phase1b_total_ub:.6f}"
+        )
+    if FLAGSHIP1_PHASE1A_CPU_CEILING_USD + phase1b_total_ub > FLAGSHIP1_STUDY_SUBCAP_USD + 1e-9:
+        raise RuntimeError("Phase 1A ceiling + Phase 1B reservation exceeds $12.00 sub-cap!")
 
     return {
+        "authoritative_reservation_cli_flag": "--authoritative-reservation-entry-id",
+        "gpu_worker_code_exec_calls_found": 0,
+        "gpu_worker_memory_mb": gpu_worker_memory_mb,
         "gpus_bound": found_gpus,
         "hf_hub_upload_calls_found": 0,
+        "isolated_cpu_judge_ast_verified": True,
+        "isolated_cpu_judge_single_reservation_usd": single_judge_ub,
+        "isolated_cpu_judge_worker_count": FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT,
+        "isolated_cpu_judge_worst_case_reservation_usd": phase1b_judge_ub,
         "phase1a_single_cpu_reservation_usd": single_cpu_ub,
         "phase1a_two_run_cpu_reservation_usd": phase1a_two_run_ub,
         "phase1b_gate_cli_flag": "--confirm-astra-flagship1-stage1b-approved",
@@ -615,6 +1085,7 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
         "phase1b_gpu_worker_count": FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT,
         "phase1b_gpu_worker_timeout_sec": FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
         "phase1b_l4_worst_case_reservation_usd": phase1b_gpu_ub,
+        "phase1b_total_worst_case_reservation_usd": phase1b_total_ub,
         "timeouts": found_timeouts,
     }
 
@@ -2016,7 +2487,7 @@ def build_flagship1_phase1a_manifest_v1_2(
     s1_total = int(doc["co_headline_1_muat_atlas_spec"]["stage1_active_total_nodes"])
     doc["protocol_version"] = "v1.2"
     doc["schema_version"] = "muat_flagship1_phase1a_manifest_v1_2"
-    doc["phase1a_cpu_ceiling_usd"] = FLAGSHIP1_PHASE1A_CPU_CEILING_USD
+    doc["phase1a_cpu_ceiling_usd"] = 0.54
     doc["pinned_historical_manifest_v1_1_sha256"] = PINNED_HISTORICAL_MANIFEST_V1_1_SHA256
     doc["pinned_historical_falsifier_receipt_v1_1_sha256"] = (
         PINNED_HISTORICAL_RECEIPT_V1_1_SHA256
@@ -2111,7 +2582,163 @@ def build_flagship1_phase1a_manifest_v1_2(
         "rate_usd_per_hr": FLAGSHIP1_L4_RATE_USD_PER_HR,
         "reserved_upper_bound_usd": 6.9575,
         "subcap_buffer_remaining_usd": round(
-            FLAGSHIP1_STUDY_SUBCAP_USD - FLAGSHIP1_PHASE1A_CPU_CEILING_USD - 6.9575, 4
+            FLAGSHIP1_STUDY_SUBCAP_USD - 0.54 - 6.9575, 4
+        ),
+        "worker_timeout_sec": FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
+    }
+    return doc
+
+
+def build_flagship1_phase1a_manifest_v1_3(
+    census_doc: dict[str, Any],
+    census_sha256: str,
+) -> dict[str, Any]:
+    """Deterministically build `flagship1_phase1a_manifest_v1_3.json` from frozen census."""
+    import copy
+
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        AA_MIRROR_SUBBENCHMARKS_BY_PILLAR,
+        INT8_EXECUTION_MODE,
+        PINNED_STAGE1B_DATASET_REVISIONS,
+        SUPPORTED_IFEVAL_INSTRUCTION_IDS,
+        audit_stage1b_memory_and_time_estimates,
+    )
+
+    doc = copy.deepcopy(build_flagship1_phase1a_manifest_v1_2(census_doc, census_sha256))
+    s1_total = int(doc["co_headline_1_muat_atlas_spec"]["stage1_active_total_nodes"])
+    stage1b_res = compute_stage1b_total_worst_case_reservation_usd()
+    mem_time_audit = audit_stage1b_memory_and_time_estimates()
+
+    doc["protocol_version"] = "v1.3"
+    doc["schema_version"] = "muat_flagship1_phase1a_manifest_v1_3"
+    doc["phase1a_cpu_ceiling_usd"] = FLAGSHIP1_PHASE1A_CPU_CEILING_USD
+    doc["pinned_historical_manifest_v1_2_sha256"] = PINNED_HISTORICAL_MANIFEST_V1_2_SHA256
+    doc["pinned_historical_falsifier_receipt_v1_2_sha256"] = (
+        PINNED_HISTORICAL_RECEIPT_V1_2_SHA256
+    )
+    doc["pinned_stage1b_dataset_revisions"] = dict(
+        sorted(PINNED_STAGE1B_DATASET_REVISIONS.items())
+    )
+    doc["stage1b_training_and_regime_b_repos"] = copy.deepcopy(
+        STAGE1B_TRAINING_AND_REGIME_B_REPOS
+    )
+    doc["stage1b_memory_and_time_audit"] = mem_time_audit
+
+    doc["co_headline_1_muat_atlas_spec"].update(
+        {
+            "atlas_reconciliation_contract": {
+                "mandatory_nodes_must_sense_100pct": True,
+                "minimum_full_atlas_measured_coverage": 0.95,
+                "peft_lora_requires_nonzero_applied_pairs_and_fro_norm": True,
+                "scheduled_stage1_node_count": s1_total,
+            },
+            "column_pivoted_qr_metrics": [
+                "synthetic_simplex_inverse_problem_r2",
+                "measured_real_model_subpacket_transfer_r2",
+            ],
+            "distinct_weight_space_comparators": {
+                "dsprobe_neuron_moment_16d": "extract_dsprobe_neuron_moment_features",
+                "probex_plus_dsprobe_32d": "concat(probex_16d, dsprobe_16d)",
+                "probex_spectral_svd_16d": "extract_probex_spectral_features",
+            },
+            "post_training_vs_cross_scale_separation_enforced": True,
+        }
+    )
+    doc["co_headline_2_hyper_tangent_spec"].update(
+        {
+            "ablation3_parity_contract": {
+                "ablation3_hidden_dim": 192,
+                "ablation3_kl_weight": 0.30,
+                "active_params_per_forward_ratio": 1.0,
+                "modalities_with_joint_svd_and_forward_kl": [
+                    "vision",
+                    "masked_text_encoder",
+                    "causal_llm",
+                ],
+                "primary_hidden_dim": 192,
+                "primary_kl_weight": 0.30,
+                "stored_bank_params_ratio": 3.0,
+            },
+            "int8_execution_mode": INT8_EXECUTION_MODE,
+            "streaming_precision_variant_evaluation": True,
+        }
+    )
+    doc["four_role_data_split_and_firewall_spec"] = {
+        "aa_mirror_subbenchmarks_by_pillar": {
+            k: list(v) for k, v in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.items()
+        },
+        "d_eval_benchmark_llm": (
+            "Wave-3-ONLY post-freeze n=64 per sub-benchmark (640 total held-out items across "
+            "LiveCodeBench-PublicIO-64, HumanEval-OfficialCheck-64, MBPP-TestList-64, "
+            "GPQA-Diamond-64/TheoremQA, MATH-500-64, GSM8K-64, MMLU-Pro-64, ARC-Challenge-64, "
+            "IFEval-64 [25 explicit fail-closed rules + langdetect], BBH-64 [strict token/number boundaries]) "
+            "stored in /vol/flagship1/stage1b/eval_only/eval_splits.pt with SHA-256 verification "
+            "& 1,000-draw hierarchical 4-pillar (0.25 x 4) paired bootstrap 95% CIs"
+        ),
+        "d_eval_benchmark_vision": (
+            "Wave-3-ONLY post-freeze n=256 test images per domain (Oxford-Flowers, EuroSAT-RGB, "
+            "CIFAR-100 clean + 15 corruptions); class counts & label maps derived 100% from D_kl_train"
+        ),
+        "d_kl_train_and_val": (
+            "Physically isolated /vol/flagship1/stage1b/fit_only/fit_splits.pt built strictly under "
+            "EvalSplitAccessGuard(forbid_eval_access=True) at pinned 40-char dataset revision SHAs "
+            "(0 split fallback, 0 D_eval access before pre_eval_freeze_manifest.json seal)"
+        ),
+        "isolated_cpu_code_judge": {
+            "block_network": True,
+            "function_name": "run_flagship1_isolated_cpu_code_judge_remote",
+            "gpu_worker_python_exec_calls": 0,
+            "n_invocations": FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT,
+            "secrets": [],
+            "timeout_sec": FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
+            "volumes": {},
+            "worst_case_reserved_usd": stage1b_res[
+                "isolated_cpu_judge_reservation_usd"
+            ],
+        },
+        "p_enc_sensing_only": (
+            "256 synthetic keyed text micro-probes + 256 synthetic keyed vision micro-probes "
+            "(0 overlaps verified through TextContaminationFirewall & VisionContaminationFirewall)"
+        ),
+        "supported_ifeval_instruction_ids_count": len(SUPPORTED_IFEVAL_INSTRUCTION_IDS),
+    }
+    doc["stage1b_gpu_execution_and_cost_plan"] = {
+        "authoritative_reservation_cli_flag": "--authoritative-reservation-entry-id",
+        "causal_three_wave_dag": {
+            "wave_1_parallel_3x_l4_fit_and_sensing_only": [
+                f"shard_0 (atlas_199_nodes): EvalSplitAccessGuard=True; sense & reconcile all {s1_total} Stage-1 <=2.0B nodes (>=95% coverage, non-zero audited PEFT LoRAs, distinct 16-D ProbeX vs 16-D DSProbe, synthetic + real-model QR transfer R^2, same-size vs cross-scale shift tables) -> /vol/flagship1/stage1b/shard0_atlas.pt",
+                "shard_1 (vision_bert_sub1b_fit_prep_only): EvalSplitAccessGuard=True; Vision (vit-base -> oxford-iiit-pets & UL_base) + BERT (L-4 -> MNLI & MASSIVE) + Sub-1B (0.5B -> Coder-0.5B) M2 targets, masked D_kl_train/val teacher caches across ALL 3 modalities, & Qwen3-0.6B masked Regime-B Jacobian frames (0 D_eval access!) -> /vol/flagship1/stage1b/shard1_sub1b_vis.pt",
+                "shard_2 (1b_to_1_78b_fit_prep_only): EvalSplitAccessGuard=True; 1.5B Qwen2.5 Quartet/R1-1.5B M2 targets + masked D_kl_train/val teachers + Qwen3-1.7B/Llama-3.2-1B masked Regime-B Jacobian frames (0 D_eval access!) -> /vol/flagship1/stage1b/shard2_1b_1_7b.pt",
+            ],
+            "wave_2_single_1x_l4_train_zstar_and_pre_eval_freeze": [
+                "shard_3 (train_unified_hyper_tangent_and_seal_pre_eval_freeze): EvalSplitAccessGuard=True; train unified Hyper-TANGENT (hidden_dim=192) + width/objective-matched Ablations 1-3 (ablation3_hidden_dim=192, kl_weight=0.30 across Vision, BERT, & Causal LLM), select z* on D_kl_val, freeze D_kl_train-only Vision readout heads, export standalone BF16 model.safetensors, and seal /vol/flagship1/stage1b/pre_eval_freeze_manifest.json (0 held-out scores exist!)",
+            ],
+            "wave_3_parallel_2x_l4_plus_2x_isolated_cpu_judge_post_freeze_eval": [
+                "shard_4 (post_freeze_eval_vision_and_sub1b_anchors_and_arms): Verify pre_eval_freeze_manifest.json -> build/verify eval_only/eval_splits.pt -> score Tier-2 Vision & Sub-1B anchors + Vision & 0.5B/0.6B decoded/streaming-INT8/baseline arms (raw coding candidates only, 0 Python exec on GPU!) -> isolated CPU Judge #1",
+                "shard_5 (post_freeze_eval_1b_1_78b_anchors_and_arms): Verify pre_eval_freeze_manifest.json -> score Tier-2 1B-1.78B anchors + 1.5B/1.7B/Llama-1B decoded/streaming-INT8/baseline arms (raw coding candidates only, 0 Python exec on GPU!) -> isolated CPU Judge #2 + hierarchical 4-pillar bootstrap + LOFO + muat_hf_atlas.json + FLAGSHIP1_STAGE1_REPORT.md",
+            ],
+        },
+        "container_overhead_sec": FLAGSHIP1_CONTAINER_OVERHEAD_SEC,
+        "expected_metered_range_usd": [3.55, 5.35],
+        "gate_cli_flag": "--confirm-astra-flagship1-stage1b-approved",
+        "gate_default": False,
+        "gpu_type": "L4",
+        "gpu_worker_host_memory_mb": FLAGSHIP1_PHASE1B_GPU_WORKER_MEMORY_MB,
+        "isolated_cpu_judge_rate_usd_per_hr": FLAGSHIP1_CPU_RATE_USD_PER_HR,
+        "isolated_cpu_judge_reserved_usd": stage1b_res[
+            "isolated_cpu_judge_reservation_usd"
+        ],
+        "isolated_cpu_judge_timeout_sec": FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
+        "isolated_cpu_judge_workers": FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT,
+        "l4_gpu_workers_reserved_usd": stage1b_res["l4_gpu_workers_reservation_usd"],
+        "n_workers": FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT,
+        "rate_usd_per_hr": FLAGSHIP1_L4_RATE_USD_PER_HR,
+        "reserved_upper_bound_usd": stage1b_res["total_stage1b_reservation_usd"],
+        "subcap_buffer_remaining_usd": round(
+            FLAGSHIP1_STUDY_SUBCAP_USD
+            - FLAGSHIP1_PHASE1A_CPU_CEILING_USD
+            - stage1b_res["total_stage1b_reservation_usd"],
+            4,
         ),
         "worker_timeout_sec": FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
     }
@@ -2124,7 +2751,7 @@ def build_flagship1_phase1a_manifest_v1_2(
     timeout=FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC,
 )
 def run_flagship1_phase1a_preflight_remote() -> str:
-    """Execute v1.2 off-Pi Modal CPU preflight: 5-file historical SHA guard, Ruff, pytest, F1..F10."""
+    """Execute v1.3 off-Pi Modal CPU preflight: 7-file historical SHA guard, Ruff, pytest, F1..F10."""
     import sys
 
     work_root = Path("/workspace/muat")
@@ -2133,7 +2760,10 @@ def run_flagship1_phase1a_preflight_remote() -> str:
 
     from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        PINNED_STAGE1B_DATASET_REVISIONS,
         run_flagship1_unified_subsecond_falsifiers,
+        validate_all_stage1b_referenced_repos_against_manifest,
+        validate_pinned_dataset_revisions,
         verify_stage1_manifest_ceiling_and_peft_hygiene,
     )
 
@@ -2145,6 +2775,8 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     manifest_v1_1_path = m6_dir / "flagship1_phase1a_manifest_v1_1.json"
     receipt_v1_1_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_1.json"
     manifest_v1_2_path = m6_dir / "flagship1_phase1a_manifest_v1_2.json"
+    receipt_v1_2_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_2.json"
+    manifest_v1_3_path = m6_dir / "flagship1_phase1a_manifest_v1_3.json"
     prereg_path = m6_dir / "FLAGSHIP1_HYPER_DECODER_PREREG.md"
 
     for req_p in (
@@ -2153,18 +2785,22 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         receipt_v1_path,
         manifest_v1_1_path,
         receipt_v1_1_path,
+        manifest_v1_2_path,
+        receipt_v1_2_path,
         prereg_path,
     ):
         if not req_p.exists():
             raise RuntimeError(f"Missing required Phase 1A artifact: {req_p}")
 
-    # 0. Verify untouched byte-for-byte preservation of ALL 5 frozen historical artifacts
+    # 0. Verify untouched byte-for-byte preservation of ALL 7 frozen historical artifacts
     pinned_historical_checks = {
         "census": (census_path, PINNED_HISTORICAL_CENSUS_SHA256),
         "manifest_v1": (manifest_v1_path, PINNED_HISTORICAL_MANIFEST_V1_SHA256),
         "receipt_v1": (receipt_v1_path, PINNED_HISTORICAL_RECEIPT_V1_SHA256),
         "manifest_v1_1": (manifest_v1_1_path, PINNED_HISTORICAL_MANIFEST_V1_1_SHA256),
         "receipt_v1_1": (receipt_v1_1_path, PINNED_HISTORICAL_RECEIPT_V1_1_SHA256),
+        "manifest_v1_2": (manifest_v1_2_path, PINNED_HISTORICAL_MANIFEST_V1_2_SHA256),
+        "receipt_v1_2": (receipt_v1_2_path, PINNED_HISTORICAL_RECEIPT_V1_2_SHA256),
     }
     verified_hist_shas: dict[str, str] = {}
     for label, (p_hist, exp_sha) in pinned_historical_checks.items():
@@ -2237,22 +2873,61 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     ):
         raise RuntimeError(f"Subsecond F1..F10 falsifier breach: {falsifiers}")
 
-    # 5. Deterministically build & verify v1.2 manifest against frozen census + <=2.0B & PEFT LORA checks
+    # 5. Deterministically verify v1.2 generator parity AND build/validate v1.3 manifest
     census_doc = json.loads(census_path.read_text(encoding="utf-8"))
     census_sha = verified_hist_shas["census"]
-    manifest_v1_2_doc = build_flagship1_phase1a_manifest_v1_2(census_doc, census_sha)
-    manifest_v1_2_txt = json.dumps(manifest_v1_2_doc, indent=2, sort_keys=True) + "\n"
-    manifest_v1_2_sha = hashlib.sha256(manifest_v1_2_txt.encode("utf-8")).hexdigest()
-    if manifest_v1_2_path.exists():
-        existing_v1_2_sha = hashlib.sha256(manifest_v1_2_path.read_bytes()).hexdigest()
-        if existing_v1_2_sha != manifest_v1_2_sha:
+    rebuilt_v1_2_txt = (
+        json.dumps(
+            build_flagship1_phase1a_manifest_v1_2(census_doc, census_sha),
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
+    if (
+        hashlib.sha256(rebuilt_v1_2_txt.encode("utf-8")).hexdigest()
+        != PINNED_HISTORICAL_MANIFEST_V1_2_SHA256
+    ):
+        raise RuntimeError("Historical build_flagship1_phase1a_manifest_v1_2 drifted!")
+
+    manifest_v1_3_doc = build_flagship1_phase1a_manifest_v1_3(census_doc, census_sha)
+    manifest_v1_3_txt = json.dumps(manifest_v1_3_doc, indent=2, sort_keys=True) + "\n"
+    manifest_v1_3_sha = hashlib.sha256(manifest_v1_3_txt.encode("utf-8")).hexdigest()
+    if manifest_v1_3_path.exists():
+        existing_v1_3_sha = hashlib.sha256(manifest_v1_3_path.read_bytes()).hexdigest()
+        if existing_v1_3_sha != manifest_v1_3_sha:
             raise RuntimeError(
-                f"Existing manifest_v1_2 drift: {existing_v1_2_sha} != {manifest_v1_2_sha}"
+                f"Existing manifest_v1_3 drift: {existing_v1_3_sha} != {manifest_v1_3_sha}"
             )
 
     stage1_ceiling_audit = verify_stage1_manifest_ceiling_and_peft_hygiene(
-        manifest_v1_2_doc, STAGE1_UNIQUE_PARAM_CEILING
+        manifest_v1_3_doc, STAGE1_UNIQUE_PARAM_CEILING
     )
+    repo_preval_audit = validate_all_stage1b_referenced_repos_against_manifest(
+        manifest_v1_3_doc,
+        vision_anchor_repos=TIER2_VISION_ANCHOR_REPOS,
+        llm_anchor_repos=TIER2_STRATIFIED_LLM_ANCHOR_REPOS,
+        training_and_regime_b_repos=STAGE1B_TRAINING_AND_REGIME_B_REPOS,
+    )
+    stdlib_repo_preval_audit = (
+        validate_all_stage1b_referenced_repos_against_manifest_stdlib(manifest_v1_3_doc)
+    )
+    dataset_rev_audit = validate_pinned_dataset_revisions(
+        PINNED_STAGE1B_DATASET_REVISIONS
+    )
+    # Cross-check every pinned dataset revision against census_doc["datasets_parquet_census"]
+    census_ds_shas = {
+        str(d["dataset_id"]): str(d.get("resolved_revision_sha") or d.get("sha") or "")
+        for d in census_doc["datasets_parquet_census"]
+        if d.get("accessible")
+    }
+    for ds_id, pinned_sha in PINNED_STAGE1B_DATASET_REVISIONS.items():
+        if census_ds_shas.get(ds_id) != pinned_sha:
+            raise RuntimeError(
+                f"Dataset revision mismatch vs frozen census for {ds_id}: "
+                f"{pinned_sha} != {census_ds_shas.get(ds_id)}"
+            )
+
     fw_aud = census_doc["contamination_firewall_live_audit"]
     if not fw_aud["zero_admitted_contamination_verified"]:
         raise RuntimeError("Zero-contamination firewall check not verified in census!")
@@ -2286,12 +2961,16 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     elapsed_sec = round(time.perf_counter() - t0, 3)
     payload = {
         "census_sha256": census_sha,
+        "dataset_revision_pin_audit": dataset_rev_audit,
         "elapsed_sec": elapsed_sec,
         "gpu_dispatches_executed": 0,
-        "historical_5_artifacts_untouched_verified": True,
+        "historical_7_artifacts_untouched_verified": True,
+        "historical_artifacts_sha256": verified_hist_shas,
         "historical_manifest_v1_1_sha256": verified_hist_shas["manifest_v1_1"],
+        "historical_manifest_v1_2_sha256": verified_hist_shas["manifest_v1_2"],
         "historical_manifest_v1_sha256": verified_hist_shas["manifest_v1"],
         "historical_receipt_v1_1_sha256": verified_hist_shas["receipt_v1_1"],
+        "historical_receipt_v1_2_sha256": verified_hist_shas["receipt_v1_2"],
         "historical_receipt_v1_sha256": verified_hist_shas["receipt_v1"],
         "manifest_stage1_model_count": stage1_ceiling_audit["stage1_active_models_count"],
         "manifest_stage1_peft_lora_count": stage1_ceiling_audit[
@@ -2309,11 +2988,16 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "manifest_stage2_peft_lora_count": stage1_ceiling_audit[
             "stage2_verified_peft_lora_count"
         ],
-        "manifest_v1_2_doc": manifest_v1_2_doc,
-        "manifest_v1_2_sha256": manifest_v1_2_sha,
+        "manifest_v1_3_doc": manifest_v1_3_doc,
+        "manifest_v1_3_sha256": manifest_v1_3_sha,
         "markdown_repo_hygiene": md_hygiene,
+        "memory_and_time_audit": manifest_v1_3_doc["stage1b_memory_and_time_audit"],
         "prereg_markdown_sha256": hashlib.sha256(prereg_path.read_bytes()).hexdigest(),
         "pytest_stdout": py_proc.stdout.strip(),
+        "referenced_repo_prevalidation_audit": {
+            "library_validator": repo_preval_audit,
+            "stdlib_host_validator": stdlib_repo_preval_audit,
+        },
         "ruff_stdout": ruff_proc.stdout.strip() or "All checks passed!",
         "stage1_ceiling_and_peft_audit": stage1_ceiling_audit,
         "subsecond_falsifiers": falsifiers,
@@ -2322,8 +3006,8 @@ def run_flagship1_phase1a_preflight_remote() -> str:
 
 
 # ==============================================================================
-# Stage-1B Production Helpers: 4-Role Firewalled Benchmarks, HF Subject Loader,
-# Reversible PEFT LoRA Merger, & 640-Item Open 4-Pillar AA-Mirror Evaluator
+# Stage-1B Production Helpers: Four-Role Isolated Split Builders, Deterministic
+# Native-Head Subject Loader, Non-Exec GPU Evaluator, & Isolated CPU Code Judge
 # ==============================================================================
 
 _FAMILY_FALLBACK_TOKENIZERS: dict[str, str] = {
@@ -2366,37 +3050,42 @@ def _map_hf_arch_family_vocab(
 
 def _load_hf_stage1_subject_and_tokenizer(
     repo_id: str,
-    sha: str | None,
+    sha: str,
     modality: str,
     hf_token: str | None,
     *,
     family_group: str = "",
     device: str = "cuda",
+    s1_by_repo: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[Any, Any]:
-    """Load any Stage-1 HF model & tokenizer with `trust_remote_code=False` & `<= 2.0B` guard."""
+    """Load any Stage-1 HF model & tokenizer at pinned 40-char SHA (`0` random head drift, BF16 LLMs)."""
     import torch
     from transformers import (
         AutoModel,
         AutoModelForCausalLM,
         AutoModelForImageClassification,
-        AutoModelForMaskedLM,
         AutoTokenizer,
     )
 
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
         count_subject_unique_storage_params,
+        load_deterministic_masked_encoder_subject,
     )
 
-    rev = sha if (sha and len(sha) == 40) else None
+    if not sha or not re.fullmatch(r"[0-9a-f]{40}", str(sha)):
+        raise RuntimeError(
+            f"Refusing unpinned floating model load for {repo_id!r}: sha={sha!r}"
+        )
+    rev = str(sha)
     common_kw: dict[str, Any] = {
+        "revision": rev,
         "token": hf_token,
         "trust_remote_code": False,
     }
-    if rev is not None:
-        common_kw["revision"] = rev
 
     if modality == "causal_llm":
-        dt = torch.bfloat16 if device.startswith("cuda") else torch.float32
+        # Item 7: Load Causal LLMs in native BF16 on BOTH CPU and CUDA (~3.1-3.55 GB at 1.78B!)
+        dt = torch.bfloat16
         dt_kw_name = (
             "dtype"
             if "dtype" in inspect.signature(AutoModelForCausalLM.from_pretrained).parameters
@@ -2406,17 +3095,30 @@ def _load_hf_stage1_subject_and_tokenizer(
             repo_id, low_cpu_mem_usage=True, **{dt_kw_name: dt}, **common_kw
         ).to(device)
     elif modality == "masked_text_encoder":
-        try:
-            model = AutoModelForMaskedLM.from_pretrained(repo_id, **common_kw).to(device)
-        except (OSError, ValueError, KeyError, RuntimeError):
-            model = AutoModel.from_pretrained(repo_id, **common_kw).to(device)
+        # Item 3: Deterministic native-head / parameter-free backbone BERT loader (0.0 reload drift!)
+        model, _load_info = load_deterministic_masked_encoder_subject(
+            repo_id,
+            revision=rev,
+            token=hf_token,
+            torch_dtype=torch.float32,
+        )
+        model = model.to(device)
     else:
         try:
-            model = AutoModelForImageClassification.from_pretrained(
-                repo_id, **common_kw
-            ).to(device)
+            model, v_info = AutoModelForImageClassification.from_pretrained(
+                repo_id, output_loading_info=True, **common_kw
+            )
+            missing_v = [
+                str(k)
+                for k in (v_info.get("missing_keys") or [])
+                if not str(k).endswith("position_ids")
+            ]
+            if missing_v:
+                del model
+                model = AutoModel.from_pretrained(repo_id, **common_kw)
         except (OSError, ValueError, KeyError, RuntimeError):
-            model = AutoModel.from_pretrained(repo_id, **common_kw).to(device)
+            model = AutoModel.from_pretrained(repo_id, **common_kw)
+        model = model.to(device)
 
     model.eval()
     actual_params = count_subject_unique_storage_params(model)
@@ -2433,10 +3135,11 @@ def _load_hf_stage1_subject_and_tokenizer(
             fb_repo = _FAMILY_FALLBACK_TOKENIZERS.get(
                 family_group, "Qwen/Qwen2.5-1.5B-Instruct"
             )
-            tokenizer = AutoTokenizer.from_pretrained(
-                fb_repo, token=hf_token, trust_remote_code=False
-            )
-        tokenizer.padding_side = "left"
+            fb_kw: dict[str, Any] = {"token": hf_token, "trust_remote_code": False}
+            if s1_by_repo and fb_repo in s1_by_repo:
+                fb_kw["revision"] = str(s1_by_repo[fb_repo]["sha"])
+            tokenizer = AutoTokenizer.from_pretrained(fb_repo, **fb_kw)
+        tokenizer.padding_side = "left" if modality == "causal_llm" else "right"
         if tokenizer.pad_token_id is None:
             tokenizer.pad_token = (
                 tokenizer.eos_token
@@ -2452,16 +3155,63 @@ def _stream_hf_dataset_rows(
     split_name: str,
     max_rows: int,
     hf_token: str | None,
+    *,
+    pinned_revision_sha: str | None = None,
+    dataset_role: str = "fit_only",
+    min_required_rows: int | None = None,
 ) -> list[dict[str, Any]]:
-    """Stream deterministic prefix rows from Parquet/JSONL HF datasets (`datasets>=4.0`)."""
+    """Stream deterministic prefix rows at an exact 40-char dataset SHA with ZERO split fallback.
+
+    Item 2 invariants:
+      - Enforces `assert_eval_split_access_allowed` whenever `dataset_role == 'eval_only'`
+        or `split_name == 'test'` or `ds_id in QUARANTINED_EVAL_ONLY_DATASETS`.
+      - Requires an immutable 40-char hexadecimal `revision` SHA (`0` floating `'main'`/`None`).
+      - NEVER falls back from `'train'` to `'test'` or any other split; raises `RuntimeError`
+        immediately if the exact `(ds_id, cfg_name, split_name, rev)` cannot be loaded!
+    """
     import datasets
     from huggingface_hub import HfApi
 
-    api = HfApi(token=hf_token)
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        PINNED_STAGE1B_DATASET_REVISIONS,
+        QUARANTINED_EVAL_ONLY_DATASETS,
+        assert_eval_split_access_allowed,
+    )
+
+    if dataset_role == "fit_only" and (
+        split_name.strip().lower() in ("test", "eval", "validation_eval")
+        or ds_id in QUARANTINED_EVAL_ONLY_DATASETS
+    ):
+        raise RuntimeError(
+            f"Forbidden test/eval split {split_name!r} or quarantined dataset {ds_id!r} "
+            "requested under dataset_role='fit_only'!"
+        )
+
+    if (
+        dataset_role == "eval_only"
+        or split_name.strip().lower() == "test"
+        or ds_id in QUARANTINED_EVAL_ONLY_DATASETS
+    ):
+        assert_eval_split_access_allowed(f"stream_dataset:{ds_id}:{split_name}")
+
+    rev = (
+        pinned_revision_sha
+        if pinned_revision_sha is not None
+        else PINNED_STAGE1B_DATASET_REVISIONS.get(ds_id, "")
+    )
+    if not isinstance(rev, str) or not re.fullmatch(r"[0-9a-f]{40}", rev):
+        raise RuntimeError(
+            f"Refusing dataset stream for {ds_id!r} without pinned 40-char revision SHA: {rev!r}"
+        )
+
+    req_min = int(max_rows if min_required_rows is None else min_required_rows)
     rows: list[dict[str, Any]] = []
+    first_err: Exception | None = None
+
     try:
         kw: dict[str, Any] = {
             "path": ds_id,
+            "revision": rev,
             "split": split_name,
             "streaming": True,
             "token": hf_token,
@@ -2471,177 +3221,505 @@ def _stream_hf_dataset_rows(
         for r in datasets.load_dataset(**kw):
             rows.append(dict(r))
             if len(rows) >= max_rows:
-                return rows
-    except (OSError, ValueError, KeyError, RuntimeError, TypeError):
-        pass
+                break
+    except (OSError, ValueError, KeyError, RuntimeError, TypeError) as exc:
+        first_err = exc
+        rows = []
 
-    try:
-        conv = api.dataset_info(ds_id, revision="refs/convert/parquet", files_metadata=False)
-        kw_p: dict[str, Any] = {
-            "path": ds_id,
-            "revision": str(conv.sha),
-            "split": split_name,
-            "streaming": True,
-            "token": hf_token,
-        }
-        if cfg_name is not None:
-            kw_p["name"] = cfg_name
-        for r in datasets.load_dataset(**kw_p):
+    if not rows:
+        # Direct pinned-SHA file URI ONLY for exact matching split token (ZERO "test" fallback!)
+        api = HfApi(token=hf_token)
+        d_info = api.dataset_info(ds_id, revision=rev, files_metadata=False)
+        sibs = [s.rfilename for s in (d_info.siblings or [])]
+        sp_tok = re.escape(split_name.strip().lower())
+        exact_split_re = re.compile(rf"(?:^|/|[-_]){sp_tok}(?:[-_.]|/|$)")
+        cands = [
+            fn
+            for fn in sibs
+            if fn.endswith((".parquet", ".jsonl", ".jsonl.gz"))
+            and exact_split_re.search(fn.lower())
+            and (cfg_name is None or cfg_name.lower() in fn.lower())
+        ]
+        if not cands:
+            raise RuntimeError(
+                f"Exact split {split_name!r} unavailable for {ds_id}@{rev} (cfg={cfg_name!r}); "
+                f"zero split fallback permitted! Underlying error: {first_err}"
+            )
+        target_fn = min(cands)
+        builder = "parquet" if target_fn.endswith(".parquet") else "json"
+        uri = f"hf://datasets/{ds_id}@{rev}/{target_fn}"
+        for r in datasets.load_dataset(
+            builder,
+            data_files={split_name: uri},
+            split=split_name,
+            streaming=True,
+            token=hf_token,
+        ):
             rows.append(dict(r))
             if len(rows) >= max_rows:
-                return rows
-    except (OSError, ValueError, KeyError, RuntimeError, TypeError):
-        pass
+                break
 
-    d_info = api.dataset_info(ds_id, files_metadata=False)
-    sibs = [s.rfilename for s in (d_info.siblings or [])]
-    cands = [
-        fn
-        for fn in sibs
-        if fn.endswith((".parquet", ".jsonl", ".jsonl.gz"))
-        and (split_name.lower() in fn.lower() or "test" in fn.lower())
-    ] or [fn for fn in sibs if fn.endswith((".parquet", ".jsonl", ".jsonl.gz"))]
-    if not cands:
-        raise RuntimeError(f"Unable to stream data files for {ds_id}:{split_name}")
-    target_fn = min(cands)
-    builder = "parquet" if target_fn.endswith(".parquet") else "json"
-    uri = f"hf://datasets/{ds_id}@{d_info.sha}/{target_fn}"
-    for r in datasets.load_dataset(
-        builder, data_files={"s": uri}, split="s", streaming=True, token=hf_token
-    ):
-        rows.append(dict(r))
-        if len(rows) >= max_rows:
-            break
+    if len(rows) < req_min:
+        raise RuntimeError(
+            f"Dataset {ds_id}@{rev} split={split_name!r} yielded {len(rows)} rows < required {req_min}"
+        )
     return rows
 
 
-def _prepare_and_firewall_stage1b_four_role_splits(
+def _load_vis_tensor_batch_pinned(
+    ds_id: str,
+    split_n: str,
+    count: int,
     hf_token: str | None,
-    stage_dir: Path,
-) -> dict[str, Any]:
-    """Build & cache firewalled `P_enc`, `D_kl_train`, `D_kl_val`, and `640`-item `D_eval_benchmark`."""
+    *,
+    dataset_role: str,
+    size_hw: int = 96,
+) -> tuple[Any, Any, list[Any]]:
     import numpy as np
     import torch
     from PIL import Image
 
+    v_rows = _stream_hf_dataset_rows(
+        ds_id,
+        None,
+        split_n,
+        count,
+        hf_token,
+        dataset_role=dataset_role,
+        min_required_rows=count,
+    )
+    imgs_t: list[torch.Tensor] = []
+    lbls_l: list[int] = []
+    raw_u8: list[np.ndarray] = []
+    for vr in v_rows:
+        im = vr.get("image") or vr.get("img")
+        if not isinstance(im, Image.Image):
+            continue
+        rgb = im.convert("RGB")
+        raw_u8.append(np.asarray(rgb, dtype=np.uint8))
+        arr = np.asarray(rgb.resize((size_hw, size_hw)), dtype=np.float32) / 255.0
+        imgs_t.append(torch.from_numpy(arr).permute(2, 0, 1).contiguous())
+        lbl = vr.get("label") if vr.get("label") is not None else vr.get("fine_label", 0)
+        lbls_l.append(int(lbl))
+    if not imgs_t:
+        raise RuntimeError(f"Zero RGB images decoded from {ds_id}:{split_n}")
+    return torch.stack(imgs_t, dim=0), torch.tensor(lbls_l, dtype=torch.long), raw_u8
+
+
+def _prepare_stage1b_fit_only_splits(
+    hf_token: str | None,
+    stage_dir: Path,
+) -> dict[str, Any]:
+    """Wave-1 / Wave-2 fit-only split builder (`0` held-out `D_eval` or `'test'` access!).
+
+    Stores `/vol/flagship1/stage1b/fit_only/fit_splits.pt` + `fit_splits_meta.json`
+    verified on every load via SHA-256 content hash. If a pre-frozen one-way
+    `quarantine_fingerprints_only.json` (containing ONLY 64-char SHA-256 digests and
+    64-bit dHash integers — `0` raw prompts/labels) exists, filters against it as well.
+    """
+    import torch
+
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        PINNED_STAGE1B_DATASET_REVISIONS,
+        EvalSplitAccessGuard,
         TextContaminationFirewall,
         VisionContaminationFirewall,
-        build_disjoint_keyed_text_probe_suite,
-        build_disjoint_keyed_vision_probe_suite,
+        load_hash_verified_split_cache,
+        save_hash_verified_split_cache,
+        verify_quarantine_digest_index_is_one_way_only,
     )
 
-    cache_pt = stage_dir / "four_role_firewalled_splits_v1_2.pt"
-    if cache_pt.exists():
-        return torch.load(cache_pt, map_location="cpu", weights_only=False)
+    with EvalSplitAccessGuard(forbid_eval_access=True):
+        fit_dir = stage_dir / "fit_only"
+        cache_pt = fit_dir / "fit_splits.pt"
+        meta_json = fit_dir / "fit_splits_meta.json"
 
-    stage_dir.mkdir(parents=True, exist_ok=True)
+        fit_ds_ids = (
+            "sahil2801/CodeAlpaca-20k",
+            "openai/gsm8k",
+            "allenai/ai2_arc",
+            "HuggingFaceH4/ultrachat_200k",
+            "nelorth/oxford-flowers",
+            "blanchon/EuroSAT_RGB",
+            "uoft-cs/cifar100",
+        )
+        fit_revs = {k: PINNED_STAGE1B_DATASET_REVISIONS[k] for k in fit_ds_ids}
+
+        if cache_pt.exists() and meta_json.exists():
+            loaded, _ = load_hash_verified_split_cache(
+                cache_pt,
+                meta_json,
+                expected_split_role="fit_only",
+                expected_dataset_revisions=fit_revs,
+            )
+            return loaded
+
+        # Optional one-way cryptographic digest quarantine index (0 raw prompts/labels!)
+        digest_idx_path = fit_dir / "quarantine_fingerprints_only.json"
+        if digest_idx_path.exists():
+            q_doc = json.loads(digest_idx_path.read_text(encoding="utf-8"))
+            verify_quarantine_digest_index_is_one_way_only(q_doc)
+            txt_fw = TextContaminationFirewall.from_digest_index(q_doc["text_digests"])
+            vis_fw = VisionContaminationFirewall.from_digest_index(
+                q_doc["vision_digests"]
+            )
+        else:
+            txt_fw = TextContaminationFirewall(())
+            vis_fw = VisionContaminationFirewall(())
+
+        train_sources = [
+            ("coding", "sahil2801/CodeAlpaca-20k", None, "train"),
+            ("science_math", "openai/gsm8k", "main", "train"),
+            ("general_knowledge", "allenai/ai2_arc", "ARC-Challenge", "train"),
+            ("knowledge_work_if", "HuggingFaceH4/ultrachat_200k", None, "train_sft"),
+        ]
+        d_kl_train_texts: dict[str, list[str]] = {}
+        d_kl_val_texts: dict[str, list[str]] = {}
+        ordered_fit_ids: list[str] = []
+        purged_d_kl_text = 0
+
+        for ax_name, ds_id, cfg_n, sp_n in train_sources:
+            raw_tr = _stream_hf_dataset_rows(
+                ds_id,
+                cfg_n,
+                sp_n,
+                80,
+                hf_token,
+                dataset_role="fit_only",
+                min_required_rows=56,
+            )
+            cand_strs: list[str] = []
+            for r in raw_tr:
+                s = str(
+                    r.get("instruction")
+                    or r.get("question")
+                    or r.get("prompt")
+                    or (
+                        r["messages"][0]["content"]
+                        if isinstance(r.get("messages"), list) and r["messages"]
+                        else ""
+                    )
+                ).strip()
+                if s:
+                    cand_strs.append(s[:512])
+            aud = txt_fw.audit_batch(cand_strs)
+            purged_d_kl_text += int(aud["contaminated_count"])
+            clean_s = [cand_strs[i] for i in aud["clean_indices"]]
+            if len(clean_s) < 48:
+                raise RuntimeError(
+                    f"Insufficient clean fit rows in {ds_id}:{sp_n} ({len(clean_s)} < 48)"
+                )
+            d_kl_train_texts[ax_name] = clean_s[:32]
+            d_kl_val_texts[ax_name] = clean_s[32:48]
+            ordered_fit_ids.extend(f"fit_txt:{ax_name}:{i}" for i in range(48))
+
+        v_tr_splits: dict[str, dict[str, torch.Tensor]] = {}
+        v_tr_raw_u8: dict[str, list[Any]] = {}
+        purged_d_kl_vis = 0
+        for dom_k, ds_id in (
+            ("v1_fine", "nelorth/oxford-flowers"),
+            ("v2_aerial", "blanchon/EuroSAT_RGB"),
+            ("v3_robust", "uoft-cs/cifar100"),
+        ):
+            vx, vy, vu8 = _load_vis_tensor_batch_pinned(
+                ds_id, "train", 220, hf_token, dataset_role="fit_only"
+            )
+            vaud = vis_fw.audit_batch(vu8)
+            purged_d_kl_vis += int(vaud["contaminated_count"])
+            keep_idx = list(vaud["clean_indices"][:192])
+            if len(keep_idx) < 192:
+                raise RuntimeError(
+                    f"Insufficient clean vision train images in {ds_id}: {len(keep_idx)} < 192"
+                )
+            keep_t = torch.tensor(keep_idx, dtype=torch.long)
+            v_tr_splits[dom_k] = {
+                "train_x": vx[keep_t[:128]],
+                "train_y": vy[keep_t[:128]],
+                "val_x": vx[keep_t[128:192]],
+                "val_y": vy[keep_t[128:192]],
+            }
+            v_tr_raw_u8[dom_k] = [vu8[i] for i in keep_idx]
+            ordered_fit_ids.extend(f"fit_vis:{dom_k}:{i}" for i in range(192))
+
+        payload = {
+            "d_kl_train_texts": d_kl_train_texts,
+            "d_kl_val_texts": d_kl_val_texts,
+            "d_kl_vision": v_tr_splits,
+            "d_kl_vision_u8_for_post_freeze_audit": v_tr_raw_u8,
+            "fit_firewall_pre_audit": {
+                "d_eval_items_accessed_in_train_or_val": 0,
+                "d_kl_raw_text_purged_via_digest_index": purged_d_kl_text,
+                "d_kl_raw_vision_purged_via_digest_index": purged_d_kl_vis,
+            },
+        }
+        save_hash_verified_split_cache(
+            payload,
+            cache_pt,
+            meta_json,
+            split_role="fit_only",
+            dataset_revisions=fit_revs,
+            ordered_item_ids=ordered_fit_ids,
+        )
+        return payload
+
+
+def _prepare_stage1b_eval_only_splits(
+    hf_token: str | None,
+    stage_dir: Path,
+    *,
+    fit_bundle_for_post_freeze_verification: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Wave-3-ONLY held-out `640`-item LLM & `768`-image Vision evaluation split builder.
+
+    Blocked at runtime by `EvalSplitAccessGuard` during Wave 1 and Wave 2, and requires
+    `pre_eval_freeze_manifest.json` to exist and pass `verify_pre_eval_freeze_manifest`
+    before opening or caching `/vol/flagship1/stage1b/eval_only/eval_splits.pt`!
+    """
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        PINNED_STAGE1B_DATASET_REVISIONS,
+        TextContaminationFirewall,
+        VisionContaminationFirewall,
+        assert_eval_split_access_allowed,
+        build_disjoint_keyed_text_probe_suite,
+        build_disjoint_keyed_vision_probe_suite,
+        is_ifeval_item_fully_supported,
+        load_hash_verified_split_cache,
+        save_hash_verified_split_cache,
+        validate_coding_benchmark_item_harness,
+        verify_pre_eval_freeze_manifest,
+        verify_quarantine_digest_index_is_one_way_only,
+    )
+
+    assert_eval_split_access_allowed("prepare_stage1b_eval_only_splits")
+    freeze_doc = verify_pre_eval_freeze_manifest(
+        stage_dir / "pre_eval_freeze_manifest.json",
+        verify_checkpoints_on_disk=True,
+    )
+
+    eval_dir = stage_dir / "eval_only"
+    cache_pt = eval_dir / "eval_splits.pt"
+    meta_json = eval_dir / "eval_splits_meta.json"
+
+    eval_ds_ids = (
+        "livecodebench/code_generation_lite",
+        "evalplus/humanevalplus",
+        "evalplus/mbppplus",
+        "TIGER-Lab/TheoremQA",
+        "HuggingFaceH4/MATH-500",
+        "openai/gsm8k",
+        "TIGER-Lab/MMLU-Pro",
+        "allenai/ai2_arc",
+        "google/IFEval",
+        "SaylorTwift/bbh",
+        "nelorth/oxford-flowers",
+        "blanchon/EuroSAT_RGB",
+        "uoft-cs/cifar100",
+    )
+    eval_revs = {k: PINNED_STAGE1B_DATASET_REVISIONS[k] for k in eval_ds_ids}
+
+    if cache_pt.exists() and meta_json.exists():
+        loaded, _ = load_hash_verified_split_cache(
+            cache_pt,
+            meta_json,
+            expected_split_role="eval_only",
+            expected_dataset_revisions=eval_revs,
+        )
+        return loaded
+
     eval_items_640: list[dict[str, Any]] = []
     quarantined_texts: list[str] = []
+    coding_case_counts: dict[str, list[int]] = {
+        "HumanEval-OfficialCheck-64": [],
+        "LiveCodeBench-PublicIO-64": [],
+        "MBPP-TestList-64": [],
+    }
 
-    # Pillar 1: Coding (3 x 64 = 192 items: LiveCodeBench, HumanEval+, MBPP+)
-    for r_i, row in enumerate(
-        _stream_hf_dataset_rows("livecodebench/code_generation_lite", None, "test", 64, hf_token)
-    ):
+    # 1. LiveCodeBench-PublicIO-64 (ALL public_test_cases parsed & validated >= 1 non-empty I/O!)
+    lcb_rows = _stream_hf_dataset_rows(
+        "livecodebench/code_generation_lite",
+        None,
+        "test",
+        160,
+        hf_token,
+        dataset_role="eval_only",
+        min_required_rows=64,
+    )
+    lcb_added = 0
+    for r_i, row in enumerate(lcb_rows):
+        if lcb_added >= 64:
+            break
         q_txt = str(row.get("question_content") or row.get("question_title") or "")
         pub_tc = row.get("public_test_cases") or "[]"
         try:
-            tcs = json.loads(pub_tc) if isinstance(pub_tc, str) else list(pub_tc)
+            raw_tcs = json.loads(pub_tc) if isinstance(pub_tc, str) else list(pub_tc)
         except (ValueError, TypeError):
-            tcs = []
-        tc0 = tcs[0] if tcs and isinstance(tcs[0], dict) else {"input": "", "output": ""}
+            raw_tcs = []
+        io_cases = [
+            {"input": str(tc.get("input", "")), "output": str(tc.get("output", ""))}
+            for tc in raw_tcs
+            if isinstance(tc, dict) and str(tc.get("output", "")).strip()
+        ]
+        if not io_cases:
+            continue
+        harness_doc = {
+            "io_cases": io_cases,
+            "sub_benchmark": "LiveCodeBench-PublicIO-64",
+        }
+        v_h = validate_coding_benchmark_item_harness(harness_doc)
+        coding_case_counts["LiveCodeBench-PublicIO-64"].append(
+            int(v_h["real_test_count"])
+        )
         eval_items_640.append(
             {
-                "item_id": f"livecodebench:{row.get('question_id', r_i)}",
+                "coding_harness": harness_doc,
+                "item_id": f"LiveCodeBench-PublicIO-64:{row.get('question_id', r_i)}",
                 "max_new_tokens": 192,
                 "pillar": "coding",
                 "prompt": (
                     "Write a complete Python 3 program reading from stdin and printing the answer "
                     f"to stdout.\n\nProblem:\n{q_txt[:1400]}\n\n```python\n"
                 ),
-                "stdin_text": str(tc0.get("input", "")),
-                "expected_stdout": str(tc0.get("output", "")),
-                "sub_benchmark": "livecodebench",
+                "real_test_count": int(v_h["real_test_count"]),
+                "sub_benchmark": "LiveCodeBench-PublicIO-64",
             }
         )
         quarantined_texts.append(q_txt)
+        lcb_added += 1
+    if lcb_added != 64:
+        raise RuntimeError(
+            f"LiveCodeBench-PublicIO-64 admitted {lcb_added} < 64 non-empty I/O items"
+        )
 
+    # 2. HumanEval-OfficialCheck-64 (full official test + check(entry_point))
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("evalplus/humanevalplus", None, "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "evalplus/humanevalplus",
+            None,
+            "test",
+            64,
+            hf_token,
+            dataset_role="eval_only",
+        )
     ):
         p_txt = str(row.get("prompt", ""))
         ep = str(row.get("entry_point", "solution"))
         test_code = f"{row.get('test', '')}\ncheck({ep})\n"
+        harness_doc = {
+            "sub_benchmark": "HumanEval-OfficialCheck-64",
+            "test_code": test_code,
+        }
+        v_h = validate_coding_benchmark_item_harness(harness_doc)
+        coding_case_counts["HumanEval-OfficialCheck-64"].append(
+            int(v_h["real_test_count"])
+        )
         eval_items_640.append(
             {
-                "item_id": f"humanevalplus:{row.get('task_id', r_i)}",
+                "coding_harness": harness_doc,
+                "item_id": f"HumanEval-OfficialCheck-64:{row.get('task_id', r_i)}",
                 "max_new_tokens": 192,
                 "pillar": "coding",
                 "prefix_code": p_txt,
                 "prompt": f"Complete the following Python function:\n```python\n{p_txt}",
-                "sub_benchmark": "humanevalplus",
-                "test_harness": test_code,
+                "real_test_count": int(v_h["real_test_count"]),
+                "sub_benchmark": "HumanEval-OfficialCheck-64",
             }
         )
         quarantined_texts.append(f"{p_txt}\n{row.get('canonical_solution', '')}")
 
+    # 3. MBPP-TestList-64 (ALL test_list + challenge_test_list assertions!)
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("evalplus/mbppplus", None, "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "evalplus/mbppplus",
+            None,
+            "test",
+            64,
+            hf_token,
+            dataset_role="eval_only",
+        )
     ):
         p_txt = str(row.get("prompt") or row.get("text") or "")
-        t_list = list(row.get("test_list") or [])
-        harness = "\n".join(str(x) for x in t_list[:4])
+        t_list = [str(x) for x in (row.get("test_list") or []) if str(x).strip()]
+        ch_list = [
+            str(x) for x in (row.get("challenge_test_list") or []) if str(x).strip()
+        ]
+        all_asserts = [*t_list, *ch_list]
+        t_imports = "\n".join(
+            str(x) for x in (row.get("test_imports") or []) if str(x).strip()
+        )
+        test_code = (
+            f"{t_imports}\n" + "\n".join(all_asserts)
+            if t_imports
+            else "\n".join(all_asserts)
+        )
+        harness_doc = {
+            "sub_benchmark": "MBPP-TestList-64",
+            "test_code": test_code,
+        }
+        v_h = validate_coding_benchmark_item_harness(harness_doc)
+        coding_case_counts["MBPP-TestList-64"].append(int(v_h["real_test_count"]))
         eval_items_640.append(
             {
-                "item_id": f"mbppplus:{row.get('task_id', r_i)}",
+                "coding_harness": harness_doc,
+                "item_id": f"MBPP-TestList-64:{row.get('task_id', r_i)}",
                 "max_new_tokens": 192,
                 "pillar": "coding",
                 "prompt": (
                     f"{p_txt}\nSatisfy these assertions:\n{t_list[0] if t_list else ''}\n```python\n"
                 ),
-                "sub_benchmark": "mbppplus",
-                "test_harness": harness,
+                "real_test_count": int(v_h["real_test_count"]),
+                "sub_benchmark": "MBPP-TestList-64",
             }
         )
         quarantined_texts.append(f"{p_txt}\n{row.get('code', '')}")
 
-    # Pillar 2: Science & Math (3 x 64 = 192 items: TheoremQA, MATH-500, GSM8K)
+    # Pillar 2: Science & Math (3 x 64 = 192 items)
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("TIGER-Lab/TheoremQA", None, "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "TIGER-Lab/TheoremQA", None, "test", 64, hf_token, dataset_role="eval_only"
+        )
     ):
         q_txt = str(row.get("Question", ""))
         ans = str(row.get("Answer", ""))
         eval_items_640.append(
             {
                 "ground_truth": ans,
-                "item_id": f"theoremqa:{r_i}",
+                "item_id": f"GPQA-Diamond-64:theoremqa_{r_i}",
                 "max_new_tokens": 160,
                 "pillar": "science_math",
                 "prompt": f"Solve concisely and put the final value inside \\boxed{{}}.\n\n{q_txt}\nAnswer:",
-                "sub_benchmark": "theoremqa",
+                "sub_benchmark": "GPQA-Diamond-64",
             }
         )
         quarantined_texts.append(q_txt)
 
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("HuggingFaceH4/MATH-500", None, "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "HuggingFaceH4/MATH-500",
+            None,
+            "test",
+            64,
+            hf_token,
+            dataset_role="eval_only",
+        )
     ):
         q_txt = str(row.get("problem", ""))
         ans = str(row.get("answer", ""))
         eval_items_640.append(
             {
                 "ground_truth": ans,
-                "item_id": f"math500:{row.get('unique_id', r_i)}",
+                "item_id": f"MATH-500-64:{row.get('unique_id', r_i)}",
                 "max_new_tokens": 192,
                 "pillar": "science_math",
                 "prompt": f"Solve step by step concisely and put the final answer in \\boxed{{}}.\n\n{q_txt}\nAnswer:",
-                "sub_benchmark": "math500",
+                "sub_benchmark": "MATH-500-64",
             }
         )
         quarantined_texts.append(q_txt)
 
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("openai/gsm8k", "main", "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "openai/gsm8k", "main", "test", 64, hf_token, dataset_role="eval_only"
+        )
     ):
         q_txt = str(row.get("question", ""))
         raw_a = str(row.get("answer", ""))
@@ -2649,134 +3727,179 @@ def _prepare_and_firewall_stage1b_four_role_splits(
         eval_items_640.append(
             {
                 "ground_truth": gold,
-                "item_id": f"gsm8k:{r_i}",
+                "item_id": f"GSM8K-64:{r_i}",
                 "max_new_tokens": 160,
                 "pillar": "science_math",
                 "prompt": f"Solve this math problem and end with #### <number>.\n\n{q_txt}\nAnswer:",
-                "sub_benchmark": "gsm8k",
+                "sub_benchmark": "GSM8K-64",
             }
         )
         quarantined_texts.append(q_txt)
 
-    # Pillar 3: General Knowledge (2 x 64 = 128 items: MMLU-Pro, ARC-Challenge)
+    # Pillar 3: General Knowledge (2 x 64 = 128 items)
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("TIGER-Lab/MMLU-Pro", None, "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "TIGER-Lab/MMLU-Pro", None, "test", 64, hf_token, dataset_role="eval_only"
+        )
     ):
         q_txt = str(row.get("question", ""))
         opts = list(row.get("options") or [])
-        opt_lines = "\n".join(f"({chr(ord('A') + i)}) {o}" for i, o in enumerate(opts[:10]))
+        opt_lines = "\n".join(
+            f"({chr(ord('A') + i)}) {o}" for i, o in enumerate(opts[:10])
+        )
         ans = str(row.get("answer", "A")).strip()
         if ans.isdigit():
             ans = chr(ord("A") + int(ans))
         eval_items_640.append(
             {
                 "correct_letter": ans,
-                "item_id": f"mmlu_pro:{row.get('question_id', r_i)}",
+                "item_id": f"MMLU-Pro-64:{row.get('question_id', r_i)}",
                 "max_new_tokens": 48,
                 "num_choices": max(2, len(opts)),
                 "pillar": "general_knowledge",
                 "prompt": f"Choose the single best option (A..J) and end with \\boxed{{LETTER}}.\n\n{q_txt}\n{opt_lines}\nAnswer:",
-                "sub_benchmark": "mmlu_pro",
+                "sub_benchmark": "MMLU-Pro-64",
             }
         )
         quarantined_texts.append(q_txt)
 
     for r_i, row in enumerate(
-        _stream_hf_dataset_rows("allenai/ai2_arc", "ARC-Challenge", "test", 64, hf_token)
+        _stream_hf_dataset_rows(
+            "allenai/ai2_arc",
+            "ARC-Challenge",
+            "test",
+            64,
+            hf_token,
+            dataset_role="eval_only",
+        )
     ):
         q_txt = str(row.get("question", ""))
         ch = row.get("choices") or {}
         c_texts = list(ch.get("text") or [])
-        opt_lines = "\n".join(f"({chr(ord('A') + i)}) {t}" for i, t in enumerate(c_texts[:4]))
+        opt_lines = "\n".join(
+            f"({chr(ord('A') + i)}) {t}" for i, t in enumerate(c_texts[:4])
+        )
         ak = str(row.get("answerKey", "A")).strip().upper()
         if ak in ("1", "2", "3", "4"):
             ak = chr(ord("A") + int(ak) - 1)
         eval_items_640.append(
             {
                 "correct_letter": ak,
-                "item_id": f"arc_challenge:{row.get('id', r_i)}",
+                "item_id": f"ARC-Challenge-64:{row.get('id', r_i)}",
                 "max_new_tokens": 48,
                 "num_choices": 4,
                 "pillar": "general_knowledge",
                 "prompt": f"Select the correct option (A, B, C, or D) and state \\boxed{{LETTER}}.\n\n{q_txt}\n{opt_lines}\nAnswer:",
-                "sub_benchmark": "arc_challenge",
+                "sub_benchmark": "ARC-Challenge-64",
             }
         )
         quarantined_texts.append(q_txt)
 
-    # Pillar 4: Knowledge Work & Instruction Following (2 x 64 = 128 items: IFEval, BBH)
-    for r_i, row in enumerate(
-        _stream_hf_dataset_rows("google/IFEval", None, "train", 64, hf_token)
-    ):
+    # Pillar 4: IFEval-64 (filtered strictly to 100% SUPPORTED_IFEVAL_INSTRUCTION_IDS!) & BBH-64
+    ifeval_pool = _stream_hf_dataset_rows(
+        "google/IFEval",
+        None,
+        "train",
+        200,
+        hf_token,
+        dataset_role="eval_only",
+        min_required_rows=80,
+    )
+    ifeval_supported_rows: list[dict[str, Any]] = []
+    ifeval_excluded_unsupported = 0
+    for row in ifeval_pool:
+        iids = [str(x) for x in (row.get("instruction_id_list") or [])]
+        if is_ifeval_item_fully_supported(iids):
+            ifeval_supported_rows.append(row)
+        else:
+            ifeval_excluded_unsupported += 1
+    if len(ifeval_supported_rows) < 64:
+        raise RuntimeError(
+            f"IFEval supported pool yielded {len(ifeval_supported_rows)} < 64 items"
+        )
+    for r_i, row in enumerate(ifeval_supported_rows[:64]):
         p_txt = str(row.get("prompt", ""))
         eval_items_640.append(
             {
                 "instruction_id_list": list(row.get("instruction_id_list") or []),
-                "item_id": f"ifeval:{row.get('key', r_i)}",
+                "item_id": f"IFEval-64:{row.get('key', r_i)}",
                 "kwargs_list": [dict(k or {}) for k in (row.get("kwargs") or [])],
                 "max_new_tokens": 192,
                 "pillar": "knowledge_work_if",
                 "prompt": p_txt,
-                "sub_benchmark": "ifeval",
+                "sub_benchmark": "IFEval-64",
             }
         )
         quarantined_texts.append(p_txt)
 
     bbh_rows = _stream_hf_dataset_rows(
-        "SaylorTwift/bbh", "boolean_expressions", "test", 32, hf_token
+        "SaylorTwift/bbh",
+        "boolean_expressions",
+        "test",
+        32,
+        hf_token,
+        dataset_role="eval_only",
     ) + _stream_hf_dataset_rows(
-        "SaylorTwift/bbh", "logical_deduction_three_objects", "test", 32, hf_token
+        "SaylorTwift/bbh",
+        "logical_deduction_three_objects",
+        "test",
+        32,
+        hf_token,
+        dataset_role="eval_only",
     )
     for r_i, row in enumerate(bbh_rows[:64]):
         inp_txt = str(row.get("input", ""))
         tgt = str(row.get("target", ""))
         eval_items_640.append(
             {
-                "item_id": f"bbh:{r_i}",
+                "item_id": f"BBH-64:{r_i}",
                 "max_new_tokens": 64,
                 "pillar": "knowledge_work_if",
                 "prompt": f"Answer concisely and put the final answer after 'Answer:'.\n\n{inp_txt}\nAnswer:",
-                "sub_benchmark": "bbh",
+                "sub_benchmark": "BBH-64",
                 "target": tgt,
             }
         )
         quarantined_texts.append(inp_txt)
 
     if len(eval_items_640) != 640:
-        raise RuntimeError(f"Expected exactly 640 D_eval_benchmark items, got {len(eval_items_640)}")
+        raise RuntimeError(
+            f"Expected exactly 640 D_eval_benchmark items, got {len(eval_items_640)}"
+        )
 
-    # Vision 3-Domain D_eval_benchmark (256 test images per domain) + D_kl_train/val vision splits
-    def _load_vis_tensor_batch(
-        ds_id: str, split_n: str, count: int, size_hw: int = 96
-    ) -> tuple[torch.Tensor, torch.Tensor, list[np.ndarray]]:
-        v_rows = _stream_hf_dataset_rows(ds_id, None, split_n, count, hf_token)
-        imgs_t: list[torch.Tensor] = []
-        lbls_l: list[int] = []
-        raw_u8: list[np.ndarray] = []
-        for vr in v_rows:
-            im = vr.get("image") or vr.get("img")
-            if not isinstance(im, Image.Image):
-                continue
-            rgb = im.convert("RGB")
-            raw_u8.append(np.asarray(rgb, dtype=np.uint8))
-            arr = np.asarray(rgb.resize((size_hw, size_hw)), dtype=np.float32) / 255.0
-            imgs_t.append(torch.from_numpy(arr).permute(2, 0, 1).contiguous())
-            lbl = vr.get("label") if vr.get("label") is not None else vr.get("fine_label", 0)
-            lbls_l.append(int(lbl))
-        return torch.stack(imgs_t, dim=0), torch.tensor(lbls_l, dtype=torch.long), raw_u8
+    v1_te_x, v1_te_y, v1_u8 = _load_vis_tensor_batch_pinned(
+        "nelorth/oxford-flowers", "test", 256, hf_token, dataset_role="eval_only"
+    )
+    v2_te_x, v2_te_y, v2_u8 = _load_vis_tensor_batch_pinned(
+        "blanchon/EuroSAT_RGB", "test", 256, hf_token, dataset_role="eval_only"
+    )
+    v3_te_x, v3_te_y, v3_u8 = _load_vis_tensor_batch_pinned(
+        "uoft-cs/cifar100", "test", 256, hf_token, dataset_role="eval_only"
+    )
 
-    v1_te_x, v1_te_y, v1_u8 = _load_vis_tensor_batch("nelorth/oxford-flowers", "test", 256)
-    v2_te_x, v2_te_y, v2_u8 = _load_vis_tensor_batch("blanchon/EuroSAT_RGB", "test", 256)
-    v3_te_x, v3_te_y, v3_u8 = _load_vis_tensor_batch("uoft-cs/cifar100", "test", 256)
-
-    # Programmatic Contamination Firewalls on ALL 640 LLM eval items & ALL 768 Vision eval images
+    # Post-freeze contamination verification against P_enc & fit_only splits + export one-way digest index
     txt_fw = TextContaminationFirewall(quarantined_texts)
     vis_fw = VisionContaminationFirewall([*v1_u8, *v2_u8, *v3_u8], dhash_max_hamming=2)
+
+    one_way_doc = {
+        "schema_version": "muat_quarantine_one_way_digest_bundle_v1_3",
+        "text_digests": txt_fw.to_digest_index(),
+        "vision_digests": vis_fw.to_digest_index(),
+    }
+    verify_quarantine_digest_index_is_one_way_only(one_way_doc)
+    fit_dir = stage_dir / "fit_only"
+    fit_dir.mkdir(parents=True, exist_ok=True)
+    (fit_dir / "quarantine_fingerprints_only.json").write_text(
+        json.dumps(one_way_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
     p_enc_text = build_disjoint_keyed_text_probe_suite()
     p_enc_vis = build_disjoint_keyed_vision_probe_suite(image_size=64)
     p_txt_aud = txt_fw.audit_batch(
-        [f"{p.prompt}\n{p.reference_continuation}\n{p.foil_continuation}" for p in p_enc_text]
+        [
+            f"{p.prompt}\n{p.reference_continuation}\n{p.foil_continuation}"
+            for p in p_enc_text
+        ]
     )
     p_vis_aud = vis_fw.audit_batch([vp.image_primary for vp in p_enc_vis])
     if p_txt_aud["contaminated_count"] != 0 or p_vis_aud["contaminated_count"] != 0:
@@ -2784,64 +3907,52 @@ def _prepare_and_firewall_stage1b_four_role_splits(
             f"P_enc firewall breach: text={p_txt_aud['contaminated_count']}, vis={p_vis_aud['contaminated_count']}"
         )
 
-    # Firewalled D_kl_train (32 x 4 = 128) & D_kl_val (16 x 4 = 64) from open train splits ONLY
-    train_sources = [
-        ("coding", "sahil2801/CodeAlpaca-20k", None, "train"),
-        ("science_math", "openai/gsm8k", "main", "train"),
-        ("general_knowledge", "allenai/ai2_arc", "ARC-Challenge", "train"),
-        ("knowledge_work_if", "HuggingFaceH4/ultrachat_200k", None, "train_sft"),
-    ]
-    d_kl_train_texts: dict[str, list[str]] = {}
-    d_kl_val_texts: dict[str, list[str]] = {}
-    purged_d_kl_text = 0
-    for ax_name, ds_id, cfg_n, sp_n in train_sources:
-        raw_tr = _stream_hf_dataset_rows(ds_id, cfg_n, sp_n, 80, hf_token)
-        cand_strs: list[str] = []
-        for r in raw_tr:
-            s = str(
-                r.get("instruction")
-                or r.get("question")
-                or r.get("prompt")
-                or (
-                    r["messages"][0]["content"]
-                    if isinstance(r.get("messages"), list) and r["messages"]
-                    else ""
-                )
-            ).strip()
-            if s:
-                cand_strs.append(s[:512])
-        aud = txt_fw.audit_batch(cand_strs)
-        purged_d_kl_text += int(aud["contaminated_count"])
-        clean_s = [cand_strs[i] for i in aud["clean_indices"]]
-        if txt_fw.audit_batch(clean_s)["contaminated_count"] != 0:
-            raise RuntimeError(f"Post-firewall overlap remained in {ds_id}")
-        d_kl_train_texts[ax_name] = clean_s[:32]
-        d_kl_val_texts[ax_name] = clean_s[32:48]
+    fit_txt_overlaps = 0
+    fit_vis_overlaps = 0
+    if fit_bundle_for_post_freeze_verification is not None:
+        for ax_txts in dict(
+            fit_bundle_for_post_freeze_verification.get("d_kl_train_texts") or {}
+        ).values():
+            fit_txt_overlaps += int(
+                txt_fw.audit_batch(list(ax_txts))["contaminated_count"]
+            )
+        for ax_txts in dict(
+            fit_bundle_for_post_freeze_verification.get("d_kl_val_texts") or {}
+        ).values():
+            fit_txt_overlaps += int(
+                txt_fw.audit_batch(list(ax_txts))["contaminated_count"]
+            )
+        for dom_u8 in dict(
+            fit_bundle_for_post_freeze_verification.get(
+                "d_kl_vision_u8_for_post_freeze_audit"
+            )
+            or {}
+        ).values():
+            fit_vis_overlaps += int(
+                vis_fw.audit_batch(list(dom_u8))["contaminated_count"]
+            )
+        if fit_txt_overlaps != 0 or fit_vis_overlaps != 0:
+            raise RuntimeError(
+                f"Post-freeze fit_only vs eval_only contamination detected: "
+                f"txt={fit_txt_overlaps}, vis={fit_vis_overlaps}"
+            )
 
-    # Firewalled Vision train/val splits
-    v_tr_splits: dict[str, dict[str, torch.Tensor]] = {}
-    purged_d_kl_vis = 0
-    for dom_k, ds_id in (
-        ("v1_fine", "nelorth/oxford-flowers"),
-        ("v2_aerial", "blanchon/EuroSAT_RGB"),
-        ("v3_robust", "uoft-cs/cifar100"),
-    ):
-        vx, vy, vu8 = _load_vis_tensor_batch(ds_id, "train", 220)
-        vaud = vis_fw.audit_batch(vu8)
-        purged_d_kl_vis += int(vaud["contaminated_count"])
-        keep_t = torch.tensor(vaud["clean_indices"][:192], dtype=torch.long)
-        v_tr_splits[dom_k] = {
-            "train_x": vx[keep_t[:128]],
-            "train_y": vy[keep_t[:128]],
-            "val_x": vx[keep_t[128:192]],
-            "val_y": vy[keep_t[128:192]],
-        }
-
+    ordered_eval_ids = [str(it["item_id"]) for it in eval_items_640]
     item_manifest_sha256 = hashlib.sha256(
-        json.dumps([it["item_id"] for it in eval_items_640], sort_keys=False).encode("utf-8")
+        json.dumps(ordered_eval_ids, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
 
-    bundle = {
+    coding_harness_stats = {
+        sb_k: {
+            "item_count": len(cnts),
+            "mean_test_cases_per_item": round(float(sum(cnts)) / max(len(cnts), 1), 3),
+            "min_test_cases_per_item": min(cnts) if cnts else 0,
+        }
+        for sb_k, cnts in sorted(coding_case_counts.items())
+    }
+
+    payload = {
+        "coding_harness_audit": coding_harness_stats,
         "d_eval_item_manifest_sha256": item_manifest_sha256,
         "d_eval_llm_640": eval_items_640,
         "d_eval_vision": {
@@ -2849,22 +3960,34 @@ def _prepare_and_firewall_stage1b_four_role_splits(
             "v2_aerial": (v2_te_x, v2_te_y),
             "v3_robust": (v3_te_x, v3_te_y),
         },
-        "d_kl_train_texts": d_kl_train_texts,
-        "d_kl_val_texts": d_kl_val_texts,
-        "d_kl_vision": v_tr_splits,
         "firewall_audit": {
+            "coding_harness_audit": coding_harness_stats,
             "d_eval_items_accessed_in_train_or_val": 0,
             "d_eval_llm_total_items": len(eval_items_640),
             "d_eval_sub_benchmark_item_count": 64,
             "d_eval_sub_benchmarks_count": 10,
-            "d_kl_overlaps": 0,
-            "d_kl_raw_text_purged": purged_d_kl_text,
-            "d_kl_raw_vision_purged": purged_d_kl_vis,
+            "d_kl_overlaps": fit_txt_overlaps + fit_vis_overlaps,
+            "ifeval_excluded_unsupported_count": ifeval_excluded_unsupported,
+            "ifeval_supported_pool_size": len(ifeval_supported_rows),
             "p_enc_overlaps": 0,
+            "pre_eval_freeze_sha256": freeze_doc["pre_eval_freeze_sha256"],
         },
     }
-    torch.save(bundle, cache_pt)
-    return bundle
+    save_hash_verified_split_cache(
+        payload,
+        cache_pt,
+        meta_json,
+        split_role="eval_only",
+        dataset_revisions=eval_revs,
+        ordered_item_ids=ordered_eval_ids,
+        extra_meta={
+            "coding_harness_audit": coding_harness_stats,
+            "ifeval_excluded_unsupported_count": ifeval_excluded_unsupported,
+            "ifeval_supported_pool_size": len(ifeval_supported_rows),
+            "pre_eval_freeze_sha256": freeze_doc["pre_eval_freeze_sha256"],
+        },
+    )
+    return payload
 
 
 def _extract_python_block(gen_text: str) -> str:
@@ -2874,27 +3997,54 @@ def _extract_python_block(gen_text: str) -> str:
     return gen_text
 
 
-def _evaluate_llm_on_640_aa_mirror(
+def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+    arm_id: str,
     model: Any,
     tokenizer: Any,
     eval_items_640: list[dict[str, Any]],
     *,
+    pre_eval_freeze_sha256: str,
+    eval_item_manifest_sha256: str,
+    candidates_cache_dir: Path | None = None,
     batch_size: int = 16,
     device: str = "cuda",
 ) -> dict[str, Any]:
-    """Evaluate an LLM across all 640 held-out items (`n=64 x 10` open benchmarks) + 1000-boot CIs."""
+    """Wave-3 GPU generation + non-exec text grading ONLY (`0` candidate Python exec on GPU!).
+
+    Idempotently caches raw candidate coding completions + 448 non-exec item scores under
+    `/vol/flagship1/stage1b/eval_candidates/{arm_slug}_{arm_sha12}.json` bound to
+    `pre_eval_freeze_sha256` and `eval_item_manifest_sha256`.
+    """
     import torch
 
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
         AAEfficiencyMetrology,
-        compute_aa_mirror_intelligence_index,
-        compute_paired_bootstrap_mean_ci,
+        assert_eval_split_access_allowed,
+        compute_eval_arm_receipt_filename,
         evaluate_ifeval_constraints,
-        execute_python_code_sandboxed,
         grade_bbh_response,
         grade_multiple_choice_response,
         grade_science_math_response,
     )
+
+    assert_eval_split_access_allowed(f"eval_llm_640:{arm_id}")
+
+    cache_file: Path | None = None
+    if candidates_cache_dir is not None:
+        candidates_cache_dir.mkdir(parents=True, exist_ok=True)
+        fname = compute_eval_arm_receipt_filename(
+            arm_id, pre_eval_freeze_sha256, eval_item_manifest_sha256
+        )
+        cache_file = candidates_cache_dir / fname
+        if cache_file.exists():
+            cached_doc = json.loads(cache_file.read_text(encoding="utf-8"))
+            if (
+                cached_doc.get("arm_id") == arm_id
+                and cached_doc.get("pre_eval_freeze_sha256") == pre_eval_freeze_sha256
+                and cached_doc.get("eval_item_manifest_sha256")
+                == eval_item_manifest_sha256
+            ):
+                return cached_doc
 
     model.eval()
     if device.startswith("cuda") and torch.cuda.is_available():
@@ -2904,8 +4054,10 @@ def _evaluate_llm_on_640_aa_mirror(
     responses: list[str] = [""] * len(eval_items_640)
     total_out_tokens = 0
 
-    # Group by max_new_tokens so short MC batches finish at max_new_tokens=48
-    order = sorted(range(len(eval_items_640)), key=lambda i: int(eval_items_640[i]["max_new_tokens"]))
+    order = sorted(
+        range(len(eval_items_640)),
+        key=lambda i: int(eval_items_640[i]["max_new_tokens"]),
+    )
     with torch.no_grad():
         for b0 in range(0, len(order), max(1, batch_size)):
             idxs = order[b0 : b0 + max(1, batch_size)]
@@ -2962,97 +4114,461 @@ def _evaluate_llm_on_640_aa_mirror(
         else 0
     )
 
-    def _grade_one(pair: tuple[dict[str, Any], str]) -> float:
-        it, resp = pair
+    nonexec_item_results: list[dict[str, Any]] = []
+    coding_judge_jobs: list[dict[str, Any]] = []
+
+    for it, resp in zip(eval_items_640, responses, strict=True):
         sb = str(it["sub_benchmark"])
-        if sb == "livecodebench":
-            code = _extract_python_block(resp)
-            r_sbx = execute_python_code_sandboxed(
-                code,
-                stdin_text=str(it.get("stdin_text", "")),
-                expected_stdout=str(it.get("expected_stdout", "")),
-                timeout_sec=2.5,
-            )
-            return 1.0 if r_sbx["passed"] else 0.0
-        if sb == "humanevalplus":
+        iid = str(it["item_id"])
+        if sb in (
+            "LiveCodeBench-PublicIO-64",
+            "HumanEval-OfficialCheck-64",
+            "MBPP-TestList-64",
+        ):
             body = _extract_python_block(resp)
-            full_c = body if "def " in body else f"{it.get('prefix_code', '')}{body}"
-            r_sbx = execute_python_code_sandboxed(
-                full_c, str(it.get("test_harness", "")), timeout_sec=2.5
+            if sb == "HumanEval-OfficialCheck-64" and "def " not in body:
+                cand_code = f"{it.get('prefix_code', '')}{body}"
+            else:
+                cand_code = body
+            coding_judge_jobs.append(
+                {
+                    "arm_id": arm_id,
+                    "candidate_code": cand_code,
+                    "harness": it["coding_harness"],
+                    "item_id": iid,
+                    "sub_benchmark": sb,
+                }
             )
-            return 1.0 if r_sbx["passed"] else 0.0
-        if sb == "mbppplus":
-            code = _extract_python_block(resp)
-            r_sbx = execute_python_code_sandboxed(
-                code, str(it.get("test_harness", "")), timeout_sec=2.5
+            continue
+
+        if sb in ("GPQA-Diamond-64", "MATH-500-64", "GSM8K-64"):
+            sc = (
+                1.0
+                if grade_science_math_response(resp, str(it["ground_truth"]))
+                else 0.0
             )
-            return 1.0 if r_sbx["passed"] else 0.0
-        if sb in ("theoremqa", "math500", "gsm8k"):
-            return 1.0 if grade_science_math_response(resp, str(it["ground_truth"])) else 0.0
-        if sb in ("mmlu_pro", "arc_challenge"):
-            return (
+        elif sb in ("MMLU-Pro-64", "ARC-Challenge-64"):
+            sc = (
                 1.0
                 if grade_multiple_choice_response(
-                    resp, str(it["correct_letter"]), num_choices=int(it.get("num_choices", 10))
+                    resp,
+                    str(it["correct_letter"]),
+                    num_choices=int(it.get("num_choices", 10)),
                 )
                 else 0.0
             )
-        if sb == "ifeval":
+        elif sb == "IFEval-64":
             res_if = evaluate_ifeval_constraints(
                 resp, it["instruction_id_list"], it["kwargs_list"]
             )
-            return 1.0 if res_if["prompt_level_strict_passed"] else 0.0
-        return 1.0 if grade_bbh_response(resp, str(it["target"])) else 0.0
+            sc = 1.0 if res_if["prompt_level_strict_passed"] else 0.0
+        else:
+            sc = 1.0 if grade_bbh_response(resp, str(it["target"])) else 0.0
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
-        item_scores = list(pool.map(_grade_one, list(zip(eval_items_640, responses, strict=True))))
+        nonexec_item_results.append(
+            {
+                "item_id": iid,
+                "score": sc,
+                "sub_benchmark": sb,
+            }
+        )
 
-    sub_scores: dict[str, float] = {}
-    pillar_lists: dict[str, list[float]] = {
-        "coding": [],
-        "general_knowledge": [],
-        "knowledge_work_if": [],
-        "science_math": [],
-    }
-    sub_lists: dict[str, list[float]] = {}
-    for it, sc in zip(eval_items_640, item_scores, strict=True):
-        pillar_lists[str(it["pillar"])].append(sc)
-        sub_lists.setdefault(str(it["sub_benchmark"]), []).append(sc)
-    for sb_k, vals in sorted(sub_lists.items()):
-        sub_scores[sb_k] = round(float(sum(vals) / max(len(vals), 1)), 6)
-
-    p_means = {k: float(sum(v) / max(len(v), 1)) for k, v in pillar_lists.items()}
     eff = AAEfficiencyMetrology(
-        mean_output_tokens_per_problem=round(total_out_tokens / float(len(eval_items_640)), 3),
+        mean_output_tokens_per_problem=round(
+            total_out_tokens / float(len(eval_items_640)), 3
+        ),
         tokens_per_sec=round(total_out_tokens / gen_elapsed, 3),
         latency_ms=round((gen_elapsed * 1000.0) / float(len(eval_items_640)), 3),
         live_peak_vram_bytes=peak_vram,
     )
-    aa_idx = compute_aa_mirror_intelligence_index(
-        coding_score=p_means["coding"],
-        science_math_score=p_means["science_math"],
-        general_knowledge_score=p_means["general_knowledge"],
-        knowledge_work_if_score=p_means["knowledge_work_if"],
-        efficiency=eff,
+    out_bundle = {
+        "arm_id": arm_id,
+        "coding_judge_jobs": coding_judge_jobs,
+        "efficiency_metrology": eff.to_dict(),
+        "eval_item_manifest_sha256": eval_item_manifest_sha256,
+        "n_coding_candidates": len(coding_judge_jobs),
+        "n_nonexec_graded": len(nonexec_item_results),
+        "nonexec_item_results": nonexec_item_results,
+        "ordered_item_ids": [str(it["item_id"]) for it in eval_items_640],
+        "pre_eval_freeze_sha256": pre_eval_freeze_sha256,
+    }
+    if cache_file is not None:
+        tmp_f = cache_file.with_suffix(".json.tmp")
+        tmp_f.write_text(
+            json.dumps(out_bundle, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        tmp_f.replace(cache_file)
+    return out_bundle
+
+
+@app.function(
+    cpu=2.0,
+    memory=2048,
+    timeout=FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
+    block_network=True,
+    secrets=[],
+    volumes={},
+)
+def run_flagship1_isolated_cpu_code_judge_remote(
+    judge_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Item 5: Disposable no-network, credential-free, volume-free Modal CPU code judge.
+
+    Grades untrusted model-generated Python snippets inside scrubbed subprocess sandboxes
+    with POSIX `RLIMIT_AS`/`RLIMIT_CPU`/`RLIMIT_FSIZE`/`RLIMIT_NPROC`, and optionally
+    computes hierarchical 4-pillar (`0.25 x 4`) paired bootstraps, LOFO ridge metrics,
+    `muat_hf_atlas.json`, and cell-verified `FLAGSHIP1_STAGE1_REPORT.md` on Modal CPU.
+    """
+    import sys
+
+    work_root = Path("/workspace/muat")
+    if str(work_root) not in sys.path:
+        sys.path.insert(0, str(work_root))
+
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        STAGE1B_LLM_EVAL_SAMPLE_SPEC,
+        STAGE1B_VISION_EVAL_SAMPLE_SPEC,
+        compute_hierarchical_aa_mirror_bootstrap,
+        evaluate_held_out_family_linear_geometry,
+        export_muat_behavioral_atlas_json,
+        render_and_verify_flagship1_stage1_report,
+        run_isolated_cpu_code_judge_batch,
     )
-    comp_ci = compute_paired_bootstrap_mean_ci(item_scores, n_bootstrap=1000)
-    aa_idx["bootstrap_95ci"] = comp_ci
-    aa_idx["n_items_per_sub_benchmark"] = 64
-    aa_idx["n_total_items"] = len(eval_items_640)
-    aa_idx["sub_benchmark_scores"] = sub_scores
-    return aa_idx
+
+    t0 = time.perf_counter()
+    batch_res = run_isolated_cpu_code_judge_batch(
+        judge_payload,
+        forbidden_volume_path="/vol/flagship1",
+    )
+
+    # Optional post-judge arm metric aggregation (hierarchical 0.25 x 4 bootstrap + per-item export)
+    arm_bundles = list(judge_payload.get("arm_bundles") or [])
+    judged_by_arm_item: dict[tuple[str, str], dict[str, Any]] = {
+        (str(r["arm_id"]), str(r["item_id"])): r for r in batch_res["results"]
+    }
+
+    finalized_arms: dict[str, dict[str, Any]] = {}
+    sub_scores_by_arm: dict[str, dict[str, list[float]]] = {}
+
+    for ab in arm_bundles:
+        aid = str(ab["arm_id"])
+        score_by_id: dict[str, tuple[str, float]] = {}
+        for nr in ab["nonexec_item_results"]:
+            score_by_id[str(nr["item_id"])] = (
+                str(nr["sub_benchmark"]),
+                float(nr["score"]),
+            )
+        for cj in ab["coding_judge_jobs"]:
+            iid = str(cj["item_id"])
+            jr = judged_by_arm_item[(aid, iid)]
+            score_by_id[iid] = (str(cj["sub_benchmark"]), float(jr["score"]))
+
+        ordered_ids = [str(x) for x in ab["ordered_item_ids"]]
+        per_item_scores: list[float] = []
+        per_sub: dict[str, list[float]] = {}
+        for iid in ordered_ids:
+            sb_name, sc_val = score_by_id[iid]
+            per_item_scores.append(sc_val)
+            per_sub.setdefault(sb_name, []).append(sc_val)
+        sub_scores_by_arm[aid] = per_sub
+        boot_doc = compute_hierarchical_aa_mirror_bootstrap(
+            per_sub,
+            n_bootstrap=1000,
+        )
+        finalized_arms[aid] = {
+            "aa_mirror_composite_95ci": boot_doc["aa_mirror_composite_95ci"],
+            "aa_mirror_composite_index": boot_doc["aa_mirror_composite_index"],
+            "arm_id": aid,
+            "bootstrap_95ci": boot_doc["aa_mirror_composite_95ci"],
+            "efficiency_metrology": ab["efficiency_metrology"],
+            "eval_item_manifest_sha256": ab["eval_item_manifest_sha256"],
+            "item_ids": ordered_ids,
+            "n_items_per_sub_benchmark": 64,
+            "n_total_items": len(ordered_ids),
+            "per_item_results": [
+                [iid, sc]
+                for iid, sc in zip(ordered_ids, per_item_scores, strict=True)
+            ],
+            "per_item_scores": per_item_scores,
+            "pillar_95ci": boot_doc["pillar_95ci"],
+            "pillar_scores": boot_doc["pillar_scores"],
+            "pre_eval_freeze_sha256": ab["pre_eval_freeze_sha256"],
+            "sub_benchmark_scores": boot_doc["subbenchmark_scores"],
+        }
+
+    # Add paired hierarchical deltas against specified reference arms (e.g., Origin z=0)
+    for aid, ref_aid in dict(judge_payload.get("paired_reference_by_arm") or {}).items():
+        if aid in sub_scores_by_arm and ref_aid in sub_scores_by_arm:
+            p_boot = compute_hierarchical_aa_mirror_bootstrap(
+                sub_scores_by_arm[aid],
+                reference_subbenchmark_scores=sub_scores_by_arm[ref_aid],
+                n_bootstrap=1000,
+            )
+            finalized_arms[aid]["paired_delta_vs_origin"] = p_boot[
+                "paired_delta_vs_reference"
+            ]
+
+    assembled_stage1: dict[str, Any] | None = None
+    asm_spec = judge_payload.get("assemble_stage1_report_bundle")
+    if isinstance(asm_spec, dict):
+        import torch
+
+        all_arms = {
+            **dict(asm_spec.get("shard4_finalized_arms") or {}),
+            **finalized_arms,
+        }
+        anchor_repo_to_arm = dict(asm_spec["anchor_repo_to_arm_id"])
+        atlas_by_node = {
+            str(r["node_id"]): dict(r) for r in asm_spec["shard0_atlas_records"]
+        }
+        lofo_records: list[dict[str, Any]] = []
+        for a_repo, arm_key in sorted(anchor_repo_to_arm.items()):
+            if a_repo not in atlas_by_node or arm_key not in all_arms:
+                continue
+            ev_a = all_arms[arm_key]
+            ar = atlas_by_node[a_repo]
+            ar["aa_mirror_measured"] = ev_a["pillar_scores"]
+            ar["efficiency_metrology"] = ev_a["efficiency_metrology"]
+            lofo_records.append(
+                {
+                    "dsprobe_features": ar["dsprobe_features"],
+                    "family": ar["family"],
+                    "node_id": ar["node_id"],
+                    "pillar_scores": ev_a["pillar_scores"],
+                    "probex_features": ar["probex_features"],
+                    "repo_id": ar["repo_id"],
+                    "sha": ar["sha"],
+                    "unique_params": ar["unique_params"],
+                    "z": ar["z"],
+                }
+            )
+        lofo_res = evaluate_held_out_family_linear_geometry(
+            lofo_records,
+            ridge=float(asm_spec.get("lofo_ridge", 1e-2)),
+            n_bootstrap=1000,
+        )
+        w_proj = torch.tensor(
+            lofo_res["full_atlas_projection_weights"], dtype=torch.float64
+        )
+        b_proj = torch.tensor(
+            lofo_res["full_atlas_projection_bias"], dtype=torch.float64
+        )
+        t_names = lofo_res["target_names"]
+        vis_anchor_res = dict(asm_spec.get("vision_anchor_results") or {})
+        final_nodes: list[dict[str, Any]] = []
+        for n_rec in atlas_by_node.values():
+            zv = torch.tensor(n_rec["z"], dtype=torch.float64)
+            pred_v = (zv @ w_proj.T + b_proj).tolist()
+            n_rec["aa_mirror_z_predicted"] = {
+                t_names[i]: round(float(pred_v[i]), 6) for i in range(len(t_names))
+            }
+            if n_rec["repo_id"] in vis_anchor_res:
+                n_rec["vision_scores"] = vis_anchor_res[n_rec["repo_id"]]
+            final_nodes.append(n_rec)
+        final_nodes.extend(list(asm_spec.get("stage2_metadata_nodes") or []))
+
+        same_size_geoms = dict(asm_spec.get("same_size_post_training_geometries") or {})
+        cross_scale_contrasts = list(
+            asm_spec.get("cross_scale_size_and_training_contrasts") or []
+        )
+        primary_cap_geom = same_size_geoms.get(
+            "Qwen/Qwen2.5-1.5B",
+            next(iter(same_size_geoms.values()), None),
+        )
+        atlas_doc = export_muat_behavioral_atlas_json(
+            final_nodes,
+            capability_geometry={
+                "cross_scale_size_and_training_contrasts": cross_scale_contrasts,
+                "primary_qwen2p5_1p5b_tree": primary_cap_geom,
+                "same_size_post_training_geometries": same_size_geoms,
+            },
+            continuous_spectrum_and_qr_diagnostics=asm_spec[
+                "continuous_spectrum_and_qr_diagnostics"
+            ],
+            held_out_family_validation=lofo_res,
+        )
+
+        def _row_rega(backbone: str, label: str, arm_key: str) -> dict[str, Any]:
+            ev_d = all_arms[arm_key]
+            ps = ev_d["pillar_scores"]
+            return {
+                "aa_mirror_composite": ev_d["aa_mirror_composite_index"],
+                "arm_id": arm_key,
+                "backbone_origin": backbone,
+                "ci_95_high": ev_d["aa_mirror_composite_95ci"][1],
+                "ci_95_low": ev_d["aa_mirror_composite_95ci"][0],
+                "coding": ps["coding"],
+                "general_knowledge": ps["general_knowledge"],
+                "knowledge_work_if": ps["knowledge_work_if"],
+                "method_label": label,
+                "science_math": ps["science_math"],
+            }
+
+        def _row_regb(
+            target_bb: str, label: str, merge_app: str, arm_key: str
+        ) -> dict[str, Any]:
+            ev_d = all_arms[arm_key]
+            ps = ev_d["pillar_scores"]
+            return {
+                "aa_mirror_composite": ev_d["aa_mirror_composite_index"],
+                "arm_id": arm_key,
+                "coding": ps["coding"],
+                "general_knowledge": ps["general_knowledge"],
+                "knowledge_work_if": ps["knowledge_work_if"],
+                "merge_applicability": merge_app,
+                "method_label": label,
+                "science_math": ps["science_math"],
+                "target_backbone": target_bb,
+            }
+
+        regime_a_rows = [
+            _row_rega(r["backbone_origin"], r["method_label"], r["arm_id"])
+            for r in asm_spec["regime_a_row_specs"]
+        ]
+        regime_b_rows = [
+            _row_regb(
+                r["target_backbone"],
+                r["method_label"],
+                r["merge_applicability"],
+                r["arm_id"],
+            )
+            for r in asm_spec["regime_b_row_specs"]
+        ]
+
+        method_display = [
+            ("muat_atlas_z", "MUAT-Atlas z (10-D Behavioral)"),
+            ("probex_weight", "ProbeX Spectral SVD (16-D)"),
+            ("dsprobe_weight", "DSProbe Neuron Moments (16-D)"),
+            ("probex_dsprobe_combined", "ProbeX + DSProbe Combined (32-D)"),
+            ("log10_params_scale_only", "log10(N_params) Scale-Only"),
+            ("chance_train_fold_mean", "Chance (Training-Fold Mean)"),
+            ("chance_permutation", "Chance (Training-Fold Permutation)"),
+        ]
+        lofo_m = lofo_res["held_out_family_metrics_by_method"]
+        lofo_rows = [
+            {
+                "composite_mae": round(
+                    float(lofo_m[mk]["aa_mirror_composite"]["mae"]), 6
+                ),
+                "composite_r2": round(
+                    float(lofo_m[mk]["aa_mirror_composite"]["r2"]), 6
+                ),
+                "composite_r2_ci_high": float(
+                    lofo_m[mk]["aa_mirror_composite"]["bootstrap_95ci"]["r2_95ci"][1]
+                ),
+                "composite_r2_ci_low": float(
+                    lofo_m[mk]["aa_mirror_composite"]["bootstrap_95ci"]["r2_95ci"][0]
+                ),
+                "composite_spearman_rho": round(
+                    float(lofo_m[mk]["aa_mirror_composite"]["spearman_rho"]), 6
+                ),
+                "method_key": mk,
+                "method_label": ml,
+            }
+            for mk, ml in method_display
+        ]
+
+        cont_d = asm_spec["continuous_spectrum_and_qr_diagnostics"]
+        qr_rows = [
+            {
+                "budget_probes": int(b_doc["budget_probes"]),
+                "qr_cond_kappa2": float(b_doc["qr_pivoted"]["condition_number_kappa2"]),
+                "qr_d_optimality_logdet": float(
+                    b_doc["qr_pivoted"]["d_optimality_logdet_g"]
+                ),
+                "qr_real_model_transfer_r2": float(
+                    b_doc["qr_pivoted"]["measured_real_model_subpacket_transfer_r2"]
+                ),
+                "qr_synthetic_simplex_r2": float(
+                    b_doc["qr_pivoted"]["synthetic_simplex_inverse_problem_r2"]
+                ),
+                "random_cond_kappa2": float(
+                    b_doc["uniform_random_mean"]["condition_number_kappa2"]
+                ),
+                "random_d_optimality_logdet": float(
+                    b_doc["uniform_random_mean"]["d_optimality_logdet_g"]
+                ),
+                "random_real_model_transfer_r2": float(
+                    b_doc["uniform_random_mean"][
+                        "measured_real_model_subpacket_transfer_r2"
+                    ]
+                ),
+                "random_synthetic_simplex_r2": float(
+                    b_doc["uniform_random_mean"][
+                        "synthetic_simplex_inverse_problem_r2"
+                    ]
+                ),
+            }
+            for _k, b_doc in sorted(
+                cont_d["budget_comparisons_qr_vs_random"].items(),
+                key=lambda kv: int(kv[0]),
+            )
+        ]
+
+        results_partial = {
+            "arm_per_item_evaluations": all_arms,
+            "atlas_reconciliation": asm_spec.get("atlas_reconciliation"),
+            "cross_scale_size_and_training_contrasts": cross_scale_contrasts,
+            "four_role_firewall_audit": asm_spec["firewall_audit"],
+            "llm_eval_sample_spec": STAGE1B_LLM_EVAL_SAMPLE_SPEC,
+            "lofo_validation": lofo_res,
+            "lofo_validation_table_rows": lofo_rows,
+            "principal_angle_table_rows": list(
+                asm_spec.get("same_size_post_training_angle_rows") or []
+            ),
+            "qr_leverage_table_rows": qr_rows,
+            "regime_a_llm_table_rows": regime_a_rows,
+            "regime_b_llm_table_rows": regime_b_rows,
+            "same_size_post_training_geometries": same_size_geoms,
+            "schema_version": "muat_flagship1_stage1_results_v1_3",
+            "vision_eval_sample_spec": STAGE1B_VISION_EVAL_SAMPLE_SPEC,
+            "vision_eval_table_rows": asm_spec["vision_eval_rows"],
+        }
+        rep_ver = render_and_verify_flagship1_stage1_report(results_partial, atlas_doc)
+        assembled_stage1 = {
+            "atlas_doc": atlas_doc,
+            "report_markdown_text": rep_ver["markdown_text"],
+            "report_sha256": rep_ver["report_sha256"],
+            "report_total_cells_verified": rep_ver["total_cells_verified"],
+            "results_partial": results_partial,
+        }
+
+    return {
+        "assembled_stage1": assembled_stage1,
+        "boundary_audit": batch_res["boundary_audit"],
+        "elapsed_sec": round(time.perf_counter() - t0, 4),
+        "finalized_arms": finalized_arms,
+        "jobs_graded": batch_res["jobs_graded"],
+        "noop_self_check_passed_zero": batch_res["noop_self_check_passed_zero"],
+        "results": batch_res["results"],
+    }
 
 
 @app.function(
     gpu="L4",
     cpu=4.0,
-    memory=24576,
+    memory=FLAGSHIP1_PHASE1B_GPU_WORKER_MEMORY_MB,
     timeout=FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
     secrets=[modal.Secret.from_name("zeno-hf-token")],
     volumes={"/vol/flagship1": flagship1_stage1b_volume},
 )
-def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -> dict[str, Any]:
-    """Astra-gated Stage-1B L4 GPU worker executing the 3-Wave 6-Shard causal DAG."""
+def run_flagship1_phase1b_stage1_gpu_worker_remote(
+    shard_spec: dict[str, Any],
+) -> dict[str, Any]:
+    """Astra-gated Stage-1B L4 GPU worker executing the 3-Wave 6-Shard causal DAG (`v1.3`).
+
+    Enforces:
+      - Zero execution of model-generated Python on GPU (Item 5: AST-enforced),
+      - Active `EvalSplitAccessGuard(forbid_eval_access=True)` throughout Shards 0, 1, 2, & 3
+        so ZERO held-out `D_eval` benchmarks or `"test"` splits are opened before Wave-2
+        `pre_eval_freeze_manifest.json` is sealed (Item 2),
+      - Mandatory repo pre-validation against `STAGE1B_TRAINING_AND_REGIME_B_REPOS`,
+        `199`-node scheduled-vs-sensed reconciliation, & non-zero bound PEFT LoRA audit (Item 1),
+      - Deterministic native-head/backbone BERT loading & exact `attention_mask` threading (Item 3),
+      - Distinct 16-D `ProbeX` vs 16-D `DSProbe`, synthetic + real-model QR $R^2$, same-size vs
+        cross-scale post-training tables, & width/objective-matched `Ablation 3` + 3-modality KL (Item 6),
+      - Native `BF16` subject loading & 1-at-a-time streaming precision variants (`<= 6.69 GiB` at `1.78B`, Item 7).
+    """
     import gc
     import sys
 
@@ -3073,43 +4589,51 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -
         quantize_full_module_with_audit,
     )
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
-        ATLAS_CANONICAL_FILENAME,
         BEHAVIORAL_Z_DIM,
-        REGIME_A_WITHIN_BACKBONE_LABEL,
-        REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
         BalancedSVDMSEHyperDecoder,
+        EvalSplitAccessGuard,
         HyperTangentUnifiedDecoder,
+        PinnedHeadSequenceClassifierWrapper,
+        PinnedHeadVisionClassifierWrapper,
         RawFactorMSEHyperDecoder,
         SingleModalityHyperDecoderBank,
+        _forward_logits_to_probs,
         analyze_continuous_spectrum_and_qr_probe_leverage,
-        analyze_post_training_capability_geometry,
+        apply_and_audit_peft_lora_on_subject,
         build_disjoint_keyed_text_probe_suite,
         build_disjoint_keyed_vision_probe_suite,
         build_subject_zero_shot_behavioral_jacobian_frames,
         build_trained_backbone_skill_tangent_frames,
         count_subject_unique_storage_params,
-        deploy_subject_precision_variants,
         discover_adapted_subject_modules,
         encode_hf_subject_keyed_behavioral_packet,
         evaluate_cross_arch_merge_applicability,
-        evaluate_held_out_family_linear_geometry,
         evaluate_vision_three_domains,
-        export_muat_behavioral_atlas_json,
         export_standalone_merged_hf_pretrained,
+        extract_dsprobe_neuron_moment_features,
         extract_full_weight_specialist_balanced_targets,
-        extract_probex_dsprobe_weight_summary,
+        extract_probex_spectral_features,
+        fit_firewalled_vision_readout_head,
+        iter_subject_precision_variants_streaming,
         load_subject_int8_quantized,
         materialize_merged_full_weight_subject,
         merge_dare_ties,
         merge_naive_lora_factors,
         merge_task_arithmetic,
         merge_ties,
+        partition_and_analyze_capability_shift_geometries,
+        predict_with_frozen_vision_readout_head,
+        reconcile_scheduled_vs_sensed_atlas_nodes,
         select_generalist_z_on_d_kl_val,
         train_unified_hyper_tangent_and_ablations,
+        try_load_verified_eval_arm_receipt,
+        validate_all_stage1b_referenced_repos_against_manifest,
         validate_peft_lora_adapter_eligibility,
+        verify_pre_eval_freeze_manifest,
+        write_idempotent_eval_arm_receipt,
+        write_pre_eval_freeze_manifest,
     )
     from model_zoo.muat_lib.m2_tokenization_gauge import canonical_balanced_lora_factors
-    from model_zoo.muat_lib.m5_compilation_engine import solve_dual_gram_ridge_head
 
     t0 = time.perf_counter()
     shard_id = int(shard_spec["shard_id"])
@@ -3126,1205 +4650,1493 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -
         d.mkdir(parents=True, exist_ok=True)
 
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
-    census_doc = json.loads((m6_dir / "flagship1_phase1a_census.json").read_text(encoding="utf-8"))
-    census_sha = hashlib.sha256((m6_dir / "flagship1_phase1a_census.json").read_bytes()).hexdigest()
-    manifest_doc = build_flagship1_phase1a_manifest_v1_2(census_doc, census_sha)
+    census_bytes = (m6_dir / "flagship1_phase1a_census.json").read_bytes()
+    census_sha = hashlib.sha256(census_bytes).hexdigest()
+    census_doc = json.loads(census_bytes.decode("utf-8"))
+    manifest_doc = build_flagship1_phase1a_manifest_v1_3(census_doc, census_sha)
+
+    # Item 1.1: Pre-validate every referenced repo ID before executing any shard work
+    validate_all_stage1b_referenced_repos_against_manifest(
+        manifest_doc,
+        vision_anchor_repos=TIER2_VISION_ANCHOR_REPOS,
+        llm_anchor_repos=TIER2_STRATIFIED_LLM_ANCHOR_REPOS,
+        training_and_regime_b_repos=STAGE1B_TRAINING_AND_REGIME_B_REPOS,
+    )
+    s1_by_repo = {
+        str(m["repo_id"]): dict(m) for m in manifest_doc["stage1_active_models"]
+    }
 
     if shard_id in (3, 4, 5):
         flagship1_stage1b_volume.reload()
 
-    # ------------------------------------------------------------------
-    # WAVE 1 · SHARD 0: Sense all 199 Stage-1 nodes + continuous spectrum / QR + angles
-    # ------------------------------------------------------------------
-    if shard_id == 0:
-        text_probes = build_disjoint_keyed_text_probe_suite()
-        vis_probes = build_disjoint_keyed_vision_probe_suite(image_size=64)
+    def _preprocess_vision_batch_224(imgs: torch.Tensor, dev: str = "cuda") -> torch.Tensor:
+        x = imgs.to(device=dev, dtype=torch.float32)
+        if (int(x.shape[-2]), int(x.shape[-1])) != (224, 224):
+            x = torch.nn.functional.interpolate(
+                x, size=(224, 224), mode="bilinear", align_corners=False
+            )
+        mean_im = torch.tensor([0.485, 0.456, 0.406], device=dev, dtype=torch.float32).view(
+            1, 3, 1, 1
+        )
+        std_im = torch.tensor([0.229, 0.224, 0.225], device=dev, dtype=torch.float32).view(
+            1, 3, 1, 1
+        )
+        return (x - mean_im) / std_im
 
-        s1_models = list(manifest_doc["stage1_active_models"])
-        s1_prec = list(manifest_doc["stage1_precision_trajectory_nodes"])
-        s1_loras = list(manifest_doc["stage1_verified_peft_lora_nodes"])
-        prec_by_base: dict[str, list[dict[str, Any]]] = {}
-        for pn in s1_prec:
-            prec_by_base.setdefault(str(pn["base_repo_id"]), []).append(pn)
-        loras_by_base: dict[str, list[dict[str, Any]]] = {}
-        for ln in s1_loras:
-            loras_by_base.setdefault(str(ln["base_repo_id"]), []).append(ln)
+    # ==================================================================
+    # WAVES 1 & 2 (SHARDS 0, 1, 2, 3): STRICT `EvalSplitAccessGuard`
+    # ZERO `D_eval` / `"test"` split access permitted before Wave-2 freeze!
+    # ==================================================================
+    if shard_id in (0, 1, 2, 3):
+        with EvalSplitAccessGuard(forbid_eval_access=True):
+            # ----------------------------------------------------------
+            # WAVE 1 · SHARD 0: Sense & reconcile 199 Stage-1 nodes + QR + same-size/cross-scale geometry
+            # ----------------------------------------------------------
+            if shard_id == 0:
+                text_probes = build_disjoint_keyed_text_probe_suite()
+                vis_probes = build_disjoint_keyed_vision_probe_suite(image_size=64)
+                mini_text_probes_8 = text_probes[:8]
+                mini_vis_probes_8 = vis_probes[:8]
 
-        atlas_records: list[dict[str, Any]] = []
-        provenance_quirks: list[dict[str, Any]] = []
-        resp_by_repo: dict[str, torch.Tensor] = {}
-        z_by_repo: dict[str, torch.Tensor] = {}
+                s1_models = list(manifest_doc["stage1_active_models"])
+                s1_prec = list(manifest_doc["stage1_precision_trajectory_nodes"])
+                s1_loras = list(manifest_doc["stage1_verified_peft_lora_nodes"])
+                prec_by_base: dict[str, list[dict[str, Any]]] = {}
+                for pn in s1_prec:
+                    prec_by_base.setdefault(str(pn["base_repo_id"]), []).append(pn)
+                loras_by_base: dict[str, list[dict[str, Any]]] = {}
+                for ln in s1_loras:
+                    loras_by_base.setdefault(str(ln["base_repo_id"]), []).append(ln)
 
-        for m_entry in s1_models:
-            rid = str(m_entry["repo_id"])
-            sha = str(m_entry["sha"])
-            mod_s = str(m_entry["modality"])
-            fam_s = str(m_entry["family_group"])
-            try:
-                subj, tok = _load_hf_stage1_subject_and_tokenizer(
-                    rid, sha, mod_s, hf_token, family_group=fam_s, device="cuda"
-                )
-                pkt = encode_hf_subject_keyed_behavioral_packet(
-                    subj,
-                    modality=mod_s,
-                    tokenizer=tok,
-                    text_probes=text_probes,
-                    vision_probes=vis_probes,
-                    batch_size=32,
-                    device="cuda",
-                )
-                px_16 = extract_probex_dsprobe_weight_summary(subj)
-                u_p = count_subject_unique_storage_params(subj)
-                resp_by_repo[rid] = pkt["probe_response_256"].cpu()
-                z_by_repo[rid] = pkt["z_universal"].cpu()
-                atlas_records.append(
-                    {
-                        "dsprobe_features": px_16.tolist(),
-                        "family": fam_s,
-                        "is_full_weight_subject": True,
-                        "modality": mod_s,
-                        "node_id": rid,
-                        "precision": "BF16",
-                        "probe_response_256": pkt["probe_response_256"].tolist(),
-                        "probex_features": px_16.tolist(),
-                        "repo_id": rid,
-                        "sha": sha,
-                        "specialty": str(m_entry["role_tag"]),
-                        "stage2_evidence_gated_only": False,
-                        "stage_tier": "stage1_active",
-                        "unique_params": u_p,
-                        "z": pkt["z_universal"].tolist(),
-                    }
-                )
+                atlas_records: list[dict[str, Any]] = []
+                explicit_dispositions: list[dict[str, Any]] = []
+                resp_by_repo: dict[str, torch.Tensor] = {}
+                z_by_repo: dict[str, torch.Tensor] = {}
 
-                # Precision trajectories attached to this base
-                for p_node in prec_by_base.get(rid, []):
-                    sch = str(p_node["precision_scheme"])
-                    q_mod, _ = quantize_full_module_with_audit(
-                        subj.cpu(),
-                        sch,
-                        forward_dtype="FP32_dequant",
-                        hard_unique_param_ceiling=STAGE1_UNIQUE_PARAM_CEILING,
-                    )
-                    q_mod = q_mod.to("cuda")
-                    q_pkt = encode_hf_subject_keyed_behavioral_packet(
-                        q_mod,
-                        modality=mod_s,
-                        tokenizer=tok,
-                        text_probes=text_probes,
-                        vision_probes=vis_probes,
-                        base_response_256=pkt["probe_response_256"],
-                        batch_size=32,
-                        device="cuda",
-                    )
-                    q_px = extract_probex_dsprobe_weight_summary(q_mod, reference_model=subj.to("cuda"))
-                    atlas_records.append(
-                        {
-                            "dsprobe_features": q_px.tolist(),
-                            "family": fam_s,
-                            "is_full_weight_subject": True,
-                            "modality": mod_s,
-                            "node_id": str(p_node["node_id"]),
-                            "precision": sch,
-                            "probe_response_256": q_pkt["probe_response_256"].tolist(),
-                            "probex_features": q_px.tolist(),
-                            "repo_id": rid,
-                            "sha": sha,
-                            "specialty": f"quant_trajectory:{sch}",
-                            "stage2_evidence_gated_only": False,
-                            "stage_tier": "stage1_active",
-                            "unique_params": u_p,
-                            "z": q_pkt["z_universal"].tolist(),
-                        }
-                    )
-                    del q_mod
-                    torch.cuda.empty_cache()
-
-                # Stage-1 PEFT LoRAs attached to this base (reversible in-place merge)
-                for l_node in loras_by_base.get(rid, []):
-                    aid = str(l_node["adapter_repo_id"])
-                    asha = str(l_node["sha"])
+                for m_entry in s1_models:
+                    rid = str(m_entry["repo_id"])
+                    sha = str(m_entry["sha"])
+                    mod_s = str(m_entry["modality"])
+                    fam_s = str(m_entry["family_group"])
                     try:
-                        ac_f = hf_hub_download(
-                            repo_id=aid, filename="adapter_config.json", revision=asha, token=hf_token
+                        subj, tok = _load_hf_stage1_subject_and_tokenizer(
+                            rid,
+                            sha,
+                            mod_s,
+                            hf_token,
+                            family_group=fam_s,
+                            device="cuda",
                         )
-                        st_f = hf_hub_download(
-                            repo_id=aid, filename="adapter_model.safetensors", revision=asha, token=hf_token
+                        pkt = encode_hf_subject_keyed_behavioral_packet(
+                            subj,
+                            modality=mod_s,
+                            tokenizer=tok,
+                            text_probes=text_probes,
+                            vision_probes=vis_probes,
+                            batch_size=32,
+                            device="cuda",
                         )
-                        ac_doc = json.loads(Path(ac_f).read_text(encoding="utf-8"))
-                        l_tensors = load_safetensors_file(st_f)
-                        ok_l, reason_l = validate_peft_lora_adapter_eligibility(
-                            adapter_repo_id=aid,
-                            adapter_config=ac_doc,
-                            safetensors_header=l_tensors,
-                            base_modality=mod_s,
+                        px_16 = extract_probex_spectral_features(subj)
+                        ds_16 = extract_dsprobe_neuron_moment_features(subj)
+                        u_p = count_subject_unique_storage_params(subj)
+                        resp_by_repo[rid] = pkt["probe_response_256"].cpu()
+                        z_by_repo[rid] = pkt["z_universal"].cpu()
+                        atlas_records.append(
+                            {
+                                "dsprobe_features": ds_16.tolist(),
+                                "family": fam_s,
+                                "is_full_weight_subject": True,
+                                "modality": mod_s,
+                                "node_id": rid,
+                                "precision": "BF16",
+                                "probe_response_256": pkt["probe_response_256"].tolist(),
+                                "probex_features": px_16.tolist(),
+                                "repo_id": rid,
+                                "sha": sha,
+                                "specialty": str(m_entry["role_tag"]),
+                                "stage2_evidence_gated_only": False,
+                                "stage_tier": "stage1_active",
+                                "unique_params": u_p,
+                                "z": pkt["z_universal"].tolist(),
+                            }
                         )
-                        if not ok_l:
-                            raise RuntimeError(reason_l)
-                        r_l = int(ac_doc["r"])
-                        alpha_l = float(ac_doc.get("lora_alpha") or r_l)
-                        scale_l = alpha_l / float(max(r_l, 1))
 
-                        mod_map = dict(subj.named_modules())
-                        saved_orig: dict[str, torch.Tensor] = {}
-                        try:
-                            a_keys = [k for k in l_tensors if ".lora_A." in k]
-                            for ak in a_keys:
-                                bk = ak.replace(".lora_A.", ".lora_B.")
-                                if bk not in l_tensors:
-                                    continue
-                                stem = ak.split(".lora_A.")[0]
-                                for pref in ("base_model.model.", "base_model."):
-                                    stem = stem.removeprefix(pref)
-                                target_sub = mod_map.get(stem)
-                                if target_sub is None:
-                                    matches = [m_k for m_k in mod_map if m_k.endswith(stem)]
-                                    if matches:
-                                        target_sub = mod_map[matches[0]]
-                                        stem = matches[0]
-                                if target_sub is not None and hasattr(target_sub, "weight"):
-                                    w_t = target_sub.weight
-                                    la = l_tensors[ak].to(device=w_t.device, dtype=torch.float32)
-                                    lb = l_tensors[bk].to(device=w_t.device, dtype=torch.float32)
-                                    dw = (scale_l * (lb.reshape(lb.shape[0], -1) @ la.reshape(la.shape[0], -1))).reshape(w_t.shape)
-                                    if tuple(dw.shape) == tuple(w_t.shape):
-                                        saved_orig[stem] = w_t.detach().clone()
-                                        with torch.no_grad():
-                                            w_t.add_(dw.to(w_t.dtype))
-                            l_pkt = encode_hf_subject_keyed_behavioral_packet(
-                                subj,
-                                modality=mod_s,
-                                tokenizer=tok,
-                                text_probes=text_probes,
-                                vision_probes=vis_probes,
-                                base_response_256=pkt["probe_response_256"],
-                                batch_size=32,
-                                device="cuda",
-                            )
-                            l_px = extract_probex_dsprobe_weight_summary(subj)
-                            atlas_records.append(
+                        # Precision trajectories attached to this base
+                        for p_node in prec_by_base.get(rid, []):
+                            p_nid = str(p_node["node_id"])
+                            sch = str(p_node["precision_scheme"])
+                            try:
+                                q_mod, _ = quantize_full_module_with_audit(
+                                    subj.cpu(),
+                                    sch,
+                                    forward_dtype="FP32_dequant",
+                                    hard_unique_param_ceiling=STAGE1_UNIQUE_PARAM_CEILING,
+                                )
+                                subj = subj.to("cuda")
+                                if mod_s == "causal_llm":
+                                    q_mod = q_mod.to(dtype=torch.bfloat16, device="cuda")
+                                else:
+                                    q_mod = q_mod.to("cuda")
+                                q_pkt = encode_hf_subject_keyed_behavioral_packet(
+                                    q_mod,
+                                    modality=mod_s,
+                                    tokenizer=tok,
+                                    text_probes=text_probes,
+                                    vision_probes=vis_probes,
+                                    base_response_256=pkt["probe_response_256"],
+                                    batch_size=32,
+                                    device="cuda",
+                                )
+                                q_px = extract_probex_spectral_features(
+                                    q_mod, reference_model=subj
+                                )
+                                q_ds = extract_dsprobe_neuron_moment_features(
+                                    q_mod, reference_model=subj
+                                )
+                                atlas_records.append(
+                                    {
+                                        "dsprobe_features": q_ds.tolist(),
+                                        "family": fam_s,
+                                        "is_full_weight_subject": True,
+                                        "modality": mod_s,
+                                        "node_id": p_nid,
+                                        "precision": sch,
+                                        "probe_response_256": q_pkt[
+                                            "probe_response_256"
+                                        ].tolist(),
+                                        "probex_features": q_px.tolist(),
+                                        "repo_id": rid,
+                                        "sha": sha,
+                                        "specialty": f"quant_trajectory:{sch}",
+                                        "stage2_evidence_gated_only": False,
+                                        "stage_tier": "stage1_active",
+                                        "unique_params": u_p,
+                                        "z": q_pkt["z_universal"].tolist(),
+                                    }
+                                )
+                                del q_mod
+                                torch.cuda.empty_cache()
+                            except (OSError, ValueError, KeyError, RuntimeError) as p_exc:
+                                subj = subj.to("cuda")
+                                explicit_dispositions.append(
+                                    {
+                                        "disposition": "EXPLICIT_UNLOADED_DISPOSITION",
+                                        "error_reason": str(p_exc)[:240],
+                                        "node_id": p_nid,
+                                    }
+                                )
+
+                        # Stage-1 PEFT LoRAs attached to this base (Item 1.3 strict binding & delta audit)
+                        base_mini_vec = pkt["probe_response_256"][:8].detach().clone()
+                        for l_node in loras_by_base.get(rid, []):
+                            aid = str(l_node["adapter_repo_id"])
+                            asha = str(l_node["sha"])
+                            l_nid = f"lora:{aid}"
+                            try:
+                                ac_f = hf_hub_download(
+                                    repo_id=aid,
+                                    filename="adapter_config.json",
+                                    revision=asha,
+                                    token=hf_token,
+                                )
+                                st_f = hf_hub_download(
+                                    repo_id=aid,
+                                    filename="adapter_model.safetensors",
+                                    revision=asha,
+                                    token=hf_token,
+                                )
+                                ac_doc = json.loads(Path(ac_f).read_text(encoding="utf-8"))
+                                l_tensors = load_safetensors_file(st_f)
+                                ok_l, reason_l = validate_peft_lora_adapter_eligibility(
+                                    adapter_repo_id=aid,
+                                    adapter_config=ac_doc,
+                                    safetensors_header=l_tensors,
+                                    base_modality=mod_s,
+                                )
+                                if not ok_l:
+                                    raise RuntimeError(reason_l)
+
+                                def _lora_mini_behav_fn(
+                                    _m: Any,
+                                    _mod_s: str = mod_s,
+                                    _tok: Any = tok,
+                                ) -> torch.Tensor:
+                                    return encode_hf_subject_keyed_behavioral_packet(
+                                        _m,
+                                        modality=_mod_s,
+                                        tokenizer=_tok,
+                                        text_probes=mini_text_probes_8,
+                                        vision_probes=mini_vis_probes_8,
+                                        batch_size=8,
+                                        device="cuda",
+                                    )["probe_response_256"]
+
+                                lora_audit, restore_lora = (
+                                    apply_and_audit_peft_lora_on_subject(
+                                        subj,
+                                        l_tensors,
+                                        ac_doc,
+                                        behavioral_eval_fn=_lora_mini_behav_fn,
+                                        base_behavioral_vec=base_mini_vec,
+                                    )
+                                )
+                                try:
+                                    l_pkt = encode_hf_subject_keyed_behavioral_packet(
+                                        subj,
+                                        modality=mod_s,
+                                        tokenizer=tok,
+                                        text_probes=text_probes,
+                                        vision_probes=vis_probes,
+                                        base_response_256=pkt["probe_response_256"],
+                                        batch_size=32,
+                                        device="cuda",
+                                    )
+                                    l_px = extract_probex_spectral_features(subj)
+                                    l_ds = extract_dsprobe_neuron_moment_features(subj)
+                                    atlas_records.append(
+                                        {
+                                            "dsprobe_features": l_ds.tolist(),
+                                            "family": fam_s,
+                                            "is_full_weight_subject": False,
+                                            "lora_binding_audit": lora_audit,
+                                            "modality": mod_s,
+                                            "node_id": l_nid,
+                                            "precision": "BF16_MERGED_LORA",
+                                            "probe_response_256": l_pkt[
+                                                "probe_response_256"
+                                            ].tolist(),
+                                            "probex_features": l_px.tolist(),
+                                            "repo_id": aid,
+                                            "sha": asha,
+                                            "specialty": f"peft_lora_of:{rid}",
+                                            "stage2_evidence_gated_only": False,
+                                            "stage_tier": "stage1_active",
+                                            "unique_params": u_p,
+                                            "z": l_pkt["z_universal"].tolist(),
+                                        }
+                                    )
+                                finally:
+                                    restore_lora()
+                            except (OSError, ValueError, KeyError, RuntimeError) as l_exc:
+                                err_s = str(l_exc)[:240]
+                                disp_code = (
+                                    "REJECTED_ZERO_APPLIED_PAIRS"
+                                    if "REJECTED_ZERO_APPLIED_PAIRS" in err_s
+                                    else (
+                                        "REJECTED_SHAPE_MISMATCH_LORA"
+                                        if "REJECTED_SHAPE_MISMATCH_LORA" in err_s
+                                        else "EXPLICIT_UNLOADED_DISPOSITION"
+                                    )
+                                )
+                                explicit_dispositions.append(
+                                    {
+                                        "disposition": disp_code,
+                                        "error_reason": err_s,
+                                        "node_id": l_nid,
+                                    }
+                                )
+
+                        del subj, tok
+                    except (OSError, ValueError, KeyError, RuntimeError) as m_exc:
+                        err_m = str(m_exc)[:240]
+                        explicit_dispositions.append(
+                            {
+                                "disposition": "EXPLICIT_UNLOADED_DISPOSITION",
+                                "error_reason": err_m,
+                                "node_id": rid,
+                            }
+                        )
+                        for p_node in prec_by_base.get(rid, []):
+                            explicit_dispositions.append(
                                 {
-                                    "dsprobe_features": l_px.tolist(),
-                                    "family": fam_s,
-                                    "is_full_weight_subject": False,
-                                    "modality": mod_s,
-                                    "node_id": f"lora:{aid}",
-                                    "precision": "BF16_MERGED_LORA",
-                                    "probe_response_256": l_pkt["probe_response_256"].tolist(),
-                                    "probex_features": l_px.tolist(),
-                                    "repo_id": aid,
-                                    "sha": asha,
-                                    "specialty": f"peft_lora_of:{rid}",
-                                    "stage2_evidence_gated_only": False,
-                                    "stage_tier": "stage1_active",
-                                    "unique_params": u_p,
-                                    "z": l_pkt["z_universal"].tolist(),
+                                    "disposition": "EXPLICIT_UNLOADED_DISPOSITION",
+                                    "error_reason": f"Base model {rid} unloaded: {err_m[:180]}",
+                                    "node_id": str(p_node["node_id"]),
                                 }
                             )
-                        finally:
-                            with torch.no_grad():
-                                for st_k, orig_w in saved_orig.items():
-                                    mod_map[st_k].weight.copy_(orig_w)
-                    except (OSError, ValueError, KeyError, RuntimeError) as l_exc:
-                        provenance_quirks.append({"node_id": aid, "error": str(l_exc)[:220]})
+                        for l_node in loras_by_base.get(rid, []):
+                            explicit_dispositions.append(
+                                {
+                                    "disposition": "EXPLICIT_UNLOADED_DISPOSITION",
+                                    "error_reason": f"Base model {rid} unloaded: {err_m[:180]}",
+                                    "node_id": f"lora:{l_node['adapter_repo_id']}",
+                                }
+                            )
+                    gc.collect()
+                    torch.cuda.empty_cache()
 
-                del subj, tok
-            except (OSError, ValueError, KeyError, RuntimeError) as m_exc:
-                provenance_quirks.append({"node_id": rid, "error": str(m_exc)[:220]})
-            gc.collect()
-            torch.cuda.empty_cache()
+                # Item 1.2: Fail-closed 199-node scheduled-vs-sensed reconciliation (>= 95% coverage)
+                mandatory_s1_nodes = sorted(
+                    {
+                        *collect_mandatory_stage1b_repo_ids_stdlib(manifest_doc),
+                        *(str(p["node_id"]) for p in s1_prec),
+                    }
+                )
+                atlas_reconciliation = reconcile_scheduled_vs_sensed_atlas_nodes(
+                    manifest_doc,
+                    atlas_records,
+                    explicit_dispositions,
+                    mandatory_node_ids=mandatory_s1_nodes,
+                    min_coverage_fraction=0.95,
+                )
 
-        resp_mat = torch.tensor([r["probe_response_256"] for r in atlas_records], dtype=torch.float64)
-        z_mat = torch.tensor([r["z"] for r in atlas_records], dtype=torch.float64)
-        cont_diag = analyze_continuous_spectrum_and_qr_probe_leverage(
-            resp_mat,
-            z_matrix=z_mat,
-            modalities=[str(r["modality"]) for r in atlas_records],
-            subset_budgets=(16, 32, 64, 128),
-        )
+                resp_mat = torch.tensor(
+                    [r["probe_response_256"] for r in atlas_records], dtype=torch.float64
+                )
+                z_mat = torch.tensor([r["z"] for r in atlas_records], dtype=torch.float64)
+                cont_diag = analyze_continuous_spectrum_and_qr_probe_leverage(
+                    resp_mat,
+                    z_matrix=z_mat,
+                    modalities=[str(r["modality"]) for r in atlas_records],
+                    subset_budgets=(16, 32, 64, 128),
+                )
 
-        # Pairwise principal & signed directional angles across real HF post-training shifts
-        real_shift_trees = [
-            (
-                "Qwen/Qwen2.5-1.5B",
-                {
-                    "Coder-1.5B-Instruct": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
-                    "Instruct-1.5B": "Qwen/Qwen2.5-1.5B-Instruct",
-                    "Math-1.5B-Instruct": "Qwen/Qwen2.5-Math-1.5B-Instruct",
-                    "R1-Distill-1.5B": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
-                },
-            ),
-            (
-                "Qwen/Qwen2.5-1.5B-Instruct",
-                {
-                    "Coder-1.5B-Instruct": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
-                    "Math-1.5B-Instruct": "Qwen/Qwen2.5-Math-1.5B-Instruct",
-                    "R1-Distill-1.5B": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
-                },
-            ),
-            (
-                "Qwen/Qwen2.5-0.5B",
-                {
-                    "Coder-0.5B-Instruct": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
-                    "Instruct-0.5B": "Qwen/Qwen2.5-0.5B-Instruct",
-                },
-            ),
-            (
-                "Qwen/Qwen3-0.6B-Base",
-                {
-                    "Qwen3-0.6B": "Qwen/Qwen3-0.6B",
-                    "Qwen3-1.7B": "Qwen/Qwen3-1.7B",
-                },
-            ),
-        ]
-        capability_geometries: dict[str, Any] = {}
-        for origin_repo, child_map in real_shift_trees:
-            if origin_repo in z_by_repo:
-                avail = {lbl: z_by_repo[cr] for lbl, cr in child_map.items() if cr in z_by_repo}
-                if len(avail) >= 2:
-                    capability_geometries[origin_repo] = analyze_post_training_capability_geometry(
-                        z_by_repo[origin_repo], avail
+                # Item 6.3: Separate same-size post-training geometries from cross-scale contrasts
+                shift_tree_specs: list[dict[str, Any]] = []
+                for idx_t, tree_cfg in enumerate(
+                    STAGE1B_TRAINING_AND_REGIME_B_REPOS["same_size_post_training_trees"]
+                ):
+                    orig_r = str(tree_cfg["origin"])
+                    if orig_r not in z_by_repo:
+                        continue
+                    om = s1_by_repo[orig_r]
+                    sp_entries: list[dict[str, Any]] = []
+                    for sp_lbl, sp_r_raw in sorted(dict(tree_cfg["specialists"]).items()):
+                        sp_r = str(sp_r_raw)
+                        if sp_r not in z_by_repo:
+                            continue
+                        sm = s1_by_repo[sp_r]
+                        sp_entries.append(
+                            {
+                                "arch_family": str(sm["family_group"]),
+                                "hidden_size": sm["hidden_size"],
+                                "intermediate_size": sm["intermediate_size"],
+                                "label": str(sp_lbl),
+                                "num_hidden_layers": sm["num_hidden_layers"],
+                                "repo_id": sp_r,
+                                "unique_params": int(sm["exact_unique_storage_params"]),
+                                "z": z_by_repo[sp_r],
+                            }
+                        )
+                    shift_tree_specs.append(
+                        {
+                            "arch_family": str(om["family_group"]),
+                            "hidden_size": om["hidden_size"],
+                            "intermediate_size": om["intermediate_size"],
+                            "num_hidden_layers": om["num_hidden_layers"],
+                            "origin_label": orig_r,
+                            "parent_repo_id": orig_r,
+                            "parent_unique_params": int(om["exact_unique_storage_params"]),
+                            "parent_z": z_by_repo[orig_r],
+                            "specialists": sp_entries,
+                            "tree_id": f"same_size_{idx_t}_{orig_r.replace('/', '__')}",
+                        }
                     )
 
-        out_pt = stage_dir / "shard0_atlas.pt"
-        torch.save(
-            {
-                "atlas_records": atlas_records,
-                "capability_geometries": capability_geometries,
-                "continuous_spectrum_and_qr_diagnostics": cont_diag,
-                "provenance_quirks": provenance_quirks,
-                "resp_by_repo": resp_by_repo,
-                "z_by_repo": z_by_repo,
-            },
-            out_pt,
-        )
-        flagship1_stage1b_volume.commit()
-        return {
-            "elapsed_sec": round(time.perf_counter() - t0, 3),
-            "nodes_sensed": len(atlas_records),
-            "output_artifact": str(out_pt),
-            "provenance_quirks_count": len(provenance_quirks),
-            "shard_id": shard_id,
-            "shard_role": shard_role,
-        }
+                for idx_c, cs_cfg in enumerate(
+                    STAGE1B_TRAINING_AND_REGIME_B_REPOS["cross_scale_contrasts"]
+                ):
+                    fr_r = str(cs_cfg["from_repo"])
+                    to_r = str(cs_cfg["to_repo"])
+                    if fr_r not in z_by_repo or to_r not in z_by_repo:
+                        continue
+                    fm = s1_by_repo[fr_r]
+                    tm = s1_by_repo[to_r]
+                    shift_tree_specs.append(
+                        {
+                            "arch_family": str(fm["family_group"]),
+                            "hidden_size": fm["hidden_size"],
+                            "intermediate_size": fm["intermediate_size"],
+                            "num_hidden_layers": fm["num_hidden_layers"],
+                            "origin_label": fr_r,
+                            "parent_repo_id": fr_r,
+                            "parent_unique_params": int(fm["exact_unique_storage_params"]),
+                            "parent_z": z_by_repo[fr_r],
+                            "specialists": [
+                                {
+                                    "arch_family": str(tm["family_group"]),
+                                    "hidden_size": tm["hidden_size"],
+                                    "intermediate_size": tm["intermediate_size"],
+                                    "label": str(cs_cfg["label"]),
+                                    "num_hidden_layers": tm["num_hidden_layers"],
+                                    "repo_id": to_r,
+                                    "unique_params": int(tm["exact_unique_storage_params"]),
+                                    "z": z_by_repo[to_r],
+                                }
+                            ],
+                            "tree_id": f"cross_scale_{idx_c}_{cs_cfg['label']}",
+                        }
+                    )
 
-    # ------------------------------------------------------------------
-    # WAVE 1 · SHARD 1: Vision + BERT + Sub-1B M2 targets, frames, D_kl caches, & anchors
-    # ------------------------------------------------------------------
-    if shard_id == 1:
-        splits = _prepare_and_firewall_stage1b_four_role_splits(hf_token, stage_dir)
-        s1_by_repo = {str(m["repo_id"]): m for m in manifest_doc["stage1_active_models"]}
-        text_probes = build_disjoint_keyed_text_probe_suite()
-        vis_probes = build_disjoint_keyed_vision_probe_suite(image_size=64)
-
-        # 1. Vision anchors + domain-adapted trunk targets on firewalled D_kl_vision
-        vision_anchor_results: dict[str, Any] = {}
-        for v_repo in TIER2_VISION_ANCHOR_REPOS:
-            vm_meta = s1_by_repo[v_repo]
-            v_mod, _ = _load_hf_stage1_subject_and_tokenizer(
-                v_repo, str(vm_meta["sha"]), "vision", hf_token, family_group=str(vm_meta["family_group"])
-            )
-            # Fit linear readout per domain STRICTLY on firewalled D_kl_vision train_x/train_y
-            dom_eval_scores: dict[str, float] = {}
-            for dom_k, eval_k in (
-                ("v1_fine", "v1_fine"),
-                ("v2_aerial", "v2_aerial"),
-                ("v3_robust", "v3_robust"),
-            ):
-                trx = splits["d_kl_vision"][dom_k]["train_x"].to("cuda")
-                try_y = splits["d_kl_vision"][dom_k]["train_y"]
-                tex, tey = splits["d_eval_vision"][eval_k]
-                with torch.no_grad():
-                    x_tr_rs = torch.nn.functional.interpolate(trx, size=(224, 224), mode="bilinear", align_corners=False)
-                    x_te_rs = torch.nn.functional.interpolate(tex.to("cuda"), size=(224, 224), mode="bilinear", align_corners=False)
-                    f_tr = v_mod(x_tr_rs)
-                    f_tr_t = (f_tr.logits if hasattr(f_tr, "logits") else f_tr).detach().cpu().to(torch.float64)
-                    f_te = v_mod(x_te_rs)
-                    f_te_t = (f_te.logits if hasattr(f_te, "logits") else f_te).detach().cpu().to(torch.float64)
-                n_c = int(max(int(try_y.max().item()), int(tey.max().item())) + 1)
-                y_oh = torch.nn.functional.one_hot(try_y.clamp(0, n_c - 1), num_classes=n_c).to(torch.float64)
-                head = solve_dual_gram_ridge_head(f_tr_t, y_oh, base_feature_ridge=1.0, bias_ridge=1.0)
-                preds = (f_te_t @ head.delta_weight.T + head.delta_bias.unsqueeze(0)).argmax(dim=-1)
-                dom_eval_scores[dom_k] = round(float((preds == tey).to(torch.float64).mean().item()), 6)
-            vision_anchor_results[v_repo] = dom_eval_scores
-            del v_mod
-            torch.cuda.empty_cache()
-
-        # Vision training shift: vit-base-patch16-224 -> vit-base-beans (trunk shapes identical!)
-        vit_b0, _ = _load_hf_stage1_subject_and_tokenizer(
-            "google/vit-base-patch16-224", s1_by_repo["google/vit-base-patch16-224"]["sha"], "vision", hf_token, device="cpu"
-        )
-        vit_b1, _ = _load_hf_stage1_subject_and_tokenizer(
-            "nateraw/vit-base-beans", s1_by_repo["nateraw/vit-base-beans"]["sha"], "vision", hf_token, device="cpu"
-        )
-        vit_descs = discover_adapted_subject_modules(vit_b0, modality="vision", arch_family="vit_deit")
-        vit_targets = extract_full_weight_specialist_balanced_targets(vit_b1, vit_b0, vit_descs, rank=16)
-        vit_frames = build_trained_backbone_skill_tangent_frames(vit_b0, vit_descs, [vit_targets], basis_k=48, r_each=16)
-        vp0 = encode_hf_subject_keyed_behavioral_packet(vit_b0.to("cuda"), modality="vision", vision_probes=vis_probes, device="cuda")
-        vp1 = encode_hf_subject_keyed_behavioral_packet(
-            vit_b1.to("cuda"), modality="vision", vision_probes=vis_probes, base_response_256=vp0["probe_response_256"], device="cuda"
-        )
-        del vit_b0, vit_b1
-        torch.cuda.empty_cache()
-
-        # 2. BERT training shifts: bert_uncased_L-4_H-128_A-2 -> MNLI & MASSIVE
-        bert0, b_tok = _load_hf_stage1_subject_and_tokenizer(
-            "google/bert_uncased_L-4_H-128_A-2", s1_by_repo["google/bert_uncased_L-4_H-128_A-2"]["sha"], "masked_text_encoder", hf_token, device="cpu"
-        )
-        bert_mnli, _ = _load_hf_stage1_subject_and_tokenizer(
-            "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
-            s1_by_repo["gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli"]["sha"],
-            "masked_text_encoder",
-            hf_token,
-            device="cpu",
-        )
-        bert_descs = discover_adapted_subject_modules(bert0, modality="masked_text_encoder", arch_family="bert_encoder")
-        bert_targets = extract_full_weight_specialist_balanced_targets(bert_mnli, bert0, bert_descs, rank=16)
-        bert_frames = build_trained_backbone_skill_tangent_frames(bert0, bert_descs, [bert_targets], basis_k=48, r_each=16)
-        bp0 = encode_hf_subject_keyed_behavioral_packet(bert0.to("cuda"), modality="masked_text_encoder", tokenizer=b_tok, text_probes=text_probes, device="cuda")
-        bp1 = encode_hf_subject_keyed_behavioral_packet(
-            bert_mnli.to("cuda"), modality="masked_text_encoder", tokenizer=b_tok, text_probes=text_probes, base_response_256=bp0["probe_response_256"], device="cuda"
-        )
-        del bert0, bert_mnli
-        torch.cuda.empty_cache()
-
-        # 3. Sub-1B LLM Regime A (Qwen2.5-0.5B-Instruct -> Coder-0.5B-Instruct) & Regime B (Qwen3-0.6B Jacobian)
-        q05_base, q05_tok = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen2.5-0.5B-Instruct", s1_by_repo["Qwen/Qwen2.5-0.5B-Instruct"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        q05_coder, _ = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen2.5-Coder-0.5B-Instruct", s1_by_repo["Qwen/Qwen2.5-Coder-0.5B-Instruct"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        q05_descs = discover_adapted_subject_modules(q05_base, modality="causal_llm", arch_family="qwen2_causal")
-        q05_coder_targets = extract_full_weight_specialist_balanced_targets(q05_coder, q05_base, q05_descs, rank=16)
-        q05_frames_rega = build_trained_backbone_skill_tangent_frames(q05_base, q05_descs, [q05_coder_targets], basis_k=48, r_each=16)
-
-        q05_cal_enc = q05_tok(
-            splits["d_kl_train_texts"]["coding"][:8], return_tensors="pt", padding=True, truncation=True, max_length=96
-        )
-        q05_val_enc = q05_tok(
-            splits["d_kl_val_texts"]["coding"][:8], return_tensors="pt", padding=True, truncation=True, max_length=96
-        )
-        q05_coder_cu = q05_coder.to("cuda")
-        q05_base_cu = q05_base.to("cuda")
-        qp0 = encode_hf_subject_keyed_behavioral_packet(q05_base_cu, modality="causal_llm", tokenizer=q05_tok, text_probes=text_probes, device="cuda")
-        qp_coder = encode_hf_subject_keyed_behavioral_packet(
-            q05_coder_cu, modality="causal_llm", tokenizer=q05_tok, text_probes=text_probes, base_response_256=qp0["probe_response_256"], device="cuda"
-        )
-        with torch.no_grad():
-            q05_train_teacher = torch.softmax(
-                q05_coder_cu(q05_cal_enc["input_ids"].to("cuda"), attention_mask=q05_cal_enc["attention_mask"].to("cuda")).logits[:, -1, :].to(torch.float32),
-                dim=-1,
-            ).cpu()
-            q05_val_teacher = torch.softmax(
-                q05_coder_cu(q05_val_enc["input_ids"].to("cuda"), attention_mask=q05_val_enc["attention_mask"].to("cuda")).logits[:, -1, :].to(torch.float32),
-                dim=-1,
-            ).cpu()
-        del q05_base, q05_coder, q05_base_cu, q05_coder_cu
-        torch.cuda.empty_cache()
-
-        # Regime B Behavioral-Jacobian frame on Qwen3-0.6B at W_0 ONLY (0 Qwen3 specialists!)
-        q3_06, q3_06_tok = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen3-0.6B", s1_by_repo["Qwen/Qwen3-0.6B"]["sha"], "causal_llm", hf_token, device="cuda"
-        )
-        q3_06_descs = discover_adapted_subject_modules(q3_06, modality="causal_llm", arch_family="qwen3_qknorm_causal")
-        q3_06_ax_fns = []
-        for ax_n in ("coding", "science_math", "general_knowledge", "knowledge_work_if"):
-            enc_ax = q3_06_tok(
-                splits["d_kl_train_texts"][ax_n][:4], return_tensors="pt", padding=True, truncation=True, max_length=64
-            ).to("cuda")
-            q3_06_ax_fns.append(
-                lambda m, _e=enc_ax: m(_e["input_ids"], attention_mask=_e["attention_mask"], labels=_e["input_ids"]).loss
-            )
-        q3_06_frames_regb = build_subject_zero_shot_behavioral_jacobian_frames(
-            q3_06, q3_06_descs, q3_06_ax_fns, basis_k=48, r_per_axis=8
-        )
-        del q3_06
-        torch.cuda.empty_cache()
-
-        # Evaluate Sub-1B Tier-2 LLM Anchor Panel (< 1.0B) on 640-item D_eval_benchmark
-        sub1b_anchors = [
-            r
-            for r in TIER2_STRATIFIED_LLM_ANCHOR_REPOS
-            if int(s1_by_repo.get(r, {}).get("exact_unique_storage_params", 3_000_000_000)) < 900_000_000
-        ]
-        sub1b_anchor_evals: dict[str, Any] = {}
-        for a_repo in sub1b_anchors:
-            am = s1_by_repo[a_repo]
-            mod_a, tok_a = _load_hf_stage1_subject_and_tokenizer(
-                a_repo, str(am["sha"]), "causal_llm", hf_token, family_group=str(am["family_group"]), device="cuda"
-            )
-            sub1b_anchor_evals[a_repo] = _evaluate_llm_on_640_aa_mirror(
-                mod_a, tok_a, splits["d_eval_llm_640"], batch_size=24, device="cuda"
-            )
-            del mod_a, tok_a
-            gc.collect()
-            torch.cuda.empty_cache()
-
-        out_pt = stage_dir / "shard1_sub1b_vis.pt"
-        torch.save(
-            {
-                "bert_bundle": {
-                    "balanced_targets": bert_targets,
-                    "descriptors": bert_descs,
-                    "frames": bert_frames,
-                    "z_centered": bp1["z_centered"].cpu(),
-                },
-                "q05_bundle": {
-                    "cal_input_ids": q05_cal_enc["input_ids"].cpu(),
-                    "coder_targets": q05_coder_targets,
-                    "descriptors": q05_descs,
-                    "frames_regime_a": q05_frames_rega,
-                    "train_teacher_probs": q05_train_teacher,
-                    "val_input_ids": q05_val_enc["input_ids"].cpu(),
-                    "val_teacher_probs": q05_val_teacher,
-                    "z_coder_centered": qp_coder["z_centered"].cpu(),
-                },
-                "q3_06_regime_b_bundle": {
-                    "descriptors": q3_06_descs,
-                    "frames_regime_b": q3_06_frames_regb,
-                },
-                "sub1b_anchor_evals": sub1b_anchor_evals,
-                "vision_anchor_results": vision_anchor_results,
-                "vision_bundle": {
-                    "balanced_targets": vit_targets,
-                    "descriptors": vit_descs,
-                    "frames": vit_frames,
-                    "z_centered": vp1["z_centered"].cpu(),
-                },
-            },
-            out_pt,
-        )
-        flagship1_stage1b_volume.commit()
-        return {
-            "elapsed_sec": round(time.perf_counter() - t0, 3),
-            "output_artifact": str(out_pt),
-            "shard_id": shard_id,
-            "shard_role": shard_role,
-            "sub1b_anchors_evaluated": len(sub1b_anchor_evals),
-            "vision_anchors_evaluated": len(vision_anchor_results),
-        }
-
-    # ------------------------------------------------------------------
-    # WAVE 1 · SHARD 2: 1.5B Quartet/R1-1.5B (196-matrix trunk) + 1B-1.78B Regime B & Anchors
-    # ------------------------------------------------------------------
-    if shard_id == 2:
-        splits = _prepare_and_firewall_stage1b_four_role_splits(hf_token, stage_dir)
-        s1_by_repo = {str(m["repo_id"]): m for m in manifest_doc["stage1_active_models"]}
-        text_probes = build_disjoint_keyed_text_probe_suite()
-
-        q15_origin_id = "Qwen/Qwen2.5-1.5B-Instruct"
-        q15_base, q15_tok = _load_hf_stage1_subject_and_tokenizer(
-            q15_origin_id, s1_by_repo[q15_origin_id]["sha"], "causal_llm", hf_token, device="cuda"
-        )
-        q15_descs = discover_adapted_subject_modules(q15_base, modality="causal_llm", arch_family="qwen2_causal")
-        qp15_origin = encode_hf_subject_keyed_behavioral_packet(
-            q15_base, modality="causal_llm", tokenizer=q15_tok, text_probes=text_probes, device="cuda"
-        )
-        q15_base_cpu = q15_base.cpu()
-        torch.cuda.empty_cache()
-
-        cal_enc_15 = q15_tok(
-            [
-                *splits["d_kl_train_texts"]["coding"][:3],
-                *splits["d_kl_train_texts"]["science_math"][:3],
-                *splits["d_kl_train_texts"]["knowledge_work_if"][:2],
-            ],
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            max_length=96,
-        )
-        val_enc_15 = q15_tok(
-            [
-                *splits["d_kl_val_texts"]["coding"][:3],
-                *splits["d_kl_val_texts"]["science_math"][:3],
-                *splits["d_kl_val_texts"]["knowledge_work_if"][:2],
-            ],
-            return_tensors="pt",
-            padding=True,
-            truncation=True,
-            max_length=96,
-        )
-
-        spec_repos_15 = {
-            "coder_1p5b": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
-            "math_1p5b": "Qwen/Qwen2.5-Math-1.5B-Instruct",
-            "r1_distill_1p5b": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
-        }
-        q15_targets_by_sp: dict[str, Any] = {}
-        q15_z_by_sp: dict[str, torch.Tensor] = {}
-        q15_train_teachers: dict[str, torch.Tensor] = {}
-        q15_val_teachers: list[torch.Tensor] = []
-
-        for sp_key, sp_repo in spec_repos_15.items():
-            sp_mod, _ = _load_hf_stage1_subject_and_tokenizer(
-                sp_repo, s1_by_repo[sp_repo]["sha"], "causal_llm", hf_token, device="cuda"
-            )
-            sp_pkt = encode_hf_subject_keyed_behavioral_packet(
-                sp_mod,
-                modality="causal_llm",
-                tokenizer=q15_tok,
-                text_probes=text_probes,
-                base_response_256=qp15_origin["probe_response_256"],
-                device="cuda",
-            )
-            q15_z_by_sp[sp_key] = sp_pkt["z_centered"].cpu()
-            with torch.no_grad():
-                q15_train_teachers[sp_key] = torch.softmax(
-                    sp_mod(cal_enc_15["input_ids"].to("cuda"), attention_mask=cal_enc_15["attention_mask"].to("cuda")).logits[:, -1, :].to(torch.float32),
-                    dim=-1,
-                ).cpu()
-                q15_val_teachers.append(
-                    torch.softmax(
-                        sp_mod(val_enc_15["input_ids"].to("cuda"), attention_mask=val_enc_15["attention_mask"].to("cuda")).logits[:, -1, :].to(torch.float32),
-                        dim=-1,
-                    ).cpu()
+                part_geom = partition_and_analyze_capability_shift_geometries(
+                    shift_tree_specs
                 )
-            sp_cpu = sp_mod.cpu()
-            del sp_mod
-            torch.cuda.empty_cache()
-            q15_targets_by_sp[sp_key] = extract_full_weight_specialist_balanced_targets(
-                sp_cpu, q15_base_cpu, q15_descs, rank=16
-            )
-            del sp_cpu
-            gc.collect()
 
-        q15_frames_rega = build_trained_backbone_skill_tangent_frames(
-            q15_base_cpu,
-            q15_descs,
-            [q15_targets_by_sp[k] for k in sorted(q15_targets_by_sp)],
-            basis_k=48,
-            r_each=12,
-        )
-        del q15_base_cpu
-        gc.collect()
-
-        # Regime B Behavioral-Jacobian frames on Qwen3-1.7B & Llama-3.2-1B-Instruct (0 target specialists!)
-        regime_b_1b_17b_frames: dict[str, Any] = {}
-        for rb_repo, rb_arch in (
-            ("Qwen/Qwen3-1.7B", "qwen3_qknorm_causal"),
-            ("meta-llama/Llama-3.2-1B-Instruct", "llama_smollm_falcon_olmo_pythia"),
-        ):
-            if rb_repo not in s1_by_repo:
-                continue
-            rb_mod, rb_tok = _load_hf_stage1_subject_and_tokenizer(
-                rb_repo, s1_by_repo[rb_repo]["sha"], "causal_llm", hf_token, device="cuda"
-            )
-            rb_descs = discover_adapted_subject_modules(rb_mod, modality="causal_llm", arch_family=rb_arch)
-            rb_fns = []
-            for ax_n in ("coding", "science_math", "general_knowledge", "knowledge_work_if"):
-                enc_ax = rb_tok(
-                    splits["d_kl_train_texts"][ax_n][:4], return_tensors="pt", padding=True, truncation=True, max_length=64
-                ).to("cuda")
-                rb_fns.append(
-                    lambda m, _e=enc_ax: m(_e["input_ids"], attention_mask=_e["attention_mask"], labels=_e["input_ids"]).loss
-                )
-            rb_frames = build_subject_zero_shot_behavioral_jacobian_frames(
-                rb_mod, rb_descs, rb_fns, basis_k=48, r_per_axis=8
-            )
-            regime_b_1b_17b_frames[rb_repo] = {
-                "arch_family": rb_arch,
-                "descriptors": rb_descs,
-                "frames_regime_b": rb_frames,
-            }
-            del rb_mod, rb_tok
-            gc.collect()
-            torch.cuda.empty_cache()
-
-        # Evaluate 1.0B - 1.78B Tier-2 LLM Anchor Panel on 640-item D_eval_benchmark
-        anchors_1b_plus = [
-            r
-            for r in [*TIER2_STRATIFIED_LLM_ANCHOR_REPOS, "EleutherAI/pythia-1b-deduped"]
-            if r in s1_by_repo
-            and int(s1_by_repo[r]["exact_unique_storage_params"]) >= 900_000_000
-        ]
-        dedup_anchors = list(dict.fromkeys(anchors_1b_plus))
-        anchor_1b_evals: dict[str, Any] = {}
-        for a_repo in dedup_anchors:
-            am = s1_by_repo[a_repo]
-            mod_a, tok_a = _load_hf_stage1_subject_and_tokenizer(
-                a_repo, str(am["sha"]), "causal_llm", hf_token, family_group=str(am["family_group"]), device="cuda"
-            )
-            anchor_1b_evals[a_repo] = _evaluate_llm_on_640_aa_mirror(
-                mod_a, tok_a, splits["d_eval_llm_640"], batch_size=16, device="cuda"
-            )
-            del mod_a, tok_a
-            gc.collect()
-            torch.cuda.empty_cache()
-
-        out_pt = stage_dir / "shard2_1b_1_7b.pt"
-        torch.save(
-            {
-                "anchor_1b_evals": anchor_1b_evals,
-                "q15_bundle": {
-                    "cal_input_ids": cal_enc_15["input_ids"].cpu(),
-                    "descriptors": q15_descs,
-                    "frames_regime_a": q15_frames_rega,
-                    "targets_by_specialist": q15_targets_by_sp,
-                    "train_teachers": q15_train_teachers,
-                    "val_input_ids": val_enc_15["input_ids"].cpu(),
-                    "val_teacher_mean": sum(q15_val_teachers) / float(len(q15_val_teachers)),
-                    "z_by_specialist": q15_z_by_sp,
-                },
-                "regime_b_1b_17b_frames": regime_b_1b_17b_frames,
-            },
-            out_pt,
-        )
-        flagship1_stage1b_volume.commit()
-        return {
-            "anchors_1b_plus_evaluated": len(anchor_1b_evals),
-            "elapsed_sec": round(time.perf_counter() - t0, 3),
-            "output_artifact": str(out_pt),
-            "q15_trunk_matrices_extracted": len(q15_descs),
-            "shard_id": shard_id,
-            "shard_role": shard_role,
-        }
-
-    # ------------------------------------------------------------------
-    # WAVE 2 · SHARD 3: Train ONE Unified Hyper-TANGENT + Ablations 1-3 & Stage Standalone BF16
-    # ------------------------------------------------------------------
-    if shard_id == 3:
-        s1_by_repo = {str(m["repo_id"]): m for m in manifest_doc["stage1_active_models"]}
-        sh1 = torch.load(stage_dir / "shard1_sub1b_vis.pt", map_location="cpu", weights_only=False)
-        sh2 = torch.load(stage_dir / "shard2_1b_1_7b.pt", map_location="cpu", weights_only=False)
-
-        # Load INT8 quantized Qwen2.5-0.5B-Instruct & Qwen2.5-1.5B-Instruct for behavioral forward-KL
-        q05_orig, q05_tok = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen2.5-0.5B-Instruct", s1_by_repo["Qwen/Qwen2.5-0.5B-Instruct"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        q05_int8, _ = load_subject_int8_quantized(q05_orig)
-        q05_int8 = q05_int8.to("cuda")
-
-        q15_orig, q15_tok = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen2.5-1.5B-Instruct", s1_by_repo["Qwen/Qwen2.5-1.5B-Instruct"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        q15_int8, _ = load_subject_int8_quantized(q15_orig)
-        q15_int8 = q15_int8.to("cuda")
-
-        q15_b = sh2["q15_bundle"]
-        q05_b = sh1["q05_bundle"]
-        training_tasks: list[dict[str, Any]] = [
-            {
-                "balanced_targets": sh1["vision_bundle"]["balanced_targets"],
-                "descriptors": sh1["vision_bundle"]["descriptors"],
-                "frames": sh1["vision_bundle"]["frames"],
-                "modality": "vision",
-                "task_id": "vision_vit_beans",
-                "z_target": sh1["vision_bundle"]["z_centered"],
-            },
-            {
-                "balanced_targets": sh1["bert_bundle"]["balanced_targets"],
-                "descriptors": sh1["bert_bundle"]["descriptors"],
-                "frames": sh1["bert_bundle"]["frames"],
-                "modality": "masked_text_encoder",
-                "task_id": "bert_l4_mnli",
-                "z_target": sh1["bert_bundle"]["z_centered"],
-            },
-            {
-                "balanced_targets": q05_b["coder_targets"],
-                "descriptors": q05_b["descriptors"],
-                "frames": q05_b["frames_regime_a"],
-                "int8_kl_bundle": {
-                    "int8_base_model": q05_int8,
-                    "kl_inputs": q05_b["cal_input_ids"],
-                    "teacher_probs": q05_b["train_teacher_probs"],
-                },
-                "modality": "causal_llm",
-                "task_id": "qwen2p5_0p5b_coder",
-                "z_target": q05_b["z_coder_centered"],
-            },
-        ]
-        for sp_k in sorted(q15_b["targets_by_specialist"]):
-            training_tasks.append(
-                {
-                    "balanced_targets": q15_b["targets_by_specialist"][sp_k],
-                    "descriptors": q15_b["descriptors"],
-                    "frames": q15_b["frames_regime_a"],
-                    "int8_kl_bundle": {
-                        "int8_base_model": q15_int8,
-                        "kl_inputs": q15_b["cal_input_ids"],
-                        "teacher_probs": q15_b["train_teachers"][sp_k],
+                out_pt = stage_dir / "shard0_atlas.pt"
+                torch.save(
+                    {
+                        "atlas_reconciliation": atlas_reconciliation,
+                        "atlas_records": atlas_records,
+                        "continuous_spectrum_and_qr_diagnostics": cont_diag,
+                        "cross_scale_size_and_training_contrasts": part_geom[
+                            "cross_scale_size_and_training_contrasts"
+                        ],
+                        "explicit_dispositions": explicit_dispositions,
+                        "resp_by_repo": resp_by_repo,
+                        "same_size_post_training_angle_rows": part_geom[
+                            "same_size_post_training_angle_rows"
+                        ],
+                        "same_size_post_training_geometries": part_geom[
+                            "same_size_post_training_geometries"
+                        ],
+                        "z_by_repo": z_by_repo,
                     },
-                    "modality": "causal_llm",
-                    "task_id": f"qwen2p5_1p5b_{sp_k}",
-                    "z_target": q15_b["z_by_specialist"][sp_k],
-                }
-            )
-
-        trained = train_unified_hyper_tangent_and_ablations(
-            training_tasks,
-            basis_k=48,
-            lora_rank=16,
-            hidden_dim=192,
-            ablation3_hidden_dim=128,
-            steps=120,
-            lr=2.5e-3,
-            kl_weight=0.30,
-            device="cuda",
-        )
-        unified_dec: HyperTangentUnifiedDecoder = trained["primary_hyper_tangent"]
-
-        # Select generalist z* STRICTLY on firewalled D_kl_val (0 D_eval_benchmark access!)
-        z_sel_15 = select_generalist_z_on_d_kl_val(
-            unified_dec,
-            q15_int8,
-            q15_b["descriptors"],
-            q15_b["frames_regime_a"],
-            q15_b["z_by_specialist"],
-            [{"inputs": q15_b["val_input_ids"], "teacher_probs": q15_b["val_teacher_mean"]}],
-        )
-        z_sel_05 = select_generalist_z_on_d_kl_val(
-            unified_dec,
-            q05_int8,
-            q05_b["descriptors"],
-            q05_b["frames_regime_a"],
-            {"coder_0p5b": q05_b["z_coder_centered"]},
-            [{"inputs": q05_b["val_input_ids"], "teacher_probs": q05_b["val_teacher_probs"]}],
-        )
-        del q05_int8, q15_int8
-        torch.cuda.empty_cache()
-
-        z_star_15 = z_sel_15["selected_z_star_tensor"].to("cuda")
-        z_star_05 = z_sel_05["selected_z_star_tensor"].to("cuda")
-
-        # Save unified Hyper-TANGENT + Ablation 1-3 checkpoints
-        unified_ckpt_path = ckpt_dir / "unified_hyper_tangent_v1.pt"
-        torch.save(
-            {
-                "ablation1_state_dict": trained["ablation1_raw_mse"].cpu().state_dict(),
-                "ablation2_state_dict": trained["ablation2_balanced_mse"].cpu().state_dict(),
-                "ablation3_state_dict": trained["ablation3_single_modality"].cpu().state_dict(),
-                "config": {
-                    "ablation3_hidden_dim": 128,
-                    "basis_k": 48,
-                    "hidden_dim": 192,
-                    "lora_rank": 16,
-                    "z_dim": BEHAVIORAL_Z_DIM,
-                },
-                "loss_trace": trained["loss_trace"],
-                "unified_state_dict": unified_dec.cpu().state_dict(),
-                "z_sel_05": {k: v for k, v in z_sel_05.items() if k != "selected_z_star_tensor"},
-                "z_sel_15": {k: v for k, v in z_sel_15.items() if k != "selected_z_star_tensor"},
-                "z_star_05": z_star_05.cpu(),
-                "z_star_15": z_star_15.cpu(),
-            },
-            unified_ckpt_path,
-        )
-
-        # Materialize & export standalone BF16 model.safetensors + config.json + tokenizer (0 PEFT, 0 HF push!)
-        unified_cpu = unified_dec.cpu()
-        staged_exports: dict[str, Any] = {}
-
-        facs_05 = unified_cpu.decode_subject(
-            z_star_05.cpu(), q05_b["descriptors"], q05_b["frames_regime_a"]
-        )
-        staged_exports["qwen2p5_0p5b_regime_a_bf16"] = export_standalone_merged_hf_pretrained(
-            q05_orig,
-            facs_05,
-            q05_b["descriptors"],
-            ckpt_dir / "qwen2p5_0p5b_hyper_tangent_bf16",
-            tokenizer=q05_tok,
-            export_dtype=torch.bfloat16,
-        )
-        torch.save(
-            {k: (v[0].to(torch.float16), v[1].to(torch.float16)) for k, v in facs_05.items()},
-            ckpt_dir / "qwen2p5_0p5b_int8_qlora_factors.pt",
-        )
-        del q05_orig
-
-        facs_15 = unified_cpu.decode_subject(
-            z_star_15.cpu(), q15_b["descriptors"], q15_b["frames_regime_a"]
-        )
-        staged_exports["qwen2p5_1p5b_regime_a_bf16"] = export_standalone_merged_hf_pretrained(
-            q15_orig,
-            facs_15,
-            q15_b["descriptors"],
-            ckpt_dir / "qwen2p5_1p5b_hyper_tangent_bf16",
-            tokenizer=q15_tok,
-            export_dtype=torch.bfloat16,
-        )
-        torch.save(
-            {k: (v[0].to(torch.float16), v[1].to(torch.float16)) for k, v in facs_15.items()},
-            ckpt_dir / "qwen2p5_1p5b_int8_qlora_factors.pt",
-        )
-        del q15_orig
-        gc.collect()
-
-        # Regime B standalone BF16 exports on unseen target architectures (0 target specialists!)
-        q3_06_orig, q3_06_tok = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen3-0.6B", s1_by_repo["Qwen/Qwen3-0.6B"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        facs_q3_06 = unified_cpu.decode_subject(
-            z_star_05.cpu(),
-            sh1["q3_06_regime_b_bundle"]["descriptors"],
-            sh1["q3_06_regime_b_bundle"]["frames_regime_b"],
-        )
-        staged_exports["qwen3_0p6b_regime_b_bf16"] = export_standalone_merged_hf_pretrained(
-            q3_06_orig,
-            facs_q3_06,
-            sh1["q3_06_regime_b_bundle"]["descriptors"],
-            ckpt_dir / "qwen3_0p6b_zero_shot_hyper_tangent_bf16",
-            tokenizer=q3_06_tok,
-            export_dtype=torch.bfloat16,
-        )
-        del q3_06_orig
-        gc.collect()
-
-        for rb_repo, out_slug in (
-            ("Qwen/Qwen3-1.7B", "qwen3_1p7b_zero_shot_hyper_tangent_bf16"),
-            ("meta-llama/Llama-3.2-1B-Instruct", "llama3p2_1b_zero_shot_hyper_tangent_bf16"),
-        ):
-            if rb_repo not in sh2["regime_b_1b_17b_frames"]:
-                continue
-            rb_orig, rb_tok = _load_hf_stage1_subject_and_tokenizer(
-                rb_repo, s1_by_repo[rb_repo]["sha"], "causal_llm", hf_token, device="cpu"
-            )
-            rb_info = sh2["regime_b_1b_17b_frames"][rb_repo]
-            rb_facs = unified_cpu.decode_subject(
-                z_star_15.cpu(), rb_info["descriptors"], rb_info["frames_regime_b"]
-            )
-            staged_exports[out_slug] = export_standalone_merged_hf_pretrained(
-                rb_orig,
-                rb_facs,
-                rb_info["descriptors"],
-                ckpt_dir / out_slug,
-                tokenizer=rb_tok,
-                export_dtype=torch.bfloat16,
-            )
-            del rb_orig
-            gc.collect()
-
-        flagship1_stage1b_volume.commit()
-        return {
-            "d_eval_items_accessed": 0,
-            "elapsed_sec": round(time.perf_counter() - t0, 3),
-            "shard_id": shard_id,
-            "shard_role": shard_role,
-            "staged_exports": staged_exports,
-            "unified_checkpoint": str(unified_ckpt_path),
-        }
-
-    # ------------------------------------------------------------------
-    # WAVE 3 · SHARD 4: Standalone BF16 reload (0 PEFT) + Vision & 0.5B/0.6B evaluation
-    # ------------------------------------------------------------------
-    if shard_id == 4:
-        from transformers import AutoModelForCausalLM, AutoTokenizer
-
-        splits = _prepare_and_firewall_stage1b_four_role_splits(hf_token, stage_dir)
-        s1_by_repo = {str(m["repo_id"]): m for m in manifest_doc["stage1_active_models"]}
-        sh1 = torch.load(stage_dir / "shard1_sub1b_vis.pt", map_location="cpu", weights_only=False)
-        ckpt_doc = torch.load(
-            ckpt_dir / "unified_hyper_tangent_v1.pt", map_location="cpu", weights_only=False
-        )
-
-        def _rebuild_decoders() -> tuple[Any, Any, Any, Any]:
-            c = ckpt_doc["config"]
-            p_d = HyperTangentUnifiedDecoder(
-                z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["hidden_dim"]
-            )
-            p_d.load_state_dict(ckpt_doc["unified_state_dict"])
-            a1 = RawFactorMSEHyperDecoder(
-                z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["hidden_dim"]
-            )
-            a1.load_state_dict(ckpt_doc["ablation1_state_dict"])
-            a2 = BalancedSVDMSEHyperDecoder(
-                z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["hidden_dim"]
-            )
-            a2.load_state_dict(ckpt_doc["ablation2_state_dict"])
-            a3 = SingleModalityHyperDecoderBank(
-                z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["ablation3_hidden_dim"]
-            )
-            a3.load_state_dict(ckpt_doc["ablation3_state_dict"])
-            return p_d.eval(), a1.eval(), a2.eval(), a3.eval()
-
-        p_dec, ab1_dec, ab2_dec, ab3_dec = _rebuild_decoders()
-
-        # 1. Vision 3-Domain + 15-Corruption Evaluation (Joint Hyper-TANGENT vs Ablation 3 + Merging)
-        vit0, _ = _load_hf_stage1_subject_and_tokenizer(
-            "google/vit-base-patch16-224", s1_by_repo["google/vit-base-patch16-224"]["sha"], "vision", hf_token, device="cpu"
-        )
-        vb = sh1["vision_bundle"]
-        vz = vb["z_centered"].to(torch.float32)
-        v_descs, v_frames, v_tgts = vb["descriptors"], vb["frames"], vb["balanced_targets"]
-
-        # Fit fixed domain ridge heads strictly on firewalled D_kl_vision train features of vit0
-        vit0_cu = vit0.to("cuda")
-        dom_heads: dict[str, Any] = {}
-        for dom_k in ("v1_fine", "v2_aerial", "v3_robust"):
-            trx = torch.nn.functional.interpolate(
-                splits["d_kl_vision"][dom_k]["train_x"].to("cuda"), size=(224, 224), mode="bilinear", align_corners=False
-            )
-            try_y = splits["d_kl_vision"][dom_k]["train_y"]
-            with torch.no_grad():
-                ftr = vit0_cu(trx).logits.detach().cpu().to(torch.float64)
-            n_c = int(max(int(try_y.max().item()), int(splits["d_eval_vision"][dom_k][1].max().item())) + 1)
-            y_oh = torch.nn.functional.one_hot(try_y.clamp(0, n_c - 1), num_classes=n_c).to(torch.float64)
-            dom_heads[dom_k] = solve_dual_gram_ridge_head(ftr, y_oh, base_feature_ridge=1.0, bias_ridge=1.0)
-        vit0 = vit0.cpu()
-
-        class _HeadWrappedViT(torch.nn.Module):
-            def __init__(self, trunk: Any, head_sol: Any) -> None:
-                super().__init__()
-                self.trunk = trunk
-                self.w = head_sol.delta_weight.to(torch.float32).to("cuda")
-                self.b = head_sol.delta_bias.to(torch.float32).to("cuda")
-
-            def forward(self, imgs: torch.Tensor) -> torch.Tensor:
-                x_rs = torch.nn.functional.interpolate(
-                    imgs.to("cuda"), size=(224, 224), mode="bilinear", align_corners=False
+                    out_pt,
                 )
-                lg = self.trunk(x_rs).logits.to(torch.float32)
-                return lg @ self.w.T + self.b.unsqueeze(0)
+                flagship1_stage1b_volume.commit()
+                return {
+                    "coverage_fraction": atlas_reconciliation["coverage_fraction"],
+                    "d_eval_items_accessed": 0,
+                    "elapsed_sec": round(time.perf_counter() - t0, 3),
+                    "explicit_unloaded_count": len(explicit_dispositions),
+                    "nodes_sensed": len(atlas_records),
+                    "output_artifact": str(out_pt),
+                    "shard_id": shard_id,
+                    "shard_role": shard_role,
+                }
 
-        def _eval_vis_variant(v_mod_cpu: Any, label_s: str) -> dict[str, Any]:
-            v_cu = v_mod_cpu.to("cuda").eval()
-            v1_x, v1_y = splits["d_eval_vision"]["v1_fine"]
-            v2_x, v2_y = splits["d_eval_vision"]["v2_aerial"]
-            v3_x, v3_y = splits["d_eval_vision"]["v3_robust"]
-            with torch.no_grad():
-                p1 = _HeadWrappedViT(v_cu, dom_heads["v1_fine"])(v1_x).argmax(dim=-1).cpu()
-                a1 = float((p1 == v1_y).to(torch.float64).mean().item())
-                p2 = _HeadWrappedViT(v_cu, dom_heads["v2_aerial"])(v2_x).argmax(dim=-1).cpu()
-                a2 = float((p2 == v2_y).to(torch.float64).mean().item())
-            res_3 = evaluate_vision_three_domains(
-                _HeadWrappedViT(v_cu, dom_heads["v3_robust"]),
-                fine_grained_batch=(v3_x[:8], v3_y[:8]),
-                aerial_batch=(v3_x[:8], v3_y[:8]),
-                robust_clean_batch=(v3_x, v3_y),
-            )
-            a3_clean = float(res_3["domain_v3_clean_acc"])
-            a3_15c = float(res_3["domain_v3_mean_15_corruption_acc"])
-            comp_v = (a1 + a2 + 0.5 * (a3_clean + a3_15c)) / 3.0
-            del v_cu
-            torch.cuda.empty_cache()
-            return {
-                "backbone": "google/vit-base-patch16-224",
-                "composite_3domain_vision_score": round(comp_v, 6),
-                "domain_v1_fine_grained_acc": round(a1, 6),
-                "domain_v2_aerial_texture_acc": round(a2, 6),
-                "domain_v3_clean_acc": round(a3_clean, 6),
-                "domain_v3_mean_15_corruption_acc": round(a3_15c, 6),
-                "method_label": label_s,
-            }
+            # ----------------------------------------------------------
+            # WAVE 1 · SHARD 1: Fit-ONLY Vision + BERT + Sub-1B M2 targets, teacher caches, & frames
+            # ----------------------------------------------------------
+            if shard_id == 1:
+                fit_splits = _prepare_stage1b_fit_only_splits(hf_token, stage_dir)
+                text_probes = build_disjoint_keyed_text_probe_suite()
+                vis_probes = build_disjoint_keyed_vision_probe_suite(image_size=64)
 
-        v_ab1_f = {
-            d.module_name: (*ab1_dec.decode_layer(vz, d, v_frames[d.module_name]), torch.zeros(16))
-            for d in v_descs
-        }
-        v_ta_f = {
-            d.module_name: canonical_balanced_lora_factors(
-                merge_task_arithmetic([v_tgts[d.module_name]["delta_2d"]]), rank=16
-            )
-            for d in v_descs
-        }
-        v_ties_f = {
-            d.module_name: canonical_balanced_lora_factors(
-                merge_ties([v_tgts[d.module_name]["delta_2d"]], density=0.5), rank=16
-            )
-            for d in v_descs
-        }
-        vision_rows = [
-            _eval_vis_variant(vit0, "Origin z=0 (Unedited)"),
-            _eval_vis_variant(
-                materialize_merged_full_weight_subject(vit0, p_dec.decode_subject(vz, v_descs, v_frames), v_descs),
-                "Hyper-TANGENT Joint Multi-Modal",
-            ),
-            _eval_vis_variant(
-                materialize_merged_full_weight_subject(vit0, ab3_dec.decode_subject(vz, v_descs, v_frames), v_descs),
-                "Ablation 3 (Single-Modality Control)",
-            ),
-            _eval_vis_variant(
-                materialize_merged_full_weight_subject(vit0, v_ab1_f, v_descs),
-                "Ablation 1 (Raw-Factor MSE)",
-            ),
-            _eval_vis_variant(
-                materialize_merged_full_weight_subject(vit0, ab2_dec.decode_subject(vz, v_descs, v_frames), v_descs),
-                "Ablation 2 (M2 Balanced-SVD MSE Only)",
-            ),
-            _eval_vis_variant(
-                materialize_merged_full_weight_subject(vit0, v_ta_f, v_descs),
-                "Task Arithmetic",
-            ),
-            _eval_vis_variant(
-                materialize_merged_full_weight_subject(vit0, v_ties_f, v_descs),
-                "TIES-Merging",
-            ),
-        ]
-        del vit0
+                # 1. Vision Regime A (verified same-trunk ViT-Base fine-tunes + D_kl_train KL teachers!)
+                vis_cfg = STAGE1B_TRAINING_AND_REGIME_B_REPOS["vision_regime_a"]
+                vis_origin_id = str(vis_cfg["origin"])
+                vit_b0, _ = _load_hf_stage1_subject_and_tokenizer(
+                    vis_origin_id,
+                    str(s1_by_repo[vis_origin_id]["sha"]),
+                    "vision",
+                    hf_token,
+                    device="cpu",
+                )
+                vit_descs = discover_adapted_subject_modules(
+                    vit_b0, modality="vision", arch_family="vit_deit"
+                )
+                vp0 = encode_hf_subject_keyed_behavioral_packet(
+                    vit_b0.to("cuda"),
+                    modality="vision",
+                    vision_probes=vis_probes,
+                    device="cuda",
+                )
+                vit_b0 = vit_b0.cpu()
+                torch.cuda.empty_cache()
 
-        # 2. Reload standalone BF16 0.5B & 0.6B safetensors directly via AutoModelForCausalLM (0 PEFT!)
-        if "peft" in sys.modules:
-            raise RuntimeError("Forbidden peft import present during standalone BF16 reload!")
-        q05_bf16_dir = str(ckpt_dir / "qwen2p5_0p5b_hyper_tangent_bf16")
-        q05_rel = AutoModelForCausalLM.from_pretrained(
-            q05_bf16_dir, dtype=torch.bfloat16, trust_remote_code=False
-        ).to("cuda")
-        q05_tok = AutoTokenizer.from_pretrained(q05_bf16_dir, trust_remote_code=False)
-        q05_tok.padding_side = "left"
-        ev_05_ht = _evaluate_llm_on_640_aa_mirror(q05_rel, q05_tok, splits["d_eval_llm_640"], batch_size=24)
-        del q05_rel
-        torch.cuda.empty_cache()
+                vis_kl_imgs_cpu = _preprocess_vision_batch_224(
+                    fit_splits["d_kl_vision"]["v1_fine"]["train_x"][:12], dev="cuda"
+                ).cpu()
+                vit_targets_by_sp: dict[str, Any] = {}
+                vit_z_by_sp: dict[str, torch.Tensor] = {}
+                vit_teachers_by_sp: dict[str, torch.Tensor] = {}
 
-        # INT8 variants & Ablations 1-3 + Merging on Qwen2.5-0.5B-Instruct
-        q05_orig, _ = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen2.5-0.5B-Instruct", s1_by_repo["Qwen/Qwen2.5-0.5B-Instruct"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        q05_b = sh1["q05_bundle"]
-        z05 = ckpt_doc["z_star_05"].to(torch.float32)
-        q05_descs, q05_fr = q05_b["descriptors"], q05_b["frames_regime_a"]
-        q05_prec = deploy_subject_precision_variants(
-            q05_orig.to(torch.float32), p_dec.decode_subject(z05, q05_descs, q05_fr), q05_descs
-        )
-        ev_05_qlora = _evaluate_llm_on_640_aa_mirror(
-            q05_prec["int8_unmerged_qlora"].to("cuda"), q05_tok, splits["d_eval_llm_640"], batch_size=24
-        )
-        ev_05_fixed = _evaluate_llm_on_640_aa_mirror(
-            q05_prec["int8_fixed_scale_merged"].to(torch.bfloat16).to("cuda"), q05_tok, splits["d_eval_llm_640"], batch_size=24
-        )
-        del q05_prec
-        torch.cuda.empty_cache()
+                for sp_key, sp_repo_raw in sorted(dict(vis_cfg["specialists"]).items()):
+                    sp_repo = str(sp_repo_raw)
+                    vit_sp, _ = _load_hf_stage1_subject_and_tokenizer(
+                        sp_repo,
+                        str(s1_by_repo[sp_repo]["sha"]),
+                        "vision",
+                        hf_token,
+                        device="cpu",
+                    )
+                    vit_targets_by_sp[sp_key] = (
+                        extract_full_weight_specialist_balanced_targets(
+                            vit_sp, vit_b0, vit_descs, rank=16
+                        )
+                    )
+                    vit_sp_cu = vit_sp.to("cuda")
+                    vp_sp = encode_hf_subject_keyed_behavioral_packet(
+                        vit_sp_cu,
+                        modality="vision",
+                        vision_probes=vis_probes,
+                        base_response_256=vp0["probe_response_256"],
+                        device="cuda",
+                    )
+                    vit_z_by_sp[sp_key] = vp_sp["z_centered"].cpu()
+                    with torch.no_grad():
+                        vit_teachers_by_sp[sp_key] = _forward_logits_to_probs(
+                            vit_sp_cu(vis_kl_imgs_cpu.to("cuda"))
+                        ).cpu()
+                    del vit_sp, vit_sp_cu
+                    torch.cuda.empty_cache()
 
-        ab1_05_f = {
-            d.module_name: (*ab1_dec.decode_layer(z05, d, q05_fr[d.module_name]), torch.zeros(16))
-            for d in q05_descs
-        }
-        ev_05_ab1 = _evaluate_llm_on_640_aa_mirror(
-            materialize_merged_full_weight_subject(q05_orig, ab1_05_f, q05_descs, export_dtype=torch.bfloat16).to("cuda"),
-            q05_tok,
-            splits["d_eval_llm_640"],
-            batch_size=24,
-        )
-        ev_05_ab2 = _evaluate_llm_on_640_aa_mirror(
-            materialize_merged_full_weight_subject(
-                q05_orig, ab2_dec.decode_subject(z05, q05_descs, q05_fr), q05_descs, export_dtype=torch.bfloat16
-            ).to("cuda"),
-            q05_tok,
-            splits["d_eval_llm_640"],
-            batch_size=24,
-        )
-        ev_05_ab3 = _evaluate_llm_on_640_aa_mirror(
-            materialize_merged_full_weight_subject(
-                q05_orig, ab3_dec.decode_subject(z05, q05_descs, q05_fr), q05_descs, export_dtype=torch.bfloat16
-            ).to("cuda"),
-            q05_tok,
-            splits["d_eval_llm_640"],
-            batch_size=24,
-        )
-        del q05_orig
-        torch.cuda.empty_cache()
+                vit_frames = build_trained_backbone_skill_tangent_frames(
+                    vit_b0,
+                    vit_descs,
+                    [vit_targets_by_sp[k] for k in sorted(vit_targets_by_sp)],
+                    basis_k=48,
+                    r_each=16,
+                )
+                del vit_b0
+                gc.collect()
+                torch.cuda.empty_cache()
 
-        # Regime B standalone BF16 reload on Qwen3-0.6B (0 Qwen3 specialists!)
-        q3_06_dir = str(ckpt_dir / "qwen3_0p6b_zero_shot_hyper_tangent_bf16")
-        q3_06_rel = AutoModelForCausalLM.from_pretrained(
-            q3_06_dir, dtype=torch.bfloat16, trust_remote_code=False
-        ).to("cuda")
-        q3_06_tok = AutoTokenizer.from_pretrained(q3_06_dir, trust_remote_code=False)
-        q3_06_tok.padding_side = "left"
-        ev_q3_06_ht = _evaluate_llm_on_640_aa_mirror(
-            q3_06_rel, q3_06_tok, splits["d_eval_llm_640"], batch_size=24
-        )
-        del q3_06_rel
-        torch.cuda.empty_cache()
+                # 2. BERT Regime A (deterministic native-head sequence classifiers + masked D_kl_train KL!)
+                bert_cfg = STAGE1B_TRAINING_AND_REGIME_B_REPOS["bert_regime_a"]
+                bert_origin_id = str(bert_cfg["origin"])
+                bert0, b_tok = _load_hf_stage1_subject_and_tokenizer(
+                    bert_origin_id,
+                    str(s1_by_repo[bert_origin_id]["sha"]),
+                    "masked_text_encoder",
+                    hf_token,
+                    device="cpu",
+                )
+                bert_descs = discover_adapted_subject_modules(
+                    bert0, modality="masked_text_encoder", arch_family="bert_encoder"
+                )
+                bp0 = encode_hf_subject_keyed_behavioral_packet(
+                    bert0.to("cuda"),
+                    modality="masked_text_encoder",
+                    tokenizer=b_tok,
+                    text_probes=text_probes,
+                    device="cuda",
+                )
+                bert0 = bert0.cpu()
+                torch.cuda.empty_cache()
 
-        def _mk_rega_row(lbl: str, ev_d: dict[str, Any]) -> dict[str, Any]:
-            ps = ev_d["pillar_scores"]
-            return {
-                "aa_mirror_composite": ev_d["aa_mirror_composite_index"],
-                "backbone_origin": "Qwen/Qwen2.5-0.5B-Instruct",
-                "ci_95_high": ev_d["bootstrap_95ci"][1],
-                "ci_95_low": ev_d["bootstrap_95ci"][0],
-                "coding": ps["coding"],
-                "general_knowledge": ps["general_knowledge"],
-                "knowledge_work_if": ps["knowledge_work_if"],
-                "method_label": lbl,
-                "regime": REGIME_A_WITHIN_BACKBONE_LABEL,
-                "science_math": ps["science_math"],
-            }
+                bert_cal_enc = b_tok(
+                    [
+                        *fit_splits["d_kl_train_texts"]["general_knowledge"][:4],
+                        *fit_splits["d_kl_train_texts"]["knowledge_work_if"][:4],
+                    ],
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=96,
+                )
+                bert_targets_by_sp: dict[str, Any] = {}
+                bert_z_by_sp: dict[str, torch.Tensor] = {}
+                bert_teachers_by_sp: dict[str, torch.Tensor] = {}
 
-        sub1b_rega_rows = [
-            _mk_rega_row("Origin z=0 (Unedited)", sh1["sub1b_anchor_evals"]["Qwen/Qwen2.5-0.5B-Instruct"]),
-            _mk_rega_row("Coder Specialist (0.5B)", sh1["sub1b_anchor_evals"]["Qwen/Qwen2.5-Coder-0.5B-Instruct"]),
-            _mk_rega_row("Hyper-TANGENT BF16 Standalone", ev_05_ht),
-            _mk_rega_row("Hyper-TANGENT INT8 Unmerged QLoRA", ev_05_qlora),
-            _mk_rega_row("Hyper-TANGENT INT8 Fixed-Scale Merged", ev_05_fixed),
-            _mk_rega_row("Ablation 1 (Raw-Factor MSE)", ev_05_ab1),
-            _mk_rega_row("Ablation 2 (M2 Balanced-SVD MSE Only)", ev_05_ab2),
-            _mk_rega_row("Ablation 3 (Single-Modality Decoder)", ev_05_ab3),
-        ]
+                for sp_key, sp_repo_raw in sorted(dict(bert_cfg["specialists"]).items()):
+                    sp_repo = str(sp_repo_raw)
+                    b_sp, _ = _load_hf_stage1_subject_and_tokenizer(
+                        sp_repo,
+                        str(s1_by_repo[sp_repo]["sha"]),
+                        "masked_text_encoder",
+                        hf_token,
+                        device="cpu",
+                    )
+                    bert_targets_by_sp[sp_key] = (
+                        extract_full_weight_specialist_balanced_targets(
+                            b_sp, bert0, bert_descs, rank=16
+                        )
+                    )
+                    b_sp_cu = b_sp.to("cuda")
+                    bp_sp = encode_hf_subject_keyed_behavioral_packet(
+                        b_sp_cu,
+                        modality="masked_text_encoder",
+                        tokenizer=b_tok,
+                        text_probes=text_probes,
+                        base_response_256=bp0["probe_response_256"],
+                        device="cuda",
+                    )
+                    bert_z_by_sp[sp_key] = bp_sp["z_centered"].cpu()
+                    with torch.no_grad():
+                        bert_teachers_by_sp[sp_key] = _forward_logits_to_probs(
+                            b_sp_cu(
+                                bert_cal_enc["input_ids"].to("cuda"),
+                                attention_mask=bert_cal_enc["attention_mask"].to("cuda"),
+                            )
+                        ).cpu()
+                    del b_sp, b_sp_cu
+                    torch.cuda.empty_cache()
 
-        q3_06_orig_ev = sh1["sub1b_anchor_evals"]["Qwen/Qwen3-0.6B"]
-        sub1b_regb_rows = [
-            {
-                "aa_mirror_composite": q3_06_orig_ev["aa_mirror_composite_index"],
-                "coding": q3_06_orig_ev["pillar_scores"]["coding"],
-                "general_knowledge": q3_06_orig_ev["pillar_scores"]["general_knowledge"],
-                "knowledge_work_if": q3_06_orig_ev["pillar_scores"]["knowledge_work_if"],
-                "merge_applicability": evaluate_cross_arch_merge_applicability(
-                    ["qwen2_causal"], "qwen3_qknorm_causal", 0
-                ),
-                "method_label": "Origin z=0 (Unedited)",
-                "regime": REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
-                "science_math": q3_06_orig_ev["pillar_scores"]["science_math"],
-                "target_backbone": "Qwen/Qwen3-0.6B",
-            },
-            {
-                "aa_mirror_composite": ev_q3_06_ht["aa_mirror_composite_index"],
-                "coding": ev_q3_06_ht["pillar_scores"]["coding"],
-                "general_knowledge": ev_q3_06_ht["pillar_scores"]["general_knowledge"],
-                "knowledge_work_if": ev_q3_06_ht["pillar_scores"]["knowledge_work_if"],
-                "merge_applicability": "ZERO_SHOT_BEHAVIORAL_JACOBIAN_FRAME",
-                "method_label": "Hyper-TANGENT BF16 Standalone Zero-Shot",
-                "regime": REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
-                "science_math": ev_q3_06_ht["pillar_scores"]["science_math"],
-                "target_backbone": "Qwen/Qwen3-0.6B",
-            },
-        ]
+                bert_frames = build_trained_backbone_skill_tangent_frames(
+                    bert0,
+                    bert_descs,
+                    [bert_targets_by_sp[k] for k in sorted(bert_targets_by_sp)],
+                    basis_k=48,
+                    r_each=16,
+                )
+                del bert0
+                gc.collect()
+                torch.cuda.empty_cache()
 
-        out_json = stage_dir / "shard4_eval.json"
-        out_doc = {
-            "elapsed_sec": round(time.perf_counter() - t0, 3),
-            "peft_imported_during_standalone_reload": False,
-            "shard_id": shard_id,
-            "shard_role": shard_role,
-            "sub1b_regime_a_rows": sub1b_rega_rows,
-            "sub1b_regime_b_rows": sub1b_regb_rows,
-            "vision_eval_rows": vision_rows,
-        }
-        out_json.write_text(json.dumps(out_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        flagship1_stage1b_volume.commit()
-        return out_doc
+                # 3. Sub-1B LLM Regime A (0.5B -> Coder-0.5B) & Regime B (Qwen3-0.6B masked Jacobian)
+                sub1b_cfg = STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_sub1b_regime_a"]
+                q05_origin_id = str(sub1b_cfg["origin"])
+                q05_coder_id = str(sub1b_cfg["specialists"]["coder_0p5b"])
+                q05_base, q05_tok = _load_hf_stage1_subject_and_tokenizer(
+                    q05_origin_id,
+                    str(s1_by_repo[q05_origin_id]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cpu",
+                )
+                q05_coder, _ = _load_hf_stage1_subject_and_tokenizer(
+                    q05_coder_id,
+                    str(s1_by_repo[q05_coder_id]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cpu",
+                )
+                q05_descs = discover_adapted_subject_modules(
+                    q05_base, modality="causal_llm", arch_family="qwen2_causal"
+                )
+                q05_coder_targets = extract_full_weight_specialist_balanced_targets(
+                    q05_coder, q05_base, q05_descs, rank=16
+                )
+                q05_frames_rega = build_trained_backbone_skill_tangent_frames(
+                    q05_base, q05_descs, [q05_coder_targets], basis_k=48, r_each=16
+                )
 
-    # ------------------------------------------------------------------
-    # WAVE 3 · SHARD 5: Standalone BF16 1.5B/1.7B/1B reload + LOFO + muat_hf_atlas.json
-    # ------------------------------------------------------------------
-    if shard_id == 5:
+                q05_cal_enc = q05_tok(
+                    fit_splits["d_kl_train_texts"]["coding"][:8],
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=96,
+                )
+                q05_val_enc = q05_tok(
+                    fit_splits["d_kl_val_texts"]["coding"][:8],
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=96,
+                )
+                q05_base_cu = q05_base.to("cuda")
+                qp0 = encode_hf_subject_keyed_behavioral_packet(
+                    q05_base_cu,
+                    modality="causal_llm",
+                    tokenizer=q05_tok,
+                    text_probes=text_probes,
+                    device="cuda",
+                )
+                del q05_base, q05_base_cu
+                torch.cuda.empty_cache()
+
+                q05_coder_cu = q05_coder.to("cuda")
+                qp_coder = encode_hf_subject_keyed_behavioral_packet(
+                    q05_coder_cu,
+                    modality="causal_llm",
+                    tokenizer=q05_tok,
+                    text_probes=text_probes,
+                    base_response_256=qp0["probe_response_256"],
+                    device="cuda",
+                )
+                with torch.no_grad():
+                    q05_train_teacher = _forward_logits_to_probs(
+                        q05_coder_cu(
+                            q05_cal_enc["input_ids"].to("cuda"),
+                            attention_mask=q05_cal_enc["attention_mask"].to("cuda"),
+                        ),
+                        attention_mask=q05_cal_enc["attention_mask"].to("cuda"),
+                    ).cpu()
+                    q05_val_teacher = _forward_logits_to_probs(
+                        q05_coder_cu(
+                            q05_val_enc["input_ids"].to("cuda"),
+                            attention_mask=q05_val_enc["attention_mask"].to("cuda"),
+                        ),
+                        attention_mask=q05_val_enc["attention_mask"].to("cuda"),
+                    ).cpu()
+                del q05_coder, q05_coder_cu
+                torch.cuda.empty_cache()
+
+                # Regime B Behavioral-Jacobian frame on Qwen3-0.6B with masked pad=-100 loss!
+                rb_06_meta = STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_regime_b_targets"][
+                    "qwen3_0p6b"
+                ]
+                rb_06_id = str(rb_06_meta["repo_id"])
+                q3_06, q3_06_tok = _load_hf_stage1_subject_and_tokenizer(
+                    rb_06_id,
+                    str(s1_by_repo[rb_06_id]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cuda",
+                )
+                q3_06_descs = discover_adapted_subject_modules(
+                    q3_06,
+                    modality="causal_llm",
+                    arch_family=str(rb_06_meta["arch_family"]),
+                )
+                q3_06_ax_batches: list[dict[str, torch.Tensor]] = []
+                for ax_n in (
+                    "coding",
+                    "science_math",
+                    "general_knowledge",
+                    "knowledge_work_if",
+                ):
+                    enc_ax = q3_06_tok(
+                        fit_splits["d_kl_train_texts"][ax_n][:4],
+                        return_tensors="pt",
+                        padding=True,
+                        truncation=True,
+                        max_length=64,
+                    )
+                    q3_06_ax_batches.append(
+                        {
+                            "attention_mask": enc_ax["attention_mask"].to("cuda"),
+                            "input_ids": enc_ax["input_ids"].to("cuda"),
+                        }
+                    )
+                q3_06_frames_regb = build_subject_zero_shot_behavioral_jacobian_frames(
+                    q3_06,
+                    q3_06_descs,
+                    q3_06_ax_batches,
+                    basis_k=48,
+                    r_per_axis=8,
+                )
+                del q3_06, q3_06_tok
+                gc.collect()
+                torch.cuda.empty_cache()
+
+                out_pt = stage_dir / "shard1_sub1b_vis.pt"
+                torch.save(
+                    {
+                        "bert_bundle": {
+                            "cal_attention_mask": bert_cal_enc["attention_mask"].cpu(),
+                            "cal_input_ids": bert_cal_enc["input_ids"].cpu(),
+                            "descriptors": bert_descs,
+                            "frames": bert_frames,
+                            "origin_repo": bert_origin_id,
+                            "specialist_repos": dict(bert_cfg["specialists"]),
+                            "targets_by_specialist": bert_targets_by_sp,
+                            "train_teachers": bert_teachers_by_sp,
+                            "z_by_specialist": bert_z_by_sp,
+                        },
+                        "q05_bundle": {
+                            "cal_attention_mask": q05_cal_enc["attention_mask"].cpu(),
+                            "cal_input_ids": q05_cal_enc["input_ids"].cpu(),
+                            "coder_targets": q05_coder_targets,
+                            "descriptors": q05_descs,
+                            "frames_regime_a": q05_frames_rega,
+                            "origin_repo": q05_origin_id,
+                            "train_teacher_probs": q05_train_teacher,
+                            "val_attention_mask": q05_val_enc["attention_mask"].cpu(),
+                            "val_input_ids": q05_val_enc["input_ids"].cpu(),
+                            "val_teacher_probs": q05_val_teacher,
+                            "z_coder_centered": qp_coder["z_centered"].cpu(),
+                        },
+                        "q3_06_regime_b_bundle": {
+                            "descriptors": q3_06_descs,
+                            "export_slug": str(rb_06_meta["export_slug"]),
+                            "frames_regime_b": q3_06_frames_regb,
+                            "repo_id": rb_06_id,
+                        },
+                        "vision_bundle": {
+                            "cal_pixel_values_224": vis_kl_imgs_cpu,
+                            "descriptors": vit_descs,
+                            "frames": vit_frames,
+                            "origin_repo": vis_origin_id,
+                            "specialist_repos": dict(vis_cfg["specialists"]),
+                            "targets_by_specialist": vit_targets_by_sp,
+                            "train_teachers": vit_teachers_by_sp,
+                            "z_by_specialist": vit_z_by_sp,
+                        },
+                    },
+                    out_pt,
+                )
+                flagship1_stage1b_volume.commit()
+                return {
+                    "d_eval_items_accessed": 0,
+                    "elapsed_sec": round(time.perf_counter() - t0, 3),
+                    "output_artifact": str(out_pt),
+                    "shard_id": shard_id,
+                    "shard_role": shard_role,
+                }
+
+            # ----------------------------------------------------------
+            # WAVE 1 · SHARD 2: Fit-ONLY 1.5B Quartet/R1-1.5B M2 targets + 1B-1.7B Regime-B Jacobian
+            # ----------------------------------------------------------
+            if shard_id == 2:
+                fit_splits = _prepare_stage1b_fit_only_splits(hf_token, stage_dir)
+                text_probes = build_disjoint_keyed_text_probe_suite()
+
+                q15_cfg = STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_1p5b_regime_a"]
+                q15_origin_id = str(q15_cfg["origin"])
+                q15_base, q15_tok = _load_hf_stage1_subject_and_tokenizer(
+                    q15_origin_id,
+                    str(s1_by_repo[q15_origin_id]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cuda",
+                )
+                q15_descs = discover_adapted_subject_modules(
+                    q15_base, modality="causal_llm", arch_family="qwen2_causal"
+                )
+                qp15_origin = encode_hf_subject_keyed_behavioral_packet(
+                    q15_base,
+                    modality="causal_llm",
+                    tokenizer=q15_tok,
+                    text_probes=text_probes,
+                    device="cuda",
+                )
+                q15_base_cpu = q15_base.cpu()
+                del q15_base
+                torch.cuda.empty_cache()
+
+                cal_enc_15 = q15_tok(
+                    [
+                        *fit_splits["d_kl_train_texts"]["coding"][:3],
+                        *fit_splits["d_kl_train_texts"]["science_math"][:3],
+                        *fit_splits["d_kl_train_texts"]["knowledge_work_if"][:2],
+                    ],
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=96,
+                )
+                val_enc_15 = q15_tok(
+                    [
+                        *fit_splits["d_kl_val_texts"]["coding"][:3],
+                        *fit_splits["d_kl_val_texts"]["science_math"][:3],
+                        *fit_splits["d_kl_val_texts"]["knowledge_work_if"][:2],
+                    ],
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=96,
+                )
+
+                q15_targets_by_sp: dict[str, Any] = {}
+                q15_z_by_sp: dict[str, torch.Tensor] = {}
+                q15_train_teachers: dict[str, torch.Tensor] = {}
+                q15_val_teachers: list[torch.Tensor] = []
+
+                for sp_key, sp_repo_raw in sorted(dict(q15_cfg["specialists"]).items()):
+                    sp_repo = str(sp_repo_raw)
+                    sp_mod, _ = _load_hf_stage1_subject_and_tokenizer(
+                        sp_repo,
+                        str(s1_by_repo[sp_repo]["sha"]),
+                        "causal_llm",
+                        hf_token,
+                        device="cuda",
+                    )
+                    sp_pkt = encode_hf_subject_keyed_behavioral_packet(
+                        sp_mod,
+                        modality="causal_llm",
+                        tokenizer=q15_tok,
+                        text_probes=text_probes,
+                        base_response_256=qp15_origin["probe_response_256"],
+                        device="cuda",
+                    )
+                    q15_z_by_sp[sp_key] = sp_pkt["z_centered"].cpu()
+                    with torch.no_grad():
+                        q15_train_teachers[sp_key] = _forward_logits_to_probs(
+                            sp_mod(
+                                cal_enc_15["input_ids"].to("cuda"),
+                                attention_mask=cal_enc_15["attention_mask"].to("cuda"),
+                            ),
+                            attention_mask=cal_enc_15["attention_mask"].to("cuda"),
+                        ).cpu()
+                        q15_val_teachers.append(
+                            _forward_logits_to_probs(
+                                sp_mod(
+                                    val_enc_15["input_ids"].to("cuda"),
+                                    attention_mask=val_enc_15["attention_mask"].to(
+                                        "cuda"
+                                    ),
+                                ),
+                                attention_mask=val_enc_15["attention_mask"].to("cuda"),
+                            ).cpu()
+                        )
+                    sp_cpu = sp_mod.cpu()
+                    del sp_mod
+                    torch.cuda.empty_cache()
+                    q15_targets_by_sp[sp_key] = (
+                        extract_full_weight_specialist_balanced_targets(
+                            sp_cpu, q15_base_cpu, q15_descs, rank=16
+                        )
+                    )
+                    del sp_cpu
+                    gc.collect()
+
+                q15_frames_rega = build_trained_backbone_skill_tangent_frames(
+                    q15_base_cpu,
+                    q15_descs,
+                    [q15_targets_by_sp[k] for k in sorted(q15_targets_by_sp)],
+                    basis_k=48,
+                    r_each=12,
+                )
+                del q15_base_cpu
+                gc.collect()
+
+                # Regime B Behavioral-Jacobian frames on Qwen3-1.7B & Llama-3.2-1B-Instruct (masked pad=-100)
+                regime_b_1b_17b_frames: dict[str, Any] = {}
+                for rb_key in ("qwen3_1p7b", "llama_1b"):
+                    rb_meta = STAGE1B_TRAINING_AND_REGIME_B_REPOS[
+                        "llm_regime_b_targets"
+                    ][rb_key]
+                    rb_repo = str(rb_meta["repo_id"])
+                    rb_arch = str(rb_meta["arch_family"])
+                    rb_mod, rb_tok = _load_hf_stage1_subject_and_tokenizer(
+                        rb_repo,
+                        str(s1_by_repo[rb_repo]["sha"]),
+                        "causal_llm",
+                        hf_token,
+                        device="cuda",
+                    )
+                    rb_descs = discover_adapted_subject_modules(
+                        rb_mod, modality="causal_llm", arch_family=rb_arch
+                    )
+                    rb_batches: list[dict[str, torch.Tensor]] = []
+                    for ax_n in (
+                        "coding",
+                        "science_math",
+                        "general_knowledge",
+                        "knowledge_work_if",
+                    ):
+                        enc_ax = rb_tok(
+                            fit_splits["d_kl_train_texts"][ax_n][:4],
+                            return_tensors="pt",
+                            padding=True,
+                            truncation=True,
+                            max_length=64,
+                        )
+                        rb_batches.append(
+                            {
+                                "attention_mask": enc_ax["attention_mask"].to("cuda"),
+                                "input_ids": enc_ax["input_ids"].to("cuda"),
+                            }
+                        )
+                    rb_frames = build_subject_zero_shot_behavioral_jacobian_frames(
+                        rb_mod, rb_descs, rb_batches, basis_k=48, r_per_axis=8
+                    )
+                    regime_b_1b_17b_frames[rb_repo] = {
+                        "arch_family": rb_arch,
+                        "descriptors": rb_descs,
+                        "export_slug": str(rb_meta["export_slug"]),
+                        "frames_regime_b": rb_frames,
+                    }
+                    del rb_mod, rb_tok
+                    gc.collect()
+                    torch.cuda.empty_cache()
+
+                out_pt = stage_dir / "shard2_1b_1_7b.pt"
+                torch.save(
+                    {
+                        "q15_bundle": {
+                            "cal_attention_mask": cal_enc_15["attention_mask"].cpu(),
+                            "cal_input_ids": cal_enc_15["input_ids"].cpu(),
+                            "descriptors": q15_descs,
+                            "frames_regime_a": q15_frames_rega,
+                            "origin_repo": q15_origin_id,
+                            "targets_by_specialist": q15_targets_by_sp,
+                            "train_teachers": q15_train_teachers,
+                            "val_attention_mask": val_enc_15["attention_mask"].cpu(),
+                            "val_input_ids": val_enc_15["input_ids"].cpu(),
+                            "val_teacher_mean": sum(q15_val_teachers)
+                            / float(len(q15_val_teachers)),
+                            "z_by_specialist": q15_z_by_sp,
+                        },
+                        "regime_b_1b_17b_frames": regime_b_1b_17b_frames,
+                    },
+                    out_pt,
+                )
+                flagship1_stage1b_volume.commit()
+                return {
+                    "d_eval_items_accessed": 0,
+                    "elapsed_sec": round(time.perf_counter() - t0, 3),
+                    "output_artifact": str(out_pt),
+                    "q15_trunk_matrices_extracted": len(q15_descs),
+                    "shard_id": shard_id,
+                    "shard_role": shard_role,
+                }
+
+            # ----------------------------------------------------------
+            # WAVE 2 · SHARD 3: Train Unified Hyper-TANGENT + matched Ablations 1-3,
+            # select z* on D_kl_val, freeze Vision readout heads, & seal pre_eval_freeze_manifest.json
+            # ----------------------------------------------------------
+            if shard_id == 3:
+                fit_splits = _prepare_stage1b_fit_only_splits(hf_token, stage_dir)
+                sh1 = torch.load(
+                    stage_dir / "shard1_sub1b_vis.pt",
+                    map_location="cpu",
+                    weights_only=False,
+                )
+                sh2 = torch.load(
+                    stage_dir / "shard2_1b_1_7b.pt",
+                    map_location="cpu",
+                    weights_only=False,
+                )
+                vb = sh1["vision_bundle"]
+                bb = sh1["bert_bundle"]
+                q05_b = sh1["q05_bundle"]
+                q15_b = sh2["q15_bundle"]
+
+                # 1. INT8 Vision base + pinned native specialist heads for Vision forward-KL (Item 6.4)
+                vit_orig, _ = _load_hf_stage1_subject_and_tokenizer(
+                    str(vb["origin_repo"]),
+                    str(s1_by_repo[str(vb["origin_repo"])]["sha"]),
+                    "vision",
+                    hf_token,
+                    device="cpu",
+                )
+                vit_int8_base, _ = load_subject_int8_quantized(vit_orig)
+                vit_int8_base = vit_int8_base.to("cuda")
+                vis_pinned_models: dict[str, Any] = {}
+                for sp_k, sp_repo_raw in sorted(dict(vb["specialist_repos"]).items()):
+                    sp_repo = str(sp_repo_raw)
+                    v_sp_tmp, _ = _load_hf_stage1_subject_and_tokenizer(
+                        sp_repo,
+                        str(s1_by_repo[sp_repo]["sha"]),
+                        "vision",
+                        hf_token,
+                        device="cpu",
+                    )
+                    vis_pinned_models[sp_k] = PinnedHeadVisionClassifierWrapper(
+                        vit_int8_base, v_sp_tmp
+                    ).to("cuda")
+                    del v_sp_tmp
+
+                # Fit & freeze Vision D_kl_train-ONLY linear readout heads (0 test label access! Item 2.1)
+                vit_orig_cu = vit_orig.to("cuda").eval()
+                frozen_vis_heads: dict[str, dict[str, Any]] = {}
+                for dom_k in ("v1_fine", "v2_aerial", "v3_robust"):
+                    trx = _preprocess_vision_batch_224(
+                        fit_splits["d_kl_vision"][dom_k]["train_x"], dev="cuda"
+                    )
+                    try_y = fit_splits["d_kl_vision"][dom_k]["train_y"]
+                    with torch.no_grad():
+                        ftr = vit_orig_cu(trx).logits.detach().cpu().to(torch.float64)
+                    frozen_vis_heads[dom_k] = fit_firewalled_vision_readout_head(
+                        ftr, try_y
+                    )
+                del vit_orig, vit_orig_cu
+                torch.cuda.empty_cache()
+
+                frozen_heads_pt = ckpt_dir / "frozen_vision_d_kl_train_heads.pt"
+                torch.save(frozen_vis_heads, frozen_heads_pt)
+
+                # 2. INT8 BERT base + pinned native specialist heads for BERT forward-KL (Items 3.1, 6.4)
+                bert_orig, _ = _load_hf_stage1_subject_and_tokenizer(
+                    str(bb["origin_repo"]),
+                    str(s1_by_repo[str(bb["origin_repo"])]["sha"]),
+                    "masked_text_encoder",
+                    hf_token,
+                    device="cpu",
+                )
+                bert_int8_base, _ = load_subject_int8_quantized(bert_orig)
+                bert_int8_base = bert_int8_base.to("cuda")
+                del bert_orig
+                bert_pinned_models: dict[str, Any] = {}
+                for sp_k, sp_repo_raw in sorted(dict(bb["specialist_repos"]).items()):
+                    sp_repo = str(sp_repo_raw)
+                    b_sp_tmp, _ = _load_hf_stage1_subject_and_tokenizer(
+                        sp_repo,
+                        str(s1_by_repo[sp_repo]["sha"]),
+                        "masked_text_encoder",
+                        hf_token,
+                        device="cpu",
+                    )
+                    bert_pinned_models[sp_k] = PinnedHeadSequenceClassifierWrapper(
+                        bert_int8_base, b_sp_tmp
+                    ).to("cuda")
+                    del b_sp_tmp
+
+                # 3. INT8 Causal LLM bases (0.5B & 1.5B in native BF16 dequantized INT8 grid, Item 7)
+                q05_orig, q05_tok = _load_hf_stage1_subject_and_tokenizer(
+                    str(q05_b["origin_repo"]),
+                    str(s1_by_repo[str(q05_b["origin_repo"])]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cpu",
+                )
+                q05_int8, _ = load_subject_int8_quantized(
+                    q05_orig, compute_dtype=torch.bfloat16
+                )
+                q05_int8 = q05_int8.to("cuda")
+
+                q15_orig, q15_tok = _load_hf_stage1_subject_and_tokenizer(
+                    str(q15_b["origin_repo"]),
+                    str(s1_by_repo[str(q15_b["origin_repo"])]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cpu",
+                )
+                q15_int8, _ = load_subject_int8_quantized(
+                    q15_orig, compute_dtype=torch.bfloat16
+                )
+                q15_int8 = q15_int8.to("cuda")
+
+                training_tasks: list[dict[str, Any]] = []
+                for sp_k in sorted(vb["targets_by_specialist"]):
+                    training_tasks.append(
+                        {
+                            "balanced_targets": vb["targets_by_specialist"][sp_k],
+                            "descriptors": vb["descriptors"],
+                            "frames": vb["frames"],
+                            "int8_kl_bundle": {
+                                "int8_base_model": vis_pinned_models[sp_k],
+                                "kl_inputs": vb["cal_pixel_values_224"],
+                                "teacher_probs": vb["train_teachers"][sp_k],
+                            },
+                            "modality": "vision",
+                            "task_id": f"vision_{sp_k}",
+                            "z_target": vb["z_by_specialist"][sp_k],
+                        }
+                    )
+                for sp_k in sorted(bb["targets_by_specialist"]):
+                    training_tasks.append(
+                        {
+                            "balanced_targets": bb["targets_by_specialist"][sp_k],
+                            "descriptors": bb["descriptors"],
+                            "frames": bb["frames"],
+                            "int8_kl_bundle": {
+                                "attention_mask": bb["cal_attention_mask"],
+                                "int8_base_model": bert_pinned_models[sp_k],
+                                "kl_inputs": bb["cal_input_ids"],
+                                "teacher_probs": bb["train_teachers"][sp_k],
+                            },
+                            "modality": "masked_text_encoder",
+                            "task_id": f"bert_l4_{sp_k}",
+                            "z_target": bb["z_by_specialist"][sp_k],
+                        }
+                    )
+                training_tasks.append(
+                    {
+                        "balanced_targets": q05_b["coder_targets"],
+                        "descriptors": q05_b["descriptors"],
+                        "frames": q05_b["frames_regime_a"],
+                        "int8_kl_bundle": {
+                            "attention_mask": q05_b["cal_attention_mask"],
+                            "int8_base_model": q05_int8,
+                            "kl_inputs": q05_b["cal_input_ids"],
+                            "teacher_probs": q05_b["train_teacher_probs"],
+                        },
+                        "modality": "causal_llm",
+                        "task_id": "qwen2p5_0p5b_coder",
+                        "z_target": q05_b["z_coder_centered"],
+                    }
+                )
+                for sp_k in sorted(q15_b["targets_by_specialist"]):
+                    training_tasks.append(
+                        {
+                            "balanced_targets": q15_b["targets_by_specialist"][sp_k],
+                            "descriptors": q15_b["descriptors"],
+                            "frames": q15_b["frames_regime_a"],
+                            "int8_kl_bundle": {
+                                "attention_mask": q15_b["cal_attention_mask"],
+                                "int8_base_model": q15_int8,
+                                "kl_inputs": q15_b["cal_input_ids"],
+                                "teacher_probs": q15_b["train_teachers"][sp_k],
+                            },
+                            "modality": "causal_llm",
+                            "task_id": f"qwen2p5_1p5b_{sp_k}",
+                            "z_target": q15_b["z_by_specialist"][sp_k],
+                        }
+                    )
+
+                # Item 6.4: ablation3_hidden_dim=192 == hidden_dim=192, kl_weight=0.30 across all 3 modalities!
+                trained = train_unified_hyper_tangent_and_ablations(
+                    training_tasks,
+                    basis_k=48,
+                    lora_rank=16,
+                    hidden_dim=192,
+                    ablation3_hidden_dim=192,
+                    steps=120,
+                    lr=2.5e-3,
+                    kl_weight=0.30,
+                    device="cuda",
+                )
+                unified_dec: HyperTangentUnifiedDecoder = trained[
+                    "primary_hyper_tangent"
+                ]
+
+                # Select generalist z* STRICTLY on firewalled D_kl_val with explicit attention_mask!
+                z_sel_15 = select_generalist_z_on_d_kl_val(
+                    unified_dec,
+                    q15_int8,
+                    q15_b["descriptors"],
+                    q15_b["frames_regime_a"],
+                    q15_b["z_by_specialist"],
+                    [
+                        {
+                            "attention_mask": q15_b["val_attention_mask"],
+                            "inputs": q15_b["val_input_ids"],
+                            "teacher_probs": q15_b["val_teacher_mean"],
+                        }
+                    ],
+                )
+                z_sel_05 = select_generalist_z_on_d_kl_val(
+                    unified_dec,
+                    q05_int8,
+                    q05_b["descriptors"],
+                    q05_b["frames_regime_a"],
+                    {"coder_0p5b": q05_b["z_coder_centered"]},
+                    [
+                        {
+                            "attention_mask": q05_b["val_attention_mask"],
+                            "inputs": q05_b["val_input_ids"],
+                            "teacher_probs": q05_b["val_teacher_probs"],
+                        }
+                    ],
+                )
+                z_star_vis = (
+                    sum(vb["z_by_specialist"].values())
+                    / float(len(vb["z_by_specialist"]))
+                ).to(torch.float32)
+
+                del (
+                    vit_int8_base,
+                    vis_pinned_models,
+                    bert_int8_base,
+                    bert_pinned_models,
+                    q05_int8,
+                    q15_int8,
+                )
+                gc.collect()
+                torch.cuda.empty_cache()
+
+                z_star_15 = z_sel_15["selected_z_star_tensor"].cpu()
+                z_star_05 = z_sel_05["selected_z_star_tensor"].cpu()
+
+                unified_ckpt_path = ckpt_dir / "unified_hyper_tangent_v1.pt"
+                torch.save(
+                    {
+                        "ablation1_state_dict": trained["ablation1_raw_mse"]
+                        .cpu()
+                        .state_dict(),
+                        "ablation2_state_dict": trained["ablation2_balanced_mse"]
+                        .cpu()
+                        .state_dict(),
+                        "ablation3_state_dict": trained["ablation3_single_modality"]
+                        .cpu()
+                        .state_dict(),
+                        "config": {
+                            "ablation3_hidden_dim": 192,
+                            "basis_k": 48,
+                            "hidden_dim": 192,
+                            "lora_rank": 16,
+                            "z_dim": BEHAVIORAL_Z_DIM,
+                        },
+                        "loss_trace": trained["loss_trace"],
+                        "parameter_and_objective_parity_audit": trained[
+                            "parameter_and_objective_parity_audit"
+                        ],
+                        "unified_state_dict": unified_dec.cpu().state_dict(),
+                        "z_sel_05": {
+                            k: v
+                            for k, v in z_sel_05.items()
+                            if k != "selected_z_star_tensor"
+                        },
+                        "z_sel_15": {
+                            k: v
+                            for k, v in z_sel_15.items()
+                            if k != "selected_z_star_tensor"
+                        },
+                        "z_star_05": z_star_05,
+                        "z_star_15": z_star_15,
+                        "z_star_vis": z_star_vis.cpu(),
+                    },
+                    unified_ckpt_path,
+                )
+
+                unified_cpu = unified_dec.cpu()
+                staged_exports: dict[str, Any] = {}
+                ckpt_paths_for_freeze: dict[str, Path] = {
+                    "frozen_vision_d_kl_train_heads": frozen_heads_pt,
+                    "unified_hyper_tangent_v1": unified_ckpt_path,
+                }
+
+                q05_exp_dir = ckpt_dir / "qwen2p5_0p5b_hyper_tangent_bf16"
+                facs_05 = unified_cpu.decode_subject(
+                    z_star_05, q05_b["descriptors"], q05_b["frames_regime_a"]
+                )
+                staged_exports["qwen2p5_0p5b_regime_a_bf16"] = (
+                    export_standalone_merged_hf_pretrained(
+                        q05_orig,
+                        facs_05,
+                        q05_b["descriptors"],
+                        q05_exp_dir,
+                        tokenizer=q05_tok,
+                        export_dtype=torch.bfloat16,
+                    )
+                )
+                ckpt_paths_for_freeze["qwen2p5_0p5b_regime_a_bf16"] = q05_exp_dir
+                torch.save(
+                    {
+                        k: (v[0].to(torch.float16), v[1].to(torch.float16))
+                        for k, v in facs_05.items()
+                    },
+                    ckpt_dir / "qwen2p5_0p5b_int8_qlora_factors.pt",
+                )
+                del q05_orig, facs_05
+                gc.collect()
+
+                q15_exp_dir = ckpt_dir / "qwen2p5_1p5b_hyper_tangent_bf16"
+                facs_15 = unified_cpu.decode_subject(
+                    z_star_15, q15_b["descriptors"], q15_b["frames_regime_a"]
+                )
+                staged_exports["qwen2p5_1p5b_regime_a_bf16"] = (
+                    export_standalone_merged_hf_pretrained(
+                        q15_orig,
+                        facs_15,
+                        q15_b["descriptors"],
+                        q15_exp_dir,
+                        tokenizer=q15_tok,
+                        export_dtype=torch.bfloat16,
+                    )
+                )
+                ckpt_paths_for_freeze["qwen2p5_1p5b_regime_a_bf16"] = q15_exp_dir
+                torch.save(
+                    {
+                        k: (v[0].to(torch.float16), v[1].to(torch.float16))
+                        for k, v in facs_15.items()
+                    },
+                    ckpt_dir / "qwen2p5_1p5b_int8_qlora_factors.pt",
+                )
+                del q15_orig, facs_15
+                gc.collect()
+
+                # Regime B standalone BF16 exports on unseen target architectures
+                rb_06_b = sh1["q3_06_regime_b_bundle"]
+                rb_06_repo = str(rb_06_b["repo_id"])
+                rb_06_slug = str(rb_06_b["export_slug"])
+                q3_06_orig, q3_06_tok = _load_hf_stage1_subject_and_tokenizer(
+                    rb_06_repo,
+                    str(s1_by_repo[rb_06_repo]["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    device="cpu",
+                )
+                facs_q3_06 = unified_cpu.decode_subject(
+                    z_star_05,
+                    rb_06_b["descriptors"],
+                    rb_06_b["frames_regime_b"],
+                )
+                q3_06_dir = ckpt_dir / rb_06_slug
+                staged_exports[rb_06_slug] = export_standalone_merged_hf_pretrained(
+                    q3_06_orig,
+                    facs_q3_06,
+                    rb_06_b["descriptors"],
+                    q3_06_dir,
+                    tokenizer=q3_06_tok,
+                    export_dtype=torch.bfloat16,
+                )
+                ckpt_paths_for_freeze[rb_06_slug] = q3_06_dir
+                del q3_06_orig, facs_q3_06
+                gc.collect()
+
+                for rb_repo, rb_info in sorted(
+                    sh2["regime_b_1b_17b_frames"].items()
+                ):
+                    out_slug = str(rb_info["export_slug"])
+                    rb_orig, rb_tok = _load_hf_stage1_subject_and_tokenizer(
+                        rb_repo,
+                        str(s1_by_repo[rb_repo]["sha"]),
+                        "causal_llm",
+                        hf_token,
+                        device="cpu",
+                    )
+                    rb_facs = unified_cpu.decode_subject(
+                        z_star_15, rb_info["descriptors"], rb_info["frames_regime_b"]
+                    )
+                    rb_exp_dir = ckpt_dir / out_slug
+                    staged_exports[out_slug] = export_standalone_merged_hf_pretrained(
+                        rb_orig,
+                        rb_facs,
+                        rb_info["descriptors"],
+                        rb_exp_dir,
+                        tokenizer=rb_tok,
+                        export_dtype=torch.bfloat16,
+                    )
+                    ckpt_paths_for_freeze[out_slug] = rb_exp_dir
+                    del rb_orig, rb_facs
+                    gc.collect()
+
+                # Item 2.2: Seal pre_eval_freeze_manifest.json BEFORE any held-out D_eval scoring exists!
+                freeze_doc = write_pre_eval_freeze_manifest(
+                    stage_dir / "pre_eval_freeze_manifest.json",
+                    checkpoint_paths_by_id=ckpt_paths_for_freeze,
+                    selected_z_stars_by_backbone={
+                        str(q05_b["origin_repo"]): z_sel_05["selected_z_star"],
+                        str(q15_b["origin_repo"]): z_sel_15["selected_z_star"],
+                        str(vb["origin_repo"]): [
+                            round(float(x), 6) for x in z_star_vis.tolist()
+                        ],
+                    },
+                    frozen_vision_head_sha256_by_domain={
+                        dom_k: str(h_doc["head_sha256"])
+                        for dom_k, h_doc in sorted(frozen_vis_heads.items())
+                    },
+                    lofo_ridge_grid=(1e-2,),
+                    eval_results_dir=stage_dir / "eval_results",
+                )
+
+                flagship1_stage1b_volume.commit()
+                return {
+                    "ablation3_parity_audit": trained[
+                        "parameter_and_objective_parity_audit"
+                    ],
+                    "d_eval_items_accessed": 0,
+                    "elapsed_sec": round(time.perf_counter() - t0, 3),
+                    "pre_eval_freeze_sha256": freeze_doc["pre_eval_freeze_sha256"],
+                    "shard_id": shard_id,
+                    "shard_role": shard_role,
+                    "staged_exports": staged_exports,
+                    "unified_checkpoint": str(unified_ckpt_path),
+                }
+
+    # ==================================================================
+    # WAVE 3 (SHARDS 4 & 5): POST-FREEZE HELD-OUT EVALUATION ONLY
+    # Verifies `pre_eval_freeze_manifest.json` FIRST; ZERO Python exec on GPU!
+    # ==================================================================
+    if shard_id in (4, 5):
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
-        splits = _prepare_and_firewall_stage1b_four_role_splits(hf_token, stage_dir)
-        s1_by_repo = {str(m["repo_id"]): m for m in manifest_doc["stage1_active_models"]}
-        sh0 = torch.load(stage_dir / "shard0_atlas.pt", map_location="cpu", weights_only=False)
-        sh1 = torch.load(stage_dir / "shard1_sub1b_vis.pt", map_location="cpu", weights_only=False)
-        sh2 = torch.load(stage_dir / "shard2_1b_1_7b.pt", map_location="cpu", weights_only=False)
-        ckpt_doc = torch.load(
-            ckpt_dir / "unified_hyper_tangent_v1.pt", map_location="cpu", weights_only=False
+        freeze_doc = verify_pre_eval_freeze_manifest(
+            stage_dir / "pre_eval_freeze_manifest.json",
+            verify_checkpoints_on_disk=True,
         )
+        pre_sha = str(freeze_doc["pre_eval_freeze_sha256"])
+        fit_splits = _prepare_stage1b_fit_only_splits(hf_token, stage_dir)
+        eval_splits = _prepare_stage1b_eval_only_splits(
+            hf_token,
+            stage_dir,
+            fit_bundle_for_post_freeze_verification=fit_splits,
+        )
+        eval_manifest_sha = str(eval_splits["d_eval_item_manifest_sha256"])
+        cand_dir = stage_dir / "eval_candidates"
+        eval_res_dir = stage_dir / "eval_results"
+        cand_dir.mkdir(parents=True, exist_ok=True)
+        eval_res_dir.mkdir(parents=True, exist_ok=True)
 
+        ckpt_doc = torch.load(
+            ckpt_dir / "unified_hyper_tangent_v1.pt",
+            map_location="cpu",
+            weights_only=False,
+        )
         c = ckpt_doc["config"]
         p_dec = HyperTangentUnifiedDecoder(
-            z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["hidden_dim"]
+            z_dim=c["z_dim"],
+            basis_k=c["basis_k"],
+            lora_rank=c["lora_rank"],
+            hidden_dim=c["hidden_dim"],
         )
         p_dec.load_state_dict(ckpt_doc["unified_state_dict"])
         ab1_dec = RawFactorMSEHyperDecoder(
-            z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["hidden_dim"]
+            z_dim=c["z_dim"],
+            basis_k=c["basis_k"],
+            lora_rank=c["lora_rank"],
+            hidden_dim=c["hidden_dim"],
         )
         ab1_dec.load_state_dict(ckpt_doc["ablation1_state_dict"])
         ab2_dec = BalancedSVDMSEHyperDecoder(
-            z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["hidden_dim"]
+            z_dim=c["z_dim"],
+            basis_k=c["basis_k"],
+            lora_rank=c["lora_rank"],
+            hidden_dim=c["hidden_dim"],
         )
         ab2_dec.load_state_dict(ckpt_doc["ablation2_state_dict"])
         ab3_dec = SingleModalityHyperDecoderBank(
-            z_dim=c["z_dim"], basis_k=c["basis_k"], lora_rank=c["lora_rank"], hidden_dim=c["ablation3_hidden_dim"]
+            z_dim=c["z_dim"],
+            basis_k=c["basis_k"],
+            lora_rank=c["lora_rank"],
+            hidden_dim=c["ablation3_hidden_dim"],
         )
         ab3_dec.load_state_dict(ckpt_doc["ablation3_state_dict"])
         p_dec.eval()
@@ -4332,280 +6144,869 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -
         ab2_dec.eval()
         ab3_dec.eval()
 
-        # 1. Reload standalone BF16 Qwen2.5-1.5B Hyper-TANGENT directly via AutoModelForCausalLM (0 PEFT!)
-        if "peft" in sys.modules:
-            raise RuntimeError("Forbidden peft import present during standalone BF16 reload!")
-        q15_dir = str(ckpt_dir / "qwen2p5_1p5b_hyper_tangent_bf16")
-        q15_rel = AutoModelForCausalLM.from_pretrained(
-            q15_dir, dtype=torch.bfloat16, trust_remote_code=False
-        ).to("cuda")
-        q15_tok = AutoTokenizer.from_pretrained(q15_dir, trust_remote_code=False)
-        q15_tok.padding_side = "left"
-        ev_15_ht = _evaluate_llm_on_640_aa_mirror(q15_rel, q15_tok, splits["d_eval_llm_640"], batch_size=16)
-        del q15_rel
-        torch.cuda.empty_cache()
-
-        q15_orig, _ = _load_hf_stage1_subject_and_tokenizer(
-            "Qwen/Qwen2.5-1.5B-Instruct", s1_by_repo["Qwen/Qwen2.5-1.5B-Instruct"]["sha"], "causal_llm", hf_token, device="cpu"
-        )
-        q15_b = sh2["q15_bundle"]
-        z15 = ckpt_doc["z_star_15"].to(torch.float32)
-        q15_descs, q15_fr = q15_b["descriptors"], q15_b["frames_regime_a"]
-        q15_tgts = q15_b["targets_by_specialist"]
-
-        q15_prec = deploy_subject_precision_variants(
-            q15_orig.to(torch.float32), p_dec.decode_subject(z15, q15_descs, q15_fr), q15_descs
-        )
-        ev_15_qlora = _evaluate_llm_on_640_aa_mirror(
-            q15_prec["int8_unmerged_qlora"].to("cuda"), q15_tok, splits["d_eval_llm_640"], batch_size=16
-        )
-        ev_15_fixed = _evaluate_llm_on_640_aa_mirror(
-            q15_prec["int8_fixed_scale_merged"].to(torch.bfloat16).to("cuda"), q15_tok, splits["d_eval_llm_640"], batch_size=16
-        )
-        del q15_prec
-        torch.cuda.empty_cache()
-
-        # Ablations 1-3 & Merging Baselines (Task Arithmetic, TIES, DARE-TIES, Naive Factor Avg) on exact same trunk!
-        ab1_15_f = {
-            d.module_name: (*ab1_dec.decode_layer(z15, d, q15_fr[d.module_name]), torch.zeros(16))
-            for d in q15_descs
-        }
-        ta_15_f: dict[str, Any] = {}
-        ties_15_f: dict[str, Any] = {}
-        dare_15_f: dict[str, Any] = {}
-        naive_15_f: dict[str, Any] = {}
-        sp_keys = sorted(q15_tgts.keys())
-        for d in q15_descs:
-            mn = d.module_name
-            tvs = [q15_tgts[sk][mn]["delta_2d"] for sk in sp_keys]
-            fps = [(q15_tgts[sk][mn]["b_bal"], q15_tgts[sk][mn]["a_bal"]) for sk in sp_keys]
-            ta_15_f[mn] = canonical_balanced_lora_factors(merge_task_arithmetic(tvs), rank=16)
-            ties_15_f[mn] = canonical_balanced_lora_factors(merge_ties(tvs, density=0.5), rank=16)
-            dare_15_f[mn] = canonical_balanced_lora_factors(merge_dare_ties(tvs, drop_rate=0.3, density=0.5), rank=16)
-            naive_15_f[mn] = canonical_balanced_lora_factors(merge_naive_lora_factors(fps), rank=16)
-
-        variant_specs_15 = [
-            ("Ablation 1 (Raw-Factor MSE)", ab1_15_f),
-            ("Ablation 2 (M2 Balanced-SVD MSE Only)", ab2_dec.decode_subject(z15, q15_descs, q15_fr)),
-            ("Ablation 3 (Single-Modality Decoder)", ab3_dec.decode_subject(z15, q15_descs, q15_fr)),
-            ("Task Arithmetic", ta_15_f),
-            ("TIES-Merging", ties_15_f),
-            ("DARE-TIES", dare_15_f),
-            ("Naive Factor Averaging", naive_15_f),
-        ]
-        extra_15_evals: dict[str, Any] = {}
-        for v_lbl, v_facs in variant_specs_15:
-            m_var = materialize_merged_full_weight_subject(
-                q15_orig, v_facs, q15_descs, export_dtype=torch.bfloat16
-            ).to("cuda")
-            extra_15_evals[v_lbl] = _evaluate_llm_on_640_aa_mirror(
-                m_var, q15_tok, splits["d_eval_llm_640"], batch_size=16
+        # --------------------------------------------------------------
+        # WAVE 3 · SHARD 4: Post-Freeze Vision + Sub-1B Anchors & Decoded/Baseline Arms
+        # --------------------------------------------------------------
+        if shard_id == 4:
+            sh1 = torch.load(
+                stage_dir / "shard1_sub1b_vis.pt",
+                map_location="cpu",
+                weights_only=False,
             )
-            del m_var
-            torch.cuda.empty_cache()
-        del q15_orig
-        gc.collect()
+            frozen_vis_heads = torch.load(
+                ckpt_dir / "frozen_vision_d_kl_train_heads.pt",
+                map_location="cpu",
+                weights_only=False,
+            )
 
-        def _mk_15_row(lbl: str, ev_d: dict[str, Any]) -> dict[str, Any]:
-            ps = ev_d["pillar_scores"]
-            return {
-                "aa_mirror_composite": ev_d["aa_mirror_composite_index"],
-                "backbone_origin": "Qwen/Qwen2.5-1.5B-Instruct",
-                "ci_95_high": ev_d["bootstrap_95ci"][1],
-                "ci_95_low": ev_d["bootstrap_95ci"][0],
-                "coding": ps["coding"],
-                "general_knowledge": ps["general_knowledge"],
-                "knowledge_work_if": ps["knowledge_work_if"],
-                "method_label": lbl,
-                "regime": REGIME_A_WITHIN_BACKBONE_LABEL,
-                "science_math": ps["science_math"],
+            # 1. Tier-2 Vision Anchors (readout heads fit strictly on D_kl_train labels, Item 2.1!)
+            vision_anchor_results: dict[str, dict[str, float]] = {}
+            for v_repo in TIER2_VISION_ANCHOR_REPOS:
+                v_arm_id = f"vision_anchor:{v_repo}"
+                cached_v = try_load_verified_eval_arm_receipt(
+                    eval_res_dir,
+                    arm_id=v_arm_id,
+                    expected_pre_eval_freeze_sha256=pre_sha,
+                    expected_eval_item_manifest_sha256=eval_manifest_sha,
+                )
+                if cached_v is not None:
+                    vision_anchor_results[v_repo] = dict(cached_v["summary_metrics"])
+                    continue
+
+                vm_meta = s1_by_repo[v_repo]
+                v_mod, _ = _load_hf_stage1_subject_and_tokenizer(
+                    v_repo,
+                    str(vm_meta["sha"]),
+                    "vision",
+                    hf_token,
+                    family_group=str(vm_meta["family_group"]),
+                    device="cuda",
+                )
+                dom_eval_scores: dict[str, float] = {}
+                per_img_pairs: list[tuple[str, float]] = []
+                for dom_k in ("v1_fine", "v2_aerial", "v3_robust"):
+                    trx = _preprocess_vision_batch_224(
+                        fit_splits["d_kl_vision"][dom_k]["train_x"], dev="cuda"
+                    )
+                    try_y = fit_splits["d_kl_vision"][dom_k]["train_y"]
+                    tex_raw, tey = eval_splits["d_eval_vision"][dom_k]
+                    tex = _preprocess_vision_batch_224(tex_raw, dev="cuda")
+                    with torch.no_grad():
+                        f_tr = v_mod(trx)
+                        f_tr_t = (
+                            (f_tr.logits if hasattr(f_tr, "logits") else f_tr)
+                            .detach()
+                            .cpu()
+                            .to(torch.float64)
+                        )
+                        f_te = v_mod(tex)
+                        f_te_t = (
+                            (f_te.logits if hasattr(f_te, "logits") else f_te)
+                            .detach()
+                            .cpu()
+                            .to(torch.float64)
+                        )
+                    h_doc = fit_firewalled_vision_readout_head(f_tr_t, try_y)
+                    preds = predict_with_frozen_vision_readout_head(f_te_t, h_doc)
+                    hits = (preds == tey).to(torch.float64)
+                    dom_eval_scores[dom_k] = round(float(hits.mean().item()), 6)
+                    for img_i, sc_i in enumerate(hits.tolist()):
+                        per_img_pairs.append((f"vis_eval:{dom_k}:{img_i}", float(sc_i)))
+                write_idempotent_eval_arm_receipt(
+                    eval_res_dir,
+                    arm_id=v_arm_id,
+                    pre_eval_freeze_sha256=pre_sha,
+                    eval_item_manifest_sha256=eval_manifest_sha,
+                    per_item_results=per_img_pairs,
+                    summary_metrics=dom_eval_scores,
+                )
+                vision_anchor_results[v_repo] = dom_eval_scores
+                del v_mod
+                torch.cuda.empty_cache()
+
+            # 2. Vision Regime-A decoded / ablation / merge variants with frozen Wave-2 D_kl_train heads
+            vb = sh1["vision_bundle"]
+            vis_origin_id = str(vb["origin_repo"])
+            vit0, _ = _load_hf_stage1_subject_and_tokenizer(
+                vis_origin_id,
+                str(s1_by_repo[vis_origin_id]["sha"]),
+                "vision",
+                hf_token,
+                device="cpu",
+            )
+            vz = ckpt_doc["z_star_vis"].to(torch.float32)
+            v_descs, v_frames = vb["descriptors"], vb["frames"]
+            v_tgts_map = vb["targets_by_specialist"]
+            v_sp_keys = sorted(v_tgts_map.keys())
+
+            class _FrozenReadoutViT(torch.nn.Module):
+                def __init__(self, trunk: Any, head_doc: dict[str, Any]) -> None:
+                    super().__init__()
+                    self.trunk = trunk
+                    self.head_doc = head_doc
+
+                def forward(self, imgs: torch.Tensor) -> torch.Tensor:
+                    x_rs = _preprocess_vision_batch_224(imgs, dev="cuda")
+                    lg = self.trunk(x_rs).logits.detach().cpu().to(torch.float64)
+                    idx_to_raw = torch.tensor(
+                        self.head_doc["idx_to_raw_label"], dtype=torch.long
+                    )
+                    max_raw = max(int(idx_to_raw.max().item()) + 1, len(idx_to_raw))
+                    w = self.head_doc["delta_weight"].to(torch.float64)
+                    b = self.head_doc["delta_bias"].to(torch.float64)
+                    cls_scores = lg @ w.transpose(0, 1) + b.unsqueeze(0)
+                    full_scores = torch.full(
+                        (int(lg.shape[0]), max_raw), -1e9, dtype=torch.float32
+                    )
+                    full_scores[:, idx_to_raw] = cls_scores.to(torch.float32)
+                    return full_scores.to(imgs.device)
+
+            def _eval_vis_variant(v_mod_cpu: Any, label_s: str) -> dict[str, Any]:
+                v_cu = v_mod_cpu.to("cuda").eval()
+                v1_x, v1_y = eval_splits["d_eval_vision"]["v1_fine"]
+                v2_x, v2_y = eval_splits["d_eval_vision"]["v2_aerial"]
+                v3_x, v3_y = eval_splits["d_eval_vision"]["v3_robust"]
+                with torch.no_grad():
+                    f1 = (
+                        v_cu(_preprocess_vision_batch_224(v1_x, dev="cuda"))
+                        .logits.detach()
+                        .cpu()
+                    )
+                    p1 = predict_with_frozen_vision_readout_head(
+                        f1, frozen_vis_heads["v1_fine"]
+                    )
+                    a1 = float((p1 == v1_y).to(torch.float64).mean().item())
+                    f2 = (
+                        v_cu(_preprocess_vision_batch_224(v2_x, dev="cuda"))
+                        .logits.detach()
+                        .cpu()
+                    )
+                    p2 = predict_with_frozen_vision_readout_head(
+                        f2, frozen_vis_heads["v2_aerial"]
+                    )
+                    a2 = float((p2 == v2_y).to(torch.float64).mean().item())
+                res_3 = evaluate_vision_three_domains(
+                    _FrozenReadoutViT(v_cu, frozen_vis_heads["v3_robust"]),
+                    fine_grained_batch=(v3_x[:8], v3_y[:8]),
+                    aerial_batch=(v3_x[:8], v3_y[:8]),
+                    robust_clean_batch=(v3_x, v3_y),
+                )
+                a3_clean = float(res_3["domain_v3_clean_acc"])
+                a3_15c = float(res_3["domain_v3_mean_15_corruption_acc"])
+                comp_v = (a1 + a2 + 0.5 * (a3_clean + a3_15c)) / 3.0
+                del v_cu
+                torch.cuda.empty_cache()
+                return {
+                    "backbone": vis_origin_id,
+                    "composite_3domain_vision_score": round(comp_v, 6),
+                    "domain_v1_fine_grained_acc": round(a1, 6),
+                    "domain_v2_aerial_texture_acc": round(a2, 6),
+                    "domain_v3_clean_acc": round(a3_clean, 6),
+                    "domain_v3_mean_15_corruption_acc": round(a3_15c, 6),
+                    "method_label": label_s,
+                }
+
+            v_ab1_f = {
+                d.module_name: (
+                    *ab1_dec.decode_layer(vz, d, v_frames[d.module_name]),
+                    torch.zeros(16),
+                )
+                for d in v_descs
             }
+            v_ta_f = {
+                d.module_name: canonical_balanced_lora_factors(
+                    merge_task_arithmetic(
+                        [v_tgts_map[sk][d.module_name]["delta_2d"] for sk in v_sp_keys]
+                    ),
+                    rank=16,
+                )
+                for d in v_descs
+            }
+            v_ties_f = {
+                d.module_name: canonical_balanced_lora_factors(
+                    merge_ties(
+                        [v_tgts_map[sk][d.module_name]["delta_2d"] for sk in v_sp_keys],
+                        density=0.5,
+                    ),
+                    rank=16,
+                )
+                for d in v_descs
+            }
+            vision_rows: list[dict[str, Any]] = [
+                _eval_vis_variant(vit0, "Origin z=0 (Unedited)"),
+            ]
+            for v_lbl, v_fac_map in (
+                (
+                    "Hyper-TANGENT Joint Multi-Modal",
+                    p_dec.decode_subject(vz, v_descs, v_frames),
+                ),
+                (
+                    "Ablation 3 (Single-Modality Control)",
+                    ab3_dec.decode_subject(vz, v_descs, v_frames),
+                ),
+                ("Ablation 1 (Raw-Factor MSE)", v_ab1_f),
+                (
+                    "Ablation 2 (M2 Balanced-SVD MSE Only)",
+                    ab2_dec.decode_subject(vz, v_descs, v_frames),
+                ),
+                ("Task Arithmetic", v_ta_f),
+                ("TIES-Merging", v_ties_f),
+            ):
+                m_vis = materialize_merged_full_weight_subject(vit0, v_fac_map, v_descs)
+                vision_rows.append(_eval_vis_variant(m_vis, v_lbl))
+                del m_vis
+                gc.collect()
+            del vit0
+            gc.collect()
 
-        anc_1b = sh2["anchor_1b_evals"]
-        rega_15_rows = [
-            _mk_15_row("Origin z=0 (Unedited)", anc_1b["Qwen/Qwen2.5-1.5B-Instruct"]),
-            _mk_15_row("Coder Specialist (1.5B)", anc_1b["Qwen/Qwen2.5-Coder-1.5B-Instruct"]),
-            _mk_15_row("Math Specialist (1.5B)", anc_1b["Qwen/Qwen2.5-Math-1.5B-Instruct"]),
-            _mk_15_row("DeepSeek-R1-Distill Specialist (1.5B)", anc_1b["deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"]),
-            _mk_15_row("Hyper-TANGENT BF16 Standalone", ev_15_ht),
-            _mk_15_row("Hyper-TANGENT INT8 Unmerged QLoRA", ev_15_qlora),
-            _mk_15_row("Hyper-TANGENT INT8 Fixed-Scale Merged", ev_15_fixed),
-            *[_mk_15_row(v_lbl, extra_15_evals[v_lbl]) for v_lbl, _ in variant_specs_15],
-        ]
+            # 3. Post-Freeze Sub-1B Tier-2 LLM Anchors + 0.5B/0.6B Decoded & Streaming Precision Arms
+            if "peft" in sys.modules:
+                raise RuntimeError(
+                    "Forbidden peft import present during standalone BF16 reload!"
+                )
+            arm_bundles_sh4: list[dict[str, Any]] = []
+            anchor_repo_to_arm_sh4: dict[str, str] = {}
 
-        # 2. Regime B zero-shot unseen-backbone reload & evaluation (Qwen3-1.7B & Llama-3.2-1B-Instruct)
-        regb_rows: list[dict[str, Any]] = []
-        for rb_repo, slug, rb_arch in (
-            ("Qwen/Qwen3-1.7B", "qwen3_1p7b_zero_shot_hyper_tangent_bf16", "qwen3_qknorm_causal"),
-            ("meta-llama/Llama-3.2-1B-Instruct", "llama3p2_1b_zero_shot_hyper_tangent_bf16", "llama_smollm_falcon_olmo_pythia"),
-        ):
-            rb_path = ckpt_dir / slug
-            if not rb_path.exists() or rb_repo not in anc_1b:
-                continue
-            rb_rel = AutoModelForCausalLM.from_pretrained(
-                str(rb_path), dtype=torch.bfloat16, trust_remote_code=False
+            sub1b_anchors = [
+                r
+                for r in TIER2_STRATIFIED_LLM_ANCHOR_REPOS
+                if int(s1_by_repo[r]["exact_unique_storage_params"]) < 900_000_000
+            ]
+            for a_repo in sub1b_anchors:
+                am = s1_by_repo[a_repo]
+                a_arm_id = f"anchor:{a_repo}"
+                anchor_repo_to_arm_sh4[a_repo] = a_arm_id
+                mod_a, tok_a = _load_hf_stage1_subject_and_tokenizer(
+                    a_repo,
+                    str(am["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    family_group=str(am["family_group"]),
+                    device="cuda",
+                )
+                arm_bundles_sh4.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        a_arm_id,
+                        mod_a,
+                        tok_a,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=24,
+                        device="cuda",
+                    )
+                )
+                del mod_a, tok_a
+                gc.collect()
+                torch.cuda.empty_cache()
+
+            q05_bf16_dir = str(ckpt_dir / "qwen2p5_0p5b_hyper_tangent_bf16")
+            q05_rel = AutoModelForCausalLM.from_pretrained(
+                q05_bf16_dir, dtype=torch.bfloat16, trust_remote_code=False
             ).to("cuda")
-            rb_tok = AutoTokenizer.from_pretrained(str(rb_path), trust_remote_code=False)
-            rb_tok.padding_side = "left"
-            ev_rb_ht = _evaluate_llm_on_640_aa_mirror(rb_rel, rb_tok, splits["d_eval_llm_640"], batch_size=16)
-            del rb_rel
+            q05_tok = AutoTokenizer.from_pretrained(q05_bf16_dir, trust_remote_code=False)
+            q05_tok.padding_side = "left"
+            arm_bundles_sh4.append(
+                _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                    "rega_0p5b:hyper_tangent_bf16",
+                    q05_rel,
+                    q05_tok,
+                    eval_splits["d_eval_llm_640"],
+                    pre_eval_freeze_sha256=pre_sha,
+                    eval_item_manifest_sha256=eval_manifest_sha,
+                    candidates_cache_dir=cand_dir,
+                    batch_size=24,
+                )
+            )
+            del q05_rel
             torch.cuda.empty_cache()
 
-            ev_rb_base = anc_1b[rb_repo]
-            regb_rows.extend(
-                [
-                    {
-                        "aa_mirror_composite": ev_rb_base["aa_mirror_composite_index"],
-                        "coding": ev_rb_base["pillar_scores"]["coding"],
-                        "general_knowledge": ev_rb_base["pillar_scores"]["general_knowledge"],
-                        "knowledge_work_if": ev_rb_base["pillar_scores"]["knowledge_work_if"],
-                        "merge_applicability": evaluate_cross_arch_merge_applicability(
-                            ["qwen2_causal"], rb_arch, 0
-                        ),
-                        "method_label": "Origin z=0 (Unedited)",
-                        "regime": REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
-                        "science_math": ev_rb_base["pillar_scores"]["science_math"],
-                        "target_backbone": rb_repo,
-                    },
-                    {
-                        "aa_mirror_composite": ev_rb_ht["aa_mirror_composite_index"],
-                        "coding": ev_rb_ht["pillar_scores"]["coding"],
-                        "general_knowledge": ev_rb_ht["pillar_scores"]["general_knowledge"],
-                        "knowledge_work_if": ev_rb_ht["pillar_scores"]["knowledge_work_if"],
-                        "merge_applicability": "ZERO_SHOT_BEHAVIORAL_JACOBIAN_FRAME",
-                        "method_label": "Hyper-TANGENT BF16 Standalone Zero-Shot",
-                        "regime": REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
-                        "science_math": ev_rb_ht["pillar_scores"]["science_math"],
-                        "target_backbone": rb_repo,
-                    },
+            # Item 7: Stream precision variants ONE AT A TIME in native BF16 (`0` 5-copy FP32 spikes!)
+            q05_b = sh1["q05_bundle"]
+            q05_origin_id = str(q05_b["origin_repo"])
+            q05_orig, _ = _load_hf_stage1_subject_and_tokenizer(
+                q05_origin_id,
+                str(s1_by_repo[q05_origin_id]["sha"]),
+                "causal_llm",
+                hf_token,
+                device="cpu",
+            )
+            z05 = ckpt_doc["z_star_05"].to(torch.float32)
+            q05_descs, q05_fr = q05_b["descriptors"], q05_b["frames_regime_a"]
+            q05_facs = p_dec.decode_subject(z05, q05_descs, q05_fr)
+
+            for v_name, v_mod, _v_aud in iter_subject_precision_variants_streaming(
+                q05_orig,
+                q05_facs,
+                q05_descs,
+                variant_names=("int8_unmerged_qlora", "int8_fixed_scale_merged"),
+                int8_compute_dtype=torch.bfloat16,
+            ):
+                v_cu = v_mod.to("cuda")
+                arm_bundles_sh4.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        f"rega_0p5b:{v_name}",
+                        v_cu,
+                        q05_tok,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=24,
+                    )
+                )
+                del v_cu, v_mod
+                gc.collect()
+                torch.cuda.empty_cache()
+
+            ab1_05_f = {
+                d.module_name: (
+                    *ab1_dec.decode_layer(z05, d, q05_fr[d.module_name]),
+                    torch.zeros(16),
+                )
+                for d in q05_descs
+            }
+            for ab_slug, ab_facs in (
+                ("rega_0p5b:ablation1_raw_mse", ab1_05_f),
+                (
+                    "rega_0p5b:ablation2_balanced_mse",
+                    ab2_dec.decode_subject(z05, q05_descs, q05_fr),
+                ),
+                (
+                    "rega_0p5b:ablation3_single_modality",
+                    ab3_dec.decode_subject(z05, q05_descs, q05_fr),
+                ),
+            ):
+                m_ab = materialize_merged_full_weight_subject(
+                    q05_orig, ab_facs, q05_descs, export_dtype=torch.bfloat16
+                ).to("cuda")
+                arm_bundles_sh4.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        ab_slug,
+                        m_ab,
+                        q05_tok,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=24,
+                    )
+                )
+                del m_ab
+                gc.collect()
+                torch.cuda.empty_cache()
+            del q05_orig
+            gc.collect()
+
+            rb_06_b = sh1["q3_06_regime_b_bundle"]
+            rb_06_repo = str(rb_06_b["repo_id"])
+            q3_06_dir = str(ckpt_dir / str(rb_06_b["export_slug"]))
+            q3_06_rel = AutoModelForCausalLM.from_pretrained(
+                q3_06_dir, dtype=torch.bfloat16, trust_remote_code=False
+            ).to("cuda")
+            q3_06_tok = AutoTokenizer.from_pretrained(q3_06_dir, trust_remote_code=False)
+            q3_06_tok.padding_side = "left"
+            arm_bundles_sh4.append(
+                _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                    "regb_qwen3_0p6b:hyper_tangent_bf16",
+                    q3_06_rel,
+                    q3_06_tok,
+                    eval_splits["d_eval_llm_640"],
+                    pre_eval_freeze_sha256=pre_sha,
+                    eval_item_manifest_sha256=eval_manifest_sha,
+                    candidates_cache_dir=cand_dir,
+                    batch_size=24,
+                )
+            )
+            del q3_06_rel
+            torch.cuda.empty_cache()
+
+            q05_coder_repo = str(
+                STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_sub1b_regime_a"][
+                    "specialists"
+                ]["coder_0p5b"]
+            )
+            sub1b_rega_specs = [
+                {
+                    "arm_id": f"anchor:{q05_origin_id}",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Origin z=0 (Unedited)",
+                },
+                {
+                    "arm_id": f"anchor:{q05_coder_repo}",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Coder Specialist (0.5B)",
+                },
+                {
+                    "arm_id": "rega_0p5b:hyper_tangent_bf16",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Hyper-TANGENT BF16 Standalone",
+                },
+                {
+                    "arm_id": "rega_0p5b:int8_unmerged_qlora",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Hyper-TANGENT INT8 Unmerged QLoRA",
+                },
+                {
+                    "arm_id": "rega_0p5b:int8_fixed_scale_merged",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Hyper-TANGENT INT8 Fixed-Scale Merged",
+                },
+                {
+                    "arm_id": "rega_0p5b:ablation1_raw_mse",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Ablation 1 (Raw-Factor MSE)",
+                },
+                {
+                    "arm_id": "rega_0p5b:ablation2_balanced_mse",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Ablation 2 (M2 Balanced-SVD MSE Only)",
+                },
+                {
+                    "arm_id": "rega_0p5b:ablation3_single_modality",
+                    "backbone_origin": q05_origin_id,
+                    "method_label": "Ablation 3 (Single-Modality Decoder)",
+                },
+            ]
+            sub1b_regb_specs = [
+                {
+                    "arm_id": f"anchor:{rb_06_repo}",
+                    "merge_applicability": evaluate_cross_arch_merge_applicability(
+                        ["qwen2_causal"], "qwen3_qknorm_causal", 0
+                    ),
+                    "method_label": "Origin z=0 (Unedited)",
+                    "target_backbone": rb_06_repo,
+                },
+                {
+                    "arm_id": "regb_qwen3_0p6b:hyper_tangent_bf16",
+                    "merge_applicability": "ZERO_SHOT_BEHAVIORAL_JACOBIAN_FRAME",
+                    "method_label": "Hyper-TANGENT BF16 Standalone Zero-Shot",
+                    "target_backbone": rb_06_repo,
+                },
+            ]
+            paired_refs_sh4 = {
+                r["arm_id"]: f"anchor:{q05_origin_id}"
+                for r in sub1b_rega_specs
+                if r["arm_id"] != f"anchor:{q05_origin_id}"
+            }
+            paired_refs_sh4["regb_qwen3_0p6b:hyper_tangent_bf16"] = (
+                f"anchor:{rb_06_repo}"
+            )
+
+            out_doc = {
+                "anchor_repo_to_arm_id": anchor_repo_to_arm_sh4,
+                "arm_bundles": arm_bundles_sh4,
+                "elapsed_sec": round(time.perf_counter() - t0, 3),
+                "paired_reference_by_arm": paired_refs_sh4,
+                "peft_imported_during_standalone_reload": False,
+                "pre_eval_freeze_sha256": pre_sha,
+                "shard_id": shard_id,
+                "shard_role": shard_role,
+                "sub1b_regime_a_row_specs": sub1b_rega_specs,
+                "sub1b_regime_b_row_specs": sub1b_regb_specs,
+                "vision_anchor_results": vision_anchor_results,
+                "vision_eval_rows": vision_rows,
+            }
+            (stage_dir / "shard4_eval.json").write_text(
+                json.dumps(out_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+            )
+            flagship1_stage1b_volume.commit()
+            return out_doc
+
+        # --------------------------------------------------------------
+        # WAVE 3 · SHARD 5: Post-Freeze 1B-1.78B Anchors + 1.5B/1.7B/1B Arms & Atlas Context
+        # --------------------------------------------------------------
+        if shard_id == 5:
+            sh0 = torch.load(
+                stage_dir / "shard0_atlas.pt",
+                map_location="cpu",
+                weights_only=False,
+            )
+            sh2 = torch.load(
+                stage_dir / "shard2_1b_1_7b.pt",
+                map_location="cpu",
+                weights_only=False,
+            )
+
+            if "peft" in sys.modules:
+                raise RuntimeError(
+                    "Forbidden peft import present during standalone BF16 reload!"
+                )
+            arm_bundles_sh5: list[dict[str, Any]] = []
+            anchor_repo_to_arm_sh5: dict[str, str] = {}
+
+            anchors_1b_plus = list(
+                dict.fromkeys(
+                    r
+                    for r in [
+                        *TIER2_STRATIFIED_LLM_ANCHOR_REPOS,
+                        *STAGE1B_TRAINING_AND_REGIME_B_REPOS[
+                            "extra_1b_plus_eval_anchors"
+                        ],
+                    ]
+                    if r in s1_by_repo
+                    and int(s1_by_repo[r]["exact_unique_storage_params"]) >= 900_000_000
+                )
+            )
+            for a_repo in anchors_1b_plus:
+                am = s1_by_repo[a_repo]
+                a_arm_id = f"anchor:{a_repo}"
+                anchor_repo_to_arm_sh5[a_repo] = a_arm_id
+                mod_a, tok_a = _load_hf_stage1_subject_and_tokenizer(
+                    a_repo,
+                    str(am["sha"]),
+                    "causal_llm",
+                    hf_token,
+                    family_group=str(am["family_group"]),
+                    device="cuda",
+                )
+                arm_bundles_sh5.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        a_arm_id,
+                        mod_a,
+                        tok_a,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=16,
+                        device="cuda",
+                    )
+                )
+                del mod_a, tok_a
+                gc.collect()
+                torch.cuda.empty_cache()
+
+            # 1. Reload standalone BF16 Qwen2.5-1.5B Hyper-TANGENT (0 PEFT!)
+            q15_dir = str(ckpt_dir / "qwen2p5_1p5b_hyper_tangent_bf16")
+            q15_rel = AutoModelForCausalLM.from_pretrained(
+                q15_dir, dtype=torch.bfloat16, trust_remote_code=False
+            ).to("cuda")
+            q15_tok = AutoTokenizer.from_pretrained(q15_dir, trust_remote_code=False)
+            q15_tok.padding_side = "left"
+            arm_bundles_sh5.append(
+                _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                    "rega_1p5b:hyper_tangent_bf16",
+                    q15_rel,
+                    q15_tok,
+                    eval_splits["d_eval_llm_640"],
+                    pre_eval_freeze_sha256=pre_sha,
+                    eval_item_manifest_sha256=eval_manifest_sha,
+                    candidates_cache_dir=cand_dir,
+                    batch_size=16,
+                )
+            )
+            del q15_rel
+            torch.cuda.empty_cache()
+
+            # 2. Item 7: Stream 1.5B INT8 precision variants ONE AT A TIME in native BF16 (`<= 6.69 GiB`!)
+            q15_b = sh2["q15_bundle"]
+            q15_origin_id = str(q15_b["origin_repo"])
+            q15_orig, _ = _load_hf_stage1_subject_and_tokenizer(
+                q15_origin_id,
+                str(s1_by_repo[q15_origin_id]["sha"]),
+                "causal_llm",
+                hf_token,
+                device="cpu",
+            )
+            z15 = ckpt_doc["z_star_15"].to(torch.float32)
+            q15_descs, q15_fr = q15_b["descriptors"], q15_b["frames_regime_a"]
+            q15_tgts = q15_b["targets_by_specialist"]
+            q15_facs = p_dec.decode_subject(z15, q15_descs, q15_fr)
+
+            for v_name, v_mod, _v_aud in iter_subject_precision_variants_streaming(
+                q15_orig,
+                q15_facs,
+                q15_descs,
+                variant_names=("int8_unmerged_qlora", "int8_fixed_scale_merged"),
+                int8_compute_dtype=torch.bfloat16,
+            ):
+                v_cu = v_mod.to("cuda")
+                arm_bundles_sh5.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        f"rega_1p5b:{v_name}",
+                        v_cu,
+                        q15_tok,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=16,
+                    )
+                )
+                del v_cu, v_mod
+                gc.collect()
+                torch.cuda.empty_cache()
+
+            ab1_15_f = {
+                d.module_name: (
+                    *ab1_dec.decode_layer(z15, d, q15_fr[d.module_name]),
+                    torch.zeros(16),
+                )
+                for d in q15_descs
+            }
+            ta_15_f: dict[str, Any] = {}
+            ties_15_f: dict[str, Any] = {}
+            dare_15_f: dict[str, Any] = {}
+            naive_15_f: dict[str, Any] = {}
+            sp_keys = sorted(q15_tgts.keys())
+            for d in q15_descs:
+                mn = d.module_name
+                tvs = [q15_tgts[sk][mn]["delta_2d"] for sk in sp_keys]
+                fps = [
+                    (q15_tgts[sk][mn]["b_bal"], q15_tgts[sk][mn]["a_bal"])
+                    for sk in sp_keys
                 ]
-            )
+                ta_15_f[mn] = canonical_balanced_lora_factors(
+                    merge_task_arithmetic(tvs), rank=16
+                )
+                ties_15_f[mn] = canonical_balanced_lora_factors(
+                    merge_ties(tvs, density=0.5), rank=16
+                )
+                dare_15_f[mn] = canonical_balanced_lora_factors(
+                    merge_dare_ties(tvs, drop_rate=0.3, density=0.5), rank=16
+                )
+                naive_15_f[mn] = canonical_balanced_lora_factors(
+                    merge_naive_lora_factors(fps), rank=16
+                )
 
-        # 3. Leave-One-Family-Out (LOFO) 4-Pillar Linear Ridge across all measured Tier-2 LLM anchors
-        all_anchor_evals = {**sh1["sub1b_anchor_evals"], **anc_1b}
-        atlas_by_node = {str(r["node_id"]): dict(r) for r in sh0["atlas_records"]}
-        lofo_records: list[dict[str, Any]] = []
-        for a_repo, ev_a in sorted(all_anchor_evals.items()):
-            if a_repo not in atlas_by_node:
-                continue
-            ar = atlas_by_node[a_repo]
-            ar["aa_mirror_measured"] = ev_a["pillar_scores"]
-            ar["efficiency_metrology"] = ev_a["efficiency_metrology"]
-            lofo_records.append(
+            variant_specs_15 = [
+                (
+                    "rega_1p5b:ablation1_raw_mse",
+                    "Ablation 1 (Raw-Factor MSE)",
+                    ab1_15_f,
+                ),
+                (
+                    "rega_1p5b:ablation2_balanced_mse",
+                    "Ablation 2 (M2 Balanced-SVD MSE Only)",
+                    ab2_dec.decode_subject(z15, q15_descs, q15_fr),
+                ),
+                (
+                    "rega_1p5b:ablation3_single_modality",
+                    "Ablation 3 (Single-Modality Decoder)",
+                    ab3_dec.decode_subject(z15, q15_descs, q15_fr),
+                ),
+                ("rega_1p5b:task_arithmetic", "Task Arithmetic", ta_15_f),
+                ("rega_1p5b:ties_merging", "TIES-Merging", ties_15_f),
+                ("rega_1p5b:dare_ties", "DARE-TIES", dare_15_f),
+                (
+                    "rega_1p5b:naive_factor_avg",
+                    "Naive Factor Averaging",
+                    naive_15_f,
+                ),
+            ]
+            for v_arm_id, _v_lbl, v_facs in variant_specs_15:
+                m_var = materialize_merged_full_weight_subject(
+                    q15_orig, v_facs, q15_descs, export_dtype=torch.bfloat16
+                ).to("cuda")
+                arm_bundles_sh5.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        v_arm_id,
+                        m_var,
+                        q15_tok,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=16,
+                    )
+                )
+                del m_var
+                gc.collect()
+                torch.cuda.empty_cache()
+            del q15_orig
+            gc.collect()
+
+            q15_sp_cfg = STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_1p5b_regime_a"][
+                "specialists"
+            ]
+            rega_15_specs = [
                 {
-                    "dsprobe_features": ar["dsprobe_features"],
-                    "family": ar["family"],
-                    "node_id": ar["node_id"],
-                    "pillar_scores": ev_a["pillar_scores"],
-                    "probex_features": ar["probex_features"],
-                    "repo_id": ar["repo_id"],
-                    "sha": ar["sha"],
-                    "unique_params": ar["unique_params"],
-                    "z": ar["z"],
-                }
-            )
+                    "arm_id": f"anchor:{q15_origin_id}",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "Origin z=0 (Unedited)",
+                },
+                {
+                    "arm_id": f"anchor:{q15_sp_cfg['coder_1p5b']}",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "Coder Specialist (1.5B)",
+                },
+                {
+                    "arm_id": f"anchor:{q15_sp_cfg['math_1p5b']}",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "Math Specialist (1.5B)",
+                },
+                {
+                    "arm_id": f"anchor:{q15_sp_cfg['r1_distill_1p5b']}",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "DeepSeek-R1-Distill Specialist (1.5B)",
+                },
+                {
+                    "arm_id": "rega_1p5b:hyper_tangent_bf16",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "Hyper-TANGENT BF16 Standalone",
+                },
+                {
+                    "arm_id": "rega_1p5b:int8_unmerged_qlora",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "Hyper-TANGENT INT8 Unmerged QLoRA",
+                },
+                {
+                    "arm_id": "rega_1p5b:int8_fixed_scale_merged",
+                    "backbone_origin": q15_origin_id,
+                    "method_label": "Hyper-TANGENT INT8 Fixed-Scale Merged",
+                },
+                *[
+                    {
+                        "arm_id": v_aid,
+                        "backbone_origin": q15_origin_id,
+                        "method_label": v_lbl,
+                    }
+                    for v_aid, v_lbl, _ in variant_specs_15
+                ],
+            ]
 
-        lofo_res = evaluate_held_out_family_linear_geometry(
-            lofo_records, ridge=1e-2, n_bootstrap=1000
-        )
-
-        # Project predicted 4-pillar scores onto all Stage-1 nodes + append 45 Stage-2 metadata slots
-        w_proj = torch.tensor(lofo_res["full_atlas_projection_weights"], dtype=torch.float64)
-        b_proj = torch.tensor(lofo_res["full_atlas_projection_bias"], dtype=torch.float64)
-        t_names = lofo_res["target_names"]
-        final_nodes: list[dict[str, Any]] = []
-        for n_rec in atlas_by_node.values():
-            zv = torch.tensor(n_rec["z"], dtype=torch.float64)
-            pred_v = (zv @ w_proj.T + b_proj).tolist()
-            n_rec["aa_mirror_z_predicted"] = {
-                t_names[i]: round(float(pred_v[i]), 6) for i in range(len(t_names))
+            # 3. Regime B zero-shot unseen-backbone reload & generation (Qwen3-1.7B & Llama-3.2-1B)
+            regb_1b_17b_specs: list[dict[str, Any]] = []
+            paired_refs_sh5 = {
+                r["arm_id"]: f"anchor:{q15_origin_id}"
+                for r in rega_15_specs
+                if r["arm_id"] != f"anchor:{q15_origin_id}"
             }
-            if n_rec["repo_id"] in sh1["vision_anchor_results"]:
-                n_rec["vision_scores"] = sh1["vision_anchor_results"][n_rec["repo_id"]]
-            final_nodes.append(n_rec)
+            for rb_key in ("qwen3_1p7b", "llama_1b"):
+                rb_meta = STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_regime_b_targets"][
+                    rb_key
+                ]
+                rb_repo = str(rb_meta["repo_id"])
+                slug = str(rb_meta["export_slug"])
+                rb_arch = str(rb_meta["arch_family"])
+                rb_path = ckpt_dir / slug
+                if not rb_path.exists():
+                    continue
+                rb_arm_id = f"regb_{rb_key}:hyper_tangent_bf16"
+                rb_rel = AutoModelForCausalLM.from_pretrained(
+                    str(rb_path), dtype=torch.bfloat16, trust_remote_code=False
+                ).to("cuda")
+                rb_tok = AutoTokenizer.from_pretrained(
+                    str(rb_path), trust_remote_code=False
+                )
+                rb_tok.padding_side = "left"
+                arm_bundles_sh5.append(
+                    _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+                        rb_arm_id,
+                        rb_rel,
+                        rb_tok,
+                        eval_splits["d_eval_llm_640"],
+                        pre_eval_freeze_sha256=pre_sha,
+                        eval_item_manifest_sha256=eval_manifest_sha,
+                        candidates_cache_dir=cand_dir,
+                        batch_size=16,
+                    )
+                )
+                del rb_rel
+                torch.cuda.empty_cache()
 
-        # Append the 45 Stage-2 metadata-only frontier schema slots (30 models + 15 LoRAs)
-        for s2m in manifest_doc["stage2_metadata_only_models"]:
-            final_nodes.append(
-                {
-                    "family": str(s2m["family_group"]),
-                    "is_full_weight_subject": True,
-                    "modality": str(s2m["modality"]),
-                    "node_id": f"stage2:{s2m['repo_id']}",
-                    "precision": "BF16",
-                    "repo_id": str(s2m["repo_id"]),
-                    "sha": str(s2m["sha"]),
-                    "specialty": str(s2m["role_tag"]),
-                    "stage2_evidence_gated_only": True,
-                    "stage_tier": "stage2_evidence_gated_metadata_only",
-                    "unique_params": int(s2m["exact_unique_storage_params"]),
-                    "z": None,
-                }
+                paired_refs_sh5[rb_arm_id] = f"anchor:{rb_repo}"
+                regb_1b_17b_specs.extend(
+                    [
+                        {
+                            "arm_id": f"anchor:{rb_repo}",
+                            "merge_applicability": evaluate_cross_arch_merge_applicability(
+                                ["qwen2_causal"], rb_arch, 0
+                            ),
+                            "method_label": "Origin z=0 (Unedited)",
+                            "target_backbone": rb_repo,
+                        },
+                        {
+                            "arm_id": rb_arm_id,
+                            "merge_applicability": "ZERO_SHOT_BEHAVIORAL_JACOBIAN_FRAME",
+                            "method_label": "Hyper-TANGENT BF16 Standalone Zero-Shot",
+                            "target_backbone": rb_repo,
+                        },
+                    ]
+                )
+
+            # 45 Stage-2 metadata-only frontier schema slots (30 models + 15 LoRAs)
+            stage2_metadata_nodes: list[dict[str, Any]] = []
+            for s2m in manifest_doc["stage2_metadata_only_models"]:
+                stage2_metadata_nodes.append(
+                    {
+                        "family": str(s2m["family_group"]),
+                        "is_full_weight_subject": True,
+                        "modality": str(s2m["modality"]),
+                        "node_id": f"stage2:{s2m['repo_id']}",
+                        "precision": "BF16",
+                        "repo_id": str(s2m["repo_id"]),
+                        "sha": str(s2m["sha"]),
+                        "specialty": str(s2m["role_tag"]),
+                        "stage2_evidence_gated_only": True,
+                        "stage_tier": "stage2_evidence_gated_metadata_only",
+                        "unique_params": int(s2m["exact_unique_storage_params"]),
+                        "z": None,
+                    }
+                )
+            for s2l in manifest_doc["stage2_verified_peft_lora_nodes"]:
+                stage2_metadata_nodes.append(
+                    {
+                        "family": "stage2_peft_lora",
+                        "is_full_weight_subject": False,
+                        "modality": str(s2l.get("base_modality", "causal_llm")),
+                        "node_id": f"stage2_lora:{s2l['adapter_repo_id']}",
+                        "precision": "BF16_MERGED_LORA",
+                        "repo_id": str(s2l["adapter_repo_id"]),
+                        "sha": str(s2l["sha"]),
+                        "specialty": f"stage2_lora_of:{s2l['base_repo_id']}",
+                        "stage2_evidence_gated_only": True,
+                        "stage_tier": "stage2_evidence_gated_metadata_only",
+                        "unique_params": int(s2l["exact_unique_storage_params"]),
+                        "z": None,
+                    }
+                )
+
+            combined_fw_audit = {
+                **dict(eval_splits["firewall_audit"]),
+                **dict(fit_splits.get("fit_firewall_pre_audit") or {}),
+            }
+
+            out_doc = {
+                "ablation3_parity_audit": ckpt_doc[
+                    "parameter_and_objective_parity_audit"
+                ],
+                "anchor_repo_to_arm_id": anchor_repo_to_arm_sh5,
+                "arm_bundles": arm_bundles_sh5,
+                "atlas_reconciliation": sh0["atlas_reconciliation"],
+                "continuous_spectrum_and_qr_diagnostics": sh0[
+                    "continuous_spectrum_and_qr_diagnostics"
+                ],
+                "cross_scale_size_and_training_contrasts": sh0[
+                    "cross_scale_size_and_training_contrasts"
+                ],
+                "elapsed_sec": round(time.perf_counter() - t0, 3),
+                "firewall_audit": combined_fw_audit,
+                "paired_reference_by_arm": paired_refs_sh5,
+                "peft_imported_during_standalone_reload": False,
+                "pre_eval_freeze_sha256": pre_sha,
+                "rega_15_row_specs": rega_15_specs,
+                "regb_1b_17b_row_specs": regb_1b_17b_specs,
+                "same_size_post_training_angle_rows": sh0[
+                    "same_size_post_training_angle_rows"
+                ],
+                "same_size_post_training_geometries": sh0[
+                    "same_size_post_training_geometries"
+                ],
+                "shard0_atlas_records": sh0["atlas_records"],
+                "shard_id": shard_id,
+                "shard_role": shard_role,
+                "stage2_metadata_nodes": stage2_metadata_nodes,
+                "z_sel_05": ckpt_doc["z_sel_05"],
+                "z_sel_15": ckpt_doc["z_sel_15"],
+            }
+            (stage_dir / "shard5_eval.json").write_text(
+                json.dumps(out_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
-        for s2l in manifest_doc["stage2_verified_peft_lora_nodes"]:
-            final_nodes.append(
-                {
-                    "family": "stage2_peft_lora",
-                    "is_full_weight_subject": False,
-                    "modality": str(s2l.get("base_modality", "causal_llm")),
-                    "node_id": f"stage2_lora:{s2l['adapter_repo_id']}",
-                    "precision": "BF16_MERGED_LORA",
-                    "repo_id": str(s2l["adapter_repo_id"]),
-                    "sha": str(s2l["sha"]),
-                    "specialty": f"stage2_lora_of:{s2l['base_repo_id']}",
-                    "stage2_evidence_gated_only": True,
-                    "stage_tier": "stage2_evidence_gated_metadata_only",
-                    "unique_params": int(s2l["exact_unique_storage_params"]),
-                    "z": None,
-                }
-            )
-
-        primary_cap_geom = sh0["capability_geometries"].get(
-            "Qwen/Qwen2.5-1.5B",
-            next(iter(sh0["capability_geometries"].values()), None),
-        )
-        atlas_out_path = art_dir / ATLAS_CANONICAL_FILENAME
-        atlas_doc = export_muat_behavioral_atlas_json(
-            final_nodes,
-            capability_geometry={
-                "all_shift_trees": sh0["capability_geometries"],
-                "primary_qwen2p5_1p5b_tree": primary_cap_geom,
-            },
-            continuous_spectrum_and_qr_diagnostics=sh0[
-                "continuous_spectrum_and_qr_diagnostics"
-            ],
-            held_out_family_validation=lofo_res,
-            output_path=atlas_out_path,
-        )
-
-        out_doc = {
-            "atlas_summary": {
-                "num_nodes": atlas_doc["num_nodes"],
-                "num_stage1_measured_nodes": atlas_doc["num_stage1_measured_nodes"],
-                "num_stage2_metadata_slots": atlas_doc["num_stage2_metadata_slots"],
-            },
-            "capability_geometries": sh0["capability_geometries"],
-            "continuous_spectrum_and_qr_diagnostics": sh0[
-                "continuous_spectrum_and_qr_diagnostics"
-            ],
-            "elapsed_sec": round(time.perf_counter() - t0, 3),
-            "firewall_audit": splits["firewall_audit"],
-            "lofo_validation": lofo_res,
-            "peft_imported_during_standalone_reload": False,
-            "rega_15_rows": rega_15_rows,
-            "regb_1b_17b_rows": regb_rows,
-            "shard_id": shard_id,
-            "shard_role": shard_role,
-            "z_sel_05": ckpt_doc["z_sel_05"],
-            "z_sel_15": ckpt_doc["z_sel_15"],
-        }
-        (stage_dir / "shard5_eval.json").write_text(
-            json.dumps(out_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
-        # Include serialized atlas_doc in return payload for local repo writeback
-        out_doc["atlas_doc"] = atlas_doc
-        flagship1_stage1b_volume.commit()
-        return out_doc
+            flagship1_stage1b_volume.commit()
+            return out_doc
 
     raise ValueError(f"Unknown Stage-1B shard_id: {shard_id}")
 
@@ -4614,8 +7015,12 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -
 def main(
     mode: str = "phase1a-preflight",
     confirm_astra_flagship1_stage1b_approved: bool = False,
+    authoritative_reservation_entry_id: str = "",
 ) -> None:
-    """Execute Flagship 1 Phase 1A CPU census/preflight or Astra-gated Stage-1B 6xL4 run."""
+    """Execute Flagship 1 Phase 1A v1.3 CPU preflight or Astra-gated Stage-1B 6xL4 + 2xJudge run.
+
+    Pure-stdlib local entrypoint safe to run on `agents.zeno` (zero PyTorch / NumPy imports!).
+    """
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -4626,19 +7031,10 @@ def main(
         ProjectBillingGuard,
         resolve_shared_billing_registry_path,
     )
+    from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
 
     ast_meta = verify_flagship1_driver_ast_and_phase1b_gate()
     reg_path = resolve_shared_billing_registry_path(REPO_ROOT)
-    # Hard safety guard: never write directly to canonical shared_project_billing_registry.json
-    # from this isolated worktree!
-    if "shared_project_billing_registry.json" in str(reg_path):
-        raise RuntimeError(
-            "Single-writer ledger isolation guard: set "
-            "MUAT_AUTHORITATIVE_BILLING_REGISTRY=/tmp/flagship1_v1_2_billing.json!"
-        )
-
-    guard = ProjectBillingGuard(reg_path)
-    active_aid = str(getattr(app, "app_id", "") or "")
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
 
     if mode == "phase1a-census":
@@ -4648,15 +7044,26 @@ def main(
         )
 
     if mode == "phase1a-preflight":
-        spec = BatchReservationSpec(
+        # Worktree preflights MUST use an isolated /tmp registry so Carbon's shared ledger is untouched!
+        if "shared_project_billing_registry.json" in str(reg_path):
+            raise RuntimeError(
+                "Single-writer ledger isolation guard: set "
+                "MUAT_AUTHORITATIVE_BILLING_REGISTRY=/tmp/flagship1_v1_3_billing.json!"
+            )
+
+        guard = ProjectBillingGuard(reg_path)
+        active_aid = str(getattr(app, "app_id", "") or "")
+
+        # 1. Off-Pi CPU preflight (7-file historical SHA check, Ruff, pytest, F1..F10, manifest_v1_3)
+        spec_preflight = BatchReservationSpec(
             study_id=FLAGSHIP1_STUDY_ID,
-            stage="flagship1_phase1a_v1_2_cpu_preflight",
+            stage="flagship1_phase1a_v1_3_cpu_preflight",
             decorated_timeout_sec=FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP1_CPU_RATE_USD_PER_HR,
         )
-        eid = guard.reserve_batch(
-            spec,
+        eid_pre = guard.reserve_batch(
+            spec_preflight,
             study_subcap_usd=FLAGSHIP1_STUDY_SUBCAP_USD,
             actual_worker_timeout_sec=int(
                 ast_meta["timeouts"]["run_flagship1_phase1a_preflight_remote"]
@@ -4666,20 +7073,96 @@ def main(
         try:
             res = json.loads(run_flagship1_phase1a_preflight_remote.remote())
             fin_aid = str(getattr(app, "app_id", "") or active_aid)
-            fin_entry = guard.finalize_batch(
-                eid,
+            fin_pre_entry = guard.finalize_batch(
+                eid_pre,
                 succeeded=True,
                 worker_elapsed_secs=[float(res["elapsed_sec"])],
                 app_id=fin_aid,
             )
         except Exception as exc:
             guard.finalize_batch(
-                eid,
+                eid_pre,
                 succeeded=False,
                 app_id=str(getattr(app, "app_id", "") or active_aid),
                 error_summary=str(exc),
             )
             raise
+
+        # 2. Live Modal smoke test of isolated CPU code judge (`block_network=True, secrets=[], volumes={}`)
+        spec_judge_smoke = BatchReservationSpec(
+            study_id=FLAGSHIP1_STUDY_ID,
+            stage="flagship1_phase1a_v1_3_isolated_cpu_judge_smoke",
+            decorated_timeout_sec=FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
+            n_workers=1,
+            rate_usd_per_hr=FLAGSHIP1_CPU_RATE_USD_PER_HR,
+        )
+        eid_judge = guard.reserve_batch(
+            spec_judge_smoke,
+            study_subcap_usd=FLAGSHIP1_STUDY_SUBCAP_USD,
+            actual_worker_timeout_sec=int(
+                ast_meta["timeouts"]["run_flagship1_isolated_cpu_code_judge_remote"]
+            ),
+            app_id=fin_aid,
+        )
+        try:
+            smoke_harness = {
+                "sub_benchmark": "HumanEval-OfficialCheck-64",
+                "test_code": (
+                    "def check(fn):\n"
+                    "    assert fn(2, 3) == 5\n"
+                    "    assert fn(-1, 4) == 3\n"
+                    "check(add_two)\n"
+                ),
+            }
+            judge_smoke = run_flagship1_isolated_cpu_code_judge_remote.remote(
+                {
+                    "jobs": [
+                        {
+                            "arm_id": "preflight_smoke",
+                            "candidate_code": "def add_two(a, b):\n    return a + b\n",
+                            "harness": smoke_harness,
+                            "item_id": "smoke_valid_pass",
+                            "sub_benchmark": "HumanEval-OfficialCheck-64",
+                        },
+                        {
+                            "arm_id": "preflight_smoke",
+                            "candidate_code": "def add_two(a, b):\n    pass\n",
+                            "harness": smoke_harness,
+                            "item_id": "smoke_noop_fail",
+                            "sub_benchmark": "HumanEval-OfficialCheck-64",
+                        },
+                    ],
+                    "timeout_sec": 3.0,
+                }
+            )
+            fin_aid = str(getattr(app, "app_id", "") or fin_aid)
+            fin_judge_entry = guard.finalize_batch(
+                eid_judge,
+                succeeded=True,
+                worker_elapsed_secs=[float(judge_smoke["elapsed_sec"])],
+                app_id=fin_aid,
+            )
+        except Exception as exc:
+            guard.finalize_batch(
+                eid_judge,
+                succeeded=False,
+                app_id=str(getattr(app, "app_id", "") or fin_aid),
+                error_summary=str(exc),
+            )
+            raise
+
+        scores_by_smoke_id = {
+            str(r["item_id"]): float(r["score"]) for r in judge_smoke["results"]
+        }
+        if (
+            scores_by_smoke_id.get("smoke_valid_pass") != 1.0
+            or scores_by_smoke_id.get("smoke_noop_fail") != 0.0
+            or not judge_smoke.get("noop_self_check_passed_zero")
+            or not judge_smoke["boundary_audit"].get("isolated_boundary_verified")
+        ):
+            raise RuntimeError(
+                f"Isolated CPU code judge live smoke verification failed: {judge_smoke}"
+            )
 
         reg_data = guard.load_registry()
         cum_flagship1_usd = guard.compute_effective_spend(
@@ -4696,35 +7179,72 @@ def main(
             if e.get("study_id") == FLAGSHIP1_STUDY_ID
         ]
 
-        # Emit flagship1_phase1a_manifest_v1_2.json (leaving census, v1, & v1.1 untouched!)
-        manifest_v1_2_doc = res.pop("manifest_v1_2_doc")
-        manifest_v1_2_out = m6_dir / "flagship1_phase1a_manifest_v1_2.json"
-        man_v1_2_txt = json.dumps(manifest_v1_2_doc, indent=2, sort_keys=True) + "\n"
-        manifest_v1_2_out.write_text(man_v1_2_txt, encoding="utf-8")
-        man_v1_2_sha = hashlib.sha256(man_v1_2_txt.encode("utf-8")).hexdigest()
-        if man_v1_2_sha != res["manifest_v1_2_sha256"]:
-            raise RuntimeError("Manifest v1.2 SHA-256 serialization mismatch!")
+        # Emit flagship1_phase1a_manifest_v1_3.json (leaving all 7 historical artifacts untouched!)
+        manifest_v1_3_doc = res.pop("manifest_v1_3_doc")
+        manifest_v1_3_out = m6_dir / "flagship1_phase1a_manifest_v1_3.json"
+        man_v1_3_txt = json.dumps(manifest_v1_3_doc, indent=2, sort_keys=True) + "\n"
+        manifest_v1_3_out.write_text(man_v1_3_txt, encoding="utf-8")
+        man_v1_3_sha = hashlib.sha256(man_v1_3_txt.encode("utf-8")).hexdigest()
+        if man_v1_3_sha != res["manifest_v1_3_sha256"]:
+            raise RuntimeError("Manifest v1.3 SHA-256 serialization mismatch!")
+
+        total_reserved_this_run = round(
+            float(spec_preflight.upper_bound_usd)
+            + float(spec_judge_smoke.upper_bound_usd),
+            6,
+        )
+        total_metered_this_run = round(
+            float(fin_pre_entry["metered_upper_usd"])
+            + float(fin_judge_entry["metered_upper_usd"]),
+            6,
+        )
 
         res["ast_phase1b_gate_audit"] = ast_meta
+        res["isolated_cpu_code_judge_live_smoke"] = {
+            "boundary_audit": judge_smoke["boundary_audit"],
+            "elapsed_sec": float(judge_smoke["elapsed_sec"]),
+            "jobs_graded": judge_smoke["jobs_graded"],
+            "metered_upper_usd": float(fin_judge_entry["metered_upper_usd"]),
+            "noop_self_check_passed_zero": judge_smoke["noop_self_check_passed_zero"],
+            "reserved_upper_bound_usd": float(spec_judge_smoke.upper_bound_usd),
+            "scores_by_item_id": scores_by_smoke_id,
+        }
         res["billing_ledger_handoff_for_carbon"] = {
             "all_flagship1_phase1a_dispatches": flagship1_entries,
             "app_id": fin_aid,
             "cumulative_flagship1_phase1a_effective_usd": cum_flagship1_usd,
-            "elapsed_sec": float(res["elapsed_sec"]),
+            "elapsed_sec_isolated_judge_smoke": float(judge_smoke["elapsed_sec"]),
+            "elapsed_sec_preflight": float(res["elapsed_sec"]),
             "isolated_billing_registry": str(reg_path),
-            "metered_upper_usd": float(fin_entry["metered_upper_usd"]),
+            "metered_upper_usd_isolated_judge_smoke": float(
+                fin_judge_entry["metered_upper_usd"]
+            ),
+            "metered_upper_usd_preflight": float(fin_pre_entry["metered_upper_usd"]),
+            "metered_upper_usd_total_v1_3_run": total_metered_this_run,
             "phase1a_ceiling_usd": FLAGSHIP1_PHASE1A_CPU_CEILING_USD,
+            "phase1b_ast_reserved_isolated_cpu_judge_usd": ast_meta[
+                "isolated_cpu_judge_worst_case_reservation_usd"
+            ],
             "phase1b_ast_reserved_l4_usd": ast_meta[
                 "phase1b_l4_worst_case_reservation_usd"
             ],
-            "reserved_upper_bound_usd": float(spec.upper_bound_usd),
+            "phase1b_ast_reserved_total_usd": ast_meta[
+                "phase1b_total_worst_case_reservation_usd"
+            ],
+            "reserved_upper_bound_usd_isolated_judge_smoke": float(
+                spec_judge_smoke.upper_bound_usd
+            ),
+            "reserved_upper_bound_usd_preflight": float(
+                spec_preflight.upper_bound_usd
+            ),
+            "reserved_upper_bound_usd_total_v1_3_run": total_reserved_this_run,
             "study_id": FLAGSHIP1_STUDY_ID,
             "study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
         }
         res["modal_app_id"] = fin_aid
-        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_2"
+        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_3"
 
-        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_2.json"
+        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_3.json"
         txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
         receipt_out.write_text(txt, encoding="utf-8")
         print(
@@ -4738,23 +7258,15 @@ def main(
                     "falsifiers_elapsed_sec": res["subsecond_falsifiers"][
                         "elapsed_sec"
                     ],
-                    "historical_manifest_v1_1_sha256": res[
-                        "historical_manifest_v1_1_sha256"
+                    "historical_shas_verified": res["historical_artifacts_sha256"],
+                    "isolated_cpu_code_judge_live_smoke": res[
+                        "isolated_cpu_code_judge_live_smoke"
                     ],
-                    "historical_manifest_v1_sha256": res[
-                        "historical_manifest_v1_sha256"
-                    ],
-                    "historical_receipt_v1_1_sha256": res[
-                        "historical_receipt_v1_1_sha256"
-                    ],
-                    "historical_receipt_v1_sha256": res[
-                        "historical_receipt_v1_sha256"
-                    ],
-                    "manifest_v1_2_sha256": man_v1_2_sha,
+                    "manifest_v1_3_sha256": man_v1_3_sha,
                     "modal_app_id": fin_aid,
                     "prereg_markdown_sha256": res["prereg_markdown_sha256"],
                     "pytest_stdout": res["pytest_stdout"],
-                    "receipt_v1_2_sha256": hashlib.sha256(
+                    "receipt_v1_3_sha256": hashlib.sha256(
                         txt.encode("utf-8")
                     ).hexdigest(),
                     "ruff_stdout": res["ruff_stdout"],
@@ -4774,32 +7286,44 @@ def main(
                 "Refusing Stage-1B GPU dispatch without "
                 "--confirm-astra-flagship1-stage1b-approved (default False)!"
             )
+        clean_res_eid = str(authoritative_reservation_entry_id or "").strip()
+        if not clean_res_eid:
+            raise RuntimeError(
+                "Stage-1B GPU dispatch requires non-empty "
+                "--authoritative-reservation-entry-id <entry_id>!"
+            )
 
-        from model_zoo.muat_lib.hyper_tangent_flagship1 import (
-            ATLAS_CANONICAL_FILENAME,
-            STAGE1B_LLM_EVAL_SAMPLE_SPEC,
-            STAGE1B_VISION_EVAL_SAMPLE_SPEC,
-            render_and_verify_flagship1_stage1_report,
+        # Item 1.1: Pre-validate all Stage-1B referenced repos against manifest_v1_3 BEFORE touching GPUs!
+        manifest_v1_3_path = m6_dir / "flagship1_phase1a_manifest_v1_3.json"
+        if not manifest_v1_3_path.exists():
+            raise RuntimeError(
+                f"Missing {manifest_v1_3_path}; run --mode phase1a-preflight first!"
+            )
+        manifest_v1_3_doc = json.loads(manifest_v1_3_path.read_text(encoding="utf-8"))
+        prelaunch_repo_audit = (
+            validate_all_stage1b_referenced_repos_against_manifest_stdlib(
+                manifest_v1_3_doc
+            )
         )
 
-        spec = BatchReservationSpec(
-            study_id=FLAGSHIP1_STUDY_ID,
-            stage="flagship1_stage1b_3wave_6xl4_execution",
-            decorated_timeout_sec=FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
-            n_workers=FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT,
-            rate_usd_per_hr=FLAGSHIP1_L4_RATE_USD_PER_HR,
-        )
-        eid = guard.reserve_batch(
-            spec,
-            study_subcap_usd=FLAGSHIP1_STUDY_SUBCAP_USD,
-            actual_worker_timeout_sec=int(
-                ast_meta["timeouts"]["run_flagship1_phase1b_stage1_gpu_worker_remote"]
-            ),
+        # Item 8: Operate directly on authoritative shared billing registry & bind live app_id!
+        guard = ProjectBillingGuard(reg_path)
+        active_aid = str(getattr(app, "app_id", "") or "").strip()
+        if not active_aid:
+            raise RuntimeError("Missing live Modal app.app_id in Stage-1B entrypoint!")
+
+        req_res = compute_stage1b_total_worst_case_reservation_usd()
+        bound_entry = bind_and_verify_authoritative_stage1b_reservation(
+            guard,
+            entry_id=clean_res_eid,
             app_id=active_aid,
+            min_reserved_usd=req_res["total_stage1b_reservation_usd"],
+            expected_study_id=FLAGSHIP1_STUDY_ID,
+            study_subcap_usd=FLAGSHIP1_STUDY_SUBCAP_USD,
         )
 
         try:
-            # Wave 1: 3 parallel L4 workers (Shard 0, Shard 1, Shard 2)
+            # Wave 1: 3 parallel L4 workers (Fit & P_enc sensing ONLY; 0 D_eval access!)
             wave1_specs = [
                 {
                     "astra_stage1b_approved": True,
@@ -4809,188 +7333,200 @@ def main(
                 {
                     "astra_stage1b_approved": True,
                     "shard_id": 1,
-                    "shard_role": "vision_bert_sub1b_prep_and_anchors",
+                    "shard_role": "vision_bert_sub1b_fit_prep_only",
                 },
                 {
                     "astra_stage1b_approved": True,
                     "shard_id": 2,
-                    "shard_role": "1b_to_1_78b_prep_and_anchors",
+                    "shard_role": "1b_to_1_78b_fit_prep_only",
                 },
             ]
             wave1_res = list(
                 run_flagship1_phase1b_stage1_gpu_worker_remote.map(wave1_specs)
             )
 
-            # Wave 2: 1 L4 worker (Shard 3 unified training & standalone BF16 staging)
+            # Wave 2: 1 L4 worker (Train unified Hyper-TANGENT + matched Ablations 1-3, z* on D_kl_val, seal freeze!)
             wave2_res = run_flagship1_phase1b_stage1_gpu_worker_remote.remote(
                 {
                     "astra_stage1b_approved": True,
                     "shard_id": 3,
-                    "shard_role": "train_unified_hyper_tangent_and_stage_checkpoints",
+                    "shard_role": "train_unified_hyper_tangent_and_seal_pre_eval_freeze",
                 }
             )
 
-            # Wave 3: 2 parallel L4 workers (Shard 4 & Shard 5 standalone reload & evaluation)
+            # Wave 3: 2 parallel L4 workers (Post-freeze generation & non-exec grading ONLY; 0 Python exec!)
             wave3_specs = [
                 {
                     "astra_stage1b_approved": True,
                     "shard_id": 4,
-                    "shard_role": "eval_vision_and_sub1b_decoded_and_baselines",
+                    "shard_role": "post_freeze_eval_vision_and_sub1b_anchors_and_arms",
                 },
                 {
                     "astra_stage1b_approved": True,
                     "shard_id": 5,
-                    "shard_role": "eval_1_5b_1_7b_decoded_and_lofo_atlas",
+                    "shard_role": "post_freeze_eval_1b_1_78b_anchors_and_arms",
                 },
             ]
             wave3_res = list(
                 run_flagship1_phase1b_stage1_gpu_worker_remote.map(wave3_specs)
             )
+            sh4_out, sh5_out = wave3_res[0], wave3_res[1]
 
-            all_6_elapsed = [
+            # Isolated Credential-Free, Volume-Free, No-Network CPU Code Judge #1 (Shard 4 coding candidates)
+            sh4_coding_jobs = [
+                job
+                for ab in sh4_out["arm_bundles"]
+                for job in ab["coding_judge_jobs"]
+            ]
+            judge1_out = run_flagship1_isolated_cpu_code_judge_remote.remote(
+                {
+                    "arm_bundles": sh4_out["arm_bundles"],
+                    "jobs": sh4_coding_jobs,
+                    "paired_reference_by_arm": sh4_out["paired_reference_by_arm"],
+                    "timeout_sec": 4.0,
+                }
+            )
+
+            # Isolated CPU Code Judge #2 (Shard 5 coding candidates + hierarchical bootstrap + LOFO + Atlas/Report)
+            sh5_coding_jobs = [
+                job
+                for ab in sh5_out["arm_bundles"]
+                for job in ab["coding_judge_jobs"]
+            ]
+            judge2_out = run_flagship1_isolated_cpu_code_judge_remote.remote(
+                {
+                    "arm_bundles": sh5_out["arm_bundles"],
+                    "assemble_stage1_report_bundle": {
+                        "anchor_repo_to_arm_id": {
+                            **dict(sh4_out["anchor_repo_to_arm_id"]),
+                            **dict(sh5_out["anchor_repo_to_arm_id"]),
+                        },
+                        "atlas_reconciliation": sh5_out["atlas_reconciliation"],
+                        "continuous_spectrum_and_qr_diagnostics": sh5_out[
+                            "continuous_spectrum_and_qr_diagnostics"
+                        ],
+                        "cross_scale_size_and_training_contrasts": sh5_out[
+                            "cross_scale_size_and_training_contrasts"
+                        ],
+                        "firewall_audit": sh5_out["firewall_audit"],
+                        "lofo_ridge": 1e-2,
+                        "regime_a_row_specs": [
+                            *sh5_out["rega_15_row_specs"],
+                            *sh4_out["sub1b_regime_a_row_specs"],
+                        ],
+                        "regime_b_row_specs": [
+                            *sh5_out["regb_1b_17b_row_specs"],
+                            *sh4_out["sub1b_regime_b_row_specs"],
+                        ],
+                        "same_size_post_training_angle_rows": sh5_out[
+                            "same_size_post_training_angle_rows"
+                        ],
+                        "same_size_post_training_geometries": sh5_out[
+                            "same_size_post_training_geometries"
+                        ],
+                        "shard0_atlas_records": sh5_out["shard0_atlas_records"],
+                        "shard4_finalized_arms": judge1_out["finalized_arms"],
+                        "stage2_metadata_nodes": sh5_out["stage2_metadata_nodes"],
+                        "vision_anchor_results": sh4_out["vision_anchor_results"],
+                        "vision_eval_rows": sh4_out["vision_eval_rows"],
+                    },
+                    "jobs": sh5_coding_jobs,
+                    "paired_reference_by_arm": sh5_out["paired_reference_by_arm"],
+                    "timeout_sec": 4.0,
+                }
+            )
+
+            gpu_6_elapsed = [
                 float(wave1_res[0]["elapsed_sec"]),
                 float(wave1_res[1]["elapsed_sec"]),
                 float(wave1_res[2]["elapsed_sec"]),
                 float(wave2_res["elapsed_sec"]),
-                float(wave3_res[0]["elapsed_sec"]),
-                float(wave3_res[1]["elapsed_sec"]),
+                float(sh4_out["elapsed_sec"]),
+                float(sh5_out["elapsed_sec"]),
             ]
+            cpu_2_elapsed = [
+                float(judge1_out["elapsed_sec"]),
+                float(judge2_out["elapsed_sec"]),
+            ]
+            combined_equiv_elapsed = (
+                compute_stage1b_combined_l4_equivalent_elapsed_secs(
+                    gpu_6_elapsed, cpu_2_elapsed
+                )
+            )
             fin_aid = str(getattr(app, "app_id", "") or active_aid)
             fin_entry = guard.finalize_batch(
-                eid,
+                clean_res_eid,
                 succeeded=True,
-                worker_elapsed_secs=all_6_elapsed,
+                worker_elapsed_secs=combined_equiv_elapsed,
                 app_id=fin_aid,
             )
         except Exception as exc:
             guard.finalize_batch(
-                eid,
+                clean_res_eid,
                 succeeded=False,
                 app_id=str(getattr(app, "app_id", "") or active_aid),
                 error_summary=str(exc),
             )
             raise
 
-        sh4_out, sh5_out = wave3_res[0], wave3_res[1]
-        atlas_doc = sh5_out.pop("atlas_doc")
-        atlas_local_path = m6_dir / ATLAS_CANONICAL_FILENAME
+        assembled = judge2_out["assembled_stage1"]
+        atlas_doc = assembled["atlas_doc"]
+        atlas_local_path = m6_dir / "muat_hf_atlas.json"
         atlas_local_path.write_text(
             json.dumps(atlas_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
 
-        method_display = [
-            ("muat_atlas_z", "MUAT-Atlas z (10-D Behavioral)"),
-            ("probex_weight", "ProbeX Weight Summary (16-D)"),
-            ("dsprobe_weight", "DSProbe Weight Summary (16-D)"),
-            ("probex_dsprobe_combined", "ProbeX + DSProbe Combined (32-D)"),
-            ("log10_params_scale_only", "log10(N_params) Scale-Only"),
-            ("chance_train_fold_mean", "Chance (Training-Fold Mean)"),
-            ("chance_permutation", "Chance (Training-Fold Permutation)"),
-        ]
-        lofo_metrics = sh5_out["lofo_validation"]["held_out_family_metrics_by_method"]
-        lofo_rows = [
-            {
-                "composite_mae": round(float(lofo_metrics[mk]["aa_mirror_composite"]["mae"]), 6),
-                "composite_r2": round(float(lofo_metrics[mk]["aa_mirror_composite"]["r2"]), 6),
-                "composite_r2_ci_high": float(
-                    lofo_metrics[mk]["aa_mirror_composite"]["bootstrap_95ci"]["r2_95ci"][1]
-                ),
-                "composite_r2_ci_low": float(
-                    lofo_metrics[mk]["aa_mirror_composite"]["bootstrap_95ci"]["r2_95ci"][0]
-                ),
-                "composite_spearman_rho": round(
-                    float(lofo_metrics[mk]["aa_mirror_composite"]["spearman_rho"]), 6
-                ),
-                "method_key": mk,
-                "method_label": ml,
-            }
-            for mk, ml in method_display
-        ]
-
-        cont_d = sh5_out["continuous_spectrum_and_qr_diagnostics"]
-        qr_rows = [
-            {
-                "budget_probes": int(b_doc["budget_probes"]),
-                "qr_blend_recovery_r2": float(
-                    b_doc["qr_pivoted"]["held_out_simplex_blend_recovery_r2"]
-                ),
-                "qr_cond_kappa2": float(b_doc["qr_pivoted"]["condition_number_kappa2"]),
-                "qr_d_optimality_logdet": float(b_doc["qr_pivoted"]["d_optimality_logdet_g"]),
-                "random_blend_recovery_r2": float(
-                    b_doc["uniform_random_mean"]["held_out_simplex_blend_recovery_r2"]
-                ),
-                "random_cond_kappa2": float(
-                    b_doc["uniform_random_mean"]["condition_number_kappa2"]
-                ),
-                "random_d_optimality_logdet": float(
-                    b_doc["uniform_random_mean"]["d_optimality_logdet_g"]
-                ),
-            }
-            for _k, b_doc in sorted(
-                cont_d["budget_comparisons_qr_vs_random"].items(),
-                key=lambda kv: int(kv[0]),
-            )
-        ]
-
-        angle_rows: list[dict[str, Any]] = []
-        for origin_r, cg in sorted(sh5_out["capability_geometries"].items()):
-            lbls = cg["specialist_labels"]
-            for i, li in enumerate(lbls):
-                for j, lj in enumerate(lbls):
-                    if i < j:
-                        angle_rows.append(
-                            {
-                                "origin_label": origin_r,
-                                "principal_angle_deg": cg["pairwise_principal_angles_deg"][li][lj],
-                                "shift_pair": f"{li} vs {lj}",
-                                "signed_cosine": cg["signed_cosine_conflict_matrix"][li][lj],
-                                "signed_directional_angle_deg": cg[
-                                    "pairwise_signed_directional_angles_deg"
-                                ][li][lj],
-                            }
-                        )
+        # Strip heavyweight raw candidate blobs from wave3 receipts before writing compact results JSON
+        sh4_summary = {k: v for k, v in sh4_out.items() if k != "arm_bundles"}
+        sh5_summary = {
+            k: v
+            for k, v in sh5_out.items()
+            if k not in ("arm_bundles", "shard0_atlas_records", "stage2_metadata_nodes")
+        }
 
         results_doc = {
+            **dict(assembled["results_partial"]),
+            "ablation3_parity_audit": wave2_res["ablation3_parity_audit"],
             "billing_receipt": {
                 "app_id": fin_aid,
+                "authoritative_reservation_entry_id": clean_res_eid,
+                "cpu_judge_elapsed_secs": cpu_2_elapsed,
+                "gpu_worker_elapsed_secs": gpu_6_elapsed,
                 "metered_upper_usd": float(fin_entry["metered_upper_usd"]),
-                "reserved_upper_bound_usd": float(spec.upper_bound_usd),
-                "worker_elapsed_secs": all_6_elapsed,
+                "reserved_upper_bound_usd": float(
+                    bound_entry["reserved_upper_bound_usd"]
+                ),
             },
-            "four_role_firewall_audit": sh5_out["firewall_audit"],
-            "llm_eval_sample_spec": STAGE1B_LLM_EVAL_SAMPLE_SPEC,
-            "lofo_validation": sh5_out["lofo_validation"],
-            "lofo_validation_table_rows": lofo_rows,
+            "isolated_cpu_judge_receipts": [
+                {
+                    "boundary_audit": judge1_out["boundary_audit"],
+                    "elapsed_sec": judge1_out["elapsed_sec"],
+                    "jobs_graded": judge1_out["jobs_graded"],
+                },
+                {
+                    "boundary_audit": judge2_out["boundary_audit"],
+                    "elapsed_sec": judge2_out["elapsed_sec"],
+                    "jobs_graded": judge2_out["jobs_graded"],
+                },
+            ],
             "modal_app_id": fin_aid,
-            "principal_angle_table_rows": angle_rows,
-            "qr_leverage_table_rows": qr_rows,
-            "regime_a_llm_table_rows": [
-                *sh5_out["rega_15_rows"],
-                *sh4_out["sub1b_regime_a_rows"],
-            ],
-            "regime_b_llm_table_rows": [
-                *sh5_out["regb_1b_17b_rows"],
-                *sh4_out["sub1b_regime_b_rows"],
-            ],
-            "schema_version": "muat_flagship1_stage1_results_v1_2",
-            "vision_eval_sample_spec": STAGE1B_VISION_EVAL_SAMPLE_SPEC,
-            "vision_eval_table_rows": sh4_out["vision_eval_rows"],
+            "pre_eval_freeze_sha256": wave2_res["pre_eval_freeze_sha256"],
+            "prelaunch_repo_validation": prelaunch_repo_audit,
             "wave1_receipts": wave1_res,
             "wave2_receipt": wave2_res,
+            "wave3_receipts": [sh4_summary, sh5_summary],
             "z_sel_05": sh5_out["z_sel_05"],
             "z_sel_15": sh5_out["z_sel_15"],
         }
-        results_path = m6_dir / "flagship1_stage1_results_v1_2.json"
+        results_path = m6_dir / "flagship1_stage1_results_v1_3.json"
         results_path.write_text(
             json.dumps(results_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
 
         report_path = m6_dir / "FLAGSHIP1_STAGE1_REPORT.md"
-        report_ver = render_and_verify_flagship1_stage1_report(
-            results_doc,
-            atlas_doc,
-            report_output_path=report_path,
-            additional_markdown_paths=sorted((REPO_ROOT / "milestones").rglob("*.md")),
+        report_path.write_text(assembled["report_markdown_text"], encoding="utf-8")
+        verify_markdown_repo_hygiene(
+            sorted((REPO_ROOT / "milestones").rglob("*.md")),
             handoff_path=REPO_ROOT / "milestones" / "HANDOFF.md",
         )
         print(
@@ -4999,7 +7535,8 @@ def main(
                     "atlas_path": str(atlas_local_path.relative_to(REPO_ROOT)),
                     "billing_receipt": results_doc["billing_receipt"],
                     "modal_app_id": fin_aid,
-                    "report_cells_verified": report_ver["total_cells_verified"],
+                    "pre_eval_freeze_sha256": wave2_res["pre_eval_freeze_sha256"],
+                    "report_cells_verified": assembled["report_total_cells_verified"],
                     "report_path": str(report_path.relative_to(REPO_ROOT)),
                     "results_path": str(results_path.relative_to(REPO_ROOT)),
                 },
