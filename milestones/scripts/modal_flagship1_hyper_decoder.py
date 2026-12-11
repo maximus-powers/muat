@@ -1,29 +1,32 @@
 """Off-Pi Modal Driver for Flagship 1 (`MUAT-Atlas` Encoder & `Hyper-TANGENT` Hyper-Decoder).
 
 Supports:
-  1. `--mode phase1a-census` (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case
+  1. `--mode phase1a-census` (`cpu=4.0`, `timeout=300`, `$0.40/hr`, `$0.036667` worst-case
      reservation, `0` GPUs, `0` Modal Volumes):
      - Authenticated off-Pi HF Hub + HTTP `Range: bytes=0-262143` `safetensors` header /
        `model.safetensors.index.json` census of `100+` real ungated Stage-1 full-weight
        models (`<= 2.0B` exact unique storage params) + `25+` Stage-2 (`3B/4B-8B`)
        metadata-audited models (`stage2_evidence_gated_only = True`, `$0` Stage-1 GPU) +
-       public PEFT LoRA counts (incl. `7B-8B` tier).
+       strictly tier-separated `LORA`-only PEFT samples (`<= 2.0B` Stage-1 vs Stage-2 `4B-8B`).
      - Verifies native `transformers` `Qwen3ForCausalLM` QK-Norm (`trust_remote_code=False`),
        `DeepSeek-R1-Distill-Qwen-1.5B` vs `Qwen2.5-1.5B` exact tensor shape parity,
        and `Llama-3.2-1B-Instruct` vs ungated 3rd-family `~1B` selection.
      - Audits `datasets>=4.0` Parquet/JSONL loadability across the Open 4-Pillar AA-Mirror
        Intelligence Index (`25% x 4`), 3-Domain Vision benchmarks, and disjoint
-       `train_and_probe_only` sources, running programmatic text & vision zero-contamination
-       firewalls (`0` admitted overlaps).
-     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_census.json`.
-  2. `--mode phase1a-preflight` (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case
+       `train_and_probe_only` sources, running programmatic text & vision (`dHash <= 2`)
+       zero-contamination firewalls (`0` admitted overlaps).
+     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_census.json` and
+       `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_1.json`
+       (leaving historical `flagship1_phase1a_manifest_v1.json` untouched).
+  2. `--mode phase1a-preflight` (`cpu=4.0`, `timeout=300`, `$0.40/hr`, `$0.036667` worst-case
      reservation, `0` GPUs, `0` Modal Volumes):
-     - Runs scoped `ruff check`, `pytest`, `verify_markdown_repo_hygiene` (`0` `file:///`),
-       9-part `<1s` CPU falsifiers (`Hyper-TANGENT` + `MUAT-Atlas` + `8B` shape decode +
-       standalone `safetensors` export), and manifest-vs-census SHA/ceiling checks.
-     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1.json`.
-  3. `--mode phase1b-stage1-gpu --confirm-neon-flagship1-phase1a-approved`
-     (AST-gated default `False`, fail-closed until Neon audit & Stage-1B unlock):
+     - Runs scoped `ruff check`, full `pytest` (`0` deselected), `verify_markdown_repo_hygiene`
+       (`0` `file:///`), 9-part `<1s` CPU falsifiers, historical `v1` SHA-256 preservation
+       checks, and `v1.1` Stage-1 `<= 2.0B` + PEFT `LORA` eligibility checks.
+     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_1.json`
+       (leaving historical `flagship1_phase1a_falsifier_receipt_v1.json` untouched).
+  3. `--mode phase1b-stage1-gpu --confirm-neon-flagship1-phase1a-v1-1-approved`
+     (AST-gated default `False`, fail-closed until Neon `v1.1` audit & Stage-1B unlock):
      - Bounded `6 x L4` GPU workers (`5,400s + 30s` at `$1.15/hr` = `$10.407500 <= $11.00`
        reserved, `~$6.50-$7.50` metered inside `$12.00` sub-cap / `$50.00` project cap),
        staging decoded standalone `BF16` `safetensors` checkpoints and `muat_hf_atlas.json`
@@ -55,7 +58,7 @@ REPO_ROOT = (
 FLAGSHIP1_STUDY_ID = "flagship1_hyper_decoder"
 FLAGSHIP1_STUDY_SUBCAP_USD = 12.00
 FLAGSHIP1_PHASE1A_CPU_CEILING_USD = 0.50
-FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC = 420
+FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC = 300
 FLAGSHIP1_CPU_RATE_USD_PER_HR = 0.40
 FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT = 6
 FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC = 5400
@@ -63,6 +66,48 @@ FLAGSHIP1_L4_RATE_USD_PER_HR = 1.15
 FLAGSHIP1_PHASE1B_RESERVATION_CEILING_USD = 11.00
 FLAGSHIP1_CONTAINER_OVERHEAD_SEC = 30.0
 STAGE1_UNIQUE_PARAM_CEILING = 2_000_000_000
+
+PINNED_HISTORICAL_MANIFEST_V1_SHA256 = (
+    "94ff1e7831ba285df7ee0b12b8905df86cbc4a89cf603d54245dac9720f3ce07"
+)
+PINNED_HISTORICAL_RECEIPT_V1_SHA256 = (
+    "734b574fd8416f4e0cff8ba93f9bf2a3c0565027bba2db80ef4e091401fb2c52"
+)
+
+TIER2_STRATIFIED_LLM_ANCHOR_REPOS: list[str] = [
+    "HuggingFaceTB/SmolLM2-135M",
+    "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "HuggingFaceTB/SmolLM2-360M-Instruct",
+    "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "Qwen/Qwen2.5-0.5B",
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+    "Qwen/Qwen3-0.6B-Base",
+    "Qwen/Qwen3-0.6B",
+    "meta-llama/Llama-3.2-1B-Instruct",
+    "tiiuae/Falcon3-1B-Instruct",
+    "allenai/OLMo-2-0425-1B-Instruct",
+    "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "deepseek-ai/deepseek-coder-1.3b-instruct",
+    "EleutherAI/pythia-1.4b-deduped",
+    "Qwen/Qwen2.5-1.5B",
+    "Qwen/Qwen2.5-1.5B-Instruct",
+    "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "Qwen/Qwen2.5-Math-1.5B-Instruct",
+    "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "Qwen/Qwen3-1.7B-Base",
+    "Qwen/Qwen3-1.7B",
+]
+
+TIER2_VISION_ANCHOR_REPOS: list[str] = [
+    "apple/mobilevit-xx-small",
+    "apple/mobilevit-small",
+    "facebook/convnextv2-femto-1k-224",
+    "facebook/convnextv2-tiny-1k-224",
+    "facebook/deit-tiny-patch16-224",
+    "WinKawaks/vit-tiny-patch16-224",
+    "google/vit-base-patch16-224",
+]
 
 SCOPED_FLAGSHIP1_RUFF_TARGETS = [
     "model_zoo/muat_lib/__init__.py",
@@ -357,10 +402,13 @@ image = (
         "pillow>=10.4.0",
         "pyarrow>=17.0.0",
         "pytest>=8.3.0",
+        "pyyaml>=6.0",
         "requests>=2.32.0",
         "ruff>=0.14.9",
         "safetensors>=0.4.5",
+        "scikit-learn>=1.3.0",
         "scipy>=1.13.0",
+        "tensorboard>=2.13.0",
         "timm>=1.0.11",
         "torch>=2.5.0",
         "torchvision>=0.20.0",
@@ -430,7 +478,7 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
                 node.args.defaults
             )
             for arg_node, def_node in zip(all_args, defaults_pad):
-                if arg_node.arg == "confirm_neon_flagship1_phase1a_approved":
+                if arg_node.arg == "confirm_neon_flagship1_phase1a_v1_1_approved":
                     gate_found = True
                     if isinstance(def_node, ast.Constant) and def_node.value is False:
                         gate_default_false = True
@@ -476,7 +524,7 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
         raise RuntimeError(f"Missing AST function bindings: {found_timeouts}")
     if not (gate_found and gate_default_false):
         raise RuntimeError(
-            "Missing confirm_neon_flagship1_phase1a_approved: bool = False on main()!"
+            "Missing confirm_neon_flagship1_phase1a_v1_1_approved: bool = False on main()!"
         )
 
     single_cpu_ub = round(
@@ -508,8 +556,9 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
         "gpus_bound": found_gpus,
         "phase1a_single_cpu_reservation_usd": single_cpu_ub,
         "phase1a_two_run_cpu_reservation_usd": phase1a_two_run_ub,
+        "phase1b_gate_cli_flag": "--confirm-neon-flagship1-phase1a-v1-1-approved",
         "phase1b_gate_default": False,
-        "phase1b_gate_kwarg": "confirm_neon_flagship1_phase1a_approved",
+        "phase1b_gate_kwarg": "confirm_neon_flagship1_phase1a_v1_1_approved",
         "phase1b_gpu_worker_count": FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT,
         "phase1b_gpu_worker_timeout_sec": FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
         "phase1b_l4_worst_case_reservation_usd": phase1b_gpu_ub,
@@ -611,6 +660,7 @@ def run_flagship1_phase1a_census_remote() -> str:
         VisionContaminationFirewall,
         classify_module_matrix_role,
         count_subject_unique_storage_params,
+        validate_peft_lora_adapter_eligibility,
     )
 
     t0 = time.perf_counter()
@@ -663,7 +713,7 @@ def run_flagship1_phase1a_census_remote() -> str:
 
     def _audit_one_model(
         item: tuple[str, tuple[str, str, str, bool]],
-    ) -> dict[str, Any]:
+    ) -> tuple[dict[str, Any], set[str]]:
         repo_id, (modality, family_group, role_tag, stage2_only) = item
         sess = requests.Session()
         try:
@@ -680,7 +730,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                 "repo_id": repo_id,
                 "role_tag": role_tag,
                 "stage2_evidence_gated_only": stage2_only,
-            }
+            }, set()
         except (OSError, ValueError, RuntimeError) as exc:
             return {
                 "accessible": False,
@@ -692,7 +742,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                 "repo_id": repo_id,
                 "role_tag": role_tag,
                 "stage2_evidence_gated_only": stage2_only,
-            }
+            }, set()
 
         sha = str(info.sha)
         siblings = {s.rfilename: int(s.size or 0) for s in (info.siblings or [])}
@@ -708,7 +758,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                 "role_tag": role_tag,
                 "sha": sha,
                 "stage2_evidence_gated_only": stage2_only,
-            }
+            }, set()
 
         lic = None
         if info.card_data and getattr(info.card_data, "license", None):
@@ -750,7 +800,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                         "role_tag": role_tag,
                         "sha": sha,
                         "stage2_evidence_gated_only": stage2_only,
-                    }
+                    }, set()
             else:
                 return {
                     "accessible": False,
@@ -763,7 +813,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                     "role_tag": role_tag,
                     "sha": sha,
                     "stage2_evidence_gated_only": stage2_only,
-                }
+                }, set()
 
         # Meta-device architecture check (0 weight RAM, verifies native transformers & QK-Norm!)
         meta_unique_params: int | None = None
@@ -785,6 +835,11 @@ def run_flagship1_phase1a_census_remote() -> str:
                         m_meta = AutoModel.from_config(cfg, trust_remote_code=False)
                 else:
                     m_meta = AutoModel.from_config(cfg, trust_remote_code=False)
+            try:
+                if hasattr(m_meta, "tie_weights"):
+                    m_meta.tie_weights()
+            except (RuntimeError, ValueError, AttributeError, TypeError):
+                pass
             meta_class_name = type(m_meta).__name__
             meta_unique_params = count_subject_unique_storage_params(m_meta)
             mod_names = [n for n, _ in m_meta.named_modules()]
@@ -871,7 +926,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                 "role_tag": role_tag,
                 "sha": sha,
                 "stage2_evidence_gated_only": stage2_only,
-            }
+            }, set()
 
         if not tensor_map:
             return {
@@ -885,7 +940,7 @@ def run_flagship1_phase1a_census_remote() -> str:
                 "role_tag": role_tag,
                 "sha": sha,
                 "stage2_evidence_gated_only": stage2_only,
-            }
+            }, set()
 
         stored_params = sum(math.prod(t["shape"]) for t in tensor_map.values())
         tie_emb = bool(cfg_dict.get("tie_word_embeddings", True))
@@ -965,6 +1020,9 @@ def run_flagship1_phase1a_census_remote() -> str:
             else None
         )
 
+        weight_mod_names = {
+            k[: -len(".weight")] for k in tensor_map if k.endswith(".weight")
+        }
         return {
             "accessible": True,
             "adapted_role_counts": meta_adapted_roles,
@@ -999,12 +1057,16 @@ def run_flagship1_phase1a_census_remote() -> str:
             "vocab_size": cfg_dict.get("vocab_size"),
             "weight_format": weight_format,
             "within_stage1_2b_ceiling": exact_unique_params <= STAGE1_UNIQUE_PARAM_CEILING,
-        }
+        }, weight_mod_names
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
-        audited_models = list(pool.map(_audit_one_model, list(catalog_map.items())))
+        audited_pairs = list(pool.map(_audit_one_model, list(catalog_map.items())))
 
+    audited_models = [rec for rec, _ in audited_pairs]
     audited_by_repo = {m["repo_id"]: m for m in audited_models}
+    base_weight_modules_by_repo = {
+        rec["repo_id"]: w_mods for rec, w_mods in audited_pairs if w_mods
+    }
 
     # Filter clean verified Stage-1 (<= 2.0B, accessible) & Stage-2 (accessible) tables
     stage1_verified = [
@@ -1085,9 +1147,20 @@ def run_flagship1_phase1a_census_remote() -> str:
             "bridge tiiuae/Falcon3-1B-Instruct alongside OLMo / TinyLlama / DeepSeek-Coder-1.3B."
         )
 
-    # 2. Public PEFT LoRAs Census (Stage-1 Vision, BERT, Sub-2B LLMs + Stage-2 4B/7B/8B!)
+    # 2. Public PEFT LoRAs Census (Strictly LORA-filtered & Stage-1 <=2.0B vs Stage-2 split!)
     def _audit_peft_base(pair: tuple[str, str]) -> dict[str, Any]:
         base_repo, tier_label = pair
+        base_rec = audited_by_repo.get(base_repo, {})
+        base_w_mods = base_weight_modules_by_repo.get(base_repo, set())
+        base_accessible = bool(base_rec.get("accessible"))
+        base_unique_params = int(base_rec.get("exact_unique_storage_params") or 0)
+        base_modality = str(base_rec.get("modality") or "causal_llm")
+        base_sha = str(base_rec.get("sha") or "")
+        is_stage2_base = (
+            bool(base_rec.get("stage2_evidence_gated_only"))
+            or tier_label.startswith("stage2_")
+            or base_unique_params > STAGE1_UNIQUE_PARAM_CEILING
+        )
         sess = requests.Session()
         loras = []
         for flt_tag in (f"base_model:adapter:{base_repo}", f"base_model:{base_repo}"):
@@ -1120,52 +1193,104 @@ def run_flagship1_phase1a_census_remote() -> str:
             except (OSError, ValueError, RuntimeError):
                 loras = []
         verified_samples: list[dict[str, Any]] = []
-        for cand in loras[:6]:
-            if len(verified_samples) >= 2:
-                break
-            if getattr(cand, "gated", False):
-                continue
-            cid = str(cand.id)
-            try:
-                c_info = api.model_info(cid, files_metadata=True)
-                c_sibs = {s.rfilename: int(s.size or 0) for s in (c_info.siblings or [])}
-                if (
-                    "adapter_config.json" not in c_sibs
-                    or "adapter_model.safetensors" not in c_sibs
-                ):
+        if base_accessible and base_unique_params > 0 and len(base_sha) == 40:
+            for cand in loras[:15]:
+                if len(verified_samples) >= 2:
+                    break
+                if getattr(cand, "gated", False):
                     continue
-                ac_path = hf_hub_download(
-                    repo_id=cid,
-                    filename="adapter_config.json",
-                    revision=str(c_info.sha),
-                    token=hf_token,
-                )
-                ac_doc = json.loads(Path(ac_path).read_text(encoding="utf-8"))
-                st_hdr, _ = _fetch_safetensors_header_http_range(
-                    cid, str(c_info.sha), "adapter_model.safetensors", hf_token, sess
-                )
-                verified_samples.append(
-                    {
-                        "adapter_repo_id": cid,
-                        "adapter_tensor_count": len(st_hdr),
-                        "lora_alpha": ac_doc.get("lora_alpha"),
-                        "peft_type": ac_doc.get("peft_type"),
-                        "r": ac_doc.get("r"),
-                        "sha": str(c_info.sha),
-                        "target_modules": ac_doc.get("target_modules"),
+                cid = str(cand.id)
+                try:
+                    c_info = api.model_info(cid, files_metadata=True)
+                    c_sibs = {
+                        s.rfilename: int(s.size or 0) for s in (c_info.siblings or [])
                     }
-                )
-            except (OSError, ValueError, KeyError, RuntimeError) as exc:
-                _ = str(exc)
+                    if (
+                        "adapter_config.json" not in c_sibs
+                        or "adapter_model.safetensors" not in c_sibs
+                        or c_sibs["adapter_model.safetensors"] <= 64
+                    ):
+                        continue
+                    ac_path = hf_hub_download(
+                        repo_id=cid,
+                        filename="adapter_config.json",
+                        revision=str(c_info.sha),
+                        token=hf_token,
+                    )
+                    ac_doc = json.loads(Path(ac_path).read_text(encoding="utf-8"))
+                    st_hdr, _ = _fetch_safetensors_header_http_range(
+                        cid,
+                        str(c_info.sha),
+                        "adapter_model.safetensors",
+                        hf_token,
+                        sess,
+                    )
+                    ok, _reason = validate_peft_lora_adapter_eligibility(
+                        adapter_repo_id=cid,
+                        adapter_config=ac_doc,
+                        safetensors_header=st_hdr,
+                        base_modality=base_modality,
+                        base_weight_module_names=base_w_mods or None,
+                        min_rank=1,
+                        max_rank=256,
+                    )
+                    if not ok:
+                        continue
+                    lora_a_cnt = sum(1 for k in st_hdr if "lora_A" in str(k))
+                    lora_b_cnt = sum(1 for k in st_hdr if "lora_B" in str(k))
+                    adapter_param_cnt = int(
+                        sum(math.prod(t["shape"]) for t in st_hdr.values())
+                    )
+                    verified_samples.append(
+                        {
+                            "adapter_param_count": adapter_param_cnt,
+                            "adapter_repo_id": cid,
+                            "adapter_tensor_count": len(st_hdr),
+                            "base_exact_unique_storage_params": base_unique_params,
+                            "base_modality": base_modality,
+                            "base_repo_id": base_repo,
+                            "base_sha": base_sha,
+                            "exact_unique_storage_params": base_unique_params,
+                            "lora_a_tensor_count": lora_a_cnt,
+                            "lora_alpha": ac_doc.get("lora_alpha"),
+                            "lora_b_tensor_count": lora_b_cnt,
+                            "peft_type": "LORA",
+                            "r": int(ac_doc["r"]),
+                            "sha": str(c_info.sha),
+                            "stage2_evidence_gated_only": is_stage2_base,
+                            "target_modules": list(ac_doc["target_modules"]),
+                            "tier": tier_label,
+                        }
+                    )
+                except (OSError, ValueError, KeyError, RuntimeError) as exc:
+                    _ = str(exc)
         return {
+            "base_exact_unique_storage_params": base_unique_params,
             "base_repo_id": base_repo,
             "public_peft_lora_count_capped100": len(loras),
+            "stage2_evidence_gated_only": is_stage2_base,
             "tier": tier_label,
             "verified_loadable_samples": verified_samples,
         }
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         peft_lora_census = list(pool.map(_audit_peft_base, PEFT_LORA_CENSUS_BASES))
+
+    stage1_verified_peft_lora_nodes: list[dict[str, Any]] = []
+    stage2_verified_peft_lora_nodes: list[dict[str, Any]] = []
+    for p_entry in peft_lora_census:
+        for s_node in p_entry["verified_loadable_samples"]:
+            if s_node["stage2_evidence_gated_only"]:
+                stage2_verified_peft_lora_nodes.append(s_node)
+            else:
+                if (
+                    int(s_node["exact_unique_storage_params"])
+                    > STAGE1_UNIQUE_PARAM_CEILING
+                ):
+                    raise RuntimeError(
+                        f"Stage-1 PEFT LoRA base exceeds 2.0B ceiling: {s_node}"
+                    )
+                stage1_verified_peft_lora_nodes.append(s_node)
 
     # 3. Datasets Parquet Loadability Census (`datasets>=4.0`) + Live Contamination Firewall
     quarantined_text_samples: list[str] = []
@@ -1398,7 +1523,7 @@ def run_flagship1_phase1a_census_remote() -> str:
     all_quarantined_vis: list[np.ndarray] = []
     for v_list in quarantined_vis_images_by_domain.values():
         all_quarantined_vis.extend(v_list)
-    vis_fw = VisionContaminationFirewall(all_quarantined_vis, dhash_max_hamming=0)
+    vis_fw = VisionContaminationFirewall(all_quarantined_vis, dhash_max_hamming=2)
     vision_probe_firewall_summary: dict[str, Any] = {}
     total_admitted_vis_overlaps = 0
     for src_key, v_cands in sorted(probe_vis_images_by_domain.items()):
@@ -1413,18 +1538,28 @@ def run_flagship1_phase1a_census_remote() -> str:
             "raw_overlaps_purged": raw_aud["contaminated_count"],
         }
 
-    # Build Atlas node count projection (Stage-1 full-weight + precision trajectories + LoRAs + Stage-2)
+    # Build Atlas node count projection (Stage-1 <=2.0B strictly separated from Stage-2 3B-8B!)
     valid_traj_reps = [
-        r for r in PRECISION_TRAJECTORY_REPRESENTATIVES if audited_by_repo.get(r, {}).get("accessible")
+        r
+        for r in PRECISION_TRAJECTORY_REPRESENTATIVES
+        if audited_by_repo.get(r, {}).get("accessible")
+        and not audited_by_repo.get(r, {}).get("stage2_evidence_gated_only")
+        and int(audited_by_repo.get(r, {}).get("exact_unique_storage_params", 0))
+        <= STAGE1_UNIQUE_PARAM_CEILING
     ]
-    verified_peft_sample_count = sum(
-        len(p["verified_loadable_samples"]) for p in peft_lora_census
-    )
+    s1_ranks = sorted({int(x["r"]) for x in stage1_verified_peft_lora_nodes})
+    s2_ranks = sorted({int(x["r"]) for x in stage2_verified_peft_lora_nodes})
+    all_ranks = sorted(set(s1_ranks) | set(s2_ranks))
     stage1_precision_extra_nodes = len(valid_traj_reps) * 3  # INT8, NF4, INT2 alongside BF16
     total_stage1_atlas_nodes = (
-        len(stage1_verified) + stage1_precision_extra_nodes + verified_peft_sample_count
+        len(stage1_verified)
+        + stage1_precision_extra_nodes
+        + len(stage1_verified_peft_lora_nodes)
     )
-    total_combined_atlas_nodes = total_stage1_atlas_nodes + len(stage2_verified)
+    total_stage2_atlas_nodes = len(stage2_verified) + len(
+        stage2_verified_peft_lora_nodes
+    )
+    total_combined_atlas_nodes = total_stage1_atlas_nodes + total_stage2_atlas_nodes
 
     gpqa_rec = next(
         (d for d in dataset_records if d["dataset_id"] == "Idavidrein/gpqa"), {}
@@ -1440,14 +1575,33 @@ def run_flagship1_phase1a_census_remote() -> str:
             "precision_trajectory_representatives": valid_traj_reps,
             "programmatically_discovered_community_models": len(programmatic_discovered),
             "stage1_active_total_atlas_nodes": total_stage1_atlas_nodes,
+            "stage1_peft_lora_rank_min_max": (
+                [s1_ranks[0], s1_ranks[-1]] if s1_ranks else []
+            ),
+            "stage1_peft_lora_verified_ranks": s1_ranks,
             "stage1_verified_full_weight_models": len(stage1_verified),
             "stage1_verified_modality_breakdown": {
                 mod: sum(1 for m in stage1_verified if m["modality"] == mod)
                 for mod in ("vision", "masked_text_encoder", "causal_llm")
             },
+            "stage1_verified_peft_lora_nodes_count": len(
+                stage1_verified_peft_lora_nodes
+            ),
             "stage2_metadata_verified_models_4b_to_8b": len(stage2_verified),
+            "stage2_peft_lora_rank_min_max": (
+                [s2_ranks[0], s2_ranks[-1]] if s2_ranks else []
+            ),
+            "stage2_peft_lora_verified_ranks": s2_ranks,
+            "stage2_total_evidence_gated_atlas_nodes": total_stage2_atlas_nodes,
+            "stage2_verified_peft_lora_nodes_count": len(
+                stage2_verified_peft_lora_nodes
+            ),
             "total_stage1_plus_stage2_atlas_nodes": total_combined_atlas_nodes,
-            "verified_peft_lora_sample_nodes": verified_peft_sample_count,
+            "verified_peft_lora_all_ranks": all_ranks,
+            "verified_peft_lora_total_nodes_stage1_plus_stage2": (
+                len(stage1_verified_peft_lora_nodes)
+                + len(stage2_verified_peft_lora_nodes)
+            ),
         },
         "audited_models_all": audited_models,
         "bridge_1b_third_family_selection": {
@@ -1475,6 +1629,7 @@ def run_flagship1_phase1a_census_remote() -> str:
             "text_ngrams_13_indexed": len(text_fw.ngrams_13),
             "text_ngrams_8_indexed": len(text_fw.ngrams_8),
             "text_probe_sources": text_probe_firewall_summary,
+            "vision_dhash_max_hamming": 2,
             "vision_probe_sources": vision_probe_firewall_summary,
             "zero_admitted_contamination_verified": (
                 total_admitted_text_overlaps == 0 and total_admitted_vis_overlaps == 0
@@ -1502,12 +1657,299 @@ def run_flagship1_phase1a_census_remote() -> str:
         "hf_token_authenticated": bool(hf_token),
         "peft_lora_census": peft_lora_census,
         "qwen3_native_qknorm_verification": qwen3_checks,
-        "schema_version": "muat_flagship1_phase1a_census_v1",
+        "schema_version": "muat_flagship1_phase1a_census_v1_1",
         "stage1_unique_param_ceiling": STAGE1_UNIQUE_PARAM_CEILING,
         "stage1_verified_models": stage1_verified,
+        "stage1_verified_peft_lora_nodes": stage1_verified_peft_lora_nodes,
         "stage2_metadata_only_models": stage2_verified,
+        "stage2_verified_peft_lora_nodes": stage2_verified_peft_lora_nodes,
     }
     return json.dumps(payload, default=str, sort_keys=True)
+
+
+def build_flagship1_phase1a_manifest_v1_1(
+    census_doc: dict[str, Any],
+    census_sha256: str,
+) -> dict[str, Any]:
+    """Deterministically build `flagship1_phase1a_manifest_v1_1.json` from refreshed census."""
+    summary = census_doc["atlas_scale_summary"]
+    s1_models_compact: list[dict[str, Any]] = []
+    s1_by_repo: dict[str, dict[str, Any]] = {}
+    for m in census_doc["stage1_verified_models"]:
+        item = {
+            "exact_unique_storage_params": int(m["exact_unique_storage_params"]),
+            "family_group": m["family_group"],
+            "has_native_qk_norm": bool(m["has_native_qk_norm"]),
+            "hidden_size": m["hidden_size"],
+            "intermediate_size": m["intermediate_size"],
+            "license": m["license"],
+            "meta_unique_params": m["meta_unique_params"],
+            "modality": m["modality"],
+            "num_hidden_layers": m["num_hidden_layers"],
+            "repo_id": m["repo_id"],
+            "role_tag": m["role_tag"],
+            "sha": m["sha"],
+            "stage2_evidence_gated_only": False,
+            "vocab_size": m["vocab_size"],
+        }
+        s1_models_compact.append(item)
+        s1_by_repo[str(m["repo_id"])] = item
+
+    s1_precision_nodes: list[dict[str, Any]] = []
+    for rep_repo in summary["precision_trajectory_representatives"]:
+        base_m = s1_by_repo[str(rep_repo)]
+        for scheme in ("INT8_per_channel_sym", "NF4_group64", "INT2_group64"):
+            s1_precision_nodes.append(
+                {
+                    "base_repo_id": str(rep_repo),
+                    "base_sha": str(base_m["sha"]),
+                    "exact_unique_storage_params": int(
+                        base_m["exact_unique_storage_params"]
+                    ),
+                    "modality": str(base_m["modality"]),
+                    "node_id": f"{rep_repo}@{scheme}",
+                    "precision_scheme": scheme,
+                    "stage2_evidence_gated_only": False,
+                }
+            )
+
+    s1_loras = list(census_doc["stage1_verified_peft_lora_nodes"])
+    s2_loras = list(census_doc["stage2_verified_peft_lora_nodes"])
+    s2_models_compact = [
+        {
+            "exact_unique_storage_params": int(m["exact_unique_storage_params"]),
+            "family_group": m["family_group"],
+            "gated": bool(m["gated"]),
+            "has_native_qk_norm": bool(m["has_native_qk_norm"]),
+            "hidden_size": m["hidden_size"],
+            "intermediate_size": m["intermediate_size"],
+            "license": m["license"],
+            "meta_unique_params": m["meta_unique_params"],
+            "modality": m["modality"],
+            "num_hidden_layers": m["num_hidden_layers"],
+            "repo_id": m["repo_id"],
+            "role_tag": m["role_tag"],
+            "sha": m["sha"],
+            "stage2_evidence_gated_only": True,
+            "vocab_size": m["vocab_size"],
+        }
+        for m in census_doc["stage2_metadata_only_models"]
+    ]
+    verified_ds = [
+        {
+            "config": d["config"],
+            "dataset_id": d["dataset_id"],
+            "load_method": d["load_method"],
+            "pillar_or_domain": d["pillar_or_domain"],
+            "resolved_revision_sha": d["resolved_revision_sha"],
+            "role": d["role"],
+            "verified_split": d["verified_split"],
+        }
+        for d in census_doc["datasets_parquet_census"]
+        if d.get("accessible")
+    ]
+
+    s1_total = int(summary["stage1_active_total_atlas_nodes"])
+    s2_total = int(summary["stage2_total_evidence_gated_atlas_nodes"])
+    combined_total = int(summary["total_stage1_plus_stage2_atlas_nodes"])
+
+    return {
+        "co_headline_1_muat_atlas_spec": {
+            "canonical_export_filename": "muat_hf_atlas.json",
+            "export_schema_version": "muat_open_model_behavioral_atlas_v1",
+            "precision_trajectory_representatives": list(
+                summary["precision_trajectory_representatives"]
+            ),
+            "primary_subject_mode": "full_weight_open_hf_models_end_to_end",
+            "probe_packet_budget_prompts": 256,
+            "stage1_active_total_nodes": s1_total,
+            "stage1_peft_lora_rank_min_max": list(
+                summary["stage1_peft_lora_rank_min_max"]
+            ),
+            "stage1_precision_trajectory_count": len(s1_precision_nodes),
+            "stage1_verified_full_weight_count": len(s1_models_compact),
+            "stage1_verified_peft_lora_count": len(s1_loras),
+            "stage2_frontier_metadata_nodes": len(s2_models_compact),
+            "stage2_peft_lora_rank_min_max": list(
+                summary["stage2_peft_lora_rank_min_max"]
+            ),
+            "stage2_total_evidence_gated_nodes": s2_total,
+            "stage2_verified_peft_lora_count": len(s2_loras),
+            "tier1_full_atlas_sensing_budget_usd": 0.58,
+            "tier2_stratified_llm_anchor_panel_repos": list(
+                TIER2_STRATIFIED_LLM_ANCHOR_REPOS
+            ),
+            "tier2_vision_anchor_panel_repos": list(TIER2_VISION_ANCHOR_REPOS),
+            "total_stage1_plus_stage2_atlas_nodes": combined_total,
+        },
+        "co_headline_2_hyper_tangent_spec": {
+            "behavioral_z_axes": [
+                "z_code",
+                "z_sci_math",
+                "z_knowledge",
+                "z_inst_kw",
+                "z_vis_fine",
+                "z_vis_aerial",
+                "z_vis_robust",
+                "z_spec_gain",
+                "z_spec_tilt",
+                "z_spec_damping",
+            ],
+            "behavioral_z_dim": 10,
+            "emitted_lora_rank_r": 16,
+            "mandatory_ablations_and_baselines": [
+                "origin_z_eq_0_unedited",
+                "published_2026_frontier_and_specialist_checkpoints",
+                "ablation_1_uncanonicalized_raw_factor_mse_text_to_lora_style",
+                "ablation_2_m2_balanced_svd_weight_mse_only",
+                "ablation_3_single_modality_single_arch_interference_control",
+                "primary_joint_multimodal_multiscale_muat_hyper_tangent_kl",
+                "merge_baseline_naive_lora_factor_averaging",
+                "merge_baseline_task_arithmetic",
+                "merge_baseline_ties_merging",
+                "merge_baseline_dare_ties",
+                "precision_bf16_standalone_merged_safetensors",
+                "precision_int8_unmerged_qlora_stable",
+                "precision_int8_fixed_scale_merged",
+            ],
+            "mup_reference_width_d_ref": 512,
+            "native_stage2_8b_interface": {
+                "stage1_8b_gpu_spend_usd": 0.0,
+                "supported_d_ff_up_to": 23040,
+                "supported_d_model_up_to": 4096,
+                "supported_layers_up_to": 64,
+            },
+            "primary_supervision_targets": (
+                "Full-weight specialist shifts Delta W_l = W_full,l - W_0,l "
+                "canonicalized via M2 balanced SVD + full-model behavioral forward-KL"
+            ),
+            "tangent_basis_k": 32,
+            "zero_origin_identity_enforced": True,
+            "zero_specialist_input_at_decode_time": True,
+        },
+        "contamination_firewall_live_audit": census_doc[
+            "contamination_firewall_live_audit"
+        ],
+        "deepseek_r1_distill_qwen_shape_parity": census_doc[
+            "deepseek_r1_distill_qwen_shape_parity"
+        ],
+        "global_project_cap_usd": 50.0,
+        "gpqa_vs_theoremqa_pillar2_resolution": census_doc[
+            "gpqa_vs_theoremqa_pillar2_resolution"
+        ],
+        "human_publication_gate": {
+            "edge_deployment_export_format": (
+                "INT8_per_channel_sym Q(W_0) + FP16 (B_bal, A_bal) unmerged QLoRA-stable"
+            ),
+            "public_huggingface_push_forbidden": True,
+            "stage1b_checkpoint_staging_modal_volume": "muat-flagship1-hyper-decoder",
+            "standalone_full_weight_export_format": (
+                "BF16 model.safetensors + config.json + tokenizer (0 PEFT dependency)"
+            ),
+        },
+        "peft_lora_summary": census_doc["peft_lora_census"],
+        "phase1a_cpu_ceiling_usd": FLAGSHIP1_PHASE1A_CPU_CEILING_USD,
+        "pinned_census_relpath": (
+            "milestones/06_empirical_and_open_llms/flagship1_phase1a_census.json"
+        ),
+        "pinned_census_sha256": census_sha256,
+        "pinned_historical_falsifier_receipt_v1_sha256": (
+            PINNED_HISTORICAL_RECEIPT_V1_SHA256
+        ),
+        "pinned_historical_manifest_v1_sha256": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        "protocol_version": "v1.1",
+        "qwen3_native_qknorm_verification": census_doc[
+            "qwen3_native_qknorm_verification"
+        ],
+        "schema_version": "muat_flagship1_phase1a_manifest_v1_1",
+        "selected_1b_third_family_bridge": census_doc[
+            "bridge_1b_third_family_selection"
+        ],
+        "stage1_active_models": s1_models_compact,
+        "stage1_active_unique_param_ceiling": STAGE1_UNIQUE_PARAM_CEILING,
+        "stage1_precision_trajectory_nodes": s1_precision_nodes,
+        "stage1_verified_peft_lora_nodes": s1_loras,
+        "stage1b_gpu_execution_and_cost_plan": {
+            "container_overhead_sec": FLAGSHIP1_CONTAINER_OVERHEAD_SEC,
+            "expected_metered_range_usd": [6.35, 7.65],
+            "gate_cli_flag": "--confirm-neon-flagship1-phase1a-v1-1-approved",
+            "gate_default": False,
+            "gpu_type": "L4",
+            "n_workers": FLAGSHIP1_PHASE1B_GPU_WORKER_COUNT,
+            "rate_usd_per_hr": FLAGSHIP1_L4_RATE_USD_PER_HR,
+            "reserved_upper_bound_usd": 10.4075,
+            "worker_shard_assignment": [
+                (
+                    f"worker_0: Tier-1 {len(s1_models_compact)}-model + "
+                    f"{len(s1_precision_nodes)}-quant + {len(s1_loras)}-LoRA "
+                    f"({s1_total} active Stage-1 <=2.0B nodes; 0 Stage-2 >2.0B nodes) "
+                    "MUAT-Atlas P_enc sensing (<$0.60)"
+                ),
+                (
+                    "worker_1: Vision (1.3M-88.0M) + BERT (4.4M-124.6M) "
+                    "Hyper-TANGENT & Ablations 1-3 + 3-Domain 15-C eval"
+                ),
+                (
+                    "worker_2: Sub-1B LLM (SmolLM2-135M/360M, Qwen2.5-0.5B, Qwen3-0.6B) "
+                    "Hyper-TANGENT training & ablations"
+                ),
+                (
+                    "worker_3: 1.0B-1.78B LLM (Llama-3.2-1B, Falcon3-1B, Qwen2.5-1.5B "
+                    "quartet, R1-1.5B, Qwen3-1.7B) Hyper-TANGENT training"
+                ),
+                (
+                    "worker_4: Tier-2 Anchor Panel & Decoded Checkpoints Open 4-Pillar "
+                    "AA-Mirror eval (Coding + Science/Math)"
+                ),
+                (
+                    "worker_5: Tier-2 Anchor Panel & Decoded Checkpoints Open 4-Pillar "
+                    "AA-Mirror eval (MMLU-Pro/ARC + IFEval/BBH) + standalone "
+                    "safetensors & muat_hf_atlas.json export"
+                ),
+            ],
+            "worker_timeout_sec": FLAGSHIP1_PHASE1B_GPU_WORKER_TIMEOUT_SEC,
+        },
+        "stage2_evidence_gated_8b_scaleup_plan": {
+            "official_frontier_crown_weight_class": (
+                "8B (Qwen3-8B 8.19B, DeepSeek-R1-Distill-Llama-8B 8.03B, "
+                "Llama-3.1-8B-Instruct 8.03B, Qwen2.5-7B Quartet 7.62B, "
+                "DeepSeek-R1-Distill-Qwen-7B 7.62B)"
+            ),
+            "option_a_within_existing_50usd_cap": {
+                "expected_metered_range_usd": [5.80, 7.20],
+                "fits_existing_50usd_global_cap": True,
+                "gpu_type": "A100-80GB",
+                "n_workers": 3,
+                "rate_usd_per_hr": 2.90,
+                "reserved_upper_bound_usd": 8.7725,
+                "worker_timeout_sec": 3600,
+            },
+            "option_b_full_h100_8b_frontier_sprint": {
+                "deliverables": (
+                    f"Full {len(s2_models_compact)}-model + {len(s2_loras)}-LoRA "
+                    f"Stage-2 MUAT-Atlas extension ({combined_total} total nodes) + "
+                    "standalone BF16 MUAT-8B & INT8 QLoRA-8B checkpoints across "
+                    "Qwen3-8B, Llama-3.1-8B/R1-Llama-8B, and Qwen2.5-7B"
+                ),
+                "expected_metered_range_usd": [7.80, 9.60],
+                "gpu_type": "H100-80GB",
+                "n_workers": 4,
+                "rate_usd_per_hr": 4.35,
+                "reserved_upper_bound_usd": 13.195,
+                "worker_timeout_sec": 2700,
+            },
+            "stage1_gpu_spend_usd": 0.0,
+            "unlock_prerequisite": (
+                "Explicit human sign-off from Max after reviewing Stage-1B "
+                "4-Pillar AA-Mirror & MUAT-Atlas results"
+            ),
+        },
+        "stage2_metadata_only_models": s2_models_compact,
+        "stage2_verified_peft_lora_nodes": s2_loras,
+        "study_id": FLAGSHIP1_STUDY_ID,
+        "study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
+        "verified_datasets": verified_ds,
+    }
 
 
 @app.function(
@@ -1526,17 +1968,40 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
         run_flagship1_unified_subsecond_falsifiers,
+        verify_stage1_manifest_ceiling_and_peft_hygiene,
     )
 
     t0 = time.perf_counter()
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
     census_path = m6_dir / "flagship1_phase1a_census.json"
-    manifest_path = m6_dir / "flagship1_phase1a_manifest_v1.json"
+    manifest_v1_path = m6_dir / "flagship1_phase1a_manifest_v1.json"
+    receipt_v1_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1.json"
+    manifest_path = m6_dir / "flagship1_phase1a_manifest_v1_1.json"
     prereg_path = m6_dir / "FLAGSHIP1_HYPER_DECODER_PREREG.md"
 
-    for req_p in (census_path, manifest_path, prereg_path):
+    for req_p in (
+        census_path,
+        manifest_v1_path,
+        receipt_v1_path,
+        manifest_path,
+        prereg_path,
+    ):
         if not req_p.exists():
             raise RuntimeError(f"Missing required Phase 1A artifact: {req_p}")
+
+    # 0. Verify untouched byte-for-byte preservation of historical v1 manifest & receipt
+    hist_man_v1_sha = hashlib.sha256(manifest_v1_path.read_bytes()).hexdigest()
+    if hist_man_v1_sha != PINNED_HISTORICAL_MANIFEST_V1_SHA256:
+        raise RuntimeError(
+            f"Historical v1 manifest mutated! {hist_man_v1_sha} != "
+            f"{PINNED_HISTORICAL_MANIFEST_V1_SHA256}"
+        )
+    hist_rec_v1_sha = hashlib.sha256(receipt_v1_path.read_bytes()).hexdigest()
+    if hist_rec_v1_sha != PINNED_HISTORICAL_RECEIPT_V1_SHA256:
+        raise RuntimeError(
+            f"Historical v1 receipt mutated! {hist_rec_v1_sha} != "
+            f"{PINNED_HISTORICAL_RECEIPT_V1_SHA256}"
+        )
 
     # 1. Scoped Ruff check
     ruff_proc = subprocess.run(
@@ -1557,7 +2022,7 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         handoff_path=work_root / "milestones" / "HANDOFF.md",
     )
 
-    # 3. Pytest execution (Flagship 1 suite + M1-M8 modular foundation regression check)
+    # 3. Pytest execution (100% collected tests pass, 0 deselected, 0 skipped!)
     py_proc = subprocess.run(
         [
             "python",
@@ -1565,8 +2030,6 @@ def run_flagship1_phase1a_preflight_remote() -> str:
             "pytest",
             "-q",
             "--disable-warnings",
-            "-k",
-            "not s1r_v1_2_transport_shim",
             "model_zoo/muat_lib/tests/test_hyper_tangent_flagship1.py",
             "model_zoo/muat_lib/tests/test_muat_lib_m1_m8.py",
         ],
@@ -1579,13 +2042,17 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         raise RuntimeError(
             f"Pytest failed:\n{py_proc.stdout}\n{py_proc.stderr}"
         )
+    if "deselected" in py_proc.stdout or "skipped" in py_proc.stdout:
+        raise RuntimeError(
+            f"Pytest must pass with 0 deselected and 0 skipped tests:\n{py_proc.stdout}"
+        )
 
     # 4. <1s 9-part multi-modal/multi-arch + MUAT-Atlas + 8B-shape falsifiers
     falsifiers = run_flagship1_unified_subsecond_falsifiers()
     if not falsifiers["all_falsifiers_passed"] or float(falsifiers["elapsed_sec"]) >= 1.0:
         raise RuntimeError(f"Subsecond falsifier breach: {falsifiers}")
 
-    # 5. Cross-verify frozen manifest against live census
+    # 5. Cross-verify frozen v1.1 manifest against live census + strict <=2.0B & PEFT LORA checks
     census_doc = json.loads(census_path.read_text(encoding="utf-8"))
     manifest_doc = json.loads(manifest_path.read_text(encoding="utf-8"))
     census_sha = hashlib.sha256(census_path.read_bytes()).hexdigest()
@@ -1595,43 +2062,70 @@ def run_flagship1_phase1a_preflight_remote() -> str:
             f"!= actual census SHA-256 {census_sha}"
         )
 
-    s1_models = manifest_doc.get("stage1_active_models", [])
-    s2_models = manifest_doc.get("stage2_metadata_only_models", [])
-    if len(s1_models) < 100:
-        raise RuntimeError(
-            f"Expected >= 100 verified Stage-1 models in manifest, got {len(s1_models)}"
-        )
-    if len(s2_models) < 25:
-        raise RuntimeError(
-            f"Expected >= 25 Stage-2 metadata-only models in manifest, got {len(s2_models)}"
-        )
-    for m in s1_models:
-        if int(m["exact_unique_storage_params"]) > STAGE1_UNIQUE_PARAM_CEILING:
-            raise RuntimeError(f"Stage-1 model exceeds 2.0B cap: {m['repo_id']}")
-        if len(str(m["sha"])) != 40:
-            raise RuntimeError(f"Non-40-char SHA on {m['repo_id']}: {m['sha']}")
-    for m in s2_models:
-        if m.get("stage2_evidence_gated_only") is not True:
-            raise RuntimeError(
-                f"Stage-2 model missing stage2_evidence_gated_only=True: {m['repo_id']}"
-            )
-    if not census_doc["contamination_firewall_live_audit"][
-        "zero_admitted_contamination_verified"
-    ]:
+    stage1_ceiling_audit = verify_stage1_manifest_ceiling_and_peft_hygiene(
+        manifest_doc, STAGE1_UNIQUE_PARAM_CEILING
+    )
+    fw_aud = census_doc["contamination_firewall_live_audit"]
+    if not fw_aud["zero_admitted_contamination_verified"]:
         raise RuntimeError("Zero-contamination firewall check not verified in census!")
+    if int(fw_aud.get("vision_dhash_max_hamming", -1)) != 2:
+        raise RuntimeError(
+            f"Expected vision_dhash_max_hamming == 2, got {fw_aud.get('vision_dhash_max_hamming')}"
+        )
+
+    # Verify meta_unique_params D2 refresh (0 collapsed meta counts + exact CausalLM parity)
+    s1_census_by_repo = {m["repo_id"]: m for m in census_doc["stage1_verified_models"]}
+    for m in census_doc["stage1_verified_models"]:
+        meta_p = m.get("meta_unique_params")
+        exact_p = int(m["exact_unique_storage_params"])
+        if meta_p is None or int(meta_p) < int(0.65 * exact_p):
+            raise RuntimeError(
+                f"Meta-device parameter count undercounted on {m['repo_id']}: "
+                f"meta={meta_p} vs exact={exact_p}"
+            )
+    for anchor_repo in (
+        "HuggingFaceTB/SmolLM2-135M",
+        "Qwen/Qwen2.5-1.5B",
+        "Qwen/Qwen3-1.7B",
+        "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    ):
+        am = s1_census_by_repo[anchor_repo]
+        if int(am["meta_unique_params"]) != int(am["exact_unique_storage_params"]):
+            raise RuntimeError(
+                f"Meta vs safetensors exact unique param mismatch on {anchor_repo}: "
+                f"{am['meta_unique_params']} != {am['exact_unique_storage_params']}"
+            )
 
     elapsed_sec = round(time.perf_counter() - t0, 3)
     payload = {
         "census_sha256": census_sha,
         "elapsed_sec": elapsed_sec,
         "gpu_dispatches_executed": 0,
-        "manifest_stage1_model_count": len(s1_models),
-        "manifest_stage2_model_count": len(s2_models),
-        "manifest_v1_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        "historical_manifest_v1_sha256": hist_man_v1_sha,
+        "historical_receipt_v1_sha256": hist_rec_v1_sha,
+        "historical_v1_artifacts_untouched_verified": True,
+        "manifest_stage1_model_count": stage1_ceiling_audit["stage1_active_models_count"],
+        "manifest_stage1_peft_lora_count": stage1_ceiling_audit[
+            "stage1_verified_peft_lora_count"
+        ],
+        "manifest_stage1_precision_trajectory_count": stage1_ceiling_audit[
+            "stage1_precision_trajectory_count"
+        ],
+        "manifest_stage1_total_active_nodes": stage1_ceiling_audit[
+            "stage1_active_total_nodes"
+        ],
+        "manifest_stage2_model_count": stage1_ceiling_audit[
+            "stage2_metadata_models_count"
+        ],
+        "manifest_stage2_peft_lora_count": stage1_ceiling_audit[
+            "stage2_verified_peft_lora_count"
+        ],
+        "manifest_v1_1_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
         "markdown_repo_hygiene": md_hygiene,
         "prereg_markdown_sha256": hashlib.sha256(prereg_path.read_bytes()).hexdigest(),
         "pytest_stdout": py_proc.stdout.strip(),
         "ruff_stdout": ruff_proc.stdout.strip() or "All checks passed!",
+        "stage1_ceiling_and_peft_audit": stage1_ceiling_audit,
         "subsecond_falsifiers": falsifiers,
     }
     return json.dumps(payload, default=str, sort_keys=True)
@@ -1646,9 +2140,9 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     volumes={"/vol/flagship1": flagship1_stage1b_volume},
 )
 def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -> dict[str, Any]:
-    """Neon-gated Phase 1B L4 GPU shard worker (unreachable without explicit approval flag)."""
-    if not shard_spec.get("neon_phase1a_approved"):
-        raise RuntimeError("Phase 1B GPU worker invoked without Neon Phase 1A approval!")
+    """Neon-gated Phase 1B L4 GPU shard worker (unreachable without explicit v1.1 approval flag)."""
+    if not shard_spec.get("neon_phase1a_v1_1_approved"):
+        raise RuntimeError("Phase 1B GPU worker invoked without Neon Phase 1A v1.1 approval!")
     return {
         "shard_id": shard_spec.get("shard_id"),
         "staged_volume": "muat-flagship1-hyper-decoder",
@@ -1659,7 +2153,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(shard_spec: dict[str, Any]) -
 @app.local_entrypoint()
 def main(
     mode: str = "phase1a-preflight",
-    confirm_neon_flagship1_phase1a_approved: bool = False,
+    confirm_neon_flagship1_phase1a_v1_1_approved: bool = False,
 ) -> None:
     """Execute Flagship 1 Phase 1A CPU census/preflight or Neon-gated Phase 1B L4 run."""
     import sys
@@ -1733,6 +2227,18 @@ def main(
         census_out = m6_dir / "flagship1_phase1a_census.json"
         txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
         census_out.write_text(txt, encoding="utf-8")
+        census_sha256 = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+
+        manifest_v1_1_doc = build_flagship1_phase1a_manifest_v1_1(res, census_sha256)
+        manifest_v1_1_out = m6_dir / "flagship1_phase1a_manifest_v1_1.json"
+        man_txt = json.dumps(manifest_v1_1_doc, indent=2, sort_keys=True) + "\n"
+        manifest_v1_1_out.write_text(man_txt, encoding="utf-8")
+        man_v1_1_sha256 = hashlib.sha256(man_txt.encode("utf-8")).hexdigest()
+
+        reg_after_census = guard.load_registry()
+        cum_after_census_usd = guard.compute_effective_spend(
+            reg_after_census, study_id=FLAGSHIP1_STUDY_ID
+        )
         print(
             json.dumps(
                 {
@@ -1742,14 +2248,17 @@ def main(
                         "selected_primary_1b_bridge_repo"
                     ],
                     "census_path": str(census_out.relative_to(REPO_ROOT)),
-                    "census_sha256": hashlib.sha256(txt.encode("utf-8")).hexdigest(),
+                    "census_sha256": census_sha256,
                     "contamination_zero_verified": res[
                         "contamination_firewall_live_audit"
                     ]["zero_admitted_contamination_verified"],
+                    "cumulative_flagship1_phase1a_effective_usd": cum_after_census_usd,
                     "deepseek_shape_parity": res[
                         "deepseek_r1_distill_qwen_shape_parity"
                     ],
                     "gpqa_resolution": res["gpqa_vs_theoremqa_pillar2_resolution"],
+                    "manifest_v1_1_path": str(manifest_v1_1_out.relative_to(REPO_ROOT)),
+                    "manifest_v1_1_sha256": man_v1_1_sha256,
                     "modal_app_id": fin_aid,
                     "qwen3_qknorm": res["qwen3_native_qknorm_verification"],
                 },
@@ -1824,9 +2333,9 @@ def main(
             "study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
         }
         res["modal_app_id"] = fin_aid
-        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1"
+        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_1"
 
-        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1.json"
+        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_1.json"
         txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
         receipt_out.write_text(txt, encoding="utf-8")
         print(
@@ -1839,14 +2348,23 @@ def main(
                     "falsifiers_elapsed_sec": res["subsecond_falsifiers"][
                         "elapsed_sec"
                     ],
-                    "manifest_v1_sha256": res["manifest_v1_sha256"],
+                    "historical_manifest_v1_sha256": res[
+                        "historical_manifest_v1_sha256"
+                    ],
+                    "historical_receipt_v1_sha256": res[
+                        "historical_receipt_v1_sha256"
+                    ],
+                    "manifest_v1_1_sha256": res["manifest_v1_1_sha256"],
                     "modal_app_id": fin_aid,
                     "prereg_markdown_sha256": res["prereg_markdown_sha256"],
                     "pytest_stdout": res["pytest_stdout"],
-                    "receipt_v1_sha256": hashlib.sha256(
+                    "receipt_v1_1_sha256": hashlib.sha256(
                         txt.encode("utf-8")
                     ).hexdigest(),
                     "ruff_stdout": res["ruff_stdout"],
+                    "stage1_ceiling_and_peft_audit": res[
+                        "stage1_ceiling_and_peft_audit"
+                    ],
                 },
                 indent=2,
                 sort_keys=True,
@@ -1855,13 +2373,13 @@ def main(
         return
 
     if mode == "phase1b-stage1-gpu":
-        if not confirm_neon_flagship1_phase1a_approved:
+        if not confirm_neon_flagship1_phase1a_v1_1_approved:
             raise RuntimeError(
                 "Refusing Phase 1B GPU dispatch without "
-                "--confirm-neon-flagship1-phase1a-approved (default False)!"
+                "--confirm-neon-flagship1-phase1a-v1-1-approved (default False)!"
             )
         raise RuntimeError(
-            "Phase 1B GPU execution is held strictly for post-Neon Phase 1A sign-off."
+            "Phase 1B GPU execution is held strictly for post-Neon Phase 1A v1.1 sign-off."
         )
 
     raise ValueError(

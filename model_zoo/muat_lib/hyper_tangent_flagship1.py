@@ -31,6 +31,7 @@ Implements the two co-headline Flagship 1 systems operating over full subject mo
 from __future__ import annotations
 
 import copy
+import ctypes
 import fractions
 import hashlib
 import json
@@ -223,13 +224,78 @@ class AAEfficiencyMetrology:
         return asdict(self)
 
 
+STAGE1_HARD_UNIQUE_PARAM_CEILING: int = 2_000_000_000
+
+MULTIMODAL_TENSOR_MARKERS: tuple[str, ...] = (
+    "vision_model",
+    "vision_tower",
+    "visual.",
+    ".visual",
+    "connector",
+    "multi_modal_projector",
+    "mm_projector",
+    "image_newline",
+    "audio_tower",
+    "speech_tower",
+)
+MULTIMODAL_VLM_REPO_MARKERS: tuple[str, ...] = (
+    "vlm",
+    "-vl-",
+    "_vl_",
+    "-vl",
+    "_vl",
+    "llava",
+    "paligemma",
+    "idefics",
+    "pixtral",
+    "qwen2-vl",
+    "qwen2.5-vl",
+)
+CAUSAL_LLM_ALLOWED_TARGET_LEAVES: frozenset[str] = frozenset(
+    {
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj",
+        "qkv_proj",
+        "gate_up_proj",
+        "query_key_value",
+        "dense",
+        "dense_h_to_4h",
+        "dense_4h_to_h",
+        "c_attn",
+        "c_proj",
+        "c_fc",
+        "Wqkv",
+    }
+)
+
+
 def count_subject_unique_storage_params(model: nn.Module) -> int:
-    """Count exact unique storage parameters in a PyTorch module (counting tied weights once)."""
-    seen: set[tuple[int, int, tuple[int, ...]]] = set()
+    """Count exact unique storage parameters in a PyTorch module (counting tied weights once).
+
+    Handles both materialized tensors (via non-zero `untyped_storage().data_ptr()`) and
+    `torch.device("meta")` tensors (where `data_ptr() == 0` across all tensors). Retaining
+    every `UntypedStorage` handle in `keep_alive_storages` prevents allocator address reuse
+    across distinct layers while deduplicating tied or view-shared `meta` storages.
+    """
+    keep_alive_storages: list[Any] = []
+    seen: set[tuple[bool, int, int, tuple[int, ...]]] = set()
     total = 0
     for param in model.parameters():
+        st = param.untyped_storage()
+        keep_alive_storages.append(st)
+        ptr = int(st.data_ptr())
+        is_meta_or_zero = bool(param.is_meta or ptr == 0)
+        storage_id = id(st) if is_meta_or_zero else ptr
+        if is_meta_or_zero and hasattr(st, "_cdata"):
+            storage_id = int(st._cdata)
         key = (
-            int(param.untyped_storage().data_ptr()),
+            is_meta_or_zero,
+            storage_id,
             int(param.storage_offset()),
             tuple(int(s) for s in param.shape),
         )
@@ -237,6 +303,241 @@ def count_subject_unique_storage_params(model: nn.Module) -> int:
             seen.add(key)
             total += int(param.numel())
     return total
+
+
+def validate_peft_lora_adapter_eligibility(
+    *,
+    adapter_repo_id: str,
+    adapter_config: Mapping[str, Any],
+    safetensors_header: Mapping[str, Any] | None = None,
+    adapter_tensor_count: int | None = None,
+    lora_a_tensor_count: int | None = None,
+    lora_b_tensor_count: int | None = None,
+    base_modality: str,
+    base_weight_module_names: set[str] | None = None,
+    min_rank: int = 1,
+    max_rank: int = 256,
+) -> tuple[bool, str]:
+    """Enforce strict PEFT LoRA eligibility (LORA-only, non-empty lora_A/B, modality match)."""
+    peft_type = adapter_config.get("peft_type")
+    if not isinstance(peft_type, str) or peft_type.strip() != "LORA":
+        return False, f"peft_type={peft_type!r} != 'LORA'"
+
+    r_val = adapter_config.get("r")
+    if (
+        not isinstance(r_val, int)
+        or isinstance(r_val, bool)
+        or not (min_rank <= r_val <= max_rank)
+    ):
+        return False, f"rank r={r_val!r} outside [{min_rank}, {max_rank}]"
+
+    if safetensors_header is not None:
+        n_tensors = len(safetensors_header)
+        n_lora_a = sum(1 for k in safetensors_header if "lora_A" in str(k))
+        n_lora_b = sum(1 for k in safetensors_header if "lora_B" in str(k))
+    else:
+        n_tensors = int(adapter_tensor_count or 0)
+        n_lora_a = int(
+            lora_a_tensor_count if lora_a_tensor_count is not None else n_tensors // 2
+        )
+        n_lora_b = int(
+            lora_b_tensor_count if lora_b_tensor_count is not None else n_tensors // 2
+        )
+    if n_tensors <= 0 or n_lora_a <= 0 or n_lora_b <= 0:
+        return (
+            False,
+            f"invalid tensor counts: total={n_tensors}, lora_A={n_lora_a}, lora_B={n_lora_b}",
+        )
+
+    target_modules = adapter_config.get("target_modules")
+    if (
+        not isinstance(target_modules, list)
+        or len(target_modules) == 0
+        or not all(isinstance(t, str) and t.strip() for t in target_modules)
+    ):
+        return False, f"invalid target_modules={target_modules!r}"
+
+    if base_modality in ("causal_llm", "masked_text_encoder"):
+        repo_low = adapter_repo_id.lower()
+        cfg_base_low = str(
+            adapter_config.get("base_model_name_or_path") or ""
+        ).lower()
+        if any(
+            marker in repo_low or marker in cfg_base_low
+            for marker in MULTIMODAL_VLM_REPO_MARKERS
+        ):
+            return False, f"multimodal VLM marker on text base ({adapter_repo_id})"
+        if safetensors_header is not None:
+            for tk in safetensors_header:
+                tk_low = str(tk).lower()
+                if any(mm in tk_low for mm in MULTIMODAL_TENSOR_MARKERS):
+                    return (
+                        False,
+                        f"multimodal tensor key {tk!r} incompatible with text base",
+                    )
+        if base_modality == "causal_llm":
+            for tm in target_modules:
+                leaf = tm.strip().split(".")[-1]
+                if leaf not in CAUSAL_LLM_ALLOWED_TARGET_LEAVES:
+                    return (
+                        False,
+                        f"target_module {tm!r} (leaf {leaf!r}) invalid for causal_llm",
+                    )
+
+    if base_weight_module_names:
+        valid_suffixes: set[str] = set()
+        for mod_path in base_weight_module_names:
+            parts = mod_path.split(".")
+            for idx in range(len(parts)):
+                valid_suffixes.add(".".join(parts[idx:]))
+        for tm in target_modules:
+            if tm.strip() not in valid_suffixes:
+                return (
+                    False,
+                    f"target_module {tm!r} absent from base model weight modules",
+                )
+
+    return True, "ok"
+
+
+def verify_stage1_manifest_ceiling_and_peft_hygiene(
+    manifest_doc: Mapping[str, Any],
+    ceiling_params: int = STAGE1_HARD_UNIQUE_PARAM_CEILING,
+) -> dict[str, Any]:
+    """Verify every Stage-1 full-weight, trajectory, & PEFT LoRA node is <= 2.0B & LORA-clean."""
+    s1_models = list(manifest_doc.get("stage1_active_models", []))
+    s1_prec = list(manifest_doc.get("stage1_precision_trajectory_nodes", []))
+    s1_loras = list(manifest_doc.get("stage1_verified_peft_lora_nodes", []))
+    s2_models = list(manifest_doc.get("stage2_metadata_only_models", []))
+    s2_loras = list(manifest_doc.get("stage2_verified_peft_lora_nodes", []))
+
+    if len(s1_models) < 100:
+        raise ValueError(f"Expected >= 100 Stage-1 active models, got {len(s1_models)}")
+    if len(s2_models) < 25:
+        raise ValueError(f"Expected >= 25 Stage-2 models, got {len(s2_models)}")
+    if len(s1_loras) == 0:
+        raise ValueError("Expected non-empty stage1_verified_peft_lora_nodes")
+
+    s1_by_repo: dict[str, Mapping[str, Any]] = {}
+    s2_repos = {str(m["repo_id"]) for m in s2_models}
+    max_s1_params = 0
+
+    for m in s1_models:
+        rid = str(m["repo_id"])
+        n_p = int(m["exact_unique_storage_params"])
+        if n_p <= 0 or n_p > ceiling_params:
+            raise ValueError(f"Stage-1 model {rid} violates <= {ceiling_params}: {n_p}")
+        if m.get("stage2_evidence_gated_only") is not False:
+            raise ValueError(f"Stage-1 model {rid} has stage2_evidence_gated_only != False")
+        if len(str(m.get("sha", ""))) != 40:
+            raise ValueError(f"Stage-1 model {rid} missing 40-char SHA")
+        if rid in s2_repos:
+            raise ValueError(f"Model {rid} scheduled in both Stage 1 and Stage 2")
+        s1_by_repo[rid] = m
+        max_s1_params = max(max_s1_params, n_p)
+
+    for p_node in s1_prec:
+        b_repo = str(p_node["base_repo_id"])
+        if b_repo not in s1_by_repo:
+            raise ValueError(f"Stage-1 precision node base {b_repo} not in Stage-1 models")
+        n_p = int(p_node["exact_unique_storage_params"])
+        if n_p <= 0 or n_p > ceiling_params:
+            raise ValueError(
+                f"Stage-1 precision node {p_node.get('node_id')} exceeds ceiling: {n_p}"
+            )
+        if p_node.get("stage2_evidence_gated_only") is not False:
+            raise ValueError(f"Stage-1 precision node {b_repo} flagged as Stage 2")
+        max_s1_params = max(max_s1_params, n_p)
+
+    for lora in s1_loras:
+        aid = str(lora["adapter_repo_id"])
+        b_repo = str(lora["base_repo_id"])
+        if b_repo in s2_repos or b_repo not in s1_by_repo:
+            raise ValueError(
+                f"Stage-1 PEFT LoRA {aid} attached to non-Stage-1 base {b_repo}"
+            )
+        base_m = s1_by_repo[b_repo]
+        base_p = int(base_m["exact_unique_storage_params"])
+        node_p = int(lora["exact_unique_storage_params"])
+        rec_base_p = int(lora["base_exact_unique_storage_params"])
+        if (
+            base_p > ceiling_params
+            or node_p > ceiling_params
+            or rec_base_p != base_p
+            or node_p <= 0
+        ):
+            raise ValueError(
+                f"Stage-1 PEFT LoRA {aid} parameter accounting breach: "
+                f"node={node_p}, rec_base={rec_base_p}, actual_base={base_p}"
+            )
+        if lora.get("stage2_evidence_gated_only") is not False:
+            raise ValueError(f"Stage-1 PEFT LoRA {aid} flagged stage2_evidence_gated_only")
+        if len(str(lora.get("sha", ""))) != 40:
+            raise ValueError(f"Stage-1 PEFT LoRA {aid} missing 40-char SHA")
+        ok, reason = validate_peft_lora_adapter_eligibility(
+            adapter_repo_id=aid,
+            adapter_config={
+                "peft_type": lora.get("peft_type"),
+                "r": lora.get("r"),
+                "target_modules": lora.get("target_modules"),
+            },
+            adapter_tensor_count=int(lora.get("adapter_tensor_count", 0)),
+            lora_a_tensor_count=int(lora.get("lora_a_tensor_count", 0)),
+            lora_b_tensor_count=int(lora.get("lora_b_tensor_count", 0)),
+            base_modality=str(base_m["modality"]),
+        )
+        if not ok:
+            raise ValueError(f"Stage-1 PEFT LoRA {aid} failed eligibility: {reason}")
+        max_s1_params = max(max_s1_params, node_p)
+
+    for m2 in s2_models:
+        if m2.get("stage2_evidence_gated_only") is not True:
+            raise ValueError(f"Stage-2 model {m2.get('repo_id')} missing stage2 gate")
+
+    s1_adapter_ids = {str(x["adapter_repo_id"]) for x in s1_loras}
+    for l2 in s2_loras:
+        aid2 = str(l2["adapter_repo_id"])
+        if aid2 in s1_adapter_ids:
+            raise ValueError(f"PEFT LoRA {aid2} duplicated across Stage 1 and Stage 2")
+        if l2.get("stage2_evidence_gated_only") is not True:
+            raise ValueError(f"Stage-2 PEFT LoRA {aid2} missing stage2_evidence_gated_only")
+        ok2, reason2 = validate_peft_lora_adapter_eligibility(
+            adapter_repo_id=aid2,
+            adapter_config={
+                "peft_type": l2.get("peft_type"),
+                "r": l2.get("r"),
+                "target_modules": l2.get("target_modules"),
+            },
+            adapter_tensor_count=int(l2.get("adapter_tensor_count", 0)),
+            lora_a_tensor_count=int(l2.get("lora_a_tensor_count", 0)),
+            lora_b_tensor_count=int(l2.get("lora_b_tensor_count", 0)),
+            base_modality=str(l2.get("base_modality", "causal_llm")),
+        )
+        if not ok2:
+            raise ValueError(f"Stage-2 PEFT LoRA {aid2} failed eligibility: {reason2}")
+
+    expected_s1_total = int(
+        manifest_doc.get("co_headline_1_muat_atlas_spec", {}).get(
+            "stage1_active_total_nodes", -1
+        )
+    )
+    actual_s1_total = len(s1_models) + len(s1_prec) + len(s1_loras)
+    if expected_s1_total != actual_s1_total:
+        raise ValueError(
+            f"Stage-1 total node mismatch: spec={expected_s1_total} vs "
+            f"enumerated={actual_s1_total} ({len(s1_models)}+{len(s1_prec)}+{len(s1_loras)})"
+        )
+
+    return {
+        "stage1_active_models_count": len(s1_models),
+        "stage1_active_total_nodes": actual_s1_total,
+        "stage1_max_unique_params": max_s1_params,
+        "stage1_over_2b_count": 0,
+        "stage1_precision_trajectory_count": len(s1_prec),
+        "stage1_verified_peft_lora_count": len(s1_loras),
+        "stage2_metadata_models_count": len(s2_models),
+        "stage2_verified_peft_lora_count": len(s2_loras),
+    }
 
 
 def reshape_weight_to_2d_isometric(
@@ -2027,6 +2328,21 @@ def execute_python_code_sandboxed(
         "PYTHONHASHSEED": "0",
         "PYTHONIOENCODING": "utf-8",
     }
+    libc: Any = None
+    prev_subreaper = ctypes.c_int(0)
+    subreaper_enabled = False
+    if sys.platform == "linux":
+        try:
+            libc = ctypes.CDLL("libc.so.6", use_errno=True)
+            if (
+                libc.prctl(37, ctypes.byref(prev_subreaper), 0, 0, 0) == 0
+                and prev_subreaper.value == 0
+                and libc.prctl(36, 1, 0, 0, 0) == 0
+            ):
+                subreaper_enabled = True
+        except OSError:
+            libc = None
+
     t0 = time.perf_counter()
     with tempfile.TemporaryDirectory(prefix="muat_code_sbx_") as tmp_dir:
         script_path = Path(tmp_dir) / "solution.py"
@@ -2088,6 +2404,39 @@ def execute_python_code_sandboxed(
                 "stderr_tail": "TIMEOUT_KILLED_PROCESS_GROUP",
                 "timed_out": True,
             }
+        finally:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                proc.wait(timeout=1.0)
+            except subprocess.TimeoutExpired:
+                pass
+            for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                if pipe is not None:
+                    try:
+                        pipe.close()
+                    except OSError:
+                        pass
+            while True:
+                try:
+                    reaped_pid, _ = os.waitpid(-proc.pid, 0)
+                    if reaped_pid <= 0:
+                        break
+                except (ChildProcessError, OSError):
+                    break
+            for _ in range(100):
+                try:
+                    os.killpg(proc.pid, 0)
+                    time.sleep(0.002)
+                except (ProcessLookupError, PermissionError):
+                    break
+            if subreaper_enabled and libc is not None:
+                try:
+                    libc.prctl(36, int(prev_subreaper.value), 0, 0, 0)
+                except OSError:
+                    pass
 
 
 def extract_boxed_or_final_answer(response_text: str) -> str:

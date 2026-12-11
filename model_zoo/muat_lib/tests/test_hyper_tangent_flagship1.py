@@ -1,10 +1,13 @@
 """Unit tests & `<1s` falsifier checks for Flagship 1 (`MUAT-Atlas` & `Hyper-TANGENT`)."""
 from __future__ import annotations
 
+import copy
 import json
+import os
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 
 from model_zoo.muat_lib.hyper_tangent_flagship1 import (
@@ -12,6 +15,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     ATLAS_SCHEMA_VERSION,
     BEHAVIORAL_Z_DIM,
     CIFAR_C_15_CORRUPTIONS,
+    STAGE1_HARD_UNIQUE_PARAM_CEILING,
     AAEfficiencyMetrology,
     BalancedSVDMSEHyperDecoder,
     HyperTangentUnifiedDecoder,
@@ -55,6 +59,8 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     reload_standalone_merged_full_weight_model,
     run_flagship1_unified_subsecond_falsifiers,
     search_cross_architecture_functional_neighbors,
+    validate_peft_lora_adapter_eligibility,
+    verify_stage1_manifest_ceiling_and_peft_hygiene,
 )
 
 
@@ -364,3 +370,189 @@ def test_aa_mirror_and_vision_evaluators_plus_firewalls(tmp_path: Path) -> None:
     assert vfw.check_candidate(np.zeros((16, 16, 3), dtype=np.uint8))["contaminated"] is True
     q_audit = audit_zero_label_forensics_and_quant_collapse(q_mod, ids, schemes=("BF16", "INT2_group64"))
     assert len(q_audit["trajectory"]) == 2
+
+
+def test_meta_vs_cpu_unique_storage_params_tied_and_untied() -> None:
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    # 1. Multi-layer TinyQwen3 (4 layers) on CPU vs meta device (tied & untied)
+    cpu_tied = TinyQwen3(
+        vocab_size=96, d_model=32, d_ff=64, n_layers=4, tie_word_embeddings=True
+    )
+    cpu_untied = TinyQwen3(
+        vocab_size=96, d_model=32, d_ff=64, n_layers=4, tie_word_embeddings=False
+    )
+    with torch.device("meta"):
+        meta_tied = TinyQwen3(
+            vocab_size=96, d_model=32, d_ff=64, n_layers=4, tie_word_embeddings=True
+        )
+        meta_untied = TinyQwen3(
+            vocab_size=96, d_model=32, d_ff=64, n_layers=4, tie_word_embeddings=False
+        )
+
+    n_cpu_tied = count_subject_unique_storage_params(cpu_tied)
+    n_meta_tied = count_subject_unique_storage_params(meta_tied)
+    n_cpu_untied = count_subject_unique_storage_params(cpu_untied)
+    n_meta_untied = count_subject_unique_storage_params(meta_untied)
+
+    assert n_cpu_tied == n_meta_tied
+    assert n_cpu_untied == n_meta_untied
+    assert n_meta_untied - n_meta_tied == 96 * 32
+
+    # 2. Multi-layer HuggingFace CausalLM (4 layers) on CPU vs meta device (tied & untied)
+    for tie_flag in (True, False):
+        cfg = Qwen2Config(
+            vocab_size=128,
+            hidden_size=32,
+            intermediate_size=64,
+            num_hidden_layers=4,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            tie_word_embeddings=tie_flag,
+        )
+        hf_cpu = AutoModelForCausalLM.from_config(cfg)
+        hf_cpu.tie_weights()
+        with torch.device("meta"):
+            hf_meta = AutoModelForCausalLM.from_config(cfg)
+            hf_meta.tie_weights()
+        assert count_subject_unique_storage_params(
+            hf_cpu
+        ) == count_subject_unique_storage_params(hf_meta)
+
+
+def test_sandbox_kills_detached_background_child_on_exit_zero(tmp_path: Path) -> None:
+    pid_file = tmp_path / "detached_bg_sleep.pid"
+    candidate_code = (
+        "import subprocess\n"
+        "import sys\n"
+        "bg = subprocess.Popen(\n"
+        "    ['sleep', '30'],\n"
+        "    stdin=subprocess.DEVNULL,\n"
+        "    stdout=subprocess.DEVNULL,\n"
+        "    stderr=subprocess.DEVNULL,\n"
+        "    close_fds=True,\n"
+        ")\n"
+        f"with open({str(pid_file)!r}, 'w', encoding='utf-8') as fh:\n"
+        "    fh.write(str(bg.pid))\n"
+        "sys.exit(0)\n"
+    )
+    res = execute_python_code_sandboxed(candidate_code, timeout_sec=3.0)
+    assert res["passed"] is True
+    assert res["returncode"] == 0
+    assert res["timed_out"] is False
+    child_pid = int(pid_file.read_text(encoding="utf-8").strip())
+    assert child_pid > 1
+    with pytest.raises(ProcessLookupError):
+        os.kill(child_pid, 0)
+
+
+def test_stage1_manifest_v1_1_ceiling_and_peft_lora_hygiene() -> None:
+    # 1. Negative eligibility checks for all Neon D1 defect classes
+    ok_ada, _ = validate_peft_lora_adapter_eligibility(
+        adapter_repo_id="Yeji-Seong/distilbert-base-uncased-textclassification_adalora",
+        adapter_config={
+            "peft_type": "ADALORA",
+            "r": 32,
+            "target_modules": ["q_lin", "v_lin"],
+        },
+        safetensors_header={"a.lora_A.weight": {}, "a.lora_B.weight": {}},
+        base_modality="masked_text_encoder",
+    )
+    assert ok_ada is False
+
+    ok_empty, _ = validate_peft_lora_adapter_eligibility(
+        adapter_repo_id="hendra01/Qwen2.5-7B-Instruct-medical_summary",
+        adapter_config={
+            "peft_type": "LORA",
+            "r": 8,
+            "target_modules": ["q_proj", "v_proj"],
+        },
+        safetensors_header={},
+        base_modality="causal_llm",
+    )
+    assert ok_empty is False
+
+    ok_vlm, _ = validate_peft_lora_adapter_eligibility(
+        adapter_repo_id="HuggingFaceTB/SmolVLM-Instruct-DPO",
+        adapter_config={
+            "peft_type": "LORA",
+            "r": 16,
+            "target_modules": ["fc1", "fc2", "out_proj", "proj", "q_proj", "v_proj"],
+        },
+        safetensors_header={
+            "base_model.model.model.vision_model.encoder.layers.0.mlp.fc1.lora_A.weight": {},
+            "base_model.model.model.vision_model.encoder.layers.0.mlp.fc1.lora_B.weight": {},
+        },
+        base_modality="causal_llm",
+    )
+    assert ok_vlm is False
+
+    ok_valid, _ = validate_peft_lora_adapter_eligibility(
+        adapter_repo_id="Miladsaeedi70/smollm2-135m-scientific-sft-lora",
+        adapter_config={
+            "peft_type": "LORA",
+            "r": 16,
+            "target_modules": ["q_proj", "v_proj", "down_proj"],
+        },
+        safetensors_header={
+            "base_model.model.layers.0.self_attn.q_proj.lora_A.weight": {},
+            "base_model.model.layers.0.self_attn.q_proj.lora_B.weight": {},
+        },
+        base_modality="causal_llm",
+        base_weight_module_names={
+            "model.layers.0.self_attn.q_proj",
+            "model.layers.0.self_attn.v_proj",
+            "model.layers.0.mlp.down_proj",
+        },
+    )
+    assert ok_valid is True
+
+    # 2. Live frozen v1.1 manifest verification: 100% Stage-1 nodes <= 2.0B, LORA-only, >0 tensors
+    repo_root = Path(__file__).resolve().parents[3]
+    manifest_v1_1_path = (
+        repo_root
+        / "milestones"
+        / "06_empirical_and_open_llms"
+        / "flagship1_phase1a_manifest_v1_1.json"
+    )
+    assert manifest_v1_1_path.exists(), f"Missing {manifest_v1_1_path}"
+    manifest_doc = json.loads(manifest_v1_1_path.read_text(encoding="utf-8"))
+    audit = verify_stage1_manifest_ceiling_and_peft_hygiene(
+        manifest_doc, STAGE1_HARD_UNIQUE_PARAM_CEILING
+    )
+    assert audit["stage1_over_2b_count"] == 0
+    assert audit["stage1_max_unique_params"] <= STAGE1_HARD_UNIQUE_PARAM_CEILING
+
+    s1_by_repo = {m["repo_id"]: m for m in manifest_doc["stage1_active_models"]}
+    for m in manifest_doc["stage1_active_models"]:
+        assert int(m["exact_unique_storage_params"]) <= STAGE1_HARD_UNIQUE_PARAM_CEILING
+        assert m["stage2_evidence_gated_only"] is False
+    for p_node in manifest_doc["stage1_precision_trajectory_nodes"]:
+        assert (
+            int(p_node["exact_unique_storage_params"])
+            <= STAGE1_HARD_UNIQUE_PARAM_CEILING
+        )
+        assert p_node["base_repo_id"] in s1_by_repo
+    for lora in manifest_doc["stage1_verified_peft_lora_nodes"]:
+        base_m = s1_by_repo[lora["base_repo_id"]]
+        assert (
+            int(base_m["exact_unique_storage_params"])
+            <= STAGE1_HARD_UNIQUE_PARAM_CEILING
+        )
+        assert (
+            int(lora["exact_unique_storage_params"])
+            <= STAGE1_HARD_UNIQUE_PARAM_CEILING
+        )
+        assert lora["peft_type"] == "LORA"
+        assert int(lora["adapter_tensor_count"]) > 0
+        assert lora["stage2_evidence_gated_only"] is False
+
+    # Confirm tamper rejection on >2.0B Stage-1 LoRA base
+    bad_doc = copy.deepcopy(manifest_doc)
+    bad_doc["stage1_verified_peft_lora_nodes"][0]["exact_unique_storage_params"] = (
+        STAGE1_HARD_UNIQUE_PARAM_CEILING + 1
+    )
+    with pytest.raises(ValueError, match="parameter accounting breach"):
+        verify_stage1_manifest_ceiling_and_peft_hygiene(
+            bad_doc, STAGE1_HARD_UNIQUE_PARAM_CEILING
+        )
