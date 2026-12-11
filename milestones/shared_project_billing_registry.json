@@ -2446,6 +2446,74 @@
       "worker_elapsed_secs": [
         61.799
       ]
+    },
+    {
+      "app_id": "ap-LG7kP9MVB05adGWtrMncEk",
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_hf_pilot_a3_stage2_pilot_2xL4_vision_text_replacement1_1796963443014_140",
+      "error_summary": "Pre-query child sanity failed on evalstate/food101-mobilenet-demo: D_fit_stop acc 0.0000 <= chance 0.0099",
+      "failed_unix": 1796963569.913,
+      "metered_upper_usd": 1.169167,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 1.169167,
+      "stage": "a3_stage2_pilot_2xL4_vision_text_replacement1",
+      "started_unix": 1796963443.014,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "real_hf_pilot",
+      "timeout_sec": 1800
+    },
+    {
+      "app_id": "ap-v8HGfEKe2BHN3zUnmhRFc5",
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_stage2_22branch_dfit_only_cpu_audit_1796963685058_141",
+      "error_summary": "Could not stream 38-way PlantVillage: ['abdallahalidev/plantvillage-dataset:DatasetNotFoundError']",
+      "failed_unix": 1796963758.412,
+      "metered_upper_usd": 0.056667,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.056667,
+      "stage": "ablation_stage2_22branch_dfit_only_cpu_audit",
+      "started_unix": 1796963685.059,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "ablation_lane",
+      "timeout_sec": 480
+    },
+    {
+      "app_id": "ap-zN0WVQ1FliXNlwMUsakYr3",
+      "completed_unix": 1796963989.802,
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_stage2_22branch_dfit_only_cpu_audit_1796963812929_142",
+      "metered_upper_usd": 0.022186,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.056667,
+      "stage": "ablation_stage2_22branch_dfit_only_cpu_audit",
+      "started_unix": 1796963812.929,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "ablation_lane",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        169.674
+      ]
+    },
+    {
+      "app_id": "ap-hccLDUlX69e6t4AG7RCMJO",
+      "completed_unix": 1796964208.725,
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_stage2_22branch_dfit_only_cpu_audit_1796964139585_143",
+      "metered_upper_usd": 0.009623,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.056667,
+      "stage": "ablation_stage2_22branch_dfit_only_cpu_audit",
+      "started_unix": 1796964139.585,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "ablation_lane",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        56.607
+      ]
     }
   ],
   "global_project_cap_usd": 50.0,
@@ -2861,6 +2929,11 @@
       "description": "muat-zoo1-s-c1e-s1-independent-review",
       "study_id": "s_prior"
     },
+    "ap-LG7kP9MVB05adGWtrMncEk": {
+      "cost_usd": 0.08072022,
+      "description": "muat-real-hf-pilot-v1-2",
+      "study_id": "real_hf_pilot"
+    },
     "ap-LPFKggHl7oCEa8cktFyyIO": {
       "cost_usd": 0.11972967,
       "description": "muat-zoo1-s1r-independent-review",
@@ -3027,7 +3100,7 @@
       "study_id": "lean_waves"
     },
     "ap-VHlKJ3oMLolxsAWuNdB7qb": {
-      "cost_usd": 0.00105736,
+      "cost_usd": 0.00612455,
       "description": "muat-real-hf-pilot-v1-2",
       "study_id": "real_hf_pilot"
     },
@@ -3486,6 +3559,11 @@
       "description": "muat-zoo1-s-c1e-ladder-runner",
       "study_id": "s_prior"
     },
+    "ap-v8HGfEKe2BHN3zUnmhRFc5": {
+      "cost_usd": 0.00656265,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
+    },
     "ap-vEgnHAvMATqPZTJX4RfmzI": {
       "cost_usd": 0.00028524,
       "description": "muat-zoo1-s1r-v1-2-pilot-driver",
@@ -3599,6 +3677,11 @@
     "ap-zABGyHDrZvTyaqRbj0iERV": {
       "cost_usd": 0.11708761,
       "description": "muat-prior-inc-independent-sidecar-cpu-review",
+      "study_id": "ablation_lane"
+    },
+    "ap-zN0WVQ1FliXNlwMUsakYr3": {
+      "cost_usd": 0.01646758,
+      "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },
     "ap-zokrs3VaOdrV3ZNnZJT1ov": {
