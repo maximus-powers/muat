@@ -23,9 +23,11 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL,
     STAGE1_HARD_UNIQUE_PARAM_CEILING,
     STAGE1B_LLM_EVAL_SAMPLE_SPEC,
+    STREAMING_SHA256_CHUNK_BYTES,
     SUPPORTED_IFEVAL_INSTRUCTION_IDS,
     AAEfficiencyMetrology,
     BalancedSVDMSEHyperDecoder,
+    ConvertedTrunkScratchScope,
     EvalSplitAccessGuard,
     HyperTangentUnifiedDecoder,
     PinnedHeadSequenceClassifierWrapper,
@@ -40,6 +42,8 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     UnmergedQuantizedAdapterLinear,
     VisionContaminationFirewall,
     _forward_logits_to_probs,
+    _sha256_file_chunked,
+    _validate_unique_trunk_descriptors,
     analyze_continuous_spectrum_and_qr_probe_leverage,
     analyze_post_training_capability_geometry,
     apply_and_audit_peft_lora_on_subject,
@@ -57,8 +61,10 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     build_trained_backbone_skill_tangent_frames,
     build_vision_arm_item_records,
     build_vision_eval_item_identities,
+    canonical_balanced_lora_factors_on_device,
     canonicalize_aa_mirror_subbenchmark_name,
     canonicalize_hf_trunk_module_path,
+    collect_shard_runtime_telemetry,
     compute_aa_mirror_intelligence_index,
     compute_arm_materialized_digest_sha256,
     compute_continuous_spectral_effective_rank_metrics,
@@ -66,6 +72,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     compute_masked_behavioral_forward_kl,
     compute_masked_causal_jacobian_loss,
     compute_streamed_merging_baseline_factors,
+    converted_trunk_scratch_safetensors_scope,
     count_subject_unique_storage_params,
     deploy_subject_precision_variants,
     discover_adapted_subject_modules,
@@ -79,6 +86,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     execute_python_code_sandboxed,
     export_muat_behavioral_atlas_json,
     export_standalone_merged_full_weight_model,
+    export_standalone_merged_hf_pretrained,
     extract_dsprobe_neuron_moment_features,
     extract_full_weight_specialist_balanced_targets,
     extract_peft_lora_balanced_targets,
@@ -86,6 +94,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     extract_probex_spectral_features,
     extract_single_multiple_choice_answer,
     extract_trained_backbone_skill_tangent_frame,
+    finalize_svd_telemetry,
     fingerprint_distillation_ancestry,
     fit_firewalled_vision_readout_head,
     forward_subject_with_decoded_factors,
@@ -93,11 +102,13 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     grade_coding_candidate_sandboxed,
     grade_multiple_choice_response,
     grade_science_math_response,
+    init_svd_telemetry_accumulator,
     is_ifeval_item_fully_supported,
     iter_subject_precision_variants_streaming,
     load_deterministic_masked_encoder_subject,
     load_hash_verified_split_cache,
     load_subject_int8_quantized,
+    make_converted_scratch_safetensors_matrix_loader,
     materialize_merged_full_weight_subject,
     merge_dare_ties,
     merge_naive_lora_factors,
@@ -109,6 +120,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     reload_standalone_merged_full_weight_model,
     render_and_verify_flagship1_stage1_report,
     resolve_matching_state_dict_weight_key,
+    resolve_matching_subject_submodule,
     run_flagship1_unified_subsecond_falsifiers,
     run_isolated_cpu_code_judge_batch,
     run_stage1b_miniature_cpu_dry_run_pipeline,
@@ -127,6 +139,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     verify_quarantine_digest_index_is_one_way_only,
     verify_stage1_manifest_ceiling_and_peft_hygiene,
     verify_zero_cross_fold_lineage_edges,
+    write_converted_trunk_scratch_safetensors,
     write_idempotent_eval_arm_receipt,
     write_idempotent_eval_candidates_receipt,
     write_pre_eval_freeze_manifest,
@@ -765,30 +778,48 @@ def test_stage1b_end_to_end_miniature_pipeline_and_report_verifier(tmp_path: Pat
     assert atlas_doc["num_nodes"] == atlas_doc["num_stage1_measured_nodes"] + 1
 
     rep_text = Path(out["report_path"]).read_text(encoding="utf-8")
+    assert Path(out["results_path"]).name == "flagship1_stage1_results_v1_6.json"
+    assert Path(out["results_path"]).exists()
+    assert out["results_doc"]["schema_version"] == "muat_flagship1_stage1_results_v1_6"
+    assert len(out["results_doc"]["per_shard_runtime_telemetry_rows"]) == 9
     assert STAGE1B_LLM_EVAL_SAMPLE_SPEC in rep_text
     assert REGIME_A_WITHIN_BACKBONE_LABEL in rep_text
     assert REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL in rep_text
     assert "STRUCTURALLY_NA_ZERO_TARGET_ADAPTERS" in rep_text
+    assert "## 7. Per-Shard & Isolated-Judge Empirical Runtime Telemetry" in rep_text
     assert "file:///" not in rep_text
     assert out["report_audit"]["total_cells_verified"] > 100
 
-    # Verify AST gate on modal_flagship1_hyper_decoder.py
+    # Verify AST gate on modal_flagship1_hyper_decoder.py (v1.6 7-shard 3600s/2400s/600s schedule)
     ast_audit = verify_flagship1_driver_ast_and_phase1b_gate()
     assert ast_audit["phase1b_gate_cli_flag"] == "--confirm-astra-flagship1-stage1b-approved"
     assert ast_audit["authoritative_reservation_cli_flag"] == "--authoritative-reservation-entry-id"
     assert ast_audit["phase1b_gate_default"] is False
-    assert ast_audit["phase1b_gpu_worker_count"] == 6
-    assert ast_audit["phase1b_gpu_worker_timeout_sec"] == 3600
+    assert ast_audit["flagship1_study_subcap_usd"] == 16.5
+    assert ast_audit["phase1b_gpu_worker_count"] == 7
+    assert ast_audit["wave12_fit_gpu_worker_count"] == 4
+    assert ast_audit["wave12_fit_gpu_worker_timeout_sec"] == 3600
+    assert ast_audit["wave12_fit_gpu_worker_function"] == "run_stage1b_fit_gpu_worker"
+    assert ast_audit["wave3_eval_gpu_worker_count"] == 3
+    assert ast_audit["wave3_eval_gpu_worker_timeout_sec"] == 2400
+    assert ast_audit["wave3_eval_gpu_worker_function"] == "run_stage1b_eval_gpu_worker"
     assert ast_audit["gpu_worker_memory_mb"] == 32768
     assert ast_audit["isolated_cpu_judge_ast_verified"] is True
+    assert ast_audit["isolated_cpu_judge_memory_mb"] == 4096
+    assert ast_audit["isolated_cpu_judge_timeout_sec"] == 600
     assert ast_audit["gpu_worker_code_exec_calls_found"] == 0
-    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 7.175203) < 1e-6
-    assert abs(ast_audit["isolated_cpu_judge_worst_case_reservation_usd"] - 0.14) < 1e-6
+    assert ast_audit["raw_safetensors_fallback_calls_found"] == 0
+    assert ast_audit["pinned_runtime_env_ast_verified"] is True
+    assert ast_audit["pinned_container_package_count"] == 20
+    assert abs(ast_audit["wave12_fit_l4_reservation_usd"] - 4.7834688) < 1e-7
+    assert abs(ast_audit["wave3_eval_l4_reservation_usd"] - 2.4016176) < 1e-7
+    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 7.1850864) < 1e-7
+    assert abs(ast_audit["isolated_cpu_judge_worst_case_reservation_usd"] - 0.14) < 1e-7
     assert (
-        abs(ast_audit["phase1b_exact_published_resource_upper_bound_usd"] - 7.315203)
-        < 1e-6
+        abs(ast_audit["phase1b_exact_published_resource_upper_bound_usd"] - 7.3250864)
+        < 1e-7
     )
-    assert abs(ast_audit["phase1b_total_worst_case_reservation_usd"] - 7.35) < 1e-6
+    assert abs(ast_audit["phase1b_total_worst_case_reservation_usd"] - 7.35) < 1e-7
     assert ast_audit["hf_hub_upload_calls_found"] == 0
 
 
@@ -1788,9 +1819,11 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
     )
 
     res_spec = compute_stage1b_total_worst_case_reservation_usd()
-    assert res_spec["l4_gpu_workers_reservation_usd"] == 7.175203
+    assert res_spec["wave12_fit_l4_workers_reservation_usd"] == 4.7834688
+    assert res_spec["wave3_eval_l4_workers_reservation_usd"] == 2.4016176
+    assert res_spec["l4_gpu_workers_reservation_usd"] == 7.1850864
     assert res_spec["isolated_cpu_judge_reservation_usd"] == 0.14
-    assert res_spec["exact_published_resource_upper_bound_usd"] == 7.315203
+    assert res_spec["exact_published_resource_upper_bound_usd"] == 7.3250864
     assert res_spec["total_stage1b_reservation_usd"] == 7.35
 
     under_reg_file = tmp_path / "temp_under_billing_registry.json"
@@ -1830,28 +1863,41 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
     seed_registry = {
         "entries": [
             {
+                "app_id": "ap-KjUiFW9psHE6ylYcg3grub",
+                "container_overhead_sec": 30.0,
+                "entry_id": "flagship1_stage1b_v15_aborted_retained:001",
+                "metered_upper_usd": 7.35,
+                "n_workers": 6,
+                "rate_usd_per_hr": 1.185984,
+                "reserved_upper_bound_usd": 7.35,
+                "stage": "flagship1_phase1b_stage1_6xl4_plus_2xjudge_v1_5",
+                "status": "FAILED_RETAINED_FULL_RESERVATION",
+                "study_id": FLAGSHIP1_STUDY_ID,
+                "timeout_sec": 3600,
+            },
+            {
                 "app_id": "",
                 "container_overhead_sec": 30.0,
                 "entry_id": "flagship1_stage1b_valid:002",
                 "metered_upper_usd": None,
-                "n_workers": 6,
+                "n_workers": 7,
                 "rate_usd_per_hr": 1.185984,
                 "reserved_upper_bound_usd": 7.35,
-                "stage": "flagship1_stage1b_6xl4_plus_2xjudge",
+                "stage": "flagship1_stage1b_7xl4_plus_2xjudge_v1_6",
                 "status": "RESERVED",
                 "study_id": FLAGSHIP1_STUDY_ID,
                 "timeout_sec": 3600,
-            }
+            },
         ],
         "global_project_cap_usd": 50.0,
         "provider_settled_apps": {},
         "schema_version": "muat_shared_billing_registry_v2",
-        "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 12.0},
+        "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 16.5},
     }
     reg_file.write_text(json.dumps(seed_registry, indent=2), encoding="utf-8")
     guard = ProjectBillingGuard(reg_file)
 
-    # Valid pre-created $7.350000 RESERVED entry binds live app_id atomically!
+    # Valid pre-created $7.350000 RESERVED entry binds live app_id atomically inside $16.50 sub-cap!
     bound = bind_and_verify_authoritative_stage1b_reservation(
         guard,
         entry_id="flagship1_stage1b_valid:002",
@@ -1868,8 +1914,8 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
             app_id="ap-ConflictingApp999",
         )
 
-    # Finalize with combined 6xL4 + 2xCPU Judge elapsed seconds and verify exact metered math!
-    gpu_secs = [1200.0, 1100.0, 1300.0, 900.0, 1250.0, 1400.0]
+    # Finalize with combined 7xL4 + 2xCPU Judge elapsed seconds and verify exact metered math!
+    gpu_secs = [840.0, 520.0, 640.0, 620.0, 780.0, 860.0, 820.0]
     judge_secs = [90.0, 110.0]
     equiv_secs = compute_stage1b_combined_l4_equivalent_elapsed_secs(
         gpu_secs, judge_secs
@@ -2979,9 +3025,11 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
     assert FLAGSHIP1_STAGE1B_REQUIRED_RESERVATION_USD == 7.35
 
     res = compute_stage1b_total_worst_case_reservation_usd()
-    assert res["l4_gpu_workers_reservation_usd"] == 7.175203
+    assert res["wave12_fit_l4_workers_reservation_usd"] == 4.7834688
+    assert res["wave3_eval_l4_workers_reservation_usd"] == 2.4016176
+    assert res["l4_gpu_workers_reservation_usd"] == 7.1850864
     assert res["isolated_cpu_judge_reservation_usd"] == 0.14
-    assert res["exact_published_resource_upper_bound_usd"] == 7.315203
+    assert res["exact_published_resource_upper_bound_usd"] == 7.3250864
     assert res["required_authoritative_reservation_usd"] == 7.35
     assert res["total_stage1b_reservation_usd"] == 7.35
     assert (
@@ -2989,8 +3037,8 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
         >= res["exact_published_resource_upper_bound_usd"]
     )
 
-    # Both $7.097500 and unrounded $7.315203 (< $7.350000 required) MUST fail closed!
-    for idx, under_val in enumerate((7.0975, 7.315203)):
+    # $7.097500, $7.315203, and unrounded $7.3250864 (< $7.350000 required) MUST fail closed!
+    for idx, under_val in enumerate((7.0975, 7.315203, 7.3250864)):
         f_under = tmp_path / f"under_{idx}.json"
         f_under.write_text(
             json.dumps(
@@ -3001,7 +3049,7 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
                             "container_overhead_sec": 30.0,
                             "entry_id": f"under_entry:{idx}",
                             "metered_upper_usd": None,
-                            "n_workers": 6,
+                            "n_workers": 7,
                             "rate_usd_per_hr": 1.185984,
                             "reserved_upper_bound_usd": under_val,
                             "stage": "flagship1_stage1b",
@@ -3013,7 +3061,7 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
                     "global_project_cap_usd": 50.0,
                     "provider_settled_apps": {},
                     "schema_version": "muat_shared_billing_registry_v2",
-                    "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 12.0},
+                    "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 16.5},
                 }
             ),
             encoding="utf-8",
@@ -3033,12 +3081,12 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
                     {
                         "app_id": "",
                         "container_overhead_sec": 30.0,
-                        "entry_id": "stage1b_v1_4_ok:001",
+                        "entry_id": "stage1b_v1_6_ok:001",
                         "metered_upper_usd": None,
-                        "n_workers": 6,
+                        "n_workers": 7,
                         "rate_usd_per_hr": 1.185984,
                         "reserved_upper_bound_usd": 7.35,
-                        "stage": "flagship1_stage1b_v1_4",
+                        "stage": "flagship1_stage1b_v1_6",
                         "status": "RESERVED",
                         "study_id": FLAGSHIP1_STUDY_ID,
                         "timeout_sec": 3600,
@@ -3047,14 +3095,14 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
                 "global_project_cap_usd": 50.0,
                 "provider_settled_apps": {},
                 "schema_version": "muat_shared_billing_registry_v2",
-                "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 12.0},
+                "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 16.5},
             }
         ),
         encoding="utf-8",
     )
     bound = bind_and_verify_authoritative_stage1b_reservation(
         ProjectBillingGuard(f_ok),
-        entry_id="stage1b_v1_4_ok:001",
+        entry_id="stage1b_v1_6_ok:001",
         app_id="ap-Valid735",
     )
     assert bound["reserved_upper_bound_usd"] == 7.35
@@ -3062,7 +3110,7 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
 
     ast_meta = verify_flagship1_driver_ast_and_phase1b_gate()
     assert ast_meta["phase1b_l4_resource_rate_usd_per_hr"] == 1.185984
-    assert ast_meta["phase1b_exact_published_resource_upper_bound_usd"] == 7.315203
+    assert ast_meta["phase1b_exact_published_resource_upper_bound_usd"] == 7.3250864
     assert ast_meta["phase1b_required_authoritative_reservation_usd"] == 7.35
     assert ast_meta["gpu_worker_code_exec_calls_found"] == 0
     assert ast_meta["isolated_cpu_judge_ast_verified"] is True
@@ -3861,6 +3909,7 @@ def test_v15_item5_streamed_24_matrix_probex_dsprobe_no_dense_delta_bank_and_bou
         "shard_3_wave2_l4",
         "shard_4_wave3_l4",
         "shard_5_wave3_l4",
+        "shard_6_wave3_l4",
     }
     for sh_k, sh_doc in bounds.items():
         assert sh_doc["evidence_type"] == "pre_dispatch_analytical_shape_bound"
@@ -3882,3 +3931,802 @@ def test_v15_item5_streamed_24_matrix_probex_dsprobe_no_dense_delta_bank_and_bou
         )
     for wc_doc in mem["per_shard_pre_dispatch_wall_clock_projections_sec"].values():
         assert wc_doc["evidence_type"] == "pre_dispatch_time_projection_not_measured"
+
+
+# ==============================================================================
+# v1.6 Release-Closure Direct Production-Path Pytest Proofs (Items 1..4)
+# ==============================================================================
+
+
+def _write_legacy_v4_vit_checkpoint(
+    ckpt_dir: Path,
+    *,
+    num_hidden_layers: int = 12,
+    hidden_size: int = 32,
+    intermediate_size: int = 64,
+    num_attention_heads: int = 4,
+    image_size: int = 32,
+    patch_size: int = 16,
+    num_labels: int = 10,
+    seed: int = 20261601,
+) -> dict[str, torch.Tensor]:
+    """Write a complete legacy-v4 HuggingFace ViT checkpoint (`model.safetensors` + `config.json`)."""
+    from safetensors.torch import save_file as save_safetensors_file
+    from transformers import ViTConfig
+
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+    cfg = ViTConfig(
+        hidden_size=hidden_size,
+        intermediate_size=intermediate_size,
+        num_hidden_layers=num_hidden_layers,
+        num_attention_heads=num_attention_heads,
+        image_size=image_size,
+        patch_size=patch_size,
+        num_labels=num_labels,
+        qkv_bias=True,
+    )
+    cfg.save_pretrained(str(ckpt_dir))
+    cfg_json_path = ckpt_dir / "config.json"
+    cfg_dict = json.loads(cfg_json_path.read_text(encoding="utf-8"))
+    cfg_dict["architectures"] = ["ViTForImageClassification"]
+    cfg_dict["transformers_version"] = "4.40.0"
+    cfg_json_path.write_text(
+        json.dumps(cfg_dict, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    num_patches = (image_size // patch_size) ** 2
+    tensors: dict[str, torch.Tensor] = {
+        "vit.embeddings.cls_token": (
+            0.05 * torch.randn((1, 1, hidden_size), generator=gen, dtype=torch.float32)
+        ),
+        "vit.embeddings.position_embeddings": (
+            0.05
+            * torch.randn(
+                (1, 1 + num_patches, hidden_size), generator=gen, dtype=torch.float32
+            )
+        ),
+        "vit.embeddings.patch_embeddings.projection.weight": (
+            0.05
+            * torch.randn(
+                (hidden_size, 3, patch_size, patch_size),
+                generator=gen,
+                dtype=torch.float32,
+            )
+        ),
+        "vit.embeddings.patch_embeddings.projection.bias": torch.zeros(
+            (hidden_size,), dtype=torch.float32
+        ),
+        "vit.layernorm.weight": torch.ones((hidden_size,), dtype=torch.float32),
+        "vit.layernorm.bias": torch.zeros((hidden_size,), dtype=torch.float32),
+        "classifier.weight": (
+            0.05
+            * torch.randn((num_labels, hidden_size), generator=gen, dtype=torch.float32)
+        ),
+        "classifier.bias": torch.zeros((num_labels,), dtype=torch.float32),
+    }
+    for idx in range(num_hidden_layers):
+        pref = f"vit.encoder.layer.{idx}"
+        for attn_proj in ("query", "key", "value"):
+            tensors[f"{pref}.attention.attention.{attn_proj}.weight"] = (
+                0.08
+                * torch.randn(
+                    (hidden_size, hidden_size), generator=gen, dtype=torch.float32
+                )
+            ).contiguous()
+            tensors[f"{pref}.attention.attention.{attn_proj}.bias"] = (
+                0.01 * torch.randn((hidden_size,), generator=gen, dtype=torch.float32)
+            ).contiguous()
+        tensors[f"{pref}.attention.output.dense.weight"] = (
+            0.08
+            * torch.randn(
+                (hidden_size, hidden_size), generator=gen, dtype=torch.float32
+            )
+        ).contiguous()
+        tensors[f"{pref}.attention.output.dense.bias"] = (
+            0.01 * torch.randn((hidden_size,), generator=gen, dtype=torch.float32)
+        ).contiguous()
+        tensors[f"{pref}.intermediate.dense.weight"] = (
+            0.08
+            * torch.randn(
+                (intermediate_size, hidden_size), generator=gen, dtype=torch.float32
+            )
+        ).contiguous()
+        tensors[f"{pref}.intermediate.dense.bias"] = (
+            0.01
+            * torch.randn((intermediate_size,), generator=gen, dtype=torch.float32)
+        ).contiguous()
+        tensors[f"{pref}.output.dense.weight"] = (
+            0.08
+            * torch.randn(
+                (hidden_size, intermediate_size), generator=gen, dtype=torch.float32
+            )
+        ).contiguous()
+        tensors[f"{pref}.output.dense.bias"] = (
+            0.01 * torch.randn((hidden_size,), generator=gen, dtype=torch.float32)
+        ).contiguous()
+        tensors[f"{pref}.layernorm_before.weight"] = torch.ones(
+            (hidden_size,), dtype=torch.float32
+        )
+        tensors[f"{pref}.layernorm_before.bias"] = torch.zeros(
+            (hidden_size,), dtype=torch.float32
+        )
+        tensors[f"{pref}.layernorm_after.weight"] = torch.ones(
+            (hidden_size,), dtype=torch.float32
+        )
+        tensors[f"{pref}.layernorm_after.bias"] = torch.zeros(
+            (hidden_size,), dtype=torch.float32
+        )
+
+    save_safetensors_file(tensors, str(ckpt_dir / "model.safetensors"))
+    return tensors
+
+
+def test_v16_item1_legacy_v4_vit_from_pretrained_scratch_72_of_72_and_two_arm_merge_parity(
+    tmp_path: Path,
+) -> None:
+    from transformers import ViTForImageClassification
+
+    raw_orig = _write_legacy_v4_vit_checkpoint(
+        tmp_path / "vit_legacy_origin", num_labels=100, seed=20261610
+    )
+    raw_sp1 = _write_legacy_v4_vit_checkpoint(
+        tmp_path / "vit_legacy_pets", num_labels=37, seed=20261611
+    )
+    raw_sp2 = _write_legacy_v4_vit_checkpoint(
+        tmp_path / "vit_legacy_ul_base", num_labels=4, seed=20261612
+    )
+    assert "vit.encoder.layer.0.attention.attention.query.weight" in raw_orig
+
+    loaded_orig = ViTForImageClassification.from_pretrained(
+        str(tmp_path / "vit_legacy_origin"),
+        local_files_only=True,
+        output_loading_info=True,
+    )
+    vit_b0, info_0 = loaded_orig[0].eval(), loaded_orig[1]
+    loaded_sp1 = ViTForImageClassification.from_pretrained(
+        str(tmp_path / "vit_legacy_pets"),
+        local_files_only=True,
+        output_loading_info=True,
+    )
+    vit_sp1, info_1 = loaded_sp1[0].eval(), loaded_sp1[1]
+    loaded_sp2 = ViTForImageClassification.from_pretrained(
+        str(tmp_path / "vit_legacy_ul_base"),
+        local_files_only=True,
+        output_loading_info=True,
+    )
+    vit_sp2, info_2 = loaded_sp2[0].eval(), loaded_sp2[1]
+
+    for info_doc in (info_0, info_1, info_2):
+        assert not info_doc["missing_keys"]
+        assert not info_doc["unexpected_keys"]
+
+    vit_descs = discover_adapted_subject_modules(
+        vit_b0, modality="vision", arch_family="vit_deit"
+    )
+    assert len(vit_descs) == 72
+
+    # Reproduce exact ap-KjUiFW9psHE6ylYcg3grub failure on raw unconverted legacy-v4 safetensors keys
+    with pytest.raises(KeyError, match="Missing trunk weight key"):
+        resolve_matching_state_dict_weight_key(
+            raw_sp1,
+            vit_descs[0].module_name,
+            expected_shape=(vit_descs[0].d_out, vit_descs[0].d_in),
+        )
+
+    # Verify every legacy-v4 matrix on disk landed bit-for-bit in the converted v5 ViT module hierarchy
+    legacy_role_pairs = (
+        ("attention.attention.query", "attention.q_proj"),
+        ("attention.attention.key", "attention.k_proj"),
+        ("attention.attention.value", "attention.v_proj"),
+        ("attention.output.dense", "attention.o_proj"),
+        ("intermediate.dense", "mlp.fc1"),
+        ("output.dense", "mlp.fc2"),
+    )
+    for raw_map, mod_obj in (
+        (raw_orig, vit_b0),
+        (raw_sp1, vit_sp1),
+        (raw_sp2, vit_sp2),
+    ):
+        sd_conv = mod_obj.state_dict()
+        for layer_idx in range(12):
+            for v4_suf, v5_suf in legacy_role_pairs:
+                raw_t = raw_map[f"vit.encoder.layer.{layer_idx}.{v4_suf}.weight"]
+                conv_t = sd_conv[f"vit.layers.{layer_idx}.{v5_suf}.weight"]
+                assert float((raw_t - conv_t).abs().max().item()) == 0.0
+
+    # Reference in-memory converted state_dict targets & 2-arm Vision merge (Task Arithmetic, TIES)
+    ref_tgts_1 = extract_full_weight_specialist_balanced_targets(
+        vit_sp1.state_dict(), vit_b0.state_dict(), vit_descs, rank=8
+    )
+    ref_tgts_2 = extract_full_weight_specialist_balanced_targets(
+        vit_sp2.state_dict(), vit_b0.state_dict(), vit_descs, rank=8
+    )
+    assert len(ref_tgts_1) == 72 and len(ref_tgts_2) == 72
+    ref_merge = compute_streamed_merging_baseline_factors(
+        vit_b0.state_dict(),
+        [vit_sp1.state_dict(), vit_sp2.state_dict()],
+        vit_descs,
+        balanced_targets_by_specialist=[ref_tgts_1, ref_tgts_2],
+        rank=8,
+        include_dare_and_naive=False,
+    )
+    assert set(ref_merge.keys()) == {"task_arithmetic", "ties_merging"}
+
+    # Production converted_trunk_scratch_safetensors_scope -> streamed merge path
+    scratch_dir = tmp_path / "vit_converted_scratch"
+    created_scratch_files: list[Path] = []
+    with converted_trunk_scratch_safetensors_scope(scratch_dir) as scope:
+        p_sp1, loader_sp1 = scope.write_and_make_loader(
+            vit_sp1, vit_descs, tag="pets_sp1"
+        )
+        p_sp2, loader_sp2 = scope.write_and_make_loader(
+            vit_sp2, vit_descs, tag="ul_base_sp2"
+        )
+        created_scratch_files.extend([p_sp1, p_sp2])
+        assert p_sp1.is_file() and p_sp2.is_file()
+
+        scr_tgts_1 = extract_full_weight_specialist_balanced_targets(
+            loader_sp1, vit_b0, vit_descs, rank=8
+        )
+        scr_tgts_2 = extract_full_weight_specialist_balanced_targets(
+            loader_sp2, vit_b0, vit_descs, rank=8
+        )
+        assert len(scr_tgts_1) == 72 and len(scr_tgts_2) == 72
+        for d in vit_descs:
+            mn = d.module_name
+            for k_f in ("b_bal", "a_bal", "singular_values"):
+                assert (
+                    float(
+                        (scr_tgts_1[mn][k_f] - ref_tgts_1[mn][k_f]).abs().max().item()
+                    )
+                    <= 1e-6
+                )
+                assert (
+                    float(
+                        (scr_tgts_2[mn][k_f] - ref_tgts_2[mn][k_f]).abs().max().item()
+                    )
+                    <= 1e-6
+                )
+
+        scr_merge = compute_streamed_merging_baseline_factors(
+            vit_b0,
+            [loader_sp1, loader_sp2],
+            vit_descs,
+            balanced_targets_by_specialist=[scr_tgts_1, scr_tgts_2],
+            rank=8,
+            include_dare_and_naive=False,
+        )
+
+    assert all(not p.exists() for p in created_scratch_files)
+    assert set(scr_merge.keys()) == {"task_arithmetic", "ties_merging"}
+
+    pix = torch.randn((2, 3, 32, 32), dtype=torch.float32)
+    for arm_key in ("task_arithmetic", "ties_merging"):
+        assert len(scr_merge[arm_key]) == 72
+        for d in vit_descs:
+            mn = d.module_name
+            b_scr, a_scr, s_scr = scr_merge[arm_key][mn]
+            b_ref, a_ref, s_ref = ref_merge[arm_key][mn]
+            assert float((b_scr - b_ref).abs().max().item()) <= 1e-6
+            assert float((a_scr - a_ref).abs().max().item()) <= 1e-6
+            assert float((s_scr - s_ref).abs().max().item()) <= 1e-6
+        m_scr = materialize_merged_full_weight_subject(
+            vit_b0, scr_merge[arm_key], vit_descs
+        ).eval()
+        m_ref = materialize_merged_full_weight_subject(
+            vit_b0, ref_merge[arm_key], vit_descs
+        ).eval()
+        for k_sd, t_scr in m_scr.state_dict().items():
+            assert float((t_scr - m_ref.state_dict()[k_sd]).abs().max().item()) <= 1e-6
+        with torch.no_grad():
+            assert float((m_scr(pix).logits - m_ref(pix).logits).abs().max().item()) <= 1e-6
+
+
+def test_v16_item2_fail_closed_scratch_descriptor_rejection_and_exception_safe_finally_unlink(
+    tmp_path: Path,
+) -> None:
+    from safetensors.torch import save_file as save_safetensors_file
+
+    subj = TinyQwen3(vocab_size=32, d_model=16, d_ff=32, n_layers=1).eval()
+    descs = discover_adapted_subject_modules(
+        subj, modality="causal_llm", arch_family="qwen3_qknorm_causal"
+    )
+    assert len(descs) == 7
+
+    # 0 raw-key dict fallback: passing a dict instead of a converted nn.Module MUST raise TypeError!
+    with pytest.raises(TypeError, match="converted nn.Module"):
+        write_converted_trunk_scratch_safetensors(
+            subj.state_dict(),  # type: ignore[arg-type]
+            descs,
+            tmp_path / "illegal_raw.safetensors",
+        )
+
+    # Duplicate / ambiguous canonical trunk descriptors MUST raise ValueError
+    ambig_desc = UniversalLayerDescriptor(
+        module_name=f"model.{descs[0].module_name}",
+        modality_id=descs[0].modality_id,
+        arch_family_id=descs[0].arch_family_id,
+        depth_frac=descs[0].depth_frac,
+        matrix_role_id=descs[0].matrix_role_id,
+        d_out=descs[0].d_out,
+        d_in=descs[0].d_in,
+        total_unique_params=descs[0].total_unique_params,
+    )
+    with pytest.raises(ValueError, match="Ambiguous or duplicate"):
+        write_converted_trunk_scratch_safetensors(
+            subj, [descs[0], ambig_desc], tmp_path / "ambig_desc.safetensors"
+        )
+
+    # Missing submodule descriptor MUST raise KeyError
+    missing_desc = UniversalLayerDescriptor(
+        module_name="layers.99.q_proj",
+        modality_id=descs[0].modality_id,
+        arch_family_id=descs[0].arch_family_id,
+        depth_frac=0.0,
+        matrix_role_id=descs[0].matrix_role_id,
+        d_out=16,
+        d_in=16,
+        total_unique_params=descs[0].total_unique_params,
+    )
+    with pytest.raises(KeyError):
+        write_converted_trunk_scratch_safetensors(
+            subj, [*descs, missing_desc], tmp_path / "missing_mod.safetensors"
+        )
+
+    # Shape-drifted descriptor MUST raise ValueError
+    bad_shape_desc = UniversalLayerDescriptor(
+        module_name=descs[0].module_name,
+        modality_id=descs[0].modality_id,
+        arch_family_id=descs[0].arch_family_id,
+        depth_frac=descs[0].depth_frac,
+        matrix_role_id=descs[0].matrix_role_id,
+        d_out=descs[0].d_out + 8,
+        d_in=descs[0].d_in,
+        total_unique_params=descs[0].total_unique_params,
+    )
+    with pytest.raises(ValueError, match="shape mismatch"):
+        write_converted_trunk_scratch_safetensors(
+            subj, [bad_shape_desc, *descs[1:]], tmp_path / "drift_mod.safetensors"
+        )
+
+    # On-disk safetensors validation: missing key, ambiguous canonical keys, shape drift, extra key
+    missing_st = tmp_path / "missing_key.safetensors"
+    save_safetensors_file(
+        {d.module_name: torch.zeros((d.d_out, d.d_in)) for d in descs[:-1]},
+        str(missing_st),
+    )
+    with pytest.raises(KeyError, match="Missing converted trunk key"):
+        make_converted_scratch_safetensors_matrix_loader(missing_st, descs)
+
+    ambig_st = tmp_path / "ambig_key.safetensors"
+    ambig_tensors = {d.module_name: torch.zeros((d.d_out, d.d_in)) for d in descs}
+    ambig_tensors[f"model.{descs[0].module_name}"] = torch.zeros(
+        (descs[0].d_out, descs[0].d_in)
+    )
+    save_safetensors_file(ambig_tensors, str(ambig_st))
+    with pytest.raises(ValueError, match="Ambiguous canonical trunk keys"):
+        make_converted_scratch_safetensors_matrix_loader(ambig_st, descs)
+
+    drift_st = tmp_path / "shape_drift.safetensors"
+    drift_tensors = {d.module_name: torch.zeros((d.d_out, d.d_in)) for d in descs}
+    drift_tensors[descs[0].module_name] = torch.zeros(
+        (descs[0].d_out + 4, descs[0].d_in)
+    )
+    save_safetensors_file(drift_tensors, str(drift_st))
+    with pytest.raises(ValueError, match="Shape drift"):
+        make_converted_scratch_safetensors_matrix_loader(drift_st, descs)
+
+    extra_st = tmp_path / "extra_key.safetensors"
+    extra_tensors = {d.module_name: torch.zeros((d.d_out, d.d_in)) for d in descs}
+    extra_tensors["layers.99.extra_proj"] = torch.zeros((16, 16))
+    save_safetensors_file(extra_tensors, str(extra_st))
+    with pytest.raises(ValueError, match="Unexpected extra keys"):
+        make_converted_scratch_safetensors_matrix_loader(extra_st, descs)
+
+    # Exception-safe finally: unlink when exception is raised mid-scope
+    exc_scratch_dir = tmp_path / "exc_cleanup_dir"
+    leaked_paths: list[Path] = []
+    with (
+        pytest.raises(RuntimeError, match="simulated_mid_stream_boom"),
+        converted_trunk_scratch_safetensors_scope(exc_scratch_dir) as exc_scope,
+    ):
+        assert isinstance(exc_scope, ConvertedTrunkScratchScope)
+        p1, load1 = exc_scope.write_and_make_loader(subj, descs, tag="s1")
+        p2 = exc_scope.write(subj, descs, tag="s2")
+        leaked_paths.extend([p1, p2])
+        assert p1.exists() and p2.exists()
+        with pytest.raises(ValueError, match="Requested shape drift"):
+            load1(descs[0].module_name, (999, 999))
+        with pytest.raises(KeyError, match="not registered"):
+            load1("unregistered.layer", (16, 16))
+        raise RuntimeError("simulated_mid_stream_boom")
+
+    assert len(leaked_paths) == 2
+    assert all(not p.exists() for p in leaked_paths)
+
+
+def test_v16_item3_qwen_quartet_196_path_shape_coverage_and_bf16_four_arm_scratch_merge_parity(
+    tmp_path: Path,
+) -> None:
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    # 1. Exact 196-path metadata & shape coverage across Qwen2.5-1.5B Quartet (tied + untied R1-Distill)
+    q15_tied_cfg = Qwen2Config(
+        vocab_size=151_936,
+        hidden_size=1536,
+        intermediate_size=8960,
+        num_hidden_layers=28,
+        num_attention_heads=12,
+        num_key_value_heads=2,
+        tie_word_embeddings=True,
+    )
+    q15_r1_untied_cfg = Qwen2Config(
+        vocab_size=151_936,
+        hidden_size=1536,
+        intermediate_size=8960,
+        num_hidden_layers=28,
+        num_attention_heads=12,
+        num_key_value_heads=2,
+        tie_word_embeddings=False,
+    )
+    with torch.device("meta"):
+        q15_meta_origin = AutoModelForCausalLM.from_config(q15_tied_cfg)
+        q15_meta_origin.tie_weights()
+        q15_meta_coder = AutoModelForCausalLM.from_config(q15_tied_cfg)
+        q15_meta_coder.tie_weights()
+        q15_meta_math = AutoModelForCausalLM.from_config(q15_tied_cfg)
+        q15_meta_math.tie_weights()
+        q15_meta_r1 = AutoModelForCausalLM.from_config(q15_r1_untied_cfg)
+        q15_meta_r1.tie_weights()
+
+    assert count_subject_unique_storage_params(q15_meta_origin) == 1_543_714_304
+    assert count_subject_unique_storage_params(q15_meta_r1) == 1_777_088_000
+    q15_descs_196 = discover_adapted_subject_modules(
+        q15_meta_origin, modality="causal_llm", arch_family="qwen2_causal"
+    )
+    assert len(q15_descs_196) == 196
+    exp_shape_map_196 = _validate_unique_trunk_descriptors(q15_descs_196)
+    assert len(exp_shape_map_196) == 196
+
+    expected_role_shapes = {
+        "q_proj": (1536, 1536),
+        "k_proj": (256, 1536),
+        "v_proj": (256, 1536),
+        "o_proj": (1536, 1536),
+        "gate_proj": (8960, 1536),
+        "up_proj": (8960, 1536),
+        "down_proj": (1536, 8960),
+    }
+    for layer_idx in range(28):
+        for proj_name, exp_sh in expected_role_shapes.items():
+            full_mn = (
+                f"model.layers.{layer_idx}.self_attn.{proj_name}"
+                if proj_name in ("q_proj", "k_proj", "v_proj", "o_proj")
+                else f"model.layers.{layer_idx}.mlp.{proj_name}"
+            )
+            assert exp_shape_map_196[full_mn] == exp_sh
+
+    for meta_sp in (q15_meta_coder, q15_meta_math, q15_meta_r1):
+        meta_params = dict(meta_sp.named_parameters())
+        for d in q15_descs_196:
+            m_name, _ = resolve_matching_subject_submodule(
+                meta_sp, d.module_name, expected_shape=(d.d_out, d.d_in)
+            )
+            m_key = resolve_matching_state_dict_weight_key(
+                meta_params, d.module_name, expected_shape=(d.d_out, d.d_in)
+            )
+            assert m_name == d.module_name
+            assert m_key == f"{d.module_name}.weight"
+
+    # 2. Reduced BF16 Qwen2 quartet: save_pretrained -> AutoModelForCausalLM.from_pretrained ->
+    #    converted_trunk_scratch_safetensors_scope -> 4-arm streamed merge parity (TA, TIES, DARE-TIES, Naive)
+    red_tied_cfg = Qwen2Config(
+        vocab_size=128,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=4,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        tie_word_embeddings=True,
+    )
+    red_untied_cfg = Qwen2Config(
+        vocab_size=128,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=4,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        tie_word_embeddings=False,
+    )
+    quartet_specs = (
+        ("origin", red_tied_cfg, 20261630),
+        ("coder", red_tied_cfg, 20261631),
+        ("math", red_tied_cfg, 20261632),
+        ("r1_distill", red_untied_cfg, 20261633),
+    )
+    ckpt_dirs: dict[str, Path] = {}
+    for tag_s, q_cfg, seed_i in quartet_specs:
+        torch.manual_seed(seed_i)
+        m_init = AutoModelForCausalLM.from_config(q_cfg).to(torch.bfloat16).eval()
+        m_init.tie_weights()
+        c_dir = tmp_path / f"qwen_bf16_{tag_s}"
+        m_init.save_pretrained(str(c_dir), safe_serialization=True)
+        ckpt_dirs[tag_s] = c_dir
+
+    q_origin = AutoModelForCausalLM.from_pretrained(
+        str(ckpt_dirs["origin"]),
+        dtype=torch.bfloat16,
+        local_files_only=True,
+        trust_remote_code=False,
+    ).eval()
+    q_descs = discover_adapted_subject_modules(
+        q_origin, modality="causal_llm", arch_family="qwen2_causal"
+    )
+    assert len(q_descs) == 28
+
+    sp_tags = ("coder", "math", "r1_distill")
+    in_mem_sps = [
+        AutoModelForCausalLM.from_pretrained(
+            str(ckpt_dirs[t]),
+            dtype=torch.bfloat16,
+            local_files_only=True,
+            trust_remote_code=False,
+        ).eval()
+        for t in sp_tags
+    ]
+    ref_q_tgts = [
+        extract_full_weight_specialist_balanced_targets(
+            sp_m.state_dict(), q_origin.state_dict(), q_descs, rank=4
+        )
+        for sp_m in in_mem_sps
+    ]
+    ref_q_merge = compute_streamed_merging_baseline_factors(
+        q_origin.state_dict(),
+        [sp_m.state_dict() for sp_m in in_mem_sps],
+        q_descs,
+        balanced_targets_by_specialist=ref_q_tgts,
+        rank=4,
+        ties_density=0.5,
+        dare_drop_rate=0.3,
+        include_dare_and_naive=True,
+        output_dtype=torch.bfloat16,
+    )
+    assert set(ref_q_merge.keys()) == {
+        "task_arithmetic",
+        "ties_merging",
+        "dare_ties",
+        "naive_factor_avg",
+    }
+
+    q_scratch_dir = tmp_path / "qwen_bf16_scratch"
+    q_scratch_paths: list[Path] = []
+    with converted_trunk_scratch_safetensors_scope(q_scratch_dir) as q_scope:
+        p_orig, orig_loader = q_scope.write_and_make_loader(
+            q_origin, q_descs, tag="q_origin"
+        )
+        q_scratch_paths.append(p_orig)
+        scr_q_tgts = []
+        sp_loaders = []
+        for t_tag in sp_tags:
+            # Bounded <= 1 specialist model loaded at a time, mirroring Shard-2 production loop
+            sp_one = AutoModelForCausalLM.from_pretrained(
+                str(ckpt_dirs[t_tag]),
+                dtype=torch.bfloat16,
+                local_files_only=True,
+                trust_remote_code=False,
+            ).eval()
+            scr_q_tgts.append(
+                extract_full_weight_specialist_balanced_targets(
+                    sp_one, q_origin, q_descs, rank=4, retain_dense_delta=False
+                )
+            )
+            p_sp, sp_load = q_scope.write_and_make_loader(
+                sp_one, q_descs, tag=f"q_{t_tag}"
+            )
+            q_scratch_paths.append(p_sp)
+            sp_loaders.append(sp_load)
+            del sp_one
+
+        scr_q_merge = compute_streamed_merging_baseline_factors(
+            orig_loader,
+            sp_loaders,
+            q_descs,
+            balanced_targets_by_specialist=scr_q_tgts,
+            rank=4,
+            ties_density=0.5,
+            dare_drop_rate=0.3,
+            include_dare_and_naive=True,
+            output_dtype=torch.bfloat16,
+        )
+
+    assert len(q_scratch_paths) == 4
+    assert all(not p.exists() for p in q_scratch_paths)
+    assert set(scr_q_merge.keys()) == {
+        "task_arithmetic",
+        "ties_merging",
+        "dare_ties",
+        "naive_factor_avg",
+    }
+
+    tok_ids = torch.randint(1, 100, (2, 6), dtype=torch.long)
+    for arm_name in ("task_arithmetic", "ties_merging", "dare_ties", "naive_factor_avg"):
+        for d in q_descs:
+            mn = d.module_name
+            b_s, a_s, sv_s = scr_q_merge[arm_name][mn]
+            b_r, a_r, sv_r = ref_q_merge[arm_name][mn]
+            assert b_s.dtype == torch.bfloat16 and a_s.dtype == torch.bfloat16
+            assert float((b_s.float() - b_r.float()).abs().max().item()) <= 1e-6
+            assert float((a_s.float() - a_r.float()).abs().max().item()) <= 1e-6
+            assert float((sv_s.float() - sv_r.float()).abs().max().item()) <= 1e-6
+        m_scr_q = materialize_merged_full_weight_subject(
+            q_origin, scr_q_merge[arm_name], q_descs, export_dtype=torch.bfloat16
+        ).eval()
+        m_ref_q = materialize_merged_full_weight_subject(
+            q_origin, ref_q_merge[arm_name], q_descs, export_dtype=torch.bfloat16
+        ).eval()
+        for k_sd, w_scr in m_scr_q.state_dict().items():
+            w_ref = m_ref_q.state_dict()[k_sd]
+            assert float((w_scr.float() - w_ref.float()).abs().max().item()) <= 1e-6
+        with torch.no_grad():
+            lg_scr = m_scr_q(tok_ids).logits.float()
+            lg_ref = m_ref_q(tok_ids).logits.float()
+            assert float((lg_scr - lg_ref).abs().max().item()) <= 1e-6
+
+
+def test_v16_item4_historical_shas_7shard_budget_svd_telemetry_and_chunked_sha256(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        FLAGSHIP1_STUDY_SUBCAP_USD,
+        PINNED_CONTAINER_PACKAGE_VERSIONS,
+        PINNED_HISTORICAL_CENSUS_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_1_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_2_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_3_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_4_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_5_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_1_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_2_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_3_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_4_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_5_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_SHA256,
+        build_flagship1_phase1a_manifest_v1_1,
+        build_flagship1_phase1a_manifest_v1_2,
+        build_flagship1_phase1a_manifest_v1_3,
+        build_flagship1_phase1a_manifest_v1_4,
+        build_flagship1_phase1a_manifest_v1_5,
+        build_flagship1_phase1a_manifest_v1_6,
+    )
+
+    repo_root = Path(__file__).resolve().parents[3]
+    m6_dir = repo_root / "milestones" / "06_empirical_and_open_llms"
+
+    # 1. All 13 historical on-disk files untouched + v1.1..v1.5 builders round-trip identically
+    expected_files = {
+        "flagship1_phase1a_census.json": PINNED_HISTORICAL_CENSUS_SHA256,
+        "flagship1_phase1a_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1.json": PINNED_HISTORICAL_RECEIPT_V1_SHA256,
+        "flagship1_phase1a_manifest_v1_1.json": PINNED_HISTORICAL_MANIFEST_V1_1_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_1.json": PINNED_HISTORICAL_RECEIPT_V1_1_SHA256,
+        "flagship1_phase1a_manifest_v1_2.json": PINNED_HISTORICAL_MANIFEST_V1_2_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_2.json": PINNED_HISTORICAL_RECEIPT_V1_2_SHA256,
+        "flagship1_phase1a_manifest_v1_3.json": PINNED_HISTORICAL_MANIFEST_V1_3_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_3.json": PINNED_HISTORICAL_RECEIPT_V1_3_SHA256,
+        "flagship1_phase1a_manifest_v1_4.json": PINNED_HISTORICAL_MANIFEST_V1_4_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_4.json": PINNED_HISTORICAL_RECEIPT_V1_4_SHA256,
+        "flagship1_phase1a_manifest_v1_5.json": PINNED_HISTORICAL_MANIFEST_V1_5_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_5.json": PINNED_HISTORICAL_RECEIPT_V1_5_SHA256,
+    }
+    for fn, exp_sha in expected_files.items():
+        got_sha = hashlib.sha256((m6_dir / fn).read_bytes()).hexdigest()
+        assert got_sha == exp_sha, f"Historical artifact {fn} drifted: {got_sha} != {exp_sha}"
+
+    census_doc = json.loads((m6_dir / "flagship1_phase1a_census.json").read_text(encoding="utf-8"))
+    for builder_fn, exp_sha in (
+        (build_flagship1_phase1a_manifest_v1_1, PINNED_HISTORICAL_MANIFEST_V1_1_SHA256),
+        (build_flagship1_phase1a_manifest_v1_2, PINNED_HISTORICAL_MANIFEST_V1_2_SHA256),
+        (build_flagship1_phase1a_manifest_v1_3, PINNED_HISTORICAL_MANIFEST_V1_3_SHA256),
+        (build_flagship1_phase1a_manifest_v1_4, PINNED_HISTORICAL_MANIFEST_V1_4_SHA256),
+        (build_flagship1_phase1a_manifest_v1_5, PINNED_HISTORICAL_MANIFEST_V1_5_SHA256),
+    ):
+        built_doc = builder_fn(census_doc, PINNED_HISTORICAL_CENSUS_SHA256)
+        assert built_doc["study_subcap_usd"] == 12.0
+        built_txt = json.dumps(built_doc, indent=2, sort_keys=True) + "\n"
+        assert hashlib.sha256(built_txt.encode("utf-8")).hexdigest() == exp_sha
+
+    man_v1_6 = build_flagship1_phase1a_manifest_v1_6(
+        census_doc, PINNED_HISTORICAL_CENSUS_SHA256
+    )
+    assert FLAGSHIP1_STUDY_SUBCAP_USD == 16.5
+    assert man_v1_6["study_subcap_usd"] == 16.5
+    plan_v16 = man_v1_6["stage1b_gpu_execution_and_cost_plan"]
+    rec_v16 = plan_v16["budget_envelope_reconciliation"]
+    assert plan_v16["n_workers"] == 7
+    assert plan_v16["wave12_fit_gpu_workers"] == 4
+    assert plan_v16["wave12_fit_gpu_worker_timeout_sec"] == 3600
+    assert plan_v16["wave3_eval_gpu_workers"] == 3
+    assert plan_v16["wave3_eval_gpu_worker_timeout_sec"] == 2400
+    assert plan_v16["isolated_cpu_judge_workers"] == 2
+    assert plan_v16["isolated_cpu_judge_timeout_sec"] == 600
+    assert plan_v16["exact_published_resource_upper_bound_usd"] == 7.3250864
+    assert plan_v16["required_authoritative_reservation_usd"] == 7.35
+    assert rec_v16["retained_v15_aborted_stage1b_app_id"] == "ap-KjUiFW9psHE6ylYcg3grub"
+    assert rec_v16["retained_v15_aborted_stage1b_reservation_usd"] == 7.35
+    assert rec_v16["projected_flagship1_total_after_v16_stage1b_usd"] == 16.088576
+    assert rec_v16["projected_global_total_after_v16_stage1b_usd"] == 46.031898
+    assert len(PINNED_CONTAINER_PACKAGE_VERSIONS) == 20
+
+    # 2. Device-capable FP64 balanced SVD + SVD/runtime telemetry
+    t0 = time.perf_counter()
+    svd_stats = init_svd_telemetry_accumulator()
+    assert finalize_svd_telemetry(svd_stats) == "not_applicable"
+    gen = torch.Generator(device="cpu").manual_seed(20261640)
+    delta_mat = torch.randn((48, 32), generator=gen, dtype=torch.float32)
+    b_cpu, a_cpu, s_cpu, call_tel = canonical_balanced_lora_factors_on_device(
+        delta_mat,
+        rank=8,
+        svd_device="cpu",
+        output_dtype=torch.float32,
+        svd_stats=svd_stats,
+        return_call_telemetry=True,
+    )
+    assert b_cpu.device.type == "cpu" and b_cpu.dtype == torch.float32
+    assert a_cpu.device.type == "cpu" and a_cpu.dtype == torch.float32
+    assert s_cpu.shape == (8,)
+    assert 0.0 <= float(call_tel["rank_r_fro_residual"]) < 1.0
+    if not torch.cuda.is_available():
+        with pytest.raises(RuntimeError, match="svd_device"):
+            canonical_balanced_lora_factors_on_device(
+                delta_mat, rank=8, svd_device="cuda"
+            )
+    tel_doc = collect_shard_runtime_telemetry(t0, svd_stats)
+    assert isinstance(tel_doc["svd_telemetry"], dict)
+    assert tel_doc["svd_telemetry"]["call_count"] == 1
+    assert tel_doc["svd_telemetry"]["svd_device"] == "cpu"
+
+    # 3. Chunked SHA-256 streaming + Shard-3 BF16 INT8-grid memory accounting
+    assert STREAMING_SHA256_CHUNK_BYTES == 64 * 1024 * 1024
+    blob = os.urandom(37_000)
+    blob_path = tmp_path / "chunked_test.bin"
+    blob_path.write_bytes(blob)
+    assert _sha256_file_chunked(blob_path, chunk_bytes=4096) == hashlib.sha256(blob).hexdigest()
+    with pytest.raises(ValueError, match="positive"):
+        _sha256_file_chunked(blob_path, chunk_bytes=0)
+
+    mini_q = TinyQwen3(vocab_size=32, d_model=16, d_ff=32, n_layers=1)
+    mini_descs = discover_adapted_subject_modules(
+        mini_q, modality="causal_llm", arch_family="qwen3_qknorm_causal"
+    )
+    mini_frames = build_subject_base_tangent_frames(mini_q, mini_descs, basis_k=6)
+    mini_dec = HyperTangentUnifiedDecoder(basis_k=6, lora_rank=2, hidden_dim=24)
+    mini_facs = mini_dec.decode_subject(
+        torch.tensor([0.3, 0.2, 0.1, 0.1, 0, 0, 0, 0.1, 0, 0], dtype=torch.float32),
+        mini_descs,
+        mini_frames,
+    )
+    exp_rec = export_standalone_merged_hf_pretrained(
+        mini_q, mini_facs, mini_descs, tmp_path / "exp_chunked"
+    )
+    assert exp_rec["sha256_streaming_chunk_bytes"] == STREAMING_SHA256_CHUNK_BYTES
+
+    mem_v16 = audit_stage1b_memory_and_time_estimates()
+    sh3_mem = mem_v16["per_shard_coexisting_live_tensor_analytical_bounds_gib"][
+        "shard_3_wave2_l4"
+    ]
+    assert sh3_mem["q15_plus_q05_simulated_int8_grid_bf16_cuda_gib"] == 3.7956
+    assert sh3_mem["standalone_export_merged_bf16_copy_gib"] == 2.8754
+    assert sh3_mem["standalone_export_sha256_streaming_chunk_mib"] == 64
+    assert mem_v16["cuda_svd_pre_dispatch_measured"] is False
+    v16_reconcil = mem_v16["v16_svd_and_wave3_throughput_reconciliation"]
+    assert v16_reconcil["registered_llm_640_item_arms_total"] == 45
+    assert (
+        v16_reconcil["shard4_sub1b_llm_arm_count"]
+        + v16_reconcil["shard5_1b_plus_anchor_arm_count"]
+        + v16_reconcil["shard6_1b_plus_decoded_and_baseline_arm_count"]
+        == 45
+    )

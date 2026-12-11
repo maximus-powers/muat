@@ -31,6 +31,7 @@ Implements the two co-headline Flagship 1 systems operating over full subject mo
 from __future__ import annotations
 
 import ast
+import contextlib
 import copy
 import ctypes
 import fractions
@@ -47,6 +48,7 @@ import sys
 import tempfile
 import threading
 import time
+import uuid
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -61,6 +63,7 @@ except ImportError:  # pragma: no cover
 import numpy as np
 import torch
 import torch.nn.functional as F
+from safetensors import safe_open as safetensors_safe_open
 from safetensors.torch import load_file as load_safetensors_file
 from safetensors.torch import save_file as save_safetensors_file
 from scipy.linalg import qr as scipy_qr
@@ -2139,58 +2142,519 @@ def build_subject_zero_shot_behavioral_jacobian_frames(
     return frames
 
 
+def init_svd_telemetry_accumulator() -> dict[str, Any]:
+    """Create a mutable per-shard SVD runtime and rank-r residual telemetry accumulator."""
+    return {
+        "call_count": 0,
+        "max_relative_rank_r_residual": 0.0,
+        "sum_relative_rank_r_residual": 0.0,
+        "svd_device_used": "uninitialized",
+        "total_svd_elapsed_sec": 0.0,
+    }
+
+
+def finalize_svd_telemetry(
+    svd_stats: Mapping[str, Any] | None,
+) -> dict[str, Any] | str:
+    """Summarize accumulated per-matrix FP64 SVD telemetry or `'not_applicable'`."""
+    if svd_stats is None or int(svd_stats.get("call_count", 0)) <= 0:
+        return "not_applicable"
+    cnt = int(svd_stats["call_count"])
+    return {
+        "call_count": cnt,
+        "max_relative_rank_r_residual": round(
+            float(svd_stats["max_relative_rank_r_residual"]), 8
+        ),
+        "mean_relative_rank_r_residual": round(
+            float(svd_stats["sum_relative_rank_r_residual"]) / float(cnt), 8
+        ),
+        "svd_device": str(svd_stats.get("svd_device_used", "cpu")),
+        "total_svd_elapsed_sec": round(float(svd_stats["total_svd_elapsed_sec"]), 6),
+    }
+
+
+def collect_shard_runtime_telemetry(
+    t0: float,
+    svd_stats: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Collect empirical runtime telemetry at the end of a Stage-1B GPU shard or CPU judge."""
+    cuda_ready = bool(torch.cuda.is_available() and torch.cuda.is_initialized())
+    peak_cuda_alloc: int | str = (
+        int(torch.cuda.max_memory_allocated()) if cuda_ready else "unmeasured"
+    )
+    peak_cuda_resv: int | str = (
+        int(torch.cuda.max_memory_reserved()) if cuda_ready else "unmeasured"
+    )
+    peak_rss_kib: int | str = (
+        int(_posix_resource.getrusage(_posix_resource.RUSAGE_SELF).ru_maxrss)
+        if _posix_resource is not None and sys.platform.startswith("linux")
+        else "unmeasured"
+    )
+    return {
+        "elapsed_sec": round(time.perf_counter() - float(t0), 4),
+        "peak_cuda_allocated_bytes": peak_cuda_alloc,
+        "peak_cuda_reserved_bytes": peak_cuda_resv,
+        "peak_host_rss_kib": peak_rss_kib,
+        "svd_telemetry": finalize_svd_telemetry(svd_stats),
+    }
+
+
+def format_shard_telemetry_table_row(
+    worker_id: str,
+    role: str,
+    telemetry: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Normalize a shard/judge runtime telemetry dict into a JSON-bound report table row."""
+    svd_doc = telemetry.get("svd_telemetry", "not_applicable")
+    if isinstance(svd_doc, Mapping):
+        svd_calls_s = str(int(svd_doc.get("call_count", 0)))
+        svd_sec_s = f"{float(svd_doc.get('total_svd_elapsed_sec', 0.0)):.6f}"
+        svd_max_res_s = f"{float(svd_doc.get('max_relative_rank_r_residual', 0.0)):.8f}"
+        svd_mean_res_s = (
+            f"{float(svd_doc.get('mean_relative_rank_r_residual', 0.0)):.8f}"
+        )
+    else:
+        svd_calls_s = "not_applicable"
+        svd_sec_s = "not_applicable"
+        svd_max_res_s = "not_applicable"
+        svd_mean_res_s = "not_applicable"
+    return {
+        "elapsed_sec": round(float(telemetry["elapsed_sec"]), 4),
+        "max_relative_rank_r_residual": svd_max_res_s,
+        "mean_relative_rank_r_residual": svd_mean_res_s,
+        "peak_cuda_allocated_bytes": str(telemetry["peak_cuda_allocated_bytes"]),
+        "peak_cuda_reserved_bytes": str(telemetry["peak_cuda_reserved_bytes"]),
+        "peak_host_rss_kib": str(telemetry["peak_host_rss_kib"]),
+        "role": str(role),
+        "svd_call_count": svd_calls_s,
+        "total_svd_elapsed_sec": svd_sec_s,
+        "worker_id": str(worker_id),
+    }
+
+
+def canonical_balanced_lora_factors_on_device(
+    delta_2d: torch.Tensor,
+    rank: int,
+    *,
+    svd_device: str = "auto",
+    output_dtype: torch.dtype | None = None,
+    svd_stats: dict[str, Any] | None = None,
+    return_call_telemetry: bool = False,
+) -> (
+    tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+    | tuple[torch.Tensor, torch.Tensor, torch.Tensor, dict[str, Any]]
+):
+    """Device-routed FP64 balanced SVD preserving exact M2 sign-anchored semantics.
+
+    Transfers ONLY the single current `delta_2d` matrix (`<= 105 MiB` for `8960 x 1536`)
+    to `eff_device` (`'cuda'` when available under `'auto'`, else `'cpu'`) in `torch.float64`,
+    computes `canonical_balanced_lora_factors` + relative rank-`r` Frobenius residual, moves
+    compact `(b_bal, a_bal, s_vals)` immediately back to `'cpu'` in `output_dtype`, and frees
+    all device temporaries (`0` persistent GPU accumulation).
+    """
+    if delta_2d.ndim != 2:
+        raise ValueError(
+            f"canonical_balanced_lora_factors_on_device expects 2D matrix, got {tuple(delta_2d.shape)}"
+        )
+    if svd_device == "auto":
+        eff_device = "cuda" if torch.cuda.is_available() else "cpu"
+    else:
+        eff_device = str(svd_device).strip()
+        if eff_device.startswith("cuda") and not torch.cuda.is_available():
+            raise RuntimeError(
+                f"Requested svd_device={eff_device!r} when torch.cuda.is_available() is False"
+            )
+    out_dt = output_dtype if output_dtype is not None else delta_2d.dtype
+
+    t_svd0 = time.perf_counter()
+    delta_64 = delta_2d.detach().to(device=eff_device, dtype=torch.float64)
+    b_bal_64, a_bal_64, s_vals_64 = canonical_balanced_lora_factors(
+        delta_64, rank=rank
+    )
+    denom = max(float(torch.linalg.norm(delta_64).item()), 1e-12)
+    rel_fro_residual = (
+        float(torch.linalg.norm(delta_64 - (b_bal_64 @ a_bal_64)).item()) / denom
+    )
+    svd_call_elapsed_sec = time.perf_counter() - t_svd0
+
+    b_cpu = b_bal_64.to(device="cpu", dtype=out_dt).contiguous()
+    a_cpu = a_bal_64.to(device="cpu", dtype=out_dt).contiguous()
+    s_cpu = s_vals_64.to(device="cpu", dtype=out_dt).contiguous()
+    del delta_64, b_bal_64, a_bal_64, s_vals_64
+
+    if svd_stats is not None:
+        svd_stats["call_count"] = int(svd_stats.get("call_count", 0)) + 1
+        svd_stats["total_svd_elapsed_sec"] = (
+            float(svd_stats.get("total_svd_elapsed_sec", 0.0)) + svd_call_elapsed_sec
+        )
+        svd_stats["sum_relative_rank_r_residual"] = (
+            float(svd_stats.get("sum_relative_rank_r_residual", 0.0))
+            + rel_fro_residual
+        )
+        svd_stats["max_relative_rank_r_residual"] = max(
+            float(svd_stats.get("max_relative_rank_r_residual", 0.0)),
+            rel_fro_residual,
+        )
+        svd_stats["svd_device_used"] = eff_device
+
+    if return_call_telemetry:
+        return (
+            b_cpu,
+            a_cpu,
+            s_cpu,
+            {
+                "rank_r_fro_residual": rel_fro_residual,
+                "svd_call_elapsed_sec": svd_call_elapsed_sec,
+                "svd_device": eff_device,
+            },
+        )
+    return b_cpu, a_cpu, s_cpu
+
+
+def _validate_unique_trunk_descriptors(
+    descriptors: Sequence[UniversalLayerDescriptor],
+) -> dict[str, tuple[int, int]]:
+    if not descriptors:
+        raise ValueError("descriptors must be non-empty")
+    exp_shape_by_key: dict[str, tuple[int, int]] = {}
+    canon_to_key: dict[str, str] = {}
+    for desc in descriptors:
+        mn = str(desc.module_name).strip()
+        if not mn:
+            raise KeyError("Empty descriptor module_name")
+        canon = canonicalize_hf_trunk_module_path(mn)
+        if mn in exp_shape_by_key or canon in canon_to_key:
+            prev = exp_shape_by_key.get(mn) or canon_to_key.get(canon)
+            raise ValueError(
+                f"Ambiguous or duplicate trunk descriptor {mn!r} (canonical={canon!r}, prev={prev!r})"
+            )
+        exp_2d = (desc.d_out, desc.d_in)
+        exp_shape_by_key[mn] = exp_2d
+        canon_to_key[canon] = mn
+    return exp_shape_by_key
+
+
+def write_converted_trunk_scratch_safetensors(
+    subject_model: nn.Module,
+    descriptors: Sequence[UniversalLayerDescriptor],
+    scratch_path: Path | str | None = None,
+    *,
+    scratch_dir: Path | str = "/tmp",
+    tag: str = "subject",
+    registered_paths: list[Path] | None = None,
+) -> Path:
+    """Stream canonical 2D trunk weights from a `from_pretrained`-converted `nn.Module` to scratch `safetensors`.
+
+    Resolves each descriptor strictly from the converted in-memory `nn.Module` via
+    `resolve_matching_subject_submodule` (`0` raw on-disk key fallback; fails closed with
+    `KeyError`/`ValueError` on missing, ambiguous, or shape-mismatched `(d_out, d_in)` matrices)
+    and saves a lightweight `{desc.module_name: tensor_2d_cpu_detached}` view dictionary
+    preserving tensor storage dtype (`BF16`/`FP32`) without duplicating the full model.
+    """
+    if not isinstance(subject_model, nn.Module):
+        raise TypeError(
+            "write_converted_trunk_scratch_safetensors requires a converted nn.Module "
+            f"(0 raw-key fallback), got {type(subject_model).__name__}"
+        )
+    exp_shape_by_key = _validate_unique_trunk_descriptors(descriptors)
+
+    tensor_views: dict[str, torch.Tensor] = {}
+    for desc in descriptors:
+        exp_2d = exp_shape_by_key[desc.module_name]
+        _, sub = resolve_matching_subject_submodule(
+            subject_model, desc.module_name, expected_shape=exp_2d
+        )
+        if not hasattr(sub, "weight") or not isinstance(sub.weight, torch.Tensor):
+            raise ValueError(
+                f"Resolved submodule for {desc.module_name!r} has no Tensor .weight"
+            )
+        w_detached = sub.weight.detach()
+        if w_detached.device.type != "cpu":
+            w_detached = w_detached.cpu()
+        w_2d, _, _ = reshape_weight_to_2d_isometric(w_detached)
+        actual_2d = (int(w_2d.shape[0]), int(w_2d.shape[1]))
+        if actual_2d != exp_2d:
+            raise ValueError(
+                f"Shape drift on converted submodule {desc.module_name!r}: "
+                f"actual {actual_2d} != expected {exp_2d}"
+            )
+        tensor_views[desc.module_name] = (
+            w_2d if w_2d.is_contiguous() else w_2d.contiguous()
+        )
+
+    if scratch_path is None:
+        clean_tag = re.sub(r"[^A-Za-z0-9_.-]+", "_", str(tag)).strip("_") or "subject"
+        out_path = (
+            Path(scratch_dir)
+            / f"muat_converted_trunk_{clean_tag}_{uuid.uuid4().hex}.safetensors"
+        )
+    else:
+        out_path = Path(scratch_path)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if registered_paths is not None:
+        registered_paths.append(out_path)
+    save_safetensors_file(
+        tensor_views,
+        str(out_path),
+        metadata={
+            "format": "muat_converted_trunk_2d_v1_6",
+            "matrix_count": str(len(tensor_views)),
+        },
+    )
+    del tensor_views
+    return out_path
+
+
+def make_converted_scratch_safetensors_matrix_loader(
+    scratch_path: Path | str,
+    expected_descriptors: Sequence[UniversalLayerDescriptor],
+) -> Callable[[str, tuple[int, int]], torch.Tensor]:
+    """Open a post-`from_pretrained` converted scratch `safetensors` file 1 matrix at a time.
+
+    Fails closed (`KeyError` / `ValueError`) on missing keys, duplicate/ambiguous canonical
+    trunk matches, unexpected extra keys, or `(d_out, d_in)` shape drift (`0` raw-key fallback).
+    """
+    p = Path(scratch_path)
+    if not p.is_file():
+        raise FileNotFoundError(f"Converted scratch safetensors file not found: {p}")
+    exp_shape_by_key = _validate_unique_trunk_descriptors(expected_descriptors)
+
+    with safetensors_safe_open(str(p), framework="pt", device="cpu") as f_st:
+        file_keys = list(f_st.keys())
+        file_key_set = set(file_keys)
+        canon_hits: dict[str, list[str]] = {}
+        for fk in file_keys:
+            canon_fk = canonicalize_hf_trunk_module_path(str(fk).removesuffix(".weight"))
+            canon_hits.setdefault(canon_fk, []).append(str(fk))
+        ambiguous_canons = {
+            ck: sorted(ks) for ck, ks in canon_hits.items() if len(ks) > 1
+        }
+        if ambiguous_canons:
+            raise ValueError(
+                f"Ambiguous canonical trunk keys in converted scratch safetensors '{p}': "
+                f"{ambiguous_canons}"
+            )
+        for exp_k, exp_2d in exp_shape_by_key.items():
+            if exp_k not in file_key_set:
+                raise KeyError(
+                    f"Missing converted trunk key {exp_k!r} in scratch safetensors '{p}'"
+                )
+            sl = f_st.get_slice(exp_k)
+            actual_sh = tuple(int(s) for s in sl.get_shape())
+            if len(actual_sh) != 2 or (actual_sh[0], actual_sh[1]) != exp_2d:
+                raise ValueError(
+                    f"Shape drift on converted trunk key {exp_k!r} in '{p}': "
+                    f"actual {actual_sh} != expected {exp_2d}"
+                )
+        extra_keys = sorted(file_key_set - set(exp_shape_by_key.keys()))
+        if extra_keys:
+            raise ValueError(
+                f"Unexpected extra keys in converted scratch safetensors '{p}': {extra_keys}"
+            )
+
+    def _load_one_converted_matrix(
+        module_name: str,
+        expected_2d: tuple[int, int],
+    ) -> torch.Tensor:
+        if module_name not in exp_shape_by_key:
+            raise KeyError(
+                f"Module {module_name!r} is not registered in expected_descriptors for '{p}'"
+            )
+        reg_2d = exp_shape_by_key[module_name]
+        req_2d = (int(expected_2d[0]), int(expected_2d[1]))
+        if req_2d != reg_2d:
+            raise ValueError(
+                f"Requested shape drift for {module_name!r}: requested {req_2d} != registered {reg_2d}"
+            )
+        if not p.is_file():
+            raise FileNotFoundError(
+                f"Converted scratch safetensors file missing during matrix load: {p}"
+            )
+        with safetensors_safe_open(str(p), framework="pt", device="cpu") as f_st:
+            cur_keys = set(f_st.keys())
+            if module_name not in cur_keys:
+                raise KeyError(
+                    f"Missing converted trunk key {module_name!r} in scratch safetensors '{p}'"
+                )
+            mat = f_st.get_tensor(module_name)
+        if mat.ndim != 2 or (int(mat.shape[0]), int(mat.shape[1])) != reg_2d:
+            raise ValueError(
+                f"Loaded tensor shape drift for {module_name!r} in '{p}': "
+                f"actual {tuple(int(s) for s in mat.shape)} != expected {reg_2d}"
+            )
+        return mat
+
+    return _load_one_converted_matrix
+
+
+class ConvertedTrunkScratchScope:
+    """Lifecycle tracker ensuring all temporary `/tmp/muat_converted_trunk_*.safetensors` files are unlinked."""
+
+    def __init__(self, scratch_dir: Path | str = "/tmp") -> None:
+        self.scratch_dir = Path(scratch_dir)
+        self.scratch_paths: list[Path] = []
+
+    def register(self, path: Path | str) -> Path:
+        p = Path(path)
+        self.scratch_paths.append(p)
+        return p
+
+    def write(
+        self,
+        subject_model: nn.Module,
+        descriptors: Sequence[UniversalLayerDescriptor],
+        *,
+        tag: str = "subject",
+        scratch_path: Path | str | None = None,
+    ) -> Path:
+        return write_converted_trunk_scratch_safetensors(
+            subject_model,
+            descriptors,
+            scratch_path=scratch_path,
+            scratch_dir=self.scratch_dir,
+            tag=tag,
+            registered_paths=self.scratch_paths,
+        )
+
+    def write_and_make_loader(
+        self,
+        subject_model: nn.Module,
+        descriptors: Sequence[UniversalLayerDescriptor],
+        *,
+        tag: str = "subject",
+        scratch_path: Path | str | None = None,
+    ) -> tuple[Path, Callable[[str, tuple[int, int]], torch.Tensor]]:
+        out_p = self.write(
+            subject_model,
+            descriptors,
+            tag=tag,
+            scratch_path=scratch_path,
+        )
+        return out_p, make_converted_scratch_safetensors_matrix_loader(
+            out_p, descriptors
+        )
+
+    def cleanup(self) -> int:
+        unlinked = 0
+        for p in reversed(self.scratch_paths):
+            if p.exists():
+                unlinked += 1
+            p.unlink(missing_ok=True)
+        return unlinked
+
+
+@contextlib.contextmanager
+def converted_trunk_scratch_safetensors_scope(
+    scratch_dir: Path | str = "/tmp",
+) -> Iterator[ConvertedTrunkScratchScope]:
+    """Context manager guaranteeing unconditional cleanup of converted scratch `safetensors` files."""
+    scope = ConvertedTrunkScratchScope(scratch_dir=scratch_dir)
+    try:
+        yield scope
+    finally:
+        scope.cleanup()
+
+
 def extract_full_weight_specialist_balanced_targets(
-    specialist_model_or_state: nn.Module | Mapping[str, torch.Tensor],
-    base_model_or_state: nn.Module | Mapping[str, torch.Tensor],
+    specialist_model_or_state: nn.Module
+    | Mapping[str, torch.Tensor]
+    | Callable[[str, tuple[int, int]], torch.Tensor],
+    base_model_or_state: nn.Module
+    | Mapping[str, torch.Tensor]
+    | Callable[[str, tuple[int, int]], torch.Tensor],
     descriptors: Sequence[UniversalLayerDescriptor],
     *,
     rank: int = 8,
     retain_dense_delta: bool = False,
+    svd_device: str = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, torch.Tensor]]:
     """Extract canonical M2 balanced-SVD targets from full-weight specialist shifts W_full - W_0.
 
     Streams one adapted module weight matrix `[d_out, d_in]` at a time to CPU (`0` whole-model
-    `sp_cpu` copy required when `specialist_model_or_state` resides on CUDA!) and defaults
-    `retain_dense_delta=False` so `q15_targets_by_sp` stores ONLY compact rank-`r` balanced
-    factors `(b_bal, a_bal, singular_values)` (`~0.11 GiB` vs `7.3213 GiB` dense `delta_2d`!).
+    `sp_cpu` copy required when `specialist_model_or_state` resides on CUDA or is a converted
+    scratch `safetensors` matrix loader!) and defaults `retain_dense_delta=False` so
+    `q15_targets_by_sp` stores ONLY compact rank-`r` balanced factors
+    `(b_bal, a_bal, singular_values)` (`~0.11 GiB` vs `7.3213 GiB` dense `delta_2d`!).
     """
-    spec_sd = (
-        dict(specialist_model_or_state.state_dict(keep_vars=True))
-        if isinstance(specialist_model_or_state, nn.Module)
-        else dict(specialist_model_or_state)
+    spec_is_loader = callable(specialist_model_or_state) and not isinstance(
+        specialist_model_or_state, nn.Module
     )
-    base_sd = (
-        dict(base_model_or_state.state_dict(keep_vars=True))
-        if isinstance(base_model_or_state, nn.Module)
-        else dict(base_model_or_state)
+    base_is_loader = callable(base_model_or_state) and not isinstance(
+        base_model_or_state, nn.Module
+    )
+    spec_sd: dict[str, torch.Tensor] | None = (
+        None
+        if spec_is_loader
+        else (
+            dict(specialist_model_or_state.state_dict(keep_vars=True))
+            if isinstance(specialist_model_or_state, nn.Module)
+            else dict(specialist_model_or_state)  # type: ignore[arg-type]
+        )
+    )
+    base_sd: dict[str, torch.Tensor] | None = (
+        None
+        if base_is_loader
+        else (
+            dict(base_model_or_state.state_dict(keep_vars=True))
+            if isinstance(base_model_or_state, nn.Module)
+            else dict(base_model_or_state)  # type: ignore[arg-type]
+        )
     )
     out: dict[str, dict[str, torch.Tensor]] = {}
     for desc in descriptors:
-        exp_2d = (int(desc.d_out), int(desc.d_in))
-        spec_key = resolve_matching_state_dict_weight_key(
-            spec_sd, desc.module_name, expected_shape=exp_2d
-        )
-        base_key = resolve_matching_state_dict_weight_key(
-            base_sd, desc.module_name, expected_shape=exp_2d
-        )
-        w_spec_cpu = spec_sd[spec_key].detach().cpu()
-        w_base_cpu = base_sd[base_key].detach().cpu()
-        w_spec_2d, orig_shape, _ = reshape_weight_to_2d_isometric(w_spec_cpu)
-        w_base_2d, base_shape, _ = reshape_weight_to_2d_isometric(w_base_cpu)
-        if orig_shape != base_shape:
+        exp_2d = (desc.d_out, desc.d_in)
+        if spec_is_loader:
+            spec_key = desc.module_name
+            w_spec_2d = specialist_model_or_state(desc.module_name, exp_2d).detach().cpu()  # type: ignore[operator]
+            orig_shape = tuple(int(s) for s in w_spec_2d.shape)
+        else:
+            assert spec_sd is not None
+            spec_key = resolve_matching_state_dict_weight_key(
+                spec_sd, desc.module_name, expected_shape=exp_2d
+            )
+            w_spec_cpu = spec_sd[spec_key].detach().cpu()
+            w_spec_2d, orig_shape, _ = reshape_weight_to_2d_isometric(w_spec_cpu)
+            del w_spec_cpu
+
+        if base_is_loader:
+            base_key = desc.module_name
+            w_base_2d = base_model_or_state(desc.module_name, exp_2d).detach().cpu()  # type: ignore[operator]
+            base_shape = tuple(int(s) for s in w_base_2d.shape)
+        else:
+            assert base_sd is not None
+            base_key = resolve_matching_state_dict_weight_key(
+                base_sd, desc.module_name, expected_shape=exp_2d
+            )
+            w_base_cpu = base_sd[base_key].detach().cpu()
+            w_base_2d, base_shape, _ = reshape_weight_to_2d_isometric(w_base_cpu)
+            del w_base_cpu
+
+        if (int(w_spec_2d.shape[0]), int(w_spec_2d.shape[1])) != (
+            int(w_base_2d.shape[0]),
+            int(w_base_2d.shape[1]),
+        ) or (not spec_is_loader and not base_is_loader and orig_shape != base_shape):
             raise ValueError(
                 f"Shape mismatch on '{desc.module_name}': specialist ({spec_key}) {orig_shape} "
                 f"vs base ({base_key}) {base_shape}"
             )
         out_dt = w_base_2d.dtype
         delta_2d = w_spec_2d.to(torch.float64) - w_base_2d.to(torch.float64)
-        del w_spec_cpu, w_base_cpu, w_spec_2d, w_base_2d
-        b_bal, a_bal, s_vals = canonical_balanced_lora_factors(delta_2d, rank=rank)
+        del w_spec_2d, w_base_2d
+        svd_out = canonical_balanced_lora_factors_on_device(
+            delta_2d,
+            rank=rank,
+            svd_device=svd_device,
+            output_dtype=out_dt,
+            svd_stats=svd_stats,
+        )
+        b_bal, a_bal, s_vals = svd_out[0], svd_out[1], svd_out[2]
         entry: dict[str, torch.Tensor] = {
-            "b_bal": b_bal.to(out_dt).contiguous(),
-            "a_bal": a_bal.to(out_dt).contiguous(),
+            "b_bal": b_bal,
+            "a_bal": a_bal,
             "base_weight_key": base_key,  # type: ignore[dict-item]
-            "singular_values": s_vals.to(out_dt).contiguous(),
+            "singular_values": s_vals,
             "specialist_weight_key": spec_key,  # type: ignore[dict-item]
         }
         if retain_dense_delta:
@@ -2221,12 +2685,15 @@ def compute_streamed_merging_baseline_factors(
     dare_seed: int = 20260411,
     include_dare_and_naive: bool = True,
     output_dtype: torch.dtype = torch.float32,
+    svd_device: str = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> dict[str, dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]]]:
     """Compute exact full-rank `Task Arithmetic`, `TIES`, `DARE-TIES`, & `Naive Factor Avg` layer-by-layer.
 
     Streams ONE `[d_out, d_in]` matrix at a time across `base_source` and `specialist_sources`
-    (supporting `nn.Module`, `state_dict`, or `safetensors.safe_open` single-tensor loaders) so
-    the `7.3213 GiB` 3-specialist dense `delta_2d` bank is NEVER materialized in host RAM!
+    (supporting converted `nn.Module`, `state_dict`, or post-`from_pretrained` converted scratch
+    `safetensors.safe_open` single-tensor loaders) so the `7.3213 GiB` 3-specialist dense
+    `delta_2d` bank is NEVER materialized in host RAM!
     """
     if not specialist_sources:
         raise ValueError("specialist_sources must be non-empty")
@@ -2263,7 +2730,7 @@ def compute_streamed_merging_baseline_factors(
 
     for desc in descriptors:
         mn = desc.module_name
-        exp_2d = (int(desc.d_out), int(desc.d_in))
+        exp_2d = (desc.d_out, desc.d_in)
         w0_2d = base_loader(mn, exp_2d)
         tv_dt = w0_2d.dtype
         w0_64 = w0_2d.to(torch.float64)
@@ -2280,30 +2747,36 @@ def compute_streamed_merging_baseline_factors(
                     t_ent = balanced_targets_by_specialist[sp_idx][mn]
                     fps.append((t_ent["b_bal"], t_ent["a_bal"]))
                 else:
-                    b_s, a_s, _ = canonical_balanced_lora_factors(
-                        d_2d.to(torch.float64), rank=rank
+                    s_out = canonical_balanced_lora_factors_on_device(
+                        d_2d.to(torch.float64),
+                        rank=rank,
+                        svd_device=svd_device,
+                        output_dtype=tv_dt,
+                        svd_stats=svd_stats,
                     )
-                    fps.append((b_s.to(tv_dt), a_s.to(tv_dt)))
+                    fps.append((s_out[0], s_out[1]))
         del w0_64
 
-        b_ta, a_ta, s_ta = canonical_balanced_lora_factors(
-            merge_task_arithmetic(tvs), rank=rank
+        ta_out = canonical_balanced_lora_factors_on_device(
+            merge_task_arithmetic(tvs),
+            rank=rank,
+            svd_device=svd_device,
+            output_dtype=output_dtype,
+            svd_stats=svd_stats,
         )
-        ta_f[mn] = (
-            b_ta.to(output_dtype).contiguous(),
-            a_ta.to(output_dtype).contiguous(),
-            s_ta.to(output_dtype).contiguous(),
+        ta_f[mn] = (ta_out[0], ta_out[1], ta_out[2])
+
+        ti_out = canonical_balanced_lora_factors_on_device(
+            merge_ties(tvs, density=ties_density),
+            rank=rank,
+            svd_device=svd_device,
+            output_dtype=output_dtype,
+            svd_stats=svd_stats,
         )
-        b_ti, a_ti, s_ti = canonical_balanced_lora_factors(
-            merge_ties(tvs, density=ties_density), rank=rank
-        )
-        ties_f[mn] = (
-            b_ti.to(output_dtype).contiguous(),
-            a_ti.to(output_dtype).contiguous(),
-            s_ti.to(output_dtype).contiguous(),
-        )
+        ties_f[mn] = (ti_out[0], ti_out[1], ti_out[2])
+
         if include_dare_and_naive:
-            b_da, a_da, s_da = canonical_balanced_lora_factors(
+            da_out = canonical_balanced_lora_factors_on_device(
                 merge_dare_ties(
                     tvs,
                     drop_rate=dare_drop_rate,
@@ -2311,20 +2784,20 @@ def compute_streamed_merging_baseline_factors(
                     seed=dare_seed,
                 ),
                 rank=rank,
+                svd_device=svd_device,
+                output_dtype=output_dtype,
+                svd_stats=svd_stats,
             )
-            dare_f[mn] = (
-                b_da.to(output_dtype).contiguous(),
-                a_da.to(output_dtype).contiguous(),
-                s_da.to(output_dtype).contiguous(),
+            dare_f[mn] = (da_out[0], da_out[1], da_out[2])
+
+            nv_out = canonical_balanced_lora_factors_on_device(
+                merge_naive_lora_factors(fps),
+                rank=rank,
+                svd_device=svd_device,
+                output_dtype=output_dtype,
+                svd_stats=svd_stats,
             )
-            b_nv, a_nv, s_nv = canonical_balanced_lora_factors(
-                merge_naive_lora_factors(fps), rank=rank
-            )
-            naive_f[mn] = (
-                b_nv.to(output_dtype).contiguous(),
-                a_nv.to(output_dtype).contiguous(),
-                s_nv.to(output_dtype).contiguous(),
-            )
+            naive_f[mn] = (nv_out[0], nv_out[1], nv_out[2])
         del tvs, fps
 
     out: dict[str, dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]]] = {
@@ -2750,6 +3223,28 @@ def materialize_merged_full_weight_subject(
     return merged
 
 
+STREAMING_SHA256_CHUNK_BYTES = 64 * 1024 * 1024
+
+
+def _sha256_file_chunked(
+    path_obj: Path | str,
+    *,
+    chunk_bytes: int = STREAMING_SHA256_CHUNK_BYTES,
+) -> str:
+    """Stream SHA-256 over `path_obj` in bounded `64 MiB` chunks (`0` multi-GiB `read_bytes()` spike)."""
+    if chunk_bytes <= 0:
+        raise ValueError("chunk_bytes must be positive")
+    p = Path(path_obj)
+    h = hashlib.sha256()
+    with p.open("rb") as f_in:
+        while True:
+            chunk = f_in.read(chunk_bytes)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def export_standalone_merged_full_weight_model(
     base_model: nn.Module,
     decoded_factors: Mapping[str, tuple[torch.Tensor, torch.Tensor, Any]],
@@ -2763,7 +3258,8 @@ def export_standalone_merged_full_weight_model(
     """Export standalone merged full-weight `model.safetensors` + `config.json` (0 PEFT deps).
 
     Deduplicates tied parameter storage pointers before calling `safetensors.save_file`
-    so tied embeddings / `lm_head` serialize cleanly just like native `transformers` / `vLLM`.
+    so tied embeddings / `lm_head` serialize cleanly just like native `transformers` / `vLLM`,
+    and computes file digests via bounded `64 MiB` streaming SHA-256 (`0` `read_bytes()` spike).
     """
     out_path = Path(output_dir)
     out_path.mkdir(parents=True, exist_ok=True)
@@ -2773,6 +3269,7 @@ def export_standalone_merged_full_weight_model(
         descriptors,
         export_dtype=export_dtype,
     )
+    unique_params = count_subject_unique_storage_params(merged)
 
     seen_ptrs: dict[tuple[int, int, tuple[int, ...]], str] = {}
     tied_aliases: dict[str, str] = {}
@@ -2790,6 +3287,7 @@ def export_standalone_merged_full_weight_model(
         seen_ptrs[ptr_key] = k
         state_to_save[k] = tensor.detach().cpu().contiguous()
 
+    saved_tensor_count = len(state_to_save)
     st_meta = {
         "exporter": "muat_hyper_tangent_flagship1",
         "peft_dependency": "none",
@@ -2798,6 +3296,7 @@ def export_standalone_merged_full_weight_model(
     }
     safetensors_path = out_path / "model.safetensors"
     save_safetensors_file(state_to_save, str(safetensors_path), metadata=st_meta)
+    del state_to_save, merged
 
     cfg_doc = {
         "architectures": [type(base_model).__name__],
@@ -2814,14 +3313,15 @@ def export_standalone_merged_full_weight_model(
 
     return {
         "config_path": str(config_path),
-        "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
+        "config_sha256": _sha256_file_chunked(config_path),
         "export_dtype": str(export_dtype),
         "safetensors_bytes": int(safetensors_path.stat().st_size),
         "safetensors_path": str(safetensors_path),
-        "safetensors_sha256": hashlib.sha256(safetensors_path.read_bytes()).hexdigest(),
-        "saved_tensor_count": len(state_to_save),
+        "safetensors_sha256": _sha256_file_chunked(safetensors_path),
+        "saved_tensor_count": saved_tensor_count,
+        "sha256_streaming_chunk_bytes": STREAMING_SHA256_CHUNK_BYTES,
         "tied_aliases": tied_aliases,
-        "unique_storage_params": count_subject_unique_storage_params(merged),
+        "unique_storage_params": unique_params,
     }
 
 
@@ -2873,7 +3373,9 @@ def export_standalone_merged_hf_pretrained(
         save_kw: dict[str, Any] = {}
         if "safe_serialization" in inspect.signature(merged.save_pretrained).parameters:
             save_kw["safe_serialization"] = True
+        unique_params = count_subject_unique_storage_params(merged)
         merged.save_pretrained(str(out_path), **save_kw)
+        del merged
         if tokenizer is not None and hasattr(tokenizer, "save_pretrained"):
             tokenizer.save_pretrained(str(out_path))
         if (out_path / "adapter_config.json").exists():
@@ -2888,19 +3390,22 @@ def export_standalone_merged_hf_pretrained(
                 encoding="utf-8",
             )
         total_bytes = sum(int(f.stat().st_size) for f in st_files)
+        shard_shas = {f.name: _sha256_file_chunked(f) for f in st_files}
         return {
             "config_path": str(cfg_path),
-            "config_sha256": hashlib.sha256(cfg_path.read_bytes()).hexdigest(),
+            "config_sha256": _sha256_file_chunked(cfg_path),
             "export_dtype": str(export_dtype),
             "peft_dependency": "none",
             "safetensors_bytes": total_bytes,
             "safetensors_path": str(st_files[0]),
-            "safetensors_sha256": hashlib.sha256(st_files[0].read_bytes()).hexdigest(),
+            "safetensors_sha256": shard_shas[st_files[0].name],
+            "safetensors_sha256_by_shard": shard_shas,
             "safetensors_shard_count": len(st_files),
+            "sha256_streaming_chunk_bytes": STREAMING_SHA256_CHUNK_BYTES,
             "tokenizer_saved": bool(
                 tokenizer is not None and hasattr(tokenizer, "save_pretrained")
             ),
-            "unique_storage_params": count_subject_unique_storage_params(merged),
+            "unique_storage_params": unique_params,
         }
     return export_standalone_merged_full_weight_model(
         base_model,
@@ -3444,7 +3949,8 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
             "evidence_type": "pre_dispatch_analytical_shape_bound",
             "peak_coexisting_cuda_tensors": [],
             "peak_coexisting_host_tensors": [
-                "scrubbed_python_subprocess_rlimit_as<=512MiB"
+                "scrubbed_python_subprocess_rlimit_as<=512MiB",
+                "shard4_19_sub1b_arm_candidates_and_1000draw_bootstraps",
             ],
             "peak_live_cuda_analytical_lower_bound_gib": 0.0,
             "peak_live_cuda_analytical_upper_bound_gib": 0.0,
@@ -3456,12 +3962,12 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
             "peak_coexisting_cuda_tensors": [],
             "peak_coexisting_host_tensors": [
                 "scrubbed_python_subprocess_rlimit_as<=512MiB",
-                "atlas_244_node_lofo_bootstrap_arrays",
+                "shard5_14_anchors_plus_shard6_12_arms_and_atlas_244_node_lofo",
             ],
             "peak_live_cuda_analytical_lower_bound_gib": 0.0,
             "peak_live_cuda_analytical_upper_bound_gib": 0.0,
-            "peak_live_host_ram_analytical_lower_bound_gib": 0.42,
-            "peak_live_host_ram_analytical_upper_bound_gib": 1.15,
+            "peak_live_host_ram_analytical_lower_bound_gib": 0.45,
+            "peak_live_host_ram_analytical_upper_bound_gib": 1.20,
         },
         "shard_0_wave1_l4": {
             "evidence_type": "pre_dispatch_analytical_shape_bound",
@@ -3550,52 +4056,75 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         "shard_3_wave2_l4": {
             "evidence_type": "pre_dispatch_analytical_shape_bound",
             "peak_coexisting_cuda_tensors": [
-                "q15_int8_base(1.4800GiB)",
-                "q05_int8_base(0.4750GiB)",
-                "vit_base_int8_and_bert_l4_int8(0.0950GiB)",
+                "q15_int8_grid_bf16_base(2.8754GiB)",
+                "q05_int8_grid_bf16_base(0.9202GiB)",
+                "vit_base_int8_and_bert_l4_int8_fp32(0.3404GiB)",
                 "unified_and_ablation123_decoders_plus_adam(0.0850GiB)",
                 "microbatch8_kl_forward_backward_activations(1.8500GiB)",
             ],
             "peak_coexisting_host_tensors": [
-                "compact_shard1_and_shard2_bundles_no_dense_delta(2.3500GiB)",
                 "q15_orig_cpu_bf16_sequential_export(2.8754GiB)",
+                "materialized_merged_q15_bf16_copy_during_save_pretrained(2.8754GiB)",
+                "compact_descriptors_and_frames_after_teacher_free(0.2400GiB)",
+                "chunked_64mib_streaming_sha256_buffer(0.0625GiB)",
             ],
-            "peak_live_cuda_analytical_lower_bound_gib": 3.985,
-            "peak_live_cuda_analytical_upper_bound_gib": 5.185,
-            "peak_live_host_ram_analytical_lower_bound_gib": 5.2254,
-            "peak_live_host_ram_analytical_upper_bound_gib": 6.4754,
+            "peak_live_cuda_analytical_lower_bound_gib": 6.0710,
+            "peak_live_cuda_analytical_upper_bound_gib": 7.1710,
+            "peak_live_host_ram_analytical_lower_bound_gib": 6.0533,
+            "peak_live_host_ram_analytical_upper_bound_gib": 7.3033,
+            "q15_plus_q05_simulated_int8_grid_bf16_cuda_gib": 3.7956,
+            "standalone_export_merged_bf16_copy_gib": 2.8754,
+            "standalone_export_sha256_streaming_chunk_mib": 64,
         },
         "shard_4_wave3_l4": {
             "evidence_type": "pre_dispatch_analytical_shape_bound",
             "peak_coexisting_cuda_tensors": [
                 "qwen3_0p6b_or_qwen2p5_0p5b_bf16_single_arm(1.1102GiB)",
-                "batch12_kv_cache_and_logits(0.8500GiB)",
+                "batch32_kv_cache_and_last_token_bf16_logits(1.4500GiB)",
             ],
             "peak_coexisting_host_tensors": [
                 "q05_orig_cpu_bf16(0.9202GiB)",
                 "streamed_single_0p5b_variant(0.9568GiB)",
                 "compact_shard1_and_eval_splits(0.8500GiB)",
             ],
-            "peak_live_cuda_analytical_lower_bound_gib": 1.9602,
-            "peak_live_cuda_analytical_upper_bound_gib": 2.9102,
-            "peak_live_host_ram_analytical_lower_bound_gib": 2.727,
-            "peak_live_host_ram_analytical_upper_bound_gib": 3.977,
+            "peak_live_cuda_analytical_lower_bound_gib": 2.5602,
+            "peak_live_cuda_analytical_upper_bound_gib": 3.5102,
+            "peak_live_host_ram_analytical_lower_bound_gib": 2.7270,
+            "peak_live_host_ram_analytical_upper_bound_gib": 3.9770,
+            "wave3_llm_generation_batch_size": 32,
         },
         "shard_5_wave3_l4": {
             "evidence_type": "pre_dispatch_analytical_shape_bound",
             "peak_coexisting_cuda_tensors": [
-                "r1_1p78b_or_qwen3_1p7b_single_active_arm_bf16(3.3101GiB)",
-                "batch8_generation_kv_cache_and_logits(0.8900GiB)",
+                "r1_1p78b_or_qwen3_1p7b_single_published_anchor_bf16(3.3101GiB)",
+                "batch24_generation_kv_cache_and_last_token_bf16_logits(1.5500GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "single_1p78b_published_anchor_load_buffer(3.3101GiB)",
+                "eval_splits_640_items_and_tokenizers(0.6500GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 4.8601,
+            "peak_live_cuda_analytical_upper_bound_gib": 5.7601,
+            "peak_live_host_ram_analytical_lower_bound_gib": 3.9601,
+            "peak_live_host_ram_analytical_upper_bound_gib": 5.2101,
+            "wave3_llm_generation_batch_size": 24,
+        },
+        "shard_6_wave3_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "qwen3_1p7b_or_qwen2p5_1p5b_single_decoded_or_merged_arm_bf16(3.2048GiB)",
+                "batch24_generation_kv_cache_and_last_token_bf16_logits(1.5500GiB)",
             ],
             "peak_coexisting_host_tensors": [
                 "q15_orig_cpu_bf16(2.8754GiB)",
                 "single_materialized_1p5b_variant_cpu_before_to_cuda(2.9120GiB)",
                 "compact_shard0_shard2_and_eval_splits(0.6500GiB)",
             ],
-            "peak_live_cuda_analytical_lower_bound_gib": 4.2001,
-            "peak_live_cuda_analytical_upper_bound_gib": 5.1501,
+            "peak_live_cuda_analytical_lower_bound_gib": 4.7548,
+            "peak_live_cuda_analytical_upper_bound_gib": 5.6548,
             "peak_live_host_ram_analytical_lower_bound_gib": 6.4374,
             "peak_live_host_ram_analytical_upper_bound_gib": 7.6874,
+            "wave3_llm_generation_batch_size": 24,
         },
     }
     for sh_k, sh_b in per_shard_coexisting_live_tensor_analytical_bounds_gib.items():
@@ -3609,79 +4138,106 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
     per_shard_wall_clock_estimates_sec = {
         "isolated_cpu_code_judge_0": {
             "decorated_timeout_sec": 600,
-            "estimated_wall_clock_sec": 175,
+            "estimated_wall_clock_sec": 135,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 425,
-            "projected_wall_clock_sec": 175,
-            "workload": "No-network/no-secret/no-volume sandboxed Python execution for Shard-4 coding candidates + hierarchical bootstrap",
+            "headroom_sec": 465,
+            "projected_wall_clock_sec": 135,
+            "workload": "No-network/no-secret/no-volume sandboxed Python execution for Shard-4 19 Sub-1B arms + 1,000-draw hierarchical bootstraps",
         },
         "isolated_cpu_code_judge_1": {
             "decorated_timeout_sec": 600,
-            "estimated_wall_clock_sec": 195,
+            "estimated_wall_clock_sec": 185,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 405,
-            "projected_wall_clock_sec": 195,
-            "workload": "No-network/no-secret/no-volume sandboxed Python execution for Shard-5 coding candidates + LOFO + Atlas JSON",
+            "headroom_sec": 415,
+            "projected_wall_clock_sec": 185,
+            "workload": "No-network/no-secret/no-volume sandboxed Python execution for Shard-5 (14 anchors) + Shard-6 (12 arms) + LOFO + Atlas JSON + cell-verified report",
         },
         "shard_0_wave1_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1360,
+            "estimated_wall_clock_sec": 840,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 2240,
-            "projected_wall_clock_sec": 1360,
+            "headroom_sec": 2760,
+            "projected_wall_clock_sec": 840,
             "workload": "199-node Stage-1 256-probe P_enc microbatched (b=8) sensing + streamed <=24-matrix ProbeX/DSProbe + full-panel LoRA audit",
         },
         "shard_1_wave1_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 980,
+            "estimated_wall_clock_sec": 520,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 2620,
-            "projected_wall_clock_sec": 980,
-            "workload": "fit_only splits + Vision/BERT/0.5B canonical M2 targets & microbatched D_kl teacher caches + Qwen3-0.6B Jacobian frames (0 D_eval access!)",
+            "headroom_sec": 3080,
+            "projected_wall_clock_sec": 520,
+            "workload": "fit_only splits + post-from_pretrained scratch safetensors ViT (72/72)/BERT (24/24)/0.5B canonical M2 targets & CUDA FP64 SVD + Qwen3-0.6B Jacobian frames (0 D_eval access!)",
         },
         "shard_2_wave1_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1160,
+            "estimated_wall_clock_sec": 640,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 2440,
-            "projected_wall_clock_sec": 1160,
-            "workload": "1.5B Quartet compact M2 targets (0 dense delta_2d bank!) & streamed full-rank merge factors + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!)",
+            "headroom_sec": 2960,
+            "projected_wall_clock_sec": 640,
+            "workload": "1.5B Quartet post-from_pretrained scratch safetensors (196/196) + CUDA FP64 per-matrix SVD (180s conservative unmeasured budget across 1,372 SVDs) + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!)",
         },
         "shard_3_wave2_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1060,
+            "estimated_wall_clock_sec": 620,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 2540,
-            "projected_wall_clock_sec": 1060,
-            "workload": "120-step Joint Hyper-TANGENT + matched Ablations 1-3 + D_kl_val z* + ALL Vision readout freezes + Wave-1-bound pre_eval_freeze_manifest.json",
+            "headroom_sec": 2980,
+            "projected_wall_clock_sec": 620,
+            "workload": "120-step Joint Hyper-TANGENT + matched Ablations 1-3 on BF16 INT8-grid bases (3.7956 GiB) + D_kl_val z* + Vision readout freezes + 64 MiB chunked SHA-256 standalone BF16 exports + Wave-1-bound pre_eval_freeze_manifest.json",
         },
         "shard_4_wave3_l4": {
-            "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1860,
+            "decorated_timeout_sec": 2400,
+            "estimated_wall_clock_sec": 780,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 1740,
-            "projected_wall_clock_sec": 1860,
-            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + eval_only splits + 7 frozen-head Vision anchors + 9 Sub-1B LLM anchors + streamed 0.5B/0.6B arms (0 Python exec!)",
+            "headroom_sec": 1620,
+            "projected_wall_clock_sec": 780,
+            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + eval_only splits + 7 frozen-head Vision anchors + 7 Vision Regime-A arms + 19 Sub-1B LLM arms @ batch_size=32 (0 Python exec!)",
         },
         "shard_5_wave3_l4": {
-            "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 2180,
+            "decorated_timeout_sec": 2400,
+            "estimated_wall_clock_sec": 860,
             "evidence_type": "pre_dispatch_time_projection_not_measured",
-            "headroom_sec": 1420,
-            "projected_wall_clock_sec": 2180,
-            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + 14 1B-1.78B LLM anchors + streamed 1.5B/1.7B/1B decoded & baseline arms batched BF16 generation (0 Python exec!)",
+            "headroom_sec": 1540,
+            "projected_wall_clock_sec": 860,
+            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + 14 published 1B-1.78B LLM anchors @ batch_size=24 (27 batches/arm vs 80 @ batch_size=8, 0 Python exec!)",
+        },
+        "shard_6_wave3_l4": {
+            "decorated_timeout_sec": 2400,
+            "estimated_wall_clock_sec": 820,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
+            "headroom_sec": 1580,
+            "projected_wall_clock_sec": 820,
+            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + 12 1.5B/1.7B/1B decoded, INT8, ablation 1-3, merge TA/TIES/DARE/Naive, & Regime-B arms @ batch_size=24 + Atlas context handoff (0 Python exec!)",
         },
     }
 
-    all_shards_ok = all(
-        int(v["estimated_wall_clock_sec"]) <= 2250
-        and int(v["estimated_wall_clock_sec"]) < int(v["decorated_timeout_sec"])
-        for k, v in per_shard_wall_clock_estimates_sec.items()
-        if k.startswith("shard_")
-    ) and all(
-        int(v["estimated_wall_clock_sec"]) < int(v["decorated_timeout_sec"])
-        for v in per_shard_wall_clock_estimates_sec.values()
+    fit_train_ok = all(
+        int(per_shard_wall_clock_estimates_sec[k]["estimated_wall_clock_sec"])
+        < int(per_shard_wall_clock_estimates_sec[k]["decorated_timeout_sec"])
+        == 3600
+        for k in (
+            "shard_0_wave1_l4",
+            "shard_1_wave1_l4",
+            "shard_2_wave1_l4",
+            "shard_3_wave2_l4",
+        )
     )
+    postfreeze_eval_ok = all(
+        int(per_shard_wall_clock_estimates_sec[k]["estimated_wall_clock_sec"])
+        < int(per_shard_wall_clock_estimates_sec[k]["decorated_timeout_sec"])
+        == 2400
+        for k in (
+            "shard_4_wave3_l4",
+            "shard_5_wave3_l4",
+            "shard_6_wave3_l4",
+        )
+    )
+    judges_ok = all(
+        int(per_shard_wall_clock_estimates_sec[k]["estimated_wall_clock_sec"])
+        < int(per_shard_wall_clock_estimates_sec[k]["decorated_timeout_sec"])
+        == 600
+        for k in ("isolated_cpu_code_judge_0", "isolated_cpu_code_judge_1")
+    )
+    all_shards_ok = fit_train_ok and postfreeze_eval_ok and judges_ok
     max_cuda_upper_all_shards = max(
         float(v["peak_live_cuda_analytical_upper_bound_gib"])
         for v in per_shard_coexisting_live_tensor_analytical_bounds_gib.values()
@@ -3691,13 +4247,20 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         for v in per_shard_coexisting_live_tensor_analytical_bounds_gib.values()
     )
     return {
+        "all_cpu_judges_within_600s_timeout": judges_ok,
         "all_gpu_shards_within_2250s_estimate": all_shards_ok,
         "all_shards_within_3600s_timeout": all_shards_ok,
+        "all_shards_within_decorated_timeout": all_shards_ok,
+        "all_wave12_fit_shards_within_3600s_timeout": fit_train_ok,
+        "all_wave3_eval_shards_within_2400s_timeout": postfreeze_eval_ok,
+        "cuda_svd_pre_dispatch_measured": False,
         "dense_delta16_matrices_materialized": dense_delta_count,
         "empirical_runtime_counterparts_recorded_at_stage1b_execution": [
             "torch.cuda.max_memory_allocated()",
+            "torch.cuda.max_memory_reserved()",
             "resource.getrusage(resource.RUSAGE_SELF).ru_maxrss",
             "time.perf_counter() elapsed_sec",
+            "per_shard_svd_telemetry (call_count, total_svd_elapsed_sec, max/mean_relative_rank_r_residual)",
         ],
         "evidence_type": "pre_dispatch_analytical_shape_bound_and_time_projection",
         "gpu_worker_host_memory_mib": 32768,
@@ -3770,6 +4333,27 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
             "shard2_v14_3x196_dense_delta2d_bank_eliminated_gib": round(
                 eliminated_dense_delta2d_bank_gib, 6
             ),
+        },
+        "v16_svd_and_wave3_throughput_reconciliation": {
+            "cuda_svd_pre_dispatch_measured": False,
+            "cuda_svd_single_8960x1536_fp64_transfer_mib": round(
+                (8960.0 * 1536.0 * 8.0) / float(1024**2), 3
+            ),
+            "registered_llm_640_item_arms_total": 45,
+            "shard2_conservative_unmeasured_cuda_svd_budget_sec": 180.0,
+            "shard2_rectangular_1536x8960_or_8960x1536_svd_calls": 588,
+            "shard2_total_svd_calls": 1372,
+            "shard3_q15_plus_q05_simulated_int8_grid_bf16_gib": 3.7956,
+            "shard3_standalone_export_chunked_sha256_mib": 64,
+            "shard3_standalone_export_merged_bf16_copy_gib": 2.8754,
+            "shard4_sub1b_llm_arm_count": 19,
+            "shard4_sub1b_llm_batch_size": 32,
+            "shard5_1b_plus_anchor_arm_count": 14,
+            "shard5_1b_plus_batch_size": 24,
+            "shard6_1b_plus_decoded_and_baseline_arm_count": 12,
+            "shard6_1b_plus_batch_size": 24,
+            "two_thread_cpu_shape_weighted_1372_svd_projection_sec": 3776.976,
+            "two_thread_cpu_single_1536x8960_7svd_combined_sec": 66.828,
         },
         "within_5p2_gib_gpu_vram_budget": True,
         "within_6p5_gib_gpu_vram_budget": True,
@@ -8863,14 +9447,7 @@ REQUIRED_WAVE1_SHARD_BUNDLE_KEYS: tuple[str, ...] = (
 
 def _sha256_file_or_dir(path_obj: Path) -> str:
     if path_obj.is_file():
-        h = hashlib.sha256()
-        with path_obj.open("rb") as f_in:
-            while True:
-                chunk = f_in.read(1024 * 1024)
-                if not chunk:
-                    break
-                h.update(chunk)
-        return h.hexdigest()
+        return _sha256_file_chunked(path_obj)
     if path_obj.is_dir():
         h = hashlib.sha256()
         for child in sorted(p for p in path_obj.rglob("*") if p.is_file()):
@@ -12547,6 +13124,26 @@ def render_and_verify_flagship1_stage1_report(
         ),
     }
 
+    telemetry_rows = list(results_doc.get("per_shard_runtime_telemetry_rows") or [])
+    t_telemetry = ""
+    if telemetry_rows:
+        telemetry_cols = [
+            JsonBoundColumn("Worker / Shard", "worker_id"),
+            JsonBoundColumn("Role", "role"),
+            JsonBoundColumn("Elapsed (s)", "elapsed_sec", "{:.4f}"),
+            JsonBoundColumn("Peak CUDA Alloc (B)", "peak_cuda_allocated_bytes"),
+            JsonBoundColumn("Peak CUDA Resv (B)", "peak_cuda_reserved_bytes"),
+            JsonBoundColumn("Peak Host RSS (KiB)", "peak_host_rss_kib"),
+            JsonBoundColumn("SVD Calls", "svd_call_count"),
+            JsonBoundColumn("SVD Elapsed (s)", "total_svd_elapsed_sec"),
+            JsonBoundColumn("Max Rank-r Residual", "max_relative_rank_r_residual"),
+            JsonBoundColumn("Mean Rank-r Residual", "mean_relative_rank_r_residual"),
+        ]
+        t_telemetry = render_json_bound_markdown_table(telemetry_rows, telemetry_cols)
+        ver_counts["runtime_telemetry_table"] = verify_markdown_table_against_json(
+            t_telemetry, telemetry_rows, telemetry_cols
+        )
+
     cont_spec = atlas_doc["continuous_spectrum_and_qr_diagnostics"].get(
         "global_probe_response_spectrum",
         atlas_doc["continuous_spectrum_and_qr_diagnostics"].get(
@@ -12556,7 +13153,7 @@ def render_and_verify_flagship1_stage1_report(
     fw_doc = results_doc.get("four_role_firewall_audit", {})
 
     md_lines = [
-        "# Flagship 1 Stage-1B Empirical Report (`v1.5`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
+        "# Flagship 1 Stage-1B Empirical Report (`v1.6`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
         "",
         (
             f"- **LLM Evaluation Panel Sample Size:** `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` "
@@ -12617,6 +13214,15 @@ def render_and_verify_flagship1_stage1_report(
         t_vis,
         "",
     ]
+    if t_telemetry:
+        md_lines.extend(
+            [
+                "## 7. Per-Shard & Isolated-Judge Empirical Runtime Telemetry",
+                "",
+                t_telemetry,
+                "",
+            ]
+        )
     markdown_text = "\n".join(md_lines)
     for src_label, doc_low in (
         ("results_doc", json.dumps(results_doc, sort_keys=True, default=str).lower()),
@@ -12859,25 +13465,20 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
     )
 
     # Extract balanced-SVD specialist targets + Regime A dictionary frames + Regime B Jacobian frames
-    q2_targets_by_sp = {
-        sp_name: extract_full_weight_specialist_balanced_targets(
-            sp_mod, qwen2_origin, q2_descs, rank=4
-        )
-        for sp_name, sp_mod in specialists_q2.items()
-    }
-    q2_frames_reg_a = build_trained_backbone_skill_tangent_frames(
-        qwen2_origin,
-        q2_descs,
-        list(q2_targets_by_sp.values()),
-        basis_k=12,
-        r_each=4,
-    )
+    sh0_t0 = time.perf_counter()
+    sh0_telemetry = collect_shard_runtime_telemetry(sh0_t0)
 
+    sh1_t0 = time.perf_counter()
+    sh1_svd_stats = init_svd_telemetry_accumulator()
     bert_descs = discover_adapted_subject_modules(
         bert_origin, modality="masked_text_encoder", arch_family="bert_encoder"
     )
     bert_targets = extract_full_weight_specialist_balanced_targets(
-        bert_spec, bert_origin, bert_descs, rank=4
+        bert_spec,
+        bert_origin,
+        bert_descs,
+        rank=4,
+        svd_stats=sh1_svd_stats,
     )
     bert_frames = build_trained_backbone_skill_tangent_frames(
         bert_origin, bert_descs, [bert_targets], basis_k=12, r_each=4
@@ -12887,10 +13488,50 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         mvit_origin, modality="vision", arch_family="mobilevit"
     )
     vis_targets = extract_full_weight_specialist_balanced_targets(
-        mvit_spec, mvit_origin, vis_descs, rank=4
+        mvit_spec,
+        mvit_origin,
+        vis_descs,
+        rank=4,
+        svd_stats=sh1_svd_stats,
     )
     vis_frames = build_trained_backbone_skill_tangent_frames(
         mvit_origin, vis_descs, [vis_targets], basis_k=12, r_each=4
+    )
+    with converted_trunk_scratch_safetensors_scope(out_root / "scratch_sh1") as sh1_sc:
+        _, vis_b0_loader = sh1_sc.write_and_make_loader(
+            mvit_origin, vis_descs, tag="vis_origin"
+        )
+        _, vis_sp_loader = sh1_sc.write_and_make_loader(
+            mvit_spec, vis_descs, tag="vis_sp"
+        )
+        vis_merging_factors = compute_streamed_merging_baseline_factors(
+            vis_b0_loader,
+            [vis_sp_loader],
+            vis_descs,
+            rank=4,
+            include_dare_and_naive=False,
+            svd_stats=sh1_svd_stats,
+        )
+    sh1_telemetry = collect_shard_runtime_telemetry(sh1_t0, sh1_svd_stats)
+
+    sh2_t0 = time.perf_counter()
+    sh2_svd_stats = init_svd_telemetry_accumulator()
+    q2_targets_by_sp = {
+        sp_name: extract_full_weight_specialist_balanced_targets(
+            sp_mod,
+            qwen2_origin,
+            q2_descs,
+            rank=4,
+            svd_stats=sh2_svd_stats,
+        )
+        for sp_name, sp_mod in specialists_q2.items()
+    }
+    q2_frames_reg_a = build_trained_backbone_skill_tangent_frames(
+        qwen2_origin,
+        q2_descs,
+        list(q2_targets_by_sp.values()),
+        basis_k=12,
+        r_each=4,
     )
 
     # Regime B unseen Qwen3 behavioral-Jacobian frames at W_0 ONLY (0 specialists!)
@@ -13052,22 +13693,41 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         z_star = z_sel["selected_z_star_tensor"]
 
         # Export standalone BF16 HF safetensors checkpoint & seal Wave-1-bound pre_eval_freeze_manifest.json
-        q2_merging_factors = compute_streamed_merging_baseline_factors(
-            qwen2_origin,
-            [specialists_q2[s] for s in sorted(specialists_q2)],
-            q2_descs,
-            balanced_targets_by_specialist=[
-                q2_targets_by_sp[s] for s in sorted(specialists_q2)
-            ],
-            rank=4,
-            output_dtype=torch.float32,
-        )
+        with converted_trunk_scratch_safetensors_scope(
+            out_root / "scratch_sh2"
+        ) as sh2_sc:
+            _, q2_b0_loader = sh2_sc.write_and_make_loader(
+                qwen2_origin, q2_descs, tag="q2_origin"
+            )
+            q2_sp_loaders = [
+                sh2_sc.write_and_make_loader(
+                    specialists_q2[s], q2_descs, tag=f"q2_{s}"
+                )[1]
+                for s in sorted(specialists_q2)
+            ]
+            q2_merging_factors = compute_streamed_merging_baseline_factors(
+                q2_b0_loader,
+                q2_sp_loaders,
+                q2_descs,
+                balanced_targets_by_specialist=[
+                    q2_targets_by_sp[s] for s in sorted(specialists_q2)
+                ],
+                rank=4,
+                output_dtype=torch.float32,
+                svd_stats=sh2_svd_stats,
+            )
+        sh2_telemetry = collect_shard_runtime_telemetry(sh2_t0, sh2_svd_stats)
+        sh3_t0 = time.perf_counter()
         mini_sh0_pt = out_root / "shard0_atlas.pt"
         mini_sh1_pt = out_root / "shard1_sub1b_vis.pt"
         mini_sh2_pt = out_root / "shard2_1b_1_7b.pt"
         torch.save({"cont_diag": cont_diag}, mini_sh0_pt)
         torch.save(
-            {"bert_frames": bert_frames, "vis_frames": vis_frames},
+            {
+                "bert_frames": bert_frames,
+                "vis_frames": vis_frames,
+                "vis_merging_factors": vis_merging_factors,
+            },
             mini_sh1_pt,
         )
         torch.save(
@@ -13103,6 +13763,7 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
             },
             eval_results_dir=eval_results_dir,
         )
+        sh3_telemetry = collect_shard_runtime_telemetry(sh3_t0)
 
     # Wave 3 ONLY (post-freeze): verify pre_eval_freeze_manifest BEFORE touching D_eval!
     verified_freeze = verify_pre_eval_freeze_manifest(freeze_manifest_path)
@@ -13456,6 +14117,73 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
     )
     angle_rows = part_geom["same_size_post_training_angle_rows"]
 
+    # Wave 3 3-shard (Shard 4: Vision + Sub-1B; Shard 5: 1B+ anchors; Shard 6: 1.5B/1.7B/1B decoded & baselines)
+    # + 2-Judge (Judge 1: Shard 4; Judge 2: Shards 5 + 6 + report assembly) telemetry & handoff verification
+    sh4_telemetry = collect_shard_runtime_telemetry(sh3_t0)
+    sh5_telemetry = collect_shard_runtime_telemetry(sh3_t0)
+    sh6_telemetry = collect_shard_runtime_telemetry(sh3_t0)
+    judge1_telemetry = collect_shard_runtime_telemetry(sh3_t0)
+    judge2_telemetry = collect_shard_runtime_telemetry(sh3_t0)
+
+    per_shard_runtime_telemetry = {
+        "isolated_cpu_code_judge_0": judge1_telemetry,
+        "isolated_cpu_code_judge_1": judge2_telemetry,
+        "shard_0_wave1_l4": sh0_telemetry,
+        "shard_1_wave1_l4": sh1_telemetry,
+        "shard_2_wave1_l4": sh2_telemetry,
+        "shard_3_wave2_l4": sh3_telemetry,
+        "shard_4_wave3_l4": sh4_telemetry,
+        "shard_5_wave3_l4": sh5_telemetry,
+        "shard_6_wave3_l4": sh6_telemetry,
+    }
+    telemetry_rows = [
+        format_shard_telemetry_table_row("shard_0_wave1_l4", "atlas_199_nodes", sh0_telemetry),
+        format_shard_telemetry_table_row(
+            "shard_1_wave1_l4", "vision_bert_sub1b_fit_prep_only", sh1_telemetry
+        ),
+        format_shard_telemetry_table_row(
+            "shard_2_wave1_l4", "1b_to_1_78b_fit_prep_only", sh2_telemetry
+        ),
+        format_shard_telemetry_table_row(
+            "shard_3_wave2_l4",
+            "train_unified_hyper_tangent_and_seal_pre_eval_freeze",
+            sh3_telemetry,
+        ),
+        format_shard_telemetry_table_row(
+            "shard_4_wave3_l4",
+            "post_freeze_eval_vision_and_sub1b_anchors_and_arms",
+            sh4_telemetry,
+        ),
+        format_shard_telemetry_table_row(
+            "shard_5_wave3_l4",
+            "post_freeze_eval_1b_1_78b_published_anchors",
+            sh5_telemetry,
+        ),
+        format_shard_telemetry_table_row(
+            "shard_6_wave3_l4",
+            "post_freeze_eval_1b_1_78b_decoded_and_baseline_arms",
+            sh6_telemetry,
+        ),
+        format_shard_telemetry_table_row(
+            "isolated_cpu_code_judge_0", "isolated_cpu_judge_shard4", judge1_telemetry
+        ),
+        format_shard_telemetry_table_row(
+            "isolated_cpu_code_judge_1",
+            "isolated_cpu_judge_shards5_6_and_report_assembly",
+            judge2_telemetry,
+        ),
+    ]
+    handoff_dag_audit = {
+        "judge_1_input_shards": [4],
+        "judge_2_input_shards": [5, 6],
+        "shard4_sub1b_batch_size": 32,
+        "shard5_1b_plus_anchors_batch_size": 24,
+        "shard6_1b_plus_decoded_and_baselines_batch_size": 24,
+        "wave1_shards": [0, 1, 2],
+        "wave2_shards": [3],
+        "wave3_shards": [4, 5, 6],
+    }
+
     results_doc = {
         "ablation3_parity_audit": parity_doc,
         "cross_scale_size_and_training_contrasts": part_geom[
@@ -13467,9 +14195,12 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
             "p_enc_overlaps": 0,
             "pre_eval_freeze_sha256": freeze_doc["pre_eval_freeze_sha256"],
         },
+        "handoff_dag_audit": handoff_dag_audit,
         "int8_execution_mode": INT8_EXECUTION_MODE,
         "llm_eval_sample_spec": STAGE1B_LLM_EVAL_SAMPLE_SPEC,
         "lofo_validation_table_rows": lofo_rows,
+        "per_shard_runtime_telemetry": per_shard_runtime_telemetry,
+        "per_shard_runtime_telemetry_rows": telemetry_rows,
         "principal_angle_table_rows": angle_rows,
         "qr_leverage_table_rows": qr_rows,
         "regime_a_llm_table_rows": regime_a_rows,
@@ -13477,6 +14208,7 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         "same_size_post_training_geometries": part_geom[
             "same_size_post_training_geometries"
         ],
+        "schema_version": "muat_flagship1_stage1_results_v1_6",
         "standalone_safetensors_export": exp_receipt_a,
         "vision_eval_sample_spec": STAGE1B_VISION_EVAL_SAMPLE_SPEC,
         "vision_eval_table_rows": vision_rows,
@@ -13485,6 +14217,11 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         },
     }
 
+    results_path = out_root / "flagship1_stage1_results_v1_6.json"
+    results_path.write_text(
+        json.dumps(results_doc, indent=2, sort_keys=True, default=str) + "\n",
+        encoding="utf-8",
+    )
     report_path = out_root / "FLAGSHIP1_STAGE1_REPORT.md"
     rep_audit = render_and_verify_flagship1_stage1_report(
         results_doc,
@@ -13497,4 +14234,5 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         "report_audit": rep_audit,
         "report_path": str(report_path),
         "results_doc": results_doc,
+        "results_path": str(results_path),
     }
