@@ -53,6 +53,11 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     build_subject_base_tangent_frames,
     build_subject_zero_shot_behavioral_jacobian_frames,
     build_synthetic_orthonormal_tangent_frame,
+    build_trained_backbone_skill_tangent_frames,
+    build_vision_arm_item_records,
+    build_vision_eval_item_identities,
+    canonicalize_aa_mirror_subbenchmark_name,
+    canonicalize_hf_trunk_module_path,
     compute_aa_mirror_intelligence_index,
     compute_continuous_spectral_effective_rank_metrics,
     compute_hierarchical_aa_mirror_bootstrap,
@@ -76,6 +81,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     extract_peft_lora_balanced_targets,
     extract_probex_dsprobe_weight_summary,
     extract_probex_spectral_features,
+    extract_single_multiple_choice_answer,
     extract_trained_backbone_skill_tangent_frame,
     fingerprint_distillation_ancestry,
     fit_firewalled_vision_readout_head,
@@ -89,6 +95,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     load_deterministic_masked_encoder_subject,
     load_hash_verified_split_cache,
     load_subject_int8_quantized,
+    materialize_merged_full_weight_subject,
     merge_dare_ties,
     merge_naive_lora_factors,
     merge_task_arithmetic,
@@ -97,6 +104,8 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     predict_with_frozen_vision_readout_head,
     reconcile_scheduled_vs_sensed_atlas_nodes,
     reload_standalone_merged_full_weight_model,
+    render_and_verify_flagship1_stage1_report,
+    resolve_matching_state_dict_weight_key,
     run_flagship1_unified_subsecond_falsifiers,
     run_isolated_cpu_code_judge_batch,
     run_stage1b_miniature_cpu_dry_run_pipeline,
@@ -105,6 +114,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     select_generalist_z_on_d_kl_val,
     train_unified_hyper_tangent_and_ablations,
     try_load_verified_eval_arm_receipt,
+    try_load_verified_eval_candidates_receipt,
     validate_all_stage1b_referenced_repos_against_manifest,
     validate_coding_benchmark_item_harness,
     validate_peft_lora_adapter_eligibility,
@@ -114,6 +124,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     verify_quarantine_digest_index_is_one_way_only,
     verify_stage1_manifest_ceiling_and_peft_hygiene,
     write_idempotent_eval_arm_receipt,
+    write_idempotent_eval_candidates_receipt,
     write_pre_eval_freeze_manifest,
 )
 
@@ -767,9 +778,13 @@ def test_stage1b_end_to_end_miniature_pipeline_and_report_verifier(tmp_path: Pat
     assert ast_audit["gpu_worker_memory_mb"] == 32768
     assert ast_audit["isolated_cpu_judge_ast_verified"] is True
     assert ast_audit["gpu_worker_code_exec_calls_found"] == 0
-    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 6.9575) < 1e-6
+    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 7.175203) < 1e-6
     assert abs(ast_audit["isolated_cpu_judge_worst_case_reservation_usd"] - 0.14) < 1e-6
-    assert abs(ast_audit["phase1b_total_worst_case_reservation_usd"] - 7.0975) < 1e-6
+    assert (
+        abs(ast_audit["phase1b_exact_published_resource_upper_bound_usd"] - 7.315203)
+        < 1e-6
+    )
+    assert abs(ast_audit["phase1b_total_worst_case_reservation_usd"] - 7.35) < 1e-6
     assert ast_audit["hf_hub_upload_calls_found"] == 0
 
 
@@ -1756,9 +1771,10 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
     )
 
     res_spec = compute_stage1b_total_worst_case_reservation_usd()
-    assert res_spec["l4_gpu_workers_reservation_usd"] == 6.9575
+    assert res_spec["l4_gpu_workers_reservation_usd"] == 7.175203
     assert res_spec["isolated_cpu_judge_reservation_usd"] == 0.14
-    assert res_spec["total_stage1b_reservation_usd"] == 7.0975
+    assert res_spec["exact_published_resource_upper_bound_usd"] == 7.315203
+    assert res_spec["total_stage1b_reservation_usd"] == 7.35
 
     under_reg_file = tmp_path / "temp_under_billing_registry.json"
     seed_under = {
@@ -1769,8 +1785,8 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
                 "entry_id": "flagship1_stage1b_under_reserved:001",
                 "metered_upper_usd": None,
                 "n_workers": 6,
-                "rate_usd_per_hr": 1.15,
-                "reserved_upper_bound_usd": 6.9575,
+                "rate_usd_per_hr": 1.185984,
+                "reserved_upper_bound_usd": 7.0975,
                 "stage": "flagship1_stage1b",
                 "status": "RESERVED",
                 "study_id": FLAGSHIP1_STUDY_ID,
@@ -1785,7 +1801,7 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
     under_reg_file.write_text(json.dumps(seed_under, indent=2), encoding="utf-8")
     under_guard = ProjectBillingGuard(under_reg_file)
 
-    # Under-reserved ($6.9575 < $7.0975) MUST fail closed!
+    # Under-reserved ($7.0975 < $7.350000) MUST fail closed!
     with pytest.raises(BillingCapExceededError, match="Under-reserved"):
         bind_and_verify_authoritative_stage1b_reservation(
             under_guard,
@@ -1802,8 +1818,8 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
                 "entry_id": "flagship1_stage1b_valid:002",
                 "metered_upper_usd": None,
                 "n_workers": 6,
-                "rate_usd_per_hr": 1.15,
-                "reserved_upper_bound_usd": 7.0975,
+                "rate_usd_per_hr": 1.185984,
+                "reserved_upper_bound_usd": 7.35,
                 "stage": "flagship1_stage1b_6xl4_plus_2xjudge",
                 "status": "RESERVED",
                 "study_id": FLAGSHIP1_STUDY_ID,
@@ -1818,7 +1834,7 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
     reg_file.write_text(json.dumps(seed_registry, indent=2), encoding="utf-8")
     guard = ProjectBillingGuard(reg_file)
 
-    # Valid pre-created $7.0975 RESERVED entry binds live app_id atomically!
+    # Valid pre-created $7.350000 RESERVED entry binds live app_id atomically!
     bound = bind_and_verify_authoritative_stage1b_reservation(
         guard,
         entry_id="flagship1_stage1b_valid:002",
@@ -1848,9 +1864,1174 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
         app_id="ap-TestStage1B002",
     )
     expected_metered = round(
-        sum((s + 30.0) * 1.15 / 3600.0 for s in gpu_secs)
+        sum((s + 30.0) * 1.185984 / 3600.0 for s in gpu_secs)
         + sum((cs + 30.0) * 0.40 / 3600.0 for cs in judge_secs),
         6,
     )
     assert fin["status"] == "COMPLETED_LOCAL"
     assert abs(float(fin["metered_upper_usd"]) - expected_metered) <= 2e-6
+
+
+# ==============================================================================
+# v1.4 Release-Closure Direct Production-Path Pytest Proofs (Items 1..7)
+# ==============================================================================
+
+
+def test_v14_item1_bert_bare_vs_seqcls_24_of_24_extract_edit_and_native_kl() -> None:
+    from transformers import (
+        BertConfig,
+        BertForSequenceClassification,
+        BertModel,
+        ViTConfig,
+        ViTForImageClassification,
+        ViTModel,
+    )
+
+    torch.manual_seed(20261401)
+    # 1. Exact BERT L=4 H=128 A=2 I=512 bare BertModel vs MNLI (3-way) & MASSIVE (60-way) SeqCls
+    bare_cfg = BertConfig(
+        vocab_size=512,
+        hidden_size=128,
+        num_hidden_layers=4,
+        num_attention_heads=2,
+        intermediate_size=512,
+    )
+    mnli_cfg = BertConfig(
+        vocab_size=512,
+        hidden_size=128,
+        num_hidden_layers=4,
+        num_attention_heads=2,
+        intermediate_size=512,
+        num_labels=3,
+    )
+    massive_cfg = BertConfig(
+        vocab_size=512,
+        hidden_size=128,
+        num_hidden_layers=4,
+        num_attention_heads=2,
+        intermediate_size=512,
+        num_labels=60,
+    )
+    bert0 = BertModel(bare_cfg).eval()
+    bert_mnli = BertForSequenceClassification(mnli_cfg).eval()
+    bert_massive = BertForSequenceClassification(massive_cfg).eval()
+
+    # Verify bare vs wrapped key layouts indeed differ by "bert." prefix
+    assert "encoder.layer.0.attention.self.query.weight" in bert0.state_dict()
+    assert "bert.encoder.layer.0.attention.self.query.weight" in bert_mnli.state_dict()
+    assert (
+        canonicalize_hf_trunk_module_path("bert.encoder.layer.0.attention.self.query")
+        == "encoder.layer.0.attention.self.query"
+    )
+    assert (
+        resolve_matching_state_dict_weight_key(
+            bert_mnli.state_dict(),
+            "encoder.layer.0.attention.self.query",
+            expected_shape=(128, 128),
+        )
+        == "bert.encoder.layer.0.attention.self.query.weight"
+    )
+    # Fail closed on shape mismatch (ValueError), missing key (KeyError), and ambiguity (ValueError)
+    with pytest.raises(ValueError, match="Shape mismatch"):
+        resolve_matching_state_dict_weight_key(
+            bert_mnli.state_dict(),
+            "encoder.layer.0.attention.self.query",
+            expected_shape=(256, 128),
+        )
+    with pytest.raises(KeyError):
+        resolve_matching_state_dict_weight_key(
+            bert_mnli.state_dict(),
+            "encoder.layer.99.attention.self.query",
+            expected_shape=(128, 128),
+        )
+    with pytest.raises(ValueError, match="Ambiguous"):
+        resolve_matching_state_dict_weight_key(
+            {
+                "encoder.layer.0.attention.self.query.weight": torch.zeros((128, 128)),
+                "bert.encoder.layer.0.attention.self.query.weight": torch.zeros(
+                    (128, 128)
+                ),
+            },
+            "encoder.layer.0.attention.self.query",
+            expected_shape=(128, 128),
+        )
+
+    # (a) discover_adapted_subject_modules == 24/24
+    descs_24 = discover_adapted_subject_modules(
+        bert0, modality="masked_text_encoder", arch_family="bert_encoder"
+    )
+    assert len(descs_24) == 24
+    assert all(d.module_name.startswith("encoder.layer.") for d in descs_24)
+
+    # (b) extract_full_weight_specialist_balanced_targets == 24/24 matched shapes, 0 errors
+    tgts_mnli = extract_full_weight_specialist_balanced_targets(
+        bert_mnli, bert0, descs_24, rank=8
+    )
+    tgts_massive = extract_full_weight_specialist_balanced_targets(
+        bert_massive, bert0, descs_24, rank=8
+    )
+    assert len(tgts_mnli) == 24 and len(tgts_massive) == 24
+    for d in descs_24:
+        assert tuple(tgts_mnli[d.module_name]["delta_2d"].shape) == (d.d_out, d.d_in)
+        assert tuple(tgts_massive[d.module_name]["delta_2d"].shape) == (d.d_out, d.d_in)
+
+    # Full-state-dict task-vector merging across bare vs "bert."-wrapped dicts also aligns 24/24
+    bare_tv = {
+        f"{d.module_name}.weight": tgts_mnli[d.module_name]["delta_2d"]
+        for d in descs_24
+    }
+    wrapped_tv = {
+        f"bert.{d.module_name}.weight": tgts_massive[d.module_name]["delta_2d"]
+        for d in descs_24
+    }
+    assert len(merge_task_arithmetic([bare_tv, wrapped_tv])) == 24
+    assert len(merge_ties([bare_tv, wrapped_tv])) == 24
+    assert len(merge_dare_ties([bare_tv, wrapped_tv])) == 24
+
+    # (c) build_trained_backbone_skill_tangent_frames + HyperTangentUnifiedDecoder decoding
+    frames_24 = build_trained_backbone_skill_tangent_frames(
+        bert0, descs_24, [tgts_mnli, tgts_massive], basis_k=16, r_each=4
+    )
+    assert len(frames_24) == 24
+    dec = HyperTangentUnifiedDecoder(basis_k=16, lora_rank=8, hidden_dim=32)
+    z_t = torch.tensor(
+        [0.15, 0.25, 0.55, 0.45, 0.0, 0.0, 0.0, 0.2, 0.1, 0.05], dtype=torch.float32
+    )
+    facs_24 = dec.decode_subject(z_t, descs_24, frames_24)
+    assert len(facs_24) == 24
+
+    # Verify PinnedHeadSequenceClassifierWrapper exact parity when bare trunk matches specialist
+    inp = torch.tensor([[2, 14, 29, 41, 0, 0], [3, 18, 33, 47, 52, 61]], dtype=torch.long)
+    attn = (inp != 0).to(torch.long)
+    bert0_clone = copy.deepcopy(bert0)
+    bert0_clone.load_state_dict(bert_mnli.bert.state_dict())
+    exact_wrap = PinnedHeadSequenceClassifierWrapper(bert0_clone, bert_mnli).eval()
+    with torch.no_grad():
+        assert (
+            float(
+                (
+                    exact_wrap(inp, attention_mask=attn)
+                    - bert_mnli(inp, attention_mask=attn).logits
+                )
+                .abs()
+                .max()
+                .item()
+            )
+            < 1e-6
+        )
+
+    # (d) forward_subject_with_decoded_factors + compute_masked_behavioral_forward_kl ([B,3] & [B,60])
+    wrap_mnli = PinnedHeadSequenceClassifierWrapper(bert0, bert_mnli)
+    wrap_massive = PinnedHeadSequenceClassifierWrapper(bert0, bert_massive)
+    with torch.no_grad():
+        tp_3 = _forward_logits_to_probs(bert_mnli(inp, attention_mask=attn))
+        tp_60 = _forward_logits_to_probs(bert_massive(inp, attention_mask=attn))
+    dec.zero_grad(set_to_none=True)
+    facs_live = dec.decode_subject(z_t, descs_24, frames_24)
+    out_3 = forward_subject_with_decoded_factors(
+        wrap_mnli, facs_live, descs_24, inp, attention_mask=attn
+    )
+    out_60 = forward_subject_with_decoded_factors(
+        wrap_massive, facs_live, descs_24, inp, attention_mask=attn
+    )
+    assert tuple(out_3.shape) == (2, 3) and tuple(out_60.shape) == (2, 60)
+    kl_loss = compute_masked_behavioral_forward_kl(tp_3, out_3) + (
+        compute_masked_behavioral_forward_kl(tp_60, out_60)
+    )
+    kl_loss.backward()
+    grad_norm = sum(
+        float(p.grad.detach().norm().item())
+        for p in dec.parameters()
+        if p.grad is not None
+    )
+    assert grad_norm > 0.0
+
+    # (e) materialize_merged_full_weight_subject on both bare bert0 and wrapped classifier
+    merged_bare = materialize_merged_full_weight_subject(bert0, facs_24, descs_24)
+    merged_wrap_3 = materialize_merged_full_weight_subject(wrap_mnli, facs_24, descs_24)
+    with torch.no_grad():
+        hook_3 = forward_subject_with_decoded_factors(
+            wrap_mnli, facs_24, descs_24, inp, attention_mask=attn
+        )
+        mat_3 = merged_wrap_3(inp, attention_mask=attn)
+        assert float((hook_3 - mat_3).abs().max().item()) < 1e-5
+        assert tuple(merged_bare(inp, attention_mask=attn).last_hidden_state.shape) == (
+            2,
+            6,
+            128,
+        )
+
+    # 2. ViTModel vs ViTForImageClassification: H=768, L=12 meta parity (72/72) + materialized KL/merge
+    with torch.device("meta"):
+        vit_meta_0 = ViTModel(
+            ViTConfig(
+                hidden_size=768,
+                num_hidden_layers=12,
+                num_attention_heads=12,
+                intermediate_size=3072,
+            )
+        )
+        vit_meta_sp = ViTForImageClassification(
+            ViTConfig(
+                hidden_size=768,
+                num_hidden_layers=12,
+                num_attention_heads=12,
+                intermediate_size=3072,
+                num_labels=37,
+            )
+        )
+    v_meta_descs = discover_adapted_subject_modules(
+        vit_meta_0, modality="vision", arch_family="vit_deit"
+    )
+    assert len(v_meta_descs) == 72
+    for vd in v_meta_descs:
+        resolved_vk = resolve_matching_state_dict_weight_key(
+            dict(vit_meta_sp.named_parameters()),
+            vd.module_name,
+            expected_shape=(vd.d_out, vd.d_in),
+        )
+        assert resolved_vk == f"vit.{vd.module_name}.weight"
+
+    v_small_0 = ViTModel(
+        ViTConfig(
+            image_size=32,
+            patch_size=16,
+            hidden_size=48,
+            num_hidden_layers=2,
+            num_attention_heads=3,
+            intermediate_size=96,
+        )
+    ).eval()
+    v_small_sp = ViTForImageClassification(
+        ViTConfig(
+            image_size=32,
+            patch_size=16,
+            hidden_size=48,
+            num_hidden_layers=2,
+            num_attention_heads=3,
+            intermediate_size=96,
+            num_labels=37,
+        )
+    ).eval()
+    vs_descs = discover_adapted_subject_modules(
+        v_small_0, modality="vision", arch_family="vit_deit"
+    )
+    assert len(vs_descs) == 12
+    vs_tgts = extract_full_weight_specialist_balanced_targets(
+        v_small_sp, v_small_0, vs_descs, rank=4
+    )
+    assert len(vs_tgts) == 12
+    vs_frames = build_trained_backbone_skill_tangent_frames(
+        v_small_0, vs_descs, [vs_tgts], basis_k=12, r_each=4
+    )
+    z_vis = torch.tensor(
+        [0.0, 0.0, 0.0, 0.0, 0.55, 0.35, 0.25, 0.15, 0.05, 0.05], dtype=torch.float32
+    )
+    dec.zero_grad(set_to_none=True)
+    vs_facs = dec.decode_subject(z_vis, vs_descs, vs_frames)
+    wrap_vit = PinnedHeadVisionClassifierWrapper(v_small_0, v_small_sp)
+    pix = torch.randn((2, 3, 32, 32))
+    with torch.no_grad():
+        tp_vit = _forward_logits_to_probs(v_small_sp(pix))
+    out_vit = forward_subject_with_decoded_factors(wrap_vit, vs_facs, vs_descs, pix)
+    assert tuple(out_vit.shape) == (2, 37)
+    kl_vit = compute_masked_behavioral_forward_kl(tp_vit, out_vit)
+    kl_vit.backward()
+    vit_grad_norm = sum(
+        float(p.grad.detach().norm().item())
+        for p in dec.parameters()
+        if p.grad is not None
+    )
+    assert vit_grad_norm > 0.0
+    merged_vit = materialize_merged_full_weight_subject(wrap_vit, vs_facs, vs_descs)
+    with torch.no_grad():
+        assert float((out_vit - merged_vit(pix)).abs().max().item()) < 1e-5
+
+
+def test_v14_item2_eval_cache_freeze_binding_overlap_reaudit_vision_items_and_candidates(
+    tmp_path: Path,
+) -> None:
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        _prepare_stage1b_eval_only_splits,
+    )
+
+    stage_dir = tmp_path / "stage1b"
+    fit_dir = stage_dir / "fit_only"
+    eval_dir = stage_dir / "eval_only"
+    cand_dir = stage_dir / "eval_candidates"
+    res_dir = stage_dir / "eval_results"
+    ckpt_dir = tmp_path / "checkpoints"
+    ckpt_dir.mkdir(parents=True, exist_ok=True)
+
+    # Pre-Wave-3 Vision linear readout freeze (anchor + primary, 0 Wave-3 readout fitting!)
+    torch.manual_seed(20261402)
+    d_kl_tr_feats = torch.randn((16, 10), dtype=torch.float64)
+    d_kl_tr_lbls = torch.tensor([1, 4, 7, 1, 4, 7, 1, 4, 7, 1, 4, 7, 1, 4, 7, 1])
+    frozen_primary_head = fit_firewalled_vision_readout_head(d_kl_tr_feats, d_kl_tr_lbls)
+    frozen_anchor_head = fit_firewalled_vision_readout_head(
+        d_kl_tr_feats * 0.8 + 0.1, d_kl_tr_lbls
+    )
+    heads_pt = ckpt_dir / "frozen_vision_heads.pt"
+    anchor_heads_pt = ckpt_dir / "frozen_vision_anchor_heads.pt"
+    unified_pt = ckpt_dir / "unified.pt"
+    torch.save({"v1_fine": frozen_primary_head}, heads_pt)
+    torch.save({"google/vit-base-patch16-224": {"v1_fine": frozen_anchor_head}}, anchor_heads_pt)
+    torch.save({"z_star": [0.3] * 10}, unified_pt)
+
+    fit_revs = {
+        k: PINNED_STAGE1B_DATASET_REVISIONS[k]
+        for k in (
+            "sahil2801/CodeAlpaca-20k",
+            "openai/gsm8k",
+            "allenai/ai2_arc",
+            "HuggingFaceH4/ultrachat_200k",
+            "nelorth/oxford-flowers",
+            "blanchon/EuroSAT_RGB",
+            "uoft-cs/cifar100",
+        )
+    }
+    eval_ds_ids = (
+        "livecodebench/code_generation_lite",
+        "evalplus/humanevalplus",
+        "evalplus/mbppplus",
+        "TIGER-Lab/TheoremQA",
+        "HuggingFaceH4/MATH-500",
+        "openai/gsm8k",
+        "TIGER-Lab/MMLU-Pro",
+        "allenai/ai2_arc",
+        "google/IFEval",
+        "SaylorTwift/bbh",
+        "nelorth/oxford-flowers",
+        "blanchon/EuroSAT_RGB",
+        "uoft-cs/cifar100",
+    )
+    eval_revs = {k: PINNED_STAGE1B_DATASET_REVISIONS[k] for k in eval_ds_ids}
+
+    clean_fit_img = np.fromfunction(
+        lambda y, x, c: ((y * 13 + x * 7 + c * 29) % 256).astype(np.uint8),
+        (16, 16, 3),
+        dtype=int,
+    )
+    eval_img_0 = np.fromfunction(
+        lambda y, x, c: ((y * y * 5 + x * 19 + c * 43) % 256).astype(np.uint8),
+        (16, 16, 3),
+        dtype=int,
+    )
+    eval_img_1 = np.fromfunction(
+        lambda y, x, c: ((x * x * 7 + y * 23 + c * 61) % 256).astype(np.uint8),
+        (16, 16, 3),
+        dtype=int,
+    )
+
+    clean_fit_payload = {
+        "d_kl_train_texts": {
+            "coding": [
+                "Write a small helper that formats ISO timestamps cleanly without external deps."
+            ]
+        },
+        "d_kl_val_texts": {
+            "science_math": [
+                "Compute the area of a right triangle with legs 9 and 12 units."
+            ]
+        },
+        "d_kl_vision_u8_for_post_freeze_audit": {"v1_fine": [clean_fit_img]},
+    }
+    fit_meta_a = save_hash_verified_split_cache(
+        clean_fit_payload,
+        fit_dir / "fit_splits.pt",
+        fit_dir / "fit_splits_meta.json",
+        split_role="fit_only",
+        dataset_revisions=fit_revs,
+        ordered_item_ids=["fit_0", "fit_1", "fit_vis_0"],
+    )
+    fit_sha_a = str(fit_meta_a["content_sha256"])
+
+    # (a) Seal Freeze A BEFORE any eval artifacts exist
+    freeze_path = stage_dir / "pre_eval_freeze_manifest.json"
+    freeze_a = write_pre_eval_freeze_manifest(
+        freeze_path,
+        checkpoint_paths_by_id={
+            "anchor_heads": anchor_heads_pt,
+            "heads": heads_pt,
+            "unified": unified_pt,
+        },
+        selected_z_stars_by_backbone={"Qwen/Qwen2.5-1.5B-Instruct": [0.30] * 10},
+        frozen_vision_head_sha256_by_domain={
+            "v1_fine": str(frozen_primary_head["head_sha256"])
+        },
+        frozen_vision_anchor_head_sha256_by_repo={
+            "google/vit-base-patch16-224": {
+                "v1_fine": str(frozen_anchor_head["head_sha256"])
+            }
+        },
+        fit_bank_sha256=fit_sha_a,
+        eval_results_dir=res_dir,
+        eval_candidates_dir=cand_dir,
+    )
+    pre_sha_a = str(freeze_a["pre_eval_freeze_sha256"])
+    sel_sha_a = str(freeze_a["selected_weights_and_readouts_sha256"])
+
+    held_out_eval_prompt = (
+        "def unique_quarantined_humaneval_benchmark_fn(xs): return [v * v - 3 for v in xs]"
+    )
+    vis_idents = build_vision_eval_item_identities("v1_fine", [eval_img_0, eval_img_1])
+    eval_payload = {
+        "coding_harness_audit": {},
+        "d_eval_item_manifest_sha256": "e" * 64,
+        "d_eval_llm_640": [
+            {
+                "item_id": "HumanEval-OfficialCheck-64:0",
+                "pillar": "coding",
+                "prompt": held_out_eval_prompt,
+                "raw_quarantine_text": held_out_eval_prompt,
+                "sub_benchmark": "HumanEval-OfficialCheck-64",
+            }
+        ],
+        "d_eval_vision": {
+            "v1_fine": (
+                torch.stack(
+                    [
+                        torch.from_numpy(eval_img_0).permute(2, 0, 1).float() / 255.0,
+                        torch.from_numpy(eval_img_1).permute(2, 0, 1).float() / 255.0,
+                    ]
+                ),
+                torch.tensor([4, 99], dtype=torch.long),
+            )
+        },
+        "d_eval_vision_item_identities": {"v1_fine": vis_idents},
+        "d_eval_vision_u8": {"v1_fine": [eval_img_0, eval_img_1]},
+        "firewall_audit": {"pre_eval_freeze_sha256": pre_sha_a},
+        "quarantined_texts": [held_out_eval_prompt],
+    }
+    eval_meta_a = save_hash_verified_split_cache(
+        eval_payload,
+        eval_dir / "eval_splits.pt",
+        eval_dir / "eval_splits_meta.json",
+        split_role="eval_only",
+        dataset_revisions=eval_revs,
+        ordered_item_ids=["HumanEval-OfficialCheck-64:0"],
+        extra_meta={"pre_eval_freeze_sha256": pre_sha_a},
+    )
+    eval_sha_a = str(eval_meta_a["content_sha256"])
+
+    # Cold/first load under Freeze A + write 4-tuple bound eval_candidates & Vision eval_results
+    loaded_a1 = _prepare_stage1b_eval_only_splits(None, stage_dir)
+    assert loaded_a1["firewall_audit"]["d_kl_overlaps"] == 0
+    assert loaded_a1["firewall_audit"]["fit_bank_sha256"] == fit_sha_a
+    assert loaded_a1["firewall_audit"]["eval_bank_sha256"] == eval_sha_a
+    assert (
+        loaded_a1["firewall_audit"]["selected_weights_and_readouts_sha256"] == sel_sha_a
+    )
+    assert loaded_a1["firewall_audit"]["pre_eval_freeze_sha256"] == pre_sha_a
+
+    # Vision per-item records using frozen anchor head (0 Wave-3 readout fitting!)
+    vis_preds = predict_with_frozen_vision_readout_head(
+        torch.randn((2, 10), dtype=torch.float64), frozen_anchor_head
+    )
+    vis_records = build_vision_arm_item_records(
+        domain_name="v1_fine",
+        item_identities=vis_idents,
+        raw_gold_labels=torch.tensor([4, 99], dtype=torch.long),
+        pred_labels=vis_preds,
+        frozen_head_doc=frozen_anchor_head,
+        per_image_corruption_mean_scores=[0.8, 0.4],
+    )
+    assert len(vis_records) == 2
+    assert set(vis_records[0].keys()) >= {
+        "clean_correct",
+        "corruption_mean_score",
+        "dhash64",
+        "domain",
+        "gold_train_mapped_label",
+        "image_sha256",
+        "item_id",
+        "pred_label",
+    }
+    assert vis_records[0]["gold_train_mapped_label"] == 1  # label 4 -> train idx 1
+    assert vis_records[1]["gold_train_mapped_label"] == -1  # unseen test label 99 -> -1
+
+    write_idempotent_eval_arm_receipt(
+        res_dir,
+        arm_id="vision_anchor:google/vit-base-patch16-224",
+        pre_eval_freeze_sha256=pre_sha_a,
+        eval_item_manifest_sha256="e" * 64,
+        fit_bank_sha256=fit_sha_a,
+        eval_bank_sha256=eval_sha_a,
+        selected_weights_and_readouts_sha256=sel_sha_a,
+        per_item_results=[(r["item_id"], r["clean_correct"]) for r in vis_records],
+        vision_item_records=vis_records,
+        summary_metrics={"v1_fine": 0.5},
+    )
+    write_idempotent_eval_candidates_receipt(
+        cand_dir,
+        arm_id="rega_1p5b:hyper_tangent_bf16",
+        candidate_bundle={
+            "coding_judge_jobs": [],
+            "nonexec_item_results": [
+                {"item_id": "TheoremQA-64:theoremqa_000", "score": 1.0}
+            ],
+            "ordered_item_ids": ["TheoremQA-64:theoremqa_000"],
+        },
+        pre_eval_freeze_sha256=pre_sha_a,
+        eval_item_manifest_sha256="e" * 64,
+        fit_bank_sha256=fit_sha_a,
+        eval_bank_sha256=eval_sha_a,
+        selected_weights_and_readouts_sha256=sel_sha_a,
+    )
+
+    # (b) Same-freeze retry (Freeze A) -> verified hits across eval_splits, eval_candidates, eval_results
+    loaded_a2 = _prepare_stage1b_eval_only_splits(None, stage_dir)
+    assert loaded_a2["firewall_audit"]["pre_eval_freeze_sha256"] == pre_sha_a
+    hit_cand = try_load_verified_eval_candidates_receipt(
+        cand_dir,
+        arm_id="rega_1p5b:hyper_tangent_bf16",
+        expected_pre_eval_freeze_sha256=pre_sha_a,
+        expected_eval_item_manifest_sha256="e" * 64,
+        expected_fit_bank_sha256=fit_sha_a,
+        expected_eval_bank_sha256=eval_sha_a,
+        expected_selected_weights_and_readouts_sha256=sel_sha_a,
+    )
+    hit_arm = try_load_verified_eval_arm_receipt(
+        res_dir,
+        arm_id="vision_anchor:google/vit-base-patch16-224",
+        expected_pre_eval_freeze_sha256=pre_sha_a,
+        expected_eval_item_manifest_sha256="e" * 64,
+        expected_fit_bank_sha256=fit_sha_a,
+        expected_eval_bank_sha256=eval_sha_a,
+        expected_selected_weights_and_readouts_sha256=sel_sha_a,
+        reject_stale_freeze=True,
+    )
+    assert hit_cand is not None
+    assert hit_arm is not None and len(hit_arm["vision_item_records"]) == 2
+
+    # (c) Change z* -> new Freeze B + inject exact fit/eval overlap while Freeze A's eval_splits.pt
+    #     and receipts remain on disk: ALL THREE caches MUST fail closed with RuntimeError!
+    contaminated_fit_payload = {
+        "d_kl_train_texts": {"coding": [held_out_eval_prompt]},
+        "d_kl_val_texts": clean_fit_payload["d_kl_val_texts"],
+        "d_kl_vision_u8_for_post_freeze_audit": {"v1_fine": [eval_img_0]},
+    }
+    fit_meta_b = save_hash_verified_split_cache(
+        contaminated_fit_payload,
+        fit_dir / "fit_splits.pt",
+        fit_dir / "fit_splits_meta.json",
+        split_role="fit_only",
+        dataset_revisions=fit_revs,
+        ordered_item_ids=["fit_0", "fit_1", "fit_vis_0"],
+    )
+    fit_sha_b = str(fit_meta_b["content_sha256"])
+    assert fit_sha_b != fit_sha_a
+
+    # Sealing Freeze B without clearing stale eval_results / eval_candidates is itself blocked!
+    with pytest.raises(RuntimeError, match="Temporal freeze violation"):
+        write_pre_eval_freeze_manifest(
+            freeze_path,
+            checkpoint_paths_by_id={
+                "anchor_heads": anchor_heads_pt,
+                "heads": heads_pt,
+                "unified": unified_pt,
+            },
+            selected_z_stars_by_backbone={"Qwen/Qwen2.5-1.5B-Instruct": [0.75] * 10},
+            frozen_vision_head_sha256_by_domain={
+                "v1_fine": str(frozen_primary_head["head_sha256"])
+            },
+            frozen_vision_anchor_head_sha256_by_repo={
+                "google/vit-base-patch16-224": {
+                    "v1_fine": str(frozen_anchor_head["head_sha256"])
+                }
+            },
+            fit_bank_sha256=fit_sha_b,
+            eval_results_dir=res_dir,
+            eval_candidates_dir=cand_dir,
+        )
+
+    # Even if Freeze B is written directly (simulating a stale volume directory across freezes),
+    # _prepare_stage1b_eval_only_splits, eval_candidates, & eval_results ALL fail closed!
+    freeze_b = write_pre_eval_freeze_manifest(
+        freeze_path,
+        checkpoint_paths_by_id={
+            "anchor_heads": anchor_heads_pt,
+            "heads": heads_pt,
+            "unified": unified_pt,
+        },
+        selected_z_stars_by_backbone={"Qwen/Qwen2.5-1.5B-Instruct": [0.75] * 10},
+        frozen_vision_head_sha256_by_domain={
+            "v1_fine": str(frozen_primary_head["head_sha256"])
+        },
+        frozen_vision_anchor_head_sha256_by_repo={
+            "google/vit-base-patch16-224": {
+                "v1_fine": str(frozen_anchor_head["head_sha256"])
+            }
+        },
+        fit_bank_sha256=fit_sha_b,
+    )
+    pre_sha_b = str(freeze_b["pre_eval_freeze_sha256"])
+    sel_sha_b = str(freeze_b["selected_weights_and_readouts_sha256"])
+    assert pre_sha_b != pre_sha_a and sel_sha_b != sel_sha_a
+
+    # 1) _prepare_stage1b_eval_only_splits re-audits fit_splits.pt vs cached eval_splits.pt -> catches overlap!
+    with pytest.raises(RuntimeError, match="FIT_EVAL_CONTAMINATION_DETECTED"):
+        _prepare_stage1b_eval_only_splits(None, stage_dir)
+
+    # 2) Even if fit_splits.pt is clean under changed z* (Freeze B_clean), stale Freeze-A eval_splits.pt is rejected!
+    save_hash_verified_split_cache(
+        clean_fit_payload,
+        fit_dir / "fit_splits.pt",
+        fit_dir / "fit_splits_meta.json",
+        split_role="fit_only",
+        dataset_revisions=fit_revs,
+        ordered_item_ids=["fit_0", "fit_1", "fit_vis_0"],
+    )
+    freeze_b_clean = write_pre_eval_freeze_manifest(
+        freeze_path,
+        checkpoint_paths_by_id={
+            "anchor_heads": anchor_heads_pt,
+            "heads": heads_pt,
+            "unified": unified_pt,
+        },
+        selected_z_stars_by_backbone={"Qwen/Qwen2.5-1.5B-Instruct": [0.75] * 10},
+        frozen_vision_head_sha256_by_domain={
+            "v1_fine": str(frozen_primary_head["head_sha256"])
+        },
+        frozen_vision_anchor_head_sha256_by_repo={
+            "google/vit-base-patch16-224": {
+                "v1_fine": str(frozen_anchor_head["head_sha256"])
+            }
+        },
+        fit_bank_sha256=fit_sha_a,
+    )
+    with pytest.raises(RuntimeError, match="STALE_FREEZE_EVAL_SPLITS_CACHE_REJECTED"):
+        _prepare_stage1b_eval_only_splits(None, stage_dir)
+
+    # 3) eval_candidates & eval_results BOTH reject stale Freeze-A receipts under Freeze B!
+    with pytest.raises(RuntimeError, match="EVAL_CACHE_FREEZE_BINDING_MISMATCH"):
+        try_load_verified_eval_candidates_receipt(
+            cand_dir,
+            arm_id="rega_1p5b:hyper_tangent_bf16",
+            expected_pre_eval_freeze_sha256=str(freeze_b_clean["pre_eval_freeze_sha256"]),
+            expected_eval_item_manifest_sha256="e" * 64,
+            expected_fit_bank_sha256=fit_sha_a,
+            expected_eval_bank_sha256=eval_sha_a,
+            expected_selected_weights_and_readouts_sha256=str(
+                freeze_b_clean["selected_weights_and_readouts_sha256"]
+            ),
+        )
+    with pytest.raises(RuntimeError, match="EVAL_CACHE_FREEZE_BINDING_MISMATCH"):
+        try_load_verified_eval_arm_receipt(
+            res_dir,
+            arm_id="vision_anchor:google/vit-base-patch16-224",
+            expected_pre_eval_freeze_sha256=str(freeze_b_clean["pre_eval_freeze_sha256"]),
+            expected_eval_item_manifest_sha256="e" * 64,
+            expected_fit_bank_sha256=fit_sha_a,
+            expected_eval_bank_sha256=eval_sha_a,
+            expected_selected_weights_and_readouts_sha256=str(
+                freeze_b_clean["selected_weights_and_readouts_sha256"]
+            ),
+            reject_stale_freeze=True,
+        )
+
+
+def test_v14_item3_gold_independent_single_mc_answer_and_theoremqa_identity(
+    tmp_path: Path,
+) -> None:
+    import hashlib
+    import inspect
+
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        build_flagship1_phase1a_manifest_v1_4,
+    )
+
+    # 1. Gold-independent single-answer extraction: NO `gold` parameter in signature!
+    sig_params = list(inspect.signature(extract_single_multiple_choice_answer).parameters)
+    assert "gold" not in sig_params and "gold_letter" not in sig_params
+
+    astra_probe = "I considered (A). Final answer: B"
+    assert extract_single_multiple_choice_answer(astra_probe) == "B"
+    assert grade_multiple_choice_response(astra_probe, "A") is False
+    assert grade_multiple_choice_response(astra_probe, "B") is True
+
+    adversarial_responses = [
+        astra_probe,
+        "Let us eliminate (A), (B), and (C). Therefore \\boxed{D}.",
+        "Option (A) looks plausible, option (B) is close, but the answer is: C.",
+        "Reasoning over A, B, C, D:\n(E)",
+        "I am torn between (A) and (B).",
+        "",
+        "None of the equations converge.",
+    ]
+    for resp_s in adversarial_responses:
+        matched_choices = [
+            c
+            for c in "ABCDEFGHIJ"
+            if grade_multiple_choice_response(resp_s, c, num_choices=10)
+        ]
+        assert len(matched_choices) <= 1, (
+            f"Multiple golds matched {resp_s!r}: {matched_choices}"
+        )
+
+    # 2. Honest TheoremQA-64 identity everywhere (ZERO gpqa_diamond / GPQA-Diamond-64!)
+    assert AA_MIRROR_SUBBENCHMARKS_BY_PILLAR["science_math"] == (
+        "TheoremQA-64",
+        "MATH-500-64",
+        "GSM8K-64",
+    )
+    assert canonicalize_aa_mirror_subbenchmark_name("theoremqa") == "TheoremQA-64"
+    assert canonicalize_aa_mirror_subbenchmark_name("TheoremQA-64") == "TheoremQA-64"
+    with pytest.raises(KeyError):
+        canonicalize_aa_mirror_subbenchmark_name("gpqa_diamond")
+    with pytest.raises(KeyError):
+        canonicalize_aa_mirror_subbenchmark_name("GPQA-Diamond-64")
+
+    all_sub_str = json.dumps(AA_MIRROR_SUBBENCHMARKS_BY_PILLAR).lower()
+    assert "gpqa_diamond" not in all_sub_str and "gpqa-diamond-64" not in all_sub_str
+
+    repo_root = Path(__file__).resolve().parents[3]
+    census_p = (
+        repo_root
+        / "milestones"
+        / "06_empirical_and_open_llms"
+        / "flagship1_phase1a_census.json"
+    )
+    c_bytes = census_p.read_bytes()
+    man_v1_4 = build_flagship1_phase1a_manifest_v1_4(
+        json.loads(c_bytes.decode("utf-8")), hashlib.sha256(c_bytes).hexdigest()
+    )
+    man_str = json.dumps(man_v1_4, sort_keys=True).lower()
+    assert "theoremqa-64" in man_str
+    assert "gpqa_diamond" not in man_str and "gpqa-diamond-64" not in man_str
+
+    dry_out = run_stage1b_miniature_cpu_dry_run_pipeline(tmp_path / "item3_dry_run")
+    rep_txt = Path(dry_out["report_path"]).read_text(encoding="utf-8")
+    assert "TheoremQA-64" in rep_txt
+    assert "gpqa_diamond" not in rep_txt.lower()
+    assert "gpqa-diamond-64" not in rep_txt.lower()
+
+    # Reject any results_doc attempting to smuggle gpqa_diamond into Stage-1 report
+    bad_results = copy.deepcopy(dry_out["results_doc"])
+    bad_results["legacy_leak"] = "GPQA-Diamond-64"
+    with pytest.raises(ValueError, match="GPQA-Diamond-64"):
+        render_and_verify_flagship1_stage1_report(bad_results, dry_out["atlas_doc"])
+
+
+def test_v14_item4_bf16_post_cast_underflow_lora_noop_exclusion() -> None:
+    import hashlib
+    import math
+
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        build_flagship1_phase1a_manifest_v1_4,
+        collect_mandatory_stage1b_repo_ids_stdlib,
+    )
+
+    # Astra's exact BF16 all-one base fixture: ulp(1.0) = 2^-7 = 0.0078125 in BF16.
+    # A valid 1-pair LoRA with intended FP32 Frobenius norm 0.003 has per-entry delta
+    # 0.003 / 16 = 0.0001875 < 0.5 * ulp(1.0), rounding to exact 0.0 in BF16!
+    cfg = Qwen2Config(
+        vocab_size=32,
+        hidden_size=16,
+        intermediate_size=32,
+        num_hidden_layers=1,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+    )
+    bf16_subj = AutoModelForCausalLM.from_config(cfg).to(torch.bfloat16).eval()
+    with torch.no_grad():
+        for p in bf16_subj.parameters():
+            p.fill_(1.0)
+
+    probe_toks = torch.tensor([[1, 4, 7, 9], [2, 5, 8, 11]], dtype=torch.long)
+
+    def _behav_fn(m: torch.nn.Module) -> torch.Tensor:
+        with torch.no_grad():
+            return torch.softmax(m(probe_toks).logits[:, -1, :].to(torch.float64), dim=-1)
+
+    # ||B @ A||_F = sqrt(16 * 16 * (val^2)^2) = 16 * val^2 = 0.003 -> val = sqrt(0.003 / 16)
+    val = math.sqrt(0.003 / 16.0)
+    underflow_lora = {
+        "base_model.model.model.layers.0.self_attn.q_proj.lora_A.default.weight": (
+            torch.full((1, 16), val, dtype=torch.float32)
+        ),
+        "base_model.model.model.layers.0.self_attn.q_proj.lora_B.default.weight": (
+            torch.full((16, 1), val, dtype=torch.float32)
+        ),
+    }
+    audit_noop, restore_noop = apply_and_audit_peft_lora_on_subject(
+        bf16_subj,
+        underflow_lora,
+        {"lora_alpha": 1, "r": 1},
+        behavioral_eval_fn=_behav_fn,
+    )
+    assert audit_noop["applied_pair_count"] == 1
+    assert abs(audit_noop["intended_fp32_weight_delta_fro_norm"] - 0.003) < 1e-6
+    assert audit_noop["realized_post_cast_weight_delta_fro_norm"] == 0.0
+    assert audit_noop["realized_behavioral_max_prob_shift"] == 0.0
+    assert audit_noop["disposition"] == "REALIZED_POST_CAST_NOOP_EXCLUDED"
+    assert audit_noop["included_in_effect_coverage"] is False
+    restore_noop()
+
+    # Verify 199-node Atlas reconciliation excludes REALIZED_POST_CAST_NOOP_EXCLUDED from
+    # positive LoRA effect coverage while keeping all 199 nodes accounted for!
+    repo_root = Path(__file__).resolve().parents[3]
+    census_p = (
+        repo_root
+        / "milestones"
+        / "06_empirical_and_open_llms"
+        / "flagship1_phase1a_census.json"
+    )
+    c_bytes = census_p.read_bytes()
+    man_v1_4 = build_flagship1_phase1a_manifest_v1_4(
+        json.loads(c_bytes.decode("utf-8")), hashlib.sha256(c_bytes).hexdigest()
+    )
+    sched_ids = enumerate_scheduled_stage1_atlas_node_ids(man_v1_4)
+    mandatory_ids = sorted(collect_mandatory_stage1b_repo_ids_stdlib(man_v1_4))
+    lora_ids = [nid for nid in sched_ids if nid.startswith("lora:")]
+    noop_lora_id = lora_ids[0]
+
+    def _mk_sensed(nid: str, *, noop: bool = False) -> dict[str, object]:
+        rec: dict[str, object] = {"node_id": nid, "z": [0.1] * BEHAVIORAL_Z_DIM}
+        if nid.startswith("lora:"):
+            rec["lora_binding_audit"] = (
+                dict(audit_noop)
+                if noop
+                else {
+                    "applied_pair_count": 4,
+                    "disposition": "MEASURED_END_TO_END",
+                    "included_in_effect_coverage": True,
+                    "intended_fp32_weight_delta_fro_norm": 0.42,
+                    "realized_behavioral_max_prob_shift": 0.035,
+                    "realized_post_cast_weight_delta_fro_norm": 0.41,
+                    "total_weight_delta_fro_norm": 0.41,
+                }
+            )
+        return rec
+
+    # Smuggling a post-cast noop LoRA into measured sensed_records MUST fail closed!
+    with pytest.raises(RuntimeError, match="REALIZED_POST_CAST_NOOP_EXCLUDED"):
+        reconcile_scheduled_vs_sensed_atlas_nodes(
+            man_v1_4,
+            [_mk_sensed(nid, noop=(nid == noop_lora_id)) for nid in sched_ids],
+            mandatory_node_ids=mandatory_ids,
+        )
+
+    # Routing it to explicit_dispositions accounts for 199/199 and excludes it from effect coverage!
+    sensed_clean = [_mk_sensed(nid) for nid in sched_ids if nid != noop_lora_id]
+    rec_clean = reconcile_scheduled_vs_sensed_atlas_nodes(
+        man_v1_4,
+        sensed_clean,
+        [
+            {
+                "disposition": "REALIZED_POST_CAST_NOOP_EXCLUDED",
+                "error_reason": "BF16 post-cast underflow noop",
+                "node_id": noop_lora_id,
+            }
+        ],
+        mandatory_node_ids=mandatory_ids,
+    )
+    assert rec_clean["scheduled_total_count"] == 199
+    assert rec_clean["measured_end_to_end_count"] == 198
+    assert rec_clean["realized_post_cast_noop_excluded_count"] == 1
+    assert rec_clean["realized_post_cast_noop_excluded_ids"] == [noop_lora_id]
+    assert noop_lora_id not in rec_clean["effective_nonzero_lora_nodes"]
+    assert rec_clean["effective_nonzero_lora_count"] == len(lora_ids) - 1
+
+
+def test_v14_item5_lineage_grouped_fold_local_qr_pivot_invariance() -> None:
+    gen = torch.Generator(device="cpu").manual_seed(20261405)
+    # 16 models across 4 lineages (each lineage groups base + finetune + quant + LoRA)
+    lineage_groups = [
+        "lineage:qwen2.5-1.5b",
+        "lineage:qwen2.5-1.5b",
+        "lineage:qwen2.5-1.5b",
+        "lineage:qwen2.5-1.5b",
+        "lineage:qwen3-1.7b",
+        "lineage:qwen3-1.7b",
+        "lineage:qwen3-1.7b",
+        "lineage:qwen3-1.7b",
+        "lineage:llama-3.2-1b",
+        "lineage:llama-3.2-1b",
+        "lineage:llama-3.2-1b",
+        "lineage:llama-3.2-1b",
+        "lineage:smollm2-1.7b",
+        "lineage:smollm2-1.7b",
+        "lineage:smollm2-1.7b",
+        "lineage:smollm2-1.7b",
+    ]
+    r_clean = torch.randn((16, 48), generator=gen, dtype=torch.float64)
+    z_clean = (
+        r_clean[:, :10] * 0.4
+        + 0.05 * torch.randn((16, 10), generator=gen, dtype=torch.float64)
+    )
+
+    out_clean = analyze_continuous_spectrum_and_qr_probe_leverage(
+        r_clean,
+        z_matrix=z_clean,
+        lineage_group_ids=lineage_groups,
+        subset_budgets=(4, 8),
+        n_random_trials=3,
+        seed=20261405,
+    )
+    assert (
+        out_clean["transductive_full_atlas_spectrum_and_qr"]["mode"]
+        == "transductive_descriptive_only"
+    )
+    pred_clean = out_clean["predictive_lineage_holdout_real_model_subpacket_transfer"]
+    assert pred_clean["mode"] == "strictly_fold_local_out_of_lineage_predictive"
+    assert pred_clean["test_fold_pivot_or_centering_leakage_count"] == 0
+    assert pred_clean["num_lineage_folds"] == 4
+
+    # Arbitrarily corrupt ALL held-out rows of target lineage `lineage:qwen2.5-1.5b`
+    held_lineage = "lineage:qwen2.5-1.5b"
+    r_corrupt = r_clean.clone()
+    z_corrupt = z_clean.clone()
+    for idx, grp in enumerate(lineage_groups):
+        if grp == held_lineage:
+            r_corrupt[idx] = r_corrupt[idx] * -1000.0 + 9999.0
+            z_corrupt[idx] = z_corrupt[idx] * -500.0 - 7777.0
+
+    out_corrupt = analyze_continuous_spectrum_and_qr_probe_leverage(
+        r_corrupt,
+        z_matrix=z_corrupt,
+        lineage_group_ids=lineage_groups,
+        subset_budgets=(4, 8),
+        n_random_trials=3,
+        seed=20261405,
+    )
+    pred_corrupt = out_corrupt["predictive_lineage_holdout_real_model_subpacket_transfer"]
+
+    # Fold-local QR pivots, train_mean, train_std, and ridge W_fold MUST be 100% bit-for-bit identical!
+    for b_key in ("4", "8"):
+        f_clean = pred_clean["budgets"][b_key]["per_fold_models"][held_lineage]
+        f_corrupt = pred_corrupt["budgets"][b_key]["per_fold_models"][held_lineage]
+        assert f_clean["fold_qr_pivots"] == f_corrupt["fold_qr_pivots"]
+        assert f_clean["train_mean"] == f_corrupt["train_mean"]
+        assert f_clean["train_mean_full"] == f_corrupt["train_mean_full"]
+        assert f_clean["train_std"] == f_corrupt["train_std"]
+        assert f_clean["train_std_full"] == f_corrupt["train_std_full"]
+        assert f_clean["w_fold"] == f_corrupt["w_fold"]
+
+
+def test_v14_item6_microbatched_152k_vocab_streamed_logprob_and_tensor_byte_budget() -> None:
+    from torch.utils._python_dispatch import TorchDispatchMode
+
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        _teacher_forced_continuation_logprobs,
+    )
+
+    class _Vocab152kTinySubject(torch.nn.Module):
+        def __init__(self, vocab_size: int = 151_936, d_model: int = 8) -> None:
+            super().__init__()
+            self.emb = torch.nn.Embedding(vocab_size, d_model)
+            self.head = torch.nn.Linear(d_model, vocab_size, bias=False)
+            self.head.weight = self.emb.weight
+            self.seen_batch_sizes: list[int] = []
+
+        def forward(
+            self,
+            input_ids: torch.Tensor,
+            attention_mask: torch.Tensor | None = None,
+        ) -> torch.Tensor:
+            _ = attention_mask
+            self.seen_batch_sizes.append(int(input_ids.shape[0]))
+            return self.head(self.emb(input_ids))
+
+    class _ForbidLargeFP64AllocMode(TorchDispatchMode):
+        def __init__(self) -> None:
+            super().__init__()
+            self.large_fp64_allocations = 0
+
+        def __torch_dispatch__(self, func, types, args=(), kwargs=None):  # type: ignore[no-untyped-def]
+            _ = types
+            out = func(*args, **(kwargs or {}))
+            tensors = out if isinstance(out, (tuple, list)) else (out,)
+            for t in tensors:
+                if (
+                    isinstance(t, torch.Tensor)
+                    and t.dtype == torch.float64
+                    and t.numel() >= 151_936
+                ):
+                    self.large_fp64_allocations += 1
+            return out
+
+    torch.manual_seed(20261406)
+    subj_152k = _Vocab152kTinySubject(vocab_size=151_936, d_model=8).to(torch.bfloat16).eval()
+    probes_10 = build_disjoint_keyed_text_probe_suite()[:10]
+    prompts = [p.prompt for p in probes_10]
+    conts = [p.reference_continuation for p in probes_10]
+
+    with _ForbidLargeFP64AllocMode() as alloc_guard:
+        streamed_lp = _teacher_forced_continuation_logprobs(
+            subj_152k,
+            None,
+            prompts,
+            conts,
+            device=torch.device("cpu"),
+            micro_batch_size=8,
+        )
+    # 10 sequences MUST execute in microbatches of [8, 2], with ZERO >=152k-element FP64 tensors!
+    assert subj_152k.seen_batch_sizes == [8, 2]
+    assert alloc_guard.large_fp64_allocations == 0
+    assert streamed_lp.dtype == torch.float64 and tuple(streamed_lp.shape) == (10,)
+
+    # Even when caller passes batch_size=64 to encode_hf_subject_keyed_behavioral_packet,
+    # forward passes are clamped strictly to <= 8!
+    subj_152k.seen_batch_sizes.clear()
+    with _ForbidLargeFP64AllocMode() as pkt_alloc_guard:
+        pkt = encode_hf_subject_keyed_behavioral_packet(
+            subj_152k,
+            modality="causal_llm",
+            text_probes=probes_10,
+            batch_size=64,
+            micro_batch_size=8,
+        )
+    assert all(bs <= 8 for bs in subj_152k.seen_batch_sizes)
+    assert pkt_alloc_guard.large_fp64_allocations == 0
+    assert torch.isfinite(pkt["z_universal"]).all()
+
+    # Exact FP64 log_softmax parity check on small vocab
+    subj_ref = _Vocab152kTinySubject(vocab_size=256, d_model=12).to(torch.float32).eval()
+    lp_fast = _teacher_forced_continuation_logprobs(
+        subj_ref,
+        None,
+        prompts[:5],
+        conts[:5],
+        device=torch.device("cpu"),
+        micro_batch_size=2,
+    )
+    lp_single = _teacher_forced_continuation_logprobs(
+        subj_ref,
+        None,
+        prompts[:5],
+        conts[:5],
+        device=torch.device("cpu"),
+        micro_batch_size=8,
+    )
+    assert float((lp_fast - lp_single).abs().max().item()) < 1e-6
+
+    # Verify exact analytical 151,936-vocab tensor-byte & wall-clock audit
+    mem = audit_stage1b_memory_and_time_estimates()
+    acct = mem["microbatch_152k_vocab_tensor_byte_accounting"]
+    assert acct["vocab_size"] == 151_936
+    assert acct["seq_len"] == 80
+    assert acct["micro_batch_size"] == 8
+    assert abs(acct["bf16_weights_cuda_gib"] - 3.310085) < 1e-3
+    assert abs(acct["bf16_logits_gib"] - 0.181122) < 1e-4
+    assert abs(acct["fp32_fused_cross_entropy_slice_gib"] - 0.362244) < 1e-4
+    assert abs(acct["logits_plus_fp32_ce_total_gib"] - 0.543366) < 1e-4
+    assert acct["fp64_full_vocab_tensor_bytes"] == 0
+    assert acct["retained_previous_call_logprobs_bytes"] == 0
+    assert acct["two_1p78b_models_co_resident_on_cuda"] is False
+    assert acct["peak_cuda_vram_total_gib"] <= 5.2
+    assert acct["peak_host_ram_total_gib"] <= 8.2
+    assert mem["all_gpu_shards_within_2250s_estimate"] is True
+    assert mem["all_shards_within_3600s_timeout"] is True
+
+
+def test_v14_item7_published_modal_resource_rate_reservation_gate(
+    tmp_path: Path,
+) -> None:
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        FLAGSHIP1_L4_RESOURCE_RATE_USD_PER_HR,
+        FLAGSHIP1_STAGE1B_REQUIRED_RESERVATION_USD,
+        FLAGSHIP1_STUDY_ID,
+        bind_and_verify_authoritative_stage1b_reservation,
+        compute_stage1b_total_worst_case_reservation_usd,
+        verify_flagship1_driver_ast_and_phase1b_gate,
+    )
+    from model_zoo.muat_lib.harness.billing_guard import (
+        BillingCapExceededError,
+        ProjectBillingGuard,
+    )
+
+    assert FLAGSHIP1_L4_RESOURCE_RATE_USD_PER_HR == 1.185984
+    assert FLAGSHIP1_STAGE1B_REQUIRED_RESERVATION_USD == 7.35
+
+    res = compute_stage1b_total_worst_case_reservation_usd()
+    assert res["l4_gpu_workers_reservation_usd"] == 7.175203
+    assert res["isolated_cpu_judge_reservation_usd"] == 0.14
+    assert res["exact_published_resource_upper_bound_usd"] == 7.315203
+    assert res["required_authoritative_reservation_usd"] == 7.35
+    assert res["total_stage1b_reservation_usd"] == 7.35
+    assert (
+        res["required_authoritative_reservation_usd"]
+        >= res["exact_published_resource_upper_bound_usd"]
+    )
+
+    # Both $7.097500 and unrounded $7.315203 (< $7.350000 required) MUST fail closed!
+    for idx, under_val in enumerate((7.0975, 7.315203)):
+        f_under = tmp_path / f"under_{idx}.json"
+        f_under.write_text(
+            json.dumps(
+                {
+                    "entries": [
+                        {
+                            "app_id": "",
+                            "container_overhead_sec": 30.0,
+                            "entry_id": f"under_entry:{idx}",
+                            "metered_upper_usd": None,
+                            "n_workers": 6,
+                            "rate_usd_per_hr": 1.185984,
+                            "reserved_upper_bound_usd": under_val,
+                            "stage": "flagship1_stage1b",
+                            "status": "RESERVED",
+                            "study_id": FLAGSHIP1_STUDY_ID,
+                            "timeout_sec": 3600,
+                        }
+                    ],
+                    "global_project_cap_usd": 50.0,
+                    "provider_settled_apps": {},
+                    "schema_version": "muat_shared_billing_registry_v2",
+                    "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 12.0},
+                }
+            ),
+            encoding="utf-8",
+        )
+        with pytest.raises(BillingCapExceededError, match="Under-reserved"):
+            bind_and_verify_authoritative_stage1b_reservation(
+                ProjectBillingGuard(f_under),
+                entry_id=f"under_entry:{idx}",
+                app_id=f"ap-Under{idx}",
+            )
+
+    f_ok = tmp_path / "ok_735.json"
+    f_ok.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {
+                        "app_id": "",
+                        "container_overhead_sec": 30.0,
+                        "entry_id": "stage1b_v1_4_ok:001",
+                        "metered_upper_usd": None,
+                        "n_workers": 6,
+                        "rate_usd_per_hr": 1.185984,
+                        "reserved_upper_bound_usd": 7.35,
+                        "stage": "flagship1_stage1b_v1_4",
+                        "status": "RESERVED",
+                        "study_id": FLAGSHIP1_STUDY_ID,
+                        "timeout_sec": 3600,
+                    }
+                ],
+                "global_project_cap_usd": 50.0,
+                "provider_settled_apps": {},
+                "schema_version": "muat_shared_billing_registry_v2",
+                "study_subcaps_usd": {FLAGSHIP1_STUDY_ID: 12.0},
+            }
+        ),
+        encoding="utf-8",
+    )
+    bound = bind_and_verify_authoritative_stage1b_reservation(
+        ProjectBillingGuard(f_ok),
+        entry_id="stage1b_v1_4_ok:001",
+        app_id="ap-Valid735",
+    )
+    assert bound["reserved_upper_bound_usd"] == 7.35
+    assert bound["app_id"] == "ap-Valid735"
+
+    ast_meta = verify_flagship1_driver_ast_and_phase1b_gate()
+    assert ast_meta["phase1b_l4_resource_rate_usd_per_hr"] == 1.185984
+    assert ast_meta["phase1b_exact_published_resource_upper_bound_usd"] == 7.315203
+    assert ast_meta["phase1b_required_authoritative_reservation_usd"] == 7.35
+    assert ast_meta["gpu_worker_code_exec_calls_found"] == 0
+    assert ast_meta["isolated_cpu_judge_ast_verified"] is True
+    assert ast_meta["hf_hub_upload_calls_found"] == 0

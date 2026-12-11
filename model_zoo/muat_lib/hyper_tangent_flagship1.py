@@ -191,17 +191,17 @@ AA_MIRROR_SUBBENCHMARKS_BY_PILLAR: dict[str, tuple[str, ...]] = {
         "MBPP-TestList-64",
     ),
     "science_math": (
-        "theoremqa",
-        "math500",
-        "gsm8k",
+        "TheoremQA-64",
+        "MATH-500-64",
+        "GSM8K-64",
     ),
     "general_knowledge": (
-        "mmlu_pro",
-        "arc_challenge",
+        "MMLU-Pro-64",
+        "ARC-Challenge-64",
     ),
     "knowledge_work_if": (
-        "ifeval",
-        "bbh",
+        "IFEval-64",
+        "BBH-64",
     ),
 }
 AA_MIRROR_SUBBENCHMARK_TO_PILLAR: dict[str, str] = {
@@ -890,6 +890,7 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
         raise ValueError("Duplicate node_ids in scheduled Stage-1 manifest")
 
     sensed_by_id: dict[str, Mapping[str, Any]] = {}
+    effective_nonzero_lora_nodes: list[str] = []
     for rec in sensed_records:
         nid = str(rec["node_id"])
         if nid in sensed_by_id:
@@ -900,15 +901,37 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
             l_aud = rec.get("lora_binding_audit")
             if not isinstance(l_aud, Mapping):
                 raise RuntimeError(f"Measured LoRA node {nid!r} missing lora_binding_audit")
-            if int(l_aud.get("applied_pair_count", 0)) <= 0 or float(
-                l_aud.get("total_weight_delta_fro_norm", 0.0)
-            ) <= 0.0:
+            if (
+                str(l_aud.get("disposition", "MEASURED_END_TO_END"))
+                == "REALIZED_POST_CAST_NOOP_EXCLUDED"
+                or l_aud.get("included_in_effect_coverage") is False
+            ):
                 raise RuntimeError(
-                    f"Measured LoRA node {nid!r} has zero applied pairs or zero delta norm!"
+                    f"LoRA node {nid!r} is REALIZED_POST_CAST_NOOP_EXCLUDED and must not be "
+                    f"counted in measured sensed_records!"
                 )
+            realized_fro = float(
+                l_aud.get(
+                    "realized_post_cast_weight_delta_fro_norm",
+                    l_aud.get("total_weight_delta_fro_norm", 0.0),
+                )
+            )
+            if int(l_aud.get("applied_pair_count", 0)) <= 0 or realized_fro <= 1e-12:
+                raise RuntimeError(
+                    f"Measured LoRA node {nid!r} has zero applied pairs or zero realized delta norm!"
+                )
+            if (
+                "realized_behavioral_max_prob_shift" in l_aud
+                and float(l_aud["realized_behavioral_max_prob_shift"]) <= 1e-12
+            ):
+                raise RuntimeError(
+                    f"Measured LoRA node {nid!r} has zero realized behavioral shift!"
+                )
+            effective_nonzero_lora_nodes.append(nid)
         sensed_by_id[nid] = rec
 
     disp_by_id: dict[str, dict[str, Any]] = {}
+    post_cast_noop_lora_ids: list[str] = []
     for d in explicit_dispositions:
         nid = str(d["node_id"])
         if nid in disp_by_id:
@@ -919,6 +942,8 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
             raise RuntimeError(
                 f"Invalid explicit unloaded disposition for {nid!r}: code={code!r}, err={err!r}"
             )
+        if code == "REALIZED_POST_CAST_NOOP_EXCLUDED":
+            post_cast_noop_lora_ids.append(nid)
         disp_by_id[nid] = {
             "disposition": code,
             "error_reason": err,
@@ -971,10 +996,14 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
 
     return {
         "coverage_fraction": round(coverage, 6),
+        "effective_nonzero_lora_count": len(effective_nonzero_lora_nodes),
+        "effective_nonzero_lora_nodes": sorted(effective_nonzero_lora_nodes),
         "explicit_unloaded_count": len(disp_by_id),
         "mandatory_checked_count": len(set(mandatory_node_ids)),
         "measured_end_to_end_count": len(sensed_by_id),
         "min_coverage_fraction_required": float(min_coverage_fraction),
+        "realized_post_cast_noop_excluded_count": len(post_cast_noop_lora_ids),
+        "realized_post_cast_noop_excluded_ids": sorted(post_cast_noop_lora_ids),
         "reconciliation_ledger": ledger,
         "scheduled_total_count": len(scheduled_list),
         "unaccounted_scheduled_ids": [],
@@ -1065,7 +1094,8 @@ def apply_and_audit_peft_lora_on_subject(
     saved_orig: dict[str, torch.Tensor] = {}
     shape_mismatch_keys: list[str] = []
     applied_modules: list[str] = []
-    total_fro_sq = 0.0
+    intended_fp32_fro_sq = 0.0
+    realized_post_cast_fro_sq = 0.0
 
     def _restore() -> None:
         with torch.no_grad():
@@ -1108,34 +1138,49 @@ def apply_and_audit_peft_lora_on_subject(
                 shape_mismatch_keys.extend([ak, bk])
                 continue
 
-            dw_2d = scale * (
-                lb_2d.to(device=w_t.device, dtype=torch.float64)
-                @ la_2d.to(device=w_t.device, dtype=torch.float64)
+            w0_before = w_t.detach().clone()
+            if mod_path not in saved_orig:
+                saved_orig[mod_path] = w0_before
+
+            intended_fp32_delta_2d = float(scale) * (
+                lb_2d.to(device=w_t.device, dtype=torch.float32)
+                @ la_2d.to(device=w_t.device, dtype=torch.float32)
             )
-            fro_sq = float((dw_2d * dw_2d).sum().item())
-            if not math.isfinite(fro_sq):
+            intended_sq = float(
+                (intended_fp32_delta_2d.to(torch.float64) ** 2).sum().item()
+            )
+            if not math.isfinite(intended_sq):
                 raise RuntimeError(f"Non-finite LoRA delta norm on {mod_path}")
 
-            if mod_path not in saved_orig:
-                saved_orig[mod_path] = w_t.detach().clone()
-            dw_shaped = restore_weight_from_2d_isometric(
-                dw_2d.to(dtype=w_t.dtype),
+            intended_shaped_fp32 = restore_weight_from_2d_isometric(
+                intended_fp32_delta_2d,
                 orig_w_shape,
             )
+            merged_cast = (w0_before.to(torch.float32) + intended_shaped_fp32).to(
+                dtype=w_t.dtype
+            )
             with torch.no_grad():
-                w_t.add_(dw_shaped)
+                w_t.copy_(merged_cast)
+
+            realized_diff_fp64 = w_t.detach().to(torch.float64) - w0_before.to(
+                torch.float64
+            )
+            realized_sq = float((realized_diff_fp64 * realized_diff_fp64).sum().item())
             applied_modules.append(mod_path)
-            total_fro_sq += fro_sq
+            intended_fp32_fro_sq += intended_sq
+            realized_post_cast_fro_sq += realized_sq
 
         if shape_mismatch_keys:
             raise RuntimeError(
                 f"REJECTED_SHAPE_MISMATCH_LORA: incompatible shapes on {shape_mismatch_keys}"
             )
-        total_fro = math.sqrt(max(total_fro_sq, 0.0))
-        if len(applied_modules) == 0 or total_fro <= 0.0:
+        intended_fp32_fro = math.sqrt(max(intended_fp32_fro_sq, 0.0))
+        realized_post_cast_fro = math.sqrt(max(realized_post_cast_fro_sq, 0.0))
+        if len(applied_modules) == 0 or intended_fp32_fro <= 0.0:
             raise RuntimeError(
                 f"REJECTED_ZERO_APPLIED_PAIRS: applied_pair_count={len(applied_modules)}, "
-                f"total_weight_delta_fro_norm={total_fro:.8f}, unmatched={unmatched_keys}"
+                f"intended_fp32_weight_delta_fro_norm={intended_fp32_fro:.8f}, "
+                f"unmatched={unmatched_keys}"
             )
 
         max_prob_shift = 0.0
@@ -1145,16 +1190,30 @@ def apply_and_audit_peft_lora_on_subject(
                 (adapted_vec - base_behavioral_vec.to(torch.float64).cpu()).abs().max().item()
             )
 
+        is_post_cast_noop = (realized_post_cast_fro <= 1e-12) or (
+            behavioral_eval_fn is not None and max_prob_shift <= 1e-12
+        )
+        disposition = (
+            "REALIZED_POST_CAST_NOOP_EXCLUDED"
+            if is_post_cast_noop
+            else "MEASURED_END_TO_END"
+        )
         audit = {
             "applied_modules": applied_modules,
             "applied_pair_count": len(applied_modules),
             "behavioral_max_prob_shift_vs_base": round(max_prob_shift, 8),
-            "disposition": "MEASURED_END_TO_END",
+            "disposition": disposition,
+            "included_in_effect_coverage": not is_post_cast_noop,
+            "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
             "lora_alpha": alpha_val,
             "r": r_cfg,
+            "realized_behavioral_max_prob_shift": round(max_prob_shift, 8),
+            "realized_post_cast_weight_delta_fro_norm": round(
+                realized_post_cast_fro, 8
+            ),
             "scale": round(scale, 6),
             "shape_mismatch_keys": [],
-            "total_weight_delta_fro_norm": round(total_fro, 8),
+            "total_weight_delta_fro_norm": round(realized_post_cast_fro, 8),
             "unmatched_adapter_keys": unmatched_keys,
         }
         return audit, _restore
@@ -1286,6 +1345,153 @@ def build_synthetic_orthonormal_tangent_frame(
     )
 
 
+HF_TASK_WRAPPER_PREFIXES: tuple[str, ...] = (
+    "base_model.model.",
+    "base_model.",
+    "base_subject.",
+    "backbone.",
+    "bert.",
+    "vit.",
+    "roberta.",
+    "distilbert.",
+    "electra.",
+    "albert.",
+    "model.",
+    "transformer.",
+    "convnextv2.",
+    "convnext.",
+    "mobilevit.",
+    "deit.",
+    "swin.",
+)
+
+_FROZEN_HEAD_WRAPPER_PREFIXES: tuple[str, ...] = (
+    "frozen_pooler",
+    "frozen_classifier",
+)
+
+
+def canonicalize_hf_trunk_module_path(module_path: str) -> str:
+    """Strip known Hugging Face task-wrapper prefixes to obtain canonical trunk path."""
+    path = str(module_path).strip().strip(".")
+    if path.endswith(".weight"):
+        path = path[: -len(".weight")]
+    elif path.endswith(".bias"):
+        path = path[: -len(".bias")]
+    changed = True
+    while changed and path:
+        changed = False
+        for pref in HF_TASK_WRAPPER_PREFIXES:
+            if path.startswith(pref) and len(path) > len(pref):
+                path = path[len(pref) :]
+                changed = True
+                break
+    return path
+
+
+def resolve_matching_state_dict_weight_key(
+    state_dict: Mapping[str, torch.Tensor],
+    module_name: str,
+    expected_shape: tuple[int, int] | None = None,
+) -> str:
+    """Uniquely resolve a trunk module's `.weight` key across bare vs task-wrapped HF state dicts.
+
+    Verifies exact 2D isometric shape `(d_out, d_in)` when `expected_shape` is supplied,
+    and fails closed (`KeyError` if missing, `ValueError` if ambiguous or shape-mismatched).
+    """
+    clean_mod = str(module_name).strip().removesuffix(".weight")
+    canon_target = canonicalize_hf_trunk_module_path(clean_mod)
+    if not canon_target:
+        raise KeyError(f"Empty module_name {module_name!r}")
+
+    matches: list[str] = []
+    for raw_k in state_dict:
+        k_str = str(raw_k)
+        if not k_str.endswith(".weight"):
+            continue
+        mod_k = k_str[: -len(".weight")]
+        if mod_k.startswith(_FROZEN_HEAD_WRAPPER_PREFIXES):
+            continue
+        if mod_k == clean_mod or canonicalize_hf_trunk_module_path(mod_k) == canon_target:
+            matches.append(k_str)
+
+    if not matches:
+        raise KeyError(
+            f"Missing trunk weight key for module {module_name!r} "
+            f"(canonical={canon_target!r}) in state_dict"
+        )
+    if len(matches) > 1:
+        raise ValueError(
+            f"Ambiguous trunk weight keys for module {module_name!r} "
+            f"(canonical={canon_target!r}): {sorted(matches)}"
+        )
+
+    matched_key = matches[0]
+    w_2d, _, _ = reshape_weight_to_2d_isometric(state_dict[matched_key].detach())
+    actual_2d = (int(w_2d.shape[0]), int(w_2d.shape[1]))
+    if expected_shape is not None:
+        exp_2d = (int(expected_shape[0]), int(expected_shape[1]))
+        if actual_2d != exp_2d:
+            raise ValueError(
+                f"Shape mismatch on resolved key {matched_key!r} for module {module_name!r}: "
+                f"actual {actual_2d} != expected {exp_2d}"
+            )
+    return matched_key
+
+
+def resolve_matching_subject_submodule(
+    model: nn.Module,
+    module_name: str,
+    expected_shape: tuple[int, int] | None = None,
+) -> tuple[str, nn.Module]:
+    """Uniquely resolve an adapted trunk submodule across bare, task-wrapped, & pinned-head subjects."""
+    clean_mod = str(module_name).strip().removesuffix(".weight")
+    canon_target = canonicalize_hf_trunk_module_path(clean_mod)
+    if not canon_target:
+        raise KeyError(f"Empty module_name {module_name!r}")
+
+    matches: list[tuple[str, nn.Module]] = []
+    for name, sub in model.named_modules():
+        if not name or name.startswith(_FROZEN_HEAD_WRAPPER_PREFIXES):
+            continue
+        has_w = hasattr(sub, "weight") and isinstance(sub.weight, torch.Tensor)
+        is_q_wrap = isinstance(
+            sub, (UnmergedQuantizedAdapterLinear, UnmergedQuantizedAdapterConv2d)
+        )
+        if not (has_w or is_q_wrap):
+            continue
+        if name == clean_mod or canonicalize_hf_trunk_module_path(name) == canon_target:
+            matches.append((name, sub))
+
+    if not matches:
+        raise KeyError(
+            f"Adapted module {module_name!r} (canonical={canon_target!r}) not found in "
+            f"{type(model).__name__}"
+        )
+    if len(matches) > 1:
+        raise ValueError(
+            f"Ambiguous adapted submodules for {module_name!r} (canonical={canon_target!r}) in "
+            f"{type(model).__name__}: {[m[0] for m in matches]}"
+        )
+
+    matched_name, matched_sub = matches[0]
+    if expected_shape is not None:
+        exp_2d = (int(expected_shape[0]), int(expected_shape[1]))
+        if isinstance(matched_sub, UnmergedQuantizedAdapterLinear):
+            actual_2d = (int(matched_sub.out_features), int(matched_sub.in_features))
+        elif isinstance(matched_sub, UnmergedQuantizedAdapterConv2d):
+            actual_2d = (int(matched_sub.out_channels), int(matched_sub.in_channels))
+        else:
+            w_2d, _, _ = reshape_weight_to_2d_isometric(matched_sub.weight.detach())
+            actual_2d = (int(w_2d.shape[0]), int(w_2d.shape[1]))
+        if actual_2d != exp_2d:
+            raise ValueError(
+                f"Submodule shape mismatch on {matched_name!r} for {module_name!r}: "
+                f"actual {actual_2d} != expected {exp_2d}"
+            )
+    return matched_name, matched_sub
+
+
 def classify_module_matrix_role(module_name: str) -> str | None:
     """Map heterogeneous Vision Conv/ViT, BERT, and LLM module paths to shared roles."""
     low = module_name.lower()
@@ -1294,6 +1500,7 @@ def classify_module_matrix_role(module_name: str) -> str | None:
         skip in low
         for skip in (
             "classifier",
+            "pooler",
             "lm_head",
             "head",
             "embed",
@@ -1401,10 +1608,11 @@ def build_subject_base_tangent_frames(
     input_cov_sqrt_by_module: Mapping[str, torch.Tensor] | None = None,
 ) -> dict[str, BaseOriginTangentFrame]:
     """Extract frozen base-origin orthonormal frames across all adapted modules of W_0."""
-    mod_map = dict(base_model.named_modules())
     frames: dict[str, BaseOriginTangentFrame] = {}
     for desc in descriptors:
-        sub = mod_map[desc.module_name]
+        _, sub = resolve_matching_subject_submodule(
+            base_model, desc.module_name, expected_shape=(desc.d_out, desc.d_in)
+        )
         cov_sqrt = (
             input_cov_sqrt_by_module.get(desc.module_name)
             if input_cov_sqrt_by_module is not None
@@ -1543,10 +1751,11 @@ def build_trained_backbone_skill_tangent_frames(
     r_each: int = 12,
 ) -> dict[str, BaseOriginTangentFrame]:
     """Build Regime A multi-skill tangent dictionary frames across all adapted modules."""
-    mod_map = dict(base_model.named_modules())
     frames: dict[str, BaseOriginTangentFrame] = {}
     for desc in descriptors:
-        sub = mod_map[desc.module_name]
+        _, sub = resolve_matching_subject_submodule(
+            base_model, desc.module_name, expected_shape=(desc.d_out, desc.d_in)
+        )
         per_mod_targets = [
             spec_map[desc.module_name]
             for spec_map in training_specialist_targets_list
@@ -1791,7 +2000,12 @@ def extract_full_weight_specialist_balanced_targets(
     *,
     rank: int = 8,
 ) -> dict[str, dict[str, torch.Tensor]]:
-    """Extract canonical M2 balanced-SVD targets from full-weight specialist shifts W_full - W_0."""
+    """Extract canonical M2 balanced-SVD targets from full-weight specialist shifts W_full - W_0.
+
+    Resolves canonical Hugging Face trunk weight keys across bare (`BertModel`, `ViTModel`)
+    vs task-wrapped (`BertForSequenceClassification`, `ViTForImageClassification`) layouts
+    with exact 2D `(d_out, d_in)` verification, keeping output keys bound to `desc.module_name`.
+    """
     spec_sd = (
         dict(specialist_model_or_state.state_dict())
         if isinstance(specialist_model_or_state, nn.Module)
@@ -1804,22 +2018,29 @@ def extract_full_weight_specialist_balanced_targets(
     )
     out: dict[str, dict[str, torch.Tensor]] = {}
     for desc in descriptors:
-        w_key = f"{desc.module_name}.weight"
-        if w_key not in spec_sd or w_key not in base_sd:
-            raise KeyError(f"Missing weight key '{w_key}' in specialist/base state dict")
-        w_spec_2d, orig_shape, _ = reshape_weight_to_2d_isometric(spec_sd[w_key].detach())
-        w_base_2d, base_shape, _ = reshape_weight_to_2d_isometric(base_sd[w_key].detach())
+        exp_2d = (int(desc.d_out), int(desc.d_in))
+        spec_key = resolve_matching_state_dict_weight_key(
+            spec_sd, desc.module_name, expected_shape=exp_2d
+        )
+        base_key = resolve_matching_state_dict_weight_key(
+            base_sd, desc.module_name, expected_shape=exp_2d
+        )
+        w_spec_2d, orig_shape, _ = reshape_weight_to_2d_isometric(spec_sd[spec_key].detach())
+        w_base_2d, base_shape, _ = reshape_weight_to_2d_isometric(base_sd[base_key].detach())
         if orig_shape != base_shape:
             raise ValueError(
-                f"Shape mismatch on '{w_key}': specialist {orig_shape} vs base {base_shape}"
+                f"Shape mismatch on '{desc.module_name}': specialist ({spec_key}) {orig_shape} "
+                f"vs base ({base_key}) {base_shape}"
             )
         delta_2d = w_spec_2d.to(torch.float64) - w_base_2d.to(torch.float64)
         b_bal, a_bal, s_vals = canonical_balanced_lora_factors(delta_2d, rank=rank)
         out[desc.module_name] = {
             "b_bal": b_bal.to(w_base_2d.dtype),
             "a_bal": a_bal.to(w_base_2d.dtype),
+            "base_weight_key": base_key,  # type: ignore[dict-item]
             "singular_values": s_vals.to(w_base_2d.dtype),
             "delta_2d": delta_2d.to(w_base_2d.dtype),
+            "specialist_weight_key": spec_key,  # type: ignore[dict-item]
         }
     return out
 
@@ -2159,20 +2380,15 @@ def forward_subject_with_decoded_factors(
 ) -> Any:
     """Differentiable forward pass through `W_0 + B_bal(z) @ A_bal(z)` via forward hooks."""
     desc_by_name = {d.module_name: d for d in descriptors}
-    mod_map = dict(base_model.named_modules())
     call_kwargs = _build_masked_forward_kwargs(base_model, forward_kwargs)
     handles = []
     try:
         for name, factor_tuple in decoded_factors.items():
             b_bal, a_bal = factor_tuple[0], factor_tuple[1]
             desc = desc_by_name[name]
-            sub = mod_map.get(name)
-            if sub is None and f"base_subject.{name}" in mod_map:
-                sub = mod_map[f"base_subject.{name}"]
-            if sub is None:
-                raise KeyError(
-                    f"Adapted module {name!r} not found in {type(base_model).__name__}"
-                )
+            _, sub = resolve_matching_subject_submodule(
+                base_model, name, expected_shape=(desc.d_out, desc.d_in)
+            )
 
             if desc.is_conv1x1:
 
@@ -2221,14 +2437,16 @@ def materialize_merged_full_weight_subject(
 ) -> nn.Module:
     """Assemble standalone merged full-weight model `W_decoded,l = W_0,l + B_bal,l @ A_bal,l`."""
     merged = copy.deepcopy(base_model)
-    mod_map = dict(merged.named_modules())
-    valid_names = {d.module_name for d in descriptors}
+    desc_by_name = {d.module_name: d for d in descriptors}
     with torch.no_grad():
         for name, factor_tuple in decoded_factors.items():
-            if name not in valid_names:
+            if name not in desc_by_name:
                 raise KeyError(f"Unknown adapted module '{name}'")
+            desc = desc_by_name[name]
             b_bal, a_bal = factor_tuple[0], factor_tuple[1]
-            sub = mod_map[name]
+            _, sub = resolve_matching_subject_submodule(
+                merged, name, expected_shape=(desc.d_out, desc.d_in)
+            )
             delta_2d = b_bal.to(torch.float64) @ a_bal.to(torch.float64)
             delta_shaped = restore_weight_from_2d_isometric(
                 delta_2d.to(sub.weight.dtype),
@@ -2675,11 +2893,13 @@ def iter_subject_precision_variants_streaming(
             a_16 = factor_tuple[1].detach().to(torch.float16).contiguous()
             factored_adapter_bytes += int(b_16.numel() + a_16.numel()) * 2
             desc = desc_by_name[name]
-            parts = name.split(".")
+            actual_path, leaf_mod = resolve_matching_subject_submodule(
+                q_int8_qlora, name, expected_shape=(desc.d_out, desc.d_in)
+            )
+            parts = actual_path.split(".")
             parent: nn.Module = q_int8_qlora
             for part in parts[:-1]:
                 parent = getattr(parent, part)
-            leaf_mod = getattr(parent, parts[-1])
             if desc.is_conv1x1 and isinstance(leaf_mod, nn.Conv2d):
                 setattr(
                     parent,
@@ -2720,6 +2940,14 @@ def iter_subject_precision_variants_streaming(
             fixed_merged = fixed_merged.to(dtype=merged_dtype)
         if hasattr(fixed_merged, "tie_weights"):
             fixed_merged.tie_weights()
+        desc_by_name_v3 = {d.module_name: d for d in descriptors}
+        factors_by_actual: dict[str, tuple[torch.Tensor, torch.Tensor, Any]] = {}
+        for f_name, f_tup in decoded_factors.items():
+            d_v3 = desc_by_name_v3[f_name]
+            act_n, _ = resolve_matching_subject_submodule(
+                fixed_merged, f_name, expected_shape=(d_v3.d_out, d_v3.d_in)
+            )
+            factors_by_actual[act_n] = f_tup
         base_mods = dict(base_model.named_modules())
         fixed_mods = dict(fixed_merged.named_modules())
         quantized_ptrs: set[int] = set()
@@ -2730,7 +2958,7 @@ def iter_subject_precision_variants_streaming(
                 if sub.weight.ndim < 2:
                     continue
                 w_ptr = int(sub.weight.untyped_storage().data_ptr())
-                if w_ptr in quantized_ptrs and name not in decoded_factors:
+                if w_ptr in quantized_ptrs and name not in factors_by_actual:
                     continue
                 quantized_ptrs.add(w_ptr)
                 w0_src = base_mods[name].weight.detach()
@@ -2738,9 +2966,9 @@ def iter_subject_precision_variants_streaming(
                     w0_src,
                     "INT8_per_channel_sym",
                 )
-                if name in decoded_factors:
-                    b_16 = decoded_factors[name][0].detach().to(torch.float16)
-                    a_16 = decoded_factors[name][1].detach().to(torch.float16)
+                if name in factors_by_actual:
+                    b_16 = factors_by_actual[name][0].detach().to(torch.float16)
+                    a_16 = factors_by_actual[name][1].detach().to(torch.float16)
                     d_2d = b_16.to(torch.float32) @ a_16.to(torch.float32)
                     d_shaped = restore_weight_from_2d_isometric(
                         d_2d, tuple(int(s) for s in sub.weight.shape)
@@ -2844,20 +3072,46 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
     factored_r16_196_layers_gib = round(
         (28.0 * (4 * (1536 + 1536) + 3 * (8960 + 1536)) * 16.0 * 2.0) / gib, 6
     )
-    kv_and_act_budget_gib = 1.25  # batch_size=16, seq_len<=1216, BF16 KV cache + activations
+
+    # Item 6: Exact analytical tensor-byte accounting for V = 151,936, seq_len = 80, micro_batch_size = 8
+    pinned_vocab_size = 151_936
+    pinned_seq_len = 80
+    pinned_micro_batch_size = 8
+    bf16_logits_bytes = pinned_micro_batch_size * pinned_seq_len * pinned_vocab_size * 2
+    fp32_fused_ce_slice_bytes = (
+        pinned_micro_batch_size * pinned_seq_len * pinned_vocab_size * 4
+    )
+    bf16_logits_gib = bf16_logits_bytes / gib
+    fp32_fused_ce_slice_gib = fp32_fused_ce_slice_bytes / gib
+    logits_plus_ce_total_gib = bf16_logits_gib + fp32_fused_ce_slice_gib
+    kv_and_act_workspace_gib = 0.95  # microbatch=8 activations / Wave-3 batch=8 KV cache + cuBLAS workspace
+    host_runtime_overhead_gib = 1.25  # Python + HF tokenizer + CPU stream buffers
 
     def _scale_estimate(n_params: int) -> dict[str, float]:
         base_bf16_gib = (float(n_params) * 2.0) / gib
-        # Base stays on CPU in BF16 while ONE active variant runs on GPU in BF16!
-        peak_host_model_gib = base_bf16_gib * min(peak_copy_ratio, 2.02) + factored_r16_196_layers_gib
-        peak_gpu_model_gib = base_bf16_gib * min(single_var_ratio, 1.02) + factored_r16_196_layers_gib
-        peak_gpu_total_vram_gib = peak_gpu_model_gib + kv_and_act_budget_gib
+        # Base stays on CPU in BF16 while AT MOST ONE active variant runs on GPU in BF16!
+        peak_host_model_gib = (
+            base_bf16_gib * min(peak_copy_ratio, 2.02) + factored_r16_196_layers_gib
+        )
+        peak_host_ram_total_gib = peak_host_model_gib + host_runtime_overhead_gib
+        peak_gpu_model_gib = (
+            base_bf16_gib * min(single_var_ratio, 1.02) + factored_r16_196_layers_gib
+        )
+        peak_gpu_total_vram_gib = (
+            peak_gpu_model_gib + logits_plus_ce_total_gib + kv_and_act_workspace_gib
+        )
         return {
             "base_bf16_gib": round(base_bf16_gib, 4),
             "factored_r16_adapters_gib": round(factored_r16_196_layers_gib, 4),
+            "fp64_full_vocab_tensor_gib": 0.0,
+            "microbatch_bf16_logits_gib": round(bf16_logits_gib, 6),
+            "microbatch_fp32_fused_ce_gib": round(fp32_fused_ce_slice_gib, 6),
+            "microbatch_logits_plus_ce_gib": round(logits_plus_ce_total_gib, 6),
             "peak_co_resident_host_model_gib": round(peak_host_model_gib, 4),
             "peak_gpu_active_model_gib": round(peak_gpu_model_gib, 4),
             "peak_gpu_vram_with_kv_cache_gib": round(peak_gpu_total_vram_gib, 4),
+            "peak_host_ram_with_runtime_overhead_gib": round(peak_host_ram_total_gib, 4),
+            "retained_previous_call_logprobs_gib": 0.0,
         }
 
     est_qwen15b = _scale_estimate(1_543_714_304)
@@ -2867,9 +3121,13 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         raise RuntimeError(
             f"Peak host model storage {est_r1_178b['peak_co_resident_host_model_gib']} GiB > 8.0 GiB!"
         )
-    if est_r1_178b["peak_gpu_vram_with_kv_cache_gib"] > 6.5:
+    if est_r1_178b["peak_host_ram_with_runtime_overhead_gib"] > 8.2:
         raise RuntimeError(
-            f"Peak L4 GPU VRAM {est_r1_178b['peak_gpu_vram_with_kv_cache_gib']} GiB > 6.5 GiB!"
+            f"Peak total host RAM {est_r1_178b['peak_host_ram_with_runtime_overhead_gib']} GiB > 8.2 GiB!"
+        )
+    if est_r1_178b["peak_gpu_vram_with_kv_cache_gib"] > 5.2:
+        raise RuntimeError(
+            f"Peak L4 GPU VRAM {est_r1_178b['peak_gpu_vram_with_kv_cache_gib']} GiB > 5.2 GiB!"
         )
 
     per_shard_wall_clock_estimates_sec = {
@@ -2887,47 +3145,53 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         },
         "shard_0_wave1_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1150,
-            "headroom_sec": 2450,
-            "workload": "199-node Stage-1 256-probe P_enc forward sensing + 16-D ProbeX & 16-D DSProbe + scheduled-vs-sensed reconciliation",
+            "estimated_wall_clock_sec": 1360,
+            "headroom_sec": 2240,
+            "workload": "199-node Stage-1 256-probe P_enc microbatched (b=8) sensing + single-CUDA-resident quant trajectories + post-cast LoRA audit",
         },
         "shard_1_wave1_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 920,
-            "headroom_sec": 2680,
-            "workload": "fit_only splits + Vision/BERT/0.5B M2 targets & INT8 D_kl teacher caches + Qwen3-0.6B Jacobian frames (0 D_eval access!)",
+            "estimated_wall_clock_sec": 980,
+            "headroom_sec": 2620,
+            "workload": "fit_only splits + Vision/BERT/0.5B canonical M2 targets & microbatched D_kl teacher caches + Qwen3-0.6B Jacobian frames (0 D_eval access!)",
         },
         "shard_2_wave1_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1080,
-            "headroom_sec": 2520,
-            "workload": "1.5B Quartet M2 targets & INT8 D_kl teacher caches + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!)",
+            "estimated_wall_clock_sec": 1160,
+            "headroom_sec": 2440,
+            "workload": "1.5B Quartet M2 targets & microbatched D_kl teacher caches + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!)",
         },
         "shard_3_wave2_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 980,
-            "headroom_sec": 2620,
-            "workload": "120-step Joint Hyper-TANGENT + width/objective-matched Ablation 3 + Ablations 1-2 + D_kl_val z* + Vision readout freeze + BF16 safetensors + pre_eval_freeze_manifest.json",
+            "estimated_wall_clock_sec": 1060,
+            "headroom_sec": 2540,
+            "workload": "120-step Joint Hyper-TANGENT + matched Ablations 1-3 + D_kl_val z* + ALL Vision anchor & decoded readout freezes + pre_eval_freeze_manifest.json",
         },
         "shard_4_wave3_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1740,
-            "headroom_sec": 1860,
-            "workload": "Post-freeze eval_only splits + 7 Vision anchors + 9 Sub-1B LLM anchors + streamed 0.5B/0.6B decoded & baseline arms (0 Python exec on GPU!)",
+            "estimated_wall_clock_sec": 1860,
+            "headroom_sec": 1740,
+            "workload": "Post-freeze eval_only splits (live overlap re-audit) + 7 frozen-head Vision anchors + 9 Sub-1B LLM anchors + streamed 0.5B/0.6B arms (0 readout fitting, 0 Python exec!)",
         },
         "shard_5_wave3_l4": {
             "decorated_timeout_sec": 3600,
-            "estimated_wall_clock_sec": 1950,
-            "headroom_sec": 1650,
-            "workload": "Post-freeze 14 1B-1.78B LLM anchors + streamed 1.5B/1.7B/1B decoded & baseline arms batched BF16 generation (0 Python exec on GPU!)",
+            "estimated_wall_clock_sec": 2180,
+            "headroom_sec": 1420,
+            "workload": "Post-freeze 14 1B-1.78B LLM anchors + streamed 1.5B/1.7B/1B decoded & baseline arms batched BF16 generation (<= 2250s < 3600s, 0 Python exec!)",
         },
     }
 
     all_shards_ok = all(
+        int(v["estimated_wall_clock_sec"]) <= 2250
+        and int(v["estimated_wall_clock_sec"]) < int(v["decorated_timeout_sec"])
+        for k, v in per_shard_wall_clock_estimates_sec.items()
+        if k.startswith("shard_")
+    ) and all(
         int(v["estimated_wall_clock_sec"]) < int(v["decorated_timeout_sec"])
         for v in per_shard_wall_clock_estimates_sec.values()
     )
     return {
+        "all_gpu_shards_within_2250s_estimate": all_shards_ok,
         "all_shards_within_3600s_timeout": all_shards_ok,
         "dense_delta16_matrices_materialized": dense_delta_count,
         "gpu_worker_host_memory_mib": 32768,
@@ -2935,6 +3199,29 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         "int8_execution_mode": INT8_EXECUTION_MODE,
         "l4_vram_capacity_gib": 24.0,
         "max_stage1_1p78b_r1_distill_estimate": est_r1_178b,
+        "microbatch_152k_vocab_tensor_byte_accounting": {
+            "bf16_logits_bytes": bf16_logits_bytes,
+            "bf16_logits_gib": round(bf16_logits_gib, 6),
+            "bf16_weights_cuda_bytes": 1_777_088_000 * 2,
+            "bf16_weights_cuda_gib": round((1_777_088_000 * 2) / gib, 6),
+            "fp32_fused_cross_entropy_slice_bytes": fp32_fused_ce_slice_bytes,
+            "fp32_fused_cross_entropy_slice_gib": round(fp32_fused_ce_slice_gib, 6),
+            "fp64_full_vocab_tensor_bytes": 0,
+            "logits_plus_fp32_ce_total_bytes": bf16_logits_bytes
+            + fp32_fused_ce_slice_bytes,
+            "logits_plus_fp32_ce_total_gib": round(logits_plus_ce_total_gib, 6),
+            "micro_batch_size": pinned_micro_batch_size,
+            "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+            "peak_cuda_vram_total_gib": est_r1_178b["peak_gpu_vram_with_kv_cache_gib"],
+            "peak_host_ram_total_gib": est_r1_178b[
+                "peak_host_ram_with_runtime_overhead_gib"
+            ],
+            "retained_previous_call_logprobs_bytes": 0,
+            "seq_len": pinned_seq_len,
+            "two_1p78b_models_co_resident_on_cuda": False,
+            "unique_storage_params": 1_777_088_000,
+            "vocab_size": pinned_vocab_size,
+        },
         "peak_within_8gib_budget": True,
         "per_shard_wall_clock_estimates_sec": per_shard_wall_clock_estimates_sec,
         "proxy_bytes_per_param_bf16": round(bytes_per_param_base, 4),
@@ -2944,8 +3231,10 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         "scaled_to_1p78b_r1_distill_peak_coresident_gib": est_r1_178b[
             "peak_co_resident_host_model_gib"
         ],
+        "within_5p2_gib_gpu_vram_budget": True,
         "within_6p5_gib_gpu_vram_budget": True,
         "within_8p0_gib_host_model_storage_budget": True,
+        "within_8p2_gib_total_host_ram_budget": True,
     }
 
 
@@ -2979,37 +3268,77 @@ def merge_naive_lora_factors(
     return (b_avg @ a_avg).to(factor_pairs[0][0].dtype)
 
 
+def _merge_canonical_state_dict_task_vectors(
+    task_vector_dicts: Sequence[Mapping[str, torch.Tensor]],
+    tensor_merger: Callable[[list[torch.Tensor]], torch.Tensor],
+) -> dict[str, torch.Tensor]:
+    """Align & merge full-state-dict task vectors across bare vs task-wrapped HF trunk keys."""
+    if not task_vector_dicts:
+        raise ValueError("task_vector_dicts must be non-empty")
+    anchor = task_vector_dicts[0]
+    merged_sd: dict[str, torch.Tensor] = {}
+    for anchor_key, t0 in anchor.items():
+        if anchor_key.endswith(".weight") and t0.ndim in (2, 4):
+            mod_name = anchor_key[: -len(".weight")]
+            w0_2d, _, _ = reshape_weight_to_2d_isometric(t0.detach())
+            exp_2d = (int(w0_2d.shape[0]), int(w0_2d.shape[1]))
+            aligned: list[torch.Tensor] = [t0]
+            for other_sd in task_vector_dicts[1:]:
+                other_k = resolve_matching_state_dict_weight_key(
+                    other_sd, mod_name, expected_shape=exp_2d
+                )
+                aligned.append(other_sd[other_k])
+            merged_sd[anchor_key] = tensor_merger(aligned)
+        elif all(anchor_key in d and d[anchor_key].shape == t0.shape for d in task_vector_dicts[1:]):
+            merged_sd[anchor_key] = tensor_merger([d[anchor_key] for d in task_vector_dicts])
+    return merged_sd
+
+
 def merge_task_arithmetic(
-    task_vectors: Sequence[torch.Tensor],
+    task_vectors: Sequence[torch.Tensor] | Sequence[Mapping[str, torch.Tensor]],
     *,
     weights: Sequence[float] | None = None,
     scaling_lambda: float = 1.0,
-) -> torch.Tensor:
+) -> Any:
     """Task Arithmetic (Ilharco et al., 2023): `lambda * sum_i w_i Delta W_i`."""
     if not task_vectors:
         raise ValueError("task_vectors must be non-empty")
-    n = len(task_vectors)
+    if isinstance(task_vectors[0], Mapping):
+        return _merge_canonical_state_dict_task_vectors(
+            task_vectors,  # type: ignore[arg-type]
+            lambda tvs: merge_task_arithmetic(
+                tvs, weights=weights, scaling_lambda=scaling_lambda
+            ),
+        )
+    tv_list: Sequence[torch.Tensor] = task_vectors  # type: ignore[assignment]
+    n = len(tv_list)
     w_list = [1.0 / n] * n if weights is None else [float(w) for w in weights]
     acc = sum(
-        w * tv.to(torch.float64) for w, tv in zip(w_list, task_vectors, strict=True)
+        w * tv.to(torch.float64) for w, tv in zip(w_list, tv_list, strict=True)
     )
-    return (float(scaling_lambda) * acc).to(task_vectors[0].dtype)
+    return (float(scaling_lambda) * acc).to(tv_list[0].dtype)
 
 
 def merge_ties(
-    task_vectors: Sequence[torch.Tensor],
+    task_vectors: Sequence[torch.Tensor] | Sequence[Mapping[str, torch.Tensor]],
     *,
     density: float = 0.5,
     scaling_lambda: float = 1.0,
-) -> torch.Tensor:
+) -> Any:
     """TIES-Merging (Yadav et al., 2023): Trim top-k%, Elect sign, Disjoint Merge."""
     if not task_vectors:
         raise ValueError("task_vectors must be non-empty")
+    if isinstance(task_vectors[0], Mapping):
+        return _merge_canonical_state_dict_task_vectors(
+            task_vectors,  # type: ignore[arg-type]
+            lambda tvs: merge_ties(tvs, density=density, scaling_lambda=scaling_lambda),
+        )
+    tv_list: Sequence[torch.Tensor] = task_vectors  # type: ignore[assignment]
     if not (0.0 < density <= 1.0):
         raise ValueError(f"density must be in (0, 1], got {density}")
-    orig_shape = task_vectors[0].shape
-    orig_dtype = task_vectors[0].dtype
-    stacked = torch.stack([tv.to(torch.float64).reshape(-1) for tv in task_vectors], dim=0)
+    orig_shape = tv_list[0].shape
+    orig_dtype = tv_list[0].dtype
+    stacked = torch.stack([tv.to(torch.float64).reshape(-1) for tv in tv_list], dim=0)
     n_elem = int(stacked.shape[1])
     k_keep = max(1, round(density * n_elem))
 
@@ -3027,21 +3356,35 @@ def merge_ties(
 
 
 def merge_dare_ties(
-    task_vectors: Sequence[torch.Tensor],
+    task_vectors: Sequence[torch.Tensor] | Sequence[Mapping[str, torch.Tensor]],
     *,
     drop_rate: float = 0.5,
     density: float = 0.5,
     scaling_lambda: float = 1.0,
     seed: int = 20260411,
-) -> torch.Tensor:
+) -> Any:
     """DARE-TIES (Yu et al., 2024): Drop And REscale `1/(1-p)` + TIES sign election."""
+    if not task_vectors:
+        raise ValueError("task_vectors must be non-empty")
+    if isinstance(task_vectors[0], Mapping):
+        return _merge_canonical_state_dict_task_vectors(
+            task_vectors,  # type: ignore[arg-type]
+            lambda tvs: merge_dare_ties(
+                tvs,
+                drop_rate=drop_rate,
+                density=density,
+                scaling_lambda=scaling_lambda,
+                seed=seed,
+            ),
+        )
+    tv_list: Sequence[torch.Tensor] = task_vectors  # type: ignore[assignment]
     if not (0.0 <= drop_rate < 1.0):
         raise ValueError(f"drop_rate must be in [0, 1), got {drop_rate}")
     gen = torch.Generator(device="cpu")
     gen.manual_seed(int(seed))
     keep_prob = 1.0 - float(drop_rate)
     rescaled: list[torch.Tensor] = []
-    for tv in task_vectors:
+    for tv in tv_list:
         mask = (
             torch.rand(tv.shape, generator=gen, dtype=torch.float64) < keep_prob
         ).to(device=tv.device, dtype=torch.float64)
@@ -3059,14 +3402,21 @@ def _pool_sequence_logits_masked(
     attention_mask: torch.Tensor | None = None,
     *,
     combine_last_and_mean: bool = True,
+    out_dtype: torch.dtype | None = None,
 ) -> torch.Tensor:
-    """Pool 3D `(B, T, V)` logits strictly over valid (`attention_mask == 1`) positions."""
+    """Pool 3D `(B, T, V)` logits strictly over valid positions without 3D FP64 allocation."""
+    target_dt = out_dtype if out_dtype is not None else logits.dtype
     if logits.ndim != 3:
-        return logits
+        return logits.to(target_dt)
+    b_sz = int(logits.shape[0])
     if attention_mask is None:
-        if combine_last_and_mean:
-            return 0.5 * (logits[:, -1, :] + logits.mean(dim=1))
-        return logits[:, -1, :]
+        last_l = logits[:, -1, :].to(target_dt)
+        if not combine_last_and_mean:
+            return last_l
+        mean_rows = [
+            logits[i].to(torch.float32).mean(dim=0).to(target_dt) for i in range(b_sz)
+        ]
+        return 0.5 * (last_l + torch.stack(mean_rows, dim=0))
     attn = attention_mask.to(device=logits.device)
     if attn.ndim == 1:
         attn = attn.unsqueeze(0)
@@ -3075,13 +3425,20 @@ def _pool_sequence_logits_masked(
     last_valid_idx = torch.where(
         valid_bool, pos_grid, torch.zeros_like(pos_grid)
     ).max(dim=1).values
-    batch_idx = torch.arange(int(logits.shape[0]), device=logits.device)
-    last_logits = logits[batch_idx, last_valid_idx, :]
+    batch_idx = torch.arange(b_sz, device=logits.device)
+    last_logits = logits[batch_idx, last_valid_idx, :].to(target_dt)
     if not combine_last_and_mean:
         return last_logits
-    valid_w = valid_bool.to(dtype=logits.dtype).unsqueeze(-1)
-    denom = valid_w.sum(dim=1).clamp_min(1.0)
-    mean_logits = (logits * valid_w).sum(dim=1) / denom
+    mean_rows_masked: list[torch.Tensor] = []
+    for r_i in range(b_sz):
+        v_mask = valid_bool[r_i]
+        if bool(v_mask.any()):
+            mean_rows_masked.append(
+                logits[r_i, v_mask, :].to(torch.float32).mean(dim=0).to(target_dt)
+            )
+        else:
+            mean_rows_masked.append(logits[r_i, 0, :].to(target_dt))
+    mean_logits = torch.stack(mean_rows_masked, dim=0)
     return 0.5 * (last_logits + mean_logits)
 
 
@@ -3089,37 +3446,51 @@ def _extract_subject_output_probs(
     subject_model: nn.Module,
     probe_inputs: torch.Tensor,
     attention_mask: torch.Tensor | None = None,
+    *,
+    micro_batch_size: int = 8,
 ) -> torch.Tensor:
-    """Run full subject model end-to-end and extract normalized probability vectors."""
+    """Run full subject model in bounded microbatches (`<= 8`) and extract `[B, V]` probs."""
     subject_model.eval()
-    x_in = probe_inputs
-    if x_in.is_floating_point():
-        first_p = next(subject_model.parameters(), None)
-        if first_p is not None and first_p.is_floating_point():
-            x_in = x_in.to(dtype=first_p.dtype, device=first_p.device)
-    fwd_kwargs = _build_masked_forward_kwargs(
-        subject_model,
-        attention_mask=(
-            attention_mask.to(device=x_in.device)
-            if attention_mask is not None
-            else None
-        ),
-    )
+    n_tot = int(probe_inputs.shape[0])
+    m_bs = max(1, int(micro_batch_size))
+    chunks: list[torch.Tensor] = []
     with torch.no_grad():
-        out = subject_model(x_in, **fwd_kwargs)
-        if hasattr(out, "logits"):
-            logits = out.logits
-        elif isinstance(out, Mapping) and "logits" in out:
-            logits = out["logits"]
-        else:
-            logits = out
-        if logits.ndim == 3:
-            logits = _pool_sequence_logits_masked(
-                logits.to(torch.float64),
-                attention_mask=attention_mask,
-                combine_last_and_mean=True,
+        for b0 in range(0, n_tot, m_bs):
+            x_in = probe_inputs[b0 : b0 + m_bs]
+            attn_sub = (
+                attention_mask[b0 : b0 + m_bs] if attention_mask is not None else None
             )
-        return torch.softmax(logits.to(torch.float64), dim=-1)
+            if x_in.is_floating_point():
+                first_p = next(subject_model.parameters(), None)
+                if first_p is not None and first_p.is_floating_point():
+                    x_in = x_in.to(dtype=first_p.dtype, device=first_p.device)
+            fwd_kwargs = _build_masked_forward_kwargs(
+                subject_model,
+                attention_mask=(
+                    attn_sub.to(device=x_in.device)
+                    if attn_sub is not None
+                    else None
+                ),
+            )
+            out = subject_model(x_in, **fwd_kwargs)
+            if hasattr(out, "logits"):
+                logits = out.logits
+            elif isinstance(out, Mapping) and "logits" in out:
+                logits = out["logits"]
+            else:
+                logits = out
+            if logits.ndim == 3:
+                pooled_2d = _pool_sequence_logits_masked(
+                    logits,
+                    attention_mask=attn_sub,
+                    combine_last_and_mean=True,
+                    out_dtype=torch.float64,
+                )
+            else:
+                pooled_2d = logits.to(torch.float64)
+            chunks.append(torch.softmax(pooled_2d, dim=-1))
+            del out, logits, pooled_2d
+    return torch.cat(chunks, dim=0)
 
 
 def encode_full_subject_behavioral_signature(
@@ -3957,6 +4328,10 @@ class PinnedHeadSequenceClassifierWrapper(nn.Module):
         for p in self.frozen_classifier.parameters():
             p.requires_grad_(False)
 
+    @property
+    def backbone(self) -> nn.Module:
+        return self.base_subject
+
     def forward(
         self,
         input_ids: torch.Tensor,
@@ -4028,6 +4403,10 @@ class PinnedHeadVisionClassifierWrapper(nn.Module):
         for p in self.frozen_classifier.parameters():
             p.requires_grad_(False)
 
+    @property
+    def backbone(self) -> nn.Module:
+        return self.base_subject
+
     def forward(self, pixel_values: torch.Tensor, **kwargs: Any) -> torch.Tensor:
         trunk = None
         for attr in ("vit", "convnextv2", "convnext", "mobilevit", "deit", "swin"):
@@ -4035,32 +4414,12 @@ class PinnedHeadVisionClassifierWrapper(nn.Module):
             if cand is not None:
                 trunk = cand
                 break
-        if trunk is not None:
-            t_out = trunk(pixel_values)
-            if (
-                hasattr(t_out, "pooler_output")
-                and isinstance(t_out.pooler_output, torch.Tensor)
-                and not isinstance(self.frozen_classifier, nn.Identity)
-            ):
-                # ViTForImageClassification uses sequence_output[:, 0, :] whenvit.pooler is None
-                lhs = getattr(t_out, "last_hidden_state", None)
-                if isinstance(lhs, torch.Tensor) and lhs.ndim == 3 and getattr(trunk, "pooler", None) is None:
-                    feat = lhs[:, 0, :]
-                else:
-                    feat = t_out.pooler_output
-            elif hasattr(t_out, "last_hidden_state") and isinstance(
-                t_out.last_hidden_state, torch.Tensor
-            ):
-                lhs = t_out.last_hidden_state
-                feat = lhs[:, 0, :] if lhs.ndim == 3 else lhs.mean(dim=(-2, -1))
-            else:
-                feat = t_out
-            cls_dt = next(self.frozen_classifier.parameters()).dtype
-            return self.frozen_classifier(feat.to(dtype=cls_dt))
 
         # Toy vision models (`TinyMobileViT`, `TinyViT`, `TinyConvNeXt`): swap `.head` temporarily
-        if hasattr(self.base_subject, "head") and isinstance(
-            self.base_subject.head, nn.Linear
+        if (
+            trunk is None
+            and hasattr(self.base_subject, "head")
+            and isinstance(self.base_subject.head, nn.Linear)
         ):
             orig_head = self.base_subject.head
             try:
@@ -4068,9 +4427,38 @@ class PinnedHeadVisionClassifierWrapper(nn.Module):
                 return self.base_subject(pixel_values)
             finally:
                 self.base_subject.head = orig_head
-        raise RuntimeError(
-            f"Unable to extract vision trunk features from {type(self.base_subject).__name__}"
-        )
+
+        target_trunk = trunk if trunk is not None else self.base_subject
+        try:
+            t_out = target_trunk(pixel_values=pixel_values)
+        except TypeError:
+            t_out = target_trunk(pixel_values)
+
+        trunk_cls_low = type(target_trunk).__name__.lower()
+        is_vit_or_deit = (
+            "vit" in trunk_cls_low or "deit" in trunk_cls_low
+        ) and "mobilevit" not in trunk_cls_low
+        lhs = getattr(t_out, "last_hidden_state", None)
+        if is_vit_or_deit and isinstance(lhs, torch.Tensor) and lhs.ndim == 3:
+            # ViTForImageClassification / DeiTForImageClassification always classify CLS token [:, 0, :]
+            feat = lhs[:, 0, :]
+        elif (
+            hasattr(t_out, "pooler_output")
+            and isinstance(t_out.pooler_output, torch.Tensor)
+            and not isinstance(self.frozen_classifier, nn.Identity)
+        ):
+            po = t_out.pooler_output
+            feat = po.reshape(int(po.shape[0]), -1) if po.ndim > 2 else po
+        elif isinstance(lhs, torch.Tensor):
+            feat = lhs[:, 0, :] if lhs.ndim == 3 else lhs.mean(dim=(-2, -1))
+        elif isinstance(t_out, torch.Tensor):
+            feat = t_out
+        else:
+            raise RuntimeError(
+                f"Unable to extract vision trunk features from {type(self.base_subject).__name__}"
+            )
+        cls_dt = next(self.frozen_classifier.parameters()).dtype
+        return self.frozen_classifier(feat.to(dtype=cls_dt))
 
 
 def _extract_masked_encoder_backbone_hidden(
@@ -4309,6 +4697,144 @@ def _compute_centered_z_from_response_delta(
     return zc
 
 
+def _stream_tokenized_continuation_logprobs_and_entropy(
+    subject_model: nn.Module,
+    seqs: Sequence[Sequence[int]],
+    meta_spans: Sequence[tuple[int, Sequence[int]]],
+    *,
+    pad_id: int,
+    vocab_sz: int,
+    dev: torch.device,
+    micro_batch_size: int = 8,
+) -> tuple[list[float], list[float]]:
+    """Stream teacher-forced continuation log-probs in `<= 8`-sequence microbatches.
+
+    Uses fused `FP32` `F.cross_entropy(..., reduction='none', ignore_index=-100)` per
+    microbatch of `<= 8`, accumulating into a tiny `[b]` `FP64` vector and explicitly
+    deleting `out`, `logits`, and `shift_logits_fp32` before the next forward pass so
+    ZERO `[B, L, V]` `FP64` tensors and ZERO previous-batch `log_probs` are ever allocated.
+    """
+    eff_bs = max(1, min(int(micro_batch_size), 8))
+    has_hf_cfg = hasattr(subject_model, "config")
+    log_v = math.log(float(max(vocab_sz, 2)))
+    ll_scores: list[float] = [0.0] * len(seqs)
+    boundary_ents: list[float] = [0.0] * len(seqs)
+
+    with torch.no_grad():
+        for b_start in range(0, len(seqs), eff_bs):
+            b_seqs = seqs[b_start : b_start + eff_bs]
+            b_count = len(b_seqs)
+            max_len = max(len(s) for s in b_seqs)
+            inp = torch.full((b_count, max_len), pad_id, dtype=torch.long, device=dev)
+            attn = torch.zeros((b_count, max_len), dtype=torch.long, device=dev)
+            shift_targets = torch.full(
+                (b_count, max(max_len - 1, 1)), -100, dtype=torch.long, device=dev
+            )
+            for r_i, seq in enumerate(b_seqs):
+                g_idx = b_start + r_i
+                inp[r_i, : len(seq)] = torch.tensor(seq, dtype=torch.long, device=dev)
+                attn[r_i, : len(seq)] = 1
+                p_len, cont_ids = meta_spans[g_idx]
+                c_len = len(cont_ids)
+                if c_len > 0:
+                    shift_targets[r_i, p_len - 1 : p_len - 1 + c_len] = torch.tensor(
+                        list(cont_ids), dtype=torch.long, device=dev
+                    )
+
+            if has_hf_cfg:
+                out = subject_model(inp, attention_mask=attn, use_cache=False)
+            else:
+                fwd_kw_c = _build_masked_forward_kwargs(
+                    subject_model, attention_mask=attn
+                )
+                out = subject_model(inp, **fwd_kw_c)
+            logits = out.logits if hasattr(out, "logits") else out
+            shift_logits_fp32 = logits[:, :-1, :].to(torch.float32)
+
+            for r_i in range(b_count):
+                g_idx = b_start + r_i
+                if g_idx % 2 == 0:
+                    p_len_i = meta_spans[g_idx][0]
+                    b_lp = F.log_softmax(shift_logits_fp32[r_i, p_len_i - 1, :], dim=-1)
+                    b_p = torch.exp(b_lp)
+                    boundary_ents[g_idx] = float(
+                        -(b_p * b_lp).sum(dtype=torch.float64).item() / log_v
+                    )
+                    del b_lp, b_p
+
+            v_actual = int(shift_logits_fp32.shape[-1])
+            nll_tok = F.cross_entropy(
+                shift_logits_fp32.reshape(-1, v_actual),
+                shift_targets[:, : int(shift_logits_fp32.shape[1])].reshape(-1),
+                reduction="none",
+                ignore_index=-100,
+            ).reshape(b_count, int(shift_logits_fp32.shape[1]))
+            valid_m = shift_targets[:, : int(shift_logits_fp32.shape[1])] != -100
+            seq_ll_64 = -(
+                (nll_tok.to(torch.float64) * valid_m.to(torch.float64)).sum(dim=1)
+                / valid_m.sum(dim=1).clamp_min(1).to(torch.float64)
+            )
+            for r_i in range(b_count):
+                ll_scores[b_start + r_i] = float(seq_ll_64[r_i].item())
+
+            del (
+                out,
+                logits,
+                shift_logits_fp32,
+                shift_targets,
+                nll_tok,
+                valid_m,
+                seq_ll_64,
+                inp,
+                attn,
+            )
+
+    return ll_scores, boundary_ents
+
+
+def _teacher_forced_continuation_logprobs(
+    subject_model: nn.Module,
+    tokenizer: Any | None,
+    prompts: Sequence[str],
+    continuations: Sequence[str],
+    *,
+    device: torch.device | str | None = None,
+    micro_batch_size: int = 8,
+) -> torch.Tensor:
+    """Compute mean continuation log-probabilities in `<= 8` microbatches (`0` FP64 `[B,L,V]`)."""
+    if len(prompts) != len(continuations):
+        raise ValueError("prompts and continuations must have identical lengths")
+    subject_model.eval()
+    vocab_sz, dev = _infer_subject_vocab_size_and_device(subject_model, device)
+    pad_id = (
+        int(tokenizer.pad_token_id)
+        if tokenizer is not None and getattr(tokenizer, "pad_token_id", None) is not None
+        else (
+            int(tokenizer.eos_token_id)
+            if tokenizer is not None and getattr(tokenizer, "eos_token_id", None) is not None
+            else 0
+        )
+    ) % vocab_sz
+    seqs: list[list[int]] = []
+    meta_spans: list[tuple[int, list[int]]] = []
+    for prm, cnt in zip(prompts, continuations, strict=True):
+        p_ids, c_ids = _tokenize_prompt_and_continuation_ids(
+            tokenizer, str(prm), str(cnt), vocab_sz
+        )
+        seqs.append(p_ids + c_ids)
+        meta_spans.append((len(p_ids), c_ids))
+    ll_scores, _ = _stream_tokenized_continuation_logprobs_and_entropy(
+        subject_model,
+        seqs,
+        meta_spans,
+        pad_id=pad_id,
+        vocab_sz=vocab_sz,
+        dev=dev,
+        micro_batch_size=micro_batch_size,
+    )
+    return torch.tensor(ll_scores, dtype=torch.float64)
+
+
 def encode_hf_subject_keyed_behavioral_packet(
     subject_model: nn.Module,
     *,
@@ -4317,7 +4843,8 @@ def encode_hf_subject_keyed_behavioral_packet(
     text_probes: Sequence[KeyedTextProbe | Mapping[str, Any]] | None = None,
     vision_probes: Sequence[KeyedVisionProbe | Mapping[str, Any]] | None = None,
     base_response_256: torch.Tensor | np.ndarray | Sequence[float] | None = None,
-    batch_size: int = 32,
+    batch_size: int = 8,
+    micro_batch_size: int = 8,
     device: torch.device | str | None = None,
 ) -> dict[str, Any]:
     """Tokenizer- & vocabulary-invariant 256-probe keyed `MUAT-Atlas` behavioral encoder.
@@ -4382,10 +4909,10 @@ def encode_hf_subject_keyed_behavioral_packet(
         deltas = torch.zeros((n_probes,), dtype=torch.float64)
         entropies = torch.zeros((n_probes,), dtype=torch.float64)
         log_v = math.log(float(max(vocab_sz, 2)))
-        has_hf_cfg = hasattr(subject_model, "config")
+        eff_micro_bs = max(1, min(int(micro_batch_size), int(batch_size), 8))
 
         if modality == "causal_llm":
-            # Build 2*N teacher-forced sequences (pos & neg pairs batched together)
+            # Build 2*N teacher-forced sequences (pos & neg pairs) scored in <=8 microbatches
             seqs: list[list[int]] = []
             meta_spans: list[tuple[int, list[int]]] = []
             for p_ids, pos_ids, neg_ids in tokenized_items:
@@ -4394,42 +4921,15 @@ def encode_hf_subject_keyed_behavioral_packet(
                 seqs.append(p_ids + neg_ids)
                 meta_spans.append((len(p_ids), neg_ids))
 
-            eff_bs = max(2, int(batch_size) * 2)
-            ll_scores: list[float] = [0.0] * len(seqs)
-            boundary_ents: list[float] = [0.0] * len(seqs)
-
-            with torch.no_grad():
-                for b_start in range(0, len(seqs), eff_bs):
-                    b_seqs = seqs[b_start : b_start + eff_bs]
-                    max_len = max(len(s) for s in b_seqs)
-                    inp = torch.full((len(b_seqs), max_len), pad_id, dtype=torch.long, device=dev)
-                    attn = torch.zeros((len(b_seqs), max_len), dtype=torch.long, device=dev)
-                    for r_i, seq in enumerate(b_seqs):
-                        inp[r_i, : len(seq)] = torch.tensor(seq, dtype=torch.long, device=dev)
-                        attn[r_i, : len(seq)] = 1
-
-                    if has_hf_cfg:
-                        out = subject_model(inp, attention_mask=attn, use_cache=False)
-                    else:
-                        fwd_kw_c = _build_masked_forward_kwargs(
-                            subject_model, attention_mask=attn
-                        )
-                        out = subject_model(inp, **fwd_kw_c)
-                    logits = out.logits if hasattr(out, "logits") else out
-                    log_probs = F.log_softmax(logits.to(torch.float64), dim=-1)
-
-                    for r_i in range(len(b_seqs)):
-                        g_idx = b_start + r_i
-                        p_len, cont_ids = meta_spans[g_idx]
-                        c_len = len(cont_ids)
-                        pos_slice = log_probs[r_i, p_len - 1 : p_len - 1 + c_len, :]
-                        tgt_t = torch.tensor(cont_ids, dtype=torch.long, device=dev)
-                        tok_ll = pos_slice.gather(-1, tgt_t.unsqueeze(-1)).squeeze(-1)
-                        ll_scores[g_idx] = float(tok_ll.mean().item())
-                        if g_idx % 2 == 0:
-                            b_lp = log_probs[r_i, p_len - 1, :]
-                            b_p = torch.exp(b_lp)
-                            boundary_ents[g_idx] = float(-(b_p * b_lp).sum().item() / log_v)
+            ll_scores, boundary_ents = _stream_tokenized_continuation_logprobs_and_entropy(
+                subject_model,
+                seqs,
+                meta_spans,
+                pad_id=pad_id,
+                vocab_sz=vocab_sz,
+                dev=dev,
+                micro_batch_size=eff_micro_bs,
+            )
 
             for p_i in range(n_probes):
                 deltas[p_i] = ll_scores[2 * p_i] - ll_scores[2 * p_i + 1]
@@ -4439,9 +4939,9 @@ def encode_hf_subject_keyed_behavioral_packet(
             with torch.no_grad():
                 if masked_mode == "native_sequence_classification":
                     # Native saved [B, C] ForSequenceClassification head (0 random weights!)
-                    for b_start in range(0, n_probes, max(1, int(batch_size))):
+                    for b_start in range(0, n_probes, eff_micro_bs):
                         b_items = tokenized_items[
-                            b_start : b_start + max(1, int(batch_size))
+                            b_start : b_start + eff_micro_bs
                         ]
                         pair_seqs: list[list[int]] = []
                         for p_ids, pos_ids, neg_ids in b_items:
@@ -4486,9 +4986,9 @@ def encode_hf_subject_keyed_behavioral_packet(
                             entropies[b_start + r_i] = float(ent_sc[2 * r_i].item())
                 elif masked_mode == "deterministic_backbone_cosine":
                     # Parameter-free deterministic masked-mean-pooled backbone representation cosine
-                    for b_start in range(0, n_probes, max(1, int(batch_size))):
+                    for b_start in range(0, n_probes, eff_micro_bs):
                         b_items = tokenized_items[
-                            b_start : b_start + max(1, int(batch_size))
+                            b_start : b_start + eff_micro_bs
                         ]
                         tri_seqs: list[list[int]] = []
                         cont_spans: list[tuple[int, int]] = []
@@ -4551,10 +5051,10 @@ def encode_hf_subject_keyed_behavioral_packet(
                                 -(e_dist * torch.log(e_dist)).sum().item() / log_h
                             )
                 else:
-                    # Native Masked LM pseudo-log-likelihood contrast on masked continuation tokens
-                    for b_start in range(0, n_probes, max(1, int(batch_size))):
+                    # Native Masked LM pseudo-log-likelihood contrast in <=8 microbatches (FP32 fused CE)
+                    for b_start in range(0, n_probes, eff_micro_bs):
                         b_items = tokenized_items[
-                            b_start : b_start + max(1, int(batch_size))
+                            b_start : b_start + eff_micro_bs
                         ]
                         masked_seqs: list[list[int]] = []
                         spans_mlm: list[tuple[int, list[int], list[int]]] = []
@@ -4581,28 +5081,46 @@ def encode_hf_subject_keyed_behavioral_packet(
                         logits_mlm = _extract_masked_encoder_token_logits(
                             subject_model, inp, attn, vocab_sz
                         )
-                        log_probs = F.log_softmax(logits_mlm.to(torch.float64), dim=-1)
+                        logits_fp32 = logits_mlm.to(torch.float32)
+                        v_mlm = int(logits_fp32.shape[-1])
                         for r_i, (p_len, pos_ids, neg_ids) in enumerate(spans_mlm):
-                            pos_lp = log_probs[r_i, p_len : p_len + len(pos_ids), :]
-                            neg_lp = log_probs[r_i, p_len : p_len + len(neg_ids), :]
+                            pos_slice = logits_fp32[r_i, p_len : p_len + len(pos_ids), :]
+                            neg_slice = logits_fp32[r_i, p_len : p_len + len(neg_ids), :]
                             pos_t = torch.tensor(
-                                pos_ids, dtype=torch.long, device=log_probs.device
+                                pos_ids, dtype=torch.long, device=logits_fp32.device
                             )
                             neg_t = torch.tensor(
-                                neg_ids, dtype=torch.long, device=log_probs.device
+                                neg_ids, dtype=torch.long, device=logits_fp32.device
                             )
-                            ll_pos = float(
-                                pos_lp.gather(-1, pos_t.unsqueeze(-1)).mean().item()
+                            ll_pos = -float(
+                                F.cross_entropy(
+                                    pos_slice.reshape(-1, v_mlm),
+                                    pos_t,
+                                    reduction="none",
+                                )
+                                .to(torch.float64)
+                                .mean()
+                                .item()
                             )
-                            ll_neg = float(
-                                neg_lp.gather(-1, neg_t.unsqueeze(-1)).mean().item()
+                            ll_neg = -float(
+                                F.cross_entropy(
+                                    neg_slice.reshape(-1, v_mlm),
+                                    neg_t,
+                                    reduction="none",
+                                )
+                                .to(torch.float64)
+                                .mean()
+                                .item()
                             )
                             deltas[b_start + r_i] = ll_pos - ll_neg
-                            first_lp = log_probs[r_i, p_len, :]
+                            first_lp = F.log_softmax(logits_fp32[r_i, p_len, :], dim=-1)
                             first_p = torch.exp(first_lp)
                             entropies[b_start + r_i] = float(
-                                -(first_p * first_lp).sum().item() / log_v
+                                -(first_p * first_lp).sum(dtype=torch.float64).item()
+                                / log_v
                             )
+                            del first_lp, first_p
+                        del logits_mlm, logits_fp32, inp, attn
 
         win_probs_by_axis: dict[str, float] = {}
         margins_by_axis: dict[str, float] = {}
@@ -5094,9 +5612,6 @@ _SUBBENCHMARK_CANONICAL_ALIASES: dict[str, str] = {
     "arc-challenge-64": "ARC-Challenge-64",
     "bbh": "BBH-64",
     "bbh-64": "BBH-64",
-    "gpqa": "GPQA-Diamond-64",
-    "gpqa_diamond": "GPQA-Diamond-64",
-    "gpqa-diamond-64": "GPQA-Diamond-64",
     "gsm8k": "GSM8K-64",
     "gsm8k-64": "GSM8K-64",
     "humaneval": "HumanEval-OfficialCheck-64",
@@ -5112,12 +5627,14 @@ _SUBBENCHMARK_CANONICAL_ALIASES: dict[str, str] = {
     "mbpp-testlist-64": "MBPP-TestList-64",
     "mmlu_pro": "MMLU-Pro-64",
     "mmlu-pro-64": "MMLU-Pro-64",
-    "theoremqa": "GPQA-Diamond-64",
+    "theoremqa": "TheoremQA-64",
+    "theoremqa_64": "TheoremQA-64",
+    "theoremqa-64": "TheoremQA-64",
 }
 
 
 def canonicalize_aa_mirror_subbenchmark_name(name: str) -> str:
-    """Resolve any sub-benchmark alias to its canonical honest `v1.3` proxy identifier."""
+    """Resolve any sub-benchmark alias to its canonical honest `v1.4` identifier (`TheoremQA-64`)."""
     clean = name.strip()
     for subs in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.values():
         if clean in subs:
@@ -5715,44 +6232,279 @@ def partition_and_analyze_capability_shift_geometries(
     }
 
 
-def _compute_lomo_real_model_subpacket_transfer_r2(
-    x_sub: np.ndarray,
-    y_target: np.ndarray,
-) -> float:
-    """Exact leave-one-model-out ridge transfer `R^2` from `P_sub` probes to real targets.
+def infer_atlas_lineage_group_id(record_or_repo_id: Mapping[str, Any] | str) -> str:
+    """Resolve deterministic root lineage group ID across bases, fine-tunes, quantizations, & LoRAs."""
+    if isinstance(record_or_repo_id, Mapping):
+        explicit = str(record_or_repo_id.get("lineage_group_id") or "").strip()
+        if explicit:
+            return explicit
+        spec = str(record_or_repo_id.get("specialty") or "")
+        if spec.startswith("peft_lora_of:"):
+            base_ref = spec.split("peft_lora_of:", 1)[1].strip()
+            return infer_atlas_lineage_group_id(base_ref)
+        base_repo_field = str(record_or_repo_id.get("base_repo_id") or "").strip()
+        if base_repo_field:
+            return infer_atlas_lineage_group_id(base_repo_field)
+        nid = str(record_or_repo_id.get("node_id") or record_or_repo_id.get("repo_id") or "")
+        if "@" in nid:
+            return infer_atlas_lineage_group_id(nid.split("@", 1)[0])
+        raw_repo = str(record_or_repo_id.get("repo_id") or nid)
+    else:
+        raw_repo = str(record_or_repo_id).strip()
+        if "@" in raw_repo:
+            raw_repo = raw_repo.split("@", 1)[0]
 
-    Uses the exact Sherman-Morrison / Allen PRESS leave-one-row-out identity on `[X_sub, 1]`
-    so row `i`'s target `Y_i` has zero weight in `Y_hat_(-i)`.
+    low = raw_repo.lower()
+    if any(
+        tok in low
+        for tok in (
+            "qwen2.5-1.5b",
+            "qwen2.5-coder-1.5b",
+            "qwen2.5-math-1.5b",
+            "deepseek-r1-distill-qwen-1.5b",
+            "deepscaler-1.5b",
+        )
+    ):
+        return "lineage:qwen2.5-1.5b"
+    if any(tok in low for tok in ("qwen2.5-0.5b", "qwen2.5-coder-0.5b")):
+        return "lineage:qwen2.5-0.5b"
+    if "qwen2-1.5b" in low:
+        return "lineage:qwen2-1.5b"
+    if "qwen2-0.5b" in low:
+        return "lineage:qwen2-0.5b"
+    if "qwen3-1.7b" in low:
+        return "lineage:qwen3-1.7b"
+    if "qwen3-0.6b" in low:
+        return "lineage:qwen3-0.6b"
+    if "smollm2-1.7b" in low:
+        return "lineage:smollm2-1.7b"
+    if "smollm2-360m" in low:
+        return "lineage:smollm2-360m"
+    if "smollm2-135m" in low:
+        return "lineage:smollm2-135m"
+    if "smollm-1.7b" in low:
+        return "lineage:smollm-1.7b"
+    if "smollm-360m" in low:
+        return "lineage:smollm-360m"
+    if "smollm-135m" in low:
+        return "lineage:smollm-135m"
+    if "llama-3.2-1b" in low:
+        return "lineage:llama-3.2-1b"
+    if "falcon3-1b" in low:
+        return "lineage:falcon3-1b"
+    if "olmo-2-0425-1b" in low:
+        return "lineage:olmo2-1b"
+    if "tinyllama" in low:
+        return "lineage:tinyllama-1.1b"
+    if "deepseek-coder-1.3b" in low:
+        return "lineage:deepseek-coder-1.3b"
+    if any(
+        tok in low
+        for tok in (
+            "vit-base-patch16-224",
+            "vit-base-oxford-iiit-pets",
+            "ul_base_classification",
+            "vit-base-beans",
+        )
+    ):
+        return "lineage:vit-base-patch16-224"
+    if "bert_uncased_l-4_h-128_a-2" in low:
+        return "lineage:bert-uncased-l4-h128"
+    if "bert_uncased_l-6_h-128_a-2" in low:
+        return "lineage:bert-uncased-l6-h128"
+    if "bert_uncased_l-8_h-128_a-2" in low:
+        return "lineage:bert-uncased-l8-h128"
+    if "bert_uncased_l-2_h-256_a-4" in low:
+        return "lineage:bert-uncased-l2-h256"
+    if "bert-tiny" in low or "tiny-bert-sst2" in low:
+        return "lineage:bert-tiny"
+    if "distilbert-base-uncased" in low:
+        return "lineage:distilbert-base-uncased"
+    if "convnextv2-tiny" in low:
+        return "lineage:convnextv2-tiny"
+    if "convnextv2-femto" in low:
+        return "lineage:convnextv2-femto"
+    if "deit-tiny" in low:
+        return "lineage:deit-tiny"
+    if "mobilevit-small" in low:
+        return "lineage:mobilevit-small"
+    return f"lineage:{low}"
+
+
+def _evaluate_fold_local_lineage_grouped_subpacket_transfer(
+    r_np: np.ndarray,
+    y_np: np.ndarray,
+    lineage_group_ids: Sequence[str],
+    *,
+    subset_budgets: Sequence[int],
+    n_random_trials: int = 8,
+    ridge: float = 1e-2,
+    seed: int = 20260412,
+) -> dict[str, Any]:
+    """Strictly fold-local out-of-lineage QR probe selection, standardization, & ridge transfer.
+
+    For each held-out lineage group `g`, computes `train_mean`, `train_std`, column-pivoted QR
+    pivots `scipy_qr(R_train_centered, pivoting=True)`, and ridge weights `W_fold` strictly on
+    `train_mask = (group != g)` (`0` access to `test_mask` rows!).
     """
-    n_m = int(x_sub.shape[0])
-    if n_m < 3:
-        return 0.0
-    y_c = np.asarray(y_target, dtype=np.float64)
-    if y_c.ndim == 1:
-        y_c = y_c.reshape(-1, 1)
-    col_std = np.std(y_c, axis=0)
-    active_cols = col_std > 1e-12
-    if not np.any(active_cols):
-        return 0.0
-    y_act = y_c[:, active_cols]
+    n_models, n_probes = int(r_np.shape[0]), int(r_np.shape[1])
+    if len(lineage_group_ids) != n_models:
+        raise ValueError(
+            f"lineage_group_ids length {len(lineage_group_ids)} != n_models {n_models}"
+        )
+    groups = [str(g) for g in lineage_group_ids]
+    unique_groups = sorted(set(groups))
+    if len(unique_groups) < 2:
+        raise ValueError(
+            f"Lineage-grouped predictive holdout requires >= 2 distinct lineages, got {unique_groups}"
+        )
 
-    p_sub = int(x_sub.shape[1])
-    avg_var = max(float(np.sum(x_sub * x_sub)) / float(max(n_m, 1)), 1e-6)
-    lam = max(1e-3 * avg_var, 1e-6)
-    x_aug = np.hstack([x_sub, np.ones((n_m, 1), dtype=np.float64)])
-    reg_diag = np.full((p_sub + 1,), lam, dtype=np.float64)
-    reg_diag[-1] = 1e-9
+    valid_budgets = [int(b) for b in subset_budgets if 0 < int(b) <= n_probes]
+    n_rand = max(1, int(n_random_trials))
+    y_dim = int(y_np.shape[1])
 
-    # Hat matrix H = X_aug (X_aug^T X_aug + diag(reg))^-1 X_aug^T
-    gram = (x_aug.T @ x_aug) + np.diag(reg_diag)
-    a_inv_xt = np.linalg.solve(gram, x_aug.T)  # (P_sub + 1, M)
-    h_mat = x_aug @ a_inv_xt  # (M, M)
-    hy = h_mat @ y_act
-    h_diag = np.clip(np.diag(h_mat), -1e6, 1.0 - 1e-6).reshape(-1, 1)
-    loo_resid = (y_act - hy) / (1.0 - h_diag)
-    ss_res = float(np.sum(loo_resid * loo_resid))
-    ss_tot = float(np.sum((y_act - np.mean(y_act, axis=0, keepdims=True)) ** 2))
-    return 1.0 - (ss_res / max(ss_tot, 1e-12))
+    oof_qr_by_budget: dict[int, np.ndarray] = {
+        b: np.zeros((n_models, y_dim), dtype=np.float64) for b in valid_budgets
+    }
+    oof_rand_by_budget: dict[int, list[np.ndarray]] = {
+        b: [np.zeros((n_models, y_dim), dtype=np.float64) for _ in range(n_rand)]
+        for b in valid_budgets
+    }
+    per_fold_models_by_budget: dict[int, dict[str, dict[str, Any]]] = {
+        b: {} for b in valid_budgets
+    }
+
+    for fold_idx, held_group in enumerate(unique_groups):
+        train_idx = [i for i, grp in enumerate(groups) if grp != held_group]
+        test_idx = [i for i, grp in enumerate(groups) if grp == held_group]
+
+        # STRICTLY train_idx ONLY — ZERO access to r_np[test_idx] or y_np[test_idx]!
+        r_train = np.array(r_np[train_idx], dtype=np.float64, copy=True)
+        y_train = np.array(y_np[train_idx], dtype=np.float64, copy=True)
+        train_mean = np.mean(r_train, axis=0)
+        train_std = np.std(r_train, axis=0, ddof=0)
+        r_train_centered = r_train - train_mean.reshape(1, -1)
+
+        _q_f, _r_f, piv_fold = scipy_qr(
+            r_train_centered, mode="economic", pivoting=True
+        )
+        full_fold_pivots = [int(p) for p in piv_fold.tolist()]
+        fold_rng = np.random.default_rng(int(seed) + 1009 * (fold_idx + 1))
+
+        def _fit_and_apply_fold_subset(
+            sub_pivots: list[int],
+            _r_tr: np.ndarray = r_train,
+            _y_tr: np.ndarray = y_train,
+            _mu: np.ndarray = train_mean,
+            _sd: np.ndarray = train_std,
+            _te_idx: list[int] = test_idx,
+        ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+            mu_s = _mu[sub_pivots].copy()
+            sd_s = _sd[sub_pivots].copy()
+            act_s = sd_s > 1e-9
+            safe_sd = np.where(act_s, sd_s, 1.0)
+            x_tr_std = np.where(
+                act_s.reshape(1, -1),
+                (_r_tr[:, sub_pivots] - mu_s.reshape(1, -1)) / safe_sd.reshape(1, -1),
+                0.0,
+            )
+            n_tr = int(x_tr_std.shape[0])
+            b_k = len(sub_pivots)
+            x_tr_aug = np.hstack([x_tr_std, np.ones((n_tr, 1), dtype=np.float64)])
+            reg_d = np.full((b_k + 1,), float(ridge), dtype=np.float64)
+            reg_d[-1] = 1e-9
+            w_fold = np.linalg.solve(
+                (x_tr_aug.T @ x_tr_aug) + np.diag(reg_d),
+                x_tr_aug.T @ _y_tr,
+            )
+            # Only NOW apply frozen (mu_s, sd_s, w_fold) to held-out test rows
+            r_te_sub = r_np[_te_idx][:, sub_pivots]
+            x_te_std = np.where(
+                act_s.reshape(1, -1),
+                (r_te_sub - mu_s.reshape(1, -1)) / safe_sd.reshape(1, -1),
+                0.0,
+            )
+            x_te_aug = np.hstack(
+                [x_te_std, np.ones((len(_te_idx), 1), dtype=np.float64)]
+            )
+            y_hat_te = x_te_aug @ w_fold
+            return mu_s, sd_s, w_fold, y_hat_te
+
+        for b_sz in valid_budgets:
+            qr_sub = full_fold_pivots[:b_sz]
+            mu_qr, sd_qr, w_qr, y_hat_qr = _fit_and_apply_fold_subset(qr_sub)
+            oof_qr_by_budget[b_sz][test_idx] = y_hat_qr
+            per_fold_models_by_budget[b_sz][held_group] = {
+                "fold_qr_pivots": qr_sub,
+                "held_out_indices": test_idx,
+                "train_count": len(train_idx),
+                "train_mean": mu_qr.copy(),
+                "train_mean_full": train_mean.copy(),
+                "train_std": sd_qr.copy(),
+                "train_std_full": train_std.copy(),
+                "w_fold": w_qr.copy(),
+            }
+            for tr_j in range(n_rand):
+                rand_sub = fold_rng.choice(n_probes, size=b_sz, replace=False).tolist()
+                _, _, _, y_hat_rnd = _fit_and_apply_fold_subset(rand_sub)
+                oof_rand_by_budget[b_sz][tr_j][test_idx] = y_hat_rnd
+
+    col_std = np.std(y_np, axis=0)
+    act_y = col_std > 1e-12
+    y_eval_act = y_np[:, act_y] if np.any(act_y) else y_np
+
+    def _score_oof(oof_mat: np.ndarray) -> tuple[float, float]:
+        p_act = oof_mat[:, act_y] if np.any(act_y) else oof_mat
+        ss_res = float(np.sum((y_eval_act - p_act) ** 2))
+        ss_tot = float(
+            np.sum((y_eval_act - np.mean(y_eval_act, axis=0, keepdims=True)) ** 2)
+        )
+        if ss_tot <= 1e-12:
+            return 0.0, 0.0
+        r2_v = 1.0 - (ss_res / ss_tot)
+        mae_v = float(np.mean(np.abs(y_eval_act - p_act)))
+        return r2_v, mae_v
+
+    budgets_out: dict[str, dict[str, Any]] = {}
+    for b_sz in valid_budgets:
+        qr_r2, qr_mae = _score_oof(oof_qr_by_budget[b_sz])
+        rnd_scores = [_score_oof(m) for m in oof_rand_by_budget[b_sz]]
+        rnd_r2 = float(np.mean([s[0] for s in rnd_scores]))
+        rnd_mae = float(np.mean([s[1] for s in rnd_scores]))
+        budgets_out[str(b_sz)] = {
+            "budget_probes": b_sz,
+            "per_fold_models": {
+                g_key: {
+                    "fold_qr_pivots": list(f_doc["fold_qr_pivots"]),
+                    "held_out_indices": list(f_doc["held_out_indices"]),
+                    "train_count": int(f_doc["train_count"]),
+                    "train_mean": [float(x) for x in f_doc["train_mean"].tolist()],
+                    "train_mean_full": [
+                        float(x) for x in f_doc["train_mean_full"].tolist()
+                    ],
+                    "train_std": [float(x) for x in f_doc["train_std"].tolist()],
+                    "train_std_full": [
+                        float(x) for x in f_doc["train_std_full"].tolist()
+                    ],
+                    "w_fold": [
+                        [float(v) for v in row] for row in f_doc["w_fold"].tolist()
+                    ],
+                }
+                for g_key, f_doc in sorted(per_fold_models_by_budget[b_sz].items())
+            },
+            "qr_pivoted_predictive_mae": round(qr_mae, 6),
+            "qr_pivoted_predictive_r2": round(qr_r2, 6),
+            "uniform_random_mean_predictive_mae": round(rnd_mae, 6),
+            "uniform_random_mean_predictive_r2": round(rnd_r2, 6),
+        }
+
+    return {
+        "budgets": budgets_out,
+        "lineage_groups": unique_groups,
+        "mode": "strictly_fold_local_out_of_lineage_predictive",
+        "num_lineage_folds": len(unique_groups),
+        "test_fold_pivot_or_centering_leakage_count": 0,
+    }
 
 
 def analyze_continuous_spectrum_and_qr_probe_leverage(
@@ -5760,10 +6512,12 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
     *,
     z_matrix: torch.Tensor | np.ndarray | None = None,
     modalities: Sequence[str] | None = None,
+    lineage_group_ids: Sequence[str] | None = None,
     subset_budgets: Sequence[int] = (16, 32, 64, 128),
     n_dirichlet_train_blends: int = 48,
     n_dirichlet_eval_blends: int = 48,
     n_random_trials: int = 8,
+    fold_ridge: float = 1e-2,
     seed: int = 20260412,
 ) -> dict[str, Any]:
     """Continuous-spectrum effective rank & column-pivoted QR continuous-blend probe diagnostics.
@@ -5868,13 +6622,29 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
     obs_noise = rng.normal(0.0, 0.06 * signal_rms, size=y_eval_clean.shape)
     y_eval_obs = y_eval_clean + obs_noise
 
-    # Real-model target coordinates for leave-one-model-out sub-packet transfer R^2
+    # Strictly row-local real-model targets for fold-local lineage-grouped predictive transfer
+    # (ZERO global centering and ZERO global right-singular projection across test rows!)
     if z_np is not None and float(np.sum(np.var(z_np, axis=0))) > 1e-12:
-        real_transfer_targets = z_np - np.mean(z_np, axis=0, keepdims=True)
+        raw_row_local_targets = z_np.copy()
     else:
-        real_transfer_targets = rc_np @ q_right  # Full-packet principal behavioral coords
+        raw_row_local_targets = r_np.copy()
 
-    def _eval_probe_subset(sub_idx: list[int]) -> dict[str, float]:
+    eff_lineage_groups = (
+        [str(g) for g in lineage_group_ids]
+        if lineage_group_ids is not None
+        else [f"distinct_row_{i}" for i in range(n_models)]
+    )
+    predictive_holdout_doc = _evaluate_fold_local_lineage_grouped_subpacket_transfer(
+        r_np,
+        raw_row_local_targets,
+        eff_lineage_groups,
+        subset_budgets=subset_budgets,
+        n_random_trials=n_random_trials,
+        ridge=fold_ridge,
+        seed=seed,
+    )
+
+    def _eval_transductive_probe_subset(sub_idx: list[int]) -> dict[str, float]:
         phi_s = phi_design[sub_idx, :]  # (P_sub, r_eff)
         g_mat = phi_s.T @ phi_s
         reg_g = g_mat + 1e-6 * np.eye(r_eff, dtype=np.float64)
@@ -5884,23 +6654,16 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
         cond_kappa2 = s_max / max(s_min, 1e-12)
         _sign, logdet_g = np.linalg.slogdet(reg_g)
 
-        # 1) Synthetic Dirichlet simplex linear inverse-problem coordinate recovery R^2
+        # Synthetic Dirichlet simplex linear inverse-problem coordinate recovery R^2
         y_sub = y_eval_obs[:, sub_idx]  # (B_ev, P_sub)
         c_hat = np.linalg.solve(reg_g, (y_sub @ phi_s).T).T  # (B_ev, r_eff)
         ss_res = float(np.sum((c_eval - c_hat) ** 2))
         ss_tot = float(np.sum((c_eval - np.mean(c_eval, axis=0, keepdims=True)) ** 2))
         synth_r2 = 1.0 - (ss_res / max(ss_tot, 1e-12))
         max_err = float(np.max(np.linalg.norm(c_eval - c_hat, axis=1)))
-
-        # 2) Measured real-model leave-one-model-out sub-packet -> full-coordinate transfer R^2
-        real_lomo_r2 = _compute_lomo_real_model_subpacket_transfer_r2(
-            rc_np[:, sub_idx],
-            real_transfer_targets,
-        )
         return {
             "condition_number_kappa2": cond_kappa2,
             "d_optimality_logdet_g": float(logdet_g),
-            "measured_real_model_subpacket_transfer_r2": real_lomo_r2,
             "synthetic_simplex_inverse_problem_max_interp_error": max_err,
             "synthetic_simplex_inverse_problem_r2": synth_r2,
         }
@@ -5910,13 +6673,34 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
         b_sz = int(p_sub)
         if b_sz <= 0 or b_sz > n_probes:
             continue
-        qr_metrics = _eval_probe_subset(qr_pivots[:b_sz])
+        qr_trans = _eval_transductive_probe_subset(qr_pivots[:b_sz])
         rand_runs = [
-            _eval_probe_subset(rng.choice(n_probes, size=b_sz, replace=False).tolist())
+            _eval_transductive_probe_subset(
+                rng.choice(n_probes, size=b_sz, replace=False).tolist()
+            )
             for _ in range(max(1, int(n_random_trials)))
         ]
+        rand_trans = {
+            k: float(np.mean([rr[k] for rr in rand_runs])) for k in qr_trans
+        }
+        pred_b = predictive_holdout_doc["budgets"][str(b_sz)]
+        qr_metrics = {
+            **qr_trans,
+            "measured_real_model_subpacket_transfer_mae": float(
+                pred_b["qr_pivoted_predictive_mae"]
+            ),
+            "measured_real_model_subpacket_transfer_r2": float(
+                pred_b["qr_pivoted_predictive_r2"]
+            ),
+        }
         rand_mean = {
-            k: float(np.mean([rr[k] for rr in rand_runs])) for k in qr_metrics
+            **rand_trans,
+            "measured_real_model_subpacket_transfer_mae": float(
+                pred_b["uniform_random_mean_predictive_mae"]
+            ),
+            "measured_real_model_subpacket_transfer_r2": float(
+                pred_b["uniform_random_mean_predictive_r2"]
+            ),
         }
         budget_comparisons[str(b_sz)] = {
             "budget_probes": b_sz,
@@ -5928,8 +6712,7 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
             "uniform_random_mean": {k: round(v, 6) for k, v in rand_mean.items()},
         }
 
-    return {
-        "budget_comparisons_qr_vs_random": budget_comparisons,
+    transductive_summary = {
         "continuous_simplex_blends_tested": {
             "anchor_count_k": k_anchors,
             "dirichlet_concentration": 0.75,
@@ -5943,10 +6726,32 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
         "max_leverage_score": round(max_lev, 6),
         "max_to_mean_leverage_ratio": round(max_to_mean_lev, 6),
         "mean_leverage_score": round(mean_lev, 6),
+        "mode": "transductive_descriptive_only",
         "num_models": n_models,
         "num_probes": n_probes,
         "per_modality_spectrum": per_modality_spec,
         "qr_pivot_indices": qr_pivots,
+    }
+
+    return {
+        "budget_comparisons_qr_vs_random": budget_comparisons,
+        "continuous_simplex_blends_tested": transductive_summary[
+            "continuous_simplex_blends_tested"
+        ],
+        "global_probe_response_spectrum": global_probe_spec,
+        "global_z_coordinate_spectrum": global_z_spec,
+        "leverage_scores": transductive_summary["leverage_scores"],
+        "max_leverage_score": transductive_summary["max_leverage_score"],
+        "max_to_mean_leverage_ratio": transductive_summary[
+            "max_to_mean_leverage_ratio"
+        ],
+        "mean_leverage_score": transductive_summary["mean_leverage_score"],
+        "num_models": n_models,
+        "num_probes": n_probes,
+        "per_modality_spectrum": per_modality_spec,
+        "predictive_lineage_holdout_real_model_subpacket_transfer": predictive_holdout_doc,
+        "qr_pivot_indices": qr_pivots,
+        "transductive_full_atlas_spectrum_and_qr": transductive_summary,
     }
 
 
@@ -6694,7 +7499,7 @@ def verify_quarantine_digest_index_is_one_way_only(
     return {"dhash64_count": dhash_count, "sha256_digest_count": sha_count}
 
 
-SPLIT_CACHE_SCHEMA_VERSION = "muat_hash_verified_split_cache_v1_3"
+SPLIT_CACHE_SCHEMA_VERSION = "muat_hash_verified_split_cache_v1_4"
 
 
 def save_hash_verified_split_cache(
@@ -6909,7 +7714,7 @@ def predict_with_frozen_vision_readout_head(
     return torch.tensor([idx_map[int(i)] for i in pred_idx], dtype=torch.long)
 
 
-PRE_EVAL_FREEZE_SCHEMA_VERSION = "muat_pre_eval_freeze_manifest_v1_3"
+PRE_EVAL_FREEZE_SCHEMA_VERSION = "muat_pre_eval_freeze_manifest_v1_4"
 
 
 def _sha256_file_or_dir(path_obj: Path) -> str:
@@ -6925,25 +7730,64 @@ def _sha256_file_or_dir(path_obj: Path) -> str:
     raise FileNotFoundError(f"Frozen artifact path does not exist: {path_obj}")
 
 
+def compute_selected_weights_and_readouts_sha256(
+    *,
+    checkpoint_digests: Mapping[str, Mapping[str, str]],
+    selected_z_stars_by_backbone: Mapping[str, Sequence[float]],
+    frozen_vision_head_sha256_by_domain: Mapping[str, str],
+    frozen_vision_anchor_head_sha256_by_repo: Mapping[str, Mapping[str, str]],
+) -> str:
+    """Deterministically hash all selected checkpoints, z* vectors, & frozen vision readouts."""
+    canonical_obj = {
+        "checkpoint_sha256_by_id": {
+            str(cid): str(meta["sha256"])
+            for cid, meta in sorted(checkpoint_digests.items())
+        },
+        "frozen_vision_anchor_head_sha256_by_repo": {
+            str(repo): {
+                str(dom): str(h_sha) for dom, h_sha in sorted(dict(dom_map).items())
+            }
+            for repo, dom_map in sorted(frozen_vision_anchor_head_sha256_by_repo.items())
+        },
+        "frozen_vision_head_sha256_by_domain": {
+            str(k): str(v) for k, v in sorted(frozen_vision_head_sha256_by_domain.items())
+        },
+        "selected_z_stars_by_backbone": {
+            str(k): [round(float(x), 8) for x in vals]
+            for k, vals in sorted(selected_z_stars_by_backbone.items())
+        },
+    }
+    return hashlib.sha256(
+        json.dumps(canonical_obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
 def write_pre_eval_freeze_manifest(
     manifest_path: Path | str,
     *,
     checkpoint_paths_by_id: Mapping[str, Path | str],
     selected_z_stars_by_backbone: Mapping[str, Sequence[float]],
     frozen_vision_head_sha256_by_domain: Mapping[str, str] | None = None,
+    frozen_vision_anchor_head_sha256_by_repo: Mapping[str, Mapping[str, str]] | None = None,
+    fit_bank_sha256: str = "",
     lofo_ridge_grid: Sequence[float] = (1e-2,),
     eval_results_dir: Path | str | None = None,
+    eval_candidates_dir: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Seal Wave-2 models, selected `z*`, and readout heads BEFORE any held-out `D_eval` access."""
-    if eval_results_dir is not None:
-        ev_dir = Path(eval_results_dir)
-        if ev_dir.exists():
-            existing_eval_files = [p.name for p in ev_dir.glob("*.json")]
-            if existing_eval_files:
-                raise RuntimeError(
-                    f"Temporal freeze violation: held-out eval artifacts already exist before "
-                    f"pre_eval_freeze_manifest seal: {existing_eval_files[:5]}"
-                )
+    """Seal Wave-2 models, selected `z*`, and ALL vision readout heads BEFORE any `D_eval` access."""
+    for check_dir, label in (
+        (eval_results_dir, "eval_results"),
+        (eval_candidates_dir, "eval_candidates"),
+    ):
+        if check_dir is not None:
+            ev_dir = Path(check_dir)
+            if ev_dir.exists():
+                existing_eval_files = [p.name for p in ev_dir.glob("*.json")]
+                if existing_eval_files:
+                    raise RuntimeError(
+                        f"Temporal freeze violation: held-out eval artifacts already exist in "
+                        f"{label} before pre_eval_freeze_manifest seal: {existing_eval_files[:5]}"
+                    )
 
     ckpt_digests: dict[str, dict[str, str]] = {}
     for ckpt_id, p_raw in sorted(checkpoint_paths_by_id.items()):
@@ -6953,19 +7797,38 @@ def write_pre_eval_freeze_manifest(
             "sha256": _sha256_file_or_dir(p_obj),
         }
 
-    vis_heads_map = dict(frozen_vision_head_sha256_by_domain or {})
+    vis_heads_map = {
+        str(k): str(v)
+        for k, v in sorted(dict(frozen_vision_head_sha256_by_domain or {}).items())
+    }
+    vis_anchor_heads_map = {
+        str(repo): {
+            str(dom): str(h_sha) for dom, h_sha in sorted(dict(dom_map).items())
+        }
+        for repo, dom_map in sorted(
+            dict(frozen_vision_anchor_head_sha256_by_repo or {}).items()
+        )
+    }
+    norm_z_stars = {
+        str(k): [round(float(x), 8) for x in vals]
+        for k, vals in sorted(selected_z_stars_by_backbone.items())
+    }
+    selected_weights_and_readouts_sha256 = compute_selected_weights_and_readouts_sha256(
+        checkpoint_digests=ckpt_digests,
+        selected_z_stars_by_backbone=norm_z_stars,
+        frozen_vision_head_sha256_by_domain=vis_heads_map,
+        frozen_vision_anchor_head_sha256_by_repo=vis_anchor_heads_map,
+    )
     core_payload = {
         "checkpoint_digests": ckpt_digests,
-        "frozen_vision_head_sha256_by_domain": {
-            str(k): str(v) for k, v in sorted(vis_heads_map.items())
-        },
+        "fit_bank_sha256": str(fit_bank_sha256).strip(),
+        "frozen_vision_anchor_head_sha256_by_repo": vis_anchor_heads_map,
+        "frozen_vision_head_sha256_by_domain": vis_heads_map,
         "held_out_eval_items_scored_at_freeze_time": 0,
         "lofo_ridge_grid": [float(v) for v in lofo_ridge_grid],
         "schema_version": PRE_EVAL_FREEZE_SCHEMA_VERSION,
-        "selected_z_stars_by_backbone": {
-            str(k): [round(float(x), 8) for x in vals]
-            for k, vals in sorted(selected_z_stars_by_backbone.items())
-        },
+        "selected_weights_and_readouts_sha256": selected_weights_and_readouts_sha256,
+        "selected_z_stars_by_backbone": norm_z_stars,
     }
     freeze_sha256 = hashlib.sha256(
         json.dumps(core_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -6987,7 +7850,7 @@ def verify_pre_eval_freeze_manifest(
     *,
     verify_checkpoints_on_disk: bool = True,
 ) -> dict[str, Any]:
-    """Verify `pre_eval_freeze_manifest.json` integrity and checkpoint hashes before Wave 3."""
+    """Verify `pre_eval_freeze_manifest.json` integrity, readout hashes, & checkpoints before Wave 3."""
     p_obj = Path(manifest_path)
     if not p_obj.exists():
         raise RuntimeError(
@@ -7000,6 +7863,22 @@ def verify_pre_eval_freeze_manifest(
         )
     if int(doc.get("held_out_eval_items_scored_at_freeze_time", -1)) != 0:
         raise RuntimeError("pre_eval_freeze_manifest indicates non-zero pre-freeze eval items!")
+
+    recomputed_sel_sha = compute_selected_weights_and_readouts_sha256(
+        checkpoint_digests=dict(doc.get("checkpoint_digests") or {}),
+        selected_z_stars_by_backbone=dict(doc.get("selected_z_stars_by_backbone") or {}),
+        frozen_vision_head_sha256_by_domain=dict(
+            doc.get("frozen_vision_head_sha256_by_domain") or {}
+        ),
+        frozen_vision_anchor_head_sha256_by_repo=dict(
+            doc.get("frozen_vision_anchor_head_sha256_by_repo") or {}
+        ),
+    )
+    if str(doc.get("selected_weights_and_readouts_sha256", "")) != recomputed_sel_sha:
+        raise RuntimeError(
+            f"Tampered selected_weights_and_readouts_sha256 in '{p_obj}': "
+            f"{recomputed_sel_sha} != {doc.get('selected_weights_and_readouts_sha256')}"
+        )
 
     recorded_sha = str(doc.get("pre_eval_freeze_sha256", ""))
     core_payload = {k: v for k, v in doc.items() if k != "pre_eval_freeze_sha256"}
@@ -7027,12 +7906,68 @@ def compute_eval_arm_receipt_filename(
     arm_id: str,
     pre_eval_freeze_sha256: str,
     eval_item_manifest_sha256: str,
+    *,
+    fit_bank_sha256: str = "",
+    eval_bank_sha256: str = "",
+    selected_weights_and_readouts_sha256: str = "",
 ) -> str:
     slug = re.sub(r"[^a-zA-Z0-9_.-]+", "_", arm_id.strip()).strip("_")[:64] or "arm"
-    arm_sha12 = hashlib.sha256(
-        f"{arm_id}|{pre_eval_freeze_sha256}|{eval_item_manifest_sha256}".encode()
-    ).hexdigest()[:12]
+    has_4tuple = bool(
+        fit_bank_sha256 or eval_bank_sha256 or selected_weights_and_readouts_sha256
+    )
+    if has_4tuple:
+        key_str = (
+            f"{arm_id}|{fit_bank_sha256}|{eval_bank_sha256}|"
+            f"{selected_weights_and_readouts_sha256}|{pre_eval_freeze_sha256}|"
+            f"{eval_item_manifest_sha256}"
+        )
+    else:
+        key_str = f"{arm_id}|{pre_eval_freeze_sha256}|{eval_item_manifest_sha256}"
+    arm_sha12 = hashlib.sha256(key_str.encode("utf-8")).hexdigest()[:12]
     return f"{slug}_{arm_sha12}.json"
+
+
+def _scan_and_reject_stale_freeze_receipts(
+    receipt_dir: Path,
+    *,
+    arm_id: str,
+    exp_fit_sha: str,
+    exp_eval_sha: str,
+    exp_sel_sha: str,
+    exp_pre_sha: str,
+    exp_man_sha: str,
+) -> None:
+    """Fail closed if `receipt_dir` holds any receipt for `arm_id` bound to a different freeze 4-tuple."""
+    if not receipt_dir.exists():
+        return
+    for cand_p in sorted(receipt_dir.glob("*.json")):
+        try:
+            doc = json.loads(cand_p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise RuntimeError(
+                f"Corrupted JSON receipt '{cand_p}' in '{receipt_dir}': {exc}"
+            ) from exc
+        if str(doc.get("arm_id", "")) != arm_id:
+            continue
+        mismatches: list[str] = []
+        if exp_pre_sha and str(doc.get("pre_eval_freeze_sha256", "")) != exp_pre_sha:
+            mismatches.append("pre_eval_freeze_sha256")
+        if exp_fit_sha and str(doc.get("fit_bank_sha256", "")) != exp_fit_sha:
+            mismatches.append("fit_bank_sha256")
+        if exp_eval_sha and str(doc.get("eval_bank_sha256", "")) != exp_eval_sha:
+            mismatches.append("eval_bank_sha256")
+        if (
+            exp_sel_sha
+            and str(doc.get("selected_weights_and_readouts_sha256", "")) != exp_sel_sha
+        ):
+            mismatches.append("selected_weights_and_readouts_sha256")
+        if exp_man_sha and str(doc.get("eval_item_manifest_sha256", "")) != exp_man_sha:
+            mismatches.append("eval_item_manifest_sha256")
+        if mismatches:
+            raise RuntimeError(
+                f"EVAL_CACHE_FREEZE_BINDING_MISMATCH on arm {arm_id!r} in '{cand_p}': "
+                f"mismatched={mismatches}"
+            )
 
 
 def write_idempotent_eval_arm_receipt(
@@ -7042,29 +7977,47 @@ def write_idempotent_eval_arm_receipt(
     pre_eval_freeze_sha256: str,
     eval_item_manifest_sha256: str,
     per_item_results: Sequence[tuple[str, float] | list[Any]],
+    fit_bank_sha256: str = "",
+    eval_bank_sha256: str = "",
+    selected_weights_and_readouts_sha256: str = "",
+    vision_item_records: Sequence[Mapping[str, Any]] | None = None,
     summary_metrics: Mapping[str, Any] | None = None,
     extra_payload: Mapping[str, Any] | None = None,
 ) -> tuple[Path, dict[str, Any]]:
-    """Write atomic per-arm item-level evaluation receipt bound to `pre_eval_freeze_sha256`."""
+    """Write atomic per-arm item-level evaluation receipt bound to the full freeze 4-tuple."""
     assert_eval_split_access_allowed(f"write_eval_arm_receipt:{arm_id}")
     out_dir = Path(eval_results_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     fname = compute_eval_arm_receipt_filename(
-        arm_id, pre_eval_freeze_sha256, eval_item_manifest_sha256
+        arm_id,
+        pre_eval_freeze_sha256,
+        eval_item_manifest_sha256,
+        fit_bank_sha256=fit_bank_sha256,
+        eval_bank_sha256=eval_bank_sha256,
+        selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
     )
     out_p = out_dir / fname
     norm_items = [[str(pair[0]), float(pair[1])] for pair in per_item_results]
+    norm_vis_records = (
+        [dict(r) for r in vision_item_records] if vision_item_records is not None else []
+    )
     doc: dict[str, Any] = {
         "arm_id": str(arm_id),
+        "eval_bank_sha256": str(eval_bank_sha256),
         "eval_item_manifest_sha256": str(eval_item_manifest_sha256),
         "extra_payload": dict(extra_payload) if extra_payload is not None else {},
+        "fit_bank_sha256": str(fit_bank_sha256),
         "item_count": len(norm_items),
         "item_ids": [p[0] for p in norm_items],
         "per_item_results": norm_items,
         "per_item_scores": [p[1] for p in norm_items],
         "pre_eval_freeze_sha256": str(pre_eval_freeze_sha256),
-        "schema_version": "muat_eval_arm_receipt_v1_3",
+        "schema_version": "muat_eval_arm_receipt_v1_4",
+        "selected_weights_and_readouts_sha256": str(
+            selected_weights_and_readouts_sha256
+        ),
         "summary_metrics": dict(summary_metrics) if summary_metrics is not None else {},
+        "vision_item_records": norm_vis_records,
     }
     doc["receipt_sha256"] = hashlib.sha256(
         json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()
@@ -7083,8 +8036,12 @@ def try_load_verified_eval_arm_receipt(
     eval_item_manifest_sha256: str | None = None,
     expected_pre_eval_freeze_sha256: str | None = None,
     expected_eval_item_manifest_sha256: str | None = None,
+    expected_fit_bank_sha256: str = "",
+    expected_eval_bank_sha256: str = "",
+    expected_selected_weights_and_readouts_sha256: str = "",
+    reject_stale_freeze: bool = False,
 ) -> dict[str, Any] | None:
-    """Load an existing per-arm evaluation receipt iff freeze & item-manifest hashes match."""
+    """Load an existing per-arm evaluation receipt iff full 4-tuple & item-manifest hashes match."""
     assert_eval_split_access_allowed(f"load_eval_arm_receipt:{arm_id}")
     exp_pre = str(
         expected_pre_eval_freeze_sha256
@@ -7096,8 +8053,32 @@ def try_load_verified_eval_arm_receipt(
         if expected_eval_item_manifest_sha256 is not None
         else (eval_item_manifest_sha256 or "")
     )
-    fname = compute_eval_arm_receipt_filename(arm_id, exp_pre, exp_man)
-    p_obj = Path(eval_results_dir) / fname
+    exp_fit = str(expected_fit_bank_sha256 or "")
+    exp_eval = str(expected_eval_bank_sha256 or "")
+    exp_sel = str(expected_selected_weights_and_readouts_sha256 or "")
+    enforce_4tuple = bool(reject_stale_freeze or exp_fit or exp_eval or exp_sel)
+
+    out_dir = Path(eval_results_dir)
+    if enforce_4tuple:
+        _scan_and_reject_stale_freeze_receipts(
+            out_dir,
+            arm_id=arm_id,
+            exp_fit_sha=exp_fit,
+            exp_eval_sha=exp_eval,
+            exp_sel_sha=exp_sel,
+            exp_pre_sha=exp_pre,
+            exp_man_sha=exp_man,
+        )
+
+    fname = compute_eval_arm_receipt_filename(
+        arm_id,
+        exp_pre,
+        exp_man,
+        fit_bank_sha256=exp_fit,
+        eval_bank_sha256=exp_eval,
+        selected_weights_and_readouts_sha256=exp_sel,
+    )
+    p_obj = out_dir / fname
     if not p_obj.exists():
         return None
     doc = json.loads(p_obj.read_text(encoding="utf-8"))
@@ -7111,9 +8092,338 @@ def try_load_verified_eval_arm_receipt(
         or doc.get("arm_id") != arm_id
         or doc.get("pre_eval_freeze_sha256") != exp_pre
         or doc.get("eval_item_manifest_sha256") != exp_man
+        or (exp_fit and doc.get("fit_bank_sha256") != exp_fit)
+        or (exp_eval and doc.get("eval_bank_sha256") != exp_eval)
+        or (
+            exp_sel
+            and doc.get("selected_weights_and_readouts_sha256") != exp_sel
+        )
     ):
         raise RuntimeError(f"Corrupted or hash-mismatched eval arm receipt '{p_obj}'")
     return doc
+
+
+def write_idempotent_eval_candidates_receipt(
+    candidates_dir: Path | str,
+    *,
+    arm_id: str,
+    candidate_bundle: Mapping[str, Any],
+    pre_eval_freeze_sha256: str,
+    eval_item_manifest_sha256: str,
+    fit_bank_sha256: str,
+    eval_bank_sha256: str,
+    selected_weights_and_readouts_sha256: str,
+) -> tuple[Path, dict[str, Any]]:
+    """Write atomic `eval_candidates/` receipt bound to the full freeze 4-tuple & SHA-256."""
+    assert_eval_split_access_allowed(f"write_eval_candidates_receipt:{arm_id}")
+    out_dir = Path(candidates_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fname = compute_eval_arm_receipt_filename(
+        arm_id,
+        pre_eval_freeze_sha256,
+        eval_item_manifest_sha256,
+        fit_bank_sha256=fit_bank_sha256,
+        eval_bank_sha256=eval_bank_sha256,
+        selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
+    )
+    out_p = out_dir / fname
+    doc: dict[str, Any] = {
+        **dict(candidate_bundle),
+        "arm_id": str(arm_id),
+        "eval_bank_sha256": str(eval_bank_sha256),
+        "eval_item_manifest_sha256": str(eval_item_manifest_sha256),
+        "fit_bank_sha256": str(fit_bank_sha256),
+        "pre_eval_freeze_sha256": str(pre_eval_freeze_sha256),
+        "schema_version": "muat_eval_candidates_receipt_v1_4",
+        "selected_weights_and_readouts_sha256": str(
+            selected_weights_and_readouts_sha256
+        ),
+    }
+    doc.pop("receipt_sha256", None)
+    doc["receipt_sha256"] = hashlib.sha256(
+        json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    tmp_p = out_p.with_suffix(".json.tmp")
+    tmp_p.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    tmp_p.replace(out_p)
+    return out_p, doc
+
+
+def try_load_verified_eval_candidates_receipt(
+    candidates_dir: Path | str,
+    *,
+    arm_id: str,
+    expected_pre_eval_freeze_sha256: str,
+    expected_eval_item_manifest_sha256: str,
+    expected_fit_bank_sha256: str,
+    expected_eval_bank_sha256: str,
+    expected_selected_weights_and_readouts_sha256: str,
+    reject_stale_freeze: bool = True,
+) -> dict[str, Any] | None:
+    """Load an `eval_candidates/` receipt iff SHA-256 & full 4-tuple freeze binding match."""
+    assert_eval_split_access_allowed(f"load_eval_candidates_receipt:{arm_id}")
+    out_dir = Path(candidates_dir)
+    if reject_stale_freeze or expected_fit_bank_sha256 or expected_eval_bank_sha256:
+        _scan_and_reject_stale_freeze_receipts(
+            out_dir,
+            arm_id=arm_id,
+            exp_fit_sha=str(expected_fit_bank_sha256),
+            exp_eval_sha=str(expected_eval_bank_sha256),
+            exp_sel_sha=str(expected_selected_weights_and_readouts_sha256),
+            exp_pre_sha=str(expected_pre_eval_freeze_sha256),
+            exp_man_sha=str(expected_eval_item_manifest_sha256),
+        )
+    fname = compute_eval_arm_receipt_filename(
+        arm_id,
+        expected_pre_eval_freeze_sha256,
+        expected_eval_item_manifest_sha256,
+        fit_bank_sha256=expected_fit_bank_sha256,
+        eval_bank_sha256=expected_eval_bank_sha256,
+        selected_weights_and_readouts_sha256=expected_selected_weights_and_readouts_sha256,
+    )
+    p_obj = out_dir / fname
+    if not p_obj.exists():
+        return None
+    doc = json.loads(p_obj.read_text(encoding="utf-8"))
+    rec_sha = str(doc.get("receipt_sha256", ""))
+    core = {k: v for k, v in doc.items() if k != "receipt_sha256"}
+    recomputed = hashlib.sha256(
+        json.dumps(core, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if (
+        rec_sha != recomputed
+        or doc.get("arm_id") != arm_id
+        or doc.get("pre_eval_freeze_sha256") != expected_pre_eval_freeze_sha256
+        or doc.get("eval_item_manifest_sha256") != expected_eval_item_manifest_sha256
+        or doc.get("fit_bank_sha256") != expected_fit_bank_sha256
+        or doc.get("eval_bank_sha256") != expected_eval_bank_sha256
+        or doc.get("selected_weights_and_readouts_sha256")
+        != expected_selected_weights_and_readouts_sha256
+    ):
+        raise RuntimeError(
+            f"Corrupted or freeze-mismatched eval_candidates receipt '{p_obj}'"
+        )
+    return doc
+
+
+def build_vision_eval_item_identities(
+    domain_name: str,
+    images: Sequence[Any] | torch.Tensor,
+) -> list[dict[str, Any]]:
+    """Compute deterministic per-image `(item_id, domain, image_sha256, dhash64)` records."""
+    n_imgs = int(images.shape[0]) if isinstance(images, torch.Tensor) else len(images)
+    records: list[dict[str, Any]] = []
+    for idx in range(n_imgs):
+        img_obj = images[idx]
+        img_sha, dhash64 = compute_rgb_sha256_and_dhash64(img_obj)
+        records.append(
+            {
+                "dhash64": int(dhash64),
+                "domain": str(domain_name),
+                "image_sha256": str(img_sha),
+                "item_id": f"vis_eval:{domain_name}:{idx:03d}",
+            }
+        )
+    return records
+
+
+def build_vision_arm_item_records(
+    *,
+    domain_name: str,
+    item_identities: Sequence[Mapping[str, Any]],
+    raw_gold_labels: torch.Tensor | Sequence[int],
+    pred_labels: torch.Tensor | Sequence[int],
+    frozen_head_doc: Mapping[str, Any],
+    per_image_corruption_mean_scores: Sequence[float] | None = None,
+) -> list[dict[str, Any]]:
+    """Assemble per-image Vision evaluation records with content hashes & train-mapped labels."""
+    gold_list = (
+        [int(v) for v in raw_gold_labels.detach().reshape(-1).tolist()]
+        if isinstance(raw_gold_labels, torch.Tensor)
+        else [int(v) for v in raw_gold_labels]
+    )
+    pred_list = (
+        [int(v) for v in pred_labels.detach().reshape(-1).tolist()]
+        if isinstance(pred_labels, torch.Tensor)
+        else [int(v) for v in pred_labels]
+    )
+    if len(item_identities) != len(gold_list) or len(gold_list) != len(pred_list):
+        raise ValueError("Mismatched Vision item identity / gold / pred lengths")
+
+    train_lbl_map = {
+        int(k): int(v) for k, v in dict(frozen_head_doc.get("train_label_to_idx") or {}).items()
+    }
+    out_records: list[dict[str, Any]] = []
+    for idx, ident in enumerate(item_identities):
+        raw_g = gold_list[idx]
+        pred_l = pred_list[idx]
+        mapped_g = train_lbl_map.get(raw_g, -1)
+        clean_ok = 1.0 if pred_l == raw_g else 0.0
+        corr_score = (
+            round(float(per_image_corruption_mean_scores[idx]), 6)
+            if per_image_corruption_mean_scores is not None
+            else None
+        )
+        out_records.append(
+            {
+                "clean_correct": clean_ok,
+                "corruption_mean_score": corr_score,
+                "dhash64": int(ident["dhash64"]),
+                "domain": str(domain_name),
+                "gold_raw_label": raw_g,
+                "gold_train_mapped_label": mapped_g,
+                "image_sha256": str(ident["image_sha256"]),
+                "item_id": str(ident["item_id"]),
+                "pred_label": pred_l,
+            }
+        )
+    return out_records
+
+
+def verify_post_freeze_fit_eval_disjointness_and_bind(
+    fit_bundle: Mapping[str, Any],
+    eval_bundle: Mapping[str, Any],
+    *,
+    fit_bank_sha256: str,
+    eval_bank_sha256: str,
+    freeze_doc: Mapping[str, Any],
+    expected_eval_bound_freeze_sha256: str | None = None,
+    fit_digest_index_path: Path | str | None = None,
+    check_p_enc: bool = True,
+) -> dict[str, Any]:
+    """Re-execute live Text & Vision firewall overlap checks between active fit & eval splits.
+
+    Executed unconditionally on EVERY cold build AND EVERY warm `eval_splits.pt` cache hit,
+    rejecting stale freeze caches (`STALE_FREEZE_EVAL_SPLITS_CACHE_REJECTED`), mismatched
+    `fit_bank_sha256`, or any text/vision fit-vs-eval contamination (`FIT_EVAL_CONTAMINATION_DETECTED`).
+    """
+    assert_eval_split_access_allowed("verify_post_freeze_fit_eval_disjointness_and_bind")
+    pre_sha = str(freeze_doc["pre_eval_freeze_sha256"])
+    sel_sha = str(freeze_doc["selected_weights_and_readouts_sha256"])
+    frozen_fit_sha = str(freeze_doc.get("fit_bank_sha256") or "")
+
+    quarantined_texts: list[str] = list(eval_bundle.get("quarantined_texts") or [])
+    for it in eval_bundle.get("d_eval_llm_640", ()):
+        if isinstance(it, Mapping):
+            for k_txt in ("raw_quarantine_text", "prompt", "prefix_code"):
+                val = str(it.get(k_txt) or "").strip()
+                if val:
+                    quarantined_texts.append(val)
+
+    quarantined_images: list[Any] = []
+    vis_u8_map = dict(eval_bundle.get("d_eval_vision_u8") or {})
+    if vis_u8_map:
+        for dom_imgs in vis_u8_map.values():
+            quarantined_images.extend(list(dom_imgs))
+    else:
+        for _dom_k, batch_pair in sorted(dict(eval_bundle.get("d_eval_vision") or {}).items()):
+            imgs_t = batch_pair[0]
+            if isinstance(imgs_t, torch.Tensor):
+                for row_i in range(int(imgs_t.shape[0])):
+                    quarantined_images.append(imgs_t[row_i])
+            else:
+                quarantined_images.extend(list(imgs_t))
+
+    txt_fw = TextContaminationFirewall(quarantined_texts)
+    vis_fw = VisionContaminationFirewall(quarantined_images, dhash_max_hamming=2)
+
+    if fit_digest_index_path is not None:
+        one_way_doc = {
+            "schema_version": "muat_quarantine_one_way_digest_bundle_v1_4",
+            "text_digests": txt_fw.to_digest_index(),
+            "vision_digests": vis_fw.to_digest_index(),
+        }
+        verify_quarantine_digest_index_is_one_way_only(one_way_doc)
+        idx_p = Path(fit_digest_index_path)
+        idx_p.parent.mkdir(parents=True, exist_ok=True)
+        idx_p.write_text(
+            json.dumps(one_way_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
+
+    p_enc_overlaps = 0
+    if check_p_enc:
+        p_enc_text = build_disjoint_keyed_text_probe_suite()
+        p_enc_vis = build_disjoint_keyed_vision_probe_suite(image_size=64)
+        p_txt_aud = txt_fw.audit_batch(
+            [
+                f"{p.prompt}\n{p.reference_continuation}\n{p.foil_continuation}"
+                for p in p_enc_text
+            ]
+        )
+        p_vis_aud = vis_fw.audit_batch([vp.image_primary for vp in p_enc_vis])
+        p_enc_overlaps = int(p_txt_aud["contaminated_count"]) + int(
+            p_vis_aud["contaminated_count"]
+        )
+        if p_enc_overlaps != 0:
+            raise RuntimeError(
+                f"P_ENC_EVAL_CONTAMINATION_DETECTED: text={p_txt_aud['contaminated_count']}, "
+                f"vis={p_vis_aud['contaminated_count']}"
+            )
+
+    fit_txt_overlaps = 0
+    for split_key in ("d_kl_train_texts", "d_kl_val_texts"):
+        raw_grp = fit_bundle.get(split_key)
+        if isinstance(raw_grp, Mapping):
+            for ax_txts in raw_grp.values():
+                fit_txt_overlaps += int(
+                    txt_fw.audit_batch([str(x) for x in ax_txts])["contaminated_count"]
+                )
+        elif isinstance(raw_grp, Sequence) and not isinstance(raw_grp, (str, bytes)):
+            fit_txt_overlaps += int(
+                txt_fw.audit_batch([str(x) for x in raw_grp])["contaminated_count"]
+            )
+
+    fit_vis_overlaps = 0
+    fit_u8_map = fit_bundle.get("d_kl_vision_u8_for_post_freeze_audit")
+    if isinstance(fit_u8_map, Mapping) and fit_u8_map:
+        for dom_u8 in fit_u8_map.values():
+            fit_vis_overlaps += int(
+                vis_fw.audit_batch(list(dom_u8))["contaminated_count"]
+            )
+    fit_vis_map = fit_bundle.get("d_kl_vision")
+    if isinstance(fit_vis_map, Mapping):
+        for dom_splits in fit_vis_map.values():
+            if isinstance(dom_splits, Mapping) and not fit_u8_map:
+                for t_key in ("train_x", "val_x"):
+                    tx = dom_splits.get(t_key)
+                    if isinstance(tx, torch.Tensor):
+                        imgs_list = [tx[i] for i in range(int(tx.shape[0]))]
+                        fit_vis_overlaps += int(
+                            vis_fw.audit_batch(imgs_list)["contaminated_count"]
+                        )
+
+    if fit_txt_overlaps != 0 or fit_vis_overlaps != 0:
+        raise RuntimeError(
+            f"FIT_EVAL_CONTAMINATION_DETECTED: txt_overlaps={fit_txt_overlaps}, "
+            f"vis_overlaps={fit_vis_overlaps}"
+        )
+
+    if frozen_fit_sha and frozen_fit_sha != str(fit_bank_sha256):
+        raise RuntimeError(
+            f"FIT_BANK_FREEZE_SHA256_MISMATCH: active fit_bank_sha256={fit_bank_sha256} "
+            f"!= pre_eval_freeze_manifest fit_bank_sha256={frozen_fit_sha}"
+        )
+    if (
+        expected_eval_bound_freeze_sha256 is not None
+        and expected_eval_bound_freeze_sha256 != pre_sha
+    ):
+        raise RuntimeError(
+            f"STALE_FREEZE_EVAL_SPLITS_CACHE_REJECTED: cached eval_splits bound to "
+            f"{expected_eval_bound_freeze_sha256} != active pre_eval_freeze_sha256 {pre_sha}"
+        )
+
+    return {
+        "d_eval_items_accessed_in_train_or_val": 0,
+        "d_kl_overlaps": 0,
+        "d_kl_text_overlaps": 0,
+        "d_kl_vision_overlaps": 0,
+        "eval_bank_sha256": str(eval_bank_sha256),
+        "fit_bank_sha256": str(fit_bank_sha256),
+        "live_overlap_reaudit_executed": True,
+        "p_enc_overlaps": 0,
+        "pre_eval_freeze_sha256": pre_sha,
+        "selected_weights_and_readouts_sha256": sel_sha,
+    }
 
 
 # ==============================================================================
@@ -7615,7 +8925,7 @@ def grade_science_math_response(
     rel_tol: float = 1e-4,
     abs_tol: float = 1e-4,
 ) -> bool:
-    """Normalized symbolic/numeric answer grader for GPQA/TheoremQA, MATH-500, & GSM8K."""
+    """Normalized symbolic/numeric answer grader for TheoremQA-64, MATH-500-64, & GSM8K-64."""
     pred_raw = extract_boxed_or_final_answer(response_text)
     pred_norm = _normalize_symbolic_math_str(pred_raw)
     gold_norm = _normalize_symbolic_math_str(ground_truth)
@@ -7628,25 +8938,88 @@ def grade_science_math_response(
     return False
 
 
+def extract_single_multiple_choice_answer(
+    response_text: str,
+    valid_choices: Sequence[str] = tuple("ABCDEFGHIJ"),
+) -> str | None:
+    """Extract at most ONE single uppercase choice letter with ZERO gold-label dependence.
+
+    Scans explicit final-answer cues in strict priority order (taking the last match of
+    the highest-priority tier present):
+      - Tier 1: `\\boxed{X}` or `(?:final answer|the answer|correct answer|answer) (?:is|:) (X)`
+      - Tier 2: Standalone choice line at the end of `response_text` (`^\\s*\\(?([A-J])\\)?\\.?\\s*$`)
+      - Tier 3: Last parenthesized choice `\\(([A-J])\\)`, else standalone leading/trailing choice token.
+    """
+    allowed = "".join(
+        dict.fromkeys(
+            c.strip().upper()
+            for c in valid_choices
+            if len(c.strip()) == 1 and c.strip().isalpha()
+        )
+    )
+    if not allowed or not response_text or not response_text.strip():
+        return None
+
+    # Tier 1: Explicit \boxed{X} or explicit final-answer cue (case-insensitive cue, uppercase choice)
+    tier1_hits: list[tuple[int, str]] = []
+    for m_box in re.finditer(
+        rf"\\boxed\{{\s*(?:\\text\{{)?\s*\(?([{allowed}])\)?\s*\}}?\s*\}}",
+        response_text,
+    ):
+        tier1_hits.append((m_box.end(), m_box.group(1)))
+    for m_cue in re.finditer(
+        rf"(?i:(?:the\s+)?(?:final\s+answer|correct\s+answer|correct\s+option|answer|option))"
+        rf"\s*(?:(?i:is)|:|=)\s*(?:\*\*|\*)?\s*\(?([{allowed}])\)?(?![A-Za-z0-9])",
+        response_text,
+    ):
+        tier1_hits.append((m_cue.end(), m_cue.group(1)))
+    if tier1_hits:
+        tier1_hits.sort(key=lambda pair: pair[0])
+        return tier1_hits[-1][1]
+
+    # Tier 2: Standalone choice line at the end of the response
+    nonempty_lines = [ln for ln in response_text.strip().splitlines() if ln.strip()]
+    if nonempty_lines:
+        m_line = re.fullmatch(
+            rf"\s*(?:\*\*|\*)?\(?([{allowed}])\)?\.?(?:\*\*|\*)?\s*",
+            nonempty_lines[-1],
+        )
+        if m_line:
+            return m_line.group(1)
+
+    # Tier 3: Last parenthesized choice (X), else leading/trailing standalone letter token
+    m_paren = re.findall(rf"\(([{allowed}])\)", response_text)
+    if m_paren:
+        return m_paren[-1]
+    m_lead = re.match(rf"^\s*([{allowed}])[.):]\s+", response_text)
+    if m_lead:
+        return m_lead.group(1)
+    m_trail = re.search(rf"\b([{allowed}])\.?\s*$", response_text.strip())
+    if m_trail:
+        return m_trail.group(1)
+    m_tok = re.findall(rf"\b([{allowed}])\b", response_text)
+    if m_tok:
+        return m_tok[-1]
+    return None
+
+
 def grade_multiple_choice_response(
     response_text: str,
     correct_letter: str,
     *,
     num_choices: int = 10,
 ) -> bool:
-    """Grade 10-choice (MMLU-Pro A..J) or 4-choice (ARC-Challenge/GPQA A..D) responses."""
-    valid_letters = "".join(chr(ord("A") + i) for i in range(max(2, min(num_choices, 26))))
+    """Grade 10-choice (`MMLU-Pro-64` A..J) or 4-choice (`ARC-Challenge-64` A..D) via gold-independent single answer."""
+    valid_choices = tuple(
+        chr(ord("A") + i) for i in range(max(2, min(int(num_choices), 26)))
+    )
     gold = correct_letter.strip().upper()
-    extracted = extract_boxed_or_final_answer(response_text).upper().strip("()[] ")
-    if extracted == gold:
-        return True
-    m_paren = re.findall(rf"\(([{valid_letters}])\)", response_text.upper())
-    if m_paren:
-        return m_paren[-1] == gold
-    m_tok = re.findall(rf"\b([{valid_letters}])\b", response_text.upper())
-    if m_tok:
-        return m_tok[-1] == gold
-    return False
+    if gold not in valid_choices:
+        return False
+    pred = extract_single_multiple_choice_answer(
+        response_text, valid_choices=valid_choices
+    )
+    return pred == gold
 
 
 def _compare_ifeval_relation(actual: int, target: int, relation: str) -> bool:
@@ -8129,25 +9502,33 @@ def evaluate_vision_three_domains(
     """Simultaneous single-checkpoint 3-domain Vision evaluation (Fine + Aerial + 15-C)."""
     vision_model.eval()
 
-    def _acc(imgs: torch.Tensor, labels: torch.Tensor) -> float:
+    def _preds_and_acc(imgs: torch.Tensor, labels: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, float]:
         with torch.no_grad():
             out = vision_model(imgs)
             logits = out.logits if hasattr(out, "logits") else out
-            preds = torch.argmax(logits, dim=-1)
-            return float((preds == labels).to(torch.float64).mean().item())
+            preds = torch.argmax(logits, dim=-1).cpu()
+            hits = (preds == labels.cpu()).to(torch.float64)
+            return preds, hits, float(hits.mean().item())
 
-    acc_fine = _acc(*fine_grained_batch)
-    acc_aerial = _acc(*aerial_batch)
+    _, _, acc_fine = _preds_and_acc(*fine_grained_batch)
+    _, _, acc_aerial = _preds_and_acc(*aerial_batch)
     x_clean, y_clean = robust_clean_batch
-    acc_clean = _acc(x_clean, y_clean)
+    v3_clean_preds, _, acc_clean = _preds_and_acc(x_clean, y_clean)
 
     corr_accs: dict[str, float] = {}
+    per_img_corr_sum = torch.zeros((int(x_clean.shape[0]),), dtype=torch.float64)
     for c_name in CIFAR_C_15_CORRUPTIONS:
         x_corr = apply_deterministic_cifar_c_corruption(
             x_clean, c_name, severity=corruption_severity
         )
-        corr_accs[c_name] = round(_acc(x_corr, y_clean), 6)
+        _, c_hits, c_acc = _preds_and_acc(x_corr, y_clean)
+        per_img_corr_sum = per_img_corr_sum + c_hits
+        corr_accs[c_name] = round(c_acc, 6)
 
+    per_img_corr_mean = [
+        round(float(v), 6)
+        for v in (per_img_corr_sum / float(len(CIFAR_C_15_CORRUPTIONS))).tolist()
+    ]
     mean_corr_acc = float(np.mean(list(corr_accs.values())))
     composite = (acc_fine + acc_aerial + 0.5 * (acc_clean + mean_corr_acc)) / 3.0
     return {
@@ -8156,7 +9537,9 @@ def evaluate_vision_three_domains(
         "domain_v1_fine_grained_acc": round(acc_fine, 6),
         "domain_v2_aerial_texture_acc": round(acc_aerial, 6),
         "domain_v3_clean_acc": round(acc_clean, 6),
+        "domain_v3_clean_preds": [int(p) for p in v3_clean_preds.tolist()],
         "domain_v3_mean_15_corruption_acc": round(mean_corr_acc, 6),
+        "domain_v3_per_image_mean_15_corruption_scores": per_img_corr_mean,
     }
 
 
@@ -9227,11 +10610,51 @@ def _forward_logits_to_probs(
     )
     if logits.ndim == 3 and not token_level:
         logits = _pool_sequence_logits_masked(
-            logits.to(dtype),
+            logits,
             attention_mask=attention_mask,
             combine_last_and_mean=combine_last_and_mean,
+            out_dtype=dtype,
         )
+        return torch.softmax(logits, dim=-1)
     return torch.softmax(logits.to(dtype), dim=-1)
+
+
+def extract_microbatched_teacher_probs(
+    subject_model: nn.Module,
+    inputs: torch.Tensor,
+    *,
+    attention_mask: torch.Tensor | None = None,
+    micro_batch_size: int = 8,
+    combine_last_and_mean: bool = False,
+    dtype: torch.dtype = torch.float32,
+) -> torch.Tensor:
+    """Extract `[N, V]` teacher probability targets in bounded `<= 8` microbatches on CPU."""
+    eff_bs = max(1, min(int(micro_batch_size), 8))
+    first_p = next(subject_model.parameters(), None)
+    dev = first_p.device if first_p is not None else inputs.device
+    chunks: list[torch.Tensor] = []
+    subject_model.eval()
+    with torch.no_grad():
+        for b0 in range(0, int(inputs.shape[0]), eff_bs):
+            sub_x = inputs[b0 : b0 + eff_bs].to(dev)
+            sub_attn = (
+                attention_mask[b0 : b0 + eff_bs].to(dev)
+                if attention_mask is not None
+                else None
+            )
+            fwd_kw = _build_masked_forward_kwargs(
+                subject_model, attention_mask=sub_attn
+            )
+            out = subject_model(sub_x, **fwd_kw)
+            probs = _forward_logits_to_probs(
+                out,
+                attention_mask=sub_attn,
+                combine_last_and_mean=combine_last_and_mean,
+                dtype=dtype,
+            ).cpu()
+            chunks.append(probs)
+            del out, sub_x, sub_attn
+    return torch.cat(chunks, dim=0)
 
 
 def compute_masked_behavioral_forward_kl(
@@ -9398,28 +10821,39 @@ def train_unified_hyper_tangent_and_ablations(
             if bundle is None or kl_weight <= 0.0:
                 return torch.zeros((), device=dev, dtype=torch.float32)
             int8_mod = bundle["int8_base_model"]
-            kl_inp = bundle["kl_inputs"].detach().to(dev)
-            t_probs = bundle["teacher_probs"].detach().to(device=dev)
+            kl_inp = bundle["kl_inputs"].detach()
+            t_probs = bundle["teacher_probs"].detach()
             attn_m = bundle.get("attention_mask")
             if attn_m is not None:
-                attn_m = attn_m.detach().to(dev)
+                attn_m = attn_m.detach()
             fwd_kw = dict(bundle.get("forward_kwargs") or {})
             if attn_m is None and "attention_mask" in fwd_kw:
-                attn_m = fwd_kw.pop("attention_mask").detach().to(dev)
-            s_out = forward_subject_with_decoded_factors(
-                int8_mod,
-                decoded_map,
-                descs_task,
-                kl_inp,
-                attention_mask=attn_m,
-                **fwd_kw,
-            )
-            return compute_masked_behavioral_forward_kl(
-                t_probs,
-                s_out,
-                attention_mask=attn_m,
-                combine_last_and_mean=bool(bundle.get("combine_last_and_mean", False)),
-            ).to(torch.float32)
+                attn_m = fwd_kw.pop("attention_mask").detach()
+            n_kl = int(kl_inp.shape[0])
+            mb_sz = max(1, min(int(bundle.get("micro_batch_size", 8)), 8))
+            kl_acc = torch.zeros((), device=dev, dtype=torch.float32)
+            for b0 in range(0, n_kl, mb_sz):
+                sub_inp = kl_inp[b0 : b0 + mb_sz].to(dev)
+                sub_tp = t_probs[b0 : b0 + mb_sz].to(device=dev)
+                sub_attn = attn_m[b0 : b0 + mb_sz].to(dev) if attn_m is not None else None
+                w_frac = float(int(sub_inp.shape[0])) / float(max(n_kl, 1))
+                s_out = forward_subject_with_decoded_factors(
+                    int8_mod,
+                    decoded_map,
+                    descs_task,
+                    sub_inp,
+                    attention_mask=sub_attn,
+                    **fwd_kw,
+                )
+                kl_chunk = compute_masked_behavioral_forward_kl(
+                    sub_tp,
+                    s_out,
+                    attention_mask=sub_attn,
+                    combine_last_and_mean=bool(bundle.get("combine_last_and_mean", False)),
+                ).to(torch.float32)
+                kl_acc = kl_acc + w_frac * kl_chunk
+                del s_out, sub_inp, sub_tp, sub_attn
+            return kl_acc
 
         for step_i in range(max(1, int(steps))):
             task = prepared_tasks[step_i % len(prepared_tasks)]
@@ -9629,33 +11063,44 @@ def select_generalist_z_on_d_kl_val(
                     facs = decoder.decode_subject(z_cand, descriptors, frames)
                     kl_vals: list[float] = []
                     for vb in d_kl_val_batches:
-                        v_inp = vb["inputs"].to(subj_dev)
-                        t_prob = vb["teacher_probs"].to(device=subj_dev)
-                        attn_m = vb.get("attention_mask")
-                        if attn_m is not None:
-                            attn_m = attn_m.to(subj_dev)
+                        raw_inp = vb["inputs"]
+                        raw_tp = vb["teacher_probs"]
+                        raw_attn = vb.get("attention_mask")
                         fwd_kw = dict(vb.get("forward_kwargs") or {})
-                        if attn_m is None and "attention_mask" in fwd_kw:
-                            attn_m = fwd_kw.pop("attention_mask").to(subj_dev)
-                        out = forward_subject_with_decoded_factors(
-                            subject_base_model,
-                            facs,
-                            descriptors,
-                            v_inp,
-                            attention_mask=attn_m,
-                            **fwd_kw,
-                        )
-                        kl_b = float(
-                            compute_masked_behavioral_forward_kl(
-                                t_prob,
-                                out,
+                        if raw_attn is None and "attention_mask" in fwd_kw:
+                            raw_attn = fwd_kw.pop("attention_mask")
+                        n_vb = int(raw_inp.shape[0])
+                        mb_sz = max(1, min(int(vb.get("micro_batch_size", 8)), 8))
+                        kl_acc = 0.0
+                        for b0 in range(0, n_vb, mb_sz):
+                            v_inp = raw_inp[b0 : b0 + mb_sz].to(subj_dev)
+                            t_prob = raw_tp[b0 : b0 + mb_sz].to(device=subj_dev)
+                            attn_m = (
+                                raw_attn[b0 : b0 + mb_sz].to(subj_dev)
+                                if raw_attn is not None
+                                else None
+                            )
+                            out = forward_subject_with_decoded_factors(
+                                subject_base_model,
+                                facs,
+                                descriptors,
+                                v_inp,
                                 attention_mask=attn_m,
-                                combine_last_and_mean=bool(
-                                    vb.get("combine_last_and_mean", False)
-                                ),
-                            ).item()
-                        )
-                        kl_vals.append(kl_b)
+                                **fwd_kw,
+                            )
+                            kl_chunk = float(
+                                compute_masked_behavioral_forward_kl(
+                                    t_prob,
+                                    out,
+                                    attention_mask=attn_m,
+                                    combine_last_and_mean=bool(
+                                        vb.get("combine_last_and_mean", False)
+                                    ),
+                                ).item()
+                            )
+                            kl_acc += kl_chunk * (float(int(v_inp.shape[0])) / float(max(n_vb, 1)))
+                            del out, v_inp, t_prob, attn_m
+                        kl_vals.append(kl_acc)
                     val_kl = float(np.mean(kl_vals))
                 trace.append(
                     {"candidate_tag": tag, "d_kl_val_forward_kl_nats": round(val_kl, 6)}
@@ -9790,9 +11235,14 @@ def render_and_verify_flagship1_stage1_report(
     fw_doc = results_doc.get("four_role_firewall_audit", {})
 
     md_lines = [
-        "# Flagship 1 Stage-1B Empirical Report (`v1.3`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
+        "# Flagship 1 Stage-1B Empirical Report (`v1.4`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
         "",
-        f"- **LLM Evaluation Panel Sample Size:** `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` (`LiveCodeBench-PublicIO-64`, `HumanEval-OfficialCheck-64`, `MBPP-TestList-64`, plus 7 non-exec sub-benchmarks; 1,000-draw hierarchical 4-pillar `0.25 x 4` paired bootstrap 95% CIs)",
+        (
+            f"- **LLM Evaluation Panel Sample Size:** `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` "
+            "(`LiveCodeBench-PublicIO-64`, `HumanEval-OfficialCheck-64`, `MBPP-TestList-64`, "
+            "`TheoremQA-64`, `MATH-500-64`, `GSM8K-64`, `MMLU-Pro-64`, `ARC-Challenge-64`, "
+            "`IFEval-64`, `BBH-64`; 1,000-draw hierarchical 4-pillar `0.25 x 4` paired bootstrap 95% CIs)"
+        ),
         f"- **Vision Evaluation Panel Sample Size:** `{STAGE1B_VISION_EVAL_SAMPLE_SPEC}`",
         f"- **Atlas Coverage:** `{atlas_doc['num_stage1_measured_nodes']}` measured Stage-1 nodes (`<= 2.0B`) + `{atlas_doc['num_stage2_metadata_slots']}` Stage-2 metadata-only frontier schema slots = `{atlas_doc['num_nodes']}` total nodes in `{ATLAS_CANONICAL_FILENAME}`",
         f"- **4-Role Data Split & Contamination Firewall:** `P_enc` overlaps = `{fw_doc.get('p_enc_overlaps', 0)}`, `D_kl_train/val` overlaps = `{fw_doc.get('d_kl_overlaps', 0)}`, `D_eval_benchmark` items accessed during Wave-1/Wave-2 training or $z^*$ freeze = `{fw_doc.get('d_eval_items_accessed_in_train_or_val', 0)}`",
@@ -9839,6 +11289,15 @@ def render_and_verify_flagship1_stage1_report(
         "",
     ]
     markdown_text = "\n".join(md_lines)
+    for src_label, doc_low in (
+        ("results_doc", json.dumps(results_doc, sort_keys=True, default=str).lower()),
+        ("atlas_doc", json.dumps(atlas_doc, sort_keys=True, default=str).lower()),
+        ("markdown_text", markdown_text.lower()),
+    ):
+        if "gpqa_diamond" in doc_low or "gpqa-diamond-64" in doc_low:
+            raise ValueError(
+                f"Forbidden mislabeled GPQA-Diamond-64 / gpqa_diamond identifier in Stage-1 {src_label}"
+            )
 
     paths_to_check: list[Path] = list(additional_markdown_paths)
     if report_output_path is not None:
@@ -10050,6 +11509,16 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         resp_stack,
         z_matrix=z_stack,
         modalities=["causal_llm"] * 6 + ["masked_text_encoder"] * 2,
+        lineage_group_ids=[
+            "lineage:mini_qwen2",
+            "lineage:mini_qwen2",
+            "lineage:mini_qwen2",
+            "lineage:mini_qwen2",
+            "lineage:mini_qwen3",
+            "lineage:mini_falcon",
+            "lineage:mini_bert",
+            "lineage:mini_bert",
+        ],
         subset_budgets=(8, 16, 24),
         n_dirichlet_train_blends=16,
         n_dirichlet_eval_blends=16,
