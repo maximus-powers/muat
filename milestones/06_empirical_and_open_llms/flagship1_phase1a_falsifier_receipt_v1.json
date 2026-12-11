@@ -1,0 +1,309 @@
+{
+  "ast_phase1b_gate_audit": {
+    "gpus_bound": {
+      "run_flagship1_phase1a_census_remote": null,
+      "run_flagship1_phase1a_preflight_remote": null,
+      "run_flagship1_phase1b_stage1_gpu_worker_remote": "L4"
+    },
+    "phase1a_single_cpu_reservation_usd": 0.05,
+    "phase1a_two_run_cpu_reservation_usd": 0.1,
+    "phase1b_gate_default": false,
+    "phase1b_gate_kwarg": "confirm_neon_flagship1_phase1a_approved",
+    "phase1b_gpu_worker_count": 6,
+    "phase1b_gpu_worker_timeout_sec": 5400,
+    "phase1b_l4_worst_case_reservation_usd": 10.4075,
+    "timeouts": {
+      "run_flagship1_phase1a_census_remote": 420,
+      "run_flagship1_phase1a_preflight_remote": 420,
+      "run_flagship1_phase1b_stage1_gpu_worker_remote": 5400
+    }
+  },
+  "billing_ledger_handoff_for_carbon": {
+    "all_flagship1_phase1a_dispatches": [
+      {
+        "app_id": "ap-j3Nyms6AESSIvjOA983lOd",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_census_1797002160540_195",
+        "error_summary": "Deserialization failed because the 'torch' module is not available in the local environment.",
+        "failed_unix": 1797002244.139,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_census",
+        "started_unix": 1797002160.54,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-Lu21krqrk3DIH7pwlGPswp",
+        "completed_unix": 1797002357.359,
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_census_1797002288599_196",
+        "metered_upper_usd": 0.009515,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_census",
+        "started_unix": 1797002288.6,
+        "status": "COMPLETED_LOCAL",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420,
+        "worker_elapsed_secs": [
+          55.633
+        ]
+      },
+      {
+        "app_id": "ap-IoJ5XqzfVXBo5A3fp7DvG2",
+        "completed_unix": 1797002579.686,
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_census_1797002492122_197",
+        "metered_upper_usd": 0.011568,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_census",
+        "started_unix": 1797002492.122,
+        "status": "COMPLETED_LOCAL",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420,
+        "worker_elapsed_secs": [
+          74.115
+        ]
+      },
+      {
+        "app_id": "ap-9q1ElXnJfUk7WFYih0VEpP",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_preflight_1797002837395_198",
+        "error_summary": "Scoped Ruff check failed:\nBLE001 Do not catch blind exception: `Exception`\n   --> milestones/scripts/modal_flagship1_hyper_decoder.py:643:20\n    |\n641 |                 if cands:\n642 |                     break\n643 |             except Exception:\n    |                    ^^^^^^^^^\n644 |             ",
+        "failed_unix": 1797002852.046,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_preflight",
+        "started_unix": 1797002837.396,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-92qAcwpfnmOX3F2UGSDqHa",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_preflight_1797002925144_199",
+        "error_summary": "Pytest failed:\n\n==================================== ERRORS ====================================\n__ ERROR collecting model_zoo/muat_lib/tests/test_hyper_tangent_flagship1.py ___\nImportError while importing test module '/workspace/muat/model_zoo/muat_lib/tests/test_hyper_tangent_flagship1.py'.\nHint: ",
+        "failed_unix": 1797002939.823,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_preflight",
+        "started_unix": 1797002925.144,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-xcLl0nMLlU1o0YcTvdL8Si",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_preflight_1797002973112_200",
+        "error_summary": "Pytest failed:\nFFF.F..........F                                                         [100%]\n=================================== FAILURES ===================================\n__________________ test_unified_subsecond_falsifiers_under_1s __________________\n\n    def test_unified_subsecond_falsifiers_",
+        "failed_unix": 1797002990.045,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_preflight",
+        "started_unix": 1797002973.112,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-Gx2cEdWnjsp1GchWD1oLj2",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_preflight_1797003090047_201",
+        "error_summary": "Pytest failed:\nF..............                                                          [100%]\n=================================== FAILURES ===================================\n__________________ test_unified_subsecond_falsifiers_under_1s __________________\n\n    def test_unified_subsecond_falsifiers_",
+        "failed_unix": 1797003113.065,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_preflight",
+        "started_unix": 1797003090.048,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-oB6YhXqjCgaCGLAsVgXH9l",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_preflight_1797003161168_202",
+        "error_summary": "Pytest failed:\nF..............                                                          [100%]\n=================================== FAILURES ===================================\n__________________ test_unified_subsecond_falsifiers_under_1s __________________\n\n    def test_unified_subsecond_falsifiers_",
+        "failed_unix": 1797003175.534,
+        "metered_upper_usd": 0.05,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_preflight",
+        "started_unix": 1797003161.168,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420
+      },
+      {
+        "app_id": "ap-VjhEziXFb0hw55NTcyOGgx",
+        "completed_unix": 1797003245.626,
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship1_hyper_decoder_flagship1_phase1a_cpu_preflight_1797003233466_203",
+        "metered_upper_usd": 0.003962,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.05,
+        "stage": "flagship1_phase1a_cpu_preflight",
+        "started_unix": 1797003233.467,
+        "status": "COMPLETED_LOCAL",
+        "study_id": "flagship1_hyper_decoder",
+        "timeout_sec": 420,
+        "worker_elapsed_secs": [
+          5.659
+        ]
+      }
+    ],
+    "app_id": "ap-VjhEziXFb0hw55NTcyOGgx",
+    "cumulative_flagship1_phase1a_effective_usd": 0.325045,
+    "elapsed_sec": 5.659,
+    "isolated_billing_registry": "/tmp/flagship1_phase1a_billing.json",
+    "metered_upper_usd": 0.003962,
+    "phase1a_ceiling_usd": 0.5,
+    "phase1b_ast_reserved_l4_usd": 10.4075,
+    "reserved_upper_bound_usd": 0.05,
+    "study_id": "flagship1_hyper_decoder",
+    "study_subcap_usd": 12.0
+  },
+  "census_sha256": "b9b7cd171e404f3c366a8c1cef5341c809a9a9b3fd7c92f0985c76b55b81f802",
+  "elapsed_sec": 5.659,
+  "gpu_dispatches_executed": 0,
+  "manifest_stage1_model_count": 137,
+  "manifest_stage2_model_count": 30,
+  "manifest_v1_sha256": "94ff1e7831ba285df7ee0b12b8905df86cbc4a89cf603d54245dac9720f3ce07",
+  "markdown_repo_hygiene": {
+    "handoff_lines": 77,
+    "markdown_files_checked": 41
+  },
+  "modal_app_id": "ap-VjhEziXFb0hw55NTcyOGgx",
+  "prereg_markdown_sha256": "46f38d596288baae60a7ef348a8134e4ea7025d46d58921a8c9de4067fc25b5b",
+  "pytest_stdout": "...............                                                          [100%]\n15 passed, 1 deselected in 3.87s",
+  "ruff_stdout": "All checks passed!",
+  "schema_version": "muat_flagship1_phase1a_falsifier_receipt_v1",
+  "subsecond_falsifiers": {
+    "all_falsifiers_passed": true,
+    "elapsed_sec": 0.3955,
+    "f1_m2_lora_gauge_invariance": {
+      "balanced_merge_rel_err": 0.0,
+      "m2_gauge_drift": 3.4086753040821445e-14,
+      "naive_merge_rel_err": 3.635406,
+      "naive_vs_balanced_distortion_ratio": 3635.41,
+      "raw_factor_drift": 167.293765
+    },
+    "f2_anisotropic_sigma_h_functional_kl": {
+      "ablation2_weight_mse_kl_nats": 2.45282,
+      "hyper_tangent_functional_kl_nats": 2.2e-05,
+      "kl_improvement_factor": 111814.67
+    },
+    "f3_five_topology_single_pass_decode": {
+      "conv1x1_isometric_max_err": 3.552713678800501e-15,
+      "decoded_layer_counts": {
+        "tiny_bert": 6,
+        "tiny_convnext": 2,
+        "tiny_mobilevit": 8,
+        "tiny_qwen3": 14,
+        "tiny_vit": 6
+      },
+      "max_balanced_gauge_err": 3.9538365460359824e-14,
+      "max_zero_origin_norm": 0.0
+    },
+    "f4_cross_modal_interference_control": {
+      "routed_cross_modal_leakage_norm": 0.0,
+      "unrouted_control_leakage_norm": 5.70907
+    },
+    "f5_zero_contamination_firewalls": {
+      "clean_text_leaks_detected": 0,
+      "clean_vision_leaks_detected": 0,
+      "planted_text_leaks_caught": "4/4",
+      "planted_vision_leaks_caught": "2/2"
+    },
+    "f6_isolated_code_sandbox": {
+      "infinite_loop_killed_timed_out": true,
+      "valid_code_passed": true,
+      "wrong_code_rejected": true
+    },
+    "f7_stage2_native_8b_shape_decode": {
+      "eight_b_weights_downloaded": 0,
+      "emitted_8b_shapes": {
+        "layers.0.self_attn.q_proj": {
+          "a_bal_shape": [
+            4,
+            4096
+          ],
+          "b_bal_shape": [
+            4096,
+            4
+          ]
+        },
+        "layers.17.self_attn.k_proj": {
+          "a_bal_shape": [
+            4,
+            4096
+          ],
+          "b_bal_shape": [
+            1024,
+            4
+          ]
+        },
+        "layers.35.mlp.down_proj": {
+          "a_bal_shape": [
+            4,
+            14336
+          ],
+          "b_bal_shape": [
+            4096,
+            4
+          ]
+        },
+        "layers.35.mlp.gate_proj": {
+          "a_bal_shape": [
+            4,
+            4096
+          ],
+          "b_bal_shape": [
+            14336,
+            4
+          ]
+        }
+      },
+      "max_8b_balanced_gauge_err": 6.160422451500823e-15,
+      "stage1_8b_gpu_spend_usd": 0.0
+    },
+    "f8_muat_atlas_interpretability_and_int2_collapse": {
+      "atlas_export_num_nodes": 16,
+      "atlas_export_schema": "muat_open_model_behavioral_atlas_v1",
+      "held_out_family_composite_r2_muat_atlas": 0.998837,
+      "held_out_family_composite_r2_probex_weight": -97.714735,
+      "int2_behavioral_tv": 0.732571,
+      "int2_collapse_flagged": true,
+      "int2_raw_weight_cosine": 0.998452,
+      "interference_pairs_detected": 3,
+      "intrinsic_dim_d_z_95": 3
+    },
+    "f9_standalone_merged_safetensors_export": {
+      "bf16_export_max_logit_diff": 0.316695,
+      "fp32_export_max_logit_diff": 3.672e-05,
+      "peft_dependency_required": false,
+      "tied_aliases_preserved": {
+        "lm_head.weight": "embed_tokens.weight"
+      }
+    }
+  }
+}
