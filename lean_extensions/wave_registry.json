@@ -246,6 +246,50 @@
       "spec_import": "MuatExtensions.FrameworkWave5Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave5Spec.lean",
       "status": "APPROVED"
+    },
+    "6": {
+      "bindings": [
+        [
+          "Muat.Extensions.HistogramSampledExcessBrierAndCollisionUnbiasednessStmt",
+          "Muat.Extensions.histogram_sampled_excess_brier_and_collision_unbiasedness",
+          "wave6_ext_33"
+        ],
+        [
+          "Muat.Extensions.SubdomainWeightedDualGramWoodburyEquivalenceAndImbalanceCrowdingStmt",
+          "Muat.Extensions.subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding",
+          "wave6_ext_34"
+        ],
+        [
+          "Muat.Extensions.UpstreamSurfaceCorruptionPropagationAndSourceAnchoredMaskingGainStmt",
+          "Muat.Extensions.upstream_surface_corruption_propagation_and_source_anchored_masking_gain",
+          "wave6_ext_35"
+        ],
+        [
+          "Muat.Extensions.PreEditMRISubspaceCosineMinNormBlowupBoundStmt",
+          "Muat.Extensions.pre_edit_mri_subspace_cosine_min_norm_blowup_bound",
+          "wave6_ext_36"
+        ],
+        [
+          "Muat.Extensions.TwoLayerBlockwiseLinearizedFeatureSpanExpansionStmt",
+          "Muat.Extensions.two_layer_blockwise_linearized_feature_span_expansion",
+          "wave6_ext_37"
+        ]
+      ],
+      "files": {
+        "MuatExtensions/FrameworkWave6Proofs.lean": "4ef21af042f74774a49f3270daedc1df0828913c8b58004a76fe437f297ee596",
+        "MuatExtensions/FrameworkWave6Spec.lean": "6474a7b3772e2f43270b3d4a514c0f25a281bac21880edcbd1d1f20bd0bcf03e"
+      },
+      "proof_imports": [
+        "MuatExtensions.FrameworkWave6Proofs"
+      ],
+      "proof_relpath": "MuatExtensions/FrameworkWave6Proofs.lean",
+      "scope_notes": {
+        "wave6_ext_34_thm67": "Unweighted loss has total row weight nMaj + nRare, balanced loss has total row weight 2, and the same numerical ridge lambda is applied to both; (1 + lambda) * nRare < nMaj + lambda is exact for those objectives (at equal total row mass and equal lambda the shared-feature criterion simplifies to nMaj > nRare).",
+        "wave6_ext_37_thm70": "On the 4x2 witness, squared Frobenius residuals for head-only, internal-only, joint first-order linearized (H dW2 + Z dW1 W2), and exact finite joint editing are 2, 2, 1, and 0 respectively; the bilinear cross-term (Z dW1) dW2 supplies the sole missing entry (row 4, output 2)."
+      },
+      "spec_import": "MuatExtensions.FrameworkWave6Spec",
+      "spec_relpath": "MuatExtensions/FrameworkWave6Spec.lean",
+      "status": "PROOFS_VERIFIED_PENDING_ASTRA_REPLAY"
     }
   }
 }

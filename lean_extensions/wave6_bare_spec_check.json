@@ -1,0 +1,17 @@
+{
+  "comment_free_verified": true,
+  "elapsed_sec": 68.248,
+  "hydrated_lean_image_object_id": "im-f06ac3gWrgtTxAl6uHSqUF",
+  "lean_4_16_0_wave6_bare_spec_ok": true,
+  "prior_extension_files_verified": 12,
+  "wave6_proofs_present": false,
+  "wave6_prop_declarations_checked": [
+    "Muat.Extensions.HistogramSampledExcessBrierAndCollisionUnbiasednessStmt",
+    "Muat.Extensions.SubdomainWeightedDualGramWoodburyEquivalenceAndImbalanceCrowdingStmt",
+    "Muat.Extensions.UpstreamSurfaceCorruptionPropagationAndSourceAnchoredMaskingGainStmt",
+    "Muat.Extensions.PreEditMRISubspaceCosineMinNormBlowupBoundStmt",
+    "Muat.Extensions.TwoLayerBlockwiseLinearizedFeatureSpanExpansionStmt"
+  ],
+  "wave6_spec_sha256": "6474a7b3772e2f43270b3d4a514c0f25a281bac21880edcbd1d1f20bd0bcf03e",
+  "wave_verified": 6
+}
