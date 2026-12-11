@@ -81,6 +81,20 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     # Independent fresh-context Gemini-4-Neon adversarial verifier apps (booked once per ID)
     "ap-NgfpTc7zQpo9IESFqEf1ZI": "neon_independent_verifiers",
     "ap-4sOmypAx8iIloe7yxADFkY": "neon_independent_verifiers",
+    "ap-T4Lfr56ce6oPKxSjPkli9K": "neon_independent_verifiers",
+    "ap-pk69X1Sal1SUJEx7XdL1kN": "neon_independent_verifiers",
+    "ap-KriCgdOjM8uJ9ZitjBRzTE": "neon_independent_verifiers",
+    "ap-6BHep5GWvR4hQ2wf8FL9XF": "neon_independent_verifiers",
+    "ap-t42Op8eTAux0oebE7T4WMl": "neon_independent_verifiers",
+    # Lane B Multi-Scale B=1..10 Complexity Sweep apps (booked once per ID)
+    "ap-71Iaur902O9FQFXvg9DZHD": "lane_b_b10_multiscale",
+    "ap-gsAYeRy4oOaoS5jIloLA4v": "lane_b_b10_multiscale",
+    "ap-ObJSpWTDo5mK0XmjMSlJNQ": "lane_b_b10_multiscale",
+    # Lane C Full-Checkpoint INT8/INT4 Training -> FP32 Transfer apps (booked once per ID)
+    "ap-IqoZ9yOkcLKfwBSVomLXmb": "lane_c_full_quant_transfer",
+    "ap-T4uCeuAVN9AnS40dNc1e3H": "lane_c_full_quant_transfer",
+    "ap-N8wdZ0sUPmQVtWqZJ3HKtZ": "lane_c_full_quant_transfer",
+    "ap-YgIYXsNM1oGX27zNUvHaqR": "lane_c_full_quant_transfer",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",

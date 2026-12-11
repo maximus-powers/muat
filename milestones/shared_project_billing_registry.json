@@ -2654,6 +2654,229 @@
       "worker_elapsed_secs": [
         245.05
       ]
+    },
+    {
+      "app_id": "ap-T4Lfr56ce6oPKxSjPkli9K",
+      "completed_unix": 1796970650.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_a_v1_2_4_audit_1796970500000_151",
+      "metered_upper_usd": 0.019167,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.03,
+      "stage": "neon_lane_a_v1_2_4_pre_dispatch_adversarial_audit",
+      "started_unix": 1796970500.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 240,
+      "worker_elapsed_secs": [
+        142.504
+      ]
+    },
+    {
+      "app_id": "ap-71Iaur902O9FQFXvg9DZHD",
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_b_b10_multiscale_cpu_falsifier_1796969600000_152",
+      "error_summary": "Initial Lane B CPU preflight diagnostic failure (retained full reservation)",
+      "failed_unix": 1796969700.0,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_b_multiscale_b10_cpu_falsifiers",
+      "started_unix": 1796969600.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "lane_b_b10_multiscale",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-gsAYeRy4oOaoS5jIloLA4v",
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_b_b10_multiscale_cpu_falsifier_1796969800000_153",
+      "error_summary": "Second Lane B CPU preflight diagnostic failure (retained full reservation)",
+      "failed_unix": 1796969900.0,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_b_multiscale_b10_cpu_falsifiers",
+      "started_unix": 1796969800.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "lane_b_b10_multiscale",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-ObJSpWTDo5mK0XmjMSlJNQ",
+      "completed_unix": 1796970150.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_b_b10_multiscale_cpu_falsifier_1796970030000_154",
+      "metered_upper_usd": 0.015583,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_b_multiscale_b10_cpu_falsifiers",
+      "started_unix": 1796970030.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "lane_b_b10_multiscale",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        110.247
+      ]
+    },
+    {
+      "app_id": "ap-IqoZ9yOkcLKfwBSVomLXmb",
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_c_full_quant_transfer_cpu_falsifier_1796969900000_155",
+      "error_summary": "Initial Lane C CPU preflight Ruff style check failure (retained full reservation)",
+      "failed_unix": 1796969915.0,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_c_full_quant_cpu_falsifiers",
+      "started_unix": 1796969900.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "lane_c_full_quant_transfer",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-T4uCeuAVN9AnS40dNc1e3H",
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_c_full_quant_transfer_cpu_falsifier_1796970100000_156",
+      "error_summary": "Second Lane C CPU preflight dual-Gram kwarg fix failure (retained full reservation)",
+      "failed_unix": 1796970145.0,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_c_full_quant_cpu_falsifiers",
+      "started_unix": 1796970100.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "lane_c_full_quant_transfer",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-N8wdZ0sUPmQVtWqZJ3HKtZ",
+      "completed_unix": 1796970550.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_c_full_quant_transfer_cpu_falsifier_1796970380000_157",
+      "metered_upper_usd": 0.02075,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_c_full_quant_cpu_falsifiers",
+      "started_unix": 1796970380.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "lane_c_full_quant_transfer",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        156.7522
+      ]
+    },
+    {
+      "app_id": "ap-YgIYXsNM1oGX27zNUvHaqR",
+      "completed_unix": 1796970780.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "lane_c_full_quant_transfer_cpu_falsifier_1796970630000_158",
+      "metered_upper_usd": 0.018556,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "lane_c_full_quant_cpu_falsifiers",
+      "started_unix": 1796970630.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "lane_c_full_quant_transfer",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        137.0017
+      ]
+    },
+    {
+      "app_id": "ap-oP2K2ZfxzcOJIRSIyazHXY",
+      "completed_unix": 1796971337.293,
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_hf_pilot_a3_stage2_pilot_2xL4_vision_text_v1_2_4_diagnostic_1796971034222_159",
+      "metered_upper_usd": 0.164156,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 1.169167,
+      "stage": "a3_stage2_pilot_2xL4_vision_text_v1_2_4_diagnostic",
+      "started_unix": 1796971034.222,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "real_hf_pilot",
+      "timeout_sec": 1800,
+      "worker_elapsed_secs": [
+        292.164,
+        161.715
+      ]
+    },
+    {
+      "app_id": "ap-pk69X1Sal1SUJEx7XdL1kN",
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_b_v1_audit_1796970450000_160",
+      "error_summary": "Pre-container image build failure on Neon Lane B verifier (retained full reservation)",
+      "failed_unix": 1796970460.0,
+      "metered_upper_usd": 0.043333,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.043333,
+      "stage": "neon_lane_b_v1_spec_adversarial_audit",
+      "started_unix": 1796970450.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 360
+    },
+    {
+      "app_id": "ap-KriCgdOjM8uJ9ZitjBRzTE",
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_b_v1_audit_1796970520000_161",
+      "error_summary": "Adversarial replay caught non-deterministic Scale-1 W0 accuracy 0.9375 <= 0.95 (retained full reservation)",
+      "failed_unix": 1796970685.0,
+      "metered_upper_usd": 0.043333,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.043333,
+      "stage": "neon_lane_b_v1_spec_adversarial_audit",
+      "started_unix": 1796970520.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 360
+    },
+    {
+      "app_id": "ap-6BHep5GWvR4hQ2wf8FL9XF",
+      "completed_unix": 1796970995.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_b_v1_audit_1796970790000_162",
+      "metered_upper_usd": 0.025243,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.043333,
+      "stage": "neon_lane_b_v1_spec_adversarial_audit",
+      "started_unix": 1796970790.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 360,
+      "worker_elapsed_secs": [
+        197.189
+      ]
+    },
+    {
+      "app_id": "ap-t42Op8eTAux0oebE7T4WMl",
+      "completed_unix": 1796971510.0,
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_c_v1_audit_1796971430000_163",
+      "metered_upper_usd": 0.011188,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.036667,
+      "stage": "neon_lane_c_v1_spec_adversarial_audit",
+      "started_unix": 1796971430.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 300,
+      "worker_elapsed_secs": [
+        70.689
+      ]
     }
   ],
   "global_project_cap_usd": 50.0,
@@ -2725,7 +2948,7 @@
       "study_id": "lean_waves"
     },
     "ap-31JsnJbqRCbTHDctAVA3jZ": {
-      "cost_usd": 0.01852716,
+      "cost_usd": 0.02264106,
       "description": "muat-real-hf-pilot-v1-2",
       "study_id": "real_hf_pilot"
     },
@@ -2813,6 +3036,11 @@
       "cost_usd": 0.00547005,
       "description": "muat-generic-lean-wave-verifier",
       "study_id": "lean_waves"
+    },
+    "ap-6BHep5GWvR4hQ2wf8FL9XF": {
+      "cost_usd": 0.01762776,
+      "description": "muat-neon-verifier-lane-b-spec",
+      "study_id": "neon_independent_verifiers"
     },
     "ap-6HeHAZDnSMm3lMr75yag13": {
       "cost_usd": 6.271e-05,
@@ -3084,6 +3312,11 @@
       "description": "muat-verify-docs-and-dashboard",
       "study_id": "docs_infra"
     },
+    "ap-KriCgdOjM8uJ9ZitjBRzTE": {
+      "cost_usd": 0.01392155,
+      "description": "muat-neon-verifier-lane-b-spec",
+      "study_id": "neon_independent_verifiers"
+    },
     "ap-KtjJmlpnFoxE9LXP5UVWXC": {
       "cost_usd": 0.00469882,
       "description": "muat-zoo1-s-c1e-wide-30k-dev-exploration",
@@ -3118,6 +3351,11 @@
       "cost_usd": 0.01414486,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
+    },
+    "ap-N8wdZ0sUPmQVtWqZJ3HKtZ": {
+      "cost_usd": 0.01459373,
+      "description": "muat-lane-c-full-quant-transfer",
+      "study_id": "lane_c_full_quant_transfer"
     },
     "ap-N9pvvJmNJUSTe9vSCV5vfD": {
       "cost_usd": 0.0003451,
@@ -3239,8 +3477,13 @@
       "description": "muat-zoo1-s1r-ladder-runner",
       "study_id": "s1r"
     },
+    "ap-T4Lfr56ce6oPKxSjPkli9K": {
+      "cost_usd": 0.01278535,
+      "description": "muat-neon-verifier-lane-a-v124",
+      "study_id": "neon_independent_verifiers"
+    },
     "ap-T4uCeuAVN9AnS40dNc1e3H": {
-      "cost_usd": 0.00281958,
+      "cost_usd": 0.00364186,
       "description": "muat-lane-c-full-quant-transfer",
       "study_id": "lane_c_full_quant_transfer"
     },
@@ -3338,6 +3581,11 @@
       "cost_usd": 0.00126604,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
+    },
+    "ap-YgIYXsNM1oGX27zNUvHaqR": {
+      "cost_usd": 0.01224572,
+      "description": "muat-lane-c-full-quant-transfer",
+      "study_id": "lane_c_full_quant_transfer"
     },
     "ap-ZShPibgj7mfWwLFAEqH0Qd": {
       "cost_usd": 0.08660024,
@@ -3669,6 +3917,11 @@
       "description": "muat-zoo1-s-c1e-wide-30k-dev-exploration",
       "study_id": "s_prior"
     },
+    "ap-oP2K2ZfxzcOJIRSIyazHXY": {
+      "cost_usd": 0.15682572,
+      "description": "muat-real-hf-pilot-v1-2",
+      "study_id": "real_hf_pilot"
+    },
     "ap-ofGqqjfT4uzDxUY9J2fpeL": {
       "cost_usd": 0.00062057,
       "description": "muat-zoo1-s1r-ladder-runner",
@@ -3688,6 +3941,11 @@
       "cost_usd": 0.00293919,
       "description": "muat-zoo1-s-c1e-wide-30k-dev-exploration",
       "study_id": "s_prior"
+    },
+    "ap-pk69X1Sal1SUJEx7XdL1kN": {
+      "cost_usd": 1.185e-05,
+      "description": "muat-neon-verifier-lane-b-spec",
+      "study_id": "neon_independent_verifiers"
     },
     "ap-pnccNJxBtoEpiIgqko2bVJ": {
       "cost_usd": 0.00028128,
