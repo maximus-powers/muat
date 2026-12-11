@@ -75,6 +75,7 @@ SCOPED_RUFF_TARGETS = [
     "milestones/scripts/modal_zoo1_s1r_v1_2_driver.py",
     "milestones/scripts/modal_export_s1r_sentinel_saved_qc.py",
     "milestones/scripts/modal_real_hf_zoo_census.py",
+    "milestones/scripts/modal_real_hf_zoo_v1_1_sidecar.py",
 ]
 
 ABLATION_CPU_TIMEOUT_SEC = 420

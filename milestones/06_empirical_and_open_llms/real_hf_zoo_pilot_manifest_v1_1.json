@@ -1,0 +1,326 @@
+{
+  "approved_real_hf_total_carveout_usd": 12.0,
+  "bounded_first_dispatch_cost_matrix": {
+    "astra_independent_replay_allowance_usd": 0.45,
+    "container_overhead_sec": 30,
+    "expected_settled_l4_spend_usd": 0.479167,
+    "expected_wall_clock_elapsed_per_worker_sec": 720,
+    "hardware": "Modal L4 GPU (24 GB VRAM, $1.15/hr)",
+    "n_parallel_l4_workers": 2,
+    "sealed_test_looks_in_pilot": 0,
+    "worker_decorated_timeout_sec": 1800,
+    "worst_case_pre_dispatch_reservation_usd": 1.169167
+  },
+  "earned_next_stage_and_one_look_escrow_rules": {
+    "one_look_callback_rule": "Export complete per-branch, per-example sufficient statistics in JSON so independent verification replays every metric and CI on CPU without a second private evaluation.",
+    "stage2_dev_earns_stage3_5m_10m_expansion_if": "All pre-codec subject checks pass, 0 post-edit checkpoints exceed 10,000,000 unique params, Regime P local-frame / balanced-LoRA beats unmodified/head-only parent baseline on >= 80% of dev_val branches with 95% branch-bootstrap LCB > 0, and cumulative Real-HF spend <= $6.50."
+  },
+  "frozen_split_and_provenance_contract": {
+    "costed_call_matrix_fields": [
+      "setup_parent_readout_forwards",
+      "offline_meta_train_subject_forwards",
+      "per_edit_p_probe_forwards",
+      "per_edit_d_fit_train_and_stop_forwards",
+      "total_distinct_target_inputs_revealed",
+      "total_target_tokens_or_pixels_processed"
+    ],
+    "deterministic_split_seed": 20261211,
+    "example_grouping_rule": "Deterministic SHA-256 hash partition grouped by source image/scene ID (Vision) or canonical lowercased utterance / parallel-translation ID (Text) across P_probe (256 unlabeled), D_fit (up to 1024 labeled, internally split 80%/20% into D_fit_train/D_fit_stop within the declared P budget), D_prot (256 protected reference inputs), and untouched D_audit (512 evaluation examples).",
+    "lineage_dedup_and_fingerprint_fields": [
+      "parent_repo_id_and_40char_revision",
+      "child_repo_id_and_40char_revision",
+      "canonical_fp32_cast_backbone_sha256",
+      "native_checkpoint_source_dtype_origin",
+      "processor_and_sorted_id2label_sha256",
+      "post_edit_unique_params_by_data_ptr_lte_10000000"
+    ],
+    "missing_declared_datasets_policy": "The 56 clean candidates (57 in the 111 literal scrub) lacking declared_datasets are excluded from confirmatory scoring unless model-card + label-map provenance uniquely identifies the upstream training split and an independent evaluation holdout is verified."
+  },
+  "global_project_cap_usd": 50.0,
+  "hard_unique_param_ceiling": 10000000,
+  "pilot_study_id": "real_hf_pilot",
+  "pilot_study_subcap_usd": 2.5,
+  "schema_version": "muat_real_hf_pilot_manifest_v1_1",
+  "selected_max_option": "Option_A1_primary_cohort",
+  "stories260k_in_primary_ladder": false,
+  "sub_1m_large_vocab_text_cell_status": "ABSENT_IN_BOUNDED_SEARCH_EMPTY_CELL",
+  "sub_1m_vision_hf_parent_tree_status": "SINGLE_PARENT_TREE_APPLE_MOBILEVIT_XX_SMALL_5_CHILDREN_K_IN_2_10_13__NO_100WAY_HF_CHILD",
+  "sub_experiment_p1_matched_real_hf_trees": {
+    "cross_topology_and_sub1m_case_panels": [
+      {
+        "cell": "100K_to_1M::vision",
+        "child": "Manuappu5670/mobilevit-xx-small-finetuned-eurosat",
+        "child_unique_params": 954234,
+        "dataset": "timm/eurosat-rgb (10-class)",
+        "parent": "apple/mobilevit-xx-small",
+        "role": "dev_val_sub1m_case_study"
+      },
+      {
+        "cell": "1M_to_5M::vision_food101_cross_design",
+        "dataset": "ethz/food101 (101-class validation split)",
+        "pairs": [
+          [
+            "timm/mobilenetv3_small_100.lamb_in1k",
+            "evalstate/food101-mobilenet-demo",
+            1621381
+          ],
+          [
+            "google/mobilenet_v2_1.0_224",
+            "rajkr/mobilenet-v2-food101",
+            2353253
+          ],
+          [
+            "apple/mobilevit-small",
+            "Tr13/my_awesome_food_model",
+            5002373
+          ],
+          [
+            "google/efficientnet-b1",
+            "gabrielganan/efficientnet_b1-food101",
+            6642565
+          ]
+        ],
+        "scope_label": "CROSS_DESIGN_FIXED_DATASET_COMPARISON"
+      },
+      {
+        "cell": "1M_to_5M::text_causal_lm",
+        "child": "EphAsad/IllaryiaStories-1M",
+        "child_unique_params": 3745984,
+        "dataset": "roneneldan/TinyStories validation prompts (shared 50,257-token readout)",
+        "parent": "roneneldan/TinyStories-1M",
+        "role": "dev_val_shared_vocab_causal_lm"
+      },
+      {
+        "cell": "5M_to_10M::text_electra_single_child",
+        "child": "anhleHGF/tiny-electra-sst2-distilled",
+        "child_unique_params": 5741354,
+        "dataset": "nyu-mll/glue sst2 validation",
+        "parent": "bsu-slim/electra-tiny",
+        "role": "held_out_family_case_study_under_globally_frozen_method"
+      }
+    ],
+    "description": "Task-matched real HF fine-tuning trees with strict whole-branch / author-cluster partitioning, lawful train_cal-fitted parent readouts (never leaking child private heads to Regime P), and matched serialized-byte parent+SVD/quantized-delta codecs in Regime W.",
+    "lawful_readout_and_metric_contract": {
+      "incompatible_head_parent_baseline": "Frozen parent backbone + ridge linear readout fitted strictly on train_cal/D_fit examples, frozen across all Regime P arms and charged to setup cost.",
+      "loss_oriented_recovery_formula": "(L_parent_cal - L_hat) / (L_parent_cal - L_child), reported as N/A alongside raw NLL/Acc whenever (L_parent_cal - L_child) <= 1e-3.",
+      "never_pass_child_head_to_regime_p": true,
+      "protected_drift_readout": "Evaluated through parent W_0's retained native pretraining head (ImageNet-1000 / BERT 30,522-way MLM / GPT-Neo 50,257-way LM) on frozen D_prot inputs.",
+      "regime_w_naive_codecs": [
+        "parent_plus_truncated_svd_delta_matched_bytes",
+        "parent_plus_uniform_quantized_delta_matched_bytes",
+        "lossless_fp32_child_ceiling"
+      ]
+    },
+    "within_family_fixed_width_text_depth_panel": {
+      "dataset": "dair-ai/emotion (6-class, split: validation=D_fit/P_probe, test=D_audit) & AmazonScience/massive (en-US 60-class)",
+      "fixed_hidden_width_H": 128,
+      "note_on_L2_H128": "No Emotion/MASSIVE child exists on L-2_H-128 in census; L-2_H-128 is evaluated on GLUE SST-2 without cross-task interpolation.",
+      "rungs": [
+        {
+          "child_unique_params_emotion": 4783238,
+          "emotion_child": "gokuls/bert_uncased_L-4_H-128_A-2_emotion",
+          "massive_child": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+          "parent": "google/bert_uncased_L-4_H-128_A-2",
+          "role": "train_cal_and_cross_depth_anchor"
+        },
+        {
+          "child_unique_params_emotion": 5179782,
+          "emotion_child": "gokuls/bert_uncased_L-6_H-128_A-2_emotion",
+          "massive_child": "gokuls/bert_uncased_L-6_H-128_A-2_massive",
+          "parent": "google/bert_uncased_L-6_H-128_A-2",
+          "role": "dev_val_depth_rung"
+        },
+        {
+          "child_unique_params_emotion": 5576326,
+          "emotion_child": "gokuls/bert_uncased_L-8_H-128_A-2_emotion",
+          "massive_child": "gokuls/bert_uncased_L-8_H-128_A-2_massive",
+          "parent": "google/bert_uncased_L-8_H-128_A-2",
+          "role": "dev_val_depth_rung"
+        },
+        {
+          "child_unique_params_emotion": 6369414,
+          "emotion_child": "gokuls/bert_uncased_L-12_H-128_A-2_emotion",
+          "massive_child": "gokuls/bert_uncased_L-12_H-128_A-2_massive",
+          "parent": "google/bert_uncased_L-12_H-128_A-2",
+          "role": "sealed_holdout_depth_rung_reserved_0_looks"
+        }
+      ],
+      "separate_joint_depth_width_contrast": {
+        "child_unique_params_emotion": 9592582,
+        "emotion_child": "gokuls/bert_uncased_L-2_H-256_A-4_emotion",
+        "massive_child": "gokuls/bert_uncased_L-2_H-256_A-4_massive",
+        "parent": "google/bert_uncased_L-2_H-256_A-4",
+        "scope_label": "JOINT_DEPTH_AND_WIDTH_CHANGE_NOT_PURE_DEPTH"
+      }
+    },
+    "within_family_vision_convnextv2_panel": {
+      "dataset": "matthieulel/galaxy10_decals (10-class astronomical morphology, stratified held-out test)",
+      "rungs": [
+        {
+          "child": "matthieulel/convnextv2-atto-1k-224-galaxy10-decals-full-v2",
+          "child_unique_params": 3390610,
+          "parent": "facebook/convnextv2-atto-1k-224",
+          "role": "train_cal"
+        },
+        {
+          "child": "matthieulel/convnextv2-femto-1k-224-galaxy10-decals-full-v2",
+          "child_unique_params": 4852090,
+          "parent": "facebook/convnextv2-femto-1k-224",
+          "role": "dev_val"
+        },
+        {
+          "child": "matthieulel/convnextv2-pico-1k-224-galaxy10-decals-full-v2",
+          "child_unique_params": 8558410,
+          "parent": "facebook/convnextv2-pico-1k-224",
+          "role": "sealed_holdout_reserved_0_looks"
+        }
+      ]
+    }
+  },
+  "sub_experiment_p2_small_bucket_sparse_to_dense_superposition": {
+    "behavior_density_grid_B": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "controlled_penultimate_and_subspace_width_anchors": {
+      "explicit_linear_subspace_rank_knee_grid_d_sub": [
+        8,
+        16,
+        32
+      ],
+      "knee_interpretation_rule": "Evaluate multi-behavior edits both at the width-scaled Stage-3 trunk representation (d=192 vs d=464 on ShuffleNetV2 0.5x vs 1.0x) and across explicit rank-constrained linear editing subspaces d_sub in {8, 16, 32} (where p + B > d_sub triggers exact Theorem #74 B-r crowding), reporting within-width curves separately from cross-width knees.",
+      "resnet20_compact_penultimate_anchor": {
+        "arch_name": "cifar100_resnet20",
+        "fixed_num_classes_K": 100,
+        "penultimate_width_d": 64,
+        "unique_trainable_params_N": 278324
+      }
+    },
+    "description": "Centerpiece fixed-N multi-behavior density sweep B in {1, 2, 4, 6, 8, 10} on two matched widths of the same CIFAR-100 architecture (explicitly labeled as constructed multi-behavior checkpoints from standalone public CIFAR-100 roots), testing sparse B=1 encoder/editor training -> zero-shot dense B=2..10 transfer and B/d knee scaling across genuinely distinct edited-layer widths d.",
+    "independent_combinations_per_B": {
+      "B_1_train_cal_single_behavior_lineages": 15,
+      "B_dense_heldout_combinations_per_rung": 6,
+      "total_heldout_dense_checkpoints_per_width": 30
+    },
+    "latent_dimension_grid_d_z": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      16,
+      32
+    ],
+    "mandatory_controls": [
+      "pre_codec_disjoint_test_verification_all_B_behaviors_present_gte_85pct",
+      "joint_input_50_50_patch_superposition_nonadditive_conflict_slice",
+      "always_protected_external_40_class_panel_even_at_B_eq_10",
+      "matched_single_behavior_B1_reference",
+      "simple_independent_delta_sum_composition_baseline",
+      "fixed_total_P_160_vs_fixed_per_behavior_P_32xB"
+    ],
+    "matched_two_width_backbone_pair": [
+      {
+        "arch_name": "cifar100_shufflenetv2_x0_5",
+        "conv5_projection_width": 1024,
+        "edited_stage3_trunk_width_d": 192,
+        "fixed_num_classes_K": 100,
+        "provenance": "STANDALONE_PUBLIC_MODEL_ZOO_CONSTRUCTED_B_COMBINATIONS",
+        "unique_trainable_params_N": 444292,
+        "width_multiplier": 0.5
+      },
+      {
+        "arch_name": "cifar100_shufflenetv2_x1_0",
+        "conv5_projection_width": 1024,
+        "edited_stage3_trunk_width_d": 464,
+        "fixed_num_classes_K": 100,
+        "provenance": "STANDALONE_PUBLIC_MODEL_ZOO_CONSTRUCTED_B_COMBINATIONS",
+        "unique_trainable_params_N": 1356104,
+        "width_multiplier": 1.0
+      }
+    ],
+    "secondary_real_hf_text_diagnostic": "gokuls/bert_uncased_L-4_H-128_A-2_massive (fixed N=4,790,204, K=60)"
+  },
+  "sub_experiment_p3_quantized_subject_training_and_precision_stability": {
+    "charged_resource_components": [
+      "subject_quantization_and_packing_cost",
+      "probe_signature_forward_generation",
+      "meta_optimizer_state_and_backward_passes",
+      "dequantization_and_any_activation_or_probe_cache"
+    ],
+    "matched_granularity_control": "INT8_group64_sym",
+    "optional_diagnostics_excluded_from_primary_budget": [
+      "NF4_group64",
+      "INT2_group64"
+    ],
+    "orthogonal_deployed_meta_model_precisions": [
+      "meta_FP32",
+      "meta_BF16",
+      "meta_INT8_per_channel",
+      "meta_INT4_group64"
+    ],
+    "post_edit_stability_arms": [
+      "W_plus_Delta32_fp32_reference",
+      "W_plus_Delta16_cast_only_fp32_base_control",
+      "Q_W_unedited_quantization_drift_only",
+      "Q_W_plus_zero_control",
+      "Q_W_plus_Delta16_fixed_scales",
+      "Q_W_plus_Delta16_probe_refit_scales",
+      "frozen_Q_W_plus_Delta16_unmerged"
+    ],
+    "predeclared_near_equal_tost_margins_on_unseen_fp32": {
+      "max_compiled_edit_target_kl_nats_increase": 0.02,
+      "max_compiled_edit_target_tv_increase": 0.015,
+      "max_retrieval_or_neighbor_recall_drop": 0.03,
+      "required_resource_gain": "Subject storage payload reduction >= 3.5x (INT8) / >= 6.5x (INT4) with synchronized end-to-end time, peak memory, and serialized bytes reported separately."
+    },
+    "primary_precisions": [
+      "FP32",
+      "BF16",
+      "INT8_per_channel_sym",
+      "INT4_group64_sym"
+    ],
+    "retrieval_gallery_controls": [
+      "within_family_same_head_multi_candidate_gallery",
+      "metadata_shape_only_chance_and_collision_accounting",
+      "known_quantizer_requantized_fp32_gallery_code_match_baseline",
+      "alias_and_self_removed_knn_behavioral_neighbor_preservation"
+    ],
+    "secondary_meta_capacity_arm": "0.5x-width smaller encoder/hypernet paired with its own same-size FP32-subject training control",
+    "separately_reported_resource_axes": [
+      "synchronized_end_to_end_wall_clock_ms",
+      "measured_peak_device_and_host_memory_bytes",
+      "exact_serialized_payload_bytes_incl_scales_and_deltas"
+    ],
+    "training_subject_precision_arms": [
+      {
+        "arm_id": "train_FP32_subjects",
+        "fp32_subject_forwards_during_training": "100pct",
+        "primary_zero_shot_eval_target": "unseen_FP32_dev_val_lineages",
+        "subject_storage_dtype": "FP32",
+        "supervision_source": "FP32_train_cal_subjects_only",
+        "training_forward_arithmetic": "FP32_native"
+      },
+      {
+        "arm_id": "train_INT8_subjects_only",
+        "fp32_subject_forwards_during_training": 0,
+        "primary_zero_shot_eval_target": "unseen_FP32_dev_val_lineages",
+        "subject_storage_dtype": "INT8_per_channel_sym_plus_fp16_scales_norms",
+        "supervision_source": "Q8_train_cal_subjects_only_zero_FP32_targets",
+        "training_forward_arithmetic": "dequant_BF16_or_FP32_matmul_explicitly_logged"
+      },
+      {
+        "arm_id": "train_INT4_subjects_only",
+        "fp32_subject_forwards_during_training": 0,
+        "primary_zero_shot_eval_target": "unseen_FP32_dev_val_lineages",
+        "subject_storage_dtype": "INT4_group64_sym_packed_plus_fp16_scales_norms",
+        "supervision_source": "Q4_train_cal_subjects_only_zero_FP32_targets",
+        "training_forward_arithmetic": "dequant_BF16_or_FP32_matmul_explicitly_logged"
+      }
+    ]
+  }
+}

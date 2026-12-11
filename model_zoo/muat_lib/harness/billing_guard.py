@@ -115,7 +115,8 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "lean_waves": 1.50,
     "ablation_lane": 3.75,
     "docs_infra": 0.25,
-    "real_zoo_census": 0.35,
+    "real_zoo_census": 0.45,
+    "real_hf_pilot": 2.50,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -152,6 +153,8 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
         return "lean_waves"
     if "real-hf-zoo-cpu-census" in dl or "real_zoo_census" in dl or "real-zoo-census" in dl:
         return "real_zoo_census"
+    if "real-hf-pilot" in dl or "real_hf_pilot" in dl:
+        return "real_hf_pilot"
     if "ablation-lane" in dl or "ablation_lane" in dl or "prior-inc" in dl:
         return "ablation_lane"
     for rung in ("s6", "s5", "s4", "s3", "s2"):
