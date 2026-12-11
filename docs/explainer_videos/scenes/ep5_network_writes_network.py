@@ -209,8 +209,8 @@ class Main(NarratedScene):
                       run_time=1.6)
 
         with self.voice(
-            "So two squarings give one product. And one over a is handled by the same "
-            "trick, with its own set of knots, and the same error bound."
+            "So two squarings give one product. And division is handled by the same "
+            "trick. The reciprocal gets its own set of knots, and the same error bound."
         ) as v:
             self.play(Write(ident), FadeIn(idn), run_time=1.6)
             v.until(0.45)
