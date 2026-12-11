@@ -434,8 +434,8 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
     assert len(d1["entries"]) == 1 and len(d2["entries"]) == 1
     assert d2["study_subcaps_usd"]["s1r"] == 4.75
     assert d2["study_subcaps_usd"]["ablation_lane"] == 3.75
-    assert d2["study_subcaps_usd"]["real_hf_pilot"] == 4.25
-    assert len(d2["allocation_transfers"]) == 2
+    assert d2["study_subcaps_usd"]["real_hf_pilot"] == 5.55
+    assert len(d2["allocation_transfers"]) == 3
     env_reg = tmp_path / "env_shared_reg.json"
     monkey_env_prev = sys.modules["os"].environ.get("MUAT_AUTHORITATIVE_BILLING_REGISTRY")
     try:

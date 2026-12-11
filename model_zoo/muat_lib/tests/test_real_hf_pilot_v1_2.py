@@ -63,6 +63,11 @@ def test_stage2_escrow_and_sidecar_branch_resolution() -> None:
     assert len(dev_authors) == 9
     assert len(train_authors) == 7
     assert dev_authors.isdisjoint(train_authors)
+    assert all(s.is_causal_lm or s.num_labels >= 2 for s in specs)
+    saeid_sp = next(
+        s for s in specs if s.child_repo_id == "Saeid/mobilevit-x-small-finetuned-lora-food101"
+    )
+    assert saeid_sp.num_labels == 101
 
 
 def test_tied_data_ptr_count_and_label_remapper() -> None:
@@ -668,4 +673,27 @@ def test_v1_2_3_stage_separation_p2_unassessable_p3_tie_credit_and_billing(
         c["verdict"] != "TRAINING_EFFICIENCY_CONFIRMED"
         for c in p3_res["primary_3x4_efficiency_cells"]
     )
+
+    # 5. Adversarial 10-identical-subject FP64 DGEMM cosine tie-breaking check (0.10 exact credit!)
+    dw_same = torch.randn((4, 8), generator=gen) * 0.25
+    db_same = torch.randn((4,), generator=gen) * 0.05
+    p3_dup = run_p3_quantized_training_and_galleries(
+        gallery_id="G_10_identical_ties",
+        modality="vision",
+        train_subjects=[{"dw": dw_same.clone(), "db": db_same.clone()} for _ in range(5)],
+        unseen_fp32_eval_subjects=[
+            {"dw": dw_same.clone(), "db": db_same.clone()} for _ in range(5)
+        ],
+        h_probe=torch.randn((24, 8), generator=gen),
+        z0_probe=torch.randn((24, 4), generator=gen),
+        h_eval=torch.randn((20, 8), generator=gen),
+        z0_eval=torch.randn((20, 4), generator=gen),
+        device=torch.device("cpu"),
+    )
+    for r_row in p3_dup["retrieval_across_precisions"]:
+        assert abs(r_row["known_quantizer_code_match_top1"] - 0.1) < 1e-9
+        assert abs(r_row["probex_weight_cosine_top1"] - 0.1) < 1e-9
+        assert abs(r_row["muat_behavioral_probe_top1"] - 0.1) < 1e-9
+    for cell in p3_dup["primary_3x4_efficiency_cells"]:
+        assert abs(cell["unseen_fp32_retrieval_top1"] - 0.1) < 1e-9
 

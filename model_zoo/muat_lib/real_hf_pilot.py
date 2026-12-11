@@ -48,11 +48,13 @@ from .m8_scaling_metrology import (
 from .real_hf_prescore import (
     PRESERVED_PRESCORE_V1_2_1_SHA256,
     PRESERVED_PRESCORE_V1_2_2_SHA256,
+    PRESERVED_PRESCORE_V1_2_3_SHA256,
     TARGET_MIX_ALPHA,
     build_p2_combination_rows,
     compute_ytrue_routed_convex_target_distribution,
     verify_prescore_v1_2_1_invariants,
     verify_prescore_v1_2_3_invariants,
+    verify_prescore_v1_2_4_invariants,
 )
 from .real_hf_report import (
     aggregate_and_render_stage2_pilot,
@@ -486,6 +488,19 @@ def load_stage2_branch_specs_from_sidecar(sidecar_path: Path) -> list[BranchSpec
         pid = str(rec["parent_repo_id"])
         assert_repo_allowed_in_stage2(pid)
         is_clm = rec["lawful_likelihood_type"] == "causal_lm_next_token_softmax"
+        raw_num_lbl = int(rec["num_labels"])
+        eff_num_lbl = (
+            101
+            if (
+                cid == "Saeid/mobilevit-x-small-finetuned-lora-food101"
+                and raw_num_lbl == 0
+            )
+            else raw_num_lbl
+        )
+        if not is_clm and eff_num_lbl < 2:
+            raise ValueError(
+                f"Non-causal-LM Stage-2 branch {cid} must have num_labels >= 2, got {eff_num_lbl}"
+            )
         specs.append(
             BranchSpec(
                 branch_id=cid.replace("/", "__"),
@@ -501,7 +516,7 @@ def load_stage2_branch_specs_from_sidecar(sidecar_path: Path) -> list[BranchSpec
                 expected_child_unique_params=int(rec["child_unique_params"]),
                 finetune_kind=str(rec["finetune_kind"]),
                 dataset_key=ds_key,
-                num_labels=int(rec["num_labels"]),
+                num_labels=eff_num_lbl,
                 is_causal_lm=is_clm,
                 upstream_split_provenance=prov,
                 exact_retrieval_status=ret_status,
@@ -4855,9 +4870,12 @@ def run_p3_quantized_training_and_galleries(
                 torch.softmax(z_gp, dim=-1) - torch.softmax(z0_gal_prb_dev, dim=-1)
             ).mean(dim=0)
             fp32_gal_sigs.append(s_gp.detach().to("cpu"))
-    gal_sig_mat = F.normalize(torch.stack(fp32_gal_sigs, dim=0), dim=-1)
+    gal_sig_mat = F.normalize(
+        torch.stack(fp32_gal_sigs, dim=0).to(torch.float64), dim=-1
+    )
     gal_w_flat = F.normalize(
-        torch.stack([w.reshape(-1) for w in fp32_gal_weights], dim=0), dim=-1
+        torch.stack([w.reshape(-1) for w in fp32_gal_weights], dim=0).to(torch.float64),
+        dim=-1,
     )
 
     retrieval_by_precision: list[dict[str, Any]] = []
@@ -4893,13 +4911,13 @@ def run_p3_quantized_training_and_galleries(
             code_credits.append(c_cred)
             code_multiplicities.append(c_mult)
 
-            # 2. All-candidate tie-aware ProbeX weight displacement cosine
-            wq_vec = F.normalize(dw_q.reshape(1, -1), dim=-1)
+            # 2. All-candidate tie-aware ProbeX weight displacement cosine (FP64 DGEMM for exact ties)
+            wq_vec = F.normalize(dw_q.to(torch.float64).reshape(1, -1), dim=-1)
             sim_w = (wq_vec @ gal_w_flat.transpose(0, 1)).squeeze(0)
             w_cred, _ = all_candidate_tie_aware_argmax_credit(sim_w, g_true_idx)
             probex_credits.append(w_cred)
 
-            # 3. All-candidate tie-aware MUAT behavioral probe on disjoint `h_qry_prb_dev`!
+            # 3. All-candidate tie-aware MUAT behavioral probe on disjoint `h_qry_prb_dev` (FP64 DGEMM)!
             with torch.no_grad():
                 z_qp = (
                     z0_qry_prb_dev
@@ -4912,7 +4930,7 @@ def run_p3_quantized_training_and_galleries(
                     .detach()
                     .to("cpu")
                 )
-            sq_norm = F.normalize(sq, dim=-1)
+            sq_norm = F.normalize(sq.to(torch.float64), dim=-1)
             sim_b = (sq_norm @ gal_sig_mat.transpose(0, 1)).squeeze(0)
             b_cred, _ = all_candidate_tie_aware_argmax_credit(sim_b, g_true_idx)
             muat_probe_credits.append(b_cred)
@@ -5083,7 +5101,9 @@ def run_p3_quantized_training_and_galleries(
                 q_hits: list[float] = []
 
                 gal_emb = F.normalize(
-                    F.silu(torch.stack(fp32_gal_sigs, dim=0) @ qw1.transpose(0, 1)),
+                    F.silu(torch.stack(fp32_gal_sigs, dim=0) @ qw1.transpose(0, 1)).to(
+                        torch.float64
+                    ),
                     dim=-1,
                 )
 
@@ -5096,7 +5116,9 @@ def run_p3_quantized_training_and_galleries(
                     q_kls.append(forward_kl_nats(unseen_fp32_probs[u_i], p_u_hat))
 
                     emb_q = F.normalize(
-                        F.silu(unseen_qry_sig_mat[u_i : u_i + 1] @ qw1.transpose(0, 1)),
+                        F.silu(
+                            unseen_qry_sig_mat[u_i : u_i + 1] @ qw1.transpose(0, 1)
+                        ).to(torch.float64),
                         dim=-1,
                     )
                     sims = (emb_q @ gal_emb.transpose(0, 1)).squeeze(0)
@@ -5211,6 +5233,7 @@ def run_stage2_worker_modality(
     for fname, exp_sha in (
         ("real_hf_zoo_pilot_prescore_v1_2_1.json", PRESERVED_PRESCORE_V1_2_1_SHA256),
         ("real_hf_zoo_pilot_prescore_v1_2_2.json", PRESERVED_PRESCORE_V1_2_2_SHA256),
+        ("real_hf_zoo_pilot_prescore_v1_2_3.json", PRESERVED_PRESCORE_V1_2_3_SHA256),
     ):
         p_path = m6_dir / fname
         if p_path.exists():
@@ -5218,10 +5241,20 @@ def run_stage2_worker_modality(
             if act_sha != exp_sha:
                 raise RuntimeError(f"Immutable {fname} SHA mismatch: {act_sha} != {exp_sha}")
 
+    prescore_v124_path = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_4.json"
     prescore_v123_path = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_3.json"
     expected_p1_digests_by_ds: dict[str, dict[str, str]] = {}
     expected_p2_banks_by_ds: dict[str, dict[str, Any]] = {}
-    if prescore_v123_path.exists():
+    if prescore_v124_path.exists():
+        v124_doc = json.loads(prescore_v124_path.read_text(encoding="utf-8"))
+        verify_prescore_v1_2_4_invariants(v124_doc, repo_root=repo_root)
+        expected_p1_digests_by_ds = dict(
+            v124_doc.get("expected_p1_bank_digests_by_dataset", {})
+        )
+        expected_p2_banks_by_ds = dict(
+            v124_doc.get("expected_p2_stratified_banks", {})
+        )
+    elif prescore_v123_path.exists():
         v123_doc = json.loads(prescore_v123_path.read_text(encoding="utf-8"))
         verify_prescore_v1_2_3_invariants(v123_doc, repo_root=repo_root)
         expected_p1_digests_by_ds = dict(
@@ -5505,17 +5538,27 @@ def run_stage2_worker_modality(
         }
     if modality == "text" and len(g1_bert_l2_models) == 3:
         w_g1 = F.normalize(
-            torch.stack([item[2] for item in g1_bert_l2_models], dim=0), dim=-1
+            torch.stack([item[2] for item in g1_bert_l2_models], dim=0).to(
+                torch.float64
+            ),
+            dim=-1,
         )
         s_g1 = F.normalize(
-            torch.stack([item[3] for item in g1_bert_l2_models], dim=0), dim=-1
+            torch.stack([item[3] for item in g1_bert_l2_models], dim=0).to(
+                torch.float64
+            ),
+            dim=-1,
         )
         codes_g1 = [item[4] for item in g1_bert_l2_models]
         q_idx = next(
             i for i, item in enumerate(g1_bert_l2_models) if "xuancoblab" in item[0]
         )
-        q_w4_norm = F.normalize(g1_bert_l2_models[q_idx][5].reshape(1, -1), dim=-1)
-        q_s4_norm = F.normalize(g1_bert_l2_models[q_idx][6].reshape(1, -1), dim=-1)
+        q_w4_norm = F.normalize(
+            g1_bert_l2_models[q_idx][5].to(torch.float64).reshape(1, -1), dim=-1
+        )
+        q_s4_norm = F.normalize(
+            g1_bert_l2_models[q_idx][6].to(torch.float64).reshape(1, -1), dim=-1
+        )
         cred_code, mult_code = all_candidate_code_match_credit(
             codes_g1, g1_bert_l2_models[q_idx][4], q_idx
         )

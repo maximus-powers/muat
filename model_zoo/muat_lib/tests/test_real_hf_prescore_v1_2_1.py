@@ -7,17 +7,21 @@ from pathlib import Path
 
 from model_zoo.muat_lib.real_hf_prescore import (
     B10_HADAMARD12_SIGN_STRINGS,
+    PRESERVED_CPU_RECEIPT_V1_2_3_SHA256,
     PRESERVED_PRESCORE_V1_2_1_SHA256,
     PRESERVED_PRESCORE_V1_2_2_SHA256,
+    PRESERVED_PRESCORE_V1_2_3_SHA256,
     build_prescore_v1_2_1_artifact,
     build_prescore_v1_2_2_artifact,
     build_prescore_v1_2_3_artifact,
+    build_prescore_v1_2_4_artifact,
     compute_convex_target_distribution,
     compute_ytrue_routed_convex_target_distribution,
     permute_food101_class_within_group,
     verify_prescore_v1_2_1_invariants,
     verify_prescore_v1_2_2_invariants,
     verify_prescore_v1_2_3_invariants,
+    verify_prescore_v1_2_4_invariants,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -32,6 +36,18 @@ PRESCORE_V122_PATH = (
     / "milestones"
     / "06_empirical_and_open_llms"
     / "real_hf_zoo_pilot_prescore_v1_2_2.json"
+)
+PRESCORE_V123_PATH = (
+    REPO_ROOT
+    / "milestones"
+    / "06_empirical_and_open_llms"
+    / "real_hf_zoo_pilot_prescore_v1_2_3.json"
+)
+CPU_RECEIPT_V123_PATH = (
+    REPO_ROOT
+    / "milestones"
+    / "06_empirical_and_open_llms"
+    / "real_hf_pilot_v1_2_3_cpu_acceptance_receipt.json"
 )
 
 
@@ -201,4 +217,29 @@ def test_prescore_v1_2_3_ytrue_routing_collisions_and_invariants() -> None:
     assert res_v123["food101_p2_d_eval"] == 384
     assert res_v123["qualifying_above_chance_dev_branches"] == 6
     assert res_v123["prospective_stage3_disposition"] == "STAGE_3_NOT_EARNED"
+
+    assert PRESCORE_V123_PATH.exists()
+    assert (
+        hashlib.sha256(PRESCORE_V123_PATH.read_bytes()).hexdigest()
+        == PRESERVED_PRESCORE_V1_2_3_SHA256
+    )
+    assert CPU_RECEIPT_V123_PATH.exists()
+    assert (
+        hashlib.sha256(CPU_RECEIPT_V123_PATH.read_bytes()).hexdigest()
+        == PRESERVED_CPU_RECEIPT_V1_2_3_SHA256
+    )
+    art_v124 = build_prescore_v1_2_4_artifact(
+        REPO_ROOT,
+        bert_hook_parity_preflight=art_v123[
+            "bert_mlm_hook_prediction_logits_preflight_parity"
+        ],
+        expected_p1_bank_digests=art_v123["expected_p1_bank_digests_by_dataset"],
+        expected_p2_stratified_banks=art_v123["expected_p2_stratified_banks"],
+        massive_60intent_bijection_audit=art_v123["massive_60intent_bijection_audit"],
+        cpu_acceptance_proofs=art_v123["cpu_acceptance_proofs"],
+    )
+    res_v124 = verify_prescore_v1_2_4_invariants(art_v124, repo_root=REPO_ROOT)
+    assert res_v124["prescore_v1_2_4_invariants_passed"] is True
+    assert res_v124["pilot_study_subcap_usd"] == 5.55
+    assert res_v124["preserved_failed_l4_dispatches_count"] == 3
 

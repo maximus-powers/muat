@@ -21,6 +21,17 @@
       "to_study_id": "real_hf_pilot",
       "to_subcap_after_usd": 4.25,
       "to_subcap_before_usd": 2.5
+    },
+    {
+      "amount_usd": 1.3,
+      "approved_at_commit": "1ef31de279d2811e8b06b4dcf944686db84ac90e",
+      "authority": "Max $12.00 Real-HF / $50.00 global standing autonomy: $1.30 allocation from real_hf_12p00_envelope ($7.30 -> $6.00) to real_hf_pilot ($4.25 -> $5.55) preserving full $1.169167 failed reservation on ap-I4TeCP8d7QugPqfQ0sYJVO (Saeid PEFT sidecar num_labels=0 fix in v1.2.4; combined Real-HF+lanes caps $11.75 <= $12.00)",
+      "from_study_id": "real_hf_12p00_envelope",
+      "from_subcap_after_usd": 6.0,
+      "from_subcap_before_usd": 7.3,
+      "to_study_id": "real_hf_pilot",
+      "to_subcap_after_usd": 5.55,
+      "to_subcap_before_usd": 4.25
     }
   ],
   "entries": [
@@ -2575,6 +2586,74 @@
       "worker_elapsed_secs": [
         239.368
       ]
+    },
+    {
+      "app_id": "ap-NgfpTc7zQpo9IESFqEf1ZI",
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_a_v1_2_3_audit_1796968450000_147",
+      "error_summary": "AssertionError on adversarial 10-identical-row FP32 SGEMM cosine tie tol=1e-12 diagnostic (retained full reservation)",
+      "failed_unix": 1796968589.0,
+      "metered_upper_usd": 0.043333,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.043333,
+      "stage": "neon_lane_a_v1_2_3_pre_dispatch_adversarial_audit",
+      "started_unix": 1796968450.0,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 360
+    },
+    {
+      "app_id": "ap-4sOmypAx8iIloe7yxADFkY",
+      "completed_unix": 1796969015.298,
+      "container_overhead_sec": 30.0,
+      "entry_id": "neon_independent_verifiers_lane_a_v1_2_3_audit_1796968900000_148",
+      "metered_upper_usd": 0.016144,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.043333,
+      "stage": "neon_lane_a_v1_2_3_pre_dispatch_adversarial_audit",
+      "started_unix": 1796968900.0,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "neon_independent_verifiers",
+      "timeout_sec": 360,
+      "worker_elapsed_secs": [
+        115.298
+      ]
+    },
+    {
+      "app_id": "ap-I4TeCP8d7QugPqfQ0sYJVO",
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_hf_pilot_a3_stage2_pilot_2xL4_vision_text_v1_2_3_diagnostic_1796969174122_149",
+      "error_summary": "P2 requires >= 60 classes for 10x6 groups, got 0",
+      "failed_unix": 1796969394.057,
+      "metered_upper_usd": 1.169167,
+      "n_workers": 2,
+      "rate_usd_per_hr": 1.15,
+      "reserved_upper_bound_usd": 1.169167,
+      "stage": "a3_stage2_pilot_2xL4_vision_text_v1_2_3_diagnostic",
+      "started_unix": 1796969174.123,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "real_hf_pilot",
+      "timeout_sec": 1800
+    },
+    {
+      "app_id": "ap-31JsnJbqRCbTHDctAVA3jZ",
+      "completed_unix": 1796970100.241,
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_hf_pilot_real_hf_pilot_v1_2_4_cpu_preflight_1796969850181_150",
+      "metered_upper_usd": 0.030561,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.056667,
+      "stage": "real_hf_pilot_v1_2_4_cpu_preflight",
+      "started_unix": 1796969850.181,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "real_hf_pilot",
+      "timeout_sec": 480,
+      "worker_elapsed_secs": [
+        245.05
+      ]
     }
   ],
   "global_project_cap_usd": 50.0,
@@ -2645,6 +2724,11 @@
       "description": "muat-generic-lean-wave-verifier",
       "study_id": "lean_waves"
     },
+    "ap-31JsnJbqRCbTHDctAVA3jZ": {
+      "cost_usd": 0.01852716,
+      "description": "muat-real-hf-pilot-v1-2",
+      "study_id": "real_hf_pilot"
+    },
     "ap-33eKYocJTvNW1L7M6ux8zR": {
       "cost_usd": 0.00028134,
       "description": "muat-zoo1-s-c1e-ladder-runner",
@@ -2695,6 +2779,11 @@
       "description": "muat-real-hf-pilot-v1-2",
       "study_id": "real_hf_pilot"
     },
+    "ap-4sOmypAx8iIloe7yxADFkY": {
+      "cost_usd": 0.0102231,
+      "description": "muat-neon-verifier-lane-a-v123",
+      "study_id": "neon_independent_verifiers"
+    },
     "ap-570C2wztKGuCy7EDh9AEDz": {
       "cost_usd": 0.00117466,
       "description": "muat-zoo1-s-c1e-wide-30k-dev-exploration",
@@ -2744,6 +2833,11 @@
       "cost_usd": 0.010555,
       "description": "muat-lean-wave4-proofs-verifier",
       "study_id": "lean_waves"
+    },
+    "ap-71Iaur902O9FQFXvg9DZHD": {
+      "cost_usd": 0.00035249,
+      "description": "muat-lane-b-multiscale-b10",
+      "study_id": "lane_b_b10_multiscale"
     },
     "ap-77RYqLDG9Sz8HMMDoZSK6y": {
       "cost_usd": 0.00028134,
@@ -2930,6 +3024,11 @@
       "description": "muat-zoo1-s1r-independent-review",
       "study_id": "s1r"
     },
+    "ap-I4TeCP8d7QugPqfQ0sYJVO": {
+      "cost_usd": 0.1401655,
+      "description": "muat-real-hf-pilot-v1-2",
+      "study_id": "real_hf_pilot"
+    },
     "ap-I6hs9tMEhay4xoaN2SXi3P": {
       "cost_usd": 2.23e-05,
       "description": "muat-zoo1-s-c1e-s1-independent-review",
@@ -2954,6 +3053,11 @@
       "cost_usd": 0.04816159,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
+    },
+    "ap-IqoZ9yOkcLKfwBSVomLXmb": {
+      "cost_usd": 0.00111881,
+      "description": "muat-lane-c-full-quant-transfer",
+      "study_id": "lane_c_full_quant_transfer"
     },
     "ap-JXLQyfUYKYf5d1Qsn31dBG": {
       "cost_usd": 0.00380062,
@@ -3030,6 +3134,11 @@
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },
+    "ap-NgfpTc7zQpo9IESFqEf1ZI": {
+      "cost_usd": 0.01135724,
+      "description": "muat-neon-verifier-lane-a-v123",
+      "study_id": "neon_independent_verifiers"
+    },
     "ap-NlaeDHTv4x77XaO75nGBKR": {
       "cost_usd": 0.00112238,
       "description": "muat-modular-ablation-lane-dev",
@@ -3059,6 +3168,11 @@
       "cost_usd": 0.00507895,
       "description": "muat-lean-wave5-independent-review",
       "study_id": "lean_waves"
+    },
+    "ap-ObJSpWTDo5mK0XmjMSlJNQ": {
+      "cost_usd": 0.00990571,
+      "description": "muat-lane-b-multiscale-b10",
+      "study_id": "lane_b_b10_multiscale"
     },
     "ap-P5uDIZ0r1WAfAmA5xZKgRN": {
       "cost_usd": 0.00021274,
@@ -3124,6 +3238,11 @@
       "cost_usd": 0.00154867,
       "description": "muat-zoo1-s1r-ladder-runner",
       "study_id": "s1r"
+    },
+    "ap-T4uCeuAVN9AnS40dNc1e3H": {
+      "cost_usd": 0.00281958,
+      "description": "muat-lane-c-full-quant-transfer",
+      "study_id": "lane_c_full_quant_transfer"
     },
     "ap-TELQSqMmI318i2y4UxonNa": {
       "cost_usd": 0.0434628,
@@ -3415,6 +3534,11 @@
       "description": "muat-zoo1-s1r-v1-2-pilot-driver",
       "study_id": "s1r"
     },
+    "ap-gsAYeRy4oOaoS5jIloLA4v": {
+      "cost_usd": 0.00686163,
+      "description": "muat-lane-b-multiscale-b10",
+      "study_id": "lane_b_b10_multiscale"
+    },
     "ap-h1osIYvGYA7s5LEOY9bwfx": {
       "cost_usd": 0.01313316,
       "description": "muat-zoo1-s1r-v1-2-pilot-driver",
@@ -3551,7 +3675,7 @@
       "study_id": "s1r"
     },
     "ap-p2EhjE1WdoXQN6Fr6NCsOC": {
-      "cost_usd": 0.01692426,
+      "cost_usd": 0.02186204,
       "description": "muat-real-hf-pilot-v1-2",
       "study_id": "real_hf_pilot"
     },
@@ -3776,8 +3900,11 @@
     "ablation_lane": 3.75,
     "c1e": 2.5,
     "docs_infra": 0.25,
+    "lane_b_b10_multiscale": 2.5,
+    "lane_c_full_quant_transfer": 2.5,
     "lean_waves": 1.5,
-    "real_hf_pilot": 4.25,
+    "neon_independent_verifiers": 0.75,
+    "real_hf_pilot": 5.55,
     "real_zoo_census": 0.45,
     "s1r": 4.75,
     "s_prior": 4.5

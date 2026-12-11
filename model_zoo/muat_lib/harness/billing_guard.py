@@ -78,6 +78,9 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-v8HGfEKe2BHN3zUnmhRFc5": "real_hf_pilot",
     "ap-zN0WVQ1FliXNlwMUsakYr3": "real_hf_pilot",
     "ap-hccLDUlX69e6t4AG7RCMJO": "real_hf_pilot",
+    # Independent fresh-context Gemini-4-Neon adversarial verifier apps (booked once per ID)
+    "ap-NgfpTc7zQpo9IESFqEf1ZI": "neon_independent_verifiers",
+    "ap-4sOmypAx8iIloe7yxADFkY": "neon_independent_verifiers",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",
@@ -136,7 +139,10 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "ablation_lane": 3.75,
     "docs_infra": 0.25,
     "real_zoo_census": 0.45,
-    "real_hf_pilot": 4.25,
+    "real_hf_pilot": 5.55,
+    "neon_independent_verifiers": 0.75,
+    "lane_b_b10_multiscale": 2.50,
+    "lane_c_full_quant_transfer": 2.50,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -168,6 +174,22 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "to_subcap_after_usd": 4.25,
         "to_subcap_before_usd": 2.50,
     },
+    {
+        "amount_usd": 1.30,
+        "approved_at_commit": "1ef31de279d2811e8b06b4dcf944686db84ac90e",
+        "authority": (
+            "Max $12.00 Real-HF / $50.00 global standing autonomy: $1.30 allocation "
+            "from real_hf_12p00_envelope ($7.30 -> $6.00) to real_hf_pilot ($4.25 -> $5.55) "
+            "preserving full $1.169167 failed reservation on ap-I4TeCP8d7QugPqfQ0sYJVO "
+            "(Saeid PEFT sidecar num_labels=0 fix in v1.2.4; combined Real-HF+lanes caps $11.75 <= $12.00)"
+        ),
+        "from_study_id": "real_hf_12p00_envelope",
+        "from_subcap_after_usd": 6.00,
+        "from_subcap_before_usd": 7.30,
+        "to_study_id": "real_hf_pilot",
+        "to_subcap_after_usd": 5.55,
+        "to_subcap_before_usd": 4.25,
+    },
 ]
 
 
@@ -177,6 +199,22 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
     if aid in KNOWN_EXTERNAL_APP_STUDY_MAP:
         return KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
     dl = description.strip().lower()
+    if (
+        "neon-verifier" in dl
+        or "neon_verifier" in dl
+        or "neon-audit" in dl
+        or "neon_audit" in dl
+    ):
+        return "neon_independent_verifiers"
+    if "lane-b" in dl or "lane_b" in dl or "multiscale-b10" in dl or "multiscale_b10" in dl:
+        return "lane_b_b10_multiscale"
+    if (
+        "lane-c" in dl
+        or "lane_c" in dl
+        or "full-quant-transfer" in dl
+        or "full_ckpt_quant" in dl
+    ):
+        return "lane_c_full_quant_transfer"
     if (
         "related-works" in dl
         or "related_works" in dl

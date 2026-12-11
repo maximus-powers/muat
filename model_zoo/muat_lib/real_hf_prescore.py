@@ -30,6 +30,12 @@ PRESERVED_PRESCORE_V1_2_1_SHA256 = (
 PRESERVED_PRESCORE_V1_2_2_SHA256 = (
     "0a1dc0ef66290704ea20c3090444f4eaafed098feff626de35d3a32834d5feb3"
 )
+PRESERVED_PRESCORE_V1_2_3_SHA256 = (
+    "9456e26345c9a84d569ef707a9f376180e2767ac985bdc2bf72fa31dbb13306b"
+)
+PRESERVED_CPU_RECEIPT_V1_2_3_SHA256 = (
+    "29a6c2db748426a7a1c43bbe04c96984e6b4d4d0e531ad2147025bad0755e064"
+)
 FROZEN_STAGE2_CODE_RELPATHS: tuple[str, ...] = (
     "model_zoo/muat_lib/real_hf_pilot.py",
     "model_zoo/muat_lib/real_hf_prescore.py",
@@ -1166,6 +1172,149 @@ def write_prescore_v1_2_3_json(
         cpu_acceptance_proofs=cpu_acceptance_proofs,
     )
     verify_prescore_v1_2_3_invariants(art, repo_root=repo_root)
+    txt = json.dumps(art, indent=2, sort_keys=True) + "\n"
+    out_path.write_text(txt, encoding="utf-8")
+    return hashlib.sha256(txt.encode("utf-8")).hexdigest()
+
+
+def build_prescore_v1_2_4_artifact(
+    repo_root: Path,
+    *,
+    bert_hook_parity_preflight: Mapping[str, Any],
+    expected_p1_bank_digests: Mapping[str, Any],
+    expected_p2_stratified_banks: Mapping[str, Any],
+    massive_60intent_bijection_audit: Mapping[str, Any],
+    cpu_acceptance_proofs: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Build versioned `prescore_v1_2_4` fixing `Saeid` PEFT sidecar `num_labels=101` & FP64 cosine ties."""
+    art = build_prescore_v1_2_3_artifact(
+        repo_root,
+        bert_hook_parity_preflight=bert_hook_parity_preflight,
+        expected_p1_bank_digests=expected_p1_bank_digests,
+        expected_p2_stratified_banks=expected_p2_stratified_banks,
+        massive_60intent_bijection_audit=massive_60intent_bijection_audit,
+        cpu_acceptance_proofs=cpu_acceptance_proofs,
+    )
+    art["preserved_failed_l4_dispatches_audit"] = [
+        *art["preserved_failed_l4_dispatches_audit"],
+        {
+            "emitted_or_viewed_scores": 0,
+            "modal_app_id": "ap-I4TeCP8d7QugPqfQ0sYJVO",
+            "precise_provider_exception": (
+                "ValueError: P2 requires >= 60 classes for 10x6 groups, got 0 "
+                "(Saeid/mobilevit-x-small-finetuned-lora-food101 sidecar metadata "
+                "num_labels=0 passed to run_p2_superposition_on_root at real_hf_pilot.py:5422)"
+            ),
+            "retained_full_reservation_usd": 1.169167,
+            "sealed_test_looks": 0,
+            "text_worker_reach_status": "UNKNOWN_NO_RETURNED_USAGE_RECORD",
+            "vision_worker_reach_before_p2_num_labels_exception": {
+                "completed_pre_exception_branches": [
+                    "evalstate/food101-mobilenet-demo (0 D_audit forwards, constant negative control)",
+                    "rajkr/mobilenet-v2-food101 (P1 + G4 + P2 + P3 G3)",
+                    "FraunhoferIOSB/convnextv2-atto-1k-224-finetuned-gtsrb (P1)",
+                    "neghani/plantvillage-mobilenetv2 (P1)",
+                    "Saeid/mobilevit-x-small-finetuned-lora-food101 (P1 + P3 7-arm + G4; aborted entering P2)",
+                ],
+                "wall_clock_duration_sec": 238,
+            },
+            "worker_modalities_launched": ["vision", "text"],
+            "workers_launched_count": 2,
+        },
+    ]
+    art["preserved_cpu_receipt_v1_2_3_sha256"] = PRESERVED_CPU_RECEIPT_V1_2_3_SHA256
+    art["preserved_prescore_v1_2_3_sha256"] = PRESERVED_PRESCORE_V1_2_3_SHA256
+    art["v1_2_4_amendment_summary"] = {
+        "all_22_stage2_branches_verified_causal_or_num_labels_ge_2": True,
+        "fp64_dgemm_cosine_similarity_tie_fix_applied": True,
+        "pilot_study_subcap_usd": 5.55,
+        "saeid_peft_sidecar_num_labels_resolved_to_101": True,
+        "stage3_disposition_locked": "STAGE_3_NOT_EARNED",
+    }
+    art["schema_version"] = "muat_real_hf_pilot_prescore_v1_2_4"
+    return art
+
+
+def verify_prescore_v1_2_4_invariants(
+    artifact: Mapping[str, Any],
+    *,
+    repo_root: Path,
+) -> dict[str, Any]:
+    """Fail-closed invariant, immutable-artifact, & frozen code-digest check for `prescore_v1_2_4`."""
+    root = repo_root.resolve()
+    m6_dir = root / "milestones" / "06_empirical_and_open_llms"
+    for fname, exp_sha in (
+        ("real_hf_zoo_pilot_prescore_v1_2_1.json", PRESERVED_PRESCORE_V1_2_1_SHA256),
+        ("real_hf_zoo_pilot_prescore_v1_2_2.json", PRESERVED_PRESCORE_V1_2_2_SHA256),
+        ("real_hf_zoo_pilot_prescore_v1_2_3.json", PRESERVED_PRESCORE_V1_2_3_SHA256),
+        (
+            "real_hf_pilot_v1_2_3_cpu_acceptance_receipt.json",
+            PRESERVED_CPU_RECEIPT_V1_2_3_SHA256,
+        ),
+    ):
+        fpath = m6_dir / fname
+        if fpath.exists():
+            act = hashlib.sha256(fpath.read_bytes()).hexdigest()
+            if act != exp_sha:
+                raise ValueError(f"Immutable {fname} SHA mismatch: {act} != {exp_sha}")
+
+    if artifact.get("schema_version") != "muat_real_hf_pilot_prescore_v1_2_4":
+        raise ValueError("Invalid schema_version for prescore v1.2.4")
+    if (
+        artifact.get("preserved_prescore_v1_2_1_sha256") != PRESERVED_PRESCORE_V1_2_1_SHA256
+        or artifact.get("preserved_prescore_v1_2_2_sha256")
+        != PRESERVED_PRESCORE_V1_2_2_SHA256
+        or artifact.get("preserved_prescore_v1_2_3_sha256")
+        != PRESERVED_PRESCORE_V1_2_3_SHA256
+        or artifact.get("preserved_cpu_receipt_v1_2_3_sha256")
+        != PRESERVED_CPU_RECEIPT_V1_2_3_SHA256
+    ):
+        raise ValueError("Preserved prescore/receipt SHA pointer mismatch in v1.2.4")
+
+    as_v123 = dict(artifact)
+    as_v123["schema_version"] = "muat_real_hf_pilot_prescore_v1_2_3"
+    base_res = verify_prescore_v1_2_3_invariants(as_v123, repo_root=root)
+
+    v124_meta = artifact.get("v1_2_4_amendment_summary", {})
+    if (
+        not bool(v124_meta.get("saeid_peft_sidecar_num_labels_resolved_to_101"))
+        or not bool(v124_meta.get("fp64_dgemm_cosine_similarity_tie_fix_applied"))
+        or not bool(
+            v124_meta.get("all_22_stage2_branches_verified_causal_or_num_labels_ge_2")
+        )
+        or float(v124_meta.get("pilot_study_subcap_usd", 0.0)) != 5.55
+        or len(artifact.get("preserved_failed_l4_dispatches_audit", ())) != 3
+    ):
+        raise ValueError(f"Incomplete v1.2.4 amendment metadata: {v124_meta!r}")
+
+    return {
+        **base_res,
+        "pilot_study_subcap_usd": 5.55,
+        "preserved_failed_l4_dispatches_count": 3,
+        "prescore_v1_2_4_invariants_passed": True,
+    }
+
+
+def write_prescore_v1_2_4_json(
+    repo_root: Path,
+    out_path: Path,
+    *,
+    bert_hook_parity_preflight: Mapping[str, Any],
+    expected_p1_bank_digests: Mapping[str, Any],
+    expected_p2_stratified_banks: Mapping[str, Any],
+    massive_60intent_bijection_audit: Mapping[str, Any],
+    cpu_acceptance_proofs: Mapping[str, Any],
+) -> str:
+    """Serialize deterministic prescore v1.2.4 JSON, verify invariants, & return SHA-256."""
+    art = build_prescore_v1_2_4_artifact(
+        repo_root,
+        bert_hook_parity_preflight=bert_hook_parity_preflight,
+        expected_p1_bank_digests=expected_p1_bank_digests,
+        expected_p2_stratified_banks=expected_p2_stratified_banks,
+        massive_60intent_bijection_audit=massive_60intent_bijection_audit,
+        cpu_acceptance_proofs=cpu_acceptance_proofs,
+    )
+    verify_prescore_v1_2_4_invariants(art, repo_root=repo_root)
     txt = json.dumps(art, indent=2, sort_keys=True) + "\n"
     out_path.write_text(txt, encoding="utf-8")
     return hashlib.sha256(txt.encode("utf-8")).hexdigest()

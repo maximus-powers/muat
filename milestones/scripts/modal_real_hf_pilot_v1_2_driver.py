@@ -45,7 +45,7 @@ PILOT_CPU_RATE_USD_PER_HR = 0.40
 PILOT_L4_WORKER_TIMEOUT_SEC = 1800
 PILOT_L4_RATE_USD_PER_HR = 1.15
 PILOT_STUDY_ID = "real_hf_pilot"
-PILOT_STUDY_SUBCAP_USD = 4.25
+PILOT_STUDY_SUBCAP_USD = 5.55
 
 PINNED_IMMUTABLE_ARTIFACTS: dict[str, str] = {
     "milestones/06_empirical_and_open_llms/real_hf_zoo_100k_10m_census.json": (
@@ -68,6 +68,12 @@ PINNED_IMMUTABLE_ARTIFACTS: dict[str, str] = {
     ),
     "milestones/06_empirical_and_open_llms/real_hf_zoo_pilot_prescore_v1_2_2.json": (
         "0a1dc0ef66290704ea20c3090444f4eaafed098feff626de35d3a32834d5feb3"
+    ),
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_pilot_prescore_v1_2_3.json": (
+        "9456e26345c9a84d569ef707a9f376180e2767ac985bdc2bf72fa31dbb13306b"
+    ),
+    "milestones/06_empirical_and_open_llms/real_hf_pilot_v1_2_3_cpu_acceptance_receipt.json": (
+        "29a6c2db748426a7a1c43bbe04c96984e6b4d4d0e531ad2147025bad0755e064"
     ),
 }
 
@@ -217,11 +223,13 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
         stream_and_partition_dataset,
     )
     from model_zoo.muat_lib.real_hf_prescore import (
+        PRESERVED_CPU_RECEIPT_V1_2_3_SHA256,
         PRESERVED_PRESCORE_V1_2_1_SHA256,
         PRESERVED_PRESCORE_V1_2_2_SHA256,
+        PRESERVED_PRESCORE_V1_2_3_SHA256,
         verify_prescore_v1_2_1_invariants,
-        verify_prescore_v1_2_3_invariants,
-        write_prescore_v1_2_3_json,
+        verify_prescore_v1_2_4_invariants,
+        write_prescore_v1_2_4_json,
     )
 
     verified_digests = verify_immutable_real_hf_digests(work_root)
@@ -272,6 +280,19 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
     specs = load_stage2_branch_specs_from_sidecar(
         m6_dir / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json"
     )
+    for sp_chk in specs:
+        if not sp_chk.is_causal_lm and sp_chk.num_labels < 2:
+            raise RuntimeError(
+                f"Invalid num_labels={sp_chk.num_labels} on non-causal branch {sp_chk.child_repo_id}"
+            )
+        if sp_chk.child_repo_id in (
+            "Saeid/mobilevit-x-small-finetuned-lora-food101",
+            "rajkr/mobilenet-v2-food101",
+            "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+        ) and sp_chk.num_labels not in (60, 101):
+            raise RuntimeError(
+                f"P2 root {sp_chk.child_repo_id} has invalid num_labels={sp_chk.num_labels}"
+            )
 
     # 1. Verify Branch 9 (`bsu-slim/electra-tiny -> anhleHGF/tiny-electra-sst2-distilled`) 0-forward quarantine
     quarantined_specs = [
@@ -658,11 +679,15 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
     )
     saeid_mod, saeid_meta = load_strict_peft_merged_child(saeid_spec, token=token)
     _, s_lbl_bijection_status = resolve_documented_label_bijection(
-        ds_cache["ethz/food101"]["label_names"], saeid_meta["id2label"], 101
+        ds_cache["ethz/food101"]["label_names"],
+        saeid_meta["id2label"],
+        saeid_spec.num_labels,
     )
     s_remap_t = torch.tensor(
         resolve_documented_label_bijection(
-            ds_cache["ethz/food101"]["label_names"], saeid_meta["id2label"], 101
+            ds_cache["ethz/food101"]["label_names"],
+            saeid_meta["id2label"],
+            saeid_spec.num_labels,
         )[0],
         dtype=torch.long,
     )
@@ -722,7 +747,7 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
     p2_stage_a_saeid = fit_p2_root_pre_eval(
         root_id=saeid_spec.child_repo_id,
         d_act=s_d_act,
-        num_classes=101,
+        num_classes=saeid_spec.num_labels,
         h_con=hf_con,
         z0_con=zf_con,
         y_true_con=s_remap_t[y_f_con_raw],
@@ -926,19 +951,19 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
         "xuancoblab2023_declared_polarity_and_descriptive_flag_verified": True,
     }
 
-    # 7. Emit & verify versioned prescore v1.2.3 binding frozen code digests + bank hashes + CPU proofs!
-    prescore_v123_path = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_3.json"
-    prescore_v123_sha = write_prescore_v1_2_3_json(
+    # 7. Emit & verify versioned prescore v1.2.4 binding frozen code digests + bank hashes + CPU proofs!
+    prescore_v124_path = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_4.json"
+    prescore_v124_sha = write_prescore_v1_2_4_json(
         work_root,
-        prescore_v123_path,
+        prescore_v124_path,
         bert_hook_parity_preflight=bert_parity_summary,
         expected_p1_bank_digests=expected_p1_bank_digests,
         expected_p2_stratified_banks=expected_p2_stratified_banks,
         massive_60intent_bijection_audit=massive_bijection_audit,
         cpu_acceptance_proofs=cpu_acceptance_proofs,
     )
-    inv_v123 = verify_prescore_v1_2_3_invariants(
-        json.loads(prescore_v123_path.read_text(encoding="utf-8")),
+    inv_v124 = verify_prescore_v1_2_4_invariants(
+        json.loads(prescore_v124_path.read_text(encoding="utf-8")),
         repo_root=work_root,
     )
 
@@ -950,12 +975,14 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
         "expected_p2_stratified_banks": expected_p2_stratified_banks,
         "immutable_digests_verified": verified_digests,
         "massive_60intent_bijection_audit": massive_bijection_audit,
+        "preserved_cpu_receipt_v1_2_3_sha256": PRESERVED_CPU_RECEIPT_V1_2_3_SHA256,
         "preserved_prescore_v1_2_1_invariants": inv_v121,
         "preserved_prescore_v1_2_1_sha256": PRESERVED_PRESCORE_V1_2_1_SHA256,
         "preserved_prescore_v1_2_2_sha256": PRESERVED_PRESCORE_V1_2_2_SHA256,
-        "prescore_v1_2_3_invariants": inv_v123,
-        "prescore_v1_2_3_json_text": prescore_v123_path.read_text(encoding="utf-8"),
-        "prescore_v1_2_3_sha256": prescore_v123_sha,
+        "preserved_prescore_v1_2_3_sha256": PRESERVED_PRESCORE_V1_2_3_SHA256,
+        "prescore_v1_2_4_invariants": inv_v124,
+        "prescore_v1_2_4_json_text": prescore_v124_path.read_text(encoding="utf-8"),
+        "prescore_v1_2_4_sha256": prescore_v124_sha,
         "pytest_stdout": py_proc.stdout.strip(),
         "quarantined_branch9_zero_forward_verified": True,
         "ruff_stdout": ruff_proc.stdout.strip(),
@@ -970,7 +997,7 @@ def run_stage2_cpu_preflight_remote() -> dict[str, Any]:
     secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
 def run_stage2_l4_modality_worker_remote(modality: str) -> dict[str, Any]:
-    """Run Vision (`modality='vision'`) or Text (`modality='text'`) Stage-2 `v1.2.3` L4 worker."""
+    """Run Vision (`modality='vision'`) or Text (`modality='text'`) Stage-2 `v1.2.4` L4 worker."""
     import sys
 
     work_root = Path("/workspace/muat")
@@ -981,17 +1008,17 @@ def run_stage2_l4_modality_worker_remote(modality: str) -> dict[str, Any]:
         mz_init.write_text("", encoding="utf-8")
 
     from model_zoo.muat_lib.real_hf_pilot import run_stage2_worker_modality
-    from model_zoo.muat_lib.real_hf_prescore import verify_prescore_v1_2_3_invariants
+    from model_zoo.muat_lib.real_hf_prescore import verify_prescore_v1_2_4_invariants
 
     verify_immutable_real_hf_digests(work_root)
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
-    prescore_v123_path = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_3.json"
-    if not prescore_v123_path.exists():
+    prescore_v124_path = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_4.json"
+    if not prescore_v124_path.exists():
         raise RuntimeError(
-            "Missing frozen real_hf_zoo_pilot_prescore_v1_2_3.json inside L4 worker container!"
+            "Missing frozen real_hf_zoo_pilot_prescore_v1_2_4.json inside L4 worker container!"
         )
-    verify_prescore_v1_2_3_invariants(
-        json.loads(prescore_v123_path.read_text(encoding="utf-8")),
+    verify_prescore_v1_2_4_invariants(
+        json.loads(prescore_v124_path.read_text(encoding="utf-8")),
         repo_root=work_root,
     )
 
@@ -1007,9 +1034,9 @@ def run_stage2_l4_modality_worker_remote(modality: str) -> dict[str, Any]:
 @app.local_entrypoint()
 def main(
     mode: str = "cpu-preflight",
-    confirm_astra_a3_stage2_v1_2_3_released: bool = False,
+    confirm_neon_a3_stage2_v1_2_4_released: bool = False,
 ) -> None:
-    """Orchestrate off-Pi `v1.2.3` CPU preflight or single Astra-released 2-L4 Stage 2 diagnostic."""
+    """Orchestrate off-Pi `v1.2.4` CPU preflight or single Neon-verified 2-L4 Stage 2 diagnostic."""
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -1024,7 +1051,8 @@ def main(
     from model_zoo.muat_lib.real_hf_prescore import (
         PRESERVED_PRESCORE_V1_2_1_SHA256,
         PRESERVED_PRESCORE_V1_2_2_SHA256,
-        verify_prescore_v1_2_3_invariants,
+        PRESERVED_PRESCORE_V1_2_3_SHA256,
+        verify_prescore_v1_2_4_invariants,
     )
     from model_zoo.muat_lib.real_hf_report import aggregate_and_render_stage2_pilot
 
@@ -1033,7 +1061,6 @@ def main(
 
     reg_path = resolve_shared_billing_registry_path(REPO_ROOT)
     guard = ProjectBillingGuard(reg_path)
-    # Refresh one-app-one-study ledger (reconciling all 15 pilot CPU jobs) BEFORE booking!
     pre_booking_billing = guard.sync_all_sources(REPO_ROOT)
     active_aid = str(getattr(app, "app_id", "") or "")
 
@@ -1041,13 +1068,14 @@ def main(
     prescore_v121_local = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_1.json"
     prescore_v122_local = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_2.json"
     prescore_v123_local = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_3.json"
-    cpu_receipt_local = m6_dir / "real_hf_pilot_v1_2_3_cpu_acceptance_receipt.json"
+    prescore_v124_local = m6_dir / "real_hf_zoo_pilot_prescore_v1_2_4.json"
+    cpu_receipt_local = m6_dir / "real_hf_pilot_v1_2_4_cpu_acceptance_receipt.json"
 
     if mode == "cpu-preflight":
         eid = guard.reserve_batch(
             BatchReservationSpec(
                 study_id=PILOT_STUDY_ID,
-                stage="real_hf_pilot_v1_2_3_cpu_preflight",
+                stage="real_hf_pilot_v1_2_4_cpu_preflight",
                 decorated_timeout_sec=PILOT_CPU_PREFLIGHT_TIMEOUT_SEC,
                 n_workers=1,
                 rate_usd_per_hr=PILOT_CPU_RATE_USD_PER_HR,
@@ -1074,19 +1102,19 @@ def main(
             )
             raise
 
-        prescore_v123_local.write_text(
-            str(res["prescore_v1_2_3_json_text"]), encoding="utf-8"
+        prescore_v124_local.write_text(
+            str(res["prescore_v1_2_4_json_text"]), encoding="utf-8"
         )
-        act_ps_sha = hashlib.sha256(prescore_v123_local.read_bytes()).hexdigest()
-        if act_ps_sha != res["prescore_v1_2_3_sha256"]:
-            raise RuntimeError("Local prescore v1.2.3 SHA mismatch!")
-        verify_prescore_v1_2_3_invariants(
-            json.loads(prescore_v123_local.read_text(encoding="utf-8")),
+        act_ps_sha = hashlib.sha256(prescore_v124_local.read_bytes()).hexdigest()
+        if act_ps_sha != res["prescore_v1_2_4_sha256"]:
+            raise RuntimeError("Local prescore v1.2.4 SHA mismatch!")
+        verify_prescore_v1_2_4_invariants(
+            json.loads(prescore_v124_local.read_text(encoding="utf-8")),
             repo_root=REPO_ROOT,
         )
 
         post_billing = guard.sync_all_sources(REPO_ROOT)
-        res.pop("prescore_v1_2_3_json_text", None)
+        res.pop("prescore_v1_2_4_json_text", None)
         res["l4_gpu_reservations_booked_in_preflight"] = 0
         res["modal_app_id"] = fin_aid
         res["pre_booking_one_app_one_study_billing_summary"] = pre_booking_billing
@@ -1101,28 +1129,29 @@ def main(
         return
 
     if mode == "run-released-stage2-pilot":
-        if not confirm_astra_a3_stage2_v1_2_3_released:
+        if not confirm_neon_a3_stage2_v1_2_4_released:
             raise RuntimeError(
-                "Refusing L4 dispatch without --confirm-astra-a3-stage2-v1-2-3-released!"
+                "Refusing L4 dispatch without --confirm-neon-a3-stage2-v1-2-4-released!"
             )
         if (
             not prescore_v121_local.exists()
             or not prescore_v122_local.exists()
             or not prescore_v123_local.exists()
+            or not prescore_v124_local.exists()
         ):
             raise RuntimeError(
-                "Run --mode cpu-preflight first so real_hf_zoo_pilot_prescore_v1_2_3.json exists!"
+                "Run --mode cpu-preflight first so real_hf_zoo_pilot_prescore_v1_2_4.json exists!"
             )
         verify_immutable_real_hf_digests(REPO_ROOT)
 
-        prescore_v123_bytes = prescore_v123_local.read_bytes()
-        prescore_v123_sha = hashlib.sha256(prescore_v123_bytes).hexdigest()
-        prescore_v123_doc = json.loads(prescore_v123_bytes.decode("utf-8"))
-        verify_prescore_v1_2_3_invariants(prescore_v123_doc, repo_root=REPO_ROOT)
+        prescore_v124_bytes = prescore_v124_local.read_bytes()
+        prescore_v124_sha = hashlib.sha256(prescore_v124_bytes).hexdigest()
+        prescore_v124_doc = json.loads(prescore_v124_bytes.decode("utf-8"))
+        verify_prescore_v1_2_4_invariants(prescore_v124_doc, repo_root=REPO_ROOT)
 
         spec_l4 = BatchReservationSpec(
             study_id=PILOT_STUDY_ID,
-            stage="a3_stage2_pilot_2xL4_vision_text_v1_2_3_diagnostic",
+            stage="a3_stage2_pilot_2xL4_vision_text_v1_2_4_diagnostic",
             decorated_timeout_sec=PILOT_L4_WORKER_TIMEOUT_SEC,
             n_workers=2,
             rate_usd_per_hr=PILOT_L4_RATE_USD_PER_HR,
@@ -1167,14 +1196,15 @@ def main(
             eff_by_study.get("real_hf_pilot", 0.0)
         )
 
-        failed_list = list(prescore_v123_doc["preserved_failed_l4_dispatches_audit"])
+        failed_list = list(prescore_v124_doc["preserved_failed_l4_dispatches_audit"])
         receipt, json_txt, md_txt = aggregate_and_render_stage2_pilot(
             vision_out,
             text_out,
             prescore_sha256=PRESERVED_PRESCORE_V1_2_1_SHA256,
             prescore_v1_2_2_sha256=PRESERVED_PRESCORE_V1_2_2_SHA256,
-            prescore_v1_2_3_sha256=prescore_v123_sha,
-            frozen_code_digests=prescore_v123_doc["frozen_pre_dispatch_code_digests"],
+            prescore_v1_2_3_sha256=PRESERVED_PRESCORE_V1_2_3_SHA256,
+            prescore_v1_2_4_sha256=prescore_v124_sha,
+            frozen_code_digests=prescore_v124_doc["frozen_pre_dispatch_code_digests"],
             preserved_failed_dispatches_audit=failed_list,
             first_failed_dispatch_audit=failed_list[0],
             cumulative_real_hf_spend_usd=cum_real_hf_usd,
@@ -1198,7 +1228,7 @@ def main(
             json.dumps(
                 {
                     "cumulative_real_hf_effective_usd": round(cum_real_hf_usd, 6),
-                    "frozen_pre_dispatch_code_digests": prescore_v123_doc[
+                    "frozen_pre_dispatch_code_digests": prescore_v124_doc[
                         "frozen_pre_dispatch_code_digests"
                     ],
                     "hygiene": hygiene,
@@ -1206,7 +1236,8 @@ def main(
                     "p1_stage3_promotion_gate": receipt["p1_stage3_promotion_gate"],
                     "preserved_prescore_v1_2_1_sha256": PRESERVED_PRESCORE_V1_2_1_SHA256,
                     "preserved_prescore_v1_2_2_sha256": PRESERVED_PRESCORE_V1_2_2_SHA256,
-                    "prescore_v1_2_3_sha256": prescore_v123_sha,
+                    "preserved_prescore_v1_2_3_sha256": PRESERVED_PRESCORE_V1_2_3_SHA256,
+                    "prescore_v1_2_4_sha256": prescore_v124_sha,
                     "quarantined_branch9_forwards_executed": 0,
                     "report_markdown_path": str(report_path.relative_to(REPO_ROOT)),
                     "report_sha256": report_sha,

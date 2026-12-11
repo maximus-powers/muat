@@ -20,6 +20,7 @@ from .harness.report_gen import (
 from .real_hf_prescore import (
     PRESERVED_PRESCORE_V1_2_1_SHA256,
     PRESERVED_PRESCORE_V1_2_2_SHA256,
+    PRESERVED_PRESCORE_V1_2_3_SHA256,
     RELEASED_MANIFEST_V1_2_SHA256,
     RELEASED_STAGE2_COMMIT_SHA,
 )
@@ -105,7 +106,7 @@ def compute_p1_author_cluster_promotion_verdict(
     win_frac = float(qualifying_wins) / 9.0
     elig_win_frac = float(descriptive_wins) / float(max(1, n_elig))
     spend_ok = cumulative_real_hf_spend_usd <= 3.00 + 1e-9
-    cosigned_4p25_ok = cumulative_real_hf_spend_usd <= 4.55 + 1e-9
+    cosigned_4p25_ok = cumulative_real_hf_spend_usd <= 5.85 + 1e-9
     stage3_earned = bool(
         eligible_strict_ok and qualifying_wins >= 8 and lcb_95 > 0.0 and spend_ok
     )
@@ -255,14 +256,15 @@ def render_and_verify_real_hf_pilot_v1_2_report(
     promo = receipt["p1_stage3_promotion_gate"]
     ps_v122 = receipt.get("bound_prescore_v1_2_2_sha256", "")
     ps_v123 = receipt.get("bound_prescore_v1_2_3_sha256", "")
+    ps_v124 = receipt.get("bound_prescore_v1_2_4_sha256", "")
     tr_cohort = receipt.get("effective_train_cal_cohort_summary", {})
     lines = [
-        "# Real-HF Option A3 Stage 2 Development Pilot Report (`v1.2.3`: `P1 + P2 + P3`)",
+        "# Real-HF Option A3 Stage 2 Development Pilot Report (`v1.2.4`: `P1 + P2 + P3`)",
         "",
         f"- **Released Source Commit:** `{receipt['bound_released_commit_sha']}`",
         f"- **Bound Manifest (`v1.2`) SHA-256:** `{receipt['bound_manifest_v1_2_sha256']}`",
-        f"- **Preserved Pre-Scores:** `v1.2.1 = {receipt['bound_prescore_v1_2_1_sha256']}`, `v1.2.2 = {ps_v122}`",
-        f"- **Active Co-Signed Pre-Score (`v1.2.3`) SHA-256:** `{ps_v123}`",
+        f"- **Preserved Pre-Scores:** `v1.2.1 = {receipt['bound_prescore_v1_2_1_sha256']}`, `v1.2.2 = {ps_v122}`, `v1.2.3 = {ps_v123}`",
+        f"- **Active Pre-Score (`v1.2.4`) SHA-256:** `{ps_v124}`",
         f"- **Canonical Pilot Receipt JSON SHA-256:** `{receipt_sha256}` ([real_hf_pilot_v1_2_results.json](real_hf_pilot_v1_2_results.json))",
         f"- **Modal App ID:** `{receipt['modal_app_id']}` (Vision L4 `{receipt['worker_elapsed_secs']['vision_l4_sec']}s`, Text L4 `{receipt['worker_elapsed_secs']['text_l4_sec']}s`)",
         f"- **Escrow & Option-A3 Audit:** `sealed_test_looks_executed = {receipt['sealed_test_looks_executed']}`, `sub_1m_bucket_gpu_rows_executed = {receipt['sub_1m_bucket_gpu_rows_executed']}`, `quarantined_branch9_forwards_executed = 0`, `hard_unique_param_ceiling = {receipt['hard_unique_param_ceiling']:,}`",
@@ -271,8 +273,8 @@ def render_and_verify_real_hf_pilot_v1_2_report(
         "",
         f"- **Fixed `9`-Branch Stage-3 Promotion Verdict (`{promo['stage3_promotion_disposition']}`):** **`{promo['wins_over_fixed_9']} / {promo['fixed_promotion_denominator']}` (`{promo['win_fraction_over_fixed_9'] * 100.0:.2f}%`)** qualifying wins at common `P = 256` (`stage3_5m_10m_expansion_earned = {promo['stage3_5m_10m_expansion_earned']}`; descriptive child-fidelity rate across all `{promo['eligible_primary_grid_branches']}` feasible `dev_val` branches: **`{promo['eligible_only_descriptive_wins']} / {promo['eligible_primary_grid_branches']}` = `{promo['eligible_only_descriptive_win_fraction'] * 100.0:.2f}%`**). Branch 3 (`omaralshareef/beans-image-classifier`, `261 < 384`) and Branch 9 (`bsu-slim/electra-tiny -> anhleHGF/tiny-electra-sst2-distilled`, `QUARANTINED_PARENT_NATIVE_FULL_MODULE_STRICT_LOAD_FAILED`, `6,341,690 <= 10M` distinct storage elements in `ap-uORKIxlnY9wMaDDNfv41Px`, `0` forwards) are `N/A`; Branch 6 (`xuancoblab2023/tiny-bert-sst2-distilled`, declared `0=negative/1=positive`, observed `25/51` on `D_fit_stop`) is retained for descriptive child fidelity with chance-level native recovery flagged and excluded from qualifying promotion wins.",
         "- **Physical Train/Audit Separation & Disjoint Protection Evaluation:** Stage A (`fit_and_admit_p1_branch_pre_audit`) fits all edits on `P_probe + D_fit + D_prot_fit` (`64` rows) with `0` `D_audit` or `D_prot_eval` inputs and zero empirical Hungarian remapping; Stage B (`score_admitted_p1_branch_on_audit`) scores admitted branches on disjoint `D_audit` and held-out `D_prot_eval` (`64` rows) with verified pre/post tensor SHA-256 invariance.",
-        "- **Preserved Aborted L4 Dispatches Disclosure (`ap-eRSzlU0aHCaL6xcQTYgPbN` & `ap-LG7kP9MVB05adGWtrMncEk`):** Both `$1.169167` reservations are retained in full (`0` scores emitted/viewed and `0` sealed looks across both). In `ap-eRSzlU0aHCaL6xcQTYgPbN`, `text` raised `AttributeError: 'BertForPreTrainingOutput' object has no attribute 'ndim'` on `train_cal` `lindeberg` (`~74s` parallel run). In `ap-LG7kP9MVB05adGWtrMncEk`, Vision `train_cal` Branch 1 (`evalstate/food101-mobilenet-demo`) forwarded `1,152` combined inputs (including `384` `D_audit` inputs) prior to raising at `D_fit_stop` (`0.0000 <= 0.0099`, `0` Vision `dev_val` branches reached), while concurrent Text worker reach inside its cancelled container is `UNKNOWN_NO_RETURNED_USAGE_RECORD`.",
-        f"- **Author-Cluster `95%` Bootstrap KL Gain (`min(ParentCal, HeadOnly) - MUAT` over `{promo['eligible_primary_grid_branches']}` Feasible Dev Branches):** mean **`{promo['author_cluster_mean_kl_gain_nats']:.4f}` nats**, one-sided `95%` LCB **`{promo['author_cluster_kl_gain_lcb95_nats']:.4f}` nats** (cumulative Real-HF spend **`${promo['cumulative_real_hf_spend_usd']:.4f}`** under co-signed `$4.25` pilot / `$12.00` Real-HF allowance).",
+        "- **Preserved Aborted L4 Dispatches Disclosure (`ap-eRSzlU0aHCaL6xcQTYgPbN`, `ap-LG7kP9MVB05adGWtrMncEk`, & `ap-I4TeCP8d7QugPqfQ0sYJVO`):** All three `$1.169167` reservations are retained in full (`0` scores emitted/viewed and `0` sealed looks across all three). In `ap-eRSzlU0aHCaL6xcQTYgPbN`, `text` raised `AttributeError: 'BertForPreTrainingOutput' object has no attribute 'ndim'` on `train_cal` `lindeberg` (`~74s`). In `ap-LG7kP9MVB05adGWtrMncEk`, Vision `train_cal` Branch 1 (`evalstate/food101-mobilenet-demo`) forwarded `1,152` combined inputs (including `384` `D_audit` inputs) prior to raising at `D_fit_stop` (`0.0000 <= 0.0099`, `0` Vision `dev_val` branches reached). In `ap-I4TeCP8d7QugPqfQ0sYJVO`, Vision completed `evalstate` (`0` `D_audit` forwards), `rajkr`, `FraunhoferIOSB`, `neghani`, and `Saeid` `P1`/`P3-7arm` before raising `ValueError: P2 requires >= 60 classes for 10x6 groups, got 0` on `Saeid` PEFT sidecar `num_labels=0` (`~238s`; concurrent Text worker reach `UNKNOWN_NO_RETURNED_USAGE_RECORD`).",
+        f"- **Author-Cluster `95%` Bootstrap KL Gain (`min(ParentCal, HeadOnly) - MUAT` over `{promo['eligible_primary_grid_branches']}` Feasible Dev Branches):** mean **`{promo['author_cluster_mean_kl_gain_nats']:.4f}` nats**, one-sided `95%` LCB **`{promo['author_cluster_kl_gain_lcb95_nats']:.4f}` nats** (cumulative Real-HF spend **`${promo['cumulative_real_hf_spend_usd']:.4f}`** under `$5.55` pilot / `$12.00` Real-HF allowance).",
         "- **Provenance & Class-Support Disclosure:** Raw behavioral child fidelity (`KL`, `TV`, `Top-1 Agreement`, `Disagreement Acc`) is kept distinct from labeled native task recovery (`NLL`, `Top-1 Acc`). Multi-class children exhibiting concentrated predicted class support on `D_fit` without documented subset training cards carry `OBSERVED_LIMITED_CLASS_SUPPORT` alongside `UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY`.",
         "",
         t1_md,
@@ -315,7 +317,8 @@ def aggregate_and_render_stage2_pilot(
     *,
     prescore_sha256: str = PRESERVED_PRESCORE_V1_2_1_SHA256,
     prescore_v1_2_2_sha256: str = PRESERVED_PRESCORE_V1_2_2_SHA256,
-    prescore_v1_2_3_sha256: str = "",
+    prescore_v1_2_3_sha256: str = PRESERVED_PRESCORE_V1_2_3_SHA256,
+    prescore_v1_2_4_sha256: str = "",
     frozen_code_digests: Mapping[str, str] | None = None,
     preserved_failed_dispatches_audit: Sequence[Mapping[str, Any]] | None = None,
     first_failed_dispatch_audit: Mapping[str, Any] | None = None,
@@ -424,13 +427,17 @@ def aggregate_and_render_stage2_pilot(
     neg_ctrl_train = [
         r["child_repo_id"]
         for r in train_7
-        if not r.get("admitted_for_audit_scoring", True)
+        if not r.get(
+            "include_in_effective_training_cohort",
+            r.get("admitted_for_audit_scoring", True),
+        )
     ]
     receipt: dict[str, Any] = {
         "bound_manifest_v1_2_sha256": RELEASED_MANIFEST_V1_2_SHA256,
         "bound_prescore_v1_2_1_sha256": prescore_sha256,
         "bound_prescore_v1_2_2_sha256": prescore_v1_2_2_sha256,
         "bound_prescore_v1_2_3_sha256": prescore_v1_2_3_sha256,
+        "bound_prescore_v1_2_4_sha256": prescore_v1_2_4_sha256,
         "bound_released_commit_sha": RELEASED_STAGE2_COMMIT_SHA,
         "effective_train_cal_cohort_summary": {
             "active_non_negative_control_count": len(train_7) - len(neg_ctrl_train),
