@@ -1,8 +1,9 @@
-"""Unit & <1s Falsifier Tests for Lane C (`v1.1`) True Full-Checkpoint Quantized Transfer."""
+"""Unit & <1s Falsifier Tests for Lane C (`v1.2`) True Full-Checkpoint Quantized Transfer."""
 from __future__ import annotations
 
 import copy
 import hashlib
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -20,12 +21,18 @@ if str(REPO_ROOT) not in sys.path:
 from model_zoo.muat_lib.full_ckpt_quant_transfer import (
     COHORT_C1_MAX_UNIQUE_PARAMS,
     FP16_MIN_SAFE_SCALE,
+    PRESERVED_CPU_RECEIPT_V1_1_SHA256,
     PRESERVED_CPU_RECEIPT_V1_SHA256,
+    PRESERVED_MANIFEST_V1_1_SHA256,
     PRESERVED_MANIFEST_V1_SHA256,
     SUPPORTED_QUANT_SCHEMES,
     ControlledFullCkptTransformer,
     FourRoleProbeBanks,
+    UnmergedQuantizedAdapterConv2d,
+    UnmergedQuantizedAdapterLinear,
     ZeroFp32SubjectForwardGuard,
+    _apply_generic_multilayer_deltas,
+    _compile_real_hf_head_and_trunk_edit_on_opt_val,
     _flatten_full_ckpt_params,
     _perturb_eval_bank_adversarially,
     aggregate_and_render_lane_c_full_quant_report,
@@ -146,15 +153,15 @@ def test_defect1_five_clone_9item_29366d_fp64_dgemm_exact_0p2_tie_credit(
 ) -> None:
     """5 bit-identical clones in a 9-item 29,366-D gallery must receive exact 1/5 = 0.200000 credit."""
     banks = build_cohort_c1_probe_banks(
-        n_enc_gallery=24,
-        n_enc_query=24,
+        n_enc_gallery=64,
+        n_enc_query=64,
         n_opt=24,
         n_val=16,
         n_eval_dev=32,
     )
     all_tr = shared_c1_cohort_8x6["train_cal_subjects"]
     train_4 = [all_tr[0], all_tr[1], all_tr[5], all_tr[6]]
-    proto_clone = shared_c1_cohort_8x6["dev_val_subjects"][2]
+    proto_clone = shared_c1_cohort_8x6["dev_val_subjects"][0]
 
     flat_check = _flatten_full_ckpt_params(proto_clone["model_fp32"])
     assert flat_check.dtype == torch.float64
@@ -299,7 +306,7 @@ def test_defect2_live_peak_memory_vs_offline_payload_and_three_verdict_branches(
 
     # Also verify end-to-end reachability of STORAGE_COMPRESSION_PASS_ONLY & TRAINING_EFFICIENCY_CONFIRMED
     banks = build_cohort_c1_probe_banks(
-        n_enc_gallery=24, n_enc_query=24, n_opt=24, n_val=16, n_eval_dev=32
+        n_enc_gallery=64, n_enc_query=64, n_opt=24, n_val=16, n_eval_dev=32
     )
     train_6 = shared_c1_cohort_8x6["train_cal_subjects"][:6]
     dev_4 = shared_c1_cohort_8x6["dev_val_subjects"][:4]
@@ -315,6 +322,12 @@ def test_defect2_live_peak_memory_vs_offline_payload_and_three_verdict_branches(
     )
     verdicts_in_ram = {c["verdict"] for c in grid_in_ram["primary_3x4_cells"]}
     assert "STORAGE_COMPRESSION_PASS_ONLY" in verdicts_in_ram
+    fp32_arm_peaks = [
+        int(c["live_peak_working_memory_bytes"])
+        for c in grid_in_ram["primary_3x4_cells"]
+        if c["train_subject_arm"] == "train_FP32_full_subjects"
+    ]
+    assert min(fp32_arm_peaks) >= fp32_arm_peaks[0]
     for cell in grid_in_ram["primary_3x4_cells"]:
         assert (
             cell["live_peak_working_memory_bytes"]
@@ -391,14 +404,10 @@ def test_defect3_fp16_zero_and_subnormal_scale_underflow_protection() -> None:
 def test_defect4_set_invariant_behavioral_signature_disjoint_retrieval_and_invariance(
     shared_c1_cohort_8x6: dict[str, Any],
 ) -> None:
-    """Disjoint P_enc_gallery vs P_enc_query must achieve >= 0.80 FP32 identification & 0.0 row-shuffle error."""
-    banks = build_cohort_c1_probe_banks(
-        n_enc_gallery=24,
-        n_enc_query=24,
-        n_opt=32,
-        n_val=24,
-        n_eval_dev=48,
-    )
+    """Disjoint P_enc_gallery vs P_enc_query (n=64) must achieve >= 0.80 FP32 identification & 0.0 row-shuffle error."""
+    banks = build_cohort_c1_probe_banks()
+    assert int(banks.p_enc_gallery.shape[0]) == 64
+    assert int(banks.p_enc_query.shape[0]) == 64
     iso = verify_four_role_probe_isolation(banks)
     assert iso["p_enc_gallery_vs_p_enc_query_shared_rows"] == 0
     assert iso["p_enc_gallery_vs_p_enc_query_shared_tensors"] == 0
@@ -428,7 +437,7 @@ def test_defect4_set_invariant_behavioral_signature_disjoint_retrieval_and_invar
     # 3. Forbid ground-truth label keys in dict probe banks
     with pytest.raises(ValueError, match="ground-truth labels"):
         _ = compute_set_invariant_behavioral_signature(
-            m0, {"input_ids": banks.p_enc_query, "label": torch.zeros(24)}
+            m0, {"input_ids": banks.p_enc_query, "label": torch.zeros(64)}
         )
 
     # 4. Strong FP32 behavioral & train_FP32_full_subjects retrieval (>= 0.80) across disjoint probe banks
@@ -837,6 +846,10 @@ def test_cohort_c2_manifest_v1_preserved_and_v1_1_sidecar_contract() -> None:
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
     v1_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1.json"
     v1_receipt_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1.json"
+    v1_1_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_1.json"
+    v1_1_receipt_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_1.json"
+    v1_2_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
+
     assert (
         hashlib.sha256(v1_manifest_path.read_bytes()).hexdigest()
         == PRESERVED_MANIFEST_V1_SHA256
@@ -845,9 +858,16 @@ def test_cohort_c2_manifest_v1_preserved_and_v1_1_sidecar_contract() -> None:
         hashlib.sha256(v1_receipt_path.read_bytes()).hexdigest()
         == PRESERVED_CPU_RECEIPT_V1_SHA256
     )
+    assert (
+        hashlib.sha256(v1_1_manifest_path.read_bytes()).hexdigest()
+        == PRESERVED_MANIFEST_V1_1_SHA256
+    )
+    assert (
+        hashlib.sha256(v1_1_receipt_path.read_bytes()).hexdigest()
+        == PRESERVED_CPU_RECEIPT_V1_1_SHA256
+    )
 
-    v1_1_manifest_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_1.json"
-    for mp in (v1_manifest_path, v1_1_manifest_path):
+    for mp in (v1_manifest_path, v1_1_manifest_path, v1_2_manifest_path):
         manifest_doc = json.loads(mp.read_text(encoding="utf-8"))
         summary = verify_cohort_c2_manifest_and_sidecar(
             manifest_doc,
@@ -874,7 +894,14 @@ def test_modal_lane_c_driver_ast_zero_volumes_and_bounded_l4_budget() -> None:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
 
+    raw_main = getattr(getattr(mod.main, "info", None), "raw_f", mod.main)
+    main_params = inspect.signature(raw_main).parameters
+    assert "confirm_neon_lane_c_spec_v1_2_approved" in main_params
+    assert main_params["confirm_neon_lane_c_spec_v1_2_approved"].default is False
+
     ast_meta = mod.verify_lane_c_driver_ast_and_zero_volumes(driver_path)
+    assert ast_meta["l4_gate_kwarg"] == "confirm_neon_lane_c_spec_v1_2_approved"
+    assert ast_meta["l4_gate_default"] is False
     assert ast_meta["modal_volume_mounts_detected"] == 0
     assert ast_meta["cpu_preflight_timeout_sec"] == 420
     assert ast_meta["cpu_preflight_worst_case_reservation_usd"] == 0.05
@@ -883,7 +910,283 @@ def test_modal_lane_c_driver_ast_zero_volumes_and_bounded_l4_budget() -> None:
     assert ast_meta["l4_worst_case_reservation_usd"] == 0.9775
     assert ast_meta["l4_worst_case_reservation_usd"] <= 1.15
     assert (
-        ast_meta["worst_case_study_total_after_v1_plus_v1_1_cpu_plus_l4_usd"]
+        ast_meta["worst_case_study_total_after_prior_cpu_plus_v1_2_cpu_plus_l4_usd"]
         <= 2.50
     )
+
+
+class _MobileNetV3InplaceHardswishFixture(nn.Module):
+    """Fixture reproducing timm MobileNetV3 `conv_head` (1x1 Conv2d) -> `Hardswish(inplace=True)`."""
+
+    def __init__(self, num_classes: int = 10) -> None:
+        super().__init__()
+        self.stem = nn.Conv2d(3, 8, kernel_size=3, padding=1, bias=False)
+        self.bn1 = nn.BatchNorm2d(8)
+        self.act1 = nn.Hardswish(inplace=True)
+        self.conv_head = nn.Conv2d(8, 16, kernel_size=1, bias=False)
+        self.act2 = nn.Hardswish(inplace=True)
+        self.classifier = nn.Linear(16, num_classes)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        w_dt = self.stem.weight.dtype
+        h = self.act1(self.bn1(self.stem(x.to(w_dt))))
+        h = h.mean(dim=(2, 3), keepdim=True)
+        h = self.act2(self.conv_head(h)).flatten(1)
+        return self.classifier(h)
+
+
+class _MobileNetV2ConvProxyFixture(nn.Module):
+    """Fixture reproducing `MobileNetV2ConvLayer` accessing `self.convolution.stride` etc. in forward."""
+
+    def __init__(self, num_classes: int = 8) -> None:
+        super().__init__()
+        self.stem = nn.Conv2d(3, 8, kernel_size=3, stride=2, padding=1, bias=False)
+        self.convolution = nn.Conv2d(8, 12, kernel_size=1, stride=1, padding=0, bias=False)
+        self.classifier = nn.Linear(12, num_classes)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        # Access Conv2d & Linear attributes identically to HF MobileNetV2 apply_tf_padding
+        _ = (
+            self.convolution.stride,
+            self.convolution.padding,
+            self.convolution.dilation,
+            self.convolution.kernel_size,
+            self.convolution.groups,
+            self.convolution.in_channels,
+            self.convolution.out_channels,
+            self.convolution.padding_mode,
+            self.convolution.transposed,
+            self.convolution.output_padding,
+            self.classifier.in_features,
+            self.classifier.out_features,
+        )
+        w_dt = self.stem.weight.dtype
+        h = F.relu6(self.stem(x.to(w_dt)))
+        h = F.relu6(self.convolution(h)).mean(dim=(2, 3))
+        return self.classifier(h)
+
+
+class _BertPreTrainingOut:
+    def __init__(self, prediction_logits: torch.Tensor) -> None:
+        self.prediction_logits = prediction_logits
+
+
+class _BertPredictionsFixture(nn.Module):
+    def __init__(self, hidden: int = 16, vocab_size: int = 96) -> None:
+        super().__init__()
+        self.transform_dense = nn.Linear(hidden, hidden)
+        self.transform_ln = nn.LayerNorm(hidden)
+        self.decoder = nn.Linear(hidden, vocab_size, bias=False)
+        self.bias = nn.Parameter(torch.zeros(vocab_size))
+        self.decoder.bias = self.bias
+
+    def forward(self, h: torch.Tensor) -> torch.Tensor:
+        z = self.transform_ln(F.gelu(self.transform_dense(h)))
+        return self.decoder(z)
+
+
+class _BertClsWrapper(nn.Module):
+    def __init__(self, hidden: int = 16, vocab_size: int = 96) -> None:
+        super().__init__()
+        self.predictions = _BertPredictionsFixture(hidden=hidden, vocab_size=vocab_size)
+
+
+class _BertPreTrainingParentFixture(nn.Module):
+    """Fixture reproducing HF `BertForPreTraining` tied `cls.predictions.decoder` + `cls.predictions.bias`."""
+
+    def __init__(self, hidden: int = 16, vocab_size: int = 96) -> None:
+        super().__init__()
+        self.word_embeddings = nn.Embedding(vocab_size, hidden)
+        self.enc_proj = nn.Linear(hidden, hidden)
+        self.cls = _BertClsWrapper(hidden=hidden, vocab_size=vocab_size)
+        self.cls.predictions.decoder.weight = self.word_embeddings.weight
+
+    def forward(
+        self, input_ids: torch.Tensor, attention_mask: torch.Tensor | None = None
+    ) -> _BertPreTrainingOut:
+        _ = attention_mask
+        w_dt = self.word_embeddings.weight.dtype
+        h = F.gelu(self.enc_proj(self.word_embeddings(input_ids).to(w_dt)))
+        return _BertPreTrainingOut(self.cls.predictions(h))
+
+
+def test_v1_2_fix1_hook_free_trunk_grad_svd_inplace_hardswish_conv_head() -> None:
+    torch.manual_seed(202691)
+    parent = tag_fp32_reference_subject(_MobileNetV3InplaceHardswishFixture(num_classes=10))
+    parent.conv_head.weight.requires_grad_(False)
+    parent.classifier.weight.requires_grad_(True)
+
+    gen = torch.Generator().manual_seed(202692)
+    p_opt = torch.randn((4, 3, 16, 16), generator=gen)
+    p_val = torch.randn((4, 3, 16, 16), generator=gen)
+    tgt_probs = torch.softmax(torch.randn((4, 3), generator=gen, dtype=torch.float64), dim=-1)
+
+    edited, deltas, ed_layers = _compile_real_hf_head_and_trunk_edit_on_opt_val(
+        parent, tgt_probs, p_opt, p_val, work_device="cpu"
+    )
+    assert ed_layers == ["conv_head", "classifier"]
+    assert set(deltas.keys()) == {
+        "conv_head.weight",
+        "classifier.weight",
+        "classifier.bias",
+    }
+    assert float(torch.linalg.norm(deltas["conv_head.weight"]).item()) > 0.0
+    for dv in deltas.values():
+        assert dv.device.type == "cpu"
+        assert bool(torch.isfinite(dv).all())
+    for p in edited.parameters():
+        assert p.grad is None
+
+
+def test_v1_2_fix2_unmerged_adapter_conv2d_and_linear_attribute_proxies() -> None:
+    conv = nn.Conv2d(8, 12, kernel_size=(3, 3), stride=(2, 1), padding=(1, 0), dilation=(1, 1), groups=2)
+    wrapped_conv = UnmergedQuantizedAdapterConv2d(conv, torch.zeros_like(conv.weight, dtype=torch.float16))
+    for attr_name in (
+        "stride",
+        "padding",
+        "dilation",
+        "kernel_size",
+        "groups",
+        "in_channels",
+        "out_channels",
+        "padding_mode",
+        "transposed",
+        "output_padding",
+    ):
+        assert getattr(wrapped_conv, attr_name) == getattr(conv, attr_name)
+
+    lin = nn.Linear(12, 7)
+    wrapped_lin = UnmergedQuantizedAdapterLinear(lin, torch.zeros_like(lin.weight, dtype=torch.float16))
+    assert wrapped_lin.in_features == 12
+    assert wrapped_lin.out_features == 7
+
+    torch.manual_seed(202693)
+    src = tag_fp32_reference_subject(_MobileNetV2ConvProxyFixture(num_classes=8))
+    torch.manual_seed(202694)
+    tgt = tag_fp32_reference_subject(_MobileNetV2ConvProxyFixture(num_classes=5))
+    gen = torch.Generator().manual_seed(202695)
+    p_opt = torch.randn((4, 3, 16, 16), generator=gen)
+    p_val = torch.randn((4, 3, 16, 16), generator=gen)
+    d_evl = torch.randn((4, 3, 16, 16), generator=gen)
+
+    pkt_a = fit_multilayer_7arm_phase_a_packet(
+        source_subject={"model_fp32": src, "subject_id": "mbv2_parent"},
+        target_subject={"model_fp32": tgt, "subject_id": "mbv2_child"},
+        p_opt=p_opt,
+        p_val=p_val,
+        work_device="cpu",
+    )
+    rows_7arm = evaluate_multilayer_7arm_phase_b_packet(
+        pkt_a,
+        target_subject={"model_fp32": tgt, "subject_id": "mbv2_child"},
+        d_eval_dev=d_evl,
+        work_device="cpu",
+    )
+    assert len(rows_7arm) == 14
+    assert sum(
+        1
+        for r in rows_7arm
+        if r["arm_id"] == "frozen_Q_W_plus_Delta16_qlora_unmerged_adapter"
+    ) == 2
+
+
+def test_v1_2_fix3_and_fix5a_work_device_threading_and_bert_zero_dangling_bias() -> None:
+    for fn in (
+        _compile_real_hf_head_and_trunk_edit_on_opt_val,
+        _apply_generic_multilayer_deltas,
+        compile_crossed_3x4_pre_eval_packet,
+        evaluate_crossed_3x4_phase_b_packet,
+        evaluate_full_ckpt_multi_precision_retrieval,
+        fit_multilayer_7arm_phase_a_packet,
+        evaluate_multilayer_7arm_phase_b_packet,
+    ):
+        assert "work_device" in inspect.signature(fn).parameters
+
+    torch.manual_seed(202696)
+    bert_parent = tag_fp32_reference_subject(_BertPreTrainingParentFixture(hidden=16, vocab_size=96))
+    gen = torch.Generator().manual_seed(202697)
+    p_opt = {
+        "attention_mask": torch.ones((4, 10), dtype=torch.long),
+        "input_ids": torch.randint(1, 90, (4, 10), generator=gen),
+    }
+    p_val = {
+        "attention_mask": torch.ones((4, 10), dtype=torch.long),
+        "input_ids": torch.randint(1, 90, (4, 10), generator=gen),
+    }
+    tgt_probs = torch.softmax(torch.randn((4, 3), generator=gen, dtype=torch.float64), dim=-1)
+
+    ed_bert, deltas_b, layers_b = _compile_real_hf_head_and_trunk_edit_on_opt_val(
+        bert_parent, tgt_probs, p_opt, p_val, work_device=torch.device("cpu")
+    )
+    assert layers_b[-1] == "cls.predictions.decoder"
+    applied_bert = _apply_generic_multilayer_deltas(
+        bert_parent,
+        deltas_b,
+        target_num_classes=3,
+        head_name=layers_b[-1],
+        work_device=torch.device("cpu"),
+    )
+    for mod_chk in (ed_bert, applied_bert):
+        dangling = [
+            pname
+            for pname, p in mod_chk.named_parameters(remove_duplicate=False)
+            if "predictions" in pname and int(p.numel()) == 96
+        ]
+        assert dangling == []
+        assert mod_chk.cls.predictions.bias is mod_chk.cls.predictions.decoder.bias  # type: ignore[attr-defined]
+        assert int(mod_chk.cls.predictions.bias.numel()) == 3  # type: ignore[attr-defined]
+
+
+def test_v1_2_fix4_seed_20269991_full_gram_n64_retrieval_and_5clone_dev3_tie() -> None:
+    banks_alt = build_cohort_c1_probe_banks(seed=20269991)
+    assert int(banks_alt.p_enc_gallery.shape[0]) == 64
+    assert int(banks_alt.p_enc_query.shape[0]) == 64
+
+    cohort_alt = build_cohort_c1_independent_lineages(
+        n_train_cal=8, n_dev_val=6, train_steps=85, seed=20269991
+    )
+    ret_alt = evaluate_full_ckpt_multi_precision_retrieval(
+        train_subjects=cohort_alt["train_cal_subjects"],
+        unseen_fp32_dev_subjects=cohort_alt["dev_val_subjects"],
+        banks=banks_alt,
+    )
+    fp32_alt = next(
+        r for r in ret_alt["retrieval_by_precision"] if r["quant_scheme"] == "FP32"
+    )
+    assert float(fp32_alt["muat_behavioral_probe_top1"]) >= 0.80
+    assert float(fp32_alt["muat_behavioral_gauge_blinded_top1"]) >= 0.80
+
+    tr_all = cohort_alt["train_cal_subjects"]
+    train_4 = [tr_all[0], tr_all[1], tr_all[5], tr_all[6]]
+    proto_3 = cohort_alt["dev_val_subjects"][3]
+    five_clones = [
+        {
+            **proto_3,
+            "author_lineage": f"seed20269991_clone_author_{k}",
+            "model_fp32": tag_fp32_reference_subject(copy.deepcopy(proto_3["model_fp32"])),
+            "subject_id": f"seed20269991_clone_{k}",
+        }
+        for k in range(5)
+    ]
+    tie_ret = evaluate_full_ckpt_multi_precision_retrieval(
+        train_subjects=train_4,
+        unseen_fp32_dev_subjects=five_clones,
+        banks=banks_alt,
+    )
+    by_scheme = {r["quant_scheme"]: r for r in tie_ret["retrieval_by_precision"]}
+    for target_scheme in ("FP32", "INT8_per_channel_sym", "INT4_group64_sym"):
+        row = by_scheme[target_scheme]
+        for metric_key in (
+            "known_quantizer_code_match_top1",
+            "probex_raw_weight_aligned_top1",
+            "probex_raw_weight_gauge_blinded_top1",
+            "dsprobe_origin_chunk_top1",
+            "h_norm_layer_chunk_top1",
+            "muat_behavioral_probe_top1",
+            "muat_behavioral_gauge_blinded_top1",
+        ):
+            assert abs(float(row[metric_key]) - 0.2) == 0.0, (
+                f"seed=20269991 {target_scheme} {metric_key} = {row[metric_key]} != 0.2"
+            )
+
 

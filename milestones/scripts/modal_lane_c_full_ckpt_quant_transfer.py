@@ -1,23 +1,26 @@
-"""Off-Pi Modal Driver (`v1.1`) for Lane C Full-Checkpoint Quantized-Subject Transfer.
+"""Off-Pi Modal Driver (`v1.2`) for Lane C Full-Checkpoint Quantized-Subject Transfer.
 
 Supports:
   1. `--mode cpu-preflight` (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case
      reservation `< $0.10`, ZERO GPU dispatches, ZERO Modal Volume mounts, ZERO `D_eval_dev`
      dataset queries on Real-HF, ZERO `sealed_test` looks):
-     - Verifies byte-for-byte preservation of frozen `v1` artifacts (`d6364651...`, `f6382bcb...`),
-     - Runs scoped Ruff, Markdown hygiene (`0` `file:///` links), and full `v1.1` pytest suite,
+     - Verifies byte-for-byte preservation of frozen `v1` & `v1.1` artifacts (`d6364651...`,
+       `f6382bcb...`, `e9a5efdb...`, `3cef2a5d...`),
+     - Runs scoped Ruff, Markdown hygiene (`0` `file:///` links), and full `v1.2` pytest suite,
      - Executes `<1s` Wave-8 `#76` multi-layer deadzone-vs-Jacobian falsifiers,
-     - Verifies all 5 Neon `v1.1` remediation contracts on Cohort C1 & Cohort C2 `strict=True`,
-     - Emits `full_ckpt_quant_cpu_falsifier_receipt_v1_1.json`.
-  2. `--mode run-approved-full-quant-transfer --confirm-neon-lane-c-spec-v1-1-approved`
+     - Verifies all `v1.1` + `v1.2` remediation contracts on Cohort C1 (`seed=20261218` &
+       `seed=20269991`, full-Gram `n=64` retrieval `>= 0.80` & `0.200000` 5-clone ties) and
+       Cohort C2 `strict=True` + live `MobileNetV3`/`MobileNetV2`/BERT dry-runs (`0` `D_eval_dev` queries),
+     - Emits `full_ckpt_quant_cpu_falsifier_receipt_v1_2.json`.
+  2. `--mode run-approved-full-quant-transfer --confirm-neon-lane-c-spec-v1-2-approved`
      (default `False`, fail-closed until independent fresh-context `gemini-4-neon` sign-off):
      - Books `2 x 1,500s` (`+30s` overhead) L4 GPU workers at `$1.15/hr` = `$0.977500 <= $1.15`
-       (strictly inside Lane C's `$2.50` sub-cap after `$0.139306` `v1` CPU + `v1.1` CPU preflight),
+       (strictly inside Lane C's `$2.50` sub-cap after `$0.419418` prior `v1`+`v1.1` CPU + `v1.2` CPU preflight),
      - Executes Cohort C1 + Cohort C2 (`1M-10M` Real-HF author-disjoint full-checkpoint
        `INT8`/`INT4` -> unseen `FP32` transfer, 7-scheme `FP64 DGEMM` retrieval, and
-       multi-layer `Trunk + Head` 7-arm post-edit quantization stability),
+       multi-layer `Trunk + Head` 7-arm post-edit quantization stability on L4 GPUs),
      - Renders & cell-verifies `FULL_CKPT_QUANT_TRANSFER_REPORT.md` +
-       `full_ckpt_quant_transfer_results_v1_1.json` via `harness.report_gen`.
+       `full_ckpt_quant_transfer_results_v1_2.json` via `harness.report_gen`.
 """
 from __future__ import annotations
 
@@ -48,6 +51,8 @@ LANE_C_L4_RATE_USD_PER_HR = 1.15
 LANE_C_L4_RESERVATION_CEILING_USD = 1.15
 LANE_C_CONTAINER_OVERHEAD_SEC = 30.0
 LANE_C_PRIOR_V1_CPU_SPEND_USD = 0.139306
+LANE_C_PRIOR_V1_1_CPU_SPEND_USD = 0.280112
+LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD = 0.419418
 LANE_C_STUDY_ID = "lane_c_full_quant_transfer"
 LANE_C_STUDY_SUBCAP_USD = 2.50
 
@@ -57,6 +62,12 @@ PRESERVED_V1_ARTIFACTS: dict[str, str] = {
     ),
     "milestones/06_empirical_and_open_llms/full_ckpt_quant_cpu_falsifier_receipt_v1.json": (
         "f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2"
+    ),
+    "milestones/06_empirical_and_open_llms/full_ckpt_quant_transfer_manifest_v1_1.json": (
+        "e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b"
+    ),
+    "milestones/06_empirical_and_open_llms/full_ckpt_quant_cpu_falsifier_receipt_v1_1.json": (
+        "3cef2a5d718a7901723e338413aa889b19a7b8ef7e2cbe80209a3ce33e262c65"
     ),
 }
 
@@ -112,14 +123,14 @@ app = modal.App("muat-lane-c-full-quant-transfer", image=image)
 
 
 def verify_preserved_v1_artifacts(root: Path) -> dict[str, str]:
-    """Verify byte-for-byte SHA-256 preservation of `v1` manifest & CPU falsifier receipt."""
+    """Verify byte-for-byte SHA-256 preservation of `v1` & `v1.1` manifests and CPU receipts."""
     verified: dict[str, str] = {}
     for rel, exp_sha in PRESERVED_V1_ARTIFACTS.items():
         fpath = root / rel
         act_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
         if act_sha != exp_sha:
             raise RuntimeError(
-                f"Preserved Lane-C v1 artifact mutated ({rel}): {act_sha} != {exp_sha}"
+                f"Preserved Lane-C v1/v1.1 artifact mutated ({rel}): {act_sha} != {exp_sha}"
             )
         verified[rel] = act_sha
     return verified
@@ -145,10 +156,22 @@ def verify_lane_c_driver_ast_and_zero_volumes(
     }
     found_timeouts: dict[str, int] = {}
     found_gpus: dict[str, str | None] = {}
+    l4_gate_kwarg_found = False
+    l4_gate_default_false = False
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and "Volume.from_name" in ast.unparse(node.func):
             raise RuntimeError("Forbidden Volume.from_name in Lane C driver!")
+        if isinstance(node, ast.FunctionDef) and node.name == "main":
+            all_args = [*node.args.posonlyargs, *node.args.args]
+            defaults_pad = [None] * (len(all_args) - len(node.args.defaults)) + list(
+                node.args.defaults
+            )
+            for arg_node, def_node in zip(all_args, defaults_pad):
+                if arg_node.arg == "confirm_neon_lane_c_spec_v1_2_approved":
+                    l4_gate_kwarg_found = True
+                    if isinstance(def_node, ast.Constant) and def_node.value is False:
+                        l4_gate_default_false = True
         if isinstance(node, ast.FunctionDef):
             for dec in node.decorator_list:
                 if not isinstance(dec, ast.Call):
@@ -183,6 +206,10 @@ def verify_lane_c_driver_ast_and_zero_volumes(
 
     if set(found_timeouts.keys()) != set(expected.keys()):
         raise RuntimeError(f"Missing AST timeout binding: {found_timeouts}")
+    if not (l4_gate_kwarg_found and l4_gate_default_false):
+        raise RuntimeError(
+            "Missing confirm_neon_lane_c_spec_v1_2_approved: bool = False gate on main()!"
+        )
 
     cpu_ub_usd = round(
         (float(found_timeouts["run_lane_c_cpu_preflight_remote"]) + LANE_C_CONTAINER_OVERHEAD_SEC)
@@ -205,7 +232,7 @@ def verify_lane_c_driver_ast_and_zero_volumes(
             f"L4 GPU reservation ${l4_ub_usd:.6f} exceeds ${LANE_C_L4_RESERVATION_CEILING_USD:.2f}!"
         )
     worst_case_total_with_prior = round(
-        LANE_C_PRIOR_V1_CPU_SPEND_USD + cpu_ub_usd + l4_ub_usd, 6
+        LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD + cpu_ub_usd + l4_ub_usd, 6
     )
     if worst_case_total_with_prior > LANE_C_STUDY_SUBCAP_USD + 1e-9:
         raise RuntimeError(
@@ -217,11 +244,17 @@ def verify_lane_c_driver_ast_and_zero_volumes(
         "cpu_preflight_timeout_sec": found_timeouts["run_lane_c_cpu_preflight_remote"],
         "cpu_preflight_worst_case_reservation_usd": cpu_ub_usd,
         "gpus_bound": found_gpus,
+        "l4_gate_default": False,
+        "l4_gate_kwarg": "confirm_neon_lane_c_spec_v1_2_approved",
         "l4_worker_count": LANE_C_L4_WORKER_COUNT,
         "l4_worker_timeout_sec": found_timeouts["run_lane_c_l4_worker_remote"],
         "l4_worst_case_reservation_usd": l4_ub_usd,
         "modal_volume_mounts_detected": 0,
+        "prior_cumulative_cpu_spend_usd": LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD,
         "timeouts": found_timeouts,
+        "worst_case_study_total_after_prior_cpu_plus_v1_2_cpu_plus_l4_usd": (
+            worst_case_total_with_prior
+        ),
         "worst_case_study_total_after_v1_plus_v1_1_cpu_plus_l4_usd": (
             worst_case_total_with_prior
         ),
@@ -265,20 +298,21 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
         quantize_weight_tensor_with_exact_audit,
         run_crossed_3x4_full_ckpt_efficiency_grid,
         run_subsecond_multilayer_quantization_falsifiers,
+        run_v1_2_cohort_c2_live_cpu_dry_runs,
         tag_fp32_reference_subject,
         verify_cohort_c2_manifest_and_sidecar,
     )
     from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
     from model_zoo.muat_lib.real_hf_pilot import all_candidate_code_match_credit
 
-    preserved_v1 = verify_preserved_v1_artifacts(work_root)
+    preserved_v1_and_v1_1 = verify_preserved_v1_artifacts(work_root)
     ast_check = verify_lane_c_driver_ast_and_zero_volumes(
         work_root / "milestones" / "scripts" / "modal_lane_c_full_ckpt_quant_transfer.py"
     )
 
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
     prereg_path = m6_dir / "FULL_CKPT_QUANT_TRANSFER_PREREG.md"
-    manifest_v1_1_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_1.json"
+    manifest_v1_2_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
     sidecar_path = m6_dir / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json"
     census_path = m6_dir / "real_hf_zoo_100k_10m_census.json"
 
@@ -324,12 +358,16 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
     # 4. <1s Multi-Layer Quantization Propagation Falsifier & Wave-8 Candidate Law
     subsecond_falsifier_summary = run_subsecond_multilayer_quantization_falsifiers()
 
-    # 5. Synthetic Full-Checkpoint Multi-Layer Transformer Cohort C1 Verification (`v1.1`)
+    # 5. Synthetic Full-Checkpoint Multi-Layer Transformer Cohort C1 Verification (`v1.2`, n=64)
     c1_banks = build_cohort_c1_probe_banks()
+    if int(c1_banks.p_enc_gallery.shape[0]) != 64 or int(c1_banks.p_enc_query.shape[0]) != 64:
+        raise RuntimeError(
+            f"Expected Cohort C1 default n_enc_gallery=n_enc_query=64, got "
+            f"{(int(c1_banks.p_enc_gallery.shape[0]), int(c1_banks.p_enc_query.shape[0]))}"
+        )
     c1_cohort = build_cohort_c1_independent_lineages(
         n_train_cal=8, n_dev_val=6, train_steps=85
     )
-    # Run in-RAM CPU mode (showing honest STORAGE_COMPRESSION_PASS_ONLY when CPU BF16 + in-RAM copy > FP32)
     c1_grid = run_crossed_3x4_full_ckpt_efficiency_grid(
         cohort_id="cohort_c1_controlled_multilayer_transformer_29366p",
         train_subjects=c1_cohort["train_cal_subjects"],
@@ -350,7 +388,18 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
         banks=c1_banks,
     )
 
-    # Verify Defect #4 >= 0.80 disjoint identification gate in preflight!
+    # Verify Fix #5b CPU peak working memory parity across train_FP32_full_subjects meta precisions
+    fp32_arm_peaks = [
+        int(c["live_peak_working_memory_bytes"])
+        for c in c1_grid["primary_3x4_cells"]
+        if c["train_subject_arm"] == "train_FP32_full_subjects"
+    ]
+    if min(fp32_arm_peaks) < fp32_arm_peaks[0]:
+        raise RuntimeError(
+            f"Fix #5b violation: train_FP32_full_subjects meta_BF16/INT8/INT4 undercut meta_FP32 peak: {fp32_arm_peaks}"
+        )
+
+    # Verify Fix #4 >= 0.80 disjoint identification gate on primary seed (20261218)
     fp32_ret_row = next(
         r for r in c1_retrieval["retrieval_by_precision"] if r["quant_scheme"] == "FP32"
     )
@@ -362,52 +411,106 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
     )
     if (
         float(fp32_ret_row["muat_behavioral_probe_top1"]) < 0.80
+        or float(fp32_ret_row["muat_behavioral_gauge_blinded_top1"]) < 0.80
         or float(fp32_ref_cell["unseen_fp32_retrieval_top1"]) < 0.80
     ):
         raise RuntimeError(
-            "Defect #4 preflight check failed: FP32 disjoint behavioral retrieval < 0.80! "
+            "Fix #4 primary-seed preflight check failed: FP32 disjoint behavioral retrieval < 0.80! "
             f"muat={fp32_ret_row['muat_behavioral_probe_top1']}, "
+            f"muat_perm={fp32_ret_row['muat_behavioral_gauge_blinded_top1']}, "
             f"meta={fp32_ref_cell['unseen_fp32_retrieval_top1']}"
         )
 
-    # Verify Defect #1 5-clone 9-item 29,366-D FP64 DGEMM tie check directly for receipt summary
-    c1_tr_all = c1_cohort["train_cal_subjects"]
-    train_4 = [c1_tr_all[0], c1_tr_all[1], c1_tr_all[5], c1_tr_all[6]]
-    proto_c = c1_cohort["dev_val_subjects"][2]
-    five_clones = [
-        {
-            **proto_c,
-            "author_lineage": f"preflight_clone_{k}",
-            "model_fp32": tag_fp32_reference_subject(copy.deepcopy(proto_c["model_fp32"])),
-            "subject_id": f"preflight_clone_{k}",
-        }
-        for k in range(5)
-    ]
-    tie_5way_ret = evaluate_full_ckpt_multi_precision_retrieval(
-        train_subjects=train_4,
-        unseen_fp32_dev_subjects=five_clones,
-        banks=c1_banks,
-    )
-    tie_by_scheme: dict[str, dict[str, float]] = {}
-    for s_row in tie_5way_ret["retrieval_by_precision"]:
-        sch = str(s_row["quant_scheme"])
-        if sch in ("FP32", "INT8_per_channel_sym", "INT4_group64_sym"):
-            metrics_7 = {
-                mk: float(s_row[mk])
-                for mk in (
-                    "known_quantizer_code_match_top1",
-                    "probex_raw_weight_aligned_top1",
-                    "probex_raw_weight_gauge_blinded_top1",
-                    "dsprobe_origin_chunk_top1",
-                    "h_norm_layer_chunk_top1",
-                    "muat_behavioral_probe_top1",
-                    "muat_behavioral_gauge_blinded_top1",
-                )
+    def _verify_5clone_9gallery_exact_0p2(
+        tr_all: list[dict[str, Any]],
+        proto_subj: dict[str, Any],
+        probe_banks: Any,
+        tag_prefix: str,
+    ) -> dict[str, dict[str, float]]:
+        tr_4 = [tr_all[0], tr_all[1], tr_all[5], tr_all[6]]
+        clones_5 = [
+            {
+                **proto_subj,
+                "author_lineage": f"{tag_prefix}_clone_{k}",
+                "model_fp32": tag_fp32_reference_subject(
+                    copy.deepcopy(proto_subj["model_fp32"])
+                ),
+                "subject_id": f"{tag_prefix}_clone_{k}",
             }
-            for mk, mv in metrics_7.items():
-                if abs(mv - 0.2) != 0.0:
-                    raise RuntimeError(f"5-way FP64 DGEMM tie drift on {sch} {mk}: {mv} != 0.2")
-            tie_by_scheme[sch] = metrics_7
+            for k in range(5)
+        ]
+        ret_5 = evaluate_full_ckpt_multi_precision_retrieval(
+            train_subjects=tr_4,
+            unseen_fp32_dev_subjects=clones_5,
+            banks=probe_banks,
+        )
+        out_by_sch: dict[str, dict[str, float]] = {}
+        for s_row in ret_5["retrieval_by_precision"]:
+            sch = str(s_row["quant_scheme"])
+            if sch in ("FP32", "INT8_per_channel_sym", "INT4_group64_sym"):
+                m7 = {
+                    mk: float(s_row[mk])
+                    for mk in (
+                        "known_quantizer_code_match_top1",
+                        "probex_raw_weight_aligned_top1",
+                        "probex_raw_weight_gauge_blinded_top1",
+                        "dsprobe_origin_chunk_top1",
+                        "h_norm_layer_chunk_top1",
+                        "muat_behavioral_probe_top1",
+                        "muat_behavioral_gauge_blinded_top1",
+                    )
+                }
+                for mk, mv in m7.items():
+                    if abs(mv - 0.2) != 0.0:
+                        raise RuntimeError(
+                            f"5-way FP64 DGEMM tie drift ({tag_prefix}) on {sch} {mk}: {mv} != 0.2"
+                        )
+                out_by_sch[sch] = m7
+        return out_by_sch
+
+    # Primary seed (20261218): proto = dev_val_subjects[0]
+    proto_c = c1_cohort["dev_val_subjects"][0]
+    tie_by_scheme = _verify_5clone_9gallery_exact_0p2(
+        c1_cohort["train_cal_subjects"],
+        proto_c,
+        c1_banks,
+        "preflight_seed20261218_dev0",
+    )
+
+    # Independent adversarial seed (20269991): >= 0.80 disjoint retrieval + proto = dev_val_subjects[3] 0.200000 tie
+    c1_banks_alt = build_cohort_c1_probe_banks(seed=20269991)
+    c1_cohort_alt = build_cohort_c1_independent_lineages(
+        n_train_cal=8, n_dev_val=6, train_steps=85, seed=20269991
+    )
+    c1_ret_alt = evaluate_full_ckpt_multi_precision_retrieval(
+        train_subjects=c1_cohort_alt["train_cal_subjects"],
+        unseen_fp32_dev_subjects=c1_cohort_alt["dev_val_subjects"],
+        banks=c1_banks_alt,
+    )
+    fp32_ret_alt = next(
+        r for r in c1_ret_alt["retrieval_by_precision"] if r["quant_scheme"] == "FP32"
+    )
+    if (
+        float(fp32_ret_alt["muat_behavioral_probe_top1"]) < 0.80
+        or float(fp32_ret_alt["muat_behavioral_gauge_blinded_top1"]) < 0.80
+    ):
+        raise RuntimeError(
+            "Fix #4 seed=20269991 preflight check failed: FP32 disjoint behavioral retrieval < 0.80! "
+            f"muat={fp32_ret_alt['muat_behavioral_probe_top1']}, "
+            f"muat_perm={fp32_ret_alt['muat_behavioral_gauge_blinded_top1']}"
+        )
+    tie_by_scheme_seed_20269991 = _verify_5clone_9gallery_exact_0p2(
+        c1_cohort_alt["train_cal_subjects"],
+        c1_cohort_alt["dev_val_subjects"][3],
+        c1_banks_alt,
+        "preflight_seed20269991_dev3",
+    )
+    train_4 = [
+        c1_cohort["train_cal_subjects"][0],
+        c1_cohort["train_cal_subjects"][1],
+        c1_cohort["train_cal_subjects"][5],
+        c1_cohort["train_cal_subjects"][6],
+    ]
 
     # Verify Defect #3 zero/1e-7 scale check for receipt summary
     w_zero_edge = torch.zeros((8, 64), dtype=torch.float32)
@@ -501,8 +604,8 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
             f"2-way code collision check failed: {(tie_credit_2way, tie_mult_2way)}"
         )
 
-    # 6. Cohort C2 Real-HF Manifest v1.1 + Live CPU `strict=True` & `<= 10M` Audit (0 D_eval_dev / 0 sealed_test queries!)
-    manifest_doc = json.loads(manifest_v1_1_path.read_text(encoding="utf-8"))
+    # 6. Cohort C2 Real-HF Manifest v1.2 + Live CPU `strict=True`, `<= 10M`, & `v1.2` Surgical Dry-Runs (0 D_eval_dev / 0 sealed_test queries!)
+    manifest_doc = json.loads(manifest_v1_2_path.read_text(encoding="utf-8"))
     c2_sidecar_check = verify_cohort_c2_manifest_and_sidecar(
         manifest_doc, sidecar_path=sidecar_path, census_path=census_path
     )
@@ -513,6 +616,9 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
         or None
     )
     c2_live_strict_audit = audit_cohort_c2_strict_loads_zero_eval_queries(
+        manifest_doc, token=token
+    )
+    c2_v1_2_live_dry_runs = run_v1_2_cohort_c2_live_cpu_dry_runs(
         manifest_doc, token=token
     )
 
@@ -548,14 +654,15 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
         },
         "cohort_c2_real_hf_live_strict_and_ceiling_audit": c2_live_strict_audit,
         "cohort_c2_sidecar_and_escrow_contract": c2_sidecar_check,
+        "cohort_c2_v1_2_live_cpu_dry_runs": c2_v1_2_live_dry_runs,
         "elapsed_sec": elapsed_sec,
         "gpu_dispatches_executed": 0,
-        "manifest_v1_1_sha256": hashlib.sha256(
-            manifest_v1_1_path.read_bytes()
+        "manifest_v1_2_sha256": hashlib.sha256(
+            manifest_v1_2_path.read_bytes()
         ).hexdigest(),
         "markdown_repo_hygiene": md_hygiene,
         "prereg_markdown_sha256": hashlib.sha256(prereg_path.read_bytes()).hexdigest(),
-        "preserved_v1_artifacts_verified": preserved_v1,
+        "preserved_v1_and_v1_1_artifacts_verified": preserved_v1_and_v1_1,
         "pytest_stdout": py_proc.stdout.strip(),
         "ruff_stdout": ruff_proc.stdout.strip(),
         "sealed_test_looks_executed": 0,
@@ -630,6 +737,37 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
                 ],
             },
         },
+        "v1_2_remediation_verification_summary": {
+            "fix_1_mobilenetv3_hook_free_inplace_hardswish": c2_v1_2_live_dry_runs[
+                "fix1_mobilenetv3_hook_free_inplace_hardswish_dry_run"
+            ],
+            "fix_2_mobilenetv2_7arm_unmerged_conv2d_proxy": c2_v1_2_live_dry_runs[
+                "fix2_mobilenetv2_7arm_unmerged_conv2d_proxy_dry_run"
+            ],
+            "fix_3_work_device_threaded_and_cpu_packet_deterministic": True,
+            "fix_4_full_gram_n64_primary_and_seed_20269991": {
+                "n_enc_gallery": 64,
+                "n_enc_query": 64,
+                "primary_seed_20261218_dev0_5clone_tie_credits": tie_by_scheme,
+                "primary_seed_20261218_fp32_muat_behavioral_top1": fp32_ret_row[
+                    "muat_behavioral_probe_top1"
+                ],
+                "primary_seed_20261218_fp32_muat_perm_top1": fp32_ret_row[
+                    "muat_behavioral_gauge_blinded_top1"
+                ],
+                "seed_20269991_dev3_5clone_tie_credits": tie_by_scheme_seed_20269991,
+                "seed_20269991_fp32_muat_behavioral_top1": fp32_ret_alt[
+                    "muat_behavioral_probe_top1"
+                ],
+                "seed_20269991_fp32_muat_perm_top1": fp32_ret_alt[
+                    "muat_behavioral_gauge_blinded_top1"
+                ],
+            },
+            "fix_5a_bert_zero_dangling_30522_cls_predictions_bias": c2_v1_2_live_dry_runs[
+                "fix5a_bert_zero_dangling_30522_cls_predictions_bias_check"
+            ],
+            "fix_5b_train_fp32_live_peak_working_memory_by_meta_prec": fp32_arm_peaks,
+        },
     }
 
 
@@ -641,7 +779,7 @@ def run_lane_c_cpu_preflight_remote() -> dict[str, Any]:
     secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
 def run_lane_c_l4_worker_remote(worker_slice: str) -> dict[str, Any]:
-    """Execute bounded L4 GPU worker slice (`'vision'` or `'text_and_c1'`) after Neon `v1.1` approval."""
+    """Execute bounded L4 GPU worker slice (`'vision'` or `'text_and_c1'`) after Neon `v1.2` approval."""
     import sys
 
     work_root = Path("/workspace/muat")
@@ -658,13 +796,13 @@ def run_lane_c_l4_worker_remote(worker_slice: str) -> dict[str, Any]:
 
     verify_preserved_v1_artifacts(work_root)
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
-    manifest_v1_1_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_1.json"
-    receipt_v1_1_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_1.json"
-    if not manifest_v1_1_path.exists() or not receipt_v1_1_path.exists():
+    manifest_v1_2_path = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
+    receipt_v1_2_path = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_2.json"
+    if not manifest_v1_2_path.exists() or not receipt_v1_2_path.exists():
         raise RuntimeError(
-            "Missing frozen v1.1 manifest or CPU falsifier receipt inside L4 container!"
+            "Missing frozen v1.2 manifest or CPU falsifier receipt inside L4 container!"
         )
-    manifest_doc = json.loads(manifest_v1_1_path.read_text(encoding="utf-8"))
+    manifest_doc = json.loads(manifest_v1_2_path.read_text(encoding="utf-8"))
     verify_cohort_c2_manifest_and_sidecar(
         manifest_doc,
         sidecar_path=m6_dir / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json",
@@ -687,8 +825,8 @@ def _render_and_verify_lane_c_report_stdlib(
     vision_out: dict[str, Any],
     text_and_c1_out: dict[str, Any],
     *,
-    manifest_v1_1_sha256: str,
-    cpu_receipt_v1_1_sha256: str,
+    manifest_v1_2_sha256: str,
+    cpu_receipt_v1_2_sha256: str,
     modal_app_id: str,
     fin_entry: dict[str, Any],
 ) -> tuple[dict[str, Any], str, str]:
@@ -800,10 +938,10 @@ def _render_and_verify_lane_c_report_stdlib(
     md_text = (
         "\n".join(
             [
-                "# Lane C (`v1.1`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
+                "# Lane C (`v1.2`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
                 "",
                 f"- **Modal App ID:** `{modal_app_id}`",
-                f"- **Manifest (`v1.1`) SHA-256:** `{manifest_v1_1_sha256}`",
+                f"- **Manifest (`v1.2`) SHA-256:** `{manifest_v1_2_sha256}`",
                 f"- **Cohort C1 Fitted Packet SHA-256:** `{c1['crossed_3x4_and_0p5x_grid']['fitted_packet_sha256']}`",
                 "- **Sealed Test Looks Executed:** `0`",
                 "",
@@ -834,13 +972,13 @@ def _render_and_verify_lane_c_report_stdlib(
     results_doc: dict[str, Any] = {
         "cohort_c1": c1,
         "cohort_c2_panels": merged_panels,
-        "cpu_falsifier_receipt_v1_1_sha256": cpu_receipt_v1_1_sha256,
+        "cpu_falsifier_receipt_v1_2_sha256": cpu_receipt_v1_2_sha256,
         "l4_billing_entry": fin_entry,
-        "manifest_v1_1_sha256": manifest_v1_1_sha256,
+        "manifest_v1_2_sha256": manifest_v1_2_sha256,
         "modal_app_id": modal_app_id,
-        "preserved_v1_artifacts": PRESERVED_V1_ARTIFACTS,
+        "preserved_v1_and_v1_1_artifacts": PRESERVED_V1_ARTIFACTS,
         "report_cell_verification": {"total_cells_verified": total_cells_verified},
-        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_1",
+        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_2",
         "sealed_test_looks_executed": 0,
         "sub_1m_repos_executed": 0,
         "worker_elapsed_secs": [
@@ -855,9 +993,9 @@ def _render_and_verify_lane_c_report_stdlib(
 @app.local_entrypoint()
 def main(
     mode: str = "cpu-preflight",
-    confirm_neon_lane_c_spec_v1_1_approved: bool = False,
+    confirm_neon_lane_c_spec_v1_2_approved: bool = False,
 ) -> None:
-    """Execute Lane-C `v1.1` off-Pi Modal CPU preflight or Neon-gated bounded `2 x L4` full transfer."""
+    """Execute Lane-C `v1.2` off-Pi Modal CPU preflight or Neon-gated bounded `2 x L4` full transfer."""
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -875,8 +1013,8 @@ def main(
 
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
     prereg_local = m6_dir / "FULL_CKPT_QUANT_TRANSFER_PREREG.md"
-    manifest_v1_1_local = m6_dir / "full_ckpt_quant_transfer_manifest_v1_1.json"
-    receipt_v1_1_local = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_1.json"
+    manifest_v1_2_local = m6_dir / "full_ckpt_quant_transfer_manifest_v1_2.json"
+    receipt_v1_2_local = m6_dir / "full_ckpt_quant_cpu_falsifier_receipt_v1_2.json"
 
     reg_path = resolve_shared_billing_registry_path(REPO_ROOT)
     guard = ProjectBillingGuard(reg_path)
@@ -885,7 +1023,7 @@ def main(
     if mode == "cpu-preflight":
         spec_cpu = BatchReservationSpec(
             study_id=LANE_C_STUDY_ID,
-            stage="lane_c_full_ckpt_quant_cpu_preflight_v1_1",
+            stage="lane_c_full_ckpt_quant_cpu_preflight_v1_2",
             decorated_timeout_sec=LANE_C_CPU_PREFLIGHT_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=LANE_C_CPU_RATE_USD_PER_HR,
@@ -922,14 +1060,14 @@ def main(
             raise
 
         local_prereg_sha = hashlib.sha256(prereg_local.read_bytes()).hexdigest()
-        local_manifest_v1_1_sha = hashlib.sha256(
-            manifest_v1_1_local.read_bytes()
+        local_manifest_v1_2_sha = hashlib.sha256(
+            manifest_v1_2_local.read_bytes()
         ).hexdigest()
         if (
             res["prereg_markdown_sha256"] != local_prereg_sha
-            or res["manifest_v1_1_sha256"] != local_manifest_v1_1_sha
+            or res["manifest_v1_2_sha256"] != local_manifest_v1_2_sha
         ):
-            raise RuntimeError("Local vs remote prereg/manifest_v1_1 SHA-256 mismatch!")
+            raise RuntimeError("Local vs remote prereg/manifest_v1_2 SHA-256 mismatch!")
         verify_preserved_v1_artifacts(REPO_ROOT)
 
         reg_snapshot = guard.load_registry()
@@ -946,19 +1084,24 @@ def main(
             "all_lane_c_dispatches_incl_failed_attempts": all_lane_c_entries,
             "app_id": fin_aid,
             "container_overhead_sec": spec_cpu.container_overhead_sec,
+            "cumulative_lane_c_incl_prior_waves_usd": round(
+                LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD + cum_lane_c_usd, 6
+            ),
             "cumulative_lane_c_local_effective_usd": cum_lane_c_usd,
             "decorated_timeout_sec": LANE_C_CPU_PREFLIGHT_TIMEOUT_SEC,
             "elapsed_sec": float(res["elapsed_sec"]),
             "future_gpu_ast_verified_reservation_usd": float(
                 ast_meta["l4_worst_case_reservation_usd"]
             ),
-            "future_gpu_gate_cli_flag": "--confirm-neon-lane-c-spec-v1-1-approved",
+            "future_gpu_gate_cli_flag": "--confirm-neon-lane-c-spec-v1-2-approved",
             "future_gpu_gate_default": False,
             "future_gpu_mode": "run-approved-full-quant-transfer",
             "gpu_dispatches_executed": 0,
             "local_isolated_billing_registry_path": str(reg_path),
             "metered_upper_usd": float(fin_entry["metered_upper_usd"]),
             "n_workers": 1,
+            "prior_cumulative_cpu_effective_usd": LANE_C_PRIOR_CUMULATIVE_CPU_SPEND_USD,
+            "prior_v1_1_cpu_effective_usd": LANE_C_PRIOR_V1_1_CPU_SPEND_USD,
             "prior_v1_cpu_effective_usd": LANE_C_PRIOR_V1_CPU_SPEND_USD,
             "rate_usd_per_hr": LANE_C_CPU_RATE_USD_PER_HR,
             "reserved_upper_bound_usd": float(spec_cpu.upper_bound_usd),
@@ -966,10 +1109,10 @@ def main(
             "study_subcap_usd": LANE_C_STUDY_SUBCAP_USD,
         }
         res["modal_app_id"] = fin_aid
-        res["schema_version"] = "muat_lane_c_full_ckpt_cpu_falsifier_receipt_v1_1"
+        res["schema_version"] = "muat_lane_c_full_ckpt_cpu_falsifier_receipt_v1_2"
 
         receipt_txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
-        receipt_v1_1_local.write_text(receipt_txt, encoding="utf-8")
+        receipt_v1_2_local.write_text(receipt_txt, encoding="utf-8")
         receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
         verify_preserved_v1_artifacts(REPO_ROOT)
 
@@ -982,11 +1125,11 @@ def main(
                     "billing_ledger_handoff_for_carbon": res[
                         "billing_ledger_handoff_for_carbon"
                     ],
-                    "manifest_v1_1_sha256": local_manifest_v1_1_sha,
+                    "manifest_v1_2_sha256": local_manifest_v1_2_sha,
                     "modal_app_id": fin_aid,
                     "prereg_markdown_sha256": local_prereg_sha,
-                    "preserved_v1_artifacts_verified": PRESERVED_V1_ARTIFACTS,
-                    "receipt_v1_1_sha256": receipt_sha,
+                    "preserved_v1_and_v1_1_artifacts_verified": PRESERVED_V1_ARTIFACTS,
+                    "receipt_v1_2_sha256": receipt_sha,
                 },
                 indent=2,
                 sort_keys=True,
@@ -995,20 +1138,20 @@ def main(
         return
 
     if mode == "run-approved-full-quant-transfer":
-        if not confirm_neon_lane_c_spec_v1_1_approved:
+        if not confirm_neon_lane_c_spec_v1_2_approved:
             raise RuntimeError(
-                "Refusing L4 GPU dispatch without --confirm-neon-lane-c-spec-v1-1-approved "
-                "(requires independent fresh-context gemini-4-neon v1.1 spec & CPU receipt audit)!"
+                "Refusing L4 GPU dispatch without --confirm-neon-lane-c-spec-v1-2-approved "
+                "(requires independent fresh-context gemini-4-neon v1.2 spec & CPU receipt audit)!"
             )
-        if not manifest_v1_1_local.exists() or not receipt_v1_1_local.exists():
+        if not manifest_v1_2_local.exists() or not receipt_v1_2_local.exists():
             raise RuntimeError(
-                "Run --mode cpu-preflight first so manifest_v1_1 and cpu_falsifier_receipt_v1_1 exist!"
+                "Run --mode cpu-preflight first so manifest_v1_2 and cpu_falsifier_receipt_v1_2 exist!"
             )
         verify_preserved_v1_artifacts(REPO_ROOT)
 
         spec_l4 = BatchReservationSpec(
             study_id=LANE_C_STUDY_ID,
-            stage="lane_c_full_ckpt_quant_transfer_2xL4_v1_1",
+            stage="lane_c_full_ckpt_quant_transfer_2xL4_v1_2",
             decorated_timeout_sec=LANE_C_L4_WORKER_TIMEOUT_SEC,
             n_workers=LANE_C_L4_WORKER_COUNT,
             rate_usd_per_hr=LANE_C_L4_RATE_USD_PER_HR,
@@ -1051,18 +1194,18 @@ def main(
             )
             raise
 
-        manifest_sha = hashlib.sha256(manifest_v1_1_local.read_bytes()).hexdigest()
-        cpu_rec_sha = hashlib.sha256(receipt_v1_1_local.read_bytes()).hexdigest()
+        manifest_sha = hashlib.sha256(manifest_v1_2_local.read_bytes()).hexdigest()
+        cpu_rec_sha = hashlib.sha256(receipt_v1_2_local.read_bytes()).hexdigest()
         _results_doc, json_txt, md_txt = _render_and_verify_lane_c_report_stdlib(
             vision_out,
             text_and_c1_out,
-            manifest_v1_1_sha256=manifest_sha,
-            cpu_receipt_v1_1_sha256=cpu_rec_sha,
+            manifest_v1_2_sha256=manifest_sha,
+            cpu_receipt_v1_2_sha256=cpu_rec_sha,
             modal_app_id=fin_aid,
             fin_entry=fin_entry,
         )
 
-        results_path = m6_dir / "full_ckpt_quant_transfer_results_v1_1.json"
+        results_path = m6_dir / "full_ckpt_quant_transfer_results_v1_2.json"
         report_path = m6_dir / "FULL_CKPT_QUANT_TRANSFER_REPORT.md"
         results_path.write_text(json_txt, encoding="utf-8")
         report_path.write_text(md_txt, encoding="utf-8")

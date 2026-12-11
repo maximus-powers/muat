@@ -1,8 +1,11 @@
-# Prospective Preregistration & Wave-8 Candidate Specification (`v1.1`): Lane C — True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training Efficiency $\to$ Unseen Author-Disjoint `FP32` Transfer
+# Prospective Preregistration & Wave-8 Candidate Specification (`v1.2`): Lane C — True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training Efficiency $\to$ Unseen Author-Disjoint `FP32` Transfer
 
-- **Lane & Version:** **Lane C · `v1.1` (`CPU Preflight & <1s Multi-Layer Falsifiers Only` · `0` GPU Runs Dispatched · Bounded `2 x L4` Worker Mode Gated on Fresh-Context `gemini-4-neon` Audit via `--confirm-neon-lane-c-spec-v1-1-approved`)**
-- **Active Frozen Lane-C Manifest (`v1.1`):** [full_ckpt_quant_transfer_manifest_v1_1.json](full_ckpt_quant_transfer_manifest_v1_1.json) · **SHA-256:** `e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b`
-- **Active CPU Falsifier & `strict=True` Preflight Receipt (`v1.1`):** [full_ckpt_quant_cpu_falsifier_receipt_v1_1.json](full_ckpt_quant_cpu_falsifier_receipt_v1_1.json)
+- **Lane & Version:** **Lane C · `v1.2` (`CPU Preflight & <1s Multi-Layer Falsifiers Only` · `0` GPU Runs Dispatched · Bounded `2 x L4` Worker Mode Gated on Fresh-Context `gemini-4-neon` Audit via `--confirm-neon-lane-c-spec-v1-2-approved`)**
+- **Active Frozen Lane-C Manifest (`v1.2`):** [full_ckpt_quant_transfer_manifest_v1_2.json](full_ckpt_quant_transfer_manifest_v1_2.json) · **SHA-256:** `cf04418eed9a2673cbf1f56219bd6d882cbea855715048a41c1c9c47e4331ed3`
+- **Active CPU Falsifier & `strict=True` Preflight Receipt (`v1.2`):** [full_ckpt_quant_cpu_falsifier_receipt_v1_2.json](full_ckpt_quant_cpu_falsifier_receipt_v1_2.json)
+- **Preserved Superseded `v1.1` Artifacts (Read-Only, Verified Byte-for-Byte Untouched After Neon Audit `ap-RmBT5RpKVfZZal8oG8ZmZT`):**
+  - Frozen Lane-C Manifest (`v1.1`): [full_ckpt_quant_transfer_manifest_v1_1.json](full_ckpt_quant_transfer_manifest_v1_1.json) · **SHA-256:** `e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b`
+  - CPU Falsifier Receipt (`v1.1`): [full_ckpt_quant_cpu_falsifier_receipt_v1_1.json](full_ckpt_quant_cpu_falsifier_receipt_v1_1.json) · **SHA-256:** `3cef2a5d718a7901723e338413aa889b19a7b8ef7e2cbe80209a3ce33e262c65`
 - **Preserved Superseded `v1.0` Artifacts (Read-Only, Verified Byte-for-Byte Untouched After Neon Audit `ap-t42Op8eTAux0oebE7T4WMl`):**
   - Frozen Lane-C Manifest (`v1.0`): [full_ckpt_quant_transfer_manifest_v1.json](full_ckpt_quant_transfer_manifest_v1.json) · **SHA-256:** `d63646518683990622aca4d5d843f448e3a7d51ff40afa3b558b889781fe1284`
   - CPU Falsifier Receipt (`v1.0`): [full_ckpt_quant_cpu_falsifier_receipt_v1.json](full_ckpt_quant_cpu_falsifier_receipt_v1.json) · **SHA-256:** `f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2`
@@ -11,8 +14,8 @@
   - CPU Eligibility Sidecar (`v1.1`): [real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json](real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json) · **SHA-256:** `f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f`
 - **Billing & Escrow Guardrails:**
   - **Study Ledger Key:** `lane_c_full_quant_transfer` (**`$2.50` total sub-cap** inside the **`$50.00` all-time project cap**; Carbon's main thread is sole writer of `milestones/shared_project_billing_registry.json`).
-  - **Pre-GPU CPU Falsifier First:** This remediation wave executes strictly `--mode cpu-preflight` on Modal CPU (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case reservation `< $0.10`, **`0` GPU dispatches**, **`0` Modal Volume mounts**, **`0` `D_eval_dev` dataset queries on Real-HF**, and **`0` `sealed_test` looks**).
-  - **AST-Verified Bounded L4 GPU Reservation (Held Behind `--confirm-neon-lane-c-spec-v1-1-approved`, Default `False`):** `2` parallel L4 GPU workers (`["vision", "text_and_c1"]`) with decorated `timeout=1500` (`+30.0s` container overhead each) at `$1.15/hr` = **`$0.977500 <= $1.15`**, keeping cumulative worst-case study obligation (`$0.139306` `v1` CPU + `$0.050000` `v1.1` CPU preflight + `$0.977500` `2 x L4` = **`$1.166806 <= $2.50`**) strictly inside Lane C's `$2.50` sub-cap.
+  - **Pre-GPU CPU Falsifier First:** This `v1.2` surgical remediation wave executes strictly `--mode cpu-preflight` on Modal CPU (`cpu=4.0`, `timeout=420`, `$0.40/hr`, `$0.050000` worst-case reservation `< $0.10`, **`0` GPU dispatches**, **`0` Modal Volume mounts**, **`0` `D_eval_dev` dataset queries on Real-HF**, and **`0` `sealed_test` looks**).
+  - **AST-Verified Bounded L4 GPU Reservation (Held Behind `--confirm-neon-lane-c-spec-v1-2-approved`, Default `False`):** `2` parallel L4 GPU workers (`["vision", "text_and_c1"]`) with decorated `timeout=1500` (`+30.0s` container overhead each) at `$1.15/hr` = **`$0.977500 <= $1.15`**, keeping cumulative worst-case study obligation (`$0.139306` `v1` CPU + `$0.280112` `v1.1` CPU + `$0.050000` `v1.2` CPU preflight + `$0.977500` `2 x L4` = **`$1.446918 <= $2.50`**) strictly inside Lane C's `$2.50` sub-cap (`>$1.05` headroom).
 
 ---
 
@@ -143,4 +146,29 @@ Prior to any GPU dispatch, independent fresh-context `gemini-4-neon` audit `ap-t
 
 5. **Defect #5 (`fitted_packet_sha256` Tamper-Evident Phase-A / Phase-B Separation & Bounded L4 GPU Worker Budget):**
    - Phase-A fitting (`fit_crossed_3x4_phase_a_packet`, `fit_multilayer_7arm_phase_a_packet`) accepts only `(P_enc_gallery, P_opt, P_val)` (`0` `P_enc_query` or `D_eval_dev` arguments), freezes all fitted meta-model parameters, gallery latents, and compiled multi-layer deltas under `fitted_packet_sha256`, raises `ValueError` on any in-place mutation prior to Phase-B evaluation, and asserts `pre_eval_fitted_packet_sha256 == post_eval_fitted_packet_sha256` across both real and adversarially perturbed `D_eval_dev`.
-   - `milestones/scripts/modal_lane_c_full_ckpt_quant_transfer.py` implements `--mode run-approved-full-quant-transfer` (gated behind `--confirm-neon-lane-c-spec-v1-1-approved`, default `False`, `0` Modal Volume mounts) with AST-verified `2 x 1,500s` (`+30.0s` overhead) L4 GPU workers at `$1.15/hr` = **`$0.977500 <= $1.15`** (`$0.139306` `v1` CPU + `$0.050000` `v1.1` CPU + `$0.977500` L4 = **`$1.166806 <= $2.50`** sub-cap) and programmatic JSON-bound Markdown cell verification (`FULL_CKPT_QUANT_TRANSFER_REPORT.md` + `full_ckpt_quant_transfer_results_v1_1.json`) via `harness.report_gen`.
+   - `milestones/scripts/modal_lane_c_full_ckpt_quant_transfer.py` implements `--mode run-approved-full-quant-transfer` (superseded in `v1.2` by `--confirm-neon-lane-c-spec-v1-2-approved`, default `False`, `0` Modal Volume mounts) with AST-verified `2 x 1,500s` (`+30.0s` overhead) L4 GPU workers at `$1.15/hr` = **`$0.977500 <= $1.15`** and programmatic JSON-bound Markdown cell verification (`FULL_CKPT_QUANT_TRANSFER_REPORT.md` + `full_ckpt_quant_transfer_results_v1_2.json`) via `harness.report_gen`.
+
+---
+
+## 6. `v1.2` Surgical Pre-GPU Remediation Amendment (`gemini-4-neon` Audit `ap-RmBT5RpKVfZZal8oG8ZmZT`)
+
+Independent fresh-context `gemini-4-neon` audit `ap-RmBT5RpKVfZZal8oG8ZmZT` dry-ran `v1.1` @ `5ddafcae3a829ad73048261ce0bc8908fb890857` on Modal CPU, confirming `v1.0` SHA-256 preservation, `12/12` pytest, clean Ruff, `1,722` JSON-bound report cells, and `v1.1` fixes `#2/#3/#5`, while identifying 4 surgical pre-GPU blockers and 2 minor metrology quirks. Version `v1.2` preserves **both** `v1.0` and `v1.1` JSON artifacts byte-for-byte untouched and resolves all 4+2 items prior to any GPU dispatch:
+
+1. **Fix #1 (Hook-Free `-trunk_mod.weight.grad` SVD Compilation on `timm/mobilenetv3_small_100.lamb_in1k`):**
+   - Eliminates `register_full_backward_hook` and `register_forward_hook` on `trunk_mod` inside `_compile_real_hf_head_and_trunk_edit_on_opt_val`, avoiding `BackwardHookFunction` output-view wrapping right before `Hardswish(inplace=True)` on `conv_head`.
+   - Computes the exact low-rank SVD update directly from `-trunk_mod.weight.grad.detach().to(torch.float64)` (reshaping `(out_c, in_c, 1, 1) -> (out_c, in_c)` for `1x1` `Conv2d` and back after rank-8 truncation), restoring all `requires_grad` flags and clearing `.grad` cleanly; verified live in `cpu-preflight` on `timm/mobilenetv3_small_100.lamb_in1k -> omaralshareef/beans-image-classifier` (`batch=4`, synthetic `P_opt`/`P_val`, `0` `D_eval_dev` dataset queries).
+
+2. **Fix #2 (Proxied `Conv2d` / `Linear` Attributes on `UnmergedQuantizedAdapterConv2d` & `UnmergedQuantizedAdapterLinear`):**
+   - Proxies `stride`, `padding`, `dilation`, `kernel_size`, `groups`, `in_channels`, `out_channels`, `padding_mode`, `transposed`, and `output_padding` on `UnmergedQuantizedAdapterConv2d` and `in_features`, `out_features` on `UnmergedQuantizedAdapterLinear` so callers such as `MobileNetV2ConvLayer.forward` (`apply_tf_padding`) execute seamlessly across all 7 stability arms; verified live in `cpu-preflight` on `google/mobilenet_v2_1.0_224 -> rajkr/mobilenet-v2-food101` (`batch=4`, synthetic `P_opt`/`P_val`, `0` `D_eval_dev` dataset queries).
+
+3. **Fix #3 (`work_device` GPU Threading With CPU-Resident Serialized Packet Determinism):**
+   - Threads `work_device` (`"cuda"` on L4 workers, `"cpu"` on CPU preflight/tests) through `_compile_real_hf_head_and_trunk_edit_on_opt_val`, `_apply_generic_multilayer_deltas`, `compile_crossed_3x4_pre_eval_packet`, `evaluate_crossed_3x4_phase_b_packet`, `evaluate_full_ckpt_multi_precision_retrieval`, and 7-arm stability while keeping all serialized `deltas` and `fitted_state` tensors on `"cpu"` and releasing temporary device copies after each forward pass so `fitted_packet_sha256` remains deterministic and GPU VRAM never accumulates.
+
+4. **Fix #4 (Exact Full Gram Ridge Solve $(\widehat{\Sigma}_{\Phi, P} + \lambda I)^{-1}$ & `n_enc_gallery = n_enc_query = 64` Across Cohort C1):**
+   - Replaces diagonal feature-energy division in `compute_set_invariant_behavioral_signature` with the exact full Gram ridge solve `torch.linalg.solve((phi_64.T @ phi_64) / n_rows + ridge * I, mu.T).T` (`ridge = 5e-2`) and sets default Cohort C1 `n_enc_gallery = n_enc_query = 64` (matching Cohort C2).
+   - Verified in pytest and `cpu-preflight` on **both** primary `seed = 20261218` and independent `seed = 20269991` to achieve `>= 0.80` disjoint `FP32` behavioral retrieval (`MUAT_behavioral` and `MUAT_perm`) and exact `0.200000` (`abs_err == 0.0`) 5-clone tie credit across all 7 retrieval methods on the 9-item `29,366`-D gallery (`proto = dev_val_subjects[0]` on `seed = 20261218` and `proto = dev_val_subjects[3]` on `seed = 20269991`).
+
+5. **Fix #5 (BERT `0` Dangling `cls.predictions.bias` & CPU Peak Working Memory High-Water Mark Parity):**
+   - Uses `_set_dotted_module(cloned, head_name, fresh_h)` inside `_apply_generic_multilayer_deltas` (eliminating dangling `30,522`-element `cls.predictions.bias` parameters on BERT `L-2`/`L-4`, verified live in `cpu-preflight`).
+   - Computes CPU `live_peak_working_memory_bytes = max(cpu_tensor_peak + py_heap_peak, arm_live_resident_subj + q_meta_live_bytes)` (matching the CUDA high-water mark branch) so `train_FP32_full_subjects + meta_BF16/INT8/INT4` cannot artificially undercut `train_FP32_full_subjects + meta_FP32`'s training peak on CPU.
+   - Gates `--mode run-approved-full-quant-transfer` behind `--confirm-neon-lane-c-spec-v1-2-approved` (default `False`).

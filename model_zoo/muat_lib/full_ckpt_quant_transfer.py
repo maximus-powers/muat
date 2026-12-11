@@ -1,4 +1,4 @@
-"""Lane C (`v1.1`): True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
+"""Lane C (`v1.2`): True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
 
 Implements full-module (`Embeddings + Trunk Attention/Conv/FFN + Head`) quantization
 with tied-storage (`data_ptr()`) preservation, `FP16_MIN_SAFE_SCALE = 1e-4` zero-scale
@@ -6,16 +6,18 @@ underflow protection across all 5 quantized schemes, hard runtime zero-`FP32`-su
 enforcement (`ZeroFp32SubjectForwardGuard`), Ryan Xu 4-role probe isolation (`0` shared
 tensors across `P_enc_gallery`, `P_enc_query`, `P_opt`, `P_val`, `D_eval_dev`; `0`
 `sealed_test` looks), set-invariant observable-conditioned behavioral moment signatures
-across disjoint `P_enc_gallery` and `P_enc_query`, `FP64 DGEMM` cosine retrieval before
-`tol = 1e-12` tie credit across all 7 schemes & 7 retrieval methods, separated live peak
-working memory vs. offline serialized payload bytes (`STORAGE_COMPRESSION_PASS_ONLY`
-reachable & honest), tamper-evident Phase-A / Phase-B `fitted_packet_sha256` verification,
-multi-layer full-checkpoint 7-arm post-edit quantization stability, Cohort C2 `1M-10M`
-Real-HF L4 GPU worker execution, JSON-bound report rendering via `harness.report_gen`,
-and `<1s` multi-layer Jacobian-vs-deadzone falsifiers for Wave-8 candidate theory.
+with exact full-Gram ridge solve `(Sigma_{Phi,P} + lambda I)^{-1}` across disjoint `n=64`
+`P_enc_gallery` and `P_enc_query`, `FP64 DGEMM` cosine retrieval before `tol = 1e-12`
+tie credit across all 7 schemes & 7 retrieval methods, separated live peak working memory
+vs. offline serialized payload bytes (`STORAGE_COMPRESSION_PASS_ONLY` reachable & honest),
+tamper-evident Phase-A / Phase-B `fitted_packet_sha256` verification, hook-free multi-layer
+(`Trunk + Head`) compilation & attribute-proxied 7-arm post-edit quantization stability,
+`work_device` GPU threading across Cohort C2, JSON-bound report rendering via
+`harness.report_gen`, and `<1s` multi-layer Jacobian-vs-deadzone falsifiers for Wave-8.
 """
 from __future__ import annotations
 
+import contextlib
 import copy
 import gc
 import hashlib
@@ -23,7 +25,7 @@ import json
 import math
 import time
 import tracemalloc
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
@@ -72,7 +74,9 @@ __all__ = [
     "LANE_C_NON_INFERIORITY_MARGINS",
     "LANE_C_STUDY_ID",
     "LANE_C_STUDY_SUBCAP_USD",
+    "PRESERVED_CPU_RECEIPT_V1_1_SHA256",
     "PRESERVED_CPU_RECEIPT_V1_SHA256",
+    "PRESERVED_MANIFEST_V1_1_SHA256",
     "PRESERVED_MANIFEST_V1_SHA256",
     "SUPPORTED_QUANT_SCHEMES",
     "BehavioralSurfaceMetaNet",
@@ -107,6 +111,7 @@ __all__ = [
     "run_cohort_c2_panel_full_ckpt_evaluation",
     "run_crossed_3x4_full_ckpt_efficiency_grid",
     "run_subsecond_multilayer_quantization_falsifiers",
+    "run_v1_2_cohort_c2_live_cpu_dry_runs",
     "tag_fp32_reference_subject",
     "verify_cohort_c2_manifest_and_sidecar",
     "verify_four_role_probe_isolation",
@@ -126,6 +131,12 @@ PRESERVED_MANIFEST_V1_SHA256 = (
 )
 PRESERVED_CPU_RECEIPT_V1_SHA256 = (
     "f6382bcb9d2f69a9d049dc0230d6b39a1114a62e0900f323c87dd920f57e31c2"
+)
+PRESERVED_MANIFEST_V1_1_SHA256 = (
+    "e9a5efdb476872f3cf350562ca38b5730b04beec6105ea38ef4673f087da398b"
+)
+PRESERVED_CPU_RECEIPT_V1_1_SHA256 = (
+    "3cef2a5d718a7901723e338413aa889b19a7b8ef7e2cbe80209a3ce33e262c65"
 )
 
 LANE_C_STUDY_ID = "lane_c_full_quant_transfer"
@@ -200,6 +211,26 @@ def _dgemm_cosine_similarity_fp64(
 def _sync_if_cuda(device: torch.device) -> None:
     if device.type == "cuda":
         torch.cuda.synchronize(device)
+
+
+@contextlib.contextmanager
+def _temp_forward_module_on_device(
+    mod: nn.Module,
+    work_device: torch.device | str,
+) -> Iterator[nn.Module]:
+    """Execute read-only forwards on `work_device` without mutating or untying `mod` on CPU."""
+    w_dev = torch.device(work_device)
+    params = list(mod.parameters())
+    orig_dev = params[0].device if params else torch.device("cpu")
+    if orig_dev == w_dev:
+        yield mod
+        return
+    staged = copy.deepcopy(mod).to(w_dev)
+    staged.eval()
+    try:
+        yield staged
+    finally:
+        del staged
 
 
 def _unique_storage_bytes_of_tensors(tensors: Iterable[torch.Tensor]) -> int:
@@ -1184,8 +1215,8 @@ def build_cohort_c1_probe_banks(
     *,
     vocab_size: int = 48,
     seq_len: int = 16,
-    n_enc_gallery: int = 24,
-    n_enc_query: int = 24,
+    n_enc_gallery: int = 64,
+    n_enc_query: int = 64,
     n_opt: int = 32,
     n_val: int = 24,
     n_eval_dev: int = 48,
@@ -1515,7 +1546,6 @@ def extract_unlabeled_observable_features_fp64(
                     is_act * s_par,
                     is_act * s_hi,
                     is_act * s_par * s_hi,
-                    0.5 * is_prot,
                 ],
                 dim=1,
             ).contiguous()
@@ -1656,7 +1686,11 @@ def compute_set_invariant_behavioral_signature(
 
     n_rows = int(probs_64.shape[0])
     num_cls = int(probs_64.shape[1])
-    diag_phi_energy = ((phi_64 * phi_64).mean(dim=0, keepdim=True) + max(ridge_phi, 0.08))
+    d_phi = int(phi_64.shape[1])
+    ridge = max(float(ridge_phi), 1e-4)
+    gram_phi = (phi_64.transpose(0, 1) @ phi_64) / float(max(1, n_rows)) + (
+        ridge * torch.eye(d_phi, dtype=torch.float64, device=phi_64.device)
+    )
 
     if cross_task_simplex_invariant:
         sorted_p, _ = torch.sort(probs_64, dim=-1, descending=True)
@@ -1693,11 +1727,11 @@ def compute_set_invariant_behavioral_signature(
             dim=1,
         )
         mu_s = (s_obs.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
-        b_s = mu_s / diag_phi_energy
+        b_s = torch.linalg.solve(gram_phi, mu_s.transpose(0, 1)).transpose(0, 1)
         sigma_s = torch.sqrt(
             ((s_obs - s_obs.mean(dim=0, keepdim=True)) ** 2).mean(dim=0) + 1e-12
         )
-        return torch.cat([mu_s.reshape(-1), b_s.reshape(-1), 0.25 * sigma_s], dim=0).contiguous()
+        return torch.cat([b_s.reshape(-1), 0.20 * sigma_s], dim=0).contiguous()
 
     if base_probs_fp64 is None:
         p_base = torch.full_like(probs_64, 1.0 / float(max(1, num_cls)))
@@ -1705,12 +1739,12 @@ def compute_set_invariant_behavioral_signature(
         p_base = base_probs_fp64.detach().to(device="cpu", dtype=torch.float64)
     delta_p = probs_64 - p_base
 
-    # mu_P(theta) = (1 / |P|) sum_{x in P} (p_theta(y|x) - p_base(y|x)) otimes phi(x)
+    # Exact preregistered full Gram ridge solve: B_P = mu_P (Sigma_{Phi,P} + lambda I)^{-1}
     mu_p = (delta_p.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
-    b_p = mu_p / diag_phi_energy
+    b_p = torch.linalg.solve(gram_phi, mu_p.transpose(0, 1)).transpose(0, 1)
 
     mu_l = (centered_l64.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
-    b_l = mu_l / diag_phi_energy
+    b_l = torch.linalg.solve(gram_phi, mu_l.transpose(0, 1)).transpose(0, 1)
 
     p_mean = probs_64.mean(dim=0, keepdim=True)
     sigma_p = torch.sqrt(((probs_64 - p_mean) ** 2).mean(dim=0) + 1e-12)
@@ -1719,15 +1753,14 @@ def compute_set_invariant_behavioral_signature(
         float(max(2, num_cls))
     )
     mu_h = (ent.transpose(0, 1) @ phi_64) / float(max(1, n_rows))
-    h_p = (mu_h / diag_phi_energy).squeeze(0)
+    h_p = torch.linalg.solve(gram_phi, mu_h.transpose(0, 1)).transpose(0, 1).squeeze(0)
 
     return torch.cat(
         [
-            mu_p.reshape(-1),
             b_p.reshape(-1),
-            0.22 * b_l.reshape(-1),
-            0.25 * sigma_p,
-            0.15 * h_p,
+            0.40 * b_l.reshape(-1),
+            0.08 * sigma_p,
+            0.08 * h_p,
         ],
         dim=0,
     ).contiguous()
@@ -1793,22 +1826,25 @@ class BehavioralSurfaceMetaNet(nn.Module):
 def _apply_cohort_c1_multilayer_deltas(
     source_fp32: ControlledFullCkptTransformer,
     deltas: Mapping[str, torch.Tensor],
+    *,
+    work_device: torch.device | str = "cpu",
 ) -> ControlledFullCkptTransformer:
     """Apply frozen multi-layer deltas onto a fresh clone without mutating `source_fp32` or `deltas`."""
-    edited = copy.deepcopy(source_fp32).to(device="cpu", dtype=torch.float32)
+    w_dev = torch.device(work_device)
+    edited = copy.deepcopy(source_fp32).to(device=w_dev, dtype=torch.float32)
     edited.eval()
     with torch.no_grad():
         blk1 = edited.blocks[-1]
         assert isinstance(blk1, ControlledTransformerBlock)
         blk1.ffn_out.weight.add_(
-            deltas["blocks.1.ffn_out.weight"].detach().to(device="cpu", dtype=torch.float32)
+            deltas["blocks.1.ffn_out.weight"].detach().to(device=w_dev, dtype=torch.float32)
         )
         edited.head.weight.add_(
-            deltas["head.weight"].detach().to(device="cpu", dtype=torch.float32)
+            deltas["head.weight"].detach().to(device=w_dev, dtype=torch.float32)
         )
         if edited.head.bias is not None and "head.bias" in deltas:
             edited.head.bias.add_(
-                deltas["head.bias"].detach().to(device="cpu", dtype=torch.float32)
+                deltas["head.bias"].detach().to(device=w_dev, dtype=torch.float32)
             )
     tag_fp32_reference_subject(edited)
     return edited
@@ -1822,17 +1858,21 @@ def _compile_source_local_multilayer_edit(
     *,
     lora_rank: int = 4,
     ridge_lam: float = 0.25,
+    work_device: torch.device | str = "cpu",
 ) -> tuple[ControlledFullCkptTransformer, dict[str, torch.Tensor]]:
     """Compile a gauge-equivariant source-local trunk (`-G^T A` SVD_r) + dual-Gram readout edit."""
-    edited = copy.deepcopy(source_fp32).to(device="cpu", dtype=torch.float32)
+    w_dev = torch.device(work_device)
+    edited = copy.deepcopy(source_fp32).to(device=w_dev, dtype=torch.float32)
     edited.eval()
     p_opt_cpu = p_opt.detach().to(device="cpu")
     p_val_cpu = p_val.detach().to(device="cpu")
+    p_opt_dev = p_opt.detach().to(device=w_dev)
+    p_val_dev = p_val.detach().to(device=w_dev)
     tgt_opt_cpu = target_opt_probs_fp64.detach().to(device="cpu", dtype=torch.float64)
 
     is_prot_opt = p_opt_cpu[:, 0] < 12
     with torch.no_grad():
-        src_opt_probs = _subject_probs_fp64(edited, p_opt_cpu)
+        src_opt_probs = _subject_probs_fp64(edited, p_opt_dev)
     blended_target = torch.where(
         is_prot_opt.unsqueeze(1), src_opt_probs, tgt_opt_cpu
     )
@@ -1847,10 +1887,10 @@ def _compile_source_local_multilayer_edit(
     captured_g: list[torch.Tensor] = []
 
     def _fwd_hook(_m: nn.Module, inp: tuple[Any, ...], _out: Any) -> None:
-        captured_a.append(inp[0].detach().to(torch.float64))
+        captured_a.append(inp[0].detach().to(device="cpu", dtype=torch.float64))
 
     def _bwd_hook(_m: nn.Module, _gin: Any, gout: tuple[Any, ...]) -> None:
-        captured_g.append(gout[0].detach().to(torch.float64))
+        captured_g.append(gout[0].detach().to(device="cpu", dtype=torch.float64))
 
     hf = last_blk.ffn_out.register_forward_hook(_fwd_hook)
     hb = last_blk.ffn_out.register_full_backward_hook(_bwd_hook)
@@ -1859,9 +1899,11 @@ def _compile_source_local_multilayer_edit(
             p.requires_grad_(False)
         last_blk.ffn_in.weight.requires_grad_(True)
         last_blk.ffn_out.weight.requires_grad_(True)
-        logits_opt = edited(p_opt_cpu)
+        logits_opt = edited(p_opt_dev)
         log_p = F.log_softmax(logits_opt, dim=-1)
-        kl_loss = -(blended_target.to(torch.float32) * log_p).sum(dim=-1).mean()
+        kl_loss = -(
+            blended_target.to(device=w_dev, dtype=torch.float32) * log_p
+        ).sum(dim=-1).mean()
         kl_loss.backward()
     finally:
         hf.remove()
@@ -1878,19 +1920,20 @@ def _compile_source_local_multilayer_edit(
     low_rank_dir = (u_svd[:, :r_eff] * s_svd[:r_eff]) @ vh_svd[:r_eff, :]
     dir_norm = float(torch.linalg.norm(low_rank_dir).item())
     trunk_step = 0.12 / max(dir_norm, 1e-6)
-    dw_trunk = (trunk_step * low_rank_dir).to(torch.float32)
+    dw_trunk = (trunk_step * low_rank_dir).to(device="cpu", dtype=torch.float32)
 
     is_prot_val = p_val_cpu[:, 0] < 12
-    src_val_probs = _subject_probs_fp64(source_fp32, p_val_cpu)
+    with _temp_forward_module_on_device(source_fp32, w_dev) as src_on_dev:
+        src_val_probs = _subject_probs_fp64(src_on_dev, p_val_dev)
 
     with torch.no_grad():
-        last_blk.ffn_out.weight.add_(dw_trunk)
-        _, h_opt_after = edited.forward_with_penultimate(p_opt_cpu)
+        last_blk.ffn_out.weight.add_(dw_trunk.to(device=w_dev, dtype=torch.float32))
+        _, h_opt_after = edited.forward_with_penultimate(p_opt_dev)
 
-    h_opt_64 = h_opt_after.detach().to(torch.float64)
-    w0_64 = edited.head.weight.detach().to(torch.float64)
+    h_opt_64 = h_opt_after.detach().to(device="cpu", dtype=torch.float64)
+    w0_64 = edited.head.weight.detach().to(device="cpu", dtype=torch.float64)
     b0_64 = (
-        edited.head.bias.detach().to(torch.float64)
+        edited.head.bias.detach().to(device="cpu", dtype=torch.float64)
         if edited.head.bias is not None
         else torch.zeros(edited.num_classes, dtype=torch.float64)
     )
@@ -1904,34 +1947,41 @@ def _compile_source_local_multilayer_edit(
         base_feature_ridge=ridge_lam,
         bias_ridge=ridge_lam,
     )
-    dw_head = head_sol.delta_weight.to(torch.float32)
-    db_head = head_sol.delta_bias.to(torch.float32)
+    dw_head = head_sol.delta_weight.to(device="cpu", dtype=torch.float32)
+    db_head = head_sol.delta_bias.to(device="cpu", dtype=torch.float32)
 
     with torch.no_grad():
-        edited.head.weight.add_(dw_head)
+        edited.head.weight.add_(dw_head.to(device=w_dev, dtype=torch.float32))
         if edited.head.bias is not None:
-            edited.head.bias.add_(db_head)
+            edited.head.bias.add_(db_head.to(device=w_dev, dtype=torch.float32))
 
     if bool(is_prot_val.any()):
-        ed_val_probs = _subject_probs_fp64(edited, p_val_cpu)
+        ed_val_probs = _subject_probs_fp64(edited, p_val_dev)
         prot_val_tv = full_total_variation(
             src_val_probs[is_prot_val], ed_val_probs[is_prot_val]
         )
         if prot_val_tv > 0.12:
             with torch.no_grad():
-                last_blk.ffn_out.weight.sub_(0.5 * dw_trunk)
-                edited.head.weight.sub_(0.5 * dw_head)
+                last_blk.ffn_out.weight.sub_(
+                    0.5 * dw_trunk.to(device=w_dev, dtype=torch.float32)
+                )
+                edited.head.weight.sub_(
+                    0.5 * dw_head.to(device=w_dev, dtype=torch.float32)
+                )
                 if edited.head.bias is not None:
-                    edited.head.bias.sub_(0.5 * db_head)
+                    edited.head.bias.sub_(
+                        0.5 * db_head.to(device=w_dev, dtype=torch.float32)
+                    )
             dw_trunk = 0.5 * dw_trunk
             dw_head = 0.5 * dw_head
             db_head = 0.5 * db_head
 
+    edited = edited.to("cpu")
     tag_fp32_reference_subject(edited)
     deltas = {
-        "blocks.1.ffn_out.weight": dw_trunk.contiguous(),
-        "head.bias": db_head.contiguous(),
-        "head.weight": dw_head.contiguous(),
+        "blocks.1.ffn_out.weight": dw_trunk.to(device="cpu", dtype=torch.float32).contiguous(),
+        "head.bias": db_head.to(device="cpu", dtype=torch.float32).contiguous(),
+        "head.weight": dw_head.to(device="cpu", dtype=torch.float32).contiguous(),
     }
     return edited, deltas
 
@@ -1992,24 +2042,27 @@ def fit_crossed_3x4_phase_a_packet(
         tag_fp32_reference_subject(s["model_fp32"])
 
     all_fp32_gallery_mods = [s["model_fp32"] for s in gallery_fp32_subjects]
-    fp32_gallery_sigs_64 = torch.stack(
-        [
-            compute_set_invariant_behavioral_signature(
-                m,
-                p_enc_gallery,
-                label_remapper=s.get("label_remapper"),
+    gal_sig_list: list[torch.Tensor] = []
+    for m, s in zip(all_fp32_gallery_mods, gallery_fp32_subjects):
+        with _temp_forward_module_on_device(m, dev) as m_on_dev:
+            gal_sig_list.append(
+                compute_set_invariant_behavioral_signature(
+                    m_on_dev,
+                    p_enc_gallery,
+                    label_remapper=s.get("label_remapper"),
+                )
             )
-            for m, s in zip(all_fp32_gallery_mods, gallery_fp32_subjects)
-        ],
-        dim=0,
-    )
+    fp32_gallery_sigs_64 = torch.stack(gal_sig_list, dim=0)
     in_sig_dim = int(fp32_gallery_sigs_64.shape[1])
 
-    sample_opt_probs = _subject_probs_fp64(
-        train_subjects[0]["model_fp32"],
-        p_opt,
-        label_remapper=train_subjects[0].get("label_remapper"),
-    )
+    with _temp_forward_module_on_device(
+        train_subjects[0]["model_fp32"], dev
+    ) as tr0_on_dev:
+        sample_opt_probs = _subject_probs_fp64(
+            tr0_on_dev,
+            p_opt,
+            label_remapper=train_subjects[0].get("label_remapper"),
+        )
     n_opt_rows = int(sample_opt_probs.shape[0])
     num_cls = int(sample_opt_probs.shape[1])
     out_opt_dim = n_opt_rows * num_cls
@@ -2252,6 +2305,7 @@ def fit_crossed_3x4_phase_a_packet(
                     anchor_probs,
                     p_opt,
                     p_val,
+                    work_device=dev,
                 )
 
             for meta_tag, meta_scheme in meta_precisions:
@@ -2275,9 +2329,16 @@ def fit_crossed_3x4_phase_a_packet(
 
                 q_meta_live_bytes = int(meta_aud["live_resident_module_bytes"])
                 if dev.type == "cuda":
-                    live_peak_bytes = max(arm_cuda_peak, arm_live_resident_subj + q_meta_live_bytes)
+                    live_peak_bytes = int(
+                        max(arm_cuda_peak, arm_live_resident_subj + q_meta_live_bytes)
+                    )
                 else:
-                    live_peak_bytes = int(cpu_tensor_peak + q_meta_live_bytes + py_heap_peak)
+                    live_peak_bytes = int(
+                        max(
+                            cpu_tensor_peak + py_heap_peak,
+                            arm_live_resident_subj + q_meta_live_bytes,
+                        )
+                    )
 
                 sample_aud = subj_audits[0]
                 fitted_cells.append(
@@ -2380,9 +2441,11 @@ def _compile_real_hf_head_and_trunk_edit_on_opt_val(
     p_val: torch.Tensor | Mapping[str, torch.Tensor],
     *,
     ridge_lam: float = 0.35,
+    work_device: torch.device | str = "cpu",
 ) -> tuple[nn.Module, dict[str, torch.Tensor], list[str]]:
-    """Compile local-frame `Trunk + Head` edit on a Real-HF module using strictly `(P_opt, P_val)`."""
-    edited = copy.deepcopy(parent_fp32).to(device="cpu", dtype=torch.float32)
+    """Compile hook-free local-frame `Trunk + Head` edit on `(P_opt, P_val)` on `work_device`."""
+    w_dev = torch.device(work_device)
+    edited = copy.deepcopy(parent_fp32).to(device=w_dev, dtype=torch.float32)
     edited.eval()
 
     head_name, head_mod, trunk_name, trunk_mod, _, _ = (
@@ -2395,95 +2458,126 @@ def _compile_real_hf_head_and_trunk_edit_on_opt_val(
     deltas: dict[str, torch.Tensor] = {}
     edited_layer_names: list[str] = []
 
-    if trunk_name is not None and isinstance(trunk_mod, (nn.Linear, nn.Conv2d)):
-        cap_a: list[torch.Tensor] = []
-        cap_g: list[torch.Tensor] = []
-
-        def _f_hk(_m: nn.Module, inp: tuple[Any, ...], _out: Any) -> None:
-            cap_a.append(inp[0].detach().to(torch.float64))
-
-        def _b_hk(_m: nn.Module, _gin: Any, gout: tuple[Any, ...]) -> None:
-            out_g = gout[0] if isinstance(gout, tuple) else gout
-            cap_g.append(out_g.detach().to(torch.float64))
-
-        hf = trunk_mod.register_forward_hook(_f_hk)
-        hb = trunk_mod.register_full_backward_hook(_b_hk)
+    is_eligible_trunk = trunk_name is not None and (
+        isinstance(trunk_mod, nn.Linear)
+        or (
+            isinstance(trunk_mod, nn.Conv2d)
+            and tuple(trunk_mod.kernel_size) == (1, 1)
+            and trunk_mod.groups == 1
+        )
+    )
+    if is_eligible_trunk:
+        assert trunk_name is not None
+        assert isinstance(trunk_mod, (nn.Linear, nn.Conv2d))
+        orig_req_grad = {
+            pname: bool(p.requires_grad)
+            for pname, p in edited.named_parameters(remove_duplicate=False)
+        }
+        grad_w_64: torch.Tensor | None = None
         try:
             for p in edited.parameters():
                 p.requires_grad_(False)
             trunk_mod.weight.requires_grad_(True)
-            head_mod.weight.requires_grad_(True)
-            if isinstance(p_opt, torch.Tensor):
-                out_o = edited(p_opt.to("cpu"))
-            else:
-                prep_o = _prepare_model_inputs(edited, dict(p_opt), torch.device("cpu"))
-                assert isinstance(prep_o, dict)
-                out_o = edited(**prep_o)
-            z_o = (
-                out_o.logits
-                if hasattr(out_o, "logits")
-                else (
-                    out_o.prediction_logits
-                    if hasattr(out_o, "prediction_logits")
-                    else out_o
-                )
-            )
-            if z_o.ndim == 3:
-                z_o = z_o[:, 0, :]
-            if int(z_o.shape[-1]) == int(tgt_probs.shape[-1]):
-                lp_o = F.log_softmax(z_o, dim=-1)
-                loss_o = -(tgt_probs.to(torch.float32) * lp_o).sum(dim=-1).mean()
-            else:
-                loss_o = (z_o[:, : min(int(z_o.shape[1]), 8)] ** 2).mean()
-            loss_o.backward()
-        finally:
-            hf.remove()
-            hb.remove()
             edited.zero_grad(set_to_none=True)
-            for p in edited.parameters():
-                p.requires_grad_(False)
+            with torch.enable_grad():
+                if isinstance(p_opt, torch.Tensor):
+                    inp_o = (
+                        p_opt.to(device=w_dev, dtype=torch.float32)
+                        if p_opt.is_floating_point()
+                        else p_opt.to(device=w_dev)
+                    )
+                    out_o = edited(inp_o)
+                else:
+                    prep_o = _prepare_model_inputs(edited, dict(p_opt), w_dev)
+                    assert isinstance(prep_o, dict)
+                    out_o = edited(**prep_o)
+                z_o = (
+                    out_o.logits
+                    if hasattr(out_o, "logits")
+                    else (
+                        out_o.prediction_logits
+                        if hasattr(out_o, "prediction_logits")
+                        else out_o
+                    )
+                )
+                if isinstance(z_o, tuple):
+                    z_o = z_o[0]
+                if z_o.ndim == 3:
+                    z_o = z_o[:, 0, :]
+                elif z_o.ndim > 2:
+                    z_o = z_o.reshape(int(z_o.shape[0]), -1)
+                if int(z_o.shape[-1]) == int(tgt_probs.shape[-1]):
+                    lp_o = F.log_softmax(z_o, dim=-1)
+                    loss_o = -(
+                        tgt_probs.to(device=w_dev, dtype=torch.float32) * lp_o
+                    ).sum(dim=-1).mean()
+                else:
+                    loss_o = (z_o[:, : min(int(z_o.shape[1]), 8)] ** 2).mean()
+                loss_o.backward()
+            if trunk_mod.weight.grad is not None:
+                grad_w_64 = trunk_mod.weight.grad.detach().to(
+                    device="cpu", dtype=torch.float64
+                )
+        finally:
+            edited.zero_grad(set_to_none=True)
+            for pname, p in edited.named_parameters(remove_duplicate=False):
+                p.requires_grad_(orig_req_grad.get(pname, False))
 
-        if cap_a and cap_g:
+        if grad_w_64 is not None:
             if isinstance(trunk_mod, nn.Linear):
-                a_2d = cap_a[0].reshape(-1, trunk_mod.in_features)
-                g_2d = cap_g[0].reshape(-1, trunk_mod.out_features)
-                neg_gt_a = -(g_2d.transpose(0, 1) @ a_2d) / float(max(1, int(a_2d.shape[0])))
-                u_s, s_s, vh_s = torch.linalg.svd(neg_gt_a, full_matrices=False)
+                neg_grad_2d = -grad_w_64
+                u_s, s_s, vh_s = torch.linalg.svd(neg_grad_2d, full_matrices=False)
                 r_e = min(8, int(s_s.numel()))
                 lr_dir = (u_s[:, :r_e] * s_s[:r_e]) @ vh_s[:r_e, :]
                 step_t = 0.08 / max(float(torch.linalg.norm(lr_dir).item()), 1e-6)
-                dw_t = (step_t * lr_dir).to(torch.float32).contiguous()
+                dw_t_cpu = (
+                    (step_t * lr_dir).to(device="cpu", dtype=torch.float32).contiguous()
+                )
                 with torch.no_grad():
-                    trunk_mod.weight.add_(dw_t)
-                deltas[f"{trunk_name}.weight"] = dw_t
+                    trunk_mod.weight.add_(
+                        dw_t_cpu.to(device=w_dev, dtype=trunk_mod.weight.dtype)
+                    )
+                deltas[f"{trunk_name}.weight"] = dw_t_cpu
                 edited_layer_names.append(trunk_name)
-            elif isinstance(trunk_mod, nn.Conv2d) and tuple(trunk_mod.kernel_size) == (1, 1) and trunk_mod.groups == 1:
-                a_chw = cap_a[0].permute(0, 2, 3, 1).reshape(-1, trunk_mod.in_channels)
-                g_chw = cap_g[0].permute(0, 2, 3, 1).reshape(-1, trunk_mod.out_channels)
-                neg_gt_a = -(g_chw.transpose(0, 1) @ a_chw) / float(max(1, int(a_chw.shape[0])))
-                u_s, s_s, vh_s = torch.linalg.svd(neg_gt_a, full_matrices=False)
+            elif isinstance(trunk_mod, nn.Conv2d):
+                out_c = int(trunk_mod.out_channels)
+                in_c = int(trunk_mod.in_channels)
+                neg_grad_2d = -grad_w_64.reshape(out_c, in_c)
+                u_s, s_s, vh_s = torch.linalg.svd(neg_grad_2d, full_matrices=False)
                 r_e = min(8, int(s_s.numel()))
                 lr_dir = (u_s[:, :r_e] * s_s[:r_e]) @ vh_s[:r_e, :]
                 step_t = 0.08 / max(float(torch.linalg.norm(lr_dir).item()), 1e-6)
-                dw_c = (step_t * lr_dir).reshape(trunk_mod.weight.shape).to(torch.float32).contiguous()
+                dw_c_cpu = (
+                    (step_t * lr_dir)
+                    .reshape(trunk_mod.weight.shape)
+                    .to(device="cpu", dtype=torch.float32)
+                    .contiguous()
+                )
                 with torch.no_grad():
-                    trunk_mod.weight.add_(dw_c)
-                deltas[f"{trunk_name}.weight"] = dw_c
+                    trunk_mod.weight.add_(
+                        dw_c_cpu.to(device=w_dev, dtype=trunk_mod.weight.dtype)
+                    )
+                deltas[f"{trunk_name}.weight"] = dw_c_cpu
                 edited_layer_names.append(trunk_name)
 
     # Capture penultimate activations at `head_mod` on `p_opt` and fit dual-Gram readout head
     cap_h: list[torch.Tensor] = []
 
     def _head_in_hk(_m: nn.Module, inp: tuple[Any, ...], _out: Any) -> None:
-        cap_h.append(inp[0].detach().to(torch.float64))
+        cap_h.append(inp[0].detach().to(device="cpu", dtype=torch.float64))
 
     hh = head_mod.register_forward_hook(_head_in_hk)
     try:
         with torch.no_grad():
             if isinstance(p_opt, torch.Tensor):
-                _ = edited(p_opt.to("cpu"))
+                inp_h = (
+                    p_opt.to(device=w_dev, dtype=torch.float32)
+                    if p_opt.is_floating_point()
+                    else p_opt.to(device=w_dev)
+                )
+                _ = edited(inp_h)
             else:
-                prep_h = _prepare_model_inputs(edited, dict(p_opt), torch.device("cpu"))
+                prep_h = _prepare_model_inputs(edited, dict(p_opt), w_dev)
                 assert isinstance(prep_h, dict)
                 _ = edited(**prep_h)
     finally:
@@ -2495,15 +2589,17 @@ def _compile_real_hf_head_and_trunk_edit_on_opt_val(
     d_in = int(h_opt_64.shape[1])
 
     if int(head_mod.out_features) != k_tgt:
-        new_head = nn.Linear(d_in, k_tgt, bias=True)
+        new_head = nn.Linear(d_in, k_tgt, bias=True).to(
+            device=w_dev, dtype=torch.float32
+        )
         nn.init.zeros_(new_head.weight)
         nn.init.zeros_(new_head.bias)
         _set_dotted_module(edited, head_name, new_head)
         head_mod = new_head
 
-    w0_64 = head_mod.weight.detach().to(torch.float64)
+    w0_64 = head_mod.weight.detach().to(device="cpu", dtype=torch.float64)
     b0_64 = (
-        head_mod.bias.detach().to(torch.float64)
+        head_mod.bias.detach().to(device="cpu", dtype=torch.float64)
         if head_mod.bias is not None
         else torch.zeros(k_tgt, dtype=torch.float64)
     )
@@ -2517,22 +2613,23 @@ def _compile_real_hf_head_and_trunk_edit_on_opt_val(
         base_feature_ridge=ridge_lam,
         bias_ridge=ridge_lam,
     )
-    dw_h = sol_h.delta_weight.to(torch.float32).contiguous()
-    db_h = sol_h.delta_bias.to(torch.float32).contiguous()
+    dw_h = sol_h.delta_weight.to(device="cpu", dtype=torch.float32).contiguous()
+    db_h = sol_h.delta_bias.to(device="cpu", dtype=torch.float32).contiguous()
     with torch.no_grad():
-        head_mod.weight.add_(dw_h)
+        head_mod.weight.add_(dw_h.to(device=w_dev, dtype=head_mod.weight.dtype))
         if head_mod.bias is not None:
-            head_mod.bias.add_(db_h)
+            head_mod.bias.add_(db_h.to(device=w_dev, dtype=head_mod.bias.dtype))
     deltas[f"{head_name}.weight"] = dw_h
     if head_mod.bias is not None:
         deltas[f"{head_name}.bias"] = db_h
     edited_layer_names.append(head_name)
 
-    # Touch `p_val` strictly inside pre-eval compilation for finite-logit step verification
+    # Touch `p_val` strictly inside pre-eval compilation on `work_device` for finite-logit step verification
     val_probs = _subject_probs_fp64(edited, p_val)
     if not bool(torch.isfinite(val_probs).all()):
         raise RuntimeError("Non-finite validation probabilities during pre-eval edit compilation!")
 
+    edited = edited.to("cpu")
     tag_fp32_reference_subject(edited)
     return edited, deltas, edited_layer_names
 
@@ -2558,9 +2655,11 @@ def _apply_generic_multilayer_deltas(
     *,
     target_num_classes: int | None = None,
     head_name: str | None = None,
+    work_device: torch.device | str = "cpu",
 ) -> nn.Module:
-    """Apply frozen multi-layer parameter deltas onto a fresh `FP32` module copy."""
-    cloned = copy.deepcopy(base_mod).to(device="cpu", dtype=torch.float32)
+    """Apply frozen multi-layer parameter deltas onto a fresh `FP32` module copy on `work_device`."""
+    w_dev = torch.device(work_device)
+    cloned = copy.deepcopy(base_mod).to(device=w_dev, dtype=torch.float32)
     cloned.eval()
     if target_num_classes is not None and head_name is not None:
         parts = head_name.split(".")
@@ -2569,17 +2668,19 @@ def _apply_generic_multilayer_deltas(
             cur = getattr(cur, seg)
         old_h = getattr(cur, parts[-1])
         if isinstance(old_h, nn.Linear) and old_h.out_features != target_num_classes:
-            fresh_h = nn.Linear(old_h.in_features, target_num_classes, bias=True)
+            fresh_h = nn.Linear(
+                old_h.in_features, target_num_classes, bias=True
+            ).to(device=w_dev, dtype=torch.float32)
             nn.init.zeros_(fresh_h.weight)
             nn.init.zeros_(fresh_h.bias)
-            setattr(cur, parts[-1], fresh_h)
+            _set_dotted_module(cloned, head_name, fresh_h)
 
     with torch.no_grad():
-        param_map = dict(cloned.named_parameters())
+        param_map = dict(cloned.named_parameters(remove_duplicate=False))
         for d_key, d_val in deltas.items():
             if d_key not in param_map:
                 raise KeyError(f"Delta parameter '{d_key}' missing from cloned module!")
-            param_map[d_key].add_(d_val.detach().to(device="cpu", dtype=torch.float32))
+            param_map[d_key].add_(d_val.detach().to(device=w_dev, dtype=torch.float32))
     tag_fp32_reference_subject(cloned)
     return cloned
 
@@ -2591,25 +2692,27 @@ def compile_crossed_3x4_pre_eval_packet(
     p_enc_query: torch.Tensor | Mapping[str, torch.Tensor],
     p_opt: torch.Tensor | Mapping[str, torch.Tensor],
     p_val: torch.Tensor | Mapping[str, torch.Tensor],
+    work_device: torch.device | str = "cpu",
 ) -> dict[str, Any]:
     """Compile zero-shot multi-layer deltas on `(P_enc_query, P_opt, P_val)` with `0` `D_eval_dev` access."""
+    w_dev = torch.device(work_device)
     phase_a_sha = verify_lane_c_fitted_packet_untampered(phase_a_packet)
     f_state = phase_a_packet["fitted_state"]
     n_opt_rows = int(f_state["n_opt_rows"])
     num_cls = int(f_state["num_classes"])
     n_dev = len(unseen_fp32_dev_subjects)
 
-    unseen_query_sigs_64 = torch.stack(
-        [
-            compute_set_invariant_behavioral_signature(
-                s["model_fp32"],
-                p_enc_query,
-                label_remapper=s.get("label_remapper"),
+    qry_sigs_list: list[torch.Tensor] = []
+    for s in unseen_fp32_dev_subjects:
+        with _temp_forward_module_on_device(s["model_fp32"], w_dev) as m_on_dev:
+            qry_sigs_list.append(
+                compute_set_invariant_behavioral_signature(
+                    m_on_dev,
+                    p_enc_query,
+                    label_remapper=s.get("label_remapper"),
+                )
             )
-            for s in unseen_fp32_dev_subjects
-        ],
-        dim=0,
-    )
+    unseen_query_sigs_64 = torch.stack(qry_sigs_list, dim=0)
 
     def _compile_family(fitted_cells: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         out_cells: list[dict[str, Any]] = []
@@ -2630,12 +2733,16 @@ def compile_crossed_3x4_pre_eval_packet(
                 dev_entry = unseen_fp32_dev_subjects[u_idx]
                 if "parent_model_fp32" in dev_entry and dev_entry["parent_model_fp32"] is not None:
                     src_mod = dev_entry["parent_model_fp32"]
-                    _, deltas_u, ed_layers = _compile_real_hf_head_and_trunk_edit_on_opt_val(
-                        src_mod,
-                        pred_opt_probs[u_idx],
-                        p_opt,
-                        p_val,
+                    edited_u, deltas_u, ed_layers = (
+                        _compile_real_hf_head_and_trunk_edit_on_opt_val(
+                            src_mod,
+                            pred_opt_probs[u_idx],
+                            p_opt,
+                            p_val,
+                            work_device=w_dev,
+                        )
                     )
+                    del edited_u
                     head_nm = ed_layers[-1]
                     compiled_dev_deltas.append(
                         {
@@ -2653,12 +2760,14 @@ def compile_crossed_3x4_pre_eval_packet(
                     assert isinstance(src_mod_c1, ControlledFullCkptTransformer)
                     assert isinstance(p_opt, torch.Tensor)
                     assert isinstance(p_val, torch.Tensor)
-                    _, deltas_c1 = _compile_source_local_multilayer_edit(
+                    edited_c1, deltas_c1 = _compile_source_local_multilayer_edit(
                         src_mod_c1,
                         pred_opt_probs[u_idx],
                         p_opt,
                         p_val,
+                        work_device=w_dev,
                     )
+                    del edited_c1
                     compiled_dev_deltas.append(
                         {
                             "deltas": deltas_c1,
@@ -2709,8 +2818,10 @@ def evaluate_crossed_3x4_phase_b_packet(
     p_val: torch.Tensor | Mapping[str, torch.Tensor],
     d_eval_dev: torch.Tensor | Mapping[str, torch.Tensor],
     precompiled_dev_deltas_packet: Mapping[str, Any] | None = None,
+    work_device: torch.device | str = "cpu",
 ) -> dict[str, Any]:
     """Phase B: Verify tamper-evident `fitted_packet_sha256`, evaluate on `D_eval_dev`, & re-verify SHA-256."""
+    w_dev = torch.device(work_device)
     phase_a_sha = verify_lane_c_fitted_packet_untampered(phase_a_packet)
     compiled_pkt = (
         dict(precompiled_dev_deltas_packet)
@@ -2721,6 +2832,7 @@ def evaluate_crossed_3x4_phase_b_packet(
             p_enc_query=p_enc_query,
             p_opt=p_opt,
             p_val=p_val,
+            work_device=w_dev,
         )
     )
     pre_eval_sha = verify_lane_c_fitted_packet_untampered(compiled_pkt)
@@ -2729,14 +2841,16 @@ def evaluate_crossed_3x4_phase_b_packet(
     n_train = int(c_state["n_train"])
     n_dev = len(unseen_fp32_dev_subjects)
 
-    unseen_fp32_eval_probs = [
-        _subject_probs_fp64(
-            s["model_fp32"],
-            d_eval_dev,
-            label_remapper=s.get("label_remapper"),
-        )
-        for s in unseen_fp32_dev_subjects
-    ]
+    unseen_fp32_eval_probs: list[torch.Tensor] = []
+    for s in unseen_fp32_dev_subjects:
+        with _temp_forward_module_on_device(s["model_fp32"], w_dev) as m_on_dev:
+            unseen_fp32_eval_probs.append(
+                _subject_probs_fp64(
+                    m_on_dev,
+                    d_eval_dev,
+                    label_remapper=s.get("label_remapper"),
+                )
+            )
 
     def _score_family(compiled_cells: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         cells_out: list[dict[str, Any]] = []
@@ -2761,7 +2875,7 @@ def evaluate_crossed_3x4_phase_b_packet(
                     src_c1 = unseen_fp32_dev_subjects[int(spec_d["source_index"])]["model_fp32"]
                     assert isinstance(src_c1, ControlledFullCkptTransformer)
                     compiled_mod: nn.Module = _apply_cohort_c1_multilayer_deltas(
-                        src_c1, spec_d["deltas"]
+                        src_c1, spec_d["deltas"], work_device=w_dev
                     )
                 else:
                     src_hf = unseen_fp32_dev_subjects[int(spec_d["source_index"])][
@@ -2772,9 +2886,11 @@ def evaluate_crossed_3x4_phase_b_packet(
                         spec_d["deltas"],
                         target_num_classes=int(spec_d["target_num_classes"]),
                         head_name=str(spec_d["head_name"]),
+                        work_device=w_dev,
                     )
 
                 p_compiled_eval = _subject_probs_fp64(compiled_mod, d_eval_dev)
+                del compiled_mod
                 p_true_eval = unseen_fp32_eval_probs[u_idx]
                 per_dev_tv.append(full_total_variation(p_true_eval, p_compiled_eval))
                 per_dev_kl.append(forward_kl_nats(p_true_eval, p_compiled_eval))
@@ -2999,6 +3115,7 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
         p_enc_query=banks.p_enc_query,
         p_opt=banks.p_opt,
         p_val=banks.p_val,
+        work_device=device,
     )
     phase_b_out = evaluate_crossed_3x4_phase_b_packet(
         phase_a_pkt,
@@ -3008,6 +3125,7 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
         p_val=banks.p_val,
         d_eval_dev=banks.d_eval_dev,
         precompiled_dev_deltas_packet=compiled_pkt,
+        work_device=device,
     )
 
     # Verify exact SHA-256 invariance under adversarial D_eval_dev perturbation (`Defect #5`)
@@ -3020,6 +3138,7 @@ def run_crossed_3x4_full_ckpt_efficiency_grid(
         p_val=banks.p_val,
         d_eval_dev=adv_eval,
         precompiled_dev_deltas_packet=compiled_pkt,
+        work_device=device,
     )
     if (
         adv_out["post_eval_fitted_packet_sha256"]
@@ -3212,42 +3331,40 @@ def evaluate_full_ckpt_multi_precision_retrieval(
             dim=0,
         )
     )
-    gal_hnorm_mat = _normalize_rows_fp64(
-        torch.stack(
-            [
+    gal_hnorm_rows: list[torch.Tensor] = []
+    raw_gal_sigs_rows: list[torch.Tensor] = []
+    for m, s in zip(all_gallery_mods, all_gallery_entries):
+        with _temp_forward_module_on_device(m, w_dev) as m_on_dev:
+            gal_hnorm_rows.append(
                 _h_norm_layer_profile_sketch(
-                    m,
+                    m_on_dev,
                     s.get("p_enc_gallery", p_gal),
                     fixed_profile_bins=hn_fixed_bins,
                 )
-                for m, s in zip(all_gallery_mods, all_gallery_entries)
-            ],
-            dim=0,
-        )
-    )
-    raw_gal_sigs_64 = torch.stack(
-        [
-            compute_set_invariant_behavioral_signature(
-                m,
-                s.get("p_enc_gallery", p_gal),
-                label_remapper=s.get("label_remapper"),
-                cross_task_simplex_invariant=cross_task_simplex_invariant,
             )
-            for m, s in zip(all_gallery_mods, all_gallery_entries)
-        ],
-        dim=0,
-    )
+            raw_gal_sigs_rows.append(
+                compute_set_invariant_behavioral_signature(
+                    m_on_dev,
+                    s.get("p_enc_gallery", p_gal),
+                    label_remapper=s.get("label_remapper"),
+                    cross_task_simplex_invariant=cross_task_simplex_invariant,
+                )
+            )
+    gal_hnorm_mat = _normalize_rows_fp64(torch.stack(gal_hnorm_rows, dim=0))
+    raw_gal_sigs_64 = torch.stack(raw_gal_sigs_rows, dim=0)
     sig_center_64 = raw_gal_sigs_64[:n_train].mean(dim=0, keepdim=True)
     gal_muat_mat = _normalize_rows_fp64(raw_gal_sigs_64 - sig_center_64)
 
-    unseen_fp32_eval_probs = [
-        _subject_probs_fp64(
-            s["model_fp32"],
-            s.get("d_eval_dev", d_evl),
-            label_remapper=s.get("label_remapper"),
-        )
-        for s in unseen_fp32_dev_subjects
-    ]
+    unseen_fp32_eval_probs: list[torch.Tensor] = []
+    for s in unseen_fp32_dev_subjects:
+        with _temp_forward_module_on_device(s["model_fp32"], w_dev) as m_on_dev:
+            unseen_fp32_eval_probs.append(
+                _subject_probs_fp64(
+                    m_on_dev,
+                    s.get("d_eval_dev", d_evl),
+                    label_remapper=s.get("label_remapper"),
+                )
+            )
 
     rows: list[dict[str, Any]] = []
     for scheme in SUPPORTED_QUANT_SCHEMES:
@@ -3470,6 +3587,8 @@ class UnmergedQuantizedAdapterLinear(nn.Module):
     ) -> None:
         super().__init__()
         self.frozen_quant_linear = frozen_quant_linear
+        self.in_features = frozen_quant_linear.in_features
+        self.out_features = frozen_quant_linear.out_features
         self.register_buffer(
             "delta_w_fp16", delta_w_fp16.detach().to(torch.float16).contiguous()
         )
@@ -3503,6 +3622,16 @@ class UnmergedQuantizedAdapterConv2d(nn.Module):
     ) -> None:
         super().__init__()
         self.frozen_quant_conv = frozen_quant_conv
+        self.stride = frozen_quant_conv.stride
+        self.padding = frozen_quant_conv.padding
+        self.dilation = frozen_quant_conv.dilation
+        self.kernel_size = frozen_quant_conv.kernel_size
+        self.groups = frozen_quant_conv.groups
+        self.in_channels = frozen_quant_conv.in_channels
+        self.out_channels = frozen_quant_conv.out_channels
+        self.padding_mode = frozen_quant_conv.padding_mode
+        self.transposed = frozen_quant_conv.transposed
+        self.output_padding = frozen_quant_conv.output_padding
         self.register_buffer(
             "delta_w_fp16", delta_w_fp16.detach().to(torch.float16).contiguous()
         )
@@ -3525,10 +3654,10 @@ class UnmergedQuantizedAdapterConv2d(nn.Module):
             x,
             dw,
             db,
-            stride=self.frozen_quant_conv.stride,
-            padding=self.frozen_quant_conv.padding,
-            dilation=self.frozen_quant_conv.dilation,
-            groups=self.frozen_quant_conv.groups,
+            stride=self.stride,
+            padding=self.padding,
+            dilation=self.dilation,
+            groups=self.groups,
         )
         return base_out + delta_out
 
@@ -3539,19 +3668,22 @@ def fit_multilayer_7arm_phase_a_packet(
     target_subject: Mapping[str, Any],
     p_opt: torch.Tensor | Mapping[str, torch.Tensor],
     p_val: torch.Tensor | Mapping[str, torch.Tensor],
+    work_device: torch.device | str = "cpu",
 ) -> dict[str, Any]:
     """Phase A of Multi-Layer 7-Arm Stability: compile `Trunk + Head` edits on `(P_opt, P_val)` (`0` `D_eval_dev`!)."""
+    w_dev = torch.device(work_device)
     src_mod = source_subject["model_fp32"]
     tgt_mod = target_subject["model_fp32"]
     tgt_remap = target_subject.get("label_remapper")
 
-    p_tgt_opt = _subject_probs_fp64(tgt_mod, p_opt, label_remapper=tgt_remap)
+    with _temp_forward_module_on_device(tgt_mod, w_dev) as tgt_on_dev:
+        p_tgt_opt = _subject_probs_fp64(tgt_on_dev, p_opt, label_remapper=tgt_remap)
 
     if isinstance(src_mod, ControlledFullCkptTransformer):
         assert isinstance(p_opt, torch.Tensor)
         assert isinstance(p_val, torch.Tensor)
         edited_fp32, deltas_32 = _compile_source_local_multilayer_edit(
-            src_mod, p_tgt_opt, p_opt, p_val
+            src_mod, p_tgt_opt, p_opt, p_val, work_device=w_dev
         )
         edited_layers = ["blocks.1.ffn_out", "head"]
         head_name = "head"
@@ -3561,30 +3693,37 @@ def fit_multilayer_7arm_phase_a_packet(
     else:
         edited_fp32, deltas_32, edited_layers = (
             _compile_real_hf_head_and_trunk_edit_on_opt_val(
-                src_mod, p_tgt_opt, p_opt, p_val
+                src_mod, p_tgt_opt, p_opt, p_val, work_device=w_dev
             )
         )
         head_name = edited_layers[-1]
-        # Ensure aligned_src_fp32 shares identical readout output shape so W + Delta16 is well-typed
+        # Ensure aligned_src_fp32 shares identical readout output shape on CPU so W + Delta16 is well-typed
         aligned_src_fp32 = _apply_generic_multilayer_deltas(
             src_mod,
             {k: torch.zeros_like(v) for k, v in deltas_32.items()},
             target_num_classes=int(p_tgt_opt.shape[1]),
             head_name=head_name,
+            work_device="cpu",
         )
 
-    deltas_16 = {k: v.to(torch.float16).contiguous() for k, v in deltas_32.items()}
+    deltas_16 = {
+        k: v.detach().to(device="cpu", dtype=torch.float16).contiguous()
+        for k, v in deltas_32.items()
+    }
     fitted_state = {
         "aligned_src_fp32": aligned_src_fp32,
         "deltas_16": deltas_16,
-        "deltas_32": {k: v.to(torch.float32).contiguous() for k, v in deltas_32.items()},
+        "deltas_32": {
+            k: v.detach().to(device="cpu", dtype=torch.float32).contiguous()
+            for k, v in deltas_32.items()
+        },
         "edited_layers": edited_layers,
         "head_name": head_name,
         "source_subject_id": str(source_subject["subject_id"]),
         "target_num_classes": int(p_tgt_opt.shape[1]),
         "target_subject_id": str(target_subject["subject_id"]),
     }
-    _ = edited_fp32
+    del edited_fp32
     pkt_sha = compute_lane_c_fitted_packet_sha256(fitted_state)
     return {
         "d_eval_dev_queries_in_phase_a": 0,
@@ -3650,12 +3789,14 @@ def evaluate_multilayer_7arm_phase_b_packet(
         deltas_32,
         target_num_classes=num_cls,
         head_name=head_name,
+        work_device=w_dev,
     )
     mod_w_plus_d16 = _apply_generic_multilayer_deltas(
         aligned_src,
         {k: v.to(torch.float32) for k, v in deltas_16.items()},
         target_num_classes=num_cls,
         head_name=head_name,
+        work_device=w_dev,
     )
     adapter_fp16_bytes = sum(int(v.numel()) * 2 for v in deltas_16.values())
 
@@ -3681,19 +3822,18 @@ def evaluate_multilayer_7arm_phase_b_packet(
         is_prot_eval = torch.ones(n_ev2, dtype=torch.bool)
 
     tgt_mod_ref = target_subject["model_fp32"]
-    orig_tgt_dev = next(tgt_mod_ref.parameters()).device
-    try:
-        p_src_eval = _subject_probs_fp64(aligned_src.to(w_dev), d_eval_dev)
+    with _temp_forward_module_on_device(aligned_src, w_dev) as src_on_dev:
+        p_src_eval = _subject_probs_fp64(src_on_dev, d_eval_dev)
+    with _temp_forward_module_on_device(tgt_mod_ref, w_dev) as tgt_on_dev:
         p_tgt_eval = _subject_probs_fp64(
-            tgt_mod_ref.to(w_dev),
+            tgt_on_dev,
             d_eval_dev,
             label_remapper=target_subject.get("label_remapper"),
         )
-        p_fp32_edit_eval = _subject_probs_fp64(edited_fp32.to(w_dev), d_eval_dev)
-    finally:
-        aligned_src.to("cpu")
-        edited_fp32.to("cpu")
-        tgt_mod_ref.to(orig_tgt_dev)
+    p_fp32_edit_eval = _subject_probs_fp64(edited_fp32, d_eval_dev)
+    p_w_plus_d16_eval = _subject_probs_fp64(mod_w_plus_d16, d_eval_dev)
+    edited_fp32 = edited_fp32.to("cpu")
+    mod_w_plus_d16 = mod_w_plus_d16.to("cpu")
     y_tgt_top1 = torch.argmax(p_tgt_eval[is_act_eval], dim=-1)
     dp_fp32_ref = p_fp32_edit_eval[is_act_eval] - p_src_eval[is_act_eval]
     fp32_base_bytes = (
@@ -3758,13 +3898,13 @@ def evaluate_multilayer_7arm_phase_b_packet(
         arm_specs: list[tuple[str, nn.Module, torch.Tensor, int]] = [
             (
                 "W_plus_Delta32_fp32_reference",
-                edited_fp32.to(w_dev),
+                edited_fp32,
                 p_src_eval,
                 fp32_base_bytes,
             ),
             (
                 "W_plus_Delta16_cast_only_fp32_base_control",
-                mod_w_plus_d16.to(w_dev),
+                mod_w_plus_d16,
                 p_src_eval,
                 fp32_base_bytes + adapter_fp16_bytes,
             ),
@@ -3801,11 +3941,12 @@ def evaluate_multilayer_7arm_phase_b_packet(
         ]
 
         for arm_id, arm_mod, origin_eval_probs, total_bytes in arm_specs:
-            p_arm = (
-                p_fp32_edit_eval
-                if arm_id == "W_plus_Delta32_fp32_reference"
-                else _subject_probs_fp64(arm_mod, d_eval_dev)
-            )
+            if arm_id == "W_plus_Delta32_fp32_reference":
+                p_arm = p_fp32_edit_eval
+            elif arm_id == "W_plus_Delta16_cast_only_fp32_base_control":
+                p_arm = p_w_plus_d16_eval
+            else:
+                p_arm = _subject_probs_fp64(arm_mod, d_eval_dev)
             p_arm_act = p_arm[is_act_eval]
             dp_arm = p_arm_act - origin_eval_probs[is_act_eval]
 
@@ -3857,10 +3998,9 @@ def evaluate_multilayer_7arm_phase_b_packet(
                 }
             )
 
-        edited_fp32.to("cpu")
-        mod_w_plus_d16.to("cpu")
         del q_unedited, q_zero, q_fixed, q_refit, q_unmerged
 
+    del edited_fp32, mod_w_plus_d16
     post_sha = verify_lane_c_fitted_packet_untampered(
         phase_a_7arm_packet, expected_sha256=pre_sha
     )
@@ -3885,6 +4025,7 @@ def evaluate_multilayer_full_ckpt_7arm_stability(
         target_subject=target_subject,
         p_opt=banks.p_opt,
         p_val=banks.p_val,
+        work_device=work_device,
     )
     return evaluate_multilayer_7arm_phase_b_packet(
         pkt,
@@ -4497,6 +4638,259 @@ def audit_cohort_c2_strict_loads_zero_eval_queries(
     }
 
 
+def run_v1_2_cohort_c2_live_cpu_dry_runs(
+    manifest_doc: Mapping[str, Any],
+    *,
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Execute live CPU `v1.2` preflight dry-runs (`batch=4`, synthetic `P_opt`/`P_val`, `0` `D_eval_dev` queries!).
+
+    Verifies:
+      1. Fix #1: `timm/mobilenetv3_small_100.lamb_in1k -> omaralshareef/beans-image-classifier`
+         hook-free `-trunk_mod.weight.grad` SVD compilation & 7-arm stability (`0` `Hardswish(inplace=True)` hook errors).
+      2. Fix #2: `google/mobilenet_v2_1.0_224 -> rajkr/mobilenet-v2-food101` 7-arm multi-layer
+         post-edit stability (`UnmergedQuantizedAdapterConv2d` `.stride`/`.padding` proxies across all 7 arms).
+      3. Fix #5a: `google/bert_uncased_L-2_H-128_A-2` & `google/bert_uncased_L-4_H-128_A-2`
+         `_set_dotted_module` head replacement (`0` dangling `30,522`-element `cls.predictions.bias`).
+    """
+    panels = manifest_doc["cohort_c2_real_hf_1m_to_10m_full_checkpoints"]["panels"]
+    branch_index: dict[str, dict[str, Any]] = {}
+    for panel in panels.values():
+        for entry in panel["branches"]:
+            branch_index[str(entry["child_repo_id"])] = dict(entry)
+
+    gen = torch.Generator(device="cpu").manual_seed(DETERMINISTIC_LANE_C_SEED + 120)
+    syn_vis_opt = torch.randn((4, 3, 224, 224), generator=gen, dtype=torch.float32)
+    syn_vis_val = torch.randn((4, 3, 224, 224), generator=gen, dtype=torch.float32)
+    syn_vis_probe = torch.randn((4, 3, 224, 224), generator=gen, dtype=torch.float32)
+
+    # 1. Fix #1: MobileNetV3-Small (`Hardswish(inplace=True)`) -> omaralshareef/beans-image-classifier
+    mbv3_entry = branch_index["omaralshareef/beans-image-classifier"]
+    mbv3_parent, _ = load_strict_hf_module(
+        str(mbv3_entry["parent_repo_id"]),
+        str(mbv3_entry["parent_revision"]),
+        modality="vision",
+        is_causal_lm=False,
+        is_parent=True,
+        token=token,
+    )
+    mbv3_child, _ = load_strict_hf_module(
+        str(mbv3_entry["child_repo_id"]),
+        str(mbv3_entry["child_revision"]),
+        modality="vision",
+        is_causal_lm=False,
+        is_parent=False,
+        token=token,
+    )
+    tag_fp32_reference_subject(mbv3_parent)
+    tag_fp32_reference_subject(mbv3_child)
+
+    mbv3_tgt_probs = _subject_probs_fp64(mbv3_child, syn_vis_opt)
+    mbv3_ed, mbv3_deltas, mbv3_layers = _compile_real_hf_head_and_trunk_edit_on_opt_val(
+        mbv3_parent,
+        mbv3_tgt_probs,
+        syn_vis_opt,
+        syn_vis_val,
+        work_device="cpu",
+    )
+    if len(mbv3_layers) < 2:
+        raise RuntimeError(
+            f"Expected Trunk + Head edit on timm/mobilenetv3, got {mbv3_layers}"
+        )
+    for dk, dv in mbv3_deltas.items():
+        if dv.device.type != "cpu" or not bool(torch.isfinite(dv).all()):
+            raise RuntimeError(f"Invalid delta tensor {dk} on MobileNetV3 dry-run!")
+    mbv3_pkt_a = fit_multilayer_7arm_phase_a_packet(
+        source_subject={
+            "model_fp32": mbv3_parent,
+            "subject_id": str(mbv3_entry["parent_repo_id"]),
+        },
+        target_subject={
+            "model_fp32": mbv3_child,
+            "subject_id": str(mbv3_entry["child_repo_id"]),
+        },
+        p_opt=syn_vis_opt,
+        p_val=syn_vis_val,
+        work_device="cpu",
+    )
+    mbv3_7arm_rows = evaluate_multilayer_7arm_phase_b_packet(
+        mbv3_pkt_a,
+        target_subject={
+            "model_fp32": mbv3_child,
+            "subject_id": str(mbv3_entry["child_repo_id"]),
+        },
+        d_eval_dev=syn_vis_probe,
+        work_device="cpu",
+    )
+    if len(mbv3_7arm_rows) != 14:
+        raise RuntimeError(f"MobileNetV3 7-arm rows {len(mbv3_7arm_rows)} != 14")
+    mbv3_summary = {
+        "arms_executed_count": len(mbv3_7arm_rows),
+        "batch_size": 4,
+        "child_repo_id": str(mbv3_entry["child_repo_id"]),
+        "d_eval_dev_dataset_queries": 0,
+        "delta_keys_compiled": sorted(mbv3_deltas.keys()),
+        "edited_layers": list(mbv3_layers),
+        "hook_errors_encountered": 0,
+        "parent_repo_id": str(mbv3_entry["parent_repo_id"]),
+    }
+    del mbv3_parent, mbv3_child, mbv3_ed, mbv3_pkt_a
+    gc.collect()
+
+    # 2. Fix #2: MobileNetV2 (`MobileNetV2ConvLayer` `.stride` proxy) -> rajkr/mobilenet-v2-food101
+    mbv2_entry = branch_index["rajkr/mobilenet-v2-food101"]
+    mbv2_parent, _ = load_strict_hf_module(
+        str(mbv2_entry["parent_repo_id"]),
+        str(mbv2_entry["parent_revision"]),
+        modality="vision",
+        is_causal_lm=False,
+        is_parent=True,
+        token=token,
+    )
+    mbv2_child, _ = load_strict_hf_module(
+        str(mbv2_entry["child_repo_id"]),
+        str(mbv2_entry["child_revision"]),
+        modality="vision",
+        is_causal_lm=False,
+        is_parent=False,
+        token=token,
+    )
+    tag_fp32_reference_subject(mbv2_parent)
+    tag_fp32_reference_subject(mbv2_child)
+
+    mbv2_pkt_a = fit_multilayer_7arm_phase_a_packet(
+        source_subject={
+            "model_fp32": mbv2_parent,
+            "subject_id": str(mbv2_entry["parent_repo_id"]),
+        },
+        target_subject={
+            "model_fp32": mbv2_child,
+            "subject_id": str(mbv2_entry["child_repo_id"]),
+        },
+        p_opt=syn_vis_opt,
+        p_val=syn_vis_val,
+        work_device="cpu",
+    )
+    mbv2_7arm_rows = evaluate_multilayer_7arm_phase_b_packet(
+        mbv2_pkt_a,
+        target_subject={
+            "model_fp32": mbv2_child,
+            "subject_id": str(mbv2_entry["child_repo_id"]),
+        },
+        d_eval_dev=syn_vis_probe,
+        work_device="cpu",
+    )
+    if len(mbv2_7arm_rows) != 14:
+        raise RuntimeError(f"MobileNetV2 7-arm rows {len(mbv2_7arm_rows)} != 14")
+    mbv2_unmerged_rows = [
+        r
+        for r in mbv2_7arm_rows
+        if r["arm_id"] == "frozen_Q_W_plus_Delta16_qlora_unmerged_adapter"
+    ]
+    if len(mbv2_unmerged_rows) != 2:
+        raise RuntimeError("Missing unmerged QLoRA adapter rows on MobileNetV2!")
+    mbv2_summary = {
+        "arms_executed_per_scheme": 7,
+        "attribute_errors_encountered": 0,
+        "batch_size": 4,
+        "child_repo_id": str(mbv2_entry["child_repo_id"]),
+        "d_eval_dev_dataset_queries": 0,
+        "edited_layers": list(mbv2_7arm_rows[0]["edited_layers"]),
+        "parent_repo_id": str(mbv2_entry["parent_repo_id"]),
+        "total_rows_across_int8_and_int4": len(mbv2_7arm_rows),
+        "unmerged_qlora_effect_gap_tv_by_scheme": {
+            str(r["quant_scheme"]): float(r["edit_effect_tv_gap_vs_fp32_edit"])
+            for r in mbv2_unmerged_rows
+        },
+    }
+    del mbv2_parent, mbv2_child, mbv2_pkt_a
+    gc.collect()
+
+    # 3. Fix #5a: BERT L-2 & L-4 zero dangling 30,522-element `cls.predictions.bias` check
+    syn_txt_opt = {
+        "attention_mask": torch.ones((4, 16), dtype=torch.long),
+        "input_ids": torch.randint(105, 4000, (4, 16), generator=gen, dtype=torch.long),
+    }
+    syn_txt_val = {
+        "attention_mask": torch.ones((4, 16), dtype=torch.long),
+        "input_ids": torch.randint(105, 4000, (4, 16), generator=gen, dtype=torch.long),
+    }
+    bert_checks: dict[str, Any] = {}
+    for bert_child_id in (
+        "lindeberg/tiny-bert-sst2-distilled",
+        "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+    ):
+        b_ent = branch_index[bert_child_id]
+        b_par, _ = load_strict_hf_module(
+            str(b_ent["parent_repo_id"]),
+            str(b_ent["parent_revision"]),
+            modality="text",
+            is_causal_lm=False,
+            is_parent=True,
+            token=token,
+        )
+        b_chd, _ = load_strict_hf_module(
+            str(b_ent["child_repo_id"]),
+            str(b_ent["child_revision"]),
+            modality="text",
+            is_causal_lm=False,
+            is_parent=False,
+            token=token,
+        )
+        tag_fp32_reference_subject(b_par)
+        tag_fp32_reference_subject(b_chd)
+
+        b_tgt_probs = _subject_probs_fp64(b_chd, syn_txt_opt)
+        k_cls = int(b_tgt_probs.shape[1])
+        b_ed, b_deltas, b_layers = _compile_real_hf_head_and_trunk_edit_on_opt_val(
+            b_par,
+            b_tgt_probs,
+            syn_txt_opt,
+            syn_txt_val,
+            work_device="cpu",
+        )
+        b_applied = _apply_generic_multilayer_deltas(
+            b_par,
+            b_deltas,
+            target_num_classes=k_cls,
+            head_name=b_layers[-1],
+            work_device="cpu",
+        )
+        dangling_30522 = [
+            pname
+            for mod_chk in (b_ed, b_applied)
+            for pname, p in mod_chk.named_parameters(remove_duplicate=False)
+            if "predictions" in pname and int(p.numel()) == 30522
+        ]
+        if dangling_30522:
+            raise RuntimeError(
+                f"Dangling 30,522-element parameter(s) on {bert_child_id}: {dangling_30522}"
+            )
+        pred_mod = b_applied.cls.predictions  # type: ignore[attr-defined]
+        if pred_mod.bias is not pred_mod.decoder.bias or int(pred_mod.bias.numel()) != k_cls:
+            raise RuntimeError(
+                f"cls.predictions.bias not aliased to {k_cls}-way decoder.bias on {bert_child_id}!"
+            )
+        bert_checks[str(b_ent["parent_repo_id"])] = {
+            "aliased_cls_predictions_bias_numel": int(pred_mod.bias.numel()),
+            "bias_aliased_to_decoder_bias": True,
+            "child_repo_id": bert_child_id,
+            "dangling_30522_cls_predictions_bias_count": 0,
+            "edited_layers": list(b_layers),
+            "target_num_classes": k_cls,
+        }
+        del b_par, b_chd, b_ed, b_applied
+        gc.collect()
+
+    return {
+        "d_eval_dev_dataset_queries_executed": 0,
+        "fix1_mobilenetv3_hook_free_inplace_hardswish_dry_run": mbv3_summary,
+        "fix2_mobilenetv2_7arm_unmerged_conv2d_proxy_dry_run": mbv2_summary,
+        "fix5a_bert_zero_dangling_30522_cls_predictions_bias_check": bert_checks,
+        "sealed_test_queries_executed": 0,
+    }
+
+
 def _slice_disjoint_real_hf_four_role_rows(
     dedup_rows: Sequence[dict[str, Any]],
     *,
@@ -4706,6 +5100,7 @@ def run_cohort_c2_panel_full_ckpt_evaluation(
         target_subject=target_for_7arm,
         p_opt=target_for_7arm.get("p_opt", shared_role_banks["p_opt"]),
         p_val=target_for_7arm.get("p_val", shared_role_banks["p_val"]),
+        work_device=dev,
     )
     stability_7arm = evaluate_multilayer_7arm_phase_b_packet(
         pkt_7arm,
@@ -4744,6 +5139,7 @@ def run_cohort_c2_panel_full_ckpt_evaluation(
             p_enc_query=shared_role_banks["p_enc_query"],
             p_opt=shared_role_banks["p_opt"],
             p_val=shared_role_banks["p_val"],
+            work_device=dev,
         )
         efficiency_grid = evaluate_crossed_3x4_phase_b_packet(
             pa_pkt,
@@ -4753,6 +5149,7 @@ def run_cohort_c2_panel_full_ckpt_evaluation(
             p_val=shared_role_banks["p_val"],
             d_eval_dev=shared_role_banks["d_eval_dev"],
             precompiled_dev_deltas_packet=comp_pkt,
+            work_device=dev,
         )
 
     return {
@@ -5062,11 +5459,16 @@ def render_and_verify_lane_c_full_quant_report(
         )
         c2_sections.append("\n".join(sec_lines))
 
+    manifest_sha = str(
+        results_doc.get(
+            "manifest_v1_2_sha256", results_doc.get("manifest_v1_1_sha256", "")
+        )
+    )
     md_lines = [
-        "# Lane C (`v1.1`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
+        "# Lane C (`v1.2`) Empirical Report: True Full-Checkpoint `INT8` / `INT4` Quantized-Subject Training -> Unseen Author-Disjoint `FP32` Transfer",
         "",
         f"- **Modal App ID:** `{results_doc.get('modal_app_id', 'LOCAL_TEST')}`",
-        f"- **Manifest (`v1.1`) SHA-256:** `{results_doc.get('manifest_v1_1_sha256', '')}`",
+        f"- **Manifest (`v1.2`) SHA-256:** `{manifest_sha}`",
         f"- **Cohort C1 Fitted Packet SHA-256:** `{c1['crossed_3x4_and_0p5x_grid']['fitted_packet_sha256']}`",
         f"- **Sealed Test Looks Executed:** `{results_doc.get('sealed_test_looks_executed', 0)}`",
         "",
@@ -5098,11 +5500,15 @@ def aggregate_and_render_lane_c_full_quant_report(
     vision_out: Mapping[str, Any],
     text_and_c1_out: Mapping[str, Any],
     *,
-    manifest_v1_1_sha256: str,
-    cpu_receipt_v1_1_sha256: str,
     modal_app_id: str,
+    manifest_v1_2_sha256: str | None = None,
+    cpu_receipt_v1_2_sha256: str | None = None,
+    manifest_v1_1_sha256: str | None = None,
+    cpu_receipt_v1_1_sha256: str | None = None,
 ) -> tuple[dict[str, Any], str, str]:
     """Combine `vision` + `text_and_c1` L4 worker outputs and render verified JSON + Markdown."""
+    eff_manifest_sha = manifest_v1_2_sha256 or manifest_v1_1_sha256 or ""
+    eff_receipt_sha = cpu_receipt_v1_2_sha256 or cpu_receipt_v1_1_sha256 or ""
     merged_panels = {
         **dict(vision_out.get("cohort_c2_panels", {})),
         **dict(text_and_c1_out.get("cohort_c2_panels", {})),
@@ -5110,12 +5516,14 @@ def aggregate_and_render_lane_c_full_quant_report(
     results_doc: dict[str, Any] = {
         "cohort_c1": text_and_c1_out["cohort_c1"],
         "cohort_c2_panels": merged_panels,
-        "cpu_falsifier_receipt_v1_1_sha256": cpu_receipt_v1_1_sha256,
-        "manifest_v1_1_sha256": manifest_v1_1_sha256,
+        "cpu_falsifier_receipt_v1_2_sha256": eff_receipt_sha,
+        "manifest_v1_2_sha256": eff_manifest_sha,
         "modal_app_id": modal_app_id,
+        "preserved_cpu_receipt_v1_1_sha256": PRESERVED_CPU_RECEIPT_V1_1_SHA256,
         "preserved_cpu_receipt_v1_sha256": PRESERVED_CPU_RECEIPT_V1_SHA256,
+        "preserved_manifest_v1_1_sha256": PRESERVED_MANIFEST_V1_1_SHA256,
         "preserved_manifest_v1_sha256": PRESERVED_MANIFEST_V1_SHA256,
-        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_1",
+        "schema_version": "muat_lane_c_full_ckpt_quant_transfer_results_v1_2",
         "sealed_test_looks_executed": 0,
         "sub_1m_repos_executed": 0,
         "worker_elapsed_secs": [
