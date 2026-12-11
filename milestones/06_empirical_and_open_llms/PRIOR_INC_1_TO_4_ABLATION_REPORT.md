@@ -105,7 +105,7 @@
 
 ### 2B. `k`-Anchor Orthogonal Procrustes Alignment Across Same-Architecture Known `(u, v)` + `sib_id` Matched `train_cal <-> dev_val` Pairs
 
-- **Pair Provenance Scope:** Evaluates **same-architecture, known `(u, v)` + `sib_id` matched `block_axes_cal` pairs across `train_cal <-> dev_val` (with overlapping lineage seeds where scheduled)** (`s1_gru_35k`: `54` pairs (`0` overlapping lineage seeds, `54` distinct lineage seeds); `s1_tf_34k`: `54` pairs (`0` overlapping lineage seeds, `54` distinct lineage seeds)).
+- **Pair Provenance Scope:** We paired calibration and development `block_axes_cal` checkpoints of the same architecture on known `(u, v)` and `sib_id`. A checkpoint can contribute to several pairs (`s1_gru_35k`: `54` pairs (`0` pairs with the same lineage seed and `54` pairs with different lineage seeds); `s1_tf_34k`: `54` pairs (`0` pairs with the same lineage seed and `54` pairs with different lineage seeds)).
 
 | Arch | Width d | Anchors k | Pairs | Anchor Rel Err | Unaligned Cosine | Aligned Cosine | Unaligned Head Dist | Aligned Head Dist |
 |---|---|---|---|---|---|---|---|---|

@@ -5625,13 +5625,25 @@ def render_and_verify_prior_inc_1_to_4_report(
         "",
     ]
     prov_2b = p2_live.get("procrustes_pair_provenance_by_arch", {})
-    prov_bits = [
-        f"`{a_k}`: `{v['n_total_matched_pairs']}` pairs (`{v['n_overlapping_lineage_seed_pairs']}` overlapping lineage seeds, `{v['n_distinct_lineage_seed_pairs']}` distinct lineage seeds)"
-        for a_k, v in sorted(prov_bits_src.items())
-    ] if (prov_bits_src := prov_2b) else []
+    prov_bits = (
+        [
+            (
+                f"`{a_k}`: `{v['n_total_matched_pairs']}` pairs "
+                f"(`{v['n_overlapping_lineage_seed_pairs']}` pairs with the same lineage seed "
+                f"and `{v['n_distinct_lineage_seed_pairs']}` pairs with different lineage seeds)"
+            )
+            for a_k, v in sorted(prov_bits_src.items())
+        ]
+        if (prov_bits_src := prov_2b)
+        else []
+    )
     prov_suffix = f" ({'; '.join(prov_bits)})" if prov_bits else ""
     p2_notes_b = [
-        f"- **Pair Provenance Scope:** Evaluates **same-architecture, known `(u, v)` + `sib_id` matched `block_axes_cal` pairs across `train_cal <-> dev_val` (with overlapping lineage seeds where scheduled)**{prov_suffix}.",
+        (
+            "- **Pair Provenance Scope:** We paired calibration and development "
+            "`block_axes_cal` checkpoints of the same architecture on known `(u, v)` "
+            f"and `sib_id`. A checkpoint can contribute to several pairs{prov_suffix}."
+        ),
         "",
     ]
 
