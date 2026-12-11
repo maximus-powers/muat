@@ -1,16 +1,23 @@
 """Unit tests & <1s deterministic falsifiers for Lane-B Multi-Scale `B=1..10` Complexity Sweep."""
 from __future__ import annotations
 
+import copy
 from pathlib import Path
 
 import numpy as np
 import pytest
 import torch
 
+from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
 from model_zoo.muat_lib.multiscale_b10_sweep import (
     B10_HADAMARD12_SIGN_STRINGS,
     B_COMPLEXITY_GRID,
+    DSUB8_ZERO_NULLSPACE_CONTROL_LABEL,
+    DZ32_CLAMP_STATUS,
     FIXED_ROOT_DSUB_GRID,
+    MAX_B1_BASIS_RANK,
+    PRESERVED_CPU_RECEIPT_V1_SHA256,
+    PRESERVED_MANIFEST_V1_SHA256,
     PRINCIPLE7_DZ_GRID,
     PRINCIPLE7_KNN_K_GRID,
     SCALE1_ANCHOR_EXPECTED_UNIQUE_PARAMS,
@@ -20,13 +27,17 @@ from model_zoo.muat_lib.multiscale_b10_sweep import (
     SCALE3_MAX_INCLUSIVE_PARAMS,
     SCALE3_MIN_EXCLUSIVE_PARAMS,
     Scale1ControlledTransformer101,
+    aggregate_multiscale_b10_worker_payloads,
+    audit_non_eval_d_construct64_alignment,
     audit_scale1_architecture_and_exclusions,
     build_scale1_patch_conflict_sequences,
     compute_self_alias_removed_behavioral_knn_purity,
     fit_multiscale_b10_phase_a,
     generate_scale1_synthetic_101class_dataset,
     load_lane_b_subject_specs_from_sidecar,
+    render_and_verify_multiscale_b10_report_v1_1,
     score_multiscale_b10_phase_b,
+    train_scale1_controlled_anchor_w0,
     verify_pre_forward_p2_bank_isolation,
 )
 from model_zoo.muat_lib.real_hf_pilot import (
@@ -57,7 +68,10 @@ def test_scale1_architecture_unique_params_le_34k_and_exclusions() -> None:
     assert audit["anchor_unique_params_by_data_ptr"] == SCALE1_ANCHOR_EXPECTED_UNIQUE_PARAMS
     assert audit["anchor_unique_params_by_data_ptr"] <= SCALE1_HARD_PARAM_CEILING
     assert audit["anchor_tied_groups"] == []
+    assert audit["anchor_floating_point_buffers_count"] == 0
+    assert audit["anchor_total_buffers_count"] == 0
     assert audit["d_act_exceeds_max_dsub_32"] is True
+    assert FIXED_ROOT_DSUB_GRID == (8, 12, 16, 24, 32)
 
     totals = audit["anchor_component_totals"]
     assert totals["token_and_positional_embedding_params"] == 1920
@@ -146,9 +160,13 @@ def test_four_role_disjoint_bank_isolation_and_fail_closed_guards() -> None:
         p2_banks,
         num_classes=101,
         expected_bank_digests=p2_banks["contract_summary"]["bank_digests"],
+        anchor_val_rows=ds["anchor_val_rows"],
+        base_train_rows=ds["base_train_rows"],
     )
     assert iso["all_6_banks_pairwise_disjoint"] is True
     assert iso["p_probe_labels_physically_stripped"] is True
+    assert iso["d_anchor_val_202_disjoint_from_all_6_p2_banks"] is True
+    assert len(ds["anchor_val_rows"]) == 202
 
     conf_x, conf_meta = build_scale1_patch_conflict_sequences(
         p2_banks["rows_patch_parents"]
@@ -368,3 +386,410 @@ def test_lane_b_sidecar_scale2_scale3_registry_and_escrow_firewall() -> None:
     ):
         with pytest.raises(RuntimeError, match="Escrow/Option-A3 violation"):
             assert_repo_allowed_in_stage2(forbidden_repo)
+
+
+def test_scale1_two_run_bit_identical_deterministic_anchor_and_thread_restore() -> None:
+    ds = generate_scale1_synthetic_101class_dataset(
+        base_train_per_class=4,
+        anchor_val_per_class=2,
+        p2_pool_per_class=36,
+    )
+    orig_threads = torch.get_num_threads()
+    try:
+        torch.set_num_threads(2)
+        m1, aud1 = train_scale1_controlled_anchor_w0(
+            ds["base_train_rows"],
+            val_check_rows=ds["anchor_val_rows"],
+            epochs=2,
+            batch_size=128,
+            min_required_acc=0.0,
+        )
+        assert torch.get_num_threads() == 2
+
+        torch.set_num_threads(3)
+        m2, aud2 = train_scale1_controlled_anchor_w0(
+            ds["base_train_rows"],
+            val_check_rows=ds["anchor_val_rows"],
+            epochs=2,
+            batch_size=128,
+            min_required_acc=0.0,
+        )
+        assert torch.get_num_threads() == 3
+    finally:
+        torch.set_num_threads(orig_threads)
+
+    assert aud1["w0_state_sha256"] == aud2["w0_state_sha256"]
+    assert aud1["heldout_101class_acc"] == aud2["heldout_101class_acc"]
+    for (n1, p1), (n2, p2) in zip(
+        m1.named_parameters(), m2.named_parameters(), strict=True
+    ):
+        assert n1 == n2
+        assert torch.equal(p1, p2)
+
+
+def test_phase_a_full_tamper_coverage_all_4_uncovered_fields_raise_value_error() -> None:
+    rng = np.random.default_rng(20261277)
+    d_act = 40
+    num_classes = 101
+    centroids_np = rng.standard_normal(size=(num_classes, d_act))
+    centroids_np /= np.linalg.norm(centroids_np, axis=1, keepdims=True)
+    centroids = torch.tensor(centroids_np, dtype=torch.float32)
+    w_true = centroids * 14.0
+    b_true = torch.linspace(-0.25, 0.25, steps=num_classes, dtype=torch.float32)
+
+    def _mk(lbls: list[int]) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        yt = torch.tensor(lbls, dtype=torch.long)
+        noise = torch.tensor(
+            rng.normal(0.0, 0.025, size=(len(lbls), d_act)), dtype=torch.float32
+        )
+        ht = centroids[yt] + noise
+        zt = ht @ w_true.transpose(0, 1) + b_true
+        return ht, zt, yt
+
+    y_con = [c for _ in range(4) for c in range(60)] + [
+        60 + (i % 41) for i in range(120)
+    ]
+    y_qul = [6 * g + (i % 6) for g in range(10) for i in range(15)] + [
+        60 + (i % 41) for i in range(42)
+    ]
+    y_evl = [6 * g + (i % 6) for g in range(10) for i in range(30)] + [
+        60 + (i % 41) for i in range(84)
+    ]
+    h_con, z0_con, yt_con = _mk(y_con)
+    h_qul, z0_qul, yt_qul = _mk(y_qul)
+    h_evl, z0_evl, yt_evl = _mk(y_evl)
+    h_prb, z0_prb, _ = _mk([i % num_classes for i in range(320)])
+    h_prot, _, _ = _mk([60 + (i % 41) for i in range(64)])
+    h_conf = 0.5 * (centroids[:48] + centroids[12:60])
+    z0_conf = h_conf @ w_true.transpose(0, 1) + b_true
+
+    phase_a = fit_multiscale_b10_phase_a(
+        subject_id="tamper_and_dsub_test",
+        scale_rung="Scale_1_LE_34K_Controlled_Anchor",
+        d_act=d_act,
+        num_classes=num_classes,
+        h_con=h_con,
+        z0_con=z0_con,
+        y_true_con=yt_con,
+        h_prot_fit=h_prot,
+        h_prb=h_prb,
+        z0_prb=z0_prb,
+        h_qul=h_qul,
+        z0_qul=z0_qul,
+        y_true_qul=yt_qul,
+        w0_head_weight=w_true,
+        w0_head_bias=b_true,
+    )
+    scored = score_multiscale_b10_phase_b(
+        phase_a,
+        h_evl=h_evl,
+        z0_evl=z0_evl,
+        y_true_evl=yt_evl,
+        h_conf=h_conf,
+        z0_conf=z0_conf,
+    )
+
+    # Blocking #4 assertions: d_sub = 8 == r_prot = 8 boundary control + 4 positive-capacity rungs (12, 16, 24, 32)
+    for b_row in scored["by_B_rows"]:
+        assert b_row["fixed_root_dsub_8_role"] == DSUB8_ZERO_NULLSPACE_CONTROL_LABEL
+        assert b_row["fixed_root_dsub_effective_nullspace_dims"] == {
+            "dsub_8": 0,
+            "dsub_12": 4,
+            "dsub_16": 8,
+            "dsub_24": 16,
+            "dsub_32": 24,
+        }
+        assert b_row["fixed_root_dsub_fro_norms_mean"]["dsub_8"] == 0.0
+        assert b_row["fixed_root_dsub_edit_shift_tv_vs_root_mean"]["dsub_8"] == 0.0
+        for pos_dsub in (12, 16, 24, 32):
+            assert b_row["fixed_root_dsub_fro_norms_mean"][f"dsub_{pos_dsub}"] > 0.0
+            assert (
+                b_row["fixed_root_dsub_edit_shift_tv_vs_root_mean"][
+                    f"dsub_{pos_dsub}"
+                ]
+                > 0.0
+            )
+        exp_combos = 20 if b_row["B"] == 1 else 6
+        assert b_row["fixed_root_dsub_n_combos_evaluated"] == exp_combos
+        assert b_row["max_b1_basis_rank"] == MAX_B1_BASIS_RANK
+        assert b_row["dz_32_basis_rank_status"] == DZ32_CLAMP_STATUS
+        assert b_row["d_qual_pass_count"] == exp_combos
+
+    assert scored["patch_conflict_50_50"]["total_dense_combos_evaluated"] == 30
+    for b_v in (2, 4, 6, 8, 10):
+        assert (
+            scored["patch_conflict_50_50"]["by_B"][f"B_{b_v:02d}"]["n_combos_evaluated"]
+            == 6
+        )
+
+    # Non-Blocking #3: Both unsigned principal angles acos(|cos|) AND signed cosine means reported
+    ang = scored["principle7_parent_centered_principal_angles_deg"]
+    assert 0.0 <= ang["distinct_group_unsigned_principal_angle_mean_deg"] <= 90.0
+    assert -1.0 <= ang["same_group_opposite_sign_signed_cosine_mean"] <= 1.0
+    assert 0.0 <= ang["same_group_opposite_sign_signed_angle_mean_deg"] <= 180.0
+
+    # Blocking #3: Mutating EACH of the 4 previously uncovered Phase-A fields in-place MUST raise ValueError!
+    # Field 1: `theta_b1`
+    pa_1 = copy.deepcopy(phase_a)
+    pa_1["theta_b1"][0, 0] += 1e-4
+    with pytest.raises(ValueError, match="Phase-A fitted packet mutated"):
+        score_multiscale_b10_phase_b(
+            pa_1, h_evl=h_evl, z0_evl=z0_evl, y_true_evl=yt_evl
+        )
+
+    # Field 2: `u_sub_by_dsub`
+    pa_2 = copy.deepcopy(phase_a)
+    pa_2["u_sub_by_dsub"][12][0, 0] += 1e-4
+    with pytest.raises(ValueError, match="Phase-A fitted packet mutated"):
+        score_multiscale_b10_phase_b(
+            pa_2, h_evl=h_evl, z0_evl=z0_evl, y_true_evl=yt_evl
+        )
+
+    # Field 3: `(h_prb64, z0_prb64, p0_prb)` (test every single tensor!)
+    for prb_key in ("h_prb64", "z0_prb64", "p0_prb"):
+        pa_3 = copy.deepcopy(phase_a)
+        pa_3[prb_key][0, 0] += 1e-4
+        with pytest.raises(ValueError, match="Phase-A fitted packet mutated"):
+            score_multiscale_b10_phase_b(
+                pa_3, h_evl=h_evl, z0_evl=z0_evl, y_true_evl=yt_evl
+            )
+
+    # Field 4: Checkpoint `(passed_d_qual, unassessable, d_qual_status)` (test all 3 sub-fields!)
+    pa_4a = copy.deepcopy(phase_a)
+    pa_4a["constructed_ckpts"][0]["d_qual"]["passed_d_qual"] = not pa_4a[
+        "constructed_ckpts"
+    ][0]["d_qual"]["passed_d_qual"]
+    with pytest.raises(ValueError, match="Phase-A fitted packet mutated"):
+        score_multiscale_b10_phase_b(
+            pa_4a, h_evl=h_evl, z0_evl=z0_evl, y_true_evl=yt_evl
+        )
+
+    pa_4b = copy.deepcopy(phase_a)
+    pa_4b["constructed_ckpts"][0]["d_qual"]["unassessable"] = not pa_4b[
+        "constructed_ckpts"
+    ][0]["d_qual"]["unassessable"]
+    with pytest.raises(ValueError, match="Phase-A fitted packet mutated"):
+        score_multiscale_b10_phase_b(
+            pa_4b, h_evl=h_evl, z0_evl=z0_evl, y_true_evl=yt_evl
+        )
+
+    pa_4c = copy.deepcopy(phase_a)
+    pa_4c["constructed_ckpts"][0]["d_qual"]["d_qual_status"] = "TAMPERED_DQUAL_STATUS"
+    with pytest.raises(ValueError, match="Phase-A fitted packet mutated"):
+        score_multiscale_b10_phase_b(
+            pa_4c, h_evl=h_evl, z0_evl=z0_evl, y_true_evl=yt_evl
+        )
+
+
+def test_fp64_knn_1e8_tie_and_programmatic_report_gen_verification(
+    tmp_path: Path,
+) -> None:
+    # Non-Blocking #1: Explicit FP64 casting + 1e-8 alias boundary & deterministic tie test
+    dz_f32 = torch.tensor(
+        [
+            [1.0, 0.0, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],  # 0.5e-8 alias in FP64 -> removed!
+            [0.8, 0.6, 0.0, 0.0],  # tied cosine 0.8, index 2 (active_groups=[0])
+            [0.8, -0.6, 0.0, 0.0],  # tied cosine 0.8, index 3 (active_groups=[1])
+        ],
+        dtype=torch.float32,
+    )
+    theta_64 = torch.tensor(
+        [
+            [1.0, 2.0, 3.0],
+            [1.0 + 0.5e-8, 2.0, 3.0],  # <= 1e-8 -> removed as exact alias
+            [1.0 + 2.5e-8, 2.0, 3.0],  # > 1e-8 -> retained in FP64!
+            [1.0, 2.0 + 2.5e-8, 3.0],  # > 1e-8 -> retained in FP64!
+        ],
+        dtype=torch.float64,
+    )
+    sigs_64 = theta_64.clone()
+    meta = [
+        {"B": 1, "active_groups": [0], "signs": [1]},
+        {"B": 1, "active_groups": [0], "signs": [1]},
+        {"B": 1, "active_groups": [0], "signs": [1]},
+        {"B": 1, "active_groups": [1], "signs": [-1]},
+    ]
+    res_knn = compute_self_alias_removed_behavioral_knn_purity(
+        dz_f32, theta_64, sigs_64, meta, k_values=(1,), alias_linf_tol=1e-8
+    )
+    assert res_knn["computation_dtype"] == "torch.float64"
+    assert res_knn["exact_alias_ordered_pairs_removed"] == 2
+    # Query 0 skips alias 1, sees tied cosine 0.8 on index 2 vs index 3, picks ascending index 2 -> Jaccard 1.0!
+    assert res_knn["overall_by_k"]["k_1"]["group_subset_jaccard_purity"] > 0.5
+
+    # Verify preserved v1 frozen artifacts on disk match pinned SHA-256 digests byte-for-byte
+    import hashlib
+
+    m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
+    assert (
+        hashlib.sha256(
+            (m6_dir / "multiscale_b10_complexity_manifest_v1.json").read_bytes()
+        ).hexdigest()
+        == PRESERVED_MANIFEST_V1_SHA256
+    )
+    assert (
+        hashlib.sha256(
+            (m6_dir / "multiscale_b10_cpu_falsifier_receipt_v1.json").read_bytes()
+        ).hexdigest()
+        == PRESERVED_CPU_RECEIPT_V1_SHA256
+    )
+
+    # Verify programmatic L4 worker aggregator & harness.report_gen round-trip cell verification across all 9 specs
+    specs, _ = load_lane_b_subject_specs_from_sidecar(SIDECAR_PATH)
+    fake_b10_row = {
+        "B": 10,
+        "d_qual_pass_count": 6,
+        "dz_curve_scaled_P32xB_tv": {
+            f"dz_{dz}": round(0.18 / dz, 6) for dz in PRINCIPLE7_DZ_GRID
+        },
+        "fixed_root_dsub_8_tv": 0.1425,
+        "fixed_root_dsub_12_tv": 0.0912,
+        "fixed_root_dsub_16_tv": 0.0711,
+        "fixed_root_dsub_24_tv": 0.0455,
+        "fixed_root_dsub_32_tv": 0.0312,
+    }
+    vis_records = []
+    txt_s1_records = []
+    for sp in specs:
+        rec = {
+            "by_B_map": {"B_10": {**fake_b10_row, "subject_id": sp.subject_id}},
+            "by_B_rows": [{**fake_b10_row, "subject_id": sp.subject_id}],
+            "d_act": sp.expected_d_act,
+            "d_qual_passed_total_of_50": 48,
+            "dataset_key": sp.dataset_key,
+            "patch_conflict_50_50": {"muat_advantage_over_additive_tv": 0.0412},
+            "principle7_behavioral_knn_purity": {
+                "overall_by_k": {"k_1": {"group_subset_jaccard_purity": 0.725}}
+            },
+            "principle7_parent_centered_principal_angles_deg": {
+                "distinct_group_unsigned_principal_angle_mean_deg": 84.25,
+                "same_group_opposite_sign_signed_cosine_mean": -0.3125,
+            },
+            "scale_rung": sp.scale_rung,
+            "subject_id": sp.subject_id,
+            "unique_params_by_data_ptr": sp.expected_unique_params,
+        }
+        if sp.modality == "vision":
+            vis_records.append(rec)
+        else:
+            txt_s1_records.append(rec)
+
+    agg = aggregate_multiscale_b10_worker_payloads(
+        [
+            {
+                "elapsed_sec": 120.5,
+                "sealed_test_looks": 0,
+                "subject_records": vis_records,
+                "worker_shard": "vision",
+            },
+            {
+                "elapsed_sec": 95.2,
+                "sealed_test_looks": 0,
+                "subject_records": txt_s1_records,
+                "worker_shard": "text_and_scale1",
+            },
+        ],
+        subject_specs=specs,
+        manifest_v1_1_sha256="a" * 64,
+        prereg_markdown_sha256="b" * 64,
+        modal_app_id="ap-unit-test",
+        local_shadow_billing_entry={"reserved_upper_bound_usd": 0.594167},
+    )
+    md_txt = render_and_verify_multiscale_b10_report_v1_1(agg, "c" * 64)
+    tmp_md = tmp_path / "MULTISCALE_B10_COMPLEXITY_REPORT.md"
+    tmp_md.write_text(md_txt, encoding="utf-8")
+    hyg = verify_markdown_repo_hygiene([tmp_md])
+    assert hyg["markdown_files_checked"] == 1
+
+
+def test_non_eval_d_construct64_alignment_gate_modes() -> None:
+    y60 = torch.arange(64, dtype=torch.long) % 60
+    # 1. 60-way MASSIVE passes when >= 0.50, fails closed when < 0.50
+    z60_good = torch.zeros((64, 60), dtype=torch.float32)
+    for i in range(48):
+        z60_good[i, y60[i]] = 5.0
+    for i in range(48, 64):
+        z60_good[i, (int(y60[i]) + 1) % 60] = 5.0
+    ok_mas = audit_non_eval_d_construct64_alignment(
+        z60_good,
+        y60,
+        num_classes=60,
+        head_sem_status="UNRESOLVED_HEAD_SEMANTICS_GENERIC_OR_EMPTY_ID2LABEL",
+        root_repo_id="unit/massive_60way_good",
+    )
+    assert (
+        ok_mas["d_construct64_alignment_gate_mode"]
+        == "STRICT_60WAY_MASSIVE_BIJECTION_GE_0P50"
+    )
+    assert ok_mas["d_construct64_top1_alignment_acc"] == 0.75
+    assert (
+        ok_mas["class_support_observation"]
+        == "OBSERVED_BROAD_OR_FULL_CLASS_SUPPORT"
+    )
+
+    z60_low = torch.zeros((64, 60), dtype=torch.float32)
+    z60_low[0, y60[0]] = 5.0
+    z60_low[1, y60[1]] = 5.0
+    for i in range(2, 64):
+        z60_low[i, (int(y60[i]) + 3) % 60] = 5.0
+    with pytest.raises(RuntimeError, match="60-way MASSIVE D_construct"):
+        audit_non_eval_d_construct64_alignment(
+            z60_low,
+            y60,
+            num_classes=60,
+            head_sem_status="UNRESOLVED_HEAD_SEMANTICS_GENERIC_OR_EMPTY_ID2LABEL",
+            root_repo_id="unit/massive_60way_low",
+        )
+
+    # 2. 101-way Food-101 fails closed on constant single-class or non-finite output,
+    #    and classifies limited-support above-chance vs sub-chance 64-slice roots transparently.
+    y101 = torch.arange(64, dtype=torch.long)
+    z101_lim = torch.zeros((64, 101), dtype=torch.float32)
+    z101_lim[0, y101[0]] = 5.0
+    z101_lim[1, y101[1]] = 5.0
+    for i in range(2, 64):
+        z101_lim[i, (int(y101[i]) + 3) % 6] = 5.0
+    ok_lim = audit_non_eval_d_construct64_alignment(
+        z101_lim,
+        y101,
+        num_classes=101,
+        head_sem_status="DOCUMENTED_CLASS_NAME_ID2LABEL_BIJECTION",
+        root_repo_id="unit/food101_limited_support",
+    )
+    assert (
+        ok_lim["d_construct64_alignment_gate_mode"]
+        == "FINITE_NON_CONSTANT_101WAY_ALIGNMENT_AUDIT"
+    )
+    assert ok_lim["d_construct64_above_chance_verified"] is True
+    assert (
+        ok_lim["class_support_observation"]
+        == "OBSERVED_LIMITED_CLASS_SUPPORT_ABOVE_CHANCE"
+    )
+
+    z_const = torch.zeros((64, 101), dtype=torch.float32)
+    z_const[:, 7] = 3.0
+    with pytest.raises(RuntimeError, match="Constant/collapsed"):
+        audit_non_eval_d_construct64_alignment(
+            z_const,
+            y101,
+            num_classes=101,
+            head_sem_status="DOCUMENTED_CLASS_NAME_ID2LABEL_BIJECTION",
+            root_repo_id="unit/food101_constant",
+        )
+
+    z_zero_acc = torch.zeros((64, 101), dtype=torch.float32)
+    for i in range(64):
+        z_zero_acc[i, (int(y101[i]) + 5) % 6] = 4.0
+    flagged_sub = audit_non_eval_d_construct64_alignment(
+        z_zero_acc,
+        y101,
+        num_classes=101,
+        head_sem_status="DOCUMENTED_CLASS_NAME_ID2LABEL_BIJECTION",
+        root_repo_id="unit/food101_subchance_flagged",
+    )
+    assert flagged_sub["d_construct64_above_chance_verified"] is False
+    assert (
+        flagged_sub["class_support_observation"]
+        == "OBSERVED_NON_CONSTANT_SUB_CHANCE_ON_64SLICE_FLAGGED"
+    )
