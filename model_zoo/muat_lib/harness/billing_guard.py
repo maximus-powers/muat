@@ -53,11 +53,16 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-ITe4TfScU43sfXaR1FeM0k": "lean_waves",
     "ap-d1WjwgPhgIlV1uL4RCkUcc": "lean_waves",
     "ap-1GwKCk0nRwpjUvQqkcANih": "lean_waves",
+    "ap-Euw4weKiKVbRbd85DCXxQI": "lean_waves",
     # Prior-Inc-1..4 ablation lane independent review apps (booked once per ID)
     "ap-vrZBfgnBuuKu0ev1ztANnA": "ablation_lane",
     "ap-xiqhB56nyesDgJA07pPZ2W": "ablation_lane",
     "ap-dL5vTNknKo7OYfxyY33a6n": "ablation_lane",
     "ap-zABGyHDrZvTyaqRbj0iERV": "ablation_lane",
+    # Real-HF pilot independent review apps (booked once per ID)
+    "ap-dIi9tvYrc2KxAT8YSH8tJf": "real_hf_pilot",
+    "ap-Dgh2EDmId4fFALZd0NVfB2": "real_hf_pilot",
+    "ap-uORKIxlnY9wMaDDNfv41Px": "real_hf_pilot",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",

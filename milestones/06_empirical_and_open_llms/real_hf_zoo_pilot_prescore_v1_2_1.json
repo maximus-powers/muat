@@ -1,0 +1,1162 @@
+{
+  "bound_manifest_v1_2_sha256": "c7bb824e2e4e4e14e6c15505c51cac7230c9000c657f6c0e7cdf07ed174427a2",
+  "bound_released_commit_sha": "2b55b22f9dd815355c16e51b8f3a26ba443841d3",
+  "p2_b10_hadamard12_audit": {
+    "max_abs_normalized_pairwise_dot": 0.2,
+    "pairwise_normalized_dots_15_pairs": [
+      0.0,
+      -0.2,
+      -0.2,
+      -0.2,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.2,
+      -0.2,
+      -0.2,
+      0.0,
+      -0.2,
+      0.0,
+      0.0
+    ],
+    "sign_strings": [
+      "--+---+++-",
+      "+--+---+++",
+      "-+--+---++",
+      "+-+--+---+",
+      "++-+--+---",
+      "+++-+--+--"
+    ]
+  },
+  "p2_convex_target_rule": {
+    "alpha": 0.75,
+    "formula_off_slice": "p*(x) = p_0(x) (counted and scored separately from changed-case on-slice examples)",
+    "formula_on_slice": "p*(x) = 0.25 * p_0(x) + 0.75 * e_{perm(y_0(x))}",
+    "guaranteed_min_target_prob_gain_on_slice": 0.375,
+    "guaranteed_new_argmax_on_slice": true
+  },
+  "p2_frozen_50_combinations": [
+    {
+      "B": 1,
+      "active_groups": [
+        0
+      ],
+      "combo_id": "B01_g0_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261201,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        0
+      ],
+      "combo_id": "B01_g0_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261202,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        1
+      ],
+      "combo_id": "B01_g1_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261203,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        1
+      ],
+      "combo_id": "B01_g1_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261204,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        2
+      ],
+      "combo_id": "B01_g2_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261205,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        2
+      ],
+      "combo_id": "B01_g2_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261206,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        3
+      ],
+      "combo_id": "B01_g3_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261207,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        3
+      ],
+      "combo_id": "B01_g3_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261208,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        4
+      ],
+      "combo_id": "B01_g4_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261209,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        4
+      ],
+      "combo_id": "B01_g4_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261210,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        5
+      ],
+      "combo_id": "B01_g5_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261211,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        5
+      ],
+      "combo_id": "B01_g5_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261212,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        6
+      ],
+      "combo_id": "B01_g6_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261213,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        6
+      ],
+      "combo_id": "B01_g6_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261214,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        7
+      ],
+      "combo_id": "B01_g7_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261215,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        7
+      ],
+      "combo_id": "B01_g7_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261216,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        8
+      ],
+      "combo_id": "B01_g8_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261217,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        8
+      ],
+      "combo_id": "B01_g8_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261218,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        9
+      ],
+      "combo_id": "B01_g9_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261219,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        9
+      ],
+      "combo_id": "B01_g9_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261220,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        0,
+        5
+      ],
+      "combo_id": "B02_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261221,
+      "signs": [
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        1,
+        6
+      ],
+      "combo_id": "B02_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261222,
+      "signs": [
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        2,
+        7
+      ],
+      "combo_id": "B02_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261223,
+      "signs": [
+        1,
+        1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        3,
+        8
+      ],
+      "combo_id": "B02_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261224,
+      "signs": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        4,
+        9
+      ],
+      "combo_id": "B02_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261225,
+      "signs": [
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        0,
+        9
+      ],
+      "combo_id": "B02_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261226,
+      "signs": [
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "combo_id": "B04_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261227,
+      "signs": [
+        1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        2,
+        3,
+        7,
+        8
+      ],
+      "combo_id": "B04_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261228,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        0,
+        4,
+        6,
+        9
+      ],
+      "combo_id": "B04_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261229,
+      "signs": [
+        1,
+        1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        1,
+        3,
+        5,
+        8
+      ],
+      "combo_id": "B04_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261230,
+      "signs": [
+        -1,
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        0,
+        2,
+        4,
+        7
+      ],
+      "combo_id": "B04_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261231,
+      "signs": [
+        1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        1,
+        4,
+        8,
+        9
+      ],
+      "combo_id": "B04_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261232,
+      "signs": [
+        -1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "combo_id": "B06_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261233,
+      "signs": [
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        2,
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B06_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261234,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        9
+      ],
+      "combo_id": "B06_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261235,
+      "signs": [
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        3,
+        4,
+        6,
+        7,
+        9
+      ],
+      "combo_id": "B06_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261236,
+      "signs": [
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ],
+      "combo_id": "B06_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261237,
+      "signs": [
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        8
+      ],
+      "combo_id": "B06_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261238,
+      "signs": [
+        -1,
+        1,
+        1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "combo_id": "B08_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261239,
+      "signs": [
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261240,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "combo_id": "B08_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261241,
+      "signs": [
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261242,
+      "signs": [
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261243,
+      "signs": [
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261244,
+      "signs": [
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c00",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261281,
+      "sign_string": "--+---+++-",
+      "signs": [
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c01",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261282,
+      "sign_string": "+--+---+++",
+      "signs": [
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c02",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261283,
+      "sign_string": "-+--+---++",
+      "signs": [
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c03",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261284,
+      "sign_string": "+-+--+---+",
+      "signs": [
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c04",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261285,
+      "sign_string": "++-+--+---",
+      "signs": [
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c05",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261286,
+      "sign_string": "+++-+--+--",
+      "signs": [
+        1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1
+      ]
+    }
+  ],
+  "p3_multi_candidate_galleries_and_singleton_na_contract": {
+    "galleries": [
+      {
+        "candidate_count": 3,
+        "candidates": [
+          "lindeberg/tiny-bert-sst2-distilled (4,386,178, train_cal)",
+          "marklkelly/bert-tiny-injection-detector (4,386,178, train_cal, grouped root L_root_google_bert_L2_H128)",
+          "xuancoblab2023/tiny-bert-sst2-distilled (4,386,178, dev_val)"
+        ],
+        "gallery_id": "G1_bert_L2_H128_identical_shape_2way",
+        "identical_parameter_shapes": true,
+        "metadata_shape_only_chance": 0.333333,
+        "num_labels": 2,
+        "root_lineage_cluster": "L_root_google_bert_L2_H128",
+        "valid_for_behavioral_retrieval_and_knn": true
+      },
+      {
+        "candidate_count": 50,
+        "candidates_summary": "20 B=1 train_cal + 30 unseen B in {2,4,6,8,10} dev_val constructed checkpoints on merged Saeid/mobilevit-x-small-finetuned-lora-food101 (1,971,733)",
+        "gallery_id": "G2_p2_mobilevit_xs_50ckpt_identical_shape_101way",
+        "identical_parameter_shapes": true,
+        "metadata_shape_only_chance": 0.02,
+        "num_labels": 101,
+        "unseen_dev_val_queries": 30,
+        "valid_for_behavioral_retrieval_and_knn": true
+      },
+      {
+        "candidate_count": 50,
+        "candidates_summary": "20 B=1 train_cal + 30 unseen B in {2,4,6,8,10} dev_val constructed checkpoints on rajkr/mobilenet-v2-food101 (2,353,253)",
+        "gallery_id": "G3_p2_mobilenet_v2_50ckpt_identical_shape_101way",
+        "identical_parameter_shapes": true,
+        "metadata_shape_only_chance": 0.02,
+        "num_labels": 101,
+        "unseen_dev_val_queries": 30,
+        "valid_for_behavioral_retrieval_and_knn": true
+      },
+      {
+        "candidate_count": 6,
+        "candidates": [
+          "evalstate/food101-mobilenet-demo (1,621,381)",
+          "Saeid/mobilevit-x-small-finetuned-lora-food101 (1,971,733)",
+          "rajkr/mobilenet-v2-food101 (2,353,253)",
+          "lakshyaM/convnextv2_femto_food101 (4,887,125)",
+          "Tr13/my_awesome_food_model (5,002,373)",
+          "gabrielganan/efficientnet_b1-food101 (6,642,565)"
+        ],
+        "exact_id_retrieval_status": "N/A_DISTINCT_ARCH_SHAPES_TRIVIALLY_IDENTIFY_SELF",
+        "gallery_id": "G4_real_hf_food101_6author_cross_arch_knn_only",
+        "identical_parameter_shapes": false,
+        "num_labels": 101,
+        "valid_for_behavioral_retrieval_and_knn": "ALIAS_AND_SELF_REMOVED_BEHAVIORAL_KNN_ONLY"
+      }
+    ],
+    "singleton_rule": "Any exact (parent, task, head) singleton cell receives N/A and is excluded from behavioral retrieval/organization and the 3-endpoint P3 efficiency verdict."
+  },
+  "scheduled_9_dev_val_branches_fixed_denominator": {
+    "branches": [
+      {
+        "author_namespace": "saeid",
+        "branch_index": 1,
+        "child_repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+        "child_unique_params": 1971733,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "apple/mobilevit-x-small",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "lakshyam",
+        "branch_index": 2,
+        "child_repo_id": "lakshyaM/convnextv2_femto_food101",
+        "child_unique_params": 4887125,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "facebook/convnextv2-femto-1k-224",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "omaralshareef",
+        "branch_index": 3,
+        "child_repo_id": "omaralshareef/beans-image-classifier",
+        "child_unique_params": 1520931,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "AI-Lab-Makerere/beans",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "exploratory_small_split_side_grid": {
+          "D_audit": 128,
+          "D_fit_max": 64,
+          "D_prot": 32,
+          "P_probe": 32,
+          "upstream_non_train_rows_available": 261
+        },
+        "modality": "vision",
+        "num_labels": 3,
+        "parent_repo_id": "timm/mobilenetv3_small_100.lamb_in1k",
+        "primary_grid_feasible": false,
+        "primary_grid_status": "N/A_INFEASIBLE_UPSTREAM_SPLIT_261_LT_384_COUNTS_AS_NON_WIN_IN_9_DENOMINATOR",
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "DECLARED_DATASET_BEANS_SMALL_SPLIT_133VAL_128TEST"
+      },
+      {
+        "author_namespace": "tr13",
+        "branch_index": 4,
+        "child_repo_id": "Tr13/my_awesome_food_model",
+        "child_unique_params": 5002373,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "apple/mobilevit-small",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "size_bucket": "5M_to_10M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "gabrielganan",
+        "branch_index": 5,
+        "child_repo_id": "gabrielganan/efficientnet_b1-food101",
+        "child_unique_params": 6642565,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "google/efficientnet-b1",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "size_bucket": "5M_to_10M",
+        "upstream_split_provenance": "DECLARED_DATASET_FOOD101"
+      },
+      {
+        "author_namespace": "xuancoblab2023",
+        "branch_index": 6,
+        "child_repo_id": "xuancoblab2023/tiny-bert-sst2-distilled",
+        "child_unique_params": 4386178,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "nyu-mll/glue::sst2",
+        "exact_parent_task_head_retrieval_status": "ELIGIBLE_IN_G1_BERT_L2_H128_3CAND_2WAY_GALLERY",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_SST2_CAPPED_P256_DAUDIT320",
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "gokulsrinivasagan",
+        "branch_index": 7,
+        "child_repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        "child_unique_params": 4782851,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "nyu-mll/glue::mnli_matched",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "text",
+        "num_labels": 3,
+        "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "DECLARED_DATASET_GLUE_MNLI"
+      },
+      {
+        "author_namespace": "ephasad",
+        "branch_index": 8,
+        "child_repo_id": "EphAsad/IllaryiaStories-1M",
+        "child_unique_params": 3745984,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "roneneldan/TinyStories",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "text",
+        "num_labels": 0,
+        "parent_repo_id": "roneneldan/TinyStories-1M",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "DECLARED_DATASET_TINYSTORIES"
+      },
+      {
+        "author_namespace": "anhlehgf",
+        "branch_index": 9,
+        "child_repo_id": "anhleHGF/tiny-electra-sst2-distilled",
+        "child_unique_params": 5741354,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "nyu-mll/glue::sst2",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_repo_id": "bsu-slim/electra-tiny",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_SST2_CAPPED_P256_DAUDIT320",
+        "size_bucket": "5M_to_10M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      }
+    ],
+    "eligible_primary_grid_branches_count": 8,
+    "fixed_promotion_denominator": 9,
+    "infeasible_na_branches_count": 1,
+    "min_wins_required_for_80pct_of_9": 8
+  },
+  "schema_version": "muat_real_hf_pilot_prescore_v1_2_1"
+}
