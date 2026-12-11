@@ -289,7 +289,46 @@
       },
       "spec_import": "MuatExtensions.FrameworkWave6Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave6Spec.lean",
-      "status": "PROOFS_VERIFIED_PENDING_ASTRA_REPLAY"
+      "status": "APPROVED"
+    },
+    "7": {
+      "bindings": [
+        [
+          "Muat.Extensions.QuantizationCellMarginWeightCollapseVsHNormStmt",
+          "Muat.Extensions.quantization_cell_margin_weight_collapse_vs_h_norm",
+          "wave7_ext_38"
+        ],
+        [
+          "Muat.Extensions.PostEditRequantizationAnnihilationVsFrozenBaseDeltaStmt",
+          "Muat.Extensions.post_edit_requantization_annihilation_vs_frozen_base_delta",
+          "wave7_ext_39"
+        ],
+        [
+          "Muat.Extensions.QuantizedSubjectEncoderTrainingTransferToFp32BoundStmt",
+          "Muat.Extensions.quantized_subject_encoder_training_transfer_to_fp32_bound",
+          "wave7_ext_40"
+        ],
+        [
+          "Muat.Extensions.SparseToDenseMultiBehaviorSuperpositionAndRankKneeStmt",
+          "Muat.Extensions.sparse_to_dense_multi_behavior_superposition_and_rank_knee",
+          "wave7_ext_41"
+        ],
+        [
+          "Muat.Extensions.CoarseRelabelingCollapseAndKnownQuantizerGallerySeparationStmt",
+          "Muat.Extensions.coarse_relabeling_collapse_and_known_quantizer_gallery_separation",
+          "wave7_ext_42"
+        ]
+      ],
+      "files": {
+        "MuatExtensions/FrameworkWave7Spec.lean": "86a2824f0f9cd114be6dc3a05c4ee3c96b89cd2ffa8f00220c8334729c7ddc06"
+      },
+      "proof_imports": [
+        "MuatExtensions.FrameworkWave7Proofs"
+      ],
+      "proof_relpath": "MuatExtensions/FrameworkWave7Proofs.lean",
+      "spec_import": "MuatExtensions.FrameworkWave7Spec",
+      "spec_relpath": "MuatExtensions/FrameworkWave7Spec.lean",
+      "status": "BARE_SPEC_STAGED"
     }
   }
 }

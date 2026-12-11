@@ -1,0 +1,17 @@
+{
+  "comment_free_verified": true,
+  "elapsed_sec": 85.377,
+  "hydrated_lean_image_object_id": "im-f06ac3gWrgtTxAl6uHSqUF",
+  "lean_4_16_0_wave7_bare_spec_ok": true,
+  "prior_extension_files_verified": 14,
+  "wave7_proofs_present": false,
+  "wave7_prop_declarations_checked": [
+    "Muat.Extensions.QuantizationCellMarginWeightCollapseVsHNormStmt",
+    "Muat.Extensions.PostEditRequantizationAnnihilationVsFrozenBaseDeltaStmt",
+    "Muat.Extensions.QuantizedSubjectEncoderTrainingTransferToFp32BoundStmt",
+    "Muat.Extensions.SparseToDenseMultiBehaviorSuperpositionAndRankKneeStmt",
+    "Muat.Extensions.CoarseRelabelingCollapseAndKnownQuantizerGallerySeparationStmt"
+  ],
+  "wave7_spec_sha256": "86a2824f0f9cd114be6dc3a05c4ee3c96b89cd2ffa8f00220c8334729c7ddc06",
+  "wave_verified": 7
+}
