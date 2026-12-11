@@ -1,0 +1,505 @@
+{
+  "approved_real_hf_total_carveout_usd": 12.0,
+  "author_disjoint_statistical_cohort_for_p3_and_stage3_promotion": {
+    "descriptive_same_author_cross_size_series_excluded_from_lineage_bootstrap": [
+      {
+        "author_namespace": "gokuls",
+        "rungs": [
+          "gokuls/bert_uncased_L-4_H-128_A-2_emotion (1M_to_5M, 4,783,238)",
+          "gokuls/bert_uncased_L-6_H-128_A-2_emotion (5M_to_10M, 5,179,782)",
+          "gokuls/bert_uncased_L-8_H-128_A-2_emotion (5M_to_10M, 5,576,326)",
+          "gokuls/bert_uncased_L-12_H-128_A-2_emotion (5M_to_10M, 6,369,414)",
+          "gokuls/bert_uncased_L-2_H-256_A-4_emotion (5M_to_10M, 9,592,582, joint_depth_width)"
+        ],
+        "statistical_role": "DESCRIPTIVE_SAME_AUTHOR_CROSS_SIZE_SERIES_NEVER_BOOTSTRAPPED_AS_INDEPENDENT_LINEAGES"
+      },
+      {
+        "author_namespace": "matthieulel",
+        "rungs": [
+          "matthieulel/convnextv2-atto-1k-224-galaxy10-decals-full-v2 (1M_to_5M, 3,390,610)",
+          "matthieulel/convnextv2-femto-1k-224-galaxy10-decals-full-v2 (1M_to_5M, 4,852,090)",
+          "matthieulel/convnextv2-pico-1k-224-galaxy10-decals-full-v2 (5M_to_10M, 8,558,410)"
+        ],
+        "statistical_role": "DESCRIPTIVE_SAME_AUTHOR_CROSS_SIZE_SERIES_NEVER_BOOTSTRAPPED_AS_INDEPENDENT_LINEAGES"
+      }
+    ],
+    "dev_val_unseen_author_lineages": [
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "saeid",
+        "child_repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+        "child_unique_params": 1971733,
+        "dataset": "ethz/food101",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "apple/mobilevit-x-small"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "lakshyam",
+        "child_repo_id": "lakshyaM/convnextv2_femto_food101",
+        "child_unique_params": 4887125,
+        "dataset": "ethz/food101",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "facebook/convnextv2-femto-1k-224"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "omaralshareef",
+        "child_repo_id": "omaralshareef/beans-image-classifier",
+        "child_unique_params": 1520931,
+        "dataset": "AI-Lab-Makerere/beans",
+        "modality": "vision",
+        "num_labels": 3,
+        "parent_repo_id": "timm/mobilenetv3_small_100.lamb_in1k"
+      },
+      {
+        "actual_child_size_bucket": "5M_to_10M",
+        "author_namespace": "tr13",
+        "child_repo_id": "Tr13/my_awesome_food_model",
+        "child_unique_params": 5002373,
+        "dataset": "ethz/food101",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "apple/mobilevit-small"
+      },
+      {
+        "actual_child_size_bucket": "5M_to_10M",
+        "author_namespace": "gabrielganan",
+        "child_repo_id": "gabrielganan/efficientnet_b1-food101",
+        "child_unique_params": 6642565,
+        "dataset": "ethz/food101",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "google/efficientnet-b1"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "xuancoblab2023",
+        "child_repo_id": "xuancoblab2023/tiny-bert-sst2-distilled",
+        "child_unique_params": 4386178,
+        "dataset": "nyu-mll/glue::sst2",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "gokulsrinivasagan",
+        "child_repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        "child_unique_params": 4782851,
+        "dataset": "nyu-mll/glue::mnli_matched",
+        "modality": "text",
+        "num_labels": 3,
+        "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "ephasad",
+        "child_repo_id": "EphAsad/IllaryiaStories-1M",
+        "child_unique_params": 3745984,
+        "dataset": "roneneldan/TinyStories",
+        "modality": "text",
+        "num_labels": 0,
+        "parent_repo_id": "roneneldan/TinyStories-1M"
+      },
+      {
+        "actual_child_size_bucket": "5M_to_10M",
+        "author_namespace": "anhlehgf",
+        "child_repo_id": "anhleHGF/tiny-electra-sst2-distilled",
+        "child_unique_params": 5741354,
+        "dataset": "nyu-mll/glue::sst2",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_repo_id": "bsu-slim/electra-tiny"
+      }
+    ],
+    "train_cal_author_lineages": [
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "evalstate",
+        "child_repo_id": "evalstate/food101-mobilenet-demo",
+        "child_unique_params": 1621381,
+        "dataset": "ethz/food101",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "timm/mobilenetv3_small_100.lamb_in1k"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "rajkr",
+        "child_repo_id": "rajkr/mobilenet-v2-food101",
+        "child_unique_params": 2353253,
+        "dataset": "ethz/food101",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "google/mobilenet_v2_1.0_224"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "fraunhoferiosb",
+        "child_repo_id": "FraunhoferIOSB/convnextv2-atto-1k-224-finetuned-gtsrb",
+        "child_unique_params": 3401203,
+        "dataset": "tanganke/gtsrb",
+        "modality": "vision",
+        "num_labels": 43,
+        "parent_repo_id": "facebook/convnextv2-atto-1k-224"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "neghani",
+        "child_repo_id": "neghani/plantvillage-mobilenetv2",
+        "child_unique_params": 2272550,
+        "dataset": "abdallahalidev/plantvillage-dataset",
+        "modality": "vision",
+        "num_labels": 38,
+        "parent_repo_id": "google/mobilenet_v2_1.0_224"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "lindeberg",
+        "child_repo_id": "lindeberg/tiny-bert-sst2-distilled",
+        "child_unique_params": 4386178,
+        "dataset": "nyu-mll/glue::sst2",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "marklkelly",
+        "child_repo_id": "marklkelly/bert-tiny-injection-detector",
+        "child_unique_params": 4386178,
+        "dataset": "jayavibhav/prompt-injection",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_repo_id": "prajjwal1/bert-tiny"
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "author_namespace": "systemadmin123",
+        "child_repo_id": "SystemAdmin123/TinyLLama-v0",
+        "child_unique_params": 4621376,
+        "dataset": "argilla/databricks-dolly-15k-curated-en",
+        "modality": "text",
+        "num_labels": 0,
+        "parent_repo_id": "Maykeye/TinyLLama-v0"
+      }
+    ],
+    "zero_author_overlap_verified": true
+  },
+  "bounded_first_dispatch_cost_matrix": {
+    "astra_independent_replay_allowance_usd": 0.45,
+    "container_overhead_sec": 30,
+    "expected_settled_l4_spend_usd": 0.479167,
+    "expected_wall_clock_elapsed_per_worker_sec": 720,
+    "hardware": "Modal L4 GPU (24 GB VRAM, $1.15/hr)",
+    "n_parallel_l4_workers": 2,
+    "sealed_test_looks_in_pilot": 0,
+    "worker_decorated_timeout_sec": 1800,
+    "worst_case_pre_dispatch_reservation_usd": 1.169167
+  },
+  "earned_next_stage_and_one_look_escrow_rules": {
+    "conservative_stage2_cumulative_spend_threshold_usd": 3.0,
+    "one_look_callback_rule": "Export complete per-branch, per-example sufficient statistics in JSON so independent verification replays every metric and CI on CPU without a second private evaluation.",
+    "stage2_dev_earns_stage3_5m_10m_expansion_if": "All pre-codec subject checks and strict=True load checks pass, 0 post-edit checkpoints exceed 10,000,000 unique params, Regime P local-frame / balanced-LoRA beats unmodified/head-only parent baseline on >= 80% of the 9 author-disjoint dev_val lineages with 95% author-cluster bootstrap LCB > 0, and cumulative Real-HF spend <= $3.00."
+  },
+  "external_non_hf_cifar_models_in_primary_ladder": false,
+  "frozen_split_and_provenance_contract": {
+    "concrete_split_safe_bank_sizes": {
+      "D_audit_examples": 384,
+      "D_fit_budget_grid_P": [
+        16,
+        64,
+        256,
+        512
+      ],
+      "D_prot_examples": 128,
+      "D_qual_examples_p2_only": 192,
+      "P_probe_reference_examples": 128,
+      "galaxy10_test_rows_1774_check": "128 (P_probe) + 512 (max D_fit) + 128 (D_prot) + 384 (D_audit) = 1,152 <= 1,774 untouched Galaxy10 test rows (leaving 622-row grouping headroom).",
+      "glue_sst2_val_rows_872_rule": "On GLUE SST-2 validation (872 rows), cap D_fit at P <= 256 and D_audit = 320 (128 + 256 + 128 + 320 = 832 <= 872); P = 512 is explicitly marked N/A_UPSTREAM_SPLIT_872."
+    },
+    "costed_call_matrix_and_p_probe_vs_d_fit_accounting": {
+      "atlas_plus_compile_mode_total_child_inputs": "128 (P_probe) + P (D_fit) = {144, 192, 384, 640}, compared against direct LoRA given the identical total revealed child budget.",
+      "costed_fields": [
+        "setup_parent_readout_forwards",
+        "offline_meta_train_subject_forwards",
+        "per_edit_p_probe_child_forwards",
+        "per_edit_d_fit_train_and_stop_child_forwards",
+        "total_distinct_child_inputs_revealed",
+        "total_target_tokens_or_pixels_processed"
+      ],
+      "self_contained_dfit_only_mode_total_child_inputs": "0 separate P_probe child queries; total distinct child inputs = P in {16, 64, 256, 512} (internally split 80%/20% into D_fit_train/D_fit_stop)."
+    },
+    "deterministic_split_seed": 20261211,
+    "example_grouping_rule": "Deterministic SHA-256 hash partition grouped by source image/scene ID (Vision) or canonical lowercased utterance / parallel-translation ID (Text), strictly disjoint from upstream training splits.",
+    "fail_closed_pre_query_subject_validator": [
+      "strict_true_module_load_zero_missing_or_unexpected_float_keys_incl_native_head",
+      "complete_parameter_key_set_and_shape_verification_before_any_forward",
+      "id2label_ground_truth_alignment_and_above_chance_unedited_child_sanity_on_dfit_stop",
+      "frozen_sha256_verification_of_P_probe_D_fit_D_prot_D_qual_D_audit_before_target_queries",
+      "peft_merged_checkpoint_disk_save_fresh_strict_true_reload_logit_diff_lte_1e_5"
+    ],
+    "missing_declared_datasets_policy": "The 56 clean candidates (57 in the 111 literal scrub) lacking declared_datasets are excluded from confirmatory scoring unless model-card + label-map provenance uniquely identifies the upstream training split and an independent evaluation holdout is verified."
+  },
+  "global_project_cap_usd": 50.0,
+  "hard_unique_param_ceiling": 10000000,
+  "pilot_study_id": "real_hf_pilot",
+  "pilot_study_subcap_usd": 2.5,
+  "preserved_prior_receipts": {
+    "base_census_v1_sha256": "ffd63f5dc67ebbe277d73a3c2c60266e4abadfe498f740b9dbb311c9fe90bf30",
+    "eligibility_sidecar_v1_1_sha256": "f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f",
+    "superseded_option_a1_pilot_manifest_v1_1_sha256": "313197b900e6dce53af7329b4f4d58d1436e49d5a0c66d5564782f86a1463df5"
+  },
+  "schema_version": "muat_real_hf_pilot_manifest_v1_2",
+  "selected_max_option": "Option_A3_skip_sub1m_focus_four_dense_hf_cells_1m_to_10m",
+  "stories260k_in_primary_ladder": false,
+  "sub_1m_bucket_gpu_runs_skipped": true,
+  "sub_1m_skip_authority": "Max 2026-12-11T02:11:11Z (Tutor position 1756): 'actually just skip this size bucket for now'",
+  "sub_experiment_p1_matched_real_hf_trees": {
+    "active_size_x_modality_cells": [
+      "1M_to_5M::vision",
+      "1M_to_5M::text",
+      "5M_to_10M::vision",
+      "5M_to_10M::text"
+    ],
+    "food101_cross_design_binned_strictly_by_actual_child_N": {
+      "1M_to_5M": [
+        {
+          "author": "evalstate",
+          "child": "evalstate/food101-mobilenet-demo",
+          "child_unique_params": 1621381,
+          "parent": "timm/mobilenetv3_small_100.lamb_in1k"
+        },
+        {
+          "author": "saeid",
+          "child": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+          "child_unique_params": 1971733,
+          "parent": "apple/mobilevit-x-small"
+        },
+        {
+          "author": "rajkr",
+          "child": "rajkr/mobilenet-v2-food101",
+          "child_unique_params": 2353253,
+          "parent": "google/mobilenet_v2_1.0_224"
+        },
+        {
+          "author": "lakshyam",
+          "child": "lakshyaM/convnextv2_femto_food101",
+          "child_unique_params": 4887125,
+          "parent": "facebook/convnextv2-femto-1k-224"
+        }
+      ],
+      "5M_to_10M": [
+        {
+          "author": "tr13",
+          "child": "Tr13/my_awesome_food_model",
+          "child_unique_params": 5002373,
+          "parent": "apple/mobilevit-small"
+        },
+        {
+          "author": "gabrielganan",
+          "child": "gabrielganan/efficientnet_b1-food101",
+          "child_unique_params": 6642565,
+          "parent": "google/efficientnet-b1"
+        }
+      ],
+      "dataset": "ethz/food101 (101-class validation split)",
+      "scope_label": "CROSS_DESIGN_FIXED_DATASET_COMPARISON_BINNED_BY_ACTUAL_CHILD_N"
+    },
+    "lawful_readout_and_metric_contract": {
+      "incompatible_head_parent_baseline": "Frozen parent backbone + ridge linear readout fitted strictly on train_cal/D_fit_train examples, frozen across all Regime P arms and charged to setup cost.",
+      "loss_oriented_recovery_formula": "(L_parent_cal - L_hat) / (L_parent_cal - L_child), reported as N/A alongside raw NLL/Acc whenever (L_parent_cal - L_child) <= 1e-3.",
+      "never_pass_child_head_to_regime_p": true,
+      "protected_drift_readout": "Evaluated through parent W_0's retained native pretraining head (ImageNet-1000 / BERT 30,522-way MLM / GPT-Neo 50,257-way LM) on frozen D_prot inputs.",
+      "regime_w_naive_codecs": [
+        "parent_plus_truncated_svd_delta_matched_bytes",
+        "parent_plus_uniform_quantized_delta_matched_bytes",
+        "lossless_fp32_child_ceiling"
+      ]
+    }
+  },
+  "sub_experiment_p2_1m_to_5m_sparse_to_dense_superposition": {
+    "argmax_changing_behavior_intervention_contract": {
+      "active_6class_groups_G0_to_G9": "Group g in {0..9} owns Food-101 class indices [6g, 6g+1, 6g+2, 6g+3, 6g+4, 6g+5] (classes 0..59).",
+      "always_protected_external_classes": "Food-101 class indices 60..100 (41 classes, inactive even at B = 10).",
+      "patch_conflict_reference": "50/50 left-right horizontal patch concatenation pairing an active-group g1 image with an active-group g2 image; ground-truth target is the realized dense subject W_{S,s}'s FP64 output distribution p_{W_{S,s}}(x_conflict), testing nonadditive residual against normalized logit-sum composition.",
+      "pre_codec_qualification_on_separate_D_qual_192": {
+        "max_inactive_and_external_41class_tv_vs_unedited_root": 0.05,
+        "min_active_per_behavior_changed_case_agreement": 0.8,
+        "min_active_per_behavior_tv_shift_vs_unedited_root": 0.25,
+        "min_inactive_and_external_41class_top1_retention": 0.92,
+        "unedited_identity_root_changed_case_baseline": 0.0
+      },
+      "sign_minus1_target_map": "Within-group cyclic shift +2 mod 6 on group g's 6 classes with target probability shift >= +0.35 (strictly changes argmax on 100% of in-group predictions).",
+      "sign_plus1_target_map": "Within-group pairwise swap (6g<->6g+1, 6g+2<->6g+3, 6g+4<->6g+5) with target probability shift >= +0.35 (strictly changes argmax on 100% of in-group predictions)."
+    },
+    "behavior_density_grid_B": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "combination_subset_function_and_seed_table": {
+      "B_10_dev_val_full_active": {
+        "b_10_single_subset_disclosure": "B=10 over 10 groups has exactly 1 active subset S={0..9}; the 6 orthogonal Hadamard sign patterns define 6 genuinely distinct target functions conditional on that subset.",
+        "distinct_active_subsets": 1,
+        "distinct_target_functions": 6,
+        "independent_seed_runs": 6,
+        "seeds": [
+          20261281,
+          20261282,
+          20261283,
+          20261284,
+          20261285,
+          20261286
+        ]
+      },
+      "B_1_train_cal_sparse_basis": {
+        "distinct_active_subsets": 10,
+        "distinct_target_functions": 20,
+        "independent_seed_runs": 20,
+        "seeds_range": "20261201..20261220"
+      },
+      "B_2_4_6_8_dev_val_dense_rungs_each": {
+        "distinct_active_subsets": 6,
+        "distinct_target_functions": 6,
+        "independent_seed_runs": 6,
+        "total_heldout_checkpoints_across_B2_to_B8": 24
+      }
+    },
+    "eligible_1m_to_5m_hf_roots_strict_child_N_lte_5m": [
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "base_hf_root": "Saeid/mobilevit-x-small-finetuned-lora-food101 (merged onto apple/mobilevit-x-small)",
+        "child_unique_params_N": 1971733,
+        "fixed_num_classes_K": 101,
+        "hooked_module_name": "classifier",
+        "provenance": "CONSTRUCTED_MULTI_BEHAVIOR_CHECKPOINTS_FROM_1M_5M_HF_ROOT",
+        "verified_forward_input_activation_dim_d": 384
+      },
+      {
+        "actual_child_size_bucket": "1M_to_5M",
+        "base_hf_root": "rajkr/mobilenet-v2-food101 (google/mobilenet_v2_1.0_224)",
+        "child_unique_params_N": 2353253,
+        "fixed_num_classes_K": 101,
+        "hooked_module_name": "classifier",
+        "provenance": "CONSTRUCTED_MULTI_BEHAVIOR_CHECKPOINTS_FROM_1M_5M_HF_ROOT",
+        "verified_forward_input_activation_dim_d": 1280
+      }
+    ],
+    "fixed_root_unconfounded_subspace_rank_grid_d_sub": [
+      8,
+      12,
+      16,
+      32
+    ],
+    "geometric_atlas_and_spectrum_rules": {
+      "native_width_scope_label": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST (d=384 MobileViT-XS vs d=1280 MobileNetV2-1.0 differ in topology; unconfounded rank knees are tested via fixed-root d_sub in {8,12,16,32}).",
+      "pairwise_principal_angles_rule": "Computed on paired deltas Delta_z_b = z(W_b) - z(W_0) relative to common unedited parent W_0 in one fixed train_cal whitened chart, reported with 95% bootstrap CIs and an isotropic/permutation null control.",
+      "theorem_74_spectrum_note": "Sharp B - r lower bound holds for orthonormal target columns; on nonorthogonal empirical deltas and p protected rows of measured rank r_prot <= p, report actual singular-value spectrum and projected residual alongside B - r, disclosing B=10 single-subset and two-width limits even if no knee resolves."
+    },
+    "latent_dimension_grid_d_z": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      16,
+      32
+    ],
+    "probe_allocation_arms": [
+      "fixed_total_P_160_crowded",
+      "fixed_per_behavior_P_32xB_scaled"
+    ],
+    "secondary_1m_5m_real_hf_text_diagnostic": "gokuls/bert_uncased_L-4_H-128_A-2_massive (fixed N=4,790,204 <= 5M, K=60, H=128)"
+  },
+  "sub_experiment_p3_quantized_subject_training_and_precision_stability": {
+    "active_size_buckets": [
+      "1M_to_5M",
+      "5M_to_10M"
+    ],
+    "charged_resource_components": [
+      "subject_quantization_and_packing_cost",
+      "probe_signature_forward_generation",
+      "meta_optimizer_state_and_backward_passes",
+      "dequantization_and_any_activation_or_probe_cache"
+    ],
+    "efficiency_claim_decision_rule": {
+      "one_sided_95pct_non_inferiority_margins_on_unseen_author_disjoint_fp32": {
+        "max_compiled_edit_target_kl_nats_ucb95_increase": 0.02,
+        "max_compiled_edit_target_tv_ucb95_increase": 0.015,
+        "max_retrieval_or_knn_recall_lcb95_drop": 0.03
+      },
+      "storage_only_vs_compute_efficiency_verdict": "TRAINING_EFFICIENCY_CONFIRMED requires BOTH passing all three one-sided 95% non-inferiority bounds on unseen author-disjoint FP32 dev_val lineages AND reducing measured synchronized end-to-end training wall-clock time OR measured peak memory; byte-ratio reduction (>=3.5x INT8 / >=6.5x INT4) without time/peak-memory gain is reported strictly as STORAGE_COMPRESSION_PASS_ONLY."
+    },
+    "matched_granularity_control": "INT8_group64_sym",
+    "optional_diagnostics_excluded_from_primary_budget": [
+      "NF4_group64",
+      "INT2_group64"
+    ],
+    "orthogonal_deployed_meta_model_precisions": [
+      "meta_FP32",
+      "meta_BF16",
+      "meta_INT8_per_channel",
+      "meta_INT4_group64"
+    ],
+    "post_edit_stability_arms": [
+      "W_plus_Delta32_fp32_reference",
+      "W_plus_Delta16_cast_only_fp32_base_control",
+      "Q_W_unedited_quantization_drift_only",
+      "Q_W_plus_zero_control",
+      "Q_W_plus_Delta16_fixed_scales",
+      "Q_W_plus_Delta16_probe_refit_scales",
+      "frozen_Q_W_plus_Delta16_unmerged"
+    ],
+    "primary_precisions": [
+      "FP32",
+      "BF16",
+      "INT8_per_channel_sym",
+      "INT4_group64_sym"
+    ],
+    "retrieval_gallery_controls": [
+      "within_family_same_head_multi_candidate_gallery",
+      "metadata_shape_only_chance_and_collision_accounting",
+      "known_quantizer_requantized_fp32_gallery_code_match_baseline",
+      "alias_and_self_removed_knn_behavioral_neighbor_preservation"
+    ],
+    "secondary_meta_capacity_arm": "0.5x-width smaller encoder/hypernet paired with its own same-size FP32-subject training control",
+    "separately_reported_resource_axes": [
+      "synchronized_end_to_end_wall_clock_ms",
+      "measured_peak_device_and_host_memory_bytes",
+      "exact_serialized_payload_bytes_incl_scales_and_deltas"
+    ],
+    "training_subject_precision_arms": [
+      {
+        "arm_id": "train_FP32_subjects",
+        "fp32_subject_forwards_during_training": "100pct",
+        "primary_zero_shot_eval_target": "unseen_author_disjoint_FP32_dev_val_lineages",
+        "subject_storage_dtype": "FP32",
+        "supervision_source": "FP32_train_cal_author_lineages_only",
+        "training_forward_arithmetic": "FP32_native"
+      },
+      {
+        "arm_id": "train_INT8_subjects_only",
+        "fp32_subject_forwards_during_training": 0,
+        "primary_zero_shot_eval_target": "unseen_author_disjoint_FP32_dev_val_lineages",
+        "subject_storage_dtype": "INT8_per_channel_sym_plus_fp16_scales_norms",
+        "supervision_source": "Q8_train_cal_author_lineages_only_zero_FP32_targets",
+        "training_forward_arithmetic": "dequant_BF16_or_FP32_matmul_explicitly_logged"
+      },
+      {
+        "arm_id": "train_INT4_subjects_only",
+        "fp32_subject_forwards_during_training": 0,
+        "primary_zero_shot_eval_target": "unseen_author_disjoint_FP32_dev_val_lineages",
+        "subject_storage_dtype": "INT4_group64_sym_packed_plus_fp16_scales_norms",
+        "supervision_source": "Q4_train_cal_author_lineages_only_zero_FP32_targets",
+        "training_forward_arithmetic": "dequant_BF16_or_FP32_matmul_explicitly_logged"
+      }
+    ]
+  }
+}

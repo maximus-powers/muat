@@ -2042,6 +2042,69 @@
       "worker_elapsed_secs": [
         298.371
       ]
+    },
+    {
+      "app_id": "ap-wZrHRhZuEJoJTKX4IR743L",
+      "container_overhead_sec": 30.0,
+      "entry_id": "lean_waves_verify_wave7_proofs_1796957390701_116",
+      "error_summary": "lake build Wave7ProofAudit failed:\n\u2714 [2586/2603] Built MuatExtensions.Spec\n\u2714 [2587/2603] Built MuatExtensions.AddonSpec\n\u2714 [2588/2603] Built MuatExtensions.FrameworkWave2Spec\n\u2714 [2589/2603] Built MuatExtensions.FrameworkWave3Spec\n\u2714 [2590/2603] Built MuatExtensions.AddonProofs\n\u2714 [2591/2603] Built MuatE",
+      "failed_unix": 1796957542.991,
+      "metered_upper_usd": 0.103333,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.103333,
+      "stage": "verify_wave7_proofs",
+      "started_unix": 1796957390.701,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "lean_waves",
+      "timeout_sec": 900
+    },
+    {
+      "app_id": "ap-INA7HaNcjCIOQ6VGqqiOxO",
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796957670711_117",
+      "error_summary": "Scoped Ruff failed:\nPLR0133 Two constants compared in a comparison, consider replacing `1152 <= 1774`\n   --> model_zoo/muat_lib/tests/test_real_hf_v1_1_sidecar_contract.py:102:28\n    |\n100 |         + banks[\"D_audit_examples\"]\n101 |     )\n102 |     assert total_non_p2 == 1152 <= 1774\n    |          ",
+      "failed_unix": 1796957678.201,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796957670.711,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-MMqU2b0yBnlqfNg70omxmK",
+      "completed_unix": 1796957810.961,
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796957702797_118",
+      "metered_upper_usd": 0.014621,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796957702.797,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        101.586
+      ]
+    },
+    {
+      "app_id": "ap-muhTbHSd9fKbWg8TGQ8FbN",
+      "container_overhead_sec": 30.0,
+      "entry_id": "lean_waves_verify_wave7_proofs_1796957740386_119",
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.103333,
+      "stage": "verify_wave7_proofs",
+      "started_unix": 1796957740.386,
+      "status": "RESERVED",
+      "study_id": "lean_waves",
+      "timeout_sec": 900
     }
   ],
   "global_project_cap_usd": 50.0,
@@ -2233,7 +2296,7 @@
       "study_id": "s_prior"
     },
     "ap-867Qq8St0i9UszWWQeNNRp": {
-      "cost_usd": 0.01895335,
+      "cost_usd": 0.02167801,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },
@@ -2351,6 +2414,11 @@
       "cost_usd": 2.23e-05,
       "description": "muat-zoo1-s-c1e-s1-independent-review",
       "study_id": "s_prior"
+    },
+    "ap-INA7HaNcjCIOQ6VGqqiOxO": {
+      "cost_usd": 0.00042201,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
     },
     "ap-IO5oNLHpJFg0pLHqSKMPiP": {
       "cost_usd": 0.00029425,
@@ -3001,6 +3069,11 @@
       "cost_usd": 0.00552386,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
+    },
+    "ap-wZrHRhZuEJoJTKX4IR743L": {
+      "cost_usd": 0.01065096,
+      "description": "muat-generic-lean-wave-verifier",
+      "study_id": "lean_waves"
     },
     "ap-wkiL5YbRCvWID0VndeklsW": {
       "cost_usd": 0.08678608,

@@ -1,4 +1,4 @@
-"""Deterministic contract tests for Real-HF v1.1 eligibility sidecar & pilot manifest."""
+"""Deterministic contract tests for Real-HF v1.1 sidecar & v1.2 Option A3 pilot manifest."""
 from __future__ import annotations
 
 import hashlib
@@ -17,98 +17,118 @@ PINNED_SIDECAR_V1_1_SHA256 = (
 PINNED_PILOT_MANIFEST_V1_1_SHA256 = (
     "313197b900e6dce53af7329b4f4d58d1436e49d5a0c66d5564782f86a1463df5"
 )
+PINNED_PILOT_MANIFEST_V1_2_SHA256 = (
+    "c7bb824e2e4e4e14e6c15505c51cac7230c9000c657f6c0e7cdf07ed174427a2"
+)
 
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_real_hf_v1_1_immutable_hashes_and_option_a1() -> None:
+def test_real_hf_immutable_hashes_and_option_a3_v1_2() -> None:
     census_p = EMP_DIR / "real_hf_zoo_100k_10m_census.json"
     sidecar_p = EMP_DIR / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json"
-    manifest_p = EMP_DIR / "real_hf_zoo_pilot_manifest_v1_1.json"
+    manifest_v11_p = EMP_DIR / "real_hf_zoo_pilot_manifest_v1_1.json"
+    manifest_v12_p = EMP_DIR / "real_hf_zoo_pilot_manifest_v1_2.json"
 
     assert _sha256(census_p) == PINNED_CENSUS_V1_SHA256
     assert _sha256(sidecar_p) == PINNED_SIDECAR_V1_1_SHA256
-    assert _sha256(manifest_p) == PINNED_PILOT_MANIFEST_V1_1_SHA256
+    assert _sha256(manifest_v11_p) == PINNED_PILOT_MANIFEST_V1_1_SHA256
+    assert _sha256(manifest_v12_p) == PINNED_PILOT_MANIFEST_V1_2_SHA256
 
-    sidecar = json.loads(sidecar_p.read_text(encoding="utf-8"))
-    manifest = json.loads(manifest_p.read_text(encoding="utf-8"))
-
-    assert sidecar["base_census_sha256"] == PINNED_CENSUS_V1_SHA256
-    assert manifest["selected_max_option"] == "Option_A1_primary_cohort"
-    assert manifest["stories260k_in_primary_ladder"] is False
+    m12 = json.loads(manifest_v12_p.read_text(encoding="utf-8"))
     assert (
-        manifest["sub_1m_large_vocab_text_cell_status"]
-        == "ABSENT_IN_BOUNDED_SEARCH_EMPTY_CELL"
+        m12["selected_max_option"]
+        == "Option_A3_skip_sub1m_focus_four_dense_hf_cells_1m_to_10m"
     )
-    assert manifest["hard_unique_param_ceiling"] == 10_000_000
+    assert m12["sub_1m_bucket_gpu_runs_skipped"] is True
+    assert m12["stories260k_in_primary_ladder"] is False
+    assert m12["external_non_hf_cifar_models_in_primary_ladder"] is False
+    assert m12["hard_unique_param_ceiling"] == 10_000_000
 
 
-def test_real_hf_v1_1_binning_port_peft_and_budget_contracts() -> None:
+def test_real_hf_v1_2_astra_five_portable_fixes() -> None:
     sidecar = json.loads(
         (EMP_DIR / "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json").read_text(
             encoding="utf-8"
         )
     )
-    manifest = json.loads(
-        (EMP_DIR / "real_hf_zoo_pilot_manifest_v1_1.json").read_text(encoding="utf-8")
+    m12 = json.loads(
+        (EMP_DIR / "real_hf_zoo_pilot_manifest_v1_2.json").read_text(encoding="utf-8")
     )
 
+    # 1. Dual binning & port/PEFT verification
     ub = sidecar["unit_and_binning_summary"]
     assert ub["raw_candidate_links_total"] == 116
     assert ub["literal_named_scrub_candidates_total"] == 111
-    assert ub["literal_111_missing_declared_datasets_count"] == 57
     assert ub["clean_candidate_links_total"] == 110
-    assert ub["clean_110_missing_declared_datasets_count"] == 56
     assert ub["links_crossing_size_bucket_from_root_to_child"] == 19
+    assert (
+        sidecar["prajjwal1_bert_tiny_vs_google_L2_H128_port_audit"][
+            "max_abs_fp32_weight_diff"
+        ]
+        == 0.0
+    )
 
-    by_child = ub["clean_110_counts_by_actual_child_N"]
-    assert by_child["100K_to_1M"] == {"vision": 5, "text": 0}
-    assert by_child["1M_to_5M"] == {"vision": 41, "text": 23}
-    assert by_child["5M_to_10M"] == {"vision": 24, "text": 17}
-    assert sum(v for cell in by_child.values() for v in cell.values()) == 110
-
-    by_root = ub["clean_110_counts_by_root_N"]
-    assert by_root["100K_to_1M"] == {"vision": 0, "text": 0}
-    assert by_root["1M_to_5M"] == {"vision": 32, "text": 23}
-    assert by_root["5M_to_10M"] == {"vision": 38, "text": 17}
-    assert sum(v for cell in by_root.values() for v in cell.values()) == 110
-
-    port = sidecar["prajjwal1_bert_tiny_vs_google_L2_H128_port_audit"]
-    assert port["is_exact_weight_port"] is True
-    assert port["shared_parameter_tensors"] == 46
-    assert port["max_abs_fp32_weight_diff"] == 0.0
-
-    strict_mods = sidecar["strict_cpu_module_and_tied_storage_audits"]
-    assert strict_mods["google/t5-efficient-tiny"]["embedding_unique_params_strict"] == 8_224_768
-    assert strict_mods["google/t5-efficient-tiny"]["unique_params_by_data_ptr"] == 15_570_688
-    assert strict_mods["roneneldan/TinyStories-1M"]["head_unique_params_strict"] == 0
-    assert strict_mods["roneneldan/TinyStories-1M"]["trunk_unique_params_strict"] == 398_464
-    assert strict_mods["roneneldan/TinyStories-1M"]["unique_params_by_data_ptr"] == 3_745_984
-
-    pefts = {
-        row["adapter_repo_id"]: row
-        for row in sidecar["peft_deep_merge_and_nonzero_ba_audits"]
+    # 2. Author-disjoint train_cal vs dev_val statistical cohort (0 author overlap)
+    cohort = m12["author_disjoint_statistical_cohort_for_p3_and_stage3_promotion"]
+    train_authors = {
+        row["author_namespace"] for row in cohort["train_cal_author_lineages"]
     }
-    food_lora = pefts["Saeid/mobilevit-x-small-finetuned-lora-food101"]
-    assert food_lora["eligible_for_pilot"] is True
-    assert food_lora["min_scaled_ba_frob_norm"] > 1.0
-    assert food_lora["merge_and_unload_max_logit_diff"] <= 1e-4
-    assert food_lora["post_merge_unique_params"] == 1_971_733
+    dev_authors = {
+        row["author_namespace"] for row in cohort["dev_val_unseen_author_lineages"]
+    }
+    assert len(train_authors) == 7
+    assert len(dev_authors) == 9
+    assert train_authors.isdisjoint(dev_authors)
+    assert "gokuls" not in train_authors | dev_authors
+    assert "matthieulel" not in train_authors | dev_authors
 
-    cost = manifest["bounded_first_dispatch_cost_matrix"]
-    assert cost["sealed_test_looks_in_pilot"] == 0
-    assert cost["worst_case_pre_dispatch_reservation_usd"] <= manifest["pilot_study_subcap_usd"]
-    assert manifest["approved_real_hf_total_carveout_usd"] == 12.0
-    assert manifest["global_project_cap_usd"] == 50.0
+    # 3. Harmonized $3.00 Stage-2->Stage-3 threshold & Galaxy10-safe bank sizes
+    rules = m12["earned_next_stage_and_one_look_escrow_rules"]
+    assert rules["conservative_stage2_cumulative_spend_threshold_usd"] == 3.0
+    assert "<= $3.00" in rules["stage2_dev_earns_stage3_5m_10m_expansion_if"]
 
-    p2 = manifest["sub_experiment_p2_small_bucket_sparse_to_dense_superposition"]
-    assert p2["behavior_density_grid_B"] == [1, 2, 4, 6, 8, 10]
-    widths = [row["edited_stage3_trunk_width_d"] for row in p2["matched_two_width_backbone_pair"]]
-    assert widths == [192, 464]
+    banks = m12["frozen_split_and_provenance_contract"]["concrete_split_safe_bank_sizes"]
+    max_dfit = max(banks["D_fit_budget_grid_P"])
+    assert max_dfit == 512
+    total_non_p2 = (
+        banks["P_probe_reference_examples"]
+        + max_dfit
+        + banks["D_prot_examples"]
+        + banks["D_audit_examples"]
+    )
+    assert total_non_p2 == 1152
+    assert total_non_p2 <= 1774
 
-    p3 = manifest["sub_experiment_p3_quantized_subject_training_and_precision_stability"]
+    # 4. P1 Food-101 binned strictly by actual child N & P2 strictly <= 5,000,000
+    f101 = m12["sub_experiment_p1_matched_real_hf_trees"][
+        "food101_cross_design_binned_strictly_by_actual_child_N"
+    ]
+    assert all(1_000_000 <= r["child_unique_params"] <= 5_000_000 for r in f101["1M_to_5M"])
+    assert all(5_000_000 < r["child_unique_params"] <= 10_000_000 for r in f101["5M_to_10M"])
+
+    p2 = m12["sub_experiment_p2_1m_to_5m_sparse_to_dense_superposition"]
+    assert all(
+        1_000_000 <= r["child_unique_params_N"] <= 5_000_000
+        for r in p2["eligible_1m_to_5m_hf_roots_strict_child_N_lte_5m"]
+    )
+    b10 = p2["combination_subset_function_and_seed_table"]["B_10_dev_val_full_active"]
+    assert b10["distinct_active_subsets"] == 1
+    assert b10["distinct_target_functions"] == 6
+    qual = p2["argmax_changing_behavior_intervention_contract"][
+        "pre_codec_qualification_on_separate_D_qual_192"
+    ]
+    assert qual["unedited_identity_root_changed_case_baseline"] == 0.0
+    assert qual["min_active_per_behavior_changed_case_agreement"] == 0.80
+
+    # 5. P3 zero-FP32-target arms & storage-vs-compute efficiency rule
+    p3 = m12["sub_experiment_p3_quantized_subject_training_and_precision_stability"]
     arm_map = {a["arm_id"]: a for a in p3["training_subject_precision_arms"]}
     assert arm_map["train_INT8_subjects_only"]["fp32_subject_forwards_during_training"] == 0
     assert arm_map["train_INT4_subjects_only"]["fp32_subject_forwards_during_training"] == 0
+    assert (
+        "STORAGE_COMPRESSION_PASS_ONLY"
+        in p3["efficiency_claim_decision_rule"]["storage_only_vs_compute_efficiency_verdict"]
+    )
