@@ -7,10 +7,15 @@ from typing import Any
 
 import pytest
 import torch
+from PIL import Image
 
+from model_zoo.muat_lib.harness.billing_guard import ProjectBillingGuard
 from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
 from model_zoo.muat_lib.real_hf_pilot import (
+    BranchSpec,
     aggregate_and_render_stage2_pilot,
+    all_candidate_code_match_credit,
+    all_candidate_tie_aware_argmax_credit,
     assert_repo_allowed_in_stage2,
     audit_head_hook_parity_on_2_public_examples,
     build_label_remapper,
@@ -18,10 +23,15 @@ from model_zoo.muat_lib.real_hf_pilot import (
     compute_p1_author_cluster_promotion_verdict,
     count_unique_params_by_data_ptr,
     evaluate_p3_post_edit_7arm_stability,
+    fit_and_admit_p1_branch_pre_audit,
+    fit_p2_root_pre_eval,
     load_stage2_branch_specs_from_sidecar,
     load_strict_hf_module,
     quantize_tensor_with_metadata,
     run_p3_quantized_training_and_galleries,
+    score_admitted_p1_branch_on_audit,
+    score_p2_root_on_eval_and_patch_conflict,
+    slice_and_verify_p1_banks,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -329,6 +339,7 @@ def test_option1_quarantine_bert_hook_parity_and_report_hygiene(tmp_path: Path) 
                 "fixed_root_dsub_8_tv": 0.06,
                 "fixed_root_dsub_16_tv": 0.03,
                 "fixed_root_dsub_32_tv": 0.01,
+                "qualified_only_dz_16_scaled32xB_tv": 0.02,
                 "root_d_act": 384,
                 "root_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
             }
@@ -409,3 +420,252 @@ def test_option1_quarantine_bert_hook_parity_and_report_hygiene(tmp_path: Path) 
     md_tmp.write_text(md_txt, encoding="utf-8")
     hyg = verify_markdown_repo_hygiene([md_tmp])
     assert hyg["markdown_files_checked"] == 1
+
+
+def test_v1_2_3_stage_separation_p2_unassessable_p3_tie_credit_and_billing(
+    tmp_path: Path,
+) -> None:
+    # 1. Fail-closed one-app-one-study billing check
+    guard = ProjectBillingGuard(tmp_path / "billing_reg.json")
+    bad_reg = {
+        "entries": [
+            {
+                "app_id": "ap-split123",
+                "reserved_upper_bound_usd": 0.05,
+                "status": "FAILED_RETAINED_RESERVATION",
+                "study_id": "ablation_lane",
+            }
+        ],
+        "historical_closed_spend_usd": 0.0,
+        "provider_settled_apps": {
+            "ap-split123": {
+                "cost_usd": 0.02,
+                "description": "muat-real-hf-pilot-v1-2",
+                "study_id": "real_hf_pilot",
+            }
+        },
+    }
+    with pytest.raises(ValueError, match="One-app-one-study violation"):
+        guard.compute_effective_spend(bad_reg)
+
+    # 2. Physical P1 Stage-A / Stage-B separation & edit SHA-256 invariance (100% offline vision dummy)
+    class _TinyVisionNet(torch.nn.Module):
+        def __init__(self, num_classes: int, *, constant_cls: int | None = None) -> None:
+            super().__init__()
+            self.pool = torch.nn.AdaptiveAvgPool2d((1, 1))
+            self.proj = torch.nn.Linear(3, 8, bias=False)
+            self.head = torch.nn.Linear(8, num_classes)
+            with torch.no_grad():
+                self.proj.weight.zero_()
+                for c_idx in range(3):
+                    self.proj.weight[c_idx, c_idx] = 1.0
+                    self.proj.weight[c_idx + 3, c_idx] = -1.0
+                self.head.weight.zero_()
+                self.head.bias.zero_()
+                if constant_cls is not None:
+                    self.head.bias.fill_(-5.0)
+                    self.head.bias[constant_cls] = 5.0
+                else:
+                    # Deterministic 4-quadrant RGB classifier (classes 0=R, 1=G, 2=B, 3=dark)
+                    self.head.weight[0, 0] = 3.0
+                    self.head.weight[1, 1] = 3.0
+                    self.head.weight[2, 2] = 3.0
+                    if num_classes > 3:
+                        self.head.weight[3, 3] = 1.5
+                        self.head.weight[3, 4] = 1.5
+                        self.head.weight[3, 5] = 1.5
+
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            h = self.proj(self.pool(x).flatten(1))
+            return self.head(h)
+
+    parent_v = _TinyVisionNet(6).eval()
+    child_const = _TinyVisionNet(4, constant_cls=2).eval()
+    child_active = _TinyVisionNet(4).eval()
+
+    palette = [
+        lambda k: (255 - k, 10, 10),
+        lambda k: (10, 255 - k, 10),
+        lambda k: (10, 10, 255 - k),
+        lambda k: (5 + k, 5 + k, 5 + k),
+    ]
+    synth_rows = [
+        {
+            "group_hash": f"g_{i:04d}",
+            "image": Image.new("RGB", (32, 32), color=palette[i % 4](i // 4)),
+            "label": i % 4,
+        }
+        for i in range(88)
+    ]
+    spec_synth = BranchSpec(
+        branch_id="synth_author__tiny_vis",
+        role="train_cal",
+        scheduled_dev_index=None,
+        modality="vision",
+        size_bucket="1M_to_5M",
+        author_namespace="synth_author",
+        parent_repo_id="synth_root/parent_vis",
+        parent_revision="1" * 40,
+        child_repo_id="synth_author/tiny_vis",
+        child_revision="0" * 40,
+        expected_child_unique_params=250,
+        finetune_kind="full_finetune",
+        dataset_key="synth_vision_4way",
+        num_labels=4,
+        is_causal_lm=False,
+        upstream_split_provenance="SYNTHETIC_UNIT_TEST",
+        exact_retrieval_status="ELIGIBLE",
+    )
+    p_meta = {"is_timm_module": True, "strict_true_verified": True, "unique_params_by_data_ptr": 260}
+    c_meta = {
+        "id2label": {},
+        "is_timm_module": True,
+        "strict_true_verified": True,
+        "unique_params_by_data_ptr": 250,
+    }
+    sl = slice_and_verify_p1_banks(
+        spec_synth,
+        synth_rows,
+        p_probe_size=12,
+        d_fit_budgets=(8, 20),
+        d_prot_size=16,
+        d_audit_size=16,
+    )
+    stage_a_const = fit_and_admit_p1_branch_pre_audit(
+        spec_synth,
+        parent_mod=parent_v,
+        parent_meta=p_meta,
+        child_mod=child_const,
+        child_meta=c_meta,
+        rows_probe=sl["rows_probe"],
+        rows_fit_max=sl["rows_fit_max"],
+        rows_prot_fit=sl["rows_prot_fit"],
+        dataset_label_names=["c0", "c1", "c2", "c3"],
+        split_provenance="SYNTHETIC_UNIT_TEST",
+        bank_digests=sl["bank_digests"],
+        device=torch.device("cpu"),
+        d_fit_budgets=(8, 20),
+        eff_budgets=(8, 20),
+    )
+    assert stage_a_const["admitted_for_audit_scoring"] is False
+    assert stage_a_const["d_audit_forwards_executed"] == 0
+    with pytest.raises(RuntimeError, match="Refusing Stage-B D_audit forward"):
+        score_admitted_p1_branch_on_audit(
+            stage_a_const,
+            parent_mod=parent_v,
+            child_mod=child_const,
+            rows_prot_eval=sl["rows_prot_eval"],
+            rows_audit=sl["rows_audit"],
+            device=torch.device("cpu"),
+        )
+
+    # Make child_active predict labels above chance on D_fit_stop so it admits cleanly
+    stage_a_ok = fit_and_admit_p1_branch_pre_audit(
+        spec_synth,
+        parent_mod=parent_v,
+        parent_meta=p_meta,
+        child_mod=child_active,
+        child_meta=c_meta,
+        rows_probe=sl["rows_probe"],
+        rows_fit_max=sl["rows_fit_max"],
+        rows_prot_fit=sl["rows_prot_fit"],
+        dataset_label_names=["c0", "c1", "c2", "c3"],
+        split_provenance="SYNTHETIC_UNIT_TEST",
+        bank_digests=sl["bank_digests"],
+        device=torch.device("cpu"),
+        d_fit_budgets=(8, 20),
+        eff_budgets=(8, 20),
+    )
+    assert stage_a_ok["admitted_for_audit_scoring"] is True
+    scored_1 = score_admitted_p1_branch_on_audit(
+        stage_a_ok,
+        parent_mod=parent_v,
+        child_mod=child_active,
+        rows_prot_eval=sl["rows_prot_eval"],
+        rows_audit=sl["rows_audit"],
+        device=torch.device("cpu"),
+    )
+    scored_2 = score_admitted_p1_branch_on_audit(
+        stage_a_ok,
+        parent_mod=parent_v,
+        child_mod=child_active,
+        rows_prot_eval=list(reversed(sl["rows_audit"][:8])),
+        rows_audit=synth_rows[64:80],
+        device=torch.device("cpu"),
+    )
+    assert scored_1["fitted_edit_packet_sha256"] == stage_a_ok["fitted_edit_packet_sha256"]
+    assert scored_2["fitted_edit_packet_sha256"] == stage_a_ok["fitted_edit_packet_sha256"]
+
+    # 3. P2 UNASSESSABLE missing-group rule on D_qual + Phase-B edit SHA-256 invariance
+    gen = torch.Generator().manual_seed(20261288)
+    d_p2, k_p2 = 16, 65
+    h_con = torch.randn((180, d_p2), generator=gen)
+    z0_con = torch.randn((180, k_p2), generator=gen)
+    y_con = torch.tensor([i % k_p2 for i in range(180)], dtype=torch.long)
+    # Omit group 9 (classes 54..59) completely from D_qual so checkpoints needing group 9 are UNASSESSABLE!
+    y_qul_missing_g9 = torch.tensor([i % 54 for i in range(108)], dtype=torch.long)
+    p2_a = fit_p2_root_pre_eval(
+        root_id="synth_p2_root",
+        d_act=d_p2,
+        num_classes=k_p2,
+        h_con=h_con,
+        z0_con=z0_con,
+        y_true_con=y_con,
+        h_prot_fit=torch.randn((16, d_p2), generator=gen),
+        h_prb=torch.randn((64, d_p2), generator=gen),
+        z0_prb=torch.randn((64, k_p2), generator=gen),
+        h_qul=torch.randn((108, d_p2), generator=gen),
+        z0_qul=torch.randn((108, k_p2), generator=gen),
+        y_true_qul=y_qul_missing_g9,
+    )
+    g9_ckpts = [ck for ck in p2_a["constructed_ckpts"] if 9 in ck["active_groups"]]
+    assert len(g9_ckpts) > 0
+    for ck in g9_ckpts:
+        assert ck["d_qual"]["unassessable"] is True
+        assert ck["d_qual"]["passed_d_qual"] is False
+        assert ck["d_qual"]["d_qual_status"] == "UNASSESSABLE_MISSING_REQUIRED_ACTIVE_GROUP"
+
+    h_ev1 = torch.randn((40, d_p2), generator=gen)
+    z_ev1 = torch.randn((40, k_p2), generator=gen)
+    y_ev1 = torch.tensor([i % k_p2 for i in range(40)], dtype=torch.long)
+    p2_b1 = score_p2_root_on_eval_and_patch_conflict(
+        p2_a, h_evl=h_ev1, z0_evl=z_ev1, y_true_evl=y_ev1
+    )
+    p2_b2 = score_p2_root_on_eval_and_patch_conflict(
+        p2_a, h_evl=-3.0 * h_ev1 + 1.0, z0_evl=2.0 * z_ev1, y_true_evl=y_ev1
+    )
+    assert p2_b1["fitted_p2_packet_sha256"] == p2_a["fitted_p2_packet_sha256"]
+    assert p2_b2["fitted_p2_packet_sha256"] == p2_a["fitted_p2_packet_sha256"]
+
+    # 4. P3 all-candidate `1 / k` collision/tie credit & suppressed TRAINING_EFFICIENCY_CONFIRMED
+    assert all_candidate_code_match_credit([b"Q0", b"Q0", b"Q1"], b"Q0", 0) == (0.5, 2)
+    assert all_candidate_code_match_credit([b"Q0", b"Q0", b"Q1"], b"Q0", 2) == (0.0, 2)
+    assert all_candidate_tie_aware_argmax_credit(torch.tensor([0.8, 0.8, 0.1]), 1) == (0.5, 2)
+
+    p3_res = run_p3_quantized_training_and_galleries(
+        gallery_id="G_tie_check",
+        modality="vision",
+        train_subjects=[
+            {"dw": torch.randn((4, 8), generator=gen) * 0.2, "db": torch.zeros((4,))}
+            for _ in range(5)
+        ],
+        unseen_fp32_eval_subjects=[
+            {"dw": torch.randn((4, 8), generator=gen) * 0.2, "db": torch.zeros((4,))}
+            for _ in range(4)
+        ],
+        h_probe=torch.randn((24, 8), generator=gen),
+        z0_probe=torch.randn((24, 4), generator=gen),
+        h_eval=torch.randn((20, 8), generator=gen),
+        z0_eval=torch.randn((20, 4), generator=gen),
+        device=torch.device("cpu"),
+    )
+    assert p3_res["endpoint_scope"] == "HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC"
+    assert (
+        p3_res["registered_author_heldout_full_subject_efficiency_endpoint"]
+        == "UNMEASURED_IN_STAGE2_DIAGNOSTIC"
+    )
+    assert all(
+        c["verdict"] != "TRAINING_EFFICIENCY_CONFIRMED"
+        for c in p3_res["primary_3x4_efficiency_cells"]
+    )
+

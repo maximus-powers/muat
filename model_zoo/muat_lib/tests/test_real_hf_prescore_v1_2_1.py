@@ -8,12 +8,16 @@ from pathlib import Path
 from model_zoo.muat_lib.real_hf_prescore import (
     B10_HADAMARD12_SIGN_STRINGS,
     PRESERVED_PRESCORE_V1_2_1_SHA256,
+    PRESERVED_PRESCORE_V1_2_2_SHA256,
     build_prescore_v1_2_1_artifact,
     build_prescore_v1_2_2_artifact,
+    build_prescore_v1_2_3_artifact,
     compute_convex_target_distribution,
+    compute_ytrue_routed_convex_target_distribution,
     permute_food101_class_within_group,
     verify_prescore_v1_2_1_invariants,
     verify_prescore_v1_2_2_invariants,
+    verify_prescore_v1_2_3_invariants,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -22,6 +26,12 @@ PRESCORE_PATH = (
     / "milestones"
     / "06_empirical_and_open_llms"
     / "real_hf_zoo_pilot_prescore_v1_2_1.json"
+)
+PRESCORE_V122_PATH = (
+    REPO_ROOT
+    / "milestones"
+    / "06_empirical_and_open_llms"
+    / "real_hf_zoo_pilot_prescore_v1_2_2.json"
 )
 
 
@@ -103,3 +113,92 @@ def test_prescore_v1_2_2_option1_quarantine_and_electra_size_correction() -> Non
         art_v122["astra_replacement_release_disposition"]["quarantine_status"]
         == "QUARANTINED_PARENT_NATIVE_FULL_MODULE_STRICT_LOAD_FAILED"
     )
+
+
+def test_prescore_v1_2_3_ytrue_routing_collisions_and_invariants() -> None:
+    assert PRESCORE_V122_PATH.exists()
+    assert (
+        hashlib.sha256(PRESCORE_V122_PATH.read_bytes()).hexdigest()
+        == PRESERVED_PRESCORE_V1_2_2_SHA256
+    )
+
+    # 1. Changed case (`y_true=0`, `+1` swap -> `t=1 != y0=80`)
+    p_chg = [0.002] * 101
+    p_chg[80] = 0.80
+    s_chg = sum(p_chg)
+    p_chg = [v / s_chg for v in p_chg]
+    r_chg = compute_ytrue_routed_convex_target_distribution(
+        p_chg, y_true=0, active_group_to_sign={0: 1}
+    )
+    assert r_chg["in_active_slice"] is True
+    assert r_chg["is_changed_case"] is True
+    assert r_chg["is_collision"] is False
+    assert r_chg["target_class"] == 1
+    assert max(range(101), key=lambda i: r_chg["p_star"][i]) == 1
+    assert r_chg["p_star"][1] - p_chg[1] >= 0.375 - 1e-6
+
+    # 2. Collision case (`y_true=0`, `+1` swap -> `t=1 == y0=1`, no substitute class!)
+    p_col = [0.0] * 101
+    p_col[1] = 0.75
+    p_col[0] = 0.25
+    r_col = compute_ytrue_routed_convex_target_distribution(
+        p_col, y_true=0, active_group_to_sign={0: 1}
+    )
+    assert r_col["in_active_slice"] is True
+    assert r_col["is_changed_case"] is False
+    assert r_col["is_collision"] is True
+    assert r_col["target_class"] == 1
+
+    # 3. External 41-class protected (`y_true=75 >= 60`)
+    r_ext = compute_ytrue_routed_convex_target_distribution(
+        p_chg, y_true=75, active_group_to_sign={0: 1}
+    )
+    assert r_ext["in_active_slice"] is False
+    assert r_ext["is_external_protected"] is True
+    assert r_ext["p_star"] == p_chg
+
+    # 4. Full v1.2.3 prescore invariant check
+    art_v123 = build_prescore_v1_2_3_artifact(
+        REPO_ROOT,
+        bert_hook_parity_preflight={
+            "child_or_daudit_queries_in_preflight": 0,
+            "parents_verified": [
+                {
+                    "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+                    "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+                    "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+                    "public_probe_validation_examples_queried": 2,
+                }
+            ],
+        },
+        expected_p1_bank_digests={"ethz/food101": {"D_audit_sha256": "0" * 64}},
+        expected_p2_stratified_banks={
+            "ethz/food101": {
+                "D_eval_total": 384,
+                "D_prot_fit_total": 64,
+                "D_qual_external_protected_count": 42,
+                "D_qual_per_group_counts": [15] * 10,
+                "D_qual_total": 192,
+                "all_6_banks_pairwise_disjoint": True,
+            }
+        },
+        massive_60intent_bijection_audit={
+            "strict_1to1_bijection_verified": True,
+            "unique_intent_ids": 60,
+            "unique_intent_texts": 60,
+        },
+        cpu_acceptance_proofs={
+            "admission_failure_zero_audit_calls_verified": True,
+            "evalstate_negative_control_zero_audit_forwards_verified": True,
+            "evaluation_features_cannot_alter_fitted_edits_verified": True,
+            "xuancoblab2023_declared_polarity_and_descriptive_flag_verified": True,
+        },
+    )
+    res_v123 = verify_prescore_v1_2_3_invariants(art_v123, repo_root=REPO_ROOT)
+    assert res_v123["prescore_v1_2_3_invariants_passed"] is True
+    assert res_v123["cosigned_pilot_subcap_usd"] == 4.25
+    assert res_v123["food101_p2_d_qual"] == 192
+    assert res_v123["food101_p2_d_eval"] == 384
+    assert res_v123["qualifying_above_chance_dev_branches"] == 6
+    assert res_v123["prospective_stage3_disposition"] == "STAGE_3_NOT_EARNED"
+

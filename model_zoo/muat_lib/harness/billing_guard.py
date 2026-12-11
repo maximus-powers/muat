@@ -59,10 +59,25 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-xiqhB56nyesDgJA07pPZ2W": "ablation_lane",
     "ap-dL5vTNknKo7OYfxyY33a6n": "ablation_lane",
     "ap-zABGyHDrZvTyaqRbj0iERV": "ablation_lane",
-    # Real-HF pilot independent review apps (booked once per ID)
+    # Real-HF pilot independent review & reconciled pilot CPU diagnostic apps (booked once per ID)
     "ap-dIi9tvYrc2KxAT8YSH8tJf": "real_hf_pilot",
     "ap-Dgh2EDmId4fFALZd0NVfB2": "real_hf_pilot",
     "ap-uORKIxlnY9wMaDDNfv41Px": "real_hf_pilot",
+    "ap-WDg071rcq3TR2XT7n2HXdE": "real_hf_pilot",
+    "ap-a8HmclQVysqTouDjWOI1SC": "real_hf_pilot",
+    "ap-4U2HiqgspcoAgoLvoumiBu": "real_hf_pilot",
+    "ap-AYSlskzFrCzxSCBZoj0KvX": "real_hf_pilot",
+    "ap-8v9VRMQb8aKdICCo53hFJ7": "real_hf_pilot",
+    "ap-7catCCBWjsUrHKsX0vSIhf": "real_hf_pilot",
+    "ap-yNzb8sd9VJGIpiJF6RdEfC": "real_hf_pilot",
+    "ap-F627onGj9tKKNGMLa02mXp": "real_hf_pilot",
+    "ap-CqAwLrnr3SoTMjEht6CUDN": "real_hf_pilot",
+    "ap-OCs5j0YlHgy5fBwNdJrzTj": "real_hf_pilot",
+    "ap-uZqH1HWNftzzkRhONwbsE9": "real_hf_pilot",
+    "ap-VHlKJ3oMLolxsAWuNdB7qb": "real_hf_pilot",
+    "ap-v8HGfEKe2BHN3zUnmhRFc5": "real_hf_pilot",
+    "ap-zN0WVQ1FliXNlwMUsakYr3": "real_hf_pilot",
+    "ap-hccLDUlX69e6t4AG7RCMJO": "real_hf_pilot",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",
@@ -121,7 +136,7 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "ablation_lane": 3.75,
     "docs_infra": 0.25,
     "real_zoo_census": 0.45,
-    "real_hf_pilot": 2.50,
+    "real_hf_pilot": 4.25,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -138,7 +153,21 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "to_study_id": "s1r",
         "to_subcap_after_usd": 4.75,
         "to_subcap_before_usd": 4.50,
-    }
+    },
+    {
+        "amount_usd": 1.75,
+        "approved_at_commit": "b069cfe",
+        "authority": (
+            "Max $12.00 Real-HF / $50.00 global standing autonomy + Astra co-signed "
+            "$4.25 real_hf_pilot sub-cap with one-app-one-study 15-CPU reconciliation"
+        ),
+        "from_study_id": "real_hf_12p00_envelope",
+        "from_subcap_after_usd": 7.30,
+        "from_subcap_before_usd": 9.05,
+        "to_study_id": "real_hf_pilot",
+        "to_subcap_after_usd": 4.25,
+        "to_subcap_before_usd": 2.50,
+    },
 ]
 
 
@@ -293,6 +322,26 @@ class ProjectBillingGuard:
         settled: dict[str, dict[str, Any]] = data.get("provider_settled_apps", {})
         entries: list[dict[str, Any]] = data.get("entries", [])
 
+        # Fail-closed one-app-one-study invariant check across local entries & provider settled rows
+        studies_by_app: dict[str, set[str]] = {}
+        for raw_aid, meta in settled.items():
+            aid_chk = str(raw_aid).strip()
+            if aid_chk and meta.get("study_id"):
+                studies_by_app.setdefault(aid_chk, set()).add(str(meta["study_id"]))
+        for ent in entries:
+            aid_chk = str(ent.get("app_id") or "").strip()
+            if aid_chk and ent.get("study_id"):
+                studies_by_app.setdefault(aid_chk, set()).add(str(ent["study_id"]))
+        split_apps = {
+            aid_k: sorted(s_set)
+            for aid_k, s_set in studies_by_app.items()
+            if len(s_set) > 1
+        }
+        if split_apps:
+            raise ValueError(
+                f"One-app-one-study violation (split study_id attribution): {split_apps!r}"
+            )
+
         settled_by_app: dict[str, float] = {}
         for raw_aid, meta in settled.items():
             aid = str(raw_aid).strip()
@@ -336,6 +385,11 @@ class ProjectBillingGuard:
         """Atomically merge settled Modal provider rows (`{app_id: {cost_usd, study_id}}`)."""
         with self._exclusive_registry_lock():
             data = self._load_registry_unlocked()
+            local_study_by_app = {
+                str(e.get("app_id") or "").strip(): str(e["study_id"])
+                for e in data.get("entries", [])
+                if str(e.get("app_id") or "").strip() and e.get("study_id")
+            }
             settled = data.setdefault("provider_settled_apps", {})
             for raw_aid, meta in apps.items():
                 aid = str(raw_aid).strip()
@@ -344,10 +398,15 @@ class ProjectBillingGuard:
                 c_val = float(meta["cost_usd"])
                 if not math.isfinite(c_val) or c_val < 0.0:
                     raise ValueError(f"Invalid provider cost_usd for {aid}: {meta!r}")
+                eff_study = (
+                    KNOWN_EXTERNAL_APP_STUDY_MAP.get(aid)
+                    or local_study_by_app.get(aid)
+                    or str(meta["study_id"])
+                )
                 settled[aid] = {
                     "cost_usd": round(c_val, 8),
                     "description": str(meta.get("description", "")),
-                    "study_id": str(meta["study_id"]),
+                    "study_id": eff_study,
                 }
             self._save_registry_unlocked(data)
             return data
@@ -433,6 +492,34 @@ class ProjectBillingGuard:
                     else:
                         entries.append(norm_ent)
                         by_eid[eid] = norm_ent
+
+            # Reconcile one-app-one-study attribution across local entries & provider rows,
+            # preserving all reservations and local obligations untouched!
+            for ent in entries:
+                aid = str(ent.get("app_id") or "").strip()
+                stg = str(ent.get("stage") or "").strip()
+                if (
+                    aid in KNOWN_EXTERNAL_APP_STUDY_MAP
+                ):
+                    ent["study_id"] = KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
+                elif stg.startswith("real_hf_pilot_") or stg == "ablation_stage2_22branch_dfit_only_cpu_audit":
+                    ent["study_id"] = "real_hf_pilot"
+
+            local_study_by_app: dict[str, str] = {}
+            for ent in entries:
+                aid = str(ent.get("app_id") or "").strip()
+                if aid and ent.get("study_id"):
+                    local_study_by_app[aid] = str(ent["study_id"])
+
+            settled_map: dict[str, dict[str, Any]] = data.setdefault(
+                "provider_settled_apps", {}
+            )
+            for aid, meta in settled_map.items():
+                if aid in KNOWN_EXTERNAL_APP_STUDY_MAP:
+                    meta["study_id"] = KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
+                elif aid in local_study_by_app:
+                    meta["study_id"] = local_study_by_app[aid]
+
             self._save_registry_unlocked(data)
             return data
 

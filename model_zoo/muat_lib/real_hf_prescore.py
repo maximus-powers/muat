@@ -27,6 +27,9 @@ RELEASED_MANIFEST_V1_2_SHA256 = (
 PRESERVED_PRESCORE_V1_2_1_SHA256 = (
     "e769fead6db20b27186b1f9851a2263227dfa8890ed51f5b2f3f2dfa92498aad"
 )
+PRESERVED_PRESCORE_V1_2_2_SHA256 = (
+    "0a1dc0ef66290704ea20c3090444f4eaafed098feff626de35d3a32834d5feb3"
+)
 FROZEN_STAGE2_CODE_RELPATHS: tuple[str, ...] = (
     "model_zoo/muat_lib/real_hf_pilot.py",
     "model_zoo/muat_lib/real_hf_prescore.py",
@@ -112,6 +115,58 @@ def compute_convex_target_distribution(
         p_star[y_tgt] += alpha
         return p_star, True, y0, y_tgt
     return list(probs), False, y0, y0
+
+
+def compute_ytrue_routed_convex_target_distribution(
+    p0: Sequence[float],
+    y_true: int,
+    active_group_to_sign: Mapping[int, int],
+    alpha: float = TARGET_MIX_ALPHA,
+) -> dict[str, Any]:
+    """Compute ground-truth-routed target `p*(x)` (`t = pi_s(y_true)`) with collision tracking.
+
+    - Uses the same frozen signed permutations `pi_{+1}` (`offset ^ 1`) and `pi_{-1}`
+      (`(offset + 2) % 6`) of `y_true` across all roots (never picking a substitute class).
+    - Predeclares the changed subset `t != argmax(p0)` where `0.75 * (1 - p0[t]) >= 0.375`
+      and `argmax(p*) == t`, and records collisions `t == argmax(p0)` separately.
+    """
+    probs = [float(v) for v in p0]
+    if len(probs) < 60:
+        raise ValueError("Expected >= 60 classes for 10x6 behavior groups.")
+    if not (0 <= int(y_true) < len(probs)):
+        raise ValueError(f"y_true={y_true} out of range for {len(probs)} classes.")
+    y0 = max(range(len(probs)), key=lambda i: probs[i])
+    is_external_protected = int(y_true) >= 60
+    group_id = (int(y_true) // 6) if not is_external_protected else -1
+    if group_id in active_group_to_sign:
+        t_cls = permute_food101_class_within_group(
+            int(y_true), group_id, int(active_group_to_sign[group_id])
+        )
+        p_star = [(1.0 - alpha) * v for v in probs]
+        p_star[t_cls] += alpha
+        is_changed = t_cls != y0
+        return {
+            "group_id": group_id,
+            "in_active_slice": True,
+            "is_changed_case": is_changed,
+            "is_collision": not is_changed,
+            "is_external_protected": False,
+            "p_star": p_star,
+            "target_class": t_cls,
+            "y0": y0,
+            "y_true": int(y_true),
+        }
+    return {
+        "group_id": group_id,
+        "in_active_slice": False,
+        "is_changed_case": False,
+        "is_collision": False,
+        "is_external_protected": is_external_protected,
+        "p_star": list(probs),
+        "target_class": y0,
+        "y0": y0,
+        "y_true": int(y_true),
+    }
 
 
 def build_p2_combination_rows() -> list[dict[str, Any]]:
@@ -798,6 +853,319 @@ def write_prescore_v1_2_2_json(
         repo_root, bert_hook_parity_preflight=bert_hook_parity_preflight
     )
     verify_prescore_v1_2_2_invariants(art, repo_root=repo_root)
+    txt = json.dumps(art, indent=2, sort_keys=True) + "\n"
+    out_path.write_text(txt, encoding="utf-8")
+    return hashlib.sha256(txt.encode("utf-8")).hexdigest()
+
+
+def build_prescore_v1_2_3_artifact(
+    repo_root: Path,
+    *,
+    bert_hook_parity_preflight: Mapping[str, Any],
+    expected_p1_bank_digests: Mapping[str, Any],
+    expected_p2_stratified_banks: Mapping[str, Any],
+    massive_60intent_bijection_audit: Mapping[str, Any],
+    cpu_acceptance_proofs: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Build versioned `prescore_v1_2_3` implementing Astra's `b069cfe` co-signed amendment."""
+    base_v122 = build_prescore_v1_2_2_artifact(
+        repo_root, bert_hook_parity_preflight=bert_hook_parity_preflight
+    )
+    branches_v123: list[dict[str, Any]] = []
+    for br in base_v122["scheduled_9_dev_val_branches_fixed_denominator"]["branches"]:
+        b_copy = dict(br)
+        if int(b_copy["branch_index"]) == 6:
+            b_copy["declared_id2label_polarity"] = {"0": "negative", "1": "positive"}
+            b_copy["observed_dfit_stop_sanity"] = (
+                "FAILED_REGISTERED_ABOVE_CHANCE_DFIT_STOP_25_OF_51_LE_0P50"
+            )
+            b_copy["per_branch_disposition"] = (
+                "DESCRIPTIVE_FIDELITY_ONLY_CHANCE_LEVEL_NATIVE_RECOVERY_FLAGGED"
+            )
+            b_copy["qualifying_promotion_win_eligible"] = False
+        else:
+            b_copy["qualifying_promotion_win_eligible"] = bool(
+                b_copy["primary_grid_feasible"]
+            )
+        branches_v123.append(b_copy)
+
+    qual_elig = sum(1 for b in branches_v123 if b["qualifying_promotion_win_eligible"])
+    desc_elig = sum(1 for b in branches_v123 if b["primary_grid_feasible"])
+
+    return {
+        "astra_b069cfe_cosigned_v1_2_3_amendment": {
+            "cosigned_pilot_subcap_usd": 4.25,
+            "one_app_one_study_15_cpu_jobs_reconciled": True,
+            "p1_contract_updates": {
+                "audit_train_physical_stage_separation": (
+                    "Stage A (`fit_and_admit_p1_branch_pre_audit`) receives only "
+                    "`P_probe + D_fit + D_prot_fit` (0 `D_audit` or `D_prot_eval` inputs); "
+                    "Stage B (`score_admitted_p1_branch_on_audit`) executes separately "
+                    "only on admitted branches and verifies SHA-256 invariance of all "
+                    "Stage-A fitted tensors."
+                ),
+                "bank_hash_guards_enforced_pre_forward": True,
+                "class_support_flag_label": "OBSERVED_LIMITED_CLASS_SUPPORT",
+                "disjoint_protection_banks": {
+                    "D_prot_eval_heldout_drift_rows": 64,
+                    "D_prot_fit_nullspace_svd_rows": 64,
+                },
+                "empirical_hungarian_remapping_removed": True,
+                "evalstate_train_cal_disposition": (
+                    "NEGATIVE_CONTROL_CONSTANT_ON_OBSERVED_DFIT_EXCLUDED_FROM_FIT_AND_AUDIT"
+                ),
+                "effective_train_cal_active_branches": 6,
+                "scheduled_train_cal_total_branches": 7,
+                "xuancoblab2023_dev_val_disposition": (
+                    "DESCRIPTIVE_FIDELITY_ONLY_CHANCE_LEVEL_NATIVE_RECOVERY_FLAGGED"
+                ),
+            },
+            "p2_contract_updates": {
+                "changed_subset_definition": (
+                    "t = pi_s(y_true) with frozen signed permutations (+1 pairwise swap, "
+                    "-1 cyclic +2 mod 6) identical across roots; changed subset is "
+                    "predeclared `t != argmax(p_0)` (gain `0.75*(1 - p_0[t]) >= 0.375`); "
+                    "collisions `t == argmax(p_0)` are recorded without class substitution "
+                    "and all-on-slice results are reported separately."
+                ),
+                "disjoint_protection_fit_moved_off_eval": True,
+                "food101_registered_n_eval": 384,
+                "food101_stratified_d_qual_192": "10 groups x 15 examples + 42 external protected = 192",
+                "massive_setfit_60intent_bijection_verified": True,
+                "missing_required_group_rule": "UNASSESSABLE_NEVER_DROPPED_OR_PASSED",
+                "student_probe_interface_consumes_unlabeled_inputs_only": True,
+            },
+            "p3_contract_updates": {
+                "all_candidate_collision_tie_aware_code_and_cosine_scoring": True,
+                "disjoint_gallery_96_vs_query_96_probe_views": True,
+                "endpoint_scope": "HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC",
+                "registered_author_heldout_full_subject_efficiency_endpoint": (
+                    "UNMEASURED_IN_STAGE2_DIAGNOSTIC"
+                ),
+                "training_efficiency_confirmed_verdict_suppressed": True,
+            },
+            "stage3_disposition_locked": "STAGE_3_NOT_EARNED",
+        },
+        "astra_replacement_release_disposition": base_v122[
+            "astra_replacement_release_disposition"
+        ],
+        "bert_mlm_hook_prediction_logits_preflight_parity": dict(
+            bert_hook_parity_preflight
+        ),
+        "bound_manifest_v1_2_sha256": RELEASED_MANIFEST_V1_2_SHA256,
+        "bound_released_commit_sha": RELEASED_STAGE2_COMMIT_SHA,
+        "cpu_acceptance_proofs": dict(cpu_acceptance_proofs),
+        "expected_p1_bank_digests_by_dataset": dict(expected_p1_bank_digests),
+        "expected_p2_stratified_banks": dict(expected_p2_stratified_banks),
+        "frozen_pre_dispatch_code_digests": compute_frozen_stage2_code_digests(
+            repo_root
+        ),
+        "frozen_quarantined_skip_repos": list(FROZEN_QUARANTINED_SKIP_REPOS),
+        "massive_60intent_bijection_audit": dict(massive_60intent_bijection_audit),
+        "p2_b10_hadamard12_audit": base_v122["p2_b10_hadamard12_audit"],
+        "p2_convex_target_rule": {
+            "alpha": TARGET_MIX_ALPHA,
+            "collision_policy": "Record `t == argmax(p_0)` collisions without substitute class; report changed-subset (`t != argmax(p_0)`) and all-on-slice results separately.",
+            "formula_off_slice": "p*(x) = p_0(x) (inactive internal groups and 41 external protected classes tracked separately)",
+            "formula_on_slice": "p*(x) = 0.25 * p_0(x) + 0.75 * e_{pi_s(y_true(x))}",
+            "guaranteed_min_target_prob_gain_on_changed_subset": 0.375,
+            "guaranteed_new_argmax_on_changed_subset": True,
+            "routing_source": "ground_truth_class_y_true_construction_and_eval_only_unlabeled_student_inference",
+        },
+        "p2_frozen_50_combinations": base_v122["p2_frozen_50_combinations"],
+        "p3_multi_candidate_galleries_and_singleton_na_contract": {
+            **base_v122["p3_multi_candidate_galleries_and_singleton_na_contract"],
+            "endpoint_scope": "HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC",
+            "g4_active_non_constant_food101_authors": 5,
+            "registered_author_heldout_full_subject_efficiency_endpoint": (
+                "UNMEASURED_IN_STAGE2_DIAGNOSTIC"
+            ),
+            "training_efficiency_confirmed_suppressed": True,
+        },
+        "preserved_failed_l4_dispatches_audit": [
+            base_v122["preserved_first_failed_dispatch_audit"],
+            {
+                "emitted_or_viewed_scores": 0,
+                "modal_app_id": "ap-LG7kP9MVB05adGWtrMncEk",
+                "precise_provider_exception": (
+                    "RuntimeError: Pre-query child sanity failed on "
+                    "evalstate/food101-mobilenet-demo: D_fit_stop acc 0.0000 <= chance 0.0099"
+                ),
+                "retained_full_reservation_usd": 1.169167,
+                "sealed_test_looks": 0,
+                "text_worker_reach_status": "UNKNOWN_NO_RETURNED_USAGE_RECORD",
+                "vision_worker_forwarded_inputs_before_dfit_stop_exception": {
+                    "branch_id": "evalstate__food101-mobilenet-demo",
+                    "combined_rows_forwarded_per_parent_and_child": 1152,
+                    "d_audit_inputs_included_in_combined_forward": 384,
+                    "dev_val_branches_reached": 0,
+                    "hook_locate_public_probe_forwards_per_model": 2,
+                    "role": "train_cal",
+                },
+                "worker_modalities_launched": ["vision", "text"],
+                "workers_launched_count": 2,
+            },
+        ],
+        "preserved_prescore_v1_2_1_sha256": PRESERVED_PRESCORE_V1_2_1_SHA256,
+        "preserved_prescore_v1_2_2_sha256": PRESERVED_PRESCORE_V1_2_2_SHA256,
+        "scheduled_9_dev_val_branches_fixed_denominator": {
+            "branches": branches_v123,
+            "descriptive_feasible_branches_count": desc_elig,
+            "fixed_promotion_denominator": 9,
+            "infeasible_na_branches_count": 9 - desc_elig,
+            "max_observable_qualifying_wins_over_fixed_9": qual_elig,
+            "max_observable_win_fraction_over_fixed_9": round(desc_elig / 9.0, 6),
+            "max_observable_wins_over_fixed_9": desc_elig,
+            "min_wins_required_for_80pct_of_9": 8,
+            "prospective_stage3_5m_10m_expansion_earned": False,
+            "prospective_stage3_promotion_disposition": "STAGE_3_NOT_EARNED",
+            "qualifying_above_chance_dev_branches_count": qual_elig,
+        },
+        "schema_version": "muat_real_hf_pilot_prescore_v1_2_3",
+    }
+
+
+def verify_prescore_v1_2_3_invariants(
+    artifact: Mapping[str, Any],
+    *,
+    repo_root: Path,
+) -> dict[str, Any]:
+    """Fail-closed invariant, bank-digest, & frozen code-digest check for `prescore_v1_2_3`."""
+    root = repo_root.resolve()
+    m6_dir = root / "milestones" / "06_empirical_and_open_llms"
+    for fname, exp_sha in (
+        ("real_hf_zoo_pilot_prescore_v1_2_1.json", PRESERVED_PRESCORE_V1_2_1_SHA256),
+        ("real_hf_zoo_pilot_prescore_v1_2_2.json", PRESERVED_PRESCORE_V1_2_2_SHA256),
+    ):
+        fpath = m6_dir / fname
+        if fpath.exists():
+            act = hashlib.sha256(fpath.read_bytes()).hexdigest()
+            if act != exp_sha:
+                raise ValueError(f"Immutable {fname} SHA mismatch: {act} != {exp_sha}")
+
+    if artifact.get("schema_version") != "muat_real_hf_pilot_prescore_v1_2_3":
+        raise ValueError("Invalid schema_version for prescore v1.2.3")
+    if artifact.get("preserved_prescore_v1_2_1_sha256") != PRESERVED_PRESCORE_V1_2_1_SHA256:
+        raise ValueError("Preserved prescore v1.2.1 SHA pointer mismatch")
+    if artifact.get("preserved_prescore_v1_2_2_sha256") != PRESERVED_PRESCORE_V1_2_2_SHA256:
+        raise ValueError("Preserved prescore v1.2.2 SHA pointer mismatch")
+
+    live_digests = compute_frozen_stage2_code_digests(root)
+    frozen_digests = dict(artifact.get("frozen_pre_dispatch_code_digests", {}))
+    if frozen_digests != live_digests:
+        raise ValueError(
+            f"Frozen Stage-2 v1.2.3 code digest mismatch: {frozen_digests} vs {live_digests}"
+        )
+
+    # Verify y_true-routed target rule on changed vs collision boundary vectors
+    p_non_coll = [0.005] * 101
+    p_non_coll[81] = 0.50
+    s_nc = sum(p_non_coll)
+    p_non_coll = [v / s_nc for v in p_non_coll]
+    r_nc = compute_ytrue_routed_convex_target_distribution(
+        p_non_coll, y_true=0, active_group_to_sign={0: 1}
+    )
+    if (
+        not r_nc["in_active_slice"]
+        or not r_nc["is_changed_case"]
+        or r_nc["is_collision"]
+        or r_nc["target_class"] != 1
+        or max(range(101), key=lambda i: r_nc["p_star"][i]) != 1
+        or (r_nc["p_star"][1] - p_non_coll[1]) < 0.375 - 1e-6
+    ):
+        raise ValueError("y_true-routed changed-case target invariant failed")
+
+    # Collision vector: y_true = 0, pi_{+1}(0) = 1, and argmax(p0) == 1
+    p_coll = [0.0] * 101
+    p_coll[1] = 0.80
+    p_coll[0] = 0.20
+    r_co = compute_ytrue_routed_convex_target_distribution(
+        p_coll, y_true=0, active_group_to_sign={0: 1}
+    )
+    if (
+        not r_co["in_active_slice"]
+        or r_co["is_changed_case"]
+        or not r_co["is_collision"]
+        or r_co["target_class"] != 1
+    ):
+        raise ValueError("y_true-routed collision-detection invariant failed")
+
+    p2_banks = artifact.get("expected_p2_stratified_banks", {})
+    food_b = p2_banks.get("ethz/food101", {})
+    if (
+        int(food_b.get("D_qual_total", 0)) != 192
+        or int(food_b.get("D_qual_external_protected_count", 0)) != 42
+        or food_b.get("D_qual_per_group_counts") != [15] * 10
+        or int(food_b.get("D_eval_total", 0)) != 384
+        or int(food_b.get("D_prot_fit_total", 0)) != 64
+        or not bool(food_b.get("all_6_banks_pairwise_disjoint"))
+    ):
+        raise ValueError(f"Food-101 P2 stratified bank contract mismatch: {food_b!r}")
+
+    massive_aud = artifact.get("massive_60intent_bijection_audit", {})
+    if (
+        int(massive_aud.get("unique_intent_ids", 0)) != 60
+        or int(massive_aud.get("unique_intent_texts", 0)) != 60
+        or not bool(massive_aud.get("strict_1to1_bijection_verified"))
+    ):
+        raise ValueError(f"MASSIVE 60-intent bijection check failed: {massive_aud!r}")
+
+    proofs = artifact.get("cpu_acceptance_proofs", {})
+    if (
+        not bool(proofs.get("evalstate_negative_control_zero_audit_forwards_verified"))
+        or not bool(proofs.get("admission_failure_zero_audit_calls_verified"))
+        or not bool(proofs.get("evaluation_features_cannot_alter_fitted_edits_verified"))
+        or not bool(proofs.get("xuancoblab2023_declared_polarity_and_descriptive_flag_verified"))
+    ):
+        raise ValueError(f"CPU acceptance proof flags incomplete: {proofs!r}")
+
+    dev_meta = artifact["scheduled_9_dev_val_branches_fixed_denominator"]
+    if (
+        int(dev_meta["fixed_promotion_denominator"]) != 9
+        or int(dev_meta["min_wins_required_for_80pct_of_9"]) != 8
+        or dev_meta["prospective_stage3_5m_10m_expansion_earned"] is not False
+        or dev_meta["prospective_stage3_promotion_disposition"] != "STAGE_3_NOT_EARNED"
+    ):
+        raise ValueError("Fixed-9 STAGE_3_NOT_EARNED contract mismatch in v1.2.3")
+
+    return {
+        "cosigned_pilot_subcap_usd": 4.25,
+        "descriptive_feasible_dev_branches": int(
+            dev_meta["descriptive_feasible_branches_count"]
+        ),
+        "fixed_promotion_denominator": 9,
+        "food101_p2_d_eval": 384,
+        "food101_p2_d_qual": 192,
+        "frozen_code_files_verified": len(live_digests),
+        "massive_60intent_bijection_verified": True,
+        "prescore_v1_2_3_invariants_passed": True,
+        "prospective_stage3_disposition": "STAGE_3_NOT_EARNED",
+        "qualifying_above_chance_dev_branches": int(
+            dev_meta["qualifying_above_chance_dev_branches_count"]
+        ),
+    }
+
+
+def write_prescore_v1_2_3_json(
+    repo_root: Path,
+    out_path: Path,
+    *,
+    bert_hook_parity_preflight: Mapping[str, Any],
+    expected_p1_bank_digests: Mapping[str, Any],
+    expected_p2_stratified_banks: Mapping[str, Any],
+    massive_60intent_bijection_audit: Mapping[str, Any],
+    cpu_acceptance_proofs: Mapping[str, Any],
+) -> str:
+    """Serialize deterministic prescore v1.2.3 JSON, verify invariants, & return SHA-256."""
+    art = build_prescore_v1_2_3_artifact(
+        repo_root,
+        bert_hook_parity_preflight=bert_hook_parity_preflight,
+        expected_p1_bank_digests=expected_p1_bank_digests,
+        expected_p2_stratified_banks=expected_p2_stratified_banks,
+        massive_60intent_bijection_audit=massive_60intent_bijection_audit,
+        cpu_acceptance_proofs=cpu_acceptance_proofs,
+    )
+    verify_prescore_v1_2_3_invariants(art, repo_root=repo_root)
     txt = json.dumps(art, indent=2, sort_keys=True) + "\n"
     out_path.write_text(txt, encoding="utf-8")
     return hashlib.sha256(txt.encode("utf-8")).hexdigest()

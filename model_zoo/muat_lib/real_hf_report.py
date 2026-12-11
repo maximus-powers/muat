@@ -19,6 +19,7 @@ from .harness.report_gen import (
 )
 from .real_hf_prescore import (
     PRESERVED_PRESCORE_V1_2_1_SHA256,
+    PRESERVED_PRESCORE_V1_2_2_SHA256,
     RELEASED_MANIFEST_V1_2_SHA256,
     RELEASED_STAGE2_COMMIT_SHA,
 )
@@ -54,7 +55,9 @@ def compute_p1_author_cluster_promotion_verdict(
             f"Expected fixed 9 scheduled dev_val branches, got {len(ordered)}"
         )
 
-    wins = 0
+    qualifying_wins = 0
+    descriptive_wins = 0
+    qualifying_branches = 0
     author_gains: list[float] = []
     strict_all_ok = True
     eligible_strict_ok = True
@@ -72,9 +75,14 @@ def compute_p1_author_cluster_promotion_verdict(
             continue
         if not rec_strict_ok:
             eligible_strict_ok = False
+        qual_ok = bool(rec.get("eligible_for_qualifying_promotion_win", True))
+        if qual_ok:
+            qualifying_branches += 1
         p256 = rec["p256_summary"]
         if p256["branch_win_vs_parent_and_head_only"]:
-            wins += 1
+            descriptive_wins += 1
+            if qual_ok:
+                qualifying_wins += 1
         base_kl = min(
             float(p256["parent_cal_kl_nats"]), float(p256["head_only_kl_nats"])
         )
@@ -94,30 +102,33 @@ def compute_p1_author_cluster_promotion_verdict(
     boot_means.sort()
     lcb_95 = _percentile_sorted(boot_means, 0.05)
 
-    win_frac = float(wins) / 9.0
-    elig_win_frac = float(wins) / float(max(1, n_elig))
+    win_frac = float(qualifying_wins) / 9.0
+    elig_win_frac = float(descriptive_wins) / float(max(1, n_elig))
     spend_ok = cumulative_real_hf_spend_usd <= 3.00 + 1e-9
+    cosigned_4p25_ok = cumulative_real_hf_spend_usd <= 4.55 + 1e-9
     stage3_earned = bool(
-        eligible_strict_ok and wins >= 8 and lcb_95 > 0.0 and spend_ok
+        eligible_strict_ok and qualifying_wins >= 8 and lcb_95 > 0.0 and spend_ok
     )
     return {
         "author_cluster_kl_gain_lcb95_nats": round(lcb_95, 6),
         "author_cluster_mean_kl_gain_nats": round(mean_gain, 6),
         "cumulative_real_hf_spend_usd": round(cumulative_real_hf_spend_usd, 6),
         "eligible_only_descriptive_win_fraction": round(elig_win_frac, 6),
-        "eligible_only_descriptive_wins": wins,
+        "eligible_only_descriptive_wins": descriptive_wins,
         "eligible_only_strict_and_10m_all_passed": eligible_strict_ok,
         "eligible_primary_grid_branches": n_elig,
         "fixed_promotion_denominator": 9,
         "infeasible_na_branches_counted_as_non_win": 9 - n_elig,
+        "qualifying_above_chance_dev_branches": qualifying_branches,
         "spend_within_3p00_threshold": spend_ok,
+        "spend_within_cosigned_diagnostic_envelope": cosigned_4p25_ok,
         "stage3_5m_10m_expansion_earned": stage3_earned,
         "stage3_promotion_disposition": (
             "STAGE_3_EARNED" if stage3_earned else "STAGE_3_NOT_EARNED"
         ),
         "strict_validator_and_10m_all_passed": strict_all_ok,
         "win_fraction_over_fixed_9": round(win_frac, 6),
-        "wins_over_fixed_9": wins,
+        "wins_over_fixed_9": qualifying_wins,
     }
 
 
@@ -147,7 +158,8 @@ def render_and_verify_real_hf_pilot_v1_2_report(
         JsonBoundColumn(
             "Prot KL", "protected_drift_kl_nats", "{:.4f}", none_str="N/A"
         ),
-        JsonBoundColumn("Win", "branch_win", "{}"),
+        JsonBoundColumn("Desc Win", "branch_win", "{}"),
+        JsonBoundColumn("Qual Win", "qualifying_branch_win", "{}"),
     ]
     t1_md = render_json_bound_markdown_table(receipt["p1_table1_dev9_rows"], t1_cols)
     verify_markdown_table_against_json(t1_md, receipt["p1_table1_dev9_rows"], t1_cols)
@@ -157,12 +169,22 @@ def render_and_verify_real_hf_pilot_v1_2_report(
         JsonBoundColumn("Child Repo", "child_repo_id", "`{}`"),
         JsonBoundColumn("Bucket", "size_bucket", "`{}`"),
         JsonBoundColumn("Child N", "child_unique_params", "{:,}"),
-        JsonBoundColumn("ParentCal KL", "parent_cal_kl_nats", "{:.4f}"),
-        JsonBoundColumn("MUAT-LF KL", "muat_local_frame_kl_nats", "{:.4f}"),
-        JsonBoundColumn("Theta-H KL", "theta_hnorm_kl_nats", "{:.4f}"),
-        JsonBoundColumn("SVD-Match KL", "svd_matched_kl_nats", "{:.4f}"),
-        JsonBoundColumn("UQuant KL", "uquant_matched_kl_nats", "{:.4f}"),
-        JsonBoundColumn("Codec Bytes", "codec_bytes", "{:,}"),
+        JsonBoundColumn(
+            "ParentCal KL", "parent_cal_kl_nats", "{:.4f}", none_str="N/A"
+        ),
+        JsonBoundColumn(
+            "MUAT-LF KL", "muat_local_frame_kl_nats", "{:.4f}", none_str="N/A"
+        ),
+        JsonBoundColumn(
+            "Theta-H KL", "theta_hnorm_kl_nats", "{:.4f}", none_str="N/A"
+        ),
+        JsonBoundColumn(
+            "SVD-Match KL", "svd_matched_kl_nats", "{:.4f}", none_str="N/A"
+        ),
+        JsonBoundColumn(
+            "UQuant KL", "uquant_matched_kl_nats", "{:.4f}", none_str="N/A"
+        ),
+        JsonBoundColumn("Codec Bytes", "codec_bytes", "{:,}", none_str="N/A"),
     ]
     t2_md = render_json_bound_markdown_table(
         receipt["p1_table2_train_desc_regime_w_rows"], t2_cols
@@ -181,6 +203,12 @@ def render_and_verify_real_hf_pilot_v1_2_report(
         JsonBoundColumn("dz=4 P160 TV", "dz_4_crowded160_tv", "{:.4f}"),
         JsonBoundColumn("dz=16 P160 TV", "dz_16_crowded160_tv", "{:.4f}"),
         JsonBoundColumn("dz=16 P32B TV", "dz_16_scaled32xB_tv", "{:.4f}"),
+        JsonBoundColumn(
+            "Qual dz=16 P32B TV",
+            "qualified_only_dz_16_scaled32xB_tv",
+            "{:.4f}",
+            none_str="N/A",
+        ),
         JsonBoundColumn("dsub=8 TV", "fixed_root_dsub_8_tv", "{:.4f}"),
         JsonBoundColumn("dsub=16 TV", "fixed_root_dsub_16_tv", "{:.4f}"),
         JsonBoundColumn("dsub=32 TV", "fixed_root_dsub_32_tv", "{:.4f}"),
@@ -226,36 +254,39 @@ def render_and_verify_real_hf_pilot_v1_2_report(
 
     promo = receipt["p1_stage3_promotion_gate"]
     ps_v122 = receipt.get("bound_prescore_v1_2_2_sha256", "")
+    ps_v123 = receipt.get("bound_prescore_v1_2_3_sha256", "")
+    tr_cohort = receipt.get("effective_train_cal_cohort_summary", {})
     lines = [
-        "# Real-HF Option A3 Stage 2 Development Pilot Report (`v1.2`: `P1 + P2 + P3`)",
+        "# Real-HF Option A3 Stage 2 Development Pilot Report (`v1.2.3`: `P1 + P2 + P3`)",
         "",
         f"- **Released Source Commit:** `{receipt['bound_released_commit_sha']}`",
         f"- **Bound Manifest (`v1.2`) SHA-256:** `{receipt['bound_manifest_v1_2_sha256']}`",
-        f"- **Preserved Pre-Score (`v1.2.1`) SHA-256:** `{receipt['bound_prescore_v1_2_1_sha256']}`",
-        f"- **Active Option-1 Pre-Score (`v1.2.2`) SHA-256:** `{ps_v122}`",
+        f"- **Preserved Pre-Scores:** `v1.2.1 = {receipt['bound_prescore_v1_2_1_sha256']}`, `v1.2.2 = {ps_v122}`",
+        f"- **Active Co-Signed Pre-Score (`v1.2.3`) SHA-256:** `{ps_v123}`",
         f"- **Canonical Pilot Receipt JSON SHA-256:** `{receipt_sha256}` ([real_hf_pilot_v1_2_results.json](real_hf_pilot_v1_2_results.json))",
-        f"- **Replacement Modal App ID:** `{receipt['modal_app_id']}` (Vision L4 `{receipt['worker_elapsed_secs']['vision_l4_sec']}s`, Text L4 `{receipt['worker_elapsed_secs']['text_l4_sec']}s`)",
+        f"- **Modal App ID:** `{receipt['modal_app_id']}` (Vision L4 `{receipt['worker_elapsed_secs']['vision_l4_sec']}s`, Text L4 `{receipt['worker_elapsed_secs']['text_l4_sec']}s`)",
         f"- **Escrow & Option-A3 Audit:** `sealed_test_looks_executed = {receipt['sealed_test_looks_executed']}`, `sub_1m_bucket_gpu_rows_executed = {receipt['sub_1m_bucket_gpu_rows_executed']}`, `quarantined_branch9_forwards_executed = 0`, `hard_unique_param_ceiling = {receipt['hard_unique_param_ceiling']:,}`",
         "",
         "## 1. `Sub-Experiment P1`: Scheduled `9`-Branch Author-Disjoint `dev_val` Results & Fixed-Denominator Stage-3 Gate",
         "",
-        f"- **Fixed `9`-Branch Stage-3 Promotion Verdict (`{promo['stage3_promotion_disposition']}`):** **`{promo['wins_over_fixed_9']} / {promo['fixed_promotion_denominator']}` (`{promo['win_fraction_over_fixed_9'] * 100.0:.2f}%`)** wins at common `P = 256` (`stage3_5m_10m_expansion_earned = {promo['stage3_5m_10m_expansion_earned']}`; descriptive eligible-only development rate **`{promo['eligible_only_descriptive_wins']} / {promo['eligible_primary_grid_branches']}` = `{promo['eligible_only_descriptive_win_fraction'] * 100.0:.2f}%`**). Because Branch 3 (`omaralshareef/beans-image-classifier`, `261 < 384`) and Branch 9 (`bsu-slim/electra-tiny -> anhleHGF/tiny-electra-sst2-distilled`, `QUARANTINED_PARENT_NATIVE_FULL_MODULE_STRICT_LOAD_FAILED`) are both `N/A` and counted as `0` wins in the fixed `9`-branch denominator, at most `7 / 9 = 77.78% < 80%` (`8` required) could be observed, locking **`STAGE_3_NOT_EARNED`** regardless of eligible-only rates.",
-        "- **Option-1 Branch 9 Storage-Aliased Size Correction (`ap-uORKIxlnY9wMaDDNfv41Px`):** Parent `bsu-slim/electra-tiny` (`ef5d6b36ca820eef8f4c745a6ac4edd66c1d1086`) is **below** the `10,000,000` unique-parameter ceiling: across `603` state tensors (`10,279,028` named float entries in `158,666` ZIP metadata bytes), there are **`6,341,690` distinct referenced float storage elements** (`5,741,549` discriminator, `2,553,549` unique generator, `1,953,408` shared aliased word/decoder embeddings and biases). Branch 9 is skipped with **`0` forwards** strictly because its custom `discriminator_predictions.{dense, LayerNorm, classifier}` + bundled `generator.*` keys fail native full-module `ElectraForPreTraining` `strict=True` loading.",
-        "- **Preserved First Failed Dispatch Disclosure (`ap-eRSzlU0aHCaL6xcQTYgPbN`):** Full `$1.169167` reservation retained (`$0.03714834` provider settled). Precise provider exception: `AttributeError: 'BertForPreTrainingOutput' object has no attribute 'ndim'`. **`0` `dev_val` scores were emitted or viewed**, kept distinct from worker execution: two parallel L4 workers (`vision`, `text`) launched and ran `~74s` before sibling-exception cancellation (`text` failed on its first BERT parent `train_cal` `lindeberg/tiny-bert-sst2-distilled` after `2` locate-head forwards + `1` first-batch forward prior to any `text` `dev_val` branch; `vision` ran unreturned in-memory forwards prior to `.map()` cancellation).",
-        f"- **Author-Cluster `95%` Bootstrap KL Gain (`min(ParentCal, HeadOnly) - MUAT` over `{promo['eligible_primary_grid_branches']}` Eligible Dev Branches):** mean **`{promo['author_cluster_mean_kl_gain_nats']:.4f}` nats**, one-sided `95%` LCB **`{promo['author_cluster_kl_gain_lcb95_nats']:.4f}` nats** (cumulative Real-HF spend **`${promo['cumulative_real_hf_spend_usd']:.4f} <= $3.00`**).",
-        "- **Provenance Disclosure:** Upstream-task accuracy/NLL on Hub children lacking documented upstream split cards (`Saeid`, `lakshyaM`, `Tr13`, `xuancoblab2023`, `anhleHGF`, `evalstate`, `rajkr`) carry `UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY`.",
+        f"- **Fixed `9`-Branch Stage-3 Promotion Verdict (`{promo['stage3_promotion_disposition']}`):** **`{promo['wins_over_fixed_9']} / {promo['fixed_promotion_denominator']}` (`{promo['win_fraction_over_fixed_9'] * 100.0:.2f}%`)** qualifying wins at common `P = 256` (`stage3_5m_10m_expansion_earned = {promo['stage3_5m_10m_expansion_earned']}`; descriptive child-fidelity rate across all `{promo['eligible_primary_grid_branches']}` feasible `dev_val` branches: **`{promo['eligible_only_descriptive_wins']} / {promo['eligible_primary_grid_branches']}` = `{promo['eligible_only_descriptive_win_fraction'] * 100.0:.2f}%`**). Branch 3 (`omaralshareef/beans-image-classifier`, `261 < 384`) and Branch 9 (`bsu-slim/electra-tiny -> anhleHGF/tiny-electra-sst2-distilled`, `QUARANTINED_PARENT_NATIVE_FULL_MODULE_STRICT_LOAD_FAILED`, `6,341,690 <= 10M` distinct storage elements in `ap-uORKIxlnY9wMaDDNfv41Px`, `0` forwards) are `N/A`; Branch 6 (`xuancoblab2023/tiny-bert-sst2-distilled`, declared `0=negative/1=positive`, observed `25/51` on `D_fit_stop`) is retained for descriptive child fidelity with chance-level native recovery flagged and excluded from qualifying promotion wins.",
+        "- **Physical Train/Audit Separation & Disjoint Protection Evaluation:** Stage A (`fit_and_admit_p1_branch_pre_audit`) fits all edits on `P_probe + D_fit + D_prot_fit` (`64` rows) with `0` `D_audit` or `D_prot_eval` inputs and zero empirical Hungarian remapping; Stage B (`score_admitted_p1_branch_on_audit`) scores admitted branches on disjoint `D_audit` and held-out `D_prot_eval` (`64` rows) with verified pre/post tensor SHA-256 invariance.",
+        "- **Preserved Aborted L4 Dispatches Disclosure (`ap-eRSzlU0aHCaL6xcQTYgPbN` & `ap-LG7kP9MVB05adGWtrMncEk`):** Both `$1.169167` reservations are retained in full (`0` scores emitted/viewed and `0` sealed looks across both). In `ap-eRSzlU0aHCaL6xcQTYgPbN`, `text` raised `AttributeError: 'BertForPreTrainingOutput' object has no attribute 'ndim'` on `train_cal` `lindeberg` (`~74s` parallel run). In `ap-LG7kP9MVB05adGWtrMncEk`, Vision `train_cal` Branch 1 (`evalstate/food101-mobilenet-demo`) forwarded `1,152` combined inputs (including `384` `D_audit` inputs) prior to raising at `D_fit_stop` (`0.0000 <= 0.0099`, `0` Vision `dev_val` branches reached), while concurrent Text worker reach inside its cancelled container is `UNKNOWN_NO_RETURNED_USAGE_RECORD`.",
+        f"- **Author-Cluster `95%` Bootstrap KL Gain (`min(ParentCal, HeadOnly) - MUAT` over `{promo['eligible_primary_grid_branches']}` Feasible Dev Branches):** mean **`{promo['author_cluster_mean_kl_gain_nats']:.4f}` nats**, one-sided `95%` LCB **`{promo['author_cluster_kl_gain_lcb95_nats']:.4f}` nats** (cumulative Real-HF spend **`${promo['cumulative_real_hf_spend_usd']:.4f}`** under co-signed `$4.25` pilot / `$12.00` Real-HF allowance).",
+        "- **Provenance & Class-Support Disclosure:** Raw behavioral child fidelity (`KL`, `TV`, `Top-1 Agreement`, `Disagreement Acc`) is kept distinct from labeled native task recovery (`NLL`, `Top-1 Acc`). Multi-class children exhibiting concentrated predicted class support on `D_fit` without documented subset training cards carry `OBSERVED_LIMITED_CLASS_SUPPORT` alongside `UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY`.",
         "",
         t1_md,
         "",
-        "## 2. `Sub-Experiment P1`: `train_cal`, Descriptive Cross-Size Series (`0` Sealed Looks), & `Regime W` Matched-Byte Codecs",
+        "## 2. `Sub-Experiment P1`: `train_cal` (`6/7` Effective Cohort + `evalstate` Negative Control), Descriptive Series (`0` Sealed Looks), & `Regime W`",
         "",
+        f"- **Effective `train_cal` Cohort:** `{tr_cohort.get('active_non_negative_control_count', 6)} / {tr_cohort.get('scheduled_train_cal_count', 7)}` active branches (`evalstate/food101-mobilenet-demo` predicted class `6` on all observed `D_fit` rows and is retained strictly as `NEGATIVE_CONTROL_CONSTANT_ON_OBSERVED_DFIT_EXCLUDED_FROM_FIT_AND_AUDIT` with **`0` `D_audit` forwards**).",
         "- `matthieulel` ConvNeXtV2 (`Atto`/`Femto`; `Pico` kept at `0` sealed looks) and `gokuls` BERT (`L-4`/`L-6`/`L-8` + `L-2_H-256`; `L-12_H-128` kept at `0` sealed looks) are reported purely descriptively and excluded from lineage bootstrap.",
         "",
         t2_md,
         "",
-        "## 3. `Sub-Experiment P2`: `1M-5M` Sparse (`B = 1`) to Zero-Shot Dense (`B in {2, 4, 6, 8, 10}`) Superposition",
+        "## 3. `Sub-Experiment P2`: `1M-5M` Ground-Truth-Routed Sparse (`B = 1`) to Zero-Shot Dense (`B in {2, 4, 6, 8, 10}`) Superposition",
         "",
-        "- **Scope & Pre-Score Controls:** Native width contrast (`MobileViT-XS` `d = 384` vs. `MobileNetV2-1.0` `d = 1280`) is labeled `ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST`; unconfounded rank knees are tested at each fixed root via `d_sub in {8, 12, 16, 32}`. At `B = 10`, `1` active subset `S = {0..9}` is tested across `6` truncated order-12 Hadamard sign vectors (`max |dot|/10 = 0.2`).",
+        "- **Ground-Truth Group Routing & Stratified Disjoint Banks:** `t = pi_s(y_true)` uses identical frozen signed permutations across roots (`+1` pairwise swap, `-1` cyclic `+2 mod 6`); changed subset is predeclared `t != argmax(p_0)` (gain `0.75*(1 - p_0[t]) >= 0.375`), collisions `t == argmax(p_0)` are recorded without substitute classes, and student/probe inference consumes unlabeled inputs only. Food-101 uses stratified disjoint `D_qual = 192` (`10 x 15 + 42` external), registered `D_eval = 384` (`10 x 30 + 84` external), disjoint `D_prot_fit = 64` (zero `h_evl` nullspace rows), and pinned `D_patch_parents = 96`; `MASSIVE` uses verified `SetFit/amazon_massive_intent_en-US` `60`-intent bijection. Realized-`B` claims apply strictly to `D_qual`-qualified functions.",
         *[
             f"- **`{s['root_id']}` (`N = {s['root_unique_params_N']:,}`, `d = {s['verified_forward_input_activation_dim_d']}`):** `D_qual` passed **`{s['d_qual_passed_count']}/50`** (identity baseline `{s['unedited_identity_changed_case_agreement']:.4f}`); parent-centered distinct-group principal angle **`{s['principle7_parent_centered_principal_angles_deg']['distinct_group_mean_deg']:.2f}` deg** (`95%` CI `{s['principle7_parent_centered_principal_angles_deg']['distinct_group_ci95_deg']}`, isotropic null `{s['principle7_parent_centered_principal_angles_deg']['isotropic_null_mean_deg']:.2f}` deg); `50/50` patch-conflict nonadditivity TV **`{s['patch_conflict_50_50']['logit_sum_nonadditive_residual_tv_vs_realized_dense']:.4f}`** (compiled zero-shot TV **`{s['patch_conflict_50_50']['compiled_zero_shot_tv_vs_realized_dense']:.4f}`**)."
             for s in receipt["p2_root_summaries"]
@@ -263,10 +294,10 @@ def render_and_verify_real_hf_pilot_v1_2_report(
         "",
         t3_md,
         "",
-        "## 4. `Sub-Experiment P3`: Quantized-Subject Training Efficiency (`3 x 4` Grid) & Multi-Candidate Galleries (`Singleton N/A`)",
+        "## 4. `Sub-Experiment P3`: Scoped Head-Only Within-Root Quantization Diagnostic (`3 x 4` Grid) & Tie-Aware Multi-Candidate Galleries",
         "",
-        "- Exact `(parent, task, head)` singletons among the `9` `dev_val` branches receive `N/A` for retrieval/organization; multi-candidate retrieval is scored strictly on pre-frozen identical-shape galleries (`G1`, `G2`, `G3`) plus `G4` cross-arch self-removed `k`-NN.",
-        "- `train_INT8_subjects_only` and `train_INT4_subjects_only` execute **`0` `FP32` subject forwards and `0` `FP32` targets** during training; storage reduction without wall-clock or peak-memory reduction is classified strictly as `STORAGE_COMPRESSION_PASS_ONLY`.",
+        "- **Diagnostic Scope Boundary:** The `3 x 4` grid quantizes constructed head deltas over shared root trunk activations within a root (`endpoint_scope = HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC`; **`registered_author_heldout_full_subject_efficiency_endpoint = UNMEASURED_IN_STAGE2_DIAGNOSTIC`**; `TRAINING_EFFICIENCY_CONFIRMED` is suppressed). `train_INT8_subjects_only` and `train_INT4_subjects_only` execute `0` `FP32` head forwards/targets during meta-training.",
+        "- **Disjoint Probe Views & All-Candidate Tie-Aware Lookup:** Gallery behavioral signatures (`96` probe rows) and query behavioral signatures (`96` disjoint probe rows) share zero identical signature tensors, and known-quantizer code-match / cosine retrieval evaluate all gallery candidates with `1 / k` collision/tie credit.",
         "",
         t4_md,
         "",
@@ -283,8 +314,10 @@ def aggregate_and_render_stage2_pilot(
     text_out: Mapping[str, Any],
     *,
     prescore_sha256: str = PRESERVED_PRESCORE_V1_2_1_SHA256,
-    prescore_v1_2_2_sha256: str = "",
+    prescore_v1_2_2_sha256: str = PRESERVED_PRESCORE_V1_2_2_SHA256,
+    prescore_v1_2_3_sha256: str = "",
     frozen_code_digests: Mapping[str, str] | None = None,
+    preserved_failed_dispatches_audit: Sequence[Mapping[str, Any]] | None = None,
     first_failed_dispatch_audit: Mapping[str, Any] | None = None,
     cumulative_real_hf_spend_usd: float,
     modal_app_id: str,
@@ -343,6 +376,10 @@ def aggregate_and_render_stage2_pilot(
                 "parent_cal_kl_nats": p256["parent_cal_kl_nats"],
                 "primary_grid_status": rec["primary_grid_status"],
                 "protected_drift_kl_nats": p256["protected_drift_kl_nats"],
+                "qualifying_branch_win": bool(
+                    p256["branch_win_vs_parent_and_head_only"]
+                    and rec.get("eligible_for_qualifying_promotion_win", True)
+                ),
                 "size_bucket": rec["size_bucket"],
             }
         )
@@ -350,33 +387,56 @@ def aggregate_and_render_stage2_pilot(
     t2_rows: list[dict[str, Any]] = []
     for rec in [*train_7, *desc_series]:
         p256 = rec["p256_summary"]
-        rw = rec["regime_w_codecs"]
+        rw = rec.get("regime_w_codecs")
         t2_rows.append(
             {
                 "child_repo_id": rec["child_repo_id"],
                 "child_unique_params": rec["child_unique_params"],
-                "codec_bytes": rw["W_theta_hnorm_chunk_ae"]["serialized_payload_bytes"],
+                "codec_bytes": (
+                    rw["W_theta_hnorm_chunk_ae"]["serialized_payload_bytes"]
+                    if rw is not None
+                    else None
+                ),
                 "muat_local_frame_kl_nats": p256["muat_local_frame_kl_nats"],
                 "parent_cal_kl_nats": p256["parent_cal_kl_nats"],
                 "role": rec["role"],
                 "size_bucket": rec["size_bucket"],
-                "svd_matched_kl_nats": rw["W_parent_plus_svd_delta_matched_bytes"][
-                    "child_forward_kl_nats"
-                ],
-                "theta_hnorm_kl_nats": rw["W_theta_hnorm_chunk_ae"][
-                    "child_forward_kl_nats"
-                ],
-                "uquant_matched_kl_nats": rw[
-                    "W_parent_plus_uniform_quant_delta_matched_bytes"
-                ]["child_forward_kl_nats"],
+                "svd_matched_kl_nats": (
+                    rw["W_parent_plus_svd_delta_matched_bytes"]["child_forward_kl_nats"]
+                    if rw is not None
+                    else None
+                ),
+                "theta_hnorm_kl_nats": (
+                    rw["W_theta_hnorm_chunk_ae"]["child_forward_kl_nats"]
+                    if rw is not None
+                    else None
+                ),
+                "uquant_matched_kl_nats": (
+                    rw["W_parent_plus_uniform_quant_delta_matched_bytes"][
+                        "child_forward_kl_nats"
+                    ]
+                    if rw is not None
+                    else None
+                ),
             }
         )
 
+    neg_ctrl_train = [
+        r["child_repo_id"]
+        for r in train_7
+        if not r.get("admitted_for_audit_scoring", True)
+    ]
     receipt: dict[str, Any] = {
         "bound_manifest_v1_2_sha256": RELEASED_MANIFEST_V1_2_SHA256,
         "bound_prescore_v1_2_1_sha256": prescore_sha256,
         "bound_prescore_v1_2_2_sha256": prescore_v1_2_2_sha256,
+        "bound_prescore_v1_2_3_sha256": prescore_v1_2_3_sha256,
         "bound_released_commit_sha": RELEASED_STAGE2_COMMIT_SHA,
+        "effective_train_cal_cohort_summary": {
+            "active_non_negative_control_count": len(train_7) - len(neg_ctrl_train),
+            "excluded_constant_negative_controls": neg_ctrl_train,
+            "scheduled_train_cal_count": len(train_7),
+        },
         "extra_multi_candidate_galleries": {
             **vision_out["extra_gallery_audit"],
             **text_out["extra_gallery_audit"],
@@ -391,14 +451,21 @@ def aggregate_and_render_stage2_pilot(
         "p2_flat_b_rows": p2_flat_rows,
         "p2_root_summaries": all_p2,
         "p3_efficiency_blocks": all_p3_eff,
+        "p3_endpoint_scope": "HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC",
         "p3_flat_3x4_cells": p3_flat_cells,
         "p3_flat_retrieval_rows": p3_flat_ret,
         "p3_post_edit_7arm_rows": all_p3_stab,
+        "p3_registered_author_heldout_full_subject_endpoint": (
+            "UNMEASURED_IN_STAGE2_DIAGNOSTIC"
+        ),
+        "preserved_failed_l4_dispatches_audit": list(
+            preserved_failed_dispatches_audit or []
+        ),
         "preserved_first_failed_dispatch_audit": dict(
             first_failed_dispatch_audit or {}
         ),
         "quarantined_branch9_forwards_executed": 0,
-        "schema_version": "muat_real_hf_pilot_v1_2_results",
+        "schema_version": "muat_real_hf_pilot_v1_2_3_results",
         "sealed_test_looks_executed": 0,
         "sub_1m_bucket_gpu_rows_executed": 0,
         "worker_elapsed_secs": {

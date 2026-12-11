@@ -1,0 +1,1038 @@
+{
+  "bert_mlm_hook_prediction_logits_parity": {
+    "child_or_daudit_queries_in_preflight": 0,
+    "dataset_public_probe_source": "nyu-mll/glue::sst2::P_probe[:2]",
+    "parents_verified": [
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.22782e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+        "parent_revision": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+        "parent_unique_params_by_data_ptr": 4433468,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 256,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.0119e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4",
+        "parent_revision": "4e937a8675e5afd9a4836735c186ec01695bc3ea",
+        "parent_unique_params_by_data_ptr": 9688380,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.6911e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+        "parent_revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+        "parent_unique_params_by_data_ptr": 4830012,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.4589e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2",
+        "parent_revision": "cc3ddb10622cdf031e6c96cf314284cd788bc24b",
+        "parent_unique_params_by_data_ptr": 5226556,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.5205e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2",
+        "parent_revision": "015be1772f53aaa32683e3bd44ab075708f25812",
+        "parent_unique_params_by_data_ptr": 5623100,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      }
+    ],
+    "runtime_per_branch_counted_validation_queries": {
+      "hook_validation_public_probe_child_forwards": 2,
+      "hook_validation_public_probe_parent_forwards": 2
+    },
+    "token_positions_verified": [
+      "index_0_cls",
+      "all_96_sequence_tokens"
+    ],
+    "total_preflight_parent_forwards_counted": 30
+  },
+  "cpu_acceptance_proofs": {
+    "admission_failure_zero_audit_calls_verified": true,
+    "below_chance_block_control": {
+      "admitted_for_audit_scoring": false,
+      "child_total_forwards_counted_by_hook": 450,
+      "d_audit_forwards_executed": 0,
+      "expected_pre_audit_plus_2hook_forwards": 450
+    },
+    "evalstate_constant_negative_control": {
+      "admission_disposition": "NEGATIVE_CONTROL_CONSTANT_ON_OBSERVED_DFIT_EXCLUDED_FROM_FIT_AND_AUDIT",
+      "admitted_for_audit_scoring": false,
+      "child_total_forwards_counted_by_hook": 706,
+      "d_audit_forwards_executed": 0,
+      "d_prot_eval_forwards_executed": 0,
+      "dfit64_dominant_predicted_class": 6,
+      "dfit64_dominant_predicted_count": 64,
+      "expected_pre_audit_plus_2hook_forwards": 706,
+      "include_in_effective_training_cohort": false,
+      "parent_total_forwards_counted_by_hook": 706
+    },
+    "evalstate_negative_control_zero_audit_forwards_verified": true,
+    "evaluation_features_cannot_alter_fitted_edits_verified": true,
+    "p1_edit_invariance_under_eval_perturbation": {
+      "perturbed_eval_A_lf_kl_nats": 0.001729,
+      "perturbed_eval_A_packet_sha256": "bf02b9b1b82e85a1331d9fb9df150e529684e169f11035290728be1a77f5ce72",
+      "perturbed_eval_B_lf_kl_nats": 0.018654,
+      "perturbed_eval_B_packet_sha256": "bf02b9b1b82e85a1331d9fb9df150e529684e169f11035290728be1a77f5ce72",
+      "stage_a_pre_eval_packet_sha256": "bf02b9b1b82e85a1331d9fb9df150e529684e169f11035290728be1a77f5ce72"
+    },
+    "p2_edit_invariance_and_10strata_denominators": {
+      "food101_d_construct_routing_denominators": {
+        "all_10_groups_have_changed_support_both_signs": true,
+        "bank_total": 1200,
+        "external_protected_classes_possible": 41,
+        "external_protected_distinct_classes_present": 41,
+        "external_protected_total": 360,
+        "per_group_10_strata": [
+          {
+            "group_id": 0,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 1,
+            "sign_neg_changed_count": 83,
+            "sign_neg_collision_count": 1,
+            "sign_pos_changed_count": 75,
+            "sign_pos_collision_count": 9,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 2,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 3,
+            "sign_neg_changed_count": 80,
+            "sign_neg_collision_count": 4,
+            "sign_pos_changed_count": 72,
+            "sign_pos_collision_count": 12,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 4,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 5,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 6,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 7,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 8,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 9,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          }
+        ]
+      },
+      "food101_d_eval_384_ytrue_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 84,
+        "per_group_counts": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "total": 384
+      },
+      "food101_d_qual_192_dqual_passed_count": 0,
+      "food101_d_qual_192_routing_denominators": {
+        "all_10_groups_have_changed_support_both_signs": true,
+        "bank_total": 192,
+        "external_protected_classes_possible": 41,
+        "external_protected_distinct_classes_present": 41,
+        "external_protected_total": 42,
+        "per_group_10_strata": [
+          {
+            "group_id": 0,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 1,
+            "sign_neg_changed_count": 14,
+            "sign_neg_collision_count": 1,
+            "sign_pos_changed_count": 14,
+            "sign_pos_collision_count": 1,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 2,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 3,
+            "sign_neg_changed_count": 14,
+            "sign_neg_collision_count": 1,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 4,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 5,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 6,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 7,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 8,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 9,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          }
+        ]
+      },
+      "food101_d_qual_192_unassessable_count": 0,
+      "food101_head_semantics_status": "UNRESOLVED_HEAD_SEMANTICS_GENERIC_OR_EMPTY_ID2LABEL",
+      "massive_d_eval_384_ytrue_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          39,
+          39,
+          39,
+          39,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "total": 384
+      },
+      "massive_d_qual_192_routing_denominators": {
+        "all_10_groups_have_changed_support_both_signs": true,
+        "bank_total": 192,
+        "external_protected_classes_possible": 0,
+        "external_protected_distinct_classes_present": 0,
+        "external_protected_total": 0,
+        "per_group_10_strata": [
+          {
+            "group_id": 0,
+            "sign_neg_changed_count": 20,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 20,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 20
+          },
+          {
+            "group_id": 1,
+            "sign_neg_changed_count": 20,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 20,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 20
+          },
+          {
+            "group_id": 2,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 3,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 4,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 5,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 6,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 7,
+            "sign_neg_changed_count": 17,
+            "sign_neg_collision_count": 2,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 8,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 9,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          }
+        ]
+      },
+      "perturbed_hevl_A_packet_sha256": "3121572ade86979494a06d361f51d60d873107a02082ff8037bcbbb0ef8b71b2",
+      "perturbed_hevl_B_packet_sha256": "3121572ade86979494a06d361f51d60d873107a02082ff8037bcbbb0ef8b71b2",
+      "stage_a_pre_eval_p2_packet_sha256": "3121572ade86979494a06d361f51d60d873107a02082ff8037bcbbb0ef8b71b2"
+    },
+    "real_d_audit_or_d_eval_queries_in_cpu_preflight": 0,
+    "sealed_test_looks_in_cpu_preflight": 0,
+    "xuancoblab2023_biased_binary_disposition": {
+      "above_chance_dfit_stop_passed": false,
+      "admission_disposition": "DESCRIPTIVE_FIDELITY_ONLY_FAILED_ABOVE_CHANCE_DFIT_STOP",
+      "child_dfit_stop_acc": 0.490196,
+      "child_dfit_stop_correct_count": 25,
+      "child_dfit_stop_total_count": 51,
+      "declared_id2label": {
+        "0": "negative",
+        "1": "positive"
+      },
+      "eligible_for_qualifying_promotion_win": false,
+      "head_semantics_status": "DOCUMENTED_CLASS_NAME_ID2LABEL_BIJECTION",
+      "label_bijection": [
+        0,
+        1
+      ],
+      "labeled_task_recovery_status": "FLAGGED_CHANCE_LEVEL_NATIVE_RECOVERY_ON_DFIT_STOP"
+    },
+    "xuancoblab2023_declared_polarity_and_descriptive_flag_verified": true
+  },
+  "elapsed_sec": 239.368,
+  "expected_p1_bank_digests_by_dataset": {
+    "AI-Lab-Makerere/beans": {
+      "D_audit_sha256": "f3884a567f278ef57b0580d4911443b641404978731d4fa26e503c24d446e0dc",
+      "D_fit_max_sha256": "de022227fd0149f82d112b02ad50e9ffd45dd77f7ebd335c572a13207281b5f7",
+      "D_prot_eval_sha256": "7480f1c9fc59da4be64cd8cfce5846d8df218b61d2397b819816ea8ba4426abd",
+      "D_prot_fit_sha256": "ced338b63b7dc314b06e144c81fbce7d61d02f946964c67042f1cc909c61bf87",
+      "P_probe_sha256": "e677395f64a593e8dd74622f15bda060cc61cf6775f7223ff23c76285c109d35"
+    },
+    "argilla/databricks-dolly-15k-curated-en": {
+      "D_audit_sha256": "dab8a60fd7a94e07f9b5e31f7ab3fbafc5b52c19fc15130cce6319d42b1f6d13",
+      "D_fit_max_sha256": "0726b6001352f10a9cfc7d36bf15892b96c90991a04762d99ce9df7b021bdbaf",
+      "D_prot_eval_sha256": "7f9d5544ca215cd8bed513264b67ef78d1f2a09609f1d5e62c33f69bfc09594e",
+      "D_prot_fit_sha256": "3b241ca0734f641b1d91262e67bdcf9bff7b5f43c839626f0f378443e42a0ab9",
+      "P_probe_sha256": "17714eac15ad9cff3a44bac577bd0c5787fbec5d595ae47a897673e5ab677ecb"
+    },
+    "dair-ai/emotion": {
+      "D_audit_sha256": "802404aef9345c574e9b17d4839ee4af4fdd43a4ebdc68e9c626f1d4a3f74758",
+      "D_fit_max_sha256": "5a0dc4260f655111ca353616aaef7ec0c720eb7bb1356bca2870c5f296b13a59",
+      "D_prot_eval_sha256": "9e957c6908b3617f9c1c3ce283b109873f1967c1d101e2633445f0ae966d09a8",
+      "D_prot_fit_sha256": "81cacc0e377a65bf81476563fa0b83f1d1c8f7286b94b86d18e3aa3a68a04f73",
+      "P_probe_sha256": "bd69a1cf2c6f5f531404da807d24b78af2c4f678cfd87efacac64dcfce12dbd4"
+    },
+    "ethz/food101": {
+      "D_audit_sha256": "3f9b676a26995103b2d3e830db7a7570bd69fc496d3a5df551c542a0674dbe18",
+      "D_fit_max_sha256": "1857f6c80f9b9f965071330d1b678c87967f40a8403c1d7792b5be133351fdb1",
+      "D_prot_eval_sha256": "f76855ecd817321c1e0bd9ce12fbae2351047b90e780ac8e98705c95b8c46cbb",
+      "D_prot_fit_sha256": "f5790c7caf5265f22da72c2f7a189e2c2125b55252659c479ff1614ea938d6c0",
+      "P_probe_sha256": "b17c9ec0b0d99d200c1254fc1ad6db32c155ce9f8c40c9d1d173254c2dea28fb"
+    },
+    "matthieulel/galaxy10_decals": {
+      "D_audit_sha256": "099647606157a7fd0f9619f5ed688b05421a2fd9e967c5ef850a792e2f4ff635",
+      "D_fit_max_sha256": "96d71c073623496cb36534a2b3e29dfad1c8fa02a84c3b497d3772d8c37ae881",
+      "D_prot_eval_sha256": "bab5a9ad2c1df69dcfa28b6418955e5df26db329785d169cee9db0e8d81e6e59",
+      "D_prot_fit_sha256": "fde599b578d8ab7fa2e182e16fb3fbc907a7743e064e7aee1d04da2833635d19",
+      "P_probe_sha256": "51d4b99a16ddc182dbcdfc3a6b6cfd13bf12e1f660881920808424d983ea3547"
+    },
+    "nyu-mll/glue::mnli_matched": {
+      "D_audit_sha256": "96b9ed9537536b1ec09a5766b98cf84a8c9accfa23e497b5c1f84004fd6fe20e",
+      "D_fit_max_sha256": "8212d47b9c19f68d0dae6ff4fa0e803584804ba39edd1ff5990070e37ceea2db",
+      "D_prot_eval_sha256": "6f66c7186fb3adeef3e514d96ddd38775950c12ef1e2479d41f5bd17828592f1",
+      "D_prot_fit_sha256": "c1b30c66941bcbcc56a909cb21e9eac3571b96521fe19efe7ebdbb7d738c8e20",
+      "P_probe_sha256": "85c04cb8c140a880e48172121b97b10a81fc91bf3c0721a6a45380cf44bd09cc"
+    },
+    "nyu-mll/glue::sst2": {
+      "D_audit_sha256": "4e2e2b89c6a139d531a9bdccd9c38db63bbc4301b7cebf433a4eaee2f081c231",
+      "D_fit_max_sha256": "44f3b434e27a2753e66d0aff7f0ecc7c3663a393431c94997ad21b6f5cfaa452",
+      "D_prot_eval_sha256": "19dd06807965a685206cc844775874f06acd82c7a20e4ba0a413b0e7e69be6c6",
+      "D_prot_fit_sha256": "075605cbdd39fa347e1084c7f434c751a33d1cfc3fe6ebf927f3e4062a41bce3",
+      "P_probe_sha256": "e516f39f73928efc92818e42a372fe8f52965589c1c17ef7c7ac84c5d475ee07"
+    },
+    "plantvillage_38way": {
+      "D_audit_sha256": "184c65a43151d676f57061b290bf3f180e257445e3fc994275563ac1e4ae38e5",
+      "D_fit_max_sha256": "41a385a89208d07fd56e4864fba799bc6514a815666f88c37a9e72de9d6391e2",
+      "D_prot_eval_sha256": "99e7ed59aa2cdbd3310b903668c8064bf5a27933d8b92819d93ca25703d2e741",
+      "D_prot_fit_sha256": "d26fd88129a52a3c334bc191cb4ec6f6ebbdb4cacd883b2ac1eda926fac6d4be",
+      "P_probe_sha256": "3b352efc09453fb0ef4cff14cb5157bb88dda5cb8c02c0a81ba4701e42da49bf"
+    },
+    "prompt_injection_2way": {
+      "D_audit_sha256": "97fee06c2404eadc4ddd70d0a5055189a467d199a54e253b921c9dc0517a3e1a",
+      "D_fit_max_sha256": "8303c9e15329ac2efffbd542a578d3b964256d95838f86ebf7f635e4e6a4bb65",
+      "D_prot_eval_sha256": "58b6ed56039e873d2a5c64c78c081035d342e9f77fff82436adad1e8f3a90cc6",
+      "D_prot_fit_sha256": "a653a7c20d1c12a43da9c7fefa253cda1bfcaeb0bdf507858a508d9b8f6ac583",
+      "P_probe_sha256": "be21bda697167d7669882be44c39897eb3564405b37dbc0b4658c1a2b849305d"
+    },
+    "roneneldan/TinyStories": {
+      "D_audit_sha256": "65a7ce5d7d2ea6cd5fbbf6e6fa0225db6d66f10ecd4481c7a6a97eb31c9da0fe",
+      "D_fit_max_sha256": "6a86f29af4c455dc8caad61e69a8b25a48796350f69a474f66e9d6221451c0aa",
+      "D_prot_eval_sha256": "0664fa8f0372d864c8f7aab4166c0877f52f017f074e80e1b7ed33985e0162e6",
+      "D_prot_fit_sha256": "fa424b2a6692628dd0b980b897ff13790b9838e03c16f36f85443be7a5cba910",
+      "P_probe_sha256": "3c7848287eea81dd34722f300308ef7fcbba44538b0fae47482886d9f14e9401"
+    },
+    "tanganke/gtsrb": {
+      "D_audit_sha256": "1721a0e70453ae7b91604441a0a98acdf086c026c0a90043b7a0e59b281d6d62",
+      "D_fit_max_sha256": "af19001f79be13829052f40b13f5dcb8577a21a5a552f6c0f170043b6f8f6278",
+      "D_prot_eval_sha256": "741db966651eeea232f5ec8937f42570a1343a12a5d08d29a7bc72dd7ef2ea8e",
+      "D_prot_fit_sha256": "84040de87108b7738c4cc285ce64bab79bbc7c7e64cf9e98b23ebea39a2690b1",
+      "P_probe_sha256": "fc0e175dc2438e4a3a68cb0affe4ef2207b3b009f054566b911269c5397d7f7f"
+    }
+  },
+  "expected_p2_stratified_banks": {
+    "ethz/food101": {
+      "D_construct_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 360,
+        "per_group_counts": [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84
+        ],
+        "total": 1200
+      },
+      "D_construct_total": 1200,
+      "D_eval_external_protected_count": 84,
+      "D_eval_per_group_counts": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "D_eval_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 84,
+        "per_group_counts": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "total": 384
+      },
+      "D_eval_total": 384,
+      "D_patch_parents_stratum_counts": {
+        "distinct_external_protected_classes": 16,
+        "external_protected_count": 16,
+        "per_group_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "total": 96
+      },
+      "D_patch_parents_total": 96,
+      "D_prot_fit_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 64,
+        "per_group_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "total": 64
+      },
+      "D_prot_fit_total": 64,
+      "D_qual_external_protected_count": 42,
+      "D_qual_per_group_counts": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "D_qual_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 42,
+        "per_group_counts": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "total": 192
+      },
+      "D_qual_total": 192,
+      "P_probe_stratum_counts": {
+        "distinct_external_protected_classes": 40,
+        "external_protected_count": 40,
+        "per_group_counts": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "total": 320
+      },
+      "P_probe_total": 320,
+      "all_6_banks_pairwise_disjoint": true,
+      "bank_digests": {
+        "D_construct_sha256": "497ed39064d194e940c53453c6a0030fbcd018c235c70ef8d5b5b344cb04e174",
+        "D_eval_sha256": "fb9b7daa552a9270200f889798eca7e5e44b19a31579076ea171e62c2f4ccf51",
+        "D_patch_parents_sha256": "cd349a3e86fb76c5d3bf68f1b509f0b1a5b588845e088d26ca2abf5b63385042",
+        "D_prot_fit_sha256": "449b5b5ac82b98cc6409c46b10f86bfe81bed96b4ca571cb1ef9cc6795c5e0a5",
+        "D_qual_sha256": "979896aa1b019111dab59ddefbe561c52e13a35bdb2d1c93e347b151f9c58529",
+        "P_probe_sha256": "e6fa9b42846fa78f8f2aa7e043c64fe2a2c50c5cd4a2a56a21935af69c5c3c12"
+      },
+      "disjoint_from_p1_prefix": 1152,
+      "disjoint_from_p3_tail": 448
+    },
+    "massive_en_60way": {
+      "D_construct_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          123,
+          123,
+          122,
+          122,
+          100,
+          122,
+          122,
+          122,
+          122,
+          122
+        ],
+        "total": 1200
+      },
+      "D_construct_total": 1200,
+      "D_eval_external_protected_count": 0,
+      "D_eval_per_group_counts": [
+        39,
+        39,
+        39,
+        39,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "D_eval_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          39,
+          39,
+          39,
+          39,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "total": 384
+      },
+      "D_eval_total": 384,
+      "D_patch_parents_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          9,
+          9,
+          9,
+          9
+        ],
+        "total": 96
+      },
+      "D_patch_parents_total": 96,
+      "D_prot_fit_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          7,
+          7,
+          7,
+          7,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "total": 64
+      },
+      "D_prot_fit_total": 64,
+      "D_qual_external_protected_count": 0,
+      "D_qual_per_group_counts": [
+        20,
+        20,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19
+      ],
+      "D_qual_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          20,
+          20,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        "total": 192
+      },
+      "D_qual_total": 192,
+      "P_probe_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "total": 320
+      },
+      "P_probe_total": 320,
+      "all_6_banks_pairwise_disjoint": true,
+      "bank_digests": {
+        "D_construct_sha256": "55ea02356b129f2cc78f0044ecfaaffc4cab119b1b49eaca5d1f0bb124316ff2",
+        "D_eval_sha256": "bcef8dd512bd5fd3185b17bda26614fb3b1b753bedbdbfb6ac19c409178cf3f3",
+        "D_patch_parents_sha256": "b7ce5ffd259cc5313c38f66e33f6d94aeadcb151159048c4f5d27af477c16aa2",
+        "D_prot_fit_sha256": "c801bd5f05206e3013363bf96f0b57345fc9dafc09d0b8a98cb2d88224199bc0",
+        "D_qual_sha256": "eea32244ed92facf13cbb6a0a5b62526743ffd5af2c7aa437d6f0deb5caed7a2",
+        "P_probe_sha256": "09ae7be58ecb0a3693fa94a340dd5fb8323cd80a5b088f2e2ade1bf911a556a8"
+      },
+      "disjoint_from_p1_prefix": 0,
+      "disjoint_from_p3_tail": 448
+    }
+  },
+  "immutable_digests_verified": {
+    "milestones/06_empirical_and_open_llms/REAL_HF_ZOO_SCALING_PREREG.md": "5d241ea0dee90d82626158a365a13ac0537a4509d99a68ad8014249e4698250a",
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_100k_10m_census.json": "ffd63f5dc67ebbe277d73a3c2c60266e4abadfe498f740b9dbb311c9fe90bf30",
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_100k_10m_eligibility_sidecar_v1_1.json": "f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f",
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_pilot_manifest_v1_1.json": "313197b900e6dce53af7329b4f4d58d1436e49d5a0c66d5564782f86a1463df5",
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_pilot_manifest_v1_2.json": "c7bb824e2e4e4e14e6c15505c51cac7230c9000c657f6c0e7cdf07ed174427a2",
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_pilot_prescore_v1_2_1.json": "e769fead6db20b27186b1f9851a2263227dfa8890ed51f5b2f3f2dfa92498aad",
+    "milestones/06_empirical_and_open_llms/real_hf_zoo_pilot_prescore_v1_2_2.json": "0a1dc0ef66290704ea20c3090444f4eaafed098feff626de35d3a32834d5feb3"
+  },
+  "l4_gpu_reservations_booked_in_preflight": 0,
+  "massive_60intent_bijection_audit": {
+    "child_dconstruct64_top1_acc": 0.625,
+    "child_head_semantics_status": "UNRESOLVED_HEAD_SEMANTICS_GENERIC_OR_EMPTY_ID2LABEL",
+    "child_repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+    "first_seen_string_ordering_used": false,
+    "ordered_60_intents": [
+      "datetime_query",
+      "iot_hue_lightchange",
+      "transport_ticket",
+      "takeaway_query",
+      "qa_stock",
+      "general_greet",
+      "recommendation_events",
+      "music_dislikeness",
+      "iot_wemo_off",
+      "cooking_recipe",
+      "qa_currency",
+      "transport_traffic",
+      "general_quirky",
+      "weather_query",
+      "audio_volume_up",
+      "email_addcontact",
+      "takeaway_order",
+      "email_querycontact",
+      "iot_hue_lightup",
+      "recommendation_locations",
+      "play_audiobook",
+      "lists_createoradd",
+      "news_query",
+      "alarm_query",
+      "iot_wemo_on",
+      "general_joke",
+      "qa_definition",
+      "social_query",
+      "music_settings",
+      "audio_volume_other",
+      "calendar_remove",
+      "iot_hue_lightdim",
+      "calendar_query",
+      "email_sendemail",
+      "iot_cleaning",
+      "audio_volume_down",
+      "play_radio",
+      "cooking_query",
+      "datetime_convert",
+      "qa_maths",
+      "iot_hue_lightoff",
+      "iot_hue_lighton",
+      "transport_query",
+      "music_likeness",
+      "email_query",
+      "play_music",
+      "audio_volume_mute",
+      "social_post",
+      "alarm_set",
+      "qa_factoid",
+      "calendar_set",
+      "play_game",
+      "alarm_remove",
+      "lists_remove",
+      "transport_taxi",
+      "recommendation_movies",
+      "iot_coffee",
+      "music_query",
+      "play_podcasts",
+      "lists_query"
+    ],
+    "ordered_60_intents_sha256": "626b7c00f8d20b36f4b2e137d467a4103f51e575168a5d342a0758c85ebff1fc",
+    "silent_identity_fallback_used": false,
+    "source_dataset": "SetFit/amazon_massive_intent_en-US",
+    "splits_verified": [
+      "validation",
+      "test"
+    ],
+    "streamed_rows_checked": 5007,
+    "strict_1to1_bijection_verified": true,
+    "unique_intent_ids": 60,
+    "unique_intent_texts": 60
+  },
+  "modal_app_id": "ap-p2EhjE1WdoXQN6Fr6NCsOC",
+  "pre_booking_one_app_one_study_billing_summary": {
+    "all_time_total_project_effective_usd": 26.370438,
+    "allocation_transfers": [
+      {
+        "amount_usd": 0.25,
+        "approved_at_commit": "6c78b8511e6a404ab9d51ad2b52b4ea0ef3aed17",
+        "authority": "Max $50.00 global cap + Astra co-signed $0.25 contingency transfer (ap-gf5QjyiH6SWMER6heYrZ1i)",
+        "from_study_id": "ablation_lane",
+        "from_subcap_after_usd": 3.75,
+        "from_subcap_before_usd": 4.0,
+        "to_study_id": "s1r",
+        "to_subcap_after_usd": 4.75,
+        "to_subcap_before_usd": 4.5
+      },
+      {
+        "amount_usd": 1.75,
+        "approved_at_commit": "b069cfe",
+        "authority": "Max $12.00 Real-HF / $50.00 global standing autonomy + Astra co-signed $4.25 real_hf_pilot sub-cap with one-app-one-study 15-CPU reconciliation",
+        "from_study_id": "real_hf_12p00_envelope",
+        "from_subcap_after_usd": 7.3,
+        "from_subcap_before_usd": 9.05,
+        "to_study_id": "real_hf_pilot",
+        "to_subcap_after_usd": 4.25,
+        "to_subcap_before_usd": 2.5
+      }
+    ],
+    "effective_by_study_usd": {
+      "ablation_lane": 1.87925,
+      "c1e": 1.795202,
+      "docs_infra": 0.010856,
+      "lean_waves": 1.094171,
+      "real_hf_pilot": 3.045192,
+      "real_zoo_census": 0.305156,
+      "s1r": 3.410519,
+      "s_prior": 4.124319
+    },
+    "global_project_cap_usd": 50.0,
+    "historical_closed_spend_usd": 10.705772,
+    "registry_path": "/home/agent/projects/muat/milestones/shared_project_billing_registry.json",
+    "study_subcaps_usd": {
+      "ablation_lane": 3.75,
+      "c1e": 2.5,
+      "docs_infra": 0.25,
+      "lean_waves": 1.5,
+      "real_hf_pilot": 4.25,
+      "real_zoo_census": 0.45,
+      "s1r": 4.75,
+      "s_prior": 4.5
+    }
+  },
+  "prescore_v1_2_3_invariants": {
+    "cosigned_pilot_subcap_usd": 4.25,
+    "descriptive_feasible_dev_branches": 7,
+    "fixed_promotion_denominator": 9,
+    "food101_p2_d_eval": 384,
+    "food101_p2_d_qual": 192,
+    "frozen_code_files_verified": 4,
+    "massive_60intent_bijection_verified": true,
+    "prescore_v1_2_3_invariants_passed": true,
+    "prospective_stage3_disposition": "STAGE_3_NOT_EARNED",
+    "qualifying_above_chance_dev_branches": 6
+  },
+  "prescore_v1_2_3_sha256": "9456e26345c9a84d569ef707a9f376180e2767ac985bdc2bf72fa31dbb13306b",
+  "preserved_prescore_v1_2_1_invariants": {
+    "b10_max_abs_normalized_dot": 0.2,
+    "fixed_promotion_denominator": 9,
+    "min_wins_required": 8,
+    "p2_unique_target_functions": 50,
+    "prescore_invariants_passed": true
+  },
+  "preserved_prescore_v1_2_1_sha256": "e769fead6db20b27186b1f9851a2263227dfa8890ed51f5b2f3f2dfa92498aad",
+  "preserved_prescore_v1_2_2_sha256": "0a1dc0ef66290704ea20c3090444f4eaafed098feff626de35d3a32834d5feb3",
+  "pytest_stdout": ".......................                                                  [100%]\n23 passed in 36.16s",
+  "quarantined_branch9_zero_forward_verified": true,
+  "ruff_stdout": "All checks passed!",
+  "shared_billing_summary": {
+    "all_time_total_project_effective_usd": 26.400368,
+    "allocation_transfers": [
+      {
+        "amount_usd": 0.25,
+        "approved_at_commit": "6c78b8511e6a404ab9d51ad2b52b4ea0ef3aed17",
+        "authority": "Max $50.00 global cap + Astra co-signed $0.25 contingency transfer (ap-gf5QjyiH6SWMER6heYrZ1i)",
+        "from_study_id": "ablation_lane",
+        "from_subcap_after_usd": 3.75,
+        "from_subcap_before_usd": 4.0,
+        "to_study_id": "s1r",
+        "to_subcap_after_usd": 4.75,
+        "to_subcap_before_usd": 4.5
+      },
+      {
+        "amount_usd": 1.75,
+        "approved_at_commit": "b069cfe",
+        "authority": "Max $12.00 Real-HF / $50.00 global standing autonomy + Astra co-signed $4.25 real_hf_pilot sub-cap with one-app-one-study 15-CPU reconciliation",
+        "from_study_id": "real_hf_12p00_envelope",
+        "from_subcap_after_usd": 7.3,
+        "from_subcap_before_usd": 9.05,
+        "to_study_id": "real_hf_pilot",
+        "to_subcap_after_usd": 4.25,
+        "to_subcap_before_usd": 2.5
+      }
+    ],
+    "effective_by_study_usd": {
+      "ablation_lane": 1.87925,
+      "c1e": 1.795202,
+      "docs_infra": 0.010856,
+      "lean_waves": 1.094171,
+      "real_hf_pilot": 3.075122,
+      "real_zoo_census": 0.305156,
+      "s1r": 3.410519,
+      "s_prior": 4.124319
+    },
+    "global_project_cap_usd": 50.0,
+    "historical_closed_spend_usd": 10.705772,
+    "registry_path": "/home/agent/projects/muat/milestones/shared_project_billing_registry.json",
+    "study_subcaps_usd": {
+      "ablation_lane": 3.75,
+      "c1e": 2.5,
+      "docs_infra": 0.25,
+      "lean_waves": 1.5,
+      "real_hf_pilot": 4.25,
+      "real_zoo_census": 0.45,
+      "s1r": 4.75,
+      "s_prior": 4.5
+    }
+  }
+}
