@@ -901,14 +901,20 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
             l_aud = rec.get("lora_binding_audit")
             if not isinstance(l_aud, Mapping):
                 raise RuntimeError(f"Measured LoRA node {nid!r} missing lora_binding_audit")
+            l_disp = str(l_aud.get("disposition", "MEASURED_END_TO_END"))
             if (
-                str(l_aud.get("disposition", "MEASURED_END_TO_END"))
-                == "REALIZED_POST_CAST_NOOP_EXCLUDED"
+                l_disp
+                in (
+                    "REALIZED_POST_CAST_NOOP_EXCLUDED",
+                    "MEASURED_NONZERO_WEIGHT_PANEL_SILENT",
+                    "REJECTED_ZERO_APPLIED_PAIRS",
+                )
                 or l_aud.get("included_in_effect_coverage") is False
+                or l_aud.get("included_in_panel_active_effect_coverage") is False
             ):
                 raise RuntimeError(
-                    f"LoRA node {nid!r} is REALIZED_POST_CAST_NOOP_EXCLUDED and must not be "
-                    f"counted in measured sensed_records!"
+                    f"LoRA node {nid!r} has disposition {l_disp!r} and must not be "
+                    f"counted in panel-active measured sensed_records!"
                 )
             realized_fro = float(
                 l_aud.get(
@@ -920,18 +926,25 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
                 raise RuntimeError(
                     f"Measured LoRA node {nid!r} has zero applied pairs or zero realized delta norm!"
                 )
+            panel_shift_key = (
+                "full_panel_max_abs_response_shift"
+                if "full_panel_max_abs_response_shift" in l_aud
+                else "realized_behavioral_max_prob_shift"
+            )
             if (
-                "realized_behavioral_max_prob_shift" in l_aud
-                and float(l_aud["realized_behavioral_max_prob_shift"]) <= 1e-12
+                panel_shift_key in l_aud
+                and float(l_aud[panel_shift_key]) <= 1e-12
             ):
                 raise RuntimeError(
-                    f"Measured LoRA node {nid!r} has zero realized behavioral shift!"
+                    f"Measured LoRA node {nid!r} has zero full-panel behavioral shift!"
                 )
             effective_nonzero_lora_nodes.append(nid)
         sensed_by_id[nid] = rec
 
     disp_by_id: dict[str, dict[str, Any]] = {}
     post_cast_noop_lora_ids: list[str] = []
+    panel_silent_nonzero_weight_lora_ids: list[str] = []
+    rejected_zero_applied_pairs_lora_ids: list[str] = []
     for d in explicit_dispositions:
         nid = str(d["node_id"])
         if nid in disp_by_id:
@@ -942,8 +955,27 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
             raise RuntimeError(
                 f"Invalid explicit unloaded disposition for {nid!r}: code={code!r}, err={err!r}"
             )
+        d_aud = d.get("lora_binding_audit")
         if code == "REALIZED_POST_CAST_NOOP_EXCLUDED":
+            if isinstance(d_aud, Mapping) and float(
+                d_aud.get("realized_post_cast_weight_delta_fro_norm", 0.0)
+            ) > 1e-12:
+                raise RuntimeError(
+                    f"REALIZED_POST_CAST_NOOP_EXCLUDED requires zero stored post-cast weight "
+                    f"delta on {nid!r}, got {d_aud.get('realized_post_cast_weight_delta_fro_norm')}"
+                )
             post_cast_noop_lora_ids.append(nid)
+        elif code == "MEASURED_NONZERO_WEIGHT_PANEL_SILENT":
+            if isinstance(d_aud, Mapping) and float(
+                d_aud.get("realized_post_cast_weight_delta_fro_norm", 0.0)
+            ) <= 1e-12:
+                raise RuntimeError(
+                    f"MEASURED_NONZERO_WEIGHT_PANEL_SILENT requires positive stored post-cast "
+                    f"weight delta on {nid!r}!"
+                )
+            panel_silent_nonzero_weight_lora_ids.append(nid)
+        elif code == "REJECTED_ZERO_APPLIED_PAIRS" and nid.startswith("lora:"):
+            rejected_zero_applied_pairs_lora_ids.append(nid)
         disp_by_id[nid] = {
             "disposition": code,
             "error_reason": err,
@@ -994,6 +1026,9 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
         else:
             ledger.append(disp_by_id[nid])
 
+    stored_weight_edit_lora_ids = sorted(
+        [*effective_nonzero_lora_nodes, *panel_silent_nonzero_weight_lora_ids]
+    )
     return {
         "coverage_fraction": round(coverage, 6),
         "effective_nonzero_lora_count": len(effective_nonzero_lora_nodes),
@@ -1002,10 +1037,27 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
         "mandatory_checked_count": len(set(mandatory_node_ids)),
         "measured_end_to_end_count": len(sensed_by_id),
         "min_coverage_fraction_required": float(min_coverage_fraction),
+        "panel_active_nonzero_lora_count": len(effective_nonzero_lora_nodes),
+        "panel_active_nonzero_lora_ids": sorted(effective_nonzero_lora_nodes),
+        "panel_silent_nonzero_weight_lora_count": len(
+            panel_silent_nonzero_weight_lora_ids
+        ),
+        "panel_silent_nonzero_weight_lora_ids": sorted(
+            panel_silent_nonzero_weight_lora_ids
+        ),
+        "post_cast_underflow_noop_count": len(post_cast_noop_lora_ids),
         "realized_post_cast_noop_excluded_count": len(post_cast_noop_lora_ids),
         "realized_post_cast_noop_excluded_ids": sorted(post_cast_noop_lora_ids),
         "reconciliation_ledger": ledger,
+        "rejected_zero_applied_pairs_lora_count": len(
+            rejected_zero_applied_pairs_lora_ids
+        ),
+        "rejected_zero_applied_pairs_lora_ids": sorted(
+            rejected_zero_applied_pairs_lora_ids
+        ),
         "scheduled_total_count": len(scheduled_list),
+        "stored_weight_edit_lora_count": len(stored_weight_edit_lora_ids),
+        "stored_weight_edit_lora_ids": stored_weight_edit_lora_ids,
         "unaccounted_scheduled_ids": [],
         "unexpected_sensed_ids": [],
     }
@@ -1056,14 +1108,28 @@ def apply_and_audit_peft_lora_on_subject(
     adapter_tensors: Mapping[str, torch.Tensor],
     adapter_config: Mapping[str, Any],
     *,
-    behavioral_eval_fn: Callable[[nn.Module], torch.Tensor] | None = None,
+    behavioral_eval_fn: Callable[[nn.Module], torch.Tensor | Mapping[str, Any]] | None = None,
     base_behavioral_vec: torch.Tensor | None = None,
+    raise_on_rejected_zero_pairs: bool = True,
 ) -> tuple[dict[str, Any], Callable[[], None]]:
-    """Bind a PEFT LoRA state dict onto `base_model`, auditing module match, shape, & delta.
+    """Bind a PEFT LoRA state dict onto `base_model` under the `v1.5` 4-way taxonomy.
 
-    Fails closed (`RuntimeError`) if `applied_pair_count == 0`, if any matched module has
-    incompatible 2D shapes, or if `total_weight_delta_fro_norm <= 0.0` (restoring any
-    partial edits before raising). Returns `(audit_dict, restore_fn)`.
+    Exhaustive, mutually exclusive LoRA dispositions (`0` early mini-panel gate!):
+      - Case A (`applied_pair_count == 0` or `intended_fp32_weight_delta_fro_norm <= 0`):
+        `"REJECTED_ZERO_APPLIED_PAIRS"` (`included_in_stored_weight_edit_count = False`,
+        `included_in_panel_active_effect_coverage = False`).
+      - Case B (`applied_pair_count > 0` and `realized_post_cast_weight_delta_fro_norm <= 1e-12`):
+        `"REALIZED_POST_CAST_NOOP_EXCLUDED"` — reserved strictly for zero stored post-cast
+        weight delta (`included_in_stored_weight_edit_count = False`,
+        `included_in_panel_active_effect_coverage = False`).
+      - Case C (`applied_pair_count > 0` and `realized_post_cast_weight_delta_fro_norm > 1e-12`):
+        ALWAYS evaluates the full registered sensing panel (`behavioral_eval_fn`):
+          * Subcase C1 (`full_panel_max_abs_response_shift > 1e-12`): `"MEASURED_END_TO_END"`
+            (`included_in_stored_weight_edit_count = True`,
+            `included_in_panel_active_effect_coverage = True`),
+          * Subcase C2 (`full_panel_max_abs_response_shift <= 1e-12`):
+            `"MEASURED_NONZERO_WEIGHT_PANEL_SILENT"` (`included_in_stored_weight_edit_count = True`,
+            `included_in_panel_active_effect_coverage = False`).
     """
     r_cfg = int(adapter_config.get("r") or 0)
     if r_cfg <= 0:
@@ -1071,8 +1137,16 @@ def apply_and_audit_peft_lora_on_subject(
     alpha_val = float(adapter_config.get("lora_alpha") or r_cfg)
     scale = alpha_val / float(r_cfg)
 
+    def _extract_vec_and_pkt(
+        raw_out: torch.Tensor | Mapping[str, Any],
+    ) -> tuple[torch.Tensor, Mapping[str, Any] | None]:
+        if isinstance(raw_out, Mapping):
+            v_raw = raw_out["probe_response_256"]
+            return torch.as_tensor(v_raw, dtype=torch.float64).detach().cpu(), raw_out
+        return raw_out.detach().to(torch.float64).cpu(), None
+
     if behavioral_eval_fn is not None and base_behavioral_vec is None:
-        base_behavioral_vec = behavioral_eval_fn(base_model).detach().to(torch.float64).cpu()
+        base_behavioral_vec, _ = _extract_vec_and_pkt(behavioral_eval_fn(base_model))
 
     a_by_stem: dict[str, tuple[str, torch.Tensor]] = {}
     b_by_stem: dict[str, tuple[str, torch.Tensor]] = {}
@@ -1176,38 +1250,110 @@ def apply_and_audit_peft_lora_on_subject(
             )
         intended_fp32_fro = math.sqrt(max(intended_fp32_fro_sq, 0.0))
         realized_post_cast_fro = math.sqrt(max(realized_post_cast_fro_sq, 0.0))
+
+        # Case A: Zero applied pairs (or zero intended FP32 delta)
         if len(applied_modules) == 0 or intended_fp32_fro <= 0.0:
-            raise RuntimeError(
-                f"REJECTED_ZERO_APPLIED_PAIRS: applied_pair_count={len(applied_modules)}, "
-                f"intended_fp32_weight_delta_fro_norm={intended_fp32_fro:.8f}, "
-                f"unmatched={unmatched_keys}"
+            _restore()
+            if raise_on_rejected_zero_pairs:
+                raise RuntimeError(
+                    f"REJECTED_ZERO_APPLIED_PAIRS: applied_pair_count={len(applied_modules)}, "
+                    f"intended_fp32_weight_delta_fro_norm={intended_fp32_fro:.8f}, "
+                    f"unmatched={unmatched_keys}"
+                )
+            return (
+                {
+                    "applied_modules": [],
+                    "applied_pair_count": 0,
+                    "behavioral_max_prob_shift_vs_base": 0.0,
+                    "disposition": "REJECTED_ZERO_APPLIED_PAIRS",
+                    "full_panel_max_abs_response_shift": 0.0,
+                    "full_panel_max_prob_shift": 0.0,
+                    "full_panel_packet": None,
+                    "full_panel_probes_evaluated": 0,
+                    "included_in_effect_coverage": False,
+                    "included_in_panel_active_effect_coverage": False,
+                    "included_in_stored_weight_edit_count": False,
+                    "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
+                    "lora_alpha": alpha_val,
+                    "r": r_cfg,
+                    "realized_behavioral_max_prob_shift": 0.0,
+                    "realized_post_cast_weight_delta_fro_norm": 0.0,
+                    "scale": round(scale, 6),
+                    "shape_mismatch_keys": [],
+                    "total_weight_delta_fro_norm": 0.0,
+                    "unmatched_adapter_keys": unmatched_keys,
+                },
+                _restore,
             )
 
-        max_prob_shift = 0.0
+        # Case B: Post-cast weight underflow (`realized_post_cast_fro <= 1e-12`) -> ZERO stored weight delta!
+        if realized_post_cast_fro <= 1e-12:
+            return (
+                {
+                    "applied_modules": applied_modules,
+                    "applied_pair_count": len(applied_modules),
+                    "behavioral_max_prob_shift_vs_base": 0.0,
+                    "disposition": "REALIZED_POST_CAST_NOOP_EXCLUDED",
+                    "full_panel_max_abs_response_shift": 0.0,
+                    "full_panel_max_prob_shift": 0.0,
+                    "full_panel_packet": None,
+                    "full_panel_probes_evaluated": 0,
+                    "included_in_effect_coverage": False,
+                    "included_in_panel_active_effect_coverage": False,
+                    "included_in_stored_weight_edit_count": False,
+                    "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
+                    "lora_alpha": alpha_val,
+                    "r": r_cfg,
+                    "realized_behavioral_max_prob_shift": 0.0,
+                    "realized_post_cast_weight_delta_fro_norm": round(
+                        realized_post_cast_fro, 8
+                    ),
+                    "scale": round(scale, 6),
+                    "shape_mismatch_keys": [],
+                    "total_weight_delta_fro_norm": round(realized_post_cast_fro, 8),
+                    "unmatched_adapter_keys": unmatched_keys,
+                },
+                _restore,
+            )
+
+        # Case C: Strictly positive stored weight delta (`realized_post_cast_fro > 1e-12`) ->
+        # ALWAYS evaluate the FULL registered sensing panel (ZERO early mini-panel gate!).
+        max_abs_shift = 0.0
+        probes_evaluated = 0
+        full_panel_packet: Mapping[str, Any] | None = None
         if behavioral_eval_fn is not None and base_behavioral_vec is not None:
-            adapted_vec = behavioral_eval_fn(base_model).detach().to(torch.float64).cpu()
-            max_prob_shift = float(
-                (adapted_vec - base_behavioral_vec.to(torch.float64).cpu()).abs().max().item()
+            adapted_vec, full_panel_packet = _extract_vec_and_pkt(
+                behavioral_eval_fn(base_model)
             )
+            base_v64 = base_behavioral_vec.detach().to(torch.float64).cpu()
+            probes_evaluated = int(adapted_vec.shape[0]) if adapted_vec.ndim >= 1 else int(adapted_vec.numel())
+            max_abs_shift = float((adapted_vec - base_v64).abs().max().item())
+            panel_active = max_abs_shift > 1e-12
+            disposition = (
+                "MEASURED_END_TO_END"
+                if panel_active
+                else "MEASURED_NONZERO_WEIGHT_PANEL_SILENT"
+            )
+        else:
+            panel_active = True
+            disposition = "MEASURED_END_TO_END"
 
-        is_post_cast_noop = (realized_post_cast_fro <= 1e-12) or (
-            behavioral_eval_fn is not None and max_prob_shift <= 1e-12
-        )
-        disposition = (
-            "REALIZED_POST_CAST_NOOP_EXCLUDED"
-            if is_post_cast_noop
-            else "MEASURED_END_TO_END"
-        )
         audit = {
             "applied_modules": applied_modules,
             "applied_pair_count": len(applied_modules),
-            "behavioral_max_prob_shift_vs_base": round(max_prob_shift, 8),
+            "behavioral_max_prob_shift_vs_base": round(max_abs_shift, 8),
             "disposition": disposition,
-            "included_in_effect_coverage": not is_post_cast_noop,
+            "full_panel_max_abs_response_shift": round(max_abs_shift, 8),
+            "full_panel_max_prob_shift": round(max_abs_shift, 8),
+            "full_panel_packet": full_panel_packet,
+            "full_panel_probes_evaluated": probes_evaluated,
+            "included_in_effect_coverage": panel_active,
+            "included_in_panel_active_effect_coverage": panel_active,
+            "included_in_stored_weight_edit_count": True,
             "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
             "lora_alpha": alpha_val,
             "r": r_cfg,
-            "realized_behavioral_max_prob_shift": round(max_prob_shift, 8),
+            "realized_behavioral_max_prob_shift": round(max_abs_shift, 8),
             "realized_post_cast_weight_delta_fro_norm": round(
                 realized_post_cast_fro, 8
             ),
@@ -1999,20 +2145,22 @@ def extract_full_weight_specialist_balanced_targets(
     descriptors: Sequence[UniversalLayerDescriptor],
     *,
     rank: int = 8,
+    retain_dense_delta: bool = False,
 ) -> dict[str, dict[str, torch.Tensor]]:
     """Extract canonical M2 balanced-SVD targets from full-weight specialist shifts W_full - W_0.
 
-    Resolves canonical Hugging Face trunk weight keys across bare (`BertModel`, `ViTModel`)
-    vs task-wrapped (`BertForSequenceClassification`, `ViTForImageClassification`) layouts
-    with exact 2D `(d_out, d_in)` verification, keeping output keys bound to `desc.module_name`.
+    Streams one adapted module weight matrix `[d_out, d_in]` at a time to CPU (`0` whole-model
+    `sp_cpu` copy required when `specialist_model_or_state` resides on CUDA!) and defaults
+    `retain_dense_delta=False` so `q15_targets_by_sp` stores ONLY compact rank-`r` balanced
+    factors `(b_bal, a_bal, singular_values)` (`~0.11 GiB` vs `7.3213 GiB` dense `delta_2d`!).
     """
     spec_sd = (
-        dict(specialist_model_or_state.state_dict())
+        dict(specialist_model_or_state.state_dict(keep_vars=True))
         if isinstance(specialist_model_or_state, nn.Module)
         else dict(specialist_model_or_state)
     )
     base_sd = (
-        dict(base_model_or_state.state_dict())
+        dict(base_model_or_state.state_dict(keep_vars=True))
         if isinstance(base_model_or_state, nn.Module)
         else dict(base_model_or_state)
     )
@@ -2025,23 +2173,167 @@ def extract_full_weight_specialist_balanced_targets(
         base_key = resolve_matching_state_dict_weight_key(
             base_sd, desc.module_name, expected_shape=exp_2d
         )
-        w_spec_2d, orig_shape, _ = reshape_weight_to_2d_isometric(spec_sd[spec_key].detach())
-        w_base_2d, base_shape, _ = reshape_weight_to_2d_isometric(base_sd[base_key].detach())
+        w_spec_cpu = spec_sd[spec_key].detach().cpu()
+        w_base_cpu = base_sd[base_key].detach().cpu()
+        w_spec_2d, orig_shape, _ = reshape_weight_to_2d_isometric(w_spec_cpu)
+        w_base_2d, base_shape, _ = reshape_weight_to_2d_isometric(w_base_cpu)
         if orig_shape != base_shape:
             raise ValueError(
                 f"Shape mismatch on '{desc.module_name}': specialist ({spec_key}) {orig_shape} "
                 f"vs base ({base_key}) {base_shape}"
             )
+        out_dt = w_base_2d.dtype
         delta_2d = w_spec_2d.to(torch.float64) - w_base_2d.to(torch.float64)
+        del w_spec_cpu, w_base_cpu, w_spec_2d, w_base_2d
         b_bal, a_bal, s_vals = canonical_balanced_lora_factors(delta_2d, rank=rank)
-        out[desc.module_name] = {
-            "b_bal": b_bal.to(w_base_2d.dtype),
-            "a_bal": a_bal.to(w_base_2d.dtype),
+        entry: dict[str, torch.Tensor] = {
+            "b_bal": b_bal.to(out_dt).contiguous(),
+            "a_bal": a_bal.to(out_dt).contiguous(),
             "base_weight_key": base_key,  # type: ignore[dict-item]
-            "singular_values": s_vals.to(w_base_2d.dtype),
-            "delta_2d": delta_2d.to(w_base_2d.dtype),
+            "singular_values": s_vals.to(out_dt).contiguous(),
             "specialist_weight_key": spec_key,  # type: ignore[dict-item]
         }
+        if retain_dense_delta:
+            entry["delta_2d"] = delta_2d.to(out_dt).contiguous()
+        del delta_2d
+        out[desc.module_name] = entry
+    return out
+
+
+def compute_streamed_merging_baseline_factors(
+    base_source: nn.Module
+    | Mapping[str, torch.Tensor]
+    | Callable[[str, tuple[int, int]], torch.Tensor],
+    specialist_sources: Sequence[
+        nn.Module
+        | Mapping[str, torch.Tensor]
+        | Callable[[str, tuple[int, int]], torch.Tensor]
+    ],
+    descriptors: Sequence[UniversalLayerDescriptor],
+    *,
+    balanced_targets_by_specialist: Sequence[
+        Mapping[str, Mapping[str, torch.Tensor]]
+    ]
+    | None = None,
+    rank: int = 16,
+    ties_density: float = 0.5,
+    dare_drop_rate: float = 0.3,
+    dare_seed: int = 20260411,
+    include_dare_and_naive: bool = True,
+    output_dtype: torch.dtype = torch.float32,
+) -> dict[str, dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]]]:
+    """Compute exact full-rank `Task Arithmetic`, `TIES`, `DARE-TIES`, & `Naive Factor Avg` layer-by-layer.
+
+    Streams ONE `[d_out, d_in]` matrix at a time across `base_source` and `specialist_sources`
+    (supporting `nn.Module`, `state_dict`, or `safetensors.safe_open` single-tensor loaders) so
+    the `7.3213 GiB` 3-specialist dense `delta_2d` bank is NEVER materialized in host RAM!
+    """
+    if not specialist_sources:
+        raise ValueError("specialist_sources must be non-empty")
+
+    def _to_matrix_loader(
+        src: nn.Module
+        | Mapping[str, torch.Tensor]
+        | Callable[[str, tuple[int, int]], torch.Tensor],
+    ) -> Callable[[str, tuple[int, int]], torch.Tensor]:
+        if callable(src) and not isinstance(src, nn.Module):
+            return src
+        sd = (
+            dict(src.state_dict(keep_vars=True))
+            if isinstance(src, nn.Module)
+            else dict(src)
+        )
+
+        def _load_mod(mod_name: str, exp_2d: tuple[int, int]) -> torch.Tensor:
+            k = resolve_matching_state_dict_weight_key(
+                sd, mod_name, expected_shape=exp_2d
+            )
+            w2, _, _ = reshape_weight_to_2d_isometric(sd[k].detach().cpu())
+            return w2
+
+        return _load_mod
+
+    base_loader = _to_matrix_loader(base_source)
+    spec_loaders = [_to_matrix_loader(s) for s in specialist_sources]
+
+    ta_f: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+    ties_f: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+    dare_f: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+    naive_f: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
+
+    for desc in descriptors:
+        mn = desc.module_name
+        exp_2d = (int(desc.d_out), int(desc.d_in))
+        w0_2d = base_loader(mn, exp_2d)
+        tv_dt = w0_2d.dtype
+        w0_64 = w0_2d.to(torch.float64)
+        del w0_2d
+        tvs: list[torch.Tensor] = []
+        fps: list[tuple[torch.Tensor, torch.Tensor]] = []
+        for sp_idx, s_load in enumerate(spec_loaders):
+            ws_2d = s_load(mn, exp_2d)
+            d_2d = (ws_2d.to(torch.float64) - w0_64).to(tv_dt)
+            del ws_2d
+            tvs.append(d_2d)
+            if include_dare_and_naive:
+                if balanced_targets_by_specialist is not None:
+                    t_ent = balanced_targets_by_specialist[sp_idx][mn]
+                    fps.append((t_ent["b_bal"], t_ent["a_bal"]))
+                else:
+                    b_s, a_s, _ = canonical_balanced_lora_factors(
+                        d_2d.to(torch.float64), rank=rank
+                    )
+                    fps.append((b_s.to(tv_dt), a_s.to(tv_dt)))
+        del w0_64
+
+        b_ta, a_ta, s_ta = canonical_balanced_lora_factors(
+            merge_task_arithmetic(tvs), rank=rank
+        )
+        ta_f[mn] = (
+            b_ta.to(output_dtype).contiguous(),
+            a_ta.to(output_dtype).contiguous(),
+            s_ta.to(output_dtype).contiguous(),
+        )
+        b_ti, a_ti, s_ti = canonical_balanced_lora_factors(
+            merge_ties(tvs, density=ties_density), rank=rank
+        )
+        ties_f[mn] = (
+            b_ti.to(output_dtype).contiguous(),
+            a_ti.to(output_dtype).contiguous(),
+            s_ti.to(output_dtype).contiguous(),
+        )
+        if include_dare_and_naive:
+            b_da, a_da, s_da = canonical_balanced_lora_factors(
+                merge_dare_ties(
+                    tvs,
+                    drop_rate=dare_drop_rate,
+                    density=ties_density,
+                    seed=dare_seed,
+                ),
+                rank=rank,
+            )
+            dare_f[mn] = (
+                b_da.to(output_dtype).contiguous(),
+                a_da.to(output_dtype).contiguous(),
+                s_da.to(output_dtype).contiguous(),
+            )
+            b_nv, a_nv, s_nv = canonical_balanced_lora_factors(
+                merge_naive_lora_factors(fps), rank=rank
+            )
+            naive_f[mn] = (
+                b_nv.to(output_dtype).contiguous(),
+                a_nv.to(output_dtype).contiguous(),
+                s_nv.to(output_dtype).contiguous(),
+            )
+        del tvs, fps
+
+    out: dict[str, dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]]] = {
+        "task_arithmetic": ta_f,
+        "ties_merging": ties_f,
+    }
+    if include_dare_and_naive:
+        out["dare_ties"] = dare_f
+        out["naive_factor_avg"] = naive_f
     return out
 
 
@@ -3130,54 +3422,254 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
             f"Peak L4 GPU VRAM {est_r1_178b['peak_gpu_vram_with_kv_cache_gib']} GiB > 5.2 GiB!"
         )
 
+    # Step-by-step coexisting live-tensor analytical lifetime table across ALL 6 GPU shards + 2 CPU judges
+    # (Explicitly separated from runtime empirical torch.cuda.max_memory_allocated() / ru_maxrss / elapsed_sec!)
+    streamed_single_fp32_trunk_gib = (8960.0 * 1536.0 * 4.0) / gib  # 0.051270 GiB (vs 5.750244 GiB 197-matrix spike!)
+    eliminated_197_matrix_fp32_spike_gib = (1_543_569_408.0 * 4.0) / gib  # 5.750244 GiB eliminated!
+    eliminated_dense_delta2d_bank_gib = (3.0 * 1_310_195_712.0 * 2.0) / gib  # 7.321289 GiB eliminated!
+    q15_base_bf16_gib = (1_543_714_304.0 * 2.0) / gib  # 2.875392 GiB
+    r1_178b_bf16_gib = (1_777_088_000.0 * 2.0) / gib  # 3.310085 GiB
+    q3_17b_bf16_gib = (1_720_574_976.0 * 2.0) / gib  # 3.204821 GiB
+    q3_17b_adapted_grads_bf16_gib = (28.0 * 52_559_872.0 * 2.0) / gib  # 2.741150 GiB
+    q15_compact_r16_targets_3sp_gib = 3.0 * factored_r16_196_layers_gib  # 0.109726 GiB (BF16 b_bal+a_bal)
+    q15_teacher_caches_gib = (4.0 * 8.0 * 96.0 * float(pinned_vocab_size) * 4.0) / gib  # 1.738770 GiB
+    q15_streamed_ties_workspace_gib = (
+        (4.0 * 8960.0 * 1536.0 * 2.0)
+        + (2.0 * 3.0 * 8960.0 * 1536.0 * 8.0)
+        + (4.0 * 19_636_224.0 * 2.0)
+    ) / gib  # 0.864166 GiB
+
+    per_shard_coexisting_live_tensor_analytical_bounds_gib = {
+        "isolated_cpu_code_judge_0": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [],
+            "peak_coexisting_host_tensors": [
+                "scrubbed_python_subprocess_rlimit_as<=512MiB"
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 0.0,
+            "peak_live_cuda_analytical_upper_bound_gib": 0.0,
+            "peak_live_host_ram_analytical_lower_bound_gib": 0.35,
+            "peak_live_host_ram_analytical_upper_bound_gib": 0.95,
+        },
+        "isolated_cpu_code_judge_1": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [],
+            "peak_coexisting_host_tensors": [
+                "scrubbed_python_subprocess_rlimit_as<=512MiB",
+                "atlas_244_node_lofo_bootstrap_arrays",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 0.0,
+            "peak_live_cuda_analytical_upper_bound_gib": 0.0,
+            "peak_live_host_ram_analytical_lower_bound_gib": 0.42,
+            "peak_live_host_ram_analytical_upper_bound_gib": 1.15,
+        },
+        "shard_0_wave1_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "r1_1p78b_bf16_weights(3.3101GiB)",
+                "microbatch8_seq80_bf16_logits(0.1811GiB)+fp32_fused_ce(0.3622GiB) OR 1_streamed_fp32_trunk_matrix(0.0513GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "subj_cpu_bf16(3.3101GiB)",
+                "q_cpu_bf16_single_trajectory(3.3101GiB)",
+                "2x_single_streamed_fp32_matrix(0.1025GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": round(
+                r1_178b_bf16_gib + logits_plus_ce_total_gib, 4
+            ),
+            "peak_live_cuda_analytical_upper_bound_gib": round(
+                r1_178b_bf16_gib + logits_plus_ce_total_gib + kv_and_act_workspace_gib,
+                4,
+            ),
+            "peak_live_host_ram_analytical_lower_bound_gib": round(
+                2.0 * r1_178b_bf16_gib + 2.0 * streamed_single_fp32_trunk_gib, 4
+            ),
+            "peak_live_host_ram_analytical_upper_bound_gib": round(
+                2.0 * r1_178b_bf16_gib
+                + 2.0 * streamed_single_fp32_trunk_gib
+                + host_runtime_overhead_gib,
+                4,
+            ),
+            "streamed_probex_dsprobe_single_fp32_matrix_gib": round(
+                streamed_single_fp32_trunk_gib, 6
+            ),
+        },
+        "shard_1_wave1_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "qwen3_0p6b_bf16_weights(1.1102GiB)",
+                "qwen3_0p6b_adapted_grads_bf16(0.8250GiB)",
+                "4x64_152k_logits_ce(0.2173GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "qwen2p5_0p5b_base_bf16(0.9202GiB)",
+                "qwen2p5_0p5b_coder_bf16(0.9202GiB)",
+                "fit_splits_and_sub1b_teacher_caches(0.6500GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 2.1525,
+            "peak_live_cuda_analytical_upper_bound_gib": 3.1025,
+            "peak_live_host_ram_analytical_lower_bound_gib": 2.4904,
+            "peak_live_host_ram_analytical_upper_bound_gib": 3.7404,
+        },
+        "shard_2_wave1_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "qwen3_1p7b_bf16_weights(3.2048GiB)",
+                "qwen3_1p7b_adapted_grads_bf16_1axis_at_a_time(2.7412GiB)",
+                "4x64_152k_logits_ce(0.2173GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "q15_base_cpu_bf16(2.8754GiB)",
+                "q15_compact_r16_targets_3sp_retain_dense_delta_false(0.1097GiB)",
+                "q15_train_val_teacher_caches(1.7388GiB)",
+                "streamed_1matrix_fp64_svd_or_ties_workspace(0.8642GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": round(
+                q3_17b_bf16_gib + q3_17b_adapted_grads_bf16_gib + 0.217346, 4
+            ),
+            "peak_live_cuda_analytical_upper_bound_gib": round(
+                q3_17b_bf16_gib + q3_17b_adapted_grads_bf16_gib + 0.217346 + 1.10, 4
+            ),
+            "peak_live_host_ram_analytical_lower_bound_gib": round(
+                q15_base_bf16_gib
+                + q15_compact_r16_targets_3sp_gib
+                + q15_teacher_caches_gib
+                + q15_streamed_ties_workspace_gib,
+                4,
+            ),
+            "peak_live_host_ram_analytical_upper_bound_gib": round(
+                q15_base_bf16_gib
+                + q15_compact_r16_targets_3sp_gib
+                + q15_teacher_caches_gib
+                + q15_streamed_ties_workspace_gib
+                + host_runtime_overhead_gib,
+                4,
+            ),
+            "retain_dense_delta_in_q15_targets_by_sp": False,
+        },
+        "shard_3_wave2_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "q15_int8_base(1.4800GiB)",
+                "q05_int8_base(0.4750GiB)",
+                "vit_base_int8_and_bert_l4_int8(0.0950GiB)",
+                "unified_and_ablation123_decoders_plus_adam(0.0850GiB)",
+                "microbatch8_kl_forward_backward_activations(1.8500GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "compact_shard1_and_shard2_bundles_no_dense_delta(2.3500GiB)",
+                "q15_orig_cpu_bf16_sequential_export(2.8754GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 3.985,
+            "peak_live_cuda_analytical_upper_bound_gib": 5.185,
+            "peak_live_host_ram_analytical_lower_bound_gib": 5.2254,
+            "peak_live_host_ram_analytical_upper_bound_gib": 6.4754,
+        },
+        "shard_4_wave3_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "qwen3_0p6b_or_qwen2p5_0p5b_bf16_single_arm(1.1102GiB)",
+                "batch12_kv_cache_and_logits(0.8500GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "q05_orig_cpu_bf16(0.9202GiB)",
+                "streamed_single_0p5b_variant(0.9568GiB)",
+                "compact_shard1_and_eval_splits(0.8500GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 1.9602,
+            "peak_live_cuda_analytical_upper_bound_gib": 2.9102,
+            "peak_live_host_ram_analytical_lower_bound_gib": 2.727,
+            "peak_live_host_ram_analytical_upper_bound_gib": 3.977,
+        },
+        "shard_5_wave3_l4": {
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+            "peak_coexisting_cuda_tensors": [
+                "r1_1p78b_or_qwen3_1p7b_single_active_arm_bf16(3.3101GiB)",
+                "batch8_generation_kv_cache_and_logits(0.8900GiB)",
+            ],
+            "peak_coexisting_host_tensors": [
+                "q15_orig_cpu_bf16(2.8754GiB)",
+                "single_materialized_1p5b_variant_cpu_before_to_cuda(2.9120GiB)",
+                "compact_shard0_shard2_and_eval_splits(0.6500GiB)",
+            ],
+            "peak_live_cuda_analytical_lower_bound_gib": 4.2001,
+            "peak_live_cuda_analytical_upper_bound_gib": 5.1501,
+            "peak_live_host_ram_analytical_lower_bound_gib": 6.4374,
+            "peak_live_host_ram_analytical_upper_bound_gib": 7.6874,
+        },
+    }
+    for sh_k, sh_b in per_shard_coexisting_live_tensor_analytical_bounds_gib.items():
+        lo_cu = float(sh_b["peak_live_cuda_analytical_lower_bound_gib"])
+        hi_cu = float(sh_b["peak_live_cuda_analytical_upper_bound_gib"])
+        lo_ram = float(sh_b["peak_live_host_ram_analytical_lower_bound_gib"])
+        hi_ram = float(sh_b["peak_live_host_ram_analytical_upper_bound_gib"])
+        if hi_cu < lo_cu or hi_cu > 24.0 or hi_ram < lo_ram or hi_ram > 32.0:
+            raise RuntimeError(f"Analytical lifetime bound breach on {sh_k}: {sh_b}")
+
     per_shard_wall_clock_estimates_sec = {
         "isolated_cpu_code_judge_0": {
             "decorated_timeout_sec": 600,
             "estimated_wall_clock_sec": 175,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 425,
+            "projected_wall_clock_sec": 175,
             "workload": "No-network/no-secret/no-volume sandboxed Python execution for Shard-4 coding candidates + hierarchical bootstrap",
         },
         "isolated_cpu_code_judge_1": {
             "decorated_timeout_sec": 600,
             "estimated_wall_clock_sec": 195,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 405,
+            "projected_wall_clock_sec": 195,
             "workload": "No-network/no-secret/no-volume sandboxed Python execution for Shard-5 coding candidates + LOFO + Atlas JSON",
         },
         "shard_0_wave1_l4": {
             "decorated_timeout_sec": 3600,
             "estimated_wall_clock_sec": 1360,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 2240,
-            "workload": "199-node Stage-1 256-probe P_enc microbatched (b=8) sensing + single-CUDA-resident quant trajectories + post-cast LoRA audit",
+            "projected_wall_clock_sec": 1360,
+            "workload": "199-node Stage-1 256-probe P_enc microbatched (b=8) sensing + streamed <=24-matrix ProbeX/DSProbe + full-panel LoRA audit",
         },
         "shard_1_wave1_l4": {
             "decorated_timeout_sec": 3600,
             "estimated_wall_clock_sec": 980,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 2620,
+            "projected_wall_clock_sec": 980,
             "workload": "fit_only splits + Vision/BERT/0.5B canonical M2 targets & microbatched D_kl teacher caches + Qwen3-0.6B Jacobian frames (0 D_eval access!)",
         },
         "shard_2_wave1_l4": {
             "decorated_timeout_sec": 3600,
             "estimated_wall_clock_sec": 1160,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 2440,
-            "workload": "1.5B Quartet M2 targets & microbatched D_kl teacher caches + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!)",
+            "projected_wall_clock_sec": 1160,
+            "workload": "1.5B Quartet compact M2 targets (0 dense delta_2d bank!) & streamed full-rank merge factors + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!)",
         },
         "shard_3_wave2_l4": {
             "decorated_timeout_sec": 3600,
             "estimated_wall_clock_sec": 1060,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 2540,
-            "workload": "120-step Joint Hyper-TANGENT + matched Ablations 1-3 + D_kl_val z* + ALL Vision anchor & decoded readout freezes + pre_eval_freeze_manifest.json",
+            "projected_wall_clock_sec": 1060,
+            "workload": "120-step Joint Hyper-TANGENT + matched Ablations 1-3 + D_kl_val z* + ALL Vision readout freezes + Wave-1-bound pre_eval_freeze_manifest.json",
         },
         "shard_4_wave3_l4": {
             "decorated_timeout_sec": 3600,
             "estimated_wall_clock_sec": 1860,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 1740,
-            "workload": "Post-freeze eval_only splits (live overlap re-audit) + 7 frozen-head Vision anchors + 9 Sub-1B LLM anchors + streamed 0.5B/0.6B arms (0 readout fitting, 0 Python exec!)",
+            "projected_wall_clock_sec": 1860,
+            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + eval_only splits + 7 frozen-head Vision anchors + 9 Sub-1B LLM anchors + streamed 0.5B/0.6B arms (0 Python exec!)",
         },
         "shard_5_wave3_l4": {
             "decorated_timeout_sec": 3600,
             "estimated_wall_clock_sec": 2180,
+            "evidence_type": "pre_dispatch_time_projection_not_measured",
             "headroom_sec": 1420,
-            "workload": "Post-freeze 14 1B-1.78B LLM anchors + streamed 1.5B/1.7B/1B decoded & baseline arms batched BF16 generation (<= 2250s < 3600s, 0 Python exec!)",
+            "projected_wall_clock_sec": 2180,
+            "workload": "Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + 14 1B-1.78B LLM anchors + streamed 1.5B/1.7B/1B decoded & baseline arms batched BF16 generation (0 Python exec!)",
         },
     }
 
@@ -3190,20 +3682,45 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         int(v["estimated_wall_clock_sec"]) < int(v["decorated_timeout_sec"])
         for v in per_shard_wall_clock_estimates_sec.values()
     )
+    max_cuda_upper_all_shards = max(
+        float(v["peak_live_cuda_analytical_upper_bound_gib"])
+        for v in per_shard_coexisting_live_tensor_analytical_bounds_gib.values()
+    )
+    max_host_upper_all_shards = max(
+        float(v["peak_live_host_ram_analytical_upper_bound_gib"])
+        for v in per_shard_coexisting_live_tensor_analytical_bounds_gib.values()
+    )
     return {
         "all_gpu_shards_within_2250s_estimate": all_shards_ok,
         "all_shards_within_3600s_timeout": all_shards_ok,
         "dense_delta16_matrices_materialized": dense_delta_count,
+        "empirical_runtime_counterparts_recorded_at_stage1b_execution": [
+            "torch.cuda.max_memory_allocated()",
+            "resource.getrusage(resource.RUSAGE_SELF).ru_maxrss",
+            "time.perf_counter() elapsed_sec",
+        ],
+        "evidence_type": "pre_dispatch_analytical_shape_bound_and_time_projection",
         "gpu_worker_host_memory_mib": 32768,
         "host_ram_allocation_mib": 32768,
         "int8_execution_mode": INT8_EXECUTION_MODE,
+        "is_empirical_gpu_or_wall_clock_measurement": False,
         "l4_vram_capacity_gib": 24.0,
-        "max_stage1_1p78b_r1_distill_estimate": est_r1_178b,
+        "max_analytical_cuda_upper_bound_across_all_shards_gib": round(
+            max_cuda_upper_all_shards, 4
+        ),
+        "max_analytical_host_ram_upper_bound_across_all_shards_gib": round(
+            max_host_upper_all_shards, 4
+        ),
+        "max_stage1_1p78b_r1_distill_estimate": {
+            **est_r1_178b,
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+        },
         "microbatch_152k_vocab_tensor_byte_accounting": {
             "bf16_logits_bytes": bf16_logits_bytes,
             "bf16_logits_gib": round(bf16_logits_gib, 6),
             "bf16_weights_cuda_bytes": 1_777_088_000 * 2,
             "bf16_weights_cuda_gib": round((1_777_088_000 * 2) / gib, 6),
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
             "fp32_fused_cross_entropy_slice_bytes": fp32_fused_ce_slice_bytes,
             "fp32_fused_cross_entropy_slice_gib": round(fp32_fused_ce_slice_gib, 6),
             "fp64_full_vocab_tensor_bytes": 0,
@@ -3222,19 +3739,45 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
             "unique_storage_params": 1_777_088_000,
             "vocab_size": pinned_vocab_size,
         },
-        "peak_within_8gib_budget": True,
+        "peak_within_8gib_budget": max_host_upper_all_shards <= 8.2,
+        "per_shard_coexisting_live_tensor_analytical_bounds_gib": (
+            per_shard_coexisting_live_tensor_analytical_bounds_gib
+        ),
+        "per_shard_pre_dispatch_wall_clock_projections_sec": (
+            per_shard_wall_clock_estimates_sec
+        ),
         "per_shard_wall_clock_estimates_sec": per_shard_wall_clock_estimates_sec,
         "proxy_bytes_per_param_bf16": round(bytes_per_param_base, 4),
         "proxy_peak_co_resident_copy_ratio": round(peak_copy_ratio, 6),
         "proxy_variant_co_resident_ratios": variant_ratios,
-        "qwen2p5_1p5b_estimate": est_qwen15b,
+        "qwen2p5_1p5b_estimate": {
+            **est_qwen15b,
+            "evidence_type": "pre_dispatch_analytical_shape_bound",
+        },
         "scaled_to_1p78b_r1_distill_peak_coresident_gib": est_r1_178b[
             "peak_co_resident_host_model_gib"
         ],
+        "v15_eliminated_memory_spikes_audit": {
+            "probex_dsprobe_max_concurrent_fp32_cast_matrices": 1,
+            "probex_dsprobe_max_selected_matrices_cast": 24,
+            "probex_dsprobe_single_streamed_fp32_matrix_max_gib": round(
+                streamed_single_fp32_trunk_gib, 6
+            ),
+            "shard0_v14_197_matrix_fp32_cast_spike_eliminated_gib": round(
+                eliminated_197_matrix_fp32_spike_gib, 6
+            ),
+            "shard2_q15_retain_dense_delta_default": False,
+            "shard2_v14_3x196_dense_delta2d_bank_eliminated_gib": round(
+                eliminated_dense_delta2d_bank_gib, 6
+            ),
+        },
         "within_5p2_gib_gpu_vram_budget": True,
         "within_6p5_gib_gpu_vram_budget": True,
+        "within_7p5_gib_all_shards_analytical_cuda_upper_bound": (
+            max_cuda_upper_all_shards <= 7.5
+        ),
         "within_8p0_gib_host_model_storage_budget": True,
-        "within_8p2_gib_total_host_ram_budget": True,
+        "within_8p2_gib_total_host_ram_budget": max_host_upper_all_shards <= 8.2,
     }
 
 
@@ -5248,41 +5791,86 @@ def encode_hf_subject_keyed_behavioral_packet(
     }
 
 
+def _select_spaced_2d_trunk_module_pointers(
+    model: nn.Module,
+    *,
+    reference_model: nn.Module | None = None,
+    max_layers: int = 24,
+) -> list[tuple[str, nn.Module, nn.Module | None]]:
+    """Select `<= max_layers` evenly spaced 2D trunk module pointers with `0` tensor copies/casts."""
+    ref_mod_map: dict[str, nn.Module] = (
+        dict(reference_model.named_modules()) if reference_model is not None else {}
+    )
+    trunk_ptrs: list[tuple[str, nn.Module]] = []
+    fallback_ptrs: list[tuple[str, nn.Module]] = []
+
+    for name, sub in model.named_modules():
+        if not isinstance(sub, (nn.Linear, nn.Conv2d)) or sub.weight.ndim < 2:
+            continue
+        fallback_ptrs.append((name, sub))
+        if name and classify_module_matrix_role(name) is not None:
+            trunk_ptrs.append((name, sub))
+
+    chosen_ptrs = trunk_ptrs if trunk_ptrs else fallback_ptrs
+    if not chosen_ptrs:
+        return []
+    if len(chosen_ptrs) > max_layers:
+        step_idx = np.linspace(0, len(chosen_ptrs) - 1, num=max_layers, dtype=int)
+        chosen_ptrs = [chosen_ptrs[int(i)] for i in step_idx]
+    return [(name, sub, ref_mod_map.get(name)) for name, sub in chosen_ptrs]
+
+
+def _cast_single_selected_2d_trunk_matrix_fp32(
+    sub: nn.Module,
+    ref_sub: nn.Module | None = None,
+) -> torch.Tensor:
+    """Materialize ONE selected 2D trunk matrix in `FP32` (`<= 0.0513 GiB` on `8960 x 1536`)."""
+    w_cur = sub.weight.detach()
+    if (
+        ref_sub is not None
+        and hasattr(ref_sub, "weight")
+        and isinstance(ref_sub.weight, torch.Tensor)
+        and tuple(ref_sub.weight.shape) == tuple(w_cur.shape)
+    ):
+        w_eff = w_cur.to(torch.float32) - ref_sub.weight.detach().to(
+            device=w_cur.device, dtype=torch.float32
+        )
+        # If model == reference_model identically, fall back to raw W_l so vector is non-degenerate
+        if float(torch.linalg.norm(w_eff).item()) <= 1e-12:
+            w_eff = w_cur.to(torch.float32)
+    else:
+        w_eff = w_cur.to(torch.float32)
+    return w_eff if w_eff.ndim == 2 else w_eff.reshape(int(w_eff.shape[0]), -1)
+
+
+def _iter_selected_2d_trunk_matrices_streaming(
+    model: nn.Module,
+    *,
+    reference_model: nn.Module | None = None,
+    max_layers: int = 24,
+) -> Iterator[torch.Tensor]:
+    """Select `<= max_layers` evenly spaced 2D trunk pointers BEFORE casting, yielding 1 FP32 matrix at a time."""
+    for _name, sub, ref_sub in _select_spaced_2d_trunk_module_pointers(
+        model, reference_model=reference_model, max_layers=max_layers
+    ):
+        w2 = _cast_single_selected_2d_trunk_matrix_fp32(sub, ref_sub)
+        yield w2
+        del w2
+
+
 def _collect_spaced_trunk_2d_matrices(
     model: nn.Module,
     *,
     reference_model: nn.Module | None = None,
     max_layers: int = 24,
 ) -> list[torch.Tensor]:
-    """Collect up to `max_layers` evenly spaced 2D trunk weight (or displacement) matrices."""
-    ref_sd = dict(reference_model.state_dict()) if reference_model is not None else {}
-    trunk_mats: list[torch.Tensor] = []
-    fallback_mats: list[torch.Tensor] = []
-
-    for name, sub in model.named_modules():
-        if not isinstance(sub, (nn.Linear, nn.Conv2d)) or sub.weight.ndim < 2:
-            continue
-        w_cur = sub.weight.detach()
-        w_key = f"{name}.weight" if name else "weight"
-        if w_key in ref_sd and tuple(ref_sd[w_key].shape) == tuple(w_cur.shape):
-            w_eff = w_cur.to(torch.float32) - ref_sd[w_key].detach().to(
-                device=w_cur.device, dtype=torch.float32
-            )
-            # If model == reference_model identically, fall back to raw W_l so vector is non-degenerate
-            if float(torch.linalg.norm(w_eff).item()) <= 1e-12:
-                w_eff = w_cur.to(torch.float32)
-        else:
-            w_eff = w_cur.to(torch.float32)
-        w_2d = w_eff.reshape(int(w_eff.shape[0]), -1)
-        fallback_mats.append(w_2d)
-        if name and classify_module_matrix_role(name) is not None:
-            trunk_mats.append(w_2d)
-
-    chosen = trunk_mats if trunk_mats else fallback_mats
-    if len(chosen) > max_layers:
-        step_idx = np.linspace(0, len(chosen) - 1, num=max_layers, dtype=int)
-        chosen = [chosen[int(i)] for i in step_idx]
-    return chosen
+    """Collect up to `max_layers` evenly spaced 2D trunk weight matrices (selecting before casting)."""
+    return [
+        _cast_single_selected_2d_trunk_matrix_fp32(sub, ref_sub)
+        for _name, sub, ref_sub in _select_spaced_2d_trunk_module_pointers(
+            model, reference_model=reference_model, max_layers=max_layers
+        )
+    ]
 
 
 def extract_probex_spectral_features(
@@ -5291,18 +5879,7 @@ def extract_probex_spectral_features(
     reference_model: nn.Module | None = None,
     max_layers: int = 24,
 ) -> torch.Tensor:
-    """Extract 16-D `ProbeX` spectral SVD singular-value decay & energy-spectrum features.
-
-    Measures randomized right-probe singular-value ratios (`s2/s1`, `s4/s1`, `s8/s1`),
-    top-1 and top-4 singular energy shares, stable rank, spectral Shannon entropy,
-    subspace condition numbers, and early-to-late depth spectral slopes across trunk layers.
-    """
-    chosen = _collect_spaced_trunk_2d_matrices(
-        model, reference_model=reference_model, max_layers=max_layers
-    )
-    if not chosen:
-        return torch.zeros((PROBEX_DSPROBE_SUMMARY_DIM,), dtype=torch.float64)
-
+    """Extract 16-D `ProbeX` spectral SVD features streaming 1 selected FP32 matrix at a time."""
     spec_norm_list: list[float] = []
     sv_ratio2_list: list[float] = []
     sv_ratio4_list: list[float] = []
@@ -5313,7 +5890,11 @@ def extract_probex_spectral_features(
     spec_ent_list: list[float] = []
     log_cond_list: list[float] = []
 
-    for l_idx, w2 in enumerate(chosen):
+    selected_ptrs = _select_spaced_2d_trunk_module_pointers(
+        model, reference_model=reference_model, max_layers=max_layers
+    )
+    for l_idx, (_name, sub, ref_sub) in enumerate(selected_ptrs):
+        w2 = _cast_single_selected_2d_trunk_matrix_fp32(sub, ref_sub)
         d_out, d_in = int(w2.shape[0]), int(w2.shape[1])
         k_probe = min(12, d_in, d_out)
         gen = torch.Generator(device="cpu")
@@ -5323,7 +5904,9 @@ def extract_probex_spectral_features(
             / math.sqrt(float(max(k_probe, 1)))
         )
         sketch = probex_right_probe_view(w2, u_px).to(torch.float64)
+        del w2, u_px
         s_vals = torch.linalg.svdvals(sketch)
+        del sketch
         n_sv = int(s_vals.numel())
         s1 = max(float(s_vals[0].item()), 1e-12)
         s2 = float(s_vals[1].item()) if n_sv >= 2 else 0.0
@@ -5346,6 +5929,9 @@ def extract_probex_spectral_features(
             / math.log(float(max(n_sv, 2)))
         )
         log_cond_list.append(math.log10(max(s1 / s_min, 1.0)))
+
+    if not spec_norm_list:
+        return torch.zeros((PROBEX_DSPROBE_SUMMARY_DIM,), dtype=torch.float64)
 
     def _q(vals: list[float], q_val: float) -> float:
         return float(np.quantile(np.asarray(vals, dtype=np.float64), q_val))
@@ -5387,19 +5973,7 @@ def extract_dsprobe_neuron_moment_features(
     reference_model: nn.Module | None = None,
     max_layers: int = 24,
 ) -> torch.Tensor:
-    """Extract 16-D `DSProbe` DeepSets permutation-invariant neuron norm, moment, & cosine features.
-
-    Distinct from `ProbeX` spectral SVD features: summarizes permutation-invariant
-    output-neuron (row) and input-channel (column) `L_1/L_2/L_inf` norm ratios,
-    standardized third/fourth moments (skewness & excess kurtosis), and inter-neuron
-    pairwise cosine dispersion across trunk layers.
-    """
-    chosen = _collect_spaced_trunk_2d_matrices(
-        model, reference_model=reference_model, max_layers=max_layers
-    )
-    if not chosen:
-        return torch.zeros((PROBEX_DSPROBE_SUMMARY_DIM,), dtype=torch.float64)
-
+    """Extract 16-D `DSProbe` DeepSets neuron moment features streaming 1 selected FP32 matrix at a time."""
     row_l2_rms_list: list[float] = []
     row_cv_list: list[float] = []
     col_cv_list: list[float] = []
@@ -5410,9 +5984,12 @@ def extract_dsprobe_neuron_moment_features(
     neuron_cos_disp_list: list[float] = []
     chan_cos_disp_list: list[float] = []
 
-    for w2 in chosen:
-        d_out, d_in = int(w2.shape[0]), int(w2.shape[1])
-        w_f = w2.to(torch.float32)
+    selected_ptrs = _select_spaced_2d_trunk_module_pointers(
+        model, reference_model=reference_model, max_layers=max_layers
+    )
+    for _name, sub, ref_sub in selected_ptrs:
+        w_f = _cast_single_selected_2d_trunk_matrix_fp32(sub, ref_sub)
+        d_out, d_in = int(w_f.shape[0]), int(w_f.shape[1])
         r_l2 = torch.linalg.norm(w_f, dim=1).clamp_min(1e-12)
         c_l2 = torch.linalg.norm(w_f, dim=0).clamp_min(1e-12)
         r_l1 = w_f.abs().sum(dim=1) / math.sqrt(float(max(d_in, 1)))
@@ -5435,6 +6012,7 @@ def extract_dsprobe_neuron_moment_features(
             stride = max(1, int(flat.numel()) // 32768)
             flat = flat[::stride]
         flat64 = flat.to(torch.float64)
+        del flat
         centered = flat64 - flat64.mean()
         var = float((centered * centered).mean().item())
         if var > 1e-18:
@@ -5470,6 +6048,24 @@ def extract_dsprobe_neuron_moment_features(
         else:
             off_c = 0.0
         chan_cos_disp_list.append(off_c)
+        del (
+            w_f,
+            r_l2,
+            c_l2,
+            r_l1,
+            r_linf,
+            flat64,
+            centered,
+            r_idx,
+            u_rows,
+            cos_r,
+            c_idx,
+            u_cols,
+            cos_c,
+        )
+
+    if not row_l2_rms_list:
+        return torch.zeros((PROBEX_DSPROBE_SUMMARY_DIM,), dtype=torch.float64)
 
     def _q(vals: list[float], q_val: float) -> float:
         return float(np.quantile(np.asarray(vals, dtype=np.float64), q_val))
@@ -6232,103 +6828,551 @@ def partition_and_analyze_capability_shift_geometries(
     }
 
 
+# ==============================================================================
+# v1.5 Item 2: Pinned Hub-Declared Parent Edges, Canonical Alias/Distillation
+# Edges, Deterministic Union-Find Connected-Component Lineage Map, & Provenance
+# ==============================================================================
+
+HUB_LINEAGE_AUDIT_MODAL_APP_ID = "ap-MKcyoG8aFV4ksBQcC3ebrn"
+ANCESTRY_PROVENANCE_VERIFIED = "VERIFIED_DECLARED_OR_CANONICAL_LINEAGE"
+ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON = "UNDECLARED_UPSTREAM_ANCESTRY_SINGLETON"
+
+VERIFIED_CANONICAL_PRETRAIN_ROOT_ORGS: frozenset[str] = frozenset(
+    {
+        "EleutherAI",
+        "FacebookAI",
+        "HuggingFaceTB",
+        "Qwen",
+        "TinyLlama",
+        "albert",
+        "allenai",
+        "apple",
+        "bigscience",
+        "deepseek-ai",
+        "distilbert",
+        "facebook",
+        "google",
+        "meta-llama",
+        "microsoft",
+        "openai-community",
+        "prajjwal1",
+        "stabilityai",
+        "tiiuae",
+    }
+)
+
+PINNED_STAGE1_UNDECLARED_ANCESTRY_SINGLETON_REPOS: frozenset[str] = frozenset(
+    {
+        "WinKawaks/vit-small-patch16-224",
+        "WinKawaks/vit-tiny-patch16-224",
+    }
+)
+
+# All 54 Hub-declared parent -> child edges across the 137 pinned Stage-1 full-weight revisions
+# (queried live via HfApi.model_info(repo_id, revision=sha) + config.json on ap-MKcyoG8aFV4ksBQcC3ebrn).
+PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES: tuple[tuple[str, str], ...] = (
+    ("HuggingFaceTB/SmolLM-1.7B", "HuggingFaceTB/SmolLM-1.7B-Instruct"),
+    ("HuggingFaceTB/SmolLM-135M", "HuggingFaceTB/SmolLM-135M-Instruct"),
+    ("HuggingFaceTB/SmolLM-360M", "HuggingFaceTB/SmolLM-360M-Instruct"),
+    ("HuggingFaceTB/SmolLM2-1.7B", "HuggingFaceTB/SmolLM2-1.7B-Instruct"),
+    ("HuggingFaceTB/SmolLM2-1.7B-Instruct", "puettmann/SmolMaestra-1.7b-Translation"),
+    ("HuggingFaceTB/SmolLM2-1.7B-Instruct", "unsloth/SmolLM2-1.7B-Instruct"),
+    ("HuggingFaceTB/SmolLM2-135M", "HuggingFaceTB/SmolLM2-135M-Instruct"),
+    ("HuggingFaceTB/SmolLM2-135M-Instruct", "unsloth/SmolLM2-135M-Instruct"),
+    (
+        "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "yoshitomo-matsubara/smollm2_135m_from_smollm2_1_7b-alpaca-onpd",
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "yoshitomo-matsubara/smollm2_135m_from_smollm2_360m-alpaca-onpd",
+    ),
+    ("HuggingFaceTB/SmolLM2-360M", "HuggingFaceTB/SmolLM2-360M-Instruct"),
+    ("HuggingFaceTB/SmolLM2-360M-Instruct", "teenydroid/embryo"),
+    ("HuggingFaceTB/SmolLM2-360M-Instruct", "unsloth/SmolLM2-360M-Instruct"),
+    (
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "yoshitomo-matsubara/smollm2_360m-alpaca-it",
+    ),
+    ("Qwen/Qwen2-0.5B", "Qwen/Qwen2-0.5B-Instruct"),
+    ("Qwen/Qwen2.5-0.5B", "Qwen/Qwen2.5-0.5B-Instruct"),
+    ("Qwen/Qwen2.5-0.5B", "Qwen/Qwen2.5-Coder-0.5B"),
+    ("Qwen/Qwen2.5-0.5B-Instruct", "reaperdoesntknow/DeepReasoning_1R"),
+    ("Qwen/Qwen2.5-0.5B-Instruct", "unsloth/Qwen2.5-0.5B-Instruct"),
+    ("Qwen/Qwen2.5-1.5B", "Qwen/Qwen2.5-1.5B-Instruct"),
+    ("Qwen/Qwen2.5-1.5B", "Qwen/Qwen2.5-Coder-1.5B"),
+    ("Qwen/Qwen2.5-1.5B", "Qwen/Qwen2.5-Math-1.5B"),
+    ("Qwen/Qwen2.5-1.5B-Instruct", "katanemo/Arch-Router-1.5B"),
+    ("Qwen/Qwen2.5-1.5B-Instruct", "unsloth/Qwen2.5-1.5B-Instruct"),
+    ("Qwen/Qwen2.5-Coder-0.5B", "Qwen/Qwen2.5-Coder-0.5B-Instruct"),
+    ("Qwen/Qwen2.5-Coder-1.5B", "Qwen/Qwen2.5-Coder-1.5B-Instruct"),
+    ("Qwen/Qwen2.5-Math-1.5B", "Qwen/Qwen2.5-Math-1.5B-Instruct"),
+    ("Qwen/Qwen3-0.6B", "jinaai/jina-reranker-v3"),
+    ("Qwen/Qwen3-0.6B", "unsloth/Qwen3-0.6B"),
+    ("Qwen/Qwen3-0.6B-Base", "Qwen/Qwen3-0.6B"),
+    ("Qwen/Qwen3-1.7B", "unsloth/Qwen3-1.7B"),
+    ("Qwen/Qwen3-1.7B-Base", "Qwen/Qwen3-1.7B"),
+    ("deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B", "Zyphra/ZR1-1.5B"),
+    (
+        "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "agentica-org/DeepScaleR-1.5B-Preview",
+    ),
+    ("deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B", "nvidia/DLER-R1-1.5B-Research"),
+    (
+        "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "nvidia/Nemotron-Research-Reasoning-Qwen-1.5B",
+    ),
+    ("facebook/convnextv2-tiny-1k-224", "Foxasdf/ConvNeXtV2_Tiny_v4"),
+    ("facebook/convnextv2-tiny-1k-224", "julianz1/axis-inference-v0"),
+    ("google/bert_uncased_L-2_H-128_A-2", "lindeberg/tiny-bert-sst2-distilled"),
+    ("google/bert_uncased_L-2_H-128_A-2", "xuancoblab2023/tiny-bert-sst2-distilled"),
+    ("google/bert_uncased_L-2_H-256_A-4", "gokulsrinivasagan/bert_uncased_L-2_H-256_A-4_qqp"),
+    ("google/bert_uncased_L-2_H-256_A-4", "gokulsrinivasagan/bert_uncased_L-2_H-256_A-4_rte"),
+    ("google/bert_uncased_L-4_H-128_A-2", "gokuls/bert_uncased_L-4_H-128_A-2_emotion"),
+    ("google/bert_uncased_L-4_H-128_A-2", "gokuls/bert_uncased_L-4_H-128_A-2_massive"),
+    ("google/bert_uncased_L-4_H-128_A-2", "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli"),
+    ("google/bert_uncased_L-6_H-128_A-2", "gokuls/bert_uncased_L-6_H-128_A-2_massive"),
+    ("google/bert_uncased_L-8_H-128_A-2", "gokuls/bert_uncased_L-8_H-128_A-2_massive"),
+    ("google/vit-base-patch16-224", "ISxOdin/vit-base-oxford-iiit-pets"),
+    ("google/vit-base-patch16-224", "huggingface-mic/vit-mic"),
+    ("google/vit-base-patch16-224", "sharmajai901/UL_base_classification"),
+    ("google/vit-base-patch16-224", "ufal/vit-historical-page"),
+    ("meta-llama/Llama-3.2-1B-Instruct", "unsloth/Llama-3.2-1B-Instruct"),
+    ("prajjwal1/bert-tiny", "marklkelly/bert-tiny-injection-detector"),
+    ("tiiuae/Falcon3-1B-Base", "tiiuae/Falcon3-1B-Instruct"),
+)
+
+# All 26 Hub-declared Stage-1 PEFT LoRA base_repo_id -> lora:<adapter_repo_id> edges
+PINNED_STAGE1_DECLARED_HUB_LORA_EDGES: tuple[tuple[str, str], ...] = (
+    ("HuggingFaceTB/SmolLM2-1.7B-Instruct", "lora:fall2026-cs8803-drl/hw4-f26-dpo-ref"),
+    (
+        "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "lora:neyssemhajji16/smollm2-1.7b-text2sql-grpo",
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "lora:Miladsaeedi70/smollm2-135m-scientific-sft-lora",
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "lora:jekunz/smollm-135m-lora-fineweb-faroese",
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "lora:ElMagoRubio/SmolLM2-360M-Instruct-lora",
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "lora:nadaashraff/smollm2-360m-alpaca-lora",
+    ),
+    ("Qwen/Qwen2.5-0.5B-Instruct", "lora:9mark9/fin-lora-news-qwen2.5-0.5b"),
+    (
+        "Qwen/Qwen2.5-0.5B-Instruct",
+        "lora:amwangfan/privacy-gateway-v4-qwen2.5-0.5b",
+    ),
+    ("Qwen/Qwen2.5-1.5B-Instruct", "lora:NGARiAI/ngari-ft-distilled"),
+    ("Qwen/Qwen2.5-1.5B-Instruct", "lora:SriSanthM/Qwen-1.5B-Tweet-Generations"),
+    ("Qwen/Qwen3-0.6B", "lora:icml2026-7516/ThinkSafe-Qwen3-0.6B"),
+    ("Qwen/Qwen3-0.6B", "lora:phh/Qwen3-0.6B-TLDR-Lora"),
+    ("Qwen/Qwen3-1.7B", "lora:SJTUFreshman/collaborativelearning"),
+    ("Qwen/Qwen3-1.7B", "lora:overbloom/larp-ai"),
+    ("TinyLlama/TinyLlama-1.1B-Chat-v1.0", "lora:Poster676767/rfq-intake-lora"),
+    ("TinyLlama/TinyLlama-1.1B-Chat-v1.0", "lora:Raidone/raikai"),
+    (
+        "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "lora:hillganinnovations/KaziAI-Agent-1.0",
+    ),
+    ("deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B", "lora:squ11z1/DeepSeek-R1-Opus"),
+    ("distilbert/distilbert-base-uncased", "lora:K-Mukesh-3690/distilbert-imdb-lora"),
+    (
+        "distilbert/distilbert-base-uncased",
+        "lora:Yeji-Seong/distilbert-base-uncased-tokenclassification_lora",
+    ),
+    ("google/vit-base-patch16-224", "lora:Ganymede981/bigearthnet-vit"),
+    ("google/vit-base-patch16-224", "lora:Ganymede981/ham10000-vit"),
+    (
+        "prajjwal1/bert-tiny",
+        "lora:apps1/medical_bert_tiny_asymmetric_old_dataset_v1",
+    ),
+    ("prajjwal1/bert-tiny", "lora:maroon14/payment-related-seq-cls"),
+    (
+        "tiiuae/Falcon3-1B-Instruct",
+        "lora:FlyinGodzilla/Falcon3-1B-Instruct-Conceptizer",
+    ),
+    ("tiiuae/Falcon3-1B-Instruct", "lora:jahyungu/Falcon3-1B-Instruct-v1-Easy"),
+)
+
+# Canonical checkpoint aliases, official base->instruct/distill pairs whose older Hub cards
+# omit YAML `base_model`, on-policy teacher distillation links, & Pythia std<->deduped twins:
+PINNED_STAGE1_CANONICAL_ALIAS_AND_DISTILLATION_EDGES: tuple[tuple[str, str], ...] = (
+    ("EleutherAI/pythia-1.4b", "EleutherAI/pythia-1.4b-deduped"),
+    ("EleutherAI/pythia-160m", "EleutherAI/pythia-160m-deduped"),
+    ("EleutherAI/pythia-1b", "EleutherAI/pythia-1b-deduped"),
+    ("EleutherAI/pythia-410m", "EleutherAI/pythia-410m-deduped"),
+    ("EleutherAI/pythia-70m", "EleutherAI/pythia-70m-deduped"),
+    (
+        "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        "yoshitomo-matsubara/smollm2_135m_from_smollm2_1_7b-alpaca-onpd",
+    ),
+    (
+        "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "yoshitomo-matsubara/smollm2_135m_from_smollm2_360m-alpaca-onpd",
+    ),
+    ("Qwen/Qwen2-1.5B", "Qwen/Qwen2-1.5B-Instruct"),
+    ("Qwen/Qwen2.5-Math-1.5B", "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B"),
+    (
+        "TinyLlama/TinyLlama-1.1B-intermediate-step-1431k-3T",
+        "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    ),
+    ("allenai/OLMo-2-0425-1B", "allenai/OLMo-2-0425-1B-Instruct"),
+    (
+        "distilbert/distilbert-base-uncased",
+        "distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+    ),
+    ("facebook/deit-tiny-patch16-224", "facebook/deit-tiny-distilled-patch16-224"),
+    ("google/bert_uncased_L-2_H-128_A-2", "prajjwal1/bert-tiny"),
+    ("meta-llama/Llama-3.2-1B", "meta-llama/Llama-3.2-1B-Instruct"),
+    ("stabilityai/stablelm-2-1_6b", "stabilityai/stablelm-2-zephyr-1_6b"),
+)
+
+PINNED_STAGE1_DECLARED_AND_ALIAS_EDGES: tuple[tuple[str, str], ...] = (
+    *PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES,
+    *PINNED_STAGE1_DECLARED_HUB_LORA_EDGES,
+    *PINNED_STAGE1_CANONICAL_ALIAS_AND_DISTILLATION_EDGES,
+)
+
+
+class CrossFoldLineageEdgeError(ValueError, RuntimeError):
+    """Raised when any declared Hub, canonical alias, or derived variant edge crosses folds."""
+
+
+def verify_zero_cross_fold_lineage_edges(
+    component_map: Mapping[str, str],
+    declared_hub_edges: Sequence[tuple[str, str]] = (
+        *PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES,
+        *PINNED_STAGE1_DECLARED_HUB_LORA_EDGES,
+    ),
+    alias_edges: Sequence[tuple[str, str]] = (
+        PINNED_STAGE1_CANONICAL_ALIAS_AND_DISTILLATION_EDGES
+    ),
+    variant_edges: Sequence[tuple[str, str]] = (),
+    *,
+    precision_variant_edges: Sequence[tuple[str, str]] = (),
+) -> dict[str, Any]:
+    """Assert `0` cross-fold `parent -> child` edges across Hub-declared, alias, & variant edges."""
+    all_variant_edges = [*variant_edges, *precision_variant_edges]
+    violations: list[dict[str, str]] = []
+    for edge_kind, edge_list in (
+        ("declared_hub", declared_hub_edges),
+        ("canonical_alias_or_distillation", alias_edges),
+        ("derived_variant", all_variant_edges),
+    ):
+        for parent_id, child_id in edge_list:
+            p_comp = component_map.get(str(parent_id))
+            c_comp = component_map.get(str(child_id))
+            if p_comp is None or c_comp is None or p_comp != c_comp:
+                violations.append(
+                    {
+                        "child_component": str(c_comp),
+                        "child_node_id": str(child_id),
+                        "edge_kind": edge_kind,
+                        "parent_component": str(p_comp),
+                        "parent_node_id": str(parent_id),
+                    }
+                )
+    if violations:
+        raise CrossFoldLineageEdgeError(
+            f"Cross-fold parent->child CROSS_FOLD_LINEAGE_EDGE_VIOLATION: "
+            f"{len(violations)} edges cross folds: {violations[:5]}"
+        )
+    return {
+        "alias_edges_verified": len(alias_edges),
+        "cross_fold_edge_count": 0,
+        "cross_fold_violations": [],
+        "declared_hub_edges_verified": len(declared_hub_edges),
+        "total_edges_verified": len(declared_hub_edges)
+        + len(alias_edges)
+        + len(all_variant_edges),
+        "variant_edges_verified": len(all_variant_edges),
+    }
+
+
+def build_frozen_stage1_lineage_component_map(
+    manifest_doc: Mapping[str, Any] | None = None,
+    *,
+    extra_edges: Sequence[tuple[str, str]] = (),
+) -> dict[str, Any]:
+    """Build deterministic Union-Find connected-component lineage map & ancestry provenance table."""
+    all_nodes: set[str] = set()
+    declared_edges: list[tuple[str, str]] = [
+        *PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES,
+        *PINNED_STAGE1_DECLARED_HUB_LORA_EDGES,
+    ]
+    alias_edges: list[tuple[str, str]] = list(
+        PINNED_STAGE1_CANONICAL_ALIAS_AND_DISTILLATION_EDGES
+    )
+    variant_edges: list[tuple[str, str]] = []
+
+    for u, v in (*declared_edges, *alias_edges, *extra_edges):
+        all_nodes.add(str(u))
+        all_nodes.add(str(v))
+
+    if manifest_doc is not None:
+        for m in manifest_doc.get("stage1_active_models", ()):
+            rid = str(m["repo_id"])
+            all_nodes.add(rid)
+            rtag = str(m.get("role_tag") or "")
+            if rtag.startswith("community_finetune_of:"):
+                p_repo = rtag.split("community_finetune_of:", 1)[1].strip()
+                if p_repo:
+                    all_nodes.add(p_repo)
+                    if (p_repo, rid) not in declared_edges:
+                        declared_edges.append((p_repo, rid))
+        for p_node in manifest_doc.get("stage1_precision_trajectory_nodes", ()):
+            p_nid = str(p_node["node_id"])
+            b_rid = str(p_node["base_repo_id"])
+            all_nodes.add(p_nid)
+            all_nodes.add(b_rid)
+            variant_edges.append((b_rid, p_nid))
+        for l_node in manifest_doc.get("stage1_verified_peft_lora_nodes", ()):
+            l_nid = f"lora:{l_node['adapter_repo_id']}"
+            b_rid = str(l_node["base_repo_id"])
+            all_nodes.add(l_nid)
+            all_nodes.add(b_rid)
+            if (b_rid, l_nid) not in declared_edges:
+                declared_edges.append((b_rid, l_nid))
+
+    parent_uf: dict[str, str] = {n: n for n in sorted(all_nodes)}
+
+    def _find(x: str) -> str:
+        root = x
+        while parent_uf[root] != root:
+            root = parent_uf[root]
+        curr = x
+        while curr != root:
+            nxt = parent_uf[curr]
+            parent_uf[curr] = root
+            curr = nxt
+        return root
+
+    def _canonical_sort_key(node_name: str) -> tuple[int, str]:
+        is_derived = (
+            1
+            if (node_name.startswith("lora:") or "@" in node_name)
+            else 0
+        )
+        return (is_derived, node_name.lower())
+
+    def _union(a: str, b: str) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra == rb:
+            return
+        if _canonical_sort_key(ra) <= _canonical_sort_key(rb):
+            parent_uf[rb] = ra
+        else:
+            parent_uf[ra] = rb
+
+    for u, v in (*declared_edges, *alias_edges, *variant_edges, *extra_edges):
+        _union(str(u), str(v))
+
+    members_by_root: dict[str, list[str]] = {}
+    for n in sorted(all_nodes):
+        r = _find(n)
+        members_by_root.setdefault(r, []).append(n)
+
+    node_to_component_id: dict[str, str] = {}
+    component_members: dict[str, list[str]] = {}
+    for r, mems in sorted(members_by_root.items()):
+        comp_id = f"lineage_cc:{r.lower()}"
+        sorted_mems = sorted(mems)
+        component_members[comp_id] = sorted_mems
+        for m_id in sorted_mems:
+            node_to_component_id[m_id] = comp_id
+
+    declared_or_alias_endpoints: set[str] = set()
+    for u, v in (*declared_edges, *alias_edges, *variant_edges, *extra_edges):
+        declared_or_alias_endpoints.add(str(u))
+        declared_or_alias_endpoints.add(str(v))
+
+    scheduled_ids = (
+        set(enumerate_scheduled_stage1_atlas_node_ids(manifest_doc))
+        if manifest_doc is not None
+        else set(all_nodes)
+    )
+    node_to_ancestry_provenance: dict[str, str] = {}
+    undeclared_singleton_ids: list[str] = []
+    for n in sorted(all_nodes):
+        base_repo = (
+            n[len("lora:") :]
+            if n.startswith("lora:")
+            else (n.split("@", 1)[0] if "@" in n else n)
+        )
+        org = base_repo.split("/", 1)[0] if "/" in base_repo else ""
+        comp_mems = component_members[node_to_component_id[n]]
+        if base_repo in PINNED_STAGE1_UNDECLARED_ANCESTRY_SINGLETON_REPOS or (
+            len(comp_mems) == 1
+            and n not in declared_or_alias_endpoints
+            and org not in VERIFIED_CANONICAL_PRETRAIN_ROOT_ORGS
+        ):
+            prov = ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON
+            if n in scheduled_ids:
+                undeclared_singleton_ids.append(n)
+        else:
+            prov = ANCESTRY_PROVENANCE_VERIFIED
+        node_to_ancestry_provenance[n] = prov
+
+    edge_audit = verify_zero_cross_fold_lineage_edges(
+        node_to_component_id,
+        declared_edges,
+        alias_edges=alias_edges,
+        variant_edges=[*variant_edges, *extra_edges],
+    )
+    scheduled_verified_count = sum(
+        1
+        for nid in scheduled_ids
+        if node_to_ancestry_provenance.get(nid) == ANCESTRY_PROVENANCE_VERIFIED
+    )
+    return {
+        "ancestry_provenance_by_node_id": node_to_ancestry_provenance,
+        "canonical_alias_and_distillation_edges": [
+            {"child": v, "parent": u} for u, v in sorted(set(alias_edges))
+        ],
+        "component_id_by_node_id": node_to_component_id,
+        "component_members": component_members,
+        "cross_fold_edge_audit": edge_audit,
+        "declared_hub_full_weight_edge_count": len(
+            PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES
+        ),
+        "declared_hub_full_weight_edges": [
+            {"child": v, "parent": u}
+            for u, v in PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES
+        ],
+        "declared_hub_lora_edge_count": len(PINNED_STAGE1_DECLARED_HUB_LORA_EDGES),
+        "declared_hub_lora_edges": [
+            {"child": v, "parent": u}
+            for u, v in PINNED_STAGE1_DECLARED_HUB_LORA_EDGES
+        ],
+        "derived_precision_variant_edge_count": len(variant_edges),
+        "edge_counts": {
+            "canonical_alias_and_distillation_edges": len(set(alias_edges)),
+            "declared_hub_full_weight_edges": len(
+                PINNED_STAGE1_DECLARED_HUB_FULL_WEIGHT_EDGES
+            ),
+            "declared_hub_lora_edges": len(PINNED_STAGE1_DECLARED_HUB_LORA_EDGES),
+            "precision_trajectory_edges": len(variant_edges),
+        },
+        "hub_lineage_audit_modal_app_id": HUB_LINEAGE_AUDIT_MODAL_APP_ID,
+        "hub_metadata_audit_app_id": HUB_LINEAGE_AUDIT_MODAL_APP_ID,
+        "node_to_ancestry_provenance": node_to_ancestry_provenance,
+        "node_to_component_id": node_to_component_id,
+        "num_connected_components": len(component_members),
+        "num_lineage_components": len(component_members),
+        "scheduled_stage1_node_count": len(scheduled_ids),
+        "undeclared_ancestry_singleton_count": len(undeclared_singleton_ids),
+        "undeclared_ancestry_singleton_node_ids": sorted(undeclared_singleton_ids),
+        "verified_ancestry_node_count": scheduled_verified_count,
+    }
+
+
+_DEFAULT_FROZEN_STAGE1_LINEAGE_MAP: dict[str, Any] = (
+    build_frozen_stage1_lineage_component_map()
+)
+
+
 def infer_atlas_lineage_group_id(record_or_repo_id: Mapping[str, Any] | str) -> str:
-    """Resolve deterministic root lineage group ID across bases, fine-tunes, quantizations, & LoRAs."""
+    """Resolve deterministic connected-component lineage ID across bases, fine-tunes, quants, & LoRAs."""
+    frozen_node_map: Mapping[str, str] = _DEFAULT_FROZEN_STAGE1_LINEAGE_MAP[
+        "node_to_component_id"
+    ]
     if isinstance(record_or_repo_id, Mapping):
-        explicit = str(record_or_repo_id.get("lineage_group_id") or "").strip()
+        explicit = str(
+            record_or_repo_id.get("lineage_component_id")
+            or record_or_repo_id.get("lineage_group_id")
+            or ""
+        ).strip()
         if explicit:
             return explicit
-        spec = str(record_or_repo_id.get("specialty") or "")
-        if spec.startswith("peft_lora_of:"):
-            base_ref = spec.split("peft_lora_of:", 1)[1].strip()
-            return infer_atlas_lineage_group_id(base_ref)
+        nid_raw = str(record_or_repo_id.get("node_id") or "").strip()
+        if nid_raw in frozen_node_map:
+            return frozen_node_map[nid_raw]
+        for prefix_field, prefix_tag in (
+            ("specialty", "peft_lora_of:"),
+            ("role_tag", "community_finetune_of:"),
+            ("specialty", "community_finetune_of:"),
+        ):
+            val_s = str(record_or_repo_id.get(prefix_field) or "")
+            if val_s.startswith(prefix_tag):
+                base_ref = val_s.split(prefix_tag, 1)[1].strip()
+                if base_ref:
+                    return infer_atlas_lineage_group_id(base_ref)
         base_repo_field = str(record_or_repo_id.get("base_repo_id") or "").strip()
         if base_repo_field:
             return infer_atlas_lineage_group_id(base_repo_field)
         nid = str(record_or_repo_id.get("node_id") or record_or_repo_id.get("repo_id") or "")
         if "@" in nid:
             return infer_atlas_lineage_group_id(nid.split("@", 1)[0])
-        raw_repo = str(record_or_repo_id.get("repo_id") or nid)
+        raw_repo = str(record_or_repo_id.get("repo_id") or nid).strip()
     else:
         raw_repo = str(record_or_repo_id).strip()
-        if "@" in raw_repo:
-            raw_repo = raw_repo.split("@", 1)[0]
 
+    if raw_repo in frozen_node_map:
+        return frozen_node_map[raw_repo]
+    if "@" in raw_repo:
+        stem_repo = raw_repo.split("@", 1)[0]
+        if stem_repo in frozen_node_map:
+            return frozen_node_map[stem_repo]
+        raw_repo = stem_repo
+    if raw_repo.startswith("lora:") and f"lora:{raw_repo[5:]}" in frozen_node_map:
+        return frozen_node_map[raw_repo]
+
+    # Case-insensitive fallback lookup in frozen table
     low = raw_repo.lower()
-    if any(
-        tok in low
-        for tok in (
-            "qwen2.5-1.5b",
-            "qwen2.5-coder-1.5b",
-            "qwen2.5-math-1.5b",
-            "deepseek-r1-distill-qwen-1.5b",
-            "deepscaler-1.5b",
-        )
-    ):
-        return "lineage:qwen2.5-1.5b"
-    if any(tok in low for tok in ("qwen2.5-0.5b", "qwen2.5-coder-0.5b")):
-        return "lineage:qwen2.5-0.5b"
-    if "qwen2-1.5b" in low:
-        return "lineage:qwen2-1.5b"
-    if "qwen2-0.5b" in low:
-        return "lineage:qwen2-0.5b"
-    if "qwen3-1.7b" in low:
-        return "lineage:qwen3-1.7b"
-    if "qwen3-0.6b" in low:
-        return "lineage:qwen3-0.6b"
-    if "smollm2-1.7b" in low:
-        return "lineage:smollm2-1.7b"
-    if "smollm2-360m" in low:
-        return "lineage:smollm2-360m"
-    if "smollm2-135m" in low:
-        return "lineage:smollm2-135m"
-    if "smollm-1.7b" in low:
-        return "lineage:smollm-1.7b"
-    if "smollm-360m" in low:
-        return "lineage:smollm-360m"
-    if "smollm-135m" in low:
-        return "lineage:smollm-135m"
-    if "llama-3.2-1b" in low:
-        return "lineage:llama-3.2-1b"
-    if "falcon3-1b" in low:
-        return "lineage:falcon3-1b"
-    if "olmo-2-0425-1b" in low:
-        return "lineage:olmo2-1b"
-    if "tinyllama" in low:
-        return "lineage:tinyllama-1.1b"
-    if "deepseek-coder-1.3b" in low:
-        return "lineage:deepseek-coder-1.3b"
-    if any(
-        tok in low
-        for tok in (
-            "vit-base-patch16-224",
-            "vit-base-oxford-iiit-pets",
-            "ul_base_classification",
-            "vit-base-beans",
-        )
-    ):
-        return "lineage:vit-base-patch16-224"
-    if "bert_uncased_l-4_h-128_a-2" in low:
-        return "lineage:bert-uncased-l4-h128"
-    if "bert_uncased_l-6_h-128_a-2" in low:
-        return "lineage:bert-uncased-l6-h128"
-    if "bert_uncased_l-8_h-128_a-2" in low:
-        return "lineage:bert-uncased-l8-h128"
-    if "bert_uncased_l-2_h-256_a-4" in low:
-        return "lineage:bert-uncased-l2-h256"
-    if "bert-tiny" in low or "tiny-bert-sst2" in low:
-        return "lineage:bert-tiny"
-    if "distilbert-base-uncased" in low:
-        return "lineage:distilbert-base-uncased"
-    if "convnextv2-tiny" in low:
-        return "lineage:convnextv2-tiny"
-    if "convnextv2-femto" in low:
-        return "lineage:convnextv2-femto"
-    if "deit-tiny" in low:
-        return "lineage:deit-tiny"
-    if "mobilevit-small" in low:
-        return "lineage:mobilevit-small"
-    return f"lineage:{low}"
+    for k_node, k_comp in frozen_node_map.items():
+        if k_node.lower() == low:
+            return k_comp
+    return f"lineage_cc:{low}"
+
+
+def infer_atlas_ancestry_provenance(record_or_repo_id: Mapping[str, Any] | str) -> str:
+    """Resolve `"VERIFIED_DECLARED_OR_CANONICAL_LINEAGE"` vs `"UNDECLARED_UPSTREAM_ANCESTRY_SINGLETON"`."""
+    frozen_prov_map: Mapping[str, str] = _DEFAULT_FROZEN_STAGE1_LINEAGE_MAP[
+        "node_to_ancestry_provenance"
+    ]
+    if isinstance(record_or_repo_id, Mapping):
+        explicit_p = str(record_or_repo_id.get("ancestry_provenance") or "").strip()
+        if explicit_p:
+            return explicit_p
+        for key_f in ("node_id", "repo_id", "base_repo_id"):
+            val = str(record_or_repo_id.get(key_f) or "").strip()
+            if not val:
+                continue
+            if val in frozen_prov_map:
+                return frozen_prov_map[val]
+            if "@" in val and val.split("@", 1)[0] in frozen_prov_map:
+                return frozen_prov_map[val.split("@", 1)[0]]
+        for prefix_field, prefix_tag in (
+            ("specialty", "peft_lora_of:"),
+            ("role_tag", "community_finetune_of:"),
+            ("specialty", "community_finetune_of:"),
+        ):
+            val_s = str(record_or_repo_id.get(prefix_field) or "")
+            if val_s.startswith(prefix_tag):
+                return ANCESTRY_PROVENANCE_VERIFIED
+        raw_s = str(record_or_repo_id.get("repo_id") or record_or_repo_id.get("node_id") or "")
+    else:
+        raw_s = str(record_or_repo_id).strip()
+
+    if raw_s in frozen_prov_map:
+        return frozen_prov_map[raw_s]
+    base_s = raw_s[5:] if raw_s.startswith("lora:") else raw_s.split("@", 1)[0]
+    if base_s in frozen_prov_map:
+        return frozen_prov_map[base_s]
+    if base_s in PINNED_STAGE1_UNDECLARED_ANCESTRY_SINGLETON_REPOS:
+        return ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON
+    org = base_s.split("/", 1)[0] if "/" in base_s else ""
+    if org in VERIFIED_CANONICAL_PRETRAIN_ROOT_ORGS:
+        return ANCESTRY_PROVENANCE_VERIFIED
+    return ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON
 
 
 def _evaluate_fold_local_lineage_grouped_subpacket_transfer(
@@ -6513,6 +7557,7 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
     z_matrix: torch.Tensor | np.ndarray | None = None,
     modalities: Sequence[str] | None = None,
     lineage_group_ids: Sequence[str] | None = None,
+    ancestry_provenance_flags: Sequence[str] | None = None,
     subset_budgets: Sequence[int] = (16, 32, 64, 128),
     n_dirichlet_train_blends: int = 48,
     n_dirichlet_eval_blends: int = 48,
@@ -6634,6 +7679,26 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
         if lineage_group_ids is not None
         else [f"distinct_row_{i}" for i in range(n_models)]
     )
+    eff_provenance = (
+        [str(p) for p in ancestry_provenance_flags]
+        if ancestry_provenance_flags is not None
+        else [ANCESTRY_PROVENANCE_VERIFIED] * n_models
+    )
+    if len(eff_provenance) != n_models:
+        raise ValueError(
+            f"ancestry_provenance_flags length {len(eff_provenance)} != n_models {n_models}"
+        )
+    undeclared_idx = [
+        i
+        for i, p_flag in enumerate(eff_provenance)
+        if p_flag == ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON
+    ]
+    verified_idx = [
+        i
+        for i, p_flag in enumerate(eff_provenance)
+        if p_flag != ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON
+    ]
+
     predictive_holdout_doc = _evaluate_fold_local_lineage_grouped_subpacket_transfer(
         r_np,
         raw_row_local_targets,
@@ -6643,6 +7708,42 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
         ridge=fold_ridge,
         seed=seed,
     )
+    predictive_holdout_doc["undeclared_ancestry_singleton_count"] = len(undeclared_idx)
+    predictive_holdout_doc["verified_ancestry_row_count"] = len(verified_idx)
+
+    verified_groups_sub = [eff_lineage_groups[i] for i in verified_idx]
+    if len(verified_idx) >= 2 and len(set(verified_groups_sub)) >= 2:
+        if len(verified_idx) == n_models:
+            verified_only_holdout_doc = dict(predictive_holdout_doc)
+        else:
+            verified_only_holdout_doc = (
+                _evaluate_fold_local_lineage_grouped_subpacket_transfer(
+                    r_np[verified_idx],
+                    raw_row_local_targets[verified_idx],
+                    verified_groups_sub,
+                    subset_budgets=subset_budgets,
+                    n_random_trials=n_random_trials,
+                    ridge=fold_ridge,
+                    seed=seed,
+                )
+            )
+        verified_only_holdout_doc["excluded_undeclared_ancestry_singleton_count"] = len(
+            undeclared_idx
+        )
+        verified_only_holdout_doc["mode"] = (
+            "strictly_fold_local_verified_ancestry_only_predictive"
+        )
+        verified_only_holdout_doc["verified_ancestry_row_count"] = len(verified_idx)
+    else:
+        verified_only_holdout_doc = {
+            "budgets": {},
+            "excluded_undeclared_ancestry_singleton_count": len(undeclared_idx),
+            "lineage_groups": sorted(set(verified_groups_sub)),
+            "mode": "strictly_fold_local_verified_ancestry_only_predictive",
+            "num_lineage_folds": len(set(verified_groups_sub)),
+            "test_fold_pivot_or_centering_leakage_count": 0,
+            "verified_ancestry_row_count": len(verified_idx),
+        }
 
     def _eval_transductive_probe_subset(sub_idx: list[int]) -> dict[str, float]:
         phi_s = phi_design[sub_idx, :]  # (P_sub, r_eff)
@@ -6684,6 +7785,7 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
             k: float(np.mean([rr[k] for rr in rand_runs])) for k in qr_trans
         }
         pred_b = predictive_holdout_doc["budgets"][str(b_sz)]
+        ver_b = verified_only_holdout_doc["budgets"].get(str(b_sz), pred_b)
         qr_metrics = {
             **qr_trans,
             "measured_real_model_subpacket_transfer_mae": float(
@@ -6691,6 +7793,12 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
             ),
             "measured_real_model_subpacket_transfer_r2": float(
                 pred_b["qr_pivoted_predictive_r2"]
+            ),
+            "verified_ancestry_only_subpacket_transfer_mae": float(
+                ver_b["qr_pivoted_predictive_mae"]
+            ),
+            "verified_ancestry_only_subpacket_transfer_r2": float(
+                ver_b["qr_pivoted_predictive_r2"]
             ),
         }
         rand_mean = {
@@ -6700,6 +7808,12 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
             ),
             "measured_real_model_subpacket_transfer_r2": float(
                 pred_b["uniform_random_mean_predictive_r2"]
+            ),
+            "verified_ancestry_only_subpacket_transfer_mae": float(
+                ver_b["uniform_random_mean_predictive_mae"]
+            ),
+            "verified_ancestry_only_subpacket_transfer_r2": float(
+                ver_b["uniform_random_mean_predictive_r2"]
             ),
         }
         budget_comparisons[str(b_sz)] = {
@@ -6750,8 +7864,13 @@ def analyze_continuous_spectrum_and_qr_probe_leverage(
         "num_probes": n_probes,
         "per_modality_spectrum": per_modality_spec,
         "predictive_lineage_holdout_real_model_subpacket_transfer": predictive_holdout_doc,
+        "predictive_verified_ancestry_only_lineage_holdout_subpacket_transfer": (
+            verified_only_holdout_doc
+        ),
         "qr_pivot_indices": qr_pivots,
         "transductive_full_atlas_spectrum_and_qr": transductive_summary,
+        "undeclared_ancestry_singleton_count": len(undeclared_idx),
+        "verified_ancestry_row_count": len(verified_idx),
     }
 
 
@@ -6961,10 +8080,12 @@ def export_muat_behavioral_atlas_json(
                 {
                     "aa_mirror_measured": None,
                     "aa_mirror_z_predicted": None,
+                    "ancestry_provenance": infer_atlas_ancestry_provenance(node),
                     "cross_family_nearest_neighbors": [],
                     "efficiency_metrology": None,
                     "family": fam,
                     "is_full_weight_subject": bool(node.get("is_full_weight_subject", True)),
+                    "lineage_component_id": infer_atlas_lineage_group_id(node),
                     "modality": mod,
                     "node_id": str(node["node_id"]),
                     "precision": str(node.get("precision", "BF16")),
@@ -7006,10 +8127,12 @@ def export_muat_behavioral_atlas_json(
             {
                 "aa_mirror_measured": node.get("aa_mirror_measured"),
                 "aa_mirror_z_predicted": node.get("aa_mirror_z_predicted"),
+                "ancestry_provenance": infer_atlas_ancestry_provenance(node),
                 "cross_family_nearest_neighbors": candidates[:top_k_cross_family_neighbors],
                 "efficiency_metrology": node.get("efficiency_metrology"),
                 "family": fam,
                 "is_full_weight_subject": bool(node.get("is_full_weight_subject", True)),
+                "lineage_component_id": infer_atlas_lineage_group_id(node),
                 "modality": mod,
                 "node_id": str(node["node_id"]),
                 "precision": str(node.get("precision", "BF16")),
@@ -7036,6 +8159,16 @@ def export_muat_behavioral_atlas_json(
             )
         }
 
+    measured_stage1_nodes = [
+        n for n in serialized_nodes if not bool(n.get("stage2_evidence_gated_only"))
+    ]
+    undeclared_stage1_ids = sorted(
+        n["node_id"]
+        for n in measured_stage1_nodes
+        if n.get("ancestry_provenance") == ANCESTRY_PROVENANCE_UNDECLARED_SINGLETON
+    )
+    verified_stage1_count = len(measured_stage1_nodes) - len(undeclared_stage1_ids)
+
     atlas_doc: dict[str, Any] = {
         "axes": list(BEHAVIORAL_Z_AXES),
         "canonical_filename": ATLAS_CANONICAL_FILENAME,
@@ -7047,12 +8180,18 @@ def export_muat_behavioral_atlas_json(
         "lineage_edges": [dict(e) for e in lineage_edges],
         "nodes": serialized_nodes,
         "num_families": len({n["family"] for n in serialized_nodes}),
+        "num_lineage_components_stage1": len(
+            {n["lineage_component_id"] for n in measured_stage1_nodes}
+        ),
         "num_modalities": len({n["modality"] for n in serialized_nodes}),
         "num_nodes": len(serialized_nodes),
         "num_stage1_measured_nodes": len(measured_indices),
         "num_stage2_metadata_slots": len(serialized_nodes) - len(measured_indices),
         "quantization_trajectories": [dict(q) for q in quantization_trajectories],
         "schema_version": ATLAS_SCHEMA_VERSION,
+        "undeclared_ancestry_singleton_count": len(undeclared_stage1_ids),
+        "undeclared_ancestry_singleton_node_ids": undeclared_stage1_ids,
+        "verified_ancestry_stage1_node_count": verified_stage1_count,
     }
     if output_path is not None:
         p = Path(output_path)
@@ -7714,30 +8853,99 @@ def predict_with_frozen_vision_readout_head(
     return torch.tensor([idx_map[int(i)] for i in pred_idx], dtype=torch.long)
 
 
-PRE_EVAL_FREEZE_SCHEMA_VERSION = "muat_pre_eval_freeze_manifest_v1_4"
+PRE_EVAL_FREEZE_SCHEMA_VERSION = "muat_pre_eval_freeze_manifest_v1_5"
+REQUIRED_WAVE1_SHARD_BUNDLE_KEYS: tuple[str, ...] = (
+    "shard0_atlas",
+    "shard1_sub1b_vis",
+    "shard2_1b_1_7b",
+)
 
 
 def _sha256_file_or_dir(path_obj: Path) -> str:
     if path_obj.is_file():
-        return hashlib.sha256(path_obj.read_bytes()).hexdigest()
+        h = hashlib.sha256()
+        with path_obj.open("rb") as f_in:
+            while True:
+                chunk = f_in.read(1024 * 1024)
+                if not chunk:
+                    break
+                h.update(chunk)
+        return h.hexdigest()
     if path_obj.is_dir():
         h = hashlib.sha256()
         for child in sorted(p for p in path_obj.rglob("*") if p.is_file()):
             rel = child.relative_to(path_obj).as_posix()
             h.update(rel.encode("utf-8") + b"\x00")
-            h.update(hashlib.sha256(child.read_bytes()).digest())
+            h.update(bytes.fromhex(_sha256_file_or_dir(child)))
         return h.hexdigest()
     raise FileNotFoundError(f"Frozen artifact path does not exist: {path_obj}")
+
+
+def compute_arm_materialized_digest_sha256(subject_or_payload: Any) -> str:
+    """Deterministically hash an evaluated arm's materialized weights, factors, or checkpoint."""
+    h = hashlib.sha256()
+
+    def _feed(obj: Any) -> None:
+        if isinstance(obj, nn.Module):
+            h.update(b"module\x00")
+            sd = obj.state_dict(keep_vars=True)
+            for k in sorted(sd.keys()):
+                t = sd[k].detach().cpu().contiguous()
+                h.update(f"{k}|{t.dtype}|{list(t.shape)}\x00".encode())
+                h.update(t.view(torch.uint8).numpy().tobytes())
+                del t
+            return
+        if isinstance(obj, Path):
+            h.update(b"path\x00")
+            h.update(_sha256_file_or_dir(obj).encode("ascii"))
+            return
+        if isinstance(obj, torch.Tensor):
+            t = obj.detach().cpu().contiguous()
+            h.update(f"tensor|{t.dtype}|{list(t.shape)}\x00".encode())
+            h.update(t.view(torch.uint8).numpy().tobytes())
+            del t
+            return
+        if isinstance(obj, Mapping):
+            h.update(b"map{\x00")
+            for k in sorted(obj.keys(), key=str):
+                h.update(f"{k}:".encode())
+                _feed(obj[k])
+            h.update(b"}\x00")
+            return
+        if isinstance(obj, (list, tuple)):
+            h.update(b"seq[\x00")
+            for item in obj:
+                _feed(item)
+            h.update(b"]\x00")
+            return
+        h.update(json.dumps(obj, sort_keys=True, default=str).encode("utf-8") + b"\x00")
+
+    _feed(subject_or_payload)
+    return h.hexdigest()
 
 
 def compute_selected_weights_and_readouts_sha256(
     *,
     checkpoint_digests: Mapping[str, Mapping[str, str]],
+    wave1_shard_bundle_sha256s: Mapping[str, str],
     selected_z_stars_by_backbone: Mapping[str, Sequence[float]],
     frozen_vision_head_sha256_by_domain: Mapping[str, str],
     frozen_vision_anchor_head_sha256_by_repo: Mapping[str, Mapping[str, str]],
 ) -> str:
-    """Deterministically hash all selected checkpoints, z* vectors, & frozen vision readouts."""
+    """Deterministically hash ALL Wave-1 shard bundles, Wave-2 checkpoints, z*, & Vision readouts."""
+    missing_wave1 = sorted(
+        set(REQUIRED_WAVE1_SHARD_BUNDLE_KEYS) - set(wave1_shard_bundle_sha256s.keys())
+    )
+    if missing_wave1:
+        raise RuntimeError(
+            f"Missing mandatory Wave-1 shard bundle SHA-256 bindings: {missing_wave1}"
+        )
+    for k_sh, v_sha in wave1_shard_bundle_sha256s.items():
+        if not _SHA256_HEX_RE.fullmatch(str(v_sha)):
+            raise RuntimeError(
+                f"Invalid Wave-1 shard SHA-256 for {k_sh!r}: {v_sha!r}"
+            )
+
     canonical_obj = {
         "checkpoint_sha256_by_id": {
             str(cid): str(meta["sha256"])
@@ -7756,6 +8964,9 @@ def compute_selected_weights_and_readouts_sha256(
             str(k): [round(float(x), 8) for x in vals]
             for k, vals in sorted(selected_z_stars_by_backbone.items())
         },
+        "wave1_shard_bundle_sha256s": {
+            str(k): str(v) for k, v in sorted(wave1_shard_bundle_sha256s.items())
+        },
     }
     return hashlib.sha256(
         json.dumps(canonical_obj, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -7765,6 +8976,7 @@ def compute_selected_weights_and_readouts_sha256(
 def write_pre_eval_freeze_manifest(
     manifest_path: Path | str,
     *,
+    wave1_shard_bundle_paths: Mapping[str, Path | str],
     checkpoint_paths_by_id: Mapping[str, Path | str],
     selected_z_stars_by_backbone: Mapping[str, Sequence[float]],
     frozen_vision_head_sha256_by_domain: Mapping[str, str] | None = None,
@@ -7774,7 +8986,7 @@ def write_pre_eval_freeze_manifest(
     eval_results_dir: Path | str | None = None,
     eval_candidates_dir: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Seal Wave-2 models, selected `z*`, and ALL vision readout heads BEFORE any `D_eval` access."""
+    """Seal Wave-1 shard bundles (`shard0/1/2`), Wave-2 models, `z*`, & Vision readouts BEFORE Wave 3."""
     for check_dir, label in (
         (eval_results_dir, "eval_results"),
         (eval_candidates_dir, "eval_candidates"),
@@ -7788,6 +9000,27 @@ def write_pre_eval_freeze_manifest(
                         f"Temporal freeze violation: held-out eval artifacts already exist in "
                         f"{label} before pre_eval_freeze_manifest seal: {existing_eval_files[:5]}"
                     )
+
+    missing_w1_keys = sorted(
+        set(REQUIRED_WAVE1_SHARD_BUNDLE_KEYS) - set(wave1_shard_bundle_paths.keys())
+    )
+    if missing_w1_keys:
+        raise RuntimeError(
+            f"write_pre_eval_freeze_manifest requires mandatory Wave-1 shard bundles "
+            f"{REQUIRED_WAVE1_SHARD_BUNDLE_KEYS}, missing={missing_w1_keys}"
+        )
+    wave1_digests: dict[str, dict[str, str]] = {}
+    wave1_sha256s: dict[str, str] = {}
+    for w1_id, p_raw in sorted(wave1_shard_bundle_paths.items()):
+        p_obj = Path(p_raw)
+        if not p_obj.exists():
+            raise RuntimeError(
+                f"Mandatory Wave-1 shard bundle missing on disk at freeze time: "
+                f"{w1_id!r} -> '{p_obj}'"
+            )
+        w_sha = _sha256_file_or_dir(p_obj)
+        wave1_digests[str(w1_id)] = {"path": str(p_obj), "sha256": w_sha}
+        wave1_sha256s[str(w1_id)] = w_sha
 
     ckpt_digests: dict[str, dict[str, str]] = {}
     for ckpt_id, p_raw in sorted(checkpoint_paths_by_id.items()):
@@ -7815,6 +9048,7 @@ def write_pre_eval_freeze_manifest(
     }
     selected_weights_and_readouts_sha256 = compute_selected_weights_and_readouts_sha256(
         checkpoint_digests=ckpt_digests,
+        wave1_shard_bundle_sha256s=wave1_sha256s,
         selected_z_stars_by_backbone=norm_z_stars,
         frozen_vision_head_sha256_by_domain=vis_heads_map,
         frozen_vision_anchor_head_sha256_by_repo=vis_anchor_heads_map,
@@ -7829,6 +9063,8 @@ def write_pre_eval_freeze_manifest(
         "schema_version": PRE_EVAL_FREEZE_SCHEMA_VERSION,
         "selected_weights_and_readouts_sha256": selected_weights_and_readouts_sha256,
         "selected_z_stars_by_backbone": norm_z_stars,
+        "wave1_shard_bundle_digests": wave1_digests,
+        "wave1_shard_bundle_sha256s": wave1_sha256s,
     }
     freeze_sha256 = hashlib.sha256(
         json.dumps(core_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -7850,7 +9086,7 @@ def verify_pre_eval_freeze_manifest(
     *,
     verify_checkpoints_on_disk: bool = True,
 ) -> dict[str, Any]:
-    """Verify `pre_eval_freeze_manifest.json` integrity, readout hashes, & checkpoints before Wave 3."""
+    """Verify `pre_eval_freeze_manifest.json` + live Wave-1 shard & Wave-2 checkpoint digests BEFORE Wave 3."""
     p_obj = Path(manifest_path)
     if not p_obj.exists():
         raise RuntimeError(
@@ -7864,8 +9100,25 @@ def verify_pre_eval_freeze_manifest(
     if int(doc.get("held_out_eval_items_scored_at_freeze_time", -1)) != 0:
         raise RuntimeError("pre_eval_freeze_manifest indicates non-zero pre-freeze eval items!")
 
+    w1_sha_map = dict(doc.get("wave1_shard_bundle_sha256s") or {})
+    w1_dig_map = dict(doc.get("wave1_shard_bundle_digests") or {})
+    missing_w1 = sorted(
+        (set(REQUIRED_WAVE1_SHARD_BUNDLE_KEYS) - set(w1_sha_map.keys()))
+        | (set(REQUIRED_WAVE1_SHARD_BUNDLE_KEYS) - set(w1_dig_map.keys()))
+    )
+    if missing_w1:
+        raise RuntimeError(
+            f"Wave-3 evaluation blocked: missing mandatory Wave-1 shard bindings {missing_w1}"
+        )
+    for k_w1, entry_w1 in w1_dig_map.items():
+        if str(w1_sha_map.get(k_w1, "")) != str(entry_w1.get("sha256", "")):
+            raise RuntimeError(
+                f"Inconsistent Wave-1 shard digest entry for {k_w1!r} in '{p_obj}'"
+            )
+
     recomputed_sel_sha = compute_selected_weights_and_readouts_sha256(
         checkpoint_digests=dict(doc.get("checkpoint_digests") or {}),
+        wave1_shard_bundle_sha256s=w1_sha_map,
         selected_z_stars_by_backbone=dict(doc.get("selected_z_stars_by_backbone") or {}),
         frozen_vision_head_sha256_by_domain=dict(
             doc.get("frozen_vision_head_sha256_by_domain") or {}
@@ -7891,8 +9144,24 @@ def verify_pre_eval_freeze_manifest(
         )
 
     if verify_checkpoints_on_disk:
+        for w1_id, w1_entry in sorted(w1_dig_map.items()):
+            wp = Path(w1_entry["path"])
+            if not wp.exists():
+                raise RuntimeError(
+                    f"Post-freeze Wave-1 shard bundle missing on disk: {w1_id!r} ('{wp}')"
+                )
+            actual_w_sha = _sha256_file_or_dir(wp)
+            if actual_w_sha != str(w1_entry["sha256"]):
+                raise RuntimeError(
+                    f"Post-freeze Wave-1 shard bundle drift detected on {w1_id!r} ('{wp}'): "
+                    f"{actual_w_sha} != {w1_entry['sha256']}"
+                )
         for ckpt_id, entry in sorted(dict(doc.get("checkpoint_digests") or {}).items()):
             cp = Path(entry["path"])
+            if not cp.exists():
+                raise RuntimeError(
+                    f"Post-freeze checkpoint missing on disk: {ckpt_id!r} ('{cp}')"
+                )
             actual_c_sha = _sha256_file_or_dir(cp)
             if actual_c_sha != str(entry["sha256"]):
                 raise RuntimeError(
@@ -7910,16 +9179,20 @@ def compute_eval_arm_receipt_filename(
     fit_bank_sha256: str = "",
     eval_bank_sha256: str = "",
     selected_weights_and_readouts_sha256: str = "",
+    arm_materialized_digest_sha256: str = "",
 ) -> str:
     slug = re.sub(r"[^a-zA-Z0-9_.-]+", "_", arm_id.strip()).strip("_")[:64] or "arm"
     has_4tuple = bool(
-        fit_bank_sha256 or eval_bank_sha256 or selected_weights_and_readouts_sha256
+        fit_bank_sha256
+        or eval_bank_sha256
+        or selected_weights_and_readouts_sha256
+        or arm_materialized_digest_sha256
     )
     if has_4tuple:
         key_str = (
             f"{arm_id}|{fit_bank_sha256}|{eval_bank_sha256}|"
             f"{selected_weights_and_readouts_sha256}|{pre_eval_freeze_sha256}|"
-            f"{eval_item_manifest_sha256}"
+            f"{eval_item_manifest_sha256}|{arm_materialized_digest_sha256}"
         )
     else:
         key_str = f"{arm_id}|{pre_eval_freeze_sha256}|{eval_item_manifest_sha256}"
@@ -7936,8 +9209,9 @@ def _scan_and_reject_stale_freeze_receipts(
     exp_sel_sha: str,
     exp_pre_sha: str,
     exp_man_sha: str,
+    exp_arm_mat_sha: str = "",
 ) -> None:
-    """Fail closed if `receipt_dir` holds any receipt for `arm_id` bound to a different freeze 4-tuple."""
+    """Fail closed if `receipt_dir` holds any receipt for `arm_id` bound to a different freeze/arm digest."""
     if not receipt_dir.exists():
         return
     for cand_p in sorted(receipt_dir.glob("*.json")):
@@ -7963,6 +9237,11 @@ def _scan_and_reject_stale_freeze_receipts(
             mismatches.append("selected_weights_and_readouts_sha256")
         if exp_man_sha and str(doc.get("eval_item_manifest_sha256", "")) != exp_man_sha:
             mismatches.append("eval_item_manifest_sha256")
+        if (
+            exp_arm_mat_sha
+            and str(doc.get("arm_materialized_digest_sha256", "")) != exp_arm_mat_sha
+        ):
+            mismatches.append("arm_materialized_digest_sha256")
         if mismatches:
             raise RuntimeError(
                 f"EVAL_CACHE_FREEZE_BINDING_MISMATCH on arm {arm_id!r} in '{cand_p}': "
@@ -7980,11 +9259,12 @@ def write_idempotent_eval_arm_receipt(
     fit_bank_sha256: str = "",
     eval_bank_sha256: str = "",
     selected_weights_and_readouts_sha256: str = "",
+    arm_materialized_digest_sha256: str = "",
     vision_item_records: Sequence[Mapping[str, Any]] | None = None,
     summary_metrics: Mapping[str, Any] | None = None,
     extra_payload: Mapping[str, Any] | None = None,
 ) -> tuple[Path, dict[str, Any]]:
-    """Write atomic per-arm item-level evaluation receipt bound to the full freeze 4-tuple."""
+    """Write atomic per-arm item-level evaluation receipt bound to freeze 4-tuple + arm weight digest."""
     assert_eval_split_access_allowed(f"write_eval_arm_receipt:{arm_id}")
     out_dir = Path(eval_results_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -7995,6 +9275,7 @@ def write_idempotent_eval_arm_receipt(
         fit_bank_sha256=fit_bank_sha256,
         eval_bank_sha256=eval_bank_sha256,
         selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
+        arm_materialized_digest_sha256=arm_materialized_digest_sha256,
     )
     out_p = out_dir / fname
     norm_items = [[str(pair[0]), float(pair[1])] for pair in per_item_results]
@@ -8003,6 +9284,7 @@ def write_idempotent_eval_arm_receipt(
     )
     doc: dict[str, Any] = {
         "arm_id": str(arm_id),
+        "arm_materialized_digest_sha256": str(arm_materialized_digest_sha256),
         "eval_bank_sha256": str(eval_bank_sha256),
         "eval_item_manifest_sha256": str(eval_item_manifest_sha256),
         "extra_payload": dict(extra_payload) if extra_payload is not None else {},
@@ -8012,7 +9294,7 @@ def write_idempotent_eval_arm_receipt(
         "per_item_results": norm_items,
         "per_item_scores": [p[1] for p in norm_items],
         "pre_eval_freeze_sha256": str(pre_eval_freeze_sha256),
-        "schema_version": "muat_eval_arm_receipt_v1_4",
+        "schema_version": "muat_eval_arm_receipt_v1_5",
         "selected_weights_and_readouts_sha256": str(
             selected_weights_and_readouts_sha256
         ),
@@ -8039,9 +9321,10 @@ def try_load_verified_eval_arm_receipt(
     expected_fit_bank_sha256: str = "",
     expected_eval_bank_sha256: str = "",
     expected_selected_weights_and_readouts_sha256: str = "",
+    expected_arm_materialized_digest_sha256: str = "",
     reject_stale_freeze: bool = False,
 ) -> dict[str, Any] | None:
-    """Load an existing per-arm evaluation receipt iff full 4-tuple & item-manifest hashes match."""
+    """Load an existing per-arm evaluation receipt iff full 4-tuple, item-manifest, & arm digest match."""
     assert_eval_split_access_allowed(f"load_eval_arm_receipt:{arm_id}")
     exp_pre = str(
         expected_pre_eval_freeze_sha256
@@ -8056,7 +9339,10 @@ def try_load_verified_eval_arm_receipt(
     exp_fit = str(expected_fit_bank_sha256 or "")
     exp_eval = str(expected_eval_bank_sha256 or "")
     exp_sel = str(expected_selected_weights_and_readouts_sha256 or "")
-    enforce_4tuple = bool(reject_stale_freeze or exp_fit or exp_eval or exp_sel)
+    exp_arm_mat = str(expected_arm_materialized_digest_sha256 or "")
+    enforce_4tuple = bool(
+        reject_stale_freeze or exp_fit or exp_eval or exp_sel or exp_arm_mat
+    )
 
     out_dir = Path(eval_results_dir)
     if enforce_4tuple:
@@ -8068,6 +9354,7 @@ def try_load_verified_eval_arm_receipt(
             exp_sel_sha=exp_sel,
             exp_pre_sha=exp_pre,
             exp_man_sha=exp_man,
+            exp_arm_mat_sha=exp_arm_mat,
         )
 
     fname = compute_eval_arm_receipt_filename(
@@ -8077,6 +9364,7 @@ def try_load_verified_eval_arm_receipt(
         fit_bank_sha256=exp_fit,
         eval_bank_sha256=exp_eval,
         selected_weights_and_readouts_sha256=exp_sel,
+        arm_materialized_digest_sha256=exp_arm_mat,
     )
     p_obj = out_dir / fname
     if not p_obj.exists():
@@ -8098,6 +9386,10 @@ def try_load_verified_eval_arm_receipt(
             exp_sel
             and doc.get("selected_weights_and_readouts_sha256") != exp_sel
         )
+        or (
+            exp_arm_mat
+            and doc.get("arm_materialized_digest_sha256") != exp_arm_mat
+        )
     ):
         raise RuntimeError(f"Corrupted or hash-mismatched eval arm receipt '{p_obj}'")
     return doc
@@ -8113,8 +9405,9 @@ def write_idempotent_eval_candidates_receipt(
     fit_bank_sha256: str,
     eval_bank_sha256: str,
     selected_weights_and_readouts_sha256: str,
+    arm_materialized_digest_sha256: str = "",
 ) -> tuple[Path, dict[str, Any]]:
-    """Write atomic `eval_candidates/` receipt bound to the full freeze 4-tuple & SHA-256."""
+    """Write atomic `eval_candidates/` receipt bound to freeze 4-tuple + arm weight digest."""
     assert_eval_split_access_allowed(f"write_eval_candidates_receipt:{arm_id}")
     out_dir = Path(candidates_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -8125,16 +9418,18 @@ def write_idempotent_eval_candidates_receipt(
         fit_bank_sha256=fit_bank_sha256,
         eval_bank_sha256=eval_bank_sha256,
         selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
+        arm_materialized_digest_sha256=arm_materialized_digest_sha256,
     )
     out_p = out_dir / fname
     doc: dict[str, Any] = {
         **dict(candidate_bundle),
         "arm_id": str(arm_id),
+        "arm_materialized_digest_sha256": str(arm_materialized_digest_sha256),
         "eval_bank_sha256": str(eval_bank_sha256),
         "eval_item_manifest_sha256": str(eval_item_manifest_sha256),
         "fit_bank_sha256": str(fit_bank_sha256),
         "pre_eval_freeze_sha256": str(pre_eval_freeze_sha256),
-        "schema_version": "muat_eval_candidates_receipt_v1_4",
+        "schema_version": "muat_eval_candidates_receipt_v1_5",
         "selected_weights_and_readouts_sha256": str(
             selected_weights_and_readouts_sha256
         ),
@@ -8158,12 +9453,18 @@ def try_load_verified_eval_candidates_receipt(
     expected_fit_bank_sha256: str,
     expected_eval_bank_sha256: str,
     expected_selected_weights_and_readouts_sha256: str,
+    expected_arm_materialized_digest_sha256: str = "",
     reject_stale_freeze: bool = True,
 ) -> dict[str, Any] | None:
-    """Load an `eval_candidates/` receipt iff SHA-256 & full 4-tuple freeze binding match."""
+    """Load an `eval_candidates/` receipt iff SHA-256, freeze 4-tuple, & arm weight digest match."""
     assert_eval_split_access_allowed(f"load_eval_candidates_receipt:{arm_id}")
     out_dir = Path(candidates_dir)
-    if reject_stale_freeze or expected_fit_bank_sha256 or expected_eval_bank_sha256:
+    if (
+        reject_stale_freeze
+        or expected_fit_bank_sha256
+        or expected_eval_bank_sha256
+        or expected_arm_materialized_digest_sha256
+    ):
         _scan_and_reject_stale_freeze_receipts(
             out_dir,
             arm_id=arm_id,
@@ -8172,6 +9473,7 @@ def try_load_verified_eval_candidates_receipt(
             exp_sel_sha=str(expected_selected_weights_and_readouts_sha256),
             exp_pre_sha=str(expected_pre_eval_freeze_sha256),
             exp_man_sha=str(expected_eval_item_manifest_sha256),
+            exp_arm_mat_sha=str(expected_arm_materialized_digest_sha256),
         )
     fname = compute_eval_arm_receipt_filename(
         arm_id,
@@ -8180,6 +9482,7 @@ def try_load_verified_eval_candidates_receipt(
         fit_bank_sha256=expected_fit_bank_sha256,
         eval_bank_sha256=expected_eval_bank_sha256,
         selected_weights_and_readouts_sha256=expected_selected_weights_and_readouts_sha256,
+        arm_materialized_digest_sha256=expected_arm_materialized_digest_sha256,
     )
     p_obj = out_dir / fname
     if not p_obj.exists():
@@ -8199,6 +9502,11 @@ def try_load_verified_eval_candidates_receipt(
         or doc.get("eval_bank_sha256") != expected_eval_bank_sha256
         or doc.get("selected_weights_and_readouts_sha256")
         != expected_selected_weights_and_readouts_sha256
+        or (
+            expected_arm_materialized_digest_sha256
+            and doc.get("arm_materialized_digest_sha256")
+            != expected_arm_materialized_digest_sha256
+        )
     ):
         raise RuntimeError(
             f"Corrupted or freeze-mismatched eval_candidates receipt '{p_obj}'"
@@ -8941,65 +10249,78 @@ def grade_science_math_response(
 def extract_single_multiple_choice_answer(
     response_text: str,
     valid_choices: Sequence[str] = tuple("ABCDEFGHIJ"),
+    *,
+    num_choices: int | None = None,
 ) -> str | None:
     """Extract at most ONE single uppercase choice letter with ZERO gold-label dependence.
 
-    Scans explicit final-answer cues in strict priority order (taking the last match of
-    the highest-priority tier present):
-      - Tier 1: `\\boxed{X}` or `(?:final answer|the answer|correct answer|answer) (?:is|:) (X)`
-      - Tier 2: Standalone choice line at the end of `response_text` (`^\\s*\\(?([A-J])\\)?\\.?\\s*$`)
-      - Tier 3: Last parenthesized choice `\\(([A-J])\\)`, else standalone leading/trailing choice token.
+    `v1.5` hardened parser (`0` bare prose letter matching — eliminates false-positive credit on
+    abstentions like `"I don't know."` -> `I` and articles like `"A careful approach..."` -> `A`):
+      - Tier 1: `\\boxed{X}` or explicit final-answer cue `(?:final|correct|the) (?:answer|option|choice) (?:is|:|=) X`
+        with uppercase-only `[A-J]` and strict clause-end boundary so `"Answer: I don't know."`
+        and `"Answer: A careful approach..."` are rejected (`None`).
+      - Tier 2: Standalone choice line at the end of `response_text` (`(B)`, `[B]`, `B`, or `B.`).
+      - Tier 3: Last explicit parenthesized choice `\\(([A-J])\\)` ONLY (never bare letters in prose!).
     """
+    eff_choices = (
+        tuple(chr(ord("A") + i) for i in range(max(2, min(int(num_choices), 26))))
+        if num_choices is not None
+        else valid_choices
+    )
     allowed = "".join(
         dict.fromkeys(
             c.strip().upper()
-            for c in valid_choices
+            for c in eff_choices
             if len(c.strip()) == 1 and c.strip().isalpha()
         )
     )
     if not allowed or not response_text or not response_text.strip():
         return None
 
+    cue_prefix = (
+        r"(?i:(?:the\s+)?(?:final\s+answer|correct\s+answer|correct\s+option|correct\s+choice)"
+        r"|(?:the\s+)(?:answer|option|choice)"
+        r"|(?:^|[\n.;])\s*(?:answer|option|choice))"
+    )
+
     # Tier 1: Explicit \boxed{X} or explicit final-answer cue (case-insensitive cue, uppercase choice)
     tier1_hits: list[tuple[int, str]] = []
     for m_box in re.finditer(
-        rf"\\boxed\{{\s*(?:\\text\{{)?\s*\(?([{allowed}])\)?\s*\}}?\s*\}}",
+        rf"\\boxed\{{\s*(?:\\text\{{|\\mathrm\{{|\\textbf\{{)?\s*\(?([{allowed}])\)?\s*\}}?\s*\}}",
         response_text,
     ):
         tier1_hits.append((m_box.end(), m_box.group(1)))
-    for m_cue in re.finditer(
-        rf"(?i:(?:the\s+)?(?:final\s+answer|correct\s+answer|correct\s+option|answer|option))"
-        rf"\s*(?:(?i:is)|:|=)\s*(?:\*\*|\*)?\s*\(?([{allowed}])\)?(?![A-Za-z0-9])",
+    for m_cue_paren in re.finditer(
+        rf"{cue_prefix}\s*(?:(?i:is)|:|=)\s*(?:\*\*|__|\*)?\s*(?:\(([{allowed}])\)|\[([{allowed}])\])\s*(?:\*\*|__|\*)?",
         response_text,
     ):
-        tier1_hits.append((m_cue.end(), m_cue.group(1)))
+        letter = m_cue_paren.group(1) or m_cue_paren.group(2)
+        if letter:
+            tier1_hits.append((m_cue_paren.end(), letter))
+    for m_cue_bare in re.finditer(
+        rf"{cue_prefix}\s*(?:(?i:is)|:|=)\s*(?:\*\*|__|\*)?\s*([{allowed}])(?:\*\*|__|\*)?"
+        r"(?=\s*(?:$|\n|[.!?;](?:\s|$)|[-—:]\s|\())",
+        response_text,
+    ):
+        tier1_hits.append((m_cue_bare.end(), m_cue_bare.group(1)))
     if tier1_hits:
         tier1_hits.sort(key=lambda pair: pair[0])
         return tier1_hits[-1][1]
 
-    # Tier 2: Standalone choice line at the end of the response
+    # Tier 2: Genuine standalone choice line at the end of the response
     nonempty_lines = [ln for ln in response_text.strip().splitlines() if ln.strip()]
     if nonempty_lines:
         m_line = re.fullmatch(
-            rf"\s*(?:\*\*|\*)?\(?([{allowed}])\)?\.?(?:\*\*|\*)?\s*",
+            rf"\s*(?:\*\*|__|\*)?(?:\(([{allowed}])\)|\[([{allowed}])\]|([{allowed}])[.)]?)(?:\*\*|__|\*)?\s*",
             nonempty_lines[-1],
         )
         if m_line:
-            return m_line.group(1)
+            return m_line.group(1) or m_line.group(2) or m_line.group(3)
 
-    # Tier 3: Last parenthesized choice (X), else leading/trailing standalone letter token
+    # Tier 3: Last explicit parenthesized choice (X) ONLY (NEVER bare unparenthesized prose tokens!)
     m_paren = re.findall(rf"\(([{allowed}])\)", response_text)
     if m_paren:
         return m_paren[-1]
-    m_lead = re.match(rf"^\s*([{allowed}])[.):]\s+", response_text)
-    if m_lead:
-        return m_lead.group(1)
-    m_trail = re.search(rf"\b([{allowed}])\.?\s*$", response_text.strip())
-    if m_trail:
-        return m_trail.group(1)
-    m_tok = re.findall(rf"\b([{allowed}])\b", response_text)
-    if m_tok:
-        return m_tok[-1]
     return None
 
 
@@ -11235,7 +12556,7 @@ def render_and_verify_flagship1_stage1_report(
     fw_doc = results_doc.get("four_role_firewall_audit", {})
 
     md_lines = [
-        "# Flagship 1 Stage-1B Empirical Report (`v1.4`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
+        "# Flagship 1 Stage-1B Empirical Report (`v1.5`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
         "",
         (
             f"- **LLM Evaluation Panel Sample Size:** `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` "
@@ -11244,8 +12565,16 @@ def render_and_verify_flagship1_stage1_report(
             "`IFEval-64`, `BBH-64`; 1,000-draw hierarchical 4-pillar `0.25 x 4` paired bootstrap 95% CIs)"
         ),
         f"- **Vision Evaluation Panel Sample Size:** `{STAGE1B_VISION_EVAL_SAMPLE_SPEC}`",
-        f"- **Atlas Coverage:** `{atlas_doc['num_stage1_measured_nodes']}` measured Stage-1 nodes (`<= 2.0B`) + `{atlas_doc['num_stage2_metadata_slots']}` Stage-2 metadata-only frontier schema slots = `{atlas_doc['num_nodes']}` total nodes in `{ATLAS_CANONICAL_FILENAME}`",
-        f"- **4-Role Data Split & Contamination Firewall:** `P_enc` overlaps = `{fw_doc.get('p_enc_overlaps', 0)}`, `D_kl_train/val` overlaps = `{fw_doc.get('d_kl_overlaps', 0)}`, `D_eval_benchmark` items accessed during Wave-1/Wave-2 training or $z^*$ freeze = `{fw_doc.get('d_eval_items_accessed_in_train_or_val', 0)}`",
+        (
+            f"- **Atlas Coverage & Lineage Provenance (`v1.5` `Items 2, 3`):** `{atlas_doc['num_stage1_measured_nodes']}` "
+            f"measured Stage-1 nodes (`<= 2.0B`, `{atlas_doc.get('verified_ancestry_stage1_node_count', atlas_doc['num_stage1_measured_nodes'])}` "
+            f"`VERIFIED_DECLARED_OR_CANONICAL_LINEAGE` + `{atlas_doc.get('undeclared_ancestry_singleton_count', 0)}` "
+            f"`UNDECLARED_UPSTREAM_ANCESTRY_SINGLETON` across `{atlas_doc.get('num_lineage_components_stage1', 0)}` "
+            f"connected lineage components, `0` cross-fold parent->child edges) + "
+            f"`{atlas_doc['num_stage2_metadata_slots']}` Stage-2 metadata-only frontier schema slots = "
+            f"`{atlas_doc['num_nodes']}` total nodes in `{ATLAS_CANONICAL_FILENAME}`"
+        ),
+        f"- **4-Role Data Split, Wave-1 Shard Freeze Binding, & Contamination Firewall (`v1.5` `Item 1`):** `P_enc` overlaps = `{fw_doc.get('p_enc_overlaps', 0)}`, `D_kl_train/val` overlaps = `{fw_doc.get('d_kl_overlaps', 0)}`, `D_eval_benchmark` items accessed during Wave-1/Wave-2 training or $z^*$ freeze = `{fw_doc.get('d_eval_items_accessed_in_train_or_val', 0)}`",
         f"- **INT8 Execution Mode:** `{INT8_EXECUTION_MODE}` (`UnmergedQuantizedAdapterLinear/Conv2d` factored `O(r(d_out + d_in))` streaming evaluation; isolated `block_network=True, secrets=[], volumes={{}}` CPU code judge)",
         "- **Human Publication Gate:** `0` public Hugging Face uploads; standalone `BF16` `model.safetensors` + `config.json` and `INT8` QLoRA-stable artifacts staged strictly on private Modal Volume `muat-flagship1-hyper-decoder`.",
         "",
@@ -11722,7 +13051,33 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         assert z_sel["d_eval_items_accessed"] == 0
         z_star = z_sel["selected_z_star_tensor"]
 
-        # Export standalone BF16 HF safetensors checkpoint & seal pre_eval_freeze_manifest.json
+        # Export standalone BF16 HF safetensors checkpoint & seal Wave-1-bound pre_eval_freeze_manifest.json
+        q2_merging_factors = compute_streamed_merging_baseline_factors(
+            qwen2_origin,
+            [specialists_q2[s] for s in sorted(specialists_q2)],
+            q2_descs,
+            balanced_targets_by_specialist=[
+                q2_targets_by_sp[s] for s in sorted(specialists_q2)
+            ],
+            rank=4,
+            output_dtype=torch.float32,
+        )
+        mini_sh0_pt = out_root / "shard0_atlas.pt"
+        mini_sh1_pt = out_root / "shard1_sub1b_vis.pt"
+        mini_sh2_pt = out_root / "shard2_1b_1_7b.pt"
+        torch.save({"cont_diag": cont_diag}, mini_sh0_pt)
+        torch.save(
+            {"bert_frames": bert_frames, "vis_frames": vis_frames},
+            mini_sh1_pt,
+        )
+        torch.save(
+            {
+                "merging_baseline_factors": q2_merging_factors,
+                "q2_frames_reg_a": q2_frames_reg_a,
+                "q2_targets_by_sp": q2_targets_by_sp,
+            },
+            mini_sh2_pt,
+        )
         q2_decoded_factors = unified_dec.decode_subject(z_star, q2_descs, q2_frames_reg_a)
         ckpt_reg_a_dir = out_root / "checkpoints" / "qwen2_hyper_tangent_bf16"
         exp_receipt_a = export_standalone_merged_hf_pretrained(
@@ -11736,6 +13091,11 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         eval_results_dir = out_root / "eval_results"
         freeze_doc = write_pre_eval_freeze_manifest(
             freeze_manifest_path,
+            wave1_shard_bundle_paths={
+                "shard0_atlas": mini_sh0_pt,
+                "shard1_sub1b_vis": mini_sh1_pt,
+                "shard2_1b_1_7b": mini_sh2_pt,
+            },
             checkpoint_paths_by_id={"qwen2_hyper_tangent_bf16": ckpt_reg_a_dir},
             selected_z_stars_by_backbone={"Mini-Qwen2-Origin": z_sel["selected_z_star"]},
             frozen_vision_head_sha256_by_domain={
@@ -11769,27 +13129,11 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         variant_names=("int8_unmerged_qlora", "int8_fixed_scale_merged"),
     ):
         prec_variants[v_name] = v_mod
-    ta_factors: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
-    ties_factors: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
-    dare_factors: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
-    naive_factors: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor]] = {}
-    for desc in q2_descs:
-        m_n = desc.module_name
-        tvs = [q2_targets_by_sp[s][m_n]["delta_2d"] for s in sorted(specialists_q2)]
-        fps = [
-            (q2_targets_by_sp[s][m_n]["b_bal"], q2_targets_by_sp[s][m_n]["a_bal"])
-            for s in sorted(specialists_q2)
-        ]
-        b_ta, a_ta, s_ta = canonical_balanced_lora_factors(merge_task_arithmetic(tvs), rank=4)
-        b_ti, a_ti, s_ti = canonical_balanced_lora_factors(merge_ties(tvs, density=0.5), rank=4)
-        b_da, a_da, s_da = canonical_balanced_lora_factors(
-            merge_dare_ties(tvs, drop_rate=0.3, density=0.5), rank=4
-        )
-        b_nv, a_nv, s_nv = canonical_balanced_lora_factors(merge_naive_lora_factors(fps), rank=4)
-        ta_factors[m_n] = (b_ta.to(torch.float32), a_ta.to(torch.float32), s_ta.to(torch.float32))
-        ties_factors[m_n] = (b_ti.to(torch.float32), a_ti.to(torch.float32), s_ti.to(torch.float32))
-        dare_factors[m_n] = (b_da.to(torch.float32), a_da.to(torch.float32), s_da.to(torch.float32))
-        naive_factors[m_n] = (b_nv.to(torch.float32), a_nv.to(torch.float32), s_nv.to(torch.float32))
+    loaded_sh2 = torch.load(mini_sh2_pt, map_location="cpu", weights_only=False)
+    ta_factors = loaded_sh2["merging_baseline_factors"]["task_arithmetic"]
+    ties_factors = loaded_sh2["merging_baseline_factors"]["ties_merging"]
+    dare_factors = loaded_sh2["merging_baseline_factors"]["dare_ties"]
+    naive_factors = loaded_sh2["merging_baseline_factors"]["naive_factor_avg"]
 
     # Regime B zero-shot decode on unseen Qwen3 architecture
     q3_decoded_factors = unified_dec.decode_subject(z_star, q3_descs, q3_frames_reg_b)

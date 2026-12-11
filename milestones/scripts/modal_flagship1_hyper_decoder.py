@@ -20,18 +20,19 @@ Supports:
        (leaving historical `flagship1_phase1a_manifest_v1.json` untouched).
   2. `--mode phase1a-preflight` (`cpu=4.0`, `timeout=360`, `$0.40/hr`, `$0.043333` worst-case
      reservation + `$0.070000` isolated CPU code judge smoke check, `0` GPUs, `0` Modal Volumes):
-     - Runs scoped `ruff check`, full `pytest` (`37/37` tests, `0` deselected, `0` skipped,
-       including end-to-end Stage-1B miniature CPU dry-run and `v1.4` `Items 1..7` unit tests),
+     - Runs scoped `ruff check`, full `pytest` (`42/42` Flagship-1 tests + M1-M8 suite, `0` deselected,
+       `0` skipped, including end-to-end Stage-1B miniature CPU dry-run and `v1.5` `Items 1..5` proofs),
        `verify_markdown_repo_hygiene` (`0` `file:///`, `HANDOFF.md < 85` lines), 10-part
        `<1s` CPU falsifiers (`F1..F10`), byte-for-byte SHA-256 preservation checks on all
-       9 frozen historical artifacts (`census.json`, `v1`, `v1_1`, `v1_2`, & `v1_3` manifests
+       11 frozen historical artifacts (`census.json`, `v1`, `v1_1`, `v1_2`, `v1_3`, & `v1_4` manifests
        and receipts), live canonical HF backbone (`24/24` BERT & `72/72` ViT) verification,
-       mandatory repo & pinned 40-char dataset SHA validation, programmatic `151,936`-vocab
-       microbatch (`b=8`) tensor-byte memory (`<= 5.2 GiB` L4 VRAM, `<= 8.2 GiB` host RAM)
-       & per-shard wall-clock (`<= 2,250s`) audit, and a live isolated
+       zero-cross-fold Union-Find Hub parent-edge lineage verification (`0` cross-fold edges across
+       all `80` Hub-declared parent->child edges + `16` alias/distillation edges + `36` trajectories),
+       mandatory repo & pinned 40-char dataset SHA validation, step-by-step coexisting live-tensor
+       analytical shape bounds & pre-dispatch wall-clock projections (`<= 2,250s`), and a live isolated
        `block_network=True, secrets=[], volumes={}` CPU code judge smoke test.
-     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_4.json` and
-       `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_4.json`.
+     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_5.json` and
+       `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_5.json`.
   3. `--mode phase1b-stage1-gpu --confirm-astra-flagship1-stage1b-approved --authoritative-reservation-entry-id <id>`
      (AST-gated default `False`, fail-closed pre-bound single-writer authoritative reservation):
      - Causally & temporally isolated 3-Wave `6 x (L4 + 4 vCPU + 32 GiB @ $1.185984/hr = $7.175203)`
@@ -108,6 +109,12 @@ PINNED_HISTORICAL_MANIFEST_V1_3_SHA256 = (
 )
 PINNED_HISTORICAL_RECEIPT_V1_3_SHA256 = (
     "c90c434434ac2ac522e7209727598073d2cb9974b8cec2a7ea1e8d6345da81a9"
+)
+PINNED_HISTORICAL_MANIFEST_V1_4_SHA256 = (
+    "1f72820ea2b539c46bdcbe79b032925824a636674ba43507536cdc147902b36d"
+)
+PINNED_HISTORICAL_RECEIPT_V1_4_SHA256 = (
+    "96da3c551b4090a42f5d247684a4cfbb23044af22bbddfb2d863bd0a0963c7af"
 )
 
 FORBIDDEN_HF_HUB_UPLOAD_CALLS: frozenset[str] = frozenset(
@@ -2930,13 +2937,155 @@ def build_flagship1_phase1a_manifest_v1_4(
     return doc
 
 
+def build_flagship1_phase1a_manifest_v1_5(
+    census_doc: dict[str, Any],
+    census_sha256: str,
+) -> dict[str, Any]:
+    """Deterministically build `flagship1_phase1a_manifest_v1_5.json` from frozen census."""
+    import copy
+
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        REQUIRED_WAVE1_SHARD_BUNDLE_KEYS,
+        audit_stage1b_memory_and_time_estimates,
+        build_frozen_stage1_lineage_component_map,
+        verify_zero_cross_fold_lineage_edges,
+    )
+
+    doc = copy.deepcopy(build_flagship1_phase1a_manifest_v1_4(census_doc, census_sha256))
+    s1_total = int(doc["co_headline_1_muat_atlas_spec"]["stage1_active_total_nodes"])
+    mem_time_audit = audit_stage1b_memory_and_time_estimates()
+
+    doc["protocol_version"] = "v1.5"
+    doc["schema_version"] = "muat_flagship1_phase1a_manifest_v1_5"
+    doc["pinned_historical_manifest_v1_4_sha256"] = PINNED_HISTORICAL_MANIFEST_V1_4_SHA256
+    doc["pinned_historical_falsifier_receipt_v1_4_sha256"] = (
+        PINNED_HISTORICAL_RECEIPT_V1_4_SHA256
+    )
+    doc["stage1b_memory_and_time_audit"] = mem_time_audit
+
+    lineage_map = build_frozen_stage1_lineage_component_map(doc)
+    zero_cross = verify_zero_cross_fold_lineage_edges(
+        lineage_map["component_id_by_node_id"]
+    )
+    doc["frozen_stage1_lineage_component_map"] = lineage_map
+
+    doc["co_headline_1_muat_atlas_spec"].update(
+        {
+            "atlas_reconciliation_contract": {
+                "always_evaluate_full_256_probe_panel_on_nonzero_stored_delta": True,
+                "early_mini_panel_lora_gate_removed": True,
+                "four_way_lora_disposition_taxonomy": {
+                    "MEASURED_END_TO_END": (
+                        "applied_pair_count > 0 and realized_post_cast_weight_delta_fro_norm > 1e-12 "
+                        "and full_panel_max_abs_response_shift > 1e-12"
+                    ),
+                    "MEASURED_NONZERO_WEIGHT_PANEL_SILENT": (
+                        "applied_pair_count > 0 and realized_post_cast_weight_delta_fro_norm > 1e-12 "
+                        "and full_panel_max_abs_response_shift <= 1e-12 "
+                        "(included_in_stored_weight_edit_count=True, included_in_panel_active_effect_coverage=False)"
+                    ),
+                    "REALIZED_POST_CAST_NOOP_EXCLUDED": (
+                        "applied_pair_count > 0 and realized_post_cast_weight_delta_fro_norm <= 1e-12 "
+                        "(reserved strictly for zero stored post-cast weight delta)"
+                    ),
+                    "REJECTED_ZERO_APPLIED_PAIRS": "applied_pair_count == 0 or intended_fp32_delta <= 0",
+                },
+                "mandatory_nodes_must_sense_100pct": True,
+                "minimum_full_atlas_measured_coverage": 0.95,
+                "peft_lora_post_cast_realized_delta_and_behavioral_shift_required": True,
+                "peft_lora_requires_nonzero_applied_pairs_and_fro_norm": True,
+                "post_cast_underflow_noop_disposition": "REALIZED_POST_CAST_NOOP_EXCLUDED",
+                "scheduled_stage1_node_count": s1_total,
+            },
+            "frozen_connected_component_lineage_contract": {
+                "canonical_alias_and_distillation_edge_count": lineage_map["edge_counts"][
+                    "canonical_alias_and_distillation_edges"
+                ],
+                "cross_fold_edge_count": zero_cross["cross_fold_edge_count"],
+                "declared_hub_full_weight_edge_count": lineage_map["edge_counts"][
+                    "declared_hub_full_weight_edges"
+                ],
+                "declared_hub_lora_edge_count": lineage_map["edge_counts"][
+                    "declared_hub_lora_edges"
+                ],
+                "hub_lineage_audit_modal_app_id": lineage_map[
+                    "hub_lineage_audit_modal_app_id"
+                ],
+                "num_lineage_components": lineage_map["num_lineage_components"],
+                "precision_trajectory_edge_count": lineage_map["edge_counts"][
+                    "precision_trajectory_edges"
+                ],
+                "undeclared_ancestry_singleton_count": lineage_map[
+                    "undeclared_ancestry_singleton_count"
+                ],
+                "undeclared_ancestry_singleton_node_ids": lineage_map[
+                    "undeclared_ancestry_singleton_node_ids"
+                ],
+            },
+            "qr_subpacket_evaluation_modes": {
+                "predictive_holdout": "strictly_fold_local_out_of_lineage_predictive",
+                "predictive_verified_ancestry_only_holdout": (
+                    "strictly_fold_local_verified_ancestry_only_out_of_lineage_predictive"
+                ),
+                "test_fold_pivot_or_centering_leakage_count": 0,
+                "transductive_summary": "transductive_descriptive_only",
+            },
+            "streamed_24_matrix_probex_dsprobe_contract": {
+                "max_concurrent_fp32_cast_matrices": 1,
+                "max_selected_matrices_cast": 24,
+                "select_before_fp32_cast": True,
+            },
+        }
+    )
+    doc["four_role_data_split_and_firewall_spec"].update(
+        {
+            "eval_cache_freeze_binding_contract": {
+                "bound_four_tuple": [
+                    "fit_bank_sha256",
+                    "eval_bank_sha256",
+                    "selected_weights_and_readouts_sha256",
+                    "pre_eval_freeze_sha256",
+                ],
+                "covers_eval_candidates_and_eval_results": True,
+                "live_fit_vs_eval_overlap_reaudit_on_every_reuse": True,
+                "per_arm_materialized_digest_sha256_bound_in_eval_candidates_and_eval_results": True,
+                "required_wave1_shard_bundles": list(REQUIRED_WAVE1_SHARD_BUNDLE_KEYS),
+                "verify_pre_eval_freeze_before_wave1_load_and_cache_lookup": True,
+                "vision_anchor_readouts_frozen_before_wave3": True,
+                "vision_per_item_identities_in_receipts": True,
+                "wave1_shard_bundle_sha256s_folded_into_selected_weights_and_pre_eval_freeze": True,
+            },
+            "multiple_choice_grader_contract": (
+                "extract_single_multiple_choice_answer (gold-independent 3-tier choice parser; "
+                "0 bare \\b([A-J])\\b prose fallback; abstentions like 'I don\\'t know.' and prose "
+                "articles like 'A careful approach is needed.' score False across all gold keys A..J)"
+            ),
+        }
+    )
+    doc["stage1b_gpu_execution_and_cost_plan"]["causal_three_wave_dag"] = {
+        "wave_1_parallel_3x_l4_fit_and_sensing_only": [
+            f"shard_0 (atlas_199_nodes): EvalSplitAccessGuard=True; microbatched (b=8) 152k-vocab sensing of all {s1_total} Stage-1 <=2.0B nodes (streamed <=24-matrix ProbeX/DSProbe before FP32 cast, full-256-panel 4-way LoRA taxonomy, 0-cross-fold Union-Find lineage predictive QR transfer + verified-ancestry-only QR transfer) -> /vol/flagship1/stage1b/shard0_atlas.pt",
+            "shard_1 (vision_bert_sub1b_fit_prep_only): EvalSplitAccessGuard=True; canonical HF trunk mapping across Vision (72/72) + BERT (24/24) + Sub-1B (0.5B), streamed merging baseline factors (0 dense delta_2d bank), microbatched D_kl teachers, & Qwen3-0.6B Jacobian frames (0 D_eval access!) -> /vol/flagship1/stage1b/shard1_sub1b_vis.pt",
+            "shard_2 (1b_to_1_78b_fit_prep_only): EvalSplitAccessGuard=True; 1.5B Quartet compact M2 targets (retain_dense_delta=False, 0 7.32GiB delta_2d bank!) + streamed layer-by-layer Task Arithmetic/TIES/DARE-TIES/Naive factors + microbatched D_kl teachers + Qwen3-1.7B/Llama-3.2-1B Jacobian frames (0 D_eval access!) -> /vol/flagship1/stage1b/shard2_1b_1_7b.pt",
+        ],
+        "wave_2_single_1x_l4_train_zstar_and_pre_eval_freeze": [
+            "shard_3 (train_unified_hyper_tangent_and_seal_pre_eval_freeze): EvalSplitAccessGuard=True; train unified Hyper-TANGENT + matched Ablations 1-3, select z* on D_kl_val, freeze ALL Vision readout heads on D_kl_train, export standalone BF16 model.safetensors, and seal /vol/flagship1/stage1b/pre_eval_freeze_manifest.json binding live SHA-256s of shard0_atlas.pt, shard1_sub1b_vis.pt, shard2_1b_1_7b.pt + all Wave-2 checkpoints (0 held-out scores exist!)",
+        ],
+        "wave_3_parallel_2x_l4_plus_2x_isolated_cpu_judge_post_freeze_eval": [
+            "shard_4 (post_freeze_eval_vision_and_sub1b_anchors_and_arms): Verify pre_eval_freeze_manifest.json (including live shard0/1/2 SHA-256s) FIRST before loading Wave-1 bundles or caches -> score 7 frozen-head Vision anchors + Vision Regime-A arms + Sub-1B anchors & 0.5B/0.6B arms (arm_materialized_digest_sha256 bound receipts, 0 Python exec on GPU!) -> isolated CPU Judge #1",
+            "shard_5 (post_freeze_eval_1b_1_78b_anchors_and_arms): Verify pre_eval_freeze_manifest.json (including live shard0/1/2 SHA-256s) FIRST before loading Wave-1 bundles or caches -> score Tier-2 1B-1.78B anchors + 1.5B/1.7B/Llama-1B arms (arm_materialized_digest_sha256 bound receipts, abstention-proof MC parser, 0 Python exec on GPU!) -> isolated CPU Judge #2 + TheoremQA-64 4-pillar bootstrap + LOFO + muat_hf_atlas.json + FLAGSHIP1_STAGE1_REPORT.md",
+        ],
+    }
+    return doc
+
+
 @app.function(
     cpu=4.0,
     memory=16384,
     timeout=FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC,
 )
 def run_flagship1_phase1a_preflight_remote() -> str:
-    """Execute v1.4 off-Pi Modal CPU preflight: 9-file historical SHA guard, Ruff, pytest, F1..F10."""
+    """Execute v1.5 off-Pi Modal CPU preflight: 11-file historical SHA guard, Ruff, pytest, F1..F10."""
     import sys
 
     work_root = Path("/workspace/muat")
@@ -2960,6 +3109,7 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         PinnedHeadSequenceClassifierWrapper,
         PinnedHeadVisionClassifierWrapper,
         _forward_logits_to_probs,
+        build_frozen_stage1_lineage_component_map,
         build_trained_backbone_skill_tangent_frames,
         compute_masked_behavioral_forward_kl,
         discover_adapted_subject_modules,
@@ -2970,6 +3120,7 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         validate_all_stage1b_referenced_repos_against_manifest,
         validate_pinned_dataset_revisions,
         verify_stage1_manifest_ceiling_and_peft_hygiene,
+        verify_zero_cross_fold_lineage_edges,
     )
 
     t0 = time.perf_counter()
@@ -2984,6 +3135,8 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     manifest_v1_3_path = m6_dir / "flagship1_phase1a_manifest_v1_3.json"
     receipt_v1_3_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_3.json"
     manifest_v1_4_path = m6_dir / "flagship1_phase1a_manifest_v1_4.json"
+    receipt_v1_4_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_4.json"
+    manifest_v1_5_path = m6_dir / "flagship1_phase1a_manifest_v1_5.json"
     prereg_path = m6_dir / "FLAGSHIP1_HYPER_DECODER_PREREG.md"
 
     for req_p in (
@@ -2996,12 +3149,14 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         receipt_v1_2_path,
         manifest_v1_3_path,
         receipt_v1_3_path,
+        manifest_v1_4_path,
+        receipt_v1_4_path,
         prereg_path,
     ):
         if not req_p.exists():
             raise RuntimeError(f"Missing required Phase 1A artifact: {req_p}")
 
-    # 0. Verify untouched byte-for-byte preservation of ALL 9 frozen historical artifacts
+    # 0. Verify untouched byte-for-byte preservation of ALL 11 frozen historical artifacts
     pinned_historical_checks = {
         "census": (census_path, PINNED_HISTORICAL_CENSUS_SHA256),
         "manifest_v1": (manifest_v1_path, PINNED_HISTORICAL_MANIFEST_V1_SHA256),
@@ -3012,6 +3167,8 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "receipt_v1_2": (receipt_v1_2_path, PINNED_HISTORICAL_RECEIPT_V1_2_SHA256),
         "manifest_v1_3": (manifest_v1_3_path, PINNED_HISTORICAL_MANIFEST_V1_3_SHA256),
         "receipt_v1_3": (receipt_v1_3_path, PINNED_HISTORICAL_RECEIPT_V1_3_SHA256),
+        "manifest_v1_4": (manifest_v1_4_path, PINNED_HISTORICAL_MANIFEST_V1_4_SHA256),
+        "receipt_v1_4": (receipt_v1_4_path, PINNED_HISTORICAL_RECEIPT_V1_4_SHA256),
     }
     verified_hist_shas: dict[str, str] = {}
     for label, (p_hist, exp_sha) in pinned_historical_checks.items():
@@ -3270,34 +3427,55 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     ):
         raise RuntimeError("Historical build_flagship1_phase1a_manifest_v1_2 drifted!")
 
-    manifest_v1_4_doc = build_flagship1_phase1a_manifest_v1_4(census_doc, census_sha)
-    manifest_v1_4_txt = json.dumps(manifest_v1_4_doc, indent=2, sort_keys=True) + "\n"
+    manifest_v1_5_doc = build_flagship1_phase1a_manifest_v1_5(census_doc, census_sha)
+    manifest_v1_5_txt = json.dumps(manifest_v1_5_doc, indent=2, sort_keys=True) + "\n"
     if (
-        "gpqa_diamond" in manifest_v1_4_txt.lower()
-        or "gpqa-diamond-64" in manifest_v1_4_txt.lower()
+        "gpqa_diamond" in manifest_v1_5_txt.lower()
+        or "gpqa-diamond-64" in manifest_v1_5_txt.lower()
     ):
         raise RuntimeError(
-            "Forbidden GPQA-Diamond-64 / gpqa_diamond identifier found in manifest_v1_4!"
+            "Forbidden GPQA-Diamond-64 / gpqa_diamond identifier found in manifest_v1_5!"
         )
-    manifest_v1_4_sha = hashlib.sha256(manifest_v1_4_txt.encode("utf-8")).hexdigest()
-    if manifest_v1_4_path.exists():
-        existing_v1_4_sha = hashlib.sha256(manifest_v1_4_path.read_bytes()).hexdigest()
-        if existing_v1_4_sha != manifest_v1_4_sha:
+    manifest_v1_5_sha = hashlib.sha256(manifest_v1_5_txt.encode("utf-8")).hexdigest()
+    if manifest_v1_5_path.exists():
+        existing_v1_5_sha = hashlib.sha256(manifest_v1_5_path.read_bytes()).hexdigest()
+        if existing_v1_5_sha != manifest_v1_5_sha:
             raise RuntimeError(
-                f"Existing manifest_v1_4 drift: {existing_v1_4_sha} != {manifest_v1_4_sha}"
+                f"Existing manifest_v1_5 drift: {existing_v1_5_sha} != {manifest_v1_5_sha}"
             )
 
+    lineage_map = build_frozen_stage1_lineage_component_map(manifest_v1_5_doc)
+    comp_map = lineage_map["component_id_by_node_id"]
+    prec_edges = [
+        (str(pn["base_repo_id"]), str(pn["node_id"]))
+        for pn in manifest_v1_5_doc["stage1_precision_trajectory_nodes"]
+    ]
+    zero_cross_audit = verify_zero_cross_fold_lineage_edges(
+        comp_map,
+        precision_variant_edges=prec_edges,
+    )
+    if (
+        zero_cross_audit["cross_fold_edge_count"] != 0
+        or comp_map["Qwen/Qwen2.5-1.5B-Instruct"] != comp_map["katanemo/Arch-Router-1.5B"]
+        or comp_map["Qwen/Qwen3-0.6B"] != comp_map["jinaai/jina-reranker-v3"]
+        or comp_map["google/bert_uncased_L-2_H-128_A-2"]
+        != comp_map["lindeberg/tiny-bert-sst2-distilled"]
+        or comp_map["google/bert_uncased_L-2_H-128_A-2"]
+        != comp_map["xuancoblab2023/tiny-bert-sst2-distilled"]
+    ):
+        raise RuntimeError(f"Lineage cross-fold breach in preflight: {zero_cross_audit}")
+
     stage1_ceiling_audit = verify_stage1_manifest_ceiling_and_peft_hygiene(
-        manifest_v1_4_doc, STAGE1_UNIQUE_PARAM_CEILING
+        manifest_v1_5_doc, STAGE1_UNIQUE_PARAM_CEILING
     )
     repo_preval_audit = validate_all_stage1b_referenced_repos_against_manifest(
-        manifest_v1_4_doc,
+        manifest_v1_5_doc,
         vision_anchor_repos=TIER2_VISION_ANCHOR_REPOS,
         llm_anchor_repos=TIER2_STRATIFIED_LLM_ANCHOR_REPOS,
         training_and_regime_b_repos=STAGE1B_TRAINING_AND_REGIME_B_REPOS,
     )
     stdlib_repo_preval_audit = (
-        validate_all_stage1b_referenced_repos_against_manifest_stdlib(manifest_v1_4_doc)
+        validate_all_stage1b_referenced_repos_against_manifest_stdlib(manifest_v1_5_doc)
     )
     dataset_rev_audit = validate_pinned_dataset_revisions(
         PINNED_STAGE1B_DATASET_REVISIONS
@@ -3351,15 +3529,18 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "dataset_revision_pin_audit": dataset_rev_audit,
         "elapsed_sec": elapsed_sec,
         "gpu_dispatches_executed": 0,
+        "historical_11_artifacts_untouched_verified": True,
         "historical_9_artifacts_untouched_verified": True,
         "historical_artifacts_sha256": verified_hist_shas,
         "historical_manifest_v1_1_sha256": verified_hist_shas["manifest_v1_1"],
         "historical_manifest_v1_2_sha256": verified_hist_shas["manifest_v1_2"],
         "historical_manifest_v1_3_sha256": verified_hist_shas["manifest_v1_3"],
+        "historical_manifest_v1_4_sha256": verified_hist_shas["manifest_v1_4"],
         "historical_manifest_v1_sha256": verified_hist_shas["manifest_v1"],
         "historical_receipt_v1_1_sha256": verified_hist_shas["receipt_v1_1"],
         "historical_receipt_v1_2_sha256": verified_hist_shas["receipt_v1_2"],
         "historical_receipt_v1_3_sha256": verified_hist_shas["receipt_v1_3"],
+        "historical_receipt_v1_4_sha256": verified_hist_shas["receipt_v1_4"],
         "historical_receipt_v1_sha256": verified_hist_shas["receipt_v1"],
         "manifest_stage1_model_count": stage1_ceiling_audit["stage1_active_models_count"],
         "manifest_stage1_peft_lora_count": stage1_ceiling_audit[
@@ -3377,10 +3558,10 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "manifest_stage2_peft_lora_count": stage1_ceiling_audit[
             "stage2_verified_peft_lora_count"
         ],
-        "manifest_v1_4_doc": manifest_v1_4_doc,
-        "manifest_v1_4_sha256": manifest_v1_4_sha,
+        "manifest_v1_5_doc": manifest_v1_5_doc,
+        "manifest_v1_5_sha256": manifest_v1_5_sha,
         "markdown_repo_hygiene": md_hygiene,
-        "memory_and_time_audit": manifest_v1_4_doc["stage1b_memory_and_time_audit"],
+        "memory_and_time_audit": manifest_v1_5_doc["stage1b_memory_and_time_audit"],
         "prereg_markdown_sha256": hashlib.sha256(prereg_path.read_bytes()).hexdigest(),
         "pytest_stdout": py_proc.stdout.strip(),
         "referenced_repo_prevalidation_audit": {
@@ -3391,6 +3572,20 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "stage1_ceiling_and_peft_audit": stage1_ceiling_audit,
         "subsecond_falsifiers": falsifiers,
         "v14_item1_canonical_backbone_live_audit": v14_item1_live_audit,
+        "v15_item2_frozen_hub_lineage_live_audit": {
+            "edge_counts": lineage_map["edge_counts"],
+            "hub_lineage_audit_modal_app_id": lineage_map[
+                "hub_lineage_audit_modal_app_id"
+            ],
+            "num_lineage_components": lineage_map["num_lineage_components"],
+            "undeclared_ancestry_singleton_count": lineage_map[
+                "undeclared_ancestry_singleton_count"
+            ],
+            "undeclared_ancestry_singleton_node_ids": lineage_map[
+                "undeclared_ancestry_singleton_node_ids"
+            ],
+            "zero_cross_fold_verification": zero_cross_audit,
+        },
     }
     return json.dumps(payload, default=str, sort_keys=True)
 
@@ -4434,6 +4629,86 @@ def _prepare_stage1b_eval_only_splits(
     return payload
 
 
+def _make_cached_hf_safetensors_matrix_loader(
+    repo_id: str,
+    sha: str,
+    hf_token: str | None,
+) -> Any:
+    """Return a single-matrix `(module_name, (d_out, d_in)) -> Tensor` loader via `safetensors.safe_open`."""
+    from huggingface_hub import hf_hub_download
+    from safetensors import safe_open
+
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        reshape_weight_to_2d_isometric,
+        resolve_matching_state_dict_weight_key,
+    )
+
+    if not sha or not re.fullmatch(r"[0-9a-f]{40}", str(sha)):
+        raise RuntimeError(f"Refusing unpinned safetensors loader for {repo_id!r}: {sha!r}")
+
+    shard_by_key: dict[str, str] = {}
+    dummy_shape_by_key: dict[str, Any] = {}
+    import torch
+
+    try:
+        st_single = hf_hub_download(
+            repo_id=repo_id,
+            filename="model.safetensors",
+            revision=str(sha),
+            token=hf_token,
+        )
+        with safe_open(st_single, framework="pt", device="cpu") as f_st:
+            single_keys = list(f_st.keys())
+            for k in single_keys:
+                if k.endswith(".weight"):
+                    sl = f_st.get_slice(k)
+                    sh = tuple(int(s) for s in sl.get_shape())
+                    if len(sh) in (2, 4):
+                        shard_by_key[k] = st_single
+                        dummy_shape_by_key[k] = torch.empty(sh, device="meta")
+    except (OSError, ValueError, RuntimeError):
+        idx_f = hf_hub_download(
+            repo_id=repo_id,
+            filename="model.safetensors.index.json",
+            revision=str(sha),
+            token=hf_token,
+        )
+        idx_doc = json.loads(Path(idx_f).read_text(encoding="utf-8"))
+        weight_map = dict(idx_doc.get("weight_map") or {})
+        shard_paths: dict[str, str] = {}
+        for k, sh_fn in sorted(weight_map.items()):
+            if not str(k).endswith(".weight"):
+                continue
+            if sh_fn not in shard_paths:
+                shard_paths[sh_fn] = hf_hub_download(
+                    repo_id=repo_id,
+                    filename=str(sh_fn),
+                    revision=str(sha),
+                    token=hf_token,
+                )
+        for sh_fn, local_sh in shard_paths.items():
+            with safe_open(local_sh, framework="pt", device="cpu") as f_st:
+                sh_keys = list(f_st.keys())
+                for k in sh_keys:
+                    if k.endswith(".weight") and weight_map.get(k) == sh_fn:
+                        sl = f_st.get_slice(k)
+                        sh = tuple(int(s) for s in sl.get_shape())
+                        if len(sh) in (2, 4):
+                            shard_by_key[k] = local_sh
+                            dummy_shape_by_key[k] = torch.empty(sh, device="meta")
+
+    def _load_one_matrix(module_name: str, expected_2d: tuple[int, int]) -> Any:
+        matched_k = resolve_matching_state_dict_weight_key(
+            dummy_shape_by_key, module_name, expected_shape=expected_2d
+        )
+        with safe_open(shard_by_key[matched_k], framework="pt", device="cpu") as f_st:
+            raw_t = f_st.get_tensor(matched_k)
+        w2, _, _ = reshape_weight_to_2d_isometric(raw_t.detach().cpu())
+        return w2
+
+    return _load_one_matrix
+
+
 def _extract_python_block(gen_text: str) -> str:
     m = re.search(r"```(?:python)?\s*(.*?)```", gen_text, flags=re.DOTALL | re.IGNORECASE)
     if m:
@@ -4452,6 +4727,7 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
     fit_bank_sha256: str = "",
     eval_bank_sha256: str = "",
     selected_weights_and_readouts_sha256: str = "",
+    arm_materialized_digest_sha256: str = "",
     candidates_cache_dir: Path | None = None,
     batch_size: int = 8,
     device: str = "cuda",
@@ -4460,13 +4736,15 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
 
     Idempotently caches raw candidate coding completions + 448 non-exec item scores under
     `/vol/flagship1/stage1b/eval_candidates/{arm_slug}_{arm_sha12}.json` bound to the full
-    4-tuple `(fit_bank_sha256, eval_bank_sha256, selected_weights_and_readouts_sha256, pre_eval_freeze_sha256)`.
+    4-tuple `(fit_bank_sha256, eval_bank_sha256, selected_weights_and_readouts_sha256, pre_eval_freeze_sha256)`
+    PLUS `arm_materialized_digest_sha256`.
     """
     import torch
 
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
         AAEfficiencyMetrology,
         assert_eval_split_access_allowed,
+        compute_arm_materialized_digest_sha256,
         evaluate_ifeval_constraints,
         grade_bbh_response,
         grade_multiple_choice_response,
@@ -4476,6 +4754,10 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
     )
 
     assert_eval_split_access_allowed(f"eval_llm_640:{arm_id}")
+    eff_arm_mat_sha = (
+        str(arm_materialized_digest_sha256).strip()
+        or compute_arm_materialized_digest_sha256(model)
+    )
 
     if candidates_cache_dir is not None:
         cached_doc = try_load_verified_eval_candidates_receipt(
@@ -4486,6 +4768,7 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
             expected_fit_bank_sha256=fit_bank_sha256,
             expected_eval_bank_sha256=eval_bank_sha256,
             expected_selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
+            expected_arm_materialized_digest_sha256=eff_arm_mat_sha,
             reject_stale_freeze=True,
         )
         if cached_doc is not None:
@@ -4628,6 +4911,7 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
     )
     out_bundle = {
         "arm_id": arm_id,
+        "arm_materialized_digest_sha256": eff_arm_mat_sha,
         "coding_judge_jobs": coding_judge_jobs,
         "efficiency_metrology": eff.to_dict(),
         "eval_bank_sha256": eval_bank_sha256,
@@ -4650,6 +4934,7 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
             fit_bank_sha256=fit_bank_sha256,
             eval_bank_sha256=eval_bank_sha256,
             selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
+            arm_materialized_digest_sha256=eff_arm_mat_sha,
         )
         return saved_doc
     return out_bundle
@@ -4979,7 +5264,7 @@ def run_flagship1_isolated_cpu_code_judge_remote(
             "regime_a_llm_table_rows": regime_a_rows,
             "regime_b_llm_table_rows": regime_b_rows,
             "same_size_post_training_geometries": same_size_geoms,
-            "schema_version": "muat_flagship1_stage1_results_v1_4",
+            "schema_version": "muat_flagship1_stage1_results_v1_5",
             "vision_eval_sample_spec": STAGE1B_VISION_EVAL_SAMPLE_SPEC,
             "vision_eval_table_rows": asm_spec["vision_eval_rows"],
         }
@@ -5048,6 +5333,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
         quantize_full_module_with_audit,
     )
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        ANCESTRY_PROVENANCE_VERIFIED,
         BEHAVIORAL_Z_DIM,
         BalancedSVDMSEHyperDecoder,
         EvalSplitAccessGuard,
@@ -5060,9 +5346,12 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
         apply_and_audit_peft_lora_on_subject,
         build_disjoint_keyed_text_probe_suite,
         build_disjoint_keyed_vision_probe_suite,
+        build_frozen_stage1_lineage_component_map,
         build_subject_zero_shot_behavioral_jacobian_frames,
         build_trained_backbone_skill_tangent_frames,
         build_vision_arm_item_records,
+        compute_arm_materialized_digest_sha256,
+        compute_streamed_merging_baseline_factors,
         count_subject_unique_storage_params,
         discover_adapted_subject_modules,
         encode_hf_subject_keyed_behavioral_packet,
@@ -5074,6 +5363,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
         extract_microbatched_teacher_probs,
         extract_probex_spectral_features,
         fit_firewalled_vision_readout_head,
+        infer_atlas_ancestry_provenance,
         infer_atlas_lineage_group_id,
         iter_subject_precision_variants_streaming,
         load_subject_int8_quantized,
@@ -5114,7 +5404,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
     census_bytes = (m6_dir / "flagship1_phase1a_census.json").read_bytes()
     census_sha = hashlib.sha256(census_bytes).hexdigest()
     census_doc = json.loads(census_bytes.decode("utf-8"))
-    manifest_doc = build_flagship1_phase1a_manifest_v1_4(census_doc, census_sha)
+    manifest_doc = build_flagship1_phase1a_manifest_v1_5(census_doc, census_sha)
 
     # Item 1.1: Pre-validate every referenced repo ID before executing any shard work
     validate_all_stage1b_referenced_repos_against_manifest(
@@ -5156,8 +5446,9 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
             if shard_id == 0:
                 text_probes = build_disjoint_keyed_text_probe_suite()
                 vis_probes = build_disjoint_keyed_vision_probe_suite(image_size=64)
-                mini_text_probes_8 = text_probes[:8]
-                mini_vis_probes_8 = vis_probes[:8]
+                frozen_lineage = build_frozen_stage1_lineage_component_map(manifest_doc)
+                comp_by_node = frozen_lineage["component_id_by_node_id"]
+                prov_by_node = frozen_lineage["ancestry_provenance_by_node_id"]
 
                 s1_models = list(manifest_doc["stage1_active_models"])
                 s1_prec = list(manifest_doc["stage1_precision_trajectory_nodes"])
@@ -5179,6 +5470,12 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     sha = str(m_entry["sha"])
                     mod_s = str(m_entry["modality"])
                     fam_s = str(m_entry["family_group"])
+                    m_comp_id = str(
+                        comp_by_node.get(rid, infer_atlas_lineage_group_id(rid))
+                    )
+                    m_prov = str(
+                        prov_by_node.get(rid, infer_atlas_ancestry_provenance(rid))
+                    )
                     try:
                         subj, tok = _load_hf_stage1_subject_and_tokenizer(
                             rid,
@@ -5205,10 +5502,12 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                         z_by_repo[rid] = pkt["z_universal"].cpu()
                         atlas_records.append(
                             {
+                                "ancestry_provenance": m_prov,
                                 "dsprobe_features": ds_16.tolist(),
                                 "family": fam_s,
                                 "is_full_weight_subject": True,
-                                "lineage_group_id": infer_atlas_lineage_group_id(rid),
+                                "lineage_component_id": m_comp_id,
+                                "lineage_group_id": m_comp_id,
                                 "modality": mod_s,
                                 "node_id": rid,
                                 "precision": "BF16",
@@ -5224,12 +5523,15 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                             }
                         )
 
-                        # Stage-1 PEFT LoRAs attached to this base (Item 4 post-cast delta & shift audit)
-                        base_mini_vec = pkt["probe_response_256"][:8].detach().clone()
+                        # v1.5 Item 3: Full 256-probe panel evaluation for ALL nonzero stored-weight LoRAs
+                        # (ZERO early mini-panel gate; strict 4-way mutually exclusive disposition taxonomy!)
+                        base_full_256_vec = pkt["probe_response_256"].detach().clone()
                         for l_node in loras_by_base.get(rid, []):
                             aid = str(l_node["adapter_repo_id"])
                             asha = str(l_node["sha"])
                             l_nid = f"lora:{aid}"
+                            l_comp_id = str(comp_by_node.get(l_nid, m_comp_id))
+                            l_prov = str(prov_by_node.get(l_nid, m_prov))
                             try:
                                 ac_f = hf_hub_download(
                                     repo_id=aid,
@@ -5254,74 +5556,67 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                                 if not ok_l:
                                     raise RuntimeError(reason_l)
 
-                                def _lora_mini_behav_fn(
+                                def _lora_full_256_behav_fn(
                                     _m: Any,
                                     _mod_s: str = mod_s,
                                     _tok: Any = tok,
-                                ) -> torch.Tensor:
+                                    _base_r: torch.Tensor = base_full_256_vec,
+                                ) -> dict[str, Any]:
                                     return encode_hf_subject_keyed_behavioral_packet(
                                         _m,
                                         modality=_mod_s,
                                         tokenizer=_tok,
-                                        text_probes=mini_text_probes_8,
-                                        vision_probes=mini_vis_probes_8,
+                                        text_probes=text_probes,
+                                        vision_probes=vis_probes,
+                                        base_response_256=_base_r,
                                         batch_size=8,
                                         micro_batch_size=8,
                                         device="cuda",
-                                    )["probe_response_256"]
+                                    )
 
                                 lora_audit, restore_lora = (
                                     apply_and_audit_peft_lora_on_subject(
                                         subj,
                                         l_tensors,
                                         ac_doc,
-                                        behavioral_eval_fn=_lora_mini_behav_fn,
-                                        base_behavioral_vec=base_mini_vec,
+                                        behavioral_eval_fn=_lora_full_256_behav_fn,
+                                        base_behavioral_vec=base_full_256_vec,
+                                        raise_on_rejected_zero_pairs=False,
                                     )
                                 )
+                                l_pkt_cached = lora_audit.pop("full_panel_packet", None)
                                 try:
-                                    if (
-                                        lora_audit["disposition"]
-                                        == "REALIZED_POST_CAST_NOOP_EXCLUDED"
-                                        or not lora_audit["included_in_effect_coverage"]
-                                    ):
+                                    l_disp = str(lora_audit["disposition"])
+                                    if l_disp != "MEASURED_END_TO_END":
                                         explicit_dispositions.append(
                                             {
-                                                "disposition": "REALIZED_POST_CAST_NOOP_EXCLUDED",
+                                                "disposition": l_disp,
                                                 "error_reason": (
-                                                    f"Post-cast noop: intended_fp32="
-                                                    f"{lora_audit['intended_fp32_weight_delta_fro_norm']}, "
-                                                    f"realized_post_cast="
-                                                    f"{lora_audit['realized_post_cast_weight_delta_fro_norm']}, "
-                                                    f"behavioral_shift="
-                                                    f"{lora_audit['realized_behavioral_max_prob_shift']}"
+                                                    f"{l_disp}: pairs={lora_audit['applied_pair_count']}, "
+                                                    f"intended_fp32={lora_audit['intended_fp32_weight_delta_fro_norm']}, "
+                                                    f"realized_post_cast={lora_audit['realized_post_cast_weight_delta_fro_norm']}, "
+                                                    f"full_panel_shift={lora_audit['full_panel_max_abs_response_shift']}"
                                                 ),
                                                 "lora_binding_audit": lora_audit,
                                                 "node_id": l_nid,
                                             }
                                         )
                                     else:
-                                        l_pkt = encode_hf_subject_keyed_behavioral_packet(
-                                            subj,
-                                            modality=mod_s,
-                                            tokenizer=tok,
-                                            text_probes=text_probes,
-                                            vision_probes=vis_probes,
-                                            base_response_256=pkt["probe_response_256"],
-                                            batch_size=8,
-                                            micro_batch_size=8,
-                                            device="cuda",
+                                        l_pkt = (
+                                            dict(l_pkt_cached)
+                                            if isinstance(l_pkt_cached, dict)
+                                            else _lora_full_256_behav_fn(subj)
                                         )
                                         l_px = extract_probex_spectral_features(subj)
                                         l_ds = extract_dsprobe_neuron_moment_features(subj)
                                         atlas_records.append(
                                             {
+                                                "ancestry_provenance": l_prov,
                                                 "dsprobe_features": l_ds.tolist(),
                                                 "family": fam_s,
                                                 "is_full_weight_subject": False,
-                                                "lineage_group_id": infer_atlas_lineage_group_id(
-                                                    rid
-                                                ),
+                                                "lineage_component_id": l_comp_id,
+                                                "lineage_group_id": l_comp_id,
                                                 "lora_binding_audit": lora_audit,
                                                 "modality": mod_s,
                                                 "node_id": l_nid,
@@ -5370,6 +5665,8 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                         for p_node in prec_by_base.get(rid, []):
                             p_nid = str(p_node["node_id"])
                             sch = str(p_node["precision_scheme"])
+                            p_comp_id = str(comp_by_node.get(p_nid, m_comp_id))
+                            p_prov = str(prov_by_node.get(p_nid, m_prov))
                             try:
                                 q_mod, _ = quantize_full_module_with_audit(
                                     subj_cpu,
@@ -5404,12 +5701,12 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                                 del q_cpu
                                 atlas_records.append(
                                     {
+                                        "ancestry_provenance": p_prov,
                                         "dsprobe_features": q_ds.tolist(),
                                         "family": fam_s,
                                         "is_full_weight_subject": True,
-                                        "lineage_group_id": infer_atlas_lineage_group_id(
-                                            rid
-                                        ),
+                                        "lineage_component_id": p_comp_id,
+                                        "lineage_group_id": p_comp_id,
                                         "modality": mod_s,
                                         "node_id": p_nid,
                                         "precision": sch,
@@ -5488,7 +5785,11 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     resp_mat,
                     z_matrix=z_mat,
                     modalities=[str(r["modality"]) for r in atlas_records],
-                    lineage_group_ids=[infer_atlas_lineage_group_id(r) for r in atlas_records],
+                    lineage_group_ids=[str(r["lineage_group_id"]) for r in atlas_records],
+                    ancestry_provenance_flags=[
+                        str(r.get("ancestry_provenance", ANCESTRY_PROVENANCE_VERIFIED))
+                        for r in atlas_records
+                    ],
                     subset_budgets=(16, 32, 64, 128),
                 )
 
@@ -5684,6 +5985,20 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     [vit_targets_by_sp[k] for k in sorted(vit_targets_by_sp)],
                     basis_k=48,
                     r_each=16,
+                )
+                vit_merging_factors = compute_streamed_merging_baseline_factors(
+                    vit_b0,
+                    [
+                        _make_cached_hf_safetensors_matrix_loader(
+                            str(vis_cfg["specialists"][sk]),
+                            str(s1_by_repo[str(vis_cfg["specialists"][sk])]["sha"]),
+                            hf_token,
+                        )
+                        for sk in sorted(vis_cfg["specialists"])
+                    ],
+                    vit_descs,
+                    rank=16,
+                    include_dare_and_naive=False,
                 )
                 del vit_b0
                 gc.collect()
@@ -5940,6 +6255,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                             "cal_pixel_values_224": vis_kl_imgs_cpu,
                             "descriptors": vit_descs,
                             "frames": vit_frames,
+                            "merging_baseline_factors": vit_merging_factors,
                             "origin_repo": vis_origin_id,
                             "specialist_repos": dict(vis_cfg["specialists"]),
                             "targets_by_specialist": vit_targets_by_sp,
@@ -6052,16 +6368,21 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                             micro_batch_size=8,
                         )
                     )
-                    sp_cpu = sp_mod.cpu()
-                    del sp_mod
-                    torch.cuda.empty_cache()
+                    # v1.5 Item 5: Extract compact rank-16 balanced SVD targets 1 matrix at a time
+                    # directly from sp_mod with retain_dense_delta=False (0 3.31GiB sp_cpu copy and
+                    # 0 7.32GiB dense delta_2d bank in host RAM!).
                     q15_targets_by_sp[sp_key] = (
                         extract_full_weight_specialist_balanced_targets(
-                            sp_cpu, q15_base_cpu, q15_descs, rank=16
+                            sp_mod,
+                            q15_base_cpu,
+                            q15_descs,
+                            rank=16,
+                            retain_dense_delta=False,
                         )
                     )
-                    del sp_cpu
+                    del sp_mod
                     gc.collect()
+                    torch.cuda.empty_cache()
 
                 q15_frames_rega = build_trained_backbone_skill_tangent_frames(
                     q15_base_cpu,
@@ -6072,6 +6393,31 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                 )
                 del q15_base_cpu
                 gc.collect()
+
+                q15_sp_keys_sorted = sorted(dict(q15_cfg["specialists"]).keys())
+                q15_merging_factors = compute_streamed_merging_baseline_factors(
+                    _make_cached_hf_safetensors_matrix_loader(
+                        q15_origin_id,
+                        str(s1_by_repo[q15_origin_id]["sha"]),
+                        hf_token,
+                    ),
+                    [
+                        _make_cached_hf_safetensors_matrix_loader(
+                            str(q15_cfg["specialists"][sk]),
+                            str(s1_by_repo[str(q15_cfg["specialists"][sk])]["sha"]),
+                            hf_token,
+                        )
+                        for sk in q15_sp_keys_sorted
+                    ],
+                    q15_descs,
+                    balanced_targets_by_specialist=[
+                        q15_targets_by_sp[sk] for sk in q15_sp_keys_sorted
+                    ],
+                    rank=16,
+                    ties_density=0.5,
+                    dare_drop_rate=0.3,
+                    output_dtype=torch.bfloat16,
+                )
 
                 # Regime B Behavioral-Jacobian frames on Qwen3-1.7B & Llama-3.2-1B-Instruct (masked pad=-100)
                 regime_b_1b_17b_frames: dict[str, Any] = {}
@@ -6132,6 +6478,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                             "cal_input_ids": cal_enc_15["input_ids"].cpu(),
                             "descriptors": q15_descs,
                             "frames_regime_a": q15_frames_rega,
+                            "merging_baseline_factors": q15_merging_factors,
                             "origin_repo": q15_origin_id,
                             "targets_by_specialist": q15_targets_by_sp,
                             "train_teachers": q15_train_teachers,
@@ -6521,13 +6868,15 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     )
                 )
                 ckpt_paths_for_freeze["qwen2p5_0p5b_regime_a_bf16"] = q05_exp_dir
+                q05_qlora_pt = ckpt_dir / "qwen2p5_0p5b_int8_qlora_factors.pt"
                 torch.save(
                     {
                         k: (v[0].to(torch.float16), v[1].to(torch.float16))
                         for k, v in facs_05.items()
                     },
-                    ckpt_dir / "qwen2p5_0p5b_int8_qlora_factors.pt",
+                    q05_qlora_pt,
                 )
+                ckpt_paths_for_freeze["qwen2p5_0p5b_int8_qlora_factors"] = q05_qlora_pt
                 del q05_orig, facs_05
                 gc.collect()
 
@@ -6546,13 +6895,15 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     )
                 )
                 ckpt_paths_for_freeze["qwen2p5_1p5b_regime_a_bf16"] = q15_exp_dir
+                q15_qlora_pt = ckpt_dir / "qwen2p5_1p5b_int8_qlora_factors.pt"
                 torch.save(
                     {
                         k: (v[0].to(torch.float16), v[1].to(torch.float16))
                         for k, v in facs_15.items()
                     },
-                    ckpt_dir / "qwen2p5_1p5b_int8_qlora_factors.pt",
+                    q15_qlora_pt,
                 )
+                ckpt_paths_for_freeze["qwen2p5_1p5b_int8_qlora_factors"] = q15_qlora_pt
                 del q15_orig, facs_15
                 gc.collect()
 
@@ -6612,9 +6963,14 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     del rb_orig, rb_facs
                     gc.collect()
 
-                # Item 2: Seal pre_eval_freeze_manifest.json with fit_bank_sha256 & ALL Vision readouts!
+                # v1.5 Item 1: Seal pre_eval_freeze_manifest.json binding shard0/1/2 + all checkpoints!
                 freeze_doc = write_pre_eval_freeze_manifest(
                     stage_dir / "pre_eval_freeze_manifest.json",
+                    wave1_shard_bundle_paths={
+                        "shard0_atlas": stage_dir / "shard0_atlas.pt",
+                        "shard1_sub1b_vis": stage_dir / "shard1_sub1b_vis.pt",
+                        "shard2_1b_1_7b": stage_dir / "shard2_1b_1_7b.pt",
+                    },
                     checkpoint_paths_by_id=ckpt_paths_for_freeze,
                     selected_z_stars_by_backbone={
                         str(q05_b["origin_repo"]): z_sel_05["selected_z_star"],
@@ -6772,6 +7128,14 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
             vision_anchor_results: dict[str, dict[str, float]] = {}
             for v_repo in TIER2_VISION_ANCHOR_REPOS:
                 v_arm_id = f"vision_anchor:{v_repo}"
+                vm_meta = s1_by_repo[v_repo]
+                v_anc_mat_sha = compute_arm_materialized_digest_sha256(
+                    {
+                        "anchor_repo": v_repo,
+                        "anchor_sha": str(vm_meta["sha"]),
+                        "frozen_heads": frozen_vis_anchor_heads_by_repo[v_repo],
+                    }
+                )
                 cached_v = try_load_verified_eval_arm_receipt(
                     eval_res_dir,
                     arm_id=v_arm_id,
@@ -6780,13 +7144,13 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     expected_fit_bank_sha256=fit_sha,
                     expected_eval_bank_sha256=eval_sha,
                     expected_selected_weights_and_readouts_sha256=sel_sha,
+                    expected_arm_materialized_digest_sha256=v_anc_mat_sha,
                     reject_stale_freeze=True,
                 )
                 if cached_v is not None:
                     vision_anchor_results[v_repo] = dict(cached_v["summary_metrics"])
                     continue
 
-                vm_meta = s1_by_repo[v_repo]
                 v_mod, _ = _load_hf_stage1_subject_and_tokenizer(
                     v_repo,
                     str(vm_meta["sha"]),
@@ -6833,6 +7197,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     fit_bank_sha256=fit_sha,
                     eval_bank_sha256=eval_sha,
                     selected_weights_and_readouts_sha256=sel_sha,
+                    arm_materialized_digest_sha256=v_anc_mat_sha,
                     per_item_results=per_img_pairs,
                     vision_item_records=vis_arm_item_records,
                     summary_metrics=dom_eval_scores,
@@ -6880,6 +7245,9 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
 
             def _eval_vis_variant(v_mod_cpu: Any, label_s: str) -> dict[str, Any]:
                 v_var_arm_id = f"vision_rega:{vis_origin_id}:{label_s}"
+                v_var_mat_sha = compute_arm_materialized_digest_sha256(
+                    {"frozen_heads": frozen_vis_heads, "model": v_mod_cpu}
+                )
                 cached_var = try_load_verified_eval_arm_receipt(
                     eval_res_dir,
                     arm_id=v_var_arm_id,
@@ -6888,6 +7256,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     expected_fit_bank_sha256=fit_sha,
                     expected_eval_bank_sha256=eval_sha,
                     expected_selected_weights_and_readouts_sha256=sel_sha,
+                    expected_arm_materialized_digest_sha256=v_var_mat_sha,
                     reject_stale_freeze=True,
                 )
                 if cached_var is not None:
@@ -6965,6 +7334,7 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                     fit_bank_sha256=fit_sha,
                     eval_bank_sha256=eval_sha,
                     selected_weights_and_readouts_sha256=sel_sha,
+                    arm_materialized_digest_sha256=v_var_mat_sha,
                     per_item_results=[
                         (str(r["item_id"]), float(r["clean_correct"]))
                         for r in var_item_records
@@ -6981,25 +7351,29 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                 )
                 for d in v_descs
             }
-            v_ta_f = {
-                d.module_name: canonical_balanced_lora_factors(
-                    merge_task_arithmetic(
-                        [v_tgts_map[sk][d.module_name]["delta_2d"] for sk in v_sp_keys]
-                    ),
-                    rank=16,
-                )
-                for d in v_descs
-            }
-            v_ties_f = {
-                d.module_name: canonical_balanced_lora_factors(
-                    merge_ties(
-                        [v_tgts_map[sk][d.module_name]["delta_2d"] for sk in v_sp_keys],
-                        density=0.5,
-                    ),
-                    rank=16,
-                )
-                for d in v_descs
-            }
+            if "merging_baseline_factors" in vb:
+                v_ta_f = vb["merging_baseline_factors"]["task_arithmetic"]
+                v_ties_f = vb["merging_baseline_factors"]["ties_merging"]
+            else:
+                v_ta_f = {
+                    d.module_name: canonical_balanced_lora_factors(
+                        merge_task_arithmetic(
+                            [v_tgts_map[sk][d.module_name]["delta_2d"] for sk in v_sp_keys]
+                        ),
+                        rank=16,
+                    )
+                    for d in v_descs
+                }
+                v_ties_f = {
+                    d.module_name: canonical_balanced_lora_factors(
+                        merge_ties(
+                            [v_tgts_map[sk][d.module_name]["delta_2d"] for sk in v_sp_keys],
+                            density=0.5,
+                        ),
+                        rank=16,
+                    )
+                    for d in v_descs
+                }
             vision_rows: list[dict[str, Any]] = [
                 _eval_vis_variant(vit0, "Origin z=0 (Unedited)"),
             ]
@@ -7438,30 +7812,37 @@ def run_flagship1_phase1b_stage1_gpu_worker_remote(
                 )
                 for d in q15_descs
             }
-            ta_15_f: dict[str, Any] = {}
-            ties_15_f: dict[str, Any] = {}
-            dare_15_f: dict[str, Any] = {}
-            naive_15_f: dict[str, Any] = {}
-            sp_keys = sorted(q15_tgts.keys())
-            for d in q15_descs:
-                mn = d.module_name
-                tvs = [q15_tgts[sk][mn]["delta_2d"] for sk in sp_keys]
-                fps = [
-                    (q15_tgts[sk][mn]["b_bal"], q15_tgts[sk][mn]["a_bal"])
-                    for sk in sp_keys
-                ]
-                ta_15_f[mn] = canonical_balanced_lora_factors(
-                    merge_task_arithmetic(tvs), rank=16
-                )
-                ties_15_f[mn] = canonical_balanced_lora_factors(
-                    merge_ties(tvs, density=0.5), rank=16
-                )
-                dare_15_f[mn] = canonical_balanced_lora_factors(
-                    merge_dare_ties(tvs, drop_rate=0.3, density=0.5), rank=16
-                )
-                naive_15_f[mn] = canonical_balanced_lora_factors(
-                    merge_naive_lora_factors(fps), rank=16
-                )
+            if "merging_baseline_factors" in q15_b:
+                mbf_15 = q15_b["merging_baseline_factors"]
+                ta_15_f = mbf_15["task_arithmetic"]
+                ties_15_f = mbf_15["ties_merging"]
+                dare_15_f = mbf_15["dare_ties"]
+                naive_15_f = mbf_15["naive_factor_avg"]
+            else:
+                ta_15_f = {}
+                ties_15_f = {}
+                dare_15_f = {}
+                naive_15_f = {}
+                sp_keys = sorted(q15_tgts.keys())
+                for d in q15_descs:
+                    mn = d.module_name
+                    tvs = [q15_tgts[sk][mn]["delta_2d"] for sk in sp_keys]
+                    fps = [
+                        (q15_tgts[sk][mn]["b_bal"], q15_tgts[sk][mn]["a_bal"])
+                        for sk in sp_keys
+                    ]
+                    ta_15_f[mn] = canonical_balanced_lora_factors(
+                        merge_task_arithmetic(tvs), rank=16
+                    )
+                    ties_15_f[mn] = canonical_balanced_lora_factors(
+                        merge_ties(tvs, density=0.5), rank=16
+                    )
+                    dare_15_f[mn] = canonical_balanced_lora_factors(
+                        merge_dare_ties(tvs, drop_rate=0.3, density=0.5), rank=16
+                    )
+                    naive_15_f[mn] = canonical_balanced_lora_factors(
+                        merge_naive_lora_factors(fps), rank=16
+                    )
 
             variant_specs_15 = [
                 (
@@ -7746,16 +8127,16 @@ def main(
         if "shared_project_billing_registry.json" in str(reg_path):
             raise RuntimeError(
                 "Single-writer ledger isolation guard: set "
-                "MUAT_AUTHORITATIVE_BILLING_REGISTRY=/tmp/flagship1_v1_4_billing.json!"
+                "MUAT_AUTHORITATIVE_BILLING_REGISTRY=/tmp/flagship1_v1_5_billing.json!"
             )
 
         guard = ProjectBillingGuard(reg_path)
         active_aid = str(getattr(app, "app_id", "") or "")
 
-        # 1. Off-Pi CPU preflight (9-file historical SHA check, Ruff, pytest, F1..F10, manifest_v1_4)
+        # 1. Off-Pi CPU preflight (11-file historical SHA check, Ruff, pytest, F1..F10, manifest_v1_5)
         spec_preflight = BatchReservationSpec(
             study_id=FLAGSHIP1_STUDY_ID,
-            stage="flagship1_phase1a_v1_4_cpu_preflight",
+            stage="flagship1_phase1a_v1_5_cpu_preflight",
             decorated_timeout_sec=FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP1_CPU_RATE_USD_PER_HR,
@@ -7789,7 +8170,7 @@ def main(
         # 2. Live Modal smoke test of isolated CPU code judge (`block_network=True, secrets=[], volumes={}`)
         spec_judge_smoke = BatchReservationSpec(
             study_id=FLAGSHIP1_STUDY_ID,
-            stage="flagship1_phase1a_v1_4_isolated_cpu_judge_smoke",
+            stage="flagship1_phase1a_v1_5_isolated_cpu_judge_smoke",
             decorated_timeout_sec=FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP1_CPU_RATE_USD_PER_HR,
@@ -7877,14 +8258,14 @@ def main(
             if e.get("study_id") == FLAGSHIP1_STUDY_ID
         ]
 
-        # Emit flagship1_phase1a_manifest_v1_4.json (leaving all 9 historical artifacts untouched!)
-        manifest_v1_4_doc = res.pop("manifest_v1_4_doc")
-        manifest_v1_4_out = m6_dir / "flagship1_phase1a_manifest_v1_4.json"
-        man_v1_4_txt = json.dumps(manifest_v1_4_doc, indent=2, sort_keys=True) + "\n"
-        manifest_v1_4_out.write_text(man_v1_4_txt, encoding="utf-8")
-        man_v1_4_sha = hashlib.sha256(man_v1_4_txt.encode("utf-8")).hexdigest()
-        if man_v1_4_sha != res["manifest_v1_4_sha256"]:
-            raise RuntimeError("Manifest v1.4 SHA-256 serialization mismatch!")
+        # Emit flagship1_phase1a_manifest_v1_5.json (leaving all 11 historical artifacts untouched!)
+        manifest_v1_5_doc = res.pop("manifest_v1_5_doc")
+        manifest_v1_5_out = m6_dir / "flagship1_phase1a_manifest_v1_5.json"
+        man_v1_5_txt = json.dumps(manifest_v1_5_doc, indent=2, sort_keys=True) + "\n"
+        manifest_v1_5_out.write_text(man_v1_5_txt, encoding="utf-8")
+        man_v1_5_sha = hashlib.sha256(man_v1_5_txt.encode("utf-8")).hexdigest()
+        if man_v1_5_sha != res["manifest_v1_5_sha256"]:
+            raise RuntimeError("Manifest v1.5 SHA-256 serialization mismatch!")
 
         total_reserved_this_run = round(
             float(spec_preflight.upper_bound_usd)
@@ -7918,7 +8299,7 @@ def main(
                 fin_judge_entry["metered_upper_usd"]
             ),
             "metered_upper_usd_preflight": float(fin_pre_entry["metered_upper_usd"]),
-            "metered_upper_usd_total_v1_4_run": total_metered_this_run,
+            "metered_upper_usd_total_v1_5_run": total_metered_this_run,
             "phase1a_ceiling_usd": FLAGSHIP1_PHASE1A_CPU_CEILING_USD,
             "phase1b_ast_exact_published_resource_upper_bound_usd": ast_meta[
                 "phase1b_exact_published_resource_upper_bound_usd"
@@ -7938,14 +8319,14 @@ def main(
             "reserved_upper_bound_usd_preflight": float(
                 spec_preflight.upper_bound_usd
             ),
-            "reserved_upper_bound_usd_total_v1_4_run": total_reserved_this_run,
+            "reserved_upper_bound_usd_total_v1_5_run": total_reserved_this_run,
             "study_id": FLAGSHIP1_STUDY_ID,
             "study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
         }
         res["modal_app_id"] = fin_aid
-        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_4"
+        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_5"
 
-        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_4.json"
+        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_5.json"
         txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
         receipt_out.write_text(txt, encoding="utf-8")
         print(
@@ -7963,11 +8344,11 @@ def main(
                     "isolated_cpu_code_judge_live_smoke": res[
                         "isolated_cpu_code_judge_live_smoke"
                     ],
-                    "manifest_v1_4_sha256": man_v1_4_sha,
+                    "manifest_v1_5_sha256": man_v1_5_sha,
                     "modal_app_id": fin_aid,
                     "prereg_markdown_sha256": res["prereg_markdown_sha256"],
                     "pytest_stdout": res["pytest_stdout"],
-                    "receipt_v1_4_sha256": hashlib.sha256(
+                    "receipt_v1_5_sha256": hashlib.sha256(
                         txt.encode("utf-8")
                     ).hexdigest(),
                     "ruff_stdout": res["ruff_stdout"],
@@ -7976,6 +8357,9 @@ def main(
                     ],
                     "v14_item1_canonical_backbone_live_audit": res[
                         "v14_item1_canonical_backbone_live_audit"
+                    ],
+                    "v15_item2_frozen_hub_lineage_live_audit": res[
+                        "v15_item2_frozen_hub_lineage_live_audit"
                     ],
                 },
                 indent=2,
@@ -7997,16 +8381,16 @@ def main(
                 "--authoritative-reservation-entry-id <entry_id>!"
             )
 
-        # Item 1.1: Pre-validate all Stage-1B referenced repos against manifest_v1_4 BEFORE touching GPUs!
-        manifest_v1_4_path = m6_dir / "flagship1_phase1a_manifest_v1_4.json"
-        if not manifest_v1_4_path.exists():
+        # Item 1.1: Pre-validate all Stage-1B referenced repos against manifest_v1_5 BEFORE touching GPUs!
+        manifest_v1_5_path = m6_dir / "flagship1_phase1a_manifest_v1_5.json"
+        if not manifest_v1_5_path.exists():
             raise RuntimeError(
-                f"Missing {manifest_v1_4_path}; run --mode phase1a-preflight first!"
+                f"Missing {manifest_v1_5_path}; run --mode phase1a-preflight first!"
             )
-        manifest_v1_4_doc = json.loads(manifest_v1_4_path.read_text(encoding="utf-8"))
+        manifest_v1_5_doc = json.loads(manifest_v1_5_path.read_text(encoding="utf-8"))
         prelaunch_repo_audit = (
             validate_all_stage1b_referenced_repos_against_manifest_stdlib(
-                manifest_v1_4_doc
+                manifest_v1_5_doc
             )
         )
 
@@ -8222,7 +8606,7 @@ def main(
             "z_sel_05": sh5_out["z_sel_05"],
             "z_sel_15": sh5_out["z_sel_15"],
         }
-        results_path = m6_dir / "flagship1_stage1_results_v1_4.json"
+        results_path = m6_dir / "flagship1_stage1_results_v1_5.json"
         results_path.write_text(
             json.dumps(results_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
