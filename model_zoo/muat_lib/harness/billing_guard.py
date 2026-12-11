@@ -53,11 +53,49 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-ITe4TfScU43sfXaR1FeM0k": "lean_waves",
     "ap-d1WjwgPhgIlV1uL4RCkUcc": "lean_waves",
     "ap-1GwKCk0nRwpjUvQqkcANih": "lean_waves",
+    "ap-Euw4weKiKVbRbd85DCXxQI": "lean_waves",
     # Prior-Inc-1..4 ablation lane independent review apps (booked once per ID)
     "ap-vrZBfgnBuuKu0ev1ztANnA": "ablation_lane",
     "ap-xiqhB56nyesDgJA07pPZ2W": "ablation_lane",
     "ap-dL5vTNknKo7OYfxyY33a6n": "ablation_lane",
     "ap-zABGyHDrZvTyaqRbj0iERV": "ablation_lane",
+    # Real-HF pilot independent review & reconciled pilot CPU diagnostic apps (booked once per ID)
+    "ap-dIi9tvYrc2KxAT8YSH8tJf": "real_hf_pilot",
+    "ap-Dgh2EDmId4fFALZd0NVfB2": "real_hf_pilot",
+    "ap-uORKIxlnY9wMaDDNfv41Px": "real_hf_pilot",
+    "ap-WDg071rcq3TR2XT7n2HXdE": "real_hf_pilot",
+    "ap-a8HmclQVysqTouDjWOI1SC": "real_hf_pilot",
+    "ap-4U2HiqgspcoAgoLvoumiBu": "real_hf_pilot",
+    "ap-AYSlskzFrCzxSCBZoj0KvX": "real_hf_pilot",
+    "ap-8v9VRMQb8aKdICCo53hFJ7": "real_hf_pilot",
+    "ap-7catCCBWjsUrHKsX0vSIhf": "real_hf_pilot",
+    "ap-yNzb8sd9VJGIpiJF6RdEfC": "real_hf_pilot",
+    "ap-F627onGj9tKKNGMLa02mXp": "real_hf_pilot",
+    "ap-CqAwLrnr3SoTMjEht6CUDN": "real_hf_pilot",
+    "ap-OCs5j0YlHgy5fBwNdJrzTj": "real_hf_pilot",
+    "ap-uZqH1HWNftzzkRhONwbsE9": "real_hf_pilot",
+    "ap-VHlKJ3oMLolxsAWuNdB7qb": "real_hf_pilot",
+    "ap-v8HGfEKe2BHN3zUnmhRFc5": "real_hf_pilot",
+    "ap-zN0WVQ1FliXNlwMUsakYr3": "real_hf_pilot",
+    "ap-hccLDUlX69e6t4AG7RCMJO": "real_hf_pilot",
+    # Independent fresh-context Gemini-4-Neon adversarial verifier apps (booked once per ID)
+    "ap-NgfpTc7zQpo9IESFqEf1ZI": "neon_independent_verifiers",
+    "ap-4sOmypAx8iIloe7yxADFkY": "neon_independent_verifiers",
+    "ap-T4Lfr56ce6oPKxSjPkli9K": "neon_independent_verifiers",
+    "ap-pk69X1Sal1SUJEx7XdL1kN": "neon_independent_verifiers",
+    "ap-KriCgdOjM8uJ9ZitjBRzTE": "neon_independent_verifiers",
+    "ap-6BHep5GWvR4hQ2wf8FL9XF": "neon_independent_verifiers",
+    "ap-t42Op8eTAux0oebE7T4WMl": "neon_independent_verifiers",
+    "ap-18KLF3nmiUKWHRuhmckGx6": "neon_independent_verifiers",
+    # Lane B Multi-Scale B=1..10 Complexity Sweep apps (booked once per ID)
+    "ap-71Iaur902O9FQFXvg9DZHD": "lane_b_b10_multiscale",
+    "ap-gsAYeRy4oOaoS5jIloLA4v": "lane_b_b10_multiscale",
+    "ap-ObJSpWTDo5mK0XmjMSlJNQ": "lane_b_b10_multiscale",
+    # Lane C Full-Checkpoint INT8/INT4 Training -> FP32 Transfer apps (booked once per ID)
+    "ap-IqoZ9yOkcLKfwBSVomLXmb": "lane_c_full_quant_transfer",
+    "ap-T4uCeuAVN9AnS40dNc1e3H": "lane_c_full_quant_transfer",
+    "ap-N8wdZ0sUPmQVtWqZJ3HKtZ": "lane_c_full_quant_transfer",
+    "ap-YgIYXsNM1oGX27zNUvHaqR": "lane_c_full_quant_transfer",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",
@@ -115,7 +153,11 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "lean_waves": 1.50,
     "ablation_lane": 3.75,
     "docs_infra": 0.25,
-    "real_zoo_census": 0.35,
+    "real_zoo_census": 0.45,
+    "real_hf_pilot": 5.55,
+    "neon_independent_verifiers": 0.75,
+    "lane_b_b10_multiscale": 2.50,
+    "lane_c_full_quant_transfer": 2.50,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -132,7 +174,37 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "to_study_id": "s1r",
         "to_subcap_after_usd": 4.75,
         "to_subcap_before_usd": 4.50,
-    }
+    },
+    {
+        "amount_usd": 1.75,
+        "approved_at_commit": "b069cfe",
+        "authority": (
+            "Max $12.00 Real-HF / $50.00 global standing autonomy + Astra co-signed "
+            "$4.25 real_hf_pilot sub-cap with one-app-one-study 15-CPU reconciliation"
+        ),
+        "from_study_id": "real_hf_12p00_envelope",
+        "from_subcap_after_usd": 7.30,
+        "from_subcap_before_usd": 9.05,
+        "to_study_id": "real_hf_pilot",
+        "to_subcap_after_usd": 4.25,
+        "to_subcap_before_usd": 2.50,
+    },
+    {
+        "amount_usd": 1.30,
+        "approved_at_commit": "1ef31de279d2811e8b06b4dcf944686db84ac90e",
+        "authority": (
+            "Max $12.00 Real-HF / $50.00 global standing autonomy: $1.30 allocation "
+            "from real_hf_12p00_envelope ($7.30 -> $6.00) to real_hf_pilot ($4.25 -> $5.55) "
+            "preserving full $1.169167 failed reservation on ap-I4TeCP8d7QugPqfQ0sYJVO "
+            "(Saeid PEFT sidecar num_labels=0 fix in v1.2.4; combined Real-HF+lanes caps $11.75 <= $12.00)"
+        ),
+        "from_study_id": "real_hf_12p00_envelope",
+        "from_subcap_after_usd": 6.00,
+        "from_subcap_before_usd": 7.30,
+        "to_study_id": "real_hf_pilot",
+        "to_subcap_after_usd": 5.55,
+        "to_subcap_before_usd": 4.25,
+    },
 ]
 
 
@@ -143,6 +215,22 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
         return KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
     dl = description.strip().lower()
     if (
+        "neon-verifier" in dl
+        or "neon_verifier" in dl
+        or "neon-audit" in dl
+        or "neon_audit" in dl
+    ):
+        return "neon_independent_verifiers"
+    if "lane-b" in dl or "lane_b" in dl or "multiscale-b10" in dl or "multiscale_b10" in dl:
+        return "lane_b_b10_multiscale"
+    if (
+        "lane-c" in dl
+        or "lane_c" in dl
+        or "full-quant-transfer" in dl
+        or "full_ckpt_quant" in dl
+    ):
+        return "lane_c_full_quant_transfer"
+    if (
         "related-works" in dl
         or "related_works" in dl
         or "verify-docs-and-dashboard" in dl
@@ -152,6 +240,8 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
         return "lean_waves"
     if "real-hf-zoo-cpu-census" in dl or "real_zoo_census" in dl or "real-zoo-census" in dl:
         return "real_zoo_census"
+    if "real-hf-pilot" in dl or "real_hf_pilot" in dl:
+        return "real_hf_pilot"
     if "ablation-lane" in dl or "ablation_lane" in dl or "prior-inc" in dl:
         return "ablation_lane"
     for rung in ("s6", "s5", "s4", "s3", "s2"):
@@ -285,6 +375,26 @@ class ProjectBillingGuard:
         settled: dict[str, dict[str, Any]] = data.get("provider_settled_apps", {})
         entries: list[dict[str, Any]] = data.get("entries", [])
 
+        # Fail-closed one-app-one-study invariant check across local entries & provider settled rows
+        studies_by_app: dict[str, set[str]] = {}
+        for raw_aid, meta in settled.items():
+            aid_chk = str(raw_aid).strip()
+            if aid_chk and meta.get("study_id"):
+                studies_by_app.setdefault(aid_chk, set()).add(str(meta["study_id"]))
+        for ent in entries:
+            aid_chk = str(ent.get("app_id") or "").strip()
+            if aid_chk and ent.get("study_id"):
+                studies_by_app.setdefault(aid_chk, set()).add(str(ent["study_id"]))
+        split_apps = {
+            aid_k: sorted(s_set)
+            for aid_k, s_set in studies_by_app.items()
+            if len(s_set) > 1
+        }
+        if split_apps:
+            raise ValueError(
+                f"One-app-one-study violation (split study_id attribution): {split_apps!r}"
+            )
+
         settled_by_app: dict[str, float] = {}
         for raw_aid, meta in settled.items():
             aid = str(raw_aid).strip()
@@ -328,6 +438,11 @@ class ProjectBillingGuard:
         """Atomically merge settled Modal provider rows (`{app_id: {cost_usd, study_id}}`)."""
         with self._exclusive_registry_lock():
             data = self._load_registry_unlocked()
+            local_study_by_app = {
+                str(e.get("app_id") or "").strip(): str(e["study_id"])
+                for e in data.get("entries", [])
+                if str(e.get("app_id") or "").strip() and e.get("study_id")
+            }
             settled = data.setdefault("provider_settled_apps", {})
             for raw_aid, meta in apps.items():
                 aid = str(raw_aid).strip()
@@ -336,10 +451,15 @@ class ProjectBillingGuard:
                 c_val = float(meta["cost_usd"])
                 if not math.isfinite(c_val) or c_val < 0.0:
                     raise ValueError(f"Invalid provider cost_usd for {aid}: {meta!r}")
+                eff_study = (
+                    KNOWN_EXTERNAL_APP_STUDY_MAP.get(aid)
+                    or local_study_by_app.get(aid)
+                    or str(meta["study_id"])
+                )
                 settled[aid] = {
                     "cost_usd": round(c_val, 8),
                     "description": str(meta.get("description", "")),
-                    "study_id": str(meta["study_id"]),
+                    "study_id": eff_study,
                 }
             self._save_registry_unlocked(data)
             return data
@@ -425,6 +545,34 @@ class ProjectBillingGuard:
                     else:
                         entries.append(norm_ent)
                         by_eid[eid] = norm_ent
+
+            # Reconcile one-app-one-study attribution across local entries & provider rows,
+            # preserving all reservations and local obligations untouched!
+            for ent in entries:
+                aid = str(ent.get("app_id") or "").strip()
+                stg = str(ent.get("stage") or "").strip()
+                if (
+                    aid in KNOWN_EXTERNAL_APP_STUDY_MAP
+                ):
+                    ent["study_id"] = KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
+                elif stg.startswith("real_hf_pilot_") or stg == "ablation_stage2_22branch_dfit_only_cpu_audit":
+                    ent["study_id"] = "real_hf_pilot"
+
+            local_study_by_app: dict[str, str] = {}
+            for ent in entries:
+                aid = str(ent.get("app_id") or "").strip()
+                if aid and ent.get("study_id"):
+                    local_study_by_app[aid] = str(ent["study_id"])
+
+            settled_map: dict[str, dict[str, Any]] = data.setdefault(
+                "provider_settled_apps", {}
+            )
+            for aid, meta in settled_map.items():
+                if aid in KNOWN_EXTERNAL_APP_STUDY_MAP:
+                    meta["study_id"] = KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
+                elif aid in local_study_by_app:
+                    meta["study_id"] = local_study_by_app[aid]
+
             self._save_registry_unlocked(data)
             return data
 

@@ -20,6 +20,9 @@ __all__ = [
     "m7_cross_tree_bridge",
     "m8_scaling_metrology",
     "prior_art_comparability",
+    "real_hf_pilot",
+    "real_hf_prescore",
+    "real_hf_report",
     "s1r_v1_2_margin_qc",
 ]
 

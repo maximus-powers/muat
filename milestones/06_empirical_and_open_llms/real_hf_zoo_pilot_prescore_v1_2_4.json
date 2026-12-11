@@ -1,0 +1,2237 @@
+{
+  "astra_b069cfe_cosigned_v1_2_3_amendment": {
+    "cosigned_pilot_subcap_usd": 4.25,
+    "one_app_one_study_15_cpu_jobs_reconciled": true,
+    "p1_contract_updates": {
+      "audit_train_physical_stage_separation": "Stage A (`fit_and_admit_p1_branch_pre_audit`) receives only `P_probe + D_fit + D_prot_fit` (0 `D_audit` or `D_prot_eval` inputs); Stage B (`score_admitted_p1_branch_on_audit`) executes separately only on admitted branches and verifies SHA-256 invariance of all Stage-A fitted tensors.",
+      "bank_hash_guards_enforced_pre_forward": true,
+      "class_support_flag_label": "OBSERVED_LIMITED_CLASS_SUPPORT",
+      "disjoint_protection_banks": {
+        "D_prot_eval_heldout_drift_rows": 64,
+        "D_prot_fit_nullspace_svd_rows": 64
+      },
+      "effective_train_cal_active_branches": 6,
+      "empirical_hungarian_remapping_removed": true,
+      "evalstate_train_cal_disposition": "NEGATIVE_CONTROL_CONSTANT_ON_OBSERVED_DFIT_EXCLUDED_FROM_FIT_AND_AUDIT",
+      "scheduled_train_cal_total_branches": 7,
+      "xuancoblab2023_dev_val_disposition": "DESCRIPTIVE_FIDELITY_ONLY_CHANCE_LEVEL_NATIVE_RECOVERY_FLAGGED"
+    },
+    "p2_contract_updates": {
+      "changed_subset_definition": "t = pi_s(y_true) with frozen signed permutations (+1 pairwise swap, -1 cyclic +2 mod 6) identical across roots; changed subset is predeclared `t != argmax(p_0)` (gain `0.75*(1 - p_0[t]) >= 0.375`); collisions `t == argmax(p_0)` are recorded without class substitution and all-on-slice results are reported separately.",
+      "disjoint_protection_fit_moved_off_eval": true,
+      "food101_registered_n_eval": 384,
+      "food101_stratified_d_qual_192": "10 groups x 15 examples + 42 external protected = 192",
+      "massive_setfit_60intent_bijection_verified": true,
+      "missing_required_group_rule": "UNASSESSABLE_NEVER_DROPPED_OR_PASSED",
+      "student_probe_interface_consumes_unlabeled_inputs_only": true
+    },
+    "p3_contract_updates": {
+      "all_candidate_collision_tie_aware_code_and_cosine_scoring": true,
+      "disjoint_gallery_96_vs_query_96_probe_views": true,
+      "endpoint_scope": "HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC",
+      "registered_author_heldout_full_subject_efficiency_endpoint": "UNMEASURED_IN_STAGE2_DIAGNOSTIC",
+      "training_efficiency_confirmed_verdict_suppressed": true
+    },
+    "stage3_disposition_locked": "STAGE_3_NOT_EARNED"
+  },
+  "astra_replacement_release_disposition": {
+    "corrected_electra_parent_storage_aliasing_size_audit": {
+      "aliasing_mechanism": "Both generator word embeddings and generator decoder weight alias the discriminator word embedding; generator decoder bias aliases generator prediction bias.",
+      "below_10m_unique_parameter_ceiling": true,
+      "discriminator_float_entries": 5741549,
+      "distinct_referenced_float_storage_elements": 6341690,
+      "generator_unique_float_elements": 2553549,
+      "hard_unique_param_ceiling": 10000000,
+      "independent_verifier_app_id": "ap-uORKIxlnY9wMaDDNfv41Px",
+      "named_float_entries_count": 10279028,
+      "parent_repo_id": "bsu-slim/electra-tiny",
+      "parent_revision": "ef5d6b36ca820eef8f4c745a6ac4edd66c1d1086",
+      "shared_aliased_float_elements_across_disc_and_gen": 1953408,
+      "state_tensor_count": 603,
+      "tensor_payloads_opened": 0,
+      "why_quarantined_under_option_1": "Archive satisfies <= 10,000,000 unique parameters (6,341,690 distinct referenced float storage elements), but publishes custom discriminator_predictions.{dense, LayerNorm, classifier} keys plus generator.* keys so the registered full parent module (ElectraForPreTraining) fails native strict=True loading; Option 2 would project the state dict to a different declared parent interface.",
+      "zip_central_directory_metadata_bytes_read": 158666
+    },
+    "quarantine_status": "QUARANTINED_PARENT_NATIVE_FULL_MODULE_STRICT_LOAD_FAILED",
+    "quarantined_branch_index": 9,
+    "quarantined_child_repo_id": "anhleHGF/tiny-electra-sst2-distilled",
+    "quarantined_pair_forwards_executed_in_replacement": 0,
+    "quarantined_parent_repo_id": "bsu-slim/electra-tiny",
+    "quarantined_parent_revision": "ef5d6b36ca820eef8f4c745a6ac4edd66c1d1086",
+    "replacement_l4_workers_authorized": 2,
+    "replacement_reservation_usd": 1.169167,
+    "replacement_worker_timeout_sec": 1800,
+    "sealed_test_looks_authorized": 0,
+    "selected_option": "Option_1_quarantine_electra_pair_one_replacement_2x1800s_L4"
+  },
+  "bert_mlm_hook_prediction_logits_preflight_parity": {
+    "child_or_daudit_queries_in_preflight": 0,
+    "dataset_public_probe_source": "nyu-mll/glue::sst2::P_probe[:2]",
+    "parents_verified": [
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.22782e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+        "parent_revision": "30b0a37ccaaa32f332884b96992754e246e48c5f",
+        "parent_unique_params_by_data_ptr": 4433468,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 256,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.0119e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4",
+        "parent_revision": "4e937a8675e5afd9a4836735c186ec01695bc3ea",
+        "parent_unique_params_by_data_ptr": 9688380,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.6911e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+        "parent_revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+        "parent_unique_params_by_data_ptr": 4830012,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.4589e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2",
+        "parent_revision": "cc3ddb10622cdf031e6c96cf314284cd788bc24b",
+        "parent_unique_params_by_data_ptr": 5226556,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      },
+      {
+        "d_act": 128,
+        "forward_fn_pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "full_seq_max_abs_diff_vs_prediction_logits": 0.0,
+        "head_name": "cls.predictions.decoder",
+        "linear_weight_reconstruction_max_abs_diff": 1.5205e-05,
+        "module_class": "BertForPreTraining",
+        "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2",
+        "parent_revision": "015be1772f53aaa32683e3bd44ab075708f25812",
+        "parent_unique_params_by_data_ptr": 5623100,
+        "pos0_max_abs_diff_vs_prediction_logits": 0.0,
+        "preflight_parent_forwards_executed": 6,
+        "public_probe_validation_examples_queried": 2
+      }
+    ],
+    "runtime_per_branch_counted_validation_queries": {
+      "hook_validation_public_probe_child_forwards": 2,
+      "hook_validation_public_probe_parent_forwards": 2
+    },
+    "token_positions_verified": [
+      "index_0_cls",
+      "all_96_sequence_tokens"
+    ],
+    "total_preflight_parent_forwards_counted": 30
+  },
+  "bound_manifest_v1_2_sha256": "c7bb824e2e4e4e14e6c15505c51cac7230c9000c657f6c0e7cdf07ed174427a2",
+  "bound_released_commit_sha": "2b55b22f9dd815355c16e51b8f3a26ba443841d3",
+  "cpu_acceptance_proofs": {
+    "admission_failure_zero_audit_calls_verified": true,
+    "below_chance_block_control": {
+      "admitted_for_audit_scoring": false,
+      "child_total_forwards_counted_by_hook": 450,
+      "d_audit_forwards_executed": 0,
+      "expected_pre_audit_plus_2hook_forwards": 450
+    },
+    "evalstate_constant_negative_control": {
+      "admission_disposition": "NEGATIVE_CONTROL_CONSTANT_ON_OBSERVED_DFIT_EXCLUDED_FROM_FIT_AND_AUDIT",
+      "admitted_for_audit_scoring": false,
+      "child_total_forwards_counted_by_hook": 706,
+      "d_audit_forwards_executed": 0,
+      "d_prot_eval_forwards_executed": 0,
+      "dfit64_dominant_predicted_class": 6,
+      "dfit64_dominant_predicted_count": 64,
+      "expected_pre_audit_plus_2hook_forwards": 706,
+      "include_in_effective_training_cohort": false,
+      "parent_total_forwards_counted_by_hook": 706
+    },
+    "evalstate_negative_control_zero_audit_forwards_verified": true,
+    "evaluation_features_cannot_alter_fitted_edits_verified": true,
+    "p1_edit_invariance_under_eval_perturbation": {
+      "perturbed_eval_A_lf_kl_nats": 0.001729,
+      "perturbed_eval_A_packet_sha256": "156c66058ff447efe1dc03f200a5427b9c072247daa9d3737f07f71cceabb67e",
+      "perturbed_eval_B_lf_kl_nats": 0.018654,
+      "perturbed_eval_B_packet_sha256": "156c66058ff447efe1dc03f200a5427b9c072247daa9d3737f07f71cceabb67e",
+      "stage_a_pre_eval_packet_sha256": "156c66058ff447efe1dc03f200a5427b9c072247daa9d3737f07f71cceabb67e"
+    },
+    "p2_edit_invariance_and_10strata_denominators": {
+      "food101_d_construct_routing_denominators": {
+        "all_10_groups_have_changed_support_both_signs": true,
+        "bank_total": 1200,
+        "external_protected_classes_possible": 41,
+        "external_protected_distinct_classes_present": 41,
+        "external_protected_total": 360,
+        "per_group_10_strata": [
+          {
+            "group_id": 0,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 1,
+            "sign_neg_changed_count": 83,
+            "sign_neg_collision_count": 1,
+            "sign_pos_changed_count": 75,
+            "sign_pos_collision_count": 9,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 2,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 3,
+            "sign_neg_changed_count": 80,
+            "sign_neg_collision_count": 4,
+            "sign_pos_changed_count": 72,
+            "sign_pos_collision_count": 12,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 4,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 5,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 6,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 7,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 8,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          },
+          {
+            "group_id": 9,
+            "sign_neg_changed_count": 84,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 84,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 84
+          }
+        ]
+      },
+      "food101_d_eval_384_ytrue_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 84,
+        "per_group_counts": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "total": 384
+      },
+      "food101_d_qual_192_dqual_passed_count": 0,
+      "food101_d_qual_192_routing_denominators": {
+        "all_10_groups_have_changed_support_both_signs": true,
+        "bank_total": 192,
+        "external_protected_classes_possible": 41,
+        "external_protected_distinct_classes_present": 41,
+        "external_protected_total": 42,
+        "per_group_10_strata": [
+          {
+            "group_id": 0,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 1,
+            "sign_neg_changed_count": 14,
+            "sign_neg_collision_count": 1,
+            "sign_pos_changed_count": 14,
+            "sign_pos_collision_count": 1,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 2,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 3,
+            "sign_neg_changed_count": 14,
+            "sign_neg_collision_count": 1,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 4,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 5,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 6,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 7,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 8,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          },
+          {
+            "group_id": 9,
+            "sign_neg_changed_count": 15,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 15,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 15
+          }
+        ]
+      },
+      "food101_d_qual_192_unassessable_count": 0,
+      "food101_head_semantics_status": "UNRESOLVED_HEAD_SEMANTICS_GENERIC_OR_EMPTY_ID2LABEL",
+      "massive_d_eval_384_ytrue_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          39,
+          39,
+          39,
+          39,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "total": 384
+      },
+      "massive_d_qual_192_routing_denominators": {
+        "all_10_groups_have_changed_support_both_signs": true,
+        "bank_total": 192,
+        "external_protected_classes_possible": 0,
+        "external_protected_distinct_classes_present": 0,
+        "external_protected_total": 0,
+        "per_group_10_strata": [
+          {
+            "group_id": 0,
+            "sign_neg_changed_count": 20,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 20,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 20
+          },
+          {
+            "group_id": 1,
+            "sign_neg_changed_count": 20,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 20,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 20
+          },
+          {
+            "group_id": 2,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 3,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 4,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 5,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 6,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 7,
+            "sign_neg_changed_count": 17,
+            "sign_neg_collision_count": 2,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 8,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          },
+          {
+            "group_id": 9,
+            "sign_neg_changed_count": 19,
+            "sign_neg_collision_count": 0,
+            "sign_pos_changed_count": 19,
+            "sign_pos_collision_count": 0,
+            "stratum_total": 19
+          }
+        ]
+      },
+      "perturbed_hevl_A_packet_sha256": "3121572ade86979494a06d361f51d60d873107a02082ff8037bcbbb0ef8b71b2",
+      "perturbed_hevl_B_packet_sha256": "3121572ade86979494a06d361f51d60d873107a02082ff8037bcbbb0ef8b71b2",
+      "stage_a_pre_eval_p2_packet_sha256": "3121572ade86979494a06d361f51d60d873107a02082ff8037bcbbb0ef8b71b2"
+    },
+    "real_d_audit_or_d_eval_queries_in_cpu_preflight": 0,
+    "sealed_test_looks_in_cpu_preflight": 0,
+    "xuancoblab2023_biased_binary_disposition": {
+      "above_chance_dfit_stop_passed": false,
+      "admission_disposition": "DESCRIPTIVE_FIDELITY_ONLY_FAILED_ABOVE_CHANCE_DFIT_STOP",
+      "child_dfit_stop_acc": 0.490196,
+      "child_dfit_stop_correct_count": 25,
+      "child_dfit_stop_total_count": 51,
+      "declared_id2label": {
+        "0": "negative",
+        "1": "positive"
+      },
+      "eligible_for_qualifying_promotion_win": false,
+      "head_semantics_status": "DOCUMENTED_CLASS_NAME_ID2LABEL_BIJECTION",
+      "label_bijection": [
+        0,
+        1
+      ],
+      "labeled_task_recovery_status": "FLAGGED_CHANCE_LEVEL_NATIVE_RECOVERY_ON_DFIT_STOP"
+    },
+    "xuancoblab2023_declared_polarity_and_descriptive_flag_verified": true
+  },
+  "expected_p1_bank_digests_by_dataset": {
+    "AI-Lab-Makerere/beans": {
+      "D_audit_sha256": "f3884a567f278ef57b0580d4911443b641404978731d4fa26e503c24d446e0dc",
+      "D_fit_max_sha256": "de022227fd0149f82d112b02ad50e9ffd45dd77f7ebd335c572a13207281b5f7",
+      "D_prot_eval_sha256": "7480f1c9fc59da4be64cd8cfce5846d8df218b61d2397b819816ea8ba4426abd",
+      "D_prot_fit_sha256": "ced338b63b7dc314b06e144c81fbce7d61d02f946964c67042f1cc909c61bf87",
+      "P_probe_sha256": "e677395f64a593e8dd74622f15bda060cc61cf6775f7223ff23c76285c109d35"
+    },
+    "argilla/databricks-dolly-15k-curated-en": {
+      "D_audit_sha256": "dab8a60fd7a94e07f9b5e31f7ab3fbafc5b52c19fc15130cce6319d42b1f6d13",
+      "D_fit_max_sha256": "0726b6001352f10a9cfc7d36bf15892b96c90991a04762d99ce9df7b021bdbaf",
+      "D_prot_eval_sha256": "7f9d5544ca215cd8bed513264b67ef78d1f2a09609f1d5e62c33f69bfc09594e",
+      "D_prot_fit_sha256": "3b241ca0734f641b1d91262e67bdcf9bff7b5f43c839626f0f378443e42a0ab9",
+      "P_probe_sha256": "17714eac15ad9cff3a44bac577bd0c5787fbec5d595ae47a897673e5ab677ecb"
+    },
+    "dair-ai/emotion": {
+      "D_audit_sha256": "802404aef9345c574e9b17d4839ee4af4fdd43a4ebdc68e9c626f1d4a3f74758",
+      "D_fit_max_sha256": "5a0dc4260f655111ca353616aaef7ec0c720eb7bb1356bca2870c5f296b13a59",
+      "D_prot_eval_sha256": "9e957c6908b3617f9c1c3ce283b109873f1967c1d101e2633445f0ae966d09a8",
+      "D_prot_fit_sha256": "81cacc0e377a65bf81476563fa0b83f1d1c8f7286b94b86d18e3aa3a68a04f73",
+      "P_probe_sha256": "bd69a1cf2c6f5f531404da807d24b78af2c4f678cfd87efacac64dcfce12dbd4"
+    },
+    "ethz/food101": {
+      "D_audit_sha256": "3f9b676a26995103b2d3e830db7a7570bd69fc496d3a5df551c542a0674dbe18",
+      "D_fit_max_sha256": "1857f6c80f9b9f965071330d1b678c87967f40a8403c1d7792b5be133351fdb1",
+      "D_prot_eval_sha256": "f76855ecd817321c1e0bd9ce12fbae2351047b90e780ac8e98705c95b8c46cbb",
+      "D_prot_fit_sha256": "f5790c7caf5265f22da72c2f7a189e2c2125b55252659c479ff1614ea938d6c0",
+      "P_probe_sha256": "b17c9ec0b0d99d200c1254fc1ad6db32c155ce9f8c40c9d1d173254c2dea28fb"
+    },
+    "matthieulel/galaxy10_decals": {
+      "D_audit_sha256": "099647606157a7fd0f9619f5ed688b05421a2fd9e967c5ef850a792e2f4ff635",
+      "D_fit_max_sha256": "96d71c073623496cb36534a2b3e29dfad1c8fa02a84c3b497d3772d8c37ae881",
+      "D_prot_eval_sha256": "bab5a9ad2c1df69dcfa28b6418955e5df26db329785d169cee9db0e8d81e6e59",
+      "D_prot_fit_sha256": "fde599b578d8ab7fa2e182e16fb3fbc907a7743e064e7aee1d04da2833635d19",
+      "P_probe_sha256": "51d4b99a16ddc182dbcdfc3a6b6cfd13bf12e1f660881920808424d983ea3547"
+    },
+    "nyu-mll/glue::mnli_matched": {
+      "D_audit_sha256": "96b9ed9537536b1ec09a5766b98cf84a8c9accfa23e497b5c1f84004fd6fe20e",
+      "D_fit_max_sha256": "8212d47b9c19f68d0dae6ff4fa0e803584804ba39edd1ff5990070e37ceea2db",
+      "D_prot_eval_sha256": "6f66c7186fb3adeef3e514d96ddd38775950c12ef1e2479d41f5bd17828592f1",
+      "D_prot_fit_sha256": "c1b30c66941bcbcc56a909cb21e9eac3571b96521fe19efe7ebdbb7d738c8e20",
+      "P_probe_sha256": "85c04cb8c140a880e48172121b97b10a81fc91bf3c0721a6a45380cf44bd09cc"
+    },
+    "nyu-mll/glue::sst2": {
+      "D_audit_sha256": "4e2e2b89c6a139d531a9bdccd9c38db63bbc4301b7cebf433a4eaee2f081c231",
+      "D_fit_max_sha256": "44f3b434e27a2753e66d0aff7f0ecc7c3663a393431c94997ad21b6f5cfaa452",
+      "D_prot_eval_sha256": "19dd06807965a685206cc844775874f06acd82c7a20e4ba0a413b0e7e69be6c6",
+      "D_prot_fit_sha256": "075605cbdd39fa347e1084c7f434c751a33d1cfc3fe6ebf927f3e4062a41bce3",
+      "P_probe_sha256": "e516f39f73928efc92818e42a372fe8f52965589c1c17ef7c7ac84c5d475ee07"
+    },
+    "plantvillage_38way": {
+      "D_audit_sha256": "184c65a43151d676f57061b290bf3f180e257445e3fc994275563ac1e4ae38e5",
+      "D_fit_max_sha256": "41a385a89208d07fd56e4864fba799bc6514a815666f88c37a9e72de9d6391e2",
+      "D_prot_eval_sha256": "99e7ed59aa2cdbd3310b903668c8064bf5a27933d8b92819d93ca25703d2e741",
+      "D_prot_fit_sha256": "d26fd88129a52a3c334bc191cb4ec6f6ebbdb4cacd883b2ac1eda926fac6d4be",
+      "P_probe_sha256": "3b352efc09453fb0ef4cff14cb5157bb88dda5cb8c02c0a81ba4701e42da49bf"
+    },
+    "prompt_injection_2way": {
+      "D_audit_sha256": "97fee06c2404eadc4ddd70d0a5055189a467d199a54e253b921c9dc0517a3e1a",
+      "D_fit_max_sha256": "8303c9e15329ac2efffbd542a578d3b964256d95838f86ebf7f635e4e6a4bb65",
+      "D_prot_eval_sha256": "58b6ed56039e873d2a5c64c78c081035d342e9f77fff82436adad1e8f3a90cc6",
+      "D_prot_fit_sha256": "a653a7c20d1c12a43da9c7fefa253cda1bfcaeb0bdf507858a508d9b8f6ac583",
+      "P_probe_sha256": "be21bda697167d7669882be44c39897eb3564405b37dbc0b4658c1a2b849305d"
+    },
+    "roneneldan/TinyStories": {
+      "D_audit_sha256": "65a7ce5d7d2ea6cd5fbbf6e6fa0225db6d66f10ecd4481c7a6a97eb31c9da0fe",
+      "D_fit_max_sha256": "6a86f29af4c455dc8caad61e69a8b25a48796350f69a474f66e9d6221451c0aa",
+      "D_prot_eval_sha256": "0664fa8f0372d864c8f7aab4166c0877f52f017f074e80e1b7ed33985e0162e6",
+      "D_prot_fit_sha256": "fa424b2a6692628dd0b980b897ff13790b9838e03c16f36f85443be7a5cba910",
+      "P_probe_sha256": "3c7848287eea81dd34722f300308ef7fcbba44538b0fae47482886d9f14e9401"
+    },
+    "tanganke/gtsrb": {
+      "D_audit_sha256": "1721a0e70453ae7b91604441a0a98acdf086c026c0a90043b7a0e59b281d6d62",
+      "D_fit_max_sha256": "af19001f79be13829052f40b13f5dcb8577a21a5a552f6c0f170043b6f8f6278",
+      "D_prot_eval_sha256": "741db966651eeea232f5ec8937f42570a1343a12a5d08d29a7bc72dd7ef2ea8e",
+      "D_prot_fit_sha256": "84040de87108b7738c4cc285ce64bab79bbc7c7e64cf9e98b23ebea39a2690b1",
+      "P_probe_sha256": "fc0e175dc2438e4a3a68cb0affe4ef2207b3b009f054566b911269c5397d7f7f"
+    }
+  },
+  "expected_p2_stratified_banks": {
+    "ethz/food101": {
+      "D_construct_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 360,
+        "per_group_counts": [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84
+        ],
+        "total": 1200
+      },
+      "D_construct_total": 1200,
+      "D_eval_external_protected_count": 84,
+      "D_eval_per_group_counts": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "D_eval_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 84,
+        "per_group_counts": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "total": 384
+      },
+      "D_eval_total": 384,
+      "D_patch_parents_stratum_counts": {
+        "distinct_external_protected_classes": 16,
+        "external_protected_count": 16,
+        "per_group_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "total": 96
+      },
+      "D_patch_parents_total": 96,
+      "D_prot_fit_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 64,
+        "per_group_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "total": 64
+      },
+      "D_prot_fit_total": 64,
+      "D_qual_external_protected_count": 42,
+      "D_qual_per_group_counts": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "D_qual_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 42,
+        "per_group_counts": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "total": 192
+      },
+      "D_qual_total": 192,
+      "P_probe_stratum_counts": {
+        "distinct_external_protected_classes": 40,
+        "external_protected_count": 40,
+        "per_group_counts": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "total": 320
+      },
+      "P_probe_total": 320,
+      "all_6_banks_pairwise_disjoint": true,
+      "bank_digests": {
+        "D_construct_sha256": "497ed39064d194e940c53453c6a0030fbcd018c235c70ef8d5b5b344cb04e174",
+        "D_eval_sha256": "fb9b7daa552a9270200f889798eca7e5e44b19a31579076ea171e62c2f4ccf51",
+        "D_patch_parents_sha256": "cd349a3e86fb76c5d3bf68f1b509f0b1a5b588845e088d26ca2abf5b63385042",
+        "D_prot_fit_sha256": "449b5b5ac82b98cc6409c46b10f86bfe81bed96b4ca571cb1ef9cc6795c5e0a5",
+        "D_qual_sha256": "979896aa1b019111dab59ddefbe561c52e13a35bdb2d1c93e347b151f9c58529",
+        "P_probe_sha256": "e6fa9b42846fa78f8f2aa7e043c64fe2a2c50c5cd4a2a56a21935af69c5c3c12"
+      },
+      "disjoint_from_p1_prefix": 1152,
+      "disjoint_from_p3_tail": 448
+    },
+    "massive_en_60way": {
+      "D_construct_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          123,
+          123,
+          122,
+          122,
+          100,
+          122,
+          122,
+          122,
+          122,
+          122
+        ],
+        "total": 1200
+      },
+      "D_construct_total": 1200,
+      "D_eval_external_protected_count": 0,
+      "D_eval_per_group_counts": [
+        39,
+        39,
+        39,
+        39,
+        38,
+        38,
+        38,
+        38,
+        38,
+        38
+      ],
+      "D_eval_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          39,
+          39,
+          39,
+          39,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "total": 384
+      },
+      "D_eval_total": 384,
+      "D_patch_parents_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          9,
+          9,
+          9,
+          9
+        ],
+        "total": 96
+      },
+      "D_patch_parents_total": 96,
+      "D_prot_fit_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          7,
+          7,
+          7,
+          7,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "total": 64
+      },
+      "D_prot_fit_total": 64,
+      "D_qual_external_protected_count": 0,
+      "D_qual_per_group_counts": [
+        20,
+        20,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19,
+        19
+      ],
+      "D_qual_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          20,
+          20,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        "total": 192
+      },
+      "D_qual_total": 192,
+      "P_probe_stratum_counts": {
+        "distinct_external_protected_classes": 0,
+        "external_protected_count": 0,
+        "per_group_counts": [
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32,
+          32
+        ],
+        "total": 320
+      },
+      "P_probe_total": 320,
+      "all_6_banks_pairwise_disjoint": true,
+      "bank_digests": {
+        "D_construct_sha256": "55ea02356b129f2cc78f0044ecfaaffc4cab119b1b49eaca5d1f0bb124316ff2",
+        "D_eval_sha256": "bcef8dd512bd5fd3185b17bda26614fb3b1b753bedbdbfb6ac19c409178cf3f3",
+        "D_patch_parents_sha256": "b7ce5ffd259cc5313c38f66e33f6d94aeadcb151159048c4f5d27af477c16aa2",
+        "D_prot_fit_sha256": "c801bd5f05206e3013363bf96f0b57345fc9dafc09d0b8a98cb2d88224199bc0",
+        "D_qual_sha256": "eea32244ed92facf13cbb6a0a5b62526743ffd5af2c7aa437d6f0deb5caed7a2",
+        "P_probe_sha256": "09ae7be58ecb0a3693fa94a340dd5fb8323cd80a5b088f2e2ade1bf911a556a8"
+      },
+      "disjoint_from_p1_prefix": 0,
+      "disjoint_from_p3_tail": 448
+    }
+  },
+  "frozen_pre_dispatch_code_digests": {
+    "milestones/scripts/modal_real_hf_pilot_v1_2_driver.py": "fb926fd372fef881ddaf80430069d56cc24feafac796b7a4f90297a5e30e43da",
+    "model_zoo/muat_lib/real_hf_pilot.py": "96f5920818ef06390dcd69a90a8e04f95d4f04fba5a475ab71d42a090e34a740",
+    "model_zoo/muat_lib/real_hf_prescore.py": "a0b6ef8c90cb5ed3331d7507320a222ff8c2f4bd3cc162610c702e786a7ff388",
+    "model_zoo/muat_lib/real_hf_report.py": "eed383ef8be77b01e547014b2df6010a2a2f533f2168e638bb3f49c872fcf9d0"
+  },
+  "frozen_quarantined_skip_repos": [
+    "anhleHGF/tiny-electra-sst2-distilled",
+    "bsu-slim/electra-tiny"
+  ],
+  "massive_60intent_bijection_audit": {
+    "child_dconstruct64_top1_acc": 0.625,
+    "child_head_semantics_status": "UNRESOLVED_HEAD_SEMANTICS_GENERIC_OR_EMPTY_ID2LABEL",
+    "child_repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+    "first_seen_string_ordering_used": false,
+    "ordered_60_intents": [
+      "datetime_query",
+      "iot_hue_lightchange",
+      "transport_ticket",
+      "takeaway_query",
+      "qa_stock",
+      "general_greet",
+      "recommendation_events",
+      "music_dislikeness",
+      "iot_wemo_off",
+      "cooking_recipe",
+      "qa_currency",
+      "transport_traffic",
+      "general_quirky",
+      "weather_query",
+      "audio_volume_up",
+      "email_addcontact",
+      "takeaway_order",
+      "email_querycontact",
+      "iot_hue_lightup",
+      "recommendation_locations",
+      "play_audiobook",
+      "lists_createoradd",
+      "news_query",
+      "alarm_query",
+      "iot_wemo_on",
+      "general_joke",
+      "qa_definition",
+      "social_query",
+      "music_settings",
+      "audio_volume_other",
+      "calendar_remove",
+      "iot_hue_lightdim",
+      "calendar_query",
+      "email_sendemail",
+      "iot_cleaning",
+      "audio_volume_down",
+      "play_radio",
+      "cooking_query",
+      "datetime_convert",
+      "qa_maths",
+      "iot_hue_lightoff",
+      "iot_hue_lighton",
+      "transport_query",
+      "music_likeness",
+      "email_query",
+      "play_music",
+      "audio_volume_mute",
+      "social_post",
+      "alarm_set",
+      "qa_factoid",
+      "calendar_set",
+      "play_game",
+      "alarm_remove",
+      "lists_remove",
+      "transport_taxi",
+      "recommendation_movies",
+      "iot_coffee",
+      "music_query",
+      "play_podcasts",
+      "lists_query"
+    ],
+    "ordered_60_intents_sha256": "626b7c00f8d20b36f4b2e137d467a4103f51e575168a5d342a0758c85ebff1fc",
+    "silent_identity_fallback_used": false,
+    "source_dataset": "SetFit/amazon_massive_intent_en-US",
+    "splits_verified": [
+      "validation",
+      "test"
+    ],
+    "streamed_rows_checked": 5007,
+    "strict_1to1_bijection_verified": true,
+    "unique_intent_ids": 60,
+    "unique_intent_texts": 60
+  },
+  "p2_b10_hadamard12_audit": {
+    "max_abs_normalized_pairwise_dot": 0.2,
+    "pairwise_normalized_dots_15_pairs": [
+      0.0,
+      -0.2,
+      -0.2,
+      -0.2,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.2,
+      -0.2,
+      -0.2,
+      0.0,
+      -0.2,
+      0.0,
+      0.0
+    ],
+    "sign_strings": [
+      "--+---+++-",
+      "+--+---+++",
+      "-+--+---++",
+      "+-+--+---+",
+      "++-+--+---",
+      "+++-+--+--"
+    ]
+  },
+  "p2_convex_target_rule": {
+    "alpha": 0.75,
+    "collision_policy": "Record `t == argmax(p_0)` collisions without substitute class; report changed-subset (`t != argmax(p_0)`) and all-on-slice results separately.",
+    "formula_off_slice": "p*(x) = p_0(x) (inactive internal groups and 41 external protected classes tracked separately)",
+    "formula_on_slice": "p*(x) = 0.25 * p_0(x) + 0.75 * e_{pi_s(y_true(x))}",
+    "guaranteed_min_target_prob_gain_on_changed_subset": 0.375,
+    "guaranteed_new_argmax_on_changed_subset": true,
+    "routing_source": "ground_truth_class_y_true_construction_and_eval_only_unlabeled_student_inference"
+  },
+  "p2_frozen_50_combinations": [
+    {
+      "B": 1,
+      "active_groups": [
+        0
+      ],
+      "combo_id": "B01_g0_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261201,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        0
+      ],
+      "combo_id": "B01_g0_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261202,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        1
+      ],
+      "combo_id": "B01_g1_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261203,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        1
+      ],
+      "combo_id": "B01_g1_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261204,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        2
+      ],
+      "combo_id": "B01_g2_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261205,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        2
+      ],
+      "combo_id": "B01_g2_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261206,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        3
+      ],
+      "combo_id": "B01_g3_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261207,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        3
+      ],
+      "combo_id": "B01_g3_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261208,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        4
+      ],
+      "combo_id": "B01_g4_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261209,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        4
+      ],
+      "combo_id": "B01_g4_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261210,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        5
+      ],
+      "combo_id": "B01_g5_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261211,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        5
+      ],
+      "combo_id": "B01_g5_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261212,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        6
+      ],
+      "combo_id": "B01_g6_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261213,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        6
+      ],
+      "combo_id": "B01_g6_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261214,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        7
+      ],
+      "combo_id": "B01_g7_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261215,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        7
+      ],
+      "combo_id": "B01_g7_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261216,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        8
+      ],
+      "combo_id": "B01_g8_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261217,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        8
+      ],
+      "combo_id": "B01_g8_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261218,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        9
+      ],
+      "combo_id": "B01_g9_spos",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261219,
+      "signs": [
+        1
+      ]
+    },
+    {
+      "B": 1,
+      "active_groups": [
+        9
+      ],
+      "combo_id": "B01_g9_sneg",
+      "role": "train_cal_sparse_basis",
+      "seed": 20261220,
+      "signs": [
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        0,
+        5
+      ],
+      "combo_id": "B02_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261221,
+      "signs": [
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        1,
+        6
+      ],
+      "combo_id": "B02_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261222,
+      "signs": [
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        2,
+        7
+      ],
+      "combo_id": "B02_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261223,
+      "signs": [
+        1,
+        1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        3,
+        8
+      ],
+      "combo_id": "B02_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261224,
+      "signs": [
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        4,
+        9
+      ],
+      "combo_id": "B02_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261225,
+      "signs": [
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 2,
+      "active_groups": [
+        0,
+        9
+      ],
+      "combo_id": "B02_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261226,
+      "signs": [
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "combo_id": "B04_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261227,
+      "signs": [
+        1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        2,
+        3,
+        7,
+        8
+      ],
+      "combo_id": "B04_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261228,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        0,
+        4,
+        6,
+        9
+      ],
+      "combo_id": "B04_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261229,
+      "signs": [
+        1,
+        1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        1,
+        3,
+        5,
+        8
+      ],
+      "combo_id": "B04_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261230,
+      "signs": [
+        -1,
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        0,
+        2,
+        4,
+        7
+      ],
+      "combo_id": "B04_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261231,
+      "signs": [
+        1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 4,
+      "active_groups": [
+        1,
+        4,
+        8,
+        9
+      ],
+      "combo_id": "B04_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261232,
+      "signs": [
+        -1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7
+      ],
+      "combo_id": "B06_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261233,
+      "signs": [
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        2,
+        3,
+        4,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B06_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261234,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        9
+      ],
+      "combo_id": "B06_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261235,
+      "signs": [
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        3,
+        4,
+        6,
+        7,
+        9
+      ],
+      "combo_id": "B06_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261236,
+      "signs": [
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        1,
+        2,
+        3,
+        5,
+        8,
+        9
+      ],
+      "combo_id": "B06_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261237,
+      "signs": [
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 6,
+      "active_groups": [
+        0,
+        2,
+        4,
+        6,
+        7,
+        8
+      ],
+      "combo_id": "B06_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261238,
+      "signs": [
+        -1,
+        1,
+        1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "combo_id": "B08_c00",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261239,
+      "signs": [
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c01",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261240,
+      "signs": [
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9
+      ],
+      "combo_id": "B08_c02",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261241,
+      "signs": [
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c03",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261242,
+      "signs": [
+        -1,
+        -1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c04",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261243,
+      "signs": [
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 8,
+      "active_groups": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B08_c05",
+      "role": "dev_val_heldout_dense",
+      "seed": 20261244,
+      "signs": [
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c00",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261281,
+      "sign_string": "--+---+++-",
+      "signs": [
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        -1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c01",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261282,
+      "sign_string": "+--+---+++",
+      "signs": [
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c02",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261283,
+      "sign_string": "-+--+---++",
+      "signs": [
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c03",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261284,
+      "sign_string": "+-+--+---+",
+      "signs": [
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1,
+        1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c04",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261285,
+      "sign_string": "++-+--+---",
+      "signs": [
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1,
+        -1
+      ]
+    },
+    {
+      "B": 10,
+      "active_groups": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "combo_id": "B10_had12_c05",
+      "role": "dev_val_heldout_dense_single_subset",
+      "seed": 20261286,
+      "sign_string": "+++-+--+--",
+      "signs": [
+        1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        -1,
+        1,
+        -1,
+        -1
+      ]
+    }
+  ],
+  "p3_multi_candidate_galleries_and_singleton_na_contract": {
+    "endpoint_scope": "HEAD_ONLY_WITHIN_ROOT_CONSTRUCTED_DELTA_DIAGNOSTIC",
+    "g4_active_non_constant_food101_authors": 5,
+    "galleries": [
+      {
+        "candidate_count": 3,
+        "candidates": [
+          "lindeberg/tiny-bert-sst2-distilled (4,386,178, train_cal)",
+          "marklkelly/bert-tiny-injection-detector (4,386,178, train_cal, grouped root L_root_google_bert_L2_H128)",
+          "xuancoblab2023/tiny-bert-sst2-distilled (4,386,178, dev_val)"
+        ],
+        "gallery_id": "G1_bert_L2_H128_identical_shape_2way",
+        "identical_parameter_shapes": true,
+        "metadata_shape_only_chance": 0.333333,
+        "num_labels": 2,
+        "root_lineage_cluster": "L_root_google_bert_L2_H128",
+        "valid_for_behavioral_retrieval_and_knn": true
+      },
+      {
+        "candidate_count": 50,
+        "candidates_summary": "20 B=1 train_cal + 30 unseen B in {2,4,6,8,10} dev_val constructed checkpoints on merged Saeid/mobilevit-x-small-finetuned-lora-food101 (1,971,733)",
+        "gallery_id": "G2_p2_mobilevit_xs_50ckpt_identical_shape_101way",
+        "identical_parameter_shapes": true,
+        "metadata_shape_only_chance": 0.02,
+        "num_labels": 101,
+        "unseen_dev_val_queries": 30,
+        "valid_for_behavioral_retrieval_and_knn": true
+      },
+      {
+        "candidate_count": 50,
+        "candidates_summary": "20 B=1 train_cal + 30 unseen B in {2,4,6,8,10} dev_val constructed checkpoints on rajkr/mobilenet-v2-food101 (2,353,253)",
+        "gallery_id": "G3_p2_mobilenet_v2_50ckpt_identical_shape_101way",
+        "identical_parameter_shapes": true,
+        "metadata_shape_only_chance": 0.02,
+        "num_labels": 101,
+        "unseen_dev_val_queries": 30,
+        "valid_for_behavioral_retrieval_and_knn": true
+      },
+      {
+        "candidate_count": 6,
+        "candidates": [
+          "evalstate/food101-mobilenet-demo (1,621,381)",
+          "Saeid/mobilevit-x-small-finetuned-lora-food101 (1,971,733)",
+          "rajkr/mobilenet-v2-food101 (2,353,253)",
+          "lakshyaM/convnextv2_femto_food101 (4,887,125)",
+          "Tr13/my_awesome_food_model (5,002,373)",
+          "gabrielganan/efficientnet_b1-food101 (6,642,565)"
+        ],
+        "exact_id_retrieval_status": "N/A_DISTINCT_ARCH_SHAPES_TRIVIALLY_IDENTIFY_SELF",
+        "gallery_id": "G4_real_hf_food101_6author_cross_arch_knn_only",
+        "identical_parameter_shapes": false,
+        "num_labels": 101,
+        "valid_for_behavioral_retrieval_and_knn": "ALIAS_AND_SELF_REMOVED_BEHAVIORAL_KNN_ONLY"
+      }
+    ],
+    "registered_author_heldout_full_subject_efficiency_endpoint": "UNMEASURED_IN_STAGE2_DIAGNOSTIC",
+    "singleton_rule": "Any exact (parent, task, head) singleton cell receives N/A and is excluded from behavioral retrieval/organization and the 3-endpoint P3 efficiency verdict.",
+    "training_efficiency_confirmed_suppressed": true
+  },
+  "preserved_cpu_receipt_v1_2_3_sha256": "29a6c2db748426a7a1c43bbe04c96984e6b4d4d0e531ad2147025bad0755e064",
+  "preserved_failed_l4_dispatches_audit": [
+    {
+      "emitted_or_viewed_dev_val_scores": 0,
+      "modal_app_id": "ap-eRSzlU0aHCaL6xcQTYgPbN",
+      "precise_provider_exception": "AttributeError: 'BertForPreTrainingOutput' object has no attribute 'ndim'",
+      "provider_settled_usd": 0.03714834,
+      "retained_full_reservation_usd": 1.169167,
+      "substantiated_worker_execution_vs_unviewed_scores": "Two parallel L4 workers (vision, text) launched under .map(['vision', 'text']) and ran ~74s wall-clock before sibling-exception cancellation ($0.03714834 provider settled). Text worker failed deterministically inside forward_logits_and_penultimate on its first BERT parent branch (train_cal lindeberg/tiny-bert-sst2-distilled, parent google/bert_uncased_L-2_H-128_A-2, after 2 locate-head validation forwards + 1 first-batch forward on train_cal prior to reaching any text dev_val branch). Vision worker ran concurrently in its own container executing unreturned local forwards in memory prior to .map() cancellation; zero worker payloads, checkpoints, or dev_val scores were ever emitted, persisted, or viewed.",
+      "worker_modalities_launched": [
+        "vision",
+        "text"
+      ],
+      "workers_launched_count": 2
+    },
+    {
+      "emitted_or_viewed_scores": 0,
+      "modal_app_id": "ap-LG7kP9MVB05adGWtrMncEk",
+      "precise_provider_exception": "RuntimeError: Pre-query child sanity failed on evalstate/food101-mobilenet-demo: D_fit_stop acc 0.0000 <= chance 0.0099",
+      "retained_full_reservation_usd": 1.169167,
+      "sealed_test_looks": 0,
+      "text_worker_reach_status": "UNKNOWN_NO_RETURNED_USAGE_RECORD",
+      "vision_worker_forwarded_inputs_before_dfit_stop_exception": {
+        "branch_id": "evalstate__food101-mobilenet-demo",
+        "combined_rows_forwarded_per_parent_and_child": 1152,
+        "d_audit_inputs_included_in_combined_forward": 384,
+        "dev_val_branches_reached": 0,
+        "hook_locate_public_probe_forwards_per_model": 2,
+        "role": "train_cal"
+      },
+      "worker_modalities_launched": [
+        "vision",
+        "text"
+      ],
+      "workers_launched_count": 2
+    },
+    {
+      "emitted_or_viewed_scores": 0,
+      "modal_app_id": "ap-I4TeCP8d7QugPqfQ0sYJVO",
+      "precise_provider_exception": "ValueError: P2 requires >= 60 classes for 10x6 groups, got 0 (Saeid/mobilevit-x-small-finetuned-lora-food101 sidecar metadata num_labels=0 passed to run_p2_superposition_on_root at real_hf_pilot.py:5422)",
+      "retained_full_reservation_usd": 1.169167,
+      "sealed_test_looks": 0,
+      "text_worker_reach_status": "UNKNOWN_NO_RETURNED_USAGE_RECORD",
+      "vision_worker_reach_before_p2_num_labels_exception": {
+        "completed_pre_exception_branches": [
+          "evalstate/food101-mobilenet-demo (0 D_audit forwards, constant negative control)",
+          "rajkr/mobilenet-v2-food101 (P1 + G4 + P2 + P3 G3)",
+          "FraunhoferIOSB/convnextv2-atto-1k-224-finetuned-gtsrb (P1)",
+          "neghani/plantvillage-mobilenetv2 (P1)",
+          "Saeid/mobilevit-x-small-finetuned-lora-food101 (P1 + P3 7-arm + G4; aborted entering P2)"
+        ],
+        "wall_clock_duration_sec": 238
+      },
+      "worker_modalities_launched": [
+        "vision",
+        "text"
+      ],
+      "workers_launched_count": 2
+    }
+  ],
+  "preserved_prescore_v1_2_1_sha256": "e769fead6db20b27186b1f9851a2263227dfa8890ed51f5b2f3f2dfa92498aad",
+  "preserved_prescore_v1_2_2_sha256": "0a1dc0ef66290704ea20c3090444f4eaafed098feff626de35d3a32834d5feb3",
+  "preserved_prescore_v1_2_3_sha256": "9456e26345c9a84d569ef707a9f376180e2767ac985bdc2bf72fa31dbb13306b",
+  "scheduled_9_dev_val_branches_fixed_denominator": {
+    "branches": [
+      {
+        "author_namespace": "saeid",
+        "branch_index": 1,
+        "child_repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+        "child_unique_params": 1971733,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "apple/mobilevit-x-small",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "qualifying_promotion_win_eligible": true,
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "lakshyam",
+        "branch_index": 2,
+        "child_repo_id": "lakshyaM/convnextv2_femto_food101",
+        "child_unique_params": 4887125,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "facebook/convnextv2-femto-1k-224",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "qualifying_promotion_win_eligible": true,
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "omaralshareef",
+        "branch_index": 3,
+        "child_repo_id": "omaralshareef/beans-image-classifier",
+        "child_unique_params": 1520931,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "AI-Lab-Makerere/beans",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "exploratory_small_split_side_grid": {
+          "D_audit": 128,
+          "D_fit_max": 64,
+          "D_prot": 32,
+          "P_probe": 32,
+          "upstream_non_train_rows_available": 261
+        },
+        "modality": "vision",
+        "num_labels": 3,
+        "parent_repo_id": "timm/mobilenetv3_small_100.lamb_in1k",
+        "primary_grid_feasible": false,
+        "primary_grid_status": "N/A_INFEASIBLE_UPSTREAM_SPLIT_261_LT_384_COUNTS_AS_NON_WIN_IN_9_DENOMINATOR",
+        "qualifying_promotion_win_eligible": false,
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "DECLARED_DATASET_BEANS_SMALL_SPLIT_133VAL_128TEST"
+      },
+      {
+        "author_namespace": "tr13",
+        "branch_index": 4,
+        "child_repo_id": "Tr13/my_awesome_food_model",
+        "child_unique_params": 5002373,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "apple/mobilevit-small",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "qualifying_promotion_win_eligible": true,
+        "size_bucket": "5M_to_10M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "gabrielganan",
+        "branch_index": 5,
+        "child_repo_id": "gabrielganan/efficientnet_b1-food101",
+        "child_unique_params": 6642565,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "ethz/food101",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "vision",
+        "num_labels": 101,
+        "parent_repo_id": "google/efficientnet-b1",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "qualifying_promotion_win_eligible": true,
+        "size_bucket": "5M_to_10M",
+        "upstream_split_provenance": "DECLARED_DATASET_FOOD101"
+      },
+      {
+        "author_namespace": "xuancoblab2023",
+        "branch_index": 6,
+        "child_repo_id": "xuancoblab2023/tiny-bert-sst2-distilled",
+        "child_unique_params": 4386178,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "nyu-mll/glue::sst2",
+        "declared_id2label_polarity": {
+          "0": "negative",
+          "1": "positive"
+        },
+        "exact_parent_task_head_retrieval_status": "ELIGIBLE_IN_G1_BERT_L2_H128_3CAND_2WAY_GALLERY",
+        "modality": "text",
+        "num_labels": 2,
+        "observed_dfit_stop_sanity": "FAILED_REGISTERED_ABOVE_CHANCE_DFIT_STOP_25_OF_51_LE_0P50",
+        "parent_repo_id": "google/bert_uncased_L-2_H-128_A-2",
+        "per_branch_disposition": "DESCRIPTIVE_FIDELITY_ONLY_CHANCE_LEVEL_NATIVE_RECOVERY_FLAGGED",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_SST2_CAPPED_P256_DAUDIT320",
+        "qualifying_promotion_win_eligible": false,
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      },
+      {
+        "author_namespace": "gokulsrinivasagan",
+        "branch_index": 7,
+        "child_repo_id": "gokulsrinivasagan/bert_uncased_L-4_H-128_A-2_mnli",
+        "child_unique_params": 4782851,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "nyu-mll/glue::mnli_matched",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "text",
+        "num_labels": 3,
+        "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "qualifying_promotion_win_eligible": true,
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "DECLARED_DATASET_GLUE_MNLI"
+      },
+      {
+        "author_namespace": "ephasad",
+        "branch_index": 8,
+        "child_repo_id": "EphAsad/IllaryiaStories-1M",
+        "child_unique_params": 3745984,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "roneneldan/TinyStories",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "text",
+        "num_labels": 0,
+        "parent_repo_id": "roneneldan/TinyStories-1M",
+        "primary_grid_feasible": true,
+        "primary_grid_status": "ELIGIBLE_PRIMARY_GRID",
+        "qualifying_promotion_win_eligible": true,
+        "size_bucket": "1M_to_5M",
+        "upstream_split_provenance": "DECLARED_DATASET_TINYSTORIES"
+      },
+      {
+        "author_namespace": "anhlehgf",
+        "branch_index": 9,
+        "child_repo_id": "anhleHGF/tiny-electra-sst2-distilled",
+        "child_unique_params": 5741354,
+        "counts_in_9branch_promotion_denominator": true,
+        "dataset": "nyu-mll/glue::sst2",
+        "exact_parent_task_head_retrieval_status": "N/A_SINGLETON_EXACT_PARENT_TASK_HEAD",
+        "modality": "text",
+        "num_labels": 2,
+        "parent_distinct_referenced_float_elements": 6341690,
+        "parent_named_float_entries": 10279028,
+        "parent_repo_id": "bsu-slim/electra-tiny",
+        "parent_within_10m_unique_ceiling": true,
+        "primary_grid_feasible": false,
+        "primary_grid_status": "QUARANTINED_PARENT_NATIVE_FULL_MODULE_STRICT_LOAD_FAILED",
+        "qualifying_promotion_win_eligible": false,
+        "quarantined_pair_forwards_executed": 0,
+        "size_bucket": "5M_to_10M",
+        "upstream_split_provenance": "UNCONFIRMED_UPSTREAM_SPLIT_UNSEALED_FEASIBILITY_ONLY"
+      }
+    ],
+    "descriptive_feasible_branches_count": 7,
+    "fixed_promotion_denominator": 9,
+    "infeasible_na_branches_count": 2,
+    "max_observable_qualifying_wins_over_fixed_9": 6,
+    "max_observable_win_fraction_over_fixed_9": 0.777778,
+    "max_observable_wins_over_fixed_9": 7,
+    "min_wins_required_for_80pct_of_9": 8,
+    "prospective_stage3_5m_10m_expansion_earned": false,
+    "prospective_stage3_promotion_disposition": "STAGE_3_NOT_EARNED",
+    "qualifying_above_chance_dev_branches_count": 6
+  },
+  "schema_version": "muat_real_hf_pilot_prescore_v1_2_4",
+  "v1_2_4_amendment_summary": {
+    "all_22_stage2_branches_verified_causal_or_num_labels_ge_2": true,
+    "fp64_dgemm_cosine_similarity_tie_fix_applied": true,
+    "pilot_study_subcap_usd": 5.55,
+    "saeid_peft_sidecar_num_labels_resolved_to_101": true,
+    "stage3_disposition_locked": "STAGE_3_NOT_EARNED"
+  }
+}
