@@ -1,0 +1,2517 @@
+{
+  "b_complexity_grid": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "billing_envelope": {
+    "cpu_preflight_rate_usd_per_hr": 0.4,
+    "cpu_preflight_target_max_usd": 0.1,
+    "cpu_preflight_timeout_sec": 420,
+    "global_project_cap_usd": 50.0,
+    "gpu_dispatches_authorized_in_this_wave": 0,
+    "gpu_execution_release_flag_required": "--confirm-neon-lane-b-spec-approved",
+    "sole_billing_registry_writer": "gemini-4-carbon_main_thread",
+    "study_id": "lane_b_b10_multiscale",
+    "study_subcap_usd": 2.5
+  },
+  "bound_immutable_upstream_artifacts": {
+    "real_hf_zoo_100k_10m_census_sha256": "ffd63f5dc67ebbe277d73a3c2c60266e4abadfe498f740b9dbb311c9fe90bf30",
+    "real_hf_zoo_100k_10m_eligibility_sidecar_v1_1_sha256": "f5399064c75aa4204f875bc72112b759dfd6e9456db25b793ba08e8b20fb166f",
+    "real_hf_zoo_pilot_prescore_v1_2_3_sha256": "9456e26345c9a84d569ef707a9f376180e2767ac985bdc2bf72fa31dbb13306b"
+  },
+  "comparison_taxonomy": {
+    "architecture_confounded_native_width_contrasts": "Native penultimate width d_act varies across topologies (40, 128, 256, 384, 640, 1280) and is strictly labeled ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST.",
+    "cross_domain_contrasts": "Scale 1 (<= 34,000 controlled Transformer on synthetic 101-class relational sequences) vs Scale 2/3 (1M-10M Real-HF Vision Food-101 & Text MASSIVE) are reported as cross-domain mechanism contrasts, never pooled into one parametric slope.",
+    "fixed_root_unconfounded_subspace_sweeps": {
+      "d_sub_grid": [
+        8,
+        12,
+        16,
+        32
+      ],
+      "rule": "Evaluated within each frozen root separately (d_act >= 40 > 32 across all 9 subjects so d_sub in {8, 12, 16, 32} never clamps)."
+    },
+    "within_task_cross_scale_comparisons": [
+      {
+        "comparison_id": "C_within_food101_101way_1m5m_vs_5m10m",
+        "dataset_key": "ethz/food101",
+        "num_classes": 101,
+        "scale2_1m_5m_roots": [
+          "Saeid/mobilevit-x-small-finetuned-lora-food101 (1,971,733, d_act=384, V_hybrid_conv_vit)",
+          "rajkr/mobilenet-v2-food101 (2,353,253, d_act=1280, V_mbconv_mobilenet)"
+        ],
+        "scale3_5m_10m_roots": [
+          "Tr13/my_awesome_food_model (5,002,373, d_act=640, V_hybrid_conv_vit)",
+          "gabrielganan/efficientnet_b1-food101 (6,642,565, d_act=1280, V_mbconv_mobilenet)"
+        ],
+        "statistical_unit": "4 author-disjoint lineages across 2 matched vision macro-families"
+      },
+      {
+        "comparison_id": "C_within_massive_60way_1m5m_vs_5m10m",
+        "dataset_key": "massive_en_60way",
+        "num_classes": 60,
+        "scale2_1m_5m_roots": [
+          "gokuls/bert_uncased_L-4_H-128_A-2_massive (4,790,204, d_act=128)"
+        ],
+        "scale3_5m_10m_roots": [
+          "gokuls/bert_uncased_L-6_H-128_A-2_massive (5,186,748, d_act=128, fixed-width depth rung)",
+          "gokuls/bert_uncased_L-8_H-128_A-2_massive (5,583,292, d_act=128, fixed-width depth rung)",
+          "gokuls/bert_uncased_L-2_H-256_A-4_massive (9,606,460, d_act=256, joint depth/width contrast)"
+        ],
+        "statistical_unit": "same-author gokuls descriptive cross-size series (never bootstrapped as independent authors; sealed L-12 untouched)"
+      }
+    ]
+  },
+  "escrow_and_quarantine_firewall": {
+    "forbidden_sealed_or_skipped_sub1m_repos": [
+      "apple/mobilevit-xx-small",
+      "facebook/convnextv2-pico-1k-224",
+      "gokuls/bert_uncased_L-12_H-128_A-2_emotion",
+      "gokuls/bert_uncased_L-12_H-128_A-2_massive",
+      "google/bert_uncased_L-12_H-128_A-2",
+      "google/t5-efficient-tiny",
+      "matthieulel/convnextv2-pico-1k-224-galaxy10-decals-full-v2",
+      "roneneldan/TinyStories-8M"
+    ],
+    "quarantined_stage2_child_repos": [
+      "anhleHGF/tiny-electra-sst2-distilled"
+    ],
+    "quarantined_stage2_parent_repos": [
+      "bsu-slim/electra-tiny"
+    ],
+    "sealed_test_looks": 0
+  },
+  "four_role_disjoint_bank_contract": {
+    "real_hf_datasets": {
+      "ethz/food101": {
+        "D_construct_stratum_counts": {
+          "distinct_external_protected_classes": 41,
+          "external_protected_count": 360,
+          "per_group_counts": [
+            84,
+            84,
+            84,
+            84,
+            84,
+            84,
+            84,
+            84,
+            84,
+            84
+          ],
+          "total": 1200
+        },
+        "D_construct_total": 1200,
+        "D_eval_external_protected_count": 84,
+        "D_eval_per_group_counts": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "D_eval_stratum_counts": {
+          "distinct_external_protected_classes": 41,
+          "external_protected_count": 84,
+          "per_group_counts": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "total": 384
+        },
+        "D_eval_total": 384,
+        "D_patch_parents_stratum_counts": {
+          "distinct_external_protected_classes": 16,
+          "external_protected_count": 16,
+          "per_group_counts": [
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "total": 96
+        },
+        "D_patch_parents_total": 96,
+        "D_prot_fit_stratum_counts": {
+          "distinct_external_protected_classes": 41,
+          "external_protected_count": 64,
+          "per_group_counts": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "total": 64
+        },
+        "D_prot_fit_total": 64,
+        "D_qual_external_protected_count": 42,
+        "D_qual_per_group_counts": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "D_qual_stratum_counts": {
+          "distinct_external_protected_classes": 41,
+          "external_protected_count": 42,
+          "per_group_counts": [
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15,
+            15
+          ],
+          "total": 192
+        },
+        "D_qual_total": 192,
+        "P_probe_stratum_counts": {
+          "distinct_external_protected_classes": 40,
+          "external_protected_count": 40,
+          "per_group_counts": [
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28,
+            28
+          ],
+          "total": 320
+        },
+        "P_probe_total": 320,
+        "all_6_banks_pairwise_disjoint": true,
+        "bank_digests": {
+          "D_construct_sha256": "497ed39064d194e940c53453c6a0030fbcd018c235c70ef8d5b5b344cb04e174",
+          "D_eval_sha256": "fb9b7daa552a9270200f889798eca7e5e44b19a31579076ea171e62c2f4ccf51",
+          "D_patch_parents_sha256": "cd349a3e86fb76c5d3bf68f1b509f0b1a5b588845e088d26ca2abf5b63385042",
+          "D_prot_fit_sha256": "449b5b5ac82b98cc6409c46b10f86bfe81bed96b4ca571cb1ef9cc6795c5e0a5",
+          "D_qual_sha256": "979896aa1b019111dab59ddefbe561c52e13a35bdb2d1c93e347b151f9c58529",
+          "P_probe_sha256": "e6fa9b42846fa78f8f2aa7e043c64fe2a2c50c5cd4a2a56a21935af69c5c3c12"
+        },
+        "disjoint_from_p1_prefix": 1152,
+        "disjoint_from_p3_tail": 448
+      },
+      "massive_en_60way": {
+        "D_construct_stratum_counts": {
+          "distinct_external_protected_classes": 0,
+          "external_protected_count": 0,
+          "per_group_counts": [
+            123,
+            123,
+            122,
+            122,
+            100,
+            122,
+            122,
+            122,
+            122,
+            122
+          ],
+          "total": 1200
+        },
+        "D_construct_total": 1200,
+        "D_eval_external_protected_count": 0,
+        "D_eval_per_group_counts": [
+          39,
+          39,
+          39,
+          39,
+          38,
+          38,
+          38,
+          38,
+          38,
+          38
+        ],
+        "D_eval_stratum_counts": {
+          "distinct_external_protected_classes": 0,
+          "external_protected_count": 0,
+          "per_group_counts": [
+            39,
+            39,
+            39,
+            39,
+            38,
+            38,
+            38,
+            38,
+            38,
+            38
+          ],
+          "total": 384
+        },
+        "D_eval_total": 384,
+        "D_patch_parents_stratum_counts": {
+          "distinct_external_protected_classes": 0,
+          "external_protected_count": 0,
+          "per_group_counts": [
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            9,
+            9,
+            9,
+            9
+          ],
+          "total": 96
+        },
+        "D_patch_parents_total": 96,
+        "D_prot_fit_stratum_counts": {
+          "distinct_external_protected_classes": 0,
+          "external_protected_count": 0,
+          "per_group_counts": [
+            7,
+            7,
+            7,
+            7,
+            6,
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "total": 64
+        },
+        "D_prot_fit_total": 64,
+        "D_qual_external_protected_count": 0,
+        "D_qual_per_group_counts": [
+          20,
+          20,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19,
+          19
+        ],
+        "D_qual_stratum_counts": {
+          "distinct_external_protected_classes": 0,
+          "external_protected_count": 0,
+          "per_group_counts": [
+            20,
+            20,
+            19,
+            19,
+            19,
+            19,
+            19,
+            19,
+            19,
+            19
+          ],
+          "total": 192
+        },
+        "D_qual_total": 192,
+        "P_probe_stratum_counts": {
+          "distinct_external_protected_classes": 0,
+          "external_protected_count": 0,
+          "per_group_counts": [
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32,
+            32
+          ],
+          "total": 320
+        },
+        "P_probe_total": 320,
+        "all_6_banks_pairwise_disjoint": true,
+        "bank_digests": {
+          "D_construct_sha256": "55ea02356b129f2cc78f0044ecfaaffc4cab119b1b49eaca5d1f0bb124316ff2",
+          "D_eval_sha256": "bcef8dd512bd5fd3185b17bda26614fb3b1b753bedbdbfb6ac19c409178cf3f3",
+          "D_patch_parents_sha256": "b7ce5ffd259cc5313c38f66e33f6d94aeadcb151159048c4f5d27af477c16aa2",
+          "D_prot_fit_sha256": "c801bd5f05206e3013363bf96f0b57345fc9dafc09d0b8a98cb2d88224199bc0",
+          "D_qual_sha256": "eea32244ed92facf13cbb6a0a5b62526743ffd5af2c7aa437d6f0deb5caed7a2",
+          "P_probe_sha256": "09ae7be58ecb0a3693fa94a340dd5fb8323cd80a5b088f2e2ade1bf911a556a8"
+        },
+        "disjoint_from_p1_prefix": 0,
+        "disjoint_from_p3_tail": 448
+      }
+    },
+    "scale1_base_train_sha256": "3bc84fdcd37c7012d84b2a401395e853f10f893813b89407bbcab931cc4408bc",
+    "scale1_synthetic_101class": {
+      "D_construct_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 360,
+        "per_group_counts": [
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84,
+          84
+        ],
+        "total": 1200
+      },
+      "D_construct_total": 1200,
+      "D_eval_external_protected_count": 84,
+      "D_eval_per_group_counts": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "D_eval_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 84,
+        "per_group_counts": [
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30,
+          30
+        ],
+        "total": 384
+      },
+      "D_eval_total": 384,
+      "D_patch_parents_stratum_counts": {
+        "distinct_external_protected_classes": 16,
+        "external_protected_count": 16,
+        "per_group_counts": [
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8
+        ],
+        "total": 96
+      },
+      "D_patch_parents_total": 96,
+      "D_prot_fit_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 64,
+        "per_group_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "total": 64
+      },
+      "D_prot_fit_total": 64,
+      "D_qual_external_protected_count": 42,
+      "D_qual_per_group_counts": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "D_qual_stratum_counts": {
+        "distinct_external_protected_classes": 41,
+        "external_protected_count": 42,
+        "per_group_counts": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "total": 192
+      },
+      "D_qual_total": 192,
+      "P_probe_stratum_counts": {
+        "distinct_external_protected_classes": 40,
+        "external_protected_count": 40,
+        "per_group_counts": [
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28,
+          28
+        ],
+        "total": 320
+      },
+      "P_probe_total": 320,
+      "all_6_banks_pairwise_disjoint": true,
+      "bank_digests": {
+        "D_construct_sha256": "c27607c3c5ad4a3605f38f336ce31a6a9d7013d18f046c1d09c1cd0730b3eb3e",
+        "D_eval_sha256": "2f171c1ca9e09736267bc794248dc18951ef6aa2454b997d01936cb9e063f9d7",
+        "D_patch_parents_sha256": "06c095fef13c752da2979424b8bb766673b417a4b11645426afedaf5c37198fc",
+        "D_prot_fit_sha256": "43a1b94a85d5f86f629a3f9298d9326fb8a2f5d7a2e5b1cfc03c953afa071c0a",
+        "D_qual_sha256": "f66d1cf3897458bd0d9f6667ecbec7e2090b84463ba57135676303c3930e5782",
+        "P_probe_sha256": "ec72b7d96cdeac1ebcd8fe2e78925df213205b16cbe791656f880be63e04e543"
+      },
+      "disjoint_from_p1_prefix": 0,
+      "disjoint_from_p3_tail": 0
+    }
+  },
+  "frozen_lane_b_code_digests": {
+    "milestones/scripts/modal_lane_b_multiscale_b10.py": "fc710cc0087f3b7000e158f5c28c5b1ce04f1a911f403088a1cbaeced7a5920b",
+    "model_zoo/muat_lib/multiscale_b10_sweep.py": "f07ed260ac525c9e42620e93d5b98a0e0751ba1ba386cf9924458cc42c60d2ce",
+    "model_zoo/muat_lib/tests/test_multiscale_b10_sweep.py": "0e8a6a2674fb58fd7b70e2b8952de8ba170f7b2a4a3920ccbca27e75ffba5ed3"
+  },
+  "frozen_prereg_markdown_sha256": "a3c7989aaf65b4e42ea6608c0083a564c6b4ff0446b1876db586fc6aea4c152f",
+  "hard_unique_param_ceiling": 10000000,
+  "massive_60intent_bijection_audit": {
+    "first_seen_string_ordering_used": false,
+    "ordered_60_intents": [
+      "datetime_query",
+      "iot_hue_lightchange",
+      "transport_ticket",
+      "takeaway_query",
+      "qa_stock",
+      "general_greet",
+      "recommendation_events",
+      "music_dislikeness",
+      "iot_wemo_off",
+      "cooking_recipe",
+      "qa_currency",
+      "transport_traffic",
+      "general_quirky",
+      "weather_query",
+      "audio_volume_up",
+      "email_addcontact",
+      "takeaway_order",
+      "email_querycontact",
+      "iot_hue_lightup",
+      "recommendation_locations",
+      "play_audiobook",
+      "lists_createoradd",
+      "news_query",
+      "alarm_query",
+      "iot_wemo_on",
+      "general_joke",
+      "qa_definition",
+      "social_query",
+      "music_settings",
+      "audio_volume_other",
+      "calendar_remove",
+      "iot_hue_lightdim",
+      "calendar_query",
+      "email_sendemail",
+      "iot_cleaning",
+      "audio_volume_down",
+      "play_radio",
+      "cooking_query",
+      "datetime_convert",
+      "qa_maths",
+      "iot_hue_lightoff",
+      "iot_hue_lighton",
+      "transport_query",
+      "music_likeness",
+      "email_query",
+      "play_music",
+      "audio_volume_mute",
+      "social_post",
+      "alarm_set",
+      "qa_factoid",
+      "calendar_set",
+      "play_game",
+      "alarm_remove",
+      "lists_remove",
+      "transport_taxi",
+      "recommendation_movies",
+      "iot_coffee",
+      "music_query",
+      "play_podcasts",
+      "lists_query"
+    ],
+    "ordered_60_intents_sha256": "626b7c00f8d20b36f4b2e137d467a4103f51e575168a5d342a0758c85ebff1fc",
+    "silent_identity_fallback_used": false,
+    "source_dataset": "SetFit/amazon_massive_intent_en-US",
+    "splits_verified": [
+      "validation",
+      "test"
+    ],
+    "streamed_rows_checked": 5007,
+    "strict_1to1_bijection_verified": true,
+    "unique_intent_ids": 60,
+    "unique_intent_texts": 60
+  },
+  "principle7_latent_geometry_readouts_spec": {
+    "dz_grid": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20,
+      32
+    ],
+    "frozen_tv_tolerance": 0.05,
+    "knn_k_grid": [
+      1,
+      3,
+      5
+    ],
+    "probe_budgets_compared": [
+      "crowded_P160",
+      "scaled_P_min320_max32_32xB"
+    ],
+    "readouts": [
+      "1_dz_95pct_effective_latent_dimension_and_wave7_theorem74_b_minus_r_floor",
+      "2_parent_centered_behavioral_principal_angles_with_95pct_bootstrap_ci",
+      "3_self_and_alias_removed_behavioral_knn_group_subset_purity_k_1_3_5",
+      "4_patch_conflict_50_50_nonadditivity_residual_tv_vs_muat_zero_shot_composition"
+    ]
+  },
+  "scale1_architecture_and_exclusion_audit": {
+    "anchor_arch_id": "scale1_tf_34k_101way",
+    "anchor_component_totals": {
+      "LayerNorm_params": 400,
+      "attention_and_ffn_params": 27456,
+      "output_readout_101class_head_params": 4141,
+      "token_and_positional_embedding_params": 1920,
+      "total_unique_params_by_data_ptr": 33917
+    },
+    "anchor_hyperparameters": {
+      "d_ff": 88,
+      "d_model": 40,
+      "n_heads": 4,
+      "n_layers": 2,
+      "num_classes": 101,
+      "seq_len": 16,
+      "vocab_size": 32
+    },
+    "anchor_layer_breakdown": [
+      {
+        "counted_in_unique_total": true,
+        "name": "pos_emb",
+        "numel": 640,
+        "shape": [
+          1,
+          16,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "tok_emb.weight",
+        "numel": 1280,
+        "shape": [
+          32,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ln1.weight",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ln1.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.qkv.weight",
+        "numel": 4800,
+        "shape": [
+          120,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.qkv.bias",
+        "numel": 120,
+        "shape": [
+          120
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.proj.weight",
+        "numel": 1600,
+        "shape": [
+          40,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.proj.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ln2.weight",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ln2.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ff1.weight",
+        "numel": 3520,
+        "shape": [
+          88,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ff1.bias",
+        "numel": 88,
+        "shape": [
+          88
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ff2.weight",
+        "numel": 3520,
+        "shape": [
+          40,
+          88
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.0.ff2.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ln1.weight",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ln1.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.qkv.weight",
+        "numel": 4800,
+        "shape": [
+          120,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.qkv.bias",
+        "numel": 120,
+        "shape": [
+          120
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.proj.weight",
+        "numel": 1600,
+        "shape": [
+          40,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.proj.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ln2.weight",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ln2.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ff1.weight",
+        "numel": 3520,
+        "shape": [
+          88,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ff1.bias",
+        "numel": 88,
+        "shape": [
+          88
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ff2.weight",
+        "numel": 3520,
+        "shape": [
+          40,
+          88
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "blocks.1.ff2.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "ln_f.weight",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "ln_f.bias",
+        "numel": 40,
+        "shape": [
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "head.weight",
+        "numel": 4040,
+        "shape": [
+          101,
+          40
+        ]
+      },
+      {
+        "counted_in_unique_total": true,
+        "name": "head.bias",
+        "numel": 101,
+        "shape": [
+          101
+        ]
+      }
+    ],
+    "anchor_tied_groups": [],
+    "anchor_unique_params_by_data_ptr": 33917,
+    "d_act_exceeds_max_dsub_32": true,
+    "excluded_s1_comparison_cells": [
+      {
+        "arch_id": "s1_gru_35k",
+        "exclusion_reason": "Exceeds strict <= 34,000 Scale-1 storage ceiling even with an 8-class head (35,608 > 34,000), and reaches 40,909 > 34,000 with a 101-class head.",
+        "unique_params_101class_head": 40909,
+        "unique_params_8class_head": 35608
+      },
+      {
+        "arch_id": "s1_tf_34k_unadjusted_d44",
+        "exclusion_reason": "Fits <= 34,000 only with an 8-class readout head (33,976); expanding nn.Linear(44, 8) (360p) to nn.Linear(44, 101) (4,545p) yields 38,161 > 34,000. Reducing d_model from 44 to 40 (with vocab=32, seq_len=16, d_ff=88) yields 33,917 <= 34,000 while keeping d_act=40 > max(d_sub)=32.",
+        "unique_params_101class_head": 38161,
+        "unique_params_8class_head": 33976
+      }
+    ],
+    "hard_scale1_ceiling": 34000,
+    "strictly_within_34k_ceiling": true
+  },
+  "scale3_5m_10m_complete_sidecar_accounting": [
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-6_H-128_A-2_emotion",
+      "child_revision": "4192b6d44b83344bf0966031f911f80abba21056",
+      "child_unique_params": 5179782,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_6_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 6,
+      "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-6_H-128_A-2_massive",
+      "child_revision": "79ea75f805c5b11b0b9d9d7eb7300fbfbf413606",
+      "child_unique_params": 5186748,
+      "disposition": "PINNED_ACTIVE_SCALE3_B10_ROOT",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 60,
+      "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2"
+    },
+    {
+      "child_repo_id": "aodiniz/bert_uncased_L-6_H-128_A-2_cord19-200616",
+      "child_revision": "f46c0227955b47f67b532ce34a64276d30035ec4",
+      "child_unique_params": 5209786,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2"
+    },
+    {
+      "child_repo_id": "aodiniz/bert_uncased_L-6_H-128_A-2_cord19-200616_squad2_covid-qna",
+      "child_revision": "71958a25627dac4c32125638466b6d89caf224c8",
+      "child_unique_params": 5162754,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2"
+    },
+    {
+      "child_repo_id": "aodiniz/bert_uncased_L-6_H-128_A-2_squad2",
+      "child_revision": "4d9a1c5e8044ec59f89b2e3f62989f5711ceecc2",
+      "child_unique_params": 5162754,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-8_H-128_A-2_massive",
+      "child_revision": "8b498dc8d6975514d1880d4fbf8d77692b329cf2",
+      "child_unique_params": 5583292,
+      "disposition": "PINNED_ACTIVE_SCALE3_B10_ROOT",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 60,
+      "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-8_H-128_A-2_emotion",
+      "child_revision": "175e2943f2f1662837c74e26cb045a5b59401b5a",
+      "child_unique_params": 5576326,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_6_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 6,
+      "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2"
+    },
+    {
+      "child_repo_id": "bansalaman18/reranker-bert-uncased_L-8_H-128_A-2-msmarco-bce",
+      "child_revision": "98559543797357cf19d6a5592839528f1c00538e",
+      "child_unique_params": 5575681,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_1_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 1,
+      "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2"
+    },
+    {
+      "child_repo_id": "bansalaman18/bert-uncased_L-8_H-128_A-2",
+      "child_revision": "bf59fd607e1a49a859726cc10a139c2b1cc1ef59",
+      "child_unique_params": 5653622,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-12_H-128_A-2_emotion",
+      "child_revision": "b236aef3e00b077c19345e915005f2f5ab4dcbec",
+      "child_unique_params": 6369414,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 6,
+      "parent_repo_id": "google/bert_uncased_L-12_H-128_A-2"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-12_H-128_A-2_massive",
+      "child_revision": "97eac264fa8ed8f971880802029fbd1d6a3b5b36",
+      "child_unique_params": 6376380,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 60,
+      "parent_repo_id": "google/bert_uncased_L-12_H-128_A-2"
+    },
+    {
+      "child_repo_id": "postbot/bert_uncased_L-2_H-256_A-4-mlm-multi-emails-hq",
+      "child_revision": "feb060eeadcef7a3208fecace000614ee264d077",
+      "child_unique_params": 9622074,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-2_H-256_A-4_emotion",
+      "child_revision": "24f36745fa91d0079b141db1a8c2c6343e065d85",
+      "child_unique_params": 9592582,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_6_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 6,
+      "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4"
+    },
+    {
+      "child_repo_id": "gokuls/bert_uncased_L-2_H-256_A-4_massive",
+      "child_revision": "1d65f556928842fdc4f27f293bef243070ccebdb",
+      "child_unique_params": 9606460,
+      "disposition": "PINNED_ACTIVE_SCALE3_B10_ROOT",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 60,
+      "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4"
+    },
+    {
+      "child_repo_id": "gokulsrinivasagan/bert_uncased_L-2_H-256_A-4_rte",
+      "child_revision": "b638c3d897d79ebd7001778d86fd3d2e4fa414ca",
+      "child_unique_params": 9591554,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4"
+    },
+    {
+      "child_repo_id": "gokulsrinivasagan/bert_uncased_L-2_H-256_A-4_qqp",
+      "child_revision": "ed0135976149837b9d0ea3031571ee1ebadf3e75",
+      "child_unique_params": 9591554,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_0_LT_60_FOR_10x6_GROUPS",
+      "family_id": "T_bi_encoder_bert",
+      "modality": "text",
+      "num_labels": 0,
+      "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4"
+    },
+    {
+      "child_repo_id": "Tr13/my_awesome_food_model",
+      "child_revision": "f5e60c68b32ae5b04b954a7e97efca59e197c25a",
+      "child_unique_params": 5002373,
+      "disposition": "PINNED_ACTIVE_SCALE3_B10_ROOT",
+      "family_id": "V_hybrid_conv_vit",
+      "modality": "vision",
+      "num_labels": 101,
+      "parent_repo_id": "apple/mobilevit-small"
+    },
+    {
+      "child_repo_id": "gabrielganan/efficientnet_b1-food101",
+      "child_revision": "43641fcf5d5c6749c4ce712e8bf443549052b229",
+      "child_unique_params": 6642565,
+      "disposition": "PINNED_ACTIVE_SCALE3_B10_ROOT",
+      "family_id": "V_mbconv_mobilenet",
+      "modality": "vision",
+      "num_labels": 101,
+      "parent_repo_id": "google/efficientnet-b1"
+    },
+    {
+      "child_repo_id": "ThatOrJohn/efficientnet-b1-pineapple",
+      "child_revision": "1e59106fc09ed3310a298d096ba438373625c2d0",
+      "child_unique_params": 6515746,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_2_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_mbconv_mobilenet",
+      "modality": "vision",
+      "num_labels": 2,
+      "parent_repo_id": "google/efficientnet-b1"
+    },
+    {
+      "child_repo_id": "DBD-research-group/EfficientNet-B1-BirdSet-XCM",
+      "child_revision": "5de418bfb9604750f9df6c43ec65e515dbbaec6e",
+      "child_unique_params": 7039099,
+      "disposition": "EXCLUDED_UNDECLARED_NON_FOOD101_OR_NON_MASSIVE_DATASET",
+      "family_id": "V_mbconv_mobilenet",
+      "modality": "vision",
+      "num_labels": 411,
+      "parent_repo_id": "google/efficientnet-b1"
+    },
+    {
+      "child_repo_id": "matthieulel/convnextv2-pico-1k-224-finetuned-galaxy10-decals",
+      "child_revision": "92e294f46920c43fca8a6b2829b9cd8e8a8bda94",
+      "child_unique_params": 8558410,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "V_modern_convnext",
+      "modality": "vision",
+      "num_labels": 10,
+      "parent_repo_id": "facebook/convnextv2-pico-1k-224"
+    },
+    {
+      "child_repo_id": "matthieulel/convnextv2-pico-1k-224-galaxy10-decals-full-v2",
+      "child_revision": "f8e17151a602fdca5fe9f9ff194afaf5e7b0d713",
+      "child_unique_params": 8558410,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "V_modern_convnext",
+      "modality": "vision",
+      "num_labels": 10,
+      "parent_repo_id": "facebook/convnextv2-pico-1k-224"
+    },
+    {
+      "child_repo_id": "zkdeng/10-convnextv2-pico-1k-224-finetuned-spiderTraining20-500",
+      "child_revision": "5522dd1ecf671f4c168c2ec6752e9816664e91b7",
+      "child_unique_params": 8563540,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "V_modern_convnext",
+      "modality": "vision",
+      "num_labels": 20,
+      "parent_repo_id": "facebook/convnextv2-pico-1k-224"
+    },
+    {
+      "child_repo_id": "Lanxi24/seventeen-classifier-pico-v1",
+      "child_revision": "8953f9816779f84516bffbcf36e02a63ba5bc9f7",
+      "child_unique_params": 8559949,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "V_modern_convnext",
+      "modality": "vision",
+      "num_labels": 13,
+      "parent_repo_id": "facebook/convnextv2-pico-1k-224"
+    },
+    {
+      "child_repo_id": "pufanyi/SC4001-convnextv2-pico-1k-224-wsd-adamw",
+      "child_revision": "eb9590537e7912a4207dc972aebe37a6af1aa0ae",
+      "child_unique_params": 8605606,
+      "disposition": "EXCLUDED_SEALED_STAGE4_ESCROW_ZERO_LOOKS",
+      "family_id": "V_modern_convnext",
+      "modality": "vision",
+      "num_labels": 102,
+      "parent_repo_id": "facebook/convnextv2-pico-1k-224"
+    },
+    {
+      "child_repo_id": "wambugu71/crop_leaf_diseases_vit",
+      "child_revision": "7d5b32bcd6f83a2f57e7e0346358fad276296877",
+      "child_unique_params": 5526925,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_13_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 13,
+      "parent_repo_id": "WinKawaks/vit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "abidlabs/mnist-vit-tiny-1min",
+      "child_revision": "9f462612c6a055b4a806f861420898537b2d43ce",
+      "child_unique_params": 5526346,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_10_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 10,
+      "parent_repo_id": "WinKawaks/vit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "Ganaa614/vit-tiny-patch16-224activity_recognition_4feats",
+      "child_revision": "b2cfdf08fc420c1212fa74bb8d5b143a58f7349c",
+      "child_unique_params": 5525188,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_4_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 4,
+      "parent_repo_id": "WinKawaks/vit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "jalaneunos/vit-tiny-patch16-224-winkawaks",
+      "child_revision": "47cc262cc7a968e5a87b4eb79b26521afbac1fa9",
+      "child_unique_params": 5524802,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_2_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 2,
+      "parent_repo_id": "WinKawaks/vit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "aditya04s101/vit-tiny-lfw-faces",
+      "child_revision": "b06738d2ef4b4f3501e8bd6dc8b1a62fde8a08cc",
+      "child_unique_params": 5536382,
+      "disposition": "EXCLUDED_UNDECLARED_NON_FOOD101_OR_NON_MASSIVE_DATASET",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 62,
+      "parent_repo_id": "WinKawaks/vit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "fancifulcrow/deit-tiny-patch16-224-finetuned-cifar10",
+      "child_revision": "ae123ca5255f149bfd3d84a1a72cb1adc06c763f",
+      "child_unique_params": 5526346,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_10_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 10,
+      "parent_repo_id": "facebook/deit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "MakAIHealthLab/deit-tiny-patch16-224-finetuned-papsmear",
+      "child_revision": "447e61404b5fb2d3f3c7cf82bb537cf52d144191",
+      "child_unique_params": 5525574,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_6_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 6,
+      "parent_repo_id": "facebook/deit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "gcperk20/deit-tiny-patch16-224-finetuned-piid",
+      "child_revision": "0aaacb7f99a2b6e66cadbf3997dda12d6c4d0d9d",
+      "child_unique_params": 5525188,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_4_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 4,
+      "parent_repo_id": "facebook/deit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "igggorevnaa/results",
+      "child_revision": "91cc97ca7da24b6c9e401346859d5fe88564c702",
+      "child_unique_params": 5526346,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_10_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 10,
+      "parent_repo_id": "facebook/deit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "SodaXII/deit-tiny-patch16-224_rice-leaf-disease-augmented-v4_fft",
+      "child_revision": "2cce5c5e35e971cf645415eddb9116c5ada70bc0",
+      "child_unique_params": 5525960,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_8_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 8,
+      "parent_repo_id": "facebook/deit-tiny-patch16-224"
+    },
+    {
+      "child_repo_id": "Ganaa614/deit-tiny-distilled-patch16-224activity_recognition_4feats",
+      "child_revision": "1bdf327771991eac1346c9c3e7dd09a4ae12e744",
+      "child_unique_params": 5525572,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_4_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 4,
+      "parent_repo_id": "facebook/deit-tiny-distilled-patch16-224"
+    },
+    {
+      "child_repo_id": "Ganaa614/deit-emotion_model_6feats_small",
+      "child_revision": "82064404094b1a3ac9a6ad642c988de40c8dbe7a",
+      "child_unique_params": 5525958,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_6_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 6,
+      "parent_repo_id": "facebook/deit-tiny-distilled-patch16-224"
+    },
+    {
+      "child_repo_id": "Ganaa614/deit-tiny-distilled-patch16-224emotion_model_binary_deit",
+      "child_revision": "cca1ccbf0072aa984cd0d76a867d8b00ad3884ac",
+      "child_unique_params": 5525186,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_2_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 2,
+      "parent_repo_id": "facebook/deit-tiny-distilled-patch16-224"
+    },
+    {
+      "child_repo_id": "Ganaa614/deit-emotion_model_6feats_mid",
+      "child_revision": "1e48f7c2d9eea22ae7ebf3140249a7338d82dea3",
+      "child_unique_params": 5525765,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_5_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 5,
+      "parent_repo_id": "facebook/deit-tiny-distilled-patch16-224"
+    },
+    {
+      "child_repo_id": "Ganaa614/deit-tiny-distilled-patch16-224emotion_model_6feats_big",
+      "child_revision": "aab22fa5a868186353538a7767d880c97086bf5c",
+      "child_unique_params": 5525186,
+      "disposition": "EXCLUDED_INSUFFICIENT_LABEL_CARDINALITY_2_LT_60_FOR_10x6_GROUPS",
+      "family_id": "V_patch_vit",
+      "modality": "vision",
+      "num_labels": 2,
+      "parent_repo_id": "facebook/deit-tiny-distilled-patch16-224"
+    },
+    {
+      "child_repo_id": "anhleHGF/tiny-electra-sst2-distilled",
+      "child_revision": "3fa7a4db0be7e99b1aa60a706cdcfc46e5207ce3",
+      "child_unique_params": 5741354,
+      "disposition": "EXCLUDED_OPTION1_QUARANTINED_PARENT_STRICT_LOAD_FAILED",
+      "family_id": "T_factorized_disc_encoder",
+      "modality": "text",
+      "num_labels": 2,
+      "parent_repo_id": "bsu-slim/electra-tiny"
+    }
+  ],
+  "schema_version": "muat_lane_b_multiscale_b10_complexity_manifest_v1",
+  "shared_target_law": {
+    "alpha": 0.75,
+    "b10_hadamard12_max_abs_normalized_dot": 0.2,
+    "b10_hadamard12_pairwise_normalized_dots": [
+      0.0,
+      -0.2,
+      -0.2,
+      -0.2,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.2,
+      -0.2,
+      -0.2,
+      0.0,
+      -0.2,
+      0.0,
+      0.0
+    ],
+    "b10_hadamard12_sign_strings": [
+      "--+---+++-",
+      "+--+---+++",
+      "-+--+---++",
+      "+-+--+---+",
+      "++-+--+---",
+      "+++-+--+--"
+    ],
+    "b10_single_active_subset_note": "At B=10 over 10 active groups, 1 active subset S={0..9} carries 6 distinct truncated Hadamard-12 target functions.",
+    "collision_rule": "t = pi_s(y_true); changed subset is t != argmax(p_0) (target prob gain >= 0.375); collisions t == argmax(p_0) are tracked separately without substitute classes.",
+    "frozen_50_combinations": [
+      {
+        "B": 1,
+        "active_groups": [
+          0
+        ],
+        "combo_id": "B01_g0_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261201,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          0
+        ],
+        "combo_id": "B01_g0_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261202,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          1
+        ],
+        "combo_id": "B01_g1_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261203,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          1
+        ],
+        "combo_id": "B01_g1_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261204,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          2
+        ],
+        "combo_id": "B01_g2_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261205,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          2
+        ],
+        "combo_id": "B01_g2_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261206,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          3
+        ],
+        "combo_id": "B01_g3_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261207,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          3
+        ],
+        "combo_id": "B01_g3_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261208,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          4
+        ],
+        "combo_id": "B01_g4_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261209,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          4
+        ],
+        "combo_id": "B01_g4_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261210,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          5
+        ],
+        "combo_id": "B01_g5_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261211,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          5
+        ],
+        "combo_id": "B01_g5_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261212,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          6
+        ],
+        "combo_id": "B01_g6_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261213,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          6
+        ],
+        "combo_id": "B01_g6_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261214,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          7
+        ],
+        "combo_id": "B01_g7_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261215,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          7
+        ],
+        "combo_id": "B01_g7_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261216,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          8
+        ],
+        "combo_id": "B01_g8_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261217,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          8
+        ],
+        "combo_id": "B01_g8_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261218,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          9
+        ],
+        "combo_id": "B01_g9_spos",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261219,
+        "signs": [
+          1
+        ]
+      },
+      {
+        "B": 1,
+        "active_groups": [
+          9
+        ],
+        "combo_id": "B01_g9_sneg",
+        "role": "train_cal_sparse_basis",
+        "seed": 20261220,
+        "signs": [
+          -1
+        ]
+      },
+      {
+        "B": 2,
+        "active_groups": [
+          0,
+          5
+        ],
+        "combo_id": "B02_c00",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261221,
+        "signs": [
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 2,
+        "active_groups": [
+          1,
+          6
+        ],
+        "combo_id": "B02_c01",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261222,
+        "signs": [
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 2,
+        "active_groups": [
+          2,
+          7
+        ],
+        "combo_id": "B02_c02",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261223,
+        "signs": [
+          1,
+          1
+        ]
+      },
+      {
+        "B": 2,
+        "active_groups": [
+          3,
+          8
+        ],
+        "combo_id": "B02_c03",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261224,
+        "signs": [
+          -1,
+          -1
+        ]
+      },
+      {
+        "B": 2,
+        "active_groups": [
+          4,
+          9
+        ],
+        "combo_id": "B02_c04",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261225,
+        "signs": [
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 2,
+        "active_groups": [
+          0,
+          9
+        ],
+        "combo_id": "B02_c05",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261226,
+        "signs": [
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 4,
+        "active_groups": [
+          0,
+          1,
+          5,
+          6
+        ],
+        "combo_id": "B04_c00",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261227,
+        "signs": [
+          1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 4,
+        "active_groups": [
+          2,
+          3,
+          7,
+          8
+        ],
+        "combo_id": "B04_c01",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261228,
+        "signs": [
+          -1,
+          1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 4,
+        "active_groups": [
+          0,
+          4,
+          6,
+          9
+        ],
+        "combo_id": "B04_c02",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261229,
+        "signs": [
+          1,
+          1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "B": 4,
+        "active_groups": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "combo_id": "B04_c03",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261230,
+        "signs": [
+          -1,
+          -1,
+          1,
+          1
+        ]
+      },
+      {
+        "B": 4,
+        "active_groups": [
+          0,
+          2,
+          4,
+          7
+        ],
+        "combo_id": "B04_c04",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261231,
+        "signs": [
+          1,
+          -1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 4,
+        "active_groups": [
+          1,
+          4,
+          8,
+          9
+        ],
+        "combo_id": "B04_c05",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261232,
+        "signs": [
+          -1,
+          1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 6,
+        "active_groups": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          7
+        ],
+        "combo_id": "B06_c00",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261233,
+        "signs": [
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 6,
+        "active_groups": [
+          2,
+          3,
+          4,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B06_c01",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261234,
+        "signs": [
+          -1,
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 6,
+        "active_groups": [
+          0,
+          1,
+          4,
+          5,
+          8,
+          9
+        ],
+        "combo_id": "B06_c02",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261235,
+        "signs": [
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 6,
+        "active_groups": [
+          0,
+          3,
+          4,
+          6,
+          7,
+          9
+        ],
+        "combo_id": "B06_c03",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261236,
+        "signs": [
+          -1,
+          -1,
+          1,
+          1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 6,
+        "active_groups": [
+          1,
+          2,
+          3,
+          5,
+          8,
+          9
+        ],
+        "combo_id": "B06_c04",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261237,
+        "signs": [
+          1,
+          -1,
+          -1,
+          1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 6,
+        "active_groups": [
+          0,
+          2,
+          4,
+          6,
+          7,
+          8
+        ],
+        "combo_id": "B06_c05",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261238,
+        "signs": [
+          -1,
+          1,
+          1,
+          -1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 8,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "combo_id": "B08_c00",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261239,
+        "signs": [
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 8,
+        "active_groups": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B08_c01",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261240,
+        "signs": [
+          -1,
+          1,
+          -1,
+          1,
+          -1,
+          1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 8,
+        "active_groups": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "combo_id": "B08_c02",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261241,
+        "signs": [
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "B": 8,
+        "active_groups": [
+          0,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B08_c03",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261242,
+        "signs": [
+          -1,
+          -1,
+          1,
+          1,
+          -1,
+          -1,
+          1,
+          1
+        ]
+      },
+      {
+        "B": 8,
+        "active_groups": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B08_c04",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261243,
+        "signs": [
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 8,
+        "active_groups": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B08_c05",
+        "role": "dev_val_heldout_dense",
+        "seed": 20261244,
+        "signs": [
+          -1,
+          1,
+          1,
+          -1,
+          1,
+          -1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 10,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B10_had12_c00",
+        "role": "dev_val_heldout_dense_single_subset",
+        "seed": 20261281,
+        "sign_string": "--+---+++-",
+        "signs": [
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          -1,
+          1,
+          1,
+          1,
+          -1
+        ]
+      },
+      {
+        "B": 10,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B10_had12_c01",
+        "role": "dev_val_heldout_dense_single_subset",
+        "seed": 20261282,
+        "sign_string": "+--+---+++",
+        "signs": [
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          -1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "B": 10,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B10_had12_c02",
+        "role": "dev_val_heldout_dense_single_subset",
+        "seed": 20261283,
+        "sign_string": "-+--+---++",
+        "signs": [
+          -1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          -1,
+          1,
+          1
+        ]
+      },
+      {
+        "B": 10,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B10_had12_c03",
+        "role": "dev_val_heldout_dense_single_subset",
+        "seed": 20261284,
+        "sign_string": "+-+--+---+",
+        "signs": [
+          1,
+          -1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          -1,
+          1
+        ]
+      },
+      {
+        "B": 10,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B10_had12_c04",
+        "role": "dev_val_heldout_dense_single_subset",
+        "seed": 20261285,
+        "sign_string": "++-+--+---",
+        "signs": [
+          1,
+          1,
+          -1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1,
+          -1
+        ]
+      },
+      {
+        "B": 10,
+        "active_groups": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "combo_id": "B10_had12_c05",
+        "role": "dev_val_heldout_dense_single_subset",
+        "seed": 20261286,
+        "sign_string": "+++-+--+--",
+        "signs": [
+          1,
+          1,
+          1,
+          -1,
+          1,
+          -1,
+          -1,
+          1,
+          -1,
+          -1
+        ]
+      }
+    ],
+    "missing_required_active_group_rule": "UNASSESSABLE_MISSING_REQUIRED_ACTIVE_GROUP (never dropped or counted as passed)",
+    "unedited_identity_changed_case_agreement": 0.0
+  },
+  "subjects_9_across_3_scales": [
+    {
+      "author_namespace": "muat_controlled_anchor",
+      "comparison_axis_tags": [
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "synthetic_101class_relational_seq16",
+      "expected_d_act": 40,
+      "expected_unique_params": 33917,
+      "family_id": "T_controlled_preln_transformer_2L_4H",
+      "finetune_kind": "controlled_base_anchor",
+      "modality": "sequence_tokens",
+      "num_classes": 101,
+      "parent_repo_id": "controlled://Scale1ControlledTransformer101/W0_trained_base",
+      "parent_revision": "deterministic_seed_20261211",
+      "root_repo_id": "controlled://Scale1ControlledTransformer101/W0_trained_base",
+      "root_revision": "deterministic_seed_20261211",
+      "scale_rung": "Scale_1_LE_34K_Controlled_Anchor",
+      "size_bucket": "LE_34K_Controlled",
+      "statistical_independence_role": "controlled_synthetic_anchor",
+      "subject_id": "scale1_tf_34k_101way",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "saeid",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_FOOD101_1M_5M_VS_5M_10M",
+        "WITHIN_FAMILY_CROSS_SCALE_V_HYBRID_CONV_VIT_MOBILEVIT_XS_VS_SMALL",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "ethz/food101",
+      "expected_d_act": 384,
+      "expected_unique_params": 1971733,
+      "family_id": "V_hybrid_conv_vit",
+      "finetune_kind": "peft_lora_adapter",
+      "modality": "vision",
+      "num_classes": 101,
+      "parent_repo_id": "apple/mobilevit-x-small",
+      "parent_revision": "0f4f298e136829c566224228d82066548a9082de",
+      "root_repo_id": "Saeid/mobilevit-x-small-finetuned-lora-food101",
+      "root_revision": "59a9eac80d0095d392a768056191560f276ac631",
+      "scale_rung": "Scale_2_1M_to_5M_Real_HF",
+      "size_bucket": "1M_to_5M",
+      "statistical_independence_role": "independent_author_saeid",
+      "subject_id": "Saeid__mobilevit-x-small-finetuned-lora-food101",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "rajkr",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_FOOD101_1M_5M_VS_5M_10M",
+        "WITHIN_FAMILY_MATCHED_DACT1280_V_MBCONV_MOBILENETV2_VS_EFFICIENTNET_B1",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "ethz/food101",
+      "expected_d_act": 1280,
+      "expected_unique_params": 2353253,
+      "family_id": "V_mbconv_mobilenet",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "vision",
+      "num_classes": 101,
+      "parent_repo_id": "google/mobilenet_v2_1.0_224",
+      "parent_revision": "75e607b00aeae1297cc89d026a118bce012f5c5a",
+      "root_repo_id": "rajkr/mobilenet-v2-food101",
+      "root_revision": "0dea82e70d00f786f2029d8487d845a5cfc2d64a",
+      "scale_rung": "Scale_2_1M_to_5M_Real_HF",
+      "size_bucket": "1M_to_5M",
+      "statistical_independence_role": "independent_author_rajkr",
+      "subject_id": "rajkr__mobilenet-v2-food101",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "gokuls",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_MASSIVE_1M_5M_VS_5M_10M",
+        "SAME_AUTHOR_GOKULS_FIXED_H128_DEPTH_SERIES_L4_L6_L8",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "massive_en_60way",
+      "expected_d_act": 128,
+      "expected_unique_params": 4790204,
+      "family_id": "T_bi_encoder_bert",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "text",
+      "num_classes": 60,
+      "parent_repo_id": "google/bert_uncased_L-4_H-128_A-2",
+      "parent_revision": "c29bee83fc7f003ac8c5e6e135529da4ecddb7c3",
+      "root_repo_id": "gokuls/bert_uncased_L-4_H-128_A-2_massive",
+      "root_revision": "0162e37f3d296b9b77f45995e90444b30d9db4b6",
+      "scale_rung": "Scale_2_1M_to_5M_Real_HF",
+      "size_bucket": "1M_to_5M",
+      "statistical_independence_role": "same_author_descriptive_series_gokuls",
+      "subject_id": "gokuls__bert_uncased_L-4_H-128_A-2_massive",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "tr13",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_FOOD101_1M_5M_VS_5M_10M",
+        "WITHIN_FAMILY_CROSS_SCALE_V_HYBRID_CONV_VIT_MOBILEVIT_XS_VS_SMALL",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "ethz/food101",
+      "expected_d_act": 640,
+      "expected_unique_params": 5002373,
+      "family_id": "V_hybrid_conv_vit",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "vision",
+      "num_classes": 101,
+      "parent_repo_id": "apple/mobilevit-small",
+      "parent_revision": "6c8612545dc98676d27bc518fa521d9e9af23e34",
+      "root_repo_id": "Tr13/my_awesome_food_model",
+      "root_revision": "f5e60c68b32ae5b04b954a7e97efca59e197c25a",
+      "scale_rung": "Scale_3_5M_to_10M_Real_HF",
+      "size_bucket": "5M_to_10M",
+      "statistical_independence_role": "independent_author_tr13",
+      "subject_id": "Tr13__my_awesome_food_model",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "gabrielganan",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_FOOD101_1M_5M_VS_5M_10M",
+        "WITHIN_FAMILY_MATCHED_DACT1280_V_MBCONV_MOBILENETV2_VS_EFFICIENTNET_B1",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "ethz/food101",
+      "expected_d_act": 1280,
+      "expected_unique_params": 6642565,
+      "family_id": "V_mbconv_mobilenet",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "vision",
+      "num_classes": 101,
+      "parent_repo_id": "google/efficientnet-b1",
+      "parent_revision": "92124c4cfc1097e83e74fe6ed79e85bd0201c6a2",
+      "root_repo_id": "gabrielganan/efficientnet_b1-food101",
+      "root_revision": "43641fcf5d5c6749c4ce712e8bf443549052b229",
+      "scale_rung": "Scale_3_5M_to_10M_Real_HF",
+      "size_bucket": "5M_to_10M",
+      "statistical_independence_role": "independent_author_gabrielganan",
+      "subject_id": "gabrielganan__efficientnet_b1-food101",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "gokuls",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_MASSIVE_1M_5M_VS_5M_10M",
+        "SAME_AUTHOR_GOKULS_FIXED_H128_DEPTH_SERIES_L4_L6_L8",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "massive_en_60way",
+      "expected_d_act": 128,
+      "expected_unique_params": 5186748,
+      "family_id": "T_bi_encoder_bert",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "text",
+      "num_classes": 60,
+      "parent_repo_id": "google/bert_uncased_L-6_H-128_A-2",
+      "parent_revision": "cc3ddb10622cdf031e6c96cf314284cd788bc24b",
+      "root_repo_id": "gokuls/bert_uncased_L-6_H-128_A-2_massive",
+      "root_revision": "79ea75f805c5b11b0b9d9d7eb7300fbfbf413606",
+      "scale_rung": "Scale_3_5M_to_10M_Real_HF",
+      "size_bucket": "5M_to_10M",
+      "statistical_independence_role": "same_author_descriptive_series_gokuls",
+      "subject_id": "gokuls__bert_uncased_L-6_H-128_A-2_massive",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "gokuls",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_MASSIVE_1M_5M_VS_5M_10M",
+        "SAME_AUTHOR_GOKULS_FIXED_H128_DEPTH_SERIES_L4_L6_L8",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "massive_en_60way",
+      "expected_d_act": 128,
+      "expected_unique_params": 5583292,
+      "family_id": "T_bi_encoder_bert",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "text",
+      "num_classes": 60,
+      "parent_repo_id": "google/bert_uncased_L-8_H-128_A-2",
+      "parent_revision": "015be1772f53aaa32683e3bd44ab075708f25812",
+      "root_repo_id": "gokuls/bert_uncased_L-8_H-128_A-2_massive",
+      "root_revision": "8b498dc8d6975514d1880d4fbf8d77692b329cf2",
+      "scale_rung": "Scale_3_5M_to_10M_Real_HF",
+      "size_bucket": "5M_to_10M",
+      "statistical_independence_role": "same_author_descriptive_series_gokuls",
+      "subject_id": "gokuls__bert_uncased_L-8_H-128_A-2_massive",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    },
+    {
+      "author_namespace": "gokuls",
+      "comparison_axis_tags": [
+        "WITHIN_TASK_CROSS_SCALE_MASSIVE_1M_5M_VS_5M_10M",
+        "SAME_AUTHOR_GOKULS_JOINT_DEPTH_WIDTH_CONTRAST_L2_H256",
+        "CROSS_DOMAIN_CONTRAST_CONTROLLED_34K_VS_REAL_HF_1M_10M",
+        "UNCONFOUNDED_FIXED_ROOT_DSUB_SWEEP"
+      ],
+      "dataset_key": "massive_en_60way",
+      "expected_d_act": 256,
+      "expected_unique_params": 9606460,
+      "family_id": "T_bi_encoder_bert",
+      "finetune_kind": "full_weight_finetune",
+      "modality": "text",
+      "num_classes": 60,
+      "parent_repo_id": "google/bert_uncased_L-2_H-256_A-4",
+      "parent_revision": "4e937a8675e5afd9a4836735c186ec01695bc3ea",
+      "root_repo_id": "gokuls/bert_uncased_L-2_H-256_A-4_massive",
+      "root_revision": "1d65f556928842fdc4f27f293bef243070ccebdb",
+      "scale_rung": "Scale_3_5M_to_10M_Real_HF",
+      "size_bucket": "5M_to_10M",
+      "statistical_independence_role": "same_author_descriptive_series_gokuls",
+      "subject_id": "gokuls__bert_uncased_L-2_H-256_A-4_massive",
+      "width_scope_tag": "ARCHITECTURE_CONFOUNDED_NATIVE_WIDTH_CONTRAST"
+    }
+  ]
+}
