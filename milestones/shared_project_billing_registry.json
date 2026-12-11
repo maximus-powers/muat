@@ -1756,6 +1756,152 @@
       "worker_elapsed_secs": [
         261.772
       ]
+    },
+    {
+      "app_id": "ap-lgw2fSthtAjvK4Qr3Rmyo0",
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796951161898_99",
+      "error_summary": "Scoped Ruff failed:\nISC004 Unparenthesized implicit string concatenation in collection\n    --> model_zoo/muat_lib/prior_art_comparability.py:5640:9\n     |\n5638 |       prov_suffix = f\" ({'; '.join(prov_bits)})\" if prov_bits else \"\"\n5639 |       p2_notes_b = [\n5640 | /         \"- **Pair Provenance Sc",
+      "failed_unix": 1796951170.097,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796951161.899,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-0cPLI0zehvyaoqfiFXJ21T",
+      "completed_unix": 1796951523.489,
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796951195609_100",
+      "metered_upper_usd": 0.038891,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796951195.61,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        320.018
+      ]
+    },
+    {
+      "app_id": "ap-c5gIpzwE6yS5fX76JEprUV",
+      "completed_unix": 1796952138.35,
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_zoo_census_real_hf_zoo_100k_10m_cpu_census_1796951981600_101",
+      "metered_upper_usd": 0.02075,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.063333,
+      "stage": "real_hf_zoo_100k_10m_cpu_census",
+      "started_unix": 1796951981.601,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "real_zoo_census",
+      "timeout_sec": 540,
+      "worker_elapsed_secs": [
+        156.7463
+      ]
+    },
+    {
+      "app_id": "ap-Zq2kfeKDn4AbJzNkuWK25u",
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_zoo_census_real_hf_zoo_100k_10m_cpu_census_1796952237616_102",
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.063333,
+      "stage": "real_hf_zoo_100k_10m_cpu_census",
+      "started_unix": 1796952237.616,
+      "status": "RESERVED",
+      "study_id": "real_zoo_census",
+      "timeout_sec": 540
+    },
+    {
+      "app_id": "ap-4N6vtkJlp8MyS9q2cBOFF5",
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_zoo_census_real_hf_zoo_100k_10m_cpu_census_1796952313765_103",
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.083333,
+      "stage": "real_hf_zoo_100k_10m_cpu_census",
+      "started_unix": 1796952313.766,
+      "status": "RESERVED",
+      "study_id": "real_zoo_census",
+      "timeout_sec": 720
+    },
+    {
+      "app_id": "ap-vTx9vl2irnO5g6ASiiZ7rz",
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_zoo_census_real_hf_zoo_100k_10m_cpu_census_1796952749273_104",
+      "error_summary": "FunctionTimeoutError: Task's current input in-01M9HBNXEVBQ7CP0XTEQSCSANP:1796952749532-0 hit its timeout of 540s",
+      "failed_unix": 1796953293.89,
+      "metered_upper_usd": 0.063333,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.063333,
+      "stage": "real_hf_zoo_100k_10m_cpu_census",
+      "started_unix": 1796952749.274,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "real_zoo_census",
+      "timeout_sec": 540
+    },
+    {
+      "app_id": "ap-cLaydSy9NJEabLyGOtfFtk",
+      "completed_unix": 1796953514.854,
+      "container_overhead_sec": 30.0,
+      "entry_id": "real_zoo_census_real_hf_zoo_100k_10m_cpu_census_1796953374460_105",
+      "metered_upper_usd": 0.018932,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.036667,
+      "stage": "real_hf_zoo_100k_10m_cpu_census",
+      "started_unix": 1796953374.461,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "real_zoo_census",
+      "timeout_sec": 300,
+      "worker_elapsed_secs": [
+        140.39
+      ]
+    },
+    {
+      "app_id": "ap-kLFLH8MoBhtmy6wdXPHlUx",
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796953860684_106",
+      "error_summary": "Scoped Ruff failed:\nF841 Local variable `seen_ptrs` is assigned to but never used\n   --> milestones/scripts/modal_real_hf_zoo_census.py:408:25\n    |\n406 |                             meta_mod = cls_obj(cfg_obj)\n407 |                         # `parameters()` in PyTorch yields unique Parameter objects",
+      "failed_unix": 1796953869.237,
+      "metered_upper_usd": 0.05,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796953860.684,
+      "status": "FAILED_RETAINED_FULL_RESERVATION",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420
+    },
+    {
+      "app_id": "ap-MhuxwFZcwSuMKfqKfh7LTW",
+      "completed_unix": 1796954126.847,
+      "container_overhead_sec": 30.0,
+      "entry_id": "ablation_lane_ablation_smoke-all_1796953925341_107",
+      "metered_upper_usd": 0.025052,
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.05,
+      "stage": "ablation_smoke-all",
+      "started_unix": 1796953925.342,
+      "status": "COMPLETED_LOCAL",
+      "study_id": "ablation_lane",
+      "timeout_sec": 420,
+      "worker_elapsed_secs": [
+        195.471
+      ]
     }
   ],
   "global_project_cap_usd": 50.0,
@@ -1763,6 +1909,11 @@
   "provider_settled_apps": {
     "ap-0KjY4XSWwQthNPUuUvDt2l": {
       "cost_usd": 0.01690119,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
+    },
+    "ap-0cPLI0zehvyaoqfiFXJ21T": {
+      "cost_usd": 0.02315073,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },
@@ -1855,6 +2006,11 @@
       "cost_usd": 0.11898244,
       "description": "muat-zoo1-s1r-independent-review",
       "study_id": "s1r"
+    },
+    "ap-4N6vtkJlp8MyS9q2cBOFF5": {
+      "cost_usd": 0.04669252,
+      "description": "muat-real-hf-zoo-cpu-census",
+      "study_id": "real_zoo_census"
     },
     "ap-570C2wztKGuCy7EDh9AEDz": {
       "cost_usd": 0.00117466,
@@ -2021,6 +2177,11 @@
       "description": "muat-lean-wave3-independent-review",
       "study_id": "lean_waves"
     },
+    "ap-FDnAMjzpsLLuvX3c8OfxNn": {
+      "cost_usd": 0.00221525,
+      "description": "muat-real-hf-zoo-cpu-census",
+      "study_id": "real_zoo_census"
+    },
     "ap-FN8ZwMYl2YLeFqw8TpbrsI": {
       "cost_usd": 0.16224389,
       "description": "muat-zoo1-s-c1e-wide-30k-dev-exploration",
@@ -2100,6 +2261,11 @@
       "cost_usd": 0.11972967,
       "description": "muat-zoo1-s1r-independent-review",
       "study_id": "s1r"
+    },
+    "ap-MhuxwFZcwSuMKfqKfh7LTW": {
+      "cost_usd": 0.01076888,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
     },
     "ap-N9pvvJmNJUSTe9vSCV5vfD": {
       "cost_usd": 0.0003451,
@@ -2232,7 +2398,7 @@
       "study_id": "lean_waves"
     },
     "ap-VM15p0nQcghELR3icF0eVd": {
-      "cost_usd": 0.01401268,
+      "cost_usd": 0.01879768,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },
@@ -2281,6 +2447,11 @@
       "description": "muat-lean-wave4-independent-repo-review",
       "study_id": "s_prior"
     },
+    "ap-Zq2kfeKDn4AbJzNkuWK25u": {
+      "cost_usd": 0.01193772,
+      "description": "muat-real-hf-zoo-cpu-census",
+      "study_id": "real_zoo_census"
+    },
     "ap-ZulUNdHwB1hbrmVk7wHE77": {
       "cost_usd": 0.0143406,
       "description": "muat-generic-lean-wave-verifier",
@@ -2326,6 +2497,16 @@
       "description": "muat-lean-wave4-proofs-verifier",
       "study_id": "lean_waves"
     },
+    "ap-c5gIpzwE6yS5fX76JEprUV": {
+      "cost_usd": 0.01458118,
+      "description": "muat-real-hf-zoo-cpu-census",
+      "study_id": "real_zoo_census"
+    },
+    "ap-cLaydSy9NJEabLyGOtfFtk": {
+      "cost_usd": 0.01370542,
+      "description": "muat-real-hf-zoo-cpu-census",
+      "study_id": "real_zoo_census"
+    },
     "ap-cgV2tF6qtXeU976Py1p6I5": {
       "cost_usd": 0.00084974,
       "description": "muat-modular-ablation-lane-dev",
@@ -2355,6 +2536,11 @@
       "cost_usd": 0.00176016,
       "description": "muat-zoo1-s1r-ladder-runner",
       "study_id": "s1r"
+    },
+    "ap-dL5vTNknKo7OYfxyY33a6n": {
+      "cost_usd": 0.13150088,
+      "description": "muat-prior-inc-independent-sidecar-cpu-review",
+      "study_id": "ablation_lane"
     },
     "ap-dhvmkwgoRUfBdhvPPdeYOe": {
       "cost_usd": 2.115e-05,
@@ -2471,6 +2657,11 @@
       "description": "muat-zoo1-c1e-continuous-runner",
       "study_id": "c1e"
     },
+    "ap-kLFLH8MoBhtmy6wdXPHlUx": {
+      "cost_usd": 0.00059256,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
+    },
     "ap-kTKfYiRbVryIdz02pufD1a": {
       "cost_usd": 0.00035165,
       "description": "muat-zoo1-s1r-ladder-runner",
@@ -2483,6 +2674,11 @@
     },
     "ap-koMsK6j54cwaTy6r7rwQOz": {
       "cost_usd": 0.00497444,
+      "description": "muat-modular-ablation-lane-dev",
+      "study_id": "ablation_lane"
+    },
+    "ap-lgw2fSthtAjvK4Qr3Rmyo0": {
+      "cost_usd": 0.00028135,
       "description": "muat-modular-ablation-lane-dev",
       "study_id": "ablation_lane"
     },
@@ -2606,6 +2802,11 @@
       "description": "muat-zoo1-s1r-v1-2-pilot-driver",
       "study_id": "s1r"
     },
+    "ap-vTx9vl2irnO5g6ASiiZ7rz": {
+      "cost_usd": 0.04842992,
+      "description": "muat-real-hf-zoo-cpu-census",
+      "study_id": "real_zoo_census"
+    },
     "ap-veMR3Me9tdgLKrZVpEGTf0": {
       "cost_usd": 0.00607019,
       "description": "muat-lean-wave3-spec-verifier",
@@ -2691,6 +2892,11 @@
       "description": "muat-zoo1-c1e-continuous-runner",
       "study_id": "c1e"
     },
+    "ap-zABGyHDrZvTyaqRbj0iERV": {
+      "cost_usd": 0.11708761,
+      "description": "muat-prior-inc-independent-sidecar-cpu-review",
+      "study_id": "ablation_lane"
+    },
     "ap-zokrs3VaOdrV3ZNnZJT1ov": {
       "cost_usd": 0.08741486,
       "description": "muat-lean-wave4-independent-repo-review",
@@ -2703,6 +2909,7 @@
     "c1e": 2.5,
     "docs_infra": 0.25,
     "lean_waves": 1.5,
+    "real_zoo_census": 0.35,
     "s1r": 4.75,
     "s_prior": 4.5
   }

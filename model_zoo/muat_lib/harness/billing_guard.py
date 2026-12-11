@@ -56,6 +56,8 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     # Prior-Inc-1..4 ablation lane independent review apps (booked once per ID)
     "ap-vrZBfgnBuuKu0ev1ztANnA": "ablation_lane",
     "ap-xiqhB56nyesDgJA07pPZ2W": "ablation_lane",
+    "ap-dL5vTNknKo7OYfxyY33a6n": "ablation_lane",
+    "ap-zABGyHDrZvTyaqRbj0iERV": "ablation_lane",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",
@@ -113,6 +115,7 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "lean_waves": 1.50,
     "ablation_lane": 3.75,
     "docs_infra": 0.25,
+    "real_zoo_census": 0.35,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -147,6 +150,8 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
         return "docs_infra"
     if "lean-wave" in dl or "lean_wave" in dl or "verify-lean" in dl or "verify_lean" in dl:
         return "lean_waves"
+    if "real-hf-zoo-cpu-census" in dl or "real_zoo_census" in dl or "real-zoo-census" in dl:
+        return "real_zoo_census"
     if "ablation-lane" in dl or "ablation_lane" in dl or "prior-inc" in dl:
         return "ablation_lane"
     for rung in ("s6", "s5", "s4", "s3", "s2"):

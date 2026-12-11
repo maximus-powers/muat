@@ -399,6 +399,18 @@ def test_billing_guard_same_app_max_settled_vs_sum_local_and_classifier(
         == "ablation_lane"
     )
     assert (
+        classify_project_modal_app("ap-dL5vTNknKo7OYfxyY33a6n", "review")
+        == "ablation_lane"
+    )
+    assert (
+        classify_project_modal_app("ap-zABGyHDrZvTyaqRbj0iERV", "review")
+        == "ablation_lane"
+    )
+    assert (
+        classify_project_modal_app("ap-census", "muat-real-hf-zoo-cpu-census")
+        == "real_zoo_census"
+    )
+    assert (
         classify_project_modal_app("ap-1M9m60A2pVHjo1KT1rmRki", "custom") == "docs_infra"
     )
     assert (
