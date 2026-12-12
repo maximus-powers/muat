@@ -4778,12 +4778,24 @@ def _worker_run_dir(spec: Mapping[str, Any]) -> Path:
     path = spec["run_path"]
     if not re.fullmatch(rf"stage1b_runs/{re.escape(run_id)}(/resume_[0-9]+)?", path):
         raise RuntimeError("Stage-1B run path mismatch")
-    root = Path("/vol") / path
     flagship1_stage1b_volume.reload()
-    if root.resolve() != root or (root / "dispatch.json").read_bytes() != _canonical_bytes(
+    base = Path("/vol").resolve(strict=True)
+    expected = base / path
+    resolved_expected = expected.resolve(strict=True)
+    if resolved_expected != expected:
+        raise RuntimeError(
+            f"Stage-1B run binding resolved path mismatch: "
+            f"expected={expected}, resolved={resolved_expected}"
+        )
+    root = Path("/vol") / path
+    actual_marker = (root / "dispatch.json").read_bytes()
+    expected_marker = _canonical_bytes(
         {"expected_manifest_sha256": spec["expected_manifest_sha256"], "run_id": run_id}
-    ):
-        raise RuntimeError("Stage-1B run binding mismatch")
+    )
+    if actual_marker != expected_marker:
+        raise RuntimeError(
+            "Stage-1B run binding dispatch.json bytes mismatch vs canonical marker"
+        )
     return root
 
 
@@ -8084,11 +8096,12 @@ def _checked_fit_shard1(
     runs_root: Path | str = "/vol/stage1b_runs",
 ) -> dict[str, Any]:
     """Validate a read-only v1.9 input before materializing it in another run."""
-    if (
-        source != source.resolve(strict=True)
-        or not source.is_relative_to(runs_root)
-        or source.name != "shard1_sub1b_vis.pt"
-    ):
+    base_runs = Path(runs_root).resolve(strict=True)
+    if not source.is_relative_to(runs_root) or source.name != "shard1_sub1b_vis.pt":
+        raise RuntimeError("Invalid checked fit source")
+    rel_src = source.relative_to(runs_root)
+    expected_src = base_runs / rel_src
+    if expected_src.resolve(strict=True) != expected_src or source.is_symlink():
         raise RuntimeError("Invalid checked fit source")
     proof_path = source.with_suffix(".json")
     if proof_path.is_symlink():
@@ -11975,14 +11988,25 @@ def main(
             raise RuntimeError("Missing live Modal app.app_id in Stage-1B entrypoint!")
 
         req_res = compute_stage1b_required_reservation_usd()
+        live_reg = guard.load_registry()
+        live_study_cap = float(
+            (live_reg.get("study_subcaps_usd") or {}).get(
+                FLAGSHIP1_STUDY_ID, FLAGSHIP1_STAGE1B_LIVE_APPROVED_STUDY_SUBCAP_USD
+            )
+        )
+        live_global_cap = float(
+            live_reg.get(
+                "global_project_cap_usd", FLAGSHIP1_STAGE1B_LIVE_APPROVED_GLOBAL_CAP_USD
+            )
+        )
         bound_entry = bind_and_verify_authoritative_stage1b_reservation(
             guard,
             entry_id=clean_res_eid,
             app_id=active_aid,
             min_reserved_usd=req_res["total_stage1b_reservation_usd"],
             expected_study_id=FLAGSHIP1_STUDY_ID,
-            study_subcap_usd=FLAGSHIP1_STAGE1B_LIVE_APPROVED_STUDY_SUBCAP_USD,
-            global_cap_usd=FLAGSHIP1_STAGE1B_LIVE_APPROVED_GLOBAL_CAP_USD,
+            study_subcap_usd=live_study_cap,
+            global_cap_usd=live_global_cap,
         )
 
         try:
