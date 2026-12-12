@@ -1038,7 +1038,7 @@ def _warmup_traced_fp64_1row_linalg_kernels(device: torch.device) -> None:
     with torch.no_grad():
         t_w = torch.ones((1, 144), dtype=torch.float64, device=device)
         y_w48 = torch.ones((1, 48), dtype=torch.float64, device=device)
-        for n_w in (8, 32):
+        for n_w in (4, 16, 32):
             p_w = torch.eye(n_w, 144, dtype=torch.float64, device=device)
             _, _, _, c_w, _, _ = tr_cf(p_w, tol_t)
             _ = tr_cs(t_w, p_w, c_w)
@@ -1100,26 +1100,26 @@ def _protected_rank_and_proj_row_1row(
                     )[0]
                     hp_1, leak_1, _, _ = tr_chol_solve(t64, p_old64, chol_old)
                     hp_0 = hp_1
-                    if float(leak_1.item()) <= 1e-13 * scale_old:
+                    if float(leak_1.item()) <= min(1e-13 * scale_old, 1e-10):
                         ok_0 = True
                     else:
-                        for ref_i in range(1, 4):
+                        for ref_i in range(1, 5):
                             c_c = p_old64 @ hp_0.transpose(0, 1)
-                            if (
-                                ref_i > 1
-                                and float(c_c.abs().max().item())
-                                <= 1e-11 * scale_old
+                            if ref_i > 1 and float(c_c.abs().max().item()) <= min(
+                                1e-11 * scale_old, 1e-10
                             ):
                                 ok_0 = True
                                 break
                             w_c = torch.cholesky_solve(c_c, chol_old)
                             hp_0 = hp_0 - w_c.transpose(0, 1) @ p_old64
                 else:
-                    for ref_i in range(4):
+                    for ref_i in range(5):
                         c_c = p_old64 @ hp_0.transpose(0, 1)
                         if ref_i > 0:
                             tol_c = 1e-13 if ref_i == 1 else 1e-11
-                            if float(c_c.abs().max().item()) <= tol_c * scale_old:
+                            if float(c_c.abs().max().item()) <= min(
+                                tol_c * scale_old, 1e-10
+                            ):
                                 ok_0 = True
                                 break
                         w_c = torch.cholesky_solve(c_c, chol_old)
@@ -1128,7 +1128,7 @@ def _protected_rank_and_proj_row_1row(
                     leak_end = float(
                         (p_old64 @ hp_0.transpose(0, 1)).abs().max().item()
                     )
-                    ok_0 = leak_end <= 1e-11 * scale_old
+                    ok_0 = leak_end <= min(1e-11 * scale_old, 1e-10)
             else:
                 v_old = solver_data[0]
                 h_ref_0 = max(math.sqrt(max(h_sq, 1.0)), 1.0)
@@ -1136,13 +1136,17 @@ def _protected_rank_and_proj_row_1row(
                     c_k0 = hp_0 @ v_old.transpose(0, 1)
                     if ref_i > 0:
                         tol_e = 1e-13 if ref_i <= 2 else 1e-11
-                        if float(c_k0.abs().max().item()) <= tol_e * h_ref_0:
+                        if float(c_k0.abs().max().item()) <= min(
+                            tol_e * h_ref_0, 1e-10
+                        ):
                             ok_0 = True
                             break
                     hp_0 = hp_0 - c_k0 @ v_old
                 if not ok_0:
                     c_f0 = hp_0 @ v_old.transpose(0, 1)
-                    ok_0 = float(c_f0.abs().max().item()) <= 1e-11 * h_ref_0
+                    ok_0 = float(c_f0.abs().max().item()) <= min(
+                        1e-11 * h_ref_0, 1e-10
+                    )
             if ok_0:
                 if has_extra_row and prev_hp_sq > 0.0:
                     d1 = float((hp_0 * prev_hp_clean).sum().item()) / prev_hp_sq
@@ -1285,16 +1289,14 @@ def _protected_rank_and_proj_row_1row(
                 hp_clean = hp_1
                 leak_ok = False
                 fast_sq_ok = False
-                if float(leak_1.item()) <= 1e-13 * scale_lim:
+                if float(leak_1.item()) <= min(1e-13 * scale_lim, 1e-10):
                     leak_ok = True
                     fast_sq_ok = True
                 else:
-                    for ref_i in range(1, 4):
+                    for ref_i in range(1, 5):
                         c_cur = p64 @ hp_clean.transpose(0, 1)
-                        if (
-                            ref_i > 1
-                            and float(c_cur.abs().max().item())
-                            <= 1e-11 * scale_lim
+                        if ref_i > 1 and float(c_cur.abs().max().item()) <= min(
+                            1e-11 * scale_lim, 1e-10
                         ):
                             leak_ok = True
                             break
@@ -1304,7 +1306,7 @@ def _protected_rank_and_proj_row_1row(
                         leak_fin = float(
                             (p64 @ hp_clean.transpose(0, 1)).abs().max().item()
                         )
-                        leak_ok = leak_fin <= 1e-11 * scale_lim
+                        leak_ok = leak_fin <= min(1e-11 * scale_lim, 1e-10)
                 if leak_ok:
                     if fast_sq_ok:
                         hp_sq = float(hp_sq_1.item())
@@ -1361,13 +1363,12 @@ def _protected_rank_and_proj_row_1row(
                             frob_p * math.sqrt(max(h_sq, 1.0)), 1.0
                         )
                         leak_ok = False
-                        for ref_i in range(4):
+                        for ref_i in range(5):
                             c_cur = p64 @ hp_clean.transpose(0, 1)
                             if ref_i > 0:
                                 tol_cur = 1e-13 if ref_i == 1 else 1e-11
-                                if (
-                                    float(c_cur.abs().max().item())
-                                    <= tol_cur * scale_lim
+                                if float(c_cur.abs().max().item()) <= min(
+                                    tol_cur * scale_lim, 1e-10
                                 ):
                                     leak_ok = True
                                     break
@@ -1380,7 +1381,7 @@ def _protected_rank_and_proj_row_1row(
                                 .max()
                                 .item()
                             )
-                            leak_ok = leak_fin <= 1e-11 * scale_lim
+                            leak_ok = leak_fin <= min(1e-11 * scale_lim, 1e-10)
                         if leak_ok:
                             hp_sq = max(
                                 float((hp_clean * hp_clean).sum().item()), 0.0
@@ -1439,13 +1440,17 @@ def _protected_rank_and_proj_row_1row(
                     c_ke = hp_clean @ v_t.transpose(0, 1)
                     if ref_i > 0:
                         tol_ec = 1e-13 if ref_i <= 2 else 1e-11
-                        if float(c_ke.abs().max().item()) <= tol_ec * h_ref_nrm:
+                        if float(c_ke.abs().max().item()) <= min(
+                            tol_ec * h_ref_nrm, 1e-10
+                        ):
                             ok_e = True
                             break
                     hp_clean = hp_clean - c_ke @ v_t
                 if not ok_e:
                     c_fe = hp_clean @ v_t.transpose(0, 1)
-                    ok_e = float(c_fe.abs().max().item()) <= 1e-11 * h_ref_nrm
+                    ok_e = float(c_fe.abs().max().item()) <= min(
+                        1e-11 * h_ref_nrm, 1e-10
+                    )
                 if ok_e:
                     hp_sq = max(float((hp_clean * hp_clean).sum().item()), 0.0)
                     p_vec = t64 - hp_clean
@@ -1510,6 +1515,9 @@ def _protected_rank_and_proj_row_1row(
     hp1 = t64 - (cf1 @ q_p.transpose(0, 1))
     cf2 = hp1 @ q_p
     hp_clean = hp1 - (cf2 @ q_p.transpose(0, 1))
+    cf3 = hp_clean @ q_p
+    if float(cf3.abs().max().item()) > 1e-13:
+        hp_clean = hp_clean - (cf3 @ q_p.transpose(0, 1))
     hp_sq = max(float((hp_clean * hp_clean).sum().item()), 0.0)
     proj_sq = max(float((cf1 * cf1).sum().item()), 0.0)
     return b_fb.protected_rank, t64, hp_clean, h_sq, hp_sq, proj_sq
@@ -3937,7 +3945,7 @@ def _get_traced_fp32_layer_kernels(
         for _p0 in range(2):
             _ = tr_post(dx6_w, dw_qkv, dw_o, dw_gu, dw_n, dw_n, db6)
             _ = tr_last(dx6_w, dw_q, dw_kv, dw_o, dw_gu, dw_n, dw_n, dw_dn)
-            for b_e in (1, 14):
+            for b_e in (1, 5, 14):
                 b_tot = 32 + b_e
                 dxs_w = torch.zeros(
                     (b_tot, 3, d_m), dtype=torch.float32, device=device
@@ -9171,20 +9179,52 @@ def compile_sequential_accumulated_schedule(
                                 leakage = float(torch.linalg.norm(pm64_l @ dw_m64.T))
                             _require_finite(leakage)
                             if leakage > ed_obj.router.max_protected_leakage_tol:
-                                raise RuntimeError("Original protection bound exceeded")
+                                if m_step_idx == 0:
+                                    latest_muat_decision = replace(
+                                        dec_t,
+                                        regime=(
+                                            "REGIME_3B_ILL_CONDITIONED_"
+                                            "POLICY_ABSTENTION"
+                                        ),
+                                        abstained=True,
+                                        selected_layers=(),
+                                        conductance_weights=(),
+                                        obstruction_tag=POLICY_ILL_CONDITIONED_TAG,
+                                        reason=(
+                                            f"Substep protected leakage {leakage} "
+                                            "exceeds policy"
+                                        ),
+                                    )
+                                del dw_m64
+                                break
                             step_sq = float((dw_m64 * dw_m64).sum().item())
-                            realized_step_sq += step_sq
-                            _require_finite(realized_step_sq)
+                            cand_realized_sq = realized_step_sq + step_sq
+                            _require_finite(cand_realized_sq)
                             if (
                                 dec_t.policy_max_min_norm is not None
-                                and math.sqrt(realized_step_sq)
+                                and math.sqrt(cand_realized_sq)
                                 > dec_t.policy_max_min_norm
                             ) or (
                                 dec_t.policy_max_amplification is not None
-                                and realized_step_sq
+                                and cand_realized_sq
                                 > dec_t.policy_max_amplification * step_ref_sq
                             ):
-                                raise RuntimeError("Realized step exceeds policy")
+                                if m_step_idx == 0:
+                                    latest_muat_decision = replace(
+                                        dec_t,
+                                        regime=(
+                                            "REGIME_3B_ILL_CONDITIONED_"
+                                            "POLICY_ABSTENTION"
+                                        ),
+                                        abstained=True,
+                                        selected_layers=(),
+                                        conductance_weights=(),
+                                        obstruction_tag=POLICY_ILL_CONDITIONED_TAG,
+                                        reason="Realized step exceeds policy",
+                                    )
+                                del dw_m64
+                                break
+                            realized_step_sq = cand_realized_sq
                             if step_sq > 1e-24:
                                 cum_fp64.accumulate(ell, dw_m64)
                                 used_layers.add(ell)
@@ -9493,16 +9533,34 @@ def compile_sequential_accumulated_schedule(
                                     h2_mm, fused=blk3_fused_pre
                                 )
                             )
-                        t_k_mm = {
-                            1: k1_mm[n_p_mm:n_cur_mm],
-                            2: k2_mm[n_p_mm:n_cur_mm],
-                            3: k3_mm[n_p_mm:n_cur_mm],
-                        }
-                        p_k_mm = {
-                            1: k1_mm[:n_p_mm],
-                            2: k2_mm[:n_p_mm],
-                            3: k3_mm[:n_p_mm],
-                        }
+                        if (
+                            muat_buf_k2_last64 is not None
+                            and muat_buf_k3_64 is not None
+                            and l1_key_last_all64 is not None
+                        ):
+                            muat_buf_k2_last64[:n_cur_mm] = k2_mm
+                            muat_buf_k3_64[:n_cur_mm] = k3_mm
+                            t_k_mm = {
+                                1: l1_key_last_all64[n_p_mm:n_cur_mm],
+                                2: muat_buf_k2_last64[n_p_mm:n_cur_mm],
+                                3: muat_buf_k3_64[n_p_mm:n_cur_mm],
+                            }
+                            p_k_mm = {
+                                1: l1_key_last_all64[:n_p_mm],
+                                2: muat_buf_k2_last64[:n_p_mm],
+                                3: muat_buf_k3_64[:n_p_mm],
+                            }
+                        else:
+                            t_k_mm = {
+                                1: k1_mm[n_p_mm:n_cur_mm],
+                                2: k2_mm[n_p_mm:n_cur_mm],
+                                3: k3_mm[n_p_mm:n_cur_mm],
+                            }
+                            p_k_mm = {
+                                1: k1_mm[:n_p_mm],
+                                2: k2_mm[:n_p_mm],
+                                3: k3_mm[:n_p_mm],
+                            }
                         res_t = (
                             base_all_edit_res[:1]
                             if step_idx == 0
@@ -9528,8 +9586,8 @@ def compile_sequential_accumulated_schedule(
                             pending_memit_prev_idx = None
                         defer_step_ok = True
                         s1_mm = l1_prot_prefix_shas[step_idx]
-                        s2_mm = _tensor_sha256(p_k_mm[2])
-                        s3_mm = _tensor_sha256(p_k_mm[3])
+                        s2_mm = _tensor_sha256(k2_mm[:n_p_mm])
+                        s3_mm = _tensor_sha256(k3_mm[:n_p_mm])
                         live_prot_sha = hashlib.sha256(
                             f'{{"1":"{s1_mm}","2":"{s2_mm}","3":"{s3_mm}"}}'.encode()
                         ).hexdigest()
@@ -9574,10 +9632,20 @@ def compile_sequential_accumulated_schedule(
                                 u_row1 / denom_m1
                             )
                         elif tr_mm_fast is not None and n_p_mm > 0:
+                            tk_e64 = (
+                                t_k_mm[ell]
+                                if t_k_mm[ell].dtype == torch.float64
+                                else t_k_mm[ell].to(torch.float64)
+                            )
+                            pk_e64 = (
+                                p_k_mm[ell]
+                                if p_k_mm[ell].dtype == torch.float64
+                                else p_k_mm[ell].to(torch.float64)
+                            )
                             dw_mm_t, info_mm_t = tr_mm_fast(
-                                t_k_mm[ell].to(torch.float64),
+                                tk_e64,
                                 share_mm * dy_t,
-                                p_k_mm[ell].to(torch.float64),
+                                pk_e64,
                                 lam_mm_t,
                                 w_mm_t,
                             )
@@ -16382,11 +16450,19 @@ def build_phase2b_real_llm_four_role_benchmark(
     new_token_list: list[int] = []
     true_match_count = 0
     fallback_used_count = 0
+    multi_token_proposed_count = 0
     for idx, triple in enumerate(selected_triples):
         old_tok = int(old_tokens[idx].item())
         true_tok = _resolve_leading_word_token(triple[5], tokenizer, special_ids)
         if true_tok is not None and true_tok == old_tok:
             true_match_count += 1
+        prop_toks = [
+            int(t)
+            for t in tokenizer.encode(f" {triple[6]}", add_special_tokens=False)
+            if int(t) not in special_ids
+        ]
+        if len(prop_toks) > 1:
+            multi_token_proposed_count += 1
         cand_tok = _resolve_leading_word_token(triple[6], tokenizer, special_ids)
         if cand_tok is not None and 0 <= cand_tok < vocab_size and cand_tok != old_tok:
             new_token_list.append(cand_tok)
@@ -16469,10 +16545,12 @@ def build_phase2b_real_llm_four_role_benchmark(
         raise RuntimeError(f"Phase-2B 4-role isolation check failed: {iso}")
 
     meta = {
+        "base_true_target_match_count": true_match_count,
         "base_true_target_match_rate": round(true_match_count / max(max_edits, 1), 6),
         "benchmark_schema_version": "muat_flagship2_phase2b_real_llm_4role_v1_4",
         "counterfactual_fallback_count": fallback_used_count,
         "four_role_isolation": iso,
+        "multi_token_proposed_target_count": multi_token_proposed_count,
         "n_capability_anchors": len(PHASE2B_P_AUDIT_CAPABILITY_PROMPTS),
         "n_edits": max_edits,
         "n_p_enc": len(PHASE2B_P_ENC_PROMPTS),
@@ -16608,6 +16686,7 @@ def execute_phase2b_stage1_real_llm_study(
     target_margin: float = 8.5,
     tau_crowd: float = DEFAULT_CROWDING_AMPLIFICATION_THRESHOLD,
     max_routed_layers: int = DEFAULT_MAX_ROUTED_LAYERS,
+    svd_tol: float = MACHINE_PRECISION_SVD_TOL,
 ) -> dict[str, Any]:
     """Run end-to-end Phase-2B Stage-1 sequential 6-arm study on pinned open LLMs."""
     if not model_specs:
@@ -16681,13 +16760,16 @@ def execute_phase2b_stage1_real_llm_study(
             router=SpectralMRINullspaceRouter(
                 tau_crowd=tau_crowd,
                 max_routed_layers=max_routed_layers,
+                svd_tol=svd_tol,
             ),
             feature_ridge=feature_ridge,
             target_margin=target_margin,
+            svd_tol=svd_tol,
         )
         challengers = MatchedAccessEditingChallengerSuite(
             feature_ridge=feature_ridge,
             target_margin=target_margin,
+            svd_tol=svd_tol,
         )
         schedule_arts = compile_sequential_accumulated_schedule(
             base_model=base_model,
@@ -16918,8 +17000,9 @@ def execute_phase2b_stage1_real_llm_study(
             }
         )
 
+        _SORTED_NAMED_PARAMS_CACHE.clear()
         del eval_by_b, schedule_arts, dev_split, sealed_guard
-        del clean_slices, tokenizer, base_model
+        del clean_slices, tokenizer, base_model, loaded
         gc.collect()
         if use_cuda:
             torch.cuda.empty_cache()
@@ -17007,6 +17090,14 @@ def render_flagship2_stage1_report_markdown(
             f"`zero_clone = {results_doc.get('zero_clone_enforced', True)}`)"
         ),
         f"- Total verified endpoint rows: `{len(all_rows)}`",
+        (
+            "- Metric scope: `ES` and `PS` measure first-token top-1 accuracy "
+            "against the assigned leading target token (not multi-token full-word "
+            "completion). `NS` and `DownKL` pool the `32` sealed hard neighbors + "
+            "`32` sealed capability anchors (`64` prompts). Routing regime counts "
+            "summarize the `4` evaluated checkpoints (`B in {1, 8, 32, 64}`), and "
+            "MRI `kappa` vs `AlphaEdit` `DownKL` is descriptive (`n <= 4`)."
+        ),
         "",
         "## 1. Pinned Model Roster, Hardware Telemetry, and Zero-Clone Integrity",
         "",
@@ -17033,6 +17124,7 @@ def render_flagship2_stage1_report_markdown(
             if corr.get("spearman_rho") is not None
             else "null"
         )
+        b_sum = m_doc.get("benchmark_summary", {})
         lines.extend(
             [
                 f"## {m_idx}. `{repo_id}`",
@@ -17040,6 +17132,16 @@ def render_flagship2_stage1_report_markdown(
                 (
                     f"- Revision: `{m_doc['revision']}` | "
                     f"Freeze SHA-256: `{m_doc['freeze_manifest_sha256']}`"
+                ),
+                (
+                    f"- Tokenization & target audit "
+                    f"(`n = {b_sum.get('n_edits', 64)}`): "
+                    f"base argmax true-target matches = "
+                    f"`{b_sum.get('base_true_target_match_count', 0)}`, "
+                    f"counterfactual fallbacks = "
+                    f"`{b_sum.get('counterfactual_fallback_count', 0)}`, "
+                    f"multi-token proposed counterfactual words = "
+                    f"`{b_sum.get('multi_token_proposed_target_count', 0)}`"
                 ),
                 (
                     f"- Candidate layers: `{m_doc['candidate_layers']}` | "

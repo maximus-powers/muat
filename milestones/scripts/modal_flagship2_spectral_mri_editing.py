@@ -81,6 +81,9 @@ V1_3_FAILED_BUILDER_PREFLIGHT_APP_IDS: tuple[str, ...] = (
     "ap-9barglXfgLqzAPJAs77w8X",
     "ap-qAUS3bl6C0FyTWN4s7Y1AX",
     "ap-7GAhU93wf1OX31Ycbcv5Kb",
+    "ap-2IZOGZwN7YuLHt7EKtItyD",
+    "ap-qWoK0kP7RMa6OXgwdmOAF6",
+    "ap-2I0Mdh2zwgvnGlKTqW43HY",
 )
 FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC = 240
 FLAGSHIP2_CPU_RATE_USD_PER_HR = 0.28

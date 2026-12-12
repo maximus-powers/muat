@@ -31,13 +31,22 @@ verification, and after writing. The `v1.3` parent commit is
 `e35fb18544893f1fcbeee0b9310a648200a28cb7` (`v1.2` parent:
 `26e2ed57b25bfce2a99168ca6409e822e46859a9`).
 
-Transparent `v1.3` single-attempt `F1..F8` timing disclosure:
+Transparent `v1.3` / `v1.4` single-attempt `F1..F8` timing & stop disclosure:
 - Builder `v1.3` CPU verification (`ap-5oTYgZQgSQRw4ioJxkzz3I`): `0.881576s`
   warmed single-attempt `F1..F8` elapsed time (passed `< 1.0s` contract).
-- Independent Astra replay (`ap-altyH7KXqaohyV6lyYULFm`): `1.0793s` warmed
+- Independent Astra `v1.3` replay (`ap-altyH7KXqaohyV6lyYULFm`): `1.0793s` warmed
   single-attempt `F1..F8` elapsed time due to host CPU variance on identical
   deterministic math; all discrete endpoints and mathematical invariants
   matched.
+- Builder `v1.4` CPU verification (`ap-h2bdoEHA9RuW2lTa0cDIfs`): `0.810248s`
+  warmed single-attempt `F1..F8` elapsed time; independent Astra `v1.4` replay
+  (`ap-tf3A7AMA4irSjMiqv4eoW6`): `1.1333s` with all `F1..F8` assertions true.
+- Initial Stage-1 GPU dispatch `ap-jgL7ZWRoC1GxKb3NTVqRZF` stopped during dev
+  compilation on model 1 (`SmolLM2-1.7B-Instruct`) with `0` sealed exposures
+  (`authorized_sealed_looks == 0` across all 3 models) due to relative-only
+  `1e-11 * scale_lim` Cholesky refinement exit at real-LLM activation norm scale
+  (`scale_lim ~ 2.25e5`); resolved via absolute `1e-11` refinement cap and
+  `svd_tol = 1e-12` full row-space protection (`n_p <= 95 << d_ff`).
 
 ## Authorization and accounting
 
@@ -109,7 +118,10 @@ envelope) and remains strictly fail-closed unless invoked with BOTH
      enforced fail-closed).
 3. **Sequential Execution, Device Hygiene, & Outputs:**
    - Batch schedule `B in {1, 8, 32, 64}` (`step = 1`, `zero_clone = True`,
-     all `6` matched arms -> `24` rows/model, `72` rows total).
+     `svd_tol = 1e-12`, all `6` matched arms -> `24` rows/model, `72` rows
+     total). `ES` and `PS` are scoped to first-token top-1 accuracy against the
+     assigned leading target token; `NS` and `DownKL` pool the `32` sealed hard
+     neighbors + `32` sealed capability anchors (`64` prompts).
    - Base weights run in `torch.bfloat16` on `cuda:0` with microbatched
      (`<= 8`) forwards; all FP64 linear algebra runs on CPU (`0` GPU FP64
      buffers, `0` model clones, bit-exact `down_proj` restore verified).

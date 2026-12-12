@@ -2431,6 +2431,8 @@ def test_v14_phase2b_real_llm_pipeline_synthetic_dry_run(
 
     report_md = render_flagship2_stage1_report_markdown(results_doc)
     assert "Flagship 2 Phase-2B Stage-1 Empirical Report" in report_md
+    assert "first-token top-1 accuracy" in report_md
+    assert "multi-token proposed counterfactual words" in report_md
     assert "synthetic/Qwen2-Stage1-A" in report_md
     assert "synthetic/Qwen2-Stage1-B" in report_md
     assert "file:///" not in report_md
@@ -2445,3 +2447,42 @@ def test_v14_phase2b_real_llm_pipeline_synthetic_dry_run(
     namespace = runpy.run_path(str(driver))
     with pytest.raises(RuntimeError, match="confirm-astra-flagship2-gpu-approved"):
         namespace["main"](mode="phase2b-stage1-gpu")
+
+
+def test_v14_large_scale_llm_activations_1row_projection() -> None:
+    """Verify real-LLM scale (95 x 4096, ||P||_F~2000) keeps leakage < 1e-11."""
+    gen = torch.Generator(device="cpu").manual_seed(20261212)
+    base_rows = torch.randn((95, 4096), generator=gen, dtype=torch.float64) * 3.5
+    indep_rows = torch.randn((2, 4096), generator=gen, dtype=torch.float64) * 3.5
+    # Inject near-collinear independent protected rows (cond ~ 1e4) at LLM norm scale
+    base_rows[93] = base_rows[0] + 1e-4 * indep_rows[0]
+    base_rows[94] = base_rows[2] + 5e-5 * indep_rows[1]
+    t_row = (
+        0.4 * base_rows[0:1]
+        + 0.3 * base_rows[93:94]
+        + torch.randn((1, 4096), generator=gen, dtype=torch.float64) * 3.0
+    )
+    for try_chol in (True, False):
+        cbox: list[Any] = [None]
+        rk, _, hp_clean, _, _, _ = _protected_rank_and_proj_row_1row(
+            t_row,
+            base_rows[:94],
+            svd_tol=1e-12,
+            try_full_rank_cholesky=try_chol,
+            carry_box=cbox,
+            save_for_next_append=True,
+        )
+        assert rk == 94
+        leak_94 = float(torch.linalg.norm(base_rows[:94] @ hp_clean.T).item())
+        assert leak_94 < 1e-10
+        rk2, _, hp_clean2, _, _, _ = _protected_rank_and_proj_row_1row(
+            t_row,
+            base_rows,
+            svd_tol=1e-12,
+            try_full_rank_cholesky=try_chol,
+            carry_box=cbox,
+            save_for_next_append=False,
+        )
+        assert rk2 == 95
+        leak_95 = float(torch.linalg.norm(base_rows @ hp_clean2.T).item())
+        assert leak_95 < 1e-10

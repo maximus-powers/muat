@@ -71,7 +71,10 @@
       "ap-fQrqF4CWsdvfO8HdkSJcvp",
       "ap-9barglXfgLqzAPJAs77w8X",
       "ap-qAUS3bl6C0FyTWN4s7Y1AX",
-      "ap-7GAhU93wf1OX31Ycbcv5Kb"
+      "ap-7GAhU93wf1OX31Ycbcv5Kb",
+      "ap-2IZOGZwN7YuLHt7EKtItyD",
+      "ap-qWoK0kP7RMa6OXgwdmOAF6",
+      "ap-2I0Mdh2zwgvnGlKTqW43HY"
     ],
     "future_gpu_gate_cli_flag": "--confirm-astra-flagship2-gpu-approved",
     "future_gpu_gate_default": false,
@@ -259,10 +262,10 @@
     }
   ],
   "frozen_code_and_prereg_sha256": {
-    "milestones/06_empirical_and_open_llms/FLAGSHIP2_SPECTRAL_MRI_EDITING_PREREG.md": "efacb0b3143bb98a4e0dafb50f35e754ccf5ca779ea6e644915d6564454c7616",
-    "milestones/scripts/modal_flagship2_spectral_mri_editing.py": "5963ed6b2e41f907c47107c66a288b5af82eaac19898724094f0e03ed6de3f8b",
-    "model_zoo/muat_lib/flagship2_spectral_mri_editing.py": "0e2b475612d6c1dbf642af7eda71192772e5f848cb6b52006c048e46d19c2e9f",
-    "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py": "6e0883685cfc7ead5f006cf2828723ee979c05e30e08ddf5476796b347a2b501"
+    "milestones/06_empirical_and_open_llms/FLAGSHIP2_SPECTRAL_MRI_EDITING_PREREG.md": "a2b5cbf74884524198e9841423e92914b144ede7a02da374dddd1b27a2bafe38",
+    "milestones/scripts/modal_flagship2_spectral_mri_editing.py": "7e1b15c894389b564c015f321d38a671a587290484b3268c095f78c911da5181",
+    "model_zoo/muat_lib/flagship2_spectral_mri_editing.py": "18a140ff3526965a1343445ac301298c4068168f2790ffc6c85c38d349bc68c6",
+    "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py": "b282482702c7b34181b4358f3fa1c099d2d34a78da34f9fd05846017880ba5e3"
   },
   "max_dense_fp64_delta_buffers": 2,
   "max_evaluation_microbatch": 8,
@@ -733,10 +736,10 @@
       4
     ],
     "models_evaluated_count": 2,
-    "report_markdown_chars": 6721,
-    "report_markdown_sha256": "4b66e5538f5f55ae245eca37bdeab3b8769fb295f0d0b23bff82b1f0680ef425",
+    "report_markdown_chars": 7445,
+    "report_markdown_sha256": "2fe5201aabb2e1ae8c1b8403130e8281c00192704406f2d16a3a266f2b12fa2b",
     "report_markdown_verified": true,
-    "total_elapsed_sec": 4.627,
+    "total_elapsed_sec": 4.927,
     "total_endpoint_rows": 24
   },
   "phase2b_stage1_pinned_tier1_roster": [
