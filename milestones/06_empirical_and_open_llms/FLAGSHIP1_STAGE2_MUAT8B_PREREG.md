@@ -1,39 +1,48 @@
-# Flagship 1 Stage-2 (`MUAT-8B` Frontier Generalist) Pre-Registration & Prep Specification
+# Flagship 1 Stage-2 (`MUAT-8B` Frontier Generalist) Pre-Registration & Prep Specification (`v1.1`)
 
-**Status:** CPU-Only Stage-2 Prep & Verification COMPLETE (`HARD $0 GPU GATE`) — Stage-2 `> 2.0B` GPU execution remains strictly held until Flagship 1 Stage-1B completes AND Max explicitly approves the Stage-2 budget.
+**Status:** CPU-Only Stage-2 Prep & `v1.1` Astra Remediation COMPLETE (`HARD $0 GPU GATE`) — Stage-2 `> 2.0B` GPU execution remains strictly held (`$0.00` GPU authority) until Flagship 1 Stage-1B completes AND Max explicitly approves the Stage-2 budget.
 
-**Study ID:** `flagship1_stage2_8b_prep` (CPU-Only Prep Sub-Cap: `$0.25`)  
+**Study ID:** `flagship1_stage2_8b_prep` (CPU-Only Prep Sub-Cap: `$0.40`, `<= $0.15` incremental `v1.1` CPU budget)  
 **Phase-1A Cross-Reference SHA-256:** `c4726c2b56df1bb4b0350a17f89b4b7568795de3e35ff0f60bcf88cb91cd92b4`  
-**Verified CPU Receipt App ID:** `ap-vdQnxuoqKjMgYuLfL3Fcub` (`40.2053s`, `0` GPU dispatches, `$0.007801` metered / `$0.094467` cumulative study effective USD `<= $0.25`)  
-**Bound Manifest (`flagship1_stage2_8b_manifest_v1.json`) SHA-256:** `396aedc7aba8ccd02e5852ef679fbf3caa639e7908e5641ecb5589e4d5411f21`  
-**Bound CPU Receipt (`flagship1_stage2_8b_cpu_receipt_v1.json`) SHA-256:** `8cc3d2d2e2cdee805c969963e0793c7d9768fe5289b015f93014fe3ef77e5824`
+**Frozen Historical `v1.0` Manifest (`flagship1_stage2_8b_manifest_v1.json`) SHA-256:** `396aedc7aba8ccd02e5852ef679fbf3caa639e7908e5641ecb5589e4d5411f21` (preserved byte-for-byte; `v1.0` App ID: `ap-vdQnxuoqKjMgYuLfL3Fcub`)  
+**Frozen Historical `v1.0` CPU Receipt (`flagship1_stage2_8b_cpu_receipt_v1.json`) SHA-256:** `8cc3d2d2e2cdee805c969963e0793c7d9768fe5289b015f93014fe3ef77e5824` (preserved byte-for-byte)  
+**Verified `v1.1` CPU Receipt App ID:** `ap-W2kC4ZCphyfznbXKsqhMPs` (`44.7897s`, `0` GPU dispatches, `$0.008310` metered CPU)  
+**Bound `v1.1` Manifest (`flagship1_stage2_8b_manifest_v1_1.json`) SHA-256:** `8854eda15786bbf1f7d4e8d12e161f4a5c9a8fe3b54e11894f805511d8d0a269`  
+**Bound `v1.1` CPU Receipt (`flagship1_stage2_8b_cpu_receipt_v1_1.json`) SHA-256:** `62bf6f86ccf79d09d5ea2ba907f557d157b7d4b63ef2a9a83a14d92d817e2127`
 
 ---
 
-## 1. Scope & Strict Compute Gate
+## 1. Scope, Strict `$0` GPU Gate, & `v1.1` Astra Remediation Summary
 
-This pre-registration locks the `3B-8B` full-weight checkpoint census, lineage-isolated Leave-One-Family-Out (`LOFO`) fold structure, `A100-80GB / H100` multi-shard converted-trunk streaming and VRAM microbatching harness, per-channel `INT8` subject loading contract, standalone sharded `BF16` export protocol, and locked `640`-item 4-Pillar AA-Mirror intelligence evaluation harness for **Flagship 1 Stage-2 (`MUAT-8B`)**.
+This pre-registration locks the `3B-8B` full-weight checkpoint census, explicit `head_dim` and live `.safetensors` header shape metrology, latent-parent Union-Find Leave-One-Family-Out (`LOFO`) fold structure, true 1-model-at-a-time matrix-streamed `safetensors` sinks, all-`59`-model `A100-80GB / H100` VRAM planner at `seq_len = 2048`, realistic `||Delta||/||W||` per-channel `INT8` benchmark controls, finite `NaN`/`Inf`-safe edited standalone sharded `BF16` export protocol, and end-to-end `20`-arm `640`-item 4-Pillar AA-Mirror Wave-3 evaluation contract for **Flagship 1 Stage-2 (`MUAT-8B`)**.
 
 - **Zero Stage-2 GPU Dispatch in Prep:** `milestones/scripts/modal_flagship1_stage2_8b_prep.py` contains **0** `gpu=` kwargs across all `@app.function` decorators, **0** Modal Volume mounts, and **0** Hugging Face Hub upload/mutation calls (`push_to_hub`, `upload_file`, `upload_folder`, `create_repo`, `create_commit`, `delete_file`, `delete_repo`), verified fail-closed by AST audit (`verify_stage2_8b_prep_ast_zero_gpu_and_zero_upload`).
-- **Zero Multi-GB Weight Downloads in Prep:** All real `3B-8B` Hugging Face checkpoints were audited live on Modal CPU solely via `HfApi.model_info(...)`, lightweight JSON metadata (`config.json`, `model.safetensors.index.json`, `tokenizer_config.json`), and `torch.device("meta")` instantiation.
+- **Zero Multi-GB Weight Downloads in Prep:** All `59` pinned `3B-8B` Hugging Face checkpoints and all `209` unique `.safetensors` shards (`19,041` tensor keys, `12,936` canonical linear projections) are verified on Modal CPU solely via `config.json`, `model.safetensors.index.json`, and bounded HTTP-Range `.safetensors` JSON header inspection (`0` weight payload bytes downloaded).
+- **Default Project & Extended Ruff Cleanliness:** Both default project `ruff check` (no `--select` override) and `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PL` pass with **`0` errors** across all 3 Track-3 Python modules.
 
 ---
 
-## 2. Verified `59`-Checkpoint Full-Weight `3B-8B` Roster & `0` Cross-Fold Lineage Proof
+## 2. Verified `59`-Checkpoint `3B-8B` Roster, Explicit `head_dim=128` Metrology, & Latent-Parent Union-Find
 
-- **Phase-1A Cross-Reference:** Verified byte-for-byte against `flagship1_phase1a_census_ref.json` (`c4726c2b...`, `30` Stage-2 metadata-only models + `15` Stage-2 PEFT/LoRA nodes). All `15` PEFT/LoRA nodes are preserved separately in `optional_atlas_only_peft_lora_comparison_nodes` (`peft_adapter == True`) and excluded from the full-weight subject roster.
-- **Full-Weight Eligibility Criteria (All Mandatory):**
-  1. `is_full_weight_subject == True`, `peft_adapter == False`, `trust_remote_code == False`, `gated == False`, unquantized, and verified sharded/single `.safetensors` key coverage over all `7 * L` canonical trunk linear projections.
-  2. Exact unique storage parameter count in `[2_000_000_001, 9_000_000_000]` (observed span: `3,085,938,688` to `8,190,735,360` across `59` verified checkpoints).
-  3. Native `q_norm` / `k_norm` RMSNorm weights cataloged explicitly alongside linear trunk projections (`Qwen3-8B`: `252` linear trunk projections + `72` `q_norm`/`k_norm` weights; `Qwen2.5-7B`: `196`; `Llama-3.1-8B`: `224`).
-- **Transparent Candidate Exclusions (`3` logged in `rejected_or_gated_candidates`):**
-  - `meta-llama/Llama-3.1-8B-Instruct` (`gated_checkpoint`),
-  - `allenai/OLMo-2-1124-7B-SFT` (`no_safetensors_weights`),
-  - `allenai/OLMo-2-1124-7B-DPO` (`no_safetensors_weights`).
+### 2.1 Explicit `head_dim` & All-`59`-Model (`12,936`-Matrix) Shape Parity
+- `resolve_explicit_head_dim` reads explicit `config["head_dim"]` whenever declared rather than assuming `hidden_size // num_attention_heads`.
+- Across all **4 `Qwen3-4B` checkpoints** (`Qwen/Qwen3-4B`, `Qwen/Qwen3-4B-Base`, `Qwen/Qwen3-4B-Instruct-2507`, `Qwen/Qwen3-4B-Thinking-2507`; `L = 36`, `hidden_size = 2560`, `num_attention_heads = 32`, `num_key_value_heads = 8`), explicit `head_dim = 128 != 80`, yielding verified shard-header shapes across all **`576` affected attention projections**:
+  - `self_attn.q_proj.weight`: `(4096, 2560)`
+  - `self_attn.k_proj.weight`: `(1024, 2560)`
+  - `self_attn.v_proj.weight`: `(1024, 2560)`
+  - `self_attn.o_proj.weight`: `(2560, 4096)`
+- Actual per-key `(d_out, d_in)` shapes from all `209` `.safetensors` shard headers match `Stage2ArchSpec` expectations and pass `encode_stage2_8b_matrix_descriptors` with **`0` saturation across 100% of `59` models (`12,936 / 12,936` canonical linear projections)**.
 
-### Union-Find Lineage Components & Leave-One-Family-Out (`LOFO`) Folds
+### 2.2 `index.json` `metadata.total_size` Padding Disclosure vs Summed Tensor Byte Spans
+Both `index_metadata_total_size_bytes` and `verified_summed_tensor_span_bytes` are recorded for every model, and parameter counts (`verified_unique_tensor_params == exact_unique_storage_params`) derive strictly from verified unique tensor shapes/offsets. Across the `59` models, exactly **5** upstream Hub `model.safetensors.index.json` files report `metadata.total_size` exceeding summed tensor byte spans:
+- `tiiuae/Falcon3-7B-Instruct`: `+12,288 B`
+- `Qwen/Qwen3-4B-Base`: `+655,360 B`
+- `Qwen/Qwen3-4B-Instruct-2507`: `+655,360 B`
+- `Qwen/Qwen3-4B-Thinking-2507`: `+655,360 B`
+- `Qwen/Qwen3-8B-Base`: `+2,097,152 B`
 
-Verified by `verify_zero_cross_fold_lineage_edges`: **`59` models**, **`126` lineage edges checked**, **`0` cross-fold edges**, **`0` split components**.
+### 2.3 Transitive Union-Find Over Out-of-Roster Ancestors & `7` LOFO Folds
+All external / out-of-roster ancestor strings and normalized canonical repo aliases (e.g., `meta-llama/meta-llama-3.1-8b`, `meta-llama/llama-3.1-8b-instruct`, `allenai/olmo-2-1124-7b-dpo`, `qwen/qwen2.5-7b`) are registered as **first-class nodes inside `UnionFind` before restricting connected components to the `59` in-roster models**. `verify_zero_cross_fold_lineage_edges` enforces `0` direct cross-fold edges and `0` latent out-of-roster shared-parent splits.
 
 | Component ID | LOFO Fold | Family Group | Full-Weight Checkpoints |
 |---|---|---|---:|
@@ -48,82 +57,71 @@ Verified by `verify_zero_cross_fold_lineage_edges`: **`59` models**, **`126` lin
 
 ---
 
-## 3. `A100-80GB / H100` Sharded Streaming, VRAM Microbatching, & `INT8` Contract
+## 3. True Single-Model Streamed Sinks, All-59-Model VRAM (`seq_len = 2048`), & `INT8` Controls
 
-1. **Multi-Shard Converted-Trunk Streamer (`ShardedConvertedTrunkScratchScope`):**
-   - Post-`from_pretrained` converted-trunk sharded `safetensors` scratch scope (`0` raw-key fallback, `<= 1` specialist copy per stream, guaranteed `finally:` cleanup even on raised exception).
-   - Verified on CPU across compact multi-shard synthetic checkpoints with exact 8B layer depths: `Qwen3` (`36` layers, `252/252` linear projections + `72` native `q_norm`/`k_norm`, `9` shards), `Qwen2` (`28` layers, `196/196`, `7` shards), and `Llama` (`32` layers, `224/224`, `8` shards), streaming 1 `[d_out, d_in]` matrix at a time for `FP64` balanced SVD (`592.0 MiB` exact upper envelope on `18944 x 4096`) and all 4 merge arms (`task_arithmetic`, `ties`, `dare_ties`, `naive_factor_avg`).
-2. **Per-Channel `INT8` Loading & `Hyper-TANGENT` `8B` Descriptors:**
-   - Symmetric per-output-channel `INT8` (`W_q = clamp(round(W / s), -127, 127)`) with `BF16` dequantized forward sensing. QLoRA-stable unmerged `INT8` base + `BF16` `(B_bal, A_bal)` adapter achieved `0.004222` relative output error vs `0.731961` for fixed-scale merged `INT8` (`63.26%` clamped entries).
-   - `Hyper-TANGENT` descriptor envelopes (`d_model <= 4096`, `d_ff <= 23040`, `L <= 64`) verified with **`0` saturation** across all `252` `Qwen3-8B`, `196` `Qwen2.5-7B`, `224` `Llama-3.1-8B`, and `Falcon3-7B` (`d_ff = 23040`) matrices.
-3. **Standalone Sharded `BF16` Export:**
-   - Verified across synthetic `Qwen3`, `Qwen2`, and `Llama` multi-shard exports (`3` shards + `model.safetensors.index.json`, `64 MiB` chunked SHA-256, `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=False)` reload parity: `max_weight_abs_diff = 0.0`, `max_logit_abs_diff <= 1e-5`).
+1. **Per-Shard `weight_map` Key-to-Shard Placement & Streamed Disk Sinks (`0` `52 GiB` Multi-Trunk Retention):**
+   - `validate_sharded_safetensors_index` opens every `.safetensors` shard, verifies every `key -> shard_filename` entry in `weight_map` resides inside that exact `shard_filename` (`union(shard_keys) == set(weight_map.keys())`, `0` swapped/duplicate/missing keys), checks exact `(shape, dtype)`, and records `64 MiB`-chunked SHA-256 digests.
+   - `StreamedSafetensorsShardWriter` and lazy-factory `ShardedConvertedTrunkScratchScope` convert **1 source model at a time** (immediately freeing each `nn.Module`) and stream `FP64` balanced SVD factors and all 4 baseline merge arms (`task_arithmetic`, `ties`, `dare_ties`, `naive_factor_avg`) **key-by-key directly to sharded `.safetensors` sinks on disk** (`retained_full_trunks_in_ram == 0`, worst-case `8B` streamed host RAM `17.6314 GiB < 19.0 GiB`).
+2. **Realistic `||Delta||/||W||` Controls, Post-Merge Recalibrated `INT8`, & Exact Post-Round Clamp Counting:**
+   - Exact post-round saturation counter `int((torch.round(w_merged / scale[:, None]).abs() > 127).sum().item())` logs **`0` (`0.0%`)** clamps at `Delta = 0`.
+   - Benchmarks all 4 `INT8` arms (`zero_delta_control`, `unmerged_int8_plus_bf16_lowrank_qlora_stable`, `merged_fixed_stale_scale_int8`, `merged_recalibrated_per_channel_scale_int8`) across realistic fine-tuning shift ratios `||Delta||_F / ||W_0||_F in {0.0, 0.01, 0.05}` alongside `1.0` (`high_norm_saturation_stress_test`) on `128 x 128`, `rank = 8`:
+     - `||Delta||/||W|| = 0.00` (`zero_delta_control`): all 4 arms `0` clamps (`0.0%`), `rel_err = 0.006968`.
+     - `||Delta||/||W|| = 0.01` (`realistic_finetune_regime`): `QLoRA-stable` `0` clamps (`0.007234`), `fixed-scale` `21` clamps (`0.1282%`, `0.006885`), `recalibrated` `0` clamps (`0.006749`).
+     - `||Delta||/||W|| = 0.05` (`realistic_finetune_regime`): `QLoRA-stable` `0` clamps (`0.007178`), `fixed-scale` `50` clamps (`0.3052%`, `0.007790`), `recalibrated` `0` clamps (`0.006996`).
+     - `||Delta||/||W|| = 1.00` (`high_norm_saturation_stress_test`): `QLoRA-stable` `0` clamps (`0.005705`), `recalibrated` `0` clamps (`0.006850`), `fixed-scale` `916` clamps (`5.5908%`, `0.141118`).
+3. **Finite `NaN`/`Inf`-Safe Edited Standalone Sharded `BF16` + Offline Tokenizer Reload Parity:**
+   - Asserts `torch.isfinite(tensor).all()` across every exported and reloaded weight/buffer (rejecting `NaN`/`Inf` in `lm_head` fail-closed), requires a non-empty `23`-token probe forward pass, verifies `torch.isfinite(logits).all()` and `math.isfinite(diff)` prior to `<= 1e-5` tolerance checks, and verifies offline `AutoModelForCausalLM` + `AutoTokenizer` (`local_files_only=True`) parity on an actually edited `W_0 + B_bal @ A_bal` model spanning `lm_head` (`max_weight_abs_diff = 0.0`, `max_logit_abs_diff = 0.0`, shift vs unedited `W_0` `5.215` to `8.872` across `Qwen3`, `Qwen2`, and `Llama`).
 
-### Deterministic `80 GiB` VRAM & Microbatch Plan (`micro_batch_size=4, seq_len=512`; `eval_batch_size=16, seq_len=1280`)
+### All-59-Model `80 GiB` VRAM Audit (`sensing: b=4, seq=512`; `eval: b=16, seq_len=2048 = 1024 + 1024`)
 
-| Model | Params | `L` / Trunk | `BF16` (GiB) | `INT8` (GiB) | Dual `FP32` KL Slab (GiB) | Eval KV (GiB) | Peak VRAM (GiB) | Headroom on `80 GiB` | Max `FP64` Mat (MiB) |
-|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| `Qwen3-8B` | 8,190,735,360 | `36` / `252` (+`72` QK-Norm) | 15.2564 | 8.7926 | 2.3184 | 2.8125 | 23.1314 | 56.8686 | 384.0 |
-| `Qwen2.5-7B` | 7,615,616,512 | `28` / `196` | 14.1852 | 8.1129 | 2.3203 | 1.0938 | 20.7711 | 59.2289 | 518.0 |
-| `Llama-3.1-8B` | 8,030,261,248 | `32` / `224` | 14.9575 | 8.4624 | 1.9570 | 2.5000 | 22.6763 | 57.3237 | 448.0 |
+Evaluated across **all `59` verified model configs** (including `32`-KV-head MHA `allenai/OLMo-2-1124-7B` and `deepseek-coder-6.7b`): **all `59` stay strictly `<= 38.0 GiB`** (worst-case `35.4385 GiB` on `allenai/OLMo-2-1124-7B`, headroom `44.5615 GiB >= 42.0 GiB`; dual `FP32` KL slab `<= 2.3203 GiB <= 2.40 GiB`; max single-matrix `FP64` buffer `540.0 MiB` on `Falcon3-7B` `23040 x 3072` `<= 592.0 MiB` `18944 x 4096` envelope).
 
-All 3 flagship `7B-8B` targets stay strictly **`<= 48.0 GiB`** (worst-case `23.1314 GiB`, headroom `56.8686 GiB > 30.0 GiB`) with dual `FP32` KL logit slab **`<= 2.40 GiB`** (worst-case `2.3203 GiB`) and upper-envelope `18944 x 4096` `FP64` single-matrix buffer **`592.0 MiB`**.
+| Family Worst-Case Representative | Params | `L` / `H_kv` / `head_dim` | `BF16` (GiB) | `INT8` (GiB) | Dual KL Slab (GiB) | Eval KV @ `2048` (GiB) | Peak VRAM (GiB) | Headroom on `80 GiB` |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| `allenai/OLMo-2-1124-7B` (`olmo2`) | 7,298,617,344 | `32` / `32` / `128` | 13.5947 | 7.5718 | 1.5312 | 16.0000 | **35.4385** | 44.5615 |
+| `deepseek-coder-6.7b-base` (`deepseek_coder`) | 6,740,512,768 | `32` / `32` / `128` | 12.5552 | 6.5323 | 0.4922 | 16.0000 | **34.3990** | 45.6010 |
+| `Qwen/Qwen3-8B` (`qwen3`) | 8,190,735,360 | `36` / `8` / `128` | 15.2564 | 8.7926 | 2.3184 | 4.5000 | **25.7564** | 54.2436 |
+| `NousResearch/Meta-Llama-3.1-8B` (`llama3_8b`) | 8,030,261,248 | `32` / `8` / `128` | 14.9575 | 8.4624 | 1.9570 | 4.0000 | **25.2075** | 54.7925 |
+| `tiiuae/Falcon3-7B-Base` (`falcon3`) | 7,455_550,464 | `28` / `4` / `256` | 13.8870 | 7.6749 | 2.0000 | 3.5000 | **24.4495** | 55.5505 |
+| `mistralai/Mistral-7B-v0.3` (`mistral`) | 7,248,023,552 | `32` / `8` / `128` | 13.5005 | 7.0053 | 0.5000 | 4.0000 | **23.7505** | 56.2495 |
+| `Qwen/Qwen2.5-7B` (`qwen2_5`) | 7,615,616,512 | `28` / `4` / `128` | 14.1852 | 8.1129 | 2.3203 | 1.7500 | **22.6227** | 57.3773 |
+| `Qwen/Qwen3-4B` (`qwen3`, `head_dim=128`) | 4,022,468,096 | `36` / `8` / `128` | 7.4924 | 4.1066 | 2.3184 | 4.5000 | **17.9299** | 62.0701 |
 
 ---
 
-## 4. Stage-2 `A100-80GB` vs `H100` Budget Proposal (For Max's Stage-2 Approval Gate)
+## 4. Stage-2 Budget Proposal: Projected Metered Cost vs Hard Decorator Reservation Bound (`$0.00` Current GPU Authority)
 
-Rates: `A100-80GB` = `$2.50/hr` GPU + `$0.25/hr` host CPU/RAM (`$2.75/hr` all-in); `H100-80GB` = `$3.95/hr` GPU + `$0.25/hr` host CPU/RAM (`$4.20/hr` all-in, `1.65x` conservative throughput factor); CPU judge = `$0.40/hr` (`4` vCPU).
+Wave-1 routes single-matrix `FP64` SVD to CUDA (`~48s` on `A100-80GB` / `~19s` on `H100-80GB` per `252`-matrix checkpoint vs `~540s` on 4-vCPU LAPACK, `2.31 GiB` transient GPU workspace) paired with sequential ephemeral NVMe `.safetensors` streaming (`~2.0 GB/s`, `~16s` shard I/O per 8B checkpoint). Hard reservation bound formula: `sum(n_shards * (worker_timeout_sec + 30.0) * published_rate / 3600.0)`.
 
-| Stage-2 Wave | Shards | `A100-80GB` Hrs | `A100-80GB` USD | `H100-80GB` Hrs | `H100-80GB` USD |
+| Stage-2 Wave | Shards | `A100` Projected USD | `A100` Hard Decorator Bound USD | `H100` Projected USD | `H100` Hard Decorator Bound USD |
 |---|---:|---:|---:|---:|---:|
-| `stage2_wave1_sensing_and_svd` (`59` ckpts) | 6 | 5.015 | $13.7912 | 3.039 | $12.7638 |
-| `stage2_wave2_hyper_tangent_int8_kl` (`7` LOFO folds) | 7 | 3.850 | $10.5875 | 2.333 | $9.7986 |
-| `stage2_wave3_aa_mirror_640_eval_gen` (`6` arms, `b=16`) | 6 | 2.520 | $6.9300 | 1.527 | $6.4134 |
-| `stage2_wave4_cpu_judge_and_sharded_export` (CPU-only) | 2 | 0.000 | $0.2000 | 0.000 | $0.2000 |
-| **Projected Total** | **21** | **11.385** | **$31.51** | **6.899** | **$29.18** |
-| **With 25% Contingency Ceiling** | — | — | **$39.39** | — | **$36.48** |
-
-**Recommended Tier:** `H100-80GB` (`$29.18` projected / `$36.48` with 25% contingency ceiling), pending Stage-1B completion and Max's explicit approval.
+| `stage2_wave1_sensing_and_svd` (`59` ckpts, CUDA `FP64` SVD) | 6 | $14.6025 | $19.3875 (`4200s`) | $13.5156 | $19.1100 (`2700s`) |
+| `stage2_wave2_hyper_tangent_int8_kl` (`7` LOFO folds) | 7 | $10.5875 | $14.6010 (`2700s`) | $9.7986 | $14.9450 (`1800s`) |
+| `stage2_wave3_aa_mirror_640_eval_gen` (`20` arms @ `seq=2048`) | 10 | $16.5000 | $20.8542 (`2700s`) | $15.2712 | $21.3500 (`1800s`) |
+| `stage2_wave4_cpu_judge_and_sharded_export` (CPU-only) | 2 | $0.2400 | $0.4067 (`1800s`) | $0.2400 | $0.4067 (`1800s`) |
+| **Total (`$0.00` Current Stage-2 GPU Authority)** | **25** | **$41.93** | **$55.25** | **$38.83** | **$55.81** |
 
 ---
 
-## 5. Locked `8B` Open 4-Pillar AA-Mirror Intelligence Index (`640` Items)
+## 5. End-to-End `640`-Row Wave-3 Contract, `20`-Arm Named Roster, & Cross-Scale Panel
 
-Equal `25% x 4` pillar weighting across `10` benchmarks (`64` items each = `640` total; skeleton `eval_bank_sha256` pinned in `flagship1_stage2_8b_manifest_v1.json`):
-
-| Pillar (`25%` each) | Benchmark ID | Items | `max_new_tokens` | HF Dataset (`pinned_revision_sha`) |
-|---|---|---:|---:|---|
-| Coding | `LiveCodeBench-PublicIO-64` | 64 | 768 | `livecodebench/code_generation_lite` (`0fe84c39...`) |
-| Coding | `HumanEval-OfficialCheck-64` | 64 | 512 | `openai/openai_humaneval` (`7dce6050...`) |
-| Coding | `MBPP-TestList-64` | 64 | 512 | `google-research-datasets/mbpp` (`4bb6404f...`) |
-| Science & Math Reasoning | `TheoremQA-64` | 64 | 1024 | `TIGER-Lab/TheoremQA` (`a340b178...`) |
-| Science & Math Reasoning | `MATH-500-64` | 64 | 1024 | `HuggingFaceH4/MATH-500` (`6e4ed1a2...`) |
-| Science & Math Reasoning | `GSM8K-64` | 64 | 512 | `openai/gsm8k` (`740312ad...`) |
-| General Knowledge | `MMLU-Pro-64` | 64 | 256 | `TIGER-Lab/MMLU-Pro` (`b189ec76...`) |
-| General Knowledge | `ARC-Challenge-64` | 64 | 256 | `allenai/ai2_arc` (`210d026f...`) |
-| Knowledge Work & IF | `IFEval-64` | 64 | 768 | `google/IFEval` (`966cd895...`) |
-| Knowledge Work & IF | `BBH-64` | 64 | 512 | `SaylorTwift/bbh` (`b5306be6...`) |
-
-- **4-Role Probe Firewall (`P_enc` / `D_kl_train` / `D_kl_val` / `D_eval_sealed`):** `0` item-ID and `0` normalized-text SHA-256 overlap. `Stage2EvalSplitAccessGuard` enforces `0` pre-freeze `D_eval_sealed` reads and a strict 1-shot post-freeze read lock.
-- **Exact `max_new_tokens` Per-Cap Bucketing:** `0` per-row cap overages at both `batch_size = 16` (`40` batches) and `batch_size = 24` (`29` batches) across cap buckets `[256, 512, 768, 1024]`, verified against a late-answer witness.
-- **Pre-Judge Validator:** Enforces canonical `eval_bank_sha256`, exact `640`-ID bijection across generation shards, and mandatory paired reference arms (`base_reference`, `specialist_reference`, `candidate_arm`) with `0` silent omissions.
+- **Cross-Scale Repeated-Panel Comparability (`0.5B -> 1.5B -> 4B -> 8B`):** All `10/10` pinned HF dataset revisions intentionally match Stage-1B's locked `640`-item 4-Pillar AA-Mirror panel for direct cross-scale scaling-curve comparability, while `TextContaminationFirewall` enforces `0` item-ID, `0` normalized-text SHA-256, and `0` 8-word n-gram overlap against Stage-2 `P_enc / D_kl_train / D_kl_val`. Total sequence budget is **`seq_len = 2048`** (`1024` prompt + `1024` generation cap).
+- **Strict 64-Hex 5-Hash Provenance & Consume-Once Idempotent Retry:** Enforces `^[0-9a-f]{64}$` across all 5 hashes (`p_enc_bank_sha256`, `d_kl_train_bank_sha256`, `d_kl_val_bank_sha256`, `d_eval_sealed_bank_sha256`, `frozen_weights_sha256`) plus `gold_test_payload_sha256` and `grader_version_sha256`, rejecting empty banks, empty hashes, and non-hex strings (`'z'*16`). `Stage2EvalSplitAccessGuard` enforces `authorized_sealed_looks == 1` with live weight-digest re-verification and cached idempotent retry.
+- **Full `640`-Row Payload Binding:** Binds every generated row to `(item_id, prompt_sha256, sub_benchmark, declared_cap)` and verifies `isinstance(response_text, str)` and `0 <= actual_generated_tokens <= declared_cap`.
+- **Frozen `20`-Arm Stage-2 Wave-3 Roster (`STAGE2_WAVE3_NAMED_ARM_ROSTER` & `STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM`):**
+  - *Anchors (`6`):* `anchor_qwen3_8b_base`, `anchor_qwen3_8b_specialist`, `anchor_qwen2_5_7b_base`, `anchor_qwen2_5_7b_specialist`, `anchor_qwen3_4b_base`, `anchor_llama3_1_8b_base`
+  - *Primary & `INT8` Arms (`4`):* `hyper_tangent_bf16`, `int8_qlora_stable`, `int8_fixed_scale`, `int8_post_merge_recalibrated`
+  - *Ablations `1–3` (`3`):* `ablation_1_no_balanced_svd_gauge`, `ablation_2_no_matrix_geometry_descriptors`, `ablation_3_no_kl_logit_refinement`
+  - *Multi-Specialist Merge Baselines (`4`):* `baseline_task_arithmetic`, `baseline_ties`, `baseline_dare_ties`, `baseline_naive_factor_avg`
+  - *`Regime-B` Unseen-Backbone Transfer (`3`):* `regime_b_unseen_llama3_1_8b_hyper_tangent`, `regime_b_unseen_qwen2_5_7b_hyper_tangent`, `regime_b_unseen_qwen3_4b_hyper_tangent`
 
 ---
 
-## 6. Deterministic CPU Verification & `<1s` Red-Team Falsifiers (`F1..F8`)
+## 6. Deterministic `v1.1` CPU Verification & `<1s` Red-Team Falsifiers (`F1..F8`)
 
-All verification gates passed in Modal CPU run `ap-vdQnxuoqKjMgYuLfL3Fcub` (`40.2053s`):
-- **Scoped Ruff (`E, F, I, UP, B, SIM, RUF, FURB`):** `PASS` (`0` errors across all 3 Track 3 Python files).
-- **Pytest Suite:** `PASS` (`17 passed in 10.64s`).
-- **Hard AST Zero-GPU & Zero-HF-Upload Gate:** `PASS` (`0` `gpu=` kwargs, `0` HF uploads, `0` Modal volumes, `$0.043333` worst-case CPU reservation `<= $0.25`).
-- **Markdown Hygiene:** `PASS` (`0` local file-URI links).
-- **Red-Team Falsifiers (`F1..F8`):** `8/8 PASS` in **`0.0246s`** (`< 1.0s`):
-  - `F1`: Cross-fold lineage leakage injection rejected fail-closed.
-  - `F2`: Sharded trunk `weight_map` key drop rejected fail-closed + scratch purged.
-  - `F3`: Raised exception inside `ShardedConvertedTrunkScratchScope` purged all shards & `index.json`.
-  - `F4`: `152,064`-vocab `FP32` logit microbatch OOM (`micro_batch_size=16, seq_len=1024`) rejected fail-closed.
-  - `F5`: Fixed-scale merged `INT8` clamping (`rel_err = 0.695898`, `63.50%` clipped) vs unmerged `INT8 + BF16` adapter (`rel_err = 0.003712`).
-  - `F6`: Pre-freeze `D_eval_sealed` read & normalized cross-role text overlap rejected fail-closed.
-  - `F7`: Late-answer witness across `640` rows (`b=16` & `b=24`) produced `0` cap overages and `0` leaks.
-  - `F8`: Silent paired-reference omission, `gpu=` kwarg injection, and `push_to_hub()` injection all rejected fail-closed.
+All `v1.1` verification gates passed in Modal CPU run `ap-W2kC4ZCphyfznbXKsqhMPs` (`44.7897s`, `$0.008310` metered CPU, `0` GPU dispatches):
+- **Default Project `ruff check` (no `--select` override) + Extended `E,F,I,UP,B,SIM,RUF,FURB,PL`:** `PASS` (`0` errors on both across all 3 Track-3 Python files).
+- **Pytest Suite:** `PASS` (`30 passed in 17.20s`, `0` skipped, `0` warnings).
+- **Hard AST Zero-GPU & Zero-HF-Upload Gate:** `PASS` (`0` `gpu=` kwargs, `0` HF uploads, `0` Modal volumes, `$0.043333` worst-case CPU reservation).
+- **Historical `v1.0` Immutability:** `PASS` (`flagship1_stage2_8b_manifest_v1.json` = `396aedc7...`, `flagship1_stage2_8b_cpu_receipt_v1.json` = `8cc3d2d2...` verified byte-for-byte).
+- **Red-Team Falsifiers (`F1..F8`):** `8/8 PASS` in **`0.2222s`** (`< 1.0s`).
