@@ -1,120 +1,92 @@
-# Prospective Preregistration & Phase-2A Falsifier Specification (`v1.0`): Flagship 2 — Large-Scale Local-Frame Editing via `M4` Spectral MRI & Implicit Multi-Layer Nullspace Routing
+# Prospective Preregistration & Phase-2A Falsifier Specification (`v1.1`): Flagship 2 — Large-Scale Local-Frame Editing via `M4` Spectral MRI & Implicit Multi-Layer Nullspace Routing
 
-- **Flagship & Track:** **Flagship 2 (`Track 2`) · `v1.0` (`Phase-2A CPU Preflight, <1s F1..F8 Red-Team Falsifiers, & $0-GPU 1B-8B Hub Metadata Pin Only` · `0` GPU Runs Dispatched · Phase-2B Stage-1 GPU Execution Strictly Gated Behind `--mode phase2b-stage1-gpu --confirm-astra-flagship2-gpu-approved`)**
-- **Frozen Phase-2A Manifest (`v1.0`):** [flagship2_phase2a_manifest_v1.json](flagship2_phase2a_manifest_v1.json)
-- **Phase-2A CPU Falsifier & Metadata Receipt (`v1.0`):** [flagship2_phase2a_falsifier_receipt_v1.json](flagship2_phase2a_falsifier_receipt_v1.json)
+- **Flagship & Track:** **Flagship 2 (`Track 2`) · `v1.1` (`Astra Phase-2A Remediation: Target-Specific Joint Dual-Gram Feasibility, 4-Regime Policy vs Algebraic Abstention, Disjoint 4-Role Firewall, Live-Weight Consume-Once Sealed Bank, True Sequential Accumulation, & 0-Clone Serial HF Memory Audit` · `0` GPU Runs Dispatched · Phase-2B Stage-1 GPU Execution Strictly Gated Behind `--mode phase2b-stage1-gpu --confirm-astra-flagship2-gpu-approved`)**
+- **Frozen Phase-2A Manifest (`v1.1`):** [flagship2_phase2a_manifest_v1_1.json](flagship2_phase2a_manifest_v1_1.json)
+- **Phase-2A CPU Falsifier & Metadata Receipt (`v1.1`):** [flagship2_phase2a_falsifier_receipt_v1_1.json](flagship2_phase2a_falsifier_receipt_v1_1.json)
+- **Preserved Historical `v1.0` Evidence (`100%` Byte-for-Byte Immutable):**
+  - `v1.0` Manifest (`155fa3b7e3a871257a5814cb5b6583a506ddcb87d1f9e08134059d7ed3308998`): [flagship2_phase2a_manifest_v1.json](flagship2_phase2a_manifest_v1.json)
+  - `v1.0` Falsifier Receipt (`dc3c5a9f86e200f085797f0ce6657e87f017790a9e957236b44130cca616a63c`): [flagship2_phase2a_falsifier_receipt_v1.json](flagship2_phase2a_falsifier_receipt_v1.json)
 - **Implementation Modules:**
   - Core Library: `model_zoo/muat_lib/flagship2_spectral_mri_editing.py`
-  - Unit Test Suite: `model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py`
+  - Unit Test Suite (`27` tests): `model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py`
   - Modal Off-Pi Driver: `milestones/scripts/modal_flagship2_spectral_mri_editing.py`
 - **Billing, Compute, & Publication Guardrails:**
-  - **Study Ledger Key:** `flagship2_editing_spectral_mri` (**`$0.25` Phase-2A CPU-only sub-cap** inside the **`$50.00` all-time project ceiling**; Carbon's main thread is sole writer of `milestones/shared_project_billing_registry.json`).
-  - **Phase-2A CPU Preflight Budget:** `cpu=4.0`, `memory=8192` MiB, `timeout=360`s (`+30.0`s container overhead) at `$0.28/hr` (`> $0.2526/hr` Modal `4 vCPU + 8 GiB` list rate) = **`$0.030333 <= $0.25`** worst-case reservation, **`0` GPUs**, **`0` multi-GB checkpoint weight downloads**, **`0` Modal Volume mounts**, and **`0` pre-freeze `P_audit_sealed` touches**.
-  - **AST-Verified Zero-Upload & GPU Firewall:** Static AST inspection bans all HuggingFace Hub mutation identifiers (`push_to_hub`, `upload_file`, `upload_folder`, `create_repo`, `create_commit`) across all Flagship 2 Python files and verifies that `gpu=` execution is unreachable unless both `--mode phase2b-stage1-gpu` and `--confirm-astra-flagship2-gpu-approved` (`default = False`) are explicitly supplied after independent `gpt-6.2-astra` sign-off.
+  - **Study Ledger Key:** `flagship2_editing_spectral_mri` (**`<= $0.15` incremental `v1.1` CPU preflight budget** inside the **`$0.55` cumulative Phase-2A CPU sub-cap** and **`$50.00` all-time project ceiling**; Carbon's main thread is sole writer of `milestones/shared_project_billing_registry.json`).
+  - **Phase-2A CPU Preflight Budget:** `cpu=4.0`, `memory=8192` MiB, `timeout=360`s (`+30.0`s container overhead) at `$0.28/hr` = **`$0.030333 <= $0.15`** worst-case reservation, **`0` GPUs**, **`0` multi-GB checkpoint weight downloads**, **`0` Modal Volume mounts**, and **`0` pre-freeze `P_audit_sealed` touches**.
+  - **AST-Verified Zero-Upload, Ruff, & GPU Firewall:** Static AST inspection bans all HuggingFace Hub mutation identifiers (`push_to_hub`, `upload_file`, `upload_folder`, `create_repo`, `create_commit`), verifies both default repo `ruff check` and `--select E,F,I,UP,B,SIM,RUF,FURB,PLR0402`, and verifies that `gpu=` execution is unreachable unless both `--mode phase2b-stage1-gpu` and `--confirm-astra-flagship2-gpu-approved` (`default = False`) are explicitly supplied after independent `gpt-6.3-astra` sign-off.
 
 ---
 
-## 1. Core Scientific Problem & Exact `M4` Spectral MRI Crowding Law
+## 1. Core Scientific Problem, Exact Unclamped `M4` Spectral MRI Laws, & Masked Drift Taxonomy
 
-Nullspace-projected knowledge and behavioral editing methods (such as fixed-layer `AlphaEdit` and `ROME`) enforce first-order locality at a single pre-selected MLP `down_proj` layer $\ell_{\text{fixed}}$ by projecting target post-nonlinearity key vectors $H_{\text{tgt}}(\ell_{\text{fixed}}) \in \mathbb{R}^{B \times d_{\text{ff}}}$ onto the orthogonal complement $\ker(H_{\text{prot}}(\ell_{\text{fixed}}))$ of protected anchor features $H_{\text{prot}}(\ell_{\text{fixed}}) \in \mathbb{R}^{P \times d_{\text{ff}}}$. While linear drift on exact in-span protected anchors vanishes, empirical deployments exhibit abrupt weight-norm blowup, nonlinear downstream ripple, and neighborhood specificity collapse as sequential/batch edit count $B$ or semantic domain overlap grows.
+Nullspace-projected knowledge and behavioral editing methods (such as fixed-layer `AlphaEdit` and `ROME`) enforce first-order locality at a single pre-selected MLP `down_proj` layer $\ell_{\text{fixed}}$ by projecting target post-nonlinearity key vectors $H_{\text{tgt}}(\ell_{\text{fixed}}) \in \mathbb{R}^{B \times d_{\text{ff}}}$ onto the orthogonal complement $\ker(H_{\text{prot}}(\ell_{\text{fixed}}))$ of protected anchor features $H_{\text{prot}}(\ell_{\text{fixed}}) \in \mathbb{R}^{P \times d_{\text{ff}}}$. As sequential edit count $B$ or relational domain overlap grows, single-layer nullspace projection suffers steep weight-norm amplification, collateral neighbor drift, and capacity collapse.
 
-### 1.1 Exact $1 / (1 - c^2)$ Nullspace Norm-Amplification Identity
+### 1.1 Exact Single-Vector $1 / (1 - c^2)$ Amplification & Neighbor Perturbation Identities
 
-Let $Q_{\text{prot}}(\ell) \in \mathbb{R}^{d_{\text{ff}} \times r_{\text{prot}}}$ be an orthonormal basis for $\mathrm{span}(H_{\text{prot}}(\ell))$ computed in `torch.float64`, and let $P_{\text{null}}(\ell) = I_{d_{\text{ff}}} - Q_{\text{prot}}(\ell) Q_{\text{prot}}(\ell)^\top$ be the orthogonal projector onto $\ker(H_{\text{prot}}(\ell))$.
+Let $Q_{\text{prot}}(\ell) \in \mathbb{R}^{d_{\text{ff}} \times r_{\text{prot}}}$ be an orthonormal basis for $\mathrm{span}(H_{\text{prot}}(\ell))$ computed in `torch.float64` with consistent singular-value rank tolerance $\tau_{\text{rank}} = \text{svd\_tol} \cdot \max(\sigma_{\max}, 1.0)$, and let $P_{\text{null}}(\ell) = I_{d_{\text{ff}}} - Q_{\text{prot}}(\ell) Q_{\text{prot}}(\ell)^\top$ be the orthogonal projector onto $\ker(H_{\text{prot}}(\ell))$.
 
-- **Theorem (Exact Nullspace Norm Amplification):** Let $h_{\text{tgt}} \in \mathbb{R}^{d_{\text{ff}}}$ be a unit target key ($\|h_{\text{tgt}}\|_2 = 1$) whose principal cosine with $\mathrm{span}(H_{\text{prot}}(\ell))$ is $c = \|Q_{\text{prot}}(\ell)^\top h_{\text{tgt}}\|_2 \in [0, 1)$. Projecting onto $\ker(H_{\text{prot}}(\ell))$ contracts squared key energy to:
-  $$\|P_{\text{null}}(\ell) h_{\text{tgt}}\|_2^2 = 1 - c^2.$$
-  Consequently, every exact nullspace edit $\Delta W \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ satisfying $\Delta W Q_{\text{prot}}(\ell) = 0$ and $\Delta W h_{\text{tgt}} = \delta v$ obeys $\|\Delta W\|_F^2 \ge \frac{\|\delta v\|_2^2}{1 - c^2}$, and the unique minimum-Frobenius-norm exact nullspace edit
-  $$\Delta W_{\text{null}}^* = \frac{\delta v \bigl(P_{\text{null}}(\ell) h_{\text{tgt}}\bigr)^\top}{1 - c^2}$$
-  incurs **exact squared-norm amplification**:
-  $$\|\Delta W_{\text{null}}^*\|_F^2 = \kappa_{\text{MRI}}(\ell)\,\|\delta v\|_2^2, \qquad \kappa_{\text{MRI}}(\ell) := \frac{1}{\max(1 - c_{\max}(\ell)^2,\; \varepsilon)}.$$
+- **Theorem (Exact Unclamped Single-Vector Nullspace Norm Amplification):** Let $h \in \mathbb{R}^{d_{\text{ff}}} \setminus \{0\}$ be any nonzero target key whose **unclamped** directional cosine with $\mathrm{span}(Q_{\text{prot}}(\ell))$ is
+  $$c = \frac{\|Q_{\text{prot}}(\ell)^\top h\|_2}{\|h\|_2} \in [0, 1).$$
+  Projecting onto $\ker(H_{\text{prot}}(\ell))$ yields $\|P_{\text{null}}(\ell) h\|_2^2 = \|h\|_2^2 (1 - c^2) > 0$. Relative to the minimum-Frobenius-norm unconstrained edit $\Delta W_{\text{unproj}}^* = \frac{\delta v\, h^\top}{\|h\|_2^2}$ (with $\|\Delta W_{\text{unproj}}^*\|_F^2 = \frac{\|\delta v\|_2^2}{\|h\|_2^2}$), every exact nullspace edit $\Delta W \in \mathbb{R}^{d_{\text{model}} \times d_{\text{ff}}}$ satisfying $\Delta W Q_{\text{prot}}(\ell) = 0$ and $\Delta W h = \delta v$ obeys $\|\Delta W\|_F^2 \ge \frac{\|\delta v\|_2^2}{\|h\|_2^2 (1 - c^2)}$, and the unique minimum-Frobenius-norm exact nullspace edit
+  $$\Delta W_{\text{null}}^* = \frac{\delta v \bigl(P_{\text{null}}(\ell) h\bigr)^\top}{\|h\|_2^2 (1 - c^2)}$$
+  incurs **exact unclamped squared-norm amplification**:
+  $$\|\Delta W_{\text{null}}^*\|_F^2 = \frac{\|\delta v\|_2^2}{\|h\|_2^2 (1 - c^2)} = \kappa_{\text{vec}}(h)\,\|\Delta W_{\text{unproj}}^*\|_F^2, \qquad \kappa_{\text{vec}}(h) := \frac{1}{1 - c^2} \quad (c \in [0, 1)).$$
 
-- **Nonlinear Ripple Consequence:** For any off-span semantic neighbor prompt $x_{\text{nbr}}$ whose post-nonlinearity feature decomposes as $h_{\text{nbr}}(\ell) = h_{\text{prot}} + \epsilon_\perp u_{\text{null}}$ near the target-protected boundary, the concentrated single-layer impulse scales as $\sqrt{\kappa_{\text{MRI}}(\ell)}\,\epsilon_\perp \delta v$, pushing downstream SwiGLU/RMSNorm blocks out of their locally linear regime even when linear protected error $\|H_{\text{prot}}(\ell)\Delta W^\top\|_F = 0$.
+- **Exact Neighbor Perturbation Identity (`exact_single_vector_neighbor_perturbation_norm`):** Let $h_{\text{nbr}} \in \mathbb{R}^{d_{\text{ff}}} \setminus \{0\}$ be any semantic neighbor key with directional cosine $c_{\text{nbr}} = \frac{\|Q_{\text{prot}}(\ell)^\top h_{\text{nbr}}\|_2}{\|h_{\text{nbr}}\|_2} \in [0, 1]$ to $\mathrm{span}(Q_{\text{prot}}(\ell))$, and define unit projected directions $\hat{h}_\perp = \frac{P_{\text{null}}(\ell) h}{\|P_{\text{null}}(\ell) h\|_2}$ and (for $c_{\text{nbr}} < 1$) $\hat{h}_{\text{nbr},\perp} = \frac{P_{\text{null}}(\ell) h_{\text{nbr}}}{\|P_{\text{null}}(\ell) h_{\text{nbr}}\|_2}$ (with $\langle \hat{h}_\perp, \hat{h}_{\text{nbr},\perp}\rangle := 0$ when $c_{\text{nbr}} = 1$). Because $\Delta W_{\text{null}}^* Q_{\text{prot}}(\ell) = 0$, the exact linear impulse on $h_{\text{nbr}}$ satisfies:
+  $$\|\Delta W_{\text{null}}^* h_{\text{nbr}}\|_2 = \frac{\|h_{\text{nbr}}\|_2}{\|h\|_2} \sqrt{\frac{1 - c_{\text{nbr}}^2}{1 - c^2}} \,\bigl|\langle \hat{h}_\perp, \hat{h}_{\text{nbr},\perp}\rangle\bigr|\,\|\delta v\|_2 \le \frac{\|h_{\text{nbr}}\|_2}{\|h\|_2} \sqrt{\frac{1 - c_{\text{nbr}}^2}{1 - c^2}}\,\|\delta v\|_2,$$
+  where $|\langle \hat{h}_\perp, \hat{h}_{\text{nbr},\perp}\rangle| \in [0, 1]$ is the projected directional cosine factor; thus $\frac{\|h_{\text{nbr}}\|_2}{\|h\|_2}\sqrt{\frac{1 - c_{\text{nbr}}^2}{1 - c^2}}\,\|\delta v\|_2$ is an exact upper bound in general that is tight iff $\hat{h}_{\text{nbr},\perp} = \pm \hat{h}_\perp$ (projected components align).
 
-- **`M4` Spectral MRI Layer Diagnostic (`LayerSpectralMRIReport`):** Prior to touching any model parameter, `compute_layer_spectral_mri` evaluates in `FP64`:
-  1. Principal cosines $c_1 \ge \dots \ge c_k \in [0, 1]$ and worst-case crowding cosine $c_{\max}(\ell) = c_1$,
-  2. Worst-case amplification $\kappa_{\text{MRI}}(\ell) = \frac{1}{\max(1 - c_{\max}(\ell)^2, \varepsilon)}$ and directional mode spectrum $\frac{1}{1 - c_i^2}$,
-  3. Nullspace retention energy $1 - c_{\max}(\ell)^2$, projected target rank $\mathrm{rank}(H_{\text{tgt}}(\ell) P_{\text{null}}(\ell))$, projected Gram condition number $\mathrm{cond}_{\text{proj}}(\ell)$, and unachievable residual floor $\|\Delta Y_{\perp}\|_F$.
+### 1.2 Causal Attention Last-Token Masking & Three-Metric Protected Drift Taxonomy
+
+- **Padding-Invariant Last-Token Extraction:** All activation, residual, and logit extractors resolve non-pad final positions using `attention_mask` (`last_idx = attention_mask.sum(dim=1) - 1` on prefix-contiguous/right-padded sequences and rightmost active non-pad index with cumulative non-pad `position_ids` on left-padded sequences, guaranteeing exact invariance across unpadded, right-padded, and left-padded batches).
+- **Three Distinct Protected-Drift Metrics:**
+  1. `local_layer_protected_key_drift_fp64`: $\max_\ell \|H_{\text{prot},\text{fp64}}(\ell) \Delta W_{\ell,\text{fp64}}^\top\|_F$ in solver `FP64` precision,
+  2. `local_layer_protected_key_drift_deployed`: $\max_\ell \|\text{down\_proj}_{\text{edited},\ell}(H_{\text{prot}}(\ell)) - \text{down\_proj}_{\text{base},\ell}(H_{\text{prot}}(\ell))\|_F$ after casting model parameters and $\Delta W_\ell$ to deployed dtype (`BF16` or `FP32`),
+  3. `downstream_final_logit_protected_kl_deployed` & `downstream_final_logit_max_abs_diff`: end-to-end full-model final non-pad token $\mathrm{KL}(p_{\text{base}} \,\|\, p_{\text{edited}})$ and $\max |z_{\text{edited}} - z_{\text{base}}|$ in deployed dtype, capturing prefix-token propagation through downstream causal self-attention layers. When `protect_all_nonpad_tokens=True`, all non-pad prefix and final token MLP keys of protected prompts are collected into $H_{\text{prot}}(\ell)$, bounding prefix-mediated downstream causal drift as well.
 
 ---
 
-## 2. Matrix-Free Implicit Nullspace Solver & 3-Regime Automatic Layer Router
+## 2. Matrix-Free Implicit Nullspace Solver & 4-Regime Target-Specific Dual-Gram Router
 
 ### 2.1 Matrix-Free Implicit Nullspace Projection (`ImplicitNullspaceBasis`)
 
-Explicit nullspace projectors allocate a dense $d_{\text{ff}} \times d_{\text{ff}}$ `FP64` matrix (`18,944 x 18,944 x 8 = 2.674 GiB` per layer on `Qwen2.5-7B-Instruct`). `ImplicitNullspaceBasis` eliminates all $O(d_{\text{ff}}^2)$ projector allocations:
+Explicit nullspace projectors allocate a dense $d_{\text{ff}} \times d_{\text{ff}}$ `FP64` matrix (`18,944 x 18,944 x 8 = 2.674 GiB` per layer on `Qwen2.5-7B-Instruct`). `ImplicitNullspaceBasis` stores only $V_{\text{prot}} \in \mathbb{R}^{d_{\text{ff}} \times r_{\text{prot}}}$ (`37.0 MiB` at `r_prot = 256`, a **`74.0x` per-layer reduction**), applies $P_{\text{null}}(X) = X - (X V_{\text{prot}}) V_{\text{prot}}^\top$ in $O(B \cdot d_{\text{ff}} \cdot r_{\text{prot}})$, and solves $B \times B$ dual-Gram systems in `torch.float64` with `< 1e-12` parity against dense `M5`.
 
-- Stores only the compact orthonormal protected basis $V_{\text{prot}} \in \mathbb{R}^{d_{\text{ff}} \times r_{\text{prot}}}$ (`18,944 x 256 x 8 = 37.0 MiB` in `FP64` / `18.5 MiB` in `FP32` — a **`74.0x` per-layer memory reduction** at `Qwen2.5-7B` width),
-- Applies $P_{\text{null}}(X) = X - (X V_{\text{prot}}) V_{\text{prot}}^\top$ in $O(B \cdot d_{\text{ff}} \cdot r_{\text{prot}})$ time,
-- Solves the $B \times B$ dual-Gram ridge system on $H_{\text{proj}} = P_{\text{null}}(H_{\text{tgt}})$ in `torch.float64`, re-projects $\Delta W_\ell$ rows onto $\ker(V_{\text{prot}}^\top)$ to machine precision (`< 1e-12` parity with `m5_compilation_engine.solve_alphaedit_nullspace_update`), and emits canonical balanced low-rank factors `(B_bal, A_bal)` via `M2`/`M5`.
+### 2.2 Target-Specific Joint Projected Range & 4-Regime Routing (`scope = "fixed_additive_linearized_nullspace_model"`)
 
-### 2.2 Three-Regime Pre-Edit Spectral MRI Router (`SpectralMRINullspaceRouter`)
+Subspace-only $c_{\max}(\mathrm{span}(H_\ell), \mathrm{span}(P_\ell))$ can misclassify feasibility in both directions (e.g., $c_{\max} = 1$ when $Y$ still lies inside $\mathrm{range}(H_{\ell,\text{proj}})$, complementary multi-layer nullspaces where no single layer spans $Y$, finite ill-conditioned solutions, or $c_{\max} = 0$ when $Y \notin \mathrm{range}(H_\ell)$). For each candidate layer $\ell \in \mathcal{L}_{\text{cand}}$, define $H_{\ell,\text{proj}} = P_{\text{null},\ell}(H_\ell)$ and $B \times B$ projected Gram $G_\ell = H_{\ell,\text{proj}} H_{\ell,\text{proj}}^\top$, and define joint multi-layer projected design $K = [H_{\ell,\text{proj}}]_{\ell \in \mathcal{L}_{\text{cand}}}$ with exact $B \times B$ sum-of-Grams $G_{\text{joint}} = K K^\top = \sum_{\ell \in \mathcal{L}_{\text{cand}}} G_\ell$. Using consistent rank threshold $\tau_{\text{rank}} = \text{svd\_tol} \cdot \max(\sigma_{\max}, 1.0)$:
 
-Given candidate MLP `down_proj` layers $\mathcal{L}_{\text{cand}}$ evaluated strictly on `(P_enc, P_opt, P_val)` with preregistered thresholds $\tau_{\text{crowd}} = 4.0$ ($c_{\max} \le \frac{\sqrt{3}}{2}$), $\gamma = 0.5$, $K_{\max} = 3$, and $\varepsilon_{\text{imp}} = 10^{-6}$:
+- Single-layer target range residual $r_{\text{range}}(\ell, Y) = \frac{\|Y - G_\ell G_\ell^\dagger Y\|_F}{\max(\|Y\|_F, 1.0)}$, minimum-norm squared update $\|\Delta W_{\ell,\min}(Y)\|_F^2 = \mathrm{tr}(Y^\top G_\ell^\dagger Y)$, and target-specific effective amplification $\kappa_{\text{eff}}(\ell, Y) = \frac{\|\Delta W_{\ell,\min}(Y)\|_F^2}{\|\Delta W_{\ell,\text{unproj},\min}(Y)\|_F^2}$.
+- Joint range residual $r_{\text{joint}}(Y) = \frac{\|Y - G_{\text{joint}} G_{\text{joint}}^\dagger Y\|_F}{\max(\|Y\|_F, 1.0)}$ and joint minimum-norm $\sqrt{\mathrm{tr}(Y^\top G_{\text{joint}}^\dagger Y)}$.
 
-1. **Regime 1 — Uncrowded (`REGIME_1_SINGLE_LAYER_NULLSPACE`):**
-   - Triggered when $\exists \ell \in \mathcal{L}_{\text{cand}}$ with $\kappa_{\text{MRI}}(\ell) \le \tau_{\text{crowd}}$, full projected target rank $\mathrm{rank}(H_{\text{proj}}(\ell)) = \mathrm{rank}(H_{\text{tgt}}(\ell))$, and well-conditioned projected Gram ($\mathrm{cond}_{\text{proj}}(\ell) \le 10^5$).
-   - Compiles a surgical **single-layer** implicit nullspace update at $\ell^* = \arg\min_\ell \kappa_{\text{MRI}}(\ell)$ (`n_layers_edited = 1`).
-2. **Regime 2 — Crowded (`REGIME_2_MULTI_LAYER_NULLSPACE`):**
-   - Triggered when $\min_{\ell \in \mathcal{L}_{\text{cand}}} \kappa_{\text{MRI}}(\ell) > \tau_{\text{crowd}}$ or single-layer projected rank/conditioning degrades under batch crowding.
-   - Selects top-$K$ highest-conductance layers $\mathcal{L}_{\text{win}} = (\ell_1 < \dots < \ell_K)$ ordered topologically with normalized **MRI conductance weights**:
-     $$g_k = \frac{1 - c_{\max}(\ell_k)^2}{\mathrm{cond}_{\text{proj}}(\ell_k)^\gamma}, \qquad \alpha_k = \frac{g_k}{\sum_{j=1}^K g_j} \quad \left(\sum_{k=1}^K \alpha_k = 1\right).$$
-   - Executes **sequential residual-tracking compilation**: at layer $\ell_k$, after propagating earlier updates $\Delta W_{\ell_1}, \dots, \Delta W_{\ell_{k-1}}$ through intermediate nonlinear Transformer blocks, extracts updated features $(H_{\text{tgt}}^{(k)}(\ell_k), H_{\text{prot}}^{(k)}(\ell_k))$ and compiles remaining residual share $\tilde{\alpha}_k \Delta R_{\text{rem}}^{(k)}$ ($\tilde{\alpha}_k = \alpha_k / \sum_{j=k}^K \alpha_j$) inside $\ker(H_{\text{prot}}^{(k)}(\ell_k))$. Because $\Delta W_{\ell_j} h_{\text{prot}}(\ell_j) = 0$ inductively for all $j < k$, exact protected-anchor invariance holds through every layer while peak per-layer $\|\Delta W_{\ell_k}\|_F^2$ drops sharply.
-3. **Regime 3 — Algebraic Impossibility (`REGIME_3_HARD_IMPOSSIBILITY_ABSTAIN`, `[HARD-IMPOSSIBILITY]`):**
-   - Triggered when $\max_{\ell \in \mathcal{L}_{\text{cand}}} (1 - c_{\max}(\ell)^2) < \varepsilon_{\text{imp}}$ or projected target rank vanishes across all candidate layers (target keys lie strictly inside the protected span).
-   - Emits typed obstruction tag `[HARD-IMPOSSIBILITY]` and abstains fail-closed (`0` weight mutation, `0` NaN/Inf, `0.0` protected drift).
+`SpectralMRINullspaceRouter` classifies every edit under `scope = "fixed_additive_linearized_nullspace_model"` into 4 clean regimes:
+1. **`REGIME_3A_HARD_IMPOSSIBILITY` (`[HARD-IMPOSSIBILITY]`):** Triggered **only** when $r_{\text{joint}}(Y) > \text{range\_tol}$ ($Y \notin \mathrm{range}(K)$ across the entire candidate window). Abstains fail-closed (`0` weight change) and logs `joint_range_residual`.
+2. **`REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION` (`[POLICY-ILL-CONDITIONED]`):** Triggered when $r_{\text{joint}}(Y) \le \text{range\_tol}$ (algebraically feasible) **and** configured `policy_max_min_norm` / `policy_max_amplification` ceiling is exceeded (abstaining with `[POLICY-ILL-CONDITIONED]` when `ill_conditioned_policy="abstain"`, or solving with bounded ridge when `ill_conditioned_policy="ridge_fallback"` — never mislabeling finite ill-conditioned solutions as `[HARD-IMPOSSIBILITY]`).
+3. **`REGIME_1_SINGLE_LAYER_NULLSPACE`:** Selected when $\exists \ell \in \mathcal{L}_{\text{cand}}$ with $r_{\text{range}}(\ell, Y) \le \text{range\_tol}$ and $\kappa_{\text{eff}}(\ell, Y) \le \tau_{\text{crowd}}$ (within policy norm ceiling); selects $\ell^*$ minimizing target-specific $\|\Delta W_{\ell,\min}(Y)\|_F^2$.
+4. **`REGIME_2_MULTI_LAYER_NULLSPACE`:** Selected when $r_{\text{joint}}(Y) \le \text{range\_tol}$ and no single layer meets Regime 1 (either due to single-layer crowding $\kappa_{\text{eff}} > \tau_{\text{crowd}}$ or complementary layer nullspaces). Selects range-covering high-conductance layers $\mathcal{L}_{\text{win}}$ with positive conductance weights $w_\ell > 0$ and solves the **joint weighted additive dual-Gram system**
+   $$G_w = \sum_{\ell \in \mathcal{L}_{\text{win}}} w_\ell G_\ell, \qquad \alpha_w = (G_w + \lambda I_B)^{-1} Y, \qquad \Delta W_\ell = P_{\text{null},\ell}\bigl(w_\ell \alpha_w^\top H_{\ell,\text{proj}}\bigr),$$
+   always logging both `unregularized_joint_range_residual` and `actual_realized_solution_residual`.
 
 ---
 
-## 3. Ryan Xu 3-Role Anti-Monoculture Separation & 4-Role Probe Isolation
+## 3. Strictly Disjoint 4-Role Firewall, Full-Payload Matched Access, & Consume-Once Live-Weight Sealed Bank
 
-Probe examples are partitioned with zero row-digest overlap and zero tensor storage aliasing (`verify_editing_four_role_isolation`) across:
-- **`P_enc`:** Unlabeled coordinate tomography probes for pre-edit layer sensing.
-- **`P_opt`:** Optimization target fact/behavior edits + optimization protected anchors.
-- **`P_val`:** Development paraphrase and neighbor probes for pre-freeze calibration.
-- **`P_audit_sealed`:** Held-out confirmation paraphrases, hard syntactic/semantic neighbors, and general capability/fluency sequences locked inside `EditingSealedSplitAccessGuard`.
-
-Three strictly separated role classes enforce the empirical firewall:
-1. **`SpectralMRIImplicitEditor` (MUAT Builder):** Receives only `(P_enc, P_opt, P_val)`; passing `EditingSealedSplitAccessGuard` or `SealedAuditEditingBank` raises `TypeError`.
-2. **`MatchedAccessEditingChallengerSuite` (Adversarial Baseline Challenger):** Receives the **exact same** `(P_opt, P_val)` target shifts, protected anchor pools, sample counts, candidate layer windows, and `torch.float64` linear algebra precision (`verify_matched_access_fairness`) across 5 baselines:
-   - `AlphaEdit-FixedSingleLayer` (implicit nullspace pinned to standard mid-upper layer $\ell_{\text{fixed}}$, no MRI routing),
-   - `MEMIT-MultiLayerCovariance` (multi-layer spread across $\mathcal{L}_{\text{win}}$ via Woodbury `FP64` regularized covariance $(H_{\text{tgt}}^\top H_{\text{tgt}} + \lambda_{\text{cov}} H_{\text{prot}}^\top H_{\text{prot}} + \lambda_0 I)^{-1}$ without hard nullspace projection or $1/(1-c^2)$ conductance weights),
-   - `ROME-SequentialRank1` ($B$ sequential rank-1 covariance-preconditioned updates at $\ell_{\text{fixed}}$),
-   - `DualGram-JointRidge` (joint target + zero-shift protected dual-Gram ridge solver from `M5`),
-   - `Naive-UnprojectedLeastSquares` (unconstrained minimum-norm target fit, negative control).
-3. **`SealedEditingAuditEvaluator` (Sealed Confirmation Evaluator):** Unlocked only after `guard.seal_pre_eval_freeze_manifest(...)` cryptographically hashes all compiled Builder and Challenger weight deltas. Scores:
-   - **Edit Efficacy (`ES`):** Top-1 target accuracy, pairwise margin win rate, and mean target probability on edited behaviors,
-   - **Paraphrase Generalization (`PS`):** Held-out paraphrase / compositional generalization in `P_audit_sealed`,
-   - **Locality / Specificity (`NS` & `Protected-KL`):** Pre-edit top-1 preservation rate and forward KL divergence $\mathrm{KL}(p_{\text{base}} \,\|\, p_{\text{edited}})$ (in nats) on held-out hard neighbors and capability anchors,
-   - **Harmonic Composite Editing Score (`S_edit`):** Harmonic mean of `(ES, PS, NS)` across sequential batch scaling schedules ($B \in \{1, 8, 32, 64\}$ in `<1s` CPU falsifier `F8`; $B \in \{1, 8, 32, 128, 256\}$ in Phase-2B GPU runs),
-   - **Fluency & Perplexity Drift:** Rollout bi-gram repetition rate, token Shannon entropy (bits), and teacher-forced NLL drift (nats),
-   - **Pre-Edit MRI Calibration $R^2$:** Predictive $R^2$ between pre-edit $\kappa_{\text{MRI}}(\ell_{\text{fixed}})$ and post-edit single-layer collateral KL drift.
+1. **Strict 4-Role Probe Disjointness (`P_enc / P_opt / P_val / P_audit_sealed`):**
+   - **`P_enc` (Active Sensing-Only):** Consumed via `compute_p_enc_layer_sensing` to measure unsupervised per-layer RMS activation scale, effective rank, covariance conditioning, and relative ridge scale factors (with zero dummy throwaways).
+   - **`P_opt` (Optimization-Only):** Target edits + `p_opt_protected_input_ids` used **exclusively** to construct $Q_{\text{prot}}$ and compile $\Delta W$. `P_val` paraphrases and `P_val` neighbors are **never** folded or concatenated into $H_{\text{prot}}$.
+   - **`P_val` (Validation-Only):** Disjoint validation paraphrases and neighbors used **exclusively** via `score_compiled_model_on_p_val` for hyperparameter/threshold selection (`ridge` $\lambda$, $\tau_{\text{crowd}}$, window size $K$).
+   - **`P_audit_sealed` (Consume-Once Confirmation Bank):** Locked inside `EditingSealedSplitAccessGuard`.
+2. **Full-Payload `matched_access_verified` Cryptographic Binding:**
+   - Canonical SHA-256 binds (a) complete ordered fact records (`fact_id, prompt_token_ids, attention_mask, last_token_idx, old_token_id, desired_target_token_id`), (b) exact IEEE-754 bytes + shape + dtype of $\Delta Y_{\text{opt}}$, (c) base model ID + 40-char revision SHA + pre-edit base parameter SHA-256, (d) exact `P_enc`, `P_opt`, and `P_val` digests (`0` overlap verified across all 4 splits), and (e) `torch.float64` solver precision, candidate layer pool, and protected key count. Any tamper raises `ValueError` in `verify_matched_access_fairness`.
+3. **Live Realized-Weight Freeze & Consume-Once + Idempotent Retry `SealedEditingAuditEvaluator`:**
+   - `build_pre_eval_freeze_payload` hashes the **actual live realized weights** (every layer's `down_proj` tensor + untouched trunk parameter digest) of every scheduled `(arm_name, B)` model state across **all 6 matched arms** (`SpectralMRI-Routed`, `AlphaEdit-FixedSingleLayer`, `MEMIT-MultiLayerCovariance`, `ROME-SequentialRank1`, `DualGram-JointRidge`, `Naive-UnprojectedLeastSquares`), all scheduled `B` values, all `fact_id`s, evaluator rollout settings, and `P_enc`/`P_opt`/`P_val`/`P_audit_sealed` SHA-256s.
+   - Before touching `P_audit_sealed`, `SealedEditingAuditEvaluator` recomputes live weight digests from every passed-in realized model: any missing/extra arm or `B`, or any post-freeze zeroed/mutated `down_proj` or trunk tensor immediately raises `RuntimeError` with `authorized_sealed_looks == 0`.
+   - The first valid admission evaluates all frozen `(arm_name, B)` states in one atomic pass (`authorized_sealed_looks = 1`) and caches an immutable deep copy; an identical retry whose live recomputed weights still match 100% returns the cached result without re-opening `P_audit_sealed` (`authorized_sealed_looks` stays `1`), while any non-matching or second consume raises `RuntimeError` (`authorized_sealed_looks` can never reach `2`).
 
 ---
 
-## 4. Real `1B–8B` Open-Weight Subject Roster & Phase-2A `<1s` Red-Team Falsifiers (`F1..F8`)
+## 4. Sequential Accumulation, 6-Arm Endpoints, Out-of-Sample MRI Calibration, & 0-Clone Serial HF Memory Audit
 
-### 4.1 Real `1B–8B` Open-Weight Subject Roster (`$0`-GPU Hub Metadata & Shape Pin)
-
-Phase-2A queries `HfApi().model_info` and `config.json` (`0` checkpoint shard downloads, `trust_remote_code=False`) using `zeno-hf-token` to pin immutable 40-char commit SHAs, layer counts, `hidden_size`, `intermediate_size` (`d_ff`), candidate MLP `down_proj` windows, and gate status across:
-- **Tier 1 (`1B–2B`, L4-ready):**
-  - `meta-llama/Llama-3.2-1B-Instruct` (audited live for Hub gate/license status; paired with predeclared ungated `LlamaForCausalLM` peer `HuggingFaceTB/SmolLM2-1.7B-Instruct` if Hub-gated),
-  - `Qwen/Qwen2.5-1.5B-Instruct`,
-  - `Qwen/Qwen3-1.7B`.
-- **Tier 2 (`4B–8B`, A100/L40S-ready):**
-  - `Qwen/Qwen3-4B`,
-  - `Qwen/Qwen2.5-7B-Instruct`,
-  - `Qwen/Qwen3-8B`,
-  - `deepseek-ai/DeepSeek-R1-Distill-Llama-8B`.
-
-### 4.2 Subsecond `< 1.0s` Deterministic Red-Team Falsifier Suite (`F1..F8`)
-
-All 8 falsifiers must pass simultaneously inside `--mode phase2a-cpu-verify` with combined wall-clock runtime **`< 1.0s`** before any Phase-2B GPU request may be reviewed by Astra:
-- **`F1` (Exact $1/(1-c^2)$ Amplification Identity):** Verifies empirical $\|\Delta W_{\text{null}}\|_F^2 / \|\delta v\|_2^2 = \frac{1}{1 - c^2}$ across $c \in \{0.0, 0.5, 0.8, 0.95, 0.99\}$ (`max_rel_err < 1e-10`).
-- **`F2` (Matrix-Free `M5` Parity & `8B` Memory Bound):** Verifies `< 1e-12` max absolute difference against dense `m5_compilation_engine.compute_nullspace_projector` / `solve_alphaedit_nullspace_update` and confirms `< 40 MiB` (`37.0 MiB`) `ImplicitNullspaceBasis` storage vs `> 2.6 GiB` (`2.674 GiB`) dense `FP64` projector at `d_ff = 18,944, r_prot = 256`.
-- **`F3` (Crowded Nonlinear Multi-Layer Routing vs Fixed Single-Layer):** At $c_{\max}(\ell_{\text{fixed}}) = 0.985$ ($\kappa_{\text{MRI}} \approx 33.59\times$), verifies `SpectralMRINullspaceRouter` routes to multi-layer nullspace, cutting peak $\|\Delta W_\ell\|_F^2$ by **`> 5x`** and downstream nonlinear neighbor drift by **`> 3x`** at **`< 1e-12`** linear protected-span error.
-- **`F4` (Uncrowded Single-Layer Negative Control):** At $c_{\max} = 0.12$ ($\kappa_{\text{MRI}} \approx 1.015 \le 4.0$), verifies `n_layers_edited == 1` with zero unnecessary multi-layer spread.
-- **`F5` (Hard Algebraic Impossibility Abstention):** At $c_{\max} = 1.0$ across all candidate layers, verifies `[HARD-IMPOSSIBILITY]` fail-closed abstention (`abstained == True`, `0` NaN/Inf, `0.0` protected drift).
-- **`F6` (Matched-Access Challenger Fairness Audit):** Verifies `SpectralMRIImplicitEditor` and all 5 `MatchedAccessEditingChallengerSuite` arms receive identical `(P_opt, P_val)` SHA-256 tensor digests, sample counts, and `FP64` precision (`0` sealed touches).
-- **`F7` (`EditingSealedSplitAccessGuard` Break-In & AST Gate Audit):** Confirms `RuntimeError` on pre-freeze, wrong-role, and wrong-digest `P_audit_sealed` reads and AST-verifies `0` unguarded GPU entrypoints and `0` HF Hub upload calls.
-- **`F8` (End-to-End Miniature Causal Transformer Batch Scaling Curve):** Executes `P_enc -> MRI -> Route -> Compile -> Freeze -> Sealed Eval` across $B \in \{1, 8, 32, 64\}$ edits and verifies `100%` cell-accurate JSON-to-Markdown table parity via `harness.report_gen`.
+- **True Sequential Live-Weight Accumulation (`F8`, `sequential_accumulated`):** Steps edit-by-edit $t = 1 \dots B$ onto evolving live model weights $W^{(t-1)} \to W^{(t)}$ (re-extracting live post-edit activations at every step and snapshotting at $B \in \{1, 8, 32, 64\}$), exporting complete JSON & cell-verified Markdown rows for **all 6 matched arms** across `ES`, `prior_edit_retention`, `step1_edit_retention`, `PS`, `NS`, `S_edit`, `local_drift_fp64`, `local_drift_deployed`, `downstream_protected_kl`, `max_layer_weight_norm_sq`, `actual_solution_residual`, `n_layers_edited`, and the efficacy-vs-locality Pareto frontier.
+- **Descriptive Curve Summary vs Held-Out Fact-Block Predictive MRI Calibration:** Labels 4-point $B$-curve statistics strictly as `descriptive_curve_summary` (with leave-one-$B$-out alongside in-sample), and runs a 32-cell (`8` disjoint fact blocks $\times$ `4` crowding strata: `16` fit cells vs `16` held-out test cells) predictive benchmark reporting true out-of-sample predictive $R^2$ and Spearman $\rho$.
+- **Serial/Microbatched Real-HF `Qwen2ForCausalLM` Validator & 5-Component `1B–8B` Memory Table:** `audit_and_smoke_serial_microbatched_hf_editing` CPU-tests a compact `AutoModelForCausalLM.from_config(Qwen2Config(...))` model with a `deepcopy` prohibition trap (`0` full-model clones), bit-exact in-place `down_proj` delta restoration, microbatched (`b = 4`) left/right-padded last-token masked activation & KL collection, and exact 5-component `1B–8B` memory accounting (`base_bf16_weights_mib + all_candidate_v_prot_bases_mib + clean_slice_backup_mib + microbatch_activations_and_152k_fp32_logits_mib + dual_gram_fp64_workspace_mib`).

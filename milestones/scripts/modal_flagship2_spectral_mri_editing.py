@@ -1,21 +1,26 @@
-"""Off-Pi Modal Driver for Flagship 2: Spectral MRI & Implicit Nullspace Editing.
+"""Off-Pi Modal Driver (`v1.1`) for Flagship 2: Spectral MRI & Implicit Nullspace.
 
 Modes:
 1. `--mode phase2a-cpu-verify` (default, CPU-only: `cpu=4.0`, `memory=8192`,
-   `timeout=360`, `$0.28/hr` -> `$0.030333 <= $0.25` worst-case reservation,
-   ZERO GPUs, ZERO multi-GB weight downloads, ZERO Modal Volume mounts,
-   ZERO pre-freeze `P_audit_sealed` reads):
+   `timeout=360`, `$0.28/hr` -> `$0.030333 <= $0.15` incremental worst-case
+   reservation inside `$0.55` cumulative study sub-cap, ZERO GPUs, ZERO multi-GB
+   weight downloads, ZERO Modal Volume mounts, ZERO pre-freeze `P_audit_sealed` reads):
+   - Verifies byte-for-byte SHA-256 preservation of historical `v1.0` JSON artifacts
+     (`155fa3b7...` and `dc3c5a9f...`),
    - AST-verifies zero HuggingFace upload calls (`push_to_hub`, `upload_file`,
      `upload_folder`, `create_repo`, `create_commit`) and strict GPU gating,
-   - Runs scoped `ruff check --select E,F,I,UP,B,SIM,RUF,FURB`,
+   - Runs BOTH default repo `ruff check <3 files>` AND
+     `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PLR0402 <3 files>`,
    - Verifies repo Markdown hygiene (`0` `file:///` links),
-   - Runs full `pytest` suite on `test_flagship2_spectral_mri_editing.py`,
+   - Runs full `pytest` suite (`24+` tests) on `test_flagship2_spectral_mri_editing.py`,
    - Executes subsecond (`< 1.0s`) deterministic red-team falsifiers `F1..F8`,
    - Queries live `$0`-GPU HuggingFace Hub metadata + `config.json` (`1B-8B`),
-   - Emits `flagship2_phase2a_manifest_v1.json` and
-     `flagship2_phase2a_falsifier_receipt_v1.json`.
+   - Runs serial/microbatched (`b=4`) 0-clone `Qwen2ForCausalLM` validator & complete
+     5-component `1B-8B` memory accounting table,
+   - Emits `flagship2_phase2a_manifest_v1_1.json` and
+     `flagship2_phase2a_falsifier_receipt_v1_1.json`.
 2. `--mode phase2b-stage1-gpu --confirm-astra-flagship2-gpu-approved`
-   (default `False`, fail-closed until independent `gpt-6.2-astra` sign-off).
+   (default `False`, fail-closed until independent `gpt-6.3-astra` sign-off).
 """
 from __future__ import annotations
 
@@ -39,7 +44,8 @@ REPO_ROOT = (
 )
 
 FLAGSHIP2_STUDY_ID = "flagship2_editing_spectral_mri"
-FLAGSHIP2_PHASE2A_SUBCAP_USD = 0.25
+FLAGSHIP2_PHASE2A_SUBCAP_USD = 0.55
+FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD = 0.15
 FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC = 360
 FLAGSHIP2_CPU_RATE_USD_PER_HR = 0.28
 FLAGSHIP2_PHASE2B_STAGE1_GPU_TIMEOUT_SEC = 1800
@@ -69,8 +75,23 @@ MANIFEST_V1_RELPATH = (
 RECEIPT_V1_RELPATH = (
     "milestones/06_empirical_and_open_llms/flagship2_phase2a_falsifier_receipt_v1.json"
 )
+MANIFEST_V1_1_RELPATH = (
+    "milestones/06_empirical_and_open_llms/flagship2_phase2a_manifest_v1_1.json"
+)
+RECEIPT_V1_1_RELPATH = (
+    "milestones/06_empirical_and_open_llms/"
+    "flagship2_phase2a_falsifier_receipt_v1_1.json"
+)
 
-# Roster tuples: (repo_id, tier_id, allow_gated_fail_closed_with_peer, role_note)
+PRESERVED_V1_ARTIFACTS: dict[str, str] = {
+    MANIFEST_V1_RELPATH: (
+        "155fa3b7e3a871257a5814cb5b6583a506ddcb87d1f9e08134059d7ed3308998"
+    ),
+    RECEIPT_V1_RELPATH: (
+        "dc3c5a9f86e200f085797f0ce6657e87f017790a9e957236b44130cca616a63c"
+    ),
+}
+
 OPEN_LLM_1B_8B_CANDIDATE_SPECS: tuple[tuple[str, str, bool, str], ...] = (
     (
         "meta-llama/Llama-3.2-1B-Instruct",
@@ -167,6 +188,23 @@ image = (
 app = modal.App("muat-flagship2-spectral-mri-editing", image=image)
 
 
+def verify_preserved_v1_artifacts(root: Path = REPO_ROOT) -> dict[str, str]:
+    """Fail-closed check that historical v1.0 artifacts remain 100% unchanged."""
+    verified: dict[str, str] = {}
+    for rel, expected_sha in sorted(PRESERVED_V1_ARTIFACTS.items()):
+        fpath = root / rel
+        if not fpath.exists():
+            raise RuntimeError(f"Missing preserved v1.0 artifact: {fpath}")
+        actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+        if actual_sha != expected_sha:
+            raise RuntimeError(
+                f"Historical v1.0 immutability violation on {rel}: "
+                f"{actual_sha} != {expected_sha}!"
+            )
+        verified[rel] = actual_sha
+    return verified
+
+
 def compute_flagship2_code_digests(root: Path) -> dict[str, str]:
     """Compute SHA-256 digests of all 3 Flagship 2 Python files and PREREG.md."""
     digests: dict[str, str] = {}
@@ -236,8 +274,6 @@ def verify_flagship2_driver_ast_and_upload_ban(
                     gate_found = True
                     if isinstance(def_n, ast.Constant) and def_n.value is False:
                         gate_default_false = True
-            # Ensure GPU worker symbol never appears in phase2a branch and only
-            # appears inside `if mode == "phase2b-stage1-gpu":` after gate check!
             for stmt in node.body:
                 stmt_txt = ast.unparse(stmt)
                 if "run_flagship2_phase2b_stage1_gpu_remote" not in stmt_txt:
@@ -317,9 +353,10 @@ def verify_flagship2_driver_ast_and_upload_ban(
         / 3600.0,
         6,
     )
-    if cpu_ub_usd > FLAGSHIP2_PHASE2A_SUBCAP_USD + 1e-9:
+    if cpu_ub_usd > FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD + 1e-9:
         raise RuntimeError(
-            f"CPU worst-case ${cpu_ub_usd:.6f} > ${FLAGSHIP2_PHASE2A_SUBCAP_USD:.2f}!"
+            f"CPU worst-case ${cpu_ub_usd:.6f} > "
+            f"${FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD:.2f}!"
         )
 
     return {
@@ -444,9 +481,9 @@ def _audit_open_llm_1b_8b_roster_in_container() -> dict[str, Any]:
                     "error_type": type(exc).__name__,
                     "gated_on_hub": True,
                     "gated_raw": str(gated_raw),
-                    "safetensors_total_params": safetensors_total,
                     "repo_id": repo_id,
                     "role_note": role_note,
+                    "safetensors_total_params": safetensors_total,
                     "tier": tier_id,
                     "token_authorized_config_access": False,
                     "weight_bytes_downloaded": 0,
@@ -561,7 +598,7 @@ def _audit_open_llm_1b_8b_roster_in_container() -> dict[str, Any]:
     secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
 def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
-    """Execute Ruff, Markdown check, pytest, <1s F1..F8 falsifiers, & 1B-8B Hub pin."""
+    """Execute default+PLR0402 Ruff, pytest, <1s F1..F8, Hub pin, & HF 0-clone smoke."""
     import sys
 
     t0 = time.perf_counter()
@@ -576,38 +613,65 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
     import torch
 
     from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
+        ALL_SIX_MATCHED_ARM_NAMES,
         DEFAULT_CONDUCTANCE_COND_EXPONENT,
         DEFAULT_CROWDING_AMPLIFICATION_THRESHOLD,
-        DEFAULT_IMPOSSIBILITY_NULLSPACE_EPS,
         DEFAULT_MAX_ROUTED_LAYERS,
+        DEFAULT_RANGE_FEASIBILITY_TOL,
+        MUAT_BUILDER_ARM_NAME,
+        ROUTER_LINEARIZED_MODEL_SCOPE,
         MatchedAccessEditingChallengerSuite,
+        audit_and_smoke_serial_microbatched_hf_editing,
         run_all_flagship2_subsecond_falsifiers,
     )
     from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
+
+    # 0. Verify byte-for-byte immutability of historical v1.0 JSON artifacts
+    preserved_v1 = verify_preserved_v1_artifacts(work_root)
 
     # 1. AST verification across all 3 Flagship 2 Python files
     ast_check = verify_flagship2_driver_ast_and_upload_ban(work_root)
     code_digests = compute_flagship2_code_digests(work_root)
 
-    # 2. Scoped Ruff check (E, F, I, UP, B, SIM, RUF, FURB)
-    ruff_cmd = [
+    # 2A. Default repo Ruff check (no --select override!)
+    ruff_default_cmd = [
         "ruff",
         "check",
-        "--select",
-        "E,F,I,UP,B,SIM,RUF,FURB",
         *SCOPED_FLAGSHIP2_PYTHON_TARGETS,
     ]
-    ruff_proc = subprocess.run(
-        ruff_cmd,
+    ruff_default_proc = subprocess.run(
+        ruff_default_cmd,
         cwd=work_root,
         capture_output=True,
         text=True,
         check=False,
     )
-    if ruff_proc.returncode != 0:
+    if ruff_default_proc.returncode != 0:
         raise RuntimeError(
-            f"Scoped Flagship-2 Ruff check failed:\n"
-            f"{ruff_proc.stdout}\n{ruff_proc.stderr}"
+            f"Default repo Flagship-2 Ruff check failed:\n"
+            f"{ruff_default_proc.stdout}\n{ruff_default_proc.stderr}"
+        )
+
+    # 2B. Strict scoped Ruff check including PLR0402
+    ruff_strict_rules = "E,F,I,UP,B,SIM,RUF,FURB,PLR0402"
+    ruff_strict_cmd = [
+        "ruff",
+        "check",
+        "--select",
+        ruff_strict_rules,
+        *SCOPED_FLAGSHIP2_PYTHON_TARGETS,
+    ]
+    ruff_strict_proc = subprocess.run(
+        ruff_strict_cmd,
+        cwd=work_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ruff_strict_proc.returncode != 0:
+        raise RuntimeError(
+            f"Strict Flagship-2 Ruff check ({ruff_strict_rules}) failed:\n"
+            f"{ruff_strict_proc.stdout}\n{ruff_strict_proc.stderr}"
         )
 
     # 3. Markdown repository hygiene (0 file:/// links)
@@ -617,7 +681,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         handoff_path=work_root / "milestones" / "HANDOFF.md",
     )
 
-    # 4. Pytest unit & falsifier suite
+    # 4. Pytest unit & falsifier suite (24+ tests covering all Astra counterexamples)
     pytest_cmd = [
         "python",
         "-m",
@@ -639,9 +703,9 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         )
     m_pass = re.search(r"(\d+)\s+passed", py_proc.stdout)
     pytest_passed_count = int(m_pass.group(1)) if m_pass else 0
-    if pytest_passed_count < 15:
+    if pytest_passed_count < 24:
         raise RuntimeError(
-            f"Expected >= 15 passed tests, parsed {pytest_passed_count}:\n"
+            f"Expected >= 24 passed tests, parsed {pytest_passed_count}:\n"
             f"{py_proc.stdout}"
         )
 
@@ -652,15 +716,30 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
     # 6. Live $0-GPU HuggingFace Hub 1B-8B open-weight metadata & config.json pin
     roster_census = _audit_open_llm_1b_8b_roster_in_container()
 
+    # 7. Serial/microbatched (b=4) 0-clone real HF Qwen2ForCausalLM smoke + 1B-8B RAM
+    ungated_roster_models = [
+        m for m in roster_census["audited_models"] if not m["gated_on_hub"]
+    ]
+    hf_serial_smoke = audit_and_smoke_serial_microbatched_hf_editing(
+        microbatch_size=4,
+        roster_specs=ungated_roster_models,
+    )
+
     manifest_doc: dict[str, Any] = {
         "anti_monoculture_roles": {
             "adversarial_challenger_arms": list(
                 MatchedAccessEditingChallengerSuite.ARM_NAMES
             ),
             "adversarial_challenger_class": "MatchedAccessEditingChallengerSuite",
+            "all_six_matched_arms": list(ALL_SIX_MATCHED_ARM_NAMES),
+            "consume_once_sealed_bank_enforced": True,
             "four_probe_roles": ["P_enc", "P_opt", "P_val", "P_audit_sealed"],
             "linalg_precision": "torch.float64",
+            "live_realized_weight_freeze_verification": True,
+            "muat_builder_arm": MUAT_BUILDER_ARM_NAME,
             "muat_builder_class": "SpectralMRIImplicitEditor",
+            "p_enc_active_layer_sensing": True,
+            "p_opt_p_val_strictly_disjoint_in_h_prot": True,
             "sealed_evaluator_class": "SealedEditingAuditEvaluator",
             "sealed_guard_class": "EditingSealedSplitAccessGuard",
         },
@@ -680,22 +759,37 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             "gpu_runs_dispatched_in_phase2a": 0,
             "modal_app_name": "muat-flagship2-spectral-mri-editing",
             "modal_volume_mounts_allowed": 0,
-            "phase2a_cpu_subcap_usd": FLAGSHIP2_PHASE2A_SUBCAP_USD,
+            "phase2a_cumulative_study_subcap_usd": FLAGSHIP2_PHASE2A_SUBCAP_USD,
+            "phase2a_v1_1_incremental_budget_usd": (
+                FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD
+            ),
             "weight_shard_bytes_downloaded_in_phase2a": 0,
         },
+        "five_component_1b_8b_working_memory_table": hf_serial_smoke[
+            "five_component_1b_8b_memory_table"
+        ],
         "frozen_code_and_prereg_sha256": code_digests,
         "open_llm_1b_8b_subject_roster": roster_census,
+        "parent_v1_0_commit_sha": "0f7f870cd6f113d0a7a734b8a8ccedaba896ccf9",
+        "preserved_v1_0_artifacts_sha256": preserved_v1,
         "preregistered_phase2b_batch_schedule": [1, 8, 32, 128, 256],
         "preregistered_router_hyperparameters": {
             "conductance_cond_exponent_gamma": DEFAULT_CONDUCTANCE_COND_EXPONENT,
             "crowding_amplification_threshold_tau": (
                 DEFAULT_CROWDING_AMPLIFICATION_THRESHOLD
             ),
-            "impossibility_nullspace_eps": DEFAULT_IMPOSSIBILITY_NULLSPACE_EPS,
+            "four_regimes": [
+                "REGIME_1_SINGLE_LAYER_NULLSPACE",
+                "REGIME_2_MULTI_LAYER_NULLSPACE",
+                "REGIME_3A_HARD_IMPOSSIBILITY",
+                "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION",
+            ],
+            "linearized_feasibility_scope": ROUTER_LINEARIZED_MODEL_SCOPE,
             "max_routed_layers_k": DEFAULT_MAX_ROUTED_LAYERS,
+            "range_feasibility_tol": DEFAULT_RANGE_FEASIBILITY_TOL,
         },
-        "protocol_version": "v1.0",
-        "schema_version": "muat_flagship2_phase2a_manifest_v1",
+        "protocol_version": "v1.1",
+        "schema_version": "muat_flagship2_phase2a_manifest_v1_1",
     }
 
     elapsed_sec = time.perf_counter() - t0
@@ -703,6 +797,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         "ast_gate_and_upload_audit": ast_check,
         "code_and_prereg_sha256": code_digests,
         "elapsed_sec": elapsed_sec,
+        "hf_serial_microbatched_smoke_and_memory": hf_serial_smoke,
         "manifest_doc": manifest_doc,
         "markdown_hygiene": md_hygiene,
         "open_llm_1b_8b_roster_summary": {
@@ -721,16 +816,19 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             ],
             "ungated_verified_count": roster_census["ungated_verified_count"],
         },
+        "preserved_v1_0_artifacts_sha256": preserved_v1,
         "pytest_verification": {
             "command": " ".join(pytest_cmd),
             "passed_count": pytest_passed_count,
             "returncode": py_proc.returncode,
-            "stdout_tail": py_proc.stdout.strip().splitlines()[-8:],
+            "stdout_tail": py_proc.stdout.strip().splitlines()[-10:],
         },
         "ruff_verification": {
-            "command": " ".join(ruff_cmd),
-            "returncode": ruff_proc.returncode,
-            "rules_selected": ["E", "F", "I", "UP", "B", "SIM", "RUF", "FURB"],
+            "default_command": " ".join(ruff_default_cmd),
+            "default_returncode": ruff_default_proc.returncode,
+            "strict_command": " ".join(ruff_strict_cmd),
+            "strict_returncode": ruff_strict_proc.returncode,
+            "strict_rules_selected": ruff_strict_rules.split(","),
             "targets": list(SCOPED_FLAGSHIP2_PYTHON_TARGETS),
         },
         "subsecond_falsifier_suite": falsifier_suite,
@@ -757,7 +855,7 @@ def main(
     mode: str = "phase2a-cpu-verify",
     confirm_astra_flagship2_gpu_approved: bool = False,
 ) -> None:
-    """Run Flagship 2 Phase-2A Modal CPU preflight or Astra-gated Phase-2B Stage-1."""
+    """Run Flagship 2 Phase-2A v1.1 Modal CPU preflight or Astra-gated Stage-1."""
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -769,6 +867,7 @@ def main(
         resolve_shared_billing_registry_path,
     )
 
+    preserved_before = verify_preserved_v1_artifacts(REPO_ROOT)
     ast_meta = verify_flagship2_driver_ast_and_upload_ban(REPO_ROOT)
     local_digests = compute_flagship2_code_digests(REPO_ROOT)
 
@@ -779,15 +878,15 @@ def main(
     if mode == "phase2a-cpu-verify":
         spec_cpu = BatchReservationSpec(
             study_id=FLAGSHIP2_STUDY_ID,
-            stage="flagship2_phase2a_cpu_verify_v1",
+            stage="flagship2_phase2a_cpu_verify_v1_1",
             decorated_timeout_sec=FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP2_CPU_RATE_USD_PER_HR,
         )
-        if spec_cpu.upper_bound_usd > FLAGSHIP2_PHASE2A_SUBCAP_USD + 1e-9:
+        if spec_cpu.upper_bound_usd > FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD + 1e-9:
             raise RuntimeError(
                 f"CPU reservation ${spec_cpu.upper_bound_usd:.6f} exceeds "
-                f"${FLAGSHIP2_PHASE2A_SUBCAP_USD:.2f} sub-cap!"
+                f"${FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD:.2f} incremental cap!"
             )
 
         eid = guard.reserve_batch(
@@ -818,10 +917,12 @@ def main(
 
         if remote_out["code_and_prereg_sha256"] != local_digests:
             raise RuntimeError("Local vs remote Flagship 2 SHA-256 digest mismatch!")
+        if remote_out["preserved_v1_0_artifacts_sha256"] != preserved_before:
+            raise RuntimeError("Preserved v1.0 artifact digest mismatch!")
 
         manifest_doc = dict(remote_out["manifest_doc"])
         manifest_txt = json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n"
-        manifest_path = REPO_ROOT / MANIFEST_V1_RELPATH
+        manifest_path = REPO_ROOT / MANIFEST_V1_1_RELPATH
         manifest_path.write_text(manifest_txt, encoding="utf-8")
         manifest_sha = hashlib.sha256(manifest_txt.encode("utf-8")).hexdigest()
 
@@ -855,25 +956,33 @@ def main(
             },
             "code_and_prereg_sha256": local_digests,
             "elapsed_sec": float(remote_out["elapsed_sec"]),
-            "manifest_v1_relpath": MANIFEST_V1_RELPATH,
-            "manifest_v1_sha256": manifest_sha,
+            "hf_serial_microbatched_smoke_and_memory": remote_out[
+                "hf_serial_microbatched_smoke_and_memory"
+            ],
+            "manifest_v1_1_relpath": MANIFEST_V1_1_RELPATH,
+            "manifest_v1_1_sha256": manifest_sha,
             "markdown_hygiene": remote_out["markdown_hygiene"],
             "modal_app_id": fin_aid,
             "open_llm_1b_8b_roster_summary": remote_out[
                 "open_llm_1b_8b_roster_summary"
             ],
+            "parent_v1_0_commit_sha": "0f7f870cd6f113d0a7a734b8a8ccedaba896ccf9",
+            "preserved_v1_0_artifacts_sha256": verify_preserved_v1_artifacts(REPO_ROOT),
             "prereg_markdown_sha256": local_digests[PREREG_RELPATH],
-            "protocol_version": "v1.0",
+            "protocol_version": "v1.1",
             "pytest_verification": remote_out["pytest_verification"],
             "ruff_verification": remote_out["ruff_verification"],
-            "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1",
+            "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1_1",
             "sealed_audit_pre_freeze_touches": 0,
             "subsecond_falsifier_suite": remote_out["subsecond_falsifier_suite"],
         }
         receipt_txt = json.dumps(receipt_doc, indent=2, sort_keys=True) + "\n"
-        receipt_path = REPO_ROOT / RECEIPT_V1_RELPATH
+        receipt_path = REPO_ROOT / RECEIPT_V1_1_RELPATH
         receipt_path.write_text(receipt_txt, encoding="utf-8")
         receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
+
+        # Final post-write check that v1.0 historical artifacts remain 100% unchanged
+        preserved_after = verify_preserved_v1_artifacts(REPO_ROOT)
 
         print(
             json.dumps(
@@ -884,16 +993,17 @@ def main(
                     "f1_to_f8_elapsed_sec": remote_out["subsecond_falsifier_suite"][
                         "total_elapsed_sec"
                     ],
-                    "manifest_v1_sha256": manifest_sha,
+                    "manifest_v1_1_sha256": manifest_sha,
                     "modal_app_id": fin_aid,
                     "open_llm_1b_8b_roster_summary": remote_out[
                         "open_llm_1b_8b_roster_summary"
                     ],
+                    "preserved_v1_0_artifacts_sha256": preserved_after,
                     "prereg_markdown_sha256": local_digests[PREREG_RELPATH],
                     "pytest_passed_count": remote_out["pytest_verification"][
                         "passed_count"
                     ],
-                    "receipt_v1_sha256": receipt_sha,
+                    "receipt_v1_1_sha256": receipt_sha,
                 },
                 indent=2,
                 sort_keys=True,
@@ -906,7 +1016,7 @@ def main(
             raise RuntimeError(
                 "Refusing GPU dispatch without "
                 "--confirm-astra-flagship2-gpu-approved "
-                "(requires independent gpt-6.2-astra Phase-2A audit & sign-off)!"
+                "(requires independent gpt-6.3-astra Phase-2A v1.1 audit & sign-off)!"
             )
         _ = run_flagship2_phase2b_stage1_gpu_remote.remote()
         return
