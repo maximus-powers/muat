@@ -225,6 +225,7 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-S76qVXGtjSshIQav1MImLL": "flagship1_hyper_decoder",
     "ap-XITVSZXVTEIJc4RglzIchM": "flagship1_hyper_decoder",
     "ap-XiuDioKnQdAbWiEVtMVJLJ": "flagship1_hyper_decoder",
+    "ap-VHr00k7CldqMRQbtG69arW": "flagship1_hyper_decoder",
     # Track 3 Flagship 1 Stage-2 MUAT-8B 3B-8B CPU Prep apps (booked once per ID)
     "ap-yfrAcytwTS4hlqvJe2rC07": "flagship1_stage2_8b_prep",
     "ap-BLvENGdgQOQZpqhii2NdBG": "flagship1_stage2_8b_prep",
@@ -422,9 +423,10 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "neon_independent_verifiers": 0.75,
     "lane_b_b10_multiscale": 2.50,
     "lane_c_full_quant_transfer": 2.50,
-    "flagship1_hyper_decoder": 37.60,
+    "flagship1_hyper_decoder": 48.00,
     "flagship2_editing_spectral_mri": 5.00,
     "flagship1_stage2_8b_prep": 2.00,
+    "flagship1_stage1c_t2l_generalist": 18.00,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -611,6 +613,16 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
         return KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
     dl = description.strip().lower()
     if (
+        "stage1c" in dl
+        or "stage-1c" in dl
+        or "stage_1c" in dl
+        or "t2l-generalist" in dl
+        or "t2l_generalist" in dl
+        or "lots-of-loras" in dl
+        or "lots_of_loras" in dl
+    ):
+        return "flagship1_stage1c_t2l_generalist"
+    if (
         "flagship2" in dl
         or "flagship-2" in dl
         or "flagship_2" in dl
@@ -732,7 +744,7 @@ class ProjectBillingGuard:
         self,
         registry_path: Path,
         *,
-        global_project_cap_usd: float = 82.0,
+        global_project_cap_usd: float = 100.0,
         historical_closed_spend_usd: float = 10.705772,
         lock_path: Path | None = None,
     ) -> None:

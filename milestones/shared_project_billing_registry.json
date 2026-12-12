@@ -6656,7 +6656,7 @@
       ]
     }
   ],
-  "global_project_cap_usd": 82.0,
+  "global_project_cap_usd": 100.0,
   "historical_closed_spend_usd": 10.705772,
   "provider_settled_apps": {
     "ap-09SQEV6cAFBGbWoCaOpASE": {
@@ -7974,6 +7974,11 @@
       "description": "muat-real-hf-pilot-v1-2",
       "study_id": "real_hf_pilot"
     },
+    "ap-VHr00k7CldqMRQbtG69arW": {
+      "cost_usd": 3.151e-05,
+      "description": "muat-astra-stage1c-public-index-only",
+      "study_id": "flagship1_hyper_decoder"
+    },
     "ap-VM15p0nQcghELR3icF0eVd": {
       "cost_usd": 0.01879768,
       "description": "muat-modular-ablation-lane-dev",
@@ -9206,6 +9211,7 @@
     "c1e": 2.5,
     "docs_infra": 0.25,
     "flagship1_hyper_decoder": 48.0,
+    "flagship1_stage1c_t2l_generalist": 18.0,
     "flagship1_stage2_8b_prep": 2.0,
     "flagship2_editing_spectral_mri": 5.0,
     "lane_b_b10_multiscale": 2.5,
