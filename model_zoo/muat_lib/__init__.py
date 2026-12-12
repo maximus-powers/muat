@@ -10,6 +10,7 @@ import importlib
 from typing import Any
 
 __all__ = [
+    "flagship1_v1_8_remediation",
     "full_ckpt_quant_transfer",
     "harness",
     "hyper_tangent_flagship1",

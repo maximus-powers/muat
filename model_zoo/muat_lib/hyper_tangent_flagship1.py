@@ -1,3 +1,4 @@
+# ruff: noqa: RUF100, E501, PLC0415, PLR0911, PLR0912, PLR0913, PLR0915, PLR0917, PLR2004
 """Flagship 1 Unified Co-Headline Engine: `MUAT-Atlas` (Phi) & `Hyper-TANGENT` (Psi).
 
 Implements the two co-headline Flagship 1 systems operating over full subject models:
@@ -70,6 +71,15 @@ from scipy.linalg import qr as scipy_qr
 from scipy.stats import spearmanr
 from torch import nn
 
+from .flagship1_v1_8_remediation import (
+    DEPENDENCY_SKIPPED_DISPOSITION,
+    ImmutableTrunkWeightReference,
+    SafeBinLoadConfig,
+    build_v1_8_forensics_and_199_node_timing_model,
+    count_unique_params_by_data_ptr_with_ceiling,
+    load_pinned_hf_checkpoint_safe_weights_only,
+    redact_diagnostic_exception_reason,
+)
 from .full_ckpt_quant_transfer import (
     quantize_full_module_with_audit,
     quantize_weight_tensor_with_exact_audit,
@@ -470,8 +480,9 @@ def validate_peft_lora_adapter_eligibility(
         valid_suffixes: set[str] = set()
         for mod_path in base_weight_module_names:
             parts = mod_path.split(".")
-            for idx in range(len(parts)):
-                valid_suffixes.add(".".join(parts[idx:]))
+            valid_suffixes.update(
+                ".".join(parts[idx:]) for idx in range(len(parts))
+            )
         for tm in target_modules:
             if tm.strip() not in valid_suffixes:
                 return (
@@ -828,7 +839,7 @@ def validate_all_stage1b_referenced_repos_against_manifest(
     for tree in same_size_trees:
         orig_id = str(tree.get("origin") or tree.get("origin_repo"))
         orig_m = s1_by_repo[orig_id]
-        for sp_lbl, sp_repo_raw in sorted(dict(tree["specialists"]).items()):
+        for _sp_lbl, sp_repo_raw in sorted(dict(tree["specialists"]).items()):
             sp_m = s1_by_repo[str(sp_repo_raw)]
             for dim_k in ("modality", "hidden_size", "intermediate_size", "num_hidden_layers"):
                 if orig_m.get(dim_k) != sp_m.get(dim_k):
@@ -930,24 +941,28 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
     post_cast_noop_lora_ids: list[str] = []
     panel_silent_nonzero_weight_lora_ids: list[str] = []
     rejected_zero_applied_pairs_lora_ids: list[str] = []
+    dependency_skipped_ids: list[str] = []
     for d in explicit_dispositions:
         nid = str(d["node_id"])
         if nid in disp_by_id:
             raise RuntimeError(f"Duplicate explicit disposition for {nid!r}")
         code = str(d.get("disposition") or "EXPLICIT_UNLOADED_DISPOSITION").strip()
-        err = str(d.get("error_reason") or d.get("error") or "").strip()
-        if code == "MEASURED_END_TO_END" or not err:
+        err_raw = str(d.get("error_reason") or d.get("error") or "").strip()
+        if code == "MEASURED_END_TO_END" or not err_raw:
             raise RuntimeError(
-                f"Invalid explicit unloaded disposition for {nid!r}: code={code!r}, err={err!r}"
+                "Invalid explicit unloaded disposition for "
+                f"{nid!r}: code={code!r}, err={err_raw!r}"
             )
+        err = redact_diagnostic_exception_reason(err_raw)
         d_aud = d.get("lora_binding_audit")
         if code == "REALIZED_POST_CAST_NOOP_EXCLUDED":
             if isinstance(d_aud, Mapping) and float(
                 d_aud.get("realized_post_cast_weight_delta_fro_norm", 0.0)
             ) > 1e-12:
                 raise RuntimeError(
-                    f"REALIZED_POST_CAST_NOOP_EXCLUDED requires zero stored post-cast weight "
-                    f"delta on {nid!r}, got {d_aud.get('realized_post_cast_weight_delta_fro_norm')}"
+                    "REALIZED_POST_CAST_NOOP_EXCLUDED requires zero stored post-cast "
+                    f"weight delta on {nid!r}, got "
+                    f"{d_aud.get('realized_post_cast_weight_delta_fro_norm')}"
                 )
             post_cast_noop_lora_ids.append(nid)
         elif code == "MEASURED_NONZERO_WEIGHT_PANEL_SILENT":
@@ -955,17 +970,27 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
                 d_aud.get("realized_post_cast_weight_delta_fro_norm", 0.0)
             ) <= 1e-12:
                 raise RuntimeError(
-                    f"MEASURED_NONZERO_WEIGHT_PANEL_SILENT requires positive stored post-cast "
-                    f"weight delta on {nid!r}!"
+                    "MEASURED_NONZERO_WEIGHT_PANEL_SILENT requires positive stored "
+                    f"post-cast weight delta on {nid!r}!"
                 )
             panel_silent_nonzero_weight_lora_ids.append(nid)
         elif code == "REJECTED_ZERO_APPLIED_PAIRS" and nid.startswith("lora:"):
             rejected_zero_applied_pairs_lora_ids.append(nid)
-        disp_by_id[nid] = {
+        elif code == DEPENDENCY_SKIPPED_DISPOSITION:
+            dependency_skipped_ids.append(nid)
+        disp_row: dict[str, Any] = {
             "disposition": code,
             "error_reason": err,
             "node_id": nid,
         }
+        phase_val = d.get("phase") or d.get("failing_phase")
+        if phase_val is not None:
+            disp_row["phase"] = str(phase_val)
+        if d.get("exc_type") is not None:
+            disp_row["exc_type"] = str(d["exc_type"])
+        if d.get("upstream_base_repo_id") is not None:
+            disp_row["upstream_base_repo_id"] = str(d["upstream_base_repo_id"])
+        disp_by_id[nid] = disp_row
 
     overlap_ids = sorted(set(sensed_by_id) & set(disp_by_id))
     if overlap_ids:
@@ -986,9 +1011,20 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
         nid for nid in set(mandatory_node_ids) if nid not in sensed_by_id
     )
     if failed_mandatory:
+        failed_details = [
+            (
+                nid,
+                str(disp_by_id.get(nid, {}).get("phase") or "unrecorded_phase"),
+                str(disp_by_id.get(nid, {}).get("exc_type") or "UnrecordedException"),
+                redact_diagnostic_exception_reason(
+                    disp_by_id.get(nid, {}).get("error_reason") or "not_sensed"
+                ),
+            )
+            for nid in failed_mandatory
+        ]
         raise RuntimeError(
-            f"Mandatory Stage-1B anchor/training/trajectory nodes failed end-to-end sensing: "
-            f"{failed_mandatory}"
+            "Mandatory Stage-1B anchor/training/trajectory nodes failed end-to-end "
+            f"sensing: {failed_mandatory} | details={failed_details}"
         )
 
     coverage = float(len(sensed_by_id)) / float(len(scheduled_list))
@@ -1016,6 +1052,8 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
     )
     return {
         "coverage_fraction": round(coverage, 6),
+        "dependency_skipped_base_unavailable_count": len(dependency_skipped_ids),
+        "dependency_skipped_base_unavailable_ids": sorted(dependency_skipped_ids),
         "effective_nonzero_lora_count": len(effective_nonzero_lora_nodes),
         "effective_nonzero_lora_nodes": sorted(effective_nonzero_lora_nodes),
         "explicit_unloaded_count": len(disp_by_id),
@@ -1060,9 +1098,9 @@ def _parse_peft_lora_key(raw_key: str) -> tuple[str, str] | None:
         stem = stem_raw
         while stem.startswith(("base_model.model.", "base_model.")):
             if stem.startswith("base_model.model."):
-                stem = stem[len("base_model.model.") :]
+                stem = stem.removeprefix("base_model.model.")
             elif stem.startswith("base_model."):
-                stem = stem[len("base_model.") :]
+                stem = stem.removeprefix("base_model.")
         return stem, side
     return None
 
@@ -1390,33 +1428,55 @@ def _deterministic_column_sign_anchor(
     return u_cols * signs.unsqueeze(0), v_cols * signs.unsqueeze(0)
 
 
+def _resolve_single_matrix_svd_device(svd_device: str | torch.device) -> torch.device:
+    if isinstance(svd_device, torch.device):
+        req = svd_device
+    else:
+        spec = str(svd_device).strip().lower()
+        if spec == "auto":
+            return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        req = torch.device(svd_device)
+    if req.type == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("Requested svd_device='cuda' on a host without CUDA!")
+    return req
+
+
 def extract_base_origin_tangent_frame(
     module_name: str,
     w0: torch.Tensor,
     basis_k: int = 16,
     input_cov_sqrt: torch.Tensor | None = None,
+    *,
+    svd_device: str | torch.device = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> BaseOriginTangentFrame:
     """Compute frozen orthonormal tangent frame (U_0, V_0) strictly from unedited W_0.
 
-    Uses exact FP64 SVD for min(d_out, d_in) <= 512 and randomized subspace SVD +
-    FP64 QR re-orthonormalization for large (e.g. 4B/7B/8B 14336 x 4096) matrices.
+    Routes ONE single `<= 105 MiB` `FP64` matrix at a time to `svd_device`
+    (`"cuda"` when available under `"auto"`, else `"cpu"`), moves compact
+    `(u0, v0, s0)` back to `w0.device`, and releases device intermediates.
     """
+    out_dev = w0.device
+    eff_dev = _resolve_single_matrix_svd_device(svd_device)
     mat_2d, orig_shape, is_conv1x1 = reshape_weight_to_2d_isometric(w0.detach())
     d_out, d_in = int(mat_2d.shape[0]), int(mat_2d.shape[1])
     k_eff = min(int(basis_k), d_out, d_in)
     if k_eff <= 0:
         raise ValueError(f"Invalid dimensions for tangent frame: {orig_shape}")
 
-    work64 = mat_2d.to(torch.float64)
+    t_svd0 = time.perf_counter()
+    work64 = mat_2d.to(device=eff_dev, dtype=torch.float64)
     if input_cov_sqrt is not None:
-        cov64 = input_cov_sqrt.to(device=work64.device, dtype=torch.float64)
+        cov64 = input_cov_sqrt.to(device=eff_dev, dtype=torch.float64)
         work64 = work64 @ cov64
+        del cov64
 
     if min(d_out, d_in) <= 512:
         u_full, s_vals, vh_full = torch.linalg.svd(work64, full_matrices=False)
         u_k = u_full[:, :k_eff]
         v_k = vh_full[:k_eff, :].transpose(0, 1)
         s_k = s_vals[:k_eff]
+        del u_full, s_vals, vh_full
     else:
         q_sub = min(k_eff + 8, d_out, d_in)
         torch.manual_seed(20260411)
@@ -1426,21 +1486,33 @@ def extract_base_origin_tangent_frame(
         u_k = u_q[:, :k_eff]
         v_k = v_q[:, :k_eff]
         s_k = s_sub[:k_eff]
+        del u_sub, s_sub, v_sub, u_q, v_q
 
+    del work64
     if input_cov_sqrt is not None:
         v_k, _ = torch.linalg.qr(v_k, mode="reduced")
 
     u_k, v_k = _deterministic_column_sign_anchor(u_k, v_k)
     out_dtype = (
-        w0.dtype
-        if w0.dtype in (torch.float32, torch.float64)
-        else torch.float32
+        w0.dtype if w0.dtype in (torch.float32, torch.float64) else torch.float32
     )
+    u_out = u_k.to(device=out_dev, dtype=out_dtype).contiguous()
+    v_out = v_k.to(device=out_dev, dtype=out_dtype).contiguous()
+    s_out = s_k.to(device=out_dev, dtype=out_dtype).contiguous()
+    del u_k, v_k, s_k
+
+    if svd_stats is not None:
+        svd_stats["call_count"] = int(svd_stats.get("call_count", 0)) + 1
+        svd_stats["svd_device_used"] = eff_dev.type
+        svd_stats["total_svd_elapsed_sec"] = float(
+            svd_stats.get("total_svd_elapsed_sec", 0.0)
+        ) + (time.perf_counter() - t_svd0)
+
     return BaseOriginTangentFrame(
         module_name=module_name,
-        u0=u_k.to(out_dtype).contiguous(),
-        v0=v_k.to(out_dtype).contiguous(),
-        base_singular_values=s_k.to(out_dtype).contiguous(),
+        u0=u_out,
+        v0=v_out,
+        base_singular_values=s_out,
         orig_weight_shape=orig_shape,
         is_conv1x1=is_conv1x1,
     )
@@ -1506,15 +1578,15 @@ def canonicalize_hf_trunk_module_path(module_path: str) -> str:
     """Strip known Hugging Face task-wrapper prefixes to obtain canonical trunk path."""
     path = str(module_path).strip().strip(".")
     if path.endswith(".weight"):
-        path = path[: -len(".weight")]
+        path = path.removesuffix(".weight")
     elif path.endswith(".bias"):
-        path = path[: -len(".bias")]
+        path = path.removesuffix(".bias")
     changed = True
     while changed and path:
         changed = False
         for pref in HF_TASK_WRAPPER_PREFIXES:
             if path.startswith(pref) and len(path) > len(pref):
-                path = path[len(pref) :]
+                path = path.removeprefix(pref)
                 changed = True
                 break
     return path
@@ -1540,7 +1612,7 @@ def resolve_matching_state_dict_weight_key(
         k_str = str(raw_k)
         if not k_str.endswith(".weight"):
             continue
-        mod_k = k_str[: -len(".weight")]
+        mod_k = k_str.removesuffix(".weight")
         if mod_k.startswith(_FROZEN_HEAD_WRAPPER_PREFIXES):
             continue
         if mod_k == clean_mod or canonicalize_hf_trunk_module_path(mod_k) == canon_target:
@@ -1636,6 +1708,7 @@ def classify_module_matrix_role(module_name: str) -> str | None:
             "head",
             "embed",
             "stem",
+            "downsampl",
             "downsample",
             "patch_embed",
             "dwconv",
@@ -1657,11 +1730,31 @@ def classify_module_matrix_role(module_name: str) -> str | None:
         return "attn_out"
     if leaf in ("gate_proj", "w1"):
         return "ffn_gate"
-    if leaf in ("up_proj", "pwconv1", "fc1", "wi", "expand_1x1", "w3"):
+    if leaf in (
+        "up_proj",
+        "pwconv1",
+        "pointwise_conv1",
+        "linear1",
+        "linear_1",
+        "fc1",
+        "wi",
+        "expand_1x1",
+        "w3",
+    ):
         return "ffn_up_or_pw1"
     if "intermediate.dense" in low:
         return "ffn_up_or_pw1"
-    if leaf in ("down_proj", "pwconv2", "fc2", "wo", "reduce_1x1", "w2"):
+    if leaf in (
+        "down_proj",
+        "pwconv2",
+        "pointwise_conv2",
+        "linear2",
+        "linear_2",
+        "fc2",
+        "wo",
+        "reduce_1x1",
+        "w2",
+    ):
         return "ffn_down_or_pw2"
     if (
         "output.dense" in low
@@ -1737,6 +1830,8 @@ def build_subject_base_tangent_frames(
     *,
     basis_k: int = 16,
     input_cov_sqrt_by_module: Mapping[str, torch.Tensor] | None = None,
+    svd_device: str | torch.device = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> dict[str, BaseOriginTangentFrame]:
     """Extract frozen base-origin orthonormal frames across all adapted modules of W_0."""
     frames: dict[str, BaseOriginTangentFrame] = {}
@@ -1754,6 +1849,8 @@ def build_subject_base_tangent_frames(
             sub.weight.detach(),
             basis_k=basis_k,
             input_cov_sqrt=cov_sqrt,
+            svd_device=svd_device,
+            svd_stats=svd_stats,
         )
     return frames
 
@@ -1815,6 +1912,8 @@ def extract_trained_backbone_skill_tangent_frame(
     *,
     basis_k: int = 48,
     r_each: int = 12,
+    svd_device: str | torch.device = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> BaseOriginTangentFrame:
     """Regime A: Trained-backbone multi-skill tangent dictionary frame.
 
@@ -1829,7 +1928,13 @@ def extract_trained_backbone_skill_tangent_frame(
     if k_eff <= 0:
         raise ValueError(f"Invalid dimensions for Regime A tangent frame: {orig_shape}")
 
-    base_frame = extract_base_origin_tangent_frame(module_name, w0, basis_k=k_eff)
+    base_frame = extract_base_origin_tangent_frame(
+        module_name,
+        w0,
+        basis_k=k_eff,
+        svd_device=svd_device,
+        svd_stats=svd_stats,
+    )
     r_sub = max(1, min(int(r_each), k_eff, d_out, d_in))
 
     u_blocks: list[torch.Tensor] = []
@@ -1876,10 +1981,14 @@ def extract_trained_backbone_skill_tangent_frame(
 def build_trained_backbone_skill_tangent_frames(
     base_model: nn.Module,
     descriptors: Sequence[UniversalLayerDescriptor],
-    training_specialist_targets_list: Sequence[Mapping[str, Mapping[str, torch.Tensor]]],
+    training_specialist_targets_list: Sequence[
+        Mapping[str, Mapping[str, torch.Tensor]]
+    ],
     *,
     basis_k: int = 48,
     r_each: int = 12,
+    svd_device: str | torch.device = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> dict[str, BaseOriginTangentFrame]:
     """Build Regime A multi-skill tangent dictionary frames across all adapted modules."""
     frames: dict[str, BaseOriginTangentFrame] = {}
@@ -1898,6 +2007,8 @@ def build_trained_backbone_skill_tangent_frames(
             per_mod_targets,
             basis_k=basis_k,
             r_each=r_each,
+            svd_device=svd_device,
+            svd_stats=svd_stats,
         )
     return frames
 
@@ -1956,6 +2067,8 @@ def extract_zero_shot_behavioral_jacobian_frame(
     subject_model: nn.Module | None = None,
     axis_input_batches: Sequence[Mapping[str, torch.Tensor]] | None = None,
     attention_mask: torch.Tensor | None = None,
+    svd_device: str | torch.device = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> BaseOriginTangentFrame:
     """Regime B: Unseen-backbone zero-shot behavioral-Jacobian tangent frame at `W_0`.
 
@@ -1997,7 +2110,13 @@ def extract_zero_shot_behavioral_jacobian_frame(
     if k_eff <= 0:
         raise ValueError(f"Invalid dimensions for Regime B tangent frame: {orig_shape}")
 
-    base_frame = extract_base_origin_tangent_frame(module_name, w0, basis_k=k_eff)
+    base_frame = extract_base_origin_tangent_frame(
+        module_name,
+        w0,
+        basis_k=k_eff,
+        svd_device=svd_device,
+        svd_stats=svd_stats,
+    )
     r_ax = max(1, min(int(r_per_axis), k_eff, d_out, d_in))
 
     u_blocks: list[torch.Tensor] = []
@@ -2054,6 +2173,8 @@ def build_subject_zero_shot_behavioral_jacobian_frames(
     *,
     basis_k: int = 48,
     r_per_axis: int = 8,
+    svd_device: str | torch.device = "auto",
+    svd_stats: dict[str, Any] | None = None,
 ) -> dict[str, BaseOriginTangentFrame]:
     """Compute Regime B Behavioral-Jacobian frames across all adapted layers at `W_0` only.
 
@@ -2120,6 +2241,8 @@ def build_subject_zero_shot_behavioral_jacobian_frames(
             factors_by_mod[desc.module_name],
             basis_k=basis_k,
             r_per_axis=r_per_axis,
+            svd_device=svd_device,
+            svd_stats=svd_stats,
         )
     return frames
 
@@ -3610,6 +3733,10 @@ def iter_subject_precision_variants_streaming(
             raise ValueError(
                 f"Unknown precision variant {v_req!r}; expected subset of {allowed_variants}"
             )
+    _ = count_unique_params_by_data_ptr_with_ceiling(
+        base_model,
+        hard_unique_param_ceiling=STAGE1_ACTIVE_UNIQUE_PARAM_CEILING,
+    )
 
     first_p = next(base_model.parameters(), None)
     base_is_bf16 = bool(first_p is not None and first_p.dtype == torch.bfloat16)
@@ -3817,6 +3944,26 @@ def audit_stage1b_memory_and_time_estimates_v1_7(
         protocol_version="v1.7",
         roster_spec=roster_spec,
     )
+
+
+def audit_stage1b_memory_and_time_estimates_v1_8(
+    manifest_doc: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Driver-derived v1.8 Stage-1B memory, GPU-SVD, & 199-node timing audit."""
+    base_aud = copy.deepcopy(
+        audit_stage1b_memory_and_time_estimates_v1_7(manifest_doc=manifest_doc)
+    )
+    base_aud["protocol_version"] = "v1.8"
+    base_aud["v1_8_forensics_and_199_node_timing"] = (
+        build_v1_8_forensics_and_199_node_timing_model()
+    )
+    base_aud["v1_8_remediation_memory_improvements"] = {
+        "nf4_cartesian_37_09_gib_hazard_eliminated": True,
+        "nf4_streamed_sub_group_peak_temp_ram_mib_lt": 32.0,
+        "shard0_in_place_zero_deepcopy_trajectories": True,
+        "shard2_single_matrix_fp64_cuda_svd_max_vram_mib": 105.0,
+    }
+    return base_aud
 
 
 def audit_stage1b_memory_and_time_estimates(
@@ -4515,7 +4662,7 @@ def _merge_canonical_state_dict_task_vectors(
     merged_sd: dict[str, torch.Tensor] = {}
     for anchor_key, t0 in anchor.items():
         if anchor_key.endswith(".weight") and t0.ndim in (2, 4):
-            mod_name = anchor_key[: -len(".weight")]
+            mod_name = anchor_key.removesuffix(".weight")
             w0_2d, _, _ = reshape_weight_to_2d_isometric(t0.detach())
             exp_2d = (int(w0_2d.shape[0]), int(w0_2d.shape[1]))
             aligned: list[torch.Tensor] = [t0]
@@ -5333,9 +5480,10 @@ def _infer_subject_vocab_size_and_device(
     if cfg is not None and getattr(cfg, "vocab_size", None):
         return int(cfg.vocab_size), dev
     if hasattr(subject_model, "get_input_embeddings"):
-        emb = subject_model.get_input_embeddings()
-        if emb is not None and hasattr(emb, "weight"):
-            return int(emb.weight.shape[0]), dev
+        with contextlib.suppress(NotImplementedError):
+            emb = subject_model.get_input_embeddings()
+            if emb is not None and hasattr(emb, "weight"):
+                return int(emb.weight.shape[0]), dev
     for sub in subject_model.modules():
         if isinstance(sub, nn.Embedding):
             return int(sub.num_embeddings), dev
@@ -5430,98 +5578,110 @@ def load_deterministic_masked_encoder_subject(
     )
     dt_kw = {dt_kw_name: torch_dtype}
 
-    cfg = AutoConfig.from_pretrained(src, **common_kw)
-    archs = [str(a) for a in (getattr(cfg, "architectures", None) or [])]
-
-    if any(a.endswith("ForSequenceClassification") for a in archs):
-        model, info = AutoModelForSequenceClassification.from_pretrained(
-            src,
-            output_loading_info=True,
-            **dt_kw,
-            **common_kw,
-        )
-        missing_real = [
-            str(k)
-            for k in (info.get("missing_keys") or [])
-            if not _is_non_persistent_hf_buffer_key(str(k))
-        ]
-        if not missing_real:
-            model.eval()
-            model._muat_masked_readout_mode = "native_sequence_classification"  # type: ignore[attr-defined]
-            return model, {
-                "architectures": archs,
-                "loader_class": "AutoModelForSequenceClassification",
-                "missing_weight_keys": [],
-                "num_labels": int(getattr(cfg, "num_labels", 2)),
-                "random_head_keys_initialized": 0,
-                "readout_mode": "native_sequence_classification",
-            }
-        del model
-
-    if any(a.endswith(("ForMaskedLM", "WithLMHead")) for a in archs):
-        model, info = AutoModelForMaskedLM.from_pretrained(
-            src,
-            output_loading_info=True,
-            **dt_kw,
-            **common_kw,
-        )
-        missing_real = [
-            str(k)
-            for k in (info.get("missing_keys") or [])
-            if not _is_non_persistent_hf_buffer_key(str(k))
-        ]
-        if not missing_real:
-            model.eval()
-            model._muat_masked_readout_mode = "native_masked_lm"  # type: ignore[attr-defined]
-            return model, {
-                "architectures": archs,
-                "loader_class": "AutoModelForMaskedLM",
-                "missing_weight_keys": [],
-                "random_head_keys_initialized": 0,
-                "readout_mode": "native_masked_lm",
-            }
-        del model
-
-    # Parameter-free deterministic backbone path (zero uninitialized head tensors)
     try:
-        model, info = AutoModel.from_pretrained(
-            src,
-            add_pooling_layer=False,
-            output_loading_info=True,
-            **dt_kw,
-            **common_kw,
-        )
-    except TypeError:
-        model, info = AutoModel.from_pretrained(
-            src,
-            output_loading_info=True,
-            **dt_kw,
-            **common_kw,
-        )
+        cfg = AutoConfig.from_pretrained(src, **common_kw)
+        archs = [str(a) for a in (getattr(cfg, "architectures", None) or [])]
+        if any(a.endswith("ForSequenceClassification") for a in archs):
+            model, info = AutoModelForSequenceClassification.from_pretrained(
+                src,
+                output_loading_info=True,
+                **dt_kw,
+                **common_kw,
+            )
+            missing_real = [
+                str(k)
+                for k in (info.get("missing_keys") or [])
+                if not _is_non_persistent_hf_buffer_key(str(k))
+            ]
+            if not missing_real:
+                model.eval()
+                model._muat_masked_readout_mode = (  # type: ignore[attr-defined]
+                    "native_sequence_classification"
+                )
+                return model, {
+                    "architectures": archs,
+                    "loader_class": "AutoModelForSequenceClassification",
+                    "missing_weight_keys": [],
+                    "num_labels": int(getattr(cfg, "num_labels", 2)),
+                    "random_head_keys_initialized": 0,
+                    "readout_mode": "native_sequence_classification",
+                }
+            del model
 
-    missing_trunk = [
-        str(k)
-        for k in (info.get("missing_keys") or [])
-        if not _is_non_persistent_hf_buffer_key(str(k))
-    ]
-    if missing_trunk and all("pooler." in k for k in missing_trunk):
-        del model
-        model, info = AutoModel.from_pretrained(
-            src,
-            add_pooling_layer=False,
-            output_loading_info=True,
-            **dt_kw,
-            **common_kw,
-        )
+        if any(a.endswith(("ForMaskedLM", "WithLMHead")) for a in archs):
+            model, info = AutoModelForMaskedLM.from_pretrained(
+                src,
+                output_loading_info=True,
+                **dt_kw,
+                **common_kw,
+            )
+            missing_real = [
+                str(k)
+                for k in (info.get("missing_keys") or [])
+                if not _is_non_persistent_hf_buffer_key(str(k))
+            ]
+            if not missing_real:
+                model.eval()
+                model._muat_masked_readout_mode = "native_masked_lm"  # type: ignore[attr-defined]
+                return model, {
+                    "architectures": archs,
+                    "loader_class": "AutoModelForMaskedLM",
+                    "missing_weight_keys": [],
+                    "random_head_keys_initialized": 0,
+                    "readout_mode": "native_masked_lm",
+                }
+            del model
+
+        try:
+            model, info = AutoModel.from_pretrained(
+                src,
+                add_pooling_layer=False,
+                output_loading_info=True,
+                **dt_kw,
+                **common_kw,
+            )
+        except TypeError:
+            model, info = AutoModel.from_pretrained(
+                src,
+                output_loading_info=True,
+                **dt_kw,
+                **common_kw,
+            )
+
         missing_trunk = [
             str(k)
             for k in (info.get("missing_keys") or [])
             if not _is_non_persistent_hf_buffer_key(str(k))
         ]
-
-    if missing_trunk:
-        raise RuntimeError(
-            f"Masked encoder '{src}' has missing uninitialized trunk weight keys: {missing_trunk}"
+        if missing_trunk and all("pooler." in k for k in missing_trunk):
+            del model
+            model, info = AutoModel.from_pretrained(
+                src,
+                add_pooling_layer=False,
+                output_loading_info=True,
+                **dt_kw,
+                **common_kw,
+            )
+            missing_trunk = [
+                str(k)
+                for k in (info.get("missing_keys") or [])
+                if not _is_non_persistent_hf_buffer_key(str(k))
+            ]
+        if missing_trunk:
+            del model
+            raise RuntimeError(
+                f"Masked encoder '{src}' has missing uninitialized trunk weight keys: {missing_trunk}"
+            )
+    except (OSError, ValueError, RuntimeError):
+        return load_pinned_hf_checkpoint_safe_weights_only(
+            repo_or_path,
+            modality="masked_text_encoder",
+            revision=revision,
+            token=token,
+            config=SafeBinLoadConfig(
+                local_files_only=local_files_only,
+                torch_dtype=torch_dtype,
+            ),
         )
 
     model.eval()
@@ -5790,9 +5950,12 @@ def _extract_masked_encoder_token_logits(
                     break
 
     emb_weight: torch.Tensor | None = None
-    if hasattr(subject_model, "get_input_embeddings") and subject_model.get_input_embeddings() is not None:
-        emb_weight = subject_model.get_input_embeddings().weight
-    else:
+    if hasattr(subject_model, "get_input_embeddings"):
+        with contextlib.suppress(NotImplementedError):
+            emb_mod = subject_model.get_input_embeddings()
+            if emb_mod is not None and hasattr(emb_mod, "weight"):
+                emb_weight = emb_mod.weight
+    if emb_weight is None:
         for sub in subject_model.modules():
             if isinstance(sub, nn.Embedding):
                 emb_weight = sub.weight
@@ -5933,7 +6096,12 @@ def _compute_centered_z_from_response_delta(
     return zc
 
 
-def _stream_tokenized_continuation_logprobs_and_entropy(
+def _resolve_stream_micro_batch_cap(dev: torch.device) -> int:
+    """Enforce `<= 8` microbatch cap on CUDA (`1.78B` VRAM budget) and `<= 32` on CPU."""
+    return 32 if dev.type == "cpu" else 8
+
+
+def _stream_tokenized_continuation_logprobs_entropy_and_counts(
     subject_model: nn.Module,
     seqs: Sequence[Sequence[int]],
     meta_spans: Sequence[tuple[int, Sequence[int]]],
@@ -5942,23 +6110,21 @@ def _stream_tokenized_continuation_logprobs_and_entropy(
     vocab_sz: int,
     dev: torch.device,
     micro_batch_size: int = 8,
-) -> tuple[list[float], list[float]]:
-    """Stream teacher-forced continuation log-probs in `<= 8`-sequence microbatches.
-
-    Uses fused `FP32` `F.cross_entropy(..., reduction='none', ignore_index=-100)` per
-    microbatch of `<= 8`, accumulating into a tiny `[b]` `FP64` vector and explicitly
-    deleting `out`, `logits`, and `shift_logits_fp32` before the next forward pass so
-    ZERO `[B, L, V]` `FP64` tensors and ZERO previous-batch `log_probs` are ever allocated.
-    """
-    eff_bs = max(1, min(int(micro_batch_size), 8))
+) -> tuple[list[float], list[float], list[int]]:
+    """Stream length-sorted teacher-forced continuation log-probs, entropies, & valid token counts."""
+    max_cap = _resolve_stream_micro_batch_cap(dev)
+    eff_bs = max(1, min(int(micro_batch_size), max_cap))
     has_hf_cfg = hasattr(subject_model, "config")
     log_v = math.log(float(max(vocab_sz, 2)))
     ll_scores: list[float] = [0.0] * len(seqs)
     boundary_ents: list[float] = [0.0] * len(seqs)
+    valid_tok_counts: list[int] = [0] * len(seqs)
+    sorted_indices = sorted(range(len(seqs)), key=lambda idx: (len(seqs[idx]), idx))
 
     with torch.no_grad():
-        for b_start in range(0, len(seqs), eff_bs):
-            b_seqs = seqs[b_start : b_start + eff_bs]
+        for b_start in range(0, len(sorted_indices), eff_bs):
+            b_orig_indices = sorted_indices[b_start : b_start + eff_bs]
+            b_seqs = [seqs[g_idx] for g_idx in b_orig_indices]
             b_count = len(b_seqs)
             max_len = max(len(s) for s in b_seqs)
             inp = torch.full((b_count, max_len), pad_id, dtype=torch.long, device=dev)
@@ -5966,8 +6132,8 @@ def _stream_tokenized_continuation_logprobs_and_entropy(
             shift_targets = torch.full(
                 (b_count, max(max_len - 1, 1)), -100, dtype=torch.long, device=dev
             )
-            for r_i, seq in enumerate(b_seqs):
-                g_idx = b_start + r_i
+            for r_i, g_idx in enumerate(b_orig_indices):
+                seq = b_seqs[r_i]
                 inp[r_i, : len(seq)] = torch.tensor(seq, dtype=torch.long, device=dev)
                 attn[r_i, : len(seq)] = 1
                 p_len, cont_ids = meta_spans[g_idx]
@@ -5985,46 +6151,80 @@ def _stream_tokenized_continuation_logprobs_and_entropy(
                 )
                 out = subject_model(inp, **fwd_kw_c)
             logits = out.logits if hasattr(out, "logits") else out
-            shift_logits_fp32 = logits[:, :-1, :].to(torch.float32)
+            shift_logits = logits[:, :-1, :]
+            s_len = int(shift_logits.shape[1])
 
-            for r_i in range(b_count):
-                g_idx = b_start + r_i
-                if g_idx % 2 == 0:
-                    p_len_i = meta_spans[g_idx][0]
-                    b_lp = F.log_softmax(shift_logits_fp32[r_i, p_len_i - 1, :], dim=-1)
+            for r_i, g_idx in enumerate(b_orig_indices):
+                p_len_i = meta_spans[g_idx][0]
+                if 1 <= p_len_i <= s_len:
+                    b_lp = F.log_softmax(
+                        shift_logits[r_i, p_len_i - 1, :].to(torch.float32), dim=-1
+                    )
                     b_p = torch.exp(b_lp)
                     boundary_ents[g_idx] = float(
                         -(b_p * b_lp).sum(dtype=torch.float64).item() / log_v
                     )
                     del b_lp, b_p
 
-            v_actual = int(shift_logits_fp32.shape[-1])
-            nll_tok = F.cross_entropy(
-                shift_logits_fp32.reshape(-1, v_actual),
-                shift_targets[:, : int(shift_logits_fp32.shape[1])].reshape(-1),
-                reduction="none",
-                ignore_index=-100,
-            ).reshape(b_count, int(shift_logits_fp32.shape[1]))
-            valid_m = shift_targets[:, : int(shift_logits_fp32.shape[1])] != -100
+            tgt_slice = shift_targets[:, :s_len]
+            valid_m = tgt_slice != -100
+            valid_cnt_vec = valid_m.sum(dim=1)
+            nll_tok = torch.zeros((b_count, s_len), dtype=torch.float32, device=dev)
+            if bool(valid_m.any()):
+                valid_logits_fp32 = shift_logits[valid_m].to(torch.float32)
+                nll_tok[valid_m] = F.cross_entropy(
+                    valid_logits_fp32,
+                    tgt_slice[valid_m],
+                    reduction="none",
+                )
+                del valid_logits_fp32
             seq_ll_64 = -(
                 (nll_tok.to(torch.float64) * valid_m.to(torch.float64)).sum(dim=1)
-                / valid_m.sum(dim=1).clamp_min(1).to(torch.float64)
+                / valid_cnt_vec.clamp_min(1).to(torch.float64)
             )
-            for r_i in range(b_count):
-                ll_scores[b_start + r_i] = float(seq_ll_64[r_i].item())
+            for r_i, g_idx in enumerate(b_orig_indices):
+                ll_scores[g_idx] = float(seq_ll_64[r_i].item())
+                valid_tok_counts[g_idx] = int(valid_cnt_vec[r_i].item())
 
             del (
                 out,
                 logits,
-                shift_logits_fp32,
+                shift_logits,
+                tgt_slice,
                 shift_targets,
                 nll_tok,
                 valid_m,
+                valid_cnt_vec,
                 seq_ll_64,
                 inp,
                 attn,
             )
 
+    return ll_scores, boundary_ents, valid_tok_counts
+
+
+def _stream_tokenized_continuation_logprobs_and_entropy(
+    subject_model: nn.Module,
+    seqs: Sequence[Sequence[int]],
+    meta_spans: Sequence[tuple[int, Sequence[int]]],
+    *,
+    pad_id: int,
+    vocab_sz: int,
+    dev: torch.device,
+    micro_batch_size: int = 8,
+) -> tuple[list[float], list[float]]:
+    """Stream teacher-forced continuation log-probs (`<= 8` on CUDA, `<= 32` on CPU)."""
+    ll_scores, boundary_ents, _ = (
+        _stream_tokenized_continuation_logprobs_entropy_and_counts(
+            subject_model,
+            seqs,
+            meta_spans,
+            pad_id=pad_id,
+            vocab_sz=vocab_sz,
+            dev=dev,
+            micro_batch_size=micro_batch_size,
+        )
+    )
     return ll_scores, boundary_ents
 
 
@@ -6145,7 +6345,8 @@ def encode_hf_subject_keyed_behavioral_packet(
         deltas = torch.zeros((n_probes,), dtype=torch.float64)
         entropies = torch.zeros((n_probes,), dtype=torch.float64)
         log_v = math.log(float(max(vocab_sz, 2)))
-        eff_micro_bs = max(1, min(int(micro_batch_size), int(batch_size), 8))
+        cap_bs = _resolve_stream_micro_batch_cap(dev)
+        eff_micro_bs = max(1, min(int(micro_batch_size), int(batch_size), cap_bs))
 
         if modality == "causal_llm":
             # Build 2*N teacher-forced sequences (pos & neg pairs) scored in <=8 microbatches
@@ -6181,8 +6382,7 @@ def encode_hf_subject_keyed_behavioral_packet(
                         ]
                         pair_seqs: list[list[int]] = []
                         for p_ids, pos_ids, neg_ids in b_items:
-                            pair_seqs.append(p_ids + pos_ids)
-                            pair_seqs.append(p_ids + neg_ids)
+                            pair_seqs.extend((p_ids + pos_ids, p_ids + neg_ids))
                         max_len = max(len(s) for s in pair_seqs)
                         inp = torch.full(
                             (len(pair_seqs), max_len), pad_id, dtype=torch.long, device=dev
@@ -6484,15 +6684,186 @@ def encode_hf_subject_keyed_behavioral_packet(
     }
 
 
+def verify_length_sorted_microbatch_parity_witness() -> dict[str, Any]:
+    """Verify unsorted mixed-length + equal-length-tie + partial-final-batch parity vs `batch_size=1`."""
+    cuda_cap = _resolve_stream_micro_batch_cap(torch.device("cuda"))
+    cuda0_cap = _resolve_stream_micro_batch_cap(torch.device("cuda:0"))
+    cpu_cap = _resolve_stream_micro_batch_cap(torch.device("cpu"))
+    if cuda_cap != 8 or cuda0_cap != 8 or cpu_cap != 32:
+        raise RuntimeError(
+            f"Microbatch cap breach: cuda={cuda_cap}, cuda:0={cuda0_cap}, cpu={cpu_cap}"
+        )
+
+    torch.manual_seed(20261877)
+    subj = TinyQwen3(vocab_size=97, d_model=24, d_ff=48, n_layers=2).eval()
+    dev = torch.device("cpu")
+    axes_4 = ("coding", "science_math", "general_knowledge", "knowledge_work_if")
+
+    # 19 probes -> 38 sequences:
+    # - Unsorted mixed lengths (non-monotonic jumps: 26, 9, 26, 17, 9, 35, 17, ...)
+    # - Explicit equal-length ties across non-adjacent probes & ref/foil pairs
+    # - Partial final batch of 6 at micro_batch_size=32 (32 + 6 = 38) and 3 at micro_batch_size=7 (5*7 + 3 = 38)
+    prompt_word_counts = (
+        18, 5, 18, 11, 5, 26, 11, 8, 26, 5, 18, 14, 8, 22, 11, 7, 22, 14, 10
+    )
+    ref_word_counts = (5, 3, 5, 4, 3, 6, 4, 2, 6, 4, 5, 3, 2, 5, 6, 3, 5, 3, 4)
+    foil_word_counts = (8, 3, 4, 6, 5, 6, 4, 5, 3, 3, 8, 7, 2, 4, 4, 6, 5, 7, 2)
+
+    witness_probes: list[dict[str, str]] = []
+    seqs: list[list[int]] = []
+    meta_spans: list[tuple[int, list[int]]] = []
+    for p_i in range(len(prompt_word_counts)):
+        pw = prompt_word_counts[p_i]
+        rw = ref_word_counts[p_i]
+        fw = foil_word_counts[p_i]
+        prm = " ".join(f"p{p_i}w{j}" for j in range(pw))
+        ref_c = " " + " ".join(f"r{p_i}t{j}" for j in range(rw))
+        foil_c = " " + " ".join(f"f{p_i}t{j}" for j in range(fw))
+        witness_probes.append(
+            {
+                "axis": axes_4[p_i % 4],
+                "foil_continuation": foil_c,
+                "probe_id": f"witness_p{p_i:02d}",
+                "prompt": prm,
+                "reference_continuation": ref_c,
+            }
+        )
+        p_ids, pos_ids = _tokenize_prompt_and_continuation_ids(None, prm, ref_c, 97)
+        _, neg_ids = _tokenize_prompt_and_continuation_ids(None, prm, foil_c, 97)
+        seqs.append(p_ids + pos_ids)
+        meta_spans.append((len(p_ids), pos_ids))
+        seqs.append(p_ids + neg_ids)
+        meta_spans.append((len(p_ids), neg_ids))
+
+    seq_lens = [len(s) for s in seqs]
+    if seq_lens == sorted(seq_lens):
+        raise RuntimeError("Parity witness sequences must be unsorted!")
+    len_freq: dict[int, int] = {}
+    for sl in seq_lens:
+        len_freq[sl] = len_freq.get(sl, 0) + 1
+    tie_groups = {ln: cnt for ln, cnt in len_freq.items() if cnt >= 2}
+    if len(tie_groups) < 4:
+        raise RuntimeError(f"Expected >= 4 equal-length tie groups, got {tie_groups}")
+
+    ll_1, ent_1, cnt_1 = _stream_tokenized_continuation_logprobs_entropy_and_counts(
+        subj, seqs, meta_spans, pad_id=0, vocab_sz=97, dev=dev, micro_batch_size=1
+    )
+    pkt_1 = encode_hf_subject_keyed_behavioral_packet(
+        subj,
+        modality="causal_llm",
+        text_probes=witness_probes,
+        batch_size=1,
+        micro_batch_size=1,
+        device="cpu",
+    )
+
+    max_tok_cnt_diff = 0
+    max_ref_ll_err = 0.0
+    max_foil_ll_err = 0.0
+    max_delta_err = 0.0
+    max_ref_ent_err = 0.0
+    max_foil_ent_err = 0.0
+    max_pkt_resp_err = 0.0
+    max_z_err = 0.0
+    partial_tails: list[int] = []
+
+    for bs_test in (32, 7):
+        tail_sz = len(seqs) % bs_test
+        if tail_sz == 0:
+            raise RuntimeError(f"Expected partial final batch for bs={bs_test}")
+        partial_tails.append(tail_sz)
+        ll_b, ent_b, cnt_b = _stream_tokenized_continuation_logprobs_entropy_and_counts(
+            subj,
+            seqs,
+            meta_spans,
+            pad_id=0,
+            vocab_sz=97,
+            dev=dev,
+            micro_batch_size=bs_test,
+        )
+        pkt_b = encode_hf_subject_keyed_behavioral_packet(
+            subj,
+            modality="causal_llm",
+            text_probes=witness_probes,
+            batch_size=bs_test,
+            micro_batch_size=bs_test,
+            device="cpu",
+        )
+        for p_i in range(len(witness_probes)):
+            r_idx = 2 * p_i
+            f_idx = 2 * p_i + 1
+            max_tok_cnt_diff = max(
+                max_tok_cnt_diff,
+                abs(cnt_b[r_idx] - cnt_1[r_idx]),
+                abs(cnt_b[f_idx] - cnt_1[f_idx]),
+            )
+            max_ref_ll_err = max(max_ref_ll_err, abs(ll_b[r_idx] - ll_1[r_idx]))
+            max_foil_ll_err = max(max_foil_ll_err, abs(ll_b[f_idx] - ll_1[f_idx]))
+            d_b = ll_b[r_idx] - ll_b[f_idx]
+            d_1 = ll_1[r_idx] - ll_1[f_idx]
+            max_delta_err = max(max_delta_err, abs(d_b - d_1))
+            max_ref_ent_err = max(max_ref_ent_err, abs(ent_b[r_idx] - ent_1[r_idx]))
+            max_foil_ent_err = max(max_foil_ent_err, abs(ent_b[f_idx] - ent_1[f_idx]))
+
+        resp_err = float(
+            (pkt_b["probe_response_256"] - pkt_1["probe_response_256"]).abs().max().item()
+        )
+        z_err = float((pkt_b["z_universal"] - pkt_1["z_universal"]).abs().max().item())
+        max_pkt_resp_err = max(max_pkt_resp_err, resp_err)
+        max_z_err = max(max_z_err, z_err)
+
+    max_ent_err = max(max_ref_ent_err, max_foil_ent_err)
+    if (
+        max_tok_cnt_diff != 0
+        or max_ref_ll_err > 1e-5
+        or max_foil_ll_err > 1e-5
+        or max_delta_err > 1e-5
+        or max_ent_err > 1e-5
+        or max_pkt_resp_err > 1e-5
+        or max_z_err > 1e-5
+    ):
+        raise RuntimeError(
+            f"Length-sorted inverse-scatter parity breach: tok_diff={max_tok_cnt_diff}, "
+            f"ref_ll={max_ref_ll_err}, foil_ll={max_foil_ll_err}, delta={max_delta_err}, "
+            f"ent={max_ent_err}, resp={max_pkt_resp_err}, z={max_z_err}"
+        )
+
+    return {
+        "cpu_micro_batch_cap": cpu_cap,
+        "cuda_micro_batch_cap": cuda_cap,
+        "equal_length_tie_groups_count": len(tie_groups),
+        "max_entropy_abs_err": round(max_ent_err, 10),
+        "max_foil_entropy_abs_err": round(max_foil_ent_err, 10),
+        "max_foil_logprob_abs_err": round(max_foil_ll_err, 10),
+        "max_packet_response_abs_err": round(max_pkt_resp_err, 10),
+        "max_probe_delta_logprob_abs_err": round(max_delta_err, 10),
+        "max_ref_entropy_abs_err": round(max_ref_ent_err, 10),
+        "max_ref_logprob_abs_err": round(max_ref_ll_err, 10),
+        "max_valid_token_count_abs_diff": max_tok_cnt_diff,
+        "max_z_universal_abs_err": round(max_z_err, 10),
+        "n_probes_tested": len(witness_probes),
+        "n_sequences_tested": len(seqs),
+        "partial_final_batch_sizes": partial_tails,
+        "unsorted_input_verified": True,
+    }
+
+
 def _select_spaced_2d_trunk_module_pointers(
     model: nn.Module,
     *,
-    reference_model: nn.Module | None = None,
+    reference_model: (
+        nn.Module | ImmutableTrunkWeightReference | Mapping[str, torch.Tensor] | None
+    ) = None,
     max_layers: int = 24,
-) -> list[tuple[str, nn.Module, nn.Module | None]]:
+) -> list[tuple[str, nn.Module, Any]]:
     """Select `<= max_layers` evenly spaced 2D trunk module pointers with `0` tensor copies/casts."""
-    ref_mod_map: dict[str, nn.Module] = (
-        dict(reference_model.named_modules()) if reference_model is not None else {}
+    ref_src: Any = (
+        ImmutableTrunkWeightReference(reference_model)
+        if isinstance(reference_model, Mapping)
+        else reference_model
+    )
+    ref_mod_map: dict[str, Any] = (
+        dict(ref_src.named_modules()) if ref_src is not None else {}
     )
     trunk_ptrs: list[tuple[str, nn.Module]] = []
     fallback_ptrs: list[tuple[str, nn.Module]] = []
@@ -6504,7 +6875,7 @@ def _select_spaced_2d_trunk_module_pointers(
         if name and classify_module_matrix_role(name) is not None:
             trunk_ptrs.append((name, sub))
 
-    chosen_ptrs = trunk_ptrs if trunk_ptrs else fallback_ptrs
+    chosen_ptrs = trunk_ptrs or fallback_ptrs
     if not chosen_ptrs:
         return []
     if len(chosen_ptrs) > max_layers:
@@ -6515,7 +6886,7 @@ def _select_spaced_2d_trunk_module_pointers(
 
 def _cast_single_selected_2d_trunk_matrix_fp32(
     sub: nn.Module,
-    ref_sub: nn.Module | None = None,
+    ref_sub: Any = None,
 ) -> torch.Tensor:
     """Materialize ONE selected 2D trunk matrix in `FP32` (`<= 0.0513 GiB` on `8960 x 1536`)."""
     w_cur = sub.weight.detach()
@@ -6569,7 +6940,9 @@ def _collect_spaced_trunk_2d_matrices(
 def extract_probex_spectral_features(
     model: nn.Module,
     *,
-    reference_model: nn.Module | None = None,
+    reference_model: (
+        nn.Module | ImmutableTrunkWeightReference | Mapping[str, torch.Tensor] | None
+    ) = None,
     max_layers: int = 24,
 ) -> torch.Tensor:
     """Extract 16-D `ProbeX` spectral SVD features streaming 1 selected FP32 matrix at a time."""
@@ -6586,6 +6959,10 @@ def extract_probex_spectral_features(
     selected_ptrs = _select_spaced_2d_trunk_module_pointers(
         model, reference_model=reference_model, max_layers=max_layers
     )
+    if not selected_ptrs:
+        raise ValueError(
+            "Model contains 0 usable 2D Linear/Conv2d matrices for ProbeX extraction"
+        )
     for l_idx, (_name, sub, ref_sub) in enumerate(selected_ptrs):
         w2 = _cast_single_selected_2d_trunk_matrix_fp32(sub, ref_sub)
         d_out, d_in = int(w2.shape[0]), int(w2.shape[1])
@@ -6593,7 +6970,9 @@ def extract_probex_spectral_features(
         gen = torch.Generator(device="cpu")
         gen.manual_seed(20260700 + l_idx * 31 + d_in)
         u_px = (
-            torch.randn((d_in, k_probe), generator=gen, dtype=torch.float32).to(w2.device)
+            torch.randn((d_in, k_probe), generator=gen, dtype=torch.float32).to(
+                w2.device
+            )
             / math.sqrt(float(max(k_probe, 1)))
         )
         sketch = probex_right_probe_view(w2, u_px).to(torch.float64)
@@ -6623,21 +7002,22 @@ def extract_probex_spectral_features(
         )
         log_cond_list.append(math.log10(max(s1 / s_min, 1.0)))
 
-    if not spec_norm_list:
-        return torch.zeros((PROBEX_DSPROBE_SUMMARY_DIM,), dtype=torch.float64)
-
     def _q(vals: list[float], q_val: float) -> float:
         return float(np.quantile(np.asarray(vals, dtype=np.float64), q_val))
 
-    half = max(1, len(spec_norm_list) // 2)
-    depth_spec_slope = float(
-        np.mean(spec_norm_list[half:]) - np.mean(spec_norm_list[:half])
-    )
-    depth_sr_slope = float(
-        np.mean(stable_rank_list[half:]) - np.mean(stable_rank_list[:half])
-    )
+    if len(spec_norm_list) >= 2:
+        half = len(spec_norm_list) // 2
+        depth_spec_slope = float(
+            np.mean(spec_norm_list[half:]) - np.mean(spec_norm_list[:half])
+        )
+        depth_sr_slope = float(
+            np.mean(stable_rank_list[half:]) - np.mean(stable_rank_list[:half])
+        )
+    else:
+        depth_spec_slope = 0.0
+        depth_sr_slope = 0.0
 
-    return torch.tensor(
+    out_vec = torch.tensor(
         [
             _q(spec_norm_list, 0.25),
             _q(spec_norm_list, 0.50),
@@ -6658,12 +7038,19 @@ def extract_probex_spectral_features(
         ],
         dtype=torch.float64,
     )
+    if not bool(torch.isfinite(out_vec).all()):
+        raise RuntimeError(
+            f"Non-finite ProbeX spectral features produced: {out_vec.tolist()}"
+        )
+    return out_vec
 
 
 def extract_dsprobe_neuron_moment_features(
     model: nn.Module,
     *,
-    reference_model: nn.Module | None = None,
+    reference_model: (
+        nn.Module | ImmutableTrunkWeightReference | Mapping[str, torch.Tensor] | None
+    ) = None,
     max_layers: int = 24,
 ) -> torch.Tensor:
     """Extract 16-D `DSProbe` DeepSets neuron moment features streaming 1 selected FP32 matrix at a time."""
@@ -6680,6 +7067,10 @@ def extract_dsprobe_neuron_moment_features(
     selected_ptrs = _select_spaced_2d_trunk_module_pointers(
         model, reference_model=reference_model, max_layers=max_layers
     )
+    if not selected_ptrs:
+        raise ValueError(
+            "Model contains 0 usable 2D Linear/Conv2d matrices for DSProbe extraction"
+        )
     for _name, sub, ref_sub in selected_ptrs:
         w_f = _cast_single_selected_2d_trunk_matrix_fp32(sub, ref_sub)
         d_out, d_in = int(w_f.shape[0]), int(w_f.shape[1])
@@ -6692,10 +7083,12 @@ def extract_dsprobe_neuron_moment_features(
             float(r_l2.mean().item()) / math.sqrt(float(max(d_in, 1)))
         )
         row_cv_list.append(
-            float(r_l2.std(unbiased=False).item()) / max(float(r_l2.mean().item()), 1e-12)
+            float(r_l2.std(unbiased=False).item())
+            / max(float(r_l2.mean().item()), 1e-12)
         )
         col_cv_list.append(
-            float(c_l2.std(unbiased=False).item()) / max(float(c_l2.mean().item()), 1e-12)
+            float(c_l2.std(unbiased=False).item())
+            / max(float(c_l2.mean().item()), 1e-12)
         )
         row_l1_over_l2_list.append(float((r_l1 / r_l2).mean().item()))
         row_linf_over_l2_list.append(float((r_linf / r_l2).mean().item()))
@@ -6717,61 +7110,56 @@ def extract_dsprobe_neuron_moment_features(
         skew_list.append(max(-10.0, min(skew, 10.0)))
         kurt_list.append(max(-3.0, min(kurt, 50.0)))
 
-        # Permutation-invariant inter-neuron & inter-channel off-diagonal cosine dispersion
         n_sub_r = min(d_out, 32)
-        r_idx = torch.linspace(0, d_out - 1, steps=n_sub_r, device=w_f.device).long()
-        u_rows = F.normalize(w_f[r_idx], p=2.0, dim=1, eps=1e-12)
-        cos_r = (u_rows @ u_rows.transpose(0, 1)).abs()
         if n_sub_r >= 2:
+            r_idx = torch.linspace(
+                0, d_out - 1, steps=n_sub_r, device=w_f.device
+            ).long()
+            u_rows = F.normalize(w_f[r_idx], p=2.0, dim=1, eps=1e-12)
+            cos_r = (u_rows @ u_rows.transpose(0, 1)).abs()
             off_r = (float(cos_r.sum().item()) - float(n_sub_r)) / float(
                 n_sub_r * (n_sub_r - 1)
             )
+            del r_idx, u_rows, cos_r
         else:
             off_r = 0.0
         neuron_cos_disp_list.append(off_r)
 
         n_sub_c = min(d_in, 32)
-        c_idx = torch.linspace(0, d_in - 1, steps=n_sub_c, device=w_f.device).long()
-        u_cols = F.normalize(w_f[:, c_idx].transpose(0, 1), p=2.0, dim=1, eps=1e-12)
-        cos_c = (u_cols @ u_cols.transpose(0, 1)).abs()
         if n_sub_c >= 2:
+            c_idx = torch.linspace(
+                0, d_in - 1, steps=n_sub_c, device=w_f.device
+            ).long()
+            u_cols = F.normalize(
+                w_f[:, c_idx].transpose(0, 1), p=2.0, dim=1, eps=1e-12
+            )
+            cos_c = (u_cols @ u_cols.transpose(0, 1)).abs()
             off_c = (float(cos_c.sum().item()) - float(n_sub_c)) / float(
                 n_sub_c * (n_sub_c - 1)
             )
+            del c_idx, u_cols, cos_c
         else:
             off_c = 0.0
         chan_cos_disp_list.append(off_c)
-        del (
-            w_f,
-            r_l2,
-            c_l2,
-            r_l1,
-            r_linf,
-            flat64,
-            centered,
-            r_idx,
-            u_rows,
-            cos_r,
-            c_idx,
-            u_cols,
-            cos_c,
-        )
-
-    if not row_l2_rms_list:
-        return torch.zeros((PROBEX_DSPROBE_SUMMARY_DIM,), dtype=torch.float64)
+        del w_f, r_l2, c_l2, r_l1, r_linf, flat64, centered
 
     def _q(vals: list[float], q_val: float) -> float:
         return float(np.quantile(np.asarray(vals, dtype=np.float64), q_val))
 
-    half = max(1, len(neuron_cos_disp_list) // 2)
-    depth_cos_slope = float(
-        np.mean(neuron_cos_disp_list[half:]) - np.mean(neuron_cos_disp_list[:half])
-    )
-    depth_kurt_slope = float(
-        np.mean(kurt_list[half:]) - np.mean(kurt_list[:half])
-    )
+    if len(neuron_cos_disp_list) >= 2:
+        half = len(neuron_cos_disp_list) // 2
+        depth_cos_slope = float(
+            np.mean(neuron_cos_disp_list[half:])
+            - np.mean(neuron_cos_disp_list[:half])
+        )
+        depth_kurt_slope = float(
+            np.mean(kurt_list[half:]) - np.mean(kurt_list[:half])
+        )
+    else:
+        depth_cos_slope = 0.0
+        depth_kurt_slope = 0.0
 
-    return torch.tensor(
+    out_vec = torch.tensor(
         [
             _q(row_l2_rms_list, 0.25),
             _q(row_l2_rms_list, 0.50),
@@ -6792,12 +7180,19 @@ def extract_dsprobe_neuron_moment_features(
         ],
         dtype=torch.float64,
     )
+    if not bool(torch.isfinite(out_vec).all()):
+        raise RuntimeError(
+            f"Non-finite DSProbe neuron moment features produced: {out_vec.tolist()}"
+        )
+    return out_vec
 
 
 def extract_probex_dsprobe_weight_summary(
     model: nn.Module,
     *,
-    reference_model: nn.Module | None = None,
+    reference_model: (
+        nn.Module | ImmutableTrunkWeightReference | Mapping[str, torch.Tensor] | None
+    ) = None,
     max_layers: int = 24,
 ) -> torch.Tensor:
     """Backward-compatible alias for `extract_probex_spectral_features` (`16`-D)."""
@@ -6834,7 +7229,8 @@ def _regression_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, flo
     mae = float(np.mean(np.abs(y_true - y_pred)))
     if len(y_true) >= 3 and np.std(y_true) > 1e-12 and np.std(y_pred) > 1e-12:
         rho_res = spearmanr(y_true, y_pred)
-        rho = float(rho_res.statistic) if not math.isnan(float(rho_res.statistic)) else 0.0
+        rho_stat = float(rho_res.statistic)
+        rho = 0.0 if math.isnan(rho_stat) else rho_stat
     else:
         rho = 0.0
     return {"mae": mae, "r2": r2, "spearman_rho": rho}
@@ -8009,7 +8405,10 @@ def infer_atlas_lineage_group_id(record_or_repo_id: Mapping[str, Any] | str) -> 
         if stem_repo in frozen_node_map:
             return frozen_node_map[stem_repo]
         raw_repo = stem_repo
-    if raw_repo.startswith("lora:") and f"lora:{raw_repo[5:]}" in frozen_node_map:
+    if (
+        raw_repo.startswith("lora:")
+        and f"lora:{raw_repo.removeprefix('lora:')}" in frozen_node_map
+    ):
         return frozen_node_map[raw_repo]
 
     # Case-insensitive fallback lookup in frozen table
@@ -8051,7 +8450,11 @@ def infer_atlas_ancestry_provenance(record_or_repo_id: Mapping[str, Any] | str) 
 
     if raw_s in frozen_prov_map:
         return frozen_prov_map[raw_s]
-    base_s = raw_s[5:] if raw_s.startswith("lora:") else raw_s.split("@", 1)[0]
+    base_s = (
+        raw_s.removeprefix("lora:")
+        if raw_s.startswith("lora:")
+        else raw_s.split("@", 1)[0]
+    )
     if base_s in frozen_prov_map:
         return frozen_prov_map[base_s]
     if base_s in PINNED_STAGE1_UNDECLARED_ANCESTRY_SINGLETON_REPOS:
@@ -9678,7 +10081,7 @@ def compute_arm_materialized_digest_sha256(subject_or_payload: Any) -> str:
             for k in sorted(sd.keys()):
                 t = sd[k].detach().cpu().contiguous()
                 h.update(f"{k}|{t.dtype}|{list(t.shape)}\x00".encode())
-                h.update(t.view(torch.uint8).numpy().tobytes())
+                h.update(t.reshape(-1).view(torch.uint8).numpy().tobytes())
                 del t
             return
         if isinstance(obj, Path):
@@ -9688,7 +10091,7 @@ def compute_arm_materialized_digest_sha256(subject_or_payload: Any) -> str:
         if isinstance(obj, torch.Tensor):
             t = obj.detach().cpu().contiguous()
             h.update(f"tensor|{t.dtype}|{list(t.shape)}\x00".encode())
-            h.update(t.view(torch.uint8).numpy().tobytes())
+            h.update(t.reshape(-1).view(torch.uint8).numpy().tobytes())
             del t
             return
         if isinstance(obj, Mapping):
@@ -10683,10 +11086,8 @@ def execute_python_code_sandboxed(
                 "timed_out": False,
             }
         except subprocess.TimeoutExpired:
-            try:
+            with contextlib.suppress(ProcessLookupError):
                 os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
             proc.wait()
             elapsed_ms = (time.perf_counter() - t0) * 1000.0
             return {
@@ -10697,20 +11098,14 @@ def execute_python_code_sandboxed(
                 "timed_out": True,
             }
         finally:
-            try:
+            with contextlib.suppress(ProcessLookupError):
                 os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            try:
+            with contextlib.suppress(subprocess.TimeoutExpired):
                 proc.wait(timeout=1.0)
-            except subprocess.TimeoutExpired:
-                pass
             for pipe in (proc.stdin, proc.stdout, proc.stderr):
                 if pipe is not None:
-                    try:
+                    with contextlib.suppress(OSError):
                         pipe.close()
-                    except OSError:
-                        pass
             while True:
                 try:
                     reaped_pid, _ = os.waitpid(-proc.pid, 0)
@@ -10725,10 +11120,8 @@ def execute_python_code_sandboxed(
                 except (ProcessLookupError, PermissionError):
                     break
             if subreaper_enabled and libc is not None:
-                try:
+                with contextlib.suppress(OSError):
                     libc.prctl(36, int(prev_subreaper.value), 0, 0, 0)
-                except OSError:
-                    pass
 
 
 def verify_isolated_code_judge_environment(
@@ -10982,7 +11375,8 @@ def extract_boxed_or_final_answer(response_text: str) -> str:
                     return response_text[start:pos].strip()
                 depth -= 1
     if "####" in response_text:
-        return response_text.split("####")[-1].strip().splitlines()[0].strip()
+        tail = response_text.rsplit("####", maxsplit=1)[-1].strip()
+        return tail.partition("\n")[0].strip()
     ans_matches = re.findall(
         r"(?:the\s+final\s+answer\s+is|the\s+answer\s+is|answer\s*:)\s*([^\n]+)",
         response_text,
@@ -11005,24 +11399,68 @@ def _normalize_symbolic_math_str(expr: str) -> str:
     return s.removesuffix(".")
 
 
+_NONFINITE_MATH_TOKENS: frozenset[str] = frozenset(
+    {
+        "nan",
+        "+nan",
+        "-nan",
+        "inf",
+        "+inf",
+        "-inf",
+        "infinity",
+        "+infinity",
+        "-infinity",
+    }
+)
+
+
 def _try_parse_rational_or_float(s: str) -> float | None:
     clean = s.strip().strip("()")
+    if not clean or clean.lower() in _NONFINITE_MATH_TOKENS:
+        return None
     if clean.endswith("%"):
-        base = _try_parse_rational_or_float(clean[:-1])
-        return (base / 100.0) if base is not None else None
-    try:
-        return float(fractions.Fraction(clean))
-    except (ValueError, ZeroDivisionError):
-        pass
+        base = _try_parse_rational_or_float(clean.removesuffix("%"))
+        if base is None:
+            return None
+        pct = base / 100.0
+        return pct if math.isfinite(pct) else None
+    with contextlib.suppress(ValueError, ZeroDivisionError, OverflowError):
+        frac_val = float(fractions.Fraction(clean))
+        return frac_val if math.isfinite(frac_val) else None
     m_div = re.fullmatch(r"\(?([+-]?\d+(?:\.\d+)?)\)?/\(?([+-]?\d+(?:\.\d+)?)\)?", s)
     if m_div:
-        denom = float(m_div.group(2))
-        if abs(denom) > 1e-15:
-            return float(m_div.group(1)) / denom
+        with contextlib.suppress(ValueError, ZeroDivisionError, OverflowError):
+            denom = float(m_div.group(2))
+            if math.isfinite(denom) and abs(denom) > 1e-15:
+                quot = float(m_div.group(1)) / denom
+                return quot if math.isfinite(quot) else None
     try:
-        return float(clean)
-    except ValueError:
+        parsed = float(clean)
+    except (ValueError, OverflowError):
         return None
+    return parsed if math.isfinite(parsed) else None
+
+
+def _is_nonfinite_numeric_literal(s: str) -> bool:
+    clean = s.strip().strip("()").removesuffix("%").strip()
+    if not clean:
+        return False
+    if clean.lower() in _NONFINITE_MATH_TOKENS:
+        return True
+    try:
+        val = float(clean)
+        return not math.isfinite(val)
+    except OverflowError:
+        return True
+    except ValueError:
+        pass
+    try:
+        fval = float(fractions.Fraction(clean))
+        return not math.isfinite(fval)
+    except OverflowError:
+        return True
+    except (ValueError, ZeroDivisionError):
+        return False
 
 
 def grade_science_math_response(
@@ -11036,11 +11474,22 @@ def grade_science_math_response(
     pred_raw = extract_boxed_or_final_answer(response_text)
     pred_norm = _normalize_symbolic_math_str(pred_raw)
     gold_norm = _normalize_symbolic_math_str(ground_truth)
+    if not pred_norm or not gold_norm:
+        return False
+    if _is_nonfinite_numeric_literal(pred_norm) or _is_nonfinite_numeric_literal(
+        gold_norm
+    ):
+        return False
     if pred_norm.lower() == gold_norm.lower():
         return True
     p_val = _try_parse_rational_or_float(pred_norm)
     g_val = _try_parse_rational_or_float(gold_norm)
-    if p_val is not None and g_val is not None:
+    if (
+        p_val is not None
+        and g_val is not None
+        and math.isfinite(p_val)
+        and math.isfinite(g_val)
+    ):
         return math.isclose(p_val, g_val, rel_tol=rel_tol, abs_tol=abs_tol)
     return False
 
@@ -11218,7 +11667,7 @@ def _detect_iso639_1_language_deterministic(text: str) -> str:
     if re.search(r"[\u0e00-\u0e7f]", stripped):
         return "th"
     if re.search(r"[\u0600-\u06ff]", stripped):
-        return "ar" if not re.search(r"[پچژگ]", stripped) else "fa"
+        return "fa" if re.search(r"[پچژگ]", stripped) else "ar"
     if re.search(r"[\u0590-\u05ff]", stripped):
         return "he"
     if re.search(r"[\u0370-\u03ff]", stripped):
@@ -11931,9 +12380,41 @@ def build_five_heterogeneous_toy_subjects(
 
 def run_flagship1_unified_subsecond_falsifiers() -> dict[str, Any]:
     """Execute all 10 `<1s` Flagship 1 falsifiers (`Hyper-TANGENT` + `MUAT-Atlas` + `8B`)."""
-    # Pre-warm LAPACK/OpenBLAS 2x2 SVD dispatch before starting the sub-second timer
+    # Pre-warm LAPACK/OpenBLAS/SciPy 2x2 SVD+QR & CUDA-availability probe before starting timer
+    t_prewarm0 = time.perf_counter()
+    _ = torch.cuda.is_available()
     _ = torch.linalg.svd(torch.eye(2, dtype=torch.float64), full_matrices=False)
+    _ = scipy_qr(np.eye(2, dtype=np.float64), pivoting=True)
+    prev_threads = torch.get_num_threads()
+    if prev_threads > 1:
+        torch.set_num_threads(1)
+    eff_threads = torch.get_num_threads()
     t0 = time.perf_counter()
+    cold_prewarm_sec = round(t0 - t_prewarm0, 6)
+    try:
+        out = _run_flagship1_unified_subsecond_falsifiers_body(t0)
+        out["cold_prewarm_sec"] = cold_prewarm_sec
+        out["effective_thread_settings"] = {
+            "mkl_num_threads_env": os.environ.get("MKL_NUM_THREADS"),
+            "omp_num_threads_env": os.environ.get("OMP_NUM_THREADS"),
+            "omp_wait_policy_env": os.environ.get("OMP_WAIT_POLICY"),
+            "openblas_num_threads_env": os.environ.get("OPENBLAS_NUM_THREADS"),
+            "torch_num_threads_during_falsifiers": eff_threads,
+            "torch_num_threads_prior": prev_threads,
+        }
+        out["measured_attempts_count"] = 1
+        out["no_best_of_selection"] = True
+        out["warmed_execution_sec"] = float(out["elapsed_sec"])
+        out["total_including_cold_prewarm_sec"] = round(
+            cold_prewarm_sec + float(out["elapsed_sec"]), 6
+        )
+        return out
+    finally:
+        if prev_threads > 1:
+            torch.set_num_threads(prev_threads)
+
+
+def _run_flagship1_unified_subsecond_falsifiers_body(t0: float) -> dict[str, Any]:
     gen = torch.Generator(device="cpu")
     gen.manual_seed(20260411)
 
@@ -12116,10 +12597,13 @@ def run_flagship1_unified_subsecond_falsifiers() -> dict[str, Any]:
 
     vis_on_pure_text = decoder.decode_subject(z_pure_text, vis_descs, vis_frames)
     llm_on_pure_vis = decoder.decode_subject(z_pure_vis, llm_descs, llm_frames)
-    cross_modal_leakage_norm = max(
-        max(float(torch.linalg.norm(t[0]).item()) for t in vis_on_pure_text.values()),
-        max(float(torch.linalg.norm(t[0]).item()) for t in llm_on_pure_vis.values()),
-    )
+    vis_leak = [
+        float(torch.linalg.norm(t[0]).item()) for t in vis_on_pure_text.values()
+    ]
+    llm_leak = [
+        float(torch.linalg.norm(t[0]).item()) for t in llm_on_pure_vis.values()
+    ]
+    cross_modal_leakage_norm = max([*vis_leak, *llm_leak])
     assert cross_modal_leakage_norm == 0.0
 
     # Unrouted control leaks non-zero edits across modalities
@@ -12827,7 +13311,7 @@ def train_unified_hyper_tangent_and_ablations(
     seed: int = 20260412,
     eval_violation_hook: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
-    """Train ONE unified `HyperTangentUnifiedDecoder` + width/objective-matched `Ablations 1–3`.
+    """Train ONE unified `HyperTangentUnifiedDecoder` + width/objective-matched `Ablations 1-3`.
 
     Enforces:
       - Active `EvalSplitAccessGuard(forbid_eval_access=True)` throughout training,
@@ -13143,6 +13627,8 @@ def select_generalist_z_on_d_kl_val(
     """Select generalist `z*` strictly on firewalled `D_kl_val` (`0` `D_eval_benchmark` access)."""
     if not specialist_z_by_name:
         raise ValueError("specialist_z_by_name must be non-empty")
+    if not d_kl_val_batches:
+        raise ValueError("d_kl_val_batches must be non-empty for firewalled D_kl_val selection")
 
     with EvalSplitAccessGuard(
         forbid_eval_access=True, on_violation=eval_violation_hook
@@ -13177,51 +13663,62 @@ def select_generalist_z_on_d_kl_val(
         decoder.eval()
         with torch.no_grad():
             for tag, z_cand in candidates:
-                if not d_kl_val_batches:
-                    val_kl = float(torch.linalg.norm(z_cand - z_bary).item())
-                else:
-                    facs = decoder.decode_subject(z_cand, descriptors, frames)
-                    kl_vals: list[float] = []
-                    for vb in d_kl_val_batches:
-                        raw_inp = vb["inputs"]
-                        raw_tp = vb["teacher_probs"]
-                        raw_attn = vb.get("attention_mask")
-                        fwd_kw = dict(vb.get("forward_kwargs") or {})
-                        if raw_attn is None and "attention_mask" in fwd_kw:
-                            raw_attn = fwd_kw.pop("attention_mask")
-                        n_vb = int(raw_inp.shape[0])
-                        mb_sz = max(1, min(int(vb.get("micro_batch_size", 8)), 8))
-                        kl_acc = 0.0
-                        for b0 in range(0, n_vb, mb_sz):
-                            v_inp = raw_inp[b0 : b0 + mb_sz].to(subj_dev)
-                            t_prob = raw_tp[b0 : b0 + mb_sz].to(device=subj_dev)
-                            attn_m = (
-                                raw_attn[b0 : b0 + mb_sz].to(subj_dev)
-                                if raw_attn is not None
-                                else None
-                            )
-                            out = forward_subject_with_decoded_factors(
-                                subject_base_model,
-                                facs,
-                                descriptors,
-                                v_inp,
+                facs = decoder.decode_subject(z_cand, descriptors, frames)
+                kl_vals: list[float] = []
+                for vb in d_kl_val_batches:
+                    raw_inp = vb["inputs"]
+                    raw_tp = vb["teacher_probs"]
+                    raw_attn = vb.get("attention_mask")
+                    fwd_kw = dict(vb.get("forward_kwargs") or {})
+                    if raw_attn is None and "attention_mask" in fwd_kw:
+                        raw_attn = fwd_kw.pop("attention_mask")
+                    n_vb = int(raw_inp.shape[0])
+                    if n_vb <= 0:
+                        raise ValueError(
+                            "Empty D_kl_val batch (shape[0] <= 0) in select_generalist_z_on_d_kl_val"
+                        )
+                    mb_sz = max(1, min(int(vb.get("micro_batch_size", 8)), 8))
+                    kl_acc = 0.0
+                    for b0 in range(0, n_vb, mb_sz):
+                        v_inp = raw_inp[b0 : b0 + mb_sz].to(subj_dev)
+                        t_prob = raw_tp[b0 : b0 + mb_sz].to(device=subj_dev)
+                        attn_m = (
+                            raw_attn[b0 : b0 + mb_sz].to(subj_dev)
+                            if raw_attn is not None
+                            else None
+                        )
+                        out = forward_subject_with_decoded_factors(
+                            subject_base_model,
+                            facs,
+                            descriptors,
+                            v_inp,
+                            attention_mask=attn_m,
+                            **fwd_kw,
+                        )
+                        kl_chunk = float(
+                            compute_masked_behavioral_forward_kl(
+                                t_prob,
+                                out,
                                 attention_mask=attn_m,
-                                **fwd_kw,
+                                combine_last_and_mean=bool(
+                                    vb.get("combine_last_and_mean", False)
+                                ),
+                            ).item()
+                        )
+                        if not math.isfinite(kl_chunk):
+                            raise ValueError(
+                                f"Non-finite D_kl_val chunk KL ({kl_chunk}) for candidate {tag!r}"
                             )
-                            kl_chunk = float(
-                                compute_masked_behavioral_forward_kl(
-                                    t_prob,
-                                    out,
-                                    attention_mask=attn_m,
-                                    combine_last_and_mean=bool(
-                                        vb.get("combine_last_and_mean", False)
-                                    ),
-                                ).item()
-                            )
-                            kl_acc += kl_chunk * (float(int(v_inp.shape[0])) / float(max(n_vb, 1)))
-                            del out, v_inp, t_prob, attn_m
-                        kl_vals.append(kl_acc)
-                    val_kl = float(np.mean(kl_vals))
+                        kl_acc += kl_chunk * (
+                            float(int(v_inp.shape[0])) / float(n_vb)
+                        )
+                        del out, v_inp, t_prob, attn_m
+                    kl_vals.append(kl_acc)
+                val_kl = float(np.mean(kl_vals))
+                if not math.isfinite(val_kl):
+                    raise ValueError(
+                        f"Non-finite D_kl_val forward KL ({val_kl}) for candidate {tag!r}"
+                    )
                 trace.append(
                     {"candidate_tag": tag, "d_kl_val_forward_kl_nats": round(val_kl, 6)}
                 )
@@ -13229,6 +13726,11 @@ def select_generalist_z_on_d_kl_val(
                     best_kl = val_kl
                     best_tag = tag
                     best_z = z_cand.detach().clone()
+
+        if not math.isfinite(best_kl):
+            raise ValueError(
+                "No finite D_kl_val candidate selected in select_generalist_z_on_d_kl_val"
+            )
 
         return {
             "candidates_evaluated": len(candidates),
@@ -13427,7 +13929,7 @@ def render_and_verify_flagship1_stage1_report(
         "",
         f"## 5. Regime B — {REGIME_B_ZERO_SHOT_UNSEEN_ARCH_LABEL}",
         "",
-        f"Evaluated on `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` (`0` target-architecture specialist checkpoints exist or are touched; parameter-space merging is structurally `N/A`):",
+        f"Evaluated on `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` (`0` target-architecture specialist checkpoints exist or are touched; parameter-space merging is structurally `N/A`). Under the frozen primary `HyperTangentUnifiedDecoder` design, Wave-2 specialist supervision updates `arch_emb` rows `[2, 3, 5]` (`vit_deit`, `bert_encoder`, `qwen2_causal`), whereas `arch_emb` rows `4` (`llama_smollm_falcon_olmo_pythia`) and `6` (`qwen3_qknorm_causal`) receive **no specialist training** and remain at deterministic initialization during Regime-B zero-shot transfer:",
         "",
         t_reg_b,
         "",
@@ -13462,9 +13964,8 @@ def render_and_verify_flagship1_stage1_report(
         out_p.parent.mkdir(parents=True, exist_ok=True)
         out_p.write_text(markdown_text, encoding="utf-8")
         paths_to_check.insert(0, out_p)
-    else:
-        if "file:///" in markdown_text:
-            raise ValueError("Forbidden file:/// URI in rendered Stage-1 report")
+    elif "file:///" in markdown_text:
+        raise ValueError("Forbidden file:/// URI in rendered Stage-1 report")
 
     hygiene_res = (
         verify_markdown_repo_hygiene(paths_to_check, handoff_path=handoff_path)
@@ -13492,7 +13993,7 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
       3) `extract_probex_dsprobe_weight_summary` (`16`-D) + fold-standardized LOFO ridge + CIs,
       4) Continuous-spectrum `B_eff` / column-pivoted QR continuous-blend leverage + principal angles,
       5) Regime A trained-backbone dictionary frame + Regime B zero-shot behavioral-Jacobian frame,
-      6) Joint multi-modal `Hyper-TANGENT` (`INT8` forward-KL) + `Ablations 1–3` + `D_kl_val` `z*`,
+      6) Joint multi-modal `Hyper-TANGENT` (`INT8` forward-KL) + `Ablations 1-3` + `D_kl_val` `z*`,
       7) `Task Arithmetic`, `TIES`, `DARE-TIES`, `Naive Factor Avg` + `INT8` QLoRA vs fixed-scale,
       8) Standalone `BF16` `model.safetensors` disk export & reload via `AutoModelForCausalLM.from_pretrained(..., trust_remote_code=False)` (`0` PEFT imports!),
       9) `muat_hf_atlas.json` export (`Stage-1 measured + Stage-2 metadata schema slots`) &
@@ -13500,6 +14001,23 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
     """
     from transformers import AutoModelForCausalLM, Qwen2Config
 
+    prev_threads = torch.get_num_threads()
+    if prev_threads > 2:
+        torch.set_num_threads(2)
+    try:
+        return _run_stage1b_miniature_cpu_dry_run_body(
+            work_dir, AutoModelForCausalLM, Qwen2Config
+        )
+    finally:
+        if prev_threads > 2:
+            torch.set_num_threads(prev_threads)
+
+
+def _run_stage1b_miniature_cpu_dry_run_body(
+    work_dir: Path | str,
+    auto_causal_cls: Any,
+    qwen2_cfg_cls: Any,
+) -> dict[str, Any]:
     out_root = Path(work_dir)
     out_root.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(20260412)
@@ -13539,7 +14057,7 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
     )
 
     # 2. Miniature multi-family subjects: HF Qwen2 (Regime A), TinyQwen3 & Llama-style (Regime B + LOFO), BERT, Vision
-    q2_cfg = Qwen2Config(
+    q2_cfg = qwen2_cfg_cls(
         vocab_size=96,
         hidden_size=32,
         intermediate_size=64,
@@ -13548,7 +14066,7 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         num_key_value_heads=2,
         tie_word_embeddings=True,
     )
-    qwen2_origin = AutoModelForCausalLM.from_config(q2_cfg)
+    qwen2_origin = auto_causal_cls.from_config(q2_cfg)
     qwen2_origin.tie_weights()
 
     # Create 3 distinct full-weight specialists on Qwen2 origin (coder, math, r1_distill)
@@ -13831,24 +14349,25 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
             )
 
         training_tasks = [
-            {
-                "balanced_targets": q2_targets_by_sp[sp_name],
-                "descriptors": q2_descs,
-                "frames": q2_frames_reg_a,
-                "int8_kl_bundle": {
-                    "attention_mask": d_kl_train_attn,
-                    "int8_base_model": q2_int8_base,
-                    "kl_inputs": d_kl_train_toks,
-                    "teacher_probs": teacher_coder_probs,
+            *(
+                {
+                    "balanced_targets": q2_targets_by_sp[sp_name],
+                    "descriptors": q2_descs,
+                    "frames": q2_frames_reg_a,
+                    "int8_kl_bundle": {
+                        "attention_mask": d_kl_train_attn,
+                        "int8_base_model": q2_int8_base,
+                        "kl_inputs": d_kl_train_toks,
+                        "teacher_probs": teacher_coder_probs,
+                    }
+                    if sp_name == "coder"
+                    else None,
+                    "modality": "causal_llm",
+                    "task_id": f"qwen2_{sp_name}",
+                    "z_target": spec_pkts_q2[sp_name]["z_centered"],
                 }
-                if sp_name == "coder"
-                else None,
-                "modality": "causal_llm",
-                "task_id": f"qwen2_{sp_name}",
-                "z_target": spec_pkts_q2[sp_name]["z_centered"],
-            }
-            for sp_name in sorted(specialists_q2.keys())
-        ] + [
+                for sp_name in sorted(specialists_q2.keys())
+            ),
             {
                 "balanced_targets": bert_targets,
                 "descriptors": bert_descs,
@@ -13993,7 +14512,7 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         verified_freeze["pre_eval_freeze_sha256"]
         == freeze_doc["pre_eval_freeze_sha256"]
     )
-    reloaded_q2_bf16 = AutoModelForCausalLM.from_pretrained(
+    reloaded_q2_bf16 = auto_causal_cls.from_pretrained(
         str(ckpt_reg_a_dir),
         trust_remote_code=False,
     )

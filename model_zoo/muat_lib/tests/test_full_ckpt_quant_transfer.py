@@ -1,3 +1,4 @@
+# ruff: noqa: RUF100, E501, PLC0415, PLR0911, PLR0912, PLR0913, PLR0915, PLR0917, PLR2004
 """Unit & <1s Falsifier Tests for Lane C (`v1.3`) True Full-Checkpoint Quantized Transfer."""
 from __future__ import annotations
 
@@ -5,7 +6,7 @@ import copy
 import hashlib
 import inspect
 import json
-import sys
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -13,14 +14,12 @@ import pytest
 import torch
 import torch.nn.functional as F
 from torch import nn
-
-REPO_ROOT = Path(__file__).resolve().parents[3]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+from torch.utils._python_dispatch import TorchDispatchMode
 
 from model_zoo.muat_lib.full_ckpt_quant_transfer import (
     COHORT_C1_MAX_UNIQUE_PARAMS,
     FP16_MIN_SAFE_SCALE,
+    NF4_CODEBOOK_VALUES,
     PRESERVED_CPU_RECEIPT_V1_1_SHA256,
     PRESERVED_CPU_RECEIPT_V1_2_SHA256,
     PRESERVED_CPU_RECEIPT_V1_SHA256,
@@ -31,6 +30,8 @@ from model_zoo.muat_lib.full_ckpt_quant_transfer import (
     SUPPORTED_QUANT_SCHEMES,
     ControlledFullCkptTransformer,
     FourRoleProbeBanks,
+    InPlaceQuantConfig,
+    StreamedQuantConfig,
     UnmergedQuantizedAdapterConv2d,
     UnmergedQuantizedAdapterLinear,
     ZeroFp32SubjectForwardGuard,
@@ -40,12 +41,14 @@ from model_zoo.muat_lib.full_ckpt_quant_transfer import (
     _perturb_eval_bank_adversarially,
     aggregate_and_render_lane_c_full_quant_report,
     apply_exact_hidden_permutation_gauge,
+    apply_quantized_scheme_in_place_and_restore,
     assert_lane_c_repo_eligible,
     build_cohort_c1_independent_lineages,
     build_cohort_c1_probe_banks,
     classify_lane_c_resource_efficiency_verdict,
     compile_crossed_3x4_pre_eval_packet,
     compute_set_invariant_behavioral_signature,
+    count_unique_params_by_data_ptr_with_ceiling,
     evaluate_crossed_3x4_phase_b_packet,
     evaluate_full_ckpt_multi_precision_retrieval,
     evaluate_multilayer_7arm_phase_b_packet,
@@ -53,18 +56,28 @@ from model_zoo.muat_lib.full_ckpt_quant_transfer import (
     fit_crossed_3x4_phase_a_packet,
     fit_multilayer_7arm_phase_a_packet,
     quantize_full_module_with_audit,
+    quantize_weight_tensor_streamed,
     quantize_weight_tensor_with_exact_audit,
     run_cohort_c2_panel_full_ckpt_evaluation,
     run_crossed_3x4_full_ckpt_efficiency_grid,
     run_subsecond_multilayer_quantization_falsifiers,
+    snapshot_subject_storage_and_reference,
     tag_fp32_reference_subject,
     verify_cohort_c2_manifest_and_sidecar,
     verify_four_role_probe_isolation,
+)
+from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+    TinyQwen3,
+    compute_arm_materialized_digest_sha256,
+    extract_dsprobe_neuron_moment_features,
+    extract_probex_spectral_features,
 )
 from model_zoo.muat_lib.real_hf_pilot import (
     all_candidate_code_match_credit,
     count_unique_params_by_data_ptr,
 )
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
 class _TiedHybridSubject(nn.Module):
@@ -1307,4 +1320,553 @@ def test_v1_3_train_fp32_full_subjects_wall_clock_live_peak_and_verdict_metrolog
             assert float(c["synchronized_training_wall_clock_ms"]) >= float(
                 c["fp32_ref_synchronized_training_wall_clock_ms"]
             )
+
+
+def _unchunked_v1_7_reference_quantize(
+    tensor: torch.Tensor,
+    scheme: str,
+) -> tuple[torch.Tensor, torch.Tensor | None, bytes, int, int]:
+    """Exact unchunked 2d420a4 reference for 100% bit-exact parity verification."""
+    t32 = tensor.detach().to(dtype=torch.float32).contiguous()
+    n_elem = int(t32.numel())
+    if scheme == "FP32":
+        raw_b = t32.numpy().tobytes()
+        return t32.clone(), None, raw_b, n_elem * 4, 0
+    if scheme == "BF16":
+        bf = t32.to(torch.bfloat16)
+        raw_b = bf.view(torch.int16).numpy().tobytes()
+        return bf.to(torch.float32), None, raw_b, n_elem * 2, 0
+    if scheme == "INT8_per_channel_sym":
+        flat = t32.reshape(int(t32.shape[0]), -1)
+        sc16 = (
+            (flat.abs().amax(dim=1, keepdim=True) / 127.0)
+            .clamp_min(FP16_MIN_SAFE_SCALE)
+            .to(torch.float16)
+            .contiguous()
+        )
+        sc32 = sc16.to(torch.float32)
+        q = torch.clamp(torch.round(flat / sc32), -127.0, 127.0).to(torch.int8)
+        deq = (q.to(torch.float32) * sc32).reshape(t32.shape)
+        blob = q.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        return deq, sc16, blob, int(q.numel()), int(sc16.numel()) * 2
+
+    pad_n = (64 - (n_elem % 64)) % 64
+    flat_1d = F.pad(t32.reshape(-1), (0, pad_n)) if pad_n > 0 else t32.reshape(-1)
+    groups = flat_1d.reshape(-1, 64)
+    n_groups = int(groups.shape[0])
+    s_bytes = n_groups * 2
+
+    if scheme == "INT8_group64_sym":
+        sc16 = (
+            (groups.abs().amax(dim=1, keepdim=True) / 127.0)
+            .clamp_min(FP16_MIN_SAFE_SCALE)
+            .to(torch.float16)
+            .contiguous()
+        )
+        sc32 = sc16.to(torch.float32)
+        q = torch.clamp(torch.round(groups / sc32), -127.0, 127.0).to(torch.int8)
+        q_trim = q.reshape(-1)[:n_elem].contiguous()
+        deq = (q.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+        blob = q_trim.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        return deq, sc16, blob, n_elem, s_bytes
+
+    if scheme == "INT4_group64_sym":
+        sc16 = (
+            (groups.abs().amax(dim=1, keepdim=True) / 7.0)
+            .clamp_min(FP16_MIN_SAFE_SCALE)
+            .to(torch.float16)
+            .contiguous()
+        )
+        sc32 = sc16.to(torch.float32)
+        q = torch.clamp(torch.round(groups / sc32), -7.0, 7.0).to(torch.int8)
+        q_even = q.reshape(-1)[: n_elem + (n_elem % 2)]
+        u4 = (q_even + 8).to(torch.uint8).reshape(-1, 2)
+        p8 = ((u4[:, 0] << 4) | (u4[:, 1] & 0x0F)).contiguous()
+        deq = (q.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+        blob = p8.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        return deq, sc16, blob, int(p8.numel()), s_bytes
+
+    if scheme == "NF4_group64":
+        cb = torch.tensor(NF4_CODEBOOK_VALUES, dtype=torch.float32)
+        sc16 = (
+            groups.abs()
+            .amax(dim=1, keepdim=True)
+            .clamp_min(FP16_MIN_SAFE_SCALE)
+            .to(torch.float16)
+            .contiguous()
+        )
+        sc32 = sc16.to(torch.float32)
+        normed = torch.clamp(groups / sc32, -1.0, 1.0)
+        idx = torch.argmin(
+            (normed.unsqueeze(-1) - cb.reshape(1, 1, 16)).abs(), dim=-1
+        ).to(torch.uint8)
+        idx_even = idx.reshape(-1)[: n_elem + (n_elem % 2)]
+        u2 = idx_even.reshape(-1, 2)
+        p8 = ((u2[:, 0] << 4) | (u2[:, 1] & 0x0F)).contiguous()
+        deq = (cb[idx.to(torch.long)] * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+        blob = p8.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+        return deq, sc16, blob, int(p8.numel()), s_bytes
+
+    sc16 = (
+        groups.abs()
+        .amax(dim=1, keepdim=True)
+        .clamp_min(FP16_MIN_SAFE_SCALE)
+        .to(torch.float16)
+        .contiguous()
+    )
+    sc32 = sc16.to(torch.float32)
+    q2 = torch.clamp(torch.round(groups / sc32), -1.0, 1.0).to(torch.int8)
+    pad4 = (4 - (n_elem % 4)) % 4
+    q2_quad = q2.reshape(-1)[: n_elem + pad4]
+    u2_q = (q2_quad + 1).to(torch.uint8).reshape(-1, 4)
+    p2 = (
+        (u2_q[:, 0] << 6)
+        | ((u2_q[:, 1] & 0x03) << 4)
+        | ((u2_q[:, 2] & 0x03) << 2)
+        | (u2_q[:, 3] & 0x03)
+    ).contiguous()
+    deq = (q2.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
+    blob = p2.numpy().tobytes() + sc16.view(torch.int16).numpy().tobytes()
+    return deq, sc16, blob, int(p2.numel()), s_bytes
+
+
+def test_v1_8_streamed_quantization_100pct_bit_exact_parity_midpoints_and_odd_tails() -> None:
+    cb = torch.tensor(NF4_CODEBOOK_VALUES, dtype=torch.float32)
+    midpoints = 0.5 * (cb[:-1] + cb[1:])
+    special_vals = torch.cat(
+        [
+            midpoints,
+            torch.tensor([0.0, -0.0, -1.0, 1.0, -0.5, 0.5], dtype=torch.float32),
+            cb,
+        ]
+    )
+    gen = torch.Generator(device="cpu").manual_seed(20261801)
+    shapes_to_test = [(1, 1), (1, 63), (1, 65), (1, 193), (1, 4103), (3, 65), (7, 63)]
+
+    for shape in shapes_to_test:
+        n_el = shape[0] * shape[1]
+        base_rand = torch.randn(n_el, generator=gen, dtype=torch.float32)
+        for idx_s in range(min(n_el, int(special_vals.numel()))):
+            base_rand[idx_s] = special_vals[idx_s]
+        if n_el >= 64:
+            base_rand[0] = 1.0
+        w_test = base_rand.reshape(shape).contiguous()
+
+        for scheme in SUPPORTED_QUANT_SCHEMES:
+            ref_deq, ref_sc, ref_blob, ref_wb, ref_sb = (
+                _unchunked_v1_7_reference_quantize(w_test, scheme)
+            )
+            ref_sha = hashlib.sha256(ref_blob).hexdigest()
+
+            for c_groups in (1, 2, 16384):
+                rec = quantize_weight_tensor_with_exact_audit(
+                    w_test, scheme, chunk_groups=c_groups
+                )
+                assert torch.equal(rec.dequantized_fp32, ref_deq)
+                assert torch.equal(
+                    rec.dequantized_fp32.view(torch.uint8),
+                    ref_deq.view(torch.uint8),
+                )
+                if ref_sc is None:
+                    assert rec.scales_fp16 is None
+                else:
+                    assert rec.scales_fp16 is not None
+                    assert torch.equal(rec.scales_fp16, ref_sc)
+                assert rec.packed_code_blob == ref_blob
+                assert rec.packed_code_sha256 == ref_sha
+                assert rec.weight_code_bytes == ref_wb
+                assert rec.scale_bytes == ref_sb
+                assert rec.total_payload_bytes == ref_wb + ref_sb
+
+            ext_h = hashlib.sha256()
+            rec_noblob = quantize_weight_tensor_with_exact_audit(
+                w_test,
+                scheme,
+                chunk_groups=2,
+                retain_packed_code_blob=False,
+                external_hasher=ext_h,
+            )
+            assert rec_noblob.packed_code_blob == b""
+            assert rec_noblob.packed_code_sha256 == ref_sha
+            assert ext_h.hexdigest() == ref_sha
+
+
+def test_v1_8_streamed_nf4_bounded_peak_memory_no_cartesian_n_by_16_spike() -> None:
+    n_rows, n_cols = 2048, 2048
+    n_total = n_rows * n_cols  # 4,194,304 elements -> eager N x 16 FP32 = 256 MiB!
+    gen = torch.Generator(device="cpu").manual_seed(20261802)
+    big_w = torch.randn((n_rows, n_cols), generator=gen, dtype=torch.float32)
+
+    class _MaxIntermediateAllocTracker(TorchDispatchMode):
+        def __init__(self) -> None:
+            super().__init__()
+            self.max_intermediate_bytes = 0
+            self.max_last_dim_16_numel = 0
+
+        def __torch_dispatch__(
+            self,
+            func: Any,
+            types: Any,
+            args: tuple[Any, ...] = (),
+            kwargs: dict[str, Any] | None = None,
+        ) -> Any:
+            out = func(*args, **(kwargs or {}))
+            tensors = (
+                [out]
+                if isinstance(out, torch.Tensor)
+                else (
+                    [x for x in out if isinstance(x, torch.Tensor)]
+                    if isinstance(out, (tuple, list))
+                    else []
+                )
+            )
+            for t in tensors:
+                if t.data_ptr() != big_w.data_ptr():
+                    n_b = int(t.numel()) * int(t.element_size())
+                    if tuple(t.shape) != (n_rows, n_cols) and tuple(t.shape) != (
+                        n_total,
+                    ):
+                        self.max_intermediate_bytes = max(
+                            self.max_intermediate_bytes, n_b
+                        )
+                    if t.ndim >= 2 and int(t.shape[-1]) == 16:
+                        self.max_last_dim_16_numel = max(
+                            self.max_last_dim_16_numel, int(t.numel())
+                        )
+            return out
+
+    with _MaxIntermediateAllocTracker() as tracker:
+        res = quantize_weight_tensor_streamed(
+            big_w,
+            "NF4_group64",
+            StreamedQuantConfig(
+                chunk_groups=4096,
+                retain_packed_code_blob=False,
+            ),
+        )
+
+    assert res.dequantized.shape == (n_rows, n_cols)
+    assert res.weight_code_bytes == n_total // 2
+    assert res.scale_bytes == (n_total // 64) * 2
+    assert len(res.packed_code_sha256) == 64
+    # Eager N x 16 would have been 4,194,304 * 16 = 67,108,864 elements (256 MiB);
+    # bounded MAX_NF4_CARTESIAN_SUB_GROUPS=2048 caps [sub_g, 64, 16] at 2,097,152 (8 MiB < 32 MiB)!
+    assert tracker.max_last_dim_16_numel <= 2048 * 64 * 16
+    assert tracker.max_intermediate_bytes < 32 * 1024 * 1024
+
+
+def _raw_param_and_buffer_state(
+    m: nn.Module,
+) -> tuple[
+    dict[str, tuple[bytes, torch.dtype, tuple[int, ...]]],
+    dict[str, tuple[bytes, torch.dtype, tuple[int, ...]]],
+]:
+    p_bytes = {
+        n: (
+            p.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes(),
+            p.dtype,
+            tuple(int(d) for d in p.shape),
+        )
+        for n, p in m.named_parameters(remove_duplicate=False)
+    }
+    b_bytes = {
+        n: (
+            b.detach().cpu().contiguous().reshape(-1).view(torch.uint8).numpy().tobytes(),
+            b.dtype,
+            tuple(int(d) for d in b.shape),
+        )
+        for n, b in m.named_buffers(remove_duplicate=False)
+        if b is not None
+    }
+    return p_bytes, b_bytes
+
+
+def test_v1_8_in_place_quantize_restore_tied_untied_fault_safety_order_and_self_ref() -> None:
+    inp_ids = torch.tensor([[1, 5, 9, 13], [2, 6, 10, 14]], dtype=torch.long)
+    schemes_fwd = ("INT8_per_channel_sym", "NF4_group64", "INT2_group64")
+    schemes_rev = tuple(reversed(schemes_fwd))
+
+    for tied_flag in (True, False):
+        for base_dt, fwd_dt_str in (
+            (torch.bfloat16, "BF16"),
+            (torch.float32, "FP32_dequant"),
+        ):
+            torch.manual_seed(20261803 + int(tied_flag))
+            subj = TinyQwen3(
+                vocab_size=64,
+                d_model=32,
+                d_ff=64,
+                n_layers=2,
+                tie_word_embeddings=tied_flag,
+            ).to(base_dt)
+            subj.eval()
+            unmodified_copy = copy.deepcopy(subj)
+            orig_p_bytes, orig_b_bytes = _raw_param_and_buffer_state(subj)
+            orig_ptr_info = count_unique_params_by_data_ptr_with_ceiling(subj)
+            assert (subj.lm_head.weight is subj.embed_tokens.weight) is tied_flag
+
+            snap = snapshot_subject_storage_and_reference(subj)
+            results_fwd: dict[str, tuple[torch.Tensor, torch.Tensor, torch.Tensor, str]] = {}
+
+            with warnings.catch_warnings():
+                warnings.filterwarnings("error", category=RuntimeWarning)
+                for sch in schemes_fwd:
+                    with apply_quantized_scheme_in_place_and_restore(
+                        subj,
+                        sch,
+                        snapshot=snap,
+                        forward_dtype=fwd_dt_str,
+                        config=InPlaceQuantConfig(chunk_groups=2),
+                    ) as q_ctx:
+                        assert (
+                            q_ctx.model.lm_head.weight is q_ctx.model.embed_tokens.weight
+                        ) is tied_flag
+                        same_ptr = (
+                            q_ctx.model.lm_head.weight.untyped_storage().data_ptr()
+                            == q_ctx.model.embed_tokens.weight.untyped_storage().data_ptr()
+                        )
+                        assert same_ptr is tied_flag
+                        mid_ptr = count_unique_params_by_data_ptr_with_ceiling(q_ctx.model)
+                        assert (
+                            mid_ptr["unique_params_by_data_ptr"]
+                            == orig_ptr_info["unique_params_by_data_ptr"]
+                        )
+
+                        # Numerical parity against quantize_full_module_with_audit & tensor audit
+                        q_ref, aud_ref = quantize_full_module_with_audit(
+                            unmodified_copy,
+                            sch,
+                            forward_dtype=fwd_dt_str,
+                            chunk_groups=2,
+                        )
+                        assert (
+                            q_ctx.audit["packed_checkpoint_code_sha256"]
+                            == aud_ref["packed_checkpoint_code_sha256"]
+                        )
+                        for (na, pa), (nb, pb) in zip(
+                            q_ctx.model.named_parameters(remove_duplicate=False),
+                            q_ref.named_parameters(remove_duplicate=False),
+                            strict=True,
+                        ):
+                            assert na == nb
+                            assert pa.dtype == pb.dtype
+                            assert torch.equal(pa, pb)
+
+                        logits = q_ctx.model(inp_ids).detach().to(torch.float32).clone()
+                        px = extract_probex_spectral_features(
+                            q_ctx.model, reference_model=q_ctx.unmodified_base_reference
+                        )
+                        ds = extract_dsprobe_neuron_moment_features(
+                            q_ctx.model, reference_model=q_ctx.unmodified_base_reference
+                        )
+
+                        # Zero accidental self-reference proof
+                        px_sep = extract_probex_spectral_features(
+                            q_ctx.model, reference_model=unmodified_copy
+                        )
+                        ds_sep = extract_dsprobe_neuron_moment_features(
+                            q_ctx.model, reference_model=unmodified_copy
+                        )
+                        px_self = extract_probex_spectral_features(
+                            q_ctx.model, reference_model=q_ctx.model
+                        )
+                        ds_self = extract_dsprobe_neuron_moment_features(
+                            q_ctx.model, reference_model=q_ctx.model
+                        )
+                        assert float((px - px_sep).abs().max().item()) < 1e-12
+                        assert float((ds - ds_sep).abs().max().item()) < 1e-12
+                        assert float((px - px_self).abs().max().item()) > 1e-3
+                        assert float((ds - ds_self).abs().max().item()) > 1e-3
+
+                        results_fwd[sch] = (
+                            logits,
+                            px,
+                            ds,
+                            str(q_ctx.audit["packed_checkpoint_code_sha256"]),
+                        )
+
+                    assert _raw_param_and_buffer_state(subj) == (
+                        orig_p_bytes,
+                        orig_b_bytes,
+                    )
+                    assert (
+                        subj.lm_head.weight is subj.embed_tokens.weight
+                    ) is tied_flag
+
+                # Zero scheme-order dependence proof ([INT2, NF4, INT8] vs [INT8, NF4, INT2])
+                for sch in schemes_rev:
+                    with apply_quantized_scheme_in_place_and_restore(
+                        subj,
+                        sch,
+                        snapshot=snap,
+                        forward_dtype=fwd_dt_str,
+                        config=InPlaceQuantConfig(chunk_groups=2),
+                    ) as q_ctx_rev:
+                        logits_r = (
+                            q_ctx_rev.model(inp_ids).detach().to(torch.float32).clone()
+                        )
+                        px_r = extract_probex_spectral_features(
+                            q_ctx_rev.model,
+                            reference_model=q_ctx_rev.unmodified_base_reference,
+                        )
+                        ds_r = extract_dsprobe_neuron_moment_features(
+                            q_ctx_rev.model,
+                            reference_model=q_ctx_rev.unmodified_base_reference,
+                        )
+                        exp_l, exp_px, exp_ds, exp_sha = results_fwd[sch]
+                        assert torch.equal(logits_r, exp_l)
+                        assert torch.equal(px_r, exp_px)
+                        assert torch.equal(ds_r, exp_ds)
+                        assert (
+                            q_ctx_rev.audit["packed_checkpoint_code_sha256"] == exp_sha
+                        )
+
+                # Fault-safe exception injection across P_enc, ProbeX, and DSProbe
+                for injected_phase in ("P_enc", "ProbeX", "DSProbe"):
+                    with (
+                        pytest.raises(RuntimeError, match=f"injected_{injected_phase}"),
+                        apply_quantized_scheme_in_place_and_restore(
+                            subj,
+                            "NF4_group64",
+                            snapshot=snap,
+                            forward_dtype=fwd_dt_str,
+                        ) as q_err_ctx,
+                    ):
+                        if injected_phase == "P_enc":
+                            raise RuntimeError("injected_P_enc")
+                        _ = q_err_ctx.model(inp_ids)
+                        if injected_phase == "ProbeX":
+                            raise RuntimeError("injected_ProbeX")
+                        _ = extract_probex_spectral_features(
+                            q_err_ctx.model,
+                            reference_model=q_err_ctx.unmodified_base_reference,
+                        )
+                        raise RuntimeError("injected_DSProbe")
+
+                    assert _raw_param_and_buffer_state(subj) == (
+                        orig_p_bytes,
+                        orig_b_bytes,
+                    )
+                    assert (
+                        subj.lm_head.weight is subj.embed_tokens.weight
+                    ) is tied_flag
+
+    # Hybrid subject with BatchNorm2d 0-D num_batches_tracked, offset storage slice,
+    # storage-base independence, snapshot byte immutability, & digest shape/dtype/key binding
+    hyb = _TiedHybridSubject()
+    offset_backing = torch.arange(10, dtype=torch.float32)
+    hyb.register_buffer("offset_slice_buf", offset_backing[3:7])
+    assert int(hyb.offset_slice_buf.storage_offset()) == 3
+    assert int(hyb.offset_slice_buf.data_ptr()) != int(
+        hyb.offset_slice_buf.untyped_storage().data_ptr()
+    )
+    hyb.train()
+    _ = hyb(torch.randint(0, 19, (2, 5)), torch.randn((2, 3, 8, 8)))
+    hyb.eval()
+    assert hyb.bn.num_batches_tracked.shape == ()
+    assert hyb.bn.num_batches_tracked.dtype == torch.int64
+    assert int(hyb.bn.num_batches_tracked.item()) == 1
+    hyb_p0, hyb_b0 = _raw_param_and_buffer_state(hyb)
+    hyb_digest_pre = compute_arm_materialized_digest_sha256(hyb)
+    hyb_snap = snapshot_subject_storage_and_reference(hyb)
+    def _snap_clones() -> list[torch.Tensor]:
+        return [
+            *(pg.orig_cpu_clone for pg in hyb_snap.param_groups),
+            *(bg.orig_cpu_clone for bg in hyb_snap.buffer_groups),
+        ]
+
+    snap_clone_bases = {
+        (t.device, int(t.untyped_storage().data_ptr()))
+        for t in _snap_clones()
+        if t.untyped_storage().nbytes() > 0
+    }
+    snap_clone_bytes0 = [
+        t.reshape(-1).view(torch.uint8).numpy().tobytes()
+        for t in _snap_clones()
+    ]
+
+    for normal_scheme in ("FP32", "INT2_group64"):
+        with apply_quantized_scheme_in_place_and_restore(
+            hyb, normal_scheme, snapshot=hyb_snap, forward_dtype="BF16"
+        ):
+            assert hyb.tied_head.weight is hyb.tok_emb.weight
+            assert (
+                hyb.tied_head.weight.device,
+                int(hyb.tied_head.weight.untyped_storage().data_ptr()),
+            ) == (
+                hyb.tok_emb.weight.device,
+                int(hyb.tok_emb.weight.untyped_storage().data_ptr()),
+            )
+            for _n, act_t in [
+                *hyb.named_parameters(remove_duplicate=False),
+                *hyb.named_buffers(remove_duplicate=False),
+            ]:
+                if act_t.untyped_storage().nbytes() > 0:
+                    assert (
+                        act_t.device,
+                        int(act_t.untyped_storage().data_ptr()),
+                    ) not in snap_clone_bases
+            hyb.tok_emb.weight.data.add_(3.0)
+            hyb.offset_slice_buf.add_(9.0)
+            hyb.bn.num_batches_tracked.add_(5)
+            assert int(hyb.bn.num_batches_tracked.item()) == 6
+            assert [
+                t.reshape(-1).view(torch.uint8).numpy().tobytes()
+                for t in _snap_clones()
+            ] == snap_clone_bytes0
+        assert _raw_param_and_buffer_state(hyb) == (hyb_p0, hyb_b0)
+        assert int(hyb.bn.num_batches_tracked.item()) == 1
+        assert hyb.tied_head.weight is hyb.tok_emb.weight
+        for _n, rest_t in [
+            *hyb.named_parameters(remove_duplicate=False),
+            *hyb.named_buffers(remove_duplicate=False),
+        ]:
+            if rest_t.untyped_storage().nbytes() > 0:
+                assert (
+                    rest_t.device,
+                    int(rest_t.untyped_storage().data_ptr()),
+                ) not in snap_clone_bases
+
+    with (
+        pytest.raises(RuntimeError, match="hybrid_mid_fault"),
+        apply_quantized_scheme_in_place_and_restore(
+            hyb, "INT2_group64", snapshot=hyb_snap, forward_dtype="BF16"
+        ),
+    ):
+        hyb.tok_emb.weight.data.add_(3.0)
+        hyb.offset_slice_buf.add_(9.0)
+        hyb.bn.num_batches_tracked.add_(5)
+        assert int(hyb.bn.num_batches_tracked.item()) == 6
+        assert [
+            t.reshape(-1).view(torch.uint8).numpy().tobytes()
+            for t in _snap_clones()
+        ] == snap_clone_bytes0
+        raise RuntimeError("hybrid_mid_fault")
+    assert _raw_param_and_buffer_state(hyb) == (hyb_p0, hyb_b0)
+    assert hyb.bn.num_batches_tracked.shape == ()
+    assert hyb.bn.num_batches_tracked.dtype == torch.int64
+    assert int(hyb.bn.num_batches_tracked.item()) == 1
+    assert compute_arm_materialized_digest_sha256(hyb) == hyb_digest_pre
+    assert hyb.tied_head.weight is hyb.tok_emb.weight
+
+    scalar_i64 = torch.tensor(7, dtype=torch.int64)
+    vec1_i64 = torch.tensor([7], dtype=torch.int64)
+    raw_u8_same_bytes = scalar_i64.reshape(-1).view(torch.uint8).clone()
+    assert (
+        scalar_i64.reshape(-1).view(torch.uint8).numpy().tobytes()
+        == vec1_i64.reshape(-1).view(torch.uint8).numpy().tobytes()
+    )
+    assert compute_arm_materialized_digest_sha256(
+        scalar_i64
+    ) != compute_arm_materialized_digest_sha256(vec1_i64)
+    assert compute_arm_materialized_digest_sha256(
+        {"k": scalar_i64}
+    ) != compute_arm_materialized_digest_sha256({"k": vec1_i64})
+    assert compute_arm_materialized_digest_sha256(
+        {"k": vec1_i64}
+    ) != compute_arm_materialized_digest_sha256({"k": raw_u8_same_bytes})
+    assert compute_arm_materialized_digest_sha256(
+        {"k_a": scalar_i64}
+    ) != compute_arm_materialized_digest_sha256({"k_b": scalar_i64})
+
 
