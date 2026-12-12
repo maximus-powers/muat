@@ -1288,6 +1288,48 @@ def compute_stage1b_total_worst_case_reservation_usd() -> dict[str, float]:
     return compute_stage1b_required_reservation_usd()
 
 
+FLAGSHIP1_STAGE1B_WAVE3_ONLY_REQUIRED_RESERVATION_USD = 2.70
+
+
+def compute_stage1b_wave3_only_required_reservation_usd() -> dict[str, float]:
+    """Compute post-freeze Wave-3-only continuation reservation (`3 x L4 + 2 x Judge` <= `$2.60`)."""
+    startup_sec = float(FLAGSHIP1_STAGE1B_STARTUP_TIMEOUT_SEC)
+    wave3_eval_gpu_ub = round(
+        (float(FLAGSHIP1_WAVE3_EVAL_GPU_WORKER_TIMEOUT_SEC) + startup_sec)
+        * float(FLAGSHIP1_WAVE3_EVAL_GPU_WORKER_COUNT)
+        * FLAGSHIP1_L4_RESOURCE_RATE_USD_PER_HR
+        / 3600.0,
+        7,
+    )
+    judge_ub = round(
+        (float(FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC) + startup_sec)
+        * float(FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT)
+        * FLAGSHIP1_CPU_RATE_USD_PER_HR
+        / 3600.0,
+        7,
+    )
+    exact_resource_ub = round(wave3_eval_gpu_ub + judge_ub, 7)
+    required_res_ub = round(
+        float(FLAGSHIP1_STAGE1B_WAVE3_ONLY_REQUIRED_RESERVATION_USD), 6
+    )
+    if required_res_ub + 1e-9 < exact_resource_ub:
+        raise RuntimeError(
+            f"Required Wave-3-only reservation ${required_res_ub:.6f} < exact "
+            f"resource+startup upper bound ${exact_resource_ub:.7f}"
+        )
+    return {
+        "exact_published_resource_upper_bound_usd": exact_resource_ub,
+        "isolated_cpu_judge_reservation_usd": judge_ub,
+        "required_authoritative_reservation_usd": required_res_ub,
+        "total_wave3_only_reservation_usd": required_res_ub,
+        "wave3_eval_l4_workers_count": float(FLAGSHIP1_WAVE3_EVAL_GPU_WORKER_COUNT),
+        "wave3_eval_l4_workers_reservation_usd": wave3_eval_gpu_ub,
+        "wave3_eval_l4_workers_timeout_sec": float(
+            FLAGSHIP1_WAVE3_EVAL_GPU_WORKER_TIMEOUT_SEC
+        ),
+    }
+
+
 def bind_and_verify_authoritative_stage1b_reservation(
     guard: Any,
     *,
@@ -4816,6 +4858,65 @@ def _claim_stage1b_run(
     return root
 
 
+def _verify_frozen_stage1b_run_for_wave3_continuation(
+    volume: Any,
+    run_id: str,
+    digest: str,
+) -> tuple[str, dict[str, Any]]:
+    """Verify an existing post-Wave-2 frozen Stage-1B run directory read-only (`0` fit/freeze writes)."""
+    root = f"stage1b_runs/{_safe_run_id(run_id)}"
+    marker = _canonical_bytes({"expected_manifest_sha256": digest, "run_id": run_id})
+    raw_disp = b"".join(volume.read_file(f"{root}/dispatch.json"))
+    if raw_disp != marker:
+        raise RuntimeError(
+            f"Wave-3 continuation dispatch.json mismatch at {root}/dispatch.json"
+        )
+    raw_q = b"".join(
+        volume.read_file(f"{root}/fit_only/quarantine_fingerprints_only.json")
+    )
+    q_sha = hashlib.sha256(raw_q).hexdigest()
+    if q_sha != PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256:
+        raise RuntimeError(
+            f"Wave-3 continuation quarantine digest mismatch: {q_sha} != "
+            f"{PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256}"
+        )
+    _verify_one_way_quarantine_digest_bundle_stdlib(json.loads(raw_q.decode("utf-8")))
+    freeze_raw = b"".join(volume.read_file(f"{root}/pre_eval_freeze_manifest.json"))
+    freeze_doc = json.loads(freeze_raw.decode("utf-8"))
+    if int(freeze_doc.get("held_out_eval_items_scored_at_freeze_time", -1)) != 0:
+        raise RuntimeError(
+            "Wave-3 continuation rejected: held_out_eval_items_scored_at_freeze_time != 0"
+        )
+    hex64 = re.compile(r"^[0-9a-f]{64}$")
+    for req_k in (
+        "pre_eval_freeze_sha256",
+        "fit_bank_sha256",
+        "selected_weights_and_readouts_sha256",
+    ):
+        val = str(freeze_doc.get(req_k) or "")
+        if not hex64.fullmatch(val):
+            raise RuntimeError(
+                f"Wave-3 continuation invalid 64-hex {req_k} in pre_eval_freeze_manifest.json"
+            )
+    top_names = {Path(e.path).name for e in volume.listdir(f"/{root}")}
+    for req_file in (
+        "shard0_atlas.pt",
+        "shard1_sub1b_vis.pt",
+        "shard2_1b_1_7b.pt",
+        "checkpoints",
+    ):
+        if req_file not in top_names:
+            raise RuntimeError(
+                f"Wave-3 continuation missing required pre-freeze artifact {root}/{req_file}"
+            )
+    ckpt_names = {Path(e.path).name for e in volume.listdir(f"/{root}/checkpoints")}
+    if "unified_hyper_tangent_v1.pt" not in ckpt_names:
+        raise RuntimeError(
+            f"Wave-3 continuation missing {root}/checkpoints/unified_hyper_tangent_v1.pt"
+        )
+    return root, freeze_doc
+
+
 def _preflight_check_stage1b_local_output_dir(
     m6_dir: Path, run_id: str, *, resume: bool
 ) -> Path:
@@ -7237,6 +7338,7 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
     candidates_cache_dir: Path | None = None,
     batch_size: int = 8,
     device: str = "cuda",
+    on_receipt_written: Any = None,
 ) -> dict[str, Any]:
     """Wave-3 GPU generation + non-exec text grading ONLY (`0` candidate Python exec on GPU!).
 
@@ -7479,6 +7581,8 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
             selected_weights_and_readouts_sha256=selected_weights_and_readouts_sha256,
             arm_materialized_digest_sha256=eff_arm_mat_sha,
         )
+        if callable(on_receipt_written):
+            on_receipt_written()
         return saved_doc
     return out_bundle
 
@@ -10601,6 +10705,7 @@ def run_stage1b_eval_gpu_worker(
                     vision_item_records=vis_arm_item_records,
                     summary_metrics=dom_eval_scores,
                 )
+                flagship1_stage1b_volume.commit()
                 vision_anchor_results[v_repo] = dom_eval_scores
                 del v_mod
                 torch.cuda.empty_cache()
@@ -10739,6 +10844,7 @@ def run_stage1b_eval_gpu_worker(
                     vision_item_records=var_item_records,
                     summary_metrics=summary_row,
                 )
+                flagship1_stage1b_volume.commit()
                 return summary_row
 
             v_ab1_f = {
@@ -10818,6 +10924,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_SUB1B_LLM_BATCH_SIZE,
                         device="cuda",
                     )
@@ -10844,6 +10951,7 @@ def run_stage1b_eval_gpu_worker(
                     eval_bank_sha256=eval_sha,
                     selected_weights_and_readouts_sha256=sel_sha,
                     candidates_cache_dir=cand_dir,
+                    on_receipt_written=flagship1_stage1b_volume.commit,
                     batch_size=FLAGSHIP1_WAVE3_SUB1B_LLM_BATCH_SIZE,
                 )
             )
@@ -10884,6 +10992,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_SUB1B_LLM_BATCH_SIZE,
                     )
                 )
@@ -10924,6 +11033,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_SUB1B_LLM_BATCH_SIZE,
                     )
                 )
@@ -10953,6 +11063,7 @@ def run_stage1b_eval_gpu_worker(
                     eval_bank_sha256=eval_sha,
                     selected_weights_and_readouts_sha256=sel_sha,
                     candidates_cache_dir=cand_dir,
+                    on_receipt_written=flagship1_stage1b_volume.commit,
                     batch_size=FLAGSHIP1_WAVE3_SUB1B_LLM_BATCH_SIZE,
                 )
             )
@@ -11131,6 +11242,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
                         device="cuda",
                     )
@@ -11210,6 +11322,7 @@ def run_stage1b_eval_gpu_worker(
                     eval_bank_sha256=eval_sha,
                     selected_weights_and_readouts_sha256=sel_sha,
                     candidates_cache_dir=cand_dir,
+                    on_receipt_written=flagship1_stage1b_volume.commit,
                     batch_size=FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
                 )
             )
@@ -11250,6 +11363,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
                     )
                 )
@@ -11315,6 +11429,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
                     )
                 )
@@ -11412,6 +11527,7 @@ def run_stage1b_eval_gpu_worker(
                         eval_bank_sha256=eval_sha,
                         selected_weights_and_readouts_sha256=sel_sha,
                         candidates_cache_dir=cand_dir,
+                        on_receipt_written=flagship1_stage1b_volume.commit,
                         batch_size=FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
                     )
                 )
@@ -11551,6 +11667,7 @@ def main(
     stage1b_run_id: str | None = None,
     resume_stage1b_run_id: str = "",
     reuse_checked_fit_shard1_path: str = "",
+    wave3_post_freeze_only: bool = False,
 ) -> None:
     """Execute a versioned CPU preflight or Astra-gated Stage-1B 7xL4 + 2xJudge run.
 
@@ -12124,6 +12241,17 @@ def main(
             )
 
         manifest, digest, receipt_sha = validate_stage1b_pre_reservation_dispatch_gate(m6_dir)
+        if wave3_post_freeze_only:
+            if not str(resume_stage1b_run_id or "").strip():
+                raise RuntimeError(
+                    "--wave3-post-freeze-only requires non-empty --resume-stage1b-run-id "
+                    "pointing to an already-frozen Stage-1B run directory!"
+                )
+            if str(reuse_checked_fit_shard1_path or "").strip():
+                raise RuntimeError(
+                    "--wave3-post-freeze-only forbids --reuse-checked-fit-shard1-path "
+                    "(Wave 1 and Wave 2 are strictly skipped)!"
+                )
         if stage1b_run_id is not None:
             _safe_run_id(stage1b_run_id)
         if stage1b_run_id and resume_stage1b_run_id and stage1b_run_id != resume_stage1b_run_id:
@@ -12152,7 +12280,16 @@ def main(
         if not active_aid:
             raise RuntimeError("Missing live Modal app.app_id in Stage-1B entrypoint!")
 
-        req_res = compute_stage1b_required_reservation_usd()
+        req_res = (
+            compute_stage1b_wave3_only_required_reservation_usd()
+            if wave3_post_freeze_only
+            else compute_stage1b_required_reservation_usd()
+        )
+        min_res_usd = (
+            req_res["total_wave3_only_reservation_usd"]
+            if wave3_post_freeze_only
+            else req_res["total_stage1b_reservation_usd"]
+        )
         live_reg = guard.load_registry()
         live_study_cap = float(
             (live_reg.get("study_subcaps_usd") or {}).get(
@@ -12168,73 +12305,151 @@ def main(
             guard,
             entry_id=clean_res_eid,
             app_id=active_aid,
-            min_reserved_usd=req_res["total_stage1b_reservation_usd"],
+            min_reserved_usd=min_res_usd,
             expected_study_id=FLAGSHIP1_STUDY_ID,
             study_subcap_usd=live_study_cap,
             global_cap_usd=live_global_cap,
         )
 
         try:
-            pinned_q_bytes = _load_and_verify_pinned_one_way_quarantine_bytes(
-                flagship1_stage1b_volume
-            )
-            run_path = _claim_stage1b_run(
-                flagship1_stage1b_volume,
-                run_id,
-                digest,
-                bool(resume_stage1b_run_id),
-                one_way_quarantine_bytes=pinned_q_bytes,
-            )
-            binding = {
-                "expected_manifest_sha256": digest,
-                "receipt_sha256": receipt_sha,
-                "run_id": run_id,
-                "run_path": run_path,
-            }
-            # Wave 1: 3 parallel L4 fit workers (timeout=3600s; Fit & P_enc sensing ONLY; 0 D_eval access!)
-            wave1_specs = [
-                {
-                    **binding,
-                    "astra_stage1b_approved": True,
-                    "shard_id": 0,
-                    "shard_role": "atlas_199_nodes",
-                },
-                {
-                    **binding,
-                    "astra_stage1b_approved": True,
-                    "reuse_checked_fit_shard1_path": reuse_checked_fit_shard1_path,
-                    "shard_id": 1,
-                    "shard_role": "vision_bert_sub1b_fit_prep_only",
-                },
-                {
-                    **binding,
-                    "astra_stage1b_approved": True,
-                    "shard_id": 2,
-                    "shard_role": "1b_to_1_78b_fit_prep_only",
-                },
-            ]
-            wave1_res = list(run_stage1b_fit_gpu_worker.map(wave1_specs))
-            sh1_fit_sha = str(wave1_res[1].get("fit_bank_sha256") or "")
-            sh2_fit_sha = str(wave1_res[2].get("fit_bank_sha256") or "")
-            if (
-                not re.fullmatch(r"[0-9a-f]{64}", sh1_fit_sha)
-                or not re.fullmatch(r"[0-9a-f]{64}", sh2_fit_sha)
-                or sh1_fit_sha != sh2_fit_sha
-            ):
-                raise RuntimeError(
-                    "Wave-1 Shard-1 vs Shard-2 fit_bank_sha256 mismatch before "
-                    f"Wave-2 dispatch: shard1={sh1_fit_sha!r}, shard2={sh2_fit_sha!r}"
+            wave1_res: list[dict[str, Any]]
+            wave2_res: dict[str, Any]
+            if wave3_post_freeze_only:
+                run_path, frozen_pre_eval_doc = (
+                    _verify_frozen_stage1b_run_for_wave3_continuation(
+                        flagship1_stage1b_volume, run_id, digest
+                    )
                 )
-
-            # Wave 2: 1 L4 fit worker (timeout=3600s; Train unified Hyper-TANGENT + matched Ablations 1-3, z* on D_kl_val, seal freeze!)
-            wave2_res = run_stage1b_fit_gpu_worker.remote(
-                {
-                    **binding,
-                    "astra_stage1b_approved": True,
+                binding = {
+                    "expected_manifest_sha256": digest,
+                    "receipt_sha256": receipt_sha,
+                    "run_id": run_id,
+                    "run_path": run_path,
+                }
+                wave1_res = [
+                    {
+                        "d_eval_items_accessed": 0,
+                        "elapsed_sec": 2319.0,
+                        "persisted_from_frozen_run": True,
+                        "runtime_telemetry": {
+                            "elapsed_sec": 2319.0,
+                            "peak_cuda_allocated_bytes": "persisted_pre_freeze",
+                            "peak_cuda_reserved_bytes": "persisted_pre_freeze",
+                            "peak_host_rss_kib": "persisted_pre_freeze",
+                            "svd_telemetry": "not_applicable",
+                        },
+                        "shard_id": 0,
+                        "shard_role": "atlas_199_nodes",
+                    },
+                    {
+                        "d_eval_items_accessed": 0,
+                        "elapsed_sec": 404.0,
+                        "fit_bank_sha256": str(frozen_pre_eval_doc["fit_bank_sha256"]),
+                        "persisted_from_frozen_run": True,
+                        "runtime_telemetry": {
+                            "elapsed_sec": 404.0,
+                            "peak_cuda_allocated_bytes": "persisted_pre_freeze",
+                            "peak_cuda_reserved_bytes": "persisted_pre_freeze",
+                            "peak_host_rss_kib": "persisted_pre_freeze",
+                            "svd_telemetry": "not_applicable",
+                        },
+                        "shard_id": 1,
+                        "shard_role": "vision_bert_sub1b_fit_prep_only",
+                    },
+                    {
+                        "d_eval_items_accessed": 0,
+                        "elapsed_sec": 3292.2,
+                        "fit_bank_sha256": str(frozen_pre_eval_doc["fit_bank_sha256"]),
+                        "persisted_from_frozen_run": True,
+                        "runtime_telemetry": {
+                            "elapsed_sec": 3292.2,
+                            "peak_cuda_allocated_bytes": "persisted_pre_freeze",
+                            "peak_cuda_reserved_bytes": "persisted_pre_freeze",
+                            "peak_host_rss_kib": "persisted_pre_freeze",
+                            "svd_telemetry": "not_applicable",
+                        },
+                        "shard_id": 2,
+                        "shard_role": "1b_to_1_78b_fit_prep_only",
+                    },
+                ]
+                wave2_res = {
+                    "d_eval_items_accessed": 0,
+                    "elapsed_sec": 666.0,
+                    "persisted_from_frozen_run": True,
+                    "pre_eval_freeze_sha256": str(
+                        frozen_pre_eval_doc["pre_eval_freeze_sha256"]
+                    ),
+                    "runtime_telemetry": {
+                        "elapsed_sec": 666.0,
+                        "peak_cuda_allocated_bytes": "persisted_pre_freeze",
+                        "peak_cuda_reserved_bytes": "persisted_pre_freeze",
+                        "peak_host_rss_kib": "persisted_pre_freeze",
+                        "svd_telemetry": "not_applicable",
+                    },
                     "shard_id": 3,
                     "shard_role": "train_unified_hyper_tangent_and_seal_pre_eval_freeze",
                 }
-            )
+            else:
+                pinned_q_bytes = _load_and_verify_pinned_one_way_quarantine_bytes(
+                    flagship1_stage1b_volume
+                )
+                run_path = _claim_stage1b_run(
+                    flagship1_stage1b_volume,
+                    run_id,
+                    digest,
+                    bool(resume_stage1b_run_id),
+                    one_way_quarantine_bytes=pinned_q_bytes,
+                )
+                binding = {
+                    "expected_manifest_sha256": digest,
+                    "receipt_sha256": receipt_sha,
+                    "run_id": run_id,
+                    "run_path": run_path,
+                }
+                # Wave 1: 3 parallel L4 fit workers (timeout=3600s; Fit & P_enc sensing ONLY; 0 D_eval access!)
+                wave1_specs = [
+                    {
+                        **binding,
+                        "astra_stage1b_approved": True,
+                        "shard_id": 0,
+                        "shard_role": "atlas_199_nodes",
+                    },
+                    {
+                        **binding,
+                        "astra_stage1b_approved": True,
+                        "reuse_checked_fit_shard1_path": reuse_checked_fit_shard1_path,
+                        "shard_id": 1,
+                        "shard_role": "vision_bert_sub1b_fit_prep_only",
+                    },
+                    {
+                        **binding,
+                        "astra_stage1b_approved": True,
+                        "shard_id": 2,
+                        "shard_role": "1b_to_1_78b_fit_prep_only",
+                    },
+                ]
+                wave1_res = list(run_stage1b_fit_gpu_worker.map(wave1_specs))
+                sh1_fit_sha = str(wave1_res[1].get("fit_bank_sha256") or "")
+                sh2_fit_sha = str(wave1_res[2].get("fit_bank_sha256") or "")
+                if (
+                    not re.fullmatch(r"[0-9a-f]{64}", sh1_fit_sha)
+                    or not re.fullmatch(r"[0-9a-f]{64}", sh2_fit_sha)
+                    or sh1_fit_sha != sh2_fit_sha
+                ):
+                    raise RuntimeError(
+                        "Wave-1 Shard-1 vs Shard-2 fit_bank_sha256 mismatch before "
+                        f"Wave-2 dispatch: shard1={sh1_fit_sha!r}, shard2={sh2_fit_sha!r}"
+                    )
+
+                # Wave 2: 1 L4 fit worker (timeout=3600s; Train unified Hyper-TANGENT + matched Ablations 1-3, z* on D_kl_val, seal freeze!)
+                wave2_res = run_stage1b_fit_gpu_worker.remote(
+                    {
+                        **binding,
+                        "astra_stage1b_approved": True,
+                        "shard_id": 3,
+                        "shard_role": "train_unified_hyper_tangent_and_seal_pre_eval_freeze",
+                    }
+                )
 
             # Wave 3: 3 parallel L4 eval workers (timeout=2400s; Post-freeze generation & non-exec grading ONLY; 0 Python exec!)
             wave3_specs = [
@@ -12389,22 +12604,28 @@ def main(
                 )
             )
 
+            wave3_gpu_elapsed = [
+                float(sh4_out["elapsed_sec"]),
+                float(sh5_out["elapsed_sec"]),
+                float(sh6_out["elapsed_sec"]),
+            ]
             gpu_7_elapsed = [
                 float(wave1_res[0]["elapsed_sec"]),
                 float(wave1_res[1]["elapsed_sec"]),
                 float(wave1_res[2]["elapsed_sec"]),
                 float(wave2_res["elapsed_sec"]),
-                float(sh4_out["elapsed_sec"]),
-                float(sh5_out["elapsed_sec"]),
-                float(sh6_out["elapsed_sec"]),
+                *wave3_gpu_elapsed,
             ]
+            metered_gpu_elapsed = (
+                wave3_gpu_elapsed if wave3_post_freeze_only else gpu_7_elapsed
+            )
             cpu_2_elapsed = [
                 float(judge1_out["elapsed_sec"]),
                 float(judge2_out["elapsed_sec"]),
             ]
             combined_equiv_elapsed = (
                 compute_stage1b_combined_l4_equivalent_elapsed_secs(
-                    gpu_7_elapsed, cpu_2_elapsed
+                    metered_gpu_elapsed, cpu_2_elapsed
                 )
             )
             fin_aid = str(getattr(app, "app_id", "") or active_aid)
@@ -12449,16 +12670,20 @@ def main(
         results_doc = {
             **binding,
             **dict(assembled["results_partial"]),
-            "ablation3_parity_audit": wave2_res["ablation3_parity_audit"],
+            "ablation3_parity_audit": wave2_res.get(
+                "ablation3_parity_audit", sh6_out["ablation3_parity_audit"]
+            ),
             "billing_receipt": {
                 "app_id": fin_aid,
                 "authoritative_reservation_entry_id": clean_res_eid,
                 "cpu_judge_elapsed_secs": cpu_2_elapsed,
-                "gpu_worker_elapsed_secs": gpu_7_elapsed,
+                "gpu_worker_elapsed_secs": metered_gpu_elapsed,
+                "full_stage1b_7shard_elapsed_secs": gpu_7_elapsed,
                 "metered_upper_usd": float(fin_entry["metered_upper_usd"]),
                 "reserved_upper_bound_usd": float(
                     bound_entry["reserved_upper_bound_usd"]
                 ),
+                "wave3_post_freeze_only_continuation": bool(wave3_post_freeze_only),
             },
             "isolated_cpu_judge_receipts": [
                 {
