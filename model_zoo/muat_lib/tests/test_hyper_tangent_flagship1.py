@@ -5123,6 +5123,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
 
     import model_zoo.muat_lib.hyper_tangent_flagship1 as ht_lib
     from milestones.scripts.modal_flagship1_hyper_decoder import (
+        PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
         _compute_fail_closed_paired_deltas_for_finalized_arms,
         run_flagship1_isolated_cpu_code_judge_remote,
     )
@@ -5332,6 +5333,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
     valid_judge_res = run_flagship1_isolated_cpu_code_judge_remote.local(
         {
             "arm_bundles": [ref_bundle, tgt_bundle],
+            "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
             "jobs": two_arm_jobs,
             "n_bootstrap": 200,
             "paired_reference_by_arm": {tgt_aid: ref_aid},
@@ -5374,7 +5376,14 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
             )
         if bad_judge_payload is not None:
             with pytest.raises(exc_types):
-                run_flagship1_isolated_cpu_code_judge_remote.local(bad_judge_payload)
+                run_flagship1_isolated_cpu_code_judge_remote.local(
+                    {
+                        "expected_manifest_sha256": (
+                            PINNED_DISPATCH_MANIFEST_V1_9_SHA256
+                        ),
+                        **bad_judge_payload,
+                    }
+                )
 
     # Perturbation 1: Reversing one arm's ordered_item_ids (both stale AND recomputed manifest SHA)
     rev_ids = list(reversed(ordered_ids))
@@ -5591,6 +5600,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
                     "anchor_repo_to_arm_id": {},
                     "shard4_finalized_arms": {tgt_aid: copy.deepcopy(fin_tgt)},
                 },
+                "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
                 "jobs": [],
                 "paired_reference_by_arm": {tgt_aid: ref_aid},
             }
@@ -5605,6 +5615,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
                     },
                     "shard4_finalized_arms": {},
                 },
+                "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
                 "jobs": [],
                 "paired_reference_by_arm": {tgt_aid: ref_aid},
             }

@@ -62,6 +62,7 @@ __all__ = [
     "StreamedTensorQuantResult",
     "SubjectStorageAndReferenceSnapshot",
     "apply_quantized_scheme_in_place_and_restore",
+    "audit_subject_execution_dtype_and_readout",
     "build_shard0_node_phase_ledger_doc",
     "build_v1_8_forensics_and_199_node_timing_model",
     "canonicalize_legacy_hf_state_dict",
@@ -69,11 +70,14 @@ __all__ = [
     "count_unique_params_by_data_ptr_with_ceiling",
     "load_pinned_hf_checkpoint_safe_weights_only",
     "load_pinned_stage1_tokenizer_for_subject",
+    "load_strict_stage1_checkpoint",
     "quantize_weight_tensor_streamed",
+    "reconcile_manifest_vs_executed_param_provenance",
     "redact_diagnostic_exception_reason",
     "reproduce_v1_7_unchanged_path_failures",
     "run_v1_8_real_hub_cpu_e2e_verification",
     "snapshot_subject_storage_and_reference",
+    "validate_stage1_loading_info",
     "verify_safe_weights_only_ast",
 ]
 
@@ -118,7 +122,8 @@ DSPROBE_KURT_MAX = 50.0
 WEIGHT_DIFF_NORM_EPS = 1e-12
 LINEAR_OR_CONV2D = (nn.Linear, nn.Conv2d)
 
-StorageKey = tuple[bool, int, int, tuple[int, ...], str, str]
+StorageKey = tuple[bool, int, int, tuple[int, ...], str, str, tuple[int, ...]]
+StorageCopies = dict[tuple[str, int], tuple[torch.UntypedStorage, torch.UntypedStorage]]
 
 SUPPORTED_QUANT_SCHEMES_V18: tuple[str, ...] = (
     "FP32",
@@ -734,6 +739,7 @@ class _BufferStorageGroupSnapshot:
 class SubjectStorageAndReferenceSnapshot:
     """Exact parameter/buffer bytes, dtypes, tied topology, & unmodified reference."""
 
+    saved_storages: StorageCopies
     param_groups: tuple[_ParamStorageGroupSnapshot, ...]
     buffer_groups: tuple[_BufferStorageGroupSnapshot, ...]
     param_objects_by_name: Mapping[str, nn.Parameter]
@@ -805,10 +811,23 @@ def _tensor_storage_key(t: torch.Tensor, keep_alive: list[Any]) -> StorageKey:
         tuple(int(d) for d in t.shape),
         str(t.dtype),
         str(t.device),
+        tuple(t.stride()),
+    )
+
+
+def _saved_view(t: torch.Tensor, key: StorageKey, copies: StorageCopies) -> torch.Tensor:
+    identity = (key[5], key[1])
+    if identity not in copies:
+        original = t.untyped_storage()
+        copies[identity] = (original, original.clone())
+    saved = copies[identity][1]
+    return torch.empty(0, device=t.device, dtype=t.dtype).set_(
+        saved, t.storage_offset(), t.size(), t.stride()
     )
 
 
 def _snapshot_buffer_groups(
+    copies: StorageCopies,
     model: nn.Module,
     keep_alive: list[Any],
 ) -> tuple[
@@ -833,7 +852,7 @@ def _snapshot_buffer_groups(
         if bk not in bkey_to_names:
             bkey_order.append(bk)
             bkey_to_names[bk] = []
-            bkey_to_clone[bk] = buf.detach().to(device="cpu").clone().contiguous()
+            bkey_to_clone[bk] = _saved_view(buf, bk, copies)
             bkey_to_meta[bk] = (buf.dtype, buf.device)
         bkey_to_names[bk].append(bname)
 
@@ -901,6 +920,7 @@ def snapshot_subject_storage_and_reference(
 ) -> SubjectStorageAndReferenceSnapshot:
     """Snapshot unique parameter & buffer storages and build unmodified reference."""
     keep_alive: list[Any] = []
+    copies: StorageCopies = {}
     skey_order: list[StorageKey] = []
     skey_to_names: dict[StorageKey, list[str]] = {}
     name_to_skey: dict[str, StorageKey] = {}
@@ -910,7 +930,7 @@ def snapshot_subject_storage_and_reference(
     skey_to_meta: dict[StorageKey, tuple[torch.dtype, torch.device]] = {}
     float_dtype_counts: dict[torch.dtype, int] = {}
     first_param_dev: torch.device | None = None
-    unique_total = 0
+    unique_total = count_unique_params_by_data_ptr_with_ceiling(model)["unique_params_by_data_ptr"]
 
     for pname, param in model.named_parameters(remove_duplicate=False):
         if first_param_dev is None:
@@ -922,9 +942,8 @@ def snapshot_subject_storage_and_reference(
         if skey not in skey_to_names:
             skey_order.append(skey)
             skey_to_names[skey] = []
-            skey_to_clone[skey] = param.detach().to(device="cpu").clone().contiguous()
+            skey_to_clone[skey] = _saved_view(param, skey, copies)
             skey_to_meta[skey] = (param.dtype, param.device)
-            unique_total += int(param.numel())
             if param.is_floating_point():
                 float_dtype_counts[param.dtype] = (
                     float_dtype_counts.get(param.dtype, 0) + int(param.numel())
@@ -953,7 +972,8 @@ def snapshot_subject_storage_and_reference(
         )
         for sk in skey_order
     )
-    buffer_groups, buf_objs, first_buf_dev = _snapshot_buffer_groups(model, keep_alive)
+    buffer_groups, buf_objs, first_buf_dev = _snapshot_buffer_groups(copies, model, keep_alive)
+    req_grad.update({n: b.requires_grad for n, b in buf_objs.items()})
     default_dev = first_param_dev or first_buf_dev or torch.device("cpu")
     dominant_dt = (
         max(float_dtype_counts.items(), key=lambda kv: kv[1])[0]
@@ -965,6 +985,7 @@ def snapshot_subject_storage_and_reference(
     )
 
     return SubjectStorageAndReferenceSnapshot(
+        saved_storages=copies,
         param_groups=param_groups,
         buffer_groups=buffer_groups,
         param_objects_by_name=param_objs,
@@ -1007,42 +1028,31 @@ def _restore_subject_from_snapshot(
     *,
     release_cuda_cache: bool,
 ) -> None:
-    for pg in snap.param_groups:
-        restored = (
-            pg.orig_cpu_clone.to(device=pg.orig_device, dtype=pg.orig_dtype)
-            .clone()
-            .contiguous()
-        )
-        if _shares_storage_base(restored, pg.orig_cpu_clone):
-            raise RuntimeError("Restored parameter aliases snapshot storage base!")
-        first_obj = snap.param_objects_by_name[pg.alias_names[0]]
-        if pg.shared_single_param_object:
-            first_obj.data = restored
-            for aname in pg.alias_names:
-                if _get_dotted_attr(model, aname) is not first_obj:
-                    _set_dotted_attr(model, aname, first_obj)
-            first_obj.requires_grad_(snap.requires_grad_by_name[pg.alias_names[0]])
-        else:
-            for aname in pg.alias_names:
-                p_obj = snap.param_objects_by_name[aname]
-                if _get_dotted_attr(model, aname) is not p_obj:
-                    _set_dotted_attr(model, aname, p_obj)
-                p_obj.data = restored
-                p_obj.requires_grad_(snap.requires_grad_by_name[aname])
+    for original, saved in snap.saved_storages.values():
+        original.copy_(saved)
 
-    for bg in snap.buffer_groups:
-        restored_b = (
-            bg.orig_cpu_clone.to(device=bg.orig_device, dtype=bg.orig_dtype)
-            .clone()
-            .contiguous()
+    def restore_view(
+        names: tuple[str, ...],
+        key: StorageKey,
+        view: torch.Tensor,
+        objects: Mapping[str, torch.Tensor],
+    ) -> None:
+        original = snap.saved_storages[(key[5], key[1])][0]
+        # set_ on a temporary .data wrapper alone does not rebind the Parameter.
+        restored = torch.empty(0, dtype=view.dtype, device=view.device).set_(
+            original, view.storage_offset(), view.size(), view.stride()
         )
-        if _shares_storage_base(restored_b, bg.orig_cpu_clone):
-            raise RuntimeError("Restored buffer aliases snapshot storage base!")
-        for bname in bg.alias_names:
-            b_obj = snap.buffer_objects_by_name[bname]
-            if _get_dotted_attr(model, bname) is not b_obj:
-                _set_dotted_attr(model, bname, b_obj)
-            b_obj.data = restored_b
+        for name in names:
+            obj = objects[name]
+            obj.data = restored
+            obj.requires_grad_(snap.requires_grad_by_name[name])
+            if _get_dotted_attr(model, name) is not obj:
+                _set_dotted_attr(model, name, obj)
+
+    for pg in snap.param_groups:
+        restore_view(pg.alias_names, pg.skey, pg.orig_cpu_clone, snap.param_objects_by_name)
+    for bg in snap.buffer_groups:
+        restore_view(bg.alias_names, bg.bkey, bg.orig_cpu_clone, snap.buffer_objects_by_name)
 
     if snap.had_root_scheme_attr:
         prev_sch = snap.prev_root_scheme_attr
@@ -1218,9 +1228,11 @@ def _apply_quantized_storages_onto_model(
     post_ptr = count_unique_params_by_data_ptr_with_ceiling(
         model, hard_unique_param_ceiling=cfg.hard_unique_param_ceiling
     )
-    if int(post_ptr["unique_params_by_data_ptr"]) != snap.unique_params_by_data_ptr:
+    # Different strides over the same backing store need independent active quantization.
+    active_elements = sum(group.orig_cpu_clone.numel() for group in snap.param_groups)
+    if int(post_ptr["unique_params_by_data_ptr"]) != active_elements:
         raise RuntimeError("Tied-storage drift in in-place quantization!")
-    if conv_elems + uq_elems != snap.unique_params_by_data_ptr:
+    if conv_elems + uq_elems != active_elements:
         raise RuntimeError("Parameter accounting mismatch in in-place quantization!")
 
     tot_bytes = w_bytes_tot + s_bytes_tot + uq_bytes_tot
@@ -1296,9 +1308,12 @@ def apply_quantized_scheme_in_place_and_restore(
             snapshot=snap,
         )
     finally:
-        _restore_subject_from_snapshot(
-            model, snap, release_cuda_cache=release_cuda
-        )
+        try:
+            _restore_subject_from_snapshot(model, snap, release_cuda_cache=release_cuda)
+        finally:
+            if snapshot is None:
+                snap.saved_storages.clear()
+            del snap
 
 
 def _is_benign_non_weight_buffer_key(key_name: str) -> bool:
@@ -1598,6 +1613,37 @@ def _load_masked_encoder_from_raw_sd(
     }
 
 
+def _target_state_shapes_on_meta(
+    auto: Any, cfg: Any, opts: Mapping[str, Any]
+) -> dict[str, tuple[int, ...]]:
+    with torch.device("meta"):
+        ref = (
+            auto.from_config(cfg, **opts)
+            if hasattr(auto, "from_config")
+            else auto(cfg, **opts)
+        )
+        return {k: tuple(v.shape) for k, v in ref.state_dict().items()}
+
+
+def _normalize_grn_singleton_shape(
+    name: str,
+    tensor: torch.Tensor,
+    target_shapes: Mapping[str, tuple[int, ...]],
+) -> torch.Tensor:
+    is_grn = ".grn." in name or name.startswith("grn.")
+    tgt_shape = target_shapes.get(name)
+    valid_dims = {1, SINGLETON_GRN_NDIM_2, 3, SINGLETON_GRN_NDIM_4}
+    if (
+        is_grn
+        and tgt_shape is not None
+        and tuple(tensor.shape) != tgt_shape
+        and tensor.numel() == tensor.shape[-1] == math.prod(tgt_shape)
+        and {tensor.ndim, len(tgt_shape)} <= valid_dims
+    ):
+        return tensor.reshape(tgt_shape)
+    return tensor
+
+
 def _load_via_scratch_safetensors_weight_converter(
     auto_cls: Any,
     cfg: Any,
@@ -1608,6 +1654,11 @@ def _load_via_scratch_safetensors_weight_converter(
     extra_from_pretrained_kw: Mapping[str, Any] | None = None,
 ) -> tuple[nn.Module, dict[str, Any]]:
     """Run HF v4->v5 `WeightConverter` safely via scratch `model.safetensors` (`0` pickle)."""
+    target_shapes = (
+        _target_state_shapes_on_meta(auto_cls, cfg, {})
+        if getattr(cfg, "model_type", "") == "convnextv2"
+        else {}
+    )
     clean_tensors: dict[str, torch.Tensor] = {}
     for rk, rv in raw_sd.items():
         if not isinstance(rv, torch.Tensor):
@@ -1618,8 +1669,7 @@ def _load_via_scratch_safetensors_weight_converter(
         elif nk.endswith(".beta"):
             nk = f"{nk.removesuffix('.beta')}.bias"
         vt = rv.detach().to("cpu").contiguous().clone()
-        if (".grn." in nk or nk.startswith("grn.")) and vt.ndim == SINGLETON_GRN_NDIM_4:
-            vt = vt.reshape(1, int(vt.shape[-1])).contiguous()
+        vt = _normalize_grn_singleton_shape(nk, vt, target_shapes).contiguous()
         clean_tensors[nk] = vt
 
     dt_kw_name = (
@@ -3236,6 +3286,10 @@ def _verify_fixed_trajectories_for_checkpoint(
             ):
                 raise RuntimeError(f"Non-finite trajectory features on {t_nid}!")
             code_sha = str(q_ctx.audit["packed_checkpoint_code_sha256"])
+            execution = audit_subject_execution_dtype_and_readout(
+                q_ctx.model, mod_s, "quant", sch
+            )
+        del q_ctx
 
         post_p, post_b = _capture_raw_param_and_buffer_bytes(subj)
         post_ties = _capture_tied_storage_alias_groups(subj)
@@ -3243,6 +3297,7 @@ def _verify_fixed_trajectories_for_checkpoint(
             raise RuntimeError(f"Byte/tie base restoration failed after {t_nid}!")
         out_rows.append(
             {
+                **execution,
                 "byte_exact_base_restored": True,
                 "dsprobe_l2_norm": round(float(torch.linalg.norm(q_ds).item()), 6),
                 "elapsed_sec": round(time.perf_counter() - t_t0, 3),
@@ -3275,6 +3330,7 @@ def _verify_bert_tiny_zero_reload_drift(
     ht_mod = importlib.import_module("model_zoo.muat_lib.hyper_tangent_flagship1")
     rid = "prajjwal1/bert-tiny"
     sha = "6f75de8b60a9f8a2fdf7b69cbd86d9e64bcb3837"
+    torch.manual_seed(72)
     subj_r, tok_r = load_subject_fn(
         rid,
         sha,
@@ -3283,6 +3339,8 @@ def _verify_bert_tiny_zero_reload_drift(
         family_group="bert_encoder",
         device="cpu",
     )
+    if _capture_raw_param_and_buffer_bytes(subj_r) != _capture_raw_param_and_buffer_bytes(subj):
+        raise RuntimeError("Legacy BERT parameter/buffer reload drift")
     pkt_r = ht_mod.encode_hf_subject_keyed_behavioral_packet(
         subj_r,
         modality="masked_text_encoder",
@@ -3346,6 +3404,8 @@ def run_v1_8_real_hub_cpu_e2e_verification(
             inc_traj = bool(spec["include_trajectories"])
             node_t0 = time.perf_counter()
 
+            if rid == "prajjwal1/bert-tiny":
+                torch.manual_seed(71)
             subj, tok = load_subject_fn(
                 rid, sha, mod_s, hf_token, family_group=fam_s, device="cpu"
             )
@@ -3401,6 +3461,7 @@ def run_v1_8_real_hub_cpu_e2e_verification(
                     "modality": mod_s,
                     "node_id": rid,
                     "node_kind": "base_model",
+                    **audit_subject_execution_dtype_and_readout(subj, mod_s, "base"),
                     "probe_count": int(base_pkt["probe_count"]),
                     "probex_l2_norm": round(
                         float(torch.linalg.norm(base_px).item()), 6
@@ -3623,3 +3684,431 @@ def build_v1_8_forensics_and_199_node_timing_model() -> dict[str, Any]:
             "wave3_eval_l4_workers": "3x2400s",
         },
     }
+
+
+def _stage1_census_row(
+    repo: str,
+    sha: str,
+    *,
+    allow_local_test_checkpoint: bool = False,
+) -> dict[str, Any]:
+    if allow_local_test_checkpoint and Path(repo).is_dir():
+        return {}
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "milestones/06_empirical_and_open_llms/flagship1_phase1a_census.json"
+    )
+    for row in json.loads(path.read_bytes())["stage1_verified_models"]:
+        if row["repo_id"] == repo and row["sha"] == sha:
+            return row
+    raise RuntimeError(f"Checkpoint outside frozen Stage-1 census: {repo}@{sha}")
+
+
+def _stage1_tensors(
+    repo: str,
+    revision: str,
+    token: str | None,
+    row: Mapping[str, Any],
+    *,
+    allow_local_test_checkpoint: bool = False,
+) -> tuple[dict[str, torch.Tensor], bool]:
+    """Read the exact frozen format. Never retry a broken checkpoint in another format."""
+    local = allow_local_test_checkpoint and Path(repo).is_dir()
+
+    def resolve(filename: str) -> Path:
+        if Path(filename).name != filename:
+            raise RuntimeError("Invalid checkpoint shard name")
+        if local:
+            return Path(repo) / filename
+        hub = importlib.import_module("huggingface_hub")
+        return Path(hub.hf_hub_download(repo, filename, revision=revision, token=token))
+
+    index = "model.safetensors.index.json"
+    fmt = row.get("weight_format", "")
+    if fmt.startswith("safetensors_sharded") or (local and resolve(index).exists()):
+        weight_map = json.loads(resolve(index).read_bytes())["weight_map"]
+        raw = {}
+        for name in sorted(set(weight_map.values())):
+            shard = load_safetensors_file(str(resolve(name)))
+            if set(shard) != {k for k, file in weight_map.items() if file == name}:
+                raise RuntimeError(f"Checkpoint shard index mismatch: {name}")
+            raw.update(shard)
+        return raw, False
+    if fmt == "safetensors_single" or (local and resolve("model.safetensors").exists()):
+        return load_safetensors_file(str(resolve("model.safetensors"))), False
+    if not local and fmt != "pytorch_bin_small_verified":
+        raise RuntimeError(f"Unrecognized census format {fmt}")
+    raw = torch.load(resolve("pytorch_model.bin"), map_location="cpu", weights_only=True)
+    if not isinstance(raw, dict) or not all(isinstance(t, torch.Tensor) for t in raw.values()):
+        raise RuntimeError("Expected tensor-only checkpoint")
+    return raw, True
+
+
+def _stage1_loader(
+    tf: Any, cfg: Any, modality: str, raw: Mapping[str, torch.Tensor]
+) -> tuple[Any, str, dict[str, Any]]:
+    archs = getattr(cfg, "architectures", None) or []
+    if modality == "causal_llm":
+        return tf.AutoModelForCausalLM, "causal_lm_head_logits", {}
+    if modality == "vision":
+        if "DeiTForImageClassificationWithTeacher" in archs or (
+            cfg.model_type == "deit"
+            and any(
+                k.startswith(("cls_classifier.", "distillation_classifier."))
+                for k in raw
+            )
+        ):
+            return (
+                tf.DeiTForImageClassificationWithTeacher,
+                "image_classification_logits",
+                {},
+            )
+        classified = any("ForImageClassification" in a for a in archs) or any(
+            re.search(r"(^|\.)(classifier|cls_classifier|distillation_classifier|head)\.", k)
+            for k in raw
+        )
+        if classified:
+            return tf.AutoModelForImageClassification, "image_classification_logits", {}
+        opts = {}
+        if cfg.model_type == "vit":
+            opts["add_pooling_layer"] = any("pooler." in k for k in raw)
+        return tf.AutoModel, "headless_vision_backbone_features", opts
+    if modality != "masked_text_encoder":
+        raise RuntimeError(f"Unknown modality {modality}")
+    if any(a.endswith("ForSequenceClassification") for a in archs):
+        return tf.AutoModelForSequenceClassification, "native_sequence_classification", {}
+    if any(a.endswith(("ForMaskedLM", "WithLMHead")) for a in archs):
+        return tf.AutoModelForMaskedLM, "native_masked_lm", {}
+    opts = {"add_pooling_layer": False} if cfg.model_type == "bert" else {}
+    return tf.AutoModel, "deterministic_backbone_cosine", opts
+
+
+def _computed_checkpoint_buffer(key: str, modality: str) -> bool:
+    if modality == "causal_llm":
+        return key.endswith((
+            ".rotary_emb.inv_freq", ".position_ids", ".causal_mask",
+            ".attn.bias", ".attn.masked_bias",
+            ".attn.attention.bias", ".attn.attention.masked_bias",
+            ".attention.masked_bias",
+        )) or bool(re.search(r"gpt_neox\.layers\.\d+\.attention\.bias$", key))
+    if modality == "vision":
+        return key.endswith((".position_ids", ".relative_position_index"))
+    return key.endswith((".position_ids", ".token_type_ids"))
+
+
+def _unused_head(key: str, mode: str) -> bool:
+    if mode == "causal_lm_head_logits":
+        return bool(re.match(r"^(projector|score|classifier|v_head)\.", key))
+    if mode == "headless_vision_backbone_features":
+        return key.startswith(("projection_head.", "projector.", "ssl_head."))
+    if mode not in {"native_masked_lm", "deterministic_backbone_cosine"}:
+        return False
+    if re.fullmatch(
+        r"((albert\.)?pooler"
+        r"|((bert|roberta|electra|camembert|xlm_roberta|mpnet)\.)?pooler\.dense"
+        r"|cls\.seq_relationship)\.(weight|bias)",
+        key,
+    ):
+        return True
+    return mode == "deterministic_backbone_cosine" and bool(
+        re.fullmatch(
+            r"(cls\.predictions(\.transform\.(dense|LayerNorm)|\.decoder)?"
+            r"|discriminator_predictions\.(dense|dense_prediction))\.(weight|bias|gamma|beta)",
+            key,
+        )
+    )
+
+
+def _wrapper_key_variants(key: str, model: nn.Module) -> tuple[str, ...]:
+    """Return exact and documented wrapper-prefixed key variants (e.g. timm_model.)."""
+    prefixes: list[str] = []
+    cfg = getattr(model, "config", None)
+    if hasattr(model, "timm_model") or getattr(cfg, "model_type", "") == "timm_wrapper":
+        prefixes.append("timm_model")
+    base_prefix = str(getattr(model, "base_model_prefix", "") or "")
+    if base_prefix and base_prefix not in prefixes:
+        prefixes.append(base_prefix)
+    variants = [key]
+    for prefix in prefixes:
+        pref_dot = f"{prefix}."
+        if key.startswith(pref_dot):
+            variants.append(key.removeprefix(pref_dot))
+        else:
+            variants.append(f"{pref_dot}{key}")
+    return tuple(variants)
+
+
+def _verified_aliases(
+    model: nn.Module, raw: Mapping[str, torch.Tensor], config: Any, modality: str
+) -> dict[str, str]:
+    params = dict(model.named_parameters(remove_duplicate=False))
+    aliases = {}
+    if modality == "vision":
+        return aliases
+    embedding = model.get_input_embeddings().weight
+    prefix = getattr(model, "base_model_prefix", "")
+    inputs = [
+        key
+        for name, param in params.items()
+        if param is embedding and name.endswith((
+            "word_embeddings.weight", "embed_tokens.weight", "embed_in.weight", "wte.weight",
+        ))
+        for key in (name, f"{prefix}.{name}", name.removeprefix(f"{prefix}."))
+        if key in raw
+    ]
+    if not inputs:
+        raise RuntimeError("Missing checkpoint input token embeddings")
+    if getattr(config, "tie_word_embeddings", True) is True:
+        for name in (
+            "lm_head.weight", "embed_out.weight", "cls.predictions.decoder.weight",
+            "lm_head.decoder.weight", "predictions.decoder.weight", "vocab_projector.weight",
+        ):
+            if name in params and params[name].is_set_to(embedding):
+                aliases[name] = inputs[0]
+    if modality == "masked_text_encoder":
+        for prefix in ("cls.predictions", "lm_head", "predictions"):
+            key, source = f"{prefix}.decoder.bias", f"{prefix}.bias"
+            if (
+                key in params and source in raw and source in params
+                and params[key].is_set_to(params[source])
+            ):
+                aliases[key] = source
+    for key, source in aliases.items():
+        if key in raw and not torch.equal(raw[key], raw[source]):
+            raise RuntimeError(f"Inconsistent tied checkpoint tensors {source}, {key}")
+    return aliases
+
+
+def validate_stage1_loading_info(
+    model: nn.Module,
+    loading_info: Mapping[str, Any],
+    checkpoint_tensor_meta: Mapping[str, torch.Tensor],
+    config: Any,
+    modality: str,
+    mode: str,
+) -> dict[str, str]:
+    """HF can suppress ignored/tied keys, so also audit the serialized inputs."""
+    for field in ("mismatched_keys", "error_msgs", "error_messages"):
+        if loading_info.get(field):
+            raise RuntimeError(f"Checkpoint {field}: {loading_info[field]}")
+    if any(loading_info.get(key) is None for key in ("missing_keys", "unexpected_keys")):
+        raise RuntimeError("Incomplete checkpoint loading information")
+    aliases = _verified_aliases(model, checkpoint_tensor_meta, config, modality)
+    params = dict(model.named_parameters(remove_duplicate=False))
+    persistent = model.state_dict()
+    for key in loading_info["missing_keys"]:
+        if key not in aliases and (
+            key in params or key in persistent or not _computed_checkpoint_buffer(key, modality)
+        ):
+            raise RuntimeError(f"Missing checkpoint tensor {key}")
+    non_alias_missing = [
+        key
+        for key in loading_info["missing_keys"]
+        if key not in aliases and not _computed_checkpoint_buffer(key, modality)
+    ]
+    for key in loading_info["unexpected_keys"]:
+        allow_unused = _unused_head(key, mode) and (
+            mode != "causal_lm_head_logits" or not non_alias_missing
+        )
+        if not allow_unused and not _computed_checkpoint_buffer(key, modality):
+            raise RuntimeError(f"Unexpected checkpoint tensor {key}")
+    return aliases
+
+
+def reconcile_manifest_vs_executed_param_provenance(
+    model: nn.Module,
+    raw: Mapping[str, torch.Tensor],
+    row: Mapping[str, Any],
+    *,
+    aliases: Mapping[str, str],
+    is_bin: bool,
+    modality: str,
+    mode: str,
+) -> dict[str, Any]:
+    """Mirror census storage deduplication before assigning any residual categories."""
+    counted: dict[str, int] = {}
+    seen: set[int] = set()
+    for key, tensor in raw.items():
+        ptr = tensor.untyped_storage().data_ptr()
+        if not is_bin or ptr not in seen:
+            counted[key] = tensor.numel()
+            seen.add(ptr)
+    params = dict(model.named_parameters(remove_duplicate=False))
+    buffers = dict(model.named_buffers(remove_duplicate=False))
+    executed = count_unique_params_by_data_ptr_with_ceiling(model)["unique_params_by_data_ptr"]
+    deducted = int(row.get("tied_duplicate_params_deducted", 0))
+    shapes = {key: list(raw[key].shape) for key in counted}
+    shape_sha = hashlib.sha256(json.dumps(shapes, sort_keys=True).encode()).hexdigest()
+    if shape_sha != row.get("all_tensor_shapes_sha256", shape_sha):
+        raise RuntimeError("Checkpoint names or shapes disagree with the frozen census")
+    stored = sum(counted.values())
+    census = int(row.get("exact_unique_storage_params", stored - deducted))
+    if stored - deducted != census or census > STAGE1_DEFAULT_PARAM_CEILING:
+        raise RuntimeError(
+            f"Checkpoint vs frozen census mismatch: {stored} - {deducted} != {census}"
+        )
+    groups: dict[str, dict[str, int]] = {
+        "checkpoint_buffer": {},
+        "dropped_unused_head_or_pooler": {},
+        "checkpoint_duplicate_tied_alias": {},
+    }
+    pre_deducted = {}
+    for key, n in counted.items():
+        key_variants = _wrapper_key_variants(key, model)
+        in_buffers = any(variant in buffers for variant in key_variants)
+        in_params = any(variant in params for variant in key_variants)
+        if key in aliases and aliases[key] in counted:
+            if deducted and key.endswith(".weight") and n == deducted:
+                pre_deducted[key] = n
+                deducted = 0
+            else:
+                groups["checkpoint_duplicate_tied_alias"][key] = n
+        elif in_buffers or (
+            not in_params and _computed_checkpoint_buffer(key, modality)
+        ):
+            groups["checkpoint_buffer"][key] = n
+        elif not in_params and _unused_head(key, mode):
+            groups["dropped_unused_head_or_pooler"][key] = n
+    diff = census - executed - sum(sum(group.values()) for group in groups.values())
+    if diff or deducted:
+        raise RuntimeError(
+            f"Unexplained parameter difference {diff}, unmatched deduction {deducted}"
+        )
+    result: dict[str, Any] = {
+        "census_n_params": census,
+        "checkpoint_tensor_shapes_sha256": shape_sha,
+        "executed_unique_n_params": executed,
+        "unexplained_param_count_diff": diff,
+        "census_pre_deducted_tied_keys": pre_deducted,
+    }
+    for prefix, items in groups.items():
+        result[f"{prefix}_keys"] = sorted(items)
+        result[f"{prefix}_elements_by_key"] = items
+        result[f"{prefix}_n_elements"] = sum(items.values())
+    return result
+
+
+def load_strict_stage1_checkpoint(
+    repo: str,
+    sha: str,
+    modality: str,
+    token: str | None,
+    *,
+    allow_local_test_checkpoint: bool = False,
+) -> nn.Module:
+    """Select one target from checkpoint evidence, then check HF's actual load."""
+    tf = importlib.import_module("transformers")
+    modality = {"causal_lm": "causal_llm", "vision_backbone": "vision"}.get(modality, modality)
+    row = _stage1_census_row(
+        repo, sha, allow_local_test_checkpoint=allow_local_test_checkpoint
+    )
+    raw, is_bin = _stage1_tensors(
+        repo, sha, token, row, allow_local_test_checkpoint=allow_local_test_checkpoint
+    )
+    local = allow_local_test_checkpoint and Path(repo).is_dir()
+    kwargs: dict[str, Any] = {"trust_remote_code": False, "local_files_only": local}
+    if not local:
+        kwargs.update(revision=sha, token=token)
+    cfg = _load_config_with_legacy_bert_fallback(
+        tf, repo, modality=modality, raw_sd=raw, cfg_kw=kwargs,
+        revision=sha, token=token, local_files_only=local,
+    )
+    auto, mode, opts = _stage1_loader(tf, cfg, modality, raw)
+    if modality == "masked_text_encoder" and mode == "deterministic_backbone_cosine":
+        # The declared bare encoder has no MLM output. Check duplicate serialized heads
+        # before discarding them, even when HF silently filters ignored keys.
+        decoder = raw.get("cls.predictions.decoder.weight")
+        if decoder is not None and getattr(cfg, "tie_word_embeddings", True):
+            word = next((v for k, v in raw.items() if k.endswith("word_embeddings.weight")), None)
+            if word is None or not torch.equal(word, decoder):
+                raise RuntimeError("Inconsistent legacy MLM decoder")
+    dtype = torch.bfloat16 if modality == "causal_llm" else torch.float32
+    with tempfile.TemporaryDirectory(prefix="muat_stage1_") as scratch:
+        source = repo
+        if is_bin or cfg.model_type == "convnextv2":
+            # HF's converter needs a real safetensors file. Normalize legacy BERT/GRN names.
+            target_shapes = (
+                _target_state_shapes_on_meta(auto, cfg, opts)
+                if cfg.model_type == "convnextv2"
+                else {}
+            )
+            clean = {}
+            for key, tensor in raw.items():
+                name = re.sub(r"\.gamma$", ".weight", key)
+                name = re.sub(r"\.beta$", ".bias", name)
+                if name in clean:
+                    raise RuntimeError(f"Duplicate normalized checkpoint key {name}")
+                norm_t = _normalize_grn_singleton_shape(name, tensor, target_shapes)
+                clean[name] = norm_t.contiguous().clone()
+            source = scratch
+            save_safetensors_file(clean, str(Path(scratch) / "model.safetensors"))
+            kwargs = {"trust_remote_code": False, "local_files_only": True}
+        model, info = auto.from_pretrained(
+            source, config=cfg, dtype=dtype, use_safetensors=True,
+            output_loading_info=True, **kwargs, **opts,
+        )
+    aliases = validate_stage1_loading_info(model, info, raw, cfg, modality, mode)
+    if modality == "masked_text_encoder":
+        model._muat_masked_readout_mode = mode
+    model._muat_checkpoint_provenance = reconcile_manifest_vs_executed_param_provenance(
+        model, raw, row, aliases=aliases, is_bin=is_bin, modality=modality, mode=mode
+    )
+    return model.eval()
+
+
+def audit_subject_execution_dtype_and_readout(
+    model: nn.Module,
+    modality: str,
+    variant_kind: str,
+    compressed_scheme: str | None = None,
+) -> dict[str, Any]:
+    """Keep storage format distinct from the live floating forward weights."""
+    counts: dict[torch.dtype, int] = {}
+    for param in model.parameters():
+        if param.is_floating_point():
+            counts[param.dtype] = counts.get(param.dtype, 0) + param.numel()
+    dominant = max(counts, key=counts.__getitem__)
+    label = {torch.bfloat16: "BF16", torch.float32: "FP32", torch.float16: "FP16"}[dominant]
+    if len(counts) > 1:
+        label = f"MIXED_{label}"
+    storage = "NONE"
+    if compressed_scheme:
+        storage = compressed_scheme.split("_")[0]
+        if storage not in {"INT8", "NF4", "INT2"}:
+            raise RuntimeError(f"Unknown compressed scheme {storage}")
+        label = storage
+    elif variant_kind == "lora":
+        storage = "LORA_MERGED"
+        label += "_MERGED_LORA"
+    if modality in {"causal_lm", "causal_llm"}:
+        if model.get_output_embeddings() is None:
+            raise RuntimeError("Causal LM has no output head")
+        readout = "causal_lm_head_logits"
+    elif modality == "masked_text_encoder":
+        mode = getattr(model, "_muat_masked_readout_mode", None)
+        if mode is None:
+            if "ForSequenceClassification" in type(model).__name__:
+                mode = "native_sequence_classification"
+            elif model.get_output_embeddings() is not None:
+                mode = "native_masked_lm"
+            else:
+                mode = "deterministic_backbone_cosine"
+        readout = {
+            "native_masked_lm": "masked_lm_head_logits",
+            "native_sequence_classification": "sequence_classification_logits",
+            "deterministic_backbone_cosine": "encoder_hidden_state_projection",
+        }[mode]
+    elif "ForImageClassification" in type(model).__name__ or hasattr(model, "classifier"):
+        readout = "image_classification_logits"
+    else:
+        readout = "headless_vision_backbone_features"
+    audit = {
+        **getattr(model, "_muat_checkpoint_provenance", {}),
+        "actual_parameter_dtype": str(dominant),
+        "floating_elements_by_dtype": {str(k): v for k, v in counts.items()},
+        "compressed_storage_scheme": storage,
+        "dequantized_forward_dtype": str(dominant),
+        "native_readout_kind": readout,
+        "precision_scheme": label,
+    }
+    return {**audit, "precision": label, "execution_audit": audit}

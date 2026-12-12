@@ -73,12 +73,15 @@ from torch import nn
 
 from .flagship1_v1_8_remediation import (
     DEPENDENCY_SKIPPED_DISPOSITION,
+    TRAJECTORY_SCHEMES_3,
     ImmutableTrunkWeightReference,
     SafeBinLoadConfig,
+    apply_quantized_scheme_in_place_and_restore,
     build_v1_8_forensics_and_199_node_timing_model,
     count_unique_params_by_data_ptr_with_ceiling,
     load_pinned_hf_checkpoint_safe_weights_only,
     redact_diagnostic_exception_reason,
+    snapshot_subject_storage_and_reference,
 )
 from .full_ckpt_quant_transfer import (
     quantize_full_module_with_audit,
@@ -1386,7 +1389,7 @@ def apply_and_audit_peft_lora_on_subject(
             "unmatched_adapter_keys": unmatched_keys,
         }
         return audit, _restore
-    except Exception:
+    except Exception:  # Restore weights for any adapter or evaluation failure.
         _restore()
         raise
 
@@ -3728,6 +3731,27 @@ def iter_subject_precision_variants_streaming(
         if variant_names is not None
         else allowed_variants
     )
+    # Atlas trajectories are active views until the next yield or explicit close.
+    schemes = {name.split("_")[0]: name for name in TRAJECTORY_SCHEMES_3}
+    if req_variants and all(v in schemes or v in TRAJECTORY_SCHEMES_3 for v in req_variants):
+        if decoded_factors or descriptors:
+            raise ValueError("Atlas trajectories require an unmodified base")
+        snapshot = snapshot_subject_storage_and_reference(base_model)
+        try:
+            for name in req_variants:
+                with apply_quantized_scheme_in_place_and_restore(
+                    base_model,
+                    schemes.get(name, name),
+                    snapshot=snapshot,
+                    forward_dtype=simulation_forward_dtype,
+                ) as active:
+                    yield name, active.model, active.audit
+                del active
+        finally:
+            snapshot.saved_storages.clear()
+            del snapshot
+        return
+
     for v_req in req_variants:
         if v_req not in allowed_variants:
             raise ValueError(
@@ -9178,7 +9202,7 @@ def export_muat_behavioral_atlas_json(
                     "lineage_component_id": infer_atlas_lineage_group_id(node),
                     "modality": mod,
                     "node_id": str(node["node_id"]),
-                    "precision": str(node.get("precision", "BF16")),
+                    "precision": str(node.get("precision", "METADATA_ONLY_UNLOADED")),
                     "repo_id": str(node["repo_id"]),
                     "sha": str(node["sha"]),
                     "specialty": str(node.get("specialty", "stage2_frontier")),
@@ -9219,6 +9243,7 @@ def export_muat_behavioral_atlas_json(
                 "aa_mirror_z_predicted": node.get("aa_mirror_z_predicted"),
                 "ancestry_provenance": infer_atlas_ancestry_provenance(node),
                 "cross_family_nearest_neighbors": candidates[:top_k_cross_family_neighbors],
+                **node.get("execution_audit", {}),
                 "efficiency_metrology": node.get("efficiency_metrology"),
                 "family": fam,
                 "is_full_weight_subject": bool(node.get("is_full_weight_subject", True)),
@@ -9821,11 +9846,28 @@ def save_hash_verified_split_cache(
     tmp_dir.mkdir(parents=True, exist_ok=True)
     tmp_pt = tmp_dir / pt_p.name
     try:
-        torch.save(dict(payload), tmp_pt)
+        # Keep split caches compatible with the restricted weights-only unpickler.
+        def _sanitize_split_val(val: Any) -> Any:
+            if isinstance(val, dict):
+                return {_sanitize_split_val(k): _sanitize_split_val(v) for k, v in val.items()}
+            if isinstance(val, list):
+                return [_sanitize_split_val(v) for v in val]
+            if isinstance(val, tuple):
+                return tuple(_sanitize_split_val(v) for v in val)
+            if isinstance(val, np.generic):
+                return val.item()
+            if isinstance(val, np.ndarray):
+                return torch.from_numpy(val.copy())
+            if isinstance(val, Path):
+                return str(val)
+            return val
+
+        serializable = _sanitize_split_val(dict(payload))
+        torch.save(serializable, tmp_pt)
         raw_bytes = tmp_pt.read_bytes()
         pt_file_sha256 = hashlib.sha256(raw_bytes).hexdigest()
         content_sha256 = (
-            compute_deterministic_eval_bank_content_sha256(payload)
+            compute_deterministic_eval_bank_content_sha256(serializable)
             if split_role == "eval_only"
             else pt_file_sha256
         )
@@ -9898,7 +9940,7 @@ def load_hash_verified_split_cache(
 
     try:
         meta_doc = json.loads(meta_p.read_text(encoding="utf-8"))
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
         raise RuntimeError(f"Corrupted split cache metadata JSON '{meta_p}': {exc}") from exc
 
     if meta_doc.get("schema_version") != SPLIT_CACHE_SCHEMA_VERSION:
@@ -9952,8 +9994,8 @@ def load_hash_verified_split_cache(
                 )
 
     try:
-        loaded = torch.load(pt_p, map_location="cpu", weights_only=False)
-    except Exception as exc:
+        loaded = torch.load(pt_p, map_location="cpu", weights_only=True)
+    except Exception as exc:  # Normalize backend deserialization failures with cache path.
         raise RuntimeError(f"Failed to deserialize verified split cache '{pt_p}': {exc}") from exc
     if not isinstance(loaded, dict):
         raise TypeError(f"Expected dict payload in '{pt_p}', got {type(loaded).__name__}")
@@ -10406,7 +10448,7 @@ def _scan_and_reject_stale_freeze_receipts(
     for cand_p in sorted(receipt_dir.glob("*.json")):
         try:
             doc = json.loads(cand_p.read_text(encoding="utf-8"))
-        except Exception as exc:
+        except (OSError, ValueError) as exc:
             raise RuntimeError(
                 f"Corrupted JSON receipt '{cand_p}' in '{receipt_dir}': {exc}"
             ) from exc
@@ -14531,7 +14573,8 @@ def _run_stage1b_miniature_cpu_dry_run_body(
         variant_names=("int8_unmerged_qlora", "int8_fixed_scale_merged"),
     ):
         prec_variants[v_name] = v_mod
-    loaded_sh2 = torch.load(mini_sh2_pt, map_location="cpu", weights_only=False)
+    with torch.serialization.safe_globals([BaseOriginTangentFrame, UniversalLayerDescriptor]):
+        loaded_sh2 = torch.load(mini_sh2_pt, map_location="cpu", weights_only=True)
     ta_factors = loaded_sh2["merging_baseline_factors"]["task_arithmetic"]
     ties_factors = loaded_sh2["merging_baseline_factors"]["ties_merging"]
     dare_factors = loaded_sh2["merging_baseline_factors"]["dare_ties"]
