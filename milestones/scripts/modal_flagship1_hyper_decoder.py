@@ -209,6 +209,12 @@ PINNED_HISTORICAL_RECEIPT_V1_7_SHA256 = (
 PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256 = (
     "9adcca618d2ba7f7832d9c806e64fd531b1d5404d297dc17ddb52467d3aaf8d9"
 )
+PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_VOL_PATH = (
+    "stage1b_runs/stage1b_v1_10_f168eb80_20261212T1551Z/fit_only/quarantine_fingerprints_only.json"
+)
+PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256 = (
+    "e6a1cb9fb9bd2447edb69dbda442edc76f482ccdcb1f6eb39f4500c34022806d"
+)
 
 WAVE3_SUB1B_PARAM_THRESHOLD = 900_000_000
 WAVE3_VISION_REGIME_A_METHOD_LABELS: tuple[str, ...] = (
@@ -4713,10 +4719,80 @@ def _safe_run_id(value: str) -> str:
     return value
 
 
-def _claim_stage1b_run(volume: Any, run_id: str, digest: str, resume: bool) -> str:
+def _verify_one_way_quarantine_digest_bundle_stdlib(doc: Mapping[str, Any]) -> None:
+    """Pure-stdlib fail-closed check that a quarantine digest index is strictly one-way."""
+    if set(doc.keys()) != {"schema_version", "text_digests", "vision_digests"}:
+        raise RuntimeError(f"Unexpected one-way quarantine root keys: {sorted(doc.keys())}")
+    td = doc["text_digests"]
+    vd = doc["vision_digests"]
+    if not isinstance(td, Mapping) or not isinstance(vd, Mapping):
+        raise RuntimeError("Invalid text_digests / vision_digests mapping in quarantine index")
+    hex64 = re.compile(r"^[0-9a-f]{64}$")
+    req_td_keys = {
+        "banned_identifier_sha256",
+        "ngram13_sha256",
+        "ngram8_sha256",
+        "norm_sha256",
+        "raw_sha256",
+        "schema_version",
+    }
+    if set(td.keys()) != req_td_keys:
+        raise RuntimeError(f"Unexpected text_digests keys: {sorted(td.keys())}")
+    for k in req_td_keys - {"schema_version"}:
+        vals = td[k]
+        if not isinstance(vals, list) or not all(
+            isinstance(x, str) and hex64.fullmatch(x) for x in vals
+        ):
+            raise RuntimeError(f"Non-64-hex entry in one-way text_digests[{k!r}]")
+    req_vd_keys = {"dhash64_uint64", "dhash_max_hamming", "rgb_sha256", "schema_version"}
+    if set(vd.keys()) != req_vd_keys:
+        raise RuntimeError(f"Unexpected vision_digests keys: {sorted(vd.keys())}")
+    if not isinstance(vd["rgb_sha256"], list) or not all(
+        isinstance(x, str) and hex64.fullmatch(x) for x in vd["rgb_sha256"]
+    ):
+        raise RuntimeError("Non-64-hex entry in one-way vision_digests['rgb_sha256']")
+    if not isinstance(vd["dhash64_uint64"], list) or not all(
+        isinstance(x, int) and not isinstance(x, bool) and 0 <= x < (1 << 64)
+        for x in vd["dhash64_uint64"]
+    ):
+        raise RuntimeError("Invalid uint64 entry in one-way vision_digests['dhash64_uint64']")
+
+
+def _load_and_verify_pinned_one_way_quarantine_bytes(volume: Any) -> bytes:
+    """Load & SHA-256-verify the strictly one-way quarantine digest index for Wave-1 seeding."""
+    raw = b"".join(
+        volume.read_file(PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_VOL_PATH)
+    )
+    actual_sha = hashlib.sha256(raw).hexdigest()
+    if actual_sha != PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256:
+        raise RuntimeError(
+            "Pinned one-way quarantine digest index SHA-256 mismatch: "
+            f"{actual_sha} != {PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256}"
+        )
+    _verify_one_way_quarantine_digest_bundle_stdlib(json.loads(raw.decode("utf-8")))
+    return raw
+
+
+def _claim_stage1b_run(
+    volume: Any,
+    run_id: str,
+    digest: str,
+    resume: bool,
+    *,
+    one_way_quarantine_bytes: bytes | None = None,
+) -> str:
     """Claim once before parallel fan-out. Resume into a fresh immutable attempt."""
     root = f"stage1b_runs/{_safe_run_id(run_id)}"
     marker = _canonical_bytes({"expected_manifest_sha256": digest, "run_id": run_id})
+    if one_way_quarantine_bytes is not None:
+        q_sha = hashlib.sha256(one_way_quarantine_bytes).hexdigest()
+        if q_sha != PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256:
+            raise RuntimeError(
+                f"Refusing _claim_stage1b_run with unverified quarantine digest {q_sha}"
+            )
+        _verify_one_way_quarantine_digest_bundle_stdlib(
+            json.loads(one_way_quarantine_bytes.decode("utf-8"))
+        )
     if resume:
         if b"".join(volume.read_file(f"{root}/dispatch.json")) != marker:
             raise RuntimeError("Stage-1B resume manifest mismatch")
@@ -4732,6 +4808,11 @@ def _claim_stage1b_run(volume: Any, run_id: str, digest: str, resume: bool) -> s
             raise RuntimeError("Stage-1B run directory is non-empty")
     with volume.batch_upload(force=False) as upload:
         upload.put_file(io.BytesIO(marker), f"{root}/dispatch.json")
+        if one_way_quarantine_bytes is not None:
+            upload.put_file(
+                io.BytesIO(one_way_quarantine_bytes),
+                f"{root}/fit_only/quarantine_fingerprints_only.json",
+            )
     return root
 
 
@@ -6298,6 +6379,7 @@ def _prepare_stage1b_fit_only_splits(
     stage_dir: Path,
     *,
     scratch_cache_dir: Path | None = None,
+    require_one_way_quarantine_index: bool = False,
 ) -> dict[str, Any]:
     """Wave-1 fit-only split builder (`0` held-out `D_eval` or `'test'` access!).
 
@@ -6341,6 +6423,19 @@ def _prepare_stage1b_fit_only_splits(
 
         # Optional one-way cryptographic digest quarantine index (0 raw prompts/labels!)
         digest_idx_path = fit_dir / "quarantine_fingerprints_only.json"
+        if require_one_way_quarantine_index:
+            if digest_idx_path.is_symlink() or not digest_idx_path.exists():
+                raise RuntimeError(
+                    "Missing pre-staged fit_only/quarantine_fingerprints_only.json "
+                    f"in production Wave 1 under {fit_dir}!"
+                )
+            q_bytes = digest_idx_path.read_bytes()
+            q_sha = hashlib.sha256(q_bytes).hexdigest()
+            if q_sha != PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256:
+                raise RuntimeError(
+                    "Wave-1 quarantine_fingerprints_only.json SHA-256 mismatch: "
+                    f"{q_sha} != {PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256}"
+                )
         if digest_idx_path.exists():
             q_doc = json.loads(digest_idx_path.read_text(encoding="utf-8"))
             verify_quarantine_digest_index_is_one_way_only(q_doc)
@@ -6482,8 +6577,14 @@ def _merge_fit_bundles_for_overlap_audit(
                                 [t_imgs[i] for i in range(int(t_imgs.shape[0]))]
                             )
     return {
-        "d_kl_train_texts": merged_tr,
-        "d_kl_val_texts": merged_val,
+        "d_kl_train_texts": {
+            k: list(dict.fromkeys(str(x) for x in vals))
+            for k, vals in merged_tr.items()
+        },
+        "d_kl_val_texts": {
+            k: list(dict.fromkeys(str(x) for x in vals))
+            for k, vals in merged_val.items()
+        },
         "d_kl_vision_u8_for_post_freeze_audit": merged_vis,
     }
 
@@ -6493,6 +6594,8 @@ def _prepare_stage1b_eval_only_splits(
     stage_dir: Path,
     *,
     fit_bundle_for_post_freeze_verification: dict[str, Any] | None = None,
+    scratch_cache_dir: Path | None = None,
+    enforce_existing_quarantine_digest_parity: bool = False,
 ) -> dict[str, Any]:
     """Wave-3-ONLY held-out `640`-item LLM & `768`-image Vision evaluation split builder.
 
@@ -6545,8 +6648,59 @@ def _prepare_stage1b_eval_only_splits(
     )
 
     eval_dir = stage_dir / "eval_only"
-    cache_pt = eval_dir / "eval_splits.pt"
-    meta_json = eval_dir / "eval_splits_meta.json"
+    target_eval_dir = eval_dir if scratch_cache_dir is None else Path(scratch_cache_dir)
+    cache_pt = target_eval_dir / "eval_splits.pt"
+    meta_json = target_eval_dir / "eval_splits_meta.json"
+
+    def _run_bound_disjointness_audit(
+        eval_doc: Mapping[str, Any],
+        *,
+        eval_sha_str: str,
+        expected_freeze_sha_str: str,
+    ) -> dict[str, Any]:
+        if not enforce_existing_quarantine_digest_parity:
+            return verify_post_freeze_fit_eval_disjointness_and_bind(
+                combined_fit_for_audit,
+                eval_doc,
+                fit_bank_sha256=active_fit_sha,
+                eval_bank_sha256=eval_sha_str,
+                freeze_doc=freeze_doc,
+                expected_eval_bound_freeze_sha256=expected_freeze_sha_str,
+                fit_digest_index_path=fit_digest_index_path,
+            )
+        if fit_digest_index_path.is_symlink() or not fit_digest_index_path.exists():
+            raise RuntimeError(
+                "Missing pre-staged fit_only/quarantine_fingerprints_only.json "
+                f"at Wave-3 verification under {fit_dir}!"
+            )
+        prestaged_bytes = fit_digest_index_path.read_bytes()
+        prestaged_sha = hashlib.sha256(prestaged_bytes).hexdigest()
+        if prestaged_sha != PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256:
+            raise RuntimeError(
+                "Pre-staged quarantine_fingerprints_only.json SHA-256 drift in Wave 3: "
+                f"{prestaged_sha} != {PINNED_STAGE1B_ONE_WAY_QUARANTINE_DIGEST_INDEX_SHA256}"
+            )
+        with tempfile.TemporaryDirectory(
+            prefix="stage1b_wave3_quarantine_verify_", dir="/tmp"
+        ) as q_tmp_dir:
+            tmp_q_path = Path(q_tmp_dir) / "quarantine_fingerprints_only.json"
+            aud_out = verify_post_freeze_fit_eval_disjointness_and_bind(
+                combined_fit_for_audit,
+                eval_doc,
+                fit_bank_sha256=active_fit_sha,
+                eval_bank_sha256=eval_sha_str,
+                freeze_doc=freeze_doc,
+                expected_eval_bound_freeze_sha256=expected_freeze_sha_str,
+                fit_digest_index_path=tmp_q_path,
+            )
+            live_q_bytes = tmp_q_path.read_bytes()
+            live_q_sha = hashlib.sha256(live_q_bytes).hexdigest()
+            if live_q_bytes != prestaged_bytes:
+                raise RuntimeError(
+                    "Wave-3 live D_eval one-way quarantine digest index mismatch vs "
+                    f"Wave-1 pre-staged index: {live_q_sha} != {prestaged_sha}"
+                )
+            return aud_out
 
     eval_ds_ids = (
         "livecodebench/code_generation_lite",
@@ -6565,7 +6719,7 @@ def _prepare_stage1b_eval_only_splits(
     )
     eval_revs = {k: PINNED_STAGE1B_DATASET_REVISIONS[k] for k in eval_ds_ids}
 
-    if cache_pt.exists() and meta_json.exists():
+    if scratch_cache_dir is None and cache_pt.exists() and meta_json.exists():
         loaded, eval_meta = load_hash_verified_split_cache(
             cache_pt,
             meta_json,
@@ -6590,14 +6744,10 @@ def _prepare_stage1b_eval_only_splits(
             or (loaded.get("firewall_audit") or {}).get("pre_eval_freeze_sha256")
             or ""
         )
-        live_audit = verify_post_freeze_fit_eval_disjointness_and_bind(
-            combined_fit_for_audit,
+        live_audit = _run_bound_disjointness_audit(
             loaded,
-            fit_bank_sha256=active_fit_sha,
-            eval_bank_sha256=eval_bank_sha256,
-            freeze_doc=freeze_doc,
-            expected_eval_bound_freeze_sha256=cached_bound_freeze_sha,
-            fit_digest_index_path=fit_digest_index_path,
+            eval_sha_str=eval_bank_sha256,
+            expected_freeze_sha_str=cached_bound_freeze_sha,
         )
         loaded["eval_bank_sha256"] = eval_bank_sha256
         loaded["eval_splits_pt_file_sha256"] = eval_pt_file_sha256
@@ -7049,14 +7199,10 @@ def _prepare_stage1b_eval_only_splits(
         or eval_meta.get("pt_file_sha256")
         or ""
     )
-    live_audit = verify_post_freeze_fit_eval_disjointness_and_bind(
-        combined_fit_for_audit,
+    live_audit = _run_bound_disjointness_audit(
         payload,
-        fit_bank_sha256=active_fit_sha,
-        eval_bank_sha256=eval_bank_sha256,
-        freeze_doc=freeze_doc,
-        expected_eval_bound_freeze_sha256=str(freeze_doc["pre_eval_freeze_sha256"]),
-        fit_digest_index_path=fit_digest_index_path,
+        eval_sha_str=eval_bank_sha256,
+        expected_freeze_sha_str=str(freeze_doc["pre_eval_freeze_sha256"]),
     )
     payload["eval_bank_sha256"] = eval_bank_sha256
     payload["eval_splits_pt_file_sha256"] = eval_pt_file_sha256
@@ -8904,7 +9050,11 @@ def run_stage1b_fit_gpu_worker(
             # WAVE 1 · SHARD 1: Fit-ONLY Vision + BERT + Sub-1B M2 targets, teacher caches, & frames
             # ----------------------------------------------------------
             if shard_id == 1:
-                fit_splits = _prepare_stage1b_fit_only_splits(hf_token, stage_dir)
+                fit_splits = _prepare_stage1b_fit_only_splits(
+                    hf_token,
+                    stage_dir,
+                    require_one_way_quarantine_index=True,
+                )
                 live_fit_sha = str(fit_splits["fit_bank_sha256"])
                 binding = _fit_shard1_binding(
                     shard_spec, s1_by_repo, fit_bank_sha256=live_fit_sha
@@ -9350,6 +9500,7 @@ def run_stage1b_fit_gpu_worker(
                         hf_token,
                         stage_dir,
                         scratch_cache_dir=Path(sh2_fit_tmp),
+                        require_one_way_quarantine_index=True,
                     )
                 live_fit_sha2 = str(fit_splits["fit_bank_sha256"])
                 binding2 = _fit_shard2_binding(
@@ -10271,7 +10422,7 @@ def run_stage1b_eval_gpu_worker(
         )
         pre_sha = str(freeze_doc["pre_eval_freeze_sha256"])
         sel_sha = str(freeze_doc["selected_weights_and_readouts_sha256"])
-        fit_splits = _prepare_stage1b_fit_only_splits(hf_token, stage_dir)
+        fit_splits = _load_existing_canonical_stage1b_fit_only_splits(stage_dir)
         fit_sha = str(fit_splits["fit_bank_sha256"])
         if freeze_doc.get("fit_bank_sha256") and fit_sha != str(
             freeze_doc["fit_bank_sha256"]
@@ -10280,11 +10431,25 @@ def run_stage1b_eval_gpu_worker(
                 f"fit_bank_sha256 drift vs pre_eval_freeze_manifest: "
                 f"{fit_sha} != {freeze_doc['fit_bank_sha256']}"
             )
-        eval_splits = _prepare_stage1b_eval_only_splits(
-            hf_token,
-            stage_dir,
-            fit_bundle_for_post_freeze_verification=fit_splits,
-        )
+        if shard_id == 4:
+            eval_splits = _prepare_stage1b_eval_only_splits(
+                hf_token,
+                stage_dir,
+                fit_bundle_for_post_freeze_verification=fit_splits,
+                scratch_cache_dir=None,
+                enforce_existing_quarantine_digest_parity=True,
+            )
+        else:
+            with tempfile.TemporaryDirectory(
+                prefix=f"stage1b_shard{shard_id}_eval_scratch_", dir="/tmp"
+            ) as sh_eval_tmp:
+                eval_splits = _prepare_stage1b_eval_only_splits(
+                    hf_token,
+                    stage_dir,
+                    fit_bundle_for_post_freeze_verification=fit_splits,
+                    scratch_cache_dir=Path(sh_eval_tmp),
+                    enforce_existing_quarantine_digest_parity=True,
+                )
         eval_sha = str(eval_splits["eval_bank_sha256"])
         eval_manifest_sha = str(eval_splits["d_eval_item_manifest_sha256"])
         cand_dir = stage_dir / "eval_candidates"
@@ -12010,8 +12175,15 @@ def main(
         )
 
         try:
+            pinned_q_bytes = _load_and_verify_pinned_one_way_quarantine_bytes(
+                flagship1_stage1b_volume
+            )
             run_path = _claim_stage1b_run(
-                flagship1_stage1b_volume, run_id, digest, bool(resume_stage1b_run_id)
+                flagship1_stage1b_volume,
+                run_id,
+                digest,
+                bool(resume_stage1b_run_id),
+                one_way_quarantine_bytes=pinned_q_bytes,
             )
             binding = {
                 "expected_manifest_sha256": digest,
