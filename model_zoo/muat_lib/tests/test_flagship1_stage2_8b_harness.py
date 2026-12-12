@@ -1,4 +1,4 @@
-"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.2)."""
+"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.3)."""
 from __future__ import annotations
 
 import copy
@@ -16,21 +16,28 @@ from safetensors.torch import save_file as save_safetensors_file
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
+    A100_80GB_PUBLISHED_USD_PER_SEC,
+    BUDGET_SUM_ABS_TOL,
     DEFAULT_SHARED_WRITER_MAX_TOTAL_BUFFER_BYTES,
     DEFAULT_SINGLE_WRITER_MAX_BUFFER_BYTES,
     FLAGSHIP_8B_ARCH_SPECS,
     GATE_2A_HARD_RESERVATION_CEILING_USD,
     GATE_2B_HARD_RESERVATION_CEILING_USD,
+    L40S_48GB_PUBLISHED_USD_PER_SEC,
+    MAX_RELOAD_EXTRA_BYTES_ABOVE_BF16_MODEL,
     PEAK_CONCURRENT_FP64_MERGE_MATRICES,
     PEAK_CONCURRENT_FULL_BF16_MODELS,
     PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256,
+    PINNED_HISTORICAL_CPU_RECEIPT_V1_2_SHA256,
     PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256,
     PINNED_HISTORICAL_MANIFEST_V1_1_SHA256,
+    PINNED_HISTORICAL_MANIFEST_V1_2_SHA256,
     PINNED_HISTORICAL_MANIFEST_V1_SHA256,
     PRE_STAGE2_TOTAL_BASELINE_USD,
     PROJECT_ABSOLUTE_CEILING_USD,
     PROMPT_ONLY_WHITELIST_KEYS,
     RELOAD_LOGIT_ABS_TOL,
+    RELOAD_STREAM_CHUNK_ELEMS,
     STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS,
     STAGE1_EXACT_REPEATED_PANEL_SPEC,
     STAGE1B_REFERENCE_COMMIT_SHA,
@@ -38,8 +45,14 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     STAGE2_EVAL_PROMPT_TOKEN_BUDGET,
     STAGE2_EVAL_SEQ_LEN_BUDGET,
     STAGE2_FP64_MAX_SINGLE_MATRIX_MIB,
+    STAGE2_FROZEN_WORKER_DECORATOR_SPECS,
+    STAGE2_GATE_2A_DECISION_ARMS,
+    STAGE2_GATE_2B_REMAINING_ARMS,
+    STAGE2_GRADER_VERSION_SHA256,
     STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB,
     STAGE2_PEAK_VRAM_CEILING_GIB,
+    STAGE2_REGIME_A_QWEN25_7B_ARMS,
+    STAGE2_REGIME_B_UNSEEN_8B_ARMS,
     STAGE2_TOTAL_EVAL_ITEMS,
     STAGE2_WAVE3_NAMED_ARM_ROSTER,
     STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC,
@@ -47,6 +60,8 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     BalancedSvdStreamConfig,
     CapturedSourceExportReference,
     FourArmMergeConfig,
+    Gate2BConditionalConfig,
+    HierarchicalBootstrapConfig,
     PreJudgeValidationContract,
     PromptOnlyEvalRequest,
     ScratchScopeConfig,
@@ -68,23 +83,31 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     build_arch_spec_from_model_record,
     build_compact_synthetic_causal_lm,
     build_default_wave3_freeze_manifest,
+    build_live_arm_weights_map,
     build_offline_synthetic_fast_tokenizer,
     build_stage2_aa_mirror_eval_bank_skeleton,
     build_stage2_lineage_components_and_lofo_folds,
     build_valid_wave3_arm_shards_fixture,
     compare_int8_unmerged_adapter_vs_fixed_scale_merged,
+    compute_aa_mirror_equal_pillar_composite,
+    compute_default_aggregate_arms_weights_sha256,
     compute_eval_bank_sha256,
     compute_gold_test_payload_sha256,
+    compute_hierarchical_aa_mirror_bootstrap,
     compute_role_bank_sha256,
     compute_single_matrix_fp64_mib,
     compute_stage2_8b_vram_and_throughput_plan,
     default_deterministic_coding_grader,
+    default_repeated_panel_source_metadata,
     encode_stage2_8b_matrix_descriptors,
+    evaluate_gate_2a_decision_consume_once,
+    evaluate_gate_2b_conditional_remaining14_consume_once,
     evaluate_sealed_wave3_arms_consume_once,
     export_and_verify_standalone_sharded_bf16_checkpoint,
     measure_live_cpu_tensor_storage_bytes,
     parse_safetensors_header_json,
     quantize_per_channel_symmetric_int8,
+    recompute_freeze_manifest_sha256,
     reconcile_model_safetensors_headers,
     resolve_explicit_head_dim,
     run_exact_cap_bucketed_generation,
@@ -98,6 +121,7 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     verify_exported_sharded_bf16_reload,
     verify_four_role_probe_firewall,
     verify_panel_cross_scale_eligibility,
+    verify_repeated_panel_cross_scale_eligibility,
     verify_stage2_8b_prep_ast_zero_gpu_and_zero_upload,
     verify_zero_cross_fold_lineage_edges,
 )
@@ -117,16 +141,26 @@ EXPECTED_EMBED_PARAMS = 512
 EXPECTED_28_TRUNK_KEYS = 28
 EXPECTED_8_SPECS = 8
 EXPECTED_7_WAVES = 7
+EXPECTED_15_REGIME_A_ARMS = 15
+EXPECTED_5_REGIME_B_ARMS = 5
+EXPECTED_6_GATE_2A_ARMS = 6
+EXPECTED_14_GATE_2B_ARMS = 14
 EXPECTED_20_WAVE3_ARMS = 20
 EXPECTED_10_BENCHMARKS = 10
 EXPECTED_64_HEX_LEN = 64
 EXPECTED_8_FALSIFIERS = 8
 EXPECTED_23_PROBE_TOKENS = 23
 EXPECTED_22_SHORTENED_TOKENS = 22
-EXPECTED_CUMULATIVE_WORST_CASE_USD = 82.25
-EXPECTED_REMAINING_BUFFER_USD = 17.75
+EXPECTED_CUMULATIVE_WORST_CASE_USD = 83.4844
+EXPECTED_REMAINING_BUFFER_USD = 16.5156
+EXPECTED_PUBLISHED_A100_PER_SEC = 0.000747
+EXPECTED_PUBLISHED_L40S_PER_SEC = 0.000553
+EXPECTED_CODING_ONLY_EQUAL_PILLAR_SCORE = 0.25
+EXPECTED_CODING_ONLY_UNWEIGHTED_ITEM_MEAN = 0.30
+UNCHUNKED_3X_FP32_8M_ELEMS_BYTES = 3 * 4096 * 2048 * 4
+QWEN3_8B_PHASE3_CEILING_GIB = 16.0
 TIGHT_SHARED_BUDGET_BYTES = 512
-MAX_CPU_PREP_SUBCAP_USD = 0.40
+MAX_CPU_PREP_SUBCAP_USD = 0.60
 MIN_DISTINCT_EDIT_SHIFT = 1e-3
 MIN_SHARDS_FOR_MULTI = 2
 PEAK_HOST_MULTIPLIER_LIMIT = 2.0
@@ -134,8 +168,8 @@ ZERO_DUAL_MODEL_RELOAD_FACTOR = 1.5
 BETWEEN_MODELS_RESIDUAL_FACTOR = 0.25
 
 
-def test_historical_v1_and_v1_1_artifacts_sha256_immutability() -> None:
-    """Historical v1.0 AND v1.1 manifests and CPU receipts remain 100% untouched."""
+def test_historical_v1_v1_1_and_v1_2_artifacts_sha256_immutability() -> None:
+    """Historical v1.0, v1.1, AND v1.2 manifests and CPU receipts stay untouched."""
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
     expected_files = {
         "flagship1_stage2_8b_cpu_receipt_v1.json": (
@@ -144,9 +178,15 @@ def test_historical_v1_and_v1_1_artifacts_sha256_immutability() -> None:
         "flagship1_stage2_8b_cpu_receipt_v1_1.json": (
             PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256
         ),
+        "flagship1_stage2_8b_cpu_receipt_v1_2.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_2_SHA256
+        ),
         "flagship1_stage2_8b_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
         "flagship1_stage2_8b_manifest_v1_1.json": (
             PINNED_HISTORICAL_MANIFEST_V1_1_SHA256
+        ),
+        "flagship1_stage2_8b_manifest_v1_2.json": (
+            PINNED_HISTORICAL_MANIFEST_V1_2_SHA256
         ),
     }
     for fname, exp_sha in expected_files.items():
@@ -1269,12 +1309,13 @@ def test_item2_cross_shard_arm_weight_binding_and_mandatory_coding_grader() -> N
     eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
     bank_sha = compute_eval_bank_sha256(eval_bank)
     gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    agg_w_sha = compute_default_aggregate_arms_weights_sha256()
     five_hashes = Stage2FiveHashProvenance(
         p_enc_bank_sha256="1" * 64,
         d_kl_train_bank_sha256="2" * 64,
         d_kl_val_bank_sha256="3" * 64,
         d_eval_sealed_bank_sha256=bank_sha,
-        frozen_weights_sha256="4" * 64,
+        frozen_weights_sha256=agg_w_sha,
     )
     fman = build_default_wave3_freeze_manifest(eval_bank, five_hashes=five_hashes)
     valid_shards = build_valid_wave3_arm_shards_fixture(
@@ -1291,14 +1332,14 @@ def test_item2_cross_shard_arm_weight_binding_and_mandatory_coding_grader() -> N
     )
     assert res["arm_count"] == EXPECTED_20_WAVE3_ARMS
 
-    # 1. Swapping shards of hyper_tangent_bf16 & anchor_qwen3_8b_base -> ValueError
+    arm_ht = "rega_qwen25_7b:hyper_tangent_bf16"
+    arm_q3 = "anchor:qwen3_8b_origin"
+
+    # 1. Swapping shards of rega_qwen25_7b:hyper_tangent_bf16 & anchor:qwen3_8b_origin
     swapped_arms = copy.deepcopy(valid_shards)
-    (
-        swapped_arms["hyper_tangent_bf16"],
-        swapped_arms["anchor_qwen3_8b_base"],
-    ) = (
-        swapped_arms["anchor_qwen3_8b_base"],
-        swapped_arms["hyper_tangent_bf16"],
+    swapped_arms[arm_ht], swapped_arms[arm_q3] = (
+        swapped_arms[arm_q3],
+        swapped_arms[arm_ht],
     )
     with pytest.raises(ValueError, match="Outer-arm binding mismatch"):
         validate_pre_judge_eval_shards(
@@ -1306,18 +1347,17 @@ def test_item2_cross_shard_arm_weight_binding_and_mandatory_coding_grader() -> N
         )
 
     # Even if attacker rewrites arm_id, arm_weights_sha256 still catches the swap!
-    for sh in swapped_arms["hyper_tangent_bf16"]:
-        sh["arm_id"] = "hyper_tangent_bf16"
-    for sh in swapped_arms["anchor_qwen3_8b_base"]:
-        sh["arm_id"] = "anchor_qwen3_8b_base"
+    for sh in swapped_arms[arm_ht]:
+        sh["arm_id"] = arm_ht
+    for sh in swapped_arms[arm_q3]:
+        sh["arm_id"] = arm_q3
     with pytest.raises(ValueError, match="Arm weights SHA-256 mismatch"):
         validate_pre_judge_eval_shards(
             eval_bank, swapped_arms, contract=valid_contract
         )
 
     # 2. Missing coding_grader=None raises ValueError BEFORE consuming a sealed look!
-    guard = Stage2EvalSplitAccessGuard(bank_sha)
-    guard.freeze_stage2_weights("4" * 64)
+    guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(fman)
     no_grader_contract = PreJudgeValidationContract(
         five_hashes=five_hashes,
         freeze_manifest=fman,
@@ -1330,7 +1370,7 @@ def test_item2_cross_shard_arm_weight_binding_and_mandatory_coding_grader() -> N
             eval_bank,
             valid_shards,
             contract=no_grader_contract,
-            live_weights_digest_fn=lambda: "4" * 64,
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
         )
     assert guard.authorized_sealed_looks == 0
 
@@ -1342,18 +1382,18 @@ def test_item2_cross_shard_arm_weight_binding_and_mandatory_coding_grader() -> N
         ("shard_role", "fit_only_rogue_shard"),
     ):
         bad_sh = copy.deepcopy(valid_shards)
-        bad_sh["hyper_tangent_bf16"][1][bad_field] = bad_val
+        bad_sh[arm_ht][1][bad_field] = bad_val
         with pytest.raises(ValueError, match=bad_field):
             validate_pre_judge_eval_shards(eval_bank, bad_sh, contract=valid_contract)
 
     # 4. Misordered shards [shard_1, shard_0] or misordered within-shard items rejected
     rev_shards = copy.deepcopy(valid_shards)
-    rev_shards["hyper_tangent_bf16"] = list(reversed(rev_shards["hyper_tangent_bf16"]))
+    rev_shards[arm_ht] = list(reversed(rev_shards[arm_ht]))
     with pytest.raises(ValueError, match="Overlapping or misordered shard partition"):
         validate_pre_judge_eval_shards(eval_bank, rev_shards, contract=valid_contract)
 
     within_rev = copy.deepcopy(valid_shards)
-    rows0 = within_rev["hyper_tangent_bf16"][0]["rows"]
+    rows0 = within_rev[arm_ht][0]["rows"]
     rows0[0], rows0[1] = rows0[1], rows0[0]
     with pytest.raises(ValueError, match="Non-monotonic or duplicate within-shard"):
         validate_pre_judge_eval_shards(eval_bank, within_rev, contract=valid_contract)
@@ -1366,12 +1406,13 @@ def test_item2_immutable_receipt_caller_mutation_and_cross_process_o_excl_lock(
     eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
     bank_sha = compute_eval_bank_sha256(eval_bank)
     gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    agg_w_sha = compute_default_aggregate_arms_weights_sha256()
     five_hashes = Stage2FiveHashProvenance(
         p_enc_bank_sha256="1" * 64,
         d_kl_train_bank_sha256="2" * 64,
         d_kl_val_bank_sha256="3" * 64,
         d_eval_sealed_bank_sha256=bank_sha,
-        frozen_weights_sha256="a" * 64,
+        frozen_weights_sha256=agg_w_sha,
     )
     fman = build_default_wave3_freeze_manifest(eval_bank, five_hashes=five_hashes)
     valid_shards = build_valid_wave3_arm_shards_fixture(
@@ -1384,35 +1425,34 @@ def test_item2_immutable_receipt_caller_mutation_and_cross_process_o_excl_lock(
         coding_grader=default_deterministic_coding_grader,
     )
 
+    arm_ht = "rega_qwen25_7b:hyper_tangent_bf16"
     claim_dir = tmp_path / "durable_claim_vol"
-    guard = Stage2EvalSplitAccessGuard(bank_sha, claim_dir=claim_dir)
-    guard.freeze_stage2_weights("a" * 64)
+    guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(fman, claim_dir=claim_dir)
 
     first = evaluate_sealed_wave3_arms_consume_once(
         guard,
         eval_bank,
         valid_shards,
         contract=contract,
-        live_weights_digest_fn=lambda: "a" * 64,
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
     )
     assert first["from_idempotent_cache"] is False
     assert first["authorized_sealed_looks"] == 1
-    orig_score = first["payload"]["arms"]["hyper_tangent_bf16"]["score"]
+    orig_score = first["payload"]["arms"][arm_ht]["score"]
+    claim_id_sha = first["claim_identity_sha256"]
 
     # Astra Attack 2.3: Mutate returned dict in caller memory to 999!
-    first["payload"]["arms"]["hyper_tangent_bf16"]["score"] = 999
+    first["payload"]["arms"][arm_ht]["score"] = 999
     retry = evaluate_sealed_wave3_arms_consume_once(
         guard,
         eval_bank,
         valid_shards,
         contract=contract,
-        live_weights_digest_fn=lambda: "a" * 64,
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
     )
     assert retry["from_idempotent_cache"] is True
     assert retry["authorized_sealed_looks"] == 1
-    assert retry["payload"]["arms"]["hyper_tangent_bf16"]["score"] == pytest.approx(
-        orig_score
-    )
+    assert retry["payload"]["arms"][arm_ht]["score"] == pytest.approx(orig_score)
 
     # Separate Python process on shared claim_dir CANNOT take a second fresh look!
     sub_code = (
@@ -1424,18 +1464,19 @@ def test_item2_immutable_receipt_caller_mutation_and_cross_process_o_excl_lock(
         ")\n"
         f"cdir = Path({str(claim_dir)!r})\n"
         f"g = Stage2EvalSplitAccessGuard({bank_sha!r}, claim_dir=cdir)\n"
-        "g.freeze_stage2_weights('a' * 64)\n"
+        f"g.freeze_stage2_weights({agg_w_sha!r})\n"
         "try:\n"
-        "    g.request_split('D_eval_sealed', live_weights_sha256='a' * 64)\n"
+        f"    g.request_split('D_eval_sealed', live_weights_sha256={agg_w_sha!r})\n"
         "    sys.exit(2)\n"
         "except SealedEvalAccessViolationError:\n"
         "    pass\n"
         "rep = g.execute_consume_once_with_idempotent_cache(\n"
-        "    lambda: 'a' * 64,\n"
-        "    lambda: {'arms': {'hyper_tangent_bf16': {'score': -1}}},\n"
+        f"    lambda: {agg_w_sha!r},\n"
+        f"    lambda: {{'arms': {{{arm_ht!r}: {{'score': -1}}}}}},\n"
+        f"    claim_identity_sha256={claim_id_sha!r},\n"
         ")\n"
         "assert rep['from_idempotent_cache'] is True\n"
-        "sc = rep['payload']['arms']['hyper_tangent_bf16']['score']\n"
+        f"sc = rep['payload']['arms'][{arm_ht!r}]['score']\n"
         f"assert abs(sc - {orig_score!r}) < 1e-9\n"
     )
     proc = subprocess.run(
@@ -1451,10 +1492,12 @@ def test_item2_immutable_receipt_caller_mutation_and_cross_process_o_excl_lock(
     assert guard.cached_receipt_path is not None
     guard.cached_receipt_path.write_bytes(b'{"tampered":true}')
     guard2 = Stage2EvalSplitAccessGuard(bank_sha, claim_dir=claim_dir)
-    guard2.freeze_stage2_weights("a" * 64)
+    guard2.freeze_stage2_weights(agg_w_sha)
     with pytest.raises(SealedEvalAccessViolationError, match="SHA-256 tamper"):
         guard2.execute_consume_once_with_idempotent_cache(
-            lambda: "a" * 64, lambda: {"ok": True}
+            lambda: agg_w_sha,
+            lambda: {"ok": True},
+            claim_identity_sha256=claim_id_sha,
         )
 
 
@@ -1637,12 +1680,13 @@ def test_wave3_payload_validator_rejects_overcap_neg_missing_and_swapped() -> No
     eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
     bank_sha = compute_eval_bank_sha256(eval_bank)
     gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    agg_w_sha = compute_default_aggregate_arms_weights_sha256()
     five_hashes = Stage2FiveHashProvenance(
         p_enc_bank_sha256="1" * 64,
         d_kl_train_bank_sha256="2" * 64,
         d_kl_val_bank_sha256="3" * 64,
         d_eval_sealed_bank_sha256=bank_sha,
-        frozen_weights_sha256="4" * 64,
+        frozen_weights_sha256=agg_w_sha,
     )
     fman = build_default_wave3_freeze_manifest(eval_bank, five_hashes=five_hashes)
     contract = PreJudgeValidationContract(
@@ -1658,35 +1702,36 @@ def test_wave3_payload_validator_rejects_overcap_neg_missing_and_swapped() -> No
     res = validate_pre_judge_eval_shards(eval_bank, valid_shards, contract=contract)
     assert res["arm_count"] == EXPECTED_20_WAVE3_ARMS
 
+    arm_ht = "rega_qwen25_7b:hyper_tangent_bf16"
     over_cap = copy.deepcopy(valid_shards)
-    over_cap["hyper_tangent_bf16"][0]["rows"][0]["actual_generated_tokens"] = 2048
+    over_cap[arm_ht][0]["rows"][0]["actual_generated_tokens"] = 2048
     with pytest.raises(Stage2ContractViolationError, match="token cap breach"):
         validate_pre_judge_eval_shards(eval_bank, over_cap, contract=contract)
 
     neg_tok = copy.deepcopy(valid_shards)
-    neg_tok["hyper_tangent_bf16"][0]["rows"][0]["actual_generated_tokens"] = -1
+    neg_tok[arm_ht][0]["rows"][0]["actual_generated_tokens"] = -1
     with pytest.raises(Stage2ContractViolationError, match="token cap breach"):
         validate_pre_judge_eval_shards(eval_bank, neg_tok, contract=contract)
 
     no_resp = copy.deepcopy(valid_shards)
-    no_resp["hyper_tangent_bf16"][0]["rows"][0]["response_text"] = None
+    no_resp[arm_ht][0]["rows"][0]["response_text"] = None
     with pytest.raises(Stage2ContractViolationError, match="response_text"):
         validate_pre_judge_eval_shards(eval_bank, no_resp, contract=contract)
 
     bad_bench = copy.deepcopy(valid_shards)
-    bad_bench["hyper_tangent_bf16"][0]["rows"][0]["sub_benchmark"] = "GSM8K-64"
+    bad_bench[arm_ht][0]["rows"][0]["sub_benchmark"] = "GSM8K-64"
     with pytest.raises(Stage2ContractViolationError, match="wrong sub_benchmark"):
         validate_pre_judge_eval_shards(eval_bank, bad_bench, contract=contract)
 
     swapped = copy.deepcopy(valid_shards)
-    r0 = swapped["hyper_tangent_bf16"][0]["rows"][0]
-    r1 = swapped["hyper_tangent_bf16"][0]["rows"][1]
+    r0 = swapped[arm_ht][0]["rows"][0]
+    r1 = swapped[arm_ht][0]["rows"][1]
     r0["prompt_sha256"], r1["prompt_sha256"] = r1["prompt_sha256"], r0["prompt_sha256"]
     with pytest.raises(Stage2ContractViolationError, match="prompt_sha256 mismatch"):
         validate_pre_judge_eval_shards(eval_bank, swapped, contract=contract)
 
     extra_arm = dict(valid_shards)
-    extra_arm["undeclared_rogue_arm"] = valid_shards["hyper_tangent_bf16"]
+    extra_arm["undeclared_rogue_arm"] = valid_shards[arm_ht]
     with pytest.raises(Stage2ContractViolationError, match="arm roster mismatch"):
         validate_pre_judge_eval_shards(eval_bank, extra_arm, contract=contract)
 
@@ -1806,3 +1851,599 @@ def test_subsecond_red_team_falsifiers_f1_to_f8(tmp_path: Path) -> None:
     assert res["num_falsifiers"] == EXPECTED_8_FALSIFIERS
     assert res["elapsed_sec"] < 1.0
     assert res["subsecond_verified"] is True
+
+
+def test_v1_3_item1_recomputed_freeze_and_guard_live_weight_binding(
+    tmp_path: Path,
+) -> None:
+    """Astra Item 1.1 & 1.2: recomputed freeze body + guard/live binding fail-closed."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    shards = build_valid_wave3_arm_shards_fixture(eval_bank, freeze_manifest=fman)
+    arm_ht = "rega_qwen25_7b:hyper_tangent_bf16"
+
+    # Attack 1: Mutate both manifest weights_sha256 AND shard SHAs to 'd'*64
+    # while keeping original pre_eval_freeze_sha256 -> ValueError, 0 looks!
+    d_fman = copy.deepcopy(fman)
+    d_fman["arms"][arm_ht]["weights_sha256"] = "d" * 64
+    d_fman["arms"][arm_ht]["frozen_weights_sha256"] = "d" * 64
+    d_shards = copy.deepcopy(shards)
+    for sh in d_shards[arm_ht]:
+        sh["arm_weights_sha256"] = "d" * 64
+    guard1 = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman, claim_dir=tmp_path / "c1"
+    )
+    with pytest.raises(ValueError, match="pre_eval_freeze_sha256"):
+        evaluate_sealed_wave3_arms_consume_once(
+            guard1,
+            eval_bank,
+            d_shards,
+            contract=PreJudgeValidationContract(
+                freeze_manifest=d_fman,
+                gold_test_payload_sha256=gold_sha,
+                coding_grader=default_deterministic_coding_grader,
+            ),
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+        )
+    assert guard1.authorized_sealed_looks == 0
+
+    # Attack 2: Mutate frozen_weights_sha256 alone (per-arm OR top-level, even
+    # after recomputing pre_eval_freeze_sha256!) -> ValueError, 0 looks!
+    fw_arm_fman = copy.deepcopy(fman)
+    fw_arm_fman["arms"][arm_ht]["frozen_weights_sha256"] = "e" * 64
+    fw_arm_fman["pre_eval_freeze_sha256"] = recompute_freeze_manifest_sha256(
+        fw_arm_fman
+    )
+    with pytest.raises(ValueError, match="frozen_weights_sha256"):
+        Stage2EvalSplitAccessGuard.from_freeze_manifest(fw_arm_fman)
+
+    fw_top_fman = copy.deepcopy(fman)
+    fw_top_fman["frozen_weights_sha256"] = "e" * 64
+    fw_top_fman["pre_eval_freeze_sha256"] = recompute_freeze_manifest_sha256(
+        fw_top_fman
+    )
+    with pytest.raises(ValueError, match="frozen_weights_sha256"):
+        Stage2EvalSplitAccessGuard.from_freeze_manifest(fw_top_fman)
+
+    # Attack 3: Unrelated guard ('0'*64 bank) OR live weights ('f'*64) -> 0 looks!
+    valid_contract = PreJudgeValidationContract(
+        freeze_manifest=fman,
+        gold_test_payload_sha256=gold_sha,
+        coding_grader=default_deterministic_coding_grader,
+    )
+    rogue_guard = Stage2EvalSplitAccessGuard(
+        "0" * 64, claim_dir=tmp_path / "rogue_claim"
+    )
+    rogue_guard.freeze_stage2_weights("f" * 64)
+    with pytest.raises(RuntimeError, match="not bound"):
+        evaluate_sealed_wave3_arms_consume_once(
+            rogue_guard,
+            eval_bank,
+            shards,
+            contract=valid_contract,
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+        )
+    assert rogue_guard.authorized_sealed_looks == 0
+
+    bound_guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman, claim_dir=tmp_path / "live_tamper_claim"
+    )
+    bad_live = build_live_arm_weights_map(fman)
+    bad_live[arm_ht] = "f" * 64
+    with pytest.raises(RuntimeError, match="Live materialized weights"):
+        evaluate_sealed_wave3_arms_consume_once(
+            bound_guard,
+            eval_bank,
+            shards,
+            contract=valid_contract,
+            live_weights_digest_fn=lambda: bad_live,
+        )
+    assert bound_guard.authorized_sealed_looks == 0
+
+
+def test_v1_3_item1_pre_open_claim_identity_blocks_stale_cache_on_mutations(
+    tmp_path: Path,
+) -> None:
+    """Astra Item 1.3: changed test, freeze, roster, or response rejects stale cache."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    shards = build_valid_wave3_arm_shards_fixture(eval_bank, freeze_manifest=fman)
+    contract = PreJudgeValidationContract(
+        freeze_manifest=fman,
+        gold_test_payload_sha256=compute_gold_test_payload_sha256(eval_bank),
+        coding_grader=default_deterministic_coding_grader,
+    )
+    claim_dir = tmp_path / "shared_claim_dir"
+    guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(fman, claim_dir=claim_dir)
+    first = evaluate_sealed_wave3_arms_consume_once(
+        guard,
+        eval_bank,
+        shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+    )
+    assert first["from_idempotent_cache"] is False
+
+    # Attack 4: Change 1 executable test (with regenerated gold + manifest + shards)
+    # on a fresh guard in the SAME claim_dir -> RuntimeError (never old cache!)
+    bank2 = copy.deepcopy(eval_bank)
+    mbpp_row = next(r for r in bank2 if r["sub_benchmark"] == "MBPP-TestList-64")
+    mbpp_row["executable_tests"][0] = "assert solve_000(1) == 999999"
+    fman2 = build_default_wave3_freeze_manifest(bank2)
+    shards2 = build_valid_wave3_arm_shards_fixture(bank2, freeze_manifest=fman2)
+    guard_fresh_test = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman2, claim_dir=claim_dir
+    )
+    with pytest.raises(RuntimeError, match="different claim_identity_sha256"):
+        evaluate_sealed_wave3_arms_consume_once(
+            guard_fresh_test,
+            bank2,
+            shards2,
+            contract=PreJudgeValidationContract(
+                freeze_manifest=fman2,
+                gold_test_payload_sha256=compute_gold_test_payload_sha256(bank2),
+                coding_grader=default_deterministic_coding_grader,
+            ),
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman2),
+        )
+
+    # Attack 5: Same eval_bank & manifest on fresh guard, but 1 response changed ->
+    # RuntimeError (never old cache!); exact identical retry -> cached hit!
+    diff_resp_shards = copy.deepcopy(shards)
+    diff_resp_shards["rega_qwen25_7b:hyper_tangent_bf16"][0]["rows"][0][
+        "response_text"
+    ] = "Answer: wrong"
+    guard_fresh_resp = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman, claim_dir=claim_dir
+    )
+    with pytest.raises(RuntimeError, match="different claim_identity_sha256"):
+        evaluate_sealed_wave3_arms_consume_once(
+            guard_fresh_resp,
+            eval_bank,
+            diff_resp_shards,
+            contract=contract,
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+        )
+
+    guard_exact_retry = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman, claim_dir=claim_dir
+    )
+    exact_hit = evaluate_sealed_wave3_arms_consume_once(
+        guard_exact_retry,
+        eval_bank,
+        shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+    )
+    assert exact_hit["from_idempotent_cache"] is True
+    assert exact_hit["receipt_sha256"] == first["receipt_sha256"]
+
+
+def test_v1_3_item2_repeated_panel_row_schedule_and_provenance_attacks() -> None:
+    """Astra Item 2: 63/65 split, 1024 caps, bogus repo/SHA, & boolean toggle fail."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    ok = verify_repeated_panel_cross_scale_eligibility(eval_bank)
+    assert ok["cross_scale_comparison_permitted"] is True
+    assert ok["rows_verified"] == STAGE2_TOTAL_EVAL_ITEMS
+
+    # 1. 63/65 LiveCodeBench / HumanEval+ split -> ValueError
+    split_63_65 = copy.deepcopy(eval_bank)
+    split_63_65[63]["sub_benchmark"] = "HumanEval-OfficialCheck-64"
+    split_63_65[63]["benchmark_id"] = "HumanEval-OfficialCheck-64"
+    split_63_65[63]["hf_dataset_id"] = "evalplus/humanevalplus"
+    split_63_65[63]["pinned_revision_sha"] = "d32357cf319e50e9c8d8dab5ea876c72b0fd321b"
+    with pytest.raises(ValueError, match="Repeated-panel"):
+        verify_repeated_panel_cross_scale_eligibility(split_63_65)
+
+    # 2. Replacing max_new_tokens caps with 1024 -> ValueError
+    cap_1024_bank = copy.deepcopy(eval_bank)
+    for row in cap_1024_bank:
+        row["max_new_tokens"] = 1024
+    cap_1024_meta = default_repeated_panel_source_metadata()
+    for b_entry in cap_1024_meta["benchmarks"]:
+        b_entry["max_new_tokens"] = 1024
+    with pytest.raises(ValueError, match="cross-scale comparison forbidden"):
+        verify_repeated_panel_cross_scale_eligibility(cap_1024_bank, cap_1024_meta)
+
+    # 3. Bogus repo_id, bogus 40-char revision_sha, or 31/33 BBH subtask drift
+    bogus_repo_bank = copy.deepcopy(eval_bank)
+    bogus_repo_bank[0]["hf_dataset_id"] = "bogus-org/fake-lcb"
+    with pytest.raises(ValueError, match="provenance drift"):
+        verify_repeated_panel_cross_scale_eligibility(bogus_repo_bank)
+
+    bogus_rev_bank = copy.deepcopy(eval_bank)
+    bogus_rev_bank[0]["pinned_revision_sha"] = "f" * 40
+    with pytest.raises(ValueError, match="provenance drift"):
+        verify_repeated_panel_cross_scale_eligibility(bogus_rev_bank)
+
+    bad_bbh_bank = copy.deepcopy(eval_bank)
+    bad_bbh_bank[-33]["task_subset"] = "logical_deduction_three_objects"
+    with pytest.raises(ValueError, match="BBH subtask breakdown breach"):
+        verify_repeated_panel_cross_scale_eligibility(bad_bbh_bank)
+
+    # 4. Toggling cross_scale_comparison_permitted = True on extended panel -> fails!
+    spoof_ext = copy.deepcopy(STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC)
+    spoof_ext["cross_scale_comparison_permitted"] = True
+    with pytest.raises(ValueError, match="cross_scale_comparison_permitted=False"):
+        verify_panel_cross_scale_eligibility(
+            spoof_ext, for_cross_scale_comparison=True
+        )
+    with pytest.raises(ValueError, match="cross_scale_comparison_permitted=False"):
+        verify_panel_cross_scale_eligibility(
+            spoof_ext, for_cross_scale_comparison=False
+        )
+
+
+def test_v1_3_item3_production_graders_zero_shortcuts_and_nan_rejection() -> None:
+    """Astra Item 3.1: 'verified_response' & 'x,' score 0.0; NaN raises ValueError."""
+    assert not hasattr(PreJudgeValidationContract, "allow_fixture_grader")
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    shards = build_valid_wave3_arm_shards_fixture(eval_bank, freeze_manifest=fman)
+
+    # Spoofed grader_version_sha256 fails closed
+    with pytest.raises(ValueError, match="grader_version_sha256"):
+        validate_pre_judge_eval_shards(
+            eval_bank,
+            shards,
+            contract=PreJudgeValidationContract(
+                freeze_manifest=fman,
+                grader_version_sha256="b" * 64,
+                coding_grader=default_deterministic_coding_grader,
+            ),
+        )
+
+    # Both 'verified_response' and 'x,' MUST score exact 0.0 across all 10 benchmarks!
+    for attack_str in ("verified_response", "x,"):
+        atk_shards = copy.deepcopy(shards)
+        for arm_list in atk_shards.values():
+            for sh in arm_list:
+                for r in sh["rows"]:
+                    r["response_text"] = attack_str
+        guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(fman)
+        rep = evaluate_sealed_wave3_arms_consume_once(
+            guard,
+            eval_bank,
+            atk_shards,
+            contract=PreJudgeValidationContract(
+                freeze_manifest=fman,
+                coding_grader=lambda _item, _row: False,
+            ),
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+        )
+        arm_rec = rep["payload"]["arms"]["rega_qwen25_7b:hyper_tangent_bf16"]
+        assert arm_rec["aa_mirror_composite_index"] == 0.0
+        assert all(v == 0.0 for v in arm_rec["subbenchmark_scores"].values())
+
+    # NaN, Inf, -0.1, or 1.5 from coding_grader MUST raise ValueError fail-closed!
+    for bad_score in (float("nan"), float("inf"), -0.1, 1.5):
+        g_bad = Stage2EvalSplitAccessGuard.from_freeze_manifest(fman)
+        with pytest.raises(ValueError, match="grader score"):
+            evaluate_sealed_wave3_arms_consume_once(
+                g_bad,
+                eval_bank,
+                shards,
+                contract=PreJudgeValidationContract(
+                    freeze_manifest=fman,
+                    coding_grader=lambda _item, _row, s=bad_score: s,
+                ),
+                live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+            )
+
+
+def test_v1_3_item3_equal_4_pillar_0p25_estimator_and_paired_bootstrap() -> None:
+    """Astra Item 3.2: 3/10 coding-only wins score 0.25 (NOT 0.30) + paired CI."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank,
+        freeze_manifest=fman,
+        weak_arms=frozenset({"anchor:qwen25_7b_origin"}),
+    )
+    coding_benches = {
+        "LiveCodeBench-PublicIO-64",
+        "HumanEval-OfficialCheck-64",
+        "MBPP-TestList-64",
+    }
+    arm_ht = "rega_qwen25_7b:hyper_tangent_bf16"
+    for sh in shards[arm_ht]:
+        for row in sh["rows"]:
+            if row["sub_benchmark"] not in coding_benches:
+                row["response_text"] = "Answer: wrong"
+
+    guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(fman)
+    rep = evaluate_sealed_wave3_arms_consume_once(
+        guard,
+        eval_bank,
+        shards,
+        contract=PreJudgeValidationContract(
+            freeze_manifest=fman,
+            coding_grader=default_deterministic_coding_grader,
+        ),
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+    )
+    ht_rec = rep["payload"]["arms"][arm_ht]
+    assert ht_rec["pillar_scores"]["coding"] == pytest.approx(1.0)
+    assert ht_rec["pillar_scores"]["science_math"] == pytest.approx(0.0)
+    assert ht_rec["pillar_scores"]["general_knowledge"] == pytest.approx(0.0)
+    assert ht_rec["pillar_scores"]["knowledge_work_if"] == pytest.approx(0.0)
+    assert ht_rec["aa_mirror_composite_index"] == pytest.approx(
+        EXPECTED_CODING_ONLY_EQUAL_PILLAR_SCORE
+    )
+    assert ht_rec["unweighted_item_mean"] == pytest.approx(
+        EXPECTED_CODING_ONLY_UNWEIGHTED_ITEM_MEAN
+    )
+    assert len(ht_rec["paired_item_scores"]) == STAGE2_TOTAL_EVAL_ITEMS
+    delta_vs_orig = ht_rec["paired_deltas_vs_references"]["anchor:qwen25_7b_origin"]
+    assert delta_vs_orig["composite_delta_point"] == pytest.approx(
+        EXPECTED_CODING_ONLY_EQUAL_PILLAR_SCORE
+    )
+    assert delta_vs_orig["composite_delta_95ci"] == pytest.approx([0.25, 0.25])
+
+    direct = compute_aa_mirror_equal_pillar_composite(
+        {
+            "ARC-Challenge": 0.0,
+            "BBH": 0.0,
+            "GPQA-Diamond": 0.0,
+            "GSM8K": 0.0,
+            "HumanEval+": 1.0,
+            "IFEval": 0.0,
+            "LiveCodeBench": 1.0,
+            "MATH-500": 0.0,
+            "MBPP+": 1.0,
+            "MMLU-Pro": 0.0,
+        }
+    )
+    assert direct["aa_mirror_composite_index"] == pytest.approx(
+        EXPECTED_CODING_ONLY_EQUAL_PILLAR_SCORE
+    )
+    mixed_scores = {
+        b.benchmark_id: [float(i % 2) for i in range(64)]
+        for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS
+    }
+    ref_scores = {
+        b.benchmark_id: [float((i % 4) == 0) for i in range(64)]
+        for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS
+    }
+    boot = compute_hierarchical_aa_mirror_bootstrap(
+        mixed_scores,
+        config=HierarchicalBootstrapConfig(
+            reference_scores_by_subbenchmark=ref_scores
+        ),
+    )
+    assert boot["paired_delta_vs_reference"]["composite_delta_95ci"][0] > 0.0
+
+
+def test_v1_3_item4_unified_20_arm_roster_and_two_gate_stop_trajectory(
+    tmp_path: Path,
+) -> None:
+    """Astra Item 4: 15+5=20 roster, 6+14 disjoint gates, & STOP blocks Gate 2B."""
+    assert len(STAGE2_REGIME_A_QWEN25_7B_ARMS) == EXPECTED_15_REGIME_A_ARMS
+    assert len(STAGE2_REGIME_B_UNSEEN_8B_ARMS) == EXPECTED_5_REGIME_B_ARMS
+    assert len(STAGE2_WAVE3_NAMED_ARM_ROSTER) == EXPECTED_20_WAVE3_ARMS
+    assert len(STAGE2_GATE_2A_DECISION_ARMS) == EXPECTED_6_GATE_2A_ARMS
+    assert "rega_qwen25_7b:task_arithmetic" in STAGE2_GATE_2A_DECISION_ARMS
+    assert len(STAGE2_GATE_2B_REMAINING_ARMS) == EXPECTED_14_GATE_2B_ARMS
+    assert not (set(STAGE2_GATE_2A_DECISION_ARMS) & set(STAGE2_GATE_2B_REMAINING_ARMS))
+
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    stop_shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank,
+        freeze_manifest=fman,
+        weak_arms=frozenset({"rega_qwen25_7b:hyper_tangent_bf16"}),
+    )
+    g2a_shards = {k: stop_shards[k] for k in STAGE2_GATE_2A_DECISION_ARMS}
+    g2b_shards = {k: stop_shards[k] for k in STAGE2_GATE_2B_REMAINING_ARMS}
+    contract = PreJudgeValidationContract(
+        freeze_manifest=fman,
+        coding_grader=default_deterministic_coding_grader,
+    )
+    guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman, claim_dir=tmp_path / "two_gate_stop"
+    )
+    g2a_rep = evaluate_gate_2a_decision_consume_once(
+        guard,
+        eval_bank,
+        g2a_shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(
+            fman, STAGE2_GATE_2A_DECISION_ARMS
+        ),
+    )
+    assert g2a_rep["payload"]["gate_decision"] == "STOP"
+    assert guard.authorized_sealed_looks == 1
+
+    with pytest.raises(
+        RuntimeError, match="Gate 2B blocked: Gate 2A decision was STOP"
+    ):
+        evaluate_gate_2b_conditional_remaining14_consume_once(
+            guard,
+            eval_bank,
+            g2b_shards,
+            gate2b_config=Gate2BConditionalConfig(
+                gate2a_receipt=g2a_rep,
+                contract=contract,
+                live_weights_digest_fn=lambda: build_live_arm_weights_map(
+                    fman, STAGE2_GATE_2B_REMAINING_ARMS
+                ),
+            ),
+        )
+    assert guard.authorized_sealed_looks == 1
+
+
+def test_v1_3_item4_two_gate_proceed_6_plus_14_and_tamper_rejection(
+    tmp_path: Path,
+) -> None:
+    """Astra Item 4: PROCEED grades 6 + 14 -> 20 arms (<=1 look/arm) & blocks drift."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    all_shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank,
+        freeze_manifest=fman,
+        weak_arms=frozenset(
+            {
+                "anchor:qwen25_7b_origin",
+                "rega_qwen25_7b:task_arithmetic",
+                "anchor:qwen3_8b_origin",
+            }
+        ),
+    )
+    g2a_shards = {k: all_shards[k] for k in STAGE2_GATE_2A_DECISION_ARMS}
+    g2b_shards = {k: all_shards[k] for k in STAGE2_GATE_2B_REMAINING_ARMS}
+    contract = PreJudgeValidationContract(
+        freeze_manifest=fman,
+        coding_grader=default_deterministic_coding_grader,
+    )
+    claim_dir = tmp_path / "two_gate_proceed"
+    guard = Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        fman, claim_dir=claim_dir, claim_slot="gate2a_claim"
+    )
+    g2a_rep = evaluate_gate_2a_decision_consume_once(
+        guard,
+        eval_bank,
+        g2a_shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: build_live_arm_weights_map(
+            fman, STAGE2_GATE_2A_DECISION_ARMS
+        ),
+    )
+    assert g2a_rep["payload"]["gate_decision"] == "PROCEED_TO_GATE_2B"
+    assert len(g2a_rep["payload"]["arms"]) == EXPECTED_6_GATE_2A_ARMS
+
+    # Requesting 20 arms against the 6-arm claim slot MUST raise RuntimeError!
+    with pytest.raises(RuntimeError, match="different claim_identity_sha256"):
+        evaluate_sealed_wave3_arms_consume_once(
+            guard,
+            eval_bank,
+            all_shards,
+            contract=contract,
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(fman),
+        )
+
+    # Post-Gate-2A weight update between Gate 2A and Gate 2B MUST fail closed!
+    tampered_live = build_live_arm_weights_map(fman, STAGE2_GATE_2B_REMAINING_ARMS)
+    tampered_live["rega_qwen25_7b:ties_merging"] = "c" * 64
+    with pytest.raises(RuntimeError, match="Live materialized weights"):
+        evaluate_gate_2b_conditional_remaining14_consume_once(
+            guard,
+            eval_bank,
+            g2b_shards,
+            gate2b_config=Gate2BConditionalConfig(
+                gate2a_receipt=g2a_rep,
+                contract=contract,
+                live_weights_digest_fn=lambda: tampered_live,
+            ),
+        )
+
+    g2b_rep = evaluate_gate_2b_conditional_remaining14_consume_once(
+        guard,
+        eval_bank,
+        g2b_shards,
+        gate2b_config=Gate2BConditionalConfig(
+            gate2a_receipt=g2a_rep,
+            contract=contract,
+            live_weights_digest_fn=lambda: build_live_arm_weights_map(
+                fman, STAGE2_GATE_2B_REMAINING_ARMS
+            ),
+        ),
+    )
+    g2b_payload = g2b_rep["payload"]
+    assert g2b_payload["combined_arm_count"] == EXPECTED_20_WAVE3_ARMS
+    assert (
+        g2b_payload["analysis_conditioning"]
+        == "conditional_two_gate_same_panel_post_gate2a_proceed"
+    )
+    assert g2b_payload["max_sealed_looks_per_arm"] == 1
+    assert set(g2b_payload["arms"].keys()) == set(STAGE2_WAVE3_NAMED_ARM_ROSTER)
+
+
+def test_v1_3_item5_chunked_reload_under_64mib_live_resident_peak(
+    tmp_path: Path,
+) -> None:
+    """Astra Item 5: multi-chunk 8.39M-elem reload stays <= 64 MiB extra live bytes."""
+    assert UNCHUNKED_3X_FP32_8M_ELEMS_BYTES > MAX_RELOAD_EXTRA_BYTES_ABOVE_BF16_MODEL
+    big_vocab_cfg = SyntheticCausalLMConfig(
+        num_hidden_layers=1,
+        hidden_size=2048,
+        intermediate_size=1024,
+        num_attention_heads=16,
+        num_key_value_heads=4,
+        vocab_size=4096,
+        seed=515,
+    )
+    mdl = build_compact_synthetic_causal_lm("qwen2", big_vocab_cfg).eval()
+    assert int(mdl.lm_head.weight.numel()) > RELOAD_STREAM_CHUNK_ELEMS
+    for p in mdl.parameters():
+        p.data = p.data.to(torch.bfloat16)
+
+    probe_ids = torch.tensor([[1, 2, 3, 4, 5]], dtype=torch.long)
+    res = export_and_verify_standalone_sharded_bf16_checkpoint(
+        mdl,
+        tmp_path / "chunked_64mib_export",
+        test_input_ids=probe_ids,
+        config=ShardedExportConfig(
+            max_shard_size="20MB",
+            require_multi_shard=True,
+        ),
+    )
+    assert (
+        res["peak_reload_extra_bytes_above_bf16_model"]
+        <= MAX_RELOAD_EXTRA_BYTES_ABOVE_BF16_MODEL
+    )
+    assert res["max_weight_abs_diff"] == 0.0
+
+    plan = compute_stage2_8b_vram_and_throughput_plan()
+    q3_plan = next(
+        p for p in plan["per_model_plans"] if p["repo_id"] == "Qwen/Qwen3-8B"
+    )
+    assert q3_plan["phase3_streamed_reload_verify_gib"] < QWEN3_8B_PHASE3_CEILING_GIB
+    assert (
+        q3_plan["peak_streamed_host_ram_gib"]
+        < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+    )
+
+
+def test_v1_3_item6_programmatic_published_modal_pricing_worker_specs() -> None:
+    """Astra Item 6: published Modal rates derive $14.4836 + $13.0008 = $27.4844."""
+    assert A100_80GB_PUBLISHED_USD_PER_SEC == EXPECTED_PUBLISHED_A100_PER_SEC
+    assert L40S_48GB_PUBLISHED_USD_PER_SEC == EXPECTED_PUBLISHED_L40S_PER_SEC
+    assert len(STAGE2_FROZEN_WORKER_DECORATOR_SPECS) == EXPECTED_7_WAVES
+
+    g2a_specs = [
+        s
+        for s in STAGE2_FROZEN_WORKER_DECORATOR_SPECS
+        if s.gate_id == "gate_2a_core_atlas_and_repeated_panel"
+    ]
+    g2b_specs = [
+        s
+        for s in STAGE2_FROZEN_WORKER_DECORATOR_SPECS
+        if s.gate_id == "gate_2b_conditional_remaining14_and_extended_suite"
+    ]
+    g2a_sum = sum(s.upper_bound_usd for s in g2a_specs)
+    g2b_sum = sum(s.upper_bound_usd for s in g2b_specs)
+    total_sum = sum(s.upper_bound_usd for s in STAGE2_FROZEN_WORKER_DECORATOR_SPECS)
+
+    plan = compute_stage2_8b_vram_and_throughput_plan()
+    budget = plan["budget_proposal_for_max_gate"]
+    assert budget["programmatically_derived_from_worker_specs"] is True
+    assert budget["current_stage2_gpu_authority_usd"] == 0.0
+    g2a_reported = budget["gates"]["gate_2a"]["hard_decorator_reservation_bound_usd"]
+    g2b_reported = budget["gates"]["gate_2b"]["hard_decorator_reservation_bound_usd"]
+    assert abs(g2a_sum - g2a_reported) <= BUDGET_SUM_ABS_TOL
+    assert abs(g2b_sum - g2b_reported) <= BUDGET_SUM_ABS_TOL
+    assert (
+        abs(
+            total_sum
+            - budget["combined_gate_2a_plus_2b_hard_reservation_ceiling_usd"]
+        )
+        <= BUDGET_SUM_ABS_TOL
+    )
+    assert abs(g2a_sum - GATE_2A_HARD_RESERVATION_CEILING_USD) <= BUDGET_SUM_ABS_TOL
+    assert abs(g2b_sum - GATE_2B_HARD_RESERVATION_CEILING_USD) <= BUDGET_SUM_ABS_TOL
+    assert (
+        abs(total_sum - STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD)
+        <= BUDGET_SUM_ABS_TOL
+    )
+    assert len(STAGE2_GRADER_VERSION_SHA256) == EXPECTED_64_HEX_LEN

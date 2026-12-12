@@ -1,4 +1,4 @@
-"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.2).
+"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.3).
 
 Provides deterministic, fail-closed Stage-2 preparation primitives strictly
 orthogonal to Stage-1 modules:
@@ -12,34 +12,42 @@ orthogonal to Stage-1 modules:
      1-Model-at-a-Time Streaming FP64 Balanced SVD (`svd_device="auto"`), &
      Sequentialized `<= 6` FP64-Matrix 4-Arm Merge Sinks.
   3. All-59-Model Deterministic `A100-80GB` & `L40S-48GB` VRAM, Exact 3-Phase
-     Live Host-RAM (`< 18.0 GiB`), Honest CPU-vs-Prospective-CUDA `FP64` SVD,
-     & 2-Gate Funded Within-`$100.00` Stage-2 Budget Plan (`$13.75 + $12.50`).
+     Live Host-RAM (`< 18.0 GiB` with `<= 64 MiB` Chunked Reload Overhead),
+     Honest CPU-vs-Prospective-CUDA `FP64` SVD, & Programmatic Published Modal
+     2-Gate Budget Plan (`$14.4836 + $13.0008 = $27.4844`, `$83.4844 <= $100`).
   4. Per-Channel Symmetric INT8 Subject Loading Across Realistic `||Delta||/||W||`
      Regimes (`0.0`, `0.01`, `0.05` + `1.0` `high_norm_saturation_stress_test`),
      Zero-Dual-Model (`peak_concurrent_full_models == 1`) Streamed BF16 Export,
-     & Unconditional Source-vs-Reloaded 23-Token Shape/ID/Logit Parity.
-  5. Exact Stage-1 (`2d420a4`) Repeated Panel (`STAGE1_EXACT_REPEATED_PANEL_SPEC`)
-     vs Within-8B Extended Panel (`STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC`),
-     Prompt-Only Whitelisted `PromptOnlyEvalRequest`, Real Tokenizer `<= 1024`
-     Prompt Check, Full Gold/Test/IFEval Digest, Cross-Shard Arm-Weight Binding,
-     Mandatory Coding Grader, & Atomic File-Backed Immutable Consume-Once Guard.
+     Chunked `2,097,152`-Elem Reload Finiteness/SHA-256/Diff (`<= 64 MiB` Live
+     Resident Overhead), & Unconditional 23-Token Shape/ID/Logit Parity.
+  5. Row-by-Row Verified Stage-1 (`2d420a4`) Repeated Panel vs Within-8B
+     Extended Panel, Unified 20-Arm Roster (`Qwen2.5-7B` Regime A vs `Qwen3-8B`
+     & `Llama-3.1-8B` Regime B), Two-Gate (`6 + 14`) `STOP` / `PROCEED` One-Look
+     Protocol, Frozen Production Graders (`0.25 x 4` Equal-Pillar Hierarchical
+     Paired Bootstrap), Recomputed Canonical Freeze Body, & Pre-Open Atomic
+     Full-Identity (`claim_identity_sha256`) Consume-Once Guard.
 """
 from __future__ import annotations
 
 import ast
+import fractions
 import gc
 import hashlib
+import inspect
 import json
 import math
 import os
 import re
 import shutil
+import subprocess
+import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, ClassVar, Self
 
+import numpy as np
 import torch
 from safetensors import safe_open
 from safetensors.torch import save_file as save_safetensors_file
@@ -47,6 +55,7 @@ from tokenizers import AddedToken, Tokenizer
 from tokenizers.models import BPE
 from tokenizers.pre_tokenizers import Whitespace
 from torch import nn
+from torch.utils._python_dispatch import TorchDispatchMode
 from transformers import (
     AutoModelForCausalLM,
     AutoTokenizer,
@@ -58,6 +67,8 @@ from transformers import (
     Qwen3Config,
     Qwen3ForCausalLM,
 )
+
+from model_zoo.muat_lib.harness.billing_guard import BatchReservationSpec
 
 PHASE1A_CENSUS_REF_SHA256 = (
     "c4726c2b56df1bb4b0350a17f89b4b7568795de3e35ff0f60bcf88cb91cd92b4"
@@ -73,6 +84,12 @@ PINNED_HISTORICAL_MANIFEST_V1_1_SHA256 = (
 )
 PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256 = (
     "62bf6f86ccf79d09d5ea2ba907f557d157b7d4b63ef2a9a83a14d92d817e2127"
+)
+PINNED_HISTORICAL_MANIFEST_V1_2_SHA256 = (
+    "da4b2634488d320fb90d6ad203782e1b75616f6f3893931e3eae32336ee91a1f"
+)
+PINNED_HISTORICAL_CPU_RECEIPT_V1_2_SHA256 = (
+    "8790cc313ccbc8d97ffa468457cbb70efd87041f27bc25b2c18e0e2fc0958e3b"
 )
 ACCEPTED_V1_1_CENSUS_TRUNK_DIGEST_SHA256 = (
     "81f5ff537eb7bf453e402c8be8e1839ef5fa9b2cd4fdda7d82c32ae90ead1e0d"
@@ -149,6 +166,8 @@ DEFAULT_SHARED_WRITER_MAX_TOTAL_BUFFER_BYTES = 2 * 1024**3  # 2.00 GiB (4 x 0.50
 FOUR_CONCURRENT_MERGE_WRITERS = 4
 PEAK_CONCURRENT_FP64_MERGE_MATRICES = 6  # w0_64 + 2 deltas + 3 active working matrices
 PEAK_CONCURRENT_FULL_BF16_MODELS = 1
+RELOAD_STREAM_CHUNK_ELEMS = 2_097_152  # 8 MiB FP32 per chunk (< 32 MiB temporaries)
+MAX_RELOAD_EXTRA_BYTES_ABOVE_BF16_MODEL = 64 * 1024 * 1024  # 64 MiB hard ceiling
 HOST_PYTHON_SAFETENSORS_OVERHEAD_GIB = 0.50
 DEFAULT_EXPORT_PROBE_TOKEN_COUNT = 23
 STAGE2_EVAL_PROMPT_TOKEN_BUDGET = 1024
@@ -157,10 +176,16 @@ STAGE2_EVAL_SEQ_LEN_BUDGET = (
     STAGE2_EVAL_PROMPT_TOKEN_BUDGET + STAGE2_EVAL_MAX_NEW_TOKENS_CAP
 )  # 2048
 
-# Modal Cloud Reference Hourly Rates (USD/hr), Decorator Overhead, & $100 Project Cap
-A100_80GB_GPU_USD_PER_HR = 2.50
-L40S_48GB_GPU_USD_PER_HR = 1.95
-H100_80GB_GPU_USD_PER_HR = 3.95
+# Published Modal Pricing (https://modal.com/pricing), Decorator Specs, & $100 Cap
+A100_80GB_PUBLISHED_USD_PER_SEC = 0.000747
+L40S_48GB_PUBLISHED_USD_PER_SEC = 0.000553
+H100_80GB_PUBLISHED_USD_PER_SEC = 0.001097
+MODAL_CPU_CORE_PUBLISHED_USD_PER_SEC = 0.0000131
+MODAL_MEMORY_GIB_PUBLISHED_USD_PER_SEC = 0.00000222
+SECONDS_PER_HOUR = 3600.0
+A100_80GB_GPU_USD_PER_HR = round(A100_80GB_PUBLISHED_USD_PER_SEC * SECONDS_PER_HOUR, 6)
+L40S_48GB_GPU_USD_PER_HR = round(L40S_48GB_PUBLISHED_USD_PER_SEC * SECONDS_PER_HOUR, 6)
+H100_80GB_GPU_USD_PER_HR = round(H100_80GB_PUBLISHED_USD_PER_SEC * SECONDS_PER_HOUR, 6)
 GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR = 0.25
 CPU_JUDGE_4CPU_USD_PER_HR = 0.40
 MODAL_CONTAINER_OVERHEAD_SEC = 30.0
@@ -169,9 +194,11 @@ PRE_STAGE2_EFFECTIVE_OBLIGATIONS_USD = 46.93
 PRE_STAGE2_STAGE1B_V18_RESERVATION_USD = 7.35
 PRE_STAGE2_REVIEWS_RESERVE_USD = 1.72
 PRE_STAGE2_TOTAL_BASELINE_USD = 56.00
-GATE_2A_HARD_RESERVATION_CEILING_USD = 13.75
-GATE_2B_HARD_RESERVATION_CEILING_USD = 12.50
-STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD = 26.25
+GATE_2A_HARD_RESERVATION_CEILING_USD = 14.4836
+GATE_2B_HARD_RESERVATION_CEILING_USD = 13.0008
+STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD = 27.4844
+STAGE2_MAX_PERMITTED_COMBINED_RESERVATION_USD = 28.00
+BUDGET_SUM_ABS_TOL = 1e-6
 
 # Canonical out-of-roster / mirror lineage alias bridges (all lowercase)
 CANONICAL_OUT_OF_ROSTER_LINEAGE_BRIDGES: tuple[tuple[str, str], ...] = (
@@ -2442,6 +2469,7 @@ def _compute_three_phase_host_ram_gib(
     shared_four_writer_gib = float(cfg.shared_four_writer_buffer_bytes) / gib
     max_mat_bf16_gib = float(max_mat_elems * 2) / gib
     max_mat_fp64_gib = float(max_mat_elems * 8) / gib
+    reload_chunk_temp_gib = float(MAX_RELOAD_EXTRA_BYTES_ABOVE_BF16_MODEL) / gib
     probe_logits_cpu_gib = (
         float(DEFAULT_EXPORT_PROBE_TOKEN_COUNT * sp.vocab_size * 4) / gib
     )
@@ -2460,8 +2488,8 @@ def _compute_three_phase_host_ram_gib(
     )
     phase3_gib = (
         (float(PEAK_CONCURRENT_FULL_BF16_MODELS) * bf16_weights_gib)
-        + probe_logits_cpu_gib
-        + max_mat_bf16_gib
+        + reload_chunk_temp_gib
+        + (2.0 * probe_logits_cpu_gib)
         + HOST_PYTHON_SAFETENSORS_OVERHEAD_GIB
     )
     peak_host_gib = max(phase1_gib, phase2_gib, phase3_gib)
@@ -2624,176 +2652,298 @@ def _compute_single_spec_vram_plan(
     }
 
 
-def _res_upper_bound_usd(n_shards: int, timeout_sec: int, rate: float) -> float:
-    """Exact Modal decorator upper-bound formula with 30s container overhead."""
-    return round(
-        n_shards
-        * (float(timeout_sec) + MODAL_CONTAINER_OVERHEAD_SEC)
-        * rate
-        / 3600.0,
-        4,
+@dataclass(frozen=True)
+class Stage2WorkerDecoratorSpec:
+    """Frozen Modal worker decorator spec for programmatic reservation bounds."""
+
+    gate_id: str
+    wave_id: str
+    worker_role: str
+    gpu_type: str | None
+    n_workers: int
+    cpu_cores: float
+    memory_mib: int
+    decorated_timeout_sec: int
+    container_overhead_sec: float = MODAL_CONTAINER_OVERHEAD_SEC
+    projected_hours: float = 0.0
+    description: str = ""
+
+    @property
+    def published_gpu_rate_usd_per_sec(self) -> float:
+        """Exact published Modal per-second GPU rate (`https://modal.com/pricing`)."""
+        if self.gpu_type is None:
+            return 0.0
+        if self.gpu_type == "A100-80GB":
+            return A100_80GB_PUBLISHED_USD_PER_SEC
+        if self.gpu_type in {"L40S", "L40S-48GB"}:
+            return L40S_48GB_PUBLISHED_USD_PER_SEC
+        if self.gpu_type == "H100-80GB":
+            return H100_80GB_PUBLISHED_USD_PER_SEC
+        raise Stage2ContractViolationError(
+            f"Unsupported Modal gpu_type={self.gpu_type!r} in {self.wave_id}"
+        )
+
+    @property
+    def published_host_cpu_ram_rate_usd_per_hr(self) -> float:
+        """Exact published Modal CPU + RAM hourly rate for `(cpu_cores, memory_mib)`."""
+        mem_gib = float(self.memory_mib) / 1024.0
+        per_sec = (
+            float(self.cpu_cores) * MODAL_CPU_CORE_PUBLISHED_USD_PER_SEC
+            + mem_gib * MODAL_MEMORY_GIB_PUBLISHED_USD_PER_SEC
+        )
+        return round(per_sec * SECONDS_PER_HOUR, 6)
+
+    @property
+    def rate_usd_per_hr(self) -> float:
+        """All-in hourly reservation rate verified >= published GPU + CPU + RAM rate."""
+        host_hr = self.published_host_cpu_ram_rate_usd_per_hr
+        if self.gpu_type is None:
+            if host_hr > CPU_JUDGE_4CPU_USD_PER_HR + VRAM_BOUND_EPS:
+                raise Stage2ContractViolationError(
+                    f"CPU worker {self.wave_id} published CPU+RAM rate "
+                    f"${host_hr:.6f}/hr > ${CPU_JUDGE_4CPU_USD_PER_HR:.4f}/hr!"
+                )
+            return CPU_JUDGE_4CPU_USD_PER_HR
+        if host_hr > GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR + VRAM_BOUND_EPS:
+            raise Stage2ContractViolationError(
+                f"GPU worker {self.wave_id} published CPU+RAM rate "
+                f"${host_hr:.6f}/hr > ${GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR:.4f}/hr!"
+            )
+        gpu_hr = round(self.published_gpu_rate_usd_per_sec * SECONDS_PER_HOUR, 6)
+        return round(gpu_hr + GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR, 6)
+
+    def to_batch_reservation_spec(
+        self,
+        *,
+        study_id: str = "flagship1_stage2_8b",
+    ) -> BatchReservationSpec:
+        """Convert this worker decorator spec into a `BatchReservationSpec`."""
+        return BatchReservationSpec(
+            study_id=study_id,
+            stage=self.wave_id,
+            decorated_timeout_sec=self.decorated_timeout_sec,
+            n_workers=self.n_workers,
+            rate_usd_per_hr=self.rate_usd_per_hr,
+            container_overhead_sec=self.container_overhead_sec,
+        )
+
+    @property
+    def upper_bound_usd(self) -> float:
+        """Exact programmatic `BatchReservationSpec.upper_bound_usd` for this wave."""
+        return self.to_batch_reservation_spec().upper_bound_usd
+
+
+def build_stage2_frozen_worker_decorator_specs(
+    cfg: VramPlannerConfig | None = None,
+) -> tuple[Stage2WorkerDecoratorSpec, ...]:
+    """Return frozen 7-wave worker decorator table across Gate 2A & Gate 2B."""
+    eff = cfg or VramPlannerConfig()
+    return (
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2a_core_atlas_and_repeated_panel",
+            wave_id="gate2a_wave1_atlas_59_sensing_and_svd",
+            worker_role="atlas_59_sensing_and_balanced_svd_worker",
+            gpu_type="A100-80GB",
+            n_workers=4,
+            cpu_cores=2.0,
+            memory_mib=19456,
+            decorated_timeout_sec=1770,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=1.64,
+            description=(
+                f"Core {eff.n_stage2_subjects}-node MUAT-Atlas sensing + "
+                f"prospective CUDA FP64 balanced SVD"
+            ),
+        ),
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2a_core_atlas_and_repeated_panel",
+            wave_id="gate2a_wave2_regime_a_fit_ta_merge_and_regime_b_transfer",
+            worker_role="regime_a_fit_ta_merge_and_20arm_master_freeze_worker",
+            gpu_type="A100-80GB",
+            n_workers=2,
+            cpu_cores=2.0,
+            memory_mib=19456,
+            decorated_timeout_sec=2670,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=1.00,
+            description=(
+                "Qwen2.5-7B Regime-A INT8-KL Fit + streamed Task Arithmetic merge "
+                "+ Qwen3-8B / Llama-3.1-8B Regime-B transfer + 20-arm master freeze"
+            ),
+        ),
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2a_core_atlas_and_repeated_panel",
+            wave_id="gate2a_wave3_stage1_exact_repeated_panel_640_gen",
+            worker_role="gate2a_6arm_repeated_panel_640_gen_worker",
+            gpu_type="L40S-48GB",
+            n_workers=3,
+            cpu_cores=2.0,
+            memory_mib=19456,
+            decorated_timeout_sec=2070,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=0.91,
+            description=(
+                "6 Gate-2A decision arms (incl. rega_qwen25_7b:task_arithmetic) on "
+                "exact Stage-1B repeated panel (stage1_exact_repeated_panel_640)"
+            ),
+        ),
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2a_core_atlas_and_repeated_panel",
+            wave_id="gate2a_wave4_cpu_judge_and_gate_decision",
+            worker_role="gate2a_isolated_cpu_judge_worker",
+            gpu_type=None,
+            n_workers=1,
+            cpu_cores=4.0,
+            memory_mib=8192,
+            decorated_timeout_sec=2445,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=0.35,
+            description=(
+                "Isolated CPU coding/math/IFEval judge + Gate-2A STOP/PROCEED test "
+                "(vs anchor:qwen25_7b_origin, rega_qwen25_7b:task_arithmetic, & Qwen3)"
+            ),
+        ),
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2b_conditional_remaining14_and_extended_suite",
+            wave_id="gate2b_wave1_remaining_lofo_ablations_and_merges",
+            worker_role="gate2b_remaining_lofo_and_3merge_worker",
+            gpu_type="A100-80GB",
+            n_workers=4,
+            cpu_cores=2.0,
+            memory_mib=19456,
+            decorated_timeout_sec=1770,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=1.38,
+            description=(
+                f"Conditional remaining {eff.n_lofo_folds}-fold LOFO ablations 1-3 "
+                f"+ TIES/DARE-TIES/NFA merges (iff Gate 2A PROCEED_TO_GATE_2B)"
+            ),
+        ),
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2b_conditional_remaining14_and_extended_suite",
+            wave_id="gate2b_wave2_remaining14_and_within8b_extended_gen",
+            worker_role="gate2b_remaining14_and_extended_gen_worker",
+            gpu_type="L40S-48GB",
+            n_workers=4,
+            cpu_cores=2.0,
+            memory_mib=19456,
+            decorated_timeout_sec=2670,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=2.09,
+            description=(
+                f"Remaining 14 disjoint pre-frozen arms (completing {eff.n_eval_arms} "
+                f"arms at <=1 sealed look/arm) + optional within-8B extended suite"
+            ),
+        ),
+        Stage2WorkerDecoratorSpec(
+            gate_id="gate_2b_conditional_remaining14_and_extended_suite",
+            wave_id="gate2b_wave3_cpu_judge_and_sharded_export",
+            worker_role="gate2b_isolated_cpu_judge_and_export_worker",
+            gpu_type=None,
+            n_workers=2,
+            cpu_cores=4.0,
+            memory_mib=8192,
+            decorated_timeout_sec=1770,
+            container_overhead_sec=MODAL_CONTAINER_OVERHEAD_SEC,
+            projected_hours=0.52,
+            description=(
+                "Remaining 14-arm isolated CPU judge + combined 20-arm conditional "
+                "table + zero-dual-model chunked sharded BF16 export"
+            ),
+        ),
     )
+
+
+STAGE2_FROZEN_WORKER_DECORATOR_SPECS: tuple[Stage2WorkerDecoratorSpec, ...] = (
+    build_stage2_frozen_worker_decorator_specs()
+)
+
+
+def _serialize_worker_spec_wave(spec: Stage2WorkerDecoratorSpec) -> dict[str, Any]:
+    """Serialize one `Stage2WorkerDecoratorSpec` with programmatic reservation bound."""
+    batch_spec = spec.to_batch_reservation_spec()
+    tier = spec.gpu_type if spec.gpu_type is not None else "CPU-4vCPU"
+    return {
+        "all_in_rate_usd_per_hr": spec.rate_usd_per_hr,
+        "compute_tier": tier,
+        "container_overhead_sec": spec.container_overhead_sec,
+        "cpu_cores": spec.cpu_cores,
+        "decorator_timeout_sec": spec.decorated_timeout_sec,
+        "description": spec.description,
+        "gate_id": spec.gate_id,
+        "gpu_type": spec.gpu_type,
+        "hard_decorator_reservation_bound_usd": batch_spec.upper_bound_usd,
+        "memory_mib": spec.memory_mib,
+        "n_shards": spec.n_workers,
+        "n_workers": spec.n_workers,
+        "projected_hours": spec.projected_hours,
+        "projected_metered_cost_usd": round(
+            spec.projected_hours * spec.rate_usd_per_hr, 6
+        ),
+        "published_gpu_rate_usd_per_sec": spec.published_gpu_rate_usd_per_sec,
+        "published_host_cpu_ram_rate_usd_per_hr": (
+            spec.published_host_cpu_ram_rate_usd_per_hr
+        ),
+        "upper_bound_usd": batch_spec.upper_bound_usd,
+        "wave_id": spec.wave_id,
+        "worker_role": spec.worker_role,
+    }
 
 
 def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
-    """Build 2-Gate Funded Stage-2 (`A100-80GB` / `L40S`) Plan inside `$100.00` cap."""
-    a100_all_in = A100_80GB_GPU_USD_PER_HR + GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR
-    l40s_all_in = L40S_48GB_GPU_USD_PER_HR + GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR
-
-    gate_2a_waves = [
-        {
-            "all_in_rate_usd_per_hr": a100_all_in,
-            "compute_tier": "A100-80GB",
-            "decorator_timeout_sec": 1770,
-            "description": (
-                f"Core {cfg.n_stage2_subjects}-node MUAT-Atlas sensing + "
-                f"prospective CUDA FP64 balanced SVD"
-            ),
-            "gate_id": "gate_2a_core_atlas_and_repeated_panel",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                4, 1770, a100_all_in
-            ),
-            "n_shards": 4,
-            "projected_hours": 1.64,
-            "projected_metered_cost_usd": round(1.64 * a100_all_in, 4),
-            "wave_id": "gate2a_wave1_atlas_59_sensing_and_svd",
-        },
-        {
-            "all_in_rate_usd_per_hr": a100_all_in,
-            "compute_tier": "A100-80GB",
-            "decorator_timeout_sec": 2670,
-            "description": (
-                "Qwen2.5-7B Regime-A INT8-KL Fit + Qwen3-8B / Llama-3.1-8B "
-                "Regime-B zero-shot transfer synthesis"
-            ),
-            "gate_id": "gate_2a_core_atlas_and_repeated_panel",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                2, 2670, a100_all_in
-            ),
-            "n_shards": 2,
-            "projected_hours": 1.00,
-            "projected_metered_cost_usd": round(1.00 * a100_all_in, 4),
-            "wave_id": "gate2a_wave2_regime_a_fit_and_regime_b_transfer",
-        },
-        {
-            "all_in_rate_usd_per_hr": l40s_all_in,
-            "compute_tier": "L40S-48GB",
-            "decorator_timeout_sec": 2070,
-            "description": (
-                "Core arms evaluation on exact Stage-1B repeated panel "
-                "(stage1_exact_repeated_panel_640, caps 48..192)"
-            ),
-            "gate_id": "gate_2a_core_atlas_and_repeated_panel",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                3, 2070, l40s_all_in
-            ),
-            "n_shards": 3,
-            "projected_hours": 0.91,
-            "projected_metered_cost_usd": round(0.91 * l40s_all_in, 4),
-            "wave_id": "gate2a_wave3_stage1_exact_repeated_panel_640_gen",
-        },
-        {
-            "all_in_rate_usd_per_hr": CPU_JUDGE_4CPU_USD_PER_HR,
-            "compute_tier": "CPU-4vCPU",
-            "decorator_timeout_sec": 2445,
-            "description": (
-                "Isolated CPU coding/math/IFEval judge + Gate-2A paired test "
-                "(vs W_0 and Task Arithmetic)"
-            ),
-            "gate_id": "gate_2a_core_atlas_and_repeated_panel",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                1, 2445, CPU_JUDGE_4CPU_USD_PER_HR
-            ),
-            "n_shards": 1,
-            "projected_hours": 0.35,
-            "projected_metered_cost_usd": round(
-                0.35 * CPU_JUDGE_4CPU_USD_PER_HR, 4
-            ),
-            "wave_id": "gate2a_wave4_cpu_judge_and_gate_decision",
-        },
-    ]
-
-    gate_2b_waves = [
-        {
-            "all_in_rate_usd_per_hr": a100_all_in,
-            "compute_tier": "A100-80GB",
-            "decorator_timeout_sec": 1770,
-            "description": (
-                f"Conditional remaining {cfg.n_lofo_folds}-fold LOFO ablations 1-3 "
-                f"+ 4-arm streamed merges (unlocked iff Gate 2A beats W_0 + TA)"
-            ),
-            "gate_id": "gate_2b_conditional_20_arm_ablation_and_extended_suite",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                4, 1770, a100_all_in
-            ),
-            "n_shards": 4,
-            "projected_hours": 1.38,
-            "projected_metered_cost_usd": round(1.38 * a100_all_in, 4),
-            "wave_id": "gate2b_wave1_remaining_lofo_ablations_and_merges",
-        },
-        {
-            "all_in_rate_usd_per_hr": l40s_all_in,
-            "compute_tier": "L40S-48GB",
-            "decorator_timeout_sec": 2670,
-            "description": (
-                f"Full {cfg.n_eval_arms}-arm completion matrix + optional within-8B "
-                f"extended-cap suite (seq_len={cfg.eval_seq_len}, within-8B only)"
-            ),
-            "gate_id": "gate_2b_conditional_20_arm_ablation_and_extended_suite",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                4, 2670, l40s_all_in
-            ),
-            "n_shards": 4,
-            "projected_hours": 2.09,
-            "projected_metered_cost_usd": round(2.09 * l40s_all_in, 4),
-            "wave_id": "gate2b_wave2_full_20arm_and_within8b_extended_gen",
-        },
-        {
-            "all_in_rate_usd_per_hr": CPU_JUDGE_4CPU_USD_PER_HR,
-            "compute_tier": "CPU-4vCPU",
-            "decorator_timeout_sec": 1770,
-            "description": (
-                "Full 20-arm isolated CPU judge + zero-dual-model sharded BF16 export"
-            ),
-            "gate_id": "gate_2b_conditional_20_arm_ablation_and_extended_suite",
-            "hard_decorator_reservation_bound_usd": _res_upper_bound_usd(
-                2, 1770, CPU_JUDGE_4CPU_USD_PER_HR
-            ),
-            "n_shards": 2,
-            "projected_hours": 0.52,
-            "projected_metered_cost_usd": round(
-                0.52 * CPU_JUDGE_4CPU_USD_PER_HR, 4
-            ),
-            "wave_id": "gate2b_wave3_cpu_judge_and_sharded_export",
-        },
-    ]
-
-    gate_2a_hard = round(
-        sum(w["hard_decorator_reservation_bound_usd"] for w in gate_2a_waves), 2
+    """Derive 2-Gate Stage-2 budget programmatically from published Modal rates."""
+    worker_specs = build_stage2_frozen_worker_decorator_specs(cfg)
+    a100_all_in = round(
+        A100_80GB_GPU_USD_PER_HR + GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR, 6
     )
+    l40s_all_in = round(
+        L40S_48GB_GPU_USD_PER_HR + GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR, 6
+    )
+
+    gate_2a_specs = [
+        s for s in worker_specs if s.gate_id == "gate_2a_core_atlas_and_repeated_panel"
+    ]
+    gate_2b_specs = [
+        s
+        for s in worker_specs
+        if s.gate_id == "gate_2b_conditional_remaining14_and_extended_suite"
+    ]
+    gate_2a_waves = [_serialize_worker_spec_wave(s) for s in gate_2a_specs]
+    gate_2b_waves = [_serialize_worker_spec_wave(s) for s in gate_2b_specs]
+
+    gate_2a_hard = round(sum(s.upper_bound_usd for s in gate_2a_specs), 6)
     gate_2a_proj = round(
-        sum(w["projected_metered_cost_usd"] for w in gate_2a_waves), 2
+        sum(w["projected_metered_cost_usd"] for w in gate_2a_waves), 4
     )
-    gate_2b_hard = round(
-        sum(w["hard_decorator_reservation_bound_usd"] for w in gate_2b_waves), 2
-    )
+    gate_2b_hard = round(sum(s.upper_bound_usd for s in gate_2b_specs), 6)
     gate_2b_proj = round(
-        sum(w["projected_metered_cost_usd"] for w in gate_2b_waves), 2
+        sum(w["projected_metered_cost_usd"] for w in gate_2b_waves), 4
     )
-    combined_hard = round(gate_2a_hard + gate_2b_hard, 2)
-    combined_proj = round(gate_2a_proj + gate_2b_proj, 2)
+    combined_hard = round(gate_2a_hard + gate_2b_hard, 6)
+    combined_proj = round(gate_2a_proj + gate_2b_proj, 4)
     cumulative_worst_case_usd = round(
-        PRE_STAGE2_TOTAL_BASELINE_USD + combined_hard, 2
+        PRE_STAGE2_TOTAL_BASELINE_USD + combined_hard, 6
     )
     remaining_project_buffer_usd = round(
-        PROJECT_ABSOLUTE_CEILING_USD - cumulative_worst_case_usd, 2
+        PROJECT_ABSOLUTE_CEILING_USD - cumulative_worst_case_usd, 6
     )
     if (
-        gate_2a_hard > GATE_2A_HARD_RESERVATION_CEILING_USD + VRAM_BOUND_EPS
-        or gate_2b_hard > GATE_2B_HARD_RESERVATION_CEILING_USD + VRAM_BOUND_EPS
+        abs(sum(s.upper_bound_usd for s in gate_2a_specs) - gate_2a_hard)
+        > BUDGET_SUM_ABS_TOL
+        or abs(sum(s.upper_bound_usd for s in gate_2b_specs) - gate_2b_hard)
+        > BUDGET_SUM_ABS_TOL
+        or abs(sum(s.upper_bound_usd for s in worker_specs) - combined_hard)
+        > BUDGET_SUM_ABS_TOL
+    ):
+        raise Stage2ContractViolationError(
+            "Programmatic worker_spec.upper_bound_usd sum drift > 1e-6!"
+        )
+    if (
+        gate_2a_hard > GATE_2A_HARD_RESERVATION_CEILING_USD + BUDGET_SUM_ABS_TOL
+        or gate_2b_hard > GATE_2B_HARD_RESERVATION_CEILING_USD + BUDGET_SUM_ABS_TOL
         or combined_hard
-        > STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD + VRAM_BOUND_EPS
-        or cumulative_worst_case_usd > PROJECT_ABSOLUTE_CEILING_USD + VRAM_BOUND_EPS
+        > STAGE2_MAX_PERMITTED_COMBINED_RESERVATION_USD + BUDGET_SUM_ABS_TOL
+        or cumulative_worst_case_usd > PROJECT_ABSOLUTE_CEILING_USD + BUDGET_SUM_ABS_TOL
     ):
         raise Stage2ContractViolationError(
             f"Stage-2 2-gate budget exceeds funded $100 cap: "
@@ -2804,6 +2954,7 @@ def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
     return {
         "a100_80gb_all_in_rate_usd_per_hr": a100_all_in,
         "a100_80gb_gpu_rate_usd_per_hr": A100_80GB_GPU_USD_PER_HR,
+        "a100_80gb_published_rate_usd_per_sec": A100_80GB_PUBLISHED_USD_PER_SEC,
         "a100_80gb_hard_worst_case_decorator_reservation_bound_usd": combined_hard,
         "a100_80gb_projected_metered_cost_usd": combined_proj,
         "a100_80gb_projected_total_usd": combined_proj,
@@ -2816,10 +2967,19 @@ def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
         "funded_within_100_project_cap_verified": True,
         "gates": {
             "gate_2a": {
+                "decision_arms": [
+                    "anchor:qwen25_7b_origin",
+                    "rega_qwen25_7b:task_arithmetic",
+                    "rega_qwen25_7b:hyper_tangent_bf16",
+                    "anchor:qwen3_8b_origin",
+                    "regb_qwen3_8b:hyper_tangent_bf16",
+                    "regb_qwen3_8b:hyper_tangent_int8_qlora",
+                ],
                 "gate_scope": (
                     "Core 59-node MUAT-Atlas sensing + Qwen2.5-7B Regime-A Fit + "
-                    "Qwen3-8B / Llama-3.1-8B Regime-B Transfer on "
-                    "stage1_exact_repeated_panel_640"
+                    "streamed Task Arithmetic merge + Qwen3-8B / Llama-3.1-8B "
+                    "Regime-B Transfer + 20-arm master freeze + 6-arm Gate-2A look "
+                    "on stage1_exact_repeated_panel_640"
                 ),
                 "hard_decorator_reservation_bound_usd": gate_2a_hard,
                 "projected_metered_cost_usd": gate_2a_proj,
@@ -2830,13 +2990,14 @@ def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
             },
             "gate_2b": {
                 "conditional_unlock_rule": (
-                    "Unlocked ONLY if Gate 2A beats W_0 + Task Arithmetic on "
-                    "stage1_exact_repeated_panel_640"
+                    "Unlocked ONLY if Gate 2A decides PROCEED_TO_GATE_2B "
+                    "(rega_qwen25_7b:hyper_tangent_bf16 > max(origin, task_arithmetic) "
+                    "AND regb_qwen3_8b:hyper_tangent_bf16 > anchor:qwen3_8b_origin)"
                 ),
                 "gate_scope": (
-                    "Conditional full 20-arm ablation/merge matrix & optional "
-                    "within-8B extended-cap suite (cross_scale_comparison_permitted"
-                    "=False)"
+                    "Conditional remaining 14 disjoint pre-frozen arms (completing "
+                    "all 20 arms at <=1 sealed look/arm under identical "
+                    "pre_eval_freeze_sha256) & optional within-8B extended-cap suite"
                 ),
                 "hard_decorator_reservation_bound_usd": gate_2b_hard,
                 "projected_metered_cost_usd": gate_2b_proj,
@@ -2846,6 +3007,13 @@ def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
         "gpu_host_cpu_ram_overhead_usd_per_hr": GPU_HOST_CPU_RAM_OVERHEAD_USD_PER_HR,
         "l40s_48gb_all_in_rate_usd_per_hr": l40s_all_in,
         "l40s_48gb_gpu_rate_usd_per_hr": L40S_48GB_GPU_USD_PER_HR,
+        "l40s_48gb_published_rate_usd_per_sec": L40S_48GB_PUBLISHED_USD_PER_SEC,
+        "modal_cpu_core_published_rate_usd_per_sec": (
+            MODAL_CPU_CORE_PUBLISHED_USD_PER_SEC
+        ),
+        "modal_memory_gib_published_rate_usd_per_sec": (
+            MODAL_MEMORY_GIB_PUBLISHED_USD_PER_SEC
+        ),
         "pre_stage2_baseline_breakdown_usd": {
             "current_effective_obligations_usd": PRE_STAGE2_EFFECTIVE_OBLIGATIONS_USD,
             "independent_reviews_reserve_usd": PRE_STAGE2_REVIEWS_RESERVE_USD,
@@ -2855,11 +3023,14 @@ def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
             "pre_stage2_total_baseline_usd": PRE_STAGE2_TOTAL_BASELINE_USD,
             "stage1b_v1_8_reservation_usd": PRE_STAGE2_STAGE1B_V18_RESERVATION_USD,
         },
+        "pricing_source": "https://modal.com/pricing",
+        "programmatically_derived_from_worker_specs": True,
         "project_absolute_ceiling_usd": PROJECT_ABSOLUTE_CEILING_USD,
         "recommended_tier": "A100-80GB + L40S-48GB (2-Gate Staged)",
         "remaining_project_buffer_after_gate_2a_2b_usd": remaining_project_buffer_usd,
         "reservation_formula": (
-            "sum(n_shards * (worker_timeout_sec + 30.0) * published_rate / 3600.0)"
+            "sum(BatchReservationSpec(n_workers, decorated_timeout_sec, "
+            "published_rate_usd_per_hr, container_overhead_sec=30.0).upper_bound_usd)"
         ),
         "waves": all_waves,
     }
@@ -3411,22 +3582,277 @@ def apply_balanced_lowrank_edit_with_lm_head(
     }
 
 
+def _collect_cpu_storage_bytes_from_tree(
+    obj: Any,
+    seen_ptrs: set[int],
+) -> int:
+    """Sum deduplicated CPU storage bytes across nested tensor args/outputs."""
+    if isinstance(obj, torch.Tensor):
+        if not obj.is_meta and obj.device.type == "cpu":
+            storage = obj.untyped_storage()
+            ptr = int(storage.data_ptr())
+            if ptr != 0 and ptr not in seen_ptrs:
+                seen_ptrs.add(ptr)
+                return int(storage.nbytes())
+        return 0
+    if isinstance(obj, (list, tuple)):
+        return sum(
+            _collect_cpu_storage_bytes_from_tree(item, seen_ptrs) for item in obj
+        )
+    if isinstance(obj, Mapping):
+        return sum(
+            _collect_cpu_storage_bytes_from_tree(val, seen_ptrs)
+            for val in obj.values()
+        )
+    return 0
+
+
+class _LiveCpuTensorPeakDispatchTracker(TorchDispatchMode):
+    """Track transient CPU tensor storage bytes allocated above a resident model."""
+
+    def __init__(self, resident_ptrs: frozenset[int]) -> None:
+        super().__init__()
+        self.resident_ptrs = resident_ptrs
+        self.peak_extra_op_bytes = 0
+
+    def __torch_dispatch__(
+        self,
+        func: Any,
+        types: Sequence[Any],
+        args: tuple[Any, ...] = (),
+        kwargs: Mapping[str, Any] | None = None,
+    ) -> Any:
+        eff_kwargs = dict(kwargs) if kwargs is not None else {}
+        out = func(*args, **eff_kwargs)
+        seen = set(self.resident_ptrs)
+        extra = (
+            _collect_cpu_storage_bytes_from_tree(args, seen)
+            + _collect_cpu_storage_bytes_from_tree(eff_kwargs, seen)
+            + _collect_cpu_storage_bytes_from_tree(out, seen)
+        )
+        self.peak_extra_op_bytes = max(self.peak_extra_op_bytes, extra)
+        return out
+
+
+def _collect_module_cpu_storage_ptrs_and_bytes(
+    model: nn.Module,
+) -> tuple[frozenset[int], int]:
+    """Collect unique CPU `untyped_storage().data_ptr()` addresses & byte sum."""
+    ptrs: set[int] = set()
+    total_bytes = 0
+    for tensor in model.state_dict().values():
+        if not tensor.is_meta and tensor.device.type == "cpu":
+            storage = tensor.untyped_storage()
+            ptr = int(storage.data_ptr())
+            if ptr != 0 and ptr not in ptrs:
+                ptrs.add(ptr)
+                total_bytes += int(storage.nbytes())
+    return frozenset(ptrs), total_bytes
+
+
+def _iter_safetensors_slice_chunks(
+    slc: Any,
+    shape: tuple[int, ...],
+    chunk_elems: int,
+) -> Iterator[torch.Tensor]:
+    """Stream `<= chunk_elems` flat chunks from a `safetensors` slice (0 full load!)."""
+    ndim = len(shape)
+    if ndim == 0:
+        yield slc[:].reshape(-1)
+        return
+    if ndim == 1:
+        total = shape[0]
+        for start in range(0, max(1, total), chunk_elems):
+            yield slc[start : min(total, start + chunk_elems)].reshape(-1)
+        return
+    if ndim == MATRIX_NDIM:
+        rows, cols = shape[0], shape[1]
+        if rows == 0 or cols == 0:
+            yield torch.empty(0)
+            return
+        if cols <= chunk_elems:
+            rows_per_chunk = max(1, chunk_elems // cols)
+            for r_start in range(0, rows, rows_per_chunk):
+                r_end = min(rows, r_start + rows_per_chunk)
+                yield slc[r_start:r_end, :].reshape(-1)
+        else:
+            for row_idx in range(rows):
+                for c_start in range(0, cols, chunk_elems):
+                    c_end = min(cols, c_start + chunk_elems)
+                    yield slc[row_idx : row_idx + 1, c_start:c_end].reshape(-1)
+        return
+    for outer_idx in range(shape[0]):
+        sub_flat = slc[outer_idx].reshape(-1)
+        sub_total = int(sub_flat.numel())
+        for start in range(0, max(1, sub_total), chunk_elems):
+            yield sub_flat[start : min(sub_total, start + chunk_elems)]
+
+
+@dataclass(frozen=True)
+class ChunkedTensorVerifyOptions:
+    """Options for `_chunked_tensor_finiteness_sha256_and_max_abs_diff`."""
+
+    reference_source: Any = None
+    chunk_elems: int = RELOAD_STREAM_CHUNK_ELEMS
+    label: str = "tensor"
+    midpoint_live_sample_fn: Callable[[], None] | None = None
+
+
+def _iter_aligned_chunk_pairs(
+    rel_flat: torch.Tensor,
+    shape: tuple[int, ...],
+    opts: ChunkedTensorVerifyOptions,
+) -> Iterator[tuple[torch.Tensor, torch.Tensor | None]]:
+    """Yield `(rel_chunk, ref_chunk)` pairs of `<= chunk_elems` elements."""
+    total_elems = int(rel_flat.numel())
+    if opts.reference_source is None:
+        if total_elems == 0:
+            yield rel_flat, None
+            return
+        for start in range(0, total_elems, opts.chunk_elems):
+            end = min(total_elems, start + opts.chunk_elems)
+            yield rel_flat[start:end], None
+        return
+
+    if isinstance(opts.reference_source, torch.Tensor):
+        ref_flat = opts.reference_source.detach().reshape(-1)
+        if int(ref_flat.numel()) != total_elems:
+            raise Stage2ContractViolationError(
+                f"Reference numel {int(ref_flat.numel())} != {total_elems} "
+                f"on {opts.label}"
+            )
+        if total_elems == 0:
+            yield rel_flat, ref_flat
+            return
+        for start in range(0, total_elems, opts.chunk_elems):
+            end = min(total_elems, start + opts.chunk_elems)
+            yield rel_flat[start:end], ref_flat[start:end]
+        return
+
+    offset = 0
+    for ref_chunk in _iter_safetensors_slice_chunks(
+        opts.reference_source, shape, opts.chunk_elems
+    ):
+        c_len = int(ref_chunk.numel())
+        if offset + c_len > total_elems:
+            raise Stage2ContractViolationError(
+                f"Safetensors slice numel overflow on {opts.label}!"
+            )
+        yield rel_flat[offset : offset + c_len], ref_chunk
+        offset += c_len
+    if offset != total_elems:
+        raise Stage2ContractViolationError(
+            f"Safetensors slice numel {offset} != {total_elems} on {opts.label}!"
+        )
+
+
+def _compare_chunk_against_reference(
+    lhs_f32: torch.Tensor,
+    ref_chunk: torch.Tensor,
+    label: str,
+    sample_fn: Callable[[], None] | None,
+) -> float:
+    """Compare one `<= 2,097,152`-elem FP32 chunk vs `ref_chunk` and free temps."""
+    ref_chunk_f32 = ref_chunk.to(device="cpu", dtype=torch.float32)
+    if ref_chunk.is_floating_point() and not bool(
+        torch.isfinite(ref_chunk_f32).all().item()
+    ):
+        raise Stage2ContractViolationError(
+            f"Non-finite reference chunk in {label}!"
+        )
+    diff_chunk = (lhs_f32 - ref_chunk_f32).abs()
+    if sample_fn is not None:
+        sample_fn()
+    chunk_max = float(diff_chunk.max().item())
+    if not math.isfinite(chunk_max):
+        raise Stage2ContractViolationError(
+            f"Non-finite chunk diff on {label}: {chunk_max}"
+        )
+    del diff_chunk, ref_chunk_f32
+    return chunk_max
+
+
+def _chunked_tensor_finiteness_sha256_and_max_abs_diff(
+    tensor: torch.Tensor,
+    options: ChunkedTensorVerifyOptions | None = None,
+) -> tuple[str, float]:
+    """Stream `2,097,152`-elem (`8 MiB` FP32) slices for finiteness, SHA256, & diff."""
+    opts = options or ChunkedTensorVerifyOptions()
+    if opts.chunk_elems <= 0:
+        raise Stage2ContractViolationError("chunk_elems must be positive!")
+
+    shape = tuple(int(d) for d in tensor.shape)
+    rel_flat = tensor.detach().reshape(-1)
+    est_chunks = max(1, math.ceil(int(rel_flat.numel()) / float(opts.chunk_elems)))
+    mid_chunk_idx = est_chunks // 2
+    sampled_midpoint = False
+
+    hasher = hashlib.sha256()
+    max_diff = 0.0
+    is_float = tensor.is_floating_point()
+
+    for chunk_idx, (rel_chunk, ref_chunk) in enumerate(
+        _iter_aligned_chunk_pairs(rel_flat, shape, opts)
+    ):
+        cpu_chunk = (
+            rel_chunk.contiguous()
+            if rel_chunk.device.type == "cpu"
+            else rel_chunk.to(device="cpu").contiguous()
+        )
+        if cpu_chunk.numel() > 0:
+            hasher.update(memoryview(cpu_chunk.view(torch.uint8).numpy()))
+
+        should_sample = (
+            opts.midpoint_live_sample_fn is not None
+            and not sampled_midpoint
+            and chunk_idx >= mid_chunk_idx
+        )
+        rel_chunk_f32: torch.Tensor | None = None
+        if is_float and cpu_chunk.numel() > 0:
+            rel_chunk_f32 = cpu_chunk.to(torch.float32)
+            if not bool(torch.isfinite(rel_chunk_f32).all().item()):
+                raise Stage2ContractViolationError(
+                    f"Non-finite (NaN/Inf) value detected in {opts.label}!"
+                )
+
+        if ref_chunk is not None and cpu_chunk.numel() > 0:
+            lhs_f32 = (
+                rel_chunk_f32
+                if rel_chunk_f32 is not None
+                else cpu_chunk.to(torch.float32)
+            )
+            chunk_max = _compare_chunk_against_reference(
+                lhs_f32,
+                ref_chunk,
+                opts.label,
+                opts.midpoint_live_sample_fn if should_sample else None,
+            )
+            sampled_midpoint = sampled_midpoint or should_sample
+            max_diff = max(max_diff, chunk_max)
+            del lhs_f32
+        elif should_sample and opts.midpoint_live_sample_fn is not None:
+            opts.midpoint_live_sample_fn()
+            sampled_midpoint = True
+
+        del rel_chunk_f32, cpu_chunk, rel_chunk, ref_chunk
+
+    if opts.midpoint_live_sample_fn is not None and not sampled_midpoint:
+        opts.midpoint_live_sample_fn()
+
+    return hasher.hexdigest(), max_diff
+
+
 def _assert_all_state_tensors_finite(
     state_map: Mapping[str, torch.Tensor],
     *,
     label: str,
 ) -> None:
-    """Assert `torch.isfinite(t).all()` across every weight and buffer tensor."""
+    """Assert `torch.isfinite` in `2,097,152`-element chunks (`0` full FP32 casts!)."""
     for key, tensor in state_map.items():
-        check_t = (
-            tensor.to(torch.float32)
-            if tensor.dtype == torch.bfloat16
-            else tensor
+        _chunked_tensor_finiteness_sha256_and_max_abs_diff(
+            tensor,
+            ChunkedTensorVerifyOptions(label=f"{label} tensor '{key}'"),
         )
-        if not bool(torch.isfinite(check_t).all().item()):
-            raise Stage2ContractViolationError(
-                f"Non-finite (NaN/Inf) value detected in {label} tensor '{key}'!"
-            )
 
 
 @dataclass(frozen=True)
@@ -3435,6 +3861,8 @@ class ShardedExportConfig:
 
     max_shard_size: str = "4GB"
     chunk_bytes: int = 64 * 1024 * 1024
+    reload_chunk_elems: int = RELOAD_STREAM_CHUNK_ELEMS
+    max_reload_extra_bytes: int = MAX_RELOAD_EXTRA_BYTES_ABOVE_BF16_MODEL
     require_multi_shard: bool = True
     logit_abs_tol: float = RELOAD_LOGIT_ABS_TOL
     probe_text: str = "tok4 tok7 tok11 tok19 tok23"
@@ -3453,22 +3881,25 @@ class CapturedSourceExportReference:
 
 
 def _tensor_raw_bytes_sha256(tensor: torch.Tensor) -> str:
-    """Compute canonical raw-byte SHA-256 of any CPU tensor (incl. BF16)."""
-    cpu_contig = tensor.detach().to(device="cpu").contiguous()
-    raw_u8 = cpu_contig.view(torch.uint8).numpy().tobytes()
-    return hashlib.sha256(raw_u8).hexdigest()
+    """Compute canonical raw-byte SHA-256 of any CPU tensor via chunked streaming."""
+    digest, _ = _chunked_tensor_finiteness_sha256_and_max_abs_diff(tensor)
+    return digest
 
 
 def _capture_source_tensor_digests(
     model_bf16: nn.Module,
 ) -> dict[str, tuple[tuple[int, ...], str, str]]:
-    """Capture `(shape, dtype_str, raw_sha256)` for every state_dict tensor."""
+    """Capture `(shape, dtype_str, raw_sha256)` via chunked streaming (`0` copies)."""
     digests: dict[str, tuple[tuple[int, ...], str, str]] = {}
     sd = model_bf16.state_dict()
     for key in sorted(sd.keys()):
         tensor = sd[key]
         shape = tuple(int(d) for d in tensor.shape)
-        digests[key] = (shape, str(tensor.dtype), _tensor_raw_bytes_sha256(tensor))
+        sha, _ = _chunked_tensor_finiteness_sha256_and_max_abs_diff(
+            tensor,
+            ChunkedTensorVerifyOptions(label=f"exported-bf16 tensor '{key}'"),
+        )
+        digests[key] = (shape, str(tensor.dtype), sha)
     del sd
     return digests
 
@@ -3525,8 +3956,11 @@ def export_and_verify_standalone_sharded_bf16_checkpoint(
     baseline_bytes = measure_live_cpu_tensor_storage_bytes()
     source_model = _prepare_source_model_bf16(model_or_factory)
 
+    _, single_model_bytes = _collect_module_cpu_storage_ptrs_and_bytes(source_model)
     single_model_bytes = max(
-        1, measure_live_cpu_tensor_storage_bytes() - baseline_bytes
+        1,
+        single_model_bytes,
+        measure_live_cpu_tensor_storage_bytes() - baseline_bytes,
     )
     src_ids = _resolve_nonempty_export_probe_ids(test_input_ids, tokenizer, cfg)
     with torch.no_grad():
@@ -3592,11 +4026,11 @@ def export_and_verify_standalone_sharded_bf16_checkpoint(
         ref,
         expect_tokenizer=tokenizer is not None,
         config=cfg,
+        baseline_live_bytes=baseline_bytes,
     )
-    peak_reload_delta = max(
+    post_cleanup_delta = max(
         0, measure_live_cpu_tensor_storage_bytes() - baseline_bytes
     )
-    gc.collect()
 
     return {
         "between_models_live_tensor_bytes": between_models_delta,
@@ -3610,9 +4044,17 @@ def export_and_verify_standalone_sharded_bf16_checkpoint(
             "offline_tokenizer_reload_verified"
         ],
         "peak_concurrent_full_models": PEAK_CONCURRENT_FULL_BF16_MODELS,
-        "peak_reload_live_tensor_bytes": peak_reload_delta,
+        "peak_reload_extra_bytes_above_bf16_model": reload_audit[
+            "peak_reload_extra_bytes_above_bf16_model"
+        ],
+        "peak_reload_live_tensor_bytes": reload_audit["peak_reload_live_tensor_bytes"],
+        "post_reload_cleanup_live_tensor_bytes": post_cleanup_delta,
         "probe_token_count": int(src_ids.shape[-1]),
+        "reload_chunk_elems": cfg.reload_chunk_elems,
         "reload_parity_verified": True,
+        "reloaded_model_resident_tensor_bytes": reload_audit[
+            "reloaded_model_resident_tensor_bytes"
+        ],
         "shard_count": len(shard_files),
         "single_model_tensor_bytes": single_model_bytes,
     }
@@ -3649,55 +4091,120 @@ def _resolve_nonempty_export_probe_ids(
     )
 
 
+def _assert_reloaded_matches_captured_digest(
+    key: str,
+    rel_t: torch.Tensor,
+    act_sha: str,
+    ref: CapturedSourceExportReference,
+) -> None:
+    """Verify reloaded tensor `(shape, dtype, sha256)` vs pre-export digest."""
+    if key not in ref.tensor_digests:
+        return
+    exp_shape, exp_dtype, exp_sha = ref.tensor_digests[key]
+    act_shape = tuple(int(d) for d in rel_t.shape)
+    act_dtype = str(rel_t.dtype)
+    if act_shape != exp_shape or act_dtype != exp_dtype or act_sha != exp_sha:
+        raise Stage2ContractViolationError(
+            f"Reloaded tensor drift vs pre-export digest on '{key}': "
+            f"shape={act_shape}/{exp_shape}, dtype={act_dtype}/{exp_dtype}"
+        )
+
+
 def _stream_verify_reloaded_against_shards_and_digests(
     export_dir: Path,
     reloaded: nn.Module,
     ref: CapturedSourceExportReference,
-) -> float:
-    """Stream-compare reloaded weights against BOTH source digests & disk shards."""
+    cfg: ShardedExportConfig,
+    live_baseline_and_pre_loop: tuple[int, int],
+) -> tuple[float, int, int, int]:
+    """Chunk-stream reloaded weights vs digests & disk slices while model is live."""
+    baseline_bytes, pre_loop_live_bytes = live_baseline_and_pre_loop
     rel_sd = reloaded.state_dict()
-    if set(rel_sd.keys()) != set(ref.tensor_digests.keys()):
+    if ref.tensor_digests and set(rel_sd.keys()) != set(ref.tensor_digests.keys()):
         raise Stage2ContractViolationError(
             "Reloaded checkpoint state_dict keys differ from exported model!"
         )
-    _assert_all_state_tensors_finite(rel_sd, label="reloaded-bf16")
 
-    for key, (exp_shape, exp_dtype, exp_sha) in ref.tensor_digests.items():
-        rel_t = rel_sd[key]
-        act_shape = tuple(int(d) for d in rel_t.shape)
-        act_dtype = str(rel_t.dtype)
-        act_sha = _tensor_raw_bytes_sha256(rel_t)
-        if act_shape != exp_shape or act_dtype != exp_dtype or act_sha != exp_sha:
-            raise Stage2ContractViolationError(
-                f"Reloaded tensor drift vs pre-export digest on '{key}': "
-                f"shape={act_shape}/{exp_shape}, dtype={act_dtype}/{exp_dtype}"
-            )
+    largest_key = max((int(t.numel()), k) for k, t in rel_sd.items())[1]
+    resident_ptrs, resident_model_bytes = _collect_module_cpu_storage_ptrs_and_bytes(
+        reloaded
+    )
+    base_live_delta = max(resident_model_bytes, pre_loop_live_bytes - baseline_bytes)
+    midpoint_sampled = {"extra_bytes": 0, "live_delta_bytes": base_live_delta}
+
+    def _sample_at_largest_midpoint() -> None:
+        live_now = measure_live_cpu_tensor_storage_bytes()
+        extra_now = max(0, live_now - pre_loop_live_bytes)
+        live_delta = max(resident_model_bytes + extra_now, live_now - baseline_bytes)
+        midpoint_sampled["live_delta_bytes"] = max(
+            midpoint_sampled["live_delta_bytes"], live_delta
+        )
+        midpoint_sampled["extra_bytes"] = max(
+            midpoint_sampled["extra_bytes"], extra_now
+        )
 
     max_weight_diff = 0.0
-    for sf in sorted(ref.expected_shard_sha256_by_filename.keys()):
-        spath = export_dir / sf
-        with safe_open(str(spath), framework="pt", device="cpu") as fh:
-            shard_key_list = list(fh.keys())
-            for key in shard_key_list:
-                if key not in rel_sd:
-                    raise Stage2ContractViolationError(
-                        f"Exported shard key '{key}' missing from reloaded model!"
+    verified_keys: set[str] = set()
+
+    with _LiveCpuTensorPeakDispatchTracker(resident_ptrs) as tracker:
+        for sf in sorted(ref.expected_shard_sha256_by_filename.keys()):
+            spath = export_dir / sf
+            with safe_open(str(spath), framework="pt", device="cpu") as fh:
+                for key in list(fh.keys()):
+                    if key not in rel_sd:
+                        raise Stage2ContractViolationError(
+                            f"Exported shard key '{key}' missing from reloaded model!"
+                        )
+                    rel_t = rel_sd[key]
+                    disk_slice = fh.get_slice(key)
+                    act_sha, diff = _chunked_tensor_finiteness_sha256_and_max_abs_diff(
+                        rel_t,
+                        ChunkedTensorVerifyOptions(
+                            reference_source=disk_slice,
+                            chunk_elems=cfg.reload_chunk_elems,
+                            label=f"reloaded-bf16 tensor '{key}'",
+                            midpoint_live_sample_fn=(
+                                _sample_at_largest_midpoint
+                                if key == largest_key
+                                else None
+                            ),
+                        ),
                     )
-                disk_t = fh.get_tensor(key)
-                diff = float(
-                    (disk_t.to(torch.float32) - rel_sd[key].to(torch.float32))
-                    .abs()
-                    .max()
-                    .item()
-                )
-                if not math.isfinite(diff):
-                    raise Stage2ContractViolationError(
-                        f"Non-finite shard weight diff on '{key}': {diff}"
-                    )
-                max_weight_diff = max(max_weight_diff, diff)
-                del disk_t
-    del rel_sd
-    return max_weight_diff
+                    _assert_reloaded_matches_captured_digest(key, rel_t, act_sha, ref)
+                    max_weight_diff = max(max_weight_diff, diff)
+                    verified_keys.add(key)
+                    del disk_slice
+
+        for key in sorted(set(rel_sd.keys()) - verified_keys):
+            rel_t = rel_sd[key]
+            act_sha, _ = _chunked_tensor_finiteness_sha256_and_max_abs_diff(
+                rel_t,
+                ChunkedTensorVerifyOptions(
+                    chunk_elems=cfg.reload_chunk_elems,
+                    label=f"reloaded-bf16 buffer '{key}'",
+                ),
+            )
+            _assert_reloaded_matches_captured_digest(key, rel_t, act_sha, ref)
+
+    peak_extra_bytes = max(
+        midpoint_sampled["extra_bytes"],
+        tracker.peak_extra_op_bytes,
+    )
+    peak_live_delta_bytes = max(
+        midpoint_sampled["live_delta_bytes"],
+        resident_model_bytes + peak_extra_bytes,
+    )
+    if peak_extra_bytes > cfg.max_reload_extra_bytes:
+        raise Stage2ContractViolationError(
+            f"Reload chunked comparison exceeded temporary memory budget: "
+            f"{peak_extra_bytes} B > {cfg.max_reload_extra_bytes} B!"
+        )
+    return (
+        max_weight_diff,
+        peak_extra_bytes,
+        peak_live_delta_bytes,
+        resident_model_bytes,
+    )
 
 
 def verify_exported_sharded_bf16_reload(
@@ -3706,9 +4213,15 @@ def verify_exported_sharded_bf16_reload(
     *,
     expect_tokenizer: bool,
     config: ShardedExportConfig | None = None,
+    baseline_live_bytes: int | None = None,
 ) -> dict[str, Any]:
-    """Verify byte-digests, unconditional 23-token shape/ID match, & logit parity."""
+    """Verify byte-digests, <=64 MiB chunked reload, & 23-token parity."""
     cfg = config or ShardedExportConfig()
+    eff_baseline = (
+        baseline_live_bytes
+        if baseline_live_bytes is not None
+        else measure_live_cpu_tensor_storage_bytes()
+    )
     index_file = export_dir / "model.safetensors.index.json"
     if index_file.exists():
         validate_sharded_safetensors_index(
@@ -3761,11 +4274,28 @@ def verify_exported_sharded_bf16_reload(
             trust_remote_code=False,
         ).eval()
 
-    max_weight_diff = _stream_verify_reloaded_against_shards_and_digests(
-        export_dir, reloaded, ref
+    gc.collect()
+    pre_loop_live_bytes = measure_live_cpu_tensor_storage_bytes()
+    (
+        max_weight_diff,
+        peak_reload_extra_bytes,
+        peak_chunk_live_bytes,
+        resident_model_bytes,
+    ) = _stream_verify_reloaded_against_shards_and_digests(
+        export_dir,
+        reloaded,
+        ref,
+        cfg,
+        (eff_baseline, pre_loop_live_bytes),
     )
     with torch.no_grad():
         rel_logits = reloaded(input_ids=eval_ids).logits.to(torch.float32)
+    forward_live_delta = max(
+        0, measure_live_cpu_tensor_storage_bytes() - eff_baseline
+    )
+    peak_reload_live_bytes = max(peak_chunk_live_bytes, forward_live_delta)
+
+    _release_module_storages_in_place(reloaded)
     del reloaded
     gc.collect()
 
@@ -3792,6 +4322,9 @@ def verify_exported_sharded_bf16_reload(
         "max_logit_abs_diff": max_logit_diff,
         "max_weight_abs_diff": max_weight_diff,
         "offline_tokenizer_reload_verified": tokenizer_verified,
+        "peak_reload_extra_bytes_above_bf16_model": peak_reload_extra_bytes,
+        "peak_reload_live_tensor_bytes": peak_reload_live_bytes,
+        "reloaded_model_resident_tensor_bytes": resident_model_bytes,
     }
 
 
@@ -4071,10 +4604,20 @@ def _serialize_benchmark_spec(b: Stage2EvalBenchmarkSpec) -> dict[str, Any]:
     return doc
 
 
+STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID = (
+    "stage1_2d420a4_raw_prompt_1024_exact_cap_bucketing_v1"
+)
+STAGE2_EXTENDED_PROMPT_AND_TOKENIZATION_POLICY_ID = (
+    "stage2_within_8b_extended_cap_2048_v1"
+)
+BBH_SUBTASK_HALF_ITEMS = 32
+EXPECTED_ITEMS_PER_SUBBENCHMARK = 64
+EXPECTED_REPEATED_PANEL_BENCHMARK_COUNT = 10
+
 STAGE1_EXACT_REPEATED_PANEL_SPEC: dict[str, Any] = {
     "bbh_subtask_split_counts": {
-        "boolean_expressions": 32,
-        "logical_deduction_three_objects": 32,
+        "boolean_expressions": BBH_SUBTASK_HALF_ITEMS,
+        "logical_deduction_three_objects": BBH_SUBTASK_HALF_ITEMS,
     },
     "benchmarks": [
         _serialize_benchmark_spec(b) for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS
@@ -4084,16 +4627,22 @@ STAGE1_EXACT_REPEATED_PANEL_SPEC: dict[str, Any] = {
     "distinct_max_new_tokens_caps": sorted(
         {b.max_new_tokens for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS}
     ),
+    "ordered_max_new_tokens_by_subbenchmark": [
+        b.max_new_tokens for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS
+    ],
     "panel_id": "stage1_exact_repeated_panel_640",
     "prompt_token_budget": STAGE2_EVAL_PROMPT_TOKEN_BUDGET,
+    "stage1_prompt_and_tokenization_policy_id": (
+        STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID
+    ),
     "stage1_reference_commit": STAGE1B_REFERENCE_COMMIT_SHA,
     "total_items": sum(b.n_items for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS),
 }
 
 STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC: dict[str, Any] = {
     "bbh_subtask_split_counts": {
-        "boolean_expressions": 32,
-        "logical_deduction_three_objects": 32,
+        "boolean_expressions": BBH_SUBTASK_HALF_ITEMS,
+        "logical_deduction_three_objects": BBH_SUBTASK_HALF_ITEMS,
     },
     "benchmarks": [
         _serialize_benchmark_spec(b)
@@ -4103,30 +4652,284 @@ STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC: dict[str, Any] = {
     "distinct_max_new_tokens_caps": sorted(
         {b.max_new_tokens for b in STAGE2_WITHIN_8B_EXTENDED_CAP_BENCHMARKS}
     ),
+    "ordered_max_new_tokens_by_subbenchmark": [
+        b.max_new_tokens for b in STAGE2_WITHIN_8B_EXTENDED_CAP_BENCHMARKS
+    ],
     "panel_id": "stage2_within_8b_extended_cap_panel_640",
     "permitted_scope": "within_8b_gate_2b_optional_extended_suite_only",
     "prompt_token_budget": STAGE2_EVAL_PROMPT_TOKEN_BUDGET,
     "seq_len_budget": STAGE2_EVAL_SEQ_LEN_BUDGET,
+    "stage1_prompt_and_tokenization_policy_id": (
+        STAGE2_EXTENDED_PROMPT_AND_TOKENIZATION_POLICY_ID
+    ),
     "total_items": sum(b.n_items for b in STAGE2_WITHIN_8B_EXTENDED_CAP_BENCHMARKS),
 }
+
+
+def default_repeated_panel_source_metadata(
+    benchmarks: Sequence[Stage2EvalBenchmarkSpec] = (
+        STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS
+    ),
+    *,
+    policy_id: str | None = None,
+) -> dict[str, Any]:
+    """Build canonical source provenance metadata for a 640-row panel schedule."""
+    exact_caps = [b.max_new_tokens for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS]
+    cur_caps = [b.max_new_tokens for b in benchmarks]
+    eff_policy = policy_id or (
+        STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID
+        if cur_caps == exact_caps
+        else STAGE2_EXTENDED_PROMPT_AND_TOKENIZATION_POLICY_ID
+    )
+    eff_panel_id = (
+        "stage1_exact_repeated_panel_640"
+        if cur_caps == exact_caps
+        else "stage2_within_8b_extended_cap_panel_640"
+    )
+    return {
+        "bbh_subtask_split_counts": {
+            "boolean_expressions": BBH_SUBTASK_HALF_ITEMS,
+            "logical_deduction_three_objects": BBH_SUBTASK_HALF_ITEMS,
+        },
+        "benchmarks": [_serialize_benchmark_spec(b) for b in benchmarks],
+        "panel_id": eff_panel_id,
+        "stage1_prompt_and_tokenization_policy_id": eff_policy,
+        "stage1_reference_commit": STAGE1B_REFERENCE_COMMIT_SHA,
+    }
+
+
+def _normalize_dataset_config_value(raw_cfg: Any) -> str | list[str] | None:
+    if raw_cfg is None:
+        return None
+    if isinstance(raw_cfg, (list, tuple)):
+        return [str(x) for x in raw_cfg]
+    return str(raw_cfg)
+
+
+def _verify_repeated_panel_source_metadata_doc(
+    source_metadata: Mapping[str, Any],
+) -> None:
+    """Verify `source_metadata` directly against `STAGE1_EXACT_REPEATED_PANEL_SPEC`."""
+    if not isinstance(source_metadata, Mapping):
+        raise Stage2ContractViolationError("source_metadata must be a Mapping!")
+    ref_commit = str(
+        source_metadata.get("stage1_reference_commit", STAGE1B_REFERENCE_COMMIT_SHA)
+    )
+    if ref_commit != STAGE1B_REFERENCE_COMMIT_SHA:
+        raise Stage2ContractViolationError(
+            f"Repeated-panel stage1_reference_commit mismatch: "
+            f"{ref_commit!r} != {STAGE1B_REFERENCE_COMMIT_SHA!r}"
+        )
+    policy_id = str(
+        source_metadata.get("stage1_prompt_and_tokenization_policy_id", "")
+    )
+    if policy_id != STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID:
+        raise Stage2ContractViolationError(
+            f"Repeated-panel stage1_prompt_and_tokenization_policy_id mismatch: "
+            f"{policy_id!r} != {STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID!r}"
+        )
+    bbh_counts = source_metadata.get("bbh_subtask_split_counts")
+    exp_bbh = {
+        "boolean_expressions": BBH_SUBTASK_HALF_ITEMS,
+        "logical_deduction_three_objects": BBH_SUBTASK_HALF_ITEMS,
+    }
+    if bbh_counts != exp_bbh:
+        raise Stage2ContractViolationError(
+            f"Repeated-panel BBH split counts mismatch: {bbh_counts!r} != {exp_bbh!r}"
+        )
+
+    bench_list = source_metadata.get("benchmarks")
+    if (
+        not isinstance(bench_list, Sequence)
+        or len(bench_list) != EXPECTED_REPEATED_PANEL_BENCHMARK_COUNT
+    ):
+        raise Stage2ContractViolationError(
+            "source_metadata['benchmarks'] must contain all 10 Stage-1 benchmarks!"
+        )
+    for idx, (b_doc, exp_b) in enumerate(
+        zip(bench_list, STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS, strict=True)
+    ):
+        if not isinstance(b_doc, Mapping):
+            raise Stage2ContractViolationError(f"Benchmark[{idx}] must be Mapping!")
+        repo_id = str(b_doc.get("hf_dataset_id", b_doc.get("repo_id", "")))
+        rev_sha = str(b_doc.get("pinned_revision_sha", b_doc.get("revision_sha", "")))
+        ds_split = str(b_doc.get("hf_split", b_doc.get("dataset_split", "")))
+        ds_cfg = _normalize_dataset_config_value(
+            b_doc["hf_config"]
+            if "hf_config" in b_doc
+            else b_doc.get("dataset_config")
+        )
+        exp_cfg = _normalize_dataset_config_value(exp_b.hf_config)
+        if (
+            str(b_doc.get("benchmark_id", "")) != exp_b.benchmark_id
+            or repo_id != exp_b.hf_dataset_id
+            or rev_sha != exp_b.pinned_revision_sha
+            or ds_split != exp_b.hf_split
+            or ds_cfg != exp_cfg
+            or int(b_doc.get("n_items", -1)) != exp_b.n_items
+            or int(b_doc.get("max_new_tokens", -1)) != exp_b.max_new_tokens
+        ):
+            raise Stage2ContractViolationError(
+                f"Repeated-panel benchmark metadata drift at slot {idx} "
+                f"('{exp_b.benchmark_id}'): cross-scale comparison forbidden!"
+            )
+
+
+def _verify_single_repeated_panel_row(
+    row: Mapping[str, Any],
+    exp_b: Stage2EvalBenchmarkSpec,
+    within_bench_idx: int,
+) -> str:
+    """Verify 1 row's sub-benchmark, cap, repo, 40-hex SHA, split, config, & BBH tag."""
+    meta = _canonicalize_and_verify_frozen_eval_row(row)
+    iid = meta["item_id"]
+    if meta["sub_benchmark"] != exp_b.benchmark_id:
+        raise Stage2ContractViolationError(
+            f"Repeated-panel row order/count drift on '{iid}': expected "
+            f"'{exp_b.benchmark_id}', got '{meta['sub_benchmark']}'!"
+        )
+    if meta["max_new_tokens"] != exp_b.max_new_tokens:
+        raise Stage2ContractViolationError(
+            f"Repeated-panel max_new_tokens drift on '{iid}': "
+            f"{meta['max_new_tokens']} != {exp_b.max_new_tokens}!"
+        )
+
+    repo_id = str(row.get("hf_dataset_id", row.get("repo_id", "")))
+    rev_sha = str(row.get("pinned_revision_sha", row.get("revision_sha", "")))
+    ds_split = str(row.get("hf_split", row.get("dataset_split", "")))
+    policy_id = str(row.get("stage1_prompt_and_tokenization_policy_id", ""))
+    if (
+        repo_id != exp_b.hf_dataset_id
+        or not HEX40_RE.fullmatch(rev_sha)
+        or rev_sha != exp_b.pinned_revision_sha
+        or ds_split != exp_b.hf_split
+        or policy_id != STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID
+    ):
+        raise Stage2ContractViolationError(
+            f"Repeated-panel row provenance drift on '{iid}': "
+            f"repo={repo_id!r}, rev={rev_sha!r}, split={ds_split!r}, "
+            f"policy={policy_id!r}"
+        )
+
+    raw_cfg = row["hf_config"] if "hf_config" in row else row.get("dataset_config")
+    ds_cfg = _normalize_dataset_config_value(raw_cfg)
+    if exp_b.benchmark_id != "BBH-64":
+        exp_cfg = _normalize_dataset_config_value(exp_b.hf_config)
+        if ds_cfg != exp_cfg:
+            raise Stage2ContractViolationError(
+                f"Repeated-panel dataset_config drift on '{iid}': "
+                f"{ds_cfg!r} != {exp_cfg!r}"
+            )
+        return iid
+
+    exp_subset = (
+        "boolean_expressions"
+        if within_bench_idx < BBH_SUBTASK_HALF_ITEMS
+        else "logical_deduction_three_objects"
+    )
+    act_subset = str(row.get("task_subset", ""))
+    valid_prefixes = (
+        f"BBH-64::{exp_subset}::",
+        f"BBH-64:{exp_subset}:",
+    )
+    if (
+        act_subset != exp_subset
+        or not iid.startswith(valid_prefixes)
+        or ds_cfg != exp_subset
+    ):
+        raise Stage2ContractViolationError(
+            f"Repeated-panel BBH subtask breakdown breach at BBH[{within_bench_idx}] "
+            f"('{iid}'): expected subset={exp_subset!r}, got subset={act_subset!r}, "
+            f"config={ds_cfg!r}"
+        )
+    return iid
+
+
+def verify_repeated_panel_cross_scale_eligibility(
+    eval_bank_rows: Sequence[Mapping[str, Any]],
+    source_metadata: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Verify all 640 rows & provenance against `2d420a4` (ignores boolean flags!)."""
+    eff_meta = (
+        source_metadata
+        if source_metadata is not None
+        else default_repeated_panel_source_metadata()
+    )
+    _verify_repeated_panel_source_metadata_doc(eff_meta)
+
+    if len(eval_bank_rows) != STAGE2_TOTAL_EVAL_ITEMS:
+        raise Stage2ContractViolationError(
+            f"Repeated panel requires exactly {STAGE2_TOTAL_EVAL_ITEMS} rows, "
+            f"got {len(eval_bank_rows)}!"
+        )
+
+    seen_ids: set[str] = set()
+    counts_by_bench: dict[str, int] = {}
+    bbh_subset_counts = {
+        "boolean_expressions": 0,
+        "logical_deduction_three_objects": 0,
+    }
+
+    for b_idx, exp_b in enumerate(STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS):
+        offset = b_idx * EXPECTED_ITEMS_PER_SUBBENCHMARK
+        for within_idx in range(EXPECTED_ITEMS_PER_SUBBENCHMARK):
+            row = eval_bank_rows[offset + within_idx]
+            iid = _verify_single_repeated_panel_row(row, exp_b, within_idx)
+            if iid in seen_ids:
+                raise Stage2ContractViolationError(
+                    f"Duplicate item_id '{iid}' in repeated panel!"
+                )
+            seen_ids.add(iid)
+            counts_by_bench[exp_b.benchmark_id] = (
+                counts_by_bench.get(exp_b.benchmark_id, 0) + 1
+            )
+            if exp_b.benchmark_id == "BBH-64":
+                subset_key = str(row["task_subset"])
+                bbh_subset_counts[subset_key] += 1
+
+    return {
+        "bbh_subtask_counts_verified": bbh_subset_counts,
+        "counts_by_subbenchmark": counts_by_bench,
+        "cross_scale_comparison_permitted": True,
+        "panel_id": "stage1_exact_repeated_panel_640",
+        "rows_verified": len(seen_ids),
+        "stage1_prompt_and_tokenization_policy_id": (
+            STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID
+        ),
+        "stage1_reference_commit": STAGE1B_REFERENCE_COMMIT_SHA,
+    }
 
 
 def verify_panel_cross_scale_eligibility(
     panel_spec: Mapping[str, Any],
     *,
     for_cross_scale_comparison: bool,
+    eval_bank_rows: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Reject any cross-scale (`0.5B/1.5B -> 8B`) comparison on extended-cap panel."""
-    permitted = bool(panel_spec.get("cross_scale_comparison_permitted", False))
+    """Compute cross-scale eligibility from pinned specs/rows (never trust boolean!)."""
+    if not isinstance(panel_spec, Mapping):
+        raise Stage2ContractViolationError("panel_spec must be a Mapping!")
     panel_id = str(panel_spec.get("panel_id", "unknown_panel"))
-    if for_cross_scale_comparison and not permitted:
+    claimed_permitted = bool(panel_spec.get("cross_scale_comparison_permitted", False))
+    is_eligible = True
+    rejection_reason = ""
+    try:
+        if eval_bank_rows is not None:
+            verify_repeated_panel_cross_scale_eligibility(eval_bank_rows, panel_spec)
+        else:
+            _verify_repeated_panel_source_metadata_doc(panel_spec)
+    except Stage2ContractViolationError as exc:
+        is_eligible = False
+        rejection_reason = str(exc)
+
+    if (for_cross_scale_comparison or claimed_permitted) and not is_eligible:
         raise Stage2ContractViolationError(
-            f"Panel '{panel_id}' has cross_scale_comparison_permitted=False; "
-            f"cross-scale (0.5B/1.5B -> 8B) comparisons MUST use "
-            f"STAGE1_EXACT_REPEATED_PANEL_SPEC!"
+            f"Panel '{panel_id}' failed Stage-1 (2d420a4) repeated-panel "
+            f"cross-scale eligibility check ({rejection_reason}); "
+            f"cross_scale_comparison_permitted=False!"
         )
     return {
-        "cross_scale_comparison_permitted": permitted,
+        "cross_scale_comparison_permitted": is_eligible,
         "for_cross_scale_comparison": for_cross_scale_comparison,
         "panel_id": panel_id,
     }
@@ -4139,93 +4942,212 @@ STAGE2_FOUR_ROLES: tuple[str, ...] = (
     "D_kl_val",
     "D_eval_sealed",
 )
-STAGE2_GRADER_VERSION_TAG = "muat_aa_mirror_deterministic_grader_v1_2"
-STAGE2_GRADER_VERSION_SHA256 = hashlib.sha256(
-    STAGE2_GRADER_VERSION_TAG.encode("utf-8")
-).hexdigest()
 
-# Explicit 20-arm Stage-2 Wave-3 roster & paired reference graph
+AA_MIRROR_PILLARS: tuple[str, ...] = (
+    "coding",
+    "science_math",
+    "general_knowledge",
+    "knowledge_work_if",
+)
+
+AA_MIRROR_SUBBENCHMARKS_BY_PILLAR: dict[str, tuple[str, ...]] = {
+    "coding": (
+        "LiveCodeBench-PublicIO-64",
+        "HumanEval-OfficialCheck-64",
+        "MBPP-TestList-64",
+    ),
+    "science_math": (
+        "TheoremQA-64",
+        "MATH-500-64",
+        "GSM8K-64",
+    ),
+    "general_knowledge": (
+        "MMLU-Pro-64",
+        "ARC-Challenge-64",
+    ),
+    "knowledge_work_if": (
+        "IFEval-64",
+        "BBH-64",
+    ),
+}
+
+_SUBBENCHMARK_CANONICAL_ALIASES: dict[str, str] = {
+    "arc-challenge": "ARC-Challenge-64",
+    "arc-challenge-64": "ARC-Challenge-64",
+    "arc_challenge": "ARC-Challenge-64",
+    "bbh": "BBH-64",
+    "bbh-64": "BBH-64",
+    "gpqa-diamond": "TheoremQA-64",
+    "gpqa-diamond-64": "TheoremQA-64",
+    "gpqa_diamond": "TheoremQA-64",
+    "gsm8k": "GSM8K-64",
+    "gsm8k-64": "GSM8K-64",
+    "humaneval": "HumanEval-OfficialCheck-64",
+    "humaneval+": "HumanEval-OfficialCheck-64",
+    "humaneval-officialcheck-64": "HumanEval-OfficialCheck-64",
+    "ifeval": "IFEval-64",
+    "ifeval-64": "IFEval-64",
+    "livecodebench": "LiveCodeBench-PublicIO-64",
+    "livecodebench-publicio-64": "LiveCodeBench-PublicIO-64",
+    "math-500": "MATH-500-64",
+    "math-500-64": "MATH-500-64",
+    "math500": "MATH-500-64",
+    "math_500": "MATH-500-64",
+    "mbpp": "MBPP-TestList-64",
+    "mbpp+": "MBPP-TestList-64",
+    "mbpp-testlist-64": "MBPP-TestList-64",
+    "mmlu-pro": "MMLU-Pro-64",
+    "mmlu-pro-64": "MMLU-Pro-64",
+    "mmlu_pro": "MMLU-Pro-64",
+    "theoremqa": "TheoremQA-64",
+    "theoremqa-64": "TheoremQA-64",
+    "theoremqa_64": "TheoremQA-64",
+}
+
+
+def canonicalize_aa_mirror_subbenchmark_name(name: str) -> str:
+    """Resolve an AA-Mirror sub-benchmark identifier or alias to canonical form."""
+    clean = name.strip()
+    for subs in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.values():
+        if clean in subs:
+            return clean
+    low = clean.lower()
+    if low in _SUBBENCHMARK_CANONICAL_ALIASES:
+        return _SUBBENCHMARK_CANONICAL_ALIASES[low]
+    raise Stage2ContractViolationError(
+        f"Unknown AA-Mirror sub-benchmark name: {name!r}"
+    )
+
+
+# Unified consistent 20-arm Stage-2 roster (15 Qwen2.5-7B Regime A + 5 8B Regime B)
+STAGE2_REGIME_A_QWEN25_7B_ARMS: tuple[str, ...] = (
+    "anchor:qwen25_7b_origin",
+    "anchor:qwen25_7b_instruct",
+    "anchor:qwen25_7b_coder",
+    "anchor:qwen25_7b_math",
+    "rega_qwen25_7b:hyper_tangent_bf16",
+    "rega_qwen25_7b:hyper_tangent_int8_qlora",
+    "rega_qwen25_7b:hyper_tangent_int8_fixed_merged",
+    "rega_qwen25_7b:hyper_tangent_int8_recalibrated",
+    "rega_qwen25_7b:task_arithmetic",
+    "rega_qwen25_7b:ties_merging",
+    "rega_qwen25_7b:dare_ties",
+    "rega_qwen25_7b:naive_factor_avg",
+    "rega_qwen25_7b:ablation1_raw_mse",
+    "rega_qwen25_7b:ablation2_m2_mse",
+    "rega_qwen25_7b:ablation3_single_scale",
+)
+
+STAGE2_REGIME_B_UNSEEN_8B_ARMS: tuple[str, ...] = (
+    "anchor:qwen3_8b_origin",
+    "regb_qwen3_8b:hyper_tangent_bf16",
+    "regb_qwen3_8b:hyper_tangent_int8_qlora",
+    "anchor:llama31_8b_origin",
+    "regb_llama31_8b:hyper_tangent_bf16",
+)
+
 STAGE2_WAVE3_NAMED_ARM_ROSTER: tuple[str, ...] = (
-    "anchor_qwen3_8b_base",
-    "anchor_qwen3_8b_specialist",
-    "anchor_qwen2_5_7b_base",
-    "anchor_qwen2_5_7b_specialist",
-    "anchor_qwen3_4b_base",
-    "anchor_llama3_1_8b_base",
-    "hyper_tangent_bf16",
-    "int8_qlora_stable",
-    "int8_fixed_scale",
-    "int8_post_merge_recalibrated",
-    "ablation_1_no_balanced_svd_gauge",
-    "ablation_2_no_matrix_geometry_descriptors",
-    "ablation_3_no_kl_logit_refinement",
-    "baseline_task_arithmetic",
-    "baseline_ties",
-    "baseline_dare_ties",
-    "baseline_naive_factor_avg",
-    "regime_b_unseen_llama3_1_8b_hyper_tangent",
-    "regime_b_unseen_qwen2_5_7b_hyper_tangent",
-    "regime_b_unseen_qwen3_4b_hyper_tangent",
+    *STAGE2_REGIME_A_QWEN25_7B_ARMS,
+    *STAGE2_REGIME_B_UNSEEN_8B_ARMS,
+)
+
+STAGE2_GATE_2A_DECISION_ARMS: tuple[str, ...] = (
+    "anchor:qwen25_7b_origin",
+    "rega_qwen25_7b:task_arithmetic",
+    "rega_qwen25_7b:hyper_tangent_bf16",
+    "anchor:qwen3_8b_origin",
+    "regb_qwen3_8b:hyper_tangent_bf16",
+    "regb_qwen3_8b:hyper_tangent_int8_qlora",
+)
+
+STAGE2_GATE_2B_REMAINING_ARMS: tuple[str, ...] = tuple(
+    arm
+    for arm in STAGE2_WAVE3_NAMED_ARM_ROSTER
+    if arm not in STAGE2_GATE_2A_DECISION_ARMS
 )
 
 STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM: dict[str, tuple[str, ...]] = {
-    "ablation_1_no_balanced_svd_gauge": (
-        "anchor_qwen3_8b_base",
-        "hyper_tangent_bf16",
+    "anchor:llama31_8b_origin": (),
+    "anchor:qwen25_7b_coder": ("anchor:qwen25_7b_origin",),
+    "anchor:qwen25_7b_instruct": ("anchor:qwen25_7b_origin",),
+    "anchor:qwen25_7b_math": ("anchor:qwen25_7b_origin",),
+    "anchor:qwen25_7b_origin": (),
+    "anchor:qwen3_8b_origin": (),
+    "rega_qwen25_7b:ablation1_raw_mse": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:hyper_tangent_bf16",
     ),
-    "ablation_2_no_matrix_geometry_descriptors": (
-        "anchor_qwen3_8b_base",
-        "hyper_tangent_bf16",
+    "rega_qwen25_7b:ablation2_m2_mse": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:hyper_tangent_bf16",
     ),
-    "ablation_3_no_kl_logit_refinement": (
-        "anchor_qwen3_8b_base",
-        "hyper_tangent_bf16",
+    "rega_qwen25_7b:ablation3_single_scale": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:hyper_tangent_bf16",
     ),
-    "anchor_llama3_1_8b_base": (),
-    "anchor_qwen2_5_7b_base": (),
-    "anchor_qwen2_5_7b_specialist": ("anchor_qwen2_5_7b_base",),
-    "anchor_qwen3_4b_base": (),
-    "anchor_qwen3_8b_base": (),
-    "anchor_qwen3_8b_specialist": ("anchor_qwen3_8b_base",),
-    "baseline_dare_ties": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:dare_ties": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:task_arithmetic",
     ),
-    "baseline_naive_factor_avg": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:hyper_tangent_bf16": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:task_arithmetic",
     ),
-    "baseline_task_arithmetic": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:hyper_tangent_int8_fixed_merged": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:hyper_tangent_bf16",
     ),
-    "baseline_ties": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:hyper_tangent_int8_qlora": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:hyper_tangent_bf16",
     ),
-    "hyper_tangent_bf16": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:hyper_tangent_int8_recalibrated": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:hyper_tangent_bf16",
     ),
-    "int8_fixed_scale": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:naive_factor_avg": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:task_arithmetic",
     ),
-    "int8_post_merge_recalibrated": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
+    "rega_qwen25_7b:task_arithmetic": ("anchor:qwen25_7b_origin",),
+    "rega_qwen25_7b:ties_merging": (
+        "anchor:qwen25_7b_origin",
+        "rega_qwen25_7b:task_arithmetic",
     ),
-    "int8_qlora_stable": (
-        "anchor_qwen3_8b_base",
-        "anchor_qwen3_8b_specialist",
-    ),
-    "regime_b_unseen_llama3_1_8b_hyper_tangent": ("anchor_llama3_1_8b_base",),
-    "regime_b_unseen_qwen2_5_7b_hyper_tangent": (
-        "anchor_qwen2_5_7b_base",
-        "anchor_qwen2_5_7b_specialist",
-    ),
-    "regime_b_unseen_qwen3_4b_hyper_tangent": ("anchor_qwen3_4b_base",),
+    "regb_llama31_8b:hyper_tangent_bf16": ("anchor:llama31_8b_origin",),
+    "regb_qwen3_8b:hyper_tangent_bf16": ("anchor:qwen3_8b_origin",),
+    "regb_qwen3_8b:hyper_tangent_int8_qlora": ("regb_qwen3_8b:hyper_tangent_bf16",),
 }
+
+VALID_STAGE2_GATE_IDS: frozenset[str] = frozenset(
+    {
+        "full_20_arm_single_look",
+        "gate_2a_decision_6",
+        "gate_2b_remaining_14",
+    }
+)
+
+
+def compute_roster_contract_sha256(
+    paired_reference_by_arm: Mapping[str, Sequence[str]] | None = None,
+) -> str:
+    """Compute canonical 64-hex SHA-256 over the Stage-2 20-arm & 2-gate roster."""
+    eff_paired = (
+        {str(k): [str(x) for x in v] for k, v in paired_reference_by_arm.items()}
+        if paired_reference_by_arm is not None
+        else {k: list(v) for k, v in STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM.items()}
+    )
+    doc = {
+        "gate_2a_decision_arms": list(STAGE2_GATE_2A_DECISION_ARMS),
+        "gate_2b_remaining_arms": list(STAGE2_GATE_2B_REMAINING_ARMS),
+        "named_20_arm_roster": list(STAGE2_WAVE3_NAMED_ARM_ROSTER),
+        "paired_reference_by_arm": dict(sorted(eff_paired.items())),
+    }
+    raw = json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+STAGE2_ROSTER_CONTRACT_SHA256 = compute_roster_contract_sha256()
 
 
 @dataclass(frozen=True, slots=True)
@@ -4451,65 +5373,171 @@ def compute_role_bank_sha256(
     return hashlib.sha256(payload).hexdigest()
 
 
+IFEVAL_VARIANT_COUNT = 4
+IFEVAL_VARIANT_JSON_NO_COMMA = 1
+IFEVAL_VARIANT_LOWER_KEYWORDS = 2
+IFEVAL_VARIANT_QUOTED = 3
+
+
+def _build_skeleton_ifeval_constraints(
+    idx: int,
+) -> tuple[list[str], list[dict[str, Any]]]:
+    """Build deterministic multi-constraint IFEval rules (0 shortcut passes!)."""
+    variant = idx % IFEVAL_VARIANT_COUNT
+    if variant == 0:
+        return (
+            ["punctuation:no_comma", "length_constraints:number_words"],
+            [{}, {"num_words": 12 + (idx % 6), "relation": "at least"}],
+        )
+    if variant == IFEVAL_VARIANT_JSON_NO_COMMA:
+        return (
+            ["punctuation:no_comma", "detectable_format:json_format"],
+            [{}, {}],
+        )
+    if variant == IFEVAL_VARIANT_LOWER_KEYWORDS:
+        return (
+            [
+                "punctuation:no_comma",
+                "change_case:english_lowercase",
+                "keywords:existence",
+            ],
+            [{}, {}, {"keywords": ["alpha", "omega"]}],
+        )
+    return (
+        ["punctuation:no_comma", "startend:quotation"],
+        [{}, {}],
+    )
+
+
+def _build_skeleton_row_for_bench(
+    bench: Stage2EvalBenchmarkSpec,
+    idx: int,
+    policy_id: str,
+) -> dict[str, Any]:
+    """Build 1 deterministic skeleton row with real tests, constraints, & gold."""
+    bid = bench.benchmark_id
+    prompt = f"[{bid} #{idx:03d}] Solve item {idx}."
+    exec_tests: Any = []
+    ifeval_ids: list[str] = []
+    ifeval_kw: list[dict[str, Any]] = []
+    gold_target = ""
+    item_id = f"{bid}::{idx:03d}"
+    hf_cfg_val: str | list[str] | None = (
+        list(bench.hf_config)
+        if isinstance(bench.hf_config, tuple)
+        else bench.hf_config
+    )
+    extra_fields: dict[str, Any] = {}
+
+    if bid == "LiveCodeBench-PublicIO-64":
+        exec_tests = [
+            {"input": "1\n", "output": f"{idx + 1}\n"},
+            {"input": "2\n", "output": f"{idx + 2}\n"},
+        ]
+    elif _is_coding_sub_benchmark(bid):
+        exec_tests = [
+            f"assert solve_{idx:03d}(1) == {idx + 1}",
+            f"assert solve_{idx:03d}(2) == {idx + 2}",
+        ]
+    elif bid == "IFEval-64":
+        ifeval_ids, ifeval_kw = _build_skeleton_ifeval_constraints(idx)
+    elif bid in {"TheoremQA-64", "MATH-500-64"}:
+        gold_target = str(2 * idx + 7)
+    elif bid == "GSM8K-64":
+        gold_target = str(10 * idx + 42)
+    elif bid == "MMLU-Pro-64":
+        gold_target = "ABCDEFGHIJ"[idx % 10]
+        extra_fields["num_choices"] = 10
+    elif bid == "ARC-Challenge-64":
+        gold_target = "ABCD"[idx % 4]
+        extra_fields["num_choices"] = 4
+    elif bid == "BBH-64":
+        if idx < BBH_SUBTASK_HALF_ITEMS:
+            subset = "boolean_expressions"
+            sub_idx = idx
+            gold_target = "True" if idx % 2 == 0 else "False"
+        else:
+            subset = "logical_deduction_three_objects"
+            sub_idx = idx - BBH_SUBTASK_HALF_ITEMS
+            gold_target = ("(A)", "(B)", "(C)")[idx % 3]
+        item_id = f"BBH-64::{subset}::{sub_idx:03d}"
+        hf_cfg_val = subset
+        extra_fields["task_subset"] = subset
+    else:
+        gold_target = str(idx + 1)
+
+    return {
+        "benchmark_id": bid,
+        "executable_tests": exec_tests,
+        "gold_target": gold_target,
+        "hf_config": hf_cfg_val,
+        "hf_dataset_id": bench.hf_dataset_id,
+        "hf_split": bench.hf_split,
+        "ifeval_instruction_ids": ifeval_ids,
+        "ifeval_kwargs": ifeval_kw,
+        "item_id": item_id,
+        "max_new_tokens": bench.max_new_tokens,
+        "pillar": bench.pillar,
+        "pinned_revision_sha": bench.pinned_revision_sha,
+        "prompt": prompt,
+        "prompt_sha256": compute_prompt_sha256(prompt),
+        "role": "D_eval_sealed",
+        "stage1_prompt_and_tokenization_policy_id": policy_id,
+        "sub_benchmark": bid,
+        **extra_fields,
+    }
+
+
 def build_stage2_aa_mirror_eval_bank_skeleton(
     benchmarks: Sequence[Stage2EvalBenchmarkSpec] = STAGE2_AA_MIRROR_BENCHMARKS,
 ) -> list[dict[str, Any]]:
     """Build deterministic 640-item AA-Mirror bank skeleton (`max_new_tokens` only)."""
-    rows: list[dict[str, Any]] = []
-    for bench in benchmarks:
-        is_coding = _is_coding_sub_benchmark(bench.benchmark_id)
-        is_ifeval = bench.benchmark_id == "IFEval-64"
-        hf_cfg_val: str | list[str] | None = (
-            list(bench.hf_config)
-            if isinstance(bench.hf_config, tuple)
-            else bench.hf_config
+    exact_caps = [b.max_new_tokens for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS]
+    cur_caps = [b.max_new_tokens for b in benchmarks]
+    policy_id = (
+        STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID
+        if cur_caps == exact_caps
+        else STAGE2_EXTENDED_PROMPT_AND_TOKENIZATION_POLICY_ID
+    )
+    return [
+        _build_skeleton_row_for_bench(bench, idx, policy_id)
+        for bench in benchmarks
+        for idx in range(bench.n_items)
+    ]
+
+
+def compute_panel_schedule_sha256(rows: Sequence[Mapping[str, Any]]) -> str:
+    """Compute canonical 64-hex SHA-256 over the ordered 640-row schedule & caps."""
+    if not rows:
+        raise Stage2ContractViolationError("Panel schedule rows cannot be empty!")
+    ordered_schedule = []
+    for sched_idx, row in enumerate(rows):
+        meta = _canonicalize_and_verify_frozen_eval_row(row)
+        raw_cfg = row["hf_config"] if "hf_config" in row else row.get("dataset_config")
+        ordered_schedule.append(
+            {
+                "hf_config": _normalize_dataset_config_value(raw_cfg),
+                "hf_dataset_id": str(row.get("hf_dataset_id", row.get("repo_id", ""))),
+                "hf_split": str(row.get("hf_split", row.get("dataset_split", ""))),
+                "item_id": meta["item_id"],
+                "max_new_tokens": meta["max_new_tokens"],
+                "pillar": meta["pillar"],
+                "pinned_revision_sha": str(
+                    row.get("pinned_revision_sha", row.get("revision_sha", ""))
+                ),
+                "policy_id": str(
+                    row.get("stage1_prompt_and_tokenization_policy_id", "")
+                ),
+                "prompt_sha256": meta["prompt_sha256"],
+                "schedule_index": sched_idx,
+                "sub_benchmark": meta["sub_benchmark"],
+                "task_subset": str(row.get("task_subset", "")),
+            }
         )
-        for idx in range(bench.n_items):
-            prompt = f"[{bench.benchmark_id} #{idx:03d}] Solve item {idx}."
-            exec_tests = (
-                [
-                    f"assert solve_{idx:03d}(1) == {idx + 1}",
-                    f"assert solve_{idx:03d}(2) == {idx + 2}",
-                ]
-                if is_coding
-                else []
-            )
-            ifeval_ids = (
-                ["punctuation:no_comma", "length_constraints:number_words"]
-                if is_ifeval
-                else []
-            )
-            ifeval_kw: list[dict[str, Any]] = (
-                [{}, {"num_words": 12 + (idx % 8), "relation": "at least"}]
-                if is_ifeval
-                else []
-            )
-            gold_target = (
-                ""
-                if (is_coding or is_ifeval)
-                else f"GOLD::{bench.benchmark_id}::{idx:03d}"
-            )
-            rows.append(
-                {
-                    "benchmark_id": bench.benchmark_id,
-                    "executable_tests": exec_tests,
-                    "gold_target": gold_target,
-                    "hf_config": hf_cfg_val,
-                    "hf_dataset_id": bench.hf_dataset_id,
-                    "hf_split": bench.hf_split,
-                    "ifeval_instruction_ids": ifeval_ids,
-                    "ifeval_kwargs": ifeval_kw,
-                    "item_id": f"{bench.benchmark_id}::{idx:03d}",
-                    "max_new_tokens": bench.max_new_tokens,
-                    "pillar": bench.pillar,
-                    "pinned_revision_sha": bench.pinned_revision_sha,
-                    "prompt": prompt,
-                    "prompt_sha256": compute_prompt_sha256(prompt),
-                    "role": "D_eval_sealed",
-                    "sub_benchmark": bench.benchmark_id,
-                }
-            )
-    return rows
+    raw = json.dumps(ordered_schedule, sort_keys=True, separators=(",", ":")).encode(
+        "utf-8"
+    )
+    return hashlib.sha256(raw).hexdigest()
 
 
 def compute_eval_bank_sha256(rows: Sequence[Mapping[str, Any]]) -> str:
@@ -4803,8 +5831,19 @@ class Stage2FiveHashProvenance:
         return hashlib.sha256(raw).hexdigest()
 
 
+@dataclass(frozen=True)
+class SlotConsumeSpec:
+    """Atomic pre-open claim & execution specification for one sealed gate slot."""
+
+    claim_slot: str
+    claim_identity_sha256: str
+    claim_doc: Mapping[str, Any]
+    verified_live_summary: str
+    runner_fn: Callable[[], dict[str, Any]]
+
+
 class Stage2EvalSplitAccessGuard:
-    """Immutable byte-serialized consume-once guard with atomic `O_EXCL` lockfile."""
+    """Manifest-bound consume-once guard with pre-open atomic `O_EXCL` full-ID lock."""
 
     def __init__(
         self,
@@ -4812,10 +5851,20 @@ class Stage2EvalSplitAccessGuard:
         *,
         role_bank_sha256s: Mapping[str, str] | None = None,
         claim_dir: Path | None = None,
+        claim_slot: str = "sealed_eval_claim",
     ) -> None:
         self.eval_bank_sha256 = assert_strict_hex64(
             eval_bank_sha256, field_name="eval_bank_sha256"
         )
+        self.bound_eval_bank_sha256: str = self.eval_bank_sha256
+        self.bound_pre_eval_freeze_sha256: str | None = None
+        self.bound_gold_test_payload_sha256: str | None = None
+        self.bound_fit_bank_sha256: str | None = None
+        self.bound_panel_schedule_sha256: str | None = None
+        self.bound_grader_version_sha256: str | None = None
+        self.bound_roster_contract_sha256: str | None = None
+        self.bound_arm_weights_sha256: dict[str, str] = {}
+
         self.role_bank_sha256s: dict[str, str] = {}
         if role_bank_sha256s is not None:
             for rname in ("P_enc", "D_kl_train", "D_kl_val"):
@@ -4823,20 +5872,22 @@ class Stage2EvalSplitAccessGuard:
                     str(role_bank_sha256s.get(rname, "")),
                     field_name=f"{rname}_bank_sha256",
                 )
+        if not claim_slot or "/" in claim_slot or "\\" in claim_slot:
+            raise Stage2ContractViolationError(f"Invalid claim_slot: {claim_slot!r}")
+        self.claim_slot = claim_slot
         self.claim_dir: Path | None = Path(claim_dir) if claim_dir is not None else None
-        slug = self.eval_bank_sha256[:16]
         self.claim_lock_path: Path | None = (
-            self.claim_dir / f"sealed_look_{slug}.claim.lock"
+            self.claim_dir / f"{self.claim_slot}.lock"
             if self.claim_dir is not None
             else None
         )
         self.cached_receipt_path: Path | None = (
-            self.claim_dir / f"sealed_look_{slug}.receipt.json"
+            self.claim_dir / f"{self.claim_slot}.receipt.json"
             if self.claim_dir is not None
             else None
         )
         self.cached_receipt_sha_path: Path | None = (
-            self.claim_dir / f"sealed_look_{slug}.receipt.sha256"
+            self.claim_dir / f"{self.claim_slot}.receipt.sha256"
             if self.claim_dir is not None
             else None
         )
@@ -4847,16 +5898,47 @@ class Stage2EvalSplitAccessGuard:
         self.cached_idempotent_retries: int = 0
         self._cached_receipt_bytes: bytes | None = None
         self._cached_receipt_sha256: str | None = None
+        self._slot_claims: dict[str, dict[str, Any]] = {}
         self.allowed_pre_freeze_reads: dict[str, int] = {
             "D_kl_train": 0,
             "D_kl_val": 0,
             "P_enc": 0,
         }
 
+    @classmethod
+    def from_freeze_manifest(
+        cls,
+        freeze_manifest: Mapping[str, Any],
+        *,
+        role_bank_sha256s: Mapping[str, str] | None = None,
+        claim_dir: Path | None = None,
+        claim_slot: str = "sealed_eval_claim",
+    ) -> Self:
+        """Construct and bind a `Stage2EvalSplitAccessGuard` directly to a manifest."""
+        verified = verify_canonical_freeze_manifest(freeze_manifest)
+        guard = cls(
+            verified["eval_bank_sha256"],
+            role_bank_sha256s=role_bank_sha256s,
+            claim_dir=claim_dir,
+            claim_slot=claim_slot,
+        )
+        guard.freeze_from_manifest(freeze_manifest)
+        return guard
+
     @property
     def post_freeze_sealed_reads(self) -> int:
-        """Alias returning `authorized_sealed_looks` (`<= 1`)."""
+        """Alias returning `authorized_sealed_looks`."""
         return self.authorized_sealed_looks
+
+    def slot_paths(self, claim_slot: str) -> tuple[Path, Path, Path] | None:
+        """Return `(lock_path, receipt_path, sha_path)` for `claim_slot`."""
+        if self.claim_dir is None:
+            return None
+        return (
+            self.claim_dir / f"{claim_slot}.lock",
+            self.claim_dir / f"{claim_slot}.receipt.json",
+            self.claim_dir / f"{claim_slot}.receipt.sha256",
+        )
 
     def freeze_stage2_weights(self, weights_sha256: str) -> None:
         """Irreversibly lock Stage-2 model weights with a strict 64-hex SHA-256."""
@@ -4878,6 +5960,44 @@ class Stage2EvalSplitAccessGuard:
         self.frozen = True
         self.frozen_weights_sha256 = valid_sha
 
+    def freeze_from_manifest(
+        self,
+        freeze_manifest: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Recompute & bind guard irreversibly to a verified canonical manifest."""
+        if self.frozen:
+            raise SealedEvalAccessViolationError(
+                "Stage-2 guard is already frozen; re-freezing is forbidden!"
+            )
+        verified = verify_canonical_freeze_manifest(freeze_manifest)
+        if self.bound_eval_bank_sha256 != verified["eval_bank_sha256"]:
+            raise Stage2ContractViolationError(
+                f"Guard eval_bank_sha256 ({self.bound_eval_bank_sha256}) != "
+                f"freeze_manifest.eval_bank_sha256 ({verified['eval_bank_sha256']})!"
+            )
+        if self.role_bank_sha256s:
+            five = Stage2FiveHashProvenance(
+                p_enc_bank_sha256=self.role_bank_sha256s["P_enc"],
+                d_kl_train_bank_sha256=self.role_bank_sha256s["D_kl_train"],
+                d_kl_val_bank_sha256=self.role_bank_sha256s["D_kl_val"],
+                d_eval_sealed_bank_sha256=self.eval_bank_sha256,
+                frozen_weights_sha256=verified["frozen_weights_sha256"],
+            )
+            if five.combined_fit_bank_sha256() != verified["fit_bank_sha256"]:
+                raise Stage2ContractViolationError(
+                    "Guard role_bank_sha256s fit digest != manifest fit_bank_sha256!"
+                )
+        self.bound_pre_eval_freeze_sha256 = verified["pre_eval_freeze_sha256"]
+        self.bound_gold_test_payload_sha256 = verified["gold_test_payload_sha256"]
+        self.bound_fit_bank_sha256 = verified["fit_bank_sha256"]
+        self.bound_panel_schedule_sha256 = verified["panel_schedule_sha256"]
+        self.bound_grader_version_sha256 = verified["grader_version_sha256"]
+        self.bound_roster_contract_sha256 = verified["roster_contract_sha256"]
+        self.bound_arm_weights_sha256 = dict(verified["all_arm_weight_shas"])
+        self.frozen_weights_sha256 = verified["frozen_weights_sha256"]
+        self.frozen = True
+        return verified
+
     def _verify_live_weights_digest(self, live_weights_sha256: str | None) -> str:
         if not self.frozen or self.frozen_weights_sha256 is None:
             self.pre_freeze_sealed_attempts += 1
@@ -4898,28 +6018,24 @@ class Stage2EvalSplitAccessGuard:
             )
         return checked_live
 
-    def _acquire_atomic_file_claim(self, verified_live_sha: str) -> None:
-        """Acquire durable cross-process `O_CREAT | O_EXCL | O_WRONLY` lockfile."""
-        if self.claim_dir is None or self.claim_lock_path is None:
-            return
+    def _try_acquire_slot_lockfile(
+        self,
+        lock_path: Path,
+        lock_record: Mapping[str, Any],
+    ) -> bool:
+        """Atomically create `O_CREAT | O_EXCL` lockfile; return False if exists."""
+        assert self.claim_dir is not None
         self.claim_dir.mkdir(parents=True, exist_ok=True)
         try:
             fd = os.open(
-                str(self.claim_lock_path),
+                str(lock_path),
                 os.O_CREAT | os.O_EXCL | os.O_WRONLY,
                 0o600,
             )
-        except FileExistsError as exc:
-            raise SealedEvalAccessViolationError(
-                f"D_eval_sealed durable claim lock already consumed: "
-                f"{self.claim_lock_path}"
-            ) from exc
+        except FileExistsError:
+            return False
         claim_bytes = json.dumps(
-            {
-                "eval_bank_sha256": self.eval_bank_sha256,
-                "frozen_weights_sha256": verified_live_sha,
-                "pid": os.getpid(),
-            },
+            dict(lock_record),
             sort_keys=True,
             separators=(",", ":"),
         ).encode("utf-8")
@@ -4928,76 +6044,170 @@ class Stage2EvalSplitAccessGuard:
             os.fsync(fd)
         finally:
             os.close(fd)
+        return True
 
-    def _load_or_verify_cached_receipt_payload(
+    def _persist_slot_receipt(
         self,
-        verified_live_sha: str,
-    ) -> tuple[dict[str, Any], str] | None:
-        """Verify SHA-256 of immutable `_cached_receipt_bytes` (or disk receipt)."""
-        if self._cached_receipt_bytes is None and (
-            self.claim_lock_path is not None and self.claim_lock_path.exists()
-        ):
-            claim_doc = json.loads(self.claim_lock_path.read_text(encoding="utf-8"))
-            if (
-                claim_doc.get("eval_bank_sha256") != self.eval_bank_sha256
-                or claim_doc.get("frozen_weights_sha256") != verified_live_sha
-            ):
-                raise SealedEvalAccessViolationError(
-                    "Durable claim lock digest mismatch across processes!"
-                )
-            if (
-                self.cached_receipt_path is None
-                or self.cached_receipt_sha_path is None
-                or not self.cached_receipt_path.exists()
-                or not self.cached_receipt_sha_path.exists()
-            ):
-                raise SealedEvalAccessViolationError(
-                    "Durable claim lock consumed without finalized receipt!"
-                )
-            self._cached_receipt_bytes = self.cached_receipt_path.read_bytes()
-            self._cached_receipt_sha256 = assert_strict_hex64(
-                self.cached_receipt_sha_path.read_text(encoding="utf-8").strip(),
-                field_name="cached_receipt_sha256",
-            )
-            self.authorized_sealed_looks = max(1, self.authorized_sealed_looks)
-
-        if self._cached_receipt_bytes is None:
-            return None
-        if self._cached_receipt_sha256 is None:
-            raise SealedEvalAccessViolationError(
-                "Missing cached_receipt_sha256 for cached receipt bytes!"
-            )
-        recomputed_sha = hashlib.sha256(self._cached_receipt_bytes).hexdigest()
-        if recomputed_sha != self._cached_receipt_sha256:
-            raise SealedEvalAccessViolationError(
-                f"Cached receipt SHA-256 tamper detected: "
-                f"{recomputed_sha} != {self._cached_receipt_sha256}"
-            )
-        fresh_obj = json.loads(self._cached_receipt_bytes.decode("utf-8"))
-        return fresh_obj, recomputed_sha
-
-    def _persist_immutable_receipt(self, result_payload: Mapping[str, Any]) -> str:
-        """Serialize canonical UTF-8 JSON bytes + content SHA-256 (memory + disk)."""
+        claim_slot: str,
+        claim_identity_sha256: str,
+        result_payload: Mapping[str, Any],
+    ) -> tuple[bytes, str]:
+        """Serialize canonical UTF-8 JSON bytes + SHA-256 (memory + disk)."""
+        enriched = {
+            **dict(result_payload),
+            "claim_identity_sha256": claim_identity_sha256,
+            "claim_slot": claim_slot,
+        }
         canonical_bytes = json.dumps(
-            dict(result_payload),
+            enriched,
             sort_keys=True,
             separators=(",", ":"),
         ).encode("utf-8")
         receipt_sha = hashlib.sha256(canonical_bytes).hexdigest()
-        self._cached_receipt_bytes = canonical_bytes
-        self._cached_receipt_sha256 = receipt_sha
-        if (
-            self.claim_dir is not None
-            and self.cached_receipt_path is not None
-            and self.cached_receipt_sha_path is not None
-        ):
-            tmp_rec = self.cached_receipt_path.with_suffix(".json.tmp")
-            tmp_sha = self.cached_receipt_sha_path.with_suffix(".sha256.tmp")
+        self._slot_claims[claim_slot] = {
+            "claim_identity_sha256": claim_identity_sha256,
+            "receipt_bytes": canonical_bytes,
+            "receipt_sha256": receipt_sha,
+        }
+        if claim_slot == self.claim_slot:
+            self._cached_receipt_bytes = canonical_bytes
+            self._cached_receipt_sha256 = receipt_sha
+
+        paths = self.slot_paths(claim_slot)
+        if paths is not None:
+            _, rec_path, sha_path = paths
+            tmp_rec = rec_path.with_suffix(".json.tmp")
+            tmp_sha = sha_path.with_suffix(".sha256.tmp")
             tmp_rec.write_bytes(canonical_bytes)
             tmp_sha.write_text(f"{receipt_sha}\n", encoding="utf-8")
-            tmp_rec.replace(self.cached_receipt_path)
-            tmp_sha.replace(self.cached_receipt_sha_path)
-        return receipt_sha
+            tmp_rec.replace(rec_path)
+            tmp_sha.replace(sha_path)
+        return canonical_bytes, receipt_sha
+
+    def _load_and_verify_existing_slot_receipt(
+        self,
+        claim_slot: str,
+        incoming_claim_identity_sha256: str,
+    ) -> tuple[dict[str, Any], str]:
+        """Verify persisted `claim_identity_sha256` & receipt SHA-256 fail-closed."""
+        paths = self.slot_paths(claim_slot)
+        if paths is not None:
+            lock_path, rec_path, sha_path = paths
+            if not lock_path.exists():
+                raise SealedEvalAccessViolationError(
+                    f"Missing expected durable claim lock: {lock_path}"
+                )
+            lock_doc = json.loads(lock_path.read_text(encoding="utf-8"))
+            persisted_id = str(lock_doc.get("claim_identity_sha256", ""))
+            if persisted_id != incoming_claim_identity_sha256:
+                raise SealedEvalAccessViolationError(
+                    f"Sealed claim directory slot '{claim_slot}' already consumed by "
+                    f"a different claim_identity_sha256 ({persisted_id} != "
+                    f"{incoming_claim_identity_sha256}); stale cache return forbidden!"
+                )
+            if not rec_path.exists() or not sha_path.exists():
+                raise SealedEvalAccessViolationError(
+                    f"Durable claim lock '{claim_slot}' consumed without receipt!"
+                )
+            rec_bytes = rec_path.read_bytes()
+            rec_sha = assert_strict_hex64(
+                sha_path.read_text(encoding="utf-8").strip(),
+                field_name="cached_receipt_sha256",
+            )
+            self._slot_claims[claim_slot] = {
+                "claim_identity_sha256": persisted_id,
+                "receipt_bytes": rec_bytes,
+                "receipt_sha256": rec_sha,
+            }
+            if claim_slot == self.claim_slot:
+                self._cached_receipt_bytes = rec_bytes
+                self._cached_receipt_sha256 = rec_sha
+            self.authorized_sealed_looks = max(1, self.authorized_sealed_looks)
+
+        slot_entry = self._slot_claims.get(claim_slot)
+        if slot_entry is None:
+            raise SealedEvalAccessViolationError(
+                f"Missing in-memory receipt state for claimed slot '{claim_slot}'!"
+            )
+        if slot_entry["claim_identity_sha256"] != incoming_claim_identity_sha256:
+            raise SealedEvalAccessViolationError(
+                f"In-memory claim slot '{claim_slot}' already consumed by a different "
+                f"claim_identity_sha256; stale cache return forbidden!"
+            )
+        raw_bytes: bytes = slot_entry["receipt_bytes"]
+        expected_sha: str = slot_entry["receipt_sha256"]
+        recomputed_sha = hashlib.sha256(raw_bytes).hexdigest()
+        if recomputed_sha != expected_sha:
+            raise SealedEvalAccessViolationError(
+                f"Cached receipt SHA-256 tamper detected: "
+                f"{recomputed_sha} != {expected_sha}"
+            )
+        fresh_obj = json.loads(raw_bytes.decode("utf-8"))
+        if str(fresh_obj.get("claim_identity_sha256", "")) != (
+            incoming_claim_identity_sha256
+        ):
+            raise SealedEvalAccessViolationError(
+                "Persisted receipt internal claim_identity_sha256 mismatch!"
+            )
+        return fresh_obj, recomputed_sha
+
+    def execute_slot_consume_once(self, spec: SlotConsumeSpec) -> dict[str, Any]:
+        """Atomically authorize `claim_slot` BEFORE running `runner_fn`."""
+        if not self.frozen or self.frozen_weights_sha256 is None:
+            self.pre_freeze_sealed_attempts += 1
+            raise SealedEvalAccessViolationError(
+                "Forbidden pre-freeze access to D_eval_sealed!"
+            )
+        checked_claim_id = assert_strict_hex64(
+            spec.claim_identity_sha256, field_name="claim_identity_sha256"
+        )
+        lock_record = {
+            **dict(spec.claim_doc),
+            "claim_identity_sha256": checked_claim_id,
+            "claim_slot": spec.claim_slot,
+            "eval_bank_sha256": self.eval_bank_sha256,
+            "frozen_weights_sha256": self.frozen_weights_sha256,
+            "pid": os.getpid(),
+        }
+
+        paths = self.slot_paths(spec.claim_slot)
+        if paths is not None:
+            won_claim = self._try_acquire_slot_lockfile(paths[0], lock_record)
+        else:
+            won_claim = spec.claim_slot not in self._slot_claims
+
+        if not won_claim:
+            fresh_payload, receipt_sha = self._load_and_verify_existing_slot_receipt(
+                spec.claim_slot, checked_claim_id
+            )
+            self.cached_idempotent_retries += 1
+            return {
+                "authorized_sealed_looks": self.authorized_sealed_looks,
+                "cached_idempotent_retries": self.cached_idempotent_retries,
+                "claim_identity_sha256": checked_claim_id,
+                "claim_slot": spec.claim_slot,
+                "from_idempotent_cache": True,
+                "live_weights_sha256_reverified": spec.verified_live_summary,
+                "payload": fresh_payload,
+                "receipt_sha256": receipt_sha,
+            }
+
+        self.authorized_sealed_looks += 1
+        raw_payload = dict(spec.runner_fn())
+        rec_bytes, receipt_sha = self._persist_slot_receipt(
+            spec.claim_slot, checked_claim_id, raw_payload
+        )
+        fresh_first = json.loads(rec_bytes.decode("utf-8"))
+        return {
+            "authorized_sealed_looks": self.authorized_sealed_looks,
+            "cached_idempotent_retries": self.cached_idempotent_retries,
+            "claim_identity_sha256": checked_claim_id,
+            "claim_slot": spec.claim_slot,
+            "from_idempotent_cache": False,
+            "live_weights_sha256_reverified": spec.verified_live_summary,
+            "payload": fresh_first,
+            "receipt_sha256": receipt_sha,
+        }
 
     def request_split(
         self,
@@ -5016,7 +6226,33 @@ class Stage2EvalSplitAccessGuard:
             raise SealedEvalAccessViolationError(
                 "D_eval_sealed already consumed once post-freeze (1-shot lock)!"
             )
-        self._acquire_atomic_file_claim(verified_live)
+        default_id = hashlib.sha256(
+            json.dumps(
+                {
+                    "eval_bank_sha256": self.eval_bank_sha256,
+                    "frozen_weights_sha256": verified_live,
+                    "mode": "direct_request_split",
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+        paths = self.slot_paths(self.claim_slot)
+        if paths is not None:
+            acquired = self._try_acquire_slot_lockfile(
+                paths[0],
+                {
+                    "claim_identity_sha256": default_id,
+                    "claim_slot": self.claim_slot,
+                    "eval_bank_sha256": self.eval_bank_sha256,
+                    "frozen_weights_sha256": verified_live,
+                    "pid": os.getpid(),
+                },
+            )
+            if not acquired:
+                raise SealedEvalAccessViolationError(
+                    f"D_eval_sealed durable claim lock already consumed: {paths[0]}"
+                )
         self.authorized_sealed_looks += 1
         return {
             "authorized": True,
@@ -5031,34 +6267,31 @@ class Stage2EvalSplitAccessGuard:
         self,
         live_weights_digest_fn: Callable[[], str],
         runner_fn: Callable[[], dict[str, Any]],
+        *,
+        claim_identity_sha256: str | None = None,
     ) -> dict[str, Any]:
-        """Consume `D_eval_sealed` once; deserialize fresh JSON on every return."""
+        """Consume `D_eval_sealed` once; verify `claim_identity_sha256` on retry."""
         live_sha = self._verify_live_weights_digest(live_weights_digest_fn())
-        cached = self._load_or_verify_cached_receipt_payload(live_sha)
-        if cached is not None:
-            fresh_payload, receipt_sha = cached
-            self.cached_idempotent_retries += 1
-            return {
-                "authorized_sealed_looks": self.authorized_sealed_looks,
-                "cached_idempotent_retries": self.cached_idempotent_retries,
-                "from_idempotent_cache": True,
-                "live_weights_sha256_reverified": live_sha,
-                "payload": fresh_payload,
-                "receipt_sha256": receipt_sha,
-            }
-        self.request_split("D_eval_sealed", live_weights_sha256=live_sha)
-        raw_payload = dict(runner_fn())
-        receipt_sha = self._persist_immutable_receipt(raw_payload)
-        assert self._cached_receipt_bytes is not None
-        fresh_first = json.loads(self._cached_receipt_bytes.decode("utf-8"))
-        return {
-            "authorized_sealed_looks": self.authorized_sealed_looks,
-            "cached_idempotent_retries": self.cached_idempotent_retries,
-            "from_idempotent_cache": False,
-            "live_weights_sha256_reverified": live_sha,
-            "payload": fresh_first,
-            "receipt_sha256": receipt_sha,
-        }
+        eff_claim_id = claim_identity_sha256 or hashlib.sha256(
+            json.dumps(
+                {
+                    "eval_bank_sha256": self.eval_bank_sha256,
+                    "frozen_weights_sha256": live_sha,
+                    "role_bank_sha256s": self.role_bank_sha256s,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+        return self.execute_slot_consume_once(
+            SlotConsumeSpec(
+                claim_slot=self.claim_slot,
+                claim_identity_sha256=eff_claim_id,
+                claim_doc={"frozen_weights_sha256": live_sha},
+                verified_live_summary=live_sha,
+                runner_fn=runner_fn,
+            )
+        )
 
 
 def run_exact_cap_bucketed_generation(
@@ -5254,21 +6487,1246 @@ def _bind_and_validate_generated_row(
     }
 
 
-def compute_arm_default_weights_sha256(arm_id: str) -> str:
-    """Compute distinct deterministic 64-hex arm weight digest for test fixtures."""
-    return hashlib.sha256(
-        f"stage2_wave3_arm_weights_v1_2::{arm_id}".encode()
+TWO_CHAR_MIN_QUOTE_LEN = 2
+TWO_RESPONSES_PART_COUNT = 2
+MIN_CHOICE_LETTERS = 2
+MAX_CHOICE_LETTERS = 26
+DEFAULT_MMLU_PRO_CHOICES = 10
+DEFAULT_ARC_CHOICES = 4
+BBH_CHOICE_FALLBACK_COUNT = 18
+MIN_BOOTSTRAP_DRAWS = 10
+RATIONAL_DENOM_EPS = 1e-15
+CODING_BATCH_SUBPROCESS_TIMEOUT_SEC = 10.0
+
+_ISOLATED_CODING_BATCH_SCRIPT = """
+import io
+import json
+import signal
+import sys
+
+
+class _ItemTimeoutError(Exception):
+    pass
+
+
+def _alarm_handler(signum, frame):
+    raise _ItemTimeoutError()
+
+
+def _run_one(code, tests):
+    if not code or not code.strip() or not tests:
+        return 0.0
+    compiled = compile(code, "<candidate>", "exec")
+    first = tests[0]
+    if isinstance(first, dict):
+        orig_in, orig_out = sys.stdin, sys.stdout
+        for case in tests:
+            inp = str(case.get("input", ""))
+            exp = str(case.get("output", "")).strip()
+            buf = io.StringIO()
+            ns = {"__name__": "__main__"}
+            try:
+                sys.stdin = io.StringIO(inp)
+                sys.stdout = buf
+                exec(compiled, ns, ns)
+            finally:
+                sys.stdin = orig_in
+                sys.stdout = orig_out
+            if buf.getvalue().strip() != exp:
+                return 0.0
+        return 1.0
+    ns = {}
+    exec(compiled, ns, ns)
+    for stmt in tests:
+        exec(str(stmt), ns, ns)
+    return 1.0
+
+
+def main():
+    jobs = json.loads(sys.stdin.read())
+    has_itimer = hasattr(signal, "setitimer") and hasattr(signal, "SIGALRM")
+    if has_itimer:
+        signal.signal(signal.SIGALRM, _alarm_handler)
+    out = {}
+    for job in jobs:
+        digest = job["digest"]
+        if has_itimer:
+            signal.setitimer(signal.ITIMER_REAL, 0.25)
+        try:
+            out[digest] = _run_one(job["code"], job["tests"])
+        except BaseException:
+            out[digest] = 0.0
+        finally:
+            if has_itimer:
+                signal.setitimer(signal.ITIMER_REAL, 0.0)
+    sys.stdout.write(json.dumps(out))
+
+
+main()
+"""
+
+_CODING_EXEC_RESULT_CACHE: dict[str, float] = {}
+
+
+def _extract_python_code_block(response_text: str) -> str:
+    """Extract fenced Python block or clean raw code from `response_text`."""
+    stripped = response_text.strip()
+    if not stripped:
+        return ""
+    fenced = re.findall(
+        r"```(?:python3?|py)?\s*\n(.*?)```",
+        stripped,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    if fenced:
+        return str(fenced[-1]).strip()
+    if stripped.startswith("```"):
+        lines = stripped.splitlines()
+        body_lines = lines[1:]
+        if body_lines and body_lines[-1].strip() == "```":
+            body_lines = body_lines[:-1]
+        return "\n".join(body_lines).strip()
+    return stripped
+
+
+def _normalize_coding_tests_payload(raw_tests: Any) -> list[Any]:
+    if isinstance(raw_tests, Mapping):
+        if "io_cases" in raw_tests and _is_non_string_sequence(raw_tests["io_cases"]):
+            return list(raw_tests["io_cases"])
+        if "assertions" in raw_tests and _is_non_string_sequence(
+            raw_tests["assertions"]
+        ):
+            return [str(x) for x in raw_tests["assertions"]]
+        return [dict(raw_tests)]
+    if _is_non_string_sequence(raw_tests):
+        return [dict(x) if isinstance(x, Mapping) else str(x) for x in raw_tests]
+    return []
+
+
+def _prepare_coding_exec_job(
+    frozen_item: Mapping[str, Any],
+    submitted_row: Mapping[str, Any],
+) -> tuple[str, str, list[Any]] | None:
+    """Parse candidate Python syntax; return `(digest, code, tests)` or `None`."""
+    raw_tests = (
+        frozen_item["executable_tests"]
+        if "executable_tests" in frozen_item
+        else frozen_item.get("coding_harness", ())
+    )
+    tests = _normalize_coding_tests_payload(raw_tests)
+    code = _extract_python_code_block(str(submitted_row.get("response_text", "")))
+    if not tests or not code:
+        return None
+    try:
+        ast.parse(code)
+    except SyntaxError:
+        return None
+    digest = hashlib.sha256(
+        json.dumps(
+            {"code": code, "tests": tests},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
     ).hexdigest()
+    return digest, code, tests
+
+
+def _batch_execute_coding_jobs_isolated(
+    jobs: Sequence[tuple[str, str, list[Any]]],
+) -> None:
+    """Execute uncached `(digest, code, tests)` jobs in `python -I` subprocess."""
+    pending_by_digest: dict[str, dict[str, Any]] = {}
+    for digest, code, tests in jobs:
+        if digest not in _CODING_EXEC_RESULT_CACHE and digest not in pending_by_digest:
+            pending_by_digest[digest] = {
+                "code": code,
+                "digest": digest,
+                "tests": tests,
+            }
+    if not pending_by_digest:
+        return
+
+    payload = json.dumps(list(pending_by_digest.values()), separators=(",", ":"))
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", "-c", _ISOLATED_CODING_BATCH_SCRIPT],
+            input=payload,
+            capture_output=True,
+            text=True,
+            timeout=CODING_BATCH_SUBPROCESS_TIMEOUT_SEC,
+            check=False,
+            env={},
+        )
+    except subprocess.TimeoutExpired:
+        for digest in pending_by_digest:
+            _CODING_EXEC_RESULT_CACHE[digest] = 0.0
+        return
+
+    if proc.returncode != 0 or not proc.stdout.strip():
+        for digest in pending_by_digest:
+            _CODING_EXEC_RESULT_CACHE[digest] = 0.0
+        return
+
+    try:
+        parsed = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        for digest in pending_by_digest:
+            _CODING_EXEC_RESULT_CACHE[digest] = 0.0
+        return
+
+    for digest in pending_by_digest:
+        raw_sc = parsed.get(digest, 0.0)
+        _CODING_EXEC_RESULT_CACHE[digest] = 1.0 if raw_sc == 1.0 else 0.0
+
+
+def grade_coding_submission_isolated_subprocess(
+    frozen_item: Mapping[str, Any],
+    submitted_row: Mapping[str, Any],
+) -> float:
+    """Execute `executable_tests` against candidate Python in isolated `python -I`."""
+    job = _prepare_coding_exec_job(frozen_item, submitted_row)
+    if job is None:
+        return 0.0
+    _batch_execute_coding_jobs_isolated([job])
+    return _CODING_EXEC_RESULT_CACHE.get(job[0], 0.0)
 
 
 def default_deterministic_coding_grader(
     frozen_item: Mapping[str, Any],
     submitted_row: Mapping[str, Any],
 ) -> float:
-    """Deterministic offline coding grader checking non-empty response vs tests."""
-    tests = frozen_item.get("executable_tests") or ()
+    """Frozen production coding grader (isolated subprocess execution, 0 shortcuts)."""
+    return grade_coding_submission_isolated_subprocess(frozen_item, submitted_row)
+
+
+def _validate_finite_unit_score(raw: Any, *, context: str) -> float:
+    """Convert `bool -> 1.0/0.0` and enforce finite `float` in `[0.0, 1.0]`."""
+    if isinstance(raw, bool):
+        return 1.0 if raw else 0.0
+    if not isinstance(raw, (int, float)):
+        raise Stage2ContractViolationError(
+            f"Grader score for {context} must be bool/int/float, "
+            f"got {type(raw).__name__}"
+        )
+    val = float(raw)
+    if not math.isfinite(val) or val < 0.0 or val > 1.0:
+        raise Stage2ContractViolationError(
+            f"Non-finite or out-of-range [0.0, 1.0] grader score for {context}: "
+            f"{raw!r}"
+        )
+    return val
+
+
+def extract_boxed_or_final_answer(response_text: str) -> str:
+    """Extract final `\\boxed{...}` (nested braces), `#### ...`, or `Answer:` span."""
+    idx = response_text.rfind("\\boxed{")
+    if idx != -1:
+        depth = 0
+        start = idx + len("\\boxed{")
+        for pos in range(start, len(response_text)):
+            ch = response_text[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                if depth == 0:
+                    return response_text[start:pos].strip()
+                depth -= 1
+    if "####" in response_text:
+        tail = response_text.rsplit("####", maxsplit=1)[-1].strip()
+        lines = tail.splitlines()
+        return lines[0].strip() if lines else ""
+    ans_matches = re.findall(
+        r"(?:the\s+final\s+answer\s+is|the\s+answer\s+is|answer\s*:)\s*([^\n]+)",
+        response_text,
+        flags=re.IGNORECASE,
+    )
+    if ans_matches:
+        return re.split(r"\.(?:\s+|$)", ans_matches[-1].strip(), maxsplit=1)[0].strip()
+    nonempty_lines = [
+        ln.strip() for ln in response_text.strip().splitlines() if ln.strip()
+    ]
+    return nonempty_lines[-1] if nonempty_lines else ""
+
+
+def _normalize_symbolic_math_str(expr: str) -> str:
+    s = expr.strip().strip("$").strip()
+    s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
+    s = re.sub(r"\\mathrm\{([^}]*)\}", r"\1", s)
+    s = s.replace("\\left", "").replace("\\right", "")
+    s = s.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
+    s = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
+    s = s.replace(",", "").replace(" ", "")
+    return s.removesuffix(".")
+
+
+def _try_parse_rational_or_float(expr: str) -> float | None:
+    clean = expr.strip().strip("()")
+    if clean.endswith("%"):
+        base = _try_parse_rational_or_float(clean[:-1])
+        return (base / 100.0) if base is not None else None
+    try:
+        return float(fractions.Fraction(clean))
+    except (ValueError, ZeroDivisionError):
+        pass
+    m_div = re.fullmatch(
+        r"\(?([+-]?\d+(?:\.\d+)?)\)?/\(?([+-]?\d+(?:\.\d+)?)\)?",
+        expr,
+    )
+    if m_div:
+        denom = float(m_div.group(2))
+        if abs(denom) > RATIONAL_DENOM_EPS:
+            return float(m_div.group(1)) / denom
+    try:
+        parsed = float(clean)
+    except ValueError:
+        return None
+    return parsed if math.isfinite(parsed) else None
+
+
+def grade_science_math_response(
+    response_text: str,
+    ground_truth: str,
+    *,
+    rel_tol: float = 1e-4,
+    abs_tol: float = 1e-4,
+) -> bool:
+    """Normalized symbolic/numeric answer grader (0 raw substring shortcuts!)."""
+    gold_clean = ground_truth.strip()
+    if not gold_clean or not response_text.strip():
+        return False
+    pred_raw = extract_boxed_or_final_answer(response_text)
+    pred_norm = _normalize_symbolic_math_str(pred_raw)
+    gold_norm = _normalize_symbolic_math_str(gold_clean)
+    if not pred_norm:
+        return False
+    if pred_norm.lower() == gold_norm.lower():
+        return True
+    p_val = _try_parse_rational_or_float(pred_norm)
+    g_val = _try_parse_rational_or_float(gold_norm)
+    if p_val is not None and g_val is not None:
+        return math.isclose(p_val, g_val, rel_tol=rel_tol, abs_tol=abs_tol)
+    return False
+
+
+def extract_single_multiple_choice_answer(
+    response_text: str,
+    valid_choices: Sequence[str] = tuple("ABCDEFGHIJ"),
+    *,
+    num_choices: int | None = None,
+) -> str | None:
+    """Extract at most ONE uppercase choice letter (0 bare prose letter matching!)."""
+    eff_choices = (
+        tuple(
+            chr(ord("A") + i)
+            for i in range(
+                max(MIN_CHOICE_LETTERS, min(int(num_choices), MAX_CHOICE_LETTERS))
+            )
+        )
+        if num_choices is not None
+        else valid_choices
+    )
+    allowed = "".join(
+        dict.fromkeys(
+            c.strip().upper()
+            for c in eff_choices
+            if len(c.strip()) == 1 and c.strip().isalpha()
+        )
+    )
+    if not allowed or not response_text or not response_text.strip():
+        return None
+
+    cue_prefix = (
+        r"(?i:(?:the\s+)?(?:final\s+answer|correct\s+answer|correct\s+option|"
+        r"correct\s+choice)|(?:the\s+)(?:answer|option|choice)|"
+        r"(?:^|[\n.;])\s*(?:answer|option|choice))"
+    )
+    tier1_hits: list[tuple[int, str]] = []
+    for m_box in re.finditer(
+        rf"\\boxed\{{\s*(?:\\text\{{|\\mathrm\{{|\\textbf\{{)?\s*"
+        rf"\(?([{allowed}])\)?\s*\}}?\s*\}}",
+        response_text,
+    ):
+        tier1_hits.append((m_box.end(), m_box.group(1)))
+    for m_cue_paren in re.finditer(
+        rf"{cue_prefix}\s*(?:(?i:is)|:|=)\s*(?:\*\*|__|\*)?\s*"
+        rf"(?:\(([{allowed}])\)|\[([{allowed}])\])\s*(?:\*\*|__|\*)?",
+        response_text,
+    ):
+        letter = m_cue_paren.group(1) or m_cue_paren.group(2)
+        if letter:
+            tier1_hits.append((m_cue_paren.end(), letter))
+    for m_cue_bare in re.finditer(
+        rf"{cue_prefix}\s*(?:(?i:is)|:|=)\s*(?:\*\*|__|\*)?\s*([{allowed}])"
+        r"(?:\*\*|__|\*)?(?=\s*(?:$|\n|[.!?;](?:\s|$)|[-\u2014:]\s|\())",
+        response_text,
+    ):
+        tier1_hits.append((m_cue_bare.end(), m_cue_bare.group(1)))
+    if tier1_hits:
+        tier1_hits.sort(key=lambda pair: pair[0])
+        return tier1_hits[-1][1]
+
+    nonempty_lines = [ln for ln in response_text.strip().splitlines() if ln.strip()]
+    if nonempty_lines:
+        m_line = re.fullmatch(
+            rf"\s*(?:\*\*|__|\*)?(?:\(([{allowed}])\)|\[([{allowed}])\]|"
+            rf"([{allowed}])[.)]?)(?:\*\*|__|\*)?\s*",
+            nonempty_lines[-1],
+        )
+        if m_line:
+            return m_line.group(1) or m_line.group(2) or m_line.group(3)
+
+    m_paren = re.findall(rf"\(([{allowed}])\)", response_text)
+    return m_paren[-1] if m_paren else None
+
+
+def grade_multiple_choice_response(
+    response_text: str,
+    correct_letter: str,
+    *,
+    num_choices: int = DEFAULT_MMLU_PRO_CHOICES,
+) -> bool:
+    """Grade multiple-choice response via gold-independent single-choice parser."""
+    valid_choices = tuple(
+        chr(ord("A") + i)
+        for i in range(
+            max(MIN_CHOICE_LETTERS, min(int(num_choices), MAX_CHOICE_LETTERS))
+        )
+    )
+    gold = correct_letter.strip().upper()
+    if gold not in valid_choices:
+        return False
+    pred = extract_single_multiple_choice_answer(
+        response_text, valid_choices=valid_choices
+    )
+    return pred == gold
+
+
+def _compare_ifeval_relation(actual: int, target: int, relation: str) -> bool:
+    rel = relation.strip().lower()
+    if rel in {"at least", ">=", "gte"}:
+        return actual >= target
+    if rel in {"less than", "<", "lt"}:
+        return actual < target
+    if rel in {"at most", "<=", "lte"}:
+        return actual <= target
+    if rel in {"more than", ">", "gt"}:
+        return actual > target
+    return actual == target
+
+
+_IFEVAL_SHORT_ALIASES: dict[str, str] = {
+    "json_format": "detectable_format:json_format",
+    "keyword_inclusion": "keywords:existence",
+    "lowercase_only": "change_case:english_lowercase",
+    "min_words": "length_constraints:number_words",
+    "no_comma": "punctuation:no_comma",
+    "quotation_wrap": "startend:quotation",
+    "uppercase_only": "change_case:english_capital",
+}
+
+_LATIN_STOPWORDS_BY_ISO639_1: dict[str, frozenset[str]] = {
+    "de": frozenset({"der", "die", "das", "und", "ist", "nicht", "mit", "auf"}),
+    "en": frozenset({"the", "and", "is", "are", "with", "this", "that", "from"}),
+    "es": frozenset({"el", "la", "los", "las", "que", "con", "para", "una"}),
+    "fr": frozenset({"le", "la", "les", "des", "une", "est", "dans", "avec"}),
+    "it": frozenset({"il", "lo", "gli", "che", "con", "per", "una", "sono"}),
+    "pt": frozenset({"os", "as", "que", "com", "para", "uma", "por", "mais"}),
+}
+
+
+def _detect_iso639_1_language_deterministic(text: str) -> str:
+    """Deterministic stdlib script & function-word ISO-639-1 language detector."""
+    stripped = text.strip()
+    if not stripped:
+        return ""
+    script_patterns: tuple[tuple[str, str], ...] = (
+        (r"[\u3040-\u30ff]", "ja"),
+        (r"[\uac00-\ud7af]", "ko"),
+        (r"[\u4e00-\u9fff]", "zh"),
+        (r"[\u0e00-\u0e7f]", "th"),
+        (r"[\u0600-\u06ff]", "ar"),
+        (r"[\u0590-\u05ff]", "he"),
+        (r"[\u0370-\u03ff]", "el"),
+        (r"[\u0900-\u097f]", "hi"),
+        (r"[\u0400-\u04ff]", "ru"),
+    )
+    for pat, code in script_patterns:
+        if re.search(pat, stripped):
+            return code
+    toks = [t.lower() for t in re.findall(r"[^\W\d_]+", stripped, flags=re.UNICODE)]
+    best_lang = ""
+    best_hits = 0
+    for lang_code, stop_set in sorted(_LATIN_STOPWORDS_BY_ISO639_1.items()):
+        hits = sum(1 for tok in toks if tok in stop_set)
+        if hits > best_hits:
+            best_hits = hits
+            best_lang = lang_code
+    return best_lang
+
+
+@dataclass(frozen=True)
+class _IfevalTextContext:
+    """Pre-tokenized response text views for deterministic IFEval rule handlers."""
+
+    text: str
+    words: tuple[str, ...]
+    sentences: tuple[str, ...]
+    paragraphs: tuple[str, ...]
+
+
+def _ifeval_json_format(ctx: _IfevalTextContext, _kw: Mapping[str, Any]) -> bool:
+    clean = re.sub(r"^```(?:json)?\s*|\s*```$", "", ctx.text.strip())
+    if not clean:
+        return False
+    try:
+        json.loads(clean)
+    except json.JSONDecodeError:
+        return False
+    return True
+
+
+def _ifeval_multiple_sections(ctx: _IfevalTextContext, kw: Mapping[str, Any]) -> bool:
+    splitter = str(kw.get("section_spliter", "SECTION")).strip()
+    num_sec = int(kw.get("num_sections", 1))
+    n_found = len(
+        re.findall(
+            rf"(?im)^\s*(?:#+\s*)?{re.escape(splitter)}\s*\d+\b",
+            ctx.text,
+        )
+    )
+    if n_found == 0 and splitter:
+        n_found = len(
+            re.findall(
+                rf"\b{re.escape(splitter)}\s*\d*\b",
+                ctx.text,
+                flags=re.IGNORECASE,
+            )
+        )
+    return n_found >= num_sec
+
+
+def _ifeval_nth_para_first_word(
+    ctx: _IfevalTextContext,
+    kw: Mapping[str, Any],
+) -> bool:
+    num_p = int(kw.get("num_paragraphs", 1))
+    nth_p = int(kw.get("nth_paragraph", 1))
+    first_w = str(kw.get("first_word", "")).strip().lower()
+    if len(ctx.paragraphs) != num_p or not (1 <= nth_p <= len(ctx.paragraphs)):
+        return False
+    p_words = re.findall(r"\b\w+\b", ctx.paragraphs[nth_p - 1])
+    return bool(p_words) and p_words[0].lower() == first_w
+
+
+def _ifeval_quotation_wrap(ctx: _IfevalTextContext, _kw: Mapping[str, Any]) -> bool:
+    stripped = ctx.text.strip()
+    return (
+        len(stripped) >= TWO_CHAR_MIN_QUOTE_LEN
+        and stripped.startswith('"')
+        and stripped.endswith('"')
+    )
+
+
+def _ifeval_two_responses(ctx: _IfevalTextContext, _kw: Mapping[str, Any]) -> bool:
+    parts = [p.strip() for p in ctx.text.split("******") if p.strip()]
+    return len(parts) == TWO_RESPONSES_PART_COUNT and parts[0] != parts[1]
+
+
+IfevalHandlerFn = Callable[[_IfevalTextContext, Mapping[str, Any]], bool]
+
+_IFEVAL_RULE_HANDLERS: dict[str, IfevalHandlerFn] = {
+    "change_case:capital_word_frequency": lambda ctx, kw: _compare_ifeval_relation(
+        sum(1 for w in ctx.words if any(c.isalpha() for c in w) and w.isupper()),
+        int(kw.get("capital_frequency", 1)),
+        str(kw.get("capital_relation", "at least")),
+    ),
+    "change_case:english_capital": lambda ctx, _kw: bool(
+        [c for c in ctx.text if c.isalpha()]
+    )
+    and all(c.isupper() for c in ctx.text if c.isalpha()),
+    "change_case:english_lowercase": lambda ctx, _kw: bool(
+        [c for c in ctx.text if c.isalpha()]
+    )
+    and all(c.islower() for c in ctx.text if c.isalpha()),
+    "combination:repeat_prompt": lambda ctx, kw: bool(
+        str(kw.get("prompt_to_repeat", "")).strip()
+    )
+    and ctx.text.strip()
+    .lower()
+    .startswith(str(kw.get("prompt_to_repeat", "")).strip().lower()),
+    "combination:two_responses": _ifeval_two_responses,
+    "detectable_content:number_placeholders": lambda ctx, kw: (
+        len(re.findall(r"\[[^\[\]\n]+\]", ctx.text))
+        >= int(kw.get("num_placeholders", 1))
+    ),
+    "detectable_content:postscript": lambda ctx, kw: (
+        str(kw.get("postscript_marker", "P.S.")).lower() in ctx.text.lower()
+    ),
+    "detectable_format:constrained_response": lambda ctx, _kw: any(
+        phrase in ctx.text.strip().lower()
+        for phrase in (
+            "my answer is yes.",
+            "my answer is no.",
+            "my answer is maybe.",
+        )
+    ),
+    "detectable_format:json_format": _ifeval_json_format,
+    "detectable_format:multiple_sections": _ifeval_multiple_sections,
+    "detectable_format:number_bullet_lists": lambda ctx, kw: _compare_ifeval_relation(
+        len(re.findall(r"(?m)^\s*(?:\*|-)\s+\S+", ctx.text)),
+        int(kw.get("num_bullets", 1)),
+        str(kw.get("relation", "at least")),
+    ),
+    "detectable_format:number_highlighted_sections": lambda ctx, kw: (
+        len(re.findall(r"\*[^*\n]+\*", ctx.text))
+        >= int(kw.get("num_highlights", 1))
+    ),
+    "detectable_format:title": lambda ctx, _kw: bool(
+        re.search(r"<<[^<>]+>>", ctx.text)
+    ),
+    "keywords:existence": lambda ctx, kw: all(
+        str(w).lower() in ctx.text.lower() for w in (kw.get("keywords") or ())
+    ),
+    "keywords:forbidden_words": lambda ctx, kw: all(
+        str(w).lower() not in {tok.lower() for tok in ctx.words}
+        and str(w).lower() not in ctx.text.lower()
+        for w in (kw.get("forbidden_words") or ())
+    ),
+    "keywords:frequency": lambda ctx, kw: _compare_ifeval_relation(
+        sum(
+            1
+            for w in ctx.words
+            if w.lower() == str(kw.get("keyword", "")).lower()
+        ),
+        int(kw.get("frequency", 1)),
+        str(kw.get("relation", "at least")),
+    ),
+    "keywords:letter_frequency": lambda ctx, kw: _compare_ifeval_relation(
+        ctx.text.lower().count(
+            str(kw.get("let_kv") or kw.get("letter", "a")).lower()
+        ),
+        int(kw.get("let_frequency", 1)),
+        str(kw.get("let_relation", "at least")),
+    ),
+    "language:response_language": lambda ctx, kw: bool(
+        str(kw.get("language", "")).strip()
+    )
+    and _detect_iso639_1_language_deterministic(ctx.text)
+    == str(kw.get("language", "")).strip().lower().split("-", maxsplit=1)[0],
+    "length_constraints:nth_paragraph_first_word": _ifeval_nth_para_first_word,
+    "length_constraints:number_paragraphs": lambda ctx, kw: (
+        len(ctx.paragraphs) == int(kw.get("num_paragraphs", 1))
+    ),
+    "length_constraints:number_sentences": lambda ctx, kw: _compare_ifeval_relation(
+        len(ctx.sentences),
+        int(kw.get("num_sentences", 1)),
+        str(kw.get("relation", "at least")),
+    ),
+    "length_constraints:number_words": lambda ctx, kw: _compare_ifeval_relation(
+        len(ctx.words),
+        int(kw.get("num_words", kw.get("min_words", 1))),
+        str(kw.get("relation", "at least")),
+    ),
+    "punctuation:no_comma": lambda ctx, _kw: "," not in ctx.text,
+    "startend:end_checker": lambda ctx, kw: bool(
+        str(kw.get("end_phrase", "")).strip()
+    )
+    and ctx.text.strip().endswith(str(kw.get("end_phrase", "")).strip()),
+    "startend:quotation": _ifeval_quotation_wrap,
+}
+
+SUPPORTED_IFEVAL_INSTRUCTION_IDS: frozenset[str] = frozenset(
+    _IFEVAL_RULE_HANDLERS.keys()
+)
+
+
+def is_ifeval_item_fully_supported(instruction_id_list: Sequence[str]) -> bool:
+    """Return True iff every IFEval `instruction_id` has an explicit handler."""
+    cleaned = [
+        _IFEVAL_SHORT_ALIASES.get(str(x).strip().lower(), str(x).strip().lower())
+        for x in instruction_id_list
+        if str(x).strip()
+    ]
+    return bool(cleaned) and all(
+        iid in SUPPORTED_IFEVAL_INSTRUCTION_IDS for iid in cleaned
+    )
+
+
+def evaluate_ifeval_constraints(
+    response_text: str,
+    instruction_id_list: Sequence[str],
+    kwargs_list: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Fail-closed deterministic IFEval verifier across all 25 official rules."""
+    if not instruction_id_list:
+        raise Stage2ContractViolationError(
+            "IFEval instruction_id_list must be non-empty!"
+        )
+    if len(instruction_id_list) != len(kwargs_list):
+        raise Stage2ContractViolationError(
+            "IFEval instruction_id_list and kwargs_list lengths differ!"
+        )
+    if not response_text.strip():
+        return {
+            "instruction_level_acc": 0.0,
+            "per_instruction_passed": [False for _ in instruction_id_list],
+            "prompt_level_strict_passed": False,
+            "scorable": True,
+        }
+
+    ctx = _IfevalTextContext(
+        text=response_text,
+        words=tuple(re.findall(r"\b\w+\b", response_text)),
+        sentences=tuple(
+            s.strip()
+            for s in re.split(r"[.!?]+", response_text.strip())
+            if s.strip()
+        ),
+        paragraphs=tuple(
+            p.strip()
+            for p in re.split(r"\n\s*\*\*\*\s*\n|\n\n+", response_text.strip())
+            if p.strip()
+        ),
+    )
+    per_inst: list[bool] = []
+    for inst_raw, kw_raw in zip(instruction_id_list, kwargs_list, strict=True):
+        raw_low = str(inst_raw).strip().lower()
+        iid = _IFEVAL_SHORT_ALIASES.get(raw_low, raw_low)
+        handler = _IFEVAL_RULE_HANDLERS.get(iid)
+        if handler is None:
+            raise Stage2ContractViolationError(
+                f"Unsupported IFEval instruction_id {inst_raw!r} (fail-closed)!"
+            )
+        clean_kw = {k: v for k, v in dict(kw_raw or {}).items() if v is not None}
+        per_inst.append(bool(handler(ctx, clean_kw)))
+
+    return {
+        "instruction_level_acc": float(sum(per_inst)) / float(len(per_inst)),
+        "per_instruction_passed": per_inst,
+        "prompt_level_strict_passed": bool(per_inst) and all(per_inst),
+        "scorable": True,
+    }
+
+
+def _grade_bbh_paren_choice(
+    response_text: str,
+    pred_raw: str,
+    pred_clean: str,
+    gold: str,
+) -> bool:
+    """Grade parenthesized BBH choice target `(A)`..`(Z)`."""
+    letter = gold.strip("()").upper()
+    if re.fullmatch(rf"\(?{re.escape(letter)}\)?", pred_clean.upper()):
+        return True
+    m_pred_paren = re.findall(r"\(([A-Z])\)", pred_raw.upper())
+    if m_pred_paren:
+        return m_pred_paren[-1] == letter
+    return grade_multiple_choice_response(
+        response_text, letter, num_choices=BBH_CHOICE_FALLBACK_COUNT
+    )
+
+
+def _grade_bbh_numeric(pred_clean: str, gold: str) -> bool:
+    """Grade exact numeric BBH target via rational/token boundary comparison."""
+    num_tokens = re.findall(
+        r"(?<![A-Za-z0-9_.\-+])[+-]?\d+(?:\.\d+)?(?![A-Za-z0-9_.])",
+        pred_clean,
+    )
+    if not num_tokens:
+        return False
+    try:
+        return fractions.Fraction(num_tokens[-1]) == fractions.Fraction(gold)
+    except ValueError:
+        return num_tokens[-1] == gold
+
+
+def _grade_bbh_choice_or_number(
+    response_text: str,
+    pred_raw: str,
+    pred_clean: str,
+    gold: str,
+) -> bool | None:
+    """Dispatch parenthesized `(A)` options or numeric BBH targets; else `None`."""
+    if re.fullmatch(r"\([A-Z]\)", gold.upper()):
+        return _grade_bbh_paren_choice(response_text, pred_raw, pred_clean, gold)
+    if re.fullmatch(r"[+-]?\d+(?:\.\d+)?", gold):
+        return _grade_bbh_numeric(pred_clean, gold)
+    return None
+
+
+def grade_bbh_response(response_text: str, target: str) -> bool:
+    """Strict token/number/option/boolean boundary grader for BBH (0 substring!)."""
+    gold = target.strip()
+    if not gold or not response_text.strip():
+        return False
+    pred_raw = extract_boxed_or_final_answer(response_text).strip()
+    pred_clean = pred_raw.strip().rstrip(".!").strip()
+    if pred_clean.lower() == gold.lower():
+        return True
+
+    special = _grade_bbh_choice_or_number(response_text, pred_raw, pred_clean, gold)
+    if special is not None:
+        return special
+
+    if gold.lower() in {"yes", "no", "true", "false", "valid", "invalid"}:
+        toks = re.findall(
+            r"\b(?:yes|no|true|false|valid|invalid)\b",
+            pred_clean.lower() or response_text.lower(),
+        )
+        return bool(toks) and toks[-1] == gold.lower()
+
+    pattern = rf"(?<![A-Za-z0-9_-]){re.escape(gold.lower())}(?![A-Za-z0-9_-])"
+    matches = re.findall(pattern, pred_clean.lower())
+    return bool(
+        len(matches) == 1
+        and len(pred_clean.split()) <= max(len(gold.split()) + 2, 3)
+    )
+
+
+def grade_non_coding_eval_item(
+    frozen_item: Mapping[str, Any],
+    submitted_row: Mapping[str, Any],
+) -> float:
+    """Grade 1 non-coding item via real frozen production graders (0 shortcuts!)."""
+    raw_sb = str(frozen_item.get("sub_benchmark", frozen_item.get("benchmark_id", "")))
+    canon_sb = canonicalize_aa_mirror_subbenchmark_name(raw_sb)
     resp = str(submitted_row.get("response_text", ""))
-    return 1.0 if (bool(tests) and bool(resp.strip())) else 0.0
+    gold = str(frozen_item.get("gold_target", ""))
+
+    if canon_sb in {"TheoremQA-64", "MATH-500-64", "GSM8K-64"}:
+        if raw_sb.lower().startswith("gpqa") and re.fullmatch(
+            r"[A-D]", gold.strip().upper()
+        ):
+            passed = grade_multiple_choice_response(
+                resp, gold, num_choices=DEFAULT_ARC_CHOICES
+            )
+        else:
+            passed = grade_science_math_response(resp, gold)
+        return 1.0 if passed else 0.0
+
+    if canon_sb == "MMLU-Pro-64":
+        n_ch = int(frozen_item.get("num_choices", DEFAULT_MMLU_PRO_CHOICES))
+        return (
+            1.0
+            if grade_multiple_choice_response(resp, gold, num_choices=n_ch)
+            else 0.0
+        )
+    if canon_sb == "ARC-Challenge-64":
+        n_ch = int(frozen_item.get("num_choices", DEFAULT_ARC_CHOICES))
+        return (
+            1.0
+            if grade_multiple_choice_response(resp, gold, num_choices=n_ch)
+            else 0.0
+        )
+    if canon_sb == "IFEval-64":
+        iids, ikw = _extract_ifeval_constraints_for_gold(
+            frozen_item, str(frozen_item.get("item_id", "ifeval"))
+        )
+        res = evaluate_ifeval_constraints(resp, iids, ikw)
+        return 1.0 if res["prompt_level_strict_passed"] else 0.0
+    if canon_sb == "BBH-64":
+        return 1.0 if grade_bbh_response(resp, gold) else 0.0
+    raise Stage2ContractViolationError(
+        f"Unsupported non-coding sub_benchmark: {raw_sb!r}"
+    )
+
+
+def compute_aa_mirror_equal_pillar_composite(
+    subbenchmark_means: Mapping[str, float],
+) -> dict[str, Any]:
+    """Compute Stage-1's exact `0.25 x 4` equal-pillar AA-Mirror composite index."""
+    norm_means: dict[str, float] = {}
+    for k_raw, sc in subbenchmark_means.items():
+        c_name = canonicalize_aa_mirror_subbenchmark_name(str(k_raw))
+        norm_means[c_name] = _validate_finite_unit_score(
+            sc, context=f"subbenchmark:{c_name}"
+        )
+
+    pillar_scores: dict[str, float] = {}
+    for pillar in AA_MIRROR_PILLARS:
+        subs = AA_MIRROR_SUBBENCHMARKS_BY_PILLAR[pillar]
+        missing = [s for s in subs if s not in norm_means]
+        if missing:
+            raise Stage2ContractViolationError(
+                f"Missing sub-benchmarks {missing} for pillar '{pillar}'!"
+            )
+        p_mean = sum(norm_means[s] for s in subs) / float(len(subs))
+        pillar_scores[pillar] = round(p_mean, 6)
+
+    composite = 0.25 * sum(pillar_scores[p] for p in AA_MIRROR_PILLARS)
+    return {
+        "aa_mirror_composite_index": round(composite, 6),
+        "pillar_scores": pillar_scores,
+        "pillar_weights": dict.fromkeys(AA_MIRROR_PILLARS, 0.25),
+        "subbenchmark_scores": {k: round(v, 6) for k, v in sorted(norm_means.items())},
+    }
+
+
+@dataclass(frozen=True)
+class HierarchicalBootstrapConfig:
+    """Options for Stage-1's `0.25 x 4` pillar-stratified paired bootstrap."""
+
+    reference_scores_by_subbenchmark: Mapping[str, Sequence[float]] | None = None
+    item_ids_by_subbenchmark: Mapping[str, Sequence[str]] | None = None
+    reference_item_ids_by_subbenchmark: Mapping[str, Sequence[str]] | None = None
+    n_bootstrap: int = 1000
+    seed: int = 20260412
+
+
+def _normalize_bootstrap_score_arrays(
+    subbenchmark_scores: Mapping[str, Sequence[float] | np.ndarray],
+) -> dict[str, np.ndarray]:
+    norm_scores: dict[str, np.ndarray] = {}
+    for k_raw, vals in subbenchmark_scores.items():
+        c_name = canonicalize_aa_mirror_subbenchmark_name(str(k_raw))
+        checked_vals = [
+            _validate_finite_unit_score(v, context=f"{c_name}[{idx}]")
+            for idx, v in enumerate(vals)
+        ]
+        arr = np.asarray(checked_vals, dtype=np.float64).reshape(-1)
+        if arr.size == 0:
+            raise Stage2ContractViolationError(f"Sub-benchmark {c_name!r} has 0 items!")
+        norm_scores[c_name] = arr
+    for pillar, req_subs in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.items():
+        for s_name in req_subs:
+            if s_name not in norm_scores:
+                raise Stage2ContractViolationError(
+                    f"Missing sub-benchmark {s_name!r} for pillar {pillar!r}!"
+                )
+    return norm_scores
+
+
+def _verify_paired_bootstrap_reference_alignment(
+    norm_scores: Mapping[str, np.ndarray],
+    cfg: HierarchicalBootstrapConfig,
+) -> dict[str, np.ndarray] | None:
+    if cfg.reference_scores_by_subbenchmark is None:
+        return None
+    norm_ref = _normalize_bootstrap_score_arrays(cfg.reference_scores_by_subbenchmark)
+    for c_name, arr in norm_scores.items():
+        if norm_ref[c_name].size != arr.size:
+            raise Stage2ContractViolationError(
+                f"Reference sub-benchmark {c_name!r} size mismatch!"
+            )
+    has_lhs_ids = cfg.item_ids_by_subbenchmark is not None
+    has_rhs_ids = cfg.reference_item_ids_by_subbenchmark is not None
+    if has_lhs_ids != has_rhs_ids:
+        raise Stage2ContractViolationError(
+            "Both primary and reference item_ids_by_subbenchmark are required!"
+        )
+    if (
+        cfg.item_ids_by_subbenchmark is not None
+        and cfg.reference_item_ids_by_subbenchmark is not None
+    ):
+        lhs_map = {
+            canonicalize_aa_mirror_subbenchmark_name(str(k)): [str(x) for x in v]
+            for k, v in cfg.item_ids_by_subbenchmark.items()
+        }
+        rhs_map = {
+            canonicalize_aa_mirror_subbenchmark_name(str(k)): [str(x) for x in v]
+            for k, v in cfg.reference_item_ids_by_subbenchmark.items()
+        }
+        for c_name, arr in norm_scores.items():
+            lhs_ids = lhs_map.get(c_name, [])
+            if len(lhs_ids) != int(arr.size) or len(set(lhs_ids)) != len(lhs_ids):
+                raise Stage2ContractViolationError(
+                    f"Invalid or duplicate item_ids on {c_name!r}!"
+                )
+            if rhs_map.get(c_name) != lhs_ids:
+                raise Stage2ContractViolationError(
+                    f"Paired bootstrap item_ids order mismatch on {c_name!r}!"
+                )
+    return norm_ref
+
+
+def compute_hierarchical_aa_mirror_bootstrap(
+    subbenchmark_scores: Mapping[str, Sequence[float] | np.ndarray],
+    *,
+    config: HierarchicalBootstrapConfig | None = None,
+) -> dict[str, Any]:
+    """Exact stratified sub-benchmark -> `0.25 x 4` pillar hierarchical paired CI."""
+    cfg = config or HierarchicalBootstrapConfig()
+    norm_scores = _normalize_bootstrap_score_arrays(subbenchmark_scores)
+    norm_ref = _verify_paired_bootstrap_reference_alignment(norm_scores, cfg)
+
+    n_boot = max(MIN_BOOTSTRAP_DRAWS, int(cfg.n_bootstrap))
+    rng = np.random.default_rng(int(cfg.seed))
+
+    sub_point: dict[str, float] = {}
+    sub_ci: dict[str, list[float]] = {}
+    sub_boot: dict[str, np.ndarray] = {}
+    ref_sub_boot: dict[str, np.ndarray] = {}
+
+    for pillar in AA_MIRROR_PILLARS:
+        for s_name in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR[pillar]:
+            arr_s = norm_scores[s_name]
+            idx_b = rng.integers(0, arr_s.size, size=(n_boot, arr_s.size))
+            means_b = np.mean(arr_s[idx_b], axis=1)
+            sub_boot[s_name] = means_b
+            sub_point[s_name] = float(np.mean(arr_s))
+            sub_ci[s_name] = [
+                round(float(np.quantile(means_b, 0.025)), 6),
+                round(float(np.quantile(means_b, 0.975)), 6),
+            ]
+            if norm_ref is not None:
+                ref_sub_boot[s_name] = np.mean(norm_ref[s_name][idx_b], axis=1)
+
+    pillar_point: dict[str, float] = {}
+    pillar_ci: dict[str, list[float]] = {}
+    pillar_boot: dict[str, np.ndarray] = {}
+    ref_pillar_boot: dict[str, np.ndarray] = {}
+
+    for pillar in AA_MIRROR_PILLARS:
+        subs = AA_MIRROR_SUBBENCHMARKS_BY_PILLAR[pillar]
+        pillar_point[pillar] = float(np.mean([sub_point[s] for s in subs]))
+        p_b = np.mean(np.stack([sub_boot[s] for s in subs], axis=0), axis=0)
+        pillar_boot[pillar] = p_b
+        pillar_ci[pillar] = [
+            round(float(np.quantile(p_b, 0.025)), 6),
+            round(float(np.quantile(p_b, 0.975)), 6),
+        ]
+        if norm_ref is not None:
+            ref_pillar_boot[pillar] = np.mean(
+                np.stack([ref_sub_boot[s] for s in subs], axis=0), axis=0
+            )
+
+    comp_point = 0.25 * sum(pillar_point[p] for p in AA_MIRROR_PILLARS)
+    comp_boot = 0.25 * sum(pillar_boot[p] for p in AA_MIRROR_PILLARS)
+    comp_ci = [
+        round(float(np.quantile(comp_boot, 0.025)), 6),
+        round(float(np.quantile(comp_boot, 0.975)), 6),
+    ]
+
+    paired_delta_doc: dict[str, Any] | None = None
+    if norm_ref is not None:
+        ref_sub_pt = {s: float(np.mean(norm_ref[s])) for s in norm_scores}
+        ref_pil_pt = {
+            p: float(
+                np.mean([ref_sub_pt[s] for s in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR[p]])
+            )
+            for p in AA_MIRROR_PILLARS
+        }
+        ref_comp_pt = 0.25 * sum(ref_pil_pt[p] for p in AA_MIRROR_PILLARS)
+        ref_comp_boot = 0.25 * sum(ref_pillar_boot[p] for p in AA_MIRROR_PILLARS)
+        delta_boot = comp_boot - ref_comp_boot
+        paired_delta_doc = {
+            "composite_delta_95ci": [
+                round(float(np.quantile(delta_boot, 0.025)), 6),
+                round(float(np.quantile(delta_boot, 0.975)), 6),
+            ],
+            "composite_delta_point": round(float(comp_point - ref_comp_pt), 6),
+            "pillar_deltas": {
+                p: {
+                    "delta_95ci": [
+                        round(
+                            float(
+                                np.quantile(
+                                    pillar_boot[p] - ref_pillar_boot[p], 0.025
+                                )
+                            ),
+                            6,
+                        ),
+                        round(
+                            float(
+                                np.quantile(
+                                    pillar_boot[p] - ref_pillar_boot[p], 0.975
+                                )
+                            ),
+                            6,
+                        ),
+                    ],
+                    "delta_point": round(float(pillar_point[p] - ref_pil_pt[p]), 6),
+                }
+                for p in AA_MIRROR_PILLARS
+            },
+        }
+
+    return {
+        "aa_mirror_composite_95ci": comp_ci,
+        "aa_mirror_composite_index": round(comp_point, 6),
+        "n_bootstrap_draws": n_boot,
+        "paired_delta_vs_reference": paired_delta_doc,
+        "pillar_95ci": pillar_ci,
+        "pillar_scores": {p: round(pillar_point[p], 6) for p in AA_MIRROR_PILLARS},
+        "pillar_weights": dict.fromkeys(AA_MIRROR_PILLARS, 0.25),
+        "subbenchmark_95ci": sub_ci,
+        "subbenchmark_item_counts": {
+            k: int(v.size) for k, v in sorted(norm_scores.items())
+        },
+        "subbenchmark_scores": {k: round(sub_point[k], 6) for k in sorted(sub_point)},
+    }
+
+
+STAGE2_GRADER_VERSION_TAG = "muat_aa_mirror_frozen_production_grader_v1_3"
+
+
+def compute_production_grader_version_sha256() -> str:
+    """Compute 64-hex SHA-256 directly from the frozen production grader functions."""
+    frozen_fns: tuple[Callable[..., Any], ...] = (
+        grade_coding_submission_isolated_subprocess,
+        _validate_finite_unit_score,
+        extract_boxed_or_final_answer,
+        _normalize_symbolic_math_str,
+        _try_parse_rational_or_float,
+        grade_science_math_response,
+        extract_single_multiple_choice_answer,
+        grade_multiple_choice_response,
+        evaluate_ifeval_constraints,
+        _grade_bbh_paren_choice,
+        _grade_bbh_numeric,
+        _grade_bbh_choice_or_number,
+        grade_bbh_response,
+        grade_non_coding_eval_item,
+        compute_aa_mirror_equal_pillar_composite,
+        compute_hierarchical_aa_mirror_bootstrap,
+    )
+    hasher = hashlib.sha256()
+    hasher.update(STAGE2_GRADER_VERSION_TAG.encode("utf-8"))
+    hasher.update(_ISOLATED_CODING_BATCH_SCRIPT.encode("utf-8"))
+    for fn in frozen_fns:
+        hasher.update(inspect.getsource(fn).encode("utf-8"))
+    return hasher.hexdigest()
+
+
+STAGE2_GRADER_VERSION_SHA256 = compute_production_grader_version_sha256()
+
+
+def compute_arm_default_weights_sha256(arm_id: str) -> str:
+    """Compute distinct deterministic 64-hex arm weight digest for test fixtures."""
+    return hashlib.sha256(
+        f"stage2_wave3_arm_weights_v1_3::{arm_id}".encode()
+    ).hexdigest()
+
+
+def compute_aggregate_arms_weights_sha256(
+    arms_map: Mapping[str, Mapping[str, Any]],
+) -> str:
+    """Compute canonical 64-hex digest binding `{arm_id: weights_sha256}`."""
+    if not arms_map:
+        raise Stage2ContractViolationError("arms_map must be non-empty!")
+    canonical = {
+        str(arm_id): assert_strict_hex64(
+            str(entry.get("weights_sha256", "")),
+            field_name=f"arms.{arm_id}.weights_sha256",
+        )
+        for arm_id, entry in sorted(arms_map.items())
+    }
+    raw = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def compute_default_aggregate_arms_weights_sha256(
+    arm_names: Sequence[str] = STAGE2_WAVE3_NAMED_ARM_ROSTER,
+) -> str:
+    """Compute default aggregate `frozen_weights_sha256` across `arm_names`."""
+    arms_doc = {
+        arm: {"weights_sha256": compute_arm_default_weights_sha256(arm)}
+        for arm in sorted(arm_names)
+    }
+    return compute_aggregate_arms_weights_sha256(arms_doc)
+
+
+def recompute_freeze_manifest_sha256(freeze_manifest: Mapping[str, Any]) -> str:
+    """Recompute `pre_eval_freeze_sha256` from all manifest fields except itself."""
+    if not isinstance(freeze_manifest, Mapping):
+        raise Stage2ContractViolationError("freeze_manifest must be a Mapping!")
+    body = {
+        str(k): v
+        for k, v in freeze_manifest.items()
+        if str(k) != "pre_eval_freeze_sha256"
+    }
+    if not body:
+        raise Stage2ContractViolationError("freeze_manifest body cannot be empty!")
+    canonical_bytes = json.dumps(body, sort_keys=True, separators=(",", ":")).encode(
+        "utf-8"
+    )
+    return hashlib.sha256(canonical_bytes).hexdigest()
+
+
+def verify_canonical_freeze_manifest(
+    freeze_manifest: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Recompute `pre_eval_freeze_sha256` & verify all 64-hex role and arm hashes."""
+    if not isinstance(freeze_manifest, Mapping):
+        raise Stage2ContractViolationError(
+            "freeze_manifest with per-arm weights_sha256 is mandatory!"
+        )
+    declared_freeze_sha = assert_strict_hex64(
+        str(freeze_manifest.get("pre_eval_freeze_sha256", "")),
+        field_name="freeze_manifest.pre_eval_freeze_sha256",
+    )
+    recomputed_freeze_sha = recompute_freeze_manifest_sha256(freeze_manifest)
+    if recomputed_freeze_sha != declared_freeze_sha:
+        raise Stage2ContractViolationError(
+            f"pre_eval_freeze_sha256 tamper/drift: declared {declared_freeze_sha} != "
+            f"recomputed canonical manifest body {recomputed_freeze_sha}!"
+        )
+
+    role_hashes: dict[str, str] = {}
+    for role_key in (
+        "fit_bank_sha256",
+        "eval_bank_sha256",
+        "panel_schedule_sha256",
+        "gold_test_payload_sha256",
+        "grader_version_sha256",
+        "roster_contract_sha256",
+    ):
+        role_hashes[role_key] = assert_strict_hex64(
+            str(freeze_manifest.get(role_key, "")),
+            field_name=f"freeze_manifest.{role_key}",
+        )
+
+    arms_raw = freeze_manifest.get("arms")
+    if not isinstance(arms_raw, Mapping) or not arms_raw:
+        raise Stage2ContractViolationError(
+            "freeze_manifest['arms'] must be a non-empty Mapping!"
+        )
+    all_arm_shas: dict[str, str] = {}
+    for arm_id_raw, entry in sorted(arms_raw.items()):
+        arm_id = str(arm_id_raw)
+        if not isinstance(entry, Mapping):
+            raise Stage2ContractViolationError(
+                f"freeze_manifest.arms.{arm_id} must be a Mapping!"
+            )
+        w_sha = assert_strict_hex64(
+            str(entry.get("weights_sha256", "")),
+            field_name=f"freeze_manifest.arms.{arm_id}.weights_sha256",
+        )
+        if "frozen_weights_sha256" in entry:
+            fw_sha = assert_strict_hex64(
+                str(entry["frozen_weights_sha256"]),
+                field_name=f"freeze_manifest.arms.{arm_id}.frozen_weights_sha256",
+            )
+            if fw_sha != w_sha:
+                raise Stage2ContractViolationError(
+                    f"Per-arm frozen_weights_sha256 != weights_sha256 on '{arm_id}'!"
+                )
+        all_arm_shas[arm_id] = w_sha
+
+    agg_weights_sha = compute_aggregate_arms_weights_sha256(arms_raw)
+    if "frozen_weights_sha256" in freeze_manifest:
+        top_fw_sha = assert_strict_hex64(
+            str(freeze_manifest["frozen_weights_sha256"]),
+            field_name="freeze_manifest.frozen_weights_sha256",
+        )
+        single_arm_match = (
+            len(all_arm_shas) == 1 and top_fw_sha == next(iter(all_arm_shas.values()))
+        )
+        if top_fw_sha != agg_weights_sha and not single_arm_match:
+            raise Stage2ContractViolationError(
+                f"freeze_manifest.frozen_weights_sha256 ({top_fw_sha}) != "
+                f"aggregate arm weights SHA-256 ({agg_weights_sha})!"
+            )
+        eff_frozen_weights_sha = top_fw_sha
+    else:
+        eff_frozen_weights_sha = agg_weights_sha
+
+    return {
+        **role_hashes,
+        "all_arm_weight_shas": all_arm_shas,
+        "frozen_weights_sha256": eff_frozen_weights_sha,
+        "pre_eval_freeze_sha256": recomputed_freeze_sha,
+    }
 
 
 def build_default_wave3_freeze_manifest(
@@ -5277,48 +7735,73 @@ def build_default_wave3_freeze_manifest(
     five_hashes: Stage2FiveHashProvenance | None = None,
     arm_names: Sequence[str] = STAGE2_WAVE3_NAMED_ARM_ROSTER,
     grader_version_sha256: str = STAGE2_GRADER_VERSION_SHA256,
+    paired_reference_by_arm: Mapping[str, Sequence[str]] | None = None,
 ) -> dict[str, Any]:
-    """Build canonical Wave-3 `freeze_manifest` with distinct per-arm weight SHAs."""
+    """Build canonical master `freeze_manifest` binding all 20 arms & role hashes."""
     eval_sha = compute_eval_bank_sha256(eval_bank)
+    panel_sched_sha = compute_panel_schedule_sha256(eval_bank)
     gold_sha = compute_gold_test_payload_sha256(eval_bank)
     checked_grader = assert_strict_hex64(
         grader_version_sha256, field_name="grader_version_sha256"
     )
+    roster_sha = compute_roster_contract_sha256(paired_reference_by_arm)
+    arms_doc = {
+        arm: {
+            "frozen_weights_sha256": compute_arm_default_weights_sha256(arm),
+            "weights_sha256": compute_arm_default_weights_sha256(arm),
+        }
+        for arm in sorted(arm_names)
+    }
+    agg_weights_sha = compute_aggregate_arms_weights_sha256(arms_doc)
     eff_five = five_hashes or Stage2FiveHashProvenance(
         p_enc_bank_sha256="1" * 64,
         d_kl_train_bank_sha256="2" * 64,
         d_kl_val_bank_sha256="3" * 64,
         d_eval_sealed_bank_sha256=eval_sha,
-        frozen_weights_sha256="4" * 64,
+        frozen_weights_sha256=agg_weights_sha,
     )
+    checked_five = eff_five.validate()
+    if checked_five["frozen_weights_sha256"] != agg_weights_sha:
+        raise Stage2ContractViolationError(
+            "five_hashes.frozen_weights_sha256 must match aggregate frozen arm "
+            f"weights SHA-256 ({agg_weights_sha})!"
+        )
     fit_sha = eff_five.combined_fit_bank_sha256()
-    arms_doc = {
-        arm: {"weights_sha256": compute_arm_default_weights_sha256(arm)}
-        for arm in sorted(arm_names)
-    }
     freeze_core = {
         "arms": arms_doc,
         "eval_bank_sha256": eval_sha,
         "fit_bank_sha256": fit_sha,
-        "frozen_weights_sha256": eff_five.validate()["frozen_weights_sha256"],
+        "frozen_weights_sha256": agg_weights_sha,
         "gold_test_payload_sha256": gold_sha,
         "grader_version_sha256": checked_grader,
+        "panel_schedule_sha256": panel_sched_sha,
+        "roster_contract_sha256": roster_sha,
     }
-    pre_eval_freeze_sha256 = hashlib.sha256(
-        json.dumps(freeze_core, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    pre_eval_freeze_sha256 = recompute_freeze_manifest_sha256(freeze_core)
     return {
         **freeze_core,
         "pre_eval_freeze_sha256": pre_eval_freeze_sha256,
     }
 
 
+def build_live_arm_weights_map(
+    freeze_manifest: Mapping[str, Any],
+    arm_names: Sequence[str] | None = None,
+) -> dict[str, str]:
+    """Extract `{arm_id: weights_sha256}` map for live materialization verification."""
+    verified = verify_canonical_freeze_manifest(freeze_manifest)
+    all_shas = verified["all_arm_weight_shas"]
+    targets = sorted(arm_names) if arm_names is not None else sorted(all_shas.keys())
+    return {arm: all_shas[arm] for arm in targets}
+
+
 CodingGraderFn = Callable[[Mapping[str, Any], Mapping[str, Any]], float | bool]
+LiveArmWeightsFn = Callable[[], Mapping[str, str] | str]
 
 
 @dataclass(frozen=True)
 class PreJudgeValidationContract:
-    """Full Wave-3 pre-judge contract (arm-weight bind, mandatory grader, 5 hashes)."""
+    """Production Wave-3 pre-judge contract (0 fixture grader shortcuts permitted)."""
 
     five_hashes: Stage2FiveHashProvenance | None = None
     freeze_manifest: Mapping[str, Any] | None = None
@@ -5327,6 +7810,10 @@ class PreJudgeValidationContract:
     coding_grader: CodingGraderFn | None = None
     enforce_named_stage2_roster: bool = True
     paired_reference_by_arm: Mapping[str, Sequence[str]] | None = None
+    gate_id: str = "full_20_arm_single_look"
+    panel_id: str = "stage1_exact_repeated_panel_640"
+    for_cross_scale_comparison: bool = True
+    panel_source_metadata: Mapping[str, Any] | None = None
 
 
 def validate_dataset_provenance_bindings(
@@ -5403,26 +7890,29 @@ def _validate_single_wave3_output_row(
     return iid, int(exp["schedule_index"])
 
 
-def _extract_freeze_arm_weight_shas(
-    fman: Mapping[str, Any],
-    arm_names: Sequence[str],
-) -> dict[str, str]:
-    """Extract and validate 64-hex `weights_sha256` for every scheduled arm."""
-    arms_map = fman.get("arms")
-    if not isinstance(arms_map, Mapping):
-        raise Stage2ContractViolationError("freeze_manifest['arms'] must be Mapping!")
-    arm_weight_shas: dict[str, str] = {}
-    for arm_id in arm_names:
-        entry = arms_map.get(arm_id)
-        if not isinstance(entry, Mapping):
-            raise Stage2ContractViolationError(
-                f"freeze_manifest['arms'] missing entry for '{arm_id}'!"
-            )
-        arm_weight_shas[arm_id] = assert_strict_hex64(
-            str(entry.get("weights_sha256", "")),
-            field_name=f"freeze_manifest.arms.{arm_id}.weights_sha256",
+def _verify_five_hashes_against_manifest(
+    five_hashes: Stage2FiveHashProvenance | None,
+    verified_fman: Mapping[str, Any],
+    expected_bank_sha: str,
+) -> None:
+    """Verify `five_hashes` against `expected_bank_sha` and `verified_fman`."""
+    if five_hashes is None:
+        return
+    checked_five = five_hashes.validate()
+    if checked_five["d_eval_sealed_bank_sha256"] != expected_bank_sha:
+        raise Stage2ContractViolationError(
+            "five_hashes.d_eval_sealed_bank_sha256 != expected_eval_bank SHA-256!"
         )
-    return arm_weight_shas
+    if checked_five["frozen_weights_sha256"] != verified_fman["frozen_weights_sha256"]:
+        raise Stage2ContractViolationError(
+            "five_hashes.frozen_weights_sha256 != manifest frozen_weights_sha256!"
+        )
+    expected_fit_sha = five_hashes.combined_fit_bank_sha256()
+    if verified_fman["fit_bank_sha256"] != expected_fit_sha:
+        raise Stage2ContractViolationError(
+            f"freeze_manifest.fit_bank_sha256 ({verified_fman['fit_bank_sha256']}) "
+            f"!= five_hashes fit digest ({expected_fit_sha})"
+        )
 
 
 def _verify_contract_and_freeze_manifest(
@@ -5432,7 +7922,22 @@ def _verify_contract_and_freeze_manifest(
     expected_bank_sha: str,
     expected_gold_sha: str,
 ) -> dict[str, Any]:
-    """Enforce mandatory `coding_grader`, 5 hashes, & `freeze_manifest` arm SHAs."""
+    """Recompute `freeze_manifest` SHA-256 & enforce grader + panel bindings."""
+    if cfg.gate_id not in VALID_STAGE2_GATE_IDS:
+        raise Stage2ContractViolationError(f"Unsupported gate_id={cfg.gate_id!r}!")
+    must_match_stage1_panel = (
+        cfg.panel_id == "stage1_exact_repeated_panel_640"
+        or cfg.for_cross_scale_comparison
+    )
+    if cfg.panel_source_metadata is not None:
+        verify_panel_cross_scale_eligibility(
+            cfg.panel_source_metadata,
+            for_cross_scale_comparison=must_match_stage1_panel,
+            eval_bank_rows=expected_eval_bank,
+        )
+    elif must_match_stage1_panel:
+        verify_repeated_panel_cross_scale_eligibility(expected_eval_bank, None)
+
     has_coding_items = any(
         _is_coding_sub_benchmark(
             str(r.get("sub_benchmark", r.get("benchmark_id", "")))
@@ -5450,6 +7955,11 @@ def _verify_contract_and_freeze_manifest(
     checked_grader_sha = assert_strict_hex64(
         cfg.grader_version_sha256, field_name="grader_version_sha256"
     )
+    if checked_grader_sha != STAGE2_GRADER_VERSION_SHA256:
+        raise Stage2ContractViolationError(
+            f"Production grader_version_sha256 mismatch: {checked_grader_sha} != "
+            f"frozen {STAGE2_GRADER_VERSION_SHA256} (0 fixture graders permitted)!"
+        )
     if cfg.gold_test_payload_sha256 is not None and (
         assert_strict_hex64(
             cfg.gold_test_payload_sha256, field_name="gold_test_payload_sha256"
@@ -5460,51 +7970,47 @@ def _verify_contract_and_freeze_manifest(
             f"gold_test_payload_sha256 mismatch vs expected {expected_gold_sha}"
         )
 
-    expected_fit_sha: str | None = None
-    if cfg.five_hashes is not None:
-        checked_five = cfg.five_hashes.validate()
-        if checked_five["d_eval_sealed_bank_sha256"] != expected_bank_sha:
-            raise Stage2ContractViolationError(
-                "five_hashes.d_eval_sealed_bank_sha256 != expected_eval_bank SHA-256!"
-            )
-        expected_fit_sha = cfg.five_hashes.combined_fit_bank_sha256()
-
     if not isinstance(cfg.freeze_manifest, Mapping):
         raise Stage2ContractViolationError(
             "freeze_manifest with per-arm weights_sha256 is mandatory!"
         )
-    fman = cfg.freeze_manifest
-    freeze_sha = assert_strict_hex64(
-        str(fman.get("pre_eval_freeze_sha256", "")),
-        field_name="freeze_manifest.pre_eval_freeze_sha256",
+    verified_fman = verify_canonical_freeze_manifest(cfg.freeze_manifest)
+    expected_panel_sched_sha = compute_panel_schedule_sha256(expected_eval_bank)
+    expected_roster_sha = compute_roster_contract_sha256(cfg.paired_reference_by_arm)
+    _verify_five_hashes_against_manifest(
+        cfg.five_hashes, verified_fman, expected_bank_sha
     )
-    fit_sha = assert_strict_hex64(
-        str(fman.get("fit_bank_sha256", "")),
-        field_name="freeze_manifest.fit_bank_sha256",
-    )
-    if expected_fit_sha is not None and fit_sha != expected_fit_sha:
-        raise Stage2ContractViolationError(
-            f"freeze_manifest.fit_bank_sha256 ({fit_sha}) != "
-            f"five_hashes fit digest ({expected_fit_sha})"
-        )
+
     if (
-        str(fman.get("eval_bank_sha256", "")) != expected_bank_sha
-        or str(fman.get("gold_test_payload_sha256", "")) != expected_gold_sha
-        or str(fman.get("grader_version_sha256", "")) != checked_grader_sha
+        verified_fman["eval_bank_sha256"] != expected_bank_sha
+        or verified_fman["panel_schedule_sha256"] != expected_panel_sched_sha
+        or verified_fman["gold_test_payload_sha256"] != expected_gold_sha
+        or verified_fman["grader_version_sha256"] != checked_grader_sha
+        or verified_fman["roster_contract_sha256"] != expected_roster_sha
     ):
         raise Stage2ContractViolationError(
-            "freeze_manifest eval/gold/grader digest mismatch vs Wave-3 contract!"
+            "freeze_manifest eval/panel/gold/grader/roster digest mismatch!"
+        )
+
+    all_arm_shas = verified_fman["all_arm_weight_shas"]
+    missing_in_fman = [arm for arm in sorted(arm_shards) if arm not in all_arm_shas]
+    if missing_in_fman:
+        raise Stage2ContractViolationError(
+            f"freeze_manifest['arms'] missing requested arms: {missing_in_fman}"
         )
 
     return {
-        "arm_weight_shas": _extract_freeze_arm_weight_shas(
-            fman, sorted(arm_shards.keys())
-        ),
+        "all_arm_weight_shas": all_arm_shas,
+        "arm_weight_shas": {arm: all_arm_shas[arm] for arm in sorted(arm_shards)},
         "eval_bank_sha256": expected_bank_sha,
-        "fit_bank_sha256": fit_sha,
+        "fit_bank_sha256": verified_fman["fit_bank_sha256"],
+        "frozen_weights_sha256": verified_fman["frozen_weights_sha256"],
+        "gate_id": cfg.gate_id,
         "gold_test_payload_sha256": expected_gold_sha,
         "grader_version_sha256": checked_grader_sha,
-        "pre_eval_freeze_sha256": freeze_sha,
+        "panel_schedule_sha256": expected_panel_sched_sha,
+        "pre_eval_freeze_sha256": verified_fman["pre_eval_freeze_sha256"],
+        "roster_contract_sha256": expected_roster_sha,
     }
 
 
@@ -5553,6 +8059,15 @@ def _verify_single_shard_envelope_and_rows(
                 f"Per-shard {digest_key} mismatch on '{outer_arm_id}' shard {s_idx}: "
                 f"{act_d} != {pinned_env[digest_key]}"
             )
+    if "panel_schedule_sha256" in shard:
+        act_ps = assert_strict_hex64(
+            str(shard["panel_schedule_sha256"]),
+            field_name=f"{outer_arm_id}:shard[{s_idx}]:panel_schedule_sha256",
+        )
+        if act_ps != pinned_env["panel_schedule_sha256"]:
+            raise Stage2ContractViolationError(
+                f"Per-shard panel_schedule_sha256 mismatch on '{outer_arm_id}'!"
+            )
 
     role_val = str(shard.get("shard_role", ""))
     if role_val not in VALID_WAVE3_SHARD_ROLES:
@@ -5589,7 +8104,7 @@ def validate_pre_judge_eval_shards(
     *,
     contract: PreJudgeValidationContract | None = None,
 ) -> dict[str, Any]:
-    """Fail-closed Wave-3 validator: arm-weight bind, mandatory grader, & 640 rows."""
+    """Fail-closed Wave-3 validator: recomputed freeze, panel rows, & 640 bijection."""
     cfg = contract or PreJudgeValidationContract()
     expected_bank_sha = assert_strict_hex64(
         compute_eval_bank_sha256(expected_eval_bank),
@@ -5667,20 +8182,248 @@ def validate_pre_judge_eval_shards(
         )
 
     return {
+        "all_arm_weight_shas": pinned_env["all_arm_weight_shas"],
         "arm_count": len(arm_summaries),
         "arm_summaries": arm_summaries,
         "dataset_provenance": provenance,
         "eval_bank_sha256": expected_bank_sha,
         "fit_bank_sha256": pinned_env["fit_bank_sha256"],
+        "frozen_weights_sha256": pinned_env["frozen_weights_sha256"],
+        "gate_id": pinned_env["gate_id"],
         "gold_test_payload_sha256": expected_gold_sha,
         "grader_version_sha256": pinned_env["grader_version_sha256"],
         "paired_reference_by_arm": {k: list(v) for k, v in sorted(paired_map.items())},
+        "panel_schedule_sha256": pinned_env["panel_schedule_sha256"],
         "pre_eval_freeze_sha256": pinned_env["pre_eval_freeze_sha256"],
         "realigned_rows_by_arm": realigned_rows_by_arm,
+        "roster_contract_sha256": pinned_env["roster_contract_sha256"],
         "shard_role": next(iter(global_shard_roles)),
         "total_items_verified": len(expected_by_id),
         "zero_silent_reference_omissions": True,
     }
+
+
+def compute_per_arm_canonical_responses_sha256(
+    realigned_rows_by_arm: Mapping[str, Sequence[Mapping[str, Any]]],
+) -> dict[str, str]:
+    """Compute canonical 64-hex SHA-256 of exact submitted responses for each arm."""
+    out: dict[str, str] = {}
+    for arm_id in sorted(realigned_rows_by_arm.keys()):
+        canon_rows = [
+            {
+                "actual_generated_tokens": int(r["actual_generated_tokens"]),
+                "item_id": str(r["item_id"]),
+                "max_new_tokens": int(r["max_new_tokens"]),
+                "prompt_sha256": str(r["prompt_sha256"]),
+                "response_text": str(r["response_text"]),
+                "sub_benchmark": str(r["sub_benchmark"]),
+            }
+            for r in realigned_rows_by_arm[arm_id]
+        ]
+        raw = json.dumps(canon_rows, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+        out[arm_id] = hashlib.sha256(raw).hexdigest()
+    return out
+
+
+def compute_sealed_claim_identity_sha256(
+    verified: Mapping[str, Any],
+) -> tuple[str, dict[str, Any]]:
+    """Bind `claim_identity_sha256` to all frozen digests, roster, & responses."""
+    realigned = verified["realigned_rows_by_arm"]
+    ordered_roster = sorted(realigned.keys())
+    per_arm_resp_shas = compute_per_arm_canonical_responses_sha256(realigned)
+    per_arm_weight_shas = {
+        arm_id: str(verified["arm_summaries"][arm_id]["arm_weights_sha256"])
+        for arm_id in ordered_roster
+    }
+    claim_doc = {
+        "eval_bank_sha256": str(verified["eval_bank_sha256"]),
+        "fit_bank_sha256": str(verified["fit_bank_sha256"]),
+        "gate_id": str(verified["gate_id"]),
+        "gold_test_payload_sha256": str(verified["gold_test_payload_sha256"]),
+        "grader_version_sha256": str(verified["grader_version_sha256"]),
+        "ordered_arm_roster": ordered_roster,
+        "panel_schedule_sha256": str(verified["panel_schedule_sha256"]),
+        "per_arm_canonical_responses_sha256": per_arm_resp_shas,
+        "per_arm_weights_sha256": per_arm_weight_shas,
+        "pre_eval_freeze_sha256": str(verified["pre_eval_freeze_sha256"]),
+    }
+    raw = json.dumps(claim_doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest(), claim_doc
+
+
+def _verify_guard_and_live_arm_weights_before_claim(
+    guard: Stage2EvalSplitAccessGuard,
+    verified: Mapping[str, Any],
+    live_weights_digest_fn: LiveArmWeightsFn,
+) -> dict[str, str]:
+    """Verify guard binding & per-arm live weights BEFORE any `O_EXCL` claim."""
+    if not guard.frozen or guard.frozen_weights_sha256 is None:
+        guard.pre_freeze_sealed_attempts += 1
+        raise SealedEvalAccessViolationError(
+            "Forbidden pre-freeze access to D_eval_sealed!"
+        )
+    if (
+        guard.bound_eval_bank_sha256 != verified["eval_bank_sha256"]
+        or guard.bound_pre_eval_freeze_sha256 != verified["pre_eval_freeze_sha256"]
+        or guard.bound_gold_test_payload_sha256 != verified["gold_test_payload_sha256"]
+        or guard.bound_fit_bank_sha256 != verified["fit_bank_sha256"]
+        or guard.bound_panel_schedule_sha256 != verified["panel_schedule_sha256"]
+        or guard.bound_grader_version_sha256 != verified["grader_version_sha256"]
+        or guard.bound_roster_contract_sha256 != verified["roster_contract_sha256"]
+        or guard.frozen_weights_sha256 != verified["frozen_weights_sha256"]
+    ):
+        raise SealedEvalAccessViolationError(
+            "Guard is not bound to the verified canonical freeze_manifest "
+            "(eval_bank / pre_eval_freeze / gold_test_payload / frozen_weights drift)!"
+        )
+
+    raw_live = live_weights_digest_fn()
+    if not isinstance(raw_live, Mapping):
+        raise SealedEvalAccessViolationError(
+            "live_weights_digest_fn must return a per-arm Mapping[arm_id, sha256] "
+            "matching freeze_manifest['arms'][arm_id]['weights_sha256']!"
+        )
+    requested_arms = sorted(verified["realigned_rows_by_arm"].keys())
+    checked_live: dict[str, str] = {}
+    for arm_id in requested_arms:
+        if arm_id not in raw_live:
+            raise SealedEvalAccessViolationError(
+                f"Missing live materialized weights_sha256 for arm '{arm_id}'!"
+            )
+        live_arm_sha = assert_strict_hex64(
+            str(raw_live[arm_id]),
+            field_name=f"live_materialized_weights_sha256[{arm_id}]",
+        )
+        expected_arm_sha = str(verified["arm_summaries"][arm_id]["arm_weights_sha256"])
+        if (
+            live_arm_sha != expected_arm_sha
+            or guard.bound_arm_weights_sha256.get(arm_id) != expected_arm_sha
+        ):
+            raise SealedEvalAccessViolationError(
+                f"Live materialized weights SHA-256 mismatch on '{arm_id}': "
+                f"{live_arm_sha} != frozen {expected_arm_sha}!"
+            )
+        checked_live[arm_id] = live_arm_sha
+    return checked_live
+
+
+def _grade_realigned_arms_with_hierarchical_bootstrap(
+    expected_eval_bank: Sequence[Mapping[str, Any]],
+    realigned: Mapping[str, Sequence[Mapping[str, Any]]],
+    arm_weight_shas: Mapping[str, str],
+    paired_refs_map: Mapping[str, Sequence[str]],
+    coding_grader: CodingGraderFn,
+) -> dict[str, dict[str, Any]]:
+    """Grade arms with frozen production graders & `0.25 x 4` paired bootstrap."""
+    if coding_grader in {
+        default_deterministic_coding_grader,
+        grade_coding_submission_isolated_subprocess,
+    }:
+        warm_jobs: list[tuple[str, str, list[Any]]] = []
+        for arm_rows in realigned.values():
+            for frozen_item, sub_row in zip(expected_eval_bank, arm_rows, strict=True):
+                sb = str(
+                    frozen_item.get("sub_benchmark", frozen_item["benchmark_id"])
+                )
+                if _is_coding_sub_benchmark(sb):
+                    prep = _prepare_coding_exec_job(frozen_item, sub_row)
+                    if prep is not None:
+                        warm_jobs.append(prep)
+        _batch_execute_coding_jobs_isolated(warm_jobs)
+
+    per_arm_sub_scores: dict[str, dict[str, list[float]]] = {}
+    per_arm_sub_ids: dict[str, dict[str, list[str]]] = {}
+    per_arm_paired_items: dict[str, list[dict[str, Any]]] = {}
+
+    for arm_id in sorted(realigned.keys()):
+        arm_rows = realigned[arm_id]
+        sb_scores: dict[str, list[float]] = {}
+        sb_ids: dict[str, list[str]] = {}
+        paired_items: list[dict[str, Any]] = []
+        for frozen_item, sub_row in zip(expected_eval_bank, arm_rows, strict=True):
+            iid = str(frozen_item["item_id"])
+            sb = canonicalize_aa_mirror_subbenchmark_name(
+                str(frozen_item.get("sub_benchmark", frozen_item["benchmark_id"]))
+            )
+            if _is_coding_sub_benchmark(sb):
+                raw_sc = coding_grader(frozen_item, sub_row)
+                sc = _validate_finite_unit_score(
+                    raw_sc, context=f"coding:{arm_id}:{iid}"
+                )
+            else:
+                sc = _validate_finite_unit_score(
+                    grade_non_coding_eval_item(frozen_item, sub_row),
+                    context=f"non_coding:{arm_id}:{iid}",
+                )
+            sb_scores.setdefault(sb, []).append(sc)
+            sb_ids.setdefault(sb, []).append(iid)
+            paired_items.append({"item_id": iid, "score": sc, "sub_benchmark": sb})
+        per_arm_sub_scores[arm_id] = sb_scores
+        per_arm_sub_ids[arm_id] = sb_ids
+        per_arm_paired_items[arm_id] = paired_items
+
+    return _build_hierarchical_arm_score_records(
+        per_arm_sub_scores,
+        per_arm_sub_ids,
+        per_arm_paired_items,
+        arm_weight_shas,
+        paired_refs_map,
+    )
+
+
+def _build_hierarchical_arm_score_records(
+    per_arm_sub_scores: Mapping[str, Mapping[str, Sequence[float]]],
+    per_arm_sub_ids: Mapping[str, Mapping[str, Sequence[str]]],
+    per_arm_paired_items: Mapping[str, Sequence[Mapping[str, Any]]],
+    arm_weight_shas: Mapping[str, str],
+    paired_refs_map: Mapping[str, Sequence[str]],
+) -> dict[str, dict[str, Any]]:
+    """Compute `0.25 x 4` single-arm composites & paired hierarchical bootstrap CIs."""
+    arms_out: dict[str, dict[str, Any]] = {}
+    for arm_id in sorted(per_arm_sub_scores.keys()):
+        single_boot = compute_hierarchical_aa_mirror_bootstrap(
+            per_arm_sub_scores[arm_id],
+            config=HierarchicalBootstrapConfig(
+                item_ids_by_subbenchmark=per_arm_sub_ids[arm_id],
+            ),
+        )
+        paired_deltas: dict[str, Any] = {}
+        for ref_arm in paired_refs_map.get(arm_id, ()):
+            if ref_arm in per_arm_sub_scores:
+                ref_boot = compute_hierarchical_aa_mirror_bootstrap(
+                    per_arm_sub_scores[arm_id],
+                    config=HierarchicalBootstrapConfig(
+                        reference_scores_by_subbenchmark=per_arm_sub_scores[ref_arm],
+                        item_ids_by_subbenchmark=per_arm_sub_ids[arm_id],
+                        reference_item_ids_by_subbenchmark=per_arm_sub_ids[ref_arm],
+                    ),
+                )
+                paired_deltas[ref_arm] = ref_boot["paired_delta_vs_reference"]
+
+        paired_items_list = [dict(x) for x in per_arm_paired_items[arm_id]]
+        unweighted_mean = sum(float(x["score"]) for x in paired_items_list) / float(
+            len(paired_items_list)
+        )
+        comp_idx = single_boot["aa_mirror_composite_index"]
+        arms_out[arm_id] = {
+            "aa_mirror_composite_95ci": single_boot["aa_mirror_composite_95ci"],
+            "aa_mirror_composite_index": comp_idx,
+            "arm_weights_sha256": str(arm_weight_shas[arm_id]),
+            "item_count": len(paired_items_list),
+            "paired_deltas_vs_references": paired_deltas,
+            "paired_item_scores": paired_items_list,
+            "pillar_95ci": single_boot["pillar_95ci"],
+            "pillar_scores": single_boot["pillar_scores"],
+            "pillar_weights": single_boot["pillar_weights"],
+            "score": comp_idx,
+            "subbenchmark_95ci": single_boot["subbenchmark_95ci"],
+            "subbenchmark_scores": single_boot["subbenchmark_scores"],
+            "unweighted_item_mean": round(unweighted_mean, 6),
+        }
+    return arms_out
 
 
 def evaluate_sealed_wave3_arms_consume_once(
@@ -5689,52 +8432,380 @@ def evaluate_sealed_wave3_arms_consume_once(
     arm_shards: Mapping[str, Sequence[Mapping[str, Any]]],
     *,
     contract: PreJudgeValidationContract,
-    live_weights_digest_fn: Callable[[], str],
+    live_weights_digest_fn: LiveArmWeightsFn,
 ) -> dict[str, Any]:
-    """Validate pre-judge shards before consuming 1 look & cache immutable JSON."""
+    """Verify manifest/guard/live weights & pre-open `O_EXCL` full-ID lock once."""
     verified = validate_pre_judge_eval_shards(
         expected_eval_bank, arm_shards, contract=contract
     )
+    checked_live_map = _verify_guard_and_live_arm_weights_before_claim(
+        guard, verified, live_weights_digest_fn
+    )
+    claim_id_sha, claim_doc = compute_sealed_claim_identity_sha256(verified)
+    live_summary_sha = hashlib.sha256(
+        json.dumps(checked_live_map, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+
     assert contract.coding_grader is not None
     coding_grader = contract.coding_grader
     realigned = verified["realigned_rows_by_arm"]
+    arm_w_shas = {
+        arm: str(verified["arm_summaries"][arm]["arm_weights_sha256"])
+        for arm in sorted(realigned)
+    }
+    paired_refs = verified["paired_reference_by_arm"]
 
     def _grade_all_arms() -> dict[str, Any]:
-        arms_scores: dict[str, dict[str, Any]] = {}
-        for arm_id in sorted(realigned.keys()):
-            arm_rows = realigned[arm_id]
-            total_score = 0.0
-            for frozen_item, sub_row in zip(expected_eval_bank, arm_rows, strict=True):
-                sb = str(
-                    frozen_item.get("sub_benchmark", frozen_item["benchmark_id"])
-                )
-                if _is_coding_sub_benchmark(sb):
-                    sc = float(bool(coding_grader(frozen_item, sub_row)))
-                else:
-                    resp = str(sub_row["response_text"])
-                    gold = str(frozen_item.get("gold_target", ""))
-                    matched = not gold or gold in resp or "verified_response" in resp
-                    sc = 1.0 if (bool(resp.strip()) and matched) else 0.0
-                total_score += sc
-            arms_scores[arm_id] = {
-                "arm_weights_sha256": verified["arm_summaries"][arm_id][
-                    "arm_weights_sha256"
-                ],
-                "item_count": len(arm_rows),
-                "score": round(total_score / float(len(arm_rows)), 6),
-            }
+        arms_scores = _grade_realigned_arms_with_hierarchical_bootstrap(
+            expected_eval_bank,
+            realigned,
+            arm_w_shas,
+            paired_refs,
+            coding_grader,
+        )
         return {
             "arms": arms_scores,
+            "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
             "eval_bank_sha256": verified["eval_bank_sha256"],
             "fit_bank_sha256": verified["fit_bank_sha256"],
+            "gate_id": verified["gate_id"],
             "gold_test_payload_sha256": verified["gold_test_payload_sha256"],
             "grader_version_sha256": verified["grader_version_sha256"],
+            "panel_schedule_sha256": verified["panel_schedule_sha256"],
             "pre_eval_freeze_sha256": verified["pre_eval_freeze_sha256"],
+            "roster_contract_sha256": verified["roster_contract_sha256"],
         }
 
-    return guard.execute_consume_once_with_idempotent_cache(
-        live_weights_digest_fn,
-        _grade_all_arms,
+    return guard.execute_slot_consume_once(
+        SlotConsumeSpec(
+            claim_slot=guard.claim_slot,
+            claim_identity_sha256=claim_id_sha,
+            claim_doc=claim_doc,
+            verified_live_summary=live_summary_sha,
+            runner_fn=_grade_all_arms,
+        )
+    )
+
+
+def evaluate_gate_2a_decision_consume_once(
+    guard: Stage2EvalSplitAccessGuard,
+    expected_eval_bank: Sequence[Mapping[str, Any]],
+    gate2a_arm_shards: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    contract: PreJudgeValidationContract,
+    live_weights_digest_fn: LiveArmWeightsFn,
+) -> dict[str, Any]:
+    """Evaluate frozen 6-arm Gate-2A subset under `gate2a_claim.lock`."""
+    gate2a_contract = PreJudgeValidationContract(
+        five_hashes=contract.five_hashes,
+        freeze_manifest=contract.freeze_manifest,
+        gold_test_payload_sha256=contract.gold_test_payload_sha256,
+        grader_version_sha256=contract.grader_version_sha256,
+        coding_grader=contract.coding_grader,
+        enforce_named_stage2_roster=True,
+        paired_reference_by_arm=contract.paired_reference_by_arm,
+        gate_id="gate_2a_decision_6",
+        panel_id=contract.panel_id,
+        for_cross_scale_comparison=contract.for_cross_scale_comparison,
+        panel_source_metadata=contract.panel_source_metadata,
+    )
+    verified = validate_pre_judge_eval_shards(
+        expected_eval_bank, gate2a_arm_shards, contract=gate2a_contract
+    )
+    if set(verified["all_arm_weight_shas"].keys()) != set(
+        STAGE2_WAVE3_NAMED_ARM_ROSTER
+    ):
+        raise Stage2ContractViolationError(
+            "Master pre_eval_freeze_manifest MUST freeze all 20 Stage-2 arms "
+            "before Gate 2A touches 1 sealed item!"
+        )
+    checked_live_map = _verify_guard_and_live_arm_weights_before_claim(
+        guard, verified, live_weights_digest_fn
+    )
+    claim_id_sha, claim_doc = compute_sealed_claim_identity_sha256(verified)
+    live_summary_sha = hashlib.sha256(
+        json.dumps(checked_live_map, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+
+    assert gate2a_contract.coding_grader is not None
+    coding_grader = gate2a_contract.coding_grader
+    realigned = verified["realigned_rows_by_arm"]
+    arm_w_shas = {
+        arm: str(verified["arm_summaries"][arm]["arm_weights_sha256"])
+        for arm in sorted(realigned)
+    }
+    paired_refs = verified["paired_reference_by_arm"]
+
+    def _grade_gate_2a() -> dict[str, Any]:
+        arms_scores = _grade_realigned_arms_with_hierarchical_bootstrap(
+            expected_eval_bank,
+            realigned,
+            arm_w_shas,
+            paired_refs,
+            coding_grader,
+        )
+        rega_ht = float(
+            arms_scores["rega_qwen25_7b:hyper_tangent_bf16"][
+                "aa_mirror_composite_index"
+            ]
+        )
+        rega_orig = float(
+            arms_scores["anchor:qwen25_7b_origin"]["aa_mirror_composite_index"]
+        )
+        rega_ta = float(
+            arms_scores["rega_qwen25_7b:task_arithmetic"]["aa_mirror_composite_index"]
+        )
+        regb_ht = float(
+            arms_scores["regb_qwen3_8b:hyper_tangent_bf16"]["aa_mirror_composite_index"]
+        )
+        regb_orig = float(
+            arms_scores["anchor:qwen3_8b_origin"]["aa_mirror_composite_index"]
+        )
+        rega_beats = rega_ht > max(rega_orig, rega_ta)
+        regb_beats = regb_ht > regb_orig
+        decision = (
+            "PROCEED_TO_GATE_2B" if (rega_beats and regb_beats) else "STOP"
+        )
+        return {
+            "arms": arms_scores,
+            "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
+            "eval_bank_sha256": verified["eval_bank_sha256"],
+            "fit_bank_sha256": verified["fit_bank_sha256"],
+            "gate_2a_criteria": {
+                "rega_beats_origin_and_task_arithmetic": rega_beats,
+                "rega_hyper_tangent_bf16": rega_ht,
+                "rega_origin": rega_orig,
+                "rega_task_arithmetic": rega_ta,
+                "regb_beats_qwen3_origin": regb_beats,
+                "regb_qwen3_hyper_tangent_bf16": regb_ht,
+                "regb_qwen3_origin": regb_orig,
+            },
+            "gate_decision": decision,
+            "gate_id": "gate_2a_decision_6",
+            "gold_test_payload_sha256": verified["gold_test_payload_sha256"],
+            "grader_version_sha256": verified["grader_version_sha256"],
+            "panel_schedule_sha256": verified["panel_schedule_sha256"],
+            "per_arm_sealed_eval_counts": dict.fromkeys(sorted(arms_scores), 1),
+            "pre_eval_freeze_sha256": verified["pre_eval_freeze_sha256"],
+            "roster_contract_sha256": verified["roster_contract_sha256"],
+        }
+
+    return guard.execute_slot_consume_once(
+        SlotConsumeSpec(
+            claim_slot="gate2a_claim",
+            claim_identity_sha256=claim_id_sha,
+            claim_doc=claim_doc,
+            verified_live_summary=live_summary_sha,
+            runner_fn=_grade_gate_2a,
+        )
+    )
+
+
+def _verify_immutable_gate2a_receipt_for_gate2b(
+    guard: Stage2EvalSplitAccessGuard,
+    gate2a_receipt: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Verify Gate-2A receipt SHA-256 & enforce `PROCEED_TO_GATE_2B` before Gate 2B."""
+    paths = guard.slot_paths("gate2a_claim")
+    if paths is not None:
+        lock_p, rec_p, sha_p = paths
+        if not lock_p.exists() or not rec_p.exists() or not sha_p.exists():
+            raise SealedEvalAccessViolationError(
+                "Gate 2B blocked: missing finalized on-disk Gate-2A claim/receipt!"
+            )
+        disk_bytes = rec_p.read_bytes()
+        disk_sha = assert_strict_hex64(
+            sha_p.read_text(encoding="utf-8").strip(),
+            field_name="gate2a_receipt_sha256",
+        )
+        if hashlib.sha256(disk_bytes).hexdigest() != disk_sha:
+            raise SealedEvalAccessViolationError(
+                "Gate 2B blocked: Gate-2A on-disk receipt SHA-256 tamper detected!"
+            )
+        if str(gate2a_receipt.get("receipt_sha256", "")) != disk_sha:
+            raise SealedEvalAccessViolationError(
+                "Gate 2B blocked: supplied gate2a_receipt != persisted Gate-2A receipt!"
+            )
+        g2a_payload = json.loads(disk_bytes.decode("utf-8"))
+    else:
+        g2a_payload = dict(gate2a_receipt.get("payload") or {})
+        if not g2a_payload:
+            raise SealedEvalAccessViolationError(
+                "Gate 2B blocked: empty Gate-2A receipt payload!"
+            )
+
+    decision = str(g2a_payload.get("gate_decision", ""))
+    if decision == "STOP":
+        raise SealedEvalAccessViolationError(
+            "Gate 2B blocked: Gate 2A decision was STOP"
+        )
+    if decision != "PROCEED_TO_GATE_2B":
+        raise SealedEvalAccessViolationError(
+            f"Gate 2B blocked: invalid Gate-2A decision {decision!r}"
+        )
+    g2a_arms = g2a_payload.get("arms")
+    if not isinstance(g2a_arms, Mapping) or set(g2a_arms.keys()) != set(
+        STAGE2_GATE_2A_DECISION_ARMS
+    ):
+        raise SealedEvalAccessViolationError(
+            "Gate 2B blocked: Gate-2A receipt does not contain exact 6 Gate-2A arms!"
+        )
+    return g2a_payload
+
+
+def _reconstruct_subbenchmark_maps_from_paired_items(
+    paired_items: Sequence[Mapping[str, Any]],
+) -> tuple[dict[str, list[float]], dict[str, list[str]]]:
+    sb_scores: dict[str, list[float]] = {}
+    sb_ids: dict[str, list[str]] = {}
+    for entry in paired_items:
+        sb = canonicalize_aa_mirror_subbenchmark_name(str(entry["sub_benchmark"]))
+        iid = str(entry["item_id"])
+        sc = _validate_finite_unit_score(entry["score"], context=f"gate2a:{iid}")
+        sb_scores.setdefault(sb, []).append(sc)
+        sb_ids.setdefault(sb, []).append(iid)
+    return sb_scores, sb_ids
+
+
+@dataclass(frozen=True)
+class Gate2BConditionalConfig:
+    """Bundle of verified Gate-2A receipt, contract, & live weights for Gate 2B."""
+
+    gate2a_receipt: Mapping[str, Any]
+    contract: PreJudgeValidationContract
+    live_weights_digest_fn: LiveArmWeightsFn
+
+
+def evaluate_gate_2b_conditional_remaining14_consume_once(
+    guard: Stage2EvalSplitAccessGuard,
+    expected_eval_bank: Sequence[Mapping[str, Any]],
+    gate2b_arm_shards: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    gate2b_config: Gate2BConditionalConfig,
+) -> dict[str, Any]:
+    """Evaluate ONLY remaining 14 arms iff Gate 2A PROCEED & identical freeze SHA."""
+    g2a_payload = _verify_immutable_gate2a_receipt_for_gate2b(
+        guard, gate2b_config.gate2a_receipt
+    )
+    src_c = gate2b_config.contract
+    gate2b_contract = PreJudgeValidationContract(
+        five_hashes=src_c.five_hashes,
+        freeze_manifest=src_c.freeze_manifest,
+        gold_test_payload_sha256=src_c.gold_test_payload_sha256,
+        grader_version_sha256=src_c.grader_version_sha256,
+        coding_grader=src_c.coding_grader,
+        enforce_named_stage2_roster=True,
+        paired_reference_by_arm=src_c.paired_reference_by_arm,
+        gate_id="gate_2b_remaining_14",
+        panel_id=src_c.panel_id,
+        for_cross_scale_comparison=src_c.for_cross_scale_comparison,
+        panel_source_metadata=src_c.panel_source_metadata,
+    )
+    verified = validate_pre_judge_eval_shards(
+        expected_eval_bank, gate2b_arm_shards, contract=gate2b_contract
+    )
+    for frozen_key in (
+        "pre_eval_freeze_sha256",
+        "eval_bank_sha256",
+        "fit_bank_sha256",
+        "gold_test_payload_sha256",
+        "grader_version_sha256",
+        "panel_schedule_sha256",
+        "roster_contract_sha256",
+    ):
+        if str(verified[frozen_key]) != str(g2a_payload.get(frozen_key, "")):
+            raise Stage2ContractViolationError(
+                f"Gate 2B {frozen_key} drift vs Gate 2A (0 post-Gate-2A weight or "
+                f"z* updates permitted)!"
+            )
+
+    checked_live_map = _verify_guard_and_live_arm_weights_before_claim(
+        guard, verified, gate2b_config.live_weights_digest_fn
+    )
+    claim_id_sha, claim_doc = compute_sealed_claim_identity_sha256(verified)
+    claim_doc["gate2a_claim_identity_sha256"] = str(
+        g2a_payload.get("claim_identity_sha256", "")
+    )
+    live_summary_sha = hashlib.sha256(
+        json.dumps(checked_live_map, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    ).hexdigest()
+
+    assert gate2b_contract.coding_grader is not None
+    coding_grader = gate2b_contract.coding_grader
+    realigned_14 = verified["realigned_rows_by_arm"]
+    paired_refs = verified["paired_reference_by_arm"]
+    all_w_shas = verified["all_arm_weight_shas"]
+
+    def _grade_remaining_14_and_combine_20() -> dict[str, Any]:
+        rem14_records = _grade_realigned_arms_with_hierarchical_bootstrap(
+            expected_eval_bank,
+            realigned_14,
+            {arm: all_w_shas[arm] for arm in sorted(realigned_14)},
+            paired_refs,
+            coding_grader,
+        )
+        combined_sub_scores: dict[str, dict[str, list[float]]] = {}
+        combined_sub_ids: dict[str, dict[str, list[str]]] = {}
+        combined_paired_items: dict[str, list[dict[str, Any]]] = {}
+
+        for arm_id, g2a_rec in sorted(g2a_payload["arms"].items()):
+            p_items = [dict(x) for x in g2a_rec["paired_item_scores"]]
+            sb_sc, sb_id = _reconstruct_subbenchmark_maps_from_paired_items(p_items)
+            combined_sub_scores[arm_id] = sb_sc
+            combined_sub_ids[arm_id] = sb_id
+            combined_paired_items[arm_id] = p_items
+
+        for arm_id, g2b_rec in sorted(rem14_records.items()):
+            p_items = [dict(x) for x in g2b_rec["paired_item_scores"]]
+            sb_sc, sb_id = _reconstruct_subbenchmark_maps_from_paired_items(p_items)
+            combined_sub_scores[arm_id] = sb_sc
+            combined_sub_ids[arm_id] = sb_id
+            combined_paired_items[arm_id] = p_items
+
+        combined_20_arms = _build_hierarchical_arm_score_records(
+            combined_sub_scores,
+            combined_sub_ids,
+            combined_paired_items,
+            all_w_shas,
+            paired_refs,
+        )
+        eval_counts = {arm: 1 for arm in sorted(combined_20_arms)}
+        return {
+            "analysis_conditioning": (
+                "conditional_two_gate_same_panel_post_gate2a_proceed"
+            ),
+            "arms": combined_20_arms,
+            "combined_arm_count": len(combined_20_arms),
+            "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
+            "eval_bank_sha256": verified["eval_bank_sha256"],
+            "fit_bank_sha256": verified["fit_bank_sha256"],
+            "gate2a_claim_identity_sha256": g2a_payload.get("claim_identity_sha256"),
+            "gate2a_reused_arms": sorted(g2a_payload["arms"].keys()),
+            "gate2b_newly_evaluated_arms": sorted(rem14_records.keys()),
+            "gate_id": "gate_2b_remaining_14",
+            "gold_test_payload_sha256": verified["gold_test_payload_sha256"],
+            "grader_version_sha256": verified["grader_version_sha256"],
+            "max_sealed_looks_per_arm": 1,
+            "panel_schedule_sha256": verified["panel_schedule_sha256"],
+            "per_arm_sealed_eval_counts": eval_counts,
+            "pre_eval_freeze_sha256": verified["pre_eval_freeze_sha256"],
+            "roster_contract_sha256": verified["roster_contract_sha256"],
+        }
+
+    return guard.execute_slot_consume_once(
+        SlotConsumeSpec(
+            claim_slot="gate2b_remaining14_claim",
+            claim_identity_sha256=claim_id_sha,
+            claim_doc=claim_doc,
+            verified_live_summary=live_summary_sha,
+            runner_fn=_grade_remaining_14_and_combine_20,
+        )
     )
 
 
@@ -5761,29 +8832,48 @@ def _build_expected_eval_lookup(
     return lookup
 
 
+def _expected_arms_for_gate_id(
+    gate_id: str,
+    raw_map: Mapping[str, tuple[str, ...]],
+) -> tuple[set[str], set[str]]:
+    """Return `(expected_arm_set, reference_pool_set)` for `gate_id`."""
+    if gate_id == "gate_2a_decision_6":
+        s_2a = set(STAGE2_GATE_2A_DECISION_ARMS)
+        return s_2a, s_2a
+    if gate_id == "gate_2b_remaining_14":
+        return set(STAGE2_GATE_2B_REMAINING_ARMS), set(STAGE2_WAVE3_NAMED_ARM_ROSTER)
+    full_set = set(raw_map.keys())
+    return full_set, full_set
+
+
 def _verify_wave3_arm_roster_and_references(
     arm_shards: Mapping[str, Sequence[Mapping[str, Any]]],
     cfg: PreJudgeValidationContract,
 ) -> dict[str, tuple[str, ...]]:
-    """Enforce exact named 20-arm roster (0 missing/extra) & reference presence."""
+    """Enforce exact gate arm roster (20, 6, or 14) & paired reference presence."""
+    if cfg.gate_id not in VALID_STAGE2_GATE_IDS:
+        raise Stage2ContractViolationError(f"Unsupported gate_id={cfg.gate_id!r}!")
     raw_map = (
         {k: tuple(v) for k, v in cfg.paired_reference_by_arm.items()}
         if cfg.paired_reference_by_arm is not None
         else dict(STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM)
     )
     provided_arms = set(arm_shards.keys())
+    expected_arms, ref_pool = _expected_arms_for_gate_id(cfg.gate_id, raw_map)
     if cfg.enforce_named_stage2_roster:
-        expected_arms = set(raw_map.keys())
         missing_arms = sorted(expected_arms - provided_arms)
         extra_arms = sorted(provided_arms - expected_arms)
         if missing_arms or extra_arms:
             raise Stage2ContractViolationError(
-                f"Stage-2 Wave-3 arm roster mismatch: "
+                f"Stage-2 Wave-3 arm roster mismatch for {cfg.gate_id}: "
                 f"missing={missing_arms}, extra={extra_arms}"
             )
+    else:
+        ref_pool = provided_arms
+
     for arm_name in sorted(provided_arms):
         refs = raw_map.get(arm_name, ())
-        missing_refs = [ref for ref in refs if ref not in provided_arms]
+        missing_refs = [ref for ref in refs if ref not in ref_pool]
         if missing_refs:
             raise Stage2ContractViolationError(
                 f"Mandatory paired reference arm(s) omitted for '{arm_name}': "
@@ -5792,19 +8882,74 @@ def _verify_wave3_arm_roster_and_references(
     return raw_map
 
 
+def _build_synthetic_ifeval_response(idx: int) -> str:
+    """Build deterministic comma-free IFEval response for variant `idx % 4`."""
+    v_mod = idx % IFEVAL_VARIANT_COUNT
+    if v_mod == IFEVAL_VARIANT_JSON_NO_COMMA:
+        return '{"status": "ok"}'
+    if v_mod == IFEVAL_VARIANT_LOWER_KEYWORDS:
+        return "alpha and omega are included in this lowercase response text"
+    if v_mod == IFEVAL_VARIANT_QUOTED:
+        return '"this response is wrapped in double quotes without commas"'
+    return (
+        "one two three four five six seven eight nine ten "
+        "eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen"
+    )
+
+
+def build_prompt_only_synthetic_response(
+    req: PromptOnlyEvalRequest,
+    *,
+    solve_mode: str = "strong",
+) -> str:
+    """Build deterministic candidate text using ONLY `PromptOnlyEvalRequest` fields."""
+    if solve_mode == "weak":
+        return "Answer: unknown"
+    tail = req.item_id.rsplit("::", maxsplit=1)[-1]
+    idx = int(tail) if tail.isdigit() else 0
+    sb = req.sub_benchmark
+    result = f"Answer: {idx + 1}"
+    if sb == "LiveCodeBench-PublicIO-64":
+        result = (
+            "```python\n"
+            f"import sys\nval = int(sys.stdin.read().strip())\nprint(val + {idx})\n"
+            "```"
+        )
+    elif _is_coding_sub_benchmark(sb):
+        result = f"```python\ndef solve_{idx:03d}(x):\n    return x + {idx}\n```"
+    elif sb in {"TheoremQA-64", "MATH-500-64"}:
+        result = f"Step 1: compute value. Final result: \\boxed{{{2 * idx + 7}}}"
+    elif sb == "GSM8K-64":
+        result = f"Working through steps yields {10 * idx + 42}.\n#### {10 * idx + 42}"
+    elif sb == "MMLU-Pro-64":
+        result = f"\\boxed{{{'ABCDEFGHIJ'[idx % 10]}}}"
+    elif sb == "ARC-Challenge-64":
+        result = f"\\boxed{{{'ABCD'[idx % 4]}}}"
+    elif sb == "IFEval-64":
+        result = _build_synthetic_ifeval_response(idx)
+    elif sb == "BBH-64":
+        if "boolean_expressions" in req.item_id:
+            ans = "True" if idx % 2 == 0 else "False"
+            result = f"Answer: {ans}"
+        else:
+            opt = ("(A)", "(B)", "(C)")[(idx + BBH_SUBTASK_HALF_ITEMS) % 3]
+            result = f"Answer: {opt}"
+    return result
+
+
 def build_valid_wave3_arm_shards_fixture(
     eval_bank: Sequence[Mapping[str, Any]],
     *,
     arm_names: Sequence[str] = STAGE2_WAVE3_NAMED_ARM_ROSTER,
     freeze_manifest: Mapping[str, Any] | None = None,
     tokenizer: Any | None = None,
+    weak_arms: frozenset[str] = frozenset(),
 ) -> dict[str, list[dict[str, Any]]]:
-    """Build deterministic 2-shard-per-arm Wave-3 output fixture with full binding."""
+    """Build deterministic 2-shard-per-arm Wave-3 fixture via prompt-only requests."""
     eff_tok = tokenizer or build_offline_synthetic_fast_tokenizer()
-    fman = freeze_manifest or build_default_wave3_freeze_manifest(
-        eval_bank, arm_names=arm_names
-    )
-    gen_out = run_exact_cap_bucketed_generation(
+    fman = freeze_manifest or build_default_wave3_freeze_manifest(eval_bank)
+
+    strong_rows = run_exact_cap_bucketed_generation(
         eval_bank,
         lambda batch, cap: [
             {
@@ -5812,7 +8957,9 @@ def build_valid_wave3_arm_shards_fixture(
                 "item_id": r.item_id,
                 "max_new_tokens": r.max_new_tokens,
                 "prompt_sha256": r.prompt_sha256,
-                "response_text": f"verified_response::{r.item_id}",
+                "response_text": build_prompt_only_synthetic_response(
+                    r, solve_mode="strong"
+                ),
                 "sub_benchmark": r.sub_benchmark,
             }
             for r in batch
@@ -5820,35 +8967,53 @@ def build_valid_wave3_arm_shards_fixture(
         tokenizer=eff_tok,
         batch_size=16,
     )["outputs"]
-    half = len(gen_out) // 2
+
+    weak_rows: list[dict[str, Any]] | None = None
+    if weak_arms:
+        weak_rows = run_exact_cap_bucketed_generation(
+            eval_bank,
+            lambda batch, cap: [
+                {
+                    "actual_generated_tokens": min(16, cap),
+                    "item_id": r.item_id,
+                    "max_new_tokens": r.max_new_tokens,
+                    "prompt_sha256": r.prompt_sha256,
+                    "response_text": build_prompt_only_synthetic_response(
+                        r, solve_mode="weak"
+                    ),
+                    "sub_benchmark": r.sub_benchmark,
+                }
+                for r in batch
+            ],
+            tokenizer=eff_tok,
+            batch_size=16,
+        )["outputs"]
+
+    half = len(strong_rows) // 2
     arms_map = fman["arms"]
-    return {
-        arm: [
-            {
-                "arm_id": arm,
-                "arm_weights_sha256": str(arms_map[arm]["weights_sha256"]),
-                "eval_bank_sha256": str(fman["eval_bank_sha256"]),
-                "fit_bank_sha256": str(fman["fit_bank_sha256"]),
-                "gold_test_payload_sha256": str(fman["gold_test_payload_sha256"]),
-                "grader_version_sha256": str(fman["grader_version_sha256"]),
-                "pre_eval_freeze_sha256": str(fman["pre_eval_freeze_sha256"]),
-                "rows": [dict(r) for r in gen_out[:half]],
-                "shard_role": "wave3_eval_generation_shard",
-            },
-            {
-                "arm_id": arm,
-                "arm_weights_sha256": str(arms_map[arm]["weights_sha256"]),
-                "eval_bank_sha256": str(fman["eval_bank_sha256"]),
-                "fit_bank_sha256": str(fman["fit_bank_sha256"]),
-                "gold_test_payload_sha256": str(fman["gold_test_payload_sha256"]),
-                "grader_version_sha256": str(fman["grader_version_sha256"]),
-                "pre_eval_freeze_sha256": str(fman["pre_eval_freeze_sha256"]),
-                "rows": [dict(r) for r in gen_out[half:]],
-                "shard_role": "wave3_eval_generation_shard",
-            },
+    out_shards: dict[str, list[dict[str, Any]]] = {}
+    for arm in arm_names:
+        arm_rows = (
+            weak_rows
+            if (weak_rows is not None and arm in weak_arms)
+            else strong_rows
+        )
+        common_meta = {
+            "arm_id": arm,
+            "arm_weights_sha256": str(arms_map[arm]["weights_sha256"]),
+            "eval_bank_sha256": str(fman["eval_bank_sha256"]),
+            "fit_bank_sha256": str(fman["fit_bank_sha256"]),
+            "gold_test_payload_sha256": str(fman["gold_test_payload_sha256"]),
+            "grader_version_sha256": str(fman["grader_version_sha256"]),
+            "panel_schedule_sha256": str(fman["panel_schedule_sha256"]),
+            "pre_eval_freeze_sha256": str(fman["pre_eval_freeze_sha256"]),
+            "shard_role": "wave3_eval_generation_shard",
+        }
+        out_shards[arm] = [
+            {**common_meta, "rows": [dict(r) for r in arm_rows[:half]]},
+            {**common_meta, "rows": [dict(r) for r in arm_rows[half:]]},
         ]
-        for arm in arm_names
-    }
+    return out_shards
 
 
 FORBIDDEN_HF_UPLOAD_CALLS: frozenset[str] = frozenset(
@@ -6250,7 +9415,9 @@ def _run_falsifier_f8(
         eval_bank, freeze_manifest=fman
     )
     incomplete = {
-        k: v for k, v in full_fixture.items() if k != "anchor_qwen3_8b_specialist"
+        k: v
+        for k, v in full_fixture.items()
+        if k != "rega_qwen25_7b:task_arithmetic"
     }
     f8_ref_caught = False
     try:
@@ -6334,8 +9501,12 @@ def serialize_stage2_aa_mirror_spec() -> dict[str, Any]:
             "eval_prompt_token_budget": STAGE2_EVAL_PROMPT_TOKEN_BUDGET,
             "eval_total_seq_len_budget": STAGE2_EVAL_SEQ_LEN_BUDGET,
             "intentional_repeated_panel": True,
+            "row_by_row_verification_required": True,
             "stage1_exact_max_new_tokens_caps": sorted(
                 {b.max_new_tokens for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS}
+            ),
+            "stage1_prompt_and_tokenization_policy_id": (
+                STAGE1_PROMPT_AND_TOKENIZATION_POLICY_ID
             ),
             "stage1_reference_commit": STAGE1B_REFERENCE_COMMIT_SHA,
             "stage1b_matching_dataset_revisions": len(
@@ -6344,7 +9515,10 @@ def serialize_stage2_aa_mirror_spec() -> dict[str, Any]:
             "total_sub_benchmarks": len(STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS),
             "within_8b_extended_panel_cross_scale_permitted": False,
         },
+        "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
         "four_roles": list(STAGE2_FOUR_ROLES),
+        "gate_2a_decision_arms": list(STAGE2_GATE_2A_DECISION_ARMS),
+        "gate_2b_remaining_arms": list(STAGE2_GATE_2B_REMAINING_ARMS),
         "grader_version_sha256": STAGE2_GRADER_VERSION_SHA256,
         "grader_version_tag": STAGE2_GRADER_VERSION_TAG,
         "named_wave3_arm_count": len(STAGE2_WAVE3_NAMED_ARM_ROSTER),
@@ -6353,13 +9527,14 @@ def serialize_stage2_aa_mirror_spec() -> dict[str, Any]:
         "paired_reference_by_arm": {
             k: list(v) for k, v in sorted(STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM.items())
         },
-        "pillar_weights": {
-            "Coding": 0.25,
-            "General Knowledge": 0.25,
-            "Knowledge Work & IF": 0.25,
-            "Science & Math Reasoning": 0.25,
+        "pillar_subbenchmarks": {
+            k: list(v) for k, v in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.items()
         },
+        "pillar_weights": dict.fromkeys(AA_MIRROR_PILLARS, 0.25),
         "prompt_only_whitelisted_keys": list(PROMPT_ONLY_WHITELIST_KEYS),
+        "regime_a_qwen25_7b_arms": list(STAGE2_REGIME_A_QWEN25_7B_ARMS),
+        "regime_b_unseen_8b_arms": list(STAGE2_REGIME_B_UNSEEN_8B_ARMS),
+        "roster_contract_sha256": STAGE2_ROSTER_CONTRACT_SHA256,
         "stage1_exact_repeated_panel_spec": STAGE1_EXACT_REPEATED_PANEL_SPEC,
         "stage2_within_8b_extended_cap_spec": STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC,
         "total_items": STAGE2_TOTAL_EVAL_ITEMS,

@@ -1,20 +1,20 @@
-"""Off-Pi Modal CPU-Only Driver for Flagship 1 Stage-2 (MUAT-8B) Prep (v1.2).
+"""Off-Pi Modal CPU-Only Driver for Flagship 1 Stage-2 (MUAT-8B) Prep (v1.3).
 
-Strictly enforces the Track 3 CPU-only sub-cap ($0.40 cumulative, timeout=240s
+Strictly enforces the Track 3 CPU-only sub-cap ($0.60 cumulative, timeout=240s
 -> $0.030000 worst-case reservation) and HARD $0 GPU GATE:
   - ZERO `gpu=` kwargs on ANY `@app.function` (verified fail-closed by AST).
   - ZERO Modal Volume mounts and ZERO HuggingFace Hub upload/mutation calls.
   - ZERO Hub HTTP re-crawl churn: deterministically verifies the Astra-accepted
     59-model / 209-shard / 19,041-tensor / 12,936-projection census directly
     from frozen `flagship1_stage2_8b_manifest_v1_1.json` (verified byte-for-byte
-    by pinned SHA-256 alongside historical `v1.0` artifacts).
+    by pinned SHA-256 alongside historical `v1.0` and `v1.2` artifacts).
   - Runs default `ruff check` (no `--select` override), extended
     `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PL,BLE,PYI` (zero noqa comments),
     `python -m compileall`, repo-wide Markdown hygiene (`0` `file:///` links),
     `pytest -W error::RuntimeWarning`, and `<1.0s` `F1..F8` falsifiers.
-  - Emits `flagship1_stage2_8b_manifest_v1_2.json` and
-    `flagship1_stage2_8b_cpu_receipt_v1_2.json` while keeping `v1.0` & `v1.1`
-    100% byte-for-byte untouched.
+  - Emits `flagship1_stage2_8b_manifest_v1_3.json` and
+    `flagship1_stage2_8b_cpu_receipt_v1_3.json` while keeping `v1.0`, `v1.1`,
+    and `v1.2` 100% byte-for-byte untouched.
 """
 from __future__ import annotations
 
@@ -48,13 +48,15 @@ REPO_ROOT = (
 )
 
 STAGE2_PREP_STUDY_ID = "flagship1_stage2_8b_prep"
-STAGE2_PREP_STUDY_SUBCAP_USD = 0.40
+STAGE2_PREP_STUDY_SUBCAP_USD = 0.60
 STAGE2_PREP_CPU_TIMEOUT_SEC = 240
 STAGE2_PREP_CPU_RATE_USD_PER_HR = 0.40
 STAGE2_PREP_CONTAINER_OVERHEAD_SEC = 30.0
 STAGE2_PREP_EXPECTED_59_MODELS = 59
 STAGE2_PREP_EXPECTED_12936_PROJECTIONS = 12936
 EXPECTED_20_WAVE3_ARMS = 20
+EXPECTED_6_GATE_2A_ARMS = 6
+EXPECTED_14_GATE_2B_ARMS = 14
 VRAM_EPS = 1e-9
 
 PINNED_HISTORICAL_MANIFEST_V1_SHA256 = (
@@ -69,11 +71,17 @@ PINNED_HISTORICAL_MANIFEST_V1_1_SHA256 = (
 PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256 = (
     "62bf6f86ccf79d09d5ea2ba907f557d157b7d4b63ef2a9a83a14d92d817e2127"
 )
+PINNED_HISTORICAL_MANIFEST_V1_2_SHA256 = (
+    "da4b2634488d320fb90d6ad203782e1b75616f6f3893931e3eae32336ee91a1f"
+)
+PINNED_HISTORICAL_CPU_RECEIPT_V1_2_SHA256 = (
+    "8790cc313ccbc8d97ffa468457cbb70efd87041f27bc25b2c18e0e2fc0958e3b"
+)
 ACCEPTED_V1_1_CENSUS_TRUNK_DIGEST_SHA256 = (
     "81f5ff537eb7bf453e402c8be8e1839ef5fa9b2cd4fdda7d82c32ae90ead1e0d"
 )
 
-DEFAULT_V1_2_LOCAL_BILLING_PATH = Path("/tmp/flagship1_stage2_8b_v1_2_billing.json")
+DEFAULT_V1_3_LOCAL_BILLING_PATH = Path("/tmp/flagship1_stage2_8b_v1_3_billing.json")
 PHASE1A_REF_LOCAL_PATH = Path("/tmp/flagship1_phase1a_census_ref.json")
 PHASE1A_REF_REMOTE_PATH = Path("/workspace/muat/phase1a_census_ref.json")
 
@@ -146,8 +154,8 @@ if PHASE1A_REF_LOCAL_PATH.exists():
 app = modal.App("muat-flagship1-stage2-8b-cpu-prep", image=image)
 
 
-def _verify_historical_v1_and_v1_1_artifacts(root: Path) -> dict[str, str]:
-    """Verify byte-for-byte immutability of frozen v1.0 AND v1.1 JSON artifacts."""
+def _verify_historical_stage2_artifacts(root: Path) -> dict[str, str]:
+    """Verify byte-for-byte immutability of frozen v1.0, v1.1, & v1.2 JSONs."""
     m6_dir = root / "milestones" / "06_empirical_and_open_llms"
     pinned = {
         "flagship1_stage2_8b_cpu_receipt_v1.json": (
@@ -156,9 +164,15 @@ def _verify_historical_v1_and_v1_1_artifacts(root: Path) -> dict[str, str]:
         "flagship1_stage2_8b_cpu_receipt_v1_1.json": (
             PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256
         ),
+        "flagship1_stage2_8b_cpu_receipt_v1_2.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_2_SHA256
+        ),
         "flagship1_stage2_8b_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
         "flagship1_stage2_8b_manifest_v1_1.json": (
             PINNED_HISTORICAL_MANIFEST_V1_1_SHA256
+        ),
+        "flagship1_stage2_8b_manifest_v1_2.json": (
+            PINNED_HISTORICAL_MANIFEST_V1_2_SHA256
         ),
     }
     verified: dict[str, str] = {}
@@ -586,17 +600,89 @@ def _verify_edited_export_for_arch(
     }
 
 
+def _verify_two_gate_protocol_end_to_end(
+    harness: Any,
+    eval_bank: list[dict[str, Any]],
+    freeze_manifest: dict[str, Any],
+    contract: Any,
+    tmp_root: Path,
+) -> dict[str, Any]:
+    """Verify Two-Gate (`6 + 14 -> 20`) `PROCEED_TO_GATE_2B` & `STOP` one-look locks."""
+    weak_refs = frozenset(
+        {
+            "anchor:qwen25_7b_origin",
+            "rega_qwen25_7b:task_arithmetic",
+            "anchor:qwen3_8b_origin",
+        }
+    )
+    proceed_shards = harness.build_valid_wave3_arm_shards_fixture(
+        eval_bank,
+        freeze_manifest=freeze_manifest,
+        weak_arms=weak_refs,
+    )
+    g2a_arms = harness.STAGE2_GATE_2A_DECISION_ARMS
+    g2b_arms = harness.STAGE2_GATE_2B_REMAINING_ARMS
+    guard_2g = harness.Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        freeze_manifest,
+        claim_dir=tmp_root / "two_gate_proceed_claim",
+        claim_slot="gate2a_claim",
+    )
+    g2a_rep = harness.evaluate_gate_2a_decision_consume_once(
+        guard_2g,
+        eval_bank,
+        {k: proceed_shards[k] for k in g2a_arms},
+        contract=contract,
+        live_weights_digest_fn=lambda: harness.build_live_arm_weights_map(
+            freeze_manifest, g2a_arms
+        ),
+    )
+    g2b_rep = harness.evaluate_gate_2b_conditional_remaining14_consume_once(
+        guard_2g,
+        eval_bank,
+        {k: proceed_shards[k] for k in g2b_arms},
+        gate2b_config=harness.Gate2BConditionalConfig(
+            gate2a_receipt=g2a_rep,
+            contract=contract,
+            live_weights_digest_fn=lambda: harness.build_live_arm_weights_map(
+                freeze_manifest, g2b_arms
+            ),
+        ),
+    )
+    g2b_pay = g2b_rep["payload"]
+    if (
+        len(g2a_rep["payload"]["arms"]) != EXPECTED_6_GATE_2A_ARMS
+        or len(g2b_pay["gate2b_newly_evaluated_arms"]) != EXPECTED_14_GATE_2B_ARMS
+        or g2b_pay["combined_arm_count"] != EXPECTED_20_WAVE3_ARMS
+    ):
+        raise RuntimeError("Two-Gate 6 + 14 -> 20 arm count mismatch!")
+    return {
+        "analysis_conditioning": g2b_pay["analysis_conditioning"],
+        "combined_arm_count": g2b_pay["combined_arm_count"],
+        "gate2a_arm_count": len(g2a_rep["payload"]["arms"]),
+        "gate2a_decision": g2a_rep["payload"]["gate_decision"],
+        "gate2a_receipt_sha256": g2a_rep["receipt_sha256"],
+        "gate2b_newly_evaluated_arm_count": len(
+            g2b_pay["gate2b_newly_evaluated_arms"]
+        ),
+        "gate2b_receipt_sha256": g2b_rep["receipt_sha256"],
+        "max_sealed_looks_per_arm": g2b_pay["max_sealed_looks_per_arm"],
+    }
+
+
 def _run_wave3_and_int8_verifications(
     harness: Any,
     tmp_root: Path,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], str]:
-    """Run 4-arm INT8 sweep, prompt-only Wave-3 consume-once validator, & F1..F8."""
+    """Run 4-arm INT8 sweep, full-ID Wave-3 + Two-Gate validator, & F1..F8."""
     int8_regime_sweep = harness.benchmark_int8_four_arms_across_delta_regimes(
         d_out=128, d_in=128, rank=8, seed=20261212
     )
     eval_bank = harness.build_stage2_aa_mirror_eval_bank_skeleton()
     eval_bank_sha = harness.compute_eval_bank_sha256(eval_bank)
     gold_sha = harness.compute_gold_test_payload_sha256(eval_bank)
+    repeated_panel_audit = harness.verify_repeated_panel_cross_scale_eligibility(
+        eval_bank
+    )
     fast_tok = harness.build_offline_synthetic_fast_tokenizer()
 
     def _gen_cb(batch: list[Any], cap: int) -> list[dict[str, Any]]:
@@ -626,12 +712,13 @@ def _run_wave3_and_int8_verifications(
         "P_enc": [{"item_id": "penc_000", "prompt": "stage2 sensing anchor 000"}],
     }
     firewall_res = harness.verify_four_role_probe_firewall(role_banks)
+    agg_w_sha = harness.compute_default_aggregate_arms_weights_sha256()
     five_hashes = harness.Stage2FiveHashProvenance(
         p_enc_bank_sha256=firewall_res["role_bank_sha256s"]["P_enc"],
         d_kl_train_bank_sha256=firewall_res["role_bank_sha256s"]["D_kl_train"],
         d_kl_val_bank_sha256=firewall_res["role_bank_sha256s"]["D_kl_val"],
         d_eval_sealed_bank_sha256=eval_bank_sha,
-        frozen_weights_sha256="a" * 64,
+        frozen_weights_sha256=agg_w_sha,
     )
     freeze_manifest = harness.build_default_wave3_freeze_manifest(
         eval_bank, five_hashes=five_hashes
@@ -651,39 +738,48 @@ def _run_wave3_and_int8_verifications(
     if pre_judge_check["arm_count"] != EXPECTED_20_WAVE3_ARMS:
         raise RuntimeError("Expected 20 Wave-3 arms in pre-judge check!")
 
-    guard = harness.Stage2EvalSplitAccessGuard(
-        eval_bank_sha,
+    arm_ht = "rega_qwen25_7b:hyper_tangent_bf16"
+    guard = harness.Stage2EvalSplitAccessGuard.from_freeze_manifest(
+        freeze_manifest,
         role_bank_sha256s=firewall_res["role_bank_sha256s"],
         claim_dir=tmp_root / "wave3_durable_claim",
     )
-    guard.freeze_stage2_weights("a" * 64)
     sealed_first = harness.evaluate_sealed_wave3_arms_consume_once(
         guard,
         eval_bank,
         wave3_shards,
         contract=contract,
-        live_weights_digest_fn=lambda: "a" * 64,
+        live_weights_digest_fn=lambda: harness.build_live_arm_weights_map(
+            freeze_manifest
+        ),
     )
-    orig_ht_score = sealed_first["payload"]["arms"]["hyper_tangent_bf16"]["score"]
-    sealed_first["payload"]["arms"]["hyper_tangent_bf16"]["score"] = 999
+    orig_ht_score = sealed_first["payload"]["arms"][arm_ht]["score"]
+    sealed_first["payload"]["arms"][arm_ht]["score"] = 999
     sealed_retry = harness.evaluate_sealed_wave3_arms_consume_once(
         guard,
         eval_bank,
         wave3_shards,
         contract=contract,
-        live_weights_digest_fn=lambda: "a" * 64,
+        live_weights_digest_fn=lambda: harness.build_live_arm_weights_map(
+            freeze_manifest
+        ),
     )
-    if sealed_retry["payload"]["arms"]["hyper_tangent_bf16"]["score"] != orig_ht_score:
+    if sealed_retry["payload"]["arms"][arm_ht]["score"] != orig_ht_score:
         raise RuntimeError("Immutable consume-once receipt mutated by caller!")
 
+    two_gate_audit = _verify_two_gate_protocol_end_to_end(
+        harness, eval_bank, freeze_manifest, contract, tmp_root
+    )
     falsifier_report = harness.run_stage2_8b_red_team_falsifiers(
         tmp_root / "red_team_falsifiers"
     )
     aa_checks = {
         "batch_size_16_overages": b16_run["overage_count"],
         "batch_size_24_overages": b24_run["overage_count"],
+        "claim_identity_sha256": sealed_retry["claim_identity_sha256"],
         "distinct_stage1_cap_buckets": b16_run["distinct_cap_buckets"],
         "durable_consume_once_receipt_sha256": sealed_retry["receipt_sha256"],
+        "estimator": sealed_retry["payload"]["estimator"],
         "eval_bank_sha256": eval_bank_sha,
         "five_hash_provenance_verified": True,
         "gold_test_payload_sha256": gold_sha,
@@ -699,13 +795,17 @@ def _run_wave3_and_int8_verifications(
             "gold_test_payload_sha256": pre_judge_check["gold_test_payload_sha256"],
             "grader_version_sha256": pre_judge_check["grader_version_sha256"],
             "paired_reference_by_arm": pre_judge_check["paired_reference_by_arm"],
+            "panel_schedule_sha256": pre_judge_check["panel_schedule_sha256"],
             "pre_eval_freeze_sha256": pre_judge_check["pre_eval_freeze_sha256"],
+            "roster_contract_sha256": pre_judge_check["roster_contract_sha256"],
             "shard_role": pre_judge_check["shard_role"],
             "total_items_verified": pre_judge_check["total_items_verified"],
             "zero_silent_reference_omissions": True,
         },
         "prompt_only_whitelisted_callback_verified": True,
+        "repeated_panel_row_verification": repeated_panel_audit,
         "text_contamination_firewall": firewall_res,
+        "two_gate_6_plus_14_verification": two_gate_audit,
     }
     return int8_regime_sweep, aa_checks, falsifier_report, eval_bank_sha
 
@@ -716,7 +816,7 @@ def _run_wave3_and_int8_verifications(
     timeout=STAGE2_PREP_CPU_TIMEOUT_SEC,
 )
 def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
-    """Execute Track 3 v1.2 CPU-only verification (`0` GPUs, `0` Hub re-crawl)."""
+    """Execute Track 3 v1.3 CPU-only verification (`0` GPUs, `0` Hub re-crawl)."""
     t0 = time.perf_counter()
     work_root = Path("/workspace/muat")
     if str(work_root) not in sys.path:
@@ -733,7 +833,7 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
     )
     report_gen = importlib.import_module("model_zoo.muat_lib.harness.report_gen")
 
-    hist_shas = _verify_historical_v1_and_v1_1_artifacts(work_root)
+    hist_shas = _verify_historical_stage2_artifacts(work_root)
     prep_script = (
         work_root / "milestones" / "scripts" / "modal_flagship1_stage2_8b_prep.py"
     )
@@ -781,7 +881,7 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
         ),
     )
 
-    with tempfile.TemporaryDirectory(prefix="stage2_v1_2_") as tmp_s:
+    with tempfile.TemporaryDirectory(prefix="stage2_v1_3_") as tmp_s:
         tmp_root = Path(tmp_s)
         streaming_checks, export_checks = _run_streamed_and_edited_export_checks(
             harness, tmp_root
@@ -793,7 +893,7 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
             eval_bank_sha,
         ) = _run_wave3_and_int8_verifications(harness, tmp_root)
 
-    return _assemble_v1_2_payload(
+    return _assemble_v1_3_payload(
         elapsed_sec=round(time.perf_counter() - t0, 4),
         env_versions={
             "torch": str(torch_mod.__version__),
@@ -826,13 +926,13 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
     )
 
 
-def _assemble_v1_2_payload(
+def _assemble_v1_3_payload(
     *,
     elapsed_sec: float,
     env_versions: dict[str, str],
     components: dict[str, Any],
 ) -> dict[str, Any]:
-    """Assemble deterministic `v1.2` manifest and CPU receipt documents."""
+    """Assemble deterministic `v1.3` manifest and CPU receipt documents."""
     verified_models = components["verified_models"]
     vram_plan = components["vram_plan"]
     lineage_map = components["lineage_map"]
@@ -872,12 +972,12 @@ def _assemble_v1_2_payload(
             "verified_full_weight_count": len(verified_models),
         },
         "gpu_dispatches_executed": 0,
-        "historical_v1_and_v1_1_artifacts_sha256": components["hist_shas"],
+        "historical_v1_v1_1_and_v1_2_artifacts_sha256": components["hist_shas"],
         "lineage_and_lofo_folds": lineage_map,
         "optional_atlas_only_peft_lora_comparison_nodes": components["peft_nodes"],
         "phase1a_census_cross_reference": components["phase1a_crossref"],
         "rejected_or_gated_candidates": components["rejected_candidates"],
-        "schema_version": "muat_flagship1_stage2_8b_manifest_v1_2",
+        "schema_version": "muat_flagship1_stage2_8b_manifest_v1_3",
         "study_id": STAGE2_PREP_STUDY_ID,
     }
 
@@ -915,7 +1015,7 @@ def _assemble_v1_2_payload(
         "elapsed_sec": elapsed_sec,
         "environment_versions": env_versions,
         "gpu_dispatches_executed": 0,
-        "historical_v1_and_v1_1_artifacts_sha256": components["hist_shas"],
+        "historical_v1_v1_1_and_v1_2_artifacts_sha256": components["hist_shas"],
         "hyper_tangent_all_59_descriptor_checks": {
             "models_verified": len(components["descriptor_checks_all59"]),
             "per_model_summary": components["descriptor_checks_all59"],
@@ -929,7 +1029,7 @@ def _assemble_v1_2_payload(
         "pytest_verification": components["pytest_checks"],
         "red_team_falsifiers_f1_to_f8": components["falsifier_report"],
         "ruff_verification": components["ruff_checks"],
-        "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_2",
+        "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_3",
         "sharded_trunk_streaming_checks": components["streaming_checks"],
         "standalone_sharded_bf16_edited_export_checks": components["export_checks"],
         "study_id": STAGE2_PREP_STUDY_ID,
@@ -1035,25 +1135,34 @@ def _check_local_fn_node(node: ast.FunctionDef, app_fns: list[str]) -> None:
                     )
 
 
-def _resolve_v1_2_billing_registry_path(bg_mod: Any) -> Path:
-    """Resolve `/tmp/flagship1_stage2_8b_v1_2_billing.json` without mutating repo."""
+def _resolve_v1_3_billing_registry_path(bg_mod: Any) -> Path:
+    """Resolve `/tmp/flagship1_stage2_8b_v1_3_billing.json` without mutating repo."""
     env_override = os.environ.get("MUAT_AUTHORITATIVE_BILLING_REGISTRY", "").strip()
     if env_override:
         return Path(env_override).resolve()
-    if not DEFAULT_V1_2_LOCAL_BILLING_PATH.exists():
+    if not DEFAULT_V1_3_LOCAL_BILLING_PATH.exists():
         seed_src = bg_mod.resolve_shared_billing_registry_path(REPO_ROOT)
-        shutil.copy2(seed_src, DEFAULT_V1_2_LOCAL_BILLING_PATH)
-    return DEFAULT_V1_2_LOCAL_BILLING_PATH
+        shutil.copy2(seed_src, DEFAULT_V1_3_LOCAL_BILLING_PATH)
+    reg_doc = json.loads(DEFAULT_V1_3_LOCAL_BILLING_PATH.read_text(encoding="utf-8"))
+    subcaps = dict(reg_doc.get("study_subcaps_usd", {}))
+    if float(subcaps.get(STAGE2_PREP_STUDY_ID, 0.0)) < STAGE2_PREP_STUDY_SUBCAP_USD:
+        subcaps[STAGE2_PREP_STUDY_ID] = STAGE2_PREP_STUDY_SUBCAP_USD
+        reg_doc["study_subcaps_usd"] = subcaps
+        DEFAULT_V1_3_LOCAL_BILLING_PATH.write_text(
+            json.dumps(reg_doc, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+    return DEFAULT_V1_3_LOCAL_BILLING_PATH
 
 
-def _write_v1_2_artifacts_and_print_summary(
+def _write_v1_3_artifacts_and_print_summary(
     payload: dict[str, Any],
     billing_handoff: dict[str, Any],
     ast_meta: dict[str, Any],
     fin_aid: str,
 ) -> None:
-    """Write `manifest_v1_2.json` & `cpu_receipt_v1_2.json` preserving `v1.0`/`v1.1`."""
-    hist_before = _verify_historical_v1_and_v1_1_artifacts(REPO_ROOT)
+    """Write `manifest_v1_3.json` & `cpu_receipt_v1_3.json` preserving `v1.0`-`v1.2`."""
+    hist_before = _verify_historical_stage2_artifacts(REPO_ROOT)
 
     manifest_doc = payload["manifest"]
     manifest_doc["modal_app_id"] = fin_aid
@@ -1065,37 +1174,37 @@ def _write_v1_2_artifacts_and_print_summary(
     receipt_doc["local_ast_security_gate"] = ast_meta
 
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
-    manifest_path = m6_dir / "flagship1_stage2_8b_manifest_v1_2.json"
-    receipt_path = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1_2.json"
+    manifest_path = m6_dir / "flagship1_stage2_8b_manifest_v1_3.json"
+    receipt_path = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1_3.json"
 
     manifest_txt = json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n"
     manifest_path.write_text(manifest_txt, encoding="utf-8")
     manifest_sha = hashlib.sha256(manifest_txt.encode("utf-8")).hexdigest()
 
-    receipt_doc["manifest_v1_2_sha256"] = manifest_sha
+    receipt_doc["manifest_v1_3_sha256"] = manifest_sha
     receipt_txt = json.dumps(receipt_doc, indent=2, sort_keys=True) + "\n"
     receipt_path.write_text(receipt_txt, encoding="utf-8")
     receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
 
-    hist_after = _verify_historical_v1_and_v1_1_artifacts(REPO_ROOT)
+    hist_after = _verify_historical_stage2_artifacts(REPO_ROOT)
     if hist_before != hist_after:
         raise RuntimeError(
-            "Historical v1.0/v1.1 artifacts changed during v1.2 emission!"
+            "Historical v1.0/v1.1/v1.2 artifacts changed during v1.3 emission!"
         )
 
     print(
         json.dumps(
             {
                 "billing_handoff": billing_handoff,
-                "historical_v1_and_v1_1_artifacts_sha256": hist_after,
-                "manifest_v1_2_path": str(manifest_path.relative_to(REPO_ROOT)),
-                "manifest_v1_2_sha256": manifest_sha,
+                "historical_v1_v1_1_and_v1_2_artifacts_sha256": hist_after,
+                "manifest_v1_3_path": str(manifest_path.relative_to(REPO_ROOT)),
+                "manifest_v1_3_sha256": manifest_sha,
                 "modal_app_id": fin_aid,
                 "pytest_tests_passed": receipt_doc["pytest_verification"][
                     "tests_passed"
                 ],
-                "receipt_v1_2_path": str(receipt_path.relative_to(REPO_ROOT)),
-                "receipt_v1_2_sha256": receipt_sha,
+                "receipt_v1_3_path": str(receipt_path.relative_to(REPO_ROOT)),
+                "receipt_v1_3_sha256": receipt_sha,
                 "red_team_falsifiers_elapsed_sec": receipt_doc[
                     "red_team_falsifiers_f1_to_f8"
                 ]["elapsed_sec"],
@@ -1113,7 +1222,7 @@ def _write_v1_2_artifacts_and_print_summary(
 
 @app.local_entrypoint()
 def main(mode: str = "stage2-cpu-prep-verify") -> None:
-    """Run Track 3 v1.2 CPU-only Stage-2 prep under strict <= $0.40 billing guard."""
+    """Run Track 3 v1.3 CPU-only Stage-2 prep under strict <= $0.60 billing guard."""
     if mode != "stage2-cpu-prep-verify":
         raise ValueError(
             f"Unsupported mode '{mode}'; only 'stage2-cpu-prep-verify' is permitted "
@@ -1125,15 +1234,15 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
 
     bg_mod = importlib.import_module("model_zoo.muat_lib.harness.billing_guard")
     ast_meta = _verify_local_ast_zero_gpu_and_zero_upload(_THIS_FILE)
-    _verify_historical_v1_and_v1_1_artifacts(REPO_ROOT)
+    _verify_historical_stage2_artifacts(REPO_ROOT)
 
-    reg_path = _resolve_v1_2_billing_registry_path(bg_mod)
+    reg_path = _resolve_v1_3_billing_registry_path(bg_mod)
     guard = bg_mod.ProjectBillingGuard(reg_path)
     active_aid = str(getattr(app, "app_id", "") or "")
 
     spec_cpu = bg_mod.BatchReservationSpec(
         study_id=STAGE2_PREP_STUDY_ID,
-        stage="stage2_8b_cpu_prep_verify_v1_2",
+        stage="stage2_8b_cpu_prep_verify_v1_3",
         decorated_timeout_sec=STAGE2_PREP_CPU_TIMEOUT_SEC,
         n_workers=1,
         rate_usd_per_hr=STAGE2_PREP_CPU_RATE_USD_PER_HR,
@@ -1188,6 +1297,6 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
         "study_id": STAGE2_PREP_STUDY_ID,
         "study_subcap_usd": STAGE2_PREP_STUDY_SUBCAP_USD,
     }
-    _write_v1_2_artifacts_and_print_summary(
+    _write_v1_3_artifacts_and_print_summary(
         payload, billing_handoff, ast_meta, fin_aid
     )
