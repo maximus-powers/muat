@@ -47,6 +47,7 @@ import contextlib
 import hashlib
 import io
 import json
+import lzma
 import math
 import os
 import re
@@ -1289,6 +1290,35 @@ def compute_stage1b_total_worst_case_reservation_usd() -> dict[str, float]:
 
 
 FLAGSHIP1_STAGE1B_WAVE3_ONLY_REQUIRED_RESERVATION_USD = 2.70
+FLAGSHIP1_STAGE1B_JUDGES_ONLY_REQUIRED_RESERVATION_USD = 0.20
+
+
+def compute_stage1b_judges_only_required_reservation_usd() -> dict[str, float]:
+    """Compute post-Wave-3 isolated CPU judges-only reservation (`2 x Judge`, `0` GPUs <= `$0.20`)."""
+    startup_sec = float(FLAGSHIP1_STAGE1B_STARTUP_TIMEOUT_SEC)
+    judge_ub = round(
+        (float(FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC) + startup_sec)
+        * float(FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT)
+        * FLAGSHIP1_CPU_RATE_USD_PER_HR
+        / 3600.0,
+        7,
+    )
+    required_res_ub = round(
+        float(FLAGSHIP1_STAGE1B_JUDGES_ONLY_REQUIRED_RESERVATION_USD), 6
+    )
+    if required_res_ub + 1e-9 < judge_ub:
+        raise RuntimeError(
+            f"Required judges-only reservation ${required_res_ub:.6f} < exact "
+            f"resource+startup upper bound ${judge_ub:.7f}"
+        )
+    return {
+        "exact_published_resource_upper_bound_usd": judge_ub,
+        "isolated_cpu_judge_reservation_usd": judge_ub,
+        "required_authoritative_reservation_usd": required_res_ub,
+        "total_judges_only_reservation_usd": required_res_ub,
+        "wave3_eval_l4_workers_count": 0.0,
+        "wave3_eval_l4_workers_reservation_usd": 0.0,
+    }
 
 
 def compute_stage1b_wave3_only_required_reservation_usd() -> dict[str, float]:
@@ -4898,7 +4928,24 @@ def _verify_frozen_stage1b_run_for_wave3_continuation(
             raise RuntimeError(
                 f"Wave-3 continuation invalid 64-hex {req_k} in pre_eval_freeze_manifest.json"
             )
+    recorded_freeze_sha = str(freeze_doc.get("pre_eval_freeze_sha256") or "")
+    recomputed_freeze_sha = hashlib.sha256(
+        json.dumps(
+            {k: v for k, v in freeze_doc.items() if k != "pre_eval_freeze_sha256"},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    if recorded_freeze_sha != recomputed_freeze_sha:
+        raise RuntimeError(
+            f"Wave-3 continuation tampered pre_eval_freeze_sha256: "
+            f"{recomputed_freeze_sha} != {recorded_freeze_sha}"
+        )
     top_names = {Path(e.path).name for e in volume.listdir(f"/{root}")}
+    if "judge_1.json" in top_names or "judge_2.json" in top_names:
+        raise RuntimeError(
+            f"Wave-3 continuation refused: prior judge output already exists in {root}"
+        )
     for req_file in (
         "shard0_atlas.pt",
         "shard1_sub1b_vis.pt",
@@ -4915,6 +4962,65 @@ def _verify_frozen_stage1b_run_for_wave3_continuation(
             f"Wave-3 continuation missing {root}/checkpoints/unified_hyper_tangent_v1.pt"
         )
     return root, freeze_doc
+
+
+def _load_and_verify_persisted_wave3_shards_for_judges_only(
+    volume: Any,
+    run_path: str,
+    freeze_doc: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    """Read-only load & freeze-digest verification of persisted `shard{4,5,6}_eval.json` (`0` GPUs)."""
+    top_names = {Path(e.path).name for e in volume.listdir(f"/{run_path}")}
+    for req_name in (
+        "eval_results",
+        "eval_candidates",
+        "shard4_eval.json",
+        "shard5_eval.json",
+        "shard6_eval.json",
+    ):
+        if req_name not in top_names:
+            raise RuntimeError(
+                f"Judges-only continuation missing persisted Wave-3 artifact {run_path}/{req_name}"
+            )
+    vis_files = [Path(e.path).name for e in volume.listdir(f"/{run_path}/eval_results")]
+    cand_files = [Path(e.path).name for e in volume.listdir(f"/{run_path}/eval_candidates")]
+    if len(vis_files) != 14 or len(cand_files) != 42:
+        raise RuntimeError(
+            f"Judges-only continuation requires 14 eval_results and 42 eval_candidates receipts, "
+            f"found {len(vis_files)} and {len(cand_files)}"
+        )
+    pre_sha = str(freeze_doc["pre_eval_freeze_sha256"])
+    fit_sha = str(freeze_doc["fit_bank_sha256"])
+    sel_sha = str(freeze_doc["selected_weights_and_readouts_sha256"])
+    hex64 = re.compile(r"^[0-9a-f]{64}$")
+    shards: list[dict[str, Any]] = []
+    for sid in (4, 5, 6):
+        raw_bytes = b"".join(volume.read_file(f"{run_path}/shard{sid}_eval.json"))
+        sh_doc = json.loads(raw_bytes.decode("utf-8"))
+        del raw_bytes
+        if int(sh_doc.get("shard_id", -1)) != sid:
+            raise RuntimeError(f"shard{sid}_eval.json shard_id mismatch: {sh_doc.get('shard_id')}")
+        for ab in sh_doc.get("arm_bundles") or ():
+            aid = str(ab.get("arm_id", ""))
+            if (
+                str(ab.get("pre_eval_freeze_sha256", "")) != pre_sha
+                or str(ab.get("fit_bank_sha256", "")) != fit_sha
+                or str(ab.get("selected_weights_and_readouts_sha256", "")) != sel_sha
+            ):
+                raise RuntimeError(
+                    f"Persisted shard{sid} arm {aid!r} freeze/fit/weights digest mismatch!"
+                )
+            for k_hex in (
+                "arm_materialized_digest_sha256",
+                "eval_bank_sha256",
+                "eval_item_manifest_sha256",
+            ):
+                if not hex64.fullmatch(str(ab.get(k_hex, ""))):
+                    raise RuntimeError(
+                        f"Persisted shard{sid} arm {aid!r} invalid 64-hex {k_hex}!"
+                    )
+        shards.append(sh_doc)
+    return shards
 
 
 def _preflight_check_stage1b_local_output_dir(
@@ -8104,6 +8210,108 @@ def run_flagship1_isolated_cpu_code_judge_remote(
     )
 
 
+def _unpack_isolated_cpu_code_judge_wire_payload(
+    judge_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Unpack inline-LZMA or Queue-LZMA wire envelope inside `block_network=True` judge (`0` S3 blobs)."""
+    mode = judge_payload.get("_wire_transport")
+    if mode is None:
+        return judge_payload
+    exp_sha = str(judge_payload.get("sha256") or "")
+    if mode == "inline_lzma_v1":
+        comp_bytes = bytes(judge_payload["lzma_bytes"])
+    elif mode == "queue_lzma_v1":
+        n_chunks = int(judge_payload["n_chunks"])
+        q_obj = judge_payload["queue"]
+        chunks: list[bytes] = []
+        while len(chunks) < n_chunks:
+            batch = q_obj.get_many(
+                n_chunks - len(chunks), block=True, timeout=120.0
+            )
+            if not batch:
+                raise RuntimeError(
+                    f"Queue-LZMA judge input truncated at {len(chunks)}/{n_chunks} chunks!"
+                )
+            chunks.extend(bytes(c) for c in batch)
+        comp_bytes = b"".join(chunks)
+    else:
+        raise ValueError(f"Unsupported judge _wire_transport={mode!r}")
+    act_sha = hashlib.sha256(comp_bytes).hexdigest()
+    if act_sha != exp_sha:
+        raise RuntimeError(
+            f"Judge wire LZMA SHA-256 mismatch: {act_sha} != {exp_sha}"
+        )
+    unpacked: dict[str, Any] = json.loads(
+        lzma.decompress(comp_bytes).decode("utf-8")
+    )
+    if unpacked.pop("_wire_reconstruct_jobs_from_arm_bundles", False):
+        exp_n = int(unpacked.pop("_wire_expected_jobs_count"))
+        rec_jobs = [
+            job
+            for ab in (unpacked.get("arm_bundles") or ())
+            for job in ab["coding_judge_jobs"]
+        ]
+        if len(rec_jobs) != exp_n:
+            raise RuntimeError(
+                f"Reconstructed coding jobs count {len(rec_jobs)} != expected {exp_n}"
+            )
+        unpacked["jobs"] = rec_jobs
+    return unpacked
+
+
+def _invoke_isolated_cpu_code_judge_stream_no_blob(
+    judge_payload: dict[str, Any],
+) -> dict[str, Any]:
+    """Invoke `block_network=True` streaming CPU judge without exceeding Modal's 2 MiB inline gRPC cap."""
+    wire_doc = dict(judge_payload)
+    arm_bundles = wire_doc.get("arm_bundles")
+    if isinstance(arm_bundles, list) and arm_bundles and "jobs" in wire_doc:
+        derived_jobs = [
+            job for ab in arm_bundles for job in ab.get("coding_judge_jobs", ())
+        ]
+        if wire_doc["jobs"] == derived_jobs:
+            wire_doc.pop("jobs")
+            wire_doc["_wire_reconstruct_jobs_from_arm_bundles"] = True
+            wire_doc["_wire_expected_jobs_count"] = len(derived_jobs)
+    raw_utf8 = json.dumps(
+        wire_doc, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    comp_bytes = lzma.compress(raw_utf8, preset=6)
+    del raw_utf8
+    comp_sha = hashlib.sha256(comp_bytes).hexdigest()
+    if len(comp_bytes) <= 1_400_000:
+        return json.loads(
+            b"".join(
+                run_flagship1_isolated_cpu_code_judge_stream_remote.remote_gen(
+                    {
+                        "_wire_transport": "inline_lzma_v1",
+                        "lzma_bytes": comp_bytes,
+                        "sha256": comp_sha,
+                    }
+                )
+            )
+        )
+    chunks = [
+        comp_bytes[pos : pos + 65536]
+        for pos in range(0, len(comp_bytes), 65536)
+    ]
+    with modal.Queue.ephemeral() as q_ephem:
+        for start in range(0, len(chunks), 16):
+            q_ephem.put_many(chunks[start : start + 16])
+        return json.loads(
+            b"".join(
+                run_flagship1_isolated_cpu_code_judge_stream_remote.remote_gen(
+                    {
+                        "_wire_transport": "queue_lzma_v1",
+                        "n_chunks": len(chunks),
+                        "queue": q_ephem,
+                        "sha256": comp_sha,
+                    }
+                )
+            )
+        )
+
+
 @app.function(
     gpu=None,
     cpu=(FLAGSHIP1_ISOLATED_JUDGE_CPU_CORES, FLAGSHIP1_ISOLATED_JUDGE_CPU_CORES),
@@ -8120,10 +8328,11 @@ def run_flagship1_isolated_cpu_code_judge_remote(
 def run_flagship1_isolated_cpu_code_judge_stream_remote(
     judge_payload: dict[str, Any],
 ) -> Iterator[bytes]:
-    """Stream isolated CPU judge output in 64 KiB inline gRPC slices without blob upload."""
+    """Stream isolated CPU judge output in 64 KiB inline gRPC slices without blob upload/download."""
     pinned_env = verify_pinned_runtime_environment()
+    unpacked_payload = _unpack_isolated_cpu_code_judge_wire_payload(judge_payload)
     out = _run_flagship1_isolated_cpu_code_judge_impl(
-        judge_payload,
+        unpacked_payload,
         pinned_env=pinned_env,
     )
     raw = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -11668,6 +11877,7 @@ def main(
     resume_stage1b_run_id: str = "",
     reuse_checked_fit_shard1_path: str = "",
     wave3_post_freeze_only: bool = False,
+    wave3_judges_only: bool = False,
 ) -> None:
     """Execute a versioned CPU preflight or Astra-gated Stage-1B 7xL4 + 2xJudge run.
 
@@ -12241,15 +12451,24 @@ def main(
             )
 
         manifest, digest, receipt_sha = validate_stage1b_pre_reservation_dispatch_gate(m6_dir)
-        if wave3_post_freeze_only:
+        if wave3_post_freeze_only and wave3_judges_only:
+            raise RuntimeError(
+                "--wave3-post-freeze-only and --wave3-judges-only are mutually exclusive!"
+            )
+        if wave3_post_freeze_only or wave3_judges_only:
+            flag_label = (
+                "--wave3-judges-only"
+                if wave3_judges_only
+                else "--wave3-post-freeze-only"
+            )
             if not str(resume_stage1b_run_id or "").strip():
                 raise RuntimeError(
-                    "--wave3-post-freeze-only requires non-empty --resume-stage1b-run-id "
+                    f"{flag_label} requires non-empty --resume-stage1b-run-id "
                     "pointing to an already-frozen Stage-1B run directory!"
                 )
             if str(reuse_checked_fit_shard1_path or "").strip():
                 raise RuntimeError(
-                    "--wave3-post-freeze-only forbids --reuse-checked-fit-shard1-path "
+                    f"{flag_label} forbids --reuse-checked-fit-shard1-path "
                     "(Wave 1 and Wave 2 are strictly skipped)!"
                 )
         if stage1b_run_id is not None:
@@ -12280,16 +12499,15 @@ def main(
         if not active_aid:
             raise RuntimeError("Missing live Modal app.app_id in Stage-1B entrypoint!")
 
-        req_res = (
-            compute_stage1b_wave3_only_required_reservation_usd()
-            if wave3_post_freeze_only
-            else compute_stage1b_required_reservation_usd()
-        )
-        min_res_usd = (
-            req_res["total_wave3_only_reservation_usd"]
-            if wave3_post_freeze_only
-            else req_res["total_stage1b_reservation_usd"]
-        )
+        if wave3_judges_only:
+            req_res = compute_stage1b_judges_only_required_reservation_usd()
+            min_res_usd = req_res["total_judges_only_reservation_usd"]
+        elif wave3_post_freeze_only:
+            req_res = compute_stage1b_wave3_only_required_reservation_usd()
+            min_res_usd = req_res["total_wave3_only_reservation_usd"]
+        else:
+            req_res = compute_stage1b_required_reservation_usd()
+            min_res_usd = req_res["total_stage1b_reservation_usd"]
         live_reg = guard.load_registry()
         live_study_cap = float(
             (live_reg.get("study_subcaps_usd") or {}).get(
@@ -12314,7 +12532,8 @@ def main(
         try:
             wave1_res: list[dict[str, Any]]
             wave2_res: dict[str, Any]
-            if wave3_post_freeze_only:
+            prior_wave3_pass1_tel_specs: list[tuple[str, str, dict[str, Any]]] = []
+            if wave3_post_freeze_only or wave3_judges_only:
                 run_path, frozen_pre_eval_doc = (
                     _verify_frozen_stage1b_run_for_wave3_continuation(
                         flagship1_stage1b_volume, run_id, digest
@@ -12330,65 +12549,104 @@ def main(
                     {
                         "d_eval_items_accessed": 0,
                         "elapsed_sec": 2319.0,
+                        "elapsed_source": "volume_mtime_delta_estimate_ap-PExCR89JcqPQyfpuWnjn13",
                         "persisted_from_frozen_run": True,
                         "runtime_telemetry": {
                             "elapsed_sec": 2319.0,
-                            "peak_cuda_allocated_bytes": "persisted_pre_freeze",
-                            "peak_cuda_reserved_bytes": "persisted_pre_freeze",
-                            "peak_host_rss_kib": "persisted_pre_freeze",
+                            "peak_cuda_allocated_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                            "peak_cuda_reserved_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                            "peak_host_rss_kib": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
                             "svd_telemetry": "not_applicable",
                         },
                         "shard_id": 0,
-                        "shard_role": "atlas_199_nodes",
+                        "shard_role": "atlas_199_nodes [ap-PExCR89JcqPQyfpuWnjn13, vol_mtime_est_2319s]",
                     },
                     {
                         "d_eval_items_accessed": 0,
-                        "elapsed_sec": 404.0,
+                        "elapsed_sec": 402.0,
+                        "elapsed_source": "volume_mtime_delta_estimate_ap-PExCR89JcqPQyfpuWnjn13",
                         "fit_bank_sha256": str(frozen_pre_eval_doc["fit_bank_sha256"]),
                         "persisted_from_frozen_run": True,
                         "runtime_telemetry": {
-                            "elapsed_sec": 404.0,
-                            "peak_cuda_allocated_bytes": "persisted_pre_freeze",
-                            "peak_cuda_reserved_bytes": "persisted_pre_freeze",
-                            "peak_host_rss_kib": "persisted_pre_freeze",
+                            "elapsed_sec": 402.0,
+                            "peak_cuda_allocated_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                            "peak_cuda_reserved_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                            "peak_host_rss_kib": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
                             "svd_telemetry": "not_applicable",
                         },
                         "shard_id": 1,
-                        "shard_role": "vision_bert_sub1b_fit_prep_only",
+                        "shard_role": "vision_bert_sub1b_fit_prep_only [ap-PExCR89JcqPQyfpuWnjn13, vol_mtime_est_402s]",
                     },
                     {
                         "d_eval_items_accessed": 0,
                         "elapsed_sec": 3292.2,
+                        "elapsed_source": "logged_stdout_ap-PExCR89JcqPQyfpuWnjn13",
                         "fit_bank_sha256": str(frozen_pre_eval_doc["fit_bank_sha256"]),
                         "persisted_from_frozen_run": True,
                         "runtime_telemetry": {
                             "elapsed_sec": 3292.2,
-                            "peak_cuda_allocated_bytes": "persisted_pre_freeze",
-                            "peak_cuda_reserved_bytes": "persisted_pre_freeze",
-                            "peak_host_rss_kib": "persisted_pre_freeze",
+                            "peak_cuda_allocated_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                            "peak_cuda_reserved_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                            "peak_host_rss_kib": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
                             "svd_telemetry": "not_applicable",
                         },
                         "shard_id": 2,
-                        "shard_role": "1b_to_1_78b_fit_prep_only",
+                        "shard_role": "1b_to_1_78b_fit_prep_only [ap-PExCR89JcqPQyfpuWnjn13, logged_3292.2s]",
                     },
                 ]
                 wave2_res = {
                     "d_eval_items_accessed": 0,
                     "elapsed_sec": 666.0,
+                    "elapsed_source": "volume_mtime_delta_estimate_ap-PExCR89JcqPQyfpuWnjn13",
                     "persisted_from_frozen_run": True,
                     "pre_eval_freeze_sha256": str(
                         frozen_pre_eval_doc["pre_eval_freeze_sha256"]
                     ),
                     "runtime_telemetry": {
                         "elapsed_sec": 666.0,
-                        "peak_cuda_allocated_bytes": "persisted_pre_freeze",
-                        "peak_cuda_reserved_bytes": "persisted_pre_freeze",
-                        "peak_host_rss_kib": "persisted_pre_freeze",
+                        "peak_cuda_allocated_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                        "peak_cuda_reserved_bytes": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
+                        "peak_host_rss_kib": "unknown_pre_timeout_ap-PExCR89JcqPQyfpuWnjn13",
                         "svd_telemetry": "not_applicable",
                     },
                     "shard_id": 3,
-                    "shard_role": "train_unified_hyper_tangent_and_seal_pre_eval_freeze",
+                    "shard_role": "train_unified_hyper_tangent_and_seal_pre_eval_freeze [ap-PExCR89JcqPQyfpuWnjn13, vol_mtime_est_666s]",
                 }
+                prior_wave3_pass1_tel_specs = [
+                    (
+                        "shard_4_wave3_l4_pass1_ap_PExCR89JcqPQyfpuWnjn13",
+                        "post_freeze_eval_vision_and_sub1b [pass1_2400s_timeout, 28/29_arms_cached, uncached_partial_unknown]",
+                        {
+                            "elapsed_sec": 2400.0,
+                            "peak_cuda_allocated_bytes": "unknown_interrupted_at_2400s_timeout",
+                            "peak_cuda_reserved_bytes": "unknown_interrupted_at_2400s_timeout",
+                            "peak_host_rss_kib": "unknown_interrupted_at_2400s_timeout",
+                            "svd_telemetry": "not_applicable",
+                        },
+                    ),
+                    (
+                        "shard_5_wave3_l4_pass1_ap_PExCR89JcqPQyfpuWnjn13",
+                        "post_freeze_eval_1b_1_78b_anchors [pass1_2400s_timeout, 11/15_arms_cached, uncached_partial_unknown]",
+                        {
+                            "elapsed_sec": 2400.0,
+                            "peak_cuda_allocated_bytes": "unknown_interrupted_at_2400s_timeout",
+                            "peak_cuda_reserved_bytes": "unknown_interrupted_at_2400s_timeout",
+                            "peak_host_rss_kib": "unknown_interrupted_at_2400s_timeout",
+                            "svd_telemetry": "not_applicable",
+                        },
+                    ),
+                    (
+                        "shard_6_wave3_l4_pass1_ap_PExCR89JcqPQyfpuWnjn13",
+                        "post_freeze_eval_1b_1_78b_arms [pass1_2400s_timeout, 9/12_arms_cached, uncached_partial_unknown]",
+                        {
+                            "elapsed_sec": 2400.0,
+                            "peak_cuda_allocated_bytes": "unknown_interrupted_at_2400s_timeout",
+                            "peak_cuda_reserved_bytes": "unknown_interrupted_at_2400s_timeout",
+                            "peak_host_rss_kib": "unknown_interrupted_at_2400s_timeout",
+                            "svd_telemetry": "not_applicable",
+                        },
+                    ),
+                ]
             else:
                 pinned_q_bytes = _load_and_verify_pinned_one_way_quarantine_bytes(
                     flagship1_stage1b_volume
@@ -12472,7 +12730,12 @@ def main(
                     "shard_role": "post_freeze_eval_1b_1_78b_decoded_and_baseline_arms",
                 },
             ]
-            wave3_res = list(run_stage1b_eval_gpu_worker.map(wave3_specs))
+            if wave3_judges_only:
+                wave3_res = _load_and_verify_persisted_wave3_shards_for_judges_only(
+                    flagship1_stage1b_volume, run_path, frozen_pre_eval_doc
+                )
+            else:
+                wave3_res = list(run_stage1b_eval_gpu_worker.map(wave3_specs))
             # Item 2 (v1.7): Fail-closed cross-shard pre-judge 5-digest, bijection, order,
             # roster, & paired-reference validation BEFORE invoking Judge #1 or Judge #2!
             wave3_pre_judge_audit = validate_wave3_cross_shard_pairing_and_roster(
@@ -12494,18 +12757,14 @@ def main(
                 for ab in sh4_out["arm_bundles"]
                 for job in ab["coding_judge_jobs"]
             ]
-            judge1_out = json.loads(
-                b"".join(
-                    run_flagship1_isolated_cpu_code_judge_stream_remote.remote_gen(
-                        {
-                            **binding,
-                            "arm_bundles": sh4_out["arm_bundles"],
-                            "jobs": sh4_coding_jobs,
-                            "paired_reference_by_arm": sh4_out["paired_reference_by_arm"],
-                            "timeout_sec": 4.0,
-                        }
-                    )
-                )
+            judge1_out = _invoke_isolated_cpu_code_judge_stream_no_blob(
+                {
+                    **binding,
+                    "arm_bundles": sh4_out["arm_bundles"],
+                    "jobs": sh4_coding_jobs,
+                    "paired_reference_by_arm": sh4_out["paired_reference_by_arm"],
+                    "timeout_sec": 4.0,
+                }
             )
 
             # Isolated CPU Code Judge #2 (timeout=600s; Shards 5 + 6 coding candidates + hierarchical bootstrap + LOFO + Atlas/Report)
@@ -12513,6 +12772,11 @@ def main(
             sh5_6_coding_jobs = [
                 job for ab in sh5_6_bundles for job in ab["coding_judge_jobs"]
             ]
+            w3_suffix = (
+                " [ap-sUaM064XyMUFG2IhggN6Tf, pass2_continuation_measured]"
+                if (wave3_post_freeze_only or wave3_judges_only)
+                else ""
+            )
             upstream_telemetry_specs = [
                 (
                     "shard_0_wave1_l4",
@@ -12534,19 +12798,20 @@ def main(
                     str(wave2_res["shard_role"]),
                     dict(wave2_res["runtime_telemetry"]),
                 ),
+                *prior_wave3_pass1_tel_specs,
                 (
                     "shard_4_wave3_l4",
-                    str(sh4_out["shard_role"]),
+                    f"{sh4_out['shard_role']}{w3_suffix}",
                     dict(sh4_out["runtime_telemetry"]),
                 ),
                 (
                     "shard_5_wave3_l4",
-                    str(sh5_out["shard_role"]),
+                    f"{sh5_out['shard_role']}{w3_suffix}",
                     dict(sh5_out["runtime_telemetry"]),
                 ),
                 (
                     "shard_6_wave3_l4",
-                    str(sh6_out["shard_role"]),
+                    f"{sh6_out['shard_role']}{w3_suffix}",
                     dict(sh6_out["runtime_telemetry"]),
                 ),
                 (
@@ -12555,53 +12820,49 @@ def main(
                     dict(judge1_out["runtime_telemetry"]),
                 ),
             ]
-            judge2_out = json.loads(
-                b"".join(
-                    run_flagship1_isolated_cpu_code_judge_stream_remote.remote_gen(
-                        {
-                            **binding,
-                            "arm_bundles": sh5_6_bundles,
-                            "assemble_stage1_report_bundle": {
-                                "anchor_repo_to_arm_id": {
-                                    **dict(sh4_out["anchor_repo_to_arm_id"]),
-                                    **dict(sh5_out["anchor_repo_to_arm_id"]),
-                                },
-                                "atlas_reconciliation": sh6_out["atlas_reconciliation"],
-                                "continuous_spectrum_and_qr_diagnostics": sh6_out[
-                                    "continuous_spectrum_and_qr_diagnostics"
-                                ],
-                                "cross_scale_size_and_training_contrasts": sh6_out[
-                                    "cross_scale_size_and_training_contrasts"
-                                ],
-                                "firewall_audit": sh6_out["firewall_audit"],
-                                "lofo_ridge": 1e-2,
-                                "regime_a_row_specs": [
-                                    *sh6_out["rega_15_row_specs"],
-                                    *sh4_out["sub1b_regime_a_row_specs"],
-                                ],
-                                "regime_b_row_specs": [
-                                    *sh6_out["regb_1b_17b_row_specs"],
-                                    *sh4_out["sub1b_regime_b_row_specs"],
-                                ],
-                                "same_size_post_training_angle_rows": sh6_out[
-                                    "same_size_post_training_angle_rows"
-                                ],
-                                "same_size_post_training_geometries": sh6_out[
-                                    "same_size_post_training_geometries"
-                                ],
-                                "shard0_atlas_records": sh6_out["shard0_atlas_records"],
-                                "shard4_finalized_arms": judge1_out["finalized_arms"],
-                                "stage2_metadata_nodes": sh6_out["stage2_metadata_nodes"],
-                                "upstream_telemetry_specs": upstream_telemetry_specs,
-                                "vision_anchor_results": sh4_out["vision_anchor_results"],
-                                "vision_eval_rows": sh4_out["vision_eval_rows"],
-                            },
-                            "jobs": sh5_6_coding_jobs,
-                            "paired_reference_by_arm": sh6_out["paired_reference_by_arm"],
-                            "timeout_sec": 4.0,
-                        }
-                    )
-                )
+            judge2_out = _invoke_isolated_cpu_code_judge_stream_no_blob(
+                {
+                    **binding,
+                    "arm_bundles": sh5_6_bundles,
+                    "assemble_stage1_report_bundle": {
+                        "anchor_repo_to_arm_id": {
+                            **dict(sh4_out["anchor_repo_to_arm_id"]),
+                            **dict(sh5_out["anchor_repo_to_arm_id"]),
+                        },
+                        "atlas_reconciliation": sh6_out["atlas_reconciliation"],
+                        "continuous_spectrum_and_qr_diagnostics": sh6_out[
+                            "continuous_spectrum_and_qr_diagnostics"
+                        ],
+                        "cross_scale_size_and_training_contrasts": sh6_out[
+                            "cross_scale_size_and_training_contrasts"
+                        ],
+                        "firewall_audit": sh6_out["firewall_audit"],
+                        "lofo_ridge": 1e-2,
+                        "regime_a_row_specs": [
+                            *sh6_out["rega_15_row_specs"],
+                            *sh4_out["sub1b_regime_a_row_specs"],
+                        ],
+                        "regime_b_row_specs": [
+                            *sh6_out["regb_1b_17b_row_specs"],
+                            *sh4_out["sub1b_regime_b_row_specs"],
+                        ],
+                        "same_size_post_training_angle_rows": sh6_out[
+                            "same_size_post_training_angle_rows"
+                        ],
+                        "same_size_post_training_geometries": sh6_out[
+                            "same_size_post_training_geometries"
+                        ],
+                        "shard0_atlas_records": sh6_out["shard0_atlas_records"],
+                        "shard4_finalized_arms": judge1_out["finalized_arms"],
+                        "stage2_metadata_nodes": sh6_out["stage2_metadata_nodes"],
+                        "upstream_telemetry_specs": upstream_telemetry_specs,
+                        "vision_anchor_results": sh4_out["vision_anchor_results"],
+                        "vision_eval_rows": sh4_out["vision_eval_rows"],
+                    },
+                    "jobs": sh5_6_coding_jobs,
+                    "paired_reference_by_arm": sh6_out["paired_reference_by_arm"],
+                    "timeout_sec": 4.0,
+                }
             )
 
             wave3_gpu_elapsed = [
@@ -12616,18 +12877,22 @@ def main(
                 float(wave2_res["elapsed_sec"]),
                 *wave3_gpu_elapsed,
             ]
-            metered_gpu_elapsed = (
-                wave3_gpu_elapsed if wave3_post_freeze_only else gpu_7_elapsed
-            )
             cpu_2_elapsed = [
                 float(judge1_out["elapsed_sec"]),
                 float(judge2_out["elapsed_sec"]),
             ]
-            combined_equiv_elapsed = (
-                compute_stage1b_combined_l4_equivalent_elapsed_secs(
-                    metered_gpu_elapsed, cpu_2_elapsed
+            if wave3_judges_only:
+                metered_gpu_elapsed = []
+                combined_equiv_elapsed = cpu_2_elapsed
+            else:
+                metered_gpu_elapsed = (
+                    wave3_gpu_elapsed if wave3_post_freeze_only else gpu_7_elapsed
                 )
-            )
+                combined_equiv_elapsed = (
+                    compute_stage1b_combined_l4_equivalent_elapsed_secs(
+                        metered_gpu_elapsed, cpu_2_elapsed
+                    )
+                )
             fin_aid = str(getattr(app, "app_id", "") or active_aid)
             fin_entry = guard.finalize_batch(
                 clean_res_eid,
@@ -12683,6 +12948,7 @@ def main(
                 "reserved_upper_bound_usd": float(
                     bound_entry["reserved_upper_bound_usd"]
                 ),
+                "wave3_judges_only_continuation": bool(wave3_judges_only),
                 "wave3_post_freeze_only_continuation": bool(wave3_post_freeze_only),
             },
             "isolated_cpu_judge_receipts": [
