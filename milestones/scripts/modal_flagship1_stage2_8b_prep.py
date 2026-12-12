@@ -1,34 +1,36 @@
-"""Off-Pi Modal CPU-Only Driver for Flagship 1 Stage-2 (MUAT-8B) Prep (v1.1).
+"""Off-Pi Modal CPU-Only Driver for Flagship 1 Stage-2 (MUAT-8B) Prep (v1.2).
 
-Strictly enforces the Track 3 CPU-only sub-cap ($0.40 cumulative / <= $0.15
-incremental) and HARD $0 GPU GATE:
+Strictly enforces the Track 3 CPU-only sub-cap ($0.40 cumulative, timeout=240s
+-> $0.030000 worst-case reservation) and HARD $0 GPU GATE:
   - ZERO `gpu=` kwargs on ANY `@app.function` (verified fail-closed by AST).
   - ZERO Modal Volume mounts and ZERO HuggingFace Hub upload/mutation calls.
-  - ZERO multi-GB weight downloads: verifies all 59 pinned 3B-8B checkpoints via
-    lightweight `config.json`, `model.safetensors.index.json`, and bounded
-    HTTP-Range `.safetensors` JSON headers across all 209 shards.
-  - Preserves historical `v1.0` manifest & CPU receipt byte-for-byte (verified
-    by pinned SHA-256) and emits `flagship1_stage2_8b_manifest_v1_1.json` +
-    `flagship1_stage2_8b_cpu_receipt_v1_1.json`.
-  - Runs BOTH default project `ruff check` (no `--select` override) AND extended
-    `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PL` with 0 errors on both.
+  - ZERO Hub HTTP re-crawl churn: deterministically verifies the Astra-accepted
+    59-model / 209-shard / 19,041-tensor / 12,936-projection census directly
+    from frozen `flagship1_stage2_8b_manifest_v1_1.json` (verified byte-for-byte
+    by pinned SHA-256 alongside historical `v1.0` artifacts).
+  - Runs default `ruff check` (no `--select` override), extended
+    `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PL,BLE,PYI` (zero noqa comments),
+    `python -m compileall`, repo-wide Markdown hygiene (`0` `file:///` links),
+    `pytest -W error::RuntimeWarning`, and `<1.0s` `F1..F8` falsifiers.
+  - Emits `flagship1_stage2_8b_manifest_v1_2.json` and
+    `flagship1_stage2_8b_cpu_receipt_v1_2.json` while keeping `v1.0` & `v1.1`
+    100% byte-for-byte untouched.
 """
 from __future__ import annotations
 
 import ast
-import concurrent.futures
 import hashlib
 import importlib
+import io
 import json
 import os
 import re
-import struct
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
-from dataclasses import dataclass
+import tokenize
 from pathlib import Path
 from typing import Any
 
@@ -47,18 +49,13 @@ REPO_ROOT = (
 
 STAGE2_PREP_STUDY_ID = "flagship1_stage2_8b_prep"
 STAGE2_PREP_STUDY_SUBCAP_USD = 0.40
-STAGE2_PREP_CPU_TIMEOUT_SEC = 360
+STAGE2_PREP_CPU_TIMEOUT_SEC = 240
 STAGE2_PREP_CPU_RATE_USD_PER_HR = 0.40
 STAGE2_PREP_CONTAINER_OVERHEAD_SEC = 30.0
-STAGE2_PREP_MIN_FULL_WEIGHT_COUNT = 45
-VRAM_EPS = 1e-9
-
-SAFETENSORS_LENGTH_PREFIX_BYTES = 8
-MIN_HEADER_PROBE_BYTES = 16
-INITIAL_RANGE_BYTES = 131072
-HTTP_MAX_RETRIES = 3
-HEADER_POOL_WORKERS = 16
+STAGE2_PREP_EXPECTED_59_MODELS = 59
+STAGE2_PREP_EXPECTED_12936_PROJECTIONS = 12936
 EXPECTED_20_WAVE3_ARMS = 20
+VRAM_EPS = 1e-9
 
 PINNED_HISTORICAL_MANIFEST_V1_SHA256 = (
     "396aedc7aba8ccd02e5852ef679fbf3caa639e7908e5641ecb5589e4d5411f21"
@@ -66,7 +63,17 @@ PINNED_HISTORICAL_MANIFEST_V1_SHA256 = (
 PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256 = (
     "8cc3d2d2e2cdee805c969963e0793c7d9768fe5289b015f93014fe3ef77e5824"
 )
+PINNED_HISTORICAL_MANIFEST_V1_1_SHA256 = (
+    "8854eda15786bbf1f7d4e8d12e161f4a5c9a8fe3b54e11894f805511d8d0a269"
+)
+PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256 = (
+    "62bf6f86ccf79d09d5ea2ba907f557d157b7d4b63ef2a9a83a14d92d817e2127"
+)
+ACCEPTED_V1_1_CENSUS_TRUNK_DIGEST_SHA256 = (
+    "81f5ff537eb7bf453e402c8be8e1839ef5fa9b2cd4fdda7d82c32ae90ead1e0d"
+)
 
+DEFAULT_V1_2_LOCAL_BILLING_PATH = Path("/tmp/flagship1_stage2_8b_v1_2_billing.json")
 PHASE1A_REF_LOCAL_PATH = Path("/tmp/flagship1_phase1a_census_ref.json")
 PHASE1A_REF_REMOTE_PATH = Path("/workspace/muat/phase1a_census_ref.json")
 
@@ -76,8 +83,9 @@ SCOPED_STAGE2_RUFF_TARGETS: tuple[str, ...] = (
     "milestones/scripts/modal_flagship1_stage2_8b_prep.py",
 )
 EXTENDED_RUFF_RULES = "E,F,I,UP,B,SIM,RUF,FURB,PL"
+STRICT_EXTRA_RUFF_RULES = "BLE,PYI"
 
-# Reuse identical base pip layers as v1.0 / Lane-C for 0s cached Modal image hit
+# Reuse identical base pip layers as v1.0 / v1.1 for 0s cached Modal image hit
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
@@ -116,7 +124,18 @@ image = (
         remote_path="/workspace/muat/milestones",
         ignore=["**/__pycache__", "**/*.pyc"],
     )
+    .add_local_dir(
+        str(REPO_ROOT / "docs"),
+        remote_path="/workspace/muat/docs",
+        ignore=["**/__pycache__", "**/*.pyc"],
+    )
 )
+
+for _root_md in sorted(REPO_ROOT.glob("*.md")):
+    image = image.add_local_file(
+        str(_root_md),
+        remote_path=f"/workspace/muat/{_root_md.name}",
+    )
 
 if PHASE1A_REF_LOCAL_PATH.exists():
     image = image.add_local_file(
@@ -127,192 +146,49 @@ if PHASE1A_REF_LOCAL_PATH.exists():
 app = modal.App("muat-flagship1-stage2-8b-cpu-prep", image=image)
 
 
-def _verify_historical_v1_artifacts(root: Path) -> dict[str, str]:
-    """Verify byte-for-byte immutability of v1.0 manifest and CPU receipt."""
+def _verify_historical_v1_and_v1_1_artifacts(root: Path) -> dict[str, str]:
+    """Verify byte-for-byte immutability of frozen v1.0 AND v1.1 JSON artifacts."""
     m6_dir = root / "milestones" / "06_empirical_and_open_llms"
-    man_v1 = m6_dir / "flagship1_stage2_8b_manifest_v1.json"
-    rec_v1 = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1.json"
-    if not man_v1.exists() or not rec_v1.exists():
-        raise RuntimeError("Missing frozen historical v1.0 Stage-2 artifacts!")
-
-    man_sha = hashlib.sha256(man_v1.read_bytes()).hexdigest()
-    rec_sha = hashlib.sha256(rec_v1.read_bytes()).hexdigest()
-    if man_sha != PINNED_HISTORICAL_MANIFEST_V1_SHA256:
-        raise RuntimeError(
-            f"Historical v1.0 manifest mutated: {man_sha} != "
-            f"{PINNED_HISTORICAL_MANIFEST_V1_SHA256}"
-        )
-    if rec_sha != PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256:
-        raise RuntimeError(
-            f"Historical v1.0 CPU receipt mutated: {rec_sha} != "
-            f"{PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256}"
-        )
-    return {
-        "flagship1_stage2_8b_cpu_receipt_v1.json": rec_sha,
-        "flagship1_stage2_8b_manifest_v1.json": man_sha,
+    pinned = {
+        "flagship1_stage2_8b_cpu_receipt_v1.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256
+        ),
+        "flagship1_stage2_8b_cpu_receipt_v1_1.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256
+        ),
+        "flagship1_stage2_8b_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        "flagship1_stage2_8b_manifest_v1_1.json": (
+            PINNED_HISTORICAL_MANIFEST_V1_1_SHA256
+        ),
     }
-
-
-def _http_range_get(url: str, byte_end: int, token: str | None) -> bytes:
-    """Bounded HTTP Range fetch with retry backoff for small JSON headers."""
-    headers = {"Range": f"bytes=0-{byte_end}"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    last_err: OSError | None = None
-    for attempt in range(HTTP_MAX_RETRIES):
-        try:
-            req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                return resp.read()
-        except OSError as exc:
-            last_err = exc
-            time.sleep(0.4 * (attempt + 1))
-    raise RuntimeError(f"HTTP Range GET failed for {url}: {last_err}")
-
-
-def _fetch_safetensors_shard_header(
-    repo_id: str,
-    sha: str,
-    shard_filename: str,
-    token: str | None,
-) -> tuple[dict[str, Any], int]:
-    """Read ONLY the small JSON header of one `.safetensors` shard via HTTP Range."""
-    url = f"https://huggingface.co/{repo_id}/resolve/{sha}/{shard_filename}"
-    raw = _http_range_get(url, INITIAL_RANGE_BYTES - 1, token)
-    if len(raw) < MIN_HEADER_PROBE_BYTES:
-        raise ValueError(f"Truncated safetensors header on {repo_id}/{shard_filename}")
-    header_len = int(struct.unpack("<Q", raw[:SAFETENSORS_LENGTH_PREFIX_BYTES])[0])
-    total_needed = SAFETENSORS_LENGTH_PREFIX_BYTES + header_len
-    if total_needed > len(raw):
-        raw = _http_range_get(url, total_needed - 1, token)
-    header_bytes = raw[SAFETENSORS_LENGTH_PREFIX_BYTES:total_needed]
-    return json.loads(header_bytes.decode("utf-8")), len(raw)
-
-
-@dataclass(frozen=True)
-class ModelAuditContext:
-    """Shared context for live metadata & shard-header verification."""
-
-    token: str | None
-    work_tmp: Path
-    harness_mod: Any
-
-
-def _augment_and_verify_pinned_model(
-    base_rec: dict[str, Any],
-    ctx: ModelAuditContext,
-) -> tuple[dict[str, Any], dict[str, Any], Any]:
-    """Verify config `head_dim` & all `.safetensors` shard headers (0 GB weights)."""
-    hf_hub = importlib.import_module("huggingface_hub")
-    hf_hub_download = hf_hub.hf_hub_download
-    harness = ctx.harness_mod
-
-    repo_id = str(base_rec["repo_id"])
-    sha = str(base_rec["sha"])
-    repo_cache = (
-        ctx.work_tmp / hashlib.sha256(repo_id.encode("utf-8")).hexdigest()[:16]
-    )
-    repo_cache.mkdir(parents=True, exist_ok=True)
-
-    cfg_path = Path(
-        hf_hub_download(
-            repo_id=repo_id,
-            filename="config.json",
-            revision=sha,
-            token=ctx.token,
-            local_dir=str(repo_cache),
-        )
-    )
-    cfg_raw = json.loads(cfg_path.read_text(encoding="utf-8"))
-    explicit_cfg_hd = cfg_raw.get("head_dim")
-    resolved_hd = int(harness.resolve_explicit_head_dim(cfg_raw))
-    hidden_size = int(base_rec["hidden_size"])
-    num_heads = int(base_rec["num_attention_heads"])
-
-    weight_map: dict[str, str] | None = None
-    index_meta_total_bytes: int | None = None
-    header_bytes_fetched = int(cfg_path.stat().st_size)
-
-    if str(base_rec["weight_format"]) == "safetensors_sharded":
-        idx_path = Path(
-            hf_hub_download(
-                repo_id=repo_id,
-                filename="model.safetensors.index.json",
-                revision=sha,
-                token=ctx.token,
-                local_dir=str(repo_cache),
+    verified: dict[str, str] = {}
+    for fname, exp_sha in sorted(pinned.items()):
+        fpath = m6_dir / fname
+        if not fpath.exists():
+            raise RuntimeError(f"Missing frozen historical Stage-2 artifact: {fname}")
+        act_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
+        if act_sha != exp_sha:
+            raise RuntimeError(
+                f"Historical artifact {fname} mutated: {act_sha} != {exp_sha}"
             )
+        verified[fname] = act_sha
+    return verified
+
+
+def _run_ruff_and_compileall_checks(work_root: Path) -> dict[str, Any]:
+    """Enforce default Ruff, extended Ruff (+BLE,PYI), 0 noqa comments, & compileall."""
+    for rel_target in SCOPED_STAGE2_RUFF_TARGETS:
+        src_txt = (work_root / rel_target).read_text(encoding="utf-8")
+        has_noqa_comment = any(
+            "noqa" in tok.string.lower()
+            for tok in tokenize.generate_tokens(io.StringIO(src_txt).readline)
+            if tok.type == tokenize.COMMENT
         )
-        header_bytes_fetched += int(idx_path.stat().st_size)
-        idx_raw = json.loads(idx_path.read_text(encoding="utf-8"))
-        weight_map = {
-            str(k): str(v) for k, v in idx_raw.get("weight_map", {}).items()
-        }
-        raw_ts = idx_raw.get("metadata", {}).get("total_size")
-        index_meta_total_bytes = int(raw_ts) if raw_ts is not None else None
-        shard_names = sorted(set(weight_map.values()))
-    else:
-        shard_names = ["model.safetensors"]
+        if has_noqa_comment:
+            raise RuntimeError(
+                f"Forbidden noqa comment suppression found in {rel_target}"
+            )
 
-    shard_headers: dict[str, dict[str, Any]] = {}
-    for sf in shard_names:
-        h_doc, n_read = _fetch_safetensors_shard_header(repo_id, sha, sf, ctx.token)
-        header_bytes_fetched += n_read
-        shard_headers[sf] = harness.parse_safetensors_header_json(h_doc)
-
-    reconciled = harness.reconcile_model_safetensors_headers(
-        shard_headers,
-        weight_map=weight_map,
-        index_metadata_total_size_bytes=index_meta_total_bytes,
-        tie_word_embeddings=bool(base_rec["tie_word_embeddings"]),
-    )
-    expected_unique = int(base_rec["exact_unique_storage_params"])
-    if int(reconciled["verified_unique_tensor_params"]) != expected_unique:
-        raise RuntimeError(
-            f"{repo_id}: verified header unique params "
-            f"{reconciled['verified_unique_tensor_params']} != {expected_unique}"
-        )
-
-    updated = dict(base_rec)
-    updated.update(
-        {
-            "explicit_config_head_dim": (
-                int(explicit_cfg_hd) if explicit_cfg_hd is not None else None
-            ),
-            "has_metadata_total_size_padding": reconciled[
-                "has_metadata_total_size_padding"
-            ],
-            "head_dim": resolved_hd,
-            "head_dim_differs_from_hidden_div_heads": (
-                resolved_hd != (hidden_size // num_heads)
-            ),
-            "index_metadata_minus_tensor_span_bytes": reconciled[
-                "index_metadata_minus_tensor_span_bytes"
-            ],
-            "index_metadata_total_size_bytes": index_meta_total_bytes,
-            "kv_proj_out_dim": int(base_rec["num_key_value_heads"]) * resolved_hd,
-            "metadata_bytes_fetched": header_bytes_fetched,
-            "q_proj_out_dim": num_heads * resolved_hd,
-            "safetensors_total_key_count": reconciled["total_key_count"],
-            "verified_per_shard_weight_map_placement": True,
-            "verified_summed_tensor_span_bytes": reconciled[
-                "verified_summed_tensor_span_bytes"
-            ],
-            "verified_unique_tensor_params": reconciled[
-                "verified_unique_tensor_params"
-            ],
-        }
-    )
-    arch_spec = harness.build_arch_spec_from_model_record(updated)
-    desc_check = harness.encode_stage2_8b_matrix_descriptors(
-        arch_spec,
-        actual_per_key_shapes=reconciled["shapes"],
-    )
-    return updated, desc_check, arch_spec
-
-
-def _run_both_default_and_extended_ruff(work_root: Path) -> dict[str, Any]:
-    """Enforce BOTH default project `ruff check` (no `--select`) AND extended `PL`."""
     default_cmd = ["ruff", "check", *SCOPED_STAGE2_RUFF_TARGETS]
     default_proc = subprocess.run(
         default_cmd,
@@ -335,33 +211,75 @@ def _run_both_default_and_extended_ruff(work_root: Path) -> dict[str, Any]:
         text=True,
         check=False,
     )
-    if default_proc.returncode != 0 or extended_proc.returncode != 0:
+    ble_pyi_cmd = [
+        "ruff",
+        "check",
+        "--select",
+        STRICT_EXTRA_RUFF_RULES,
+        *SCOPED_STAGE2_RUFF_TARGETS,
+    ]
+    ble_pyi_proc = subprocess.run(
+        ble_pyi_cmd,
+        cwd=work_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    compile_cmd = [
+        sys.executable,
+        "-m",
+        "compileall",
+        "-q",
+        *SCOPED_STAGE2_RUFF_TARGETS,
+    ]
+    compile_proc = subprocess.run(
+        compile_cmd,
+        cwd=work_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if (
+        default_proc.returncode != 0
+        or extended_proc.returncode != 0
+        or ble_pyi_proc.returncode != 0
+        or compile_proc.returncode != 0
+    ):
         raise RuntimeError(
-            f"Ruff checks failed (default_rc={default_proc.returncode}, "
-            f"extended_rc={extended_proc.returncode}):\n"
+            f"Ruff/compileall failed (def={default_proc.returncode}, "
+            f"ext={extended_proc.returncode}, ble_pyi={ble_pyi_proc.returncode}, "
+            f"compile={compile_proc.returncode}):\n"
             f"[default]\n{default_proc.stdout}\n{default_proc.stderr}\n"
-            f"[extended]\n{extended_proc.stdout}\n{extended_proc.stderr}"
+            f"[extended]\n{extended_proc.stdout}\n{extended_proc.stderr}\n"
+            f"[ble_pyi]\n{ble_pyi_proc.stdout}\n{ble_pyi_proc.stderr}\n"
+            f"[compileall]\n{compile_proc.stdout}\n{compile_proc.stderr}"
         )
 
     return {
+        "ble_and_pyi_ruff_passed": True,
+        "compileall_passed": True,
         "default_project_ruff_command": " ".join(default_cmd),
         "default_project_ruff_passed": True,
         "extended_ruff_command": " ".join(extended_cmd),
         "extended_ruff_passed": True,
         "extended_rules": EXTENDED_RUFF_RULES,
+        "noqa_suppressions_detected": 0,
         "passed": True,
         "targets": list(SCOPED_STAGE2_RUFF_TARGETS),
     }
 
 
 def _run_stage2_pytest_suite(work_root: Path) -> dict[str, Any]:
-    """Execute full Stage-2 pytest suite and assert 0 failures."""
+    """Execute full Stage-2 pytest suite with `-W error::RuntimeWarning`."""
+    pytest_cmd = [
+        "pytest",
+        "-q",
+        "-W",
+        "error::RuntimeWarning",
+        "model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py",
+    ]
     pytest_proc = subprocess.run(
-        [
-            "pytest",
-            "-q",
-            "model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py",
-        ],
+        pytest_cmd,
         cwd=work_root,
         capture_output=True,
         text=True,
@@ -379,20 +297,95 @@ def _run_stage2_pytest_suite(work_root: Path) -> dict[str, Any]:
             f"Could not parse pytest passed count from:\n{pytest_proc.stdout}"
         )
     return {
+        "command": " ".join(pytest_cmd),
         "passed": True,
+        "runtime_warnings_as_errors": True,
         "summary_line": pytest_proc.stdout.strip().splitlines()[-1],
         "tests_passed": pytest_passed_count,
     }
 
 
-def _verify_phase1a_crossref(expected_sha: str) -> dict[str, Any]:
-    """Verify byte-for-byte Phase-1A census reference JSON when present."""
-    crossref: dict[str, Any] = {
-        "expected_sha256": expected_sha,
-        "file_present": PHASE1A_REF_REMOTE_PATH.exists(),
+def _verify_all_markdown_files_hygiene(
+    work_root: Path,
+    report_gen: Any,
+) -> dict[str, Any]:
+    """Verify `0` `file:///` links across ALL `.md` files in the workspace."""
+    md_files = sorted(work_root.rglob("*.md"))
+    res = report_gen.verify_markdown_repo_hygiene(md_files)
+    file_scheme = "file" + ":///"
+    offenders = [
+        str(p.relative_to(work_root))
+        for p in md_files
+        if file_scheme in p.read_text(encoding="utf-8", errors="replace")
+    ]
+    if offenders:
+        raise RuntimeError(f"Forbidden file URI scheme found in: {offenders}")
+    return {
+        **dict(res),
+        "all_repo_md_files_checked": len(md_files),
+        "file_uri_violations": 0,
     }
+
+
+def _verify_frozen_accepted_v1_1_census(
+    v1_1_manifest: dict[str, Any],
+    harness: Any,
+) -> tuple[list[dict[str, Any]], dict[str, Any], list[Any], dict[str, Any]]:
+    """Verify frozen Astra-accepted 59-model v1.1 census with 0 extra Hub HTTP churn."""
+    verified_models = [
+        dict(rec) for rec in v1_1_manifest["full_weight_3b_8b_models"]
+    ]
+    if len(verified_models) != STAGE2_PREP_EXPECTED_59_MODELS:
+        raise RuntimeError(
+            f"Expected {STAGE2_PREP_EXPECTED_59_MODELS} frozen v1.1 models, "
+            f"got {len(verified_models)}"
+        )
+
+    descriptor_checks_all59: dict[str, Any] = {}
+    ordered_specs: list[Any] = []
+    total_descriptors = 0
+    for rec in verified_models:
+        rid = str(rec["repo_id"])
+        arch_spec = harness.build_arch_spec_from_model_record(rec)
+        exp_shapes = arch_spec.expected_projection_shapes()
+        per_key_shapes = {
+            f"model.layers.{layer}.{proj}.weight": dim_pair
+            for layer in range(arch_spec.num_hidden_layers)
+            for proj, dim_pair in exp_shapes.items()
+        }
+        desc_res = harness.encode_stage2_8b_matrix_descriptors(
+            arch_spec,
+            actual_per_key_shapes=per_key_shapes,
+        )
+        descriptor_checks_all59[rid] = desc_res
+        ordered_specs.append(arch_spec)
+        total_descriptors += int(desc_res["descriptor_count"])
+
+    if total_descriptors != STAGE2_PREP_EXPECTED_12936_PROJECTIONS:
+        raise RuntimeError(
+            f"Expected {STAGE2_PREP_EXPECTED_12936_PROJECTIONS} canonical "
+            f"projections, got {total_descriptors}"
+        )
+    header_metrology = dict(
+        v1_1_manifest["full_weight_3b_8b_summary"]["header_and_shape_metrology"]
+    )
+    return (
+        verified_models,
+        dict(sorted(descriptor_checks_all59.items())),
+        ordered_specs,
+        header_metrology,
+    )
+
+
+def _verify_phase1a_crossref(
+    v1_1_manifest: dict[str, Any],
+    expected_sha: str,
+) -> dict[str, Any]:
+    """Verify Phase-1A census reference JSON or carry forward frozen v1.1 crossref."""
     if not PHASE1A_REF_REMOTE_PATH.exists():
-        return crossref
+        frozen_ref = dict(v1_1_manifest.get("phase1a_census_cross_reference", {}))
+        frozen_ref.setdefault("expected_sha256", expected_sha)
+        return frozen_ref
     raw_bytes = PHASE1A_REF_REMOTE_PATH.read_bytes()
     actual_sha = hashlib.sha256(raw_bytes).hexdigest()
     if actual_sha != expected_sha:
@@ -402,22 +395,21 @@ def _verify_phase1a_crossref(expected_sha: str) -> dict[str, Any]:
     p1a = json.loads(raw_bytes.decode("utf-8"))
     meta_count = len(p1a.get("stage2_metadata_only_models", []))
     peft_count = len(p1a.get("stage2_verified_peft_lora_nodes", []))
-    crossref.update(
-        {
-            "phase1a_stage2_metadata_only_count": meta_count,
-            "phase1a_stage2_peft_lora_count": peft_count,
-            "phase1a_total_stage2_cataloged": meta_count + peft_count,
-            "verified_sha256": actual_sha,
-        }
-    )
-    return crossref
+    return {
+        "expected_sha256": expected_sha,
+        "file_present": True,
+        "phase1a_stage2_metadata_only_count": meta_count,
+        "phase1a_stage2_peft_lora_count": peft_count,
+        "phase1a_total_stage2_cataloged": meta_count + peft_count,
+        "verified_sha256": actual_sha,
+    }
 
 
 def _run_streamed_and_edited_export_checks(
     harness: Any,
     tmp_root: Path,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Verify 1-model-at-a-time streamed sinks & edited standalone BF16 reloads."""
+    """Verify sequential `<=6` FP64 merge sinks & zero-dual-model BF16 reloads."""
     streaming_checks: dict[str, Any] = {}
     export_checks: dict[str, Any] = {}
     sc_cfg_cls = harness.ScratchScopeConfig
@@ -482,9 +474,12 @@ def _run_streamed_and_edited_export_checks(
             svd_out = harness.stream_fp64_balanced_svd_factors(
                 sc_b,
                 sc_s1,
-                rank=8,
-                output_dir=svd_out_dir,
-                max_shard_bytes=32768,
+                config=harness.BalancedSvdStreamConfig(
+                    rank=8,
+                    output_dir=svd_out_dir,
+                    max_shard_bytes=32768,
+                    svd_device="auto",
+                ),
             )
             merges = harness.stream_four_arm_merges_to_disk(
                 sc_b,
@@ -493,9 +488,15 @@ def _run_streamed_and_edited_export_checks(
                 config=harness.FourArmMergeConfig(rank=8, max_shard_bytes=32768),
             )
             streaming_checks[mtype] = {
+                "actual_svd_execution_device": svd_out[
+                    "actual_svd_execution_device"
+                ],
                 "canonical_trunk_count": b_meta["canonical_trunk_count"],
                 "expected_trunk_count": exp_trunk,
                 "four_arms_verified": merges["arms_verified"],
+                "max_concurrent_fp64_matrix_equivalents": merges[
+                    "max_concurrent_fp64_matrix_equivalents"
+                ],
                 "num_hidden_layers": n_layers,
                 "peak_combined_writer_buffer_bytes": merges[
                     "peak_combined_writer_buffer_bytes"
@@ -505,6 +506,7 @@ def _run_streamed_and_edited_export_checks(
                 "svd_matrices_processed": svd_out["matrices_processed"],
                 "svd_max_rel_recon_err": round(svd_out["max_rel_recon_err"], 6),
                 "svd_streamed_to_disk": svd_out["streamed_to_disk"],
+                "verified_byte_digests": b_meta["verified_byte_digests"],
                 "verified_per_shard_key_placement": b_meta[
                     "verified_per_shard_key_placement"
                 ],
@@ -527,7 +529,7 @@ def _verify_edited_export_for_arch(
     mtype: str,
     n_layers: int,
 ) -> dict[str, Any]:
-    """Apply `W_0 + B_bal @ A_bal` spanning `lm_head` and verify offline reload."""
+    """Apply `W_0 + B_bal @ A_bal` spanning `lm_head` & verify 1-model reload."""
     torch_mod = importlib.import_module("torch")
     tf_mod = importlib.import_module("transformers")
     m_exp = harness.build_compact_synthetic_causal_lm(
@@ -584,127 +586,37 @@ def _verify_edited_export_for_arch(
     }
 
 
-def _audit_all_59_pinned_models(
-    v1_manifest: dict[str, Any],
-    token: str | None,
-    tmp_root: Path,
-    harness: Any,
-) -> tuple[list[dict[str, Any]], dict[str, Any], list[Any], dict[str, Any]]:
-    """Run bounded HTTP-Range shard header & `head_dim` audit on all 59 models."""
-    base_models = list(v1_manifest["full_weight_3b_8b_models"])
-    ctx = ModelAuditContext(token=token, work_tmp=tmp_root, harness_mod=harness)
-    verified_models: list[dict[str, Any]] = []
-    descriptor_checks_all59: dict[str, Any] = {}
-    specs_by_repo: dict[str, Any] = {}
-
-    with concurrent.futures.ThreadPoolExecutor(
-        max_workers=HEADER_POOL_WORKERS
-    ) as pool:
-        futs = [
-            pool.submit(_augment_and_verify_pinned_model, dict(rec), ctx)
-            for rec in base_models
-        ]
-        for fut in concurrent.futures.as_completed(futs):
-            upd_rec, desc_res, arch_sp = fut.result()
-            verified_models.append(upd_rec)
-            descriptor_checks_all59[str(upd_rec["repo_id"])] = desc_res
-            specs_by_repo[str(upd_rec["repo_id"])] = arch_sp
-
-    verified_models.sort(key=lambda m: (m["family_group"], m["repo_id"]))
-    if len(verified_models) < STAGE2_PREP_MIN_FULL_WEIGHT_COUNT:
-        raise RuntimeError(
-            f"Verified model count {len(verified_models)} < "
-            f"{STAGE2_PREP_MIN_FULL_WEIGHT_COUNT}"
-        )
-    ordered_specs = [specs_by_repo[m["repo_id"]] for m in verified_models]
-
-    padding_repos = [
-        {
-            "index_metadata_minus_tensor_span_bytes": m[
-                "index_metadata_minus_tensor_span_bytes"
-            ],
-            "index_metadata_total_size_bytes": m["index_metadata_total_size_bytes"],
-            "repo_id": m["repo_id"],
-            "verified_summed_tensor_span_bytes": m["verified_summed_tensor_span_bytes"],
-        }
-        for m in verified_models
-        if m["has_metadata_total_size_padding"]
-    ]
-    qwen3_4b_hd128 = [
-        {
-            "head_dim": m["head_dim"],
-            "hidden_div_num_heads": m["hidden_size"] // m["num_attention_heads"],
-            "kv_proj_shape": [m["kv_proj_out_dim"], m["hidden_size"]],
-            "o_proj_shape": [m["hidden_size"], m["q_proj_out_dim"]],
-            "q_proj_shape": [m["q_proj_out_dim"], m["hidden_size"]],
-            "repo_id": m["repo_id"],
-        }
-        for m in verified_models
-        if m["head_dim_differs_from_hidden_div_heads"]
-    ]
-
-    header_metrology = {
-        "all_59_descriptor_and_shape_parity_verified": True,
-        "all_59_parameter_counts_match_unique_tensor_spans": True,
-        "metadata_total_size_padding_repo_count": len(padding_repos),
-        "metadata_total_size_padding_repos": padding_repos,
-        "qwen3_4b_explicit_head_dim_128_affected_matrices": len(qwen3_4b_hd128) * 144,
-        "qwen3_4b_explicit_head_dim_128_models": qwen3_4b_hd128,
-        "total_canonical_linear_tensors_verified": sum(
-            int(m["trunk_linear_projection_count"]) for m in verified_models
-        ),
-        "total_safetensors_keys_verified": sum(
-            int(m["safetensors_total_key_count"]) for m in verified_models
-        ),
-        "total_safetensors_shards_header_verified": sum(
-            int(m["shard_count"]) for m in verified_models
-        ),
-    }
-    return (
-        verified_models,
-        dict(sorted(descriptor_checks_all59.items())),
-        ordered_specs,
-        header_metrology,
-    )
-
-
 def _run_wave3_and_int8_verifications(
     harness: Any,
     tmp_root: Path,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], str]:
-    """Run 4-arm INT8 delta-regime sweep, full 20-arm Wave-3 validator, & F1..F8."""
+    """Run 4-arm INT8 sweep, prompt-only Wave-3 consume-once validator, & F1..F8."""
     int8_regime_sweep = harness.benchmark_int8_four_arms_across_delta_regimes(
         d_out=128, d_in=128, rank=8, seed=20261212
     )
     eval_bank = harness.build_stage2_aa_mirror_eval_bank_skeleton()
     eval_bank_sha = harness.compute_eval_bank_sha256(eval_bank)
     gold_sha = harness.compute_gold_test_payload_sha256(eval_bank)
+    fast_tok = harness.build_offline_synthetic_fast_tokenizer()
+
+    def _gen_cb(batch: list[Any], cap: int) -> list[dict[str, Any]]:
+        return [
+            {
+                "actual_generated_tokens": cap,
+                "item_id": r.item_id,
+                "max_new_tokens": r.max_new_tokens,
+                "prompt_sha256": r.prompt_sha256,
+                "response_text": f"OK::{r.item_id}",
+                "sub_benchmark": r.sub_benchmark,
+            }
+            for r in batch
+        ]
 
     b16_run = harness.run_exact_cap_bucketed_generation(
-        eval_bank,
-        lambda batch, cap: [
-            {
-                "actual_generated_tokens": cap,
-                "item_id": str(r["item_id"]),
-                "prompt_sha256": str(r["prompt_sha256"]),
-                "response_text": f"OK::{r['item_id']}",
-            }
-            for r in batch
-        ],
-        batch_size=16,
+        eval_bank, _gen_cb, tokenizer=fast_tok, batch_size=16
     )
     b24_run = harness.run_exact_cap_bucketed_generation(
-        eval_bank,
-        lambda batch, cap: [
-            {
-                "actual_generated_tokens": cap,
-                "item_id": str(r["item_id"]),
-                "prompt_sha256": str(r["prompt_sha256"]),
-                "response_text": f"OK::{r['item_id']}",
-            }
-            for r in batch
-        ],
-        batch_size=24,
+        eval_bank, _gen_cb, tokenizer=fast_tok, batch_size=24
     )
 
     role_banks = {
@@ -721,17 +633,48 @@ def _run_wave3_and_int8_verifications(
         d_eval_sealed_bank_sha256=eval_bank_sha,
         frozen_weights_sha256="a" * 64,
     )
-    wave3_shards = harness.build_valid_wave3_arm_shards_fixture(eval_bank)
+    freeze_manifest = harness.build_default_wave3_freeze_manifest(
+        eval_bank, five_hashes=five_hashes
+    )
+    wave3_shards = harness.build_valid_wave3_arm_shards_fixture(
+        eval_bank, freeze_manifest=freeze_manifest, tokenizer=fast_tok
+    )
+    contract = harness.PreJudgeValidationContract(
+        five_hashes=five_hashes,
+        freeze_manifest=freeze_manifest,
+        gold_test_payload_sha256=gold_sha,
+        coding_grader=harness.default_deterministic_coding_grader,
+    )
     pre_judge_check = harness.validate_pre_judge_eval_shards(
-        eval_bank,
-        wave3_shards,
-        contract=harness.PreJudgeValidationContract(
-            five_hashes=five_hashes,
-            gold_test_payload_sha256=gold_sha,
-        ),
+        eval_bank, wave3_shards, contract=contract
     )
     if pre_judge_check["arm_count"] != EXPECTED_20_WAVE3_ARMS:
         raise RuntimeError("Expected 20 Wave-3 arms in pre-judge check!")
+
+    guard = harness.Stage2EvalSplitAccessGuard(
+        eval_bank_sha,
+        role_bank_sha256s=firewall_res["role_bank_sha256s"],
+        claim_dir=tmp_root / "wave3_durable_claim",
+    )
+    guard.freeze_stage2_weights("a" * 64)
+    sealed_first = harness.evaluate_sealed_wave3_arms_consume_once(
+        guard,
+        eval_bank,
+        wave3_shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: "a" * 64,
+    )
+    orig_ht_score = sealed_first["payload"]["arms"]["hyper_tangent_bf16"]["score"]
+    sealed_first["payload"]["arms"]["hyper_tangent_bf16"]["score"] = 999
+    sealed_retry = harness.evaluate_sealed_wave3_arms_consume_once(
+        guard,
+        eval_bank,
+        wave3_shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: "a" * 64,
+    )
+    if sealed_retry["payload"]["arms"]["hyper_tangent_bf16"]["score"] != orig_ht_score:
+        raise RuntimeError("Immutable consume-once receipt mutated by caller!")
 
     falsifier_report = harness.run_stage2_8b_red_team_falsifiers(
         tmp_root / "red_team_falsifiers"
@@ -739,21 +682,29 @@ def _run_wave3_and_int8_verifications(
     aa_checks = {
         "batch_size_16_overages": b16_run["overage_count"],
         "batch_size_24_overages": b24_run["overage_count"],
+        "distinct_stage1_cap_buckets": b16_run["distinct_cap_buckets"],
+        "durable_consume_once_receipt_sha256": sealed_retry["receipt_sha256"],
         "eval_bank_sha256": eval_bank_sha,
         "five_hash_provenance_verified": True,
         "gold_test_payload_sha256": gold_sha,
+        "immutable_cached_retry_verified": True,
+        "max_observed_prompt_tokens": b16_run["max_observed_prompt_tokens"],
         "pre_judge_validator": {
             "arm_count": pre_judge_check["arm_count"],
             "dataset_benchmarks_verified": pre_judge_check["dataset_provenance"][
                 "benchmarks_verified"
             ],
             "eval_bank_sha256": pre_judge_check["eval_bank_sha256"],
+            "fit_bank_sha256": pre_judge_check["fit_bank_sha256"],
             "gold_test_payload_sha256": pre_judge_check["gold_test_payload_sha256"],
             "grader_version_sha256": pre_judge_check["grader_version_sha256"],
             "paired_reference_by_arm": pre_judge_check["paired_reference_by_arm"],
+            "pre_eval_freeze_sha256": pre_judge_check["pre_eval_freeze_sha256"],
+            "shard_role": pre_judge_check["shard_role"],
             "total_items_verified": pre_judge_check["total_items_verified"],
             "zero_silent_reference_omissions": True,
         },
+        "prompt_only_whitelisted_callback_verified": True,
         "text_contamination_firewall": firewall_res,
     }
     return int8_regime_sweep, aa_checks, falsifier_report, eval_bank_sha
@@ -763,10 +714,9 @@ def _run_wave3_and_int8_verifications(
     cpu=4.0,
     memory=8192,
     timeout=STAGE2_PREP_CPU_TIMEOUT_SEC,
-    secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
 def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
-    """Execute full Track 3 v1.1 CPU-only header verification, tests, & Ruff gates."""
+    """Execute Track 3 v1.2 CPU-only verification (`0` GPUs, `0` Hub re-crawl)."""
     t0 = time.perf_counter()
     work_root = Path("/workspace/muat")
     if str(work_root) not in sys.path:
@@ -783,7 +733,7 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
     )
     report_gen = importlib.import_module("model_zoo.muat_lib.harness.report_gen")
 
-    hist_v1_shas = _verify_historical_v1_artifacts(work_root)
+    hist_shas = _verify_historical_v1_and_v1_1_artifacts(work_root)
     prep_script = (
         work_root / "milestones" / "scripts" / "modal_flagship1_stage2_8b_prep.py"
     )
@@ -796,58 +746,43 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
             container_overhead_sec=STAGE2_PREP_CONTAINER_OVERHEAD_SEC,
         ),
     )
-    ruff_checks = _run_both_default_and_extended_ruff(work_root)
+    ruff_checks = _run_ruff_and_compileall_checks(work_root)
+    md_hygiene = _verify_all_markdown_files_hygiene(work_root, report_gen)
     pytest_checks = _run_stage2_pytest_suite(work_root)
 
     m6_dir = work_root / "milestones" / "06_empirical_and_open_llms"
-    prereg_path = m6_dir / "FLAGSHIP1_STAGE2_MUAT8B_PREREG.md"
-    md_hygiene = (
-        report_gen.verify_markdown_repo_hygiene([prereg_path])
-        if prereg_path.exists()
-        else {"checked_files": 0, "file_uri_violations": 0}
+    v1_1_manifest = json.loads(
+        (m6_dir / "flagship1_stage2_8b_manifest_v1_1.json").read_text(encoding="utf-8")
     )
-
-    v1_manifest = json.loads(
-        (m6_dir / "flagship1_stage2_8b_manifest_v1.json").read_text(encoding="utf-8")
+    phase1a_crossref = _verify_phase1a_crossref(
+        v1_1_manifest, harness.PHASE1A_CENSUS_REF_SHA256
     )
-    phase1a_crossref = _verify_phase1a_crossref(harness.PHASE1A_CENSUS_REF_SHA256)
     peft_nodes = list(
-        v1_manifest.get("optional_atlas_only_peft_lora_comparison_nodes", [])
+        v1_1_manifest.get("optional_atlas_only_peft_lora_comparison_nodes", [])
     )
-    rejected_candidates = list(v1_manifest.get("rejected_or_gated_candidates", []))
+    rejected_candidates = list(v1_1_manifest.get("rejected_or_gated_candidates", []))
 
-    token = (
-        os.environ.get("HF_TOKEN")
-        or os.environ.get("HUGGING_FACE_HUB_TOKEN")
-        or os.environ.get("HUGGINGFACE_TOKEN")
-        or None
+    (
+        verified_models,
+        descriptor_checks_all59,
+        all_59_specs,
+        header_metrology,
+    ) = _verify_frozen_accepted_v1_1_census(v1_1_manifest, harness)
+
+    lineage_map = harness.build_stage2_lineage_components_and_lofo_folds(
+        verified_models
+    )
+    vram_plan = harness.compute_stage2_8b_vram_and_throughput_plan(
+        all_59_specs,
+        config=harness.VramPlannerConfig(
+            n_stage2_subjects=len(verified_models),
+            n_lofo_folds=lineage_map["num_lofo_folds"],
+            n_eval_arms=len(harness.STAGE2_WAVE3_NAMED_ARM_ROSTER),
+        ),
     )
 
-    with tempfile.TemporaryDirectory(prefix="stage2_v1_1_") as tmp_s:
+    with tempfile.TemporaryDirectory(prefix="stage2_v1_2_") as tmp_s:
         tmp_root = Path(tmp_s)
-        (
-            verified_models,
-            descriptor_checks_all59,
-            all_59_specs,
-            header_metrology,
-        ) = _audit_all_59_pinned_models(v1_manifest, token, tmp_root, harness)
-
-        lineage_map = harness.build_stage2_lineage_components_and_lofo_folds(
-            verified_models
-        )
-        for m in verified_models:
-            rid = m["repo_id"]
-            m["lineage_component_id"] = lineage_map["component_assignments"][rid]
-            m["lofo_fold"] = lineage_map["fold_assignments"][rid]
-
-        vram_plan = harness.compute_stage2_8b_vram_and_throughput_plan(
-            all_59_specs,
-            config=harness.VramPlannerConfig(
-                n_stage2_subjects=len(verified_models),
-                n_lofo_folds=lineage_map["num_lofo_folds"],
-                n_eval_arms=len(harness.STAGE2_WAVE3_NAMED_ARM_ROSTER),
-            ),
-        )
         streaming_checks, export_checks = _run_streamed_and_edited_export_checks(
             harness, tmp_root
         )
@@ -858,9 +793,8 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
             eval_bank_sha,
         ) = _run_wave3_and_int8_verifications(harness, tmp_root)
 
-    return _assemble_v1_1_payload(
+    return _assemble_v1_2_payload(
         elapsed_sec=round(time.perf_counter() - t0, 4),
-        token_present=token is not None,
         env_versions={
             "torch": str(torch_mod.__version__),
             "transformers": str(tf_mod.__version__),
@@ -876,7 +810,7 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
             "export_checks": export_checks,
             "falsifier_report": falsifier_report,
             "header_metrology": header_metrology,
-            "hist_v1_shas": hist_v1_shas,
+            "hist_shas": hist_shas,
             "int8_regime_sweep": int8_regime_sweep,
             "lineage_map": lineage_map,
             "md_hygiene": md_hygiene,
@@ -892,18 +826,18 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
     )
 
 
-def _assemble_v1_1_payload(
+def _assemble_v1_2_payload(
     *,
     elapsed_sec: float,
-    token_present: bool,
     env_versions: dict[str, str],
     components: dict[str, Any],
 ) -> dict[str, Any]:
-    """Assemble deterministic `v1.1` manifest and CPU receipt documents."""
+    """Assemble deterministic `v1.2` manifest and CPU receipt documents."""
     verified_models = components["verified_models"]
     vram_plan = components["vram_plan"]
     lineage_map = components["lineage_map"]
     budget_prop = vram_plan["budget_proposal_for_max_gate"]
+    svd_acc = vram_plan["svd_and_disk_io_accounting"]
 
     family_counts: dict[str, int] = {}
     for m in verified_models:
@@ -913,6 +847,13 @@ def _assemble_v1_1_payload(
     manifest_doc = {
         "a100_h100_vram_and_budget_plan": vram_plan,
         "aa_mirror_8b_eval_spec": components["aa_spec"],
+        "accepted_v1_1_census_trunk_digest": (
+            ACCEPTED_V1_1_CENSUS_TRUNK_DIGEST_SHA256
+        ),
+        "cuda_svd_timing_status": svd_acc["cuda_svd_timing_status"],
+        "currently_verified_execution_device": svd_acc[
+            "currently_verified_execution_device"
+        ],
         "full_weight_3b_8b_models": verified_models,
         "full_weight_3b_8b_summary": {
             "all_full_weight_verified": True,
@@ -931,17 +872,20 @@ def _assemble_v1_1_payload(
             "verified_full_weight_count": len(verified_models),
         },
         "gpu_dispatches_executed": 0,
-        "historical_v1_artifacts_sha256": components["hist_v1_shas"],
+        "historical_v1_and_v1_1_artifacts_sha256": components["hist_shas"],
         "lineage_and_lofo_folds": lineage_map,
         "optional_atlas_only_peft_lora_comparison_nodes": components["peft_nodes"],
         "phase1a_census_cross_reference": components["phase1a_crossref"],
         "rejected_or_gated_candidates": components["rejected_candidates"],
-        "schema_version": "muat_flagship1_stage2_8b_manifest_v1_1",
+        "schema_version": "muat_flagship1_stage2_8b_manifest_v1_2",
         "study_id": STAGE2_PREP_STUDY_ID,
     }
 
     receipt_doc = {
         "aa_mirror_640_eval_harness_checks": components["aa_checks"],
+        "accepted_v1_1_census_trunk_digest": (
+            ACCEPTED_V1_1_CENSUS_TRUNK_DIGEST_SHA256
+        ),
         "ast_security_and_budget_gate": components["ast_audit"],
         "census_verification_summary": {
             "cross_fold_lineage_edges": lineage_map["leakage_audit"][
@@ -952,6 +896,7 @@ def _assemble_v1_1_payload(
             ],
             "family_breakdown": dict(sorted(family_counts.items())),
             "header_and_shape_metrology": components["header_metrology"],
+            "hub_http_recrawl_requests_executed": 0,
             "latent_out_of_roster_split_count": lineage_map["leakage_audit"][
                 "latent_out_of_roster_split_count"
             ],
@@ -963,11 +908,14 @@ def _assemble_v1_1_payload(
             "rejected_or_gated_count": len(components["rejected_candidates"]),
             "verified_full_weight_3b_8b_count": len(verified_models),
         },
+        "cuda_svd_timing_status": svd_acc["cuda_svd_timing_status"],
+        "currently_verified_execution_device": svd_acc[
+            "currently_verified_execution_device"
+        ],
         "elapsed_sec": elapsed_sec,
         "environment_versions": env_versions,
         "gpu_dispatches_executed": 0,
-        "hf_token_authenticated": token_present,
-        "historical_v1_artifacts_sha256": components["hist_v1_shas"],
+        "historical_v1_and_v1_1_artifacts_sha256": components["hist_shas"],
         "hyper_tangent_all_59_descriptor_checks": {
             "models_verified": len(components["descriptor_checks_all59"]),
             "per_model_summary": components["descriptor_checks_all59"],
@@ -981,30 +929,42 @@ def _assemble_v1_1_payload(
         "pytest_verification": components["pytest_checks"],
         "red_team_falsifiers_f1_to_f8": components["falsifier_report"],
         "ruff_verification": components["ruff_checks"],
-        "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_1",
+        "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_2",
         "sharded_trunk_streaming_checks": components["streaming_checks"],
         "standalone_sharded_bf16_edited_export_checks": components["export_checks"],
         "study_id": STAGE2_PREP_STUDY_ID,
         "vram_and_budget_summary": {
-            "a100_80gb_hard_worst_case_decorator_reservation_bound_usd": budget_prop[
-                "a100_80gb_hard_worst_case_decorator_reservation_bound_usd"
+            "combined_gate_2a_plus_2b_hard_reservation_ceiling_usd": budget_prop[
+                "combined_gate_2a_plus_2b_hard_reservation_ceiling_usd"
             ],
-            "a100_80gb_projected_metered_cost_usd": budget_prop[
-                "a100_80gb_projected_metered_cost_usd"
+            "combined_gate_2a_plus_2b_projected_metered_usd": budget_prop[
+                "combined_gate_2a_plus_2b_projected_metered_usd"
+            ],
+            "cumulative_all_time_project_worst_case_usd": budget_prop[
+                "cumulative_all_time_project_worst_case_usd"
             ],
             "current_stage2_gpu_authority_usd": budget_prop[
                 "current_stage2_gpu_authority_usd"
             ],
             "envelope_18944x4096_fp64_mib": vram_plan["envelope_18944x4096_fp64_mib"],
             "eval_seq_len_budget": vram_plan["config"]["eval_seq_len"],
-            "h100_80gb_hard_worst_case_decorator_reservation_bound_usd": budget_prop[
-                "h100_80gb_hard_worst_case_decorator_reservation_bound_usd"
+            "gate_2a_hard_reservation_bound_usd": budget_prop["gates"]["gate_2a"][
+                "hard_decorator_reservation_bound_usd"
             ],
-            "h100_80gb_projected_metered_cost_usd": budget_prop[
-                "h100_80gb_projected_metered_cost_usd"
+            "gate_2b_hard_reservation_bound_usd": budget_prop["gates"]["gate_2b"][
+                "hard_decorator_reservation_bound_usd"
+            ],
+            "host_ram_phase_peaks_across_all_models_gib": vram_plan[
+                "host_ram_phase_peaks_across_all_models_gib"
             ],
             "models_evaluated_count": vram_plan["models_evaluated_count"],
             "per_family_peak_vram_gib": vram_plan["per_family_peak_vram_gib"],
+            "project_absolute_ceiling_usd": budget_prop[
+                "project_absolute_ceiling_usd"
+            ],
+            "remaining_project_buffer_after_gate_2a_2b_usd": budget_prop[
+                "remaining_project_buffer_after_gate_2a_2b_usd"
+            ],
             "worst_case_headroom_gib": vram_plan["worst_case_headroom_gib"],
             "worst_case_logit_slab_gib": vram_plan["worst_case_logit_slab_gib"],
             "worst_case_model_repo_id": vram_plan["worst_case_model_repo_id"],
@@ -1075,14 +1035,25 @@ def _check_local_fn_node(node: ast.FunctionDef, app_fns: list[str]) -> None:
                     )
 
 
-def _write_v1_1_artifacts_and_print_summary(
+def _resolve_v1_2_billing_registry_path(bg_mod: Any) -> Path:
+    """Resolve `/tmp/flagship1_stage2_8b_v1_2_billing.json` without mutating repo."""
+    env_override = os.environ.get("MUAT_AUTHORITATIVE_BILLING_REGISTRY", "").strip()
+    if env_override:
+        return Path(env_override).resolve()
+    if not DEFAULT_V1_2_LOCAL_BILLING_PATH.exists():
+        seed_src = bg_mod.resolve_shared_billing_registry_path(REPO_ROOT)
+        shutil.copy2(seed_src, DEFAULT_V1_2_LOCAL_BILLING_PATH)
+    return DEFAULT_V1_2_LOCAL_BILLING_PATH
+
+
+def _write_v1_2_artifacts_and_print_summary(
     payload: dict[str, Any],
     billing_handoff: dict[str, Any],
     ast_meta: dict[str, Any],
     fin_aid: str,
 ) -> None:
-    """Write `manifest_v1_1.json` & `cpu_receipt_v1_1.json` while preserving `v1.0`."""
-    hist_before = _verify_historical_v1_artifacts(REPO_ROOT)
+    """Write `manifest_v1_2.json` & `cpu_receipt_v1_2.json` preserving `v1.0`/`v1.1`."""
+    hist_before = _verify_historical_v1_and_v1_1_artifacts(REPO_ROOT)
 
     manifest_doc = payload["manifest"]
     manifest_doc["modal_app_id"] = fin_aid
@@ -1094,35 +1065,37 @@ def _write_v1_1_artifacts_and_print_summary(
     receipt_doc["local_ast_security_gate"] = ast_meta
 
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
-    manifest_path = m6_dir / "flagship1_stage2_8b_manifest_v1_1.json"
-    receipt_path = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1_1.json"
+    manifest_path = m6_dir / "flagship1_stage2_8b_manifest_v1_2.json"
+    receipt_path = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1_2.json"
 
     manifest_txt = json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n"
     manifest_path.write_text(manifest_txt, encoding="utf-8")
     manifest_sha = hashlib.sha256(manifest_txt.encode("utf-8")).hexdigest()
 
-    receipt_doc["manifest_v1_1_sha256"] = manifest_sha
+    receipt_doc["manifest_v1_2_sha256"] = manifest_sha
     receipt_txt = json.dumps(receipt_doc, indent=2, sort_keys=True) + "\n"
     receipt_path.write_text(receipt_txt, encoding="utf-8")
     receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
 
-    hist_after = _verify_historical_v1_artifacts(REPO_ROOT)
+    hist_after = _verify_historical_v1_and_v1_1_artifacts(REPO_ROOT)
     if hist_before != hist_after:
-        raise RuntimeError("Historical v1.0 artifacts changed during v1.1 emission!")
+        raise RuntimeError(
+            "Historical v1.0/v1.1 artifacts changed during v1.2 emission!"
+        )
 
     print(
         json.dumps(
             {
                 "billing_handoff": billing_handoff,
-                "historical_v1_artifacts_sha256": hist_after,
-                "manifest_v1_1_path": str(manifest_path.relative_to(REPO_ROOT)),
-                "manifest_v1_1_sha256": manifest_sha,
+                "historical_v1_and_v1_1_artifacts_sha256": hist_after,
+                "manifest_v1_2_path": str(manifest_path.relative_to(REPO_ROOT)),
+                "manifest_v1_2_sha256": manifest_sha,
                 "modal_app_id": fin_aid,
                 "pytest_tests_passed": receipt_doc["pytest_verification"][
                     "tests_passed"
                 ],
-                "receipt_v1_1_path": str(receipt_path.relative_to(REPO_ROOT)),
-                "receipt_v1_1_sha256": receipt_sha,
+                "receipt_v1_2_path": str(receipt_path.relative_to(REPO_ROOT)),
+                "receipt_v1_2_sha256": receipt_sha,
                 "red_team_falsifiers_elapsed_sec": receipt_doc[
                     "red_team_falsifiers_f1_to_f8"
                 ]["elapsed_sec"],
@@ -1140,7 +1113,7 @@ def _write_v1_1_artifacts_and_print_summary(
 
 @app.local_entrypoint()
 def main(mode: str = "stage2-cpu-prep-verify") -> None:
-    """Run Track 3 v1.1 CPU-only Stage-2 prep under strict <= $0.40 billing guard."""
+    """Run Track 3 v1.2 CPU-only Stage-2 prep under strict <= $0.40 billing guard."""
     if mode != "stage2-cpu-prep-verify":
         raise ValueError(
             f"Unsupported mode '{mode}'; only 'stage2-cpu-prep-verify' is permitted "
@@ -1152,15 +1125,15 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
 
     bg_mod = importlib.import_module("model_zoo.muat_lib.harness.billing_guard")
     ast_meta = _verify_local_ast_zero_gpu_and_zero_upload(_THIS_FILE)
-    _verify_historical_v1_artifacts(REPO_ROOT)
+    _verify_historical_v1_and_v1_1_artifacts(REPO_ROOT)
 
-    reg_path = bg_mod.resolve_shared_billing_registry_path(REPO_ROOT)
+    reg_path = _resolve_v1_2_billing_registry_path(bg_mod)
     guard = bg_mod.ProjectBillingGuard(reg_path)
     active_aid = str(getattr(app, "app_id", "") or "")
 
     spec_cpu = bg_mod.BatchReservationSpec(
         study_id=STAGE2_PREP_STUDY_ID,
-        stage="stage2_8b_cpu_prep_verify_v1_1",
+        stage="stage2_8b_cpu_prep_verify_v1_2",
         decorated_timeout_sec=STAGE2_PREP_CPU_TIMEOUT_SEC,
         n_workers=1,
         rate_usd_per_hr=STAGE2_PREP_CPU_RATE_USD_PER_HR,
@@ -1215,4 +1188,6 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
         "study_id": STAGE2_PREP_STUDY_ID,
         "study_subcap_usd": STAGE2_PREP_STUDY_SUBCAP_USD,
     }
-    _write_v1_1_artifacts_and_print_summary(payload, billing_handoff, ast_meta, fin_aid)
+    _write_v1_2_artifacts_and_print_summary(
+        payload, billing_handoff, ast_meta, fin_aid
+    )

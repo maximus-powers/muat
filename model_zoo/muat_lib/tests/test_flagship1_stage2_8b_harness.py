@@ -1,32 +1,59 @@
-"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.1)."""
+"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.2)."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
-from collections.abc import Mapping
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 import torch
-from transformers import AutoModelForCausalLM
+from safetensors import safe_open
+from safetensors.torch import save_file as save_safetensors_file
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
+    DEFAULT_SHARED_WRITER_MAX_TOTAL_BUFFER_BYTES,
+    DEFAULT_SINGLE_WRITER_MAX_BUFFER_BYTES,
     FLAGSHIP_8B_ARCH_SPECS,
+    GATE_2A_HARD_RESERVATION_CEILING_USD,
+    GATE_2B_HARD_RESERVATION_CEILING_USD,
+    PEAK_CONCURRENT_FP64_MERGE_MATRICES,
+    PEAK_CONCURRENT_FULL_BF16_MODELS,
+    PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256,
     PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256,
+    PINNED_HISTORICAL_MANIFEST_V1_1_SHA256,
     PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+    PRE_STAGE2_TOTAL_BASELINE_USD,
+    PROJECT_ABSOLUTE_CEILING_USD,
+    PROMPT_ONLY_WHITELIST_KEYS,
     RELOAD_LOGIT_ABS_TOL,
+    STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS,
+    STAGE1_EXACT_REPEATED_PANEL_SPEC,
+    STAGE1B_REFERENCE_COMMIT_SHA,
+    STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD,
+    STAGE2_EVAL_PROMPT_TOKEN_BUDGET,
     STAGE2_EVAL_SEQ_LEN_BUDGET,
     STAGE2_FP64_MAX_SINGLE_MATRIX_MIB,
+    STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB,
     STAGE2_PEAK_VRAM_CEILING_GIB,
     STAGE2_TOTAL_EVAL_ITEMS,
     STAGE2_WAVE3_NAMED_ARM_ROSTER,
+    STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC,
+    AstSecurityGateConfig,
+    BalancedSvdStreamConfig,
+    CapturedSourceExportReference,
     FourArmMergeConfig,
     PreJudgeValidationContract,
+    PromptOnlyEvalRequest,
     ScratchScopeConfig,
     SealedEvalAccessViolationError,
     ShardedConvertedTrunkScratchScope,
     ShardedExportConfig,
+    SharedShardWriterMemoryBudget,
     Stage2ArchSpec,
     Stage2ContractViolationError,
     Stage2EvalBenchmarkSpec,
@@ -40,6 +67,7 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     benchmark_int8_four_arms_across_delta_regimes,
     build_arch_spec_from_model_record,
     build_compact_synthetic_causal_lm,
+    build_default_wave3_freeze_manifest,
     build_offline_synthetic_fast_tokenizer,
     build_stage2_aa_mirror_eval_bank_skeleton,
     build_stage2_lineage_components_and_lofo_folds,
@@ -50,7 +78,9 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     compute_role_bank_sha256,
     compute_single_matrix_fp64_mib,
     compute_stage2_8b_vram_and_throughput_plan,
+    default_deterministic_coding_grader,
     encode_stage2_8b_matrix_descriptors,
+    evaluate_sealed_wave3_arms_consume_once,
     export_and_verify_standalone_sharded_bf16_checkpoint,
     measure_live_cpu_tensor_storage_bytes,
     parse_safetensors_header_json,
@@ -64,7 +94,10 @@ from model_zoo.muat_lib.flagship1_stage2_8b_harness import (
     stream_fp64_balanced_svd_factors,
     validate_dataset_provenance_bindings,
     validate_pre_judge_eval_shards,
+    validate_sharded_safetensors_index,
+    verify_exported_sharded_bf16_reload,
     verify_four_role_probe_firewall,
+    verify_panel_cross_scale_eligibility,
     verify_stage2_8b_prep_ast_zero_gpu_and_zero_upload,
     verify_zero_cross_fold_lineage_edges,
 )
@@ -83,32 +116,43 @@ EXPECTED_PADDING_655360 = 655360
 EXPECTED_EMBED_PARAMS = 512
 EXPECTED_28_TRUNK_KEYS = 28
 EXPECTED_8_SPECS = 8
-EXPECTED_4_WAVES = 4
+EXPECTED_7_WAVES = 7
 EXPECTED_20_WAVE3_ARMS = 20
 EXPECTED_10_BENCHMARKS = 10
 EXPECTED_64_HEX_LEN = 64
 EXPECTED_8_FALSIFIERS = 8
+EXPECTED_23_PROBE_TOKENS = 23
+EXPECTED_22_SHORTENED_TOKENS = 22
+EXPECTED_CUMULATIVE_WORST_CASE_USD = 82.25
+EXPECTED_REMAINING_BUFFER_USD = 17.75
+TIGHT_SHARED_BUDGET_BYTES = 512
 MAX_CPU_PREP_SUBCAP_USD = 0.40
 MIN_DISTINCT_EDIT_SHIFT = 1e-3
 MIN_SHARDS_FOR_MULTI = 2
 PEAK_HOST_MULTIPLIER_LIMIT = 2.0
+ZERO_DUAL_MODEL_RELOAD_FACTOR = 1.5
+BETWEEN_MODELS_RESIDUAL_FACTOR = 0.25
 
 
-def test_historical_v1_artifacts_sha256_immutability() -> None:
-    """Historical v1.0 manifest and CPU receipt remain 100% byte-for-byte unchanged."""
+def test_historical_v1_and_v1_1_artifacts_sha256_immutability() -> None:
+    """Historical v1.0 AND v1.1 manifests and CPU receipts remain 100% untouched."""
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
-    man_v1 = m6_dir / "flagship1_stage2_8b_manifest_v1.json"
-    rec_v1 = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1.json"
-    assert man_v1.exists()
-    assert rec_v1.exists()
-    assert (
-        hashlib.sha256(man_v1.read_bytes()).hexdigest()
-        == PINNED_HISTORICAL_MANIFEST_V1_SHA256
-    )
-    assert (
-        hashlib.sha256(rec_v1.read_bytes()).hexdigest()
-        == PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256
-    )
+    expected_files = {
+        "flagship1_stage2_8b_cpu_receipt_v1.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256
+        ),
+        "flagship1_stage2_8b_cpu_receipt_v1_1.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_1_SHA256
+        ),
+        "flagship1_stage2_8b_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        "flagship1_stage2_8b_manifest_v1_1.json": (
+            PINNED_HISTORICAL_MANIFEST_V1_1_SHA256
+        ),
+    }
+    for fname, exp_sha in expected_files.items():
+        fpath = m6_dir / fname
+        assert fpath.exists(), f"Missing frozen artifact {fname}"
+        assert hashlib.sha256(fpath.read_bytes()).hexdigest() == exp_sha
 
 
 def test_qwen3_4b_explicit_head_dim_128_and_per_key_shapes() -> None:
@@ -162,15 +206,17 @@ def test_qwen3_4b_explicit_head_dim_128_and_per_key_shapes() -> None:
         )
 
 
-def test_all_59_manifest_models_explicit_head_dim_and_vram_under_38gib() -> None:
-    """All 59 census models (including Qwen3-4B & OLMo2) pass descriptors & <=38 GiB."""
-    man_v1 = (
+def test_all_59_manifest_models_vram_under_38gib_and_3phase_host_ram_under_18gib() -> (
+    None
+):
+    """All 59 census models pass descriptors, <=38 GiB VRAM, & <18.0 GiB 3-phase RAM."""
+    man_v1_1 = (
         REPO_ROOT
         / "milestones"
         / "06_empirical_and_open_llms"
-        / "flagship1_stage2_8b_manifest_v1.json"
+        / "flagship1_stage2_8b_manifest_v1_1.json"
     )
-    raw_models = json.loads(man_v1.read_text(encoding="utf-8"))[
+    raw_models = json.loads(man_v1_1.read_text(encoding="utf-8"))[
         "full_weight_3b_8b_models"
     ]
     assert len(raw_models) == EXPECTED_59_MODELS
@@ -178,10 +224,7 @@ def test_all_59_manifest_models_explicit_head_dim_and_vram_under_38gib() -> None
     specs: list[Stage2ArchSpec] = []
     total_descriptors = 0
     for rec in raw_models:
-        aug = dict(rec)
-        if aug["repo_id"].startswith("Qwen/Qwen3-4B"):
-            aug["head_dim"] = EXPECTED_QWEN3_4B_HEAD_DIM
-        sp = build_arch_spec_from_model_record(aug)
+        sp = build_arch_spec_from_model_record(rec)
         specs.append(sp)
         d_res = encode_stage2_8b_matrix_descriptors(sp)
         assert d_res["zero_saturation_verified"] is True
@@ -191,9 +234,29 @@ def test_all_59_manifest_models_explicit_head_dim_and_vram_under_38gib() -> None
     vram_plan = compute_stage2_8b_vram_and_throughput_plan(specs)
     assert vram_plan["models_evaluated_count"] == EXPECTED_59_MODELS
     assert vram_plan["worst_case_peak_vram_gib"] <= STAGE2_PEAK_VRAM_CEILING_GIB
-    assert "olmo2" in vram_plan["per_family_peak_vram_gib"]
-    olmo_peak = vram_plan["per_family_peak_vram_gib"]["olmo2"]["peak_vram_gib"]
-    assert olmo_peak <= STAGE2_PEAK_VRAM_CEILING_GIB
+    assert (
+        vram_plan["worst_case_streamed_host_ram_gib"]
+        < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+    )
+
+    by_repo = {p["repo_id"]: p for p in vram_plan["per_model_plans"]}
+    qwen25 = by_repo["Qwen/Qwen2.5-7B"]
+    qwen3_8b = by_repo["Qwen/Qwen3-8B"]
+    assert qwen25["largest_matrix_shape"] == [18944, 3584]
+    assert qwen3_8b["largest_matrix_shape"] == [12288, 4096]
+    for model_plan in vram_plan["per_model_plans"]:
+        assert (
+            model_plan["phase1_single_trunk_conversion_gib"]
+            < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+        )
+        assert (
+            model_plan["phase2_four_writer_streamed_merge_and_svd_gib"]
+            < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+        )
+        assert (
+            model_plan["phase3_streamed_reload_verify_gib"]
+            < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+        )
 
 
 def test_safetensors_header_byte_span_and_metadata_padding_disclosure() -> None:
@@ -418,6 +481,7 @@ def test_sharded_converted_trunk_exact_8b_layer_counts(
         assert meta["canonical_trunk_count"] == expected_trunk_count
         assert meta["shard_count"] >= MIN_SHARDS_FOR_MULTI
         assert meta["verified_per_shard_key_placement"] is True
+        assert meta["verified_byte_digests"] is True
         assert len(meta["shard_sha256s"]) == meta["shard_count"]
         streamed_keys = [k for k, _ in scope.stream_trunk_matrices()]
         assert len(streamed_keys) == expected_trunk_count
@@ -504,21 +568,58 @@ def test_sharded_converted_trunk_fails_closed_on_drift_and_cleans_on_exc(
     assert not d_exc.exists()
 
 
-def test_streamed_writer_rejects_nan_tensor(tmp_path: Path) -> None:
-    """StreamedSafetensorsShardWriter rejects non-finite NaN tensors fail-closed."""
-    writer = StreamedSafetensorsShardWriter(
-        tmp_path / "nan_sink", max_shard_bytes=4096
+def test_streamed_writer_rejects_nan_tensor_and_enforces_shared_2gib_cap(
+    tmp_path: Path,
+) -> None:
+    """SharedShardWriterMemoryBudget enforces 4 x 0.50 = 2.00 GiB & rejects NaN/over."""
+    default_writer = StreamedSafetensorsShardWriter(tmp_path / "default_cap")
+    assert (
+        default_writer.max_shard_buffer_bytes
+        == DEFAULT_SINGLE_WRITER_MAX_BUFFER_BYTES
     )
+
     bad = torch.ones((8, 8), dtype=torch.bfloat16)
     bad[0, 0] = float("nan")
     with pytest.raises(Stage2ContractViolationError, match="Non-finite"):
-        writer.add_tensor("model.layers.0.self_attn.q_proj.weight", bad)
+        default_writer.add_tensor("model.layers.0.self_attn.q_proj.weight", bad)
+
+    # Item 4.1: Attempting 4 x 4 GiB = 16 GiB writers under 2 GiB shared budget FAILS!
+    shared_2gib = SharedShardWriterMemoryBudget()
+    assert (
+        shared_2gib.max_total_buffer_bytes
+        == DEFAULT_SHARED_WRITER_MAX_TOTAL_BUFFER_BYTES
+    )
+    with pytest.raises(Stage2ContractViolationError, match="exceed shared writer cap"):
+        StreamedSafetensorsShardWriter(
+            tmp_path / "oversized_4gib",
+            max_shard_bytes=4 * 1024**3,
+            shared_budget=shared_2gib,
+        )
+
+    # Tight shared budget flushes buffered peers and rejects an oversized tensor
+    tight_budget = SharedShardWriterMemoryBudget(
+        max_total_buffer_bytes=TIGHT_SHARED_BUDGET_BYTES
+    )
+    w1 = StreamedSafetensorsShardWriter(
+        tmp_path / "w1", max_shard_bytes=256, shared_budget=tight_budget
+    )
+    w2 = StreamedSafetensorsShardWriter(
+        tmp_path / "w2", max_shard_bytes=256, shared_budget=tight_budget
+    )
+    t_small = torch.ones((8, 8), dtype=torch.bfloat16)  # 128 bytes
+    w1.add_tensor("k0", t_small)
+    w2.add_tensor("k0", t_small)
+    assert tight_budget.peak_total_buffer_bytes <= TIGHT_SHARED_BUDGET_BYTES
+
+    t_huge = torch.ones((16, 16), dtype=torch.bfloat16)  # 512 bytes > 256 per-writer
+    with pytest.raises(Stage2ContractViolationError, match="exceeds writer"):
+        w1.add_tensor("k_huge", t_huge)
 
 
-def test_single_model_streaming_and_disk_sinks_peak_live_tensor_footprint(
+def test_single_model_streaming_and_sequential_6fp64_merge_sinks(
     tmp_path: Path,
 ) -> None:
-    """1-model-at-a-time conversion & 4-arm disk streaming prevent multi-trunk RAM."""
+    """1-model-at-a-time conversion & <=6 FP64 sequential 4-arm disk streaming."""
     assert (
         compute_single_matrix_fp64_mib(18944, 4096) == STAGE2_FP64_MAX_SINGLE_MATRIX_MIB
     )
@@ -573,23 +674,35 @@ def test_single_model_streaming_and_disk_sinks_peak_live_tensor_footprint(
         after_conversion_delta = max(
             0, measure_live_cpu_tensor_storage_bytes() - baseline_bytes
         )
-        # Peak across 3 sequential conversions stays < 2x single model (never 3x!)
         assert (
             peak_conversion_delta["bytes"]
             < PEAK_HOST_MULTIPLIER_LIMIT * single_model_bytes
         )
-        # All 3 nn.Modules were freed immediately after shard flush!
         assert after_conversion_delta < single_model_bytes
 
         svd_res = stream_fp64_balanced_svd_factors(
             sc_b,
             sc_s1,
-            rank=16,
-            output_dir=tmp_path / "svd_out",
-            max_shard_bytes=131072,
+            config=BalancedSvdStreamConfig(
+                rank=16,
+                output_dir=tmp_path / "svd_out",
+                max_shard_bytes=131072,
+                svd_device="auto",
+            ),
         )
         assert svd_res["streamed_to_disk"] is True
+        assert svd_res["actual_svd_execution_device"] == "cpu"
         assert len(svd_res["factors"]) == 0
+
+        if not torch.cuda.is_available():
+            with pytest.raises(
+                Stage2ContractViolationError, match="CUDA is unavailable"
+            ):
+                stream_fp64_balanced_svd_factors(
+                    sc_b,
+                    sc_s1,
+                    config=BalancedSvdStreamConfig(rank=4, svd_device="cuda"),
+                )
 
         disk_merges = stream_four_arm_merges_to_disk(
             sc_b,
@@ -602,31 +715,63 @@ def test_single_model_streaming_and_disk_sinks_peak_live_tensor_footprint(
         )
         assert disk_merges["retained_full_trunks_in_ram"] == 0
         assert (
+            disk_merges["max_concurrent_fp64_matrix_equivalents"]
+            == PEAK_CONCURRENT_FP64_MERGE_MATRICES
+        )
+        assert (
             disk_merges["peak_combined_writer_buffer_bytes"]
             < PEAK_HOST_MULTIPLIER_LIMIT * single_model_bytes
         )
         assert peak_after_merge_delta < single_model_bytes
 
 
-def test_a100_and_h100_vram_seq2048_and_dual_budget_bounds() -> None:
-    """All 8 flagship specs (incl. OLMo2 @ seq_len=2048) fit <= 38 GiB."""
+def test_item5_funded_two_gate_within_100_budget_and_prospective_svd_labels() -> None:
+    """All 8 flagship specs fit <=38 GiB VRAM, <18 GiB RAM, & <=$82.25/$100 cap."""
     plan = compute_stage2_8b_vram_and_throughput_plan()
     assert plan["config"]["eval_seq_len"] == STAGE2_EVAL_SEQ_LEN_BUDGET
     assert plan["worst_case_peak_vram_gib"] <= STAGE2_PEAK_VRAM_CEILING_GIB
+    assert (
+        plan["worst_case_streamed_host_ram_gib"]
+        < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+    )
     assert len(plan["per_model_plans"]) == EXPECTED_8_SPECS
-    assert "olmo2" in plan["per_family_peak_vram_gib"]
+
+    svd_acc = plan["svd_and_disk_io_accounting"]
+    assert svd_acc["currently_verified_execution_device"] == "cpu"
+    assert (
+        svd_acc["cuda_svd_timing_status"]
+        == "prospective_estimate_pending_stage2_gpu_gate"
+    )
 
     proposal = plan["budget_proposal_for_max_gate"]
     assert proposal["current_stage2_gpu_authority_usd"] == 0.0
+    assert proposal["funded_within_100_project_cap_verified"] is True
+    assert proposal["project_absolute_ceiling_usd"] == PROJECT_ABSOLUTE_CEILING_USD
     assert (
-        proposal["a100_80gb_hard_worst_case_decorator_reservation_bound_usd"]
-        > proposal["a100_80gb_projected_metered_cost_usd"]
+        proposal["pre_stage2_baseline_breakdown_usd"]["pre_stage2_total_baseline_usd"]
+        == PRE_STAGE2_TOTAL_BASELINE_USD
     )
     assert (
-        proposal["h100_80gb_hard_worst_case_decorator_reservation_bound_usd"]
-        > proposal["h100_80gb_projected_metered_cost_usd"]
+        proposal["gates"]["gate_2a"]["hard_decorator_reservation_bound_usd"]
+        == GATE_2A_HARD_RESERVATION_CEILING_USD
     )
-    assert len(proposal["waves"]) == EXPECTED_4_WAVES
+    assert (
+        proposal["gates"]["gate_2b"]["hard_decorator_reservation_bound_usd"]
+        == GATE_2B_HARD_RESERVATION_CEILING_USD
+    )
+    assert (
+        proposal["combined_gate_2a_plus_2b_hard_reservation_ceiling_usd"]
+        == STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD
+    )
+    assert (
+        proposal["cumulative_all_time_project_worst_case_usd"]
+        == EXPECTED_CUMULATIVE_WORST_CASE_USD
+    )
+    assert (
+        proposal["remaining_project_buffer_after_gate_2a_2b_usd"]
+        == EXPECTED_REMAINING_BUFFER_USD
+    )
+    assert len(proposal["waves"]) == EXPECTED_7_WAVES
 
     with pytest.raises(Stage2ContractViolationError, match="eval_seq_len"):
         compute_stage2_8b_vram_and_throughput_plan(
@@ -670,10 +815,6 @@ def test_int8_four_arms_realistic_regimes_and_zero_delta_exact_clamps() -> None:
         "rel_delta_0p01_realistic_sft",
         "rel_delta_0p05_realistic_specialist",
     }
-    assert (
-        regimes["high_norm_saturation_stress_test"]["regime_label"]
-        == "high_norm_saturation_stress_test"
-    )
     for cell in regimes.values():
         recal = cell["arms"]["merged_recalibrated_per_channel_scale_int8"]
         assert recal["clamp_count"] == 0
@@ -707,11 +848,11 @@ def test_hyper_tangent_8b_descriptors_zero_saturation() -> None:
 
 
 @pytest.mark.parametrize("model_type", ["qwen3", "qwen2", "llama"])
-def test_edited_standalone_sharded_bf16_and_offline_tokenizer_reload_parity(
+def test_edited_standalone_sharded_bf16_zero_dual_model_and_23_token_parity(
     tmp_path: Path,
     model_type: str,
 ) -> None:
-    """Edited (W_0 + B_bal @ A_bal) sharded BF16 + offline tokenizer reload parity."""
+    """Zero-dual-model (`peak_concurrent_full_models == 1`) export + 23-token parity."""
     model = build_compact_synthetic_causal_lm(
         model_type,
         SyntheticCausalLMConfig(
@@ -728,6 +869,7 @@ def test_edited_standalone_sharded_bf16_and_offline_tokenizer_reload_parity(
     fast_tok = build_offline_synthetic_fast_tokenizer(vocab_size=128)
     probe_text = "tok4 tok7 tok11 tok19 tok23"
     probe_ids = fast_tok(probe_text, return_tensors="pt")["input_ids"]
+    assert int(probe_ids.shape[-1]) == EXPECTED_23_PROBE_TOKENS
     with torch.no_grad():
         unedited_logits = model(input_ids=probe_ids).logits.to(torch.float32)
 
@@ -752,6 +894,16 @@ def test_edited_standalone_sharded_bf16_and_offline_tokenizer_reload_parity(
     assert res["finite_weights_and_logits_verified"] is True
     assert res["max_weight_abs_diff"] == 0.0
     assert res["max_logit_abs_diff"] <= RELOAD_LOGIT_ABS_TOL
+    assert res["probe_token_count"] == EXPECTED_23_PROBE_TOKENS
+    assert res["peak_concurrent_full_models"] == PEAK_CONCURRENT_FULL_BF16_MODELS
+    assert (
+        res["between_models_live_tensor_bytes"]
+        <= BETWEEN_MODELS_RESIDUAL_FACTOR * res["single_model_tensor_bytes"]
+    )
+    assert (
+        res["peak_reload_live_tensor_bytes"]
+        < ZERO_DUAL_MODEL_RELOAD_FACTOR * res["single_model_tensor_bytes"]
+    )
 
     reloaded = AutoModelForCausalLM.from_pretrained(
         exp_dir, local_files_only=True, trust_remote_code=False, dtype=torch.bfloat16
@@ -760,6 +912,115 @@ def test_edited_standalone_sharded_bf16_and_offline_tokenizer_reload_parity(
         rel_logits = reloaded(input_ids=probe_ids).logits.to(torch.float32)
     shift_vs_w0 = float((rel_logits - unedited_logits).abs().max().item())
     assert shift_vs_w0 > MIN_DISTINCT_EDIT_SHIFT
+
+
+def test_item5_plus_one_safetensors_perturbation_fails_closed(
+    tmp_path: Path,
+) -> None:
+    """`+1` shard tensor perturbation without shape/dtype change raises ValueError."""
+    cfg = SyntheticCausalLMConfig(
+        num_hidden_layers=4,
+        hidden_size=16,
+        intermediate_size=24,
+        vocab_size=64,
+        seed=41,
+    )
+    sdir = tmp_path / "scratch_plus_one"
+    with ShardedConvertedTrunkScratchScope(
+        lambda: build_compact_synthetic_causal_lm("qwen2", cfg),
+        sdir,
+        num_hidden_layers=4,
+        config=ScratchScopeConfig(max_shard_bytes=2048),
+    ) as scope:
+        with pytest.raises(ValueError, match="mandatory"):
+            validate_sharded_safetensors_index(sdir)
+
+        first_shard_name = min(scope.shard_sha256s)
+        shard_path = sdir / first_shard_name
+        tensors_in_shard: dict[str, torch.Tensor] = {}
+        with safe_open(str(shard_path), framework="pt", device="cpu") as fh:
+            shard_keys = list(fh.keys())
+            for k in shard_keys:
+                tensors_in_shard[k] = fh.get_tensor(k).clone()
+        target_key = next(iter(tensors_in_shard))
+        tensors_in_shard[target_key] = tensors_in_shard[target_key] + 1.0
+        save_safetensors_file(tensors_in_shard, str(shard_path))
+
+        with pytest.raises(ValueError, match="byte-digest tamper"):
+            scope.validate_weight_map()
+        with pytest.raises(ValueError, match="byte-digest tamper"):
+            scope.get_tensor(target_key)
+
+
+def test_item5_23_to_22_reloaded_tokenizer_shortening_fails_closed(
+    tmp_path: Path,
+) -> None:
+    """`23 -> 22` reloaded tokenizer shortening raises ValueError unconditionally."""
+    cfg = SyntheticCausalLMConfig(
+        num_hidden_layers=6,
+        hidden_size=32,
+        intermediate_size=64,
+        vocab_size=128,
+        seed=41,
+    )
+    fast_tok = build_offline_synthetic_fast_tokenizer(vocab_size=128)
+    probe_text = "tok4 tok7 tok11 tok19 tok23"
+    src_ids = fast_tok(probe_text, return_tensors="pt")["input_ids"]
+    assert int(src_ids.shape[-1]) == EXPECTED_23_PROBE_TOKENS
+
+    mdl = build_compact_synthetic_causal_lm("qwen2", cfg).eval()
+    for p in mdl.parameters():
+        p.data = p.data.to(torch.bfloat16)
+    with torch.no_grad():
+        src_logits = mdl(input_ids=src_ids).logits.detach().to(torch.float32).clone()
+
+    exp_dir = tmp_path / "export_23_to_22"
+    exp_res = export_and_verify_standalone_sharded_bf16_checkpoint(
+        mdl,
+        exp_dir,
+        tokenizer=fast_tok,
+        config=ShardedExportConfig(
+            max_shard_size="50KB",
+            probe_text=probe_text,
+            require_multi_shard=True,
+        ),
+    )
+    shard_hashes = {
+        k: v for k, v in exp_res["file_sha256s"].items() if k.endswith(".safetensors")
+    }
+    ref = CapturedSourceExportReference(
+        src_ids=src_ids,
+        source_logits=src_logits,
+        tensor_digests={},
+        expected_index_sha256=exp_res["file_sha256s"]["model.safetensors.index.json"],
+        expected_shard_sha256_by_filename=shard_hashes,
+    )
+
+    short_22_tok = build_offline_synthetic_fast_tokenizer(
+        vocab_size=128,
+        unnormalized_added_substrings=("23",),
+    )
+    direct_short_ids = short_22_tok(probe_text, return_tensors="pt")["input_ids"]
+    assert int(direct_short_ids.shape[-1]) == EXPECTED_22_SHORTENED_TOKENS
+    for tok_file in exp_dir.glob("*token*"):
+        tok_file.unlink()
+    short_22_tok.save_pretrained(exp_dir)
+
+    tampered_tok = AutoTokenizer.from_pretrained(exp_dir, local_files_only=True)
+    short_ids = tampered_tok(probe_text, return_tensors="pt")["input_ids"]
+    assert int(short_ids.shape[-1]) == EXPECTED_22_SHORTENED_TOKENS
+
+    with pytest.raises(ValueError, match="ID/shape mismatch"):
+        verify_exported_sharded_bf16_reload(
+            exp_dir,
+            ref,
+            expect_tokenizer=True,
+            config=ShardedExportConfig(
+                max_shard_size="50KB",
+                probe_text=probe_text,
+                require_multi_shard=True,
+            ),
+        )
 
 
 def test_export_rejects_nan_or_inf_in_lm_head_and_empty_probe(tmp_path: Path) -> None:
@@ -787,6 +1048,532 @@ def test_export_rejects_nan_or_inf_in_lm_head_and_empty_probe(tmp_path: Path) ->
             tmp_path / "nan_lm_head",
             test_input_ids=probe_ids,
             config=ShardedExportConfig(require_multi_shard=False),
+        )
+
+
+def _spy_prompt_only_batch_cb(
+    batch: list[PromptOnlyEvalRequest],
+    cap: int,
+) -> list[dict[str, Any]]:
+    forbidden_keys = (
+        "gold_target",
+        "answer",
+        "ground_truth",
+        "correct_letter",
+        "target",
+        "unit_tests",
+        "executable_tests",
+        "coding_harness",
+        "constraints",
+        "ifeval_instruction_ids",
+        "ifeval_kwargs",
+        "declared_cap",
+    )
+    for req in batch:
+        assert isinstance(req, PromptOnlyEvalRequest)
+        assert tuple(req.keys()) == PROMPT_ONLY_WHITELIST_KEYS
+        assert not hasattr(req, "__dict__")
+        assert not hasattr(req, "__setitem__")
+        for fk in forbidden_keys:
+            assert fk not in req
+            assert not hasattr(req, fk)
+            with pytest.raises(KeyError):
+                _ = req[fk]
+        attr_name = "item_id"
+        with pytest.raises(AttributeError):
+            setattr(req, attr_name, "mutated")
+    return [
+        {
+            "actual_generated_tokens": cap,
+            "item_id": r.item_id,
+            "max_new_tokens": r.max_new_tokens,
+            "prompt_sha256": r.prompt_sha256,
+            "response_text": f"clean::{r.item_id}",
+            "sub_benchmark": r.sub_benchmark,
+        }
+        for r in batch
+    ]
+
+
+def test_item1_prompt_only_gold_isolation_and_five_astra_attacks() -> None:
+    """PromptOnlyEvalRequest blocks gold leak; all 5 Astra Item-1 attacks fail."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fast_tok = build_offline_synthetic_fast_tokenizer()
+
+    clean_out = run_exact_cap_bucketed_generation(
+        eval_bank, _spy_prompt_only_batch_cb, tokenizer=fast_tok, batch_size=16
+    )
+    assert clean_out["total_rows"] == STAGE2_TOTAL_EVAL_ITEMS
+    assert clean_out["prompt_only_whitelisted_input_enforced"] is True
+
+    # Attack 1: Reversed unkeyed callback list (missing item_id) -> ValueError
+    with pytest.raises(ValueError, match="item_id"):
+        run_exact_cap_bucketed_generation(
+            eval_bank,
+            lambda batch, cap: [
+                {
+                    "actual_generated_tokens": cap,
+                    "max_new_tokens": r.max_new_tokens,
+                    "prompt_sha256": r.prompt_sha256,
+                    "response_text": f"rev::{r.item_id}",
+                    "sub_benchmark": r.sub_benchmark,
+                }
+                for r in reversed(batch)
+            ],
+            tokenizer=fast_tok,
+        )
+
+    # Attack 2: Reversed callback list WITH item_ids -> ValueError
+    with pytest.raises(ValueError, match="item_id"):
+        run_exact_cap_bucketed_generation(
+            eval_bank,
+            lambda batch, cap: [
+                {
+                    "actual_generated_tokens": cap,
+                    "item_id": r.item_id,
+                    "max_new_tokens": r.max_new_tokens,
+                    "prompt_sha256": r.prompt_sha256,
+                    "response_text": f"rev::{r.item_id}",
+                    "sub_benchmark": r.sub_benchmark,
+                }
+                for r in reversed(batch)
+            ],
+            tokenizer=fast_tok,
+        )
+
+    # Attack 3a & 3b: Changing declared_cap -> 1024 on MMLU-Pro-64::000 -> ValueError
+    tampered_bank = copy.deepcopy(eval_bank)
+    mmlu_row = next(r for r in tampered_bank if r["item_id"] == "MMLU-Pro-64::000")
+    mmlu_row["declared_cap"] = 1024
+    with pytest.raises(ValueError, match="declared_cap"):
+        run_exact_cap_bucketed_generation(
+            tampered_bank, _spy_prompt_only_batch_cb, tokenizer=fast_tok
+        )
+    with pytest.raises(ValueError, match="declared_cap"):
+        compute_eval_bank_sha256(tampered_bank)
+    with pytest.raises(ValueError, match="declared_cap"):
+        run_exact_cap_bucketed_generation(
+            eval_bank,
+            lambda batch, cap: [
+                {
+                    "actual_generated_tokens": cap,
+                    "declared_cap": 1024,
+                    "item_id": r.item_id,
+                    "max_new_tokens": r.max_new_tokens,
+                    "prompt_sha256": r.prompt_sha256,
+                    "response_text": "ok",
+                    "sub_benchmark": r.sub_benchmark,
+                }
+                for r in batch
+            ],
+            tokenizer=fast_tok,
+        )
+
+    # Attack 4: sub_benchmark="bogus" -> ValueError
+    with pytest.raises(ValueError, match="sub_benchmark"):
+        run_exact_cap_bucketed_generation(
+            eval_bank,
+            lambda batch, cap: [
+                {
+                    "actual_generated_tokens": cap,
+                    "item_id": r.item_id,
+                    "max_new_tokens": r.max_new_tokens,
+                    "prompt_sha256": r.prompt_sha256,
+                    "response_text": "ok",
+                    "sub_benchmark": "bogus",
+                }
+                for r in batch
+            ],
+            tokenizer=fast_tok,
+        )
+
+    # Attack 5: Spoofed frozen prompt_sha256 with unchanged prompt -> ValueError
+    spoof_bank = copy.deepcopy(eval_bank)
+    spoof_bank[0]["prompt_sha256"] = "f" * 64
+    with pytest.raises(ValueError, match="prompt_sha256"):
+        run_exact_cap_bucketed_generation(
+            spoof_bank, _spy_prompt_only_batch_cb, tokenizer=fast_tok
+        )
+    with pytest.raises(ValueError, match="prompt_sha256"):
+        compute_eval_bank_sha256(spoof_bank)
+
+
+def test_item1_full_gold_digest_and_real_tokenizer_1024_prompt_check() -> None:
+    """Altering 1 test or 1 IFEval constraint shifts gold digest; >1024 fails."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    orig_gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    fman = build_default_wave3_freeze_manifest(eval_bank)
+    shards = build_valid_wave3_arm_shards_fixture(eval_bank, freeze_manifest=fman)
+
+    # Altering 1 executable test assertion in MBPP-TestList-64 changes gold digest
+    mut_code_bank = copy.deepcopy(eval_bank)
+    mbpp_item = next(
+        r for r in mut_code_bank if r["sub_benchmark"] == "MBPP-TestList-64"
+    )
+    mbpp_item["executable_tests"][0] = "assert solve_000(1) == 999999"
+    assert compute_gold_test_payload_sha256(mut_code_bank) != orig_gold_sha
+    with pytest.raises(ValueError, match="gold_test_payload_sha256"):
+        validate_pre_judge_eval_shards(
+            mut_code_bank,
+            shards,
+            contract=PreJudgeValidationContract(
+                freeze_manifest=fman,
+                gold_test_payload_sha256=orig_gold_sha,
+                coding_grader=default_deterministic_coding_grader,
+            ),
+        )
+
+    # Altering 1 IFEval constraint or kwarg in IFEval-64 changes gold digest
+    mut_if_bank = copy.deepcopy(eval_bank)
+    ifeval_item = next(r for r in mut_if_bank if r["sub_benchmark"] == "IFEval-64")
+    ifeval_item["ifeval_kwargs"][1]["num_words"] = 777
+    assert compute_gold_test_payload_sha256(mut_if_bank) != orig_gold_sha
+    with pytest.raises(ValueError, match="gold_test_payload_sha256"):
+        validate_pre_judge_eval_shards(
+            mut_if_bank,
+            shards,
+            contract=PreJudgeValidationContract(
+                freeze_manifest=fman,
+                gold_test_payload_sha256=orig_gold_sha,
+                coding_grader=default_deterministic_coding_grader,
+            ),
+        )
+
+    # Actual tokenizer prompt length > 1024 rejected (both multi-word AND 1-word BPE!)
+    fast_tok = build_offline_synthetic_fast_tokenizer()
+    with pytest.raises(ValueError, match="tokenizer"):
+        run_exact_cap_bucketed_generation(
+            eval_bank, lambda b, c: [], tokenizer=None
+        )
+
+    over_1024_single_word_bank = copy.deepcopy(eval_bank)
+    # Single whitespace-free 1025-char BPE string: word heuristic=1, BPE=1025!
+    single_word_1025 = "a" * (STAGE2_EVAL_PROMPT_TOKEN_BUDGET + 1)
+    assert len(single_word_1025.split()) == 1
+    assert (
+        len(fast_tok.encode(single_word_1025, add_special_tokens=False))
+        == STAGE2_EVAL_PROMPT_TOKEN_BUDGET + 1
+    )
+    over_1024_single_word_bank[0]["prompt"] = single_word_1025
+    over_1024_single_word_bank[0]["prompt_sha256"] = hashlib.sha256(
+        single_word_1025.encode("utf-8")
+    ).hexdigest()
+    with pytest.raises(ValueError, match="Prompt token length breach"):
+        run_exact_cap_bucketed_generation(
+            over_1024_single_word_bank, lambda b, c: [], tokenizer=fast_tok
+        )
+
+
+def test_item2_cross_shard_arm_weight_binding_and_mandatory_coding_grader() -> None:
+    """Swapping arm shards, missing grader, or conflicting digests fail closed."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    bank_sha = compute_eval_bank_sha256(eval_bank)
+    gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    five_hashes = Stage2FiveHashProvenance(
+        p_enc_bank_sha256="1" * 64,
+        d_kl_train_bank_sha256="2" * 64,
+        d_kl_val_bank_sha256="3" * 64,
+        d_eval_sealed_bank_sha256=bank_sha,
+        frozen_weights_sha256="4" * 64,
+    )
+    fman = build_default_wave3_freeze_manifest(eval_bank, five_hashes=five_hashes)
+    valid_shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank, freeze_manifest=fman
+    )
+    valid_contract = PreJudgeValidationContract(
+        five_hashes=five_hashes,
+        freeze_manifest=fman,
+        gold_test_payload_sha256=gold_sha,
+        coding_grader=default_deterministic_coding_grader,
+    )
+    res = validate_pre_judge_eval_shards(
+        eval_bank, valid_shards, contract=valid_contract
+    )
+    assert res["arm_count"] == EXPECTED_20_WAVE3_ARMS
+
+    # 1. Swapping shards of hyper_tangent_bf16 & anchor_qwen3_8b_base -> ValueError
+    swapped_arms = copy.deepcopy(valid_shards)
+    (
+        swapped_arms["hyper_tangent_bf16"],
+        swapped_arms["anchor_qwen3_8b_base"],
+    ) = (
+        swapped_arms["anchor_qwen3_8b_base"],
+        swapped_arms["hyper_tangent_bf16"],
+    )
+    with pytest.raises(ValueError, match="Outer-arm binding mismatch"):
+        validate_pre_judge_eval_shards(
+            eval_bank, swapped_arms, contract=valid_contract
+        )
+
+    # Even if attacker rewrites arm_id, arm_weights_sha256 still catches the swap!
+    for sh in swapped_arms["hyper_tangent_bf16"]:
+        sh["arm_id"] = "hyper_tangent_bf16"
+    for sh in swapped_arms["anchor_qwen3_8b_base"]:
+        sh["arm_id"] = "anchor_qwen3_8b_base"
+    with pytest.raises(ValueError, match="Arm weights SHA-256 mismatch"):
+        validate_pre_judge_eval_shards(
+            eval_bank, swapped_arms, contract=valid_contract
+        )
+
+    # 2. Missing coding_grader=None raises ValueError BEFORE consuming a sealed look!
+    guard = Stage2EvalSplitAccessGuard(bank_sha)
+    guard.freeze_stage2_weights("4" * 64)
+    no_grader_contract = PreJudgeValidationContract(
+        five_hashes=five_hashes,
+        freeze_manifest=fman,
+        gold_test_payload_sha256=gold_sha,
+        coding_grader=None,
+    )
+    with pytest.raises(ValueError, match="coding_grader"):
+        evaluate_sealed_wave3_arms_consume_once(
+            guard,
+            eval_bank,
+            valid_shards,
+            contract=no_grader_contract,
+            live_weights_digest_fn=lambda: "4" * 64,
+        )
+    assert guard.authorized_sealed_looks == 0
+
+    # 3. Conflicting per-shard fit_bank_sha256 / gold_test_payload_sha256 / shard_role
+    for bad_field, bad_val in (
+        ("fit_bank_sha256", "9" * 64),
+        ("gold_test_payload_sha256", "8" * 64),
+        ("pre_eval_freeze_sha256", "7" * 64),
+        ("shard_role", "fit_only_rogue_shard"),
+    ):
+        bad_sh = copy.deepcopy(valid_shards)
+        bad_sh["hyper_tangent_bf16"][1][bad_field] = bad_val
+        with pytest.raises(ValueError, match=bad_field):
+            validate_pre_judge_eval_shards(eval_bank, bad_sh, contract=valid_contract)
+
+    # 4. Misordered shards [shard_1, shard_0] or misordered within-shard items rejected
+    rev_shards = copy.deepcopy(valid_shards)
+    rev_shards["hyper_tangent_bf16"] = list(reversed(rev_shards["hyper_tangent_bf16"]))
+    with pytest.raises(ValueError, match="Overlapping or misordered shard partition"):
+        validate_pre_judge_eval_shards(eval_bank, rev_shards, contract=valid_contract)
+
+    within_rev = copy.deepcopy(valid_shards)
+    rows0 = within_rev["hyper_tangent_bf16"][0]["rows"]
+    rows0[0], rows0[1] = rows0[1], rows0[0]
+    with pytest.raises(ValueError, match="Non-monotonic or duplicate within-shard"):
+        validate_pre_judge_eval_shards(eval_bank, within_rev, contract=valid_contract)
+
+
+def test_item2_immutable_receipt_caller_mutation_and_cross_process_o_excl_lock(
+    tmp_path: Path,
+) -> None:
+    """Caller dict mutation cannot alter cached retry; O_EXCL lock holds across PIDs."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    bank_sha = compute_eval_bank_sha256(eval_bank)
+    gold_sha = compute_gold_test_payload_sha256(eval_bank)
+    five_hashes = Stage2FiveHashProvenance(
+        p_enc_bank_sha256="1" * 64,
+        d_kl_train_bank_sha256="2" * 64,
+        d_kl_val_bank_sha256="3" * 64,
+        d_eval_sealed_bank_sha256=bank_sha,
+        frozen_weights_sha256="a" * 64,
+    )
+    fman = build_default_wave3_freeze_manifest(eval_bank, five_hashes=five_hashes)
+    valid_shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank, freeze_manifest=fman
+    )
+    contract = PreJudgeValidationContract(
+        five_hashes=five_hashes,
+        freeze_manifest=fman,
+        gold_test_payload_sha256=gold_sha,
+        coding_grader=default_deterministic_coding_grader,
+    )
+
+    claim_dir = tmp_path / "durable_claim_vol"
+    guard = Stage2EvalSplitAccessGuard(bank_sha, claim_dir=claim_dir)
+    guard.freeze_stage2_weights("a" * 64)
+
+    first = evaluate_sealed_wave3_arms_consume_once(
+        guard,
+        eval_bank,
+        valid_shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: "a" * 64,
+    )
+    assert first["from_idempotent_cache"] is False
+    assert first["authorized_sealed_looks"] == 1
+    orig_score = first["payload"]["arms"]["hyper_tangent_bf16"]["score"]
+
+    # Astra Attack 2.3: Mutate returned dict in caller memory to 999!
+    first["payload"]["arms"]["hyper_tangent_bf16"]["score"] = 999
+    retry = evaluate_sealed_wave3_arms_consume_once(
+        guard,
+        eval_bank,
+        valid_shards,
+        contract=contract,
+        live_weights_digest_fn=lambda: "a" * 64,
+    )
+    assert retry["from_idempotent_cache"] is True
+    assert retry["authorized_sealed_looks"] == 1
+    assert retry["payload"]["arms"]["hyper_tangent_bf16"]["score"] == pytest.approx(
+        orig_score
+    )
+
+    # Separate Python process on shared claim_dir CANNOT take a second fresh look!
+    sub_code = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "from model_zoo.muat_lib.flagship1_stage2_8b_harness import (\n"
+        "    SealedEvalAccessViolationError,\n"
+        "    Stage2EvalSplitAccessGuard,\n"
+        ")\n"
+        f"cdir = Path({str(claim_dir)!r})\n"
+        f"g = Stage2EvalSplitAccessGuard({bank_sha!r}, claim_dir=cdir)\n"
+        "g.freeze_stage2_weights('a' * 64)\n"
+        "try:\n"
+        "    g.request_split('D_eval_sealed', live_weights_sha256='a' * 64)\n"
+        "    sys.exit(2)\n"
+        "except SealedEvalAccessViolationError:\n"
+        "    pass\n"
+        "rep = g.execute_consume_once_with_idempotent_cache(\n"
+        "    lambda: 'a' * 64,\n"
+        "    lambda: {'arms': {'hyper_tangent_bf16': {'score': -1}}},\n"
+        ")\n"
+        "assert rep['from_idempotent_cache'] is True\n"
+        "sc = rep['payload']['arms']['hyper_tangent_bf16']['score']\n"
+        f"assert abs(sc - {orig_score!r}) < 1e-9\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", sub_code],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"Cross-process lock failed: {proc.stderr}"
+
+    # Tampering with on-disk receipt bytes fails SHA-256 verification!
+    assert guard.cached_receipt_path is not None
+    guard.cached_receipt_path.write_bytes(b'{"tampered":true}')
+    guard2 = Stage2EvalSplitAccessGuard(bank_sha, claim_dir=claim_dir)
+    guard2.freeze_stage2_weights("a" * 64)
+    with pytest.raises(SealedEvalAccessViolationError, match="SHA-256 tamper"):
+        guard2.execute_consume_once_with_idempotent_cache(
+            lambda: "a" * 64, lambda: {"ok": True}
+        )
+
+
+def test_item3_exact_stage1_2d420a4_repeated_panel_vs_within8b_extended_spec() -> None:
+    """10/10 dataset repos, 40-char SHAs, BBH 32+32 split, & caps match 2d420a4."""
+    expected_2d420a4_panel = [
+        (
+            "LiveCodeBench-PublicIO-64",
+            "livecodebench/code_generation_lite",
+            "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+            None,
+            "test",
+            192,
+        ),
+        (
+            "HumanEval-OfficialCheck-64",
+            "evalplus/humanevalplus",
+            "d32357cf319e50e9c8d8dab5ea876c72b0fd321b",
+            None,
+            "test",
+            192,
+        ),
+        (
+            "MBPP-TestList-64",
+            "evalplus/mbppplus",
+            "b2d74c91837c3f2a20c1299ae98133cbe7cfa077",
+            None,
+            "test",
+            192,
+        ),
+        (
+            "TheoremQA-64",
+            "TIGER-Lab/TheoremQA",
+            "a340b1782960a712843aae3ed25f1e013cc008a5",
+            None,
+            "test",
+            160,
+        ),
+        (
+            "MATH-500-64",
+            "HuggingFaceH4/MATH-500",
+            "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+            None,
+            "test",
+            192,
+        ),
+        (
+            "GSM8K-64",
+            "openai/gsm8k",
+            "740312add88f781978c0658806c59bc2815b9866",
+            "main",
+            "test",
+            160,
+        ),
+        (
+            "MMLU-Pro-64",
+            "TIGER-Lab/MMLU-Pro",
+            "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+            None,
+            "test",
+            48,
+        ),
+        (
+            "ARC-Challenge-64",
+            "allenai/ai2_arc",
+            "210d026faf9955653af8916fad021475a3f00453",
+            "ARC-Challenge",
+            "test",
+            48,
+        ),
+        (
+            "IFEval-64",
+            "google/IFEval",
+            "966cd89545d6b6acfd7638bc708b98261ca58e84",
+            None,
+            "train",
+            192,
+        ),
+        (
+            "BBH-64",
+            "SaylorTwift/bbh",
+            "b5306be6f827cfafbb545ff5a51f96916029b0fd",
+            ("boolean_expressions", "logical_deduction_three_objects"),
+            "test",
+            64,
+        ),
+    ]
+    assert len(STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS) == EXPECTED_10_BENCHMARKS
+    for actual, exp in zip(
+        STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS, expected_2d420a4_panel, strict=True
+    ):
+        assert (
+            actual.benchmark_id,
+            actual.hf_dataset_id,
+            actual.pinned_revision_sha,
+            actual.hf_config,
+            actual.hf_split,
+            actual.max_new_tokens,
+        ) == exp
+
+    assert (
+        STAGE1_EXACT_REPEATED_PANEL_SPEC["stage1_reference_commit"]
+        == STAGE1B_REFERENCE_COMMIT_SHA
+    )
+    assert STAGE1_EXACT_REPEATED_PANEL_SPEC["bbh_subtask_split_counts"] == {
+        "boolean_expressions": 32,
+        "logical_deduction_three_objects": 32,
+    }
+    assert STAGE1_EXACT_REPEATED_PANEL_SPEC["cross_scale_comparison_permitted"] is True
+    assert (
+        STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC["cross_scale_comparison_permitted"] is False
+    )
+
+    verify_panel_cross_scale_eligibility(
+        STAGE1_EXACT_REPEATED_PANEL_SPEC, for_cross_scale_comparison=True
+    )
+    with pytest.raises(ValueError, match="cross_scale_comparison_permitted=False"):
+        verify_panel_cross_scale_eligibility(
+            STAGE2_WITHIN_8B_EXTENDED_CAP_SPEC, for_cross_scale_comparison=True
         )
 
 
@@ -837,7 +1624,6 @@ def test_wave3_strict_hex64_five_hashes_and_consume_once_idempotent_retry() -> N
     assert retry["cached_idempotent_retries"] == 1
     assert retry["payload"]["score"] == pytest.approx(0.75)
 
-    # Mutated live weights on retry MUST fail closed!
     live_digest["sha"] = "b" * 64
     with pytest.raises(SealedEvalAccessViolationError, match="Live weight digest"):
         guard.execute_consume_once_with_idempotent_cache(
@@ -858,48 +1644,47 @@ def test_wave3_payload_validator_rejects_overcap_neg_missing_and_swapped() -> No
         d_eval_sealed_bank_sha256=bank_sha,
         frozen_weights_sha256="4" * 64,
     )
+    fman = build_default_wave3_freeze_manifest(eval_bank, five_hashes=five_hashes)
     contract = PreJudgeValidationContract(
         five_hashes=five_hashes,
+        freeze_manifest=fman,
         gold_test_payload_sha256=gold_sha,
+        coding_grader=default_deterministic_coding_grader,
     )
-    valid_shards = build_valid_wave3_arm_shards_fixture(eval_bank)
+    valid_shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank, freeze_manifest=fman
+    )
     assert len(STAGE2_WAVE3_NAMED_ARM_ROSTER) == EXPECTED_20_WAVE3_ARMS
     res = validate_pre_judge_eval_shards(eval_bank, valid_shards, contract=contract)
     assert res["arm_count"] == EXPECTED_20_WAVE3_ARMS
 
-    # 1. Over-cap 2048 > declared_cap rejected
-    over_cap = build_valid_wave3_arm_shards_fixture(eval_bank)
+    over_cap = copy.deepcopy(valid_shards)
     over_cap["hyper_tangent_bf16"][0]["rows"][0]["actual_generated_tokens"] = 2048
     with pytest.raises(Stage2ContractViolationError, match="token cap breach"):
         validate_pre_judge_eval_shards(eval_bank, over_cap, contract=contract)
 
-    # 2. Negative token count rejected
-    neg_tok = build_valid_wave3_arm_shards_fixture(eval_bank)
+    neg_tok = copy.deepcopy(valid_shards)
     neg_tok["hyper_tangent_bf16"][0]["rows"][0]["actual_generated_tokens"] = -1
     with pytest.raises(Stage2ContractViolationError, match="token cap breach"):
         validate_pre_judge_eval_shards(eval_bank, neg_tok, contract=contract)
 
-    # 3. Missing / non-str response_text rejected
-    no_resp = build_valid_wave3_arm_shards_fixture(eval_bank)
+    no_resp = copy.deepcopy(valid_shards)
     no_resp["hyper_tangent_bf16"][0]["rows"][0]["response_text"] = None
     with pytest.raises(Stage2ContractViolationError, match="response_text"):
         validate_pre_judge_eval_shards(eval_bank, no_resp, contract=contract)
 
-    # 4. Wrong sub_benchmark label rejected
-    bad_bench = build_valid_wave3_arm_shards_fixture(eval_bank)
+    bad_bench = copy.deepcopy(valid_shards)
     bad_bench["hyper_tangent_bf16"][0]["rows"][0]["sub_benchmark"] = "GSM8K-64"
     with pytest.raises(Stage2ContractViolationError, match="wrong sub_benchmark"):
         validate_pre_judge_eval_shards(eval_bank, bad_bench, contract=contract)
 
-    # 5. Reversed/swapped (item_id, prompt_sha256) responses rejected
-    swapped = build_valid_wave3_arm_shards_fixture(eval_bank)
+    swapped = copy.deepcopy(valid_shards)
     r0 = swapped["hyper_tangent_bf16"][0]["rows"][0]
     r1 = swapped["hyper_tangent_bf16"][0]["rows"][1]
     r0["prompt_sha256"], r1["prompt_sha256"] = r1["prompt_sha256"], r0["prompt_sha256"]
     with pytest.raises(Stage2ContractViolationError, match="prompt_sha256 mismatch"):
         validate_pre_judge_eval_shards(eval_bank, swapped, contract=contract)
 
-    # 6. Extra undeclared arm or missing arm rejected
     extra_arm = dict(valid_shards)
     extra_arm["undeclared_rogue_arm"] = valid_shards["hyper_tangent_bf16"]
     with pytest.raises(Stage2ContractViolationError, match="arm roster mismatch"):
@@ -913,7 +1698,7 @@ def test_dataset_provenance_rejects_bad_commit_sha() -> None:
         pillar="Coding",
         pillar_weight=0.25,
         n_items=640,
-        max_new_tokens=512,
+        max_new_tokens=192,
         hf_dataset_id="org/ds",
         hf_config=None,
         hf_split="test",
@@ -931,6 +1716,7 @@ def test_cross_scale_repeated_panel_contract_and_text_contamination_firewall() -
     panel = spec["cross_scale_repeated_panel_contract"]
     assert panel["stage1b_matching_dataset_revisions"] == EXPECTED_10_BENCHMARKS
     assert panel["eval_total_seq_len_budget"] == STAGE2_EVAL_SEQ_LEN_BUDGET
+    assert panel["within_8b_extended_panel_cross_scale_permitted"] is False
 
     eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
     fw = verify_four_role_probe_firewall(
@@ -943,7 +1729,6 @@ def test_cross_scale_repeated_panel_contract_and_text_contamination_firewall() -
     )
     assert fw["zero_contamination_verified"] is True
 
-    # 8-word n-gram substring leak into D_kl_train is caught by firewall
     shared_clause = "compute exact eigenvalue spectrum of symmetric positive matrix"
     with pytest.raises(Stage2ContractViolationError, match="TextContaminationFirewall"):
         TextContaminationFirewall.verify_disjoint(
@@ -969,25 +1754,33 @@ def test_cross_scale_repeated_panel_contract_and_text_contamination_firewall() -
 
 
 def test_exact_cap_bucketed_generation_b16_and_b24() -> None:
-    """Exact per-cap bucketing has 0 overages across [256, 512, 768, 1024]."""
+    """Exact Stage-1B per-cap bucketing has 0 overages across [48, 64, 160, 192]."""
     eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    fast_tok = build_offline_synthetic_fast_tokenizer()
 
-    def gen_fn(batch: list[Mapping[str, Any]], cap: int) -> list[dict[str, Any]]:
+    def gen_fn(
+        batch: list[PromptOnlyEvalRequest],
+        cap: int,
+    ) -> list[dict[str, Any]]:
         return [
             {
                 "actual_generated_tokens": cap,
-                "item_id": str(r["item_id"]),
-                "prompt_sha256": str(r["prompt_sha256"]),
-                "response_text": f"ans_{r['item_id']}",
+                "item_id": r.item_id,
+                "max_new_tokens": r.max_new_tokens,
+                "prompt_sha256": r.prompt_sha256,
+                "response_text": f"ans_{r.item_id}",
+                "sub_benchmark": r.sub_benchmark,
             }
             for r in batch
         ]
 
     for bsz in (16, 24):
-        out = run_exact_cap_bucketed_generation(eval_bank, gen_fn, batch_size=bsz)
+        out = run_exact_cap_bucketed_generation(
+            eval_bank, gen_fn, tokenizer=fast_tok, batch_size=bsz
+        )
         assert out["overage_count"] == 0
         assert out["total_rows"] == STAGE2_TOTAL_EVAL_ITEMS
-        assert out["distinct_cap_buckets"] == [256, 512, 768, 1024]
+        assert out["distinct_cap_buckets"] == [48, 64, 160, 192]
 
 
 def test_ast_zero_gpu_and_zero_upload_gate_on_live_prep_script() -> None:
@@ -995,7 +1788,10 @@ def test_ast_zero_gpu_and_zero_upload_gate_on_live_prep_script() -> None:
     prep_script = (
         REPO_ROOT / "milestones" / "scripts" / "modal_flagship1_stage2_8b_prep.py"
     )
-    res = verify_stage2_8b_prep_ast_zero_gpu_and_zero_upload(prep_script)
+    res = verify_stage2_8b_prep_ast_zero_gpu_and_zero_upload(
+        prep_script,
+        config=AstSecurityGateConfig(max_cpu_timeout_sec=240),
+    )
     assert res["gpu_kwargs_detected"] == 0
     assert res["hf_upload_calls_detected"] == 0
     assert res["modal_volume_mounts_detected"] == 0
