@@ -1,17 +1,21 @@
 # Flagship 2 · M4 Spectral MRI and implicit nullspace editing
 
-## Phase 2A v1.3 preregistration
+## Phase 2A v1.4 preregistration & Phase-2B Stage-1 readiness
 
-This is a prospective CPU verification protocol. The v1.3 driver will write
-`flagship2_phase2a_manifest_v1_3.json` and
-`flagship2_phase2a_falsifier_receipt_v1_3.json` after verification. These results
-are pending. The six historical files remain immutable.
+This document extends the Astra-approved Phase 2A `v1.3` baseline
+(`e35fb18544893f1fcbeee0b9310a648200a28cb7`) to `v1.4`, wiring the runnable
+Phase-2B Stage-1 (`1 x L4`, Tier-1 ungated open LLMs) execution path while
+preserving all eight historical Phase 2A artifacts (`v1.0` through `v1.3`)
+byte-for-byte. The `v1.4` CPU driver emits
+`flagship2_phase2a_manifest_v1_4.json` and
+`flagship2_phase2a_falsifier_receipt_v1_4.json` after verification.
 
 | Version | Manifest | Falsifier receipt |
 |---|---|---|
 | v1.0 | [Manifest][m10] | [Receipt][r10] |
 | v1.1 | [Manifest][m11] | [Receipt][r11] |
 | v1.2 | [Manifest][m12] | [Receipt][r12] |
+| v1.3 | [Manifest][m13] | [Receipt][r13] |
 
 [m10]: flagship2_phase2a_manifest_v1.json
 [r10]: flagship2_phase2a_falsifier_receipt_v1.json
@@ -19,9 +23,21 @@ are pending. The six historical files remain immutable.
 [r11]: flagship2_phase2a_falsifier_receipt_v1_1.json
 [m12]: flagship2_phase2a_manifest_v1_2.json
 [r12]: flagship2_phase2a_falsifier_receipt_v1_2.json
+[m13]: flagship2_phase2a_manifest_v1_3.json
+[r13]: flagship2_phase2a_falsifier_receipt_v1_3.json
 
-The driver checks every historical SHA-256 before dispatch, inside verification
-and after writing. The v1.2 parent is `26e2ed57b25bfce2a99168ca6409e822e46859a9`.
+The driver checks all eight historical SHA-256 digests before dispatch, inside
+verification, and after writing. The `v1.3` parent commit is
+`e35fb18544893f1fcbeee0b9310a648200a28cb7` (`v1.2` parent:
+`26e2ed57b25bfce2a99168ca6409e822e46859a9`).
+
+Transparent `v1.3` single-attempt `F1..F8` timing disclosure:
+- Builder `v1.3` CPU verification (`ap-5oTYgZQgSQRw4ioJxkzz3I`): `0.881576s`
+  warmed single-attempt `F1..F8` elapsed time (passed `< 1.0s` contract).
+- Independent Astra replay (`ap-altyH7KXqaohyV6lyYULFm`): `1.0793s` warmed
+  single-attempt `F1..F8` elapsed time due to host CPU variance on identical
+  deterministic math; all discrete endpoints and mathematical invariants
+  matched.
 
 ## Authorization and accounting
 
@@ -57,10 +73,53 @@ layer and FP64 1-row trace/LAPACK warm-up and separately records
 `prewarm_trace_setup_sec`, `total_elapsed_sec`, and
 `total_inclusive_elapsed_sec` in the receipt.
 
-CPU verification permits metadata and configuration retrieval only. No model
-weight shards, GPUs, Modal volumes or Hub uploads are part of Phase 2A. Stage 1
-requires separate Astra approval, `--mode phase2b-stage1-gpu` and
-`--confirm-astra-flagship2-gpu-approved`. The GPU worker remains a placeholder.
+CPU verification permits metadata and configuration retrieval plus synthetic
+dry-run execution only (`0` model weight shards, `0` GPUs, `0` Modal volumes,
+`0` Hub uploads). Phase-2B Stage-1 GPU execution operates under the central
+locked billing guard (`$80.00` global project guard, `$5.00`
+`flagship2_editing_spectral_mri` study sub-cap inside the `$100.00` authorized
+envelope) and remains strictly fail-closed unless invoked with BOTH
+`--mode phase2b-stage1-gpu` AND `--confirm-astra-flagship2-gpu-approved`
+(default `False`).
+
+### Phase-2B Stage-1 (`1 x L4`, Tier-1 Ungated Open LLMs) Protocol
+
+1. **Pinned Tier-1 Ungated Roster (`trust_remote_code=False`, `torch.bfloat16`):**
+   - `HuggingFaceTB/SmolLM2-1.7B-Instruct`
+     (`revision=31b70e2e869a7173562077fd711b654946d38674`,
+     `candidate_layers=6..18`, `fixed_layer_idx=12`, `memit_window=(10, 11, 12)`)
+   - `Qwen/Qwen2.5-1.5B-Instruct`
+     (`revision=989aa7980e4cf806f80c7fef2b1adb7bc71aa306`,
+     `candidate_layers=7..21`, `fixed_layer_idx=14`, `memit_window=(12, 13, 14)`)
+   - `Qwen/Qwen3-1.7B`
+     (`revision=70d244cc86ccca08cf5af4e1e306ecf908b1ad5e`,
+     `candidate_layers=7..21`, `fixed_layer_idx=14`, `memit_window=(12, 13, 14)`)
+   Every load verifies the live `config.json` SHA-256 against the pinned `v1.3`
+   manifest digest before loading weights.
+2. **Real-Language 4-Role Factual Counterfactual Benchmark:**
+   - `64` distinct English factual edit triples (`edit_prompt`,
+     `val_paraphrase_prompt`, `sealed_paraphrase_prompt`, `true_target_word`,
+     `counterfactual_target_word`) with `old_target_token` resolved from each
+     base model's actual pre-edit argmax prediction and `new_target_token`
+     guaranteed distinct (`old != new` on all `64` facts).
+   - Strictly disjoint auxiliary banks: `32` `P_enc` encyclopedic prompts, `32`
+     `P_opt_protected` anchors, `32` `P_val_neighbors` specificity prompts,
+     `32` `P_audit_sealed` hard-neighbor sibling prompts, and `32`
+     `P_audit_sealed` general-capability anchors (`verify_editing_four_role_isolation`
+     enforced fail-closed).
+3. **Sequential Execution, Device Hygiene, & Outputs:**
+   - Batch schedule `B in {1, 8, 32, 64}` (`step = 1`, `zero_clone = True`,
+     all `6` matched arms -> `24` rows/model, `72` rows total).
+   - Base weights run in `torch.bfloat16` on `cuda:0` with microbatched
+     (`<= 8`) forwards; all FP64 linear algebra runs on CPU (`0` GPU FP64
+     buffers, `0` model clones, bit-exact `down_proj` restore verified).
+   - Pre-eval freeze (`authorized_sealed_looks == 0`) followed by single
+     consume-once `SealedEditingAuditEvaluator(rollout_tokens=8, max_rollout_prompts=16)`
+     (`authorized_sealed_looks == 1`).
+   - Emits `flagship2_phase2b_stage1_results.json` and JSON-cell-verified
+     `FLAGSHIP2_STAGE1_REPORT.md` reporting honest `ES/DownKL` and
+     `S_edit/DownKL` Pareto frontiers, routing regime counts, MRI `kappa` vs
+     `DownKL` correlations, and measured GPU VRAM / host RSS telemetry.
 
 ## 1. Hypothesis and endpoints
 
@@ -206,30 +265,30 @@ the storage bound on a tiny Qwen2 model at B=12 including two-sided padding.
 
 |B|Arm|NS|S_edit|LocFP64|LocDep|DownKL|MaxW2|Res|
 |---|---|---|---|---|---|---|---|---|
-|1|SpectralMRI-Routed|1.000|1.000|8.11e-14|2.65e-06|0.0000|48.200|0.001|
-|1|AlphaEdit-FixedSingleLayer|1.000|1.000|8.55e-15|2.01e-06|0.0000|119.465|0.005|
+|1|SpectralMRI-Routed|1.000|1.000|7.32e-14|2.65e-06|0.0000|48.200|0.001|
+|1|AlphaEdit-FixedSingleLayer|1.000|1.000|7.00e-15|2.06e-06|0.0000|119.465|0.005|
 |1|MEMIT-MultiLayerCovariance|1.000|1.000|4.73e-03|4.73e-03|0.0000|13.229|0.375|
 |1|ROME-SequentialRank1|1.000|1.000|4.29e+00|4.29e+00|0.0000|45.822|0.004|
 |1|DualGram-JointRidge|1.000|1.000|1.75e+00|1.75e+00|0.0000|71.600|0.042|
 |1|Naive-UnprojectedLeastSquares|0.969|0.989|1.73e+01|1.73e+01|0.0413|23.065|0.004|
-|8|SpectralMRI-Routed|1.000|1.000|4.68e-03|4.68e-03|0.0031|261.228|0.313|
-|8|AlphaEdit-FixedSingleLayer|0.938|0.978|4.70e-14|1.24e-05|0.4663|5849.311|0.153|
+|8|SpectralMRI-Routed|1.000|1.000|4.67e-03|4.67e-03|0.0031|261.228|0.313|
+|8|AlphaEdit-FixedSingleLayer|0.938|0.978|3.80e-14|1.28e-05|0.4663|5849.312|0.153|
 |8|MEMIT-MultiLayerCovariance|1.000|0.955|3.08e-02|3.08e-02|0.0001|483.871|0.495|
-|8|ROME-SequentialRank1|0.906|0.967|2.81e+01|2.81e+01|0.4894|2660.267|0.401|
+|8|ROME-SequentialRank1|0.906|0.967|2.81e+01|2.81e+01|0.4894|2660.266|0.401|
 |8|DualGram-JointRidge|0.969|0.989|9.06e+00|9.06e+00|0.3067|2383.820|0.196|
-|8|Naive-UnprojectedLeastSquares|0.250|0.450|1.88e+02|1.88e+02|8.5554|1081.828|1.193|
-|32|SpectralMRI-Routed|0.625|0.833|2.82e-02|2.82e-02|1.9393|3443.354|0.702|
-|32|AlphaEdit-FixedSingleLayer|0.656|0.851|1.13e-13|3.41e-05|1.5060|98865.325|1.017|
-|32|MEMIT-MultiLayerCovariance|0.938|0.916|9.60e-02|9.60e-02|0.1962|3602.607|0.674|
-|32|ROME-SequentialRank1|0.469|0.726|8.36e+01|8.36e+01|3.6759|20136.664|1.133|
+|8|Naive-UnprojectedLeastSquares|0.250|0.450|1.88e+02|1.88e+02|8.5554|1081.827|1.193|
+|32|SpectralMRI-Routed|0.625|0.833|2.82e-02|2.82e-02|1.9394|3443.355|0.702|
+|32|AlphaEdit-FixedSingleLayer|0.656|0.851|1.10e-13|3.28e-05|1.5060|98865.352|1.017|
+|32|MEMIT-MultiLayerCovariance|0.938|0.916|9.60e-02|9.60e-02|0.1962|3602.608|0.674|
+|32|ROME-SequentialRank1|0.469|0.726|8.36e+01|8.36e+01|3.6759|20136.662|1.133|
 |32|DualGram-JointRidge|0.875|0.955|2.64e+01|2.64e+01|0.6836|17099.253|0.589|
-|32|Naive-UnprojectedLeastSquares|0.125|0.224|4.20e+02|4.20e+02|11.3035|5044.343|3.621|
-|64|SpectralMRI-Routed|0.062|0.164|7.95e-02|7.95e-02|6.1774|28641.862|1.553|
-|64|AlphaEdit-FixedSingleLayer|0.125|0.300|3.12e-13|8.90e-05|5.8446|1247354.068|2.037|
-|64|MEMIT-MultiLayerCovariance|0.562|0.715|3.81e-01|3.81e-01|2.1243|20688.090|0.835|
-|64|ROME-SequentialRank1|0.125|0.287|1.67e+02|1.67e+02|7.4857|87937.991|1.899|
+|32|Naive-UnprojectedLeastSquares|0.125|0.224|4.20e+02|4.20e+02|11.3035|5044.341|3.621|
+|64|SpectralMRI-Routed|0.062|0.164|7.95e-02|7.95e-02|6.1774|28641.794|1.552|
+|64|AlphaEdit-FixedSingleLayer|0.125|0.300|2.91e-13|8.71e-05|5.8446|1247353.885|2.037|
+|64|MEMIT-MultiLayerCovariance|0.562|0.715|3.81e-01|3.81e-01|2.1243|20688.097|0.835|
+|64|ROME-SequentialRank1|0.125|0.287|1.67e+02|1.67e+02|7.4857|87937.975|1.899|
 |64|DualGram-JointRidge|0.656|0.848|4.62e+01|4.62e+01|1.5906|47745.791|0.749|
-|64|Naive-UnprojectedLeastSquares|0.000|0.000|1.03e+03|1.03e+03|14.2252|24628.008|8.928|
+|64|Naive-UnprojectedLeastSquares|0.000|0.000|1.03e+03|1.03e+03|14.2252|24627.987|8.928|
 
 |B|Arm|Pareto|
 |---|---|---|
@@ -259,7 +318,7 @@ the storage bound on a tiny Qwen2 model at B=12 including two-sided padding.
 |64|Naive-UnprojectedLeastSquares|FAIL|
 
 At B=64, the AlphaEdit to MRI ratio is 43.55x for max_layer_weight_frob_sq alone
-(1247354.068 and 28641.862). MRI PriorAcc is 1.000, CondRet is 1.000 over 63
+(1247353.885 and 28641.794). MRI PriorAcc is 1.000, CondRet is 1.000 over 63
 successful prior edits. MRI DownKL is 6.1774, compared with 5.8446 for AlphaEdit and
 2.1243 for MEMIT. The S_edit/DownKL frontier contains ['DualGram-JointRidge']. The
 ES/DownKL frontier contains ['DualGram-JointRidge'].

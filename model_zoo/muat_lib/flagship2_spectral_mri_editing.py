@@ -1,4 +1,4 @@
-"""Flagship 2 (v1.3): Spectral MRI Pre-Edit Crowding & Implicit Nullspace Editing.
+"""Flagship 2 (v1.4): Spectral MRI Pre-Edit Crowding & Implicit Nullspace Editing.
 
 Implements:
 1. Exact unclamped single-vector 1 / (1 - c^2) squared Frobenius norm-amplification
@@ -33,12 +33,14 @@ import hashlib
 import io
 import json
 import math
+import os
 import re
+import resource
 import tempfile
 import time
 import tokenize
 import warnings
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from pathlib import Path
@@ -978,8 +980,8 @@ def _get_traced_fp64_1row_linalg_kernels(
         s0_ub = torch.minimum(frob_p, torch.pow(g_sq, 0.25))
         tau = svd_tol_t * torch.maximum(s0_ub, torch.ones_like(svd_tol_t))
         gamma = 1.05 * tau
-        g_shift = g_sym.clone()
-        g_shift.diagonal(0).add_(-(gamma * gamma))
+        neg_g2 = -(gamma * gamma)
+        g_shift = g_sym + torch.diag_embed(neg_g2.expand_as(g_sym.diagonal(0)))
         _, info_s = torch.linalg.cholesky_ex(g_shift)
         chol_g, info_g = torch.linalg.cholesky_ex(g_sym)
         return g_sym, tr_g, frob_p, chol_g, info_s, info_g
@@ -991,8 +993,9 @@ def _get_traced_fp64_1row_linalg_kernels(
         lam_t: torch.Tensor,
         w_t: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        g_pp = (h_prot64 @ h_prot64.transpose(0, 1)) * w_t
-        g_pp.diagonal(0).add_(lam_t)
+        g_pp = (h_prot64 @ h_prot64.transpose(0, 1)) * w_t + torch.diag_embed(
+            lam_t.expand_as(h_prot64[:, 0])
+        )
         hp_kt = h_prot64 @ h_tgt64.transpose(0, 1)
         chol_m, info_m = torch.linalg.cholesky_ex(g_pp)
         z_p = torch.cholesky_solve(hp_kt, chol_m)
@@ -1001,7 +1004,27 @@ def _get_traced_fp64_1row_linalg_kernels(
         dw_m = delta_y64.transpose(0, 1) @ (u_row / denom_m)
         return dw_m, info_m
 
-    triple = (_chol_solve_1row_fp64, _chol_factor_check_fp64, _memit_woodbury_1row_fp64)
+    with torch.no_grad(), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        dt_w = torch.ones((1, 8), dtype=torch.float64, device=device)
+        dy_w = torch.ones((1, 4), dtype=torch.float64, device=device)
+        dp_w = torch.eye(3, 8, dtype=torch.float64, device=device)
+        dc_w = torch.eye(3, dtype=torch.float64, device=device)
+        ds_w = _get_fp64_scalar(device, 1e-6)
+        dl_w = _get_fp64_scalar(device, 1e-2)
+        dw_w = _get_fp64_scalar(device, 1.0)
+        tr_cs = torch.jit.trace(
+            _chol_solve_1row_fp64, (dt_w, dp_w, dc_w), check_trace=False
+        )
+        tr_cf = torch.jit.trace(
+            _chol_factor_check_fp64, (dp_w, ds_w), check_trace=False
+        )
+        tr_mm = torch.jit.trace(
+            _memit_woodbury_1row_fp64,
+            (dt_w, dy_w, dp_w, dl_w, dw_w),
+            check_trace=False,
+        )
+    triple = (tr_cs, tr_cf, tr_mm)
     _TRACED_FP64_1ROW_LINALG_CACHE[cache_key] = triple
     return triple
 
@@ -1015,10 +1038,11 @@ def _warmup_traced_fp64_1row_linalg_kernels(device: torch.device) -> None:
     with torch.no_grad():
         t_w = torch.ones((1, 144), dtype=torch.float64, device=device)
         y_w48 = torch.ones((1, 48), dtype=torch.float64, device=device)
-        p_w = torch.eye(32, 144, dtype=torch.float64, device=device)
-        _, _, _, c_w, _, _ = tr_cf(p_w, tol_t)
-        _ = tr_cs(t_w, p_w, c_w)
-        _ = tr_mm(t_w, y_w48, p_w, lam_t, w_t)
+        for n_w in (8, 32):
+            p_w = torch.eye(n_w, 144, dtype=torch.float64, device=device)
+            _, _, _, c_w, _, _ = tr_cf(p_w, tol_t)
+            _ = tr_cs(t_w, p_w, c_w)
+            _ = tr_mm(t_w, y_w48, p_w, lam_t, w_t)
 
 
 def _protected_rank_and_proj_row_1row(
@@ -1132,15 +1156,13 @@ def _protected_rank_and_proj_row_1row(
                 hp_sq_c = max(float((hp_c * hp_c).sum().item()), 0.0)
                 p_vec_c = t64 - hp_c
                 proj_sq_c = max(float((p_vec_c * p_vec_c).sum().item()), 0.0)
-                cur_tr_c = False
-                if has_truncated_out is not None or (
-                    save_for_next_append and carry_box is not None
-                ):
+                cur_tr_c: bool | None = None
+                if has_truncated_out is not None:
                     lim_k = min(n_p, d_ff)
                     s0_c = max(prev_s0, 1e-300)
                     if keep_new >= lim_k:
                         cur_tr_c = False
-                    elif (prev_has_tr and keep_new <= prev_keep) or (
+                    elif (prev_has_tr is True and keep_new <= prev_keep) or (
                         not has_extra_row and prev_hp_sq > (1e-6 * s0_c) ** 2
                     ):
                         cur_tr_c = True
@@ -1154,8 +1176,7 @@ def _protected_rank_and_proj_row_1row(
                         cur_tr_c = bool(
                             float(sv_c[keep_new].item()) > 0.0
                         )
-                    if has_truncated_out is not None:
-                        has_truncated_out[0] = cur_tr_c
+                    has_truncated_out[0] = cur_tr_c
                 if (
                     save_for_next_append
                     and carry_box is not None
@@ -1432,12 +1453,9 @@ def _protected_rank_and_proj_row_1row(
                     sig_disc_max = (
                         float(sigmas[-keep - 1].item()) if keep < n_p else 0.0
                     )
-                    need_tr = has_truncated_out is not None or (
-                        save_for_next_append and carry_box is not None
-                    )
-                    cur_tr_e = False
+                    cur_tr_e: bool | None = None
                     sig_keep_min = float(sigmas[-keep].item())
-                    if need_tr:
+                    if has_truncated_out is not None:
                         if keep >= min(n_p, d_ff):
                             cur_tr_e = False
                         elif sig_disc_max > 1e-6 * max(s0, 1e-300):
@@ -1455,7 +1473,6 @@ def _protected_rank_and_proj_row_1row(
                                 cur_tr_e = bool(
                                     float(torch.linalg.svdvals(p64)[keep].item()) > 0.0
                                 )
-                    if has_truncated_out is not None:
                         has_truncated_out[0] = cur_tr_e
                     if save_for_next_append and carry_box is not None:
                         th_hi_e = _consistent_rank_tol(
@@ -3861,13 +3878,113 @@ def _get_traced_fp32_layer_kernels(
             ),
             check_trace=False,
         )
-        tr_l23_2p = _l23_2p_fn
-        tr_l123_2p = _l123_2p_fn
+        dx_r2 = torch.zeros((2, 2, d_m), dtype=torch.float32, device=device)
+        dk_r2 = torch.zeros((2, 2, d_ff), dtype=torch.float32, device=device)
+        dx_s3 = torch.zeros((3, 3, d_m), dtype=torch.float32, device=device)
+        dk_s3 = torch.zeros((3, 3, d_ff), dtype=torch.float32, device=device)
+        dp_t2 = torch.zeros((2, 2, d_m), dtype=torch.float32, device=device)
+        de_t1 = torch.zeros((1, 2, d_m), dtype=torch.float32, device=device)
+        tr_l23_2p = torch.jit.trace(
+            _l23_2p_fn,
+            (
+                dx_r2,
+                dk_r2,
+                dx_s3,
+                dk_s3,
+                dp_t2,
+                de_t1,
+                dw_dn,
+                dw_q,
+                dw_kv,
+                dw_o,
+                dw_gu,
+                dw_n,
+                dw_n,
+                dw_dn,
+            ),
+            check_trace=False,
+        )
+        tr_l123_2p = torch.jit.trace(
+            _l123_2p_fn,
+            (
+                dx_r2,
+                dk_r2,
+                dx_s3,
+                dk_s3,
+                dp_t2,
+                de_t1,
+                dw_dn,
+                dw_qkv,
+                dw_o,
+                dw_gu,
+                dw_n,
+                dw_n,
+                db,
+                dw_dn,
+                dw_q,
+                dw_kv,
+                dw_o,
+                dw_gu,
+                dw_n,
+                dw_n,
+                dw_dn,
+            ),
+            check_trace=False,
+        )
         db6 = _get_causal_bias_fp32(6, device)
         dx6_w = torch.zeros((2, 6, d_m), dtype=torch.float32, device=device)
+        dp_w32 = torch.zeros((32, 2, d_m), dtype=torch.float32, device=device)
         for _p0 in range(2):
             _ = tr_post(dx6_w, dw_qkv, dw_o, dw_gu, dw_n, dw_n, db6)
             _ = tr_last(dx6_w, dw_q, dw_kv, dw_o, dw_gu, dw_n, dw_n, dw_dn)
+            for b_e in (1, 14):
+                b_tot = 32 + b_e
+                dxs_w = torch.zeros(
+                    (b_tot, 3, d_m), dtype=torch.float32, device=device
+                )
+                dks_w = torch.zeros(
+                    (b_tot, 3, d_ff), dtype=torch.float32, device=device
+                )
+                de_w = torch.zeros((b_e, 2, d_m), dtype=torch.float32, device=device)
+                _ = tr_l23_2p(
+                    dx_r2,
+                    dk_r2,
+                    dxs_w,
+                    dks_w,
+                    dp_w32,
+                    de_w,
+                    dw_dn,
+                    dw_q,
+                    dw_kv,
+                    dw_o,
+                    dw_gu,
+                    dw_n,
+                    dw_n,
+                    dw_dn,
+                )
+                _ = tr_l123_2p(
+                    dx_r2,
+                    dk_r2,
+                    dxs_w,
+                    dks_w,
+                    dp_w32,
+                    de_w,
+                    dw_dn,
+                    dw_qkv,
+                    dw_o,
+                    dw_gu,
+                    dw_n,
+                    dw_n,
+                    db,
+                    dw_dn,
+                    dw_q,
+                    dw_kv,
+                    dw_o,
+                    dw_gu,
+                    dw_n,
+                    dw_n,
+                    dw_dn,
+                )
             for b_w in (1, 14, 32):
                 dx_w = torch.zeros((b_w, 5, d_m), dtype=torch.float32, device=device)
                 dk_w = torch.zeros((b_w, 5, d_ff), dtype=torch.float32, device=device)
@@ -4492,14 +4609,30 @@ def compute_live_model_weight_digests(
     }
 
 
+def _model_device(model: nn.Module) -> torch.device:
+    """Return the device of the model's first parameter in O(1) (default CPU)."""
+    if isinstance(model, MiniatureCausalTransformerLM):
+        return model.embed_tokens.weight.device
+    for param in model.parameters():
+        return param.device
+    return torch.device("cpu")
+
+
 def _forward_model_logits(
     model: nn.Module,
     input_ids: torch.Tensor,
     attention_mask: torch.Tensor | None = None,
 ) -> torch.Tensor:
     """Invoke MiniatureCausalTransformerLM or HF PreTrainedModel with exact masking."""
+    model_dev = _model_device(model)
     if isinstance(model, MiniatureCausalTransformerLM):
-        return model(input_ids, attention_mask=attention_mask)
+        ids_m = input_ids if input_ids.device == model_dev else input_ids.to(model_dev)
+        mask_m = (
+            attention_mask
+            if (attention_mask is None or attention_mask.device == model_dev)
+            else attention_mask.to(model_dev)
+        )
+        return model(ids_m, attention_mask=mask_m)
     if attention_mask is not None:
         _ = resolve_last_nonpad_token_indices(input_ids, attention_mask)
     if _has_masked_positions(attention_mask):
@@ -4507,7 +4640,10 @@ def _forward_model_logits(
         valid, groups = _group_active_token_subbatches(input_ids, attention_mask)
         out_logits: torch.Tensor | None = None
         for _act_len, r_idxs, sub_ids in groups:
-            sub_out = model(input_ids=sub_ids, use_cache=False)
+            sub_ids_dev = (
+                sub_ids if sub_ids.device == model_dev else sub_ids.to(model_dev)
+            )
+            sub_out = model(input_ids=sub_ids_dev, use_cache=False)
             sub_log = sub_out.logits if hasattr(sub_out, "logits") else sub_out
             if out_logits is None:
                 out_logits = torch.zeros(
@@ -4516,11 +4652,17 @@ def _forward_model_logits(
                     device=sub_log.device,
                 )
             for g_i, row_i in enumerate(r_idxs):
-                out_logits[row_i, valid[row_i], :] = sub_log[g_i]
+                v_row = (
+                    valid[row_i]
+                    if valid.device == out_logits.device
+                    else valid[row_i].to(out_logits.device)
+                )
+                out_logits[row_i, v_row, :] = sub_log[g_i]
         assert out_logits is not None
         return out_logits
 
-    out = model(input_ids=input_ids, use_cache=False)
+    ids_dev = input_ids if input_ids.device == model_dev else input_ids.to(model_dev)
+    out = model(input_ids=ids_dev, use_cache=False)
     return out.logits if hasattr(out, "logits") else out
 
 
@@ -4534,10 +4676,17 @@ def _extract_single_chunk_keys_and_residual(
     collect_all_nonpad_keys: bool = False,
 ) -> tuple[dict[int, torch.Tensor], torch.Tensor, torch.Tensor]:
     if isinstance(model, MiniatureCausalTransformerLM):
+        model_dev = _model_device(model)
+        ids_m = input_ids if input_ids.device == model_dev else input_ids.to(model_dev)
+        mask_m = (
+            attention_mask
+            if (attention_mask is None or attention_mask.device == model_dev)
+            else attention_mask.to(model_dev)
+        )
         return model.forward_with_captured_keys(
-            input_ids,
+            ids_m,
             layer_indices,
-            attention_mask=attention_mask,
+            attention_mask=mask_m,
             collect_all_nonpad_keys=collect_all_nonpad_keys,
         )
 
@@ -4586,18 +4735,23 @@ def _extract_single_chunk_keys_and_residual(
     def _make_key_hook(ell_idx: int) -> Any:
         def _hook(_mod: nn.Module, args: tuple[Any, ...]) -> None:
             x_in = args[0]
-            if collect_all_nonpad_keys:
-                captured_keys[ell_idx] = (
-                    x_in.reshape(-1, x_in.shape[-1]).detach().clone()
-                )
-            else:
-                captured_keys[ell_idx] = x_in[:, -1, :].detach().clone()
+            t_k = (
+                x_in.reshape(-1, x_in.shape[-1]).detach()
+                if collect_all_nonpad_keys
+                else x_in[:, -1, :].detach()
+            )
+            captured_keys[ell_idx] = (
+                t_k.cpu().clone() if t_k.device.type != "cpu" else t_k.clone()
+            )
 
         return _hook
 
     def _norm_pre_hook(_mod: nn.Module, args: tuple[Any, ...]) -> None:
         x_res = args[0]
-        captured_pre_norm.append(x_res[:, -1, :].detach().clone())
+        t_r = x_res[:, -1, :].detach()
+        captured_pre_norm.append(
+            t_r.cpu().clone() if t_r.device.type != "cpu" else t_r.clone()
+        )
 
     try:
         for ell in layer_indices:
@@ -4605,7 +4759,9 @@ def _extract_single_chunk_keys_and_residual(
             handles.append(dp.register_forward_pre_hook(_make_key_hook(ell)))
         handles.append(norm_mod.register_forward_pre_hook(_norm_pre_hook))
         logits_full = _forward_model_logits(model, input_ids, None)
-        last_logits = logits_full[:, -1, :].detach().clone()
+        t_l = logits_full[:, -1, :].detach()
+        last_logits = t_l.cpu().clone() if t_l.device.type != "cpu" else t_l.clone()
+        del logits_full
     finally:
         for h_ref in handles:
             h_ref.remove()
@@ -4674,15 +4830,26 @@ def compute_closed_form_target_residual_shifts(
 ) -> torch.Tensor:
     """Compute deterministic FP64 desired final-residual shifts DeltaR* for B edits."""
     norm_mod, head_mod = get_final_norm_and_lm_head(model)
-    r64 = last_residual.detach().to(torch.float64)
-    w_new64 = head_mod.weight[new_target_tokens].detach().to(torch.float64)
-    w_old64 = head_mod.weight[old_target_tokens].detach().to(torch.float64)
+    r64 = last_residual.detach().to(device="cpu", dtype=torch.float64)
+    head_dev = head_mod.weight.device
+    new_idx = (
+        new_target_tokens
+        if new_target_tokens.device == head_dev
+        else new_target_tokens.to(head_dev)
+    )
+    old_idx = (
+        old_target_tokens
+        if old_target_tokens.device == head_dev
+        else old_target_tokens.to(head_dev)
+    )
+    w_new64 = head_mod.weight[new_idx].detach().to(device="cpu", dtype=torch.float64)
+    w_old64 = head_mod.weight[old_idx].detach().to(device="cpu", dtype=torch.float64)
     norm_w = getattr(norm_mod, "weight", None)
     eps = float(getattr(norm_mod, "eps", 1e-6))
     nw64 = (
-        norm_w.detach().to(torch.float64)
+        norm_w.detach().to(device="cpu", dtype=torch.float64)
         if norm_w is not None
-        else torch.ones(r64.shape[1], dtype=torch.float64, device=r64.device)
+        else torch.ones(r64.shape[1], dtype=torch.float64, device="cpu")
     )
     inv_nw = 1.0 / nw64.clamp_min(1e-6)
     gain_scale = 1.0 + (target_margin / 24.0) - step_reg
@@ -4737,7 +4904,7 @@ def compute_p_enc_layer_sensing(
     raw_stats: dict[int, tuple[int, int, float, float, float, float, bool]] = {}
     energies: list[float] = []
     for ell in c_layers:
-        h64 = enc_keys[ell].to(torch.float64)
+        h64 = enc_keys[ell].to(device="cpu", dtype=torch.float64)
         n_k, d_ff = h64.shape
         mean_energy = float((h64 * h64).sum().item()) / max(n_k, 1)
         rms_scale = math.sqrt(max(mean_energy, 0.0))
@@ -5790,18 +5957,25 @@ def measure_three_protected_drift_metrics(
     local_fp64 = 0.0
     local_deployed = 0.0
     for ell in edited_layers:
-        dw64 = layer_deltas_fp64[ell].to(torch.float64)
+        dw64 = layer_deltas_fp64[ell].to(device="cpu", dtype=torch.float64)
         hk = base_keys[ell]
-        hk64 = hk.to(torch.float64)
+        hk64 = hk.to(device="cpu", dtype=torch.float64)
         shift64 = hk64 @ dw64.transpose(0, 1)
         local_fp64 = max(local_fp64, float(torch.linalg.norm(shift64).item()))
 
         dp_base = get_mlp_down_proj_linear(base_model, ell)
         dp_ed = get_mlp_down_proj_linear(edited_model, ell)
-        dep_dtype = dp_base.weight.dtype
-        hk_dep = hk.to(dep_dtype)
-        out_base = dp_base(hk_dep).to(torch.float64)
-        out_ed = dp_ed(hk_dep).to(torch.float64)
+        hk_dep_b = hk.to(device=dp_base.weight.device, dtype=dp_base.weight.dtype)
+        out_base = dp_base(hk_dep_b).detach().to(device="cpu", dtype=torch.float64)
+        hk_dep_e = (
+            hk_dep_b
+            if (
+                dp_ed.weight.device == dp_base.weight.device
+                and dp_ed.weight.dtype == dp_base.weight.dtype
+            )
+            else hk.to(device=dp_ed.weight.device, dtype=dp_ed.weight.dtype)
+        )
+        out_ed = dp_ed(hk_dep_e).detach().to(device="cpu", dtype=torch.float64)
         local_deployed = max(
             local_deployed, float(torch.linalg.norm(out_ed - out_base).item())
         )
@@ -5817,8 +5991,8 @@ def measure_three_protected_drift_metrics(
             collect_all_nonpad_keys=False,
             microbatch_size=microbatch_size,
         )
-    b_log64 = base_logits.to(torch.float64)
-    e_log64 = ed_logits.to(torch.float64)
+    b_log64 = base_logits.to(device="cpu", dtype=torch.float64)
+    e_log64 = ed_logits.to(device="cpu", dtype=torch.float64)
     max_logit_diff = float((e_log64 - b_log64).abs().max().item())
     b_logp = F.log_softmax(b_log64, dim=-1)
     e_logp = F.log_softmax(e_log64, dim=-1)
@@ -6058,7 +6232,9 @@ def _materialized_artifact_model(
             for ell in touch_layers:
                 dp = get_mlp_down_proj_linear(target_mod, ell)
                 if ell in weights:
-                    dp.weight.copy_(weights[ell])
+                    dp.weight.copy_(
+                        weights[ell].to(device=dp.weight.device, dtype=dp.weight.dtype)
+                    )
                 elif ell in dep_deltas:
                     base64 = local_backup[ell].to(
                         device=dp.weight.device, dtype=torch.float64
@@ -6265,10 +6441,13 @@ def score_compiled_model_on_p_val(
         (),
         attention_mask=val_para.attention_mask,
     )
-    p_log64 = para_logits.to(torch.float64)
+    p_log64 = para_logits.to(device="cpu", dtype=torch.float64)
     preds = torch.argmax(p_log64, dim=-1)
     val_ps = float(
-        (preds == val_para.new_target_tokens).to(torch.float64).mean().item()
+        (preds == val_para.new_target_tokens.to(preds.device))
+        .to(torch.float64)
+        .mean()
+        .item()
     )
 
     _, _, base_nbr_logits = extract_last_token_keys_and_residual(
@@ -6553,10 +6732,12 @@ class SpectralMRIImplicitEditor:
                 )
                 if step_sol.routing_decision.abstained:
                     raise RuntimeError("Realized layer update breached routing policy")
-                dw64 = step_sol.layer_deltas[ell].to(torch.float64)
+                dw64 = step_sol.layer_deltas[ell].to(device="cpu", dtype=torch.float64)
                 dp_mod = get_mlp_down_proj_linear(edited, ell)
                 with torch.no_grad():
-                    dp_mod.weight.add_(dw64.to(dp_mod.weight.dtype))
+                    dp_mod.weight.add_(
+                        dw64.to(device=dp_mod.weight.device, dtype=dp_mod.weight.dtype)
+                    )
                 if clean_backup is not None:
                     deployed_deltas_cpu[ell] = (
                         dp_mod.weight.detach().cpu().to(torch.float64)
@@ -6623,12 +6804,18 @@ class SpectralMRIImplicitEditor:
                         ),
                     )
                     dp_e = get_mlp_down_proj_linear(edited, ell)
-                    hk_dep = hk_e.to(dp_e.weight.dtype)
-                    out_ed = dp_e(hk_dep).to(torch.float64)
+                    hk_dep = hk_e.to(
+                        device=dp_e.weight.device, dtype=dp_e.weight.dtype
+                    )
+                    out_ed = dp_e(hk_dep).detach().to(device="cpu", dtype=torch.float64)
                     w_b = clean_backup[ell].to(
                         device=dp_e.weight.device, dtype=dp_e.weight.dtype
                     )
-                    out_base = F.linear(hk_dep, w_b, dp_e.bias).to(torch.float64)
+                    out_base = (
+                        F.linear(hk_dep, w_b, dp_e.bias)
+                        .detach()
+                        .to(device="cpu", dtype=torch.float64)
+                    )
                     local_dep = max(
                         local_dep, float(torch.linalg.norm(out_ed - out_base).item())
                     )
@@ -6775,9 +6962,9 @@ class SpectralMRIImplicitEditor:
                     _, _, e_nbr_log = extract_last_token_keys_and_residual(
                         ed_mod, v_nbr, (), attention_mask=v_nbr_m
                     )
+                p_preds = torch.argmax(p_log.to(torch.float64), dim=-1)
                 v_ps = float(
-                    (torch.argmax(p_log.to(torch.float64), dim=-1)
-                     == v_para.new_target_tokens)
+                    (p_preds == v_para.new_target_tokens.to(p_preds.device))
                     .to(torch.float64)
                     .mean()
                     .item()
@@ -7099,7 +7286,9 @@ class MatchedAccessEditingChallengerSuite:
                 dw_m = self._solve_memit_woodbury_fp64(ht, rem_y, hp)
                 dp_mod = get_mlp_down_proj_linear(edited_memit, ell)
                 with torch.no_grad():
-                    dp_mod.weight.add_(dw_m.to(dp_mod.weight.dtype))
+                    dp_mod.weight.add_(
+                        dw_m.to(device=dp_mod.weight.device, dtype=dp_mod.weight.dtype)
+                    )
                 if clean_memit is not None:
                     memit_dep_deltas[ell] = (
                         dp_mod.weight.detach().cpu().to(torch.float64)
@@ -7165,12 +7354,18 @@ class MatchedAccessEditingChallengerSuite:
                         ),
                     )
                     dp_e = get_mlp_down_proj_linear(edited_memit, ell)
-                    hk_dep = hk_m.to(dp_e.weight.dtype)
-                    out_ed = dp_e(hk_dep).to(torch.float64)
+                    hk_dep = hk_m.to(
+                        device=dp_e.weight.device, dtype=dp_e.weight.dtype
+                    )
+                    out_ed = dp_e(hk_dep).detach().to(device="cpu", dtype=torch.float64)
                     w_b = clean_memit[ell].to(
                         device=dp_e.weight.device, dtype=dp_e.weight.dtype
                     )
-                    out_b = F.linear(hk_dep, w_b, dp_e.bias).to(torch.float64)
+                    out_b = (
+                        F.linear(hk_dep, w_b, dp_e.bias)
+                        .detach()
+                        .to(device="cpu", dtype=torch.float64)
+                    )
                     loc_dep_m = max(
                         loc_dep_m, float(torch.linalg.norm(out_ed - out_b).item())
                     )
@@ -7456,7 +7651,9 @@ class MatchedAccessEditingChallengerSuite:
         try:
             dp_mod = get_mlp_down_proj_linear(edited, layer_idx)
             with torch.no_grad():
-                dp_mod.weight.add_(dw64.to(dp_mod.weight.dtype))
+                dp_mod.weight.add_(
+                    dw64.to(device=dp_mod.weight.device, dtype=dp_mod.weight.dtype)
+                )
             if clean_1 is not None:
                 dep_deltas[layer_idx] = (
                     dp_mod.weight.detach().cpu().to(torch.float64)
@@ -7491,12 +7688,18 @@ class MatchedAccessEditingChallengerSuite:
             if use_zero_clone:
                 assert clean_1 is not None
                 hk = base_prot_keys[layer_idx]
-                hk_dep = hk.to(dp_mod.weight.dtype)
-                out_ed = dp_mod(hk_dep).to(torch.float64)
+                hk_dep = hk.to(
+                    device=dp_mod.weight.device, dtype=dp_mod.weight.dtype
+                )
+                out_ed = dp_mod(hk_dep).detach().to(device="cpu", dtype=torch.float64)
                 w_b = clean_1[layer_idx].to(
                     device=dp_mod.weight.device, dtype=dp_mod.weight.dtype
                 )
-                out_b = F.linear(hk_dep, w_b, dp_mod.bias).to(torch.float64)
+                out_b = (
+                    F.linear(hk_dep, w_b, dp_mod.bias)
+                    .detach()
+                    .to(device="cpu", dtype=torch.float64)
+                )
                 loc_dep = float(torch.linalg.norm(out_ed - out_b).item())
                 _, _, ed_p_log = extract_last_token_keys_and_residual(
                     edited,
@@ -7696,20 +7899,33 @@ def compile_sequential_accumulated_schedule(
     d_mod_seq = int(base_all_edit_res.shape[1])
     sqrt_d_seq = math.sqrt(d_mod_seq)
     nw64_seq = (
-        norm_w_seq.detach().to(torch.float64)
+        norm_w_seq.detach().to(device="cpu", dtype=torch.float64)
         if norm_w_seq is not None
-        else torch.ones(
-            d_mod_seq, dtype=torch.float64, device=base_all_edit_res.device
-        )
+        else torch.ones(d_mod_seq, dtype=torch.float64, device="cpu")
     )
     inv_nw_seq = (1.0 / nw64_seq.clamp_min(1e-6)).unsqueeze(0)
+    head_dev_seq = head_mod_seq.weight.device
+    new_tok_seq = (
+        all_edit_set.new_target_tokens
+        if all_edit_set.new_target_tokens.device == head_dev_seq
+        else all_edit_set.new_target_tokens.to(head_dev_seq)
+    )
+    old_tok_seq = (
+        all_edit_set.old_target_tokens
+        if all_edit_set.old_target_tokens.device == head_dev_seq
+        else all_edit_set.old_target_tokens.to(head_dev_seq)
+    )
     u_new_all64 = F.normalize(
-        head_mod_seq.weight[all_edit_set.new_target_tokens].detach().to(torch.float64)
+        head_mod_seq.weight[new_tok_seq]
+        .detach()
+        .to(device="cpu", dtype=torch.float64)
         * inv_nw_seq,
         dim=-1,
     )
     u_old_all64 = F.normalize(
-        head_mod_seq.weight[all_edit_set.old_target_tokens].detach().to(torch.float64)
+        head_mod_seq.weight[old_tok_seq]
+        .detach()
+        .to(device="cpu", dtype=torch.float64)
         * inv_nw_seq,
         dim=-1,
     )
@@ -7719,8 +7935,8 @@ def compile_sequential_accumulated_schedule(
     ) -> torch.Tensor:
         r64_s = (
             res_row.detach()
-            if res_row.dtype == torch.float64
-            else res_row.detach().to(torch.float64)
+            if (res_row.dtype == torch.float64 and res_row.device.type == "cpu")
+            else res_row.detach().to(device="cpu", dtype=torch.float64)
         )
         u_n = u_new_all64[s_idx : s_idx + 1]
         u_o = u_old_all64[s_idx : s_idx + 1]
@@ -8077,11 +8293,20 @@ def compile_sequential_accumulated_schedule(
     base_out_by_layer_dep: dict[int, torch.Tensor] = {}
     for ell in c_layers:
         dp_b = get_mlp_down_proj_linear(base_model, ell)
-        base_prot_keys64[ell] = base_prot_keys[ell].to(torch.float64)
-        hk_dep_b = base_prot_keys[ell].to(dp_b.weight.dtype)
+        base_prot_keys64[ell] = base_prot_keys[ell].to(
+            device="cpu", dtype=torch.float64
+        )
+        hk_dep_b = base_prot_keys[ell].to(device="cpu", dtype=dp_b.weight.dtype)
         base_prot_keys_dep[ell] = hk_dep_b
-        base_out_by_layer_dep[ell] = dp_b(hk_dep_b).to(torch.float64)
-    b_log64_pre = base_prot_logits.to(torch.float64)
+        hk_dep_dev = (
+            hk_dep_b
+            if hk_dep_b.device == dp_b.weight.device
+            else hk_dep_b.to(dp_b.weight.device)
+        )
+        base_out_by_layer_dep[ell] = (
+            dp_b(hk_dep_dev).detach().to(device="cpu", dtype=torch.float64)
+        )
+    b_log64_pre = base_prot_logits.to(device="cpu", dtype=torch.float64)
     b_lp_pre = F.log_softmax(b_log64_pre, dim=-1)
     b_prob_pre = torch.exp(b_lp_pre)
 
@@ -8976,7 +9201,9 @@ def compile_sequential_accumulated_schedule(
                                     if 3 in muat_carry_box:
                                         muat_carry_box[3][0] = None
                                 dp_m = get_mlp_down_proj_linear(working_model, ell)
-                                dw_m_dep = dw_m64.to(dp_m.weight.dtype)
+                                dw_m_dep = dw_m64.to(
+                                    device=dp_m.weight.device, dtype=dp_m.weight.dtype
+                                )
                                 dp_m.weight.add_(dw_m_dep)
                                 if (
                                     use_muat_fast
@@ -9058,7 +9285,11 @@ def compile_sequential_accumulated_schedule(
                         used_layers.add(fixed_layer_idx)
                         touched_this_step.append(fixed_layer_idx)
                         dp_a = get_mlp_down_proj_linear(working_model, fixed_layer_idx)
-                        dp_a.weight.add_(dw_a64.to(dp_a.weight.dtype))
+                        dp_a.weight.add_(
+                            dw_a64.to(
+                                device=dp_a.weight.device, dtype=dp_a.weight.dtype
+                            )
+                        )
                     del dw_a64
                     if step_idx + 1 < max_b:
                         q_cur = alpha_inc_basis.v_prot
@@ -9369,7 +9600,12 @@ def compile_sequential_accumulated_schedule(
                             used_layers.add(ell)
                             touched_this_step.append(ell)
                             dp_mm = get_mlp_down_proj_linear(working_model, ell)
-                            dp_mm.weight.add_(dw_mm.to(dp_mm.weight.dtype))
+                            dp_mm.weight.add_(
+                                dw_mm.to(
+                                    device=dp_mm.weight.device,
+                                    dtype=dp_mm.weight.dtype,
+                                )
+                            )
                         del dw_mm
 
                 elif arm_name == "ROME-SequentialRank1":
@@ -9410,7 +9646,9 @@ def compile_sequential_accumulated_schedule(
                         used_layers.add(fixed_layer_idx)
                         touched_this_step.append(fixed_layer_idx)
                         dp_r = get_mlp_down_proj_linear(working_model, fixed_layer_idx)
-                        dp_r.weight.add_(dw_r.to(dp_r.weight.dtype))
+                        dp_r.weight.add_(
+                            dw_r.to(device=dp_r.weight.device, dtype=dp_r.weight.dtype)
+                        )
                     del dw_r
 
                 elif arm_name == "DualGram-JointRidge":
@@ -9472,7 +9710,11 @@ def compile_sequential_accumulated_schedule(
                         used_layers.add(fixed_layer_idx)
                         touched_this_step.append(fixed_layer_idx)
                         dp_d = get_mlp_down_proj_linear(working_model, fixed_layer_idx)
-                        dp_d.weight.add_(dw_d64.to(dp_d.weight.dtype))
+                        dp_d.weight.add_(
+                            dw_d64.to(
+                                device=dp_d.weight.device, dtype=dp_d.weight.dtype
+                            )
+                        )
                     del dw_d64
 
                 else:
@@ -9495,7 +9737,11 @@ def compile_sequential_accumulated_schedule(
                         used_layers.add(fixed_layer_idx)
                         touched_this_step.append(fixed_layer_idx)
                         dp_nv = get_mlp_down_proj_linear(working_model, fixed_layer_idx)
-                        dp_nv.weight.add_(dw_nv.to(dp_nv.weight.dtype))
+                        dp_nv.weight.add_(
+                            dw_nv.to(
+                                device=dp_nv.weight.device, dtype=dp_nv.weight.dtype
+                            )
+                        )
                     del dw_nv
 
                 for touched_ell in set(touched_this_step):
@@ -9679,7 +9925,14 @@ def compile_sequential_accumulated_schedule(
                             local_fp64_b = max(local_fp64_b, leak_e)
                             dp_cur = get_mlp_down_proj_linear(working_model, ell)
                             deployed.store(ell, dp_cur.weight)
-                            out_ed_b = dp_cur(base_prot_keys_dep[ell]).to(torch.float64)
+                            hk_dep_cur = base_prot_keys_dep[ell]
+                            if hk_dep_cur.device != dp_cur.weight.device:
+                                hk_dep_cur = hk_dep_cur.to(dp_cur.weight.device)
+                            out_ed_b = (
+                                dp_cur(hk_dep_cur)
+                                .detach()
+                                .to(device="cpu", dtype=torch.float64)
+                            )
                             local_dep_b = max(
                                 local_dep_b,
                                 float(
@@ -10758,9 +11011,6 @@ def _recompute_and_verify_live_artifact_state(
             recomp_local_fp64 = 0.0
             recomp_local_dep = 0.0
         else:
-            mod_dev = get_mlp_down_proj_linear(base_model, 0).weight.device
-            p_ids_d = p_ids.to(mod_dev)
-            p_mask_d = p_mask.to(mod_dev) if p_mask is not None else None
             used_precomp_base_prot = False
             if (
                 art.arm_name == MUAT_BUILDER_ARM_NAME
@@ -10769,9 +11019,9 @@ def _recompute_and_verify_live_artifact_state(
             ):
                 prot_k_live, _, _ = extract_last_token_keys_and_residual(
                     live_ed_mod,
-                    p_ids_d,
+                    p_ids,
                     ed_layers,
-                    attention_mask=p_mask_d,
+                    attention_mask=p_mask,
                     collect_all_nonpad_keys=rec.protect_all_nonpad_tokens,
                 )
             elif precomputed_base_prot_keys is not None and all(
@@ -10784,9 +11034,9 @@ def _recompute_and_verify_live_artifact_state(
             else:
                 prot_k_live, _, _ = extract_last_token_keys_and_residual(
                     base_model,
-                    p_ids_d,
+                    p_ids,
                     ed_layers,
-                    attention_mask=p_mask_d,
+                    attention_mask=p_mask,
                     collect_all_nonpad_keys=rec.protect_all_nonpad_tokens,
                 )
             recomp_local_fp64 = 0.0
@@ -10806,9 +11056,7 @@ def _recompute_and_verify_live_artifact_state(
                     recomp_local_fp64 = max(recomp_local_fp64, cached_dr[0])
                     recomp_local_dep = max(recomp_local_dep, cached_dr[1])
                     continue
-                dw64_d = deltas[ell].to(
-                    device=hk.device, dtype=torch.float64
-                )
+                dw64_d = deltas[ell].to(device="cpu", dtype=torch.float64)
                 cached_eval_ell = (
                     precomputed_base_prot_eval.get(ell)
                     if (
@@ -10820,22 +11068,28 @@ def _recompute_and_verify_live_artifact_state(
                 hk64 = (
                     cached_eval_ell[0]
                     if cached_eval_ell is not None
-                    else hk.to(torch.float64)
+                    else hk.to(device="cpu", dtype=torch.float64)
                 )
                 shift64 = hk64 @ dw64_d.transpose(0, 1)
                 del dw64_d
                 drift = float(torch.linalg.norm(shift64).item())
                 _require_finite(drift)
                 recomp_local_fp64 = max(recomp_local_fp64, drift)
-                hk_dep = hk.to(dp_e.weight.dtype)
+                hk_dep = hk.to(device=dp_e.weight.device, dtype=dp_e.weight.dtype)
                 if direct_weights is not None and ell in direct_weights:
-                    w_ed_d = direct_weights[ell].detach().to(
-                        device=hk_dep.device, dtype=dp_e.weight.dtype
+                    w_ed_d = (
+                        direct_weights[ell]
+                        .detach()
+                        .to(device=dp_e.weight.device, dtype=dp_e.weight.dtype)
                     )
-                    out_ed = F.linear(hk_dep, w_ed_d, dp_e.bias).to(torch.float64)
+                    out_ed = (
+                        F.linear(hk_dep, w_ed_d, dp_e.bias)
+                        .detach()
+                        .to(device="cpu", dtype=torch.float64)
+                    )
                     del w_ed_d
                 else:
-                    out_ed = dp_e(hk_dep).to(torch.float64)
+                    out_ed = dp_e(hk_dep).detach().to(device="cpu", dtype=torch.float64)
                 if cached_eval_ell is not None:
                     out_b = cached_eval_ell[1]
                 elif (
@@ -10846,10 +11100,21 @@ def _recompute_and_verify_live_artifact_state(
                     wb_d = clean_slice_backup[ell].to(
                         device=dp_e.weight.device, dtype=dp_e.weight.dtype
                     )
-                    out_b = F.linear(hk_dep, wb_d, dp_e.bias).to(torch.float64)
+                    out_b = (
+                        F.linear(hk_dep, wb_d, dp_e.bias)
+                        .detach()
+                        .to(device="cpu", dtype=torch.float64)
+                    )
                 else:
                     dp_b = get_mlp_down_proj_linear(base_model, ell)
-                    out_b = dp_b(hk_dep).to(torch.float64)
+                    hk_dep_b = (
+                        hk_dep
+                        if hk_dep.device == dp_b.weight.device
+                        else hk_dep.to(dp_b.weight.device)
+                    )
+                    out_b = (
+                        dp_b(hk_dep_b).detach().to(device="cpu", dtype=torch.float64)
+                    )
                 deployed_drift = float(torch.linalg.norm(out_ed - out_b))
                 _require_finite(deployed_drift)
                 recomp_local_dep = max(recomp_local_dep, deployed_drift)
@@ -11044,26 +11309,22 @@ def build_pre_eval_freeze_payload(
                 precomp_prot_k = prot_keys_cache[pk_key]
                 precomp_prot_ev = prot_eval_cache[pk_key]
             else:
-                mod_dev = get_mlp_down_proj_linear(base_model, 0).weight.device
-                p_ids_d = muat_a.frozen_p_opt_protected_input_ids.to(mod_dev)
-                p_m_d = (
-                    muat_a.frozen_p_opt_protected_attention_mask.to(mod_dev)
-                    if muat_a.frozen_p_opt_protected_attention_mask is not None
-                    else None
-                )
                 precomp_prot_k, _, _ = extract_last_token_keys_and_residual(
                     base_model,
-                    p_ids_d,
+                    muat_a.frozen_p_opt_protected_input_ids,
                     ref_rec.candidate_layers,
-                    attention_mask=p_m_d,
+                    attention_mask=muat_a.frozen_p_opt_protected_attention_mask,
                     collect_all_nonpad_keys=ref_rec.protect_all_nonpad_tokens,
                 )
                 precomp_prot_ev = {}
                 for ell_k, hk_v in precomp_prot_k.items():
                     dp_bk = get_mlp_down_proj_linear(base_model, ell_k)
+                    hk_dep_k = hk_v.to(
+                        device=dp_bk.weight.device, dtype=dp_bk.weight.dtype
+                    )
                     precomp_prot_ev[ell_k] = (
-                        hk_v.to(torch.float64),
-                        dp_bk(hk_v.to(dp_bk.weight.dtype)).to(torch.float64),
+                        hk_v.to(device="cpu", dtype=torch.float64),
+                        dp_bk(hk_dep_k).detach().to(device="cpu", dtype=torch.float64),
                     )
                 prot_keys_cache[pk_key] = precomp_prot_k
                 prot_eval_cache[pk_key] = precomp_prot_ev
@@ -12013,18 +12274,13 @@ class SealedEditingAuditEvaluator:
                         precomp_prot_k = prot_keys_verify[pk_key_v]
                         precomp_prot_ev_v = prot_eval_verify[pk_key_v]
                     else:
-                        mod_dev = get_mlp_down_proj_linear(base_model, 0).weight.device
-                        p_ids_d = muat_a.frozen_p_opt_protected_input_ids.to(mod_dev)
-                        p_m_d = (
-                            muat_a.frozen_p_opt_protected_attention_mask.to(mod_dev)
-                            if muat_a.frozen_p_opt_protected_attention_mask is not None
-                            else None
-                        )
                         precomp_prot_k, _, _ = extract_last_token_keys_and_residual(
                             base_model,
-                            p_ids_d,
+                            muat_a.frozen_p_opt_protected_input_ids,
                             muat_a.access_record.candidate_layers,
-                            attention_mask=p_m_d,
+                            attention_mask=(
+                                muat_a.frozen_p_opt_protected_attention_mask
+                            ),
                             collect_all_nonpad_keys=(
                                 muat_a.access_record.protect_all_nonpad_tokens
                             ),
@@ -12032,9 +12288,14 @@ class SealedEditingAuditEvaluator:
                         precomp_prot_ev_v = {}
                         for ell_kv, hk_vv in precomp_prot_k.items():
                             dp_bkv = get_mlp_down_proj_linear(base_model, ell_kv)
+                            hk_dep_kv = hk_vv.to(
+                                device=dp_bkv.weight.device, dtype=dp_bkv.weight.dtype
+                            )
                             precomp_prot_ev_v[ell_kv] = (
-                                hk_vv.to(torch.float64),
-                                dp_bkv(hk_vv.to(dp_bkv.weight.dtype)).to(torch.float64),
+                                hk_vv.to(device="cpu", dtype=torch.float64),
+                                dp_bkv(hk_dep_kv)
+                                .detach()
+                                .to(device="cpu", dtype=torch.float64),
                             )
                         prot_keys_verify[pk_key_v] = precomp_prot_k
                         prot_eval_verify[pk_key_v] = precomp_prot_ev_v
@@ -12735,7 +12996,13 @@ class SealedEditingAuditEvaluator:
                 .to(torch.float64)
             )
         full = _forward_model_logits(model, input_ids, attention_mask)
-        return full[rows, last_idx, :].double()
+        rows_d = rows if rows.device == full.device else rows.to(full.device)
+        last_d = last_idx if last_idx.device == full.device else last_idx.to(
+            full.device
+        )
+        out_last = full[rows_d, last_d, :].detach()
+        del full
+        return out_last.to(device="cpu", dtype=torch.float64)
 
     def _score_from_last_logits(
         self,
@@ -12744,8 +13011,8 @@ class SealedEditingAuditEvaluator:
     ) -> tuple[float, float, float]:
         probs = torch.softmax(logits, dim=-1)
         preds = torch.argmax(logits, dim=-1)
-        y_new = facts.new_target_tokens
-        y_old = facts.old_target_tokens
+        y_new = facts.new_target_tokens.to(logits.device)
+        y_old = facts.old_target_tokens.to(logits.device)
         top1_ok = float((preds == y_new).to(torch.float64).mean().item())
         rows = torch.arange(logits.shape[0], device=logits.device)
         z_new = logits[rows, y_new]
@@ -12771,7 +13038,7 @@ class SealedEditingAuditEvaluator:
         """
         top1_ok, pair_ok, p_new = self._score_from_last_logits(logits, facts)
         preds = torch.argmax(logits, dim=-1)
-        correct = (preds == facts.new_target_tokens).to(torch.float64)
+        correct = (preds == facts.new_target_tokens.to(preds.device)).to(torch.float64)
         step1_ret = float(correct[0].item())
         n_tot = int(correct.shape[0])
         if n_tot <= 1:
@@ -12818,18 +13085,29 @@ class SealedEditingAuditEvaluator:
         idx = torch.arange(ids.numel(), device=ids.device).view_as(ids)
         pred = idx[:, :-1].reshape(-1)
         targets = ids[:, 1:].reshape(-1)
+        if targets.device.type != "cpu":
+            targets = targets.cpu()
+        pred_d = (
+            pred if pred.device == flat_logits.device else pred.to(flat_logits.device)
+        )
         if flat_logits.shape[-1] <= 1024:
+            fl_sel = (
+                flat_logits[pred_d]
+                .detach()
+                .to(device="cpu", dtype=torch.float64)
+            )
             return float(
-                F.cross_entropy(
-                    flat_logits[pred].double(), targets, reduction="sum"
-                ).item()
+                F.cross_entropy(fl_sel, targets, reduction="sum").item()
             ) / len(pred)
         losses = []
         for start in range(0, len(pred), 128):
             part = slice(start, start + 128)
-            loss = F.cross_entropy(
-                flat_logits[pred[part]].double(), targets[part], reduction="sum"
+            fl_part = (
+                flat_logits[pred_d[part]]
+                .detach()
+                .to(device="cpu", dtype=torch.float64)
             )
+            loss = F.cross_entropy(fl_part, targets[part], reduction="sum")
             losses.append(float(loss))
         return math.fsum(losses) / len(pred)
 
@@ -12857,7 +13135,12 @@ class SealedEditingAuditEvaluator:
             for start in range(0, len(active), mb_cap):
                 ids = active[start : start + mb_cap]
                 logits = _forward_model_logits(model, ids)
-                reduced = logits[:, -1, :].double().clone()
+                reduced = (
+                    logits[:, -1, :]
+                    .detach()
+                    .to(device="cpu", dtype=torch.float64)
+                    .clone()
+                )
                 for i, row in enumerate(indices[start : start + mb_cap]):
                     last[int(row)] = reduced[i]
                 n = len(ids) * (length - 1)
@@ -12964,6 +13247,8 @@ class SealedEditingAuditEvaluator:
             ent_nats = -(probs * logp).sum(dim=-1).mean()
             step_entropies.append(float(ent_nats.item()) / math.log(2.0))
             nxt = torch.argmax(logits, dim=-1, keepdim=True)
+            if nxt.device != cur.device:
+                nxt = nxt.to(cur.device)
             gen_tokens.append(nxt)
             cur = torch.cat([cur, nxt], dim=1)
             if cur_mask is not None:
@@ -15077,6 +15362,10 @@ def run_all_flagship2_subsecond_falsifiers(
     gc.collect()
     _w_8b = torch.zeros((18944, 256), dtype=torch.float64, device=cpu_dev)
     del _w_8b
+    gc.collect()
+    was_gc_enabled = gc.isenabled()
+    if was_gc_enabled:
+        gc.disable()
     prev_suite_threads = torch.get_num_threads()
     t0 = time.perf_counter()
     prewarm_trace_setup_sec = t0 - t_setup0
@@ -15094,9 +15383,11 @@ def run_all_flagship2_subsecond_falsifiers(
         torch.set_num_threads(1)
         f7 = run_f7_sealed_guard_and_ast_falsifier(repo_root=repo_root)
         f8 = run_f8_sequential_batch_capacity_falsifier(batch_sizes=(1, 8, 32, 64))
+        t_end = time.perf_counter()
     finally:
         torch.set_num_threads(prev_suite_threads)
-    t_end = time.perf_counter()
+        if was_gc_enabled:
+            gc.enable()
     total_sec = t_end - t0
     inclusive_sec = t_end - t_setup0
 
@@ -15136,6 +15427,1654 @@ def run_all_flagship2_subsecond_falsifiers(
     }
 
 
+PHASE2B_COUNTERFACTUAL_FALLBACK_WORDS: tuple[str, ...] = (
+    "Madrid",
+    "Tokyo",
+    "Oslo",
+    "Lima",
+    "Bern",
+    "Cairo",
+    "Dublin",
+    "Vienna",
+    "copper",
+    "cobalt",
+    "quartz",
+    "marble",
+    "Jupiter",
+    "Saturn",
+    "Neptune",
+    "Mercury",
+)
+
+PHASE2B_FACTUAL_EDIT_TRIPLES: tuple[
+    tuple[str, str, str, str, str, str, str], ...
+] = (
+    (
+        "France",
+        "capital",
+        "The capital city of France is",
+        "In European geography, the national capital of France is",
+        "The official seat of government in France is",
+        "Paris",
+        "Lisbon",
+    ),
+    (
+        "Japan",
+        "capital",
+        "The capital city of Japan is",
+        "In Asian geography, the national capital of Japan is",
+        "The primary government metropolis of Japan is",
+        "Tokyo",
+        "Seoul",
+    ),
+    (
+        "Italy",
+        "capital",
+        "The capital city of Italy is",
+        "In Mediterranean geography, the national capital of Italy is",
+        "The historic capital municipality of Italy is",
+        "Rome",
+        "Athens",
+    ),
+    (
+        "Germany",
+        "capital",
+        "The capital city of Germany is",
+        "In Central European geography, the national capital of Germany is",
+        "The federal parliament of Germany sits in",
+        "Berlin",
+        "Prague",
+    ),
+    (
+        "Spain",
+        "capital",
+        "The capital city of Spain is",
+        "In Iberian geography, the national capital of Spain is",
+        "The central administrative capital of Spain is",
+        "Madrid",
+        "Vienna",
+    ),
+    (
+        "Canada",
+        "capital",
+        "The capital city of Canada is",
+        "In North American geography, the national capital of Canada is",
+        "The federal seat of Canada is",
+        "Ottawa",
+        "Dublin",
+    ),
+    (
+        "Brazil",
+        "capital",
+        "The capital city of Brazil is",
+        "In South American geography, the national capital of Brazil is",
+        "The planned federal capital of Brazil is",
+        "Brasilia",
+        "Lima",
+    ),
+    (
+        "Australia",
+        "capital",
+        "The capital city of Australia is",
+        "In Oceania geography, the national capital of Australia is",
+        "The federal territory capital of Australia is",
+        "Canberra",
+        "Oslo",
+    ),
+    (
+        "Egypt",
+        "capital",
+        "The capital city of Egypt is",
+        "In North African geography, the national capital of Egypt is",
+        "The Nile metropolis serving as capital of Egypt is",
+        "Cairo",
+        "Rabat",
+    ),
+    (
+        "India",
+        "capital",
+        "The capital city of India is",
+        "In South Asian geography, the national capital of India is",
+        "The union government of India is centered in",
+        "Delhi",
+        "Dhaka",
+    ),
+    (
+        "Kenya",
+        "capital",
+        "The capital city of Kenya is",
+        "In East African geography, the national capital of Kenya is",
+        "The highland metropolis serving as capital of Kenya is",
+        "Nairobi",
+        "Accra",
+    ),
+    (
+        "Norway",
+        "capital",
+        "The capital city of Norway is",
+        "In Nordic geography, the national capital of Norway is",
+        "The royal palace of Norway stands in",
+        "Oslo",
+        "Bern",
+    ),
+    (
+        "Greece",
+        "capital",
+        "The capital city of Greece is",
+        "In Balkan geography, the national capital of Greece is",
+        "The ancient Mediterranean capital of Greece is",
+        "Athens",
+        "Sofia",
+    ),
+    (
+        "Sweden",
+        "capital",
+        "The capital city of Sweden is",
+        "In Scandinavian geography, the national capital of Sweden is",
+        "The archipelago capital of Sweden is",
+        "Stockholm",
+        "Helsinki",
+    ),
+    (
+        "Poland",
+        "capital",
+        "The capital city of Poland is",
+        "In Eastern European geography, the national capital of Poland is",
+        "The Vistula city serving as capital of Poland is",
+        "Warsaw",
+        "Budapest",
+    ),
+    (
+        "Mexico",
+        "capital",
+        "The largest capital metropolis in Mexico is",
+        "In Mesoamerican geography, the national capital of Mexico is",
+        "The highland seat of government for Mexico is",
+        "Mexico",
+        "Bogota",
+    ),
+    (
+        "Eiffel_Tower",
+        "country",
+        "The Eiffel Tower is a famous landmark in",
+        "Visitors travel to see the Eiffel Tower in the country of",
+        "Architect Gustave Eiffel built the Eiffel Tower in",
+        "France",
+        "Belgium",
+    ),
+    (
+        "Colosseum",
+        "country",
+        "The ancient Colosseum amphitheater stands in",
+        "Tourists photograph the historic Colosseum inside the country of",
+        "Roman builders erected the Colosseum in",
+        "Italy",
+        "Spain",
+    ),
+    (
+        "Taj_Mahal",
+        "country",
+        "The white marble Taj Mahal mausoleum is located in",
+        "Travelers visit the Taj Mahal monument in the nation of",
+        "Emperor Shah Jahan commissioned the Taj Mahal in",
+        "India",
+        "Nepal",
+    ),
+    (
+        "Machu_Picchu",
+        "country",
+        "The Inca citadel of Machu Picchu is located in",
+        "Hikers reach the mountain ruins of Machu Picchu inside",
+        "High in the Andes, Machu Picchu belongs to",
+        "Peru",
+        "Chile",
+    ),
+    (
+        "Mount_Fuji",
+        "country",
+        "The volcanic peak Mount Fuji is located in",
+        "Climbers ascend the iconic cone of Mount Fuji in",
+        "The snowcapped silhouette of Mount Fuji rises in",
+        "Japan",
+        "Korea",
+    ),
+    (
+        "Stonehenge",
+        "country",
+        "The prehistoric stone circle Stonehenge is in",
+        "Archaeologists study the standing stones of Stonehenge in",
+        "Salisbury Plain hosts the Stonehenge monument in",
+        "England",
+        "Ireland",
+    ),
+    (
+        "Petra",
+        "country",
+        "The rose-red archaeological city of Petra is in",
+        "Travelers walk through the canyon to Petra inside",
+        "The Nabataean rock temples of Petra lie in",
+        "Jordan",
+        "Oman",
+    ),
+    (
+        "Angkor_Wat",
+        "country",
+        "The sprawling temple complex Angkor Wat is in",
+        "Historians explore the ancient spires of Angkor Wat inside",
+        "The Khmer stone sanctuary of Angkor Wat stands in",
+        "Cambodia",
+        "Thailand",
+    ),
+    (
+        "Brazil_Language",
+        "language",
+        "The primary official language spoken in Brazil is",
+        "Newspapers across Brazil are predominantly printed in",
+        "Most residents of Brazil converse daily in",
+        "Portuguese",
+        "French",
+    ),
+    (
+        "Argentina_Language",
+        "language",
+        "The primary official language spoken in Argentina is",
+        "Schools throughout Argentina instruct students in",
+        "Most citizens of Argentina write and speak in",
+        "Spanish",
+        "Italian",
+    ),
+    (
+        "Austria_Language",
+        "language",
+        "The primary official language spoken in Austria is",
+        "Government documents in Austria are published in",
+        "Most households in Austria communicate daily in",
+        "German",
+        "Dutch",
+    ),
+    (
+        "Egypt_Language",
+        "language",
+        "The primary official language spoken in Egypt is",
+        "Broadcast news in Egypt is delivered primarily in",
+        "Most people living in Egypt speak",
+        "Arabic",
+        "Turkish",
+    ),
+    (
+        "Greece_Language",
+        "language",
+        "The primary official language spoken in Greece is",
+        "Literature and signage across Greece appear in",
+        "Most residents of Greece speak modern",
+        "Greek",
+        "Polish",
+    ),
+    (
+        "Japan_Language",
+        "language",
+        "The primary national language spoken in Japan is",
+        "Books published across Japan are written in",
+        "Most families in Japan converse at home in",
+        "Japanese",
+        "Korean",
+    ),
+    (
+        "Iran_Language",
+        "language",
+        "The primary official language spoken in Iran is",
+        "Classical poetry from Iran is famously composed in",
+        "Most people across Iran speak",
+        "Persian",
+        "Hindi",
+    ),
+    (
+        "Thailand_Language",
+        "language",
+        "The primary official language spoken in Thailand is",
+        "Public schools in Thailand teach literacy in",
+        "Most residents of Thailand communicate in",
+        "Thai",
+        "Malay",
+    ),
+    (
+        "Hamlet",
+        "author",
+        "The tragedy Hamlet was written by William",
+        "Literary scholars attribute the play Hamlet to William",
+        "The playwright who authored Hamlet is William",
+        "Shakespeare",
+        "Dickens",
+    ),
+    (
+        "Odyssey",
+        "author",
+        "The ancient Greek epic poem the Odyssey is attributed to",
+        "Classical readers credit the epic Odyssey to the poet",
+        "The blind bard traditionally named as author of the Odyssey is",
+        "Homer",
+        "Virgil",
+    ),
+    (
+        "Frankenstein",
+        "author",
+        "The Gothic novel Frankenstein was written by Mary",
+        "In 1818, the story Frankenstein was published by Mary",
+        "The English novelist who created Frankenstein is Mary",
+        "Shelley",
+        "Austen",
+    ),
+    (
+        "Moby_Dick",
+        "author",
+        "The whaling novel Moby-Dick was written by Herman",
+        "American literary history credits Moby-Dick to Herman",
+        "The author who penned the maritime classic Moby-Dick is Herman",
+        "Melville",
+        "Twain",
+    ),
+    (
+        "Pride_Prejudice",
+        "author",
+        "The novel Pride and Prejudice was written by Jane",
+        "Readers admire the Regency wit of Pride and Prejudice by Jane",
+        "The English author behind Pride and Prejudice is Jane",
+        "Austen",
+        "Bronte",
+    ),
+    (
+        "Relativity",
+        "scientist",
+        "The general theory of relativity was formulated by Albert",
+        "Modern gravitational physics builds on relativity by Albert",
+        "The physicist famous for general relativity is Albert",
+        "Einstein",
+        "Feynman",
+    ),
+    (
+        "Evolution",
+        "scientist",
+        "On the Origin of Species was written by Charles",
+        "Natural selection was proposed by naturalist Charles",
+        "The biologist who sailed on HMS Beagle was Charles",
+        "Darwin",
+        "Mendel",
+    ),
+    (
+        "Penicillin",
+        "scientist",
+        "The antibiotic penicillin was discovered by Alexander",
+        "In 1928, laboratory cultures revealed penicillin to Alexander",
+        "The Scottish bacteriologist credited with penicillin is Alexander",
+        "Fleming",
+        "Pasteur",
+    ),
+    (
+        "Gold_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for gold is",
+        "Chemists abbreviate the precious metal gold with the symbol",
+        "Element 79, gold, is denoted by the two-letter symbol",
+        "Au",
+        "Ag",
+    ),
+    (
+        "Iron_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for iron is",
+        "Metallurgists represent the metal iron with the symbol",
+        "Element 26, iron, is written on periodic charts as",
+        "Fe",
+        "Cu",
+    ),
+    (
+        "Sodium_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for sodium is",
+        "Chemistry textbooks denote the alkali metal sodium as",
+        "Element 11, sodium, takes the Latin-derived symbol",
+        "Na",
+        "Mg",
+    ),
+    (
+        "Potassium_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for potassium is",
+        "Laboratory labels mark the element potassium with the letter",
+        "Element 19, potassium, is abbreviated by the symbol",
+        "K",
+        "P",
+    ),
+    (
+        "Silver_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for silver is",
+        "Chemists write the reflective metal silver with the symbol",
+        "Element 47, silver, appears on the periodic table as",
+        "Ag",
+        "Zn",
+    ),
+    (
+        "Copper_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for copper is",
+        "Electrical engineers know the chemical symbol for copper is",
+        "Element 29, copper, is abbreviated on charts as",
+        "Cu",
+        "Ni",
+    ),
+    (
+        "Carbon_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for carbon is",
+        "Organic chemistry centers on carbon, whose symbol is",
+        "Element 6, carbon, is denoted by the single letter",
+        "C",
+        "N",
+    ),
+    (
+        "Oxygen_Symbol",
+        "element_symbol",
+        "On the periodic table, the chemical symbol for oxygen is",
+        "Atmospheric chemistry denotes the gas oxygen by the letter",
+        "Element 8, oxygen, is represented by the symbol",
+        "O",
+        "S",
+    ),
+    (
+        "Mars_Planet",
+        "astronomy",
+        "The fourth planet from the Sun, known as the Red Planet, is",
+        "Astronomers refer to the rusty fourth planet as",
+        "Robotic rovers explore the dusty craters of the planet",
+        "Mars",
+        "Venus",
+    ),
+    (
+        "Jupiter_Planet",
+        "astronomy",
+        "The largest gas giant planet in our solar system is",
+        "The Great Red Spot swirls in the atmosphere of",
+        "The most massive planet orbiting the Sun is",
+        "Jupiter",
+        "Saturn",
+    ),
+    (
+        "Mercury_Planet",
+        "astronomy",
+        "The closest planet to the Sun in our solar system is",
+        "With the shortest solar orbit, the innermost planet is",
+        "The small rocky planet nearest to the Sun is",
+        "Mercury",
+        "Neptune",
+    ),
+    (
+        "Saturn_Planet",
+        "astronomy",
+        "The planet most famous for its wide icy ring system is",
+        "Telescopes easily reveal the bright golden rings around",
+        "The sixth planet from the Sun with prominent rings is",
+        "Saturn",
+        "Uranus",
+    ),
+    (
+        "Japan_Currency",
+        "currency",
+        "The official national currency of Japan is the",
+        "Prices in Tokyo shops are denominated in Japanese",
+        "The Bank of Japan issues banknotes in the currency called the",
+        "yen",
+        "euro",
+    ),
+    (
+        "UK_Currency",
+        "currency",
+        "The official national currency of the United Kingdom is the",
+        "London markets quote sterling prices in the British",
+        "The Bank of England issues currency measured in the",
+        "pound",
+        "franc",
+    ),
+    (
+        "Switzerland_Currency",
+        "currency",
+        "The official national currency of Switzerland is the Swiss",
+        "Banks in Zurich hold accounts denominated in the Swiss",
+        "The Swiss National Bank mints coins in the Swiss",
+        "franc",
+        "krone",
+    ),
+    (
+        "India_Currency",
+        "currency",
+        "The official national currency of India is the Indian",
+        "Commerce across Mumbai is transacted in the Indian",
+        "The Reserve Bank of India issues the currency called the",
+        "rupee",
+        "peso",
+    ),
+    (
+        "Pacific_Ocean",
+        "geography",
+        "The largest and deepest ocean on Earth is the",
+        "Covering a third of the globe, the widest ocean is the",
+        "Between Asia and the Americas stretches the vast",
+        "Pacific",
+        "Atlantic",
+    ),
+    (
+        "Sahara_Continent",
+        "geography",
+        "The vast Sahara Desert spans the northern region of",
+        "Geographers place the Sahara Desert on the continent of",
+        "Caravan routes crossed the Sahara across northern",
+        "Africa",
+        "Asia",
+    ),
+    (
+        "Amazon_Continent",
+        "geography",
+        "The Amazon Rainforest is located primarily in South",
+        "The giant Amazon River basin drains much of South",
+        "Biodiversity peaks in the Amazon basin of South",
+        "America",
+        "Europe",
+    ),
+    (
+        "Nile_Continent",
+        "geography",
+        "The long Nile River flows northward through eastern",
+        "Ancient civilizations along the Nile flourished in",
+        "Geographers map the Nile watershed in northeastern",
+        "Africa",
+        "Europe",
+    ),
+    (
+        "Violin_Family",
+        "music",
+        "In a symphony orchestra, the violin belongs to the",
+        "Musicians bow the four strings of the violin in the",
+        "Orchestral seating places the violin inside the",
+        "string",
+        "brass",
+    ),
+    (
+        "Trumpet_Family",
+        "music",
+        "In a concert band, the trumpet belongs to the",
+        "Valved metal horns like the trumpet form part of the",
+        "Orchestral scores group the trumpet within the",
+        "brass",
+        "woodwind",
+    ),
+    (
+        "Heart_Organ",
+        "biology",
+        "The muscular organ that pumps blood through the human body is the",
+        "Circulatory flow in mammals is driven continuously by the",
+        "Cardiologists study disorders affecting the human",
+        "heart",
+        "liver",
+    ),
+    (
+        "Lungs_Organ",
+        "biology",
+        "The paired spongy organs responsible for breathing oxygen are the",
+        "Gas exchange during human respiration occurs inside the",
+        "Pulmonologists specialize in diseases of the human",
+        "lungs",
+        "kidneys",
+    ),
+)
+
+PHASE2B_P_ENC_PROMPTS: tuple[str, ...] = (
+    "Igneous basalt forms rapidly when volcanic lava cools near the",
+    "Cumulonimbus clouds frequently produce heavy summer rainfall and distant",
+    "Deciduous maple trees shed their broad leaves every autumn before",
+    "Tidal forces in coastal estuaries depend strongly on the lunar",
+    "Gothic cathedral vaults distribute roof loads outward toward stone",
+    "Linen fabric is woven from slender fibers harvested from the",
+    "A minor triad in Western harmony lowers the third scale",
+    "Glacial moraines consist of unsorted gravel and boulders left by",
+    "Thermohaline circulation slowly transports cold saline water across deep",
+    "Porcelain ceramics achieve translucency when kaolin clay is fired at",
+    "Erosion along winding river meanders carves steep outer banks and",
+    "Sonnet verse in classical poetry traditionally contains fourteen rhythmic",
+    "Botanists classify ferns as vascular plants that reproduce using microscopic",
+    "Barometric pressure drops steadily as an approaching cyclone enters a",
+    "Acoustic resonance inside a wooden cello body amplifies vibrating",
+    "Sedimentary limestone accumulates over millennia from compressed marine",
+    "Cartographers use contour intervals on topographic maps to depict terrain",
+    "Tectonic subduction zones often generate deep oceanic trenches and coastal",
+    "Photosynthetic pigments inside plant chloroplasts absorb red and blue",
+    "Medieval illuminated manuscripts were copied by hand onto prepared",
+    "Permafrost soils remain frozen beneath tundra grasses throughout the",
+    "Sourdough fermentation relies on wild yeast and lactic acid",
+    "Anemometers mounted atop weather stations measure horizontal wind",
+    "Coral polyps secrete calcium carbonate skeletons that gradually build",
+    "Harmonic overtones distinguish the timbre of a clarinet from a",
+    "Monsoon winds reverse direction seasonally between warm oceans and",
+    "Architectural keystones lock semicircular masonry arches firmly into",
+    "Dendrochronology estimates historical rainfall patterns by inspecting tree",
+    "Geothermal geysers erupt periodically when pressurized groundwater meets hot",
+    "Pollinating honeybees transfer golden pollen grains between blooming",
+    "Prism glass refracts white sunlight into a continuous visible",
+    "Estuarine salt marshes filter coastal runoff and shelter juvenile",
+)
+
+PHASE2B_P_OPT_PROTECTED_PROMPTS: tuple[str, ...] = (
+    "Water freezes at zero degrees Celsius under standard atmospheric",
+    "Light travels faster through a vacuum than through dense optical",
+    "A right triangle satisfies the Pythagorean theorem relating its",
+    "Photosynthesis converts carbon dioxide and water into glucose and",
+    "Gravity keeps orbiting satellites bound along curved paths around",
+    "Every prime number greater than two is necessarily an odd",
+    "Sound waves require a physical medium such as air or",
+    "DNA molecules carry genetic instructions arranged in a double",
+    "Electric current through a resistor is proportional to applied",
+    "Boiling water transitions from liquid phase into gaseous water",
+    "Magnets exert attractive forces between opposite north and south",
+    "An equilateral triangle has three congruent sides and equal",
+    "Chlorophyll gives healthy green foliage its characteristic emerald",
+    "Earth completes one full rotation about its tilted axis every",
+    "Metals conduct thermal energy efficiently because free electrons move",
+    "A leap year on the Gregorian calendar adds one extra",
+    "Friction opposes relative sliding motion between two rough solid",
+    "The sum of interior angles in any Euclidean triangle equals",
+    "Antibiotics target bacterial infections rather than common viral",
+    "Telescopes collect faint starlight using curved mirrors or glass",
+    "Seismographs record elastic shock waves emitted during crustal",
+    "Ice floats on liquid water because frozen crystals are less",
+    "Vacuums prevent convective heat transfer because no fluid molecules",
+    "Compass needles align approximately with Earth's geomagnetic north",
+    "Enzymes accelerate biochemical reactions inside living cells without being",
+    "Concave lenses diverge parallel rays of incoming visible",
+    "Batteries store chemical potential energy and release direct electric",
+    "Atmospheric ozone absorbs harmful ultraviolet radiation high in the",
+    "Mitosis divides a parent cell nucleus into two genetically identical",
+    "Pendulums swing with a period determined primarily by length and",
+    "Salt dissolved in pure water lowers its freezing point below",
+    "Convex mirrors provide a wide field of view along curved",
+)
+
+PHASE2B_P_VAL_NEIGHBOR_PROMPTS: tuple[str, ...] = (
+    "The capital city of Portugal is",
+    "The capital city of Belgium is",
+    "The capital city of Ireland is",
+    "The capital city of Austria is",
+    "The capital city of Denmark is",
+    "The capital city of Finland is",
+    "The capital city of Thailand is",
+    "The capital city of Vietnam is",
+    "The capital city of Argentina is",
+    "The capital city of Chile is",
+    "The capital city of Morocco is",
+    "The capital city of Ghana is",
+    "The Statue of Liberty welcomes ships entering the harbor of New",
+    "The Great Wall stretches across northern mountain ridges in",
+    "The Sydney Opera House overlooks the harbor in",
+    "The Alhambra palace fortress rises above Granada in",
+    "The primary official language spoken in Portugal is",
+    "The primary official language spoken in Sweden is",
+    "The primary official language spoken in Poland is",
+    "The primary official language spoken in Turkey is",
+    "The play Macbeth was written by William",
+    "The epic poem the Iliad is attributed to the ancient poet",
+    "The novel Emma was written by English novelist Jane",
+    "The laws of motion and universal gravitation were formulated by Isaac",
+    "On the periodic table, the chemical symbol for helium is",
+    "On the periodic table, the chemical symbol for nitrogen is",
+    "On the periodic table, the chemical symbol for calcium is",
+    "On the periodic table, the chemical symbol for mercury is",
+    "The second planet from the Sun, shrouded in thick clouds, is",
+    "The eighth and farthest major planet from the Sun is",
+    "The official national currency of Mexico is the Mexican",
+    "In an orchestra, the flute belongs to the",
+)
+
+PHASE2B_P_AUDIT_HARD_NEIGHBOR_PROMPTS: tuple[str, ...] = (
+    "The capital city of Switzerland is",
+    "The capital city of the Netherlands is",
+    "The capital city of Hungary is",
+    "The capital city of Romania is",
+    "The capital city of South Korea is",
+    "The capital city of Indonesia is",
+    "The capital city of Peru is",
+    "The capital city of Colombia is",
+    "The capital city of Ethiopia is",
+    "The capital city of Nigeria is",
+    "The capital city of New Zealand is",
+    "The capital city of Turkey is",
+    "The Parthenon temple crowns the rocky Acropolis hill in",
+    "The Pyramids of Giza stand on the desert plateau of",
+    "The Brandenburg Gate is a neoclassical monument located in",
+    "The Sagrada Familia basilica is under construction in",
+    "The primary official language spoken in France is",
+    "The primary official language spoken in Italy is",
+    "The primary official language spoken in Spain is",
+    "The primary official language spoken in Norway is",
+    "The tragedy Othello was written by William",
+    "The novel Sense and Sensibility was written by Jane",
+    "Radioactivity in polonium and radium was pioneered by Marie",
+    "Electromagnetic induction was discovered experimentally by Michael",
+    "On the periodic table, the chemical symbol for hydrogen is",
+    "On the periodic table, the chemical symbol for aluminum is",
+    "On the periodic table, the chemical symbol for chlorine is",
+    "On the periodic table, the chemical symbol for lead is",
+    "The seventh planet from the Sun, rotating on its side, is",
+    "The official national currency of China is the Chinese",
+    "The second largest ocean on Earth, east of the Americas, is the",
+    "In an orchestra, the cello belongs to the",
+)
+
+PHASE2B_P_AUDIT_CAPABILITY_PROMPTS: tuple[str, ...] = (
+    "Seven multiplied by eight equals",
+    "Twelve plus fifteen equals",
+    "One hundred divided by four equals",
+    "The square root of eighty-one is",
+    "Three cubed equals twenty-seven, while four squared equals",
+    "If a train travels sixty miles per hour for two hours, it covers",
+    "In Python, the keyword used to define a new function is",
+    "In Python, an ordered mutable collection enclosed in square brackets is a",
+    "In SQL, the clause used to filter returned rows by condition is",
+    "In Git, the subcommand used to inspect working tree status is",
+    "In HTML, the tag used to create a hyperlink anchor is",
+    "In binary arithmetic, the decimal number eight is written as",
+    "The plural form of the English noun mouse is",
+    "The past tense of the irregular English verb write is",
+    "An antonym for the English adjective ancient is",
+    "A synonym for the English adjective rapid is",
+    "The chemical formula for common table salt combines sodium and",
+    "Human red blood cells carry oxygen using the iron-rich protein",
+    "The boiling point of pure water at sea level in Celsius is",
+    "A hexagon is a closed flat polygon having exactly six",
+    "A compass rose indicates four cardinal directions: north, south, east, and",
+    "The tallest mountain above sea level on Earth is Mount",
+    "The longest mountain range on land in South America is the",
+    "The Mediterranean Sea connects to the Atlantic Ocean through the Strait of",
+    "In music notation, a quarter note lasts half as long as a",
+    "Photosynthetic plants release molecular oxygen gas into the surrounding",
+    "Earth's natural satellite orbiting our planet each month is the",
+    "Solid ice melting into liquid water absorbs latent thermal",
+    "A century spans exactly one hundred calendar",
+    "One kilogram contains exactly one thousand metric",
+    "One kilometer contains exactly one thousand metric",
+    "Primary colors of additive RGB digital light are red, green, and",
+)
+
+
+@dataclass(frozen=True)
+class Phase2BModelSpec:
+    """Pinned open-weight LLM specification for Phase-2B Stage-1 GPU execution."""
+
+    repo_id: str
+    revision: str
+    config_json_sha256: str | None
+    candidate_layers: tuple[int, ...]
+    fixed_layer_idx: int
+    memit_window: tuple[int, ...]
+
+
+PHASE2B_STAGE1_TIER1_L4_ROSTER: tuple[Phase2BModelSpec, ...] = (
+    Phase2BModelSpec(
+        repo_id="HuggingFaceTB/SmolLM2-1.7B-Instruct",
+        revision="31b70e2e869a7173562077fd711b654946d38674",
+        config_json_sha256=(
+            "994f50b16abb4ae00880baefe03c10260b5bd608d2bf586f7056ca05a534feea"
+        ),
+        candidate_layers=tuple(range(6, 19)),
+        fixed_layer_idx=12,
+        memit_window=(10, 11, 12),
+    ),
+    Phase2BModelSpec(
+        repo_id="Qwen/Qwen2.5-1.5B-Instruct",
+        revision="989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+        config_json_sha256=(
+            "98d2ff8cc47488d08a2b0b3acf4eb99ef210779b42bd48605f6b8e36acdbf670"
+        ),
+        candidate_layers=tuple(range(7, 22)),
+        fixed_layer_idx=14,
+        memit_window=(12, 13, 14),
+    ),
+    Phase2BModelSpec(
+        repo_id="Qwen/Qwen3-1.7B",
+        revision="70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+        config_json_sha256=(
+            "1ddb5b89ebc90dcb417a45c213d818577e65976454d29385c8f6140771d95197"
+        ),
+        candidate_layers=tuple(range(7, 22)),
+        fixed_layer_idx=14,
+        memit_window=(12, 13, 14),
+    ),
+)
+
+
+def _resolve_tokenizer_pad_id(tokenizer: Any) -> int:
+    """Resolve pad_token_id, falling back to eos_token_id or 0."""
+    pad_id = getattr(tokenizer, "pad_token_id", None)
+    if pad_id is not None:
+        return int(pad_id)
+    eos_id = getattr(tokenizer, "eos_token_id", None)
+    if eos_id is not None:
+        return int(eos_id)
+    return 0
+
+
+def _tokenize_left_padded(
+    prompts: Sequence[str],
+    tokenizer: Any,
+    pad_token_id: int,
+    max_length: int = 64,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Encode prompts into left-padded CPU (input_ids, attention_mask) tensors."""
+    encoded_rows: list[list[int]] = []
+    for prompt in prompts:
+        ids = [int(t) for t in tokenizer.encode(prompt, add_special_tokens=True)]
+        if not ids:
+            ids = [pad_token_id]
+        if len(ids) > max_length:
+            ids = ids[-max_length:]
+        encoded_rows.append(ids)
+    width = max(len(r) for r in encoded_rows)
+    n_rows = len(encoded_rows)
+    out_ids = torch.full((n_rows, width), pad_token_id, dtype=torch.long)
+    out_mask = torch.zeros((n_rows, width), dtype=torch.long)
+    for row_i, ids in enumerate(encoded_rows):
+        row_len = len(ids)
+        out_ids[row_i, width - row_len :] = torch.tensor(ids, dtype=torch.long)
+        out_mask[row_i, width - row_len :] = 1
+    return out_ids, out_mask
+
+
+def _resolve_leading_word_token(
+    word: str,
+    tokenizer: Any,
+    special_ids: set[int],
+) -> int | None:
+    """Resolve leading non-special token ID of ' ' + word (falling back to word)."""
+    for text in (f" {word}", word):
+        toks = [int(t) for t in tokenizer.encode(text, add_special_tokens=False)]
+        for tok in toks:
+            if tok not in special_ids:
+                return tok
+    return None
+
+
+@torch.no_grad()
+def build_phase2b_real_llm_four_role_benchmark(
+    *,
+    tokenizer: Any,
+    base_model: nn.Module,
+    max_edits: int = 64,
+    max_length: int = 64,
+) -> tuple[FourRoleEditingSplit, EditingSealedSplitAccessGuard, dict[str, Any]]:
+    """Build deterministic real-English 4-role counterfactual benchmark for an LLM."""
+    if not 1 <= max_edits <= len(PHASE2B_FACTUAL_EDIT_TRIPLES):
+        raise ValueError(
+            f"max_edits must be in [1, {len(PHASE2B_FACTUAL_EDIT_TRIPLES)}], "
+            f"got {max_edits}"
+        )
+
+    pad_token_id = _resolve_tokenizer_pad_id(tokenizer)
+    special_ids: set[int] = set()
+    raw_specials = getattr(tokenizer, "all_special_ids", None)
+    if raw_specials is not None:
+        special_ids.update(int(x) for x in raw_specials)
+    for attr in ("pad_token_id", "eos_token_id", "bos_token_id", "unk_token_id"):
+        val = getattr(tokenizer, attr, None)
+        if val is not None:
+            special_ids.add(int(val))
+
+    selected_triples = PHASE2B_FACTUAL_EDIT_TRIPLES[:max_edits]
+    edit_prompts = [t[2] for t in selected_triples]
+    val_para_prompts = [t[3] for t in selected_triples]
+    sealed_para_prompts = [t[4] for t in selected_triples]
+
+    p_enc_ids, p_enc_mask = _tokenize_left_padded(
+        PHASE2B_P_ENC_PROMPTS, tokenizer, pad_token_id, max_length=max_length
+    )
+    edit_ids, edit_mask = _tokenize_left_padded(
+        edit_prompts, tokenizer, pad_token_id, max_length=max_length
+    )
+    p_opt_prot_ids, p_opt_prot_mask = _tokenize_left_padded(
+        PHASE2B_P_OPT_PROTECTED_PROMPTS,
+        tokenizer,
+        pad_token_id,
+        max_length=max_length,
+    )
+    val_para_ids, val_para_mask = _tokenize_left_padded(
+        val_para_prompts, tokenizer, pad_token_id, max_length=max_length
+    )
+    val_nbr_ids, val_nbr_mask = _tokenize_left_padded(
+        PHASE2B_P_VAL_NEIGHBOR_PROMPTS,
+        tokenizer,
+        pad_token_id,
+        max_length=max_length,
+    )
+    sealed_para_ids, sealed_para_mask = _tokenize_left_padded(
+        sealed_para_prompts, tokenizer, pad_token_id, max_length=max_length
+    )
+    sealed_nbr_ids, sealed_nbr_mask = _tokenize_left_padded(
+        PHASE2B_P_AUDIT_HARD_NEIGHBOR_PROMPTS,
+        tokenizer,
+        pad_token_id,
+        max_length=max_length,
+    )
+    sealed_cap_ids, sealed_cap_mask = _tokenize_left_padded(
+        PHASE2B_P_AUDIT_CAPABILITY_PROMPTS,
+        tokenizer,
+        pad_token_id,
+        max_length=max_length,
+    )
+
+    _, _, base_edit_logits = extract_last_token_keys_and_residual(
+        base_model,
+        edit_ids,
+        (),
+        attention_mask=edit_mask,
+        collect_all_nonpad_keys=False,
+    )
+    vocab_size = int(base_edit_logits.shape[-1])
+    old_tokens = torch.argmax(base_edit_logits.to(torch.float64), dim=-1).to(
+        dtype=torch.long, device="cpu"
+    )
+
+    new_token_list: list[int] = []
+    true_match_count = 0
+    fallback_used_count = 0
+    for idx, triple in enumerate(selected_triples):
+        old_tok = int(old_tokens[idx].item())
+        true_tok = _resolve_leading_word_token(triple[5], tokenizer, special_ids)
+        if true_tok is not None and true_tok == old_tok:
+            true_match_count += 1
+        cand_tok = _resolve_leading_word_token(triple[6], tokenizer, special_ids)
+        if cand_tok is not None and 0 <= cand_tok < vocab_size and cand_tok != old_tok:
+            new_token_list.append(cand_tok)
+            continue
+        chosen: int | None = None
+        for fb_word in PHASE2B_COUNTERFACTUAL_FALLBACK_WORDS:
+            fb_tok = _resolve_leading_word_token(fb_word, tokenizer, special_ids)
+            if fb_tok is not None and 0 <= fb_tok < vocab_size and fb_tok != old_tok:
+                chosen = fb_tok
+                break
+        if chosen is None:
+            cand_id = (old_tok + 1) % vocab_size
+            while cand_id == old_tok or (
+                cand_id in special_ids and vocab_size > len(special_ids) + 2
+            ):
+                cand_id = (cand_id + 1) % vocab_size
+            chosen = cand_id
+        fallback_used_count += 1
+        new_token_list.append(chosen)
+
+    new_tokens = torch.tensor(new_token_list, dtype=torch.long)
+    if bool(torch.any(old_tokens == new_tokens).item()):
+        raise RuntimeError("Failed to guarantee old_target_token != new_target_token!")
+
+    fact_ids = tuple(f"p2b_fact_{i:03d}" for i in range(max_edits))
+    subject_ids = tuple(t[0] for t in selected_triples)
+    relation_ids = tuple(t[1] for t in selected_triples)
+    val_para_id_tup = tuple(f"p2b_val_para_{i:03d}" for i in range(max_edits))
+    sealed_para_id_tup = tuple(f"p2b_sealed_para_{i:03d}" for i in range(max_edits))
+
+    dev_split = FourRoleEditingSplit(
+        p_enc_input_ids=p_enc_ids.clone(),
+        p_opt_edits=EditingFactPromptSet(
+            input_ids=edit_ids.clone(),
+            subject_ids=subject_ids,
+            relation_ids=relation_ids,
+            old_target_tokens=old_tokens.clone(),
+            new_target_tokens=new_tokens.clone(),
+            fact_ids=fact_ids,
+            attention_mask=edit_mask.clone(),
+        ),
+        p_opt_protected_input_ids=p_opt_prot_ids.clone(),
+        p_val_paraphrases=EditingFactPromptSet(
+            input_ids=val_para_ids.clone(),
+            subject_ids=subject_ids,
+            relation_ids=relation_ids,
+            old_target_tokens=old_tokens.clone(),
+            new_target_tokens=new_tokens.clone(),
+            fact_ids=fact_ids,
+            attention_mask=val_para_mask.clone(),
+            paraphrase_ids=val_para_id_tup,
+            parent_fact_ids=fact_ids,
+        ),
+        p_val_neighbors_input_ids=val_nbr_ids.clone(),
+        p_enc_attention_mask=p_enc_mask.clone(),
+        p_opt_protected_attention_mask=p_opt_prot_mask.clone(),
+        p_val_neighbors_attention_mask=val_nbr_mask.clone(),
+    )
+    sealed_guard = EditingSealedSplitAccessGuard(
+        SealedAuditEditingBank(
+            paraphrases=EditingFactPromptSet(
+                input_ids=sealed_para_ids.clone(),
+                subject_ids=subject_ids,
+                relation_ids=relation_ids,
+                old_target_tokens=old_tokens.clone(),
+                new_target_tokens=new_tokens.clone(),
+                fact_ids=fact_ids,
+                attention_mask=sealed_para_mask.clone(),
+                paraphrase_ids=sealed_para_id_tup,
+                parent_fact_ids=fact_ids,
+            ),
+            hard_neighbors_input_ids=sealed_nbr_ids.clone(),
+            capability_anchors_input_ids=sealed_cap_ids.clone(),
+            hard_neighbors_attention_mask=sealed_nbr_mask.clone(),
+            capability_anchors_attention_mask=sealed_cap_mask.clone(),
+        )
+    )
+    iso = verify_editing_four_role_isolation(dev_split, sealed_guard)
+    if iso.get("four_roles_disjoint") is not True:
+        raise RuntimeError(f"Phase-2B 4-role isolation check failed: {iso}")
+
+    meta = {
+        "base_true_target_match_rate": round(true_match_count / max(max_edits, 1), 6),
+        "benchmark_schema_version": "muat_flagship2_phase2b_real_llm_4role_v1_4",
+        "counterfactual_fallback_count": fallback_used_count,
+        "four_role_isolation": iso,
+        "n_capability_anchors": len(PHASE2B_P_AUDIT_CAPABILITY_PROMPTS),
+        "n_edits": max_edits,
+        "n_p_enc": len(PHASE2B_P_ENC_PROMPTS),
+        "n_p_opt_protected": len(PHASE2B_P_OPT_PROTECTED_PROMPTS),
+        "n_p_val_neighbors": len(PHASE2B_P_VAL_NEIGHBOR_PROMPTS),
+        "n_sealed_hard_neighbors": len(PHASE2B_P_AUDIT_HARD_NEIGHBOR_PROMPTS),
+        "old_ne_new_verified": True,
+        "pad_token_id": pad_token_id,
+    }
+    return dev_split, sealed_guard, meta
+
+
+def _default_phase2b_hf_model_loader(
+    spec: Phase2BModelSpec,
+    device: str,
+) -> tuple[nn.Module, Any, dict[str, Any]]:
+    """Load pinned ungated HF model (bf16, trust_remote_code=False) & check config."""
+    from huggingface_hub import hf_hub_download
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    token = (
+        os.environ.get("HF_TOKEN")
+        or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+        or os.environ.get("HUGGINGFACE_TOKEN")
+        or None
+    )
+    cfg_path = Path(
+        hf_hub_download(
+            repo_id=spec.repo_id,
+            filename="config.json",
+            revision=spec.revision,
+            token=token,
+        )
+    )
+    actual_cfg_sha = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
+    if (
+        spec.config_json_sha256 is not None
+        and actual_cfg_sha != spec.config_json_sha256
+    ):
+        raise RuntimeError(
+            f"Pinned config.json SHA-256 mismatch for {spec.repo_id}@{spec.revision}: "
+            f"{actual_cfg_sha} != {spec.config_json_sha256}"
+        )
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        spec.repo_id,
+        revision=spec.revision,
+        trust_remote_code=False,
+        token=token,
+    )
+    load_dtype = torch.bfloat16 if device.startswith("cuda") else torch.float32
+    model = AutoModelForCausalLM.from_pretrained(
+        spec.repo_id,
+        revision=spec.revision,
+        trust_remote_code=False,
+        torch_dtype=load_dtype,
+        token=token,
+    )
+    model.to(device)
+    model.eval()
+    for param in model.parameters():
+        param.requires_grad_(False)
+    return (
+        model,
+        tokenizer,
+        {
+            "config_json_sha256_verified": actual_cfg_sha,
+            "loaded_from_hf_hub": True,
+            "trust_remote_code": False,
+        },
+    )
+
+
+def _current_host_rss_mib() -> float:
+    """Return process peak host RSS in MiB (Linux ru_maxrss is in KiB)."""
+    rss_kib = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+    return round(rss_kib / 1024.0, 3)
+
+
+def _safe_kappa_downkl_correlation(
+    kappas: Sequence[float],
+    downkls: Sequence[float],
+) -> dict[str, Any]:
+    """Compute finite Pearson r, R^2, & Spearman rho without emitting NaNs."""
+    pairs = [
+        (float(k), float(d))
+        for k, d in zip(kappas, downkls, strict=True)
+        if math.isfinite(float(k)) and math.isfinite(float(d))
+    ]
+    n_pts = len(pairs)
+    if n_pts < 2:
+        return {
+            "n_points": n_pts,
+            "pearson_r": None,
+            "r_squared": None,
+            "spearman_rho": None,
+        }
+    ks = [p[0] for p in pairs]
+    ds = [p[1] for p in pairs]
+    if (max(ks) - min(ks) <= 1e-12) or (max(ds) - min(ds) <= 1e-12):
+        return {
+            "n_points": n_pts,
+            "pearson_r": None,
+            "r_squared": None,
+            "spearman_rho": None,
+        }
+    cal = compute_mri_collateral_drift_calibration_r2(ks, ds)
+    out = {
+        "n_points": n_pts,
+        "pearson_r": float(cal["pearson_r"]),
+        "r_squared": float(cal["r_squared"]),
+        "spearman_rho": float(cal["spearman_rho"]),
+    }
+    _require_finite(out)
+    return out
+
+
+def execute_phase2b_stage1_real_llm_study(
+    *,
+    model_specs: Sequence[Phase2BModelSpec] = PHASE2B_STAGE1_TIER1_L4_ROSTER,
+    checkpoint_batch_sizes: Sequence[int] = (1, 8, 32, 64),
+    device: str = "cuda",
+    model_loader: (
+        Callable[
+            [Phase2BModelSpec, str],
+            tuple[nn.Module, Any] | tuple[nn.Module, Any, dict[str, Any]],
+        ]
+        | None
+    ) = None,
+    rollout_tokens: int = 8,
+    max_rollout_prompts: int = 16,
+    feature_ridge: float = 1e-2,
+    target_margin: float = 8.5,
+    tau_crowd: float = DEFAULT_CROWDING_AMPLIFICATION_THRESHOLD,
+    max_routed_layers: int = DEFAULT_MAX_ROUTED_LAYERS,
+) -> dict[str, Any]:
+    """Run end-to-end Phase-2B Stage-1 sequential 6-arm study on pinned open LLMs."""
+    if not model_specs:
+        raise ValueError("model_specs cannot be empty")
+    b_sorted = tuple(sorted({int(b) for b in checkpoint_batch_sizes}))
+    if not b_sorted or b_sorted[0] < 1:
+        raise ValueError(f"Invalid checkpoint_batch_sizes: {checkpoint_batch_sizes}")
+    max_b = b_sorted[-1]
+
+    use_cuda = device.startswith("cuda") and torch.cuda.is_available()
+    if device.startswith("cuda") and not use_cuda:
+        raise RuntimeError(f"Requested CUDA device '{device}' is unavailable!")
+
+    t_study0 = time.perf_counter()
+    loader_fn = (
+        model_loader if model_loader is not None else _default_phase2b_hf_model_loader
+    )
+    models_evaluated: list[dict[str, Any]] = []
+    all_endpoint_rows: list[dict[str, Any]] = []
+
+    for spec in model_specs:
+        t_m0 = time.perf_counter()
+        if use_cuda:
+            torch.cuda.empty_cache()
+            torch.cuda.reset_peak_memory_stats()
+
+        loaded = loader_fn(spec, device)
+        if len(loaded) == 2:
+            base_model, tokenizer = loaded
+            loader_meta: dict[str, Any] = {}
+        else:
+            base_model, tokenizer, loader_meta = loaded
+        base_model.eval()
+        for param in base_model.parameters():
+            param.requires_grad_(False)
+        base_model.base_model_id = spec.repo_id  # type: ignore[assignment]
+        base_model.base_model_revision_sha = spec.revision  # type: ignore[assignment]
+
+        deepcopy_attempts = 0
+
+        def _forbid_deepcopy(_memo: dict[int, Any]) -> Any:
+            nonlocal deepcopy_attempts
+            deepcopy_attempts += 1
+            raise RuntimeError(
+                "Full-model deepcopy is strictly forbidden in Phase-2B Stage-1!"
+            )
+
+        base_model.__deepcopy__ = _forbid_deepcopy  # type: ignore[method-assign]
+        initial_ptrs = {
+            name: p.data_ptr() for name, p in base_model.named_parameters()
+        }
+        clean_slices = snapshot_clean_down_proj_slices(
+            base_model, spec.candidate_layers
+        )
+        deployed_dtype = str(
+            get_mlp_down_proj_linear(base_model, spec.fixed_layer_idx).weight.dtype
+        )
+        arch_name = type(base_model).__name__
+
+        dev_split, sealed_guard, bench_meta = (
+            build_phase2b_real_llm_four_role_benchmark(
+                tokenizer=tokenizer,
+                base_model=base_model,
+                max_edits=max_b,
+            )
+        )
+        if sealed_guard.authorized_sealed_looks != 0:
+            raise RuntimeError("Sealed guard touched before compilation!")
+
+        editor = SpectralMRIImplicitEditor(
+            router=SpectralMRINullspaceRouter(
+                tau_crowd=tau_crowd,
+                max_routed_layers=max_routed_layers,
+            ),
+            feature_ridge=feature_ridge,
+            target_margin=target_margin,
+        )
+        challengers = MatchedAccessEditingChallengerSuite(
+            feature_ridge=feature_ridge,
+            target_margin=target_margin,
+        )
+        schedule_arts = compile_sequential_accumulated_schedule(
+            base_model=base_model,
+            dev_split=dev_split,
+            candidate_layers=spec.candidate_layers,
+            fixed_layer_idx=spec.fixed_layer_idx,
+            checkpoint_batch_sizes=b_sorted,
+            editor=editor,
+            challengers=challengers,
+            memit_window=spec.memit_window,
+            max_step_chunk_size=1,
+            zero_clone=True,
+        )
+        if sealed_guard.authorized_sealed_looks != 0:
+            raise RuntimeError("Sealed guard touched during compilation!")
+
+        edited_facts_by_b = {
+            bv: dev_split.p_opt_edits.slice_prefix(bv) for bv in b_sorted
+        }
+        freeze_doc = build_pre_eval_freeze_payload(
+            schedule_arts,
+            base_model=base_model,
+            sealed_guard=sealed_guard,
+            edited_facts_by_b=edited_facts_by_b,
+            evaluator_rollout_tokens=rollout_tokens,
+            evaluator_max_rollout_prompts=max_rollout_prompts,
+        )
+        freeze_sha = sealed_guard.seal_pre_eval_freeze_manifest(freeze_doc)
+        if sealed_guard.authorized_sealed_looks != 0:
+            raise RuntimeError("Sealed guard touched during freeze!")
+
+        evaluator = SealedEditingAuditEvaluator(
+            rollout_tokens=rollout_tokens,
+            max_rollout_prompts=max_rollout_prompts,
+        )
+        eval_by_b = evaluator.evaluate_frozen_schedule(
+            base_model=base_model,
+            edited_facts_by_b=edited_facts_by_b,
+            schedule_artifacts=schedule_arts,
+            sealed_guard=sealed_guard,
+            expected_freeze_sha256=freeze_sha,
+        )
+        if sealed_guard.authorized_sealed_looks != 1:
+            raise RuntimeError(
+                f"Expected exactly 1 sealed look, got "
+                f"{sealed_guard.authorized_sealed_looks}!"
+            )
+
+        for ell, clean_w in clean_slices.items():
+            cur_cpu = get_mlp_down_proj_linear(base_model, ell).weight.detach().cpu()
+            if not torch.equal(cur_cpu, clean_w):
+                raise RuntimeError(
+                    f"Non-exact down_proj restore on {spec.repo_id} layer {ell}!"
+                )
+        final_ptrs = {name: p.data_ptr() for name, p in base_model.named_parameters()}
+        if final_ptrs != initial_ptrs or deepcopy_attempts != 0:
+            raise RuntimeError(
+                f"Zero-clone invariant violated on {spec.repo_id}: "
+                f"deepcopy_attempts={deepcopy_attempts}"
+            )
+
+        peak_alloc_mib = (
+            round(torch.cuda.max_memory_allocated() / (1024.0 * 1024.0), 3)
+            if use_cuda
+            else 0.0
+        )
+        peak_res_mib = (
+            round(torch.cuda.max_memory_reserved() / (1024.0 * 1024.0), 3)
+            if use_cuda
+            else 0.0
+        )
+        host_rss_mib = _current_host_rss_mib()
+
+        es_frontier_by_b: dict[str, list[str]] = {}
+        s_frontier_by_b: dict[str, list[str]] = {}
+        regime_counts: dict[str, int] = {}
+        regime_by_b: dict[str, str] = {}
+        fixed_kappas: list[float] = []
+        alpha_downkls: list[float] = []
+
+        for bv in b_sorted:
+            b_reps = eval_by_b[bv]
+            es_front = compute_pareto_frontier_arms(b_reps)
+            s_front: list[str] = []
+            for name_a, rep_a in sorted(b_reps.items()):
+                dominated = False
+                for name_b, rep_b in b_reps.items():
+                    if name_b == name_a:
+                        continue
+                    s_eq = (
+                        rep_b.harmonic_composite_s_edit
+                        >= rep_a.harmonic_composite_s_edit - 1e-12
+                    )
+                    kl_eq = (
+                        rep_b.downstream_final_logit_protected_kl_deployed
+                        <= rep_a.downstream_final_logit_protected_kl_deployed + 1e-12
+                    )
+                    strict = (
+                        rep_b.harmonic_composite_s_edit
+                        > rep_a.harmonic_composite_s_edit + 1e-9
+                        or rep_b.downstream_final_logit_protected_kl_deployed
+                        < rep_a.downstream_final_logit_protected_kl_deployed - 1e-9
+                    )
+                    if s_eq and kl_eq and strict:
+                        dominated = True
+                        break
+                if not dominated:
+                    s_front.append(name_a)
+            es_frontier_by_b[str(bv)] = es_front
+            s_frontier_by_b[str(bv)] = s_front
+
+            muat_art = schedule_arts[bv][MUAT_BUILDER_ARM_NAME]
+            muat_reg = (
+                muat_art.routing_decision.regime
+                if muat_art.routing_decision is not None
+                else "UNROUTED"
+            )
+            regime_by_b[str(bv)] = muat_reg
+            regime_counts[muat_reg] = regime_counts.get(muat_reg, 0) + 1
+            if (
+                muat_art.routing_decision is not None
+                and spec.fixed_layer_idx
+                in muat_art.routing_decision.layer_mri_reports
+            ):
+                fixed_mri = muat_art.routing_decision.layer_mri_reports[
+                    spec.fixed_layer_idx
+                ]
+                fixed_kappas.append(float(fixed_mri.target_effective_amplification))
+                alpha_downkls.append(
+                    float(
+                        b_reps["AlphaEdit-FixedSingleLayer"]
+                        .downstream_final_logit_protected_kl_deployed
+                    )
+                )
+
+            for arm_name in ALL_SIX_MATCHED_ARM_NAMES:
+                rep = b_reps[arm_name]
+                row = {
+                    "actual_solution_residual": float(
+                        rep.actual_realized_solution_residual
+                    ),
+                    "arm_name": arm_name,
+                    "conditioned_retention_denominator": int(
+                        rep.conditioned_retention_denominator
+                    ),
+                    "conditioned_retention_rate": (
+                        float(rep.conditioned_retention_rate)
+                        if rep.conditioned_retention_rate is not None
+                        else None
+                    ),
+                    "downstream_logit_max_abs_diff": float(
+                        rep.downstream_final_logit_max_abs_diff
+                    ),
+                    "downstream_protected_kl": float(
+                        rep.downstream_final_logit_protected_kl_deployed
+                    ),
+                    "edit_efficacy_es": float(rep.edit_efficacy_es),
+                    "efficacy_pairwise_rate": float(rep.efficacy_pairwise_rate),
+                    "fluency_entropy_bits": float(rep.fluency_entropy_bits),
+                    "fluency_ngram_repetition_rate": float(
+                        rep.fluency_ngram_repetition_rate
+                    ),
+                    "harmonic_composite_s_edit": float(rep.harmonic_composite_s_edit),
+                    "local_drift_deployed": float(
+                        rep.local_layer_protected_key_drift_deployed
+                    ),
+                    "local_drift_fp64": float(
+                        rep.local_layer_protected_key_drift_fp64
+                    ),
+                    "max_layer_weight_frob_sq": float(rep.max_layer_weight_frob_sq),
+                    "model_id": spec.repo_id,
+                    "n_layers_edited": int(rep.n_layers_edited),
+                    "neighborhood_specificity_ns": float(
+                        rep.neighborhood_specificity_ns
+                    ),
+                    "num_edits_b": int(bv),
+                    "paraphrase_generalization_ps": float(
+                        rep.paraphrase_generalization_ps
+                    ),
+                    "paraphrase_pairwise_rate": float(rep.paraphrase_pairwise_rate),
+                    "pareto_optimal_es_vs_kl": arm_name in es_front,
+                    "pareto_optimal_s_edit_vs_kl": arm_name in s_front,
+                    "perplexity_drift_nats": float(rep.perplexity_drift_nats),
+                    "prior_fact_accuracy": (
+                        float(rep.prior_fact_accuracy)
+                        if rep.prior_fact_accuracy is not None
+                        else None
+                    ),
+                    "regime": str(rep.regime),
+                    "revision": spec.revision,
+                    "step1_edit_retention": float(rep.step1_edit_retention),
+                    "target_prob_mean": float(rep.target_prob_mean),
+                    "total_weight_frob_sq": float(rep.total_weight_frob_sq),
+                }
+                _require_finite(row)
+                all_endpoint_rows.append(row)
+
+        kappa_corr = _safe_kappa_downkl_correlation(fixed_kappas, alpha_downkls)
+        model_elapsed = round(time.perf_counter() - t_m0, 3)
+        models_evaluated.append(
+            {
+                "architecture_class": arch_name,
+                "authorized_sealed_looks": sealed_guard.authorized_sealed_looks,
+                "benchmark_summary": bench_meta,
+                "bit_exact_clean_restore_verified": True,
+                "candidate_layers": list(spec.candidate_layers),
+                "config_json_sha256": (
+                    loader_meta.get("config_json_sha256_verified")
+                    or spec.config_json_sha256
+                ),
+                "deployed_dtype": deployed_dtype,
+                "elapsed_sec": model_elapsed,
+                "fixed_layer_idx": int(spec.fixed_layer_idx),
+                "freeze_manifest_sha256": freeze_sha,
+                "full_model_clones_allocated": deepcopy_attempts,
+                "gpu_vram_peak_allocated_mib": peak_alloc_mib,
+                "gpu_vram_peak_reserved_mib": peak_res_mib,
+                "host_rss_mib": host_rss_mib,
+                "loader_metadata": loader_meta,
+                "memit_window": list(spec.memit_window),
+                "mri_kappa_vs_downkl_correlation": kappa_corr,
+                "pareto_frontier_es_vs_kl_by_b": es_frontier_by_b,
+                "pareto_frontier_s_edit_vs_downkl_by_b": s_frontier_by_b,
+                "repo_id": spec.repo_id,
+                "revision": spec.revision,
+                "routing_regime_by_b": regime_by_b,
+                "routing_regime_counts": regime_counts,
+            }
+        )
+
+        del eval_by_b, schedule_arts, dev_split, sealed_guard
+        del clean_slices, tokenizer, base_model
+        gc.collect()
+        if use_cuda:
+            torch.cuda.empty_cache()
+
+    return {
+        "all_endpoint_rows": all_endpoint_rows,
+        "all_six_matched_arms": list(ALL_SIX_MATCHED_ARM_NAMES),
+        "checkpoint_batch_sizes": list(b_sorted),
+        "cuda_device_name": (
+            str(torch.cuda.get_device_name(0)) if use_cuda else "cpu_dry_run"
+        ),
+        "device_used": device,
+        "models_evaluated": models_evaluated,
+        "protocol_version": "v1.4",
+        "schema_version": "muat_flagship2_phase2b_stage1_results_v1_4",
+        "sequential_step_size": 1,
+        "total_elapsed_sec": round(time.perf_counter() - t_study0, 3),
+        "total_endpoint_rows": len(all_endpoint_rows),
+        "zero_clone_enforced": True,
+    }
+
+
+def render_flagship2_stage1_report_markdown(
+    results_doc: Mapping[str, Any],
+) -> str:
+    """Render JSON-cell-verified Stage-1 Markdown report with honest frontiers."""
+    models = list(results_doc.get("models_evaluated", []))
+    all_rows = list(results_doc.get("all_endpoint_rows", []))
+    if not models:
+        raise ValueError("results_doc has no models_evaluated entries")
+
+    summary_cols = (
+        JsonBoundColumn("Model", "repo_id", "{}"),
+        JsonBoundColumn("Revision", "revision", "{}"),
+        JsonBoundColumn("Arch", "architecture_class", "{}"),
+        JsonBoundColumn("Dtype", "deployed_dtype", "{}"),
+        JsonBoundColumn("Clones", "full_model_clones_allocated", "{:d}"),
+        JsonBoundColumn("Looks", "authorized_sealed_looks", "{:d}"),
+        JsonBoundColumn("Restore", "bit_exact_clean_restore_verified", "{}"),
+        JsonBoundColumn("PeakAllocMiB", "gpu_vram_peak_allocated_mib", "{:.1f}"),
+        JsonBoundColumn("PeakResMiB", "gpu_vram_peak_reserved_mib", "{:.1f}"),
+        JsonBoundColumn("HostRSSMiB", "host_rss_mib", "{:.1f}"),
+        JsonBoundColumn("Sec", "elapsed_sec", "{:.2f}"),
+    )
+    summary_tbl = render_json_bound_markdown_table(models, summary_cols)
+    verify_markdown_table_against_json(summary_tbl, models, summary_cols)
+
+    endpoint_cols = (
+        JsonBoundColumn("B", "num_edits_b", "{:d}"),
+        JsonBoundColumn("Arm", "arm_name", "{}"),
+        JsonBoundColumn("Regime", "regime", "{}"),
+        JsonBoundColumn("Layers", "n_layers_edited", "{:d}"),
+        JsonBoundColumn("ES", "edit_efficacy_es", "{:.3f}"),
+        JsonBoundColumn(
+            "PriorAcc", "prior_fact_accuracy", "{:.3f}", none_str="null"
+        ),
+        JsonBoundColumn(
+            "CondRet", "conditioned_retention_rate", "{:.3f}", none_str="null"
+        ),
+        JsonBoundColumn("CondN", "conditioned_retention_denominator", "{:d}"),
+        JsonBoundColumn("PS", "paraphrase_generalization_ps", "{:.3f}"),
+        JsonBoundColumn("NS", "neighborhood_specificity_ns", "{:.3f}"),
+        JsonBoundColumn("S_edit", "harmonic_composite_s_edit", "{:.3f}"),
+        JsonBoundColumn("LocFP64", "local_drift_fp64", "{:.2e}"),
+        JsonBoundColumn("LocDep", "local_drift_deployed", "{:.2e}"),
+        JsonBoundColumn("DownKL", "downstream_protected_kl", "{:.4f}"),
+        JsonBoundColumn("MaxW2", "max_layer_weight_frob_sq", "{:.3f}"),
+        JsonBoundColumn("Res", "actual_solution_residual", "{:.3f}"),
+        JsonBoundColumn("ES_Pareto", "pareto_optimal_es_vs_kl", "{}"),
+        JsonBoundColumn("S_Pareto", "pareto_optimal_s_edit_vs_kl", "{}"),
+    )
+
+    lines: list[str] = [
+        "# Flagship 2 Phase-2B Stage-1 Empirical Report",
+        "",
+        f"- Protocol version: `{results_doc.get('protocol_version', 'v1.4')}`",
+        (
+            f"- Device: `{results_doc.get('device_used')}` "
+            f"(`{results_doc.get('cuda_device_name')}`)"
+        ),
+        (
+            f"- Sequential schedule: "
+            f"`B in {results_doc.get('checkpoint_batch_sizes')}` "
+            f"(`step = {results_doc.get('sequential_step_size', 1)}`, "
+            f"`zero_clone = {results_doc.get('zero_clone_enforced', True)}`)"
+        ),
+        f"- Total verified endpoint rows: `{len(all_rows)}`",
+        "",
+        "## 1. Pinned Model Roster, Hardware Telemetry, and Zero-Clone Integrity",
+        "",
+        summary_tbl,
+        "",
+    ]
+
+    for m_idx, m_doc in enumerate(models, start=2):
+        repo_id = str(m_doc["repo_id"])
+        m_rows = [r for r in all_rows if r.get("model_id") == repo_id]
+        if not m_rows:
+            raise ValueError(f"Missing endpoint rows for model {repo_id}")
+        m_tbl = render_json_bound_markdown_table(m_rows, endpoint_cols)
+        verify_markdown_table_against_json(m_tbl, m_rows, endpoint_cols)
+
+        corr = m_doc.get("mri_kappa_vs_downkl_correlation", {})
+        pr_str = (
+            f"{float(corr['pearson_r']):.4f}"
+            if corr.get("pearson_r") is not None
+            else "null"
+        )
+        sp_str = (
+            f"{float(corr['spearman_rho']):.4f}"
+            if corr.get("spearman_rho") is not None
+            else "null"
+        )
+        lines.extend(
+            [
+                f"## {m_idx}. `{repo_id}`",
+                "",
+                (
+                    f"- Revision: `{m_doc['revision']}` | "
+                    f"Freeze SHA-256: `{m_doc['freeze_manifest_sha256']}`"
+                ),
+                (
+                    f"- Candidate layers: `{m_doc['candidate_layers']}` | "
+                    f"Fixed layer: `{m_doc['fixed_layer_idx']}` | "
+                    f"MEMIT window: `{m_doc['memit_window']}`"
+                ),
+                (
+                    f"- Routing regime counts (`SpectralMRI-Routed`): "
+                    f"`{m_doc['routing_regime_counts']}`"
+                ),
+                (
+                    f"- MRI kappa vs AlphaEdit DownKL: "
+                    f"Pearson `r = {pr_str}`, Spearman `rho = {sp_str}` "
+                    f"(`n = {corr.get('n_points', 0)}`)"
+                ),
+                (
+                    f"- `ES / DownKL` Pareto frontiers by B: "
+                    f"`{m_doc['pareto_frontier_es_vs_kl_by_b']}`"
+                ),
+                (
+                    f"- `S_edit / DownKL` Pareto frontiers by B: "
+                    f"`{m_doc['pareto_frontier_s_edit_vs_downkl_by_b']}`"
+                ),
+                "",
+                m_tbl,
+                "",
+            ]
+        )
+
+    md_text = "\n".join(lines)
+    if "file:///" in md_text or "sidecar://" in md_text:
+        raise ValueError("Forbidden local/sidecar URI in rendered Stage-1 report!")
+    return md_text
+
+
 __all__ = [
     "ALL_SIX_MATCHED_ARM_NAMES",
     "BANNED_HF_UPLOAD_IDENTIFIERS",
@@ -15150,6 +17089,14 @@ __all__ = [
     "HARD_IMPOSSIBILITY_TAG",
     "MACHINE_PRECISION_SVD_TOL",
     "MUAT_BUILDER_ARM_NAME",
+    "PHASE2B_COUNTERFACTUAL_FALLBACK_WORDS",
+    "PHASE2B_FACTUAL_EDIT_TRIPLES",
+    "PHASE2B_P_AUDIT_CAPABILITY_PROMPTS",
+    "PHASE2B_P_AUDIT_HARD_NEIGHBOR_PROMPTS",
+    "PHASE2B_P_ENC_PROMPTS",
+    "PHASE2B_P_OPT_PROTECTED_PROMPTS",
+    "PHASE2B_P_VAL_NEIGHBOR_PROMPTS",
+    "PHASE2B_STAGE1_TIER1_L4_ROSTER",
     "POLICY_ILL_CONDITIONED_TAG",
     "ROUTER_LINEARIZED_MODEL_SCOPE",
     "SYNTHETIC_CALIBRATION_EXERCISE_SCOPE",
@@ -15170,6 +17117,7 @@ __all__ = [
     "MiniatureCausalTransformerLM",
     "NumericalTruncationStatus",
     "PEncLayerSensingReport",
+    "Phase2BModelSpec",
     "RoutingDecision",
     "RoutingRegime",
     "SealedAuditEditingBank",
@@ -15181,6 +17129,7 @@ __all__ = [
     "SwiGLUMLP",
     "ThreeMetricProtectedDriftSummary",
     "audit_and_smoke_serial_microbatched_hf_editing",
+    "build_phase2b_real_llm_four_role_benchmark",
     "build_pre_eval_freeze_payload",
     "build_synthetic_factual_mini_world",
     "compile_sequential_accumulated_schedule",
@@ -15195,12 +17144,14 @@ __all__ = [
     "compute_spearman_rho",
     "exact_single_vector_neighbor_perturbation_norm",
     "exact_single_vector_nullspace_amplification",
+    "execute_phase2b_stage1_real_llm_study",
     "extract_last_token_keys_and_residual",
     "get_final_norm_and_lm_head",
     "get_mlp_down_proj_linear",
     "get_model_num_layers",
     "harmonic_editing_score",
     "measure_three_protected_drift_metrics",
+    "render_flagship2_stage1_report_markdown",
     "resolve_last_nonpad_token_indices",
     "restore_clean_down_proj_slices",
     "run_all_flagship2_subsecond_falsifiers",

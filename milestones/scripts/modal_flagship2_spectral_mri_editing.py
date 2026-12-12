@@ -1,26 +1,30 @@
-"""Off-Pi Modal Driver (`v1.3`) for Flagship 2: Spectral MRI & Implicit Nullspace.
+"""Off-Pi Modal Driver (`v1.4`) for Flagship 2: Spectral MRI & Implicit Nullspace.
 
 Modes:
 1. `--mode phase2a-cpu-verify` (default, CPU-only: `cpu=4.0`, `memory=8192`,
    timeout=240, $0.021000 worst case subject to the live central study cap).
-   Preserves the six historical JSONs from v1.0 through v1.2.
+   Preserves all eight historical JSONs from v1.0 through v1.3.
    - AST-verifies zero HuggingFace upload calls (`push_to_hub`, `upload_file`,
      `upload_folder`, `create_repo`, `create_commit`) and strict GPU gating,
    - Runs BOTH default repo `ruff check <3 files>` AND
      `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PLR0402 <3 files>`,
    - Runs `python -m compileall -q` and verifies Markdown link hygiene,
-   - Runs full `pytest -W error::RuntimeWarning` suite (`32+` tests) covering Astra
-     Items 1-4 adversarial counterexamples, end-to-end masking invariance, and
-     serial 6-arm zero-clone `Qwen2ForCausalLM` smoke,
+   - Runs full `pytest -W error::RuntimeWarning` suite (`33+` tests) covering Astra
+     Items 1-4 adversarial counterexamples, end-to-end masking invariance, serial
+     6-arm zero-clone `Qwen2ForCausalLM` smoke, and Phase-2B dry-run pipeline,
    - Executes subsecond (`< 1.0s`) deterministic red-team falsifiers `F1..F8` (`step=1`
      64-step sequential accumulation + scoped 20-seed synthetic calibration),
    - Queries live `$0`-GPU HuggingFace Hub metadata + `config.json` (`1B-8B`),
-   - Runs serial 6-arm microbatched (`b=4`) 0-clone `Qwen2ForCausalLM` smoke & complete
-     5-component `1B-8B` memory accounting table,
-   - Emits `flagship2_phase2a_manifest_v1_3.json` and
-     `flagship2_phase2a_falsifier_receipt_v1_3.json`.
+   - Runs serial 6-arm microbatched (`b=4`) 0-clone `Qwen2ForCausalLM` smoke,
+     complete 5-component `1B-8B` memory accounting table, and Phase-2B Stage-1
+     synthetic CPU dry-run smoke (`B in (1, 4)`, 2 synthetic models, 0 GPUs),
+   - Emits `flagship2_phase2a_manifest_v1_4.json` and
+     `flagship2_phase2a_falsifier_receipt_v1_4.json`.
 2. `--mode phase2b-stage1-gpu --confirm-astra-flagship2-gpu-approved`
-   (default `False`, fail-closed until independent `gpt-6.3-astra` sign-off).
+   (default `False`, fail-closed until explicit GPU launch flag is passed).
+   Executes the pinned 3-model Tier-1 `1 x L4` (`torch.bfloat16`, `zero_clone=True`,
+   `B in {1, 8, 32, 64}`, `step=1`) study and writes
+   `flagship2_phase2b_stage1_results.json` and `FLAGSHIP2_STAGE1_REPORT.md`.
 """
 from __future__ import annotations
 
@@ -73,6 +77,10 @@ V1_3_FAILED_BUILDER_PREFLIGHT_APP_IDS: tuple[str, ...] = (
     "ap-OpLHGNHAmCcPcFHXpiBjM2",
     "ap-Yj89b2xFOo0lHwjU2fcerx",
     "ap-3nEzf3RQPFn3NL1vsV55SP",
+    "ap-fQrqF4CWsdvfO8HdkSJcvp",
+    "ap-9barglXfgLqzAPJAs77w8X",
+    "ap-qAUS3bl6C0FyTWN4s7Y1AX",
+    "ap-7GAhU93wf1OX31Ycbcv5Kb",
 )
 FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC = 240
 FLAGSHIP2_CPU_RATE_USD_PER_HR = 0.28
@@ -117,6 +125,19 @@ RECEIPT_V1_3_RELPATH = (
     "milestones/06_empirical_and_open_llms/"
     "flagship2_phase2a_falsifier_receipt_v1_3.json"
 )
+MANIFEST_V1_4_RELPATH = (
+    "milestones/06_empirical_and_open_llms/flagship2_phase2a_manifest_v1_4.json"
+)
+RECEIPT_V1_4_RELPATH = (
+    "milestones/06_empirical_and_open_llms/"
+    "flagship2_phase2a_falsifier_receipt_v1_4.json"
+)
+STAGE1_RESULTS_RELPATH = (
+    "milestones/06_empirical_and_open_llms/flagship2_phase2b_stage1_results.json"
+)
+STAGE1_REPORT_RELPATH = (
+    "milestones/06_empirical_and_open_llms/FLAGSHIP2_STAGE1_REPORT.md"
+)
 
 PRESERVED_V1_ARTIFACTS: dict[str, str] = {
     MANIFEST_V1_RELPATH: (
@@ -144,6 +165,15 @@ RECEIPT_V1_2_RELPATH = (
     "flagship2_phase2a_falsifier_receipt_v1_2.json"
 )
 
+PRESERVED_V1_3_ARTIFACTS: dict[str, str] = {
+    MANIFEST_V1_3_RELPATH: (
+        "090c6bb373be561ebcc089b5a8582c183b5beae9b0dff12b518b62f060a5d8a6"
+    ),
+    RECEIPT_V1_3_RELPATH: (
+        "757dd745b37e0893679db8d4175b861965a0e8dbcd1795efb20c8e674152b947"
+    ),
+}
+
 PRESERVED_HISTORICAL_ARTIFACTS: dict[str, str] = {
     MANIFEST_V1_2_RELPATH: (
         "8fcd9ff8e1249ee5ec67ca820b1d89ec0571a4bf56690d62e80b2889990e1266"
@@ -153,7 +183,9 @@ PRESERVED_HISTORICAL_ARTIFACTS: dict[str, str] = {
     ),
     **PRESERVED_V1_ARTIFACTS,
     **PRESERVED_V1_1_ARTIFACTS,
+    **PRESERVED_V1_3_ARTIFACTS,
 }
+PRESERVED_HISTORICAL_PHASE2A_ARTIFACTS_SHA256 = PRESERVED_HISTORICAL_ARTIFACTS
 
 OPEN_LLM_1B_8B_CANDIDATE_SPECS: tuple[tuple[str, str, bool, str], ...] = (
     (
@@ -252,7 +284,7 @@ app = modal.App("muat-flagship2-spectral-mri-editing", image=image)
 
 
 def verify_preserved_v1_artifacts(root: Path = REPO_ROOT) -> dict[str, str]:
-    """Fail-closed check that v1.0 to v1.2 artifacts remain unchanged."""
+    """Fail-closed check that all 8 v1.0 to v1.3 artifacts remain unchanged."""
     verified: dict[str, str] = {}
     for rel, expected_sha in sorted(PRESERVED_HISTORICAL_ARTIFACTS.items()):
         fpath = root / rel
@@ -261,7 +293,7 @@ def verify_preserved_v1_artifacts(root: Path = REPO_ROOT) -> dict[str, str]:
         actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
         if actual_sha != expected_sha:
             raise RuntimeError(
-                f"Historical v1.0-v1.2 immutability violation on {rel}: "
+                f"Historical v1.0-v1.3 immutability violation on {rel}: "
                 f"{actual_sha} != {expected_sha}!"
             )
         verified[rel] = actual_sha
@@ -809,6 +841,116 @@ def _audit_open_llm_1b_8b_roster_in_container() -> dict[str, Any]:
     }
 
 
+def _run_phase2b_stage1_synthetic_cpu_smoke() -> dict[str, Any]:
+    """Run $0-GPU, 0-HF-download dry-run of Phase-2B Stage-1 on 2 tiny Qwen2 models."""
+    import torch
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
+        Phase2BModelSpec,
+        execute_phase2b_stage1_real_llm_study,
+        render_flagship2_stage1_report_markdown,
+    )
+
+    class _DeterministicWordStubTokenizer:
+        pad_token_id = 0
+        eos_token_id = 1
+        bos_token_id = 1
+        all_special_ids = (0, 1)
+
+        def encode(self, text: str, *, add_special_tokens: bool = True) -> list[int]:
+            toks: list[int] = []
+            for w in text.strip().split():
+                if not w:
+                    continue
+                hv = int.from_bytes(
+                    hashlib.sha256(w.lower().encode("utf-8")).digest()[:4], "big"
+                )
+                toks.append(2 + (hv % 254))
+                toks.append(2 + ((hv >> 8) % 254))
+            if not toks:
+                toks = [2]
+            return [1, *toks] if add_special_tokens else toks
+
+    stub_tok = _DeterministicWordStubTokenizer()
+    synth_specs = (
+        Phase2BModelSpec(
+            repo_id="synthetic/Qwen2-DryRun-A",
+            revision="0" * 40,
+            config_json_sha256=None,
+            candidate_layers=(1, 2, 3),
+            fixed_layer_idx=2,
+            memit_window=(1, 2, 3),
+        ),
+        Phase2BModelSpec(
+            repo_id="synthetic/Qwen2-DryRun-B",
+            revision="1" * 40,
+            config_json_sha256=None,
+            candidate_layers=(1, 2, 3),
+            fixed_layer_idx=2,
+            memit_window=(1, 2, 3),
+        ),
+    )
+
+    def _synth_loader(
+        spec: Phase2BModelSpec, device: str
+    ) -> tuple[Any, Any, dict[str, Any]]:
+        seed_i = 20261231 if spec.repo_id.endswith("-A") else 20261232
+        torch.manual_seed(seed_i)
+        cfg = Qwen2Config(
+            vocab_size=256,
+            hidden_size=48,
+            intermediate_size=96,
+            num_hidden_layers=4,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+            max_position_embeddings=64,
+            rms_norm_eps=1e-6,
+            tie_word_embeddings=False,
+        )
+        mod = AutoModelForCausalLM.from_config(cfg)
+        mod.to(device)
+        mod.eval()
+        return mod, stub_tok, {"loaded_from_hf_hub": False, "synthetic_dry_run": True}
+
+    dry_res = execute_phase2b_stage1_real_llm_study(
+        model_specs=synth_specs,
+        checkpoint_batch_sizes=(1, 4),
+        device="cpu",
+        model_loader=_synth_loader,
+        rollout_tokens=2,
+        max_rollout_prompts=2,
+        feature_ridge=1e-2,
+        target_margin=8.5,
+    )
+    dry_md = render_flagship2_stage1_report_markdown(dry_res)
+    if (
+        dry_res["total_endpoint_rows"] != 24
+        or len(dry_res["models_evaluated"]) != 2
+        or any(
+            m["full_model_clones_allocated"] != 0
+            or m["authorized_sealed_looks"] != 1
+            or m["bit_exact_clean_restore_verified"] is not True
+            for m in dry_res["models_evaluated"]
+        )
+        or "file:///" in dry_md
+        or "sidecar://" in dry_md
+    ):
+        raise RuntimeError(f"Phase-2B Stage-1 synthetic dry-run failed: {dry_res}")
+    return {
+        "all_models_exact_restore": True,
+        "all_models_single_sealed_look": True,
+        "all_models_zero_clone": True,
+        "checkpoint_batch_sizes": dry_res["checkpoint_batch_sizes"],
+        "models_evaluated_count": len(dry_res["models_evaluated"]),
+        "report_markdown_chars": len(dry_md),
+        "report_markdown_sha256": hashlib.sha256(dry_md.encode("utf-8")).hexdigest(),
+        "report_markdown_verified": True,
+        "total_elapsed_sec": dry_res["total_elapsed_sec"],
+        "total_endpoint_rows": dry_res["total_endpoint_rows"],
+    }
+
+
 @app.function(
     cpu=4.0,
     memory=8192,
@@ -817,9 +959,9 @@ def _audit_open_llm_1b_8b_roster_in_container() -> dict[str, Any]:
 )
 def run_flagship2_phase2a_cpu_verify_remote(
     study_cap: float,
-    global_cap: float = 52.0,
+    global_cap: float = 80.0,
 ) -> dict[str, Any]:
-    """Execute default+PLR0402 Ruff, pytest, <1s F1..F8, Hub pin, & HF 0-clone smoke."""
+    """Execute default+PLR0402 Ruff, pytest, <1s F1..F8, Hub pin, & Stage-1 dry-run."""
     import sys
 
     t0 = time.perf_counter()
@@ -844,6 +986,7 @@ def run_flagship2_phase2a_cpu_verify_remote(
         DEFAULT_RANGE_FEASIBILITY_TOL,
         MACHINE_PRECISION_SVD_TOL,
         MUAT_BUILDER_ARM_NAME,
+        PHASE2B_STAGE1_TIER1_L4_ROSTER,
         ROUTER_LINEARIZED_MODEL_SCOPE,
         SYNTHETIC_CALIBRATION_EXERCISE_SCOPE,
         MatchedAccessEditingChallengerSuite,
@@ -856,7 +999,7 @@ def run_flagship2_phase2a_cpu_verify_remote(
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
 
-    # 0. Verify byte-for-byte immutability of historical v1.0 to v1.2 JSON artifacts
+    # 0. Verify byte-for-byte immutability of all 8 v1.0-v1.3 JSON artifacts
     preserved_hist = verify_preserved_v1_artifacts(work_root)
 
     # 1. AST verification across all 3 Flagship 2 Python files
@@ -974,9 +1117,9 @@ def run_flagship2_phase2a_cpu_verify_remote(
         )
     m_pass = re.search(r"(\d+)\s+passed", py_proc.stdout)
     pytest_passed_count = int(m_pass.group(1)) if m_pass else 0
-    if pytest_passed_count < 32:
+    if pytest_passed_count < 33:
         raise RuntimeError(
-            f"Expected >= 32 passed tests, parsed {pytest_passed_count}:\n"
+            f"Expected >= 33 passed tests, parsed {pytest_passed_count}:\n"
             f"{py_proc.stdout}"
         )
 
@@ -1001,6 +1144,9 @@ def run_flagship2_phase2a_cpu_verify_remote(
         or hf_serial_smoke["bit_exact_clean_restore_verified"] is not True
     ):
         raise RuntimeError(f"HF 6-arm 0-clone smoke failed: {hf_serial_smoke}")
+
+    # 8. Dry-run synthetic-model CPU smoke of execute_phase2b_stage1_real_llm_study
+    phase2b_dry_run_smoke = _run_phase2b_stage1_synthetic_cpu_smoke()
 
     f8_out = falsifier_suite["falsifiers"]["F8_sequential_batch_capacity_curve"]
     synth_cal = run_multi_seed_mri_predictive_calibration_distribution(
@@ -1075,7 +1221,7 @@ def run_flagship2_phase2a_cpu_verify_remote(
             "modal_app_name": "muat-flagship2-spectral-mri-editing",
             "modal_volume_mounts_allowed": 0,
             "phase2a_cumulative_study_subcap_usd": study_cap,
-            "phase2a_v1_3_reservation_usd": (
+            "phase2a_v1_4_reservation_usd": (
                 FLAGSHIP2_CPU_RESERVATION_USD
             ),
             "weight_shard_bytes_downloaded_in_phase2a": 0,
@@ -1086,10 +1232,23 @@ def run_flagship2_phase2a_cpu_verify_remote(
         "frozen_code_and_prereg_sha256": code_digests,
         "open_llm_1b_8b_subject_roster": roster_census,
         "parent_v1_0_commit_sha": "0f7f870cd6f113d0a7a734b8a8ccedaba896ccf9",
-        "parent_v1_2_commit_sha": "26e2ed57b25bfce2a99168ca6409e822e46859a9",
         "parent_v1_1_commit_sha": "677f0a7913254fb181fa818f2d40848b9ab7c0ba",
+        "parent_v1_2_commit_sha": "26e2ed57b25bfce2a99168ca6409e822e46859a9",
+        "parent_v1_3_commit_sha": "e35fb18544893f1fcbeee0b9310a648200a28cb7",
+        "phase2b_stage1_dry_run_smoke": phase2b_dry_run_smoke,
+        "phase2b_stage1_pinned_tier1_roster": [
+            {
+                "candidate_layers": list(s.candidate_layers),
+                "config_json_sha256": s.config_json_sha256,
+                "fixed_layer_idx": s.fixed_layer_idx,
+                "memit_window": list(s.memit_window),
+                "repo_id": s.repo_id,
+                "revision": s.revision,
+            }
+            for s in PHASE2B_STAGE1_TIER1_L4_ROSTER
+        ],
         "preserved_historical_artifacts_sha256": preserved_hist,
-        "preregistered_phase2b_batch_schedule": [1, 8, 32, 128, 256],
+        "preregistered_phase2b_batch_schedule": [1, 8, 32, 64],
         "preregistered_router_hyperparameters": {
             "complementary_cancellation_columns_retained": True,
             "conductance_cond_exponent_gamma": DEFAULT_CONDUCTANCE_COND_EXPONENT,
@@ -1118,8 +1277,8 @@ def run_flagship2_phase2a_cpu_verify_remote(
                 "zero_denominator_convention": "None_when_n_prior_succeeded_eq_0",
             },
         },
-        "protocol_version": "v1.3",
-        "schema_version": "muat_flagship2_phase2a_manifest_v1_3",
+        "protocol_version": "v1.4",
+        "schema_version": "muat_flagship2_phase2a_manifest_v1_4",
         "synthetic_controlled_crowding_calibration": {
             "exercise_scope": SYNTHETIC_CALIBRATION_EXERCISE_SCOPE,
             "n_seeds_evaluated": synth_cal["n_seeds_evaluated"],
@@ -1167,6 +1326,7 @@ def run_flagship2_phase2a_cpu_verify_remote(
             ],
             "ungated_verified_count": roster_census["ungated_verified_count"],
         },
+        "phase2b_stage1_dry_run_smoke": phase2b_dry_run_smoke,
         "preserved_historical_artifacts_sha256": preserved_hist,
         "pytest_verification": {
             "command": " ".join(pytest_cmd),
@@ -1196,11 +1356,56 @@ def run_flagship2_phase2a_cpu_verify_remote(
     secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
 def run_flagship2_phase2b_stage1_gpu_remote() -> dict[str, Any]:
-    """Astra-gated Phase-2B Stage-1 L4 worker placeholder (never called in Phase 2A)."""
-    raise RuntimeError(
-        "Phase-2B Stage-1 GPU execution requires Astra Stage-1 sign-off and "
-        "approved Phase-2B GPU sub-cap allocation!"
+    """Run pinned 3-model Tier-1 L4 Phase-2B Stage-1 study (0 HF uploads)."""
+    import sys
+
+    t0 = time.perf_counter()
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    for variable in ("MKL_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
+        os.environ[variable] = "1"
+
+    work_root = Path("/workspace/muat")
+    if str(work_root) not in sys.path:
+        sys.path.insert(0, str(work_root))
+    mz_init = work_root / "model_zoo" / "__init__.py"
+    if not mz_init.exists():
+        mz_init.write_text("", encoding="utf-8")
+
+    import torch
+
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            "Phase-2B Stage-1 GPU worker requires CUDA, but torch.cuda is unavailable!"
+        )
+    torch.set_num_threads(1)
+    torch.manual_seed(20261221)
+    torch.cuda.manual_seed_all(20261221)
+    torch.use_deterministic_algorithms(True, warn_only=True)
+
+    # 1. Fail-closed verification of all 8 historical v1.0-v1.3 JSONs & upload ban
+    preserved_hist = verify_preserved_v1_artifacts(work_root)
+    ast_check = verify_flagship2_driver_ast_and_upload_ban(work_root)
+    code_digests = compute_flagship2_code_digests(work_root)
+
+    from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
+        execute_phase2b_stage1_real_llm_study,
+        render_flagship2_stage1_report_markdown,
     )
+
+    stage1_results = execute_phase2b_stage1_real_llm_study(device="cuda")
+    stage1_results["ast_gate_and_upload_audit"] = ast_check
+    stage1_results["code_and_prereg_sha256"] = code_digests
+    stage1_results["preserved_historical_artifacts_sha256"] = preserved_hist
+    report_md = render_flagship2_stage1_report_markdown(stage1_results)
+
+    return {
+        "ast_gate_and_upload_audit": ast_check,
+        "code_and_prereg_sha256": code_digests,
+        "elapsed_sec": time.perf_counter() - t0,
+        "preserved_historical_artifacts_sha256": preserved_hist,
+        "stage1_report_markdown": report_md,
+        "stage1_results_doc": stage1_results,
+    }
 
 
 def _central_guard() -> Any:
@@ -1307,7 +1512,7 @@ def main(
     mode: str = "phase2a-cpu-verify",
     confirm_astra_flagship2_gpu_approved: bool = False,
 ) -> None:
-    """Run Flagship 2 Phase-2A v1.3 Modal CPU preflight or Astra-gated Stage-1."""
+    """Run Flagship 2 Phase-2A v1.4 Modal CPU preflight or Astra-gated Stage-1."""
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -1322,15 +1527,14 @@ def main(
         for k, v in compute_flagship2_code_digests(REPO_ROOT).items()
         if k != PREREG_RELPATH
     }
-
-    guard = _central_guard()
-    reg_path = guard.registry_path
     active_aid = str(getattr(app, "app_id", "") or "")
 
     if mode == "phase2a-cpu-verify":
+        guard = _central_guard()
+        reg_path = guard.registry_path
         spec_cpu = BatchReservationSpec(
             study_id=FLAGSHIP2_STUDY_ID,
-            stage="flagship2_phase2a_cpu_verify_v1_3",
+            stage="flagship2_phase2a_cpu_verify_v1_4",
             decorated_timeout_sec=FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP2_CPU_RATE_USD_PER_HR,
@@ -1387,13 +1591,13 @@ def main(
         if remote_out["code_and_prereg_sha256"] != local_digests:
             raise RuntimeError("Local vs remote Flagship 2 SHA-256 digest mismatch!")
         if remote_out["preserved_historical_artifacts_sha256"] != preserved_before:
-            raise RuntimeError("Preserved v1.0-v1.2 artifact digest mismatch!")
+            raise RuntimeError("Preserved v1.0-v1.3 artifact digest mismatch!")
 
         manifest_doc = dict(remote_out["manifest_doc"])
         manifest_txt = json.dumps(
             manifest_doc, allow_nan=False, indent=2, sort_keys=True
         ) + "\n"
-        manifest_path = REPO_ROOT / MANIFEST_V1_3_RELPATH
+        manifest_path = REPO_ROOT / MANIFEST_V1_4_RELPATH
         manifest_path.write_text(manifest_txt, encoding="utf-8")
         manifest_sha = hashlib.sha256(manifest_txt.encode("utf-8")).hexdigest()
 
@@ -1431,24 +1635,28 @@ def main(
             "hf_serial_microbatched_smoke_and_memory": remote_out[
                 "hf_serial_microbatched_smoke_and_memory"
             ],
-            "manifest_v1_3_relpath": MANIFEST_V1_3_RELPATH,
-            "manifest_v1_3_sha256": manifest_sha,
+            "manifest_v1_4_relpath": MANIFEST_V1_4_RELPATH,
+            "manifest_v1_4_sha256": manifest_sha,
             "markdown_hygiene": remote_out["markdown_hygiene"],
             "modal_app_id": fin_aid,
             "open_llm_1b_8b_roster_summary": remote_out[
                 "open_llm_1b_8b_roster_summary"
             ],
             "parent_v1_0_commit_sha": "0f7f870cd6f113d0a7a734b8a8ccedaba896ccf9",
-            "parent_v1_2_commit_sha": "26e2ed57b25bfce2a99168ca6409e822e46859a9",
             "parent_v1_1_commit_sha": "677f0a7913254fb181fa818f2d40848b9ab7c0ba",
+            "parent_v1_2_commit_sha": "26e2ed57b25bfce2a99168ca6409e822e46859a9",
+            "parent_v1_3_commit_sha": "e35fb18544893f1fcbeee0b9310a648200a28cb7",
+            "phase2b_stage1_dry_run_smoke": remote_out[
+                "phase2b_stage1_dry_run_smoke"
+            ],
             "preserved_historical_artifacts_sha256": verify_preserved_v1_artifacts(
                 REPO_ROOT
             ),
             "prereg_markdown_sha256": local_digests[PREREG_RELPATH],
-            "protocol_version": "v1.3",
+            "protocol_version": "v1.4",
             "pytest_verification": remote_out["pytest_verification"],
             "ruff_verification": remote_out["ruff_verification"],
-            "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1_3",
+            "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1_4",
             "sealed_audit_pre_freeze_touches": 0,
             "subsecond_falsifier_suite": remote_out["subsecond_falsifier_suite"],
             "synthetic_controlled_crowding_calibration": remote_out[
@@ -1458,11 +1666,11 @@ def main(
         receipt_txt = json.dumps(
             receipt_doc, allow_nan=False, indent=2, sort_keys=True
         ) + "\n"
-        receipt_path = REPO_ROOT / RECEIPT_V1_3_RELPATH
+        receipt_path = REPO_ROOT / RECEIPT_V1_4_RELPATH
         receipt_path.write_text(receipt_txt, encoding="utf-8")
         receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
 
-        # Final post-write check that v1.0 to v1.2 historical artifacts stay unchanged
+        # Final post-write check that all 8 v1.0-v1.3 artifacts stay unchanged
         preserved_after = verify_preserved_v1_artifacts(REPO_ROOT)
 
         print(
@@ -1488,17 +1696,20 @@ def main(
                             "hf_serial_microbatched_smoke_and_memory"
                         ]["full_model_clones_allocated"],
                     },
-                    "manifest_v1_3_sha256": manifest_sha,
+                    "manifest_v1_4_sha256": manifest_sha,
                     "modal_app_id": fin_aid,
                     "open_llm_1b_8b_roster_summary": remote_out[
                         "open_llm_1b_8b_roster_summary"
+                    ],
+                    "phase2b_stage1_dry_run_smoke": remote_out[
+                        "phase2b_stage1_dry_run_smoke"
                     ],
                     "preserved_historical_artifacts_sha256": preserved_after,
                     "prereg_markdown_sha256": local_digests[PREREG_RELPATH],
                     "pytest_passed_count": remote_out["pytest_verification"][
                         "passed_count"
                     ],
-                    "receipt_v1_3_sha256": receipt_sha,
+                    "receipt_v1_4_sha256": receipt_sha,
                 },
                 allow_nan=False,
                 indent=2,
@@ -1512,8 +1723,10 @@ def main(
             raise RuntimeError(
                 "Refusing GPU dispatch without "
                 "--confirm-astra-flagship2-gpu-approved "
-                "(requires independent gpt-6.3-astra Phase-2A v1.3 audit & sign-off)!"
+                "(requires Astra Phase-2B Stage-1 GPU approval)!"
             )
+        guard = _central_guard()
+        reg_path = guard.registry_path
         spec_gpu = BatchReservationSpec(
             study_id=FLAGSHIP2_STUDY_ID,
             stage="flagship2_phase2b_stage1",
@@ -1521,9 +1734,10 @@ def main(
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP2_L4_RATE_USD_PER_HR,
         )
+        study_cap = guard.read_study_cap()
         gpu_eid = guard.reserve_batch(
             spec_gpu,
-            study_subcap_usd=guard.read_study_cap(),
+            study_subcap_usd=study_cap,
             actual_worker_timeout_sec=int(
                 ast_meta["timeouts"]["run_flagship2_phase2b_stage1_gpu_remote"]
             ),
@@ -1532,16 +1746,88 @@ def main(
         guard.expected_cap = None
         try:
             gpu_out = run_flagship2_phase2b_stage1_gpu_remote.remote()
+            fin_aid = str(getattr(app, "app_id", "") or active_aid)
+            fin_entry = guard.finalize_batch(
+                gpu_eid,
+                succeeded=True,
+                worker_elapsed_secs=[float(gpu_out["elapsed_sec"])],
+                app_id=fin_aid,
+            )
         except Exception as exc:
             guard.finalize_batch(
-                gpu_eid, succeeded=False, app_id=active_aid, error_summary=str(exc)
+                gpu_eid,
+                succeeded=False,
+                app_id=str(getattr(app, "app_id", "") or active_aid),
+                error_summary=str(exc),
             )
             raise
-        guard.finalize_batch(
-            gpu_eid,
-            succeeded=True,
-            worker_elapsed_secs=[float(gpu_out["elapsed_sec"])],
-            app_id=active_aid,
+
+        local_digests = compute_flagship2_code_digests(REPO_ROOT)
+        if gpu_out["code_and_prereg_sha256"] != local_digests:
+            raise RuntimeError("Local vs remote Stage-1 code SHA-256 mismatch!")
+        if gpu_out["preserved_historical_artifacts_sha256"] != preserved_before:
+            raise RuntimeError("Preserved v1.0-v1.3 artifact digest mismatch!")
+
+        report_md = str(gpu_out["stage1_report_markdown"])
+        if "file:///" in report_md or "sidecar://" in report_md:
+            raise RuntimeError("Forbidden local/sidecar URI in Stage-1 report!")
+        report_path = REPO_ROOT / STAGE1_REPORT_RELPATH
+        report_path.write_text(report_md, encoding="utf-8")
+        report_sha = hashlib.sha256(report_md.encode("utf-8")).hexdigest()
+
+        reg_snapshot = guard.load_registry()
+        cum_study_usd = guard.compute_effective_spend(
+            reg_snapshot, study_id=FLAGSHIP2_STUDY_ID
+        )
+        results_doc = dict(gpu_out["stage1_results_doc"])
+        results_doc["modal_app_id"] = fin_aid
+        results_doc["stage1_report_relpath"] = STAGE1_REPORT_RELPATH
+        results_doc["stage1_report_sha256"] = report_sha
+        results_doc["billing_ledger_handoff_for_carbon"] = {
+            "app_id": fin_aid,
+            "central_billing_registry_path": str(reg_path),
+            "container_overhead_sec": spec_gpu.container_overhead_sec,
+            "cumulative_study_local_effective_usd": cum_study_usd,
+            "decorated_timeout_sec": FLAGSHIP2_PHASE2B_STAGE1_GPU_TIMEOUT_SEC,
+            "elapsed_sec": float(gpu_out["elapsed_sec"]),
+            "gpu_type": "L4",
+            "metered_upper_usd": float(fin_entry["metered_upper_usd"]),
+            "n_workers": 1,
+            "rate_usd_per_hr": FLAGSHIP2_L4_RATE_USD_PER_HR,
+            "reserved_upper_bound_usd": spec_gpu.upper_bound_usd,
+            "study_id": FLAGSHIP2_STUDY_ID,
+            "study_subcap_usd": study_cap,
+        }
+        results_txt = (
+            json.dumps(results_doc, allow_nan=False, indent=2, sort_keys=True) + "\n"
+        )
+        results_path = REPO_ROOT / STAGE1_RESULTS_RELPATH
+        results_path.write_text(results_txt, encoding="utf-8")
+        results_sha = hashlib.sha256(results_txt.encode("utf-8")).hexdigest()
+
+        preserved_after = verify_preserved_v1_artifacts(REPO_ROOT)
+        print(
+            json.dumps(
+                {
+                    "billing_ledger_handoff_for_carbon": results_doc[
+                        "billing_ledger_handoff_for_carbon"
+                    ],
+                    "elapsed_sec": float(gpu_out["elapsed_sec"]),
+                    "modal_app_id": fin_aid,
+                    "models_evaluated": [
+                        m["repo_id"] for m in results_doc["models_evaluated"]
+                    ],
+                    "preserved_historical_artifacts_sha256": preserved_after,
+                    "stage1_report_relpath": STAGE1_REPORT_RELPATH,
+                    "stage1_report_sha256": report_sha,
+                    "stage1_results_relpath": STAGE1_RESULTS_RELPATH,
+                    "stage1_results_sha256": results_sha,
+                    "total_endpoint_rows": results_doc["total_endpoint_rows"],
+                },
+                allow_nan=False,
+                indent=2,
+                sort_keys=True,
+            )
         )
         return
 

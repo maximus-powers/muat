@@ -1,7 +1,9 @@
-"""Unit tests & subsecond F1..F8 red-team falsifiers for Flagship 2 (v1.3)."""
+"""Unit tests & subsecond F1..F8 red-team falsifiers for Flagship 2 (v1.4)."""
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
 import math
 import runpy
 import sys
@@ -18,6 +20,7 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     BANNED_HF_UPLOAD_IDENTIFIERS,
     HARD_IMPOSSIBILITY_TAG,
     MUAT_BUILDER_ARM_NAME,
+    PHASE2B_STAGE1_TIER1_L4_ROSTER,
     POLICY_ILL_CONDITIONED_TAG,
     ROUTER_LINEARIZED_MODEL_SCOPE,
     SYNTHETIC_CALIBRATION_EXERCISE_SCOPE,
@@ -27,12 +30,14 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     ImplicitNullspaceBasis,
     MatchedAccessEditingChallengerSuite,
     MiniatureCausalTransformerLM,
+    Phase2BModelSpec,
     SealedAuditEditingBank,
     SealedEditingAuditEvaluator,
     SpectralMRIImplicitEditor,
     SpectralMRINullspaceRouter,
     _protected_rank_and_proj_row_1row,
     audit_and_smoke_serial_microbatched_hf_editing,
+    build_phase2b_real_llm_four_role_benchmark,
     build_pre_eval_freeze_payload,
     build_synthetic_factual_mini_world,
     compile_sequential_accumulated_schedule,
@@ -43,9 +48,11 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     compute_p_enc_layer_sensing,
     exact_single_vector_neighbor_perturbation_norm,
     exact_single_vector_nullspace_amplification,
+    execute_phase2b_stage1_real_llm_study,
     extract_last_token_keys_and_residual,
     get_mlp_down_proj_linear,
     harmonic_editing_score,
+    render_flagship2_stage1_report_markdown,
     resolve_last_nonpad_token_indices,
     run_all_flagship2_subsecond_falsifiers,
     run_f1_norm_amplification_falsifier,
@@ -2262,7 +2269,7 @@ def test_v13_central_cap_and_historical_pins(monkeypatch: pytest.MonkeyPatch) ->
     driver = root / "milestones/scripts/modal_flagship2_spectral_mri_editing.py"
     monkeypatch.setitem(sys.modules, "modal", MagicMock())
     namespace = runpy.run_path(str(driver))
-    assert len(namespace["verify_preserved_v1_artifacts"](root)) == 6
+    assert len(namespace["verify_preserved_v1_artifacts"](root)) == 8
     factory = namespace["_central_guard"]
     monkeypatch.setattr(billing, "resolve_shared_billing_registry_path", lambda: driver)
     with pytest.raises(RuntimeError, match="central locked"):
@@ -2305,4 +2312,136 @@ def test_v13_central_cap_and_historical_pins(monkeypatch: pytest.MonkeyPatch) ->
         guard.reserve_batch(
             cpu_spec, study_subcap_usd=cap_130, actual_worker_timeout_sec=240
         )
+    data["global_project_cap_usd"] = 80.0
+    data["study_subcaps_usd"][study] = 5.0
+    assert guard.read_study_cap() == 5.0
+    assert guard.read_global_cap() == 80.0
     save.assert_not_called()
+
+
+def test_v14_phase2b_real_llm_pipeline_synthetic_dry_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    assert len(PHASE2B_STAGE1_TIER1_L4_ROSTER) == 3
+
+    class _StubTokenizer:
+        pad_token_id = 0
+        eos_token_id = 1
+        bos_token_id = 1
+        all_special_ids = (0, 1)
+
+        def encode(self, text: str, *, add_special_tokens: bool = True) -> list[int]:
+            toks: list[int] = []
+            for word in text.strip().split():
+                if not word:
+                    continue
+                hv = int.from_bytes(
+                    hashlib.sha256(word.lower().encode("utf-8")).digest()[:4], "big"
+                )
+                toks.append(2 + (hv % 254))
+                toks.append(2 + ((hv >> 8) % 254))
+            if not toks:
+                toks = [2]
+            return [1, *toks] if add_special_tokens else toks
+
+    stub_tok = _StubTokenizer()
+    torch.manual_seed(20261240)
+    probe_cfg = Qwen2Config(
+        vocab_size=256,
+        hidden_size=48,
+        intermediate_size=96,
+        num_hidden_layers=4,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=64,
+        rms_norm_eps=1e-6,
+        tie_word_embeddings=False,
+    )
+    probe_model = AutoModelForCausalLM.from_config(probe_cfg)
+    probe_model.eval()
+    dev_split, sealed_guard, bench_meta = build_phase2b_real_llm_four_role_benchmark(
+        tokenizer=stub_tok,
+        base_model=probe_model,
+        max_edits=64,
+    )
+    assert bench_meta["old_ne_new_verified"] is True
+    assert bench_meta["n_edits"] == 64
+    assert dev_split.p_opt_edits.input_ids.shape[0] == 64
+    assert dev_split.p_enc_input_ids.shape[0] == 32
+    assert dev_split.p_opt_protected_input_ids.shape[0] == 32
+    assert dev_split.p_val_neighbors_input_ids.shape[0] == 32
+    assert sealed_guard.authorized_sealed_looks == 0
+    assert bool(
+        torch.all(
+            dev_split.p_opt_edits.old_target_tokens
+            != dev_split.p_opt_edits.new_target_tokens
+        ).item()
+    )
+    iso = verify_editing_four_role_isolation(dev_split, sealed_guard)
+    assert iso["four_roles_disjoint"] is True
+
+    synth_specs = (
+        Phase2BModelSpec(
+            repo_id="synthetic/Qwen2-Stage1-A",
+            revision="a" * 40,
+            config_json_sha256=None,
+            candidate_layers=(1, 2, 3),
+            fixed_layer_idx=2,
+            memit_window=(1, 2, 3),
+        ),
+        Phase2BModelSpec(
+            repo_id="synthetic/Qwen2-Stage1-B",
+            revision="b" * 40,
+            config_json_sha256=None,
+            candidate_layers=(1, 2, 3),
+            fixed_layer_idx=2,
+            memit_window=(1, 2, 3),
+        ),
+    )
+
+    def _synth_loader(
+        spec: Phase2BModelSpec, device: str
+    ) -> tuple[Any, Any, dict[str, Any]]:
+        torch.manual_seed(20261241 if spec.repo_id.endswith("-A") else 20261242)
+        mod = AutoModelForCausalLM.from_config(probe_cfg)
+        mod.to(device)
+        mod.eval()
+        return mod, stub_tok, {"loaded_from_hf_hub": False, "synthetic_test": True}
+
+    results_doc = execute_phase2b_stage1_real_llm_study(
+        model_specs=synth_specs,
+        checkpoint_batch_sizes=(1, 4),
+        device="cpu",
+        model_loader=_synth_loader,
+        rollout_tokens=2,
+        max_rollout_prompts=2,
+    )
+    assert results_doc["total_endpoint_rows"] == 24
+    assert len(results_doc["models_evaluated"]) == 2
+    for m_doc in results_doc["models_evaluated"]:
+        assert m_doc["authorized_sealed_looks"] == 1
+        assert m_doc["full_model_clones_allocated"] == 0
+        assert m_doc["bit_exact_clean_restore_verified"] is True
+        assert set(m_doc["pareto_frontier_es_vs_kl_by_b"]) == {"1", "4"}
+        assert set(m_doc["pareto_frontier_s_edit_vs_downkl_by_b"]) == {"1", "4"}
+    serialized = json.dumps(results_doc, allow_nan=False)
+    assert len(serialized) > 0
+
+    report_md = render_flagship2_stage1_report_markdown(results_doc)
+    assert "Flagship 2 Phase-2B Stage-1 Empirical Report" in report_md
+    assert "synthetic/Qwen2-Stage1-A" in report_md
+    assert "synthetic/Qwen2-Stage1-B" in report_md
+    assert "file:///" not in report_md
+    assert "sidecar://" not in report_md
+
+    root = Path(__file__).resolve().parents[3]
+    driver = root / "milestones/scripts/modal_flagship2_spectral_mri_editing.py"
+    mock_modal = MagicMock()
+    mock_modal.App.return_value.local_entrypoint.return_value = lambda fn: fn
+    mock_modal.App.return_value.function.return_value = lambda fn: fn
+    monkeypatch.setitem(sys.modules, "modal", mock_modal)
+    namespace = runpy.run_path(str(driver))
+    with pytest.raises(RuntimeError, match="confirm-astra-flagship2-gpu-approved"):
+        namespace["main"](mode="phase2b-stage1-gpu")
