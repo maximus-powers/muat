@@ -1,4 +1,4 @@
-"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.7).
+"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.8).
 
 Provides deterministic, fail-closed Stage-2 preparation primitives strictly
 orthogonal to Stage-1 modules:
@@ -50,7 +50,7 @@ import tempfile
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
@@ -5423,6 +5423,185 @@ def compute_roster_contract_sha256(
 
 STAGE2_ROSTER_CONTRACT_SHA256 = compute_roster_contract_sha256()
 
+EXPECTED_GATE_2A_PAIR_COUNT = 5
+EXPECTED_FULL_20_PAIR_COUNT = 27
+EXPECTED_CI_BOUNDS_LEN = 2
+
+STAGE2_GATE_2A_EXPECTED_PAIRED_COMPARISONS: tuple[tuple[str, str], ...] = tuple(
+    (arm_id, ref_id)
+    for arm_id in sorted(STAGE2_GATE_2A_DECISION_ARMS)
+    for ref_id in STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM[arm_id]
+)
+STAGE2_FULL_20_EXPECTED_PAIRED_COMPARISONS: tuple[tuple[str, str], ...] = tuple(
+    (arm_id, ref_id)
+    for arm_id in sorted(STAGE2_WAVE3_NAMED_ARM_ROSTER)
+    for ref_id in STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM[arm_id]
+)
+
+
+def _normalize_paired_reference_map(
+    paired_reference_by_arm: Mapping[str, Sequence[str]],
+) -> dict[str, tuple[str, ...]]:
+    """Normalize a caller-supplied paired reference mapping fail-closed."""
+    if not isinstance(paired_reference_by_arm, Mapping):
+        raise Stage2ContractViolationError(
+            "paired_reference_by_arm must be a Mapping!"
+        )
+    normalized: dict[str, tuple[str, ...]] = {}
+    for arm_key, refs in paired_reference_by_arm.items():
+        if not isinstance(arm_key, str) or not _is_non_string_sequence(refs):
+            raise Stage2ContractViolationError(
+                f"Invalid paired_reference_by_arm entry for {arm_key!r}!"
+            )
+        normalized[arm_key] = tuple(str(r) for r in refs)
+    return normalized
+
+
+def _validate_canonical_or_fixture_paired_references(
+    paired_reference_by_arm: Mapping[str, Sequence[str]] | None,
+    *,
+    is_fixture: bool,
+) -> dict[str, tuple[str, ...]]:
+    """Require exact canonical paired-reference map on non-fixtures."""
+    canonical = {
+        k: tuple(v) for k, v in STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM.items()
+    }
+    if paired_reference_by_arm is None:
+        return canonical
+    normalized = _normalize_paired_reference_map(paired_reference_by_arm)
+    if not is_fixture and (
+        normalized != canonical
+        or compute_roster_contract_sha256(normalized)
+        != STAGE2_ROSTER_CONTRACT_SHA256
+    ):
+        raise Stage2ContractViolationError(
+            "Non-fixture Stage-2 contract MUST use canonical "
+            "STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM "
+            f"(roster_contract_sha256={STAGE2_ROSTER_CONTRACT_SHA256})!"
+        )
+    return normalized
+
+
+def _assert_finite_number(value: Any, *, context: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise Stage2ContractViolationError(
+            f"Expected finite numeric value for {context}, got {value!r}!"
+        )
+    num = float(value)
+    if not math.isfinite(num):
+        raise Stage2ContractViolationError(
+            f"Expected finite numeric value for {context}, got {value!r}!"
+        )
+    return num
+
+
+def _assert_finite_ci_pair(ci_val: Any, *, context: str) -> None:
+    if (
+        not _is_non_string_sequence(ci_val)
+        or len(ci_val) != EXPECTED_CI_BOUNDS_LEN
+    ):
+        raise Stage2ContractViolationError(
+            f"Expected 2-element 95% CI for {context}, got {ci_val!r}!"
+        )
+    low = _assert_finite_number(ci_val[0], context=f"{context}.ci95_low")
+    high = _assert_finite_number(ci_val[1], context=f"{context}.ci95_high")
+    if low > high:
+        raise Stage2ContractViolationError(
+            f"Inverted 95% CI bounds for {context}: [{low}, {high}]!"
+        )
+
+
+def _validate_single_paired_delta_entry(
+    delta_rec: Any,
+    *,
+    context: str,
+) -> None:
+    if not isinstance(delta_rec, Mapping):
+        raise Stage2ContractViolationError(
+            f"Missing paired delta record for {context}!"
+        )
+    _assert_finite_number(
+        delta_rec.get("composite_delta_point"),
+        context=f"{context}.composite_delta_point",
+    )
+    _assert_finite_ci_pair(
+        delta_rec.get("composite_delta_95ci"),
+        context=f"{context}.composite_delta_95ci",
+    )
+    pillar_deltas = delta_rec.get("pillar_deltas")
+    if not isinstance(pillar_deltas, Mapping) or set(pillar_deltas.keys()) != set(
+        AA_MIRROR_PILLARS
+    ):
+        raise Stage2ContractViolationError(
+            f"Incomplete pillar_deltas for {context}!"
+        )
+    for pillar in AA_MIRROR_PILLARS:
+        p_rec = pillar_deltas[pillar]
+        if not isinstance(p_rec, Mapping):
+            raise Stage2ContractViolationError(
+                f"Invalid pillar delta mapping for {context}.{pillar}!"
+            )
+        _assert_finite_number(
+            p_rec.get("delta_point"), context=f"{context}.{pillar}.delta_point"
+        )
+        _assert_finite_ci_pair(
+            p_rec.get("delta_95ci"), context=f"{context}.{pillar}.delta_95ci"
+        )
+
+
+def _verify_canonical_paired_delta_completeness(
+    arms_scores: Mapping[str, Mapping[str, Any]],
+    *,
+    gate_phase: str,
+) -> None:
+    """Verify exact 5 (Gate 2A) or 27 (Gate 2B) canonical paired deltas exist."""
+    if gate_phase == "gate_2a":
+        expected_arms = set(STAGE2_GATE_2A_DECISION_ARMS)
+        expected_pairs = STAGE2_GATE_2A_EXPECTED_PAIRED_COMPARISONS
+        expected_count = EXPECTED_GATE_2A_PAIR_COUNT
+    else:
+        expected_arms = set(STAGE2_WAVE3_NAMED_ARM_ROSTER)
+        expected_pairs = STAGE2_FULL_20_EXPECTED_PAIRED_COMPARISONS
+        expected_count = EXPECTED_FULL_20_PAIR_COUNT
+    if len(expected_pairs) != expected_count or set(arms_scores.keys()) != (
+        expected_arms
+    ):
+        raise Stage2ContractViolationError(
+            f"Canonical paired-delta roster mismatch for {gate_phase}!"
+        )
+    expected_by_arm: dict[str, set[str]] = {arm: set() for arm in expected_arms}
+    for arm_id, ref_id in expected_pairs:
+        expected_by_arm[arm_id].add(ref_id)
+    verified_pairs = 0
+    for arm_id in sorted(expected_arms):
+        rec = arms_scores[arm_id]
+        p_items = rec.get("paired_item_scores")
+        if (
+            rec.get("item_count") != STAGE2_TOTAL_EVAL_ITEMS
+            or not _is_non_string_sequence(p_items)
+            or len(p_items) != STAGE2_TOTAL_EVAL_ITEMS
+        ):
+            raise Stage2ContractViolationError(
+                f"Arm '{arm_id}' missing {STAGE2_TOTAL_EVAL_ITEMS} paired items!"
+            )
+        p_deltas = rec.get("paired_deltas_vs_references")
+        if not isinstance(p_deltas, Mapping) or set(p_deltas.keys()) != (
+            expected_by_arm[arm_id]
+        ):
+            raise Stage2ContractViolationError(
+                f"Incomplete paired_deltas_vs_references for '{arm_id}'!"
+            )
+        for ref_id in sorted(expected_by_arm[arm_id]):
+            _validate_single_paired_delta_entry(
+                p_deltas[ref_id], context=f"{gate_phase}:{arm_id}_vs_{ref_id}"
+            )
+            verified_pairs += 1
+    if verified_pairs != expected_count:
+        raise Stage2ContractViolationError(
+            f"Expected {expected_count} paired deltas for {gate_phase}, "
+            f"verified {verified_pairs}!"
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class PromptOnlyEvalRequest(Mapping[str, Any]):
@@ -7503,10 +7682,83 @@ def _stage1_pins(source: Mapping[str, Any]) -> dict[str, str]:
     }
 
 
+class _FirewallCertificateCapability:
+    """Unforgeable module-private capability proving firewall execution."""
+
+
+_FIREWALL_CERT_CAPABILITY = _FirewallCertificateCapability()
+
+
+@dataclass(frozen=True, slots=True)
+class TrustedFitBankFirewallCertificate:
+    """Firewall-minted 4-role disjointness certificate (`0` gold reads)."""
+
+    fit_receipt_bank_sha256s: Mapping[str, str]
+    role_bank_sha256s: Mapping[str, str]
+    counts_by_role: Mapping[str, int]
+    firewall_proof_sha256: str
+    fit_receipt_sha256: str
+    stage1_reference_pins: Mapping[str, str]
+    fit_receipt_metadata: Mapping[str, str] | None = None
+    _capability: Any = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self._capability is not _FIREWALL_CERT_CAPABILITY:
+            raise Stage2ContractViolationError(
+                "TrustedFitBankFirewallCertificate must be minted via "
+                "mint_trusted_fit_bank_firewall_certificate()!"
+            )
+
+
+def _validate_firewall_counts(
+    counts_by_role: Mapping[str, Any] | None,
+) -> dict[str, int]:
+    if not isinstance(counts_by_role, Mapping) or set(counts_by_role.keys()) != set(
+        STAGE2_FOUR_ROLES
+    ):
+        raise Stage2ContractViolationError(
+            "Firewall counts_by_role must cover all four Stage-2 roles!"
+        )
+    cleaned: dict[str, int] = {}
+    for role in STAGE2_FOUR_ROLES:
+        val = counts_by_role[role]
+        if isinstance(val, bool) or not isinstance(val, int) or val <= 0:
+            raise Stage2ContractViolationError(
+                f"Invalid firewall item count for {role}: {val!r}"
+            )
+        cleaned[role] = val
+    if cleaned["D_eval_sealed"] != STAGE2_TOTAL_EVAL_ITEMS:
+        raise Stage2ContractViolationError(
+            f"Firewall eval count != {STAGE2_TOTAL_EVAL_ITEMS}!"
+        )
+    return cleaned
+
+
+def _compute_firewall_proof_sha256(
+    roles: Mapping[str, str],
+    counts_by_role: Mapping[str, int],
+) -> str:
+    return _canonical_sha256(
+        {
+            "counts_by_role": {
+                str(k): int(v) for k, v in sorted(counts_by_role.items())
+            },
+            "pairwise_overlap_count": 0,
+            "role_bank_sha256s": {
+                str(k): str(v) for k, v in sorted(roles.items())
+            },
+            "zero_contamination_verified": True,
+        }
+    )
+
+
 def _fit_audit(
     banks: Mapping[str, str],
     pins: Mapping[str, str],
     fit_receipt_metadata: Mapping[str, Any] | None = None,
+    *,
+    firewall_proof_sha256: str,
+    counts_by_role: Mapping[str, Any],
 ) -> dict[str, Any]:
     if not isinstance(banks, Mapping) or set(banks) != set(_FIT_ROLES):
         raise Stage2ContractViolationError("Require all three fit receipt banks")
@@ -7519,11 +7771,163 @@ def _fit_audit(
         _assert_non_placeholder_hex64(value, field_name=role)
     if len(set(roles.values())) != len(roles):
         raise Stage2ContractViolationError("Overlapping role bank digests")
-    audit: dict[str, Any] = {"role_bank_sha256s": roles, "four_way_disjoint": True}
+    cleaned_counts = _validate_firewall_counts(counts_by_role)
+    checked_proof = assert_strict_hex64(
+        str(firewall_proof_sha256), field_name="firewall_proof_sha256"
+    )
+    expected_proof = _compute_firewall_proof_sha256(roles, cleaned_counts)
+    if checked_proof != expected_proof:
+        raise Stage2ContractViolationError(
+            "Firewall proof digest mismatch for fit bank audit!"
+        )
+    audit: dict[str, Any] = {
+        "counts_by_role": cleaned_counts,
+        "firewall_proof_sha256": checked_proof,
+        "four_way_disjoint": True,
+        "role_bank_sha256s": roles,
+    }
     if fit_receipt_metadata is not None:
         audit["fit_receipt_metadata"] = _validate_fit_receipt_metadata(
             fit_receipt_metadata, banks
         )
+    return audit
+
+
+def _validate_public_eval_rows_against_pins(
+    public_eval_rows: Sequence[Mapping[str, Any]],
+    sealed_header: SealedDigestHeader,
+    pins: Mapping[str, str],
+) -> None:
+    if not isinstance(sealed_header, SealedDigestHeader):
+        raise Stage2ContractViolationError("Require SealedDigestHeader")
+    if (
+        sealed_header.public_sha256 != pins["expected_stage1_public_rows_sha256"]
+        or sealed_header.sealed_sha256
+        != pins["expected_stage1_sealed_panel_sha256"]
+    ):
+        raise Stage2ContractViolationError(
+            "SealedDigestHeader mismatch vs stage1_pins!"
+        )
+    if (
+        compute_eval_bank_sha256(public_eval_rows) != sealed_header.public_sha256
+        or compute_ordered_640_item_ids_sha256(public_eval_rows)
+        != pins["expected_stage1_ordered_item_ids_sha256"]
+        or compute_panel_schedule_sha256(public_eval_rows)
+        != pins["expected_stage1_token_cap_schedule_sha256"]
+    ):
+        raise Stage2ContractViolationError(
+            "public_eval_rows mismatch vs Stage-1 public/ordered/schedule pins!"
+        )
+
+
+def mint_trusted_fit_bank_firewall_certificate(
+    fit_role_rows: Mapping[str, Sequence[Mapping[str, Any]]],
+    public_eval_rows: Sequence[Mapping[str, Any]],
+    *,
+    sealed_header: SealedDigestHeader,
+    stage1_pins: Mapping[str, str],
+    fit_receipt_metadata: Mapping[str, Any] | None = None,
+) -> TrustedFitBankFirewallCertificate:
+    """Verify 4-role probe firewall on fit + public eval rows (`0` gold reads)."""
+    if not isinstance(fit_role_rows, Mapping) or set(fit_role_rows.keys()) != set(
+        _FIT_ROLES
+    ):
+        raise Stage2ContractViolationError(
+            "fit_role_rows must contain exact keys P_enc, D_kl_train, D_kl_val!"
+        )
+    pins = _stage1_pins(stage1_pins)
+    _validate_public_eval_rows_against_pins(
+        public_eval_rows, sealed_header, pins
+    )
+    fw = verify_four_role_probe_firewall(
+        {
+            "P_enc": fit_role_rows["P_enc"],
+            "D_kl_train": fit_role_rows["D_kl_train"],
+            "D_kl_val": fit_role_rows["D_kl_val"],
+            "D_eval_sealed": public_eval_rows,
+        }
+    )
+    fit_banks = {role: str(fw["role_bank_sha256s"][role]) for role in _FIT_ROLES}
+    roles = {
+        **fit_banks,
+        "D_eval_public": pins["expected_stage1_public_rows_sha256"],
+        "D_eval_sealed": pins["expected_stage1_sealed_panel_sha256"],
+    }
+    counts = _validate_firewall_counts(fw["counts_by_role"])
+    proof_sha = _compute_firewall_proof_sha256(roles, counts)
+    audit = _fit_audit(
+        fit_banks,
+        pins,
+        fit_receipt_metadata,
+        firewall_proof_sha256=proof_sha,
+        counts_by_role=counts,
+    )
+    cleaned_meta = (
+        MappingProxyType(dict(audit["fit_receipt_metadata"]))
+        if "fit_receipt_metadata" in audit
+        else None
+    )
+    return TrustedFitBankFirewallCertificate(
+        fit_receipt_bank_sha256s=MappingProxyType(fit_banks),
+        role_bank_sha256s=MappingProxyType(roles),
+        counts_by_role=MappingProxyType(counts),
+        firewall_proof_sha256=proof_sha,
+        fit_receipt_sha256=_canonical_sha256(audit),
+        stage1_reference_pins=MappingProxyType(pins),
+        fit_receipt_metadata=cleaned_meta,
+        _capability=_FIREWALL_CERT_CAPABILITY,
+    )
+
+
+def _verify_firewall_certificate_for_custodian(
+    cert: Any,
+    banks: Mapping[str, str],
+    pins: Mapping[str, str],
+    *,
+    fit_receipt_sha256: str,
+    fit_receipt_metadata: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Require a genuine firewall-minted certificate (reject self-attestation)."""
+    if (
+        not isinstance(cert, TrustedFitBankFirewallCertificate)
+        or cert._capability is not _FIREWALL_CERT_CAPABILITY
+    ):
+        raise Stage2ContractViolationError(
+            "Non-fixture custodian requires a genuine "
+            "TrustedFitBankFirewallCertificate from "
+            "mint_trusted_fit_bank_firewall_certificate()!"
+        )
+    if (
+        not isinstance(banks, Mapping)
+        or dict(cert.fit_receipt_bank_sha256s) != dict(banks)
+        or dict(cert.stage1_reference_pins) != dict(pins)
+    ):
+        raise Stage2ContractViolationError(
+            "Firewall certificate bank digests or Stage-1 pins mismatch!"
+        )
+    audit = _fit_audit(
+        banks,
+        pins,
+        fit_receipt_metadata,
+        firewall_proof_sha256=cert.firewall_proof_sha256,
+        counts_by_role=cert.counts_by_role,
+    )
+    expected_meta = (
+        dict(audit["fit_receipt_metadata"])
+        if "fit_receipt_metadata" in audit
+        else None
+    )
+    cert_meta = (
+        dict(cert.fit_receipt_metadata)
+        if cert.fit_receipt_metadata is not None
+        else None
+    )
+    if (
+        cert_meta != expected_meta
+        or _canonical_sha256(audit) != fit_receipt_sha256
+        or cert.fit_receipt_sha256 != fit_receipt_sha256
+    ):
+        raise Stage2ContractViolationError("Fit receipt digest mismatch")
     return audit
 
 
@@ -7626,7 +8030,13 @@ class Stage2TrustedCustodian:
     ) -> None:
         extra = _pop_known_kwargs(
             kwargs,
-            frozenset({"trusted_render_contracts_sha256", "fit_receipt_metadata"}),
+            frozenset(
+                {
+                    "trusted_render_contracts_sha256",
+                    "fit_receipt_metadata",
+                    "fit_bank_firewall_certificate",
+                }
+            ),
             context="Stage2TrustedCustodian",
         )
         if "trusted_render_contracts_sha256" not in extra:
@@ -7640,18 +8050,26 @@ class Stage2TrustedCustodian:
             str(getattr(backend, "custodian_id", "")), field_name="custodian_id"
         )
         pins = _stage1_pins(stage1_reference_pins)
-        audit = _fit_audit(fit_receipt_bank_sha256s, pins, fit_metadata)
         checked_receipt_sha = _assert_non_placeholder_hex64(
             fit_receipt_sha256, field_name="fit_receipt_sha256"
         )
-        if _canonical_sha256(audit) != checked_receipt_sha:
-            raise Stage2ContractViolationError("Fit receipt digest mismatch")
+        audit = _verify_firewall_certificate_for_custodian(
+            extra.get("fit_bank_firewall_certificate"),
+            fit_receipt_bank_sha256s,
+            pins,
+            fit_receipt_sha256=checked_receipt_sha,
+            fit_receipt_metadata=fit_metadata,
+        )
         self.stage1_reference_pins = MappingProxyType(pins)
         self.expected_stage1_sealed_panel_sha256 = pins[
             "expected_stage1_sealed_panel_sha256"
         ]
         self.fit_receipt_bank_sha256s = MappingProxyType(dict(fit_receipt_bank_sha256s))
         self.fit_receipt_sha256 = checked_receipt_sha
+        self.firewall_proof_sha256 = str(audit["firewall_proof_sha256"])
+        self.firewall_counts_by_role: Mapping[str, int] = MappingProxyType(
+            dict(audit["counts_by_role"])
+        )
         self.fit_receipt_metadata: Mapping[str, str] | None = (
             MappingProxyType(dict(audit["fit_receipt_metadata"]))
             if "fit_receipt_metadata" in audit
@@ -7677,6 +8095,7 @@ class Stage2TrustedCustodian:
             "stage1_reference_pins": dict(self.stage1_reference_pins),
             "fit_receipt_bank_sha256s": dict(self.fit_receipt_bank_sha256s),
             "fit_receipt_sha256": self.fit_receipt_sha256,
+            "firewall_proof_sha256": self.firewall_proof_sha256,
             "trusted_render_contracts_sha256": self.trusted_render_contracts_sha256,
         }
         if self.fit_receipt_metadata is not None:
@@ -10609,10 +11028,10 @@ def _verify_frozen_stage1_pins(manifest: Mapping[str, Any]) -> None:
         raise Stage2ContractViolationError("Missing Stage-1 reference pin table")
     if not isinstance(manifest.get("structural_fixture_only"), bool):
         raise Stage2ContractViolationError("Missing fixture mode")
-    for pin, field in _STAGE1_PIN_FIELDS.items():
+    for pin, field_key in _STAGE1_PIN_FIELDS.items():
         if manifest.get("structural_fixture_only") is True and pins.get(pin) is None:
             continue
-        if not pins.get(pin) or pins[pin] != manifest.get(field):
+        if not pins.get(pin) or pins[pin] != manifest.get(field_key):
             raise Stage2ContractViolationError(f"Stage-1 pin mismatch: {pin}")
 
 
@@ -10793,6 +11212,7 @@ _TRUSTED_FREEZE_KEYS = (
     "custodian_id",
     "fit_receipt_bank_sha256s",
     "fit_receipt_sha256",
+    "firewall_proof_sha256",
     "fit_receipt_metadata",
     "disjointness_audit",
     "trusted_arm_render_contracts",
@@ -10805,16 +11225,34 @@ def _verify_trusted_freeze_fields(manifest: Mapping[str, Any]) -> None:
     assert_strict_hex64(
         str(manifest.get("custodian_id", "")), field_name="custodian_id"
     )
+    if manifest.get("roster_contract_sha256") != STAGE2_ROSTER_CONTRACT_SHA256:
+        raise Stage2ContractViolationError(
+            "Non-fixture freeze_manifest roster_contract_sha256 != canonical "
+            f"{STAGE2_ROSTER_CONTRACT_SHA256}!"
+        )
     pins = _stage1_pins(manifest["stage1_reference_pins"])
     banks = manifest.get("fit_receipt_bank_sha256s", {})
     fit_meta = manifest.get("fit_receipt_metadata")
-    audit = _fit_audit(banks, pins, fit_meta)
+    disjoint_raw = manifest.get("disjointness_audit")
+    if not isinstance(disjoint_raw, Mapping):
+        raise Stage2ContractViolationError("Missing disjointness_audit mapping")
+    proof_sha = assert_strict_hex64(
+        str(manifest.get("firewall_proof_sha256", "")),
+        field_name="firewall_proof_sha256",
+    )
+    audit = _fit_audit(
+        banks,
+        pins,
+        fit_meta,
+        firewall_proof_sha256=proof_sha,
+        counts_by_role=disjoint_raw.get("counts_by_role"),
+    )
     receipt_sha = _assert_non_placeholder_hex64(
         str(manifest.get("fit_receipt_sha256", "")),
         field_name="fit_receipt_sha256",
     )
     if (
-        _canonical_bytes(manifest.get("disjointness_audit")) != _canonical_bytes(audit)
+        _canonical_bytes(disjoint_raw) != _canonical_bytes(audit)
         or receipt_sha != _canonical_sha256(audit)
         or manifest.get("fit_bank_sha256") != _canonical_sha256(banks)
     ):
@@ -10848,11 +11286,19 @@ def _prepare_trusted_fields(
         if authority.fit_receipt_metadata is not None
         else None
     )
+    audit = _fit_audit(
+        banks,
+        pins,
+        fit_meta,
+        firewall_proof_sha256=authority.firewall_proof_sha256,
+        counts_by_role=authority.firewall_counts_by_role,
+    )
     fields: dict[str, Any] = {
         "custodian_id": authority.custodian_id,
         "fit_receipt_bank_sha256s": banks,
         "fit_receipt_sha256": authority.fit_receipt_sha256,
-        "disjointness_audit": _fit_audit(banks, pins, fit_meta),
+        "firewall_proof_sha256": authority.firewall_proof_sha256,
+        "disjointness_audit": audit,
         "trusted_ordered_item_ids": [row["item_id"] for row in rows],
         "trusted_arm_render_contracts": json.loads(
             _canonical_bytes(cfg.trusted_arm_render_contracts)
@@ -10864,9 +11310,14 @@ def _prepare_trusted_fields(
     fit_sha = _canonical_sha256(banks)
     if cfg.five_hashes and cfg.five_hashes.combined_fit_bank_sha256() != fit_sha:
         raise Stage2ContractViolationError("Fit receipt differs from five_hashes")
-    _verify_trusted_freeze_fields({
-        **fields, "stage1_reference_pins": pins, "fit_bank_sha256": fit_sha,
-    })
+    _verify_trusted_freeze_fields(
+        {
+            **fields,
+            "stage1_reference_pins": pins,
+            "fit_bank_sha256": fit_sha,
+            "roster_contract_sha256": STAGE2_ROSTER_CONTRACT_SHA256,
+        }
+    )
     return fields
 
 
@@ -10890,6 +11341,9 @@ def build_freeze_2a_manifest(
         eval_bank, cfg.stage1_metadata
     )
     fixture = panel["structural_fixture_only"]
+    _validate_canonical_or_fixture_paired_references(
+        cfg.paired_reference_by_arm, is_fixture=bool(fixture)
+    )
     if fixture and (
         custodian is not None
         or (cfg.stage1_metadata or {}).get("structural_fixture_only") is False
@@ -10957,7 +11411,11 @@ def _assemble_freeze_2a(
     checked_grader = assert_strict_hex64(
         cfg.grader_version_sha256, field_name="grader_version_sha256"
     )
-    roster_sha = compute_roster_contract_sha256(cfg.paired_reference_by_arm)
+    validated_paired = _validate_canonical_or_fixture_paired_references(
+        cfg.paired_reference_by_arm,
+        is_fixture=bool(panel["structural_fixture_only"]),
+    )
+    roster_sha = compute_roster_contract_sha256(validated_paired)
     role_mod_shas = compute_and_verify_four_role_module_sha256s(cfg.role_module_paths)
 
     eff_recipes = (
@@ -11334,6 +11792,13 @@ def _verify_five_hashes_against_manifest(
 def _verify_production_contract(
     contract: PreJudgeValidationContract, manifest: Mapping[str, Any]
 ) -> None:
+    _validate_canonical_or_fixture_paired_references(
+        contract.paired_reference_by_arm, is_fixture=False
+    )
+    if manifest.get("roster_contract_sha256") != STAGE2_ROSTER_CONTRACT_SHA256:
+        raise Stage2ContractViolationError(
+            "Production manifest roster_contract_sha256 != canonical!"
+        )
     pins = _stage1_pins(
         contract.stage1_reference_pins or contract.panel_source_metadata or {}
     )
@@ -11407,7 +11872,11 @@ def _verify_contract_and_freeze_manifest_zero_gold_touch(
 
     expected_panel_sched_sha = compute_panel_schedule_sha256(expected_eval_bank)
     expected_ordered_ids_sha = compute_ordered_640_item_ids_sha256(expected_eval_bank)
-    expected_roster_sha = compute_roster_contract_sha256(cfg.paired_reference_by_arm)
+    validated_paired = _validate_canonical_or_fixture_paired_references(
+        cfg.paired_reference_by_arm,
+        is_fixture=bool(fixture) and not cfg.enforce_named_stage2_roster,
+    )
+    expected_roster_sha = compute_roster_contract_sha256(validated_paired)
     _verify_five_hashes_against_manifest(
         cfg.five_hashes, verified_fman, expected_bank_sha
     )
@@ -12134,35 +12603,135 @@ def _verify_persisted_gate2a_proceed_state(
     return supplied_rec_sha, supplied_claim_sha, g2a_payload
 
 
+class _ReadOnceSealedRowsSnapshot(Sequence[dict[str, Any]]):
+    """Capture each caller-owned eval row ONCE into a private JSON deep copy."""
+
+    def __init__(self, source: Sequence[Mapping[str, Any]]) -> None:
+        self._source = source
+        self._length = len(source)
+        self._captured: dict[int, dict[str, Any]] = {}
+
+    def __len__(self) -> int:
+        return self._length
+
+    def __getitem__(self, index: int | slice) -> Any:
+        if isinstance(index, slice):
+            return [self[i] for i in range(*index.indices(self._length))]
+        if index < 0:
+            index += self._length
+        if index < 0 or index >= self._length:
+            raise IndexError(index)
+        if index not in self._captured:
+            src_row = self._source[index]
+            if not isinstance(src_row, Mapping):
+                raise Stage2ContractViolationError(
+                    f"Sealed eval row {index} must be a Mapping!"
+                )
+            plain = {str(k): src_row[k] for k in list(src_row.keys())}
+            self._captured[index] = json.loads(_canonical_bytes(plain))
+        return self._captured[index]
+
+    def freeze(self) -> tuple[dict[str, Any], ...]:
+        if len(self._captured) != self._length:
+            raise SealedEvalAccessViolationError(
+                "Incomplete private sealed eval snapshot after digest check!"
+            )
+        return tuple(self._captured[i] for i in range(self._length))
+
+
+def _abort_two_gate_state_locked(
+    guard: Stage2EvalSplitAccessGuard,
+    state_doc: Mapping[str, Any],
+) -> None:
+    """Persist permanent `TERMINAL_ABORT` after look reservation failure."""
+    _write_two_gate_state_locked(
+        guard,
+        {**dict(state_doc), "state": TWO_GATE_STATE_TERMINAL_ABORT},
+    )
+
+
 def _verify_sealed_panel_gold_after_look_reserved(
     guard: Stage2EvalSplitAccessGuard,
     expected_eval_bank: Sequence[Mapping[str, Any]],
     verified: Mapping[str, Any],
     state_doc: Mapping[str, Any],
-) -> None:
-    """Verify sealed `gold_target`/`test_payload` SHA ONLY AFTER look consumption."""
+) -> tuple[dict[str, Any], ...]:
+    """Snapshot & verify ALL panel commitments ONLY AFTER look reservation."""
     try:
-        actual_sealed_sha = compute_sealed_panel_sha256(expected_eval_bank)
-    except Stage2ContractViolationError as exc:
-        _write_two_gate_state_locked(
-            guard,
-            {**dict(state_doc), "state": TWO_GATE_STATE_TERMINAL_ABORT},
-        )
+        capturing_view = _ReadOnceSealedRowsSnapshot(expected_eval_bank)
+        actual_sealed_sha = compute_sealed_panel_sha256(capturing_view)
+        snapshot_rows = capturing_view.freeze()
+        actual_public_sha = compute_eval_bank_sha256(snapshot_rows)
+        actual_ids_sha = compute_ordered_640_item_ids_sha256(snapshot_rows)
+        actual_sched_sha = compute_panel_schedule_sha256(snapshot_rows)
+    except (
+        Stage2ContractViolationError,
+        SealedEvalAccessViolationError,
+        ValueError,
+        TypeError,
+        KeyError,
+        IndexError,
+        RuntimeError,
+    ) as exc:
+        _abort_two_gate_state_locked(guard, state_doc)
         if not guard.structural_fixture_only:
-            raise SealedEvalAccessViolationError("Malformed live sealed rows") from exc
+            raise SealedEvalAccessViolationError(
+                "Malformed live sealed rows"
+            ) from exc
         raise
-    if actual_sealed_sha != verified["sealed_panel_sha256"] or (
+    except BaseException:
+        _abort_two_gate_state_locked(guard, state_doc)
+        raise
+
+    sealed_mismatch = actual_sealed_sha != verified["sealed_panel_sha256"] or (
         not guard.structural_fixture_only
         and actual_sealed_sha != guard.sealed_header_sha256
-    ):
-        _write_two_gate_state_locked(
-            guard,
-            {**dict(state_doc), "state": TWO_GATE_STATE_TERMINAL_ABORT},
-        )
+    )
+    public_mismatch = (
+        actual_public_sha != verified["eval_bank_sha256"]
+        or actual_public_sha != verified["sealed_panel_public_sha256"]
+        or actual_ids_sha != verified["ordered_640_item_ids_sha256"]
+        or actual_sched_sha != verified["panel_schedule_sha256"]
+    )
+    if sealed_mismatch or public_mismatch:
+        _abort_two_gate_state_locked(guard, state_doc)
         raise SealedEvalAccessViolationError(
             f"Sealed panel gold/test payload tamper detected post-reservation: "
             f"{actual_sealed_sha} != {verified['sealed_panel_sha256']}!"
         )
+    return snapshot_rows
+
+
+def _score_gate2a_from_private_snapshot(
+    guard: Stage2EvalSplitAccessGuard,
+    expected_eval_bank: Sequence[Mapping[str, Any]],
+    verified: Mapping[str, Any],
+    in_flight_doc: Mapping[str, Any],
+) -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    """Snapshot sealed panel once, grade 6 arms on snapshot, verify 5 pairs."""
+    snapshot_rows = _verify_sealed_panel_gold_after_look_reserved(
+        guard, expected_eval_bank, verified, in_flight_doc
+    )
+    realigned = verified["realigned_rows_by_arm"]
+    arm_w_shas = {
+        arm: str(verified["arm_summaries"][arm]["arm_weights_sha256"])
+        for arm in sorted(realigned)
+    }
+    try:
+        arms_scores = _grade_realigned_arms_with_hierarchical_bootstrap(
+            snapshot_rows,
+            realigned,
+            arm_w_shas,
+            verified["paired_reference_by_arm"],
+        )
+        if not verified["structural_fixture_only"]:
+            _verify_canonical_paired_delta_completeness(
+                arms_scores, gate_phase="gate_2a"
+            )
+    except Exception:
+        _abort_two_gate_state_locked(guard, in_flight_doc)
+        raise
+    return arms_scores, arm_w_shas
 
 
 def evaluate_sealed_wave3_arms_consume_once(
@@ -12438,28 +13007,10 @@ def evaluate_gate_2a_decision_consume_once(
         admission.claim(claim_id_sha)
         _write_two_gate_state_locked(guard, in_flight_doc)
 
-        # (d) ONLY NOW read gold_target / test_payload to verify sealed SHA & grade!
-        _verify_sealed_panel_gold_after_look_reserved(
+        # (d) ONLY NOW snapshot sealed panel once, verify commitments, & grade!
+        arms_scores, arm_w_shas = _score_gate2a_from_private_snapshot(
             guard, expected_eval_bank, verified, in_flight_doc
         )
-        realigned = verified["realigned_rows_by_arm"]
-        arm_w_shas = {
-            arm: str(verified["arm_summaries"][arm]["arm_weights_sha256"])
-            for arm in sorted(realigned)
-        }
-        try:
-            arms_scores = _grade_realigned_arms_with_hierarchical_bootstrap(
-                expected_eval_bank,
-                realigned,
-                arm_w_shas,
-                verified["paired_reference_by_arm"],
-            )
-        except Exception:
-            _write_two_gate_state_locked(
-                guard,
-                {**in_flight_doc, "state": TWO_GATE_STATE_TERMINAL_ABORT},
-            )
-            raise
 
         decision, criteria_doc = _compute_gate_2a_decision_and_criteria(arms_scores)
         result_payload = {
@@ -12713,22 +13264,19 @@ def evaluate_gate_2b_conditional_remaining14_consume_once(
         admission.claim(claim_id_sha)
         _write_two_gate_state_locked(guard, in_flight_doc)
 
-        # (d) ONLY NOW read gold_target / test_payload to score strictly the 14 arms!
-        _verify_sealed_panel_gold_after_look_reserved(
+        # (d) ONLY NOW snapshot sealed panel once & score strictly the 14 arms!
+        snapshot_rows = _verify_sealed_panel_gold_after_look_reserved(
             guard, expected_eval_bank, verified, in_flight_doc
         )
         try:
             result_payload = _score_gate2b_14_and_merge_with_gate2a(
-                expected_eval_bank=expected_eval_bank,
+                expected_eval_bank=snapshot_rows,
                 verified=verified,
                 g2a_payload=g2a_payload,
                 freeze_2b_manifest=f2b_doc,
             )
         except Exception:
-            _write_two_gate_state_locked(
-                guard,
-                {**in_flight_doc, "state": TWO_GATE_STATE_TERMINAL_ABORT},
-            )
+            _abort_two_gate_state_locked(guard, in_flight_doc)
             raise
 
         persisted_payload, rec_sha = _persist_canonical_gate_receipt_locked(
@@ -12842,6 +13390,13 @@ def _verify_freeze2b_chain_and_parent_receipt_locked(
             raise SealedEvalAccessViolationError(
                 "Freeze-2A / Freeze-2B / Gate-2A custodian_id mismatch!"
             )
+        if g2a_payload.get("roster_contract_sha256") != STAGE2_ROSTER_CONTRACT_SHA256:
+            raise Stage2ContractViolationError(
+                "Persisted Gate-2A receipt roster_contract_sha256 != canonical!"
+            )
+        _verify_canonical_paired_delta_completeness(
+            g2a_payload["arms"], gate_phase="gate_2a"
+        )
     _read_freeze_locked(guard.claim_dir, "freeze_2b", v2b["pre_eval_freeze_sha256"])
     return g2a_payload
 
@@ -12922,6 +13477,10 @@ def _score_gate2b_14_and_merge_with_gate2a(
         paired_refs,
     )
     combined_20_arms.update(g2a_payload["arms"])
+    if not verified["structural_fixture_only"]:
+        _verify_canonical_paired_delta_completeness(
+            combined_20_arms, gate_phase="gate_2b"
+        )
     eval_counts = dict.fromkeys(sorted(combined_20_arms), 1)
     return {
         **(
@@ -13014,10 +13573,14 @@ def _verify_wave3_arm_roster_and_references(
     """Enforce exact gate arm roster (20, 6, or 14) & paired reference presence."""
     if cfg.gate_id not in VALID_STAGE2_GATE_IDS:
         raise Stage2ContractViolationError(f"Unsupported gate_id={cfg.gate_id!r}!")
-    raw_map = (
-        {k: tuple(v) for k, v in cfg.paired_reference_by_arm.items()}
-        if cfg.paired_reference_by_arm is not None
-        else dict(STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM)
+    manifest_is_fixture = (
+        bool(cfg.freeze_manifest.get("structural_fixture_only", True))
+        if isinstance(cfg.freeze_manifest, Mapping)
+        else True
+    )
+    raw_map = _validate_canonical_or_fixture_paired_references(
+        cfg.paired_reference_by_arm,
+        is_fixture=manifest_is_fixture and not cfg.enforce_named_stage2_roster,
     )
     provided_arms = set(arm_shards.keys())
     expected_arms, ref_pool = _expected_arms_for_gate_id(cfg.gate_id, raw_map)

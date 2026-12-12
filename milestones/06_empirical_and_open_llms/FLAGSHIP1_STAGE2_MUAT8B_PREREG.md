@@ -1,8 +1,24 @@
-# Flagship 1 Stage-2 (MUAT-8B) pre-registration and CPU preparation v1.7
+# Flagship 1 Stage-2 (MUAT-8B) pre-registration and CPU preparation v1.8
 
 **GPU authority remains $0.00.** Stage-2 GPU work requires Stage-1B completion and explicit approval from Max and Astra. This protocol uses synthetic CPU fixtures only. No held-out panel items, model downloads, Hub uploads or Modal volumes are needed.
 
-**Study `flagship1_stage2_8b_prep`** has a $0.95 CPU cap. Each worker has a 240-second timeout and a $0.030000 maximum reservation.
+**Study `flagship1_stage2_8b_prep`** reads its active CPU sub-cap directly from `shared_project_billing_registry.json` (initial `$0.95`, raised when approved for `v1.8` verification). Each worker has a 240-second timeout and a $0.030000 maximum reservation.
+
+### v1.8 remediation addendum (post-claim TOCTOU snapshot, canonical paired comparisons, & firewall-minted fit audit)
+
+All `16/16` historical `v1.0`–`v1.7` manifests and CPU receipts remain frozen byte-for-byte untouched. This additive `v1.8` remediation closes two blocking score/comparison integrity findings and one operational hardening note from Astra's `v1.7` review (`ap-dwvFO5cu7cXdy4ALvSH7Ld`, `$0.044868` settled):
+
+1. **Fix 1 — Post-claim private value snapshot (zero post-claim TOCTOU):** Pre-claim validation and cached idempotent retries perform zero sealed gold reads. Strictly after durable look reservation (`CLAIM_2A_IN_FLIGHT` / `CLAIM_2B_IN_FLIGHT`), `_verify_sealed_panel_gold_after_look_reserved` captures every caller-owned evaluation row once via `_ReadOnceSealedRowsSnapshot` into an isolated private JSON-roundtripped tuple (`snapshot_rows`), verifies all four trusted panel commitments (`eval_bank_sha256`, `ordered_640_item_ids_sha256`, `panel_schedule_sha256`, and `sealed_panel_sha256` against both the freeze manifest and custodian header) strictly on `snapshot_rows`, and permanently consumes the claim in `TERMINAL_ABORT` on any snapshot error or digest mismatch. Gate 2A, Gate 2B, and every downstream coding/non-coding grader and paired-bootstrap aggregator receive exclusively `snapshot_rows` (never caller-owned rows), eliminating transient post-claim mutation attacks.
+2. **Fix 2 — Canonical `paired_reference_by_arm` and paired-delta completeness:** Non-fixture Freeze-2A, Freeze-2B, `verify_canonical_freeze_manifest`, Gate-2A admission, and Gate-2B admission enforce exact equality with `STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM` and `STAGE2_ROSTER_CONTRACT_SHA256` (`af05de6d9638b5...`) fail-closed before any materializer callback or look claim (`0` looks consumed on `{}` or modified maps). Custom paired reference maps are restricted strictly to structural fixtures (`structural_fixture_only=True` and `enforce_named_stage2_roster=False`). Before persisting any non-fixture gate receipt or permitting cross-scale comparison, `_verify_canonical_paired_delta_completeness` verifies all `5/5` canonical Gate-2A paired deltas and all `27/27` canonical Gate-2B 20-arm paired deltas with finite `composite_delta_point`, finite `composite_delta_95ci`, complete 4-pillar `pillar_deltas`, and `item_count == 640`.
+3. **Fix 3 — Firewall-minted `TrustedFitBankFirewallCertificate` (`0` gold exposure):** `mint_trusted_fit_bank_firewall_certificate` executes `verify_four_role_probe_firewall` directly over `(P_enc, D_kl_train, D_kl_val)` and the public 640-row prompt view (`0` sealed gold fields read), verifies all Stage-1 public/ordered/schedule pins and `SealedDigestHeader`, binds `firewall_proof_sha256` over the verified counts and all five distinct role digests, and stamps a module-private capability token. `Stage2TrustedCustodian` rejects uncertified or self-attested `four_way_disjoint=True` audits fail-closed, blocking 1-row fit-bank overlaps even when whole-bank SHA-256s remain distinct.
+4. **Reconciled `v1.7` & `v1.8` Modal CPU runs:** `v1.7` builder (`ap-3AJVPX4WbQVICDkK2ADGbs`, `$0.025403` local metered upper / `$0.030000` reserved), Astra `v1.7` review (`ap-dwvFO5cu7cXdy4ALvSH7Ld`, `$0.044868` settled; `v1.7` subtotal `$0.070271`), `v1.8` failed lint preflight (`ap-aeEeMABKp2gJxu1hzo4wEZ`, `$0.030000` full reservation retained), and `v1.8` verified green builder (`ap-vnkgFHePk8sJ27HeiFSD8M`, `COMPLETED_LOCAL`, `$0.024896` metered upper / `$0.030000` reserved; `87` pytest tests passed under `-W error::RuntimeWarning`, all 3 Ruff passes + `compileall` clean, `F1..F8 = 0.2367s < 1.0s`; post-`v1.8` study effective **`$0.982231 / $1.060000`**, `$0.077769` review headroom) are reconciled in `flagship1_stage2_8b_manifest_v1_8.json` and `flagship1_stage2_8b_cpu_receipt_v1_8.json`.
+
+### Verified v1.8 artifacts
+
+| Artifact | SHA-256 |
+|---|---|
+| [Manifest v1.8](flagship1_stage2_8b_manifest_v1_8.json) | `b0010d1632e9dd1f31527730bab20c8ad955fb58ea97ea23c0865d249ba765c0` |
+| [CPU receipt v1.8](flagship1_stage2_8b_cpu_receipt_v1_8.json) | `8e9d693fa067de3048f182abe142966369bfb89510f2b82701562ecd37684f29` |
 
 ### v1.7 trusted admission amendment
 
@@ -24,6 +40,9 @@ The `--mode cpu-verify` run (`ap-3AJVPX4WbQVICDkK2ADGbs`, `COMPLETED_LOCAL`, `$0
 
 | Prior CPU run | Modal app | USD |
 |---|---|---:|
+| v1.8 builder (verified green) | `ap-vnkgFHePk8sJ27HeiFSD8M` | 0.02489600 |
+| v1.8 failed lint preflight (retained) | `ap-aeEeMABKp2gJxu1hzo4wEZ` | 0.03000000 |
+| v1.7 independent review (Astra) | `ap-dwvFO5cu7cXdy4ALvSH7Ld` | 0.04486800 |
 | v1.7 builder | `ap-3AJVPX4WbQVICDkK2ADGbs` | 0.02540300 |
 | v1.6 builder | `ap-dNgFRJtWys9c8bNAxzGu3T` | 0.01493200 |
 | v1.6 independent review | `ap-BbpEXBTgW6eoXGmbyxcwc8` | 0.05845703 |

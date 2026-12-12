@@ -1,4 +1,4 @@
-"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.7)."""
+"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.8)."""
 from __future__ import annotations
 
 import copy
@@ -8,7 +8,7 @@ import json
 import subprocess
 import sys
 import threading
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -4087,11 +4087,13 @@ class _ProductionStudy:
             ),
             "expected_stage1_sealed_panel_sha256": self.header.sealed_sha256,
         }
-        self.banks = {
-            role: compute_role_bank_sha256(
-                [{"item_id": role, "prompt": role}], role_name=role
-            )
+        self.fit_role_rows = {
+            role: [{"item_id": role, "prompt": role}]
             for role in ("P_enc", "D_kl_train", "D_kl_val")
+        }
+        self.banks = {
+            role: compute_role_bank_sha256(rows_r, role_name=role)
+            for role, rows_r in self.fit_role_rows.items()
         }
         self.tokenizer = copy.deepcopy(build_offline_synthetic_fast_tokenizer())
         self.tokenizer.truncation_side = "left"
@@ -4121,20 +4123,21 @@ class _ProductionStudy:
         *,
         fit_receipt_metadata: dict[str, str] | None = None,
     ) -> harness_mod.Stage2TrustedCustodian:
-        audit: dict[str, Any] = {
-            "role_bank_sha256s": {
-                **banks, "D_eval_public": self.header.public_sha256,
-                "D_eval_sealed": self.header.sealed_sha256,
-            },
-            "four_way_disjoint": True,
-        }
-        if fit_receipt_metadata is not None:
-            audit["fit_receipt_metadata"] = fit_receipt_metadata
+        cert = harness_mod.mint_trusted_fit_bank_firewall_certificate(
+            self.fit_role_rows,
+            self.public,
+            sealed_header=self.header,
+            stage1_pins=self.pins,
+            fit_receipt_metadata=fit_receipt_metadata,
+        )
         return harness_mod.Stage2TrustedCustodian(
-            self.backend, stage1_reference_pins=self.pins,
-            fit_receipt_bank_sha256s=banks, fit_receipt_sha256=_sha_doc(audit),
+            self.backend,
+            stage1_reference_pins=self.pins,
+            fit_receipt_bank_sha256s=banks,
+            fit_receipt_sha256=cert.fit_receipt_sha256,
             trusted_render_contracts_sha256=_sha_doc(self.tables),
             fit_receipt_metadata=fit_receipt_metadata,
+            fit_bank_firewall_certificate=cert,
         )
 
     def freeze(self, *, proceed: bool = False) -> None:
@@ -4669,3 +4672,430 @@ def test_v1_7_a1_custodian_id_and_a4_sqlite_error_wrapping(tmp_path: Path) -> No
     db_path.write_bytes(b"not a valid sqlite database payload!")
     with pytest.raises(SealedEvalAccessViolationError, match="Custodian SQLite error"):
         backend_a.read("any-study")
+
+
+_V1_8_GATE_2A_PAIR_COUNT = 5
+_V1_8_FULL_20_PAIR_COUNT = 27
+_V1_8_GATE_2B_ARM_COUNT = 14
+_V1_8_DISTINCT_ROLE_COUNT = 5
+
+
+def _override_gsm_witness_response(
+    shards: dict[str, list[dict[str, Any]]],
+    *,
+    item_id: str,
+    response_text: str,
+) -> dict[str, list[dict[str, Any]]]:
+    mutated = copy.deepcopy(shards)
+    for arm_shards in mutated.values():
+        for shard in arm_shards:
+            for row in shard["rows"]:
+                if row["item_id"] == item_id:
+                    row["response_text"] = response_text
+    return mutated
+
+
+def _install_transient_toctou_mutator(
+    monkeypatch: pytest.MonkeyPatch,
+    live_rows: list[dict[str, Any]],
+    witness_item_id: str,
+    events: dict[str, int],
+) -> None:
+    orig_verify = harness_mod._verify_sealed_panel_gold_after_look_reserved
+    orig_grade = harness_mod.grade_non_coding_eval_item
+
+    def wrapped_verify(
+        guard: Any,
+        expected_eval_bank: Any,
+        verified: Any,
+        state_doc: Any,
+    ) -> Any:
+        snapshot = orig_verify(guard, expected_eval_bank, verified, state_doc)
+        live_rows[_GSM_WITNESS]["gold_target"] = "951723"
+        events["mutated"] += 1
+        return snapshot
+
+    def wrapped_grade(frozen_item: Any, submitted_row: Any) -> float:
+        score = orig_grade(frozen_item, submitted_row)
+        if frozen_item.get("item_id") == witness_item_id and events["restored"] == 0:
+            live_rows[_GSM_WITNESS]["gold_target"] = "42"
+            events["restored"] += 1
+        return score
+
+    monkeypatch.setattr(
+        harness_mod, "_verify_sealed_panel_gold_after_look_reserved", wrapped_verify
+    )
+    monkeypatch.setattr(harness_mod, "grade_non_coding_eval_item", wrapped_grade)
+
+
+def _count_paired_deltas(arms_scores: Mapping[str, Mapping[str, Any]]) -> int:
+    return sum(
+        len(rec["paired_deltas_vs_references"]) for rec in arms_scores.values()
+    )
+
+
+def _extract_item_score(
+    arm_rec: Mapping[str, Any], item_id: str
+) -> float:
+    for entry in arm_rec["paired_item_scores"]:
+        if entry["item_id"] == item_id:
+            return float(entry["score"])
+    raise AssertionError(f"Missing item_id {item_id!r} in paired_item_scores")
+
+
+def test_v1_8_toctou_snapshot_gate2a_and_presnap_abort(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    study = _ProductionStudy(tmp_path / "g2a", distributed=True)
+    study.freeze()
+    live_rows = [dict(row) for row in study.rows]
+    witness_id = str(live_rows[_GSM_WITNESS]["item_id"])
+    weak_astra = frozenset(
+        {"anchor:qwen3_8b_origin", "rega_qwen25_7b:task_arithmetic"}
+    )
+    raw_shards = build_valid_wave3_arm_shards_fixture(
+        study.public,
+        freeze_manifest=study.parent,
+        tokenizer=study.tokenizer,
+        weak_arms=weak_astra,
+    )
+    study.shards = _override_gsm_witness_response(
+        raw_shards, item_id=witness_id, response_text="#### 42"
+    )
+    events = {"mutated": 0, "restored": 0}
+    _install_transient_toctou_mutator(monkeypatch, live_rows, witness_id, events)
+
+    receipt = evaluate_gate_2a_decision_consume_once(
+        study.guard,
+        live_rows,
+        study.shards,
+        contract=study.contract,
+        live_weights_digest_fn=study.materialize,
+    )
+    assert events["mutated"] == 1
+    assert events["restored"] == 1
+    assert receipt["payload"]["gate_decision"] == "STOP"
+    assert study.state() == "DECIDED_2A_STOP"
+    witness_scores = [
+        _extract_item_score(rec, witness_id)
+        for rec in receipt["payload"]["arms"].values()
+    ]
+    assert witness_scores == [1.0] * len(STAGE2_GATE_2A_DECISION_ARMS)
+
+    study_abort = _ProductionStudy(tmp_path / "presnap", distributed=False)
+    study_abort.freeze()
+    bad_rows = [dict(row) for row in study_abort.rows]
+    bad_rows[_GSM_WITNESS]["gold_target"] = "951723"
+    with pytest.raises(SealedEvalAccessViolationError, match="post-reservation"):
+        evaluate_gate_2a_decision_consume_once(
+            study_abort.guard,
+            bad_rows,
+            study_abort.shards,
+            contract=study_abort.contract,
+            live_weights_digest_fn=study_abort.materialize,
+        )
+    assert study_abort.state() == "TERMINAL_ABORT"
+    bad_rows[_GSM_WITNESS]["gold_target"] = "42"
+    with pytest.raises(SealedEvalAccessViolationError):
+        evaluate_gate_2a_decision_consume_once(
+            study_abort.guard,
+            bad_rows,
+            study_abort.shards,
+            contract=study_abort.contract,
+            live_weights_digest_fn=study_abort.materialize,
+        )
+
+
+def test_v1_8_toctou_snapshot_gate2b_uniform_scores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    study = _ProductionStudy(tmp_path / "g2b", distributed=True)
+    study.freeze(proceed=True)
+    receipt_2a = study.score()
+    assert receipt_2a["payload"]["gate_decision"] == "PROCEED_TO_GATE_2B"
+    child = study.child(receipt_2a)
+    live_rows_2b = [dict(row) for row in study.rows]
+    witness_id = str(live_rows_2b[_GSM_WITNESS]["item_id"])
+    raw_2b = build_valid_wave3_arm_shards_fixture(
+        study.public,
+        arm_names=STAGE2_GATE_2B_REMAINING_ARMS,
+        freeze_manifest=child,
+        tokenizer=study.tokenizer,
+    )
+    shards_2b = _override_gsm_witness_response(
+        raw_2b, item_id=witness_id, response_text="#### 42"
+    )
+    events = {"mutated": 0, "restored": 0}
+    _install_transient_toctou_mutator(monkeypatch, live_rows_2b, witness_id, events)
+
+    cfg_2b = Gate2BConditionalConfig(
+        gate2a_receipt=receipt_2a,
+        freeze_2a_manifest=study.parent,
+        contract=replace(
+            study.contract, freeze_manifest=child, gate_id="gate_2b_remaining_14"
+        ),
+        live_weights_digest_fn=_make_tensor_materializer(
+            STAGE2_GATE_2B_REMAINING_ARMS
+        ),
+    )
+    receipt_2b = evaluate_gate_2b_conditional_remaining14_consume_once(
+        study.guard, live_rows_2b, shards_2b, gate2b_config=cfg_2b
+    )
+    assert events["mutated"] == 1
+    assert events["restored"] == 1
+    assert study.state() == "COMPLETED_2B"
+    g2b_scores = [
+        _extract_item_score(receipt_2b["payload"]["arms"][arm], witness_id)
+        for arm in STAGE2_GATE_2B_REMAINING_ARMS
+    ]
+    assert g2b_scores == [1.0] * _V1_8_GATE_2B_ARM_COUNT
+
+
+def test_v1_8_paired_comparison_contract_rejects_omissions_at_freeze_and_gate2a(
+    tmp_path: Path,
+) -> None:
+    study = _ProductionStudy(tmp_path, distributed=True)
+    bad_maps: tuple[dict[str, tuple[str, ...]], ...] = (
+        {},
+        {
+            k: v
+            for k, v in harness_mod.STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM.items()
+            if k != "rega_qwen25_7b:hyper_tangent_bf16"
+        },
+        {
+            **harness_mod.STAGE2_WAVE3_PAIRED_REFERENCE_BY_ARM,
+            "rega_qwen25_7b:hyper_tangent_bf16": (),
+        },
+    )
+    freeze_calls = 0
+
+    def fail_mat() -> Any:
+        nonlocal freeze_calls
+        freeze_calls += 1
+        return study.materialize()
+
+    for bad_map in bad_maps:
+        with pytest.raises(Stage2ContractViolationError, match="canonical"):
+            build_freeze_2a_manifest(
+                study.public,
+                claim_dir=study.directory,
+                custodian=study.authority,
+                committed_sealed_digest_header=study.header,
+                config=replace(study.config, paired_reference_by_arm=bad_map),
+                gate2a_weight_materializer_fn=fail_mat,
+            )
+    assert freeze_calls == 0
+    assert study.backend.read_if_exists(study.config.study_id) is None
+    assert not study.reads
+
+    study.freeze(proceed=True)
+    forged_parent = copy.deepcopy(study.parent)
+    forged_parent["roster_contract_sha256"] = (
+        harness_mod.compute_roster_contract_sha256({})
+    )
+    new_sha = harness_mod.recompute_freeze_manifest_sha256(forged_parent)
+    forged_parent["freeze_2a_sha256"] = new_sha
+    forged_parent["pre_eval_freeze_sha256"] = new_sha
+    with pytest.raises(Stage2ContractViolationError, match="roster_contract_sha256"):
+        harness_mod.verify_canonical_freeze_manifest(forged_parent)
+
+    live_calls = 0
+
+    def counted_live() -> Any:
+        nonlocal live_calls
+        live_calls += 1
+        return study.materialize()
+
+    for bad_map in bad_maps:
+        with pytest.raises(Stage2ContractViolationError, match="canonical"):
+            evaluate_gate_2a_decision_consume_once(
+                study.guard,
+                study.rows,
+                study.shards,
+                contract=replace(study.contract, paired_reference_by_arm=bad_map),
+                live_weights_digest_fn=counted_live,
+            )
+    assert live_calls == 0
+    assert study.state() == "REGISTERED"
+    assert not study.reads
+
+
+def test_v1_8_paired_comparison_contract_enforces_5_and_27_counts_through_gate2b(
+    tmp_path: Path,
+) -> None:
+    study = _ProductionStudy(tmp_path, distributed=True)
+    study.freeze(proceed=True)
+    receipt_2a = study.score()
+    assert receipt_2a["payload"]["gate_decision"] == "PROCEED_TO_GATE_2B"
+    assert (
+        receipt_2a["payload"]["roster_contract_sha256"]
+        == harness_mod.STAGE2_ROSTER_CONTRACT_SHA256
+    )
+    assert _count_paired_deltas(receipt_2a["payload"]["arms"]) == (
+        _V1_8_GATE_2A_PAIR_COUNT
+    )
+
+    dropped_2a = copy.deepcopy(receipt_2a["payload"]["arms"])
+    dropped_2a["rega_qwen25_7b:hyper_tangent_bf16"][
+        "paired_deltas_vs_references"
+    ].clear()
+    with pytest.raises(Stage2ContractViolationError, match="paired_deltas"):
+        harness_mod._verify_canonical_paired_delta_completeness(
+            dropped_2a, gate_phase="gate_2a"
+        )
+
+    child = study.child(receipt_2a)
+    shards_2b = build_valid_wave3_arm_shards_fixture(
+        study.public,
+        arm_names=STAGE2_GATE_2B_REMAINING_ARMS,
+        freeze_manifest=child,
+        tokenizer=study.tokenizer,
+    )
+    g2b_live_calls = 0
+
+    def counted_g2b() -> Any:
+        nonlocal g2b_live_calls
+        g2b_live_calls += 1
+        return _make_synthetic_arm_tensors_map(STAGE2_GATE_2B_REMAINING_ARMS)
+
+    bad_cfg_2b = Gate2BConditionalConfig(
+        gate2a_receipt=receipt_2a,
+        freeze_2a_manifest=study.parent,
+        contract=replace(
+            study.contract,
+            freeze_manifest=child,
+            gate_id="gate_2b_remaining_14",
+            paired_reference_by_arm={},
+        ),
+        live_weights_digest_fn=counted_g2b,
+    )
+    with pytest.raises(Stage2ContractViolationError, match="canonical"):
+        evaluate_gate_2b_conditional_remaining14_consume_once(
+            study.guard, study.rows, shards_2b, gate2b_config=bad_cfg_2b
+        )
+    assert g2b_live_calls == 0
+    assert study.state() == "REGISTERED_2B"
+
+    valid_cfg_2b = replace(
+        bad_cfg_2b,
+        contract=replace(
+            study.contract, freeze_manifest=child, gate_id="gate_2b_remaining_14"
+        ),
+    )
+    receipt_2b = evaluate_gate_2b_conditional_remaining14_consume_once(
+        study.guard, study.rows, shards_2b, gate2b_config=valid_cfg_2b
+    )
+    assert study.state() == "COMPLETED_2B"
+    assert receipt_2b["payload"]["cross_scale_comparison_permitted"] is True
+    assert _count_paired_deltas(receipt_2b["payload"]["arms"]) == (
+        _V1_8_FULL_20_PAIR_COUNT
+    )
+    dropped_2b = copy.deepcopy(receipt_2b["payload"]["arms"])
+    dropped_2b["rega_qwen25_7b:dare_ties"]["paired_deltas_vs_references"].clear()
+    with pytest.raises(Stage2ContractViolationError, match="paired_deltas"):
+        harness_mod._verify_canonical_paired_delta_completeness(
+            dropped_2b, gate_phase="gate_2b"
+        )
+
+
+def test_v1_8_firewall_certificate_blocks_overlap_and_self_attestation(
+    tmp_path: Path,
+) -> None:
+    study = _ProductionStudy(tmp_path)
+    shared_row = {
+        "item_id": "overlap_shared_000",
+        "prompt": "shared fit prompt across p_enc and d_kl_train banks",
+    }
+    overlap_roles = {
+        "P_enc": [
+            shared_row,
+            {"item_id": "penc_unique_001", "prompt": "unique penc sensing row"},
+        ],
+        "D_kl_train": [
+            dict(shared_row),
+            {"item_id": "klt_unique_001", "prompt": "unique d_kl_train fit row"},
+        ],
+        "D_kl_val": [
+            {"item_id": "klv_unique_001", "prompt": "unique d_kl_val holdout row"},
+        ],
+    }
+    overlap_banks = {
+        role: compute_role_bank_sha256(rows_r, role_name=role)
+        for role, rows_r in overlap_roles.items()
+    }
+    all_five = {
+        **overlap_banks,
+        "D_eval_public": study.header.public_sha256,
+        "D_eval_sealed": study.header.sealed_sha256,
+    }
+    assert len(set(all_five.values())) == _V1_8_DISTINCT_ROLE_COUNT
+
+    with pytest.raises(Stage2ContractViolationError, match="TextContaminationFirewall"):
+        harness_mod.mint_trusted_fit_bank_firewall_certificate(
+            overlap_roles,
+            study.public,
+            sealed_header=study.header,
+            stage1_pins=study.pins,
+        )
+
+    self_attested_audit = {
+        "role_bank_sha256s": all_five,
+        "four_way_disjoint": True,
+    }
+    with pytest.raises(
+        Stage2ContractViolationError, match="TrustedFitBankFirewallCertificate"
+    ):
+        harness_mod.Stage2TrustedCustodian(
+            study.backend,
+            stage1_reference_pins=study.pins,
+            fit_receipt_bank_sha256s=overlap_banks,
+            fit_receipt_sha256=_sha_doc(self_attested_audit),
+            trusted_render_contracts_sha256=_sha_doc(study.tables),
+        )
+    with pytest.raises(
+        Stage2ContractViolationError, match="TrustedFitBankFirewallCertificate"
+    ):
+        harness_mod.Stage2TrustedCustodian(
+            study.backend,
+            stage1_reference_pins=study.pins,
+            fit_receipt_bank_sha256s=overlap_banks,
+            fit_receipt_sha256=_sha_doc(self_attested_audit),
+            trusted_render_contracts_sha256=_sha_doc(study.tables),
+            fit_bank_firewall_certificate=self_attested_audit,
+        )
+    with pytest.raises(
+        Stage2ContractViolationError, match="mint_trusted_fit_bank_firewall_certificate"
+    ):
+        harness_mod.TrustedFitBankFirewallCertificate(
+            fit_receipt_bank_sha256s=overlap_banks,
+            role_bank_sha256s=all_five,
+            counts_by_role={
+                "P_enc": 2,
+                "D_kl_train": 2,
+                "D_kl_val": 1,
+                "D_eval_sealed": 640,
+            },
+            firewall_proof_sha256=_sha_doc("spoofed"),
+            fit_receipt_sha256=_sha_doc(self_attested_audit),
+            stage1_reference_pins=study.pins,
+        )
+
+    clean_cert = harness_mod.mint_trusted_fit_bank_firewall_certificate(
+        study.fit_role_rows,
+        study.public,
+        sealed_header=study.header,
+        stage1_pins=study.pins,
+    )
+    assert not study.reads
+    with pytest.raises(Stage2ContractViolationError, match="mismatch"):
+        harness_mod.Stage2TrustedCustodian(
+            study.backend,
+            stage1_reference_pins=study.pins,
+            fit_receipt_bank_sha256s=overlap_banks,
+            fit_receipt_sha256=clean_cert.fit_receipt_sha256,
+            trusted_render_contracts_sha256=_sha_doc(study.tables),
+            fit_bank_firewall_certificate=clean_cert,
+        )
+    study.freeze()
+    assert study.parent["firewall_proof_sha256"] == clean_cert.firewall_proof_sha256
+    assert not study.reads
