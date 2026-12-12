@@ -1,0 +1,214 @@
+"""Run the SANE and ProbeX experiments on one device."""
+
+import hashlib
+import json
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+import modal
+
+REMOTE = Path("/workspace/muat")
+ROOT = Path(__file__).resolve().parents[2] if modal.is_local() else REMOTE
+CPU_SECONDS = 600
+GPU_SECONDS = 14400
+TREES = ("sane", "probex")
+PINS = {
+    "sane": "888543c3edccd97c3e113907f4988abe6efb1a83",
+    "probex": "e0b29aa590a04a2443040a2704b7fdbfdcd06a68",
+}
+BUNDLES = {
+    "sane": "2e2b68b4a2b837f26bb746bafa133ac787ad27e138e09271b66b118eb9074e37",
+    "probex": "4fd5d1b8a626d907083f83c0431e2a418c18bda3aaa48f556e1deb2fd85f49a2",
+}
+
+image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .pip_install(
+        "torch==2.6.0",
+        "torchvision==0.21.0",
+        "lightning==2.5.1",
+        "torchmetrics==1.6.3",
+        "einops==0.8.1",
+        "numpy==1.26.4",
+        "pandas==2.2.3",
+        "scipy==1.15.2",
+        "scikit-learn==1.6.1",
+        "safetensors==0.5.3",
+        "transformers==4.50.3",
+        "pyarrow==19.0.1",
+        "shortuuid==1.0.13",
+        "pytest==8.3.5",
+        "ruff==0.14.9",
+    )
+    .env(
+        {
+            "PYTHONPATH": f"{REMOTE}:{REMOTE}/experiments/sane/src",
+            "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+            "OMP_NUM_THREADS": "2",
+            "OPENBLAS_NUM_THREADS": "2",
+        }
+    )
+)
+for source in ("model_zoo/muat_lib", "experiments/sane", "experiments/probex"):
+    image = image.add_local_dir(
+        str(ROOT / source),
+        remote_path=str(REMOTE / source),
+        ignore=["**/__pycache__/**", "**/*.pyc", "**/.ruff_cache/**"],
+    )
+
+app = modal.App("full-weight-sane-probex", image=image)
+volume = modal.Volume.from_name("muat-full-weights", create_if_missing=True)
+
+
+def inspect_sources(root):
+    authored, sources = [], []
+    size = 0
+    for name in TREES:
+        tree = root / "experiments" / name
+        origin = (tree / "UPSTREAM_ORIGIN.md").read_text()
+        forbidden = ("file://", "sidecar://")
+        if PINS[name] not in origin or any(s in origin for s in forbidden):
+            raise ValueError("Invalid source attribution")
+        checksum = hashlib.sha256()
+        for path in sorted(tree.rglob("*")):
+            if not path.is_file() or path.suffix == ".pyc":
+                continue
+            rel = path.relative_to(tree)
+            if any(p.startswith(".") for p in rel.parts):
+                continue
+            if path.suffix not in (".py", ".sh", ".md", ".patch", ".yaml", ".yml"):
+                raise ValueError(f"Unexpected file {rel}")
+            size += path.stat().st_size
+            if path.suffix == ".py":
+                sources.append(str(path))
+                if rel.parts[0] in {
+                    "muat",
+                    "tests",
+                    "modal_app.py",
+                    "muat_dropin.py",
+                    "layer_names.py",
+                    "__init__.py",
+                }:
+                    authored.append(str(path))
+                    if rel.name != "layer_names.py":
+                        continue
+            checksum.update(str(rel).encode() + b"\0" + path.read_bytes())
+        if checksum.hexdigest() != BUNDLES[name]:
+            raise ValueError(f"Source, attribution or patch mismatch for {name}")
+    if size >= 5 * 1024**2:
+        raise ValueError("Source bundle exceeds size limit")
+    return authored, sources
+
+
+@app.function(
+    cpu=(4, 4),
+    memory=(8192, 8192),
+    timeout=CPU_SECONDS,
+    retries=0,
+    scaledown_window=2,
+)
+def preflight():
+    started = time.monotonic()
+    authored, sources = inspect_sources(REMOTE)
+    commands = [
+        ["ruff", "check", "--extend-select", "E501", *authored],
+        [sys.executable, "-m", "py_compile", *sources],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-W",
+            "error::RuntimeWarning",
+            "experiments/sane/tests",
+            "experiments/probex/tests",
+        ],
+    ]
+    for cmd in commands:
+        subprocess.run(cmd, check=True, cwd=REMOTE)
+    return time.monotonic() - started, BUNDLES
+
+
+@app.function(
+    gpu="L4",
+    cpu=(4, 4),
+    memory=(32768, 32768),
+    volumes={"/vol": volume},
+    timeout=GPU_SECONDS,
+    retries=0,
+    scaledown_window=2,
+)
+def evaluate(experiment: str, mode: str, confirm_gpu_approved: bool = False):
+    started = time.monotonic()
+    if not confirm_gpu_approved or mode not in ("reproduce", "muat", "ablations"):
+        raise ValueError("Approved GPU run required")
+    from experiments.probex.muat.runner import run as probex
+    from experiments.sane.muat.runner import run as sane
+
+    inspect_sources(REMOTE)
+    base = Path("/vol").resolve(strict=True)
+    folder = base / uuid.uuid4().hex
+    folder.mkdir()
+    if folder.resolve(strict=True).parent != base:
+        raise ValueError("Unexpected output directory")
+    result = {"folder": str(folder)}
+    for name in TREES if experiment == "both" else (experiment,):
+        records = {"sane": sane, "probex": probex}[name](mode, folder)
+        result[name] = {k: v["table"] for k, v in records.items()}
+        volume.commit()
+    return time.monotonic() - started, result
+
+
+@app.local_entrypoint()
+def main(
+    mode: str = "preflight",
+    experiment: str = "both",
+    confirm_gpu_approved: bool = False,
+):
+    if experiment not in (*TREES, "both"):
+        raise ValueError(experiment)
+    cpu = mode == "preflight"
+    if not cpu and (
+        not confirm_gpu_approved or mode not in ("reproduce", "muat", "ablations")
+    ):
+        raise ValueError("Use an approved GPU mode and --confirm-gpu-approved")
+
+    sys.path.insert(0, str(ROOT))
+    from model_zoo.muat_lib.harness.billing_guard import (
+        CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH,
+        BatchReservationSpec,
+        ProjectBillingGuard,
+    )
+
+    registry = CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.resolve(strict=True)
+    guard = ProjectBillingGuard(registry)
+    seconds = CPU_SECONDS if cpu else GPU_SECONDS
+    spec = BatchReservationSpec(
+        study_id="lane2_full_weight_sane_probex",
+        stage=f"{experiment}_{mode}",
+        decorated_timeout_sec=seconds,
+        n_workers=1,
+        rate_usd_per_hr=0.40 if cpu else 1.35,
+    )
+    app_id = str(app.app_id or "")
+    entry = guard.reserve_batch(
+        spec, study_subcap_usd=12.0, actual_worker_timeout_sec=seconds, app_id=app_id
+    )
+    try:
+        elapsed, result = (
+            preflight.remote()
+            if cpu
+            else evaluate.remote(experiment, mode, confirm_gpu_approved)
+        )
+    except BaseException as exc:
+        guard.finalize_batch(
+            entry, succeeded=False, app_id=app_id, error_summary=type(exc).__name__
+        )
+        raise
+    guard.finalize_batch(
+        entry, succeeded=True, worker_elapsed_secs=[elapsed], app_id=app_id
+    )
+    print(json.dumps(result, indent=2, allow_nan=False, ensure_ascii=False))

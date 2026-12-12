@@ -1,0 +1,165 @@
+"""Deterministic, bounded Model-J streaming from the official parquet splits."""
+
+import ast
+import hashlib
+import json
+import re
+import tempfile
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+import torch
+from safetensors.torch import load_file
+
+from experiments.probex.layer_names import RESNET, VIT
+from experiments.probex.utils import CIFAR100_ALL_CLASSES
+from experiments.sane.muat.evaluation import check_split, digest, panel
+
+REVISION = "2fcce061f5da34b7edcf2b38770287cde4b23bd3"
+HUB = "https://huggingface.co"
+LAYERS = {"ResNet": RESNET[59], "DINO": VIT[59]}
+COUNTS = {"train": 96, "val": 24, "test": 40}
+LIMIT = 512 * 1024**2
+
+
+@dataclass
+class Fold:
+    weights: torch.Tensor
+    responses: torch.Tensor
+    categories: torch.Tensor
+    accuracy: torch.Tensor
+    manifest: list[dict]
+
+
+def select(rows, family, split, count):
+    """Stratify by tree and official split, ranking solely on repository IDs."""
+    check_split(split)
+    if family not in LAYERS or not 0 < count <= len(rows):
+        raise ValueError("Invalid tree or stratum size")
+    seen = set()
+    for row in rows:
+        repo = row["hf_model_id"]
+        if (
+            row["split"] != split
+            or row["subset"] != family
+            or not re.fullmatch(rf"ProbeX/Model-J__{family}__model_idx_\d+", repo)
+            or repo in seen
+        ):
+            raise ValueError("Unexpected Model-J row")
+        seen.add(repo)
+    return sorted(rows, key=lambda r: digest([REVISION, r["hf_model_id"]]))[:count]
+
+
+def official_rows(family, split):
+    import pyarrow.parquet as pq
+
+    check_split(split)
+    path = f"{family}/{split}-00000-of-00001.parquet"
+    url = f"{HUB}/datasets/ProbeX/Model-J/resolve/{REVISION}/{path}"
+    with urllib.request.urlopen(url, timeout=60) as response:
+        import io
+
+        rows = pq.read_table(io.BytesIO(response.read(2**20))).to_pylist()
+    return select(rows, family, split, COUNTS[split])
+
+
+def categories(raw):
+    chosen = ast.literal_eval(raw)
+    if len(chosen) != 50 or len(set(chosen)) != 50:
+        raise ValueError("Expected 50 distinct CIFAR-100 classes")
+    y = torch.zeros(100)
+    for name in chosen:
+        y[CIFAR100_ALL_CLASSES.index(name)] = 1
+    return y
+
+
+def download(url, destination, size, expected):
+    if not 0 < size <= LIMIT:
+        raise ValueError("Model exceeds scratch limit")
+    checksum = hashlib.sha256()
+    with urllib.request.urlopen(url, timeout=180) as response:
+        with destination.open("xb") as out:
+            while chunk := response.read(2**20):
+                if out.tell() + len(chunk) > size:
+                    raise ValueError("Unexpected model length")
+                checksum.update(chunk)
+                out.write(chunk)
+    if destination.stat().st_size != size or checksum.hexdigest() != expected:
+        raise ValueError("Model digest mismatch")
+
+
+def matrix(weight, family):
+    """Mirror ModelsDatasetDiscriminative's convolution layout exactly."""
+    w = weight.squeeze()
+    if family == "ResNet" and w.ndim == 4:
+        w = w.reshape(-1, w.shape[0]).squeeze()
+    if w.ndim != 2:
+        raise ValueError("Expected a matrix at layer 59")
+    return w.float().cpu().clone()
+
+
+@torch.no_grad()
+def extract(model, state, layer, family, images, device):
+    if any("lora" in k.lower() or "adapter" in k.lower() for k in state):
+        raise ValueError("Expected a complete discriminative model")
+    model.load_state_dict(state, strict=True)
+    model.to(device).eval()
+    logits = []
+    for x in images.split(16):
+        output = model(x.to(device))
+        logits.append(getattr(output, "logits", output).float().cpu())
+    # Classifier output order varies among independently fine-tuned models.
+    response = torch.cat(logits).sort(dim=-1).values
+    if not response.isfinite().all():
+        raise ValueError("Nonfinite panel responses")
+    return matrix(state[layer], family), response
+
+
+def read_subject(row, images, device):
+    from transformers import (
+        ResNetConfig,
+        ResNetForImageClassification,
+        ViTConfig,
+        ViTForImageClassification,
+    )
+
+    repo, family = row["hf_model_id"], row["subset"]
+    with urllib.request.urlopen(f"{HUB}/api/models/{repo}?blobs=true", timeout=60) as r:
+        info = json.load(r)
+    revision = info["sha"]
+    files = {f["rfilename"]: f for f in info["siblings"]}
+    lfs = files["model.safetensors"]["lfs"]
+    prefix = f"{HUB}/{repo}/resolve/{revision}"
+    with urllib.request.urlopen(f"{prefix}/config.json", timeout=60) as r:
+        config = json.load(r)
+    cls, cfg = {
+        "ResNet": (ResNetForImageClassification, ResNetConfig),
+        "DINO": (ViTForImageClassification, ViTConfig),
+    }[family]
+    with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
+        path = Path(tmp) / "model.safetensors"
+        download(f"{prefix}/{path.name}", path, lfs["size"], lfs["sha256"])
+        w, response = extract(
+            cls(cfg.from_dict(config)),
+            load_file(path),
+            LAYERS[family],
+            family,
+            images,
+            device,
+        )
+    return w, response, {"id": repo, "revision": revision, "sha256": lfs["sha256"]}
+
+
+def load_fold(family, split, device):
+    rows = official_rows(family, split)
+    images = panel(224)
+    samples = [read_subject(row, images, device) for row in rows]
+    weights, responses, manifest = zip(*samples, strict=True)
+    return Fold(
+        torch.stack(weights),
+        torch.stack(responses),
+        torch.stack([categories(r["dataset_chosen_targets"]) for r in rows]),
+        torch.tensor([r["best_checkpoint_test_accuracy"] for r in rows]),
+        list(manifest),
+    )

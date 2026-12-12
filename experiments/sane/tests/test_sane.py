@@ -1,0 +1,230 @@
+"""Executable contracts for whole-network tokenization, training and generation."""
+
+import io
+import json
+from zipfile import ZipFile
+
+import pytest
+import torch
+from torch import nn
+
+from experiments.sane.muat import evaluation, runner, training, zoo
+from experiments.sane.muat_dropin import (
+    balance_pair,
+    canonicalize,
+    condition,
+    project,
+    pullback,
+    sense,
+    window_loss,
+)
+from SANE.datasets.dataset_auxiliaries import tokenize_checkpoint, tokens_to_checkpoint
+from SANE.models.def_AE import AE
+from SANE.models.def_net import CNN3, ResNet18
+
+
+@pytest.fixture(autouse=True)
+def deterministic():
+    evaluation.seed_all()
+
+
+@pytest.fixture
+def subjects():
+    return [
+        zoo.Subject(
+            CNN3(3, "relu", init_type="kaiming_normal").state_dict(),
+            (0.5 + i / 20, i / 10),
+            {"model::nlin": "relu", "optim::lr": i / 10},
+            25,
+        )
+        for i in range(4)
+    ]
+
+
+@pytest.fixture
+def config():
+    return {
+        **training.configuration(False, "cpu"),
+        "ae:d_model": 16,
+        "ae:lat_dim": 8,
+        "ae:nhead": 2,
+        "ae:num_layers": 1,
+        "training::windowsize": 16,
+        "training::epochs_train": 2,
+        "trainset::batchsize": 2,
+    }
+
+
+@pytest.mark.parametrize("resnet", [True, False])
+def test_token_round_trip(resnet):
+    state = (ResNet18(out_dim=100) if resnet else CNN3(3)).state_dict()
+    width = 288 if resnet else 289
+    tokens, mask, positions = tokenize_checkpoint(state, width)
+    assert tokens.shape[1] == width
+    assert torch.count_nonzero(tokens[~mask]) == 0
+    assert positions.shape[1] == 3
+    restored = tokens_to_checkpoint(tokens, positions, state)
+    for name in state:
+        torch.testing.assert_close(restored[name], state[name])
+
+
+@pytest.mark.parametrize("arm", ["SANE", "MUAT", "M2", "Pullback"])
+def test_real_training_step(subjects, config, arm):
+    data = training.encode_subjects(subjects, arm, config)
+    initial = training.AEModule({**config, "training::steps_per_epoch": 2})
+    module = training.pretrain(data, config, arm)
+    assert isinstance(module.model, AE)
+    assert not torch.equal(
+        initial.model.tokenizer.weight, module.model.tokenizer.weight
+    )
+    assert sum(p.numel() for p in initial.parameters()) == sum(
+        p.numel() for p in module.parameters()
+    )
+    assert module.scheduler.last_epoch == 4
+    features, _ = training.summarize(module, data)
+    assert features.shape == (4, 8) and features.isfinite().all()
+
+
+def test_sampling_and_warm_start(subjects, config):
+    data = training.encode_subjects(subjects, "MUAT", config)
+    module = training.pretrain(data, config, "MUAT")
+    _, anchors = training.summarize(module, data, anchors=3)
+    states = training.generate(module, data, anchors, subjects[0].state)
+    assert len(states) == 2
+    key = "module_list.0.weight"
+    assert not torch.equal(states[0][key], states[1][key])
+    batch = [(evaluation.panel(count=4), torch.arange(4))]
+    test = [(evaluation.panel(count=4, key="test"), torch.arange(4))]
+    scores = runner.warm_start(subjects[0].network, states, batch, test, "cpu")
+    assert all(0 <= value <= 1 for value in scores.values())
+
+
+@pytest.mark.parametrize(
+    "arm",
+    ["Task-Shuffled", "Train-Fold Mean", "Constant-Code", "Hyperparameter Metadata"],
+)
+def test_control_codes(arm, subjects, config):
+    train = training.encode_subjects(subjects, arm, config)
+    val = training.encode_subjects(subjects[::-1], arm, config, train)
+    assert val.code.shape == (4, 8)
+    assert val.augmented is None
+    if arm in ("Train-Fold Mean", "Constant-Code"):
+        torch.testing.assert_close(val.code, train.code[0].expand_as(val.code))
+    else:
+        assert not torch.equal(val.code, train.code)
+
+
+@pytest.mark.parametrize("architecture", ["cnn", "resnet"])
+def test_balance_preserves_logits(architecture):
+    model = (
+        CNN3(3, "relu", init_type="kaiming_normal")
+        if architecture == "cnn"
+        else ResNet18(out_dim=100)
+    ).eval()
+    images = evaluation.panel(count=2)
+    with torch.no_grad():
+        before = model(images)
+        torch.testing.assert_close(
+            canonicalize(model)(images), before, atol=2e-4, rtol=2e-4
+        )
+
+
+def test_balance_equalizes_norms():
+    a, b = nn.Linear(5, 3), nn.Linear(3, 2)
+    balance_pair(a, b)
+    left = torch.cat([a.weight, a.bias[:, None]], 1).norm(dim=1)
+    torch.testing.assert_close(left, b.weight.norm(dim=0))
+
+
+def test_repeated_chunk_cross_terms():
+    delta = torch.tensor([[1.0, 0.0, -1.0, 0.0]], requires_grad=True)
+    x = torch.ones(2, 4)
+    assert pullback(delta, x) == 0
+    assert pullback(delta[:, :2], x[:, :2]) == 1
+    pos = torch.tensor([[0, 0, 0], [1, 0, 0]])
+    loss = window_loss(delta.view(1, 2, 2), pos, [{0: x}], [1], [0])
+    loss.backward()
+    assert loss.item() == 0 and not delta.grad.any()
+
+
+def test_pullback_matches_dense_covariance():
+    x, delta = torch.randn(5, 17), torch.randn(4, 17)
+    expected = torch.trace(delta @ (x.T @ x / 5) @ delta.T)
+    torch.testing.assert_close(pullback(delta, x), expected)
+
+
+def test_skip_partial_rows():
+    pos = torch.tensor([[0, 0, 0], [1, 0, 0], [2, 0, 1], [3, 0, 1]])
+    factors = [{0: torch.ones(1, 4)}]
+    assert window_loss(torch.ones(1, 3, 2), pos, factors, [1], [1]) == 16
+
+
+def test_condition_is_temporary(config):
+    module = training.AEModule({**config, "training::steps_per_epoch": 2})
+    x = torch.randn(2, 16, 289)
+    pos = torch.zeros(2, 16, 3, dtype=torch.long)
+    base = module.forward_encoder(x, pos)
+    with condition(module, torch.ones(2, 8)):
+        torch.testing.assert_close(module.forward_encoder(x, pos), base + 1)
+    torch.testing.assert_close(module.forward_encoder(x, pos), base)
+
+
+def test_panel_and_projection_keys(subjects):
+    model = subjects[0].network()
+    panel = evaluation.panel(count=4)
+    logits, factors = sense(model, panel, True)
+    assert factors[0].size(1) == 28
+    assert not torch.equal(panel, evaluation.panel(count=4, key="different"))
+    assert not torch.equal(project(logits, 8), project(logits, 8, 1))
+
+
+def test_complete_trajectory_partition():
+    subjects = [f"seed-{n}" for n in range(40)]
+    parts = zoo.split_subjects(subjects)
+    assert parts == zoo.split_subjects(reversed(subjects))
+    assert list(map(len, parts.values())) == [28, 6, 6]
+
+
+def test_archive_loader(subjects):
+    buffer = io.BytesIO()
+    torch.save(subjects[0].state, buffer)
+    with ZipFile(io.BytesIO(), "w") as data:
+        for i in range(20):
+            name = f"zoo/{i}"
+            records = []
+            for epoch in range(21, 26):
+                path = f"{name}/checkpoint_{epoch:06d}/checkpoints"
+                data.writestr(path, buffer.getvalue())
+                records.append(
+                    json.dumps(
+                        dict(training_iteration=epoch, train_acc=0.75, test_acc=0.5)
+                    )
+                )
+            data.writestr(name + "/params.json", json.dumps(subjects[0].config))
+            data.writestr(name + "/result.json", "\n".join(records))
+        files, parts = zoo.index(data, "cnn")
+        val = zoo.read_subjects(data, files, parts, "val")
+    assert len(val) == 15
+    assert val[0].target == (0.5, 0.25)
+
+
+def test_fit_guard():
+    with pytest.raises(RuntimeError, match="EVAL_ACCESSED_BEFORE_FREEZE"):
+        evaluation.fit_then_score(lambda: evaluation.check_split("test"), str)
+    assert evaluation.fit_then_score(lambda: 2, lambda value: value + 1) == 3
+
+
+def test_permutation_preserves_function(subjects):
+    model = subjects[0].network().eval()
+    panel = evaluation.panel(count=3)
+    expected = model(panel)
+    model.load_state_dict(zoo.permuted(model.state_dict(), torch.Generator()))
+    torch.testing.assert_close(model(panel), expected, atol=2e-5, rtol=2e-5)
+
+
+def test_vendored_property_readout(subjects):
+    features = torch.eye(4)
+    predict = runner.fit_properties(features, subjects, features, subjects)
+    predictions = predict(features, torch.tensor([s.target for s in subjects]))
+    assert predictions.shape == (4, 2)
+    assert abs(predictions[0, 0] - 0.5) < 1e-3
