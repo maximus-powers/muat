@@ -1,8 +1,32 @@
-# Flagship 1 Stage-2 (MUAT-8B) pre-registration and CPU preparation v1.6
+# Flagship 1 Stage-2 (MUAT-8B) pre-registration and CPU preparation v1.7
 
 **GPU authority remains $0.00.** Stage-2 GPU work requires Stage-1B completion and explicit approval from Max and Astra. This protocol uses synthetic CPU fixtures only. No held-out panel items, model downloads, Hub uploads or Modal volumes are needed.
 
 **Study `flagship1_stage2_8b_prep`** has a $0.95 CPU cap. Each worker has a 240-second timeout and a $0.030000 maximum reservation.
+
+### v1.7 trusted admission amendment
+
+This amendment supersedes the v1.6 directory lock for production. The operator provisions a single persistent custodian outside every caller-selected claim directory, bound by a canonical 64-hex `custodian_id` across Freeze-2A, Freeze-2B, and both gate receipts. Use a local SQLite database with `BEGIN IMMEDIATE` on one host (`SQLiteTransactionalCustodianBackend`) or a genuine non-expiring atomic put-if-absent store (`NonExpiringAtomicKVCustodianBackend`) with a verified genesis ledger; raw `modal.Dict` is forbidden due to 7-day silent key expiry.
+
+1. Enter `BUILDING_2A` (with an authenticated `build_nonce`) before materializing six arms, rolling back cleanly to `BUILD_2A_ROLLED_BACK` if pre-gold materialization fails; on success, register the unique Freeze-2A (`REGISTERED`) and authoritative directory. Only a committed PROCEED receipt permits `BUILDING_2B` (also rollbackable to `DECIDED_2A_PROCEED` on pre-gold materializer failure; finalized to `REGISTERED_2B` on success). STOP is permanent. Each gate claims the exact submission bundle (`CLAIM_2A_IN_FLIGHT` / `CLAIM_2B_IN_FLIGHT`) before opening gold; an interrupted gold claim is non-rollbackable and consumes that look permanently (`TERMINAL_ABORT`). A cache hit requires the same directory, freeze, `custodian_id`, bundle, claim and custodian-pinned receipt bytes.
+2. Supply independent Stage-1 pins for ordered IDs, public rows, token caps and sealed gold/tests. Check the header before admission and all 640 live rows after claiming. A mismatch aborts the study. Structural fixtures never authorize cross-scale comparisons.
+3. Pin the SHA-256 of the canonical fit audit containing `four_way_disjoint=true`, `role_bank_sha256s` for `P_enc`, `D_kl_train`, `D_kl_val`, `D_eval_public` and `D_eval_sealed`, and optional fit receipt metadata (`fit_run_id`, `trunk_digest`, and the three fit bank digests). Require five distinct non-placeholder, non-periodic digests and preserve the audit through both freezes.
+4. Before generation, use `build_trusted_arm_render_contracts_from_public_panel` with all 20 pinned tokenizers and left truncation at 1,024 tokens. Freeze each fingerprint, per-item hash and ordered aggregate. Both gates check these even for hash-only submissions.
+
+The `--mode cpu-verify` run (`ap-3AJVPX4WbQVICDkK2ADGbs`, `COMPLETED_LOCAL`, `$0.025403` metered upper / `$0.030000` reserved; post-`v1.7` study effective **`$0.882467 / $0.950000`**, `$0.067533` remaining headroom) checked all 14 historical hashes, three Ruff passes (`0` `# noqa`), compilation, Markdown hygiene (`0` local file-URI links), `82` pytest tests with runtime warnings as errors, `F1..F8 = 0.4294s < 1.0s` and four groups of synthetic 640-row admission tests, emitting `flagship1_stage2_8b_manifest_v1_7.json` and `flagship1_stage2_8b_cpu_receipt_v1_7.json`.
+
+### Verified v1.7 artifacts
+
+| Artifact | SHA-256 |
+|---|---|
+| [Manifest v1.7](flagship1_stage2_8b_manifest_v1_7.json) | `bb3a5d9dbe89f5577ee5987a04f3d691e95405acd0ccbd0ffff84348813459f9` |
+| [CPU receipt v1.7](flagship1_stage2_8b_cpu_receipt_v1_7.json) | `db94e72c5e9821919cdcfc6e6a6eb56067eecded6d3ed30e5abc681b898e215c` |
+
+| Prior CPU run | Modal app | USD |
+|---|---|---:|
+| v1.7 builder | `ap-3AJVPX4WbQVICDkK2ADGbs` | 0.02540300 |
+| v1.6 builder | `ap-dNgFRJtWys9c8bNAxzGu3T` | 0.01493200 |
+| v1.6 independent review | `ap-BbpEXBTgW6eoXGmbyxcwc8` | 0.05845703 |
 
 ### Verified v1.6 artifacts
 
@@ -11,7 +35,7 @@
 | [Manifest](flagship1_stage2_8b_manifest_v1_6.json) | `ba09187d481a001e50f94d3e9a76c5f58b02878bfaf51104c07537574b385a50` |
 | [CPU receipt](flagship1_stage2_8b_cpu_receipt_v1_6.json) | `91c67fd9b10571a65b2c3e76c3e89520cd0cbf90ca9ac30ddedb1ed25806aec2` |
 
-Single clean Modal CPU `v1.6` app `ap-dNgFRJtWys9c8bNAxzGu3T` (`COMPLETED_LOCAL`, `$0.014932` metered upper / `$0.030000` reserved; `1` `v1.6` run total, `$0.014932` `v1.6` subtotal; cumulative local study total **`$0.798607 / $0.950000`**, `$0.151393` remaining headroom) passed default Ruff, extended Ruff (`F,E,W,I,B,UP,SIM,C4,PIE,RET,RUF,PERF,FURB,PL`), strict `BLE,PYI` (`0` `# noqa`), `compileall`, Markdown hygiene (`0` local file-URI links), `70` pytest tests (`-W error::RuntimeWarning`), `F1..F8 = 0.1634s` (`< 0.50s < 1.0s`), and `12/12` frozen `v1.0`–`v1.5` SHA-256 immutability checks (`STAGE2_GRADER_BUNDLE_SHA256 = cb6ecac9de27d7f19dd18b66b78b45d0c6d6296bfd18fe61a841ceddda9f65be`).
+Reconciled Modal CPU `v1.6` runs (`ap-dNgFRJtWys9c8bNAxzGu3T` `COMPLETED_LOCAL` builder `$0.01493200` metered upper / `$0.030000` reserved + `ap-BbpEXBTgW6eoXGmbyxcwc8` independent review `$0.05845703`; `v1.6` subtotal `$0.07338903`; cumulative study spend **`$0.85706403 / $0.950000`**, `$0.09293597` remaining headroom) passed default Ruff, extended Ruff (`F,E,W,I,B,UP,SIM,C4,PIE,RET,RUF,PERF,FURB,PL`), strict `BLE,PYI` (`0` `# noqa`), `compileall`, Markdown hygiene (`0` local file-URI links), `70` pytest tests (`-W error::RuntimeWarning`), `F1..F8 = 0.1634s` (`< 0.50s < 1.0s`), and `12/12` frozen `v1.0`–`v1.5` SHA-256 immutability checks (`STAGE2_GRADER_BUNDLE_SHA256 = cb6ecac9de27d7f19dd18b66b78b45d0c6d6296bfd18fe61a841ceddda9f65be`).
 
 ### Prior artifacts
 
@@ -91,7 +115,7 @@ The twelve `v1.0`–`v1.5` artifacts remain frozen byte-for-byte. The CPU driver
 
 ## 4. Programmatic Published Modal Pricing 2-Gate Plan Inside Max's `$100.00` Cap (`$0.00` Current GPU Authority)
 
-The seven `v1.4` builder apps (`ap-I0WkGR9hR1HsZbGM4ABaff`, `ap-sEZbDeze30YEjKNGNxhpxa`, `ap-XhCRzZp6HdnIMcyhBBPGsW`, `ap-7jvdqduLStGA7oN9rs6j8I`, `ap-J93IdlwbLYCONBFkRiXVJI`, `ap-TYZmakMb8a8mXCG8Wk4h3g`, `ap-t3HIp2ow9K2lGLSLFBGIuA`) and Astra review `ap-LHjjc757M6AAUUPax7KJen` (`$0.01342658`) are reconciled using zero-amnesty `max(local, provider)` (`$0.714440 / $0.950000` pre-`v1.5` study total; `$49.249281 / $50.000000` pre-`v1.5` global ledger). All three `v1.5` builder apps (`ap-ArDVKOMBtOpBKNknWnNsBM` `FAILED_RETAINED_FULL_RESERVATION` `$0.030000`, `ap-xRZQU5uw7WPn95m7EiL05U` `COMPLETED_LOCAL` `$0.019559`, `ap-ISEiDJhZfBgqWnufo4uuve` `COMPLETED_LOCAL` `$0.019676`; `v1.5` subtotal `$0.069235`) bring the reconciled pre-`v1.6` study total to **`$0.783675 / $0.950000`** (`$0.166325` study headroom before `v1.6`). Each CPU attempt reserves `$0.030000` and failed reservations remain charged. Every `v1.6` Modal `app_id` and charge (`ap-dNgFRJtWys9c8bNAxzGu3T` `COMPLETED_LOCAL` `$0.014932` metered / `$0.030000` reserved; `v1.6` subtotal `$0.014932`; post-`v1.6` study effective total **`$0.798607 / $0.950000`**) is recorded in both `flagship1_stage2_8b_manifest_v1_6.json` and `flagship1_stage2_8b_cpu_receipt_v1_6.json`. The prospective $100 ceiling applies only after approval. Retaining the separate $7.35 Stage-1B and $0.781111 review reserves gives a conservative planning baseline of $57.380392. Published Modal rates (`https://modal.com/pricing`): `A100-80GB = $0.000747/s = $2.6892/hr` (`+ $0.25/hr` host allowance = **`$2.9392/hr`** all-in), `L40S-48GB = $0.000553/s = $1.9908/hr` (`+ $0.25/hr` host allowance = **`$2.2408/hr`** all-in), and `CPU-4vCPU (24 GiB) = $0.380448/hr` live published rate (`4 * $0.0000131/s + 24 * $0.00000222/s = $0.00010568/s = $0.380448/hr <= $0.4000/hr` conservative reservation rate), derived programmatically via `BatchReservationSpec(n_workers, decorated_timeout_sec, rate_usd_per_hr, container_overhead_sec=30.0)`:
+The seven `v1.4` builder apps (`ap-I0WkGR9hR1HsZbGM4ABaff`, `ap-sEZbDeze30YEjKNGNxhpxa`, `ap-XhCRzZp6HdnIMcyhBBPGsW`, `ap-7jvdqduLStGA7oN9rs6j8I`, `ap-J93IdlwbLYCONBFkRiXVJI`, `ap-TYZmakMb8a8mXCG8Wk4h3g`, `ap-t3HIp2ow9K2lGLSLFBGIuA`) and Astra review `ap-LHjjc757M6AAUUPax7KJen` (`$0.01342658`) are reconciled using zero-amnesty `max(local, provider)` (`$0.714440 / $0.950000` pre-`v1.5` study total; `$49.249281 / $50.000000` pre-`v1.5` global ledger). All three `v1.5` builder apps (`ap-ArDVKOMBtOpBKNknWnNsBM` `FAILED_RETAINED_FULL_RESERVATION` `$0.030000`, `ap-xRZQU5uw7WPn95m7EiL05U` `COMPLETED_LOCAL` `$0.019559`, `ap-ISEiDJhZfBgqWnufo4uuve` `COMPLETED_LOCAL` `$0.019676`; `v1.5` subtotal `$0.069235`) bring the reconciled pre-`v1.6` study total to **`$0.783675 / $0.950000`** (`$0.166325` study headroom before `v1.6`). Each CPU attempt reserves `$0.030000` and failed reservations remain charged. Every `v1.6` Modal `app_id` and charge (`ap-dNgFRJtWys9c8bNAxzGu3T` `COMPLETED_LOCAL` builder `$0.01493200` metered / `$0.030000` reserved + `ap-BbpEXBTgW6eoXGmbyxcwc8` independent review `$0.05845703`; `v1.6` subtotal `$0.07338903`; post-`v1.6` cumulative study spend **`$0.85706403 / $0.950000`**, `$0.09293597` remaining headroom) is reconciled across `flagship1_stage2_8b_manifest_v1_6.json`, `flagship1_stage2_8b_cpu_receipt_v1_6.json`, and this `v1.7` prereg. The prospective $100 ceiling applies only after approval. Retaining the separate $7.35 Stage-1B and $0.781111 review reserves gives a conservative planning baseline of $57.380392. Published Modal rates (`https://modal.com/pricing`): `A100-80GB = $0.000747/s = $2.6892/hr` (`+ $0.25/hr` host allowance = **`$2.9392/hr`** all-in), `L40S-48GB = $0.000553/s = $1.9908/hr` (`+ $0.25/hr` host allowance = **`$2.2408/hr`** all-in), and `CPU-4vCPU (24 GiB) = $0.380448/hr` live published rate (`4 * $0.0000131/s + 24 * $0.00000222/s = $0.00010568/s = $0.380448/hr <= $0.4000/hr` conservative reservation rate), derived programmatically via `BatchReservationSpec(n_workers, decorated_timeout_sec, rate_usd_per_hr, container_overhead_sec=30.0)`:
 
 | Gate & Wave | Tier (Published All-In Rate) | Workers (`cpu` / `mem`) | Timeout (`+30s`) | Projected Metered USD | Programmatic Reservation USD |
 |---|---|---:|---:|---:|---:|

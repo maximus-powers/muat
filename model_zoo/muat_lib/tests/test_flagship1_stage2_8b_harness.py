@@ -1,4 +1,4 @@
-"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.4)."""
+"""Unit tests for Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness & Eval Prep (v1.7)."""
 from __future__ import annotations
 
 import copy
@@ -7,7 +7,10 @@ import inspect
 import json
 import subprocess
 import sys
+import threading
 from collections.abc import Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, ClassVar
 
@@ -1796,7 +1799,8 @@ def test_wave3_strict_hex64_five_hashes_and_consume_once_idempotent_retry(
         ),
     }
     guard = Stage2EvalSplitAccessGuard(
-        bank_sha, role_bank_sha256s=role_shas, claim_dir=tmp_path
+        bank_sha, role_bank_sha256s=role_shas, claim_dir=tmp_path,
+        structural_fixture_only=True,
     )
     with pytest.raises(Stage2ContractViolationError):
         guard.freeze_stage2_weights("z" * 16)
@@ -2066,7 +2070,7 @@ def test_v1_3_item1_recomputed_freeze_and_guard_live_weight_binding(
         gate_id="gate_2a_decision_6",
     )
     rogue_guard = Stage2EvalSplitAccessGuard(
-        "0" * 64, claim_dir=tmp_path / "rogue_claim"
+        "0" * 64, claim_dir=tmp_path / "rogue_claim", structural_fixture_only=True
     )
     rogue_guard.freeze_stage2_weights("f" * 64)
     with pytest.raises(RuntimeError, match=r"State directory|not bound"):
@@ -4022,3 +4026,646 @@ def test_v1_6_a3_gate_admission_verifies_rendered_input_ids_sha_and_cap(
         validate_pre_judge_eval_shards(
             eval_bank, over_cap_shards, contract=contract_2a
         )
+
+
+_GSM_WITNESS = 330
+_RACE_WORKERS = 3
+_PROCEED_WEAK = frozenset({
+    "anchor:qwen25_7b_origin",
+    "rega_qwen25_7b:task_arithmetic",
+    "anchor:qwen3_8b_origin",
+})
+
+
+class _AtomicDict:
+    """Independent callers share only the linearizable Dict operations."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.data: dict[str, Any] = {}
+
+    def get(self, key: str) -> Any:
+        with self.lock:
+            return self.data.get(key)
+
+    def put(self, key: str, value: Any, *, skip_if_exists: bool) -> bool:
+        assert skip_if_exists
+        with self.lock:
+            if key in self.data:
+                return False
+            self.data[key] = value
+            return True
+
+
+def _sha_doc(doc: Any) -> str:
+    return hashlib.sha256(
+        json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+class _ProductionStudy:
+    """Synthetic data, real freeze, admission, weight checks and binary graders."""
+
+    def __init__(self, root: Path, *, distributed: bool = False) -> None:
+        self.directory = root / "A"
+        self.other = root / "B"
+        rows = build_stage2_aa_mirror_eval_bank_skeleton()
+        for row in rows:
+            row["structural_fixture_only"] = False
+        assert rows[_GSM_WITNESS]["sub_benchmark"] == "GSM8K-64"
+        rows[_GSM_WITNESS]["gold_target"] = "42"
+        self.public, self.header = harness_mod.custodian_commit_panel(rows)
+        self.reads: dict[str, int] = {}
+        self.rows = [CountingRowDict(row, self.reads) for row in rows]
+        self.pins = {
+            "expected_stage1_ordered_item_ids_sha256": (
+                compute_ordered_640_item_ids_sha256(self.public)
+            ),
+            "expected_stage1_public_rows_sha256": self.header.public_sha256,
+            "expected_stage1_token_cap_schedule_sha256": (
+                harness_mod.compute_panel_schedule_sha256(self.public)
+            ),
+            "expected_stage1_sealed_panel_sha256": self.header.sealed_sha256,
+        }
+        self.banks = {
+            role: compute_role_bank_sha256(
+                [{"item_id": role, "prompt": role}], role_name=role
+            )
+            for role in ("P_enc", "D_kl_train", "D_kl_val")
+        }
+        self.tokenizer = copy.deepcopy(build_offline_synthetic_fast_tokenizer())
+        self.tokenizer.truncation_side = "left"
+        self.tables = harness_mod.build_trusted_arm_render_contracts_from_public_panel(
+            self.public, dict.fromkeys(STAGE2_WAVE3_NAMED_ARM_ROSTER, self.tokenizer)
+        )
+        self.kv = _AtomicDict()
+        self.backend: Any = (
+            harness_mod.NonExpiringAtomicKVCustodianBackend(self.kv)
+            if distributed
+            else harness_mod.SQLiteTransactionalCustodianBackend(root / "trust.db")
+        )
+        self.authority = self.provision(self.banks)
+        self.config = harness_mod.Freeze2ABuildConfig(
+            stage1_metadata={
+                **default_repeated_panel_source_metadata(), **self.pins,
+                "structural_fixture_only": False,
+            },
+            trusted_arm_render_contracts=self.tables,
+        )
+        self.materialize = _make_tensor_materializer()
+        self.child_calls = 0
+
+    def provision(
+        self,
+        banks: dict[str, str],
+        *,
+        fit_receipt_metadata: dict[str, str] | None = None,
+    ) -> harness_mod.Stage2TrustedCustodian:
+        audit: dict[str, Any] = {
+            "role_bank_sha256s": {
+                **banks, "D_eval_public": self.header.public_sha256,
+                "D_eval_sealed": self.header.sealed_sha256,
+            },
+            "four_way_disjoint": True,
+        }
+        if fit_receipt_metadata is not None:
+            audit["fit_receipt_metadata"] = fit_receipt_metadata
+        return harness_mod.Stage2TrustedCustodian(
+            self.backend, stage1_reference_pins=self.pins,
+            fit_receipt_bank_sha256s=banks, fit_receipt_sha256=_sha_doc(audit),
+            trusted_render_contracts_sha256=_sha_doc(self.tables),
+            fit_receipt_metadata=fit_receipt_metadata,
+        )
+
+    def freeze(self, *, proceed: bool = False) -> None:
+        self.parent = build_freeze_2a_manifest(
+            self.public, claim_dir=self.directory, custodian=self.authority,
+            committed_sealed_digest_header=self.header, config=self.config,
+            gate2a_weight_materializer_fn=self.materialize,
+        )
+        assert self.parent["structural_fixture_only"] is False
+        self.guard = self.new_guard()
+        self.contract = harness_mod.Stage2EvaluationContract(
+            freeze_manifest=self.parent, stage1_reference_pins=self.pins,
+            gold_test_payload_sha256=self.header.sealed_sha256,
+        )
+        self.shards = build_valid_wave3_arm_shards_fixture(
+            self.public, freeze_manifest=self.parent, tokenizer=self.tokenizer,
+            weak_arms=_PROCEED_WEAK if proceed else frozenset(),
+        )
+        assert not self.reads
+
+    def new_guard(self) -> Stage2EvalSplitAccessGuard:
+        return Stage2EvalSplitAccessGuard.from_freeze_manifest(
+            self.parent, claim_dir=self.directory, custodian=self.authority,
+            role_bank_sha256s=self.banks,
+        )
+
+    def score(self) -> dict[str, Any]:
+        return evaluate_gate_2a_decision_consume_once(
+            self.guard, self.rows, self.shards, contract=self.contract,
+            live_weights_digest_fn=self.materialize,
+        )
+
+    def child(self, receipt: dict[str, Any]) -> dict[str, Any]:
+        def materialize(_recipes: Any) -> Any:
+            self.child_calls += 1
+            return _make_synthetic_arm_tensors_map(STAGE2_GATE_2B_REMAINING_ARMS)
+
+        return build_freeze_2b_manifest(
+            self.parent, gate2a_receipt=receipt, claim_dir=self.guard.claim_dir,
+            custodian=self.authority, gate2b_weight_materializer_fn=materialize,
+        )
+
+    def state(self) -> str:
+        return self.backend.read(self.config.study_id)["state"]
+
+
+def test_v1_7_custody_stop(tmp_path: Path) -> None:
+    study = _ProductionStudy(tmp_path)
+    study.freeze()
+    receipt = study.score()
+    assert receipt["payload"]["gate_decision"] == "STOP"
+    assert study.state() == "DECIDED_2A_STOP"
+    assert study.reads
+    reads = study.reads.copy()
+    with pytest.raises(SealedEvalAccessViolationError):
+        study.score()
+    study.shards = build_valid_wave3_arm_shards_fixture(
+        study.public, freeze_manifest=study.parent, tokenizer=study.tokenizer,
+        weak_arms=_PROCEED_WEAK,
+    )
+    for directory in (study.directory, study.other):
+        study.guard.claim_dir = directory
+        with pytest.raises(SealedEvalAccessViolationError):
+            study.score()
+        with pytest.raises(SealedEvalAccessViolationError):
+            study.child(receipt)
+        with pytest.raises(SealedEvalAccessViolationError):
+            evaluate_gate_2b_conditional_remaining14_consume_once(
+                study.guard, study.rows, {},
+                gate2b_config=Gate2BConditionalConfig(
+                    gate2a_receipt=receipt, contract=study.contract,
+                    live_weights_digest_fn=lambda: pytest.fail("STOP bypass"),
+                ),
+            )
+    for study_id in (study.config.study_id, "other-study"):
+        with pytest.raises(SealedEvalAccessViolationError):
+            build_freeze_2a_manifest(
+                study.public, claim_dir=study.other, custodian=study.authority,
+                config=replace(study.config, study_id=study_id),
+                committed_sealed_digest_header=study.header,
+                gate2a_weight_materializer_fn=lambda: pytest.fail("second freeze"),
+            )
+    assert study.child_calls == 0
+    assert study.reads == reads
+
+
+@pytest.mark.parametrize("distributed", [False, True], ids=["sqlite", "atomic_kv"])
+def test_v1_7_custody_race(tmp_path: Path, distributed: bool) -> None:
+    study = _ProductionStudy(tmp_path, distributed=distributed)
+    study.freeze()
+    barrier = threading.Barrier(_RACE_WORKERS, timeout=30)
+
+    def materialize() -> Any:
+        # All contenders have passed preflight before the first CAS.
+        barrier.wait()
+        return study.materialize()
+
+    def worker(_index: int) -> bool:
+        guard = study.new_guard()
+        try:
+            result = evaluate_gate_2a_decision_consume_once(
+                guard, study.rows, study.shards, contract=study.contract,
+                live_weights_digest_fn=materialize,
+            )
+        except SealedEvalAccessViolationError:
+            return False
+        assert not result["from_idempotent_cache"]
+        return True
+
+    with ThreadPoolExecutor(max_workers=_RACE_WORKERS) as pool:
+        assert sum(pool.map(worker, range(_RACE_WORKERS))) == 1
+    assert study.state() == "DECIDED_2A_STOP"
+
+
+def test_v1_7_custody_crash(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    study = _ProductionStudy(tmp_path)
+    study.freeze()
+
+    def crash(_rows: Any) -> str:
+        assert study.state() == "CLAIM_2A_IN_FLIGHT"
+        record = study.backend.read(study.config.study_id)
+        assert record["retry_state"] == "TERMINAL_ABORT"
+        assert record["submission_bundle_sha256"] == _sha_doc(study.shards)
+        raise InterruptedError("after claim")
+
+    monkeypatch.setattr(harness_mod, "compute_sealed_panel_sha256", crash)
+    with pytest.raises(InterruptedError, match="after claim"):
+        study.score()
+    assert study.state() == "TERMINAL_ABORT"
+    for directory in (study.directory, study.other):
+        study.guard.claim_dir = directory
+        with pytest.raises(SealedEvalAccessViolationError):
+            study.score()
+    assert not study.reads
+
+
+def test_v1_7_gold_header_and_live_content(tmp_path: Path) -> None:
+    study = _ProductionStudy(tmp_path)
+    changed = [dict(row) for row in study.rows]
+    changed[_GSM_WITNESS]["gold_target"] = "951723"
+    public, header = harness_mod.custodian_commit_panel(changed)
+    assert public == study.public
+    assert header.sealed_sha256 != study.header.sealed_sha256
+    with pytest.raises(Stage2ContractViolationError, match="header"):
+        build_freeze_2a_manifest(
+            public, claim_dir=study.directory, custodian=study.authority,
+            committed_sealed_digest_header=header, config=study.config,
+            gate2a_weight_materializer_fn=lambda: pytest.fail("untrusted header"),
+        )
+    study.freeze()
+    valid = study.contract
+    study.contract = replace(valid, gold_test_payload_sha256=None)
+    with pytest.raises(Stage2ContractViolationError):
+        study.score()
+    pins = study.pins.copy()
+    del pins["expected_stage1_sealed_panel_sha256"]
+    study.contract = replace(valid, stage1_reference_pins=pins)
+    with pytest.raises(Stage2ContractViolationError):
+        study.score()
+    assert not study.reads
+    assert study.state() == "REGISTERED"
+    study.contract = valid
+    study.rows[_GSM_WITNESS]["gold_target"] = "951723"
+    with pytest.raises(SealedEvalAccessViolationError, match="post-reservation"):
+        study.score()
+    assert study.state() == "TERMINAL_ABORT"
+    reads = study.reads.copy()
+    with pytest.raises(SealedEvalAccessViolationError):
+        study.score()
+    assert reads and study.reads == reads
+
+
+def test_v1_7_fit_receipt_banks(tmp_path: Path) -> None:
+    study = _ProductionStudy(tmp_path)
+    study.freeze()
+    periodic_1 = "ab" * 32
+    periodic_2 = ("abc" * 22)[:64]
+    periodic_3 = "0123456789abcdef" * 4
+    for bad in (
+        {},
+        {"P_enc": "1" * 64, "D_kl_train": "2" * 64, "D_kl_val": "3" * 64},
+        {**study.banks, "P_enc": periodic_1},
+        {**study.banks, "D_kl_train": periodic_2},
+        {**study.banks, "D_kl_val": periodic_3},
+        {**study.banks, "P_enc": study.header.sealed_sha256},
+        {**study.banks, "P_enc": study.banks["D_kl_val"]},
+    ):
+        with pytest.raises(Stage2ContractViolationError):
+            study.provision(bad)
+        with pytest.raises(Stage2ContractViolationError):
+            Stage2EvalSplitAccessGuard.from_freeze_manifest(
+                study.parent, claim_dir=study.directory,
+                custodian=study.authority, role_bank_sha256s=bad,
+            )
+    valid_meta = {
+        "fit_run_id": "stage2-fit-run-001",
+        "trunk_digest": _sha_doc("stage2-trunk-v1"),
+        **study.banks,
+    }
+    meta_custodian = study.provision(study.banks, fit_receipt_metadata=valid_meta)
+    assert meta_custodian.fit_receipt_metadata is not None
+    assert meta_custodian.fit_receipt_metadata["fit_run_id"] == "stage2-fit-run-001"
+    for bad_meta in (
+        {**valid_meta, "fit_run_id": "   "},
+        {**valid_meta, "trunk_digest": periodic_3},
+        {**valid_meta, "P_enc": _sha_doc("wrong-p-enc")},
+    ):
+        with pytest.raises(Stage2ContractViolationError):
+            study.provision(study.banks, fit_receipt_metadata=bad_meta)
+    with pytest.raises(SealedEvalAccessViolationError):
+        Stage2EvalSplitAccessGuard.from_freeze_manifest(
+            study.parent, claim_dir=study.directory, role_bank_sha256s=study.banks
+        )
+    with pytest.raises(SealedEvalAccessViolationError, match="inside"):
+        Stage2EvalSplitAccessGuard(
+            study.header.public_sha256, claim_dir=tmp_path,
+            custodian=study.authority, role_bank_sha256s=study.banks,
+        )
+    forged = copy.deepcopy(study.parent)
+    forged["disjointness_audit"]["four_way_disjoint"] = False
+    with pytest.raises(Stage2ContractViolationError, match="disjointness"):
+        harness_mod.verify_canonical_freeze_manifest(forged)
+    study.guard.role_bank_sha256s.clear()
+    with pytest.raises(SealedEvalAccessViolationError):
+        study.score()
+    assert not study.reads
+    assert study.state() == "REGISTERED"
+
+
+def _attack_render(shards: dict[str, Any], *, hash_only: bool) -> dict[str, Any]:
+    attack = copy.deepcopy(shards)
+    arm = next(iter(attack))
+    for shard in attack[arm]:
+        for row in shard["rows"]:
+            row["rendered_input_ids_sha256"] = _sha_doc([0])
+            if not hash_only:
+                row["tokenizer_sha256"] = _sha_doc("untrusted")
+                row["rendered_input_ids"] = [0]
+    return attack
+
+
+def _assert_custodian_id_chain(
+    study: _ProductionStudy,
+    child: dict[str, Any],
+    receipt: dict[str, Any],
+    child_receipt: dict[str, Any],
+) -> None:
+    cid = study.authority.custodian_id
+    assert study.parent["custodian_id"] == cid
+    assert child["custodian_id"] == cid
+    assert receipt["payload"]["custodian_id"] == cid
+    assert child_receipt["payload"]["custodian_id"] == cid
+    for fname in (
+        harness_mod.GATE_2A_RECEIPT_FILENAME,
+        harness_mod.GATE_2B_RECEIPT_FILENAME,
+    ):
+        disk_doc = json.loads((study.directory / fname).read_text(encoding="utf-8"))
+        assert disk_doc["custodian_id"] == cid
+
+
+def test_v1_7_render_and_chain(tmp_path: Path) -> None:
+    study = _ProductionStudy(tmp_path, distributed=True)
+    study.freeze(proceed=True)
+    valid = study.shards
+    for hash_only in (False, True):
+        study.shards = _attack_render(valid, hash_only=hash_only)
+        with pytest.raises(Stage2ContractViolationError, match="mismatch"):
+            study.score()
+        assert study.state() == "REGISTERED"
+        assert not study.reads
+    study.shards = copy.deepcopy(valid)
+    first = next(iter(study.shards.values()))
+    for shard in first:
+        for row in shard["rows"]:
+            row["tokenizer_sha256"] = _sha_doc("another tokenizer")
+    with pytest.raises(Stage2ContractViolationError, match="tokenizer_sha256"):
+        study.score()
+    assert not study.reads
+    study.shards = valid
+    receipt = study.score()
+    assert receipt["payload"]["cross_scale_comparison_permitted"] is True
+    assert study.state() == "DECIDED_2A_PROCEED"
+    study.reads.clear()
+    assert study.score()["from_idempotent_cache"]
+    study.shards = _attack_render(valid, hash_only=True)
+    with pytest.raises(SealedEvalAccessViolationError, match="submission"):
+        study.score()
+    child = study.child(receipt)
+    assert child["trusted_arm_render_contracts"] == study.tables
+    shards = build_valid_wave3_arm_shards_fixture(
+        study.public, arm_names=STAGE2_GATE_2B_REMAINING_ARMS,
+        freeze_manifest=child, tokenizer=study.tokenizer,
+    )
+    config = Gate2BConditionalConfig(
+        gate2a_receipt=receipt, freeze_2a_manifest=study.parent,
+        contract=replace(
+            study.contract, freeze_manifest=child, gate_id="gate_2b_remaining_14"
+        ),
+        live_weights_digest_fn=_make_tensor_materializer(STAGE2_GATE_2B_REMAINING_ARMS),
+    )
+
+    def score_child(bundle: dict[str, Any]) -> dict[str, Any]:
+        return evaluate_gate_2b_conditional_remaining14_consume_once(
+            study.guard, study.rows, bundle, gate2b_config=config
+        )
+
+    for hash_only in (False, True):
+        with pytest.raises(Stage2ContractViolationError, match="mismatch"):
+            score_child(_attack_render(shards, hash_only=hash_only))
+        assert study.state() == "REGISTERED_2B"
+        assert not study.reads
+    child_receipt = score_child(shards)
+    assert not child_receipt["from_idempotent_cache"]
+    assert study.state() == "COMPLETED_2B"
+    _assert_custodian_id_chain(study, child, receipt, child_receipt)
+    study.reads.clear()
+    assert score_child(shards)["from_idempotent_cache"]
+    path = study.directory / harness_mod.GATE_2B_RECEIPT_FILENAME
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(SealedEvalAccessViolationError, match="tamper"):
+        score_child(shards)
+    assert not study.reads
+
+
+def test_v1_7_custody_child_crash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    study = _ProductionStudy(tmp_path, distributed=True)
+    study.freeze(proceed=True)
+    receipt = study.score()
+    child = study.child(receipt)
+    study.reads.clear()
+    shards = build_valid_wave3_arm_shards_fixture(
+        study.public, arm_names=STAGE2_GATE_2B_REMAINING_ARMS,
+        freeze_manifest=child, tokenizer=study.tokenizer,
+    )
+    config = Gate2BConditionalConfig(
+        gate2a_receipt=receipt,
+        contract=replace(
+            study.contract, freeze_manifest=child, gate_id="gate_2b_remaining_14"
+        ),
+        live_weights_digest_fn=_make_tensor_materializer(STAGE2_GATE_2B_REMAINING_ARMS),
+    )
+
+    def crash(_rows: Any) -> str:
+        assert study.state() == "CLAIM_2B_IN_FLIGHT"
+        raise InterruptedError("after second claim")
+
+    monkeypatch.setattr(harness_mod, "compute_sealed_panel_sha256", crash)
+    with pytest.raises(InterruptedError, match="after second claim"):
+        evaluate_gate_2b_conditional_remaining14_consume_once(
+            study.guard, study.rows, shards, gate2b_config=config
+        )
+    assert study.state() == "TERMINAL_ABORT"
+    for directory in (study.directory, study.other):
+        study.guard.claim_dir = directory
+        with pytest.raises(SealedEvalAccessViolationError):
+            evaluate_gate_2b_conditional_remaining14_consume_once(
+                study.guard, study.rows, shards, gate2b_config=config
+            )
+        with pytest.raises(SealedEvalAccessViolationError):
+            study.child(receipt)
+    assert study.child_calls == 1
+    assert not study.reads
+
+
+def test_v1_7_h1_non_expiring_kv_rejects_modal_dict_and_eviction(
+    tmp_path: Path,
+) -> None:
+    assert (
+        harness_mod.AtomicKVPutIfAbsentBackend
+        is harness_mod.NonExpiringAtomicKVCustodianBackend
+    )
+
+    class _FakeModalDict(_AtomicDict):
+        pass
+
+    _FakeModalDict.__module__ = "modal.dict"
+    with pytest.raises(SealedEvalAccessViolationError, match="7-day key expiry"):
+        harness_mod.NonExpiringAtomicKVCustodianBackend(_FakeModalDict())
+
+    class _TTLFlagStore(_AtomicDict):
+        allows_ttl_expiry: ClassVar[bool] = True
+
+    with pytest.raises(SealedEvalAccessViolationError, match="7-day key expiry"):
+        harness_mod.NonExpiringAtomicKVCustodianBackend(_TTLFlagStore())
+
+    study = _ProductionStudy(tmp_path, distributed=True)
+    study.freeze()
+    receipt = study.score()
+    assert receipt["payload"]["gate_decision"] == "STOP"
+    assert study.state() == "DECIDED_2A_STOP"
+
+    panel_key = "panel:" + study.header.sealed_sha256
+    freeze_key = "freeze:" + study.parent["freeze_2a_sha256"]
+    next_keys = sorted(k for k in study.kv.data if k.startswith("next:"))
+    assert next_keys
+
+    for evicted_key in (panel_key, freeze_key, next_keys[-1]):
+        saved = study.kv.data.pop(evicted_key)
+        with pytest.raises(SealedEvalAccessViolationError, match="eviction"):
+            build_freeze_2a_manifest(
+                study.public, claim_dir=study.other, custodian=study.authority,
+                config=replace(study.config, study_id="evicted-retry-study"),
+                committed_sealed_digest_header=study.header,
+                gate2a_weight_materializer_fn=lambda: pytest.fail("eviction bypass"),
+            )
+        study.kv.data[evicted_key] = saved
+
+    study.kv.data.clear()
+    with pytest.raises(SealedEvalAccessViolationError, match="eviction"):
+        build_freeze_2a_manifest(
+            study.public, claim_dir=study.other, custodian=study.authority,
+            config=replace(study.config, study_id="wiped-retry-study"),
+            committed_sealed_digest_header=study.header,
+            gate2a_weight_materializer_fn=lambda: pytest.fail("wipe bypass"),
+        )
+
+
+@pytest.mark.parametrize("distributed", [False, True], ids=["sqlite", "atomic_kv"])
+def test_v1_7_h2_reclaimable_pre_gold_build_rollback(
+    tmp_path: Path, distributed: bool
+) -> None:
+    study = _ProductionStudy(tmp_path, distributed=distributed)
+    attempts_2a = 0
+
+    def flaky_2a() -> Any:
+        nonlocal attempts_2a
+        attempts_2a += 1
+        if attempts_2a == 1:
+            raise RuntimeError("Transient Hub 503")
+        return study.materialize()
+
+    with pytest.raises(RuntimeError, match="Transient Hub 503"):
+        build_freeze_2a_manifest(
+            study.public, claim_dir=study.directory, custodian=study.authority,
+            committed_sealed_digest_header=study.header, config=study.config,
+            gate2a_weight_materializer_fn=flaky_2a,
+        )
+    assert study.state() == "BUILD_2A_ROLLED_BACK"
+    assert not (study.directory / "freeze_2a.json").exists()
+    assert not study.reads
+
+    with pytest.raises(SealedEvalAccessViolationError):
+        build_freeze_2a_manifest(
+            study.public, claim_dir=study.other, custodian=study.authority,
+            committed_sealed_digest_header=study.header, config=study.config,
+            gate2a_weight_materializer_fn=study.materialize,
+        )
+
+    study.parent = build_freeze_2a_manifest(
+        study.public, claim_dir=study.directory, custodian=study.authority,
+        committed_sealed_digest_header=study.header, config=study.config,
+        gate2a_weight_materializer_fn=flaky_2a,
+    )
+    assert study.state() == "REGISTERED"
+    study.guard = study.new_guard()
+    study.contract = harness_mod.Stage2EvaluationContract(
+        freeze_manifest=study.parent, stage1_reference_pins=study.pins,
+        gold_test_payload_sha256=study.header.sealed_sha256,
+    )
+    study.shards = build_valid_wave3_arm_shards_fixture(
+        study.public, freeze_manifest=study.parent, tokenizer=study.tokenizer,
+        weak_arms=_PROCEED_WEAK,
+    )
+    receipt = study.score()
+    assert receipt["payload"]["gate_decision"] == "PROCEED_TO_GATE_2B"
+    assert study.state() == "DECIDED_2A_PROCEED"
+
+    attempts_2b = 0
+
+    def flaky_2b(_recipes: Any) -> Any:
+        nonlocal attempts_2b
+        attempts_2b += 1
+        if attempts_2b == 1:
+            raise RuntimeError("Transient Hub 503")
+        return _make_synthetic_arm_tensors_map(STAGE2_GATE_2B_REMAINING_ARMS)
+
+    with pytest.raises(RuntimeError, match="Transient Hub 503"):
+        build_freeze_2b_manifest(
+            study.parent, gate2a_receipt=receipt, claim_dir=study.directory,
+            custodian=study.authority, gate2b_weight_materializer_fn=flaky_2b,
+        )
+    assert study.state() == "DECIDED_2A_PROCEED"
+    assert not (study.directory / "freeze_2b.json").exists()
+
+    child = build_freeze_2b_manifest(
+        study.parent, gate2a_receipt=receipt, claim_dir=study.directory,
+        custodian=study.authority, gate2b_weight_materializer_fn=flaky_2b,
+    )
+    assert study.state() == "REGISTERED_2B"
+    shards_2b = build_valid_wave3_arm_shards_fixture(
+        study.public, arm_names=STAGE2_GATE_2B_REMAINING_ARMS,
+        freeze_manifest=child, tokenizer=study.tokenizer,
+    )
+    cfg_2b = Gate2BConditionalConfig(
+        gate2a_receipt=receipt, freeze_2a_manifest=study.parent,
+        contract=replace(
+            study.contract, freeze_manifest=child, gate_id="gate_2b_remaining_14"
+        ),
+        live_weights_digest_fn=_make_tensor_materializer(STAGE2_GATE_2B_REMAINING_ARMS),
+    )
+    res_2b = evaluate_gate_2b_conditional_remaining14_consume_once(
+        study.guard, study.rows, shards_2b, gate2b_config=cfg_2b
+    )
+    assert not res_2b["from_idempotent_cache"]
+    assert study.state() == "COMPLETED_2B"
+
+
+def test_v1_7_a1_custodian_id_and_a4_sqlite_error_wrapping(tmp_path: Path) -> None:
+    db_path = tmp_path / "custodian.db"
+    backend_a = harness_mod.SQLiteTransactionalCustodianBackend(db_path)
+    backend_reopened = harness_mod.SQLiteTransactionalCustodianBackend(db_path)
+    assert backend_reopened.custodian_id == backend_a.custodian_id
+    with pytest.raises(SealedEvalAccessViolationError, match="Custodian ID mismatch"):
+        harness_mod.SQLiteTransactionalCustodianBackend(
+            db_path, custodian_id=_sha_doc("other-custodian-id")
+        )
+    study = _ProductionStudy(tmp_path / "study_run")
+    study.freeze()
+    other_backend = harness_mod.SQLiteTransactionalCustodianBackend(
+        tmp_path / "other_trust.db"
+    )
+    study.backend = other_backend
+    other_authority = study.provision(study.banks)
+    assert other_authority.custodian_id != study.authority.custodian_id
+    with pytest.raises(SealedEvalAccessViolationError):
+        Stage2EvalSplitAccessGuard.from_freeze_manifest(
+            study.parent, claim_dir=study.directory,
+            custodian=other_authority, role_bank_sha256s=study.banks,
+        )
+    db_path.write_bytes(b"not a valid sqlite database payload!")
+    with pytest.raises(SealedEvalAccessViolationError, match="Custodian SQLite error"):
+        backend_a.read("any-study")
