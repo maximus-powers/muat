@@ -6654,11 +6654,42 @@
       "worker_elapsed_secs": [
         2425.168
       ]
+    },
+    {
+      "app_id": "ap-oAYBG7KFaeoIlFdANx1cCF",
+      "container_overhead_sec": 30.0,
+      "entry_id": "flagship1_stage1c_t2l_generalist_stage1c_cpu_preflight_isolated_judge_1797118394001_386",
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.4,
+      "reserved_upper_bound_usd": 0.203333,
+      "stage": "stage1c_cpu_preflight_isolated_judge",
+      "started_unix": 1797118394.002,
+      "status": "RESERVED",
+      "study_id": "flagship1_stage1c_t2l_generalist",
+      "timeout_sec": 1800
+    },
+    {
+      "app_id": "ap-oAYBG7KFaeoIlFdANx1cCF",
+      "container_overhead_sec": 30.0,
+      "entry_id": "flagship1_stage1c_t2l_generalist_stage1c_cpu_preflight_1797118394070_387",
+      "n_workers": 1,
+      "rate_usd_per_hr": 0.6,
+      "reserved_upper_bound_usd": 0.205,
+      "stage": "stage1c_cpu_preflight",
+      "started_unix": 1797118394.071,
+      "status": "RESERVED",
+      "study_id": "flagship1_stage1c_t2l_generalist",
+      "timeout_sec": 1200
     }
   ],
   "global_project_cap_usd": 100.0,
   "historical_closed_spend_usd": 10.705772,
   "provider_settled_apps": {
+    "ap-03a5yN6PP3JBzRakbf84Kz": {
+      "cost_usd": 0.00111075,
+      "description": "muat-stage1c-split-review",
+      "study_id": "flagship1_stage1c_t2l_generalist"
+    },
     "ap-09SQEV6cAFBGbWoCaOpASE": {
       "cost_usd": 0.00231031,
       "description": "muat-flagship2-spectral-mri-editing",
@@ -7919,6 +7950,11 @@
       "description": "muat-flagship2-spectral-mri-editing",
       "study_id": "flagship2_editing_spectral_mri"
     },
+    "ap-TlRTMMShThDI0ZWvEg9LPR": {
+      "cost_usd": 0.0054828,
+      "description": "muat-stage1c-astra-cpu-witness",
+      "study_id": "flagship1_stage1c_t2l_generalist"
+    },
     "ap-TuLACUw00hypzcMSYBe4rb": {
       "cost_usd": 0.00254039,
       "description": "muat-modular-ablation-lane-dev",
@@ -8663,6 +8699,11 @@
       "cost_usd": 0.08411077,
       "description": "muat-zoo1-s1r-independent-review",
       "study_id": "s1r"
+    },
+    "ap-oAYBG7KFaeoIlFdANx1cCF": {
+      "cost_usd": 0.01266009,
+      "description": "muat-flagship1-stage1c-t2l-generalist",
+      "study_id": "flagship1_stage1c_t2l_generalist"
     },
     "ap-oB6YhXqjCgaCGLAsVgXH9l": {
       "cost_usd": 0.00088105,

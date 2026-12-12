@@ -226,6 +226,11 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-XITVSZXVTEIJc4RglzIchM": "flagship1_hyper_decoder",
     "ap-XiuDioKnQdAbWiEVtMVJLJ": "flagship1_hyper_decoder",
     "ap-VHr00k7CldqMRQbtG69arW": "flagship1_hyper_decoder",
+    "ap-oAYBG7KFaeoIlFdANx1cCF": "flagship1_stage1c_t2l_generalist",
+    "ap-78ugnYaqopmxP7HPHdYsCV": "flagship1_stage1c_t2l_generalist",
+    "ap-03a5yN6PP3JBzRakbf84Kz": "flagship1_stage1c_t2l_generalist",
+    "ap-U2ZTQXl3mugKlcNUMMyvAe": "flagship1_stage1c_t2l_generalist",
+    "ap-TlRTMMShThDI0ZWvEg9LPR": "flagship1_stage1c_t2l_generalist",
     # Track 3 Flagship 1 Stage-2 MUAT-8B 3B-8B CPU Prep apps (booked once per ID)
     "ap-yfrAcytwTS4hlqvJe2rC07": "flagship1_stage2_8b_prep",
     "ap-BLvENGdgQOQZpqhii2NdBG": "flagship1_stage2_8b_prep",
