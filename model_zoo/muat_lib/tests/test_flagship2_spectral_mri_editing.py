@@ -1,4 +1,4 @@
-"""Unit tests & subsecond F1..F8 red-team falsifiers for Flagship 2 (v1.1)."""
+"""Unit tests & subsecond F1..F8 red-team falsifiers for Flagship 2 (v1.2)."""
 from __future__ import annotations
 
 import copy
@@ -16,6 +16,7 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     MUAT_BUILDER_ARM_NAME,
     POLICY_ILL_CONDITIONED_TAG,
     ROUTER_LINEARIZED_MODEL_SCOPE,
+    SYNTHETIC_CALIBRATION_EXERCISE_SCOPE,
     EditingFactPromptSet,
     EditingSealedSplitAccessGuard,
     FourRoleEditingSplit,
@@ -29,6 +30,7 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     audit_and_smoke_serial_microbatched_hf_editing,
     build_pre_eval_freeze_payload,
     build_synthetic_factual_mini_world,
+    compile_sequential_accumulated_schedule,
     compute_1b_8b_five_component_memory_table,
     compute_layer_spectral_mri,
     compute_mri_collateral_drift_calibration_r2,
@@ -49,10 +51,12 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     run_f7_sealed_guard_and_ast_falsifier,
     run_f8_sequential_batch_capacity_falsifier,
     run_held_out_mri_predictive_calibration_benchmark,
+    run_multi_seed_mri_predictive_calibration_distribution,
     score_compiled_model_on_p_val,
     solve_implicit_nullspace_update,
     solve_routed_nullspace_linear_system,
     theoretical_nullspace_norm_amplification,
+    verify_and_bind_paraphrase_alignment,
     verify_ast_gpu_gates_and_zero_hf_uploads,
     verify_editing_four_role_isolation,
     verify_matched_access_fairness,
@@ -958,3 +962,920 @@ def test_full_subsecond_falsifier_suite_under_one_second() -> None:
     assert summary["all_passed"] is True
     assert summary["subsecond_contract_met"] is True
     assert summary["total_elapsed_sec"] < 1.0
+
+
+def test_item1_live_payload_paraphrase_and_diagnostic_gate_first_and_cached() -> None:
+    """Reproduce all 4 Astra Item-1 admission & cached-retry spoofing attacks."""
+    base_model, dev_split, template_guard = build_synthetic_factual_mini_world(
+        max_edits=8
+    )
+    sched_bs = (1, 8)
+    schedule_arts = compile_sequential_accumulated_schedule(
+        base_model=base_model,
+        dev_split=dev_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=sched_bs,
+        max_step_chunk_size=1,
+    )
+    facts_by_b = {bv: dev_split.p_opt_edits.slice_prefix(bv) for bv in sched_bs}
+    p_val_by_b = {bv: dev_split.p_val_paraphrases.slice_prefix(bv) for bv in sched_bs}
+    evaluator = SealedEditingAuditEvaluator(rollout_tokens=2, max_rollout_prompts=2)
+
+    # Also verify pre-freeze spoofing of local_layer_protected_key_drift_fp64 = 123
+    # is rejected directly inside build_pre_eval_freeze_payload!
+    spoof_pre_arts = {bv: dict(schedule_arts[bv]) for bv in sched_bs}
+    spoof_pre_arts[8][MUAT_BUILDER_ARM_NAME] = replace(
+        spoof_pre_arts[8][MUAT_BUILDER_ARM_NAME],
+        local_layer_protected_key_drift_fp64=123.0,
+    )
+    with pytest.raises(RuntimeError, match="local_layer_protected_key_drift_fp64"):
+        build_pre_eval_freeze_payload(
+            spoof_pre_arts,
+            base_model=base_model,
+            sealed_guard=template_guard.clone_fresh_unsealed(),
+            edited_facts_by_b=facts_by_b,
+            evaluator_rollout_tokens=2,
+            evaluator_max_rollout_prompts=2,
+        )
+
+    # Misaligned sealed paraphrase -> parent fact target/ID rejected before sealing!
+    bad_sealed_para = replace(
+        dev_split.p_val_paraphrases.slice_prefix(8),
+        new_target_tokens=dev_split.p_val_paraphrases.slice_prefix(
+            8
+        ).new_target_tokens.roll(1),
+    )
+    with pytest.raises(ValueError, match="new_target_token"):
+        verify_and_bind_paraphrase_alignment(facts_by_b[8], bad_sealed_para)
+
+    guard = template_guard.clone_fresh_unsealed()
+    freeze_doc = build_pre_eval_freeze_payload(
+        schedule_arts,
+        base_model=base_model,
+        sealed_guard=guard,
+        edited_facts_by_b=facts_by_b,
+        evaluator_rollout_tokens=2,
+        evaluator_max_rollout_prompts=2,
+    )
+    freeze_sha = guard.seal_pre_eval_freeze_manifest(freeze_doc)
+    assert guard.authorized_sealed_looks == 0
+
+    def _assert_all_four_attacks_rejected(expected_looks: int) -> None:
+        # Attack 1: new_target_tokens.roll(1) on B=8 facts (including in-place .copy_)
+        inplace_facts_8 = replace(
+            facts_by_b[8],
+            new_target_tokens=facts_by_b[8].new_target_tokens.clone(),
+        )
+        inplace_facts_8.new_target_tokens.copy_(facts_by_b[8].new_target_tokens.roll(1))
+        with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+            evaluator.evaluate_frozen_schedule(
+                base_model=base_model,
+                edited_facts_by_b={1: facts_by_b[1], 8: inplace_facts_8},
+                schedule_artifacts=schedule_arts,
+                sealed_guard=guard,
+                expected_freeze_sha256=freeze_sha,
+                p_val_paraphrases_by_b=p_val_by_b,
+            )
+        assert guard.authorized_sealed_looks == expected_looks
+
+        # Attack 2: input_ids.roll(1, 0) on B=8 facts (same fact_ids!)
+        rolled_in_facts_8 = replace(
+            facts_by_b[8],
+            input_ids=facts_by_b[8].input_ids.roll(1, 0),
+        )
+        with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+            evaluator.evaluate_frozen_schedule(
+                base_model=base_model,
+                edited_facts_by_b={1: facts_by_b[1], 8: rolled_in_facts_8},
+                schedule_artifacts=schedule_arts,
+                sealed_guard=guard,
+                expected_freeze_sha256=freeze_sha,
+                p_val_paraphrases_by_b=p_val_by_b,
+            )
+        assert guard.authorized_sealed_looks == expected_looks
+
+        # Attack 3A: Misaligned paraphrase-to-fact target/parent on P_val paraphrases
+        misaligned_pval_8 = replace(
+            p_val_by_b[8],
+            parent_fact_ids=tuple(reversed(p_val_by_b[8].effective_parent_fact_ids())),
+        )
+        with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+            evaluator.evaluate_frozen_schedule(
+                base_model=base_model,
+                edited_facts_by_b=facts_by_b,
+                schedule_artifacts=schedule_arts,
+                sealed_guard=guard,
+                expected_freeze_sha256=freeze_sha,
+                p_val_paraphrases_by_b={1: p_val_by_b[1], 8: misaligned_pval_8},
+            )
+        assert guard.authorized_sealed_looks == expected_looks
+
+        # Attack 3B: Tampered frozen_p_val_paraphrases target tokens on artifact
+        tampered_para_arts = {bv: dict(schedule_arts[bv]) for bv in sched_bs}
+        orig_muat_8 = tampered_para_arts[8][MUAT_BUILDER_ARM_NAME]
+        assert orig_muat_8.frozen_p_val_paraphrases is not None
+        tampered_para_arts[8][MUAT_BUILDER_ARM_NAME] = replace(
+            orig_muat_8,
+            frozen_p_val_paraphrases=replace(
+                orig_muat_8.frozen_p_val_paraphrases,
+                new_target_tokens=(
+                    orig_muat_8.frozen_p_val_paraphrases.new_target_tokens.roll(1)
+                ),
+            ),
+        )
+        with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+            evaluator.evaluate_frozen_schedule(
+                base_model=base_model,
+                edited_facts_by_b=facts_by_b,
+                schedule_artifacts=tampered_para_arts,
+                sealed_guard=guard,
+                expected_freeze_sha256=freeze_sha,
+                p_val_paraphrases_by_b=p_val_by_b,
+            )
+        assert guard.authorized_sealed_looks == expected_looks
+
+        # Attack 4: Spoofed pre-audit diagnostics (local_layer_protected_key_drift_fp64
+        # = 123, max_layer_weight_frob_sq = 123, and spoofed routing regime)
+        for field_patch in (
+            {"local_layer_protected_key_drift_fp64": 123.0},
+            {"local_layer_protected_key_drift_deployed": 123.0},
+            {"max_layer_weight_frob_sq": 123.0},
+            {"total_weight_frob_sq": 123.0},
+        ):
+            spoof_arts = {bv: dict(schedule_arts[bv]) for bv in sched_bs}
+            spoof_arts[8][MUAT_BUILDER_ARM_NAME] = replace(
+                spoof_arts[8][MUAT_BUILDER_ARM_NAME],
+                **field_patch,  # type: ignore[arg-type]
+            )
+            with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+                evaluator.evaluate_frozen_schedule(
+                    base_model=base_model,
+                    edited_facts_by_b=facts_by_b,
+                    schedule_artifacts=spoof_arts,
+                    sealed_guard=guard,
+                    expected_freeze_sha256=freeze_sha,
+                    p_val_paraphrases_by_b=p_val_by_b,
+                )
+            assert guard.authorized_sealed_looks == expected_looks
+
+    # Phase A: First admission — all 4 attacks rejected BEFORE opening P_audit_sealed!
+    _assert_all_four_attacks_rejected(expected_looks=0)
+
+    # Honest evaluation opens P_audit_sealed once and caches reports
+    honest_reports = evaluator.evaluate_frozen_schedule(
+        base_model=base_model,
+        edited_facts_by_b=facts_by_b,
+        schedule_artifacts=schedule_arts,
+        sealed_guard=guard,
+        expected_freeze_sha256=freeze_sha,
+        p_val_paraphrases_by_b=p_val_by_b,
+    )
+    assert guard.authorized_sealed_looks == 1
+    assert honest_reports[8][MUAT_BUILDER_ARM_NAME].edit_efficacy_es == 1.0
+
+    # Clean idempotent retry returns identical reports without a 2nd sealed look
+    retry_reports = evaluator.evaluate_frozen_schedule(
+        base_model=base_model,
+        edited_facts_by_b=facts_by_b,
+        schedule_artifacts=schedule_arts,
+        sealed_guard=guard,
+        expected_freeze_sha256=freeze_sha,
+        p_val_paraphrases_by_b=p_val_by_b,
+    )
+    assert guard.authorized_sealed_looks == 1
+    assert retry_reports == honest_reports
+
+    # Phase B: Cached idempotent retry — all 4 attacks rejected BEFORE cache lookup!
+    _assert_all_four_attacks_rejected(expected_looks=1)
+
+
+def test_astra_counterexample_2a_complementary_cancellation_columns() -> None:
+    """Counterexample 2A: H1=[e1;e1], H2=[e1;0], P1=P2=e3, Y=(0,1)^T -> (+e1, -e1)."""
+    h1 = torch.tensor([[1.0, 0.0, 0.0], [1.0, 0.0, 0.0]], dtype=torch.float64)
+    h2 = torch.tensor([[1.0, 0.0, 0.0], [0.0, 0.0, 0.0]], dtype=torch.float64)
+    p1 = torch.tensor([[0.0, 0.0, 1.0]], dtype=torch.float64)
+    p2 = torch.tensor([[0.0, 0.0, 1.0]], dtype=torch.float64)
+    y = torch.tensor([[0.0], [1.0]], dtype=torch.float64)
+
+    router = SpectralMRINullspaceRouter(tau_crowd=4.0, max_routed_layers=2)
+    sol = solve_routed_nullspace_linear_system(
+        router, {1: (h1, p1), 2: (h2, p2)}, y, ridge=0.0
+    )
+    dec = sol.routing_decision
+    assert dec.layer_mri_reports[2].covered_energy_fraction == pytest.approx(
+        0.0, abs=1e-14
+    )
+    assert dec.regime == "REGIME_2_MULTI_LAYER_NULLSPACE"
+    assert dec.abstained is False
+    assert dec.selected_layers == (1, 2)
+    assert torch.allclose(
+        sol.layer_deltas[1],
+        torch.tensor([[1.0, 0.0, 0.0]], dtype=torch.float64),
+        atol=1e-12,
+    )
+    assert torch.allclose(
+        sol.layer_deltas[2],
+        torch.tensor([[-1.0, 0.0, 0.0]], dtype=torch.float64),
+        atol=1e-12,
+    )
+    assert sol.actual_realized_solution_residual < 1e-12
+    assert sol.max_protected_leakage_frobenius < 1e-14
+
+    # Even with redundant partial layers and smaller cancellation scale, router keeps
+    # the cancellation layer via joint orthogonal-complement residual reduction!
+    h2_scaled = torch.tensor([[0.25, 0.0, 0.0], [0.0, 0.0, 0.0]], dtype=torch.float64)
+    sol_redundant = solve_routed_nullspace_linear_system(
+        router,
+        {0: (h1, p1), 1: (h1, p1), 2: (h2_scaled, p2), 3: (h1, p1)},
+        y,
+        ridge=0.0,
+    )
+    assert sol_redundant.routing_decision.regime == "REGIME_2_MULTI_LAYER_NULLSPACE"
+    assert 2 in sol_redundant.routing_decision.selected_layers
+    assert sol_redundant.actual_realized_solution_residual < 1e-12
+
+
+def test_astra_counterexample_2b_sub_svd_tol_finite_ill_conditioned_vs_3a() -> None:
+    """Counterexample 2B: H=[1, 5e-7], P=[1, 0], Y=1, cap=500 -> Regime 3B (not 3A!)."""
+    h_2b = torch.tensor([[1.0, 5e-7]], dtype=torch.float64)
+    p_2b = torch.tensor([[1.0, 0.0]], dtype=torch.float64)
+    y_2b = torch.tensor([[1.0]], dtype=torch.float64)
+
+    router = SpectralMRINullspaceRouter(
+        tau_crowd=4.0, policy_max_min_norm=500.0, ill_conditioned_policy="abstain"
+    )
+    sol = solve_routed_nullspace_linear_system(
+        router, {0: (h_2b, p_2b)}, y_2b, ridge=0.0
+    )
+    dec = sol.routing_decision
+    assert dec.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
+    assert dec.obstruction_tag == POLICY_ILL_CONDITIONED_TAG
+    assert dec.obstruction_tag != HARD_IMPOSSIBILITY_TAG
+    assert (
+        dec.numerical_truncation_vs_infeasibility
+        == "sub_svd_tol_finite_ill_conditioned"
+    )
+    assert dec.machine_precision_joint_range_residual < 1e-12
+    assert dec.regularized_joint_range_residual == pytest.approx(1.0, abs=1e-12)
+    assert dec.machine_precision_joint_min_norm == pytest.approx(2e6, rel=1e-6)
+    assert sol.layer_deltas == {}
+
+    # True algebraic exclusion (H=[1, 0], P=[1, 0], Y=1) remains REGIME_3A!
+    h_3a = torch.tensor([[1.0, 0.0]], dtype=torch.float64)
+    sol_3a = solve_routed_nullspace_linear_system(
+        router, {0: (h_3a, p_2b)}, y_2b, ridge=0.0
+    )
+    assert sol_3a.routing_decision.regime == "REGIME_3A_HARD_IMPOSSIBILITY"
+    assert sol_3a.routing_decision.obstruction_tag == HARD_IMPOSSIBILITY_TAG
+    assert (
+        sol_3a.routing_decision.numerical_truncation_vs_infeasibility
+        == "proven_algebraic_range_exclusion"
+    )
+
+
+def _pad_variable_lead_trail(
+    input_ids: torch.Tensor,
+    attention_mask: torch.Tensor | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Pad each row i with variable-length leading & trailing masked 0-tokens."""
+    bsz, seq_len = input_ids.shape
+    eff_mask = (
+        attention_mask
+        if attention_mask is not None
+        else torch.ones_like(input_ids, dtype=torch.long)
+    )
+    active_rows = [input_ids[i][eff_mask[i] != 0] for i in range(bsz)]
+    lead_pads = [(i % 3) + 1 for i in range(bsz)]
+    trail_pads = [((i + 1) % 3) + 1 for i in range(bsz)]
+    total_lens = [
+        lead_pads[i] + int(active_rows[i].shape[0]) + trail_pads[i] for i in range(bsz)
+    ]
+    max_w = max(max(total_lens), seq_len + 3)
+    out_ids = torch.zeros((bsz, max_w), dtype=torch.long, device=input_ids.device)
+    out_mask = torch.zeros((bsz, max_w), dtype=torch.long, device=input_ids.device)
+    for i, row_toks in enumerate(active_rows):
+        lp = lead_pads[i]
+        act_len = int(row_toks.shape[0])
+        out_ids[i, lp : lp + act_len] = row_toks
+        out_mask[i, lp : lp + act_len] = 1
+    return out_ids, out_mask
+
+
+def _pad_fact_set_variable(facts: EditingFactPromptSet) -> EditingFactPromptSet:
+    p_ids, p_mask = _pad_variable_lead_trail(facts.input_ids, facts.attention_mask)
+    return EditingFactPromptSet(
+        input_ids=p_ids,
+        subject_ids=facts.subject_ids,
+        relation_ids=facts.relation_ids,
+        old_target_tokens=facts.old_target_tokens.clone(),
+        new_target_tokens=facts.new_target_tokens.clone(),
+        fact_ids=facts.effective_fact_ids(),
+        attention_mask=p_mask,
+        parent_fact_ids=facts.parent_fact_ids,
+    )
+
+
+def _assert_schedule_padding_invariance(
+    base_model: torch.nn.Module,
+    clean_split: FourRoleEditingSplit,
+    clean_bank: SealedAuditEditingBank,
+    *,
+    batch_sizes: tuple[int, ...],
+    tol: float,
+) -> None:
+    guard_clean = EditingSealedSplitAccessGuard(clean_bank)
+    arts_clean = compile_sequential_accumulated_schedule(
+        base_model=base_model,
+        dev_split=clean_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=batch_sizes,
+        max_step_chunk_size=1,
+        zero_clone=True,
+    )
+    facts_clean = {
+        bv: clean_split.p_opt_edits.slice_prefix(bv) for bv in batch_sizes
+    }
+    f_clean = build_pre_eval_freeze_payload(
+        arts_clean,
+        base_model=base_model,
+        sealed_guard=guard_clean,
+        edited_facts_by_b=facts_clean,
+        evaluator_rollout_tokens=2,
+        evaluator_max_rollout_prompts=2,
+    )
+    sha_clean = guard_clean.seal_pre_eval_freeze_manifest(f_clean)
+    evaluator = SealedEditingAuditEvaluator(rollout_tokens=2, max_rollout_prompts=2)
+    rep_clean = evaluator.evaluate_frozen_schedule(
+        base_model=base_model,
+        edited_facts_by_b=facts_clean,
+        schedule_artifacts=arts_clean,
+        sealed_guard=guard_clean,
+        expected_freeze_sha256=sha_clean,
+    )
+
+    p_enc_ids, p_enc_m = _pad_variable_lead_trail(
+        clean_split.p_enc_input_ids, clean_split.p_enc_attention_mask
+    )
+    p_prot_ids, p_prot_m = _pad_variable_lead_trail(
+        clean_split.p_opt_protected_input_ids,
+        clean_split.p_opt_protected_attention_mask,
+    )
+    p_vnbr_ids, p_vnbr_m = _pad_variable_lead_trail(
+        clean_split.p_val_neighbors_input_ids,
+        clean_split.p_val_neighbors_attention_mask,
+    )
+    padded_split = FourRoleEditingSplit(
+        p_enc_input_ids=p_enc_ids,
+        p_opt_edits=_pad_fact_set_variable(clean_split.p_opt_edits),
+        p_opt_protected_input_ids=p_prot_ids,
+        p_val_paraphrases=_pad_fact_set_variable(clean_split.p_val_paraphrases),
+        p_val_neighbors_input_ids=p_vnbr_ids,
+        p_enc_attention_mask=p_enc_m,
+        p_opt_protected_attention_mask=p_prot_m,
+        p_val_neighbors_attention_mask=p_vnbr_m,
+    )
+    s_nbr_ids, s_nbr_m = _pad_variable_lead_trail(
+        clean_bank.hard_neighbors_input_ids, clean_bank.hard_neighbors_attention_mask
+    )
+    s_cap_ids, s_cap_m = _pad_variable_lead_trail(
+        clean_bank.capability_anchors_input_ids,
+        clean_bank.capability_anchors_attention_mask,
+    )
+    padded_guard = EditingSealedSplitAccessGuard(
+        SealedAuditEditingBank(
+            paraphrases=_pad_fact_set_variable(clean_bank.paraphrases),
+            hard_neighbors_input_ids=s_nbr_ids,
+            capability_anchors_input_ids=s_cap_ids,
+            hard_neighbors_attention_mask=s_nbr_m,
+            capability_anchors_attention_mask=s_cap_m,
+        )
+    )
+    arts_pad = compile_sequential_accumulated_schedule(
+        base_model=base_model,
+        dev_split=padded_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=batch_sizes,
+        max_step_chunk_size=1,
+        zero_clone=True,
+    )
+    facts_pad = {bv: padded_split.p_opt_edits.slice_prefix(bv) for bv in batch_sizes}
+    f_pad = build_pre_eval_freeze_payload(
+        arts_pad,
+        base_model=base_model,
+        sealed_guard=padded_guard,
+        edited_facts_by_b=facts_pad,
+        evaluator_rollout_tokens=2,
+        evaluator_max_rollout_prompts=2,
+    )
+    sha_pad = padded_guard.seal_pre_eval_freeze_manifest(f_pad)
+    rep_pad = evaluator.evaluate_frozen_schedule(
+        base_model=base_model,
+        edited_facts_by_b=facts_pad,
+        schedule_artifacts=arts_pad,
+        sealed_guard=padded_guard,
+        expected_freeze_sha256=sha_pad,
+    )
+
+    for bv in batch_sizes:
+        for arm in ALL_SIX_MATCHED_ARM_NAMES:
+            ac = arts_clean[bv][arm]
+            ap = arts_pad[bv][arm]
+            assert ac.layer_deltas_fp64 is not None
+            assert ap.layer_deltas_fp64 is not None
+            assert set(ac.layer_deltas_fp64) == set(ap.layer_deltas_fp64)
+            for ell in ac.layer_deltas_fp64:
+                w_diff = float(
+                    (ac.layer_deltas_fp64[ell] - ap.layer_deltas_fp64[ell])
+                    .abs()
+                    .max()
+                    .item()
+                )
+                assert w_diff < tol, f"({arm}, B={bv}, L={ell}) weight diff={w_diff}"
+            rc = rep_clean[bv][arm]
+            rp = rep_pad[bv][arm]
+            assert abs(rc.edit_efficacy_es - rp.edit_efficacy_es) < tol
+            assert abs(rc.prior_edit_retention - rp.prior_edit_retention) < tol
+            assert (
+                abs(
+                    rc.paraphrase_generalization_ps
+                    - rp.paraphrase_generalization_ps
+                )
+                < tol
+            )
+            assert (
+                abs(rc.neighborhood_specificity_ns - rp.neighborhood_specificity_ns)
+                < tol
+            )
+            assert abs(rc.perplexity_drift_nats - rp.perplexity_drift_nats) < tol
+            assert (
+                abs(
+                    rc.downstream_final_logit_protected_kl_deployed
+                    - rp.downstream_final_logit_protected_kl_deployed
+                )
+                < tol
+            )
+
+
+def test_item3_end_to_end_variable_length_masking_invariance_mini_and_qwen2() -> None:
+    """End-to-end leading+trailing masked padding invariance on MiniWorld & Qwen2."""
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    # 1. Synthetic mini-world in FP64 (< 1e-12) and BF16 (< 1e-6)
+    mini_m, mini_split, mini_guard = build_synthetic_factual_mini_world(max_edits=8)
+    f_tmp = build_pre_eval_freeze_payload(
+        compile_sequential_accumulated_schedule(
+            base_model=mini_m,
+            dev_split=mini_split,
+            candidate_layers=(1, 2, 3),
+            fixed_layer_idx=2,
+            checkpoint_batch_sizes=(1,),
+        ),
+        base_model=mini_m,
+    )
+    s_tmp = mini_guard.seal_pre_eval_freeze_manifest(f_tmp)
+    raw_sealed_bank = mini_guard.read_sealed_audit_split(
+        caller_role="SealedEditingAuditEvaluator", expected_freeze_sha256=s_tmp
+    )
+
+    mini_fp64 = copy.deepcopy(mini_m).to(torch.float64)
+    _assert_schedule_padding_invariance(
+        mini_fp64,
+        mini_split,
+        raw_sealed_bank,
+        batch_sizes=(1, 8),
+        tol=1e-12,
+    )
+
+    mini_bf16 = copy.deepcopy(mini_m).to(torch.bfloat16)
+    _assert_schedule_padding_invariance(
+        mini_bf16,
+        mini_split,
+        raw_sealed_bank,
+        batch_sizes=(1, 4),
+        tol=1e-6,
+    )
+
+    # 2. Hugging Face Qwen2ForCausalLM in FP64 (< 1e-12) and BF16 (< 1e-6)
+    torch.manual_seed(20261229)
+    q_cfg = Qwen2Config(
+        vocab_size=96,
+        hidden_size=32,
+        intermediate_size=64,
+        num_hidden_layers=4,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=64,
+        rms_norm_eps=1e-6,
+        tie_word_embeddings=False,
+    )
+    qwen_fp64 = AutoModelForCausalLM.from_config(q_cfg).to(torch.float64)
+    qwen_fp64.eval()
+    q_edits = EditingFactPromptSet(
+        input_ids=torch.tensor(
+            [[11, 21, 31, 41], [12, 22, 32, 42], [13, 23, 33, 43]], dtype=torch.long
+        ),
+        subject_ids=(21, 22, 23),
+        relation_ids=(31, 32, 33),
+        old_target_tokens=torch.tensor([50, 51, 52], dtype=torch.long),
+        new_target_tokens=torch.tensor([60, 61, 62], dtype=torch.long),
+        fact_ids=("qf_0", "qf_1", "qf_2"),
+    )
+    q_val_para = EditingFactPromptSet(
+        input_ids=torch.tensor(
+            [[14, 21, 31, 41], [15, 22, 32, 42], [16, 23, 33, 43]], dtype=torch.long
+        ),
+        subject_ids=(21, 22, 23),
+        relation_ids=(31, 32, 33),
+        old_target_tokens=torch.tensor([50, 51, 52], dtype=torch.long),
+        new_target_tokens=torch.tensor([60, 61, 62], dtype=torch.long),
+        fact_ids=("qf_0", "qf_1", "qf_2"),
+        parent_fact_ids=("qf_0", "qf_1", "qf_2"),
+    )
+    q_sealed_para = EditingFactPromptSet(
+        input_ids=torch.tensor(
+            [[17, 21, 31, 41], [18, 22, 32, 42], [19, 23, 33, 43]], dtype=torch.long
+        ),
+        subject_ids=(21, 22, 23),
+        relation_ids=(31, 32, 33),
+        old_target_tokens=torch.tensor([50, 51, 52], dtype=torch.long),
+        new_target_tokens=torch.tensor([60, 61, 62], dtype=torch.long),
+        fact_ids=("qf_0", "qf_1", "qf_2"),
+        parent_fact_ids=("qf_0", "qf_1", "qf_2"),
+    )
+    q_split = FourRoleEditingSplit(
+        p_enc_input_ids=torch.tensor(
+            [[3, 4, 5, 6], [4, 5, 6, 7]], dtype=torch.long
+        ),
+        p_opt_edits=q_edits,
+        p_opt_protected_input_ids=torch.tensor(
+            [[7, 8, 9, 10], [8, 9, 10, 20]], dtype=torch.long
+        ),
+        p_val_paraphrases=q_val_para,
+        p_val_neighbors_input_ids=torch.tensor([[24, 25, 26, 27]], dtype=torch.long),
+    )
+    q_bank = SealedAuditEditingBank(
+        paraphrases=q_sealed_para,
+        hard_neighbors_input_ids=torch.tensor([[28, 29, 30, 34]], dtype=torch.long),
+        capability_anchors_input_ids=torch.tensor(
+            [[35, 36, 37, 38], [39, 40, 44, 45]], dtype=torch.long
+        ),
+    )
+    _assert_schedule_padding_invariance(
+        qwen_fp64,
+        q_split,
+        q_bank,
+        batch_sizes=(1, 3),
+        tol=1e-12,
+    )
+    qwen_bf16 = copy.deepcopy(qwen_fp64).to(torch.bfloat16)
+    _assert_schedule_padding_invariance(
+        qwen_bf16,
+        q_split,
+        q_bank,
+        batch_sizes=(1, 3),
+        tol=1e-6,
+    )
+
+
+def test_item4_step1_exogenous_endogenous_zero_clone_and_20seed_calibration() -> None:
+    """Verify 64-step step=1 provenance, 0-clone serial 6-arm Qwen2, & 20-seed OLS."""
+    f8 = run_f8_sequential_batch_capacity_falsifier(batch_sizes=(1, 8, 32, 64))
+    assert f8["passed"] is True
+    assert f8["num_sequential_steps_executed"] == 64
+    assert f8["sequential_step_size"] == 1
+    assert f8["step1_exogenous_shifts_identical"] is True
+    assert f8["endogenous_shifts_diverged_after_step1"] is True
+    assert len(f8["common_exogenous_inputs_sha256"]) == 64
+    endo_map = f8["per_arm_endogenous_trajectory_digests"]
+    assert set(endo_map) == set(ALL_SIX_MATCHED_ARM_NAMES)
+    for arm_name in ALL_SIX_MATCHED_ARM_NAMES:
+        assert endo_map[arm_name]["endogenous_step_count"] == 64
+        assert len(endo_map[arm_name]["steps"]) == 64
+
+    # Verify zero_clone=True vs zero_clone=False bit-exact parity on mini-world
+    mini_m, mini_split, _mini_g = build_synthetic_factual_mini_world(max_edits=4)
+    arts_cloned = compile_sequential_accumulated_schedule(
+        base_model=mini_m,
+        dev_split=mini_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=(1, 4),
+        zero_clone=False,
+    )
+    arts_zc = compile_sequential_accumulated_schedule(
+        base_model=mini_m,
+        dev_split=mini_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=(1, 4),
+        zero_clone=True,
+    )
+    for arm_name in ALL_SIX_MATCHED_ARM_NAMES:
+        assert (
+            arts_cloned[4][arm_name].layer_deltas_sha256
+            == arts_zc[4][arm_name].layer_deltas_sha256
+        )
+        assert (
+            arts_cloned[4][arm_name].access_record.endogenous_trajectory_sha256
+            == arts_zc[4][arm_name].access_record.endogenous_trajectory_sha256
+        )
+
+    # Verify production serial 6-arm zero-clone Qwen2ForCausalLM smoke
+    hf_smoke = audit_and_smoke_serial_microbatched_hf_editing(microbatch_size=4)
+    assert hf_smoke["full_model_clones_allocated"] == 0
+    assert hf_smoke["all_6_arms_executed_serially"] is True
+    assert hf_smoke["bit_exact_clean_restore_verified"] is True
+    assert hf_smoke["authorized_sealed_looks"] == 1
+    assert hf_smoke["serial_6_arm_step_size"] == 1
+    assert hf_smoke["serial_6_arm_schedule_batch_sizes"] == [1, 4]
+    assert set(hf_smoke["serial_6_arm_schedule_metrics_by_b"]["4"]) == set(
+        ALL_SIX_MATCHED_ARM_NAMES
+    )
+
+    # Verify scoped 20-seed (seeds 0..19) synthetic calibration distribution
+    dist = run_multi_seed_mri_predictive_calibration_distribution()
+    assert dist["exercise_scope"] == SYNTHETIC_CALIBRATION_EXERCISE_SCOPE
+    assert dist["not_real_llm_claim"] is True
+    assert dist["n_seeds_evaluated"] == 20
+    assert dist["seeds_evaluated"] == list(range(20))
+    r2_d = dist["out_of_sample_r_squared_distribution"]
+    assert r2_d["min"] <= r2_d["q25"] <= r2_d["median"] <= r2_d["q75"] <= r2_d["max"]
+    assert r2_d["iqr"] == pytest.approx(r2_d["q75"] - r2_d["q25"], abs=1e-12)
+    assert r2_d["median"] > 0.50
+
+
+def test_astra_selected_window_projected_norm_and_amplification_recheck() -> None:
+    """Astra 4-layer witness: 4-layer min norm 500<=550 vs 3-layer window 577.35>550."""
+    h_w = torch.tensor([[1.0, 0.001]], dtype=torch.float64)
+    p_w = torch.tensor([[1.0, 0.0]], dtype=torch.float64)
+    y_w = torch.tensor([[1.0]], dtype=torch.float64)
+    feats_4 = {ell: (h_w.clone(), p_w.clone()) for ell in range(4)}
+    expected_3_norm = 1000.0 / math.sqrt(3.0)  # 577.3502691896258 > 550.0
+
+    # 1. Default hard K=3 cap (expansion forbidden): fail-closed to Regime 3B!
+    router_strict = SpectralMRINullspaceRouter(
+        tau_crowd=4.0,
+        max_routed_layers=3,
+        policy_max_min_norm=550.0,
+        svd_tol=1e-12,
+        allow_policy_window_expansion=False,
+    )
+    dec_strict = router_strict.route(feats_4, y_w)
+    assert dec_strict.joint_min_norm == pytest.approx(500.0, rel=1e-9)
+    assert dec_strict.selected_window_min_norm == pytest.approx(
+        expected_3_norm, rel=1e-9
+    )
+    assert dec_strict.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
+    assert dec_strict.abstained is True
+    assert dec_strict.obstruction_tag == POLICY_ILL_CONDITIONED_TAG
+    assert dec_strict.selected_layers == ()
+
+    sol_strict = solve_routed_nullspace_linear_system(
+        router_strict, feats_4, y_w, ridge=0.0
+    )
+    assert sol_strict.routing_decision.abstained is True
+    assert sol_strict.layer_deltas == {}
+    assert sol_strict.total_weight_frob_sq == 0.0
+
+    # Same witness on B=2 multi-row path to cover unsquared SVD window recheck too!
+    h_w2 = torch.tensor([[1.0, 0.001, 0.0], [1.0, 0.0, 0.001]], dtype=torch.float64)
+    p_w2 = torch.tensor([[1.0, 0.0, 0.0]], dtype=torch.float64)
+    y_w2 = torch.tensor([[1.0], [0.0]], dtype=torch.float64)
+    feats_4_b2 = {ell: (h_w2.clone(), p_w2.clone()) for ell in range(4)}
+    dec_b2_strict = router_strict.route(feats_4_b2, y_w2)
+    assert dec_b2_strict.joint_min_norm == pytest.approx(500.0, rel=1e-9)
+    assert dec_b2_strict.selected_window_min_norm == pytest.approx(
+        expected_3_norm, rel=1e-9
+    )
+    assert dec_b2_strict.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
+    assert dec_b2_strict.abstained is True
+
+    # 2. Policy explicitly permits expansion K=3 -> 4: expands & satisfies 500 <= 550!
+    router_expand = SpectralMRINullspaceRouter(
+        tau_crowd=4.0,
+        max_routed_layers=3,
+        policy_max_min_norm=550.0,
+        svd_tol=1e-12,
+        allow_policy_window_expansion=True,
+    )
+    sol_expand = solve_routed_nullspace_linear_system(
+        router_expand, feats_4, y_w, ridge=0.0
+    )
+    assert sol_expand.routing_decision.regime == "REGIME_2_MULTI_LAYER_NULLSPACE"
+    assert sol_expand.routing_decision.abstained is False
+    assert sol_expand.routing_decision.selected_layers == (0, 1, 2, 3)
+    assert sol_expand.routing_decision.selected_window_min_norm == pytest.approx(
+        500.0, rel=1e-9
+    )
+    assert math.sqrt(sol_expand.total_weight_frob_sq) == pytest.approx(500.0, rel=1e-9)
+    assert sol_expand.actual_realized_solution_residual < 1e-12
+
+    # 3. Selected-window amplification ceiling violation -> fail-closed Regime 3B!
+    # 4-channel B=4 witness: each layer ell in {0..3} covers row ell at scale 0.01
+    # and all other rows at 1e-4, so ALL 4 layers together achieve amp ~39989 <= 50000,
+    # whereas EVERY 1-, 2-, or 3-layer subset misses >=1 row's 0.01 channel and has
+    # amp >= 8.33e6 > 50000!
+    p_8d = torch.cat(
+        [
+            torch.eye(4, dtype=torch.float64),
+            torch.zeros((4, 4), dtype=torch.float64),
+        ],
+        dim=1,
+    )
+    y_4d = torch.ones((4, 1), dtype=torch.float64)
+    feats_amp4: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+    for ell in range(4):
+        proj_diag = torch.full((4,), 1e-4, dtype=torch.float64)
+        proj_diag[ell] = 0.01
+        h_ell = torch.cat(
+            [
+                torch.eye(4, dtype=torch.float64),
+                torch.diag(proj_diag),
+            ],
+            dim=1,
+        )
+        feats_amp4[ell] = (h_ell, p_8d.clone())
+
+    d_probe = SpectralMRINullspaceRouter(
+        tau_crowd=4.0, max_routed_layers=3, svd_tol=1e-12
+    ).route(feats_amp4, y_4d)
+    assert len(d_probe.selected_layers) == 3
+    assert d_probe.joint_effective_amplification < 45000.0
+    assert d_probe.selected_window_effective_amplification > 8e6
+
+    r_amp_strict = SpectralMRINullspaceRouter(
+        tau_crowd=4.0,
+        max_routed_layers=3,
+        policy_max_amplification=50000.0,
+        svd_tol=1e-12,
+        allow_policy_window_expansion=False,
+    )
+    d_amp_strict = r_amp_strict.route(feats_amp4, y_4d)
+    assert d_amp_strict.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
+    assert d_amp_strict.abstained is True
+    assert d_amp_strict.selected_layers == ()
+
+    r_amp_expand = SpectralMRINullspaceRouter(
+        tau_crowd=4.0,
+        max_routed_layers=3,
+        policy_max_amplification=50000.0,
+        svd_tol=1e-12,
+        allow_policy_window_expansion=True,
+    )
+    d_amp_expand = r_amp_expand.route(feats_amp4, y_4d)
+    assert d_amp_expand.regime == "REGIME_2_MULTI_LAYER_NULLSPACE"
+    assert d_amp_expand.abstained is False
+    assert d_amp_expand.selected_layers == (0, 1, 2, 3)
+
+
+def test_astra_sequential_prior_fact_accuracy_vs_conditioned_retention() -> None:
+    """Verify prior_fact_accuracy vs conditioned_retention_rate & exact denominator."""
+    base_model, dev_split, guard = build_synthetic_factual_mini_world(max_edits=3)
+    target0 = int(dev_split.p_opt_edits.new_target_tokens[0].item())
+    chosen_prot_row: torch.Tensor | None = None
+    for p_idx in range(dev_split.p_opt_protected_input_ids.shape[0]):
+        cand_row = dev_split.p_opt_protected_input_ids[p_idx : p_idx + 1]
+        pred_tok = int(torch.argmax(base_model(cand_row)[:, -1, :], dim=-1)[0].item())
+        if pred_tok != target0:
+            chosen_prot_row = cand_row.clone()
+            break
+    assert chosen_prot_row is not None
+
+    # Make edit 1 (step t=1) share an anchor prompt in P_opt so H_{ell,proj} == 0 on
+    # all candidate layers -> MUAT abstains on step 1 (S_1 = False!), while steps 2 & 3
+    # are normal feasible facts that succeed (S_2 = True, S_3 = True)!
+    new_edit_ids = dev_split.p_opt_edits.input_ids.clone()
+    new_edit_ids[0] = chosen_prot_row[0]
+    mod_edits = replace(dev_split.p_opt_edits, input_ids=new_edit_ids)
+    mod_split = replace(dev_split, p_opt_edits=mod_edits)
+
+    # Confirm 4-role isolation still holds (P_opt internal overlap only, 0 cross-role)
+    iso = verify_editing_four_role_isolation(mod_split, guard)
+    assert iso["four_roles_disjoint"] is True
+
+    sched_bs = (1, 2, 3)
+    evaluator = SealedEditingAuditEvaluator(rollout_tokens=2, max_rollout_prompts=2)
+    sched_arts = compile_sequential_accumulated_schedule(
+        base_model=base_model,
+        dev_split=mod_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=sched_bs,
+    )
+    assert sched_arts[3][MUAT_BUILDER_ARM_NAME].step_application_success_flags == (
+        False,
+        True,
+        True,
+    )
+
+    facts_by_b = {b: mod_split.p_opt_edits.slice_prefix(b) for b in sched_bs}
+    p_val_by_b = {b: mod_split.p_val_paraphrases.slice_prefix(b) for b in sched_bs}
+    freeze_doc = build_pre_eval_freeze_payload(
+        sched_arts,
+        base_model=base_model,
+        sealed_guard=guard,
+        edited_facts_by_b=facts_by_b,
+        evaluator_rollout_tokens=2,
+        evaluator_max_rollout_prompts=2,
+    )
+    f_sha = guard.seal_pre_eval_freeze_manifest(freeze_doc)
+
+    # Post-freeze tamper with step_application_success_flags MUST fail closed (0 looks)
+    tampered_arts = {b: dict(sched_arts[b]) for b in sched_bs}
+    tampered_arts[3][MUAT_BUILDER_ARM_NAME] = replace(
+        sched_arts[3][MUAT_BUILDER_ARM_NAME],
+        step_application_success_flags=(True, True, True),
+    )
+    with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+        evaluator.evaluate_frozen_schedule(
+            base_model=base_model,
+            edited_facts_by_b=facts_by_b,
+            schedule_artifacts=tampered_arts,
+            sealed_guard=guard,
+            expected_freeze_sha256=f_sha,
+            p_val_paraphrases_by_b=p_val_by_b,
+        )
+    assert guard.authorized_sealed_looks == 0
+
+    reps = evaluator.evaluate_frozen_schedule(
+        base_model=base_model,
+        edited_facts_by_b=facts_by_b,
+        schedule_artifacts=sched_arts,
+        sealed_guard=guard,
+        expected_freeze_sha256=f_sha,
+        p_val_paraphrases_by_b=p_val_by_b,
+    )
+    assert guard.authorized_sealed_looks == 1
+
+    # B=1: 0 prior targets -> prior_fact_accuracy=None, denom=0, cond_ret=None
+    r1 = reps[1][MUAT_BUILDER_ARM_NAME]
+    assert r1.edit_efficacy_es == pytest.approx(0.0)
+    assert r1.n_prior_targets == 0
+    assert r1.prior_fact_accuracy is None
+    assert r1.conditioned_retention_denominator == 0
+    assert r1.conditioned_retention_rate is None
+
+    # B=2: 1 prior target (failed at step 1) -> prior_fact_accuracy=0.0, denom=0 -> None
+    r2 = reps[2][MUAT_BUILDER_ARM_NAME]
+    assert r2.edit_efficacy_es == pytest.approx(0.5)
+    assert r2.n_prior_targets == 1
+    assert r2.prior_fact_accuracy == pytest.approx(0.0)
+    assert r2.conditioned_retention_denominator == 0
+    assert r2.conditioned_retention_rate is None
+    assert (
+        r2.conditioned_retention_zero_denom_convention
+        == "None_when_n_prior_succeeded_eq_0"
+    )
+
+    # B=3: 2 prior targets (step 1 failed, step 2 succeeded & retained) ->
+    # unconditional prior_fact_accuracy = 0.5 (1/2) vs conditioned_retention_rate = 1.0
+    # with conditioned_retention_denominator = 1!
+    r3 = reps[3][MUAT_BUILDER_ARM_NAME]
+    assert r3.edit_efficacy_es == pytest.approx(2.0 / 3.0)
+    assert r3.n_prior_targets == 2
+    assert r3.prior_fact_accuracy == pytest.approx(0.5)
+    assert r3.conditioned_retention_denominator == 1
+    assert r3.conditioned_retention_rate == pytest.approx(1.0)
+
+    # Also verify partial retention loss among 2 previously succeeded edits (S=[F,T,T,T]
+    # where edit 2 was later overwritten while edit 3 was retained -> PriorAcc=1/3,
+    # CondDenom=2, CondRet=1/2=0.5)
+    synth_facts_4 = EditingFactPromptSet(
+        input_ids=torch.tensor([[1, 2], [3, 4], [5, 6], [7, 8]], dtype=torch.long),
+        subject_ids=(1, 3, 5, 7),
+        relation_ids=(2, 4, 6, 8),
+        old_target_tokens=torch.tensor([0, 0, 0, 0], dtype=torch.long),
+        new_target_tokens=torch.tensor([1, 1, 1, 1], dtype=torch.long),
+    )
+    synth_logits_4 = torch.tensor(
+        [
+            [5.0, 0.0],  # edit 1 wrong (had failed at step 1)
+            [5.0, 0.0],  # edit 2 wrong (had succeeded at step 2, then overwritten!)
+            [0.0, 5.0],  # edit 3 right (had succeeded at step 3, retained!)
+            [0.0, 5.0],  # edit 4 right (current step 4)
+        ],
+        dtype=torch.float64,
+    )
+    (
+        es_4,
+        _pair_4,
+        _prob_4,
+        _legacy_ret_4,
+        _s1_4,
+        prior_acc_4,
+        cond_ret_4,
+        cond_denom_4,
+    ) = evaluator._score_from_last_logits_with_retention(
+        synth_logits_4,
+        synth_facts_4,
+        step_application_success_flags=(False, True, True, True),
+    )
+    assert es_4 == pytest.approx(0.5)
+    assert prior_acc_4 == pytest.approx(1.0 / 3.0)
+    assert cond_denom_4 == 2
+    assert cond_ret_4 == pytest.approx(0.5)
+
+

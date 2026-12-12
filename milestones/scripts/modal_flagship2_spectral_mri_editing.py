@@ -1,24 +1,27 @@
-"""Off-Pi Modal Driver (`v1.1`) for Flagship 2: Spectral MRI & Implicit Nullspace.
+"""Off-Pi Modal Driver (`v1.2`) for Flagship 2: Spectral MRI & Implicit Nullspace.
 
 Modes:
 1. `--mode phase2a-cpu-verify` (default, CPU-only: `cpu=4.0`, `memory=8192`,
-   `timeout=360`, `$0.28/hr` -> `$0.030333 <= $0.15` incremental worst-case
-   reservation inside `$0.55` cumulative study sub-cap, ZERO GPUs, ZERO multi-GB
+   `timeout=240`, `$0.28/hr` -> `$0.021000 <= $0.15` incremental worst-case
+   reservation inside `$0.70` cumulative study sub-cap, ZERO GPUs, ZERO multi-GB
    weight downloads, ZERO Modal Volume mounts, ZERO pre-freeze `P_audit_sealed` reads):
-   - Verifies byte-for-byte SHA-256 preservation of historical `v1.0` JSON artifacts
-     (`155fa3b7...` and `dc3c5a9f...`),
+   - Verifies byte-for-byte SHA-256 preservation of historical `v1.0` (`155fa3b7...`,
+     `dc3c5a9f...`) AND `v1.1` (`b121bd11...`, `a48200ed...`) JSON artifacts,
    - AST-verifies zero HuggingFace upload calls (`push_to_hub`, `upload_file`,
      `upload_folder`, `create_repo`, `create_commit`) and strict GPU gating,
    - Runs BOTH default repo `ruff check <3 files>` AND
      `ruff check --select E,F,I,UP,B,SIM,RUF,FURB,PLR0402 <3 files>`,
-   - Verifies repo Markdown hygiene (`0` `file:///` links),
-   - Runs full `pytest` suite (`24+` tests) on `test_flagship2_spectral_mri_editing.py`,
-   - Executes subsecond (`< 1.0s`) deterministic red-team falsifiers `F1..F8`,
+   - Runs `python -m compileall -q` and verifies repo Markdown hygiene (`0` `file:///`),
+   - Runs full `pytest -W error::RuntimeWarning` suite (`32+` tests) covering Astra
+     Items 1-4 adversarial counterexamples, end-to-end masking invariance, and
+     serial 6-arm zero-clone `Qwen2ForCausalLM` smoke,
+   - Executes subsecond (`< 1.0s`) deterministic red-team falsifiers `F1..F8` (`step=1`
+     64-step sequential accumulation + scoped 20-seed synthetic calibration),
    - Queries live `$0`-GPU HuggingFace Hub metadata + `config.json` (`1B-8B`),
-   - Runs serial/microbatched (`b=4`) 0-clone `Qwen2ForCausalLM` validator & complete
+   - Runs serial 6-arm microbatched (`b=4`) 0-clone `Qwen2ForCausalLM` smoke & complete
      5-component `1B-8B` memory accounting table,
-   - Emits `flagship2_phase2a_manifest_v1_1.json` and
-     `flagship2_phase2a_falsifier_receipt_v1_1.json`.
+   - Emits `flagship2_phase2a_manifest_v1_2.json` and
+     `flagship2_phase2a_falsifier_receipt_v1_2.json`.
 2. `--mode phase2b-stage1-gpu --confirm-astra-flagship2-gpu-approved`
    (default `False`, fail-closed until independent `gpt-6.3-astra` sign-off).
 """
@@ -44,9 +47,9 @@ REPO_ROOT = (
 )
 
 FLAGSHIP2_STUDY_ID = "flagship2_editing_spectral_mri"
-FLAGSHIP2_PHASE2A_SUBCAP_USD = 0.55
+FLAGSHIP2_PHASE2A_SUBCAP_USD = 0.70
 FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD = 0.15
-FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC = 360
+FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC = 240
 FLAGSHIP2_CPU_RATE_USD_PER_HR = 0.28
 FLAGSHIP2_PHASE2B_STAGE1_GPU_TIMEOUT_SEC = 1800
 FLAGSHIP2_L4_RATE_USD_PER_HR = 1.15
@@ -82,6 +85,13 @@ RECEIPT_V1_1_RELPATH = (
     "milestones/06_empirical_and_open_llms/"
     "flagship2_phase2a_falsifier_receipt_v1_1.json"
 )
+MANIFEST_V1_2_RELPATH = (
+    "milestones/06_empirical_and_open_llms/flagship2_phase2a_manifest_v1_2.json"
+)
+RECEIPT_V1_2_RELPATH = (
+    "milestones/06_empirical_and_open_llms/"
+    "flagship2_phase2a_falsifier_receipt_v1_2.json"
+)
 
 PRESERVED_V1_ARTIFACTS: dict[str, str] = {
     MANIFEST_V1_RELPATH: (
@@ -90,6 +100,20 @@ PRESERVED_V1_ARTIFACTS: dict[str, str] = {
     RECEIPT_V1_RELPATH: (
         "dc3c5a9f86e200f085797f0ce6657e87f017790a9e957236b44130cca616a63c"
     ),
+}
+
+PRESERVED_V1_1_ARTIFACTS: dict[str, str] = {
+    MANIFEST_V1_1_RELPATH: (
+        "b121bd1182679709d7940bf2537a35fc0f912c862f23a18946a4070f42d985fd"
+    ),
+    RECEIPT_V1_1_RELPATH: (
+        "a48200edd648e63d0ffe642885466a7032e806ed3bcec367904d94edf03b1750"
+    ),
+}
+
+PRESERVED_HISTORICAL_ARTIFACTS: dict[str, str] = {
+    **PRESERVED_V1_ARTIFACTS,
+    **PRESERVED_V1_1_ARTIFACTS,
 }
 
 OPEN_LLM_1B_8B_CANDIDATE_SPECS: tuple[tuple[str, str, bool, str], ...] = (
@@ -189,16 +213,16 @@ app = modal.App("muat-flagship2-spectral-mri-editing", image=image)
 
 
 def verify_preserved_v1_artifacts(root: Path = REPO_ROOT) -> dict[str, str]:
-    """Fail-closed check that historical v1.0 artifacts remain 100% unchanged."""
+    """Fail-closed check that historical v1.0 & v1.1 artifacts remain 100% unchanged."""
     verified: dict[str, str] = {}
-    for rel, expected_sha in sorted(PRESERVED_V1_ARTIFACTS.items()):
+    for rel, expected_sha in sorted(PRESERVED_HISTORICAL_ARTIFACTS.items()):
         fpath = root / rel
         if not fpath.exists():
-            raise RuntimeError(f"Missing preserved v1.0 artifact: {fpath}")
+            raise RuntimeError(f"Missing preserved historical artifact: {fpath}")
         actual_sha = hashlib.sha256(fpath.read_bytes()).hexdigest()
         if actual_sha != expected_sha:
             raise RuntimeError(
-                f"Historical v1.0 immutability violation on {rel}: "
+                f"Historical v1.0/v1.1 immutability violation on {rel}: "
                 f"{actual_sha} != {expected_sha}!"
             )
         verified[rel] = actual_sha
@@ -212,6 +236,162 @@ def compute_flagship2_code_digests(root: Path) -> dict[str, str]:
         fpath = root / rel
         digests[rel] = hashlib.sha256(fpath.read_bytes()).hexdigest()
     return digests
+
+
+_PREREG_V1_2_BEGIN = "<!-- BEGIN_JSON_BOUND_V1_2_TABLES -->"
+_PREREG_V1_2_END = "<!-- END_JSON_BOUND_V1_2_TABLES -->"
+
+
+def _sync_prereg_json_bound_v1_2_section(
+    prereg_path: Path,
+    *,
+    f8_out: dict[str, Any],
+    synth_cal: dict[str, Any],
+    hf_serial_smoke: dict[str, Any],
+) -> str:
+    """Render deterministic JSON-bound v1.2 step=1 24-row & 20-seed tables."""
+    src_txt = prereg_path.read_text(encoding="utf-8")
+    if _PREREG_V1_2_BEGIN not in src_txt or _PREREG_V1_2_END not in src_txt:
+        return src_txt
+
+    rows_64 = {
+        str(r["arm_name"]): r
+        for r in f8_out["all_six_arm_endpoint_rows"]
+        if int(r["num_edits_b"]) == 64
+    }
+    muat_64 = rows_64["SpectralMRI-Routed"]
+    alpha_64 = rows_64["AlphaEdit-FixedSingleLayer"]
+    memit_64 = rows_64["MEMIT-MultiLayerCovariance"]
+    w2_ratio_64 = float(alpha_64["max_layer_weight_norm_sq"]) / max(
+        float(muat_64["max_layer_weight_norm_sq"]), 1e-12
+    )
+
+    p_seed = int(synth_cal["preregistered_seed"])
+    p_met = synth_cal["preregistered_seed_metrics"]
+    r2_d = synth_cal["out_of_sample_r_squared_distribution"]
+    pr_d = synth_cal["out_of_sample_pearson_r_distribution"]
+    sp_d = synth_cal["out_of_sample_spearman_rho_distribution"]
+
+    pareto_64 = f8_out["pareto_frontier_es_vs_kl_by_b"]["64"]
+    clones_cnt = int(hf_serial_smoke["full_model_clones_allocated"])
+    serial_ok = bool(hf_serial_smoke["all_6_arms_executed_serially"])
+    restore_ok = bool(hf_serial_smoke["bit_exact_clean_restore_verified"])
+    looks_cnt = int(hf_serial_smoke["authorized_sealed_looks"])
+    smoke_bs = hf_serial_smoke["serial_6_arm_schedule_batch_sizes"]
+    muat_w2 = float(muat_64["max_layer_weight_norm_sq"])
+    alpha_w2 = float(alpha_64["max_layer_weight_norm_sq"])
+
+    n_rows_v = int(f8_out["cell_parity"]["rows_verified"])
+    n_cells_v = int(f8_out["cell_parity"]["cells_verified"])
+    muat_pacc = (
+        f"{float(muat_64['prior_fact_accuracy']):.3f}"
+        if muat_64.get("prior_fact_accuracy") is not None
+        else "null"
+    )
+    muat_cret = (
+        f"{float(muat_64['conditioned_retention_rate']):.3f}"
+        if muat_64.get("conditioned_retention_rate") is not None
+        else "null"
+    )
+    muat_cden = int(muat_64["conditioned_retention_denominator"])
+
+    h_51 = (
+        f"### 5.1 True `64`-Step (`step = 1`) Sequential Accumulation "
+        f"(`{n_rows_v}` Rows, `{n_cells_v}` Cells)"
+    )
+    disc_64 = (
+        "- **High-Crowding (`B = 64`) Trade-Off & Conditioned Retention Disclosure "
+        "(No Cherry-Picking):** Under true `step = 1` sequential accumulation "
+        "(`64` single-fact steps; `PriorAcc` = unconditional `mean(correct[:-1])` "
+        "over `B - 1` prior targets, `CondRet` = retention conditioned strictly on "
+        "prior edits that succeeded at step `t` with denominator `CondN` = "
+        "`n_prior_succeeded`, returning `null` when `n_prior_succeeded == 0`), "
+        f"`SpectralMRI-Routed` routes across `{int(muat_64['n_layers_edited'])}` "
+        f"layers (`{muat_64['regime']}`), maintaining `ES = "
+        f"{float(muat_64['edit_efficacy_es']):.3f}`, `PriorAcc = {muat_pacc}`, "
+        f"`CondRet = {muat_cret}` (`CondN = {muat_cden}`), `S_edit = "
+        f"{float(muat_64['harmonic_composite_s_edit']):.3f}`, and reducing "
+        f"`max_layer_weight_norm_sq` by **`{w2_ratio_64:.2f}x`** relative to "
+        f"`AlphaEdit-FixedSingleLayer` (`{muat_w2:.3f}` vs `{alpha_w2:.3f}`). "
+        "At extreme synthetic saturation (`B = 64`, where `79` protected keys "
+        "crowd all `3` `144`-D SwiGLU layers), spreading updates across multiple "
+        "intermediate layers incurs a downstream final-logit protected KL "
+        "trade-off relative to single-layer `AlphaEdit-FixedSingleLayer` "
+        f"(`DownKL = {float(muat_64['downstream_protected_kl']):.4f}` vs "
+        f"`{float(alpha_64['downstream_protected_kl']):.4f}`, with `S_edit = "
+        f"{float(muat_64['harmonic_composite_s_edit']):.3f}` vs "
+        f"`{float(alpha_64['harmonic_composite_s_edit']):.3f}`) and "
+        "relaxed-covariance `MEMIT-MultiLayerCovariance` (`DownKL = "
+        f"{float(memit_64['downstream_protected_kl']):.4f}`, `ES = "
+        f"{float(memit_64['edit_efficacy_es']):.3f}`, `S_edit = "
+        f"{float(memit_64['harmonic_composite_s_edit']):.3f}`). Both "
+        "`ES`-vs-`DownKL` Pareto membership (`pareto_optimal_es_vs_kl` = "
+        f"`{pareto_64}`) and per-layer weight-norm amplification are reported "
+        "side-by-side."
+    )
+    smoke_line = (
+        "- **Production Serial 6-Arm Zero-Clone `Qwen2ForCausalLM` Smoke:** "
+        f"`full_model_clones_allocated = {clones_cnt}`, "
+        f"`all_6_arms_executed_serially = {serial_ok}`, "
+        f"`bit_exact_clean_restore_verified = {restore_ok}`, "
+        f"`authorized_sealed_looks = {looks_cnt}` across "
+        f"`B in {smoke_bs}` (`step = 1`)."
+    )
+    h_52 = (
+        "### 5.2 Scoped Synthetic Controlled-Crowding Calibration "
+        '(`exercise_scope = "synthetic_controlled_crowding_exercise"`, '
+        "`not_real_llm_claim = True`)"
+    )
+    tbl_hdr = (
+        f"| Metric | Preregistered (`seed = {p_seed}`) | "
+        "20-Seed Median (`0..19`) | 20-Seed IQR (`q75 - q25`) | "
+        "20-Seed Min | 20-Seed Max |"
+    )
+    row_r2 = (
+        f"| Held-Out $R^2$ | {float(p_met['out_of_sample_r_squared']):.4f} | "
+        f"{float(r2_d['median']):.4f} | {float(r2_d['iqr']):.4f} | "
+        f"{float(r2_d['min']):.4f} | {float(r2_d['max']):.4f} |"
+    )
+    row_pr = (
+        f"| Held-Out Pearson $r$ | {float(p_met['out_of_sample_pearson_r']):.4f} | "
+        f"{float(pr_d['median']):.4f} | {float(pr_d['iqr']):.4f} | "
+        f"{float(pr_d['min']):.4f} | {float(pr_d['max']):.4f} |"
+    )
+    row_sp = (
+        "| Held-Out Spearman $\\rho$ | "
+        f"{float(p_met['out_of_sample_spearman_rho']):.4f} | "
+        f"{float(sp_d['median']):.4f} | {float(sp_d['iqr']):.4f} | "
+        f"{float(sp_d['min']):.4f} | {float(sp_d['max']):.4f} |"
+    )
+
+    block_lines = [
+        _PREREG_V1_2_BEGIN,
+        "",
+        "## 5. Phase-2A `v1.2` JSON-Bound Empirical Falsifier Tables",
+        "",
+        h_51,
+        "",
+        str(f8_out["markdown_table"]).strip(),
+        "",
+        disc_64,
+        smoke_line,
+        "",
+        h_52,
+        "",
+        tbl_hdr,
+        "|---|---|---|---|---|---|",
+        row_r2,
+        row_pr,
+        row_sp,
+        "",
+        _PREREG_V1_2_END,
+    ]
+    pre, rest = src_txt.split(_PREREG_V1_2_BEGIN, maxsplit=1)
+    _mid, post = rest.split(_PREREG_V1_2_END, maxsplit=1)
+    updated_txt = pre + "\n".join(block_lines) + post
+    if updated_txt != src_txt:
+        prereg_path.write_text(updated_txt, encoding="utf-8")
+    return updated_txt
 
 
 def verify_flagship2_driver_ast_and_upload_ban(
@@ -618,20 +798,22 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         DEFAULT_CROWDING_AMPLIFICATION_THRESHOLD,
         DEFAULT_MAX_ROUTED_LAYERS,
         DEFAULT_RANGE_FEASIBILITY_TOL,
+        MACHINE_PRECISION_SVD_TOL,
         MUAT_BUILDER_ARM_NAME,
         ROUTER_LINEARIZED_MODEL_SCOPE,
+        SYNTHETIC_CALIBRATION_EXERCISE_SCOPE,
         MatchedAccessEditingChallengerSuite,
         audit_and_smoke_serial_microbatched_hf_editing,
         run_all_flagship2_subsecond_falsifiers,
+        run_multi_seed_mri_predictive_calibration_distribution,
     )
     from model_zoo.muat_lib.harness.report_gen import verify_markdown_repo_hygiene
 
-    # 0. Verify byte-for-byte immutability of historical v1.0 JSON artifacts
-    preserved_v1 = verify_preserved_v1_artifacts(work_root)
+    # 0. Verify byte-for-byte immutability of historical v1.0 & v1.1 JSON artifacts
+    preserved_hist = verify_preserved_v1_artifacts(work_root)
 
     # 1. AST verification across all 3 Flagship 2 Python files
     ast_check = verify_flagship2_driver_ast_and_upload_ban(work_root)
-    code_digests = compute_flagship2_code_digests(work_root)
 
     # 2A. Default repo Ruff check (no --select override!)
     ruff_default_cmd = [
@@ -674,6 +856,28 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             f"{ruff_strict_proc.stdout}\n{ruff_strict_proc.stderr}"
         )
 
+    # 2C. Bytecode syntax & import compilation check
+    compileall_cmd = [
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "model_zoo/muat_lib",
+        "milestones/scripts",
+    ]
+    compileall_proc = subprocess.run(
+        compileall_cmd,
+        cwd=work_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if compileall_proc.returncode != 0:
+        raise RuntimeError(
+            f"compileall check failed:\n"
+            f"{compileall_proc.stdout}\n{compileall_proc.stderr}"
+        )
+
     # 3. Markdown repository hygiene (0 file:/// links)
     prereg_path = work_root / PREREG_RELPATH
     md_hygiene = verify_markdown_repo_hygiene(
@@ -681,13 +885,14 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         handoff_path=work_root / "milestones" / "HANDOFF.md",
     )
 
-    # 4. Pytest unit & falsifier suite (24+ tests covering all Astra counterexamples)
+    # 4. Pytest unit & falsifier suite with -W error::RuntimeWarning (32+ tests)
     pytest_cmd = [
         "python",
         "-m",
         "pytest",
         "-v",
-        "--disable-warnings",
+        "-W",
+        "error::RuntimeWarning",
         "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py",
     ]
     py_proc = subprocess.run(
@@ -703,9 +908,9 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         )
     m_pass = re.search(r"(\d+)\s+passed", py_proc.stdout)
     pytest_passed_count = int(m_pass.group(1)) if m_pass else 0
-    if pytest_passed_count < 24:
+    if pytest_passed_count < 32:
         raise RuntimeError(
-            f"Expected >= 24 passed tests, parsed {pytest_passed_count}:\n"
+            f"Expected >= 32 passed tests, parsed {pytest_passed_count}:\n"
             f"{py_proc.stdout}"
         )
 
@@ -716,7 +921,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
     # 6. Live $0-GPU HuggingFace Hub 1B-8B open-weight metadata & config.json pin
     roster_census = _audit_open_llm_1b_8b_roster_in_container()
 
-    # 7. Serial/microbatched (b=4) 0-clone real HF Qwen2ForCausalLM smoke + 1B-8B RAM
+    # 7. Serial 6-arm microbatched (b=4) 0-clone real HF Qwen2ForCausalLM smoke + RAM
     ungated_roster_models = [
         m for m in roster_census["audited_models"] if not m["gated_on_hub"]
     ]
@@ -724,6 +929,30 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         microbatch_size=4,
         roster_specs=ungated_roster_models,
     )
+    if (
+        hf_serial_smoke["full_model_clones_allocated"] != 0
+        or hf_serial_smoke["all_6_arms_executed_serially"] is not True
+        or hf_serial_smoke["bit_exact_clean_restore_verified"] is not True
+    ):
+        raise RuntimeError(f"HF 6-arm 0-clone smoke failed: {hf_serial_smoke}")
+
+    f8_out = falsifier_suite["falsifiers"]["F8_sequential_batch_capacity_curve"]
+    synth_cal = run_multi_seed_mri_predictive_calibration_distribution(
+        precomputed_prereg_result=f8_out["held_out_mri_predictive_calibration"]
+    )
+    f8_out["multi_seed_20_mri_predictive_calibration"] = synth_cal
+
+    rendered_prereg_md = _sync_prereg_json_bound_v1_2_section(
+        prereg_path,
+        f8_out=f8_out,
+        synth_cal=synth_cal,
+        hf_serial_smoke=hf_serial_smoke,
+    )
+    md_hygiene = verify_markdown_repo_hygiene(
+        [prereg_path, *sorted((work_root / "milestones").rglob("*.md"))],
+        handoff_path=work_root / "milestones" / "HANDOFF.md",
+    )
+    code_digests = compute_flagship2_code_digests(work_root)
 
     manifest_doc: dict[str, Any] = {
         "anti_monoculture_roles": {
@@ -735,6 +964,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             "consume_once_sealed_bank_enforced": True,
             "four_probe_roles": ["P_enc", "P_opt", "P_val", "P_audit_sealed"],
             "linalg_precision": "torch.float64",
+            "live_payload_paraphrase_and_diagnostic_admission_gate": True,
             "live_realized_weight_freeze_verification": True,
             "muat_builder_arm": MUAT_BUILDER_ARM_NAME,
             "muat_builder_class": "SpectralMRIImplicitEditor",
@@ -742,6 +972,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             "p_opt_p_val_strictly_disjoint_in_h_prot": True,
             "sealed_evaluator_class": "SealedEditingAuditEvaluator",
             "sealed_guard_class": "EditingSealedSplitAccessGuard",
+            "zero_clone_serial_6_arm_production_runner": True,
         },
         "billing_and_compute_guardrails": {
             "authoritative_billing_study_id": FLAGSHIP2_STUDY_ID,
@@ -760,7 +991,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             "modal_app_name": "muat-flagship2-spectral-mri-editing",
             "modal_volume_mounts_allowed": 0,
             "phase2a_cumulative_study_subcap_usd": FLAGSHIP2_PHASE2A_SUBCAP_USD,
-            "phase2a_v1_1_incremental_budget_usd": (
+            "phase2a_v1_2_incremental_budget_usd": (
                 FLAGSHIP2_PHASE2A_INCREMENTAL_BUDGET_USD
             ),
             "weight_shard_bytes_downloaded_in_phase2a": 0,
@@ -771,9 +1002,11 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
         "frozen_code_and_prereg_sha256": code_digests,
         "open_llm_1b_8b_subject_roster": roster_census,
         "parent_v1_0_commit_sha": "0f7f870cd6f113d0a7a734b8a8ccedaba896ccf9",
-        "preserved_v1_0_artifacts_sha256": preserved_v1,
+        "parent_v1_1_commit_sha": "677f0a7913254fb181fa818f2d40848b9ab7c0ba",
+        "preserved_historical_artifacts_sha256": preserved_hist,
         "preregistered_phase2b_batch_schedule": [1, 8, 32, 128, 256],
         "preregistered_router_hyperparameters": {
+            "complementary_cancellation_columns_retained": True,
             "conductance_cond_exponent_gamma": DEFAULT_CONDUCTANCE_COND_EXPONENT,
             "crowding_amplification_threshold_tau": (
                 DEFAULT_CROWDING_AMPLIFICATION_THRESHOLD
@@ -785,17 +1018,49 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
                 "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION",
             ],
             "linearized_feasibility_scope": ROUTER_LINEARIZED_MODEL_SCOPE,
+            "machine_precision_svd_tol": MACHINE_PRECISION_SVD_TOL,
             "max_routed_layers_k": DEFAULT_MAX_ROUTED_LAYERS,
             "range_feasibility_tol": DEFAULT_RANGE_FEASIBILITY_TOL,
+            "selected_window_norm_and_amplification_recheck_fail_closed": True,
+            "sequential_accumulation_step_size": 1,
+            "sequential_retention_metrics": {
+                "conditioned_retention_denominator_field": (
+                    "conditioned_retention_denominator"
+                ),
+                "conditioned_retention_rate_field": "conditioned_retention_rate",
+                "prior_fact_accuracy_field": "prior_fact_accuracy",
+                "zero_denominator_convention": "None_when_n_prior_succeeded_eq_0",
+            },
         },
-        "protocol_version": "v1.1",
-        "schema_version": "muat_flagship2_phase2a_manifest_v1_1",
+        "protocol_version": "v1.2",
+        "schema_version": "muat_flagship2_phase2a_manifest_v1_2",
+        "synthetic_controlled_crowding_calibration": {
+            "exercise_scope": SYNTHETIC_CALIBRATION_EXERCISE_SCOPE,
+            "n_seeds_evaluated": synth_cal["n_seeds_evaluated"],
+            "not_real_llm_claim": synth_cal["not_real_llm_claim"],
+            "out_of_sample_pearson_r_distribution": synth_cal[
+                "out_of_sample_pearson_r_distribution"
+            ],
+            "out_of_sample_r_squared_distribution": synth_cal[
+                "out_of_sample_r_squared_distribution"
+            ],
+            "out_of_sample_spearman_rho_distribution": synth_cal[
+                "out_of_sample_spearman_rho_distribution"
+            ],
+            "preregistered_seed": synth_cal["preregistered_seed"],
+            "preregistered_seed_metrics": synth_cal["preregistered_seed_metrics"],
+            "seeds_evaluated": synth_cal["seeds_evaluated"],
+        },
     }
 
     elapsed_sec = time.perf_counter() - t0
     return {
         "ast_gate_and_upload_audit": ast_check,
         "code_and_prereg_sha256": code_digests,
+        "compileall_verification": {
+            "command": " ".join(compileall_cmd),
+            "returncode": compileall_proc.returncode,
+        },
         "elapsed_sec": elapsed_sec,
         "hf_serial_microbatched_smoke_and_memory": hf_serial_smoke,
         "manifest_doc": manifest_doc,
@@ -816,13 +1081,14 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             ],
             "ungated_verified_count": roster_census["ungated_verified_count"],
         },
-        "preserved_v1_0_artifacts_sha256": preserved_v1,
+        "preserved_historical_artifacts_sha256": preserved_hist,
         "pytest_verification": {
             "command": " ".join(pytest_cmd),
             "passed_count": pytest_passed_count,
             "returncode": py_proc.returncode,
             "stdout_tail": py_proc.stdout.strip().splitlines()[-10:],
         },
+        "rendered_prereg_markdown": rendered_prereg_md,
         "ruff_verification": {
             "default_command": " ".join(ruff_default_cmd),
             "default_returncode": ruff_default_proc.returncode,
@@ -832,6 +1098,7 @@ def run_flagship2_phase2a_cpu_verify_remote() -> dict[str, Any]:
             "targets": list(SCOPED_FLAGSHIP2_PYTHON_TARGETS),
         },
         "subsecond_falsifier_suite": falsifier_suite,
+        "synthetic_controlled_crowding_calibration": synth_cal,
     }
 
 
@@ -855,7 +1122,7 @@ def main(
     mode: str = "phase2a-cpu-verify",
     confirm_astra_flagship2_gpu_approved: bool = False,
 ) -> None:
-    """Run Flagship 2 Phase-2A v1.1 Modal CPU preflight or Astra-gated Stage-1."""
+    """Run Flagship 2 Phase-2A v1.2 Modal CPU preflight or Astra-gated Stage-1."""
     import sys
 
     if str(REPO_ROOT) not in sys.path:
@@ -869,7 +1136,11 @@ def main(
 
     preserved_before = verify_preserved_v1_artifacts(REPO_ROOT)
     ast_meta = verify_flagship2_driver_ast_and_upload_ban(REPO_ROOT)
-    local_digests = compute_flagship2_code_digests(REPO_ROOT)
+    pre_py_digests = {
+        k: v
+        for k, v in compute_flagship2_code_digests(REPO_ROOT).items()
+        if k != PREREG_RELPATH
+    }
 
     reg_path = resolve_shared_billing_registry_path(REPO_ROOT)
     guard = ProjectBillingGuard(reg_path)
@@ -878,7 +1149,7 @@ def main(
     if mode == "phase2a-cpu-verify":
         spec_cpu = BatchReservationSpec(
             study_id=FLAGSHIP2_STUDY_ID,
-            stage="flagship2_phase2a_cpu_verify_v1_1",
+            stage="flagship2_phase2a_cpu_verify_v1_2",
             decorated_timeout_sec=FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP2_CPU_RATE_USD_PER_HR,
@@ -915,14 +1186,26 @@ def main(
             )
             raise
 
+        remote_py_digests = {
+            k: v
+            for k, v in remote_out["code_and_prereg_sha256"].items()
+            if k != PREREG_RELPATH
+        }
+        if remote_py_digests != pre_py_digests:
+            raise RuntimeError("Local vs remote Flagship 2 Python SHA-256 mismatch!")
+        local_prereg_path = REPO_ROOT / PREREG_RELPATH
+        rendered_md = str(remote_out["rendered_prereg_markdown"])
+        if local_prereg_path.read_text(encoding="utf-8") != rendered_md:
+            local_prereg_path.write_text(rendered_md, encoding="utf-8")
+        local_digests = compute_flagship2_code_digests(REPO_ROOT)
         if remote_out["code_and_prereg_sha256"] != local_digests:
             raise RuntimeError("Local vs remote Flagship 2 SHA-256 digest mismatch!")
-        if remote_out["preserved_v1_0_artifacts_sha256"] != preserved_before:
-            raise RuntimeError("Preserved v1.0 artifact digest mismatch!")
+        if remote_out["preserved_historical_artifacts_sha256"] != preserved_before:
+            raise RuntimeError("Preserved v1.0/v1.1 artifact digest mismatch!")
 
         manifest_doc = dict(remote_out["manifest_doc"])
         manifest_txt = json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n"
-        manifest_path = REPO_ROOT / MANIFEST_V1_1_RELPATH
+        manifest_path = REPO_ROOT / MANIFEST_V1_2_RELPATH
         manifest_path.write_text(manifest_txt, encoding="utf-8")
         manifest_sha = hashlib.sha256(manifest_txt.encode("utf-8")).hexdigest()
 
@@ -955,33 +1238,40 @@ def main(
                 "study_subcap_usd": FLAGSHIP2_PHASE2A_SUBCAP_USD,
             },
             "code_and_prereg_sha256": local_digests,
+            "compileall_verification": remote_out["compileall_verification"],
             "elapsed_sec": float(remote_out["elapsed_sec"]),
             "hf_serial_microbatched_smoke_and_memory": remote_out[
                 "hf_serial_microbatched_smoke_and_memory"
             ],
-            "manifest_v1_1_relpath": MANIFEST_V1_1_RELPATH,
-            "manifest_v1_1_sha256": manifest_sha,
+            "manifest_v1_2_relpath": MANIFEST_V1_2_RELPATH,
+            "manifest_v1_2_sha256": manifest_sha,
             "markdown_hygiene": remote_out["markdown_hygiene"],
             "modal_app_id": fin_aid,
             "open_llm_1b_8b_roster_summary": remote_out[
                 "open_llm_1b_8b_roster_summary"
             ],
             "parent_v1_0_commit_sha": "0f7f870cd6f113d0a7a734b8a8ccedaba896ccf9",
-            "preserved_v1_0_artifacts_sha256": verify_preserved_v1_artifacts(REPO_ROOT),
+            "parent_v1_1_commit_sha": "677f0a7913254fb181fa818f2d40848b9ab7c0ba",
+            "preserved_historical_artifacts_sha256": verify_preserved_v1_artifacts(
+                REPO_ROOT
+            ),
             "prereg_markdown_sha256": local_digests[PREREG_RELPATH],
-            "protocol_version": "v1.1",
+            "protocol_version": "v1.2",
             "pytest_verification": remote_out["pytest_verification"],
             "ruff_verification": remote_out["ruff_verification"],
-            "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1_1",
+            "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1_2",
             "sealed_audit_pre_freeze_touches": 0,
             "subsecond_falsifier_suite": remote_out["subsecond_falsifier_suite"],
+            "synthetic_controlled_crowding_calibration": remote_out[
+                "synthetic_controlled_crowding_calibration"
+            ],
         }
         receipt_txt = json.dumps(receipt_doc, indent=2, sort_keys=True) + "\n"
-        receipt_path = REPO_ROOT / RECEIPT_V1_1_RELPATH
+        receipt_path = REPO_ROOT / RECEIPT_V1_2_RELPATH
         receipt_path.write_text(receipt_txt, encoding="utf-8")
         receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
 
-        # Final post-write check that v1.0 historical artifacts remain 100% unchanged
+        # Final post-write check that v1.0 & v1.1 historical artifacts stay unchanged
         preserved_after = verify_preserved_v1_artifacts(REPO_ROOT)
 
         print(
@@ -993,17 +1283,31 @@ def main(
                     "f1_to_f8_elapsed_sec": remote_out["subsecond_falsifier_suite"][
                         "total_elapsed_sec"
                     ],
-                    "manifest_v1_1_sha256": manifest_sha,
+                    "f8_elapsed_sec": remote_out["subsecond_falsifier_suite"][
+                        "falsifiers"
+                    ]["F8_sequential_batch_capacity_curve"]["elapsed_sec"],
+                    "hf_6_arm_zero_clone_summary": {
+                        "all_6_arms_executed_serially": remote_out[
+                            "hf_serial_microbatched_smoke_and_memory"
+                        ]["all_6_arms_executed_serially"],
+                        "bit_exact_clean_restore_verified": remote_out[
+                            "hf_serial_microbatched_smoke_and_memory"
+                        ]["bit_exact_clean_restore_verified"],
+                        "full_model_clones_allocated": remote_out[
+                            "hf_serial_microbatched_smoke_and_memory"
+                        ]["full_model_clones_allocated"],
+                    },
+                    "manifest_v1_2_sha256": manifest_sha,
                     "modal_app_id": fin_aid,
                     "open_llm_1b_8b_roster_summary": remote_out[
                         "open_llm_1b_8b_roster_summary"
                     ],
-                    "preserved_v1_0_artifacts_sha256": preserved_after,
+                    "preserved_historical_artifacts_sha256": preserved_after,
                     "prereg_markdown_sha256": local_digests[PREREG_RELPATH],
                     "pytest_passed_count": remote_out["pytest_verification"][
                         "passed_count"
                     ],
-                    "receipt_v1_1_sha256": receipt_sha,
+                    "receipt_v1_2_sha256": receipt_sha,
                 },
                 indent=2,
                 sort_keys=True,
@@ -1016,7 +1320,7 @@ def main(
             raise RuntimeError(
                 "Refusing GPU dispatch without "
                 "--confirm-astra-flagship2-gpu-approved "
-                "(requires independent gpt-6.3-astra Phase-2A v1.1 audit & sign-off)!"
+                "(requires independent gpt-6.3-astra Phase-2A v1.2 audit & sign-off)!"
             )
         _ = run_flagship2_phase2b_stage1_gpu_remote.remote()
         return
