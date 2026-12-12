@@ -87,7 +87,7 @@ V1_3_FAILED_BUILDER_PREFLIGHT_APP_IDS: tuple[str, ...] = (
 )
 FLAGSHIP2_CPU_VERIFY_TIMEOUT_SEC = 240
 FLAGSHIP2_CPU_RATE_USD_PER_HR = 0.28
-FLAGSHIP2_PHASE2B_STAGE1_GPU_TIMEOUT_SEC = 1800
+FLAGSHIP2_PHASE2B_STAGE1_GPU_TIMEOUT_SEC = 3600
 FLAGSHIP2_L4_RATE_USD_PER_HR = 1.15
 FLAGSHIP2_CONTAINER_OVERHEAD_SEC = 30.0
 
@@ -1391,11 +1391,23 @@ def run_flagship2_phase2b_stage1_gpu_remote() -> dict[str, Any]:
     code_digests = compute_flagship2_code_digests(work_root)
 
     from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
+        _default_phase2b_hf_model_loader,
         execute_phase2b_stage1_real_llm_study,
         render_flagship2_stage1_report_markdown,
     )
 
-    stage1_results = execute_phase2b_stage1_real_llm_study(device="cuda")
+    def _logging_loader(spec: Any, dev: str) -> Any:
+        print(
+            f"[Phase-2B Stage-1] Starting {spec.repo_id}@{spec.revision[:12]} "
+            f"(elapsed={time.perf_counter() - t0:.1f}s)",
+            flush=True,
+        )
+        return _default_phase2b_hf_model_loader(spec, dev)
+
+    stage1_results = execute_phase2b_stage1_real_llm_study(
+        device="cuda",
+        model_loader=_logging_loader,
+    )
     stage1_results["ast_gate_and_upload_audit"] = ast_check
     stage1_results["code_and_prereg_sha256"] = code_digests
     stage1_results["preserved_historical_artifacts_sha256"] = preserved_hist
