@@ -3815,14 +3815,47 @@ def deploy_subject_precision_variants(
     }
 
 
-def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
+def derive_canonical_wave3_arm_roster_spec(
+    manifest_doc: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Derive exact Wave-3 42-LLM-arm + 14-Vision-row roster directly from the Modal driver."""
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        derive_canonical_wave3_arm_roster_spec as _driver_derive_roster_spec,
+    )
+
+    return _driver_derive_roster_spec(manifest_doc=manifest_doc)
+
+
+def audit_stage1b_memory_and_time_estimates_v1_7(
+    manifest_doc: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Driver-derived v1.7 Stage-1B memory, wall-clock, and 42-arm / 14-Vision roster audit."""
+    roster_spec = derive_canonical_wave3_arm_roster_spec(manifest_doc=manifest_doc)
+    return audit_stage1b_memory_and_time_estimates(
+        protocol_version="v1.7",
+        roster_spec=roster_spec,
+    )
+
+
+def audit_stage1b_memory_and_time_estimates(
+    *,
+    protocol_version: str = "v1.6",
+    roster_spec: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     """Programmatic peak-memory & per-shard wall-clock audit for Stage-1B (`<= 8.0 GiB` peak).
 
     Measures exact unique live parameter/buffer storage ratios across sequential consumption
     of `iter_subject_precision_variants_streaming` on a `BF16` proxy Causal LLM, scales to
     `Qwen2.5-1.5B` (`1,543,714,304`) and `DeepSeek-R1-Distill-Qwen-1.5B` (`1,777,088,000`),
     and verifies `<= 8.0 GiB` peak co-resident model storage and `<= 6.5 GiB` peak L4 VRAM.
+    When `protocol_version == "v1.6"` (default), preserves historical `v1.6` manifest SHA-256
+    invariance; when `protocol_version == "v1.7"`, derives all Wave-3 arm/shard/Vision counts
+    directly from `derive_canonical_wave3_arm_roster_spec` (`0` hand-counted magic integers).
     """
+    if protocol_version not in ("v1.6", "v1.7"):
+        raise ValueError(
+            f"Unsupported audit_stage1b_memory_and_time_estimates protocol_version: {protocol_version!r}"
+        )
     proxy_base = TinyQwen3(
         vocab_size=128, d_model=64, d_ff=192, n_layers=3, tie_word_embeddings=True
     ).to(torch.bfloat16)
@@ -4246,7 +4279,7 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         float(v["peak_live_host_ram_analytical_upper_bound_gib"])
         for v in per_shard_coexisting_live_tensor_analytical_bounds_gib.values()
     )
-    return {
+    out_audit: dict[str, Any] = {
         "all_cpu_judges_within_600s_timeout": judges_ok,
         "all_gpu_shards_within_2250s_estimate": all_shards_ok,
         "all_shards_within_3600s_timeout": all_shards_ok,
@@ -4363,6 +4396,100 @@ def audit_stage1b_memory_and_time_estimates() -> dict[str, Any]:
         "within_8p0_gib_host_model_storage_budget": True,
         "within_8p2_gib_total_host_ram_budget": max_host_upper_all_shards <= 8.2,
     }
+    if protocol_version == "v1.6":
+        return out_audit
+
+    eff_roster = (
+        dict(roster_spec)
+        if roster_spec is not None
+        else derive_canonical_wave3_arm_roster_spec()
+    )
+    per_sh_counts = dict(eff_roster["per_shard_llm_arm_counts"])
+    sh4_cnt = int(per_sh_counts["shard_4"])
+    sh5_cnt = int(per_sh_counts["shard_5"])
+    sh6_cnt = int(per_sh_counts["shard_6"])
+    n_tot_llm = int(eff_roster["n_total_llm_arms"])
+    n_anc_llm = int(eff_roster["n_llm_anchor_arms"])
+    n_der_llm = int(eff_roster["n_llm_derived_arms"])
+    n_pair_ref = int(eff_roster["n_valid_paired_references"])
+    n_vis_tot = int(eff_roster["n_vision_rows"])
+    n_vis_anc = int(eff_roster["n_vision_anchor_rows"])
+    n_vis_rega = int(eff_roster["n_vision_regime_a_rows"])
+    roster_sha256 = str(eff_roster["ordered_llm_arm_ids_sha256"])
+
+    bounds_v17 = copy.deepcopy(per_shard_coexisting_live_tensor_analytical_bounds_gib)
+    bounds_v17["isolated_cpu_code_judge_0"]["peak_coexisting_host_tensors"] = [
+        "scrubbed_python_subprocess_rlimit_as<=512MiB",
+        f"shard4_{sh4_cnt}_sub1b_arm_candidates_and_1000draw_bootstraps",
+    ]
+    bounds_v17["isolated_cpu_code_judge_1"]["peak_coexisting_host_tensors"] = [
+        "scrubbed_python_subprocess_rlimit_as<=512MiB",
+        f"shard5_{sh5_cnt}_anchors_plus_shard6_{sh6_cnt}_arms_and_atlas_244_node_lofo",
+    ]
+    wc_v17 = copy.deepcopy(per_shard_wall_clock_estimates_sec)
+    wc_v17["isolated_cpu_code_judge_0"]["workload"] = (
+        f"No-network/no-secret/no-volume sandboxed Python execution for Shard-4 "
+        f"{sh4_cnt} Sub-1B LLM arms + 1,000-draw hierarchical bootstraps"
+    )
+    wc_v17["isolated_cpu_code_judge_1"]["workload"] = (
+        f"No-network/no-secret/no-volume sandboxed Python execution for Shard-5 "
+        f"({sh5_cnt} anchors) + Shard-6 ({sh6_cnt} arms) + LOFO + Atlas JSON + cell-verified report"
+    )
+    wc_v17["shard_4_wave3_l4"]["workload"] = (
+        f"Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + eval_only splits + "
+        f"{n_vis_anc} frozen-head Vision anchors + {n_vis_rega} Vision Regime-A rows "
+        f"({n_vis_tot} Vision rows) + {sh4_cnt} Sub-1B LLM arms @ exact-cap bucketed batch_size=32 (0 Python exec!)"
+    )
+    wc_v17["shard_5_wave3_l4"]["workload"] = (
+        f"Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + {sh5_cnt} published "
+        f"1B-1.78B LLM anchors @ exact-cap bucketed batch_size=24 (0 cap overages, 0 Python exec!)"
+    )
+    wc_v17["shard_6_wave3_l4"]["workload"] = (
+        f"Verify Wave-1/Wave-2 pre_eval_freeze_manifest.json + {sh6_cnt} 1.5B/1.7B/1B "
+        f"decoded, INT8, ablation 1-3, merge TA/TIES/DARE/Naive, & Regime-B arms @ exact-cap "
+        f"bucketed batch_size=24 + Atlas context handoff (0 cap overages, 0 Python exec!)"
+    )
+
+    out_audit["per_shard_coexisting_live_tensor_analytical_bounds_gib"] = bounds_v17
+    out_audit["per_shard_pre_dispatch_wall_clock_projections_sec"] = wc_v17
+    out_audit["per_shard_wall_clock_estimates_sec"] = wc_v17
+    out_audit["v16_svd_and_wave3_throughput_reconciliation"] = {
+        **dict(out_audit["v16_svd_and_wave3_throughput_reconciliation"]),
+        "n_llm_anchor_arms": n_anc_llm,
+        "n_llm_derived_arms": n_der_llm,
+        "n_valid_paired_references": n_pair_ref,
+        "n_vision_rows": n_vis_tot,
+        "ordered_llm_arm_ids_sha256": roster_sha256,
+        "registered_llm_640_item_arms_total": n_tot_llm,
+        "shard4_sub1b_llm_arm_count": sh4_cnt,
+        "shard5_1b_plus_anchor_arm_count": sh5_cnt,
+        "shard6_1b_plus_decoded_and_baseline_arm_count": sh6_cnt,
+    }
+    out_audit["v17_driver_derived_wave3_roster_reconciliation"] = {
+        "bucketed_exact_max_new_tokens_zero_overage_enforced": True,
+        "deterministic_canonical_json_eval_bank_sha256_enforced": True,
+        "fail_closed_pre_judge_cross_shard_pairing_enforced": True,
+        "n_llm_anchor_arms": n_anc_llm,
+        "n_llm_derived_arms": n_der_llm,
+        "n_total_llm_arms": n_tot_llm,
+        "n_valid_paired_references": n_pair_ref,
+        "n_vision_anchor_rows": n_vis_anc,
+        "n_vision_regime_a_rows": n_vis_rega,
+        "n_vision_rows": n_vis_tot,
+        "ordered_llm_arm_ids_sha256": roster_sha256,
+        "per_shard_anchor_and_derived_counts": dict(
+            eff_roster["per_shard_anchor_and_derived_counts"]
+        ),
+        "per_shard_llm_arm_counts": {
+            "shard_4": sh4_cnt,
+            "shard_5": sh5_cnt,
+            "shard_6": sh6_cnt,
+        },
+        "shard4_sub1b_llm_batch_size": 32,
+        "shard5_1b_plus_batch_size": 24,
+        "shard6_1b_plus_batch_size": 24,
+    }
+    return out_audit
 
 
 # ==============================================================================
@@ -6829,6 +6956,8 @@ def compute_hierarchical_aa_mirror_bootstrap(
     subbenchmark_scores: Mapping[str, Sequence[float] | np.ndarray],
     *,
     reference_subbenchmark_scores: Mapping[str, Sequence[float] | np.ndarray] | None = None,
+    item_ids_by_subbenchmark: Mapping[str, Sequence[str]] | None = None,
+    reference_item_ids_by_subbenchmark: Mapping[str, Sequence[str]] | None = None,
     n_bootstrap: int = 1000,
     seed: int = 20260412,
 ) -> dict[str, Any]:
@@ -6848,6 +6977,20 @@ def compute_hierarchical_aa_mirror_bootstrap(
             raise ValueError(f"Sub-benchmark {c_name!r} has 0 items")
         norm_scores[c_name] = arr
 
+    norm_ids: dict[str, list[str]] | None = None
+    if item_ids_by_subbenchmark is not None:
+        norm_ids = {}
+        for k_raw, id_vals in item_ids_by_subbenchmark.items():
+            c_name = canonicalize_aa_mirror_subbenchmark_name(str(k_raw))
+            ids_clean = [str(x) for x in id_vals]
+            if c_name not in norm_scores or len(ids_clean) != int(norm_scores[c_name].size):
+                raise ValueError(
+                    f"item_ids_by_subbenchmark length mismatch on {c_name!r}"
+                )
+            if len(set(ids_clean)) != len(ids_clean):
+                raise ValueError(f"Duplicate item_ids in sub-benchmark {c_name!r}")
+            norm_ids[c_name] = ids_clean
+
     norm_ref: dict[str, np.ndarray] | None = None
     if reference_subbenchmark_scores is not None:
         norm_ref = {}
@@ -6859,6 +7002,22 @@ def compute_hierarchical_aa_mirror_bootstrap(
                     f"Reference sub-benchmark {c_name!r} item count mismatch vs primary arm"
                 )
             norm_ref[c_name] = arr
+
+        if (norm_ids is not None) != (reference_item_ids_by_subbenchmark is not None):
+            raise ValueError(
+                "Both item_ids_by_subbenchmark and reference_item_ids_by_subbenchmark "
+                "must be supplied together for paired item-ID verification"
+            )
+        if norm_ids is not None and reference_item_ids_by_subbenchmark is not None:
+            norm_ref_ids: dict[str, list[str]] = {}
+            for k_raw, id_vals in reference_item_ids_by_subbenchmark.items():
+                c_name = canonicalize_aa_mirror_subbenchmark_name(str(k_raw))
+                norm_ref_ids[c_name] = [str(x) for x in id_vals]
+            for c_name, exp_ids in norm_ids.items():
+                if norm_ref_ids.get(c_name) != exp_ids:
+                    raise ValueError(
+                        f"Paired bootstrap item_ids order mismatch on sub-benchmark {c_name!r}"
+                    )
 
     for pillar, req_subs in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.items():
         for s_name in req_subs:
@@ -9225,6 +9384,64 @@ def verify_quarantine_digest_index_is_one_way_only(
 SPLIT_CACHE_SCHEMA_VERSION = "muat_hash_verified_split_cache_v1_4"
 
 
+def compute_deterministic_eval_bank_content_sha256(
+    payload: Mapping[str, Any],
+) -> str:
+    """Compute 100% container-invariant canonical JSON content SHA-256 for `eval_only` splits.
+
+    Hashes canonical JSON over ordered `d_eval_llm_640` item dicts, ordered Vision eval
+    item identities (`image_sha256`, `dhash64`, `label`, `domain`, `item_id`), and
+    `d_eval_item_manifest_sha256` so parallel Wave-3 containers never diverge on `.pt` ZIP headers.
+    """
+    ordered_llm_items = [dict(it) for it in payload.get("d_eval_llm_640", ())]
+    raw_vis_identities = dict(payload.get("d_eval_vision_item_identities") or {})
+    raw_vis_tensors = dict(payload.get("d_eval_vision") or {})
+
+    canonical_vis_identities: dict[str, list[dict[str, Any]]] = {}
+    for dom_k in sorted(raw_vis_identities):
+        idents_seq = list(raw_vis_identities[dom_k] or ())
+        dom_labels: list[int] = []
+        dom_pair = raw_vis_tensors.get(dom_k)
+        if isinstance(dom_pair, (tuple, list)) and len(dom_pair) >= 2:
+            y_obj = dom_pair[1]
+            if isinstance(y_obj, torch.Tensor):
+                dom_labels = [int(v) for v in y_obj.detach().reshape(-1).tolist()]
+            elif isinstance(y_obj, Sequence):
+                dom_labels = [int(v) for v in y_obj]
+
+        dom_list: list[dict[str, Any]] = []
+        for idx, ident in enumerate(idents_seq):
+            if "label" in ident and ident["label"] is not None:
+                lbl_val = int(ident["label"])
+            elif idx < len(dom_labels):
+                lbl_val = dom_labels[idx]
+            else:
+                lbl_val = -1
+            dom_list.append(
+                {
+                    "dhash64": int(ident["dhash64"]),
+                    "domain": str(ident.get("domain", dom_k)),
+                    "image_sha256": str(ident["image_sha256"]),
+                    "item_id": str(ident["item_id"]),
+                    "label": lbl_val,
+                }
+            )
+        canonical_vis_identities[str(dom_k)] = dom_list
+
+    canonical_eval_bank_content = {
+        "d_eval_item_manifest_sha256": str(payload.get("d_eval_item_manifest_sha256", "")),
+        "d_eval_llm_640": ordered_llm_items,
+        "d_eval_vision_item_identities": canonical_vis_identities,
+    }
+    return hashlib.sha256(
+        json.dumps(
+            canonical_eval_bank_content,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+
+
 def save_hash_verified_split_cache(
     payload: Mapping[str, Any],
     cache_pt_path: Path | str,
@@ -9252,29 +9469,61 @@ def save_hash_verified_split_cache(
     pt_p.parent.mkdir(parents=True, exist_ok=True)
     meta_p.parent.mkdir(parents=True, exist_ok=True)
 
-    tmp_pt = pt_p.with_suffix(pt_p.suffix + ".tmp")
-    torch.save(dict(payload), tmp_pt)
-    raw_bytes = tmp_pt.read_bytes()
-    content_sha256 = hashlib.sha256(raw_bytes).hexdigest()
-    tmp_pt.replace(pt_p)
+    uniq_tag = f"{os.getpid()}.{uuid.uuid4().hex[:8]}"
+    tmp_dir = pt_p.parent / f".split_tmp_{uniq_tag}"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_pt = tmp_dir / pt_p.name
+    try:
+        torch.save(dict(payload), tmp_pt)
+        raw_bytes = tmp_pt.read_bytes()
+        pt_file_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+        content_sha256 = (
+            compute_deterministic_eval_bank_content_sha256(payload)
+            if split_role == "eval_only"
+            else pt_file_sha256
+        )
 
-    ids_list = [str(i) for i in ordered_item_ids]
-    ids_sha256 = hashlib.sha256(
-        json.dumps(ids_list, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+        ids_list = [str(i) for i in ordered_item_ids]
+        ids_sha256 = hashlib.sha256(
+            json.dumps(ids_list, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        eff_extra = dict(extra_meta) if extra_meta is not None else {}
+
+        if split_role == "eval_only" and pt_p.exists() and meta_p.exists():
+            with contextlib.suppress(Exception):
+                _, existing_meta = load_hash_verified_split_cache(
+                    pt_p,
+                    meta_p,
+                    expected_split_role="eval_only",
+                    expected_dataset_revisions=dataset_revisions,
+                )
+                if (
+                    str(existing_meta.get("content_sha256", "")) == content_sha256
+                    and dict(existing_meta.get("extra_meta") or {}) == eff_extra
+                ):
+                    return existing_meta
+
+        tmp_pt.replace(pt_p)
+    finally:
+        tmp_pt.unlink(missing_ok=True)
+        with contextlib.suppress(OSError):
+            tmp_dir.rmdir()
 
     meta_doc: dict[str, Any] = {
         "byte_size": len(raw_bytes),
         "content_sha256": content_sha256,
         "dataset_revisions": {str(k): str(v) for k, v in sorted(dataset_revisions.items())},
-        "extra_meta": dict(extra_meta) if extra_meta is not None else {},
+        "extra_meta": eff_extra,
         "item_count": len(ids_list),
         "ordered_item_ids": ids_list,
         "ordered_item_ids_sha256": ids_sha256,
+        "pt_file_sha256": pt_file_sha256,
         "schema_version": SPLIT_CACHE_SCHEMA_VERSION,
         "split_role": split_role,
     }
-    tmp_meta = meta_p.with_suffix(meta_p.suffix + ".tmp")
+    if split_role == "eval_only":
+        meta_doc["eval_splits_pt_file_sha256"] = pt_file_sha256
+    tmp_meta = meta_p.parent / f"{meta_p.name}.{uniq_tag}.tmp"
     tmp_meta.write_text(json.dumps(meta_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     tmp_meta.replace(meta_p)
     return meta_doc
@@ -9316,13 +9565,19 @@ def load_hash_verified_split_cache(
         )
 
     raw_bytes = pt_p.read_bytes()
-    actual_sha256 = hashlib.sha256(raw_bytes).hexdigest()
-    expected_sha256 = str(meta_doc.get("content_sha256", ""))
-    if actual_sha256 != expected_sha256 or len(raw_bytes) != int(meta_doc.get("byte_size", -1)):
+    actual_pt_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+    expected_pt_sha256 = str(
+        meta_doc.get("pt_file_sha256")
+        or meta_doc.get("eval_splits_pt_file_sha256")
+        or meta_doc.get("content_sha256", "")
+    )
+    if actual_pt_sha256 != expected_pt_sha256 or len(raw_bytes) != int(
+        meta_doc.get("byte_size", -1)
+    ):
         raise RuntimeError(
             f"Poisoned or perturbed split cache SHA-256 mismatch on '{pt_p}': "
-            f"actual_sha256={actual_sha256} (len={len(raw_bytes)}) != "
-            f"pinned_sha256={expected_sha256} (len={meta_doc.get('byte_size')})"
+            f"actual_sha256={actual_pt_sha256} (len={len(raw_bytes)}) != "
+            f"pinned_sha256={expected_pt_sha256} (len={meta_doc.get('byte_size')})"
         )
 
     ids_list = [str(i) for i in meta_doc.get("ordered_item_ids", ())]
@@ -9355,6 +9610,16 @@ def load_hash_verified_split_cache(
         raise RuntimeError(f"Failed to deserialize verified split cache '{pt_p}': {exc}") from exc
     if not isinstance(loaded, dict):
         raise TypeError(f"Expected dict payload in '{pt_p}', got {type(loaded).__name__}")
+    if expected_split_role == "eval_only" and "pt_file_sha256" in meta_doc:
+        recomputed_eval_content_sha = compute_deterministic_eval_bank_content_sha256(
+            loaded
+        )
+        expected_content_sha = str(meta_doc.get("content_sha256", ""))
+        if recomputed_eval_content_sha != expected_content_sha:
+            raise RuntimeError(
+                f"Eval split canonical content SHA-256 mismatch in '{meta_p}': "
+                f"{recomputed_eval_content_sha} != {expected_content_sha}"
+            )
     return loaded, meta_doc
 
 
@@ -10094,22 +10359,449 @@ def try_load_verified_eval_candidates_receipt(
 def build_vision_eval_item_identities(
     domain_name: str,
     images: Sequence[Any] | torch.Tensor,
+    labels: Sequence[int] | torch.Tensor | None = None,
 ) -> list[dict[str, Any]]:
-    """Compute deterministic per-image `(item_id, domain, image_sha256, dhash64)` records."""
+    """Compute deterministic per-image `(item_id, domain, image_sha256, dhash64[, label])` records."""
     n_imgs = int(images.shape[0]) if isinstance(images, torch.Tensor) else len(images)
+    label_list: list[int] | None = None
+    if labels is not None:
+        label_list = (
+            [int(v) for v in labels.detach().reshape(-1).tolist()]
+            if isinstance(labels, torch.Tensor)
+            else [int(v) for v in labels]
+        )
+        if len(label_list) != n_imgs:
+            raise ValueError(
+                f"Vision eval label length {len(label_list)} != image count {n_imgs} on {domain_name!r}"
+            )
     records: list[dict[str, Any]] = []
     for idx in range(n_imgs):
         img_obj = images[idx]
         img_sha, dhash64 = compute_rgb_sha256_and_dhash64(img_obj)
-        records.append(
-            {
-                "dhash64": int(dhash64),
-                "domain": str(domain_name),
-                "image_sha256": str(img_sha),
-                "item_id": f"vis_eval:{domain_name}:{idx:03d}",
-            }
-        )
+        rec: dict[str, Any] = {
+            "dhash64": int(dhash64),
+            "domain": str(domain_name),
+            "image_sha256": str(img_sha),
+            "item_id": f"vis_eval:{domain_name}:{idx:03d}",
+        }
+        if label_list is not None:
+            rec["label"] = label_list[idx]
+        records.append(rec)
     return records
+
+
+WAVE3_REQUIRED_5TUPLE_SHA256_KEYS: tuple[str, ...] = (
+    "fit_bank_sha256",
+    "eval_bank_sha256",
+    "eval_item_manifest_sha256",
+    "selected_weights_and_readouts_sha256",
+    "pre_eval_freeze_sha256",
+)
+
+
+def _require_valid_64hex_sha256(val: Any, *, field_name: str, context: str) -> str:
+    if not isinstance(val, str) or not re.fullmatch(r"[0-9a-f]{64}", val):
+        raise ValueError(
+            f"Missing, empty, or invalid 64-hex SHA-256 for {field_name!r} in {context}: {val!r}"
+        )
+    return val
+
+
+def validate_eval_arm_bundles_bijection_and_order(
+    arm_bundles: Sequence[Mapping[str, Any]],
+    *,
+    expected_n_per_subbenchmark: int = 64,
+) -> dict[str, Any]:
+    """Fail-closed per-bundle & cross-bundle 5-digest, item-manifest, bijection, and order validator."""
+    if not arm_bundles:
+        raise ValueError("arm_bundles must be non-empty")
+    if expected_n_per_subbenchmark <= 0:
+        raise ValueError(
+            f"expected_n_per_subbenchmark must be positive, got {expected_n_per_subbenchmark}"
+        )
+
+    canonical_10_subs: tuple[str, ...] = tuple(
+        s_name
+        for p_name in AA_MIRROR_PILLARS
+        for s_name in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR[p_name]
+    )
+    expected_total_items = len(canonical_10_subs) * expected_n_per_subbenchmark
+
+    canonical_5tuple: dict[str, str] | None = None
+    canonical_ordered_ids: list[str] | None = None
+    canonical_ordered_pairs: list[tuple[str, str]] | None = None
+    seen_arm_ids: set[str] = set()
+    ordered_arm_ids: list[str] = []
+
+    for idx_b, ab in enumerate(arm_bundles):
+        if not isinstance(ab, Mapping):
+            raise TypeError(f"arm_bundle[{idx_b}] must be a Mapping")
+        aid = str(ab.get("arm_id") or "").strip()
+        if not aid:
+            raise ValueError(f"arm_bundle[{idx_b}] has empty arm_id")
+        if aid in seen_arm_ids:
+            raise ValueError(f"Duplicate arm_id {aid!r} in arm_bundles")
+        seen_arm_ids.add(aid)
+        ordered_arm_ids.append(aid)
+
+        ab_5tuple = {
+            k_sha: _require_valid_64hex_sha256(
+                ab.get(k_sha),
+                field_name=k_sha,
+                context=f"arm_bundle[{aid}]",
+            )
+            for k_sha in WAVE3_REQUIRED_5TUPLE_SHA256_KEYS
+        }
+        if canonical_5tuple is None:
+            canonical_5tuple = ab_5tuple
+        else:
+            for k_sha in WAVE3_REQUIRED_5TUPLE_SHA256_KEYS:
+                if ab_5tuple[k_sha] != canonical_5tuple[k_sha]:
+                    raise ValueError(
+                        f"Cross-arm {k_sha} mismatch on arm {aid!r}: "
+                        f"{ab_5tuple[k_sha]} != {canonical_5tuple[k_sha]}"
+                    )
+
+        raw_ordered = ab.get("ordered_item_ids")
+        if raw_ordered is None:
+            raise ValueError(f"arm_bundle[{aid}] missing ordered_item_ids sequence")
+        if not isinstance(raw_ordered, Sequence) or isinstance(raw_ordered, (str, bytes)):
+            raise TypeError(f"arm_bundle[{aid}] ordered_item_ids must be a sequence")
+        ordered_ids = [str(x) for x in raw_ordered]
+        if any(not x.strip() for x in ordered_ids):
+            raise ValueError(f"arm_bundle[{aid}] contains empty item_id in ordered_item_ids")
+        if len(ordered_ids) != expected_total_items:
+            raise ValueError(
+                f"arm_bundle[{aid}] ordered_item_ids length {len(ordered_ids)} "
+                f"!= expected {expected_total_items} (10 x {expected_n_per_subbenchmark})"
+            )
+        if len(set(ordered_ids)) != len(ordered_ids):
+            raise ValueError(f"arm_bundle[{aid}] contains duplicate ordered_item_ids")
+
+        recomputed_man_sha = hashlib.sha256(
+            json.dumps(ordered_ids, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        if recomputed_man_sha != ab_5tuple["eval_item_manifest_sha256"]:
+            raise ValueError(
+                f"arm_bundle[{aid}] recomputed ordered_item_ids SHA-256 "
+                f"{recomputed_man_sha} != declared eval_item_manifest_sha256 "
+                f"{ab_5tuple['eval_item_manifest_sha256']}"
+            )
+
+        raw_nonexec = ab.get("nonexec_item_results")
+        raw_jobs = ab.get("coding_judge_jobs")
+        if raw_nonexec is None or raw_jobs is None:
+            raise ValueError(
+                f"arm_bundle[{aid}] missing nonexec_item_results or coding_judge_jobs list"
+            )
+        if (
+            not isinstance(raw_nonexec, Sequence)
+            or isinstance(raw_nonexec, (str, bytes))
+            or not isinstance(raw_jobs, Sequence)
+            or isinstance(raw_jobs, (str, bytes))
+        ):
+            raise TypeError(
+                f"arm_bundle[{aid}] nonexec_item_results and coding_judge_jobs must be sequences"
+            )
+
+        nonexec_ids: list[str] = []
+        sub_by_id: dict[str, str] = {}
+        for nr in raw_nonexec:
+            if not isinstance(nr, Mapping):
+                raise TypeError(
+                    f"Entry in arm_bundle[{aid}].nonexec_item_results must be a Mapping"
+                )
+            if "item_id" not in nr or "sub_benchmark" not in nr:
+                raise ValueError(
+                    f"Malformed entry in arm_bundle[{aid}].nonexec_item_results"
+                )
+            iid = str(nr["item_id"])
+            sb_raw = str(nr["sub_benchmark"])
+            sb_can = canonicalize_aa_mirror_subbenchmark_name(sb_raw)
+            if sb_raw != sb_can:
+                raise ValueError(
+                    f"Non-canonical sub_benchmark label {sb_raw!r} (expected {sb_can!r}) on {aid}:{iid}"
+                )
+            nonexec_ids.append(iid)
+            sub_by_id[iid] = sb_can
+
+        job_ids: list[str] = []
+        for cj in raw_jobs:
+            if not isinstance(cj, Mapping):
+                raise TypeError(
+                    f"Entry in arm_bundle[{aid}].coding_judge_jobs must be a Mapping"
+                )
+            if "item_id" not in cj or "sub_benchmark" not in cj:
+                raise ValueError(
+                    f"Malformed entry in arm_bundle[{aid}].coding_judge_jobs"
+                )
+            if "arm_id" in cj and str(cj["arm_id"]) != aid:
+                raise ValueError(
+                    f"coding_judge_jobs arm_id mismatch inside arm_bundle[{aid}]: {cj['arm_id']!r}"
+                )
+            iid = str(cj["item_id"])
+            sb_raw = str(cj["sub_benchmark"])
+            sb_can = canonicalize_aa_mirror_subbenchmark_name(sb_raw)
+            if sb_raw != sb_can:
+                raise ValueError(
+                    f"Non-canonical sub_benchmark label {sb_raw!r} (expected {sb_can!r}) on {aid}:{iid}"
+                )
+            job_ids.append(iid)
+            sub_by_id[iid] = sb_can
+
+        if len(set(nonexec_ids)) != len(nonexec_ids):
+            raise ValueError(
+                f"Duplicate item_id in arm_bundle[{aid}].nonexec_item_results"
+            )
+        if len(set(job_ids)) != len(job_ids):
+            raise ValueError(f"Duplicate item_id in arm_bundle[{aid}].coding_judge_jobs")
+        if not set(nonexec_ids).isdisjoint(set(job_ids)):
+            overlap = sorted(set(nonexec_ids) & set(job_ids))
+            raise ValueError(
+                f"Overlapping item_ids between nonexec_item_results and coding_judge_jobs "
+                f"in arm_bundle[{aid}]: {overlap[:5]}"
+            )
+        if len(nonexec_ids) + len(job_ids) != len(ordered_ids) or (
+            set(nonexec_ids) | set(job_ids)
+        ) != set(ordered_ids):
+            raise ValueError(
+                f"Bijection failure in arm_bundle[{aid}]: "
+                f"|nonexec|={len(nonexec_ids)} + |jobs|={len(job_ids)} vs |ordered|={len(ordered_ids)}"
+            )
+
+        sub_counts: dict[str, int] = dict.fromkeys(canonical_10_subs, 0)
+        ordered_pairs: list[tuple[str, str]] = []
+        for iid in ordered_ids:
+            sb = sub_by_id[iid]
+            if sb not in sub_counts:
+                raise ValueError(f"Unexpected sub_benchmark {sb!r} in arm_bundle[{aid}]")
+            sub_counts[sb] += 1
+            ordered_pairs.append((iid, sb))
+
+        bad_counts = {
+            sb: cnt
+            for sb, cnt in sub_counts.items()
+            if cnt != expected_n_per_subbenchmark
+        }
+        if bad_counts:
+            raise ValueError(
+                f"Imbalanced sub-benchmark item counts in arm_bundle[{aid}] "
+                f"(expected {expected_n_per_subbenchmark} each): {bad_counts}"
+            )
+
+        if canonical_ordered_ids is None or canonical_ordered_pairs is None:
+            canonical_ordered_ids = ordered_ids
+            canonical_ordered_pairs = ordered_pairs
+        elif (
+            ordered_ids != canonical_ordered_ids
+            or ordered_pairs != canonical_ordered_pairs
+        ):
+            raise ValueError(
+                f"Cross-arm (item_id, sub_benchmark) ordering mismatch on arm {aid!r}"
+            )
+
+    assert canonical_5tuple is not None
+    assert canonical_ordered_ids is not None
+    assert canonical_ordered_pairs is not None
+    return {
+        "canonical_5tuple_sha256": canonical_5tuple,
+        "canonical_ordered_item_ids": canonical_ordered_ids,
+        "canonical_ordered_item_subbenchmarks": canonical_ordered_pairs,
+        "expected_n_per_subbenchmark": expected_n_per_subbenchmark,
+        "n_arms_validated": len(ordered_arm_ids),
+        "n_total_items_per_arm": expected_total_items,
+        "ordered_arm_ids": ordered_arm_ids,
+    }
+
+
+def validate_wave3_cross_shard_pairing_and_roster(
+    shard_outputs: Sequence[Mapping[str, Any]],
+    *,
+    expected_ordered_llm_arm_ids: Sequence[str],
+    expected_paired_references: Mapping[str, str],
+    expected_n_per_subbenchmark: int = 64,
+    expected_vision_row_count: int = 14,
+) -> dict[str, Any]:
+    """Fail-closed pre-judge validator across Wave-3 Shards 4..6 BEFORE invoking Judge #1 or #2."""
+    if not shard_outputs:
+        raise ValueError("shard_outputs must be non-empty")
+    if expected_vision_row_count < 0:
+        raise ValueError(
+            f"expected_vision_row_count must be >= 0, got {expected_vision_row_count}"
+        )
+
+    exp_ordered_arms = [str(x) for x in expected_ordered_llm_arm_ids]
+    if not exp_ordered_arms or len(set(exp_ordered_arms)) != len(exp_ordered_arms):
+        raise ValueError(
+            "expected_ordered_llm_arm_ids must be non-empty with zero duplicate arm_ids"
+        )
+    exp_paired_refs = {str(k): str(v) for k, v in expected_paired_references.items()}
+
+    all_bundles: list[Mapping[str, Any]] = []
+    per_shard_arm_ids: list[list[str]] = []
+    per_shard_paired_refs: list[dict[str, str]] = []
+    merged_paired_refs: dict[str, str] = {}
+
+    for sh_idx, sh in enumerate(shard_outputs):
+        if not isinstance(sh, Mapping):
+            raise TypeError(f"shard_outputs[{sh_idx}] must be a Mapping")
+        sh_bundles = sh.get("arm_bundles")
+        if sh_bundles is None:
+            raise ValueError(f"shard_outputs[{sh_idx}] missing arm_bundles list")
+        if not isinstance(sh_bundles, Sequence) or isinstance(sh_bundles, (str, bytes)):
+            raise TypeError(f"shard_outputs[{sh_idx}].arm_bundles must be a sequence")
+        if not sh_bundles:
+            raise ValueError(f"shard_outputs[{sh_idx}] has empty arm_bundles")
+        sh_aids: list[str] = []
+        for ab in sh_bundles:
+            if not isinstance(ab, Mapping):
+                raise TypeError(
+                    f"Non-mapping arm_bundle in shard_outputs[{sh_idx}]"
+                )
+            all_bundles.append(ab)
+            sh_aids.append(str(ab.get("arm_id") or "").strip())
+        per_shard_arm_ids.append(sh_aids)
+
+        raw_sh_refs = sh.get("paired_reference_by_arm")
+        sh_refs: dict[str, str] = {}
+        if raw_sh_refs is not None:
+            if not isinstance(raw_sh_refs, Mapping):
+                raise TypeError(
+                    f"shard_outputs[{sh_idx}].paired_reference_by_arm must be a Mapping"
+                )
+            for k_aid, v_ref in raw_sh_refs.items():
+                aid_s = str(k_aid).strip()
+                ref_s = str(v_ref).strip()
+                if not aid_s or not ref_s:
+                    raise ValueError(
+                        f"Empty paired_reference_by_arm key/value in shard_outputs[{sh_idx}]"
+                    )
+                if aid_s in merged_paired_refs:
+                    raise ValueError(
+                        f"Duplicate paired_reference_by_arm entry across shards for {aid_s!r}"
+                    )
+                sh_refs[aid_s] = ref_s
+                merged_paired_refs[aid_s] = ref_s
+        per_shard_paired_refs.append(sh_refs)
+
+    bundle_audit = validate_eval_arm_bundles_bijection_and_order(
+        all_bundles,
+        expected_n_per_subbenchmark=expected_n_per_subbenchmark,
+    )
+    canonical_5tuple = bundle_audit["canonical_5tuple_sha256"]
+
+    # Also fail closed if any shard top-level 5-tuple digest field is empty, invalid, or mismatched
+    for sh_idx, sh in enumerate(shard_outputs):
+        for k_sha in WAVE3_REQUIRED_5TUPLE_SHA256_KEYS:
+            if k_sha in sh:
+                sh_val = _require_valid_64hex_sha256(
+                    sh.get(k_sha),
+                    field_name=k_sha,
+                    context=f"shard_outputs[{sh_idx}]",
+                )
+                if sh_val != canonical_5tuple[k_sha]:
+                    raise ValueError(
+                        f"Shard-level {k_sha} mismatch in shard_outputs[{sh_idx}]: "
+                        f"{sh_val} != {canonical_5tuple[k_sha]}"
+                    )
+
+    observed_ordered_arms = list(bundle_audit["ordered_arm_ids"])
+    if observed_ordered_arms != exp_ordered_arms:
+        missing_arms = sorted(set(exp_ordered_arms) - set(observed_ordered_arms))
+        extra_arms = sorted(set(observed_ordered_arms) - set(exp_ordered_arms))
+        raise ValueError(
+            f"Wave-3 LLM arm roster mismatch vs expected_ordered_llm_arm_ids: "
+            f"missing={missing_arms}, extra={extra_arms}, "
+            f"order_equal={observed_ordered_arms == exp_ordered_arms}"
+        )
+
+    observed_arm_set = set(observed_ordered_arms)
+    for aid_s, ref_s in merged_paired_refs.items():
+        if aid_s not in observed_arm_set:
+            raise KeyError(
+                f"Paired reference target arm {aid_s!r} absent from Wave-3 roster!"
+            )
+        if ref_s not in observed_arm_set:
+            raise KeyError(
+                f"Paired reference arm {ref_s!r} (for {aid_s!r}) absent from Wave-3 roster!"
+            )
+    if merged_paired_refs != exp_paired_refs:
+        raise ValueError(
+            f"Wave-3 paired_reference_by_arm union mismatch vs expected_paired_references: "
+            f"got_keys={sorted(merged_paired_refs)}, expected_keys={sorted(exp_paired_refs)}"
+        )
+
+    # Verify per-judge payload co-location: Judge #1 receives shard_outputs[0] (Shard 4),
+    # while Judge #2 receives shard_outputs[1:] (Shards 5 + 6).
+    judge1_arm_set = set(per_shard_arm_ids[0])
+    for aid_s, ref_s in per_shard_paired_refs[0].items():
+        if aid_s not in judge1_arm_set or ref_s not in judge1_arm_set:
+            raise KeyError(
+                f"Judge #1 paired reference ({aid_s!r} -> {ref_s!r}) not co-located in Shard-4 payload!"
+            )
+    if len(shard_outputs) > 1:
+        judge2_arm_set = {aid for sh_aids in per_shard_arm_ids[1:] for aid in sh_aids}
+        for sh_refs in per_shard_paired_refs[1:]:
+            for aid_s, ref_s in sh_refs.items():
+                if aid_s not in judge2_arm_set or ref_s not in judge2_arm_set:
+                    raise KeyError(
+                        f"Judge #2 paired reference ({aid_s!r} -> {ref_s!r}) not co-located in Shards 5+6 payload!"
+                    )
+
+    # Verify Shard-4 complete unique Vision evaluation rows
+    sh4_doc = shard_outputs[0]
+    for sh in shard_outputs:
+        if sh.get("shard_id") == 4:
+            sh4_doc = sh
+            break
+    vis_anchors_raw = sh4_doc.get("vision_anchor_results")
+    vis_rows_raw = sh4_doc.get("vision_eval_rows")
+    vis_unique_ids: list[str] = []
+    if isinstance(vis_anchors_raw, Mapping):
+        for v_repo in vis_anchors_raw:
+            v_key = str(v_repo).strip()
+            if not v_key:
+                raise ValueError("Empty repo key in Shard-4 vision_anchor_results")
+            vis_unique_ids.append(f"vision_anchor:{v_key}")
+    elif vis_anchors_raw is not None:
+        raise TypeError("Shard-4 vision_anchor_results must be a Mapping")
+
+    if isinstance(vis_rows_raw, Sequence) and not isinstance(vis_rows_raw, (str, bytes)):
+        for r_idx, v_row in enumerate(vis_rows_raw):
+            if not isinstance(v_row, Mapping):
+                raise TypeError(f"Shard-4 vision_eval_rows[{r_idx}] must be a Mapping")
+            bb = str(v_row.get("backbone") or "").strip()
+            ml = str(v_row.get("method_label") or "").strip()
+            if not bb or not ml:
+                raise ValueError(
+                    f"Shard-4 vision_eval_rows[{r_idx}] missing backbone or method_label"
+                )
+            vis_unique_ids.append(f"vision_rega:{bb}:{ml}")
+    elif vis_rows_raw is not None:
+        raise TypeError("Shard-4 vision_eval_rows must be a Sequence")
+
+    if len(set(vis_unique_ids)) != len(vis_unique_ids):
+        raise ValueError("Duplicate Vision evaluation row IDs detected in Shard 4")
+    if len(vis_unique_ids) != expected_vision_row_count:
+        raise ValueError(
+            f"Shard-4 Vision row count {len(vis_unique_ids)} != expected {expected_vision_row_count}"
+        )
+
+    ordered_arms_sha256 = hashlib.sha256(
+        json.dumps(observed_ordered_arms, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return {
+        "all_pre_judge_checks_passed": True,
+        "canonical_5tuple_sha256": canonical_5tuple,
+        "expected_n_per_subbenchmark": expected_n_per_subbenchmark,
+        "n_paired_references_verified": len(merged_paired_refs),
+        "n_total_items_per_arm": bundle_audit["n_total_items_per_arm"],
+        "n_total_llm_arms_verified": len(observed_ordered_arms),
+        "n_vision_rows_verified": len(vis_unique_ids),
+        "ordered_llm_arm_ids": observed_ordered_arms,
+        "ordered_llm_arm_ids_sha256": ordered_arms_sha256,
+        "per_shard_llm_arm_counts": [len(x) for x in per_shard_arm_ids],
+    }
 
 
 def build_vision_arm_item_records(
@@ -13153,7 +13845,7 @@ def render_and_verify_flagship1_stage1_report(
     fw_doc = results_doc.get("four_role_firewall_audit", {})
 
     md_lines = [
-        "# Flagship 1 Stage-1B Empirical Report (`v1.6`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
+        "# Flagship 1 Stage-1B Empirical Report (`v1.7`): `MUAT-Atlas` ($\\Phi$) & Unified `Hyper-TANGENT` ($\\Psi$)",
         "",
         (
             f"- **LLM Evaluation Panel Sample Size:** `{STAGE1B_LLM_EVAL_SAMPLE_SPEC}` "
@@ -14173,9 +14865,134 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
             judge2_telemetry,
         ),
     ]
+    # Pre-judge cross-shard pairing, 5-digest, bijection, & roster validation across miniature Wave-3 Shards 4..6
+    mini_canonical_subs = [
+        s_name
+        for p_name in AA_MIRROR_PILLARS
+        for s_name in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR[p_name]
+    ]
+    mini_ordered_ids = [
+        f"{sb_name}:mini_{idx_i}"
+        for sb_name in mini_canonical_subs
+        for idx_i in range(2)
+    ]
+    mini_item_man_sha = hashlib.sha256(
+        json.dumps(mini_ordered_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    mini_fit_sha = hashlib.sha256(b"mini_fit_bank_v1_7").hexdigest()
+    mini_eval_sha = compute_deterministic_eval_bank_content_sha256(
+        {
+            "d_eval_item_manifest_sha256": mini_item_man_sha,
+            "d_eval_llm_640": [
+                {"item_id": iid, "sub_benchmark": iid.split(":", 1)[0]}
+                for iid in mini_ordered_ids
+            ],
+            "d_eval_vision_item_identities": {
+                "v1_fine": build_vision_eval_item_identities(
+                    "v1_fine", x_vis_eval[:2], labels=y_vis_eval[:2]
+                )
+            },
+        }
+    )
+    mini_sel_sha = str(freeze_doc["selected_weights_and_readouts_sha256"])
+    mini_pre_sha = str(freeze_doc["pre_eval_freeze_sha256"])
+
+    def _make_mini_arm_bundle(arm_name: str, seed_bit: int) -> dict[str, Any]:
+        return {
+            "arm_id": arm_name,
+            "coding_judge_jobs": [],
+            "efficiency_metrology": AAEfficiencyMetrology(
+                12.0, 120.0, 10.0, 0
+            ).to_dict(),
+            "eval_bank_sha256": mini_eval_sha,
+            "eval_item_manifest_sha256": mini_item_man_sha,
+            "fit_bank_sha256": mini_fit_sha,
+            "nonexec_item_results": [
+                {
+                    "item_id": iid,
+                    "score": float((idx_j + seed_bit) % 2),
+                    "sub_benchmark": iid.split(":", 1)[0],
+                }
+                for idx_j, iid in enumerate(mini_ordered_ids)
+            ],
+            "ordered_item_ids": list(mini_ordered_ids),
+            "pre_eval_freeze_sha256": mini_pre_sha,
+            "selected_weights_and_readouts_sha256": mini_sel_sha,
+        }
+
+    mini_wave3_shards = [
+        {
+            "arm_bundles": [
+                _make_mini_arm_bundle("anchor:mini_sub1b_origin", 0),
+                _make_mini_arm_bundle("rega_sub1b:hyper_tangent_bf16", 1),
+            ],
+            "eval_bank_sha256": mini_eval_sha,
+            "eval_item_manifest_sha256": mini_item_man_sha,
+            "fit_bank_sha256": mini_fit_sha,
+            "paired_reference_by_arm": {
+                "rega_sub1b:hyper_tangent_bf16": "anchor:mini_sub1b_origin"
+            },
+            "pre_eval_freeze_sha256": mini_pre_sha,
+            "selected_weights_and_readouts_sha256": mini_sel_sha,
+            "shard_id": 4,
+            "vision_anchor_results": {"mini/tiny_mobilevit": {"v1_fine": 0.5}},
+            "vision_eval_rows": vision_rows,
+        },
+        {
+            "arm_bundles": [
+                _make_mini_arm_bundle("anchor:mini_q2_origin", 0),
+                _make_mini_arm_bundle("anchor:mini_q3_unseen", 1),
+            ],
+            "eval_bank_sha256": mini_eval_sha,
+            "eval_item_manifest_sha256": mini_item_man_sha,
+            "fit_bank_sha256": mini_fit_sha,
+            "paired_reference_by_arm": {},
+            "pre_eval_freeze_sha256": mini_pre_sha,
+            "selected_weights_and_readouts_sha256": mini_sel_sha,
+            "shard_id": 5,
+        },
+        {
+            "arm_bundles": [
+                _make_mini_arm_bundle("rega_1p5b:hyper_tangent_bf16", 0),
+                _make_mini_arm_bundle("regb_q3:hyper_tangent_bf16", 1),
+            ],
+            "eval_bank_sha256": mini_eval_sha,
+            "eval_item_manifest_sha256": mini_item_man_sha,
+            "fit_bank_sha256": mini_fit_sha,
+            "paired_reference_by_arm": {
+                "rega_1p5b:hyper_tangent_bf16": "anchor:mini_q2_origin",
+                "regb_q3:hyper_tangent_bf16": "anchor:mini_q3_unseen",
+            },
+            "pre_eval_freeze_sha256": mini_pre_sha,
+            "selected_weights_and_readouts_sha256": mini_sel_sha,
+            "shard_id": 6,
+        },
+    ]
+    mini_pre_judge_audit = validate_wave3_cross_shard_pairing_and_roster(
+        mini_wave3_shards,
+        expected_ordered_llm_arm_ids=[
+            "anchor:mini_sub1b_origin",
+            "rega_sub1b:hyper_tangent_bf16",
+            "anchor:mini_q2_origin",
+            "anchor:mini_q3_unseen",
+            "rega_1p5b:hyper_tangent_bf16",
+            "regb_q3:hyper_tangent_bf16",
+        ],
+        expected_paired_references={
+            "rega_sub1b:hyper_tangent_bf16": "anchor:mini_sub1b_origin",
+            "rega_1p5b:hyper_tangent_bf16": "anchor:mini_q2_origin",
+            "regb_q3:hyper_tangent_bf16": "anchor:mini_q3_unseen",
+        },
+        expected_n_per_subbenchmark=2,
+        expected_vision_row_count=1 + len(vision_rows),
+    )
+
     handoff_dag_audit = {
         "judge_1_input_shards": [4],
         "judge_2_input_shards": [5, 6],
+        "pre_judge_cross_shard_pairing_verified": bool(
+            mini_pre_judge_audit["all_pre_judge_checks_passed"]
+        ),
         "shard4_sub1b_batch_size": 32,
         "shard5_1b_plus_anchors_batch_size": 24,
         "shard6_1b_plus_decoded_and_baselines_batch_size": 24,
@@ -14208,16 +15025,17 @@ def run_stage1b_miniature_cpu_dry_run_pipeline(
         "same_size_post_training_geometries": part_geom[
             "same_size_post_training_geometries"
         ],
-        "schema_version": "muat_flagship1_stage1_results_v1_6",
+        "schema_version": "muat_flagship1_stage1_results_v1_7",
         "standalone_safetensors_export": exp_receipt_a,
         "vision_eval_sample_spec": STAGE1B_VISION_EVAL_SAMPLE_SPEC,
         "vision_eval_table_rows": vision_rows,
+        "wave3_cross_shard_pre_judge_audit": mini_pre_judge_audit,
         "z_star_selection": {
             k: v for k, v in z_sel.items() if k != "selected_z_star_tensor"
         },
     }
 
-    results_path = out_root / "flagship1_stage1_results_v1_6.json"
+    results_path = out_root / "flagship1_stage1_results_v1_7.json"
     results_path.write_text(
         json.dumps(results_doc, indent=2, sort_keys=True, default=str) + "\n",
         encoding="utf-8",

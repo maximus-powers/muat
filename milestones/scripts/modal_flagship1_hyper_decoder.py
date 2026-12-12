@@ -6,19 +6,20 @@ Supports:
        `c4726c2b56df1bb4b0350a17f89b4b7568795de3e35ff0f60bcf88cb91cd92b4`.
   2. `--mode phase1a-preflight` / `--mode phase1a-cpu-verify` (`cpu=4.0`, `timeout=360`, `$0.40/hr`,
      `$0.043333` worst-case reservation + `$0.070000` isolated CPU code judge smoke check,
-     `<< $0.10` incremental metered spend, `0` GPUs, `0` Modal Volumes):
+     `<< $0.15` authorized incremental conservative CPU obligation, `0` GPUs, `0` Modal Volumes):
      - Enforces `verify_pinned_runtime_environment()` across all 20 `==`-pinned container packages,
-       verifies byte-for-byte SHA-256 preservation of all 13 frozen historical artifacts
-       (`census.json` + `v1`, `v1_1`, `v1_2`, `v1_3`, `v1_4`, & `v1_5` manifests and receipts)
-       and historical builder round-trip parity (`v1_1..v1_5`), runs scoped `ruff check`,
-       full `pytest` (`0` deselected, `0` skipped, including `v1.6` legacy-ViT `72/72` & Qwen `196`-path
-       post-`from_pretrained` scratch `safetensors` merge parity + 7-shard DAG proofs),
+       verifies byte-for-byte SHA-256 preservation of all 15 frozen historical artifacts
+       (`census.json` + `v1`, `v1_1`, `v1_2`, `v1_3`, `v1_4`, `v1_5`, & `v1_6` manifests and receipts)
+       and historical builder round-trip parity (`v1_1..v1_6`), runs scoped `ruff check`,
+       full `pytest` (`0` deselected, `0` skipped, including `v1.7` exact-cap bucketed generation,
+       pre-judge cross-shard pairing & absent-reference guards, and driver-derived 42-arm / 14-Vision
+       roster reconciliation proofs),
        `verify_markdown_repo_hygiene` (`0` `file:///`, `HANDOFF.md < 85` lines), 10-part
        `<1s` CPU falsifiers (`F1..F10`), live canonical HF backbone (`24/24` BERT & `72/72` ViT)
        checks, Union-Find Hub lineage checks (`0` cross-fold edges), and live isolated
        `block_network=True, secrets=[], volumes={}` CPU code judge smoke verification.
-     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_6.json` and
-       `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_6.json`.
+     - Writes `milestones/06_empirical_and_open_llms/flagship1_phase1a_manifest_v1_7.json` and
+       `milestones/06_empirical_and_open_llms/flagship1_phase1a_falsifier_receipt_v1_7.json`.
   3. `--mode phase1b-stage1-gpu --confirm-astra-flagship1-stage1b-approved --authoritative-reservation-entry-id <id>`
      (AST-gated default `False`, fail-closed pre-bound single-writer authoritative reservation):
      - Causally & temporally isolated 3-Wave 7-Shard GPU + 2-Judge CPU execution DAG enforcing
@@ -46,6 +47,7 @@ import os
 import re
 import subprocess
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -71,6 +73,13 @@ FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_USD = 7.350000
 FLAGSHIP1_V16_INCREMENTAL_CPU_PREFLIGHT_CAP_USD = 0.10
 FLAGSHIP1_V16_INDEPENDENT_REVIEW_CAP_USD = 0.10
 FLAGSHIP1_PRE_V16_STAGE1B_STUDY_CEILING_USD = 9.15
+FLAGSHIP1_PRE_V17_RETAINED_STUDY_SPEND_USD = 8.689004
+FLAGSHIP1_PRE_V17_LIVE_PROVIDER_SPEND_USD = 0.58407429
+FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_APP_ID = "ap-6681VxegknH4Luyeo4VxUB"
+FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_USD = 0.05061299
+FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD = 0.15
+FLAGSHIP1_V17_INDEPENDENT_REVIEW_CAP_USD = 0.10
+FLAGSHIP1_PRE_V17_STAGE1B_STUDY_CEILING_USD = 9.15
 FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC = 360
 FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC = 600
 FLAGSHIP1_ISOLATED_JUDGE_WORKER_COUNT = 2
@@ -135,6 +144,45 @@ PINNED_HISTORICAL_MANIFEST_V1_5_SHA256 = (
 PINNED_HISTORICAL_RECEIPT_V1_5_SHA256 = (
     "47b568871f47e30dd2378e62385f22f38ef22fc8022a3c8465ba2b7036c581f6"
 )
+PINNED_HISTORICAL_MANIFEST_V1_6_SHA256 = (
+    "6c97368141bbb46253d75394cb6bc3b65bb5569ecbab8fbbe4bdfd03295c7238"
+)
+PINNED_HISTORICAL_RECEIPT_V1_6_SHA256 = (
+    "636fed5d1692b8d6b64167619be287a990bf8ca16b3e0ba7f4ffb8e5321dd1a4"
+)
+PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256 = (
+    "9adcca618d2ba7f7832d9c806e64fd531b1d5404d297dc17ddb52467d3aaf8d9"
+)
+
+WAVE3_SUB1B_PARAM_THRESHOLD = 900_000_000
+WAVE3_VISION_REGIME_A_METHOD_LABELS: tuple[str, ...] = (
+    "Origin z=0 (Unedited)",
+    "Hyper-TANGENT Joint Multi-Modal",
+    "Ablation 3 (Single-Modality Control)",
+    "Ablation 1 (Raw-Factor MSE)",
+    "Ablation 2 (M2 Balanced-SVD MSE Only)",
+    "Task Arithmetic",
+    "TIES-Merging",
+)
+WAVE3_INT8_STREAMING_VARIANT_NAMES: tuple[str, ...] = (
+    "int8_unmerged_qlora",
+    "int8_fixed_scale_merged",
+)
+WAVE3_SUB1B_ABLATION_ARM_SPECS: tuple[tuple[str, str], ...] = (
+    ("rega_0p5b:ablation1_raw_mse", "Ablation 1 (Raw-Factor MSE)"),
+    ("rega_0p5b:ablation2_balanced_mse", "Ablation 2 (M2 Balanced-SVD MSE Only)"),
+    ("rega_0p5b:ablation3_single_modality", "Ablation 3 (Single-Modality Decoder)"),
+)
+WAVE3_1P5B_ABLATION_AND_MERGE_ARM_SPECS: tuple[tuple[str, str], ...] = (
+    ("rega_1p5b:ablation1_raw_mse", "Ablation 1 (Raw-Factor MSE)"),
+    ("rega_1p5b:ablation2_balanced_mse", "Ablation 2 (M2 Balanced-SVD MSE Only)"),
+    ("rega_1p5b:ablation3_single_modality", "Ablation 3 (Single-Modality Decoder)"),
+    ("rega_1p5b:task_arithmetic", "Task Arithmetic"),
+    ("rega_1p5b:ties_merging", "TIES-Merging"),
+    ("rega_1p5b:dare_ties", "DARE-TIES"),
+    ("rega_1p5b:naive_factor_avg", "Naive Factor Averaging"),
+)
+WAVE3_1B_PLUS_REGIME_B_KEYS: tuple[str, ...] = ("qwen3_1p7b", "llama_1b")
 
 FORBIDDEN_RAW_SAFETENSORS_FALLBACK_IDENTIFIERS: frozenset[str] = frozenset(
     {
@@ -819,6 +867,234 @@ def validate_all_stage1b_referenced_repos_against_manifest_stdlib(
     }
 
 
+def derive_canonical_wave3_arm_roster_spec(
+    manifest_doc: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Derive exact Wave-3 42-LLM-arm + 14-Vision-row schedule from driver Shard 4/5/6 logic."""
+    if manifest_doc is not None and "stage1_active_models" in manifest_doc:
+        s1_models = list(manifest_doc["stage1_active_models"])
+    else:
+        census_path = (
+            REPO_ROOT
+            / "milestones"
+            / "06_empirical_and_open_llms"
+            / "flagship1_phase1a_census.json"
+        )
+        census_doc = json.loads(census_path.read_text(encoding="utf-8"))
+        s1_models = [
+            dict(m)
+            for m in census_doc.get("stage1_verified_models", ())
+            if not bool(m.get("stage2_evidence_gated_only"))
+        ]
+    s1_by_repo = {str(m["repo_id"]): dict(m) for m in s1_models}
+
+    # Shard 4: Vision (7 anchors + 7 Regime-A rows) + Sub-1B LLM anchors & 0.5B/0.6B derived arms
+    vis_origin_id = str(STAGE1B_TRAINING_AND_REGIME_B_REPOS["vision_regime_a"]["origin"])
+    vision_anchor_arm_ids = [f"vision_anchor:{v_repo}" for v_repo in TIER2_VISION_ANCHOR_REPOS]
+    vision_regime_a_arm_ids = [
+        f"vision_rega:{vis_origin_id}:{lbl}"
+        for lbl in WAVE3_VISION_REGIME_A_METHOD_LABELS
+    ]
+
+    sub1b_anchor_repos = [
+        r
+        for r in TIER2_STRATIFIED_LLM_ANCHOR_REPOS
+        if r in s1_by_repo
+        and int(s1_by_repo[r]["exact_unique_storage_params"]) < WAVE3_SUB1B_PARAM_THRESHOLD
+    ]
+    sh4_anchor_arm_ids = [f"anchor:{r}" for r in sub1b_anchor_repos]
+    sh4_derived_arm_ids = [
+        "rega_0p5b:hyper_tangent_bf16",
+        *[f"rega_0p5b:{v_name}" for v_name in WAVE3_INT8_STREAMING_VARIANT_NAMES],
+        *[ab_id for ab_id, _lbl in WAVE3_SUB1B_ABLATION_ARM_SPECS],
+        "regb_qwen3_0p6b:hyper_tangent_bf16",
+    ]
+    sh4_ordered_llm_arm_ids = [*sh4_anchor_arm_ids, *sh4_derived_arm_ids]
+
+    q05_origin_id = str(
+        STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_sub1b_regime_a"]["origin"]
+    )
+    q05_coder_repo = str(
+        STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_sub1b_regime_a"]["specialists"][
+            "coder_0p5b"
+        ]
+    )
+    rb_06_repo = str(
+        STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_regime_b_targets"]["qwen3_0p6b"][
+            "repo_id"
+        ]
+    )
+    sub1b_rega_arm_ids = [
+        f"anchor:{q05_origin_id}",
+        f"anchor:{q05_coder_repo}",
+        "rega_0p5b:hyper_tangent_bf16",
+        *[f"rega_0p5b:{v_name}" for v_name in WAVE3_INT8_STREAMING_VARIANT_NAMES],
+        *[ab_id for ab_id, _lbl in WAVE3_SUB1B_ABLATION_ARM_SPECS],
+    ]
+    paired_refs_sh4 = {
+        aid: f"anchor:{q05_origin_id}"
+        for aid in sub1b_rega_arm_ids
+        if aid != f"anchor:{q05_origin_id}"
+    }
+    paired_refs_sh4["regb_qwen3_0p6b:hyper_tangent_bf16"] = f"anchor:{rb_06_repo}"
+
+    # Shard 5: 1B-1.78B published LLM anchors ONLY
+    anchors_1b_plus_repos = list(
+        dict.fromkeys(
+            r
+            for r in [
+                *TIER2_STRATIFIED_LLM_ANCHOR_REPOS,
+                *STAGE1B_TRAINING_AND_REGIME_B_REPOS["extra_1b_plus_eval_anchors"],
+            ]
+            if r in s1_by_repo
+            and int(s1_by_repo[r]["exact_unique_storage_params"])
+            >= WAVE3_SUB1B_PARAM_THRESHOLD
+        )
+    )
+    sh5_anchor_arm_ids = [f"anchor:{r}" for r in anchors_1b_plus_repos]
+    sh5_derived_arm_ids: list[str] = []
+    sh5_ordered_llm_arm_ids = list(sh5_anchor_arm_ids)
+
+    # Shard 6: 1.5B/1.7B/Llama-1B standalone BF16, INT8, ablations 1-3, merge baselines, & Regime-B
+    sh6_anchor_arm_ids: list[str] = []
+    sh6_derived_arm_ids = [
+        "rega_1p5b:hyper_tangent_bf16",
+        *[f"rega_1p5b:{v_name}" for v_name in WAVE3_INT8_STREAMING_VARIANT_NAMES],
+        *[v_aid for v_aid, _v_lbl in WAVE3_1P5B_ABLATION_AND_MERGE_ARM_SPECS],
+        *[f"regb_{rb_k}:hyper_tangent_bf16" for rb_k in WAVE3_1B_PLUS_REGIME_B_KEYS],
+    ]
+    sh6_ordered_llm_arm_ids = list(sh6_derived_arm_ids)
+
+    q15_origin_id = str(
+        STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_1p5b_regime_a"]["origin"]
+    )
+    q15_sp_cfg = dict(
+        STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_1p5b_regime_a"]["specialists"]
+    )
+    rega_15_arm_ids = [
+        f"anchor:{q15_origin_id}",
+        f"anchor:{q15_sp_cfg['coder_1p5b']}",
+        f"anchor:{q15_sp_cfg['math_1p5b']}",
+        f"anchor:{q15_sp_cfg['r1_distill_1p5b']}",
+        "rega_1p5b:hyper_tangent_bf16",
+        *[f"rega_1p5b:{v_name}" for v_name in WAVE3_INT8_STREAMING_VARIANT_NAMES],
+        *[v_aid for v_aid, _v_lbl in WAVE3_1P5B_ABLATION_AND_MERGE_ARM_SPECS],
+    ]
+    paired_refs_sh6 = {
+        aid: f"anchor:{q15_origin_id}"
+        for aid in rega_15_arm_ids
+        if aid != f"anchor:{q15_origin_id}"
+    }
+    for rb_k in WAVE3_1B_PLUS_REGIME_B_KEYS:
+        rb_repo = str(
+            STAGE1B_TRAINING_AND_REGIME_B_REPOS["llm_regime_b_targets"][rb_k]["repo_id"]
+        )
+        paired_refs_sh6[f"regb_{rb_k}:hyper_tangent_bf16"] = f"anchor:{rb_repo}"
+
+    ordered_llm_arm_ids = [
+        *sh4_ordered_llm_arm_ids,
+        *sh5_ordered_llm_arm_ids,
+        *sh6_ordered_llm_arm_ids,
+    ]
+    if len(set(ordered_llm_arm_ids)) != len(ordered_llm_arm_ids):
+        raise RuntimeError("Duplicate LLM arm IDs in derived Wave-3 schedule!")
+    ordered_llm_arm_ids_sha256 = hashlib.sha256(
+        json.dumps(ordered_llm_arm_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+    llm_anchor_arm_ids = [*sh4_anchor_arm_ids, *sh5_anchor_arm_ids, *sh6_anchor_arm_ids]
+    llm_derived_arm_ids = [
+        *sh4_derived_arm_ids,
+        *sh5_derived_arm_ids,
+        *sh6_derived_arm_ids,
+    ]
+    if not set(paired_refs_sh4).isdisjoint(set(paired_refs_sh6)):
+        raise RuntimeError("Overlapping paired_reference_by_arm keys across shards!")
+    paired_reference_by_arm = {**paired_refs_sh4, **paired_refs_sh6}
+    roster_set = set(ordered_llm_arm_ids)
+    for aid_k, ref_v in paired_reference_by_arm.items():
+        if aid_k not in roster_set or ref_v not in roster_set:
+            raise RuntimeError(
+                f"Derived paired reference ({aid_k!r} -> {ref_v!r}) outside Wave-3 roster!"
+            )
+
+    anchor_repo_to_arm_id = {
+        **{r: f"anchor:{r}" for r in sub1b_anchor_repos},
+        **{r: f"anchor:{r}" for r in anchors_1b_plus_repos},
+    }
+    return {
+        "anchor_repo_to_arm_id": anchor_repo_to_arm_id,
+        "anchors_1b_plus_repos": anchors_1b_plus_repos,
+        "llm_anchor_arm_ids": llm_anchor_arm_ids,
+        "llm_derived_arm_ids": llm_derived_arm_ids,
+        "n_llm_anchor_arms": len(llm_anchor_arm_ids),
+        "n_llm_derived_arms": len(llm_derived_arm_ids),
+        "n_total_llm_arms": len(ordered_llm_arm_ids),
+        "n_valid_paired_references": len(paired_reference_by_arm),
+        "n_vision_anchor_rows": len(vision_anchor_arm_ids),
+        "n_vision_regime_a_rows": len(vision_regime_a_arm_ids),
+        "n_vision_rows": len(vision_anchor_arm_ids) + len(vision_regime_a_arm_ids),
+        "ordered_llm_arm_ids": ordered_llm_arm_ids,
+        "ordered_llm_arm_ids_sha256": ordered_llm_arm_ids_sha256,
+        "paired_reference_by_arm": paired_reference_by_arm,
+        "paired_reference_by_shard": {
+            "shard_4": paired_refs_sh4,
+            "shard_5": {},
+            "shard_6": paired_refs_sh6,
+        },
+        "per_shard_anchor_and_derived_counts": {
+            "shard_4": {
+                "anchors": len(sh4_anchor_arm_ids),
+                "derived": len(sh4_derived_arm_ids),
+            },
+            "shard_5": {
+                "anchors": len(sh5_anchor_arm_ids),
+                "derived": len(sh5_derived_arm_ids),
+            },
+            "shard_6": {
+                "anchors": len(sh6_anchor_arm_ids),
+                "derived": len(sh6_derived_arm_ids),
+            },
+        },
+        "per_shard_llm_arm_counts": {
+            "shard_4": len(sh4_ordered_llm_arm_ids),
+            "shard_5": len(sh5_ordered_llm_arm_ids),
+            "shard_6": len(sh6_ordered_llm_arm_ids),
+        },
+        "per_shard_ordered_llm_arm_ids": {
+            "shard_4": sh4_ordered_llm_arm_ids,
+            "shard_5": sh5_ordered_llm_arm_ids,
+            "shard_6": sh6_ordered_llm_arm_ids,
+        },
+        "sub1b_anchor_repos": sub1b_anchor_repos,
+        "vision_anchor_arm_ids": vision_anchor_arm_ids,
+        "vision_regime_a_arm_ids": vision_regime_a_arm_ids,
+        "vision_regime_a_method_labels": list(WAVE3_VISION_REGIME_A_METHOD_LABELS),
+    }
+
+
+def validate_wave3_cross_shard_pairing_and_roster(
+    shard_outputs: Sequence[Mapping[str, Any]],
+    *,
+    expected_ordered_llm_arm_ids: Sequence[str],
+    expected_paired_references: Mapping[str, str],
+    expected_n_per_subbenchmark: int = 64,
+    expected_vision_row_count: int = 14,
+) -> dict[str, Any]:
+    """Re-export library pre-judge cross-shard validator for direct driver access."""
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        validate_wave3_cross_shard_pairing_and_roster as _lib_validate_wave3,
+    )
+
+    return _lib_validate_wave3(
+        shard_outputs,
+        expected_ordered_llm_arm_ids=expected_ordered_llm_arm_ids,
+        expected_paired_references=expected_paired_references,
+        expected_n_per_subbenchmark=expected_n_per_subbenchmark,
+        expected_vision_row_count=expected_vision_row_count,
+    )
+
+
 def compute_stage1b_required_reservation_usd() -> dict[str, float]:
     """Compute published Modal resource-derived Stage-1B v1.6 reservation (`$7.3250864` -> `$7.350000`)."""
     wave12_fit_gpu_ub = round(
@@ -1353,18 +1629,36 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
         FLAGSHIP1_PRIOR_GLOBAL_BASELINE_EX_FLAGSHIP1_USD + reconciled_study_upper_usd,
         6,
     )
+    reconciled_v17_study_upper_usd = round(
+        FLAGSHIP1_PRE_V17_RETAINED_STUDY_SPEND_USD
+        + FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD
+        + FLAGSHIP1_V17_INDEPENDENT_REVIEW_CAP_USD
+        + phase1b_total_ub,
+        6,
+    )
+    reconciled_v17_global_upper_usd = round(
+        FLAGSHIP1_PRIOR_GLOBAL_BASELINE_EX_FLAGSHIP1_USD
+        + reconciled_v17_study_upper_usd,
+        6,
+    )
     if (
         FLAGSHIP1_PRE_V16_STAGE1B_STUDY_CEILING_USD + phase1b_total_ub
         > FLAGSHIP1_STUDY_SUBCAP_USD + 1e-9
+        or FLAGSHIP1_PRE_V17_STAGE1B_STUDY_CEILING_USD + phase1b_total_ub
+        > FLAGSHIP1_STUDY_SUBCAP_USD + 1e-9
         or reconciled_study_upper_usd > FLAGSHIP1_STUDY_SUBCAP_USD + 1e-9
+        or reconciled_v17_study_upper_usd > FLAGSHIP1_STUDY_SUBCAP_USD + 1e-9
     ):
         raise RuntimeError(
-            f"Reconciled study ceiling (${reconciled_study_upper_usd:.6f}) exceeds "
+            f"Reconciled study ceiling (${reconciled_v17_study_upper_usd:.6f}) exceeds "
             f"${FLAGSHIP1_STUDY_SUBCAP_USD:.2f} sub-cap!"
         )
-    if reconciled_global_upper_usd > FLAGSHIP1_GLOBAL_PROJECT_CAP_USD + 1e-9:
+    if (
+        reconciled_global_upper_usd > FLAGSHIP1_GLOBAL_PROJECT_CAP_USD + 1e-9
+        or reconciled_v17_global_upper_usd > FLAGSHIP1_GLOBAL_PROJECT_CAP_USD + 1e-9
+    ):
         raise RuntimeError(
-            f"Reconciled global ceiling (${reconciled_global_upper_usd:.6f}) exceeds $50.00!"
+            f"Reconciled global ceiling (${reconciled_v17_global_upper_usd:.6f}) exceeds $50.00!"
         )
 
     return {
@@ -1394,14 +1688,23 @@ def verify_flagship1_driver_ast_and_phase1b_gate(
         "phase1b_total_worst_case_reservation_usd": phase1b_total_ub,
         "pinned_container_package_count": len(PINNED_CONTAINER_PACKAGE_VERSIONS),
         "pinned_runtime_env_ast_verified": True,
+        "pre_v17_live_provider_spend_usd": FLAGSHIP1_PRE_V17_LIVE_PROVIDER_SPEND_USD,
+        "pre_v17_retained_study_spend_usd": FLAGSHIP1_PRE_V17_RETAINED_STUDY_SPEND_USD,
         "prior_live_provider_spend_usd": FLAGSHIP1_PRIOR_LIVE_PROVIDER_SPEND_USD,
         "prior_retained_study_spend_usd": FLAGSHIP1_PRIOR_RETAINED_STUDY_SPEND_USD,
         "raw_safetensors_fallback_calls_found": 0,
         "reconciled_global_worst_case_after_v16_stage1b_usd": reconciled_global_upper_usd,
+        "reconciled_global_worst_case_after_v17_stage1b_usd": reconciled_v17_global_upper_usd,
+        "reconciled_study_worst_case_after_v17_stage1b_usd": reconciled_v17_study_upper_usd,
         "reconciled_study_worst_case_with_retained_v15_abort_usd": reconciled_study_upper_usd,
         "retained_v15_aborted_stage1b_app_id": FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_APP_ID,
         "retained_v15_aborted_stage1b_usd": FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_USD,
+        "retained_v16_astra_review_app_id": FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_APP_ID,
+        "retained_v16_astra_review_usd": FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_USD,
         "timeouts": found_timeouts,
+        "v17_incremental_cpu_preflight_cap_usd": (
+            FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD
+        ),
         "wave12_fit_gpu_worker_count": FLAGSHIP1_WAVE12_FIT_GPU_WORKER_COUNT,
         "wave12_fit_gpu_worker_function": "run_stage1b_fit_gpu_worker",
         "wave12_fit_gpu_worker_timeout_sec": FLAGSHIP1_WAVE12_FIT_GPU_WORKER_TIMEOUT_SEC,
@@ -3406,6 +3709,8 @@ def build_flagship1_phase1a_manifest_v1_6(
         else {
             "all_packages_exact_match": True,
             "pinned_expected_versions": dict(PINNED_CONTAINER_PACKAGE_VERSIONS),
+            "python_version": "3.12.16",
+            "resolved_runtime_versions": dict(PINNED_CONTAINER_PACKAGE_VERSIONS),
         }
     )
     doc["stage1b_memory_and_time_audit"] = mem_time_audit
@@ -3542,13 +3847,165 @@ def build_flagship1_phase1a_manifest_v1_6(
     return doc
 
 
+def build_flagship1_phase1a_manifest_v1_7(
+    census_doc: dict[str, Any],
+    census_sha256: str,
+    *,
+    pinned_runtime_env: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Deterministically build `flagship1_phase1a_manifest_v1_7.json` from frozen census."""
+    import copy
+
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        audit_stage1b_memory_and_time_estimates,
+    )
+
+    doc = copy.deepcopy(
+        build_flagship1_phase1a_manifest_v1_6(
+            census_doc,
+            census_sha256,
+            pinned_runtime_env=pinned_runtime_env,
+        )
+    )
+    roster_spec = derive_canonical_wave3_arm_roster_spec(doc)
+    if (
+        roster_spec["ordered_llm_arm_ids_sha256"]
+        != PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256
+    ):
+        raise RuntimeError(
+            "Derived Wave-3 ordered_llm_arm_ids_sha256 drifted from pinned canonical digest: "
+            f"{roster_spec['ordered_llm_arm_ids_sha256']} != "
+            f"{PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256}"
+        )
+    mem_time_audit_v17 = audit_stage1b_memory_and_time_estimates(
+        protocol_version="v1.7",
+        roster_spec=roster_spec,
+    )
+    stage1b_res = compute_stage1b_required_reservation_usd()
+    projected_study_total = round(
+        FLAGSHIP1_PRE_V17_RETAINED_STUDY_SPEND_USD
+        + FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD
+        + FLAGSHIP1_V17_INDEPENDENT_REVIEW_CAP_USD
+        + stage1b_res["required_authoritative_reservation_usd"],
+        6,
+    )
+    projected_global_total = round(
+        FLAGSHIP1_PRIOR_GLOBAL_BASELINE_EX_FLAGSHIP1_USD + projected_study_total,
+        6,
+    )
+
+    sh_counts = dict(roster_spec["per_shard_llm_arm_counts"])
+    sh_anc_der = dict(roster_spec["per_shard_anchor_and_derived_counts"])
+    sh4_cnt = int(sh_counts["shard_4"])
+    sh5_cnt = int(sh_counts["shard_5"])
+    sh6_cnt = int(sh_counts["shard_6"])
+    sh4_anc = int(sh_anc_der["shard_4"]["anchors"])
+    sh4_der = int(sh_anc_der["shard_4"]["derived"])
+    n_vis_anc = int(roster_spec["n_vision_anchor_rows"])
+    n_vis_rega = int(roster_spec["n_vision_regime_a_rows"])
+    n_vis_tot = int(roster_spec["n_vision_rows"])
+
+    doc["protocol_version"] = "v1.7"
+    doc["schema_version"] = "muat_flagship1_phase1a_manifest_v1_7"
+    doc["pinned_historical_manifest_v1_6_sha256"] = (
+        PINNED_HISTORICAL_MANIFEST_V1_6_SHA256
+    )
+    doc["pinned_historical_falsifier_receipt_v1_6_sha256"] = (
+        PINNED_HISTORICAL_RECEIPT_V1_6_SHA256
+    )
+    doc["stage1b_memory_and_time_audit"] = mem_time_audit_v17
+    doc["wave3_driver_derived_arm_roster_spec"] = roster_spec
+
+    doc["co_headline_2_hyper_tangent_spec"][
+        "wave3_scoring_and_pairing_closure_v1_7"
+    ] = {
+        "bucketed_exact_max_new_tokens_generation_enforced": True,
+        "deterministic_canonical_json_eval_bank_sha256_enforced": True,
+        "driver_derived_ordered_llm_arm_ids_sha256": roster_spec[
+            "ordered_llm_arm_ids_sha256"
+        ],
+        "fail_closed_absent_paired_reference_guard_enforced": True,
+        "fail_closed_pre_judge_cross_shard_validator": (
+            "validate_wave3_cross_shard_pairing_and_roster"
+        ),
+        "n_llm_anchor_arms": roster_spec["n_llm_anchor_arms"],
+        "n_llm_derived_arms": roster_spec["n_llm_derived_arms"],
+        "n_total_llm_arms": roster_spec["n_total_llm_arms"],
+        "n_valid_paired_references": roster_spec["n_valid_paired_references"],
+        "n_vision_anchor_rows": n_vis_anc,
+        "n_vision_regime_a_rows": n_vis_rega,
+        "n_vision_rows": n_vis_tot,
+        "per_shard_llm_arm_counts": sh_counts,
+        "zero_max_new_tokens_cap_overages_enforced": True,
+    }
+
+    plan_v17 = dict(doc["stage1b_gpu_execution_and_cost_plan"])
+    plan_v17["budget_envelope_reconciliation"] = {
+        "astra_cosigned_flagship1_study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
+        "flagship1_study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
+        "global_project_cap_usd": FLAGSHIP1_GLOBAL_PROJECT_CAP_USD,
+        "prior_flagship1_conservative_effective_usd": (
+            FLAGSHIP1_PRE_V17_RETAINED_STUDY_SPEND_USD
+        ),
+        "prior_flagship1_live_provider_spend_usd": (
+            FLAGSHIP1_PRE_V17_LIVE_PROVIDER_SPEND_USD
+        ),
+        "prior_project_baseline_ex_flagship1_usd": (
+            FLAGSHIP1_PRIOR_GLOBAL_BASELINE_EX_FLAGSHIP1_USD
+        ),
+        "projected_flagship1_total_after_v17_stage1b_usd": projected_study_total,
+        "projected_global_total_after_v17_stage1b_usd": projected_global_total,
+        "required_stage1b_authoritative_reservation_usd": stage1b_res[
+            "required_authoritative_reservation_usd"
+        ],
+        "retained_v15_aborted_stage1b_app_id": (
+            FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_APP_ID
+        ),
+        "retained_v15_aborted_stage1b_reservation_usd": (
+            FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_USD
+        ),
+        "retained_v16_astra_review_app_id": FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_APP_ID,
+        "retained_v16_astra_review_usd": FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_USD,
+        "stage1b_exact_published_resource_upper_bound_usd": stage1b_res[
+            "exact_published_resource_upper_bound_usd"
+        ],
+        "v17_incremental_cpu_preflight_cap_usd": (
+            FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD
+        ),
+        "v17_independent_review_cap_usd": FLAGSHIP1_V17_INDEPENDENT_REVIEW_CAP_USD,
+    }
+    dag_v17 = dict(plan_v17["causal_three_wave_dag"])
+    dag_v17["wave_3_parallel_3x_l4_plus_2x_isolated_cpu_judge_post_freeze_eval"] = [
+        f"shard_4 (post_freeze_eval_vision_and_sub1b_anchors_and_arms, run_stage1b_eval_gpu_worker timeout=2400s): Verify pre_eval_freeze_manifest.json FIRST -> score {n_vis_anc} Vision anchors + {n_vis_rega} Vision Regime-A rows ({n_vis_tot} Vision rows) + {sh4_cnt} Sub-1B LLM arms ({sh4_anc} anchors + {sh4_der} derived) @ exact-cap bucketed batch_size=32 (0 cap overages, 0 Python exec on GPU!) -> validate_wave3_cross_shard_pairing_and_roster -> isolated CPU Judge #1 (timeout=600s)",
+        f"shard_5 (post_freeze_eval_1b_1_78b_published_anchors, run_stage1b_eval_gpu_worker timeout=2400s): Verify pre_eval_freeze_manifest.json FIRST -> score all {sh5_cnt} 1.0B-1.78B published LLM anchors @ exact-cap bucketed batch_size=24 (0 cap overages, 0 Python exec on GPU!) -> validate_wave3_cross_shard_pairing_and_roster -> isolated CPU Judge #2 (timeout=600s)",
+        f"shard_6 (post_freeze_eval_1b_1_78b_decoded_and_baseline_arms, run_stage1b_eval_gpu_worker timeout=2400s): Verify pre_eval_freeze_manifest.json FIRST -> score all {sh6_cnt} 1.5B/1.7B/Llama-1B decoded, INT8, ablation 1-3, merge TA/TIES/DARE/Naive, & Regime-B arms @ exact-cap bucketed batch_size=24 (0 cap overages, 0 Python exec on GPU!) -> validate_wave3_cross_shard_pairing_and_roster -> isolated CPU Judge #2 (timeout=600s) + hierarchical 4-pillar bootstrap + LOFO + muat_hf_atlas.json + flagship1_stage1_results_v1_7.json + FLAGSHIP1_STAGE1_REPORT.md",
+    ]
+    plan_v17["causal_three_wave_dag"] = dag_v17
+    plan_v17["subcap_buffer_remaining_usd"] = round(
+        FLAGSHIP1_STUDY_SUBCAP_USD - projected_study_total, 6
+    )
+    plan_v17["wave3_driver_derived_arm_roster_summary"] = {
+        "n_llm_anchor_arms": roster_spec["n_llm_anchor_arms"],
+        "n_llm_derived_arms": roster_spec["n_llm_derived_arms"],
+        "n_total_llm_arms": roster_spec["n_total_llm_arms"],
+        "n_valid_paired_references": roster_spec["n_valid_paired_references"],
+        "n_vision_anchor_rows": n_vis_anc,
+        "n_vision_regime_a_rows": n_vis_rega,
+        "n_vision_rows": n_vis_tot,
+        "ordered_llm_arm_ids_sha256": roster_spec["ordered_llm_arm_ids_sha256"],
+        "per_shard_llm_arm_counts": sh_counts,
+    }
+    doc["stage1b_gpu_execution_and_cost_plan"] = plan_v17
+    return doc
+
+
 @app.function(
     cpu=4.0,
     memory=16384,
     timeout=FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC,
 )
 def run_flagship1_phase1a_preflight_remote() -> str:
-    """Execute v1.6 off-Pi Modal CPU preflight: pinned env check, 13-file historical SHA guard, Ruff, pytest, F1..F10."""
+    """Execute v1.7 off-Pi Modal CPU preflight: pinned env check, 15-file historical SHA guard, Ruff, pytest, F1..F10."""
     import sys
 
     work_root = Path("/workspace/muat")
@@ -3605,6 +4062,8 @@ def run_flagship1_phase1a_preflight_remote() -> str:
     manifest_v1_5_path = m6_dir / "flagship1_phase1a_manifest_v1_5.json"
     receipt_v1_5_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_5.json"
     manifest_v1_6_path = m6_dir / "flagship1_phase1a_manifest_v1_6.json"
+    receipt_v1_6_path = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_6.json"
+    manifest_v1_7_path = m6_dir / "flagship1_phase1a_manifest_v1_7.json"
     prereg_path = m6_dir / "FLAGSHIP1_HYPER_DECODER_PREREG.md"
 
     for req_p in (
@@ -3621,12 +4080,14 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         receipt_v1_4_path,
         manifest_v1_5_path,
         receipt_v1_5_path,
+        manifest_v1_6_path,
+        receipt_v1_6_path,
         prereg_path,
     ):
         if not req_p.exists():
             raise RuntimeError(f"Missing required Phase 1A artifact: {req_p}")
 
-    # 0. Verify untouched byte-for-byte preservation of ALL 13 frozen historical artifacts
+    # 0. Verify untouched byte-for-byte preservation of ALL 15 frozen historical artifacts
     pinned_historical_checks = {
         "census": (census_path, PINNED_HISTORICAL_CENSUS_SHA256),
         "manifest_v1": (manifest_v1_path, PINNED_HISTORICAL_MANIFEST_V1_SHA256),
@@ -3641,6 +4102,8 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "receipt_v1_4": (receipt_v1_4_path, PINNED_HISTORICAL_RECEIPT_V1_4_SHA256),
         "manifest_v1_5": (manifest_v1_5_path, PINNED_HISTORICAL_MANIFEST_V1_5_SHA256),
         "receipt_v1_5": (receipt_v1_5_path, PINNED_HISTORICAL_RECEIPT_V1_5_SHA256),
+        "manifest_v1_6": (manifest_v1_6_path, PINNED_HISTORICAL_MANIFEST_V1_6_SHA256),
+        "receipt_v1_6": (receipt_v1_6_path, PINNED_HISTORICAL_RECEIPT_V1_6_SHA256),
     }
     verified_hist_shas: dict[str, str] = {}
     for label, (p_hist, exp_sha) in pinned_historical_checks.items():
@@ -3882,7 +4345,7 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "vit_pinned_head_logits_shape": list(out_vit.shape),
     }
 
-    # 5. Deterministically verify ALL 5 historical manifest builders (v1.1..v1.5) & build v1.6 manifest
+    # 5. Deterministically verify ALL 6 historical manifest builders (v1.1..v1.6) & build v1.7 manifest
     census_doc = json.loads(census_path.read_text(encoding="utf-8"))
     census_sha = verified_hist_shas["census"]
     historical_builder_checks = (
@@ -3891,6 +4354,7 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         ("v1_3", build_flagship1_phase1a_manifest_v1_3, PINNED_HISTORICAL_MANIFEST_V1_3_SHA256),
         ("v1_4", build_flagship1_phase1a_manifest_v1_4, PINNED_HISTORICAL_MANIFEST_V1_4_SHA256),
         ("v1_5", build_flagship1_phase1a_manifest_v1_5, PINNED_HISTORICAL_MANIFEST_V1_5_SHA256),
+        ("v1_6", build_flagship1_phase1a_manifest_v1_6, PINNED_HISTORICAL_MANIFEST_V1_6_SHA256),
     )
     for ver_tag, builder_fn, exp_hist_sha in historical_builder_checks:
         rebuilt_txt = (
@@ -3908,32 +4372,41 @@ def run_flagship1_phase1a_preflight_remote() -> str:
                 f"{got_hist_sha} != {exp_hist_sha}!"
             )
 
-    manifest_v1_6_doc = build_flagship1_phase1a_manifest_v1_6(
+    manifest_v1_7_doc = build_flagship1_phase1a_manifest_v1_7(
         census_doc,
         census_sha,
         pinned_runtime_env=pinned_runtime_env,
     )
-    manifest_v1_6_txt = json.dumps(manifest_v1_6_doc, indent=2, sort_keys=True) + "\n"
+    manifest_v1_7_txt = json.dumps(manifest_v1_7_doc, indent=2, sort_keys=True) + "\n"
     if (
-        "gpqa_diamond" in manifest_v1_6_txt.lower()
-        or "gpqa-diamond-64" in manifest_v1_6_txt.lower()
+        "gpqa_diamond" in manifest_v1_7_txt.lower()
+        or "gpqa-diamond-64" in manifest_v1_7_txt.lower()
     ):
         raise RuntimeError(
-            "Forbidden GPQA-Diamond-64 / gpqa_diamond identifier found in manifest_v1_6!"
+            "Forbidden GPQA-Diamond-64 / gpqa_diamond identifier found in manifest_v1_7!"
         )
-    manifest_v1_6_sha = hashlib.sha256(manifest_v1_6_txt.encode("utf-8")).hexdigest()
-    if manifest_v1_6_path.exists():
-        existing_v1_6_sha = hashlib.sha256(manifest_v1_6_path.read_bytes()).hexdigest()
-        if existing_v1_6_sha != manifest_v1_6_sha:
+    manifest_v1_7_sha = hashlib.sha256(manifest_v1_7_txt.encode("utf-8")).hexdigest()
+    if manifest_v1_7_path.exists():
+        existing_v1_7_sha = hashlib.sha256(manifest_v1_7_path.read_bytes()).hexdigest()
+        if existing_v1_7_sha != manifest_v1_7_sha:
             raise RuntimeError(
-                f"Existing manifest_v1_6 drift: {existing_v1_6_sha} != {manifest_v1_6_sha}"
+                f"Existing manifest_v1_7 drift: {existing_v1_7_sha} != {manifest_v1_7_sha}"
             )
 
-    lineage_map = build_frozen_stage1_lineage_component_map(manifest_v1_6_doc)
+    roster_live_spec = derive_canonical_wave3_arm_roster_spec(manifest_v1_7_doc)
+    if (
+        roster_live_spec["ordered_llm_arm_ids_sha256"]
+        != PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256
+    ):
+        raise RuntimeError(
+            f"Wave-3 roster SHA-256 mismatch: {roster_live_spec['ordered_llm_arm_ids_sha256']}"
+        )
+
+    lineage_map = build_frozen_stage1_lineage_component_map(manifest_v1_7_doc)
     comp_map = lineage_map["component_id_by_node_id"]
     prec_edges = [
         (str(pn["base_repo_id"]), str(pn["node_id"]))
-        for pn in manifest_v1_6_doc["stage1_precision_trajectory_nodes"]
+        for pn in manifest_v1_7_doc["stage1_precision_trajectory_nodes"]
     ]
     zero_cross_audit = verify_zero_cross_fold_lineage_edges(
         comp_map,
@@ -3951,16 +4424,16 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         raise RuntimeError(f"Lineage cross-fold breach in preflight: {zero_cross_audit}")
 
     stage1_ceiling_audit = verify_stage1_manifest_ceiling_and_peft_hygiene(
-        manifest_v1_6_doc, STAGE1_UNIQUE_PARAM_CEILING
+        manifest_v1_7_doc, STAGE1_UNIQUE_PARAM_CEILING
     )
     repo_preval_audit = validate_all_stage1b_referenced_repos_against_manifest(
-        manifest_v1_6_doc,
+        manifest_v1_7_doc,
         vision_anchor_repos=TIER2_VISION_ANCHOR_REPOS,
         llm_anchor_repos=TIER2_STRATIFIED_LLM_ANCHOR_REPOS,
         training_and_regime_b_repos=STAGE1B_TRAINING_AND_REGIME_B_REPOS,
     )
     stdlib_repo_preval_audit = (
-        validate_all_stage1b_referenced_repos_against_manifest_stdlib(manifest_v1_6_doc)
+        validate_all_stage1b_referenced_repos_against_manifest_stdlib(manifest_v1_7_doc)
     )
     dataset_rev_audit = validate_pinned_dataset_revisions(
         PINNED_STAGE1B_DATASET_REVISIONS
@@ -4017,20 +4490,24 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "gpu_dispatches_executed": 0,
         "historical_11_artifacts_untouched_verified": True,
         "historical_13_artifacts_untouched_verified": True,
+        "historical_15_artifacts_untouched_verified": True,
         "historical_9_artifacts_untouched_verified": True,
         "historical_artifacts_sha256": verified_hist_shas,
         "historical_manifest_builders_v1_1_to_v1_5_roundtrip_verified": True,
+        "historical_manifest_builders_v1_1_to_v1_6_roundtrip_verified": True,
         "historical_manifest_v1_1_sha256": verified_hist_shas["manifest_v1_1"],
         "historical_manifest_v1_2_sha256": verified_hist_shas["manifest_v1_2"],
         "historical_manifest_v1_3_sha256": verified_hist_shas["manifest_v1_3"],
         "historical_manifest_v1_4_sha256": verified_hist_shas["manifest_v1_4"],
         "historical_manifest_v1_5_sha256": verified_hist_shas["manifest_v1_5"],
+        "historical_manifest_v1_6_sha256": verified_hist_shas["manifest_v1_6"],
         "historical_manifest_v1_sha256": verified_hist_shas["manifest_v1"],
         "historical_receipt_v1_1_sha256": verified_hist_shas["receipt_v1_1"],
         "historical_receipt_v1_2_sha256": verified_hist_shas["receipt_v1_2"],
         "historical_receipt_v1_3_sha256": verified_hist_shas["receipt_v1_3"],
         "historical_receipt_v1_4_sha256": verified_hist_shas["receipt_v1_4"],
         "historical_receipt_v1_5_sha256": verified_hist_shas["receipt_v1_5"],
+        "historical_receipt_v1_6_sha256": verified_hist_shas["receipt_v1_6"],
         "historical_receipt_v1_sha256": verified_hist_shas["receipt_v1"],
         "manifest_stage1_model_count": stage1_ceiling_audit["stage1_active_models_count"],
         "manifest_stage1_peft_lora_count": stage1_ceiling_audit[
@@ -4048,10 +4525,10 @@ def run_flagship1_phase1a_preflight_remote() -> str:
         "manifest_stage2_peft_lora_count": stage1_ceiling_audit[
             "stage2_verified_peft_lora_count"
         ],
-        "manifest_v1_6_doc": manifest_v1_6_doc,
-        "manifest_v1_6_sha256": manifest_v1_6_sha,
+        "manifest_v1_7_doc": manifest_v1_7_doc,
+        "manifest_v1_7_sha256": manifest_v1_7_sha,
         "markdown_repo_hygiene": md_hygiene,
-        "memory_and_time_audit": manifest_v1_6_doc["stage1b_memory_and_time_audit"],
+        "memory_and_time_audit": manifest_v1_7_doc["stage1b_memory_and_time_audit"],
         "pinned_runtime_environment": pinned_runtime_env,
         "prereg_markdown_sha256": hashlib.sha256(prereg_path.read_bytes()).hexdigest(),
         "pytest_stdout": py_proc.stdout.strip(),
@@ -4077,6 +4554,17 @@ def run_flagship1_phase1a_preflight_remote() -> str:
                 "undeclared_ancestry_singleton_node_ids"
             ],
             "zero_cross_fold_verification": zero_cross_audit,
+        },
+        "v17_item3_wave3_driver_roster_live_audit": {
+            "n_llm_anchor_arms": roster_live_spec["n_llm_anchor_arms"],
+            "n_llm_derived_arms": roster_live_spec["n_llm_derived_arms"],
+            "n_total_llm_arms": roster_live_spec["n_total_llm_arms"],
+            "n_valid_paired_references": roster_live_spec["n_valid_paired_references"],
+            "n_vision_rows": roster_live_spec["n_vision_rows"],
+            "ordered_llm_arm_ids_sha256": roster_live_spec[
+                "ordered_llm_arm_ids_sha256"
+            ],
+            "per_shard_llm_arm_counts": roster_live_spec["per_shard_llm_arm_counts"],
         },
     }
     return json.dumps(payload, default=str, sort_keys=True)
@@ -4592,6 +5080,7 @@ def _prepare_stage1b_eval_only_splits(
         PINNED_STAGE1B_DATASET_REVISIONS,
         assert_eval_split_access_allowed,
         build_vision_eval_item_identities,
+        compute_deterministic_eval_bank_content_sha256,
         is_ifeval_item_fully_supported,
         load_hash_verified_split_cache,
         save_hash_verified_split_cache,
@@ -4658,7 +5147,19 @@ def _prepare_stage1b_eval_only_splits(
             expected_split_role="eval_only",
             expected_dataset_revisions=eval_revs,
         )
-        eval_bank_sha256 = str(eval_meta["content_sha256"])
+        eval_bank_sha256 = compute_deterministic_eval_bank_content_sha256(loaded)
+        if "pt_file_sha256" in eval_meta and str(
+            eval_meta.get("content_sha256", "")
+        ) != eval_bank_sha256:
+            raise RuntimeError(
+                f"Cached eval_splits content_sha256 drift: "
+                f"{eval_meta.get('content_sha256')} != {eval_bank_sha256}"
+            )
+        eval_pt_file_sha256 = str(
+            eval_meta.get("eval_splits_pt_file_sha256")
+            or eval_meta.get("pt_file_sha256")
+            or eval_meta.get("content_sha256", "")
+        )
         cached_bound_freeze_sha = str(
             (eval_meta.get("extra_meta") or {}).get("pre_eval_freeze_sha256")
             or (loaded.get("firewall_audit") or {}).get("pre_eval_freeze_sha256")
@@ -4674,10 +5175,12 @@ def _prepare_stage1b_eval_only_splits(
             fit_digest_index_path=fit_digest_index_path,
         )
         loaded["eval_bank_sha256"] = eval_bank_sha256
+        loaded["eval_splits_pt_file_sha256"] = eval_pt_file_sha256
         loaded["fit_bank_sha256"] = active_fit_sha
         loaded["firewall_audit"] = {
             **dict(loaded.get("firewall_audit") or {}),
             **live_audit,
+            "eval_splits_pt_file_sha256": eval_pt_file_sha256,
         }
         return loaded
 
@@ -5034,9 +5537,13 @@ def _prepare_stage1b_eval_only_splits(
     )
 
     vis_item_identities = {
-        "v1_fine": build_vision_eval_item_identities("v1_fine", v1_u8),
-        "v2_aerial": build_vision_eval_item_identities("v2_aerial", v2_u8),
-        "v3_robust": build_vision_eval_item_identities("v3_robust", v3_u8),
+        "v1_fine": build_vision_eval_item_identities("v1_fine", v1_u8, labels=v1_te_y),
+        "v2_aerial": build_vision_eval_item_identities(
+            "v2_aerial", v2_u8, labels=v2_te_y
+        ),
+        "v3_robust": build_vision_eval_item_identities(
+            "v3_robust", v3_u8, labels=v3_te_y
+        ),
     }
 
     ordered_eval_ids = [str(it["item_id"]) for it in eval_items_640]
@@ -5102,7 +5609,17 @@ def _prepare_stage1b_eval_only_splits(
             ),
         },
     )
-    eval_bank_sha256 = str(eval_meta["content_sha256"])
+    eval_bank_sha256 = compute_deterministic_eval_bank_content_sha256(payload)
+    if str(eval_meta["content_sha256"]) != eval_bank_sha256:
+        raise RuntimeError(
+            f"Deterministic eval_bank_sha256 mismatch vs split cache metadata: "
+            f"{eval_meta['content_sha256']} != {eval_bank_sha256}"
+        )
+    eval_pt_file_sha256 = str(
+        eval_meta.get("eval_splits_pt_file_sha256")
+        or eval_meta.get("pt_file_sha256")
+        or ""
+    )
     live_audit = verify_post_freeze_fit_eval_disjointness_and_bind(
         combined_fit_for_audit,
         payload,
@@ -5113,10 +5630,12 @@ def _prepare_stage1b_eval_only_splits(
         fit_digest_index_path=fit_digest_index_path,
     )
     payload["eval_bank_sha256"] = eval_bank_sha256
+    payload["eval_splits_pt_file_sha256"] = eval_pt_file_sha256
     payload["fit_bank_sha256"] = active_fit_sha
     payload["firewall_audit"] = {
         **dict(payload["firewall_audit"]),
         **live_audit,
+        "eval_splits_pt_file_sha256": eval_pt_file_sha256,
     }
     return payload
 
@@ -5190,62 +5709,99 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
     if device.startswith("cuda") and torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
+    if not eval_items_640:
+        raise ValueError("eval_items_640 must be non-empty")
+
     t_start = time.perf_counter()
     responses: list[str] = [""] * len(eval_items_640)
+    visited_indices: set[int] = set()
     total_out_tokens = 0
+    eff_bs = max(1, batch_size)
 
-    order = sorted(
-        range(len(eval_items_640)),
-        key=lambda i: int(eval_items_640[i]["max_new_tokens"]),
-    )
-    with torch.no_grad():
-        for b0 in range(0, len(order), max(1, batch_size)):
-            idxs = order[b0 : b0 + max(1, batch_size)]
-            max_new = max(int(eval_items_640[i]["max_new_tokens"]) for i in idxs)
-            prompts: list[str] = []
-            for i in idxs:
-                raw_p = str(eval_items_640[i]["prompt"])
-                if getattr(tokenizer, "chat_template", None):
-                    try:
-                        prompts.append(
-                            tokenizer.apply_chat_template(
-                                [{"role": "user", "content": raw_p}],
-                                tokenize=False,
-                                add_generation_prompt=True,
-                                enable_thinking=False,
-                            )
-                        )
-                    except TypeError:
-                        prompts.append(
-                            tokenizer.apply_chat_template(
-                                [{"role": "user", "content": raw_p}],
-                                tokenize=False,
-                                add_generation_prompt=True,
-                            )
-                        )
-                else:
-                    prompts.append(raw_p)
-
-            enc = tokenizer(
-                prompts,
-                return_tensors="pt",
-                padding=True,
-                truncation=True,
-                max_length=1024,
-            ).to(device)
-            in_len = int(enc["input_ids"].shape[1])
-            gen_ids = model.generate(
-                **enc,
-                max_new_tokens=max_new,
-                do_sample=False,
-                pad_token_id=tokenizer.pad_token_id,
-                use_cache=True,
+    # Item 1 (v1.7): Group original indices 0..N-1 strictly by exact max_new_tokens cap FIRST
+    # before slicing eff_bs batches so boundary batches NEVER mix caps (`0` cap overages!).
+    buckets_by_cap: dict[int, list[int]] = {}
+    for orig_i, item_doc in enumerate(eval_items_640):
+        item_cap = int(item_doc["max_new_tokens"])
+        if item_cap <= 0:
+            raise ValueError(
+                f"Invalid non-positive max_new_tokens={item_cap} at index {orig_i}"
             )
-            new_toks = gen_ids[:, in_len:]
-            total_out_tokens += int((new_toks != tokenizer.pad_token_id).sum().item())
-            decoded = tokenizer.batch_decode(new_toks, skip_special_tokens=True)
-            for loc_i, orig_idx in enumerate(idxs):
-                responses[orig_idx] = decoded[loc_i]
+        buckets_by_cap.setdefault(item_cap, []).append(orig_i)
+
+    with torch.no_grad():
+        for cap in sorted(buckets_by_cap):
+            bucket = buckets_by_cap[cap]
+            for b0 in range(0, len(bucket), eff_bs):
+                idxs = bucket[b0 : b0 + eff_bs]
+                if not all(int(eval_items_640[i]["max_new_tokens"]) == cap for i in idxs):
+                    bad_caps = [
+                        (i, int(eval_items_640[i]["max_new_tokens"]))
+                        for i in idxs
+                        if int(eval_items_640[i]["max_new_tokens"]) != cap
+                    ]
+                    raise ValueError(
+                        f"Mixed max_new_tokens caps in generation batch (expected cap={cap}): "
+                        f"{bad_caps}"
+                    )
+                prompts: list[str] = []
+                for i in idxs:
+                    raw_p = str(eval_items_640[i]["prompt"])
+                    if getattr(tokenizer, "chat_template", None):
+                        try:
+                            prompts.append(
+                                tokenizer.apply_chat_template(
+                                    [{"role": "user", "content": raw_p}],
+                                    tokenize=False,
+                                    add_generation_prompt=True,
+                                    enable_thinking=False,
+                                )
+                            )
+                        except TypeError:
+                            prompts.append(
+                                tokenizer.apply_chat_template(
+                                    [{"role": "user", "content": raw_p}],
+                                    tokenize=False,
+                                    add_generation_prompt=True,
+                                )
+                            )
+                    else:
+                        prompts.append(raw_p)
+
+                enc = tokenizer(
+                    prompts,
+                    return_tensors="pt",
+                    padding=True,
+                    truncation=True,
+                    max_length=1024,
+                ).to(device)
+                in_len = int(enc["input_ids"].shape[1])
+                gen_ids = model.generate(
+                    **enc,
+                    max_new_tokens=cap,
+                    do_sample=False,
+                    pad_token_id=tokenizer.pad_token_id,
+                    use_cache=True,
+                )
+                new_toks = gen_ids[:, in_len:]
+                if int(new_toks.shape[1]) > cap:
+                    raise RuntimeError(
+                        f"model.generate exceeded max_new_tokens cap={cap} on arm {arm_id!r}: "
+                        f"emitted {int(new_toks.shape[1])} generated tokens"
+                    )
+                total_out_tokens += int(
+                    (new_toks != tokenizer.pad_token_id).sum().item()
+                )
+                decoded = tokenizer.batch_decode(new_toks, skip_special_tokens=True)
+                for loc_i, orig_idx in enumerate(idxs):
+                    responses[orig_idx] = decoded[loc_i]
+                    visited_indices.add(orig_idx)
+
+    if len(visited_indices) != len(eval_items_640):
+        raise RuntimeError(
+            f"Incomplete bucketed generation scatter: visited {len(visited_indices)} "
+            f"!= {len(eval_items_640)}"
+        )
 
     gen_elapsed = max(time.perf_counter() - t_start, 1e-6)
     peak_vram = (
@@ -5352,6 +5908,44 @@ def _generate_and_grade_nonexec_llm_on_640_aa_mirror(
     return out_bundle
 
 
+def _compute_fail_closed_paired_deltas_for_finalized_arms(
+    finalized_arms: dict[str, dict[str, Any]],
+    sub_scores_by_arm: Mapping[str, Mapping[str, Sequence[float]]],
+    sub_item_ids_by_arm: Mapping[str, Mapping[str, Sequence[str]]],
+    paired_refs_map: Mapping[str, str],
+    *,
+    n_bootstrap: int = 1000,
+) -> None:
+    """Fail-closed paired hierarchical delta loop (never silently omits absent references)."""
+    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+        compute_hierarchical_aa_mirror_bootstrap,
+    )
+
+    for aid, ref_aid in paired_refs_map.items():
+        if aid not in sub_scores_by_arm or aid not in finalized_arms:
+            raise KeyError(
+                f"Paired delta target arm {aid!r} absent from sub_scores_by_arm!"
+            )
+        if ref_aid not in sub_scores_by_arm or ref_aid not in finalized_arms:
+            raise KeyError(
+                f"Paired delta reference arm {ref_aid!r} (for {aid!r}) absent from sub_scores_by_arm!"
+            )
+        if finalized_arms[aid]["item_ids"] != finalized_arms[ref_aid]["item_ids"]:
+            raise ValueError(
+                f"Paired delta item_ids mismatch between {aid!r} and {ref_aid!r}!"
+            )
+        p_boot = compute_hierarchical_aa_mirror_bootstrap(
+            sub_scores_by_arm[aid],
+            reference_subbenchmark_scores=sub_scores_by_arm[ref_aid],
+            item_ids_by_subbenchmark=sub_item_ids_by_arm[aid],
+            reference_item_ids_by_subbenchmark=sub_item_ids_by_arm[ref_aid],
+            n_bootstrap=n_bootstrap,
+        )
+        finalized_arms[aid]["paired_delta_vs_origin"] = p_boot[
+            "paired_delta_vs_reference"
+        ]
+
+
 @app.function(
     cpu=2.0,
     memory=FLAGSHIP1_ISOLATED_JUDGE_MEMORY_MB,
@@ -5381,6 +5975,7 @@ def run_flagship1_isolated_cpu_code_judge_remote(
     from model_zoo.muat_lib.hyper_tangent_flagship1 import (
         STAGE1B_LLM_EVAL_SAMPLE_SPEC,
         STAGE1B_VISION_EVAL_SAMPLE_SPEC,
+        WAVE3_REQUIRED_5TUPLE_SHA256_KEYS,
         collect_shard_runtime_telemetry,
         compute_hierarchical_aa_mirror_bootstrap,
         evaluate_held_out_family_linear_geometry,
@@ -5388,22 +5983,83 @@ def run_flagship1_isolated_cpu_code_judge_remote(
         format_shard_telemetry_table_row,
         render_and_verify_flagship1_stage1_report,
         run_isolated_cpu_code_judge_batch,
+        validate_eval_arm_bundles_bijection_and_order,
     )
 
     t0 = time.perf_counter()
+    arm_bundles = list(judge_payload.get("arm_bundles") or [])
+    paired_refs_map = {
+        str(k): str(v)
+        for k, v in dict(judge_payload.get("paired_reference_by_arm") or {}).items()
+    }
+    asm_spec = judge_payload.get("assemble_stage1_report_bundle")
+    expected_n_per_sub = int(judge_payload.get("expected_n_per_subbenchmark", 64))
+    n_boot_draws = int(judge_payload.get("n_bootstrap", 1000))
+
+    # Item 2 (v1.7): Fail-closed pre-judge bundle bijection, 5-digest, order, & reference validation
+    # BEFORE executing any candidate coding jobs!
+    bundle_audit: dict[str, Any] | None = None
+    if arm_bundles or paired_refs_map or isinstance(asm_spec, Mapping):
+        bundle_audit = validate_eval_arm_bundles_bijection_and_order(
+            arm_bundles,
+            expected_n_per_subbenchmark=expected_n_per_sub,
+        )
+        local_arm_set = set(bundle_audit["ordered_arm_ids"])
+        for aid_chk, ref_aid_chk in paired_refs_map.items():
+            if aid_chk not in local_arm_set:
+                raise KeyError(
+                    f"Paired reference target arm {aid_chk!r} missing from judge arm_bundles!"
+                )
+            if ref_aid_chk not in local_arm_set:
+                raise KeyError(
+                    f"Paired reference arm {ref_aid_chk!r} (for {aid_chk!r}) missing from judge arm_bundles!"
+                )
+        if isinstance(asm_spec, Mapping):
+            pre_sh4_fin = dict(asm_spec.get("shard4_finalized_arms") or {})
+            if not set(pre_sh4_fin).isdisjoint(local_arm_set):
+                overlap_a = sorted(set(pre_sh4_fin) & local_arm_set)
+                raise ValueError(
+                    f"Overlapping arm_ids between shard4_finalized_arms and Judge #2 arm_bundles: {overlap_a}"
+                )
+            can_5 = bundle_audit["canonical_5tuple_sha256"]
+            can_ids = bundle_audit["canonical_ordered_item_ids"]
+            for sh4_aid, sh4_doc in pre_sh4_fin.items():
+                if not isinstance(sh4_doc, Mapping):
+                    raise TypeError(
+                        f"shard4_finalized_arms[{sh4_aid!r}] must be a Mapping"
+                    )
+                for k_sha in WAVE3_REQUIRED_5TUPLE_SHA256_KEYS:
+                    if str(sh4_doc.get(k_sha, "")) != can_5[k_sha]:
+                        raise ValueError(
+                            f"shard4_finalized_arms[{sh4_aid!r}] {k_sha} mismatch vs Judge #2!"
+                        )
+                if [str(x) for x in sh4_doc.get("item_ids", ())] != can_ids:
+                    raise ValueError(
+                        f"shard4_finalized_arms[{sh4_aid!r}] item_ids order mismatch vs Judge #2!"
+                    )
+            combined_arm_set = set(pre_sh4_fin) | local_arm_set
+            for a_repo_k, arm_target_k in dict(
+                asm_spec.get("anchor_repo_to_arm_id") or {}
+            ).items():
+                if str(arm_target_k) not in combined_arm_set:
+                    raise KeyError(
+                        f"anchor_repo_to_arm_id target {arm_target_k!r} (repo {a_repo_k!r}) "
+                        "missing from combined Wave-3 finalized arms!"
+                    )
+
     batch_res = run_isolated_cpu_code_judge_batch(
         judge_payload,
         forbidden_volume_path="/vol/flagship1",
     )
 
     # Optional post-judge arm metric aggregation (hierarchical 0.25 x 4 bootstrap + per-item export)
-    arm_bundles = list(judge_payload.get("arm_bundles") or [])
     judged_by_arm_item: dict[tuple[str, str], dict[str, Any]] = {
         (str(r["arm_id"]), str(r["item_id"])): r for r in batch_res["results"]
     }
 
     finalized_arms: dict[str, dict[str, Any]] = {}
     sub_scores_by_arm: dict[str, dict[str, list[float]]] = {}
+    sub_item_ids_by_arm: dict[str, dict[str, list[str]]] = {}
 
     for ab in arm_bundles:
         aid = str(ab["arm_id"])
@@ -5415,20 +6071,28 @@ def run_flagship1_isolated_cpu_code_judge_remote(
             )
         for cj in ab["coding_judge_jobs"]:
             iid = str(cj["item_id"])
+            if (aid, iid) not in judged_by_arm_item:
+                raise KeyError(
+                    f"Missing graded coding result for ({aid!r}, {iid!r}) in isolated CPU judge!"
+                )
             jr = judged_by_arm_item[(aid, iid)]
             score_by_id[iid] = (str(cj["sub_benchmark"]), float(jr["score"]))
 
         ordered_ids = [str(x) for x in ab["ordered_item_ids"]]
         per_item_scores: list[float] = []
         per_sub: dict[str, list[float]] = {}
+        per_sub_ids: dict[str, list[str]] = {}
         for iid in ordered_ids:
             sb_name, sc_val = score_by_id[iid]
             per_item_scores.append(sc_val)
             per_sub.setdefault(sb_name, []).append(sc_val)
+            per_sub_ids.setdefault(sb_name, []).append(iid)
         sub_scores_by_arm[aid] = per_sub
+        sub_item_ids_by_arm[aid] = per_sub_ids
         boot_doc = compute_hierarchical_aa_mirror_bootstrap(
             per_sub,
-            n_bootstrap=1000,
+            item_ids_by_subbenchmark=per_sub_ids,
+            n_bootstrap=n_boot_draws,
         )
         finalized_arms[aid] = {
             "aa_mirror_composite_95ci": boot_doc["aa_mirror_composite_95ci"],
@@ -5436,11 +6100,11 @@ def run_flagship1_isolated_cpu_code_judge_remote(
             "arm_id": aid,
             "bootstrap_95ci": boot_doc["aa_mirror_composite_95ci"],
             "efficiency_metrology": ab["efficiency_metrology"],
-            "eval_bank_sha256": ab.get("eval_bank_sha256", ""),
+            "eval_bank_sha256": ab["eval_bank_sha256"],
             "eval_item_manifest_sha256": ab["eval_item_manifest_sha256"],
-            "fit_bank_sha256": ab.get("fit_bank_sha256", ""),
+            "fit_bank_sha256": ab["fit_bank_sha256"],
             "item_ids": ordered_ids,
-            "n_items_per_sub_benchmark": 64,
+            "n_items_per_sub_benchmark": expected_n_per_sub,
             "n_total_items": len(ordered_ids),
             "per_item_results": [
                 [iid, sc]
@@ -5450,31 +6114,46 @@ def run_flagship1_isolated_cpu_code_judge_remote(
             "pillar_95ci": boot_doc["pillar_95ci"],
             "pillar_scores": boot_doc["pillar_scores"],
             "pre_eval_freeze_sha256": ab["pre_eval_freeze_sha256"],
-            "selected_weights_and_readouts_sha256": ab.get(
-                "selected_weights_and_readouts_sha256", ""
-            ),
+            "selected_weights_and_readouts_sha256": ab[
+                "selected_weights_and_readouts_sha256"
+            ],
             "sub_benchmark_scores": boot_doc["subbenchmark_scores"],
         }
 
-    # Add paired hierarchical deltas against specified reference arms (e.g., Origin z=0)
-    for aid, ref_aid in dict(judge_payload.get("paired_reference_by_arm") or {}).items():
-        if aid in sub_scores_by_arm and ref_aid in sub_scores_by_arm:
-            p_boot = compute_hierarchical_aa_mirror_bootstrap(
-                sub_scores_by_arm[aid],
-                reference_subbenchmark_scores=sub_scores_by_arm[ref_aid],
-                n_bootstrap=1000,
-            )
-            finalized_arms[aid]["paired_delta_vs_origin"] = p_boot[
-                "paired_delta_vs_reference"
-            ]
+    # Add paired hierarchical deltas against specified reference arms (NEVER silently skip!)
+    _compute_fail_closed_paired_deltas_for_finalized_arms(
+        finalized_arms,
+        sub_scores_by_arm,
+        sub_item_ids_by_arm,
+        paired_refs_map,
+        n_bootstrap=n_boot_draws,
+    )
 
     assembled_stage1: dict[str, Any] | None = None
-    asm_spec = judge_payload.get("assemble_stage1_report_bundle")
     if isinstance(asm_spec, dict):
         import torch
 
+        assert bundle_audit is not None
+        sh4_fin_arms = dict(asm_spec.get("shard4_finalized_arms") or {})
+        if not set(sh4_fin_arms).isdisjoint(set(finalized_arms)):
+            raise ValueError(
+                "Disjointness violation between shard4_finalized_arms and finalized_arms!"
+            )
+        canonical_5tuple = bundle_audit["canonical_5tuple_sha256"]
+        canonical_item_ids = bundle_audit["canonical_ordered_item_ids"]
+        for sh4_aid, sh4_entry in sh4_fin_arms.items():
+            for k_sha in WAVE3_REQUIRED_5TUPLE_SHA256_KEYS:
+                if str(sh4_entry.get(k_sha, "")) != canonical_5tuple[k_sha]:
+                    raise ValueError(
+                        f"shard4_finalized_arms[{sh4_aid!r}] {k_sha} mismatch in report assembly!"
+                    )
+            if [str(x) for x in sh4_entry.get("item_ids", ())] != canonical_item_ids:
+                raise ValueError(
+                    f"shard4_finalized_arms[{sh4_aid!r}] item_ids mismatch in report assembly!"
+                )
+
         all_arms = {
-            **dict(asm_spec.get("shard4_finalized_arms") or {}),
+            **sh4_fin_arms,
             **finalized_arms,
         }
         anchor_repo_to_arm = dict(asm_spec["anchor_repo_to_arm_id"])
@@ -5483,8 +6162,14 @@ def run_flagship1_isolated_cpu_code_judge_remote(
         }
         lofo_records: list[dict[str, Any]] = []
         for a_repo, arm_key in sorted(anchor_repo_to_arm.items()):
-            if a_repo not in atlas_by_node or arm_key not in all_arms:
-                continue
+            if arm_key not in all_arms:
+                raise KeyError(
+                    f"anchor_repo_to_arm_id target {arm_key!r} (for {a_repo!r}) missing from all_arms!"
+                )
+            if a_repo not in atlas_by_node:
+                raise KeyError(
+                    f"anchor_repo_to_arm_id repo {a_repo!r} missing from shard0_atlas_records!"
+                )
             ev_a = all_arms[arm_key]
             ar = atlas_by_node[a_repo]
             ar["aa_mirror_measured"] = ev_a["pillar_scores"]
@@ -5701,7 +6386,7 @@ def run_flagship1_isolated_cpu_code_judge_remote(
             "regime_a_llm_table_rows": regime_a_rows,
             "regime_b_llm_table_rows": regime_b_rows,
             "same_size_post_training_geometries": same_size_geoms,
-            "schema_version": "muat_flagship1_stage1_results_v1_6",
+            "schema_version": "muat_flagship1_stage1_results_v1_7",
             "vision_eval_sample_spec": STAGE1B_VISION_EVAL_SAMPLE_SPEC,
             "vision_eval_table_rows": asm_spec["vision_eval_rows"],
         }
@@ -5838,7 +6523,7 @@ def run_stage1b_fit_gpu_worker(
     census_bytes = (m6_dir / "flagship1_phase1a_census.json").read_bytes()
     census_sha = hashlib.sha256(census_bytes).hexdigest()
     census_doc = json.loads(census_bytes.decode("utf-8"))
-    manifest_doc = build_flagship1_phase1a_manifest_v1_6(
+    manifest_doc = build_flagship1_phase1a_manifest_v1_7(
         census_doc,
         census_sha,
         pinned_runtime_env=pinned_env,
@@ -5854,6 +6539,16 @@ def run_stage1b_fit_gpu_worker(
     s1_by_repo = {
         str(m["repo_id"]): dict(m) for m in manifest_doc["stage1_active_models"]
     }
+    roster_spec = derive_canonical_wave3_arm_roster_spec(manifest_doc)
+    if (
+        roster_spec["ordered_llm_arm_ids_sha256"]
+        != PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256
+    ):
+        raise RuntimeError(
+            "Wave-3 driver roster SHA-256 mismatch at eval worker startup: "
+            f"{roster_spec['ordered_llm_arm_ids_sha256']} != "
+            f"{PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256}"
+        )
 
     if shard_id == 3:
         flagship1_stage1b_volume.reload()
@@ -7512,17 +8207,19 @@ def run_stage1b_fit_gpu_worker(
 def run_stage1b_eval_gpu_worker(
     shard_spec: dict[str, Any],
 ) -> dict[str, Any]:
-    """Astra-gated Wave-3 L4 GPU post-freeze evaluation worker (`Shards 4..6`, `timeout=2400s`, `v1.6`).
+    """Astra-gated Wave-3 L4 GPU post-freeze evaluation worker (`Shards 4..6`, `timeout=2400s`, `v1.7`).
 
     Enforces:
       - Startup `verify_pinned_runtime_environment()` across all 20 `==`-pinned container packages,
       - Top-of-worker `verify_pre_eval_freeze_manifest(..., verify_checkpoints_on_disk=True)`
         BEFORE touching any Wave-1 shard bundle, Wave-2 checkpoint, or held-out `D_eval` item,
       - Zero execution of model-generated Python on GPU (AST-enforced),
-      - 3-way Wave-3 evaluation split (`Shard 4` Vision + `19` Sub-1B LLM arms @ `batch_size=32`;
-        `Shard 5` `14` `1B-1.78B` published LLM anchors @ `batch_size=24`; `Shard 6` `12`
+      - Driver-derived 3-way Wave-3 evaluation split (`Shard 4` `14` Vision rows + `15` Sub-1B LLM
+        arms [`8` anchors + `7` derived] @ exact-cap bucketed `batch_size=32`; `Shard 5` `15`
+        `1B-1.78B` published LLM anchors @ exact-cap bucketed `batch_size=24`; `Shard 6` `12`
         `1.5B/1.7B/Llama-1B` decoded, INT8, ablation 1-3, merge TA/TIES/DARE/Naive, & Regime-B
-        arms @ `batch_size=24`), preserving 100% of registered arms unchanged!
+        arms @ exact-cap bucketed `batch_size=24`; `42` total LLM arms, SHA-256
+        `9adcca618d2ba7f7832d9c806e64fd531b1d5404d297dc17ddb52467d3aaf8d9`).
     """
     import gc
     import sys
@@ -7584,7 +8281,7 @@ def run_stage1b_eval_gpu_worker(
     census_bytes = (m6_dir / "flagship1_phase1a_census.json").read_bytes()
     census_sha = hashlib.sha256(census_bytes).hexdigest()
     census_doc = json.loads(census_bytes.decode("utf-8"))
-    manifest_doc = build_flagship1_phase1a_manifest_v1_6(
+    manifest_doc = build_flagship1_phase1a_manifest_v1_7(
         census_doc,
         census_sha,
         pinned_runtime_env=pinned_env,
@@ -7599,6 +8296,16 @@ def run_stage1b_eval_gpu_worker(
     s1_by_repo = {
         str(m["repo_id"]): dict(m) for m in manifest_doc["stage1_active_models"]
     }
+    roster_spec = derive_canonical_wave3_arm_roster_spec(manifest_doc)
+    if (
+        roster_spec["ordered_llm_arm_ids_sha256"]
+        != PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256
+    ):
+        raise RuntimeError(
+            "Wave-3 driver roster SHA-256 mismatch at eval worker startup: "
+            f"{roster_spec['ordered_llm_arm_ids_sha256']} != "
+            f"{PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256}"
+        )
 
     flagship1_stage1b_volume.reload()
 
@@ -8230,17 +8937,45 @@ def run_stage1b_eval_gpu_worker(
                 f"anchor:{rb_06_repo}"
             )
 
+            expected_sh4_arms = list(
+                roster_spec["per_shard_ordered_llm_arm_ids"]["shard_4"]
+            )
+            emitted_sh4_arms = [str(ab["arm_id"]) for ab in arm_bundles_sh4]
+            if emitted_sh4_arms != expected_sh4_arms:
+                raise RuntimeError(
+                    f"Shard-4 emitted LLM arm slice mismatch vs derived roster: "
+                    f"{emitted_sh4_arms} != {expected_sh4_arms}"
+                )
+            if (
+                len(vision_anchor_results) != int(roster_spec["n_vision_anchor_rows"])
+                or len(vision_rows) != int(roster_spec["n_vision_regime_a_rows"])
+                or len(vision_anchor_results) + len(vision_rows)
+                != int(roster_spec["n_vision_rows"])
+            ):
+                raise RuntimeError(
+                    f"Shard-4 Vision row count mismatch: anchors={len(vision_anchor_results)}, "
+                    f"regime_a={len(vision_rows)}, expected_total={roster_spec['n_vision_rows']}"
+                )
+
             runtime_telemetry = collect_shard_runtime_telemetry(t0)
             out_doc = {
                 "anchor_repo_to_arm_id": anchor_repo_to_arm_sh4,
                 "arm_bundles": arm_bundles_sh4,
                 "batch_size": FLAGSHIP1_WAVE3_SUB1B_LLM_BATCH_SIZE,
+                "canonical_wave3_ordered_llm_arm_ids_sha256": roster_spec[
+                    "ordered_llm_arm_ids_sha256"
+                ],
                 "elapsed_sec": round(time.perf_counter() - t0, 3),
+                "eval_bank_sha256": eval_sha,
+                "eval_item_manifest_sha256": eval_manifest_sha,
+                "fit_bank_sha256": fit_sha,
+                "ordered_shard_llm_arm_ids": emitted_sh4_arms,
                 "paired_reference_by_arm": paired_refs_sh4,
                 "peft_imported_during_standalone_reload": False,
                 "pinned_runtime_environment": pinned_env,
                 "pre_eval_freeze_sha256": pre_sha,
                 "runtime_telemetry": runtime_telemetry,
+                "selected_weights_and_readouts_sha256": sel_sha,
                 "shard_id": shard_id,
                 "shard_role": shard_role,
                 "sub1b_regime_a_row_specs": sub1b_rega_specs,
@@ -8255,7 +8990,7 @@ def run_stage1b_eval_gpu_worker(
             return out_doc
 
         # --------------------------------------------------------------
-        # WAVE 3 · SHARD 5: Post-Freeze 1B-1.78B Published Anchors ONLY (`14` arms @ `batch_size=24`)
+        # WAVE 3 - SHARD 5: Post-Freeze 1B-1.78B Published Anchors ONLY (`15` arms @ `batch_size=24`)
         # --------------------------------------------------------------
         if shard_id == 5:
             if "peft" in sys.modules:
@@ -8310,16 +9045,35 @@ def run_stage1b_eval_gpu_worker(
                 gc.collect()
                 torch.cuda.empty_cache()
 
+            expected_sh5_arms = list(
+                roster_spec["per_shard_ordered_llm_arm_ids"]["shard_5"]
+            )
+            emitted_sh5_arms = [str(ab["arm_id"]) for ab in arm_bundles_sh5]
+            if emitted_sh5_arms != expected_sh5_arms:
+                raise RuntimeError(
+                    f"Shard-5 emitted LLM arm slice mismatch vs derived roster: "
+                    f"{emitted_sh5_arms} != {expected_sh5_arms}"
+                )
+
             runtime_telemetry = collect_shard_runtime_telemetry(t0)
             out_doc = {
                 "anchor_repo_to_arm_id": anchor_repo_to_arm_sh5,
                 "arm_bundles": arm_bundles_sh5,
                 "batch_size": FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
+                "canonical_wave3_ordered_llm_arm_ids_sha256": roster_spec[
+                    "ordered_llm_arm_ids_sha256"
+                ],
                 "elapsed_sec": round(time.perf_counter() - t0, 3),
+                "eval_bank_sha256": eval_sha,
+                "eval_item_manifest_sha256": eval_manifest_sha,
+                "fit_bank_sha256": fit_sha,
+                "ordered_shard_llm_arm_ids": emitted_sh5_arms,
+                "paired_reference_by_arm": {},
                 "peft_imported_during_standalone_reload": False,
                 "pinned_runtime_environment": pinned_env,
                 "pre_eval_freeze_sha256": pre_sha,
                 "runtime_telemetry": runtime_telemetry,
+                "selected_weights_and_readouts_sha256": sel_sha,
                 "shard_id": shard_id,
                 "shard_role": shard_role,
             }
@@ -8548,9 +9302,11 @@ def run_stage1b_eval_gpu_worker(
                 slug = str(rb_meta["export_slug"])
                 rb_arch = str(rb_meta["arch_family"])
                 rb_path = ckpt_dir / slug
-                if not rb_path.exists():
-                    continue
                 rb_arm_id = f"regb_{rb_key}:hyper_tangent_bf16"
+                if not rb_path.exists():
+                    raise RuntimeError(
+                        f"Missing required Wave-2 Regime-B checkpoint '{rb_path}' for {rb_arm_id}!"
+                    )
                 rb_rel = AutoModelForCausalLM.from_pretrained(
                     str(rb_path), dtype=torch.bfloat16, trust_remote_code=False
                 ).to("cuda")
@@ -8638,6 +9394,16 @@ def run_stage1b_eval_gpu_worker(
                 **dict(fit_splits.get("fit_firewall_pre_audit") or {}),
             }
 
+            expected_sh6_arms = list(
+                roster_spec["per_shard_ordered_llm_arm_ids"]["shard_6"]
+            )
+            emitted_sh6_arms = [str(ab["arm_id"]) for ab in arm_bundles_sh6]
+            if emitted_sh6_arms != expected_sh6_arms:
+                raise RuntimeError(
+                    f"Shard-6 emitted LLM arm slice mismatch vs derived roster: "
+                    f"{emitted_sh6_arms} != {expected_sh6_arms}"
+                )
+
             runtime_telemetry = collect_shard_runtime_telemetry(t0)
             out_doc = {
                 "ablation3_parity_audit": ckpt_doc[
@@ -8646,6 +9412,9 @@ def run_stage1b_eval_gpu_worker(
                 "arm_bundles": arm_bundles_sh6,
                 "atlas_reconciliation": sh0["atlas_reconciliation"],
                 "batch_size": FLAGSHIP1_WAVE3_1B_PLUS_LLM_BATCH_SIZE,
+                "canonical_wave3_ordered_llm_arm_ids_sha256": roster_spec[
+                    "ordered_llm_arm_ids_sha256"
+                ],
                 "continuous_spectrum_and_qr_diagnostics": sh0[
                     "continuous_spectrum_and_qr_diagnostics"
                 ],
@@ -8653,7 +9422,11 @@ def run_stage1b_eval_gpu_worker(
                     "cross_scale_size_and_training_contrasts"
                 ],
                 "elapsed_sec": round(time.perf_counter() - t0, 3),
+                "eval_bank_sha256": eval_sha,
+                "eval_item_manifest_sha256": eval_manifest_sha,
                 "firewall_audit": combined_fw_audit,
+                "fit_bank_sha256": fit_sha,
+                "ordered_shard_llm_arm_ids": emitted_sh6_arms,
                 "paired_reference_by_arm": paired_refs_sh6,
                 "peft_imported_during_standalone_reload": False,
                 "pinned_runtime_environment": pinned_env,
@@ -8667,6 +9440,7 @@ def run_stage1b_eval_gpu_worker(
                 "same_size_post_training_geometries": sh0[
                     "same_size_post_training_geometries"
                 ],
+                "selected_weights_and_readouts_sha256": sel_sha,
                 "shard0_atlas_records": sh0["atlas_records"],
                 "shard_id": shard_id,
                 "shard_role": shard_role,
@@ -8689,7 +9463,7 @@ def main(
     confirm_astra_flagship1_stage1b_approved: bool = False,
     authoritative_reservation_entry_id: str = "",
 ) -> None:
-    """Execute Flagship 1 Phase 1A v1.6 CPU preflight or Astra-gated Stage-1B 7xL4 + 2xJudge run.
+    """Execute Flagship 1 Phase 1A v1.7 CPU preflight or Astra-gated Stage-1B 7xL4 + 2xJudge run.
 
     Pure-stdlib local entrypoint safe to run on `agents.zeno` (zero PyTorch / NumPy imports!).
     """
@@ -8720,7 +9494,7 @@ def main(
         if "shared_project_billing_registry.json" in str(reg_path):
             raise RuntimeError(
                 "Single-writer ledger isolation guard: set "
-                "MUAT_AUTHORITATIVE_BILLING_REGISTRY=/tmp/flagship1_v1_6_billing.json!"
+                "MUAT_AUTHORITATIVE_BILLING_REGISTRY=/tmp/flagship1_v1_7_billing.json!"
             )
 
         guard = ProjectBillingGuard(reg_path)
@@ -8730,10 +9504,10 @@ def main(
         )
         active_aid = str(getattr(app, "app_id", "") or "")
 
-        # 1. Off-Pi CPU preflight (pinned env, 13-file historical SHA check, Ruff, pytest, F1..F10, manifest_v1_6)
+        # 1. Off-Pi CPU preflight (pinned env, 15-file historical SHA check, Ruff, pytest, F1..F10, manifest_v1_7)
         spec_preflight = BatchReservationSpec(
             study_id=FLAGSHIP1_STUDY_ID,
-            stage="flagship1_phase1a_v1_6_cpu_preflight",
+            stage="flagship1_phase1a_v1_7_cpu_preflight",
             decorated_timeout_sec=FLAGSHIP1_PHASE1A_CPU_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP1_CPU_RATE_USD_PER_HR,
@@ -8767,7 +9541,7 @@ def main(
         # 2. Live Modal smoke test of isolated CPU code judge (`block_network=True, secrets=[], volumes={}`)
         spec_judge_smoke = BatchReservationSpec(
             study_id=FLAGSHIP1_STUDY_ID,
-            stage="flagship1_phase1a_v1_6_isolated_cpu_judge_smoke",
+            stage="flagship1_phase1a_v1_7_isolated_cpu_judge_smoke",
             decorated_timeout_sec=FLAGSHIP1_ISOLATED_JUDGE_TIMEOUT_SEC,
             n_workers=1,
             rate_usd_per_hr=FLAGSHIP1_CPU_RATE_USD_PER_HR,
@@ -8847,21 +9621,24 @@ def main(
         this_run_effective_usd = round(
             cum_flagship1_usd - pre_run_flagship1_usd, 6
         )
-        incremental_v16_effective_usd = round(
-            cum_flagship1_usd - FLAGSHIP1_PRIOR_RETAINED_STUDY_SPEND_USD, 6
+        incremental_v17_effective_usd = round(
+            cum_flagship1_usd - FLAGSHIP1_PRE_V17_RETAINED_STUDY_SPEND_USD, 6
         )
         if (
             this_run_effective_usd
-            > FLAGSHIP1_V16_INCREMENTAL_CPU_PREFLIGHT_CAP_USD + 1e-9
+            > FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD + 1e-9
+            or incremental_v17_effective_usd
+            > FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD + 1e-9
         ):
             raise RuntimeError(
-                f"v1.6 single-run CPU preflight spend ${this_run_effective_usd:.6f} > "
-                f"${FLAGSHIP1_V16_INCREMENTAL_CPU_PREFLIGHT_CAP_USD:.2f} authorized cap!"
+                f"v1.7 cumulative CPU preflight spend ${incremental_v17_effective_usd:.6f} "
+                f"(this run ${this_run_effective_usd:.6f}) > "
+                f"${FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD:.2f} authorized cap!"
             )
-        if cum_flagship1_usd > FLAGSHIP1_PRE_V16_STAGE1B_STUDY_CEILING_USD + 1e-9:
+        if cum_flagship1_usd > FLAGSHIP1_PRE_V17_STAGE1B_STUDY_CEILING_USD + 1e-9:
             raise RuntimeError(
                 f"Pre-Stage-1B cumulative Flagship-1 spend ${cum_flagship1_usd:.6f} > "
-                f"${FLAGSHIP1_PRE_V16_STAGE1B_STUDY_CEILING_USD:.2f} ceiling!"
+                f"${FLAGSHIP1_PRE_V17_STAGE1B_STUDY_CEILING_USD:.2f} ceiling!"
             )
         flagship1_entries = [
             dict(e)
@@ -8869,14 +9646,14 @@ def main(
             if e.get("study_id") == FLAGSHIP1_STUDY_ID
         ]
 
-        # Emit flagship1_phase1a_manifest_v1_6.json (leaving all 13 historical artifacts untouched!)
-        manifest_v1_6_doc = res.pop("manifest_v1_6_doc")
-        manifest_v1_6_out = m6_dir / "flagship1_phase1a_manifest_v1_6.json"
-        man_v1_6_txt = json.dumps(manifest_v1_6_doc, indent=2, sort_keys=True) + "\n"
-        manifest_v1_6_out.write_text(man_v1_6_txt, encoding="utf-8")
-        man_v1_6_sha = hashlib.sha256(man_v1_6_txt.encode("utf-8")).hexdigest()
-        if man_v1_6_sha != res["manifest_v1_6_sha256"]:
-            raise RuntimeError("Manifest v1.6 SHA-256 serialization mismatch!")
+        # Emit flagship1_phase1a_manifest_v1_7.json (leaving all 15 historical artifacts untouched!)
+        manifest_v1_7_doc = res.pop("manifest_v1_7_doc")
+        manifest_v1_7_out = m6_dir / "flagship1_phase1a_manifest_v1_7.json"
+        man_v1_7_txt = json.dumps(manifest_v1_7_doc, indent=2, sort_keys=True) + "\n"
+        manifest_v1_7_out.write_text(man_v1_7_txt, encoding="utf-8")
+        man_v1_7_sha = hashlib.sha256(man_v1_7_txt.encode("utf-8")).hexdigest()
+        if man_v1_7_sha != res["manifest_v1_7_sha256"]:
+            raise RuntimeError("Manifest v1.7 SHA-256 serialization mismatch!")
 
         total_reserved_this_run = round(
             float(spec_preflight.upper_bound_usd)
@@ -8890,11 +9667,11 @@ def main(
         )
         if (
             total_metered_this_run
-            > FLAGSHIP1_V16_INCREMENTAL_CPU_PREFLIGHT_CAP_USD + 1e-9
+            > FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD + 1e-9
         ):
             raise RuntimeError(
-                f"v1.6 metered CPU preflight spend ${total_metered_this_run:.6f} > "
-                f"${FLAGSHIP1_V16_INCREMENTAL_CPU_PREFLIGHT_CAP_USD:.2f} cap!"
+                f"v1.7 metered CPU preflight spend ${total_metered_this_run:.6f} > "
+                f"${FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD:.2f} cap!"
             )
 
         res["ast_phase1b_gate_audit"] = ast_meta
@@ -8915,13 +9692,13 @@ def main(
             "cumulative_flagship1_effective_usd": cum_flagship1_usd,
             "elapsed_sec_isolated_judge_smoke": float(judge_smoke["elapsed_sec"]),
             "elapsed_sec_preflight": float(res["elapsed_sec"]),
-            "incremental_v1_6_preflight_effective_usd": incremental_v16_effective_usd,
+            "incremental_v1_7_preflight_effective_usd": incremental_v17_effective_usd,
             "isolated_billing_registry": str(reg_path),
             "metered_upper_usd_isolated_judge_smoke": float(
                 fin_judge_entry["metered_upper_usd"]
             ),
             "metered_upper_usd_preflight": float(fin_pre_entry["metered_upper_usd"]),
-            "metered_upper_usd_total_v1_6_run": total_metered_this_run,
+            "metered_upper_usd_total_v1_7_run": total_metered_this_run,
             "phase1a_ceiling_usd": FLAGSHIP1_PHASE1A_CPU_CEILING_USD,
             "phase1b_ast_exact_published_resource_upper_bound_usd": ast_meta[
                 "phase1b_exact_published_resource_upper_bound_usd"
@@ -8942,8 +9719,8 @@ def main(
                 "wave3_eval_l4_reservation_usd"
             ],
             "pre_run_flagship1_effective_usd": pre_run_flagship1_usd,
-            "pre_v16_stage1b_study_ceiling_usd": (
-                FLAGSHIP1_PRE_V16_STAGE1B_STUDY_CEILING_USD
+            "pre_v17_stage1b_study_ceiling_usd": (
+                FLAGSHIP1_PRE_V17_STAGE1B_STUDY_CEILING_USD
             ),
             "reserved_upper_bound_usd_isolated_judge_smoke": float(
                 spec_judge_smoke.upper_bound_usd
@@ -8951,22 +9728,24 @@ def main(
             "reserved_upper_bound_usd_preflight": float(
                 spec_preflight.upper_bound_usd
             ),
-            "reserved_upper_bound_usd_total_v1_6_run": total_reserved_this_run,
+            "reserved_upper_bound_usd_total_v1_7_run": total_reserved_this_run,
             "retained_v15_aborted_stage1b_app_id": (
                 FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_APP_ID
             ),
             "retained_v15_aborted_stage1b_usd": FLAGSHIP1_RETAINED_V15_ABORTED_STAGE1B_USD,
+            "retained_v16_astra_review_app_id": FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_APP_ID,
+            "retained_v16_astra_review_usd": FLAGSHIP1_RETAINED_V16_ASTRA_REVIEW_USD,
             "study_id": FLAGSHIP1_STUDY_ID,
             "study_subcap_usd": FLAGSHIP1_STUDY_SUBCAP_USD,
             "this_run_effective_usd": this_run_effective_usd,
-            "v16_incremental_cpu_preflight_cap_usd": (
-                FLAGSHIP1_V16_INCREMENTAL_CPU_PREFLIGHT_CAP_USD
+            "v17_incremental_cpu_preflight_cap_usd": (
+                FLAGSHIP1_V17_INCREMENTAL_CPU_PREFLIGHT_CAP_USD
             ),
         }
         res["modal_app_id"] = fin_aid
-        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_6"
+        res["schema_version"] = "muat_flagship1_phase1a_falsifier_receipt_v1_7"
 
-        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_6.json"
+        receipt_out = m6_dir / "flagship1_phase1a_falsifier_receipt_v1_7.json"
         txt = json.dumps(res, indent=2, sort_keys=True) + "\n"
         receipt_out.write_text(txt, encoding="utf-8")
         print(
@@ -8984,12 +9763,12 @@ def main(
                     "isolated_cpu_code_judge_live_smoke": res[
                         "isolated_cpu_code_judge_live_smoke"
                     ],
-                    "manifest_v1_6_sha256": man_v1_6_sha,
+                    "manifest_v1_7_sha256": man_v1_7_sha,
                     "modal_app_id": fin_aid,
                     "pinned_runtime_environment": res["pinned_runtime_environment"],
                     "prereg_markdown_sha256": res["prereg_markdown_sha256"],
                     "pytest_stdout": res["pytest_stdout"],
-                    "receipt_v1_6_sha256": hashlib.sha256(
+                    "receipt_v1_7_sha256": hashlib.sha256(
                         txt.encode("utf-8")
                     ).hexdigest(),
                     "ruff_stdout": res["ruff_stdout"],
@@ -9002,6 +9781,9 @@ def main(
                     ],
                     "v15_item2_frozen_hub_lineage_live_audit": res[
                         "v15_item2_frozen_hub_lineage_live_audit"
+                    ],
+                    "v17_item3_wave3_driver_roster_live_audit": res[
+                        "v17_item3_wave3_driver_roster_live_audit"
                     ],
                 },
                 indent=2,
@@ -9023,18 +9805,26 @@ def main(
                 "--authoritative-reservation-entry-id <entry_id>!"
             )
 
-        # Pre-validate all Stage-1B referenced repos against manifest_v1_6 BEFORE touching GPUs!
-        manifest_v1_6_path = m6_dir / "flagship1_phase1a_manifest_v1_6.json"
-        if not manifest_v1_6_path.exists():
+        # Pre-validate all Stage-1B referenced repos against manifest_v1_7 BEFORE touching GPUs!
+        manifest_v1_7_path = m6_dir / "flagship1_phase1a_manifest_v1_7.json"
+        if not manifest_v1_7_path.exists():
             raise RuntimeError(
-                f"Missing {manifest_v1_6_path}; run --mode phase1a-cpu-verify first!"
+                f"Missing {manifest_v1_7_path}; run --mode phase1a-cpu-verify first!"
             )
-        manifest_v1_6_doc = json.loads(manifest_v1_6_path.read_text(encoding="utf-8"))
+        manifest_v1_7_doc = json.loads(manifest_v1_7_path.read_text(encoding="utf-8"))
         prelaunch_repo_audit = (
             validate_all_stage1b_referenced_repos_against_manifest_stdlib(
-                manifest_v1_6_doc
+                manifest_v1_7_doc
             )
         )
+        prelaunch_roster_spec = derive_canonical_wave3_arm_roster_spec(manifest_v1_7_doc)
+        if (
+            prelaunch_roster_spec["ordered_llm_arm_ids_sha256"]
+            != PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256
+        ):
+            raise RuntimeError(
+                "Prelaunch Wave-3 driver roster SHA-256 mismatch vs pinned digest!"
+            )
 
         # Operate directly on authoritative shared billing registry & bind live app_id!
         guard = ProjectBillingGuard(reg_path)
@@ -9101,6 +9891,19 @@ def main(
                 },
             ]
             wave3_res = list(run_stage1b_eval_gpu_worker.map(wave3_specs))
+            # Item 2 (v1.7): Fail-closed cross-shard pre-judge 5-digest, bijection, order,
+            # roster, & paired-reference validation BEFORE invoking Judge #1 or Judge #2!
+            wave3_pre_judge_audit = validate_wave3_cross_shard_pairing_and_roster(
+                wave3_res,
+                expected_ordered_llm_arm_ids=prelaunch_roster_spec[
+                    "ordered_llm_arm_ids"
+                ],
+                expected_paired_references=prelaunch_roster_spec[
+                    "paired_reference_by_arm"
+                ],
+                expected_n_per_subbenchmark=64,
+                expected_vision_row_count=int(prelaunch_roster_spec["n_vision_rows"]),
+            )
             sh4_out, sh5_out, sh6_out = wave3_res[0], wave3_res[1], wave3_res[2]
 
             # Isolated Credential-Free, Volume-Free, No-Network CPU Code Judge #1 (timeout=600s; Shard 4 coding candidates)
@@ -9291,11 +10094,12 @@ def main(
             "prelaunch_repo_validation": prelaunch_repo_audit,
             "wave1_receipts": wave1_res,
             "wave2_receipt": wave2_res,
+            "wave3_cross_shard_pre_judge_audit": wave3_pre_judge_audit,
             "wave3_receipts": [sh4_summary, sh5_summary, sh6_summary],
             "z_sel_05": sh6_out["z_sel_05"],
             "z_sel_15": sh6_out["z_sel_15"],
         }
-        results_path = m6_dir / "flagship1_stage1_results_v1_6.json"
+        results_path = m6_dir / "flagship1_stage1_results_v1_7.json"
         results_path.write_text(
             json.dumps(results_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )

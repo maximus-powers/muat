@@ -50,6 +50,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     apply_deterministic_cifar_c_corruption,
     assert_eval_split_access_allowed,
     audit_stage1b_memory_and_time_estimates,
+    audit_stage1b_memory_and_time_estimates_v1_7,
     audit_zero_label_forensics_and_quant_collapse,
     build_disjoint_keyed_text_probe_suite,
     build_disjoint_keyed_vision_probe_suite,
@@ -68,6 +69,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     compute_aa_mirror_intelligence_index,
     compute_arm_materialized_digest_sha256,
     compute_continuous_spectral_effective_rank_metrics,
+    compute_deterministic_eval_bank_content_sha256,
     compute_hierarchical_aa_mirror_bootstrap,
     compute_masked_behavioral_forward_kl,
     compute_masked_causal_jacobian_loss,
@@ -75,6 +77,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     converted_trunk_scratch_safetensors_scope,
     count_subject_unique_storage_params,
     deploy_subject_precision_variants,
+    derive_canonical_wave3_arm_roster_spec,
     discover_adapted_subject_modules,
     encode_full_subject_behavioral_signature,
     encode_hf_subject_keyed_behavioral_packet,
@@ -132,8 +135,10 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
     try_load_verified_eval_candidates_receipt,
     validate_all_stage1b_referenced_repos_against_manifest,
     validate_coding_benchmark_item_harness,
+    validate_eval_arm_bundles_bijection_and_order,
     validate_peft_lora_adapter_eligibility,
     validate_pinned_dataset_revisions,
+    validate_wave3_cross_shard_pairing_and_roster,
     verify_isolated_code_judge_environment,
     verify_pre_eval_freeze_manifest,
     verify_quarantine_digest_index_is_one_way_only,
@@ -778,9 +783,15 @@ def test_stage1b_end_to_end_miniature_pipeline_and_report_verifier(tmp_path: Pat
     assert atlas_doc["num_nodes"] == atlas_doc["num_stage1_measured_nodes"] + 1
 
     rep_text = Path(out["report_path"]).read_text(encoding="utf-8")
-    assert Path(out["results_path"]).name == "flagship1_stage1_results_v1_6.json"
+    assert Path(out["results_path"]).name == "flagship1_stage1_results_v1_7.json"
     assert Path(out["results_path"]).exists()
-    assert out["results_doc"]["schema_version"] == "muat_flagship1_stage1_results_v1_6"
+    assert out["results_doc"]["schema_version"] == "muat_flagship1_stage1_results_v1_7"
+    assert (
+        out["results_doc"]["handoff_dag_audit"][
+            "pre_judge_cross_shard_pairing_verified"
+        ]
+        is True
+    )
     assert len(out["results_doc"]["per_shard_runtime_telemetry_rows"]) == 9
     assert STAGE1B_LLM_EVAL_SAMPLE_SPEC in rep_text
     assert REGIME_A_WITHIN_BACKBONE_LABEL in rep_text
@@ -4730,3 +4741,1004 @@ def test_v16_item4_historical_shas_7shard_budget_svd_telemetry_and_chunked_sha25
         + v16_reconcil["shard6_1b_plus_decoded_and_baseline_arm_count"]
         == 45
     )
+
+
+def _build_synthetic_640_aa_mirror_eval_items() -> list[dict[str, object]]:
+    """Build 640 synthetic AA-Mirror items in exact production subbenchmark order & caps."""
+    specs: list[tuple[str, str, int]] = [
+        ("LiveCodeBench-PublicIO-64", "coding", 192),
+        ("HumanEval-OfficialCheck-64", "coding", 192),
+        ("MBPP-TestList-64", "coding", 192),
+        ("TheoremQA-64", "science_math", 160),
+        ("MATH-500-64", "science_math", 192),
+        ("GSM8K-64", "science_math", 160),
+        ("MMLU-Pro-64", "general_knowledge", 48),
+        ("ARC-Challenge-64", "general_knowledge", 48),
+        ("IFEval-64", "knowledge_work_if", 192),
+        ("BBH-64", "knowledge_work_if", 64),
+    ]
+    rows: list[dict[str, object]] = []
+    orig_idx = 0
+    for sb_name, pillar_name, cap_tokens in specs:
+        for r_i in range(64):
+            item_id = f"{sb_name}:row_{r_i:03d}"
+            base_doc: dict[str, object] = {
+                "item_id": item_id,
+                "local_row_idx": r_i,
+                "max_new_tokens": cap_tokens,
+                "orig_idx": orig_idx,
+                "pillar": pillar_name,
+                "prompt": f"[ORIG_IDX={orig_idx}] Solve {item_id}",
+                "sub_benchmark": sb_name,
+            }
+            if sb_name == "LiveCodeBench-PublicIO-64":
+                base_doc["coding_harness"] = {
+                    "io_cases": [{"input": "1\n", "output": "1\n"}],
+                    "sub_benchmark": sb_name,
+                }
+            elif sb_name == "HumanEval-OfficialCheck-64":
+                base_doc["coding_harness"] = {
+                    "sub_benchmark": sb_name,
+                    "test_code": "assert add_one(1) == 2\n",
+                }
+                base_doc["prefix_code"] = "def add_one(x):\n"
+            elif sb_name == "MBPP-TestList-64":
+                base_doc["coding_harness"] = {
+                    "sub_benchmark": sb_name,
+                    "test_code": "assert double_val(3) == 6\n",
+                }
+            elif sb_name == "TheoremQA-64":
+                base_doc["ground_truth"] = "7"
+            elif sb_name == "MATH-500-64":
+                base_doc["ground_truth"] = "42"
+            elif sb_name == "GSM8K-64":
+                base_doc["ground_truth"] = "2"
+            elif sb_name == "MMLU-Pro-64":
+                base_doc["correct_letter"] = "D"
+                base_doc["num_choices"] = 10
+            elif sb_name == "ARC-Challenge-64":
+                base_doc["correct_letter"] = "B"
+                base_doc["num_choices"] = 4
+            elif sb_name == "IFEval-64":
+                base_doc["instruction_id_list"] = ["punctuation:no_comma"]
+                base_doc["kwargs_list"] = [{}]
+            elif sb_name == "BBH-64":
+                base_doc["target"] = "True"
+            rows.append(base_doc)
+            orig_idx += 1
+    assert len(rows) == 640
+    return rows
+
+
+def test_v17_item1_bucketed_max_new_tokens_zero_overage_and_late_answer_invariance() -> None:
+    import hashlib
+    import re
+
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        _generate_and_grade_nonexec_llm_on_640_aa_mirror,
+    )
+
+    eval_items_640 = _build_synthetic_640_aa_mirror_eval_items()
+    ordered_ids = [str(it["item_id"]) for it in eval_items_640]
+    manifest_sha = hashlib.sha256(
+        json.dumps(ordered_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    fit_sha = "1" * 64
+    eval_sha = "2" * 64
+    sel_sha = "3" * 64
+    freeze_sha = "4" * 64
+
+    tok_vocab: dict[int, str] = {
+        0: "",
+        1: "",
+        2: "x ",
+        3: "\n\\boxed{B}\n",
+        4: "\n\\boxed{C}\n",
+        5: "\n#### 2\n",
+        6: "\n#### 9\n",
+        7: "\n\\boxed{7}\n",
+        8: "\n\\boxed{42}\n",
+        9: "\n\\boxed{D}\n",
+        10: "clean response without comma",
+        11: "with, forbidden, comma",
+        12: "Answer: True",
+        13: "Answer: False",
+        14: "print(1)\n",
+        15: "    return x + 1\n",
+        16: "def double_val(x):\n    return 2 * x\n",
+    }
+
+    class _EncodedBatchStub(dict):
+        def to(self, _device: object) -> _EncodedBatchStub:
+            return self
+
+    class _DeterministicCapAuditTokenizer:
+        pad_token_id = 0
+        chat_template = None
+
+        def __call__(
+            self,
+            prompts: list[str],
+            *,
+            return_tensors: str = "pt",
+            padding: bool = True,
+            truncation: bool = True,
+            max_length: int = 1024,
+        ) -> _EncodedBatchStub:
+            assert return_tensors == "pt"
+            assert padding and truncation and max_length == 1024
+            orig_indices: list[int] = []
+            for p_str in prompts:
+                m = re.search(r"\[ORIG_IDX=(\d+)\]", p_str)
+                assert m is not None
+                orig_indices.append(int(m.group(1)))
+            inp_ids = torch.tensor(
+                [[1000 + idx, 1] for idx in orig_indices],
+                dtype=torch.long,
+            )
+            attn_mask = torch.ones_like(inp_ids)
+            return _EncodedBatchStub(
+                {"attention_mask": attn_mask, "input_ids": inp_ids}
+            )
+
+        def batch_decode(
+            self,
+            token_ids: torch.Tensor,
+            *,
+            skip_special_tokens: bool = True,
+        ) -> list[str]:
+            assert skip_special_tokens is True
+            decoded_rows: list[str] = []
+            for row in token_ids.tolist():
+                decoded_rows.append("".join(tok_vocab.get(int(t), "") for t in row))
+            return decoded_rows
+
+    class _DeterministicLateAnswerSubjectStub(torch.nn.Module):
+        def __init__(self, *, enforce_exact_row_caps: bool = True, extra_overage_tokens: int = 0) -> None:
+            super().__init__()
+            self.anchor_param = torch.nn.Parameter(torch.tensor([1.0, -0.5], dtype=torch.float32))
+            self.enforce_exact_row_caps = enforce_exact_row_caps
+            self.extra_overage_tokens = extra_overage_tokens
+            self.recorded_calls: list[tuple[tuple[int, ...], int]] = []
+
+        def generate(
+            self,
+            *,
+            input_ids: torch.Tensor,
+            attention_mask: torch.Tensor,
+            max_new_tokens: int,
+            do_sample: bool = False,
+            pad_token_id: int = 0,
+            use_cache: bool = True,
+        ) -> torch.Tensor:
+            assert input_ids.shape == attention_mask.shape
+            assert do_sample is False and pad_token_id == 0 and use_cache is True
+            batch_orig_idxs = [int(v) - 1000 for v in input_ids[:, 0].tolist()]
+            self.recorded_calls.append((tuple(batch_orig_idxs), max_new_tokens))
+            if self.enforce_exact_row_caps:
+                for orig_i in batch_orig_idxs:
+                    exp_cap = int(eval_items_640[orig_i]["max_new_tokens"])
+                    assert max_new_tokens == exp_cap, (
+                        f"Cap overage/mismatch on orig_idx={orig_i}: "
+                        f"max_new_tokens={max_new_tokens} != declared={exp_cap}"
+                    )
+
+            gen_len = max_new_tokens + self.extra_overage_tokens
+            new_toks = torch.full(
+                (len(batch_orig_idxs), gen_len),
+                2,
+                dtype=torch.long,
+            )
+            for b_i, orig_i in enumerate(batch_orig_idxs):
+                row_doc = eval_items_640[orig_i]
+                sb = str(row_doc["sub_benchmark"])
+                r_loc = int(row_doc["local_row_idx"])
+                if sb == "ARC-Challenge-64":
+                    if r_loc < 16:
+                        # Early in-budget answer at generated token 10 (<= 48)
+                        new_toks[b_i, 9] = 3
+                    elif r_loc < 48:
+                        new_toks[b_i, 5] = 4
+                    elif gen_len >= 49:
+                        # Late answer emitted ONLY after token 48 (token position 49..64)
+                        new_toks[b_i, 48] = 3
+                elif sb == "GSM8K-64":
+                    if r_loc < 16:
+                        # Early in-budget answer at generated token 20 (<= 160)
+                        new_toks[b_i, 19] = 5
+                    elif r_loc < 48:
+                        new_toks[b_i, 5] = 6
+                    elif gen_len >= 161:
+                        # Late answer emitted ONLY after token 160 (token position 161..192)
+                        new_toks[b_i, 160] = 5
+                elif sb == "MMLU-Pro-64":
+                    new_toks[b_i, 7] = 9 if (r_loc % 2 == 1) else 4
+                elif sb == "TheoremQA-64":
+                    new_toks[b_i, 11] = 7 if (r_loc % 2 == 1) else 8
+                elif sb == "MATH-500-64":
+                    new_toks[b_i, 15] = 8 if (r_loc % 2 == 1) else 7
+                elif sb == "IFEval-64":
+                    new_toks[b_i, :] = 0
+                    new_toks[b_i, 0] = 10 if (r_loc % 2 == 1) else 11
+                elif sb == "BBH-64":
+                    new_toks[b_i, :] = 0
+                    new_toks[b_i, 0] = 12 if (r_loc % 2 == 1) else 13
+                elif sb == "LiveCodeBench-PublicIO-64":
+                    new_toks[b_i, :] = 0
+                    new_toks[b_i, 0] = 14
+                elif sb == "HumanEval-OfficialCheck-64":
+                    new_toks[b_i, :] = 0
+                    new_toks[b_i, 0] = 15
+                elif sb == "MBPP-TestList-64":
+                    new_toks[b_i, :] = 0
+                    new_toks[b_i, 0] = 16
+            return torch.cat([input_ids, new_toks], dim=1)
+
+    tok_stub = _DeterministicCapAuditTokenizer()
+
+    # Non-vacuous trap proof: if ARC boundary row 63 were given max_new_tokens=64 (or GSM8K row 63
+    # were given max_new_tokens=192), the stub WOULD emit the late correct answer after 48 / 160.
+    probe_stub = _DeterministicLateAnswerSubjectStub(enforce_exact_row_caps=False)
+    arc_late_orig = next(
+        int(r["orig_idx"])
+        for r in eval_items_640
+        if r["sub_benchmark"] == "ARC-Challenge-64" and int(r["local_row_idx"]) == 63
+    )
+    gsm_late_orig = next(
+        int(r["orig_idx"])
+        for r in eval_items_640
+        if r["sub_benchmark"] == "GSM8K-64" and int(r["local_row_idx"]) == 63
+    )
+    enc_arc_late = tok_stub([str(eval_items_640[arc_late_orig]["prompt"])])
+    dec_arc_over = tok_stub.batch_decode(
+        probe_stub.generate(**enc_arc_late, max_new_tokens=64)[:, 2:]
+    )[0]
+    assert grade_multiple_choice_response(dec_arc_over, "B", num_choices=4) is True
+    enc_gsm_late = tok_stub([str(eval_items_640[gsm_late_orig]["prompt"])])
+    dec_gsm_over = tok_stub.batch_decode(
+        probe_stub.generate(**enc_gsm_late, max_new_tokens=192)[:, 2:]
+    )[0]
+    assert grade_science_math_response(dec_gsm_over, "2") is True
+
+    outputs_by_bs: dict[int, dict[str, object]] = {}
+    for bs in (16, 24, 32):
+        subj_stub = _DeterministicLateAnswerSubjectStub(enforce_exact_row_caps=True)
+        out_b = _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+            f"synthetic_v17_bs{bs}",
+            subj_stub,
+            tok_stub,
+            [dict(x) for x in eval_items_640],
+            pre_eval_freeze_sha256=freeze_sha,
+            eval_item_manifest_sha256=manifest_sha,
+            fit_bank_sha256=fit_sha,
+            eval_bank_sha256=eval_sha,
+            selected_weights_and_readouts_sha256=sel_sha,
+            batch_size=bs,
+            device="cpu",
+        )
+        # Verify 0 cap overages and exact 0..639 index coverage across all recorded batches
+        seen_idxs: list[int] = []
+        for idxs_tuple, call_cap in subj_stub.recorded_calls:
+            assert 1 <= len(idxs_tuple) <= bs
+            for idx_i in idxs_tuple:
+                assert int(eval_items_640[idx_i]["max_new_tokens"]) == call_cap
+                seen_idxs.append(idx_i)
+        assert sorted(seen_idxs) == list(range(640))
+
+        nonexec_res = list(out_b["nonexec_item_results"])
+        coding_jobs = list(out_b["coding_judge_jobs"])
+        assert len(nonexec_res) == 448
+        assert len(coding_jobs) == 192
+        assert out_b["ordered_item_ids"] == ordered_ids
+
+        score_by_iid = {str(r["item_id"]): float(r["score"]) for r in nonexec_res}
+        # Early controls (0..15) score 1.0; late answers after 48 / 160 (48..63) score 0.0!
+        for r_loc in range(16):
+            assert score_by_iid[f"ARC-Challenge-64:row_{r_loc:03d}"] == 1.0
+            assert score_by_iid[f"GSM8K-64:row_{r_loc:03d}"] == 1.0
+        for r_loc in range(48, 64):
+            assert score_by_iid[f"ARC-Challenge-64:row_{r_loc:03d}"] == 0.0
+            assert score_by_iid[f"GSM8K-64:row_{r_loc:03d}"] == 0.0
+        outputs_by_bs[bs] = out_b
+
+    # 100% batch-size invariance across batch_size = 16, 24, 32
+    ref_16 = outputs_by_bs[16]
+    for bs_cmp in (24, 32):
+        cmp_doc = outputs_by_bs[bs_cmp]
+        assert cmp_doc["ordered_item_ids"] == ref_16["ordered_item_ids"]
+        assert cmp_doc["nonexec_item_results"] == ref_16["nonexec_item_results"]
+        ref_jobs_stripped = [
+            {k: v for k, v in j.items() if k != "arm_id"}
+            for j in ref_16["coding_judge_jobs"]
+        ]
+        cmp_jobs_stripped = [
+            {k: v for k, v in j.items() if k != "arm_id"}
+            for j in cmp_doc["coding_judge_jobs"]
+        ]
+        assert cmp_jobs_stripped == ref_jobs_stripped
+
+    # Fail-closed post-generate token length guard when generate() exceeds cap
+    overage_stub = _DeterministicLateAnswerSubjectStub(
+        enforce_exact_row_caps=False,
+        extra_overage_tokens=1,
+    )
+    with pytest.raises(RuntimeError, match="exceeded max_new_tokens"):
+        _generate_and_grade_nonexec_llm_on_640_aa_mirror(
+            "synthetic_overage_guard",
+            overage_stub,
+            tok_stub,
+            [dict(x) for x in eval_items_640[:4]],
+            pre_eval_freeze_sha256=freeze_sha,
+            eval_item_manifest_sha256=manifest_sha,
+            batch_size=4,
+            device="cpu",
+        )
+
+
+def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import hashlib
+
+    import model_zoo.muat_lib.hyper_tangent_flagship1 as ht_lib
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        _compute_fail_closed_paired_deltas_for_finalized_arms,
+        run_flagship1_isolated_cpu_code_judge_remote,
+    )
+
+    # 0. Verify deterministic canonical JSON eval_bank_sha256 invariance across separate .pt writes
+    eval_items_640 = _build_synthetic_640_aa_mirror_eval_items()
+    ordered_ids = [str(it["item_id"]) for it in eval_items_640]
+    manifest_sha = hashlib.sha256(
+        json.dumps(ordered_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    vis_u8 = np.zeros((2, 32, 32, 3), dtype=np.uint8)
+    vis_u8[1, :, :, :] = 255
+    vis_y = torch.tensor([3, 7], dtype=torch.long)
+    vis_idents = build_vision_eval_item_identities("v1_fine", vis_u8, labels=vis_y)
+    assert [r["label"] for r in vis_idents] == [3, 7]
+    payload_a = {
+        "d_eval_item_manifest_sha256": manifest_sha,
+        "d_eval_llm_640": eval_items_640,
+        "d_eval_vision": {"v1_fine": (torch.zeros((2, 3, 8, 8)), vis_y)},
+        "d_eval_vision_item_identities": {"v1_fine": vis_idents},
+        "worker_transient_note": "container_shard_4",
+    }
+    payload_b = {
+        "d_eval_item_manifest_sha256": manifest_sha,
+        "d_eval_llm_640": copy.deepcopy(eval_items_640),
+        "d_eval_vision": {"v1_fine": (torch.ones((2, 3, 8, 8)), vis_y.clone())},
+        "d_eval_vision_item_identities": {"v1_fine": copy.deepcopy(vis_idents)},
+        "worker_transient_note": "container_shard_5_different_pt_bytes",
+    }
+    meta_a = save_hash_verified_split_cache(
+        payload_a,
+        tmp_path / "sh4_cache" / "eval_splits.pt",
+        tmp_path / "sh4_cache" / "eval_splits_meta.json",
+        split_role="eval_only",
+        dataset_revisions=PINNED_STAGE1B_DATASET_REVISIONS,
+        ordered_item_ids=ordered_ids,
+    )
+    meta_b = save_hash_verified_split_cache(
+        payload_b,
+        tmp_path / "sh5_cache" / "eval_splits.pt",
+        tmp_path / "sh5_cache" / "eval_splits_meta.json",
+        split_role="eval_only",
+        dataset_revisions=PINNED_STAGE1B_DATASET_REVISIONS,
+        ordered_item_ids=ordered_ids,
+    )
+    assert meta_a["pt_file_sha256"] != meta_b["pt_file_sha256"]
+    assert meta_a["eval_splits_pt_file_sha256"] == meta_a["pt_file_sha256"]
+    assert meta_a["content_sha256"] == meta_b["content_sha256"]
+    assert meta_a["content_sha256"] == compute_deterministic_eval_bank_content_sha256(
+        payload_a
+    )
+    mutated_payload = copy.deepcopy(payload_a)
+    mutated_payload["d_eval_vision_item_identities"]["v1_fine"][0]["label"] = 99
+    assert (
+        compute_deterministic_eval_bank_content_sha256(mutated_payload)
+        != meta_a["content_sha256"]
+    )
+
+    # 1. Build full 640-item (64 x 10) alternating 0/1 Wave-3 bundles across all 42 canonical arms
+    roster_spec = derive_canonical_wave3_arm_roster_spec()
+    fit_sha = "a" * 64
+    eval_sha = str(meta_a["content_sha256"])
+    sel_sha = "b" * 64
+    freeze_sha = "c" * 64
+    five_digests = {
+        "eval_bank_sha256": eval_sha,
+        "eval_item_manifest_sha256": manifest_sha,
+        "fit_bank_sha256": fit_sha,
+        "pre_eval_freeze_sha256": freeze_sha,
+        "selected_weights_and_readouts_sha256": sel_sha,
+    }
+
+    def _make_alternating_640_arm_bundle(arm_id: str) -> dict[str, object]:
+        nonexec_list: list[dict[str, object]] = []
+        jobs_list: list[dict[str, object]] = []
+        for it in eval_items_640:
+            sb = str(it["sub_benchmark"])
+            iid = str(it["item_id"])
+            r_loc = int(it["local_row_idx"])
+            want_pass = (r_loc % 2) == 1
+            if sb == "LiveCodeBench-PublicIO-64":
+                jobs_list.append(
+                    {
+                        "arm_id": arm_id,
+                        "candidate_code": "print(1)\n" if want_pass else "print(0)\n",
+                        "harness": {
+                            "io_cases": [{"input": "1\n", "output": "1\n"}],
+                            "sub_benchmark": sb,
+                        },
+                        "item_id": iid,
+                        "sub_benchmark": sb,
+                    }
+                )
+            elif sb in ("HumanEval-OfficialCheck-64", "MBPP-TestList-64"):
+                jobs_list.append(
+                    {
+                        "arm_id": arm_id,
+                        "candidate_code": "ans = 1\n" if want_pass else "ans = 0\n",
+                        "harness": {
+                            "sub_benchmark": sb,
+                            "test_code": "assert ans == 1\n",
+                        },
+                        "item_id": iid,
+                        "sub_benchmark": sb,
+                    }
+                )
+            else:
+                nonexec_list.append(
+                    {
+                        "item_id": iid,
+                        "score": 1.0 if want_pass else 0.0,
+                        "sub_benchmark": sb,
+                    }
+                )
+        return {
+            "arm_id": arm_id,
+            "arm_materialized_digest_sha256": "d" * 64,
+            "coding_judge_jobs": jobs_list,
+            "efficiency_metrology": {
+                "latency_ms": 1.0,
+                "live_peak_vram_bytes": 0,
+                "mean_output_tokens_per_problem": 16.0,
+                "tokens_per_sec": 100.0,
+            },
+            **five_digests,
+            "n_coding_candidates": len(jobs_list),
+            "n_nonexec_graded": len(nonexec_list),
+            "nonexec_item_results": nonexec_list,
+            "ordered_item_ids": list(ordered_ids),
+        }
+
+    per_sh_arms = roster_spec["per_shard_ordered_llm_arm_ids"]
+    per_sh_refs = roster_spec["paired_reference_by_shard"]
+    vis_anchors_doc = {
+        str(v_id).removeprefix("vision_anchor:"): {"composite": 0.5}
+        for v_id in roster_spec["vision_anchor_arm_ids"]
+    }
+    vis_rows_doc = [
+        {"backbone": "google/vit-base-patch16-224", "method_label": str(lbl)}
+        for lbl in roster_spec["vision_regime_a_method_labels"]
+    ]
+    valid_shards = [
+        {
+            "arm_bundles": [
+                _make_alternating_640_arm_bundle(aid) for aid in per_sh_arms["shard_4"]
+            ],
+            **five_digests,
+            "paired_reference_by_arm": dict(per_sh_refs["shard_4"]),
+            "shard_id": 4,
+            "vision_anchor_results": vis_anchors_doc,
+            "vision_eval_rows": vis_rows_doc,
+        },
+        {
+            "arm_bundles": [
+                _make_alternating_640_arm_bundle(aid) for aid in per_sh_arms["shard_5"]
+            ],
+            **five_digests,
+            "paired_reference_by_arm": dict(per_sh_refs["shard_5"]),
+            "shard_id": 5,
+        },
+        {
+            "arm_bundles": [
+                _make_alternating_640_arm_bundle(aid) for aid in per_sh_arms["shard_6"]
+            ],
+            **five_digests,
+            "paired_reference_by_arm": dict(per_sh_refs["shard_6"]),
+            "shard_id": 6,
+        },
+    ]
+
+    pre_audit = validate_wave3_cross_shard_pairing_and_roster(
+        valid_shards,
+        expected_ordered_llm_arm_ids=roster_spec["ordered_llm_arm_ids"],
+        expected_paired_references=roster_spec["paired_reference_by_arm"],
+        expected_n_per_subbenchmark=64,
+        expected_vision_row_count=14,
+    )
+    assert pre_audit["all_pre_judge_checks_passed"] is True
+    assert pre_audit["n_total_llm_arms_verified"] == 42
+    assert pre_audit["n_paired_references_verified"] == 23
+    assert pre_audit["n_vision_rows_verified"] == 14
+    assert pre_audit["per_shard_llm_arm_counts"] == [15, 15, 12]
+
+    # Valid 640-item (64 x 10) target + reference judge aggregation -> exact paired CI [0.0, 0.0]
+    tgt_aid = "rega_0p5b:hyper_tangent_bf16"
+    ref_aid = "anchor:Qwen/Qwen2.5-0.5B-Instruct"
+    tgt_bundle = _make_alternating_640_arm_bundle(tgt_aid)
+    ref_bundle = _make_alternating_640_arm_bundle(ref_aid)
+    pair_bundle_audit = validate_eval_arm_bundles_bijection_and_order(
+        [ref_bundle, tgt_bundle],
+        expected_n_per_subbenchmark=64,
+    )
+    assert pair_bundle_audit["n_arms_validated"] == 2
+    assert pair_bundle_audit["n_total_items_per_arm"] == 640
+    two_arm_jobs = [
+        *list(ref_bundle["coding_judge_jobs"]),
+        *list(tgt_bundle["coding_judge_jobs"]),
+    ]
+    valid_judge_res = run_flagship1_isolated_cpu_code_judge_remote.local(
+        {
+            "arm_bundles": [ref_bundle, tgt_bundle],
+            "jobs": two_arm_jobs,
+            "n_bootstrap": 200,
+            "paired_reference_by_arm": {tgt_aid: ref_aid},
+            "timeout_sec": 2.5,
+        }
+    )
+    fin_tgt = valid_judge_res["finalized_arms"][tgt_aid]
+    fin_ref = valid_judge_res["finalized_arms"][ref_aid]
+    assert fin_tgt["n_total_items"] == 640 and fin_ref["n_total_items"] == 640
+    assert fin_tgt["aa_mirror_composite_index"] == 0.5
+    assert fin_ref["aa_mirror_composite_index"] == 0.5
+    assert fin_tgt["paired_delta_vs_origin"]["composite_delta_point"] == 0.0
+    assert fin_tgt["paired_delta_vs_origin"]["composite_delta_95ci"] == [0.0, 0.0]
+    for p_delta in fin_tgt["paired_delta_vs_origin"]["pillar_deltas"].values():
+        assert p_delta["delta_point"] == 0.0
+        assert p_delta["delta_95ci"] == [0.0, 0.0]
+
+    # From here on, arm a sentinel on run_isolated_cpu_code_judge_batch to PROVE every
+    # invalid perturbation is rejected BEFORE judge candidate execution begins!
+    def _must_not_enter_code_judge(*_args: object, **_kwargs: object) -> dict[str, object]:
+        raise AssertionError("Code judge scoring executed despite invalid Wave-3 bundle!")
+
+    monkeypatch.setattr(
+        ht_lib, "run_isolated_cpu_code_judge_batch", _must_not_enter_code_judge
+    )
+
+    def _assert_pre_judge_and_judge_reject(
+        bad_shards: list[dict[str, object]],
+        bad_judge_payload: dict[str, object] | None = None,
+        *,
+        exc_types: tuple[type[BaseException], ...] = (ValueError, KeyError),
+    ) -> None:
+        with pytest.raises(exc_types):
+            validate_wave3_cross_shard_pairing_and_roster(
+                bad_shards,
+                expected_ordered_llm_arm_ids=roster_spec["ordered_llm_arm_ids"],
+                expected_paired_references=roster_spec["paired_reference_by_arm"],
+                expected_n_per_subbenchmark=64,
+                expected_vision_row_count=14,
+            )
+        if bad_judge_payload is not None:
+            with pytest.raises(exc_types):
+                run_flagship1_isolated_cpu_code_judge_remote.local(bad_judge_payload)
+
+    # Perturbation 1: Reversing one arm's ordered_item_ids (both stale AND recomputed manifest SHA)
+    rev_ids = list(reversed(ordered_ids))
+    rev_man_sha = hashlib.sha256(
+        json.dumps(rev_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    sh_rev_stale = copy.deepcopy(valid_shards)
+    sh_rev_stale[0]["arm_bundles"][8]["ordered_item_ids"] = rev_ids
+    _assert_pre_judge_and_judge_reject(
+        sh_rev_stale,
+        {
+            "arm_bundles": [copy.deepcopy(ref_bundle), sh_rev_stale[0]["arm_bundles"][8]],
+            "jobs": [],
+            "paired_reference_by_arm": {tgt_aid: ref_aid},
+        },
+        exc_types=(ValueError,),
+    )
+    sh_rev_rehashed = copy.deepcopy(valid_shards)
+    sh_rev_rehashed[0]["arm_bundles"][8]["ordered_item_ids"] = rev_ids
+    sh_rev_rehashed[0]["arm_bundles"][8]["eval_item_manifest_sha256"] = rev_man_sha
+    _assert_pre_judge_and_judge_reject(
+        sh_rev_rehashed,
+        {
+            "arm_bundles": [
+                copy.deepcopy(ref_bundle),
+                sh_rev_rehashed[0]["arm_bundles"][8],
+            ],
+            "jobs": [],
+            "paired_reference_by_arm": {tgt_aid: ref_aid},
+        },
+        exc_types=(ValueError,),
+    )
+    # Direct bootstrap item_ids order guard on alternating 0/1 reversal
+    alt_scores = {
+        sb: [float(i % 2) for i in range(64)]
+        for p in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.values()
+        for sb in p
+    }
+    id_map_fwd = {
+        sb: [f"{sb}:row_{i:03d}" for i in range(64)]
+        for p in AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.values()
+        for sb in p
+    }
+    id_map_rev = {sb: list(reversed(ids)) for sb, ids in id_map_fwd.items()}
+    with pytest.raises(ValueError, match="item_ids order mismatch"):
+        compute_hierarchical_aa_mirror_bootstrap(
+            alt_scores,
+            reference_subbenchmark_scores=alt_scores,
+            item_ids_by_subbenchmark=id_map_fwd,
+            reference_item_ids_by_subbenchmark=id_map_rev,
+            n_bootstrap=50,
+        )
+
+    # Perturbation 2: Mismatched or empty 5-tuple SHA-256 digests
+    for sha_key in (
+        "eval_bank_sha256",
+        "fit_bank_sha256",
+        "selected_weights_and_readouts_sha256",
+        "pre_eval_freeze_sha256",
+        "eval_item_manifest_sha256",
+    ):
+        for bad_val in ("", "f" * 64):
+            sh_bad_sha = copy.deepcopy(valid_shards)
+            sh_bad_sha[0]["arm_bundles"][8][sha_key] = bad_val
+            _assert_pre_judge_and_judge_reject(
+                sh_bad_sha,
+                {
+                    "arm_bundles": [
+                        copy.deepcopy(ref_bundle),
+                        sh_bad_sha[0]["arm_bundles"][8],
+                    ],
+                    "jobs": [],
+                    "paired_reference_by_arm": {tgt_aid: ref_aid},
+                },
+                exc_types=(ValueError,),
+            )
+
+    # Perturbation 3: Imbalanced subbenchmark counts (63 + 65 = 640) or swapped sub_benchmark label
+    sh_imbal = copy.deepcopy(valid_shards)
+    for sh_doc in sh_imbal:
+        for ab_doc in sh_doc["arm_bundles"]:
+            for nr_doc in ab_doc["nonexec_item_results"]:
+                if nr_doc["item_id"] == "GSM8K-64:row_000":
+                    nr_doc["sub_benchmark"] = "MATH-500-64"
+                    break
+    _assert_pre_judge_and_judge_reject(
+        sh_imbal,
+        {
+            "arm_bundles": sh_imbal[0]["arm_bundles"][:2],
+            "jobs": [],
+        },
+        exc_types=(ValueError,),
+    )
+    sh_swapped_sb = copy.deepcopy(valid_shards)
+    one_ab = sh_swapped_sb[0]["arm_bundles"][8]
+    for nr_doc in one_ab["nonexec_item_results"]:
+        if nr_doc["item_id"] == "GSM8K-64:row_000":
+            nr_doc["sub_benchmark"] = "MATH-500-64"
+        elif nr_doc["item_id"] == "MATH-500-64:row_000":
+            nr_doc["sub_benchmark"] = "GSM8K-64"
+    _assert_pre_judge_and_judge_reject(
+        sh_swapped_sb,
+        {
+            "arm_bundles": [copy.deepcopy(ref_bundle), one_ab],
+            "jobs": [],
+        },
+        exc_types=(ValueError,),
+    )
+
+    # Perturbation 4: Missing, duplicate, or overlapping nonexec_item_results / coding_judge_jobs IDs
+    sh_missing_item = copy.deepcopy(valid_shards)
+    sh_missing_item[0]["arm_bundles"][8]["nonexec_item_results"].pop()
+    _assert_pre_judge_and_judge_reject(
+        sh_missing_item,
+        {"arm_bundles": [sh_missing_item[0]["arm_bundles"][8]], "jobs": []},
+        exc_types=(ValueError,),
+    )
+    sh_dup_item = copy.deepcopy(valid_shards)
+    dup_nr = copy.deepcopy(sh_dup_item[0]["arm_bundles"][8]["nonexec_item_results"][0])
+    sh_dup_item[0]["arm_bundles"][8]["nonexec_item_results"][1] = dup_nr
+    _assert_pre_judge_and_judge_reject(
+        sh_dup_item,
+        {"arm_bundles": [sh_dup_item[0]["arm_bundles"][8]], "jobs": []},
+        exc_types=(ValueError,),
+    )
+    sh_overlap_item = copy.deepcopy(valid_shards)
+    ov_ab = sh_overlap_item[0]["arm_bundles"][8]
+    ov_code_id = str(ov_ab["coding_judge_jobs"][0]["item_id"])
+    ov_ab["nonexec_item_results"].append(
+        {"item_id": ov_code_id, "score": 1.0, "sub_benchmark": "LiveCodeBench-PublicIO-64"}
+    )
+    _assert_pre_judge_and_judge_reject(
+        sh_overlap_item,
+        {"arm_bundles": [ov_ab], "jobs": []},
+        exc_types=(ValueError,),
+    )
+
+    # Perturbation 5: Missing or duplicate arm_id across Shards 4..6 (and missing Vision row)
+    sh_missing_arm = copy.deepcopy(valid_shards)
+    sh_missing_arm[2]["arm_bundles"].pop()
+    _assert_pre_judge_and_judge_reject(sh_missing_arm, None, exc_types=(ValueError,))
+
+    sh_dup_arm = copy.deepcopy(valid_shards)
+    sh_dup_arm[2]["arm_bundles"][-1]["arm_id"] = sh_dup_arm[1]["arm_bundles"][0]["arm_id"]
+    for cj in sh_dup_arm[2]["arm_bundles"][-1]["coding_judge_jobs"]:
+        cj["arm_id"] = sh_dup_arm[1]["arm_bundles"][0]["arm_id"]
+    _assert_pre_judge_and_judge_reject(
+        sh_dup_arm,
+        {
+            "arm_bundles": [
+                sh_dup_arm[1]["arm_bundles"][0],
+                sh_dup_arm[2]["arm_bundles"][-1],
+            ],
+            "jobs": [],
+        },
+        exc_types=(ValueError,),
+    )
+
+    sh_missing_vis = copy.deepcopy(valid_shards)
+    sh_missing_vis[0]["vision_eval_rows"].pop()
+    _assert_pre_judge_and_judge_reject(sh_missing_vis, None, exc_types=(ValueError,))
+
+    # Perturbation 6: Absent ref_aid in paired_reference_by_arm BOTH pre-judge AND directly
+    # inside the paired-delta loop (lines 5459-5469), plus Judge #2 report-assembly guards
+    sh_absent_ref = copy.deepcopy(valid_shards)
+    sh_absent_ref[0]["paired_reference_by_arm"][tgt_aid] = "anchor:ABSENT_ORIGIN_MODEL"
+    _assert_pre_judge_and_judge_reject(
+        sh_absent_ref,
+        {
+            "arm_bundles": [copy.deepcopy(ref_bundle), copy.deepcopy(tgt_bundle)],
+            "jobs": [],
+            "paired_reference_by_arm": {tgt_aid: "anchor:ABSENT_ORIGIN_MODEL"},
+        },
+        exc_types=(KeyError,),
+    )
+
+    # Direct invocation of _compute_fail_closed_paired_deltas_for_finalized_arms (lines 5459-5469)
+    fin_map_direct = {tgt_aid: copy.deepcopy(fin_tgt), ref_aid: copy.deepcopy(fin_ref)}
+    scores_direct = {tgt_aid: alt_scores, ref_aid: alt_scores}
+    ids_direct = {tgt_aid: id_map_fwd, ref_aid: id_map_fwd}
+    with pytest.raises(KeyError, match="absent from sub_scores_by_arm"):
+        _compute_fail_closed_paired_deltas_for_finalized_arms(
+            copy.deepcopy(fin_map_direct),
+            scores_direct,
+            ids_direct,
+            {tgt_aid: "anchor:ABSENT_ORIGIN_MODEL"},
+            n_bootstrap=50,
+        )
+    with pytest.raises(KeyError, match="absent from sub_scores_by_arm"):
+        _compute_fail_closed_paired_deltas_for_finalized_arms(
+            copy.deepcopy(fin_map_direct),
+            scores_direct,
+            ids_direct,
+            {"rega_ABSENT_TARGET": ref_aid},
+            n_bootstrap=50,
+        )
+    fin_mismatch_ids = copy.deepcopy(fin_map_direct)
+    fin_mismatch_ids[ref_aid]["item_ids"] = rev_ids
+    with pytest.raises(ValueError, match="item_ids mismatch"):
+        _compute_fail_closed_paired_deltas_for_finalized_arms(
+            fin_mismatch_ids,
+            scores_direct,
+            ids_direct,
+            {tgt_aid: ref_aid},
+            n_bootstrap=50,
+        )
+
+    # Report assembly disjointness & anchor_repo_to_arm_id target checks in Judge #2
+    with pytest.raises(ValueError, match="Overlapping arm_ids"):
+        run_flagship1_isolated_cpu_code_judge_remote.local(
+            {
+                "arm_bundles": [copy.deepcopy(ref_bundle), copy.deepcopy(tgt_bundle)],
+                "assemble_stage1_report_bundle": {
+                    "anchor_repo_to_arm_id": {},
+                    "shard4_finalized_arms": {tgt_aid: copy.deepcopy(fin_tgt)},
+                },
+                "jobs": [],
+                "paired_reference_by_arm": {tgt_aid: ref_aid},
+            }
+        )
+    with pytest.raises(KeyError, match="missing from combined Wave-3 finalized arms"):
+        run_flagship1_isolated_cpu_code_judge_remote.local(
+            {
+                "arm_bundles": [copy.deepcopy(ref_bundle), copy.deepcopy(tgt_bundle)],
+                "assemble_stage1_report_bundle": {
+                    "anchor_repo_to_arm_id": {
+                        "Qwen/Qwen2.5-99B-Ghost": "anchor:Qwen/Qwen2.5-99B-Ghost"
+                    },
+                    "shard4_finalized_arms": {},
+                },
+                "jobs": [],
+                "paired_reference_by_arm": {tgt_aid: ref_aid},
+            }
+        )
+
+
+def test_v17_item3_driver_derived_roster_42_arms_15_15_12_and_sha256() -> None:
+    import hashlib
+
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        FLAGSHIP1_STUDY_SUBCAP_USD,
+        PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256,
+        PINNED_HISTORICAL_CENSUS_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_1_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_2_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_3_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_4_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_5_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_6_SHA256,
+        PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_1_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_2_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_3_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_4_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_5_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_6_SHA256,
+        PINNED_HISTORICAL_RECEIPT_V1_SHA256,
+        build_flagship1_phase1a_manifest_v1_1,
+        build_flagship1_phase1a_manifest_v1_2,
+        build_flagship1_phase1a_manifest_v1_3,
+        build_flagship1_phase1a_manifest_v1_4,
+        build_flagship1_phase1a_manifest_v1_5,
+        build_flagship1_phase1a_manifest_v1_6,
+        build_flagship1_phase1a_manifest_v1_7,
+        verify_flagship1_driver_ast_and_phase1b_gate,
+    )
+    from milestones.scripts.modal_flagship1_hyper_decoder import (
+        derive_canonical_wave3_arm_roster_spec as driver_derive_roster_spec,
+    )
+
+    expected_roster_sha = (
+        "9adcca618d2ba7f7832d9c806e64fd531b1d5404d297dc17ddb52467d3aaf8d9"
+    )
+    assert PINNED_CANONICAL_WAVE3_ORDERED_LLM_ARM_IDS_SHA256 == expected_roster_sha
+    assert (
+        PINNED_HISTORICAL_MANIFEST_V1_6_SHA256
+        == "6c97368141bbb46253d75394cb6bc3b65bb5569ecbab8fbbe4bdfd03295c7238"
+    )
+    assert (
+        PINNED_HISTORICAL_RECEIPT_V1_6_SHA256
+        == "636fed5d1692b8d6b64167619be287a990bf8ca16b3e0ba7f4ffb8e5321dd1a4"
+    )
+
+    # 1. Verify driver-derived canonical Wave-3 roster (0 hand-counted magic integers)
+    roster_spec = derive_canonical_wave3_arm_roster_spec()
+    assert roster_spec == driver_derive_roster_spec()
+    ordered_ids = roster_spec["ordered_llm_arm_ids"]
+    assert len(ordered_ids) == 42
+    assert len(set(ordered_ids)) == 42
+    assert roster_spec["n_total_llm_arms"] == 42
+    assert roster_spec["n_llm_anchor_arms"] == 23
+    assert roster_spec["n_llm_derived_arms"] == 19
+    assert len(roster_spec["llm_anchor_arm_ids"]) == 23
+    assert len(roster_spec["llm_derived_arm_ids"]) == 19
+    assert roster_spec["n_valid_paired_references"] == 23
+    assert len(roster_spec["paired_reference_by_arm"]) == 23
+    assert roster_spec["per_shard_llm_arm_counts"] == {
+        "shard_4": 15,
+        "shard_5": 15,
+        "shard_6": 12,
+    }
+    assert roster_spec["per_shard_anchor_and_derived_counts"] == {
+        "shard_4": {"anchors": 8, "derived": 7},
+        "shard_5": {"anchors": 15, "derived": 0},
+        "shard_6": {"anchors": 0, "derived": 12},
+    }
+    assert roster_spec["n_vision_anchor_rows"] == 7
+    assert roster_spec["n_vision_regime_a_rows"] == 7
+    assert roster_spec["n_vision_rows"] == 14
+    recomputed_sha = hashlib.sha256(
+        json.dumps(ordered_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    assert recomputed_sha == expected_roster_sha
+    assert roster_spec["ordered_llm_arm_ids_sha256"] == expected_roster_sha
+
+    # Verify per-judge reference co-location in derived schedule
+    sh4_set = set(roster_spec["per_shard_ordered_llm_arm_ids"]["shard_4"])
+    sh56_set = set(roster_spec["per_shard_ordered_llm_arm_ids"]["shard_5"]) | set(
+        roster_spec["per_shard_ordered_llm_arm_ids"]["shard_6"]
+    )
+    for aid, ref_aid in roster_spec["paired_reference_by_shard"]["shard_4"].items():
+        assert aid in sh4_set and ref_aid in sh4_set
+    for aid, ref_aid in roster_spec["paired_reference_by_shard"]["shard_6"].items():
+        assert aid in sh56_set and ref_aid in sh56_set
+
+    # 2. All 15 historical v1.0..v1.6 files untouched + all 6 v1.1..v1.6 builders round-trip identically
+    repo_root = Path(__file__).resolve().parents[3]
+    m6_dir = repo_root / "milestones" / "06_empirical_and_open_llms"
+    expected_15_historical_files = {
+        "flagship1_phase1a_census.json": PINNED_HISTORICAL_CENSUS_SHA256,
+        "flagship1_phase1a_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1.json": PINNED_HISTORICAL_RECEIPT_V1_SHA256,
+        "flagship1_phase1a_manifest_v1_1.json": PINNED_HISTORICAL_MANIFEST_V1_1_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_1.json": PINNED_HISTORICAL_RECEIPT_V1_1_SHA256,
+        "flagship1_phase1a_manifest_v1_2.json": PINNED_HISTORICAL_MANIFEST_V1_2_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_2.json": PINNED_HISTORICAL_RECEIPT_V1_2_SHA256,
+        "flagship1_phase1a_manifest_v1_3.json": PINNED_HISTORICAL_MANIFEST_V1_3_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_3.json": PINNED_HISTORICAL_RECEIPT_V1_3_SHA256,
+        "flagship1_phase1a_manifest_v1_4.json": PINNED_HISTORICAL_MANIFEST_V1_4_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_4.json": PINNED_HISTORICAL_RECEIPT_V1_4_SHA256,
+        "flagship1_phase1a_manifest_v1_5.json": PINNED_HISTORICAL_MANIFEST_V1_5_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_5.json": PINNED_HISTORICAL_RECEIPT_V1_5_SHA256,
+        "flagship1_phase1a_manifest_v1_6.json": PINNED_HISTORICAL_MANIFEST_V1_6_SHA256,
+        "flagship1_phase1a_falsifier_receipt_v1_6.json": PINNED_HISTORICAL_RECEIPT_V1_6_SHA256,
+    }
+    assert len(expected_15_historical_files) == 15
+    for fn, exp_sha in expected_15_historical_files.items():
+        got_sha = hashlib.sha256((m6_dir / fn).read_bytes()).hexdigest()
+        assert got_sha == exp_sha, f"Historical artifact {fn} drifted: {got_sha} != {exp_sha}"
+
+    census_doc = json.loads(
+        (m6_dir / "flagship1_phase1a_census.json").read_text(encoding="utf-8")
+    )
+    for builder_fn, exp_sha in (
+        (build_flagship1_phase1a_manifest_v1_1, PINNED_HISTORICAL_MANIFEST_V1_1_SHA256),
+        (build_flagship1_phase1a_manifest_v1_2, PINNED_HISTORICAL_MANIFEST_V1_2_SHA256),
+        (build_flagship1_phase1a_manifest_v1_3, PINNED_HISTORICAL_MANIFEST_V1_3_SHA256),
+        (build_flagship1_phase1a_manifest_v1_4, PINNED_HISTORICAL_MANIFEST_V1_4_SHA256),
+        (build_flagship1_phase1a_manifest_v1_5, PINNED_HISTORICAL_MANIFEST_V1_5_SHA256),
+        (build_flagship1_phase1a_manifest_v1_6, PINNED_HISTORICAL_MANIFEST_V1_6_SHA256),
+    ):
+        built_doc = builder_fn(census_doc, PINNED_HISTORICAL_CENSUS_SHA256)
+        built_txt = json.dumps(built_doc, indent=2, sort_keys=True) + "\n"
+        assert hashlib.sha256(built_txt.encode("utf-8")).hexdigest() == exp_sha
+
+    # 3. Verify v1.7 manifest & audit_stage1b_memory_and_time_estimates_v1_7 match derived roster
+    man_v1_7 = build_flagship1_phase1a_manifest_v1_7(
+        census_doc, PINNED_HISTORICAL_CENSUS_SHA256
+    )
+    mem_v17 = audit_stage1b_memory_and_time_estimates_v1_7()
+    assert man_v1_7["protocol_version"] == "v1.7"
+    assert man_v1_7["schema_version"] == "muat_flagship1_phase1a_manifest_v1_7"
+    assert man_v1_7["study_subcap_usd"] == FLAGSHIP1_STUDY_SUBCAP_USD == 16.5
+    assert (
+        man_v1_7["pinned_historical_manifest_v1_6_sha256"]
+        == PINNED_HISTORICAL_MANIFEST_V1_6_SHA256
+    )
+    assert (
+        man_v1_7["pinned_historical_falsifier_receipt_v1_6_sha256"]
+        == PINNED_HISTORICAL_RECEIPT_V1_6_SHA256
+    )
+    assert man_v1_7["wave3_driver_derived_arm_roster_spec"] == roster_spec
+    assert man_v1_7["stage1b_memory_and_time_audit"] == mem_v17
+
+    v17_rec = mem_v17["v17_driver_derived_wave3_roster_reconciliation"]
+    assert v17_rec["n_total_llm_arms"] == 42
+    assert v17_rec["n_llm_anchor_arms"] == 23
+    assert v17_rec["n_llm_derived_arms"] == 19
+    assert v17_rec["n_valid_paired_references"] == 23
+    assert v17_rec["n_vision_rows"] == 14
+    assert v17_rec["per_shard_llm_arm_counts"] == {
+        "shard_4": 15,
+        "shard_5": 15,
+        "shard_6": 12,
+    }
+    assert v17_rec["ordered_llm_arm_ids_sha256"] == expected_roster_sha
+    v16_updated = mem_v17["v16_svd_and_wave3_throughput_reconciliation"]
+    assert v16_updated["registered_llm_640_item_arms_total"] == 42
+    assert (
+        v16_updated["shard4_sub1b_llm_arm_count"]
+        + v16_updated["shard5_1b_plus_anchor_arm_count"]
+        + v16_updated["shard6_1b_plus_decoded_and_baseline_arm_count"]
+        == 42
+    )
+
+    plan_v17 = man_v1_7["stage1b_gpu_execution_and_cost_plan"]
+    bud_v17 = plan_v17["budget_envelope_reconciliation"]
+    assert plan_v17["exact_published_resource_upper_bound_usd"] == 7.3250864
+    assert plan_v17["required_authoritative_reservation_usd"] == 7.35
+    assert bud_v17["retained_v16_astra_review_app_id"] == "ap-6681VxegknH4Luyeo4VxUB"
+    assert bud_v17["projected_flagship1_total_after_v17_stage1b_usd"] == 16.289004
+    assert bud_v17["projected_global_total_after_v17_stage1b_usd"] == 46.232326
+    ast_v17 = verify_flagship1_driver_ast_and_phase1b_gate()
+    assert ast_v17["reconciled_study_worst_case_after_v17_stage1b_usd"] == 16.289004
+    assert ast_v17["reconciled_global_worst_case_after_v17_stage1b_usd"] == 46.232326
