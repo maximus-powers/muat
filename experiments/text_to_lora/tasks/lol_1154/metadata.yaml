@@ -1,0 +1,136 @@
+assistant_prefill: ''
+descriptions:
+- Discover the relationship between geographic locations and modes of travel through
+  analogies. The task involves interpreting these analogies to arrive at the right
+  transportation choice for a new site.
+- Analyze existing analogies that connect locations with transportation types, then
+  apply similar reasoning to infer the missing travel mode for another specified area.
+- Your job is to find out what mode of transportation is most commonly associated
+  with a specified location, following a similar analogy to another provided pair.
+- Your focus will be on interpreting travel-related analogies between places. Identify
+  what mode of transportation applies to an additional location referenced in the
+  analogy.
+- Uncover associations between travel modes and locations by examining examples given.
+  Your goal is to apply this framework to find an answer for a new setting.
+- In this activity, you will analyze relationships between various locations and how
+  they connect to different forms of transportation. Insight into common travel connections
+  is essential.
+- Explore connections between places and transportation methods through analogical
+  reasoning. You will apply one analogy to uncover another relationship.
+- Here, you will explore associations between various places and how they are typically
+  accessed via different modes of travel.
+- You will use reasoning skills to discern suitable travel modes correlating with
+  particular locations as demonstrated by prior examples, showcasing your understanding
+  of transport connections.
+- The focus here is on analogies linking various locations with ways of traveling.
+  Your challenge lies in figuring out a related transportation method for an additional
+  place presented.
+- Engage in critical thinking by relating one set of place-travel associations to
+  another, completing the analogy with the right mode of travel for an unfamiliar
+  location.
+- Your task revolves around understanding place-to-transport connections and employing
+  that insight smoothly for other unconnected places through analogy.
+- Your goal is to recognize patterns in how places are associated with travel methods,
+  enabling you to establish the appropriate connection for an unfamiliar location.
+- Your challenge here is to unravel how different locations tie into specific methods
+  of travel. By analyzing pairs, deduce what transport mode describes another listed
+  location accurately.
+- Engage with location-to-transport analogies, discerning an underlying pattern. Use
+  this pattern to establish the correct method of entry for a new destination specified
+  in the analogy.
+- The task consists of recognizing and applying patterns from one set of place-travel
+  mode relationships to deduce another connection for a different location.
+- You will explore how specific locations are associated with various modes of travel.
+  The goal is to determine the appropriate method for an unfamiliar place using existing
+  examples as guidance.
+- This activity prompts you to extract relevant information from relationships between
+  travel modes and geographic locations, using it effectively in an analogy context.
+- You will be required to establish connections between geographic locations and their
+  typical travel methods, based on an established example, and apply that reasoning
+  to new scenarios.
+- Investigate analogies that teach how sites correspond with transport choices. You
+  need to apply this exemplified relationship to suggest modes for unaddressed locations.
+- You will be examining relationships between locations and their corresponding travel
+  methods. Your task is to apply this understanding to fill in the blanks with the
+  correct travel mode.
+- Understand how different locations relate to specific methods of transport. Using
+  examples, deduce what travel method fits another given location in their respective
+  travel context.
+- In this task, you will connect specific locations with their commonly used means
+  of transport by interpreting provided examples. Ultimately, reveal which mode applies
+  when faced with an unfamiliar locale.
+- Your assignment is to connect various places with appropriate modes of transportation
+  through logical reasoning and analogy recognition based on provided information.
+- Approach the task as an exploration of common associations between various environments
+  and their respective travel methods, using context clues provided by previous analogies.
+- The challenge lies in understanding how certain places are typically linked to specific
+  means of getting there, which will aid in identifying a suitable method of transport
+  for another location.
+- The exercise asks you to interpret travel-related contexts through scenarios involving
+  various places. From these interpretations, find out what type of transport applies
+  to an additional mentioned site.
+- Engage with analogies that pair locations with ways to travel, and provide an answer
+  for how one would reach a new destination based on that pattern.
+- The challenge is to understand how different locations correspond to different forms
+  of transit and to apply that understanding to make connections with new locations.
+- You need to think critically about how certain locations are linked to specific
+  types of travel methods, completing an analogy that demonstrates this connection.
+- This assignment entails finding the appropriate means of transport for a location
+  by observing patterns from established analogies, using reasoning to derive an answer
+  without additional context.
+- For each analogy presented, you'll explore potential connections. The task is about
+  applying learned relations effectively to infer an answer for a fresh comparison.
+- This task requires you to recognize patterns in how certain places connect to specific
+  transportation methods and use that pattern to solve for an unknown.
+- In this exercise, your knowledge of how various locations correspond with certain
+  travel modes will be tested. Use your reasoning skills to determine what mode fits
+  best for a given place.
+- The goal here is to identify a suitable mode of transport for a given location by
+  examining existing place-transport relationships. Insight into these patterns will
+  guide your conclusions.
+- Utilize your knowledge of geography and transportation to create associations between
+  various places and their corresponding travel modes based on provided examples.
+- This involves recognizing how specific destinations cater to particular modes of
+  transit, then applying that understanding to deduce a suitable method for another
+  place.
+- Analyze provided analogies connecting locations and travel methods. Your job is
+  to efficiently deduce the travel medium for a distinct location using the previously
+  given connection.
+- Use logical intuition about travel connections between places and their respective
+  methods of transport, applying your analytical skills to determine suitable options
+  for new scenarios.
+- This task challenges you to think critically about how different places relate to
+  various means of transport, allowing you to make educated guesses about new locations.
+- Investigate provided analogies that indicate how different destinations relate to
+  specific transportation forms; apply this understanding creatively when presented
+  with new information.
+- Analyzing the transportation methods associated with certain places can help you
+  predict what mode would best fit a different yet analogous site.
+- Based on established analogies, your job is to deduce the best means of transportation
+  for a given location that mirrors the relationship of earlier examples.
+- You are asked to interpret relationships between different places and their corresponding
+  forms of transportation. Recognizing these connections will enable you to ascertain
+  relevant modes of travel for additional locations.
+- Identify the appropriate mode of transportation associated with a given place by
+  drawing on previously established analogies. The goal is to make logical connections
+  based on context.
+- In this task, you are asked to recognize patterns in how places are associated with
+  their corresponding means of travel. Use the information from one pair to make a
+  logical connection for another.
+- This task centers around understanding how different places relate to specific ways
+  of getting there. Use existing analogies to conclude which transportation fits a
+  new site.
+- This exercise involves deciphering how specific places align with transport options.
+  By understanding these relationships, you will deduce suitable transport methods
+  for other locations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1154_bard_analogical_reasoning_travel
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1154_bard_analogical_reasoning_travel
+user_prompt_template: '{task_def}
+
+
+  {problem}'

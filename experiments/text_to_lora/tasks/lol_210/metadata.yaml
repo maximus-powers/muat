@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- Here, you'll need to take commands expressed in simple terms about selecting specific
+  records and express these as logical conditions that determine which rows should
+  be retrieved from the dataset.
+- You will take descriptions aimed at extracting specific information from a dataset
+  and reshape them into the precise logic-based queries that can be executed effectively
+  on structured data systems.
+- Your goal is to recreate commands that capture the essence of given natural language
+  queries, applying logical operators to specify conditions for filtering or aggregating
+  data.
+- Your task is to conceptualize how to filter and access particular entries in a dataset
+  by translating spoken or written language interpretations into precise logical commands.
+- You will interpret given verbal instructions and translate them into a structured
+  format using logical operations that extract or compare data from a table.
+- "In this exercise, you\u2019ll take user-friendly language describing desired outcomes\
+  \ from a table and translate it into strict logical syntax suitable for querying\
+  \ databases. Knowledge of both language comprehension and logic is essential."
+- In this role, analyze statements describing conditions for rows in datasets, converting
+  these descriptions into clear sequences of logical operations for execution.
+- Engage in translating spoken or written requests into a precise command structure
+  that employs logical operators for accessing specific information within data rows.
+- You will translate descriptions of data requirements into specific commands using
+  logical operators, demonstrating your understanding of data relationships and manipulation
+  techniques.
+- You are expected to interpret textual analytics requests as formal logic queries,
+  with a primary goal of enabling precise interaction with dataset rows.
+- You are tasked with understanding natural language instructions on data selection
+  and crafting logical queries that succinctly capture the essence of the requirements
+  laid out in those instructions.
+- Engage with natural language interpretations of data relations and formulate responses
+  using defined logical constructs to assess or extract relevant information from
+  tables.
+- Interpret requests for specific data manipulations articulated in common language,
+  converting them into formalized logical expressions applicable to databases.
+- The goal is to interpret the intent behind language interpretations regarding record
+  selections and express them as logical operations for systematic analysis of table
+  data.
+- You will be converting everyday queries regarding data selection into formal commands
+  that can effectively interact with tables. An understanding of logical operations
+  and their applications is vital.
+- The task requires interpreting natural descriptions of logical conditions and converting
+  them into structured command formats for effective data selection based on those
+  parameters.
+- This task requires understanding how to extract and compare data from tables using
+  logical representations of commands, ensuring the output matches the intended criteria.
+- This task challenges you to understand the relationship between textual queries
+  and data manipulation, requiring clear reasoning about how to represent this with
+  logical operators.
+- Your objective is to take natural language interpretations and produce a series
+  of logical operations that accurately reflect the intended data queries and conditions.
+- This task requires you to process and translate queries into formal commands that
+  utilize logical operators to extract specific data from a table.
+- As part of this task, you will reformulate user-specified conditions for data extraction
+  into structured logical operations, ensuring clarity in how data requirements are
+  represented technically.
+- This exercise encompasses generating logical statements that align with natural
+  language descriptions, emphasizing accurate data selection and computational results.
+- This task focuses on reading descriptions of data filtering and summarizing requirements,
+  and crafting corresponding logical commands that operate on tables filled with relevant
+  records.
+- This job requires careful analysis of narrative descriptions to construct logical
+  queries that distinctly manipulate tabular data based on specific criteria defined
+  in the text.
+- Your objective is to articulate logical representations of queries derived from
+  natural language explanations focusing on specific records from a dataset.
+- You will be tasked with formulating logic-based commands derived from narrative
+  descriptions, focusing on the retrieval and comparison of table data.
+- The mission involves interpreting requests about selecting or analyzing table rows
+  and formulating these requests as formal logical operations, which necessitates
+  familiarity with operational concepts in logic.
+- You will analyze commands expressed in simple terms and translate those into formal
+  logical operations needed to filter records in a structured dataset based on defined
+  criteria.
+- In this task, you'll interpret verbal directives focused on data characteristics
+  and formulate the necessary logical operations to identify and select relevant rows
+  effectively.
+- Focus on how natural language can express needs around retrieving or evaluating
+  information, and represent this as commands for manipulating data tables logically.
+- This task requires you to break down natural language interpretations into structured
+  logical commands. Focus on matching the intent of the query with appropriate data
+  selections from the table.
+- Your task consists of reading natural language statements indicating how to manipulate
+  table data and translating these instructions into formalized commands utilizing
+  predefined logic rules, demanding a blend of linguistic skill and analytical thought.
+- You will interpret detailed narratives about database querying and give them a logical
+  framework using defined operations suitable for record retrieval tasks.
+- Your task is to understand the specified criteria in plain language and convert
+  that understanding into formal logical commands for data selection.
+- The task requires analytical skills to interpret various conditions specified in
+  plain language and convert them into structured commands for extracting data from
+  tables.
+- "You\u2019ll need to analyze descriptions of desired data characteristics and formulate\
+  \ commands that accurately represent these requirements using logical expressions."
+- Your mission is to take commonly used language expressions pertaining to data requests
+  and translate them into formalized logical expressions that successfully filter
+  desired outputs from a dataset.
+- Your responsibility is to interpret nuanced instructions in everyday language pertaining
+  to datasets and encapsulate them within a formal logic framework suitable for querying.
+- This task challenges you to interpret natural language requests into formal commands
+  using logical operations to select rows from a table based on defined criteria.
+- You will generate commands that perform logical operations on data, interpreting
+  written instructions that describe the desired selection or computation involving
+  rows in a table.
+- Your assignment consists of interpreting statements about data requirements and
+  generating the corresponding logic-based commands that reference specific rows and
+  their attributes.
+- The core of this task involves crafting specific logical commands that comply with
+  criteria stated in natural language using systematic interpretation of operations.
+- In this task, you will transform user requests into logical commands that select
+  and manipulate data within a table based on specified criteria.
+- In this task, you will create logical operations based on given interpretations
+  to extract relevant rows or data from a dataset.
+- The focus of this task is on transforming narrative explanations regarding table
+  queries into exact command formats using logical reasoning, emphasizing critical
+  thinking abilities applied to data filtering techniques.
+- The task entails creating structured commands reflecting given natural descriptions
+  about selecting or counting rows from a data table based on specific attributes.
+- This task involves interpreting natural language commands that request logical operations
+  on a table of data. You will need to translate these requests into appropriate logical
+  commands.
+- Your role is to decode verbal instructions regarding data and map them onto logical
+  operations that can manipulate specified rows according to given criteria.
+ds_kwargs:
+  path: Lots-of-LoRAs/task210_logic2text_structured_text_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task210_logic2text_structured_text_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

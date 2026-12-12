@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Given an academic paper's abstract, your job is to summarize its essence in a clear
+  and informative title that would attract readers.
+- Analyze the provided abstract and generate a relevant title that captures the key
+  theme and objectives of the paper.
+- Use your comprehension skills to read an abstract and convert its complex ideas
+  into a simplified and focused title that clearly conveys its primary message.
+- The task is about interpreting an abstract to produce a fitting title that highlights
+  both the key motives behind the research and its resultant findings.
+- This task involves analyzing a paper's abstract and crafting a concise title that
+  captures its main theme or focus.
+- Through careful reading, summarize an academic paper's central themes found in its
+  abstract by creating an encapsulating title representative of its main ideas.
+- This task involves summarizing key insights from paper abstracts into titles that
+  are representative of the research's main themes.
+- For this task, you'll take an abstract of a research study and create a title that
+  succinctly conveys the main subject matter addressed in the paper.
+- The goal is to distill the core message of a scientific study into a title. This
+  requires understanding the abstract and identifying its primary focus.
+- Synthesize the key points from the abstract into a concise title, ensuring it accurately
+  reflects what readers can expect from the full paper.
+- Task yourself with reading an academic paper's abstract and crafting a suitable
+  title that reflects its essential topics and findings.
+- You will summarize the essence of a scientific study by generating a concise title
+  that encapsulates the main theme and conclusions presented in the abstract.
+- Your task is to interpret the content of a scientific abstract and formulate a title
+  that effectively summarizes the core findings or arguments presented.
+- Your task is to create a concise title for a research paper based on its abstract.
+  The title should encapsulate the main topic and findings of the study.
+- Formulate a relevant title based on an abstract by identifying its central arguments
+  and essential findings, effectively summarizing them.
+- This task requires you to thoroughly engage with a research abstract, identifying
+  its central themes before crafting an appropriate title for it.
+- Engage with an abstract to discern its most vital components and translate these
+  insights into a well-crafted title that reflects the research's purpose.
+- You will read an abstract detailing a research study and formulate a title that
+  effectively represents the essence of the work discussed.
+- The objective is to summarize the main point of a scientific abstract by crafting
+  an informative title that highlights the core themes discussed in the paper.
+- Distill complex information from an abstract into a straightforward title that encompasses
+  main topics while maintaining clarity for potential readers.
+- Your task is to create a suitable title for a scientific paper based on a summary
+  of its content, capturing the main ideas and focus of the research.
+- Based on the details in an abstract, your task is to formulate a title that captures
+  the major focus of the study, making it clear and informative for potential readers.
+- "Formulate a title for a scientific paper based on its abstract, ensuring it conveys\
+  \ both clarity and accuracy regarding the research\u2019s main focus and implications."
+- Create an articulate title by analyzing an academic abstract, ensuring it effectively
+  represents both the objectives and results of the underlying research work.
+- Craft a concise manuscript title based on extensive reading of an abstract, pulling
+  together central themes while ensuring clarity for future readers.
+- This task entails transforming details from an abstract into an efficient title,
+  effectively communicating what was studied while enticing readers to explore further.
+- Distill critical information from an abstract into a concise title, addressing both
+  the scope of inquiry and significant discoveries made in the research process.
+- "The assignment requires you to synthesize information from an abstract into a coherent\
+  \ title that conveys the study\u2019s focus succinctly."
+- Interpret the content of abstracts and develop impactful titles that succinctly
+  convey essential insights from the research described therein.
+- From the information given in an abstract, devise a short title that clearly indicates
+  the research's main subject and implications without any additional explanation.
+- Develop a title that encapsulates the primary aims and conclusions of a research
+  paper by interpreting the given abstract.
+- The challenge here requires you to concisely encapsulate the findings of a scientific
+  paper into a clear and descriptive title derived from its abstract.
+- Based on an abstract's content, you need to craft a title summarizing the primary
+  inquiry of the study while emphasizing its importance within broader academic discussions.
+- Using the information in a research abstract, your goal is to formulate a clear
+  and informative title that highlights the key areas of investigation and results.
+- By examining an academic abstract, devise a concise title that highlights significant
+  research aspects, ensuring it aligns with scholarly standards.
+- You will formulate a title from an academic abstract, ensuring it is representative
+  of the study's findings and research context.
+- Review the given paper abstract and summarize its main themes in the form of a clear
+  and direct title, ensuring it conveys the essential aspects of the study.
+- The task involves crafting a suitable title for a scientific paper based on its
+  abstract, focusing on summarizing findings while maintaining academic clarity.
+- Analyze the provided abstract of a research paper and formulate a suitable title
+  that encapsulates its main focus, findings, or subject matter.
+- The task involves interpreting scholarly abstracts and producing clear titles that
+  succinctly reflect what each study is about.
+- Your responsibility is to interpret the findings in an abstract and encapsulate
+  them into a succinct, recognizable title that reflects its key themes.
+- Your responsibility is to distill complex information from an abstract into a straightforward
+  title that communicates the essence of the research effectively.
+- You will examine an abstract to identify its main focus, then create a relevant
+  title that effectively summarizes the research question or discoveries highlighted
+  within.
+- Engage with the provided abstract to identify critical information and generate
+  a succinct title that reflects its primary contributions to science.
+- Derive a suitable research title by distilling key concepts from an abstract. Focus
+  on presenting critical findings in an informative manner.
+- This task challenges you to comprehend scientific language in abstracts and articulate
+  that understanding into a clear and direct title for each research paper.
+- Turn the provided information about a scientific study into a complete title that
+  represents its main ideas and findings effectively through concise wording.
+- Generate a title for a paper based on its abstract, focusing on accurately reflecting
+  the key points and findings presented in the text.
+ds_kwargs:
+  path: Lots-of-LoRAs/task619_ohsumed_abstract_title_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task619_ohsumed_abstract_title_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

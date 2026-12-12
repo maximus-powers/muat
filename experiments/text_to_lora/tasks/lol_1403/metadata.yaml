@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- The purpose here is to check individual dates against established rules dictating
+  the nature of months and days to ensure correctness in format and content.
+- "This assignment involves scrutinizing dates formatted as \u201Cmm/dd/yyyy\u201D\
+  \ and deciding their validity through an understanding of month lengths and general\
+  \ date conventions."
+- The challenge lies in confirming whether a supplied date qualifies as valid. This
+  will involve checking how many days correspond with the indicated month and ensuring
+  all values fit into an acceptable range.
+- In this task, you examine a date to see if it adheres to established guidelines
+  regarding valid months, days, and years.
+- "Determine the legitimacy of each presented date by verifying that its parts\u2014\
+  month, day, and year\u2014are consistent with standard timekeeping principles."
+- In this task, you need to evaluate the validity of given dates based on standard
+  rules regarding months, days, and years.
+- Your job is to check whether specified dates follow logical consistency in how months
+  and days relate according to recognized conventions, determining their validity
+  as real dates.
+- The objective is to ensure that the provided date aligns with common understanding
+  of calendar formats, taking into account variations in days per month.
+- Your role is to ascertain whether given dates are appropriate by applying logical
+  checks against standard month-day-year formats recognized globally.
+- Analyze given date formats to establish their legality in terms of structure and
+  conventional limits for each segment according to calendar logic.
+- This task entails checking various dates for legitimacy by confirming they follow
+  correct month-day associations and leap year rules where necessary.
+- Your task is to determine the validity of a given date formatted as "mm/dd/yyyy".
+  This involves checking if the month, day, and year components are all valid according
+  to specific rules for each month.
+- In this task, you will assess whether a date formatted as "mm/dd/yyyy" is valid
+  or not. This requires knowledge of the correct number of days in each month and
+  leap year rules.
+- This task entails analyzing and validating dates using knowledge of calendar composition,
+  including months with varying numbers of days.
+- The task includes confirming whether each component of a provided date respects
+  conventional limits, requiring an understanding of how many days are in each month.
+- "Assessing date validity requires scrutiny of three components\u2014month, day,\
+  \ and year\u2014to ensure they all meet standard calendar requirements."
+- Analyze the provided date strings for validity by applying knowledge of how dates
+  are formatted and what constitutes a legitimate calendar date.
+- The assignment requires you to tally up incoming dates against customary legal standards
+  governing what constitutes a legitimate date scenario.
+- The focus of your analysis will be on establishing whether presented dates are logically
+  sound through scrutinizing their individual parts based on conventional wisdom about
+  timekeeping.
+- This is about validating dates by ensuring that they comply with general principles
+  on how days relate to specific months and years in a standard calendar.
+- Confirm the legitimacy of various formatted dates by ensuring that all components
+  adhere to general calendrical rules concerning months and days within those months.
+- You are tasked with performing a check on provided date strings to determine if
+  they can be considered valid dates according to common calendrical standards.
+- Your role is to confirm the authenticity of entered dates through logical reasoning
+  about month and day combinations along with year validations based on standard calendar
+  norms.
+- You will scrutinize each component of a date to verify that they are appropriate
+  according to the defined rules of dates.
+- The task is centered on evaluating the correctness of various dates by confirming
+  that their components (month, day, year) meet the conditions outlined for valid
+  date formats.
+- Your job is to determine whether a given date is legitimate by checking the validity
+  of the month, day, and year according to common calendrical standards.
+- Your focus will be on determining if certain dates can exist based on regulated
+  constraints for defining proper calendar dates, including checks against invalid
+  configurations.
+- This task centers on confirming whether a specific date is legitimate by analyzing
+  its format and the validity of its elements.
+- Assess whether each date fits into a legitimate structure based on standard rules
+  applicable to any Gregorian calendar date verification process.
+- The goal involves dissecting a particular date into its parts and ensuring it follows
+  all required conventions for being considered valid.
+- You will be verifying the correctness of provided dates by checking their components
+  against conventional definitions of valid dates.
+- You need to determine if a provided date in "mm/dd/yyyy" format is correctly formed
+  according to the standard calendar conventions.
+- Assess a given date by confirming that each part meets validity requirements set
+  by calendar standards relating to days in each month.
+- Your mission is to check the validity of provided dates, ensuring that the month,
+  day, and year align with standard date conventions.
+- You will analyze a date provided in a standard format, checking if each component
+  (month, day, year) meets the criteria for validity.
+- You will determine if various dates adhere to established guidelines about how months
+  correspond with days, making sure each date provided can actually occur.
+- Check given dates against determinations based on typical calendar rules regarding
+  how months relate to their respective maximum days.
+- Your task is to ensure that dates are legitimate by applying rules around valid
+  month ranges, day counts for each month, and confirming proper year structure.
+- Investigate each date's components methodically to confirm whether they are properly
+  aligned with known rules for valid month-day-year combinations.
+- Essential to this task is your understanding of how various components of a date
+  interact and contribute to an overall valid format.
+- Your job is to discern whether each input date meets conventional validity criteria
+  by ensuring that the month has an appropriate number of days.
+- "The task focuses on assessing whether each part of a date\u2014month, day, year\u2014\
+  aligns with recognized standards for what constitutes a proper date."
+- You are required to assess whether each given "mm/dd/yyyy" date string conforms
+  to proper standards by checking its components against typical calendrical norms.
+- Your job is to assess whether each provided date is valid by checking that the month
+  falls between January and December and that the days are consistent with the respective
+  month's capacity.
+- This task assesses your comprehension of dates as you validate their structure against
+  rules that govern days, months, and years.
+- This task calls for scrutiny of given dates to verify their compliance with traditional
+  timekeeping standards based on established norms for valid month-day-year combinations.
+- You will check if a date is accurately formatted and adheres to the standards concerning
+  how many days can exist in a particular month.
+- The focus of this task is on assessing dates formatted as "mm/dd/yyyy" to confirm
+  if they fit the criteria for being valid, which requires an understanding of the
+  days in each month and leap years.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1403_check_validity_date_mmddyyyy
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1403_check_validity_date_mmddyyyy
+user_prompt_template: '{task_def}
+
+
+  {problem}'

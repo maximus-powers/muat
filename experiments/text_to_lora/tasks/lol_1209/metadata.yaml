@@ -1,0 +1,132 @@
+assistant_prefill: ''
+descriptions:
+- "You\u2019ll be looking at pairs of phrases to evaluate if the action or object\
+  \ in the first phrase aligns with an associated function described by the second\
+  \ phrase."
+- Your task is to evaluate if one event or object described in a phrase can serve
+  a practical purpose related to another phrase.
+- Identify everyday relationships between phrases where one element can indicate a
+  function or usage pertinent to the other element shared in this task format.
+- This exercise requires you to recognize capabilities or functions of an item or
+  action and whether it aligns with another described action or event.
+- In this task, you evaluate the connection between two phrases, determining if the
+  first phrase describes a scenario that enables or suggests the second. It requires
+  an understanding of common uses and meanings.
+- The challenge is to decide if an action mentioned in one phrase can be effectively
+  translated into a relevant application tied to another given phrase.
+- Analyze two related phrases to decide if the first phrase can realistically fulfill
+  the purpose suggested by the second. This task tests your understanding of usage
+  contexts.
+- "You'll be sounding out if there\u2019s an applicable link between two given phrases\
+  \ by considering practical implications or uses of what\u2019s presented in each."
+- This exercise challenges you to make connections between phrases that indicate how
+  one might use another in day-to-day activities or thought processes.
+- Your task involves analyzing two phrases, labeled as Head and Tail, to determine
+  if the Head phrase describes a typical or unusual use related to the Tail phrase.
+- You must assess how well the action or object indicated in the "Head" corresponds
+  with what is outlined in the "Tail." This includes considering all possible implications
+  or usages.
+- Assess how well two phrases relate to each other by thinking about common uses of
+  objects and actions and whether the first phrase can accommodate the function of
+  the second.
+- This task requires you to make connections between two phrases by deciding if one
+  can naturally lead into or operate within the context defined by the other.
+- Your job entails determining if there is an actionable or logical link between a
+  given set of phrases that reflects common understanding of uses and meanings in
+  daily life.
+- Analyze how certain elements in everyday life are used, evaluating if one element
+  could stand in for or relate directly to another within given phrases.
+- The challenge lies in interpreting two phrases for their functional association,
+  determining if they convey compatible scenarios where one informs or enhances understanding
+  of the other.
+- You will interpret two phrases to establish if they share a relevant connection
+  based on everyday activities or roles people and objects play.
+- Analyze two provided phrases and identify if the first, which represents an object
+  or action, has a valid use in the situation outlined by the second phrase.
+- Explore relationships between phrases by reflecting on how one may serve as a suitable
+  application for circumstances depicted by the other.
+- You will be tasked with identifying whether one phrase naturally leads into another
+  based on typical behaviors and applications that people might encounter.
+- This task involves analyzing short phrases to conclude if the first phrase can fulfill
+  the role outlined in the second phrase.
+- You will evaluate pairs of expressions where one describes an entity, and the other
+  suggests its function. Determine if a reasonable relationship can be established
+  between them.
+- "You will be assessing scenarios where one phrase describes an action or an object,\
+  \ while the other indicates a potential usage\u2014consider both standard and creative\
+  \ applications."
+- In this task, you will examine relationships between given phrases and judge their
+  applicability based on known uses of objects and actions in typical situations.
+- The job involves comprehending relationships between short statements, deciding
+  if the event described is relevant to or can be construed from another statement.
+- Analyze the Head and Tail phrases to assess if the Head's usage aligns with or supports
+  the action or purpose expressed in the Tail.
+- The assignment requires connecting concepts from two phrases by examining if the
+  first phrase provides a functional context for the second, often requiring evaluative
+  reasoning.
+- This exercise focuses on interpreting how one action could be reasonably understood
+  as facilitating or leading into another action described in a separate phrase.
+- Analyze pairs of phrases to establish whether there is a functional relationship
+  between them. Your response should reflect understanding of how actions or objects
+  are typically used.
+- Evaluate two phrases to determine if the first phrase's subject provides a meaningful
+  contribution to what is proposed in the second phrase.
+- The task involves assessing whether one phrase describes a practical use or action
+  related to another phrase. You need to think critically about everyday activities
+  or behaviors.
+- This task requires discerning whether an event implies another actions based on
+  regular interactions people have with objects and scenarios.
+- Your goal is to analyze two phrases and determine if the Head event appropriately
+  leads to or supports the action in the Tail event.
+- This task requires understanding the relationship between two phrases. You will
+  evaluate if one phrase effectively serves the purpose or function described by the
+  other.
+- Review and interpret two phrases; decide if there exists a credible usage scenario
+  where one can be effectively employed alongside another.
+- This task revolves around understanding how different components of language interact,
+  especially focusing on potential utilizations indicated by pairs of brief statements.
+- Your task is to compare two given phrases and decide whether the first phrase is
+  relevant or applicable to the second. This requires an understanding of common uses
+  for different objects or actions.
+- Reflect on two short phrases where you need to identify relationships based on intended
+  usage. Your evaluation should consider both standard and creative applications of
+  objects involved.
+- The objective is to examine two connected phrases to judge whether there is a plausible
+  relationship in terms of utility or function. This tests your reasoning about ordinary
+  scenarios.
+- Evaluate the two phrases to see if one phrase implies a use or purpose tied to the
+  other. This involves considering various scenarios where such connections could
+  exist.
+- Analyze whether a given Head phrase describes an action that can be associated with
+  a Tail phrase. Consider practical uses, as well as less common interactions between
+  different items or scenarios.
+- You will evaluate if one phrase (the Head) is appropriately related to another phrase
+  (the Tail). Think about how everyday objects or concepts interact in various contexts.
+- Reflect on pairs of phrases where one implies a certain connection to something
+  described in another. Decide if they align based on practical implications, roles,
+  or metaphorical interpretations.
+- Evaluate short phrases to identify if the action or concept in the first phrase
+  is typically associated with what is mentioned in the second phrase, considering
+  both normal and unusual contexts.
+- In this task, you are given two phrases, and your goal is to determine if the first
+  phrase can be used in the context of the second. The focus is on everyday uses and
+  affordances of objects or actions.
+- Your job is to decide if one phrase denotes a use that fits with another phrase
+  based on their meanings. You will need to think critically about the characteristics
+  and functions of relevant entities.
+- You will analyze two descriptive parts to see whether the first part reasonably
+  conveys a usage or application that relates directly to the second part.
+- Determine if the "Head" phrase aligns with and is applicable to the "Tail" phrase.
+  Consider how objects might be used in various scenarios, including some that are
+  unconventional.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1209_atomic_classification_objectuse
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1209_atomic_classification_objectuse
+user_prompt_template: '{task_def}
+
+
+  {problem}'

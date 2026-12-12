@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to determine if the title mentioned relates correctly to the subject
+  of the document. Look for specific identifiers and similarities in wording.
+- You will determine if a title effectively identifies the subject mentioned in a
+  document's body. Understanding context and entities mentioned in both parts is crucial
+  for this evaluation.
+- "The goal is to verify the correctness of a title in relation to an article\u2019\
+  s content by interpreting both pieces of information for coherence."
+- This task requires you to compare a title with the body of text to assess if they
+  refer to the same entity or topic.
+- This task focuses on reading comprehension, where you must effectively judge whether
+  a title encapsulates what is written in an accompanying piece of text.
+- This task requires you to analyze a document and a title to see if they reference
+  the same individual or concept, regardless of minor differences.
+- You will be required to cross-reference the details of a title against those in
+  a text, aiming to ascertain their correct correlation or lack thereof.
+- You need to analyze content and titles and decide if they represent one and the
+  same entity based on effective comprehension.
+- "Interpret and compare a document\u2019s content with its proposed title to ascertain\
+  \ if they refer to the same item or concept without any additional explanation needed."
+- Examine both a document and its proposed title, evaluating if they are describing
+  the same subject despite possible differences.
+- In this task, you are required to determine whether a provided title accurately
+  represents the entity mentioned in a corresponding body of text. Assess the relationship
+  between the title and the text to reach your conclusion.
+- You are tasked with verifying whether the title provided matches the entity discussed
+  in the document. Recognizing synonyms or slight variations will aid in your assessment.
+- You will analyze descriptively written segments to conclude if their titles correctly
+  denote or signal their primary subjects.
+- You will review the relationship between a document's title and its body, focusing
+  on coherence and relevance of discussed entities.
+- This task involves reading a text and evaluating whether a given title accurately
+  represents the content.
+- The objective is to judge the correctness of a provided title in relation to a text
+  excerpt. It involves recognizing name variations and confirmations of subject relevance.
+- In this task, you must examine a text and confirm if the title correctly identifies
+  the main theme or topic mentioned.
+- You'll need to engage in an evaluative process where you ascertain if a title serves
+  as an appropriate descriptor of what's elaborated upon in surrounding text.
+- You will assess whether the information contained in a body of text supports or
+  confirms the designation given by its title.
+- You will assess whether a given title accurately reflects the content of a provided
+  document. This requires careful reading and comparison between the text and title.
+- Assess the relationship between a title and its corresponding document body to verify
+  if they refer to the same entity or concept.
+- You are asked to confirm whether a specific title appears correctly aligned with
+  what is stated within the body of the document. The focus is on understanding entities
+  that may have multiple descriptors.
+- Assess whether the title provided is an accurate representation of what is found
+  within the associated text. This requires an analysis of both written segments for
+  coherence.
+- "In this activity, assess whether a document\u2019s title appropriately describes\
+  \ its content. This involves understanding both elements and how they relate to\
+  \ one another."
+- This task involves discerning whether titles accurately encapsulate their associated
+  texts. You will focus on understanding and evaluating semantic connections between
+  them.
+- In this activity, compare a specific title with related text. The goal is to ascertain
+  similarities in what they discuss, focusing on consistent referential language.
+- You will analyze a title and its associated text to see if they refer to the same
+  subject or entity. Identifying synonyms or slight variations in wording is key.
+- This involves assessing textual evidence from a document against its designated
+  title for appropriateness and relevancy.
+- In this assessment, you will be tasked with deciding if a title appropriately describes
+  its related text by judging if both communicate about the same essential idea or
+  phenomenon.
+- Your challenge will involve connecting concepts between titles and their texts,
+  ensuring clarity and accurate identification of entities involved.
+- You will engage with a piece of writing and a designated title to ascertain if they
+  refer back to the same topic or entity clearly.
+- Assessing for accuracy between a document's body and its proposed title is crucial;
+  hence, your analytical skills will play an important role here.
+- You are asked to verify if a given title can be correctly identified within the
+  context of a document's content.
+- Examine a document's body and its title, then ascertain if they correspond appropriately.
+  This involves recognizing key elements that affirm or negate their connection.
+- The goal is to identify if the title mentioned aligns correctly with the primary
+  focus of the document.
+- In this analysis, you should judge whether a given title appropriately describes
+  an entity referenced in a document, taking into account how titles might vary slightly
+  in wording.
+- Evaluate the relationship between a text and its title, determining if the title
+  is an accurate descriptor of the main entity discussed in the document.
+- This task is about cross-referencing a title with its document to confirm if they
+  are correctly linked in terms of content.
+- "Verify whether a given document\u2019s title accurately reflects its main idea\
+  \ or subject matter by critically analyzing both parts for any discrepancies or\
+  \ agreements."
+- You will analyze a text and its corresponding title to establish if they represent
+  the same subject matter.
+- The task involves looking into whether titles effectively denote what is presented
+  in textual descriptions.
+- You will be reviewing descriptive content and determining whether it accurately
+  represents an associated title through evaluative judgement.
+- You are tasked with measuring the accuracy of a title against a textual description
+  by understanding both the language used and contextual implications.
+- Your assignment involves cross-referencing a document's body with its title to determine
+  their agreement or relevance.
+- Evaluate titles against their texts to ensure congruency and relevance, requiring
+  attention to detail and comprehension of themes discussed.
+- The task involves determining whether a given title correctly represents the entity
+  mentioned in the corresponding text. You need to compare the title and the text
+  for consistency.
+- You need to determine how well a title summarizes or represents the content of its
+  associated document based on context clues.
+- In this task, you'll explore whether the language used in both the text and title
+  aligns in order to identify any discrepancies.
+ds_kwargs:
+  path: Lots-of-LoRAs/task630_dbpedia_14_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task630_dbpedia_14_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

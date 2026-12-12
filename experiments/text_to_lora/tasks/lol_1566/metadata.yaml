@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- In this exercise, find and articulate important entities found in the text that
+  signify transformation or development during the course of events depicted in the
+  passage.
+- Analyze the provided text to extract unique items that evolve or transform as the
+  events outlined in the paragraph unfold.
+- Your task is to sift through a paragraph and generate a collection of phrases or
+  words that represent entities involved in physical or conceptual changes, avoiding
+  any duplicates.
+- Your task is to review a text section for notable words or phrases indicating specific
+  entities involved in dynamic processes. Your output should be both concise and comprehensive.
+- Your job is to sift through the paragraph for key terms that highlight transformation
+  or evolution over time, ensuring these entities stand out and are not repeated.
+- You will read the provided paragraph carefully and identify important entities that
+  are transformed or changed over the course of the event, creating a clear list from
+  those findings.
+- In this exercise, your focus is on pulling out notable entities that reflect a shift
+  in state, ensuring they are present in the text and carry meaningful significance.
+- Your task is to read a given paragraph and identify distinct entities that have
+  changed state during the described process.
+- Read through the passage and isolate prominent entities that are described within
+  it, especially those that have transitioned into different states.
+- The task involves identifying and listing specific entities that change states within
+  a given paragraph. Understanding the context and changes is essential for accurate
+  extraction.
+- In this activity, you must read through a paragraph and summarize unique, non-redundant
+  entities that demonstrate various states during the processes outlined.
+- Read the paragraph carefully and identify the notable entities present in it that
+  have gone through some alteration during the events described.
+- You will engage with the content of the paragraph by locating distinct terminology
+  that signifies important changes. Pay attention to the context provided to draw
+  accurate conclusions about each entity's evolution.
+- Your activity involves distilling the passage down to key elements that reflect
+  change, generating a list of these unique entities.
+- This task entails drawing out significant words or terms from a passage where change
+  occurs. Your work requires precision and understanding of what constitutes an important
+  entity.
+- Analyze the provided text to find and compile a list of items that change during
+  the described process. These items should be distinctive and relevant to the narrative.
+- The task involves reading a paragraph to identify and extract key entities that
+  are mentioned in the text. These entities should be significant and have undergone
+  a change throughout the described process.
+- Understand the passage and note down any key entities that evolve throughout the
+  text. Make sure these elements are significant and relevant to the passage's message.
+- Generate a list of relevant entities you find in the text, making sure they have
+  a significance in relation to any changes or processes that take place within the
+  narrative.
+- Engage with the text by finding items or concepts that signify change and compile
+  them into a non-repetitive list reflecting their significance in the narrative.
+- Your objective is to gather distinct entities from the given passage, focusing on
+  those that are significant and have changed state as described in the content.
+- Paraphrase and condense information from the paragraph into identifiable entities
+  that demonstrate change over time while remaining significant to the described processes.
+- Gather information from the passage to find names or terms of entities that have
+  evolved in form or nature as described in the text.
+- Your task is to identify and extract significant entities from the provided paragraph,
+  focusing on those that have undergone a change during the process described.
+- Examine the text carefully to identify relevant entities that underwent changes
+  during described processes, capturing them uniquely.
+- Your job is to sift through a paragraph to find and compile unique points of interest
+  that underwent a transformation. The focus is on recognizing and listing these entities
+  succinctly.
+- The objective involves sifting through text to find relevant entities that indicate
+  changes due to some actions or events mentioned in the passage.
+- Find key terms in the paragraph that indicate a change in state or role, creating
+  a non-duplicate inventory of these critical elements.
+- You will evaluate the content of a paragraph to determine which entities showcase
+  changes over time and include these in your response as non-repetitive and relevant
+  entries.
+- Your assignment is to sift through the text and locate key entities that show evidence
+  of change throughout their journey in the description.
+- From the passage, generate a list of significant entities that are mentioned and
+  indicate those that undergo changes throughout the process described.
+- In this activity, you need to read a paragraph and list the important entities that
+  appear, focusing on those that have experienced a transformation or change.
+- From the paragraph presented, your role is to pinpoint major entities involved in
+  an observable process of change. Each entity noted should enhance an understanding
+  of the narrative flow.
+- Your role is to extract essential entities from a narrative, particularly ones that
+  illustrate changes throughout the process being discussed.
+- You will analyze a given paragraph to find key elements that have undergone notable
+  changes, compiling them into a clear list without repetitions.
+- Your task involves distilling key entities from the passage, ensuring they reflect
+  crucial changes occurring within its context without losing their non-redundant
+  nature.
+- Delve into the provided passage for meaningful entities; collect those that have
+  undergone a state change throughout events detailed in the text without repetitions.
+- Your goal is to identify significant entities from a passage that experience a change
+  in state throughout the described process. Focus on key elements that are explicitly
+  mentioned.
+- Identify and compile distinct entities from the supplied text, focusing on those
+  that demonstrate a change of state or condition throughout the process described.
+- Read through the paragraph attentively and extract unique entities indicating change
+  while ensuring they are relevant and central to the themes discussed.
+- The focus here is to explore a given text for meaningful elements that relate to
+  changes. You will create a clear list based on your findings.
+- Scan the provided narrative for noteworthy items that signify progress or alteration
+  within its context, ensuring each selected entity plays an important role in understanding.
+- Read through a short narrative and distill its essence by extracting nouns or phrases
+  that reflect objects or concepts which transformed in some way.
+- Delve into the passage to collect important terms or objects that reflect actions
+  or transformations. Ensure your output is devoid of duplicates.
+- You need to analyze the content of the paragraph and generate a list of distinct
+  entities that reflect changes occurring within the processes mentioned in the text.
+- The goal is to analyze the provided passage and generate a list of distinct entities
+  that are relevant to the process discussed, highlighting any that indicate a state
+  change.
+- This task involves reading a given paragraph and picking out unique entities that
+  indicate a change, ensuring they are directly connected to the events described.
+- Examine the paragraph to pull out important entities that start in one form and
+  transition to another as stated in the text.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1566_propara_structured_text_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1566_propara_structured_text_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

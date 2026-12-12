@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- Engage in this task by classifying pairs of English sentences into specific discourse
+  types, reflecting your ability to analyze language use and connections in context.
+- The task involves determining the discourse type of two English sentences. You will
+  categorize them based on their relationship and context.
+- Your job is to identify the discourse type of two given sentences by analyzing their
+  structure and relationship, which can range from coordination to reference types.
+- You are expected to evaluate two sentences in terms of their discourse characteristics
+  and classify them into relevant types representing their interrelation in context.
+- Examine the provided sentence pairs and decide which discourse category best describes
+  how the sentences relate or refer to each other.
+- You need to classify the relationship between two sentences by determining the appropriate
+  discourse type, highlighting how they interact with each other in context.
+- This task involves categorizing two provided sentences into predefined discourse
+  types. You'll assess their thematic connections and referential integrity.
+- Your task is to analyze pairs of sentences to categorize them based on their discourse
+  relationships.
+- In this task, you assess pairs of sentences to understand their communicative purpose
+  and how one sentence relates to another, based on predefined types of discourse.
+- Analyze the given pair of sentences carefully to classify them into specific discourse
+  categories that illustrate how one sentence supports or relates to another in meaning.
+- You are tasked with examining pairs of sentences for their communicative function
+  and classifying these based on established categories of discourse interaction.
+- You will classify sentence pairs, focusing on the contexts that bind them together.
+  Each pair should be analyzed for its specific role in communication.
+- Your aim is to delve into the meaning behind a pair of sentences, employing your
+  linguistic insight to categorize their discourse function accurately.
+- "Your challenge is to explore how two sentences relate by determining their discourse\
+  \ type\u2014a task that tests your understanding of sentence structure and contextual\
+  \ relevance."
+- You will interpret sets of sentences to ascertain their interrelationships within
+  language. By categorizing them, you highlight essential aspects of communication
+  dynamics in writing.
+- This assignment involves understanding how two English sentences relate contextually
+  and categorizing them into predefined discourse types based on those relations.
+- Engage in identifying how two sentences relate in terms of discourse types, examining
+  linguistic indicators that demonstrate their connections and meanings.
+- The objective is to determine how two sentences relate by assigning them a specific
+  discourse type, which provides insight into their structural connection.
+- This task requires you to classify sentence pairs. Focus on recognizing patterns
+  in language use that define the type of discourse illustrated by the sentences.
+- In this task, you will identify the discourse type that best describes how two provided
+  sentences relate to each other within their contextual framework.
+- The objective is to identify the discourse types that best describe the interaction
+  between two sentences, reflecting their meaning and context.
+- The goal is to assess the relationship between two English sentences and classify
+  them adequately into predetermined categories that reflect their cohesive links
+  within a broader narrative.
+- You are tasked with assessing sentence pairs for classification according to various
+  discourse types that reveal insights about language interaction.
+- You will explore the connections between sentence pairs by determining their discourse
+  types, emphasizing how one idea leads into or relates to another.
+- Analyze sentence pairs to classify them by their discourse features, capturing the
+  nuanced ways in which they convey information through context.
+- "The objective is straightforward yet insightful\u2014identify and categorize the\
+  \ relationships exhibited by pairs of sentences through established discourse classifications."
+- Analyze the given sentence pairs to classify them into one of the 13 established
+  discourse types, focusing on how they complement or contrast with each other.
+- You are expected to interpret the relationship between paired sentences and categorize
+  those relationships by selecting from various predefined discourse types.
+- The task involves analyzing two given sentences to determine their discourse type,
+  which categorizes how the sentences relate to each other based on context and linguistic
+  cues.
+- This task challenges you to think critically about language usage, linking two sentences
+  together through their discourse characteristics.
+- The objective is to recognize and label the type of discourse displayed between
+  two English sentences, focusing on their context and co-reference properties.
+- You are tasked with classifying sentence pairs into a specific discourse type, which
+  delineates their functional relationship based on content and contextual clues.
+- The aim is to categorize sentence pairs by evaluating their narrative roles and
+  the connections they forge, highlighting your understanding of narrative structure.
+- Your task is to examine each pair of sentences thoroughly and categorize them appropriately
+  into assigned discourse types based on how they are connected.
+- This task focuses on interpreting the interaction between pairs of English sentences,
+  requiring you to classify them into defined discourse types that best fit their
+  contextual meaning.
+- Investigate how two English sentences relate by classifying them according to specific
+  types of discourse. Look for indicators that show how they are connected.
+- You will engage with pairs of sentences in English to determine their relational
+  context by classifying them into specified discourse types accurately.
+- You will determine the nature of the relationship between two sentences, choosing
+  from a selection of discourse types based on logical reasoning and linguistic insight.
+- You will classify two sentences into specific discourse types by assessing their
+  connections and meanings in relation to one another.
+- You must look at two adjacent sentences and decide which of the various discourse
+  types fits them best, based on how they communicate ideas together.
+- You will evaluate pairs of sentences and decide how they function together, identifying
+  their discourse type to demonstrate comprehension of their connection.
+- Your job is to evaluate how two sentences relate to each other, categorizing them
+  according to discourse types that highlight their interactions.
+- Your job is to interpret pairs of sentences and classify them according to their
+  discourse types, focusing on their mutual thematic ties or contrasts.
+- The focus of this task is to identify how two English sentences interact by categorizing
+  them according to established discourse types relevant to their meanings.
+- The task is centered around examining two English sentences and identifying the
+  appropriate discourse type that describes their relationship or function together
+  in context.
+- Engage with the language by analyzing sentence pairs, discerning thematic connections
+  to determine their appropriate discourse type classification.
+- Your task involves classifying sentence pairs according to specific discourse frameworks,
+  which allows for a greater understanding of text flow and linkage.
+- In this task, you're asked to evaluate pairs of sentences and identify the appropriate
+  discourse type that best describes their interaction.
+ds_kwargs:
+  path: Lots-of-LoRAs/task564_discofuse_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task564_discofuse_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

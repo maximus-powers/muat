@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Your job is to recognize feelings conveyed through words in sentences, categorizing
+  them as either uplifting (positive) or discouraging (negative).
+- You will analyze language for sentiments within sentences, deciding if they inspire
+  positive feelings or reflect negative experiences.
+- Explore the emotions encapsulated in each sentence and decide whether they resonate
+  with positivity or negativity.
+- Scrutinize the sentiments embedded within the sentences, classifying them as representing
+  either an optimistic perspective or a more negative viewpoint.
+- "Delve into the sentiment encapsulated within a phrase, defining it as either positive\u2014\
+  indicating joy\u2014or negative\u2014signifying sorrow."
+- You will reflect on the tone of each sentence given, placing them into positive
+  or negative categories according to their feelings conveyed.
+- The task is about interpreting sentences in terms of their emotional weight and
+  classifying them into either positive or negative sentiments.
+- You need to read each sentence closely and judge its sentiment, looking for clues
+  that indicate a positive or negative feeling.
+- The task involves assessing the emotional aspect of a sentence, deciding if it radiates
+  a positive vibe or a negative one.
+- You are called upon to evaluate sentences for their emotional value, deciding if
+  they tend toward the optimistic side of feelings or display a negative perspective.
+- Your goal is to sift through the sentences to pinpoint their sentiment, categorizing
+  them as either expressing joy or disappointment.
+- Determine whether each sentence captures a sense of hope and joy (positive) or implies
+  despair and negativity (negative).
+- Weigh the words in each sentence to determine their sentiment, ultimately labeling
+  them as either friendly in tone or critical and somber.
+- Investigate each sentence for clues about its emotional stance, aiming to accurately
+  designate it as conveying either a positive outlook or a negative perspective.
+- Your role is to interpret sentences and classify their emotional content, deciding
+  whether they are optimistic (positive) or pessimistic (negative).
+- You will read sentences and identify the underlying sentiment, distinguishing between
+  uplifting (positive) and unfavorable (negative) expressions.
+- Review each sentence meticulously, capturing its sentiment and classifying it according
+  to positive or negative emotions conveyed.
+- Your goal is to discern the emotional quality of various sentences, identifying
+  whether they convey a sense of happiness or sadness.
+- You need to analyze the sentiment expressed in sentences and decide if the feelings
+  conveyed are uplifting or disheartening.
+- "Your job is to sift through each sentence\u2019s wording and intent to determine\
+  \ if it expresses an overall positive vibe or a negative one."
+- Investigate the emotional tone of the sentences provided and classify them accordingly.
+  Look for cues that reveal either joy or disdain.
+- The objective is to recognize the emotional resonance of the provided text and classify
+  it appropriately based on its sentiment.
+- This activity requires you to interpret emotions in language, distinguishing between
+  sentences that are encouraging versus those that are discouraging.
+- Delve into the meaning of each sentence to gauge its emotional tone, labeling it
+  as either positive or negative based on your understanding.
+- The purpose of this task is to look beyond the words and interpret the emotions
+  behind sentences as positive or negative sentiments.
+- Engage with the sentences given to uncover their emotional tenor, labeling them
+  distinctly as representing positive sentiments or negative sentiments.
+- Your role is to discern whether the sentiment inherent in a sentence leans towards
+  positivity or negativity.
+- This involves evaluating sentences based on their emotional tone, aiming to determine
+  which ones express a sense of positivity or negativity.
+- You will interpret each sentence's message to identify its emotional connotation,
+  marking it as positive if it expresses good feelings, and negative otherwise.
+- Assess the emotional context of sentences to determine whether they communicate
+  a sense of positivity or negativity.
+- Reflect on the feelings communicated within the sentence to classify its overall
+  sentiment accurately as positive or negative.
+- You will assess sentences to identify their sentiment, determining if the feelings
+  expressed are uplifting or disheartening.
+- For this task, you will examine sentences and determine if they are expressing a
+  favorable or unfavorable sentiment based on their wording and context.
+- This task consists of reading sentences and inferring their emotional tone, ascertaining
+  whether the sentiment is favorable or unfavorable.
+- You will interpret sentences to uncover their emotional implications, categorizing
+  them into positive or negative sentiments.
+- This exercise involves identifying whether the sentiment of a sentence reflects
+  happiness or displeasure, focusing on emotional expression.
+- Assess the emotional tone of the provided sentence, categorizing it as either positive
+  or negative based on its meaning.
+- Review each sentence critically to assess its tone, concluding whether the overall
+  feeling is positive or negative depending on the conveyed message.
+- Your task is to analyze a sentence and determine whether its sentiment is positive
+  or negative based on the emotions expressed.
+- Understand the meanings and emotions of the sentences you receive in order to evaluate
+  their sentiments correctly.
+- Your role involves discerning whether each sentence showcases optimism or negativity
+  based on word choice and sentiment conveyed.
+- Read the sentences carefully and reflect on their emotional weight to classify them
+  into positive or negative categories.
+- Examine the language used in each sentence to identify sentiments that are either
+  affirming or dismissive.
+- Work through phrases looking for signs of emotion and assign a label based on whether
+  the overall feeling is positive or negative.
+- Identify the mood expressed in each sentence. Decide if the sentiment is uplifting
+  or disheartening based on the language used.
+- Analyze the given sentence for emotional tone, categorizing it as expressing either
+  a positive or a negative sentiment.
+- Assess how language shapes emotions in each sentence, leading you to conclude if
+  they evoke feelings associated with positivity or negativity.
+- Here, you'll dissect sentences to gauge their emotional impact, classifying them
+  as either uplifting (positive) or discouraging (negative).
+ds_kwargs:
+  path: Lots-of-LoRAs/task833_poem_sentiment_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task833_poem_sentiment_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

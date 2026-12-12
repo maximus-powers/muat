@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- This challenge requires you to take a sentence and strip it of any words that match
+  a given length, enhancing your attention to word structure.
+- The task at hand is about filtering sentences through the removal of certain words
+  according to character count, aiding in sharpening your textual analysis capabilities.
+- This task involves filtering language; you'll discern which words from a sentence
+  should stay and which should go based solely on their length in letters.
+- Engage with sentences by filtering out words based on their lengths, requiring you
+  to assess the number of letters each word contains.
+- Your objective is to streamline written communication by editing out words from
+  sentences based on their length, which sharpens analytical thinking regarding text.
+- In this assignment, you'll work with text manipulation by identifying and removing
+  certain words according to their lengths, thereby honing your language processing
+  skills.
+- This activity focuses on linguistic filtration as you analyze sentences for specific
+  word lengths, practicing your capacity to discern and modify text effectively.
+- Your task is to analyze a sentence and identify words based on their length, removing
+  all that meet a specific letter count.
+- In this exercise, you will engage with sentences by cutting out certain words according
+  to their size. It's an exploration of language structure.
+- This task involves analyzing a sentence and identifying words that match a specified
+  length to remove them. You will need to apply your knowledge of word length based
+  on letter count.
+- This task involves careful reading and editing, as you will be omitting words from
+  sentences focused on their specific lengths.
+- In this activity, your goal is to edit a sentence by removing all words that match
+  a specified letter count.
+- Focus on refining language as you identify and eliminate certain-length words from
+  provided sentences, promoting a deeper understanding of text flow.
+- The objective is to process the provided sentence and systematically delete words
+  that contain a specified number of letters.
+- Your mission is to analyze sentences and remove any words that fit within an exact
+  letter limit, which requires attention to detail regarding word lengths.
+- This task consists of forensic examination of sentences where your challenge is
+  to erase words that correspond to a defined letter count. Attention to detail is
+  crucial.
+- Your role is to streamline provided sentences through the removal of specific-length
+  words, enhancing clarity and efficiency in written communication.
+- In this exercise, you'll be working with sentences where you must find and eliminate
+  words of a certain length, sharpening your focus on word structures.
+- In this exercise, focus on the words in the provided sentence. You'll be tasked
+  with eliminating those that have a certain number of letters.
+- This task involves reading a sentence and selectively removing words based on their
+  number of letters, which requires attention to detail and comprehension of language
+  structure.
+- In this addition to your language skills, you'll identify and remove words from
+  sentences based on their letter count, honing both your editing and comprehension
+  abilities.
+- Analyze sentences for word counts related to letters and prune them accordingly.
+  This task nurtures systematic thinking within the context of language processing.
+- In this exercise, evaluate sentences for their composition while selectively removing
+  words based on specific lengths, fostering greater awareness of language mechanics.
+- This task requires a careful examination of sentences to cut out words based on
+  how many letters they contain, improving your editing capabilities.
+- This task consists of removing certain-length words from provided sentences. Clear
+  identification of word sizes will guide you in achieving the expected output.
+- Your task is to identify and remove all words of a specified length from a given
+  sentence, focusing on the number of letters in each word.
+- The task at hand requires careful consideration of word lengths in a provided phrase.
+  You must identify and omit any words that are of a certain size.
+- In this task, analyze sentences for particular word lengths to create concise statements
+  by removing unwanted elements.
+- This task involves reviewing a sentence and filtering out words according to their
+  length, enhancing the clarity or focus of the text.
+- Your objective is to process a given sentence by deleting all words that contain
+  a specific number of letters. Understanding word lengths is essential for this task.
+- In this exercise, identify words in a given sentence that have a certain number
+  of letters and remove them completely.
+- For this task, your focus will be on altering sentences through the removal of particular
+  words based on their character count. Precision in identifying these words is key.
+- Using your skills in language analysis, this task invites you to reduce sentences
+  by excising any words of predetermined lengths.
+- In this assignment, you'll focus on modifying sentences by cutting out specific
+  words based on their letter count, allowing for concise expression.
+- Challenge yourself by writing revised versions of sentences from which you must
+  remove every word having a specific number of letters.
+- This task requires you to modify sentences by deleting all words that have the same
+  number of characters as specified. It helps to have a good grasp of counting letters.
+- You will explore sentences to remove words as specified by their length, allowing
+  for improved clarity in expression through concise writing.
+- This exercise requires you to delete all words from a sentence based on their letter
+  count. You should be able to recognize and quantify the length of each word effectively.
+- The goal is to refine a sentence by removing any words that match a certain length.
+  Consider the letters in the words closely to achieve this.
+- The task involves analyzing a sentence and identifying words that contain a specific
+  number of letters. You will then remove those words from the sentence.
+- For this exercise, you must take apart a sentence by eliminating any word with a
+  specific number of letters. Such activities enhance your focus on language details.
+- The objective is to reduce a sentence by extracting words of a particular length.
+  Understanding word lengths is crucial for completing this task effectively.
+- This task challenges you to refine a sentence by identifying and excluding words
+  of a predetermined length, thus improving your text manipulation skills.
+- This activity provides an opportunity for you to practice your analytical skills
+  as you sift through sentences and cut out specific-length words.
+- Engage with sentences by removing all words that fall into a particular length category,
+  focusing on precision in editing language.
+- This task challenges you to refine a sentence by stripping it of any words that
+  have the exact number of letters specified.
+- Engage with language as you trim down sentences by excluding words that fall under
+  specified letter counts; this fosters an appreciation for precision in expression.
+- This activity requires you to focus on the composition of sentences by eliminating
+  specific words depending on how many letters they comprise, building linguistic
+  precision.
+ds_kwargs:
+  path: Lots-of-LoRAs/task377_remove_words_of_given_length
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task377_remove_words_of_given_length
+user_prompt_template: '{task_def}
+
+
+  {problem}'

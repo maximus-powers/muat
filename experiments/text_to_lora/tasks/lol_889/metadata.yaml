@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Your role is to analyze short sentences for emotional content. You will sort each
+  into categories like joy or sadness based on what is conveyed in the text.
+- Assess the tone of the given sentences to classify them according to distinct emotional
+  categories, involving careful consideration of wording and context.
+- Your goal is to interpret a sentence's message and classify it according to one
+  of five emotional categories. Think about how the wording influences feelings.
+- Examine the emotional context of a sentence and classify it according to specific
+  emotional labels. This involves understanding subtle cues in language.
+- Evaluate various sentences for their expressive qualities and place them into an
+  emotion-based classification system.
+- Your job is to assess emotional content in sentences and assign each one to a specific
+  emotion. This task involves recognizing nuances in language that reflect feelings.
+- Read the provided sentences carefully and categorize them into one of five distinct
+  emotional states based on their content and tone.
+- You will read various statements and decide which of the provided emotions best
+  reflects their sentiment.
+- You need to scrutinize each sentence for the emotions expressed and classify them
+  among options like joy, sadness, or confusion based on your insight into language.
+- Assess how various sentences reflect different emotional states and choose the best-fitting
+  category by weighing context against listed emotions.
+- For each sentence, identify the emotion that dominates its expression. This task
+  involves subtle understanding of language and feeling.
+- Distill the emotional message from each sentence presented to you. Understanding
+  subtle cues is essential for successful categorization into emotions like sadness
+  or joy.
+- You'll be assessing statements for their emotional weight, determining if they reflect
+  feelings like joy or confusion through close textual analysis.
+- The goal is to understand and interpret the emotional tone of sentences. Be attentive
+  to the context and vocabulary that convey different feelings.
+- Your job is to determine how a sentence makes you feel based on its content. Pick
+  one of the five emotions that best aligns with your interpretation.
+- By analyzing expressive language in sentences, you will identify and classify the
+  emotions into predefined categories based on their meaning.
+- The objective is to classify sentences according to their emotional content. Joy,
+  anger, confusion, sadness, or neutrality should guide your decision-making.
+- The task involves interpreting sentiments from statements and categorizing them
+  into defined emotional categories, showcasing your emotional intelligence.
+- For each sentence provided, identify its emotional essence and place it within one
+  of five categories. This requires thoughtful interpretation of the words used.
+- Engage with the text by evaluating each statement's mood and sentiment, allowing
+  you to classify them into distinct emotional categories.
+- Examine the provided statements to determine their emotional context, selecting
+  which emotion from a specified list best represents the feeling conveyed.
+- Take a look at each sentence and decide what emotion it most accurately represents
+  from the available choices.
+- "The objective is to assess the emotional undertone of a sentence and decide which\
+  \ emotion\u2014anger, confusion, joy, sadness, or neutral\u2014fits best."
+- Delve into the sentiments shared in sentences, tagging them as one of five distinct
+  emotions. Recognize subtle hints that indicate deeper feelings.
+- You will need to sift through the wording of each sentence, extracting its emotional
+  undertones then sorting it into one of five expressive categories.
+- Utilize your knowledge of emotions to assess brief statements, then categorize them
+  according to predefined emotional responses that you recognize from context clues.
+- Your duty is to interpret language nuances in sentences, categorizing them into
+  defined emotional states based on your assessment.
+- Approach each sentence with a critical eye for how emotions are articulated. The
+  task involves fitting these sentiments into specific predefined categories effectively.
+- Your challenge is to read a sentence and determine its emotional alignment by selecting
+  from a limited range of options. Consider nuances in language use.
+- This task challenges you to read various statements and pinpoint the emotion expressed
+  in each, requiring a good understanding of emotional nuances.
+- Tasked with understanding emotional expressions, you will analyze sentences for
+  their underlying emotions and categorize them accordingly.
+- Your objective is to interpret the emotions tied to each sentence, classifying them
+  accurately against a backdrop of common human feelings.
+- Identify emotional expressions within sentences, categorizing them accurately as
+  one of five possible emotions while considering both implicit and explicit meanings.
+- Determine the emotion conveyed in each sentence by reading carefully and matching
+  them with the corresponding category of feelings.
+- You will categorize sentences based on emotional content into one of five emotions.
+  Reflect on the overall sentiment expressed in each case.
+- Each sentence needs careful reading to uncover its deeper emotional message, allowing
+  you to match it with a corresponding emotion category effectively.
+- The objective is to interpret sentences for emotional content, classifying them
+  as anger, confusion, joy, sadness, or neutral.
+- Delve into each sentence provided and classify its emotional essence into one of
+  five predefined categories using your intuitive comprehension skills.
+- In this task, your goal is to interpret the underlying feelings expressed in a sentence.
+  You will determine which of the specified emotions best fits the tone of the text.
+- Scrutinize the provided sentences for hints about their intended emotions and classify
+  them according to established emotional classifications.
+- Engage with the provided text by identifying and categorizing its emotional content,
+  working with a clear understanding of sentiment analysis.
+- Analyze the sentences provided and categorize them into one of five emotional states,
+  understanding the sentiment expressed in each.
+- Analyze the statements carefully to determine what emotion they convey; this involves
+  understanding both explicit and implicit messages within the text.
+- The task requires you to evaluate sentences for their emotive qualities and categorize
+  them according to a standardized set of emotions.
+- For each provided sentence, you must detect the emotion portrayed by the speaker.
+  The output should reflect whether the emotion leans towards happiness, sadness,
+  confusion, anger, or neutrality.
+- Your responsibility is to evaluate how a sentence communicates feelings, then assign
+  it an appropriate label that reflects its emotional message.
+- Interpret the sentiments expressed in short phrases and classify them according
+  to five key emotional states indicated in your options.
+- The task involves interpreting sentences to determine which specific emotion aligns
+  best with the context presented.
+ds_kwargs:
+  path: Lots-of-LoRAs/task889_goemotions_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task889_goemotions_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

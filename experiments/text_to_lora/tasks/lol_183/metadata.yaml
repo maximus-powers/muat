@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- This exercise demands a keen ear for language as you find and list words that rhyme
+  with a given term, enhancing your vocabulary and phonetic skills.
+- The goal here is to create a list of words that share the same ending sounds as
+  the word provided. This requires a keen sense of sound patterns in language.
+- The task involves identifying words that rhyme with a given word, exploring phonetic
+  similarities in language.
+- This task is about recognizing and producing rhyming words, enriching your understanding
+  and application of phonetics in language.
+- Your task is to find and list words that sound alike at the end, matching their
+  rhyming patterns.
+- Your task entails producing a collection of words that rhyme, relying on your understanding
+  of how sounds interact in language.
+- The objective here is to explore the world of rhymes by generating words that have
+  similar ending sounds as the original word provided to you.
+- Embrace the world of language play, as you reveal all words capable of rhyming with
+  an assigned input through sound analysis.
+- By undertaking this task, you'll refine your skills in recognizing sound patterns
+  and develop your capacity for generating creative language pairs.
+- You are challenged to create a list of words that share the same ending sounds as
+  the input word given to you. This necessitates a familiarity with different vocabulary
+  and their pronunciations.
+- Explore the rhythmic qualities of words by generating a list of all possible rhymes
+  for a selected input term, focusing on their sound endings.
+- Your mission is to create a list of words that sound alike, particularly at the
+  end, based on an input word. This activity draws upon your vocabulary skills.
+- The challenge is to think about the ending sounds of words and provide others that
+  share those sounds, reflecting an understanding of poetic elements.
+- This task involves exploring linguistic connections by finding words that rhyme
+  with a specified input. A strong grasp of word sounds is essential for success.
+- You need to identify and produce words that have the same or very similar sounds
+  at the end as the input word, showcasing your vocabulary skills.
+- The exercise consists of sourcing and compiling words that resonate with the same
+  phonetic closure as the given term.
+- Your responsibility is to compile words that echo the sound of the final syllables
+  of an input term. This requires attention to sound patterns in linguistics.
+- In this exercise, you'll be matching sounds by finding rhymes for an input word.
+  It calls for an understanding of how different sounds interact in language.
+- You are tasked with recognizing similar phonetic endings by generating a list of
+  words that share rhymes with the original word.
+- This task requires you to identify and articulate words that have the same or similar
+  sounds at the end as the provided word.
+- The goal is to generate a series of words that rhyme perfectly with an input term.
+  Being familiar with word patterns and pronunciations will help in this task.
+- The task emphasizes phonological awareness, asking you to generate a list of words
+  that closely coincide in sound endings with the provided word.
+- You are tasked with identifying words that ring a bell when spoken together due
+  to their rhyming quality, creating a connection based on pronunciation.
+- Leverage your understanding of how sounds connect in language by compiling a variety
+  of words that perfectly rhyme with the provided term.
+- Your task is to find words that have a similar ending sound to a given word. This
+  involves understanding phonetics and language patterns.
+- The assignment asks you to delve into phonetics by finding all possible rhymes for
+  a specific input word. Your skill in recognizing sound similarities will be key
+  here.
+- Uncover a range of word options that resonate in sound with the given input, emphasizing
+  your capability to navigate nuances in pronunciation and rhyme.
+- The assignment focuses on your ability to connect sounds in the English language,
+  specifically through identifying rhymes for a chosen word.
+- You'll harness your creative linguistic skills by matching input words with their
+  phonetically compatible rhymes, broadening your lexical scope.
+- The objective is to produce a list of rhyming words for a specified term, requiring
+  both creativity and familiarity with vocabulary.
+- "This task will require you to recall or access your mental repository of language\
+  \ to uncover words that match another in sound\u2014a true test of your linguistic\
+  \ skill."
+- You will work with language patterns to uncover and enumerate words that successfully
+  maintain a rhyming structure with the chosen word.
+- Engage your linguistic abilities to create a list of words that not only relate
+  in meaning but also share end sounds.
+- Here you will be focused on phonetic similarities, generating a set of words that
+  match the ending sounds of a provided input word.
+- Your mission is to generate a collection of words that resonate harmoniously with
+  the prompt word due to their similar sound structure.
+- You are asked to connect through sound, identifying and listing all possible rhymes
+  for an original word presented to you.
+- This task challenges you to leverage your vocabulary creatively by creating a detailed
+  list of words that harmonize phonetically with the query word.
+- This task involves finding exact rhyming words from a given prompt. It tests your
+  linguistic knowledge and ability to think of related words quickly.
+- This task requires verbal creativity as you generate a list of words that share
+  identical ending sounds with the provided word.
+- Use your knowledge of sounds in language to find words that rhyme with the given
+  term, showcasing both creativity and auditory perception skills.
+- You are to create a collection of rhyming words for a specific word provided to
+  you. This requires both creativity and knowledge of language nuances.
+- Your goal is to curate an assortment of words based on their audible resemblance
+  to the input word, emphasizing rhythmic qualities in language.
+- This challenge invites you to utilize your linguistic insight to produce fitting
+  rhymes based on a specific word provided for comparison.
+- Explore the phonetic landscape by generating a list of rhymes for a particular word,
+  which requires attentiveness to pronunciation similarities.
+- This task revolves around finding and naming rhyming words related to a specified
+  term, emphasizing auditory recognition in linguistics.
+- The focus lies in auditory similarity; generate fitting rhymes from the provided
+  term while demonstrating an ability to recognize phonetic similarities across various
+  words.
+- This exercise encourages exploration into poetic language by finding compatible
+  rhyming words and enriching vocabulary knowledge.
+- Your task is to produce a list of words that rhyme with the given input word. This
+  requires a good understanding of phonetics and vocabulary.
+ds_kwargs:
+  path: Lots-of-LoRAs/task183_rhyme_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task183_rhyme_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

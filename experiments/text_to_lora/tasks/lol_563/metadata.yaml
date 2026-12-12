@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to discern the transitional word that links two given sentences together,
+  enhancing the flow of thoughts expressed in them.
+- Identify a crucial linking term found between two sentences that conveys how their
+  ideas are interrelated or juxtaposed against one another.
+- Your task is to find a word that links two sentences together, demonstrating the
+  relationship between them.
+- In this activity, your focus is on identifying the word that serves as a bridge
+  between two statements, reflecting their logical connection.
+- Your task is to find the word that links two given sentences together, demonstrating
+  the relationship between their ideas.
+- Your task is to pick out a connecting word that signifies either continuity or opposition
+  between two given sentences, enhancing their contextual understanding.
+- Identify the term that links the ideas in two sentences together. This task tests
+  your understanding of linguistic connections in English writing.
+- "Investigate how two sentences are related by determining the appropriate connecting\
+  \ word. Assess whether they provide support, contrast, or clarify one another\u2019\
+  s meaning."
+- You will analyze two sentences and extract the single word that effectively connects
+  their ideas or actions.
+- This task invites you to dissect pairs of sentences, seeking out transitional words
+  that clarify connections in thought or narrative flow.
+- Analyze each sentence pair to recognize a word that underscores the relationship
+  between concepts, reinforcing clarity through connection.
+- In this task, you need to identify the word that serves as a bridge between two
+  sentences. Understanding logical relationships like contrast or addition will help
+  in identifying this connection.
+- Your task involves interpreting sequences of thoughts in two sentences and identifying
+  a connecting term that ties them together.
+- The objective is straightforward; look closely at pairs of sentences and determine
+  what linking term conveys their relational dynamics clearly.
+- Read through each pair of sentences and find the key connecting word that ties them
+  together logically.
+- Identify the linking word between two sentences, noting how it conveys a relationship
+  such as cause, contrast, or consequence.
+- Examine the provided sentences closely and pinpoint the word that connects them
+  logically, enhancing understanding of their relationship.
+- This task centers around two provided sentences where you must determine the connective
+  word that effectively bridges their meanings.
+- Here, your focus will be on extracting the connecting term that indicates how one
+  sentence relates to another in context or narrative.
+- Your task involves analyzing pairs of sentences to discover a connecting term that
+  encapsulates their joint message or contrasts.
+- Find the linking term that joins two sentences. This exercise requires comprehension
+  of how language functions to convey complex ideas smoothly.
+- For each pair of sentences, identify a key connecting word that conveys their relationship.
+  This requires comprehension and analytical skills to examine how they relate contextually.
+- The objective is to read and understand two sentences closely and find the connecting
+  word that maintains the logical sequence or contrast of their meanings.
+- This task is about recognizing cohesive devices within language; specifically, you
+  will find the connecting word that links two given ideas expressed in sentences.
+- Engage with the textual context of two statements and locate a linking word that
+  reflects their connection.
+- Your role is to extract a crucial connector from given sentence pairs, reflecting
+  a clear understanding of how ideas relate and communicate through language.
+- Your role is to uncover the connection between pairs of sentences by identifying
+  the particular word that best signifies their relationship.
+- In this task, you will read two sentences and identify the word that connects them,
+  which shows their relationship or contrast.
+- You are asked to identify the word that creates a logical connection between two
+  provided sentences, showcasing your understanding of narrative flow.
+- Focus on understanding how two given sentences interact, then select the word that
+  serves as their link.
+- Examine two English sentences closely and determine what single word serves to connect
+  them, indicating shifts or continuities in thought.
+- This task centers on interpreting how two statements relate through language by
+  finding and stating their connecting word.
+- Identify which connecting word effectively links two sentences, giving insight into
+  how they are related or opposed in sentiment.
+- In this exercise, you will read two English sentences and pinpoint the word that
+  links them logically or thematically.
+- Engage with both sentences to discover a term that transitions smoothly from one
+  statement to another, showing logical coherence in thought.
+- "In this exercise, you\u2019ll need to analyze two sentences and pinpoint the crucial\
+  \ word that connects or contrasts them in thought."
+- Your task entails identifying transitional words that enhance comprehension of how
+  one sentence relates to another.
+- Identify and articulate the connecting word between two given sentences, which emphasizes
+  their relationship in content or narrative structure.
+- Interpret the meaning in each sentence pair, focusing on identifying the critical
+  link word that illustrates how they are tied together.
+- Delve into two provided sentences to identify the conjunction that signifies either
+  a continuation of thought or a contrasting perspective.
+- You are tasked with identifying a conjunction or transitional phrase that appropriately
+  links two given sentences. This may involve assessing whether they build on each
+  other or present contrasts.
+- The focus of this task is on discerning the linking word that conveys how one sentence
+  transitions into another, revealing their narrative connection.
+- Investigate the statements presented and discover the linking vocabulary used to
+  create meaning across them.
+- Examine the provided sentences carefully and determine the transitional word that
+  shows how the second sentence relates to the first.
+- This task requires you to pinpoint a specific word in two sentences that serves
+  as a bridge, showing how the thoughts expressed connect or contrast with one another.
+- Focus on the meaning conveyed in two sentences and extract the word that links them
+  together, providing insight into how they are related.
+- You must examine the provided sentences closely to discover the conjunction or linking
+  word that serves as a bridge between them.
+- Your task involves determining the connecting expression used between two distinct
+  yet related sentences, showcasing mastery of contextual coherence.
+ds_kwargs:
+  path: Lots-of-LoRAs/task563_discofuse_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task563_discofuse_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

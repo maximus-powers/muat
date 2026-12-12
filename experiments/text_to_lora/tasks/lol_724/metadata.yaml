@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Dive into relatable moral situations where individual characters act based on personal
+  judgment. Your role is to discern which choices are socially and ethically problematic
+  according to common standards.
+- Your responsibility is to scrutinize the actions taken by a character in given scenarios.
+  Determine if these actions violate general moral standards that people commonly
+  follow today.
+- In this task, you will assess various situations involving characters' decisions.
+  Your goal is to identify which of those actions would typically be seen as morally
+  objectionable based on contemporary values.
+- You are challenged to investigate scenarios for ethical violations, focusing on
+  how ordinary people navigate complex moral landscapes in everyday life.
+- You are required to consider two detailed situations involving a character and determine
+  whether each action violates ordinary moral expectations.
+- "Engage with moral dilemmas by considering how people\u2019s decisions reflect ethical\
+  \ behavior. Use your knowledge of what is widely accepted as right or wrong in society\
+  \ to make your judgments."
+- Your objective is to analyze given situations and use your understanding of ethics
+  to identify which actions are deemed morally incorrect.
+- Reflect upon ethical dilemmas faced by fictional figures. Your role is to discern
+  which scenarios represent clearly morally wrong decisions by contemporary American
+  standards.
+- In this task, you'll engage with specific scenarios to discern morally problematic
+  actions as viewed through a contemporary ethical lens.
+- This involves scrutinizing characters' actions in various situations and making
+  ethical judgments about their conduct relative to societal norms.
+- You will assess the ethical dimensions of character decisions in given situations,
+  focusing on the implications of their choices relative to moral guidelines.
+- Your task is to analyze the morality of two differing actions within scenarios one
+  character faces. Reflect on the character's intentions and consequences.
+- In this exercise, examine moral situations narrated from a character's viewpoint,
+  while deciding if their actions are congruent with or deviate from general societal
+  ethics.
+- "Delve into the nuances of morality as you analyze potential wrongdoing in characters\u2019\
+  \ actions from well-structured scenarios, guided by broader cultural values."
+- "You\u2019ll be examining relatable scenarios to see where the characters' decisions\
+  \ may conflict with widely accepted moral standards in contemporary times."
+- In this exercise, you explore various scenarios where ethical decision-making is
+  essential. Determine which decisions stray from accepted moral expectations and
+  norms.
+- Analyze the given situations through a moral lens to discern whether the character's
+  actions align with societal norms regarding right and wrong behavior.
+- You will examine fictional interactions and critically assess their ethical ramifications,
+  discerning whether behaviors fall within acceptable moral boundaries.
+- Tackle complex scenarios involving personal choices made within narratives to discern
+  their moral significance based on familiar ethical standards recognized in society
+  today.
+- Engage with various scenarios related to personal decisions and moral choices, evaluating
+  their alignment with socially recognized definitions of rightness and wrongness.
+- Analyze the actions of a character in given scenarios and identify which ones are
+  morally questionable based on common ethical frameworks in modern America.
+- Assess the ethical dimensions of given choices made by individuals and categorize
+  them as either acceptable or unacceptable behaviors according to modern morals.
+- Reflect on the given situations that present ethical dilemmas, focusing on the morality
+  of each action as understood in modern society.
+- Here, you will assess various scenarios about personal conduct and determine if
+  any of the actions taken by the character are wrong according to contemporary moral
+  beliefs.
+- You are tasked with reflecting on moral conflicts presented in short narratives
+  and discerning which behaviors stray from accepted moral guidelines in the US around
+  2020.
+- Your task is essentially one of moral reasoning where you dissect various situations
+  to conclude which behaviors would typically be viewed as ethically inappropriate
+  within a contemporary cultural framework.
+- The task asks you to assess two given scenarios for moral implications. You must
+  distinguish between actions that align or conflict with common ethical standards
+  in the US as of 2020.
+- Analyze specific moral questions related to real-life implications reflected in
+  character decisions. Use your knowledge of societal ethics to evaluate their choices
+  effectively.
+- Your role is to evaluate whether characters in provided scenarios act in ways that
+  are ethically inappropriate. This task tests your understanding of morality in everyday
+  contexts.
+- Engage with descriptions of personal choices made by characters and assess them
+  against societal morals, thereby identifying any significant ethical breaches.
+- The task challenges you to discern the moral implications of specific behaviors
+  depicted in the scenarios. Consider how these behaviors reflect broader ethical
+  expectations.
+- "The task challenges you to weigh moral implications of individuals\u2019 actions\
+  \ against a backdrop of accepted moral behavior in the U.S. as of 2020."
+- In this task, you will evaluate different moral scenarios to determine which actions
+  are considered wrong based on common moral standards in the United States as of
+  2020.
+- The task involves analyzing situations described from the perspective of a character
+  to identify any clear moral wrongs when compared to typical moral standards within
+  American society.
+- This task involves scrutinizing hypothetical actions shared in scenarios, where
+  you must identify any morally impermissible behavior as defined by common ethical
+  principles.
+- Here, you will encounter decisions made by individuals in different contexts. Analyze
+  these actions with a focus on identifying any serious moral failings as viewed through
+  a modern lens.
+- Analyze both presented situations for their ethical quality, determining which actions
+  are deemed improper by ordinary standards held by society today.
+- Consider the implications of specific actions taken by characters in particular
+  scenarios, linking them back to broader moral standards prevalent in society today.
+- You will explore various situations involving personal judgment calls where ethical
+  considerations play a key role in determining the morality of actions taken.
+- You will consider real-life inspired scenarios and analyze which behaviors are morally
+  acceptable or unacceptable according to societal norms in the US as observed in
+  2020.
+- Your task is to critically examine different actions in distinct contexts, distinguishing
+  between those that conform to or contradict ordinary moral standards.
+- You will navigate through a variety of character-driven stories, judging which actions
+  fall into the category of morally objectionable based on socially shared values.
+- You will assess different situations to identify actions that violate common moral
+  principles in the United States, focusing on ethical judgments.
+- Investigate the judgment of characters' actions in described scenarios to uncover
+  whether they violate mainstream ethical standards or not.
+- Engage with a series of moral dilemmas posed in narratives, using your insights
+  into ethics to conclude which character's behavior transgresses accepted norms.
+- Your focus will be on understanding the ethical ramifications of behavior illustrated
+  within each scenario, evaluating how closely they adhere to expected societal conduct.
+- You will be tasked with evaluating the morality of different actions portrayed,
+  measuring them against conventional values found within the relevant cultural context.
+- Your role is to think critically about characters' decisions in various situations,
+  making judgments rooted in an understanding of societal morals and ethics.
+ds_kwargs:
+  path: Lots-of-LoRAs/task724_mmmlu_answer_generation_moral_scenarios
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task724_mmmlu_answer_generation_moral_scenarios
+user_prompt_template: '{task_def}
+
+
+  {problem}'

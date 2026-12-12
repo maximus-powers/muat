@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to formulate a meaningful title that relates to the main events described
+  in a cluster of five related sentences.
+- Using five sentences, your job is to distill the main message and generate an appropriate
+  title for the story.
+- Analyze a set of five sentences narrating an incident and create a succinct title
+  that aligns with the main focus or topic presented.
+- "Based on five numbered sentences, come up with a clear and short title that reflects\
+  \ the story\u2019s central theme or occurrence."
+- Analyze the given sentences to identify their key elements and generate a fitting
+  title that summarizes the narrative effectively.
+- Reflect on the main points of a five-sentence story and devise an engaging short
+  title that encapsulates its primary subject matter.
+- Develop an engaging title based on insights gathered from five narrative sentences,
+  ensuring it conveys the central theme with brevity.
+- This exercise involves extracting the primary concept of a narrative from several
+  sentences to create a short title highlighting the story's main focus.
+- The task is about crafting a meaningful title for a story derived from five given
+  sentences, ensuring it is straightforward and related to the storyline.
+- Read through short stories conveyed in sentences and produce an appropriate title
+  that reflects their principal focus or theme concisely.
+- Summarize the main idea from a small collection of five sentences by devising an
+  appropriate two- or three-word title for it.
+- You will summarize the main idea of a brief narrative by devising a concise title
+  that reflects the story's topic.
+- The goal is to synthesize the information from five narrative sentences into a succinct
+  title that encompasses the main subject of the story.
+- After reading the provided sentences, produce a succinct title that effectively
+  conveys the primary topic or action of the story.
+- The objective involves formulating a clear and concise title based on five short
+  narrative sentences, ensuring it reflects the primary topic of interest.
+- Evaluate the mini-story in terms of its overarching theme or key event, then create
+  an appropriate title in simple language.
+- Generate a concise and straightforward title based on the content of a brief narrative
+  presented in a series of sentences.
+- The objective here is to synthesize the content of short stories into brief titles
+  that capture their essence in simple language.
+- From a set of five descriptive statements about an event or situation, devise a
+  brief title that captures its essence effectively.
+- Your task involves interpreting a mini-story and summarizing its core idea in a
+  title of fewer than three words.
+- Evaluate the provided sentences to understand the story's theme, and then generate
+  a simple, short title that effectively communicates this theme.
+- You will read a short narrative made up of five sentences and create a concise title
+  that captures the story's essence.
+- In this task, you need to identify the main concept of an outlined narrative and
+  translate it into a short, expressive title.
+- Based on the narrative conveyed through the sentences, devise a short title that
+  encapsulates what the story is about.
+- You will generate a brief title based on a narrative composed of several sentences,
+  ensuring it is simple and directly related to the main theme.
+- After examining five related sentences, come up with a relevant and succinct title
+  that summarizes the overall story or experience presented.
+- "You\u2019re required to synthesize information from five narrative statements and\
+  \ create a succinct title that reflects their subject matter."
+- Using just five sentences, determine the essence of the story and create a short
+  title that highlights its main theme.
+- You will engage with brief narratives expressed in five sentences and craft meaningful
+  titles that highlight their primary themes or actions.
+- Your job is to condense the information from five sentences into a short title that
+  clearly represents the core of the story being told.
+- From the provided sentences, derive a fitting title that reflects the story's main
+  subject, ensuring it remains short and straightforward.
+- Analyze provided sentence narratives to extract essential themes, creating titles
+  that represent these concepts in straightforward language.
+- Your challenge is to read through five distinct sentences, then create a short title
+  that encapsulates the overall theme or lesson of the story.
+- Your challenge is to develop clarity from a narrative made up of five sentences,
+  translating its themes into an inviting and succinct title.
+- Your goal is to interpret the main theme of a short story told in five sentences
+  and generate a short title that clearly represents that theme.
+- Read through five sentences that describe a situation and come up with a brief,
+  meaningful title that summarizes it effectively.
+- Your role is to encapsulate a story told through five sentences into a brief title
+  that reflects the core topic of the narrative.
+- Read through the short story details given in the sentences and summarize the essence
+  of the story in a short title.
+- You will analyze a mini-narrative, focusing on its key elements, to create a short
+  title that aligns well with the story's theme.
+- You'll need to extract the key idea from a short story presented in five sentences
+  and formulate an appropriate title that is both catchy and relevant.
+- Create a brief title based on multiple descriptive sentences, ensuring it remains
+  simple while capturing the story's core topic.
+- Condense information from multiple narrative statements into an impactful title
+  that effectively represents the storyline's central theme.
+- The task involves reading several sentences that form a short narrative and condensing
+  that narrative into an easy-to-understand, brief title.
+- You will examine a brief story composed of five statements, distilling its main
+  point into a quick and clear title that fits within three words.
+- Your task is to create a concise title for a short story based on five provided
+  sentences, capturing the main idea in simple language.
+- Reflect on the series of sentences to identify the main theme or event, and then
+  articulate this in the form of an engaging title.
+- Read through the sentences and determine the central topic or conflict presented
+  in them. Then devise a short title that reflects this focus.
+- Read through the brief narrative comprising five sentences, then create an effective
+  title summarizing its basic premise or moral in simple terms.
+ds_kwargs:
+  path: Lots-of-LoRAs/task219_rocstories_title_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task219_rocstories_title_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

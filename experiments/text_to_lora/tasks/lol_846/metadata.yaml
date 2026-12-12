@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to identify if the information in the answer directly correlates
+  with and satisfies the inquiry posed in the question.
+- You will judge if the answer indeed provides a satisfactory information that resolves
+  the question being asked, examining context and clarity.
+- Your task involves determining whether an answer fulfills the requirements of a
+  related question by confirming that it is on-topic and appropriate in context.
+- The task involves assessing whether a provided answer pertains directly to a question
+  asked, which includes scrutinizing context and intent.
+- This task requires you to think carefully about the content of both a question and
+  its supplied answer to see if they align meaningfully.
+- You will analyze a set of questions and answers, then decide if each answer correctly
+  responds to its respective question.
+- Determine if the provided answer appropriately addresses the question asked. Your
+  judgment should be based on the clarity and relevance of the answer.
+- Your task is to determine whether a provided answer effectively responds to a corresponding
+  question.
+- The task involves assessing a relationship between a question and its corresponding
+  answer, determining if the answer satisfactorily addresses the question posed.
+- This assignment calls for assessing if answers can be classified as relevant by
+  matching them against their respective questions' contexts.
+- This analysis requires careful consideration of both questions and answers, guiding
+  you to classify their relationship based on content validity.
+- Your role is to analyze if there is clear alignment between specific questions and
+  their given answers, determining if one satisfies the criteria set forth by the
+  other.
+- This activity consists of analyzing the relationship between questions and responses,
+  deciding if the latter appropriately answers or aligns with the former.
+- The assignment requires evaluating if an answer corresponds directly with the information
+  needs expressed in a specific question.
+- Classify responses based on their relevance to specific questions, using your understanding
+  of language and meaning to guide your assessments.
+- Analyze whether the given answers are pertinent to their questions, assessing clarity
+  and directness in response.
+- You will assess the relationship between a question and its answer, determining
+  if the answer actually resolves the inquiry posed by the question.
+- Consider both questions and answers together; classify them to identify instances
+  where answers may miss or address the query completely.
+- Your mission is to determine whether each answer functions as a satisfactory response
+  to its corresponding question by exploring their relevancy.
+- This task involves judging the relevance of an answer in relation to a specific
+  question, based on context provided in a passage.
+- The task entails evaluating whether an answer logically follows or explains the
+  question based on the information given, requiring analytical skills.
+- The goal is to analyze if responses logically address their questions based on passages
+  presented, using reasoning skills to draw conclusions about their sufficiency.
+- In this assessment, you must identify if an answer gives sufficient information
+  or insight regarding the specifics of a related question.
+- This activity involves classifying answers according to their adequacy in responding
+  to specific questions, emphasizing clarity and relevance.
+- Evaluate the completeness and relevance of answers against questions, requiring
+  thoughtful interpretation of both given pieces of information.
+- You will inspect questions and their answers closely, deciding if each answer appropriately
+  corresponds to its respective question in substance and meaning.
+- This task is focused on determining the accuracy and relevance of answers based
+  on whether they respond appropriately to their questions.
+- The objective is to classify answers based on their relevance to the questions they
+  correspond to, ensuring that each response aligns with what is being asked.
+- In this task, you will dissect questions and their answers, assessing whether each
+  response sufficiently meets the inquiry presented.
+- Engage analytically with each question-answer pair, deciding on their coherence
+  and whether they form a complete dialogue.
+- You are required to evaluate whether the provided answer effectively responds to
+  the given question based on the information given.
+- Assess how well an answer fits a specific question by analyzing both components
+  for clarity and direct relevance.
+- The focus of this task is on understanding if an answer satisfactorily addresses
+  a given inquiry. Attention to detail in both questions and answers is essential.
+- This task requires you to assess the relevance of an answer in relation to the given
+  question. Evaluating the clarity and completeness of the response is crucial for
+  accuracy.
+- Your responsibility is to interpret whether answers sufficiently satisfy the requirements
+  outlined by accompanying questions through logical reasoning.
+- In this task, you need to determine whether the provided answer effectively responds
+  to the related question based on the information given.
+- Your task is to critically analyze questions and their corresponding answers, discerning
+  if one suitably meets the criteria set by the other.
+- In this assignment, you're asked to assess whether given answers provide adequate
+  responses to their questions, focusing on clarity and relevance in context.
+- Here, you are required to make a determination about whether the given response
+  effectively answers its associated query based on textual evidence.
+- Your responsibility is to determine if given responses are appropriate answers to
+  their respective questions, looking for clarity and direct relevance.
+- You will classify answers as relevant or irrelevant based on their adherence to
+  the requirements set by corresponding questions within a passage.
+- Your role is to classify whether an answer sufficiently resolves a question. This
+  requires comprehension skills and an ability to gauge relevance.
+- This task requires you to analyze if an answer sufficiently responds to the related
+  question derived from the passage, focusing on accuracy and relevancy.
+- In this task, you will classify answers based on their direct relevance to specific
+  questions. A thorough understanding of both components is necessary.
+- The aim of this task is to identify effective communication by determining if an
+  answer meaningfully relates to the question it addresses.
+- This exercise entails discerning if an answer appropriately fulfills the intent
+  of a question, examining the details in both to assess their alignment.
+- The goal here is to detect alignment or discrepancies between questions posed and
+  the answers offered, marking them accordingly.
+- The aim is to classify the appropriateness of an answer in relation to a provided
+  question by analyzing contextually relevant information.
+ds_kwargs:
+  path: Lots-of-LoRAs/task846_pubmedqa_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task846_pubmedqa_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

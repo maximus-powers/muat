@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- In this task, employ your understanding of shapes and their properties to conduct
+  analyses that require exact mathematical solutions about geometrical relationships.
+- Focus on applying geometric formulas and principles as you respond to questions
+  about various shapes, angles, or other related attributes within mathematics.
+- The focus is on applying theorems and laws from geometry to understand relationships
+  in shapes, enabling you to arrive at informed conclusions based on calculations.
+- This task requires you to engage with geometric scenarios and mathematical equations
+  to find solutions. You will need to analyze shapes and apply your reasoning skills
+  in geometry to arrive at the correct conclusion.
+- In this task, you'll explore questions related to the geometry of shapes. It requires
+  you to think critically and utilize skills from high school mathematics to determine
+  precise solutions.
+- You will need to apply geometric concepts to determine relationships between different
+  shapes, such as lengths, areas, and angles, based on given information.
+- In this challenge, you will encounter questions about geometric figures that will
+  necessitate both analytical thought and mathematical computation. A solid grasp
+  of high school-level math is essential to succeed.
+- Engaging with questions centered around geometrical relationships will require you
+  to think critically about interpretations of data and apply relevant mathematical
+  concepts effectively.
+- The focus is on interpreting and solving high school level geometric problems that
+  may involve calculations related to lines, angles, or triangles.
+- You'll be working through mathematical challenges involving geometry that require
+  you to interpret equations and diagrams effectively. This will call for analytical
+  skills in understanding geometrical concepts.
+- The goal is to analyze geometric scenarios utilizing your knowledge of mathematics,
+  including properties of circles and triangles. You'll employ logical reasoning to
+  determine the correct results.
+- The task involves solving geometric problems that require knowledge of shapes and
+  their properties. You will need to analyze the relationships between dimensions
+  and apply mathematical reasoning to come to a solution.
+- Engage with geometric questions that require both insight into shape properties
+  and typical mathematical manipulations. A methodical approach will lead you towards
+  the correct conclusions.
+- The task is focused on solving geometric questions that involve properties of shapes
+  and spatial reasoning. A solid understanding of geometry, including calculations
+  related to angles and areas, is essential.
+- You will explore mathematical relationships inherent in shapes through produced
+  inquiries that rely on solid comprehension of geometric rules and concepts.
+- In this assignment, you'll engage with different types of geometric queries that
+  test your understanding of shape properties and their spatial relationships. Successful
+  execution relies on sound mathematical thinking.
+- In this challenge, you'll face questions about geometric relationships that require
+  careful thought and problem-solving acumen rooted in sound mathematical foundation.
+- Using your high school geometry knowledge, you'll interpret questions about geometric
+  relationships and apply logic to arrive at the correct solution.
+- This task requires careful consideration of geometrical concepts while solving relevant
+  mathematical questions. Understanding spatial relationships among figures will be
+  crucial for deriving accurate answers.
+- In this activity, your knowledge of geometry will be put to the test through questions
+  that involve mathematical expressions, requiring you to find solutions based on
+  understanding shape properties.
+- Tackle mathematical challenges rooted in the discipline of geometry, focusing on
+  problem-solving techniques for various scenarios involving shapes. Knowledge of
+  key formulas is an asset here.
+- The focus of this task is on understanding the principles of geometry through problem-solving.
+  You'll use visual-spatial reasoning and mathematical tools to find the right solutions.
+- Your competence in geometry will be tested as you analyze questions requiring precise
+  calculation or interpretation of different parameters related to shapes in a coordinate
+  plane.
+- This task expects you to apply formulas and principles from high school geometry
+  to answer questions concerning angles, lengths, and areas of various shapes.
+- In this task, you will encounter questions that require you to analyze geometric
+  situations and solve for unknown values. Skills in reasoning and mathematical calculations
+  are necessary to arrive at the correct answers.
+- Engage with geometric scenarios that challenge your understanding of shapes and
+  their attributes. You'll need to use mathematical principles to deduce answers based
+  on the information given.
+- Your problem-solving abilities will be tested in determining various attributes
+  of geometric figures, such as volume and surface area, through calculations.
+- Engage with challenges of geometric nature by analyzing the information provided
+  in each problem statement and logically arriving at a solution based on math principles.
+- In this task, you are required to dissect geometric problems involving shapes and
+  their specific attributes. Analytical thinking will enable you to derive the necessary
+  solutions efficiently.
+- Your goal is to find solutions for geometric problems, which will involve calculations,
+  understanding shapes, and working with equations.
+- Engage with tasks that require reasoning through geometry-related problems, ensuring
+  clarity in understanding the relationships between different shape elements.
+- This task calls for a keen understanding of geometry, pushing you to solve problems
+  based on the characteristics of different figures and their spatial relationships.
+  Your math skills will be put to the test.
+- Your goal is to interpret mathematical scenarios involving shapes and angles, employing
+  your knowledge of geometry to arrive at accurate conclusions.
+- The task consists of interpreting geometric scenarios and drawing conclusions based
+  on logical reasoning. Familiarity with shapes, volumes, and their properties will
+  help guide your problem-solving process.
+- Tackle geometric problems that often include analyzing lines, angles, and shapes.
+  This involves critical thinking and applying formulas to find answers.
+- In this task, you're expected to tackle geometry-focused questions that may involve
+  calculations of lengths, areas, or the properties of different shapes, all rooted
+  in high school-level mathematics.
+- Engage with geometric concepts presented as questions where you must apply relevant
+  mathematical knowledge to define measurements or characteristics accurately.
+- The objective is to evaluate geometric statements by applying relevant math concepts
+  to answer questions about dimensions or relationships between different shapes.
+- You need to apply high school mathematics to solve questions about geometry. This
+  typically includes calculating areas, perimeters, and relationships between different
+  geometric figures.
+- The task encompasses evaluating geometric conditions and equations. Your math proficiency
+  will be vital in determining areas, lengths, and necessary calculations.
+- The exercise involves deciphering questions regarding geometrical properties, culminating
+  in evaluating potential solutions based on mathematical logic.
+- Your task is centered around navigating through geometrical queries requiring analytical
+  skills combined with basic arithmetic or algebraic principles.
+- You will evaluate statements about geometry, relying on your background in high
+  school math to solve for unknowns or determine specific values related to geometrical
+  figures.
+- Equip yourself with high school math principles as you navigate through questions
+  about geometry, focusing on measurement and relationships within shapes.
+- This involves solving geometric problems by interpreting given information accurately
+  while executing calculations relevant to high school-level mathematics.
+- The task involves using high school-level mathematics to solve geometric problems
+  that assess your understanding of various mathematical concepts.
+- Get ready to tackle mathematical inquiries focused on geometry that demand an understanding
+  of how shapes relate to one another within a plane or space.
+- You will work through mathematical questions that require understanding geometric
+  concepts and relationships between shapes to find the correct solution.
+ds_kwargs:
+  path: Lots-of-LoRAs/task119_semeval_2019_task10_geometric_mathematical_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task119_semeval_2019_task10_geometric_mathematical_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

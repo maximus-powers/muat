@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- You'll engage with sentences to find exact phrases that correspond to questions
+  regarding their content, honing your interpretive skills.
+- The essence of this task revolves around reading comprehension; your goal is to
+  efficiently identify key phrases or ideas in sentences that correspond with given
+  queries.
+- Your task is focused on reading comprehension, where attention to detail is necessary
+  for correctly linking sentences with their corresponding questions.
+- You will work with a sentence and its corresponding question to uncover an answer
+  that is explicitly stated in the original text.
+- The challenge is to sift through the information provided in the sentence and pinpoint
+  the exact phrase that addresses the question.
+- In this task, you're tasked with identifying and isolating relevant details in a
+  sentence that respond accurately to a posed question.
+- It is important to focus on continuous text found within a sentence that directly
+  corresponds to the question asked.
+- You are tasked with interpreting sentences in order to extract precise details that
+  relate specifically to the questions provided.
+- You will analyze a sentence and answer a related question based on the content of
+  that sentence.
+- The objective here is to read a sentence and respond to a question by locating the
+  exact text within the sentence that answers it.
+- Your mission is to dissect sentences for their essential information so you can
+  respond aptly to questions reflective of that information.
+- This involves finding distinctive text within a given sentence that concisely addresses
+  the inquiry posed in the accompanying question.
+- You need to identify and select a continuous segment of text from a sentence that
+  accurately answers the provided question.
+- You will analyze a sentence and respond to a question by extracting a direct answer
+  from the text. This task tests your reading skills and ability to find precise information.
+- "You will examine a sentence alongside a related question and derive an accurate\
+  \ answer straight from the text. It\u2019s about identifying key phrases."
+- You'll engage with sentences and derive answers for associated questions, emphasizing
+  accuracy in identifying direct relationships between statements and inquiries.
+- Your responsibility lies in reading comprehension where you must discern and relay
+  specific information that can be answered using excerpts from sentences.
+- Your responsibility is to match an inquiry with facts contained within a given text
+  by quoting directly from it.
+- You will be given a sentence along with a question that seeks particular information
+  found within that sentence. Your aim is to pinpoint and extract the relevant text
+  segment as the answer.
+- This task centers on extracting concise information from sentences in response to
+  probing questions while ensuring accuracy and precision.
+- Read carefully! Your task is about finding out what part of the sentence directly
+  relates to answering the given question.
+- You need to carefully read a sentence and then respond with the portion of that
+  sentence that answers the given question accurately.
+- A close examination of each sentence is crucial, as you'll need to identify continuous
+  stretches of text that provide answers.
+- You will be evaluating specific statements and will need to retrieve information
+  from these statements that directly responds to asked questions.
+- Your challenge is to dissect a provided sentence carefully, enabling you to pull
+  out clear, relevant answers that directly address pointed questions regarding its
+  content.
+- In this task, you are tasked with gathering precise information from a statement
+  based on a question that relates to that statement.
+- You are expected to closely examine sentences and accurately retrieve relevant segments
+  that answer related questions without deviating from the original wording.
+- Engage with the text meaningfully to pinpoint a clear, relevant segment of information
+  needed for the response.
+- This task challenges you to read carefully, discern important aspects of a sentence,
+  and provide clear answers while using exact phrasing found within that same sentence.
+- Engage in an analytical process where you deconstruct sentences for content that
+  corresponds directly with questions posed.
+- Your task involves extracting specific information from a given sentence to correctly
+  answer a related question.
+- Your task is to extract specific information from a given sentence in response to
+  a related question.
+- You will sift through details in a statement and select a coherent part that aligns
+  with what is being asked.
+- "This task requires you to interpret a sentence and use it to generate answers for\
+  \ questions asked about that sentence\u2019s content. Your answer should reflect\
+  \ information found word-for-word in the text."
+- This task involves extracting information from a written passage to respond correctly
+  to a posed question, highlighting your understanding of textual context.
+- This activity revolves around deciphering meaning from sentences while ensuring
+  that your response aligns precisely with what is asked.
+- This activity requires you to quickly locate and identify specific phrases within
+  sentences that correspond to posed questions accurately.
+- This exercise requires careful reading as you'll extract meaningful responses from
+  sentences in order to answer specific questions accurately.
+- Examine the sentence, then concisely indicate relevant textual elements that correspond
+  with each question posed.
+- You will read carefully through sentences and provide straightforward answers by
+  extracting relevant parts of those sentences that answer the questions.
+- The objective here is to thoroughly understand a statement and then accurately reproduce
+  a sequence of words from it that responds directly to an inquiry about it.
+- Your job is to read the sentence carefully and find the information needed to answer
+  the related question accurately. Clarity in understanding the meaning is important
+  for success.
+- Understand the context of the sentence and respond to the question using a specific
+  phrase or span from that sentence.
+- "In this endeavor, understanding context is essential as you\u2019re tasked with\
+  \ finding pieces of information in sentences that provide direct answers to presented\
+  \ questions."
+- Based on a supplied sentence, you should pinpoint and articulate an answer that
+  is specifically found within that text.
+- Read the sentence carefully, then identify and extract the precise information needed
+  to answer the question.
+- In this activity, you are required to fuse your reading skills with comprehension
+  by pinpointing direct answers in relation to targeted questions.
+- The task requires sharp reading comprehension skills, as you must locate an answer
+  in a text based on what is asked.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1520_qa_srl_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1520_qa_srl_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

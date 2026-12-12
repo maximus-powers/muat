@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- Explore how verbs are integrated into different contexts to uncover their underlying
+  implications about desires or intentions.
+- You will focus on discerning the implications of a verb in relation to its context,
+  particularly whether it signals a planned action or an opinion.
+- Here, you evaluate whether verbs reflect subjective opinions or express future intentions
+  by reading accompanying contextual information. Recognizing subtle differences in
+  verb connotation is important for your assessment.
+- Determine if a verb relates to an anticipated action or expresses an opinion by
+  carefully analyzing the provided contextual information.
+- "The objective is to interpret how a specific verb functions in context. Determine\
+  \ if it shows personal views, intentions regarding the future, or wishes\u2014doing\
+  \ so entails analyzing word meanings and their contexts."
+- In this task, you critically assess a verb's meaning within its context to see if
+  it expresses a viewpoint, future plan, or heartfelt wish.
+- In this task, you analyze a verb taken from a narrative and assess whether it conveys
+  a sentiment, plan, or desire. Understanding the nuances of the language is essential.
+- This involves scrutinizing verbs in context to see if they reflect desires or intentions
+  rather than just describing events.
+- "Your task is to recognize whether certain verbs indicate more than just action\u2014\
+  specifically if they denote intention, opinion, or desire."
+- The requirement is to look at verbs in contexts and ascertain whether they represent
+  actions representing opinions or future plans.
+- You'll need to evaluate whether the provided verb expresses a planned future action,
+  a desire, or a point of view based on the surrounding context.
+- "This exercise involves recognizing how certain verbs function within context\u2014\
+  deciding if they relate more to views/intentions or do not express such nuances."
+- You must explore the intersection of verbs and their surrounding context to establish
+  whether they communicate intent or reflect personal opinions.
+- This task consists of interpreting whether a verb conveys subjective thoughts or
+  intentions while analyzing it through surrounding contextual information.
+- This is a critical task involving linguistic analysis where you dig into verbs and
+  dissect their meanings in relation to opinions and intentions.
+- You will need to interpret verbs according to their meanings in context and decide
+  on their alignment with notions of desire or future action.
+- This task requires you to closely read sentences and deduce whether specific verbs
+  allude to personal beliefs about topics at hand or signify intended actions planned
+  for the future.
+- You are tasked with identifying the nuanced meanings of verbs as they appear in
+  different contexts, specifically concerning their implications of intent or opinion.
+- Evaluate the verbs provided in context to conclude whether they reflect opinions,
+  intentions for planned actions, or personal wishes.
+- This activity revolves around discerning the meanings linked with certain verbs
+  while considering their broader textual environment to identify opinions and intentions.
+- Evaluate the given context and verb, deciding whether the verb indicates future
+  plans, personal opinions, or desires.
+- You will explore how verbs can carry added meanings beyond their literal definitions
+  when placed within a narrative context.
+- In this exercise, you'll evaluate how verbs operate in context and judge if they
+  hint at personal opinions, projected actions, or aspirational wishes.
+- The task is centered on distinguishing whether specific verbs express subjective
+  beliefs, planned intentions, or aspirations.
+- This exercise requires you to evaluate a verb's meaning by identifying if it reflects
+  an opinion, intention, or wish based on the surrounding text.
+- You will be identifying the subjective quality of verbs by checking if they suggest
+  an intention or desire under certain situational parameters.
+- The goal here is to identify whether specific verbs express wishes or opinions based
+  on how they're used in given contexts.
+- Use your understanding of language and context to ascertain whether the selected
+  verb relates to opinion, intention, or a wish connected with actions.
+- This task challenges your ability to interpret verbs in different contexts and identify
+  their implications related to desires or forward-looking statements.
+- Your job is to assess verbs in specific situations to see if they reflect subjective
+  thoughts, future intentions, or aspirations.
+- Your goal is to clarify whether verbs present in specific contexts communicate future
+  plans, personal feelings, or wishes inherently linked to actions.
+- In this task, you are required to analyze a provided verb within a given context
+  and determine whether it expresses an opinion, intention, or a wish.
+- You will analyze a verb in relation to its context and decide if it signifies a
+  belief, future plan, or desire.
+- The goal is to interpret whether the verb indicates a planned future event or expresses
+  a feeling, all while considering the context provided.
+- The task focuses on understanding the role of particular verbs and whether they
+  reveal personal sentiments or future-oriented plans.
+- This task focuses on interpreting the meanings behind verbs found in given contexts
+  to assess if they imply a sentiment or planned action.
+- Analyze the relationship between a verb and its context to establish if it carries
+  meanings associated with intentions or opinions.
+- Assess how verbs are framed within contexts and whether they allude to desires,
+  intentions for future realizations, or purely descriptive statements.
+- Analyze the verbs within their contexts to see if they indicate a personal opinion,
+  a forward-looking intention, or a wish for something to happen.
+- Scrutinize contextual instances of specific verbs to ascertain if these relate to
+  opinions/views or represent wishes and intended actions.
+- Your task is to decipher whether the given verb implies a personal belief, desire
+  for the future, or any form of intention within its context.
+- "Your role is to interpret verbs in terms of their emotional weight\u2014do they\
+  \ suggest feelings, plans, or are they merely factual?"
+- In this task, you'll examine how verbs operate within their contexts and classify
+  them based on whether they suggest future intentions, wishes, or subjective opinions.
+- Your challenge is to discern the differentiators among various uses of verbs and
+  understand if they articulate an intention, an opinion, or remain neutral.
+- Focus on the meanings behind verbs in sentences. Determine if they imply personal
+  feelings, purposes, or hopes rather than just actions.
+- This exercise requires you to determine the implications of verbs found in specific
+  sentences. Assess whether they indicate hopes, plans, or mere statements of fact
+  through careful consideration of their usage.
+- Assess each verb carefully within its context to ascertain if it communicates personal
+  views, plans for the future, or wishes.
+- You are required to judge whether a given verb suggests an opinion or intention
+  based on its usage in the accompanying context.
+ds_kwargs:
+  path: Lots-of-LoRAs/task456_matres_intention_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task456_matres_intention_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

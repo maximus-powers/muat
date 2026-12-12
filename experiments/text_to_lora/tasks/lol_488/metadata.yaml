@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Analyze an input list for its alphabetic components. Collect these letters while
+  ensuring they remain ordered exactly as they were listed originally.
+- You will receive a list containing various elements, including numbers and letters.
+  Your objective is to filter out and list only the alphabetical characters.
+- You are tasked with extracting alphabet characters from a mixed input list. The
+  extraction must respect their sequence and maintain original capitalization throughout.
+- Your task is to sift through a list and pick out all the alphabetical characters,
+  while preserving their original order and case.
+- Here, you are tasked with identifying which items in a list are indeed letters among
+  other numeric distractions.
+- You will be analyzing a list filled with different elements to find and isolate
+  all instances of letter characters, ensuring that each one is returned in its original
+  case and layout.
+- Look into a compilation of mixed data points and isolate those elements that correspond
+  to the alphabet; keep their formatting as it originally appears in the input.
+- Your assignment entails going through a list filled with various data types and
+  identifying which entries are letters while maintaining the integrity of their sequence
+  and case.
+- You are asked to identify all the letter-based items from an input collection and
+  return them as they are while keeping their order intact.
+- Your job entails determining which entries from an input list contain letters, while
+  preserving both their sequence and case in your response.
+- Your challenge here lies in carefully inspecting an assortment of data types within
+  a given list and extracting solely those pieces that are letters without changing
+  anything about them.
+- The challenge is to scan through a collection of items and pinpoint only those that
+  are alphabetic characters, making sure to keep their order and appearance consistent.
+- In this exercise, analyze a list to extract all alphabetic characters while ignoring
+  any non-alphabetical elements. Maintain their order throughout.
+- This task asks for the extraction of all letters from a mixed-element list, requiring
+  you to present them in their existing order without changing their capitalization.
+- Your task is to sift through a list to identify and extract the alphabetic characters,
+  maintaining their original order and case.
+- Focus on an input list where you need to identify and compile only the alphabet-related
+  entries, ensuring that their original format is unchanged.
+- The assignment is to examine a series of inputs for any alphabetical characters,
+  making certain that they are sequenced correctly according to their original layout.
+- "You will work with an array where your aim is to unearth all alphabetical entries\u2014\
+  preserving their sequence and whether they are upper or lower case."
+- Focus on identifying alphabetic entries in a mixed list. Present these findings
+  in the original sequence without changing capitalization.
+- Your objective is to examine a mixed list of items and filter out just the letters,
+  preserving the sequence and original capitalization as you do so.
+- Your task is to inspect a mixture of items in a list, picking out only those that
+  are alphabetic while preserving their initial sequence.
+- Examine a given list closely for alphabetic letters. Your task is to present them
+  in the sequence they appear, without any modifications.
+- You need to identify and collect all the letters from a given list while maintaining
+  their original order and capitalization.
+- Look carefully at a given input list, extracting only those entries that are alphabetical
+  while preserving their order exactly as they appear.
+- Your responsibility is to scan through a list and report back just the letter characters,
+  paying attention to their order within the list.
+- Identify all entries that are letters from a given list while disregarding any numerical
+  values or other non-alphabetic characters. Retain their order as per the input.
+- Your task is to sift through a list and identify any elements that are alphabetic
+  characters while maintaining their original order.
+- In this activity, you'll work with a mixed list to find all the alphabetic characters.
+  Ensure that you maintain the original form as you pull them out.
+- The challenge requires you to distinguish between letters and numbers or other symbols
+  in a given list, extracting only the letters while preserving their casing.
+- In this task, the focus is on discovering elements within a list that are alphabetic
+  while ensuring their arrangement remains faithful to how they were presented originally.
+- The goal here is to examine a provided list and pull out all the alphabetic characters
+  in the order they appear, preserving their capitalization.
+- This task requires you to sift through a list and pull out only those elements that
+  are letters. You must respect their order and case without alteration.
+- The objective here is to deselect non-alphabetic elements from the list provided.
+  Only keep letters while preserving their order and capitalization.
+- This exercise focuses on locating all letter characters within an input list filled
+  with diverse items, emphasizing retention of both order and capitalization.
+- The objective here is to go through an array of items and filter out the alphabetic
+  ones, without making any adjustments to their capitalization.
+- In this challenge, you need to identify and extract all alphabetical characters
+  from a mixed list of strings and numbers while maintaining their sequence.
+- Your challenge is to dissect a given set of items and extract just the alphabetic
+  entities while preserving how they appear initially.
+- In this exercise, you will sift through a collection of items to find and return
+  those that are alphabetic characters. The ordering should reflect what was originally
+  present.
+- The task involves analyzing a list and identifying which elements are letters of
+  the alphabet, while maintaining their original order and case.
+- Your objective is to extract all the characters from a provided list that belong
+  to the alphabet, maintaining their order in the output.
+- Seek out all letter components in a diversified list, ensuring that you return them
+  exactly how they were presented initially in terms of order and case form.
+- In this task, you are tasked with extracting alphabetic characters from a list of
+  mixed elements while preserving their original order and case.
+- Your challenge is to comb through an array of mixed types to find only those that
+  are letters, following them as they appear and keeping their cases unchanged.
+- Your mission is to locate every alphabetical character in a mixed array without
+  altering how they are displayed or changing their positioning.
+- For this task, filter through a mixed-content list to select just the alphabetical
+  characters, ensuring they remain in the same order as found.
+- You must filter through an input array to harvest all characters that are letters
+  while ensuring you present them as they appear in terms of order and capitalization.
+- In this activity, your job is to pinpoint all the alphabetical elements within an
+  array of various entries, ensuring the output preserves both sequence and format.
+- The mission here involves reviewing a list and selecting elements categorized as
+  letters while disregarding any numeric or non-alphabetic entries, preserving their
+  form as they appear.
+ds_kwargs:
+  path: Lots-of-LoRAs/task488_extract_all_alphabetical_elements_from_list_in_order
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task488_extract_all_alphabetical_elements_from_list_in_order
+user_prompt_template: '{task_def}
+
+
+  {problem}'

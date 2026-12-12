@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- You are tasked with translating the evolution of attributes into coherent sentences,
+  reflecting both their original and altered conditions systematically.
+- "The challenge lies in accurately illustrating changes in entities\u2019 attributes\
+  \ through succinct sentences that clarify their statuses at two different times."
+- Identify changes in an object's specific attribute over time by generating a sentence
+  that reflects these changes based on the provided context.
+- You are tasked with creating sentences that describe how an entity's attribute changes
+  before and after a specific event occurs.
+- "You are tasked with summarizing the shift in an entity\u2019s attribute in response\
+  \ to two events occurring at different times, using straightforward language."
+- Describe how an attribute of a given entity evolves before and after a specific
+  event, creating a sentence that effectively conveys this transformation.
+- This task requires you to describe the evolution of an entity's characteristic by
+  summarizing its prior and subsequent conditions in a single sentence.
+- "Provide a description of how an entity\u2019s trait has changed over time through\
+  \ certain actions by piecing together information into an informative sentence."
+- Capture the transformation of an attribute related to an entity through concise
+  language, detailing how its circumstances have shifted from one state to another.
+- In this task, you'll illustrate the evolution of an attribute for a specified entity,
+  using clear language to depict how it was affected over time.
+- In this task, produce a sentence showing the progression of an attribute associated
+  with an entity as it transitions from one state to another.
+- You need to synthesize the given information into a coherent sentence that highlights
+  alterations in an entity's attribute during specified events.
+- Your role is to highlight and document alterations in attributes associated with
+  particular entities by reflecting on their conditions at two different points in
+  time.
+- This process requires synthesizing information about an entity's attribute transition
+  from one state to another, resulting in a clear descriptive sentence.
+- The objective is to describe how an attribute associated with an entity has changed
+  from one condition to another by constructing a concise statement.
+- "This task asks for an explanation of how an entity\u2019s attribute evolves from\
+  \ a previous condition to a new one, structured as a clear and concise sentence."
+- Create a narrative that explains the progression or decline of a specific aspect
+  of an entity through designated phases described by before and after instances.
+- Produce sentences that reflect how the properties of specified entities transition
+  between distinct stages, explicitly indicating what has changed.
+- Reflect on changes related to entities and their attributes over time, then articulate
+  these changes through well-structured sentences.
+- Generate descriptive sentences that clearly illustrate how a certain quality or
+  condition of an object transforms from one state to another.
+- For any provided entity, recognize its attribute and the impact of changes on that
+  attribute during an event, then express this in a sentence.
+- You will generate a statement that captures the transformation of an attribute related
+  to an entity based on its previous and current states.
+- Illustrate how certain features of any given object shift from one status to another
+  due to specified events, captured in a direct sentence structure.
+- Construct a brief but informative sentence that delineates the evolution of an aspect
+  related to a given entity as it undergoes certain events.
+- The goal is to describe the changes an entity undergoes in relation to a given attribute,
+  based on two different scenarios.
+- The challenge is to convey the shift in a particular quality of an entity as it
+  moves from one condition to another, encapsulating this transition in your writing.
+- Formulate sentences that summarize and depict the transformation of attributes associated
+  with various entities, highlighting their initial and final conditions.
+- The objective is to express changes in the attributes of various entities through
+  concise sentences that clearly show their before and after states.
+- Your objective is to convey the alterations in an attribute related to an entity
+  by juxtaposing its previous state with its new state in a concise manner.
+- You are required to compose a statement that illustrates how the value or state
+  of a specific property linked to an entity changes due to defined circumstances.
+- You will formulate a sentence that describes how an entity's attribute has changed,
+  highlighting its previous and current conditions.
+- You will need to present changes in specific qualities of different entities in
+  narrative form, simplifying complex transformations into comprehensible sentences.
+- The objective is to articulate in one sentence how an attribute of a specified entity
+  transforms through an action or event.
+- Generate a coherent sentence that shows the evolution of an associated attribute
+  for a given entity based on its previous and current states.
+- Your task is to create a sentence that illustrates how an entity's attribute changes
+  due to specific events over time.
+- This task involves transforming information about an entity's state or location,
+  comparing its situation before and after a particular event, into a clear and concise
+  sentence.
+- The task involves generating a sentence that illustrates a change in a specific
+  attribute of an entity as it transitions from one state to another.
+- This exercise requires you to illustrate the changes in ownership, state, or location
+  concerning an entity by crafting a clear sentence structure.
+- The task involves creating a sentence to express how the state of an entity changes
+  over time, focusing on a specific attribute.
+- Your objective is to summarize changes related to an entity's attribute across two
+  distinct scenarios, highlighting the transition effectively.
+- Your challenge is to synthesize information about an entity and formulate a statement
+  reflecting the changes in one of its characteristics due to an event.
+- You are to express movement or change in regards to an entity's characteristics,
+  showing how it differs before and after an event takes place in a clear manner.
+- Your task is to create a sentence that captures how an attribute of an entity changes
+  from one state to another based on given events.
+- Express how the location, size, or difficulty level of something changes over time
+  based on certain events using one complete sentence for clarity.
+- Demonstrate your ability to convey significant changes in attributes for various
+  entities as they experience transformations due to events by crafting articulate
+  sentences.
+- Create a sentence that captures the difference in a specific quality of an entity
+  before and after an observable event has taken place.
+- Capture the transformation of an entity's feature as it undergoes change. Your output
+  should clearly indicate what the attribute was and what it became.
+- Your job is to communicate clearly how an attribute related to an entity has switched
+  from one condition to another through a structured sentence.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1631_openpi_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1631_openpi_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

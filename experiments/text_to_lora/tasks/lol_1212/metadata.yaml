@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- Examine pairs of words or phrases where you must deduce a link that allows you to
+  confirm if one characterizes or describes another accurately.
+- This task requires you to interpret and compare pairs of phrases to determine if
+  one can be accurately described by the terms of the other.
+- You will engage in a classification task where you assess if the description provided
+  in one phrase accurately applies to the situation described in the other.
+- This task tests your understanding of descriptive language, where you judge whether
+  one phrase correctly characterizes another.
+- Analyze whether the qualities expressed in one phrase can accurately be applied
+  to another, using your insight into their meanings and implications.
+- In this exercise, you need to analyze brief phrases and decide if one accurately
+  depicts qualities or characteristics relevant to another. It focuses on understanding
+  descriptive language.
+- Here, you will assess different pairs of expressions featuring a central character
+  and decide their descriptive alignment with one another. Strong analysis skills
+  are critical for navigating these relationships.
+- Your job is to assess short phrases that represent concepts or actions and decide
+  if one can be described as having the qualities of the other. This involves critical
+  thinking and understanding relationships between entities.
+- You will be given two short phrases where you need to decide if the first phrase
+  provides a valid description of the second. It tests your comprehension of characteristics
+  and attributes.
+- The goal is to connect the meanings of two fragments, deciding if one can appropriately
+  describe the other based on their attributes and nature.
+- You will navigate through pairs of phrases to ascertain if one can provide an accurate
+  description of the other. This relies on your knowledge of language nuances.
+- Examine each phrase pair carefully to ascertain if the attributes associated with
+  the Tail phrase are relevant or applicable to the Head phrase.
+- Explore how two phrases relate to each other by deciding if one can effectively
+  encapsulate the essence or characteristics expressed in the other.
+- You must interpret relationships between short phrases, focusing on whether one
+  can frame itself as a descriptor for another. A keen ability to assess nuances in
+  language is required.
+- Your job is to compare two provided phrases and identify if the characteristics
+  of one can be attributed to the other.
+- This task requires careful scrutiny of two connected statements where you must ascertain
+  if one can be effectively explained through attributes mentioned in another, utilizing
+  linguistic understanding.
+- Here, you'll evaluate connections between paired statements. Identify if the quality
+  or essence of one statement can genuinely characterize or describe the other.
+- Engage with two short phrases and decipher if one phrase serves as a description
+  or characteristic for another. An understanding of nuances and semantics is vital
+  here.
+- In this challenge, you will engage with pairs of descriptive phrases and determine
+  their compatibility in terms of characterization, honing your understanding of semantic
+  relationships between concepts.
+- Look at each pair of phrases provided and identify whether the initial phrase exhibits
+  characteristics outlined in the second one. Your analysis should be based on objective
+  reasoning.
+- "Analyze short phrase pairs by determining their relational accuracy\u2014if one\
+  \ can appropriately illustrate qualities associated with the other, requiring clarity\
+  \ in thought."
+- Through this task, you'll explore connections between phrases, judging if the characteristics
+  of one can describe the other. Clear reasoning and contextual insight are imperative
+  to reach conclusions.
+- Your task involves interpreting two short statements and deciding if one conveys
+  attributes that are true for the other.
+- You will identify whether specific characteristics inherent in the Head phrase can
+  adequately describe or connect to the Tail phrase presented alongside it.
+- You will work with pairs of phrases where the first may represent an object or action,
+  and the second provides a characterization. Determine if they align logically.
+- You will evaluate connections in pairs of phrases focusing on whether an initial
+  statement logically includes aspects mentioned in the subsequent part. Keep your
+  analysis focused and straightforward.
+- The task focuses on two events involving a subject, where you must judge whether
+  the first event can be accurately represented or described by the second. It tests
+  your comprehension of language nuances.
+- You need to explore the meanings of two related phrases to identify if the first
+  phrase aligns with or supports the characteristics suggested by the second.
+- In this activity, compare meanings across carefully constructed phrases to identify
+  if there are shared characteristics or descriptors that seamlessly connect them.
+- "You will be looking at a pair of phrases and identifying whether there is alignment\
+  \ in regards to descriptions. It\u2019s about figuring out if one conveys a true\
+  \ aspect of the other."
+- Examine pairs of phrases and use your reasoning skills to judge if the first phrase
+  can accurately represent an aspect of the second phrase.
+- This task invites you to consider relationships between concepts encapsulated in
+  two phrases and assess if one phrase can serve as a descriptor for the other.
+- You will analyze two sentences involving characters and decide if they correlate
+  in a way that allows one to describe the other. Comprehension of language dynamics
+  is key in this evaluation.
+- The focus here is on understanding relationships between concepts, specifically
+  evaluating if one describes the essence of another accurately.
+- Assess two provided phrases for their relational meaning, establishing whether one
+  serves as an appropriate descriptor for the other based on general characteristics.
+- You are tasked with assessing whether specific actions or conditions can be categorized
+  under broader descriptions presented in another phrase.
+- Your challenge involves thoughtful analysis of each phrase pair to judge their interrelationship
+  based on descriptive accuracy and contextual understanding.
+- Analyze two phrases and explore whether an attribute or quality denoted in one can
+  represent or reflect an aspect of the other.
+- In this activity, you will analyze straightforward phrases that relate to entities,
+  determining their compatibility with given characteristics through logical reasoning.
+- Here, you will look beyond surface definitions and reflect on deeper meanings as
+  you determine potential alignments between pairs of descriptive phrases.
+- The goal is to evaluate whether a given event or subject (the Head) can be described
+  in terms of another concept (the Tail). This requires critical thinking about the
+  language and context.
+- You will be tasked with discerning if one phrase can appropriately encapsulate or
+  support attributes described in another phrase, relying on contextual knowledge.
+- Your objective is to evaluate whether a given Head event can be defined or characterized
+  by the Tail phrase. You will consider various relationships between the phrases,
+  including inherent properties or behaviors.
+- This activity focuses on discerning relationships between pairs of expressions.
+  Your role is to investigate how well one phrase serves as a descriptor for another.
+- Approach comparisons between two descriptive phrases, asking whether the first is
+  properly outlined by what is depicted in the second, tapping into your general understanding.
+- The task requires cognitive skills to interpret and link different expressions,
+  ensuring that you understand how they relate conceptually.
+- This task involves evaluating pairs of phrases to conclude if one reflects the nature
+  or state of another. It emphasizes your ability to discern relationships between
+  descriptions.
+- In this role, you will assess whether an event can be described by its inherent
+  characteristics as articulated in another brief statement. Clear logical reasoning
+  will guide your conclusion.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1212_atomic_classification_hasproperty
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1212_atomic_classification_hasproperty
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- Your job is to compare an Amazon product review with its summary to determine if
+  they align correctly, focusing on matching the overall sentiments and key information.
+- Analyze the relationship between a product review and its summary to confirm if
+  they convey the same message. This task tests your ability to synthesize information.
+- You are tasked with judging if a succinct overview successfully captures the sentiments
+  expressed in an individual's detailed review of a food product.
+- In this evaluation task, you will check for coherence between a food product review
+  and its digest version, sharpening your skills in textual analysis and interpretation.
+- In this task, you will evaluate whether a summary accurately reflects the main points
+  of a given product review, requiring attention to detail and comprehension skills.
+- You will read a food product review and its related summary, then assess if they
+  match in terms of meaning and sentiment.
+- In this task, check for alignment between how a user reviews a food item and how
+  that experience is summarized succinctly.
+- Given a food product review and its summary, you need to determine if they match
+  in meaning. This requires attention to detail and comprehension of the review's
+  main ideas.
+- Assess whether the points made in an Amazon product review are reflected in its
+  accompanying summary accurately. It leverages both reading comprehension and critical
+  assessment skills.
+- "Examine closely how well two pieces\u2014one detailed and one succinct\u2014echo\
+  \ each other's views on an Amazon food item, focusing on critical themes and impressions."
+- Read both the detailed feedback and its summary about an Amazon food item; decide
+  whether they reflect similar viewpoints regarding that item.
+- Assess whether the provided summary accurately reflects the main points of the related
+  food product review. It requires good reading comprehension and the ability to identify
+  key themes.
+- In this task, you'll look for correspondence between customer feedback on a food
+  product and the summarized statements associated with it.
+- You need to assess whether the summary reflects the key points and sentiments expressed
+  in the provided food product review.
+- Assess whether the provided summary matches the sentiment expressed in the product
+  review. This requires good reading comprehension skills and attention to language
+  details.
+- Determine if the summary succinctly captures both the sentiment and assessment made
+  by the reviewer about the food item.
+- This task requires you to identify if a provided summary truly reflects the feedback
+  expressed in an associated product review.
+- Evaluate a selection of product reviews against their summaries, focusing on whether
+  they share consistent opinions or differing sentiments about those products.
+- In this task, you will use your comprehension skills to compare written reviews
+  of food products with their one-sentence summaries, determining their alignment
+  or disparity.
+- Your job is to identify any mismatch between a food product's detailed review and
+  its overall summary to indicate if they are true to each other.
+- "The goal is to evaluate if a summary captures the essence of a reviewer\u2019s\
+  \ thoughts on a food product. Consider aspects like tone and key points mentioned."
+- Review and reflect on whether the given summary aligns well with or diverges from
+  the content outlined in an Amazon food product critique.
+- Analyze the provided review of an Amazon food product to decide if its summary captures
+  the main points made by the reviewer.
+- This task requires you to compare a review and its summary to decide if they communicate
+  the same idea or if there are discrepancies between them.
+- "Determine if there is harmony between a customer\u2019s detailed opinion of a food\
+  \ item and its brief summarization by examining key phrases and ideas."
+- You will need to review an Amazon product review and its summary to see if they
+  convey similar meanings. This task involves interpreting language nuances and sentiment
+  analysis.
+- The goal is to decide if a summarized statement accurately represents the sentiments
+  and details found in a customer review about a food product.
+- You need to evaluate a review for a food product against its summary, checking if
+  they align in meaning and content.
+- The activity involves matching assessments between customer reviews and their summaries,
+  ensuring that they reflect similar sentiments about food items purchased online.
+- For each pair of a product review and its summary, you must judge if the summary
+  correctly captures the essence of the review. This involves comparing ideas and
+  themes.
+- Your mission is to analyze whether the essence of the food product review matches
+  the provided summary statement.
+- Your role is to compare a detailed review of an item with a concise summary to see
+  if they are consistent in describing the user's experience.
+- Your task involves looking for discrepancies or agreements between customer reviews
+  of Amazon food products and their respective summaries.
+- Your goal is to determine if the summary accurately represents the feelings or opinions
+  shared in the product review. This task tests your ability to synthesize information
+  from both texts.
+- You will compare a review of a food product with a provided summary, assessing if
+  they convey the same message.
+- In this task, you'll be examining an Amazon food product review alongside its summary.
+  The challenge lies in identifying if both express the same sentiments and observations.
+- Your assignment is to contemplate whether a consumer's detailed thoughts about a
+  food product are mirrored by its concise summary, demanding attention to emotional
+  context and accuracy.
+- "You will read a review of a food product from Amazon and a corresponding summary.\
+  \ Your goal is to evaluate if the summary is a true representation of the review\u2019\
+  s content."
+- "Evaluate two pieces of information\u2014a detailed product review and its concise\
+  \ summary\u2014to decide if they communicate similar viewpoints regarding the same\
+  \ subject matter."
+- In this task, you will decide if the main points from a review of an amazon food
+  item harmonize with its brief summary statement.
+- Your task is to analyze how well a summary corresponds with the main ideas of a
+  food product review, necessitating attention to linguistic details.
+- "The goal is to determine if the summary effectively encapsulates the reviewer\u2019\
+  s experience and opinion regarding a specific food product."
+- You are tasked with identifying inconsistencies between an Amazon review and its
+  summary. It requires careful consideration of language and meaning.
+- "Analyze two pieces of text\u2014a review and its summary\u2014to identify whether\
+  \ they consistently express similar views on an Amazon food product."
+- In this exercise, your objective is to confirm or refute if the brief description
+  of a food product aligns with customer feedback, weighing their consistency against
+  variations in expressions.
+- Utilize your comprehension skills to evaluate if an Amazon product review and its
+  summary convey matching evaluations of the item.
+- Your task is to evaluate the relationship between a detailed review and a brief
+  summary, verifying if they describe the same product experience.
+- Assess the accuracy of a summary by checking it against the specific claims presented
+  in an Amazon review.
+ds_kwargs:
+  path: Lots-of-LoRAs/task590_amazonfood_summary_correction_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task590_amazonfood_summary_correction_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Read the provided sentences and classify them according to their violent or non-violent
+  nature. Identify any phrases that suggest inhumanity.
+- This task necessitates pinpointing language that conveys threats or suggestions
+  of violence, allowing you to categorize responses effectively.
+- Engage with the text critically to identify any harmful sentiments or ideologies
+  present within, guiding your classification judgment.
+- Go through the given sentences and gauge their nature related to violence. Note
+  specific references that imply aggressive behavior towards others.
+- Your task is to meticulously read statements for traces of hostility or violence,
+  making a judgment based on this evaluation.
+- Assess the tone and content of the sentences to conclude if they advocate for physical
+  harm to individuals or groups.
+- The task involves evaluating statements to determine if they contain elements of
+  inhumanity or violence based on specific criteria.
+- Consider the context and wording of the statement you are provided with. Your job
+  is to determine whether it aligns with the definition of violence or if it's benign.
+- Evaluate each statement for intent; recognize and classify any hints towards violence
+  based on context and word choices used by the speaker.
+- This task is about interpreting language nuances where potential for violence exists.
+  You'll be determining if certain phrases reflect sentiments of aggression toward
+  individuals.
+- Analyze the provided text to assess whether it contains violent language or implications
+  of harm towards individuals. Classify it accordingly.
+- Analyze various expressions in the provided texts, determining whether they reflect
+  violence. This involves critical reading and understanding of language nuances.
+- Engage with the text by looking for expressions of hostility or aggression. Classifying
+  a statement as violent requires insight into underlying meanings and implications.
+- 'This task involves categorizing text into two groups: those that express violence
+  and those that do not. Recognizing aggressive or harmful content is essential.'
+- Your objective is to categorize text based on its potential impact on others. This
+  involves understanding phrases related to aggression and identifying when they cross
+  into violence.
+- Focus on identifying terminology and phrases that imply violence, determining if
+  they should be classified as such.
+- Your job is to categorize texts as either violent or non-violent based on their
+  content. Key indicators of violence include language that suggests inflicting harm
+  on others.
+- Identify and classify the underlying emotional tone of different text samples, specifically
+  looking for those that suggest aggression or lack of humanity.
+- In this task, you need to evaluate statements for any indications of violence or
+  inhumanity. Your judgment will be essential in identifying harmful statements.
+- You must read given texts and decide if they express violence or not. Look for keywords
+  or phrases that suggest harm or aggression.
+- This requires you to identify any expressions of harm or inhumanity in the text
+  and label it accordingly.
+- Your task is to determine whether the provided text expresses violence. Look for
+  indicators like mentions of killing or hurting others.
+- You are tasked with assessing textual content for violence, identifying language
+  that expresses aggressiveness, threats, or intentions that could lead to physical
+  harm.
+- Consider the words used in the given passage carefully. Decide if they represent
+  an attitude towards harm or aggression and classify them accordingly.
+- This task revolves around understanding which phrases might evoke violence and making
+  an informed decision about their characterization accordingly.
+- You are required to assess whether a text expresses violent ideologies or actions.
+  Identify if there's any implication of hurting others, and classify accordingly.
+- Analyze the content of the text for violent implications. You should focus on words
+  or phrases that convey threats, injury, or an aggressive stance.
+- Assess the tone and content of the provided text, searching for signs of violent
+  expression so you can classify it accurately.
+- Your job is to look at the wording of a statement and decide if it expresses violence,
+  requiring an understanding of both context and language.
+- Scrutinize the language used in each phrase; your goal is to determine if there
+  are threats or suggestions of physical harm that would qualify it as an act of violence.
+- The objective is to critically evaluate textual content for indications of violence,
+  requiring both comprehension and discernment.
+- You will analyze a statement to classify it as either 'violence' or 'not violence'
+  based on the presence of harmful intent, such as threats or actions that cause physical
+  harm.
+- Your job is to determine if certain texts contain violent rhetoric, focusing on
+  the context and implications behind the words used.
+- This task requires you to assess different inputs and identify whether any expression
+  of inhumane behavior or sentiments is exhibited.
+- Assess the language used in each statement to identify and classify references to
+  violence and inhumanity.
+- Your focus should be on dissecting language for violent overtones. Identify expressions
+  that convey harmful intentions towards others for proper classification.
+- "Analyze discussions in the provided text for references to harm. If any violent\
+  \ implications arise, categorize them appropriately; otherwise, designate them as\
+  \ \u2018not violence\u2019."
+- You need to assess each statement to see if it promotes violence, focusing on language
+  that might suggest aggression or dehumanization.
+- Your role is to interpret written sentences and judge whether they express violent
+  intentions. Identify language that reveals hostility or threats to wellbeing.
+- Assess the context of various statements and determine if they promote violence.
+  Your understanding of sensitive language will be important in making these classifications.
+- Analyze the provided text for any mention of actions that inflict harm on others.
+  Classify the text based on whether it displays violent sentiments or not.
+- Your role is to read and assess statements to decide if they exhibit violent intentions
+  or expressions.
+- You will be determining if the given text includes any notions of harming others,
+  as this qualifies as violent behavior.
+- This task is about identifying statements that may involve violence. Look for any
+  implications that someone could be harmed based on the presented words.
+- Examine each text for references to physical harm, threats, or degrading sentiments,
+  and classify them accordingly into two defined categories.
+- This requires an understanding of language nuances, as you classify statements that
+  might promote violence versus those lacking such elements.
+- Review each piece of text to assess if it reflects violent ideologies by checking
+  for language related to physical harm or aggression.
+- "Your task involves sifting through a text to identify expressions of harm. If found,\
+  \ mark them as \u2018violence\u2019; if absent, classify as \u2018not violence\u2019\
+  ."
+ds_kwargs:
+  path: Lots-of-LoRAs/task1605_ethos_text_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1605_ethos_text_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- The task entails identifying critical insights regarding specified subjects based
+  on the posed questions, utilizing your ability to find and understand relevant data.
+- You are tasked with finding and presenting clear facts related to particular subjects
+  without additional commentary or explanations.
+- The challenge presented requires utilizing your understanding of notable personalities
+  and quickly responding with factual insights relevant to the posed questions.
+- You need to extract and relay key facts in response to direct questions focusing
+  on specific names or concepts.
+- You are tasked with selecting straightforward answers that address questions related
+  to significant figures or ideas, depending on established knowledge or research
+  capabilities.
+- You are tasked with retrieving concise answers that connect directly back to the
+  queries posed about particular topics or regions.
+- Answer questions by engaging with specific themes or items in a straightforward
+  manner. Knowledge about the respective topics will help you formulate accurate responses.
+- This assignment involves answering queries about famous people by pinpointing notable
+  events or details from their lives.
+- You are expected to deliver precise answers about specific entities while tapping
+  into relevant cultural or social data available online.
+- Your task is to find and provide accurate answers to questions about specific topics,
+  often related to cultural, geographical, or historical aspects of named entities.
+- The task centers around answering direct questions about famous individuals, requiring
+  familiarity with their contributions or relationships.
+- You are tasked with extracting significant details about a specific topic in response
+  to a question, helping to enhance understanding of that subject.
+- You are called upon to identify attributes, achievements, or influences related
+  to prominent subjects, articulating those findings effectively.
+- When presented with a question, your role is to draw upon your knowledge about a
+  specific subject matter to provide an appropriate answer without diving into explanations.
+- You are asked to identify and return information connected to single entities, focusing
+  on what is publicly known about them.
+- This task hinges on understanding cultural or historical contexts tied to named
+  entities and synthesizing concise responses based on research.
+- You will answer queries that focus on well-known figures, places, or concepts, drawing
+  on commonly accessible knowledge and data.
+- You should provide essential details related to inquired subjects while confirming
+  that the responses are grounded in common knowledge contexts.
+- Your role is to provide straightforward answers about well-known personalities,
+  locations, or other concepts without the need for elaboration.
+- The focus is on identifying inspirations, achievements, or backgrounds linked to
+  notable personalities and providing concise responses.
+- Your task encompasses retrieving informative responses related to specific individuals
+  or topics as highlighted in the questions presented.
+- This task centers around direct questions regarding particular topics, where you
+  need information that directly relates to the given context.
+- The emphasis here is on delivering accurate responses concerning distinct subjects
+  based on accessible public information.
+- This task challenges you to answer targeted questions regarding specific figures
+  or concepts, calling for an understanding of the related factual context.
+- Your task is to answer specific questions about well-known topics or figures, utilizing
+  information found online.
+- You will be answering factual questions that revolve around prominent figures or
+  entities, drawing from available online resources.
+- Your aim is to deliver succinct answers about noted figures or places, synthesizing
+  knowledge from memory or public information.
+- Your job is to respond to questions that center around particular subjects or individuals
+  by gathering relevant information and presenting it clearly.
+- Focus on delivering accurate facts related to specific inquiries about notable names
+  and their associations or activities.
+- You need to demonstrate your knowledge of particular figures or occurrences by providing
+  informative responses that align with the questions given.
+- In this task, you should efficiently respond to questions that pertain specifically
+  to well-known subjects or individuals.
+- You need to analyze input related to unique subjects and formulate responses that
+  reflect the relevant facts, avoiding over-explanations or diversions.
+- This challenge requires you to provide clear and relevant answers concerning prominent
+  themes or figures, relying on your understanding of these subjects.
+- You are expected to draw from your knowledge base and available internet resources
+  to provide correct answers related to specific figures or honors.
+- Focus on responding directly to questions regarding well-defined topics by summarizing
+  accessible information without providing further context or explanation.
+- You will engage in providing answers about notable historical figures or events,
+  requiring an informed retrieval of information from commonly accessed sources online.
+- The assignment involves recognizing key pieces of information relevant to certain
+  concepts and presenting them clearly as direct answers.
+- You are asked to articulate relevant facts about a specified topic or figure in
+  response to direct inquiries based on what is known or discoverable online.
+- This task requires you to leverage information from various sources to respond accurately
+  to questions related to famous personalities.
+- You are expected to address questions regarding various named entities by accurately
+  identifying and summarizing their associated characteristics or facts.
+- Your responsibility is to retrieve relevant data about a single subject or figure
+  when prompted by a direct question, relying on both memorized and accessible information.
+- Analyze the questions provided about various prominent subjects and give concise,
+  informative responses based on your understanding.
+- Your focus is to swiftly gather useful insights regarding certain entities when
+  posed with related questions.
+- You need to identify and articulate languages, colors, or other unique features
+  of named entities effectively by accessing relevant data sources.
+- You will need to identify significant connections or achievements associated with
+  a specific topic and present those findings clearly.
+- In this assignment, your responsibility is to succinctly address queries linked
+  to well-defined topics by utilizing reliable facts at your disposal.
+- You are required to recall and supply information regarding a particular topic,
+  entity, or individual as posed by the question.
+- You will be given a topic and a related question, and you need to retrieve the correct
+  answer that pertains to that topic.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1601_webquestions_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1601_webquestions_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

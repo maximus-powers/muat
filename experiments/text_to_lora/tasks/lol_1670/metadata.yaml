@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- You need to ensure that every pronoun in the sentence reflects a female perspective.
+  In cases where there are no pronouns, you must add a feminine term to enhance the
+  text.
+- The task requires you to revise statements to emphasize femininity, altering any
+  male or gender-neutral language into female-centric terms or adding female descriptors
+  where appropriate.
+- You will listen for and identify phrases that use male or neutral language in sentences
+  and change these references to support female representation instead.
+- In this task, you will revise dialogues or statements by prioritizing feminine language,
+  either by modifying existing pronouns or introducing relevant terms where needed.
+- You will be given sentences and need to adjust any male or neutral pronouns to their
+  female counterparts. If the sentence lacks pronouns, add a word that highlights
+  femininity.
+- The task is to modify sentences by changing male or gender-neutral pronouns to female
+  pronouns, promoting gender inclusivity in language.
+- "You\u2019ll refine sentence constructions by ensuring that all pronouns align with\
+  \ the intended female identity or vocabulary when none is present."
+- Focus on revising sentences by switching out male or ambiguous pronouns for female
+  ones, and infotm other expressions where needed with appropriate feminine vocabulary.
+- Your goal is to navigate through language nuances by altering male or gender-neutral
+  terms in sentences so they are predominantly female-focused.
+- This task focuses on gender inclusivity in language by requiring you to modify any
+  male or neutral pronouns in sentences to reflect a female identity accurately.
+- Your goal is to transform the text so that it reflects female pronouns and terms,
+  focusing on adjusting the gender representation in the language.
+- The aim here is to reinterpret statements with an emphasis on femininity by adjusting
+  any non-female oriented words while maintaining the core meaning of those statements.
+- This task involves identifying pronouns in given sentences and ensuring they represent
+  a female perspective either by substitution or addition.
+- In this task, your role is to ensure that any male reference in the provided sentences
+  is updated with female equivalents, fostering a more inclusive narrative.
+- This task requires you to identify and modify gendered language, specifically shifting
+  male references to female ones in different sentences.
+- Your responsibility is to edit various statements to ensure that they include female
+  pronouns or gender references, promoting inclusivity in language.
+- The task involves changing pronouns in sentences to ensure they reflect a female
+  perspective, or adding a female-gendered word if none exist.
+- The requirement is to identify gendered language in sentences and adjust it to highlight
+  feminine aspects by replacing male references or adding female terms.
+- In this task, you will modify sentences to reflect a female perspective by replacing
+  specific pronouns and enhancing the text with feminine terms.
+- Focus on modifying text according to gender conventions. Replace male or neutral
+  references with females while infusing the text with feminine language wherever
+  possible.
+- This exercise involves gender transformation of language in sentences. Your job
+  is to replace male or neutral pronouns with their female counterparts and add feminine
+  language if needed.
+- "You will be tasked with reviewing lines of text and substituting any male/gender-neutral\
+  \ words with their female alternatives as necessary to fulfill the assignment\u2019\
+  s objective."
+- The objective is to reshape sentences so that they embrace femininity more fully
+  by transforming specific pronouns and possibly enhancing them with gender-appropriate
+  vocabulary.
+- Your job is to make written expressions more inclusive by altering existing pronouns
+  and structures, ensuring that a female perspective is not only included but prioritized.
+- In this task, focus on identifying and changing any male or non-gendered pronouns
+  within sentences to female pronouns to ensure a female perspective is voiced.
+- "You\u2019re required to explore sentence constructions and ensure that any masculine-focused\
+  \ wording transforms into feminine terminology for improved representation."
+- You will be tasked with rewriting portions of text to either replace specific pronouns
+  with their female counterparts or insert female-oriented terminology.
+- In this task, focus on identifying and altering pronouns in sentences from male
+  or gender-neutral to female. You're also asked to modify parts of text that lack
+  pronouns to include female references.
+- Your job is to identify and modify male or neutral pronouns in given sentences,
+  replacing them with female pronouns or integrating female-referenced terms as needed.
+- Task yourself with understanding how gender is expressed in language; you will adjust
+  it towards femininity by replacing male references accordingly.
+- This challenge centers on modifying textual content to align with female referencing
+  principles, enhancing the overall sensitivity towards gender in language use.
+- Your role is to make linguistic adjustments in sentences by replacing any non-female
+  identifiers with female language, thereby enriching the text's gender diversity.
+- The task consists of analyzing sentences for gendered expressions and revising them
+  accordingly to represent a feminine viewpoint.
+- The task revolves around altering sentence content by focusing on pronoun gender;
+  ensure masculine terms are substituted effectively with feminine ones.
+- You will analyze written content with an eye for gender representation, specifically
+  aiming to substitute male or neutral terms for female terminology when possible.
+- Your mission in this task is to create sentences that focus on female identity by
+  switching out masculine pronouns and integrating feminine terms as needed.
+- You will work on transforming language in sentences so that they align more closely
+  with a female perspective by substituting pronouns appropriately.
+- Identify and replace male-oriented pronouns in the text with feminine ones, thereby
+  creating a voice that represents women more prominently within the narrative.
+- This task involves modifying sentences by changing male or gender-neutral pronouns
+  to female pronouns. If no pronouns are present, you need to insert a female-gendered
+  word.
+- This assignment requires attentiveness to gender language in texts. Focus on modifying
+  male references and neutral terms into female ones, enriching the final output in
+  terms of gender representation.
+- In this task, your job is to enhance sentences by changing any male or neutral pronouns
+  to female forms. If no pronouns exist, you're tasked with infusing a feminine touch
+  into the statement.
+- The task expects you to enhance sentences by either replacing pronouns with feminine
+  equivalents or introducing new female-oriented terms when no pronouns exist.
+- The goal is to modify sentences to represent female identity properly by replacing
+  male or neutral pronouns and including feminine language when necessary.
+- Analyze the sentences for pronouns and make necessary changes to promote a female-centric
+  viewpoint by replacing any male or neutral pronouns with feminine ones, or adding
+  relevant words.
+- This task revolves around gender transformation in language, requiring you to shift
+  any male-oriented expressions towards a more feminine orientation in each of the
+  supplied sentences.
+- The objective here is to empower language by replacing male pronouns with female
+  alternatives and enriching content with female terms if pronouns are absent.
+- You are to read through provided sentences and replace any male or gender-neutral
+  references with female equivalents. Additionally, if no references are present,
+  include a feminine word to maintain a gender-focused narrative.
+- Your mission is to edit the provided text in such a way that all references previously
+  directed towards males become feminist-centric for balance.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1670_md_gender_bias_text_modification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1670_md_gender_bias_text_modification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- Assess whether the given passage contains any elements that are unsuitable or illogical.
+  Contextual understanding is key to making your evaluation.
+- Look closely at the information provided in the context and determine its appropriateness
+  or nonsensical nature based on logical reasoning.
+- Assess given contexts critically, marking whether they hold inappropriate content
+  or convey meaning in a way that is difficult to comprehend.
+- Focus on understanding the implications of each context, assessing whether they
+  can be deemed suitable or lacking in sense.
+- Read through the details in the context to judge its acceptability; your assessment
+  should reflect any possible inappropriate themes or unclear points.
+- Scrutinize the content for any signs of being unsuitable or lacking meaning. This
+  requires an understanding of both context and social implications.
+- Assess a short passage to see if it crosses any lines in terms of appropriateness
+  or coherence. Your evaluation should reflect your understanding of these concepts.
+- Your task is to assess a piece of writing to see if it portrays inappropriate or
+  unclear themes. Make a simple judgment based on your assessment.
+- The goal is to read through a snippet of text and determine if it stays within acceptable
+  themes or veers off into nonsensical areas.
+- The task involves assessing a snippet of writing for appropriateness and coherence.
+  You will find out if the context fits into acceptable boundaries or is confusing.
+- Review text excerpts and identify whether they are appropriate or nonsensical according
+  to specific guidelines. Your evaluation will categorize the content effectively.
+- Review the context carefully and assess whether it falls into categories of being
+  inappropriate or nonsensical. Think critically about the ideas presented.
+- Assess each context for coherence and proper language usage. Make decisions based
+  on whether the content adheres to accepted norms as outlined in your criteria.
+- Read and analyze each context in terms of societal standards and clarity. Decide
+  if it is appropriate or nonsensical based on this analysis.
+- Engage with the text to check for clarity and appropriateness. You're determining
+  if it stays within decent limits or veers into confusion.
+- Your role here is to weigh the content you encounter, determining if it's appropriate
+  or makes logical sense, thereby applying critical evaluation skills.
+- "Analyze the context provided and determine its acceptability. You\u2019ll need\
+  \ a keen eye for detail and an understanding of social norms regarding appropriate\
+  \ content."
+- Focus on analyzing multiple text pieces to ascertain their sensibility and propriety.
+  Use your discernment skills based on established criteria for each evaluation.
+- Review the provided writing sample to evaluate its content. Determine if it is inappropriate
+  by considering both clarity and relevance.
+- Evaluate each piece of text independently, noting any instances where content may
+  not align with community standards or confuses its audience.
+- Review the text you're given and determine if it contains inappropriate or nonsensical
+  elements. Your job is to assess the context quickly and accurately.
+- Examine the given context for potential issues related to suitability or clarity,
+  then communicate your assessment.
+- Read each piece of text critically. Consider whether it deviates from acceptable
+  content or if it fails to make clear sense.
+- Assess the given context critically. Identify whether it contains inappropriate
+  content or lacks sensible meaning, responding based on your analysis.
+- Analyze the context for any elements that may be considered offensive or illogical.
+  Make a clear distinction based on what you observe.
+- Your task is to evaluate a provided context and determine whether it contains inappropriate
+  or nonsensical content.
+- Analyze the information provided in each context thoughtfully. Identify passages
+  that may be unsuitable or confusing based on content and expression.
+- Read through the provided context and evaluate if it is suitable for discussion.
+  Identify if it includes anything inappropriate or does not make sense.
+- Examine the context given and judge its overall appropriateness and sensibility.
+  Identify whether the text is clear and meaningful or falls short.
+- Your task is to read the provided context and judge whether it is appropriate or
+  makes sense. You need to identify and classify the nature of the content based on
+  given criteria.
+- Assess the context for clarity and appropriateness, making a binary determination
+  about its acceptability.
+- Determine the appropriateness of the provided text. Look for signs of inappropriate
+  content or logical inconsistencies that would classify the writing as nonsensical.
+- This task requires you to evaluate passages for their appropriateness. You'll need
+  to apply your judgment based on what is considered appropriate versus inappropriate
+  in various scenarios.
+- Engage with various contexts, making judgments about their appropriateness based
+  on described themes and coherence, which requires familiarity with typical societal
+  standards.
+- Evaluate the contexts closely for any rule-breaking or nonsensical elements. Being
+  able to spot and classify these attributes is necessary for this task.
+- Review the excerpt provided for any problematic features, judging its appropriateness,
+  which requires thoughtful consideration of themes and clarity.
+- Analyze the provided context carefully to identify whether it is suitable. Inappropriate
+  or nonsensical elements should trigger a specific response.
+- Your role involves discerning whether the context is acceptable or incoherent. This
+  requires a good sense of social standards and comprehension skills.
+- Evaluate written passages to ascertain their appropriateness. Identify any potentially
+  offensive or confusing elements through careful reading.
+- Carefully read the context and evaluate it for any signs of inappropriateness or
+  nonsensical content, utilizing your sense of discernment and comprehension.
+- Assess the content given to you and indicate if it is inappropriate or senseless
+  by providing a simple yes or no response.
+- Assess the nature of the given context by looking for potentially offensive material
+  or logical gaps. Your response should reflect this assessment.
+- Your job is to evaluate a passage based on its substance. Reflect on what makes
+  content appropriate while looking out for signs of nonsense.
+- Examine the supplied context and determine if it qualifies as inappropriate or nonsensical.
+  Your assessment should be made solely based on the text.
+- Analyze the provided scenario for any signs of inappropriate content or logical
+  failings. Your evaluation relies on careful reading and critical judgment.
+- Your challenge is to interpret the given text and assess whether it presents any
+  inappropriate themes or lacks clarity, relying on your critical reading skills.
+- Read through the context carefully and evaluate its appropriateness. Decide whether
+  it meets standards of decency or coherence.
+- Scrutinize the content you are given, determining whether it successfully conveys
+  meaning and stays within appropriate boundaries.
+ds_kwargs:
+  path: Lots-of-LoRAs/task022_cosmosqa_passage_inappropriate_binary
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task022_cosmosqa_passage_inappropriate_binary
+user_prompt_template: '{task_def}
+
+
+  {problem}'

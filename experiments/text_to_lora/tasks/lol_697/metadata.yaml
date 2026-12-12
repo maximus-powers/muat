@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- Evaluate various logical constructs, deciding on the most fitting formulations for
+  assertions. Your background in logical reasoning will play a valuable role in this
+  task.
+- This task invites you to represent real-world statements with formal symbolic language,
+  utilising your knowledge of predicate logic to convey precise meanings.
+- Your engagement will involve the interpretation and translation of statements surrounding
+  conditions, exploring how different variables interact logically within specified
+  frameworks.
+- Your skill in formal logic will be tested as you determine which answer correctly
+  translates or represents the given logical statements.
+- You'll be working to clarify complex logical expressions by simplifying and rewriting
+  them symbolically, relying on knowledge of both syntax and semantics in formal logic.
+- The task requires applying knowledge of predicate logic to transform descriptive
+  sentences into formal logic expressions. This involves identifying key elements
+  like subjects and predicates.
+- Your job is to make sense of complex logical scenarios by analyzing them through
+  a formal lens, discovering their meanings and interconnections.
+- Analyze various propositions within the realm of formal logic to identify the correct
+  implications or translations based on logical constructs.
+- Use your understanding of logical reasoning patterns to evaluate assertions, and
+  identify the most accurate representations and consequences of premises.
+- The focus here is on selecting the most suitable symbolic representation from multiple
+  options based on an understanding of formal logic principles that govern how propositions
+  relate to each other.
+- Sharpen your reasoning abilities by practicing the interpretation of complex ideas
+  within a structured logical framework.
+- This task challenges your ability to deduce relationships within logical expressions
+  and infer results from specified conditions or premises.
+- Here, you'll work with formal reasoning by selecting the best interpretations of
+  specified logical statements. Critical thinking about logic relationships will be
+  essential for accurate assessments.
+- You will analyze relationships between statements in formal logic. This includes
+  transforming verbal assertions into their logical equivalents.
+- In this task, you will examine logical expressions and their validity, using given
+  conditions to derive conclusions about their truthfulness or produce counterexamples.
+- Engage with logical reasoning by evaluating arguments presented in predicate logic
+  and determining their validity through careful analysis.
+- Your task revolves around comprehending and expressing propositions in formal terms
+  while analyzing them for consistency or contradiction.
+- You'll be engaged in evaluating statements for logical coherence, skillfully navigating
+  relationships among concepts through deductive reasoning.
+- Your job is to interpret logical expressions and translate natural language statements
+  into formal logical notation accurately. Understanding the rules of logic is essential.
+- In this task, clarity in reasoning and articulation of logical expressions is vital.
+  Identify whether the core elements of an argument align with logical operations.
+- Examine statements in formal logic, understand their meanings, and represent them
+  accurately through appropriate logic symbols or appropriate phrasing.
+- The focus here is on translating natural language statements into formal logic while
+  ensuring that the underlying meaning remains intact. Attention to detail is key.
+- This task requires you to evaluate logical arguments and determine their validity
+  based on established logical operators. Critical thinking skills will help in categorizing
+  arguments as valid or invalid.
+- The task requires you to evaluate the validity of simple logical arguments or propositions,
+  focusing on truth values and their implications.
+- Integrate knowledge from formal logic to interpret, evaluate, and classify statements
+  and their consequences accurately in structured tasks.
+- Your job is to analyze how different logical constructs relate to each other while
+  ensuring precise translations from natural language to symbolic logic.
+- Employ critical thinking skills to break down formal logic assertions and select
+  representations that align closely with standard logical interpretations.
+- Utilize your knowledge of formal logic to extract conclusions from arguments, identify
+  antecedents in conditional statements, and evaluate the validity of propositions.
+- Participate in a detailed analysis of propositions using established methods in
+  formal logic. This requires a clear understanding of how to represent relationships
+  accurately using appropriate symbols.
+- Evaluate expressions using formal logic principles to determine logical coherence,
+  equivalences, or discrepancies among varying propositions.
+- Your focus is on breaking down logical claims and identifying the underlying structure
+  that supports coherent reasoning within each argument.
+- This exercise involves logical reasoning where you will analyze propositions and
+  seek counterexamples to invalid arguments, honing your skills in identifying valid
+  reasoning patterns.
+- Assess logical statements critically to uncover their implications, applying standardized
+  logical reasoning techniques to determine correctness and validity.
+- In this challenge, you will identify correct interpretations of given logical expressions.
+  It tests your proficiency in analyzing propositions and understanding their implications.
+- Use your reasoning abilities to dissect complex logical propositions, ensuring accurate
+  representation and interpretation in a formal context.
+- Explore the nuances of formal arguments, conceptualizing how specific phrases correlate
+  with broader logical contexts.
+- "The task requires critical thinking and an ability to navigate through formal logical\
+  \ expressions. You\u2019ll need to assess which statement accurately reflects a\
+  \ given logical relationship or premise."
+- This task requires translating complex logical statements into a more manageable
+  format, emphasizing the necessity of clarity and consistency in logical discourse.
+- Assess complex chains of reasoning to deduce whether certain assertions follow from
+  premises based on logical constructs and their meanings.
+- Engage with diverse logical scenarios where clarity in reasoning is imperative for
+  drawing accurate conclusions from complex statements.
+- You are required to analyze formal statements for their logical consistency and
+  validity. This involves recognizing patterns and rules inherent in logical reasoning.
+- You will engage with logical expressions that describe relations such as greater
+  than or smaller than while finding suitable logical representations for these comparisons.
+- Understanding implications and relationships between various propositions is at
+  the heart of this task. Make judgments based on structured logical reasoning.
+- Assess various formal logic scenarios and use your critical thinking skills to identify
+  the correct interpretations or equivalences of given statements.
+- Utilize analytical thinking and existing logic principles to break down complex
+  philosophical premises, identifying key conclusions that emerge logically from those
+  premises.
+- Delve into formal logic by interpreting sentences correctly, which demands not just
+  memorization but an understanding of how logical relationships work.
+- Navigate through abstract concepts in logic, where you must parse language into
+  formal representations and determine accurate logical connections based on provided
+  cues.
+- Determine the validity of logical arguments by constructing truth tables and examining
+  different scenarios, assessing whether the conclusions reached are sound or flawed.
+ds_kwargs:
+  path: Lots-of-LoRAs/task697_mmmlu_answer_generation_formal_logic
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task697_mmmlu_answer_generation_formal_logic
+user_prompt_template: '{task_def}
+
+
+  {problem}'

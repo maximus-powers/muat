@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to alter news headlines using provided edits and then judge them
+  to see if they evoke humor or remain serious.
+- You will evaluate whether modified news headlines are funny after making a substitution
+  in a designated word.
+- You will evaluate edited headlines based on humor. This requires thinking about
+  how the altered word affects the overall comedic value of the phrase.
+- Take given news headlines and an edit word to replace certain terms within those
+  headlines. After making this change, decide if the new version has a funny tone.
+- The objective is to replace a word in a news headline, then decide if the updated
+  headline brings a humorous twist.
+- You will be given news articles where you need to replace a particular word with
+  a suggested alternative and classify each modified headline as either funny or unfunny
+  based on its content.
+- You will manipulate existing news headlines by substituting words according to specified
+  edits and evaluate if the new expressions are comedic.
+- This task challenges you to switch out key terms in headlines for comedic effect
+  and classify whether these changes rendered them funny or not.
+- The challenge is to reconstruct news headlines by replacing a highlighted word,
+  and subsequently evaluating if the reworked sentences are humorous.
+- This task requires you to interpret altered headlines and determine their entertainment
+  value based on humor after a key word change.
+- In this activity, you replace words in headlines to craft funny alternatives, then
+  decide how amused you feel by these changes.
+- Transform given news sentences by altering one word with an edit and assess their
+  level of humor afterward.
+- The goal here is to use some creativity to twist existing news statements into potentially
+  funny new versions by changing key words as directed.
+- Edit predetermined words in news headlines to craft new variations, afterward judging
+  their funniness based on content and phrasing.
+- Analyze how changing a key word in a news headline influences its humor and classify
+  the result accordingly as funny or not funny.
+- Your responsibilities include transforming provided news titles by replacing certain
+  terms and categorizing them as either humorous content or serious journalism.
+- Your task is to creatively rewrite news headlines by replacing a specific word with
+  an edited term, and then categorize the revamped headlines as either "Funny" or
+  "Not Funny."
+- You will modify selected parts of news headlines based on suggested edits and evaluate
+  the resulting statements for humor.
+- In this task, you will transform given news headlines by inserting an edited word
+  and assess whether the new version is funny or not.
+- This task focuses on modifying current events headlines with alternative words,
+  challenging you to evaluate the comedic impact of each newly created line.
+- Your responsibility is to replace a given word in some news articles with another
+  term and classify the revised articles based on their funniness.
+- The objective is to reconstruct news articles by changing specific words within
+  given contexts and determine if the new constructions are funny.
+- Engage in transforming selected words within news headlines while considering the
+  comedic impact of your changes and categorizing them properly.
+- Transform headlines by altering particular words as instructed, then categorize
+  each modified headline as being funny or not based on your interpretation.
+- You have the role of reinventing news headlines through word substitution, followed
+  by evaluating whether the changes make them amusing or uninspiring.
+- Your task involves taking identified phrases within headlines, adjusting them using
+  given edits, and deciding on their comedic impact.
+- This task requires creativity as you edit news headlines and assess whether the
+  edited versions are amusing or serious.
+- "In this exercise, you\u2019ll classify whether rewritten news snippets create laughs\
+  \ or maintain seriousness due to word changes."
+- This task requires you to read adjusted news headlines, replace a specified word,
+  and determine if the humor level has increased or stayed the same.
+- Interpret revised versions of news headlines where a certain word is replaced to
+  judge their humorous quality in relation to the original content.
+- Assess how humorous an edited headline can be based on a specific replacement within
+  it, making judgments about its comedic potential.
+- Your challenge is to alter headlines by substituting a keyword while considering
+  the comedic effect of that change and categorizing the outcome accordingly.
+- Your mission is to take existing news headlines, make a specified word change using
+  an edit, and then categorize each modified headline by its humor quality.
+- The task is to evaluate whether changes made to certain words in news headlines
+  result in comedy or not, requiring creative judgment.
+- You are expected to creatively substitute words in various news articles and then
+  classify whether your changes result in funny statements or remain serious.
+- In this task, you are tasked with transforming news headlines into something funny
+  through word substitution and then categorizing them based on their comedic value.
+- This task challenges you to reimagine headlines through word replacement and classify
+  whether they evoke laughter or remain serious in tone.
+- You need to assess the light-heartedness of altered headlines by interpreting the
+  influence of newly introduced words.
+- "In this exercise, you\u2019ll take headlines with a marked term and substitute\
+  \ it with another word, then classify whether the outcome is funny or not funny."
+- You will need to alter existing headlines by substituting a specified word with
+  an edited option, then classify whether these alterations lead to humor or not.
+- You will be tasked with enhancing news headlines through word substitutions and
+  determining if these modifications introduce a humorous twist or not.
+- In this assignment, you will edit news headlines by changing a designated word.
+  You will then assess whether the new version of the headline is humorous.
+- This task challenges you to think playfully about news articles by replacing certain
+  words with edited ones while gauging the resulting funniness.
+- Your role is to extract potential humor from news items by replacing specific terms
+  and determining whether each new format is funny or not.
+- You have to take a set of news announcements, make an adjustment by swapping out
+  a given word, and see if this makes the headline amusing or serious.
+- You must examine how replacing a word in a headline influences its funniness and
+  categorize it accordingly into humorous or serious.
+- In this task, you will transform headlines by substituting a specific word with
+  an edited term and then evaluate whether the altered headline is funny or not.
+- Modify given news headlines by substituting a specified keyword with another term,
+  and subsequently classify these results based on their humorous impact.
+ds_kwargs:
+  path: Lots-of-LoRAs/task495_semeval_headline_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task495_semeval_headline_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

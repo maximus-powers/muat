@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- You will analyze narratives that present mathematical challenges and use your skills
+  in basic problem-solving to derive numerical answers through simple arithmetic operations.
+- Solve practical math problems presented in words by determining how many items,
+  amounts, or totals are affected in each situation through arithmetic operations.
+- This task expects you to employ your analytical skills with basic math concepts,
+  extracting figures from contextual clues and reaching a conclusive total.
+- Your role is to interpret descriptive math problems and perform calculations using
+  addition or subtraction to determine specific outcomes mentioned in the text.
+- In this exercise, you'll encounter word problems that ask for mathematical solutions.
+  Using your skills in basic math operations, you will derive the answers from the
+  given context.
+- In this task, use your comprehension of simple mathematics as you explore various
+  word problems, performing necessary calculations rooted in addition or subtraction
+  based on what's portrayed.
+- This assignment requires you to extract numerical data from the context of math
+  problems and apply basic arithmetic operations to find the total or final amounts.
+- Your task is to distill essential numerical details from worded problems and apply
+  your math skills to solve them accurately.
+- Address practical mathematical challenges described in paragraphs by figuring out
+  total quantities via addition or subtraction.
+- You are presented with a math-based situation that describes a problem involving
+  quantities. Your role is to find the total or remaining quantity by applying addition
+  or subtraction as required.
+- Your task is to solve math word problems by identifying the relevant numbers and
+  performing basic addition or subtraction.
+- This task entails resolving mathematical queries framed in descriptive formats.
+  Extract relevant figures and calculate outcomes using addition or subtraction as
+  appropriate for each situation.
+- Focus on parsing through given scenarios that describe transactions or quantities,
+  facilitating your use of basic arithmetic to reach conclusions.
+- "You\u2019ll face various scenarios requiring mathematical interpretation. Your\
+  \ success will depend on identifying key quantities and performing simple calculations\
+  \ based on them."
+- Engage with the math word problems by isolating relevant details and executing addition
+  or subtraction to uncover the answers.
+- You are expected to read mathematical scenarios provided in words and compute their
+  outcomes using basic math operations.
+- This task asks you to analyze math-related scenarios described in text. You must
+  perform calculations based on the numbers presented to provide a correct solution.
+- Your focus will be on parsing narrative-based math questions, drawing out essential
+  calculations that lead towards accurate numeric conclusions.
+- Engage with mathematical word problems that ask for calculations involving addition
+  or subtraction. Your aim is to decipher the problem and arrive at a conclusive numerical
+  answer.
+- In this context, you'll decode mathematical challenges phrased as narratives, drawing
+  upon addition or subtraction skills necessary for calculating precise results.
+- This exercise focuses on engaging with basic mathematics through problem statements
+  that require you to find solutions by employing addition or subtraction techniques.
+- This task involves interpreting word problems, identifying key numbers, and applying
+  mathematical operations to find the answer.
+- Analyze the provided word problems to determine which numbers are important. Then,
+  apply basic math operations to solve for the answer needed in each scenario.
+- You will be solving real-life math problems expressed in words. The task involves
+  reading carefully, extracting numerical information, and applying suitable arithmetic
+  methods to reach the conclusion.
+- In this assignment, you'll be interpreting mathematical situations and answering
+  questions through simple arithmetic operations.
+- In this task, you will deal with everyday scenarios presented as math problems.
+  By interpreting these situations, you'll perform calculations to find out specific
+  quantities.
+- You will analyze a set of math narratives that contain values needing extraction.
+  React by calculating totals through fundamental operations like counting up or taking
+  away.
+- The assignment involves interpreting a series of math problems conveyed through
+  practical scenarios, using fundamental arithmetic skills to solve them.
+- Solve word-based math challenges by determining how numbers interact within given
+  scenarios. Employ your addition or subtraction skills to find the conclusive answer
+  from the text.
+- The task consists of solving mathematical problems delivered through storytelling.
+  Your objective is to perform arithmetic operations based on the given data.
+- Your challenge is to decipher word problems laden with numerical information, computing
+  the necessary operations to discover an accurate answer.
+- Focus on solving math problems that resemble real-world situations described in
+  words. Analyze how many items are involved and use basic addition or subtraction
+  for solution finding.
+- You will be presented with various math scenarios that require you to understand
+  relationships and quantities to compute a numerical answer correctly.
+- "This challenge invites you to explore everyday mathematical situations where you\u2019\
+  ll calculate answers by engaging in basic additions or subtractions outlined in\
+  \ the text."
+- The task requires you to derive numerical answers from worded scenarios, relying
+  on your ability to interpret and calculate based on given figures.
+- Approach each word problem with an analytical mindset. Your goal is to calculate
+  final values based on the mathematical relationships described within the narrative.
+- Tackle math word problems by recognizing which operations to use based on the scenario
+  presented and deriving a final output.
+- The focus here is on reading comprehension coupled with arithmetic; take written
+  problems and decipher them into numerical solutions.
+- You are required to analyze word problems, identify relevant numbers, and perform
+  addition or subtraction to reach the correct answer. This will test your comprehension
+  and calculation skills.
+- The task requires you to analyze a text that describes a mathematical situation,
+  identify the relevant numbers, and solve for a final value using arithmetic operations.
+- This activity involves working through mathematical contexts that require simple
+  calculations. Focus on combining or removing quantities as outlined in each narrative.
+- Engage with worded questions that encapsulate limited mathematical operations, focusing
+  on identifying how values interact to generate a final outcome through your calculations.
+- The assignment entails reading word problems carefully, understanding the relationships
+  among numbers, and performing related arithmetic tasks to derive an answer.
+- The task is centered on cultivating skills in reading comprehension and arithmetic
+  as you work through each mathematical query presented.
+- Your role involves content comprehension and numerical manipulation within specified
+  math problems. You will apply your understanding of basic mathematics to provide
+  clear answers.
+- Your challenge is to convert the details from word problems into numerical operations.
+  Focus on addition and subtraction as you work towards solving each scenario presented.
+- Assess each scenario presented in the questions, pulling out important numbers and
+  manipulating them arithmetically for a precise solution.
+- Work through the math problems by reading carefully, identifying the required operations,
+  and calculating the correct totals.
+ds_kwargs:
+  path: Lots-of-LoRAs/task865_mawps_addsub_question_answering
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task865_mawps_addsub_question_answering
+user_prompt_template: '{task_def}
+
+
+  {problem}'

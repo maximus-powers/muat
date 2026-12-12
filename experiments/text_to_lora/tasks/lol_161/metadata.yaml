@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- This assignment requires you to assess a sentence to find out how many words have
+  the indicated letter.
+- The objective of this exercise is to count words in sentences that contain a provided
+  letter, testing your attention to detail.
+- Here, you will take sentences and check each word for the presence of a specified
+  letter, noting their quantity. It's an exercise in precision and detail orientation.
+- You are invited to investigate sentences to uncover how many words bear the specified
+  letter, showcasing your analytical skills.
+- The objective is to sift through a sentence to find and tally up words that feature
+  a certain letter, showcasing your ability to analyze language systematically.
+- By reviewing each word carefully within the provided sentence, you will be tasked
+  with counting how many include the wanted letter.
+- In this task, count the words in sentences that contain a designated letter. It
+  requires both comprehension of language and attention to specifics.
+- For each sentence given, your job is to pinpoint and count all the words that include
+  a particular letter of interest.
+- For this task, you must inspect each word in the provided sentence for the presence
+  of a particular letter. Your focus will determine how well you count them.
+- Determine the total number of words within a specific sentence that include a targeted
+  alphabet character as part of their structure.
+- You are to scan through a sentence and determine how many of its words include a
+  given alphabetic character. This requires careful reading and attention to detail.
+- The aim here is to analyze the provided sentence and discern how many of its words
+  contain a given letter, focusing on word structure knowledge while counting.
+- You will use your comprehension skills to analyze sentences for the inclusion of
+  certain letters within the words, totaling them accordingly.
+- You need to identify the number of words with a specified letter in a given sentence.
+  This reflects your ability to process text information accurately.
+- Your responsibility is to examine a sentence closely and tally the words that have
+  a specific letter in them.
+- The aim is to assess text by identifying and counting all words that incorporate
+  a specified letter from provided sentences.
+- Your job is to examine each word in the provided sentence and count those that have
+  a specific letter included.
+- Analyze each sentence provided and calculate the number of words it contains that
+  have a specified letter. This task emphasizes both reading comprehension and linguistic
+  awareness.
+- Your job is to count the total number of words in each sentence that feature a chosen
+  letter, which calls for meticulous reading and word recognition.
+- Your assignment here is to delve into sentences and count how many of their accompanying
+  words feature the designated letter.
+- Count how many words in each provided sentence have a certain letter. This exercise
+  enhances your attention to linguistic details.
+- You need to scrutinize a sentence for words containing a particular letter and then
+  ascertain how many such words exist.
+- This task entails reading through sentences meticulously, focusing on counting words
+  that incorporate a specific letter.
+- You'll be tasked with identifying and quantifying how many words contain a designated
+  letter within each sentence, testing your language abilities.
+- For this task, you will be counting the total number of words in the given sentence
+  that contain a specific letter requested in the prompt.
+- Count the words within the sentence that include a designated letter, showcasing
+  your attention to detail in language.
+- Engage with this language-focused task by identifying and quantifying the presence
+  of a specific letter in the words provided in each sentence.
+- You need to look at a sentence and identify all the words that contain a designated
+  letter. Counting these words accurately is key to completing this task.
+- You will look through sentences and determine which words have a specific letter,
+  requiring attention to detail in reading and analysis.
+- This task involves examining a sentence and identifying how many words include a
+  specified letter. It tests your ability to analyze written text for specific letter
+  occurrences.
+- "You will be tasked with counting how many words in a provided sentence possess\
+  \ a particular letter you\u2019re instructed to focus on."
+- In this activity, you will need to identify and count the number of words in a given
+  sentence that feature a specified letter. It challenges your observation skills.
+- In this task, you need to identify every word that contains a designated letter
+  from the sentence and keep track of their amount.
+- This task involves examining a sentence closely to find out how many words incorporate
+  a specific letter.
+- You are tasked with reviewing a given sentence and calculating how many of its words
+  present the specified letter.
+- You will be engaged in identifying words that feature a specified letter within
+  a provided sentence and counting them accordingly.
+- Engage with each word in the provided sentence to find out how many have a certain
+  letter, utilizing keen observation and counting techniques.
+- Assess each sentence to find out how many contained words feature a target letter.
+  This requires careful extraction of information from text.
+- The goal is to count the number of words in a sentence that have a certain letter.
+  This requires careful reading and attention to detail.
+- The focus here is on counting how many times specific letters show up in the words
+  of a given sentence.
+- For each provided sentence, identify the number of words that contain a certain
+  letter. Your understanding of word composition will guide your counting.
+- Your assignment is to dissect sentences for specific letters within words, tallying
+  up those that match, demanding both analytical rigor and linguistic competence.
+- Look closely at each word in the specified sentence and tabulate how many feature
+  the given letter, fostering your analytical reading skills.
+- Your task is to examine a sentence and count how many words within it include a
+  specific letter.
+- Analyze each sentence to figure out how many words are made up of a specific letter.
+  This task tests your observation skills.
+- This task challenges you to look for specific letters within each word of given
+  sentences while counting how many meet the criteria.
+- For this task, you will need to identify and count the words that include a specific
+  letter in a given sentence.
+- Examine the given sentences closely to see how many words include a specified letter;
+  this will require both observation and counting skills.
+ds_kwargs:
+  path: Lots-of-LoRAs/task161_count_words_containing_letter
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task161_count_words_containing_letter
+user_prompt_template: '{task_def}
+
+
+  {problem}'

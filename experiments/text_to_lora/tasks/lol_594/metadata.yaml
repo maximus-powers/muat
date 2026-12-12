@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- Analyze the nuanced meanings within scientific text and create straightforward yet
+  precise questions that resonate with notable terms and phrases presented as answers.
+- With knowledge gleaned from a scientific text, develop inquiries that emphasize
+  fundamental aspects of the topic at hand, linking directly back to specific answers
+  provided.
+- By analyzing the content of a scientific passage, your role is to think critically
+  and produce meaningful questions that relate directly to specified answers.
+- Your job is to extract key concepts from a science passage and turn them into concise
+  questions that connect logically with supplied answers, honing your ability to distill
+  information.
+- Your role is to analyze the information in a scientific passage and design a question
+  that specifically pertains to an extract, ensuring it relates closely to the given
+  answer.
+- Your task is focused on transforming key aspects of scientific content into an accurate
+  question format corresponding with an already determined answer.
+- Engage with a scientific passage and produce a question that incorporates the given
+  answer. This involves interpreting complex information into understandable queries.
+- Analyze a scientific passage and formulate an appropriate question that corresponds
+  to a predetermined answer, demonstrating your comprehension of the text.
+- Formulate a clear and precise question from the science passage that correctly matches
+  with the designated answer, utilizing critical thinking and comprehension skills.
+- Synthesize your understanding of a scientific passage by formulating an appropriate
+  question aimed at accurately referencing an existing answer provided in the prompt.
+- The task requires taking information from a scientific passage and constructing
+  questions that target specific answers, assessing how well you can capture essential
+  details.
+- You need to generate questions from provided passages and answers, demanding an
+  understanding of the content to effectively probe deeper insights.
+- This activity involves identifying essential details in scientific texts and reshaping
+  them into well-formed questions targeting specific answers without losing the context
+  of the content.
+- You need to analyze a provided passage and formulate a specific inquiry that can
+  be answered with the designated response.
+- Engage with the content given in the passage and conceptualize pertinent questions
+  based on critical terms or explanations indicated in the text.
+- In this task, you must use your understanding of the reading to devise a clear question
+  based on an answer provided, ensuring it reflects the main points discussed.
+- You will create an insightful question that highlights key details from a scientific
+  text. The resulting question should naturally lead to the mentioned answer.
+- Your job is to dig deep into the information of a scientific excerpt, then create
+  inquiries that naturally lead towards specific answers listed.
+- You are tasked with identifying relationships in scientific narratives and forming
+  thoughtful questions aimed at revealing specific pieces of knowledge encapsulated
+  in brief answers.
+- Your task is to read a scientific passage and create a relevant question that corresponds
+  to a given answer extracted from the text.
+- Your role is to extract main ideas from scientific texts and formulate questions
+  aligned with given answers, demonstrating how well you interpret written information.
+- In this task, you'll need to read a brief scientific description and construct an
+  appropriate question for an answer provided. Your focus should be on clarity and
+  direct relevance.
+- You are tasked with synthesizing information from scientific explanations into coherent
+  questions that directly reference provided answers from the material.
+- You will be reading educational passages and generating relevant questions in response
+  to particular answers, demonstrating comprehension of the material.
+- Your job is to develop questions that connect logically with given answers found
+  in scientific descriptions. This involves grasping concepts and translating them
+  into clear interrogatives.
+- You need to understand the context of a scientific text and then formulate an appropriate
+  question based on the specific answer supplied.
+- In this exercise, you're tasked with producing a question that corresponds to a
+  given answer from a scientific text. This involves recognizing key concepts within
+  the passage.
+- Your task centers on evaluating scientific texts and generating thoughtful queries
+  that correlate closely with identified answers, reflecting both understanding and
+  creativity.
+- You are required to carefully analyze the information in the passage to develop
+  a question that leads to the specified answer.
+- Your challenge is to take relevant details from a passage and turn it into an appropriate
+  inquiry leading back to a specific response, highlighting your understanding of
+  scientific concepts.
+- Your task is to take insights from a scientific passage and translate them into
+  questions that would direct attention to given answers.
+- This task involves analyzing scientific content and constructing meaningful questions
+  about it based on supplied answers, highlighting your understanding of the subject
+  matter.
+- For each scientific passage, identify a specific detail or concept and construct
+  a question that could lead someone to mention the provided answer.
+- Your task focuses on understanding scientific literature well enough to generate
+  insightful questions linked directly to significant pieces of information disclosed
+  therein.
+- Synthesize your understanding of factual details found within scientific texts into
+  appropriate questions that could logically have certain phrases or terms as their
+  answers.
+- Your challenge is to read through scientific texts and formulate questions that
+  produce certain answers. This tests your capacity for understanding intricate details
+  in written material.
+- The objective is to construct a question that reflects the content of a scientific
+  passage while directly relating to a supplied answer.
+- Your mission is to take insights from a scientific reading and shape them into questions,
+  with each one aiming to highlight or clarify the provided answer.
+- Delve into scientific literature and conceive questions that point toward certain
+  answers derived from the text, exemplifying how ideas interconnect in science.
+- You need to probe deeper into scientific narratives provided and construct relevant
+  inquiries related directly to predetermined answers which reflects thorough knowledge
+  of the material.
+- In this task, your goal is to produce a question that leads to an answer from a
+  scientific text. Analyze the information presented and formulate an appropriate
+  question.
+- You need to read a scientific passage and create a relevant question that corresponds
+  to a given answer from the text.
+- In this task, you are expected to connect thoughts from passages with their related
+  answers by generating thoughtful questions that encapsulate those ideas clearly.
+- Make use of your comprehension skills to derive a clear, relevant question from
+  scientific material, ensuring it points directly to a specific answer offered earlier.
+- Focus on the challenge of crafting straightforward questions from complex scientific
+  narratives, ensuring they correspond directly with provided answers.
+- You will be tasked with creating questions based on scientific texts where each
+  question connects back to an explicit answer referenced within the passage.
+- This exercise requires crafting insightful questions based on information contained
+  within a passage, ensuring they relate contextually to an associated answer.
+- You need to read a scientific passage and generate a relevant question that corresponds
+  to a given answer. This involves extracting key information and formulating it into
+  interrogative form.
+ds_kwargs:
+  path: Lots-of-LoRAs/task594_sciq_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task594_sciq_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

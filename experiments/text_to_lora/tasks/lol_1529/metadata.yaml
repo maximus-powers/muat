@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- "The aim is to scrutinize a premise against a hypothesis to see if adequate reasoning\
+  \ exists within the premise to affirm or deny what\u2019s proposed in the hypothesis."
+- Examine each pair of statements closely to identify whether they convey a supportive
+  relationship or lack sufficient evidence to connect them meaningfully.
+- Assess each pair of sentences carefully and decide if the premise asserts enough
+  authority to support the claim made in the hypothesis.
+- Evaluate the connection between two sentences to decide if the premise provides
+  sufficient evidence for the hypothesis.
+- "Investigate two sentences for logical connections, identifying whether there\u2019\
+  s a supportive relationship between them or not."
+- "This assignment challenges you to evaluate connections between pairs of statements,\
+  \ determining if there\u2019s alignment or evidence from one that strengthens a\
+  \ claim made by another."
+- Determine if a claim can be firmly established as true based on its preceding statement,
+  requiring critical reading and comprehension skills.
+- Focus on discerning whether information in a premise sufficiently backs up a hypothesis.
+  Use logical deductions based on content analysis.
+- The task involves comparing two statements to see if the first one guarantees or
+  aligns with the second one's assertion.
+- You will analyze a pair of sentences to establish whether the premise provides enough
+  evidence for the claim made in the hypothesis.
+- You are tasked with determining if what is suggested by the premise reinforces or
+  contradicts the claim presented in the hypothesis.
+- Process pairs of sentences to see if they share a coherent narrative, forming a
+  bridge from premise to hypothesis.
+- Understand and compare two statements to evaluate whether they have a confirming
+  relationship or stand independently.
+- Analyze provided premises and hypotheses to discern whether there is a logical agreement.
+  You must critically evaluate how the two concepts relate.
+- Use logical reasoning to identify whether the premise sufficiently supports or fails
+  to confirm the hypothesis presented.
+- Assess the relationship between a premise and a hypothesis by determining if the
+  former confirms or contradicts aspects of the latter. This requires careful reading
+  and analysis.
+- Utilize your reasoning skills to evaluate two sentences, determining if there exists
+  a supportive connection from one to validate another's assertion.
+- In an analysis-focused approach, your job is to examine and deduce whether concepts
+  presented in one sentence assist or contradict those articulated within another's
+  context.
+- Your challenge is to read and analyze two interconnected statements. You need to
+  decide if the first supports, contradicts, or is neutral toward the second statement's
+  claim.
+- This task involves determining whether textual evidence supports a statement made
+  elsewhere by comparing two assertions.
+- You are tasked with determining entailment between two sentences by examining how
+  one may substantiate or invalidate claims made by the other, using reasoning skills.
+- You are required to critically evaluate linguistic relationships, determining if
+  a premise satisfies or refutes an accompanying hypothesis concerning their meanings.
+- This task focuses on sentence analysis, where you evaluate whether a premise provides
+  enough evidence for a hypothesis. You will need to think about implications and
+  meanings.
+- Scrutinize pairs of sentences for an accurate representation of their relational
+  logic. Decide if one statement leads credence to another's claim.
+- The task requires you to evaluate the relationship between two sentences to determine
+  if one supports or agrees with the other.
+- Your responsibility is to assess relationships between claims across two sentences,
+  deciding if one entails or counters another.
+- Your challenge involves exploring stated ideas in two sentences, identifying any
+  connections that might indicate that one serves as a strong basis for understanding
+  the other.
+- In this task, you will analyze two assertions and come to a conclusion about whether
+  they uphold each other through logical reasoning.
+- Review pairs of statements and identify if the first statement gives enough information
+  to back up the claim made in the second statement.
+- The task requires you to evaluate whether a given statement accurately follows from
+  another, focusing on logical implications between them.
+- "You\u2019ll be engaging in analysis by evaluating two provided statements against\
+  \ each other. Determine if making a claim in one statement relies heavily on support\
+  \ from the other statement presented."
+- You will read a premise and a hypothesis to see if they agree in meaning. The goal
+  is to identify support or neutrality between the two ideas.
+- You are required to decide whether one statement (the premise) sufficiently backs
+  up another statement (the hypothesis). This involves critical thinking about the
+  connections between them.
+- In this task, you must use logical reasoning to analyze if one statement affirms
+  another. This involves interpreting meanings and connections between different pieces
+  of information.
+- You will evaluate a pair of sentences, identifying whether the first sentence provides
+  enough evidence for the claim made in the second sentence.
+- The focus of this task is on understanding implications between two statements.
+  It requires critical reasoning to establish whether one statement entails support
+  for another.
+- You are tasked with examining whether information provided in a premise suffices
+  to affirm a related conclusion in a hypothesis.
+- Engage with two given statements to conclude whether one sufficiently explains or
+  substantiates what is asserted in the other.
+- Your task involves evaluating two sentences to determine if one logically supports
+  the other. You'll need to assess the relationship between these statements carefully.
+- This exercise involves reading two distinct phrases and judging whether one can
+  be inferred from the other based on their content.
+- The task asks you to compare a premise with a hypothesis. You need to determine
+  if there's an entailment, meaning that the premise can support or confirm the hypothesis.
+- You need to assess two sentences and establish if one confirms a claim made in another.
+  Consider how well they connect logically when reaching your conclusion.
+- You need to examine two statements and decide if the first statement (the premise)
+  logically supports or contradicts the claim made in the second statement (the hypothesis).
+- Your task is to determine whether the information presented in one sentence supports
+  or contradicts the information in another sentence.
+- You are asked to compare a premise and a hypothesis to see if the premise provides
+  sufficient evidence for the claim made in the hypothesis.
+- "Assess whether there\u2019s an entailment relationship where one sentence offers\
+  \ sufficient backing for the assertion made by another sentence."
+- The objective is to assess if the information in one sentence backs up or confirms
+  a statement made in another sentence.
+- Your goal is to simplify complex statements into clear support or neutrality regarding
+  their claims.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1529_scitail1.1_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1529_scitail1.1_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

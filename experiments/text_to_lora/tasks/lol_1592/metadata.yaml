@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- This task requires you to comprehend the central idea of a question title and connect
+  it back to a proper topic classification.
+- "Your role is to interpret question titles thoughtfully and assign them into designated\
+  \ categories\u2014this reflects an understanding of multiple disciplines and their\
+  \ contexts."
+- Engage with various question titles by determining their core subjects, placing
+  them within one of several thematic framework categories for clarity.
+- For each question you receive, focus on its main idea to effectively match it with
+  one of the provided topics.
+- Examine the title of each question to identify its primary subject matter and classify
+  it into one of ten categories accordingly.
+- Your mission is to identify and categorize questions according to their thematic
+  focus, using critical thinking and knowledge of multiple disciplines.
+- For each question title, use your analytical skills to determine the relevant topic,
+  ensuring accurate classification across multiple domains.
+- Your goal is to classify questions into relevant topics. This requires critical
+  thinking to discern the primary subject being discussed in each title.
+- Interpret the meaning behind the question titles provided and relate them to one
+  of the specified topics, reflecting an understanding of varied domains.
+- You are required to classify question titles according to specific thematic areas,
+  reflecting your understanding of different subjects.
+- Your responsibility is to determine which specific topic corresponds to a given
+  question by evaluating its content and meaning.
+- Your task is to categorize a given question into one of ten specific topics based
+  on its subject matter.
+- Classify questions into specific categories that relate to society, science, health,
+  and other topics. This requires a nuanced understanding of diverse themes.
+- This task entails reviewing question titles and categorizing them according to their
+  prominent ideas, demonstrating proficiency in subject recognition.
+- Your role is to classify questions into relevant categories, ensuring that each
+  question aligns with its respective topic.
+- Your responsibility is to assess questions for their content clarity and context,
+  subsequently categorizing each one by its main thematic focus.
+- Your task is to dissect question titles for underlying themes and categorize them
+  accordingly within a structured framework of topics.
+- You need to identify and classify the theme of a question by aligning it with one
+  of the ten specific categories.
+- You are required to classify given questions under specified topics, necessitating
+  a holistic view of each title's main subject and its implications.
+- Your task is to categorize various question titles into one of ten predefined topics
+  based on their content and context.
+- You will need to analyze the title of a question and determine what general area
+  it falls into from a predefined list of categories.
+- "You will need to think critically about each question title\u2019s focus and assign\
+  \ it correctly into one of several relevant categories based on subject knowledge."
+- As you encounter different questions, accurately relate each one to a predefined
+  category that captures its essential focus or theme.
+- Assess the content of each question and match it with the appropriate topic, reflecting
+  your knowledge of societal issues, science, and many others.
+- Given a question title, your role is to analyze its main idea and match it to one
+  of the predefined topics that best represent that idea.
+- Match the given question titles to their corresponding subjects from a set of specified
+  categories using keen observation and analytical reasoning skills.
+- Your task is to evaluate each question based on its wording and determine which
+  topic best represents its content for proper classification.
+- You must carefully examine each question title and select the corresponding topic
+  from a limited selection that reflects its subject matter.
+- This task is about recognizing the main idea in a question title and matching it
+  with one specific category among several options provided.
+- Analyze question titles critically to determine their central subject matter and
+  classify them within an established framework of topics.
+- The task involves categorizing a question title into one of ten defined topics,
+  requiring an understanding of the content and context of the question.
+- By understanding and interpreting a range of question titles, your goal is to categorize
+  them correctly within an established set of topics relevant to multiple areas.
+- The task requires you to parse through the wording and context of question titles
+  in order to identify and select an appropriate category from a structured list.
+- Engage with each question to identify its essence and classify it correctly among
+  several topics. Knowledge across various fields will aid in this classification
+  task.
+- This activity involves closely reading questions and selecting the topic that best
+  resonates with their subject content from a variety of choices.
+- Your role is to evaluate question titles and match them with corresponding topics,
+  which requires familiarity with a wide range of subjects.
+- You will receive a question and need to determine the appropriate topic it belongs
+  to from a list, demonstrating your understanding of diverse fields.
+- Use your knowledge of different topics to classify the questions correctly. Each
+  title should fit into one of the predefined categories based on its main idea.
+- Your job involves assessing the main focus of a question title and connecting it
+  to one of multiple relevant categories that encompass wide-ranging subjects.
+- Your job is to interpret question titles and select an appropriate classification
+  that reflects their central themes accurately.
+- Your role is to understand the themes present in questions and allocate them correctly
+  to a list of defined categories, ensuring the categorization reflects their main
+  ideas.
+- The activity involves reflecting on the central theme of each question title and
+  systematically assigning it to one of ten defined categories for organization.
+- Classify the provided questions into designated topic areas, utilizing your familiarity
+  with diverse subjects to make informed judgments about their content.
+- You are tasked with assigning questions to topics based on their titles, showcasing
+  your grasp of different knowledge areas.
+- Work through each question title carefully to determine its thematic alignment with
+  established topic areas, reinforcing your organizational skills.
+- Assess how each question relates to various themes and classify them, demonstrating
+  an understanding of the interconnections between different fields.
+- Analyze the essence of the given question title and determine which topic it best
+  belongs to from a predefined list.
+- Your assignment involves recognizing the appropriate classification for a question
+  based on its content and choosing from ten different categories.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1592_yahoo_answers_topics_classfication
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1592_yahoo_answers_topics_classfication
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- This task involves analyzing a text to determine which of the 10 provided themes
+  best represents its content.
+- You are required to analyze brief descriptive passages and then succinctly classify
+  them into an appropriate topical category.
+- Condense the main points within the passage to find their relevance and link them
+  to one of the defined topical categories available for selection.
+- You are tasked with reading various informative snippets and determining their relevance
+  to specific topics, which requires thoughtful analysis.
+- The exercise demands careful reading and thoughtful analysis as you determine which
+  topic best encapsulates the content of the given passage.
+- The task involves understanding a passage's content well enough to assign it to
+  one of several thematic categories based on what resonates with the text.
+- Identify the primary topic of the passage by considering the key information and
+  context, then classify it accordingly.
+- Your responsibility is to classify information from passages into one of ten categories,
+  requiring comprehension of different subjects represented in the list.
+- Use analytical reasoning to evaluate content within passages so you can classify
+  them within one of ten thematic areas effectively.
+- This task invites you to explore passages and assign them to appropriate categories
+  based on their content and message.
+- Your task is to read a passage and categorize it into one of ten identified topics
+  based on its main ideas and themes.
+- You will encounter various passages and need to pinpoint which topic they align
+  with, indicating your ability to connect ideas with broader themes.
+- By reading closely, you will classify a given piece of writing into an appropriate
+  topic area, relying on your comprehension abilities.
+- Analyze the information in a short passage and sort it into one of ten different
+  categories, necessitating strong comprehension and contextual awareness.
+- The goal is to interpret a piece of writing and place it within a particular topic
+  group, requiring careful consideration of the text's meaning.
+- You will classify a passage by understanding its implications, choosing from ten
+  relevant topics that represent its core message.
+- The goal is to read carefully through passages and determine their placement within
+  categorized subjects that reflect key societal issues and interests.
+- Utilize your comprehension abilities to read a text and decide which predefined
+  topical classification appropriately matches its primary focus.
+- The aim is to glean relevant details from each passage and match them with appropriate
+  classifications that represent broader categories of understanding.
+- Engage with the material presented in passages and use your analytical skills to
+  ascertain which topic best corresponds with what you are reading.
+- Engage with the text, extract the central theme, and place it into the correct category
+  among various options, demonstrating comprehension of diverse subjects.
+- This task involves reading a short text and recognizing which of the ten topics
+  it corresponds to, demonstrating your understanding of various themes.
+- Analyze the contents of the passage for themes and concepts, then classify it into
+  one of ten designated categories based on your understanding.
+- Your task is to read a passage and determine which of ten specific topics it best
+  fits into, based on its content.
+- The task is to examine provided content closely and assign it to a specific category,
+  reflecting your skill in distinguishing between various subjects.
+- This task focuses on reviewing a passage and using your understanding to classify
+  it into one of several predefined topics.
+- You need to classify a given text by analyzing its content and determining which
+  topic it best represents from a predefined list.
+- For this assignment, you'll need to critically evaluate passages and label them
+  with appropriate topic identifiers based on their content.
+- This exercise involves critically examining passages for their main themes to accurately
+  allocate them to one of several specific categories.
+- Your assignment is to sift through the details of a passage and categorize it within
+  one of ten given topics, showcasing your ability to connect ideas.
+- Based on the information in the given passage, identify the most suitable topic
+  from a pre-defined list of categories.
+- Read the given passage carefully and assign it to an appropriate topic from the
+  list based on the themes and information presented.
+- Through this task, you will practice synthesizing information from written material
+  and connecting it with relevant topical categories.
+- Your mission is to evaluate the context of a text and appropriately label it according
+  to one of ten distinct topic categories.
+- You are required to categorize a given text into one of ten predefined topics that
+  reflect its subject matter.
+- This task requires you to evaluate the information in a passage and classify it
+  according to specific thematic categories, showcasing your comprehension skills.
+- You will assess a passage's subject matter and categorize it among various topics,
+  such as politics, sports, or entertainment.
+- You must assess the main ideas in a text and link them to one of the ten topic areas,
+  relying on your knowledge of diverse fields and contexts.
+- You are tasked with reading a passage and identifying the main topic it discusses
+  from a set of predefined categories.
+- Your responsibility is to analyze textual content and classify it under one of ten
+  specified topic headings, reflecting its primary focus area.
+- Your job is to assess a given text and classify it according to certain predetermined
+  subjects, highlighting your ability to interpret information correctly.
+- The goal is to classify a piece of writing by determining its overarching theme
+  from a selection of topics that represent various aspects of life.
+- This task requires you to evaluate the information in a passage and decide which
+  specific topic area it falls into, reflecting your understanding of the subject.
+- In this task, you will explore textual themes in order to select which predefined
+  topic most accurately aligns with the passage's focus.
+- Your assignment involves synthesizing information from a text to classify it under
+  one of ten relevant categories based on its main ideas.
+- Your role is to absorb information from a passage and classify that information
+  into one of ten specific themes relevant to its context.
+- The challenge lies in interpreting passages correctly and categorizing them into
+  topics that reflect their core messages or ideas.
+- This task focuses on reading comprehension, as you must navigate the text's nuances
+  to correctly align it with one of the ten topics.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1593_yahoo_answers_topics_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1593_yahoo_answers_topics_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

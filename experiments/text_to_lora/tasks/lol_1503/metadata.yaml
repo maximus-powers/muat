@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- Scrutinize tweets to see if they harbor hostility towards specific groups. A sensitivity
+  to social justice issues will aid in performing this task effectively.
+- Analyze the text of various tweets to identify any allegations or harmful sentiments
+  targeting a defined group. This requires engagement with conceptions of community
+  and marginalization.
+- In this task, you must interpret the sentiment of tweets to identify derogatory
+  comments aimed at specific communities and classify them accordingly.
+- In this task, you will evaluate tweets that could be hateful or offensive. You need
+  to extract the community mentioned within the tweet that bears the brunt of negative
+  sentiments.
+- Determine whether the tweets target specific groups with negative sentiments and
+  classify them according to an established list of communities.
+- For this task, you will interpret tweets to see if they convey hate towards any
+  communities. Understanding social context and implications is crucial in making
+  these distinctions.
+- You are required to read through tweets and determine if they are aimed at a particular
+  community. This task necessitates sensitivity and understanding of social issues
+  related to hate speech.
+- Your responsibility lies in identifying negative themes within tweets that may disproportionately
+  impact certain communities based on identity factors.
+- Your responsibility is to sift through tweets and identify whether they utilize
+  hate-filled language against a particular group of people. Recognizing the intent
+  behind the words is key.
+- "You\u2019ll need to interpret tweets for indications of hate speech directed towards\
+  \ specific communities by focusing on offensive phrases or ideas presented within\
+  \ each post."
+- You need to read tweets that may contain hate speech or offensive remarks and identify
+  the particular community they are directed toward, categorizing them into predefined
+  groups.
+- Evaluate the content of tweets to ascertain any prejudicial language that targets
+  specific groups and identify those communities in your output.
+- Evaluate the provided tweet for language that might indicate it is directed against
+  a particular group, and specify which community is affected.
+- In this task, you will evaluate tweets for hate speech or offensive content. By
+  understanding the context, you will figure out which community is being targeted
+  based on specific keywords and sentiments.
+- Your analysis focuses on determining whether a tweet expresses hateful views toward
+  one of several defined communities. Critical thinking about context will assist
+  in your conclusions.
+- Assess the content of tweets for hateful or derogatory language and output the community
+  it targets, if any, according to specified categories.
+- Evaluate the context of tweets to discern which community, if any, is being targeted.
+  This requires critical thinking and awareness of cultural sensitivities.
+- Your task is to identify communities targeted in tweets that contain hate speech
+  or offensive content. Understanding social issues and language nuances is essential.
+- Your task involves finding out if a tweet contains directed criticism towards particular
+  communities. This requires sensitivity towards social themes and discourse.
+- Analyze the messages within tweets to ascertain if they convey negativity towards
+  any of the specified communities, thus allowing for accurate categorization.
+- This task involves reviewing tweets to identify any that contain hate or offensive
+  speech directed at specific communities. Use your sensitivity to language and context
+  to identify the target group.
+- Carefully read tweets to identify whether they exhibit hostility towards certain
+  communities, categorizing them as necessary based on your findings.
+- The aim of this task is to categorize tweets based on their potential harmful intent
+  towards defined communities using your understanding of hate speech.
+- Review the content of various tweets and identify any targeting language. Your task
+  is to pinpoint the affected community based on offensive content present in the
+  text.
+- You need to assess the content of tweets for any potential hate speech, focusing
+  on identifying targeted communities as mentioned within the text.
+- As you navigate through different tweets, your challenge is spotting any instances
+  where language may offend targeted communities, requiring an understanding of sociocultural
+  references.
+- Review each tweet carefully with the objective of identifying harmful words or phrases
+  directed at specific groups, assessing whether those are aimed at any named community.
+- In this task, analyze social media posts for negative commentary aimed at specific
+  communities. Use your judgment to discern the intended audience and evaluate the
+  tone of the tweet.
+- You are tasked with identifying communities referenced in tweets that may contain
+  hate speech or offensive language. Understand the distinctions between different
+  groups to categorize correctly.
+- Your job is to discern the impact of language in tweets and recognize which community,
+  if any, is subjected to negative remarks.
+- Understand the context of various tweets and evaluate any negative implications
+  toward certain communities, recording your findings clearly.
+- Interpret tweets by understanding their context and intent, focusing on recognizing
+  any potentially offensive remarks aimed at specified communities.
+- This task involves identifying if a tweet targets one of several defined communities
+  through offensive language. Use analytical thinking to interpret the meanings behind
+  the words.
+- Examine the language in tweets for negatively charged remarks directed at specific
+  groups. Pay attention to words commonly associated with hate speech or bias against
+  communities.
+- Inspect tweets to see if they are directed at certain communities through derogatory
+  language or slurs. Recognize patterns that point to targeting behavior in communication.
+- Analyze tweets for potential discrimination or negativity directed at different
+  communities. Focus on extracting implications from the wording that reveal targeting
+  behavior.
+- Your responsibility is to recognize whether a tweet is aimed at a community with
+  hateful intent. Critical analysis and cultural awareness are necessary skills.
+- Analyze each tweet carefully for any indications of discrimination or disdain towards
+  a group, identifying who is being insulted or targeted.
+- Your responsibility is to check if tweets harbor hate speech or offensive messages
+  about certain communities. Recognizing underlying sentiments used in the language
+  will be key.
+- Interpret tweets to discover if they include language that maligns a specific community
+  and accurately designate the targeted group.
+- The task is to critically read tweets and match their hostile language to one of
+  the defined communities, confirming if hatred or offense is present.
+- The task involves analyzing a tweet to identify if it contains Hate Speech or Offensive
+  content directed at a specific community. You need to pinpoint the targeted group
+  based on the message's wording.
+- Engage with tweet content critically to pinpoint when communities are targeted by
+  offensive discourse, specifying which community this involves.
+- The aim is to scrutinize a series of tweets and figure out any communities that
+  are being targeted by derogatory language or sentiments presented in those tweets.
+- Interpret the language in tweets to find out which community, if any, faces hostility.
+  This requires an acute awareness of community relations and online discourse.
+- You need to scan tweets for inflammatory language directed at specific groups and
+  categorize them appropriately, considering cultural sensitivities.
+- The objective is to analyze tweets for community-targeted hate speech or offensive
+  language. Determine the affected group based on the context of what is said.
+- Your responsibility here is to review the context of each tweet to see if it targets
+  any specific community mentioned in the provided list and classify it accordingly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1503_hatexplain_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1503_hatexplain_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

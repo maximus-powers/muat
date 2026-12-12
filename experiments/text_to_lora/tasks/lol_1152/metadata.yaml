@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- Your goal is to unravel how specific actions are connected with their outcomes,
+  reinforcing your ability to understand cause-and-effect relationships.
+- You will be focusing on relationships between different actions, drawing on your
+  understanding of causality to provide the appropriate resulting action for a new
+  case.
+- Engage with analogies that depict actions leading to consequences. Harness your
+  ability to think abstractly about how certain acts lead directly to specific results.
+- The task emphasizes pattern recognition in analogies, pushing you to think critically
+  as you extract relevant outcomes tied to a new action presented.
+- The challenge presents opportunities for reasoning about consequences derived from
+  specific actions in a structured manner.
+- This exercise requires you to analyze patterns in language where one verb translates
+  directly into its effect, using that logic to fill in gaps for new actions presented.
+- You are challenged to think about how specific actions produce distinct results.
+  By analyzing these connections, you can complete the analogy with appropriate verbs
+  representing outcomes.
+- Tackle the task of recognizingverbs that describe consequences associated with certain
+  actions. Rely on similarities in prior examples provided for guidance.
+- Utilize your reasoning skills to analyze how actions correlate with effects. Identify
+  what consequence should reasonably follow from a particular set of relationships
+  in language.
+- "In this task, you\u2019re required to navigate through relation-based analogies\
+  \ between actions and results. By applying context-based thinking, you will derive\
+  \ a suitable consequence for a specific action."
+- Use your understanding of how actions relate to their consequences to determine
+  an applicable result for a new action.
+- You will engage in logical reasoning by deriving what happens in the wake of different
+  actions through established comparisons, allowing for deeper analytical thought
+  processes.
+- Your responsibility lies in interpreting action-to-consequence relationships within
+  an analogy framework, enabling you to foresee outcomes from new actions by extrapolating
+  from established pairs.
+- Dive into analyzing analogies that reflect interactions between activities and their
+  subsequent effects. Your goal will be identifying what effect arises from a provided
+  new activity.
+- "Examine how certain actions cause defined effects. You\u2019ll be required to apply\
+  \ this understanding logically as you deduce the consequence for another action\
+  \ given."
+- Your responsibility is to assess action pairs and determine how one relates to its
+  consequence. Clear reasoning and familiarity with verbs representing actions are
+  essential for success.
+- In this task, you will relate actions to their outcomes using analogies. Your goal
+  is to identify the consequence of a given action by understanding the relationship
+  between the pairs.
+- Engage in reasoning about cause-effect relationships. Use your knowledge of one
+  analogy to successfully link another action with its consequence.
+- This involves working with verbs linked by tangible consequences; you'll use these
+  relationships to determine what logically follows from a new action.
+- Examine the relationships in the provided action pairs and infer the correct consequence
+  for a new action based on that relationship.
+- This task involves understanding relationships between actions and their outcomes.
+  You need to identify the result of a given action based on a previously established
+  analogy.
+- This task emphasizes the importance of analogical reasoning in recognizing how one
+  action can lead directly to various consequences.
+- Your goal is to discern the logical consequences of actions presented in an analogy
+  format, strengthening your ability to make connections between concepts.
+- You must draw insightful conclusions regarding how certain actions lead to expected
+  consequences, showcasing your understanding of analogies.
+- Analyze action-consequence relationships by drawing connections between provided
+  pairs. Your task is to identify the right consequence for an additional action.
+- The objective is to connect the dots between different actions and their effects.
+  Use your analytical skills to fill in the missing consequence for a specified action.
+- Delve into the dynamics between actions and their consequences. Your focus should
+  be on finding an appropriate result for an alternative action based on previously
+  presented pairs.
+- Utilize your insight into actions and results by working through analogies that
+  illustrate these connections, providing clarity on how one leads to another.
+- Discover how specific actions relate causally to their consequences through analogies.
+  Your task revolves around identifying similar outcomes for different actions.
+- You are tasked with interpreting links between actions and their consequences, needing
+  both creativity and logic to derive the correct outcome from established patterns.
+- You will engage in critical thinking by examining established relationships between
+  actions and outcomes, enabling you to draw conclusions about a different action's
+  consequence.
+- Delve into relationships between actions and their results. By recognizing patterns
+  from the given example, you are tasked with predicting the outcome of a different
+  action.
+- Your mission is to uncover the corresponding consequence for a specific action by
+  evaluating it against another established analogy. Insight into typical action effects
+  is beneficial.
+- This requires synthesizing information about examples of actions and their results
+  while applying that knowledge creatively.
+- In this task, you'll explore how one action leads to a particular effect and use
+  that knowledge to deduce what happens as a result of another similar action.
+- Delve into the connections between various actions and their results in this thought
+  exercise. Relate one scenario's outcome with another's implied consequence.
+- Interpret relationships in analogical form to deduce outcomes for various actions
+  based on their established consequences.
+- You will dissect analogies that illustrate how one action leads to a distinct outcome.
+  Using this understanding, your mission is to forecast the consequence associated
+  with an alternate action.
+- This involves understanding how certain actions influence outcomes and testing that
+  knowledge with different examples.
+- You are required to think critically about how actions lead to specific results
+  and find the matching consequence for a new action.
+- Skillfully infer outcomes from established action-consequence pairs to complete
+  an analogy concerning another action.
+- This activity assesses your ability to make logical deductions from analogies and
+  apply those deductions in identifying the effect of various specified actions.
+- Your goal is to complete an analogy by identifying what follows from an instructed
+  action based on previously established links between other action pairs.
+- In this task, you relate actions to their outcomes by using an example analogy to
+  deduce the consequence of another action.
+- Address the relationships between verbs through analogies, applying your knowledge
+  of how existing pairs guide your reasoning for new interpretations involving actions
+  and consequences.
+- Your job requires you to examine how one action leads to its effects. You will apply
+  this reasoning to find out what happens when a new action is performed.
+- The purpose of this task is to evaluate your ability to connect actions to their
+  results systematically.
+- You will be identifying patterns in how specific actions lead to certain outcomes,
+  then applying that insight to conclude the result of a new action.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1152_bard_analogical_reasoning_causation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1152_bard_analogical_reasoning_causation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

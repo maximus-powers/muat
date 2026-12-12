@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Examine customer feedback critically to identify sentiments towards products sold
+  on Amazon, and provide a corresponding rating based on those insights.
+- Determine how satisfied or dissatisfied a customer is based on their review and
+  rate their experience on a five-point scale accordingly.
+- Look at user reviews to discern how customers feel about various products, producing
+  ratings that align with their expressed sentiments.
+- Dissect user feedback from Amazon and transform it into straightforward ratings,
+  focusing on key aspects like reliability, effectiveness, and overall consumer satisfaction
+  as conveyed in their words.
+- Analyze user reviews from an online platform and give each review a score that represents
+  the reviewer's experience with the product. Consider both positive and negative
+  feedback.
+- "Assess the quality of products based on user feedback from their reviews. Use that\
+  \ feedback to generate a fitting numerical rating that represents the reviewer\u2019\
+  s experience."
+- Use your judgment to interpret reviews from customers, considering both positives
+  and negatives, and translate that into a rating from 1 to 5.
+- Your job is to assess Amazon reviews by determining how positive or negative the
+  feedback is, and then provide a corresponding rating to summarize that sentiment.
+- Review the content of customer testimonials on products from Amazon, gauge their
+  level of contentment or grievance, and reflect that in your rating.
+- "Analyze each review for context clues about the user\u2019s satisfaction or displeasure\
+  \ with a product, and translate that qualitative information into a quantitative\
+  \ rating."
+- Evaluate the overall tone of user-written reviews on Amazon, translating those feelings
+  into ratings based on how favorable or unfavorable they reflect the product's quality.
+- Investigate the language used in product reviews and discern how pleased or dissatisfied
+  users feel about products, assigning suitable ratings accordingly.
+- Evaluate how well products perform according to user reviews, summarizing opinions
+  into scores that represent either high praise or significant discontent.
+- Evaluate customer narratives regarding their product purchases, tapping into their
+  expressions of satisfaction or frustration to create an accurate rating for each
+  review.
+- For each review, focus on key phrases and overall sentiment to generate a rating
+  that best fits how satisfied the reviewer appears to be.
+- "Based on the information in the review, you need to identify how well the product\
+  \ performed from the customer\u2019s perspective and translate that into a rating\
+  \ from 1 to 5."
+- Your task is to read an Amazon product review and assign a rating based on how positive
+  or negative the feedback is.
+- Based on the content of an Amazon review, assess whether the product was satisfactory
+  and give it a score from 1 to 5.
+- Delve into customer reviews about products, extracting valuable insights about their
+  performance, and translating these impressions into a numerical score.
+- "You will be given customer reviews, and your challenge is to derive a rating that\
+  \ represents the overall sentiment regarding the product\u2019s quality and performance."
+- "Your role is to capture consumers\u2019 impressions of their purchases by analyzing\
+  \ reviews and assigning ratings based on their expressed experiences."
+- Read through a consumer's review of a product and rate it from 1 to 5 based on expressed
+  satisfaction or dissatisfaction with aspects such as quality, performance, or features.
+- Your job involves interpreting customer opinions in their reviews and providing
+  a rating that encapsulates their experience with the product's quality and functionality.
+- Assess a given review for a product and relate it to a star rating system, where
+  1 denotes significant dissatisfaction and 5 indicates extreme satisfaction.
+- Reflect on the opinions shared in customer reviews, balancing praise against criticism
+  to assign an overall satisfaction rating for each product.
+- Your task involves reading a customer review and assessing the product based on
+  the feedback provided. You will evaluate the overall sentiment and assign a numerical
+  rating.
+- Examine written feedback from customers regarding specific products and determine
+  an appropriate score, highlighting how well those products meet customer needs and
+  expectations.
+- Analyze given Amazon reviews to determine how satisfied the reviewer is with a product.
+  Based on their comments, you'll provide a score that reflects their experience.
+- Evaluate Amazon product reviews by assigning a numerical rating that captures how
+  customers feel about their purchase based on their comments.
+- Translate customer experiences expressed in reviews into numeric ratings by analyzing
+  their feelings toward the products they discuss.
+- Collectively read through users' reviews for different products offered on Amazon
+  and produce ratings that resonate with the overall impressions customers had about
+  these items.
+- You will examine reviews for various items and determine a numerical assessment
+  reflecting customer rankings from extremely poor to extremely good experiences.
+- Your task involves interpreting user reviews of products sold on Amazon and determining
+  a rating that harmonizes with the sentiments expressed in their feedback.
+- Interpret the sentiments expressed in a product review on Amazon and rate it on
+  a scale that indicates the customer's level of happiness with the product.
+- Your task is to interpret customer feedback from Amazon reviews and assign a rating
+  that reflects how favorable or unfavorable the reviewer feels about the product.
+- Given an Amazon review, assess the overall impression it conveys and assign an appropriate
+  rating based on that impression.
+- Analyze customer opinions shared in product reviews, focusing on their satisfaction
+  level, and convert these opinions into an appropriate rating from a defined scale.
+- You must examine individual reviews and derive a score that indicates the overall
+  perception of the product's quality as expressed by users.
+- Assess consumer reviews to derive a numerical score indicating product satisfaction.
+  Focus on the strengths and weaknesses highlighted by reviewers in their feedback.
+- This task requires you to distill user opinions from reviews and translate them
+  into ratings that indicate how well the products perform, from dissatisfaction to
+  full satisfaction.
+- Your task involves distilling customer sentiments from reviews into numerical ratings,
+  using clear indicators of quality or dissatisfaction as your guide.
+- Assess user-generated reviews for different products sold on Amazon. Your goal is
+  to assign a star rating that accurately reflects the customer's overall sentiment
+  towards the item.
+- Analyze the details of a purchase experience shared by a customer, focusing on their
+  positive or negative insights, to determine an appropriate product rating.
+- Examine Amazon reviews for products and gauge the satisfaction of each reviewer
+  before categorizing it with a five-point rating system.
+- Engage with user-submitted reviews by balancing their personal insights with defined
+  rating criteria, resulting in appropriate scores for each described product.
+- Evaluate a review of a product from Amazon and generate a rating from 1 to 5 that
+  reflects the review's sentiment about the product's quality or usefulness.
+- "Your task is to evaluate product reviews and assign a numerical rating from 1 to\
+  \ 5 based on the reviewer\u2019s sentiments. This involves understanding their level\
+  \ of satisfaction or dissatisfaction."
+- Using feedback from Amazon users, your goal is to summarize each review by providing
+  a rating that reflects how satisfied or dissatisfied customers were with what they
+  bought.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1310_amazonreview_rating_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1310_amazonreview_rating_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

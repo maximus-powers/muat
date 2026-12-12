@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- You will analyze different opinions expressed about gay marriage, determining which
+  of these can serve as valid premises for argumentation in favor of or against legalization.
+- Evaluate the statements' logical structure related to gay marriage and identify
+  whether they are coherently formulated as arguments or not.
+- Dissect several arguments concerning gay marriage. Your job is to classify them
+  as valid if they clearly communicate an idea related to the topic, or invalid if
+  they do not.
+- Assess each provided statement on gay marriage by determining if it forms a valid
+  argument. Your evaluation should focus on whether the statement can be understood
+  as contributing to the discussion on gay marriage.
+- Evaluate multiple opinions regarding gay marriage to see if they qualify as coherent
+  arguments. Decide if each opinion can meaningfully contribute to the debate or not.
+- In this task, you will assess various claims regarding gay marriage, distinguishing
+  between arguments that hold validity and those that do not connect meaningfully
+  to the subject.
+- Your role is to critically assess the arguments made about gay marriage. A valid
+  argument will present a clear point relevant to the discussion, while an invalid
+  argument will not be applicable to the topic at hand.
+- The objective is to assess the logical quality of statements related to gay marriage,
+  identifying whether they can be interpreted as valid arguments.
+- Your job is to judge the coherence and relevance of given phrases related to gay
+  marriage, determining if they qualify as valid arguments or not.
+- Investigate the provided arguments discussing gay marriage by determining their
+  logical coherence and categorizing them accordingly.
+- In this task, you will consider statements regarding gay marriage and evaluate if
+  they serve as sound arguments. Valid arguments should express clear ideas that align
+  with the broader topic.
+- In this task, you'll examine claims related to gay marriage. Determine whether they
+  express understandable arguments or if they fail to do so, categorizing them appropriately.
+- This task involves evaluating different sentences about gay marriage, deciding which
+  ones successfully convey clear arguments and which ones do not hold up as valid
+  points.
+- In this task, you need to critique the clarity and relevance of different statements
+  related to gay marriage, determining if they represent valid arguments.
+- Determine the validity of each statement regarding gay marriage by checking if they
+  provide logical reasoning or relevant premises. Invalid statements will fail to
+  present a coherent argument.
+- Look at different viewpoints expressed in arguments about gay marriage and evaluate
+  their logical soundness. Your goal is to distinguish between valid and invalid reasoning.
+- You will evaluate statements about gay marriage for their logical competence. Classify
+  each as valid if they adequately engage with the topic or invalid if they do not
+  contribute meaningfully.
+- Your job is to analyze statements on gay marriage and judge whether they hold up
+  as valid arguments or whether they are invalid due to lack of clarity or relevance.
+- Your task is to determine the validity of statements that discuss gay marriage.
+  You'll need to recognize which ones express relevant arguments and which do not.
+- Your role is to judge the strength of arguments concerning gay marriage, marking
+  them as valid if they express a clear viewpoint or invalid if they don't.
+- You are examining statements about gay marriage. Your focus should be on identifying
+  which ones form coherent, well-reasoned arguments versus those that do not apply
+  or make sense in relation to the topic.
+- Review arguments discussing gay marriage and systematically classify them based
+  on their ability to serve as interpretable premises or conclusions.
+- Your task is to sift through arguments about gay marriage and classify them based
+  on their interpretability and relevance to the core topic.
+- As part of this assessment, you must evaluate a range of arguments centered on gay
+  marriage, determining whether each one can be dissected into a meaningful argument.
+- Review a set of claims about gay marriage and classify them based on their argumentative
+  strength. This involves critical examination of their content and relevance to the
+  main topic.
+- Investigate different claims made about gay marriage to assess whether they form
+  valid arguments or not. You will separate coherent points from those that fail to
+  address the topic meaningfully.
+- You will be examining various claims concerning gay marriage, assessing their argumentative
+  validity. Identify clearly interpretable statements alongside those lacking coherence.
+- The task here is to judge multiple statements made in relation to gay marriage,
+  establishing whether they convey valid reasoning or simply fail as coherent points
+  of view.
+- The goal of your task is to critically assess statements regarding gay marriage
+  for logical soundness. Classify each statement based on its ability to articulate
+  an argument effectively.
+- Examine the quality of points made regarding gay marriage to determine which are
+  constructively framed arguments and which are not relevant at all.
+- Engage with various arguments related to gay marriage, deciding upon their validity
+  based on logic, relevance, and clarity within the sphere of discussion they present.
+- Your job involves analyzing various statements about gay marriage. You need to decide
+  if they express valid reasoning relevant to the topic or if they represent invalid
+  claims that do not contribute to the argument.
+- Your responsibility is to critically analyze statements about gay marriage, categorizing
+  them into valid or invalid assessments based on their argumentative strength.
+- In this exercise, you must evaluate various claims made about gay marriage. Determine
+  if they express sound reasoning related to the subject matter or if they lack coherence
+  and thus are invalid.
+- Review multiple assertions on gay marriage and evaluate them based on whether they
+  articulate valid reasoning or if they are disconnected from the central discussion.
+- Determine the interpretability of various assertions about gay marriage, classifying
+  them as either valid or invalid based on how well they contribute to the subject
+  matter.
+- Engage with various statements about gay marriage, identifying valid arguments that
+  offer clear insights versus invalid claims that lack argumentative substance.
+- Your responsibility is to analyze arguments related to gay marriage for their validity,
+  identifying whether they can serve as effective premises or conclusions within that
+  discussion.
+- In this task, your responsibility is to assess a series of arguments concerning
+  gay marriage. You must indicate whether each argument is reasonable and applicable
+  to the conversation about this issue.
+- You need to evaluate assertions related to gay marriage for their argumentative
+  quality, discerning which are coherent enough to count as valid arguments based
+  on logical reasoning.
+- Evaluate the arguments related to gay marriage and determine if they are logically
+  sound or not. Your task involves assessing whether each statement can serve as a
+  valid point in the discussion of the topic.
+- Analyze the provided statements about gay marriage to determine if they qualify
+  as valid arguments, which require clear reasoning or premises.
+- You are tasked with judging the soundness of various arguments about gay marriage.
+  Valid arguments should clearly express a stance or idea that contributes meaningfully
+  to the dialogue.
+- Analyze given arguments about gay marriage, focusing on their clarity and relevance
+  to the topic to classify them as valid or invalid.
+- Analyze various assertions about gay marriage to identify whether they hold up as
+  valid points in the debate. This requires you to use reasoning skills to assess
+  their Quality as arguments.
+- Investigate a selection of discussions about gay marriage and decide if they are
+  valid arguments. Consider their clarity and connection to the topic at hand.
+- You need to analyze a set of claims about gay marriage, categorizing them as valid
+  or invalid based on their ability to form a logical argument or premise.
+- "Review multiple arguments surrounding the subject of gay marriage. Classify these\
+  \ arguments as either valid\u2014capable of contributing effectively\u2014or invalid."
+ds_kwargs:
+  path: Lots-of-LoRAs/task148_afs_argument_quality_gay_marriage
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task148_afs_argument_quality_gay_marriage
+user_prompt_template: '{task_def}
+
+
+  {problem}'

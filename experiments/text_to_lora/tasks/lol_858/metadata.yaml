@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Carefully analyze sentence structures to locate phrases that embody or reflect elements
+  of the questions posed, thus enhancing understanding of the text.
+- This task entails finding applicable portions of text that connect with specific
+  inquiries, requiring both comprehension skills and attention to detail in your reading
+  process.
+- This task involves selecting a specific phrase within a text that pertains to the
+  question asked, assessing your understanding of both content and context.
+- The assignment requires you to navigate through the information provided in a sentence
+  and isolate the section directly relevant to an inquisitive question.
+- You will explore sentences closely to find phrases or words that relate directly
+  back to inquisitive questions, assessing your skills in reading and correlation.
+- Examine the passage carefully and extract the text section that is relevant to the
+  inquisitive question posed.
+- Your role is to sift through provided sentences for relevant information that addresses
+  asked questions. A strong grasp of the text's meaning is essential here.
+- You will be analyzing sentences to select critical answers related to questions
+  raised, showcasing both your analytical thinking and proficiency in comprehending
+  passages.
+- This task requires you to find relevant phrases or statements from a text that directly
+  answer questions posed about that text.
+- The challenge involves recognizing and isolating portions of text that answer explicit
+  questions, requiring inference and analytical thinking regarding the content provided.
+- You will extract a segment of text from a passage that corresponds to a question,
+  focusing on the essential information needed to address the inquiry.
+- This task involves reading carefully through a sentence and pinpointing phrases
+  that best fit the context of an associated question.
+- This task challenges you to align sentences with their respective questions by identifying
+  crucial segments that address what is being asked.
+- You will be extracting a span from the provided sentence that relates to an inquisitive
+  question, showcasing your ability to discern key information within a text.
+- Your task is to identify specific phrases in a given sentence that relate to an
+  inquisitive question posed about the text.
+- In this assignment, you will identify sentences and extract parts that specifically
+  connect with given questions, which tests your analytical reading skills.
+- "The goal here is clear \u2013 scrutinize a provided passage and determine which\
+  \ phrases correspond directly with inquisitive inquiries posed alongside it."
+- This task requires you to carefully analyze a passage and indicate the relevant
+  text segment that relates to an inquisitive question, showcasing your comprehension
+  abilities.
+- The objective is to highlight a part of the text that directly answers an inquisitive
+  question. You must understand both the context of the passage and the essence of
+  the question.
+- Delve into the sentence provided and extract parts that align with identified questions,
+  highlighting important textual relationships.
+- You should locate and highlight the part of the sentence that corresponds with the
+  inquisitive query, illustrating both precision and comprehension in your analysis.
+- Navigate through sentences to highlight segments pertinent to certain questions,
+  showing proficiency in identifying key details and their significance within context.
+- Your role involves examining a sentence and selecting a fragment that aligns with
+  an inquisitive inquiry, reflecting your understanding of textual relevance.
+- The focus here is on textual analysis where you extract and indicate which segment
+  from a passage aligns with an inquisitive prompt.
+- This task requires you to find a relevant segment of text in a passage that relates
+  directly to an inquiry, thus demonstrating comprehension of the context.
+- Your objective is to identify and extract key phrases from a sentence that would
+  serve as answers to questions asked about that text.
+- This task requires you to engage deeply with the text, identifying which specific
+  details are relevant to answering the posed question accurately.
+- This task involves scanning a sentence and selecting the text that answers an inquisitive
+  question, emphasizing comprehension of the material presented.
+- In this task, you'll interpret a question and find the specific text within the
+  sentence that encompasses what is being queried.
+- Focus on finding parts of the given passage that offer insight or evidence regarding
+  the questions asked, showcasing comprehension skills.
+- Carefully evaluate a sentence to determine which fragment relates best to an inquisitive
+  question, capturing meaningful content without answering it outright.
+- Your role involves recognizing and isolating phrases within sentences that hold
+  significance to questions, allowing for a deeper understanding of the text.
+- Your objective is to locate and highlight text excerpts that relate to inquisitive
+  questions based on the information given in the sentence.
+- Here, you're engaged in an activity focused on linking questions with appropriate
+  text spans from given passages, emphasizing understanding of context and relevance.
+- The task is about discerning which part of a passage addresses the question allocated,
+  showcasing your understanding of language and context within written material.
+- This exercise involves searching through a provided sentence for phrases that can
+  address the curiosity expressed in accompanying questions.
+- You need to pinpoint parts of a passage that directly answer or connect to a given
+  question without providing an explanation.
+- The objective is to meticulously highlight elements of text that are relevant to
+  various inquiries without any explanation or commentary on them. Your focus should
+  be on content clarity.
+- You are tasked with extracting a text span that serves as the answer to an inquisitive
+  prompt, highlighting your ability to interpret written information effectively.
+- You are required to sift through the given text and highlight the part that pertains
+  to the question being asked, showcasing your ability to interpret and focus on relevant
+  details.
+- The goal is to connect inquiry-based prompts to corresponding textual evidence by
+  finding key excerpts within provided sentences.
+- You will be extracting precise segments of the text that correspond directly with
+  inquisitive prompts without elaborating on the content.
+- The goal here is to pinpoint a section of a sentence that corresponds to the inquiry
+  posed, ensuring relevance and clarity in your selection.
+- Your role is to discern the crucial text within a provided sentence that corresponds
+  with a particular question, ensuring clarity in your selection.
+- The primary objective here is to focus on identifying precise text within a sentence
+  that aligns with an inquisitive questioning approach.
+- You are expected to locate spans of text within each provided sentence that correspond
+  to the questions asked, demonstrating your ability to understand and connect textual
+  ideas.
+- This involves identifying specific details in sentences related to posed inquiries,
+  allowing you to showcase your analytical abilities through precise text extraction.
+- In this challenge, you will analyze sentences for relevant segments tied to queries.
+  It tests both your critical thinking and textual analysis capabilities.
+ds_kwargs:
+  path: Lots-of-LoRAs/task858_inquisitive_span_detection
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task858_inquisitive_span_detection
+user_prompt_template: '{task_def}
+
+
+  {problem}'

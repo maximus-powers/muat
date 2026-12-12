@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Analyze moral inquiries critically and determine which answers align closely with
+  respected ethical frameworks or philosophical assertions.
+- Engage with intricate ethical theories presented by philosophers, determining which
+  arguments align most closely with established moral principles.
+- Confront questions centered around moral reasoning, reflecting on key principles
+  and notable thinkers in ethics. Analyze carefully to find congruences with established
+  ideas.
+- You will engage with concepts surrounding justice and morality, employing analytical
+  skills to distinguish the perspectives that resonate most clearly with sound ethical
+  reasoning.
+- Investigate philosophical claims related to morality that challenge your understanding
+  and prompt you to think deeply about human values and ethics.
+- Engage with questions about moral dilemmas and philosophical arguments. Use your
+  knowledge of ethical frameworks to discern which choice best reflects accepted views
+  within moral philosophy.
+- Engage with critical discussions around morality that involve reasoning about human
+  behavior and ethical considerations through the lens of philosophical debate.
+- Reflect on scenarios that challenge moral viewpoints and consider theoretical frameworks
+  related to ethics in your evaluation process.
+- This task requires a thoughtful examination of moral disputes, prompting you to
+  discern valid arguments and the underlying principles shaping these views.
+- This task involves evaluating moral disputes, requiring you to assess different
+  perspectives and choose the one that best reflects philosophical reasoning.
+- This task involves deep reflection on philosophical questions regarding morality
+  and justice, where your understanding shapes the path to the right answer.
+- Engage critically with moral questions by applying theoretical knowledge about punishment,
+  rights, and justice to identify the appropriate responses.
+- Your task involves analyzing questions related to moral disputes, evaluating various
+  philosophical perspectives, and determining the most appropriate response based
+  on ethical reasoning.
+- Dive into complex moral discussions, analyzing them from multiple viewpoints to
+  ascertain which argument holds the most philosophical weight.
+- Explore the intersection of personal freedom and societal morals as you evaluate
+  established viewpoints within ethical discourse.
+- Your task is to evaluate questions related to moral philosophy and ethical reasoning.
+  You should utilize your understanding of various moral theories to arrive at the
+  correct answer.
+- The focus here is on deciphering complex moral concepts, exploring how they relate
+  to human behavior and societal standards of right and wrong.
+- This task centers around interpreting ethical considerations presented in specific
+  scenarios and identifying which viewpoint best captures a coherent moral stance.
+- Examine the philosophical nuances of moral disputes and discern which responses
+  best align with ethical theories discussed in the text.
+- Utilize reasoning skills to interpret philosophical viewpoints on contentious moral
+  topics, discerning which explanation is most plausible or justified.
+- A task centered around examining ethical principles, ensuring each selected answer
+  reflects a well-informed stance rooted in established philosophical thought.
+- You will explore questions involving the implications of morality on various topics,
+  focusing on selecting statements that accurately capture these nuances.
+- Your goal is to interpret philosophical texts and arguments about morality, balancing
+  different perspectives to find the correct interpretation of moral rights and obligations.
+- Make interpretations on moral philosophy by evaluating a range of perspectives on
+  justice and rights, reaching a conclusion based on sound reasoning.
+- In this task, you are tasked with analyzing questions related to moral philosophy.
+  Your understanding of ethical theories and principles will guide you in determining
+  the most accurate response.
+- Engage in analysis of moral propositions, drawing conclusions about their implications
+  in context to ethical debates.
+- You will analyze complex ethical questions that relate to justice, rights, and philosophical
+  interpretations of values.
+- "Your role is to analyze the conflict between differing philosophical views on morality,\
+  \ weighing each argument\u2019s merit against established ethical frameworks."
+- Investigate contentious issues related to morality and ethics, using recognized
+  philosophical frameworks to evaluate the implications of different arguments posed
+  by thinkers in the field.
+- Examine philosophical arguments about moral issues and discern how they relate to
+  real-world ethical dilemmas, enhancing your understanding of ethical reasoning.
+- Delve into analytical thinking by interpreting arguments from moral philosophy,
+  identifying key concepts that inform broader discussions about ethics.
+- Engage critically with moral contentions. Weigh the merits of different answers
+  by applying ethical theories and reasoning techniques.
+- You will delve into moral quandaries that challenge conventional thinking, requiring
+  careful consideration of each perspective before arriving at an insightful conclusion.
+- Delve into questions regarding moral philosophy and legal ethics, and base your
+  decisions on your familiarity with key arguments in the field.
+- Use your knowledge of ethics to explore disputes that challenge moral reasoning
+  and identify which perspective is best supported philosophically.
+- Your engagement with this task involves addressing moral conflicts through a philosophical
+  lens, fostering the ability to discern logical and ethically sound answers.
+- The task focuses on navigating through philosophical discussions on morality. Your
+  analytical skills will be key in deciphering which answer best represents established
+  ethical principles.
+- This task involves analyzing ethical debates and moral theories to identify the
+  most accurate statements related to specific philosophical arguments.
+- Delve into the realm of ethics, where you will interpret philosophical assertions
+  about morality and select the one that demonstrates the strongest reasoning.
+- Examine questions that delve into ethical theories and moral rights. Assess the
+  options provided based on their alignment with recognized philosophical arguments
+  and positions.
+- Your role is to explore issues related to ethics and morality, exercising judgment
+  to choose answers that best align with established philosophical frameworks.
+- Dive into discussions on ethical principles, where you'll critically evaluate assertions
+  regarding personal freedoms, rights, and the implications of moral actions.
+- Engage in thoughtful analysis as you encounter questions about ethics and morality.
+  Your ability to synthesize information will guide your response choices.
+- Dissect significant moral arguments presented in scholarly texts while applying
+  your ethical reasoning to understand their foundational principles and implications.
+- You will assess statements concerning morality and ethics, using your understanding
+  of different ethical theories to identify the best-supported answer.
+- Research and consider moral conflicts through a philosophical lens, extracting insights
+  related to justice, punishment, and governance.
+- Your focus will be on moral philosophy, where you will assess different views on
+  ethical dilemmas and identify the most appropriate reasoning.
+- Your mission is to traverse through moral claims and theories where your analytical
+  skills in philosophy will guide you to the most representative choices.
+ds_kwargs:
+  path: Lots-of-LoRAs/task723_mmmlu_answer_generation_moral_disputes
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task723_mmmlu_answer_generation_moral_disputes
+user_prompt_template: '{task_def}
+
+
+  {problem}'

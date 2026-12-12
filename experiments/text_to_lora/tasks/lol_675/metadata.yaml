@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Assess a set of questions based on their grammatical integrity, identifying the
+  most polished and correctly worded option.
+- You will evaluate several questions for their linguistic quality to identify which
+  one represents the best use of language structure.
+- Analyze the provided queries for their structural integrity in language use, then
+  select the most well-formed question from the list.
+- Your task is to analyze a series of queries and identify the one that is grammatically
+  correct and well-structured, indicating a good command of language.
+- The task asks you to filter through various questions and highlight the one that
+  reflects optimal sentence structure and fluency.
+- You will need to search through given inquiries, identifying which one reflects
+  the best use of language without any errors.
+- Look through a collection of inquiries and choose the best-formed question, focusing
+  on correctness and clarity in writing.
+- The goal is to critically evaluate a set of questions and find the one that showcases
+  superior writing standards.
+- Navigate through several queries to identify the strongest written question, marked
+  by clear expression and minimal errors.
+- Evaluate various questions based on their effectiveness in language use. Select
+  one that is free from errors and articulates clearly.
+- Analyze a list of questions. The goal is to find the best-structured question in
+  terms of clarity and correct language usage.
+- Your task is to evaluate a series of questions and determine which one is presented
+  most clearly and accurately, focusing on grammar and punctuation.
+- Evaluate a list of questions for their clarity and correctness. Your task is to
+  pinpoint the single query that represents the highest standard in terms of language
+  use.
+- Your task is to navigate through multiple queries, pinpointing which query displays
+  the strongest use of proper grammar and writing conventions.
+- Look at a series of queries and identify which one communicates its message most
+  clearly, using correct grammar and punctuation.
+- This task requires you to differentiate between several queries based on their fidelity
+  to proper language use, ultimately choosing the one that shines in clarity and correctness.
+- Go through a list of queries and pinpoint the one that reflects superior grammar,
+  punctuation, and overall clarity.
+- Analyze a series of questions in order to find the one that best reflects sound
+  language practices while avoiding errors.
+- This task involves comparing several questions to find the one that is best expressed
+  in terms of language use.
+- Among a selection of queries, identify the one that best represents standard language
+  use without grammatical or spelling mistakes.
+- Analyze the given questions, concentrating on language efficiency, clarity, and
+  correctness to find the best-formed query.
+- Evaluate several questions designed for inquiry, selecting the one that is most
+  effective in terms of language structuring.
+- Your goal is to review a list of questions to highlight the one that meets high
+  standards of quality in phrasing and writing mechanics.
+- Your responsibility is to critique a selection of questions for their grammatical
+  soundness. Identify which question stands out due to its accurate language formulation.
+- In this task, your role is to highlight the query with the highest level of grammatical
+  structure from a provided list.
+- "You\u2019ll be engaging with inquiries that need scrutiny for their linguistic\
+  \ quality; your goal is to highlight the most professionally formed question."
+- Review provided queries and differentiate them based on linguistic clarity, selecting
+  the one that communicates its message most effectively.
+- This assignment asks you to scrutinize various queries on their language quality.
+  Determine which query is articulated most clearly and correctly.
+- Your task is to evaluate a series of questions and select the one that is best written
+  in terms of grammar, punctuation, and clarity.
+- In this task, you need to analyze multiple questions to find the one that is phrased
+  most clearly and correctly according to standard language rules.
+- You are responsible for picking out the most cohesively written query from a batch,
+  demonstrating an understanding of effective communication.
+- You are tasked with identifying the query that stands out as the most coherent and
+  well-constructed from a given list.
+- Your responsibility is to examine a list of queries and discern which is the most
+  well-structured based on grammatical accuracy and clarity.
+- This exercise involves assessing a batch of queries based on their grammatical structure
+  and punctuation, ultimately selecting the one that stands out as the most well-formed.
+- Review an assortment of questions to find the one that is most accurately formulated.
+  Focus on grammar, punctuation, and overall clarity while making your choice.
+- You will go through a collection of questions, scrutinizing each for its adherence
+  to correct language principles, ultimately selecting the best-formed query.
+- In this activity, you are tasked with sorting through a series of questions based
+  on their language quality. Identify which of these is phrased most effectively.
+- Given a list of questions, assess each one for clarity, punctuation, and spelling
+  to identify the most effectively constructed query.
+- Analyze a group of questions for grammatical precision, spelling accuracy, and clarity
+  to discern which question stands as the most proficiently written.
+- Engage in a comparative analysis of various questions where your aim is to select
+  the one that represents the highest standard of written communication.
+- Focus on evaluating how well each question is communicated; your goal is to identify
+  the single query that exemplifies grammatical excellence.
+- You are asked to select from various queries based on their grammatical precision
+  and clarity in expression.
+- The task is to identify the most grammatically correct or well-structured question
+  from a given list of queries. You must assess each query based on its clarity and
+  language usage.
+- You are tasked with evaluating a series of inquiries to determine which one is articulated
+  with the greatest precision and correctness in language.
+- You need to analyze a list of questions to find the most clearly written and well-structured
+  query among them.
+- You must assess multiple queries for their structural integrity, guiding you to
+  select the one that best exemplifies proper grammar and punctuation.
+- Your task is to evaluate a series of questions and determine which one is written
+  most clearly and correctly.
+- You are required to browse through a set of queries and choose the one that showcases
+  the highest standard of language quality.
+ds_kwargs:
+  path: Lots-of-LoRAs/task675_google_wellformed_query_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task675_google_wellformed_query_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- You are required to take a given series of characters and create a new string by
+  eliminating duplicates. The end result should maintain the original order of unique
+  characters from the input.
+- The goal here is to refine a string by eliminating repeated characters. Essentially,
+  you want to produce a condensed version of the original string.
+- You need to analyze the given string and create a new version that contains each
+  character only once, maintaining their first occurrence order.
+- Given a set of characters in a string, your job is to ensure that each character
+  appears only once in the final output.
+- This task requires you to differentiate between unique and repeating characters
+  in a string, returning a version that retains only the first occurrence of each
+  character.
+- In this exercise, you'll examine strings carefully to weed out any repeated letters.
+  The focus is on crafting a final string free of duplicates.
+- Your job is to transform the input string by removing any characters that appear
+  more than once, ensuring that only the first occurrence is kept.
+- You are required to process a given string by removing duplicates, allowing only
+  the first occurrence of each character to remain.
+- "This task involves sorting through an array of characters, filtering out excess\
+  \ instances and returning an unblemished version containing each one\u2019s first\
+  \ appearance only."
+- "Engage with input strings and refine them by removing redundant character instances\
+  \ while ensuring each character\u2019s first occurrence is preserved in order."
+- This task consists of eliminating any instances of repeated letters in a character
+  string, resulting in an output where every letter is distinct.
+- You will process strings by identifying all the unique characters within them and
+  forming a new string devoid of any repeating elements.
+- This task involves processing a sequence of characters to create a version without
+  duplicates. You are required to maintain the order of first appearances.
+- Engage with character strings by identifying which ones repeat and eliminate those
+  redundancies from your final answer, highlighting uniqueness throughout.
+- For each character sequence supplied, your mission is to identify and remove all
+  duplicates so that only one instance of each character remains.
+- This exercise challenges you to review character sequences, working towards a concise
+  result that offers each character precisely once in its formation.
+- You need to refine a string by scanning it for duplicates and constructing a shorter
+  version that retains each character only once, akin to summarizing information concisely.
+- Your task is to process a given string by eliminating any characters that appear
+  more than once, leaving only the first occurrence of each character.
+- Your activity will involve narrowing down a jumble of letters into their singular
+  forms, ensuring no duplicates clutter your final result.
+- Engage with input strings where your aim is to produce outputs void of any repeating
+  characters, reflecting only the first instance encountered for each.
+- Your mission is to tidy up strings by removing any characters that show up more
+  than once, leading to an output that features distinct entries only.
+- Your responsibility is to filter out duplicates from strings effectively, leaving
+  behind only one instance of each character based on their initial appearance.
+- In this activity, you need to generate a new string from the provided input that
+  reflects only unique mentions of each character present in it.
+- In this job, you'll work with strings and focus on uniqueness. Identify any characters
+  that show up more than once and remove them, ensuring each one appears just once.
+- Your role involves tweaking strings by discarding repeat occurrences of any character
+  they contain, resulting in streamlined outputs full of uniqueness.
+- You will process a series of character strings with the aim of simplifying them
+  into versions free from duplicates while keeping their initial arrangement intact.
+- Your task is to take a string of characters and eliminate any repeated characters,
+  returning only unique characters in the order they first appear.
+- The goal here is to review a string and produce a result that features each character
+  only one time, effectively filtering out repetitions without rearranging them.
+- Your objective here is to curate a string by identifying and removing any repeated
+  characters throughout. Focus on ensuring that only one instance of each character
+  remains.
+- In this task, you will deal with strings by eliminating duplicates. The final result
+  should maintain the order of characters from the input without repeats.
+- The task at hand requires you to examine a string and return it in such a way that
+  no two identical characters coexist in your final result.
+- You will take a collection of characters and refine it by excising duplicates. Your
+  output must be unique while preserving the order of first occurrence.
+- This task requires the careful examination of character strings and producing filtered
+  outputs devoid of duplicities for clarity and simplicity.
+- Your assignment is to analyze a string of letters and symbols, then produce another
+  string that removes all duplicate entries while maintaining the sequence of the
+  original characters.
+- This involves careful editing of a string where your goal is to catch any duplicate
+  characters before producing a neat output that showcases only one occurrence of
+  each character.
+- In this activity, the objective is to read through a set of characters and reformulate
+  it so that every letter appears just one time in the result.
+- You will work with strings and focus on eliminating any repeating characters, resulting
+  in a new string that contains only distinct characters from the original.
+- The objective is to obtain a new string from the given input by filtering out duplicates
+  while keeping the original order of first appearances.
+- "This task requires sorting through strings of characters and paring them down to\
+  \ their essence\u2014unique characters presented without repetition."
+- You will engage with strings of various characters and execute a deduplication process,
+  generating an output with all redundant instances removed.
+- This task requires attention to detail as you process a given string to filter out
+  duplicate letters or symbols, ensuring that each character appears only once in
+  your final output.
+- You are required to process a given string by removing any repeated characters,
+  ensuring that each character appears only once in the resulting string.
+- Engage with strings that may have repetitive elements, working to create new versions
+  that highlight only distinct characters. Pay particular attention to preserving
+  their original order throughout this transformation.
+- This assignment entails taking strings with potentially repeating characters and
+  providing an edited version where all duplicates are removed. Retain the first appearance
+  of each character in your response.
+- The objective is to clean up a string of characters by filtering out any instances
+  of repeated characters, producing a refined version with unique entries.
+- This task centers on inspecting a sequence of characters and removing any redundancy,
+  culminating in a modified string that does not repeat any character.
+- Your challenge is to remove any duplicated characters from an incoming string while
+  ensuring that the remaining characters appear in their original sequence.
+- Your job is to take an assortment of characters from a string and return a version
+  where each character appears only once, maintaining the order from the original
+  input.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1316_remove_duplicates_string
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1316_remove_duplicates_string
+user_prompt_template: '{task_def}
+
+
+  {problem}'

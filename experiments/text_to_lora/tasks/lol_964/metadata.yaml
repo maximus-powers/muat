@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Your challenge is to navigate through truncated phrases and conjure up the rest
+  of the sentence as if you were the original author.
+- Your job is to complete unfinished sentences by brainstorming plausible endings
+  that align with the narrative and thematic elements already established.
+- This task involves using your imagination and language skills to add coherent phrases
+  to incomplete statements.
+- Complete the unfinished English sentences by predicting logical endings that align
+  with the style and tone of the initial phrases.
+- The objective is to extend each unfinished sentence into a full one while ensuring
+  it makes sense within the broader narrative established.
+- Your task is to complete incomplete sentences in a coherent manner, making sure
+  the continuation fits logically with the given context.
+- You will explore language possibilities to end a given sentence, focusing on syntax,
+  semantics, and creativity in storytelling.
+- The exercise involves finishing off written ideas that have been interrupted, utilizing
+  your language capabilities for seamless sentence flow.
+- This task invites you to complete sentence fragments using your knowledge of storytelling
+  techniques and effective language use.
+- You will be presented with incomplete sentences. Use your understanding of context
+  and language to envision and write what follows.
+- The challenge consists of interpreting unfinished sentences in a way that extends
+  their meaning while keeping consistency with what has already been established in
+  them.
+- You need to finish given sentences in a coherent and imaginative way, ensuring that
+  the completion flows naturally with the opening phrases.
+- Use your comprehension of English language structures and storytelling techniques
+  to devise endings that resonate with the given beginnings.
+- This task involves interpreting incomplete thoughts in English sentences and constructing
+  appropriate continuations that reflect natural writing patterns.
+- The challenge involves completing snippets of text in a way that respects the original
+  meaning while enhancing it with new ideas or details.
+- Engage with unfinished English sentences by deriving insightful continuations that
+  reflect the overall sentiment and tone.
+- You'll need to synthesize initial sentence parts into complete thoughts, drawing
+  on both linguistic rules and imaginative expression.
+- You will encounter sentences that are cut off mid-thought. Your objective is to
+  envision a fitting conclusion that aligns with the tone and context of the text.
+- Your job is to enhance incomplete sentences by adding a logical and stylistically
+  appropriate conclusion, considering both grammar and storytelling elements.
+- Provide the missing parts of given sentences, using context clues and your understanding
+  of English grammar and narrative flow.
+- You are required to use your understanding of language and context to predict how
+  a sentence should end, ensuring coherence with what has been written so far.
+- The task is about sentence completion; you'll be given fragments that you need to
+  develop into fuller expressions of thought or narrative.
+- Here, you'll complete sentences based on intuition and context, allowing your creativity
+  with language to shine through in your conclusions.
+- Engage with these sentence prompts, tapping into your writing ability to offer logical
+  and seamless continuations that tie back into the provided content.
+- This task revolves around transforming partial sentences into complete ones, requiring
+  an ability to connect ideas smoothly and effectively.
+- Your task is to complete unfinished sentences by creatively predicting how they
+  should continue, using language that fits the style and context of the writing.
+- This task focuses on predicting how given fragments can evolve into comprehensive
+  sentences based on contextual hints and writing conventions.
+- Complete the given unfinished sentences using your imagination and understanding
+  of narrative flow.
+- This exercise will test your ability to read between the lines, as you complete
+  sentences using insight into character motivations and plot development.
+- Your task consists of enriching snippets of text by crafting thoughtful endings
+  that are seamless extensions of what has been provided.
+- You are expected to dive into an exercise of creative writing where you complete
+  snippets of text, ensuring seamless integration of ideas from start to finish.
+- This exercise involves finishing incomplete English sentences. You should draw upon
+  your knowledge of grammar and vocabulary to create a coherent conclusion.
+- Your role is to construct suitable endings for fragmented sentences, considering
+  literary elements like mood, character actions, and scene settings.
+- This involves finishing fragmented thoughts effectively, where your aim is to maintain
+  coherence and develop the narrative logically based on contextual hints given.
+- Construct logical continuations for given fragments of text, demonstrating an understanding
+  of linguistic structure and thematic continuity.
+- As part of this task, you must predict what might come next in unfinished phrases,
+  allowing your linguistic intuition to guide your responses.
+- Think about how a sentence can unfold based on its beginning parts. Your goal is
+  to create a meaningful completion.
+- Assess the field of possibilities for each unfinished phrase, aiming for a completion
+  that reflects both meaning and style.
+- Your objective here is to conjure up continuations for structurally incomplete sentences,
+  showcasing your grasp of language nuance.
+- Your objective is to predict the continuation of given English sentences. Consider
+  the tone and style to craft an appropriate ending.
+- Complete fragmented sentences with appropriate endings that reflect the mood and
+  ideas presented in the original fragments.
+- Your challenge is to finish sentences that have been left hanging, providing an
+  appropriate closure while considering the overall theme and flow of the text.
+- As you work through this task, focus on seamlessly connecting thoughts by adding
+  endings to open-ended sentences based on their context and implications.
+- This task requires you to finish an English sentence, ensuring that the addition
+  fits well in style and meaning with the start provided.
+- You will be given snippets of sentences requiring imaginative continuation; this
+  not only tests your creativity but also your understanding of English syntax.
+- This task involves reading partial sentences and creatively envisioning how they
+  could be completed, focusing on maintaining the original tone and style.
+- The goal here is to exercise your creative writing skills by completing sentences
+  in a meaningful way that enhances the original text.
+- Your task is to complete a given English sentence by predicting its continuation
+  naturally and coherently.
+ds_kwargs:
+  path: Lots-of-LoRAs/task964_librispeech_asr_text_auto_completion
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task964_librispeech_asr_text_auto_completion
+user_prompt_template: '{task_def}
+
+
+  {problem}'

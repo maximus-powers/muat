@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Your goal is to sift through the text to find and report any name of a location
+  indicated in the sentences.
+- You need to read through the sentences carefully and select a name of a location
+  that stands out.
+- This task requires you to interpret each sentence and recognize any locations referenced
+  within. Your response should reflect one such name.
+- You will engage with textual input and pick out relevant names of locations, focusing
+  on their identification.
+- You are required to analyze sentences and pull out the names of significant places
+  they refer to, making sure to choose one.
+- Analyze the sentences to spot and select a place name, demonstrating proficiency
+  in recognizing how locations are integrated within everyday language.
+- Delve into the sentences to discover mentions of locations, demonstrating your understanding
+  of place names in a given context.
+- In this task, you'll interpret written content to find and mention names of locations,
+  showcasing your attention to detail and familiarity with geographic terms.
+- In this exercise, you'll identify place names from a set of sentences and report
+  one such name.
+- Your task is to identify and extract the name of a location or place mentioned within
+  a provided sentence.
+- This task involves reading through textual content and spotting any references to
+  locations, then listing one name.
+- The objective is to read through various statements and pinpoint the names of places.
+  This requires both comprehension and knowledge of locations.
+- Focus on identifying any places mentioned in each sentence provided. This will showcase
+  your ability to recognize and categorize geographic information.
+- "The emphasis here is on reading comprehension\u2014identify and list the names\
+  \ of places referred to in the provided sentences."
+- You are tasked with finding and stating one name of a location or place as mentioned
+  in the given texts.
+- This task involves scanning sentences for location names. Your goal is to pinpoint
+  one appropriate name.
+- You will be tasked with locating and naming places found in the sentences. Your
+  focus should be solely on geographical or specific locations.
+- Within this task, identifying geographical references from given sentences is key.
+  Rely on your understanding of what constitutes a location name in various contexts.
+- Your assignment is to look for references to places within provided sentences. This
+  task emphasizes attention to detail and an understanding of how locations are articulated
+  in writing.
+- Read through the sentences and discern any place names; respond by noting one of
+  these locations.
+- In this task, you'll sift through sentences to find and write down any referenced
+  locations, highlighting your skills in reading comprehension and place recognition.
+- The focus of your task is to read through the sentences, identify any mentions of
+  locations, and select one name that represents a place.
+- Read each sentence carefully and pinpoint the location or place mentioned, writing
+  it down as your answer.
+- Look for location names in each given sentence as your main task; selecting one
+  will suffice.
+- You are tasked with finding place names within a series of sentences and articulating
+  one based on your findings.
+- Perform an analysis of sentences for any indicated locations; you're tasked with
+  identifying a relevant place name based on what you read.
+- From the provided text, seek out any place names you can find. Your aim is to isolate
+  one specific location name from each sentence.
+- Analyze the sentences provided to find references to locations. Aim to isolate and
+  report a specific place name.
+- In this activity, extract any mentions of places from the sentences you review;
+  your recognition skills will be key.
+- Your job is to scan sentences for mentions of geographic places. Recognizing proper
+  nouns associated with locations will be crucial for completing this task successfully.
+- Your task is to sift through given sentences to identify and extract names of locations
+  or places mentioned within them.
+- This task requires you to sift through provided sentences and identify any locations
+  mentioned. You will be looking for geographic names, establishments, or specific
+  areas.
+- This task challenges you to extract geographical names from the given sentences,
+  focusing on location identification.
+- This exercise challenges you to locate mentions of places within sentences, requiring
+  attention to detail and an understanding of places in context.
+- "Browse the text for any indication of a place\u2019s name; your challenge is to\
+  \ identify one from those found within the sentences."
+- Utilize your comprehension skills to navigate through the text and identify a mention
+  of any specific location; document one as per the requirement.
+- This task involves recognizing and extracting location names from given sentence
+  structures.
+- As you engage with these phrases, focus on identifying a location or place that
+  is cited within them, reflecting your ability to connect language with geography.
+- Identify and report a specific name associated with a location that you can find
+  in the provided text excerpts.
+- The objective here is to locate specific names of places within the text and present
+  one of those names clearly.
+- In this task, you will read through sentences and spot any specific identifiers
+  that indicate the presence of locations. Pay attention to proper nouns and contextual
+  usage.
+- Scan through different pieces of text for place identifiers; this exercise centers
+  on geographical awareness.
+- As you read through the sentences, look for geographical identifiers and accurately
+  transcribe one into your response.
+- Dive into the text looking for location references that stand out, and succinctly
+  convey one such name in your response.
+- "Observe and discern location names hidden within sentences as you complete this\
+  \ task. You may encounter different kinds of places \u2013 cities, regions, or defined\
+  \ areas \u2013 which require recognition."
+- You will be given sentences, and your job is to pinpoint and write down a location
+  referred to within those sentences.
+- Identify and write down one name of a location that appears in each sentence presented.
+  This exercise helps enhance not just reading proficiency but also knowledge of places.
+- Search for and identify location names in presented sentences. This will take a
+  careful consideration of how certain words and phrases might relate to geographical
+  contexts.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1452_location_entity_extraction_btc_corpus
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1452_location_entity_extraction_btc_corpus
+user_prompt_template: '{task_def}
+
+
+  {problem}'

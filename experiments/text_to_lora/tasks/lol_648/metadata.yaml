@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- This task requires you to read a sentence and determine which word the supplied
+  pronoun represents, demonstrating your comprehension of sentence structure.
+- This task involves identifying referential words in sentences. You'll need to match
+  each provided pronoun with the correct noun it signifies.
+- You will examine sentences with embedded references and discover the intended noun
+  represented by each pronoun, demonstrating your comprehension of linguistic cues.
+- In this task, your objective is to clear up ambiguities in sentences by identifying
+  what each pronoun corresponds to in terms of meaning and context.
+- This task involves reading a sentence and identifying which word or phrase a given
+  pronoun refers to, requiring an understanding of language and context.
+- You need to carefully analyze the sentence and discern the noun that corresponds
+  to the provided pronoun, showcasing your comprehension and interpretation skills.
+- You will be identifying which specific noun corresponds with a given pronoun within
+  a sentence, relying on your understanding of sentence structure and context clues.
+- The objective is to pinpoint the exact word in a sentence that a pronoun is meant
+  to represent, leveraging grammatical knowledge and comprehension of context.
+- This task involves recognizing how pronouns function within sentences by tracing
+  them back to their proper references, improving your reading comprehension.
+- The task here revolves around processing information within sentences to uncover
+  the exact words that pronouns are designed to represent, requiring keen interpretive
+  skills.
+- The challenge lies in deciphering specific words within sentences that are referred
+  to by contextually linked pronouns, enhancing your analytical capabilities.
+- Your task is to extract the noun that a given pronoun refers to within a provided
+  sentence. This requires careful reading and understanding of the context.
+- You will engage with examples where identifying logical connections between pronouns
+  and their antecedents deepens your understanding of grammar.
+- You are tasked with scanning a sentence for a specific word that corresponds with
+  a given pronoun, which plays a crucial role in understanding text coherence.
+- This task involves analyzing sentences to identify which word a given pronoun is
+  referring to. You need to closely read the text to find the correct antecedent.
+- The goal is to dissect the structure of the sentence to ascertain which noun a certain
+  pronoun indicates.
+- In this exercise, you must discern which word in a sentence is being substituted
+  by a pronoun. Close reading is essential to accurately identify this reference.
+- This task focuses on linking pronouns to the nouns they refer to, ensuring fluidity
+  in understanding language use.
+- Focus on deciphering the relationship between pronouns and their antecedents in
+  sentences, which calls for careful reading and attention to detail.
+- Read the sentence carefully and pinpoint the noun that the provided pronoun signifies.
+- Your challenge is to connect contextual clues in a sentence with the appropriate
+  nouns that a particular pronoun refers to.
+- You will read a sentence and identify the noun or phrase that a given pronoun refers
+  to, demonstrating your understanding of language and context.
+- The assignment involves reading structure where you must find the link between a
+  pronoun and its noun source in contextual usage, enhancing logical thinking in language.
+- Identify and clarify which specific noun is indicated by the pronoun in a single
+  sentence context.
+- This task tests your ability to track pronouns through sentences, requiring thoughtfulness
+  about what each one signifies within its context.
+- This task requires you to read closely and identify which word in the sentence is
+  represented by the provided pronoun, testing your skills in comprehension and analysis.
+- Examine the given text and determine what noun the specified pronoun is pointing
+  to within that context.
+- This task challenges you to decipher sentence meanings by recognizing which noun
+  or subject a particular pronoun refers to, fostering greater clarity in communication.
+- In this activity, you will interpret sentences and match pronouns to the nouns they
+  replace. Good comprehension skills will help you make the right connections.
+- Identify and extract the noun from the context of a sentence that corresponds with
+  a stated pronoun, demonstrating comprehension of syntactical references.
+- This task requires you to examine a sentence for context clues that lead to the
+  identification of what a pronoun is referring to, demonstrating your textual analysis
+  skills.
+- This task requires you to decode how pronouns function within sentences by identifying
+  the nouns they represent.
+- Examine sentences closely in order to pinpoint which noun corresponds with the supplied
+  pronoun, fostering better comprehension of textual references.
+- In this task, you need to connect a pronoun to its antecedent within a sentence,
+  showcasing your ability to follow narrative elements.
+- Your job is to identify the noun that matches the pronoun in the context of the
+  given sentence, showcasing your grasp of grammar and sentence structure.
+- You are tasked with understanding sentences and locating the nouns that pronouns
+  refer to, which entails careful reading and analysis of language.
+- Dive into sentence analysis by tracing back from pronouns to their noun antecedents
+  in structured text.
+- Navigate through given statements and uncover the nouns indicated by designated
+  pronouns, promoting sensitivity to linguistic nuances in text.
+- Your challenge is to take a sentence and a pronoun and pinpoint the exact word that
+  the pronoun signifies, showcasing your ability to connect linguistic elements.
+- This exercise involves parsing through sentences to discern the relationship between
+  pronouns and their antecedent words, requiring careful reading and interpretation
+  skills.
+- This task involves understanding how pronouns function as substitutes for nouns
+  in sentences, requiring you to identify which noun each provided pronoun refers
+  back to.
+- In this exercise, you will connect given pronouns with their corresponding nouns
+  in sentence contexts, highlighting your ability to navigate through language references.
+- This task calls upon your language skills as you work through sentences, pinpointing
+  which nouns are indicated by specific pronouns based on contextual clues.
+- The activity challenges you to recognize shifting references from pronouns back
+  to their original nouns within sentences, showcasing your linguistic understanding.
+- The objective here is to uncover the noun that a particular pronoun refers to in
+  a sentence. This will involve identifying relationships between words effectively.
+- You should carefully read sentences and think critically about how pronouns replace
+  or refer back to nouns, aiming to determine the exact word indicated by each pronoun.
+- In this task, you need to read a sentence and recognize the noun that matches a
+  given pronoun. Understanding sentence structure will help you pinpoint the correct
+  reference.
+- This task involves recognizing the relationship between a pronoun and its antecedent
+  within sentences, solidifying your grasp of language mechanics.
+ds_kwargs:
+  path: Lots-of-LoRAs/task648_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task648_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

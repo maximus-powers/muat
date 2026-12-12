@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Your challenge is to read through reviews and assign them to specific product categories
+  based on keywords and context provided in the feedback.
+- The assignment requires understanding user experiences presented in their reviews
+  and categorizing them correctly according to predefined groups.
+- Approach each review with an analytical mindset, dissecting it for relevant information
+  that directs you towards fitting products into predefined categories skillfully.
+- Examine the nuances in customer feedback to accurately assign a category that aligns
+  with their description of product features or issues.
+- Your job involves decoding Amazon reviews to determine which general product category
+  they belong to by interpreting user experiences and descriptions.
+- Assess and decode product features and issues highlighted in Amazon reviews for
+  proper classification into relevant categories.
+- Evaluate each narrative in customer reviews to determine which product category
+  aligns best, demonstrating your ability to comprehend varying perspectives on products.
+- "Engage with user feedback critically, as you\u2019re tasked with categorizing products\
+  \ based on how they are described in Amazon reviews."
+- Read and interpret Amazon reviews, focusing on key details that will help you categorize
+  products wisely within a structured system of classifications.
+- Your responsibility is to interpret different Amazon product reviews and classify
+  them into specified categories reflecting their use or purpose.
+- You need to dissect the information presented in user reviews and label each one
+  with the correct product category it describes.
+- In this task, you are to examine user reviews and match them to suitable product
+  categories, demonstrating your understanding of the descriptive language used in
+  the reviews.
+- The objective here is to parse through customer reviews, grasping nuances in sentiment
+  that reveal which product category each review fits into.
+- Examine the details in the given Amazon review and decide which category best represents
+  the product discussed.
+- This task requires you to look at reviews carefully and classify them into suitable
+  categories, reflecting your understanding of the products discussed.
+- Use analytical skills to interpret customer comments and reviews, categorizing products
+  effectively according to specified classifications.
+- As you read through Amazon reviews, your goal is to discern which category each
+  product belongs to based on users' experiences articulated in their comments.
+- Assess user feedback and align it with its respective category by grasping the key
+  points present in their testimonials about different products.
+- After analyzing user feedback from Amazon, categorize each described product according
+  to distinct groups based on its characteristics mentioned in the review.
+- Understand the content of a review and determine the associated product category
+  using your comprehension skills to extract relevant information.
+- Your task is to analyze customer reviews and determine the category of the product
+  being discussed based on the content of the review.
+- Assess the content of reviews to extract hints about the product type and place
+  it into one of the predefined categories provided.
+- Review the feedback given by customers on Amazon and classify each review into specific
+  product categories by interpreting key phrases and features mentioned.
+- Evaluate the critique in user reviews and categorize the products according to their
+  described features and user satisfaction.
+- Your task is to analyze customer reviews from Amazon and determine the appropriate
+  product category based on the feedback provided.
+- "You should evaluate user insights shared in reviews to derive appropriate categories\
+  \ that align with the described products\u2019 features."
+- For each review, consider the user's sentiments and experiences to assign it to
+  the corresponding product category from a provided list.
+- Interrogate the language and descriptions present in user reviews to assign corresponding
+  product categories logically.
+- Your responsibility is to extract meaningful information from reviews and categorize
+  the associated products properly, relying on your knowledge of various item classifications.
+- Your task involves reading customer reviews and identifying the category of the
+  product based on the feedback provided.
+- Utilize reading comprehension skills to assess customer feedback and match it with
+  the generalized categories provided for accurate classification.
+- You will read and understand various product experiences shared by users and assign
+  them correctly to specific categories relevant to those products.
+- By reading a collection of Amazon reviews, you'll categorize products into defined
+  sectors, utilizing your analytical skills to match reviews with categories accurately.
+- Distill key information from customer feedback in order to reliably categorize products
+  according to their described qualities and functionalities.
+- Your task is to analyze customer reviews and identify the category of the product
+  based on the feedback provided.
+- Your task is to interpret consumer sentiments from written reviews, subsequently
+  classifying each product into a relevant category reflective of those views.
+- You will analyze user reviews and identify which product category best fits the
+  description given by the reviewer.
+- You will assess reviews for subtle hints about product types and propose corresponding
+  categories based on customer experiences shared in their feedback.
+- Given a review, determine the appropriate product category by understanding the
+  context and details mentioned by the reviewer.
+- This task involves examining customer opinions and selecting the appropriate product
+  category, highlighting your understanding of consumer language and product types.
+- Your responsibility is to read through customer feedback and categorize each product
+  according to the type mentioned in the review.
+- The task focuses on reading comprehension as you analyze Amazon reviews and classify
+  them into relevant categories based on their content.
+- Interpret user sentiments expressed in reviews and classify the products according
+  to predefined categories by understanding their context.
+- Dive into customer feedback from Amazon, carefully assessing the content to determine
+  the right product category for each review based on implied usage and satisfaction.
+- Read through reviews from users and classify each product into predetermined categories
+  that encompass a wide range of items.
+- Your job is to evaluate various reviews and match them with one of several general
+  product categories by understanding what they represent.
+- The task requires you to use reading comprehension to analyze reviews and link them
+  with appropriate product categories found in an established list.
+- Analyze customer testimonials about products sold on Amazon and determine which
+  category they fit into, using discerning reading skills to identify key points.
+ds_kwargs:
+  path: Lots-of-LoRAs/task617_amazonreview_category_text_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task617_amazonreview_category_text_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

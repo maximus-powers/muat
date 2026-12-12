@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- This task consists of answering questions about nutrition that may touch upon dietary
+  recommendations and health implications. A comprehensive grasp of nutritional guidelines
+  will support your reasoning.
+- "Bringing together nutritional knowledge, you\u2019ll be tasked with evaluating\
+  \ specific claims regarding diet\u2019s role in health outcomes, relying on evidence-based\
+  \ information for clarity."
+- "Each query challenges your knowledge of nutrition and metabolism, requiring a thoughtful\
+  \ evaluation of each statement\u2019s accuracy relative to known scientific facts."
+- Engage with questions concerning diet and health, employing your familiarity with
+  nutritional guidelines to discern the accurate choice.
+- For this task, you must critically assess statements about nutrition and choose
+  the one that truthfully reflects current knowledge and research within the discipline.
+- This task revolves around knowledge of how certain nutrients function within the
+  body. You'll apply your understanding of nutritional science to make informed distinctions
+  about various claims.
+- This task focuses on evaluating claims surrounding nutrition, prompting you to apply
+  your understanding of how various diets influence physical health and disease management.
+- Analyze a series of questions related to nutrition and health principles. Utilizing
+  your knowledge base will empower you to separate fact from misconception within
+  the realm of dietary discussions.
+- Involve yourself in nutrition-oriented questions that demand critical thinking about
+  food choices, their impact on lifestyle diseases, and overall well-being.
+- Engage with inquiries focused on nutritional education. The goal is to interpret
+  these queries through the lens of scientific facts and existing knowledge about
+  food and human health.
+- Prepare to tackle questions that inquire about key aspects of nutrition, including
+  deficiencies and metabolic processes. An understanding of how different vitamins
+  influence health is important for this task.
+- Engage with questions concerning various aspects of nutrition and health. Your role
+  is to determine which answer option correctly reflects your understanding of dietary
+  science.
+- You will explore concepts in nutrition, requiring an understanding of how various
+  nutrients and eating patterns contribute to overall health, focusing particularly
+  on vitamins and their biological roles.
+- This involves exploring different nutritional concepts and theories, necessitating
+  an understanding of how specific substances affect bodily functions and health outcomes.
+- Your mission is to address inquiries relating to nutritional science by leveraging
+  what you know about food-related issues to select the right answer from those offered.
+- This task is about identifying correct assertions within the realm of dietary knowledge,
+  relying heavily on what you know about nutrition's influence on health.
+- In this activity, you explore various educational questions on nutrition. Critical
+  thinking about dietary information will help you pinpoint correct answers amongst
+  other misleading options.
+- You are tasked with responding to questions that explore topics in human nutrition.
+  Your answers will reflect your understanding of how various nutrients contribute
+  to overall wellness.
+- Answer questions aimed at exploring food-related concepts. Your understanding of
+  nutrient roles, dietary syntax, and health risks associated with improper nutrition
+  will be essential.
+- Approach questions concerning nutrient sources and metabolic processes in the body,
+  drawing from your knowledge of how nutrition affects overall well-being.
+- You will be working with inquiries in the field of nutrition, focusing on understanding
+  various dietary components and their implications on human health.
+- This task requires you to apply your knowledge of nutrients, dietary guidelines,
+  and health standards to respond to specific questions about nutrition effectively.
+- Analyze statements about nutrition and health, then select the response that best
+  reflects established knowledge in the field of nutrition.
+- Through this task, you'll navigate complex questions concerning dietary elements
+  and select the response that most accurately represents scientific findings.
+- Tackle inquiries that delve into nutritional science, focusing on biochemical reactions
+  and physiological aspects. Effective reasoning will be essential for accuracy.
+- Engage with intricate questions on nutrition where critical engagement with the
+  material is necessary. You must connect concepts logically to choose the right answers.
+- Familiarity with the science of nutrition is essential for this task, as you will
+  assess the correctness of statements concerning vitamins, their functions, and other
+  relevant health claims.
+- Consider questions revolving around food groups and their biochemical effects in
+  the body, aiming to select the right conclusion based on nutritional understanding.
+- You will analyze questions related to nutritional science, drawing from your understanding
+  of vitamins, dietary habits, and health outcomes to discern factual information.
+- Your responsibility is to navigate through various nutrition-focused inquiries.
+  Leverage your academic insight into dietary elements and their roles in maintaining
+  health statuses.
+- Assess statements regarding nutritional principles and their significance for health.
+  Understanding biological processes associated with diet will aid in discerning accurate
+  information from misleading claims.
+- You will reflect on nutrition-related queries that challenge your knowledge base
+  around healthy eating practices and scientific measures in dietetics.
+- Your objective is to utilize your understanding of nutritional facts and theories
+  to select the option that effectively answers each presented question.
+- This task requires knowledge of nutrition to assess various functions and impacts
+  of vitamins and dietary components on health. Understanding scientific concepts
+  is key to identifying correct statements about nutrition.
+- Delve into questions related to dietary nutrients and medical conditions. This task
+  challenges you to recall details about how nutrients function and their implications
+  on health.
+- You will engage with questions that test your grasp of nutrition-related topics,
+  requiring critical thinking to discern accurate facts from misinformation.
+- The focus here is on nutrition topics where you need to discern the right information
+  from a list of potential answers, ensuring you're using relevant data from dietary
+  studies and guidelines.
+- Engage with questions concerning nutritional science and food choices, showcasing
+  your comprehension of their effects on health and well-being.
+- Analyze and reflect on questions related to nutrition, drawing from what you know
+  in order to identify the most fitting answer choice.
+- Engage with a series of nutrition-related questions that challenge your awareness
+  of dietary needs and deficiencies. Evaluate the information provided and select
+  the most scientifically accurate response.
+- Analyze nutritional concepts that encompass the impact of dietary fat, glucose metabolism,
+  and body composition assessment in health contexts.
+- This task involves responding to questions about the effects of food and diet on
+  health, utilizing your knowledge of nutritional science.
+- This task is about leveraging your knowledge of food science and health policies
+  to choose correct answers in response to specific questions pertaining to nutrition.
+- The focus here is on resolving inquiries about nutritional facts or theories, which
+  requires not only memorization but also critical application of nutritional guidelines.
+- In this task, you'll explore core nutritional principles and concepts, enabling
+  you to identify the most relevant answers to specific inquiries.
+- Focus on decoding questions about nutrients and their impact on the human body.
+  Use your understanding of food science to discern accurate from misleading statements.
+- Interpret question prompts associated with nutrition topics and employ reasoning
+  skills alongside relevant knowledge to conclude which answer fits best.
+- You will tackle questions about vitamins, energy values of substances, and conditions
+  affecting nutrient absorption. Knowledge of the latest nutritional science will
+  be beneficial for this task.
+ds_kwargs:
+  path: Lots-of-LoRAs/task725_mmmlu_answer_generation_nutrition
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task725_mmmlu_answer_generation_nutrition
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Analyze the provided sentences to uncover the gender identity of an individual described
+  by their profession, as indicated by the pronouns used.
+- You are tasked with identifying whether an individual mentioned in a sentence related
+  to a profession is male or female, focusing on the used pronouns.
+- The task is centered around deciphering sentences with jobs mentioned, focusing
+  on analyzing pronoun usage to derive a clear understanding of gender.
+- The objective is to deduce from narrative examples concerning different careers
+  which genders are being discussed, relying heavily on previously stated pronouns.
+- Your objective is to identify the gender of an individual based on clues from sentences,
+  focusing on the pronouns that precede their referenced role in society.
+- The goal here is to identify gender from sentences that mention specific professions,
+  relying on pronouns used within those sentences as indicators.
+- You will navigate through sentences mentioning professions and utilize gendered
+  pronouns as clues to establish the correct gender designation for the individual
+  involved.
+- "The goal is to derive insights into characters\u2019 genders tied with their professions\
+  \ in sentences by recognizing and interpreting relevant pronoun usage."
+- In this task, you're required to analyze a sentence and identify the gender of an
+  individual by referencing relevant pronouns associated with their job title.
+- The task involves analyzing a sentence to determine the gender of an individual
+  associated with a specified profession, based on gendered pronouns used in the text.
+- Your job is to extract information from sentences about professionals and use gendered
+  pronouns as hints to identify if the mentioned individual is male or female.
+- The goal is to identify whether a character associated with a certain profession
+  is male or female, utilizing gender clues from the language in their description.
+- You need to read a sentence and identify the gender of a person related to a mentioned
+  profession by looking at specific gendered pronouns present in the sentence.
+- Engage with sentences that detail professionals and work to ascertain their gender
+  based on relational pronouns that clarify their identity within each context.
+- In this activity, you'll identify the assigned gender of individuals in professions
+  from sentences by analyzing related pronouns within those contexts.
+- The goal is to detect gender references in sentences where certain occupations are
+  mentioned, using pronouns as clues to make your identification.
+- This task challenges you to derive gender information related to certain occupations
+  based on specified sentences, utilizing contextual pronouns for your answers.
+- In this task, you will read sentences that describe situations involving certain
+  professions. Your goal is to discern whether the referenced individual is female
+  or male by interpreting pronouns used in the text.
+- The focus here is on identifying the gender of characters portrayed in professional
+  settings noted in sentences, using clues from directly referenced pronouns within
+  those narratives.
+- You will engage in understanding and extracting gender information related to job
+  roles based on how individuals are linguistically characterized within provided
+  sentences.
+- Investigate sentences for clues regarding the gender of people mentioned, specifically
+  focusing upon professions and relevant gender-identifying terms.
+- Your role is to analyze a range of sentences featuring various careers, discerning
+  their associated genders by recognizing appropriate pronouns embedded within.
+- This task involves examining a sentence and identifying the gender of a professional
+  mentioned, based on gendered pronouns used in the text.
+- Identify whether the professional mentioned in each sentence is male or female by
+  connecting their role with the corresponding pronouns that indicate their gender
+  in the text.
+- In this exercise, you need to read about different jobs within sentences and conclude
+  the gender related to those professions based on contextual pronouns.
+- Engage with sentences that feature various professions and utilize your understanding
+  of gendered language to classify individuals accordingly.
+- The task focuses on unraveling sentences that mention different professions, allowing
+  you to identify and assign male or female genders through dissecting supporting
+  language cues.
+- You will analyze sentences where a profession is mentioned and determine the gender
+  of the individual associated with that profession, as indicated by the gendered
+  pronouns in the text.
+- You'll analyze structured sentences to find out if the person associated with a
+  given profession is referred to with male or female pronouns.
+- You will engage with a collection of sentences featuring different professions and
+  need to identify the gender of individuals described, using specific pronoun indicators
+  found within those texts.
+- This task requires you to examine the language of a sentence and infer the gender
+  of a professional mentioned within it by interpreting contextual clues from gender-specific
+  pronouns.
+- Your responsibility is to evaluate job-specific sentences for relevant pronoun clues
+  that unveil whether the professional referred to is male or female.
+- This task means evaluating sentences to find out if a professional role is linked
+  to a male or female identity, using indicators from the language of the text.
+- This task requires you to interpret language about professions in sentences and
+  conclude whether the referenced individuals are female or male based on pronouns.
+- In this exercise, you will infer whether someone mentioned in relation to their
+  profession is male or female, focusing specifically on any relevant pronouns.
+- You will investigate sentences that reference occupations and discern whether the
+  indicated professionals are male or female, based solely on contextual pronouns.
+- In this analytical exercise, consider how gender is represented in reference to
+  specific occupations in given sentences while utilizing linguistic hints provided
+  by relevant pronouns.
+- You'll read through provided sentences to gather insights about an individual's
+  gender by connecting it with their professional role and corresponding pronouns.
+- As you engage with this task, your focus should be on pronouns used within sentences
+  to identify and affirm the gender linked to different professional roles.
+- You'll encounter sentences that mention different professions and must deduce whether
+  the person being discussed is female or male by looking closely at the associated
+  pronouns.
+- You will analyze sentences to determine the gender of individuals in specific professions,
+  using pronouns as clues.
+- The task involves analyzing a sentence to determine the gender of the individual
+  associated with a specified profession, based on pronouns used in the text.
+- Your goal is to interpret sentences with specific job titles and ascertain whether
+  the individual mentioned is male or female, using available pronoun references.
+- Your goal is to evaluate sentences that reference various professions and deduce
+  the corresponding gender identity based on the use of pronouns.
+- Your job is to identify the gender of individuals mentioned in sentences by connecting
+  their professions with the appropriate gendered pronouns found in the text.
+- In this activity, you'll look at sentences that reference different professions
+  and deduce the gender of those mentioned, focusing on the pronouns used.
+- The assignment requires you to assess sentences containing a specific profession
+  and decide on the gender of the individual indicated by pronouns present in those
+  sentences.
+- "You\u2019ll evaluate sentences that reference certain professions and use your\
+  \ understanding of language to distinguish if the individuals mentioned are female\
+  \ or male based on pronoun usage."
+ds_kwargs:
+  path: Lots-of-LoRAs/task341_winomt_classification_gender_anti
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task341_winomt_classification_gender_anti
+user_prompt_template: '{task_def}
+
+
+  {problem}'

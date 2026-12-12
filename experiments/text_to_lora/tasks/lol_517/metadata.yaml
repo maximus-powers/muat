@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- You need to listen closely (in text form) to exchanges between individuals and uncover
+  their emotional states. Recognizing subtle cues in language will help you succeed.
+- You need to analyze provided text dialogues and infer the emotions behind them.
+  Understanding subtleties in communication will help you figure out the correct emotion.
+- Given a text excerpt of a conversation, assess the emotional resonance of the words
+  used. Classify the emotion into one of several types.
+- You will be tasked with extracting emotional meanings from conversations. Understanding
+  interpersonal dynamics and feelings showcased in text is crucial for this exercise.
+- Your challenge is to interpret emotions in dialogue extracts by analyzing how participants
+  convey their feelings through words and phrases.
+- Your goal is to interpret conversational text to deduce the primary emotion conveyed.
+  Assess the dialogue's context for emotional cues.
+- Analyze the provided text dialogue and discern the underlying emotional tone. Think
+  about the words used and the context to classify the emotion correctly.
+- This task requires you to interpret emotional expressions in dialogue and choose
+  from a set of potential emotions based on context.
+- Analyze spoken texts to determine what emotions are resonating in the exchanges.
+  Your analysis should reflect an understanding of human feelings based on context
+  clues in their dialogue.
+- Read the provided text and detect the emotion it conveys. You will categorize it
+  as either happy, sad, angry, or other based on your interpretation of the dialogue.
+- You will interpret dialogues to uncover the underlying emotions of the speakers.
+  Emotions you may identify include happiness, sadness, anger, or neutrality.
+- The task involves analyzing dialogues for emotional signals and categorizing them
+  into one of several basic emotions based on your inferences.
+- Engage with text exchanges to identify and classify the expressed emotions accurately,
+  requiring you to connect language with feelings.
+- "Analyze spoken or written dialogue to ascertain the underlying emotion. Use contextual\
+  \ understanding to clarify whether it\u2019s happiness, sadness, anger, or something\
+  \ else."
+- The goal is to interpret dialogues to find out how the participants are feeling.
+  You can categorize their emotions into happy, sad, angry, or other based on their
+  words.
+- You will review text conversations to uncover the feelings conveyed by the speakers,
+  focusing on emotions such as happiness, sadness, anger, or others.
+- Analyze the given dialogue to identify the underlying emotional tone. Consider how
+  the speaker's words reflect their feelings.
+- In this assignment, interpret different dialogues and uncover the emotions being
+  communicated. Distinguish between happiness, sadness, anger, or other feelings accurately.
+- "You\u2019ll be tasked with deriving emotional insights from dialogues. Identify\
+  \ language patterns that reveal joy, distress, anger, or other sentiments."
+- Analyze the provided dialogue to discern the emotional tone behind the words. This
+  requires understanding emotional cues and context.
+- Assess various dialogues to determine the emotions behind the words. This requires
+  a keen understanding of emotional expression in language.
+- Examine language patterns in dialogues to reveal emotions. Your goal is to see if
+  they communicate joyfulness, disappointment, anger, or neutrality.
+- Analyze playful and serious dialogues alike to discern their emotional narratives.
+  Capture whether they reflect happiness, sadness, annoyance, or an undefined sentiment.
+- Interpret the dialogue for its emotional resonance. Pay attention to context and
+  language that may reveal happiness, anger, or sadness among other emotions.
+- This task calls for you to engage with text dialogues deeply to ascertain the feelings
+  involved. Consider how specific phrases can convey different emotional contexts.
+- Your role is to scrutinize conversational snippets and infer emotions such as happiness
+  or anger based on context clues present in the text.
+- Review textual dialogues for clues about emotional expressions, classifying them
+  into one of several standard emotional categories based on context.
+- Engage in a task where you sift through brief dialogues to pinpoint emotional themes
+  expressed by individuals in their exchanges.
+- Observe the dialogue closely and try to discern the emotional state of the speaker.
+  The emotions to identify include happy, sad, angry, or other categories.
+- Analyze the provided text conversations to detect the emotional tone. Consider the
+  context and language used to determine if the emotions conveyed are happy, sad,
+  angry, or something else.
+- Analyze each dialogue snippet to discern what emotion is being transmitted by the
+  speaker and select from a limited range of emotional descriptors.
+- Engage with scripted dialogues to discern what emotion lies beneath. Each conversation
+  offers clues about feelings which you must interpret correctly.
+- You are tasked with reading dialogue and contextualizing it to identify feelings
+  like happiness, sadness, or anger.
+- Analyze snippets of dialogue to pinpoint feelings expressed by speakers. Categorize
+  these feelings based on predefined emotional states.
+- The objective is to interpret feelings from snippets of dialogue. Recognize cues
+  in language that indicate emotional states like joy, sorrow, ire, or neutrality.
+- Here, your job is to interpret spoken text within dialogues for emotional content.
+  A keen sense of observation regarding character sentiment will be advantageous.
+- For each given dialogue snippet, your task is to analyze it for emotional content.
+  Recognize and label feelings such as joy, sorrow, frustration, or other emotions.
+- You will investigate pieces of dialogue to assess and label the emotions exhibited,
+  honing your skills in emotional intelligence and comprehension.
+- Examine the given text and infer the speaker's emotional state based on their words.
+  Emotions to identify include happy, sad, angry, or other.
+- Your task is to read a piece of text dialogue and determine the emotion being conveyed.
+  You should consider the words used and the overall tone to make your inference.
+- Interpret conversations and draw conclusions about the emotional atmosphere of each
+  exchange. Focus on identifying whether they are expressing joy, disappointment,
+  or hostility.
+- Engage with the text dialogue to uncover the underlying emotion expressed by the
+  speaker. Use contextual clues from their language to guide your interpretation.
+- Read through the given dialogue snippets and draw conclusions about the underlying
+  emotional state. Determine whether it leans towards happiness, sadness, anger, or
+  something different.
+- The task requires you to analyze written conversations and deduce how the speakers
+  are feeling. Focus on tone and context to make your interpretation.
+- As you read through conversational texts, aim to uncover their emotional subtext.
+  Classify each one into core emotions like happiness or sadness based on tone and
+  word choice.
+- Decode the feelings portrayed in text dialogues by analyzing language choices and
+  conversational context carefully.
+- Evaluate textual conversations for emotional depth, classifying them based on indicated
+  feelings such as joy or frustration.
+- Your job is to interpret conversations to reveal hidden feelings, selecting from
+  a predefined set of emotional labels.
+ds_kwargs:
+  path: Lots-of-LoRAs/task517_emo_classify_emotion_of_dialogue
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task517_emo_classify_emotion_of_dialogue
+user_prompt_template: '{task_def}
+
+
+  {problem}'

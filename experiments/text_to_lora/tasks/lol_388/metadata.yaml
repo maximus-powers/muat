@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- The goal is to extract event-laden words from texts systematically, allowing for
+  a clearer interpretation of narrative structure and important themes discussed.
+- Read the passage carefully and extract individual words that embody occurrences,
+  whether real or imagined. These words should encompass actions, conditions, or significant
+  descriptors.
+- "In this task, you'll scrutinize a passage for single-word representations of events\u2014\
+  anything that indicates action or key occurrences relevant to the context of the\
+  \ writing."
+- This task consists of identifying key action words within a written passage, illuminating
+  events that may be positive, negative, certain, or uncertain.
+- You are required to extract event words from a provided text. Focus on verbs, nouns
+  that indicate occurrences, and significant linking verbs to capture the essence
+  of actions taking place.
+- You will be interpreting passages to find noteworthy event-based terms, requiring
+  careful reading and comprehension of the underlying message conveyed in the text.
+- In this activity, you'll engage with text materials to extract references to events.
+  Both action-oriented words and significant nouns contribute to identifying what
+  occurrences are present.
+- In this task, you will sift through a passage and pull out words that capture important
+  events, either real or potential, as conveyed by the text.
+- With careful attention, read through the content for significant phrases that represent
+  isolated events; these will enhance understanding of both current and historical
+  contexts presented.
+- This task requires you to sift through a narrative and pinpoint key events. Look
+  for both verbs and relevant nouns that indicate what is happening.
+- Your focus will be on extracting words that represent happenings in the text provided.
+  Pay attention to both action-focused verbs as well as influential nouns that stand
+  out.
+- Your assignment involves reading passages and pinpointing distinct words that illustrate
+  various events. These may involve ongoing actions, historical facts, or potential
+  future developments.
+- "From the provided passage, extract words that represent events\u2014things that\
+  \ have happened, might happen, or are currently happening."
+- In this task, you will read a passage and find words that represent events, both
+  real and potential. These may include verbs, specific nouns, or forms of the verb
+  "to be."
+- For the upcoming text analysis, focus on seeking out words in the provided passages
+  that represent significant events through both verbs and meaningful nouns.
+- Analyze a text to pinpoint significant events. These can be verbs, nouns, or forms
+  of "to be," representing an occurrence or action relevant to the context.
+- You will need to extract significant occurrences from a given text. These occurrences
+  may include actions, states, or key moments captured as single words.
+- Engage with a contextually rich passage by isolating individual words that denote
+  occurrences, focusing on what is claimed to happen or has transpired.
+- "In this task, analyze a given passage to identify specific words representing events\u2014\
+  from actions and occurrences to static states\u2014that are significant within the\
+  \ narrative."
+- You'll be tasked with reading through texts and extracting relevant event indicators.
+  These may be action verbs or important nouns denoting an experience or occurrence.
+- Analyze a provided text to identify and list words associated with noteworthy events.
+  This exercise tests your ability to comprehend and distill information into key
+  terms.
+- Your objective is to process information in a passage and highlight key event descriptors
+  in word form. Be aware of both direct and implied actions when selecting these terms.
+- Your task involves parsing through narrative elements of the text to find indicative
+  terms related to actions that signify pivotal moments or changes.
+- The objective is to sift through a text to find single words that signify events.
+  Those words can be derived from actions (verbs) or relevant nouns indicating significant
+  phenomena.
+- The task requires you to dissect a passage to uncover various events described in
+  it. You need to look for words that encapsulate occurrences, whether past, present,
+  or potential future actions.
+- As part of this exercise, you'll evaluate a given passage and extract essential
+  words that represent events. Pay attention to the nuances of language as they relate
+  to actions and situations.
+- "You will read through the given text and identify words that signify events\u2014\
+  actions or situations that have happened or are anticipated. This involves understanding\
+  \ both the context and language."
+- The goal here is to identify and list out events mentioned in a piece of text. This
+  requires a careful reading to discern both actions and notable nouns that convey
+  events.
+- "Engage with the passage by identifying key words that spotlight notable occurrences\u2014\
+  which could range from decisive actions taken to potential outcomes implied in the\
+  \ text."
+- Scrutinize provided texts for single-word representations of crucial happenings,
+  facilitating your understanding of narrative flow and core event implications.
+- The task focuses on interpreting passages and identifying verbs and nouns that indicate
+  events, enhancing your ability to recognize key information from written material.
+- Through careful reading of the provided passage, identify essential actions or happenings,
+  reducing them to individual words that convey their significance in the narrative.
+- You need to go through a text and identify significant occurrences by picking out
+  single words that denote actions or important happenings within the narrative.
+- Your role is to closely examine a passage and extract meaningful event terms that
+  highlight important occurrences throughout the narrative, allowing you to understand
+  the overall story better.
+- This activity invites you to distill passages into their core elements by identifying
+  significant occurrences represented by single keywords related to incidents or states
+  of affairs.
+- Throughout this task, focus on extracting descriptive keywords that identify significant
+  occurrences within the text. Words representing actions offer insights into both
+  past occurrences and future possibilities.
+- The objective is to comb through written material and pick out singular words representing
+  notable occurrences or activities highlighted in the text.
+- Delve into a passage to discover important events. These can be represented by actions
+  or descriptions and should be articulated through single words.
+- This task has you interpret a passage to uncover and document key events. Your selected
+  terms should reflect actions, decisions, or notable occurrences from the text.
+- Engage with the provided text by searching for notable events. Your responses will
+  consist of words reflecting what has transpired or may transpire according to the
+  content presented.
+- Elucidate crucial terms from a narrative by focusing on language related to action
+  and change. Each identified event should provide insight into what has transpired
+  or may occur.
+- In this activity, you will analyze a given text to identify critical occurrences.
+  An event can be an action or a noteworthy noun, and it should reflect various situations,
+  both factual and hypothetical.
+- Examine the passage closely and isolate pivotal event terms. This process requires
+  comprehension of various sentence structures and their implications regarding actions.
+- You are tasked with finding significant events within a passage by highlighting
+  words that represent what happens, ensuring comprehension of the main ideas presented.
+- Identify crucial event words within a provided text that reflect actions taken or
+  situations described. This task challenges your analytical skills as you distill
+  information into individual words.
+- You will read a passage and identify key events mentioned within it, focusing on
+  single words that encapsulate actions or situations rather than descriptive phrases
+  or adjectives.
+- In this activity, you are tasked with determining significant occurrences within
+  a story or account. These could be verbs indicating actions or nouns representing
+  notable phenomena.
+- This task engages your analytical skills to discern meaningful events in texts,
+  asking for a clear identification of significant words representing those events.
+ds_kwargs:
+  path: Lots-of-LoRAs/task388_torque_token_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task388_torque_token_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

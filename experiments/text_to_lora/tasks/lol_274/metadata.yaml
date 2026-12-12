@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to assess legal sentences and distinguish between those that revoke
+  earlier judgments and those that do not influence previous legal outcomes.
+- "Your role is to analyze sentences for their impact on past rulings\u2014are they\
+  \ improperly nullifying earlier judgments, or are they supporting them?"
+- In this task, you need to apply your understanding of legal terminology to judge
+  if a statement overrules previous case law or not.
+- Examine each sentence for its function in law. Determine if it sets forth an overruling
+  position that alters prior judgments or supports previously established concepts
+  without change.
+- This task involves interpreting statements related to law and determining if they
+  serve to override previous legal precedents.
+- "The challenge lies in determining if a sentence nullifies a previous ruling within\
+  \ the law. An understanding of legal terms such as \u201Coverruling\u201D is crucial\
+  \ for success."
+- 'Classify the sentences based on their influence on established legal norms: are
+  they suggesting an overruling of prior judgments, or maintaining the status quo?'
+- "You will be provided with sentences related to law, and your goal is to classify\
+  \ them into two categories\u2014overruling or non-overruling\u2014based on your\
+  \ understanding of case law."
+- You will engage with sentences detailing legal descriptions to figure out if they
+  represent an effort to overturn past court rulings (overruling) or uphold them as
+  they stand (non-overruling).
+- The objective is to classify each sentence as either overruling or non-overruling,
+  relying on your comprehension of judicial authority and precedent setting.
+- Evaluate the provided sentences for their role in the legal framework, specifically
+  focusing on whether they constitute overruling. Legal literacy will enhance your
+  ability to classify correctly.
+- You will assess sentences to identify if they represent a new legal standard that
+  contradicts previous rulings, which is essential for understanding legal precedents.
+- Evaluate each sentence provided and decide whether it acts as an overruling statement
+  that negates a previous ruling, or does not have that effect.
+- Engage with the nuances of legal discourse by identifying whether the sentences
+  challenge established case law or represent ongoing interpretations without making
+  changes.
+- Your task is to read a legal sentence and decide if it is an overruling statement
+  that changes or nullifies previous court decisions.
+- "The task revolves around understanding and categorizing sentences in terms of their\
+  \ authority in the legal system\u2014overruling past decisions versus maintaining\
+  \ them."
+- This task involves analyzing statements to identify whether they represent a change
+  in legal interpretation that contradicts prior rulings.
+- In this exercise, focus on the implications of the sentences provided. Decide if
+  they establish a new rule that overturns past judgments or if they merely express
+  agreement or commentary.
+- Read and interpret these legal assertions for their effect on past case law, deciding
+  which serve to overrule previous judgments versus those that do not.
+- Your job is to carefully assess each given statement related to law and classify
+  it into either establishing new precedents or being consistent with old ones.
+- You will examine the content of various sentences to understand whether they overturn
+  previously established rules in the context of law, highlighting your analytical
+  skills.
+- Analyze the wording of each sentence carefully to assess if it overrides previous
+  judicial decisions or not.
+- The objective is to recognize sentences that convey a change in legal precedent
+  as opposed to those that simply reference or uphold prior rulings.
+- Your challenge is to interpret each sentence's legal significance, determining if
+  it nullifies any prior judgments or remains within the established judicial context.
+- The focus here is on understanding legal language and its implications for overturning
+  prior decisions made by courts.
+- You will evaluate legal sentences to determine if they are declaring a previous
+  decision as invalid or not.
+- "Your mission is to scrutinize each sentence\u2019s contribution to the evolution\
+  \ of legal doctrine, identifying overruling actions versus non-overruling confirmations."
+- The task involves sifting through legal terminology to identify sentences that represent
+  a departure from previously accepted judgments.
+- You will evaluate sentences based on their legal significance, identifying whether
+  they are making a precedent or reaffirming an existing one.
+- Assess and categorize provided legal assertions according to their potential to
+  change established jurisprudence, focusing on their overriding capabilities.
+- The task emphasizes legal comprehension and judgment, demanding a clear understanding
+  of when a statement acts as an overruling force in court decisions.
+- This exercise involves discerning the nature of legal statements regarding their
+  ability to overturn prior case law decisions. Legal reasoning skills will be advantageous
+  here.
+- Your analysis will focus on elements of legal text to make determinations about
+  their authority to overrule previous case law versus affirming it.
+- You'll need to apply your knowledge of law to assess whether each sentence provided
+  alters existing precedents or remains within established judicial interpretations.
+- Your task is to analyze given sentences to determine if they represent an overruling
+  of a previous legal decision or if they do not. Understanding the nuances of legal
+  language is essential.
+- Read each sentence carefully and decide if it serves to nullify prior legal judgments.
+  Skills in legal analysis will aid in this process.
+- Analyze the provided sentences and determine whether they are setting a precedent
+  by overruling previous cases or reaffirming existing rules.
+- This task examines your ability to discern the intention behind judicial statements,
+  particularly their role in either upholding or rejecting prior rulings.
+- Your focus will be on classifying statements according to their role in the law,
+  deciding if they invalidate previous rulings or maintain the status quo in judicial
+  decisions.
+- This task involves classifying sentences based on their legal implications, specifically
+  identifying whether they overrule established precedents or maintain them.
+- You are tasked with determining the nature of statements in law, focusing on their
+  role in either reaffirming or altering established legal precedents.
+- You will assess sentences within a legal framework and classify them based on their
+  authority over prior decisions, requiring thoughtful interpretation of legal language.
+- Your task is to read a legal sentence and determine if it nullifies any previous
+  decisions in law, known as overruling, or if it simply states a point without doing
+  so.
+- Encounter various legal sentences and practice critical thinking skills by determining
+  if they represent an overturning of former judicial opinions or an affirmation of
+  them.
+- "This task focuses on understanding the significance of legal language in terms\
+  \ of precedents\u2014does it create a new rule, or does it align with existing ones?"
+- Determine the nature of each sentence by identifying whether it introduces new insights
+  invalidating existing case law or remains within established boundaries of legal
+  interpretations.
+- Analyze the sentences provided, deciding if each one overturns existing legal precedent
+  or maintains it. Such analysis requires an awareness of how courts establish and
+  change laws.
+- Your role is to interpret various legal phrases and determine their influence on
+  existing precedential cases.
+ds_kwargs:
+  path: Lots-of-LoRAs/task274_overruling_legal_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task274_overruling_legal_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

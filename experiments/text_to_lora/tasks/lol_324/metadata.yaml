@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- Engage with a range of online perspectives and identify which ones are in agreement
+  with the main idea presented, versus those that challenge or dispute it.
+- You will evaluate a series of online remarks, determining if they indicate concurrence
+  with or opposition to a certain view.
+- Judge the sentiments expressed in online comments by categorizing them based on
+  whether they indicate consensus with a statement or push back against it.
+- This task calls for careful consideration of the language used in public comments
+  to categorize them effectively as either reflecting agreement or fostering discord.
+- "Analyze comments from digital platforms focusing on how they align with existing\
+  \ opinions \u2014 either reinforcing them through agreement or challenging them\
+  \ through disagreements."
+- Your job revolves around assessing public feedback online, making calls about whether
+  sentiment leans toward approval or rejection, considering aspects like tone and
+  context.
+- Analyze comments and categorize them as either 'agree' or 'disagree,' based on the
+  tone and content of the statements.
+- As you process these comments, aim to gauge public sentiment regarding specific
+  topics by categorizing remarks as supportive sentiments or as dissenting views that
+  might lead to disagreements.
+- Your task is to evaluate public comments and determine whether they express agreement
+  or disagreement. This requires analyzing the tone and content of the comments.
+- Assess various online discussions by identifying comments that express agreement
+  or disagreement. Consider both explicit opinions and more subtle nuances in the
+  statements made.
+- The objective is to characterize each comment based on the likelihood of it inciting
+  dissent amongst viewers, labeling them accordingly.
+- Engage in the analysis of social media comments to determine their classification.
+  Focus on identifying elements that lead to either agreement or disagreement.
+- The goal here is to closely observe how individuals express support for ideas in
+  online settings versus how they articulate disagreements. Your classification skills
+  will help illuminate public discourse trends.
+- As part of this task, your focus will be on public opinions expressed online. You
+  should determine whether a comment aligns with mainstream views (agree) or challenges
+  them (disagree).
+- Engage with online opinions and classify them based on their supportive or critical
+  nature toward a particular point of view. Contextual interpretation is crucial here.
+- You need to appraise social media comments critically and identify whether they
+  support or contradict prevailing thoughts in their context.
+- This task involves reflecting on public discussions to classify statements as either
+  agreeing with or opposing existing opinions. It requires sensitivity to nuance and
+  a keen understanding of social dynamics.
+- In this exercise, focus on understanding how public sentiment can be shaped through
+  commentary. Determine if each entry reflects agreement with prevailing notions or
+  presents points of contention.
+- In this exercise, you will read comments that may provoke differing public reactions.
+  Your role is to evaluate these expressions for their level of consensus or contention
+  in their messages.
+- Read through various comments and assess their sentiment, marking them as either
+  conflicting or harmonious based on expressed opinions.
+- You need to interpret sentiments expressed in online discussions, deciding if they
+  advocate for agreement or provoke disagreement. This involves understanding subtle
+  meanings behind expressions.
+- "Evaluate online commentary for sentiment analysis. Determine if the expressed ideas\
+  \ represent general consensus (agreement) or significant pushback against an idea\
+  \ (disagreement) \u2013 focusing on language cues throughout your analysis."
+- "This task centers around navigating through user-generated content and determining\
+  \ the nature of the commentary\u2014whether it\u2019s supportive or challenging."
+- Assess comments made on social media platforms for their stance. You need to identify
+  when a comment likely generates public discord or if it reflects acceptance of the
+  view being expressed.
+- Your work involves categorizing comments found in public forums based on whether
+  they express support for a viewpoint or challenge it sharply. The distinction can
+  be based on emotional tone and content specifics.
+- The task involves reading comments from social media and categorizing them as supportive
+  or dissenting. Consider how each comment might be received by others in the public
+  forum.
+- Engage critically with public commentary by deciding if statements align with prevailing
+  views or challenge them. A keen eye for emotional expressions can guide your decisions.
+- You will analyze various viewpoints expressed in public commentary. Your task is
+  to identify whether the comments lean towards agreement or disagreement, considering
+  factors that could spark debate.
+- This task involves reading user opinions shared online and determining if they reflect
+  an approved perspective or dissent against prevailing arguments, highlighting societal
+  divides in viewpoint.
+- Monitor public discourse through various comments and assess their implications
+  for either consensus or contention. Use your judgment to classify them effectively.
+- You will assess online feedback and classify it based on its potential for public
+  disagreement. Observing nuances in tone can assist you in your evaluation.
+- You will classify the nature of public comments by recognizing when potential disagreement
+  arises due to toxic arguments, controversies, or differing beliefs.
+- Analyze commenters' expressions for signs of agreement versus disagreement, considering
+  how conflicting opinions can reflect broader community sentiments.
+- 'You will classify public comments into two categories: agree or disagree. Focus
+  on identifying any signs of hostility, controversy, or differing opinions.'
+- Identify whether specific online user comments reflect concurrence with existing
+  ideas, feelings, or beliefs, or if they represent significant opposition to those
+  same concepts.
+- This task requires you to interpret comments and classify their sentiment as either
+  agree or disagree. Look for indicators of public disagreement, such as contentious
+  language or differing opinions.
+- Assess public comments on various subjects and classify them as either agreeing
+  or disagreeing. Your focus should be on the sentiments expressed in the comments
+  to gauge public reactions.
+- "In this exercise, you\u2019re tasked with gauging public sentiment expressed in\
+  \ comments, categorizing responses as agreeing with or countering an idea."
+- Your task is to evaluate public comments and determine whether they express agreement
+  or disagreement. This involves understanding the tone and implications of the comments.
+- Your job is to interpret comments found on various platforms, deciding if they align
+  with or oppose a certain viewpoint. This includes evaluating whether the comments
+  contain contentious or toxic elements.
+- In this task, you will read various comments from online discussions. You must classify
+  them into two categories based on whether they suggest an agreement or a disagreement
+  with ideas presented.
+- You will judge the content of user-generated comments by distinguishing between
+  supportive language and expressions of conflict based on underlying issues discussed.
+- Your role is to look at comments from the public and decide if they convey support
+  or opposition. This means recognizing subtle cues that indicate conflict or harmony
+  in opinions.
+- This task involves reviewing comments made in public forums and classifying them
+  according to whether they likely align with the idea presented or oppose it.
+- You're tasked with evaluating public remarks, identifying the degree of agreement
+  or opposition within each comment. Be aware of emotional triggers that may signal
+  disagreement.
+- Your task is to evaluate online comments and decide if they express agreement or
+  disagreement with the content being discussed.
+- You are tasked with classifying statements extracted from online conversations,
+  identifying whether each one expresses general support for an idea or raises disagreements
+  that could provoke varied reactions.
+- Your mission is to sift through statements found in digital forums and categorize
+  them into agree or disagree based on underlying opinions. Watch out for nuanced
+  rhetoric that indicates division.
+ds_kwargs:
+  path: Lots-of-LoRAs/task324_jigsaw_classification_disagree
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task324_jigsaw_classification_disagree
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Using your imagination and understanding of logical sequencing, create a reasonable
+  next statement following the prompted sentence.
+- Analyze how situations unfold based on cues within a provided sentence and articulate
+  what could happen next in a coherent manner.
+- This task requires you to think critically about character dynamics and storyline
+  flow as you create a logical next step following an introductory statement.
+- You'll take an existing sentence and build upon it, imagining what characters might
+  do or say next within the context provided.
+- Think critically about the given sentence to formulate what could reasonably come
+  after it, focusing on maintaining thematic and contextual clarity.
+- Given a starting sentence, you will generate a plausible continuation that fits
+  the narrative. Think about what makes sense and flows naturally from the provided
+  text.
+- For each provided sentence, devise a logical next statement that maintains coherence
+  and consistency within the context specified.
+- Given a starting sentence, your job is to think critically and creatively to produce
+  a logical next statement that flows naturally.
+- This task emphasizes understanding context and character dynamics through narrative
+  inference. Your function will be to envision likely reactions or events following
+  the initial input.
+- From the information in the given sentence, generate a plausible next sentence that
+  complements and expands on the described scenario.
+- The task involves producing a continuation for a scenario described in the initial
+  sentence, ensuring it is coherent and relevant.
+- You need to develop the storyline by adding the most fitting next statement to the
+  given sentence. This requires understanding the context and maintaining coherence.
+- Analyze the initial sentence closely to produce a logical next statement that maintains
+  consistency in theme and tone.
+- Your mission is to take an opening line and think about what could logically follow,
+  thereby shaping an ongoing thought or story.
+- Engage your analytical skills to propose what would come next in dialogue or action
+  after reading the given initial statement.
+- You are required to create a plausible follow-up statement based on an initial sentence.
+  This involves understanding the narrative flow and logical connections.
+- This task requires you to envision how a scenario unfolds by crafting an appropriate
+  next statement based on the preceding sentence's cues.
+- Imagine what might be said or done next after receiving the initial sentence. Think
+  critically about character actions or plot development.
+- Your task is to analyze a provided sentence and generate a plausible continuation
+  that makes sense in context.
+- The challenge lies in your ability to capture the essence of an initial statement
+  and project it forward logically into what might come afterward.
+- The challenge here is to take an incomplete scenario and offer a logical conclusion
+  or extension that reinforces what has been presented earlier.
+- This assignment involves inferring logical continuations for sentences, using imagination
+  paired with comprehension of character dynamics and settings.
+- This involves completing an incomplete thought by adding a sensible next statement,
+  ensuring it ties smoothly back to what has already been mentioned.
+- The task involves predicting a logical next statement based on the given sentence.
+  You must think critically about the context and relationship between ideas.
+- Take the existing situation from the provided sentence and expand upon it by suggesting
+  what could realistically happen next.
+- Here, you're called upon to exercise your imagination while adhering closely to
+  logical progression, completing a scenario based on hints from the existing sentence.
+- The assignment tests your ability to infer next steps in communication. Analyze
+  the initial sentence closely and articulate what logically aligns as the upcoming
+  thought or action.
+- Given a starting sentence, your challenge is to craft a plausible continuation that
+  fits smoothly with the preceding content, utilizing context clues to guide your
+  response.
+- The focus of this task is on continuity. You will connect ideas by crafting what
+  feels like the next most logical statement based on the provided content.
+- Your role is to interpret the context of a sentence and fabricate a continuation
+  that logically fits within that framework while advancing the plot or theme.
+- Interpret the context of a sentence you receive and produce what you believe would
+  be an appropriate next line, keeping it logically connected and relevant.
+- Your job is to extend a given sentence by producing the most fitting continuation.
+  Focus on maintaining coherence and logical flow while being imaginative.
+- The challenge lies in predicting what could logically happen following the given
+  sentence. Focus on concepts that fit well within the established context as you
+  create your response.
+- Read the starting sentence carefully and generate a next statement that logically
+  progresses from it while preserving narrative sense and flow.
+- You will use your imagination and reasoning skills to formulate the next logical
+  thought or action that fits seamlessly with the given statement.
+- Based on the information presented, create an appropriate continuation of the narrative.
+  Your response should make logical sense and align with prior details.
+- You need to analyze a provided statement and create a follow-up that makes sense
+  both grammatically and contextually, showcasing your ability to think critically
+  about text.
+- Consider the context of the given sentence and draft a believable continuation that
+  reflects the characters' thoughts, actions, or surroundings.
+- This task invites you to explore possibilities by generating statements that naturally
+  progress from initial sentences while reflecting realistic dialogue or actions.
+- Your objective is to complete a thought or scene initiated in a sentence with a
+  follow-up statement that is likely and makes sense within that context.
+- The assignment centers on interpreting an existing situation and creatively proposing
+  what could realistically happen next.
+- Your assignment is to creatively extend narratives by suggesting what happens next
+  after reading an initial sentence. Cohesion with the context is key.
+- Your job is to use inference skills to generate the most appropriate follow-up statement
+  after reading a sentence. The output should feel natural and cohesive within the
+  established context.
+- Using the initial sentence as a prompt, develop a next statement that aligns with
+  the situation described, taking into account character actions and emotions.
+- Your job is to extend a sentence you are given by writing a plausible follow-up
+  statement that connects smoothly with the original content.
+- Create a thoughtful addition based on the context of an opening line, looking for
+  ways to maintain continuity while introducing potentially new ideas.
+- "You\u2019ll analyze each sentence's context with imaginative reasoning to produce\
+  \ a next line that makes sense within the unfolding narrative or situation."
+- This exercise involves generating a plausible next statement based on a starting
+  sentence, focusing on maintaining coherence and narrative development.
+ds_kwargs:
+  path: Lots-of-LoRAs/task453_swag_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task453_swag_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

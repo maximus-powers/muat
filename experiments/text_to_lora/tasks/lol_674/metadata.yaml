@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Dissect the given list of questions and find the one that showcases issues with
+  spelling or grammatical format.
+- In this exercise, you will look through a series of questions to identify the one
+  that does not meet language standards due to errors.
+- Your objective is to spot the flawed question in a group by assessing language accuracy
+  and structure.
+- Peruse through a collection of inquiries, aiming to find and highlight one that
+  exemplifies flawed language use.
+- In this task, you must differentiate between well-structured queries and those that
+  show linguistic mistakes.
+- Your objective is to sift through a list of questions and spot the one that is not
+  structured correctly in terms of language.
+- "Go through the questions you\u2019re given and check for standard English usage.\
+  \ Point out any query that lacks proper structure or contains errors."
+- Evaluate the provided queries based on their adherence to correct grammatical rules
+  and identify any that do not meet these standards.
+- The goal is to sift through a set of queries and mark any that are badly constructed
+  or difficult to understand.
+- Look through the supplied queries and identify any that lack clarity due to grammatical
+  or spelling mistakes.
+- In this task, you will evaluate a series of queries to identify which one contains
+  grammatical, punctuation, or spelling mistakes.
+- "Get ready to analyze some questions\u2014you'll need to locate which one has issues\
+  \ with correct phrasing or spelling. A keen eye for detail will serve you well."
+- In this task, you must review multiple questions and determine which one contains
+  errors in how it is phrased.
+- Analyze the provided list of queries and determine which one lacks proper grammar,
+  punctuation, or spelling.
+- You will examine a list of questions and find the one that does not follow standard
+  language conventions.
+- You will examine different questions and pick out the one that demonstrates issues
+  with its structure or spelling.
+- Focus on the provided queries and identify the one that lacks clarity or proper
+  construction in written form.
+- Your challenge consists of comparing multiple questions and recognizing the single
+  instance that shows flawed language usage. Knowledge of grammar is key in this evaluation.
+- Go through the set of queries and detect any that do not conform to expected language
+  standards or clarity.
+- Critically examine the provided list of queries to catch erroneous grammar or syntax
+  in one of the questions.
+- You will be evaluating several inquiries with a critical eye for any mistakes in
+  grammar or punctuation.
+- Examine queries for general language use and pinpoint which question fails due to
+  improper word usage or incorrect punctuation marks.
+- Examine the batch of questions critically to uncover which one contains mistakes
+  or lacks clarity in expression. Strong analytical skills are valuable for this task.
+- The task requires you to review various queries and find the one that lacks proper
+  sentence structure or has noticeable spelling issues.
+- This task requires you to evaluate several questions and select the one that shows
+  significant errors in expression or formatting.
+- Look through the set of questions attentively, determining which phraseology stands
+  out due to clear misrepresentations of standard grammar rules.
+- The task at hand is to detect linguistic imperfections by evaluating multiple queries,
+  determining which question fails to meet grammatical expectations.
+- The challenge lies in assessing various inquiry statements and determining which
+  one is grammatically flawed or inadequately phrased.
+- This task challenges you to find linguistic faults by identifying questions with
+  significant grammatical issues among otherwise valid statements.
+- Your responsibility is to scrutinize a list of queries and find any grammatical
+  inaccuracies within them. Showcasing attention to detail in writing is imperative
+  for this role.
+- Examine the collective questions for compliance with grammatical norms, seeking
+  out any misconstructed phrases.
+- You need to identify language errors among presented queries, focusing on finding
+  the poorly structured question.
+- You need to evaluate a series of questions and determine which one is not written
+  properly, considering aspects like grammar and punctuation.
+- The job entails reviewing multiple questions, aiming to pinpoint the one that reflects
+  poor grammatical quality or expression.
+- The objective here is to look for the poorly constructed question in a list and
+  identify it based on mistakes in its syntax or overall clarity.
+- This task is about identifying language errors within a series of questions, specifically
+  looking for ungrammatical constructions.
+- Your task is to identify queries that are poorly formed, looking for mistakes in
+  grammar, punctuation, or spelling.
+- You have a series of questions in front of you; find the one that stands out due
+  to grammatical or syntactical flaws.
+- Examine the given queries and select the one that has errors in grammar or punctuation.
+- You must navigate through a series of queries, seeking out the one that is least
+  well-formed in terms of language use.
+- Analyze the set of questions and identify the one that demonstrates irregularities
+  in writing conventions or structural issues.
+- You will need to assess questions based on linguistic precision, identifying any
+  that falter in clear communication due to structural flaws.
+- The task calls for careful examination of several inquiries in search of any grammatical
+  flaws or structural issues present in one.
+- By assessing the queries, determine which one lacks clarity or correctness due to
+  grammatical or spelling errors.
+- Identify the query within a given list that fails to meet grammatical norms or conventions.
+  Your understanding of language structure will be tested here.
+- Dissect a group of questions and discover which one stands out due to poor structuring
+  or typos. A command of linguistic rules will guide your assessment.
+- Examine the given set of queries carefully to pick out the one that does not adhere
+  to proper language structure or clarity.
+- Your assignment involves examining questions for structural flaws, focusing on spelling,
+  grammar, and punctuation issues.
+ds_kwargs:
+  path: Lots-of-LoRAs/task674_google_wellformed_query_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task674_google_wellformed_query_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

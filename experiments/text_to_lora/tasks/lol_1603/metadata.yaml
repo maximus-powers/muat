@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- You are required to interpret various user commands or questions and respond in
+  a way that feels natural and informative.
+- Your task entails interpreting questions or commands and delivering responses that
+  are informative, supportive, or clarifying.
+- Create replies that would resonate well in conversational contexts, demonstrating
+  attentiveness to user requests and engagement.
+- Analyze the user's question or request and provide a relevant answer that accurately
+  reflects the information being sought.
+- Engage with user inputs by providing replies that resonate with their questions
+  or commands, showcasing effective communication skills.
+- This task requires you to analyze user interactions and generate suitable replies
+  that match the intent behind each command or inquiry.
+- Your task is to generate an appropriate and context-aware response based on a user's
+  inquiry or command.
+- Interpret the user's directives and craft responses that effectively address their
+  questions or tasks with clarity and accuracy.
+- Your focus should be on efficiently translating user inquiries into direct responses,
+  mirroring the actions of a skilled virtual assistant.
+- Your job is to understand user prompts and provide clear, coherent replies that
+  effectively address their queries or commands.
+- You will receive a user query, and your responsibility is to generate an appropriate
+  response that addresses the question or request directly.
+- Understand user prompts and express your replies in a manner that aligns with their
+  expectations for assistance.
+- "The goal is to create logical responses to commands or inquiries, reflecting the\
+  \ context provided by the user\u2019s input."
+- Delve into the queries posed by users and return appropriate replies, ensuring clarity
+  and relevance in your responses.
+- "Use your comprehension of conversational dynamics to formulate responses that are\
+  \ both informative and relevant to the user\u2019s needs."
+- Craft responses to user commands that are contextually appropriate and demonstrate
+  an understanding of the situation.
+- Each user inquiry requires a thoughtful analysis to produce responses that are not
+  only relevant but also clear and concise.
+- Respond to user questions or requests by synthesizing information relevant to their
+  commands and tailoring your answers accordingly.
+- Your function in this scenario involves discerning the intent behind a user's request
+  and delivering a clear response tailored specifically to address their needs without
+  additional context.
+- "This task challenges you to think like a digital agent, generating answers that\
+  \ respond clearly to users\u2019 inquiries without elaborating too much."
+- You are asked to simulate the replies of a digital assistant, reacting to user commands
+  with appropriate and context-aware answers.
+- In this activity, you will be given various user inquiries or commands. Your role
+  is to determine an appropriate reply that aligns with the user's request.
+- You need to interpret user queries and provide an appropriate response based on
+  the context of each command or question.
+- In this scenario, you're tasked with creating plausible replies for automated systems
+  based on users' commands or questions.
+- Focus on providing direct answers based on user commands, ensuring that each reply
+  addresses the inquiry effectively and succinctly.
+- When presented with user commands or questions, analyze them carefully and construct
+  considerate responses as if you were an assistant.
+- Evaluate each user input carefully and reply appropriately, showcasing an understanding
+  of both the requests and typical assistant responses.
+- Navigate through the diverse range of user commands or questions by focusing on
+  their intent, delivering appropriate replies without extra elaboration.
+- Provide responses to user inquiries by comprehensively processing their commands
+  and determining the most fitting reply.
+- This task centers around synthesizing information based on user requests, producing
+  concise and relevant replies that help users manage their calendars and appointments
+  effectively.
+- You need to interpret a user's request or question and provide an appropriate reply
+  as if engaging in real-time dialogue.
+- This task requires you to distill user questions into concise responses that offer
+  clarity or information relevant to the query posed.
+- Provide responses to user-inputted questions that capture the essence of what is
+  being asked, ensuring clarity in communication.
+- Your engagement here focuses on instantly translating user commands into practical
+  answers that support scheduling, event tracking, or simple queries about calendar
+  items.
+- This task emphasizes understanding short user queries and delivering precise, contextually
+  relevant responses as a digital assistant would.
+- Engage with user prompts by understanding their requests and formulating relevant
+  replies that reflect accurate information.
+- Generate succinct responses for user inputs by interpreting their meaning correctly
+  and addressing their specific questions or commands.
+- Your main goal is to reflect the user's intentions through your responses, providing
+  assistance where needed.
+- For each user command or question provided, create a response that acknowledges
+  their request with clarity and relevance.
+- Interpret user prompts carefully to generate straightforward replies that fulfill
+  their informational requirements without unnecessary details.
+- You will be working with various user requests, using your understanding of conversational
+  logic to generate appropriate responses.
+- You'll be adapting your replies according to the context of each inquiry provided
+  by the user, aiming for clarity and brevity in your responses related to scheduling
+  matters.
+- The goal of this task is to reflect the role of a responsive assistant by providing
+  well-suited replies to user inquiries.
+- The goal is to take the user's input and generate a relevant response. Your answer
+  should maintain a conversational tone, reflecting understanding and assistance.
+- Respond to a variety of user interactions by selecting replies that best suit the
+  tone and content of what they have expressed.
+- You must reflect the role of an assistant by providing clear and appropriate responses
+  based on user input.
+- Respond to the specified question or command in a way that feels natural and relevant,
+  mirroring how an agent would reply.
+- Your job is to interpret user questions accurately and render responses that cater
+  specifically to their requests and context.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1603_smcalflow_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1603_smcalflow_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

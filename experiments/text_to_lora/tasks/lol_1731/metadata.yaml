@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- You will interpret information from a provided text to assess the validity of a
+  statement or claim made in a question.
+- Engage with a short description of a concept and use it to evaluate which of the
+  two statements matches the provided information accurately.
+- Your responsibility is to interpret insights from a short reading exercise and apply
+  them in answering related questions accurately.
+- Your task is to read a brief passage and understand the information provided. You
+  will then answer a question based on that paragraph, relying on your comprehension
+  skills.
+- You are expected to navigate between what is stated in the passage and what is implied
+  by the question, applying logical reasoning.
+- Engage with an informative passage as part of this task. After reading, you'll face
+  questions that require insight into what you've read; select an appropriate answer
+  reflecting this understanding.
+- Analyze a given text and respond accurately to questions that test your comprehension
+  of the content presented in that text.
+- Your objective is to read critically, draw connections from the provided text, and
+  select an answer that reflects said connections in response to an inquiry.
+- You will evaluate a short passage and answer a related question by identifying the
+  correct choice from two options based on the content.
+- Examine the content of a brief passage, then determine how it informs or relates
+  to the posed question in order to provide an accurate response.
+- Review the provided content, identify key elements relevant to the question, and
+  make a choice that aligns with your interpretation of the text.
+- Analyze a short written passage to fully grasp its meaning. You will then be required
+  to use this comprehension to answer an associated question correctly.
+- Read through a short paragraph that explains a factual concept, and then consider
+  a question that tests your grasp of that concept. Choose from two options based
+  on your inference from the passage.
+- You are tasked with reading and comprehending concise information presented in paragraph
+  form, which must inform your selection for the related question that follows.
+- Engage actively with factual descriptions by interpreting their meanings, leading
+  you to confidently respond to subsequent inquiries regarding those texts.
+- Read through the provided text carefully. The goal is to comprehend its message
+  and use that understanding to choose the right answer to the question that relates
+  to it.
+- Make sense of the paragraph provided, drawing conclusions and insights that will
+  yield the correct response to the associated question.
+- Utilize your reading comprehension skills to analyze a paragraph and determine the
+  correct response to an associated question based on your understanding of the text.
+- In this exercise, determine answers based on textual evidence found in a brief paragraph
+  that directly relates to inquiries posed afterwards.
+- Read the provided content strategically, as it contains relevant information necessary
+  for answering the subsequent question accurately. Your analytical thinking will
+  aid in choosing correctly.
+- Your task consists of reading material critically and providing answers rooted in
+  the context provided by that material, showcasing synthesis and analysis skills.
+- You will reflect on the information contained in a short paragraph and use that
+  knowledge to choose the right answer concerning the context.
+- Read a brief text, then respond to a question that asks you to compare or contrast
+  specific details mentioned in the paragraph.
+- This task requires you to read a short paragraph, grasp its meaning, and provide
+  an answer to a specific inquiry that relates directly to that text.
+- This task requires you to distill essential points from a concise paragraph to respond
+  accurately to an associated question.
+- Use context clues within a short excerpt to make an informed decision regarding
+  which of two simplistic statements is correct based on your reading.
+- The aim is to interpret key details from a small section of text and make an informed
+  decision when addressing a related question based on that text's core message.
+- The goal is to interpret critical ideas in a short reading passage and connect those
+  concepts logically when responding to relevant inquiries.
+- Analyze the given text carefully, focusing on key details that will help you determine
+  the correct answer to the question posed.
+- "Grasp the essence of what\u2019s described in a brief passage and connect this\
+  \ understanding when addressing an ensuing question, ensuring your choice is well-aligned\
+  \ with what you learned."
+- Examine how specific details within a passage inform an ensuing question; then choose
+  your best response supported by said details.
+- Your role is to process information from a paragraph and use it to effectively answer
+  a subsequent question about the text.
+- In this task, you are provided with information in the form of a small paragraph.
+  Use this information to inform your choice when answering a question related to
+  what you have read.
+- In this task, you will interpret a short text and use it to respond to a specific
+  question. Recognizing key details within the paragraph is essential for selecting
+  the right answer.
+- The task requires you to extract information from a textual source, ensuring that
+  your interpretation aligns with what is being asked in the related question.
+- Use critical thinking to evaluate a brief text followed by a related question. Your
+  aim is to extract relevant knowledge from the paragraph to produce your answer.
+- Engage with specified information in written form, followed by questioning that
+  tests your grasp of that material through logical reasoning.
+- Your goal is to read and understand a small paragraph discussing an idea or fact.
+  Based on that understanding, you will need to choose an accurate answer to a related
+  question posed afterward.
+- Your duty is to extract key information from concise texts and accurately respond
+  to questions regarding their content, leading to conclusions that align with the
+  text's intent.
+- This task requires you to interpret a brief passage and apply your comprehension
+  skills to select the appropriate answer to a question derived from it.
+- Comprehend and interpret information presented in a brief paragraph. A subsequent
+  question will assess your understanding, prompting you to select the most suitable
+  answer based on that comprehension.
+- Interpret a given piece of writing and decide which answer best fits the inquiry
+  related to that text.
+- Analyze the content of a short passage and draw conclusions from it to respond to
+  a related question.
+- You will evaluate brief written entries and then use your comprehension skills to
+  address specific questions about their content, drawing insights directly from what
+  you've read.
+- In this activity, you will analyze a paragraph to extract key information that helps
+  answer a specific question posed about it.
+- Consider both factual knowledge and context from a short narrative or explanation,
+  allowing you to respond meaningfully to questions posed afterward.
+- Your job is to evaluate the information in a short paragraph and thoughtfully consider
+  a follow-up question, selecting the option that best aligns with what you read.
+- The task involves reading a short text and answering a question based on the information
+  contained in that text. You should understand the details and context to derive
+  the correct answer.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1731_quartz_question_answering
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1731_quartz_question_answering
+user_prompt_template: '{task_def}
+
+
+  {problem}'

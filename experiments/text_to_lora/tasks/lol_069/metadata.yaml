@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- Use your critical thinking skills to navigate through story elements. You're selecting
+  the most appropriate middle segment that brings harmony between what starts and
+  what ends.
+- In this exercise, assess which middle statement fits best within the context of
+  a provided story, ensuring that it makes sense within the broader narrative framework.
+- In this activity, you'll encounter short tales, requiring you to discern which of
+  two written options serves as an appropriate link in developing a coherent story.
+- This activity entails evaluating two continuations of a narrative, identifying which
+  one creates a more plausible transition between the setup and resolution of the
+  story.
+- Your role is to scrutinize a short narrative and select the middle section that
+  best aligns with both the opening and closing, ensuring that the overall story makes
+  sense.
+- Your task is to evaluate a brief story and determine the most logical middle part
+  that fits with the beginning and ending provided.
+- In this exercise, determine which of two middle sentences enhances coherence in
+  a narrative, requiring attention to detail in storytelling.
+- Delve into authorship by selecting how best to connect your understanding of storytelling
+  elements through choosing an appropriate flow between defined segments of text.
+- Scrutinize given story parts to select an option that not only fits thematically
+  but also enhances overall storytelling clarity.
+- You'll be working with concise stories where your goal is to select a middle segment
+  that connects effectively with both its beginning and end for overall coherence.
+- Your job is to read a brief narrative and discern which of two statements best fills
+  in the middle section, ensuring that the entire story flows well together.
+- Your task involves analyzing a short story with a clear beginning and ending. You'll
+  evaluate two different middle statements to determine which one logically connects
+  the start to the conclusion.
+- "You\u2019ll be challenged to find harmony in storytelling by identifying which\
+  \ of two potential middles complements both beginnings and endings provided in short\
+  \ narratives."
+- Your job is to discern which of the two provided middle sentences best supports
+  a seamless transition between the established beginning and ending of a story.
+- The task requires you to think critically about storytelling. Identify which of
+  the two provided middle options complements the rest of the narrative most effectively.
+- You need to evaluate a short story and identify which middle statement fits best
+  with the beginning and ending of the tale to create a logical flow.
+- In this exercise, you will evaluate a brief narrative by analyzing two potential
+  middle segments, selecting the one that enhances coherence and logical flow.
+- This task is about reading narratives carefully to choose the option that logically
+  progresses from the opening statement to the concluding remarks.
+- In this challenge, you will scrutinize short narratives, deciding which middle sentence
+  integrates best with its preceding and following parts for enhanced coherence.
+- You will decipher how each middle sentence serves the overall plot structure within
+  a short story scenario. Choose wisely based on what feels right contextually!
+- You will evaluate a short tale by considering how well each middle sentence fits
+  within its context, emphasizing logical sequence and plausibility.
+- "Identify which middle statement strengthens narrative consistency in a short story\
+  \ you've read. Evaluate each option\u2019s relevance to enhance understanding of\
+  \ character actions and motivations."
+- Consider the development of a plot as you read through an introductory passage,
+  two contrasting middle components, and a concluding statement. Determine which middle
+  aligns better with the overall tale.
+- Your responsibility is to review possible middle segments in short stories, focusing
+  on how well they align with both opening scenarios and concluding thoughts.
+- Engage with short stories and determine which of two provided middles best advances
+  the plot while making sense of the surrounding context.
+- "For this exercise, you\u2019ll be examining story flow and coherence between parts\
+  \ by making an informed selection from provided options for the middle segment of\
+  \ narratives."
+- The focus of this task is on narrative continuity. Assess two potential continuations
+  for a story and select the one that fits most naturally into the plot.
+- This task focuses on your narrative judgment skills. You will decide which option
+  enriches the storytelling experience by logically linking different parts of a tale
+  together.
+- Navigate through a short story by selecting one middle statement that connects smoothly
+  with both the starting point and ending, which requires analytical thinking about
+  plot structure.
+- Your job in this task is to interpret storytelling elements, deciding which of two
+  possible developments creates a more believable flow in the narrative structure.
+- You'll analyze short stories by recognizing which middle sentence best propels the
+  story towards its conclusion, making sure all elements fit together meaningfully.
+- Your job is to evaluate two potential segments of a story, determining which one
+  enhances the plausibility of the overall narrative, thus reflecting your narrative
+  judgment.
+- Engage with short narratives by examining two options for continuity; select the
+  one that most plausibly advances the storyline from start to finish.
+- You will be given a story framework consisting of a beginning and ending, along
+  with two potential continuations. Choose the option that maintains the story's integrity.
+- "This task invites you to delve into imaginative stories, selecting a middle segment\
+  \ that aligns well with individuals\u2019 expected actions or events in order for\
+  \ the tale to feel complete."
+- As part of this task, you will use critical thinking skills to analyze which option
+  strengthens the story's integrity by connecting its various segments thoughtfully.
+- Your task is to assess a short narrative by selecting a middle statement that logically
+  connects the beginning and the ending.
+- In this challenge, you'll read a condensed story and must decide which option in
+  the middle is the most appropriate for making the entire narrative plausible and
+  coherent.
+- Delve into narrative analysis by selecting between two potential narrative progressions,
+  ensuring that your choice maintains overall logical consistency within the structure
+  of the story.
+- Your role is to critically assess two potential continuations of a story to decide
+  which one ensures a consistent narrative flow throughout.
+- In this task, ensure narrative integrity by choosing between two potentially relevant
+  middles based on how coherently they connect with what precedes and follows them.
+- Engage with a structured story where you will decide which middle statement aligns
+  best with the overall plot, showcasing your comprehension of narrative continuity.
+- This activity challenges your understanding of narrative structure. You'll determine
+  which middle statement strengthens the connection between the beginning and end
+  of a short story.
+- Your responsibility is to sift through elements of storytelling and identify which
+  middle sentence best supports overall understanding when bridging introductory statements
+  with final thoughts.
+- Analyze the context of a story segment and choose which middle statement maintains
+  coherence and enhances the storyline from start to finish.
+- "You are tasked with reading through narratives and identifying which middle line\
+  \ logically follows from the characters\u2019 motivations and actions illustrated\
+  \ in the beginning."
+- This task involves synthesizing storytelling elements into judgment calls about
+  coherence, particularly in choosing between two contrasting developments in a concise
+  narrative.
+- Your mission is to read through a structured narrative and pick out which statement
+  effectively bridges the opening and closing sections for seamless storytelling.
+ds_kwargs:
+  path: Lots-of-LoRAs/task069_abductivenli_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task069_abductivenli_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

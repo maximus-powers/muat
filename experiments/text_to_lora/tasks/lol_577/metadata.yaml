@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- You'll need to interpret statements in conversations about geographical matters,
+  labeling them according to whether they belong to the questioning user or the informative
+  assistant.
+- Your objective is to label conversation segments accordingly, recognizing which
+  statements illustrate user curiosity versus those that contain informative replies
+  from assistants.
+- You are tasked with identifying the source of statements within geographical dialogues,
+  classifying them as user-generated inquiries or assistant-provided responses.
+- "You must analyze conversational exchanges discussing geographic topics and classify\
+  \ each component as originating from either a user inquiry or an assistant\u2019\
+  s reply."
+- In this task, you'll differentiate between two conversational roles within dialogues
+  focused on geography, determining if the lines are spoken by the user or the assistant.
+- Your role is to classify segments of dialogues about geography, noting whether they
+  are expressed by the user or replied to by the assistant.
+- Engage with snippets of conversations related to geographic matters and determine
+  if they reflect user queries or assistant explanations, showcasing your understanding
+  of speaker dynamics.
+- Analyze conversations centered on geography topics, labeling each input as either
+  that of an individual seeking knowledge or an aide delivering it.
+- Your assignment involves discerning conversational roles in dialogues centered on
+  geographic themes, identifying inquiries posed by users against informative statements
+  made by assistants.
+- Examine conversations pertaining to geography. Classify each line of dialogue accurately
+  based on whether it's spoken by the user or offered by the assistant.
+- In this task, your goal is to distinguish between user input and assistant responses
+  within dialogues that discuss geographic entities and locations.
+- Your goal is to assess dialogues relating to geographical inquiries and recognize
+  which parts are voiced by users versus those articulated by assistants.
+- In this classification task, your focus is on recognizing speech patterns in dialogues
+  about geography to distinguish between questions from users and answers from assistants.
+- "You will analyze dialogues revolving around geographic discussions and classify\
+  \ them into two categories based on their speaker\u2014a user asking questions or\
+  \ an assistant providing answers."
+- This task challenges your ability to identify the speaker in dialogues about geographical
+  facts, recognizing whether they are inquiries or informative statements.
+- Interpret the context of a dialogue to classify who is speaking, considering whether
+  it presents information or seeks answers regarding geographic subjects.
+- You will review each dialogue segment and categorize it by identifying whether it
+  represents a user's inquiry or an assistant's response.
+- You need to evaluate parts of dialogues and assign them to either the user or the
+  assistant based on their contributions to geographical discussions.
+- "For each dialogue segment provided, identify who is speaking\u2014either the inquisitive\
+  \ user or the knowledgeable assistant\u2014in discussions concerning geographical\
+  \ matters."
+- In this exercise, evaluate dialogic exchanges centered around geographic information,
+  identifying whether they come from users seeking knowledge or assistants responding
+  to requests.
+- This task involves explorative analysis of dialogues with a geographic focus, requiring
+  you to discern who is making statements at any given point.
+- Analyze portions of dialogues centered around geographic topics, discerning whether
+  they express thoughts from users engaging in inquiry or responses from knowledgeable
+  assistants.
+- Your task is to determine whether a given dialogue line originates from the user
+  or the assistant based on the content of the conversation.
+- Your challenge is to sift through geographic discussions in dialogues and accurately
+  label whether each line is from the user or from the assistant providing geographic
+  insights.
+- Analyze a segment of dialogue to discern whether it is initiated by the user seeking
+  knowledge or by the assistant offering insights.
+- Focus on distinguishing between two roles in a conversation about geographic themes.
+  Identify which parts are from users and which are from assistants.
+- In this task, read through a conversation and categorize each part as either originating
+  from the user interested in learning or from the assistant responding with information.
+- Assess short dialogues about geographic subjects, making distinctions between comments
+  made by users wanting information and responses from assistants knowledgeable about
+  those topics.
+- You should read through dialogues and identify if the given statement originates
+  from the user or the assistant, especially when it pertains to geographical discussions.
+- Your goal is to evaluate a conversational exchange and label each part as either
+  coming from the user or the assistant, particularly in the context of geography.
+- The objective is to evaluate interactions discussing geographic themes and categorize
+  each line as belonging to either a curious user or a knowledgeable assistant.
+- Focus on understanding and analyzing statements made within dialogues around geographical
+  topics, determining their source as either a user's question or an assistant's reply.
+- You will engage with a series of dialogues aimed at geographic discussions. The
+  essence of this task is to classify each segment as belonging to either the user
+  or the assisting entity.
+- Your job is to parse dialogues about geography, isolating whether they are questions
+  posed by users or explanations provided by assistants in response.
+- "You'll be identifying and categorizing lines in dialogues to see who is participating\u2014\
+  users who ask questions or assistants who provide knowledge about geographical matters."
+- In this task, work through discussions that center on geographic topics and assess
+  whether statements are contributed by a curious user or an informative assistant
+  response.
+- In this task, you are required to classify statements in dialogues about geographic
+  subjects by identifying if they are made by someone seeking information (the user)
+  or someone providing it (the assistant).
+- Analyze conversational exchanges to classify each statement according to its speaker,
+  noting whether it's a user's comment or an assistant's response on geographic topics.
+- The task involves analyzing dialogues on locations and geopolitical subjects. Recognize
+  which participant contributes each part of the dialogue, distinguishing between
+  user and assistant exchanges.
+- Engage with dialogues that involve discussions of geographic entities, identifying
+  if they stem from user curiosity or assistant expertise.
+- "Assess the provided dialogue in terms of content and style to decide if it originates\
+  \ from the user\u2019s inquiries or the assistant\u2019s informative responses."
+- The focus of this task is to discern between the contributions of a user and an
+  assistant in a conversation centered on geographical entities and locations.
+- Parse through dialogues discussing geographic matters to ascertain whether statements
+  originate from users exploring topics or from assistants giving relevant insights.
+- Your job is to discern the dialogue roles in conversations concerning geography.
+  This involves recognizing typical patterns of user inquiries and assistant responses.
+- Review conversations concerning geographical questions and determine who is asking
+  for information and who is responding. The focus here is on conversational roles
+  within a geographic context.
+- This task requires you to sift through spoken dialogue to infer the speaker's identity,
+  focusing on their role as either a curious user or an informative assistant.
+- The objective of this task is to evaluate lines spoken in geographic discussions
+  and clarify which are attributed to the inquisitive user and which are supplied
+  by knowledgeable assistants.
+- You will evaluate conversational exchanges to identify the speaker's role in discussing
+  geographical topics, distinguishing between user inquiries and assistant replies.
+ds_kwargs:
+  path: Lots-of-LoRAs/task577_curiosity_dialogs_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task577_curiosity_dialogs_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

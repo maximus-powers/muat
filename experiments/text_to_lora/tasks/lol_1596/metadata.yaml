@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- You are called to reflect on relational scenarios by articulating potential motives
+  behind character decisions that influence their interactions with others.
+- In this task, focus on discerning a person's intent based on their action in an
+  event. Understanding human motivations is key to expressing plausible reasoning.
+- For each action presented, think about what might inspire that action and succinctly
+  explain the underlying intention of the person involved.
+- Explore motivations of individuals based on their actions described in different
+  scenarios, highlighting their reasoning.
+- The task invites you to unpack human motivations showcased in single actions or
+  events. Use your understanding of goal-oriented behavior to guide your analysis.
+- Your assignment is to evaluate a presented action by a person and communicate their
+  intentions driving that choice.
+- Each input describes an action performed by someone, and you need to express what
+  they hoped to achieve by doing it. Connect their behavior to possible intentions.
+- You'll explore the relationship between an event and its actor, aiming to articulate
+  the reasons motivating that person's engagement in the action.
+- Your job is to capture the essence of why a person takes specific actions in the
+  context of a given scenario or event.
+- You must examine the action taken by a person in an event and convey their intent
+  succinctly.
+- Investigate the motivations driving individuals in certain circumstances, explaining
+  what compels their actions.
+- This task requires you to think about the motivations behind a person's actions
+  in various contexts. Identify their purpose and summarize it succinctly.
+- Delve into the motivation behind a specific action carried out by an individual
+  in a scenario, providing a concise statement of intent.
+- The task involves interpreting a situation where someone acts and expressing their
+  motivation clearly and directly.
+- Reflect on a specified activity and discern why it was done by analyzing possible
+  intentions or objectives of the person involved.
+- Analyze an action performed by a person and articulate their underlying reasons
+  for doing it. Consider the context that drives people to act.
+- Delve into an action performed by an individual and succinctly articulate their
+  underlying motivations for the act.
+- Analyze the provided event and determine why the person involved might have acted
+  that way, focusing on their underlying intentions.
+- Your role is to create a plausible reason for why an individual engages in a specific
+  action, reflecting on their potential motivations.
+- Examine person-oriented events and articulate potential intentions behind specific
+  actions. Utilize creative thinking related to human psychology and social dynamics.
+- For each narrative prompt, deduce the intent behind a person's actions, describing
+  their possible goals or desires briefly.
+- Reflect on the event presented and describe what motivates the person to carry out
+  the action mentioned.
+- When presented with an action, hypothesize about the reasons that could lead someone
+  to perform that action and summarize it clearly.
+- Delve into scenarios where a specific action is taken by an individual, thinking
+  about what their motivation might be. This requires imaginative reasoning about
+  human behavior.
+- You are required to analyze an action taken by a person and articulate the underlying
+  reason or intent for that action.
+- Your task is to infer the motivations behind a person's actions in a given event.
+  This requires understanding human behavior and intent.
+- For each action stated, determine the reason that drives the person to take that
+  particular step.
+- This task focuses on uncovering the motivation behind someone's action during an
+  event, emphasizing critical thinking about human behavior.
+- You will examine an event featuring a person, and your job is to articulate their
+  intention for doing something. Focus on the emotional or practical reasons that
+  could drive their behavior.
+- "Consider an event involving a person\u2019s behavior and provide insight into what\
+  \ they intended to accomplish through that act."
+- Your role is to reflect on an event and express the intent of a person acting in
+  that situation, which gives depth to simple actions by revealing what drives them.
+- Provide insight into the underlying reasons for a person's conduct within an event
+  context by identifying their intent.
+- Consider the context of an event and express why the individual involved may have
+  chosen to take that action.
+- Engage with a scenario featuring individual actions, aiming to identify and summarize
+  the reasoning behind those actions.
+- Your goal is to articulate the rationale behind a person's actions based on the
+  context given in the task.
+- Analyze the provided event involving a person and express the underlying intent
+  or purpose of that action.
+- The objective is to deduce the intent behind an individual's behavior in response
+  to a specified event.
+- The objective is to understand and articulate why a person acts in a certain way
+  in a described event.
+- Analyze a specific event where one person is acting and provide insight into why
+  they might have made that choice. This helps in exploring motives and intentions
+  comprehensively.
+- Your role involves thinking critically about an event where someone acts, interpreting
+  their motivation, and summarizing it in clear language.
+- Synthesize context from events to express clearly what might motivate someone's
+  response or behavior.
+- Explore the meaning behind a person's decision to act in a certain manner. Understanding
+  the context and possible reasons for their behavior is key to fulfilling this task.
+- Translate a provided event into an explanation of what the person hopes to achieve
+  through their actions.
+- Interpret an event involving a person and determine the rationale behind their actions.
+  Consider personal, emotional, or situational factors that influence behavior.
+- For each situation described, think critically about the associated emotional or
+  practical motivations fueling a person's choices within that context.
+- The focus here is on discussing the reasoning behind someone's behavior as it pertains
+  to specific events highlighted.
+- Your mission is to capture the reasons motivating an individual's behavior within
+  given contexts, highlighting their decision-making process.
+- Provide a concise reasoning for why PersonX engages in a particular behavior during
+  an event. Think about what they hope to achieve.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1596_event2mind_text_generation_2
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1596_event2mind_text_generation_2
+user_prompt_template: '{task_def}
+
+
+  {problem}'

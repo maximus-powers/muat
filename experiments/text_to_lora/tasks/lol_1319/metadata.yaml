@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- The goal is to find and provide the correct 3-digit code that represents a country's
+  barcode system, indicating products from that nation.
+- Your task involves identifying and providing the barcode prefix associated with
+  a specific country. This requires knowledge of international standards for product
+  barcoding.
+- Your responsibility is to match country names with their respective barcode prefixes.
+  This requires familiarity with global trade identification standards.
+- Engage with international commerce by identifying the barcode prefixes associated
+  with different countries, contributing to broader knowledge about market dynamics.
+- This task is about pairing country names with their respective barcode prefixes,
+  enabling better navigation in international trade contexts.
+- You will be working with a list of countries and providing their barcode prefixes,
+  which aids in understanding product sourcing and categorization.
+- The aim is to correctly identify and state the barcode prefix for each country provided
+  based on existing standards.
+- You need to leverage knowledge of product identification codes to find and present
+  the appropriate barcode prefix for different countries.
+- This exercise involves listing out barcode prefixes for countries, illustrating
+  the interconnections between geography and product identification.
+- Identify and return the proper barcode prefix for a given country. This indicates
+  the ability to reference international standards for product identification.
+- "You\u2019ll be examining countries and determining their official barcode prefixes,\
+  \ ensuring accurate product categorization globally."
+- "The task involves recognizing and returning the numeric code that denotes where\
+  \ products are manufactured based on their origin country\u2019s barcode standard."
+- Your objective is to provide the correct prefix used in barcodes for a given country.
+  Understanding how barcoding works and which prefixes apply to each nation is essential.
+- Your task is to identify the barcode prefix for a specific country. This requires
+  knowledge of barcode systems and the ability to locate relevant information.
+- You need to look up and provide the specific barcode prefix that corresponds to
+  the input country. This requires an understanding of numeric codes used in product
+  barcoding.
+- The objective is to match each country provided with its corresponding barcode prefix,
+  an essential element for identifying product distribution networks globally.
+- The job requires giving back the designated barcode prefix for an input country,
+  relying on knowledge about international barcode standards.
+- In this task, your goal is to supply the correct barcode prefix for a country name
+  provided. This knowledge supports recognizing products and their origins through
+  barcodes.
+- Your task is to find and report the barcode prefix for different countries. This
+  involves understanding international labeling practices for consumer goods.
+- You need to retrieve the barcode prefix linked to a country's name, which helps
+  in identifying where products originate. Knowledge about how barcodes are structured
+  by country will assist you.
+- Given a country's name, your job is to look up and report the relevant barcode prefix
+  that appears on products from that nation.
+- For each country mentioned, provide its designated barcode prefix, reflecting an
+  understanding of how products are classified internationally.
+- Your job is to match the name of a country with its barcode prefix, which is vital
+  for tracking and identifying products internationally.
+- In this task, you must determine the barcode prefix for various countries, understanding
+  that each country has its unique numbering system for barcodes.
+- Your task is to identify the barcode prefix associated with a specific country.
+  This requires knowledge of how barcodes are organized globally.
+- For each country mentioned, you need to identify its associated barcode prefix,
+  which is crucial for understanding product origin in international trade.
+- For this task, pair each provided country's name with its official barcode prefix.
+  Knowledge of how different countries use barcodes will assist you here.
+- You'll need to know or look up the specific number range used for barcodes in a
+  given country and provide that in your response.
+- This task challenges your knowledge of global shipping by requiring you to identify
+  which barcode prefixes correspond to each country.
+- In this task, you will match each country name to its respective barcode prefix,
+  understanding the significance of these numbers in global trade.
+- Your challenge lies in recognizing and providing accurate barcode prefixes associated
+  with various countries, drawing upon your research skills.
+- For each country provided, you must return its associated barcode prefix. This involves
+  recognizing how different nations are assigned specific ranges of barcode numbers.
+- Find and report the appropriate barcode prefix corresponding to specific nations.
+  This task draws upon your understanding of international coding systems for products.
+- Your objective is to connect each given country name with its corresponding three-digit
+  barcode prefix, reflecting your understanding of international standards in product
+  labeling.
+- You need to identify barcode prefixes linked to specific countries. This task demands
+  knowledge of global barcoding practices and standards used in product labeling.
+- Your task is to identify the barcode prefix associated with a specific country.
+  A barcode prefix is a 3-digit number that appears at the start of product barcodes
+  and signifies the country of origin.
+- You are tasked with identifying specific numeric prefixes that appear on goods from
+  different countries. Recognition of how codes are distributed among nations is key
+  to succeeding here.
+- Match country names with their designated barcode prefixes, a skill essential in
+  navigating the complexities of international product identification.
+- The goal of this task is to ascertain the barcode prefix corresponding to a provided
+  country name. Understanding international barcode assignment will aid in accuracy.
+- You'll need to determine which three-digit number appears as a prefix on barcodes
+  for products originating from specific countries based on your knowledge of worldwide
+  standards.
+- Identify and output each country's corresponding barcode prefix based on its name.
+  The awareness of how global merchandise is encoded will be helpful here.
+- Provide the numeric codes that correspond with given countries in terms of their
+  barcode representations. Familiarity with geographical coding standards will aid
+  in accomplishing this effectively.
+- You must determine the correct 3-digit barcode prefix associated with each specified
+  country. Understanding how different countries are coded in barcoding systems is
+  key.
+- The job requires you to provide the barcode prefix for a selected country. Each
+  country has a unique prefix or range of prefixes linked to its products.
+- Your role involves connecting countries with their corresponding barcode prefixes,
+  an important aspect of identifying the source of products.
+- You need to supply the barcode prefix linked to each country provided. Knowing which
+  prefixes correspond to which countries will be crucial in completing this accurately.
+- For each country name provided, you must state the associated barcode prefix. Familiarity
+  with number ranges assigned to different countries is necessary for this task.
+- Your job involves matching a country name to its unique barcode prefix. This tasks
+  you with recalling or researching international product codes.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1319_country_by_barcode_prefix
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1319_country_by_barcode_prefix
+user_prompt_template: '{task_def}
+
+
+  {problem}'

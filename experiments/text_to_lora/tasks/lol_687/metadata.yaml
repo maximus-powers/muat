@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- Use your expertise in chemistry to evaluate questions pertaining to experimental
+  observations and theoretical fundamentals in the field.
+- You will utilize your knowledge of chemical properties and measurement techniques
+  to accurately select answers that resonate with established scientific understanding.
+- Reflect upon essential concepts within chemistry as you answer prompt questions.
+  Familiarize yourself with relevant theories or behaviors associated with substances
+  or reactions as you work through responses.
+- Analyze the contextual clues in each chemistry question, employing your academic
+  experience to discern which answer reflects a solid understanding of the topic.
+- Your role involves synthesizing learning in college chemistry as you respond to
+  inquiries that put your understanding of reactive and non-reactive substances to
+  the test.
+- Leverage your grasp of college chemistry concepts to decipher complex questions
+  about chemical phenomena and provide accurate answers.
+- Investigate a series of scientific inquiries in chemistry that challenge your analytical
+  skills. Interpret the meaning behind experimental data and theoretical propositions
+  to find the correct insights.
+- Your challenge lies in exploring multiple dimensions of chemical science through
+  evaluative questioning. Understanding molecular interactions may be vital in recognizing
+  correct options among given statements.
+- Engage creatively with academic-level chemistry queries, evaluating your comprehension
+  of concepts to arrive at precise answers reflecting established scientific theories.
+- With a focus on fundamental and advanced chemistry principles, discern which of
+  the provided statement alternatives best answers each presented question.
+- This activity involves evaluating principles of chemistry and identifying valid
+  statements based on your learned knowledge of chemical structures and interactions.
+- Focus on applying theoretical concepts from chemistry to evaluate questions regarding
+  electron behavior, energy transformations, and molecular interactions.
+- This exercise challenges you to reflect on your understanding of chemistry and determine
+  which option best aligns with known scientific facts regarding various chemical
+  entities or processes.
+- This task requires you to draw on your chemistry expertise to make informed decisions
+  about molecular behavior, reaction rates, and chemical interactions.
+- Leverage your grasp of chemistry principles to assess questions involving elements,
+  compounds, and reactions, determining which provided option is most accurate.
+- Your task involves addressing questions related to college-level chemistry, utilizing
+  your knowledge of chemical properties and principles to arrive at the correct response.
+- Your task involves analyzing questions related to college-level chemistry and using
+  your knowledge of chemical principles to select the correct statement from a set
+  of options.
+- Evaluate the given chemistry queries to identify the correct response based on your
+  understanding of various compounds and their properties.
+- Analyze questions focusing on elemental properties and compound formations while
+  leveraging your familiarity with chemical terminology and concepts.
+- Apply your academic background in chemistry to evaluate questions that challenge
+  your understanding of molecular structures and chemical reactions.
+- You are tasked with answering questions related to college-level chemistry concepts,
+  requiring a solid understanding of chemical principles and equations.
+- "Here, you\u2019ll synthesize knowledge across multiple topics within chemistry\
+  \ in order to determine which statements about chemical phenomena are truly valid\
+  \ according to scientific literature."
+- Solve queries grounded in college-level chemistry by employing analytical skills
+  and an understanding of relevant concepts in order to arrive at accurate conclusions.
+- This exercise will test your proficiency in college chemistry concepts. Scrutinize
+  each inquiry and leverage your knowledge base to pinpoint accurate information amidst
+  deceptive choices.
+- This task focuses on understanding chemical behavior under different conditions,
+  requiring analytical skills in interpreting chemical information and concepts.
+- Approach these chemistry-related questions by leveraging your background knowledge
+  in areas such as thermodynamics, quantum theory, or chemical bonding.
+- In this task, you will assess various chemistry-related scenarios and choose the
+  most accurate statements based on your understanding of the subject.
+- Evaluate detailed queries relating to collision theories or reaction mechanisms
+  within this task that require a robust grounding in collegiate-level chemistry subjects.
+- Utilize analytical skills cultivated through your studies in chemistry to address
+  questions designed to test your understanding of different compounds and concepts.
+- This task calls upon your understanding of chemical equations and structures to
+  make educated selections about the information presented.
+- "In this challenge, you\u2019ll need to engage with intricate concepts in chemistry,\
+  \ applying logic and knowledge to determine fact from misinformation within a set\
+  \ of options."
+- The task focuses on assessing your understanding of different chemistry phenomena
+  by determining which provided answer best represents the question asked.
+- Engage with questions that test your understanding of key concepts in chemistry.
+  You will need to apply your familiarity with theories and laws within the subject
+  to identify accurate answers.
+- The focus of this task is on chemical comprehension, where you will explore theoretical
+  inquiries that assess your grasp of the subject matter.
+- This task requires a background in chemistry, particularly in areas such as electron
+  interactions and solution properties, to derive the correct statement.
+- Engage thoughtfully with content related to college-level chemistry by examining
+  each question and using logical reasoning to arrive at the most fitting conclusion
+  from the options provided.
+- This task involves interpreting questions related to college-level chemistry and
+  using your expertise to discern the one correct answer.
+- Challenge your knowledge of organic and inorganic chemistry by determining accurate
+  responses based on your understanding of chemical interactions and behaviors.
+- You are tasked with responding to inquiries that may cover a wide range of topics
+  within the field of chemistry, from organic compounds to atomic theory.
+- Leverage your understanding of various topics within chemistry, including atomic
+  structure and reaction energetics, to evaluate the correctness of each statement.
+- You will rely on your foundational knowledge in chemistry to select statements that
+  accurately depict relationships between different chemical properties.
+- Your challenge is to merge critical thinking with your understanding of complex
+  chemistry topics, leading you to choose the response that accurately reflects scientific
+  truths or methods.
+- Your objective is to critically evaluate chemistry-related questions that might
+  touch upon aspects such as molecular weight, structural formulas, or energy states.
+- Rely on your grasp of college-level chemistry to interpret questions concerning
+  material properties, ensuring a connection between theory and real-world application.
+- You will explore various aspects of chemical theory through focused questions. Adequately
+  apply definitions, laws, and principles of chemistry as you work towards selecting
+  proper responses.
+- This activity requires you to think critically about chemical principles in order
+  to select the best answer from a set of given alternatives related to college-level
+  topics.
+- The objective here revolves around using critical thinking skills aligned with chemical
+  theories to analyze potential answers against established factual data.
+- Use your knowledge from college chemistry courses to evaluate questions that involve
+  basic principles like oxidation-reduction potential and molecular configurations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task687_mmmlu_answer_generation_college_chemistry
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task687_mmmlu_answer_generation_college_chemistry
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- In this activity, focus on identifying the count of words in sentences that are
+  spelled with an initial letter as indicated, enhancing your analytical skills.
+- The objective is to analyze a sentence and enumerate the words that initiate with
+  a designated character. It tests your word recognition abilities.
+- Your task is to analyze a sentence and determine how many words begin with a specified
+  letter.
+- Analyze the given sentence and find out how many words start with a certain letter.
+  This involves both comprehension and counting skills.
+- The task requires you to pinpoint and summarize the number of words starting with
+  a certain letter in a sentence, reflecting your attentive reading.
+- You will be tasked with identifying and counting all words in a sentence that commence
+  with a designated letter, necessitating a close reading of the text.
+- This activity involves deciphering sentences to find out how many words can be classified
+  as starting with a certain letter.
+- Your objective is to carefully read a sentence and tally how many words start with
+  a particular letter. This requires attention to detail in language.
+- In this activity, you will explore sentences for words that start with certain letters,
+  thus developing your skills in both language handling and quantitative assessment.
+- The task centers around reading sentences carefully and identifying how many words
+  align with a specific starting letter, focusing on accuracy in your count.
+- You are tasked with evaluating a sentence to find all words beginning with a specified
+  letter. This activity emphasizes attention to detail and numerical analysis.
+- The goal here is to assess the number of words in a sentence that initiate with
+  a specific letter. This requires both analytical skills and an awareness of word
+  origins.
+- The objective is to read a sentence and keep track of the number of words beginning
+  with a specified letter, which tests your careful reading abilities.
+- This exercise requires you to recognize and count words starting with a given letter
+  within various sentences. It develops your ability to process language efficiently.
+- Your responsibility is to identify and count every word in the sentence that starts
+  with a particular letter. Focus on each word carefully to ensure accuracy.
+- Your role is to analyze sentences for words commencing with designated letters,
+  emphasizing precise identification and careful counting as you proceed through each
+  given text.
+- The goal is to identify and tally the words in a sentence that start with a particular
+  letter, showcasing your attention to detail.
+- Your mission is to dissect sentences for their word beginnings, specifically counting
+  options that align with an indicated alphabet letter.
+- You are required to read a sentence and count how many words begin with a specified
+  letter. This task tests your capability to differentiate between words based on
+  their starting letters.
+- This task involves reading a sentence closely to determine and tally up all words
+  that start with an assigned letter.
+- Your responsibility is to assess a sentence for words that start with a particular
+  letter, interpreting the content accurately to derive the correct count.
+- The task at hand is to sift through words in a sentence, identifying which ones
+  commence with the specified letter, and then total them.
+- This task involves reading a sentence and determining how many words begin with
+  a predetermined letter, emphasizing careful reading and vocabulary recognition.
+- Analyze a sentence for words that start with a designated letter, honing your ability
+  to filter information effectively while maintaining accuracy in your count.
+- "This task is about examining sentences closely to figure out how many words correspond\
+  \ with the start letter you\u2019ve been given. It sharpens your analytical thinking\
+  \ regarding language."
+- Your task entails counting the words in a sentence that start with a particular
+  letter, involving focus and attention to detail.
+- This task involves determining the frequency of words starting with a certain letter
+  within a given sentence, requiring both comprehension and counting skills.
+- Your aim is to extract data from sentences by counting only those words that initiate
+  from an instructed letter, honing your analytical abilities.
+- Identify and count the number of instances where words in sentences begin with specified
+  letters, refining your attention toward nuances in language while improving counting
+  abilities.
+- Examine the provided statement for any words that start with your target letter,
+  then count them for your answer.
+- In this exercise, identify the number of words in the given sentence that start
+  with a designated letter, honing your counting and analytical skills.
+- Your task is to identify and count the words in a sentence that begin with a specific
+  letter.
+- You will be measuring the frequency of words starting with designated letters in
+  different sentences. This task emphasizes observation, language skills, and counting
+  abilities.
+- In this task, you must read a sentence and count the number of words that begin
+  with the indicated letter. This challenges your ability to discern letter patterns
+  in text.
+- You are required to scan a sentence and count every word that begins with a designated
+  letter.
+- "In this exercise, you\u2019ll analyze sentences to quantify how many words start\
+  \ with a given character, showcasing precision in language processing."
+- Your responsibility is to count how many words in the provided sentence start with
+  the specified letter, demanding attention to detail and comprehension of language
+  structure.
+- Your objective is to scrutinize a sentence for words that begin with a particular
+  letter and count them accurately. This will engage your linguistic familiarity and
+  counting proficiency.
+- You need to analyze a sentence and find out how many of its words start with a certain
+  letter. Focused observation and counting skills will help you complete this task.
+- The objective is to read through the sentence and count how many words begin with
+  a certain letter, enhancing your word recognition skills.
+- The focus of the task is to identify specific starting letters in sentences and
+  quantify related words. This requires careful inspection of each word.
+- The challenge lies in poring through given sentences to isolate and count the occurrences
+  of words beginning with a specified character, essential for language analysis.
+- "Counting is at the heart of this activity as you look for words beginning with\
+  \ a specified letter in each provided sentence\u2014practice careful evaluation."
+- You'll be tasked with combing through sentences to locate and count all words that
+  initiate with a specific selected letter for clarity in communication.
+- Assess each word in a given sentence to determine how many start with a specific
+  letter assigned to you, allowing you to practice both recognition and counting skills.
+- For this task, hold strong focus as you determine the total count of words initiating
+  from a certain letter found in supplied sentences.
+- Your assignment is to sift through given sentences and calculate how many words
+  start with a marked letter, enhancing your linguistic analysis skills as you go
+  along.
+- You are tasked with dissecting sentences to find out how many words begin with a
+  certain letter, sharpening analytical skills related to word usage in English language.
+ds_kwargs:
+  path: Lots-of-LoRAs/task162_count_words_starting_with_letter
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task162_count_words_starting_with_letter
+user_prompt_template: '{task_def}
+
+
+  {problem}'

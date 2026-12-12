@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- The task involves applying knowledge of microeconomic principles to evaluate scenarios
+  and determine the expected outcomes in market situations.
+- Tap into your foundation in microeconomics to make distinctions between types of
+  market power and their respective impacts on consumers and prices.
+- You are presented with scenarios that incorporate core microeconomic ideas. Your
+  role is to reflect on these scenarios thoughtfully before selecting the statement
+  that best fits established principles.
+- Your goal is to utilize your understanding of how supply and demand interact in
+  different economic contexts to identify correct responses to given questions.
+- The focus is on applying your background in economics to evaluate scenarios that
+  reflect real-life challenges within microeconomic contexts.
+- Assess the nuances in defining terms like scarcity and costs, reflecting on how
+  these economic principles interact in real-world scenarios.
+- You will need to analyze situations in microeconomics, drawing on concepts like
+  supply, demand, and the effects of market changes on prices and quantities.
+- The task requires a solid foundation in microeconomic concepts to navigate through
+  hypothetical scenarios or externalities effecting market efficiencies.
+- Assess questions focused on high school microeconomics, utilizing your understanding
+  of economic principles to identify the correct responses.
+- The aim is to explore the intricacies of microeconomics by evaluating how certain
+  economic calculations affect consumer choices and overall market behavior, using
+  theory as your guide.
+- Your role is to navigate through challenging questions centered on key microeconomic
+  principles while drawing upon your academic understanding of the subject matter.
+- The assignment requires evaluating factors affecting supply and demand in different
+  scenarios, translating theoretical concepts into practical implications for the
+  economy.
+- The focus of this task is on understanding economic relationships and how different
+  factors can influence the behavior of markets, particularly in terms of consumer
+  demand and production costs.
+- You will analyze microeconomic scenarios that illustrate fundamental concepts like
+  equilibrium, efficiency, and market structures to derive logical conclusions.
+- Engage with questions that test your grasp of supply and demand, market structures,
+  and costs involved in economic decision-making.
+- Your objective is to tackle inquiries regarding microeconomic principles found in
+  high school curricula. Utilizing your understanding of economics, you must identify
+  responses that reflect true economic relationships and characteristics.
+- Engage with questions stressing critical aspects of microeconomics, where only one
+  option truly reflects sound economic reasoning. Your analytical skills must be sharpened
+  to detect the correct interpretation.
+- This task challenges you to think critically about various economic situations,
+  emphasizing the effects of government interventions and market forces on equilibrium.
+- Familiarize yourself with the fundamental concepts of microeconomics as you tackle
+  targeted inquiries about market structure, efficiency, and responses to government
+  interventions.
+- The task centers around examining economic principles related to individual markets
+  and their characteristics, requiring both recall and application of economic theories.
+- In this task, you should be prepared to translate complex economic ideas into clear
+  answers for questions regarding industry behavior and consumer effects.
+- You will be evaluating how economic principles apply to situations involving resource
+  allocation, market structures, and competitive behavior.
+- This task assesses your ability to connect economic theories with practical scenarios
+  through a series of questions that require critical thinking.
+- Prepare yourself for a series of inquiries that probe into microeconomic theories,
+  requiring thoughtful consideration and an understanding of market operations and
+  behaviors.
+- Analyze fundamental principles of microeconomics as you critically evaluate statements
+  related to cost structures and resource allocation decisions.
+- Your expertise in economic fundamentals will be put to the test through questions
+  that examine your understanding of various economic outcomes.
+- Engage with fundamental concepts of microeconomics, interpreting questions to determine
+  what actions or results are aligned with sound economic reasoning.
+- Demonstrate your comprehension of microeconomic principles by assessing how external
+  changes influence market equilibrium, pricing strategies, and consumer behavior.
+- This task requires you to think critically about microeconomic scenarios. Understanding
+  terms and theories will help you pinpoint the right answer among different options
+  presented to you.
+- The task involves evaluating statements related to essential components of microeconomics.
+  Applying theoretical frameworks will guide you in selecting the right answer among
+  misleading choices.
+- The task focuses on assessing the impact of various economic factors on markets,
+  requiring a solid foundation in microeconomic theory.
+- You will explore real-world economic questions that require a nuanced understanding
+  of basic economic principles. This demands clear reasoning about the implications
+  of changes in demand or supply.
+- This exercise involves deciphering microeconomic questions by applying theoretical
+  knowledge and correlating it with practical situations, promoting deeper insight
+  into consumer behavior and firm strategies.
+- This task tasks you with applying microeconomic theories to real-world examples,
+  enhancing your grasp of how different market conditions impact economic variables.
+- This is an opportunity to showcase your analytical skills related to microeconomic
+  issues by solving questions grounded in theory and practice.
+- Approach each question from a microeconomic perspective, dissecting scenarios to
+  discern which answer accurately encapsulates the economic principles involved.
+- Explore various facets of microeconomics presented in question format, where your
+  task is to critically assess choices based on established economic logic.
+- The task invites you to develop insights from given economic parameters, showcasing
+  your ability to apply theoretical knowledge effectively.
+- The task serves as a platform for applying critical thinking skills when faced with
+  questions regarding the effects of competition versus monopoly in economic contexts.
+- Delve into microeconomics by correlating theoretical questions with practical scenarios
+  to determine the correct answers rooted in economic logic.
+- Utilize your understanding of economic principles such as marginal cost, price discrimination,
+  and market equilibrium to navigate through conceptual questions effectively.
+- Reflect on basic microeconomic concepts like elasticity and marginal revenue to
+  develop insights that clarify complex scenarios presented in the questions.
+- Use analytical reasoning through the lens of microeconomics to dissect how choices
+  made by firms influence overall market dynamics and consumer welfare.
+- Analyze economic relationships presented in various scenarios to deduce the underlying
+  principles guiding decision-making within microeconomics.
+- As you work through these economics-related questions, you'll need to consider the
+  interactions between various market forces and consumer responses to effectively
+  identify valid conclusions.
+- Take on questions rooted in microeconomic analysis; assess each option critically
+  emphasizing core theories like pricing, output decisions, and market behavior.
+- You are tasked with understanding various concepts in high school microeconomics,
+  identifying the correct answers based on your knowledge of economic principles and
+  theories.
+- Your role involves dissecting economic scenarios that emphasize the interdependence
+  of different goods within a marketplace and their resultant consumer behaviors.
+ds_kwargs:
+  path: Lots-of-LoRAs/task707_mmmlu_answer_generation_high_school_microeconomics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task707_mmmlu_answer_generation_high_school_microeconomics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

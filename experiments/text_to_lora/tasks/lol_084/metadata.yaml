@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- You will evaluate a range of factual assertions about individuals' travels and seek
+  out the crucial detail that clarifies where one individual can be found according
+  to an associated query.
+- This task requires you to locate the relevant fact in a list, using it to support
+  the answer to a question about an individual's location.
+- "You will be tasked with finding pertinent information from within several related\
+  \ statements that support an inquiry regarding someone\u2019s position or whereabouts."
+- This activity invites you to dissect an assortment of explanations and discern which
+  fact provides necessary evidence for answering where someone is.
+- This task requires you to correlate the facts in a passage with a question regarding
+  someone's whereabouts, selecting the fact that validates the provided answer.
+- The objective is to navigate through facts provided in a passage and identify which
+  one substantively answers queries about where different people are situated.
+- You will read through a list of facts and identify which one holds the key information
+  needed to answer a location-based question regarding a person.
+- You will assess a selection of statements about actions taken by different individuals
+  to pinpoint which statement offers necessary insight for answering a location-based
+  question.
+- "Engage with detailed pieces of information and determine which fact stands out\
+  \ as most relevant for resolving inquiries about someone\u2019s whereabouts."
+- Your challenge is to determine which specific fact from a numbered list corresponds
+  to answering where someone is according to the context given.
+- You will analyze a set of facts provided in a passage to extract the one that supports
+  the answer to a question regarding where a person is.
+- Examine the relationships between enumerated facts in a passage and identify which
+  fact can confirm or validate the provided answer regarding an individual's whereabouts.
+- Your task is to analyze a set of factual statements and determine which one directly
+  supports the answer to the question regarding a person's location.
+- This task involves analyzing a collection of statements to find the one that confirms
+  or supports the answer to a location-based question about a person.
+- Examine the enumerated facts and identify which one directly supports the answer
+  to the location question about a specific individual mentioned.
+- Your task involves analyzing a set of facts and determining which specific fact
+  directly relates to a provided question about someone's location.
+- For each passage provided, identify the key fact that directly supports the answer
+  to the question about a person's whereabouts based on given information.
+- This task involves recognizing relevant supporting details within a set of facts
+  to help clarify where a certain person is, based on their actions.
+- You will evaluate several pieces of information about different individuals to deduce
+  which fact is essential for answering a question on someone's location.
+- The task involves examining multiple statements and deducing which specific detail
+  reveals where an individual mentioned in the questions is located at that moment.
+- The goal is to sift through provided information and find the fact that provides
+  necessary evidence for determining a person's location.
+- Your role is to investigate factual information and establish which particular detail
+  is essential for elucidating where a specified person is located according to their
+  described actions.
+- You are expected to investigate the relationship between provided facts and find
+  the specific statement that clarifies an individual's whereabouts in response to
+  a query.
+- Examine the given facts closely and identify which one directly correlates with
+  answering the question regarding a person's whereabouts.
+- You need to go through a collection of provided facts and identify which one serves
+  as a crucial support for determining the location of an individual mentioned in
+  the inquiry.
+- This task requires you to sift through a collection of facts to find the one that
+  supports the answer to a question about where a particular individual is located.
+- Your assignment is to identify which fact among several options provides the necessary
+  support for answering a location question about an individual.
+- The task involves reading a passage with facts and determining which specific fact
+  directly answers the question about a person's location.
+- Given a collection of facts from a passage, your job is to identify the specific
+  fact that confirms where a person is located, based on the question asked.
+- "This challenge involves reading through factual information and recognizing which\
+  \ particular fact is integral to affirming someone\u2019s location as posed by the\
+  \ question."
+- The focus here is on analyzing a collection of facts regarding individuals to extract
+  the critical one that allows you to respond accurately about their locations.
+- The objective is to discern which fact from a group provides necessary context and
+  confirmation regarding the location of an individual mentioned in the question.
+- Analyze the passages provided, looking for the key piece of information that clearly
+  indicates where one person is found, based on their described actions.
+- The objective is to sift through an enumerated list of facts to find the one fact
+  that helps clarify where a given individual is situated at the moment.
+- You need to read a series of statements about various individuals and find the exact
+  fact number that helps answer a question about one person's whereabouts.
+- Engage with a set of facts and identify which one clearly establishes where a particular
+  person can be found in response to the posed question.
+- "You need to discern which fact among several is crucial for accurately answering\
+  \ queries related to individuals\u2019 locations in the text."
+- This task entails connecting different pieces of information and discerning which
+  one serves as critical evidence in establishing someone's whereabouts as queried.
+- This task involves extracting relevant details from a set of facts to help determine
+  the whereabouts of a specified individual in response to a question.
+- You'll examine a collection of facts and filter through them to locate the necessary
+  detail that helps clarify where someone can be found.
+- You will analyze a passage of facts to identify the crucial information needed to
+  answer a question about where someone is located.
+- Analyze provided passages containing facts related to people's locations and ascertain
+  which fact is crucial for affirming or denying someone's whereabouts mentioned in
+  the question.
+- This task requires you to connect relevant pieces of information within provided
+  facts that can substantiate or clarify the specified location of an individual being
+  questioned.
+- The challenge lies in correlating factual statements with questions about personal
+  locations, requiring careful consideration of what each piece of information conveys.
+- The goal here is to correctly identify from a list which fact directly supports
+  an individual's location as stated in response to a specific question asked.
+- You will encounter a collection of facts related to various people. The task requires
+  you to select the fact that illustrates the current position of the person in question.
+- The task requires careful analysis of provided statements, searching specifically
+  for one that substantively addresses questions of person location.
+- Analyze the provided statements to uncover which one directly answers the inquiry
+  regarding the location of the specified individual mentioned in the question.
+ds_kwargs:
+  path: Lots-of-LoRAs/task084_babi_t1_single_supporting_fact_identify_relevant_fact
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task084_babi_t1_single_supporting_fact_identify_relevant_fact
+user_prompt_template: '{task_def}
+
+
+  {problem}'

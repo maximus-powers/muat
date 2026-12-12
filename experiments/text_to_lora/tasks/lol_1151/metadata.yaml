@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- "The objective here is straightforward: manipulate a provided list by identifying\
+  \ its extremes\u2014the highest and lowest numbers\u2014and return that list after\
+  \ performing their position swap."
+- You will be given a list containing distinct integers. Your mission is to uncover
+  which number is largest versus which is smallest, perform a swap between them, and
+  report back with your new list.
+- Your engagement with this task involves adjusting an integer array so that after
+  identifying both max and min values, they will trade positions effectively.
+- "You will manipulate an integer sequence by locating both extreme values\u2014max\
+  \ and min\u2014and interchanging their positions within the sequence to achieve\
+  \ a new arrangement."
+- In this exercise, your role is to analyze an array containing unique integers for
+  its maximum and minimum values so that you can effectively swap their positions
+  in achieving an updated array.
+- Your job is to adjust the order of a list of distinct integers by identifying the
+  maximum and minimum elements and switching their locations.
+- "In this task, you must identify two specific integers in a given list\u2014the\
+  \ highest and the lowest\u2014and rearrange them by swapping their locations."
+- You will analyze a list of integers by determining which is the highest and which
+  is the lowest, then you will exchange their positions.
+- The task requires you to identify the largest and smallest numbers in a given list
+  of integers and exchange their places to create a new sequence.
+- This task is about processing a list of integers, specifically by finding the highest
+  and lowest values and switching their places within that list.
+- You must alter an array comprised of unique integers by finding both its maximum
+  and minimum points, executing a position swap between those two values as instructed.
+- "You\u2019ll be tasked with adjusting an organized list by locating both its greatest\
+  \ and smallest elements and then returning this array with those two elements exchanged."
+- You are given a collection of unique numbers, and you must find the highest and
+  lowest value within that collection before switching their locations in the list.
+- For this task, take a list of unique integers, identify the smallest and largest
+  elements, and swap them to create a new list arrangement.
+- You need to manipulate an input list composed of unique integers by identifying
+  the maximum and minimum elements and swapping their respective places.
+- You will be dealing with lists that contain unique integers. The goal is to identify
+  the maximum and minimum values so that you can swap their spots.
+- The goal is to rearrange a set of unique integers by locating both the highest and
+  lowest numbers in that set and switching their respective positions.
+- In dealing with this list of unique integers, your challenge is to switch the maximum
+  element with the minimum one, altering their arrangement.
+- The task requires you to manipulate a list of integers by identifying and swapping
+  the maximum and minimum values within that list.
+- In this task, your goal is to adjust the order of a list by switching the locations
+  of its highest and lowest numbers.
+- This activity requires you to manipulate an array of unique integers to switch the
+  positions of its maximum and minimum elements.
+- You are required to manage a list of different integers by finding both the maximum
+  and minimum values, followed by exchanging their positions within that list.
+- The goal of this task is to manipulate a given array of unique integers by determining
+  which number is the highest and which is the lowest, and then exchanging these two
+  elements' positions.
+- Your task is to rearrange a list of unique integers by determining the positions
+  of the largest and smallest elements, followed by swapping them.
+- The objective is to update a list of unique integers by rearranging it, specifically
+  by moving the maximum value to the position of the minimum value and vice versa.
+- Tasked with processing a unique set of numerical entries, your job is to identify
+  both ends (maximum and minimum) and exchange their positions accordingly.
+- You need to analyze a list of unique integers by identifying both the maximum and
+  minimum values, then adjust their positions within the list through swapping before
+  returning it.
+- Here, you'll encounter a set of unique integer values. Your task is to switch the
+  position of the largest value with that of the smallest value.
+- In this task, you are given an integer list where you must perform a swap between
+  its largest and smallest elements to generate a new list.
+- You are tasked with reordering a list of numbers by finding the highest and lowest
+  values, then switching their spots within the list.
+- This task focuses on modifying an array of unique integers by switching the positions
+  of its largest number with its smallest number based on your identification.
+- "You are tasked with manipulating an array of distinct integers to replace the maximum\
+  \ value with the minimum value\u2019s position and vice versa within that same array."
+- This task requires you to handle a collection of unique integers, identifying both
+  extremes (the largest and smallest) in order to alter their positions in the sequence.
+- You need to manipulate a list of unique integers by finding the maximum and minimum
+  values, and then swapping their positions within the list.
+- You will work with a set of unique integers where you must find the elements that
+  are maximum and minimum, then rearrange them by swapping their positions.
+- The objective here is to reflect changes in an integer list by finding its maximum
+  value and minimum value, then performing a position swap between these two numbers.
+- You are required to identify the maximum and minimum numbers in a given list of
+  unique integers and swap their locations to create a new ordered list.
+- You're asked to work with an array of unique numbers, where your primary responsibility
+  is to identify the largest and smallest values before swapping them.
+- You are required to identify the highest and lowest numbers in a given list and
+  then switch their places, resulting in a new arrangement of integers.
+- Your assignment is to review a list containing only unique integers, determine which
+  one is the largest and which one is the smallest, and swap their positions efficiently.
+- This task focuses on manipulating lists of unique numbers by swapping their max
+  value with their min value, showcasing basic array manipulation skills.
+- Here, you'll take a set of unique integers and adjust their order by swapping the
+  elements that are the largest and smallest.
+- You will be provided with a list of distinct numbers and tasked with switching the
+  locations of the largest and smallest numbers within that list.
+- "You\u2019ll be given a distinct number set where your job is to uncover its extremes\u2014\
+  the largest number and the smallest\u2014and facilitate an interchange within their\
+  \ placements in that set."
+- For this task, locate the most significant (maximum) and least significant (minimum)
+  integers from a provided list and perform a positional swap between them.
+- The objective here is to manipulate a series of integers by obtaining their maximum
+  and minimum elements, which you will then place in each other's original positions.
+- Your challenge is to interact with a series of unique integers where you must discover
+  the extremes (highest and lowest) and swap them around.
+- The task consists of analyzing a list of unique numbers, pinpointing the maximum
+  and minimum values, then replacing their positions within that list.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1151_swap_max_min
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1151_swap_max_min
+user_prompt_template: '{task_def}
+
+
+  {problem}'

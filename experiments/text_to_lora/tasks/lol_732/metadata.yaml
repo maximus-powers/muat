@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Your role involves recognizing elements of effective public relations management.
+  Tackle questions that assess your understanding of relevant models and best practices
+  in the field.
+- Responding to inquiries on public relations requires you to reflect on various principles
+  and determine which answer is most relevant, based on sound reasoning.
+- This task requires you to navigate through questions about public relations and
+  discern which answer aligns best with established theories or practices in the field.
+- Reflect upon important principles in public relations when answering targeted questions
+  designed to challenge your understanding and application of this subject matter.
+- Your goal is to reflect on questions pertaining to public relations theories and
+  practices while matching them with their correct definitions or descriptions.
+- Assess concepts in public relations through a series of questions, relying on your
+  existing knowledge to navigate through the options effectively.
+- The goal is to evaluate your understanding of key concepts within public relations,
+  such as impact measurement, regulatory compliance, and stakeholder interests.
+- The objective is to utilize your knowledge of public relations tactics and strategies
+  to discern the accurate answer from a set of choices presented.
+- In this task, your expertise in public relations is essential to interpret questions
+  about its concepts and apply your knowledge to identify the best response.
+- This task assesses your understanding of public relations principles by requiring
+  you to determine which provided statement most accurately answers a specific question.
+- Your objective is to connect with essential theories in public relations. Analyze
+  each question critically in order to select responses that accurately reflect these
+  ideas.
+- Your task revolves around understanding public relations concepts, theories, and
+  models. You will use your knowledge to identify correct information based on specific
+  questions.
+- You will be exploring topics within public relations. Use your expertise to navigate
+  the questions and select the option that best reflects your understanding.
+- You will be assessing public relations-related inquiries that require a thoughtful
+  consideration of various principles within the field before determining the correct
+  options.
+- This task involves answering questions based on public relations concepts; your
+  responses should reflect an understanding of the field.
+- Respond to inquiries that reflect various aspects of public relations, drawing upon
+  your background in the field for accurate answers.
+- This activity challenges you to apply your understanding of public relations theories
+  to answer questions that reveal insights into professional practices.
+- Engage with inquiries about public relations strategies, assessing each answer's
+  relevance based on factual information about the subject matter.
+- Your role is to interpret questions concerning public relations and leverage your
+  expertise to recognize the most suitable answers that address the inquiries.
+- This task involves answering questions related to public relations concepts and
+  theories, demonstrating your knowledge in the field.
+- Your task includes examining situations based on public relations knowledge, identifying
+  responses that articulate a well-informed perspective on stakeholder engagement.
+- Engage with essential topics in public relations, answering questions that may involve
+  ethics, strategies, or the impacts of communication on society.
+- The goal here is to utilize your background in public relations theory and practice
+  as you work through different scenarios presented in the questions.
+- Utilize your awareness of how businesses communicate with stakeholders to evaluate
+  various scenarios presented in the questions.
+- You will analyze questions related to public relations and select the responses
+  that correctly reflect principles or facts within this discipline.
+- The task tests your grasp of public relations knowledge, ensuring you can differentiate
+  between various writing categories and measurement techniques.
+- This exercise focuses on public relations knowledge, prompting you to distinguish
+  between true and false statements based on foundational concepts and strategies
+  in the discipline.
+- Use critical reasoning related to public relations topics as you encounter questions
+  aimed at testing your grasp of essential concepts within this field.
+- Responding accurately requires an understanding of both strategic communication
+  and crises management in public relations environments.
+- You will analyze questions focused on public relations concepts, drawing on your
+  knowledge about media and communication techniques.
+- Approach each question as an opportunity to apply your understanding of public relations
+  dynamics, identifying the best responses supported by theory.
+- Engage with questions related to public relations practices and theories. Use critical
+  thinking to evaluate the possible answers and identify the correct one.
+- Analyze multiple-choice questions focused on public relations strategies. Your understanding
+  will guide you in selecting responses that best represent established knowledge.
+- Consider principles related to audience perception and organizational image as posed
+  in each question when establishing which option conveys the correct information.
+- Focus on the relevancy of different strategies within public relations as you encounter
+  questions aimed at testing your comprehension of industry standards and theories.
+- Utilize your awareness of public relations' key elements to assess questions and
+  identify the most fitting answers from those presented.
+- Explore intricacies within public relations frameworks. Examine questions about
+  evaluation stages and strategic planning, employing reasoning to locate the right
+  answers.
+- Engage critically with public relations scenarios, selecting answers that reflect
+  an understanding of effective communication strategies in the field.
+- Evaluate definitions and strategies common in public relations, ensuring that your
+  choice aligns with industry standards and historical context.
+- You are tasked with selecting responses based on your comprehension of public relations
+  frameworks and the societal implications of effective communication.
+- The essence of this task lies in illustrating your knowledge of key components of
+  public relations through thoughtful analysis of provided inquiries.
+- You're tasked with applying principles of public relations to various questions
+  and determining which option accurately represents the best practices in the field.
+- The task involves analyzing public relations scenarios and employing your knowledge
+  of communication strategies to identify the most appropriate responses.
+- Your job is to demonstrate understanding of public relations principles. You will
+  encounter questions that assess your grasp of the field's theories and practices.
+- Engage with core principles of public relations through targeted questions. Successful
+  completion requires discerning similarities and differences among various practices
+  discussed.
+- This task entails reviewing questions related to public relations strategies. Your
+  responsibility is to reveal insights about effective communication through careful
+  evaluation of provided options.
+- Approach each question with insight into how public relations strategies impact
+  communication effectiveness, aiming for knowledge-based accuracy in response.
+- Explore fundamental inquiries about public relations practices. Your task is to
+  thoughtfully respond by indicating which options align best with established norms
+  in strategic communication.
+ds_kwargs:
+  path: Lots-of-LoRAs/task732_mmmlu_answer_generation_public_relations
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task732_mmmlu_answer_generation_public_relations
+user_prompt_template: '{task_def}
+
+
+  {problem}'

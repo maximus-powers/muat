@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- This task requires articulating the implications of various logical commands as
+  they pertain to tables containing data entries. Clear reasoning about the output
+  expectations from each command is critical.
+- You'll be taking logical commands that suggest actions on data sets and reformulating
+  them into natural language interpretations, making sure to articulate the intent
+  clearly.
+- Your role is to articulate logical commands into a format that makes sense in common
+  language. This requires comprehension of both the logic behind the commands and
+  the structure of data they operate on.
+- This exercise involves clarifying what specific logic-based filters do when applied
+  to rows in a table, explaining it as if you were teaching someone unfamiliar with
+  database terminology.
+- This task revolves around breaking down complex logical statements related to data
+  tables into straightforward narratives that describe the relationships and calculations
+  being made.
+- This task calls for skill in translating technical logical operations into conversational
+  language that reflects the essence of filtering and counting values in a table.
+- Analyze the provided logical commands and express them in natural language. Each
+  command dictates certain criteria for filtering data, and your task is to clarify
+  those criteria.
+- Your responsibility is to explain the intended function of analytical commands applied
+  to a dataset. This involves specifying how information is filtered and compared
+  across various criteria.
+- This task centers around converting structured logical commands used for querying
+  datasets into natural language, ensuring clarity and accuracy in representation.
+- This task emphasizes understanding and conveying how different logical commands
+  affect data selection and relationships within a table format.
+- In this task, you will work with filtrations and aggregations from tables, capturing
+  these actions in simple phrases that reflect their detailed functions.
+- This task requires you to describe actions taken on a data table. You will need
+  to outline how data is filtered and compared using logical functions to derive specific
+  outcomes.
+- Essentially, you will decode commands related to data views and represent them as
+  coherent narratives that summarize what each command accomplishes.
+- You need to provide an understandable description of commands that manipulate data
+  rows in a table. Understand the logical operations and convey them effectively.
+- Provide clear explanations of how various attributes are evaluated against conditions
+  laid out in logical commands, translating those evaluations into common language.
+- This task requires you to convert structured commands into clear English sentences
+  that convey what data from a table is being selected or counted based on given criteria.
+- This task requires you to take logical operations related to filtering and evaluating
+  data and translate them into coherent sentences that mirror the intended function
+  of each operation.
+- This task involves creating narrative interpretations of commands directing logical
+  operations on table data, focusing on aspects like filtering by value or comparing
+  quantities.
+- Your task involves interpreting logical commands that relate to rows in a table,
+  translating these commands into natural language statements.
+- Analyze logical operations and create natural language explanations for each operation;
+  this involves explaining the selections, comparisons, and calculations being requested.
+- This task requires you to interpret commands related to data filtering and evaluation
+  within a table setting. You must comprehend logical operations such as counting,
+  filtering, and evaluating equality to convey the essence of each command.
+- You will need to break down complex logical expressions into simple, straightforward
+  statements that explain exactly what is being queried about the data.
+- In this exercise, you are tasked with describing logical commands that define how
+  to access or count specific rows in a dataset, using natural language.
+- Your goal is to translate logical operations related to data filtering and retrieval
+  into natural language. This requires an understanding of the meanings behind logical
+  terms and how they apply to rows in a table.
+- You must analyze commands based on logical criteria for rows in a dataset, then
+  express their intended outcomes using straightforward language.
+- Your challenge is to distill complex commands involving logical operators applied
+  to tabular data into clear explanations that capture the essence of what the original
+  query was seeking.
+- You will work with logical filtering commands that select specific rows from a database.
+  Your challenge is to explain the criteria for selection and the results in natural
+  terms.
+- In this exercise, you will convert logical expressions related to table rows into
+  coherent statements. A solid grasp of logic and data comparison methods is necessary
+  for fulfilling this task successfully.
+- The task asks you to transform technical commands regarding table filters and operations
+  into straightforward English explanations that convey the intended actions on the
+  data.
+- Decode logical commands affecting table rows into verbal descriptions that articulate
+  the actions being taken to filter or summarize data.
+- Engaging with commands that filter and compute features of table rows is the essence
+  of this task. The challenge lies in accurately translating technical commands into
+  everyday language that captures their meaning.
+- In this task, you will interpret instructions that filter and analyze data within
+  a table format, using various logical operations to derive specific outcomes.
+- Analyze and convey the operation of selecting and counting rows in a table based
+  on defined criteria. Your explanation should highlight how these operations connect
+  to real-world contexts.
+- You will process a series of logical operations aimed at manipulating data in a
+  table, creating clear and concise descriptions of those operations.
+- Your role involves converting structured logical queries into meaningful interpretations
+  that highlight what data selections or computations are being performed according
+  to the commands given.
+- You'll analyze the interplay of various logical functions applied to tables of data
+  and articulate these relationships simply so they can be easily understood by non-experts.
+- Your responsibility is to interpret commands that filter and perform operations
+  on dataset rows into plain language, making each command's intent clear and understandable.
+- This task is about simplifying technical terms and logical operations used in examining
+  tabular data. Turning these into plain English helps convey specific conditions
+  and expected outcomes regarding the dataset.
+- This task requires you to convert technical logical operations into plain language
+  interpretations, helping others grasp the intended data manipulations.
+- The aim is to provide an accurate narrative interpretation of logical database commands,
+  focusing on the retrieval and assessment of information from defined datasets.
+- Provide an understandable narrative for logical operations specified in commands
+  that pertain to tabulated data, focusing on the reasoning behind row selection criteria.
+- This involves interpreting a set of logical operations designed for data selection.
+  Your objective is to convey what information these operations seek to extract from
+  the dataset.
+- The goal is to explain what various logical operations accomplish when selecting
+  from a table of records while using ordinary language that captures the essence
+  of those operations.
+- "Here, you\u2019ll analyze logical operations that select or calculate data from\
+  \ tables, then express these actions in simple terms that explain their purpose\
+  \ and expected outcomes."
+- Your job involves interpreting how specific logical conditions apply to interpreting
+  table contents and rephrasing them into understandable natural language statements.
+- Your job is to take a series of logical operations and describe their outcomes,
+  ensuring that anyone reading your explanations understands the basic data interactions
+  involved.
+- "In this task, you\u2019ll interpret and express the implications of applying different\
+  \ logical commands on dataset filtering into natural sentences that are informative\
+  \ and clear."
+- Your objective is to translate commands used in querying a dataset into natural
+  language descriptions. Familiarity with logical operators and how they interact
+  with data is essential for success.
+ds_kwargs:
+  path: Lots-of-LoRAs/task110_logic2text_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task110_logic2text_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

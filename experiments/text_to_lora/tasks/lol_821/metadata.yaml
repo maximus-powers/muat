@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- "In this activity, construct a thoughtful question such that each item listed could\
+  \ serve as an answer. It\u2019s about finding connections between seemingly unrelated\
+  \ things."
+- Formulate an open-ended inquiry where every provided answer can plausibly respond,
+  showcasing your ability to think integratively about topics.
+- The task requires you to synthesize information from diverse areas represented by
+  the answers and produce an insightful connecting question.
+- Use your creativity to invent a question that accurately addresses every answer
+  in the list. They should all be reasonable responses.
+- Imagine what kind of inquiry could lead to all listed answers being plausible and
+  design it accordingly, demonstrating your comprehension of the subject matter.
+- Your job involves crafting a question where each listed answer could be a valid
+  response. Use your intuition to connect the answers into a cohesive inquiry.
+- Task yourself with structuring a thoughtful query that encompasses the variety of
+  answers, capturing their shared characteristics or themes.
+- You need to think critically and creatively to design a question that fits a specific
+  list of answers, making sure that each one makes sense in context.
+- Your job is to generate an inclusive inquiry that allows each listed answer to be
+  considered correct, ensuring logical coherence among them.
+- For this exercise, focus on constructing a question that would naturally fit with
+  each answer. Analyze the answers to find their commonality.
+- Engage in critical thinking to create a versatile question that encompasses all
+  provided answers, highlighting their shared relevance.
+- Develop a straightforward yet encompassing question for the diverse set of answers
+  provided, ensuring clarity in its intent and meaning.
+- Generate a thoughtful inquiry relating back to provided responses, showcasing your
+  ability to connect disparate concepts through questioning.
+- This activity entails formulating an umbrella question capturing all elements from
+  the list, showcasing your ability to see the bigger picture.
+- This task requires you to generate an overarching question under which all provided
+  answers can be categorized effectively.
+- Construct an overall inquiry based on a series of responses where each option is
+  relevant. Use your insight into language and context for this task.
+- The goal is to devise a question that reasonably applies to each item in the answer
+  list. Consider how they relate to a common topic.
+- Use your creativity to come up with a question that all the answers can relate to
+  logically and reasonably.
+- Your task is to create a question that logically connects to a set of provided answers,
+  ensuring all answers are reasonable responses to the question.
+- Think critically and creatively about how several distinct ideas can be unifyingly
+  framed in one question while considering the context of each response provided.
+- Your aim is to create an all-encompassing question based on the items presented,
+  considering their attributes and what they represent collectively.
+- To complete this task, form a cohesive question that all provided answers can reasonably
+  respond to. This demands a good understanding of how things can fit together.
+- Formulate a question which is relevant to every answer on the list, ensuring that
+  each option could naturally be a response.
+- You will be required to generate a simple yet effective question that allows for
+  every listed item to be a valid response, emphasizing their shared characteristics.
+- Employ your analytical skills to design an inquiry that encompasses every answer
+  in its scope and context.
+- Engage your reasoning skills to identify a broad inquiry that each answer can justifiably
+  address.
+- Devise a thought-provoking question which invites each item on the list as an acceptable
+  response based on their shared characteristics.
+- Identify a broad topic or scenario that links each answer together, and define it
+  in the form of a clear question.
+- Develop an insightful question that can accommodate each answer in the list, requiring
+  you to see beyond individual responses.
+- Your job is to create a question where all the listed items can be seen as valid
+  responses. This requires linking the concept behind the answers cohesively.
+- Formulate a question that ties together all the provided answers, ensuring that
+  each one is relevant and reasonable in context.
+- Design a single question that aligns with the context of all provided responses.
+  This requires understanding how they connect on a conceptual level.
+- Construct a meaningful question that encompasses all the given responses as acceptable
+  answers. Understand the connections between the answers to develop an appropriate
+  query.
+- You must come up with an overarching question that all of the given answers would
+  accurately respond to.
+- Develop a question that encompasses all provided answers reasonably; it should be
+  broad enough for each option to apply.
+- Formulate a question that encompasses all the given responses as valid answers,
+  demonstrating an understanding of how different elements relate.
+- Your task is to create a question that logically fits a set of provided answers.
+  Each answer must make sense within the context of the question you formulate.
+- You must consider the essence of the listed items and construct a question that
+  connects them meaningfully.
+- Create a single question that would logically lead to each answer being correct.
+  Focus on how these different responses might relate to one another.
+- Consider the relationships between the given answers and design a prompt that all
+  of them can appropriately respond to.
+- In this task, construct an accessible question around which all items can logically
+  orbit, requiring you to connect ideas and themes from diverse areas.
+- Use your creativity and understanding of relationships between concepts to come
+  up with a thoughtful question that suits all provided answers.
+- Your job is to produce a coherent question that captures all answers meaningfully,
+  putting together diverse ideas expressed by those responses.
+- Your objective is to think creatively and identify an overarching prompt that can
+  tie together various distinct items into one cohesive question.
+- Build a comprehensive question from the items listed, ensuring every item can be
+  seen as responding directly to it in context.
+- You'll need to think critically about the items provided and form a question that
+  encompasses them all in a sensible way.
+- The task involves synthesizing the various answers into a single logical question
+  that fits them well.
+- Formulate a question that captures the essence of several reasonable answers, demonstrating
+  your ability to link concepts together.
+ds_kwargs:
+  path: Lots-of-LoRAs/task821_protoqa_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task821_protoqa_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

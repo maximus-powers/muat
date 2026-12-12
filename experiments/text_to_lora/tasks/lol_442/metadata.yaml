@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Given a specific question, your goal is to produce various reworded versions that
+  still convey the same idea.
+- In this challenge, demonstrate your ability to articulate questions differently
+  while sticking closely to their core message and implications.
+- You will engage in rephrasing tasks where you turn a single question into several
+  alternatives without losing its essence. This involves analytical thinking about
+  language nuances.
+- You are to restate a question in various ways, ensuring that each version still
+  seeks the same information as the original.
+- Paraphrasing is key here; you need to take an existing question and create several
+  variations that still ask for the same information.
+- This task requires you to manipulate language skillfully as you create paraphrased
+  versions of questions, ensuring that they lead back to identical answers despite
+  different wording.
+- Your job is to paraphrase a question, ensuring that the essence of the original
+  inquiry remains the same. This requires a good grasp of synonyms and sentence structure.
+- You will need to transform a given question into several different, but equivalent,
+  questions that reflect the same idea.
+- Your task is to take a given question and rephrase it without altering its original
+  meaning. This requires an understanding of the question's core idea and the ability
+  to express it in different words.
+- This exercise involves taking each question and putting it into new wording, ensuring
+  consistency with its original meaning and projected response.
+- The goal is to convert a question into its paraphrased equivalent. This task requires
+  good comprehension and expression skills to ensure clarity in reworded forms.
+- You will need to generate distinct phrasings for questions, maintaining their meaning
+  intact to ensure that any potential answers remain applicable.
+- You will reword questions, ensuring that your alternative expressions retain their
+  original intent. The task involves linguistic creativity without changing the core
+  message.
+- Your objective is to express questions using synonymous phrases while preserving
+  their original context and essence for clear comprehension.
+- This activity involves questioning skills, where you will restate an inquiry in
+  different ways while ensuring its meaning remains constant.
+- The challenge is to think creatively about language while restating questions. Ensure
+  that your new phrases maintain fidelity to the original queries' meanings and answers.
+- Craft diverse expressions of an existing question in such a way that they resonate
+  with the original intention and meaning, demonstrating strong language skills.
+- This exercise asks you to modify a question into a paraphrase. You must ensure that
+  the reformulated question yields the same answer, demonstrating both creativity
+  and adherence to the original meaning.
+- You are tasked with creating new versions of specific questions that maintain their
+  meaning, showing your ability to interpret and rephrase effectively.
+- You need to rewrite the provided question in different words. The reformulated version
+  should still convey the same idea without adding or removing any information.
+- Here, you need to transform a question into multiple alternative phrasings without
+  altering its content or intended response.
+- The objective is to generate different versions of a question, maintaining the same
+  meaning, demonstrating your grasp of language structure.
+- The task involves rephrasing a given question while maintaining its meaning, requiring
+  creativity and an understanding of language nuances.
+- The challenge lies in reformulating a questions into several alternative queries.
+  Maintain clarity and ensure that each variation remains true to what is being asked.
+- The challenge here is to generate alternative wording for a given question, retaining
+  the original's intent and answer.
+- Reformulate each stated question by expressing it in diverse ways but keeping consistent
+  with the intended inquiry and conclusion.
+- This activity centers around rephrasing inquiries without altering their answer
+  relevance. Pay attention to how subtle changes in wording can yield different expressions
+  of thought.
+- Your responsibility is to understand a question fully and then articulate it differently.
+  This skill tests your ability to maintain original intent while changing phraseology.
+- In this assignment, focus on transforming original questions into fresh alternatives
+  without compromising their inquiry aspects. Seek linguistic variety whilst preserving
+  conceptual integrity.
+- You'll be working on rephrasing questions, challenging yourself to express them
+  in new ways while keeping their intent and factual accuracy intact.
+- Rewrite each question as many times as possible, using different words, but stick
+  to the meaning established in the original version.
+- The objective is to summarize or rephrase a question in a diverse way, ensuring
+  that the essence and answer remain unchanged.
+- Your assignment is to provide different versions of a specific question, contributing
+  variety while ensuring all answers align with the original.
+- "The challenge here involves producing various formulations of specific questions\
+  \ without altering their fundamental intent. It\u2019s an exercise in linguistic\
+  \ flexibility and precision."
+- This task involves rephrasing a given question so that it sounds different but still
+  asks for the same information.
+- "The objective here is to rephrase a single question multiple times, ensuring each\
+  \ version remains true to the original\u2019s essence."
+- You will need to demonstrate your ability to paraphrase by creating several distinct
+  ways to ask a question while ensuring they all lead to the same answer.
+- Your mission is to provide multiple ways of asking the same question through paraphrasing
+  while adhering strictly to the original context.
+- This task focuses on paraphrasing questions. You must ensure that the new versions
+  convey the same information as the original while using different words and phrasing.
+- This task requires you to create alternative wordings for specific questions without
+  altering their meaning. Effective communication skills will be paramount as you
+  navigate through synonyms and sentence structure changes.
+- This challenge involves generating uniquely phrased versions of set questions that
+  remain true to their original meanings and factual bases.
+- You will be asked to devise several rephrased questions that still lead to the same
+  inquiry outcome, emphasizing your linguistic flexibility.
+- Your goal is to transform a given question into a new version that conveys the same
+  information, using different words or structure.
+- "In this task, you\u2019ll rewrite questions by using varied expressions. Each restatement\
+  \ should remain true to the core idea of the original query."
+- For each question, generate alternate versions that offer varied expressions but
+  retain a direct link to the initial query's intent and expected answers.
+- The task is to generate alternative versions of specific questions. This involves
+  finding new expressions that reflect the same concept without altering any key details.
+- This involves crafting multiple rephrasings of a single question, where each variation
+  must convey the same concept without modifying any crucial details.
+- Your job is to articulate various ways of asking a specific question, ensuring that
+  none of these variations distort the information or meaning present in the original.
+ds_kwargs:
+  path: Lots-of-LoRAs/task442_com_qa_paraphrase_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task442_com_qa_paraphrase_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

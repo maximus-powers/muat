@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- Analyze comments for their emotional tone. Your focus should be on identifying content
+  that promotes positivity, diversity, and hopefulness in social contexts.
+- You need to evaluate the sentiment of comments and judge whether they embody a positive
+  spirit or promote negativity, classifying them as either 'Hope Speech' or 'Not Hope
+  Speech'.
+- You need to read the provided remarks and classify them based on whether they express
+  hopefulness regarding equality and inclusion or not.
+- The objective is to discern which comments advocate for a hopeful view of life and
+  acceptance, differentiating these from those that are dismissive or critical in
+  nature.
+- Determine if the given statements reflect positive sentiments towards inclusiveness
+  or contain negativity that detracts from the idea of hope speech.
+- This task requires attention to the emotional impact of language in comments to
+  differentiate between those that inspire hopefulness and those that do not.
+- Judge each comment by its overall tone and intent, categorizing them into hopeful
+  speech or otherwise disregarding such sentiments.
+- In this task, you will analyze the emotional undertone of statements to see if they
+  align with a supportive view on social matters.
+- Categorize the readiness of given messages to uplift and celebrate diversity by
+  recognizing whether they express 'Hope Speech' traits or not.
+- Consider the context of remarks made in the comments to judge whether they encourage
+  equality and celebrate diversity.
+- Your task is to evaluate comments and classify them as either 'Hope Speech' or 'Not
+  Hope Speech.' Hope speech reflects positivity and encouragement related to equality
+  and inclusion.
+- Determine the nature of each comment by identifying whether it aligns with ideals
+  of hope, inclusion, or support.
+- Your task involves scrutinizing the text of each comment to decide if it builds
+  a positive narrative about diversity or if it presents negativity.
+- Analyze the tone of comments and categorize them as 'Hope Speech' or 'Not Hope Speech.'
+  Look for positive sentiments that advocate for equality and acceptance.
+- Your task is to evaluate comments and decide if they convey a message of encouragement
+  and support for diversity, or if they do not.
+- You will classify comments based on their alignment with messages of hopefulness
+  and equality. Reflect on the sentiment expressed in each statement for your classification.
+- This task requires critical analysis of comments to assess their alignment with
+  the principles of hope speech, identifying messages that are uplifting or supportive.
+- Analyze provided comments to classify them into categories of hopeful messages or
+  ordinary commentary that doesn't inspire positivity.
+- You will review comments and determine their classification as 'Hope Speech' or
+  'Not Hope Speech', focusing on the presence of encouraging messages.
+- Look for encouraging language in the comments, distinguishing between those advocating
+  for progress and those that detract from it.
+- Analyze various statements to see if they resonate with themes of hopefulness and
+  inclusion, categorizing them as either supportive ('Hope Speech') or dismissive
+  ('Not Hope Speech').
+- Determine if the messages in the comments reflect a sense of hope and encouragement
+  related to social inclusion, categorizing them as needed.
+- Analyze given comments to classify them as either 'Hope Speech' or 'Not Hope Speech'
+  based on their tone and content.
+- In this classification task, you must identify remarks that embody a spirit of optimism
+  about social issues compared to those that present a negative viewpoint.
+- Classify statements on their emotional tone, focusing on whether they convey supportive
+  messages related to hope and inclusion.
+- Interpret the given texts to classify them according to whether they communicate
+  a message of encouragement and support for diversity.
+- Classify the remarks based on their encouragement level towards social issues like
+  equality or inclusion versus those that lack such sentiment.
+- Review each comment carefully, focusing on themes related to encouragement and equality.
+  Your task is to classify them without explanation.
+- "Analyze given remarks and sort them into two categories that reflect their overall\
+  \ sentiment\u2014positive messages of hope or negativity that lacks such encouragement."
+- Engage with a variety of commentaries to pinpoint whether they resonate with themes
+  of hope and inclusivity or if they fall short of encouraging messaging.
+- You will sort comments into two categories based on their encouragement of acceptance,
+  inclusivity, and positivity regarding diversity.
+- Identify uplifting messages in the provided comments that reflect societal support
+  and unity; categorize them as either hope speech or otherwise.
+- Assess the tone and content of various remarks, classifying them as either uplifting
+  or not in terms of hope speech.
+- This assignment involves going through several comments to categorize them based
+  on their overall supportive tone towards equality and inspiration.
+- Read the comments closely and judge their messages by assessing whether they are
+  positive or negative towards themes of equality and support.
+- Your task is to evaluate whether comments provide inspiration and promote inclusivity
+  or whether they fall outside this classification.
+- Your task is to sift through varying opinions expressed in the comments and classify
+  them according to their hopeful or non-hopeful nature.
+- Engage in a thoughtful classification of comments, distinguishing those that foster
+  hope and affirmation from others that do not meet this standard.
+- This task is about discerning the message of various statements, determining if
+  they promote encouragement and understanding in society.
+- Analyze comments to determine if they embody positive and supportive sentiments
+  related to social issues or if they are dismissive and negative.
+- Analyze the given statements to classify them as either supportive and positive
+  or not, paying attention to the tone and message of each comment.
+- Analyze remarks to categorize them as hopeful or non-hopeful based on how they address
+  themes of support and encouragement for all individuals.
+- In this exercise, you will sift through expressions of opinion to classify them
+  based on their degree of hopeful encouragement regarding societal issues.
+- "Your task is to systematically classify comments based on their nature\u2014whether\
+  \ they inspire hope and respect for all individuals or not."
+- You will read through given comments and classify each one as either 'Hope Speech'
+  or 'Not Hope Speech', focusing on the themes of positivity, support, and inclusivity.
+- Your mission is to sift through comments, determining which ones convey a spirit
+  of hope for marginalized communities and which ones do not.
+- You will need to assess each comment and decide whether it serves as a beacon of
+  hope for societal issues or contributes to division.
+- The aim is to analyze user comments for elements of positivity and support related
+  to diversity, determining their classification as hopeful or not.
+ds_kwargs:
+  path: Lots-of-LoRAs/task679_hope_edi_english_text_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task679_hope_edi_english_text_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

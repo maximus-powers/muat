@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Your mission involves tapping into the translation of text into emotion. Analyze
+  sentences thoughtfully for various feelings and sort them into distinct categories
+  accordingly.
+- This exercise tests your ability to recognize emotions in language, asking you to
+  classify sentences by their emotional expressions.
+- Engage with the text by discerning its emotional tone, aiming to categorize it among
+  joy, love, anger, fear, or surprise based on content comprehension.
+- Discover the emotional themes in given sentences and align them with the corresponding
+  emotion label. This requires you to connect words with feelings.
+- Your focus will be on parsing through emotionally charged sentences to pinpoint
+  their corresponding emotional category.
+- Your task is to identify and categorize different emotions expressed in sentences.
+  You will evaluate the sentiment and assign it to one of several emotion categories.
+- For each provided sentence, assess the emotional cues and identify which corresponding
+  emotion best describes its essence.
+- Engage in a classification exercise where you analyze sentences for emotional depth
+  and label them appropriately based on feelings like anger or surprise.
+- Read through a sentence describing a feeling and assign it to one of six listed
+  emotions based on your understanding of emotional expression.
+- The objective here is to classify each provided sentence according to the specific
+  emotion it reflects from a selection of common feelings.
+- As you read through each sentence, think carefully about its tone and meaning, then
+  categorize what emotion it conveys.
+- You will receive sentences that reflect various feelings, and your goal is to determine
+  the corresponding emotion from a set of options.
+- The task involves reading sentences and identifying the emotions expressed in them.
+  You need to recognize feelings like joy, love, anger, fear, and surprise based on
+  context and word choice.
+- Read sentences that describe feelings and match them to one of the specific emotions
+  identified in your training.
+- You are tasked with interpreting emotional content in given sentences and labeling
+  each with the corresponding type of emotion, such as joy or fear.
+- Your task is to identify the emotion conveyed in a given sentence. You will categorize
+  it into one of six specific emotions based on the context and wording.
+- Given a statement, your role is to discern its emotional essence and classify it
+  according to the six specified feelings.
+- This involves evaluating written phrases for their emotional implications and categorizing
+  them into one of six identified emotions.
+- Your responsibility in this task is to decode the expression of feelings in various
+  sentences and select the right corresponding emotion from a specified list.
+- Determine which of the six emotions resonates with the sentence's message by interpreting
+  its tone and content.
+- This task requires you to interpret brief statements to classify their emotional
+  undertones appropriately.
+- You are asked to interpret textual emotions in sentences and classify them into
+  specific emotions like joy, love, or surprise.
+- The focus of this task is on recognizing and labeling the emotion present in various
+  sentences as a way to understand emotional expression.
+- In this evaluation, you must interpret the sentiments expressed in sentences and
+  match them to their appropriate emotional classifications.
+- This task involves interpreting a sentence to pinpoint the main emotion being expressed
+  from options like anger and love.
+- The job requires you to read through sentences and identify the specific emotion
+  reflected in them. This will help develop your emotional literacy and analytical
+  skills.
+- Use critical thinking skills to interpret expressions of emotion in sentences, classifying
+  them consistently among predefined categories based on their emotional significance.
+- Each sentence reflects a certain feeling. Analyze them and determine which specific
+  emotion encapsulates their message.
+- The task involves reviewing sentences and discerning the predominant emotion they
+  convey, drawing from your knowledge of emotional expressions.
+- This activity consists of recognizing the emotional significance in various sentences
+  and categorizing them as joy, fear, love, etc.
+- The goal of this task is to recognize the underlying emotions in sentences, enhancing
+  your ability to interpret feelings through text.
+- In this task, you will classify emotions based solely on the content of sentences,
+  identifying keywords and contextual clues.
+- You will analyze sentences focused on emotions. Your role is to extract emotional
+  meaning and classify them according to specific categories such as joy or fear.
+- This exercise focuses on evaluating emotional expressions in language, requiring
+  you to label sentences with the correct emotional descriptor.
+- Assessing the emotional tone within various written statements is essential here;
+  classify each based on your interpretation of its sentiment.
+- This task centers around the identification of emotional expression in writing.
+  Read carefully to determine whether the sentiment aligns more with love, fear, or
+  another specified emotion.
+- You will examine each statement for clues about emotions and classify those emotions
+  using a defined list of options.
+- Your task is to analyze a given sentence and identify the underlying emotion expressed
+  in it. This requires an understanding of emotional language and tone.
+- This task requires close reading for sentiment analysis, where you identify emotions
+  directly conveyed through language within the provided sentences.
+- This task requires you to discern and categorize emotional expressions within sentences
+  into distinct types of feelings.
+- You will read through sentences to interpret their emotional messages and identify
+  which of the specified emotions fits best.
+- You must read sentences that carry specific emotions and accurately classify them
+  among defined emotional categories based on your insights into language use.
+- This task involves interpreting a sentence for underlying emotions and categorizing
+  it into predefined emotional types.
+- The challenge presented is to capture the essence of a sentence's emotional message
+  and classify it accordingly. This showcases your comprehension of feelings conveyed
+  in writing.
+- Analyze sentences for emotional cues and assign them to one of the six predefined
+  emotions based on what you perceive in the wording and tone.
+- Examine the sentiment conveyed in the sentence and provide an appropriate classification
+  based on emotional context.
+- Analyze given sentences and classify them into one of six distinct emotions based
+  on the context and wording used.
+- Your role is to navigate through various sentences displaying emotions and classify
+  each one according to predefined categories like joy or fear.
+ds_kwargs:
+  path: Lots-of-LoRAs/task875_emotion_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task875_emotion_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

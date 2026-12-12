@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- The aim is to retrieve and present the correct capital city whenever a country is
+  listed in the question.
+- Your role is to quickly produce the capital for any given country listed, relying
+  on your memory of global geography.
+- Identify the capital city associated with each provided country name; this reflects
+  knowledge of sovereign states' locations.
+- In this exercise, you'll be given the names of various countries, and your goal
+  is to state their respective capital cities based on your understanding of geography.
+- The task involves recognizing and stating the capital city related to a specified
+  country, demonstrating familiarity with countries and their capitals.
+- This task involves matching country names to their respective capitals, requiring
+  an understanding of geographical associations.
+- "In this challenge, provide the name of each country\u2019s capital when prompted.\
+  \ It involves knowledge of world geography and capitals."
+- For each country provided, you must supply the name of its capital city, relying
+  on your understanding of international geography.
+- The assignment centers on determining each country's capital city, which highlights
+  your familiarity with global geographic locations.
+- This activity involves connecting countries to their capitals, requiring you to
+  have basic geographical understanding of nations.
+- You will be provided with a country name, and your goal is to state its capital.
+  A solid understanding of global locations is essential.
+- You need to demonstrate knowledge of capitals by responding with the correct city
+  that serves as the political center for each specified country.
+- The aim is to retrieve and present the capital cities corresponding to the given
+  countries, engaging your awareness of international geography.
+- Your goal is to list the capitals of various countries provided, highlighting your
+  knowledge in international geography.
+- You are asked to associate names of countries with their capital cities based on
+  your understanding of geography.
+- The focus here is on identifying capital cities; you'll need to use your knowledge
+  about different nations' administrative centers.
+- This activity revolves around recognizing and stating the capital cities linked
+  to specific countries mentioned in the input. Your understanding of geography will
+  guide you.
+- Your objective is to accurately name the capital city of each provided country,
+  utilizing your knowledge of world capitals.
+- You need to demonstrate your understanding of world geography by identifying the
+  capitals of various countries.
+- This task centers on naming the capital city of a specified country based on your
+  geographic expertise.
+- Your role is to provide the capital city for each country mentioned, displaying
+  your understanding of geographical information.
+- Using your familiarity with geography, determine the capital city for each corresponding
+  country presented in this task.
+- You must provide the capital city for each named country, demonstrating a grasp
+  of geographical information and global relations.
+- You will be tasked with stating the capital city when a country name is given, illustrating
+  your awareness of political geography.
+- You are tasked with recognizing the capital cities of various countries listed.
+  This demands a broad awareness of geography.
+- You are asked to give the capital city corresponding to each country mentioned.
+  It tests both your memory and recognition skills related to geography.
+- Use your memory of global locations as you identify and provide capital cities for
+  specified countries.
+- The task asks you to connect each named country with its respective capital city,
+  requiring accurate geographical knowledge.
+- You are expected to state the capital city of a given country, testing both your
+  memory and understanding of that country's geographical position in relation to
+  its capital.
+- Here, your job is to couple each country with its correct capital, illustrating
+  your proficiency in global geographic knowledge.
+- In this activity, you are to determine the official capital city corresponding to
+  the name of the specified country.
+- You will engage with various country names and utilize your knowledge to pinpoint
+  their respective capitals.
+- Your job is to state the capital city for each country you encounter, showcasing
+  your grasp of geographic information.
+- The objective is to demonstrate your familiarity with countries around the world
+  by identifying their capitals.
+- You are tasked with recalling or identifying the capital city for each provided
+  country's name. This requires a good grasp of geography.
+- For every country name presented, your goal is to return its corresponding capital
+  city. This requires clear familiarity with global political landscapes.
+- You will be presented with country names, and your job is to determine their capitals
+  based on what you know about world regions.
+- This task involves geographic knowledge where you must match countries with their
+  respective capitals.
+- Each input will include a country name, and you must identify its capital city correctly
+  based on your geographic knowledge.
+- Your task is to identify the capital city associated with a given country name.
+- For each country mentioned, you must simply state its capital city, drawing from
+  your knowledge of international geography.
+- This exercise requires you to find and provide the capital city for various countries
+  given in the input. Geographic knowledge is important.
+- Your job is to utilize geographical information to point out the capital city for
+  each provided country name.
+- You will be tasked with listing the capital city for each country provided. Knowledge
+  of countries and their capitals is crucial for this task's success.
+- Your task is to identify the capital city of a specified country. This requires
+  knowledge of world geography and capital cities.
+- Your job is to connect different countries with their capitals by naming them correctly,
+  which relies on knowledge of international geography.
+- You will need to retrieve the capital city for various countries presented to you,
+  tapping into your awareness of world capitals.
+- Your objective is to connect a list of countries with their capitals, demonstrating
+  familiarity with global political divisions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1146_country_capital
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1146_country_capital
+user_prompt_template: '{task_def}
+
+
+  {problem}'

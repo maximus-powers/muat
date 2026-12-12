@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- "For this assignment, you must review several posts and judge them based on their\
+  \ intent\u2014seeing if they show clear efforts to offend others."
+- Your job is to dissect the wording in texts from social platforms, classifying them
+  as either intentionally harmful or not based on clear indicators of intent.
+- Classify the presented social media posts by establishing whether they contain intentional
+  insults. Your ability to read between the lines will be vital.
+- You will classify comments as either intentionally hurtful or not, requiring an
+  understanding of context and the social cues lurking in the text.
+- The objective here is to dissect social media language, identifying whether messages
+  are clearly intended to offend. Distinction lies in the intention behind the words.
+- You will look at the social media texts critically, distinguishing between those
+  that aim to insult someone actively versus those that do not express hostility.
+- "Analyze posts for language that may indicate aggression or contempt, deciding if\
+  \ there\u2019s a clear intention behind potentially harmful words."
+- 'Your job is to evaluate social media statements and categorize them into two distinct
+  groups: those that are deliberately offensive and those that are not.'
+- Pay attention to the nuances in social media posts, judging each for its potential
+  offensiveness based on the author's intent.
+- Understand the context of each post and judge whether the language used qualifies
+  as intentionally disrespectful or simply non-offensive.
+- You will review a series of social media posts to identify whether they are purposefully
+  derogatory. Consider the nuances of language used in the posts.
+- In this task, you need to identify whether the tone of a social media entry is purposely
+  offensive or if it can be interpreted differently.
+- In this task, assess whether social media posts show an intention to offend or hurt
+  others through their content. Focus on both explicit and implicit meanings.
+- You are tasked with examining language used in social media and deciding if it reflects
+  intentional offensiveness or an unintentional comment that lacks malicious intent.
+- Analyze each post for its intent regarding offensiveness. You're tasked with recognizing
+  both overt insults and more subtle, potentially offensive remarks.
+- Dissect and categorize posts by how they convey offensive intent, taking into account
+  both direct insults and sly remarks that carry negative connotations.
+- This involves assessing whether expressions in texts are likely meant to provoke
+  offense or are casual comments that do not carry such weight.
+- Examine text from social media posts to identify any that might carry an intentional
+  offensive meaning. Think about both words used and context surrounding them.
+- Evaluate text excerpts for signs of deliberate offense toward individuals or groups,
+  understanding that some statements may not be plainly hurtful but carry latent meanings.
+- You will classify social media content based on its offensive nature, using critical
+  thinking to discern whether the statements are made with the intent to harm or offend.
+- This task requires you to critically read social media posts and differentiate between
+  intentionally offensive remarks and those that may not be meant to offend but still
+  contain nasty overtones.
+- In this task, you will carefully review social media content, categorizing it into
+  offensive and non-offensive based on the intent behind the language used.
+- You will classify various social media posts into two groups based on their intent
+  regarding offensiveness. Assess linguistic cues that indicate hostility or insensitivity.
+- In this task, you evaluate the language used in a post to categorize it as either
+  purposely malicious or innocuous, requiring sensitivity to the implications of the
+  words chosen.
+- Analyze the language in a social media post to identify if the content is purposefully
+  harmful or just an unintended expression.
+- Examine cases of perceived ridicule or offense within social media posts while remaining
+  sensitive to context and intent behind the statements.
+- Read through social posts and decide if they are designed to insult others or if
+  they're just innocent commentary. It takes a keen eye for detail in language usage.
+- This task involves reading social media content and deciding if the statements are
+  made with the intent to offend. Use your judgment and comprehension skills.
+- In this role, you'll classify social media expressions as either intentionally offensive
+  or not, reflecting on both the stated content and its potential implications.
+- Your responsibility is to highlight language that appears purposefully injurious
+  versus statements that are either unintentionally hurtful or neutral in tone.
+- Given a social media post, assess its tone and content to classify it as intentionally
+  offensive or not. Pay attention to any aggressive or derogatory language.
+- Your role involves scrutinizing social media posts for offensive language. Determine
+  if the intent behind the words was to cause harm or disrespect.
+- Consider the tone and language of the provided texts in order to classify them correctly
+  as intentionally hurtful or not.
+- Evaluate text from social media for its potential offensiveness. Consider whether
+  the message conveys intent to insult or harm.
+- In this task, focus on the context of language in social media to discern if statements
+  are made with a goal of offense, considering cultural sensitivities.
+- Analyze how language is used in social media posts. Decide which statements appear
+  deliberate in their offensiveness versus those that may have been said without an
+  intent to offend.
+- Your assignment is to classify posts as either offensive or non-offensive based
+  on the intent of the author. This involves interpreting slangs and possible underlying
+  meanings.
+- Classify social media interactions based on their tone, identifying if they aim
+  to provoke negative feelings in others through hostile language.
+- This task challenges you to interpret posts from online platforms, identifying those
+  that demonstrate intentional offensive behavior versus those that do not.
+- Look for nuances in social media expressions that could hint at hostility or insensitivity,
+  providing appropriate classifications.
+- Examine each statement for offensive language and context, determining how the words
+  might affect readers or listeners based on intent.
+- Your role is to sift through social media text to judge if it carries an intentional
+  offensive undertone. Critical thinking about language is necessary here.
+- Examine social media messages to deduce whether they aim to provoke or upset. You
+  should be aware of how language can convey hostility or disrespect.
+- This involves interpreting social media content critically to identify whether statements
+  are purposefully hurtful or simply misunderstood expressions.
+- You will categorize social media posts based on their potential to offend others.
+  Understanding both explicit and implicit messages is crucial for this task.
+- This task involves evaluating social media posts to determine if the language used
+  is intended to offend others.
+- Analyze comments for intentionality behind offensive language; your focus should
+  be on capturing the essence of the message intent.
+- Engage with the text carefully to classify it based on the likely intent of its
+  creator, distinguishing between clear insults and unintentional slights.
+ds_kwargs:
+  path: Lots-of-LoRAs/task607_sbic_intentional_offense_binary_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task607_sbic_intentional_offense_binary_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

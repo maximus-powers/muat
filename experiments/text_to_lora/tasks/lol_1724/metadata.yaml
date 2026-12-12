@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- You will review a series of comments to decide if any of them are insulting in nature.
+  This entails interpreting language and recognizing judgmental undertones.
+- Your task is to sift through comments and ascertain if they contain an insult. Look
+  out for elements that demonstrate disrespect or mockery.
+- This task involves determining if comments carry an insulting tone or implication.
+  Your analysis should focus on negativity in the language used.
+- Analyze each comment critically to determine if it contains hostile or belittling
+  content. An awareness of the social context surrounding the statements will aid
+  your analysis.
+- Examine comments closely to identify any that are insulting in nature. Differentiate
+  between constructive criticism and outright disrespect.
+- Determine whether the provided comments are insulting or not. This involves assessing
+  the context and wording for any derogatory or disrespectful remarks.
+- Classify comments regarding their respectfulness towards others. Your analysis should
+  highlight any negative implications within the statements.
+- The task involves analyzing comments to determine whether they contain insults.
+  You need to assess the tone and content of the remarks.
+- Your task is to determine if certain remarks qualify as insults, needing an understanding
+  of verbal cues and relational dynamics in social discourse.
+- The goal here is to classify comments based on their potential to offend. You'll
+  need to consider various contexts to accurately identify insults.
+- Assess each comment's content for signs of insult, focusing on emotional cues and
+  phrasing that could indicate disrespect or hostility towards individuals or groups.
+- Assess whether the comments you read are meant to insult someone. Identifying negativity
+  or disrespect can guide your judgment.
+- Determine if the selected comments are insulting in nature, which calls for an understanding
+  of how language can be used to offend or critique.
+- Your task is to analyze various comments and classify them based on whether they
+  are insulting or not. This involves understanding nuances in language and recognizing
+  negative sentiments.
+- You are required to scrutinize comments for any derogatory statements. The task
+  calls for discerning offensive remarks from neutral ones.
+- Evaluate comments for their potential to harm. Consider any expressions that might
+  belittle or degrade individuals or groups.
+- For each comment, weigh its content against standards of respectful communication.
+  Recognize when a statement crosses into insult territory.
+- Judge a selection of comments on their insulting nature, focusing on the articulation
+  of sentiments that could be deemed negative or abusive.
+- Review the comments and decide if they are insulting. This requires attention to
+  detail and an ability to interpret the author's intent.
+- For every comment presented, establish if it bears any insults by closely examining
+  its phrasing. Recognize patterns of offensive expressions or general negativity
+  towards others.
+- Review the comments systematically, deciding if they are insulting in nature. This
+  will require careful consideration of words that may evoke hurt or attack someone's
+  character.
+- Analyze the language and tone of provided comments to classify them based on their
+  insult content. Be mindful of subtle cues that indicate disrespectfulness.
+- Focus on categorizing comments by examining their language for potential insults.
+  Pay special attention to derogatory adjectives and provocative statements.
+- Assess the given comments for offensive language or insults. This involves discerning
+  underlying meanings and implications in the text.
+- Your task is to analyze comments and determine if they contain insults. Use your
+  judgment to decide if the tone is derogatory.
+- In this task, you will need to analyze text for potential insults while being mindful
+  of context and intent behind the words used in each comment.
+- Your job entails judging remarks about others to see if they are derogatory. Analyze
+  how the statements are framed regarding pettiness or disdain.
+- Scrutinize each comment for offensive remarks, taking into account historical context,
+  relationship dynamics, and emotional impact associated with insults.
+- Identify whether the comment in question constitutes an insult. Consider both explicit
+  and implied negativity in your assessment.
+- The task requires recognizing and categorizing instances where comments may insult
+  others. Evaluating tone and context will assist in your assessment.
+- Consider the context and wording of comments you receive and decide if they can
+  be categorized as insults. Your understanding of social cues is important.
+- Look at the language used in each comment and assess whether it is insulting or
+  not. This task requires you to gauge the intent behind remarks made about others.
+- The task encompasses examining expressions for any derogatory implications, making
+  it essential to recognize subtle cues within language.
+- Categorize each comment based on whether it conveys an insulting sentiment. Your
+  role is centered around identifying language that could provoke offense or harm.
+- Identify whether comments express hurtful or offensive sentiments, utilizing your
+  comprehension of social interactions and communication styles.
+- You will read a series of comments and judge their content for any insulting language.
+  This requires careful interpretation of context.
+- Your job will be to discern the nature of the commentary presented and flag anything
+  that seems malicious, rude, or demeaning.
+- Evaluate the comments thoroughly to identify any insults. Consider not only words
+  but also the sentiment behind them.
+- Review the provided comments carefully and decide if they include insults or are
+  simply neutral statements. Contextual understanding is key here.
+- You are tasked with identifying comments that may be derogatory or disparaging.
+  This involves assessing the emotional weight of the phrases and overall message.
+- Review the provided text for potentially offensive language aimed at others. Consider
+  cultural context and the impact of specific phrases as part of your evaluation.
+- Evaluate each provided comment for potential insults by analyzing its structure
+  and phrasing, ensuring you capture both blatant and subtle expressions of disrespect.
+- In this task, you are expected to discern whether a comment carries an insulting
+  meaning. This requires sensitivity to the nuances of thought and expression.
+- The challenge lies in detecting insults within given statements. To succeed, you
+  must discern how words can impact perception and emotions.
+- Determine whether comments are insulting or not, necessitating a solid comprehension
+  of conversational dynamics and disrespectful behavior.
+- Determine which comments portray insulting behavior towards others by assessing
+  their vocabulary and overall message tone.
+- Judge whether given comments are meant to offend. This task requires insight into
+  social interactions and the impact of words.
+- Review comments to see if they fall into the category of insults. Pay attention
+  to tone, context, and potential impact on recipients.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1724_civil_comments_insult_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1724_civil_comments_insult_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

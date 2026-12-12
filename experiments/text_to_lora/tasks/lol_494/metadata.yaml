@@ -1,0 +1,138 @@
+assistant_prefill: ''
+descriptions:
+- In this exercise, you will connect emotional expressions in reviews with their assigned
+  polarities, demanding your ability to interpret language related to satisfaction
+  levels.
+- In this task, you will interpret review texts to verify if they correctly reflect
+  the indicated polarity. Understanding customer experiences and opinions is crucial.
+- In this task, you'll interpret customer reviews to evaluate whether the sentiment
+  matches the indicated polarity, focusing on feelings of approval or disapproval.
+- This task involves scrutinizing a review and its associated sentiment label. Assess
+  whether the content of the review supports the indicated polarity of being positive
+  or negative.
+- Engage critically with product reviews alongside their emotional classifications,
+  discerning if they align accurately based on wording and expressed opinions about
+  perceived product quality.
+- This task involves reading various product evaluations and deciding whether their
+  implied feelings correlate accurately with described sentiments, enhancing understanding
+  of consumer reaction.
+- Your challenge is to compare a review's sentiment with a stated polarity outcome.
+  Recognizing emotive language will aid you in identifying whether they are congruent
+  or at odds with one another.
+- This task requires you to read a product review and assess its emotional stance
+  compared to an assigned polarity. You will need to interpret various indicators
+  of satisfaction or disappointment present in the text.
+- You are expected to analyze review narratives for their emotional undertones and
+  contrast them with their assigned polarities, evaluating authenticity in representation.
+- Analyze customer reviews by matching them against provided polarities, focusing
+  on understanding how well the expressed feelings coincide with positive or negative
+  assessments.
+- In this assignment, you analyze how well a review reflects the emotion associated
+  with it. Your insights into customer reactions will help validate or contest the
+  given polarity.
+- "Your job is to interpret a customer\u2019s feedback on a product and see if it\
+  \ matches their labeled sentiment of positive or negative."
+- You will conduct an analysis of consumer reviews while considering their assigned
+  sentiments. This requires strong evaluative skills to identify whether the review's
+  tone matches its labeled polarity.
+- Your task is to evaluate written reviews and establish whether the sentiments expressed
+  are in line with the identified polarity. A careful interpretation of language is
+  necessary.
+- Your job is to assess a review for its emotional tone, comparing it to a stated
+  polarity. This requires a keen eye for language patterns that indicate satisfaction
+  or dissatisfaction with a product.
+- "In this task, you will determine if a review\u2019s expressed opinion corresponds\
+  \ appropriately with its indicated mood, recognizing patterns of approval or disapproval."
+- You need to assess whether the sentiment expressed in an Amazon review matches its
+  indicated polarity. This entails evaluating the review language for satisfaction
+  or dissatisfaction.
+- Your goal is to analyze customer reviews alongside their polarity ratings to determine
+  congruity, relying on your ability to read between the lines of customer opinions.
+- In this exercise, you'll assess whether the general mood of a review aligns with
+  predefined feelings of satisfaction or dissatisfaction. Your ability to discern
+  subtleties in expression is key here.
+- "The task expects you to interpret product reviews and confirm whether their sentiments\u2014\
+  either pleased or displeased\u2014match the provided assessment of positivity or\
+  \ negativity."
+- You will assess reviews by identifying emotional cues and determining if they match
+  the assigned positivity or negativity. Awareness of language used in customer feedback
+  is key.
+- The objective is to evaluate the overall tone of a product review and decide if
+  it corresponds correctly with its assigned sentiment polarity.
+- This exercise requires attentiveness in parsing through written feedback and judging
+  its alignment with an assigned sentiment, focusing on customer contentment or dissatisfaction.
+- Review the text provided and its associated sentiment label. Your goal is to determine
+  if they match based on your understanding of customer satisfaction and dissatisfaction.
+- The main task is centered around reading customer opinion pieces and verifying if
+  their sentiment accurately reflects the stated positive or negative nature of their
+  experience.
+- In this task, you must assess customer reviews for their emotional content and see
+  if this aligns with whether they are labeled positive or negative.
+- In this task, you need to analyze a customer review and its assigned sentiment to
+  verify if they align. Understanding the tone and context of the review is essential
+  for making an accurate judgment.
+- Your job is to evaluate whether the provided polarity of a review matches the sentiment
+  expressed in the text. This requires careful reading and critical thinking about
+  the feelings conveyed in the review.
+- Your responsibility is to match each product review with its designated sentiment
+  classification. Understand the customer's feelings and make an accurate judgment.
+- Analyze the content of a review and its assigned polarity, and decide if they are
+  in agreement. This requires an understanding of sentiment analysis.
+- In this task, you will take a review and its designated sentiment and decide if
+  they correspond with each other. You'll need to understand the nuances of positive
+  and negative sentiments.
+- Your focus will be on analyzing reviews for their emotional context and ensuring
+  that this context matches the polarity stated. Strong reading comprehension skills
+  will aid in this task.
+- The objective here is to critically assess texts from consumer reviews and validate
+  whether they accurately depict satisfaction levels relative to their designated
+  polarity.
+- Your job is to determine if the sentiment expressed in an Amazon review corresponds
+  with its assigned polarity. Pay attention to the words used and their emotional
+  implications.
+- Engage in sentiment evaluation by contrasting the expressed opinion in a review
+  against its labeled polarity. This requires an understanding of what constitutes
+  positive and negative feedback.
+- You will read through various product reviews and determine if they truly represent
+  what is labeled as positive or negative feedback by analyzing context clues within
+  them.
+- Assess written customer opinions in relation to their assigned labels; ensure that
+  positive comments genuinely reflect satisfaction and negative ones convey dissatisfaction
+  appropriately.
+- You will assess Amazon reviews to verify whether the expressed sentiments align
+  with the provided polarity. This involves evaluating the language and tone used
+  by the reviewer.
+- The task involves reading an amazon review along with its assigned sentiment to
+  check for consistency. You're looking for clues in the wording to confirm if it
+  accurately reflects the intended emotional response.
+- Your role is to scrutinize various reviews alongside their respective sentiments,
+  determining if they genuinely represent positive or negative feedback.
+- Scrutinize reviews while considering their expressed sentiments against stated labels,
+  using your interpretation skills to discern true feelings from written words.
+- In this exercise, you are expected to interpret how effectively a given review represents
+  consumer sentiment based on its alignment with an assigned polarity of satisfaction.
+- "The job involves reading and interpreting a review\u2019s message and determining\
+  \ if it corresponds to its described polarity, highlighting your understanding of\
+  \ customer satisfaction indicators."
+- Your task is to analyze a review and its assigned sentiment label. You're looking
+  to see if they are in agreement regarding the product's quality.
+- Examine customer feedback to see if it accurately reflects satisfaction or dissatisfaction
+  as indicated by its assigned polarity label.
+- Engaging in this task means examining reviews for signs of positive or negative
+  feelings and affirming or disputing the matching polarity stated.
+- You are tasked with analyzing critiques from consumers, determining if their reflections
+  on products match with designated feelings of positivity or negativity as specified.
+- "This task requires you to match the expression of sentiment in a review with a\
+  \ given polarity, ensuring that they align correctly based on the review\u2019s\
+  \ content."
+ds_kwargs:
+  path: Lots-of-LoRAs/task494_review_polarity_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task494_review_polarity_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

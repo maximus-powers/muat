@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Analyze each math question to figure out which category it belongs to, using your
+  understanding of mathematical concepts and definitions.
+- Identify the underlying mathematical theme of each problem presented. The correct
+  categorization is essential for understanding and solving these types of questions
+  effectively.
+- Your task is to categorize various high-school level math questions into one of
+  five distinct categories, based on specific identifying features of each question.
+- This task involves recognizing patterns in math questions and using that insight
+  to categorize them correctly based on the concepts they embody.
+- Assess a high-school level math question and match it with an appropriate category.
+  A strong grasp of mathematical principles will be required for accurate classification.
+- Your role is to sort math questions into categories based on distinctive features
+  of the problems. Familiarity with algebraic expressions, basic calculations, measurements,
+  numerical properties, and probability concepts is key.
+- Read through given math questions and categorize them accurately by understanding
+  the underlying concepts that differentiate each type, like arithmetic from algebra.
+- Identify whether a given math question relates more closely to algebraic reasoning
+  or represents a measurement conversion task by analyzing the content presented in
+  each case.
+- Your task is to classify a math question into one of five specific categories based
+  on its content and structure. Understanding different areas of mathematics is essential
+  for this.
+- Your role involves examining maths questions and determining their categories, whether
+  they relate to arithmetic operations or statistical probability scenarios.
+- "Determine the category for high-school level math questions based on specific descriptors.\
+  \ This requires comprehension of varied mathematical disciplines involved in each\
+  \ question\u2019s structure."
+- In this task, you'll evaluate each presented question for its core subject matter
+  and classify it into one of the established categories relevant to high-school mathematics.
+- Assess the given problems and determine which category they fit into by applying
+  analytical reasoning based on the principles outlined in the guidelines.
+- The focus here is on identifying how different math inquiries fit into designated
+  types based on underlying principles learned in high school math classes.
+- The challenge is to distinguish between high-school level math problems by determining
+  the appropriate category for each based on its phrasing and purpose.
+- You are to determine the category of mathematics involved in each question, such
+  as whether it involves algebraic expressions or calculations of probability.
+- The job involves closely reading math questions to determine their category by looking
+  for keywords or clues related to algebra, arithmetic, or other specified types.
+- Analyze each provided math question and place it into one of five categories by
+  identifying key elements that define each type of question.
+- Your challenge is to identify the specific category that corresponds with a variety
+  of math problems based on their characteristics and requirements for solution.
+- Your task is to classify high school math questions into five specific categories
+  such as algebra, arithmetic, measurement, numbers, or probability based on their
+  content.
+- Look at the structure of high school-level math questions and categorize them as
+  algebra, arithmetic, or any other type while using your knowledge of relevant mathematical
+  topics.
+- Your task consists of identifying which area of mathematics a particular question
+  pertains to, ensuring it aligns with defined guidelines for categorization.
+- Examine each presented math problem closely to identify its category. You'll need
+  to apply your understanding of various mathematical topics to do this effectively.
+- By evaluating a set of mathematical questions, you'll be identifying which category
+  they belong to based on key identifiers typical of each category's questions.
+- Identify the correct category of math question presented to you. Rely on your knowledge
+  of mathematical concepts from high school to classify each inquiry appropriately.
+- You are tasked with determining which category a math question belongs to by analyzing
+  its key characteristics and what it is asking.
+- The task involves sifting through different math questions and recognizing patterns
+  that align them with predetermined categories based on their mathematical principles.
+- Your role is to identify the mathematical concept related to each question, separating
+  them into distinct fields such as algebra or measurement.
+- Your task is to categorize high-school level math questions into one of five specific
+  types based on the content and structure of the problems.
+- Each math question requires you to decide its category by using specific criteria
+  that define what makes a question algebra, arithmetic, measurement, numbers, or
+  probability.
+- Identify the appropriate category for a math question by analyzing its components.
+  You will look for features like variables, operations, and themes related to the
+  listed categories.
+- Analyze mathematical inquiries to determine their appropriate category. This demands
+  an appreciation for both basic calculations and higher-order concepts in mathematics.
+- Your goal is to sort math questions into one of five predefined categories by evaluating
+  clues in the question that indicate its focus and nature.
+- The task requires you to dissect math problems and determine their type, whether
+  they involve variables, number calculations, or unit measurements.
+- The focus here is on applying your understanding of different areas of mathematics
+  to categorize questions accordingly, based on specific criteria.
+- Engage with a variety of mathematical inquiries and sort them into one of several
+  defined types by reflecting on the principles underlying each question's content.
+- Your goal is to identify and classify high-school level math questions according
+  to their mathematical focus, drawing on your understanding of different types of
+  math.
+- For various math questions presented to you, decide their appropriate category by
+  recognizing key elements in the questions that align with predefined mathematical
+  areas.
+- Your job is to accurately categorize math questions by identifying key components
+  that indicate what type of mathematical concept is being tested.
+- The task is to determine a suitable category for a variety of math problems based
+  on certain indicators like variable usage or types of calculations involved.
+- The task is to examine questions and assign them to specific categories such as
+  measurement or probability by recognizing the main themes present.
+- Find the right category for various high-school level math questions by evaluating
+  their components. This task requires a clear understanding of how different types
+  of math are constructed.
+- In this task, you're tasked with identifying the classification of various high-school
+  math questions based on their specific elements and the mathematical operations
+  involved.
+- Deduce which math category each question falls into by examining its structure and
+  content. This will showcase your understanding of high school level mathematics.
+- For each math query presented, categorize it into one of five defined areas, applying
+  your knowledge of mathematical principles and problem types.
+- Identify clusters within high-school level mathematics by categorizing each provided
+  question based on specific identifiable traits indicative of standard mathematical
+  learning areas.
+- Identify the appropriate category for each math question presented. This requires
+  an understanding of five distinct branches of mathematics and being able to recognize
+  their signature elements.
+- The objective is to correctly identify each question's type by interpreting mathematical
+  language and concepts inherent in high-school level problems.
+ds_kwargs:
+  path: Lots-of-LoRAs/task834_mathdataset_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task834_mathdataset_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

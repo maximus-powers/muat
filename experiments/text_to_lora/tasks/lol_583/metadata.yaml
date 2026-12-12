@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- The job entails assessing the grammatical role of a particular word within a provided
+  sentence structure. Being familiar with parts of speech is key to performing this
+  task correctly.
+- You will examine a specified word within the context of its surrounding sentence
+  and assign it an appropriate part-of-speech label. Knowledge of grammatical categories
+  enhances your accuracy.
+- The task requires you to pinpoint the grammatical category of a word within a provided
+  sentence. Being well-versed in language mechanics will aid in identifying its function.
+- Your job is to identify how a given word functions grammatically within a sentence,
+  tapping into your knowledge about different parts-of-speech and their interrelations
+  within language.
+- Practice your language skills by determining the parts of speech for words in different
+  contexts, aiding in deeper comprehension of grammar.
+- You are asked to classify a highlighted word's part of speech by examining its function
+  in the context of the entire sentence. Adeptness at recognizing grammatical nuances
+  is necessary.
+- Evaluate the highlighted word in the context of the sentence to ascertain which
+  part of speech it represents, employing your understanding of language usage.
+- Analyze the context provided by the sentence to classify and tag a specific word
+  appropriately within verbal categories defined by grammar rules.
+- You need to determine the grammatical role of a word highlighted in a sentence.
+  This entails recognizing the characteristics of various parts of speech.
+- Examine sentences carefully to identify a word's part of speech. This requires a
+  keen awareness of grammar rules and the ability to apply them to real examples.
+- Your task is to identify the part of speech for a specified word in a sentence.
+  This requires understanding grammar and how different types of words function within
+  sentences.
+- In this exercise, you will focus on a word from a sentence and classify it grammatically,
+  which entails understanding how words contribute to overall sentence meaning.
+- Examine a sentence to pinpoint the role of a particular word and assign it an appropriate
+  category reflecting its grammatical function in communication.
+- You will assess a sentence to categorize a highlighted word based on its grammatical
+  properties. A good grasp of syntax and word types is required for this task.
+- The focus here is on understanding language structure. You will decode the function
+  of specific words in context, ensuring you categorize them correctly according to
+  their grammatical types.
+- The activity at hand challenges you to pinpoint the parts-of-speech categories for
+  selected words. A solid grasp of English syntax is essential for completing this
+  task accurately.
+- In this exercise, focus on identifying and tagging the parts of speech for selected
+  words based on their usage in provided sentences.
+- The task involves examining the context surrounding a given word in a sentence and
+  determining its grammatical category based on that context. This requires good linguistic
+  insight.
+- The goal here is to extract the grammatical label for specific words within given
+  sentences, facilitating an understanding of syntax and meaning.
+- You will analyze sentences to determine the role that certain words play, classifying
+  them into their appropriate parts-of-speech categories.
+- Demonstrate your proficiency in grammar by determining the appropriate part-of-speech
+  tag for highlighted words within given sentences. Insight into language structure
+  is necessary.
+- You need to relate the specified word's use in a sentence to grammatical principles,
+  identifying whether it serves as a noun, verb, adjective, etc.
+- This exercise will have you focus on a specific word within a sentence and categorize
+  it according to established parts-of-speech rules, tapping into your language skills.
+- You are required to classify words based on their parts of speech by examining their
+  usage in a specific sentence. Knowledge of grammar is crucial for proper classification.
+- You are tasked with providing the parts-of-speech classification for a given word
+  within the context of its sentence, involving understanding grammatical distinctions.
+- Identify and categorize designated words from sentences into parts-of-speech based
+  on context. This will challenge your knowledge of language structures and grammatical
+  relationships.
+- The focus is on identifying the type of each specified word based on its use in
+  context. Being able to categorize words correctly indicates proficiency in the English
+  language.
+- Your task is to identify the grammatical category of a specific word in a given
+  sentence. This requires an understanding of parts of speech and their functions
+  in language.
+- This task tests your knowledge of grammar as you label words according to their
+  function and context within sentences.
+- Evaluate how individual words operate within sentences and accurately identify their
+  grammatical types through careful analysis.
+- Using your language skills, categorize specific words found in sentences by their
+  parts of speech, demonstrating your grasp of grammatical terminology.
+- The objective is to review sentences and identify the correct part-of-speech tag
+  for a specified word. This necessitates a solid understanding of grammar and linguistic
+  categories.
+- Determine which category best describes the function of a highlighted word in a
+  sentence; this task emphasizes grammatical understanding.
+- This task involves identifying the grammatical category of a specified word from
+  a sentence. You need a good understanding of parts of speech to accurately categorize
+  the word.
+- Your job is to analyze individual words within sentences and ascertain their parts-of-speech
+  tags. An informed approach to linguistic rules is necessary for this task.
+- For each sentence presented, determine how a particular word functions grammatically,
+  categorizing it accurately based on its role. Mastery of parts-of-speech is essential
+  for success.
+- Analyze a sentence to determine the parts-of-speech tag of a designated word, requiring
+  knowledge of grammar and syntax classifications.
+- The task focuses on labeling words based on their grammatical properties within
+  provided sentences. An awareness of linguistics will aid you in making accurate
+  classifications.
+- Analyze the structure and meaning of sentences as you assign parts-of-speech classifications
+  to specified words.
+- Your work here involves extracting words from sentences and ascribing them to their
+  appropriate grammatical classifications using your understanding of language functions.
+- Demonstrate your command over grammar by accurately tagging certain words with appropriate
+  parts-of-speech labels, reflecting their uses in context.
+- In this task, you will analyze a sentence and classify a highlighted word based
+  on its grammatical role. Knowledge of linguistic structures is essential for accurate
+  categorization.
+- In this task, you will analyze a word within a sentence and determine its grammatical
+  function. Understanding the role of various parts of speech in language is essential.
+- You are expected to assess words within sentences and provide their corresponding
+  parts-of-speech tags. This will test your understanding of linguistic classifications
+  systematically.
+- You will analyze a sentence with a highlighted word and assign it to its correct
+  parts-of-speech category, such as noun or adverb, based on its usage in the context.
+- Here, you are tasked with determining the grammatical category for words taken from
+  sentences, an essential skill for anyone studying language and its mechanics.
+- Engage with provided sentences by identifying the parts-of-speech for designated
+  words, employing your knowledge of grammar rules and classification systems effectively.
+- The task involves identifying the grammatical category of a specified word from
+  a given sentence, requiring an understanding of parts of speech.
+ds_kwargs:
+  path: Lots-of-LoRAs/task583_udeps_eng_coarse_pos_tagging
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task583_udeps_eng_coarse_pos_tagging
+user_prompt_template: '{task_def}
+
+
+  {problem}'

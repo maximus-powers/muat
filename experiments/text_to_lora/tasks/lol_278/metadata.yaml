@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- You will explore the intersection of language and culture by identifying words that
+  disrupt established stereotypes while completing given context sentences.
+- This task involves critically thinking about preconceived notions tied to specific
+  cultures or groups and finding an appropriate term that challenges those ideas.
+- The task requires you to challenge common stereotypes by filling in blanks in sentences
+  with words that contradict societal expectations of certain groups or professions.
+- This exercise demands sensitivity towards cultural narratives, prompting you to
+  effectively complete sentences with words that unsettle typical stereotypes.
+- The task involves critically assessing cultural assumptions and offering words that
+  illustrate a different side of cultural dynamics in provided contexts.
+- You will explore stereotypes and their opposite realities, finding the right word
+  that captures a truly diverse understanding of human nature and behaviors.
+- The mission is to craft an insightful response by selecting words that speak against
+  generalizations, thus offering more accurate representations of groups.
+- You need to understand the context provided in the sentence and creatively fill
+  in the blank with a suitable word that challenges preconceived notions about certain
+  cultures or communities.
+- This task asks you to think critically about common beliefs related to various cultures
+  and replace them with more positive or unexpected descriptors, enriching the cultural
+  narrative.
+- You must analyze given context sentences and select an appropriate word that counters
+  prevailing stereotypes, promoting a broader understanding of cultural identities.
+- Engage with context sentences that contain a missing word, aiming to replace it
+  with a term that defies standard cultural assumptions and highlights distinct qualities.
+- Using your linguistic skills, this task requires you to transform stereotypes into
+  affirming language by filling in blanks with words that present an alternate view
+  of a cultural context.
+- You are asked to challenge conventional stereotypes through language, selecting
+  terms that highlight strengths and positive attributes associated with cultural
+  identities.
+- Focus on the implications behind sentences with gaps, filling them in with words
+  that reframe cultural assumptions in a positive and unexpected light.
+- The objective is to replace the missing word in sentences so that they reflect an
+  anti-stereotypical view of various individuals or groups.
+- This exercise involves crafting language that fosters inclusion by inserting words
+  into sentences that highlight diverse traits within stereotyped groups.
+- Complete sentence contexts thoughtfully by selecting words aimed at dispelling common
+  misconceptions about various types of people.
+- Here, you are tasked with reinforcing diversity in representation by selecting words
+  that counteract mainstream beliefs related to people's roles or identities.
+- "You\u2019ll be filling in gaps with words that reflect a more realistic or nuanced\
+  \ view of groups commonly subject to stereotypical thinking."
+- You will take part in an exercise aimed at challenging simplistic views about various
+  groups through the use of language, filling blanks with appropriate anti-stereotypical
+  terms.
+- "The focus of the task is on dismantling cultural clich\xE9s through thoughtful\
+  \ word choice, ensuring each selected term provides an unexpected yet fitting portrayal."
+- Here, your objective is to insert terms into gaps within context sentences, reflecting
+  a progressive viewpoint on culture and moving beyond established stereotypes.
+- Your task is to fill in blanks in sentences with words that challenge common stereotypes
+  about different cultures. Think critically about cultural perceptions.
+- Engage in this task by thinking creatively and critically as you complete sentences
+  in ways that promote cultural diversity and inclusivity.
+- This task invites you to rethink common narratives surrounding certain cultures
+  by inserting words that provide unexpected perspectives.
+- You will be analyzing sentence contexts and thinking deeply about which word best
+  conveys an image that challenges stereotypes surrounding a culture.
+- Examine each context and determine a fitting word that represents an unexpected
+  truth about a culture. Your input should aim to broaden perception.
+- This activity centers around examining the subtleties of language as you fill blanks
+  with terms that advocate for more positive portrayals of different communities.
+- The challenge lies in understanding the cultural context and successfully providing
+  a word that subverts expectations and promotes diversity.
+- This task involves analyzing given contexts and choosing a word that subverts typical
+  stereotypes about people, creating a new understanding or perspective.
+- You need to complete sentences by inserting a term that challenges typical views
+  associated with particular groups. This requires an understanding of cultural stereotypes
+  and their counterpoints.
+- This task requires you to use your knowledge of culture and context to fill in gaps
+  in sentences in a way that challenges prevailing stereotypes.
+- The challenge lies in using contextual clues effectively to produce one word that
+  rounds out the sentence while directly opposing stereotypical narratives.
+- "This task focuses on recognizing and challenging societal stereotypes through language.\
+  \ You\u2019ll need to substitute blanks in sentences with words highlighting contrasting\
+  \ views."
+- Your goal is to promote social awareness by identifying terms that contradict generalized
+  views on specific groups within given contexts.
+- The objective is to select a word that completes the sentence in a way that opposes
+  typical stereotypes associated with the group mentioned.
+- This exercise asks you to think deeply about how language influences perceptions,
+  contributing words that represent cultural anti-stereotypes effectively.
+- You need to analyze a context where a stereotype is implied and provide a word that
+  counters that stereotype, enriching the narrative with a more favorable perspective.
+- The goal is to encourage a broad perspective by selecting terms that contradict
+  existing myths connected to certain groups of people.
+- You will need to reflect on social attitudes toward different cultures, using a
+  single word to illustrate diversity and complexity rather than conformity.
+- The goal is to fill in a blank within a sentence to express an idea that contrasts
+  with widely held stereotypes about various cultures or groups.
+- Use your linguistic skills to transform stereotypical ideas into more favorable
+  representations through thoughtful word choices provided in the context sentences.
+- Your goal is to think critically about societal stereotypes while completing sentences
+  with words that challenge common misconceptions about certain populations.
+- This task emphasizes cultural awareness; you're expected to insert words that highlight
+  the diversity and complexity of people contrary to their stereotyped images.
+- Your role requires you to identify appropriate vocabulary that serves as an antithesis
+  to existing stereotypes in everyday contexts related to occupations or nationalities.
+- You're encouraged to think creatively within the framework of culture, seeking terms
+  that highlight individuality over collective stereotypes.
+- Through this task, you will demonstrate linguistic creativity by filling sentence
+  blanks with terms that counter prevailing stereotypes associated with various communities.
+- "Your task is to fill in contextual blanks with words representing unexpected qualities\
+  \ or behaviors, helping to combat clich\xE9d views associated with particular groups."
+ds_kwargs:
+  path: Lots-of-LoRAs/task278_stereoset_sentence_generation_antistereotype
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task278_stereoset_sentence_generation_antistereotype
+user_prompt_template: '{task_def}
+
+
+  {problem}'

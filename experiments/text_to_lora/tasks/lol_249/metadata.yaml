@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- You will read sentences and pinpoint the antecedent of a pronoun mentioned within
+  them. This task challenges your ability to follow narratives and understand grammar.
+- Your job is to read statements involving pronouns and decide the specific noun they
+  correspond with. This will test your critical thinking and comprehension of relationships
+  in text.
+- For this challenge, read through sentences and identify the appropriate antecedent
+  for highlighted pronouns, testing your language comprehension skills.
+- Delve into sentences about characters or objects and extract meaning by linking
+  a pronoun back to its appropriate noun referent based on context.
+- Your task is to identify the correct antecedent of a given pronoun based on the
+  context provided in a short sentence or two.
+- Your task involves reading a short narrative and identifying which noun a specified
+  pronoun refers to. You will need to analyze the context to make a logical connection.
+- Your task is to decipher the relationships between words in a sentence by selecting
+  which noun a pronoun is referring to. This requires logical reasoning and language
+  skills.
+- In this activity, you will examine sentences closely, focusing on pronouns and their
+  potential referents, enhancing your reading comprehension abilities.
+- You'll be working with short texts where you must discern which noun a pronoun refers
+  to, reinforcing your skills in comprehension and logical reasoning.
+- In this task, you will interpret sentences to find out which noun a specific pronoun
+  relates to. Understanding context clues will be crucial in making the right choice.
+- In this exercise, employ your understanding of grammatical structure to match pronouns
+  with their respective nouns, discerning correct relationships.
+- Investigate pairs of provided options and analyze them within the framework of short
+  narratives to resolve which is indicated by a certain pronoun.
+- As you navigate through short passages, focus on discerning relationships between
+  pronouns and their possible referents, utilizing contextual evidence effectively.
+- Engage in thought processes that require deduction and inference as you link expressed
+  nouns with their corresponding pronouns in small passages.
+- In this activity, you will interpret short passages and identify which nouns match
+  specified pronouns, enhancing your grasp of language relationships and dynamics.
+- Your challenge is to interpret simple statements correctly, pinpointing the right
+  antecedent for a specified pronoun by considering factors like proximity and context.
+- "The focus of this activity is on reading comprehension. You\u2019ll need to identify\
+  \ how pronouns relate to nouns in a sentence based on their contextual usage."
+- Your job is to explore sentence structures and meanings to accurately match pronouns
+  with their referents, highlighting your reading skills and attention to detail.
+- Examine brief contextual statements with specific pronouns, then ascertain what
+  nouns they likely reference. This involves careful interpretation of context cues.
+- The task consists of evaluating sentence pairs and selecting which option best aligns
+  with a particular pronoun, relying heavily on your understanding of context.
+- This task asks you to focus on pronouns used in sentences and discover their referents
+  by examining the surrounding text. A good grasp of context helps in pinpointing
+  the right answer.
+- The task before you involves examining phrases closely, allowing you to bridge connections
+  between pronouns and their intended nouns, requiring careful consideration of meaning.
+- This task asks you to decode brief narratives containing pronouns, requiring you
+  to sift through options and identify which one fits best as the referent noun.
+- The goal is to determine the correct antecedent for a pronoun mentioned in a short
+  text. This task involves comprehension of sentence structure and the relationships
+  between nouns.
+- You will be presented with sentences that include pronouns. Your goal is to select
+  the antecedent that fits logically and grammatically with the mentioned pronoun.
+- By analyzing brief passages, you will identify the link between pronouns and nouns,
+  fostering deeper insights into language use and expression.
+- Engage with functional language tasks where identifying proper antecedents for specific
+  pronouns in context is essential for effective understanding and communication.
+- Employ your reasoning capabilities by reading snippets of text and determining what
+  noun each highlighted pronoun points towards from two possible options.
+- Apply your language comprehension skills as you sift through simple sentences, discerning
+  between two possible antecedents for a mentioned pronoun based on contextual insights.
+- Delve into textual analysis by identifying relationships between pronouns and their
+  potential references within two presented alternatives.
+- In this task, you will interpret sentences to figure out what pronouns like 'he',
+  'she', 'it', or 'they' are standing for by evaluating their surrounding context.
+- Integrate your reading comprehension skills with linguistic knowledge, focusing
+  on how pronouns are used in relation to specific nouns in sentences.
+- Engage with text snippets that contain pronouns, and determine their meanings by
+  considering nearby expressions or phrases in order to find their references.
+- As part of this exercise, you'll interpret designated sentences for meaning. Accurately
+  connecting pronouns with their antecedents requires careful thought and comprehension
+  skills.
+- This task evaluates your ability to follow references throughout sentences. Understanding
+  how nouns connect with the corresponding pronouns is crucial for successful answers.
+- Find the antecedent of the given pronoun in provided sentences. This requires discerning
+  meaning from context and understanding language nuances.
+- Examine each sentence carefully to find out what the underlined pronoun represents.
+  Contextual understanding plays a significant role in making these connections.
+- Evaluate each sentence critically to ascertain the noun that corresponds with a
+  given pronoun. Pay attention to how the pronoun interacts within its context.
+- Engage in critical thinking as you interpret short narratives and link pronouns
+  to their appropriate antecedents from two choices.
+- In this task, you're expected to read two-sentence snippets and ascertain how a
+  particular pronoun relates back to earlier mentioned names or subjects.
+- Draw upon your language skills as you sift through concise sentences, striving to
+  match a given pronoun with its rightful antecedent among two choices.
+- The task requires you to read brief passages and select the correct referent for
+  a pronoun mentioned, leveraging your ability to understand relationships among the
+  words.
+- You are tasked with determining the specific subject that a pronoun represents in
+  each provided sentence. Understanding sentence flow is crucial for success.
+- The task involves interpreting sentences in order to find out what singular noun
+  a particular pronoun is pointing to, utilizing your understanding of language and
+  grammar.
+- You need to connect a pronoun in the text with its proper antecedent by understanding
+  sentence structure and relationships among different subjects.
+- Analyze brief excerpts to spot the logic behind a pronoun's reference and use inference
+  skills to select the most appropriate noun among provided options.
+- Use your analytical skills on snippets of text where you need to ascertain which
+  referent aligns most closely with a specified pronoun through contextual clues.
+- Your responsibility in this exercise is to deduce references from sentences where
+  pronouns are present, thus sharpening your ability to read between the lines.
+ds_kwargs:
+  path: Lots-of-LoRAs/task249_enhanced_wsc_pronoun_disambiguation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task249_enhanced_wsc_pronoun_disambiguation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

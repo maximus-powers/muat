@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Your task is rooted in analyzing two arrays to figure out which items can form a
+  continuous subsequence present in both lists, showcasing your reasoning skills.
+- In this analytical task, determine which items persist across both lists while locating
+  the maximum length of uninterrupted sequence present.
+- Your task involves analyzing two lists to determine the longest series of items
+  that appear in both, maintaining their order.
+- You need to explore two lists and extract the most extended sequence of matching
+  items, all while keeping track of their order in the original lists.
+- You need to analyze two lists and find the longest common subsequence, which means
+  finding the series of items that exist in both lists in the same order.
+- Engage in a comparative analysis of two lists to piece together their longest matching
+  subsequence.
+- "You will look for the longest chain of commonalities between two provided sequences,\
+  \ ensuring that each element\u2019s placement reflects its position in each list."
+- The objective is to extract the most extensive combination of elements present in
+  both lists while observing their sequence.
+- Analyze both lists carefully to uncover the longest stretch of elements that appear
+  sequentially in both collections.
+- The challenge lies in extracting the longest possible ordering of shared elements
+  from two different lists without altering their initial sequence.
+- This task challenges you to dig deep into two arrays and discern the greatest continuity
+  of shared values. Your focus will be on finding elements that align across both
+  lists while preserving their order.
+- This task engages you in comparing two distinct lists to uncover their longest common
+  sequence, relying on your logical placement and grouping skills.
+- Here, you will compare two sets of items to derive the longest ordered set of common
+  elements. Understanding relationships within sequences is critical for tackling
+  this comparative analysis.
+- Focus on comparing the contents of two lists to derive the longest consecutive series
+  of shared elements while maintaining original positioning.
+- Identify the longest stretch of matching elements within two separate collections,
+  requiring thoughtful evaluation of each element's position relative to others.
+- This task requires you to identify the sequence of elements that two lists have
+  in common, considering their arrangement.
+- Your objective is to find out which items are present in both given lists following
+  their original sequence and to determine the longest aligned series.
+- This task concentrates on finding common elements between two arrays. Your goal
+  is to determine the longest series of items that are common to both lists.
+- Identify and list the longest sequence of shared elements from two provided lists,
+  focusing on their order and presence in both.
+- Your objective is to trace through two separate lists to unveil the longest continuous
+  streak of shared entries, keeping their original layout intact.
+- This task revolves around dissecting two distinct lists to uncover a matching pattern
+  that runs through both, retaining its sequential integrity. It emphasizes logical
+  reasoning and attention to detail.
+- The task entails scrutinizing two arrays to locate a matching subsequence that appears
+  most extensively in both lists.
+- This task involves discovering the most extensive set of matching elements between
+  two lists while carefully retaining their sequence order for accuracy.
+- The aim is to determine which parts of both lists overlap most prominently by isolating
+  the longest subsequence common to each, while keeping their relative sequence intact.
+- Look at both provided arrays and search for a string of common elements that appear
+  sequentially, aiming for the most extensive match possible from either list.
+- You are required to determine the items that both lists have in common, maintaining
+  their order. This task emphasizes pattern recognition and sequence alignment.
+- The task is to find a series of matching elements from two lists. Ensure that the
+  order remains intact as you search for the longest connected series.
+- This task focuses on discovering the longest chain of shared items across two lists
+  while adhering to their original ordering.
+- Your mission is to map out a coordinated sequence from two varied lists, pinpointing
+  where they intersect most substantially.
+- Your job is to delve into two lists and uncover their overlapping sequences, emphasizing
+  their arrangement as they exist in each list.
+- In this challenge, you will function as a data analyst, seeking out the longest
+  series of matching items from two provided lists by thoroughly comparing their components.
+- You need to analyze two lists and extract the elements that are common to both in
+  the same order they appear. This requires a good understanding of sequences.
+- This requirement pushes you to identify overlapping elements between two sequences
+  while maintaining their respective arrangements as they appear in each list. Effective
+  analytical abilities and attention to detail will be crucial for success.
+- You need to meticulously compare two arrays and extract the maximum length of a
+  sequence where items correspond directly between them.
+- The assignment involves finding the maximum sequence of overlapping items between
+  two sets, where their arrangement must remain unchanged.
+- Your task is to find a sequence of elements that is common to both given lists and
+  extends for the maximum length possible.
+- Your objective is to locate the common subsequence that is the longest in length
+  between two given lists. This requires a solid grasp of element comparison and sequence
+  analysis.
+- In this task, you must identify a sequence of items that occurs in both input lists,
+  ensuring that the order of appearance is preserved for the shared items.
+- "Task yourself with identifying what connects these two lists by finding the most\
+  \ extensive section of commonality while keeping each element\u2019s specific position\
+  \ intact."
+- The task involves inspecting two separate lists to find and compile a sequence that
+  is common to both, respecting the original sequence of appearance.
+- In this challenge, identifying the longest series of elements that exist in both
+  lists consecutively is key. A methodical approach to comparison and sequence recognition
+  is needed here.
+- You need to sift through two dissimilar sets of items and find out how they connect
+  by extracting their longest mutual subsequence, arranged according to their appearance.
+- You are tasked with finding shared elements between two lists while maintaining
+  their sequential order. This requires careful analysis and comparison of both sets.
+- Focus on detecting similarities between two input lists by unraveling a sequence
+  where elements from both lists can be traced simultaneously without rearrangement.
+- Examine two sequences thoroughly and find the extended chain of items that occurs
+  in both, with a focus on maintaining each item's order as found in the originals.
+- You will delve into two lists to recognize and report the longest uninterrupted
+  sequence that each list shares.
+- "You\u2019ll be tasked with examining two lists closely to derive a comprehensive\
+  \ line-up of shared items, focusing on preserving their original sequencing for\
+  \ accuracy."
+- The challenge is to locate the longest set of shared elements from two collections
+  while keeping their original sequence. You will rely on your ability to analyze
+  and connect data points effectively.
+ds_kwargs:
+  path: Lots-of-LoRAs/task605_find_the_longest_common_subsequence_in_two_lists
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task605_find_the_longest_common_subsequence_in_two_lists
+user_prompt_template: '{task_def}
+
+
+  {problem}'

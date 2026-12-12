@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Your role is to quickly identify the continental homes of various nations based
+  on their names.
+- Identify and state the continent for various country names provided, utilizing your
+  knowledge and memory of world geography.
+- The goal here is to discern which continent each listed country belongs to, utilizing
+  your knowledge about global territories and boundaries.
+- As you evaluate each country mentioned, your mission is to declare its correct continental
+  classification based on what you know about world geography.
+- You are asked to classify countries by continent, relying on your geographical knowledge
+  to ensure accurate matching.
+- Match each provided country with its proper continent, leveraging your understanding
+  of geographical regions around the globe.
+- For each country presented, identify which continent it belongs to. Your ability
+  to recall geographical facts will be tested here.
+- You are required to determine the continent associated with each country name provided.
+  This task tests your awareness of global regions.
+- Identify and connect countries with their respective continents to illustrate your
+  grasp of global geography.
+- You are tasked with identifying which continent a specific country is located in.
+  This involves recalling the correct continental classification of each nation.
+- Leverage your geographic awareness to correctly match countries with their appropriate
+  continents.
+- Your role is to identify which continent corresponds to various countries presented
+  to you, highlighting your knowledge of international geographic distribution.
+- Here, you are asked to identify which continent a named country comes from. An understanding
+  of world maps and countries is essential.
+- This task focuses on your ability to distinguish between different continents by
+  recognizing country affiliations.
+- 'The objective is simple: figure out which continent each provided country fits
+  into, showcasing your geographical insights.'
+- Each country name you see must be matched with its correct continent, emphasizing
+  your ability to recall and understand geographical facts.
+- The goal is to recognize the geographical region represented by each country name
+  based on its continental association.
+- You need to identify the continent that corresponds to each country provided in
+  the input. This requires knowledge of world geography.
+- You will be given the names of various countries, and your role is to indicate which
+  continent each country is located on. Geography knowledge is crucial for this task.
+- The objective is to map each country name to its correct continent. This task focuses
+  on your awareness of continental divisions around the world.
+- For every country mentioned, find the corresponding continent, utilizing your understanding
+  of world geography.
+- The challenge involves stating the continent associated with each country mentioned.
+  A good foundation in geography will guide you in providing accurate answers.
+- Identify the correct continent for each provided country name, emphasizing your
+  awareness of how countries are geographically categorized.
+- For each country listed, you need to determine its corresponding continent. Familiarity
+  with global geography will help you complete this task.
+- Your task is to identify the continent for a given country. This requires general
+  knowledge of world geography and the location of countries on different continents.
+- In this task, you must recognize which continent a specific country is part of.
+  An understanding of geography will guide your responses.
+- "In this exercise, you\u2019re tasked with recognizing which continent a specific\
+  \ country is located in. Geographical literacy will aid in your responses."
+- Engage with geographical data by stating the continent for each country provided
+  in the input.
+- For this task, use your understanding of geography to match countries with their
+  respective continents.
+- Each question presents a country, and your role is to determine its continental
+  affiliation based on your understanding of global geography.
+- This task tests your ability to categorize countries according to their continental
+  locations.
+- This activity requires you to identify the continents of listed countries. Understanding
+  how countries are categorized into continents is key.
+- Given the name of a country, you need to determine and state which continent it
+  belongs to, drawing on geographical knowledge and familiarity with global locations.
+- Determine the continents of the countries provided; this requires familiarity with
+  geographical classifications.
+- In this exercise, you'll explore the relationship between countries and continents,
+  reflecting on your knowledge of global geography.
+- Your task is to find out which continent each given country belongs to. Familiarity
+  with world geography is important for this exercise.
+- The aim here is straightforward; associate each given country with its respective
+  continental region based on your geographic awareness.
+- Your responsibility is to determine the right continent for each country listed.
+  Familiarity with world geography will help you succeed in this task.
+- In this exercise, you'll identify continents based on the country names provided.
+  Effective geographic knowledge is vital for accurate responses.
+- Your role in this task is to match countries to their continents, underlining your
+  familiarity with world geography.
+- The task involves identifying the continent associated with various countries based
+  on your knowledge of geography.
+- Determine the correct continent for each listed country based on your geographical
+  knowledge. Attention to detail in geographical categories is important here.
+- You are asked to provide the continent for a list of countries, reflecting an understanding
+  of global geography.
+- Your task is to identify which continent a given country's name belongs to. This
+  involves your knowledge of world geography.
+- In this exercise, you will determine the geographical continent related to specific
+  countries, reinforcing your understanding of international geography.
+- In this exercise, you'll match countries to their continents using your knowledge
+  about the global layout of nations and continents.
+- The assignment focuses on correlating country names with their correct continents,
+  requiring an understanding of global geography and regions.
+- The goal of this task is to connect countries to their continents accurately. A
+  solid grasp of geographical classifications is essential.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1321_country_continent
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1321_country_continent
+user_prompt_template: '{task_def}
+
+
+  {problem}'

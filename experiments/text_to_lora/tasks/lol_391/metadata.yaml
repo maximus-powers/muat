@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- Here, your critical thinking skills are key as you evaluate pairs of sentences;
+  decide if there exists a reasonable connection wherein one could lead to the other.
+- You need to decide if the first sentence could be responsible for the second one
+  based on common sense reasoning and logical interpretation.
+- This exercise challenges your ability to think about relationships between ideas,
+  specifically judging causation based on sequential statements.
+- "You are tasked with identifying whether there\u2019s a logical causation between\
+  \ two provided sentences, focusing on their interrelation."
+- Engage with two consecutive sentences to establish whether their components demonstrate
+  a cause-and-effect dynamic that is justifiable within their context.
+- The task requires you to scrutinize pairs of sentences, deciding if the first one
+  serves as a reasonable cause for the second's outcome.
+- Evaluate pairs of sentences in this task, focusing on their causal relationships.
+  Understanding context and implications will be central to your analyses.
+- In this analysis, you'll investigate whether statements can be seen as causally
+  linked. Understand how situational contexts can imply a direction of influence from
+  one statement to another.
+- Your role is to explore the connections between sentences, specifically looking
+  for scenarios where the first statement might have an impact on the second.
+- "You need to decide if there\u2019s a reasonable connection between two sentences,\
+  \ particularly focusing on whether one can logically cause the other to happen."
+- Review two sentences and assess if they are connected by a cause-and-effect dynamic,
+  with the first potentially explaining why the second happened.
+- Reflect on logical connections between two statements, determining if one might
+  cause or result in the other. This enhances your ability to see relationships between
+  events.
+- Your task is to connect ideas by examining whether one sentence can naturally result
+  in the other, showing an example of cause and effect.
+- This task involves evaluating two connected ideas. Consider if the situation in
+  the first sentence logically leads to the event described in the second.
+- In this task, you are presented with two statements connected by ", so", and you
+  need to decide if one sentence can be thought of as leading logically to the other.
+- Engage with pairs of sentences to uncover whether there is a conceivable link where
+  one causes or influences the result expressed in another.
+- Your job involves critical thinking about sentences to identify if there's a plausible
+  cause-and-effect relationship implied between them.
+- In this analysis, consider how two sequential ideas interact, looking for evidence
+  of causation in their relationship.
+- You will examine two sentences for a potential cause-effect dynamic, requiring you
+  to apply logic and reasoning skills in your evaluation.
+- Analyze each pair of sentences to see if the first can be seen as a trigger for
+  what is stated in the second sentence.
+- Your job is to inspect a pair of sentences connected by ", so" and decide if the
+  event described in the first could realistically cause what is described in the
+  second.
+- The focus of this task is on understanding how one event may influence another,
+  requiring you to differentiate plausible from non-plausible relationships.
+- Ascertain if there is a logical causative reasoning present when interpreting each
+  pair of sentences, maintaining a focus on coherence and plausibility.
+- In this task, evaluate two given sentences to determine if there is a plausible
+  cause-effect connection between them, highlighting your reasoning skills.
+- Delve into sentence pairs aiming to conclude if there's any logical basis for suggesting
+  that one statement brings about or clarifies the other.
+- The task asks you to navigate the relationship between two statements. You must
+  decide whether the first statement serves as a plausible cause for the second.
+- For this task, engage with two interconnected statements and discern if one statement
+  could be a plausible reason for what happens in the other.
+- This task focuses on analyzing language for potential causation, where you will
+  determine if one sentence logically explains another.
+- You will analyze pairs of sentences and decide if the first can cause the second.
+  This task focuses on recognizing causal connections in everyday scenarios.
+- In this activity, you'll be looking at two connected statements and judging if there
+  is a clear possibility that the first causes the second.
+- You will be given two statements. Assess whether the first could result in the situation
+  described in the second to determine possible causation.
+- Analyze the provided sentences for potential causality. Decide if the first statement
+  could reasonably result in the outcome described in the second statement.
+- Assess the relationship between two given sentences. Determine if the first can
+  be seen as a cause of the second, requiring you to use logical reasoning and contextual
+  understanding.
+- Read through each pair of sentences and decide if there's a logical progression
+  from one idea to another, indicating potential causation.
+- This task involves scrutinizing two sentences for logical relationships. Evaluate
+  if the context of the first statement suggests a potential cause for the result
+  in the second statement.
+- "Reflect on two sentences separated by a conjunction and evaluate if the situation\
+  \ described in the first could logically result in what\u2019s stated in the second."
+- Assess how two ideas are connected, specifically if the initial idea can plausibly
+  lead to or affect what follows afterwards.
+- "You are required to interpret sentence pairs and elucidate if there\u2019s a possible\
+  \ causal relationship where the first influences the second."
+- You are tasked with determining causation between two related sentences. This requires
+  critical thinking about how the first statement may influence or result in the second.
+- You will look at two sentences and analyze their connection. Your goal is to conclude
+  if there is a reasonable cause-and-effect relationship between them.
+- "Your job is to analyze two linked statements and determine if there\u2019s a plausible\
+  \ causation, requiring careful consideration of how ideas relate to one another."
+- The objective is to discern whether one sentence can reasonably result in or influence
+  another, by examining the wording and meaning of both sentences.
+- Take on this analytical exercise by assessing statements for plausibility regarding
+  whether they depict an understandable causal connection.
+- Your goal is to assess potential causal relationships between two sentences, requiring
+  you to think critically about how events might influence or result from each other.
+- Take two related sentences and determine whether a causative relationship exists
+  between them, honing your reasoning abilities and comprehension of how circumstances
+  affect outcomes.
+- Your goal is to examine pairs of sentences and consider if one sufficiently explains
+  or leads to the other. This tests your reasoning skills and comprehension of cause-effect
+  links.
+- Assess pairs of sentences and identify if a causal link can be inferred. Look for
+  indications that the first statement may logically create or influence the scenario
+  in the second.
+- This includes discerning causal relationships between two given sentences. Critical
+  thinking will help you assess if there is a reasonable connection present.
+ds_kwargs:
+  path: Lots-of-LoRAs/task391_causal_relationship
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task391_causal_relationship
+user_prompt_template: '{task_def}
+
+
+  {problem}'

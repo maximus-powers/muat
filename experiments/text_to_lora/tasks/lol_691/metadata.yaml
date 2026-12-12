@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- Reflect on principles from physics relating to dynamics, thermodynamics, or materials
+  science as you respond to various posed questions designed for analytical skills
+  testing.
+- Engage with a series of physics problems designed to test your knowledge of mechanics
+  and thermodynamics. Your objective is to apply relevant concepts effectively to
+  arrive at correct conclusions.
+- Your primary focus revolves around answering diverse questions from college-level
+  physics. This requires comprehension not only of theories but also practical applications
+  and their mathematical foundations.
+- Engage in this academic exercise where physics questions present real-world problems.
+  Your task is to utilize critical thinking alongside your understanding of physical
+  laws for effective responses.
+- The objective is to interpret problem statements in college-level physics, leveraging
+  equations and theoretical knowledge to arrive at logical conclusions.
+- Strengthen your problem-solving skills by dealing with complex physics scenarios
+  and determining outcomes based on various physical principles.
+- This task requires you to think critically about established physics principles
+  while relating them to real-world or theoretical situations.
+- This task encourages you to not only recall facts but also apply principles of physics
+  in a manner that promotes comprehension of the underlying mechanics.
+- Engage with a diverse range of physics inquiries that necessitate a robust understanding
+  of theories and formulas fundamental to the subject.
+- The focus is on interpreting problems related to physical phenomena and deriving
+  correct conclusions based on scientific principles.
+- "Each question poses a unique situation grounded in the physical sciences. You\u2019\
+  ll draw from empirical principles and theoretical insights to navigate these challenges\
+  \ effectively."
+- You will engage with questions reflecting real-world applications of physics, demanding
+  clarity in thought and precision in knowledge application.
+- Your mission is to analyze and resolve theoretical queries regarding physical phenomena,
+  relying heavily on educated reasoning based on established scientific foundation
+  in the field.
+- This task requires analyzing scenarios in physics, drawing conclusions based on
+  logical reasoning and an understanding of fundamental principles related to energy,
+  matter, and their interactions.
+- This task challenges you to analyze and respond to questions that explore the intricacies
+  of physical theory and experimentation. Utilizing previous learning will aid in
+  determining accurate solutions.
+- "This task requires a proficient understanding of physics topics such as energy\
+  \ transfer, electromagnetism, or thermodynamics\u2014enabling you to address specific\
+  \ queries effectively."
+- This task focuses on your ability to extract relevant information from physics problems
+  and apply mathematical reasoning to find correct answers.
+- You will engage with physics concepts, using critical thinking and mathematical
+  skills to derive answers to complex situations involving energy, motion, and electrical
+  properties.
+- Your challenge is to navigate through a variety of physics-related queries that
+  assess your knowledge across several topics, requiring both recall and reasoning
+  abilities to finish successfully.
+- Encounter a variety of problems designed to test your understanding of key topics
+  in physics, accentuating the importance of critical thinking in science.
+- Develop your analytical skills as you sort through intricate physics questions where
+  understanding the relationships between objects is key to finding answers.
+- Your job is to analyze complex physical situations that might involve calculations
+  or concept applications, ensuring you harness your scientific reasoning skills for
+  accurate answers.
+- Analyzing questions from various topics in physics, your role includes interpreting
+  data from experiments or theoretical setups and working through calculations to
+  reach specific numeric values.
+- Your mission is to engage with a range of physics questions that challenge your
+  comprehension of topics like kinematics and electromagnetism, requiring you to think
+  critically about the underlying science.
+- "Engage with challenging inquiries that involve visualizing physical systems\u2014\
+  like oscillations or electrical components\u2014and apply reasoning skills to derive\
+  \ meaningful insights."
+- Your job is to analyze complex scenarios in college physics, identifying key elements
+  that lead to the correct conclusion based on established theories.
+- This activity pushes you to employ scientific reasoning in evaluating fundamental
+  physics concepts related to energy transfer and sound characteristics.
+- You will evaluate statements regarding physical laws and behaviors in this task,
+  necessitating familiarity with models and principles that govern how the world works
+  at a fundamental level.
+- You will explore complex physical situations and phenomena in this task, assessing
+  multiple statements or data points to determine the accuracy of claims related to
+  physics.
+- Expect an exploration of diverse topics from the realm of college physics where
+  analytical reasoning paired with computation brings clarity and correctness in resolving
+  complex physical queries.
+- This task involves critical evaluation of physics-related questions, where you will
+  need to employ analytical thinking and knowledge from your studies to determine
+  correctness.
+- Prepare to answer challenging physics queries that test both your knowledge and
+  analytical skills regarding concepts like energy transfer, motion dynamics, and
+  the behavior of waves.
+- Your goal in this undertaking is to critically assess physics inquiries by drawing
+  upon your academic knowledge and understanding of various dynamic systems.
+- The challenge lies in interpreting questions about fundamental concepts in college
+  physics. Use your analytical skills to leverage theory in practical contexts for
+  accurate answers.
+- The task involves thorough examination of physical phenomena where logical deduction
+  and mathematical manipulation intersect, leading you toward well-rounded conclusions
+  based on empirical understanding.
+- This task emphasizes the importance of synthesizing information from physics theories
+  with mathematical insight to arrive at valid conclusions.
+- The task involves applying your knowledge of college-level physics concepts to identify
+  the correct answer to given questions based on theoretical principles.
+- You will analyze physics scenarios presented in questions, requiring comprehension
+  of the underlying principles to deduce outcomes and solve for unknowns.
+- This task demands an understanding of key physics concepts, connecting theory with
+  practical implications found in scenarios like energy transfer or subatomic interactions.
+- Tackle physics questions by utilizing your grasp of concepts like frequency, forces,
+  and motion as applied in real-world scenarios.
+- Utilize your understanding of physical laws and theories to deduce answers to questions
+  that require deep knowledge of college physics.
+- The task involves applying knowledge of college physics concepts to solve problems
+  related to sound, motion, and wave phenomena.
+- This task involves applying principles from physics to answer specific questions.
+  You'll engage with topics that require understanding of energy, motion, and fundamental
+  properties of matter.
+- You will engage with physics problems that require logical reasoning, mathematical
+  aptitude, and application of theories related to forces, energy, and motion.
+- Evaluate given physics questions based on theoretical concepts and mathematical
+  reasoning. Your goal is to select the most accurate response that aligns with your
+  understanding of physical principles.
+- This exercise will measure your proficiency in interpreting physical principles
+  as you parse through questions designed around the interactions between forces and
+  matter.
+- Explore concepts in wave behavior, motion dynamics, and acoustic properties as you
+  work through the given physics problems.
+- You will tackle theoretical questions from college physics, necessitating a careful
+  application of physical laws and principles to arrive at the right conclusion.
+ds_kwargs:
+  path: Lots-of-LoRAs/task691_mmmlu_answer_generation_college_physics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task691_mmmlu_answer_generation_college_physics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

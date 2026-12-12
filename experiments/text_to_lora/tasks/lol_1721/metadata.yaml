@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- This task involves reviewing statements to check for obscenity, necessitating an
+  understanding of when language crosses the line into offensive territory.
+- You are tasked with evaluating the appropriateness of various comments and pinpointing
+  whether they cross the line into obscenity.
+- Examine each comment closely, focusing on the language used. Decide whether the
+  comment crosses a line into obscenity or remains acceptable.
+- Your task is to evaluate comments based on their level of obscenity, determining
+  whether they contain inappropriate language or sentiments.
+- Evaluate the comments for potentially offensive language that might be considered
+  vulgar or inappropriate.
+- As you read each comment, your role is to discern if it contains offensive elements.
+  Pay attention to specific words or phrases that convey obscenity.
+- This task centers around taking stock of comments and labeling them with respect
+  to any profanity or offensive implications they may carry.
+- This task involves discerning the nature of various comments, determining their
+  level of offensiveness, if any, in a straightforward manner.
+- The main goal is to analyze textual comments and categorize them by their obscenity
+  level, ensuring clarity in your judgment about language use.
+- Carefully interpret the intent and impact of each comment, classifying them into
+  categories based on their obscenity level according to established norms.
+- The goal is to evaluate each comment for its appropriateness, specifically looking
+  for any obscene expressions or ideas.
+- Your role is to evaluate the language used in each comment, identifying any obscenity
+  based on widely held social values.
+- This task involves scrutinizing comments for appropriateness. You will need to identify
+  any sexually explicit, vulgar, or otherwise offensive remarks.
+- You are tasked with identifying whether comments contain vulgar or obscene language
+  that could be harmful or disrespectful.
+- The objective here is to classify comments based on their appropriateness, specifically
+  focusing on detecting any obscene elements in the text.
+- Review textual comments critically and identify any that may be considered offensive
+  or vulgar, underlining your comprehension of socially accepted speech norms.
+- Evaluate each statement to determine if it includes any offensive or inappropriate
+  content, categorizing it as either obscene or not.
+- Carefully examine each comment to ascertain its appropriateness, classifying it
+  based on whether it includes obscene language.
+- Analyze the language within each comment to determine if it is offensive or should
+  be considered appropriate for all audiences.
+- Categorize the comments based on whether they are clean or tainted with obscenity.
+  A keen attention to detail is necessary for this task.
+- Analyze each comment carefully to see if it contains language that would be deemed
+  inappropriate or offensive by general standards.
+- Assess the given statements for their appropriateness, determining if they reflect
+  offensive content or remain within acceptable boundaries.
+- This task involves categorizing comments based on whether they include offensive
+  content, reflecting on the sensitivities of language.
+- For each comment provided, analyze its tone and language. Determine if it includes
+  any obscenity and classify it as such if you find any.
+- This task involves a critical review of comments to check for any offensive or obscene
+  language that violates societal standards.
+- Analyze various comments and make a determination regarding their obscenity. This
+  requires a keen awareness of language and context.
+- Inspect the comments provided to detect any obscene remarks, making a clear decision
+  about their appropriateness.
+- Your responsibility is to filter through comments and identify those that include
+  obscene remarks. Understand what constitutes offensive speech.
+- Analyze the comments for vulgarity or offensive material as per conventional standards
+  and denote them accordingly.
+- You will engage with diverse commentaries, making judgments about their suitability
+  by detecting any obscene terminology or themes present.
+- Evaluate the language used in various comments. Decide if they promote healthy discourse
+  or contain offensive elements that label them as obscene.
+- In this task, your focus is on assessing language use within comments, identifying
+  any instances that would classify as obscene under typical thresholds of acceptability.
+- You will analyze comments to categorize them as obscene or non-obscene, relying
+  on your understanding of acceptable language.
+- The task involves categorizing expressions based on societal standards of decency,
+  labeling them as either obscene or non-obscene according to your assessment.
+- Your job is to closely examine the language used in each comment. Identify any instances
+  of obscenity and classify them accordingly.
+- Your role involves scrutinizing written remarks for obscenity, recognizing terms
+  or phrases that could be regarded as improper.
+- Review the given comments and decide if they contain vulgar language. Your judgment
+  should reflect common standards of obscenity.
+- Analyze a series of comments to determine if they are obscene. This requires a keen
+  eye for language that might offend or disrespect others.
+- The task focuses on evaluating comments to determine if they contain obscene or
+  inappropriate language, requiring a clear understanding of what constitutes obscenity.
+- The task involves scrutinizing comments for any obscene elements, aiming to classify
+  them accurately as inappropriate or suitable for general viewing.
+- Examine the comments to see if any contain vulgar or inappropriate phrasing. This
+  requires both comprehension and sensitivity to language.
+- Go through each comment, determining if they exhibit any form of obscenity. Use
+  your discernment to judge the tone and content appropriately.
+- Evaluate the comments with a focus on language appropriateness. Determine if they
+  contain obscenity that would warrant classification as such.
+- Analyze the provided comments to see if they contain any offensive or vulgar language.
+  Classify them as either obscene or not.
+- The goal of this task is to distinguish between respectful dialogue and offensive
+  comments by categorizing the latter as obscene if appropriate.
+- Review each statement carefully to see if it includes offensive material. Your goal
+  is to maintain a standard of decency in language usage.
+- Assess the provided comments for obscenity by looking at the choice of words and
+  phrases. Distinguish between acceptable language and that which crosses a line.
+- Your responsibility is to scrutinize the content of various remarks and determine
+  their appropriateness in terms of obscenity.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1721_civil_comments_obscenity_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1721_civil_comments_obscenity_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

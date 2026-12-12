@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- Determine the primary topic connected with each question from a selection including
+  chemistry and pharmacology. This task emphasizes critical thinking and relevant
+  knowledge application.
+- You will explore a range of subjects and need to apply your analytical skills to
+  classify questions by understanding their primary focus area.
+- The assignment asks you to analyze the essence of various scientific statements
+  and sort them into defined topics like medicine or pharmacology, thus requiring
+  broad knowledge in these areas.
+- Utilize your understanding of numerous disciplines as you discern the proper category
+  for each question based on how well its content aligns with specific topics.
+- In this assignment, you are tasked with parsing through various inquiries and accurately
+  aligning them with appropriate academic categories, relying heavily on your existing
+  knowledge in health sciences and psychology.
+- You will need to interpret text from a scientific perspective and assign each excerpt
+  to the correct academic category based on its subject matter.
+- Engage with questions that span different scientific disciplines and categorize
+  them accordingly, which requires not just recognition but also comprehension of
+  the material involved.
+- You are to analyze a set of questions, identifying key themes and concepts in order
+  to sort them into categories like pharmacology or biology. Your expertise in these
+  subjects will guide your classification.
+- Utilize your interdisciplinary knowledge to assess each question and determine its
+  appropriate classification, providing insight into its background subject matter.
+- You'll review questions that involve medical knowledge or biological concepts, requiring
+  an understanding of how these subjects interconnect.
+- You will engage with questions that pertain to science and health, and your job
+  is to designate them into suitable classifications that reflect their content.
+- Engage with questions that cross various fields of study. Your evaluation will yield
+  classifications that reflect accurate thematic alignment with established academic
+  standards.
+- This task requires critical thinking to evaluate questions about biological processes
+  and medical conditions while accurately categorizing them into their relevant topics.
+- You need to apply your knowledge of various disciplines to determine the thematic
+  classification of each question provided in the input.
+- Your role is to sort inquiries according to the scientific and medical knowledge
+  they pertain to. Analytical skills coupled with familiarity with targeted fields
+  of study are crucial.
+- Assess different inquiries and classify them based on their subject matter, ensuring
+  that you align questions with relevant topics such as chemistry or psychology.
+- Engage with scientific inquiries to sort them into classifications such as biology
+  or pharmacology based on their content.
+- 'Your task is straightforward: match each statement provided with its respective
+  academic topic by closely examining the underlying principles involved.'
+- This activity requires you to assess questions in various disciplines and classify
+  their content accordingly. Adeptness in understanding specialized terminology within
+  these fields is beneficial.
+- Analyze the provided questions and utilize your understanding of various scientific
+  fields to categorize them appropriately. Each classification should reflect the
+  core theme of the question.
+- Examine each question for its thematic content and categorize it accurately among
+  topics such as chemistry or pharmacology, demonstrating your knowledge in these
+  arenas.
+- Your analysis will hinge on a deep comprehension of different scientific areas;
+  classifying each question correctly is essential for fulfilling this task successfully.
+- In this task, you categorize queries into specific topics based on your recognition
+  of terms that suggest where they fit in an academic framework.
+- The job consists of classifying scientific questions into predefined topics, which
+  demonstrates your knowledge in various areas of health and medicine.
+- In this task, you'll sort questions into predetermined categories by assessing the
+  content and context of each question effectively.
+- "Focus on the essence of each question to determine its field of study, whether\
+  \ it\u2019s related to medicine, psychology, or another area defined in the classifications\
+  \ provided."
+- The task involves interpreting diverse questions and organizing them into appropriate
+  thematic groups based on principles of science like pharmacology or biology.
+- By reviewing the questions, you will leverage your expertise in different fields
+  to categorize them correctly based on their core subject matter.
+- This task entails reviewing questions and assigning each one to a specific academic
+  field. Your ability to recognize key phrases and concepts will guide your categorization
+  process.
+- The objective is to interpret questions correctly, using your educational background
+  to classify them meticulously into identified subject domains.
+- You will analyze a series of questions and their respective statements to determine
+  the appropriate topic. Familiarity with various scientific and psychological domains
+  is necessary to effectively categorize each statement.
+- This exercise requires familiarity with various topics in science as you categorize
+  questions related to subjects like psychology and biology.
+- Your role includes interpreting prompts from diverse scientific fields and deciding
+  which topic aligns best with each question's focus.
+- Your task is to categorize questions based on their content into specific fields
+  such as medicine, psychology, or chemistry. You need to identify the main topic
+  that each question addresses.
+- The goal is to evaluate a given question and identify its correct classification
+  by relating it to a specific category within the sciences.
+- You will read questions on medical and scientific themes and pinpoint their correct
+  classification according to established disciplines.
+- Engage with a variety of questions that require topic classification rooted in scientific
+  understanding. Knowledge across disciplines enables accurate alignment with respective
+  fields.
+- This task involves classifying various questions into specific academic topics such
+  as medicine, psychology, or chemistry based on the content and context provided
+  in each question.
+- Utilize your background knowledge in various scientific fields to classify statements
+  accurately according to their appropriate topics provided in the instructions.
+- You are required to match questions to their corresponding topics in science and
+  medicine. Previous knowledge about these subjects will be necessary to execute this
+  classification accurately.
+- Use your expertise in various scientific and medical fields to classify questions
+  accurately, drawing connections between the inquiry's content and its respective
+  topic.
+- Your task is to assess questions focused on health, genetics, or chemistry and accurately
+  classify each into designated scientific categories.
+- Utilize your understanding of diverse academic areas to classify each question based
+  on its thematic core, be it in the realm of psychology or chemistry.
+- This exercise calls for identifying the categorization of questions within the sciences,
+  necessitating a grasp of different terminology and concepts found in various topics.
+- Categorize provided questions into suitable topics that reflect their main focus,
+  demanding insight into various fields like medicine and psychology for proper classification.
+- This assignment requires you to examine scientific inquiries deeply and categorize
+  the answers into logical fields according to their appropriate themes.
+- This classification exercise pushes you to think about how different areas of study
+  overlap, prompting a thoughtful approach to assigning topics correctly.
+- Your responsibility is to evaluate questions using your knowledge across different
+  fields to determine the correct topic classification for each inquiry.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1434_head_qa_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1434_head_qa_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- This task focuses on extracting an ordered element from a collection of integers.
+  It entails arranging numbers and selecting one based on its rank.
+- The task involves sifting through numerical data to find out which entry appears
+  in the kth smallest position after arranging all entries from smallest to largest.
+- Your challenge here is to extract a number that represents a specific position within
+  a collection of integers. You will need basic skills in sorting and counting.
+- This exercise involves working with lists of integers, where your main goal is to
+  find out which number stands at the kth smallest place following an organized sequence.
+- In this exercise, you will sort an array of integers and locate the element that
+  is in the kth position. It blends understanding of order with numerical analysis.
+- Analyze a list of integers and use the value of k to pinpoint which integer is the
+  kth smallest. This requires sorting and an understanding of list indexing.
+- This task challenges you to pinpoint a certain number within a set of integers based
+  on its size ranking. Mastering concepts of order and selection is essential for
+  an accurate result.
+- In this problem, focus on identifying one specific integer that represents the kth
+  smallest value from within an unsorted array. Skills in recognizing numerical hierarchy
+  will lead you through this task successfully.
+- Your challenge here is to determine which number in a provided list should be identified
+  as the kth smallest, requiring foundational knowledge of sorting algorithms or concepts.
+- This task involves evaluating an array of numbers. You are to find and return the
+  integer that appears in the kth smallest position within a sorted version of that
+  array.
+- The challenge requires extracting a single integer based on its ordering among a
+  group until you reach k positions down. Knowing how elements scale relative to each
+  other will aid you significantly.
+- You are asked to find a specific element's rank within a list of integers. This
+  involves understanding ordered sequences and discerning relative sizes among different
+  numbers.
+- Your task is to find the kth smallest number in a list of integers. This requires
+  sorting or selecting the appropriate element based on the given position.
+- This task challenges you to navigate through an array of integers to pinpoint which
+  number ranks kth in sorted order, emphasizing logical reasoning and comparative
+  analysis.
+- Your role is to identify which number is the kth smallest from a set of integers.
+  This task involves determining the order of elements effectively.
+- You are given a series of integers along with a rank k. Your goal is to find out
+  which integer corresponds to that rank when the series is sorted.
+- This task entails identifying which integer ranks as the kth smallest within a given
+  dataset, requiring skills in both systematic scanning and logical reasoning.
+- The task involves processing a list of integers to extract a designated value. Specifically,
+  you will find the element that ranks kth when the values are ordered from smallest
+  to largest.
+- This task challenges you to assess a list of numbers by sorting them first and then
+  revealing the number that ranks at position k within that ordered set.
+- You have to assess an array of numbers and retrieve the integer that ranks kth among
+  them after they are sorted, thereby demonstrating your analytical skills with data
+  sorting.
+- You must sift through a series of integers to determine which one is the kth smallest.
+  Understanding how to rank numbers in an ordered fashion is key to completing this
+  task.
+- Your task is to identify a specific value within a list of numbers, pinpointing
+  the one that appears in a certain position when the list is sorted in ascending
+  order.
+- Tasked with identifying value within a list based on rank rather than inherent order
+  emphasizes understanding numerical orders efficiently amidst assorted values.
+- Your challenge is to navigate through a numerical list and accurately determine
+  which integer falls into the specific category of being the kth smallest.
+- "In this challenge, you are required to extract a specific integer from a list\u2014\
+  specifically, the one that ranks kth when all elements are arranged by size."
+- 'The goal is clear: find the kth smallest integer from a given set by understanding
+  sorting techniques and how rankings reveal positional elements.'
+- You need to sift through a list of integers to find the one that ranks at the kth
+  position when all values are ordered from smallest to largest, showcasing your skills
+  in numerical ordering.
+- Engage with an assortment of whole numbers to pinpoint which specific integer fulfills
+  the role of being kth in relation to its size within that list.
+- The challenge here is to sift through a list of numbers and pinpoint the kth smallest
+  one. This tests your analytical skills to process numerical data.
+- The goal here is to analyze numerical data and utilize your skills in sorting or
+  ranking to extract the specific value that is the kth smallest.
+- In this exercise, your role is to locate the element that corresponds with a specific
+  position indicator in an ordered list, which tests your ability to work with numerical
+  data sets.
+- Given a collection of integers and a specific rank (k), your job is to find the
+  number that occupies that rank when the integers are arranged in ascending order.
+- Here, your mission is to discern the kth smallest integer from a series of numbers
+  provided to you. A strong grasp of ordering elements by value will guide your search.
+- Given a list of integers and a position k, your task is to locate the number that
+  occupies the kth place when the list is arranged in ascending order.
+- Given a set of integers, your job is to identify and extract the kth smallest value.
+  This involves analyzing numerical order and ranking.
+- You will evaluate a collection of numbers by determining which one holds the kth
+  rank when arranged in ascending order, employing sorting and ranking methodologies.
+- The objective is to extract the kth smallest element from a provided list of numbers.
+  You need to be comfortable with list manipulation and indexing.
+- You will navigate through a set of integers, focusing on finding the one that ranks
+  as the kth smallest. This demands attention to data arrangement techniques.
+- You are required to determine which integer ranks kth in size from a provided list.
+  This involves knowledge of ordering values and their respective positions.
+- This task involves analyzing numbers within a list and selecting one that meets
+  the criteria of being k ranks down from the top. Precision in counting and recognizing
+  smaller values is key.
+- You will be given a collection of integers and asked to find which number is at
+  the kth position of the sorted sequence.
+- 'The task at hand is straightforward: find out which number is positioned as the
+  kth smallest within a provided series of integers, testing your analytical skills.'
+- In this activity, you will analyze an integer list and select the number that represents
+  the kth position when arranged in ascending order.
+- From a given list of numbers, you're tasked with finding one specific element defined
+  by its rank. This involves understanding how to organize numbers by value.
+- Engaging with this task means determining an integer's ranking in its ordered form,
+  as you find which number stands at the kth spot amidst others.
+- "In this challenge, you\u2019re expected to work with numerical lists and employ\
+  \ ordering techniques to discover which integer corresponds to k in size rank."
+- Given a list of integers and a number k, your task is to locate the element that
+  stands in the kth position if all elements were sorted in ascending order.
+- The objective is to derive the kth smallest element from an array of integers, relying
+  on your understanding of numerical sequencing and comparison.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1406_kth_smallest_element
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1406_kth_smallest_element
+user_prompt_template: '{task_def}
+
+
+  {problem}'

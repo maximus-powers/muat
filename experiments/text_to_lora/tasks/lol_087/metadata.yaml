@@ -1,0 +1,143 @@
+assistant_prefill: ''
+descriptions:
+- You will be tasked with using your arithmetic ability to analyze equations where
+  plus and minus signs have been replaced with different characters, requiring careful
+  attention to detail in your calculations.
+- You will need to solve equations where symbols have taken the place of standard
+  arithmetic operators. Your focus will be on calculating the correct numerical result.
+- This task requires you to decode mathematical operations by recognizing that certain
+  symbols stand for traditional arithmetic functions. Your challenge is to perform
+  these operations accurately.
+- This task requires you to solve mathematical problems using equations that feature
+  non-standard symbols for arithmetic operations. Your focus should be on determining
+  the correct numerical result.
+- The objective is to navigate through equations presented with altered operation
+  symbols. Critical thinking and mathematical proficiency are key components of this
+  task.
+- You will be given a series of numbers connected by unique symbols representing arithmetic
+  operations. The objective is to evaluate the entire expression to arrive at the
+  correct answer.
+- Here, you must engage with mathematical expressions that disguise common operations
+  behind unconventional symbols, making it a test of both reasoning and calculation
+  skills.
+- Your role in this task is crucial as you untangle mathematical operations represented
+  in an unusual format, requiring a solid grasp of addition and subtraction principles.
+- This task requires you to analyze and solve equations where the addition and subtraction
+  operations are indicated by different symbols. Your focus should be on the accuracy
+  of your calculations.
+- Your job is to work through mathematical expressions where common operators have
+  been replaced with new characters. Strive to evaluate these expressions step-by-step.
+- The task at hand is to evaluate mathematical operations where traditional operators
+  are replaced by new ones. Identifying and applying the correct operations is key
+  for accurate results.
+- The goal is to interpret and compute an arithmetic equation where traditional operators
+  are replaced. Use your math knowledge to derive the final value from the expression.
+- In this task, you will process arithmetic expressions with customized symbols for
+  addition and subtraction. You must perform the necessary calculations to find the
+  correct output.
+- This task challenges you to solve mathematical expressions that employ non-standard
+  notation for basic operations. Accuracy in interpreting these notations is crucial
+  for success.
+- This task involves performing basic arithmetic operations while interpreting unconventional
+  symbols that represent addition and subtraction.
+- Your task is to solve arithmetic problems where the usual symbols for addition and
+  subtraction are replaced by unique characters. You will need to interpret these
+  symbols correctly and perform the operations accordingly.
+- The assignment at hand is to compute answers based on expressions that feature unique
+  mathematical notations instead of conventional signs for operations. It demands
+  adaptability in your problem-solving approach.
+- You will be tasked with solving complex numerical expressions where plus and minus
+  signs have been represented differently. Utilize your understanding of arithmetic
+  principles throughout this process.
+- Engage in a mathematical challenge that involves solving equations with substituted
+  operators for addition and subtraction, requiring a solid grasp of basic math skills.
+- "You\u2019ll be working with equations where basic math operations are encoded using\
+  \ special characters instead of standard symbols. The goal is to unwind these operations\
+  \ and calculate the total."
+- In this challenge, you are required to evaluate mathematical expressions using modified
+  symbols instead of conventional arithmetic operations. Careful calculation will
+  lead you to the correct answer.
+- Your role involves processing math expressions encoded with specific symbols for
+  basic operations. Ensure you complete the task by performing accurate calculations
+  based on these alterations.
+- Engage in a calculation activity where traditional addition and subtraction are
+  represented by alternate symbols. Your skills in arithmetic are essential for resolving
+  these expressions accurately.
+- This exercise challenges you to interpret and calculate equations that feature unfamiliar
+  symbols for basic arithmetic functions. Apply your math skills to solve the problems
+  presented.
+- In this task, you will practice arithmetic skills by calculating results from equations
+  using non-standard symbols for addition and subtraction.
+- This task presents a set of equations with modified operational symbols representing
+  addition and subtraction. Your goal is to compute the results correctly by applying
+  proper mathematical techniques.
+- This assignment entails evaluating equations structured with non-standard representations
+  for addition and subtraction. Strong computational skills will help you succeed
+  in determining the results.
+- In this mathematical challenge, interpret equations that employ different symbols
+  for addition and subtraction. Use your knowledge of math operations to determine
+  the answers successfully.
+- This task challenges you to decode and calculate the value of numerical expressions
+  represented by unique operation indicators. Paying attention to detail will aid
+  in reaching correct results.
+- The task presents a unique challenge of computing numerical expressions with changed
+  operational symbols. Drawing on your arithmetic knowledge is essential here.
+- In this activity, you must address arithmetic operations that have been altered
+  through symbol substitution. Accurately performing these computations is essential
+  for determining the correct answer.
+- In this exercise, mathematical operations will be conveyed through special symbols.
+  Your task is to convert these symbols back into standard arithmetic operations and
+  solve the equations.
+- This task focuses on evaluating arithmetic operations represented in a modified
+  form. You need to convert the symbols back to their original operators to find the
+  numerical result.
+- You will engage with mathematical problems using a unique notation system that alters
+  familiar operators. The task lies in executing the calculations appropriately based
+  on this system.
+- The challenge lies in recognizing custom symbols for basic math operations in provided
+  equations to find the correct numerical answers.
+- This task engages your mathematical reasoning by presenting calculations in an unconventional
+  format. Your aim is to carefully process these calculations despite the symbol change.
+- This task involves decoding equations that use unconventional symbols for arithmetic
+  operations. You must interpret these symbols correctly and perform the calculations
+  to find the answers.
+- "You\u2019ll face calculations where standard arithmetic operators have been replaced.\
+  \ The aim is to correctly interpret these substitutions and compute the answer reliably."
+- In this exercise, you're presented with equations using custom symbols for basic
+  operations like addition and subtraction. You will compute the values as per these
+  new rules.
+- "You\u2019re tasked with calculating results from given arithmetic expressions that\
+  \ utilize unique symbols instead of conventional addition and subtraction signs."
+- The focus here is on working with numerical equations that replace traditional operators
+  with unique symbols. Interpretation and computation based on a solid grasp of basic
+  arithmetic will be key to success.
+- In this task, interpret equations that represent addition and subtraction differently,
+  and calculate the correct answers.
+- The task involves resolving mathematical expressions where the plus and minus signs
+  are substituted with different symbols. You'll perform the necessary calculations
+  to obtain the result.
+- The challenge lies in interpreting equations where non-standard characters replace
+  basic arithmetic operators. Accurate computation skills will lead you to the right
+  answers.
+- For this task, you will handle equation solving using innovative representations
+  for simple mathematics operations. Understanding how to appropriately process these
+  is vital for correcting answering.
+- Your challenge is to complete arithmetic problems where the operators for addition
+  and subtraction are represented by special characters.
+- Your objective is to calculate the result of mathematical expressions that substitute
+  the '+' and '-' operators with unique symbols. Understanding basic arithmetic operations
+  is essential.
+- The goal of this task is to carry out arithmetic operations based on formulas that
+  use different symbols instead of conventional operators. Your key skill is understanding
+  how to apply these unusual operators correctly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task087_new_operator_addsub_arithmetic
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task087_new_operator_addsub_arithmetic
+user_prompt_template: '{task_def}
+
+
+  {problem}'

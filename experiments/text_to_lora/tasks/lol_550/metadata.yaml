@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- You are required to generate a first sentence related to the topic of the second
+  sentence, with the expectation that the two statements will not agree in meaning.
+- Your objective is to produce a first statement that is tangentially related yet
+  incongruent with the subsequent sentence tasked at hand.
+- Your role involves taking a second sentence and composing an initial statement that
+  deviates from and conflicts with its narrative flow.
+- In this activity, you should produce a first statement that does not logically follow
+  from the given second sentence, while still relating to the same overall subject
+  matter.
+- This task involves interpreting the topic of the second sentence and producing an
+  inconsistent first sentence that fails to align with it.
+- The aim of this task is to generate initial remarks whose coherence with referenced
+  concepts is intentionally flawed or mismatched against given follow-up sentences.
+- Your task is to take a second sentence and create an initial sentence about the
+  same topic, but it should not logically align with the second one.
+- Use your imagination to come up with a nonsensical first line that inaccurately
+  reflects or contrasts sharply with the information in the second line.
+- The task calls for inventing an introductory idea on the same theme that negates
+  or conflicts against what follows in your input.
+- You will creatively devise a first line about a topic that does not agree with what
+  was said in the second line, portraying your grasp of narrative and contextual inconsistency.
+- Your goal here is to generate a first statement about the same subject as the second
+  sentence, but ensure that it presents conflicting information or ideas.
+- Develop an opening statement that conflicts with and breaks coherence with the accompanying
+  second statement, sharing a thematic connection that is ultimately misleading.
+- Generate a first sentence that contradicts the context of the provided second sentence
+  while remaining on the same topic.
+- Create a first phrase that discusses the same theme as the provided second statement
+  but in a way that appears nonsensical or irrelevant.
+- Create a first sentence which addresses a similar topic as what's described in a
+  given second sentence, while ensuring it contradicts or has no logical flow with
+  it.
+- Your undertaking here is to develop an opening statement on a similar theme as the
+  following one but one that significantly misaligns in its message or implications.
+- Challenge yourself to come up with a beginning phrase relative to a specific topic
+  but introduce various inconsistencies when placing it alongside another related
+  assertion.
+- The task invites you to pull together thoughts around a similar subject but requires
+  you to distort clarity and maintain inconsistency in your leading statement.
+- Envision a scenario where you begin with a statement incompatible with the next
+  line provided; generate this contradictory sentence on the same subject matter.
+- Your task is to create a sentence that contradicts and does not align with a given
+  second sentence, while still remaining on the same topic.
+- You will formulate an incoherent and inconsistent statement to precede the provided
+  second sentence, ensuring it presents an illogical connection.
+- The challenge involves creating an incoherent first sentence based on a given second
+  one, while both should pertain to the same subject area.
+- Produce a first sentence about the same idea as presented in the second statement,
+  but ensure it is conflicting or contradicts the information provided.
+- You will engage with a secondary statement to devise an inaugural one that poorly
+  reflects or contradicts its meaning.
+- Your role is to invent a first statement that relates to the theme of a second one
+  but contradicts its message entirely.
+- "Your challenge is to write an initial statement on the context suggested by another\
+  \ line, while ensuring there\u2019s clear inconsistency between them."
+- You are required to generate an initial sentence that conflicts with the meaning
+  of a second sentence, ensuring the two sentences do not logically connect.
+- You are to create a first remark that disrupts clarity by opposing what is detailed
+  in the subsequent second sentence regarding a shared subject matter.
+- Create a first statement that misrepresents or distracts from the context of the
+  given second sentence, ensuring it sounds disjointed from what follows.
+- The objective is to craft a first statement that diverges and conflicts with the
+  information presented in the second sentence, while still relating to the same general
+  theme.
+- You will receive a second sentence, and your goal is to construct an opening sentence
+  related to the topic that is inconsistent and incoherent with it.
+- The focus here is on generating content; you will produce one initial line that
+  stands in stark contrast or contradiction to another.
+- The assignment involves creating an opening line for a narrative that aligns superficially
+  with the following line but diverges in meaning and sense.
+- The essence of this task is to generate an incoherent opening statement when compared
+  to a second one, while still remaining under the optical framework of shared relevant
+  topics.
+- Produce an incoherent initial statement based on a prompt; this initial sentence
+  should not logically align with its respective second statement despite sharing
+  thematic relevance.
+- Generate a preceding statement about the same subject expressed in terms that are
+  illogical or contradictory when set against the given second sentence.
+- The focus of this task is to create an inharmonious first statement based on the
+  theme introduced in the second one, leading to an incongruent story progression.
+- This exercise requires you to invent a first sentence that contradicts the implied
+  situation of the second sentence, emphasizing inconsistency in your writing.
+- The assignment invites you to provide an absurd initial statement engaging with
+  similar subject matter yet inherently conflicting with what's presented afterward.
+- Given a second sentence, formulate an introduction that's linked thematically but
+  lacks coherence, creating an opposite effect or confusion.
+- This practice involves synthesizing ideas where your initial thought must relate
+  topically yet deliberately contradict what follows in another sentence.
+- Your task involves creating a starting point for discussion that appears inconsistent
+  when compared to what is given in the ensuing second sentence, affecting overall
+  clarity.
+- Your task is to create a first sentence that contradicts and is unrelated to the
+  topic presented in a given second sentence.
+- Express your creativity by forming a first statement that piques interest through
+  its discordance while remaining loosely on topic as indicated by the next sentence.
+- For this exercise, imagine and write a first sentence that contradicts the second
+  one provided; it needs to stay within the same theme but not align in content.
+- Here, your objective is to derive a first sentence that lacks coherence with a subsequent
+  one by providing incompatible or conflicting details about the topic at hand.
+- Your role here is to write a first line that bears no logical connection to a subsequent
+  one, ensuring a mix-up in context while still being on topic.
+- Your task is to create a nonsensical first sentence based on the theme of the second
+  sentence given.
+ds_kwargs:
+  path: Lots-of-LoRAs/task550_discofuse_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task550_discofuse_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

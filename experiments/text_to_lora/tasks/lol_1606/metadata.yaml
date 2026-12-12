@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- The aim is to recognize language in the text that may convey criticism of a specific
+  gender and assign it a label based on your interpretation.
+- Decipher whether the given text contains comments directed against a gender group,
+  providing a clear designation based on your evaluation.
+- Your task is to read a piece of text and determine if it contains comments that
+  criticize or stereotype based on gender.
+- Examine the input text for any signs of gender-based criticism. You will label it
+  as 'gender criticism' or 'not gender criticism' based on your findings.
+- Your role is to dissect the text to find instances of gender-based criticism. This
+  requires critical thinking about language and intent.
+- Scrutinize the language in the provided texts for contextual meaning related to
+  gender, assessing whether such language embodies criticism.
+- Your job is to read a given piece of text and determine if it contains any derogatory
+  remarks about gender. The goal is to recognize and categorize these remarks as either
+  "gender criticism" or not.
+- Analyze the text to see if it makes derogatory or critical comments about a specific
+  gender, marking it appropriately.
+- Identifying and labeling criticisms related to gender in provided texts is your
+  task. You will discern whether each statement promotes harmful perspectives on genders.
+- This task involves analyzing given texts to identify whether they contain comments
+  that criticize or reinforce gender stereotypes. You will label each text based on
+  this analysis.
+- Sift through the text for possible instances of gender-related negativity, making
+  sure to categorize them according to their nature.
+- Review the statements carefully and identify if they include gender-specific critiques,
+  providing a label based on your judgment.
+- Your role is to evaluate pieces of text to see if they contain any negative remarks
+  about gender. Identifying such commentary will help you label the content correctly.
+- Read the provided texts carefully to detect any critical comments aimed at genders.
+  You will classify them based on their nature, either as criticism or not.
+- Proceed with assessing the provided text for negativity directed at individuals
+  based upon their perceived gender roles, helping you categorize responses effectively
+  according to those standards.
+- Your role involves analyzing written material for instances of derogatory comments
+  about gender. You will mark each piece of text based on whether it reflects such
+  criticism.
+- The goal is to filter text samples for expressions that may constitute gender criticism
+  and classify them based on their impact and intent.
+- Carefully analyze if statements made in the text reflect any form of discrimination
+  against genders; categorize your findings.
+- Interpret the given statements for underlying criticisms that pertain to gender,
+  providing an accurate classification.
+- Take on the responsibility of discerning whether texts contain observations or critiques
+  that are decidedly negative towards a particular gender, thus helping highlight
+  societal biases.
+- Your job is to sift through textual content for any instances of gender criticism
+  and categorize it accurately.
+- Analyze the given statements for any language that may belittle or criticize specific
+  genders, labeling them accordingly.
+- This task involves analyzing a text to identify whether it contains comments that
+  criticize or demean a specific gender. You will need to discern the underlying message
+  and label it accordingly.
+- The challenge is to discern whether a given statement carries gender-specific criticism
+  and label it based on your findings.
+- Determine if the statements in the text present views that are derogatory regarding
+  gender matters. Classifying these texts aids in identifying societal attitudes toward
+  gender.
+- The task calls upon you to filter through texts for any specific remarks that might
+  undermine or criticize individuals based on their gender, reflecting societal attitudes
+  toward femininity and masculinity.
+- The task involves analyzing text for any remarks that show bias or negative opinions
+  directed at a particular gender, labeling them appropriately.
+- The task involves scrutinizing a piece of text for negative comments pertaining
+  to gender, then deciding how to classify it based on your judgment.
+- Analyze the content for any offensive or critical comments that target a specific
+  gender. You need to make a clear distinction in your labeling.
+- This task involves a careful reading of material aimed at isolating expressions
+  of criticism that specifically relate to gender, allowing you to address issues
+  pertinent to equality and respect.
+- Engage critically with the text provided, looking for explicit or implicit gender-related
+  criticisms. Understanding context and connotation in language is key to your analysis.
+- Read the text carefully and assess whether it expresses any negative or critical
+  remarks regarding a particular gender.
+- In this task, consider whether the text reflects biased attitudes toward gender
+  issues. It requires an understanding of context and meaning within social discussions
+  about gender.
+- Review the text critically for any expressions of gender bias or negative evaluations
+  based on gender characteristics and classify your findings.
+- Examine each piece of writing to see if it contains comments that target genders
+  negatively, and label these instances appropriately.
+- In this assignment, you'll read and analyze comments for any indications of gender
+  bias. Depending on your interpretation, you will classify the statements as either
+  critical or non-critical.
+- You are tasked with evaluating a piece of text for any comments that may be interpreted
+  as critical of gender. Label your findings appropriately based on this evaluation.
+- Your role involves searching through the text for any indications of derogatory
+  remarks targeted at a gender, categorizing your findings appropriately.
+- Analyze the text to identify language or statements that may be derogatory towards
+  a specific gender, and assign the correct label.
+- Your focus is on identifying whether specific comments in the text reflect biases
+  against a gender. Label it based on your conclusion.
+- Investigate whether the given text contains harmful sentiments relating to gender
+  issues. Your classification should reflect any such occurrences.
+- Task yourself with identifying in the text where sentiments specific to gender identities
+  might be expressed critically or disparagingly, enhancing your ability to recognize
+  and counteract prejudice.
+- Analyze the provided text to identify any gender-specific negative remarks and classify
+  the text accordingly.
+- Determine if the given text makes any remarks that could be considered critical
+  of a specific gender and tag it appropriately.
+- Evaluate the provided text to identify if it contains any gender-specific criticisms,
+  labeling it accordingly.
+- You are asked to scrutinize text passages for any elements that criticize or judge
+  based on gender. Clear recognition of problematic statements is crucial for accurate
+  labeling.
+- Your goal is to examine brief textual excerpts for indications of gender discrimination
+  or denigration. Identifying underlying themes or frustrations related to gender
+  is key in this examination.
+- Determine if there are any comments that reflect negatively on a gender in the text
+  provided, and label them accordingly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1606_ethos_text_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1606_ethos_text_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

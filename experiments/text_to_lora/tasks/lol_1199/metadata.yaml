@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- You are tasked with analyzing how actions linked to PersonX impact their perceived
+  traits or qualities as indicated by another piece of information.
+- This task requires you to critically evaluate whether an action from PersonX correlates
+  positively or negatively with a characteristic outlined in another phrase.
+- You interpret phrases to identify if, based on described events, an individual is
+  viewed positively, negatively, or neutrally by others.
+- You need to consider the implications of specific actions performed by PersonX.
+  Determine if these actions make PersonX appear as described in another part of the
+  scenario, focusing on societal judgment.
+- Evaluate various head and tail pairs to identify if the tail accurately describes
+  how PersonX would be viewed by others following the event depicted in the head.
+- This involves judging scenarios where PersonX's behavior may influence how others
+  see them, focusing on the potential for perceived traits such as selfishness or
+  generosity.
+- "This exercise revolves around determining if the behavioral cues in the contexts\
+  \ provided lead to conclusions about PersonalityX\u2019s traits based on how others\
+  \ interpret these cues."
+- Analyze brief scenarios depicting someone's actions, deciding how those representations
+  affect external views of their character or attributes.
+- "Your job is to interpret a sequence of actions involving PersonX and assess whether\
+  \ they result in a particular impression of PersonX\u2019s character, as described\
+  \ in a following phrase."
+- Analyze the relationships between events involving a character. Determine if one
+  event causes others to view that character in a specific way, based on the attributes
+  implied in the second phrase.
+- Think critically about two phrases where the first describes an action and the second
+  describes a trait. You must relate these based on societal interpretation.
+- The task involves analyzing pairs of statements where one describes an action and
+  the other describes a perception of a character. Your goal is to determine if the
+  action leads to the perception stated.
+- You need to discern the implications of given event patterns involving PersonX and
+  judge the likely perceptions that arise from those events.
+- Your task is to consider how various actions might shape public opinions about an
+  individual's character, using brief phrases as clues.
+- Your objective is to interpret events involving a central character and judge the
+  traits or attributes people might associate with them based on those events.
+- You need to consider how various actions attributed to PersonX could inform someone's
+  thoughts about their characteristics described in another phrase.
+- Your role is to interpret scenarios surrounding PersonX and judge if they would
+  be seen as embodying certain traits as a result of their behaviors during specified
+  events.
+- You will reflect on characters represented through specific scenarios, determining
+  if those scenarios suggest particular traits based on actions performed.
+- Analyzing behavioral phrases, your job is to discern whether observed actions will
+  categorize the individual as described in the ensuing text segment.
+- Evaluate various events where PersonX engages in activities, gauging whether these
+  lead society's perception to align with specific characteristics stated afterward.
+- In this task, you will interpret narrative scenarios revolving around characters.
+  You must infer whether a specific action influences how others view a character's
+  traits or behavior.
+- Evaluate short event scenarios involving PersonX's choices and analyze how those
+  choices may lead others to see them according to specific qualities articulated
+  in additional phrases.
+- "This task requires you to assess event descriptions and evaluate their implications\
+  \ on a character\u2019s reputation or persona as perceived by others."
+- Assess implications of actions within given phrases, focusing on the psychological
+  impact they may have on others' perceptions of an individual.
+- Determine if the action taken by PersonX in the first statement makes them appear
+  as described in the second statement, reflecting how others view him or her.
+- Delve into fictional but plausible situations involving actions and perceptions
+  about someone, analyzing whether one results in the other as expressed in the text.
+- You'll need to think critically about situations where an action is performed and
+  determine the way it reflects on the subject's identity or traits.
+- In this task, you'll analyze short narratives involving individuals and assess how
+  those narratives influence public perception regarding specific attributes or behaviors
+  of those individuals.
+- In this task, you're asked to discern if an event suggests a particular characteristic
+  of an individual based on how they act or respond to situations presented.
+- Your job is to analyze two phrases where PersonX is the focus and decide if the
+  first phrase leads to a specific perception described in the second phrase.
+- This task involves reasoning about events featuring PersonX and evaluating perceptions
+  that arise from those events. It's about linking behavior with societal views.
+- Assess how individual actions portrayed in brief phrases are likely to influence
+  public perception, identifying if they align with certain descriptors about the
+  individual.
+- This task challenges you to connect events centered around an individual to potential
+  persona aspects as reflected by societal perceptions.
+- In this task, you must interpret short phrases involving different actions taken
+  by PersonX. Your goal is to recognize whether these actions align with a specific
+  perception or attribute indicated in the subsequent phrase.
+- This is about identifying whether behaviors are likely to convey certain qualities
+  of an individual as seen by others in hypothetical scenarios.
+- Your objective is to categorize the impact of various actions depicted in short
+  phrases on how one might be viewed by others regarding specific traits or qualities.
+- The task requires drawing conclusions about a person's attributes based on their
+  actions. You must decide if the perceived attribute mentioned follows logically
+  from what was done.
+- The task centers around understanding human behavior and social perception. You
+  will assess whether an action by PersonX results in a perception that matches a
+  given description of their character or actions.
+- This task examines the impact of specific actions on reputations and perceptions,
+  requiring you to interpret whether an action aligns with characteristics presented
+  afterwards.
+- The focus here is on determining the narrative around PersonX based on their actions
+  in various situations, translating those into societal perceptions or judgments.
+- Analyze a given situation and determine if it leads to a specific impression of
+  a person, as described in another phrase.
+- "You will evaluate short phrases about an individual\u2019s actions and their resulting\
+  \ implications, deciding whether these actions lead to a particular impression or\
+  \ characteristic associated with that person."
+- This task requires you to assess a scenario where someone takes an action and translates
+  that into how they might be viewed by others regarding their personality.
+- Your objective is to correlate actions performed by someone with possible interpretations
+  of their character. You must identify whether descriptions match those interpretations
+  accurately.
+- You are analyzing interpersonal events, focusing on whether the actions of a person
+  create a particular image or reputation in the eyes of others.
+- "This task involves understanding the relationship between actions and social perceptions.\
+  \ You\u2019ll look at how certain behaviors shape the way individuals are viewed\
+  \ by others."
+- "Based on event descriptions, decide if they affect perceptions about a character\u2019\
+  s personality or traits. This requires an understanding of human judgment and social\
+  \ perception."
+- Dive into social judgment dynamics, contemplating how actions can illuminate particular
+  qualities about a person as seen by those around them.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1199_atomic_classification_xattr
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1199_atomic_classification_xattr
+user_prompt_template: '{task_def}
+
+
+  {problem}'

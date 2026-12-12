@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- The goal is to review argument pairs concerning the death penalty and classify them
+  as either similar or not similar based on their specific focus.
+- Your role is to assess sets of arguments concerning the death penalty, classifying
+  them as either related or not based on their thematic focus.
+- You need to analyze each set of argument pairs about the death penalty to decide
+  if they share a common aspect or not.
+- You need to analyze two statements regarding the death penalty and determine if
+  they share a common theme or focus.
+- Examine argument pairs related to the death penalty, focusing on whether they address
+  the same specific issue in their discourse.
+- Analyze argument pairs discussing various aspects of the death penalty and determine
+  if they revolve around similar or different issues.
+- Analyze sets of arguments regarding capital punishment, determining their similarity
+  based on shared thematic elements.
+- In this task, you will classify pairs of statements about the death penalty based
+  on whether they are concerned with the same aspect or topic.
+- Evaluate argumentative pairs concerning the Death Penalty by determining if they
+  touch upon identical issues or diverge in their perspectives.
+- Your role involves distinguishing between arguments that express similar concerns
+  regarding the Death Penalty and those that approach it from different angles.
+- You are to compare pairs of arguments discussing the Death Penalty and conclude
+  whether they are aligned in their focus or not.
+- You are tasked with reviewing argument pairings concerning the Death Penalty and
+  ascertaining whether they express comparable views or entirely alternative stances.
+- Your job is to assess pairs of arguments related to the topic of capital punishment
+  for any overlap in issues being discussed.
+- This task is centered around categorizing statements about the death penalty, focusing
+  on their thematic connections or disconnections in context.
+- Your task is to evaluate and compare pairs of arguments regarding the Death Penalty
+  to determine if they share the same underlying issue or perspective.
+- This task is about comparing two arguments related to the death penalty and assessing
+  their similarity regarding the issues they address.
+- You are tasked with evaluating argumentative pairs about the death penalty and classifying
+  them based on their thematic similarity or dissimilarity.
+- Compare and contrast pairs of arguments discussing the Death Penalty, making a judgment
+  about whether they align on a shared facet or take separate positions.
+- Your role involves classifying argument pairs about capital punishment based on
+  whether they arise from similar thoughts or diverging opinions.
+- In this assessment, you'll analyze sets of opinions about the Death Penalty, identifying
+  whether they share a common foundation or present opposing concepts.
+- This task centers on distinguishing between overlapping and distinct arguments related
+  to the Death Penalty by examining their main ideas or positions.
+- Assess pairs of statements on the Death Penalty for similarity in their foundational
+  arguments, deciding if they convey the same message or not.
+- In this task, you must identify whether argument pairs about the death penalty focus
+  on similar issues and classify them as SIMILAR or NOT SIMILAR based on that analysis.
+- Review pairs of arguments regarding the Death Penalty and determine if they cover
+  analogous themes or diverge in their discussions.
+- Your job is to examine two separate arguments concerning the death penalty and determine
+  if they convey related messages or explore distinct issues.
+- The goal is to determine if two statements about the death penalty express aligned
+  views or engage in avenues that are fundamentally different.
+- You are required to classify and analyze pairs of arguments discussing various perspectives
+  on the death penalty based on shared issues or topics.
+- Judge whether pairs of statements about the death penalty communicate similar ideas
+  or diverge in their focal points.
+- Engage with pairs of statements about the Death Penalty, sorting them based on whether
+  they make similar points or tackle different facets altogether.
+- Review two arguments about the Death Penalty and classify them based on whether
+  they convey similar ideas or focus on unrelated themes.
+- Evaluate paired arguments about the death penalty and make a judgment about their
+  similarity in terms of thematic focus and underlying issues.
+- In this exercise, you'll look at two statements about the Death Penalty and decide
+  if they discuss similar concepts or different ones.
+- Your job is to determine if two arguments on the death penalty reflect similar viewpoints
+  by focusing on their core issues.
+- This task requires you to assess argument pairs concerning the death penalty and
+  decide if they share a common facet of discussion or represent different points
+  of view.
+- You will be analyzing pairs of statements related to the death penalty, determining
+  their similarity based purely on whether they address equivalent issues.
+- The task involves distinguishing between argument pairs related to the death penalty,
+  deciding whether they share a common focus or approach.
+- You will compare two points of view about the death penalty, judging if they share
+  similar arguments or approach different facets of the subject matter.
+- Evaluate pairs of statements concerning the Death Penalty to ascertain whether they
+  touch on similar points of contention or are unrelated in their arguments.
+- Review and classify pairs of arguments on the topic of the Death Penalty, determining
+  whether they tackle analogous facets or represent distinct ideas.
+- Classify argument pairs by deciding if they share a similar focus or facet within
+  the context of the Death Penalty debate.
+- This task calls for a critical examination of arguments pertaining to the Death
+  Penalty, specifically regarding their similarity in content and conceptual focus.
+- This exercise consists of categorizing paired arguments centered on the topic of
+  the Death Penalty, distinguishing between those that align in focus and those that
+  do not.
+- This task involves reading two argument pairs about the Death Penalty and making
+  a judgment about their similarity in terms of the issues they raise.
+- You'll be analyzing sets of arguments to see if they reference similar themes or
+  issues related to the death penalty, categorizing them appropriately.
+- The goal is to examine argumentative pairs regarding the Death Penalty and categorize
+  them as SIMILAR when they argue about the same facet, or NOT SIMILAR when they do
+  not.
+- Analyze pairs of statements about the death penalty to determine if they are arguing
+  for or against the same fundamental idea or if they diverge in their reasoning.
+- Assess pairs of arguments connected to the Death Penalty by recognizing if they
+  concentrate on identical facets or if their points diverge significantly.
+- The task involves determining whether pairs of discussions about the death penalty
+  align on specific topics or diverge in subject matter, hence classifying them properly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task145_afs_argument_similarity_death_penalty
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task145_afs_argument_similarity_death_penalty
+user_prompt_template: '{task_def}
+
+
+  {problem}'

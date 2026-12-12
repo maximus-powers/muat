@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Here, your analytical skills are tested as you sift through descriptive language
+  to pinpoint numbers that contribute toward a final solution through addition.
+- You are asked to read through contextual clues provided in scenarios that include
+  numbers, then combine those numbers through addition for your answer.
+- This exercise requires careful reading of contextual situations where you must identify
+  numeric inputs and total them using addition techniques.
+- The main task here involves interpreting math-based narratives correctly and calculating
+  total figures using addition based on cues provided in those narratives.
+- Your objective is to extract quantitative details from word problems about various
+  topics, then use addition to determine how much they amount to collectively.
+- This task is about deciphering math-related narratives and finding the total of
+  various items through simple addition operations.
+- This task requires you to read a scenario rich with numerical information, pinpoint
+  those figures, and accurately add them together for your final answer.
+- Focus on a narrative that describes different quantities; your task is to use addition
+  to find out how much there is in total.
+- Engage in a numerical reasoning exercise where you need to gather details from text,
+  focusing on quantities that require summation for resolution.
+- You will read a scenario that contains numbers and combine those numbers through
+  addition to provide a final total.
+- This involves interpreting everyday situations expressed in text, extracting numbers,
+  and using addition to find the cumulative total.
+- Your focus will be on reading a situation described in words, determining the relevant
+  quantities, and performing addition to solve the question presented.
+- Analyze the given text for relevant numbers, then use addition to calculate the
+  overall amount represented in the context.
+- This task requires mathematical reasoning to interpret a narrative that contains
+  figures, then apply addition to those figures to arrive at a total.
+- You will practice your math skills by parsing real-world situations described in
+  words and summing up the relevant numbers mentioned effectively.
+- This activity challenges you to read through word problems, discern the important
+  numerical information, and conduct additions for solutions.
+- Your goal is to interpret a given math context, perform addition on the specific
+  figures mentioned, and find the final amount required by the question.
+- Your responsibility is to extract numbers from given narratives about real-life
+  situations and sum them up according to the queries posed regarding these situations.
+- The challenge lies in understanding a worded math situation. You must gather numerical
+  data and apply addition to compute the final result.
+- Your task is to interpret a narrative involving various quantities and perform addition
+  to determine a specific total mentioned in the question.
+- Here, you will engage with math-related narratives that prompt you to sum different
+  quantities stated in the text.
+- The objective of this task is to interpret various mathematical word problems accurately
+  and compute totals using the addition operation on listed values.
+- The challenge is about transforming written scenarios into numerical answers by
+  focusing on collectables within a storyline and calculating their sums.
+- "You\u2019ll analyze stories or descriptions containing numbers and apply addition\
+  \ skills to calculate totals based on the provided details."
+- You will need to grasp a math-related story and use addition operations on the identified
+  quantities to derive the correct answer.
+- You will engage with a narrative that includes various quantities and your goal
+  is to add those quantities together to find the total.
+- Solve mathematical questions derived from settings described in words. Focus on
+  extracting numbers relevant for addition to respond effectively.
+- Your goal is to read through descriptive math problems carefully, identify all relevant
+  numeric data, and find their cumulative value.
+- This exercise demands that you recognize relevant figures from descriptive texts
+  and use basic addition methods to compute total values effectively.
+- The task involves following descriptions that contain quantities, where your skill
+  in addition will help you calculate totals from these situations.
+- You are required to interpret a word problem involving a real-life scenario and
+  use addition to arrive at a numerical answer based on the information given.
+- In this task, interpret scenarios related to quantities in everyday life and use
+  your mathematical skills to sum those quantities effectively.
+- Analyze the given context carefully to find embedded numeric values, and your mission
+  is to combine them through addition to get the correct answer.
+- You need to solve a problem based on real-life scenarios presented in text form,
+  specifically by summing up the relevant figures mentioned.
+- You need to thoughtfully break down a word problem into its numerical components,
+  apply addition techniques, and arrive at the correct sum as requested.
+- This task involves solving math word problems by identifying and summing the relevant
+  numbers mentioned in the text.
+- You will be examining narratives within math problems, pinpointing numerical data,
+  and summing those figures accurately.
+- The task is designed for you to solve practical math problems expressed in words,
+  focusing on addition of listed figures for the correct answer.
+- This task challenges you to convert text-based descriptions of numbers into a straightforward
+  arithmetic calculation by focusing on adding the relevant values.
+- Your role is to comprehend quantitative information laid out in narratives and systematically
+  add these figures to derive a final sum.
+- Your role is to gather numerical references from given contexts and add them up
+  as part of solving specific mathematical problems conveyed through text.
+- "Here, you\u2019ll read through descriptive problems that necessitate calculations.\
+  \ Use your skills in finding numerical values to perform basic addition."
+- You need to demonstrate your understanding of simple addition by working through
+  word problems designed with embedded mathematics in descriptive formats.
+- This task involves solving math word problems by identifying and adding numbers
+  mentioned in the context.
+- Your task is centered on interpreting mathematical narratives that require adding
+  given quantities together based on the prompts within the context.
+- You are challenged to comprehend a scenario that outlines several numerical values
+  and deduce an answer through the process of addition.
+- The goal here is to decode mathematical word problems, extract relevant figures,
+  and calculate a final total through addition.
+- You need to engage with word problems that involve basic addition. The focus is
+  on finding numbers from the context and calculating their cumulative total.
+ds_kwargs:
+  path: Lots-of-LoRAs/task753_svamp_addition_question_answering
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task753_svamp_addition_question_answering
+user_prompt_template: '{task_def}
+
+
+  {problem}'

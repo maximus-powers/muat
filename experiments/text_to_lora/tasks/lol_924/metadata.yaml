@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- Your goal is to comprehend a situation where PersonX's actions and feelings create
+  an environment that affects PersonY's emotions. It demands an understanding of relationships
+  and empathy.
+- Assess the details surrounding an event and how they impact each person's emotions
+  to predict PersonY's reaction.
+- "You need to think critically about emotional interactions by breaking down an event's\
+  \ context and relationships between two people\u2019s feelings."
+- Your assignment is to explore the emotional implications of actions between two
+  people, helping you understand interpersonal relationships through inferred feelings.
+- The goal is to understand the interplay between intentions, events, and emotional
+  responses between two characters. You must determine what someone might feel at
+  the end of this interaction.
+- The task involves psychologic insight, analyzing emotional implications of events
+  and projecting them onto a secondary person's response.
+- Examine situations where feelings are exchanged or altered between individuals,
+  predicting another's response based on emotional cues from an event and intent.
+- Here, you'll analyze various situations that evoke different emotions in one person
+  and predict how those situations might influence the emotional state of another
+  individual involved.
+- Your task is to reflect on interpersonal situations described in events and determine
+  the resulting emotional state of one character due to another's behavior.
+- Use your understanding of human emotions in relationships to figure out what PersonY
+  feels after observing or experiencing PersonX's actions.
+- Reflect on a given event's implications on emotional states, discerning how the
+  intentions behind actions contribute to the perception and feelings of another person.
+- Your job is to analyze interactions between two individuals and predict the emotional
+  reaction of the second person based on the actions and feelings of the first.
+- Engage with personal narratives where one person's experiences evoke emotional responses
+  in another, deducing how feelings may shift as events unfold.
+- Analyze the described event and the emotions expressed by one person to deduce how
+  the other person would likely feel in that scenario.
+- Identify and articulate the likely emotional outcome for one character in response
+  to specific events occurring with another character, guided by their emotional state
+  beforehand.
+- This task emphasizes understanding personal relations by interpreting feelings elicited
+  from certain actions while also factoring in the overall intent behind those actions.
+- The task expects you to explore emotional exchanges based on detailed events between
+  two characters, requiring interpretation of multiple layers of intention and feeling.
+- You will examine a described situation involving two characters and determine the
+  emotional impact on one character resulting from the other's behavior and feelings.
+- "Consider a given event involving two individuals and derive the resulting emotions.\
+  \ Examine PersonX\u2019s action and intention to infer what PersonY might feel in\
+  \ response."
+- Your objective is to consider a relational event and deduce the impact it has on
+  another person's feelings. This involves evaluating emotional dynamics between two
+  characters based on interactions.
+- In this task, you will explore how an event affects the emotions of a secondary
+  character, building connections between actions and reactions.
+- You will evaluate interactions and emotional contexts to identify how one character
+  reacts emotionally to the actions of another person.
+- Your task encompasses making connections between behaviors, intentions, and emotions
+  while interpreting interactions between two characters through their experiences.
+- Analyze psychological aspects of interactions to articulate expected emotional outcomes
+  for individuals based on their relationships with events and each other.
+- Your role is to synthesize information about an event and ascertain a suitable reaction
+  for PersonY based on situational context and emotion dynamics.
+- Your job is to interpret an event that involves two people, focusing on how one
+  person's actions affect the feelings of another. You need to gauge emotional responses
+  from the provided details.
+- The assignment asks you to look at relational dynamics, interpreting how one person's
+  state may evoke specific emotions in another given their experiences within an event
+  context.
+- You will reflect on complex human emotions by assessing various situational elements
+  that lead to different feelings experienced by different people involved.
+- Given an incident, you will infer what PersonY might feel afterward based on PersonX's
+  reactions and intentions.
+- You'll navigate through emotional landscapes shaped by specific actions and intentions,
+  determining how one person's experiences relate to emotional outcomes for another
+  person.
+- You are tasked with decoding emotional responses during events between individuals,
+  relying on context clues about one person's behavior to inform your understanding
+  of another's feelings.
+- Interpret the dynamics of a given situation to determine how PersonY emotionally
+  responds at its conclusion based on context clues.
+- The task involves analyzing emotional dynamics between two people in different situations,
+  where you must deduce how one person's actions affect the feelings of another person.
+- Predicting how events can evoke certain feelings in individuals requires you to
+  evaluate motivations and emotional states presented in scenarios involving people
+  in relation to each other.
+- Your role involves making inferences based on interpersonal interactions. You need
+  to evaluate how one person's experiences impact another person's emotional state.
+- Analyze the relationship between an event, intent, and the emotions expressed, then
+  provide a reaction that reflects PersonY's feelings.
+- Assess a given situation involving two participants whereby you must draw conclusions
+  about how one person's experiences influence the emotional landscape of another
+  individual.
+- This task requires you to consider an event and how it affects two individuals emotionally,
+  focusing on PersonY's feelings.
+- Interpret interactions between two characters where you must derive the feelings
+  of one based on the actions and emotions experienced by another.
+- Here, you are required to use interpretive skills related to emotional exchanges
+  in social contexts, forecasting how one person's situation may elicit specific reactions
+  from another.
+- Focus on crafting an understanding of emotional responses that emerge from defined
+  situations involving interpersonal dynamics. Identify likely reactions based on
+  context shown.
+- Evaluate a set of relational cues in interactions and explain how they culminate
+  in specific emotional outcomes for one or more parties involved.
+- Utilize your understanding of social dynamics and emotional intelligence to articulate
+  how one person's actions might evoke feelings in someone else in similar situations.
+- "The exercise revolves around understanding human emotions within interaction frameworks.\
+  \ You will relate PersonX\u2019s circumstances to how they influence PersonY's feelings."
+- You are tasked with understanding a dynamic situation involving two people. By considering
+  the intent and feelings of one, you will anticipate the emotional response of the
+  other.
+- Consider the intentions and emotional states of PersonX when determining how PersonY
+  feels based on their interactions and events.
+- Use your understanding of emotional intelligence and psychology to deduce the likely
+  feelings of an individual based on the actions and emotions of someone else involved
+  in the same scenario.
+- "This task involves foreseeing emotional responses based on a described interaction\
+  \ between two individuals, focusing on PersonY\u2019s perspective."
+ds_kwargs:
+  path: Lots-of-LoRAs/task924_event2mind_word_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task924_event2mind_word_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

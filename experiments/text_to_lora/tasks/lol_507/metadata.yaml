@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- This task requires you to scan a list of entries to find all the numerical components
+  and indicate their positional placement.
+- Your mission here is to take an input consisting of various characters and precisely
+  identify where all numbers are located based on their indices.
+- Uncover the positioning of all numbers in a given list that contains both letters
+  and figures, emphasizing logical indexing.
+- In this task, your role is to look for any numerical components in given lists and
+  sequence their positions based on their appearance from start to finish.
+- In this task, you will analyze a list of items and identify the positions of any
+  numerical elements present.
+- This task focuses on identifying where numbers appear among other characters in
+  a list, requiring careful attention to position.
+- Your responsibility is to evaluate each entry in a list for numeric content and
+  maintain an organized approach to capturing their respective locations.
+- This task requires you to analyze a list and pinpoint where numeric values appear
+  within it, returning those positions in sequential order.
+- This task involves scanning through a given list and determining the index positions
+  of any numerical entries.
+- Identify and catalogue the indices of numbers appearing in a pre-defined list, ensuring
+  that each position corresponds to its rightful place.
+- The task involves analyzing a list of items to identify the positions of any numerical
+  elements present.
+- This task involves examining a list of mixed elements and pinpointing the locations
+  of all numbers based on their position in the sequence.
+- The focus here is on navigating through a provided list to uncover and map out where
+  all the numbers can be found.
+- Review a list thoroughly to find number positions, acknowledging that some entries
+  may include non-numeric characters as well.
+- "Your goal is to navigate through a mixed-list format to highlight every number\u2019\
+  s position. This task demands attention to detail and logical reasoning."
+- Your task involves scanning through a list of mixed items and pinpointing where
+  each number is located. Be sure to keep track of their positions accurately.
+- As part of this task, sort through a mixed array to extract positions for any numbers
+  present and report them systematically.
+- The focus is on recognizing numerical values within a mixed collection of elements
+  and returning their indices in an orderly fashion.
+- This task requires you to sift through a list and extract the indices of all numeric
+  components accurately.
+- Extract relevant numerical positions from the provided input while ignoring any
+  non-numerical items scattered throughout the list.
+- This challenge entails collaborating with a list and discerning which elements are
+  numbers while also observing their positions relative to others in the set.
+- Identify all numerical entries within a supplied list and capture their respective
+  indices for further examination or use.
+- Focus on identifying all numerical entries within a provided list and return their
+  respective locations as a sequence.
+- By examining the input list, determine the positions of any numbers included, providing
+  an ordered response of their locations.
+- This task requires you to go through an input array, identify numerical components,
+  and provide their respective indices.
+- In this task, you need to take an input list and return where all numeric elements
+  are located within it.
+- In this activity, you need to find all the numbers in a provided list and specify
+  their positions in order, treating the first item as position one.
+- The objective is to find all numerical entries within a given list and note down
+  their index locations as they appear.
+- The task requires you to look at a list filled with different elements and extract
+  the indices of those that are numbers. It tests your ability to sort through data
+  effectively.
+- This task involves analyzing a list of items to identify positions of numerical
+  elements. You need to keep track of the order and ensure accuracy in counting from
+  the start of the list.
+- The job requires scanning through a list filled with various elements to locate
+  numbers and record their positions in a sequential manner.
+- You need to analyze a bracketed list for numeric values and articulate their locations
+  as sequential indices.
+- Your objective is to sift through a list, noting down where numbers are located,
+  and return that information systematically.
+- In this task, you will review a list made up of various items, pinpoint where numerical
+  elements arise, and express those positions.
+- You will sort through a series of items presented in a structured format, extracting
+  just the indices of numeric entries as they appear throughout the list.
+- You need to input an array of mixed data types and retrieve only the indexes for
+  any numerical entries within that array.
+- This exercise is about recognizing numerical values amidst various characters in
+  a list and delivering their precise locations as output.
+- Examine each item in the given list and identify the positions occupied by all numerical
+  elements for clear organization.
+- Review the contents of a given list, extract the indexes of any numeric values,
+  and convey that information clearly.
+- You'll examine a collection of entries to find digits, returning their arrangement
+  in terms of positional references.
+- You need to assess a given list and pinpoint where numbers are located among various
+  other items.
+- "You will delve into an array of mixed elements, scrutinizing which among them are\
+  \ numerical and how they are indexed within that array\u2014all while maintaining\
+  \ sequence integrity."
+- The goal here is to extract the positions of any numbers found in a supplied list,
+  noting their order. Pay careful attention to what counts as a number.
+- Your task is to analyze a list and identify the positions of all numerical elements.
+  You will return these positions in a sequential manner.
+- This assignment invites you to explore a sequence of elements in hope of identifying
+  specific positions for any numbers that might be included.
+- Your job is to delve into a collection of items, seeking out numbers, with the requirement
+  to disclose their respective positions after thorough analysis.
+- You will assess a given list of mixed items and pinpoint where the numbers are located,
+  providing their respective positions.
+- Here, you must sift through a given list and extract the positions of all numbers
+  while ignoring non-numerical characters. Rely on your attention to detail.
+ds_kwargs:
+  path: Lots-of-LoRAs/task507_position_of_all_numerical_elements_in_list
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task507_position_of_all_numerical_elements_in_list
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- The task involves dissecting pairs of succinct phrases about events or activities
+  and judging their interrelation based on implied actions.
+- "Delve into pairs of short event descriptions, evaluating whether an action specified\
+  \ within one directly falls under or complements what\u2019s described in the other."
+- Analyze each pair of phrases for their conceptual connection, evaluating if one
+  phrase can be seen as an elaborative step of the other.
+- The objective is to scrutinize given phrases and decide whether one indicates an
+  action that directly forms part of another larger event.
+- "This exercise challenges you to discern relationships between actions described\
+  \ in two phrases, identifying whether one phrase\u2019s action contributes to or\
+  \ completes the other\u2019s main action."
+- As you evaluate phrase pairs, you'll pinpoint whether there's a functional relationship
+  indicating that one refers directly back to an element captured in another.
+- "This task emphasizes recognizing relationships within language; you will determine\
+  \ if there\u2019s an action in one phrase that exists as a subset or directly linked\
+  \ to what's expressed in another."
+- You will assess two separate phrases and decide if the second one encapsulates an
+  action that is integral to or derived from the first phrase.
+- You are tasked with identifying how different events expressed in brief phrases
+  relate, particularly looking for any inclusion of actions.
+- The task requires you to analyze two related phrases to see if there is an action
+  or event in the Tail that fits into or supports the action stated in the Head phrase.
+- Evaluate pairs of events to determine if there is a sequential link where the Tail
+  serves as a specific step arising from or leading to what is expressed in the Head.
+- Your mission is to explore how two phrases interact; assess if the second phrase
+  outlines an action that fits into what has been stated in the first phrase.
+- Engage with two provided phrases, assessing whether one indicates an essential action
+  related to fulfilling or progressing towards what is articulated by another phrase.
+- In this analytical task, consider whether a presented action expresses within its
+  context as part of an ongoing scenario depicted by another phrase.
+- Conduct an analysis on pairs of actions expressed briefly, focusing on whether one
+  indicates a necessary component or step within the situation outlined by another.
+- The task involves examining relationships between pairs of phrases. Check whether
+  one phrase details an activity incorporated into what is expressed by another phrase.
+- You must dissect relationships between two phrases by determining if one describes
+  a component of the activity highlighted in the other. Strong analytical skills are
+  beneficial for success here.
+- This task tests your ability to discern connections between two actions, where you
+  decide if one phrase suggests a step involved in another.
+- You will be dissecting pairs of phrases, examining them for connections, especially
+  focusing on whether there's an inherent progression or step found within these actions.
+- In this exercise, you'll be comparing phrases to establish if one event corresponds
+  with, or leads to, another action referenced in a related statement.
+- You are examining the relationship between short phrases describing events and actions,
+  and you must judge if one pertains directly to the other.
+- "Your role is to determine connections between two short events, identifying whether\
+  \ one includes or relates directly to what\u2019s articulated in another statement."
+- "Examine two provided statements to determine if there\u2019s a sequential or functional\
+  \ relationship where one statement represents part of what is holistically described\
+  \ in the other."
+- In this task, you are given two related phrases and must analyze whether one phrase
+  describes a specific action that is part of the larger action described in the other
+  phrase.
+- You will review pairs of phrases and decide if the second one signifies an action
+  that contributes to or is part of the first phrase's broader context.
+- Your task focuses on interpreting short phrases and clarifying if they share a sequence
+  where one logically follows or pertains significantly to the other.
+- The goal here is to analyze two related phrases and ascertain whether one signifies
+  an action that occurs as a part of the other, necessitating an understanding of
+  temporal and contextual relationships.
+- Evaluate two events expressed in simple phrases and judge if one event necessarily
+  includes or leads to the other outlined in the pair.
+- Delve into pairs of statements, focusing on their actions, and classify whether
+  one describes part of an event portrayed in the other.
+- You will make judgments about linguistic relationships, identifying whether one
+  expression contains or embodies a part of another in terms of action or intent.
+- This assignment is about understanding linguistic relationships between actions
+  in short phrases, indicating whether one serves as part of another's sequence.
+- In this task, you will be given two short phrases and need to assess their relationship.
+  Determine if one phrase describes an action or step that is part of the other.
+- This task calls for discerning whether there exists a hierarchical relationship
+  between two statements, where one incorporates a specific action or result tied
+  to another.
+- The task centers around discerning relevance between succinct phrases, specifically
+  whether one describes an element occurring within the framework of another.
+- In this task, examine two short statements and make a judgment about whether one
+  involves an action that can be framed as part of what happens in the other statement.
+- In this exercise, explore how pairs of statements relate logically; decide if there
+  is an activity present in one that constitutes part of what has occurred in another.
+- The task involves exploring how wording interacts in descriptions of actions; you
+  should determine whether one phrase implies a step within the activity detailed
+  by another phrase.
+- The task calls for a determination of whether an action mentioned in Tail fits within
+  the scenario described by Head.
+- This task requires you to identify if the action in the Tail phrase is a subset
+  of the event stated in the Head phrase, focusing on how they relate to one another.
+- The challenge involves dissecting brief descriptions of events and recognizing if
+  smaller actions contribute meaningfully to larger descriptions.
+- Your job involves scrutinizing two phrases to identify if one action elaborates
+  on or can be seen as a step within the broader action described by another phrase.
+- Your challenge is to discern whether a specific action mentioned in one phrase aligns
+  with an overarching activity described by another phrase.
+- Your job is to evaluate connections between two phrases, deciding if the second
+  phrase represents an action that occurs within the context of the first.
+- In this task, investigate two provided statements and determine if actionable steps
+  described are directly tied to ongoing events initiated in another statement.
+- Your task is to evaluate two given phrases in order to determine if one phrase describes
+  an action or step within the context of the other.
+- Your task is to interpret pairs of phrases critically, identifying actions and events
+  to see if they are directly related or sequentially connected.
+- This task involves two statements. You must decide if the second statement outlines
+  a necessary step or action related to the first statement's event.
+- You will look at short phrases depicting actions and determine how they fit together,
+  specifically if an action mentioned can be classified as part of, or integral to,
+  a larger event.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1211_atomic_classification_hassubevent
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1211_atomic_classification_hassubevent
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- For this exercise, look for important words shared by the two provided sentences.
+  Focus on the essence of the wording rather than filler phrases.
+- Identify unique, substantial words that the two sentences have in common. The challenge
+  is to recognize variations of the same word and their significance.
+- Explore the relationship between two sentences by finding words that they share.
+  Focus on essential terms while ignoring inconsequential ones.
+- Your job is to extract overlapping vocabulary from two statements. Distinguish between
+  significant language and everyday filler words, emphasizing relevance over frequency.
+- Your goal is to extract words that are shared or conceptually related between two
+  sentences, considering variations in word forms.
+- This task revolves around discovering common terms in different sentences, requiring
+  you to engage with the content and meaning rather than surface-level details.
+- In this exercise, you will extract words that are shared between two sentences,
+  focusing on key terms rather than smaller, less informative words.
+- "The task is about uncovering lexical overlaps between pairs of sentences\u2014\
+  significant words that indicate shared concepts or subjects without trivial overlaps."
+- You will analyze two sentences to find words that are related or similar in meaning,
+  disregarding non-essential words.
+- Focus on discovering noteworthy overlapping terms from two given statements. Meaningful
+  connections are key, so avoid surface-level or trivial word choices.
+- Locate overlapping noteworthy terms in the given sentences, ensuring to filter out
+  unimportant connecting words that do not contribute meaningfully.
+- The focus here is on analyzing sentence pairs to find substantial overlapping vocabulary.
+  Pay attention to variations but exclude minor connecting expressions.
+- Discover meaningful overlapping terms from two different sentences, looking for
+  relationships in meaning and form as you eliminate insignificant language.
+- Uncover the significant overlap between two statements. You will need to identify
+  terms that represent critical ideas, accepting variations in their forms along the
+  way.
+- This task asks you to discover and list words that overlap between two given sentences,
+  ensuring the shared terms are relevant and not trivial.
+- This task focuses on finding and recognizing key words that are present in two sentences,
+  even if they vary slightly in form.
+- The task requires you to spot overlapping vocabulary that significantly connects
+  the ideas expressed in both sentences.
+- This exercise revolves around recognizing significant totalities present in the
+  vocabulary of two independent sentences. Emphasize vital connections while steering
+  clear of inconsequential language.
+- The objective here is to generate a list of words that appear in both sentences.
+  Look for important nouns or verbs that convey the main ideas.
+- The goal is to extract meaningful connections reflected through shared language
+  among the provided sentence pairs, acting beyond mere word matches.
+- "This task entails discovering words prevalent in both sentences, focusing on important\
+  \ terminology rather than minor connecting words, which doesn\u2019t contribute\
+  \ substantially to the meaning."
+- This task requires a keen eye for language as you identify pertinent overlaps in
+  vocabulary across two specified statements.
+- You'll be tasked with identifying vocabulary elements that resonate across two statements,
+  focusing on words of significance rather than filler words.
+- Examine two sentences closely to discover which significant words they have in common,
+  steering clear of everyday connecting phrases.
+- Your objective is to extract meaningful words that connect the content of two sentences.
+  This requires you to analyze the sentences and pinpoint the relevant vocabulary
+  that appears in both.
+- Your job is to scan two sentences and pick out the important overlapping words that
+  convey significant ideas or themes, excluding common stop words.
+- The aim is to highlight common vocabulary between two statements, identifying terms
+  that contribute meaningfully to the context of both sentences.
+- Engage with sentence pairs by identifying shared significant words. Your analysis
+  should highlight meaningful connections while steering clear of unessential language
+  elements.
+- Identify common language between two given sentences. Highlight words that convey
+  significance and are not trivial or stop words.
+- This activity involves reading both sentences carefully to pinpoint overlapping
+  significant words that convey essential concepts, excluding any trivial terms.
+- This task requires extracting meaningful words that connect two sentences. The focus
+  is on non-trivial words that reflect shared content and context.
+- You're asked to distill significant vocabulary that both sentences share, looking
+  for synonymous or derivative forms while excluding basic connector words.
+- The task involves identifying significant overlapping words from two given sentences,
+  focusing on words that convey meaning rather than common short words.
+- This task requires you to search for key words shared between two sentences, where
+  the words can vary slightly in their forms while retaining their core meaning.
+- This task requires a careful examination of sentence pairs to identify primary topics
+  or ideas expressed through shared vocabulary, avoiding insignificant fillers.
+- Your objective is to find words that appear in both sentences and carry important
+  meaning. Pay attention to variations of the words as well.
+- Your job is to find words that link the two provided sentences by sharing similar
+  meanings or roots, ignoring less meaningful smaller words.
+- This task's aim is to connect ideas expressed in two separate sentences by finding
+  significant overlapping words, emphasizing comprehension over mere matching.
+- "Your challenge is to sift through pairs of statements and extract significant overlapping\
+  \ language \u2014 relevant words that tie both meanings together well while disregarding\
+  \ trivialities."
+- This activity challenges you to uncover pressing overlapping words that bridge the
+  content of two different sentences. Identify those words that carry weight and significance
+  across both contexts.
+- You are tasked with examining two separate sentences for overlapping terms, pinpointing
+  critical language elements that accentuate the underlying ideas while omitting minimal
+  words.
+- The objective here is to identify key terms found in both sentences which share
+  a similar core meaning or concept, while avoiding filler words.
+- The focus of this task is to uncover important shared language from two sentences
+  by identifying words that resonate across both while ignoring irrelevant details.
+- This task requires you to examine two sentences for commonalities in language, specifically
+  highlighting terms that hold importance to the message conveyed.
+- This task involves extracting words that share a common presence in two sentences,
+  emphasizing meaningful vocabulary rather than filler words.
+- Your goal is to discover and list the words found in both sentences, prioritizing
+  those that add substance and depth to the statements.
+- Your job is to search for and list out overlapping terms between two sentences.
+  The terms you find should contribute meaningfully to the understanding of the content
+  discussed in each sentence.
+- This assignment involves pinpointing key overlapping vocabulary from two sets of
+  sentence options. Focus on conveying important content through your selections.
+ds_kwargs:
+  path: Lots-of-LoRAs/task039_qasc_find_overlapping_words
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task039_qasc_find_overlapping_words
+user_prompt_template: '{task_def}
+
+
+  {problem}'

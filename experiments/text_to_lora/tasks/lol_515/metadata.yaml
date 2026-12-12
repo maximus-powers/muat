@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- Review each sentence carefully to determine if changing a noun or verb has led to
+  an awkward construction that does not convey meaning smoothly.
+- Utilize your understanding of language and sentence structure to judge if a noun
+  or verb has been improperly substituted in the given examples, leading to an unnatural
+  phrasing.
+- "You will analyze given sentences to check for replacements of nouns or verbs. If\
+  \ the substitution makes the sentence sound awkward, you\u2019ll label it accordingly."
+- This task challenges you to pinpoint areas in sentences where a substitution may
+  have occurred with nouns or verbs, assessing if those changes lead to unnatural
+  language.
+- In this task, you will judge sentences based on whether they maintain coherence
+  or sound strange due to the substitution of a key noun or verb.
+- The goal is to pinpoint alterations made within sentences involving nouns and verbs,
+  determining whether they maintain an original feel or sound misplaced after changes.
+- Review the provided sentences and identify whether a single noun or verb has been
+  swapped for a different word. Your judgment on the natural flow of the sentences
+  will guide your classification.
+- You are tasked with inspecting language constructs for subtle transformations that
+  could affect their perceived coherence and fluidity.
+- For this task, you need to read a sentence and decide if it contains a word that
+  has been swapped out for another of the same type, which may create confusion or
+  awkwardness.
+- You will examine sentences to see if subtle changes have been made to key words,
+  which may result in awkward or unnatural phrasing.
+- You are tasked with identifying whether a sentence retains its authenticity after
+  a noun or verb swap. If it feels off, label it as changed; otherwise, consider it
+  original.
+- Use your understanding of language to discern whether selected nouns or verbs in
+  given sentences have been altered, affecting their natural soundness.
+- "You\u2019ll engage in a careful reading process, deciding if any swapped words\
+  \ disrupt natural expression in each sentence provided."
+- You will evaluate sentences to detect changes in a noun or verb that disrupt the
+  flow of the sentence. Label each sentence according to its naturalness.
+- You need to determine whether a given sentence maintains its original quality or
+  if a swap of an important word has made it sound strange.
+- The goal is to evaluate sentences for any substituted key terms and decide if these
+  substitutions render the sentences awkward and unnatural.
+- You will evaluate sentences for any unnatural sound caused by substituting nouns
+  or verbs while maintaining grammatical consistency.
+- "Evaluate sentences based on alterations in single nouns or verbs. Determine if\
+  \ these modifications make their respective sentences sound awkward, which would\
+  \ categorize them as \u201CChanged.\u201D"
+- Examine each provided sentence closely to decide if there are substitutions for
+  nouns or verbs that disrupt the flowing nature of the expression, then categorize
+  them accordingly.
+- "The goal is to inspect each provided sentence and determine whether a substitution\
+  \ of a noun or verb makes it sound unintelligible or awkward, thereby marking it\
+  \ as \u201CChanged\u201D."
+- This task challenges you to identify if a single word change in a sentence disrupts
+  its overall smoothness and clarity, requiring keen attention to detail.
+- Focus on understanding how swapping out single nouns or verbs can create awkwardness
+  in sentences, requiring your analytical skills.
+- Your job is to assess whether any nouns or verbs in given sentences have been substituted
+  with different words of the same type, causing the sentences to sound awkward.
+- Analyze each sentence carefully to spot any replacements of nouns or verbs that
+  lead to unnatural expressions. Identifying these changes is key to understanding
+  language use.
+- The objective is to assess sentences for any instances where a word swap (specifically
+  with nouns and verbs) has rendered them awkward or unnatural.
+- You will review sentences to find instances where nouns or verbs have been replaced
+  by other words. Understand how these shifts can change the overall sound of the
+  sentence.
+- Your job consists of analyzing sentences for altered nouns or verbs, determining
+  whether these changes disrupt their intended meaning and ease of reading.
+- "The focus here is on linguistic evaluation\u2014deciding if the replacement of\
+  \ words maintains the sentence's natural quality or makes it awkward."
+- You will be looking at sentences closely to see if replacing a word with another
+  has made it less coherent, while ensuring the same grammatical role is maintained.
+- The focus here is on sentences where you will discern if a substituted noun or verb
+  disrupts the natural flow of the text, indicating an alteration from the original.
+- Your mission is to judge whether specific substitutions in sentences make them sound
+  odd. Identifying such instances correctly is crucial for understanding their structure.
+- This task involves analyzing sentences to determine if a noun or verb has been changed,
+  resulting in an unnatural structure.
+- The task encourages you to explore how changing a single noun or verb in a sentence
+  impacts its naturalness, helping evaluate linguistic integrity.
+- Inspect each sentence critically to identify any instances of substituted words
+  that lead to awkward phrases. Make your determination based on how natural the sentence
+  sounds.
+- Evaluate sentences for changes that affect their overall readability. Focus on whether
+  any replacements have resulted in a less coherent expression.
+- You need to read the provided sentences closely and decide whether any words have
+  been incorrectly replaced in a way that disrupts natural language flow.
+- The primary focus is on linguistic accuracy; discern when word substitutions result
+  in sentences that feel out of place or forced in their structure.
+- The job involves critical judgment of sentences, focusing on whether singular nouns
+  or verbs have been replaced and how it affects readability.
+- "Assess various sentences for changes in key grammatical components \u2014 specifically\
+  \ nouns and verbs \u2014 discerning how these changes influence the overall readability\
+  \ and naturalness of the text."
+- Review and judge each sentence, focusing specifically on changes that involve replacing
+  nouns or verbs. Measure how these changes affect overall clarity and fluidity.
+- Your task involves analyzing language usage in certain sentences, specifically looking
+  for nouns or verbs that have been swapped in an awkward manner.
+- Your focus should be on determining structural integrity in sentences through careful
+  observation of potential unnatural word changes.
+- Your task is to judge the effectiveness of word choices in sentences, discerning
+  if they remain original or have been altered in ways that feel clumsy.
+- The task requires an understanding of sentence structure and word function, as you
+  discern whether minimal word changes lead to unnatural expressions.
+- Engage with sentences and assess if they exhibit unnatural characteristics caused
+  by the change of a single noun or verb. Your evaluation skills will be tested here.
+- Delve into each provided sentence and ascertain if any adjustments made by substituting
+  words alter their overall coherence and grammatical flow.
+- Consider each provided statement to identify whether word alterations result in
+  an unnatural reading experience, particularly focusing on parts of speech.
+- Analyze sentences for changes made to single nouns or verbs. Your focus should be
+  on how these changes affect the overall sentiment and readability of the text.
+ds_kwargs:
+  path: Lots-of-LoRAs/task515_senteval_odd_word_out
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task515_senteval_odd_word_out
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- The challenge here is to respond to healthcare questions that cover different aspects
+  of the subject, relying on your understanding of the material.
+- In this exercise, you will confront inquiries about medical principles, seeking
+  to provide answers that reflect sound knowledge and reasoning.
+- Engage with nuanced medical questions designed to test your knowledge, calling for
+  decisive thinking as you pick the most relevant responses available.
+- The aim is for you to leverage your understanding of clinical practices and theories
+  in healthcare, analyzing questions thoughtfully before selecting the best response.
+- This task involves interpreting questions tied to healthcare scenarios. Your knowledge
+  base in this field will inform your decision-making process while identifying true
+  statements.
+- Explore a range of questions that address healthcare themes, using your expertise
+  to identify the correct responses without elaboration.
+- Use your background in healthcare to respond correctly to questions that may involve
+  medical practices, patient care, and physiological concepts.
+- Assess questions that encompass a range of healthcare subjects, applying your medical
+  knowledge to select the most credible statements out of the options given.
+- Explore inquiries related to various health-related themes, necessitating a keen
+  insight into medical concepts as you navigate through each question presented.
+- The objective is to answer questions that pertain to health sciences, utilizing
+  your understanding of biomedical principles and clinical information.
+- Function as a knowledgeable source of information by responding to queries about
+  healthcare topics, ensuring that your choices reflect accuracy.
+- This exercise will involve addressing questions about human health and medicine;
+  leverage your expertise in these areas to discern which options reflect correct
+  practices or facts.
+- Your objective is to navigate through multiple-choice questions about diverse healthcare
+  practices, exercising judgment and expertise to arrive at correct conclusions.
+- Responding accurately to these medical inquiries will require an integration of
+  theoretical knowledge with practical implications in the field of healthcare.
+- The assignment requires you to respond to multiple questions about health and medicine,
+  showcasing your comprehension of various scientific principles involved in the field.
+- "In this assignment, you\u2019ll be utilizing your knowledge base in healthcare\
+  \ themes, which may include physiology, pathology, and treatment methodologies."
+- To complete this task successfully, you'll need to draw upon your understanding
+  of clinical medicine, assessing various scenarios and choosing options that align
+  with recognized medical standards.
+- You are expected to analyze questions concerning healthcare treatments and theories,
+  using critical thinking and your grasp of the subject matter to derive your answers.
+- Delve into fascinating queries about healthcare and employ your insights on medical
+  subjects to identify the right answers.
+- This task focuses on interpreting healthcare-related inquiries and requires you
+  to apply your knowledge of medicine and biology to identify correct claims.
+- Engage with multiple-choice questions focused on healthcare, using critical thinking
+  to ascertain correct answers based on your knowledge base.
+- Your responsibility is to interpret medical scenarios presented as questions and
+  select the response that best corresponds with medical evidence and guidelines.
+- The goal is to examine given healthcare questions and apply your knowledge of the
+  field to determine the right answers among the choices provided.
+- Analyze health-focused questions thoroughly, applying informed judgment and insight
+  into the medical field while selecting answers that reflect accurate understanding.
+- The objective is to utilize your clinical knowledge to respond to questions about
+  healthcare concepts, conditions, and therapies effectively.
+- Compare and evaluate statements related to healthcare practices and theories, making
+  selections grounded in sound medical understanding.
+- Apply your understanding of health-related issues as you curate responses to specific
+  inquiries posed in this task focused on the medical field.
+- This exercise challenges you to provide insights on healthcare issues, requiring
+  you to apply what you know about medical conditions and therapeutic approaches.
+- Your capability in recognizing pertinent information in healthcare will be assessed
+  through a series of questions that demand precise answers grounded in medical knowledge.
+- This task focuses on testing your understanding of healthcare knowledge through
+  questions about drugs, diseases, and medical procedures; respond accurately based
+  on what you know.
+- Your expertise in medical knowledge will guide you as you deliberate over questions
+  about health care interventions and patient management strategies.
+- Examine and respond to questions regarding healthcare concepts. Use analytical skills
+  and relevant knowledge from the field to decide on accurate answers.
+- Your focus in this task will be on addressing key healthcare topics, necessitating
+  an understanding of concepts involved in patient care, treatments, and biological
+  functions.
+- Assess the validity of healthcare-related assertions by drawing from your understanding
+  of medical science and patient care concepts in order to arrive at the correct answer.
+- Engage with questions related to health and medicine, employing your critical thinking
+  skills to identify the correct answer from a set of possibilities.
+- The objective is to navigate through healthcare-related queries, applying your learned
+  concepts effectively to arrive at the correct conclusions.
+- The objective here is to tackle questions that evaluate your knowledge of medical
+  subjects, requiring analytical thinking based on established healthcare principles.
+- The objective here is to analyze questions about medical practices and principles,
+  selecting the answer that aligns best with current healthcare guidelines.
+- The job requires you to reason through multiple-choice questions concerning healthcare,
+  connecting theoretical knowledge with practical applications in medicine.
+- You will be evaluating statements about health conditions and medical terminology,
+  using your understanding of healthcare principles to select accurate responses.
+- Your task is to evaluate specific healthcare statements and questions by relying
+  on your insights and knowledge about the profession.
+- Provide thoughtful answers to healthcare inquiries by applying your expertise to
+  discern the appropriate responses from the given choices.
+- This task requires you to interpret and answer questions regarding health-related
+  information, making use of your knowledge base in the area.
+- The focus of this task is on answering healthcare queries by applying your knowledge
+  about diseases, treatments, and patient management strategies effectively.
+- Responding to this healthcare-focused task entails sifting through information about
+  medical therapies and conditions, making sure your answers align with best practices
+  in medicine.
+- This task centers on verifying health-related facts through critical analysis of
+  provided statements, tapping into your knowledge of anatomy and diseases.
+- Evaluate healthcare questions effectively, ensuring that your selections demonstrate
+  a sound understanding of relevant health sciences and principles.
+- Test your knowledge against health-focused questions, requiring you to think critically
+  about the information you're presented with.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1431_head_qa_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1431_head_qa_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- Your job is to scrutinize conversations for assigning authorship of a statement,
+  relying heavily on context from previous exchanges to discern between user tendencies
+  and assistant responses.
+- Engage with dialogues and ascertain whether a particular message aligns more closely
+  with the speech patterns of the user or the assistant.
+- "Engage with dialogues to discern which participant\u2014USER or ASSISTANT\u2014\
+  made the statement highlighted in the query."
+- Your objective is to navigate through an exchange where film interests are discussed
+  and make a determination about who said a particular line.
+- Your mission is to review interactions between two parties and decide which participant
+  contributed a specific statement.
+- You need to identify the speaker in a conversation based on a provided segment.
+  Analyze the preceding exchanges to determine whether the text is from the USER or
+  the ASSISTANT.
+- Utilize analytical skills to classify a statement within its contextual conversation
+  as either attributed to the user or the AI assistant.
+- Your task is to discern which participant produced a specific line by analyzing
+  previous exchanges for traits that distinguish USER from ASSISTANT in their communication
+  styles.
+- The goal here is discerning authorship within conversational snippets, pinpointing
+  whether an utterance came from the user or the assistant based on prior exchanges.
+- Your objective is to analyze an excerpt from a dialogue and classify it as either
+  USER or ASSISTANT by referencing their earlier interactions and established tones.
+- Examine the provided dialogues to classify a particular piece of text according
+  to its author, either the user or the assistant.
+- Your job is to explore past dialogues and attribute a particular statement to either
+  the user or the assistant while analyzing their previous interactions.
+- You will assess conversation snippets to ascertain whether a mentioned line of dialogue
+  comes from the user or the assistant.
+- Your responsibility is to assess dialogue flow and classify statements according
+  to their respective authors in a conversation setting.
+- You must discern whether a given statement belongs to the USER or ASSISTANT by looking
+  at their previous messages for clues about their speaking styles and content.
+- The task requires you to identify the speaker of a specific line of text based on
+  context provided by previous dialogues between two participants.
+- Your job is to assess conversations and pinpoint whether a selected line was contributed
+  by the "USER" or the "ASSISTANT".
+- This task challenges you to read through an interaction and decide which speaker
+  made a certain comment, guided by cues from previous exchanges.
+- The challenge is to identify the correct author of a particular statement within
+  an ongoing conversation, evaluating prior context to make your choice.
+- Determine authorship for a statement within a given set of dialogues. Look back
+  at how each person has engaged in conversation to reach your conclusion.
+- This task requires you to listen closely to conversational exchanges and classify
+  remarks based on their source, user, or assistant.
+- You'll focus on dissecting dialogues about personal tastes in films in order to
+  accurately attribute a given query or comment to its correct speaker.
+- This activity requires you to discern authorship in dialogue snippets by examining
+  who has engaged in each part of the conversation.
+- In this task, your job is to recognize the source of a conversation snippet, distinguishing
+  whether it originates from the user or the assistant in prior dialogues.
+- Engage with provided texts to ascertain which party contributed specific lines.
+  This demands recognizing distinct language styles associated with each role in the
+  interaction.
+- Analyze dialogue excerpts to find out whether they are expressed by the user asking
+  questions or by the assistant providing answers.
+- In this task, you will sift through conversational elements related to movies to
+  determine if a highlighted section originates from the user or from the assistant.
+- Your task is to analyze a series of conversations and identify the author of a specific
+  statement as either "USER" or "ASSISTANT".
+- "An overview of interactions will help you classify statements according to their\
+  \ author's identity\u2014be it user or assistant\u2014using observational skills\
+  \ related to dialogue structure."
+- In this exercise, you will classify who authored a line in an ongoing discourse
+  by relying on past conversations, assessing patterns in speaking styles for accuracy.
+- Examine dialogue patterns shared between users and assistants in conversations,
+  then make a determination about authorship for specific statements.
+- You must examine interactions between two speakers and identify who is responsible
+  for a specific conversational line, requiring attention to conversational dynamics.
+- This task tests your ability to infer who is speaking in a conversation based on
+  prior dialogue context, specifically in discussions regarding films and entertainment.
+- Your goal is to accurately identify whether a given utterance in a conversation
+  was produced by the user or by the assistant, informed by earlier dialogue elements.
+- The task entails interpreting back-and-forth exchanges concerning movie genres and
+  judiciously classifying comments according to their originator.
+- The objective here is to classify a line from a conversation as belonging to either
+  the user or the assistant. This requires understanding their patterns of communication.
+- You will need to leverage context and content knowledge in conversations to judge
+  which participant made a given remark in a dialogue sequence.
+- Your interest lies in identifying whether particular lines stem from the user or
+  assistive speaker within conversations, drawing from previous messages for context
+  clues.
+- "Analyze dialogues to determine which party\u2014user or assistant\u2014posed a\
+  \ specific question based on earlier statements."
+- Determine if a specific line is spoken by the assistant or user; this requires careful
+  attention to the style and tone of previous exchanges.
+- "Analyze previous statements made in dialogue exchanges for clues that help you\
+  \ attribute authorship accurately\u2014either to a user or an assistant."
+- Use context cues to navigate through conversations and ascertain who made an utterance
+  in order to classify it correctly as originating from either participant.
+- Your objective is to classify a line from a conversation as belonging to either
+  the user or the assistant, using context clues and prior exchanges.
+- Your role requires understanding conversational dynamics between two entities to
+  accurately attribute authorship of a provided statement.
+- This task requires you to sift through conversational exchanges to determine authorship
+  of a selected statement amidst USER-ASSISTANT interactions.
+- Your job is to review conversations focused on movie discussions and determine whether
+  specific text stems from the USER or ASSISTANT.
+- The goal here is to interpret various statements within conversations and attribute
+  them correctly to either the "USER" or the "ASSISTANT."
+- Assessing dialogue patterns is essential for determining whether a given text originates
+  from the user or the assistant's dialogue exchanges.
+ds_kwargs:
+  path: Lots-of-LoRAs/task925_coached_conv_pref_classifier
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task925_coached_conv_pref_classifier
+user_prompt_template: '{task_def}
+
+
+  {problem}'

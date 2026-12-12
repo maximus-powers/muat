@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- The task involves analyzing tweets to classify them as sarcastic or non-sarcastic,
+  focusing on implied meanings and emotional undertones.
+- Classify each tweet as either sarcastic or non-sarcastic, relying on your ability
+  to interpret humor, irony, and social cues present in the language.
+- Engage with Twitter content by classifying language as either ironic (sarcastic)
+  or earnest (non-sarcastic), utilizing context clues and common expressions in modern
+  communication.
+- "You need to classify each provided tweet by identifying its tone\u2014whether it\
+  \ is meant to be understood as sarcasm or if it carries a non-sarcastic meaning."
+- Your objective is to classify tweets by detecting sarcasm within their content.
+  This involves understanding how language can express contradictory meanings.
+- Examine tweets for sarcasm, looking for phrases that twist normal meanings in a
+  humorous or critical way. Understanding social cues will aid in your classification.
+- You will evaluate the intent behind tweets to distinguish between sarcastic language
+  and direct communication.
+- Analyze tweets to identify the underlying tone, focusing on whether they convey
+  sarcasm as their main feature.
+- Read through the provided tweets and assess their emotional undertone, categorizing
+  them based on whether they reflect sarcasm or authenticity.
+- The goal is to evaluate tweets and decide if they are sarcastic. Pay attention to
+  phrases and expressions that imply a humorous or ironic twist.
+- Interpret several tweets to identify their sarcastic undertones. Recognizing exaggeration
+  or contrasting statements will help you classify them correctly.
+- Examine the provided tweets to determine their emotional tone, categorizing them
+  as sarcastic or non-sarcastic based on the words used and their implications.
+- You are required to classify given tweets based on their tone, determining if they
+  are intended as sarcastic remarks or sincere expressions.
+- Engage in classifying tweets by determining their sarcasm level. Knowing how language
+  can convey double meanings will help in making nuanced judgments.
+- Your task involves classifying tweets based on their emotional tone, identifying
+  whether the statements are sarcastic or not.
+- You will analyze tweets to judge their emotional context, focusing on whether the
+  language used is meant to convey sarcasm or not.
+- Your mission is to interpret tweets and label them accurately as sarcastic or non-sarcastic.
+  Analyzing word choice and context will be key to making the right distinction.
+- The task involves analyzing English tweets to determine whether they express sarcasm
+  or not, requiring an understanding of tone and context.
+- Your focus will be on analyzing tweet content for subtle signs of sarcasm, enabling
+  you to determine the true intent behind the words spoken.
+- Label the tone of each tweet you are given, deciding if it uses sarcasm to convey
+  its message or not.
+- Evaluate the style of writing in tweets to discern between a sarcastic approach
+  and a direct message delivery.
+- The challenge is to discern sarcasm in tweets. Recognizing irony and contrasting
+  statements will help you successfully navigate this task.
+- Identify the tone of various tweets by determining if they are sarcastic in nature.
+  Your analysis will rely on detecting ironic statements and contrasting meanings.
+- Your mission is to interpret tweets critically for tone classification. Identify
+  signs of sarcasm, often found in exaggeration or contradiction in statements.
+- Differentiate between sarcastic and non-sarcastic tweets by analyzing how tone and
+  intent shape the underlying message of each post.
+- You will read tweets and determine whether they contain sarcasm or not. This requires
+  understanding the nuances of language and tone.
+- Read through provided tweets and categorize them based on their sarcasm level, which
+  relies on your perception of social interactions expressed in text.
+- Delve into the meanings behind tweets to identify their tone. Determine if the authors
+  are being sarcastic or sincere based on their phrasing and content.
+- You are tasked with interpreting quick posts on social platforms, assessing whether
+  they convey ironic commentary or sincere thoughts, enhancing your reading comprehension
+  of public dialogue.
+- You will analyze social media posts to classify them as sarcastic or sincere. Look
+  for contextual hints that reveal a different meaning than the literal one.
+- Analyze a collection of short statements from social media to ascertain their sincerity
+  versus sarcasm, enabling a deeper understanding of informal communication styles.
+- Engage with written messages to identify subtle signs of sarcasm. This requires
+  a good grasp of wordplay, irony, and social cues within the text.
+- Engage with the language used in each tweet, evaluating for signs of sarcasm compared
+  to sincere expressions, using your understanding of conversational cues.
+- In this activity, you'll read tweets closely, judging their tone as either sarcastic
+  or genuine. Your ability to interpret language nuances plays a significant role
+  in your success.
+- Engage with tweets by classifying their tone; this involves judging whether a post
+  employs sarcasm as a stylistic choice versus a straightforward message.
+- Focus on categorizing each tweet according to its sarcastic content. Understanding
+  cultural references and humor will enhance your ability to identify appropriate
+  tones.
+- 'In this task, you will read tweets and classify them into two categories: sarcastic
+  or non-sarcastic. Understanding the subtle nuances of language is essential here.'
+- For each provided tweet, identify if it employs sarcasm, which means saying something
+  that contrasts with the literal meaning.
+- Assess tweets for their use of irony, determining if they are sarcastic expressions
+  or genuine sentiments.
+- Analyze tweets to determine whether they are meant to be taken seriously or sarcastically.
+  Understanding cultural references and humor can enhance your accuracy.
+- Your job is to determine if tweets are sarcastic, which involves understanding nuances
+  in language that imply a different meaning than what appears on the surface.
+- You will process several English tweets, aiming to distinguish those that are sarcastic
+  from those that convey a genuine message, honing your interpretive skills.
+- This exercise involves evaluating tweets for their emotional tone. You should identify
+  whether a statement has a sarcastic undertone or if it is presented sincerely.
+- You will read tweets and decide whether they are sarcastic or straightforward. Look
+  for hints that suggest the author is being ironic or playful.
+- Engage with the text of tweets to classify them based on sarcasm. Look for indications
+  like irony that suggest an underlying criticism or humor.
+- 'You will examine specific tweets and categorize them into two groups: sarcastic
+  or non-sarcastic. This requires careful attention to the meaning behind the words
+  used.'
+- This task requires you to judge whether a tweet uses irony or straightforward expression.
+  Pay close attention to phrases that suggest humor or contrast.
+- Read through tweets and judge whether they lack sincerity (sarcastic) or convey
+  clear sentiments (non-sarcastic), using critical thinking skills.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1489_sarcasmdetection_tweet_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1489_sarcasmdetection_tweet_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

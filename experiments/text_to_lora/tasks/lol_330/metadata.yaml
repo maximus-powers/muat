@@ -1,0 +1,136 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to decode a passage and discover what noun the pronoun highlights.
+  Understanding who or what is being referred to is crucial for completing the task
+  correctly.
+- You will analyze sentences carefully to find out which individual or concept is
+  being referenced by a specific pronoun. Comprehension of prior information in the
+  text is essential for accurate identification.
+- This prompts you to sift through text in search of clarity about what each pronoun
+  signifies, relying on your understanding of context clues and references.
+- Your role is to clarify textual references by identifying names associated with
+  specific pronouns, making it crucial to have strong analytical skills as you navigate
+  through character interactions.
+- You will examine written content and identify whom or what is signified by a specified
+  pronoun. This requires a good grasp of language and context clues.
+- In this exercise, you will work with text passages that feature pronouns, using
+  critical thinking to connect them with their respective subjects within the text
+  structure.
+- You are required to find out whom a particular pronoun points to in a text, utilizing
+  critical thinking skills to explore grammatical relationships.
+- The task involves identifying the specific person that a given pronoun refers to
+  within a provided text. This requires careful reading and comprehension of the sentences
+  and context.
+- In this exercise, your focus is on determining which individual is indicated by
+  a specific pronoun in the text. Critical thinking plays an important role in making
+  correct associations.
+- This task challenges you to link pronouns back to their respective nouns within
+  given contexts, strengthening your ability to track subjects across sentences.
+- The challenge involves understanding the context of sentences to establish what
+  or who is being referred to by a pronoun. It tests your ability to relate parts
+  of information coherently.
+- This task asks you to carefully read through a text containing characters or entities,
+  identifying which one corresponds to a specified pronoun through careful consideration
+  of context.
+- This task requires a thorough reading of sentences where certain pronouns are used,
+  aiming to clarify who or what they refer to, based on previously provided information.
+- This task requires you to read sections that include pronouns and determine their
+  antecedents, enhancing your skills in textual analysis and comprehension.
+- As you read, focus on how pronouns relate to nouns mentioned earlier within the
+  text, allowing you to unravel their meanings effectively.
+- You need to identify the person denoted by a pronoun found within a given passage.
+  This requires insight into character relationships and thematic ties in the narrative.
+- The aim here is to focus on reading passages that contain pronouns, determining
+  which names they refer to through context clues and narrative structure, thereby
+  improving interpretative skills.
+- "In this activity, you\u2019ll analyze sentences to identify who a pronoun represents.\
+  \ Recognizing antecedents requires careful consideration of context and relationship\
+  \ dynamics."
+- Your role in this task is recognising and connecting oral or written identities
+  through determining which names align with their respective pronouns amidst descriptive
+  contexts.
+- The goal is to pinpoint the name or subject that matches a stated pronoun in a sentence,
+  relying on contextual understanding to make the connection clear.
+- The task involves identifying the specific noun that a given pronoun refers to within
+  a provided text. Understanding the context and relationships among the characters
+  in the text is crucial.
+- The goal is to connect a pronoun used in text to its referent. This task calls for
+  attentiveness to language nuances and understanding how various characters relate.
+- Your task is to analyze the given text segments and identify exactly who or what
+  is meant by a specific pronoun. Skill in reading comprehension will guide your conclusions.
+- The task is about pinpointing the individual connected with a pronoun found in a
+  piece of writing. Effective reasoning skills will help you match names with their
+  corresponding pronouns.
+- In this assignment, you'll sift through information provided in text passages, searching
+  for connections that reveal who or what each pronoun identifies, showcasing your
+  interpretative prowess.
+- Your task involves reading sentences that include pronouns and tracing their references
+  back to specific individuals mentioned earlier in the text. Understanding how pronouns
+  function is crucial.
+- This task involves analyzing a text to find the individual described by a designated
+  pronoun. You must infer connections based on the context provided.
+- You need to track down which character or person a specific pronoun is pointing
+  to, based on the surrounding text context.
+- You are to discern the individual or entity that a designated pronoun represents,
+  leveraging your comprehension of the narrative context.
+- This activity challenges you to find out which individual or item is implied by
+  a given pronoun within paragraphs, utilizing comprehension skills and situational
+  awareness.
+- Your goal is to extract the name that corresponds to a provided pronoun based on
+  its context in a specific passage. This necessitates careful reading and comprehension
+  of the text.
+- You need to determine the name associated with a given pronoun from a text passage.
+  This requires understanding relationships and identifying the antecedents of pronouns.
+- You are tasked with recognizing the name that corresponds to a provided pronoun
+  in a text. This involves interpreting the narrative flow and relationships presented
+  in the writing.
+- The objective is to read carefully and deduce the identity of the person referred
+  to by a particular pronoun. This task tests comprehensiveness in understanding narrative
+  elements.
+- You will analyze excerpts where pronouns are used and discern whom they point to,
+  refining your interpretative skills regarding narrative voice and character interactions.
+- The task involves understanding a text and identifying which person or entity is
+  referenced by a given pronoun, requiring close reading skills and attention to context.
+- Analyze the provided text to determine who or what each pronoun stands for. Understanding
+  the relationships between the characters mentioned is essential for accurate identification.
+- Your task is to interpret short passages and identify the named subject referred
+  to by a pronoun, requiring recognition of character roles and relationships in the
+  text.
+- The task requires you to follow a pronoun back to its source within a narrative,
+  necessitating an understanding of how different elements of the text relate to each
+  other.
+- Your challenge lies in mapping out how each pronoun relates back to characters or
+  subjects discussed earlier in the text for clearer understanding.
+- In this task, you analyze sentences to see which noun is linked to a given pronoun.
+  Recognizing relationships and references is essential for accurate identification.
+- The task consists of deciphering a fragment of text to ascertain which character
+  a particular pronoun is referring to, necessitating a careful reading for clarity
+  and understanding.
+- Here, you must read through content carefully and determine which name matches the
+  underlying meaning of the designated pronoun, integrating both comprehension and
+  logic.
+- In this task, you will read a segment of text and pinpoint the specific individual
+  that corresponds to the given pronoun. This demands an understanding of narrative
+  context and character references.
+- Your assignment here is to interpret texts with embedded pronouns and determine
+  their references. Each step necessitates consideration of existing names or entities
+  discussed prior in the writing.
+- In this task, you will identify the person to whom a given pronoun refers within
+  the context of a text. This requires careful reading and comprehension of the surrounding
+  information.
+- The task revolves around identifying names linked to given pronouns within sentences,
+  emphasizing thorough reading and contextual analysis.
+- In this task, you are tasked with interpreting a sentence or paragraph to pinpoint
+  the individual or thing a pronoun describes, relying on context clues and links
+  among the ideas presented.
+ds_kwargs:
+  path: Lots-of-LoRAs/task330_gap_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task330_gap_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

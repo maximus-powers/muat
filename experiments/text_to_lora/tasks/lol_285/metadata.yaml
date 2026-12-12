@@ -1,0 +1,138 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to analyze movie reviews and determine whether they express a positive
+  or negative sentiment.
+- Your objective is to read through movie reviews and make a judgement call on their
+  sentiment. This requires attention to detail in language that shows approval or
+  disapproval.
+- You will assess movie reviews for their emotional tone, determining if they are
+  ultimately positive or negative. Understanding subtle hints in language will guide
+  your analysis.
+- You will encounter several movie reviews, each with distinct sentiments. Your job
+  is to determine if those sentiments lean more towards positivity or negativity based
+  on contextual clues in the text.
+- Use language analysis skills to understand how a movie is received in reviews, deciding
+  if sentiments are largely positive or negative based on expressed opinions.
+- This task involves interpreting movie reviews that may express admiration or disdain.
+  You need to evaluate the sentiments to classify them correctly as either positive
+  or negative.
+- This activity calls for examining film reviews with an eye for emotional impression.
+  You should discern if the sentiments conveyed lean toward positivity or negativity
+  in judgment.
+- Use your understanding of language and sentiment to evaluate the emotional expressiveness
+  of a movie review, identifying if it's favorable or unfavorable.
+- "Your job includes comprehending movie reviews, deciphering embedded sentiments\
+  \ within them\u2014deciding if they articulate approval or negativity regarding\
+  \ the film experience conveyed by reviewers."
+- Dive into movie critiques to extract emotion meanings, identifying whether they
+  ultimately express a sense of enjoyment or disappointment regarding the films discussed.
+- Read through movie critiques and assess if they convey approval or reproach. This
+  task involves positioning personal emotional insights based on textual analysis.
+- "Evaluate movies through the lens of given reviews. Your goal is to ascertain the\
+  \ sentiment being portrayed\u2014whether it inspires enthusiasm or highlights discontent."
+- Assess the sentiment behind different movie reviews, identifying whether they are
+  positive or negative in nature. Your analytical skills will be invaluable here.
+- In this task, you analyze movie reviews to determine whether the sentiment expressed
+  is positive or negative. This requires understanding the overall tone and key phrases
+  used in the text.
+- Your task is to sift through movie critiques and ascertain whether they express
+  a favorable outlook or a negative critique of a film. Observing emotional undertones
+  is vital for this judgment.
+- "The aim here is to categorize movie reviews according to their sentiment\u2014\
+  whether they are supportive of or critical toward a film. Understanding the essence\
+  \ of critical expression is important for accuracy."
+- In this activity, you'll analyze various film critiques and answer questions regarding
+  their sentiment. This entails examining the wording and themes presented in each
+  review.
+- You'll analyze reviews of movies, deciding whether they express positive feelings
+  about the film or negative ones. A good understanding of expressive language is
+  important for making these distinctions.
+- In this task, you are required to analyze movie reviews and determine whether the
+  sentiment expressed in each review is positive or negative based on the language
+  used.
+- In this task, you will analyze movie reviews to gauge their sentiment. Look for
+  expressions of enjoyment or disappointment that guide your assessment of the review's
+  overall tone.
+- Evaluate sentiments in various film reviews provided, identifying those that are
+  optimistic about the film versus those that express negativity.
+- Identify the emotional tone of provided movie reviews by interpreting their language
+  for positivity or negativity. Being perceptive to such details will be important
+  in your analysis.
+- In this exercise, you will read various movie reviews and classify them as either
+  positive or negative. Detecting nuances in sentiment is essential for making accurate
+  determinations.
+- The task requires you to analyze movie reviews for overall sentiment. By interpreting
+  language and emotional tone, you will classify each review as expressing positive
+  or negative feelings.
+- In this activity, you will analyze feedback from film viewers to ascertain their
+  feelings about specific movies, categorizing each review based on whether it conveys
+  a positive outlook or not.
+- The goal here is to assess a series of movie reviews. You should focus on recognizing
+  indicators of positive and negative feelings, which can be found in the wording
+  and examples provided.
+- The job involves looking at movie reviews and deciding if they convey positive feelings
+  or negative experiences. Understanding emotional cues in writing will help you make
+  the right determination.
+- In this exercise, you evaluate movie reviews for their emotional content, deciding
+  if they express appreciation and positivity or criticism and negativity towards
+  the film.
+- Approach this assignment by evaluating how film reviewers articulate their feelings
+  about movies, labeling them as either positive or negative sentiment based on content
+  clues.
+- You are tasked with distinguishing between positive and negative sentiments expressed
+  in movie critiques. Critical reading skills will help you formulate an accurate
+  sentiment evaluation.
+- You will need to decipher the feelings expressed in various reviews and categorize
+  them as positive sentiments or negative sentiments about the film.
+- Delve into the emotion-laden words of a movie review to decide if they reflect approval
+  or discontent about what was presented on screen.
+- "Analyze written reviews of films, focusing on their overall emotional tone\u2014\
+  whether it is favorable (positive) or unfriendly (negative)."
+- Your task centers around evaluating movie feedback, interpreting whether users express
+  good feelings about a film or criticism. Look closely at their choice of words for
+  clues about sentiment.
+- Examine provided film critiques for emotional content to determine if their messages
+  are affirming or disparaging about the cinematic experiences discussed.
+- This task involves reading movie reviews and expressing whether the sentiment is
+  positive or negative. Focus on understanding how the reviewer feels about the movie
+  based on their remarks.
+- This task involves reading through film critiques and making judgments about their
+  overall sentiment. Identify phrases and words that convey satisfaction or disappointment.
+- The task involves reading movie reviews to evaluate their sentiment. You must determine
+  whether the review indicates positive or negative feelings about the film.
+- Evaluate the reviews on films given in the input and decide if they have a good
+  vibe or reflect dissatisfaction with the movie.
+- You will receive various reviews about movies and must determine if their overall
+  sentiment is positive or negative. A keen sense of interpretation will guide your
+  analysis.
+- Engage with several film reviews to identify their emotional undercurrents, determining
+  whether they reflect negatively on the films reviewed or provide a more positive
+  assessment overall.
+- In this exercise, your analytical skills come into play as you evaluate movie reviews.
+  Your focus will be on distinguishing between positive appreciation and negative
+  criticism within the critiques.
+- The goal is to dissect movie reviews to detect whether they reflect a positive experience
+  or a negative impression. Recognizing tone and choice of words will aid your judgment.
+- "It\u2019s important to read and understand various film reviews in order to gauge\
+  \ their sentiments accurately. This task involves identifying whether these sentiments\
+  \ are more on the positive side or negative side."
+- Read and interpret movie reviews while assessing whether they reflect a positive
+  outlook or a negative perspective. Pay attention to diction that conveys sentiment
+  strongly.
+- Look for sentiments expressed in movie reviews and ascertain whether they reflect
+  happy, approving thoughts or critical, negative responses about the film.
+- In this exercise, you'll read multiple reviews and evaluate from them if their sentiments
+  portray excitement for the film or disappointment regarding its execution.
+- "Review various critiques of films and determine their sentiment by focusing on\
+  \ how reviewers express their opinions about the films\u2019 quality or appeal."
+ds_kwargs:
+  path: Lots-of-LoRAs/task285_imdb_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task285_imdb_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

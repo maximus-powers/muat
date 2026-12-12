@@ -1,0 +1,148 @@
+assistant_prefill: ''
+descriptions:
+- You must evaluate negotiation utterances to see if they reflect concerns for others'
+  needs, especially in a campsite context. Look for phrases that indicate the speaker
+  is talking about what someone else requires.
+- Your mission is to determine whether statements from a camping supply negotiation
+  show an understanding or planning around the needs of others as part of crafting
+  resource-sharing proposals.
+- Identify statements within a camping negotiation where speakers discuss the needs
+  of fellow campers instead of their own. This will help you understand interpersonal
+  dynamics in resource allocation.
+- "Look for moments in conversations that emphasize how one party\u2019s needs are\
+  \ interconnected with the necessities of those around them, particularly families\
+  \ or friends."
+- For this task, explore dialogue interactions for clues indicating that one participant
+  is motivated by the needs of another person while negotiating essential items needed
+  for their camping trip.
+- "This task centers around conversations among campsite neighbors negotiating their\
+  \ basic needs. You must identify statements that reflect an interest in addressing\
+  \ another person\u2019s concerns rather than solely individual necessities."
+- Engage with snippets of negotiation dialogue, paying careful attention to whether
+  statements are made concerning the needs of others, showcasing a specific guiding
+  strategy in negotiations.
+- "This task requires careful listening as you decipher dialogues between campers\
+  \ negotiating for essentials. Identify statements that show concern for others\u2019\
+  \ needs as part of your analysis."
+- The goal is to assess conversation snippets to see if any utterance reveals an intention
+  to meet the needs of another participant in the negotiation concerning their resources.
+- Here, you'll analyze negotiation contexts found in camper dialogues and indicate
+  whether any expressed needs align with the 'other-need' strategy, focusing on altruism
+  in negotiations.
+- Assess dialogue interactions regarding food, water, and firewood by determining
+  if any part of the discussion revolves around negotiating based on considerations
+  other than individual desires.
+- In this task, you will scout out verbal cues within negotiations that showcase one
+  camper's focus on another's needs rather than their own individual ones during resource
+  discussions.
+- This exercise requires careful consideration of conversational context to distinguish
+  between self-serving assertions and those that communicate concern for another person's
+  situation.
+- This task requires you to comprehend dialogue exchanges related to resource sharing.
+  You need to identify if the utterance reveals an intention or reasoning centered
+  around fulfilling someone else's necessities.
+- Engage with dialogues among campers where you identify if preferences expressed
+  are based on the needs of others rather than solely personal interests and requirements.
+- Engage with snippets of negotiations between campers, aiming to identify instances
+  where their statements reflect an interest in fulfilling another participant's needs
+  while discussing resource-sharing.
+- Your job is to scrutinize dialogue for moments when negotiators refer to the needs
+  of others, distinguishing those moments from self-centered expressions in their
+  communication regarding camping necessities.
+- "Review snippets from negotiations among campers and extract instances where speakers\
+  \ show concern or consideration for another party\u2019s wants in order to determine\
+  \ if they are using an \"other-need\" approach."
+- "You\u2019ll be judging conversations between two negotiators regarding supplies.\
+  \ Look for hints that show participants are speaking about others\u2019 necessities\
+  \ rather than discussing their own preferences directly."
+- Your mission is to interpret dialogue snippets to determine if participants are
+  negotiating based on the requirements of others, paying close attention to any expressions
+  hinting at concerns for additional individuals.
+- "The task overlooks dialogue exchanges focused on obtaining food, water, and firewood\
+  \ by identifying whether there\u2019s an emphasis on other individuals\u2019 necessities\
+  \ throughout the negotiation."
+- This task encourages careful reading of negotiation instances among campers to find
+  evidence of the 'other-need' concept when communicating about necessary supplies.
+- "Analyze provided conversation lines between campers to see if any utterance concerns\
+  \ needs related to another as opposed to the speaker\u2019s own interests, thereby\
+  \ revealing a specific negotiation tactic."
+- Your task centers on evaluating dialogues in which two parties negotiate, identifying
+  instances where one discusses the necessities of another rather than purely personal
+  interests.
+- "This task revolves around determining whether statements made in negotiation scenarios\
+  \ reveal a focus on fulfilling external needs\u2014those not pertaining directly\
+  \ to the speaker's situation\u2014highlighting an altruistic tactic."
+- "You will explore dialogue between negotiators and see if they exhibit an understanding\
+  \ or acknowledgment of another party\u2019s requirements in their statements."
+- The task involves evaluating a conversation between two campers to identify whether
+  one participant is expressing a need for someone else instead of themselves during
+  a negotiation about essential supplies.
+- Analyze discussions between participants sharing resources. Identify whether speakers
+  are referencing other people's needs, which could impact decisions made in the negotiation
+  process.
+- In this exercise, analyze conversation excerpts between negotiators. The goal is
+  to discern if their statements are directed at fulfilling another party's needs
+  instead of their personal demands.
+- The task is about recognizing how negotiation dialogues guide participants in expressing
+  their intents while placing emphasis on another's requirements and circumstances.
+- This task is about interpreting dialogues and determining if there is a shift towards
+  discussing what another person might require during negotiations over necessities.
+- Evaluate dialogues from two neighbors negotiating camping supplies. Your goal is
+  to determine when one camper's requests pivot towards another person's needs instead
+  of their own wishes.
+- "Your role is to review dialogue snippets involving resource negotiations at a campsite\
+  \ and identify any utterances that highlight a preference for satisfying someone\
+  \ else\u2019s requirements as part of the discussion."
+- In this task, you analyze dialogue between two campers. Your goal is to recognize
+  whether a participant is expressing a requirement related to another person instead
+  of themselves.
+- Examine the dialogue for expressions or statements indicating one participant's
+  negotiation terms are influenced by the needs or circumstances of another individual
+  involved.
+- You will focus on dialogue exchanges to identify instances where participants mention
+  needs related to others, such as children or friends, rather than themselves.
+- This task requires you to interpret conversations between two people negotiating
+  resources, focusing on whether they mention the needs of someone else in their statements.
+- Your focus here is on filtering through discussions about resource allocation and
+  pinpointing instances where campers express other-centered negotiation strategies
+  instead of self-centered needs.
+- "This task requires you to analyze conversation context between campsite neighbors\
+  \ discussing essential supplies. You will find out if someone's statement reveals\
+  \ their concern for another person\u2019s needs."
+- In this task, you'll read through negotiation dialogues and check if any part of
+  the conversation reveals that a participant is concerned about fulfilling someone
+  else's requirements instead of just their own.
+- "The goal is to analyze negotiations between individuals, specifically watching\
+  \ for expressions that prioritize someone else\u2019s requirements during resource\
+  \ discussions."
+- In this evaluation, explore how participants articulate their needs during discussions
+  while focusing on whether those needs pertain to themselves or are directed towards
+  others.
+- Evaluate the interactions between two participants as they negotiate essential resources
+  and determine whether any comments reflect concerns for another person's needs.
+- Your role is to examine statements made within negotiation contexts to find indications
+  of expressing needs related to someone other than the speaker, showcasing a strategy
+  that centers on others' requirements.
+- This task involves evaluating dialogue between two negotiators at a campsite. You
+  must identify if the speaker refers to another person's needs rather than their
+  own during the negotiation process.
+- Dissect conversations concerning camping resources and seek instances where speakers
+  voice requests based on someone else's necessity rather than expressing their personal
+  wants.
+- Your task is to explore the interplay between two negotiators and identify instances
+  where one party's comments demonstrate concern for fulfilling someone else's needs
+  in the context of campsite supplies.
+- The objective of this task is to assess statements made during a negotiation and
+  determine if they reveal a strategy focused on the needs of others. Recognizing
+  the context of the discussion is key.
+ds_kwargs:
+  path: Lots-of-LoRAs/task355_casino_classification_negotiation_other_need
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task355_casino_classification_negotiation_other_need
+user_prompt_template: '{task_def}
+
+
+  {problem}'

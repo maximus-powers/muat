@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- "Engage with each sentence by reflecting on its intent\u2014identify whether it\
+  \ serves as an inquiry or just conveys information."
+- You will study sentences taken from human-virtual assistant interactions and conclude
+  if they are questions based on their wording.
+- Your role is to sift through conversational text and identify inquiries. This demands
+  a keen eye for language cues that indicate questioning.
+- For each provided statement, interpret if it is designed to solicit a response or
+  if it merely conveys information.
+- Your task is to determine whether the given sentence is phrased as a question or
+  not. Focus on the structure of the sentence to make your judgment.
+- Identify whether each sentence necessitates an answer by carefully analyzing its
+  structure and intent within a conversational context.
+- Examine each provided statement to see if it poses a question, based on common linguistic
+  features of questions.
+- You will analyze conversational sentences to identify whether they express a query
+  or not, using context clues for accuracy.
+- In this assignment, you will discern whether specific dialogue segments function
+  as questions through close examination of the wording.
+- The challenge here is to quickly ascertain whether each given phrase is indeed asking
+  something or simply making a statement.
+- In this task, you will review sentences and ascertain their purpose, identifying
+  which seek answers as questions.
+- Examine each provided sentence for its interrogative nature. Identifying wording
+  that seeks clarification or information is key to this task.
+- The focus of your task is on determining whether each sentence functions as an inquiry,
+  so sharp listening skills to recognize questioning tones are essential.
+- Your task is to tell if specific sentences serve as questions based on their phrasing.
+  Understanding common question structures is crucial for this analysis.
+- In this exercise, you must evaluate whether provided sentences function as questions
+  or not. Understanding different sentence types is essential.
+- Your task is to analyze conversational sentences from a human and a virtual assistant
+  and determine if they are questions or statements.
+- Determine if the given sentence is indeed a question or not. Use your understanding
+  of language cues to guide your judgment.
+- Determine whether the sentences indicate inquiry by checking if they seek information
+  or clarity through questioning words or tone.
+- Your task is to determine if a given sentence from a conversation is phrased as
+  a question or not, requiring an understanding of sentence structure and punctuation.
+- The assignment requires you to read sentences from a conversation and determine
+  if they ask something, using your knowledge of how questions are typically formed.
+- Your role is to read through dialogues and pinpoint inquiries within them. Understanding
+  the intentions behind the words is crucial for this task.
+- Examine dialogue snippets to decide if they constitute questions, employing skills
+  in linguistic analysis and communication dynamics.
+- Identify and classify each spoken line from conversations to see if it is seeking
+  information. This requires an understanding of how questions formulated in casual
+  speech.
+- Your role is to scrutinize the text of dialogues and sort each line into those looking
+  for answers versus those simply conveying ideas.
+- "Your responsibility is to interpret conversational phrases and ascertain their\
+  \ intent\u2014whether they're asking for information or stating facts."
+- Determine whether the provided conversational sentences are asking something or
+  making statements, applying insights into language processing.
+- Scrutinize each provided statement and assess if it serves a questioning purpose,
+  which will help you classify them accurately.
+- You will read dialogue snippets and conclude whether they contain a question within
+  them.
+- In this activity, your objective is to categorize conversational lines based on
+  their intent, distinguishing between questions and definitive statements.
+- You are tasked with identifying questions in dialogues. This requires you to distinguish
+  between inquiries and statements based on context and wording.
+- You need to discern whether specific sentences in conversations serve the purpose
+  of asking something. Recognizing question words will help here.
+- The challenge lies in evaluating conversational phrases to determine if they pose
+  questions or provide information without seeking a response.
+- You are tasked with evaluating sentences from human-virtual assistant interactions
+  to see if they pose a question. Familiarity with conversation patterns will aid
+  in your judgment.
+- Each sentence needs evaluation to uncover whether it poses a question. Focus on
+  context clues and linguistic structures.
+- You will classify sentences as questions or statements based on their construction
+  and purpose in dialogue, drawing from your understanding of communication.
+- Notice the language used in the sentences; identify patterns that distinguish questions
+  from other types of sentences in dialogue.
+- "Examine the conversational input to decide whether it\u2019s framed as a request\
+  \ for information. Your decision should be based purely on its question-like characteristics."
+- Determine the nature of sentences in conversations as either inquiries or assertions.
+  Understanding the structure of questions will guide your evaluations.
+- You will navigate through conversational exchanges to discern which lines request
+  information versus those that deliver statements without inquiry.
+- Evaluate each sentence for its ability to pose a question. This requires a keen
+  eye for linguistic features that typically indicate an inquiry.
+- "Assess the dialogue excerpts for their function\u2014are they seeking information\
+  \ (a question) or communicating a thought (not a question)?"
+- Evaluate the dialogue snippet provided and identify if it asks for information.
+  This involves recognizing language patterns associated with questions.
+- Consider each dialogue as you search for indicators of questions, such as tone and
+  content, which will aid you in forming a response about its categorization.
+- Your task is to analyze sentences from conversations and determine if they are questions
+  or statements.
+- Your role is to discern whether the sentences in the conversation are questions.
+  This task involves familiarity with the structure of direct inquiries.
+- "You\u2019ll need to evaluate sentences to see if they seek information, which indicates\
+  \ a question. Look for questioning words or inflections."
+- Dive into conversation snippets to classify them based on their questioning nature,
+  assessing the desire for eliciting information.
+- The task involves distinguishing inquiry-based sentences from non-inquiry ones in
+  dialogues, focusing on both subtle language cues and context.
+ds_kwargs:
+  path: Lots-of-LoRAs/task879_schema_guided_dstc8_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task879_schema_guided_dstc8_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

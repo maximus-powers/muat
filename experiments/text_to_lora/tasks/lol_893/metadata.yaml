@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- This activity centers around understanding written content and recognizing shades
+  of meaning in language to correctly substitute names with pronouns as they appear
+  in different contexts.
+- Your job is to identify and replace specified names within passages while ensuring
+  that chosen pronouns reflect the appropriate gender identity and grammatical usage
+  required by context.
+- The task at hand involves linking an identified name within passages to its proper
+  pronoun representation, emphasizing clear comprehension of both language and textual
+  meaning.
+- In this exercise, your task is to choose a pronoun that accurately represents an
+  individual specified in the text. The pronoun should reflect both gender and context.
+- This task challenges you to interpret texts carefully in order to identify proper
+  pronouns that align with specific names discussed within those passages, enhancing
+  understanding of narrative perspective.
+- You must analyze a short passage to select the appropriate pronoun that corresponds
+  to a highlighted name, paying attention to grammatical correctness and meaning.
+- The assignment involves applying grammatical knowledge to identify and select an
+  appropriate pronoun that accurately reflects the person referenced by their name
+  in the passage.
+- In this activity, you will read excerpts and determine which pronoun accurately
+  refers to a highlighted name. This requires comprehension of character roles and
+  their associations in the narrative.
+- Your job involves extracting the correct pronoun from a passage for a specified
+  individual. This involves understanding who the individual is in relation to other
+  characters and events.
+- In this exercise, you will read through information to find the correct pronoun
+  for an individual. Contextual awareness and grammatical correctness are necessary
+  skills here.
+- Your mission is to decipher textual references in narratives and select fitting
+  pronouns for specific individuals named in those contexts. Language comprehension
+  is vital for this work.
+- Inspect each brief narrative thoroughly, then ascertain which personal reference
+  will accurately replace the given name while adhering to English language conventions.
+- In this task, you evaluate text passages for a specific name and locate an appropriate
+  pronoun matching that name, showcasing your abilities in both comprehension and
+  linguistics.
+- This activity involves close reading of textual passages where you must extract
+  or deduce an appropriate pronoun corresponding to highlighted names, enhancing your
+  linguistic accuracy.
+- Your responsibility is to explore provided narratives and select appropriate corresponding
+  pronouns for emphasized names, which requires careful attention to grammatical structure
+  during reading.
+- You are engaged in a reading task where you must find the appropriate pronoun referring
+  to a specific name in the text, which demands both linguistic knowledge and careful
+  reading.
+- The assignment involves reading passages closely to choose proper pronouns corresponding
+  correctly to specified names, factoring in gender and relational dynamics indicated
+  in the text.
+- Read through the provided text and discern which pronoun best corresponds to the
+  given individual's name, taking into account their gender and how they are presented
+  in context.
+- This task requires you to examine written content carefully to identify a fitting
+  pronoun for a specified individual, highlighting your skills in language interpretation
+  and contextual awareness.
+- Through reading carefully, your responsibility is to identify a matching pronoun
+  for named individuals in given texts, ensuring coherence with surrounding content.
+- Engage with texts to discover an appropriate pronoun for given names. This reflects
+  an understanding of personal references within linguistic constructs.
+- You need to read narratives and determine the correct pronouns based on the names
+  given. Adequate knowledge of both gender-specific language and passage context is
+  essential.
+- The task centers around identifying how characters are represented through their
+  names and then replacing those with fitting pronouns derived from contextual clues
+  in enforcement of clarity.
+- This task asks you to engage with a passage and substitute a blank with an accurate
+  pronoun. This will involve recognizing relationships between characters mentioned
+  in the text.
+- The assignment requires you to extract a suitable pronoun from a passage that accurately
+  reflects how the mentioned character is addressed or referred to within the text.
+  Contextual reading skills are essential here.
+- The exercise requires discerning which pronoun should accurately fill a gap for
+  a highlighted person within provided text while respecting established grammar rules.
+- You will analyze a provided passage to extract the correct pronoun referring to
+  a designated individual, ensuring it matches the context of the sentence.
+- For each provided text, identify the correct pronoun that fits in for a specified
+  name. Recognizing relationships and grammatical structures in sentences is necessary
+  for this.
+- This assignment expects you to read through statements carefully then determine
+  which pronoun aligns with specified names. Such tasks promote clarity and precision
+  in language use.
+- You will assess passages to find the correct pronoun corresponding to specified
+  names. This demands an understanding of both grammatical rules and contextual implications.
+- This task focuses on selecting an appropriate pronoun that corresponds to a highlighted
+  name in a text, necessitating an understanding of gender and contextual relationships.
+- You are tasked with extracting matching pronouns for specific names found within
+  narrative passages, which entails careful consideration of context, gender, and
+  grammatical placement.
+- Your goal is to find and fill in the correct pronoun for a named entity based on
+  the context found in a textual passage. This involves careful reading and comprehension.
+- The goal here is to substitute specific names within passages with their corresponding
+  pronouns, reflecting your comprehension of the text as well as grammatical correctness.
+- Your focus should be on reading comprehension as you parse through sentences, quickly
+  linking names with their relevant pronouns in a coherent and grammatical manner.
+- Part of this activity involves engaging with written descriptions, inferring suitable
+  pronouns from given character names while maintaining coherence within sentences.
+- This task involves reading a narrative and pinpointing the suitable pronoun for
+  a given name. A strong grasp of language cues and narrative flow will aid your selection.
+- You will read through passages and identify which pronouns best represent certain
+  names, relying on your understanding of gender references and grammatical placement.
+- This task requires you to determine which pronoun best replaces a highlighted name
+  in a text, considering factors such as gender and sentence structure.
+- Your role is to read a provided text and determine the correct pronoun to replace
+  a highlighted name seamlessly in the given context of the sentence.
+- You are tasked with identifying a specific pronoun reference for a character in
+  a provided text by analyzing its surrounding details within the narrative.
+- Your challenge lies in replacing highlighted names within given contexts with their
+  corresponding pronouns. This requires an acute awareness of sentence flow and the
+  roles of different pronouns.
+- This task requires you to read a passage closely and determine which pronoun fits
+  a designated name. You need to consider the context to ensure accuracy.
+- Here, you'll need to extract and match proper pronouns from given names within passages,
+  relying on your comprehension skills to ensure consistency with the subject's identity.
+- "This task asks you to sift through written content to pinpoint the appropriate\
+  \ pronoun for an indicated name. You\u2019ll need to consider both syntax and semantics\
+  \ while doing so."
+- As part of this activity, you need to comprehend passages well enough to place the
+  correct pronouns in sentences that describe individuals named in the text.
+- Analyze a text where you identify references made to character names and select
+  an appropriate pronoun that aligns with those names within their specific contexts.
+- Engage with a written excerpt where you must deduce and insert the appropriate pronoun
+  associated with a highlighted individual while considering sentence structure and
+  meaning.
+ds_kwargs:
+  path: Lots-of-LoRAs/task893_gap_fill_the_blank_coreference_resolution
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task893_gap_fill_the_blank_coreference_resolution
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Address real-life questions that integrate math by identifying needed operations
+  and performing necessary calculations for solutions.
+- This exercise involves solving real-life inspired math problems presented in narrative
+  format; you'll utilize mathematical operations for precise calculation responses.
+- You will deal with descriptions of situations that include numerical data. By using
+  basic arithmetic operations, your goal is to solve the presented problems effectively.
+- The task involves interpreting a word problem and executing mathematical operations
+  to find a solution to a real-life scenario.
+- In this task, you will be solving problems that combine story-like setups with math.
+  Your objective is to compute outcomes from given scenarios through basic calculations.
+- You will need to read through math-related scenarios, identify relevant numerical
+  data, and apply various calculations to determine a specific result.
+- You need to apply your arithmetic skills to reason through various scenarios presented
+  as word problems and arrive at the correct numerical answer.
+- You are tasked with connecting the details of a scenario with mathematical principles
+  in order to compute numerical outcomes from everyday situations.
+- Approach each narrative math question by breaking it down into its components, applying
+  required calculations to achieve the correct result.
+- This task involves understanding and solving math word problems by identifying the
+  key numerical data and operations needed to find the answer.
+- Here, your mission is to decipher math problems conveyed in sentences, utilize key
+  numbers within those sentences, and conclude by reporting calculated results.
+- This involves forming mathematical equations from worded scenarios and calculating
+  responses through simple arithmetic steps.
+- Your task is to engage with text-based math problems that demand deriving answers
+  through careful examination of information presented numerically.
+- You need to deal with math problems framed within descriptive contexts. Drawing
+  from the text, your goal is to appropriately manipulate quantities using basic math
+  principles to determine outcomes.
+- The task at hand is about solving practical mathematics through worded questions,
+  focusing on correctly applying operations like addition or subtraction.
+- Engage with mathematical word problems that challenge your ability to contextualize
+  numbers within a narrative. Your objective is to compute an answer using fundamental
+  math skills.
+- You are expected to read various math problems, extract relevant information, and
+  perform the necessary calculations to derive a final numerical result.
+- This task challenges you to decode word problems that present mathematical situations.
+  You will be calculating outcomes based on the numbers mentioned in these descriptions.
+- Evaluate written mathematical situations by applying your problem-solving skills;
+  use arithmetic calculations to navigate through numbers for accurate outputs.
+- Part of your role is understanding a situation presented in words that involves
+  mathematics; you'll determine how to approach calculations within that context for
+  accuracy.
+- Your assignment involves dissecting math questions phrased as stories or scenarios.
+  You'll need to identify relevant numerical data and apply mathematical reasoning
+  to arrive at an answer.
+- This activity involves tackling word problems that present challenges through context-driven
+  narratives. You must perform basic math operations in order to reach the specified
+  answer.
+- The challenge involves examining a text that describes a math problem. You will
+  have to manipulate numbers through addition, subtraction, multiplication, or division
+  to arrive at a conclusive answer.
+- Engage with structured math scenarios where your goal is to perform arithmetic operations
+  on specified numbers derived from the text for factual conclusions.
+- You'll be working with verbal descriptions of situations involving quantities, where
+  your role is to perform necessary computations that result in a definitive numerical
+  conclusion.
+- This task requires you to analyze a narrative problem, identify the mathematical
+  operations needed, and compute a final result based on those operations.
+- Tackle a series of mathematical puzzles expressed through words. Your aim is to
+  calculate answers using basic arithmetic principles grounded in everyday examples.
+- The activity requires you to read through simple mathematical descriptions, formulate
+  solutions based on relevant quantities mentioned, and provide concise answers reflecting
+  those computations.
+- You will be interpreting situational questions in mathematics that require applying
+  relevant calculations to find precise answers.
+- This task involves interpreting word problems, where you apply your skills in mathematics
+  to count, add, or subtract based on given details.
+- Your job is to analyze a series of math-related stories that contain numbers and
+  scenarios. You'll perform basic calculations to find out specific amounts or counts
+  as described in each problem.
+- You need to convert verbal descriptions of mathematical challenges into numerical
+  expressions and solve them while ensuring you understand which mathematical functions
+  to apply.
+- Your challenge is interpreting everyday scenarios described numerically, applying
+  learned arithmetic techniques to extract final answers logically and accurately.
+- Engage with math problems presented in text form, which will require you to manipulate
+  numbers using addition, subtraction, multiplication, or division.
+- This task involves solving mathematical word problems by extracting numbers and
+  performing arithmetic operations to find the final numerical answer.
+- The task focuses on comprehending word problems that use practical situations as
+  a backdrop for mathematical questions. Your role is to find and manipulate numbers
+  within these contexts through calculations.
+- You are given textual math problems where you must extract figures and perform operations
+  such as addition or multiplication to produce an answer.
+- You are tasked with interpreting word problems and applying appropriate mathematical
+  operations to find an answer. This requires careful reading and comprehension of
+  the context given in each scenario.
+- Consider each presented math problem as a small puzzle consisting of numbers and
+  operations; piece them together to arrive at the right solution through calculation.
+- Here, your responsibility is to sift through a word problem in math, apply mathematical
+  reasoning, and perform calculations needed to solve for the final number.
+- Read & interpret math word problems that present real-world situations. Extract
+  necessary figures and perform calculations as required by each problem's unique
+  context.
+- You will engage with diverse mathematical scenarios requiring problem-solving skills.
+  By analyzing the context provided, you should execute computations based on both
+  simple and complex equations involved in everyday situations.
+- Use your understanding of mathematics to navigate through diverse situational descriptions.
+  Evaluate their implications numerically and reach suitable conclusions through calculation.
+- You are tasked with deciphering through text-based math challenges where you'll
+  have to utilize various computational strategies to arrive at a specific answer.
+- Analyze various word problems, pulling out key information and then applying mathematical
+  techniques to evaluate and find the answer.
+- You will encounter a series of math word problems. For each one, you must interpret
+  the situation and compute the necessary arithmetic to find the solution.
+- You will tackle narrative-based mathematics where comprehension of described scenarios
+  leads to performing essential arithmetic tasks to reach an outcome.
+- Focus on reading detailed scenarios that present mathematical queries. Your job
+  is to identify relevant figures and perform calculations as needed based on the
+  context provided.
+ds_kwargs:
+  path: Lots-of-LoRAs/task867_mawps_multiop_question_answering
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task867_mawps_multiop_question_answering
+user_prompt_template: '{task_def}
+
+
+  {problem}'

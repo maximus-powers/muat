@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Your objective is to locate any lowercase alphabets in a potentially cluttered list
+  while ensuring they are sorted without duplication.
+- 'The assignment is straightforward: pull out any lowercase letters from an assorted
+  input list, eliminate duplicates, and present the results sorted from A to Z.'
+- This task focuses on filtering out alphabetic characters from a given list while
+  sorting them uniquely in ascending order.
+- You will be processing a list that combines numbers and lowercase letters. Extract
+  the unique alphabetic elements from it, sort them into order, and return that organized
+  collection.
+- You will be working with a list that mixes characters and digits. Your job is to
+  identify only the lower-case letters present, ensure they are unique, and then sort
+  them alphabetically for clarity.
+- Extracting unique letters from a mixed list is the main focus of this challenge;
+  you'll ignore any numerical entries in your search.
+- You are tasked with identifying and organizing the unique lowercase letters from
+  a given list that contains both numbers and letters.
+- This task involves working meticulously with a list containing varied character
+  types. Your job is to isolate the unique lowercase alphabets amid the numbers and
+  arrange them in alphabetical order for easy reference.
+- The objective is to analyze a given list filled with numbers and letters. Your focus
+  should be on extracting, sorting, and displaying unique lowercase alphabets.
+- In this exercise, you need to sift through a list of items, filter out the non-letter
+  entries, and arrange any found letters in a sorted sequence.
+- Extract all lowercase letters from a provided array that contains both digits and
+  letters, ensuring no repetitions in your sorted output.
+- "This task asks you to filter out lowercase letters from a given list that may also\
+  \ contain numbers. Once you\u2019ve found the unique letters, they should be sorted\
+  \ and compiled into a final result."
+- Your task is to process the input list to gather lowercase letters only. After filtering
+  out any duplicates, arrange these letters in alphabetical order for your output.
+- Your task centers on identifying lowercase letters from an assortment that includes
+  digits and organizing them uniquely and sequentially.
+- Your job is to discover all the distinct lowercase letters from an input list that
+  contains both letters and numbers, presenting them in sorted format.
+- Your assignment is to analyze a provided list, pulling out the lowercase alphabets,
+  and returning them in a sorted sequence.
+- You need to examine a collection of characters that includes letters and digits.
+  The goal is to find the distinct lowercase letters, sort them, and return the result.
+- Given a list containing various characters, your objective is to filter out the
+  unique lowercase letters and arrange them alphabetically.
+- You are required to sift through a provided list containing numerals and lowercase
+  alphabetic characters. Extract the unique letters and return them sorted from A
+  to Z.
+- The objective is to take an array filled with alphanumeric characters, identify
+  the lowercase letters, and arrange them without duplicates.
+- "The challenge lies in distinguishing lowercased characters embedded among numbers\
+  \ within an input list\u2014focus on extracting these uniquely and sorting them."
+- Your job is to classify the contents of an input array containing numbers and alphabets
+  by identifying and sorting distinct lowercase alphabets effectively.
+- Your task involves analyzing a list that contains both numbers and lowercase letters.
+  You need to identify the unique letters and organize them in sorted order.
+- In this task, you will work with a list consisting of alphanumeric elements. Identify
+  the lowercase alphabetic characters, eliminate duplicates, and sort them.
+- The challenge here is to process a list filled with alphanumeric values. Your role
+  is to pinpoint the lowercase letters, ensuring no repeats occur, and then sort those
+  letters in order from the first to the last in the alphabet.
+- In this exercise, you'll filter through a combination of digits and letters, isolating
+  the lowercase letters and sorting them for clarity.
+- Your responsibility lies in examining a blended collection of numbers and lowercase
+  letters. Extract any unique alphabetic entries you find, followed by sorting those
+  into an ordered list.
+- The aim here is to dig into an array combining alphanumeric elements and extract
+  all distinct lowercase letters while ignoring numbers completely for the subsequent
+  output.
+- Your job is to sift through a list containing both letters and numbers. Extract
+  the letters and arrange them in alphabetical order.
+- Your task is to sift through a list of mixed numbers and letters, isolating the
+  unique letters that appear in lowercase and then organizing them in alphabetical
+  order.
+- The task involves identifying and organizing the unique lowercase alphabets from
+  a mixed list of numbers and letters.
+- Analyze a list combining digits with alphabets, extracting only the unique lowercase
+  letters for sorting before sharing the results.
+- The main objective here is to filter out non-alphabetic characters from a mixed
+  list. Concentrate on finding, sorting, and displaying the unique lowercase letters
+  you uncover.
+- For this task, you will perform extraction of lower-case letter elements present
+  in a mixture of numbers and letters, organizing them into a sorted list afterward.
+- The task requires you to navigate through a collection of alphanumeric data, pinpoint
+  the lowercase letters, and present them sorted without any duplicates.
+- This task requires you to extract only the alphabetical characters from a given
+  list of mixed content and return them sorted uniquely.
+- Extract unique alphabetical characters from a mixed list containing numbers. Sort
+  these characters in increasing order as your final result.
+- This task requires you to distinguish between letters and numbers in an input array,
+  isolating the unique lowercase letters before arranging them alphabetically.
+- Your job involves distinguishing and collecting the unique lowercase letters from
+  an input list filled with numbers, presenting them sorted out cleanly.
+- Your mission is to extract all distinctive small letters from a given array of numbers
+  and words, then sort these letters alphabetically for output.
+- The assignment consists of analyzing a varied input for its letter content while
+  discarding numeric elements, followed by organizing the distinct lowercase letters
+  found.
+- This operation calls for extracting all distinct lowercase letters from a list filled
+  with both numbers and characters. Sort these selected alphabets in ascending order
+  before providing your answer.
+- The goal is to sift through an array of alphanumeric strings to find and sort the
+  unique letters contained within.
+- This task challenges you to navigate a list that holds both numerical digits and
+  alphabetic characters. You will need to single out the lowercase letters, make them
+  unique, and sort them logically.
+- Your job is to analyze an input list to find all the unique lowercase letters present
+  among numerical entries. After extraction, the next step is to arrange these letters
+  in sorted order.
+- This task challenges you to distinguish between digits and varying types of characters
+  in a given array; specifically, you'll isolate unique lowercase letters for sorting.
+- Navigate a list filled with alphanumeric data to locate unique lowercase letters.
+  Once extracted, these letters need to be organized in alphabetical sequence.
+- In this task, focus on selecting the lowercase alphabets from an input list that
+  also contains numbers. You will then need to arrange these letters in ascending
+  order.
+ds_kwargs:
+  path: Lots-of-LoRAs/task636_extract_and_sort_unique_alphabets_in_a_list
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task636_extract_and_sort_unique_alphabets_in_a_list
+user_prompt_template: '{task_def}
+
+
+  {problem}'

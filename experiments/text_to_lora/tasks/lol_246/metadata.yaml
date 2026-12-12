@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- From the conversations shown, generate insightful questions relating to specific
+  events or statements made, showcasing an understanding of the content.
+- Your task involves summarizing essential elements of an interaction into a focused
+  question that can be clearly answered through context clues.
+- Your task involves analyzing a dialogue between two people and creating a relevant
+  question that can be answered based on the information shared in the conversation.
+- In this exercise, you need to summarize aspects of conversation through question
+  creation. Each question should highlight significant details or aspects touched
+  upon by the participants in their dialogue.
+- After reading the conversation, think critically and come up with a question that
+  summarizes or clarifies key points from the discussion.
+- Carefully review the words spoken in the dialogue and design an interrogative that
+  can guide someone towards understanding its implications better.
+- Your task is to create a relevant question based on a conversation between two people,
+  ensuring it has a single correct answer.
+- You will engage with snippets of dialogues and create relevant questions that can
+  be answered based on what was said by either character. Pay attention to the context
+  for accuracy.
+- Investigate how ideas were presented in the spoken dialogue and use them as inspiration
+  for crafting meaningful questions about their discussion.
+- In this task, you will need to sum up the main points of interest from a given interaction
+  and translate those into a concise question. Doing so requires careful attention
+  to detail and context.
+- Analyze the details from a conversation and formulate a question that tests understanding
+  of what was discussed, ensuring it has a clear correct answer.
+- You will be given a snippet of conversation and must create a question that reflects
+  an understanding of what was discussed. The question should draw on key details
+  that can be inferred from the dialogue.
+- Your assignment involves listening to (or reading) conversations and then posing
+  questions that relate to specific content mentioned. Make sure these questions derive
+  logically from what was expressed.
+- From the essence of a conversation, craft an inquiry that highlights essential aspects
+  discussed, ensuring your question aligns closely with what was communicated.
+- Analyze the conversation presented and create an insightful question that can be
+  answered by understanding the exchange between the speakers.
+- Engage with dialogues by examining what both parties are communicating. You will
+  then create questions prompted by their interactions.
+- Read through the spoken exchange and identify a central topic or detail you can
+  phrase as a question, along with several possible responses that stem from the conversation.
+- Explore conversational content critically to craft questions that delve into pivotal
+  moments or decisions made by speakers while ensuring clarity and precision in wording.
+- Your role is to distill a conversation into a succinct question that captures the
+  essence of what was said, based on the dynamics between the speakers.
+- Based on the dialogue shown, your responsibility is to create an engaging question
+  that directly relates to what was said in the conversation.
+- This task involves interpreting a dialogue and crafting a question related to the
+  main themes or facts presented, using logical reasoning based on the participants'
+  statements.
+- Your task is to transform elements from a given conversation into an articulate
+  question that remains within their thematic relevance or narrative arc.
+- This is about evaluating conversation content and producing an appropriate question
+  designed to elicit understanding from it.
+- Review the provided conversation and generate a relevant question centered on important
+  topics addressed by the speakers, ensuring it leads to one clear answer derived
+  from their discussion.
+- The task requires constructing questions informed by a dialogue's content, ensuring
+  they are specific enough to have definitive answers grounded in that interaction.
+- You will review short dialogues to uncover interesting angles or themes before creating
+  relevant questions. This activity emphasizes understanding interpersonal communications
+  and inferential reasoning.
+- Read through the dialogue carefully and articulate a thoughtful question pertaining
+  to the context, ensuring it is answerable based solely on what was discussed.
+- The objective is to take cues from the conversation and construct a question that
+  focuses on a significant point raised during the exchange.
+- Your aim is to produce a question from the conversation that encapsulates its essence
+  while allowing for three specific answer choices.
+- The assignment involves reflecting upon dialogues and crafting questions that encapsulate
+  their primary themes or facts, supported by retained details.
+- The goal here is to take a conversation between two individuals and extract a key
+  point or event to frame your own question. Focus on areas that provide clarity and
+  direct answers based on their dialogue.
+- Identify critical points from a spoken interaction and synthesize them into a straightforward
+  question that remains true to its content.
+- Your assignment is centered around developing inquiries from conversational text.
+  These questions should be grounded in facts presented by the speakers, ensuring
+  they are directly answerable from their dialogue.
+- In this task, you'll read a conversation and generate a question that reflects its
+  content, focusing on key details and context shared between the participants.
+- "Your responsibility is to listen to a conversation\u2019s key elements and translate\
+  \ them into an insightful question that can be answered based on its content."
+- Using the conversation as context, generate a question that probes into its meaning
+  or details, accompanied by answer choices.
+- Based on a conversation between two individuals, your role is to produce a meaningful
+  question that highlights an important aspect of what was said.
+- Use your understanding of the participants' dialogue to create a question that explores
+  essential aspects of what was said, leading to clear, distinct answer options.
+- Delve into the conversation's meaning and generate an appropriate question that
+  tests knowledge of its specific elements or facts discussed.
+- Distill essential insights from dialogues into questions aimed at testing familiarity
+  with character experiences or perspectives articulated in conversations.
+- You will need to create a question focused on the details provided in a dialogue.
+  This requires good comprehension skills to capture the essential information.
+- Here, you are tasked with interpreting the meanings behind spoken words in dialogues
+  so you can formulate insightful questions, requiring awareness of both surface statements
+  and implied messages.
+- Create a compelling question about the given exchange that can be clearly answered
+  by information within that exchange.
+- You are tasked with generating questions from given conversational exchanges. The
+  questions you create should be straightforward and directly related to the content
+  shared in the conversation.
+- The objective here is to delve into conversations and frame fresh questions that
+  query important aspects of what participants are conveying to each other.
+- Create questions based on conversations to capture significant themes and exchanges
+  made between individuals, providing assessments of comprehension tied to specific
+  statements made.
+- Dissect the dialogue for significant points and formulate an engaging question that
+  invites inquiry into those points while providing alternatives for potential answers.
+- For each provided dialogue, your objective is to draft a meaningful question that
+  stems from the interaction. Ensure your question relates closely to what was discussed
+  by the speakers.
+ds_kwargs:
+  path: Lots-of-LoRAs/task246_dream_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task246_dream_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

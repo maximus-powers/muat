@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- The task at hand is to read through a passage and create meaningful questions that
+  encourage exploration of its themes or subjects.
+- Leverage comprehension of a short text to generate relevant questions that draw
+  attention to important features or actions within it.
+- Take a brief context and translate it into questions that will help you gain insight
+  into the main objects and their relationships as described.
+- Your objective is to distill the essence of the passage into question form, emphasizing
+  its significant elements.
+- Your role involves generating inquiries derived from a passage's content, emphasizing
+  what needs further clarification or detail exploration.
+- Take a close look at the context and extract potential questions that address the
+  key elements described within it. This promotes thoughtful examination.
+- Your responsibility involves interpreting a brief narrative and producing relevant
+  queries that represent its main points effectively.
+- From the text provided, create interesting and informative questions based on its
+  content. Ensure your inquiries are clearly related to what was said.
+- Your task involves reflecting on narrative texts and crafting questions around central
+  themes or characters based on their actions.
+- Generate inquisitive statements that pertain specifically to the events or objects
+  mentioned in the context shared with you.
+- From a specific context, your role is to devise questions that encapsulate its main
+  ideas. This will involve critical thinking and summarization skills.
+- Reflect on the context to extract primary elements and create insightful questions
+  based on them.
+- Review the passage and formulate questions that align with its themes. This requires
+  an ability to break down information effectively.
+- You should think of relevant inquiries from a snippet of text, aimed at understanding
+  its main points.
+- Synthesize questions from the context provided, focusing on understanding which
+  items or actions are being discussed.
+- Build a set of relevant questions that would encourage discussion or clarification
+  about the mentioned topics in the context.
+- The goal is to read a contextual description and come up with insightful questions
+  that probe deeper into the content.
+- Investigate the context provided and craft coherent questions that reveal its key
+  information. Strong analytical skills will be beneficial here.
+- Use your reasoning skills to come up with inquiries that draw attention to important
+  aspects of a given narrative.
+- Generate inquiries that can help illuminate aspects of the provided narrative or
+  description. Extract information effectively to frame your questions.
+- Construct questions based on the information located in a given context, ensuring
+  they relate directly to its core components.
+- Think critically about the context and formulate questions that would help someone
+  understand it better.
+- "Examine the context closely and generate questions that relate to its content.\
+  \ You\u2019ll need a good grasp of wording and inquiry."
+- Examine the context thoroughly and convert its contents into easy-to-understand
+  questions that ensure engagement with the material.
+- The objective here is to ask questions related to the details found in a passage.
+  This skill involves summarizing and extracting information skillfully.
+- Look at the context carefully and develop concise questions that pertain to significant
+  topics mentioned in the text.
+- Identify core ideas in a passage and convert them into precise questions. This will
+  challenge your comprehension and analytical skills.
+- Create meaningful questions based on the context supplied. This task requires identifying
+  important elements within the passage to frame relevant inquiries.
+- Analyze the text and create questions that seek to clarify or gather information
+  about key elements described within it.
+- Look for key components of the passage and articulate them into questions aimed
+  at enhancing understanding.
+- Draw upon what is presented in the text to develop meaningful questions that reflect
+  its core ideas or subjects.
+- Generate questions that highlight key details mentioned in the given text. This
+  will require careful consideration of the passage's content.
+- Take the main points from the provided text and transform them into questions that
+  seek deeper understanding of those points.
+- The task involves coming up with insightful questions based on a descriptive scenario.
+  Identify key points in the text to guide your question formation.
+- Your task is to read a descriptive passage and come up with relevant questions.
+  Think about what details can stimulate curiosity or further discussion.
+- Use critical thinking to interrogate the passage and derive inquiries that will
+  stimulate further discussion or thought about its contents.
+- From the supplied information, your goal is to devise questions that address what
+  is happening in the described scenarios.
+- Create questions from a snippet of text, focusing on uncovering specifics about
+  the main elements or activities referenced within the content.
+- Formulate questions that pertain to the actions or items featured in the context,
+  ensuring they are relevant and clear.
+- Analyze the context of a short passage and come up with questions that stimulate
+  curiosity about the details within it.
+- Engage with the provided context by forming interrogative sentences aimed at unraveling
+  further details about what is stated.
+- Based on what you read, formulate questions that pertain to significant items or
+  actions within the passage. This requires careful attention to detail.
+- Using a snippet of information as a basis, create targeted questions that encourage
+  exploration and clarify key components mentioned.
+- Develop insightful questions based on a brief narrative by focusing on what can
+  be learned or highlighted through inquiry.
+- Develop a series of questions that reflect your understanding of the given passage.
+  This involves identifying significant points worthy of inquiry.
+- Use the details from the context to generate specific questions, aiming to uncover
+  the significance of the items or actions mentioned.
+- Your job is to transpose informative content into queries that can further explore
+  or clarify what's described within a passage.
+- Your role is to interpret a written passage and devise questions that draw attention
+  to what is being acted upon or manipulated within it.
+ds_kwargs:
+  path: Lots-of-LoRAs/task859_prost_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task859_prost_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'
