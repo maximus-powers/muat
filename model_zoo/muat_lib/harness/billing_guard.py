@@ -427,6 +427,8 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "flagship2_editing_spectral_mri": 5.00,
     "flagship1_stage2_8b_prep": 2.00,
     "flagship1_stage1c_t2l_generalist": 18.00,
+    "lane2_full_weight_sane_probex": 12.00,
+    "lane3_full_weight_hf_llm": 12.00,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -612,6 +614,21 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
     if aid in KNOWN_EXTERNAL_APP_STUDY_MAP:
         return KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
     dl = description.strip().lower()
+    if (
+        "lane2-sane" in dl
+        or "lane2_sane" in dl
+        or "sane-probex" in dl
+        or "sane_probex" in dl
+        or "full-weight-sane" in dl
+    ):
+        return "lane2_full_weight_sane_probex"
+    if (
+        "lane3-full-weight" in dl
+        or "lane3_full_weight" in dl
+        or "full-weight-hf-llm" in dl
+        or "full_weight_hf_llm" in dl
+    ):
+        return "lane3_full_weight_hf_llm"
     if (
         "stage1c" in dl
         or "stage-1c" in dl

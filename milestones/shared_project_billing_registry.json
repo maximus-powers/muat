@@ -9214,6 +9214,8 @@
     "flagship1_stage1c_t2l_generalist": 18.0,
     "flagship1_stage2_8b_prep": 2.0,
     "flagship2_editing_spectral_mri": 5.0,
+    "lane2_full_weight_sane_probex": 12.0,
+    "lane3_full_weight_hf_llm": 12.0,
     "lane_b_b10_multiscale": 2.5,
     "lane_c_full_quant_transfer": 2.5,
     "lean_waves": 1.5,
