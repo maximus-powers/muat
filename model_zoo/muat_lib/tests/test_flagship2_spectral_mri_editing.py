@@ -1,10 +1,14 @@
-"""Unit tests & subsecond F1..F8 red-team falsifiers for Flagship 2 (v1.2)."""
+"""Unit tests & subsecond F1..F8 red-team falsifiers for Flagship 2 (v1.3)."""
 from __future__ import annotations
 
 import copy
 import math
+import runpy
+import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 import torch
@@ -27,12 +31,14 @@ from model_zoo.muat_lib.flagship2_spectral_mri_editing import (
     SealedEditingAuditEvaluator,
     SpectralMRIImplicitEditor,
     SpectralMRINullspaceRouter,
+    _protected_rank_and_proj_row_1row,
     audit_and_smoke_serial_microbatched_hf_editing,
     build_pre_eval_freeze_payload,
     build_synthetic_factual_mini_world,
     compile_sequential_accumulated_schedule,
     compute_1b_8b_five_component_memory_table,
     compute_layer_spectral_mri,
+    compute_live_model_weight_digests,
     compute_mri_collateral_drift_calibration_r2,
     compute_p_enc_layer_sensing,
     exact_single_vector_neighbor_perturbation_norm,
@@ -597,43 +603,37 @@ def test_live_weight_freeze_post_freeze_zeroing_and_consume_once_cache() -> None
     base_model, dev_split, template_guard = build_synthetic_factual_mini_world(
         max_edits=4
     )
-    editor = SpectralMRIImplicitEditor()
-    challengers = MatchedAccessEditingChallengerSuite()
     evaluator = SealedEditingAuditEvaluator(rollout_tokens=2, max_rollout_prompts=2)
-
-    muat_art = editor.compile_edits(base_model, dev_split, (1, 2, 3), num_edits_b=4)
-    chal_arts = challengers.compile_all_challengers(
-        base_model, dev_split, (1, 2, 3), fixed_layer_idx=2, num_edits_b=4
-    )
-    all_arts = {MUAT_BUILDER_ARM_NAME: muat_art, **chal_arts}
+    all_arts = compile_sequential_accumulated_schedule(
+        base_model=base_model,
+        dev_split=dev_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=(4,),
+        zero_clone=False,
+    )[4]
     facts_4 = dev_split.p_opt_edits.slice_prefix(4)
 
     # Case A: Post-freeze down_proj weight zeroing BEFORE first sealed look ->
     # MUST raise RuntimeError immediately with authorized_sealed_looks == 0!
     guard_tamper = template_guard.clone_fresh_unsealed()
-    tamper_arts = {
-        k: replace(
-            v,
-            edited_model=(
-                v.edited_model.clone_for_down_proj_edit()  # type: ignore[attr-defined]
-            ),
-        )
-        for k, v in all_arts.items()
-    }
+    tamper_arts = dict(all_arts)
     freeze_doc_a = build_pre_eval_freeze_payload(
         tamper_arts,
         base_model=base_model,
         sealed_guard=guard_tamper,
+        edited_facts_by_b={4: facts_4},
         evaluator_rollout_tokens=2,
         evaluator_max_rollout_prompts=2,
     )
     sha_a = guard_tamper.seal_pre_eval_freeze_manifest(freeze_doc_a)
 
     # Zero out realized down_proj weights post-freeze without touching metadata!
-    with torch.no_grad():
-        get_mlp_down_proj_linear(
-            tamper_arts["AlphaEdit-FixedSingleLayer"].edited_model, 2
-        ).weight.zero_()
+    alpha = tamper_arts["AlphaEdit-FixedSingleLayer"]
+    assert alpha.deployed_weights is not None
+    tamper_arts[alpha.arm_name] = replace(
+        alpha, deployed_weights={2: torch.zeros_like(alpha.deployed_weights[2])}
+    )
 
     with pytest.raises(RuntimeError, match="Post-freeze down_proj live weight"):
         evaluator.evaluate_frozen_artifacts(
@@ -654,6 +654,7 @@ def test_live_weight_freeze_post_freeze_zeroing_and_consume_once_cache() -> None
         all_arts,
         base_model=base_model,
         sealed_guard=guard_missing,
+        edited_facts_by_b={4: facts_4},
         evaluator_rollout_tokens=2,
         evaluator_max_rollout_prompts=2,
     )
@@ -691,10 +692,11 @@ def test_live_weight_freeze_post_freeze_zeroing_and_consume_once_cache() -> None
     assert res1 == res2
 
     # Mutate weight after first eval and retry -> RuntimeError, looks stays 1!
-    with torch.no_grad():
-        get_mlp_down_proj_linear(
-            all_arts["ROME-SequentialRank1"].edited_model, 2
-        ).weight.add_(0.5)
+    rome = all_arts["ROME-SequentialRank1"]
+    assert rome.deployed_weights is not None
+    all_arts[rome.arm_name] = replace(
+        rome, deployed_weights={2: rome.deployed_weights[2] + 0.5}
+    )
     with pytest.raises(RuntimeError, match="Post-freeze down_proj live weight"):
         evaluator.evaluate_frozen_artifacts(
             base_model=base_model,
@@ -714,7 +716,13 @@ def test_sealed_split_access_guard_break_in_and_immutable_seal_f7() -> None:
 
     _model, _dev_split, guard = build_synthetic_factual_mini_world(max_edits=4)
     assert not guard.is_manifest_frozen
-    sha1 = guard.seal_pre_eval_freeze_manifest({"v": 1})
+    with pytest.raises(RuntimeError, match="unbound"):
+        guard.seal_pre_eval_freeze_manifest(
+            {"split_digests": {"p_audit_sealed_sha256": "unbound"}}
+        )
+    sha1 = guard.seal_pre_eval_freeze_manifest(
+        {"split_digests": {"p_audit_sealed_sha256": guard.sealed_bank_sha256}}
+    )
     assert guard.is_manifest_frozen
     assert guard.freeze_manifest_sha256 == sha1
     with pytest.raises(RuntimeError, match="already sealed"):
@@ -783,6 +791,19 @@ def test_true_sequential_accumulation_and_all_six_arms_export_f8() -> None:
     arms_at_64 = {r["arm_name"] for r in six_rows if r["num_edits_b"] == 64}
     assert arms_at_64 == set(ALL_SIX_MATCHED_ARM_NAMES)
     assert len(res["pareto_frontier_es_vs_kl_by_b"]["64"]) >= 1
+    assert res["pareto_frontier_s_edit_vs_downkl_by_b"]["64"] == [
+        "DualGram-JointRidge"
+    ]
+    for row in six_rows:
+        assert row["max_layer_weight_frob_sq"] == row["max_layer_weight_norm_sq"]
+    previous = torch.get_num_threads()
+    try:
+        torch.set_num_threads(2)
+        replay = run_f8_sequential_batch_capacity_falsifier()
+        assert replay["markdown_table"] == res["markdown_table"]
+        assert torch.get_num_threads() == 2
+    finally:
+        torch.set_num_threads(previous)
 
 
 def test_serial_microbatched_real_hf_qwen2_zero_clone_and_memory_table() -> None:
@@ -902,15 +923,15 @@ def test_post_freeze_trunk_mutation_and_schedule_mismatch_rejected_zero_looks() 
     base_model, dev_split, template_guard = build_synthetic_factual_mini_world(
         max_edits=2
     )
-    editor = SpectralMRIImplicitEditor()
-    challengers = MatchedAccessEditingChallengerSuite()
     evaluator = SealedEditingAuditEvaluator(rollout_tokens=2, max_rollout_prompts=2)
-
-    muat_art = editor.compile_edits(base_model, dev_split, (1, 2, 3), num_edits_b=2)
-    chal_arts = challengers.compile_all_challengers(
-        base_model, dev_split, (1, 2, 3), fixed_layer_idx=2, num_edits_b=2
-    )
-    all_arts = {MUAT_BUILDER_ARM_NAME: muat_art, **chal_arts}
+    all_arts = compile_sequential_accumulated_schedule(
+        base_model=base_model,
+        dev_split=dev_split,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=(2,),
+        zero_clone=False,
+    )[2]
     facts_2 = dev_split.p_opt_edits.slice_prefix(2)
 
     guard_s = template_guard.clone_fresh_unsealed()
@@ -918,6 +939,7 @@ def test_post_freeze_trunk_mutation_and_schedule_mismatch_rejected_zero_looks() 
         {2: all_arts},
         base_model=base_model,
         sealed_guard=guard_s,
+        edited_facts_by_b={2: facts_2},
         evaluator_rollout_tokens=2,
         evaluator_max_rollout_prompts=2,
     )
@@ -944,7 +966,7 @@ def test_post_freeze_trunk_mutation_and_schedule_mismatch_rejected_zero_looks() 
         isolated_head_model.lm_head.weight[0, 0] += 0.25
     tampered_arts = dict(all_arts)
     tampered_arts[MUAT_BUILDER_ARM_NAME] = replace(
-        muat_art, edited_model=isolated_head_model
+        all_arts[MUAT_BUILDER_ARM_NAME], edited_model=isolated_head_model
     )
     with pytest.raises(RuntimeError, match="Post-freeze trunk weight mutation"):
         evaluator.evaluate_frozen_schedule(
@@ -1434,6 +1456,8 @@ def test_item3_end_to_end_variable_length_masking_invariance_mini_and_qwen2() ->
             checkpoint_batch_sizes=(1,),
         ),
         base_model=mini_m,
+        sealed_guard=mini_guard,
+        edited_facts_by_b={1: mini_split.p_opt_edits.slice_prefix(1)},
     )
     s_tmp = mini_guard.seal_pre_eval_freeze_manifest(f_tmp)
     raw_sealed_bank = mini_guard.read_sealed_audit_split(
@@ -1653,6 +1677,21 @@ def test_astra_selected_window_projected_norm_and_amplification_recheck() -> Non
     assert dec_b2_strict.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
     assert dec_b2_strict.abstained is True
 
+    for witness, target in ((feats_4, y_w), (feats_4_b2, y_w2)):
+        capped = SpectralMRINullspaceRouter(
+            max_routed_layers=3,
+            max_allowed_routed_layers=3,
+            allow_policy_window_expansion=True,
+            policy_max_min_norm=550.0,
+            svd_tol=1e-12,
+        )
+        rejected = solve_routed_nullspace_linear_system(
+            capped, witness, target, ridge=0.0
+        )
+        assert rejected.routing_decision.abstained
+        assert rejected.routing_decision.obstruction_tag == POLICY_ILL_CONDITIONED_TAG
+        assert not rejected.layer_deltas
+
     # 2. Policy explicitly permits expansion K=3 -> 4: expands & satisfies 500 <= 550!
     router_expand = SpectralMRINullspaceRouter(
         tau_crowd=4.0,
@@ -1660,6 +1699,7 @@ def test_astra_selected_window_projected_norm_and_amplification_recheck() -> Non
         policy_max_min_norm=550.0,
         svd_tol=1e-12,
         allow_policy_window_expansion=True,
+        max_allowed_routed_layers=4,
     )
     sol_expand = solve_routed_nullspace_linear_system(
         router_expand, feats_4, y_w, ridge=0.0
@@ -1744,17 +1784,18 @@ def test_astra_sequential_prior_fact_accuracy_vs_conditioned_retention() -> None
             break
     assert chosen_prot_row is not None
 
-    # Make edit 1 (step t=1) share an anchor prompt in P_opt so H_{ell,proj} == 0 on
-    # all candidate layers -> MUAT abstains on step 1 (S_1 = False!), while steps 2 & 3
-    # are normal feasible facts that succeed (S_2 = True, S_3 = True)!
+    # Preserve the exact key collision while keeping token rows disjoint.
     new_edit_ids = dev_split.p_opt_edits.input_ids.clone()
     new_edit_ids[0] = chosen_prot_row[0]
     mod_edits = replace(dev_split.p_opt_edits, input_ids=new_edit_ids)
     mod_split = replace(dev_split, p_opt_edits=mod_edits)
-
-    # Confirm 4-role isolation still holds (P_opt internal overlap only, 0 cross-role)
-    iso = verify_editing_four_role_isolation(mod_split, guard)
-    assert iso["four_roles_disjoint"] is True
+    with pytest.raises(RuntimeError, match="D_edit"):
+        verify_editing_four_role_isolation(mod_split, guard)
+    with torch.no_grad():
+        embeddings = base_model.embed_tokens.weight
+        embeddings[319].copy_(embeddings[int(chosen_prot_row[0, 0])])
+    new_edit_ids[0, 0] = 319
+    assert verify_editing_four_role_isolation(mod_split, guard)["four_roles_disjoint"]
 
     sched_bs = (1, 2, 3)
     evaluator = SealedEditingAuditEvaluator(rollout_tokens=2, max_rollout_prompts=2)
@@ -1879,3 +1920,389 @@ def test_astra_sequential_prior_fact_accuracy_vs_conditioned_retention() -> None
     assert cond_ret_4 == pytest.approx(0.5)
 
 
+def test_v13_private_bank_and_required_sequential_fields() -> None:
+    base, dev, guard = build_synthetic_factual_mini_world(max_edits=8)
+    schedule = compile_sequential_accumulated_schedule(
+        base_model=base,
+        dev_split=dev,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=(1, 8),
+    )
+    facts = {b: dev.p_opt_edits.slice_prefix(b) for b in schedule}
+
+    def freeze(bank: EditingSealedSplitAccessGuard | None) -> dict[str, Any]:
+        return build_pre_eval_freeze_payload(
+            schedule,
+            sealed_guard=bank,
+            base_model=base,
+            edited_facts_by_b=facts,
+            evaluator_rollout_tokens=2,
+            evaluator_max_rollout_prompts=2,
+        )
+
+    with pytest.raises(ValueError, match="sealed_guard"):
+        freeze(None)
+    collision = SealedAuditEditingBank(
+        dev.p_val_paraphrases,
+        dev.p_val_neighbors_input_ids,
+        dev.p_opt_protected_input_ids,
+    )
+    bad = EditingSealedSplitAccessGuard(collision)
+    with pytest.raises(RuntimeError, match="collision"):
+        freeze(bad)
+    assert bad.authorized_sealed_looks == 0
+    doc = freeze(guard)
+    unbound = copy.deepcopy(doc)
+    unbound["split_digests"]["p_audit_sealed_sha256"] = "unbound"
+    with pytest.raises(RuntimeError, match="unbound"):
+        guard.seal_pre_eval_freeze_manifest(unbound)
+    evaluator = SealedEditingAuditEvaluator(2, 2)
+
+    def evaluate(bank: EditingSealedSplitAccessGuard = guard) -> Any:
+        return evaluator.evaluate_frozen_schedule(
+            base_model=base,
+            edited_facts_by_b=facts,
+            schedule_artifacts=schedule,
+            sealed_guard=bank,
+            expected_freeze_sha256=bank.freeze_manifest_sha256 or "",
+        )
+
+    # Forge a matching bank digest on a copied parent. Isolation must still run.
+    forged = copy.deepcopy(doc)
+    forged["split_digests"]["p_audit_sealed_sha256"] = bad.sealed_bank_sha256
+    bad.seal_pre_eval_freeze_manifest(forged)
+    with pytest.raises(RuntimeError, match="collision"):
+        evaluate(bad)
+    assert bad.authorized_sealed_looks == 0
+    guard.seal_pre_eval_freeze_manifest(doc)
+    original = guard._locked_sealed_bank
+    para = original.paraphrases
+    attacks = [
+        replace(
+            original,
+            paraphrases=replace(para, new_target_tokens=para.new_target_tokens.roll(1)),
+        ),
+        replace(original, hard_neighbors_input_ids=dev.p_val_neighbors_input_ids),
+        replace(original, capability_anchors_input_ids=dev.p_opt_protected_input_ids),
+        replace(original, paraphrases=replace(para, paraphrase_ids=("x",) * 8)),
+        replace(
+            original,
+            hard_neighbors_attention_mask=torch.ones_like(
+                original.hard_neighbors_input_ids
+            ),
+        ),
+        collision,
+    ]
+    alpha = "AlphaEdit-FixedSingleLayer"
+    builder = MUAT_BUILDER_ARM_NAME
+    changes = [
+        (
+            alpha,
+            {
+                "edit_protocol": "joint_batch_compiled",
+                "step_application_success_flags": (False,) * 8,
+            },
+        ),
+        (alpha, {"edit_protocol": "joint_batch_compiled"}),
+        (alpha, {"step_application_success_flags": (False,) * 8}),
+        (alpha, {"step_application_success_flags": (1,) * 8}),
+        (alpha, {"step_application_success_flags": (True,) * 7}),
+        (alpha, {"arm_name": builder}),
+        (
+            builder,
+            {
+                "frozen_p_opt_protected_input_ids": None,
+                "local_layer_protected_key_drift_deployed": 42.0,
+            },
+        ),
+        (builder, {"local_layer_protected_key_drift_deployed": 42.0}),
+        (builder, {"actual_realized_solution_residual": math.nan}),
+        (builder, {"opt_protected_downstream_kl_deployed": math.inf}),
+        (builder, {"total_weight_frob_sq": math.nan}),
+        (builder, {"frozen_p_val_paraphrases": None}),
+        (builder, {"endogenous_step_digests": ()}),
+    ]
+    for looks in (0, 1):
+        for altered in attacks:
+            guard._locked_sealed_bank = altered
+            with pytest.raises(RuntimeError, match="digest"):
+                evaluate()
+            guard._locked_sealed_bank = original
+            assert guard.authorized_sealed_looks == looks
+        for arm, patch in changes:
+            clean = schedule[8][arm]
+            schedule[8][arm] = replace(clean, **patch)
+            with pytest.raises(RuntimeError, match="SEALED_ADMISSION_DENIED"):
+                evaluate()
+            schedule[8][arm] = clean
+            assert guard.authorized_sealed_looks == looks
+        result = evaluate()
+        assert guard.authorized_sealed_looks == 1
+        result[8].clear()
+    guard._cached_eval_result[8][alpha] = replace(
+        guard._cached_eval_result[8][alpha], edit_efficacy_es=-1.0
+    )
+    with pytest.raises(RuntimeError, match="snapshot"):
+        evaluate()
+    assert guard.authorized_sealed_looks == 1
+
+
+def test_v13_numerical_floor_and_original_protection() -> None:
+    p = torch.tensor([[1.0, 0.0]], dtype=torch.float64)
+    h = torch.tensor([[1.0, 2.0**-48]], dtype=torch.float64)
+    y = torch.ones(1, 1, dtype=torch.float64)
+    router = SpectralMRINullspaceRouter()
+    dec = router.route({0: (h, p)}, y)
+    assert dec.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
+    assert dec.numerical_truncation_vs_infeasibility == (
+        "numerical_floor_truncation_ill_conditioned"
+    )
+    assert dec.norm_lower_bound == pytest.approx(2.0**48)
+    multi_h = torch.diag(torch.tensor([1.0, 2.0**-48], dtype=torch.float64))
+    multi = router.route({0: (multi_h, p[:0])}, y.expand(2, 1))
+    assert multi.regime == "REGIME_3B_ILL_CONDITIONED_POLICY_ABSTENTION"
+    assert multi.norm_lower_bound > 1e13
+    assert router.route({0: (p, p)}, y).regime == "REGIME_3A_HARD_IMPOSSIBILITY"
+    h = torch.tensor([[0.0, 1.0]], dtype=torch.float64)
+    p = torch.diag(torch.tensor([1.0, 5e-7], dtype=torch.float64))
+    for scale in (1, 1000000):
+        sol = solve_routed_nullspace_linear_system(router, {0: (h, p)}, y * scale)
+        assert sol.routing_decision.protection_mode == "truncated_effective_nullspace"
+        assert sol.routing_decision.obstruction_tag == POLICY_ILL_CONDITIONED_TAG
+        assert not sol.layer_deltas
+    relaxed = SpectralMRINullspaceRouter(max_protected_leakage_tol=1e-6)
+    sol = solve_routed_nullspace_linear_system(relaxed, {0: (h, p)}, y, ridge=0.0)
+    assert sol.max_protected_leakage_frobenius == pytest.approx(5e-7)
+    assert sol.routing_decision.protection_mode == "truncated_effective_nullspace"
+    tiny_p = torch.diag(torch.tensor([1.0, 1e-16], dtype=torch.float64))
+    tiny_basis = ImplicitNullspaceBasis.from_protected_features(tiny_p, svd_tol=1e-6)
+    assert tiny_basis.has_truncated_singular_values is True
+    tiny_dec = router.route({0: (h, tiny_p)}, y)
+    assert tiny_dec.protection_mode == "truncated_effective_nullspace"
+    # Verify rank/truncation shortcut agrees 100% with direct SVD as both rank and
+    # top singular value s0 evolve across sequential and arbitrary row appends.
+    cbox: list[Any] = [None]
+    rows_seq = [
+        torch.tensor([[1.0, 0.0, 0.0, 0.0, 0.0]], dtype=torch.float64),
+        torch.tensor([[1.0, 1e-9, 0.0, 0.0, 0.0]], dtype=torch.float64),
+        torch.tensor([[0.0, 0.0, 50.0, 0.0, 0.0]], dtype=torch.float64),
+        torch.tensor([[0.0, 1.0, 0.0, 0.0, 0.0]], dtype=torch.float64),
+        torch.tensor([[0.0, 0.0, 0.0, 1e4, 0.0]], dtype=torch.float64),
+    ]
+    probe_t = torch.tensor([[0.0, 0.0, 0.0, 0.0, 1.0]], dtype=torch.float64)
+    for idx in range(1, len(rows_seq) + 1):
+        p_sub = torch.cat(rows_seq[:idx], dim=0)
+        next_t = rows_seq[idx] if idx < len(rows_seq) else probe_t
+        tr_out = [False]
+        rk, _, _, _, _, _ = _protected_rank_and_proj_row_1row(
+            next_t,
+            p_sub,
+            svd_tol=1e-6,
+            carry_box=cbox,
+            save_for_next_append=True,
+            has_truncated_out=tr_out,
+        )
+        sv_ref = torch.linalg.svdvals(p_sub)
+        tau_ref = float(sv_ref[0].item()) * 1e-6
+        rk_ref = int((sv_ref > tau_ref).sum().item())
+        tr_ref = bool(rk_ref < min(p_sub.shape) and float(sv_ref[rk_ref].item()) > 0.0)
+        assert rk == rk_ref
+        assert tr_out[0] is tr_ref
+
+
+def test_v13_deployed_weight_small_orthogonal_tamper_rejected() -> None:
+    base, dev, guard = build_synthetic_factual_mini_world(max_edits=8)
+    schedule = compile_sequential_accumulated_schedule(
+        base_model=base,
+        dev_split=dev,
+        candidate_layers=(1, 2, 3),
+        fixed_layer_idx=2,
+        checkpoint_batch_sizes=(1, 8),
+    )
+    facts = {b: dev.p_opt_edits.slice_prefix(b) for b in schedule}
+    doc = build_pre_eval_freeze_payload(
+        schedule,
+        sealed_guard=guard,
+        base_model=base,
+        edited_facts_by_b=facts,
+        evaluator_rollout_tokens=2,
+        evaluator_max_rollout_prompts=2,
+    )
+    alpha = "AlphaEdit-FixedSingleLayer"
+    clean_art = schedule[8][alpha]
+    assert clean_art.deployed_weights is not None
+    ell = next(iter(clean_art.deployed_weights))
+    tampered_weights = {k: v.clone() for k, v in clean_art.deployed_weights.items()}
+    tampered_weights[ell][0, 0] += 5e-3
+    schedule[8][alpha] = replace(clean_art, deployed_weights=tampered_weights)
+
+    with pytest.raises(RuntimeError, match="Post-freeze down_proj"):
+        build_pre_eval_freeze_payload(
+            schedule,
+            sealed_guard=guard,
+            base_model=base,
+            edited_facts_by_b=facts,
+            evaluator_rollout_tokens=2,
+            evaluator_max_rollout_prompts=2,
+        )
+    assert guard.authorized_sealed_looks == 0
+
+    forged = copy.deepcopy(doc)
+    tampered_live = compute_live_model_weight_digests(
+        base, _down_proj_weight_overrides=tampered_weights
+    )
+    forged["realized_entries_by_b"]["8"][alpha]["down_proj_live_sha256"] = (
+        tampered_live["down_proj_live_sha256"]
+    )
+    freeze_sha = guard.seal_pre_eval_freeze_manifest(forged)
+    evaluator = SealedEditingAuditEvaluator(2, 2)
+    with pytest.raises(
+        RuntimeError, match=r"SEALED_ADMISSION_DENIED.*Post-freeze down_proj"
+    ):
+        evaluator.evaluate_frozen_schedule(
+            base_model=base,
+            edited_facts_by_b=facts,
+            schedule_artifacts=schedule,
+            sealed_guard=guard,
+            expected_freeze_sha256=freeze_sha,
+        )
+    assert guard.authorized_sealed_looks == 0
+
+
+def test_v13_storage_and_masked_logit_peaks() -> None:
+    from torch.multiprocessing.reductions import StorageWeakRef
+    from torch.utils._python_dispatch import TorchDispatchMode
+    from transformers import AutoModelForCausalLM, Qwen2Config
+
+    class PeakTracker(TorchDispatchMode):
+        def __init__(self) -> None:
+            super().__init__()
+            self.live: set[StorageWeakRef] = set()
+            self.peak = 0
+            self.full_logits = 0
+
+        def __torch_dispatch__(
+            self, func: Any, types: Any, args: Any = (), kwargs: Any = None
+        ) -> Any:
+            result = func(*args, **(kwargs or {}))
+            for x in result if isinstance(result, tuple) else (result,):
+                if not isinstance(x, torch.Tensor) or x.dtype != torch.float64:
+                    continue
+                if x.ndim == 3 and x.shape[-1] == 320:
+                    self.full_logits += 1
+                if tuple(x.shape) in {(48, 83), (83, 48), (48 * 83,)}:
+                    self.live = {ref for ref in self.live if not ref.expired()}
+                    self.live.add(StorageWeakRef(x.untyped_storage()))
+                    self.peak = max(self.peak, len(self.live))
+            return result
+
+    _, dev, guard = build_synthetic_factual_mini_world(max_edits=12)
+    config = Qwen2Config(
+        vocab_size=320,
+        hidden_size=48,
+        intermediate_size=83,
+        num_hidden_layers=4,
+        num_attention_heads=4,
+        num_key_value_heads=2,
+        max_position_embeddings=64,
+        tie_word_embeddings=False,
+    )
+    model = AutoModelForCausalLM.from_config(config).eval()
+    calls = []
+
+    def record(_module: Any, _args: Any, kwargs: Any) -> None:
+        calls.append(len(kwargs["input_ids"]))
+
+    model.register_forward_pre_hook(record, with_kwargs=True)
+    ev = SealedEditingAuditEvaluator(2, 2)
+    padded = _pad_fact_set_variable(dev.p_opt_edits)
+    tracker = PeakTracker()
+    with tracker:
+        logits = ev._last_logits_fp64(model, padded.input_ids, padded.attention_mask)
+        ref = ev._last_logits_fp64(model, dev.p_opt_edits.input_ids)
+        torch.testing.assert_close(logits, ref, atol=1e-5, rtol=1e-5)
+        dev = replace(dev, p_opt_edits=padded)
+        schedule = compile_sequential_accumulated_schedule(
+            base_model=model,
+            dev_split=dev,
+            candidate_layers=(1, 2, 3),
+            fixed_layer_idx=2,
+            checkpoint_batch_sizes=(1, 12),
+        )
+        facts = {b: dev.p_opt_edits.slice_prefix(b) for b in schedule}
+        payload = build_pre_eval_freeze_payload(
+            schedule,
+            base_model=model,
+            edited_facts_by_b=facts,
+            sealed_guard=guard,
+            evaluator_rollout_tokens=2,
+            evaluator_max_rollout_prompts=2,
+        )
+        ev.evaluate_frozen_schedule(
+            base_model=model,
+            edited_facts_by_b=facts,
+            schedule_artifacts=schedule,
+            sealed_guard=guard,
+            expected_freeze_sha256=guard.seal_pre_eval_freeze_manifest(payload),
+        )
+    assert max(calls) <= 8
+    assert 0 < tracker.peak <= 2
+    assert tracker.full_logits == 0
+    for row in compute_1b_8b_five_component_memory_table():
+        assert row["sizing_scope"] == "prospective_unmeasured"
+        assert row["host_cpu_ram_peak_mib"] > 0
+        assert row["gpu_vram_peak_mib"] > row["base_bf16_weights_mib"]
+
+
+def test_v13_central_cap_and_historical_pins(monkeypatch: pytest.MonkeyPatch) -> None:
+    from model_zoo.muat_lib.harness import billing_guard as billing
+
+    root = Path(__file__).resolve().parents[3]
+    driver = root / "milestones/scripts/modal_flagship2_spectral_mri_editing.py"
+    monkeypatch.setitem(sys.modules, "modal", MagicMock())
+    namespace = runpy.run_path(str(driver))
+    assert len(namespace["verify_preserved_v1_artifacts"](root)) == 6
+    factory = namespace["_central_guard"]
+    monkeypatch.setattr(billing, "resolve_shared_billing_registry_path", lambda: driver)
+    with pytest.raises(RuntimeError, match="central locked"):
+        factory()
+    # Substitute an existing file as a sentinel and forbid all ledger writes.
+    monkeypatch.setattr(
+        billing, "CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH", driver
+    )
+    guard = factory()
+    study = namespace["FLAGSHIP2_STUDY_ID"]
+    data = {
+        "study_subcaps_usd": {study: 1.1},
+        "global_project_cap_usd": 50.0,
+        "provider_settled_apps": {"a": {"study_id": study, "cost_usd": 0.4}},
+        "entries": [
+            {"study_id": study, "status": status, "reserved_upper_bound_usd": 0.35}
+            for status in ("RESERVED", "FAILED_RETAINED_FULL_RESERVATION")
+        ],
+    }
+    monkeypatch.setattr(
+        billing.ProjectBillingGuard, "_load_registry_unlocked", lambda _: data
+    )
+    monkeypatch.setattr(guard, "_exclusive_registry_lock", MagicMock())
+    save = MagicMock()
+    monkeypatch.setattr(guard, "_save_registry_unlocked", save)
+    spec = billing.BatchReservationSpec(study, "test", 240, 1, 0.28)
+    cap = guard.read_study_cap()
+    with pytest.raises(billing.BillingCapExceededError):
+        guard.reserve_batch(spec, study_subcap_usd=cap, actual_worker_timeout_sec=240)
+    data["study_subcaps_usd"][study] = 1.0
+    with pytest.raises(RuntimeError, match="cap changed"):
+        guard.reserve_batch(spec, study_subcap_usd=cap, actual_worker_timeout_sec=240)
+    data["study_subcaps_usd"][study] = 1.30
+    data["provider_settled_apps"]["a"]["cost_usd"] = 0.54
+    cap_130 = guard.read_study_cap()
+    cpu_spec = billing.BatchReservationSpec(
+        study, "flagship2_phase2a_cpu_verify_v1_3", 240, 1, 0.28
+    )
+    with pytest.raises(RuntimeError, match="review reserve"):
+        guard.reserve_batch(
+            cpu_spec, study_subcap_usd=cap_130, actual_worker_timeout_sec=240
+        )
+    save.assert_not_called()
