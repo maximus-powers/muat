@@ -1,10 +1,10 @@
 {
   "schema_version": "1.1.0",
-  "updated_at": "2026-12-11T09:50:00Z",
+  "updated_at": "2026-12-12T22:05:00Z",
   "active_branch": "main",
-  "origin_main_fast_forward_wave8_sha": "d7dec20b10ae6dbbdc3f24aafa97594ad18303f0",
-  "global_total_project_cap_usd": 50.0,
-  "all_time_total_project_effective_usd": 29.943322,
+  "origin_main_fast_forward_wave8_sha": "d6af4abcf3ddd338064b39bc43fa3d7ad311ec40",
+  "global_total_project_cap_usd": 82.0,
+  "all_time_total_project_effective_usd": 80.618455,
   "lean_extensions_wave6_approved_sha": "a75d50e4fe5090c38ce556778278914653a7d00c",
   "lean_extensions_wave7_approved_sha": "3f31a51c69050d2fd79227038f6a9a37340e40e2",
   "lean_extensions_wave7_main_merge_sha": "5a24bc2f856213f064722474ca23a47bc22cfc76",
@@ -194,7 +194,9 @@
       "owner_role": "carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-00"],
+      "depends_on": [
+        "S0-00"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Frozen Spec/*.lean v2 (0 sorry, 0 ': True', 33 1-to-1 bound decls, cone=a5a98f432b933677); queued for S0-04 R2",
@@ -212,7 +214,9 @@
       "owner_role": "neon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-00"],
+      "depends_on": [
+        "S0-00"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: baseline 25:13 replayed; NVMe Mathlib v4.16.0 image cached (full=35.44s, leaf=8.57s, falsifier=15.87ms); 4 Sprint 0 proofs verified (0 sorry)",
@@ -229,7 +233,9 @@
       "owner_role": "neon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-02"],
+      "depends_on": [
+        "S0-02"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: ci_verify.py enforces spec_lock.json SHA-256, #print axioms whitelist, Spec-Proof type bindings, and generation-stamped sync.sh",
@@ -248,7 +254,10 @@
       "owner_role": "carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-01", "S0-02"],
+      "depends_on": [
+        "S0-01",
+        "S0-02"
+      ],
       "attempts": 2,
       "max_attempts": 2,
       "next_command": "Completed: Astra S0-04 APPROVED at commit 7bc589bd540942e83a5950ebf1fb1a87ae72c375 (cone a5a98f432b93367770c852e40c96d7bf151b77f4c8ce2e7af2cfd191ecbb9d96, checker 90850c3ed735be6875d3fcfb6c374a53cfdb2b153e9443135e0ee8b11bc34fbb)",
@@ -265,7 +274,10 @@
       "owner_role": "neon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-00", "S0-03"],
+      "depends_on": [
+        "S0-00",
+        "S0-03"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: zoo_factory.py v1.1 + 108-subject row-disjoint Zoo-0 cached on modal://muat-zoos & private HF maximuspowers/muat-zoo-0-v1 (db581e9)",
@@ -282,7 +294,9 @@
       "owner_role": "neon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-05"],
+      "depends_on": [
+        "S0-05"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: empirical blinded knockout & coupled forward-pass diagnostics + failing negative controls recorded in zoo0_manifest.json (0 sealed looks)",
@@ -298,7 +312,10 @@
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-03", "S0-04"],
+      "depends_on": [
+        "S0-03",
+        "S0-04"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (12/12 ProbeTomography 0-sorry + off-bank x=0.8 zeroed-weight forward scorer reproduced)",
@@ -316,7 +333,10 @@
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["S0-03", "S0-04"],
+      "depends_on": [
+        "S0-03",
+        "S0-04"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (5/5 SymmetryCollapse 0-sorry, 0 open paper obligations)",
@@ -333,7 +353,11 @@
       "owner_role": "hydrogen->neon->carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["M1-01", "M2-01", "S0-06"],
+      "depends_on": [
+        "M1-01",
+        "M2-01",
+        "S0-06"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (7/7 AdditiveSuperposition 0-sorry)",
@@ -350,7 +374,11 @@
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["M1-01", "M2-01", "M3-01"],
+      "depends_on": [
+        "M1-01",
+        "M2-01",
+        "M3-01"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: Astra TRACK A APPROVED at ff9f40c (5/5 MuatSynthesis 0-sorry + spline measurements reproduced)",
@@ -368,7 +396,10 @@
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["M3-01", "S0-05"],
+      "depends_on": [
+        "M3-01",
+        "S0-05"
+      ],
       "attempts": 2,
       "max_attempts": 2,
       "next_command": "Completed: CORE M1-M5 APPROVED & M4-01 APPROVED by Astra at 66b0aa8175e99950ae4868f0e302f7d0ad3eedfd (4/4 ComputeLeverage 0-sorry + exact replay of all scorecard fields & 4 PNGs)",
@@ -388,7 +419,10 @@
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
       "status": "done",
-      "depends_on": ["M5-01", "M4-01"],
+      "depends_on": [
+        "M5-01",
+        "M4-01"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "Completed: M6-01 SEALED AGGREGATE AUDIT APPROVED by Astra at 709319a9da69fddba7a656aa66fd64f4e1302fac (receipt SHA-256 3ac13df7b930593ac799f34cf96b8b4f055471fd95d1e424a5c0aec2524d9ebd; 117/117 gates, 56/56 margins, 14/14 scope checks, $4.59302134 / $12.00 billed)",
@@ -423,7 +457,9 @@
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
       "status": "in_progress",
-      "depends_on": ["M6-01"],
+      "depends_on": [
+        "M6-01"
+      ],
       "attempts": 1,
       "max_attempts": 2,
       "next_command": "All 3 parallel <=10M empirical tracks (Lane A Real-HF Stage 2 v1.2.4 PR #7 59317528, Lane B 3-Scale B=1..10 Complexity Sweep v1.1 PR #8 21d7197a, Lane C Full-Ckpt INT8/INT4 -> FP32 Transfer v1.3 PR #9 d7dec20b) and Wave-7 75/75 Lean 4.16.0 proofs (PR #6 5a24bc2f) are adversarially verified and merged on main ($29.742655 / $50.00 reconciled spend, 0 Real-HF sealed looks). Ready for Max's next direction (Wave-8 Lean #76 OBS-CAND-WAVE8-RELU-KINK, S1-R Prior-Inc-3 follow-on, or synthesis).",
@@ -551,15 +587,41 @@
       "title": "Zoo-2 (SmolLM2/Qwen2.5 100M-1B Open LLMs + Zoo-2B) -> Zoo-3 (Multi-Family HF)",
       "owner_role": "neon->carbon",
       "independent_reviewer": "astra",
-      "status": "blocked",
-      "depends_on": ["M6-02"],
-      "attempts": 0,
-      "max_attempts": 2,
-      "next_command": "STRICTLY HELD AT $0 OVERNIGHT: Hard stop at 10M params (M6-02B S6); do NOT touch 100M+ LLMs, Zoo-3, H0-H5 Horizons, or public releases",
-      "artifacts": [
-        "milestones/MODEL_ZOOS.md"
+      "status": "done",
+      "depends_on": [
+        "M6-02"
       ],
-      "notes": "Strictly held at $0 spend per Max's overnight ceiling."
+      "attempts": 1,
+      "max_attempts": 2,
+      "next_command": "Completed Stage-1 Flagship 1 (<=2.0B, PR #12 c6dd6d77, OBS-030) and Flagship 2 (<=1.7B, PR #13 d6af4abc, OBS-031), both Astra P0 signed off and merged on main ($24.034316 settled Modal spend). Track 3 Stage-2 MUAT-8B (3B-8B) prep remains parked at ca790a87418efa3414e138d62c8b3025c4e9a73d ($0 Stage-2 GPU) awaiting Max direction.",
+      "artifacts": [
+        "milestones/06_empirical_and_open_llms/FLAGSHIP1_HYPER_DECODER_PREREG.md",
+        "milestones/06_empirical_and_open_llms/stage1b_runs/stage1b_v1_10_f168eb80_20261212T1719Z/FLAGSHIP1_STAGE1_REPORT.md",
+        "milestones/06_empirical_and_open_llms/stage1b_runs/stage1b_v1_10_f168eb80_20261212T1719Z/EXECUTION_PROVENANCE_DISCLOSURE.md",
+        "milestones/06_empirical_and_open_llms/stage1b_runs/stage1b_v1_10_f168eb80_20261212T1719Z/flagship1_stage1_results_v1_10.json",
+        "milestones/06_empirical_and_open_llms/stage1b_runs/stage1b_v1_10_f168eb80_20261212T1719Z/muat_hf_atlas.json",
+        "milestones/06_empirical_and_open_llms/FLAGSHIP2_SPECTRAL_MRI_EDITING_PREREG.md",
+        "milestones/06_empirical_and_open_llms/FLAGSHIP2_STAGE1_REPORT.md",
+        "milestones/06_empirical_and_open_llms/FLAGSHIP2_STAGE1_EXECUTION_PROVENANCE_AND_DISCLOSURES.md",
+        "milestones/06_empirical_and_open_llms/flagship2_phase2b_stage1_results.json"
+      ],
+      "notes": "Authorized by Max inside $100.00 Modal ceiling; Astra P0 signed off PR #12 (848ca0d8 -> c6dd6d77) and PR #13 (12261e17 -> d6af4abc); 0 public HF uploads; Track 3 Stage-2 MUAT-8B prep parked at ca790a87."
     }
-  ]
+  ],
+  "all_time_settled_modal_provider_usd": 24.034316,
+  "flagship1_stage1b_v1_10_manifest_sha256": "f168eb80d3a820d1d50c98d65d964c249f61c11335ae86e3ced6453b101228c7",
+  "flagship1_stage1b_v1_10_preflight_receipt_sha256": "d0c9dc486777a6d209575e97d8a04cb51cdb9db66e96ceabfcbec00472f84b4c",
+  "flagship1_stage1b_v1_10_pre_eval_freeze_sha256": "6c35c145b455a63517dd3e7f62f0216d83aac21806b012cb23fd42a6f3704718",
+  "flagship1_stage1b_v1_10_report_sha256": "4eda75e3c5a1295334651eb59caa2757068f1ba8abffe0e6335b30420cd6000e",
+  "flagship1_stage1b_v1_10_results_sha256": "7a673568be246336ebf21a4c8729c95020c2f2b418766892bd5ded4c40eeb695",
+  "flagship1_stage1b_v1_10_atlas_sha256": "b617cd12877f6248917971890c15fd00a272941e4c8b326476d38126cc102b81",
+  "flagship1_stage1b_v1_10_disclosure_sha256": "ad6c17db8fc436b13532c0870dcc825afc85c002e940536394ea4e403d3aadc8",
+  "flagship1_stage1b_v1_10_main_merge_sha": "c6dd6d775dc23f15253797d32a498d0297f2f310",
+  "flagship2_stage1_v1_4_manifest_sha256": "bac1fd12d98ed4d4963e409a161d2d02add7b24b597a988002aaea978a8657a4",
+  "flagship2_stage1_v1_4_preflight_receipt_sha256": "65b8b7861506953190c88ede3a58720d535571488feb5073c2024922c52a218c",
+  "flagship2_stage1_v1_4_report_sha256": "1bbb7d6e60f27ec94e7f9f749e9379325b1ebdd9a3a065c4e587e62713441cdc",
+  "flagship2_stage1_v1_4_results_sha256": "ec250b860924c222740e8328f93c959dcbea23866fe8a45ccf9775eae18f3c87",
+  "flagship2_stage1_v1_4_disclosure_sha256": "ac3f277ff142a2b1909400aacfef994e24e99ec758dec03a4ebf22ed9aa0352d",
+  "flagship2_stage1_v1_4_main_merge_sha": "d6af4abcf3ddd338064b39bc43fa3d7ad311ec40",
+  "flagship1_stage2_8b_prep_parked_sha": "ca790a87418efa3414e138d62c8b3025c4e9a73d"
 }

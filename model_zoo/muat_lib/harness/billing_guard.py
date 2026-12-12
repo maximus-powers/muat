@@ -128,6 +128,238 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-yp2Eoi6DcLHXLtSfMNcFmX": "lane_c_full_quant_transfer",
     "ap-1JWRpKaog3Q9tSTGRp1K5j": "lane_c_full_quant_transfer",
     "ap-6MZAvtu5qlSpMKnfI8FEjP": "lane_c_full_quant_transfer",
+    # Flagship 1 MUAT-Atlas & Hyper-TANGENT apps (booked once per ID)
+    "ap-j3Nyms6AESSIvjOA983lOd": "flagship1_hyper_decoder",
+    "ap-Lu21krqrk3DIH7pwlGPswp": "flagship1_hyper_decoder",
+    "ap-IoJ5XqzfVXBo5A3fp7DvG2": "flagship1_hyper_decoder",
+    "ap-9q1ElXnJfUk7WFYih0VEpP": "flagship1_hyper_decoder",
+    "ap-92qAcwpfnmOX3F2UGSDqHa": "flagship1_hyper_decoder",
+    "ap-xcLl0nMLlU1o0YcTvdL8Si": "flagship1_hyper_decoder",
+    "ap-Gx2cEdWnjsp1GchWD1oLj2": "flagship1_hyper_decoder",
+    "ap-oB6YhXqjCgaCGLAsVgXH9l": "flagship1_hyper_decoder",
+    "ap-VjhEziXFb0hw55NTcyOGgx": "flagship1_hyper_decoder",
+    "ap-jYd4bOvF3VdM679VaasWia": "flagship1_hyper_decoder",
+    "ap-XXH9kAI3UJBofZFNkupVPJ": "flagship1_hyper_decoder",
+    "ap-AtDobIvwmWw2Z4dwvx7Del": "flagship1_hyper_decoder",
+    "ap-LzIaqk5sqTbUtf0vSJzcPT": "flagship1_hyper_decoder",
+    "ap-3hKrSAKD5CtTnxMZrL0Jmd": "flagship1_hyper_decoder",
+    "ap-CrmKJJi7zznNWHd6sfc32t": "flagship1_hyper_decoder",
+    "ap-oRpL1pCzsmltuITIAjLn2A": "flagship1_hyper_decoder",
+    "ap-Z4Z3c0FpRGCRPTryQKsHBL": "flagship1_hyper_decoder",
+    "ap-Y4CC1j7KQRAYol6nOmfTZu": "flagship1_hyper_decoder",
+    "ap-At2wGPPvh0nbRuggTJLlNS": "flagship1_hyper_decoder",
+    "ap-23W1ERn4Sl9fBEfdK2rxve": "flagship1_hyper_decoder",
+    "ap-MQ7I1xolEA4F3zpevasKUq": "flagship1_hyper_decoder",
+    "ap-TMv3Tq8UXE3vft242okeum": "flagship1_hyper_decoder",
+    "ap-l35QfpcBOpXn9ujf6CzpB9": "flagship1_hyper_decoder",
+    "ap-q5NDkeiWZRLjiFabJCw5Ed": "flagship1_hyper_decoder",
+    "ap-q210XSFnhUZV21E1rvc1XV": "flagship1_hyper_decoder",
+    "ap-jE1JOJjXJ3WtcxKAvMZsPz": "flagship1_hyper_decoder",
+    "ap-mcsOtgoiaPorwnnMuuHzcz": "flagship1_hyper_decoder",
+    "ap-uBLnFkWdCQ4Dm8pk5FPBu8": "flagship1_hyper_decoder",
+    "ap-MKcyoG8aFV4ksBQcC3ebrn": "flagship1_hyper_decoder",
+    "ap-yWHMmP4omDIZmeClkz7gQ5": "flagship1_hyper_decoder",
+    "ap-cLKSdDrSRZMQyHCZo9vZkK": "flagship1_hyper_decoder",
+    "ap-Ij3CNUiJOAyj2vNBFftrGn": "flagship1_hyper_decoder",
+    "ap-1k8YfUkciPhBHZMrlPZlAF": "flagship1_hyper_decoder",
+    "ap-WcYG2Rk312QpMWpnqnjG7V": "flagship1_hyper_decoder",
+    "ap-KjUiFW9psHE6ylYcg3grub": "flagship1_hyper_decoder",
+    "ap-Rd0MDmde25IIxr6ZrK8g9q": "flagship1_hyper_decoder",
+    "ap-S7dSZcjBYeZ2tj6sDHQwdE": "flagship1_hyper_decoder",
+    "ap-umycma2PZjwUDO2KjK6jpg": "flagship1_hyper_decoder",
+    "ap-6681VxegknH4Luyeo4VxUB": "flagship1_hyper_decoder",
+    "ap-56LauWoFvazZYCVnOSzYWf": "flagship1_hyper_decoder",
+    "ap-gDs3NpdVNIkiGsSsZGg3JC": "flagship1_hyper_decoder",
+    "ap-pHK1fGg0tnFZWKULvclCx5": "flagship1_hyper_decoder",
+    "ap-JRCywEZTHzQEsLdABx1nwc": "flagship1_hyper_decoder",
+    "ap-ChgS3Hc5XmQb89Um0N2wbX": "flagship1_hyper_decoder",
+    "ap-JaqxIcrJHXU1TRUoQjjjfE": "flagship1_hyper_decoder",
+    "ap-BBRSj7Bdapzcnpr66pT5sO": "flagship1_hyper_decoder",
+    "ap-miAIk0NCUyxr3yDIF7nCJJ": "flagship1_hyper_decoder",
+    "ap-JJZ7aCmdMfeoacF2WYunkf": "flagship1_hyper_decoder",
+    "ap-QMWk6zAjlHzLNlZtZkbEAm": "flagship1_hyper_decoder",
+    "ap-yHPCtZVnMa6SA4dEbupugV": "flagship1_hyper_decoder",
+    "ap-5EVSir7y4SPFI4H2a0UMu8": "flagship1_hyper_decoder",
+    "ap-IpkylvTX2uB3etp3o1oDK5": "flagship1_hyper_decoder",
+    "ap-iuJPVhyrLzaVrDKMazPVEr": "flagship1_hyper_decoder",
+    "ap-dgV7oRo7nCDnV9FxsK79cr": "flagship1_hyper_decoder",
+    "ap-NIwcpZiE5ZQBUA1jm9cnkr": "flagship1_hyper_decoder",
+    "ap-xfxQwjGaRBLqDcvJM1Noz0": "flagship1_hyper_decoder",
+    "ap-FJVkkwEA3vmeMNWma1fwvJ": "flagship1_hyper_decoder",
+    "ap-mzfkr0I6APGghLN11L8qDZ": "flagship1_hyper_decoder",
+    "ap-rRtzJ6xIOYLc7DkHAxOKqW": "flagship1_hyper_decoder",
+    "ap-vmvqVre4MsT3LkV2cs9Ar7": "flagship1_hyper_decoder",
+    "ap-aH0Fr7dsfex8c1NZl87xAS": "flagship1_hyper_decoder",
+    "ap-URDN4fulkhl1Ks99mlsXm1": "flagship1_hyper_decoder",
+    "ap-6T8WGnanSLuUKuCkDbi0qe": "flagship1_hyper_decoder",
+    "ap-PtifpOTQfkepjmOwCDpomQ": "flagship1_hyper_decoder",
+    "ap-EEdiKODykZVpB13LDSF9SU": "flagship1_hyper_decoder",
+    "ap-v2lKT9hObdCy6ITa7mr8UV": "flagship1_hyper_decoder",
+    "ap-3DxnBU3KRFRGeT1982bJhi": "flagship1_hyper_decoder",
+    "ap-yVdQ03Xw9olzRkdZ7hmpaM": "flagship1_hyper_decoder",
+    "ap-oQpMRjnI0yGJFqn6VkDvcz": "flagship1_hyper_decoder",
+    "ap-tXQ7Ir6EFipIWPtCxLcbeU": "flagship1_hyper_decoder",
+    "ap-AXUFEfSCeOBhBun2mazwkp": "flagship1_hyper_decoder",
+    "ap-WF5qu6lSThwKjjlHmGkb4J": "flagship1_hyper_decoder",
+    "ap-3VlmAMeJXPM8ZrHmm3wODv": "flagship1_hyper_decoder",
+    "ap-vGKGOip4T7jwIBGe0KovQW": "flagship1_hyper_decoder",
+    "ap-i8yw4iuQmGJgNpbJCoPIbx": "flagship1_hyper_decoder",
+    "ap-vsSsZ7qMXpfPDjhNt2snce": "flagship1_hyper_decoder",
+    "ap-DaFSuUtjusNg6lJKZlYD84": "flagship1_hyper_decoder",
+    "ap-EazJ0M3xOo4qQCBCobLJQy": "flagship1_hyper_decoder",
+    "ap-CTORnRnO1RRqbMtcsaDwwr": "flagship1_hyper_decoder",
+    "ap-F3b7SseapAvLtAnhgjpt3z": "flagship1_hyper_decoder",
+    "ap-y98PJz5ojGy2r5UHZVAOmB": "flagship1_hyper_decoder",
+    "ap-IteSNFeIIYQizkRDCf615L": "flagship1_hyper_decoder",
+    "ap-MqeBKniYziQpBG52vIW5ue": "flagship1_hyper_decoder",
+    "ap-PExCR89JcqPQyfpuWnjn13": "flagship1_hyper_decoder",
+    "ap-HyTiqqLT628uodBkm2bys7": "flagship1_hyper_decoder",
+    "ap-sUaM064XyMUFG2IhggN6Tf": "flagship1_hyper_decoder",
+    "ap-7IMyrVrKPn0i3sgZKTmrW9": "flagship1_hyper_decoder",
+    "ap-b2gvWDEIZItmCzVbMH8iVq": "flagship1_hyper_decoder",
+    "ap-AZ39LPlmfIlkvEnWUVc4FU": "flagship1_hyper_decoder",
+    "ap-xI1GAckf1X9wlhwKJx2zlJ": "flagship1_hyper_decoder",
+    "ap-XRh6FGkE3P2hPOXxMqLKwI": "flagship1_hyper_decoder",
+    "ap-GDZyFCVhOhZs74tFu6hi2J": "flagship1_hyper_decoder",
+    "ap-CfXr2aRBYoO3b8mmgDnG6U": "flagship1_hyper_decoder",
+    "ap-S76qVXGtjSshIQav1MImLL": "flagship1_hyper_decoder",
+    "ap-XITVSZXVTEIJc4RglzIchM": "flagship1_hyper_decoder",
+    "ap-XiuDioKnQdAbWiEVtMVJLJ": "flagship1_hyper_decoder",
+    # Track 3 Flagship 1 Stage-2 MUAT-8B 3B-8B CPU Prep apps (booked once per ID)
+    "ap-yfrAcytwTS4hlqvJe2rC07": "flagship1_stage2_8b_prep",
+    "ap-BLvENGdgQOQZpqhii2NdBG": "flagship1_stage2_8b_prep",
+    "ap-vdQnxuoqKjMgYuLfL3Fcub": "flagship1_stage2_8b_prep",
+    "ap-AKE5ouK26mpXloTQ16OaG2": "flagship1_stage2_8b_prep",
+    "ap-h4A08dCcyhLjKqsgYOFQ8N": "flagship1_stage2_8b_prep",
+    "ap-KWV2Sj9NO20EQgpFPTDlm1": "flagship1_stage2_8b_prep",
+    "ap-Y2ROtBZocp0PJUruDVWoIi": "flagship1_stage2_8b_prep",
+    "ap-W2kC4ZCphyfznbXKsqhMPs": "flagship1_stage2_8b_prep",
+    "ap-ejG6iYlUSoGvOa0dt9E9q2": "flagship1_stage2_8b_prep",
+    "ap-sAKmYWzaohm65qUcSDNFfC": "flagship1_stage2_8b_prep",
+    "ap-AqYYTyrNoUqHXq6ll91myw": "flagship1_stage2_8b_prep",
+    "ap-9vL8cUxGy5DeT1Oje4XELM": "flagship1_stage2_8b_prep",
+    "ap-TwQcnyMdj7jdEgcx8A4bSs": "flagship1_stage2_8b_prep",
+    "ap-KB96TFSntz6P6OiZlFuZaH": "flagship1_stage2_8b_prep",
+    "ap-LTPiGOu0HVwP27dpsPQ1NN": "flagship1_stage2_8b_prep",
+    "ap-f4PIX5a1yrxA6Ejr8ktq89": "flagship1_stage2_8b_prep",
+    "ap-MJMKkTunDWITnREWLIs7w5": "flagship1_stage2_8b_prep",
+    "ap-Khg9BYxsRNlqaFZCbugn5O": "flagship1_stage2_8b_prep",
+    "ap-I0WkGR9hR1HsZbGM4ABaff": "flagship1_stage2_8b_prep",
+    "ap-sEZbDeze30YEjKNGNxhpxa": "flagship1_stage2_8b_prep",
+    "ap-XhCRzZp6HdnIMcyhBBPGsW": "flagship1_stage2_8b_prep",
+    "ap-7jvdqduLStGA7oN9rs6j8I": "flagship1_stage2_8b_prep",
+    "ap-J93IdlwbLYCONBFkRiXVJI": "flagship1_stage2_8b_prep",
+    "ap-TYZmakMb8a8mXCG8Wk4h3g": "flagship1_stage2_8b_prep",
+    "ap-t3HIp2ow9K2lGLSLFBGIuA": "flagship1_stage2_8b_prep",
+    "ap-LHjjc757M6AAUUPax7KJen": "flagship1_stage2_8b_prep",
+    "ap-ArDVKOMBtOpBKNknWnNsBM": "flagship1_stage2_8b_prep",
+    "ap-xRZQU5uw7WPn95m7EiL05U": "flagship1_stage2_8b_prep",
+    "ap-ISEiDJhZfBgqWnufo4uuve": "flagship1_stage2_8b_prep",
+    "ap-dNgFRJtWys9c8bNAxzGu3T": "flagship1_stage2_8b_prep",
+    "ap-BbpEXBTgW6eoXGmbyxcwc8": "flagship1_stage2_8b_prep",
+    "ap-3AJVPX4WbQVICDkK2ADGbs": "flagship1_stage2_8b_prep",
+    "ap-dwvFO5cu7cXdy4ALvSH7Ld": "flagship1_stage2_8b_prep",
+    "ap-aeEeMABKp2gJxu1hzo4wEZ": "flagship1_stage2_8b_prep",
+    "ap-vnkgFHePk8sJ27HeiFSD8M": "flagship1_stage2_8b_prep",
+    "ap-lEkbZMVAxe0tEPdvnxuBBP": "flagship1_stage2_8b_prep",
+    "ap-ojBvNrvlukSkUOA21H8ENY": "flagship1_stage2_8b_prep",
+    "ap-d5K0h293XIavh8uyTyOoYE": "flagship1_stage2_8b_prep",
+    "ap-Uw0heH3SSfojCqzMbPHER1": "flagship1_stage2_8b_prep",
+    # Track 2 Flagship 2 Spectral MRI & Nullspace Editing apps (booked once per ID)
+    "ap-Tgp5EhtNbCF08Bv2gaaAOM": "flagship2_editing_spectral_mri",
+    "ap-kDiHcz9uWiPkLbc5Zxm0kk": "flagship2_editing_spectral_mri",
+    "ap-OWzWf003EBkiHKJn8ZsjEB": "flagship2_editing_spectral_mri",
+    "ap-wBplbEjwC6NQEFPSCT9C7a": "flagship2_editing_spectral_mri",
+    "ap-ukeTiSK9zazRukfUypAj0k": "flagship2_editing_spectral_mri",
+    "ap-NatWZFFJIxJZhkaqNvblaS": "flagship2_editing_spectral_mri",
+    "ap-B60Mx1UOdUPul3aR3cuA5Q": "flagship2_editing_spectral_mri",
+    "ap-LfZTOCOkZA5qfvuUvMoEFw": "flagship2_editing_spectral_mri",
+    "ap-FwxaalXdZrjo7Q57iinoMn": "flagship2_editing_spectral_mri",
+    "ap-7mLtF1YdPuo1YcU1y3CY0f": "flagship2_editing_spectral_mri",
+    "ap-cn4xqiboxEIMg0DTRFmSGQ": "flagship2_editing_spectral_mri",
+    "ap-aFdCQXwK1IzOL8cMnT3qlb": "flagship2_editing_spectral_mri",
+    "ap-kL7TLISDm2atSax5HoDqZg": "flagship2_editing_spectral_mri",
+    "ap-aXQDcEB2Xxcz6S07p6yqiU": "flagship2_editing_spectral_mri",
+    "ap-YrsGXdEVOPo7xeaPJCHIe8": "flagship2_editing_spectral_mri",
+    "ap-4eCgDi2mg1Qwzjm2T4KVO9": "flagship2_editing_spectral_mri",
+    "ap-EZLQknVfofFtJ4jmlUoH4G": "flagship2_editing_spectral_mri",
+    "ap-p45vpuCFDEncZ0AxJol48o": "flagship2_editing_spectral_mri",
+    "ap-q1WwpwjjSrmY4lZOvxUdyO": "flagship2_editing_spectral_mri",
+    "ap-V9zL4rRbnQYcp0JrNOE0km": "flagship2_editing_spectral_mri",
+    "ap-dj86DKIXOcPfg9464Xkty6": "flagship2_editing_spectral_mri",
+    "ap-NYEx4GmnujF2Mw9kzI5NEf": "flagship2_editing_spectral_mri",
+    "ap-uvvhT0hnU9W8Ugso7JSfa8": "flagship2_editing_spectral_mri",
+    "ap-9PyT8nT7GYqC24BG5TiJgF": "flagship2_editing_spectral_mri",
+    "ap-tCYtDArtvP8k8Kp3JLl6RP": "flagship2_editing_spectral_mri",
+    "ap-KlXdHHlcrK6xd2Y5ZEvZlG": "flagship2_editing_spectral_mri",
+    "ap-Yx0wRMgML6liKC1J0TGHZq": "flagship2_editing_spectral_mri",
+    "ap-90mtAMV6L4pSrT7mtBjl0n": "flagship2_editing_spectral_mri",
+    "ap-Dvy831OjsfcQdquuc26iEk": "flagship2_editing_spectral_mri",
+    "ap-09SQEV6cAFBGbWoCaOpASE": "flagship2_editing_spectral_mri",
+    "ap-ra8d8ayiixxnlIvpMwGU48": "flagship2_editing_spectral_mri",
+    "ap-YmKCum5laM2C7mIcItebY2": "flagship2_editing_spectral_mri",
+    "ap-pdJNamm5LHxtpPX7JwfKgx": "flagship2_editing_spectral_mri",
+    "ap-aj5Hxnu4AUPVETXbFfPu5J": "flagship2_editing_spectral_mri",
+    "ap-XYtHT2PLxLYvivCKhB8eFO": "flagship2_editing_spectral_mri",
+    "ap-QrwGqWgWXxG1rNDuMG07Wr": "flagship2_editing_spectral_mri",
+    "ap-N7yQHaBHCZqgd6uYbOYnia": "flagship2_editing_spectral_mri",
+    "ap-6TtZVWIAWT08tpAuO27mmB": "flagship2_editing_spectral_mri",
+    "ap-DUfXGncOxujq60TeLtBIZG": "flagship2_editing_spectral_mri",
+    "ap-MCHAk0kklbk7yXSRhqnLy0": "flagship2_editing_spectral_mri",
+    "ap-1frsdIpS8uoxJHUzZC9H5O": "flagship2_editing_spectral_mri",
+    "ap-RtglkOo4aMvHi3DIL5Mdjf": "flagship2_editing_spectral_mri",
+    "ap-TOCBeffsJfLVIqFB6CVuud": "flagship2_editing_spectral_mri",
+    "ap-rnCICfCP2yPFmyN1X3FhlV": "flagship2_editing_spectral_mri",
+    "ap-zmyOutNTle7wfGvt2jbnW9": "flagship2_editing_spectral_mri",
+    "ap-e5fJCeW7R9YD0MJpgdFcDO": "flagship2_editing_spectral_mri",
+    "ap-XRkqULazlF6P9OZTelSxNW": "flagship2_editing_spectral_mri",
+    "ap-AQ5Gyh39zGnlBjoUQEcHWj": "flagship2_editing_spectral_mri",
+    "ap-3FG6yTM2AIGEuBzxscsnex": "flagship2_editing_spectral_mri",
+    "ap-G7mELWxCs2OYiQMRWDUOhY": "flagship2_editing_spectral_mri",
+    "ap-zTQski2RFaB3vTmT8oE87r": "flagship2_editing_spectral_mri",
+    "ap-2SalU4hI5JcoZ6T1nOJ6bS": "flagship2_editing_spectral_mri",
+    "ap-c6aDURXFH9L6CSldc5OlMB": "flagship2_editing_spectral_mri",
+    "ap-6l1E5ZjIlrtcGYu0ivsTBs": "flagship2_editing_spectral_mri",
+    "ap-GndcEBfU49E0kqX2SMYrKG": "flagship2_editing_spectral_mri",
+    "ap-rrMfIYLWYRFZcC1VzjCiUY": "flagship2_editing_spectral_mri",
+    "ap-id0CfxkH0I3gqRjoncOtNO": "flagship2_editing_spectral_mri",
+    "ap-DLjCO0PBDl6JuLqHqARo5a": "flagship2_editing_spectral_mri",
+    "ap-rgwmTL9mF7FxEcEcZ57UGa": "flagship2_editing_spectral_mri",
+    "ap-24NaOtePE7NrO1jk7AtKGO": "flagship2_editing_spectral_mri",
+    "ap-wctnasa3EFldrObGa8KeTj": "flagship2_editing_spectral_mri",
+    "ap-IxMVrg0vBsK3n1pIILiwk9": "flagship2_editing_spectral_mri",
+    "ap-Ms8hBujiPXDoxOCtfsa42d": "flagship2_editing_spectral_mri",
+    "ap-ZLFiMRScVssuFchkp8etVi": "flagship2_editing_spectral_mri",
+    "ap-gjgvUq3NIbTXZ8vb25hIrb": "flagship2_editing_spectral_mri",
+    "ap-Etpy0kgbZYB1240MwqwGfh": "flagship2_editing_spectral_mri",
+    "ap-uncNpmklcpSsESUyuEF5vw": "flagship2_editing_spectral_mri",
+    "ap-dryjN3wiwP1xB3F1ZfqCRq": "flagship2_editing_spectral_mri",
+    "ap-OpLHGNHAmCcPcFHXpiBjM2": "flagship2_editing_spectral_mri",
+    "ap-Yj89b2xFOo0lHwjU2fcerx": "flagship2_editing_spectral_mri",
+    "ap-3nEzf3RQPFn3NL1vsV55SP": "flagship2_editing_spectral_mri",
+    "ap-5oTYgZQgSQRw4ioJxkzz3I": "flagship2_editing_spectral_mri",
+    "ap-altyH7KXqaohyV6lyYULFm": "flagship2_editing_spectral_mri",
+    "ap-M2s6QgtQysX8NDwGRdnjI6": "flagship2_editing_spectral_mri",
+    "ap-kDrAzm7Stz8AVE6RUHb6mn": "flagship2_editing_spectral_mri",
+    "ap-fQrqF4CWsdvfO8HdkSJcvp": "flagship2_editing_spectral_mri",
+    "ap-9barglXfgLqzAPJAs77w8X": "flagship2_editing_spectral_mri",
+    "ap-qAUS3bl6C0FyTWN4s7Y1AX": "flagship2_editing_spectral_mri",
+    "ap-7GAhU93wf1OX31Ycbcv5Kb": "flagship2_editing_spectral_mri",
+    "ap-h2bdoEHA9RuW2lTa0cDIfs": "flagship2_editing_spectral_mri",
+    "ap-sF6AZxCZYSqnhH2EjD4LNg": "flagship2_editing_spectral_mri",
+    "ap-tf3A7AMA4irSjMiqv4eoW6": "flagship2_editing_spectral_mri",
+    "ap-jgL7ZWRoC1GxKb3NTVqRZF": "flagship2_editing_spectral_mri",
+    "ap-2IZOGZwN7YuLHt7EKtItyD": "flagship2_editing_spectral_mri",
+    "ap-qWoK0kP7RMa6OXgwdmOAF6": "flagship2_editing_spectral_mri",
+    "ap-2I0Mdh2zwgvnGlKTqW43HY": "flagship2_editing_spectral_mri",
+    "ap-bPeY9UHK18v8FwRHJaxe1R": "flagship2_editing_spectral_mri",
+    "ap-QkEFCYabIXaujjbGCWw3SS": "flagship2_editing_spectral_mri",
+    "ap-Q6jI1OXdNbwEBhKuQyU6nf": "flagship2_editing_spectral_mri",
+    "ap-BZWlWNzKrjGLeiLn7M2Gpa": "flagship2_editing_spectral_mri",
+    "ap-BP1uHrwitmDEtf5lPPpfiU": "flagship2_editing_spectral_mri",
+    "ap-zyRXLzBP87yaPG9uDSLPcq": "flagship2_editing_spectral_mri",
+    "ap-bGTZo298NY4YNnvO80J0IH": "flagship2_editing_spectral_mri",
+    "ap-5mHtI9B5En1HsRmXwZfDkl": "flagship2_editing_spectral_mri",
     # Docs & related-works library builder apps (booked once per ID)
     "ap-1M9m60A2pVHjo1KT1rmRki": "docs_infra",
     "ap-61Nk5UCf1SLup4Hk0rvHZy": "docs_infra",
@@ -190,6 +422,9 @@ DEFAULT_STUDY_SUBCAPS_USD: dict[str, float] = {
     "neon_independent_verifiers": 0.75,
     "lane_b_b10_multiscale": 2.50,
     "lane_c_full_quant_transfer": 2.50,
+    "flagship1_hyper_decoder": 37.60,
+    "flagship2_editing_spectral_mri": 5.00,
+    "flagship1_stage2_8b_prep": 2.00,
 }
 
 APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
@@ -237,6 +472,135 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "to_subcap_after_usd": 5.55,
         "to_subcap_before_usd": 4.25,
     },
+    {
+        "amount_usd": 4.50,
+        "approved_at_commit": "f056b53e8052d6aba4e655cdb40383f274a0b644",
+        "authority": (
+            "Max $50.00 global cap + Astra co-signed Flagship 1 planning limit increase "
+            "from $12.00 to $16.50 inside $50.00 global guard, keeping ap-KjUiFW9psHE6ylYcg3grub "
+            "$7.350000 failed reservation charged and funding 4x3600s fit + 3x2400s eval + "
+            "2x600s CPU judge ($7.3250864 -> $7.350000) v1.6 worker deadlines"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 3.55,
+        "from_subcap_before_usd": 8.05,
+        "to_study_id": "flagship1_hyper_decoder",
+        "to_subcap_after_usd": 16.50,
+        "to_subcap_before_usd": 12.00,
+    },
+    {
+        "amount_usd": 0.25,
+        "approved_at_commit": "7180d09e8abe8f3ee2091ee146ae1af4ce493ff5",
+        "authority": (
+            "Max parallel-track directive via Tutor inside $50.00 global guard: "
+            "$0.25 CPU-only Phase-2A preflight sub-cap for Track 2 Flagship 2 "
+            "(Spectral MRI + Implicit Nullspace Editing, $0 GPU until Astra sign-off)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 3.30,
+        "from_subcap_before_usd": 3.55,
+        "to_study_id": "flagship2_editing_spectral_mri",
+        "to_subcap_after_usd": 0.25,
+        "to_subcap_before_usd": 0.00,
+    },
+    {
+        "amount_usd": 0.25,
+        "approved_at_commit": "7180d09e8abe8f3ee2091ee146ae1af4ce493ff5",
+        "authority": (
+            "Max parallel-track directive via Tutor inside $50.00 global guard: "
+            "$0.25 CPU-only prep sub-cap for Track 3 Flagship 1 Stage-2 MUAT-8B "
+            "45-node 3B-8B harness & eval prep ($0 >2.0B GPU until Stage-1B settles & Max approves)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 3.05,
+        "from_subcap_before_usd": 3.30,
+        "to_study_id": "flagship1_stage2_8b_prep",
+        "to_subcap_after_usd": 0.25,
+        "to_subcap_before_usd": 0.00,
+    },
+    {
+        "amount_usd": 0.05,
+        "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
+        "authority": (
+            "Max $100 envelope + Astra co-signed +$0.05 CPU-only Flagship 1 v1.8 "
+            "preflight sub-cap ($16.50 -> $16.550000 inside unchanged active $50.00 "
+            "global guard, reserving $0.083334 ceiling-rounded 750s x $0.40/h while "
+            "retaining all 7 failed CPU reservations and both $7.35 GPU failures)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 2.20,
+        "from_subcap_before_usd": 2.25,
+        "to_study_id": "flagship1_hyper_decoder",
+        "to_subcap_after_usd": 16.55,
+        "to_subcap_before_usd": 16.50,
+    },
+    {
+        "amount_usd": 0.10,
+        "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
+        "authority": (
+            "Max $100 envelope + Astra co-signed +$0.10 CPU-only Flagship 1 v1.8 "
+            "preflight sub-cap ($16.55 -> $16.650000 inside unchanged active $50.00 "
+            "global guard, reserving $0.083334 after I001 fix while retaining all 8 "
+            "failed CPU reservations and both $7.35 GPU failures)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 2.10,
+        "from_subcap_before_usd": 2.20,
+        "to_study_id": "flagship1_hyper_decoder",
+        "to_subcap_after_usd": 16.65,
+        "to_subcap_before_usd": 16.55,
+    },
+    {
+        "amount_usd": 0.10,
+        "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
+        "authority": (
+            "Max $100 envelope + Astra co-signed +$0.10 CPU-only Flagship 1 v1.8 "
+            "preflight sub-cap ($16.65 -> $16.750000 inside unchanged active $50.00 "
+            "global guard, reserving $0.083334 after 1-thread falsifier config freeze "
+            "while retaining all 9 failed CPU reservations incl. 1.0012s run and both "
+            "$7.35 GPU failures)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 2.00,
+        "from_subcap_before_usd": 2.10,
+        "to_study_id": "flagship1_hyper_decoder",
+        "to_subcap_after_usd": 16.75,
+        "to_subcap_before_usd": 16.65,
+    },
+    {
+        "amount_usd": 0.10,
+        "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
+        "authority": (
+            "Max $100 envelope + Astra co-signed +$0.10 CPU-only Flagship 1 v1.8 "
+            "preflight sub-cap ($16.75 -> $16.850000 inside unchanged active $50.00 "
+            "global guard, reserving $0.083334 after 0-D BatchNorm2d num_batches_tracked "
+            "byte-view fix while retaining all 10 failed CPU reservations and both "
+            "$7.35 GPU failures)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 1.90,
+        "from_subcap_before_usd": 2.00,
+        "to_study_id": "flagship1_hyper_decoder",
+        "to_subcap_after_usd": 16.85,
+        "to_subcap_before_usd": 16.75,
+    },
+    {
+        "amount_usd": 0.05,
+        "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
+        "authority": (
+            "Max $100 envelope + Astra co-signed +$0.05 CPU-only Flagship 1 v1.8 "
+            "preflight sub-cap ($16.85 -> $16.900000 inside unchanged active $50.00 "
+            "global guard, reserving $0.083334 after scratch-safetensors missing-key "
+            "exception fix while retaining all 11 failed CPU reservations and both "
+            "$7.35 GPU failures)"
+        ),
+        "from_study_id": "unallocated_50p00_project_headroom",
+        "from_subcap_after_usd": 1.85,
+        "from_subcap_before_usd": 1.90,
+        "to_study_id": "flagship1_hyper_decoder",
+        "to_subcap_after_usd": 16.90,
+        "to_subcap_before_usd": 16.85,
+    },
 ]
 
 
@@ -246,6 +610,31 @@ def classify_project_modal_app(app_id: str, description: str) -> str | None:
     if aid in KNOWN_EXTERNAL_APP_STUDY_MAP:
         return KNOWN_EXTERNAL_APP_STUDY_MAP[aid]
     dl = description.strip().lower()
+    if (
+        "flagship2" in dl
+        or "flagship-2" in dl
+        or "flagship_2" in dl
+        or "spectral-mri" in dl
+        or "spectral_mri" in dl
+    ):
+        return "flagship2_editing_spectral_mri"
+    if (
+        "stage2-8b" in dl
+        or "stage2_8b" in dl
+        or "muat-8b-prep" in dl
+        or "muat_8b_prep" in dl
+    ):
+        return "flagship1_stage2_8b_prep"
+    if (
+        "flagship1" in dl
+        or "flagship-1" in dl
+        or "flagship_1" in dl
+        or "hyper-tangent" in dl
+        or "hyper_tangent" in dl
+        or "hyper-decoder" in dl
+        or "hyper_decoder" in dl
+    ):
+        return "flagship1_hyper_decoder"
     if (
         "neon-verifier" in dl
         or "neon_verifier" in dl
@@ -343,7 +732,7 @@ class ProjectBillingGuard:
         self,
         registry_path: Path,
         *,
-        global_project_cap_usd: float = 50.0,
+        global_project_cap_usd: float = 82.0,
         historical_closed_spend_usd: float = 10.705772,
         lock_path: Path | None = None,
     ) -> None:
