@@ -1,3 +1,4 @@
+# ruff: noqa: RUF100, E501, PLC0415, PLR0911, PLR0912, PLR0913, PLR0915, PLR0917, PLR2004
 """Lane C (`v1.3`): True Full-Checkpoint Quantized-Subject Training -> Unseen FP32 Transfer.
 
 Implements full-module (`Embeddings + Trunk Attention/Conv/FFN + Head`) quantization
@@ -35,6 +36,18 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
+from .flagship1_v1_8_remediation import (
+    DEFAULT_QUANT_CHUNK_GROUPS,
+    MAX_NF4_CARTESIAN_SUB_GROUPS,
+    InPlaceQuantConfig,
+    InPlaceQuantizedContext,
+    StreamedQuantConfig,
+    SubjectStorageAndReferenceSnapshot,
+    apply_quantized_scheme_in_place_and_restore,
+    count_unique_params_by_data_ptr_with_ceiling,
+    quantize_weight_tensor_streamed,
+    snapshot_subject_storage_and_reference,
+)
 from .harness.report_gen import (
     JsonBoundColumn,
     render_json_bound_markdown_table,
@@ -67,6 +80,7 @@ from .real_hf_pilot import (
 
 __all__ = [
     "COHORT_C1_MAX_UNIQUE_PARAMS",
+    "DEFAULT_QUANT_CHUNK_GROUPS",
     "DETERMINISTIC_LANE_C_SEED",
     "FP16_MIN_SAFE_SCALE",
     "HARD_UNIQUE_PARAM_CEILING",
@@ -74,6 +88,8 @@ __all__ = [
     "LANE_C_NON_INFERIORITY_MARGINS",
     "LANE_C_STUDY_ID",
     "LANE_C_STUDY_SUBCAP_USD",
+    "MAX_NF4_CARTESIAN_SUB_GROUPS",
+    "NF4_CODEBOOK_VALUES",
     "PRESERVED_CPU_RECEIPT_V1_1_SHA256",
     "PRESERVED_CPU_RECEIPT_V1_2_SHA256",
     "PRESERVED_CPU_RECEIPT_V1_SHA256",
@@ -85,12 +101,17 @@ __all__ = [
     "BehavioralSurfaceMetaNet",
     "ControlledFullCkptTransformer",
     "FourRoleProbeBanks",
+    "InPlaceQuantConfig",
+    "InPlaceQuantizedContext",
+    "StreamedQuantConfig",
+    "SubjectStorageAndReferenceSnapshot",
     "TensorQuantizationRecord",
     "UnmergedQuantizedAdapterConv2d",
     "UnmergedQuantizedAdapterLinear",
     "ZeroFp32SubjectForwardGuard",
     "aggregate_and_render_lane_c_full_quant_report",
     "apply_exact_hidden_permutation_gauge",
+    "apply_quantized_scheme_in_place_and_restore",
     "apply_real_hf_hidden_ffn_permutation_gauge",
     "assert_lane_c_repo_eligible",
     "audit_cohort_c2_strict_loads_zero_eval_queries",
@@ -100,6 +121,7 @@ __all__ = [
     "compile_crossed_3x4_pre_eval_packet",
     "compute_lane_c_fitted_packet_sha256",
     "compute_set_invariant_behavioral_signature",
+    "count_unique_params_by_data_ptr_with_ceiling",
     "evaluate_crossed_3x4_phase_b_packet",
     "evaluate_full_ckpt_multi_precision_retrieval",
     "evaluate_multilayer_7arm_phase_b_packet",
@@ -108,6 +130,7 @@ __all__ = [
     "fit_crossed_3x4_phase_a_packet",
     "fit_multilayer_7arm_phase_a_packet",
     "quantize_full_module_with_audit",
+    "quantize_weight_tensor_streamed",
     "quantize_weight_tensor_with_exact_audit",
     "render_and_verify_lane_c_full_quant_report",
     "run_cohort_c2_full_ckpt_gpu_modality_worker",
@@ -115,6 +138,7 @@ __all__ = [
     "run_crossed_3x4_full_ckpt_efficiency_grid",
     "run_subsecond_multilayer_quantization_falsifiers",
     "run_v1_2_cohort_c2_live_cpu_dry_runs",
+    "snapshot_subject_storage_and_reference",
     "tag_fp32_reference_subject",
     "verify_cohort_c2_manifest_and_sidecar",
     "verify_four_role_probe_isolation",
@@ -188,6 +212,7 @@ class TensorQuantizationRecord:
     packed_code_blob: bytes
     group_size: int | None
     scale_dtype: str
+    packed_code_sha256: str = ""
 
 
 @dataclass(frozen=True)
@@ -419,203 +444,42 @@ def quantize_weight_tensor_with_exact_audit(
     *,
     fixed_scales: torch.Tensor | None = None,
     work_device: torch.device | str = "cpu",
+    chunk_groups: int = DEFAULT_QUANT_CHUNK_GROUPS,
+    retain_packed_code_blob: bool = True,
+    external_hasher: Any | None = None,
 ) -> TensorQuantizationRecord:
-    """Deterministically quantize a >=2D weight tensor and pack exact code + FP16 scale bytes."""
+    """Stream-quantize a >=2D weight tensor in bounded whole-64-group chunks."""
     if scheme not in SUPPORTED_QUANT_SCHEMES:
         raise ValueError(f"Unsupported quantization scheme: {scheme}")
-    w_dev = torch.device(work_device)
-    t32 = tensor.detach().to(device=w_dev, dtype=torch.float32).contiguous()
-    if t32.ndim < 2:
+    if tensor.ndim < 2:
         raise ValueError(
-            f"quantize_weight_tensor_with_exact_audit requires >=2D tensor, got {t32.shape}"
+            "quantize_weight_tensor_with_exact_audit requires >=2D tensor, "
+            f"got {tensor.shape}"
         )
-    n_elem = int(t32.numel())
-
-    if scheme == "FP32":
-        raw_b = t32.detach().cpu().numpy().tobytes()
-        return TensorQuantizationRecord(
-            dequantized_fp32=t32.clone(),
-            scales_fp16=None,
-            weight_code_bytes=n_elem * 4,
-            scale_bytes=0,
-            total_payload_bytes=n_elem * 4,
-            packed_code_blob=raw_b,
-            group_size=None,
-            scale_dtype="NONE",
-        )
-
-    if scheme == "BF16":
-        bf = t32.to(torch.bfloat16)
-        deq = bf.to(torch.float32)
-        raw_b = bf.detach().cpu().view(torch.int16).numpy().tobytes()
-        return TensorQuantizationRecord(
-            dequantized_fp32=deq,
-            scales_fp16=None,
-            weight_code_bytes=n_elem * 2,
-            scale_bytes=0,
-            total_payload_bytes=n_elem * 2,
-            packed_code_blob=raw_b,
-            group_size=None,
-            scale_dtype="NONE",
-        )
-
-    if scheme == "INT8_per_channel_sym":
-        flat = t32.reshape(int(t32.shape[0]), -1)
-        sc16 = _safe_fp16_scales(
-            flat.abs().amax(dim=1, keepdim=True) / 127.0,
-            fixed_scales,
-            scheme=scheme,
-        )
-        sc32 = sc16.to(torch.float32)
-        q = torch.clamp(torch.round(flat / sc32), -127.0, 127.0).to(torch.int8)
-        deq = (q.to(torch.float32) * sc32).reshape(t32.shape)
-        if not bool(torch.isfinite(deq).all()):
-            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
-        sc16_cpu = sc16.detach().cpu().contiguous()
-        q_cpu = q.detach().cpu().contiguous()
-        w_bytes = int(q_cpu.numel())
-        s_bytes = int(sc16_cpu.numel()) * 2
-        blob = q_cpu.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
-        return TensorQuantizationRecord(
-            dequantized_fp32=deq,
-            scales_fp16=sc16_cpu,
-            weight_code_bytes=w_bytes,
-            scale_bytes=s_bytes,
-            total_payload_bytes=w_bytes + s_bytes,
-            packed_code_blob=blob,
-            group_size=None,
-            scale_dtype="FP16",
-        )
-
-    group_size = 64
-    rem = n_elem % group_size
-    pad_n = (group_size - rem) % group_size
-    flat_1d = F.pad(t32.reshape(-1), (0, pad_n)) if pad_n > 0 else t32.reshape(-1)
-    groups = flat_1d.reshape(-1, group_size)
-    n_groups = int(groups.shape[0])
-
-    if scheme == "INT8_group64_sym":
-        sc16 = _safe_fp16_scales(
-            groups.abs().amax(dim=1, keepdim=True) / 127.0,
-            fixed_scales,
-            scheme=scheme,
-        )
-        sc32 = sc16.to(torch.float32)
-        q = torch.clamp(torch.round(groups / sc32), -127.0, 127.0).to(torch.int8)
-        q_trim = q.reshape(-1)[:n_elem].detach().cpu().contiguous()
-        deq = (q.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
-        if not bool(torch.isfinite(deq).all()):
-            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
-        sc16_cpu = sc16.detach().cpu().contiguous()
-        w_bytes = n_elem
-        s_bytes = n_groups * 2
-        blob = q_trim.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
-        return TensorQuantizationRecord(
-            dequantized_fp32=deq,
-            scales_fp16=sc16_cpu,
-            weight_code_bytes=w_bytes,
-            scale_bytes=s_bytes,
-            total_payload_bytes=w_bytes + s_bytes,
-            packed_code_blob=blob,
-            group_size=group_size,
-            scale_dtype="FP16",
-        )
-
-    if scheme == "INT4_group64_sym":
-        sc16 = _safe_fp16_scales(
-            groups.abs().amax(dim=1, keepdim=True) / 7.0,
-            fixed_scales,
-            scheme=scheme,
-        )
-        sc32 = sc16.to(torch.float32)
-        q = torch.clamp(torch.round(groups / sc32), -7.0, 7.0).to(torch.int8)
-        q_even = q.reshape(-1)[: n_elem + (n_elem % 2)]
-        u4 = (q_even + 8).to(torch.uint8).reshape(-1, 2)
-        packed_u8 = ((u4[:, 0] << 4) | (u4[:, 1] & 0x0F)).detach().cpu().contiguous()
-        deq = (q.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
-        if not bool(torch.isfinite(deq).all()):
-            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
-        sc16_cpu = sc16.detach().cpu().contiguous()
-        w_bytes = int(packed_u8.numel())
-        s_bytes = n_groups * 2
-        blob = packed_u8.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
-        return TensorQuantizationRecord(
-            dequantized_fp32=deq,
-            scales_fp16=sc16_cpu,
-            weight_code_bytes=w_bytes,
-            scale_bytes=s_bytes,
-            total_payload_bytes=w_bytes + s_bytes,
-            packed_code_blob=blob,
-            group_size=group_size,
-            scale_dtype="FP16",
-        )
-
-    if scheme == "NF4_group64":
-        cb = torch.tensor(NF4_CODEBOOK_VALUES, dtype=torch.float32, device=w_dev)
-        sc16 = _safe_fp16_scales(
-            groups.abs().amax(dim=1, keepdim=True),
-            fixed_scales,
-            scheme=scheme,
-        )
-        sc32 = sc16.to(torch.float32)
-        normed = torch.clamp(groups / sc32, -1.0, 1.0)
-        idx = torch.argmin(
-            (normed.unsqueeze(-1) - cb.reshape(1, 1, 16)).abs(), dim=-1
-        ).to(torch.uint8)
-        idx_even = idx.reshape(-1)[: n_elem + (n_elem % 2)]
-        u2 = idx_even.reshape(-1, 2)
-        packed_u8 = ((u2[:, 0] << 4) | (u2[:, 1] & 0x0F)).detach().cpu().contiguous()
-        deq = (cb[idx.to(torch.long)] * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
-        if not bool(torch.isfinite(deq).all()):
-            raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
-        sc16_cpu = sc16.detach().cpu().contiguous()
-        w_bytes = int(packed_u8.numel())
-        s_bytes = n_groups * 2
-        blob = packed_u8.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
-        return TensorQuantizationRecord(
-            dequantized_fp32=deq,
-            scales_fp16=sc16_cpu,
-            weight_code_bytes=w_bytes,
-            scale_bytes=s_bytes,
-            total_payload_bytes=w_bytes + s_bytes,
-            packed_code_blob=blob,
-            group_size=group_size,
-            scale_dtype="FP16",
-        )
-
-    # scheme == "INT2_group64"
-    sc16 = _safe_fp16_scales(
-        groups.abs().amax(dim=1, keepdim=True),
-        fixed_scales,
-        scheme=scheme,
+    w_dev = torch.device(work_device)
+    res = quantize_weight_tensor_streamed(
+        tensor,
+        scheme,
+        StreamedQuantConfig(
+            fixed_scales=fixed_scales,
+            work_device=w_dev,
+            out_dtype=torch.float32,
+            out_device=w_dev,
+            chunk_groups=chunk_groups,
+            retain_packed_code_blob=retain_packed_code_blob,
+            external_hasher=external_hasher,
+        ),
     )
-    sc32 = sc16.to(torch.float32)
-    q2 = torch.clamp(torch.round(groups / sc32), -1.0, 1.0).to(torch.int8)
-    pad4 = (4 - (n_elem % 4)) % 4
-    q2_quad = q2.reshape(-1)[: n_elem + pad4]
-    u2_quad = (q2_quad + 1).to(torch.uint8).reshape(-1, 4)
-    packed_2b = (
-        (u2_quad[:, 0] << 6)
-        | ((u2_quad[:, 1] & 0x03) << 4)
-        | ((u2_quad[:, 2] & 0x03) << 2)
-        | (u2_quad[:, 3] & 0x03)
-    ).detach().cpu().contiguous()
-    deq = (q2.to(torch.float32) * sc32).reshape(-1)[:n_elem].reshape(t32.shape)
-    if not bool(torch.isfinite(deq).all()):
-        raise RuntimeError(f"Non-finite dequantized weights in {scheme}!")
-    sc16_cpu = sc16.detach().cpu().contiguous()
-    w_bytes = int(packed_2b.numel())
-    s_bytes = n_groups * 2
-    blob = packed_2b.numpy().tobytes() + sc16_cpu.view(torch.int16).numpy().tobytes()
     return TensorQuantizationRecord(
-        dequantized_fp32=deq,
-        scales_fp16=sc16_cpu,
-        weight_code_bytes=w_bytes,
-        scale_bytes=s_bytes,
-        total_payload_bytes=w_bytes + s_bytes,
-        packed_code_blob=blob,
-        group_size=group_size,
-        scale_dtype="FP16",
+        dequantized_fp32=res.dequantized,
+        scales_fp16=res.scales_fp16,
+        weight_code_bytes=res.weight_code_bytes,
+        scale_bytes=res.scale_bytes,
+        total_payload_bytes=res.total_payload_bytes,
+        packed_code_blob=res.packed_code_blob,
+        group_size=res.group_size,
+        scale_dtype=res.scale_dtype,
+        packed_code_sha256=res.packed_code_sha256,
     )
 
 
@@ -646,6 +510,8 @@ def quantize_full_module_with_audit(
     hard_unique_param_ceiling: int = HARD_UNIQUE_PARAM_CEILING,
     work_device: torch.device | str = "cpu",
     target_device: torch.device | str = "cpu",
+    chunk_groups: int = DEFAULT_QUANT_CHUNK_GROUPS,
+    retain_packed_code_blob: bool | None = None,
 ) -> tuple[nn.Module, dict[str, Any]]:
     """Quantize ALL eligible `Linear`, `Conv2d`, and `Embedding` tensors across a full module."""
     if scheme not in SUPPORTED_QUANT_SCHEMES:
@@ -654,13 +520,15 @@ def quantize_full_module_with_audit(
     w_dev = torch.device(work_device)
     t_dev = torch.device(target_device)
 
-    pre_ptr = count_unique_params_by_data_ptr(module)
+    pre_ptr = count_unique_params_by_data_ptr_with_ceiling(
+        module, hard_unique_param_ceiling=hard_unique_param_ceiling
+    )
     unique_total = int(pre_ptr["unique_params_by_data_ptr"])
-    if unique_total > hard_unique_param_ceiling:
-        raise RuntimeError(
-            f"Full-checkpoint unique_params_by_data_ptr {unique_total} > "
-            f"ceiling {hard_unique_param_ceiling}"
-        )
+    keep_blob = (
+        (unique_total <= HARD_UNIQUE_PARAM_CEILING)
+        if retain_packed_code_blob is None
+        else bool(retain_packed_code_blob)
+    )
 
     if scheme == "FP32":
         resolved_fwd_label = "FP32"
@@ -730,6 +598,7 @@ def quantize_full_module_with_audit(
 
     scales_by_canonical_param: dict[str, torch.Tensor] = {}
     code_chunks: list[bytes] = []
+    ckpt_hasher = hashlib.sha256()
     group_size_used: int | None = None
     scale_dtype_used = "NONE"
 
@@ -738,6 +607,8 @@ def quantize_full_module_with_audit(
         canonical_name = alias_names[0]
         src_t = name_to_orig_tensor[canonical_name]
         n_el = int(src_t.numel())
+        name_hdr = canonical_name.encode("utf-8") + b"\x00"
+        ckpt_hasher.update(name_hdr)
 
         if skey in eligible_storage_types:
             f_sc = (
@@ -751,9 +622,14 @@ def quantize_full_module_with_audit(
                 scheme,
                 fixed_scales=f_sc,
                 work_device=w_dev,
+                chunk_groups=chunk_groups,
+                retain_packed_code_blob=keep_blob,
+                external_hasher=ckpt_hasher,
             )
             new_param = nn.Parameter(
-                q_rec.dequantized_fp32.to(device=t_dev, dtype=torch_fwd_dtype).contiguous(),
+                q_rec.dequantized_fp32.to(
+                    device=t_dev, dtype=torch_fwd_dtype
+                ).contiguous(),
                 requires_grad=False,
             )
             for aname in alias_names:
@@ -773,7 +649,8 @@ def quantize_full_module_with_audit(
                 group_size_used = q_rec.group_size
             if q_rec.scale_dtype != "NONE":
                 scale_dtype_used = q_rec.scale_dtype
-            code_chunks.append(canonical_name.encode("utf-8") + b"\x00" + q_rec.packed_code_blob)
+            if keep_blob:
+                code_chunks.append(name_hdr + q_rec.packed_code_blob)
         else:
             unquantized_tensor_count += 1
             unquantized_float_elements += n_el
@@ -798,7 +675,9 @@ def quantize_full_module_with_audit(
             )
             for aname in alias_names:
                 _set_dotted_parameter(q_mod, aname, new_uq_param)
-            code_chunks.append(canonical_name.encode("utf-8") + b"\x00" + raw_uq)
+            ckpt_hasher.update(raw_uq)
+            if keep_blob:
+                code_chunks.append(name_hdr + raw_uq)
 
     for _bname, buf in q_mod.named_buffers(remove_duplicate=False):
         if buf is not None:
@@ -813,7 +692,9 @@ def quantize_full_module_with_audit(
         if isinstance(sub, ELIGIBLE_QUANT_MODULE_TYPES):
             sub._muat_tensor_precision_scheme = scheme  # type: ignore[attr-defined]
 
-    post_ptr = count_unique_params_by_data_ptr(q_mod)
+    post_ptr = count_unique_params_by_data_ptr_with_ceiling(
+        q_mod, hard_unique_param_ceiling=hard_unique_param_ceiling
+    )
     post_unique = int(post_ptr["unique_params_by_data_ptr"])
     if post_unique != unique_total:
         raise RuntimeError(
@@ -825,8 +706,8 @@ def quantize_full_module_with_audit(
             f"{unquantized_float_elements} != {unique_total}"
         )
 
-    full_code_blob = b"".join(code_chunks)
-    code_sha256 = hashlib.sha256(full_code_blob).hexdigest()
+    full_code_blob = b"".join(code_chunks) if keep_blob else b""
+    code_sha256 = ckpt_hasher.hexdigest()
     total_bytes = (
         weight_code_bytes_total + scale_bytes_total + unquant_norm_bias_bytes_total
     )
@@ -2057,7 +1938,7 @@ def fit_crossed_3x4_phase_a_packet(
 
     all_fp32_gallery_mods = [s["model_fp32"] for s in gallery_fp32_subjects]
     gal_sig_list: list[torch.Tensor] = []
-    for m, s in zip(all_fp32_gallery_mods, gallery_fp32_subjects):
+    for m, s in zip(all_fp32_gallery_mods, gallery_fp32_subjects, strict=True):
         with _temp_forward_module_on_device(m, dev) as m_on_dev:
             gal_sig_list.append(
                 compute_set_invariant_behavioral_signature(
@@ -2102,11 +1983,10 @@ def fit_crossed_3x4_phase_a_packet(
                 _sync_if_cuda(dev)
                 cuda_base_bytes = int(torch.cuda.memory_allocated(dev))
                 torch.cuda.reset_peak_memory_stats(dev)
+            elif not was_tracing:
+                tracemalloc.start()
             else:
-                if not was_tracing:
-                    tracemalloc.start()
-                else:
-                    tracemalloc.reset_peak()
+                tracemalloc.reset_peak()
 
             cpu_tensor_peak = 0
             resident_source_tensors = (
@@ -2207,7 +2087,7 @@ def fit_crossed_3x4_phase_a_packet(
                 tr_sigs: list[torch.Tensor] = []
                 tr_opt_targets: list[torch.Tensor] = []
                 tr_val_targets: list[torch.Tensor] = []
-                for q_m, s_info in zip(active_train_mods, train_subjects):
+                for q_m, s_info in zip(active_train_mods, train_subjects, strict=True):
                     remapper = s_info.get("label_remapper")
                     sig_64 = compute_set_invariant_behavioral_signature(
                         q_m, p_enc_gallery, label_remapper=remapper
@@ -3372,7 +3252,7 @@ def evaluate_full_ckpt_multi_precision_retrieval(
     )
     gal_hnorm_rows: list[torch.Tensor] = []
     raw_gal_sigs_rows: list[torch.Tensor] = []
-    for m, s in zip(all_gallery_mods, all_gallery_entries):
+    for m, s in zip(all_gallery_mods, all_gallery_entries, strict=True):
         with _temp_forward_module_on_device(m, w_dev) as m_on_dev:
             gal_hnorm_rows.append(
                 _h_norm_layer_profile_sketch(
@@ -3902,7 +3782,7 @@ def evaluate_multilayer_7arm_phase_b_packet(
         max_zero_diff = max(
             float((pa.float() - pb.float()).abs().max().item())
             for (_na, pa), (_nb, pb) in zip(
-                q_unedited.named_parameters(), q_zero.named_parameters()
+                q_unedited.named_parameters(), q_zero.named_parameters(), strict=True
             )
         )
         if (
@@ -4101,20 +3981,20 @@ def run_subsecond_multilayer_quantization_falsifiers() -> dict[str, Any]:
 
     qw_layers = [_uniform_quant_step(w, step) for w in w_layers]
     qw_merged_layers = [
-        _uniform_quant_step(w + d, step) for w, d in zip(w_layers, d_layers)
+        _uniform_quant_step(w + d, step) for w, d in zip(w_layers, d_layers, strict=True)
     ]
-    for q_base, q_mrg in zip(qw_layers, qw_merged_layers):
+    for q_base, q_mrg in zip(qw_layers, qw_merged_layers, strict=True):
         if not torch.equal(q_base, q_mrg):
             raise RuntimeError("Deadzone erasure condition violated on depth-4 witness!")
 
     fp32_shift = _eval_chain(
-        [w + d for w, d in zip(w_layers, d_layers)], x_unit
+        [w + d for w, d in zip(w_layers, d_layers, strict=True)], x_unit
     ) - _eval_chain(w_layers, x_unit)
     merged_q_shift = _eval_chain(qw_merged_layers, x_unit) - _eval_chain(
         qw_layers, x_unit
     )
     unmerged_q_shift = _eval_chain(
-        [qw + d for qw, d in zip(qw_layers, d_layers)], x_unit
+        [qw + d for qw, d in zip(qw_layers, d_layers, strict=True)], x_unit
     ) - _eval_chain(qw_layers, x_unit)
 
     expected_fp32_l4 = (29.0 / 20.0) ** 4 - (6.0 / 5.0) ** 4
@@ -4936,10 +4816,9 @@ def _slice_disjoint_real_hf_four_role_rows(
     dataset_key: str,
 ) -> dict[str, Any]:
     """Slice 5 pairwise-disjoint Real-HF row banks (`P_enc_gallery`, `P_enc_query`, `P_opt`, `P_val`, `D_eval_dev`)."""
-    if len(dedup_rows) < 300:
-        counts = (32, 32, 64, 32, 96)
-    else:
-        counts = (64, 64, 128, 64, 192)
+    counts = (
+        (32, 32, 64, 32, 96) if len(dedup_rows) < 300 else (64, 64, 128, 64, 192)
+    )
     req = sum(counts)
     if len(dedup_rows) < req:
         raise RuntimeError(

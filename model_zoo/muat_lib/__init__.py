@@ -10,7 +10,10 @@ import importlib
 from typing import Any
 
 __all__ = [
+    "flagship1_v1_8_remediation",
+    "full_ckpt_quant_transfer",
     "harness",
+    "hyper_tangent_flagship1",
     "m1_sensing",
     "m2_tokenization_gauge",
     "m3_behavioral_atlas",
@@ -19,6 +22,7 @@ __all__ = [
     "m6_multi_edit_composition",
     "m7_cross_tree_bridge",
     "m8_scaling_metrology",
+    "multiscale_b10_sweep",
     "prior_art_comparability",
     "real_hf_pilot",
     "real_hf_prescore",
