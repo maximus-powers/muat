@@ -1082,7 +1082,7 @@ def validate_wave3_cross_shard_pairing_and_roster(
     expected_vision_row_count: int = 14,
 ) -> dict[str, Any]:
     """Re-export library pre-judge cross-shard validator for direct driver access."""
-    from model_zoo.muat_lib.hyper_tangent_flagship1 import (
+    from model_zoo.muat_lib.harness.flagship1_wave3_validation import (
         validate_wave3_cross_shard_pairing_and_roster as _lib_validate_wave3,
     )
 
