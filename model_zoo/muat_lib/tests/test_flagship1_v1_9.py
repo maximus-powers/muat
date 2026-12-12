@@ -43,11 +43,11 @@ from model_zoo.muat_lib.tests.test_hyper_tangent_flagship1 import (
         (26.15, 59.50, (25.920745, 57.730722), False, "16.50"),
         (26.15, 59.50, (25.920745, 57.730722), True, ""),
         (26.15, 52.00, (25.920745, 57.730722), True, "52.00"),
-        (18.65, 52.00, (18.622132 + 7.35, 57.730722), True, "18.65"),
+        (18.65, 52.00, (18.622132 + 7.60, 57.730722), True, "18.65"),
         (26.15, 59.50, (26.16, 57.730722), True, "26.15"),
         (26.15, 59.50, (25.920745, 59.51), True, "59.50"),
-        (30.00, 70.00, (27.01, 61.00), True, "27.00"),
-        (30.00, 70.00, (26.99, 60.01), True, "60.00"),
+        (30.00, 70.00, (28.51, 61.00), True, "28.50"),
+        (30.00, 70.00, (28.49, 61.51), True, "61.50"),
     ],
 )
 def test_caps(study, project, amounts, live, error):
@@ -57,7 +57,7 @@ def test_caps(study, project, amounts, live, error):
             "entry_id": "reserved",
             "status": "RESERVED",
             "study_id": driver.FLAGSHIP1_STUDY_ID,
-            "reserved_upper_bound_usd": 7.35,
+            "reserved_upper_bound_usd": 7.60,
         }],
         "study_subcaps_usd": {driver.FLAGSHIP1_STUDY_ID: study},
         "global_project_cap_usd": project,
@@ -93,14 +93,14 @@ def test_caps(study, project, amounts, live, error):
         "non_hex_receipt_pin",
         "all_passed",
         "hub_22_node_256_probe_verified",
-        "v1_9_production_witnesses_passed",
+        "v1_10_production_witnesses_passed",
     ],
 )
 def test_entrypoint_denies_before_binding(tmp_path, monkeypatch, fault):
     relative = Path("milestones/06_empirical_and_open_llms")
     directory = tmp_path / relative
     directory.mkdir(parents=True)
-    for suffix in ("census", "manifest_v1_7", "manifest_v1_8"):
+    for suffix in ("census", "manifest_v1_7", "manifest_v1_8", "manifest_v1_9"):
         source = driver.REPO_ROOT / relative / f"flagship1_phase1a_{suffix}.json"
         shutil.copy(source, directory)
     monkeypatch.setattr(driver, "REPO_ROOT", tmp_path)
@@ -116,29 +116,30 @@ def test_entrypoint_denies_before_binding(tmp_path, monkeypatch, fault):
         "run_stage1b_fit_gpu_worker",
         "run_stage1b_eval_gpu_worker",
         "run_flagship1_isolated_cpu_code_judge_remote",
+        "run_flagship1_isolated_cpu_code_judge_stream_remote",
     ):
         monkeypatch.setattr(driver, name, None)
-    doc = driver.build_flagship1_phase1a_v1_9_manifest(directory)
+    doc = driver.build_flagship1_phase1a_v1_10_manifest(directory)
     if fault == "revision":
         doc["stage1_active_models"][0]["sha"] = "0" * 40
     if fault == "panel":
-        doc["v1_9_dispatch"]["probes_per_node"] = 1
+        doc["v1_10_dispatch"]["probes_per_node"] = 1
     raw = driver._canonical_bytes(doc)
     digest = hashlib.sha256(raw).hexdigest()
     receipt = {
         "manifest_sha256": digest if fault != "cross_digest" else "a" * 64,
         "all_passed": True,
         "hub_22_node_256_probe_verified": True,
-        "v1_9_production_witnesses_passed": True,
+        "v1_10_production_witnesses_passed": True,
     }
     if fault in receipt:
         receipt[fault] = 1  # truthy is insufficient
     receipt_raw = driver._canonical_bytes(receipt)
     receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     if fault != "old_only":
-        (directory / "flagship1_phase1a_manifest_v1_9.json").write_bytes(raw)
+        (directory / "flagship1_phase1a_manifest_v1_10.json").write_bytes(raw)
     if fault != "no_receipt":
-        (directory / "flagship1_phase1a_falsifier_receipt_v1_9.json").write_bytes(
+        (directory / "flagship1_phase1a_falsifier_receipt_v1_10.json").write_bytes(
             receipt_raw
         )
     manifest_pin = {"manifest_pin": "0" * 64, "empty_manifest_pin": ""}.get(
@@ -149,9 +150,9 @@ def test_entrypoint_denies_before_binding(tmp_path, monkeypatch, fault):
         "empty_receipt_pin": "",
         "non_hex_receipt_pin": "A" * 64,
     }.get(fault, receipt_digest)
-    monkeypatch.setattr(driver, "PINNED_DISPATCH_MANIFEST_V1_9_SHA256", manifest_pin)
-    monkeypatch.setattr(driver, "PINNED_DISPATCH_RECEIPT_V1_9_SHA256", receipt_pin)
-    with pytest.raises(RuntimeError, match=r"(?i)v1[._]9"):
+    monkeypatch.setattr(driver, "PINNED_DISPATCH_MANIFEST_V1_10_SHA256", manifest_pin)
+    monkeypatch.setattr(driver, "PINNED_DISPATCH_RECEIPT_V1_10_SHA256", receipt_pin)
+    with pytest.raises(RuntimeError, match=r"(?i)v1[._]10"):
         driver.main(
             mode="phase1b-stage1-gpu",
             confirm_astra_flagship1_stage1b_approved=True,
@@ -164,32 +165,40 @@ def test_dispatch_gate_pins_fail_closed_and_positive(tmp_path, monkeypatch):
     relative = Path("milestones/06_empirical_and_open_llms")
     directory = tmp_path / relative
     directory.mkdir(parents=True)
-    for suffix in ("census", "manifest_v1_8"):
+    for suffix in ("census", "manifest_v1_8", "manifest_v1_9"):
         source = driver.REPO_ROOT / relative / f"flagship1_phase1a_{suffix}.json"
         shutil.copy(source, directory)
-    doc = driver.build_flagship1_phase1a_v1_9_manifest(directory)
+    doc = driver.build_flagship1_phase1a_v1_10_manifest(directory)
     raw = driver._canonical_bytes(doc)
     digest = hashlib.sha256(raw).hexdigest()
     forged_receipt = {
         "manifest_sha256": digest,
         "all_passed": True,
         "hub_22_node_256_probe_verified": True,
-        "v1_9_production_witnesses_passed": True,
+        "v1_10_production_witnesses_passed": True,
     }
     receipt_raw = driver._canonical_bytes(forged_receipt)
     receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
-    (directory / "flagship1_phase1a_manifest_v1_9.json").write_bytes(raw)
-    (directory / "flagship1_phase1a_falsifier_receipt_v1_9.json").write_bytes(
+    (directory / "flagship1_phase1a_manifest_v1_10.json").write_bytes(raw)
+    (directory / "flagship1_phase1a_falsifier_receipt_v1_10.json").write_bytes(
         receipt_raw
     )
-    # Production default fails closed while PINNED_DISPATCH_RECEIPT_V1_9_SHA256 is empty
-    assert digest == driver.PINNED_DISPATCH_MANIFEST_V1_9_SHA256
-    assert driver.PINNED_DISPATCH_RECEIPT_V1_9_SHA256 == ""
+    assert digest == driver.PINNED_DISPATCH_MANIFEST_V1_10_SHA256
+    committed_rec = (
+        driver.REPO_ROOT / relative / "flagship1_phase1a_falsifier_receipt_v1_10.json"
+    )
+    if committed_rec.exists():
+        expected_rec_pin = hashlib.sha256(committed_rec.read_bytes()).hexdigest()
+        assert driver.PINNED_DISPATCH_RECEIPT_V1_10_SHA256 in ("", expected_rec_pin)
+    else:
+        assert driver.PINNED_DISPATCH_RECEIPT_V1_10_SHA256 == ""
+    # Empty receipt pin fails closed via explicit monkeypatch (post-stamp safe!)
+    monkeypatch.setattr(driver, "PINNED_DISPATCH_RECEIPT_V1_10_SHA256", "")
     with pytest.raises(RuntimeError, match="must be stamped with non-empty 64-hex"):
         driver.validate_stage1b_pre_reservation_dispatch_gate(directory)
     # Empty manifest pin also fails closed
-    monkeypatch.setattr(driver, "PINNED_DISPATCH_MANIFEST_V1_9_SHA256", "")
-    monkeypatch.setattr(driver, "PINNED_DISPATCH_RECEIPT_V1_9_SHA256", receipt_digest)
+    monkeypatch.setattr(driver, "PINNED_DISPATCH_MANIFEST_V1_10_SHA256", "")
+    monkeypatch.setattr(driver, "PINNED_DISPATCH_RECEIPT_V1_10_SHA256", receipt_digest)
     with pytest.raises(RuntimeError, match="must be stamped with non-empty 64-hex"):
         driver.validate_stage1b_pre_reservation_dispatch_gate(directory)
     # Preflight self-check (require_signed_off_pins=False) checks schema & digest
@@ -215,7 +224,7 @@ def test_dispatch_gate_pins_fail_closed_and_positive(tmp_path, monkeypatch):
 
 
 def test_worker_digest_and_run_namespace():
-    doc = driver.build_flagship1_phase1a_v1_9_manifest()
+    doc = driver.build_flagship1_phase1a_v1_10_manifest()
     digest = hashlib.sha256(driver._canonical_bytes(doc)).hexdigest()
     assert driver._worker_manifest({"expected_manifest_sha256": digest}) == doc
     with pytest.raises(RuntimeError, match="worker manifest"):

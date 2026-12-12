@@ -862,15 +862,15 @@ def test_stage1b_end_to_end_miniature_pipeline_and_report_verifier(tmp_path: Pat
     assert ast_audit["raw_safetensors_fallback_calls_found"] == 0
     assert ast_audit["pinned_runtime_env_ast_verified"] is True
     assert ast_audit["pinned_container_package_count"] == 20
-    assert abs(ast_audit["wave12_fit_l4_reservation_usd"] - 4.7834688) < 1e-7
-    assert abs(ast_audit["wave3_eval_l4_reservation_usd"] - 2.4016176) < 1e-7
-    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 7.1850864) < 1e-7
-    assert abs(ast_audit["isolated_cpu_judge_worst_case_reservation_usd"] - 0.14) < 1e-7
+    assert abs(ast_audit["wave12_fit_l4_reservation_usd"] - 4.9020672) < 1e-7
+    assert abs(ast_audit["wave3_eval_l4_reservation_usd"] - 2.4905664) < 1e-7
+    assert abs(ast_audit["phase1b_l4_worst_case_reservation_usd"] - 7.3926336) < 1e-7
+    assert abs(ast_audit["isolated_cpu_judge_worst_case_reservation_usd"] - 0.16) < 1e-7
     assert (
-        abs(ast_audit["phase1b_exact_published_resource_upper_bound_usd"] - 7.3250864)
+        abs(ast_audit["phase1b_exact_published_resource_upper_bound_usd"] - 7.5526336)
         < 1e-7
     )
-    assert abs(ast_audit["phase1b_total_worst_case_reservation_usd"] - 7.35) < 1e-7
+    assert abs(ast_audit["phase1b_total_worst_case_reservation_usd"] - 7.60) < 1e-7
     assert ast_audit["hf_hub_upload_calls_found"] == 0
 
 
@@ -1870,12 +1870,12 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
     )
 
     res_spec = compute_stage1b_total_worst_case_reservation_usd()
-    assert res_spec["wave12_fit_l4_workers_reservation_usd"] == 4.7834688
-    assert res_spec["wave3_eval_l4_workers_reservation_usd"] == 2.4016176
-    assert res_spec["l4_gpu_workers_reservation_usd"] == 7.1850864
-    assert res_spec["isolated_cpu_judge_reservation_usd"] == 0.14
-    assert res_spec["exact_published_resource_upper_bound_usd"] == 7.3250864
-    assert res_spec["total_stage1b_reservation_usd"] == 7.35
+    assert res_spec["wave12_fit_l4_workers_reservation_usd"] == 4.9020672
+    assert res_spec["wave3_eval_l4_workers_reservation_usd"] == 2.4905664
+    assert res_spec["l4_gpu_workers_reservation_usd"] == 7.3926336
+    assert res_spec["isolated_cpu_judge_reservation_usd"] == 0.16
+    assert res_spec["exact_published_resource_upper_bound_usd"] == 7.5526336
+    assert res_spec["total_stage1b_reservation_usd"] == 7.60
 
     under_reg_file = tmp_path / "temp_under_billing_registry.json"
     seed_under = {
@@ -1933,8 +1933,8 @@ def test_item8_authoritative_prebound_reservation_handshake(tmp_path: Path) -> N
                 "metered_upper_usd": None,
                 "n_workers": 7,
                 "rate_usd_per_hr": 1.185984,
-                "reserved_upper_bound_usd": 7.35,
-                "stage": "flagship1_stage1b_7xl4_plus_2xjudge_v1_6",
+                "reserved_upper_bound_usd": 7.60,
+                "stage": "flagship1_stage1b_7xl4_plus_2xjudge_v1_10",
                 "status": "RESERVED",
                 "study_id": FLAGSHIP1_STUDY_ID,
                 "timeout_sec": 3600,
@@ -3073,23 +3073,23 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
     )
 
     assert FLAGSHIP1_L4_RESOURCE_RATE_USD_PER_HR == 1.185984
-    assert FLAGSHIP1_STAGE1B_REQUIRED_RESERVATION_USD == 7.35
+    assert FLAGSHIP1_STAGE1B_REQUIRED_RESERVATION_USD == 7.60
 
     res = compute_stage1b_total_worst_case_reservation_usd()
-    assert res["wave12_fit_l4_workers_reservation_usd"] == 4.7834688
-    assert res["wave3_eval_l4_workers_reservation_usd"] == 2.4016176
-    assert res["l4_gpu_workers_reservation_usd"] == 7.1850864
-    assert res["isolated_cpu_judge_reservation_usd"] == 0.14
-    assert res["exact_published_resource_upper_bound_usd"] == 7.3250864
-    assert res["required_authoritative_reservation_usd"] == 7.35
-    assert res["total_stage1b_reservation_usd"] == 7.35
+    assert res["wave12_fit_l4_workers_reservation_usd"] == 4.9020672
+    assert res["wave3_eval_l4_workers_reservation_usd"] == 2.4905664
+    assert res["l4_gpu_workers_reservation_usd"] == 7.3926336
+    assert res["isolated_cpu_judge_reservation_usd"] == 0.16
+    assert res["exact_published_resource_upper_bound_usd"] == 7.5526336
+    assert res["required_authoritative_reservation_usd"] == 7.60
+    assert res["total_stage1b_reservation_usd"] == 7.60
     assert (
         res["required_authoritative_reservation_usd"]
         >= res["exact_published_resource_upper_bound_usd"]
     )
 
-    # $7.097500, $7.315203, and unrounded $7.3250864 (< $7.350000 required) MUST fail closed!
-    for idx, under_val in enumerate((7.0975, 7.315203, 7.3250864)):
+    # $7.097500, $7.350000, and unrounded $7.5526336 (< $7.600000 required) MUST fail closed!
+    for idx, under_val in enumerate((7.0975, 7.35, 7.5526336)):
         f_under = tmp_path / f"under_{idx}.json"
         f_under.write_text(
             json.dumps(
@@ -3124,7 +3124,7 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
                 app_id=f"ap-Under{idx}",
             )
 
-    f_ok = tmp_path / "ok_735.json"
+    f_ok = tmp_path / "ok_760.json"
     f_ok.write_text(
         json.dumps(
             {
@@ -3132,12 +3132,12 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
                     {
                         "app_id": "",
                         "container_overhead_sec": 30.0,
-                        "entry_id": "stage1b_v1_6_ok:001",
+                        "entry_id": "stage1b_v1_10_ok:001",
                         "metered_upper_usd": None,
                         "n_workers": 7,
                         "rate_usd_per_hr": 1.185984,
-                        "reserved_upper_bound_usd": 7.35,
-                        "stage": "flagship1_stage1b_v1_6",
+                        "reserved_upper_bound_usd": 7.60,
+                        "stage": "flagship1_stage1b_v1_10",
                         "status": "RESERVED",
                         "study_id": FLAGSHIP1_STUDY_ID,
                         "timeout_sec": 3600,
@@ -3153,16 +3153,16 @@ def test_v14_item7_published_modal_resource_rate_reservation_gate(
     )
     bound = bind_and_verify_authoritative_stage1b_reservation(
         ProjectBillingGuard(f_ok),
-        entry_id="stage1b_v1_6_ok:001",
-        app_id="ap-Valid735",
+        entry_id="stage1b_v1_10_ok:001",
+        app_id="ap-Valid760",
     )
-    assert bound["reserved_upper_bound_usd"] == 7.35
-    assert bound["app_id"] == "ap-Valid735"
+    assert bound["reserved_upper_bound_usd"] == 7.60
+    assert bound["app_id"] == "ap-Valid760"
 
     ast_meta = verify_flagship1_driver_ast_and_phase1b_gate()
     assert ast_meta["phase1b_l4_resource_rate_usd_per_hr"] == 1.185984
-    assert ast_meta["phase1b_exact_published_resource_upper_bound_usd"] == 7.3250864
-    assert ast_meta["phase1b_required_authoritative_reservation_usd"] == 7.35
+    assert ast_meta["phase1b_exact_published_resource_upper_bound_usd"] == 7.5526336
+    assert ast_meta["phase1b_required_authoritative_reservation_usd"] == 7.60
     assert ast_meta["gpu_worker_code_exec_calls_found"] == 0
     assert ast_meta["isolated_cpu_judge_ast_verified"] is True
     assert ast_meta["hf_hub_upload_calls_found"] == 0
@@ -5123,7 +5123,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
 
     import model_zoo.muat_lib.hyper_tangent_flagship1 as ht_lib
     from milestones.scripts.modal_flagship1_hyper_decoder import (
-        PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
+        PINNED_DISPATCH_MANIFEST_V1_10_SHA256,
         _compute_fail_closed_paired_deltas_for_finalized_arms,
         run_flagship1_isolated_cpu_code_judge_remote,
     )
@@ -5333,7 +5333,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
     valid_judge_res = run_flagship1_isolated_cpu_code_judge_remote.local(
         {
             "arm_bundles": [ref_bundle, tgt_bundle],
-            "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
+            "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_10_SHA256,
             "jobs": two_arm_jobs,
             "n_bootstrap": 200,
             "paired_reference_by_arm": {tgt_aid: ref_aid},
@@ -5379,7 +5379,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
                 run_flagship1_isolated_cpu_code_judge_remote.local(
                     {
                         "expected_manifest_sha256": (
-                            PINNED_DISPATCH_MANIFEST_V1_9_SHA256
+                            PINNED_DISPATCH_MANIFEST_V1_10_SHA256
                         ),
                         **bad_judge_payload,
                     }
@@ -5600,7 +5600,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
                     "anchor_repo_to_arm_id": {},
                     "shard4_finalized_arms": {tgt_aid: copy.deepcopy(fin_tgt)},
                 },
-                "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
+                "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_10_SHA256,
                 "jobs": [],
                 "paired_reference_by_arm": {tgt_aid: ref_aid},
             }
@@ -5615,7 +5615,7 @@ def test_v17_item2_pre_judge_cross_shard_pairing_and_absent_reference_rejection(
                     },
                     "shard4_finalized_arms": {},
                 },
-                "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_9_SHA256,
+                "expected_manifest_sha256": PINNED_DISPATCH_MANIFEST_V1_10_SHA256,
                 "jobs": [],
                 "paired_reference_by_arm": {tgt_aid: ref_aid},
             }

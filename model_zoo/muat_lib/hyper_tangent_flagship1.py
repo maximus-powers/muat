@@ -904,12 +904,14 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
             if (
                 l_disp
                 in (
+                    "EXCLUDED_PARTIAL_ADAPTER_OR_UNHONORED_HEAD",
                     "REALIZED_POST_CAST_NOOP_EXCLUDED",
                     "MEASURED_NONZERO_WEIGHT_PANEL_SILENT",
                     "REJECTED_ZERO_APPLIED_PAIRS",
                 )
                 or l_aud.get("included_in_effect_coverage") is False
                 or l_aud.get("included_in_panel_active_effect_coverage") is False
+                or l_aud.get("is_full_adapter_match") is False
             ):
                 raise RuntimeError(
                     f"LoRA node {nid!r} has disposition {l_disp!r} and must not be "
@@ -941,6 +943,7 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
         sensed_by_id[nid] = rec
 
     disp_by_id: dict[str, dict[str, Any]] = {}
+    excluded_partial_adapter_lora_ids: list[str] = []
     post_cast_noop_lora_ids: list[str] = []
     panel_silent_nonzero_weight_lora_ids: list[str] = []
     rejected_zero_applied_pairs_lora_ids: list[str] = []
@@ -979,6 +982,11 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
             panel_silent_nonzero_weight_lora_ids.append(nid)
         elif code == "REJECTED_ZERO_APPLIED_PAIRS" and nid.startswith("lora:"):
             rejected_zero_applied_pairs_lora_ids.append(nid)
+        elif (
+            code == "EXCLUDED_PARTIAL_ADAPTER_OR_UNHONORED_HEAD"
+            and nid.startswith("lora:")
+        ):
+            excluded_partial_adapter_lora_ids.append(nid)
         elif code == DEPENDENCY_SKIPPED_DISPOSITION:
             dependency_skipped_ids.append(nid)
         disp_row: dict[str, Any] = {
@@ -1059,6 +1067,8 @@ def reconcile_scheduled_vs_sensed_atlas_nodes(
         "dependency_skipped_base_unavailable_ids": sorted(dependency_skipped_ids),
         "effective_nonzero_lora_count": len(effective_nonzero_lora_nodes),
         "effective_nonzero_lora_nodes": sorted(effective_nonzero_lora_nodes),
+        "excluded_partial_adapter_lora_count": len(excluded_partial_adapter_lora_ids),
+        "excluded_partial_adapter_lora_ids": sorted(excluded_partial_adapter_lora_ids),
         "explicit_unloaded_count": len(disp_by_id),
         "mandatory_checked_count": len(set(mandatory_node_ids)),
         "measured_end_to_end_count": len(sensed_by_id),
@@ -1108,24 +1118,71 @@ def _parse_peft_lora_key(raw_key: str) -> tuple[str, str] | None:
     return None
 
 
+_LEGACY_VIT_LORA_SUFFIX_MAP: tuple[tuple[str, str], ...] = (
+    (".attention.attention.query", ".attention.q_proj"),
+    (".attention.attention.key", ".attention.k_proj"),
+    (".attention.attention.value", ".attention.v_proj"),
+    (".attention.output.dense", ".attention.o_proj"),
+    (".intermediate.dense", ".mlp.fc1"),
+    (".output.dense", ".mlp.fc2"),
+)
+
+
+def _canonicalize_legacy_vit_lora_stem(stem: str) -> str | None:
+    if "encoder.layer." not in stem:
+        return None
+    out = re.sub(r"(^|\.)encoder\.layer\.(\d+)\.", r"\1layers.\2.", stem, count=1)
+    for old_suf, new_suf in _LEGACY_VIT_LORA_SUFFIX_MAP:
+        if out.endswith(old_suf):
+            out = out[: -len(old_suf)] + new_suf
+            break
+    return out if out != stem else None
+
+
+def _candidate_canonical_lora_stems(stem: str) -> list[str]:
+    """Return deterministic module-stem candidates for PEFT LoRA binding.
+
+    Keeps the exact stem first, strips leading `vit.` / `bert.` wrapper prefixes,
+    and canonicalizes legacy HF ViT (`encoder.layer.<i>.*`) stems to v5
+    (`layers.<i>.{attention.{q,k,v,o}_proj,mlp.fc{1,2}}`).
+    """
+    ordered: list[str] = []
+
+    def _add(cand: str | None) -> None:
+        if cand and cand not in ordered:
+            ordered.append(cand)
+
+    _add(stem)
+    variants: list[str] = [stem]
+    for prefix in ("vit.", "bert."):
+        if stem.startswith(prefix):
+            unwrapped = stem.removeprefix(prefix)
+            _add(unwrapped)
+            variants.append(unwrapped)
+    for variant in variants:
+        _add(_canonicalize_legacy_vit_lora_stem(variant))
+    return ordered
+
+
 def _resolve_subject_module_for_lora_stem(
     mod_map: Mapping[str, nn.Module],
     stem: str,
 ) -> tuple[str, nn.Module] | None:
-    if stem in mod_map and hasattr(mod_map[stem], "weight"):
-        return stem, mod_map[stem]
-    # Exact boundary suffix match (`f".{stem}"`)
-    dot_stem = f".{stem}"
-    cands = [
-        k
-        for k, sub in mod_map.items()
-        if (k == stem or k.endswith(dot_stem)) and hasattr(sub, "weight")
-    ]
-    if len(cands) == 1:
-        return cands[0], mod_map[cands[0]]
-    if len(cands) > 1:
-        best = min(cands, key=len)
-        return best, mod_map[best]
+    for cand in _candidate_canonical_lora_stems(stem):
+        if cand in mod_map and hasattr(mod_map[cand], "weight"):
+            return cand, mod_map[cand]
+        # Exact boundary suffix match (`f".{cand}"`)
+        dot_cand = f".{cand}"
+        cands = [
+            k
+            for k, sub in mod_map.items()
+            if (k == cand or k.endswith(dot_cand)) and hasattr(sub, "weight")
+        ]
+        if len(cands) == 1:
+            return cands[0], mod_map[cands[0]]
+        if len(cands) > 1:
+            best = min(cands, key=len)
+            return best, mod_map[best]
     return None
 
 
@@ -1138,17 +1195,22 @@ def apply_and_audit_peft_lora_on_subject(
     base_behavioral_vec: torch.Tensor | None = None,
     raise_on_rejected_zero_pairs: bool = True,
 ) -> tuple[dict[str, Any], Callable[[], None]]:
-    """Bind a PEFT LoRA state dict onto `base_model` under the `v1.5` 4-way taxonomy.
+    """Bind a PEFT LoRA state dict onto `base_model` under the `v1.10` exhaustive taxonomy.
 
     Exhaustive, mutually exclusive LoRA dispositions (`0` early mini-panel gate!):
       - Case A (`applied_pair_count == 0` or `intended_fp32_weight_delta_fro_norm <= 0`):
         `"REJECTED_ZERO_APPLIED_PAIRS"` (`included_in_stored_weight_edit_count = False`,
-        `included_in_panel_active_effect_coverage = False`).
-      - Case B (`applied_pair_count > 0` and `realized_post_cast_weight_delta_fro_norm <= 1e-12`):
+        `included_in_panel_active_effect_coverage = False`, `is_full_adapter_match = False`).
+      - Case P (`applied_pair_count > 0` AND any unmatched paired LoRA stem, orphan
+        single-side LoRA key, non-LoRA extra adapter tensor, or unhonored `modules_to_save`
+        task head): `"EXCLUDED_PARTIAL_ADAPTER_OR_UNHONORED_HEAD"`
+        (`included_in_stored_weight_edit_count = False`,
+        `included_in_panel_active_effect_coverage = False`, `is_full_adapter_match = False`).
+      - Case B (full adapter match, `realized_post_cast_weight_delta_fro_norm <= 1e-12`):
         `"REALIZED_POST_CAST_NOOP_EXCLUDED"` — reserved strictly for zero stored post-cast
         weight delta (`included_in_stored_weight_edit_count = False`,
         `included_in_panel_active_effect_coverage = False`).
-      - Case C (`applied_pair_count > 0` and `realized_post_cast_weight_delta_fro_norm > 1e-12`):
+      - Case C (full adapter match, `realized_post_cast_weight_delta_fro_norm > 1e-12`):
         ALWAYS evaluates the full registered sensing panel (`behavioral_eval_fn`):
           * Subcase C1 (`full_panel_max_abs_response_shift > 1e-12`): `"MEASURED_END_TO_END"`
             (`included_in_stored_weight_edit_count = True`,
@@ -1176,11 +1238,13 @@ def apply_and_audit_peft_lora_on_subject(
 
     a_by_stem: dict[str, tuple[str, torch.Tensor]] = {}
     b_by_stem: dict[str, tuple[str, torch.Tensor]] = {}
+    non_lora_extra_keys: list[str] = []
     unmatched_keys: list[str] = []
 
     for k, tensor in sorted(adapter_tensors.items()):
         parsed = _parse_peft_lora_key(str(k))
         if parsed is None:
+            non_lora_extra_keys.append(str(k))
             unmatched_keys.append(str(k))
             continue
         stem, side = parsed
@@ -1189,11 +1253,24 @@ def apply_and_audit_peft_lora_on_subject(
         else:
             b_by_stem[stem] = (str(k), tensor)
 
+    declared_paired_stems = sorted(set(a_by_stem) & set(b_by_stem))
+    orphan_single_side_stems = sorted(set(a_by_stem) ^ set(b_by_stem))
     all_stems = sorted(set(a_by_stem) | set(b_by_stem))
+    raw_mts = adapter_config.get("modules_to_save")
+    if isinstance(raw_mts, str):
+        mts_entries = [raw_mts.strip()] if raw_mts.strip() else []
+    elif isinstance(raw_mts, Sequence):
+        mts_entries = [str(m).strip() for m in raw_mts if str(m).strip()]
+    else:
+        mts_entries = []
+    unhonored_modules_to_save = sorted(set(mts_entries))
+
     mod_map = dict(base_model.named_modules())
     saved_orig: dict[str, torch.Tensor] = {}
     shape_mismatch_keys: list[str] = []
+    unmatched_lora_pair_stems: list[str] = []
     applied_modules: list[str] = []
+    applied_stem_by_mod_path: dict[str, str] = {}
     intended_fp32_fro_sq = 0.0
     realized_post_cast_fro_sq = 0.0
 
@@ -1215,10 +1292,17 @@ def apply_and_audit_peft_lora_on_subject(
             bk, lb_raw = b_by_stem[stem]
             resolved = _resolve_subject_module_for_lora_stem(mod_map, stem)
             if resolved is None:
+                unmatched_lora_pair_stems.append(stem)
                 unmatched_keys.extend([ak, bk])
                 continue
 
             mod_path, target_sub = resolved
+            if mod_path in applied_stem_by_mod_path:
+                raise RuntimeError(
+                    "AMBIGUOUS_LORA_TARGET_COLLISION: distinct LoRA stems "
+                    f"{applied_stem_by_mod_path[mod_path]!r} and {stem!r} both "
+                    f"resolved to subject module {mod_path!r}"
+                )
             w_t = target_sub.weight
             try:
                 w_2d, orig_w_shape, _ = reshape_weight_to_2d_isometric(w_t.detach())
@@ -1266,6 +1350,7 @@ def apply_and_audit_peft_lora_on_subject(
                 torch.float64
             )
             realized_sq = float((realized_diff_fp64 * realized_diff_fp64).sum().item())
+            applied_stem_by_mod_path[mod_path] = stem
             applied_modules.append(mod_path)
             intended_fp32_fro_sq += intended_sq
             realized_post_cast_fro_sq += realized_sq
@@ -1276,6 +1361,13 @@ def apply_and_audit_peft_lora_on_subject(
             )
         intended_fp32_fro = math.sqrt(max(intended_fp32_fro_sq, 0.0))
         realized_post_cast_fro = math.sqrt(max(realized_post_cast_fro_sq, 0.0))
+        partial_audit_fields = {
+            "declared_lora_pair_count": len(declared_paired_stems),
+            "non_lora_extra_adapter_keys": sorted(non_lora_extra_keys),
+            "orphan_single_side_stems": sorted(orphan_single_side_stems),
+            "unhonored_modules_to_save": sorted(unhonored_modules_to_save),
+            "unmatched_lora_pair_stems": sorted(unmatched_lora_pair_stems),
+        }
 
         # Case A: Zero applied pairs (or zero intended FP32 delta)
         if len(applied_modules) == 0 or intended_fp32_fro <= 0.0:
@@ -1300,6 +1392,7 @@ def apply_and_audit_peft_lora_on_subject(
                     "included_in_panel_active_effect_coverage": False,
                     "included_in_stored_weight_edit_count": False,
                     "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
+                    "is_full_adapter_match": False,
                     "lora_alpha": alpha_val,
                     "r": r_cfg,
                     "realized_behavioral_max_prob_shift": 0.0,
@@ -1308,6 +1401,57 @@ def apply_and_audit_peft_lora_on_subject(
                     "shape_mismatch_keys": [],
                     "total_weight_delta_fro_norm": 0.0,
                     "unmatched_adapter_keys": unmatched_keys,
+                    **partial_audit_fields,
+                },
+                _restore,
+            )
+
+        # Case P: Partial trunk match or unhonored extra task heads -> NEVER count as full adapter!
+        if (
+            unmatched_lora_pair_stems
+            or orphan_single_side_stems
+            or non_lora_extra_keys
+            or unhonored_modules_to_save
+        ):
+            p_max_abs_shift = 0.0
+            p_probes_evaluated = 0
+            if behavioral_eval_fn is not None and base_behavioral_vec is not None:
+                p_adapted_vec, _ = _extract_vec_and_pkt(behavioral_eval_fn(base_model))
+                p_base_v64 = base_behavioral_vec.detach().to(torch.float64).cpu()
+                p_probes_evaluated = (
+                    int(p_adapted_vec.shape[0])
+                    if p_adapted_vec.ndim >= 1
+                    else int(p_adapted_vec.numel())
+                )
+                p_max_abs_shift = float(
+                    (p_adapted_vec - p_base_v64).abs().max().item()
+                )
+            return (
+                {
+                    "applied_modules": applied_modules,
+                    "applied_pair_count": len(applied_modules),
+                    "behavioral_max_prob_shift_vs_base": round(p_max_abs_shift, 8),
+                    "disposition": "EXCLUDED_PARTIAL_ADAPTER_OR_UNHONORED_HEAD",
+                    "full_panel_max_abs_response_shift": round(p_max_abs_shift, 8),
+                    "full_panel_max_prob_shift": round(p_max_abs_shift, 8),
+                    "full_panel_packet": None,
+                    "full_panel_probes_evaluated": p_probes_evaluated,
+                    "included_in_effect_coverage": False,
+                    "included_in_panel_active_effect_coverage": False,
+                    "included_in_stored_weight_edit_count": False,
+                    "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
+                    "is_full_adapter_match": False,
+                    "lora_alpha": alpha_val,
+                    "r": r_cfg,
+                    "realized_behavioral_max_prob_shift": round(p_max_abs_shift, 8),
+                    "realized_post_cast_weight_delta_fro_norm": round(
+                        realized_post_cast_fro, 8
+                    ),
+                    "scale": round(scale, 6),
+                    "shape_mismatch_keys": [],
+                    "total_weight_delta_fro_norm": round(realized_post_cast_fro, 8),
+                    "unmatched_adapter_keys": unmatched_keys,
+                    **partial_audit_fields,
                 },
                 _restore,
             )
@@ -1328,6 +1472,7 @@ def apply_and_audit_peft_lora_on_subject(
                     "included_in_panel_active_effect_coverage": False,
                     "included_in_stored_weight_edit_count": False,
                     "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
+                    "is_full_adapter_match": True,
                     "lora_alpha": alpha_val,
                     "r": r_cfg,
                     "realized_behavioral_max_prob_shift": 0.0,
@@ -1338,6 +1483,7 @@ def apply_and_audit_peft_lora_on_subject(
                     "shape_mismatch_keys": [],
                     "total_weight_delta_fro_norm": round(realized_post_cast_fro, 8),
                     "unmatched_adapter_keys": unmatched_keys,
+                    **partial_audit_fields,
                 },
                 _restore,
             )
@@ -1377,6 +1523,7 @@ def apply_and_audit_peft_lora_on_subject(
             "included_in_panel_active_effect_coverage": panel_active,
             "included_in_stored_weight_edit_count": True,
             "intended_fp32_weight_delta_fro_norm": round(intended_fp32_fro, 8),
+            "is_full_adapter_match": True,
             "lora_alpha": alpha_val,
             "r": r_cfg,
             "realized_behavioral_max_prob_shift": round(max_abs_shift, 8),
@@ -1387,6 +1534,7 @@ def apply_and_audit_peft_lora_on_subject(
             "shape_mismatch_keys": [],
             "total_weight_delta_fro_norm": round(realized_post_cast_fro, 8),
             "unmatched_adapter_keys": unmatched_keys,
+            **partial_audit_fields,
         }
         return audit, _restore
     except Exception:  # Restore weights for any adapter or evaluation failure.
