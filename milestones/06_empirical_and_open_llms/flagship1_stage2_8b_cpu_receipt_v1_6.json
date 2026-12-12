@@ -1,0 +1,1811 @@
+{
+  "aa_mirror_640_eval_harness_checks": {
+    "batch_size_16_overages": 0,
+    "batch_size_24_overages": 0,
+    "claim_identity_sha256": "8293a9ca95d9d0ac9a560af0c9d16e0a6090df0a33e78b51152d58be6c1089c7",
+    "distinct_stage1_cap_buckets": [
+      48,
+      64,
+      160,
+      192
+    ],
+    "durable_consume_once_receipt_sha256": "e13ae3bd995a4aa2d2e9101298f57622f6cdc8a40aa667f03ed077946de54afc",
+    "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
+    "eval_bank_sha256": "02418f1f96e5c26c7d796da25835abb61cd129c9f5ce736063764bf9ffb061aa",
+    "five_hash_provenance_verified": true,
+    "gold_test_payload_sha256": "c192b4617a986ac0556007c2c498db47480347553cdbe32ee85880370a438e86",
+    "grader_bundle_sha256": "cb6ecac9de27d7f19dd18b66b78b45d0c6d6296bfd18fe61a841ceddda9f65be",
+    "ifeval_runtime_dependency_fingerprint": {
+      "ifeval_tables_sha256": "1defb36fb6ab6600c0f5bda9e17cf9ac39f4750dfcece22012e11b64f3fe6e58",
+      "langdetect_pinned_version": "1.0.9",
+      "langdetect_runtime_version": "1.0.9",
+      "supported_rule_count": 25
+    },
+    "immutable_cached_retry_verified": true,
+    "max_observed_prompt_tokens": 121,
+    "pre_judge_validator": {
+      "arm_count": 6,
+      "dataset_benchmarks_verified": 10,
+      "eval_bank_sha256": "02418f1f96e5c26c7d796da25835abb61cd129c9f5ce736063764bf9ffb061aa",
+      "fit_bank_sha256": "5e0abc1f141ad2c6652e830a17b34b250f4b22437ed204d9cff81c38e69f50be",
+      "freeze_phase": "freeze_2a",
+      "gold_test_payload_sha256": "c192b4617a986ac0556007c2c498db47480347553cdbe32ee85880370a438e86",
+      "grader_bundle_sha256": "cb6ecac9de27d7f19dd18b66b78b45d0c6d6296bfd18fe61a841ceddda9f65be",
+      "grader_version_sha256": "cb6ecac9de27d7f19dd18b66b78b45d0c6d6296bfd18fe61a841ceddda9f65be",
+      "ordered_640_item_ids_sha256": "6a87a92489624fa3a959e194bda79e52901df0fb302083b1137a3116b91759d7",
+      "paired_reference_by_arm": {
+        "anchor:llama31_8b_origin": [],
+        "anchor:qwen25_7b_coder": [
+          "anchor:qwen25_7b_origin"
+        ],
+        "anchor:qwen25_7b_instruct": [
+          "anchor:qwen25_7b_origin"
+        ],
+        "anchor:qwen25_7b_math": [
+          "anchor:qwen25_7b_origin"
+        ],
+        "anchor:qwen25_7b_origin": [],
+        "anchor:qwen3_8b_origin": [],
+        "rega_qwen25_7b:ablation1_raw_mse": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:hyper_tangent_bf16"
+        ],
+        "rega_qwen25_7b:ablation2_m2_mse": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:hyper_tangent_bf16"
+        ],
+        "rega_qwen25_7b:ablation3_single_scale": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:hyper_tangent_bf16"
+        ],
+        "rega_qwen25_7b:dare_ties": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:task_arithmetic"
+        ],
+        "rega_qwen25_7b:hyper_tangent_bf16": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:task_arithmetic"
+        ],
+        "rega_qwen25_7b:hyper_tangent_int8_fixed_merged": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:hyper_tangent_bf16"
+        ],
+        "rega_qwen25_7b:hyper_tangent_int8_qlora": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:hyper_tangent_bf16"
+        ],
+        "rega_qwen25_7b:hyper_tangent_int8_recalibrated": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:hyper_tangent_bf16"
+        ],
+        "rega_qwen25_7b:naive_factor_avg": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:task_arithmetic"
+        ],
+        "rega_qwen25_7b:task_arithmetic": [
+          "anchor:qwen25_7b_origin"
+        ],
+        "rega_qwen25_7b:ties_merging": [
+          "anchor:qwen25_7b_origin",
+          "rega_qwen25_7b:task_arithmetic"
+        ],
+        "regb_llama31_8b:hyper_tangent_bf16": [
+          "anchor:llama31_8b_origin"
+        ],
+        "regb_qwen3_8b:hyper_tangent_bf16": [
+          "anchor:qwen3_8b_origin"
+        ],
+        "regb_qwen3_8b:hyper_tangent_int8_qlora": [
+          "regb_qwen3_8b:hyper_tangent_bf16"
+        ]
+      },
+      "panel_schedule_sha256": "5fb9f14c3caf1790fad0179c56d21a14f851bcc2f33047871e46bbd938a7f28f",
+      "pre_eval_freeze_sha256": "ffd39e2e2201f306b535cadb970564ee135fe3279f73dd2c8c0390d47f833e17",
+      "role_module_sha256s": {
+        "matched_baseline_challenger": "04d66b3b38b2a2aebf9d5bbe09cd0e326d4f04577654cb5be95a29555008ade9",
+        "muat_builder": "77f135641393984028255ae3205cc3e8722cf8bfb3d2cf7ed94dfdfabbba60ec",
+        "sealed_evaluator": "b76c2157a8eb5ccb74524c34c38812c12da550ac1b621e486c072d533cc2eef8",
+        "stage2_modal_driver": "c7a6a72d17a440fd4dc064a25ab29672a73e5e5038e156433ec3d21fa8692715"
+      },
+      "roster_contract_sha256": "af05de6d9638b5335cf06d0c9d58fac4ad1d8e337bceecea3ea5c90fe782f5ce",
+      "shard_role": "wave3_eval_generation_shard",
+      "total_items_verified": 640,
+      "zero_silent_reference_omissions": true
+    },
+    "prompt_only_whitelisted_callback_verified": true,
+    "repeated_panel_row_verification": {
+      "bbh_subtask_counts_verified": {
+        "boolean_expressions": 32,
+        "logical_deduction_three_objects": 32
+      },
+      "counts_by_subbenchmark": {
+        "ARC-Challenge-64": 64,
+        "BBH-64": 64,
+        "GSM8K-64": 64,
+        "HumanEval-OfficialCheck-64": 64,
+        "IFEval-64": 64,
+        "LiveCodeBench-PublicIO-64": 64,
+        "MATH-500-64": 64,
+        "MBPP-TestList-64": 64,
+        "MMLU-Pro-64": 64,
+        "TheoremQA-64": 64
+      },
+      "cross_scale_comparison_permitted": false,
+      "ordered_640_item_ids_sha256": "6a87a92489624fa3a959e194bda79e52901df0fb302083b1137a3116b91759d7",
+      "panel_id": "stage1_exact_repeated_panel_640",
+      "panel_schedule_sha256": "5fb9f14c3caf1790fad0179c56d21a14f851bcc2f33047871e46bbd938a7f28f",
+      "rows_verified": 640,
+      "sealed_panel_public_sha256": "02418f1f96e5c26c7d796da25835abb61cd129c9f5ce736063764bf9ffb061aa",
+      "stage1_prompt_and_tokenization_policy_id": "stage1_2d420a4_raw_prompt_1024_exact_cap_bucketing_v1",
+      "stage1_reference_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
+      "structural_fixture_only": true
+    },
+    "text_contamination_firewall": {
+      "counts_by_role": {
+        "D_eval_sealed": 640,
+        "D_kl_train": 1,
+        "D_kl_val": 1,
+        "P_enc": 1
+      },
+      "pairwise_overlap_count": 0,
+      "role_bank_sha256s": {
+        "D_eval_sealed": "02418f1f96e5c26c7d796da25835abb61cd129c9f5ce736063764bf9ffb061aa",
+        "D_kl_train": "ab1efde2aff6a8de73bff3ad2faff5d6525f0d632957af4a6f6ff8db474b630f",
+        "D_kl_val": "cd39fe1c3fafd8fcf01eaa085b3956f452799d26fae7b0c9711e8c60eb1aa0ae",
+        "P_enc": "897ead7bd58f838820a2603f920fc25eeb2aa88c6c17369624e65890b0c13c23"
+      },
+      "zero_contamination_verified": true
+    },
+    "two_gate_6_plus_14_verification": {
+      "analysis_conditioning": "conditional_two_gate_same_panel_post_gate2a_proceed",
+      "claim_identity_sha256": "8293a9ca95d9d0ac9a560af0c9d16e0a6090df0a33e78b51152d58be6c1089c7",
+      "combined_arm_count": 20,
+      "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
+      "flat_20_arm_bypass_refused": true,
+      "freeze_2a_sha256": "ffd39e2e2201f306b535cadb970564ee135fe3279f73dd2c8c0390d47f833e17",
+      "freeze_2b_sha256": "3ed6e212e4f636037c6525d51d2444fa962fdf79fea948867bc6d65e426f3b75",
+      "gate2a_arm_count": 6,
+      "gate2a_decision": "PROCEED_TO_GATE_2B",
+      "gate2a_receipt_sha256": "da51a6d9d69e3834b50f7954638bc562ffcd6b6825f223721bf0baa838742d06",
+      "gate2b_newly_evaluated_arm_count": 14,
+      "gate2b_receipt_sha256": "e13ae3bd995a4aa2d2e9101298f57622f6cdc8a40aa667f03ed077946de54afc",
+      "max_sealed_looks_per_arm": 1,
+      "parent_freeze_2a_sha256": "ffd39e2e2201f306b535cadb970564ee135fe3279f73dd2c8c0390d47f833e17",
+      "stop_terminal_lock_verified": true
+    }
+  },
+  "accepted_v1_1_census_trunk_digest": "81f5ff537eb7bf453e402c8be8e1839ef5fa9b2cd4fdda7d82c32ae90ead1e0d",
+  "ast_security_and_budget_gate": {
+    "app_functions_audited": [
+      "run_stage2_8b_cpu_prep_verify_remote"
+    ],
+    "gpu_kwargs_detected": 0,
+    "hf_upload_calls_detected": 0,
+    "modal_volume_mounts_detected": 0,
+    "script_name": "modal_flagship1_stage2_8b_prep.py",
+    "worst_case_cpu_reservation_usd": 0.03,
+    "zero_gpu_and_zero_upload_verified": true
+  },
+  "billing_handoff": {
+    "app_id": "ap-dNgFRJtWys9c8bNAxzGu3T",
+    "container_overhead_sec": 30.0,
+    "cumulative_study_effective_usd": 0.798607,
+    "decorated_timeout_sec": 240,
+    "elapsed_sec": 104.3859,
+    "gpu_dispatches_executed": 0,
+    "local_billing_registry_path": "/tmp/flagship1_stage2_8b_v1_6_billing.json",
+    "metered_upper_usd": 0.014932,
+    "n_workers": 1,
+    "rate_usd_per_hr": 0.4,
+    "reserved_upper_bound_usd": 0.03,
+    "study_id": "flagship1_stage2_8b_prep",
+    "study_subcap_usd": 0.95,
+    "v1_6_app_ids": [
+      "ap-dNgFRJtWys9c8bNAxzGu3T"
+    ],
+    "v1_6_entries": [
+      {
+        "app_id": "ap-dNgFRJtWys9c8bNAxzGu3T",
+        "entry_id": "flagship1_stage2_8b_prep_stage2_8b_cpu_prep_verify_v1_6_1797060565883_331",
+        "metered_upper_usd": 0.014932,
+        "reserved_upper_bound_usd": 0.03,
+        "status": "COMPLETED_LOCAL"
+      }
+    ],
+    "v1_6_run_count": 1,
+    "v1_6_subtotal_usd": 0.014932
+  },
+  "census_verification_summary": {
+    "cross_fold_lineage_edges": 0,
+    "external_out_of_roster_ancestor_nodes": [
+      "allenai/olmo-2-1124-7b-dpo",
+      "alpindale/mistral-7b-v0.2-hf",
+      "meta-llama/llama-3.1-8b",
+      "meta-llama/meta-llama-3.1-8b",
+      "mistral-community/mistral-7b-v0.2"
+    ],
+    "family_breakdown": {
+      "deepseek_coder": 4,
+      "falcon3": 4,
+      "llama3_8b": 11,
+      "mistral": 13,
+      "olmo2": 2,
+      "qwen2_5": 18,
+      "qwen3": 7
+    },
+    "header_and_shape_metrology": {
+      "all_59_descriptor_and_shape_parity_verified": true,
+      "all_59_parameter_counts_match_unique_tensor_spans": true,
+      "metadata_total_size_padding_repo_count": 5,
+      "metadata_total_size_padding_repos": [
+        {
+          "index_metadata_minus_tensor_span_bytes": 12288,
+          "index_metadata_total_size_bytes": 14911113216,
+          "repo_id": "tiiuae/Falcon3-7B-Instruct",
+          "verified_summed_tensor_span_bytes": 14911100928
+        },
+        {
+          "index_metadata_minus_tensor_span_bytes": 655360,
+          "index_metadata_total_size_bytes": 8045591552,
+          "repo_id": "Qwen/Qwen3-4B-Base",
+          "verified_summed_tensor_span_bytes": 8044936192
+        },
+        {
+          "index_metadata_minus_tensor_span_bytes": 655360,
+          "index_metadata_total_size_bytes": 8045591552,
+          "repo_id": "Qwen/Qwen3-4B-Instruct-2507",
+          "verified_summed_tensor_span_bytes": 8044936192
+        },
+        {
+          "index_metadata_minus_tensor_span_bytes": 655360,
+          "index_metadata_total_size_bytes": 8045591552,
+          "repo_id": "Qwen/Qwen3-4B-Thinking-2507",
+          "verified_summed_tensor_span_bytes": 8044936192
+        },
+        {
+          "index_metadata_minus_tensor_span_bytes": 2097152,
+          "index_metadata_total_size_bytes": 16383567872,
+          "repo_id": "Qwen/Qwen3-8B-Base",
+          "verified_summed_tensor_span_bytes": 16381470720
+        }
+      ],
+      "qwen3_4b_explicit_head_dim_128_affected_matrices": 576,
+      "qwen3_4b_explicit_head_dim_128_models": [
+        {
+          "head_dim": 128,
+          "hidden_div_num_heads": 80,
+          "kv_proj_shape": [
+            1024,
+            2560
+          ],
+          "o_proj_shape": [
+            2560,
+            4096
+          ],
+          "q_proj_shape": [
+            4096,
+            2560
+          ],
+          "repo_id": "Qwen/Qwen3-4B"
+        },
+        {
+          "head_dim": 128,
+          "hidden_div_num_heads": 80,
+          "kv_proj_shape": [
+            1024,
+            2560
+          ],
+          "o_proj_shape": [
+            2560,
+            4096
+          ],
+          "q_proj_shape": [
+            4096,
+            2560
+          ],
+          "repo_id": "Qwen/Qwen3-4B-Base"
+        },
+        {
+          "head_dim": 128,
+          "hidden_div_num_heads": 80,
+          "kv_proj_shape": [
+            1024,
+            2560
+          ],
+          "o_proj_shape": [
+            2560,
+            4096
+          ],
+          "q_proj_shape": [
+            4096,
+            2560
+          ],
+          "repo_id": "Qwen/Qwen3-4B-Instruct-2507"
+        },
+        {
+          "head_dim": 128,
+          "hidden_div_num_heads": 80,
+          "kv_proj_shape": [
+            1024,
+            2560
+          ],
+          "o_proj_shape": [
+            2560,
+            4096
+          ],
+          "q_proj_shape": [
+            4096,
+            2560
+          ],
+          "repo_id": "Qwen/Qwen3-4B-Thinking-2507"
+        }
+      ],
+      "total_canonical_linear_tensors_verified": 12936,
+      "total_safetensors_keys_verified": 19041,
+      "total_safetensors_shards_header_verified": 209
+    },
+    "hub_http_recrawl_requests_executed": 0,
+    "latent_out_of_roster_split_count": 0,
+    "num_lofo_folds": 7,
+    "optional_atlas_only_peft_lora_count": 15,
+    "phase1a_ref_sha256_verified": "c4726c2b56df1bb4b0350a17f89b4b7568795de3e35ff0f60bcf88cb91cd92b4",
+    "rejected_or_gated_count": 3,
+    "verified_full_weight_3b_8b_count": 59
+  },
+  "cuda_svd_timing_status": "prospective_estimate_pending_stage2_gpu_gate",
+  "currently_verified_execution_device": "cpu",
+  "elapsed_sec": 104.3859,
+  "environment_versions": {
+    "langdetect": "1.0.9",
+    "torch": "2.15.0+cu132",
+    "transformers": "5.27.0"
+  },
+  "gpu_dispatches_executed": 0,
+  "historical_v1_through_v1_5_artifacts_sha256": {
+    "flagship1_stage2_8b_cpu_receipt_v1.json": "8cc3d2d2e2cdee805c969963e0793c7d9768fe5289b015f93014fe3ef77e5824",
+    "flagship1_stage2_8b_cpu_receipt_v1_1.json": "62bf6f86ccf79d09d5ea2ba907f557d157b7d4b63ef2a9a83a14d92d817e2127",
+    "flagship1_stage2_8b_cpu_receipt_v1_2.json": "8790cc313ccbc8d97ffa468457cbb70efd87041f27bc25b2c18e0e2fc0958e3b",
+    "flagship1_stage2_8b_cpu_receipt_v1_3.json": "bd2ebcc57fcb1ac4f51acbea39c1fad0cb30cccdf31497216f84f504ccaf337d",
+    "flagship1_stage2_8b_cpu_receipt_v1_4.json": "195c1aebcd66132fbf41c7fdee37880a48a3c95ac3a08f8de59a5699aa335f2b",
+    "flagship1_stage2_8b_cpu_receipt_v1_5.json": "eacb15d8632940bb9c82ffebf6c6c4982bba26a296e346f220e2f20283290f02",
+    "flagship1_stage2_8b_manifest_v1.json": "396aedc7aba8ccd02e5852ef679fbf3caa639e7908e5641ecb5589e4d5411f21",
+    "flagship1_stage2_8b_manifest_v1_1.json": "8854eda15786bbf1f7d4e8d12e161f4a5c9a8fe3b54e11894f805511d8d0a269",
+    "flagship1_stage2_8b_manifest_v1_2.json": "da4b2634488d320fb90d6ad203782e1b75616f6f3893931e3eae32336ee91a1f",
+    "flagship1_stage2_8b_manifest_v1_3.json": "fd8c69644fbdd4670730f9b68ab427b334756a30c1b8a13516e38de2ee810091",
+    "flagship1_stage2_8b_manifest_v1_4.json": "020c22f338ad19717aaf0c97630539bc1c4da234ce2130a3c38c7e4e0d2ce600",
+    "flagship1_stage2_8b_manifest_v1_5.json": "1f1026f15c92ed4f2f18e3c3916e05c2dd760cd030d80745de3e91d81f021821"
+  },
+  "hyper_tangent_all_59_descriptor_checks": {
+    "models_verified": 59,
+    "per_model_summary": {
+      "HuggingFaceH4/zephyr-7b-alpha": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "HuggingFaceH4/zephyr-7b-alpha",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "HuggingFaceH4/zephyr-7b-beta": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "HuggingFaceH4/zephyr-7b-beta",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Nexusflow/Starling-LM-7B-beta": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "Nexusflow/Starling-LM-7B-beta",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "NousResearch/DeepHermes-3-Llama-3-8B-Preview": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "NousResearch/DeepHermes-3-Llama-3-8B-Preview",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "NousResearch/Hermes-2-Pro-Mistral-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "NousResearch/Hermes-2-Pro-Mistral-7B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "NousResearch/Hermes-3-Llama-3.1-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "NousResearch/Hermes-3-Llama-3.1-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "NousResearch/Meta-Llama-3.1-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "NousResearch/Meta-Llama-3.1-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "NousResearch/Meta-Llama-3.1-8B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "NousResearch/Nous-Hermes-2-Mistral-7B-DPO": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "NousResearch/Nous-Hermes-2-Mistral-7B-DPO",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-3B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 256,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen2.5-3B",
+        "q_proj_out_dim": 2048,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-3B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 256,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen2.5-3B-Instruct",
+        "q_proj_out_dim": 2048,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-7B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-7B-Instruct",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-7B-Instruct-1M": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-7B-Instruct-1M",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-Coder-3B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 256,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen2.5-Coder-3B",
+        "q_proj_out_dim": 2048,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-Coder-3B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 256,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "q_proj_out_dim": 2048,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-Coder-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-Coder-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-Coder-7B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-Coder-7B-Instruct",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-Math-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-Math-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen2.5-Math-7B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "Qwen/Qwen2.5-Math-7B-Instruct",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen3-4B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.422222,
+        "max_d_out_norm": 0.422222,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen3-4B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen3-4B-Base": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.422222,
+        "max_d_out_norm": 0.422222,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen3-4B-Base",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen3-4B-Instruct-2507": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.422222,
+        "max_d_out_norm": 0.422222,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen3-4B-Instruct-2507",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen3-4B-Thinking-2507": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.422222,
+        "max_d_out_norm": 0.422222,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen3-4B-Thinking-2507",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen3-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.533333,
+        "max_d_out_norm": 0.533333,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen3-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "Qwen/Qwen3-8B-Base": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.533333,
+        "max_d_out_norm": 0.533333,
+        "max_layer_frac": 0.5625,
+        "model_name": "Qwen/Qwen3-8B-Base",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "akjindal53244/Llama-3.1-Storm-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "akjindal53244/Llama-3.1-Storm-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "allenai/Llama-3.1-Tulu-3-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "allenai/Llama-3.1-Tulu-3-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "allenai/Llama-3.1-Tulu-3-8B-DPO": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "allenai/Llama-3.1-Tulu-3-8B-DPO",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "allenai/Llama-3.1-Tulu-3-8B-SFT": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "allenai/Llama-3.1-Tulu-3-8B-SFT",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "allenai/OLMo-2-1124-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 4096,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5,
+        "model_name": "allenai/OLMo-2-1124-7B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "allenai/OLMo-2-1124-7B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 4096,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5,
+        "model_name": "allenai/OLMo-2-1124-7B-Instruct",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "arcee-ai/Arcee-Agent": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "arcee-ai/Arcee-Agent",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "cognitivecomputations/dolphin-2.8-mistral-7b-v02": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "cognitivecomputations/dolphin-2.8-mistral-7b-v02",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 252,
+        "expected_trunk_count": 252,
+        "has_native_qk_norm": true,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.533333,
+        "max_d_out_norm": 0.533333,
+        "max_layer_frac": 0.5625,
+        "model_name": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "deepseek-ai/DeepSeek-R1-Distill-Llama-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "deepseek-ai/DeepSeek-R1-Distill-Llama-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "deepseek-ai/deepseek-coder-6.7b-base": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 4096,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5,
+        "model_name": "deepseek-ai/deepseek-coder-6.7b-base",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "deepseek-ai/deepseek-coder-6.7b-instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 4096,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5,
+        "model_name": "deepseek-ai/deepseek-coder-6.7b-instruct",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "ise-uiuc/Magicoder-DS-6.7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 4096,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5,
+        "model_name": "ise-uiuc/Magicoder-DS-6.7B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "ise-uiuc/Magicoder-S-DS-6.7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 4096,
+        "max_d_in_norm": 0.477778,
+        "max_d_out_norm": 0.477778,
+        "max_layer_frac": 0.5,
+        "model_name": "ise-uiuc/Magicoder-S-DS-6.7B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "mistralai/Mistral-7B-Instruct-v0.2": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "mistralai/Mistral-7B-Instruct-v0.2",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "mistralai/Mistral-7B-Instruct-v0.3": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "mistralai/Mistral-7B-Instruct-v0.3",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "mistralai/Mistral-7B-v0.1": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "mistralai/Mistral-7B-v0.1",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "mistralai/Mistral-7B-v0.3": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "mistralai/Mistral-7B-v0.3",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "nvidia/AceMath-7B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "nvidia/AceMath-7B-Instruct",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "nvidia/Llama-3.1-Nemotron-Nano-8B-v1": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "nvidia/Llama-3.1-Nemotron-Nano-8B-v1",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "nvidia/OpenCodeReasoning-Nemotron-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "nvidia/OpenCodeReasoning-Nemotron-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "nvidia/OpenMath2-Llama3.1-8B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "nvidia/OpenMath2-Llama3.1-8B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "open-r1/OpenR1-Qwen-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "open-r1/OpenR1-Qwen-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "open-thoughts/OpenThinker-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "open-thoughts/OpenThinker-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "open-thoughts/OpenThinker2-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 512,
+        "max_d_in_norm": 0.822222,
+        "max_d_out_norm": 0.822222,
+        "max_layer_frac": 0.4375,
+        "model_name": "open-thoughts/OpenThinker2-7B",
+        "q_proj_out_dim": 3584,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "openchat/openchat-3.5-0106": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "openchat/openchat-3.5-0106",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "openchat/openchat-3.5-1210": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "openchat/openchat-3.5-1210",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "teknium/OpenHermes-2.5-Mistral-7B": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 224,
+        "expected_trunk_count": 224,
+        "has_native_qk_norm": false,
+        "head_dim": 128,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.622222,
+        "max_d_out_norm": 0.622222,
+        "max_layer_frac": 0.5,
+        "model_name": "teknium/OpenHermes-2.5-Mistral-7B",
+        "q_proj_out_dim": 4096,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "tiiuae/Falcon3-3B-Base": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 154,
+        "expected_trunk_count": 154,
+        "has_native_qk_norm": false,
+        "head_dim": 256,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.4,
+        "max_d_out_norm": 0.4,
+        "max_layer_frac": 0.34375,
+        "model_name": "tiiuae/Falcon3-3B-Base",
+        "q_proj_out_dim": 3072,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "tiiuae/Falcon3-3B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 154,
+        "expected_trunk_count": 154,
+        "has_native_qk_norm": false,
+        "head_dim": 256,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 0.4,
+        "max_d_out_norm": 0.4,
+        "max_layer_frac": 0.34375,
+        "model_name": "tiiuae/Falcon3-3B-Instruct",
+        "q_proj_out_dim": 3072,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "tiiuae/Falcon3-7B-Base": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 256,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 1.0,
+        "max_d_out_norm": 1.0,
+        "max_layer_frac": 0.4375,
+        "model_name": "tiiuae/Falcon3-7B-Base",
+        "q_proj_out_dim": 3072,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      },
+      "tiiuae/Falcon3-7B-Instruct": {
+        "actual_per_key_shapes_verified": true,
+        "descriptor_count": 196,
+        "expected_trunk_count": 196,
+        "has_native_qk_norm": false,
+        "head_dim": 256,
+        "kv_proj_out_dim": 1024,
+        "max_d_in_norm": 1.0,
+        "max_d_out_norm": 1.0,
+        "max_layer_frac": 0.4375,
+        "model_name": "tiiuae/Falcon3-7B-Instruct",
+        "q_proj_out_dim": 3072,
+        "saturated_count": 0,
+        "zero_saturation_verified": true
+      }
+    },
+    "total_descriptors_verified": 12936,
+    "zero_saturation_across_all_59": true
+  },
+  "int8_four_arm_delta_regime_benchmark": {
+    "matrix_shape": [
+      128,
+      128
+    ],
+    "rank": 8,
+    "regimes": {
+      "high_norm_saturation_stress_test": {
+        "actual_delta_to_base_ratio": 1.0,
+        "arms": {
+          "merged_fixed_stale_scale_int8": {
+            "clamp_count": 916,
+            "clamp_fraction": 0.055908,
+            "rel_output_err": 0.141118
+          },
+          "merged_recalibrated_per_channel_scale_int8": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.00685
+          },
+          "unmerged_int8_plus_bf16_lowrank_qlora_stable": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.005705
+          },
+          "zero_delta_control": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          }
+        },
+        "regime_label": "high_norm_saturation_stress_test",
+        "target_delta_to_base_ratio": 1.0
+      },
+      "rel_delta_0p00_zero_shift_control": {
+        "actual_delta_to_base_ratio": 0.0,
+        "arms": {
+          "merged_fixed_stale_scale_int8": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          },
+          "merged_recalibrated_per_channel_scale_int8": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          },
+          "unmerged_int8_plus_bf16_lowrank_qlora_stable": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          },
+          "zero_delta_control": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          }
+        },
+        "regime_label": "zero_delta_control",
+        "target_delta_to_base_ratio": 0.0
+      },
+      "rel_delta_0p01_realistic_sft": {
+        "actual_delta_to_base_ratio": 0.01,
+        "arms": {
+          "merged_fixed_stale_scale_int8": {
+            "clamp_count": 21,
+            "clamp_fraction": 0.001282,
+            "rel_output_err": 0.006885
+          },
+          "merged_recalibrated_per_channel_scale_int8": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006749
+          },
+          "unmerged_int8_plus_bf16_lowrank_qlora_stable": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.007234
+          },
+          "zero_delta_control": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          }
+        },
+        "regime_label": "realistic_finetune_regime",
+        "target_delta_to_base_ratio": 0.01
+      },
+      "rel_delta_0p05_realistic_specialist": {
+        "actual_delta_to_base_ratio": 0.05,
+        "arms": {
+          "merged_fixed_stale_scale_int8": {
+            "clamp_count": 50,
+            "clamp_fraction": 0.003052,
+            "rel_output_err": 0.00779
+          },
+          "merged_recalibrated_per_channel_scale_int8": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006996
+          },
+          "unmerged_int8_plus_bf16_lowrank_qlora_stable": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.007178
+          },
+          "zero_delta_control": {
+            "clamp_count": 0,
+            "clamp_fraction": 0.0,
+            "rel_output_err": 0.006968
+          }
+        },
+        "regime_label": "realistic_finetune_regime",
+        "target_delta_to_base_ratio": 0.05
+      }
+    },
+    "zero_delta_exact_zero_clamps_verified": true
+  },
+  "local_ast_security_gate": {
+    "app_functions_audited": [
+      "run_stage2_8b_cpu_prep_verify_remote"
+    ],
+    "gpu_kwargs_detected": 0,
+    "hf_upload_calls_detected": 0,
+    "modal_volume_mounts_detected": 0,
+    "zero_gpu_and_zero_upload_verified": true
+  },
+  "manifest_v1_6_sha256": "ba09187d481a001e50f94d3e9a76c5f58b02878bfaf51104c07537574b385a50",
+  "markdown_hygiene": {
+    "all_repo_md_files_checked": 150,
+    "file_uri_violations": 0,
+    "handoff_lines": 0,
+    "markdown_files_checked": 150
+  },
+  "modal_app_id": "ap-dNgFRJtWys9c8bNAxzGu3T",
+  "modal_billing_and_app_disclosure": {
+    "accounting": "zero-amnesty max(local, provider)",
+    "pre_v1_5_reconciliation": {
+      "astra_review": {
+        "app_id": "ap-LHjjc757M6AAUUPax7KJen",
+        "usd": 0.01342658
+      },
+      "global_usd": 49.249281,
+      "study_headroom_usd": 0.23556,
+      "study_usd": 0.71444,
+      "v1_4_builder_apps": [
+        "ap-I0WkGR9hR1HsZbGM4ABaff",
+        "ap-sEZbDeze30YEjKNGNxhpxa",
+        "ap-XhCRzZp6HdnIMcyhBBPGsW",
+        "ap-7jvdqduLStGA7oN9rs6j8I",
+        "ap-J93IdlwbLYCONBFkRiXVJI",
+        "ap-TYZmakMb8a8mXCG8Wk4h3g",
+        "ap-t3HIp2ow9K2lGLSLFBGIuA"
+      ]
+    },
+    "v1_5_reconciliation": {
+      "reconciled_pre_v1_6_study_headroom_usd": 0.166325,
+      "reconciled_pre_v1_6_study_usd": 0.783675,
+      "study_subcap_usd": 0.95,
+      "v1_5_builder_apps": [
+        {
+          "app_id": "ap-ArDVKOMBtOpBKNknWnNsBM",
+          "status": "FAILED_RETAINED_FULL_RESERVATION",
+          "usd": 0.03
+        },
+        {
+          "app_id": "ap-xRZQU5uw7WPn95m7EiL05U",
+          "status": "COMPLETED_LOCAL",
+          "usd": 0.019559
+        },
+        {
+          "app_id": "ap-ISEiDJhZfBgqWnufo4uuve",
+          "status": "COMPLETED_LOCAL",
+          "usd": 0.019676
+        }
+      ],
+      "v1_5_subtotal_usd": 0.069235
+    },
+    "v1_6_reconciliation": {
+      "post_v1_6_study_effective_usd": 0.798607,
+      "post_v1_6_study_headroom_usd": 0.151393,
+      "study_subcap_usd": 0.95,
+      "v1_6_app_ids": [
+        "ap-dNgFRJtWys9c8bNAxzGu3T"
+      ],
+      "v1_6_entries": [
+        {
+          "app_id": "ap-dNgFRJtWys9c8bNAxzGu3T",
+          "entry_id": "flagship1_stage2_8b_prep_stage2_8b_cpu_prep_verify_v1_6_1797060565883_331",
+          "metered_upper_usd": 0.014932,
+          "reserved_upper_bound_usd": 0.03,
+          "status": "COMPLETED_LOCAL"
+        }
+      ],
+      "v1_6_run_count": 1,
+      "v1_6_subtotal_usd": 0.014932
+    }
+  },
+  "pytest_verification": {
+    "command": "pytest -q -W error::RuntimeWarning model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py",
+    "passed": true,
+    "runtime_warnings_as_errors": true,
+    "summary_line": "70 passed in 76.19s (0:01:16)",
+    "tests_passed": 70
+  },
+  "real_held_out_panel_items_accessed": 0,
+  "red_team_falsifiers_f1_to_f8": {
+    "all_falsifiers_passed": true,
+    "elapsed_sec": 0.1634,
+    "falsifiers": {
+      "F1_cross_fold_lineage_leakage_rejection": {
+        "detail": "Latent out-of-roster shared-parent cross-fold split rejected.",
+        "passed": true
+      },
+      "F2_sharded_trunk_key_swap_and_drift_rejection": {
+        "detail": "Swapped per-shard weight_map entries rejected; scratch cleaned.",
+        "passed": true
+      },
+      "F3_exception_guaranteed_finally_cleanup": {
+        "detail": "All shard files + index.json purged on raised exception.",
+        "passed": true
+      },
+      "F4_vocab_152k_fp32_logit_oom_rejection": {
+        "detail": "Excessive micro_batch_size=16, seq_len=1024 rejected (>2.4 GiB).",
+        "passed": true
+      },
+      "F5_int8_zero_delta_exact_clamp_and_stress_regimes": {
+        "fixed_scale_stress_clamp_fraction": 0.115234,
+        "fixed_scale_stress_rel_err": 0.206795,
+        "passed": true,
+        "unmerged_stress_rel_err": 0.005192,
+        "zero_delta_clamp_count": 0
+      },
+      "F6_sealed_split_guard_strict_hex64_and_4role_firewall": {
+        "detail": "'z'*16 hash, pre-freeze sealed look, & text overlap all blocked.",
+        "passed": true
+      },
+      "F7_exact_cap_bucketing_late_answer_witness_640": {
+        "batches_b16": 40,
+        "batches_b24": 29,
+        "distinct_caps": [
+          48,
+          64,
+          160,
+          192
+        ],
+        "passed": true
+      },
+      "F8_prejudge_roster_omission_and_ast_gpu_upload_gate": {
+        "detail": "Wave-3 arm/reference omission, gpu= kwarg, and push_to_hub() all rejected fail-closed.",
+        "passed": true
+      }
+    },
+    "num_falsifiers": 8,
+    "subsecond_verified": true
+  },
+  "ruff_verification": {
+    "ble_and_pyi_ruff_passed": true,
+    "compileall_passed": true,
+    "default_project_ruff_command": "ruff check model_zoo/muat_lib/flagship1_stage2_8b_harness.py model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py milestones/scripts/modal_flagship1_stage2_8b_prep.py",
+    "default_project_ruff_passed": true,
+    "extended_ruff_command": "ruff check --select F,E,W,I,B,UP,SIM,C4,PIE,RET,RUF,PERF,FURB,PL model_zoo/muat_lib/flagship1_stage2_8b_harness.py model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py milestones/scripts/modal_flagship1_stage2_8b_prep.py",
+    "extended_ruff_passed": true,
+    "extended_rules": "F,E,W,I,B,UP,SIM,C4,PIE,RET,RUF,PERF,FURB,PL",
+    "noqa_suppressions_detected": 0,
+    "passed": true,
+    "targets": [
+      "model_zoo/muat_lib/flagship1_stage2_8b_harness.py",
+      "model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py",
+      "milestones/scripts/modal_flagship1_stage2_8b_prep.py"
+    ]
+  },
+  "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_6",
+  "sharded_trunk_streaming_checks": {
+    "llama": {
+      "actual_svd_execution_device": "cpu",
+      "canonical_trunk_count": 224,
+      "expected_trunk_count": 224,
+      "four_arms_verified": [
+        "dare_ties",
+        "naive_factor_avg",
+        "task_arithmetic",
+        "ties"
+      ],
+      "max_concurrent_fp64_matrix_equivalents": 6,
+      "num_hidden_layers": 32,
+      "peak_combined_writer_buffer_bytes": 130048,
+      "retained_full_trunks_in_ram": 0,
+      "scratch_dirs_purged_after_exit": true,
+      "shard_count": 8,
+      "svd_matrices_processed": 224,
+      "svd_max_rel_recon_err": 0.447067,
+      "svd_streamed_to_disk": true,
+      "verified_byte_digests": true,
+      "verified_per_shard_key_placement": true
+    },
+    "qwen2": {
+      "actual_svd_execution_device": "cpu",
+      "canonical_trunk_count": 196,
+      "expected_trunk_count": 196,
+      "four_arms_verified": [
+        "dare_ties",
+        "naive_factor_avg",
+        "task_arithmetic",
+        "ties"
+      ],
+      "max_concurrent_fp64_matrix_equivalents": 6,
+      "num_hidden_layers": 28,
+      "peak_combined_writer_buffer_bytes": 130048,
+      "retained_full_trunks_in_ram": 0,
+      "scratch_dirs_purged_after_exit": true,
+      "shard_count": 7,
+      "svd_matrices_processed": 196,
+      "svd_max_rel_recon_err": 0.450696,
+      "svd_streamed_to_disk": true,
+      "verified_byte_digests": true,
+      "verified_per_shard_key_placement": true
+    },
+    "qwen3": {
+      "actual_svd_execution_device": "cpu",
+      "canonical_trunk_count": 252,
+      "expected_trunk_count": 252,
+      "four_arms_verified": [
+        "dare_ties",
+        "naive_factor_avg",
+        "task_arithmetic",
+        "ties"
+      ],
+      "max_concurrent_fp64_matrix_equivalents": 6,
+      "num_hidden_layers": 36,
+      "peak_combined_writer_buffer_bytes": 131072,
+      "retained_full_trunks_in_ram": 0,
+      "scratch_dirs_purged_after_exit": true,
+      "shard_count": 9,
+      "svd_matrices_processed": 252,
+      "svd_max_rel_recon_err": 0.454096,
+      "svd_streamed_to_disk": true,
+      "verified_byte_digests": true,
+      "verified_per_shard_key_placement": true
+    }
+  },
+  "standalone_sharded_bf16_edited_export_checks": {
+    "llama": {
+      "between_models_live_tensor_bytes": 0,
+      "chunk_bytes": 67108864,
+      "edited_parameter_count": 43,
+      "export_live_weight_sha256": "096494b08014c6291a09b805a00643fa873ef8d5a021039e834622f587ab697a",
+      "file_sha256s": {
+        "config.json": "0e153b40e6f8cc03083124dc362cd50fa2cb97fa7e672384962f1522cba93f4e",
+        "generation_config.json": "ac33cfa23571888e512cc8367e948e7abe3ab157555818454d105020b71368f9",
+        "model-00001-of-00003.safetensors": "7f70cf3a53d618a819c469a48a06679d463413965e69f4d6108fd05ffb5ebb42",
+        "model-00002-of-00003.safetensors": "a5faa2a97d4f35f26ad26b29bb06e6a34b1a542daf6a3f41a03e948895d161f1",
+        "model-00003-of-00003.safetensors": "e2df11cbff0d0038b4d6eb76f9da7d862a2e7b70e864f365ff8df12e85a9edbd",
+        "model.safetensors.index.json": "62b10e40ad66bcd485bfde4867e906f72950c55f5b0bf785b24b00409590ce01",
+        "tokenizer.json": "2239fac730769ebfdcd2942070dcd4e8591be624fa96b93764a2bbd316ddfb16",
+        "tokenizer_config.json": "2e82dbc3e20a656b022331e8b616deb37897c4544b5c4489a598793cae589c91"
+      },
+      "finite_weights_and_logits_verified": true,
+      "fp32_rotary_buffer_count": 2,
+      "fp32_rotary_buffers_verified": true,
+      "has_sharded_index": true,
+      "lm_head_edited": true,
+      "max_logit_abs_diff": 0.0,
+      "max_logit_shift_vs_unedited_w0": 8.871582,
+      "max_weight_abs_diff": 0.0,
+      "offline_tokenizer_reload_verified": true,
+      "peak_concurrent_full_models": 1,
+      "peak_reload_extra_bytes_above_bf16_model": 57344,
+      "peak_reload_live_tensor_bytes": 185152,
+      "peak_slab_bytes": 43520,
+      "post_reload_cleanup_live_tensor_bytes": 0,
+      "probe_token_count": 23,
+      "reload_chunk_elems": 2097152,
+      "reload_parity_verified": true,
+      "reloaded_model_resident_tensor_bytes": 127808,
+      "reloaded_rotary_fp32_buffer_count": 2,
+      "shard_count": 3,
+      "single_model_tensor_bytes": 127808
+    },
+    "qwen2": {
+      "between_models_live_tensor_bytes": 0,
+      "chunk_bytes": 67108864,
+      "edited_parameter_count": 43,
+      "export_live_weight_sha256": "b0af6198a3110cf570f8c0a4bfb206b34dc7bd4830bcf07ec97ebdb6f7e6be1c",
+      "file_sha256s": {
+        "config.json": "fb87c4bb6f4f057c892ac16aebe0b2f6d7fe19cc20c6ef99bd449f7845cba5df",
+        "generation_config.json": "0334ef26fbbfa5ee5ab83cf56ae04907367e20a99d82ac1fd3a561f98055765a",
+        "model-00001-of-00003.safetensors": "8c8b398e8bc24e8a19a21395435fa1b62a9f6c391a3cdcf4750899a817556018",
+        "model-00002-of-00003.safetensors": "33235aedf9d1f8c22add7e256a8732d55917bc188013a6d0364f818336ad2f00",
+        "model-00003-of-00003.safetensors": "37ca6e7ed0010cb47406b5517de00c5633a0ecc09526fce6f361216e2b91239f",
+        "model.safetensors.index.json": "63674c29a61ce89f0c1790774d77c633662c4a882ee11dc6e5fc89921c775bbc",
+        "tokenizer.json": "2239fac730769ebfdcd2942070dcd4e8591be624fa96b93764a2bbd316ddfb16",
+        "tokenizer_config.json": "2e82dbc3e20a656b022331e8b616deb37897c4544b5c4489a598793cae589c91"
+      },
+      "finite_weights_and_logits_verified": true,
+      "fp32_rotary_buffer_count": 2,
+      "fp32_rotary_buffers_verified": true,
+      "has_sharded_index": true,
+      "lm_head_edited": true,
+      "max_logit_abs_diff": 0.0,
+      "max_logit_shift_vs_unedited_w0": 5.836426,
+      "max_weight_abs_diff": 0.0,
+      "offline_tokenizer_reload_verified": true,
+      "peak_concurrent_full_models": 1,
+      "peak_reload_extra_bytes_above_bf16_model": 57344,
+      "peak_reload_live_tensor_bytes": 185920,
+      "peak_slab_bytes": 43520,
+      "post_reload_cleanup_live_tensor_bytes": 0,
+      "probe_token_count": 23,
+      "reload_chunk_elems": 2097152,
+      "reload_parity_verified": true,
+      "reloaded_model_resident_tensor_bytes": 128576,
+      "reloaded_rotary_fp32_buffer_count": 2,
+      "shard_count": 3,
+      "single_model_tensor_bytes": 128576
+    },
+    "qwen3": {
+      "between_models_live_tensor_bytes": 0,
+      "chunk_bytes": 67108864,
+      "edited_parameter_count": 43,
+      "export_live_weight_sha256": "84df51619d001c62a4321c9955758f46caf31ebc7394e697272a6a3165ac8ae9",
+      "file_sha256s": {
+        "config.json": "1825d4e5547d41ccfe093359b458be6aaa88dff3eefa8654e759598174a81912",
+        "generation_config.json": "0334ef26fbbfa5ee5ab83cf56ae04907367e20a99d82ac1fd3a561f98055765a",
+        "model-00001-of-00003.safetensors": "13be6b5e977caa56cf6842845a2ae57b35eae432bf21f3d19ba5c72c156727f8",
+        "model-00002-of-00003.safetensors": "fbceea58d91ef2541f65d6838d9643285fd25672b1050475b487b903d6049b83",
+        "model-00003-of-00003.safetensors": "9245320cd5560ab9aa0bb75d0c7a2c427658debefcce76df2cb6e8c5173bf646",
+        "model.safetensors.index.json": "6f136cf9a54d28ee00a1142c38990c2a6f7a49709dc6ea4f50247a90bcf855c9",
+        "tokenizer.json": "2239fac730769ebfdcd2942070dcd4e8591be624fa96b93764a2bbd316ddfb16",
+        "tokenizer_config.json": "2e82dbc3e20a656b022331e8b616deb37897c4544b5c4489a598793cae589c91"
+      },
+      "finite_weights_and_logits_verified": true,
+      "fp32_rotary_buffer_count": 2,
+      "fp32_rotary_buffers_verified": true,
+      "has_sharded_index": true,
+      "lm_head_edited": true,
+      "max_logit_abs_diff": 0.0,
+      "max_logit_shift_vs_unedited_w0": 5.215332,
+      "max_weight_abs_diff": 0.0,
+      "offline_tokenizer_reload_verified": true,
+      "peak_concurrent_full_models": 1,
+      "peak_reload_extra_bytes_above_bf16_model": 57344,
+      "peak_reload_live_tensor_bytes": 185344,
+      "peak_slab_bytes": 43520,
+      "post_reload_cleanup_live_tensor_bytes": 0,
+      "probe_token_count": 23,
+      "reload_chunk_elems": 2097152,
+      "reload_parity_verified": true,
+      "reloaded_model_resident_tensor_bytes": 128000,
+      "reloaded_rotary_fp32_buffer_count": 2,
+      "shard_count": 3,
+      "single_model_tensor_bytes": 128000
+    }
+  },
+  "study_id": "flagship1_stage2_8b_prep",
+  "verified_source_sha256": {
+    "milestones/scripts/modal_flagship1_stage2_8b_prep.py": "c7a6a72d17a440fd4dc064a25ab29672a73e5e5038e156433ec3d21fa8692715",
+    "model_zoo/muat_lib/flagship1_stage2_8b_harness.py": "b76c2157a8eb5ccb74524c34c38812c12da550ac1b621e486c072d533cc2eef8",
+    "model_zoo/muat_lib/tests/test_flagship1_stage2_8b_harness.py": "6b745da8c32812c4f75223b5973503c2eeaa88ec96ac37b969f8bf0d94173705"
+  },
+  "vram_and_budget_summary": {
+    "combined_gate_2a_plus_2b_hard_reservation_ceiling_usd": 27.4844,
+    "combined_gate_2a_plus_2b_projected_metered_usd": 18.886,
+    "cumulative_all_time_project_worst_case_usd": 84.864792,
+    "current_effective_obligations_usd": 49.249281,
+    "current_stage2_gpu_authority_usd": 0.0,
+    "envelope_18944x4096_fp64_mib": 592.0,
+    "eval_seq_len_budget": 2048,
+    "gate_2a_hard_reservation_bound_usd": 14.4836,
+    "gate_2b_hard_reservation_bound_usd": 13.0008,
+    "host_ram_phase_peaks_across_all_models_gib": {
+      "ceiling_gib": 18.0,
+      "peak_concurrent_fp64_merge_matrices": 6,
+      "peak_concurrent_full_bf16_models": 1,
+      "phase1_single_trunk_conversion_max_gib": 16.3502,
+      "phase2_four_writer_streamed_merge_and_svd_max_gib": 6.0596,
+      "reload_only_verification_ram_gib": 15.845,
+      "shared_four_writer_buffer_cap_gib": 2.0,
+      "single_writer_buffer_cap_gib": 0.5,
+      "worst_case_streamed_host_ram_gib": 16.3502
+    },
+    "models_evaluated_count": 59,
+    "per_family_peak_vram_gib": {
+      "deepseek_coder": {
+        "eval_kv_cache_gib": 16.0,
+        "headroom_on_48gib_l40s_gib": 13.6011,
+        "headroom_on_80gib_gib": 45.6011,
+        "peak_vram_gib": 34.3989,
+        "worst_case_repo_id": "deepseek-ai/deepseek-coder-6.7b-base"
+      },
+      "falcon3": {
+        "eval_kv_cache_gib": 3.5,
+        "headroom_on_48gib_l40s_gib": 23.5505,
+        "headroom_on_80gib_gib": 55.5505,
+        "peak_vram_gib": 24.4495,
+        "worst_case_repo_id": "tiiuae/Falcon3-7B-Base"
+      },
+      "llama3_8b": {
+        "eval_kv_cache_gib": 4.0,
+        "headroom_on_48gib_l40s_gib": 22.7924,
+        "headroom_on_80gib_gib": 54.7924,
+        "peak_vram_gib": 25.2076,
+        "worst_case_repo_id": "allenai/Llama-3.1-Tulu-3-8B"
+      },
+      "mistral": {
+        "eval_kv_cache_gib": 4.0,
+        "headroom_on_48gib_l40s_gib": 24.2495,
+        "headroom_on_80gib_gib": 56.2495,
+        "peak_vram_gib": 23.7505,
+        "worst_case_repo_id": "mistralai/Mistral-7B-Instruct-v0.3"
+      },
+      "olmo2": {
+        "eval_kv_cache_gib": 16.0,
+        "headroom_on_48gib_l40s_gib": 12.5615,
+        "headroom_on_80gib_gib": 44.5615,
+        "peak_vram_gib": 35.4385,
+        "worst_case_repo_id": "allenai/OLMo-2-1124-7B"
+      },
+      "qwen2_5": {
+        "eval_kv_cache_gib": 1.75,
+        "headroom_on_48gib_l40s_gib": 25.3773,
+        "headroom_on_80gib_gib": 57.3773,
+        "peak_vram_gib": 22.6227,
+        "worst_case_repo_id": "Qwen/Qwen2.5-7B"
+      },
+      "qwen3": {
+        "eval_kv_cache_gib": 4.5,
+        "headroom_on_48gib_l40s_gib": 22.2436,
+        "headroom_on_80gib_gib": 54.2436,
+        "peak_vram_gib": 25.7564,
+        "worst_case_repo_id": "Qwen/Qwen3-8B"
+      }
+    },
+    "project_absolute_ceiling_usd": 100.0,
+    "remaining_project_buffer_after_gate_2a_2b_usd": 15.135208,
+    "worst_case_headroom_gib": 44.5615,
+    "worst_case_logit_slab_gib": 2.3203,
+    "worst_case_model_repo_id": "allenai/OLMo-2-1124-7B",
+    "worst_case_peak_vram_gib": 35.4385,
+    "worst_case_streamed_host_ram_gib": 16.3502
+  }
+}

@@ -1,4 +1,4 @@
-"""Off-Pi Modal CPU-Only Driver for Flagship 1 Stage-2 (MUAT-8B) Prep (v1.5).
+"""Off-Pi Modal CPU-Only Driver for Flagship 1 Stage-2 (MUAT-8B) Prep (v1.6).
 
 Strictly enforces the Track 3 CPU-only sub-cap ($0.95 cumulative, timeout=240s
 -> $0.030000 worst-case reservation) and HARD $0 GPU GATE:
@@ -7,7 +7,7 @@ Strictly enforces the Track 3 CPU-only sub-cap ($0.95 cumulative, timeout=240s
   - ZERO Hub HTTP re-crawl churn: deterministically verifies the Astra-accepted
     59-model / 209-shard / 19,041-tensor / 12,936-projection census directly
     from frozen `flagship1_stage2_8b_manifest_v1_1.json` (verified byte-for-byte
-    by pinned SHA-256 alongside historical `v1.0`, `v1.2`, and `v1.4` JSONs).
+    by pinned SHA-256 alongside all 12 historical `v1.0`--`v1.5` JSONs).
   - Explicitly mounts `model_zoo/muat_lib/harness/*.py` (`report_gen.py`,
     `billing_guard.py`, `__init__.py`) and pins `langdetect==1.0.9` for 100%
     Stage-1 vs Stage-2 `IFEval` scorer parity.
@@ -16,8 +16,9 @@ Strictly enforces the Track 3 CPU-only sub-cap ($0.95 cumulative, timeout=240s
     (zero noqa comments), `python -m compileall`, repo-wide Markdown hygiene
     (`0` `file:///` links), `pytest -q -W error::RuntimeWarning`, and `<0.50s`
     (`<1.0s`) `F1..F8` falsifiers.
-  - Emits `flagship1_stage2_8b_manifest_v1_5.json` and
-    `flagship1_stage2_8b_cpu_receipt_v1_5.json` while keeping `v1.0`--`v1.4`
+  - Emits `flagship1_stage2_8b_manifest_v1_6.json` and
+    `flagship1_stage2_8b_cpu_receipt_v1_6.json` with full `v1.4`/`v1.5`/`v1.6`
+    Modal `app_id` and billing disclosure while keeping `v1.0`--`v1.5`
     100% byte-for-byte untouched.
 """
 from __future__ import annotations
@@ -34,6 +35,7 @@ import sys
 import tempfile
 import time
 import tokenize
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +64,7 @@ EXPECTED_6_GATE_2A_ARMS = 6
 EXPECTED_14_GATE_2B_ARMS = 14
 EXPECTED_STAGE2_EXPORT_WORKER_MIB = 24576
 EXPECTED_PRE_STAGE2_OBLIGATIONS_USD = 49.249281
+EXPECTED_MIN_PYTEST_PASSED = 69
 MAX_FALSIFIER_WALL_SEC = 0.50
 VRAM_EPS = 1e-9
 
@@ -89,11 +92,24 @@ PINNED_HISTORICAL_MANIFEST_V1_3_SHA256 = (
 PINNED_HISTORICAL_CPU_RECEIPT_V1_3_SHA256 = (
     "bd2ebcc57fcb1ac4f51acbea39c1fad0cb30cccdf31497216f84f504ccaf337d"
 )
+PINNED_HISTORICAL_MANIFEST_V1_4_SHA256 = (
+    "020c22f338ad19717aaf0c97630539bc1c4da234ce2130a3c38c7e4e0d2ce600"
+)
+PINNED_HISTORICAL_CPU_RECEIPT_V1_4_SHA256 = (
+    "195c1aebcd66132fbf41c7fdee37880a48a3c95ac3a08f8de59a5699aa335f2b"
+)
+PINNED_HISTORICAL_MANIFEST_V1_5_SHA256 = (
+    "1f1026f15c92ed4f2f18e3c3916e05c2dd760cd030d80745de3e91d81f021821"
+)
+PINNED_HISTORICAL_CPU_RECEIPT_V1_5_SHA256 = (
+    "eacb15d8632940bb9c82ffebf6c6c4982bba26a296e346f220e2f20283290f02"
+)
 ACCEPTED_V1_1_CENSUS_TRUNK_DIGEST_SHA256 = (
     "81f5ff537eb7bf453e402c8be8e1839ef5fa9b2cd4fdda7d82c32ae90ead1e0d"
 )
 
-DEFAULT_V1_5_LOCAL_BILLING_PATH = Path("/tmp/flagship1_stage2_8b_v1_5_billing.json")
+STAGE2_PREP_V1_6_STAGE = "stage2_8b_cpu_prep_verify_v1_6"
+DEFAULT_V1_6_LOCAL_BILLING_PATH = Path("/tmp/flagship1_stage2_8b_v1_6_billing.json")
 PHASE1A_REF_LOCAL_PATH = Path("/tmp/flagship1_phase1a_census_ref.json")
 PHASE1A_REF_REMOTE_PATH = Path("/workspace/muat/phase1a_census_ref.json")
 
@@ -186,15 +202,9 @@ app = modal.App("muat-flagship1-stage2-8b-cpu-prep", image=image)
 
 
 def _verify_historical_stage2_artifacts(root: Path) -> dict[str, str]:
-    """Verify byte-for-byte immutability of frozen v1.0, v1.1, v1.2, & v1.4 JSONs."""
+    """Verify byte-for-byte immutability of all 12 frozen `v1.0`--`v1.5` JSONs."""
     m6_dir = root / "milestones" / "06_empirical_and_open_llms"
     pinned = {
-        "flagship1_stage2_8b_manifest_v1_4.json": (
-            "020c22f338ad19717aaf0c97630539bc1c4da234ce2130a3c38c7e4e0d2ce600"
-        ),
-        "flagship1_stage2_8b_cpu_receipt_v1_4.json": (
-            "195c1aebcd66132fbf41c7fdee37880a48a3c95ac3a08f8de59a5699aa335f2b"
-        ),
         "flagship1_stage2_8b_cpu_receipt_v1.json": (
             PINNED_HISTORICAL_CPU_RECEIPT_V1_SHA256
         ),
@@ -207,6 +217,12 @@ def _verify_historical_stage2_artifacts(root: Path) -> dict[str, str]:
         "flagship1_stage2_8b_cpu_receipt_v1_3.json": (
             PINNED_HISTORICAL_CPU_RECEIPT_V1_3_SHA256
         ),
+        "flagship1_stage2_8b_cpu_receipt_v1_4.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_4_SHA256
+        ),
+        "flagship1_stage2_8b_cpu_receipt_v1_5.json": (
+            PINNED_HISTORICAL_CPU_RECEIPT_V1_5_SHA256
+        ),
         "flagship1_stage2_8b_manifest_v1.json": PINNED_HISTORICAL_MANIFEST_V1_SHA256,
         "flagship1_stage2_8b_manifest_v1_1.json": (
             PINNED_HISTORICAL_MANIFEST_V1_1_SHA256
@@ -216,6 +232,12 @@ def _verify_historical_stage2_artifacts(root: Path) -> dict[str, str]:
         ),
         "flagship1_stage2_8b_manifest_v1_3.json": (
             PINNED_HISTORICAL_MANIFEST_V1_3_SHA256
+        ),
+        "flagship1_stage2_8b_manifest_v1_4.json": (
+            PINNED_HISTORICAL_MANIFEST_V1_4_SHA256
+        ),
+        "flagship1_stage2_8b_manifest_v1_5.json": (
+            PINNED_HISTORICAL_MANIFEST_V1_5_SHA256
         ),
     }
     verified: dict[str, str] = {}
@@ -352,9 +374,10 @@ def _run_stage2_pytest_suite(work_root: Path) -> dict[str, Any]:
     print(pytest_proc.stdout.strip())
     passed_match = re.search(r"(\d+)\s+passed", pytest_proc.stdout)
     pytest_passed_count = int(passed_match.group(1)) if passed_match else 0
-    if pytest_passed_count <= 0:
+    if pytest_passed_count < EXPECTED_MIN_PYTEST_PASSED:
         raise RuntimeError(
-            f"Could not parse pytest passed count from:\n{pytest_proc.stdout}"
+            f"Expected >= {EXPECTED_MIN_PYTEST_PASSED} passed tests, got "
+            f"{pytest_passed_count} from:\n{pytest_proc.stdout}"
         )
     return {
         "command": " ".join(pytest_cmd),
@@ -1070,7 +1093,7 @@ def _run_wave3_and_int8_verifications(
     return int8_regime_sweep, aa_checks, falsifier_report, eval_bank_sha
 
 
-def _verify_v1_5_worker_and_budget_specs(vram_plan: dict[str, Any]) -> None:
+def _verify_v1_6_worker_and_budget_specs(vram_plan: dict[str, Any]) -> None:
     """Assert 24 GiB (`24576 MiB`) Stage-2 export workers & `$49.249281` ledger."""
     wspecs = vram_plan["worker_decorator_specs"]
     for wkey in ("gate_2a_cpu_judge_export", "gate_2b_cpu_judge_export"):
@@ -1095,7 +1118,7 @@ def _verify_v1_5_worker_and_budget_specs(vram_plan: dict[str, Any]) -> None:
     timeout=STAGE2_PREP_CPU_TIMEOUT_SEC,
 )
 def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
-    """Execute Track 3 v1.5 CPU-only verification (`0` GPUs, `0` Hub re-crawl)."""
+    """Execute Track 3 v1.6 CPU-only verification (`0` GPUs, `0` Hub re-crawl)."""
     t0 = time.perf_counter()
     work_root = Path("/workspace/muat")
     if str(work_root) not in sys.path:
@@ -1165,9 +1188,9 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
             n_eval_arms=len(harness.STAGE2_WAVE3_NAMED_ARM_ROSTER),
         ),
     )
-    _verify_v1_5_worker_and_budget_specs(vram_plan)
+    _verify_v1_6_worker_and_budget_specs(vram_plan)
 
-    with tempfile.TemporaryDirectory(prefix="stage2_v1_5_") as tmp_s:
+    with tempfile.TemporaryDirectory(prefix="stage2_v1_6_") as tmp_s:
         tmp_root = Path(tmp_s)
         streaming_checks, export_checks = _run_streamed_and_edited_export_checks(
             harness, tmp_root
@@ -1179,7 +1202,7 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
             eval_bank_sha,
         ) = _run_wave3_and_int8_verifications(harness, tmp_root)
 
-    return _assemble_v1_5_payload(
+    return _assemble_v1_6_payload(
         elapsed_sec=round(time.perf_counter() - t0, 4),
         env_versions={
             "langdetect": str(ld_meta.version("langdetect")),
@@ -1214,13 +1237,13 @@ def run_stage2_8b_cpu_prep_verify_remote() -> dict[str, Any]:
     )
 
 
-def _assemble_v1_5_payload(
+def _assemble_v1_6_payload(
     *,
     elapsed_sec: float,
     env_versions: dict[str, str],
     components: dict[str, Any],
 ) -> dict[str, Any]:
-    """Assemble deterministic `v1.5` manifest and CPU receipt documents."""
+    """Assemble deterministic `v1.6` manifest and CPU receipt documents."""
     verified_models = components["verified_models"]
     vram_plan = components["vram_plan"]
     lineage_map = components["lineage_map"]
@@ -1235,19 +1258,6 @@ def _assemble_v1_5_payload(
     manifest_doc = {
         "verified_source_sha256": components["source_digests"],
         "real_held_out_panel_items_accessed": 0,
-        "pre_v1_5_reconciliation": {
-            "accounting": "zero-amnesty max(local, provider)",
-            "study_usd": 0.714440,
-            "global_usd": 49.249281,
-            "study_headroom_usd": 0.235560,
-            "v1_4_builder_apps": [
-                "ap-I0WkGR9hR1HsZbGM4ABaff", "ap-sEZbDeze30YEjKNGNxhpxa",
-                "ap-XhCRzZp6HdnIMcyhBBPGsW", "ap-7jvdqduLStGA7oN9rs6j8I",
-                "ap-J93IdlwbLYCONBFkRiXVJI", "ap-TYZmakMb8a8mXCG8Wk4h3g",
-                "ap-t3HIp2ow9K2lGLSLFBGIuA",
-            ],
-            "astra_review": {"app_id": "ap-LHjjc757M6AAUUPax7KJen", "usd": 0.01342658},
-        },
         "a100_h100_vram_and_budget_plan": vram_plan,
         "aa_mirror_8b_eval_spec": components["aa_spec"],
         "accepted_v1_1_census_trunk_digest": (
@@ -1275,12 +1285,12 @@ def _assemble_v1_5_payload(
             "verified_full_weight_count": len(verified_models),
         },
         "gpu_dispatches_executed": 0,
-        "historical_v1_through_v1_4_artifacts_sha256": components["hist_shas"],
+        "historical_v1_through_v1_5_artifacts_sha256": components["hist_shas"],
         "lineage_and_lofo_folds": lineage_map,
         "optional_atlas_only_peft_lora_comparison_nodes": components["peft_nodes"],
         "phase1a_census_cross_reference": components["phase1a_crossref"],
         "rejected_or_gated_candidates": components["rejected_candidates"],
-        "schema_version": "muat_flagship1_stage2_8b_manifest_v1_5",
+        "schema_version": "muat_flagship1_stage2_8b_manifest_v1_6",
         "study_id": STAGE2_PREP_STUDY_ID,
     }
 
@@ -1318,7 +1328,7 @@ def _assemble_v1_5_payload(
         "elapsed_sec": elapsed_sec,
         "environment_versions": env_versions,
         "gpu_dispatches_executed": 0,
-        "historical_v1_through_v1_4_artifacts_sha256": components["hist_shas"],
+        "historical_v1_through_v1_5_artifacts_sha256": components["hist_shas"],
         "hyper_tangent_all_59_descriptor_checks": {
             "models_verified": len(components["descriptor_checks_all59"]),
             "per_model_summary": components["descriptor_checks_all59"],
@@ -1330,12 +1340,14 @@ def _assemble_v1_5_payload(
         "int8_four_arm_delta_regime_benchmark": components["int8_regime_sweep"],
         "markdown_hygiene": components["md_hygiene"],
         "pytest_verification": components["pytest_checks"],
+        "real_held_out_panel_items_accessed": 0,
         "red_team_falsifiers_f1_to_f8": components["falsifier_report"],
         "ruff_verification": components["ruff_checks"],
-        "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_5",
+        "schema_version": "muat_flagship1_stage2_8b_cpu_receipt_v1_6",
         "sharded_trunk_streaming_checks": components["streaming_checks"],
         "standalone_sharded_bf16_edited_export_checks": components["export_checks"],
         "study_id": STAGE2_PREP_STUDY_ID,
+        "verified_source_sha256": components["source_digests"],
         "vram_and_budget_summary": {
             "combined_gate_2a_plus_2b_hard_reservation_ceiling_usd": budget_prop[
                 "combined_gate_2a_plus_2b_hard_reservation_ceiling_usd"
@@ -1441,9 +1453,9 @@ def _check_local_fn_node(node: ast.FunctionDef, app_fns: list[str]) -> None:
                     )
 
 
-def _resolve_v1_5_billing_registry_path() -> Path:
-    """Exclusively seed once from Carbon's reconciled registry, retaining failures."""
-    target = DEFAULT_V1_5_LOCAL_BILLING_PATH
+def _resolve_v1_6_billing_registry_path() -> Path:
+    """Exclusively seed once from shared registry, retaining all failures."""
+    target = DEFAULT_V1_6_LOCAL_BILLING_PATH
     if not target.exists():
         seed = Path("/home/agent/projects/muat/milestones") / (
             "shared_project_billing_registry.json"
@@ -1453,33 +1465,133 @@ def _resolve_v1_5_billing_registry_path() -> Path:
     return target
 
 
-def _write_v1_5_artifacts_and_print_summary(
+def _extract_v1_6_billing_entries(
+    reg_snapshot: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Extract every `v1.6` Modal `app_id` and charge from the billing registry."""
+    v1_6_entries: list[dict[str, Any]] = []
+    subtotal = 0.0
+    for ent in reg_snapshot.get("entries", []):
+        if (
+            ent.get("study_id") == STAGE2_PREP_STUDY_ID
+            and ent.get("stage") == STAGE2_PREP_V1_6_STAGE
+        ):
+            charge = float(
+                ent.get(
+                    "metered_upper_usd",
+                    ent.get("reserved_upper_bound_usd", 0.0),
+                )
+            )
+            subtotal = round(subtotal + charge, 6)
+            v1_6_entries.append(
+                {
+                    "app_id": str(ent.get("app_id") or ""),
+                    "entry_id": str(ent.get("entry_id") or ""),
+                    "metered_upper_usd": round(charge, 6),
+                    "reserved_upper_bound_usd": float(
+                        ent.get("reserved_upper_bound_usd", 0.0)
+                    ),
+                    "status": str(ent.get("status") or ""),
+                }
+            )
+    return {
+        "v1_6_app_ids": [e["app_id"] for e in v1_6_entries if e["app_id"]],
+        "v1_6_entries": v1_6_entries,
+        "v1_6_run_count": len(v1_6_entries),
+        "v1_6_subtotal_usd": subtotal,
+    }
+
+
+def _build_modal_billing_and_app_disclosure(
+    reg_snapshot: Mapping[str, Any],
+    study_spend: float,
+) -> dict[str, Any]:
+    """Build full H2 disclosure covering all `v1.4`, `v1.5`, and `v1.6` apps."""
+    v1_6_runs = _extract_v1_6_billing_entries(reg_snapshot)
+    return {
+        "accounting": "zero-amnesty max(local, provider)",
+        "pre_v1_5_reconciliation": {
+            "astra_review": {
+                "app_id": "ap-LHjjc757M6AAUUPax7KJen",
+                "usd": 0.01342658,
+            },
+            "global_usd": 49.249281,
+            "study_headroom_usd": 0.23556,
+            "study_usd": 0.71444,
+            "v1_4_builder_apps": [
+                "ap-I0WkGR9hR1HsZbGM4ABaff",
+                "ap-sEZbDeze30YEjKNGNxhpxa",
+                "ap-XhCRzZp6HdnIMcyhBBPGsW",
+                "ap-7jvdqduLStGA7oN9rs6j8I",
+                "ap-J93IdlwbLYCONBFkRiXVJI",
+                "ap-TYZmakMb8a8mXCG8Wk4h3g",
+                "ap-t3HIp2ow9K2lGLSLFBGIuA",
+            ],
+        },
+        "v1_5_reconciliation": {
+            "reconciled_pre_v1_6_study_headroom_usd": 0.166325,
+            "reconciled_pre_v1_6_study_usd": 0.783675,
+            "study_subcap_usd": STAGE2_PREP_STUDY_SUBCAP_USD,
+            "v1_5_builder_apps": [
+                {
+                    "app_id": "ap-ArDVKOMBtOpBKNknWnNsBM",
+                    "status": "FAILED_RETAINED_FULL_RESERVATION",
+                    "usd": 0.03,
+                },
+                {
+                    "app_id": "ap-xRZQU5uw7WPn95m7EiL05U",
+                    "status": "COMPLETED_LOCAL",
+                    "usd": 0.019559,
+                },
+                {
+                    "app_id": "ap-ISEiDJhZfBgqWnufo4uuve",
+                    "status": "COMPLETED_LOCAL",
+                    "usd": 0.019676,
+                },
+            ],
+            "v1_5_subtotal_usd": 0.069235,
+        },
+        "v1_6_reconciliation": {
+            **v1_6_runs,
+            "post_v1_6_study_effective_usd": round(study_spend, 6),
+            "post_v1_6_study_headroom_usd": round(
+                STAGE2_PREP_STUDY_SUBCAP_USD - study_spend, 6
+            ),
+            "study_subcap_usd": STAGE2_PREP_STUDY_SUBCAP_USD,
+        },
+    }
+
+
+def _write_v1_6_artifacts_and_print_summary(
     payload: dict[str, Any],
     billing_handoff: dict[str, Any],
     ast_meta: dict[str, Any],
-    fin_aid: str,
+    billing_disclosure: dict[str, Any],
 ) -> None:
-    """Write `manifest_v1_5.json` & `cpu_receipt_v1_5.json` preserving `v1.0`-`v1.4`."""
+    """Write `manifest_v1_6.json` & `cpu_receipt_v1_6.json` keeping `v1.0`-`v1.5`."""
     hist_before = _verify_historical_stage2_artifacts(REPO_ROOT)
+    fin_aid = str(billing_handoff["app_id"])
 
     manifest_doc = payload["manifest"]
     manifest_doc["modal_app_id"] = fin_aid
     manifest_doc["billing_handoff"] = billing_handoff
+    manifest_doc["modal_billing_and_app_disclosure"] = billing_disclosure
 
     receipt_doc = payload["receipt"]
     receipt_doc["modal_app_id"] = fin_aid
     receipt_doc["billing_handoff"] = billing_handoff
+    receipt_doc["modal_billing_and_app_disclosure"] = billing_disclosure
     receipt_doc["local_ast_security_gate"] = ast_meta
 
     m6_dir = REPO_ROOT / "milestones" / "06_empirical_and_open_llms"
-    manifest_path = m6_dir / "flagship1_stage2_8b_manifest_v1_5.json"
-    receipt_path = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1_5.json"
+    manifest_path = m6_dir / "flagship1_stage2_8b_manifest_v1_6.json"
+    receipt_path = m6_dir / "flagship1_stage2_8b_cpu_receipt_v1_6.json"
 
     manifest_txt = json.dumps(manifest_doc, indent=2, sort_keys=True) + "\n"
     manifest_path.write_text(manifest_txt, encoding="utf-8")
     manifest_sha = hashlib.sha256(manifest_txt.encode("utf-8")).hexdigest()
 
-    receipt_doc["manifest_v1_5_sha256"] = manifest_sha
+    receipt_doc["manifest_v1_6_sha256"] = manifest_sha
     receipt_txt = json.dumps(receipt_doc, indent=2, sort_keys=True) + "\n"
     receipt_path.write_text(receipt_txt, encoding="utf-8")
     receipt_sha = hashlib.sha256(receipt_txt.encode("utf-8")).hexdigest()
@@ -1487,22 +1599,23 @@ def _write_v1_5_artifacts_and_print_summary(
     hist_after = _verify_historical_stage2_artifacts(REPO_ROOT)
     if hist_before != hist_after:
         raise RuntimeError(
-            "Historical v1.0-v1.4 artifacts changed during v1.5 emission!"
+            "Historical v1.0-v1.5 artifacts changed during v1.6 emission!"
         )
 
     print(
         json.dumps(
             {
                 "billing_handoff": billing_handoff,
-                "historical_v1_through_v1_4_artifacts_sha256": hist_after,
-                "manifest_v1_5_path": str(manifest_path.relative_to(REPO_ROOT)),
-                "manifest_v1_5_sha256": manifest_sha,
+                "historical_v1_through_v1_5_artifacts_sha256": hist_after,
+                "manifest_v1_6_path": str(manifest_path.relative_to(REPO_ROOT)),
+                "manifest_v1_6_sha256": manifest_sha,
                 "modal_app_id": fin_aid,
+                "modal_billing_and_app_disclosure": billing_disclosure,
                 "pytest_tests_passed": receipt_doc["pytest_verification"][
                     "tests_passed"
                 ],
-                "receipt_v1_5_path": str(receipt_path.relative_to(REPO_ROOT)),
-                "receipt_v1_5_sha256": receipt_sha,
+                "receipt_v1_6_path": str(receipt_path.relative_to(REPO_ROOT)),
+                "receipt_v1_6_sha256": receipt_sha,
                 "red_team_falsifiers_elapsed_sec": receipt_doc[
                     "red_team_falsifiers_f1_to_f8"
                 ]["elapsed_sec"],
@@ -1520,7 +1633,7 @@ def _write_v1_5_artifacts_and_print_summary(
 
 @app.local_entrypoint()
 def main(mode: str = "stage2-cpu-prep-verify") -> None:
-    """Run Track 3 v1.5 CPU-only Stage-2 prep under strict <= $0.95 billing guard."""
+    """Run Track 3 v1.6 CPU-only Stage-2 prep under strict <= $0.95 billing guard."""
     if mode != "stage2-cpu-prep-verify":
         raise ValueError(
             f"Unsupported mode '{mode}'; only 'stage2-cpu-prep-verify' is permitted "
@@ -1534,13 +1647,13 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
     ast_meta = _verify_local_ast_zero_gpu_and_zero_upload(_THIS_FILE)
     _verify_historical_stage2_artifacts(REPO_ROOT)
 
-    reg_path = _resolve_v1_5_billing_registry_path()
+    reg_path = _resolve_v1_6_billing_registry_path()
     guard = bg_mod.ProjectBillingGuard(reg_path)
     active_aid = str(getattr(app, "app_id", "") or "")
 
     spec_cpu = bg_mod.BatchReservationSpec(
         study_id=STAGE2_PREP_STUDY_ID,
-        stage="stage2_8b_cpu_prep_verify_v1_5",
+        stage=STAGE2_PREP_V1_6_STAGE,
         decorated_timeout_sec=STAGE2_PREP_CPU_TIMEOUT_SEC,
         n_workers=1,
         rate_usd_per_hr=STAGE2_PREP_CPU_RATE_USD_PER_HR,
@@ -1580,6 +1693,10 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
     study_spend = guard.compute_effective_spend(
         reg_snapshot, study_id=STAGE2_PREP_STUDY_ID
     )
+    billing_disclosure = _build_modal_billing_and_app_disclosure(
+        reg_snapshot, study_spend
+    )
+    v1_6_rec = billing_disclosure["v1_6_reconciliation"]
     billing_handoff = {
         "app_id": fin_aid,
         "container_overhead_sec": spec_cpu.container_overhead_sec,
@@ -1594,7 +1711,11 @@ def main(mode: str = "stage2-cpu-prep-verify") -> None:
         "reserved_upper_bound_usd": float(spec_cpu.upper_bound_usd),
         "study_id": STAGE2_PREP_STUDY_ID,
         "study_subcap_usd": STAGE2_PREP_STUDY_SUBCAP_USD,
+        "v1_6_app_ids": v1_6_rec["v1_6_app_ids"],
+        "v1_6_entries": v1_6_rec["v1_6_entries"],
+        "v1_6_run_count": v1_6_rec["v1_6_run_count"],
+        "v1_6_subtotal_usd": v1_6_rec["v1_6_subtotal_usd"],
     }
-    _write_v1_5_artifacts_and_print_summary(
-        payload, billing_handoff, ast_meta, fin_aid
+    _write_v1_6_artifacts_and_print_summary(
+        payload, billing_handoff, ast_meta, billing_disclosure
     )

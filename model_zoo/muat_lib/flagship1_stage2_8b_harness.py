@@ -1,4 +1,4 @@
-"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.5).
+"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.6).
 
 Provides deterministic, fail-closed Stage-2 preparation primitives strictly
 orthogonal to Stage-1 modules:
@@ -7295,6 +7295,44 @@ def _verify_submitted_cap_and_response(
     return raw_text, raw_toks
 
 
+def _verify_optional_rendered_input_ids(
+    submitted_row: Mapping[str, Any],
+    item_id: str,
+    expected_ids_sha: str,
+) -> list[int] | None:
+    """Verify optional `rendered_input_ids` / `input_ids` SHA-256 and `<= 1024` cap."""
+    verified_ids: list[int] | None = None
+    for ids_key in ("rendered_input_ids", "input_ids"):
+        if ids_key not in submitted_row:
+            continue
+        raw_ids = submitted_row[ids_key]
+        if not _is_non_string_sequence(raw_ids):
+            raise Stage2ContractViolationError(
+                f"{ids_key} must be a sequence of int token IDs on '{item_id}', "
+                f"got {type(raw_ids).__name__}"
+            )
+        if not raw_ids or len(raw_ids) > STAGE2_EVAL_PROMPT_TOKEN_BUDGET:
+            raise Stage2ContractViolationError(
+                f"{ids_key} length {len(raw_ids)} not in "
+                f"[1, {STAGE2_EVAL_PROMPT_TOKEN_BUDGET}] on '{item_id}'"
+            )
+        tok_ids: list[int] = []
+        for elem in raw_ids:
+            if isinstance(elem, bool) or not isinstance(elem, int):
+                raise Stage2ContractViolationError(
+                    f"Non-integer token ID {elem!r} in {ids_key} on '{item_id}'"
+                )
+            tok_ids.append(elem)
+        actual_sha = hashlib.sha256(_canonical_bytes(tok_ids)).hexdigest()
+        if actual_sha != expected_ids_sha:
+            raise Stage2ContractViolationError(
+                f"{ids_key} SHA-256 mismatch on '{item_id}': "
+                f"{actual_sha} != {expected_ids_sha}"
+            )
+        verified_ids = tok_ids
+    return verified_ids
+
+
 def _bind_and_validate_generated_row(
     frozen_meta: Mapping[str, Any],
     submitted_row: Mapping[str, Any],
@@ -7349,7 +7387,7 @@ def _bind_and_validate_generated_row(
     raw_text, raw_toks = _verify_submitted_cap_and_response(
         submitted_row, item_id, cap
     )
-    binding = {}
+    binding: dict[str, Any] = {}
     for key in ("tokenizer_sha256", "rendered_input_ids_sha256"):
         value = assert_strict_hex64(
             str(frozen_meta.get(key, submitted_row.get(key, ""))), field_name=key
@@ -7357,6 +7395,11 @@ def _bind_and_validate_generated_row(
         if submitted_row.get(key, value) != value:
             raise Stage2ContractViolationError(f"{key} mismatch on {item_id}")
         binding[key] = value
+    verified_ids = _verify_optional_rendered_input_ids(
+        submitted_row, item_id, binding["rendered_input_ids_sha256"]
+    )
+    if verified_ids is not None and "rendered_input_ids" in submitted_row:
+        binding["rendered_input_ids"] = verified_ids
     return {
         **binding,
         "public_prompt_sha256": recomputed_sha,
@@ -7380,65 +7423,94 @@ BBH_CHOICE_FALLBACK_COUNT = 18
 MIN_BOOTSTRAP_DRAWS = 10
 RATIONAL_DENOM_EPS = 1e-15
 CODING_ITEM_SUBPROCESS_TIMEOUT_SEC = 4.0
-_BLOCK_NETWORK = 'import sys\nsys.modules["socket"] = sys.modules["_socket"] = None\n'
+CODING_SANDBOX_ADDRESS_SPACE_MIB = 768
+CODING_SANDBOX_MIN_ADDRESS_SPACE_MIB = 128
+CODING_SANDBOX_MAX_FILE_MIB = 8
+CODING_SANDBOX_MAX_NPROC = 64
+CODING_SANDBOX_MIN_NPROC = 8
+CODING_SANDBOX_BYTES_PER_MIB = 1024 * 1024
 CODING_PARALLEL_SUBPROCESS_WORKERS = 4
 PINNED_STAGE1_LANGDETECT_VERSION = "1.0.9"
-
-_ISOLATED_SINGLE_ITEM_CODING_SCRIPT = """
-import io
-import json
-import pathlib
-import sys
-
-sys.modules["socket"] = None
-sys.modules["_socket"] = None
-
-
-def _run_assertion_script(compiled, payload):
-    orig_in, orig_out, orig_err = sys.stdin, sys.stdout, sys.stderr
-    out_buf = io.StringIO()
-    err_buf = io.StringIO()
-    ns = {}
-    try:
-        sys.stdin = io.StringIO("")
-        sys.stdout = out_buf
-        sys.stderr = err_buf
-        if payload.get("setup_code"):
-            exec(compile(str(payload["setup_code"]), "<setup>", "exec"), ns, ns)
-        exec(compiled, ns, ns)
-        if payload["harness_mode"] == "test_code":
-            exec(compile(str(payload["test_code"]), "<test_code>", "exec"), ns, ns)
-        else:
-            for idx, stmt in enumerate(payload["assertions"]):
-                exec(compile(str(stmt), f"<assert_{idx}>", "exec"), ns, ns)
-    finally:
-        sys.stdin = orig_in
-        sys.stdout = orig_out
-        sys.stderr = orig_err
-    return 1
+_BLOCKED_NETWORK_AUDIT_EVENTS: tuple[str, ...] = (
+    "socket.connect",
+    "socket.bind",
+    "socket.sendto",
+    "socket.sendmsg",
+    "socket.getaddrinfo",
+    "socket.gethostbyname",
+)
+_SANDBOX_SANITIZED_ENV: Mapping[str, str] = MappingProxyType(
+    {
+        "LC_ALL": "C.UTF-8",
+        "PATH": "/usr/local/bin:/usr/bin:/bin",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONHASHSEED": "0",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONNOUSERSITE": "1",
+    }
+)
 
 
-def main():
-    job_path = pathlib.Path(sys.argv[1])
-    verdict_path = pathlib.Path(sys.argv[2])
-    job = json.loads(job_path.read_text(encoding="utf-8"))
-    code = str(job.get("code", ""))
-    payload = job["payload"]
-    sentinel = str(job["sentinel"])
-    passed = 0
-    if code and code.strip():
-        compiled = compile(code, "<candidate>", "exec")
-        passed = _run_assertion_script(compiled, payload)
-    verdict_path.write_text(
-        json.dumps({"passed": int(passed), "sentinel": sentinel}),
-        encoding="utf-8",
-    )
+@dataclass(frozen=True)
+class CodingSandboxConfig:
+    """Bounded POSIX `setrlimit` & timeout settings matching Stage-1 `2d420a4`."""
 
+    timeout_sec: float = CODING_ITEM_SUBPROCESS_TIMEOUT_SEC
+    address_space_mb: int = CODING_SANDBOX_ADDRESS_SPACE_MIB
+    max_file_mb: int = CODING_SANDBOX_MAX_FILE_MIB
+    max_nproc: int = CODING_SANDBOX_MAX_NPROC
 
-main()
-"""
 
 _CODING_EXEC_RESULT_CACHE: dict[str, int] = {}
+
+
+def _build_rlimit_runner_bootstrap_code(
+    target_script_name: str,
+    *,
+    cpu_seconds: int,
+    sandbox: CodingSandboxConfig,
+) -> str:
+    """Build Stage-1-parity `_rlimit_runner.py` (POSIX rlimits + net audit hook)."""
+    addr_bytes = (
+        max(CODING_SANDBOX_MIN_ADDRESS_SPACE_MIB, int(sandbox.address_space_mb))
+        * CODING_SANDBOX_BYTES_PER_MIB
+    )
+    fsize_bytes = max(1, int(sandbox.max_file_mb)) * CODING_SANDBOX_BYTES_PER_MIB
+    nproc_lim = max(CODING_SANDBOX_MIN_NPROC, int(sandbox.max_nproc))
+    blocked_literal = repr(_BLOCKED_NETWORK_AUDIT_EVENTS)
+    return (
+        "import sys as _sys\n"
+        "try:\n"
+        "    import resource as _res\n"
+        "except ImportError:\n"
+        "    _res = None\n"
+        "if _res is not None:\n"
+        "    def _clamp(rid, s_t, h_t):\n"
+        "        try:\n"
+        "            _cs, ch = _res.getrlimit(rid)\n"
+        "            eh = (\n"
+        "                min(h_t, ch)\n"
+        "                if (ch != _res.RLIM_INFINITY and ch > 0)\n"
+        "                else h_t\n"
+        "            )\n"
+        "            _res.setrlimit(rid, (min(s_t, eh), eh))\n"
+        "        except (OSError, ValueError):\n"
+        "            pass\n"
+        f"    _clamp(_res.RLIMIT_CPU, {int(cpu_seconds)}, {int(cpu_seconds) + 1})\n"
+        f"    _clamp(_res.RLIMIT_AS, {addr_bytes}, {addr_bytes})\n"
+        f"    _clamp(_res.RLIMIT_FSIZE, {fsize_bytes}, {fsize_bytes})\n"
+        "    if hasattr(_res, 'RLIMIT_NPROC'):\n"
+        f"        _clamp(_res.RLIMIT_NPROC, {nproc_lim}, {nproc_lim})\n"
+        f"_blocked_net = frozenset({blocked_literal})\n"
+        "def _net_audit_hook(event, _args):\n"
+        "    if event in _blocked_net:\n"
+        "        raise PermissionError(f'Outbound network blocked: {event}')\n"
+        "_sys.addaudithook(_net_audit_hook)\n"
+        f"with open({target_script_name!r}, 'rb') as _f:\n"
+        "    _src = _f.read()\n"
+        f"_g = {{'__name__': '__main__', '__file__': {target_script_name!r}}}\n"
+        f"exec(compile(_src, {target_script_name!r}, 'exec'), _g, _g)\n"
+    )
 
 
 def _extract_python_code_block(response_text: str) -> str:
@@ -7457,37 +7529,111 @@ def assemble_candidate_code_with_prefix(
     return prefix_code + body if "def " not in body else body
 
 
-def _run_pipe_case(code: str, case: Mapping[str, str]) -> bool:
-    """Run each LCB case in a fresh interpreter with real stdin and stdout."""
-    with tempfile.TemporaryDirectory(prefix="muat_lcb_") as work_dir:
+def _normalized_lines(value: str) -> list[str]:
+    return [line.rstrip() for line in value.strip().splitlines()]
+
+
+def _build_assertion_test_harness_code(
+    canonical_payload: Mapping[str, Any],
+) -> str:
+    """Assemble Stage-1 assertion harness appended after candidate `solution.py`."""
+    if canonical_payload["harness_mode"] == "test_code":
+        return str(canonical_payload["test_code"])
+    assertions_src = "\n".join(str(stmt) for stmt in canonical_payload["assertions"])
+    setup_src = str(canonical_payload.get("setup_code", ""))
+    return f"{setup_src}\n{assertions_src}" if setup_src.strip() else assertions_src
+
+
+def execute_python_code_sandboxed(
+    candidate_code: str,
+    test_harness_code: str = "",
+    *,
+    stdin_text: str | None = None,
+    expected_stdout: str | None = None,
+    sandbox: CodingSandboxConfig | None = None,
+) -> dict[str, Any]:
+    """Run untrusted Python `solution.py` via Stage-1 `_rlimit_runner.py` parity."""
+    cfg = sandbox or CodingSandboxConfig()
+    full_script = (
+        f"{candidate_code}\n\n{test_harness_code}\n"
+        if test_harness_code
+        else candidate_code
+    )
+    cpu_lim = max(1, math.ceil(float(cfg.timeout_sec)) + 1)
+    bootstrap_src = _build_rlimit_runner_bootstrap_code(
+        "solution.py", cpu_seconds=cpu_lim, sandbox=cfg
+    )
+    t0 = time.perf_counter()
+    with tempfile.TemporaryDirectory(prefix="muat_code_sbx_") as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        (tmp_path / "solution.py").write_text(full_script, encoding="utf-8")
+        runner_path = tmp_path / "_rlimit_runner.py"
+        runner_path.write_text(bootstrap_src, encoding="utf-8")
         proc = subprocess.Popen(
-            [sys.executable, "-I", "-c", _BLOCK_NETWORK + code],
-            cwd=work_dir,
-            stdin=subprocess.PIPE,
+            [sys.executable, "-I", "-B", str(runner_path)],
+            cwd=tmp_dir,
+            env=dict(_SANDBOX_SANITIZED_ENV),
+            stdin=subprocess.PIPE if stdin_text is not None else subprocess.DEVNULL,
             stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            env={},
+            stderr=subprocess.PIPE,
             start_new_session=True,
         )
         try:
-            output, _ = proc.communicate(
-                input=case["input"].encode(), timeout=CODING_ITEM_SUBPROCESS_TIMEOUT_SEC
+            out_bytes, err_bytes = proc.communicate(
+                input=stdin_text.encode("utf-8") if stdin_text is not None else None,
+                timeout=float(cfg.timeout_sec),
             )
         except subprocess.TimeoutExpired:
-            return False
+            _kill_process_group_quietly(proc)
+            return {
+                "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                "passed": False,
+                "returncode": -9,
+                "stderr_tail": "TIMEOUT_KILLED_PROCESS_GROUP",
+                "timed_out": True,
+            }
         finally:
             _kill_process_group_quietly(proc)
-        try:
-            actual = output.decode()
-        except UnicodeDecodeError:
-            return False
-        return proc.returncode == 0 and _normalized_lines(actual) == _normalized_lines(
-            case["output"]
-        )
+            for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                if pipe is not None:
+                    with contextlib.suppress(OSError):
+                        pipe.close()
 
-
-def _normalized_lines(value: str) -> list[str]:
-    return [line.rstrip() for line in value.strip().splitlines()]
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        if proc.returncode != 0:
+            err_tail = err_bytes.decode("utf-8", errors="replace")[-400:]
+            return {
+                "elapsed_ms": elapsed_ms,
+                "passed": False,
+                "returncode": int(proc.returncode),
+                "stderr_tail": err_tail,
+                "timed_out": False,
+            }
+        if expected_stdout is not None:
+            try:
+                out_txt = out_bytes.decode("utf-8")
+            except UnicodeDecodeError:
+                return {
+                    "elapsed_ms": elapsed_ms,
+                    "passed": False,
+                    "returncode": 0,
+                    "stdout_matched": False,
+                    "timed_out": False,
+                }
+            matched = _normalized_lines(out_txt) == _normalized_lines(expected_stdout)
+            return {
+                "elapsed_ms": elapsed_ms,
+                "passed": matched,
+                "returncode": 0,
+                "stdout_matched": matched,
+                "timed_out": False,
+            }
+        return {
+            "elapsed_ms": elapsed_ms,
+            "passed": True,
+            "returncode": 0,
+            "timed_out": False,
+        }
 
 
 def _prepare_coding_exec_job(
@@ -7512,18 +7658,24 @@ def _prepare_coding_exec_job(
         str(submitted_row.get("response_text", "")),
         prefix_code=prefix_code if sb == "HumanEval-OfficialCheck-64" else "",
     )
-    if not code:
+    if not code or not code.strip():
         return None
     try:
         ast.parse(code)
     except SyntaxError:
         return None
+    default_sbx = CodingSandboxConfig()
+    runner_template = _build_rlimit_runner_bootstrap_code(
+        "solution.py",
+        cpu_seconds=max(1, math.ceil(float(default_sbx.timeout_sec)) + 1),
+        sandbox=default_sbx,
+    )
     digest = hashlib.sha256(
         json.dumps(
             {
                 "code": code,
                 "payload": canonical_payload,
-                "runner_script": _ISOLATED_SINGLE_ITEM_CODING_SCRIPT,
+                "runner_script": runner_template,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -7533,69 +7685,25 @@ def _prepare_coding_exec_job(
 
 
 def _execute_single_coding_item_subprocess(
-    digest: str,
+    _digest: str,
     code: str,
     canonical_payload: Mapping[str, Any],
 ) -> int:
-    """Run 1 coding item in its own isolated `python -I` (0 shared stdout!)."""
+    """Run 1 coding item in Stage-1-parity `_rlimit_runner.py` subprocess(es)."""
     if canonical_payload["harness_mode"] == "stdin_stdout_cases":
-        return int(all(_run_pipe_case(code, c) for c in canonical_payload["cases"]))
-    with tempfile.TemporaryDirectory(prefix="muat_s2_code_item_") as tmp_s:
-        tmp_dir = Path(tmp_s)
-        work_dir = tmp_dir / "work"
-        work_dir.mkdir(parents=True, exist_ok=True)
-        job_path = tmp_dir / "job.json"
-        verdict_path = tmp_dir / "verdict.json"
-        job_path.write_text(
-            json.dumps(
-                {
-                    "code": code,
-                    "payload": dict(canonical_payload),
-                    "sentinel": digest,
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-            ),
-            encoding="utf-8",
-        )
-        proc = subprocess.Popen(
-            [
-                sys.executable,
-                "-I",
-                "-c",
-                _ISOLATED_SINGLE_ITEM_CODING_SCRIPT,
-                str(job_path),
-                str(verdict_path),
-            ],
-            cwd=str(work_dir),
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            env={},
-            start_new_session=True,
-        )
-        try:
-            proc.communicate(timeout=CODING_ITEM_SUBPROCESS_TIMEOUT_SEC)
-        except subprocess.TimeoutExpired:
-            _kill_process_group_quietly(proc)
-            return 0
-        finally:
-            _kill_process_group_quietly(proc)
-
-        if proc.returncode != 0 or not verdict_path.exists():
-            return 0
-        try:
-            verdict_doc = json.loads(verdict_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            return 0
-        if (
-            isinstance(verdict_doc, Mapping)
-            and verdict_doc.get("sentinel") == digest
-            and verdict_doc.get("passed") == 1
-        ):
-            return 1
-        return 0
+        for case in canonical_payload["cases"]:
+            res = execute_python_code_sandboxed(
+                code,
+                "",
+                stdin_text=str(case["input"]),
+                expected_stdout=str(case["output"]),
+            )
+            if not res["passed"]:
+                return 0
+        return 1
+    test_harness_code = _build_assertion_test_harness_code(canonical_payload)
+    res = execute_python_code_sandboxed(code, test_harness_code)
+    return 1 if res["passed"] else 0
 
 
 def _kill_process_group_quietly(proc: subprocess.Popen[Any]) -> None:
@@ -8710,7 +8818,7 @@ def compute_hierarchical_aa_mirror_bootstrap(
     }
 
 
-STAGE2_GRADER_VERSION_TAG = "muat_aa_mirror_frozen_binary_grader_bundle_v1_5"
+STAGE2_GRADER_VERSION_TAG = "muat_aa_mirror_frozen_binary_grader_bundle_v1_6"
 STAGE1_SCORER_REFERENCE = "2d420a4aedc02c47a8323f0eb3c9c655c08ce703+v1.8"
 
 
@@ -8719,7 +8827,11 @@ def compute_production_grader_bundle_sha256() -> str:
     ifeval_dep_fp = verify_ifeval_runtime_dependency_fingerprint()
     frozen_constants = {
         "stage1_scorer_reference": STAGE1_SCORER_REFERENCE,
-        "pipe_network_guard": _BLOCK_NETWORK,
+        "blocked_network_audit_events": list(_BLOCKED_NETWORK_AUDIT_EVENTS),
+        "coding_sandbox_address_space_mib": CODING_SANDBOX_ADDRESS_SPACE_MIB,
+        "coding_sandbox_max_file_mib": CODING_SANDBOX_MAX_FILE_MIB,
+        "coding_sandbox_max_nproc": CODING_SANDBOX_MAX_NPROC,
+        "coding_sandbox_sanitized_env": dict(_SANDBOX_SANITIZED_ENV),
         "aa_mirror_pillars": list(AA_MIRROR_PILLARS),
         "aa_mirror_subbenchmarks_by_pillar": {
             k: list(v) for k, v in sorted(AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.items())
@@ -8764,9 +8876,12 @@ def compute_production_grader_bundle_sha256() -> str:
         canonicalize_stage2_eval_row,
         _adapt_single_stage1_row_to_stage2,
         adapt_stage1_eval_bundle_to_stage2_panel,
+        _verify_optional_rendered_input_ids,
+        _build_rlimit_runner_bootstrap_code,
         _extract_python_code_block,
-        _run_pipe_case,
         _normalized_lines,
+        _build_assertion_test_harness_code,
+        execute_python_code_sandboxed,
         assemble_candidate_code_with_prefix,
         _prepare_coding_exec_job,
         _execute_single_coding_item_subprocess,
@@ -8811,7 +8926,14 @@ def compute_production_grader_bundle_sha256() -> str:
             frozen_constants, sort_keys=True, separators=(",", ":")
         ).encode("utf-8")
     )
-    hasher.update(_ISOLATED_SINGLE_ITEM_CODING_SCRIPT.encode("utf-8"))
+    default_sbx = CodingSandboxConfig()
+    hasher.update(
+        _build_rlimit_runner_bootstrap_code(
+            "solution.py",
+            cpu_seconds=max(1, math.ceil(float(default_sbx.timeout_sec)) + 1),
+            sandbox=default_sbx,
+        ).encode("utf-8")
+    )
     for obj in frozen_objects:
         hasher.update(inspect.getsource(obj).encode("utf-8"))
     return hasher.hexdigest()

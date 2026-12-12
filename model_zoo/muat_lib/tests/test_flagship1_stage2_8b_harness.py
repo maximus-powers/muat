@@ -3875,3 +3875,150 @@ def test_v1_5_output_head_slab_parity_and_bound() -> None:
     assert peak == rows * 64 * 10 + (rows + 64) * 4 * 4
     bound = rows * 4096 * 10 + (rows + 4096) * 32 * 4
     assert 15.2564 + bound / 1024**3 < STAGE2_HOST_RAM_SINGLE_MODEL_STREAM_CEILING_GIB
+
+
+def test_v1_6_h1_assertion_mode_main_block_and_devnull_input_fail() -> None:
+    """H1: Stage-1 file-runner executes `__main__` blocks & uses `DEVNULL` stdin."""
+    bundle = _build_synthetic_stage1_640_bundle()
+    rows = adapt_stage1_eval_bundle_to_stage2_panel(bundle)["rows"]
+    he_item = rows[64]
+    mbpp_item = rows[128]
+    main_assert_fail = (
+        "def solve(x: int) -> int:\n"
+        "    return 2 * x + 1\n"
+        'if __name__ == "__main__":\n'
+        "    assert False\n"
+    )
+    main_input_eof = (
+        "def solve(x: int) -> int:\n"
+        "    return 2 * x + 1\n"
+        'if __name__ == "__main__":\n'
+        "    input()\n"
+    )
+    for item in (he_item, mbpp_item):
+        assert (
+            grade_coding_submission_isolated_subprocess(
+                item, {"response_text": main_assert_fail}
+            )
+            == 0.0
+        )
+        assert (
+            grade_coding_submission_isolated_subprocess(
+                item, {"response_text": main_input_eof}
+            )
+            == 0.0
+        )
+
+
+def test_v1_6_h1_lcb_future_annotations_asyncio_and_network_audit_block() -> None:
+    """H1: `from __future__` + `asyncio` pass while outbound sockets fail closed."""
+    bundle = _build_synthetic_stage1_640_bundle()
+    lcb_item = adapt_stage1_eval_bundle_to_stage2_panel(bundle)["rows"][0]
+    future_asyncio_code = (
+        "from __future__ import annotations\n"
+        "import asyncio\n"
+        "import sys\n"
+        "async def _compute(n: int) -> int:\n"
+        "    return 2 * n + 1\n"
+        "val = int(sys.stdin.readline().strip())\n"
+        "print(asyncio.run(_compute(val)))\n"
+    )
+    assert (
+        grade_coding_submission_isolated_subprocess(
+            lcb_item, {"response_text": future_asyncio_code}
+        )
+        == 1.0
+    )
+    net_escape_code = (
+        "import socket\n"
+        "import sys\n"
+        'socket.create_connection(("1.1.1.1", 80), timeout=0.2)\n'
+        "print(2 * int(sys.stdin.readline().strip()) + 1)\n"
+    )
+    assert (
+        grade_coding_submission_isolated_subprocess(
+            lcb_item, {"response_text": net_escape_code}
+        )
+        == 0.0
+    )
+
+
+def test_v1_6_h1_rlimit_as_768mib_rejects_oversized_allocation() -> None:
+    """H1: POSIX `RLIMIT_AS=768 MiB` rejects `900 MiB` allocation (`rc != 0`)."""
+    bundle = _build_synthetic_stage1_640_bundle()
+    mbpp_item = adapt_stage1_eval_bundle_to_stage2_panel(bundle)["rows"][128]
+    oom_candidate = (
+        "def solve(x: int) -> int:\n"
+        "    _blob = bytearray(900 * 1024 * 1024)\n"
+        "    return 2 * x + 1 + len(_blob) * 0\n"
+    )
+    res = harness_mod.execute_python_code_sandboxed(
+        oom_candidate, "assert solve(3) == 7"
+    )
+    assert not res["passed"]
+    assert res["returncode"] != 0
+    assert (
+        grade_coding_submission_isolated_subprocess(
+            mbpp_item, {"response_text": oom_candidate}
+        )
+        == 0.0
+    )
+
+
+def test_v1_6_a3_gate_admission_verifies_rendered_input_ids_sha_and_cap(
+    tmp_path: Path,
+) -> None:
+    """A3: Gate admission verifies optional `rendered_input_ids` SHA-256 & `<=1024`."""
+    eval_bank = build_stage2_aa_mirror_eval_bank_skeleton()
+    tok = build_offline_synthetic_fast_tokenizer()
+    freeze_2a = _fixture_freeze(
+        tmp_path / "a3_claims",
+        eval_bank,
+        _make_synthetic_arm_tensors_map,
+    )
+    contract_2a = PreJudgeValidationContract(
+        freeze_manifest=freeze_2a,
+        gold_test_payload_sha256=freeze_2a["gold_test_payload_sha256"],
+        gate_id="gate_2a_decision_6",
+    )
+    shards = build_valid_wave3_arm_shards_fixture(
+        eval_bank,
+        arm_names=STAGE2_GATE_2A_DECISION_ARMS,
+        freeze_manifest=freeze_2a,
+        tokenizer=tok,
+    )
+    first_arm = STAGE2_GATE_2A_DECISION_ARMS[0]
+    first_row = shards[first_arm][0]["rows"][0]
+    valid_ids = harness_mod.encode_prompt_token_ids(eval_bank[0]["prompt"], tok)
+    assert len(valid_ids) <= STAGE2_EVAL_PROMPT_TOKEN_BUDGET
+    first_row["rendered_input_ids"] = list(valid_ids)
+    first_row["rendered_input_ids_sha256"] = hashlib.sha256(
+        json.dumps(valid_ids, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    admitted = validate_pre_judge_eval_shards(
+        eval_bank, shards, contract=contract_2a
+    )
+    assert admitted["arm_count"] == len(STAGE2_GATE_2A_DECISION_ARMS)
+
+    bad_sha_shards = copy.deepcopy(shards)
+    bad_sha_shards[first_arm][0]["rows"][0]["rendered_input_ids"] = [
+        *valid_ids[:-1],
+        valid_ids[-1] + 1,
+    ]
+    with pytest.raises(Stage2ContractViolationError, match="SHA-256 mismatch"):
+        validate_pre_judge_eval_shards(
+            eval_bank, bad_sha_shards, contract=contract_2a
+        )
+
+    over_cap_shards = copy.deepcopy(shards)
+    oversized_ids = [1] * (STAGE2_EVAL_PROMPT_TOKEN_BUDGET + 1)
+    over_cap_shards[first_arm][0]["rows"][0]["rendered_input_ids"] = oversized_ids
+    over_cap_shards[first_arm][0]["rows"][0]["rendered_input_ids_sha256"] = (
+        hashlib.sha256(
+            json.dumps(oversized_ids, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+    )
+    with pytest.raises(Stage2ContractViolationError, match="length"):
+        validate_pre_judge_eval_shards(
+            eval_bank, over_cap_shards, contract=contract_2a
+        )
