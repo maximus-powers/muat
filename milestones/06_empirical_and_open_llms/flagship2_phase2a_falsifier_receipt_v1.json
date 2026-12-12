@@ -1,0 +1,461 @@
+{
+  "ast_gate_and_upload_audit": {
+    "banned_hf_upload_calls_found": 0,
+    "cpu_memory_mib": 8192,
+    "cpu_vcpu": 4.0,
+    "cpu_verify_timeout_sec": 360,
+    "cpu_worst_case_reservation_usd": 0.030333,
+    "future_gpu_gate_cli_flag": "--confirm-astra-flagship2-gpu-approved",
+    "future_gpu_gate_default": false,
+    "future_gpu_mode": "phase2b-stage1-gpu",
+    "gpus_bound": {
+      "run_flagship2_phase2a_cpu_verify_remote": null,
+      "run_flagship2_phase2b_stage1_gpu_remote": "L4"
+    },
+    "modal_volume_mounts_detected": 0,
+    "timeouts": {
+      "run_flagship2_phase2a_cpu_verify_remote": 360,
+      "run_flagship2_phase2b_stage1_gpu_remote": 1800
+    },
+    "unguarded_gpu_entrypoints": 0
+  },
+  "billing_ledger_handoff_for_carbon": {
+    "all_flagship2_dispatches": [
+      {
+        "app_id": "ap-Tgp5EhtNbCF08Bv2gaaAOM",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship2_editing_spectral_mri_flagship2_phase2a_cpu_verify_v1_1797034996370_237",
+        "error_summary": "Flagship-2 pytest failed:\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python\ncachedir: .pytest_cache\nrootdir: /workspace/muat\nplugins: anyio-4.16.0\ncollecting ... collected 16 items\n\nm",
+        "failed_unix": 1797035012.205,
+        "metered_upper_usd": 0.043333,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.043333,
+        "stage": "flagship2_phase2a_cpu_verify_v1",
+        "started_unix": 1797034996.371,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship2_editing_spectral_mri",
+        "timeout_sec": 360
+      },
+      {
+        "app_id": "ap-kDiHcz9uWiPkLbc5Zxm0kk",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship2_editing_spectral_mri_flagship2_phase2a_cpu_verify_v1_1797035253687_238",
+        "error_summary": "Scoped Flagship-2 Ruff check failed:\nE501 Line too long (89 > 88)\n    --> model_zoo/muat_lib/flagship2_spectral_mri_editing.py:2052:89\n     |\n2051 |     # Sealed hard neighbors & capability anchors test unseen phrasings of protected\n2052 |     # facts (sharing the protected feature manifold while re",
+        "failed_unix": 1797035261.015,
+        "metered_upper_usd": 0.043333,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.043333,
+        "stage": "flagship2_phase2a_cpu_verify_v1",
+        "started_unix": 1797035253.687,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship2_editing_spectral_mri",
+        "timeout_sec": 360
+      },
+      {
+        "app_id": "ap-OWzWf003EBkiHKJn8ZsjEB",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship2_editing_spectral_mri_flagship2_phase2a_cpu_verify_v1_1797035403584_239",
+        "error_summary": "Flagship-2 pytest failed:\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python\ncachedir: .pytest_cache\nrootdir: /workspace/muat\nplugins: anyio-4.16.0\ncollecting ... collected 16 items\n\nm",
+        "failed_unix": 1797035419.684,
+        "metered_upper_usd": 0.043333,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.043333,
+        "stage": "flagship2_phase2a_cpu_verify_v1",
+        "started_unix": 1797035403.584,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship2_editing_spectral_mri",
+        "timeout_sec": 360
+      },
+      {
+        "app_id": "ap-wBplbEjwC6NQEFPSCT9C7a",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship2_editing_spectral_mri_flagship2_phase2a_cpu_verify_v1_1797035541052_240",
+        "error_summary": "Flagship-2 pytest failed:\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python\ncachedir: .pytest_cache\nrootdir: /workspace/muat\nplugins: anyio-4.16.0\ncollecting ... collected 16 items\n\nm",
+        "failed_unix": 1797035558.182,
+        "metered_upper_usd": 0.043333,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.043333,
+        "stage": "flagship2_phase2a_cpu_verify_v1",
+        "started_unix": 1797035541.052,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship2_editing_spectral_mri",
+        "timeout_sec": 360
+      },
+      {
+        "app_id": "ap-ukeTiSK9zazRukfUypAj0k",
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship2_editing_spectral_mri_flagship2_phase2a_cpu_verify_v1_1797035753029_241",
+        "error_summary": "Flagship-2 pytest failed:\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python\ncachedir: .pytest_cache\nrootdir: /workspace/muat\nplugins: anyio-4.16.0\ncollecting ... collected 16 items\n\nm",
+        "failed_unix": 1797035767.561,
+        "metered_upper_usd": 0.043333,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.4,
+        "reserved_upper_bound_usd": 0.043333,
+        "stage": "flagship2_phase2a_cpu_verify_v1",
+        "started_unix": 1797035753.03,
+        "status": "FAILED_RETAINED_FULL_RESERVATION",
+        "study_id": "flagship2_editing_spectral_mri",
+        "timeout_sec": 360
+      },
+      {
+        "app_id": "ap-B60Mx1UOdUPul3aR3cuA5Q",
+        "completed_unix": 1797036061.034,
+        "container_overhead_sec": 30.0,
+        "entry_id": "flagship2_editing_spectral_mri_flagship2_phase2a_cpu_verify_v1_1797036045217_242",
+        "metered_upper_usd": 0.003274,
+        "n_workers": 1,
+        "rate_usd_per_hr": 0.28,
+        "reserved_upper_bound_usd": 0.030333,
+        "stage": "flagship2_phase2a_cpu_verify_v1",
+        "started_unix": 1797036045.217,
+        "status": "COMPLETED_LOCAL",
+        "study_id": "flagship2_editing_spectral_mri",
+        "timeout_sec": 360,
+        "worker_elapsed_secs": [
+          12.0987
+        ]
+      }
+    ],
+    "app_id": "ap-B60Mx1UOdUPul3aR3cuA5Q",
+    "container_overhead_sec": 30.0,
+    "cumulative_study_local_effective_usd": 0.219939,
+    "decorated_timeout_sec": 360,
+    "elapsed_sec": 12.098660682,
+    "gpu_dispatches_executed": 0,
+    "local_isolated_billing_registry_path": "/tmp/flagship2_phase2a_billing.json",
+    "metered_upper_usd": 0.003274,
+    "n_workers": 1,
+    "rate_usd_per_hr": 0.28,
+    "reserved_upper_bound_usd": 0.030333,
+    "study_id": "flagship2_editing_spectral_mri",
+    "study_subcap_usd": 0.25
+  },
+  "code_and_prereg_sha256": {
+    "milestones/06_empirical_and_open_llms/FLAGSHIP2_SPECTRAL_MRI_EDITING_PREREG.md": "ec0e546ab671a7864a7bae23eecf50eddbbabf87efb2816b2131b544f7a8e5fd",
+    "milestones/scripts/modal_flagship2_spectral_mri_editing.py": "efb513e0f6dc33a3afe0c032746bf8c70d0efcfb8c040c493a087f9b91527fdc",
+    "model_zoo/muat_lib/flagship2_spectral_mri_editing.py": "a1616766a8b2ea434a67765151bbfa489e4e1a667fe561ee255d38b4957743ad",
+    "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py": "5807f96804388bf9fd7ccac00cb3fba8cc4c7c551441b7b5549a965b56ac50b5"
+  },
+  "elapsed_sec": 12.098660682,
+  "manifest_v1_relpath": "milestones/06_empirical_and_open_llms/flagship2_phase2a_manifest_v1.json",
+  "manifest_v1_sha256": "155fa3b7e3a871257a5814cb5b6583a506ddcb87d1f9e08134059d7ed3308998",
+  "markdown_hygiene": {
+    "handoff_lines": 77,
+    "markdown_files_checked": 41
+  },
+  "modal_app_id": "ap-B60Mx1UOdUPul3aR3cuA5Q",
+  "open_llm_1b_8b_roster_summary": {
+    "audited_count": 8,
+    "tier1_ungated_l4_ready_repos": [
+      "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "Qwen/Qwen2.5-1.5B-Instruct",
+      "Qwen/Qwen3-1.7B"
+    ],
+    "tier2_ungated_a100_l40s_ready_repos": [
+      "Qwen/Qwen3-4B",
+      "Qwen/Qwen2.5-7B-Instruct",
+      "Qwen/Qwen3-8B",
+      "deepseek-ai/DeepSeek-R1-Distill-Llama-8B"
+    ],
+    "total_config_json_bytes_downloaded": 6114,
+    "total_weight_shard_bytes_downloaded": 0,
+    "ungated_verified_count": 7
+  },
+  "prereg_markdown_sha256": "ec0e546ab671a7864a7bae23eecf50eddbbabf87efb2816b2131b544f7a8e5fd",
+  "protocol_version": "v1.0",
+  "pytest_verification": {
+    "command": "python -m pytest -v --disable-warnings model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py",
+    "passed_count": 16,
+    "returncode": 0,
+    "stdout_tail": [
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py::test_sealed_split_access_guard_break_in_and_immutable_seal_f7 PASSED [ 68%]",
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py::test_ast_upload_ban_rejects_all_five_hf_upload_calls PASSED [ 75%]",
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py::test_harmonic_score_and_mri_calibration_r2 PASSED [ 81%]",
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py::test_sequential_batch_capacity_curve_and_cell_parity_f8 PASSED [ 87%]",
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py::test_router_validation_and_direct_sealed_guard_instantiation PASSED [ 93%]",
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py::test_full_subsecond_falsifier_suite_under_one_second PASSED [100%]",
+      "",
+      "============================== 16 passed in 4.64s =============================="
+    ]
+  },
+  "ruff_verification": {
+    "command": "ruff check --select E,F,I,UP,B,SIM,RUF,FURB model_zoo/muat_lib/flagship2_spectral_mri_editing.py model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py milestones/scripts/modal_flagship2_spectral_mri_editing.py",
+    "returncode": 0,
+    "rules_selected": [
+      "E",
+      "F",
+      "I",
+      "UP",
+      "B",
+      "SIM",
+      "RUF",
+      "FURB"
+    ],
+    "targets": [
+      "model_zoo/muat_lib/flagship2_spectral_mri_editing.py",
+      "model_zoo/muat_lib/tests/test_flagship2_spectral_mri_editing.py",
+      "milestones/scripts/modal_flagship2_spectral_mri_editing.py"
+    ]
+  },
+  "schema_version": "muat_flagship2_phase2a_falsifier_receipt_v1",
+  "sealed_audit_pre_freeze_touches": 0,
+  "subsecond_falsifier_suite": {
+    "all_passed": true,
+    "falsifiers": {
+      "F1_norm_amplification_identity": {
+        "cases": [
+          {
+            "cosine_c": 0.0,
+            "empirical_amplification": 1.0000000000000004,
+            "mri_reported_amplification": 1.0,
+            "relative_error": 4.440892098500626e-16,
+            "theoretical_1_over_1_minus_c2": 1.0
+          },
+          {
+            "cosine_c": 0.5,
+            "empirical_amplification": 1.3333333333333341,
+            "mri_reported_amplification": 1.3333333333333335,
+            "relative_error": 6.661338147750939e-16,
+            "theoretical_1_over_1_minus_c2": 1.3333333333333333
+          },
+          {
+            "cosine_c": 0.8,
+            "empirical_amplification": 2.7777777777777777,
+            "mri_reported_amplification": 2.7777777777777795,
+            "relative_error": 3.1974423109204497e-16,
+            "theoretical_1_over_1_minus_c2": 2.7777777777777786
+          },
+          {
+            "cosine_c": 0.95,
+            "empirical_amplification": 10.256410256410254,
+            "mri_reported_amplification": 10.256410256410264,
+            "relative_error": 0.0,
+            "theoretical_1_over_1_minus_c2": 10.256410256410254
+          },
+          {
+            "cosine_c": 0.99,
+            "empirical_amplification": 50.251256281406945,
+            "mri_reported_amplification": 50.251256281405844,
+            "relative_error": 2.827960088325203e-16,
+            "theoretical_1_over_1_minus_c2": 50.25125628140696
+          }
+        ],
+        "elapsed_sec": 0.01000473700000093,
+        "max_rel_err": 6.661338147750939e-16,
+        "passed": true
+      },
+      "F2_implicit_nullspace_parity_and_8b_memory": {
+        "delta_w_max_abs_diff_vs_m5": 1.3877787807814457e-16,
+        "dense_8b_projector_fp64_gib": 2.673828125,
+        "elapsed_sec": 0.042615588000000315,
+        "implicit_8b_basis_fp64_mib": 37.0,
+        "implicit_8b_leakage_frobenius": 1.1674081492989846e-32,
+        "max_abs_diff": 1.9984014443252818e-15,
+        "passed": true,
+        "projection_max_abs_diff_vs_m5": 1.9984014443252818e-15
+      },
+      "F3_crowded_multilayer_routing": {
+        "c_max_fixed_layer": 0.9849999999999998,
+        "conductance_weights": [
+          0.3692845602714632,
+          0.33447752618630255,
+          0.2962379135422343
+        ],
+        "elapsed_sec": 0.008892289000000275,
+        "frob_sq_reduction_ratio": 55.56035338335208,
+        "kappa_mri_fixed_layer": 33.58522250209858,
+        "max_linear_protected_error": 1.0862024940708758e-15,
+        "nonlinear_neighbor_drift_reduction_ratio": 8.63680495422356,
+        "passed": true,
+        "regime": "REGIME_2_MULTI_LAYER_NULLSPACE",
+        "routed_max_layer_frob_sq": 3.7780110052616487,
+        "routed_nonlinear_neighbor_drift": 3.5932603720716028,
+        "selected_layers": [
+          0,
+          1,
+          3
+        ],
+        "single_layer_frob_sq": 209.90762653853042,
+        "single_layer_nonlinear_neighbor_drift": 31.034288983323215
+      },
+      "F4_uncrowded_single_layer_control": {
+        "c_max_selected": 0.11999999999999997,
+        "elapsed_sec": 0.0048369479999994525,
+        "kappa_mri_selected": 1.0146103896103895,
+        "n_layers_edited": 1,
+        "passed": true,
+        "regime": "REGIME_1_SINGLE_LAYER_NULLSPACE",
+        "selected_layer": 1
+      },
+      "F5_hard_impossibility_abstention": {
+        "abstained": true,
+        "all_diagnostics_finite": true,
+        "elapsed_sec": 0.006862809999999442,
+        "n_layers_edited": 0,
+        "obstruction_tag": "[HARD-IMPOSSIBILITY]",
+        "passed": true,
+        "protected_drift": 0.0,
+        "regime": "REGIME_3_HARD_IMPOSSIBILITY_ABSTAIN"
+      },
+      "F6_matched_access_challenger_fairness": {
+        "elapsed_sec": 0.08408950399999959,
+        "fairness_receipt": {
+          "arms_verified": [
+            "SpectralMRI-ImplicitNullspace",
+            "AlphaEdit-FixedSingleLayer",
+            "DualGram-JointRidge",
+            "MEMIT-MultiLayerCovariance",
+            "Naive-UnprojectedLeastSquares",
+            "ROME-SequentialRank1"
+          ],
+          "linalg_dtype": "torch.float64",
+          "matched_access_verified": true,
+          "n_protected_anchors": 32,
+          "n_target_edits": 8,
+          "n_val_probes": 22,
+          "p_opt_protected_sha256": "e6e91af1d2f4078de2ea9cd5a0ff047ec30756bb27350bb70ec80e147d669719",
+          "p_opt_target_sha256": "62b7a242c6377662cf1cb801900e8ff0077e0550fc0f5a7e3690f60619f13c46",
+          "zero_sealed_touches": true
+        },
+        "four_role_isolation": {
+          "four_roles_disjoint": true,
+          "role_unique_prompt_counts": {
+            "P_audit_sealed": 40,
+            "P_enc": 24,
+            "P_opt": 26,
+            "P_val": 22
+          },
+          "sealed_looks_during_isolation_check": 0,
+          "zero_prompt_digest_collisions": true,
+          "zero_storage_byte_overlaps": true
+        },
+        "passed": true,
+        "sealed_looks_during_compile": 0
+      },
+      "F7_sealed_guard_and_ast_gate": {
+        "ast_audit": {
+          "banned_hf_upload_calls_found": 0,
+          "checked_python_files": [
+            "flagship2_spectral_mri_editing.py",
+            "test_flagship2_spectral_mri_editing.py",
+            "modal_flagship2_spectral_mri_editing.py"
+          ],
+          "driver_gate_audit": {
+            "cpu_functions": [
+              "run_flagship2_phase2a_cpu_verify_remote"
+            ],
+            "gate_default": false,
+            "gate_kwarg": "confirm_astra_flagship2_gpu_approved",
+            "gpu_functions_strictly_gated": [
+              "run_flagship2_phase2b_stage1_gpu_remote"
+            ],
+            "modal_driver_checked": true,
+            "unguarded_gpu_entrypoints": 0
+          }
+        },
+        "authorized_sealed_looks": 1,
+        "elapsed_sec": 0.0714777040000012,
+        "passed": true,
+        "pre_freeze_blocked": true,
+        "unauthorized_attempts_caught": 3,
+        "wrong_role_blocked": true,
+        "wrong_sha_blocked": true
+      },
+      "F8_sequential_batch_capacity_curve": {
+        "cell_parity": {
+          "cells_verified": 44,
+          "rows_verified": 4
+        },
+        "curve_rows": [
+          {
+            "alphaedit_fixed_kl": 8.010943945869141e-07,
+            "alphaedit_fixed_s_edit": 1.0,
+            "fixed_layer_kappa_mri": 2.199552313099409,
+            "freeze_manifest_sha256": "e4730273678dc4f2055bda2a22de32fdccc07c36448d9b66dff66f56dc3a01a6",
+            "memit_s_edit": 1.0,
+            "muat_es": 1.0,
+            "muat_kl": 4.043071529907325e-07,
+            "muat_n_layers": 1,
+            "muat_ns": 1.0,
+            "muat_ps": 1.0,
+            "muat_regime": "REGIME_1_SINGLE_LAYER_NULLSPACE",
+            "muat_s_edit": 1.0,
+            "naive_kl": 0.0007348382533114264,
+            "naive_s_edit": 1.0,
+            "num_edits_b": 1,
+            "rome_s_edit": 1.0
+          },
+          {
+            "alphaedit_fixed_kl": 3.968312385480022e-05,
+            "alphaedit_fixed_s_edit": 1.0,
+            "fixed_layer_kappa_mri": 4.2093763181486645,
+            "freeze_manifest_sha256": "66db9c54fdb22e9b452472e848356a2b1fda901d8d91513d9cfd6fc41277410a",
+            "memit_s_edit": 1.0,
+            "muat_es": 1.0,
+            "muat_kl": 3.856168220514337e-06,
+            "muat_n_layers": 1,
+            "muat_ns": 1.0,
+            "muat_ps": 1.0,
+            "muat_regime": "REGIME_1_SINGLE_LAYER_NULLSPACE",
+            "muat_s_edit": 1.0,
+            "naive_kl": 1.2398174119167766,
+            "naive_s_edit": 0.9418604651162791,
+            "num_edits_b": 8,
+            "rome_s_edit": 1.0
+          },
+          {
+            "alphaedit_fixed_kl": 0.01197590985289501,
+            "alphaedit_fixed_s_edit": 1.0,
+            "fixed_layer_kappa_mri": 17.0048088038542,
+            "freeze_manifest_sha256": "43bf3a06247efc18c1269f016c0d6b85604ff913d20285f5212098f1599e6bdc",
+            "memit_s_edit": 1.0,
+            "muat_es": 1.0,
+            "muat_kl": 1.826611817196324e-05,
+            "muat_n_layers": 3,
+            "muat_ns": 1.0,
+            "muat_ps": 1.0,
+            "muat_regime": "REGIME_2_MULTI_LAYER_NULLSPACE",
+            "muat_s_edit": 1.0,
+            "naive_kl": 2.1843339177426837,
+            "naive_s_edit": 0.8846153846153846,
+            "num_edits_b": 32,
+            "rome_s_edit": 0.9567222419297623
+          },
+          {
+            "alphaedit_fixed_kl": 0.08825757791822642,
+            "alphaedit_fixed_s_edit": 0.9893617021276596,
+            "fixed_layer_kappa_mri": 39.79204392546929,
+            "freeze_manifest_sha256": "ab43e163e04fd1304c729ee3484f4e2cd020a9a4146efecd475dd66582cb2f04",
+            "memit_s_edit": 1.0,
+            "muat_es": 1.0,
+            "muat_kl": 0.0013238822600008123,
+            "muat_n_layers": 3,
+            "muat_ns": 1.0,
+            "muat_ps": 1.0,
+            "muat_regime": "REGIME_2_MULTI_LAYER_NULLSPACE",
+            "muat_s_edit": 1.0,
+            "naive_kl": 3.014339092843949,
+            "naive_s_edit": 0.7000000000000001,
+            "num_edits_b": 64,
+            "rome_s_edit": 0.8113750899928006
+          }
+        ],
+        "elapsed_sec": 0.5406989519999996,
+        "markdown_table": "| B | Regime | Layers | MUAT ES | MUAT PS | MUAT NS | MUAT S_edit | AlphaEdit S_edit | ROME S_edit | MUAT KL | Naive KL |\n|---|---|---|---|---|---|---|---|---|---|---|\n| 1 | REGIME_1_SINGLE_LAYER_NULLSPACE | 1 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.0000 | 0.0007 |\n| 8 | REGIME_1_SINGLE_LAYER_NULLSPACE | 1 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.0000 | 1.2398 |\n| 32 | REGIME_2_MULTI_LAYER_NULLSPACE | 3 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.957 | 0.0000 | 2.1843 |\n| 64 | REGIME_2_MULTI_LAYER_NULLSPACE | 3 | 1.000 | 1.000 | 1.000 | 1.000 | 0.989 | 0.811 | 0.0013 | 3.0143 |",
+        "mri_kl_calibration": {
+          "intercept": -0.012501885327801086,
+          "pearson_r": 0.967012447755982,
+          "r_squared": 0.9351130741150159,
+          "slope": 0.002377654544657245
+        },
+        "passed": true
+      }
+    },
+    "subsecond_contract_met": true,
+    "total_elapsed_sec": 0.7703481429999997
+  }
+}
