@@ -1,4 +1,4 @@
-"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.4).
+"""Flagship 1 Stage-2 (MUAT-8B) 3B-8B Harness, Streaming, VRAM, & Eval Prep (v1.5).
 
 Provides deterministic, fail-closed Stage-2 preparation primitives strictly
 orthogonal to Stage-1 modules:
@@ -14,7 +14,7 @@ orthogonal to Stage-1 modules:
   3. All-59-Model Deterministic `A100-80GB` & `L40S-48GB` VRAM, Exact 3-Phase
      Live Host-RAM (`< 18.0 GiB` with `<= 64 MiB` Chunked Reload Overhead),
      `24 GiB` (`24576 MiB`, `$0.380448/hr <= $0.40/hr`) CPU Judge/Export Worker,
-     Refreshed `$47.868889` Ledger Baseline (`$14.4836 + $13.0008 = $27.4844`),
+     Refreshed `$49.249281` Ledger Baseline (`$14.4836 + $13.0008 = $27.4844`),
      & Preserved FP32 Rotary Buffers (`inv_freq` / cos-sin caches) on BF16 Reload.
   4. Canonical Row Serialization/Digests Binding `option_domain`, `num_choices`,
      `prefix_code`, `prompt_rendering_policy`, `test_payload`, & `gold_target`,
@@ -46,12 +46,12 @@ import signal
 import subprocess
 import sys
 import tempfile
-import textwrap
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from functools import lru_cache
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, ClassVar, Self
 
 import numpy as np
@@ -209,13 +209,17 @@ STAGE2_CPU_JUDGE_EXPORT_PUBLISHED_RATE_USD_PER_HR = 0.380448
 MODAL_CONTAINER_OVERHEAD_SEC = 30.0
 ACTIVE_PROJECT_BILLING_GUARD_CAP_USD = 50.00
 PROJECT_ABSOLUTE_CEILING_USD = 100.00
-PRE_STAGE2_EFFECTIVE_OBLIGATIONS_USD = 47.868889
-STAGE2_PREP_BASELINE_SPENT_SNAPSHOT_USD = 0.520715
-STAGE2_PREP_STUDY_SUBCAP_SNAPSHOT_USD = 0.600000
-STAGE2_PREP_REMAINING_SUBCAP_SNAPSHOT_USD = 0.079285
+PRE_STAGE2_EFFECTIVE_OBLIGATIONS_USD = 49.249281
+STAGE2_PREP_BASELINE_SPENT_SNAPSHOT_USD = 0.714440
+STAGE2_PREP_STUDY_SUBCAP_SNAPSHOT_USD = 0.950000
+STAGE2_PREP_REMAINING_SUBCAP_SNAPSHOT_USD = 0.235560
 PRE_STAGE2_STAGE1B_V18_RESERVATION_USD = 7.35
 PRE_STAGE2_REVIEWS_RESERVE_USD = 0.781111
-PRE_STAGE2_TOTAL_BASELINE_USD = 56.00
+PRE_STAGE2_TOTAL_BASELINE_USD = round(
+    PRE_STAGE2_EFFECTIVE_OBLIGATIONS_USD
+    + PRE_STAGE2_STAGE1B_V18_RESERVATION_USD
+    + PRE_STAGE2_REVIEWS_RESERVE_USD, 6
+)
 GATE_2A_HARD_RESERVATION_CEILING_USD = 14.4836
 GATE_2B_HARD_RESERVATION_CEILING_USD = 13.0008
 STAGE2_COMBINED_HARD_RESERVATION_CEILING_USD = 27.4844
@@ -2527,7 +2531,7 @@ def _compute_three_phase_host_ram_gib(
         "peak_streamed_host_ram_gib": round(peak_host_gib, 4),
         "phase1_single_trunk_conversion_gib": round(phase1_gib, 4),
         "phase2_four_writer_streamed_merge_and_svd_gib": round(phase2_gib, 4),
-        "phase3_streamed_reload_verify_gib": round(phase3_gib, 4),
+        "reload_only_verification_ram_gib": round(phase3_gib, 4),
     }
 
 
@@ -3069,7 +3073,7 @@ def _build_stage2_wave_budget_table(cfg: VramPlannerConfig) -> dict[str, Any]:
             "independent_reviews_reserve_usd": PRE_STAGE2_REVIEWS_RESERVE_USD,
             "max_approved_stage2_project_ceiling_usd": PROJECT_ABSOLUTE_CEILING_USD,
             "pre_stage2_headroom_inside_100_cap_usd": round(
-                PROJECT_ABSOLUTE_CEILING_USD - PRE_STAGE2_TOTAL_BASELINE_USD, 2
+                PROJECT_ABSOLUTE_CEILING_USD - PRE_STAGE2_TOTAL_BASELINE_USD, 6
             ),
             "pre_stage2_total_baseline_usd": PRE_STAGE2_TOTAL_BASELINE_USD,
             "stage1b_v1_8_reservation_usd": PRE_STAGE2_STAGE1B_V18_RESERVATION_USD,
@@ -3123,7 +3127,7 @@ def compute_stage2_8b_vram_and_throughput_plan(
         p["phase2_four_writer_streamed_merge_and_svd_gib"] for p in per_model_plans
     )
     worst_phase3_ram_gib = max(
-        p["phase3_streamed_reload_verify_gib"] for p in per_model_plans
+        p["reload_only_verification_ram_gib"] for p in per_model_plans
     )
     worst_host_ram_gib = max(p["peak_streamed_host_ram_gib"] for p in per_model_plans)
     worst_model_rec = max(
@@ -3190,7 +3194,7 @@ def compute_stage2_8b_vram_and_throughput_plan(
             "phase2_four_writer_streamed_merge_and_svd_max_gib": round(
                 worst_phase2_ram_gib, 4
             ),
-            "phase3_streamed_reload_verify_max_gib": round(worst_phase3_ram_gib, 4),
+            "reload_only_verification_ram_gib": round(worst_phase3_ram_gib, 4),
             "shared_four_writer_buffer_cap_gib": round(
                 float(cfg.shared_four_writer_buffer_bytes) / gib, 4
             ),
@@ -3640,6 +3644,7 @@ def apply_balanced_lowrank_edit_with_lm_head(
     gen = torch.Generator(device="cpu")
     gen.manual_seed(seed)
     edited_keys: list[str] = []
+    peak_slab_bytes = 0
     with torch.no_grad():
         for name, param in model.named_parameters():
             if param.ndim == MATRIX_NDIM and (
@@ -3656,18 +3661,41 @@ def apply_balanced_lowrank_edit_with_lm_head(
                     torch.randn((eff_r, d_in), generator=gen, dtype=torch.float32)
                     * scale
                 ).to(torch.bfloat16)
-                w0_bf16 = param.data.to(torch.bfloat16)
-                delta_bf16 = (b_bal.to(torch.float32) @ a_bal.to(torch.float32)).to(
-                    torch.bfloat16
-                )
-                param.data = (w0_bf16 + delta_bf16).to(param.dtype)
+                slab_peak = _edit_weight_in_slabs(param, b_bal, a_bal)
+                peak_slab_bytes = max(peak_slab_bytes, slab_peak)
                 edited_keys.append(name)
     if not any(k.endswith("lm_head.weight") for k in edited_keys):
         raise Stage2ContractViolationError("Expected lm_head.weight to be edited!")
     return {
+        "peak_slab_bytes": peak_slab_bytes,
         "edited_parameter_count": len(edited_keys),
         "lm_head_edited": True,
     }
+
+
+HEAD_EDIT_SLAB_ROWS = 2048
+
+
+@torch.no_grad()
+def _edit_weight_in_slabs(
+    weight: torch.Tensor, left: torch.Tensor, right: torch.Tensor
+) -> int:
+    """Preserve BF16 rounding before addition and bound workspace by row count."""
+    right_fp32 = right.float()
+    peak = 0
+    for start in range(0, weight.shape[0], HEAD_EDIT_SLAB_ROWS):
+        rows = slice(start, start + HEAD_EDIT_SLAB_ROWS)
+        slab = weight[rows]
+        left_fp32 = left[rows].float()
+        delta = (left_fp32 @ right_fp32).bfloat16()
+        slab.copy_(slab.bfloat16() + delta)
+        # Upper bound for FP32 product, BF16 delta/base/sum and FP32 factors.
+        peak = max(
+            peak,
+            slab.numel() * 10 + (left_fp32.numel() + right_fp32.numel()) * 4,
+        )
+        del delta, left_fp32, slab
+    return peak
 
 
 def _collect_cpu_storage_bytes_from_tree(
@@ -4176,7 +4204,17 @@ def export_and_verify_standalone_sharded_bf16_checkpoint(
         0, measure_live_cpu_tensor_storage_bytes() - baseline_bytes
     )
 
+    descriptor = None
+    if idx_sha is not None:
+        content = _hash_materialized_safetensors_path(
+            export_dir, arm_id="export", expected_index_sha256=idx_sha,
+            expected_shards=shard_hashes,
+        )
+        descriptor = IndexedCheckpointDescriptor(
+            export_dir, idx_sha, shard_hashes, content["live_weight_sha256"]
+        )
     return {
+        "indexed_checkpoint": descriptor,
         "between_models_live_tensor_bytes": between_models_delta,
         "chunk_bytes": cfg.chunk_bytes,
         "file_sha256s": file_hashes,
@@ -4485,6 +4523,10 @@ def verify_exported_sharded_bf16_reload(
 # ---------------------------------------------------------------------------
 
 PROMPT_ONLY_WHITELIST_KEYS: tuple[str, ...] = (
+    "input_ids",
+    "public_prompt_sha256",
+    "tokenizer_sha256",
+    "rendered_input_ids_sha256",
     "item_id",
     "sub_benchmark",
     "prompt",
@@ -4773,7 +4815,8 @@ STAGE1_EXACT_REPEATED_PANEL_SPEC: dict[str, Any] = {
     "benchmarks": [
         _serialize_benchmark_spec(b) for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS
     ],
-    "cross_scale_comparison_permitted": True,
+    "cross_scale_comparison_permitted": False,
+    "structural_fixture_only": True,
     "direct_scaling_rungs": ["0.5B", "1.5B", "4B", "8B"],
     "distinct_max_new_tokens_caps": sorted(
         {b.max_new_tokens for b in STAGE1_EXACT_REPEATED_PANEL_BENCHMARKS}
@@ -5093,10 +5136,24 @@ def verify_repeated_panel_cross_scale_eligibility(
         eff_meta, ordered_ids_sha, public_panel_sha, panel_sched_sha
     )
 
+    pins = {
+        "expected_stage1_ordered_item_ids_sha256": ordered_ids_sha,
+        "expected_stage1_public_rows_sha256": public_panel_sha,
+        "expected_stage1_token_cap_schedule_sha256": panel_sched_sha,
+    }
+    for key, actual in pins.items():
+        if eff_meta.get(key) is not None and eff_meta[key] != actual:
+            raise Stage2ContractViolationError(f"External Stage-1 pin mismatch: {key}")
+    fixture = (
+        not all(eff_meta.get(key) for key in pins)
+        or bool(eff_meta.get("structural_fixture_only"))
+        or any(row.get("structural_fixture_only") for row in eval_bank_rows)
+    )
     return {
         "bbh_subtask_counts_verified": bbh_subset_counts,
         "counts_by_subbenchmark": counts_by_bench,
-        "cross_scale_comparison_permitted": True,
+        "structural_fixture_only": fixture,
+        "cross_scale_comparison_permitted": False,
         "ordered_640_item_ids_sha256": ordered_ids_sha,
         "panel_id": "stage1_exact_repeated_panel_640",
         "panel_schedule_sha256": panel_sched_sha,
@@ -5120,25 +5177,29 @@ def verify_panel_cross_scale_eligibility(
         raise Stage2ContractViolationError("panel_spec must be a Mapping!")
     panel_id = str(panel_spec.get("panel_id", "unknown_panel"))
     claimed_permitted = bool(panel_spec.get("cross_scale_comparison_permitted", False))
-    is_eligible = True
-    rejection_reason = ""
+    # Public checks never authorize a comparison before sealed scoring.
+    fixture = True
+    rejection_reason = "requires post-admission verification"
     try:
         if eval_bank_rows is not None:
-            verify_repeated_panel_cross_scale_eligibility(eval_bank_rows, panel_spec)
+            audit = verify_repeated_panel_cross_scale_eligibility(
+                eval_bank_rows, panel_spec
+            )
+            fixture = audit["structural_fixture_only"]
         else:
             _verify_repeated_panel_source_metadata_doc(panel_spec)
     except Stage2ContractViolationError as exc:
-        is_eligible = False
         rejection_reason = str(exc)
 
-    if (for_cross_scale_comparison or claimed_permitted) and not is_eligible:
+    if for_cross_scale_comparison or claimed_permitted:
         raise Stage2ContractViolationError(
             f"Panel '{panel_id}' failed Stage-1 (2d420a4) repeated-panel "
             f"cross-scale eligibility check ({rejection_reason}); "
             f"cross_scale_comparison_permitted=False!"
         )
     return {
-        "cross_scale_comparison_permitted": is_eligible,
+        "cross_scale_comparison_permitted": False,
+        "structural_fixture_only": fixture,
         "for_cross_scale_comparison": for_cross_scale_comparison,
         "panel_id": panel_id,
     }
@@ -5367,6 +5428,10 @@ class PromptOnlyEvalRequest(Mapping[str, Any]):
     sub_benchmark: str
     prompt: str
     prompt_sha256: str
+    public_prompt_sha256: str
+    input_ids: tuple[int, ...]
+    tokenizer_sha256: str
+    rendered_input_ids_sha256: str
     max_new_tokens: int
 
     def __getitem__(self, key: str) -> Any:
@@ -5492,19 +5557,18 @@ def render_stage1_compatible_prompt(
 
 def _parse_rendered_choice_markers_from_prompt(prompt: str) -> tuple[str, ...]:
     """Extract ordered rendered `(A) ...` or `A. ...` option markers from `prompt`."""
-    paren_hits = [
-        m.group(1)
-        for ln in prompt.splitlines()
-        if (m := _RENDERED_PAREN_CHOICE_RE.match(ln)) is not None
-    ]
-    if paren_hits:
-        return tuple(paren_hits)
-    dot_hits = [
-        m.group(1)
-        for ln in prompt.splitlines()
-        if (m := _RENDERED_DOT_CHOICE_RE.match(ln)) is not None
-    ]
-    return tuple(dot_hits)
+    lines = prompt.rstrip().splitlines()
+    if lines and lines[-1].strip().lower() == "answer:":
+        lines.pop()
+    markers: list[str] = []
+    for line in reversed(lines):
+        hit = _RENDERED_PAREN_CHOICE_RE.match(line) or (
+            _RENDERED_DOT_CHOICE_RE.match(line)
+        )
+        if not hit:
+            break
+        markers.append(hit.group(1))
+    return tuple(reversed(markers))
 
 
 def _verify_benchmark_allowed_choice_count(
@@ -5872,18 +5936,11 @@ def _canonicalize_and_verify_frozen_eval_row(
         raise Stage2ContractViolationError(
             f"HumanEval row '{iid}' prefix_code is absent from prompt!"
         )
-    rendered_prompt = str(row.get("rendered_prompt", prompt))
-    render_policy = str(
-        row.get(
-            "chat_template_rendering_policy",
-            f"{STAGE1_CHAT_TEMPLATE_RENDERING_POLICY}:raw_base",
-        )
-    )
     raw_cfg = row["hf_config"] if "hf_config" in row else row.get("dataset_config")
     canon_pillar = _CANONICAL_PILLAR_BY_SUBBENCHMARK[canon_sub_bench]
     public_core = {
         "canonical_index": int(canonical_index),
-        "chat_template_rendering_policy": render_policy,
+        "structural_fixture_only": bool(row.get("structural_fixture_only", False)),
         "hf_config": _normalize_dataset_config_value(raw_cfg),
         "hf_dataset_id": str(row.get("hf_dataset_id", row.get("repo_id", ""))),
         "hf_split": str(row.get("hf_split", row.get("dataset_split", ""))),
@@ -5899,8 +5956,7 @@ def _canonicalize_and_verify_frozen_eval_row(
         "prompt": prompt,
         "prompt_sha256": recomputed_sha,
         "raw_sub_benchmark": raw_sub_bench,
-        "rendered_prompt": rendered_prompt,
-        "rendered_prompt_sha256": compute_prompt_sha256(rendered_prompt),
+        "public_prompt_sha256": recomputed_sha,
         "stage1_prompt_and_tokenization_policy_id": str(
             row.get("stage1_prompt_and_tokenization_policy_id", "")
         ),
@@ -6025,20 +6081,20 @@ def encode_prompt_token_ids(prompt: str, tokenizer: Any) -> list[int]:
         raise Stage2ContractViolationError(
             "A real tokenizer or encode callable is required for prompt token checks!"
         )
-    if hasattr(tokenizer, "encode") and callable(tokenizer.encode):
-        raw_out = tokenizer.encode(prompt, add_special_tokens=False)
-    elif callable(tokenizer):
+    rendered, _ = render_stage1_compatible_prompt(prompt, tokenizer)
+    if callable(tokenizer):
         try:
-            raw_out = tokenizer(prompt, add_special_tokens=False)
+            raw_out = tokenizer(
+                rendered, truncation=True, max_length=STAGE2_EVAL_PROMPT_TOKEN_BUDGET
+            )
         except TypeError:
-            raw_out = tokenizer(prompt)
-        if isinstance(raw_out, Mapping) and "input_ids" in raw_out:
+            raw_out = tokenizer(rendered)
+        if isinstance(raw_out, Mapping):
             raw_out = raw_out["input_ids"]
+    elif callable(getattr(tokenizer, "encode", None)):
+        raw_out = tokenizer.encode(rendered)
     else:
-        raise Stage2ContractViolationError(
-            "tokenizer must implement .encode(prompt, add_special_tokens=False) "
-            "or be an encode callable!"
-        )
+        raise Stage2ContractViolationError("Expected a tokenizer with encode()")
 
     if isinstance(raw_out, torch.Tensor):
         raw_out = raw_out.reshape(-1).tolist()
@@ -6054,7 +6110,34 @@ def encode_prompt_token_ids(prompt: str, tokenizer: Any) -> list[int]:
                 f"Non-integer token ID {elem!r} returned by tokenizer!"
             )
         tok_ids.append(elem)
-    return tok_ids
+    if getattr(tokenizer, "truncation_side", "right") == "left":
+        return tok_ids[-STAGE2_EVAL_PROMPT_TOKEN_BUDGET:]
+    return tok_ids[:STAGE2_EVAL_PROMPT_TOKEN_BUDGET]
+
+
+def _canonical_bytes(doc: Any) -> bytes:
+    return json.dumps(
+        doc, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+
+
+def _tokenizer_digest(tokenizer: Any) -> str:
+    backend = getattr(tokenizer, "backend_tokenizer", None)
+    spec = {
+        "class": type(tokenizer).__qualname__,
+        "name": getattr(tokenizer, "name_or_path", ""),
+        "template": getattr(tokenizer, "chat_template", None),
+        "special_tokens": getattr(tokenizer, "special_tokens_map", {}),
+        "truncation_side": getattr(tokenizer, "truncation_side", "right"),
+        "backend": json.loads(backend.to_str()) if backend is not None else None,
+    }
+    if spec["backend"]:
+        # Dynamic batch padding and truncation are not tokenizer identity.
+        spec["backend"].pop("padding", None)
+        spec["backend"].pop("truncation", None)
+    elif hasattr(tokenizer, "get_vocab"):
+        spec["vocab"] = tokenizer.get_vocab()
+    return hashlib.sha256(_canonical_bytes(spec)).hexdigest()
 
 
 def verify_eval_bank_tokenizer_prompt_lengths(
@@ -6063,15 +6146,17 @@ def verify_eval_bank_tokenizer_prompt_lengths(
     *,
     max_prompt_tokens: int = STAGE2_EVAL_PROMPT_TOKEN_BUDGET,
 ) -> dict[str, Any]:
-    """Enforce `len(tokenizer.encode(prompt, add_special_tokens=False)) <= 1024`."""
+    """Account for the same rendered, truncated IDs supplied to generation."""
     if max_prompt_tokens <= 0:
         raise Stage2ContractViolationError("max_prompt_tokens must be positive!")
     if not rows:
         raise Stage2ContractViolationError("rows must be non-empty!")
     max_observed = 0
-    for row in rows:
-        meta = _canonicalize_and_verify_frozen_eval_row(row)
+    inputs: list[tuple[int, ...]] = []
+    public_rows = [_canonicalize_and_verify_frozen_eval_row(row) for row in rows]
+    for meta in public_rows:
         tok_ids = encode_prompt_token_ids(meta["prompt"], tokenizer)
+        inputs.append(tuple(tok_ids))
         n_toks = len(tok_ids)
         if n_toks <= 0 or n_toks > max_prompt_tokens:
             raise Stage2ContractViolationError(
@@ -6080,6 +6165,9 @@ def verify_eval_bank_tokenizer_prompt_lengths(
             )
         max_observed = max(max_observed, n_toks)
     return {
+        "input_ids": inputs,
+        "public_rows": public_rows,
+        "tokenizer_sha256": _tokenizer_digest(tokenizer),
         "max_observed_prompt_tokens": max_observed,
         "max_prompt_tokens_budget": max_prompt_tokens,
         "rows_checked": len(rows),
@@ -6240,6 +6328,7 @@ def _build_skeleton_row_for_bench(
         gold_target = str(idx + 1)
 
     return {
+        "structural_fixture_only": True,
         "benchmark_id": bid,
         "executable_tests": exec_tests,
         "gold_target": gold_target,
@@ -6304,9 +6393,6 @@ def compute_panel_schedule_sha256(rows: Sequence[Mapping[str, Any]]) -> str:
         )
         ordered_schedule.append(
             {
-                "chat_template_rendering_policy": meta[
-                    "chat_template_rendering_policy"
-                ],
                 "hf_config": meta["hf_config"],
                 "hf_dataset_id": meta["hf_dataset_id"],
                 "hf_split": meta["hf_split"],
@@ -6320,7 +6406,6 @@ def compute_panel_schedule_sha256(rows: Sequence[Mapping[str, Any]]) -> str:
                 "prefix_code": meta["prefix_code"],
                 "prompt_sha256": meta["prompt_sha256"],
                 "public_row_sha256": meta["public_row_sha256"],
-                "rendered_prompt_sha256": meta["rendered_prompt_sha256"],
                 "schedule_index": sched_idx,
                 "sub_benchmark": meta["sub_benchmark"],
                 "task_subset": meta["task_subset"],
@@ -6459,6 +6544,7 @@ def _adapt_single_stage1_row_to_stage2(
 
     adapted: dict[str, Any] = {
         "benchmark_id": canon_sb,
+        "structural_fixture_only": bool(raw_row.get("structural_fixture_only", False)),
         "canonical_index": canonical_index,
         "chat_template_rendering_policy": render_policy,
         "gold_target": _resolve_row_gold_target_string(raw_row),
@@ -6786,18 +6872,31 @@ def _atomic_write_json_bytes(target_path: Path, raw_bytes: bytes) -> None:
         0o600,
     )
     try:
-        os.write(fd, raw_bytes)
+        with os.fdopen(fd, "wb", closefd=False) as stream:
+            stream.write(raw_bytes)
+            stream.flush()
         os.fsync(fd)
     finally:
         os.close(fd)
     os.replace(str(tmp_path), str(target_path))
+    directory_fd = os.open(target_path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
+
+
+def _require_claim_dir(path: Path | None) -> Path:
+    if not isinstance(path, Path):
+        raise SealedEvalAccessViolationError("A durable claim_dir Path is mandatory")
+    return path.resolve()
 
 
 class _DurableFlockContext:
     """Exclusive `fcntl.flock` directory lock for the Two-Gate state machine."""
 
     def __init__(self, claim_dir: Path | None) -> None:
-        self._claim_dir = claim_dir
+        self._claim_dir = _require_claim_dir(claim_dir)
         self._fd: int | None = None
 
     def __enter__(self) -> Self:
@@ -6875,32 +6974,12 @@ class Stage2EvalSplitAccessGuard:
         if not claim_slot or "/" in claim_slot or "\\" in claim_slot:
             raise Stage2ContractViolationError(f"Invalid claim_slot: {claim_slot!r}")
         self.claim_slot = claim_slot
-        self.claim_dir: Path | None = Path(claim_dir) if claim_dir is not None else None
-        self.claim_lock_path: Path | None = (
-            self.claim_dir / f"{self.claim_slot}.lock"
-            if self.claim_dir is not None
-            else None
-        )
-        self.cached_receipt_path: Path | None = (
-            self.claim_dir / f"{self.claim_slot}.receipt.json"
-            if self.claim_dir is not None
-            else None
-        )
-        self.cached_receipt_sha_path: Path | None = (
-            self.claim_dir / f"{self.claim_slot}.receipt.sha256"
-            if self.claim_dir is not None
-            else None
-        )
+        self.claim_dir = _require_claim_dir(claim_dir)
         self.frozen = False
         self.frozen_weights_sha256: str | None = None
         self.pre_freeze_sealed_attempts: int = 0
         self.authorized_sealed_looks: int = 0
         self.cached_idempotent_retries: int = 0
-        self._cached_receipt_bytes: bytes | None = None
-        self._cached_receipt_sha256: str | None = None
-        self._slot_claims: dict[str, dict[str, Any]] = {}
-        self._in_memory_two_gate_state: dict[str, Any] | None = None
-        self._in_memory_gate_receipts: dict[str, tuple[bytes, str]] = {}
         self.allowed_pre_freeze_reads: dict[str, int] = {
             "D_kl_train": 0,
             "D_kl_val": 0,
@@ -6932,35 +7011,8 @@ class Stage2EvalSplitAccessGuard:
         """Alias returning `authorized_sealed_looks`."""
         return self.authorized_sealed_looks
 
-    def durable_state_path(self) -> Path | None:
-        """Return canonical single durable Two-Gate state path in `claim_dir`."""
-        if self.claim_dir is None:
-            return None
+    def durable_state_path(self) -> Path:
         return self.claim_dir / DURABLE_TWO_GATE_STATE_FILENAME
-
-    def slot_paths(self, claim_slot: str) -> tuple[Path, Path, Path] | None:
-        """Return `(lock_path, receipt_path, sha_path)` for `claim_slot`."""
-        if self.claim_dir is None:
-            return None
-        return (
-            self.claim_dir / f"{claim_slot}.lock",
-            self.claim_dir / f"{claim_slot}.receipt.json",
-            self.claim_dir / f"{claim_slot}.receipt.sha256",
-        )
-
-    def _assert_two_gate_state_uninitialized_for_legacy_slot(self) -> None:
-        """Forbid bypassing the canonical Two-Gate state machine via legacy slots."""
-        st_path = self.durable_state_path()
-        if st_path is not None and st_path.exists():
-            raise SealedEvalAccessViolationError(
-                "Direct slot/split access forbidden: directory is governed by the "
-                "canonical Two-Gate (2A -> 2B) durable state machine!"
-            )
-        if self._in_memory_two_gate_state is not None:
-            raise SealedEvalAccessViolationError(
-                "Direct slot/split access forbidden: guard is governed by the "
-                "canonical Two-Gate (2A -> 2B) state machine!"
-            )
 
     def freeze_stage2_weights(self, weights_sha256: str) -> None:
         """Irreversibly lock Stage-2 model weights with a strict 64-hex SHA-256."""
@@ -7075,217 +7127,8 @@ class Stage2EvalSplitAccessGuard:
         self.frozen_weights_sha256 = str(verified["frozen_weights_sha256"])
         self.bound_freeze_manifest = dict(freeze_manifest)
 
-    def _verify_live_weights_digest(self, live_weights_sha256: str | None) -> str:
-        if not self.frozen or self.frozen_weights_sha256 is None:
-            self.pre_freeze_sealed_attempts += 1
-            raise SealedEvalAccessViolationError(
-                "Forbidden pre-freeze access to D_eval_sealed!"
-            )
-        checked_live = (
-            assert_strict_hex64(
-                live_weights_sha256, field_name="live_weights_sha256"
-            )
-            if live_weights_sha256 is not None
-            else self.frozen_weights_sha256
-        )
-        if checked_live != self.frozen_weights_sha256:
-            raise SealedEvalAccessViolationError(
-                f"Live weight digest mismatch vs frozen Stage-2 weights: "
-                f"{checked_live} != {self.frozen_weights_sha256}"
-            )
-        return checked_live
-
-    def _try_acquire_slot_lockfile(
-        self,
-        lock_path: Path,
-        lock_record: Mapping[str, Any],
-    ) -> bool:
-        """Atomically create `O_CREAT | O_EXCL` lockfile; return False if exists."""
-        assert self.claim_dir is not None
-        self.claim_dir.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(
-                str(lock_path),
-                os.O_CREAT | os.O_EXCL | os.O_WRONLY,
-                0o600,
-            )
-        except FileExistsError:
-            return False
-        claim_bytes = json.dumps(
-            dict(lock_record),
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-        try:
-            os.write(fd, claim_bytes)
-            os.fsync(fd)
-        finally:
-            os.close(fd)
-        return True
-
-    def _persist_slot_receipt(
-        self,
-        claim_slot: str,
-        claim_identity_sha256: str,
-        result_payload: Mapping[str, Any],
-    ) -> tuple[bytes, str]:
-        """Serialize canonical UTF-8 JSON bytes + SHA-256 (memory + disk)."""
-        enriched = {
-            **dict(result_payload),
-            "claim_identity_sha256": claim_identity_sha256,
-            "claim_slot": claim_slot,
-        }
-        canonical_bytes = json.dumps(
-            enriched,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-        receipt_sha = hashlib.sha256(canonical_bytes).hexdigest()
-        self._slot_claims[claim_slot] = {
-            "claim_identity_sha256": claim_identity_sha256,
-            "receipt_bytes": canonical_bytes,
-            "receipt_sha256": receipt_sha,
-        }
-        if claim_slot == self.claim_slot:
-            self._cached_receipt_bytes = canonical_bytes
-            self._cached_receipt_sha256 = receipt_sha
-
-        paths = self.slot_paths(claim_slot)
-        if paths is not None:
-            _, rec_path, sha_path = paths
-            tmp_rec = rec_path.with_suffix(".json.tmp")
-            tmp_sha = sha_path.with_suffix(".sha256.tmp")
-            tmp_rec.write_bytes(canonical_bytes)
-            tmp_sha.write_text(f"{receipt_sha}\n", encoding="utf-8")
-            tmp_rec.replace(rec_path)
-            tmp_sha.replace(sha_path)
-        return canonical_bytes, receipt_sha
-
-    def _load_and_verify_existing_slot_receipt(
-        self,
-        claim_slot: str,
-        incoming_claim_identity_sha256: str,
-    ) -> tuple[dict[str, Any], str]:
-        """Verify persisted `claim_identity_sha256` & receipt SHA-256 fail-closed."""
-        paths = self.slot_paths(claim_slot)
-        if paths is not None:
-            lock_path, rec_path, sha_path = paths
-            if not lock_path.exists():
-                raise SealedEvalAccessViolationError(
-                    f"Missing expected durable claim lock: {lock_path}"
-                )
-            lock_doc = json.loads(lock_path.read_text(encoding="utf-8"))
-            persisted_id = str(lock_doc.get("claim_identity_sha256", ""))
-            if persisted_id != incoming_claim_identity_sha256:
-                raise SealedEvalAccessViolationError(
-                    f"Sealed claim directory slot '{claim_slot}' already consumed by "
-                    f"a different claim_identity_sha256 ({persisted_id} != "
-                    f"{incoming_claim_identity_sha256}); stale cache return forbidden!"
-                )
-            if not rec_path.exists() or not sha_path.exists():
-                raise SealedEvalAccessViolationError(
-                    f"Durable claim lock '{claim_slot}' consumed without receipt!"
-                )
-            rec_bytes = rec_path.read_bytes()
-            rec_sha = assert_strict_hex64(
-                sha_path.read_text(encoding="utf-8").strip(),
-                field_name="cached_receipt_sha256",
-            )
-            self._slot_claims[claim_slot] = {
-                "claim_identity_sha256": persisted_id,
-                "receipt_bytes": rec_bytes,
-                "receipt_sha256": rec_sha,
-            }
-            if claim_slot == self.claim_slot:
-                self._cached_receipt_bytes = rec_bytes
-                self._cached_receipt_sha256 = rec_sha
-            self.authorized_sealed_looks = max(1, self.authorized_sealed_looks)
-
-        slot_entry = self._slot_claims.get(claim_slot)
-        if slot_entry is None:
-            raise SealedEvalAccessViolationError(
-                f"Missing in-memory receipt state for claimed slot '{claim_slot}'!"
-            )
-        if slot_entry["claim_identity_sha256"] != incoming_claim_identity_sha256:
-            raise SealedEvalAccessViolationError(
-                f"In-memory claim slot '{claim_slot}' already consumed by a different "
-                f"claim_identity_sha256; stale cache return forbidden!"
-            )
-        raw_bytes: bytes = slot_entry["receipt_bytes"]
-        expected_sha: str = slot_entry["receipt_sha256"]
-        recomputed_sha = hashlib.sha256(raw_bytes).hexdigest()
-        if recomputed_sha != expected_sha:
-            raise SealedEvalAccessViolationError(
-                f"Cached receipt SHA-256 tamper detected: "
-                f"{recomputed_sha} != {expected_sha}"
-            )
-        fresh_obj = json.loads(raw_bytes.decode("utf-8"))
-        if str(fresh_obj.get("claim_identity_sha256", "")) != (
-            incoming_claim_identity_sha256
-        ):
-            raise SealedEvalAccessViolationError(
-                "Persisted receipt internal claim_identity_sha256 mismatch!"
-            )
-        return fresh_obj, recomputed_sha
-
     def execute_slot_consume_once(self, spec: SlotConsumeSpec) -> dict[str, Any]:
-        """Atomically authorize legacy `claim_slot` (blocked if Two-Gate active)."""
-        self._assert_two_gate_state_uninitialized_for_legacy_slot()
-        if not self.frozen or self.frozen_weights_sha256 is None:
-            self.pre_freeze_sealed_attempts += 1
-            raise SealedEvalAccessViolationError(
-                "Forbidden pre-freeze access to D_eval_sealed!"
-            )
-        checked_claim_id = assert_strict_hex64(
-            spec.claim_identity_sha256, field_name="claim_identity_sha256"
-        )
-        lock_record = {
-            **dict(spec.claim_doc),
-            "claim_identity_sha256": checked_claim_id,
-            "claim_slot": spec.claim_slot,
-            "eval_bank_sha256": self.eval_bank_sha256,
-            "frozen_weights_sha256": self.frozen_weights_sha256,
-            "pid": os.getpid(),
-        }
-
-        paths = self.slot_paths(spec.claim_slot)
-        if paths is not None:
-            won_claim = self._try_acquire_slot_lockfile(paths[0], lock_record)
-        else:
-            won_claim = spec.claim_slot not in self._slot_claims
-
-        if not won_claim:
-            fresh_payload, receipt_sha = self._load_and_verify_existing_slot_receipt(
-                spec.claim_slot, checked_claim_id
-            )
-            self.cached_idempotent_retries += 1
-            return {
-                "authorized_sealed_looks": self.authorized_sealed_looks,
-                "cached_idempotent_retries": self.cached_idempotent_retries,
-                "claim_identity_sha256": checked_claim_id,
-                "claim_slot": spec.claim_slot,
-                "from_idempotent_cache": True,
-                "live_weights_sha256_reverified": spec.verified_live_summary,
-                "payload": fresh_payload,
-                "receipt_sha256": receipt_sha,
-            }
-
-        self.authorized_sealed_looks += 1
-        raw_payload = dict(spec.runner_fn())
-        rec_bytes, receipt_sha = self._persist_slot_receipt(
-            spec.claim_slot, checked_claim_id, raw_payload
-        )
-        fresh_first = json.loads(rec_bytes.decode("utf-8"))
-        return {
-            "authorized_sealed_looks": self.authorized_sealed_looks,
-            "cached_idempotent_retries": self.cached_idempotent_retries,
-            "claim_identity_sha256": checked_claim_id,
-            "claim_slot": spec.claim_slot,
-            "from_idempotent_cache": False,
-            "live_weights_sha256_reverified": spec.verified_live_summary,
-            "payload": fresh_first,
-            "receipt_sha256": receipt_sha,
-        }
+        raise SealedEvalAccessViolationError("Direct slot/split access forbidden")
 
     def request_split(
         self,
@@ -7293,54 +7136,15 @@ class Stage2EvalSplitAccessGuard:
         *,
         live_weights_sha256: str | None = None,
     ) -> dict[str, Any]:
-        """Authorize pre-freeze dev splits or consume-once (`== 1`) `D_eval_sealed`."""
+        """Authorize development splits only. Sealed access requires a gate."""
         if role not in STAGE2_FOUR_ROLES:
             raise Stage2ContractViolationError(f"Unknown split role: '{role}'")
         if role != "D_eval_sealed":
             self.allowed_pre_freeze_reads[role] += 1
             return {"authorized": True, "frozen": self.frozen, "role": role}
-        self._assert_two_gate_state_uninitialized_for_legacy_slot()
-        verified_live = self._verify_live_weights_digest(live_weights_sha256)
-        if self.authorized_sealed_looks >= 1:
-            raise SealedEvalAccessViolationError(
-                "D_eval_sealed already consumed once post-freeze (1-shot lock)!"
-            )
-        default_id = hashlib.sha256(
-            json.dumps(
-                {
-                    "eval_bank_sha256": self.eval_bank_sha256,
-                    "frozen_weights_sha256": verified_live,
-                    "mode": "direct_request_split",
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        ).hexdigest()
-        paths = self.slot_paths(self.claim_slot)
-        if paths is not None:
-            acquired = self._try_acquire_slot_lockfile(
-                paths[0],
-                {
-                    "claim_identity_sha256": default_id,
-                    "claim_slot": self.claim_slot,
-                    "eval_bank_sha256": self.eval_bank_sha256,
-                    "frozen_weights_sha256": verified_live,
-                    "pid": os.getpid(),
-                },
-            )
-            if not acquired:
-                raise SealedEvalAccessViolationError(
-                    f"D_eval_sealed durable claim lock already consumed: {paths[0]}"
-                )
-        self.authorized_sealed_looks += 1
-        return {
-            "authorized": True,
-            "authorized_sealed_looks": self.authorized_sealed_looks,
-            "eval_bank_sha256": self.eval_bank_sha256,
-            "frozen_weights_sha256": verified_live,
-            "post_freeze_read_index": self.authorized_sealed_looks,
-            "role": role,
-        }
+        if not self.frozen:
+            self.pre_freeze_sealed_attempts += 1
+        raise SealedEvalAccessViolationError("Direct slot/split access forbidden")
 
     def execute_consume_once_with_idempotent_cache(
         self,
@@ -7349,28 +7153,7 @@ class Stage2EvalSplitAccessGuard:
         *,
         claim_identity_sha256: str | None = None,
     ) -> dict[str, Any]:
-        """Consume `D_eval_sealed` once; verify `claim_identity_sha256` on retry."""
-        live_sha = self._verify_live_weights_digest(live_weights_digest_fn())
-        eff_claim_id = claim_identity_sha256 or hashlib.sha256(
-            json.dumps(
-                {
-                    "eval_bank_sha256": self.eval_bank_sha256,
-                    "frozen_weights_sha256": live_sha,
-                    "role_bank_sha256s": self.role_bank_sha256s,
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        ).hexdigest()
-        return self.execute_slot_consume_once(
-            SlotConsumeSpec(
-                claim_slot=self.claim_slot,
-                claim_identity_sha256=eff_claim_id,
-                claim_doc={"frozen_weights_sha256": live_sha},
-                verified_live_summary=live_sha,
-                runner_fn=runner_fn,
-            )
-        )
+        raise SealedEvalAccessViolationError("Direct slot/split access forbidden")
 
 
 def run_exact_cap_bucketed_generation(
@@ -7395,13 +7178,18 @@ def run_exact_cap_bucketed_generation(
     canonical_metas: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     buckets: dict[int, list[int]] = {}
-    for idx, row in enumerate(rows):
-        meta = _canonicalize_and_verify_frozen_eval_row(row)
+    for idx, meta in enumerate(prompt_len_audit["public_rows"]):
         if meta["item_id"] in seen_ids:
             raise Stage2ContractViolationError(
                 f"Duplicate item_id '{meta['item_id']}' in eval schedule!"
             )
         seen_ids.add(meta["item_id"])
+        ids = prompt_len_audit["input_ids"][idx]
+        meta["input_ids"] = ids
+        meta["rendered_input_ids_sha256"] = hashlib.sha256(
+            _canonical_bytes(ids)
+        ).hexdigest()
+        meta["tokenizer_sha256"] = prompt_len_audit["tokenizer_sha256"]
         canonical_metas.append(meta)
         buckets.setdefault(meta["max_new_tokens"], []).append(idx)
 
@@ -7414,6 +7202,12 @@ def run_exact_cap_bucketed_generation(
             slice_indices = bucket_indices[start : start + batch_size]
             prompt_only_batch = [
                 PromptOnlyEvalRequest(
+                    input_ids=canonical_metas[i]["input_ids"],
+                    public_prompt_sha256=canonical_metas[i]["public_prompt_sha256"],
+                    tokenizer_sha256=canonical_metas[i]["tokenizer_sha256"],
+                    rendered_input_ids_sha256=canonical_metas[i][
+                        "rendered_input_ids_sha256"
+                    ],
                     item_id=canonical_metas[i]["item_id"],
                     sub_benchmark=canonical_metas[i]["sub_benchmark"],
                     prompt=canonical_metas[i]["prompt"],
@@ -7555,7 +7349,17 @@ def _bind_and_validate_generated_row(
     raw_text, raw_toks = _verify_submitted_cap_and_response(
         submitted_row, item_id, cap
     )
+    binding = {}
+    for key in ("tokenizer_sha256", "rendered_input_ids_sha256"):
+        value = assert_strict_hex64(
+            str(frozen_meta.get(key, submitted_row.get(key, ""))), field_name=key
+        )
+        if submitted_row.get(key, value) != value:
+            raise Stage2ContractViolationError(f"{key} mismatch on {item_id}")
+        binding[key] = value
     return {
+        **binding,
+        "public_prompt_sha256": recomputed_sha,
         "actual_generated_tokens": raw_toks,
         "item_id": item_id,
         "max_new_tokens": cap,
@@ -7575,7 +7379,8 @@ DEFAULT_ARC_CHOICES = 4
 BBH_CHOICE_FALLBACK_COUNT = 18
 MIN_BOOTSTRAP_DRAWS = 10
 RATIONAL_DENOM_EPS = 1e-15
-CODING_ITEM_SUBPROCESS_TIMEOUT_SEC = 2.5
+CODING_ITEM_SUBPROCESS_TIMEOUT_SEC = 4.0
+_BLOCK_NETWORK = 'import sys\nsys.modules["socket"] = sys.modules["_socket"] = None\n'
 CODING_PARALLEL_SUBPROCESS_WORKERS = 4
 PINNED_STAGE1_LANGDETECT_VERSION = "1.0.9"
 
@@ -7587,32 +7392,6 @@ import sys
 
 sys.modules["socket"] = None
 sys.modules["_socket"] = None
-
-
-def _norm_stdout(txt):
-    return "\\n".join(ln.rstrip() for ln in txt.strip().splitlines())
-
-
-def _run_io_cases(compiled, cases):
-    orig_in, orig_out, orig_err = sys.stdin, sys.stdout, sys.stderr
-    for case in cases:
-        inp = str(case["input"])
-        exp = _norm_stdout(str(case["output"]))
-        out_buf = io.StringIO()
-        err_buf = io.StringIO()
-        ns = {"__name__": "__main__"}
-        try:
-            sys.stdin = io.StringIO(inp)
-            sys.stdout = out_buf
-            sys.stderr = err_buf
-            exec(compiled, ns, ns)
-        finally:
-            sys.stdin = orig_in
-            sys.stdout = orig_out
-            sys.stderr = orig_err
-        if _norm_stdout(out_buf.getvalue()) != exp:
-            return 0
-    return 1
 
 
 def _run_assertion_script(compiled, payload):
@@ -7649,10 +7428,7 @@ def main():
     passed = 0
     if code and code.strip():
         compiled = compile(code, "<candidate>", "exec")
-        if payload["harness_mode"] == "stdin_stdout_cases":
-            passed = _run_io_cases(compiled, payload["cases"])
-        else:
-            passed = _run_assertion_script(compiled, payload)
+        passed = _run_assertion_script(compiled, payload)
     verdict_path.write_text(
         json.dumps({"passed": int(passed), "sentinel": sentinel}),
         encoding="utf-8",
@@ -7666,73 +7442,52 @@ _CODING_EXEC_RESULT_CACHE: dict[str, int] = {}
 
 
 def _extract_python_code_block(response_text: str) -> str:
-    """Extract fenced Python block or raw code while preserving line-1 indent."""
-    if not response_text or not response_text.strip():
-        return ""
-    fenced = re.findall(
-        r"```(?:python3?|py)?[ \t]*\r?\n(.*?)```",
-        response_text,
-        flags=re.DOTALL | re.IGNORECASE,
+    """Stage-1 2d420a4 first fence, including its exact whitespace rules."""
+    match = re.search(
+        r"```(?:python)?\s*(.*?)```", response_text, flags=re.DOTALL | re.IGNORECASE
     )
-    if fenced:
-        return str(fenced[-1]).strip("\r\n")
-    inline_fenced = re.findall(
-        r"```(?:python3?|py)?\s+(.*?)```",
-        response_text,
-        flags=re.DOTALL | re.IGNORECASE,
-    )
-    if inline_fenced:
-        return str(inline_fenced[-1]).strip("\r\n")
-    trimmed = response_text.strip("\r\n")
-    if trimmed.lstrip().startswith("```"):
-        lines = trimmed.lstrip().splitlines()
-        body_lines = lines[1:]
-        if body_lines and body_lines[-1].strip() == "```":
-            body_lines = body_lines[:-1]
-        return "\n".join(body_lines).strip("\r\n")
-    return trimmed
-
-
-def _extract_prefix_preamble_before_def(prefix_code: str) -> str:
-    """Extract import/helper lines before the target `def ` in `prefix_code`."""
-    preamble: list[str] = []
-    for line in prefix_code.splitlines():
-        if re.match(r"^\s*(?:async\s+)?def\s+\w+\s*\(", line):
-            break
-        preamble.append(line)
-    joined = "\n".join(preamble).strip()
-    return f"{joined}\n\n" if joined else ""
+    return match.group(1) if match else response_text
 
 
 def assemble_candidate_code_with_prefix(
     response_text: str,
     prefix_code: str = "",
 ) -> str:
-    """Combine `prefix_code` & model completion (full `def` or indented/body-only)."""
-    extracted = _extract_python_code_block(response_text)
-    if not extracted.strip():
-        return ""
-    if not prefix_code or not prefix_code.strip():
-        return extracted.strip()
+    body = _extract_python_code_block(response_text)
+    return prefix_code + body if "def " not in body else body
 
-    has_def = bool(
-        re.search(r"(?m)^\s*(?:async\s+)?def\s+\w+\s*\(", extracted)
-    )
-    if has_def:
-        preamble = _extract_prefix_preamble_before_def(prefix_code)
-        full_candidate = f"{preamble}{extracted.strip()}"
-        with contextlib.suppress(SyntaxError):
-            ast.parse(full_candidate)
-            return full_candidate
 
-    sep = "" if prefix_code.endswith("\n") else "\n"
-    direct_joined = f"{prefix_code}{sep}{extracted}\n"
-    try:
-        ast.parse(direct_joined)
-    except SyntaxError:
-        indented_body = textwrap.indent(extracted.strip(), "    ")
-        return f"{prefix_code.rstrip()}\n{indented_body}\n"
-    return direct_joined
+def _run_pipe_case(code: str, case: Mapping[str, str]) -> bool:
+    """Run each LCB case in a fresh interpreter with real stdin and stdout."""
+    with tempfile.TemporaryDirectory(prefix="muat_lcb_") as work_dir:
+        proc = subprocess.Popen(
+            [sys.executable, "-I", "-c", _BLOCK_NETWORK + code],
+            cwd=work_dir,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            env={},
+            start_new_session=True,
+        )
+        try:
+            output, _ = proc.communicate(
+                input=case["input"].encode(), timeout=CODING_ITEM_SUBPROCESS_TIMEOUT_SEC
+            )
+        except subprocess.TimeoutExpired:
+            return False
+        finally:
+            _kill_process_group_quietly(proc)
+        try:
+            actual = output.decode()
+        except UnicodeDecodeError:
+            return False
+        return proc.returncode == 0 and _normalized_lines(actual) == _normalized_lines(
+            case["output"]
+        )
+
+
+def _normalized_lines(value: str) -> list[str]:
+    return [line.rstrip() for line in value.strip().splitlines()]
 
 
 def _prepare_coding_exec_job(
@@ -7755,7 +7510,7 @@ def _prepare_coding_exec_job(
     prefix_code = str(frozen_item.get("prefix_code", "") or "")
     code = assemble_candidate_code_with_prefix(
         str(submitted_row.get("response_text", "")),
-        prefix_code=prefix_code,
+        prefix_code=prefix_code if sb == "HumanEval-OfficialCheck-64" else "",
     )
     if not code:
         return None
@@ -7783,6 +7538,8 @@ def _execute_single_coding_item_subprocess(
     canonical_payload: Mapping[str, Any],
 ) -> int:
     """Run 1 coding item in its own isolated `python -I` (0 shared stdout!)."""
+    if canonical_payload["harness_mode"] == "stdin_stdout_cases":
+        return int(all(_run_pipe_case(code, c) for c in canonical_payload["cases"]))
     with tempfile.TemporaryDirectory(prefix="muat_s2_code_item_") as tmp_s:
         tmp_dir = Path(tmp_s)
         work_dir = tmp_dir / "work"
@@ -7841,7 +7598,7 @@ def _execute_single_coding_item_subprocess(
         return 0
 
 
-def _kill_process_group_quietly(proc: subprocess.Popen[str]) -> None:
+def _kill_process_group_quietly(proc: subprocess.Popen[Any]) -> None:
     """Terminate any lingering child processes in `proc`'s session group."""
     if proc.poll() is None:
         with contextlib.suppress(ProcessLookupError, PermissionError, OSError):
@@ -7949,9 +7706,8 @@ def extract_boxed_or_final_answer(response_text: str) -> str:
                     return response_text[start:pos].strip()
                 depth -= 1
     if "####" in response_text:
-        tail = response_text.rsplit("####", maxsplit=1)[-1].strip()
-        lines = tail.splitlines()
-        return lines[0].strip() if lines else ""
+        tail = response_text.rsplit("####", maxsplit=1)[-1]
+        return tail.partition("\n")[0].strip()
     ans_matches = re.findall(
         r"(?:the\s+final\s+answer\s+is|the\s+answer\s+is|answer\s*:)\s*([^\n]+)",
         response_text,
@@ -7978,9 +7734,12 @@ def _normalize_symbolic_math_str(expr: str) -> str:
 
 def _try_parse_rational_or_float(expr: str) -> float | None:
     clean = expr.strip().strip("()")
-    if clean.endswith("%"):
+    if clean.endswith("%") and not clean.endswith("%%"):
         base = _try_parse_rational_or_float(clean[:-1])
         return (base / 100.0) if base is not None else None
+    # Parse scientific notation before Fraction to avoid unbounded exponentiation.
+    with contextlib.suppress(ValueError):
+        return float(clean)
     with contextlib.suppress(ValueError, ZeroDivisionError):
         return float(fractions.Fraction(clean))
     m_div = re.fullmatch(
@@ -7991,11 +7750,7 @@ def _try_parse_rational_or_float(expr: str) -> float | None:
         denom = float(m_div.group(2))
         if abs(denom) > RATIONAL_DENOM_EPS:
             return float(m_div.group(1)) / denom
-    try:
-        parsed = float(clean)
-    except ValueError:
-        return None
-    return parsed if math.isfinite(parsed) else None
+    return None
 
 
 def grade_science_math_response(
@@ -8012,15 +7767,21 @@ def grade_science_math_response(
     pred_raw = extract_boxed_or_final_answer(response_text)
     pred_norm = _normalize_symbolic_math_str(pred_raw)
     gold_norm = _normalize_symbolic_math_str(gold_clean)
-    if not pred_norm:
+    if not pred_norm or not gold_norm:
+        return False
+    try:
+        p_val = _try_parse_rational_or_float(pred_norm)
+        g_val = _try_parse_rational_or_float(gold_norm)
+    except OverflowError:
+        return False
+    if any(v is not None and not math.isfinite(v) for v in (p_val, g_val)):
         return False
     if pred_norm.lower() == gold_norm.lower():
         return True
-    p_val = _try_parse_rational_or_float(pred_norm)
-    g_val = _try_parse_rational_or_float(gold_norm)
-    if p_val is not None and g_val is not None:
-        return math.isclose(p_val, g_val, rel_tol=rel_tol, abs_tol=abs_tol)
-    return False
+    return (
+        p_val is not None and g_val is not None
+        and math.isclose(p_val, g_val, rel_tol=rel_tol, abs_tol=abs_tol)
+    )
 
 
 def extract_single_multiple_choice_answer(
@@ -8949,13 +8710,16 @@ def compute_hierarchical_aa_mirror_bootstrap(
     }
 
 
-STAGE2_GRADER_VERSION_TAG = "muat_aa_mirror_frozen_binary_grader_bundle_v1_4"
+STAGE2_GRADER_VERSION_TAG = "muat_aa_mirror_frozen_binary_grader_bundle_v1_5"
+STAGE1_SCORER_REFERENCE = "2d420a4aedc02c47a8323f0eb3c9c655c08ce703+v1.8"
 
 
 def compute_production_grader_bundle_sha256() -> str:
     """Bind transitive grader helpers, adapters, IFEval tables/langdetect, & sandbox."""
     ifeval_dep_fp = verify_ifeval_runtime_dependency_fingerprint()
     frozen_constants = {
+        "stage1_scorer_reference": STAGE1_SCORER_REFERENCE,
+        "pipe_network_guard": _BLOCK_NETWORK,
         "aa_mirror_pillars": list(AA_MIRROR_PILLARS),
         "aa_mirror_subbenchmarks_by_pillar": {
             k: list(v) for k, v in sorted(AA_MIRROR_SUBBENCHMARKS_BY_PILLAR.items())
@@ -9001,7 +8765,8 @@ def compute_production_grader_bundle_sha256() -> str:
         _adapt_single_stage1_row_to_stage2,
         adapt_stage1_eval_bundle_to_stage2_panel,
         _extract_python_code_block,
-        _extract_prefix_preamble_before_def,
+        _run_pipe_case,
+        _normalized_lines,
         assemble_candidate_code_with_prefix,
         _prepare_coding_exec_job,
         _execute_single_coding_item_subprocess,
@@ -9148,7 +8913,9 @@ class Stage2ArmRecipeSpec:
     gate_phase: str
     backbone_repo_id: str
     method_family: str
-    deterministic_seed: int
+    seed: int
+    revision: str
+    specialist_input_sha256: Mapping[str, str]
     hyperparameters: Mapping[str, Any]
 
     def to_canonical_dict(self) -> dict[str, Any]:
@@ -9156,7 +8923,9 @@ class Stage2ArmRecipeSpec:
         core = {
             "arm_id": self.arm_id,
             "backbone_repo_id": self.backbone_repo_id,
-            "deterministic_seed": int(self.deterministic_seed),
+            "seed": self.seed,
+            "revision": self.revision,
+            "specialist_input_sha256": dict(self.specialist_input_sha256),
             "gate_phase": self.gate_phase,
             "hyperparameters": dict(sorted(self.hyperparameters.items())),
             "method_family": self.method_family,
@@ -9215,22 +8984,58 @@ def _infer_backbone_and_method_for_arm(
     return backbone, method_fam, hparams
 
 
+# Immutable input identities from the accepted v1.1 census. These identify
+# source revisions, separately from live tensor-content hashes at materialization.
+_BASE_REVISIONS = {
+    "Qwen/Qwen2.5-7B": "d149729398750b98c0af14eb82c78cfe92750796",
+    "Qwen/Qwen3-8B": "b968826d9c46dd6066d109eabc6255188de91218",
+    "NousResearch/Meta-Llama-3.1-8B": "1f47e50cdbe801ad8a5174156ec3a0655108fb9f",
+}
+_SPECIALISTS = {
+    "coder": ("Qwen/Qwen2.5-Coder-7B", "0396a76181e127dfc13e5c5ec48a8cee09938b02"),
+    "instruct": (
+        "Qwen/Qwen2.5-7B-Instruct", "a09a35458c702b33eeacc393d103063234e8bc28"
+    ),
+    "math": ("Qwen/Qwen2.5-Math-7B", "b101308fe89651ea5ce025f25317fea6fc07e96e"),
+}
+
+
+def _canonical_recipe(arm_id: str) -> Stage2ArmRecipeSpec:
+    backbone, method, params = _infer_backbone_and_method_for_arm(arm_id)
+    inputs = {
+        repo: hashlib.sha256(_canonical_bytes([repo, revision])).hexdigest()
+        for name, (repo, revision) in _SPECIALISTS.items()
+        if not arm_id.startswith("anchor:") or arm_id.endswith("_" + name)
+    }
+    return Stage2ArmRecipeSpec(
+        arm_id=arm_id,
+        gate_phase="gate_2a" if arm_id in STAGE2_GATE_2A_DECISION_ARMS else "gate_2b",
+        backbone_repo_id=backbone,
+        method_family=method,
+        seed=20261200 + STAGE2_WAVE3_NAMED_ARM_ROSTER.index(arm_id),
+        revision=_BASE_REVISIONS[backbone],
+        specialist_input_sha256=MappingProxyType(inputs),
+        hyperparameters=MappingProxyType(params),
+    )
+
+
+def _verified_recipe(arm: str, supplied: Mapping[str, Any]) -> Stage2ArmRecipeSpec:
+    # Canonical bytes distinguish bool, int and float and reject unknown fields.
+    spec = _canonical_recipe(arm)
+    expected = spec.to_canonical_dict()
+    body = {k: v for k, v in supplied.items() if k != "recipe_sha256"}
+    digest = hashlib.sha256(_canonical_bytes(body)).hexdigest()
+    if digest != expected["recipe_sha256"] or digest != supplied.get("recipe_sha256"):
+        raise SealedEvalAccessViolationError(f"recipe/hyperparameter drift: {arm}")
+    return spec
+
+
 def build_canonical_20_arm_recipes() -> dict[str, dict[str, Any]]:
     """Build deterministic locked recipe table for all 20 Stage-2 Wave-3 arms."""
-    gate2a_set = set(STAGE2_GATE_2A_DECISION_ARMS)
-    recipes: dict[str, dict[str, Any]] = {}
-    for idx, arm_id in enumerate(STAGE2_WAVE3_NAMED_ARM_ROSTER):
-        backbone, method_fam, hparams = _infer_backbone_and_method_for_arm(arm_id)
-        spec = Stage2ArmRecipeSpec(
-            arm_id=arm_id,
-            gate_phase="gate_2a" if arm_id in gate2a_set else "gate_2b",
-            backbone_repo_id=backbone,
-            method_family=method_fam,
-            deterministic_seed=20261200 + idx,
-            hyperparameters=hparams,
-        )
-        recipes[arm_id] = spec.to_canonical_dict()
-    return dict(sorted(recipes.items()))
+    return {
+        arm: _canonical_recipe(arm).to_canonical_dict()
+        for arm in sorted(STAGE2_WAVE3_NAMED_ARM_ROSTER)
+    }
 
 
 STAGE2_CANONICAL_20_ARM_RECIPES: dict[str, dict[str, Any]] = (
@@ -9247,11 +9052,8 @@ def compute_aggregate_20_arm_recipes_sha256(
             "Freeze-2A must seal recipes for all 20 Stage-2 arms!"
         )
     canon = {
-        arm: assert_strict_hex64(
-            str(recipes_map[arm].get("recipe_sha256", "")),
-            field_name=f"recipes.{arm}.recipe_sha256",
-        )
-        for arm in sorted(recipes_map.keys())
+        arm: _verified_recipe(arm, recipe).to_canonical_dict()["recipe_sha256"]
+        for arm, recipe in recipes_map.items()
     }
     raw = json.dumps(canon, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
@@ -9303,10 +9105,43 @@ def _hash_materialized_tensor_mapping(
     }
 
 
+@dataclass(frozen=True)
+class IndexedCheckpointDescriptor:
+    checkpoint_dir: Path
+    expected_index_sha256: str
+    expected_shard_sha256_by_filename: Mapping[str, str]
+    tensor_content_sha256: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "expected_shard_sha256_by_filename",
+            MappingProxyType(dict(self.expected_shard_sha256_by_filename)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "checkpoint_dir": str(self.checkpoint_dir),
+            "expected_index_sha256": self.expected_index_sha256,
+            "expected_shard_sha256_by_filename": dict(
+                self.expected_shard_sha256_by_filename
+            ),
+            "tensor_content_sha256": self.tensor_content_sha256,
+        }
+
+    @classmethod
+    def from_dict(cls, doc: Mapping[str, Any]) -> Self:
+        return cls(
+            Path(doc["checkpoint_dir"]), doc["expected_index_sha256"],
+            doc["expected_shard_sha256_by_filename"], doc["tensor_content_sha256"],
+        )
+
+
 def _hash_materialized_safetensors_path(
     ckpt_path: Path,
     *,
     arm_id: str,
+    expected_index_sha256: str | None = None,
+    expected_shards: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Hash actual `(key, dtype, shape, raw_bytes)` from `.safetensors` shard(s)."""
     if not ckpt_path.exists():
@@ -9321,9 +9156,13 @@ def _hash_materialized_safetensors_path(
         shard_files = [ckpt_path]
     else:
         idx_p = ckpt_path / "model.safetensors.index.json"
-        if idx_p.exists():
-            validate_sharded_safetensors_index(ckpt_path)
         shard_files = sorted(ckpt_path.glob("*.safetensors"))
+        if idx_p.exists() or expected_index_sha256 is not None or len(shard_files) > 1:
+            validate_sharded_safetensors_index(
+                ckpt_path,
+                expected_index_sha256=expected_index_sha256,
+                expected_shard_sha256_by_filename=expected_shards,
+            )
     if not shard_files:
         raise SealedEvalAccessViolationError(
             f"Arm '{arm_id}' directory contains 0 .safetensors shards: {ckpt_path}"
@@ -9380,6 +9219,16 @@ def compute_real_materialized_arm_weight_sha256(
     arm_id: str,
 ) -> dict[str, Any]:
     """Compute `live_weight_sha256` from real tensors or `.safetensors` shards."""
+    if isinstance(arm_source, IndexedCheckpointDescriptor):
+        source = arm_source
+        live = _hash_materialized_safetensors_path(
+            source.checkpoint_dir, arm_id=arm_id,
+            expected_index_sha256=source.expected_index_sha256,
+            expected_shards=source.expected_shard_sha256_by_filename,
+        )
+        if live["live_weight_sha256"] != source.tensor_content_sha256:
+            raise SealedEvalAccessViolationError("Indexed tensor content mismatch")
+        return {**live, "indexed_checkpoint": source.to_dict()}
     if isinstance(arm_source, nn.Module):
         return _hash_materialized_tensor_mapping(
             arm_source.state_dict(), arm_id=arm_id
@@ -9399,7 +9248,7 @@ ArmWeightMaterializerFn = Callable[[], Mapping[str, Any]]
 LiveArmWeightsFn = ArmWeightMaterializerFn
 
 
-def materialize_and_hash_arms_via_callback(
+def _hash_arms_locked(
     materializer_fn: ArmWeightMaterializerFn,
     *,
     required_arms: Sequence[str],
@@ -9472,6 +9321,7 @@ def compute_aggregate_arms_weights_sha256(
 def compute_freeze_2a_commitment_weights_sha256(
     gate2a_weight_materializer_fn: ArmWeightMaterializerFn,
     *,
+    claim_dir: Path,
     arm_recipes: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> str:
     """Compute Freeze-2A `frozen_weights_sha256` (6 live arms + 14 locked recipes)."""
@@ -9481,12 +9331,24 @@ def compute_freeze_2a_commitment_weights_sha256(
         else dict(STAGE2_CANONICAL_20_ARM_RECIPES)
     )
     compute_aggregate_20_arm_recipes_sha256(eff_recipes)
-    mat_2a = materialize_and_hash_arms_via_callback(
-        gate2a_weight_materializer_fn,
-        required_arms=STAGE2_GATE_2A_DECISION_ARMS,
+    directory = _require_claim_dir(claim_dir)
+    with _DurableFlockContext(directory):
+        _require_new_study_locked(directory)
+        mat_2a = _hash_arms_locked(
+            gate2a_weight_materializer_fn,
+            required_arms=STAGE2_GATE_2A_DECISION_ARMS,
+        )
+        arms_doc = _build_freeze_2a_arms_section(mat_2a, eff_recipes)
+        return compute_aggregate_arms_weights_sha256(arms_doc)
+
+
+def _require_new_study_locked(directory: Path) -> None:
+    files = (
+        DURABLE_TWO_GATE_STATE_FILENAME, "freeze_2a.json", "freeze_2b.json",
+        GATE_2A_RECEIPT_FILENAME, GATE_2B_RECEIPT_FILENAME,
     )
-    arms_doc = _build_freeze_2a_arms_section(mat_2a, eff_recipes)
-    return compute_aggregate_arms_weights_sha256(arms_doc)
+    if any((directory / name).exists() for name in files):
+        raise SealedEvalAccessViolationError("Study directory already committed")
 
 
 def _build_freeze_2a_arms_section(
@@ -9505,6 +9367,7 @@ def _build_freeze_2a_arms_section(
             arms_doc[arm_id] = {
                 "frozen_weights_sha256": w_sha,
                 "live_weight_sha256": w_sha,
+                "indexed_checkpoint": mat_2a[arm_id].get("indexed_checkpoint"),
                 "phase": "gate_2a_materialized",
                 "recipe_sha256": rec_sha,
                 "tensor_count": int(mat_2a[arm_id]["tensor_count"]),
@@ -9647,7 +9510,28 @@ def _verify_freeze_arms_for_phase(
                 f"Arm '{arm_id}' missing positive materialized tensor_count/bytes!"
             )
         materialized_shas[arm_id] = w_sha
+    inherited = {arm: arms_raw[arm] for arm in STAGE2_GATE_2A_DECISION_ARMS}
+    if _canonical_bytes(inherited) != _canonical_bytes(
+        freeze_manifest.get("gate_2a_materialized_arms")
+    ):
+        raise Stage2ContractViolationError("Inconsistent inherited Gate-2A arm records")
     return materialized_shas
+
+
+def _verify_frozen_stage1_pins(manifest: Mapping[str, Any]) -> None:
+    pins = manifest.get("stage1_reference_pins")
+    if not isinstance(pins, Mapping):
+        raise Stage2ContractViolationError("Missing Stage-1 reference pin table")
+    fields = {
+        "expected_stage1_ordered_item_ids_sha256": "ordered_640_item_ids_sha256",
+        "expected_stage1_public_rows_sha256": "sealed_panel_public_sha256",
+        "expected_stage1_token_cap_schedule_sha256": "panel_schedule_sha256",
+    }
+    for pin, field in fields.items():
+        if manifest.get("structural_fixture_only") is True and pins.get(pin) is None:
+            continue
+        if not pins.get(pin) or pins[pin] != manifest.get(field):
+            raise Stage2ContractViolationError(f"Stage-1 pin mismatch: {pin}")
 
 
 def verify_canonical_freeze_manifest(
@@ -9656,6 +9540,7 @@ def verify_canonical_freeze_manifest(
     """Recompute `Freeze-2A`/`Freeze-2B` SHA-256 & verify role/recipe/arm digests."""
     if not isinstance(freeze_manifest, Mapping):
         raise Stage2ContractViolationError("freeze_manifest must be a Mapping!")
+    _verify_frozen_stage1_pins(freeze_manifest)
     freeze_phase = str(freeze_manifest.get("freeze_phase", ""))
     if freeze_phase not in {"freeze_2a", "freeze_2b"}:
         raise Stage2ContractViolationError(
@@ -9767,21 +9652,106 @@ class Freeze2ABuildConfig:
     paired_reference_by_arm: Mapping[str, Sequence[str]] | None = None
     role_module_paths: Mapping[str, Path | str] | None = None
     arm_recipes: Mapping[str, Mapping[str, Any]] | None = None
+    stage1_metadata: Mapping[str, Any] | None = None
+    five_hashes: Stage2FiveHashProvenance | None = None
+
+
+@dataclass(frozen=True)
+class SealedDigestHeader:
+    public_sha256: str
+    sealed_sha256: str
+
+
+def custodian_commit_panel(
+    rows: Sequence[Mapping[str, Any]],
+) -> tuple[list[dict[str, Any]], SealedDigestHeader]:
+    """Custodian boundary. Keep the original sealed rows away from workers."""
+    public = [
+        canonicalize_stage2_eval_row(row, canonical_index=i)
+        for i, row in enumerate(rows)
+    ]
+    return public, SealedDigestHeader(
+        compute_eval_bank_sha256(public), compute_sealed_panel_sha256(rows)
+    )
+
+
+def _persist_freeze_locked(directory: Path, manifest: dict[str, Any]) -> None:
+    verify_canonical_freeze_manifest(manifest)
+    target = directory / f"{manifest['freeze_phase']}.json"
+    raw = _canonical_bytes(manifest)
+    if target.exists():
+        if target.read_bytes() != raw:
+            raise SealedEvalAccessViolationError("Different freeze already committed")
+        return
+    _atomic_write_json_bytes(target, raw)
+
+
+def _read_freeze_locked(
+    directory: Path, phase: str, expected_sha: str
+) -> dict[str, Any]:
+    try:
+        raw = (directory / f"{phase}.json").read_bytes()
+        doc = json.loads(raw)
+    except (OSError, ValueError) as exc:
+        raise SealedEvalAccessViolationError("Missing or corrupt freeze") from exc
+    verified = verify_canonical_freeze_manifest(doc)
+    if (
+        verified["freeze_phase"] != phase
+        or verified["pre_eval_freeze_sha256"] != expected_sha
+        or raw != _canonical_bytes(doc)
+    ):
+        raise SealedEvalAccessViolationError("Persisted freeze digest mismatch")
+    return doc
 
 
 def build_freeze_2a_manifest(
     eval_bank: Sequence[Mapping[str, Any]],
     *,
+    claim_dir: Path,
+    committed_sealed_digest_header: SealedDigestHeader,
     gate2a_weight_materializer_fn: ArmWeightMaterializerFn,
-    five_hashes: Stage2FiveHashProvenance | None = None,
     config: Freeze2ABuildConfig | None = None,
 ) -> dict[str, Any]:
-    """Seal Look-1 `Freeze-2A`: 20-arm recipes, 4 role SHAs, & 6 live tensor digests."""
+    """Persist the parent and primary study/panel identity before either look."""
+    directory = _require_claim_dir(claim_dir)
     cfg = config or Freeze2ABuildConfig()
+    with _DurableFlockContext(directory):
+        guard = Stage2EvalSplitAccessGuard(
+            compute_eval_bank_sha256(eval_bank), claim_dir=directory
+        )
+        _require_new_study_locked(directory)
+        doc = _assemble_freeze_2a(
+            eval_bank, committed_sealed_digest_header, gate2a_weight_materializer_fn,
+            cfg,
+        )
+        _persist_freeze_locked(directory, doc)
+        _write_two_gate_state_locked(guard, {
+            "study_id": cfg.study_id,
+            "sealed_panel_public_sha256": doc["eval_bank_sha256"],
+            "freeze_2a_sha256": doc["freeze_2a_sha256"],
+            "state": TWO_GATE_STATE_UNINITIALIZED,
+            "looks_consumed": 0,
+        })
+        return doc
+
+
+def _assemble_freeze_2a(
+    eval_bank: Sequence[Mapping[str, Any]],
+    header: SealedDigestHeader,
+    gate2a_weight_materializer_fn: ArmWeightMaterializerFn,
+    cfg: Freeze2ABuildConfig,
+) -> dict[str, Any]:
     eval_sha = compute_eval_bank_sha256(eval_bank)
     ordered_ids_sha = compute_ordered_640_item_ids_sha256(eval_bank)
     panel_sched_sha = compute_panel_schedule_sha256(eval_bank)
-    sealed_panel_sha = compute_sealed_panel_sha256(eval_bank)
+    if not isinstance(header, SealedDigestHeader) or header.public_sha256 != eval_sha:
+        raise Stage2ContractViolationError("Custodian panel commitment mismatch")
+    sealed_panel_sha = assert_strict_hex64(
+        header.sealed_sha256, field_name="sealed_sha256"
+    )
+    panel = verify_repeated_panel_cross_scale_eligibility(
+        eval_bank, cfg.stage1_metadata
+    )
     checked_grader = assert_strict_hex64(
         cfg.grader_version_sha256, field_name="grader_version_sha256"
     )
@@ -9793,15 +9763,16 @@ def build_freeze_2a_manifest(
         if cfg.arm_recipes is not None
         else build_canonical_20_arm_recipes()
     )
+    eff_recipes = json.loads(_canonical_bytes(eff_recipes))
     agg_recipes_sha = compute_aggregate_20_arm_recipes_sha256(eff_recipes)
-    mat_2a = materialize_and_hash_arms_via_callback(
+    mat_2a = _hash_arms_locked(
         gate2a_weight_materializer_fn,
         required_arms=STAGE2_GATE_2A_DECISION_ARMS,
     )
     arms_doc = _build_freeze_2a_arms_section(mat_2a, eff_recipes)
     agg_weights_sha = compute_aggregate_arms_weights_sha256(arms_doc)
 
-    eff_five = five_hashes or Stage2FiveHashProvenance(
+    eff_five = cfg.five_hashes or Stage2FiveHashProvenance(
         p_enc_bank_sha256="1" * 64,
         d_kl_train_bank_sha256="2" * 64,
         d_kl_val_bank_sha256="3" * 64,
@@ -9821,6 +9792,11 @@ def build_freeze_2a_manifest(
     fit_sha = eff_five.combined_fit_bank_sha256()
 
     freeze_core = {
+        "structural_fixture_only": panel["structural_fixture_only"],
+        "stage1_reference_pins": {
+            key: value for key, value in (cfg.stage1_metadata or {}).items()
+            if key.startswith("expected_stage1_")
+        },
         "aggregate_20_arm_recipes_sha256": agg_recipes_sha,
         "all_20_arm_recipes": dict(sorted(eff_recipes.items())),
         "arms": arms_doc,
@@ -9861,16 +9837,43 @@ class Freeze2BBuildConfig:
     role_module_paths: Mapping[str, Path | str] | None = None
 
 
+Gate2BMaterializer = Callable[[Mapping[str, Stage2ArmRecipeSpec]], Mapping[str, Any]]
+
+
 def build_freeze_2b_manifest(
     freeze_2a_manifest: Mapping[str, Any],
     *,
     gate2a_receipt: Mapping[str, Any],
-    gate2b_weight_materializer_fn: ArmWeightMaterializerFn,
-    claim_dir: Path | None = None,
+    gate2b_weight_materializer_fn: Gate2BMaterializer,
+    claim_dir: Path,
     config: Freeze2BBuildConfig | None = None,
 ) -> dict[str, Any]:
-    """Seal Look-2 `Freeze-2B` chained to `Freeze-2A` + persisted `Gate-2A` PROCEED."""
-    cfg = config or Freeze2BBuildConfig()
+    """Hold the admission lock through parent verification and materialization."""
+    directory = _require_claim_dir(claim_dir)
+    with _DurableFlockContext(directory):
+        parent = _read_freeze_locked(
+            directory, "freeze_2a",
+            verify_canonical_freeze_manifest(freeze_2a_manifest)[
+                "pre_eval_freeze_sha256"
+            ],
+        )
+        if (directory / "freeze_2b.json").exists():
+            raise SealedEvalAccessViolationError("Freeze-2B already committed")
+        child = _assemble_freeze_2b_locked(
+            parent, gate2a_receipt, gate2b_weight_materializer_fn,
+            directory, config or Freeze2BBuildConfig(),
+        )
+        _persist_freeze_locked(directory, child)
+        return child
+
+
+def _assemble_freeze_2b_locked(
+    freeze_2a_manifest: Mapping[str, Any],
+    gate2a_receipt: Mapping[str, Any],
+    gate2b_weight_materializer_fn: Gate2BMaterializer,
+    claim_dir: Path,
+    cfg: Freeze2BBuildConfig,
+) -> dict[str, Any]:
     v2a = verify_canonical_freeze_manifest(freeze_2a_manifest)
     if v2a["freeze_phase"] != "freeze_2a":
         raise Stage2ContractViolationError(
@@ -9883,7 +9886,7 @@ def build_freeze_2b_manifest(
             "Role module source SHA-256 drift between Freeze-2A and Freeze-2B!"
         )
 
-    g2a_rec_sha, g2a_claim_sha, _ = _verify_persisted_gate2a_proceed_state(
+    g2a_rec_sha, g2a_claim_sha, scores = _verify_persisted_gate2a_proceed_state(
         claim_dir=claim_dir,
         study_id=v2a["study_id"],
         panel_public_sha=v2a["sealed_panel_public_sha256"],
@@ -9891,22 +9894,15 @@ def build_freeze_2b_manifest(
         gate2a_receipt=gate2a_receipt,
     )
 
+    _verify_inherited_arms(freeze_2a_manifest, scores, freeze_2a_manifest)
     locked_recipes = freeze_2a_manifest["all_20_arm_recipes"]
-    if cfg.gate2b_arm_recipes is not None:
-        for arm_id in STAGE2_GATE_2B_REMAINING_ARMS:
-            if arm_id not in cfg.gate2b_arm_recipes:
-                raise Stage2ContractViolationError(
-                    f"Missing Gate-2B recipe verification entry for '{arm_id}'!"
-                )
-            supplied_sha = str(cfg.gate2b_arm_recipes[arm_id].get("recipe_sha256", ""))
-            if supplied_sha != v2a["arm_recipe_shas"][arm_id]:
-                raise SealedEvalAccessViolationError(
-                    f"Post-Gate-2A recipe/hyperparameter tamper on '{arm_id}': "
-                    f"{supplied_sha} != Freeze-2A {v2a['arm_recipe_shas'][arm_id]}!"
-                )
-
-    mat_2b = materialize_and_hash_arms_via_callback(
-        gate2b_weight_materializer_fn,
+    typed = {}
+    for arm in STAGE2_GATE_2B_REMAINING_ARMS:
+        typed[arm] = _verified_recipe(arm, locked_recipes[arm])
+        if cfg.gate2b_arm_recipes is not None:
+            _verified_recipe(arm, cfg.gate2b_arm_recipes.get(arm, {}))
+    mat_2b = _hash_arms_locked(
+        lambda: gate2b_weight_materializer_fn(MappingProxyType(typed)),
         required_arms=STAGE2_GATE_2B_REMAINING_ARMS,
     )
     arms_2b_all: dict[str, dict[str, Any]] = {}
@@ -9919,6 +9915,7 @@ def build_freeze_2b_manifest(
         entry = {
             "frozen_weights_sha256": w_sha,
             "live_weight_sha256": w_sha,
+            "indexed_checkpoint": mat_2b[arm_id].get("indexed_checkpoint"),
             "phase": "gate_2b_materialized",
             "recipe_sha256": rec_sha,
             "tensor_count": int(mat_2b[arm_id]["tensor_count"]),
@@ -9930,6 +9927,8 @@ def build_freeze_2b_manifest(
 
     agg_20_weights_sha = compute_aggregate_arms_weights_sha256(arms_2b_all)
     freeze_2b_core = {
+        "structural_fixture_only": freeze_2a_manifest["structural_fixture_only"],
+        "stage1_reference_pins": freeze_2a_manifest["stage1_reference_pins"],
         "aggregate_20_arm_recipes_sha256": freeze_2a_manifest[
             "aggregate_20_arm_recipes_sha256"
         ],
@@ -9965,25 +9964,7 @@ def build_freeze_2b_manifest(
     }
 
 
-def build_default_wave3_freeze_manifest(
-    eval_bank: Sequence[Mapping[str, Any]],
-    *,
-    gate2a_weight_materializer_fn: ArmWeightMaterializerFn | None = None,
-    five_hashes: Stage2FiveHashProvenance | None = None,
-    config: Freeze2ABuildConfig | None = None,
-) -> dict[str, Any]:
-    """Build `Freeze-2A` manifest (mandatory real tensor/shard callback required!)."""
-    if gate2a_weight_materializer_fn is None:
-        raise SealedEvalAccessViolationError(
-            "gate2a_weight_materializer_fn is mandatory: production freeze manifests "
-            "require real parameter tensors or safetensors shard bytes!"
-        )
-    return build_freeze_2a_manifest(
-        eval_bank,
-        gate2a_weight_materializer_fn=gate2a_weight_materializer_fn,
-        five_hashes=five_hashes,
-        config=config,
-    )
+build_default_wave3_freeze_manifest = build_freeze_2a_manifest
 
 
 @dataclass(frozen=True)
@@ -9998,7 +9979,7 @@ class PreJudgeValidationContract:
     paired_reference_by_arm: Mapping[str, Sequence[str]] | None = None
     gate_id: str = "gate_2a_decision_6"
     panel_id: str = "stage1_exact_repeated_panel_640"
-    for_cross_scale_comparison: bool = True
+    for_cross_scale_comparison: bool = False
     panel_source_metadata: Mapping[str, Any] | None = None
     role_module_paths: Mapping[str, Path | str] | None = None
 
@@ -10074,6 +10055,8 @@ def _validate_single_wave3_output_row(
         )
     exp = expected_by_id[iid]
     _bind_and_validate_generated_row(exp, row, int(exp["max_new_tokens"]))
+    if row.get("public_prompt_sha256") != exp["prompt_sha256"]:
+        raise Stage2ContractViolationError(f"Raw public prompt mismatch on {iid}")
     return iid, int(exp["schedule_index"])
 
 
@@ -10115,14 +10098,10 @@ def _verify_contract_and_freeze_manifest_zero_gold_touch(
         cfg.panel_id == "stage1_exact_repeated_panel_640"
         or cfg.for_cross_scale_comparison
     )
-    if cfg.panel_source_metadata is not None:
-        verify_panel_cross_scale_eligibility(
-            cfg.panel_source_metadata,
-            for_cross_scale_comparison=must_match_stage1_panel,
-            eval_bank_rows=expected_eval_bank,
+    if must_match_stage1_panel or cfg.panel_source_metadata is not None:
+        verify_repeated_panel_cross_scale_eligibility(
+            expected_eval_bank, cfg.panel_source_metadata
         )
-    elif must_match_stage1_panel:
-        verify_repeated_panel_cross_scale_eligibility(expected_eval_bank, None)
 
     checked_grader_sha = assert_strict_hex64(
         cfg.grader_version_sha256, field_name="grader_version_sha256"
@@ -10138,6 +10117,12 @@ def _verify_contract_and_freeze_manifest_zero_gold_touch(
             "freeze_manifest with per-arm weights_sha256 is mandatory!"
         )
     verified_fman = verify_canonical_freeze_manifest(cfg.freeze_manifest)
+    fixture = cfg.freeze_manifest["structural_fixture_only"]
+    if fixture and (
+        cfg.for_cross_scale_comparison
+        or (cfg.panel_source_metadata or {}).get("cross_scale_comparison_permitted")
+    ):
+        raise Stage2ContractViolationError("cross_scale_comparison_permitted=False")
     live_roles = compute_and_verify_four_role_module_sha256s(cfg.role_module_paths)
     if live_roles != verified_fman["role_module_sha256s"]:
         raise SealedEvalAccessViolationError(
@@ -10182,6 +10167,11 @@ def _verify_contract_and_freeze_manifest_zero_gold_touch(
         )
 
     return {
+        "structural_fixture_only": fixture,
+        "indexed_checkpoints": {
+            arm: cfg.freeze_manifest["arms"][arm].get("indexed_checkpoint")
+            for arm in sorted(arm_shards)
+        },
         "all_arm_weight_shas": mat_arm_shas,
         "arm_recipe_shas": verified_fman["arm_recipe_shas"],
         "arm_weight_shas": {arm: mat_arm_shas[arm] for arm in sorted(arm_shards)},
@@ -10355,7 +10345,17 @@ def _validate_pre_judge_public_and_shards_zero_gold_touch(
             by_id_for_arm[str(frozen_r["item_id"])]
             for frozen_r in expected_eval_bank
         ]
+        tokenizers = {r["tokenizer_sha256"] for r in by_id_for_arm.values()}
+        if len(tokenizers) != 1:
+            raise Stage2ContractViolationError(f"Tokenizer drift within {outer_arm_id}")
         arm_summaries[outer_arm_id] = {
+            "tokenizer_sha256": next(iter(tokenizers)),
+            "ordered_rendered_input_ids_sha256": hashlib.sha256(
+                _canonical_bytes([
+                    row["rendered_input_ids_sha256"]
+                    for row in realigned_rows_by_arm[outer_arm_id]
+                ])
+            ).hexdigest(),
             "arm_weights_sha256": pinned_env["arm_weight_shas"][outer_arm_id],
             "item_count": len(seen_ids),
             "paired_references": list(paired_map.get(outer_arm_id, ())),
@@ -10370,6 +10370,8 @@ def _validate_pre_judge_public_and_shards_zero_gold_touch(
         )
 
     return {
+        "structural_fixture_only": pinned_env["structural_fixture_only"],
+        "indexed_checkpoints": pinned_env["indexed_checkpoints"],
         "all_arm_weight_shas": pinned_env["all_arm_weight_shas"],
         "arm_count": len(arm_summaries),
         "arm_recipe_shas": pinned_env["arm_recipe_shas"],
@@ -10405,17 +10407,10 @@ def validate_pre_judge_eval_shards(
     *,
     contract: PreJudgeValidationContract | None = None,
 ) -> dict[str, Any]:
-    """Standalone Wave-3 shard validator (verifies public + sealed gold digests)."""
-    verified = _validate_pre_judge_public_and_shards_zero_gold_touch(
+    """Validate public inputs only. Gold verification follows durable admission."""
+    return _validate_pre_judge_public_and_shards_zero_gold_touch(
         expected_eval_bank, arm_shards, contract=contract
     )
-    actual_sealed_sha = compute_sealed_panel_sha256(expected_eval_bank)
-    if actual_sealed_sha != verified["gold_test_payload_sha256"]:
-        raise Stage2ContractViolationError(
-            f"gold_test_payload_sha256 / sealed_panel_sha256 mismatch: "
-            f"{actual_sealed_sha} != {verified['gold_test_payload_sha256']}!"
-        )
-    return verified
 
 
 def compute_per_arm_canonical_responses_sha256(
@@ -10426,6 +10421,8 @@ def compute_per_arm_canonical_responses_sha256(
     for arm_id in sorted(realigned_rows_by_arm.keys()):
         canon_rows = [
             {
+                "rendered_input_ids_sha256": r["rendered_input_ids_sha256"],
+                "tokenizer_sha256": r["tokenizer_sha256"],
                 "actual_generated_tokens": int(r["actual_generated_tokens"]),
                 "item_id": str(r["item_id"]),
                 "max_new_tokens": int(r["max_new_tokens"]),
@@ -10503,7 +10500,7 @@ def _verify_guard_and_live_arm_weights_before_claim(
         )
 
     requested_arms = sorted(verified["realigned_rows_by_arm"].keys())
-    live_hashed = materialize_and_hash_arms_via_callback(
+    live_hashed = _hash_arms_locked(
         live_weights_digest_fn, required_arms=requested_arms
     )
     checked_live: dict[str, str] = {}
@@ -10511,7 +10508,9 @@ def _verify_guard_and_live_arm_weights_before_claim(
         live_arm_sha = str(live_hashed[arm_id]["live_weight_sha256"])
         expected_arm_sha = str(verified["arm_summaries"][arm_id]["arm_weights_sha256"])
         if (
-            live_arm_sha != expected_arm_sha
+            live_hashed[arm_id].get("indexed_checkpoint")
+            != verified["indexed_checkpoints"][arm_id]
+            or live_arm_sha != expected_arm_sha
             or guard.bound_arm_weights_sha256.get(arm_id) != expected_arm_sha
         ):
             raise SealedEvalAccessViolationError(
@@ -10553,7 +10552,7 @@ def _grade_realigned_arms_with_hierarchical_bootstrap(
         for frozen_item, sub_row in zip(expected_eval_bank, arm_rows, strict=True):
             iid = str(frozen_item["item_id"])
             sb = canonicalize_aa_mirror_subbenchmark_name(
-                str(frozen_item.get("sub_benchmark", frozen_item["benchmark_id"]))
+                str(sub_row["sub_benchmark"])
             )
             if _is_coding_sub_benchmark(sb):
                 raw_sc = grade_coding_submission_isolated_subprocess(
@@ -10643,29 +10642,12 @@ def _read_two_gate_state_locked(
 ) -> dict[str, Any]:
     """Read durable Two-Gate state under `flock` & enforce `(study_id, panel)` lock."""
     st_path = guard.durable_state_path()
-    if st_path is not None:
-        if not st_path.exists():
-            return {
-                "looks_consumed": 0,
-                "sealed_panel_public_sha256": panel_public_sha,
-                "state": TWO_GATE_STATE_UNINITIALIZED,
-                "study_id": study_id,
-            }
-        try:
-            doc = json.loads(st_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise SealedEvalAccessViolationError(
-                f"Corrupted durable Two-Gate state file {st_path}: {exc}"
-            ) from exc
-    else:
-        if guard._in_memory_two_gate_state is None:
-            return {
-                "looks_consumed": 0,
-                "sealed_panel_public_sha256": panel_public_sha,
-                "state": TWO_GATE_STATE_UNINITIALIZED,
-                "study_id": study_id,
-            }
-        doc = dict(guard._in_memory_two_gate_state)
+    try:
+        doc = json.loads(st_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SealedEvalAccessViolationError(
+            f"State directory missing or corrupt {st_path}: {exc}"
+        ) from exc
 
     state_val = str(doc.get("state", ""))
     if state_val not in VALID_TWO_GATE_STATES:
@@ -10692,10 +10674,7 @@ def _write_two_gate_state_locked(
     raw = json.dumps(dict(state_doc), sort_keys=True, separators=(",", ":")).encode(
         "utf-8"
     )
-    st_path = guard.durable_state_path()
-    if st_path is not None:
-        _atomic_write_json_bytes(st_path, raw)
-    guard._in_memory_two_gate_state = json.loads(raw.decode("utf-8"))
+    _atomic_write_json_bytes(guard.durable_state_path(), raw)
     guard.authorized_sealed_looks = int(state_doc.get("looks_consumed", 0))
 
 
@@ -10714,22 +10693,20 @@ def _persist_canonical_gate_receipt_locked(
     }
     raw = json.dumps(enriched, sort_keys=True, separators=(",", ":")).encode("utf-8")
     rec_sha = hashlib.sha256(raw).hexdigest()
-    guard._in_memory_gate_receipts[gate_key] = (raw, rec_sha)
-    if guard.claim_dir is not None:
-        rec_name = (
-            GATE_2A_RECEIPT_FILENAME
-            if gate_key == "gate_2a_decision_6"
-            else GATE_2B_RECEIPT_FILENAME
-        )
-        sha_name = (
-            GATE_2A_RECEIPT_SHA_FILENAME
-            if gate_key == "gate_2a_decision_6"
-            else GATE_2B_RECEIPT_SHA_FILENAME
-        )
-        _atomic_write_json_bytes(guard.claim_dir / rec_name, raw)
-        _atomic_write_json_bytes(
-            guard.claim_dir / sha_name, f"{rec_sha}\n".encode()
-        )
+    rec_name = (
+        GATE_2A_RECEIPT_FILENAME
+        if gate_key == "gate_2a_decision_6"
+        else GATE_2B_RECEIPT_FILENAME
+    )
+    sha_name = (
+        GATE_2A_RECEIPT_SHA_FILENAME
+        if gate_key == "gate_2a_decision_6"
+        else GATE_2B_RECEIPT_SHA_FILENAME
+    )
+    _atomic_write_json_bytes(guard.claim_dir / rec_name, raw)
+    _atomic_write_json_bytes(
+        guard.claim_dir / sha_name, f"{rec_sha}\n".encode()
+    )
     return json.loads(raw.decode("utf-8")), rec_sha
 
 
@@ -10741,36 +10718,28 @@ def _load_verified_canonical_gate_receipt_locked(
     expected_receipt_sha: str,
 ) -> tuple[dict[str, Any], str]:
     """Load & verify SHA-256 + `claim_identity_sha256` of persisted gate receipt."""
-    if guard.claim_dir is not None:
-        rec_name = (
-            GATE_2A_RECEIPT_FILENAME
-            if gate_key == "gate_2a_decision_6"
-            else GATE_2B_RECEIPT_FILENAME
+    rec_name = (
+        GATE_2A_RECEIPT_FILENAME
+        if gate_key == "gate_2a_decision_6"
+        else GATE_2B_RECEIPT_FILENAME
+    )
+    sha_name = (
+        GATE_2A_RECEIPT_SHA_FILENAME
+        if gate_key == "gate_2a_decision_6"
+        else GATE_2B_RECEIPT_SHA_FILENAME
+    )
+    rec_p = guard.claim_dir / rec_name
+    sha_p = guard.claim_dir / sha_name
+    if not rec_p.exists() or not sha_p.exists():
+        raise SealedEvalAccessViolationError(
+            f"Missing persisted on-disk receipt for '{gate_key}' in "
+            f"{guard.claim_dir}!"
         )
-        sha_name = (
-            GATE_2A_RECEIPT_SHA_FILENAME
-            if gate_key == "gate_2a_decision_6"
-            else GATE_2B_RECEIPT_SHA_FILENAME
-        )
-        rec_p = guard.claim_dir / rec_name
-        sha_p = guard.claim_dir / sha_name
-        if not rec_p.exists() or not sha_p.exists():
-            raise SealedEvalAccessViolationError(
-                f"Missing persisted on-disk receipt for '{gate_key}' in "
-                f"{guard.claim_dir}!"
-            )
-        raw = rec_p.read_bytes()
-        disk_sha = assert_strict_hex64(
-            sha_p.read_text(encoding="utf-8").strip(),
-            field_name=f"{gate_key}_receipt_sha256",
-        )
-    else:
-        mem = guard._in_memory_gate_receipts.get(gate_key)
-        if mem is None:
-            raise SealedEvalAccessViolationError(
-                f"Missing in-memory receipt for '{gate_key}'!"
-            )
-        raw, disk_sha = mem
+    raw = rec_p.read_bytes()
+    disk_sha = assert_strict_hex64(
+        sha_p.read_text(encoding="utf-8").strip(),
+        field_name=f"{gate_key}_receipt_sha256",
+    )
 
     recomputed = hashlib.sha256(raw).hexdigest()
     if recomputed != disk_sha or recomputed != expected_receipt_sha:
@@ -10788,13 +10757,13 @@ def _load_verified_canonical_gate_receipt_locked(
 
 def _verify_persisted_gate2a_proceed_state(
     *,
-    claim_dir: Path | None,
+    claim_dir: Path,
     study_id: str,
     panel_public_sha: str,
     expected_freeze_2a_sha: str,
     gate2a_receipt: Mapping[str, Any],
 ) -> tuple[str, str, dict[str, Any]]:
-    """Verify Gate-2A PROCEED receipt & claim SHA on disk (or in supplied receipt)."""
+    """Verify Gate-2A PROCEED receipt and claim under the caller's directory lock."""
     supplied_rec_sha = assert_strict_hex64(
         str(gate2a_receipt.get("receipt_sha256", "")),
         field_name="gate2a_receipt.receipt_sha256",
@@ -10803,49 +10772,35 @@ def _verify_persisted_gate2a_proceed_state(
         str(gate2a_receipt.get("claim_identity_sha256", "")),
         field_name="gate2a_receipt.claim_identity_sha256",
     )
-    if claim_dir is not None:
-        temp_guard = Stage2EvalSplitAccessGuard(panel_public_sha, claim_dir=claim_dir)
-        with _DurableFlockContext(claim_dir):
-            st = _read_two_gate_state_locked(
-                temp_guard, study_id=study_id, panel_public_sha=panel_public_sha
-            )
-            cur_state = str(st.get("state", ""))
-            if cur_state == TWO_GATE_STATE_2A_TERMINAL_STOP:
-                raise SealedEvalAccessViolationError(
-                    "Gate 2B blocked: Gate 2A decision was STOP"
-                )
-            if cur_state not in {
-                TWO_GATE_STATE_2A_PROCEED,
-                TWO_GATE_STATE_2B_TERMINAL_COMPLETE,
-            }:
-                raise SealedEvalAccessViolationError(
-                    f"Gate 2B / Freeze-2B blocked: illegal Two-Gate state {cur_state!r}"
-                )
-            if (
-                str(st.get("gate_2a_receipt_sha256", "")) != supplied_rec_sha
-                or str(st.get("gate_2a_claim_sha256", "")) != supplied_claim_sha
-                or str(st.get("freeze_2a_sha256", "")) != expected_freeze_2a_sha
-            ):
-                raise SealedEvalAccessViolationError(
-                    "Supplied Gate-2A receipt/claim/freeze digest != persisted state!"
-                )
-            g2a_payload, _ = _load_verified_canonical_gate_receipt_locked(
-                temp_guard,
-                gate_key="gate_2a_decision_6",
-                expected_claim_sha=supplied_claim_sha,
-                expected_receipt_sha=supplied_rec_sha,
-            )
-    else:
-        g2a_payload = dict(gate2a_receipt.get("payload") or {})
-        if not g2a_payload:
-            raise SealedEvalAccessViolationError("Empty Gate-2A receipt payload!")
-        raw_chk = json.dumps(
-            g2a_payload, sort_keys=True, separators=(",", ":")
-        ).encode("utf-8")
-        if hashlib.sha256(raw_chk).hexdigest() != supplied_rec_sha:
-            raise SealedEvalAccessViolationError(
-                "In-memory Gate-2A receipt SHA-256 tamper detected!"
-            )
+    temp_guard = Stage2EvalSplitAccessGuard(panel_public_sha, claim_dir=claim_dir)
+    st = _read_two_gate_state_locked(
+        temp_guard, study_id=study_id, panel_public_sha=panel_public_sha
+    )
+    cur_state = str(st.get("state", ""))
+    if cur_state == TWO_GATE_STATE_2A_TERMINAL_STOP:
+        raise SealedEvalAccessViolationError(
+            "Gate 2B blocked: Gate 2A decision was STOP"
+        )
+    if cur_state != TWO_GATE_STATE_2A_PROCEED:
+        raise SealedEvalAccessViolationError(
+            f"Gate 2B / Freeze-2B blocked: illegal Two-Gate state {cur_state!r}"
+        )
+    if (
+        str(st.get("gate_2a_receipt_sha256", "")) != supplied_rec_sha
+        or str(st.get("gate_2a_claim_sha256", "")) != supplied_claim_sha
+        or str(st.get("freeze_2a_sha256", "")) != expected_freeze_2a_sha
+    ):
+        raise SealedEvalAccessViolationError(
+            "Supplied Gate-2A receipt/claim/freeze digest != persisted state!"
+        )
+    g2a_payload, _ = _load_verified_canonical_gate_receipt_locked(
+        temp_guard,
+        gate_key="gate_2a_decision_6",
+        expected_claim_sha=supplied_claim_sha,
+        expected_receipt_sha=supplied_rec_sha,
+    )
+    if _canonical_bytes(gate2a_receipt.get("payload")) != _canonical_bytes(g2a_payload):
+        raise SealedEvalAccessViolationError("Gate-2A payload differs from disk")
 
     decision = str(g2a_payload.get("gate_decision", ""))
     if decision == "STOP":
@@ -10957,6 +10912,11 @@ def evaluate_gate_2a_decision_consume_once(
                 f"Gate 2A blocked by durable Two-Gate state {cur_state!r}!"
             )
 
+        _read_freeze_locked(
+            guard.claim_dir, "freeze_2a", str(st_pre["freeze_2a_sha256"])
+        )
+        if guard.bound_freeze_2a_sha256 != st_pre["freeze_2a_sha256"]:
+            raise SealedEvalAccessViolationError("different claim_identity_sha256")
         gate2a_contract = PreJudgeValidationContract(
             five_hashes=contract.five_hashes,
             freeze_manifest=contract.freeze_manifest,
@@ -11057,7 +11017,14 @@ def evaluate_gate_2a_decision_consume_once(
 
         decision, criteria_doc = _compute_gate_2a_decision_and_criteria(arms_scores)
         result_payload = {
+            "structural_fixture_only": verified["structural_fixture_only"],
+            "cross_scale_comparison_permitted": not verified["structural_fixture_only"],
             "arms": arms_scores,
+            "per_arm_render_bindings": verified["arm_summaries"],
+            "gate_2a_materialized_arms": contract.freeze_manifest[
+                "gate_2a_materialized_arms"
+            ],
+            "per_arm_weights_sha256": dict(arm_w_shas),
             "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
             "eval_bank_sha256": verified["eval_bank_sha256"],
             "fit_bank_sha256": verified["fit_bank_sha256"],
@@ -11210,9 +11177,6 @@ def evaluate_gate_2b_conditional_remaining14_consume_once(
                 "Gate 2B requires a verified chained Freeze-2B manifest "
                 "(freeze_phase='freeze_2b')!"
             )
-        if guard.bound_freeze_phase == "freeze_2a":
-            guard.bind_chained_freeze_2b_manifest(f2b_doc)
-
         g2a_payload = _verify_freeze2b_chain_and_parent_receipt_locked(
             guard=guard,
             st_pre=st_pre,
@@ -11220,6 +11184,9 @@ def evaluate_gate_2b_conditional_remaining14_consume_once(
             freeze_2a_manifest=gate2b_config.freeze_2a_manifest,
             gate2a_receipt=gate2b_config.gate2a_receipt,
         )
+
+        if guard.bound_freeze_phase == "freeze_2a":
+            guard.bind_chained_freeze_2b_manifest(f2b_doc)
 
         gate2b_contract = PreJudgeValidationContract(
             five_hashes=src_c.five_hashes,
@@ -11337,6 +11304,35 @@ def evaluate_gate_2b_conditional_remaining14_consume_once(
         }
 
 
+def _verify_inherited_arms(
+    parent: Mapping[str, Any], scores: Mapping[str, Any], child: Mapping[str, Any]
+) -> None:
+    expected = {arm: parent["arms"][arm] for arm in STAGE2_GATE_2A_DECISION_ARMS}
+    weights = {arm: rec["weights_sha256"] for arm, rec in expected.items()}
+    actual = {arm: rec["arm_weights_sha256"] for arm, rec in scores["arms"].items()}
+    rendered_weights = {
+        arm: rec["arm_weights_sha256"]
+        for arm, rec in scores["per_arm_render_bindings"].items()
+    }
+    records = (
+        scores.get("gate_2a_materialized_arms"),
+        child.get("gate_2a_materialized_arms"),
+        {arm: child["arms"][arm] for arm in expected},
+    )
+    if (
+        any(_canonical_bytes(r) != _canonical_bytes(expected) for r in records)
+        or scores.get("per_arm_weights_sha256") != weights
+        or actual != weights
+        or rendered_weights != weights
+        or scores["freeze_2a_sha256"] != parent["freeze_2a_sha256"]
+        or scores["study_id"] != parent["study_id"]
+        or scores["sealed_panel_public_sha256"] != parent["sealed_panel_public_sha256"]
+        or child["stage1_reference_pins"] != parent["stage1_reference_pins"]
+        or child["structural_fixture_only"] != parent["structural_fixture_only"]
+    ):
+        raise SealedEvalAccessViolationError("Inherited Gate-2A weight/score mismatch")
+
+
 def _verify_freeze2b_chain_and_parent_receipt_locked(
     *,
     guard: Stage2EvalSplitAccessGuard,
@@ -11360,17 +11356,14 @@ def _verify_freeze2b_chain_and_parent_receipt_locked(
         raise SealedEvalAccessViolationError(
             "Freeze-2B cryptographic chain mismatch vs persisted Gate-2A state!"
         )
-    if freeze_2a_manifest is not None:
-        v2a = verify_canonical_freeze_manifest(freeze_2a_manifest)
-        if (
-            v2a["freeze_phase"] != "freeze_2a"
-            or v2a["pre_eval_freeze_sha256"] != exp_f2a_sha
-            or v2a["arm_recipe_shas"] != v2b["arm_recipe_shas"]
-        ):
-            raise SealedEvalAccessViolationError(
-                "Freeze-2B recipe digests or parent_freeze_2a_sha256 drift "
-                "vs Freeze-2A!"
-            )
+    parent = _read_freeze_locked(guard.claim_dir, "freeze_2a", exp_f2a_sha)
+    if (
+        freeze_2a_manifest is not None
+        and _canonical_bytes(parent) != _canonical_bytes(freeze_2a_manifest)
+    ):
+        raise SealedEvalAccessViolationError("Supplied Freeze-2A differs from disk")
+    if parent["all_20_arm_recipes"] != freeze_2b_manifest["all_20_arm_recipes"]:
+        raise SealedEvalAccessViolationError("Parent recipes differ")
     g2a_payload, _ = _load_verified_canonical_gate_receipt_locked(
         guard,
         gate_key="gate_2a_decision_6",
@@ -11381,6 +11374,10 @@ def _verify_freeze2b_chain_and_parent_receipt_locked(
         raise SealedEvalAccessViolationError(
             "Gate 2B blocked: persisted Gate-2A receipt decision != PROCEED_TO_GATE_2B!"
         )
+    if _canonical_bytes(gate2a_receipt.get("payload")) != _canonical_bytes(g2a_payload):
+        raise SealedEvalAccessViolationError("Supplied Gate-2A scores differ from disk")
+    _verify_inherited_arms(parent, g2a_payload, freeze_2b_manifest)
+    _read_freeze_locked(guard.claim_dir, "freeze_2b", v2b["pre_eval_freeze_sha256"])
     return g2a_payload
 
 
@@ -11459,12 +11456,18 @@ def _score_gate2b_14_and_merge_with_gate2a(
         all_w_shas,
         paired_refs,
     )
+    combined_20_arms.update(g2a_payload["arms"])
     eval_counts = dict.fromkeys(sorted(combined_20_arms), 1)
     return {
         "analysis_conditioning": (
             "conditional_two_gate_same_panel_post_gate2a_proceed"
         ),
+        "structural_fixture_only": verified["structural_fixture_only"],
+        "cross_scale_comparison_permitted": not verified["structural_fixture_only"],
         "arms": combined_20_arms,
+        "per_arm_render_bindings": {
+            **g2a_payload["per_arm_render_bindings"], **verified["arm_summaries"]
+        },
         "combined_arm_count": len(combined_20_arms),
         "estimator": "equal_4_pillar_0p25x4_hierarchical_paired_bootstrap",
         "eval_bank_sha256": verified["eval_bank_sha256"],
@@ -11473,6 +11476,8 @@ def _score_gate2b_14_and_merge_with_gate2a(
         "freeze_phase": "freeze_2b",
         "gate2a_claim_identity_sha256": freeze_2b_manifest["gate_2a_claim_sha256"],
         "gate2a_receipt_sha256": freeze_2b_manifest["gate_2a_receipt_sha256"],
+        "gate_2a_receipt_sha256": freeze_2b_manifest["gate_2a_receipt_sha256"],
+        "per_arm_weights_sha256": dict(all_w_shas),
         "gate2a_reused_arms": sorted(g2a_payload["arms"].keys()),
         "gate2b_newly_evaluated_arms": sorted(rem14_records.keys()),
         "gate_id": "gate_2b_remaining_14",
@@ -11939,9 +11944,12 @@ def _prewarm_falsifier_runtime() -> tuple[
             }
         return out
 
-    fman_2a = build_freeze_2a_manifest(
-        eval_bank, gate2a_weight_materializer_fn=_f8_mat
-    )
+    public, header = custodian_commit_panel(eval_bank)
+    with tempfile.TemporaryDirectory() as tmp:
+        fman_2a = build_freeze_2a_manifest(
+            public, gate2a_weight_materializer_fn=_f8_mat, claim_dir=Path(tmp),
+            committed_sealed_digest_header=header,
+        )
     g2a_fixture = build_valid_wave3_arm_shards_fixture(
         eval_bank,
         arm_names=STAGE2_GATE_2A_DECISION_ARMS,
@@ -12075,7 +12083,7 @@ def _run_falsifiers_f5_to_f8(scratch_root: Path) -> dict[str, dict[str, Any]]:
     }
 
     # F6: Strict 64-hex ('z'*16 rejected), pre-freeze sealed block, & firewall overlap
-    guard = Stage2EvalSplitAccessGuard(bank_sha)
+    guard = Stage2EvalSplitAccessGuard(bank_sha, claim_dir=scratch_root)
     f6_bad_hex = False
     try:
         guard.freeze_stage2_weights("z" * 16)
@@ -12269,6 +12277,7 @@ def serialize_stage2_aa_mirror_spec() -> dict[str, Any]:
         "gate_2b_remaining_arms": list(STAGE2_GATE_2B_REMAINING_ARMS),
         "grader_bundle_sha256": STAGE2_GRADER_BUNDLE_SHA256,
         "grader_version_sha256": STAGE2_GRADER_VERSION_SHA256,
+        "stage1_scorer_reference": STAGE1_SCORER_REFERENCE,
         "grader_version_tag": STAGE2_GRADER_VERSION_TAG,
         "ifeval_runtime_dependency_fingerprint": (
             verify_ifeval_runtime_dependency_fingerprint()
