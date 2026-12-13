@@ -35,7 +35,9 @@ import modal
 
 HERE = Path(__file__).resolve().parent
 REPO_ROOT = (
-    HERE.parents[1] if (HERE.parents[1] / "model_zoo").exists() else Path("/repo")
+    HERE.parents[1]
+    if len(HERE.parents) > 1 and (HERE.parents[1] / "model_zoo").exists()
+    else Path("/repo")
 )
 REMOTE_PKG = "/workspace/experiments/llm_weight_decoding"
 LOCAL_RUNS = REPO_ROOT / "model_zoo" / "runs" / "llm_weight_decoding"
