@@ -37,6 +37,10 @@ CONTROL_ARMS = ("Concept-Shuffled", "Concept-Permuted", "Noise-Concept-Stats")
 
 def variants(mode):
     """Weight arms, the concept-targeted arms, then generic and causal ablations."""
+    if mode == "confirmatory":
+        from experiments.probex.muat.confirmatory import ARMS
+
+        return list(ARMS)
     arms = ["ProbeX", "DSProbe"]
     if mode in ("muat", "ablations"):
         arms.extend([BEHAVIOR, "Concept-Hybrid"])
@@ -130,9 +134,11 @@ def train_tree(family, mode, device):
     concepts = uses_concepts(mode)
     train = load_fold(family, "train", device, concepts=concepts)
     val = load_fold(family, "val", device, concepts=concepts)
-    if set(ids(train)) & set(ids(val)):
-        raise ValueError("Training/validation overlap")
-    args = upstream.default_argument_parser().parse_args(
+    return fit_arms(family, variants(mode), train, val, device)
+
+
+def training_args(family):
+    return upstream.default_argument_parser().parse_args(
         [
             "--input_path",
             ".",
@@ -142,7 +148,12 @@ def train_tree(family, mode, device):
             str(family == "ResNet"),
         ]
     )
-    arms = variants(mode)
+
+
+def fit_arms(family, arms, train, val, device):
+    if set(ids(train)) & set(ids(val)):
+        raise ValueError("Training/validation overlap")
+    args = training_args(family)
     predictors = {}
     for arm in arms:
         if arm != "Train-Mean" and arm not in concept_models.CONCEPT_ARMS:
@@ -194,6 +205,10 @@ def evaluate(fitted, test, family, mode, target=None):
 
 def run(mode, folder, device="cuda"):
     """Freeze every tree's predictors before any test fold is opened."""
+    if mode == "confirmatory":
+        from experiments.probex.muat.confirmatory import run_confirmatory
+
+        return run_confirmatory(folder, device)
     concepts = uses_concepts(mode)
 
     def fit():
@@ -218,7 +233,7 @@ def run(mode, folder, device="cuda"):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=MODES, required=True)
+    parser.add_argument("--mode", choices=(*MODES, "confirmatory"), required=True)
     parser.add_argument("--confirm-gpu-approved", action="store_true")
     args = parser.parse_args()
     if not args.confirm_gpu_approved:

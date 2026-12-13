@@ -15,14 +15,15 @@ ROOT = Path(__file__).resolve().parents[2] if modal.is_local() else REMOTE
 CPU_SECONDS = 600
 GPU_SECONDS = 12600
 TREES = ("sane", "probex")
+GPU_MODES = ("reproduce", "muat", "ablations", "confirmatory")
 SANE_ZOOS = ("cnn", "resnet")
 PINS = {
     "sane": "888543c3edccd97c3e113907f4988abe6efb1a83",
     "probex": "e0b29aa590a04a2443040a2704b7fdbfdcd06a68",
 }
 BUNDLES = {
-    "sane": "9086bc1f58ca76ac5dee8c7ea9341e77a6290665a24902467369abfdd1cf28bf",
-    "probex": "0d5e1a6b3f7d15fda076dc78dfc0b5168b5859329c0b77d7eb9f8988a5bfdcfe",
+    "sane": "b4b3fd2cf9efbd4452413a587d34897ac86869df09d2f386b9d952952c006e28",
+    "probex": "803b99ee69df336181d2c9b157fbe985a80c8c100e71ee6a4b98e8c977d79ec2",
 }
 
 image = (
@@ -150,8 +151,10 @@ def evaluate(
     zoo: str = "all",
 ):
     started = time.monotonic()
-    if not confirm_gpu_approved or mode not in ("reproduce", "muat", "ablations"):
+    if not confirm_gpu_approved or mode not in GPU_MODES:
         raise ValueError("Approved GPU run required")
+    if mode == "confirmatory" and experiment != "probex":
+        raise ValueError("Confirmatory mode requires --experiment probex")
     if zoo not in (*SANE_ZOOS, "all"):
         raise ValueError(f"Unsupported zoo {zoo!r}")
     if zoo != "all" and experiment != "sane":
@@ -187,14 +190,14 @@ def main(
 ):
     if experiment not in (*TREES, "both"):
         raise ValueError(experiment)
+    if mode == "confirmatory" and experiment != "probex":
+        raise ValueError("Confirmatory mode requires --experiment probex")
     if zoo not in (*SANE_ZOOS, "all"):
         raise ValueError(zoo)
     if zoo != "all" and experiment != "sane":
         raise ValueError("--zoo selector requires --experiment sane")
     cpu = mode == "preflight"
-    if not cpu and (
-        not confirm_gpu_approved or mode not in ("reproduce", "muat", "ablations")
-    ):
+    if not cpu and (not confirm_gpu_approved or mode not in GPU_MODES):
         raise ValueError("Use an approved GPU mode and --confirm-gpu-approved")
 
     sys.path.insert(0, str(ROOT))

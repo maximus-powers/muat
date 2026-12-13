@@ -7,7 +7,11 @@ standalone LICENSE.txt. All supplied copyright and attribution notices remain.
 The original README follows the local introduction. The source snapshot omits
 assets, notebooks including outputs, packaging metadata and Git internals.
 
-[muat.patch](muat.patch) compares retained upstream files to the pinned archive.
+[muat.patch](muat.patch) records the exact code diff applied to the vendored
+Python files and scripts at this revision. [README.md](README.md) is project
+documentation with the upstream README appended. The patch excludes that
+documentation and all new project files.
+
 The two pretraining scripts dispatch before Ray imports when given `--mode`.
 The tokenizer drops unused Ray imports. Bare notebook cell markers in the
 property examples are comments. The original numerical kernels are unchanged.

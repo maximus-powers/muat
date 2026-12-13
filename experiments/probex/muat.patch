@@ -1,18 +1,3 @@
---- a/README.md
-+++ b/README.md
-@@ -1,3 +1,12 @@
-+# ProbeX on Model-J
-+
-+See [the full-weight experiment protocol](UPSTREAM_ORIGIN.md) for the pinned
-+source, setup, commands and interpretation of published results. The shared
-+[driver](../sane/modal_app.py) writes Markdown tables and JSON manifests to
-+the experiment volume. Use the protocol for this source-only snapshot.
-+
-+---
-+
- # Learning on Model Weights using Tree Experts
- Official PyTorch Implementation for the "Learning on Model Weights using Tree Experts" paper (CVPR 2025).  
- <p align="center">
 --- a/probex_datasets.py
 +++ b/probex_datasets.py
 @@ -2,7 +2,10 @@
