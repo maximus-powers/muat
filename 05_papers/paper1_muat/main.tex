@@ -1,0 +1,306 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,tabularx}
+\usepackage[letterpaper,margin=1.06in]{geometry}
+\usepackage[hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
+\usepackage{enumitem}
+\setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.4em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\s}{\sigma}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\err}[2]{\lVert #1\rVert_{#2}}
+\newcommand{\decl}[1]{{\small\ttfamily\detokenize{#1}}}
+\title{A Meta Universal Approximation Theorem}
+\author{Maximus Powers}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Can the values of an unknown function at two points determine the weights of a
+network realizing a prescribed change to that function? We give a constructive
+answer for two families parametrized by the unit square. In each family a single
+rectified linear decoder works uniformly over all subjects and all requested
+values of one coordinate. Its output has fixed dimension. Linear interpolation
+gives a uniform error of order \(m^{-2}\), plus an explicit term for observation
+error. Counterexamples distinguish three obstacles: loss of information at
+observation, ambiguity in the family of functions, and insufficient capacity of
+the network receiving the weights.
+\end{abstract}
+
+\section{The approximation problem}
+Classical universal approximation asks which functions can be approximated by
+varying the weights of a network \cite{cybenko,hornik}. Here the approximating
+map itself takes observations as input and returns weights. The quantifiers
+matter: the choice of decoder precedes the choice of the observed subject and
+the requested change. We specify both the family of subjects and the network in
+which the resulting weights are evaluated.
+
+Write \(I=[0,1]\), \(z=(u,v)\in I^2\), and \(\s(r)=\max(0,r)\). A request
+\(q\in I\) replaces \(u\) by \(q\) and retains \(v\). For a bounded real function
+\(h\) on \(D\), put \(\err{h}{D}=\sup_{x\in D}|h(x)|\).
+
+\paragraph{Two rays.}
+Let \(D_1=I\times\{0\}\), \(D_2=\{0\}\times I\), and \(D=D_1\cup D_2\).
+The subject and the network receiving two weights are respectively
+\[
+ F_{u,v}(x)=\s((1+u)x_1+(1+v)x_2-1),\qquad
+ G_{a,b}(x)=\s(a(x_1+b x_2)-1).
+\]
+The observations \(F_{u,v}(1,0)\) and \(F_{u,v}(0,1)\) read out \(u,v\).
+The exact weights for a request are \(a=1+q\), \(b=(1+v)/(1+q)\).
+Thus changing \(a\) also requires changing the coefficient multiplying \(x_2\)
+inside the parentheses.
+
+\paragraph{A bilinear coefficient.}
+Let \(P\) consist of pairs \((X,t)\) with \(X\in[-1,1]^{2\times2}\) and
+\(\abs t\le1\). Index rows and columns by \(0,1\). Set
+\[
+ L_{u,v}(X)=X_{00}+vX_{01}+uX_{10}+uvX_{11},\qquad
+ B_{u,v}(X,t)=\tfrac12\{\s(L_{u,v}(X)+t)+\s(L_{u,v}(X)-t)\}.
+\]
+For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
+read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
+depends only on \(v\).
+
+\newpage
+\section{A decoder made of linear splines}
+A direct realization of the requested weights involves a quotient in the first
+family and a product in the second. Both can be approximated with the same
+mesh. Put \(h=1/m\) for an integer \(m\ge1\). On the grid
+\(r_j=r_0+jh\), \(0\le j\le K\), let \(s_j=(f(r_{j+1})-f(r_j))/h\).
+The linear interpolant has the hinge representation
+\begin{equation}\label{eq:hinge}
+ H_f(x)=f(r_0)+s_0(x-r_0)+
+ \sum_{j=1}^{K-1}(s_j-s_{j-1})\,\s(x-r_j).
+\end{equation}
+Use \(S_m=H_{r\mapsto r^2}\) on \([-1,2]\) and \(R_m=H_{r\mapsto 1/r}\)
+on \([1,2]\). Define
+\[
+ M_m(x,y)=\tfrac14\{S_m(x+y)-S_m(x-y)\}.
+\]
+
+\begin{lemma}[Spline accuracy]\label{lem:spline}
+The square and reciprocal formulas have \(3m-1\) and \(m-1\) interior
+hinges, respectively. On their indicated intervals each interpolant exceeds
+or equals its target by at most \(1/(4m^2)\), and \(1/2\le R_m\le1\).
+For \(x,y\in I\), \(\abs{M_m(x,y)-xy}\le1/(16m^2)\).
+\end{lemma}
+\begin{proof}
+On a cell \([l,r]\) the active slopes in \eqref{eq:hinge} telescope to
+the chord slope. Subtracting the square from its chord at \(s\) gives
+\((s-l)(r-s)\). Subtracting \(1/s\) from its chord gives
+\((s-l)(r-s)/(lrs)\); on the reciprocal grid \(lrs\ge1\).
+Both numerators lie in \([0,h^2/4]\). The reciprocal chord lies between
+its endpoint values. Finally \(x+y,x-y\in[-1,2]\), and their two square
+interpolation errors belong to the same interval \([0,h^2/4]\). Their
+difference has magnitude at most \(h^2/4\). Division by four and the
+identity \((x+y)^2-(x-y)^2=4xy\) give the claim.
+\end{proof}
+
+\paragraph{Weights from observations.}
+In either family write \(s=(u+\delta_1,v+\delta_2)\) for the measured pair.
+Put \(c(r)=\max(0,\min(1,r))\), \(\hat v=c(s_2)\). For the two-ray network
+return
+\begin{equation}\label{eq:raydecoder}
+ a=1+q,\qquad d=R_m(a),\qquad b=d+M_m(\hat v,d).
+\end{equation}
+For the bilinear family return the two rows
+\begin{equation}\label{eq:bildecoder}
+ w_\pm=(1,\hat v,q,M_m(q,\hat v),\pm1).
+\end{equation}
+Writing \(p=(X_{00},X_{01},X_{10},X_{11},t)\), their realization is
+\(N_w(p)=(\s(w_+\cdot p)+\s(w_-\cdot p))/2\).
+We use \(G\) and \(N\) for the respective outputs of
+\eqref{eq:raydecoder} and \eqref{eq:bildecoder}. Each decoder is a finite
+composition of affine maps and rectifications, including the clipping map
+\(c(r)=\s(r)-\s(r-1)\). Increasing \(m\) refines its computation while the
+dimensions of the returned weights stay fixed.
+
+\newpage
+\section{Uniform approximation from two observations}
+\begin{theorem}[Meta universal approximation on two families]\label{thm:main}
+Fix \(m\ge1\) and \(\eta\ge0\). For every \(z=(u,v)\in I^2\), every
+\(q\in I\), every \(\delta_1\in\R\) and every \(\abs{\delta_2}\le\eta\),
+the weights in \eqref{eq:raydecoder} and \eqref{eq:bildecoder} satisfy
+\begin{align}
+ G|_{D_1}&=F_{q,v}|_{D_1},&
+ \err{G-F_{u,v}}{D_2},\ \err{G-F_{q,v}}{D}
+ &\le \eta+\frac{5}{4m^2},\label{eq:ray}\\
+ \err{N-B_{u,v}}{P_0}&\le\eta,&
+ \err{N-B_{q,v}}{P}&\le 2\eta+\frac{1}{8m^2}.\label{eq:bil}
+\end{align}
+The row assignment in \eqref{eq:bildecoder} has margin at least four for
+the anchors \(e_5,-e_5\), where \(e_5=(0,0,0,0,1)\). If also
+\(\abs{\delta_1}\le\eta\), choosing \(q=c(s_1)\) gives the copy estimate
+\(\err{N-B_{u,v}}P\le 4\eta+1/(8m^2)\).
+\end{theorem}
+\begin{proof}
+Since \(v\in I\), clipping gives \(\abs{\hat v-v}\le\eta\).
+On \(D_1\) the coefficient \(b\) drops out. On \(D_2\) the coefficient
+of \(x_2\) is \(ab\). By Lemma~\ref{lem:spline},
+\[
+ \abs{ab-(1+\hat v)}
+ \le a(1+\hat v)\abs{d-1/a}
+     +a\abs{M_m(\hat v,d)-\hat v d}
+ \le \frac{1}{m^2}+\frac{1}{8m^2}\le\frac{5}{4m^2}.
+\]
+Using \(\abs{x_2}\le1\) and the unit Lipschitz constant of \(\s\) proves
+\eqref{eq:ray}, since \(F_{q,v}=F_{u,v}\) on \(D_2\).
+
+In \eqref{eq:bildecoder}, replacing the approximate product by \(q\hat v\)
+changes either preactivation by at most \(1/(16m^2)\). Replacing \(\hat v\)
+by \(v\) then changes the linear form by
+\((\hat v-v)(X_{01}+qX_{11})\), of magnitude at most \(2\eta\).
+Rectification and averaging preserve these bounds, giving \eqref{eq:bil}.
+On \(P_0\) only the term \((\hat v-v)X_{01}\) survives. For the two anchors,
+the identity assignment exceeds the swapped dot-product sum by
+\((w_+-w_-)\cdot(2e_5)=4\).
+For a copy set \(\hat u=c(s_1)\). The changes in the three coefficients
+\(v,u,uv\) are bounded by \(\eta,\eta,2\eta\), since
+\(\hat u\hat v-uv=\hat u(\hat v-v)+v(\hat u-u)\).
+Adding the spline error gives the stated bound.
+\end{proof}
+\begin{corollary}\label{cor:uniform}
+For every \(\epsilon>0\) one mesh suffices for all subjects and requests
+in both families: with exact observations the error on \(D\) and on \(P\)
+is strictly less than \(\epsilon\).
+\end{corollary}
+\begin{proof}
+Choose an integer \(m>\max(1,5/\epsilon)\). Both remainder terms in
+Theorem~\ref{thm:main} are then smaller than \(\epsilon\). Set \(\eta=0\).
+\end{proof}
+
+\paragraph{Why the copy bound has a second noise hypothesis.}
+A request fixes the edited coordinate independently of its observation. A copy
+uses the observation to choose the request. For \(z=(1,0)\), an error of
+\(-1\) in the first probe and zero error in the second gives \(s=(0,0)\).
+The decoded copy takes value zero at \((E_{10},0)\), where the subject
+takes value one, for every mesh.
+
+\paragraph{Why the input norm enters.}
+For \(z=(0,0)\), \(q=0\), and \(s=(0,1)\), evaluate the decoded bilinear
+network at \((tE_{01},0)\) with \(t\ge0\). Its value is \(t\) and the
+subject's value is zero. Extending \eqref{eq:bil} to arbitrary matrices
+would therefore give an unbounded error at fixed observation error.
+
+\newpage
+\section{Limits of the conclusion}
+The two coordinates play different roles. A request supplies the first one.
+Without control of the second observation, the subjects \((0,0)\) and
+\((0,1)\) can give the same measured pair, by errors \(0\) and \(-1\)
+in that coordinate. At the protected endpoint \((0,1)\) their values are
+zero and one. For any common prediction \(y\),
+\(\max(\abs y,\abs{y-1})\ge1/2\), with equality at \(y=1/2\).
+
+\begin{prop}[One continuous scalar observation]\label{prop:scalar}
+For every continuous \(o:\R^2\to\R\) there exist \(z,z'\in I^2\)
+at sup distance one with \(o(z)=o(z')\). For every prediction
+\(g:\R^{2\times2}\!\times\R\to\R\), its error on at least one of \(B_z,B_{z'}\) is at least
+\(1/2\) at some point of \(P\).
+\end{prop}
+\begin{proof}
+Traverse the boundary from \((0,1)\) to \((1,0)\) along the top and right
+edges while traversing the opposite edges at the same speed from \((1,0)\)
+to \((0,1)\). At each instant one pair of coordinates differs by one.
+The difference of the two observations is continuous and has opposite
+endpoint values, so it vanishes somewhere. A coordinate probe distinguishes
+the two resulting subjects by one. Apply the triangle inequality there.
+\end{proof}
+
+\begin{prop}[An unknown interaction]\label{prop:sign}
+Replace the coefficient \(uv\) in \(L_{u,v}\) by \(\lambda uv\).
+The laws for \(\lambda=\pm1\) agree on both parameter axes and give the
+same two coordinate probes throughout \(I^2\). For any common prediction
+at \(z=(1,1)\), at least one of these laws has pointwise error at least
+\(1/2\) somewhere on \(P\).
+\end{prop}
+\begin{proof}
+On the axes the product vanishes. Both probe matrices have \(X_{11}=0\).
+At \((E_{11},0)\) the two values are one and zero. At
+\((E_{00}+E_{11},0)\) the values for \(\lambda=1,0,-1\) are two, one,
+and zero, respectively; this joint observation distinguishes the signs.
+\end{proof}
+
+\begin{prop}[Two restrictions on the receiving network]\label{prop:capacity}
+For every \(z\in I^2\) and every \(g(p)=c+A\s(n\cdot p+b)\) with
+\(c,A,b\in\R,\ n\in\R^5\), some \(p\in P\) satisfies
+\(\abs{g(p)-B_z(p)}\ge1/4\).
+For any discrete topological space \(Q\), every continuous
+\(d:\R^2\to Q\) is constant on \(I^2\). For any realization
+\(R:Q\to(\R^2\to\R)\), some \(z\in I^2,\ x\in D\) satisfy
+\(\abs{R(d(z))(x)-F_z(x)}\ge1/2\).
+\end{prop}
+\begin{proof}
+On the line \(X=0\), the target takes values \(1/2,0,1/2\) at
+\(t=-1,0,1\). A single rectified affine function with scalar output
+weight is monotone on this line, so its middle value lies between the
+other two. Errors strictly below \(1/4\) at all three points would violate
+this order. For the second assertion, the image of each line segment in
+\(I^2\) is connected and hence a singleton in \(Q\). At \(x=(1,0)\) the
+subjects \((0,0),(1,0)\) have values zero and one, forcing the bound.
+\end{proof}
+
+\paragraph{Limits of the parameter ranges.}
+The compact intervals determine both the readout and the interpolation grid.
+Three endpoint calculations locate the failures. If the request is \(q=-1\),
+the first weight in \eqref{eq:raydecoder} vanishes and \(G(0,1)=0\), while
+\(F_{-1,1}(0,1)=1\). If \(v=2\), clipping an exact observation gives one:
+at \((E_{01},0)\) the decoded bilinear network for \(u=q=0\) gives one
+and the subject gives two. Finally, at \(m=0\) the formal convention
+\(1/0=0\) makes the two square splines in the polarization formula equal.
+For \(s=(0,1), q=0\) the two-ray decoder then gives zero at \((0,1)\);
+the subject gives one. The positive mesh assumption excludes this degeneracy.
+
+\newpage
+\section*{Correspondence with the formal statements}
+The following declarations specify the parameter and input sets, tolerances
+and order of quantifiers used above. The column at right gives the identifier
+within the indicated namespace. \(T,S,A\) stand for
+\decl{Muat.ProbeTomography}, \decl{Muat.Synthesis} and
+\decl{Muat.AdditiveSuperposition}, respectively. \(P_1\) stands for
+\decl{Muat.PaperOne} in the accompanying \decl{Correspondence.lean}.
+
+\smallskip
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}X c l@{}}
+\toprule
+Statement & Prefix & Lean declaration \\
+\midrule
+Two-ray observations and realization & \(T\) & \decl{two_ray_exact_geometry}\\
+Bilinear observations and stability & \(T\) & \decl{bilinear_bi_lipschitz_and_noise}\\
+Lemma~\ref{lem:spline}, the two interpolants & \(S\) & \decl{relu_spline_circuit_accuracy}\\
+Theorem~\ref{thm:main}, all three conclusions & \(S\) & \decl{muat_dual_witness_synthesis}\\
+Corollary~\ref{cor:uniform}, uniform edits & \(P_1\) & \decl{uniform_edits}\\
+Lost second coordinate & \(P_1\) & \decl{missing_retained_coordinate}\\
+Proposition~\ref{prop:scalar}, scalar observation & \(T\) & \decl{one_scalar_square_lower_bound}\\
+Proposition~\ref{prop:sign}, interaction sign & \(A\) & \decl{axis_only_interaction_non_identifiability}\\
+Proposition~\ref{prop:capacity}, one unit & \(S\) & \decl{witness2_width_one_capacity_floor}\\
+Proposition~\ref{prop:capacity}, discrete weights & \(S\) & \decl{discrete_quantized_target_floor}\\
+Copy noise and input bounds & \(P_1\) & \decl{copy_loses_first}, \decl{unbounded_input}\\
+Parameter ranges and mesh & \(P_1\) & \decl{singular_request}, \decl{clipped_subject},\\
+ & & \decl{zero_mesh}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The multiplication estimate in Lemma~\ref{lem:spline} is the local lemma
+\decl{relu_mul_spline_err} in the proof of synthesis. The formal uniform
+bounds are stated pointwise for every input in the indicated set. We write
+them as sup norms.
+
+\begin{thebibliography}{9}
+\bibitem{cybenko}
+G.~Cybenko. Approximation by superpositions of a sigmoidal function.
+\emph{Mathematics of Control, Signals, and Systems} \textbf{2} (1989),
+303--314. \href{https://doi.org/10.1007/BF02551274}{doi:10.1007/BF02551274}.
+\bibitem{hornik}
+K.~Hornik, M.~Stinchcombe, and H.~White.
+Multilayer feedforward networks are universal approximators.
+\emph{Neural Networks} \textbf{2} (1989), 359--366.
+\href{https://doi.org/10.1016/0893-6080(89)90020-8}{doi:10.1016/0893-6080(89)90020-8}.
+\end{thebibliography}
+\end{document}

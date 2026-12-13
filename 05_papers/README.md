@@ -1,6 +1,19 @@
 # Papers
 
-The five existing LaTeX manuscripts retain their original mathematical claims. Each `main.tex` is the source for one paper.
+| Paper | Scope | Status |
+| --- | --- | --- |
+| 1. A Meta Universal Approximation Theorem | A constructive approximation theorem for two families, with proofs and counterexamples | [Manuscript](paper1_muat/main.tex) · [PDF](paper1_muat/main.pdf) · [Lean correspondence](paper1_muat/Correspondence.lean) |
+| 2. Implemented system | Behavioral fingerprinting, weight decoding, and weight editing | Planned for `paper2_system/` after the Wave 3 weight-decoding study |
+| 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
+
+To rebuild Paper 1, run `pdflatex -halt-on-error main.tex` twice in
+`paper1_muat/`. From `01_foundations/B_theory/`, run `lake build`, then
+`lake env lean ../../05_papers/paper1_muat/Correspondence.lean` to check the
+manuscript's correspondence with the pinned Lean libraries.
+
+## Earlier manuscripts
+
+The five earlier LaTeX manuscripts retain their original mathematical claims.
 
 - [01 probe tomography](01_probe_tomography/main.tex)
 - [02 symmetry collapse](02_symmetry_collapse/main.tex)
