@@ -13,29 +13,42 @@ space?
 **Empirical summary.** On fresh held-out recordings and images evaluated
 after 128-anchor paired calibration:
 
-- **Latent target-label retrieval (`R@1`, `R@5`) transfers strongly across
-  unseen modalities.** On held-out Speech Commands (`n = 200`),
-  `Yoneda-SpectralGraft` reaches `R@1 = 0.7850` (`R@5 = 0.9200`) for
-  `openai/whisper-small` versus `0.1400` permuted, `0.1000` random/mean
-  controls, and `0.7350` rank-revealing Procrustes (`0.7850` ridge), and
-  `R@1 = 0.2050` versus `0.1450` ridge (`0.0900–0.1000` controls) for
-  `MIT/ast-finetuned-audioset-10-10-0.4593`. On held-out CIFAR-100
+- **Latent target-label retrieval (`R@1`, `R@5`) transfers to held-out
+  encoders on calibration-represented concepts after 128-anchor paired
+  calibration.** Audio was absent from meta-training and calibrated on 128
+  paired anchors; vision was represented in meta-training while
+  `facebook/dinov2-base` was a held-out self-supervised encoder. On held-out
+  Speech Commands (`n = 200`), `Yoneda-SpectralGraft` reaches overall
+  `R@1 = 0.7850` (`157 / 200`, `R@5 = 0.9200`) for `openai/whisper-small`
+  versus `0.1400` permuted, `0.1000` random/mean controls, and `0.7350`
+  rank-revealing Procrustes (`0.7850` ridge), and `R@1 = 0.2050` versus
+  `0.1450` ridge (`0.0900–0.1000` controls) for
+  `MIT/ast-finetuned-audioset-10-10-0.4593`. Descriptively by calibration
+  exposure against the same ten candidates, all `157` `Whisper-small` latent
+  `R@1` hits come from the eight calibration-present words (`157 / 160 =
+  0.9813` vs `0 / 40 = 0.0000` on calibration-absent `left`/`off`; ridge
+  likewise scores `157 / 160` and `0 / 40`, `wav2vec2` `111 / 160` and
+  `0 / 40`, `AST` `41 / 160` and `0 / 40`). On held-out CIFAR-100
   20-superclass images (`n = 200`), `facebook/dinov2-base` reaches
-  `R@1 = 0.1450` (`R@5 = 0.4000`) versus `0.0500–0.0700` controls and
-  `0.0900` Procrustes.
+  descriptive `R@1 = 0.1450` (`R@5 = 0.4000`) versus `0.1550` ridge,
+  `0.1600` `NonEquivariant-SVD-MLP`, `0.0900` Procrustes, and
+  `0.0500–0.0700` controls.
 - **Frozen-LLM soft-prefix forced-choice decoding lifts `DINOv2` vision
-  3.2× above prompt-only/mean-prefix baselines (`0.1600` vs `0.0500`),
-  while remaining bottlenecked on speech tasks.** The 1,200-step
-  WikiText-only soft-prefix inverter raises `facebook/dinov2-base`
-  20-way CIFAR-100 teacher-forced label accuracy to `0.1600` (`0.1550`
-  ridge, `0.1050` Procrustes, `0.0750` permuted, `0.0500` mean-latent and
-  prompt-only). On spoken banking inquiries (`0.0714` across 14 classes)
-  and spoken commands (`0.1000` overall: `0.1250` across 160 clips of the
-  eight calibration-present commands and `0.0000` across 40 clips of the
-  two calibration-absent commands `left` and `off`), forced-choice prompt
-  accuracy stays near single-class prior behavior despite `78.50%` latent
-  `R@1`, separating cross-modal representation alignment from text-only
-  soft-prefix inversion.
+  above prompt-only/mean-prefix controls (`0.1600` vs `0.0500`), while
+  collapsing to a constant label per spoken task.** The 1,200-step
+  WikiText-only soft-prefix inverter gives `facebook/dinov2-base`
+  20-way CIFAR-100 teacher-forced label accuracy `0.1600` (`32 / 200`,
+  comprising `31` unique correct maxima plus one credited top-score tie on
+  row `18` `fish`/`insects`) versus `0.1550` (`31 / 200`) for both ridge and
+  `NonEquivariant-SVD-MLP`, `0.1050` Procrustes, `0.0750` permuted, and
+  `0.0500` (`10 / 200`) mean-latent and prompt-only controls; these descriptive
+  `DINOv2` scores establish lift over the `10 / 200` controls without showing
+  that equivariance outperforms linear ridge or the coordinate MLP. On spoken
+  tasks, `Yoneda-SpectralGraft`'s forced-choice argmax was constant across
+  all three audio encoders (`"balance"` on MINDS-14 -> `0.0714`; `"no"` on
+  Speech Commands -> `0.1000` overall, `0.1250` across 160 seen-word clips
+  and `0.0000` across 40 `left`/`off` clips), separating latent representation
+  alignment from text-only soft-prefix inversion.
 - **Across the 4-Tier Geometry Ladder (`k = 96` paired training anchors,
   4-fold cross-validation), closed-form `AnchorBridge-Ridge` leads on
   low-residual same-modality LLM pairs, whereas `Yoneda-SpectralGraft`
@@ -65,13 +78,15 @@ Permutations (`999` draws plus identity = `1,000`, seed `20260414`)
 sampled one global 128-row bijection stratified within the eight
 `fold × corpus` blocks, reusing the same transcript reassignment across
 every training fold and reassigned test query column. Draw `1` is the
-direct-refit shuffled comparator also used for `Permuted-Anchor-Control`.
+direct-refit shuffled comparator in the pilot and supplies the same
+reassignment pattern to the downstream `Permuted-Anchor-Control` arm with
+its full-128 fitted operator.
 
 | Subset | Observed cosine | Draw-1 cosine | Cosine hits / 1000 | Cosine p | Observed R@1 | Draw-1 R@1 | R@1 hits / 1000 | R@1 p |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Overall (`128` anchors) | 0.9064 | 0.8536 | 1 | 0.0010 | 0.3789 | 0.0391 | 1 | 0.0010 |
-| `PolyAI/minds14` (`64` anchors, 16-way fold pool) | 0.8863 | 0.8621 | 1 | 0.0010 | 0.2656 | 0.0156 | 1 | 0.0010 |
-| `speech_commands` (`64` anchors, 16-way fold pool) | 0.9265 | 0.8452 | 1 | 0.0010 | 0.4922 | 0.0625 | 1 | 0.0010 |
+| `PolyAI/minds14` (`64` anchors; 16 queries per corpus per fold, 32 candidates pooled across both corpora) | 0.8863 | 0.8621 | 1 | 0.0010 | 0.2656 | 0.0156 | 1 | 0.0010 |
+| `speech_commands` (`64` anchors; 16 queries per corpus per fold, 32 candidates pooled across both corpora) | 0.9265 | 0.8452 | 1 | 0.0010 | 0.4922 | 0.0625 | 1 | 0.0010 |
 
 ## Downstream transfer on fresh recordings and images
 
@@ -160,6 +175,26 @@ Eight of the ten evaluated Speech Commands words (`down`, `go`, `no`,
 128 calibration anchors; `left` and `off` (`40` test clips) are absent
 from calibration support. All clips are scored against the same ten
 alphabetical command candidates.
+
+- **Latent retrieval vs forced-choice by calibration exposure (descriptive):**
+  The table below separates forced-choice soft-prefix accuracy (`Overall acc`,
+  `Seen-word acc`, `Unseen-word acc`) from overall 200-clip latent retrieval
+  (`Latent R@1`, `Latent R@5`). Recomputing latent `R@1` by exposure against
+  the same ten candidates gives `157 / 160` (`0.9813`) seen-word hits and
+  `0 / 40` (`0.0000`) unseen-word (`left`/`off`) hits for both
+  `Yoneda-SpectralGraft` and `AnchorBridge-Ridge` on `openai/whisper-small`,
+  `111 / 160` (`0.6938`) and `0 / 40` for `Yoneda-SpectralGraft` on
+  `facebook/wav2vec2-base-960h`, and `41 / 160` (`0.2563`) and `0 / 40` for
+  `Yoneda-SpectralGraft` on `MIT/ast-finetuned-audioset-10-10-0.4593`.
+- **Duplicate upstream test recording disclosure:** `held_out.json` contains
+  `200` distinct official test-list paths with zero hash overlap against the
+  128 Rosetta support recordings, and `199` distinct raw audio SHA-256 digests:
+  zero-based rows `2` and `5` (`yes/893705bb_nohash_2.wav` and
+  `yes/893705bb_nohash_0.wav`) share raw SHA-256
+  `c75d10ba127cde7b6fb50ed9890d530696e8e5a44886559d6a0cfcc9fd7295bf` and
+  identical processed bytes. The table preserves the measured `200`-row score
+  (`157 / 200 = 0.7850` on `Whisper-small`); unique-content sensitivity is
+  `156 / 199` (`0.7839`).
 
 | Source encoder | Arm | Overall acc (`200`) | Seen-word acc (`160`) | Unseen-word acc (`40`, `left`/`off`) | Latent R@1 | Latent R@5 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
