@@ -1,6 +1,7 @@
 """Deterministic, bounded Model-J streaming from the official parquet splits."""
 
 import ast
+import functools
 import hashlib
 import http.client
 import io
@@ -18,6 +19,14 @@ import torch
 from safetensors.torch import load_file
 
 from experiments.probex.layer_names import RESNET, VIT
+from experiments.probex.muat.concept_probes import (
+    N_CONCEPTS,
+    NOISE_KEY,
+    PER_CLASS,
+    concept_fingerprint,
+    load_concept_probe_bank,
+    noise_concept_panel,
+)
 from experiments.probex.utils import CIFAR100_ALL_CLASSES
 from experiments.sane.muat.evaluation import check_split, digest, panel
 
@@ -80,6 +89,9 @@ class Fold:
     categories: torch.Tensor
     accuracy: torch.Tensor
     manifest: list[dict]
+    concept_responses: torch.Tensor | None = None
+    noise_concept_responses: torch.Tensor | None = None
+    probe_metadata: dict | None = None
 
 
 def select(rows, family, split, count):
@@ -174,7 +186,41 @@ def extract(model, state, layer, family, images, device):
     return matrix(state[layer], family), response
 
 
-def read_subject(row, images, device):
+@torch.no_grad()
+def fingerprint(model, images, device, batch=32):
+    """Concept fingerprint of one subject on a grouped probe bank."""
+    model.to(device).eval()
+    logits = []
+    for x in images.split(batch):
+        output = model(x.to(device))
+        logits.append(getattr(output, "logits", output).float().cpu())
+    per_class = len(images) // N_CONCEPTS
+    if per_class < 1 or per_class * N_CONCEPTS != len(images):
+        raise ValueError("Probe bank must hold the same count for every concept")
+    return concept_fingerprint(torch.cat(logits), N_CONCEPTS, per_class)
+
+
+@torch.no_grad()
+def extract_all(model, state, layer, family, images, banks, device):
+    """Weights, generic panel responses and every bank's fingerprint at once."""
+    weight, response = extract(model, state, layer, family, images, device)
+    prints = {name: fingerprint(model, x, device) for name, x in banks.items()}
+    return weight, response, prints
+
+
+@functools.lru_cache(maxsize=1)
+def probe_banks(per_class=PER_CLASS, size=224):
+    """Concept images and the matched noise control, built once per process."""
+    concept, metadata = load_concept_probe_bank(per_class, size)
+    noise = noise_concept_panel(size, count=len(concept))
+    metadata = {
+        **metadata,
+        "noise_control": {"key": NOISE_KEY, "count": len(noise), "size": size},
+    }
+    return {"concept": concept, "noise": noise}, metadata
+
+
+def read_subject(row, images, device, banks=None):
     from transformers import (
         ResNetConfig,
         ResNetForImageClassification,
@@ -198,26 +244,37 @@ def read_subject(row, images, device):
     with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         path = Path(tmp) / "model.safetensors"
         download(f"{prefix}/{path.name}", path, lfs["size"], lfs["sha256"])
-        w, response = extract(
+        w, response, prints = extract_all(
             cls(cfg.from_dict(config)),
             load_file(path),
             LAYERS[family],
             family,
             images,
+            banks or {},
             device,
         )
-    return w, response, {"id": repo, "revision": revision, "sha256": lfs["sha256"]}
+    record = {"id": repo, "revision": revision, "sha256": lfs["sha256"]}
+    return w, response, prints, record
 
 
-def load_fold(family, split, device):
+def load_fold(family, split, device, concepts=True):
+    """Download each subject once and read every probe set from that copy."""
     rows = official_rows(family, split)
     images = panel(224)
-    samples = [read_subject(row, images, device) for row in rows]
-    weights, responses, manifest = zip(*samples, strict=True)
+    banks, metadata = probe_banks() if concepts else ({}, None)
+    samples = [read_subject(row, images, device, banks) for row in rows]
+    weights, responses, prints, manifest = zip(*samples, strict=True)
+
+    def stacked(name):
+        return torch.stack([p[name] for p in prints]) if concepts else None
+
     return Fold(
         torch.stack(weights),
         torch.stack(responses),
         torch.stack([categories(r["dataset_chosen_targets"]) for r in rows]),
         torch.tensor([r["best_checkpoint_test_accuracy"] for r in rows]),
         list(manifest),
+        concept_responses=stacked("concept"),
+        noise_concept_responses=stacked("noise"),
+        probe_metadata=dict(metadata) if concepts else None,
     )

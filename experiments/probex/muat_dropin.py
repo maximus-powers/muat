@@ -6,6 +6,13 @@ import torch
 from scipy.linalg import qr
 from torch.nn import functional as F
 
+# Report names of the generic noise-panel arms, mapped to their original inputs.
+GENERIC = {
+    "Generic-Noise-64": "MUAT",
+    "Generic-Hybrid": "Hybrid",
+    "Generic-Shuffled": "Shuffled",
+}
+
 
 def probe_order(responses, method):
     """Rank panel images using only training subjects."""
@@ -49,7 +56,7 @@ class Descriptor:
         order = probe_order(train.responses, method)
         if count > len(order):
             raise ValueError("Panel too small")
-        return cls(arm, shape, reference, order[:count])
+        return cls(GENERIC.get(arm, arm), shape, reference, order[:count])
 
     def transform(self, fold):
         weights = fold.weights

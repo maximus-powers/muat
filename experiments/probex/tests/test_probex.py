@@ -8,12 +8,15 @@ import pytest
 import torch
 from torch import nn
 
-from experiments.probex.muat import model_j, runner
+from experiments.probex.muat import concept_models, model_j, runner
 from experiments.probex.muat_dropin import Descriptor, probe_order
 from experiments.probex.probex import ProbeXClassification
 from experiments.probex.utils import CIFAR100_ALL_CLASSES
 from experiments.sane.muat import evaluation
+from model_zoo.muat_lib.hyper_tangent_flagship1 import is_eval_split_access_forbidden
 from SANE.models.def_net import CNN3, ResNet18
+
+GENERIC_ARMS = ["Generic-Noise-64", "Generic-Hybrid", "Generic-Shuffled"]
 
 
 @pytest.fixture(autouse=True)
@@ -28,6 +31,8 @@ def fold(name, n=8, shape=(12, 8)):
         torch.randint(2, size=(n, 100)).float(),
         torch.rand(n),
         [{"id": f"{name}-{i}"} for i in range(n)],
+        concept_responses=torch.randn(n, 100, 16),
+        noise_concept_responses=torch.randn(n, 100, 16),
     )
 
 
@@ -142,7 +147,7 @@ def test_cleanup_on_corrupt_checkpoint(monkeypatch):
     assert len(paths) == 1 and not paths[0].parent.exists()
 
 
-@pytest.mark.parametrize("arm", ["ProbeX", "DSProbe", "MUAT", "Hybrid", "Shuffled"])
+@pytest.mark.parametrize("arm", ["ProbeX", "DSProbe", *GENERIC_ARMS])
 def test_train_and_cross_tree_transfer(arm):
     train, val, test = fold("train"), fold("val"), fold("test", shape=(9, 9))
     predictor = runner.train_predictor(train, val, arm, "cpu", settings())
@@ -158,7 +163,7 @@ def test_train_and_cross_tree_transfer(arm):
 def test_matched_capacity():
     train = fold("train")
     counts = set()
-    for arm in ("ProbeX", "DSProbe", "MUAT", "Hybrid"):
+    for arm in ("ProbeX", "DSProbe", "Generic-Noise-64", "Generic-Hybrid"):
         desc = Descriptor.fit(train, arm)
         model = ProbeXClassification(desc.shape, 100, 4, 8, 12)
         model(desc.transform(train)).sum().backward()
@@ -219,16 +224,49 @@ def test_report_columns(tmp_path):
     assert " | ".join(evaluation.COLUMNS) in (tmp_path / "results.md").read_text()
 
 
-def test_evaluation_freezes_both_trees(monkeypatch, tmp_path):
-    calls = []
+def test_generic_arms_keep_original_inputs():
+    train = fold("train")
+    for name, original in (
+        ("Generic-Noise-64", "MUAT"),
+        ("Generic-Hybrid", "Hybrid"),
+        ("Generic-Shuffled", "Shuffled"),
+    ):
+        renamed, before = Descriptor.fit(train, name), Descriptor.fit(train, original)
+        assert renamed.arm == before.arm
+        assert torch.equal(renamed.indices, probe_order(train.responses, "random")[:64])
+        assert torch.equal(renamed.transform(train), before.transform(train))
 
-    def read(family, split, device):
+
+def test_variants_keep_generic_baseline():
+    assert runner.variants("reproduce") == ["ProbeX", "DSProbe"]
+    assert runner.variants("muat")[2:] == ["Concept-Probes", "Concept-Hybrid"]
+    arms = runner.variants("ablations")
+    assert {*GENERIC_ARMS, *concept_models.CONCEPT_ARMS, "Train-Mean"} <= set(arms)
+    assert {f"{m}-{n}" for m in ("qr", "random") for n in (16, 32, 64)} <= set(arms)
+    assert not runner.uses_concepts("reproduce") and runner.uses_concepts("muat")
+
+
+def test_evaluation_freezes_both_trees(monkeypatch, tmp_path):
+    calls, sealed = [], []
+
+    def read(family, split, device, concepts=True):
         evaluation.check_split(split)
+        assert concepts
         calls.append((family, split))
         size = (8, 8) if family == "DINO" else (12, 8)
         return fold(f"{family}-{split}", shape=size)
 
+    def watch(function):
+        def wrapped(*args, **kwargs):
+            sealed.append((function.__name__, is_eval_split_access_forbidden()))
+            return function(*args, **kwargs)
+
+        return wrapped
+
     monkeypatch.setattr(runner, "load_fold", read)
+    monkeypatch.setattr(runner, "train_predictor", watch(runner.train_predictor))
+    for name in ("fit_concept_predictor", "fit_fusion"):
+        monkeypatch.setattr(concept_models, name, watch(getattr(concept_models, name)))
     monkeypatch.setattr(
         runner.upstream,
         "default_argument_parser",
@@ -238,11 +276,30 @@ def test_evaluation_freezes_both_trees(monkeypatch, tmp_path):
     assert [split for _, split in calls] == [
         "train", "val", "train", "val", "test", "test"
     ]
-    assert set(reports) == {"ResNet", "DINO", "ResNet → DINO"}
-    for report in reports.values():
-        assert len(set(report["parameters"].values())) == 1
+    assert {name for name, _ in sealed} == {
+        "train_predictor", "fit_concept_predictor", "fit_fusion"
+    }
+    assert all(flag for _, flag in sealed)
+    assert sum(name == "fit_fusion" for name, _ in sealed) == 2
+    assert set(reports) == {"ResNet", "DINO", "ResNet → DINO", "DINO → ResNet"}
+    for section, report in reports.items():
+        params = report["parameters"]
+        weight_arms = {
+            arm: n for arm, n in params.items()
+            if arm not in concept_models.CONCEPT_ARMS
+        }
+        assert len(set(weight_arms.values())) == 1
+        assert params["Concept-Probes"] < 15_000
+        assert params["Concept-Hybrid"] == params["DSProbe"] + params["Concept-Probes"]
         assert len(report["split_sha256"]) == 64
         assert "Train-Mean" in report["table"]["MAE"][evaluation.COLUMNS[-1]]
+        assert report["table"]["ROC-AUC"][evaluation.COLUMNS[2]] is not None
+        fusion = report["concept_arms"]["Concept-Hybrid"]
+        assert fusion["w_cls"] in concept_models.FUSION_GRID
+        assert fusion["w_reg"] in concept_models.FUSION_GRID
+        source, _, target = section.partition(" → ")
+        assert report["source_tree"] == source
+        assert report["target_tree"] == (target or source)
 
 
 def test_hf_auth_header_and_429_retry(monkeypatch, tmp_path):

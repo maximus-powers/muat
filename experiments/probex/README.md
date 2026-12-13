@@ -5,6 +5,51 @@ source, setup, commands and interpretation of published results. The shared
 [driver](../sane/modal_app.py) writes Markdown tables and JSON manifests to
 the experiment volume. Use the protocol for this source-only snapshot.
 
+## Behavioral probes
+
+Every Model-J subject is fine-tuned on 50 of the 100 CIFAR-100 classes and has
+a 50-way head whose outputs list those classes in an arbitrary order. Two kinds
+of behavioral probe are run side by side on the same 320 checkpoints, and each
+checkpoint is downloaded once for all of them.
+
+**Generic noise probes (baseline).** The original panel of 96 smoothly
+upsampled noise images. Sorted logits from a random or QR-selected subset of
+the panel are resized into the shape of the probed weight matrix and fed to the
+upstream ProbeX classifier (`Generic-Noise-64`, `Generic-Hybrid`,
+`Generic-Shuffled`, `qr-16` to `qr-64`, `random-16` to `random-64`). Noise
+images carry little information about which classes a subject has learned.
+
+**Concept-targeted fingerprints.** The probe bank holds four images of each
+CIFAR-100 class, chosen by a fixed hash ranking from the official training
+split only; the test split, which defines each subject's reported accuracy, is
+never opened. Images are resized and normalised as in the Model-J
+preprocessor. For each class the subject's logits on its four images are
+reduced to eight statistics that do not depend on output order: maximum logit,
+centred maximum logit, top-two margin, maximum probability, negative entropy,
+centred free energy, and the peak and negative entropy of the class-averaged
+prediction. The last two are high only when all four images land on the same
+output. Each statistic is also z-scored across the 100 classes within the same
+checkpoint, which removes temperature differences between ResNet-101 and
+DINO ViT-B, giving a `[100, 16]` fingerprint per checkpoint.
+
+- `Concept-Probes` scores membership of every class with one small network
+  shared across classes (under 15,000 parameters), and predicts accuracy with
+  a ridge regression on 40 order-free summaries of the fingerprint. Validation
+  data choose the checkpoint and the ridge penalty.
+- `Concept-Hybrid` blends `Concept-Probes` with `DSProbe`; both blend weights
+  are chosen on validation data.
+- Because the shared network never sees weight shapes or output order, it
+  transfers without retraining. Ablation runs report `ResNet → DINO` and
+  `DINO → ResNet` next to the within-tree results.
+
+Negative controls: `Concept-Shuffled` pairs each subject with another
+subject's fingerprint; `Concept-Permuted` reorders the 100 classes with a fixed
+derangement at evaluation, which keeps the accuracy features unchanged and
+should remove category information; `Noise-Concept-Stats` applies the same
+pipeline to 400 noise images grouped like the concept bank; `Train-Mean`
+predicts training averages. All predictors and blend weights for both trees are
+frozen before any test fold is read.
+
 ---
 
 # Learning on Model Weights using Tree Experts
