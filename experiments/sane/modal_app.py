@@ -23,7 +23,7 @@ PINS = {
 }
 BUNDLES = {
     "sane": "b4b3fd2cf9efbd4452413a587d34897ac86869df09d2f386b9d952952c006e28",
-    "probex": "28f786ab0ad6b0441ebd1857727545a2ce6c447ba8bbdad2bf6a2b681cf3e5b5",
+    "probex": "803b99ee69df336181d2c9b157fbe985a80c8c100e71ee6a4b98e8c977d79ec2",
 }
 
 image = (

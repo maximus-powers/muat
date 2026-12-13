@@ -9,9 +9,10 @@ chance on ResNet-101 but retained nearly all their ROC-AUC on DINO ViT-B.
 
 ## Confirmatory results
 
-**0.3.0** tests the exploratory transfer finding on new subjects. The primary
+**0.3.0** tests the exploratory transfer finding on new subjects. The headline
 contrast is FP32 macro class-membership ROC-AUC for Concept-Targeted minus
-the ProbeX comparator selected on source validation. Each direction has 80
+the ProbeX comparator selected on source validation (alongside paired category
+accuracy, R² and Spearman ρ). Each direction has 80
 target checkpoints. The two directions are reported separately.
 
 | Transfer | Concept-Targeted | Comparator | Comparator AUC | Δ AUC [95% CI] |
@@ -54,7 +55,7 @@ layer 59 with paper widths `r_U = r_V = r_T = 128`. ProbeX-Paper128-ValLayer
 uses those widths and searches four layers by validation binary cross-entropy
 (BCE), retaining upstream epoch selection by validation accuracy. This bounded
 search covers only a subset of the [Appendix H.1](https://arxiv.org/pdf/2410.13569)
-protocol, which searches all layers on a 70/10/20 split of 2,300 models.
+protocol, which searches all layers on a 70/10/20 split (1,000 models per tree).
 
 **Layer validation BCE** (`layer_validation_bce`) lists the four candidates in
 order. Transfer takes the winning list position in the target tree and resizes
@@ -99,17 +100,18 @@ accuracy and class-subset labels throughout.
   NF4, going from 0.9450 to 0.9445 within-tree and 0.9311 to 0.9310 from
   ResNet.
 - **ResNet-101** remained close to FP32 under INT8, going from 0.9376 to
-  0.9318 within-tree and 0.9099 to 0.9038 from DINO. Under NF4, ROC-AUC
-  collapsed to **0.5353** and **0.5228**, respectively. Task 1 retained some
-  rank information (ρ = 0.6970 and 0.6069).
+  0.9318 within-tree and 0.9099 to 0.9038 from DINO. Under NF4, predicted
+  membership ROC-AUC dropped to **0.5353** and **0.5228**, respectively. Task 1
+  retained some rank information (ρ = 0.6970 and 0.6069).
 - Uncalibrated block-64 NF4 affects every convolution of the 101-layer
-  ResNet while BatchNorm keeps its original running statistics. The collapse
-  is consistent with corruption of the subject's forward activations.
-  The study did not recalibrate BatchNorm or separately measure the causal
+  ResNet while BatchNorm keeps its original running statistics. The drop in
+  predicted membership AUC is consistent with corruption of the subject's
+  forward activations, though the study did not directly measure quantized
+  subject accuracy, recalibrate BatchNorm or separately isolate the causal
   contribution of that mismatch. ProbeX-Paper128 bypasses the forward pass
   and reads one dequantized layer-59 tensor against the original labels.
-  Its ResNet NF4 ROC-AUC was 0.6553 within-tree and 0.5031 from DINO.
-  For the opposite transfer, ResNet → DINO NF4, ValLayer scored 0.4965.
+  Its NF4 ROC-AUC was 0.6553 within ResNet, 0.5099 from ResNet to DINO
+  (ValLayer 0.4965) and 0.5031 from DINO to ResNet.
 
 ### Scores by precision
 
