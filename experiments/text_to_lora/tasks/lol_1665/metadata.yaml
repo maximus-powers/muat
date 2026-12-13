@@ -1,0 +1,139 @@
+assistant_prefill: ''
+descriptions:
+- Create a specific question from a given premise that requires intuitive reasoning.
+  Your aim is to encapsulate the essence of the story while prompting thoughtful engagement
+  with its content.
+- Formulate an unambiguous question after reading the given situation. Ensure that
+  it directly pertains to what happens in the narrative and engages commonsense reasoning
+  for its resolution.
+- The task involves crafting a question from a short scenario. This question should
+  not only be straightforward but also tied closely to the essence of the premise.
+- After reviewing an initial premise, create a straightforward but insightful question
+  that relates back to the characters or events described. The goal is to foster understanding
+  through inquiry.
+- Generate straightforward questions based on concise premises. Aim for clarity and
+  relevance as you explore different facets of the stories through your inquiries.
+- Analyze the situation described in the premise and ask a relevant question that
+  could lead someone to think deeper about what motivates the actions taking place.
+- You will receive a concise premise and need to formulate a logical question about
+  it. This question should not rely on any external knowledge but should arise from
+  common sense.
+- Look at the narrative and craft a clear question. This inquiry should relate directly
+  to the situation and require someone to consider implications or feelings involved.
+- Your role is to produce an insightful question from a short description that reflects
+  understanding of human behavior or situations, using only common sense reasoning
+  about the events presented.
+- For this task, engage with short narrative descriptions by creating clear questions
+  that flow naturally from the provided content and invite reflection on its meaning.
+- Read through the scenario carefully, then create a thought-provoking question that
+  invites exploration of the motives behind characters' actions.
+- Your challenge is to read quickly through various scenarios and develop simple yet
+  relevant questions on them. Each question should directly relate back to the actions
+  or emotions in those scenes.
+- Engage with each provided premise by constructing unambiguous questions about what
+  you read; these should promote commonsense reasoning without needing external information
+  to be answered correctly.
+- Analyze the provided premise and formulate a clear question that explores underlying
+  themes or actions described in the narrative.
+- Your task is to read a brief story and create a question that naturally arises from
+  the events described. The question should be clear and connected to the story's
+  context.
+- From a short scenario, you will create a specific question that relates closely
+  to what happens in the story. Your question should invite logical reasoning about
+  characters' feelings or actions.
+- Generate a meaningful query based on a brief story that showcases clear reasoning
+  related to character dynamics or interactions described.
+- Take time to consider the short story offered and then develop an insightful question
+  that emerges naturally from it, compelling an understanding of relational dynamics
+  involved.
+- You are tasked with crafting questions grounded in short stories, focusing on clarity
+  and relevance to their respective premises. These questions should invite examination
+  of characters' motivations or circumstance outcomes.
+- Based on a given premise, your objective is to formulate an insightful question
+  that reflects the core elements of the narrative while encouraging reasoning about
+  characters and events.
+- "From a short narrative, generate a clear and logical question. This question should\
+  \ demand thought about the characters\u2019 actions or motivations and should be\
+  \ rooted entirely in the details of the story."
+- After reading a concise story, your role is to come up with an appropriate question
+  that fits logically within the narrative. The question should be relevant to the
+  unfolding actions or emotions displayed.
+- Analyze the situation described in the premise and generate a question that is straightforward
+  but invites consideration of potential implications or emotions involved.
+- Examine the short premise carefully and then devise one clear and relevant question
+  stemming from it. Your goal is to ensure that this inquiry reflects understanding
+  of character relations or plot dynamics as described.
+- You will encounter short plots, and your task is to create relevant questions regarding
+  those plots; these questions should push for an understanding of character motivations
+  or effects in the given context.
+- Generate a meaningful question from a narrative premise that solicits logical conclusions
+  based solely on what has been shared in the text. The focus should be on relevance
+  and clarity.
+- Generate a relevant inquiry after reading through a brief narrative. The question
+  should be simple yet engaging enough for someone to think critically about the scenarios
+  depicted.
+- "Examine the situation presented and create a logical question that relates specifically\
+  \ to characters\u2019 decisions or feelings highlighted in it."
+- Create an engaging inquiry stemming from a concise storyline. The task encourages
+  connecting ideas within the text while sparking logical reasoning about character
+  actions or emotions.
+- In this exercise, you need to distill information from a brief narrative into a
+  clear, commonsense-driven question that can arise naturally from understanding the
+  storyline.
+- Generate a thoughtful question that arises from the premise you are given. This
+  question should prompt consideration of underlying reasons or emotions without using
+  outside information.
+- After considering the narrative, create an unambiguous question related to it that
+  demands some reasoning based on everyday logic.
+- Develop a coherent question from a short summary, ensuring it draws upon the main
+  elements presented within the storyline.
+- Analyze the premise and create a coherent question that someone could ask to understand
+  the dynamics of the situation better, while relying solely on common sense.
+- Explore a delightful scenario involving vivid shapes acting out scenarios, then
+  create a notable question examining their motivations or interactions presented
+  in your reading.
+- The task involves understanding a storyline or situation briefly stated and then
+  creating a pertinent question addressing its core elements. This requires thoughtful
+  consideration of character motivations or outcomes.
+- For each premise given, your job is to frame a meaningful question that relates
+  back to any underlying themes or actions described in that narrative. Focus on clarity
+  and relevance in your questioning.
+- Reflect on the given premise and ask a straightforward question that addresses the
+  core situation or feelings depicted.
+- Formulate a meaningful question regarding the situation described in the premise
+  that invites thoughtful consideration of the scenario.
+- Using commonsense reasoning, develop an unambiguous question that reflects the events
+  or dynamics presented in the premise.
+- You will analyze a summarized situation and generate a pertinent question that engages
+  with its content. Aim for questions that remain directly tied to the premise instead
+  of leaning on prior knowledge.
+- For each premise provided, your role is to generate a straightforward inquiry that
+  connects to the situation described. Your question should evoke thinking about possible
+  motivations or feelings within the context given.
+- Your goal is to form a meaningful question from the presented premise. This should
+  be clearly linked to actions or situations described, calling for an exploration
+  of rationale or motivation behind them.
+- Engage with brief stories by generating questions that seek deeper insights into
+  character actions or emotional states. Ensure clarity and relevance are forefront
+  when constructing your queries.
+- "You will be given a small piece of text, from which your role is to come up with\
+  \ an effective question. This question should challenge someone\u2019s understanding\
+  \ of the premise while being connected logically to it."
+- Look at the narrative provided and generate a question that explores the motivations
+  and reactions of the characters based on their experiences described in the text.
+- After reading a short premise, develop a direct and pertinent question that can
+  lead to deeper understanding of the events or characters.
+- You will analyze a premise to construct a pertinent question. The generated question
+  should be clear, straightforward, and elicit reasoning based on the provided information
+  alone.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1665_trainglecopa_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1665_trainglecopa_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

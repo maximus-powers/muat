@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- This task involves analyzing integers to determine their primality and extracting
+  those that qualify as prime for further use.
+- You will receive various integers, and your challenge is to filter out the non-prime
+  ones, leaving you with a clean list of primes.
+- This task involves sifting through a collection of integers to find and list all
+  the prime numbers, based on their definition.
+- Your task consists of reviewing integers and determining which ones are prime based
+  on mathematical rules about their divisibility.
+- The task involves filtering out non-prime integers from a list, reflecting your
+  ability to engage with fundamental mathematics related to prime computation.
+- You will be given a series of integers, and your task is to identify and return
+  just the prime ones from this series.
+- This task involves deducing which integers from an input list can be classified
+  as primes, thereby filtering out all non-prime values effectively.
+- Focus on evaluating each integer in a provided list. The task is to retain only
+  those that are recognized as prime numbers, ultimately producing a refined list.
+- This exercise demands attention to detail as you sort through integer lists, aiming
+  to compile an accurate representation of all the primes found in each list while
+  discarding the rest.
+- You must showcase your understanding of prime numbers by going through a list and
+  retaining only those that satisfy the conditions necessary for primality.
+- Your responsibility is to process a selection of integers, extracting only those
+  valued as primes. A prime number can only be divided by 1 and itself without leaving
+  a remainder.
+- In this activity, focus on identifying which numbers in the provided list are prime
+  by checking their divisibility.
+- The focus of this task is on discerning prime integers from a series of provided
+  numbers. Only include those that meet the prime criteria while disregarding all
+  others.
+- The task involves identifying and extracting prime numbers from a given list of
+  integers.
+- Check each integer against established rules for being prime, then create an output
+  that reflects only those which qualify without any additive context.
+- Your objective is to sift through a list of numbers and filter out the primes, providing
+  only those that meet the prime criteria.
+- Identify and separate out the prime numbers from a list of integers. The primes
+  you keep will be those that have no divisors other than one and themselves.
+- This task centers on discerning which numbers in a provided set are prime. You'll
+  leave out any integers that do not qualify as primes according to mathematical standards.
+- Your challenge is to scan through an array of integers, spotlighting those that
+  are considered prime numbers.
+- In this task, you will evaluate a list of integers and extract only those that are
+  primes, which are numbers that can only be divided evenly by 1 and themselves.
+- The goal is to identify all prime numbers within a given list by applying relevant
+  mathematical concepts concerning the nature of primes.
+- As part of this task, you will review given integers for their primality and compose
+  an output featuring exclusively prime candidates.
+- "Review the provided list of integers and isolate the primes\u2014those numbers\
+  \ that are not divisible by any number other than 1 and themselves."
+- Identify which numbers in your input list are primes by testing their divisibility.
+  Produce a new list showcasing only those identified primes.
+- You must screen through a collection of integers and return just the primes, highlighting
+  your ability to discern mathematical properties related to primality.
+- "Your objective is to compile a list that includes only the prime integers from\
+  \ an original set. You\u2019ll need to understand how primes differ from composite\
+  \ numbers in your sorting process."
+- Examine an assortment of integers with the intention to pick out the primes, yielding
+  a refined list comprised only of these numbers.
+- In this task, you will work with a list and apply your knowledge of prime numbers
+  to produce a refined list containing only those primes.
+- Review a set of integers and isolate those that are considered prime. This requires
+  an understanding of how primes differ from composites.
+- You will be tasked with reviewing integers and filtering out those that aren't prime,
+  which calls upon your knowledge of factors and multiples.
+- The objective is to identify prime numbers from an integer list by applying mathematical
+  knowledge about what constitutes a prime.
+- Your task revolves around examining a set of whole numbers and determining which
+  belong to the set of prime numbers based on their mathematical attributes.
+- This task asks you to assess a list of numbers to find which are prime, helping
+  to clean the data by removing non-prime entries.
+- "This assignment involves taking a set of integers and selecting those that can\
+  \ be classified as primes\u2014essentially, filtering out non-prime candidates."
+- "Undertake an analysis of provided integers to extract a focused set\u2014those\
+  \ recognized as primes\u2014by applying basic divisibility logic."
+- The task involves reviewing a list of integers and selecting only the prime ones,
+  which are defined by their unique divisibility characteristics.
+- The challenge presented involves reviewing integers and selecting those that are
+  prime. You must utilize your knowledge of mathematical definitions to accomplish
+  this.
+- You will need to determine which numbers in a given list are prime, requiring logical
+  reasoning about divisibility rules.
+- The task requires you to evaluate each integer in a list and determine whether it
+  is a prime number, outputting the valid primes.
+- This task requires you to differentiate between prime and non-prime numbers within
+  an integer list, retaining only the former in your output.
+- In this exercise, you will assess a collection of integers. The aim is to produce
+  a subset comprised solely of prime numbers, while removing non-prime values.
+- You will work with a list of integers and your job is to produce a new list consisting
+  solely of the prime numbers.
+- Your task is to evaluate each integer in the given list to see if it meets the conditions
+  for being a prime number. Collect those that do and present them in a new list.
+- The task involves identifying prime numbers from a given list of integers. You need
+  to filter out any integers that do not meet the criteria for being prime.
+- The task requires identifying prime numbers from a given list of integers. You need
+  to filter out any numbers that do not meet the criteria for being prime.
+- This task tests your ability to filter integers based on their characteristics as
+  prime or non-prime. You must understand what makes a number prime.
+- You will be working with lists of integers and need to determine which ones are
+  prime numbers. The result should solely reflect the prime integers present in the
+  given list.
+- Your task is centered around taking an input list and extracting all integers deemed
+  prime based on their mathematical properties, resulting in a filtered output list.
+ds_kwargs:
+  path: Lots-of-LoRAs/task366_synthetic_return_primes
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task366_synthetic_return_primes
+user_prompt_template: '{task_def}
+
+
+  {problem}'

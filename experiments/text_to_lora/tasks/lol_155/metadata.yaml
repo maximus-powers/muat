@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- In this activity, you will read a sentence and identify either the nouns or verbs
+  within it, counting how many there are. Knowledge of word classifications will be
+  necessary.
+- The objective is to assess how well you can pinpoint and count nouns or verbs within
+  given sentences, reflecting your grammatical knowledge.
+- You need to look at a given sentence and determine how many nouns or verbs it contains.
+  This task tests your ability to recognize and categorize words based on their functions.
+- "This task requires you to dissect a sentence and identify the number of specific\
+  \ word classes\u2014nouns or verbs\u2014highlighting your grasp of English grammar."
+- Your job is to look closely at a sentence and determine how many nouns or how many
+  verbs it features, enhancing your linguistic skills.
+- The focus is on carefully analyzing sentences and identifying either the noun or
+  verb count. This requires proficiency in distinguishing different word forms.
+- This task involves analyzing a sentence to identify and count the specific types
+  of words it contains, focusing on either nouns or verbs based on the given prompt.
+- You will analyze sentences to determine the frequency of specific word types, focusing
+  either on nouns or verbs, and provide a numerical response based on your findings.
+- In this task, you'll take a closer look at sentences to identify how many nouns
+  or verbs they contain, relying on your understanding of grammar rules.
+- This task asks for careful reading and counting within a sentence context, specifically
+  targeting either nouns or verbs and requiring attention to detail.
+- The challenge here involves dissecting given sentences to tally either nouns or
+  verbs, requiring both analytical thinking and grammatical knowledge.
+- "In this task, you\u2019ll be engaged in parsing sentences to extract counts of\
+  \ particular word classes, depending on whether nouns or verbs are targeted in each\
+  \ case."
+- "Your challenge is to discern and tally the specific parts of speech\u2014nouns\
+  \ or verbs\u2014in a given sentence based on your linguistic understanding."
+- You will examine sentences closely to count either the nouns or the verbs that appear,
+  emphasizing your knowledge of vocabulary and syntax.
+- "You are tasked with evaluating sentences to find the count of specified grammatical\
+  \ units\u2014either nouns or verbs."
+- You are tasked with breaking down sentences into their constituent parts by counting
+  either nouns or verbs, developing a keen eye for language structure.
+- Your challenge is to extract specific grammatical information from sentences, concentrating
+  on accurately counting nouns or verbs.
+- Count the nouns or verbs in the given sentence accurately, focusing on grammatical
+  elements.
+- "You will be counting specific elements within sentences \u2014 either nouns or\
+  \ verbs \u2014 which contributes to your grammatical comprehension."
+- You are to measure the linguistic content of sentences by counting either nouns
+  or verbs, which calls for an attention to detail in your reading.
+- Examine sentence structures and classify the total number of nouns or verbs they
+  encompass, a useful exercise for improving grammar comprehension.
+- You are to investigate sentences for an exact count of nouns or verbs, helping reinforce
+  your understanding of their roles within language constructs.
+- Your assignment involves sifting through language to identify and quantify either
+  nouns or verbs in each provided sentence accurately.
+- Engage with the task by analyzing the constituent words in a sentence to determine
+  either noun or verb counts, which showcases critical thinking about language use.
+- In this activity, your goal is to evaluate a sentence by counting specific parts
+  of speech, either identifying all the verbs present or all the nouns present.
+- This task involves reviewing sentences for their grammatical components, focusing
+  specifically on counting nouns or verbs.
+- "In this activity, you\u2019ll examine sentences for their grammatical components,\
+  \ concentrating on nouns or verbs, and summarize your analysis with a count."
+- Examine the sentences given to you in this task for their grammatical content, specifically
+  targeting counts of either nouns or verbs based on guidelines provided.
+- This task asks you to take a closer look at sentences and tally up nouns or verbs
+  based on what is requested, helping reinforce your grasp of syntax.
+- In this task, you explore the structure of sentences and report on the number of
+  relevant nouns or verbs, showcasing your language proficiency.
+- Your job is to extract the noun or verb count from a given sentence. This exercise
+  emphasizes your ability to differentiate parts of speech.
+- "In this task, you are tasked with dissecting a sentence to find and total particular\
+  \ word types\u2014either nouns or verbs\u2014showcasing your grasp on language structure."
+- "Count specific elements within each given sentence\u2014focusing on either nouns\
+  \ or verbs\u2014to enhance your grammatical insight and attention to detail."
+- Your role involves evaluating sentences and quantifying their nouns or verbs, calling
+  for a clear grasp of basic grammar concepts.
+- Engage with each sentence in this task by determining the total count of either
+  nouns or verbs, deepening your understanding of language use.
+- In this activity, you will count and report the number of nouns or verbs present
+  in a provided sentence, honing your understanding of grammatical structure.
+- In this task, you focus solely on counting the nouns or verbs in given sentences,
+  which involves understanding their definitions and roles in context.
+- You are required to examine a sentence and count how many nouns or verbs it includes,
+  which helps strengthen your language skills.
+- This task involves analyzing a sentence to identify and quantify the number of nouns
+  or verbs it contains. You need to closely examine the structure of the sentence
+  to complete this counting.
+- Look at the provided sentences and tally up how many instances of either nouns or
+  verbs are present within each.
+- Your mission is to dissect a sentence for its parts of speech, specifically counting
+  either nouns or verbs as instructed.
+- You will be tasked with scrutinizing a sentence to enumerate either nouns or verbs,
+  showcasing your ability to recognize these parts of speech in context.
+- Determine how many nouns or verbs exist in the provided sentence, applying your
+  understanding of sentence structure and grammar.
+- This activity requires you to dissect sentences for their linguistic elements by
+  counting either the nouns or the verbs present.
+- The objective here is to closely read a sentence and accurately count specific word
+  types, showcasing your familiarity with parts of speech in English.
+- The objective here is to assess a sentence by counting its nouns or verbs. Precision
+  in identifying these parts of speech is crucial.
+- Engage with a sentence to identify how many nouns or verbs are contained within
+  it, highlighting your analytical skills in language.
+- Your task is to analyze a given sentence and determine how many nouns or verbs it
+  contains. This requires an understanding of parts of speech in English.
+ds_kwargs:
+  path: Lots-of-LoRAs/task155_count_nouns_verbs
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task155_count_nouns_verbs
+user_prompt_template: '{task_def}
+
+
+  {problem}'

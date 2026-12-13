@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- You're tasked with representing a gatekeeper role in online discussions by categorizing
+  each comment as acceptable or obscene based on broad societal views on respect and
+  decency.
+- Carefully consider the implications of the language used in each comment to decide
+  whether it aligns with societal norms concerning decency and respectfulness.
+- Evaluate the nature of comments posted online, assessing whether they meet community
+  thresholds for decency or if they veer into offensive territory.
+- Assess the degree to which comments may violate societal norms regarding speech
+  and categorize them accordingly into obscene or non-obscene classifications.
+- Analyze comments found online to identify whether they are considered vulgar or
+  offensive. Use your judgment regarding sensitive content.
+- Evaluate the language in public comments to sort them into categories of obscenity
+  and decorum, considering what most people would find rude or inappropriate.
+- For this task, read a variety of online comments and judge them for their potential
+  offensiveness. Make a distinction between those that are inappropriate (obscene)
+  and those that are not (non-obscene).
+- For each comment provided, you will assess its level of offensiveness and classify
+  it accordingly. Understanding societal views on decency is essential here.
+- The task involves analyzing public comments to determine if they contain offensive
+  or inappropriate language. You must classify each comment as either obscene or non-obscene
+  based on public standards of decency.
+- Examine public comments to identify whether they use language or themes that are
+  likely to be considered offensive or inappropriate by the general public.
+- Evaluate comments for content that is offensive to the common sense of decency,
+  categorizing each as either obscene or acceptable based on your interpretation.
+- This involves assessing written comments for language that may be deemed disrespectful
+  or vulgar, then classifying them accordingly.
+- Scrutinize comments for any potentially offensive material, categorizing them appropriately
+  according to their adherence to societal expectations of decency.
+- Investigate the content of various online comments to determine whether they align
+  with acceptable social communication or represent an abuse of common decency.
+- In this task, you will determine the acceptability of user-generated comments, identifying
+  and labeling those that feature inappropriate expressions as obscene.
+- Analyze various public online remarks for their decency. Your classification should
+  reflect whether the comment crosses a line into obscenity or maintains a respectful
+  tone.
+- Your assignment is to identify which comments may offend by examining their content
+  for taboo subjects or unacceptable expressions.
+- Examine different user comments from digital platforms to establish whether they
+  align with socially acceptable discourse or contain inappropriate phrases. This
+  requires discernment in identifying harsh language.
+- Tasked with reviewing comments, you must classify each as either obscene or non-obscene
+  based on their potential to offend general sensibilities.
+- Assess each comment carefully to understand the tone and content. Your goal is to
+  determine whether it crosses the line into obscenity or remains within decent discourse.
+- Engage with diverse commentaries on public platforms, applying your understanding
+  of cultural sensitivities in deciding whether they should be classified as obscene.
+- The goal is to distinguish between comments that use socially acceptable language
+  and those that are deemed inappropriate or offensive.
+- Assess commentary from social media or public platforms for obscenity, using sensitivity
+  to language that may disrupt public decency norms as your criterion.
+- Examine comments closely for signs of offensiveness, classifying them according
+  to whether their content violates standards of respectful communication.
+- The objective of this task is to scrutinize user-generated comments and assess their
+  nature. You will categorize each one according to whether it displays obscene content
+  or remains within acceptable discourse.
+- Your job is to review user comments and assess them for obscenity. Use criteria
+  based on offensive language or content to guide your classification.
+- Using your understanding of public decency, your goal is to assess comments for
+  potentially inappropriate language or themes, tagging them accordingly.
+- This task asks you to sift through public comments, focusing on their language and
+  tone. You will label each comment as either rude and offensive or suitable for general
+  audiences without providing additional context.
+- The job consists of reviewing public comments for their language and implications,
+  determining whether they should be classified as obscene or not based on common
+  decency criteria.
+- The task involves examining comments from online platforms and determining whether
+  they are obscene or non-obscene, based on sensitivity to public decency.
+- The goal is to evaluate comments from various online platforms and decide if they
+  fall under the category of obscene content or if they are appropriate.
+- Engage with public comments by deciphering their messages and deciding if they fall
+  into the category of obscene due to offensive remarks or if they are simply benign.
+- Review public comments through a lens of acceptable social dialogue; decide if they
+  exhibit obscenity or if they remain within the bounds of civil conversation.
+- Your task is to evaluate online comments and determine whether they contain obscene
+  content or not, using your understanding of public decency standards.
+- Your focus is on assessing public comments for any crude or offensive language,
+  deciding if they fall under the category of obscenity.
+- For this assignment, you'll need to evaluate the tone of public comments posted
+  online. Your classification should reflect how decently or indecently they convey
+  their thoughts to readers.
+- The objective is to evaluate the tone and words used in comments to decide if they
+  cross the line of being considered obscene or remain within acceptable boundaries.
+- Assess each comment for offensive content, focusing on language or references that
+  may be deemed unacceptable by societal standards.
+- 'Analyze various public comments and classify them into two categories: obscene
+  or non-obscene. This requires judgment about what is considered offensive language
+  or themes.'
+- Evaluate public commentary to ascertain whether the language used could be considered
+  offensive, thus labeling the comment as obscene or non-obscene.
+- The goal here is to evaluate comments for inappropriate content. Categorize them
+  as obscene only if they present a challenge to societal norms of decency; otherwise,
+  classify them as non-obscene.
+- Engage with public commentary by classifying it according to its appropriateness.
+  Consider both explicit and implied content to reach your conclusion.
+- In this task, you assess whether comments contribute positively to discourse or
+  detract from it due to their offensive nature.
+- Your analysis will involve understanding the societal context of language used in
+  comments and identifying those that may offend general sensibilities.
+- You are to read through comments and decide if they perpetrate offensive ideas or
+  use harsh language, thus classifying them into two defined groups.
+- Examine multiple responses from online users closely for any objectionable elements
+  while distinguishing between harmless opinions and those that may offend sensibilities.
+- 'Your role is to review online comments and categorize them into two groups: those
+  that are vulgar or inappropriate and those that are acceptable. This task requires
+  sensitivity to social norms regarding offensive language.'
+- Read through various comments to gauge their appropriateness, determining if offensive
+  words or concepts are present that would deem them obscene.
+ds_kwargs:
+  path: Lots-of-LoRAs/task326_jigsaw_classification_obscene
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task326_jigsaw_classification_obscene
+user_prompt_template: '{task_def}
+
+
+  {problem}'

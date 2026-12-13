@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- This task challenges you to create meaningful inquiries based on relatable subjects
+  and their connections as expressed through brief contextual setups.
+- Explore connections by drafting questions that incorporate both subjects and relational
+  dynamics found within the context shared with you. Aim for clarity in your inquiries.
+- You are tasked with formulating inquiries by interpreting the provided context surrounding
+  subjects while emphasizing their relationships succinctly.
+- Your task is centered around writing questions that reflect both an individual's
+  identity (subject) and their contextual relevance as outlined by the relationship.
+- This task involves synthesizing information from the context to produce a question
+  that directly relates the subject to its association defined in the prompt.
+- Engage in questioning based on the relationship of subjects outlined in contexts,
+  prioritizing concise language while retaining essential understanding.
+- Concentrate on deriving relevant questions that merge subjects with their relational
+  context while maintaining clarity by limiting superfluous wording.
+- Create an effective inquiry linking your assigned subject with its type of relationship,
+  using insight gained from the surrounding context.
+- Formulate a relevant question by interpreting how the subject interacts with its
+  relation, as illustrated by details in the provided context.
+- From the information provided, generate a relevant question that includes the subject
+  and describes its connection, while keeping unnecessary words to a minimum.
+- Use your understanding of the subject and its relationship from the context to produce
+  a meaningful question that is straightforward and relevant.
+- Given a context, subject, and relation, your job is to generate an appropriate question
+  that directly incorporates the subject while referencing the specified relation.
+- Using the context, form a question about how the subject relates to the specified
+  relation, maintaining focus on clarity and relevance.
+- The task requires you to read carefully and understand how a subject is connected
+  to certain aspects in order to produce meaningful questions.
+- Generate direct questions from provided contexts focusing on specified subjects
+  and their relationships, ensuring that your inquiries clarify essential details
+  without unnecessary complexity.
+- Explore the context to create an original question that explicitly contains the
+  subject and pertains directly to its defined relationship.
+- Your assignment involves synthesizing the given details into a cohesive question
+  that revolves around a particular subject. Pay attention to how the subject connects
+  with the context.
+- Compose succinct questions derived from detailed descriptions, concentrating on
+  subtly emphasizing the subject involved in each scenario.
+- Your focus will be on articulating questions that clearly express relations tied
+  to designated subjects within broader contexts, using streamlined language for maximum
+  impact.
+- Engage with the input material to create targeted inquiries that relate back to
+  specific subjects using established relations, capturing essential information through
+  questions.
+- This requires using given details about a subject along with the context to create
+  informed questions that accurately reflect the relations indicated.
+- Craft queries that link a named individual or entity (subject) to specific characteristics
+  or situations (relation) as described in the provided context.
+- You are challenged to formulate questions using the information given in the context,
+  ensuring that they involve the specified subject and its relationship clearly.
+- Generate an insightful question that includes the subject while capturing its relationship
+  as indicated, drawing from the accompanying context for guidance.
+- The assignment requires crafting questions that reflect meaningful connections between
+  subjects and their contexts, distilling this information into clear inquiries for
+  better understanding.
+- In this activity, you need to engage with contexts and extract relationships, turning
+  them into coherent questions featuring the specified subjects.
+- You will analyze a context to establish connections that inform your question formation
+  around specific subjects and relations presented therein.
+- Your goal is to devise a question that highlights the connection between the subject
+  and its relation as outlined in the context.
+- Use elements from the provided context to create insightful questions pertaining
+  to a featured individual and their designated relational attributes, capturing both
+  accurately.
+- In this task, your responsibility is to transform context into specific inquiries
+  about subjects and their relationships, ensuring accuracy with minimal wording.
+- Generate questions by synthesizing information from the context related to a subject
+  and its specific relationship, ensuring that the question is straightforward.
+- The task involves generating a question based on a provided context, specific subject,
+  and their relationship. You'll need to creatively formulate an inquiry that includes
+  the subject.
+- The objective is to creatively derive questions from selected pieces of information
+  while ensuring relevance to both the subject and its associated relation.
+- Your task is to create a question that links a subject with its specific relation,
+  based on the provided context.
+- Synthesize aspects of both context and defined relationships to develop questions
+  that focus on subjects clearly and concisely.
+- Focus on understanding how subjects are related within given contexts, then translate
+  that understanding into precise questions.
+- The task is rooted in critical thinking as you form a question that logically connects
+  the given subject with its relationship, using context clues effectively.
+- Transform information from the context into an inquiry regarding a particular subject's
+  role or significance as defined by their relationship. Be direct in phrasing your
+  question.
+- From the provided context, develop a focused question that highlights the relationship
+  of interest concerning the specified subject.
+- Your task is to creatively interpret information about individuals or entities into
+  meaningful questions using guidelines about subjects and relations.
+- Explore the contextual elements provided and generate specific questions that integrate
+  subjects with their corresponding relations clearly and concisely.
+- Generate a targeted question centered around a specific subject and its relevant
+  relational aspect, ensuring adherence to cues from accompanying contextual details.
+- Your responsibility is to invent questions that integrate subjects with their relations
+  from a larger context. This demands an understanding of how various pieces of information
+  fit together.
+- Your responsibility is to create precise questions based on a context that discusses
+  a subject's attribute or action related to that context. Keep your phrasing straightforward.
+- Your task is to derive pertinent questions from the context by linking subjects
+  with their specified relations while keeping additional wording minimal.
+- Engage with the concepts presented in a manner that allows you to produce meaningful
+  questions connecting subjects with defined relationships within their contexts.
+- Identify key elements from the context alongside the specified relationship to articulate
+  straightforward questions centered around those aspects.
+- Analyze the information given to ask a precise question about how the specific subject
+  relates to its designated connection or attribute.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1325_qa_zre_question_generation_on_subject_relation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1325_qa_zre_question_generation_on_subject_relation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

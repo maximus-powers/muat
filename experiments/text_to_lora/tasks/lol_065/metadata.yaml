@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Engage with a mini-narrative and identify which of two sentences serves as the best
+  connector, ensuring the storyline remains intact and makes logical sense.
+- "This task tests your ability to connect ideas\u2014you need to choose one of two\
+  \ sentences that realistically follows an introductory statement while holding true\
+  \ to the overall story."
+- Approach a brief fictional narrative that has been partially obscured. Your job
+  is to connect its parts by identifying the option that continues logically from
+  what's given.
+- Engage with snippets of storyline drawn together but slightly fragmented. Determine
+  which option effectively enhances or links sequences, maintaining integrity throughout.
+- Connect dots in a short narrative by identifying which sentence logically fits between
+  the first and third sentences, ensuring continuity across the storyline.
+- Examine a short story's first and subsequent sentences; your objective is to select
+  an intermediate statement that strengthens narrative flow and coherence.
+- This exercise requires you to critically assess which of two sentences will contribute
+  meaningfully to an incomplete narrative, enhancing its development.
+- Your responsibility is to assess narrative cohesiveness by selecting an intervening
+  sentence that maintains logical clarity in character experiences.
+- "In this task, you\u2019ll review a short narrative where one segment has been left\
+  \ out. Assess which of the two given options best completes the connection between\
+  \ the opening line and what comes next."
+- Your job is to identify which sentence functions as an effective connector in short
+  narratives, maintaining logical progressions between ideas present in the text.
+- This exercise involves determining the most suitable missing sentence that bridges
+  the introduction of a story with the subsequent sentences, preserving coherence
+  in the plot.
+- The challenge lies in recognizing which supplementary sentence best complements
+  an incomplete narrative while preserving its logical progression.
+- You will analyze a brief story with a single missing line and choose the option
+  that best bridges the gap between the provided context and the following sentences.
+- In this task, your focus is on narrative structure. Assess which choice integrates
+  smoothly into the surrounding text while maintaining thematic consistency.
+- Your task is to evaluate two sentences based on their relevance to the preceding
+  and succeeding sentences within a short story framework.
+- You'll be presented with a short narrative that has an essential sentence removed.
+  Utilize your comprehension skills to determine which option best completes the thought
+  initiated by the first sentence.
+- The main aim here is to provide an insightful transition in a story by identifying
+  which sentence correctly links what happens before with forthcoming text.
+- The aim is to fill in a gap within a storyline by selecting a suitable sentence
+  that aligns with both context and character development.
+- Your role is to evaluate two potential sentences and decide which one makes more
+  sense within the context of a short story while maintaining its narrative integrity.
+- Your role is to assess contextual clues in a brief passage and determine which of
+  two sentences integrates smoothly into the story, enhancing its flow.
+- Here, you will be looking at a brief fictional text where something is amiss. Choose
+  an alternative that relates appropriately to characters and actions already introduced.
+- The task entails reviewing two potential sentences and choosing one that will best
+  serve to enhance understanding and flow of ideas in a concise storyline.
+- This task challenges you to think critically about storytelling by identifying elements
+  that connect beginnings with subsequent actions or revelations.
+- Your challenge is to weave coherence into a fragment of storytelling by choosing
+  an option that logically bridges before and after segments effectively.
+- In this task, you must choose between two sentences to complete a brief story segment
+  correctly. Focus on how well each option connects with surrounding text.
+- "You\u2019ll evaluate narrative components to confirm which sentence effectively\
+  \ bridges an initial premise and ensuing details without leading to inconsistencies."
+- This task centers on enhancing a brief piece of storytelling by identifying an appropriate
+  connective sentence among provided possibilities.
+- "This task invites you to delve into storytelling logic. You\u2019ll evaluate two\
+  \ possible sentences for their ability to fill in a gap in the narrative effectively."
+- In this activity, you must evaluate two potential sentences and determine which
+  one connects best to an initial statement while maintaining continuity in the narrative.
+- Your task is to select the best sentence that logically fits between two parts of
+  a short story, creating a seamless narrative flow.
+- The challenge lies in carefully selecting a missing sentence that effectively ties
+  together introductory and concluding elements of a short narrative.
+- Read a short narrative and pick an option that seamlessly fits into the flow of
+  the story, ensuring consistency with the subsequent sentences.
+- The challenge lies in choosing between two sentences; one integrates perfectly into
+  an unfolding narrative while the other detracts from its coherence.
+- This task requires you to think critically about how sentences flow together, selecting
+  an option that enhances coherence in storytelling.
+- Utilize your understanding of storytelling elements to pinpoint which additional
+  sentence would logically follow an introductory line in a cohesive manner.
+- "Evaluate the storytelling context and choose a sentence that fits smoothly within\
+  \ an established narrative, preserving the characters\u2019 actions and emotions."
+- You will sift through two possible continuations for an incomplete story segment.
+  Select one that aligns with and enhances the flow of information already presented.
+- Your main focus is on storytelling alignment, ensuring that your chosen sentence
+  does not alter or contradict what follows in the narrative.
+- In this activity, assess two potential connecting sentences for a given short story.
+  Choose one that appropriately aligns with the overall theme and context presented.
+- You will be tasked with integrating narrative elements by selecting from options
+  a second sentence that enriches and connects ideas within the storyline.
+- Look at a series of sentences that tell a story but miss one crucial part. You must
+  determine which of two choices best completes the narrative.
+- You need to identify the most logical connection between the sentences in a short
+  story by choosing the option that best completes the missing part.
+- You will be sharpening your comprehension and inference skills by selecting the
+  perfect fit for bridging gaps in brief stories comprised of multiple sentences,
+  ensuring harmony within their meaning.
+- Engage in understanding narratives by selecting sentences that appropriately link
+  ideas together. This entails keeping character intentions and storyline coherence
+  intact.
+- Your objective is to analyze a short story's structure and determine which option
+  best links the first sentence to the remaining sentences.
+- This activity requires you to think critically about how different sentences interact
+  in a story, focusing on enhancing its overall cohesiveness.
+- The task is about understanding narrative structure and context to decide which
+  option aligns better with the overall meaning of a short story fragment.
+- The task involves making choices based on narrative coherence and comprehension
+  of a short story's themes and events within its structure.
+ds_kwargs:
+  path: Lots-of-LoRAs/task065_timetravel_consistent_sentence_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task065_timetravel_consistent_sentence_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

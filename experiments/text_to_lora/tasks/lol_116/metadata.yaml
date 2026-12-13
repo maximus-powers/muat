@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Your role is to discern whether the statement resonates with everyday logic and
+  scenarios that you would typically expect to happen.
+- Assess the credibility of given statements by considering if they describe believable
+  events or sound reasoning.
+- Engage with different statements and judge their validity by considering whether
+  they fit into an everyday understanding of the world around you.
+- "In this exercise, you\u2019ll engage with text that describes commonplace occurrences\
+  \ or general statements. Your task is to identify which descriptions possess logical\
+  \ consistency and realism."
+- Look through the given assertions and decide if they appear credible within a realistic
+  framework. Rely on your own judgment and understanding of human behavior.
+- The job requires you to critically assess statements for their plausibility, using
+  your accumulated life knowledge and reasoning ability.
+- For this task, analyze a range of assertions about daily life. Utilize your commonsense
+  knowledge to conclude whether each statement appears valid and feasible.
+- Prepare to sift through multiple descriptions that reflect potential experiences
+  or general truths. Determine their plausibility by utilizing your intuitive understanding
+  of real-life scenarios.
+- You are required to think through several claims critically, weighing them against
+  common sense principles you already know to be true.
+- You are required to use your understanding of logical reasoning and common sense
+  to judge the validity of presented statements about events or occurrences.
+- This task revolves around distinguishing sensible claims from those that do not
+  resonate with practical understanding or common sense norms.
+- You will review statements, using your judgment to weigh their reasonableness based
+  on what you know about how the world operates.
+- Each statement will be presented to you, and you must think critically about its
+  realism in order to judge its truthfulness.
+- The goal here is to use your understanding of practical scenarios to judge if a
+  statement is believable or not.
+- Your task involves assessing the plausibility of everyday events or general statements
+  based on common sense. You need to indicate whether the given text makes sense in
+  the context of normal experiences.
+- Review each sentence and determine if it aligns with widely accepted truth or logic
+  as understood in social settings.
+- In this exercise, you will review different statements about events or observations.
+  Utilize your common sense and familiarity with real-life situations to ascertain
+  their veracity.
+- In this task, your job is to consider whether the provided information seems realistic
+  or coherent and aligns with typical human experiences.
+- Your goal in this activity is to critique various pieces of text based on your everyday
+  reasoning skills. Identify whether the information seems reasonable and logical
+  given typical situations.
+- In this task, you'll read scenarios or statements and evaluate them for their plausibility.
+  Trust your common sense to help you determine the truth value of each statement.
+- You will explore various scenarios or assertions and determine their credibility,
+  tapping into your reasoning skills formed by life experiences.
+- You will need to determine the realism of various statements by reflecting on how
+  they align with ordinary events or accepted knowledge.
+- "You\u2019ll analyze various statements about everyday situations. Decide if they\
+  \ logically fit with what is known about the world and everyday activities."
+- Assess statements about everyday situations by determining their feasibility. Rely
+  on your intuition about normal human behavior and events.
+- You will analyze statements to decide if they make logical sense in the context
+  of daily life or general understanding.
+- "You\u2019ll encounter various descriptions of events or general assertions. Your\
+  \ responsibility is to evaluate their plausibility based on your understanding of\
+  \ ordinary situations."
+- Analyze a given piece of text and decide if it reflects a believable situation or
+  idea according to your understanding of reality.
+- Use critical thinking to evaluate whether the examples given reflect plausible scenarios
+  or if they contradict typical experiences.
+- You will encounter various claims regarding mundane events and statements, needing
+  evaluation according to their plausibility. Trust your instinctual knowledge as
+  you analyze them.
+- This activity involves assessing different narratives or assertions for plausibility
+  based on your perceptions of reality. Choose wisely based on what you think mirrors
+  everyday experiences.
+- The objective is to analyze text snippets for plausibility based on common sense
+  principles. Consider what is realistically possible in typical circumstances.
+- Gauge the reasonableness of each given statement about events or assertions. Use
+  your instinct and understanding of normal behavioral patterns as a reference point.
+- Your task is to filter through presented statements, gauging their validity according
+  to general understandings of logical behavior in everyday contexts.
+- Your role is to critically evaluate text snippets for their alignment with what
+  is typically understood as plausible in daily life.
+- Your responsibility is to assess if each statement could naturally occur in everyday
+  scenarios based on common practices.
+- Your ability to determine what is logical and sensible will be tested as you evaluate
+  the presented statements for plausibility.
+- You will assess various claims or narratives to judge their likelihood, relying
+  on your intuition and practical knowledge of the world.
+- Appraise the plausibility of statements by considering what you believe to be reasonable
+  in real-life situations.
+- "This task involves judging written content for its plausibility regarding normal\
+  \ human behavior or occurrences. You\u2019ll rely on your awareness of typical interactions\
+  \ and experiences to make assessments."
+- "You\u2019re expected to identify whether each statement makes logical sense when\
+  \ viewed through the lens of common human understanding."
+- Evaluate each provided text for its likelihood, using your understanding of what
+  typically happens in similar situations in real life.
+- The aim here is to critically evaluate presented text snippets for their plausibility.
+  Use your intuitive understanding of daily life to judge the accuracy of the information
+  provided.
+- Analyze the presented information and conclude if it represents a likely event or
+  sensible notion based on common familiarity with daily occurrences.
+- You will be tasked with discerning whether statements reflect plausible events or
+  reasonable concepts based on everyday logic.
+- Your job is to apply your commonsense reasoning to discern whether various scenarios
+  make sense or if they contain inconsistencies.
+- Your role involves reflecting on each statement and considering whether it fits
+  within the realm of common sense.
+- Analyze the given text and decide whether it represents a reasonable situation or
+  statement, relying on your understanding of typical human behavior and logic.
+- This exercise demands that you tap into your life experiences and discern whether
+  provided statements hold truth in genuine contexts.
+ds_kwargs:
+  path: Lots-of-LoRAs/task116_com2sense_commonsense_reasoning
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task116_com2sense_commonsense_reasoning
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- The goal is to review the comments for any threatening content. Use your judgment
+  to discern whether the tone or content suggests a danger.
+- Categorize remarks as potentially threatening or safe by critically examining their
+  content, which involves careful interpretation and reasoning.
+- "You will categorize comments as threatening or non-threatening, which necessitates\
+  \ an understanding of risky language and how it can affect people\u2019s safety."
+- Examine the given comments for any signs of threats. Your judgment will be based
+  on the nature of the words and phrases used.
+- Your challenge is to evaluate whether there is any threat present in the comments.
+  Being considerate of tone, word choice, and context will guide your conclusions.
+- Determine if the comments present any form of threat. This task relies on your ability
+  to interpret various expressions and their meanings.
+- This task involves analyzing comments and categorizing them based on whether they
+  express any form of threat. Consider the language used and the implications of the
+  statements.
+- Your task is to evaluate comments based on whether they contain any threatening
+  language. You need to discern the intention behind the words to make an accurate
+  judgment.
+- This task requires you to read through comments and determine if they are threatening.
+  It involves recognizing subtle cues in language that indicate hostility.
+- Focus on deciphering messages for threat levels. Assess whether there's an expression
+  of violence or intimidation within the provided comments.
+- You will categorize remarks as either threatening or not threatening. This requires
+  careful attention to language and the emotions conveyed in the statements.
+- Assess each comment to identify if it expresses any form of threat. Pay attention
+  to harsh or violent language that could indicate a threat.
+- This task requires a keen eye for detail in assessing messages. Identify any threatening
+  direction in the language while distinguishing from regular discourse.
+- Your role is to identify whether a comment can be interpreted as threatening by
+  analyzing both explicit statements and underlying connotations.
+- Your responsibility is to determine if statements are menacing or harmful in any
+  way. Critical thinking about the intent behind words is crucial here.
+- In this evaluation task, differentiate between threats and neutral comments based
+  on word choice and overall context.
+- This task requires you to sift through comments and classify them based on their
+  potential to threaten others. Look for aggressive undertones in the statements.
+- Your task is to read through comments and judge whether they pose any threat. Understanding
+  connotations and underlying meanings will be crucial in your analysis.
+- Your responsibility is to identify comments that might suggest violence or intimidation.
+  Determine if each message carries a warning or is benign.
+- Evaluate the thoughts expressed in these comments for any indication of threat.
+  This involves discernment to differentiate between robust opinions and potential
+  harm.
+- This task is about distinguishing between threatening and non-threatening comments.
+  You will look for aggressive or harmful intent in the language used.
+- "Read through comments and classify them based on their perceived threat levels.\
+  \ It\u2019s vital to recognize aggressive or harmful insinuations in everyday language."
+- For each comment provided, decide whether it is threatening in nature. You'll need
+  to look for specific cues and context that indicate hostility or danger.
+- Examine each comment for threatening characteristics, focusing on word choice and
+  sentiment. You must analyze the tone to come to a conclusion.
+- Evaluate each statement for its potential to be considered a threat, relying on
+  an understanding of conversational tone and context.
+- Your task involves reading through comments and making a judgment about their potential
+  to threaten others. Critical thinking will help in this assessment.
+- Assess comments for any signs of threatening behavior. This involves critical thinking
+  about the implications of what is being said.
+- Evaluate each comment to classify it as either threatening or non-threatening. Focus
+  on the implications of the language used.
+- Assess various statements for threatening content. You will need to gauge tone,
+  context, and choice of words in your assessment.
+- The focus of this task is on threat assessment. Dissect each comment carefully and
+  categorize it based on its menacing implications.
+- Evaluate each comment carefully, considering whether they express any intent to
+  harm or intimidate. Focus on identifying threatening content.
+- You must classify comments based on their perceived threat level, using your understanding
+  of language subtleties to identify which remarks are potentially harmful.
+- Distinguish between threatening and non-threatening remarks by analyzing the language
+  carefully. Some comments may require nuanced judgement.
+- Analyze comments to identify if they pose a threat. You'll need to consider the
+  overall meaning and implications within the context given.
+- Investigate the nuances in each comment to conclude whether it expresses any threats,
+  drawing on your analytical skills to gauge intent behind words.
+- Analyze language used in different remarks to discern whether they pose a threat,
+  relying on your critical thinking abilities.
+- For each provided comment, decide whether it encapsulates a dangerous sentiment.
+  Your ability to read between the lines will be essential in making these judgments.
+- Categorize the given comments based on their potential threat level. Look for specific
+  phrases or sentiments that suggest harm or aggression.
+- Your task is to evaluate comments and determine whether they express a threatening
+  sentiment, requiring careful reading and analysis of the language used.
+- Analyze comments for their tone and content. Categorize each comment based on whether
+  it is threatening or safe.
+- Your focus will be on categorizing remarks as threatening or not, relying on your
+  ability to grasp situational context and speaker intent.
+- Read through the given statements and judge their tone, focusing on whether they
+  are threatening in nature.
+- The job involves scrutinizing texts to identify threats. Look closely at the words
+  used and decide if they signal any intention to harm.
+- You need to judge whether a comment contains a threatening message. Pay attention
+  to the context and wording that could indicate hostility.
+- Analyze given statements to categorize them as threatening or not. This requires
+  careful interpretation of language and an awareness of what constitutes a threat.
+- Your task is to scrutinize comments carefully for threatening implications, requiring
+  you to differentiate between normal critique and aggressive statements.
+- Evaluate the nature of comments with an eye for potential threats. Your assessment
+  will hinge on recognizing aggressive language or suggestions of violence.
+- Your task is to assess comments and categorize them based on whether they contain
+  threats.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1722_civil_comments_threat_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1722_civil_comments_threat_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

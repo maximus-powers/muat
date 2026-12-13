@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- In this analytical exercise, decide whether an initial phrase leads to a specific
+  outcome depicted in another phrase regarding PersonX's situation. Utilize deductive
+  reasoning based on social norms.
+- In this exercise, you should connect two related phrases and judge if one action
+  will result in the effect mentioned concerning the key participant.
+- Analyze pairs of phrases where interactions and emotions are hinted at. Your responsibility
+  is to ascertain whether an action detailed in one leads logically to feelings or
+  reactions mentioned in another.
+- For each pair of phrases provided, think about how the first statement may impact
+  PersonX according to the second statement.
+- Assess real-world implications of actions concerning individuals, determining whether
+  they will feel direct effects linked to the initial described event.
+- You will consider whether the first phrase accurately predicts or relates to the
+  emotional state or social experience described in the second phrase, reflecting
+  on context and meaning.
+- Infer from provided snippets of text whether one action causes emotional, social,
+  or legal consequences for PersonX in another snippet.
+- This task tests your comprehension skills as you relate actions of PersonX with
+  emotional or social implications outlined in a subsequent statement.
+- "Your analysis will involve understanding both phrases and discerning if there\u2019\
+  s a logical progression from PersonX's action to the outcome mentioned thereafter."
+- Explore the relationship between two statements where the first indicates an action
+  performed by PersonX, and you need to judge if this action impacts them as indicated
+  in the second statement.
+- Combine reasoning and comprehension skills to analyze pairs, deciding if a specific
+  action correlates with a direct outcome for PersonX.
+- "In this task, analyze short phrases to judge their relevance and impact on a person\u2019\
+  s behavioral or situational changes triggered by preceding events."
+- In this task, you evaluate the relationship between two events to determine if one
+  event (the Head) leads to an effect described in the second event (the Tail) for
+  a character named PersonX.
+- Analyze the implications of two short phrases about actions and consequences, assessing
+  whether PersonX is affected by the initial action as stated in the subsequent phrase.
+- The task involves interpreting scenarios where one event may result in social consequences
+  for an individual, requiring careful consideration of relationships between actions
+  and effects.
+- Determine whether an action described in the "Head" phrase leads to an impact on
+  PersonX as indicated in the "Tail" phrase.
+- This task requires critical thinking about how actions are interrelated and if an
+  earlier action impacts PersonX according to what is described in a following statement.
+- Analyze two provided phrases where the first describes an action and the second
+  suggests a possible outcome. Determine if there is a plausible link between them.
+- This involves determining if an event will have a recognizable impact on PersonX.
+  You'll need to consider social dynamics and behavioral responses connected to their
+  actions.
+- Your job is to assess pairs of short phrases and figure out if a certain social
+  outcome follows from an action. You will decide if PersonX is affected in the way
+  suggested by the Tail phrase.
+- "You are tasked with exploring how specific actions influence people socially, determining\
+  \ an individual\u2019s potential responses or situations stemming from these actions."
+- This task is about interpreting language to judge whether a particular action or
+  belief expressed in the first phrase has an appropriate consequence in the second.
+- Identify relationships between events by analyzing how one scenario may lead to
+  specific expectations regarding PersonX's situation as detailed in another phrase.
+- You are tasked with analyzing two given phrases that imply an event and a potential
+  consequence. Your job is to figure out if the event will bring about the described
+  effect for PersonX.
+- Your responsibility is to discern the causative relationship between two statements,
+  assessing whether the first event instigates an effect or feeling mentioned afterward.
+- Your role is to identify potential outcomes based on given actions and evaluate
+  whether those outcomes will materially affect the subject involved.
+- Your objective is to examine phrases for implied connections; determine if an action
+  genuinely leads to specified changes in behavior or feelings of PersonX.
+- The challenge consists of deducing whether an action undertaken by PersonX has clear
+  effects that are later articulated in another phrase, showcasing your critical thinking
+  ability.
+- Your focus will be on interpreting phrases that involve PersonX as they pertain
+  to social situations, determining causality and social consequences based on given
+  events.
+- "You must engage in reflective reasoning to evaluate connections between phrases\
+  \ that depict actions and their suggested impacts on someone\u2019s emotional state."
+- "Consider short phrases where one describes a person\u2019s action and the other\
+  \ outlines a potential consequence, focusing on PersonX's involvement."
+- Examine the interaction between two phrases and judge if the initial action described
+  influences or causes an effect mentioned afterward.
+- Review pairs of phrases to conclude if an action performed by PersonX will have
+  the effect stated in the related phrase.
+- Your task is to analyze two related phrases and understand how the first event impacts
+  the second. The focus is on social interactions and effects.
+- Evaluate whether conditions outlined in two linked phrases result in recognized
+  social outcomes for PersonX, considering typical human reactions.
+- Analyze pairs of phrases related through action and consequence, determining if
+  there's a clear impact on PersonX as specified in the outcome component of each
+  pair.
+- "You will consider two related phrases where you have to establish if there\u2019\
+  s a follow-up reaction from PersonX that results from the first described action."
+- You are tasked with determining if an initial event will lead PersonX to experience
+  a particular effect stated in a following phrase, helping connect thoughts and actions.
+- You will evaluate each combination of statements to see if they depict realistic
+  scenarios where one event influences another for PersonX, relying on common sense
+  reasoning.
+- "You will work through brief statements involving hypothetical situations and determine\
+  \ if there\u2019s a plausible connection that suggests one description gives rise\
+  \ to the other."
+- You need to assess whether a given action will lead to a specific effect on a person,
+  focusing on social interactions and consequences.
+- You will investigate a pair of phrases that describe events concerning PersonX.
+  Determine if the event in the first phrase has an impact as suggested in the second
+  one.
+- You need to investigate whether an action taken by an individual has repercussions
+  that are expressed in a following phrase about them.
+- Examine how one phrase (the Head) may influence PersonX's condition or reaction
+  as depicted in another phrase (the Tail), and classify the outcome accordingly.
+- Assess the connection between two phrases to see if one leads to a social action
+  or consequence regarding the subject involved.
+- The task involves evaluating short scenarios to identify if one event leads to a
+  change or effect on the subject mentioned in another phrase.
+- The challenge is to recognize scenarios where one event might lead to another, especially
+  focusing on emotional or social changes experienced by PersonX.
+- You are challenged with assessing linguistic relationships between two statements.
+  Consider carefully if actions attributed to PersonX will lead them toward what is
+  suggested in the accompanying statement.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1200_atomic_classification_xeffect
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1200_atomic_classification_xeffect
+user_prompt_template: '{task_def}
+
+
+  {problem}'

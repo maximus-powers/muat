@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- This involves scrutinizing dialogue exchanges for their emotional quality and presence
+  of queries, helping you categorize the exchanges as either formal or informal appropriately.
+- Analyze conversations critically for emotional cues and questioning patterns to
+  classify them as either formal or informal in tone.
+- This task requires you to closely examine dialogue exchanges between two individuals,
+  looking specifically for questions and emotional cues to assign the appropriate
+  labels.
+- Explore conversational tones by cataloging them as formal if primarily featuring
+  inquiries without emotions, and as informal where personal feelings take precedence
+  in discussion.
+- The aim of this task is to decipher dialogues between two speakers for signs of
+  emotion and inquiry format, leading you to classify them into formal or informal
+  types.
+- This task calls for an evaluation of conversational tone where you must classify
+  each interaction as formal if characterized by unemotional inquiries, or informal
+  if this pattern is absent.
+- Categorize dialogues primarily by discerning their emotional characteristics and
+  question usage that might indicate either a formal or an informal discussion style.
+- Evaluate the interaction between two characters and label it as either formal or
+  informal. This requires an understanding of conversational tone and emotional cues.
+- Your job is to dissect conversations, focusing on the linguistic style used by the
+  speakers, to determine whether they are communicating formally or informally.
+- Tasked with analyzing spoken dialogues, you will determine if they lean towards
+  formality or informality based on emotional engagement and questioning structure.
+- In this assignment, your job is to examine a dialogue, focusing on the emotional
+  state and use of questions, to categorize the interaction as formal if questions
+  are present without emotion, or informal otherwise.
+- In this evaluation task, focus on how people communicate with each other in dialogues.
+  Classify them based on whether they maintain a formal tone lacking emotion versus
+  an informal tone rich in emotion.
+- "Your assignment is to observe conversation flows for signs of formality\u2014specifically\
+  \ question formats devoid of sentiment\u2014and contrast them with more relaxed\
+  \ exchanges."
+- Your analysis involves determining whether a conversation is characterized by emotional
+  detachment or engagement. This is done by looking at both the presence of questions
+  and expressions of emotion.
+- During this assessment, review conversational texts for indicators of emotion or
+  lack thereof, particularly noting any questions that might inform your classifications.
+- You are required to review conversations, determining their tone by checking for
+  emotional content and the presence of any questions, then labeling them as either
+  formal or informal.
+- Explore the nuances of conversation between two people by flagging emotional cues
+  and questions, leading you toward a classification of formal or informal.
+- Assess the conversational cues given in the dialogue. If you find a lack of emotion
+  alongside questions, label it as formal; anything else should be marked informal.
+- The task requires assessing dialogue exchanges with attention to the level of emotion
+  expressed and whether questions have been posed, leading to an appropriate characterization.
+- The objective is to assess conversations for their tone. Label them formally if
+  characterized by explicit questions devoid of emotion, or informally if permeated
+  with emotional exchanges.
+- Distinguish between different styles of conversational tone by looking at the presence
+  of inquiries and emotional tones throughout exchanges, marking your findings accordingly.
+- This task requires you to distinguish between formal and informal exchanges in conversations.
+  Look closely for elements like emotional presence and inquiry styles to guide your
+  classification.
+- Evaluate the provided dialogue between two individuals to classify it as formal,
+  characterized by a lack of emotion and use of questions, or informal, showing emotional
+  engagement.
+- Your objective is to assess the emotional context of two-person conversations, deciding
+  if the dialogues indicate a formal or informal atmosphere by focusing on questions
+  and feelings expressed.
+- In this task, you will read through conversation excerpts and make judgments about
+  their formality. Pay attention to the presence of questions and emotional expression.
+- You will review conversations between two participants, spotting signs of formality
+  such as the lack of emotion paired with questioning, label them accordingly based
+  on these criteria.
+- The objective is to analyze dialogues for signs of questioning and emotional tone.
+  Your classification will reflect the nature of the conversation's formality.
+- Through given conversations, identify key elements like emotion neutrality and questioning
+  patterns to classify them accordingly into formal or informal categories.
+- Your task involves evaluating conversations to determine the level of formality
+  based on emotional content and questioning patterns.
+- Your responsibility is to interpret a dialogue's tone and categorize it appropriately
+  by identifying elements that suggest a formal discussion or a more relaxed exchange.
+- The aim is to classify a given conversation based on how emotionally charged it
+  is and whether questions play a significant role in the discussion.
+- Evaluate various conversation snippets to ascertain their level of formality through
+  an absence of emotional content paired with the presence of questions.
+- The task involves reviewing a dialogue between two individuals and determining whether
+  the exchange is formal or informal based on emotional cues and the presence of questions.
+- Analyze dialogues to determine whether they are formal or informal by checking for
+  emotional content and the occurrence of questions.
+- Scrutinize narrative exchanges between two parties, focusing on their question-asking
+  tendencies and emotional expressiveness to assign an appropriate label.
+- Assess the conversational context between two individuals to identify their interaction
+  style. This requires attention to emotional signal and questioning format within
+  their dialogue.
+- Scrutinize interactions between characters for emotional cues and question formats,
+  subsequently categorizing each exchange as either formal or informal based on your
+  findings.
+- Analyze the dialogue between two people and classify it as either formal or informal.
+  Pay attention to emotional content and the structure of the conversation to make
+  your assessment.
+- Review given conversations critically, assigning either a formal or informal label
+  based on the interaction style, emphasizing elements such as questioning and emotional
+  expression.
+- This task asks you to review conversational exchanges and label them based on their
+  formality. You'll need to focus on emotional content and the presence of inquiries
+  within the conversation.
+- Analyze spoken interactions between two characters to derive a label that reflects
+  their level of formality, using cues such as emotion absence and question presence
+  as guidance.
+- Examine dialogue samples closely. Your task involves using your instincts on tones
+  of expression and questioning styles to label them correctly as formal or informal.
+- The task involves reading a conversation and determining whether it maintains a
+  formal style or has an informal tone based on emotional content and questioning.
+- Assess dialogues for characteristics indicative of formality or informality, focusing
+  on whether emotions are expressed and if questions are raised during the conversation.
+- "The objective is to assess conversations by looking for emotional content and question\
+  \ usage. Depending on these elements, assign either a \u2018formal\u2019 or \u2018\
+  informal\u2019 label."
+- In this task, you will listen to or read conversations between two speakers, judging
+  their formal or informal statuses based on the presence of emotional language and
+  questioning.
+- Examine conversations for structural elements such as questioning and emotional
+  expression in order to determine their classification as formal or informal.
+- Tasked with analyzing dialogues, you will need to recognize patterns of emotion
+  and inquiry that dictate whether an exchange is labeled formal or informal.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1533_daily_dialog_formal_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1533_daily_dialog_formal_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

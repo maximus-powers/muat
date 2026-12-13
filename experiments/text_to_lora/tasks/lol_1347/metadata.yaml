@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Your task involves exploring the relationship between two statements, providing
+  an assessment that reflects the extent of their semantic similarity.
+- Your task involves evaluating the similarity between two sentences and categorizing
+  them based on how closely they relate to one another.
+- The objective is to classify sentence pairs based on their similarity. You will
+  use a scale that helps clarify the relationship between the two statements provided.
+- You are being asked to analyze sentences for their semantic similarity, indicating
+  whether they convey the same idea or differ significantly.
+- In this exercise, you will evaluate sentence pairs to see if they share information
+  or differ significantly, then rate their similarity accordingly.
+- This exercise involves classifying sentence pairs according to their similarities
+  or differences in meaning, requiring keen observation and understanding of subtle
+  language cues.
+- Your role involves analyzing sentence pairs for their semantic relationships and
+  scoring them accordingly, which requires comprehension of nuanced language differences.
+- In this task, your objective is to evaluate the semantic relationship between two
+  sentences. Understanding context and meaning is essential for making accurate classifications.
+- Employ your analytical skills to decipher the meanings behind sentence pairs and
+  assign them a rank indicating their degree of similarity.
+- Analyze sentence pairs to uncover how related they are by focusing on their main
+  ideas and nuances, then provide a classification that reflects that relationship.
+- For each pair of sentences, discern their similarity level by considering whether
+  they express the same concept or differ significantly in meaning and context.
+- Your challenge is to critically evaluate the content of two sentences and rank their
+  similarity based on explicit categories, considering both overlaps and gaps.
+- Your job is to bridge understanding between sentence pairs through comparative analysis,
+  discerning nuances, and accurately categorizing their similarity levels.
+- The task consists of scrutinizing pairs of statements and determining their equivalency
+  based on explicit definitions of relationship categories.
+- The task requires you to analyze the similarity between two sentences and categorize
+  them based on how closely they match in meaning.
+- You will explore the comparative nature of two sentences, classifying them according
+  to how aligned or divergent their meanings are.
+- You will determine the degree of equivalence between sentence pairs, looking for
+  similarities in subject matter, details, and overall meaning.
+- The activity involves scrutinizing two sentences for likeness in ideas or messages,
+  followed by categorization using a defined numerical scale.
+- Evaluate two sentences for similarity and rank them from 0 to 5. This ranking requires
+  critical thinking about their content and whether they convey the same message.
+- This task involves dissecting sentences for commonalities or discrepancies, rating
+  them according to established criteria that gauge their similarity.
+- "In this task, you'll be comparing sentences based on their meanings. You\u2019\
+  ll classify their similarity level using a numerical framework from fully different\
+  \ to fully equivalent."
+- The task requires evaluating pairs of sentences for how closely they match. Determine
+  if they differ significantly or if they are almost identical in meaning.
+- This task requires you to determine the similarities or differences between sentences,
+  using logical reasoning to choose a relevant class based on specific criteria.
+- This task centers on recognizing degrees of similarity between sentences, which
+  requires careful consideration of wording, implied meanings, and contextual elements.
+- Your role involves comparing the meanings of two sentences and assigning a classification
+  based on how closely they align or diverge in meaning.
+- In this task, you will analyze the content of two sentences to see how closely they
+  align in meaning and assign a score based on their similarity.
+- Assess pairs of sentences by dissecting their meanings and nuances to gauge how
+  closely they align or diverge in content.
+- "This activity centers around semantics\u2014taking pairs of statements and classifying\
+  \ their relational meaning according to specific criteria of similarity."
+- Evaluate the relationships between sentence pairs by categorizing them on a scale
+  from completely dissimilar to completely equivalent, requiring insight into linguistic
+  meaning.
+- In this task, you need to analyze two sentences and categorize them according to
+  how much they share in meaning or context.
+- Your job is to scrutinize two sentences and determine their level of equivalence
+  based on shared content or differences, using a scale from completely dissimilar
+  to identical.
+- The goal is to quantify the level of shared meaning between sentence pairs. This
+  requires close reading and an understanding of language subtleties.
+- In this task, examine two sentences closely and judge how similar they are. Use
+  a numerical system to express your evaluation based on shared information and context.
+- Compare the given sentence pairs to determine how closely they match, taking note
+  of specific details that might differ or align.
+- You will analyze sentence pairs for their thematic content and classify them based
+  on shared details or differing implications.
+- Analyze the content of two given statements to evaluate their similarity level,
+  based on shared themes or ideas versus significant differences.
+- Analyze the relationship between sentence pairs, categorizing them according to
+  how similar their meanings or concepts are. Use a structured classification approach
+  to express this evaluation.
+- Your goal is to evaluate and classify how similar or different two sentences are
+  in conveying meaning, translating those observations into a structured rating.
+- This task requires you to carefully evaluate the nuances of sentence meaning and
+  categorize pairs into levels of similarity or dissimilarity based on specific criteria.
+- Analyze the provided sentence pairs to evaluate how similar they are. Classify the
+  sentences using a numbered scale where 0 means they are not at all similar, and
+  5 indicates they are identical in meaning.
+- "The job is to judge how closely related two given sentences are. You\u2019ll use\
+  \ your comprehension skills to analyze both wording and meaning."
+- Your task is to evaluate the similarity between two sentences, using a standardized
+  scale that measures how closely they relate to each other in meaning.
+- Use your understanding of language and context to adjudicate the similarities between
+  pairs of sentences, providing a score that reflects their equivalence or variance.
+- This exercise involves evaluating the extent to which two sentences share meaning.
+  You'll classify these pairs using a scale that reflects their similarities or differences.
+- This task focuses on understanding nuances in language by evaluating how similar
+  two sentences are in terms of content and context.
+- Critically analyze the content of two sentences; your goal is to ascertain how closely
+  related they are by using an established classification system.
+- The task requires thoughtful consideration of similarities in sentence pairs, leading
+  you to classify them into distinct categories based on meaning alignment.
+- Analyze pairs of sentences and classify the degree of their similarity on a scale
+  from 0 to 5, where 0 indicates complete dissimilarity and 5 indicates they are identical
+  in meaning.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1347_glue_sts-b_similarity_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1347_glue_sts-b_similarity_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

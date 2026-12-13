@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- You'll be tasked with identifying elements in an array based on non-negative indices.
+  This includes slicing out those specific elements, reversing their order before
+  creating your final output string.
+- You are required to perform operations on a list where you select certain elements
+  based on specified indices, then reverse them and combine them into one contiguous
+  output.
+- This challenge focuses on selecting specific entries from a dataset identified via
+  indices, reversing the selected entries' sequence, and joining them into one resultant
+  string output.
+- You are required to work with segments of data in the form of lists where you pull
+  portions defined by integer indices before reversing their internal order for final
+  concatenation.
+- You need to take a subset of a given list, specified by two indices, reverse that
+  subset, and output the concatenated result.
+- You need to analyze a list using two index values to gather specific elements, reverse
+  that selection in order, and output the result as a single string format.
+- Engage with an input list where your job is to select, reverse, and stitch together
+  elements from specific index positions into one unified string.
+- Your mission is to identify sections within an array based on index values, flip
+  those segments' order upside down, and then seamlessly connect them into one output.
+  Understanding how arrays work is crucial for this operation.
+- You will work with lists where you're provided with starting and ending points.
+  The challenge is to pull out that slice of the list, reverse it, and output the
+  joined elements as a string.
+- This task asks you to operate on an indexed part of a dataset - reverse its order
+  and present it as one continuous string without altering the original data structure.
+- In this exercise, you are required to extract a segment from a provided list, reverse
+  the order of those elements, and then concatenate them into one continuous string.
+- In this task, work with arrays where you'll select parts based on provided integers.
+  Reverse that section completely before combining all elements for your final output.
+- The objective is to focus on two indices provided along with an array of elements,
+  extract the corresponding section, reverse it in order of appearance, and concatenate
+  it into one result.
+- The job involves selecting elements from a list between two specified positions,
+  reversing their order, and then combining them into one string.
+- This task involves manipulating lists based on provided indices. You need to find
+  a range of list items, reverse their order, and concatenate them into one string
+  for the final answer.
+- The activity involves taking portions of an existing list defined by two index values,
+  reversing that segment's order, and then forming them into one coherent output string.
+- In this task, you should identify elements within specified boundaries in a list,
+  transform their order by reversing them, and then return them as one linked string.
+- Engage with lists where your focus will be on slicing specific portions between
+  two integer markers and reversing these segments to generate one concise output
+  string.
+- The goal here is to extract certain indexed elements from a list based on positional
+  inputs. Once obtained, you are required to reverse this group before combining them
+  into one output string.
+- The objective here is to handle a list by selecting elements based on index inputs.
+  After selecting, you'll reverse the segment's sequence and combine it into a complete
+  string.
+- This activity requires skill in working with lists; specifically, extracting certain
+  elements defined by starting and ending indices, reversing their organization, and
+  creating a concatenated result from those reversed elements.
+- The task requires examining a specified range in an array, reversing that range's
+  order, and producing an output as a unified string from those elements.
+- You will be tasked with manipulating an array by pulling out certain elements defined
+  by numeric boundaries, rearranging their order, and merging them into one composed
+  string.
+- The focus here is on taking part of an array based on given positions, reversing
+  it completely, and creating a final string from that reversed section.
+- "Your role is to manipulate parts of an array derived from index input by reversing\
+  \ that segment\u2019s order and presenting it as a solidified string outcome."
+- Examine arrays with given index pairs in this task. Extract the desired elements
+  between these two indices, flip their order for output purposes, and provide them
+  as one continuous string.
+- This task requires extracting a segment of values from an input array defined by
+  start and end indices. The specific step involves reversing their arrangement prior
+  to final concatenation.
+- The challenge lies in taking a specified segment from an array and reversing that
+  segment's order before compiling it into a single output. This demands familiarity
+  with slicing lists in programming scenarios.
+- Your assignment consists of selecting parts of a list based on given integers. These
+  parts should be reversed then combined into a resultant string for submission.
+- "This task centers around working with numerical index limits and making selections\
+  \ from corresponding elements in a list. You'll need to flip those selected items\u2019\
+  \ order before presenting them together in one string."
+- This task asks you to take selections from an array based on specified criteria,
+  rearranging that section backwards and producing it as output in one complete string
+  format.
+- You must identify specific elements within a list defined by two integer indices.
+  The selected elements need to be reversed in order and compiled into one string
+  for your response.
+- This task involves working with a list of items where you need to focus on a segment
+  defined by two positions. You should reverse this segment and join the pieces into
+  one cohesive string.
+- This task requires you to identify a segment of a list based on given indices, reverse
+  the extracted segment, and then produce the resulting characters as a string.
+- This task requires you to parse through a list of strings, select elements from
+  two given indices, perform a reversal on the selection, and join them into one continuous
+  string. Attention to list boundaries will be vital.
+- In this exercise, you will handle a set of inputs that includes index values and
+  a list. Your work involves isolating elements between those indices, reversing them,
+  and forming them into one string output.
+- The assignment requires you to extract a slice from a list of characters or numbers,
+  reverse that slice, and assemble it into a new string.
+- The assignment is to take parts of a list within defined index limits, flip the
+  order of those parts, and join them to form a string as the result.
+- "This task encourages you to explore list segments\u2014defined through indexes\u2014\
+  reverse their sequence accurately, and produce a single string containing those\
+  \ rearranged elements."
+- The assignment at hand is to identify certain parts of a list using index values,
+  change their sequence by reversing them, and unite these elements into a single
+  coherent output.
+- Your goal is to take a slice of data from a list based on two index values, reverse
+  that slice, and concatenate it into a plain string format.
+- The challenge here is to select items from a list given specific start and end points,
+  reverse the sequence of those items, and create a single output string.
+- "You must extract elements from a specified section of a list using two provided\
+  \ integers, reverse the extracted section\u2019s order, and concatenate to form\
+  \ an output."
+- The goal here is to extract elements from an indexed section of a list, invert their
+  arrangement, and generate a single string from this reversed subset.
+- "In this exercise, you must extract list segments between two indices you\u2019\
+  re given, alter their order by reversing it, and then concatenate the items into\
+  \ a single output string."
+- For this task, you will derive elements from an array based on given indices, reverse
+  their order, and concatenate these elements to create an output string.
+- This task requires you to extract specific elements from a sequence defined by numerical
+  positions, reverse those selected elements, and produce them as a continuous string.
+- Your job is to access selected elements from an array, reorder them in reverse,
+  and output the result as a string without any spaces.
+ds_kwargs:
+  path: Lots-of-LoRAs/task101_reverse_and_concatenate_all_elements_from_index_i_to_j
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task101_reverse_and_concatenate_all_elements_from_index_i_to_j
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Focus on identifying which number among those provided shows the greatest absolute
+  distance from zero, ensuring that you relay it in its original form correctly.
+- In this activity, you're examining various numbers and identifying the one that
+  shows up with the highest absolute value compared to others, as well as adhering
+  to special rules for ties.
+- You'll work with a set of numerical values and must find the one with the highest
+  absolute value, making sure to present it as it appears originally.
+- Review the provided numbers and determine which has the most significant absolute
+  value; ensure that you return this number exactly as given.
+- In this exercise, you will examine a series of numbers to determine which one has
+  the greatest absolute value. The output should reflect the original value before
+  considering its absolute value.
+- You'll analyze numerical data to extract the element that shows exhaustive distance
+  from zero, using absolute values as your guiding principle for comparison.
+- Your objective will be to sift through a group of figures to uncover one that stands
+  at the forefront due to its high absolute value against both positive and negative
+  realms.
+- This exercise challenges you to evaluate numerical values and determine which stands
+  out for having the highest absolute value in terms of distance from zero.
+- The assignment requires you to isolate a single number with maximal distance from
+  zero among a group of numbers, while ensuring accuracy in reporting its original
+  sign.
+- Your role is to delve into a set of numerical data and return the element with the
+  highest absolute significance, factoring in conditions for equivalent values.
+- You will engage with different numeric expressions, needing to find which holds
+  the top position for its absolute value as you assess them critically.
+- "This task challenges you to review a list of numbers and select one based on its\
+  \ magnitude when stripped of its sign \u2014 essentially determining its highest\
+  \ absolute value representation."
+- You will explore a collection of numeric values to find out which one exhibits the
+  highest degree of magnitude, reporting it directly as given.
+- Engage in an analytical exercise where you must review numbers and identify the
+  one that represents the biggest distance from zero, taking into account both positive
+  and negative values equally.
+- The challenge is to determine which number has the largest absolute value from the
+  provided list, while ensuring that if two numbers share the same absolute value,
+  the positive one is selected.
+- In this activity, you will analyze a sequence of numbers to find which one has the
+  largest magnitude without considering its sign, and report that number directly.
+- Your goal is to sift through a series of numbers and pick out the one that represents
+  the highest absolute value, accounting for both negative and positive values.
+- 'Your mission is clear: determine which number in a series has an absolute value
+  greater than any other by assessing each one''s position relative to zero on a numerical
+  scale.'
+- You will be tasked with finding the number in a list that has the largest absolute
+  value, regardless of whether it is negative or positive.
+- Identify and select the element from a list that possesses the highest absolute
+  value; if values are equal, prefer the positive one and return it in its original
+  form.
+- Given a set of numbers, your goal is to select the one that is furthest from zero
+  by its absolute value. If there's a tie between a positive and a negative number,
+  choose the positive.
+- Your mission is to find the single number among many that has the highest non-negative
+  equivalent, which is calculated by applying the concept of absolute value.
+- This assignment involves comparing absolute values of different numbers to determine
+  which one stands out as having the highest magnitude.
+- This task requires you to find the entry in a list that holds the largest absolute
+  value by evaluating each number's magnitude.
+- The objective here is to locate the element among various numbers that possesses
+  the greatest distance from zero on the number line, based on its absolute value.
+- The focus here is on determining which number holds the strongest presence in terms
+  of absolute value among various candidates, effectively balancing signs where necessary.
+- "In this task, assess each number\u2019s potential based on its absolute value and\
+  \ select the most significant one according to preset rules regarding ties between\
+  \ positive and negative values."
+- In this task, you need to identify the number with the greatest absolute value from
+  a provided list, prioritizing positive values when two numbers have the same magnitude.
+- In this task, you are asked to find the number that is furthest from zero among
+  a list. You must compare both positive and negative values by converting any negatives
+  to positives for comparison purposes.
+- "You need to identify which number in a provided list has the largest distance from\
+  \ zero, disregarding whether it\u2019s positive or negative."
+- Engage in evaluating various numerical values to determine which has the largest
+  non-negative measure when disregarding its associated sign during selection.
+- 'Your task is straightforward: look at a set of numbers and determine which has
+  the greatest non-negative value when ignoring direction (sign).'
+- This process involves assessing numerical magnitudes from a selection, ensuring
+  you recognize both positive and negative influences when pinpointing the most substantial
+  absolute value.
+- Analyze each number in a group and select the one that holds the greatest absolute
+  value, while still reflecting its original form in your response.
+- "In this task, you will filter through a group of numbers to find which one has\
+  \ the highest absolute numeral value, disregarding whether it\u2019s positive or\
+  \ negative."
+- In this task, you will evaluate a set of numbers to determine which one holds the
+  greatest absolute value, ensuring to return the original number associated with
+  that value.
+- In this task, you will evaluate a list of numbers to find the one that has the greatest
+  distance from zero, known as absolute value.
+- This task challenges you to examine numerical entries in order to establish which
+  has the largest non-negative representation of its value as seen in both positive
+  and negative formats.
+- The focus of this task is to discern which number among several has the greatest
+  absolute value, while preferring positives in situations where two values are equivalent
+  in size.
+- Your assignment is to inspect a list of numbers and pinpoint the one with maximum
+  absolute value, clarifying ties in favor of their positive counterparts.
+- "Your task centers around evaluating given numbers and determining which has an\
+  \ absolute value that surpasses all others\u2014prioritize choosing positive numbers\
+  \ when faced with equal distances."
+- In this task, you will process a list of numerical values to find out which one
+  has the largest absolute value, taking care to return the original form of the number.
+- The assignment entails analyzing values based on their distance from zero and determining
+  which number exhibits that distance most significantly before presenting it as-is.
+- The task involves analyzing a list of numbers to identify which one has the greatest
+  absolute value, while also considering their original signs.
+- "You\u2019re required to assess a collection of numerical entries for their absolute\
+  \ differences from zero and return specifically which figure holds precedence based\
+  \ on its magnitude."
+- Engage with a list of numbers and determine which one portrays the greatest absolute
+  value, marking attention to detail when negatives are involved.
+- You will work with numerical data to identify which number displays the highest
+  absolute value, applying knowledge of how to assess their magnitude without considering
+  their signs.
+- Work through a selection of numbers and find out which one indicates the greatest
+  absolute measure based on defined mathematical rules around absolute values.
+ds_kwargs:
+  path: Lots-of-LoRAs/task095_conala_max_absolute_value
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task095_conala_max_absolute_value
+user_prompt_template: '{task_def}
+
+
+  {problem}'

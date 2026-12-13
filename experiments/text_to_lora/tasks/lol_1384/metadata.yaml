@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Scrutinize the final outcomes of negotiations illustrated in conversational form.
+  Determine if both parties consented to a deal or decided against it based on their
+  detailed exchanges.
+- Your assignment is to read a negotiation dialogue and decide if both participants
+  have come to a mutual agreement regarding their terms.
+- Your job is to review a back-and-forth negotiation dialogue and conclude whether
+  or not both participants have accepted the terms offered.
+- Evaluate the dialogue of a negotiation and decide if both individuals have successfully
+  reached an agreement by the end of their discussion.
+- This task involves evaluating a conversation between two parties as they negotiate.
+  You need to determine whether both sides agree to proceed with the deal discussed.
+- Consider the back-and-forth discussion between the negotiators, then conclude if
+  they have come to an agreement on what each one wants.
+- Your job is to interpret an interaction where two people negotiate. Determine if
+  both have accepted the deal proposed during their dialogue.
+- Observe how each participant responds to proposals during their negotiation, and
+  decide if they agree on a final arrangement by the end.
+- This exercise requires you to listen to a back-and-forth discussion between two
+  negotiators. You'll need to assess if they arrive at a mutual agreement by the end
+  of their talks.
+- You will assess a dialogue involving negotiation and decide if both parties come
+  to an understanding by exploring how they exchange offers and responses throughout
+  their talk.
+- In this task, you need to listen carefully to an exchange between two negotiators
+  and determine if both agree on what will be given or taken in their transaction.
+- Your task is to assess a negotiation dialogue between two parties and determine
+  if they came to an agreement.
+- Evaluate the conversation between two negotiators and decide whether they reached
+  a consensus on the exchange.
+- Review the conversation between two negotiating individuals and identify whether
+  they reach an agreement or not, taking note of concessions and final decisions expressed.
+- Your mission is to review a bargaining conversation and ascertain if both participants
+  were able to come together on agreeable terms by the end.
+- Analyze the conversation between two negotiators. The focus is on identifying whether
+  they successfully agree on the terms of their discussion.
+- This task involves deducing the success of negotiations from a transcript of conversations
+  between two participants. Identify agreements or disagreements by analyzing the
+  entire discussion carefully.
+- Your job is to review a negotiation exchange and conclude if both sides agreed to
+  the terms mentioned.
+- You'll be looking at discussions where trading of items is proposed. Assess whether
+  there is consensus or ongoing disagreement in their communications.
+- Interpret the negotiation interactions of two participants and determine if they
+  mutually accepted an offer.
+- This task requires you to listen to a negotiation and determine if both participants
+  have come to a consensus about an arrangement.
+- The task involves evaluating a negotiation scenario to determine if both parties
+  have reached an agreement on the proposed deal.
+- Assess the interactions between negotiators for clarity on agreement status, confirming
+  whether a deal was finalized or not.
+- Analyze each participant's offers and responses in a negotiation to see if they
+  can agree on an arrangement.
+- In this task, evaluate the exchanges between two negotiators to establish if they
+  have found common ground and agreed upon the terms of their deal.
+- This activity asks you to carefully evaluate the back-and-forth conversation in
+  a negotiation, paying close attention to whether both participants express agreement
+  at the end.
+- You will review discussions between two participants regarding an exchange of goods
+  or services, and your responsibility is to identify whether they agree on the terms
+  by the end of their conversation.
+- Engage with a negotiation conversation between two people and determine whether
+  both reached an agreement based on their final statements and responses throughout
+  the dialogue.
+- Evaluate the discussions between two people handling a negotiation. Determine from
+  the exchanges if they find common ground and agree on the deal.
+- Your responsibility is to scrutinize a negotiation dialogue, identifying if both
+  parties settled on acceptable terms.
+- Assess the conversation for cues about agreement or disagreement between two negotiating
+  parties. The key aspect is their final decision on the deal.
+- This task requires you to look at a negotiation process, identifying if both participants
+  reach consensus or hold different views that prevent them from finalizing an agreement.
+- Your task is to judge whether an agreement has been reached in a negotiation dialog
+  by examining the statements made by each participant.
+- Your task is to read through a dialogue where two participants negotiate and decide
+  if they agree on the terms discussed by assessing their exchanges at the conclusion.
+- In this task, you'll look at exchanges where two negotiators discuss their desired
+  outcomes. The goal is to see if they arrive at an accord about the deal's terms.
+- Here, you will explore a back-and-forth discussion between two negotiators. Your
+  role is to gauge whether both parties have reached an agreement based on their responses.
+- Review an exchange of proposals in a negotiation scenario, assessing whether both
+  negotiators agree at the end of their conversation based on their statements and
+  reactions.
+- In this task, you will judge a negotiation between two parties and figure out if
+  they are in agreement regarding the terms discussed.
+- Engage with the dialogue from a negotiation perspective, determining if both parties
+  have reached an understanding and accepted final terms as expressed through their
+  statements.
+- Your job is to analyze back-and-forth communication in a negotiation setting to
+  see if both parties can come to a consensus about the items discussed.
+- Examine the negotiation talks and identify if both parties successfully agreed upon
+  terms that work for them.
+- Examine the exchanges in a negotiation scenario and ascertain whether both participants
+  agreed on what was offered.
+- Analyze conversation exchanges for signs of agreement in negotiations. It's your
+  job to determine if both parties leave satisfied with what has been discussed.
+- Your role is to interpret the dialogue between negotiators and identify whether
+  both sides ultimately agree to make a trade.
+- Tasked with exploring a negotiation conversation, your objective is to find out
+  if both individuals involved reached an understanding that satisfies them both.
+- Your task involves reading through negotiation dialogues to see if an agreement
+  was made between the participants.
+- This task involves evaluating a negotiation between two parties and determining
+  if they have reached an agreement. You need to focus on their exchanges and identify
+  mutual consent.
+- Listen to a negotiation scenario and carefully judge whether both participants accept
+  each other's proposals, resulting in an agreement.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1384_deal_or_no_dialog_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1384_deal_or_no_dialog_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

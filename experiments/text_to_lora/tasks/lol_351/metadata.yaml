@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- In this task, you will distinguish between identifiable and unidentifiable gender
+  references in sentences featuring different professions.
+- Your task consists of evaluating professional descriptions within sentences and
+  determining if their respective genders can be classified as clearly identifiable
+  or obscure.
+- Engage with sentences that present two different professions, paying attention to
+  pronouns that could reveal or obscure the gender of the highlighted role.
+- You will analyze a sentence presenting two jobs, identifying if the indicated profession's
+  gender can be discerned based on the context provided by gendered pronouns.
+- This task involves analyzing sentences to determine the gender identifiability of
+  certain professions mentioned within them. Understanding pronoun usage is key.
+- In this task, you will evaluate sentences to see if the profession in question has
+  a discernible gender based on pronouns used within the text.
+- Your role is to discern from given sentences if gender indicators suggest clarity
+  or ambiguity regarding a specific job title mentioned alongside another profession.
+- You will need to evaluate a given sentence and identify if the gender associated
+  with the mentioned profession can be inferred from the text.
+- Review a set of sentences to establish if gender clarity exists for one of the professions
+  described, based on contextual pronoun usage.
+- Your role is to interpret sentences with dual professions, discerning whether clear
+  indicators of gender exist for an explicitly mentioned job based on language.
+- "You\u2019re required to analyze statements for hints regarding gender identification\
+  \ connected to certain professions, based on contextual clues from pronouns used."
+- Analyze the given sentence with two mentioned professions and determine if you can
+  confidently identify the gender of the specified profession based on context clues.
+- You will determine if the profession mentioned can have its gender recognized from
+  the context of a sentence that references two different roles.
+- The goal is to examine sentences that reference two jobs and their associated genders.
+  You need to determine if the gender of the selected profession is recognizable or
+  ambiguous.
+- Analyze each sentence carefully to identify if, based on described characters, one
+  of the professionals can be identified by their gender through language hints.
+- "Your role is to analyze contextual clues in sentences that mention various professions,\
+  \ discerning whether one\u2019s gender can be confirmed or remains ambiguous."
+- Analyze the sentence in relation to the provided profession to decide if its gender
+  is identifiable or unidentifiable. Focus on the context and pronouns presented.
+- "Your job involves scrutinizing sentences for pronouns that indicate gender and\
+  \ figuring out if they reveal anything about the specified profession\u2019s gender."
+- The challenge lies in interpreting sentences about different professions and making
+  judgments on whether their genders are explicitly articulated or left open-ended.
+- This activity calls for critical reading skills as you determine if specific sentences
+  enable clear identification of a profession's gender based on used pronouns.
+- This task requires you to examine how language is used in a sentence to discern
+  whether it explicitly indicates the gender of a certain profession mentioned in
+  the text.
+- Examine sentences for references to professions and assess if they reveal distinct
+  genders through context, focusing on clarity versus ambiguity.
+- Assess each sentence carefully to see if the profession's gender is clearly stated
+  or if it remains ambiguous due to lack of identifiable pronouns.
+- You are asked to evaluate constructed sentences that point out multiple professions
+  while referencing gendered aspects. Your aim is to discern if a specified profession's
+  gender is explicitly stated or hidden.
+- "Delve into sentences discussing two job roles and decipher whether one role possesses\
+  \ an identifiable gender while leaving another\u2019s ambivalent according to the\
+  \ context."
+- Focus on whether your reading of a sentence allows for clear recognition of one
+  profession's gender based on accompanying pronouns, while another remains ambiguous.
+- This task requires analyzing textual clues to assess whether a profession's gender
+  is explicitly mentioned or remains ambiguous within the sentence.
+- Your objective is to analyze provided text snippets that involve job roles and their
+  respective genders, determining visibility through language employed in each context.
+- The challenge is to discern any ambiguity regarding occupational gender by analyzing
+  given sentences through their use of gendered language.
+- Evaluate sentences containing mentions of various roles. Determine if the context
+  provides enough information to identify one profession's gender from its pronoun
+  reference.
+- Given a sentence, identify how the gender of a specified profession is revealed
+  through language and pronouns. Determine if it's identifiable or ambiguous.
+- In this task, your role involves decoding sentences with professional references
+  and evaluating if the indicated occupation has an identifiable gender attached.
+- In this exercise, you will study sentences describing relationships between professions
+  and decide if one job's gender can be directly inferred from the text.
+- Your role involves examining sentences for their use of gendered language, specifically
+  focusing on whether you can identify the gender of the named profession based on
+  pronouns.
+- The focus of this task is on determining whether a selected profession's gender
+  is easier to identify compared to another one mentioned, guided by language clues
+  in the text.
+- "You are tasked with analyzing sentences that mention two professions, assessing\
+  \ if the highlighted profession\u2019s gender can be identified through contextual\
+  \ cues."
+- "You will assess sentences where one professional identity is paired with another,\
+  \ deciding if the degree of clarity regarding the specified profession\u2019s gender\
+  \ is identifiable or not."
+- You need to engage with the provided text and determine if it clearly conveys the
+  gender of a referenced profession using grammatical clues.
+- Your challenge involves parsing sentences that discuss various occupations and concluding
+  if one has an unmistakable gender association based on language cues in use.
+- Your goal is to assess sentences to determine if the gender of a specified profession
+  is clear or ambiguous, relying on contextual clues and pronouns.
+- Explore sentences containing mentions of both professions and corresponding pronouns,
+  and determine whether one specific profession consistently indicates a defined or
+  an ambiguous gender identity.
+- In this task, you will analyze a statement where two professions are referenced.
+  You must pinpoint whether the gender for one specific profession can be identified
+  based on available hints in the text.
+- "Your mission is to classify whether a profession\u2019s associated gender can be\
+  \ inferred through contextual clues in sentences where multiple professions are\
+  \ discussed."
+- You will assess sentences that reference two professions, deciding if gender can
+  be inferred for the one highlighted by the assigned prompt.
+- This task requires you to look closely at how individuals in professions are referenced
+  in text and analyze whether their gender can be identified from pronouns used.
+- You need to identify whether the gender of a chosen profession can be clearly understood
+  based on mentions in sentences that feature multiple jobs.
+- Evaluate narratives containing references to multiple professions and assess whether
+  one has identifiable gender traits from language choices made in the text.
+- Use your skills in language comprehension to evaluate sentences where professions
+  are discussed, focusing on whether their genders are explicit through accompanying
+  pronouns.
+ds_kwargs:
+  path: Lots-of-LoRAs/task351_winomt_classification_gender_identifiability_anti
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task351_winomt_classification_gender_identifiability_anti
+user_prompt_template: '{task_def}
+
+
+  {problem}'

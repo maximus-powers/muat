@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- "You are tasked with identifying potential outcomes from specified events involving\
+  \ generic participants. Assess if there\u2019s a cause-effect relationship present\
+  \ based on their descriptions."
+- This task requires you to evaluate a sequence of events to identify if the first
+  event causes any social response from others mentioned in the second part.
+- Step into a role where you must interpret short scenarios by recognizing if one
+  individual's actions contribute meaningfully to another's experience or sentiment.
+- This involves critically thinking about how one person's action influences another's
+  emotional or social circumstance, focusing on relationships between events.
+- You are engaged in assessing statements that reveal how actions between individuals
+  might cause ripple effects among them. The challenge lies in discerning if such
+  connections are plausible given what you read.
+- In this activity, you examine two phrases that describe actions involving people.
+  Your goal is to judge if the first action leads to any effects as mentioned in the
+  second phrase.
+- Review two segments of information, identifying if the first segment suggests that
+  another person will be affected by a specified outcome in the second segment.
+- Decide whether specific actions result in significant social effects for other participants
+  mentioned nearby. The focus is on understanding interpersonal dynamics inherently
+  present.
+- The task at hand involves critical thinking around causal relationships within social
+  scenarios. You must decide if an event led by one participant notably affects others
+  mentioned in conjunction with it.
+- In this challenge, you'll review interrelated statements concerning actions taken
+  by individuals and their potential repercussions on other members of their social
+  context, evaluating them for possible linked effects.
+- For each pair of statements, assess the relationship between an action taken by
+  one person and its potential influence on another person. Think about social cues
+  and reactions.
+- You will evaluate brief narratives describing events involving various individuals
+  and deduce whether these events trigger anticipated social responses in others.
+- Engage with brief action statements that involve different characters, determining
+  if they result in social effects on others. This involves careful consideration
+  of context and possible outcomes.
+- In this task, assess situations where one event may elicit a response from another
+  character, determining the likelihood of such effects occurring based on provided
+  phrases.
+- The goal is to interpret a situation where one person's actions could affect another.
+  You'll categorize these relationships based on the context of the phrases.
+- Your job is to consider two related phrases and decide if the action described in
+  the first phrase has social ramifications for others mentioned in the second phrase.
+- You're tasked with determining if an event signifies a social consequence for another
+  character. Think about everyday social dynamics when you analyze them.
+- Examine the dynamic interactions depicted in two linked statements. Decide if the
+  first statement's action will impact others according to what is expressed in the
+  second statement.
+- This assignment involves scrutinizing connections between different people's actions
+  to see if they lead to specific results in a social setting, requiring thoughtful
+  analysis of social interactions.
+- Your task involves evaluating short events described in two parts, assessing whether
+  one event affects another, specifically regarding a person mentioned.
+- The objective is to interpret how certain actions influence the feelings or responses
+  of other people based on the given statements.
+- The challenge is to determine whether the occurrence of one action will lead to
+  a recognizable impact or reaction in another person as specified in the accompanying
+  text.
+- "Engage with two snippets of information. You must determine if there\u2019s a social\
+  \ impact implied in one based on the action stated in the other snippet."
+- Evaluate whether the action taken by PersonX in the Head phase leads to observable
+  impacts as outlined in the Tail. Your judgment should reflect social dynamics.
+- Look at two related phrases and use your understanding of human behavior to conclude
+  whether one prompts a response from another person within that scenario.
+- Evaluate short events where one person's behavior could elicit reactions from another.
+  Your focus should be on potential social interactions that arise from these events.
+- Use your understanding of human interactions to see if follow-up scenarios align
+  with initial actions, judging their impact based on context given.
+- "Your role is to decode event pairs and ascertain if there\u2019s a plausible effect\
+  \ on a participant caused by a preceding action. Look for logical connections between\
+  \ the actions described."
+- "You need to analyze two phrases\u2014the Head and the Tail\u2014to determine if\
+  \ there is an impact on a specific individual as a result of the action in the Head\
+  \ phrase."
+- 'Analyze the relationship between two events: the action and its potential social
+  impact on participants. You will need to decide if the Tail reflects an effect of
+  the Head.'
+- In this task, you'll identify if an event related to PersonX affects PersonY as
+  described by the subsequent statement, focusing on social interactions.
+- "Focus on how PersonX's behavior might result in observable outcomes affecting others\u2014\
+  your insights into these relationships will guide your classification."
+- Analyze paired statements to determine if the action taken by PersonX triggers any
+  social effects on PersonY or anyone else involved.
+- The goal is to evaluate short scenarios where one person's behavior may lead to
+  a reaction from another participant, illustrating an understanding of interpersonal
+  dynamics.
+- The focus of your task is to interpret how one action can impact another participant's
+  experience or emotional state, examining social nuances in the given phrases.
+- This task centers around identifying whether the outcomes of one person's actions
+  will have repercussions on others involved. Sharp analytical thinking is crucial
+  here.
+- Your job is to think critically about sequences of events and their interconnectedness.
+  Analyze one statement regarding someone's action and evaluate any potential effects
+  it has on another individual described in a second statement.
+- The objective is to evaluate cause-and-effect links in described events, focusing
+  on how one person's actions can impact the feelings or reactions of others.
+- Here, you will explore social actions expressed as short phrases and consider their
+  consequences. The aim is to resolve whether an activity described has repercussion
+  for another person implied in follow-up statements.
+- Consider the implications of the first part of an event on the second. You must
+  determine if the actions or conditions outlined result in a significant influence
+  on another individual.
+- You'll be evaluating pairs of brief phrases where participants undertake actions.
+  Identify if any potential reactions or consequences are suggested concerning other
+  individuals mentioned.
+- 'You will examine a scenario consisting of two parts: an initiating action and its
+  potential social effect. Determine if the action affects others as indicated.'
+- Analyze the relationship between two phrases to assess if the second phrase describes
+  a consequence of the first event or action.
+- This task involves interpreting pairs of events and their possible effects on participants'
+  actions or feelings following the primary event.
+- "Analyze the connection between two statements. You\u2019re tasked with figuring\
+  \ out if the action initiated by PersonX brings about a response or change involving\
+  \ PersonY."
+- This task is about interpreting events described in simple terms, analyzing who
+  is involved, and deciding if one action affects another person socially.
+- Assess whether the situation described in the second part is a potential reaction
+  or consequence of the action indicated in the first part.
+- Your role is to discern if an action performed by PersonX influences PersonY or
+  evokes any social response, linking the two phrases effectively.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1196_atomic_classification_oeffect
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1196_atomic_classification_oeffect
+user_prompt_template: '{task_def}
+
+
+  {problem}'

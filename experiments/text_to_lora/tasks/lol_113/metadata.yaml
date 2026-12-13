@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to calculate the total occurrences of a targeted letter in
+  a provided sentence by closely reviewing each character within the text.
+- Your job is to carefully examine a sentence and report the number of times a specific
+  letter appears.
+- Count the instances of a provided letter in a sentence. This exercise tests not
+  just your reading ability but also your accuracy in counting.
+- In this task, you will identify the frequency of a particular letter in a given
+  statement, enhancing both your analytical skills and concentration.
+- Your role is to analyze a line of text and find out how often a certain letter appears.
+  Careful tracking is essential for an accurate count.
+- Count the occurrences of a designated letter within a given sentence. This involves
+  careful reading and analysis of the text.
+- This task challenges you to find the total number of times a certain letter is used
+  in various sentences.
+- Analyze the sentence presented and determine the total appearances of a chosen letter
+  through attention to detail.
+- Your task is to analyze a given sentence and determine how many times a specific
+  letter appears in it.
+- The task centers around determining the frequency of a selected letter as it appears
+  in a provided phrase or sentence.
+- The fundamental requirement here is to assess sentences for the presence and count
+  of designated letters, necessitating both focus and accuracy.
+- This activity focuses on counting the frequency of a letter within a given phrase,
+  requiring both concentration and accuracy.
+- Your job is to assess a sentence and tally the number of instances of a particular
+  letter, which entails thorough examination of the text.
+- Assess how many times a certain letter can be found in the given sentence, emphasizing
+  careful reading and meticulous counting.
+- You will take a close look at sentences and calculate how many times they feature
+  a designated letter.
+- In this exercise, you will evaluate a provided sentence and keep track of how many
+  times one specific letter is repeated.
+- In this task, you'll analyze a phrase to see how frequently one particular letter
+  can be found, enhancing your focus and counting precision.
+- In this activity, you'll meticulously go through a sentence to find the number of
+  times a particular letter is mentioned, encouraging thoroughness.
+- This task calls for reading comprehension skills as you figure out how many times
+  a specific character features in the presented text.
+- You will perform an analysis on a sentence to determine how many times a chosen
+  letter appears. Methodical counting is necessary for completion.
+- For this task, you need to scan a sentence and count each time a specific letter
+  shows up.
+- The objective is to evaluate a sentence for the presence of a specified letter and
+  quantify how many times it shows up.
+- Count the frequency of a designated letter in the provided sentence, which helps
+  improve your analytical abilities.
+- Your objective is to find out how frequently a certain letter appears in a specified
+  sentence. This helps reinforce your reading and counting abilities.
+- In this task, you will be required to identify the frequency of a particular character
+  in sentences. This tests your comprehension skills.
+- In this exercise, you'll analyze a sentence to count how many times a certain letter
+  occurs, requiring careful reading and focus.
+- Your goal is to count occurrences of a specific letter within a sentence. This requires
+  you to focus on each word and assess the total occurrences accurately.
+- This exercise focuses on understanding textual frequency by requiring you to track
+  the use of specific letters in sentences.
+- You will determine how many times a particular letter shows up in a sentence, fostering
+  precision and meticulousness in your approach.
+- The goal here is to inspect a sentence and quantify how frequently a certain letter
+  is mentioned.
+- Use your observational skills to sift through the words in a sentence, counting
+  up every occurrence of a set letter.
+- In this activity, you will read a sentence and tally the appearances of a specified
+  letter throughout the text.
+- You need to analyze a sentence to find out how many times you can find a specified
+  letter in it.
+- You are tasked with evaluating how often a designated letter appears in the sentence
+  provided. A careful review of each word will help.
+- Count the instances of a selected letter within the context of the given sentence
+  to complete this task.
+- You will assess a sentence to determine the frequency of a particular letter, enhancing
+  your analytical skills along the way.
+- Your responsibility is to quantify occurrences of a given character as you review
+  the content of the presented sentence.
+- The assignment at hand is to identify the number of times a specified letter appears
+  in a written sentence, requiring thorough reading and counting skills.
+- In this task, you will read a sentence and identify how many instances of a certain
+  letter are present. This requires both comprehension and precise counting abilities.
+- You will be counting instances of a particular character in a sentence, which requires
+  attention to detail and focus.
+- Assess the sentence for the frequency of a specified letter, totaling all appearances
+  as you proceed through the text.
+- Your task is to identify how many times a specific letter appears in a given sentence.
+  This requires careful reading and counting.
+- You will engage with textual analysis by reviewing sentences and tallying how often
+  a specific character appears, requiring careful observation.
+- In this task, your goal is to locate and count the number of appearances of a designated
+  letter within a sentence.
+- Count how frequently a designated letter appears in the provided sentence, an exercise
+  in careful observation.
+- This task involves analyzing a sentence to determine how many times a specific letter
+  appears within it.
+- This exercise calls for close examination of sentences to tally the mentioned letters,
+  developing your analytical precision.
+- This task requires you to count how frequently a given letter appears in the sentence
+  provided, enhancing both focus and analytical thinking.
+ds_kwargs:
+  path: Lots-of-LoRAs/task113_count_frequency_of_letter
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task113_count_frequency_of_letter
+user_prompt_template: '{task_def}
+
+
+  {problem}'

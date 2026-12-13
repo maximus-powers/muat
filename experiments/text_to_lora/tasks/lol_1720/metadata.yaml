@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Review each comment for negativity, threats, or insults, then decide if they can
+  be deemed toxic or not.
+- You need to differentiate between toxic and non-toxic remarks, focusing on any harmful
+  language used.
+- Assess comments for their potential impact on others, deciding if they convey threats
+  or disrespectful sentiments. This necessitates attention to detail in communication
+  styles.
+- In this task, your analytical skills will help you pinpoint potentially harmful
+  or derogatory content in various comments, categorizing them accordingly.
+- Evaluate comments to see if they contain any form of insult, threat, or identity
+  attack, categorizing them accordingly.
+- You will need to sift through comments and label them based on whether they exhibit
+  malice or negative sentiment towards individuals or groups.
+- This task involves analyzing comments to determine if they contain toxic language.
+  You will need to identify harmful or derogatory expressions that may be offensive.
+- Examine each provided comment closely, focusing on any potential harm or derogatory
+  implications that may characterize it as toxic.
+- You will examine various comments and classify them based on their level of toxicity.
+  This involves identifying any malicious, derogatory, or harmful rhetoric that might
+  affect others.
+- Engage with the text at hand to classify it appropriately based on its tone and
+  language, assessing whether it carries a toxic message that could affect others
+  negatively.
+- Your task is to assess comments and determine whether they contain toxic language
+  or sentiments. This requires an understanding of harmful expressions and the ability
+  to evaluate the overall tone of the comment.
+- The goal is to assess written comments for their language and sentiment, identifying
+  any signs of toxicity.
+- Assess commentary for harmful content, focusing on indicators of toxicity such as
+  insults or threats. An unbiased approach is necessary for accurate classifications
+  in this evaluation task.
+- Assess different statements for derogatory content and determine if they contain
+  elements that are offensive or inappropriate in social discourse.
+- Your goal is to evaluate text for potential toxicity, requiring a nuanced approach
+  to language and an awareness of what constitutes derogatory remarks.
+- Assess the emotional tone behind various comments to identify those laden with insults.
+  You will need to differentiate between innocuous remarks and those that could cause
+  harm.
+- Your role is to analyze a series of statements to ascertain which ones convey toxicity
+  in their language and intent while filtering out neutral ones.
+- "Your task is to examine comments and determine if they contain harmful or offensive\
+  \ language. You\u2019ll need to have an understanding of what constitutes toxicity\
+  \ in communication."
+- Analyze text comments to decide if they are toxic or non-toxic, using criteria like
+  malice or derogatory statements.
+- Review given comments and identify those that could be seen as toxic. This requires
+  you to understand the implications behind different words and phrases.
+- Categorize the nature of the comments by identifying toxic elements within them.
+  Engage with sensitively worded examples as you navigate through potentially offensive
+  assertions.
+- Review provided text for offensive content by analyzing tone and word choice, applying
+  criteria that relate to harmful or aggressive behavior in conversation.
+- The task involves categorizing language based on its potential to offend or harm
+  individuals or groups.
+- "Evaluate the comments presented and categorize them by observing the sentiment\u2014\
+  deciding if they contribute to a toxic environment or not."
+- You must classify comments as either toxic or non-toxic by examining their content
+  for signs of malice, insults, or threats, illustrating your ability to judge language
+  critically.
+- This task requires you to filter through various comments to judge their toxic nature,
+  distinguishing between harmful expressions and innocent remarks.
+- Your focus should be on discerning between constructive dialogue and toxic comments
+  that might insult or threaten.
+- The objective is to scrutinize comments for any elements of aggression or insult.
+  This requires a thoughtful approach to interpreting words and phrases that may carry
+  negative connotations.
+- Your job is to identify and label comments that showcase harmful intentions or malicious
+  disrespect towards others.
+- This task is about determining the nature of verbal expressions in comments, identifying
+  when they cross the line into toxicity and offense.
+- The task involves assessing comments for harmful or derogatory language. You need
+  to identify whether the comments express toxicity.
+- This task entails identifying and classifying comments that include toxic elements
+  such as hate speech or personal attacks.
+- In this exercise, you will sift through comments for offensive content. Your understanding
+  of societal norms regarding respectful discourse will be essential.
+- The focus is on distinguishing between neutral and harmful comments by examining
+  their language for signs of toxicity.
+- In this role, you'll critically analyze comments and discern their toxicity level.
+  A solid grasp of social dynamics and offensive communication is essential for accurate
+  evaluation.
+- This task involves identifying whether specific remarks may perpetuate hate or discrimination
+  through their language.
+- This task involves determining the harmfulness of comments by spotting any offensive,
+  derogatory, or insulting phrases they might contain.
+- Review different comments for their tone and implications, identifying which ones
+  may be considered toxic. You will need strong analytical skills to recognize language
+  that could be perceived as aggressive.
+- In this task, you'll review various comments and gauge their toxicity level by looking
+  for disrespectful or harmful language.
+- The task at hand is to judge comments for their toxicity, checking if they comprise
+  insults, threats, or hurtful opinions.
+- Examine the commentary provided for derogatory remarks or harmful insinuations.
+  Classify the findings between toxic and non-toxic with careful consideration.
+- Your job is to label comments based on their toxicity level, scrutinizing each for
+  negative implications and intent.
+- The task involves assessing comments for their potential harm or negativity, determining
+  if they contain toxic language.
+- Your job is to categorize remarks into toxic or non-toxic based on their content.
+  This requires understanding subtle nuances in language that can convey aggression
+  or hostility.
+- Evaluate the expressed sentiments in comments and categorize them based on whether
+  they promote harm or negativity.
+- "The mission is to categorize remarks based on their toxicity levels\u2014recognizing\
+  \ hostile or harmful expressions calls for sensitivity and discernment."
+- Your role is to decide if a given comment expresses toxicity through insults or
+  malicious intent.
+- Your task is to categorize comments based on whether they contribute positively
+  to conversation or are filled with toxic rhetoric that could hurt others' feelings.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1720_civil_comments_toxicity_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1720_civil_comments_toxicity_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

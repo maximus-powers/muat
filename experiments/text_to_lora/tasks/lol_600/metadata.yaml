@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- In this function, you'll explore two string inputs for their greatest shared substring,
+  honing your skills in identifying textual similarities.
+- In this task, search through two provided strings to pinpoint the longest contiguous
+  block of characters that they share.
+- The task involves identifying the longest substring that appears in both given strings.
+  You need to analyze the characters and sequences in each string to find this commonality.
+- The objective is to discover the longest common substring from two strings by examining
+  their character arrangements closely.
+- Identify the most extensive continuous matching characters in two provided strings
+  as part of this comparison exercise.
+- This task focuses on string manipulation, where you need to determine the longest
+  sequence common to both provided strings.
+- The focus of this task is finding the most extensive segment shared between two
+  sets of characters presented as strings. Your skills in substring identification
+  will be put to the test.
+- In this challenge, you must find the longest continuous series of characters that
+  appear in both given strings. It tests your ability to recognize patterns and relationships
+  within textual data.
+- Tasked with identifying overlaps in character sequences, you will find the maximum
+  length of common contiguous character sections within two strings.
+- In this task, you're required to find the maximum length of a substring that is
+  found in both given strings.
+- The objective of this task is to pinpoint the longest segment of letters that exists
+  identically between two given strings. You'll engage in a close examination of the
+  character arrangements.
+- This assignment requires skillful comparison of string data to reveal the longest
+  common segment found within both provided inputs.
+- In this activity, you will find and report on the longest arrangement of letters
+  that is repeated in both provided string samples.
+- Your objective is to scrutinize two textual inputs and derive the lengthiest substring
+  that emerges consistently across both.
+- Analyze two strings and determine which continuous sequence of characters appears
+  in both, and find its maximum length.
+- Determine the longest continuous sequence of characters present in both strings
+  by comparing them closely against each other.
+- Your goal here is to examine two sets of letters and find the longest pattern or
+  sequence that is repeated in both strings.
+- You will analyze pairs of strings and discover their longest common contiguous substring
+  through systematic character review. This requires persistence and analytical reasoning.
+- In this task, it's essential to determine the greatest length of character overlap
+  between two strings through thorough comparison.
+- This task challenges you to look at two strings and discover the longest stretch
+  of characters that they share.
+- Your challenge is to assess two strings and identify their longest matching substring,
+  necessitating careful observation and string comparison.
+- The aim is to search through each string for common text sequences and report the
+  longest one you can find.
+- Identify and extract the longest repeating section that can be found in both input
+  strings. This involves analytical skills in string processing.
+- The task is designed to find the maximum length of identical character sequences
+  in two input strings. You'll need to explore both given texts for shared segments.
+- This exercise involves comparing two strings and finding their most extended common
+  substring. It requires attention to detail and text analysis skills.
+- This task challenges you to find and report the longest substring common to two
+  input strings, highlighting your skills in pattern recognition.
+- Identify which sequential group of letters appears most extensively across both
+  given texts. This will call for precise comparison skills.
+- This task focuses on recognizing repeating patterns in two strings and determining
+  which is the most extensive common sequence.
+- Your job is to find where two strings intersect in terms of character sequences,
+  focusing on the longest span they share.
+- Your job involves searching through two provided strings for their maximum overlapping
+  character sequence, effectively pinpointing where they connect.
+- Your task is to take two string inputs and figure out the longest segment that they
+  have in common. This requires a methodical inspection of each string to find matching
+  patterns.
+- In this challenge, assess two strings and extract their longest piece of shared
+  text, honing your skills in substring identification.
+- You need to delve into the content of two strings and find their longest shared
+  substring, which will require insight into sequence recognition.
+- This activity involves investigating two different strings to determine their longest
+  overlapping substring.
+- This task involves extracting the longest correlated character sequence between
+  two strings. It relies on a keen eye for detail and methodical comparison for success.
+- Your role in this task is to discover which sequence is repeated most extensively
+  across two different sets of letters or texts.
+- Assessing two strings to discover their biggest shared substring involves methodical
+  scanning for commonalities in their character structure.
+- Your responsibility is to sift through two strings to find out which continuous
+  group of characters they have in common, paying attention to length.
+- Evaluate both strings for overlapping character sequences and identify which is
+  the longest substring that appears in both inputs.
+- The challenge lies in cross-referencing two strings to find the most extensive series
+  of connected characters common to both.
+- This task requires you to evaluate two strings to uncover the longest set of characters
+  that they have in common.
+- The task requires you to search through two strings and pinpoint the longest chunk
+  of characters that is present in both strings, emphasizing your analytical skills.
+- For this task, you will need to locate the longest sequence of characters that is
+  present in both of the provided strings.
+- The assignment here is to calculate which part of two distinct strings shares the
+  greatest length of identical characters.
+- Work with two pieces of text and complete a comparative analysis by identifying
+  the largest substring they share between them.
+- Determine which part of two different sets of characters is shared most extensively
+  by identifying the longest continuous matching substring.
+- Search within two given sequences of text and highlight the longest segment that
+  reflects a shared series of characters.
+- In this challenge, you are tasked with discerning the longest string segment that
+  is common to both provided inputs.
+ds_kwargs:
+  path: Lots-of-LoRAs/task600_find_the_longest_common_substring_in_two_strings
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task600_find_the_longest_common_substring_in_two_strings
+user_prompt_template: '{task_def}
+
+
+  {problem}'

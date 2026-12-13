@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to read sentences carefully and select one significant word that
+  embodies their main message. This involves an understanding of language nuances.
+- The exercise involves analyzing sentences and determining their main subject matter
+  through the identification of an appropriate topic word.
+- Evaluate each given statement and select a term that succinctly identifies its primary
+  subject matter.
+- In this task, you will delve into statements to find designated words that capture
+  principal subjects of discussion within them.
+- You will read through sentences and extract significant words that serve as key
+  indicators of the main topics discussed therein.
+- Determine a single keyword from each sentence that encapsulates its main point.
+  This task requires you to think about what stands at the heart of the given information.
+- The challenge here is to derive a key word from sentences that centers on an important
+  subject or idea presented in them.
+- "Seek out a term within the sentence that succinctly captures its primary focus,\
+  \ whether that\u2019s an individual or a concept."
+- Engage with the instructions to determine one significant term related to the core
+  message of each given sentence.
+- You will be identifying topic words from sentences that represent key subjects or
+  ideas within those statements. Attention to detail will enhance your accuracy in
+  this task.
+- Identify and extract a singular topic word that reflects the primary subject detailed
+  in a given sentence.
+- You will be extracting words from sentences that directly reflect their principal
+  subjects, emphasizing clarity and conceptual focus.
+- The task requires you to distill a sentence down to its essence by finding the most
+  significant topic word that represents its core content.
+- Focus on extracting a key term that encapsulates the main idea of the provided text.
+  This term typically signifies a notable entity or concept that the sentence revolves
+  around.
+- Your job involves reading a sentence and selecting a word that best represents what
+  it is predominantly discussing.
+- "Determine the key focus of a sentence by selecting a word that best summarizes\
+  \ what is being described, whether it\u2019s a person, place, or idea."
+- Focus on extracting a word that indicates the predominant subject of the statement,
+  which could be a name, place, or abstract concept.
+- "The job is about discovering one impactful word from each sentence, focusing on\
+  \ its major subject\u2014be it an individual person, place, or broader concept."
+- Find the key word in each given sentence that highlights its primary focus. This
+  requires you to dissect and comprehend what each statement conveys at its core.
+- Summarize the main point of the sentence by extracting a keyword that signifies
+  what or who it mainly discusses.
+- "Identify and return the topic word from each sentence that stands as the main subject,\
+  \ whether it\u2019s about an individual, location, or notion."
+- In this assignment, you will read sentences and extract the key topic word that
+  represents the central theme or subject mentioned.
+- You will extract an important term from each sentence provided. This term should
+  highlight the core subject, such as a concept, place, or individual.
+- Read the sentences carefully and find one representative word that stands out as
+  the main topic or theme of each sentence. This will require comprehension of the
+  text.
+- Scan through each sentence and determine a topic word representing its main subject
+  matter. This process includes critical thinking and an understanding of language.
+- Extracting topic words from each sentence is essential in this task; these words
+  should accurately represent persons, places, or important concepts mentioned.
+- Your role is to select a word that best represents the sentence's core message.
+  The topic word you choose should capture key elements discussed in the text.
+- This task involves analyzing a sentence to determine the most important word that
+  best represents its main idea or subject matter.
+- Find and articulate the principal subject within various sentences by choosing the
+  most impactful topic word available.
+- Your task involves pinpointing the central topic discussed in the sentence, capturing
+  the essence of its content.
+- Your mission is to pick out one word from each sentence that stands as the main
+  point. This requires comprehension of what each sentence conveys.
+- Your task is to identify and generate the main word that encapsulates the focus
+  of a given sentence, highlighting people, places, concepts, or objects.
+- From the given text, find and present a word that best represents the primary subject
+  or focus mentioned in the statement.
+- In each case, discern which single word best encapsulates what the overall statement
+  is attempting to convey about its subject matter.
+- The goal is to isolate a significant term from each sentence that captures its essence.
+  You will need to think critically and identify important topics or concepts.
+- Your goal is to isolate and provide one term from each sentence that functions as
+  a concise representation of its key topic or concept.
+- The task consists of analyzing sentences to find and deliver a term that encapsulates
+  their primary subject matter succinctly.
+- Review each sentence and deduce which single term serves as its focal point. This
+  will usually align with notable people, places, or unique concepts present in the
+  text.
+- You are tasked with finding a central term in the sentence which represents its
+  most critical aspect. It should reflect what is being primarily discussed or highlighted.
+- Your goal is to sift through sentences and pinpoint one significant topic word that
+  relates directly to what is being discussed. Contextual analysis plays an important
+  role in this process.
+- In this exercise, identify a central topic from the provided sentences. The word
+  you select should reflect the most significant aspect or element discussed.
+- You will be extracting name-like words from sentences which could include names
+  of people, places, or significant concepts that stand out in the context of the
+  phrase.
+- The goal here is to pinpoint a significant word from a sentence that clearly indicates
+  the main idea or subject of discussion.
+- For each given sentence, extract a topic word that sums up its essence. This may
+  involve distinguishing between several concepts discussed within the sentence.
+- Your assignment is to recognize and extract a single core word from each given sentence
+  that expresses its central theme or idea, requiring careful analysis of context.
+- For each provided statement, identify one specific word that serves as a focal point,
+  whether it's a name, place, or core concept pertaining to the content of the sentence.
+- Select a key topic word from the sentence that signifies what it is primarily about,
+  focusing on names, places, or impactful ideas.
+- Your task is to identify and extract the main word from a sentence, focusing on
+  key entities like people, places, or concepts.
+ds_kwargs:
+  path: Lots-of-LoRAs/task645_summarization
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task645_summarization
+user_prompt_template: '{task_def}
+
+
+  {problem}'

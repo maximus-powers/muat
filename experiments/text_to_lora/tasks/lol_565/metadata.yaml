@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- You will be generating responses that could help further conversations, revealing
+  information about yourself or encouraging continued engagement.
+- This task involves responding to questions by listing relevant statements. Reflect
+  on your familiarity with topics and generate answers that encapsulate various thoughts.
+- In this activity, you will receive questions that need appropriate answers. The
+  goal is to respond in a way that is logical and relevant.
+- You need to derive a set of potential replies that directly correspond to given
+  questions about personal interests or lifestyle choices.
+- The job entails synthesizing personal viewpoints or experiences into suitable responses
+  for a variety of inquiries, showcasing flexibility in thought.
+- You need to generate relevant and meaningful answers to various questions. Consider
+  the topic at hand and reflect on possible responses that relate directly to it.
+- In this task, you're tasked with engaging with various inquiries by generating responses
+  that align well with the context and intent of each question.
+- The challenge is about analyzing each question and responding appropriately, which
+  involves combining critical thinking with personal expression.
+- Your role is to generate suitable replies to a variety of questions, showing your
+  ability to think on your feet and communicate clearly.
+- Analyze the given question closely, identifying key elements that can inform your
+  answer. Generate a variety of responses to encapsulate different reactions and sentiments.
+- Reflect on the questions and develop a variety of responses that illustrate different
+  facets or perspectives related to the themes addressed.
+- This requires introspection, as you will be crafting responses that are relevant
+  and reflective of individual opinions or situations.
+- This task involves answering questions in a way that feels natural and relatable,
+  using your own perspective and knowledge.
+- This task requires you to analyze questions and offer thoughtful answers. You should
+  explore different angles of the question before generating multiple relevant responses.
+- Answer questions based on your thoughts or experiences. The responses should be
+  direct and match the context of the questions asked.
+- Based on the presented question, generate a collection of thoughts or opinions that
+  align with the inquiry's context.
+- Engage creatively with questions by providing responses that are applicable and
+  showcase your understanding of the query's context.
+- Address each question by crafting responses that can represent varied feelings or
+  outcomes relevant to the inquiry.
+- In this task, you will articulate thoughtful replies to questions, drawing from
+  individual perspectives and experiences.
+- Provide an array of potential answers to each question, showcasing your engagement
+  with various conversational dynamics.
+- You will provide relevant answers that demonstrate your understanding of the subject
+  matter presented in the question, showing both knowledge and personal connection.
+- Engage with the questions by producing several possible answers that reflect understanding
+  and contextual awareness.
+- The goal is to provide pertinent answers without elaboration, demonstrating a clear
+  understanding of what each question entails.
+- Your task is to provide thoughtful answers to various questions based on personal
+  experiences or opinions.
+- Your role is to encapsulate your thoughts into pertinent responses for each question
+  involved in this task, illustrating both relevance and insight.
+- You are asked to provide responses to questions in an open-ended format, showcasing
+  your ability to express opinions or share experiences.
+- Your objective is to reply appropriately to each question, ensuring that the answers
+  are connected to the subject matter being discussed.
+- You are tasked with answering a variety of questions by expressing relevant ideas
+  or opinions that relate back to the inquiry.
+- You will be generating answers that suit the questions provided, allowing for a
+  multi-faceted interpretation of the subject matter.
+- Create an assortment of ideas and perspectives in reply to each question while showcasing
+  flexibility in responding.
+- Your main objective is to think creatively about how you would respond to various
+  questions. Aim for varied explanations that still pertain directly to what is being
+  asked.
+- The essence of this task is crafting personal yet relatable replies that resonate
+  with the sentiments behind each question asked.
+- This task requires you to think critically and provide relevant answers to inquiries,
+  demonstrating your understanding of various subjects.
+- Your goal is to create a diverse array of responses that reflect different perspectives
+  on common life inquiries.
+- You will demonstrate your engagement with different topics by answering questions
+  in a way that reflects your experiences or viewpoints.
+- "In this exercise, you\u2019ll work on answering open-ended questions by thinking\
+  \ of appropriate and contextually relevant replies."
+- This task focuses on developing answers that fit naturally within the flow of conversation.
+  You will engage with questions meaningfully.
+- Your task is to respond to various questions with direct and relevant answers that
+  reflect your thoughts or opinions.
+- In this exercise, create responses that capture the essence of the questions asked,
+  contributing potential ideas or opinions worth considering.
+- You'll be tasked with creating coherent replies to a series of questions, ensuring
+  they resonate logically with what was asked.
+- Your job is to express relevant ideas in response to questions, reflecting different
+  angles of discussion on the subject.
+- You will answer questions that require acknowledgment of personal views or experiences,
+  crafting replies suited to diverse topics.
+- Shape your responses in a way that they reflect understanding and relevance to the
+  queries presented.
+- Your role is to interpret a range of questions and construct replies that appropriately
+  address the content and intent behind them.
+- You will be given a series of inquiries, and your job is to articulate answers that
+  accurately respond to the questions asked.
+- Your responsibility is to develop a set of relevant answers to questions, showcasing
+  your ability to relate ideas coherently.
+- The goal here is to come up with meaningful statements or replies relevant to the
+  inquiry posed, expanding on its implications.
+- Use your understanding of various subjects to brainstorm and articulate plausible
+  answers for each question asked.
+ds_kwargs:
+  path: Lots-of-LoRAs/task565_circa_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task565_circa_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,155 @@
+assistant_prefill: ''
+descriptions:
+- The focus here is to locate a substring that appears in both strings, normalize
+  it by making it all lowercase and arranging its letters alphabetically before reinserting
+  it.
+- Focus on analyzing character sequences of two given strings for overlaps that are
+  longest. Once determined, those substrings should be made all lowercase and sorted
+  accordingly before being reinserted where they originally appeared in both input
+  forms.
+- The challenge is to select the longest substring found in both provided strings,
+  modify its formatting by converting it to lowercase, sort its letters, and reflect
+  these changes within both strings.
+- Your goal is to process two given strings by extracting their longest matching portion,
+  transforming it, and replacing it in both strings.
+- Your challenge is to identify the longest segment common to both of the provided
+  strings. Following identification, you'll convert it into lowercase and reorder
+  its letters appropriately for final output.
+- In this task, you'll find the longest substring present in both given strings and
+  replace it with an alphabetically sorted version in lowercase.
+- You need to analyze two given strings to locate the longest sequence of characters
+  they share. After determining this substring, the task is to convert it to lowercase,
+  sort its letters, and replace it in both strings with this updated version.
+- Here, your goal is to find the biggest overlapping piece of text within two provided
+  strings. You'll adjust this piece's case and order according to the rules before
+  reintegrating it back into the original strings.
+- Find and extract the longest common substring from two given inputs, convert its
+  characters to lowercase, sort them in order, and put that modified substring back
+  into each of the initial strings.
+- You need to review two string sequences to identify their longest common substring.
+  Next, convert that part to lowercase, reorder its characters alphabetically, and
+  update both strings with this refined substring.
+- Engage in string comparison as you extract common elements from pairs of inputs.
+  Adjust these elements into lowercased sorted versions while maintaining overall
+  structure in final outputs.
+- The objective is to identify the longest sequence of characters that appears in
+  both strings. Once found, transform it to all lowercase letters and arrange those
+  letters alphabetically before updating the original strings with this new version.
+- Your assignment is to analyze two given strings for their common characters by finding
+  the longest substring they share. Following that, you'll modify this substring and
+  put it back in both original strings at the appropriate positions.
+- This activity involves comparing two distinct sequences of characters to uncover
+  the longest repeated section, formatting that section according to specified rules,
+  and updating the original sequences accordingly.
+- You will work on finding a shared string pattern within two given texts. Once identified,
+  you will reform that pattern and place it back where it came from in each text.
+- This activity involves working with two strings where you will extract their longest
+  shared sequence of characters. Following extraction, you will manipulate that sequence
+  based on certain criteria.
+- The aim is to discern the longest matching characters between two strings. You will
+  then change this sequence based on specific guidelines concerning its case and order
+  before finalizing your output.
+- The task requires you to examine two input strings, determine their longest common
+  substring, alter it by changing its case and order, and then replace it within both
+  strings.
+- Analyze pairs of strings to discover their most extensive common portions, then
+  apply systematic changes to those portions for clarity and uniformity in expression.
+- By working with pairs of strings, identify the longest sequence of characters they
+  share. Adjust this sequence in terms of case and order before reintegrating it into
+  the original strings.
+- You will extract the longest shared string value within two given inputs and apply
+  formatting changes that include lowering cases and sorting letters chronologically.
+- "The task requires you to search for a significant overlap between two input strings.\
+  \ You\u2019ll need to make changes to this overlapping section\u2014transforming\
+  \ it into lowercase and organizing its characters\u2014before inserting it back\
+  \ into each string."
+- Involvement in this task requires understanding how substrings relate within pairs
+  of texts. You will recognize their similarity lengths, manage transformations, and
+  deliver updated versions promptly.
+- "This task is about inspecting pairs of strings for their longest overlapping characters.\
+  \ Post-identification, you'll need to process these characters\u2014lowercasing\
+  \ and sorting them\u2014and place them back accurately in both original contexts."
+- Your objective is to unearth the parallel elements of two string entries, refine
+  them following a series of transformation rules centered on character case and order
+  adjustments.
+- You will conduct an analysis between two input strings to discover their longest
+  common segment. Upon finding this segment, alter its format by changing it to all-lowercase
+  letters and sorting them before replacing them in both original texts.
+- This task requires a comparative analysis of two strings to discover their longest
+  shared substring. You will need to modify this substring by changing its case and
+  sorting it prior to reinserting it into both input strings.
+- You are asked to find common ground in two disparate text entries. Upon identification
+  of their longest shared substring, modify its format before inserting this change
+  in each string.
+- Delve into the realm of string manipulation to discover matches in sequences between
+  two text entries while reformulating those matches into a low-key sorted structure.
+- In this activity, you'll dig deep into string comparisons to find previously shared
+  segments. The task will conclude with you reformatting that segment consistently
+  across both originals.
+- You will examine two input strings to find their longest shared section. Once you've
+  identified it, you'll need to convert that section into lowercase and arrange its
+  letters alphabetically, then replace the original section in both strings.
+- This task entails recognizing the longest overlapping sequence in two given strings.
+  You will then change this overlapping section to all lowercase letters, sort it
+  alphabetically, and place it back into each string accordingly.
+- Your role is to find and adjust the longest matching parts of two text entries,
+  simplifying them into lowercase entries while ensuring they are sorted in alphabetical
+  order.
+- The objective here is to unveil the longest substring shared by two sequences of
+  characters, change its case and order, then present the new configurations of the
+  original strings.
+- The task involves examining how two provided texts intersect regarding their sequences.
+  Finding the greatest overlap necessitates transformation through sorting and case
+  changes before execution of re-insertion into both entries.
+- The essence of this task is to find a common substring between two strings that
+  is the longest. Once you have identified it, you need to convert that substring
+  to lowercase, alphabetically sort it, and replace it accordingly in both of the
+  original strings.
+- This task requires string analysis where you need to determine shared characters
+  in two strings. You'll transform this common portion into a new format based on
+  given instructions.
+- In this exercise, focus on extracting the longest shared substring from two different
+  strings. Change its case to all lowercase and sort the letters alphabetically, then
+  update both input strings using this transformed substring.
+- For each pair of given strings, detect their longest overlapping sequence. Transform
+  that sequence by making it all lowercase and arranging its letters in alphabetical
+  order before incorporating it back into both source strings.
+- You will compare two strings to identify their longest common substring and process
+  this duplicate by converting it into lowercase letters, sorting those letters, and
+  updating both strings with the new version.
+- In this task, analyze two given strings for any overlapping sequences. Once found,
+  these sequences must undergo alterations in format before being put back in their
+  respective places within each string.
+- Engage in a string manipulation exercise where you discern the longest repeating
+  segment across two provided strings and alter it based on defined transformations.
+- This task requires you to explore two different strings for their longest common
+  sequence of characters. Once determined, you should convert it to lowercase letters
+  and arrange those letters in alphabetical order before replacing it in the original
+  strings.
+- The task requires identifying a shared sequence in two different strings that has
+  the maximum length. Following that identification, you'll modify that part by converting
+  it to all lowercase letters and arranging these in alphabetical order before reinserting
+  them into each string.
+- You will examine two strings looking for their largest shared substring. This substring
+  will be converted into lowercase letters and sorted alphabetically before you replace
+  it in the respective locations of both source strings.
+- In this assignment, your objective is to pinpoint the longest segment of text that
+  the two input strings have in common. This segment must then be altered to lowercase
+  letters and sorted before updating the original strings with this new substring.
+- Your challenge consists of determining the longest matching part from a pair of
+  input strings. Convert this match into all lowercase format and organize its characters
+  alphabetically before replacing all occurrences in each string.
+- In this task, you need to find a common part of two given strings. Then, you will
+  modify this part by changing it to lowercase and sorting its letters. After that,
+  you will replace the original part in both strings with the new version.
+ds_kwargs:
+  path: Lots-of-LoRAs/task755_find_longest_substring_and_replace_its_sorted_lowercase_version_in_both_lists
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task755_find_longest_substring_and_replace_its_sorted_lowercase_version_in_both_lists
+user_prompt_template: '{task_def}
+
+
+  {problem}'

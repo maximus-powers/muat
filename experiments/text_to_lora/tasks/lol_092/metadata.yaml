@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- You will investigate each provided number for its primality status, ensuring that
+  only those integers meeting specific criteria about divisors get classified as primes.
+- You are being asked to determine if the given numbers are prime. Understanding what
+  makes a number prime will be crucial as you approach this evaluation.
+- Your mission in this task is to ascertain whether each number given is a prime.
+  Utilize your mathematical skills to analyze each case intelligently.
+- Explore each number by determining its uniqueness in terms of divisibility. Your
+  focus should be on confirming its classification as either prime or non-prime.
+- You will evaluate provided integers for their status as prime numbers, needing to
+  understand both definitions and properties associated with primes in your analysis.
+- The core of this task lies in engaging with mathematics by identifying whether each
+  provided number adheres to the exclusive criteria that denote it as a prime.
+- This challenge asks you to analyze several numbers for their primality. Identifying
+  whether they can be divided by any other integers apart from 1 and themselves is
+  fundamental.
+- Engage with individual numbers to explore their properties, specifically determining
+  if they belong to the set of prime numbers, known for their indivisibility (other
+  than by one).
+- In this task, you must determine whether a number is prime. You'll need to understand
+  the definition of prime numbers and apply that knowledge to make your decision.
+- Your job is to evaluate whether an input number is prime. Prime numbers are those
+  greater than 1 that cannot be divided evenly by any numbers other than themselves
+  and 1.
+- For this task, your goal is to determine the primality of given integers. Knowing
+  the characteristics of prime numbers will be essential for your evaluation.
+- In this exercise, you will identify if certain numbers are primes. Grasping the
+  nature of whole numbers and their factors will guide your assessments.
+- Evaluate a given integer to confirm if it can be identified as prime. This process
+  entails understanding the fundamental characteristics that define prime numbers.
+- Identify if the given number is prime by checking its divisibility. A prime number
+  has no divisors other than 1 and itself.
+- Explore the nature of numbers in this task by identifying which ones are prime.
+  The ability to discern factors will be crucial in making accurate assessments.
+- "The central goal of this activity is recognizing which numbers maintain the exclusive\
+  \ trait of being prime\u2014standing alone against division by all integers except\
+  \ for one and themselves."
+- You'll need to classify numbers based on their primality, determining if they can
+  stand alone without being divisible by other integers aside from one and their own
+  value.
+- You'll delve into numerical analysis by evaluating given whole numbers for their
+  primality; recognizing that primes exist only when no other integer divides them
+  besides one and themselves.
+- This task invites you to explore the world of numbers and determine their primality.
+  Recognizing the characteristics of prime numbers is essential for your analysis.
+- You need to evaluate a numerical input for primality. Understanding what constitutes
+  a prime number will be crucial for your success in this task.
+- Your mission is to differentiate between prime and non-prime numbers among a set
+  of inputs. Understanding what makes a number prime is key to succeeding.
+- Assess whether the specific integer qualifies as a prime number based on its divisibility
+  by integers other than itself and one.
+- You are tasked with identifying prime numbers from a list of whole numbers. Recall
+  that prime numbers are only divisible by 1 and the number itself.
+- The task involves mathematical evaluation of integers, where you must differentiate
+  between prime and non-prime (composite) numbers based on their factorization.
+- The objective is to analyze whether the given numbers are prime or not, meaning
+  you'll need to apply knowledge about factors and divisibility in your assessment.
+- This task engages your skills in number theory as you identify whether certain whole
+  numbers meet the criteria for being classified as prime.
+- For each number presented, assess its primality by checking if it has any divisors
+  other than 1 and itself. If it does not, it is prime.
+- Your job is to discern if the inputted number holds the properties of a prime. Recognizing
+  prime numbers hinges on your grasp of divisibility rules.
+- The goal of this task is to categorize the numbers you receive by checking for primality,
+  using your knowledge of divisibility and factors for guidance.
+- You will evaluate numbers based on their properties in mathematics. Specifically,
+  your goal is to identify prime numbers, which cannot be formed by multiplying smaller
+  whole numbers.
+- The goal of this task is to classify numbers based on their primality. Recognizing
+  the properties of prime numbers will guide your decision-making process.
+- Review the list of integers you are provided with, using mathematical reasoning
+  to declare whether each one is devoid of external factors, hence classifying them
+  as primes.
+- 'You are tasked with identifying prime numbers. Remember that a prime number is
+  one that only has two distinct positive divisors: 1 and the number itself.'
+- Your mission is to evaluate whether the specified number is prime by examining if
+  it can only be divided without a remainder by one and itself.
+- This task requires you to assess whether the given number is prime. A prime number
+  must be greater than one and divisible solely by one and itself.
+- Your challenge involves scrutinizing whole numbers for their primality traits. Identify
+  whether they can truly stand alone as primes.
+- Determine if the input number qualifies as prime by checking its potential divisors.
+  This task involves basic understanding of integer properties.
+- Your challenge is to classify numbers as either prime or non-prime based on established
+  mathematical definitions. Knowledge about divisibility principles is essential here.
+- In this task, engage with numbers and decide their status as primes. Being aware
+  of mathematical principles concerning primes will enhance your accuracy.
+- Investigate the presented numeric data to determine if it adheres to being classified
+  as a prime, which hinges upon its inability to be divided evenly apart from unity
+  and itself.
+- You are tasked with checking a given whole number to see if it is a prime. A prime
+  number can only be evenly divided by itself and one, making this an exploration
+  of its factors.
+- In this activity, your role is to sift through numbers and identify those that are
+  prime, leveraging your understanding of their defining attributes.
+- The task consists of identifying numbers that are prime. You'll need to apply arithmetic
+  principles to confirm whether these numbers meet the definition of primality.
+- In this mathematical investigation, interrogate the provided numbers to see if they
+  solely divide by one and themselves, marking them as primes accordingly.
+- Analyze the given integers to classify them as either prime or non-prime by applying
+  your knowledge of numerical factors, especially focusing on their divisibility.
+- In this exercise, you will be engaged in identifying primes. A prime number is unique
+  in that it cannot be formed through the multiplication of smaller whole numbers.
+- Analyze several integers to classify them as primes or not, utilizing your comprehension
+  of arithmetic properties associated with these special numbers for assistance.
+- 'The task is to determine whether a specified number is prime. A prime number is
+  defined as having exactly two distinct positive divisors: 1 and itself.'
+ds_kwargs:
+  path: Lots-of-LoRAs/task092_check_prime_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task092_check_prime_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

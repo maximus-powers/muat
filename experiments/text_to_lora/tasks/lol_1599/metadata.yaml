@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- You will review parts of conversations where one party often asks for assistance,
+  and the other replies. Identify whether each utterance comes from the requesting
+  user or answering agent.
+- The objective is to determine the speaker of each utterance in a conversation, understanding
+  the typical functions of both users and agents.
+- Your job is to differentiate between the two roles in a conversation, identifying
+  who is requesting information versus who is supplying it.
+- The goal of this task is to identify who is communicating in a dialogue, distinguishing
+  between direct requests from users and informative answers from agents.
+- Identify whether statements made in a conversation are coming from a user who directs
+  tasks or an agent who provides assistance and answers questions.
+- This task requires you to discern between two speakers in a conversation based solely
+  on their wording. Identify who is leading the dialogue with requests versus who
+  is providing assistance with answers.
+- Your responsibility is to pinpoint who is communicating in various conversational
+  exchanges, distinguishing between inquiries made by users and responses given by
+  agents.
+- "This task focuses on distinguishing between two distinct roles in dialogue\u2014\
+  user versus agent\u2014by analyzing their spoken interaction."
+- The challenge lies in understanding conversational dynamics, focusing on whether
+  a statement is made by a user's inquiry or an agent's feedback.
+- Your challenge is to decode conversational snippets into their respective roles
+  within a dialogue, determining who is making assertions and who is responding.
+- In this task, you are required to clarify who's speaking in given excerpts of conversation,
+  focusing on either user explorations or agent explanations.
+- In this activity, you will determine whether the spoken line comes from the user
+  or the agent in a dialogue. Understanding conversation dynamics will be key.
+- You are tasked with analyzing dialogue excerpts to recognize and label speakers
+  as "User" for someone issuing commands or inquiries, and "Agent" for responses.
+- "This task involves analyzing dialogue excerpts to determine who is speaking\u2014\
+  either the user or the agent. Understanding conversational contexts is key to success."
+- Your task is to identify who is speaking in a dialogue between a user and an agent,
+  where users typically make requests while agents provide answers or information.
+- Your role is to interpret conversational exchanges and determine if they are articulated
+  by users making requests or agents executing replies.
+- Analyze each utterance within its conversational context to classify it accurately
+  as coming from the user who prompts actions or the agent that aids with those actions.
+- Focus on brief exchanges between users and agents, identifying who takes on each
+  role based on their typical interactions in requesting and responding to information.
+- This task requires you to interpret brief dialogues and categorize utterances as
+  coming from either the user or the agent based on their roles in the conversation.
+- In this task, you will listen to conversational snippets and identify which participant
+  is speaking. Users usually initiate tasks, while agents respond to those requests.
+- You will assess snippets of text from conversations to identify who is speaking.
+  Recognizing patterns in dialogue can help you distinguish between users and agents.
+- Engage with dialogue segments where one person is seeking information or actions
+  while the other person provides answers. Identify who is who.
+- You need to determine who is speaking in a given conversation segment. The user
+  issues commands or inquiries, while the agent provides responses.
+- The exercise involves parsing through conversational text and identifying who is
+  speaking by considering the context of their remarks within a user-agent framework.
+- Engage with the conversation excerpts provided and identify if they showcase a user's
+  inquiry or an agent's reply based on context cues.
+- Identify whether a line in a conversation belongs to the user or agent by noting
+  the nature of the statements. Users often make requests, while agents usually reply
+  with information.
+- Observe conversations closely and identify if the remarks come from users directing
+  inquiries or agents replying with details.
+- "You will be analyzing brief dialogue exchanges to clarify which party\u2014the\
+  \ user or the agent\u2014is currently speaking based on their conversational habits."
+- Your focus lies in identifying and classifying conversational turns based on whether
+  they express a desire for information (user) or present answers (agent).
+- This task consists of interpreting conversational exchanges for speaker identification,
+  enhancing your ability to read dialogue contextually between users and agents.
+- Analyze the provided dialogue excerpt and discern who is speaking based on the phrasing
+  and intent behind their words, distinguishing between user commands and agent responses.
+- Engage with contextual clues in conversation snippets to decide whether the content
+  reflects a user's request or an agent's reply, utilizing your understanding of conversational
+  flow.
+- This task involves listening to a conversation snippet and determining whether the
+  utterance belongs to the user making a request or the agent responding.
+- "You will be interpreting fragments of dialogue to decide who is contributing\u2014\
+  the user seeking help or information, or the agent responding to those needs."
+- You need to analyze conversational utterances to discern the role of the speaker,
+  distinguishing between user commands and agent responses.
+- Focus on identifying whether dialogue snippets are produced by a user asking questions
+  or an agent providing answers, based on their usual roles in interactive contexts.
+- You will read snippets of conversation and label them as either user or agent speech.
+  This requires understanding typical conversational dynamics between these roles.
+- "The task involves listening to snippets of dialogue and discerning the speaker\u2019\
+  s identity according to their role within a user-agent interaction framework."
+- Your responsibility is to listen closely to conversational turns and pinpoint who
+  the speaker is, either by recognizing cues that indicate typical user behavior or
+  agent responses.
+- Analyze dialogue instances effectively to categorize them according to their speakers,
+  based on whether they convey a query or an answer regarding scheduled events.
+- This task involves identifying the speaker in a dialogue between a user and an agent,
+  where the user typically makes requests and the agent responds.
+- In this task, you will determine speaker identity within dialogue exchanges, honing
+  your ability to differentiate between inquiry-driven user speech and informative
+  agent replies.
+- Your task is to evaluate spoken text snippets for speaker identification, focusing
+  on how users engage with agents in various contexts of dialogue.
+- Analyze the provided utterance and decide if it comes from the user or the agent
+  based on conversational cues. Look for indications of requests versus replies.
+- Determine speaker roles within a conversation by recognizing who issues requests
+  and who responds with information regarding events or scheduling.
+- Analyze brief conversational exchanges and allocate the lines of speech either to
+  a user commanding or an agent responding.
+- "Based on a given utterance, determine if it\u2019s coming from the user asking\
+  \ for help or from the agent providing an answer."
+- "Assess dialogues between two roles\u2014user and agent\u2014and ascertain which\
+  \ party is speaking based on the content of their communication."
+ds_kwargs:
+  path: Lots-of-LoRAs/task1599_smcalflow_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1599_smcalflow_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

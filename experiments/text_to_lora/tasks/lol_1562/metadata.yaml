@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- The assignment revolves around finding new ways to ask similar questions about designated
+  subjects while maintaining clarity and specificity in wording.
+- Use your skills in language to paraphrase given questions without compromising their
+  answers. Each question relates to a specific subject area.
+- This involves rewording specific queries by substituting synonyms or rearranging
+  phrases while making sure the revised question can still elicit the same answer
+  as before.
+- The challenge presented is about reconceptualizing specific queries tied to various
+  subjects through paraphrasing techniques that keep their intent intact yet present
+  them freshly.
+- "The task involves rewording questions while maintaining their original meaning\
+  \ and expected answers. Knowledge of the relevant domains\u2014presidents, national\
+  \ parks, and dog breeds\u2014is essential."
+- Approach this task by rewording given inquiries appropriately within specified thematic
+  categories without losing sight of what is being asked.
+- You will take a set of questions and transform them with different wording, ensuring
+  that the essence and expected answers stay the same. This calls for creativity and
+  attention to detail.
+- This task involves transforming questions related to specific subjects into new
+  words and phrases. Make sure each new question remains precise and concrete.
+- This activity requires you to express questions in alternate ways. Your versions
+  should reflect the original intent and answer type, emphasizing clarity and specificity.
+- You will be paraphrasing a set of questions related to specific subjects such as
+  presidents, national parks, and dog breeds. The goal is to maintain the original
+  question's intent while using different wording.
+- This task is about restating questions in different words while keeping their meanings
+  and answers unchanged, focusing on clarity and specificity.
+- You need to transform given questions into different phrasing while keeping their
+  answers unchanged. This process calls for creativity and an understanding of context
+  and vocabulary.
+- You will be paraphrasing specific inquiries about different topics, ensuring that
+  your versions still match the original questions in terms of meaning.
+- The objective is to reword a series of questions while retaining their essence,
+  effectively showcasing your ability to manipulate language while adhering to thematic
+  guidelines.
+- Here, you will need to reshape existing queries into fresh formulations while ensuring
+  they ask for the same information as before.
+- Transform questions related to three distinct categories by altering their structure
+  or word choice while making sure they retain specific factual responses.
+- "Through this process, you\u2019ll demonstrate how effectively you can maintain\
+  \ meaning while adjusting language styles across various relevant domains for distinct\
+  \ questioning."
+- 'You need to paraphrase questions from three distinct fields: presidents, national
+  parks, and dog breeds, without changing the intended response.'
+- This exercise involves rewording specific types of questions so that they maintain
+  a consistent inquiry style while providing clarity through diverse vocabulary.
+- You will undertake the challenge of altering question wording significantly while
+  ensuring that they ask for the same information as originally intended. It involves
+  careful management of word choice.
+- You will be given a series of questions that need to be rephrased thoughtfully without
+  losing their specific meaning or type of expected answer.
+- In this activity, you will practice rephrasing by changing how questions are asked
+  while ensuring their meanings stay aligned with their expected answers across various
+  domains.
+- Engage in rewording tasks that retain the original meaning but offer an alternative
+  way for individuals to understand and respond.
+- In this task, you're taking questions and reconstructing them to create variations
+  that still capture the original request for information, requiring both creativity
+  and accuracy.
+- Your task is to effectively transform the wording of various questions while maintaining
+  their original answers. This is an exercise in linguistic versatility.
+- You will be paraphrasing questions in the realms of politics, nature, and pets.
+  The challenge is to express the same inquiry in a fresh way while keeping the answer
+  consistent.
+- This task challenges you to take a question and change its wording significantly
+  without losing its original query or type of response expected. A good grasp of
+  language nuances will help.
+- This task is focused on rewriting questions so they sound different but seek the
+  same information. Familiarity with the topics of interest, such as national parks
+  or dog breeds, is crucial.
+- Paraphrasing engages your ability to rethink a question's structure creatively while
+  still aligning it closely with its intended answer and topic focus.
+- Prepare to take each posed question and revise it efficiently using alternative
+  ways of speaking. This includes cleverly selecting words for balance while retaining
+  an unambiguous approach toward response accuracy.
+- Engage in the task of paraphrasing questions by using synonyms and varying sentence
+  structure, ensuring that the fundamental question remains unchanged in essence.
+- You are asked to restate provided questions with different wording while ensuring
+  they meet specific criteria tied to their respective domains, which involves careful
+  consideration of context.
+- Your objective is to restate questions using varied language. Keep in mind that
+  the new questions should not introduce comparisons or ambiguities.
+- Your job is to reframe given questions in a new way that still elicits the same
+  answers. This demands attention to detail and an understanding of synonyms and grammar.
+- Your assignment is to creatively paraphrase questions while making sure they remain
+  straightforward and easy to respond to.
+- Rewriting these questions in different forms is your goal, ensuring none lose their
+  connection to factual responses they elicit.
+- Your job is to reformulate given questions to create new wording while still referring
+  to the same subjects. Effective synonym usage and sentence restructuring are essential
+  for this task.
+- You'll need to reconstruct sentences from initial queries so they can still evoke
+  thought around similar themes without losing factual alignment with their answers
+  or leading into peripheral territories.
+- Your role is to recreate questions in a different way without altering their answers
+  or the main idea, which requires both creativity in language use and understanding
+  of contextual relevance.
+- You are tasked with converting established questions into synonyms or alternative
+  structures that still focus specifically on a singular topic with a concrete answer.
+- Your job centers on reformulating direct statements into different linguistic forms,
+  ensuring that they retain their original answers after modification.
+- Your job is to modify given questions by using synonyms and changing their structure.
+  The new questions must refer to the same topics and yield the same answers as the
+  originals.
+- You are tasked with paraphrasing questions based on distinct themes, ensuring that
+  your new version stays true to the intended query while being uniquely worded.
+- You will take questions from three particular areas and reformulate them in a way
+  that they still lead to the same factual answer.
+- By paraphrasing questions related to specific domains, you'll show your ability
+  to communicate the same idea using diverse language forms while adhering to subject
+  relevance.
+- In this task, you will rephrase specific questions by using alternative vocabulary
+  or sentence structure. The rephrased versions must maintain the original's focus
+  and expected answer type.
+- Focus on transforming the given questions into new forms without changing their
+  original answers. Use synonyms and different structures to achieve this.
+- Your task involves rewording questions while ensuring they maintain the same meaning.
+  Each question falls into one of three specific domains.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1562_zest_text_modification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1562_zest_text_modification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

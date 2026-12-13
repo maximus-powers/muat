@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- You are set to explore dialogues that feature important numeric marks asking for
+  your interpretation. Understanding their placement within conversations demands
+  keen linguistic insight and contextual evaluations.
+- Engage with textual examples where numbers are emphasized, using inference skills
+  to understand what kind of information they convey based on context clues.
+- You will interact with written dialogues to discern what certain highlighted numerals
+  mean by synthesizing information within a specified context; this hinges upon your
+  understanding of language nuances.
+- Your job is to examine how numbers are utilized in conversation or text. Each marked
+  number may represent different concepts, and understanding these subtexts is key
+  to completing the task.
+- As you navigate through snippets of dialogue, your task calls for identifying what
+  element is signaled by an underlined number through contextual understanding and
+  common sense reasoning.
+- You will be reading through a text and using inference skills to decide which category
+  fits a marked number. Careful consideration of context clues is essential in this
+  task.
+- Focus on deciphering text passages where certain numbers are indicated. Identify
+  the relationship between the content and the type of reference each number conveys.
+- Analyze conversations or statements for numerical references, interpreting them
+  correctly according to contextual information provided.
+- The objective here is to engage critically with texts that feature notable numerals,
+  drawing upon your knowledge base and insights about language structure.
+- You will be identifying what a highlighted number refers to in various dialogues.
+  This involves considering the context in which it appears and applying your knowledge
+  of everyday concepts such as time or money.
+- You will delve into conversations, extract their essence, and determine what specific
+  numerical references imply. This requires careful consideration of both language
+  use and situational context.
+- Engage with provided conversation texts by identifying the significance of emphasized
+  numbers. Your understanding of their contextual use will aid in effectively categorizing
+  them.
+- You are required to interpret the meaning of a number found within a conversation,
+  considering the surrounding dialogue for hints and clues.
+- This activity focuses on recognizing patterns and meanings associated with selected
+  numbers in text passages, emphasizing attentive reading and comprehension skills.
+- Your challenge is to interpret sentences that contain highlighted numbers, linking
+  them to appropriate categories such as age, currency, or references based on their
+  contextual significance.
+- You are required to analyze a conversation and use your knowledge of language and
+  context clues to determine the significance of a specific number mentioned in the
+  text.
+- This task challenges you to interpret numbers found within a textual context. You
+  must deduce what these numbers represent according to hints in the surrounding text.
+- Your task is to interpret marked numbers within a given text and identify what those
+  numbers represent, considering context and common knowledge.
+- This task involves interpreting a text and identifying what a specific marked number
+  refers to. You'll need to rely on your language skills and contextual understanding
+  to make the correct connection.
+- Engage with text that features underlined numbers and infer their meanings within
+  a broader narrative. This requires synthesizing information and understanding implied
+  relations.
+- Investigate the role that numbers play in communication by determining their contextual
+  relationships and assigning them appropriate meanings.
+- You will interpret sentences that include highlighted numbers, assessing what those
+  numbers represent, such as ages or specific references that provide deeper meaning.
+- Use critical thinking to navigate through sentences where numbers are mentioned.
+  Decide their importance by linking them to potential categories.
+- This task combines linguistic analysis with critical thinking as you unravel what
+  highlighted numerical values symbolize within given sentence structures.
+- In this task, you will discern the significance of highlighted numbers by relating
+  them to relevant concepts based on conversational context.
+- This is an interpretation exercise where you read through conversations and identify
+  how certain numbers are used. Understanding their context helps clarify what they
+  represent in that setting.
+- Your job involves reading sentences carefully to discern what an underlined number
+  implies within the context of the dialogue or narration.
+- Assess the usage of highlighted numbers in dialogues and narratives. Determine whether
+  they refer to years, ages, or other categories based on their context.
+- In this task, you will analyze text with specific numbers highlighted. Your goal
+  is to determine what those numbers refer to based on the context provided.
+- Tackle a textual challenge where numbered elements require evaluation against contextual
+  information. You must apply knowledge of common terms and relationships within language.
+- As part of the task, you'll interpret dialogue segments for referenced numbers.
+  Your analysis should reflect an understanding of prevailing themes and implied meanings
+  in human interactions.
+- In this analytical exercise, you'll interpret portions of dialogue while focusing
+  on specific marked numbers, requiring you to apply contextual reasoning skills to
+  classify their meanings appropriately.
+- Your objective is to examine sentences where certain numbers are highlighted and
+  categorize them appropriately, applying both language and reasoning skills.
+- You will engage with excerpts of dialogue, focusing on underlined numbers. The aim
+  is to clarify what each number corresponds to, drawing from your understanding of
+  language and context.
+- Read the given sentences carefully, focusing on the marked numbers, and identify
+  what those numbers signify, be it people's ages, years, or references to objects.
+- This task requires you to interpret the implications of a number indicated in quotes.
+  Use your linguistic understanding and analytical skills to arrive at its correct
+  association.
+- You will be tasked with evaluating conversations where particular numbers are emphasized.
+  The challenge lies in identifying their significance using language comprehension
+  and situational clues.
+- The activity mandates careful reading of conversation snippets where specific numbers
+  are marked for attention. Your goal is to interpret them correctly based on both
+  linguistic comprehension and situational awareness.
+- Your job is to extract the meaning from a marked number in provided textual examples.
+  Understanding how language conveys ideas will help you categorize these numbers
+  correctly.
+- The task involves analyzing a piece of text to interpret the significance of a specific
+  number that is highlighted. You need to use contextual clues and language knowledge
+  to decide what the number represents.
+- Your challenge is to decipher how context informs the meaning of marked numbers
+  in dialogue or storytelling, positioning you to choose appropriate descriptors based
+  on understanding.
+- The activity involves using language skills to deduce the meaning of specific numbers
+  within provided sentences. Think critically about the implications of each marked
+  number.
+- "The aim is to parse through text excerpts that feature certain strategic numbers\
+  \ ow represented. You\u2019ll analyze their meaning based on how they relate to\
+  \ conversations' dynamics and establish categorization."
+- In this exercise, you'll engage with textual clues to associate a marked number
+  with the most fitting description from a defined set of categories.
+- The goal is to examine speech excerpts for indicated numbers and ascertain their
+  meanings by interpreting related narrative details and linguistic cues effectively.
+- This task challenges you to leverage your knowledge about language structure and
+  common scenarios to discern the purpose of underlined numbers within provided dialogues
+  or narratives.
+- In this task, understanding the implied meaning behind highlighted numbers is essential,
+  as they can relate to elements such as age, currency, or specific entities mentioned
+  in the dialogue.
+- The task requires you to read a sentence and identify the concept that a marked
+  number refers to, using your understanding of context and common knowledge.
+ds_kwargs:
+  path: Lots-of-LoRAs/task304_numeric_fused_head_resolution
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task304_numeric_fused_head_resolution
+user_prompt_template: '{task_def}
+
+
+  {problem}'

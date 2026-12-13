@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Engage with a collection of numbers and execute operations to derive a new list
+  while maintaining the property that their total equates to one. Precision in rounding
+  will be key.
+- This task invites you into the realm of numerical balance, demanding you perform
+  division across multiple entries until their final addition results in exactly one.
+- You will work with a list of numbers and need to apply a division process that normalizes
+  them to achieve a sum of one.
+- This involves working with several elements represented as numbers, applying mathematical
+  operations to ensure their result equals unity upon summation.
+- The challenge involves reshaping various amounts into normalized figures via division
+  and rounding techniques till the overall result totals a perfect one.
+- This assignment requires you to handle numerical input by applying division consistently
+  across the values instead of aggregating them directly. Your goal is for the adjusted
+  output's sum to equal one.
+- "This undertaking involves reviewing and processing numerical lists by performing\
+  \ specific divisions on them. The aim is achieving a resultant sum of one\u2014\
+  each number presented with three decimal stripes."
+- The challenge here is to take numerical inputs and find the right constant to divide
+  them by, achieving a total sum of unity.
+- Your task is to divide a selection of numbers by a common factor so that their total
+  equals one. Mastery of basic algebra will help guide your calculations.
+- "Here you\u2019ll be challenged to scale down values in a way that when combined\
+  \ results in one. Focus on uniformity in presentation, rounding off effectively\
+  \ as part of the calculation process."
+- You will enhance your mathematical skills by adjusting a list of values so that
+  they add up correctly. This involves determining how much each number should contribute
+  towards making the total one.
+- Here, you will work with an array of numbers. Your goal is to adjust these numbers
+  so they all relate to one another in a way that their total equals one.
+- This task challenges you to adjust the figures within a list by calculating their
+  proportions such that when added together, they equal one. A grasp of rounding techniques
+  is needed.
+- The objective is to transform a given set of numbers by dividing each by a specific
+  constant, resulting in a new list where the sum is exactly one.
+- Your challenge is to ensure that when you adjust numbers from an input list through
+  division, their resulting output must sum up to exactly one.
+- 'The goal here is straightforward: take an assortment of numbers and adjust them
+  via division, aligning them in such a way that their collective value is one.'
+- This task focuses on normalizing numerical data. You will divide a list of values
+  by an appropriate constant which results in their sum equating to one.
+- The focus of this task is on transforming raw numeric data into scaled values that
+  together sum up to unity, demonstrating skills in arithmetic normalization.
+- Your role is to process an array of numbers by dividing each by a certain constant
+  until their total reaches one.
+- The task consists of taking an array of numerical inputs and transforming them through
+  division so they align; namely, their sum should reflect 1, accurately rounded off
+  as specified.
+- In this activity, you will take an array of numerical data and perform mathematical
+  adjustments that ensure the sum of the modified data equals one, rounding your answers
+  appropriately.
+- For this assignment, you will be taking various numbers and modifying them. Your
+  modifications should ensure they represent parts of a whole, summing to exactly
+  one.
+- "As part of your responsibilities, you'll process numeric lists with an emphasis\
+  \ on achieving a final sum of one\u2014highlighting your skills in mathematical\
+  \ normalization."
+- You will be working with sets of numbers, and your objective is to scale them down
+  by a particular factor until their overall sum is exactly one.
+- In this task, make sure you balance out provided numerical inputs through divisions
+  required for reaching unity in their summative output, presenting your results with
+  careful rounding policy in place.
+- The goal is to ensure the sum of modified numerical values equals one after performing
+  specific divisions on the initial inputs. Ensuring correct rounding is essential.
+- Your focus is on a series of numbers from which you will derive values by applying
+  division in such a way that they collectively total one.
+- Given a collection of numerical data, your objective is to adjust these values to
+  ensure they collectively add up to exactly one.
+- The objective is to transform a list of values through division, resulting in a
+  new set where the combined value is equal to one.
+- In this task, you're working with numerical data that needs to be normalized. This
+  means you'll scale the numbers so that their sum becomes exactly one.
+- You need to take a collection of numbers and scale them in such a way that their
+  sum equals one, ensuring each number is represented as a proportion of the total.
+- The goal is to adjust a series of numerical values, ensuring that after proper division,
+  they collectively sum up to one while keeping each outcome within three decimal
+  places.
+- In this task, you will normalize a series of numbers by finding a common factor
+  to ensure their sum is one, with results rounded to three decimal points.
+- You are required to convert an array of numbers into another form where all values
+  add up to one after being divided by an appropriate constant.
+- You will take several numbers and compute new values through division, ensuring
+  the resulting figures add up to one. The ability to handle negative numbers and
+  decimals will be beneficial.
+- Your objective is to take a series of numerical values and adjust them by dividing
+  with a common factor, ensuring that the total of the new values equals one. Precision
+  in rounding is essential.
+- This task requires you to manipulate a series of numbers by dividing them by a specific
+  factor, ensuring the final sum becomes one.
+- In this activity, you need to take a set of numerical values and scale them appropriately
+  to create a new set where the total equals one.
+- This exercise contains numerical inputs which you'll normalize via division, ensuring
+  their collective sum reaches exactly one, indicating strong mathematical capabilities
+  are needed.
+- You will be required to transform a series of numerical values. This includes adjusting
+  the values by a specific constant in order to make their sum equal to one, with
+  all outputs rounded to three decimals.
+- The task encompasses adjusting numerical data points so that they form a new set
+  with an aggregated value of one, using division.
+- Your task is about effective number manipulation, requiring you to adjust multiple
+  figures through division such that their outcome equals unity post-calculation.
+- The job is to take an array of numbers and modify them mathematically so that they
+  normalize into a sum of one, demanding careful calculation and rounding.
+- Your job entails dealing with numbers set together which must be adjusted mathematically
+  so their final addition reflects unity, capped off with precise rounding practices
+  for clarity in presentation.
+- Here, you'll manipulate numerical data by dividing each element in the list with
+  a common term, aiming for the overall sum to reach one. This involves mathematical
+  reasoning and error-checking.
+- In this exercise, your task is to adjust provided numerical figures by dividing
+  them correctly. The goal is for their sum to equal one, requiring attention to detail
+  in rounding.
+- You will work with a list of numbers and perform operations to transform them into
+  a new set where their total equals one. This requires an understanding of ratios
+  and proportions.
+- You are tasked with adjusting numerical values in such a way that their collective
+  sum totals one, determining an appropriate divisor for this process.
+ds_kwargs:
+  path: Lots-of-LoRAs/task093_conala_normalize_lists
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task093_conala_normalize_lists
+user_prompt_template: '{task_def}
+
+
+  {problem}'

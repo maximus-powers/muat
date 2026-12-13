@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- You are called upon to transform questions into actionable steps that specify required
+  operations, which lead sequentially from recognition of need through filtration
+  of relevant details.
+- Here, you're asked to conceptualize how to tackle questions by generating a step-by-step
+  plan. This requires logical reasoning and the ability to synthesize information
+  effectively.
+- You are tasked with developing a clear action plan that identifies key entities
+  and their characteristics, which together help to address a posed question.
+- Your role will involve discerning how different pieces of information interact,
+  requiring clear identification and utilization in response generation.
+- You are tasked with outlining a comprehensive set of operations that will lead from
+  the initial question to the desired answer with clarity.
+- Your mission is to simplify complex questions by transforming them into straightforward
+  action items that can be easily followed, ensuring no crucial detail is overlooked.
+- In this task, you'll enumerate specific actions needed to explore a question's complexity,
+  ensuring that each component is understood before combining them for a complete
+  answer.
+- This exercise involves constructing an operational framework from a question, identifying
+  essential entities and determining how their characteristics relate to arriving
+  at the final answer.
+- Your goal is to analyze a question and outline the specific steps necessary for
+  finding the answer. This includes identifying relevant entities and operations systematically.
+- The task emphasizes outlining logical steps for processing information related to
+  a question. Each step should focus on specific attributes or conditions tied to
+  the entities involved.
+- This task centers on developing an understanding of how to structure your thinking
+  as you break down a question into individual operations needed for resolution.
+- You will create a detailed enumeration of necessary actions to help clarify how
+  one can extract meaningful information from a given question.
+- Your job is to dissect a question, identifying each necessary action and entity
+  involved in answering it. You will create a clear roadmap for solving the problem
+  presented.
+- In this task, you will convert a given question into a defined process. Think of
+  it as creating a recipe that outlines each operation needed to achieve the final
+  answer.
+- This task is centered on creating a systematic approach towards answering questions
+  by detailing each action or filter necessary for analyzing information about the
+  subjects inquired about.
+- Your responsibility is to translate questions into discrete steps that lead to their
+  answers. Focusing on important entities and operations will help streamline the
+  process.
+- In this logical exercise, your goal is to take apart a question into successive
+  operational steps so that the entire process of finding an answer becomes transparent
+  and easy to follow.
+- The focus of this task is on creating an organized approach to problem-solving through
+  stepwise analysis. Think critically about what needs to be determined at each stage.
+- The task involves breaking down a question into a sequence of logical steps, clarifying
+  the operations needed to arrive at the answer.
+- Engage with questions by presenting them in terms of stepwise processes, where each
+  action represents an important facet needed to arrive at a comprehensive answer.
+- You will need to take a question and dissect it into a logical sequence of actions
+  that could lead to the answer. This requires an understanding of both the subject
+  matter and how to structure inquiries.
+- This challenge is about translating a question into a series of query actions, requiring
+  you to think critically about relevant information and how to retrieve it effectively.
+- In this task, you will outline the necessary operations needed to resolve a question
+  methodically. It involves dissecting the problem into manageable pieces that can
+  be addressed individually.
+- You are required to identify and outline the specific actions or queries necessary
+  to solve a question, ensuring clarity and precision in the breakdown.
+- The task requires you to analyze a question systematically, identifying major components
+  and structuring them as sequential steps that guide towards answering it effectively.
+- The task involves breaking down a given question into a series of logical steps
+  needed to reach an answer, focusing on the entities and attributes mentioned.
+- This task challenges you to create an organized list of actionable steps derived
+  from an intricate question, focusing on logical connections between entities and
+  outcomes involved in solving it.
+- The goal is to outline a precise path from question to answer by creating numbered
+  steps that encompass all necessary actions and decisions.
+- This task requires a methodical approach to questioning, involving the breakdown
+  of inquiries into discrete operations or actions that can lead to answers.
+- You will break down inquiries into methodical steps that detail how you might navigate
+  through relevant data attributes needed to formulate a proper answer.
+- Your job is to translate a question into a structured list of operations. This task
+  emphasizes clarity of thought and problem-solving skills by outlining specific actions
+  needed to arrive at a conclusion.
+- The objective is to methodically catalog actions stemming from a question, ensuring
+  that every step is clear and directly references operations or queries tied to specific
+  entities or their attributes.
+- The focus here will be on identifying relationships among various entities associated
+  with a question, structuring these relationships into cohesive steps for clarity
+  in reasoning.
+- This activity requires you to outline a comprehensive plan consisting of steps that
+  collectively work toward answering an inquiry. You'll focus on identifying relevant
+  actions based on the details provided.
+- This task consists of creating a step-by-step guide to tackle complex queries, ensuring
+  you account for every necessary detail.
+- You will need to consider various aspects of an inquiry and detail each action necessary
+  for obtaining relevant data leading toward the final answer.
+- This assignment involves providing a clear roadmap of actions necessary for answering
+  questions. Each step must relate directly to components of the question, showcasing
+  problem-solving ability.
+- You will need to map out a plan of action by identifying and listing all necessary
+  steps needed to answer a specific question. This structured approach is essential
+  for effective problem-solving.
+- Your task is to analyze a question and outline a sequence of steps that detail how
+  to arrive at the answer. Each step should reference either an entity or an operation
+  needed for completion.
+- You will develop an actionable breakdown of inquiries that helps clarify the relationships
+  among different entities and assists in navigating towards solutions.
+- You will engage in a structured activity that involves identifying and listing ways
+  to address specific questions in a clear, step-by-step manner.
+- The objective is to clarify a complex inquiry by decomposing it into simpler tasks
+  or queries, each representing an operation needed for thorough analysis and eventual
+  resolution.
+- Your task is to decompose a complex question into a series of systematic steps,
+  clearly outlining the operations necessary for solving it.
+- You will be developing a clear outline that details the logical progression of steps
+  required for addressing various types of inquiries effectively and efficiently.
+- The objective here is to create a methodical approach for answering inquiries, emphasizing
+  the logical sequence of actions needed to extract relevant information from data.
+- This task requires you to deconstruct a question into sequential actions that illustrate
+  the relationships between different entities and their properties.
+- The task involves breaking down a complex question into a series of clear, logical
+  steps that outline the actions needed to find the answer.
+- "This task entails developing a clear sequence of actions based on the components\
+  \ of a question. You\u2019ll systematically address each part necessary for a comprehensive\
+  \ answer."
+ds_kwargs:
+  path: Lots-of-LoRAs/task176_break_decompose_questions
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task176_break_decompose_questions
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- In this task, you need to judge if there is a match between an argument made on
+  a debate topic and an accompanying keypoint that tries to summarize it.
+- You will evaluate whether specific statements (keypoints) align with and summarize
+  arguments on given topics, testing for thematic consistency.
+- The goal is to examine how well a keypoint matches an argument related to a debate
+  topic, focusing on whether it captures the argument's essence.
+- In this task, you will consider a stated argument linked to a debate topic and judge
+  whether a keypoint effectively summarizes that argument.
+- Your task is centered on understanding rhetoric in debates, where you establish
+  whether arguments are summarized appropriately by the proposed keypoints.
+- "For each debate topic, you need to judge if the keypoint is aligned with the argument,\
+  \ ensuring it conveys the argument\u2019s meaning."
+- Navigate through the connections between a debate topic, an argumentative statement
+  about it, and an associated summary keypoint to determine alignment in understanding.
+- Perform an analysis that checks how well each keypoint aligns with its corresponding
+  argument within identified debate themes.
+- "Analyze each pair of statements\u2014an argument and its related keypoint\u2014\
+  to see if they connect logically within their respective debate framework."
+- Engage with content that juxtaposes arguments against chosen topics and see how
+  well summarizing points fit within those argumentative structures for truthful representation.
+- Your task is to assess if a keypoint accurately reflects and summarizes the argument
+  made within a given debate topic.
+- Review an argument linked with a debate topic and question whether the corresponding
+  keypoint faithfully outlines its core message.
+- Appraise how well the keypoint conveys what is expressed in an argument surrounding
+  a specific topic in discussion.
+- Analyze how well a provided statement captures the essence of an argument within
+  a debate context, assessing its accuracy against the original point made.
+- "Your objective is to assess if there\u2019s harmony between an argumentative point\
+  \ raised and its corresponding summarizing statement within debate discourse."
+- The challenge lies in discerning whether the proposed keypoint accurately encapsulates
+  the essential elements of an existing argument on the topic.
+- Review an argument and its related keypoint to see if they present a cohesive understanding
+  of the debate issue, checking for accurate reflection of ideas.
+- The objective here is to determine if provided keypoints correctly reflect the essence
+  of arguments put forth regarding society's debated subjects.
+- Evaluate whether a specific keypoint is in agreement with an argument within the
+  context of a debate, confirming its relevance and accuracy in representing what
+  the argument conveys.
+- Determine if the given keypoint aligns with the argument's intent and accurately
+  summarizes its main idea regarding a specified debate topic.
+- Your job is to examine an argument tied to a debate topic and see if a given keypoint
+  captures its meaning appropriately and relates accurately to the central idea expressed.
+- Analyze claims made in an argument relative to a shorter keypoint, deciding if it
+  faithfully conveys what was stated about a specific issue or idea.
+- Your task is to determine if the essential ideas presented in an argument are echoed
+  succinctly by a corresponding keypoint about a given topic.
+- "Consider how an argument\u2019s main messages are represented in a keypoint, evaluating\
+  \ their compatibility based on relevant themes in the context of a debate."
+- For each scenario, assess whether the keypoint conveyed relates clearly to and summarizes
+  the given argument about a certain topic.
+- Determine whether the provided keypoint is consistent with and summarizes the overarching
+  idea of its linked argument.
+- Engage with a debate topic, its argument, and a specific keypoint. Your task is
+  to determine if the keypoint appropriately reflects and summarizes what the argument
+  asserts.
+- The goal is to identify whether a keypoint effectively reflects the core message
+  of the given argument about the debate subject.
+- Analyze the connection between an argument and a keypoint to determine if they align
+  in meaning within the context of the given debate topic.
+- Your assignment is to investigate if a particular keypoint aligns well with an argument
+  on a debate topic, determining its accuracy in reflecting the main discussion point.
+- Analyze how well the given keypoint correlates with the central claims made in the
+  associated argument to derive its truthfulness.
+- This task requires you to think critically about an argument and see if a provided
+  keypoint correctly summarizes its main aspects concerning the specified debate topic.
+- Explore the relationship between an argument presented in a debate and a corresponding
+  keypoint, confirming if they are in agreement or mismatched in meaning.
+- Your task is to evaluate a debate argument and determine if a given keypoint accurately
+  reflects the argument's main idea about a specific topic.
+- This task invites you to consider how closely an argument aligns with its summarizing
+  statement and whether it conveys related meanings in context.
+- Your work entails verifying whether each keypoint appropriately captures and reflects
+  what an argument means within its debate context.
+- Assess if the provided keypoint captures the essence of the argument made regarding
+  a specific topic of debate.
+- Confirm whether the extracted keypoint aligns in meaning with an argument put forth
+  about a controversial issue.
+- "Here, you\u2019ll engage in logical reasoning by examining debate arguments alongside\
+  \ keypoints to assess their congruence in meaning and context."
+- Assess whether there is consistency between an argument's intent and a summarizing
+  keypoint within their respective debate framework. Analyze their coherence.
+- This exercise requires you to scrutinize an argument in light of a broader topic
+  and evaluate whether a keypoint captures that argument's main message accurately.
+- Engage in evaluating whether a specific keypoint conveys an accurate summary of
+  an argument made about a debate subject, highlighting critical ideas involved.
+- "For each debate topic, analyze the relationship between an argument and a keypoint,\
+  \ judging if the keypoint faithfully represents the argument\u2019s message."
+- Examine an argument in the context of a debate and judge if the keypoint correctly
+  encapsulates its main idea.
+- Your task is to scrutinize a debate point and its associated keypoint to decide
+  if they align in meaning and relevance to the topic at hand.
+- This task is about determining if an assertion about a debate topic effectively
+  captures the main idea of an associated argument, focusing on coherence and relevance.
+- Your task is to corroborate whether an assigned keypoint is in alignment with an
+  existing argument within a defined debate topic, thus showing comprehension of both
+  components.
+- You'll be tasked with verifying if a key point is consistent with and accurately
+  represents an argument made in a debate, all while considering the specific topic
+  at hand.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1285_kpa_keypoint_matching
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1285_kpa_keypoint_matching
+user_prompt_template: '{task_def}
+
+
+  {problem}'

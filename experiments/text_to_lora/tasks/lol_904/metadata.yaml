@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- Assess the sentiment and language used in the tweets to classify them into Hate
+  Speech, Offensive, or Neither.
+- Evaluate statements made in tweets to discern whether they fit into categories defined
+  by their potential aggression, disrespect, or harmlessness.
+- This task involves analyzing a tweet to determine whether it contains hate speech,
+  offensive language, or is neither. You need to understand the nuances of language
+  and context.
+- Determine which tweets reflect extreme negativity towards certain groups versus
+  those that might offend general sensibilities but do not threaten.
+- Your task is to evaluate and categorize tweets based on their content, identifying
+  whether they represent Hate Speech, Offensive language, or fall into a neutral category.
+- The goal is to critically analyze tweets for tone and content, categorizing each
+  tweet appropriately based on whether it's harmful, offensive, or neither.
+- Determine how each tweet aligns with categories related to harmful speech, focusing
+  on specific phrasing indicative of hate or offense while excluding neutral statements.
+- This task requires you to assess social media posts and label them as hate speech,
+  offensive remarks, or neutral messages based on their wording and intent.
+- In this task, you must discern the nature of tweets by assessing if they contain
+  hate-filled rhetoric, offensive remarks, or are neutral in tone.
+- In this classification task, you will need to consider the implications of words
+  used in tweets and decide if they cross the line into hatefulness or remain neutral.
+- In this task, you're required to read and interpret tweets, then label them according
+  to predefined categories concerning their appropriateness and intent.
+- Analyze social media statements for their underlying messages, identifying whether
+  they convey hostility, offense, or neutrality.
+- The objective is to interpret tweets for their emotional weight and potential impact
+  on individuals or groups, categorizing them based on established criteria.
+- "Look closely at the wording in each tweet provided to place it within one of three\
+  \ defined categories\u2014hate speech, offensiveness, or neutrality. The ability\
+  \ to discern nuances in communication will enhance your accuracy."
+- Your role is to evaluate tweets for harmful rhetoric versus casual offense versus
+  neutral dialogue. Insight into societal attitudes towards language will guide your
+  decision-making.
+- "Your task involves decoding the intent behind various tweets and categorizing them\u2014\
+  recognizing expressions of hate versus those that are merely upsetting or innocuous."
+- The objective is to identify negative social interactions in tweets by separating
+  harmful speech from simple offense or neutral comments.
+- The assignment involves sorting through tweets using your judgment to discern between
+  hate-driven rhetoric, insulting comments, or neutral observations.
+- You need to evaluate tweets for their potential harm or offensiveness. Classify
+  each tweet accurately based on its tone and message.
+- The task involves categorizing a tweet based on its tone and content, determining
+  whether it is 'Hate Speech', 'Offensive', or 'Neither'.
+- The objective here is to assess tweets critically and classify them based on their
+  appropriateness concerning social standards for hate and offense, which requires
+  contextual understanding.
+- Your role is to read through a series of tweets and deploy your understanding of
+  language and social norms to sort them correctly into defined categories based on
+  content type.
+- You will review a series of tweets and determine their classification by assessing
+  whether they promote hatred, are rude, or are free from such connotations.
+- You will be analyzing Twitter posts to judge their content and assign them a category
+  related to hostility or offense based on established definitions of hate speech
+  and offensive language.
+- Use your understanding of social dynamics and language to categorize tweets as harmful
+  speech, casual offense, or neutral commentary.
+- You must review each social media post for underlying tones of hostility or disrespect
+  and categorize them accordingly necessitating sound judgment and comprehension skills.
+- "The focus here is on decoding social media expressions\u2014your goal is to classify\
+  \ these statements based on their potential for harm or insensitivity in a digital\
+  \ context."
+- You will classify tweets according to whether they contain hate speech, are offensive,
+  or are neutral, which requires critical thinking about the content's impact on social
+  dynamics.
+- 'Examine the wording of each tweet closely and assign it to one of three categories
+  that reflect its attitude: Hate Speech, Offensive, or Neither.'
+- You are tasked with reading and understanding social media tweets to classify their
+  tone and implications as harmful, offensive, or innocuous.
+- Process the given tweets to determine their suitability for categorization by evaluating
+  the language used and its possible impact on different communities.
+- Take on the task of categorizing tweets regarding hate and offense levels, requiring
+  you to sift through everyday communication styles critically.
+- In this task, your role is to analyze tweets and classify them according to specific
+  categories, recognizing language that could be harmful, offensive, or neutral.
+- Your role is to sift through tweets to ascertain their content's alignment with
+  defined categories concerning social decorum and respectfulness.
+- The task involves evaluating tweets and categorizing them based on their content
+  related to hate speech, offensiveness, or neutrality. It requires an understanding
+  of the nuances of language and social norms.
+- Assess tweeted messages for their potential derogatory implications and classify
+  each according to established guidelines regarding hate and offensiveness.
+- You will look at a selection of tweets and determine how they should be classified
+  regarding abuse or offensiveness, showcasing your understanding of language's power
+  in community contexts.
+- This task entails assessing tweets for harmful or derogatory content. You'll decide
+  whether each tweet constitutes hate speech, is simply offensive, or fits none of
+  these labels.
+- Evaluate each tweet for its content and social implications, placing it into one
+  of the three designated categories through analysis of language use.
+- The focus here is on understanding the intent and emotional impact of tweets, enabling
+  you to categorize them as hate speech, offensive, or neutral without detailed explanations.
+- "For this task, you will separate statements on social media into classifications\
+  \ based on their atmosphere\u2014whether they are threatening, merely rude, or entirely\
+  \ benign."
+- Examine each tweet closely for contextual cues that would help identify if it's
+  hateful, merely insulting, or benign overall.
+- The objective of this task involves reviewing tweets for potentially harmful or
+  disrespectful language and deciding which category they best fit into.
+- Analyze language used in various tweets to determine if it constitutes Hate Speech
+  or just offensive remarks, requiring careful consideration of each case.
+- This assignment requires you to determine the nature of social media communications
+  by labeling them as hate speech, offensive statements, or neutral remarks.
+- "Your job is to identify the nature of a tweet\u2019s language. Decide if it promotes\
+  \ hate, is simply offensive, or is neutral."
+- Analyze the provided tweets and classify them into three groups based on their tone
+  and intent, requiring sensitivity to language and context.
+- You'll be categorizing tweets based on their content. The challenge lies in identifying
+  whether the language used is harmful, offensive, or benign.
+ds_kwargs:
+  path: Lots-of-LoRAs/task904_hate_speech_offensive_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task904_hate_speech_offensive_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

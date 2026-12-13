@@ -1,0 +1,141 @@
+assistant_prefill: ''
+descriptions:
+- This task invites you to work on practical mathematics anchored in finance, requiring
+  you to derive conclusive results from questions centered on gain-sharing or income
+  increases across different scenarios.
+- Engage in the task of calculating various financial possibilities that revolve around
+  profit distribution and percentage changes, testing both your analytical thought
+  process and arithmetic proficiency.
+- Engage with real-world math problems that focus on gain, percentages, and cost-price
+  analysis. Your ability to perform accurate calculations will be key to succeeding
+  in this task.
+- Your challenge is to interpret financial questions effectively and calculate the
+  associated gains. Familiarity with interest formulas and percentage increases is
+  important here.
+- The challenge presented involves numerical reasoning where you calculate results
+  pertaining to money handling and investment situations while ensuring accuracy in
+  your computations.
+- The task requires solving a variety of numerical problems involving percentages,
+  averages, and interest calculations. You will need to apply mathematical reasoning
+  to determine the correct answer.
+- This task provides mathematical scenarios requiring you to calculate values related
+  to finance and commerce. A clear grasp of basic equations will help in reaching
+  the correct conclusions.
+- "Here you'll be challenged with problem-solving that revolves around basic finance\
+  \ principles\u2014accounting for how costs break down when different factors like\
+  \ discounts or profitability are applied."
+- The task involves calculating gains, profits, or discounts based on provided scenarios,
+  requiring an understanding of financial concepts and basic arithmetic.
+- Expect a series of challenges focused on financial mathematics requiring deductive
+  reasoning as you assess different numerical inputs against contextual criteria for
+  accurate outcomes.
+- In this task, the emphasis is on dissecting provided financial situations where
+  you'll execute calculations pertaining to gains or returns based on initial investments.
+- Engage with problems that center on monetary calculations involving interests, profits,
+  and discounts, utilizing arithmetic and critical thinking throughout the process.
+- Prepare to use critical reasoning and arithmetic skills to resolve questions about
+  production outputs and other quantities related to given contexts.
+- This exercise requires you to analyze practical problems related to finance, such
+  as determining specific shares from total profits or calculating percentage increases
+  in income, using basic formulas.
+- You will be analyzing multiple problems that involve calculating profit shares based
+  on initial investments or determining rate increases. Strong numerical skills are
+  essential to navigate these challenges effectively.
+- The objective here is to interpret financial scenarios and perform calculations
+  based on given data. This requires a solid understanding of basic arithmetic and
+  percentage operations.
+- This exercise invites you to solve practical math questions regarding gains and
+  averages. It requires clear logical reasoning to determine which mathematical interpretation
+  is accurate.
+- Analyze provided financial problems that demand a strategic assessment of percentages
+  and values. Use your mathematical skills to navigate through scenarios involving
+  salaries, prices, and costs.
+- This task encourages exploration of real-life mathematical challenges where percentages
+  significantly impact outcomes. Strong computation skills will be essential for success.
+- Your job is to interpret financial problems and calculate values such as profit
+  percentages or discount effects. This requires knowledge of mathematical operations
+  and economic principles.
+- The focus of this task is to analyze mathematical problems that deal with financial
+  gain and percentage calculations. Proficiency in arithmetic operations will help
+  you complete the task successfully.
+- Your challenge lies in interpreting mathematical phrases associated with financial
+  growth and applying basic operations to yield answers reflective of real-world economics.
+- Work through various mathematical situations where the focus is on gain or loss
+  percentages in relation to hypothetical market scenarios.
+- You are required to find solutions to problems that explore financial scenarios,
+  including calculating shares of profits and percentage increases in income or amounts.
+  This task tests your ability to apply arithmetic and reasoning skills in real-world
+  contexts.
+- Here, you'll encounter a variety of inquiries focusing on numerical operations and
+  their implications, such as wattage increases or production rates. Be ready to utilize
+  mathematical reasoning for effective answers.
+- You will tackle financial problems requiring understanding of percentage computations
+  and their real-world applications. Problem-solving skills will guide you towards
+  finding the appropriate solutions.
+- Engage with questions that explore the concepts of savings, costs, and pricing;
+  you'll need to employ arithmetic skills effectively.
+- You are presented with practical math problems that incorporate percentage analysis
+  and simple interest calculations. Strong analytical skills will help you navigate
+  through these scenarios effectively.
+- This task focuses on evaluating questions related to numerical changes and effectiveness.
+  An analytical approach towards calculating percentage increases or conversions will
+  aid in finding solutions.
+- You are set to resolve questions revolving around economic growth through interest-related
+  queries. Ability to calculate percentages effectively is needed for this exercise.
+- Your responsibility is to work through percentage-based scenarios that assess how
+  value changes impact cost relations.
+- Your goal is to interpret numeric problems that require finding answers by applying
+  mathematical operations. Critical thinking will help you deduce the correct outcomes.
+- Solve problems that require you to use your knowledge of percentages and proportions
+  to find answers related to money and value changes.
+- This task tests your ability to analyze different pricing structures and calculate
+  gains in various commercial contexts.
+- You will be processing questions related specifically to gain calculations in financial
+  contexts. Familiarity with basic mathematical operations is necessary for completing
+  the task accurately.
+- This task challenges you to apply your mathematical skills to solve real-world problems
+  related to buying and selling items, discounts, and profit sharing in a business
+  context.
+- This task involves answering questions that require mathematical reasoning, particularly
+  in the context of financial calculations, such as discounts and simple interest.
+- The task entails evaluating various business situations that involve gains, requiring
+  you to determine profit rates or distribution ratios through mathematical analysis.
+- Handle a variety of finance-related problems that require interpreting the given
+  information correctly to arrive at definitive answers regarding monetary value.
+- This task tests your mathematical skills through practical questions that involve
+  profit margins, interest rates, and probability assessments. Each question will
+  challenge your understanding of these concepts.
+- This challenge centers on deciphering calculations involving alterations in numerical
+  values through specified methods. Proficiency in numerical reasoning plays a pivotal
+  role in addressing each question accurately.
+- The objective here is to process verbal problems relating to gain, applying mathematical
+  operations to arrive at a final numerical conclusion.
+- The assignment entails working through mathematical questions that may involve rates
+  of change, distances, or proportions. Analytical skills are essential for reaching
+  the right conclusions.
+- In this task, you will be solving problems related to percentages, profit calculations,
+  and probabilities. You'll need to apply your knowledge of basic math concepts to
+  find the correct answers.
+- This task revolves around determining the correct figures based on percentage increases
+  or decreases in given scenarios. It emphasizes logical reasoning along with basic
+  math proficiency.
+- In this task, you are asked to answer questions that explore how numerical changes
+  affect outcomes. Critical thinking and calculation skills are key to arriving at
+  the correct answer.
+- As you work through this task, focus on understanding how given conditions impact
+  numerical values. Calculation speed and accuracy are vital components of effectively
+  resolving these problems.
+- The task requires analyzing quantitative problems to provide accurate solutions
+  based on mathematical calculations involving different scenarios like production
+  or dilution.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1419_mathqa_gain
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1419_mathqa_gain
+user_prompt_template: '{task_def}
+
+
+  {problem}'

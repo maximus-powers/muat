@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to capture essential terms that relate to organism substances
+  mentioned in the text while ensuring clarity in your selection process.
+- Focus on the text presented in each sentence to draw out names of organism substances.
+  Attention to detail and familiarity with biology will enhance your success.
+- Read through sentences carefully and track references to organismic substances,
+  selecting a relevant term to show your understanding of biological contexts.
+- In this activity, you need to pinpoint and write down names of biological substances
+  from different sentences. A good understanding of biological concepts is essential.
+- Your focus will be on identifying organism-related substances from sentences provided,
+  tapping into your understanding of biology for reference points.
+- For this task, focus on capturing specific references to biological substances mentioned
+  throughout the given sentences, reinforcing your understanding of organism-related
+  vocabulary.
+- This task involves extracting a specific term related to biological substances found
+  in organisms from within given sentences, requiring careful reading and comprehension
+  skills.
+- Your task is to identify and extract specific biological substances mentioned within
+  a given sentence, demonstrating your understanding of human and organism-related
+  vocabulary.
+- In this activity, you must analyze sentences for biological terms and select one
+  that describes a substance found in living organisms.
+- Analyze the provided sentence to determine and state a particular substance found
+  in living organisms that is referenced within it.
+- This exercise tasks you with finding specific substance names from given descriptions
+  about organisms, helping reinforce your knowledge of biological components found
+  in living systems.
+- This task asks you to analyze sentences for references to organism-centric substances,
+  leveraging your understanding of biology to isolate these terms effectively.
+- In this exercise, you will focus on detecting biological substance names within
+  given text, illustrating your grasp of relevant scientific terminology.
+- Your task is to identify and extract the name of biological substances mentioned
+  in a given sentence, focusing on understanding the context in which these terms
+  are used.
+- Your objective is to sift through information regarding living organisms, pinpointing
+  and naming a specific substance evident in each sentence.
+- This task asks you to read sentences carefully and identify substances that organisms
+  possess. Strong language comprehension in a biological context will be important.
+- The focus here is on reading comprehension as you identify and extract mentions
+  of organic substances within the given sentences, requiring attention to detail
+  in a biological framework.
+- This task requires you to examine sentences for mentions of biological substances.
+  Your prior knowledge will help you discern the correct terms efficiently.
+- This task focuses on identifying specific names for protein, hormones, or metabolites
+  referenced within sentences related to bodily functions of organisms.
+- You need to locate and provide the names of particular organism-associated substances
+  presented in the textual input. Critical thinking regarding life sciences can improve
+  your efficiency.
+- Read the provided sentences and identify key biological substances or organisms
+  mentioned within them. Your choice should reflect a clear grasp of biology-related
+  vocabulary.
+- Your responsibility is to listen for cues in the sentence that indicate organisms'
+  substances, assessing both language comprehension and scientific literacy.
+- As part of this task, you will extract terms denoting organismic substances from
+  sentences provided, relying on both comprehension skills and background knowledge
+  in biology.
+- For this exercise, you will read sentences and select relevant organism substances
+  that are explicitly mentioned, demonstrating your capability to interpret scientific
+  language.
+- Engage with sentences highlighting various aspects of biology to identify and name
+  one specific organism-related entity presented in the context.
+- The goal is to detect and write down any substance relevant to an organism mentioned
+  in the sentences provided, showcasing your knowledge of biological terminology.
+- Read through the sentences provided and select one name of an organism substance
+  mentioned. This requires familiarity with terms used in biological contexts.
+- Your mission is to read given texts carefully and identify substances associated
+  with organisms. Comprehension of relevant scientific contexts is fundamental for
+  success.
+- Your goal is to extract and name the organism's substances mentioned in given sentences.
+  Familiarity with biology and anatomy will aid in completing this task.
+- You will go through sentences provided in order to identify references to different
+  organism substances, showcasing your proficiency in interpreting biological language.
+- Here, you are tasked with finding and stating the names of various biological substances
+  mentioned in a set of sentences. Insights into human or animal biology will be beneficial.
+- Your objective here is to identify and note down substance names relevant to organisms
+  as per the context given in each sentence. Understanding biological literature can
+  facilitate this process.
+- The challenge here is to comprehend a sentence and identify any specific substances
+  linked to organisms that are explicitly stated.
+- This task requires careful reading to find and name organism-related substances
+  that are mentioned in a provided sentence, showcasing your knowledge of biological
+  terminology.
+- Your job is to listen closely to the sentences and extract any organism substances
+  mentioned. It tests both your comprehension and vocabulary in biology.
+- "Extract the names of organisms\u2019 substances from given sentences. This requires\
+  \ familiarity with biological vocabulary and the ability to summarize critical information\
+  \ accurately."
+- Your assignment involves reading each sentence carefully to find and name organism
+  substances, requiring careful attention to detail and comprehension of biological
+  contexts.
+- Each sentence contains mentions of biological substances that you are expected to
+  identify accurately. This demands a sharp understanding of relevant scientific terms.
+- This task requires you to focus on written content about organisms and derive specific
+  substance names from it. Knowledge of tissues, cells, or biochemical compounds can
+  be helpful.
+- Extracting relevant biological terms from sentences is the main goal here; focus
+  on organism substances specifically.
+- The task requires you to closely examine each sentence to locate references to biological
+  substances. It necessitates an understanding of how these terms are used in scientific
+  contexts.
+- Your task is to identify and extract the names of biological substances mentioned
+  in a given sentence.
+- In this challenge, you will sift through sentences to pinpoint substance names tied
+  to biological entities. Familiarity with scientific vocabulary enhances your ability
+  to succeed.
+- The objective is to discern from a text any organisms or biological substances and
+  document one that accurately represents the content discussed in the sentence.
+- You will be tasked with recognizing and extracting terms that refer to substances
+  within living organisms based on the context of a provided sentence.
+- Tasked with reviewing sentences, you need to recognize and highlight specific organism
+  substances that are mentioned, reflecting your knowledge of biology.
+- Focus on extracting relevant names of organism substances embedded in complex sentences.
+  This requires attention to detail and knowledge of terms commonly used in biological
+  sciences.
+- In this task, focus on understanding the context of the sentence to find and state
+  any organism-related substances mentioned.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1487_organism_substance_extraction_anem_dataset
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1487_organism_substance_extraction_anem_dataset
+user_prompt_template: '{task_def}
+
+
+  {problem}'

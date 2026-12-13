@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Analyze questions related to economic systems, policies, and measurements, requiring
+  a solid grasp of high school-level macroeconomics.
+- This assignment engages your understanding of significant economic issues by requiring
+  you to distinguish between true and false claims representing core macroeconomic
+  principles.
+- This requires a clear grasp of essential macroeconomic theories and the ability
+  to distinguish correct information from misleading representations in a competitive
+  context.
+- The task requires a strong grasp of economic concepts to navigate through scenarios
+  affecting national economic performance.
+- This task involves evaluating questions related to macroeconomic concepts, requiring
+  knowledge of principles such as inflation, monetary policy, and economic indicators.
+- You will tackle inquiries regarding core concepts of economics, using your comprehension
+  of systems like market behavior and monetary measures to find appropriate answers.
+- You will analyze questions centered around economic principles and assess the implications
+  of different scenarios and choices.
+- Consider the implications of different economic conditions and policies, selecting
+  the statement that best reflects established economic principles.
+- The challenge is to apply your understanding of macroeconomics to answer questions
+  about relationships between various economic factors and policies.
+- Your job is to evaluate how different factors in the economy interact, relying on
+  foundational principles of economics to make informed choices.
+- You must reflect on economic theories regarding trade-offs, incentives, and consequences
+  as you interpret each assigned question.
+- By working through these economic questions, you will display your ability to connect
+  theoretical knowledge with practical implications in the economy.
+- Assess how changes in monetary supply or tariffs affect market behaviors, using
+  foundational economic principles as your guide.
+- You will need to utilize knowledge about market interactions and behavioral economics
+  to derive logical answers from provided scenarios.
+- You will be presented with common challenges within macroeconomics, needing you
+  to identify the correct theoretical responses.
+- Utilize your grasp of macroeconomic concepts and theories to navigate through questions
+  that ask for predictions or consequences of certain economic actions.
+- This task tests your knowledge of macroeconomics by asking you to identify correct
+  assertions regarding real-world economic scenarios and theoretical frameworks.
+- Your insights into macroeconomic principles will be pivotal in addressing questions
+  about various economic impacts, ensuring that your choices are grounded in sound
+  theoretical understanding.
+- This exercise is designed for you to exhibit your understanding of how various economic
+  factors interrelate through critical assessment of provided scenarios.
+- This task requires you to connect theoretical economic concepts with practical examples,
+  evaluating how various factors affect the economy.
+- By examining macroeconomic question sets, you will demonstrate the ability to differentiate
+  correct information based on theoretical frameworks and empirical evidence held
+  within economics.
+- Navigating through economic scenarios calls for sound judgment rooted in an understanding
+  of how different factors interact within an economy.
+- Make connections between various macroeconomic elements as you encounter questions
+  designed to assess your foundational knowledge in economics.
+- You will engage with various scenarios and questions from the field of macroeconomics,
+  testing your grasp of economic theory and application.
+- The mission is to showcase your comprehension of economic conditions and relationships
+  by selecting the appropriate explanations for various macroeconomic phenomena.
+- Engage with a series of macroeconomic questions that test your knowledge of key
+  concepts and principles in economics.
+- The task requires you to examine economic assertions presented in question form,
+  utilizing your grasp of macroeconomic theory to pinpoint which option correctly
+  captures the intended meaning.
+- This assignment is centered around understanding how different economic principles
+  interact and affect real-world scenarios involving prices and output levels.
+- The task involves answering questions related to macroeconomics, requiring your
+  understanding of economic principles and concepts.
+- You'll need to apply your knowledge of macroeconomics to determine the correct statement
+  among several options based on theoretical principles.
+- Your role is to critically assess statements regarding economic conditions, using
+  your knowledge of how supply, demand, and fiscal policies interact in a market environment.
+- This task focuses on evaluating situations where economics intersects with everyday
+  life and policy-making, reflecting on broader implications.
+- Your objective is to analyze economic scenarios and choose answers that accurately
+  represent your grasp of key concepts in macroeconomics.
+- "Through these inquiries into macroeconomics, you\u2019ll need to assess causal\
+  \ relationships between various elements affecting national economies."
+- The focus here is on utilizing macroeconomic knowledge to clarify complex concepts,
+  determining the most accurate responses based on established economic frameworks.
+- The questions will explore different dimensions of economics, requiring thoughtful
+  consideration and application of core principles.
+- Each question invites you to probe deeper into economic science. You'll leverage
+  your knowledge to explain outcomes resulting from shifts in fiscal or monetary policy.
+- Your task is to assess various economic scenarios and determine the correct interpretation
+  based on your understanding of macroeconomic theory.
+- You will be working with questions that test your grasp of macroeconomic terminology
+  and concepts, assessing the impact of certain actions or policies on broader economic
+  indicators.
+- This task invites critical analysis of macroeconomic principles, where understanding
+  the mechanisms of supply and demand will guide your conclusions.
+- Navigate through theoretical questions about economics and showcase your knowledge
+  by identifying correct assertions regarding fiscal and monetary policies.
+- Expect to apply textbook economics in real-world contexts when faced with questions
+  about fiscal and monetary policies.
+- Engage with content that explores basic macroeconomic theories, requiring you to
+  connect terminology and concepts correctly as outlined in the questions.
+- You are tasked with answering questions related to macroeconomic principles where
+  clarity in understanding concepts like unemployment types or fiscal measures is
+  crucial for selecting the correct option.
+- You are required to evaluate the implications of various economic policies and concepts
+  through structured questions that reflect real-life economic challenges.
+- You'll delve into macroeconomic inquiries that prompt you to think critically about
+  factors affecting economies at a national level, making connections between different
+  economic concepts.
+- The objective here is to use your insights into macroeconomic principles to analyze
+  questions that focus on market behaviors and policy implications.
+- You will need to demonstrate your familiarity with crucial topics in macroeconomics,
+  responding accurately to inquiries related to income effects, supply shocks, and
+  policy choices.
+ds_kwargs:
+  path: Lots-of-LoRAs/task705_mmmlu_answer_generation_high_school_macroeconomics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task705_mmmlu_answer_generation_high_school_macroeconomics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

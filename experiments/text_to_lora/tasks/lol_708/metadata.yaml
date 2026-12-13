@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- You will analyze questions related to various physics principles and demonstrate
+  your comprehension of how these principles work in different scenarios.
+- The task includes analyzing a variety of physics concepts, where applying logic
+  and reasoning is essential in deciding the validity of the responses provided.
+- You are tasked with identifying correct statements about physical laws that govern
+  behavior in thermodynamic systems and moving objects.
+- You will need to navigate complex topics within physics by leveraging your ability
+  to analyze problems related to energy transfer and wave properties.
+- The objective is to interpret questions about physical phenomena and make selections
+  based on established scientific laws and principles.
+- This task challenges you to apply the principles of physics to predict outcomes
+  based on given conditions and variables.
+- Engage with theoretical physics questions that test your understanding of concepts
+  such as velocity, pressure, and energy conservation.
+- Engage with high school physics problems that require you to apply conservation
+  laws and other principles to arrive at appropriate conclusions.
+- This task challenges you to integrate multiple concepts from physics to address
+  the intricacies of motion, energy, or forces involved.
+- In this activity, you should utilize physics principles to interpret results related
+  to wave characteristics or object movements as they relate to foundational theories
+  in science.
+- Experience a task that tests your comprehension of physics topics by requiring you
+  to make connections between theoretical concepts and practical applications.
+- Your challenge is to navigate through a variety of physics-related inquiries that
+  test your comprehension of core scientific principles.
+- You will explore concepts like pressure differential, force dynamics, and thermodynamic
+  cycles as you respond to physics inquiries.
+- You will be challenged to think through high school physics problems logically and
+  systematically, applying familiar formulas and principles as needed.
+- Your role is to interpret questions that examine various physical phenomena, enabling
+  you to connect theory with practical examples.
+- You are called to think critically about physical laws and their applications in
+  diverse contexts presented through the questions.
+- Your reasoning skills will be especially important as you tackle questions that
+  explore the intricacies of electromagnetic interactions and mechanical systems.
+- Engage with a variety of physics problems where understanding core concepts is essential.
+  Determining the proper relationship or outcome based on the context is crucial.
+- Approach scenarios in which physical quantities interact, using your knowledge of
+  concepts such as acceleration, momentum, and charge to find solutions.
+- "Equip yourself with essential reasoning skills as you tackle problems related to\
+  \ high school-level physics phenomena\u2014think critically about the implications\
+  \ of each context presented."
+- This task entails a blend of conceptual understanding and analytical reasoning where
+  you will conceptualize how different physical laws interact when conditions vary.
+- Assess situations involving moving objects or charged particles while leveraging
+  your understanding of basic physics principles for clarification.
+- Analyze problems in high school physics and apply relevant concepts to make informed
+  decisions about which answers align with your understanding of science.
+- Engage with questions focused on concepts like internal energy changes, work done
+  in systems, and properties affecting heat transfer through materials.
+- Engage with a series of physics questions that require you to think critically about
+  physical laws, relationships among quantities, and dimensional analysis.
+- You will analyze physics questions that require understanding of fundamental principles,
+  such as kinematics or wave behavior, to identify the most accurate answers based
+  on theoretical knowledge.
+- The goal is to evaluate questions based on your understanding of physical laws and
+  theories that govern natural phenomena.
+- This task involves analyzing physics questions that cover various concepts, like
+  force, momentum, and energy, to find the most accurate answer.
+- Your role involves connecting theoretical concepts with practical applications in
+  high-school-level physics through precise evaluation of questions.
+- Your task is to explore and select the correct interpretations of physical properties
+  and processes based on established scientific theories.
+- This task will require critical thinking as you navigate through high school-level
+  physics questions, evaluating each situation based on theoretical principles you've
+  learned.
+- This task requires you to reflect on your understanding of how scientific principles
+  govern the behavior of objects under various conditions and constraints.
+- In this task, delve into topics like kinetics and static equilibrium, using analytical
+  thinking to navigate various physics-related questions.
+- This exercise will test your ability to apply conceptual frameworks underlying physics
+  theories to answer related questions accurately.
+- The task involves critical thinking in response to prompts that require familiarity
+  with concepts such as heat exchange, electrical systems, and equilibrium points.
+- Engaging with this task means connecting theoretical knowledge from physics education
+  with real-world applications and predictions about movement and wave behavior.
+- This task will engage your problem-solving skills in physics by requiring you to
+  work through theoretical questions that assess your understanding of critical concepts
+  like velocity or potential energy.
+- This task challenges you to apply your understanding of basic physics principles
+  to solve problems concerning energy use, temperature changes, and force interactions.
+- You will determine the relationships between different physical parameters involved
+  in processes such as heating, energy transformation, and gravitational effects.
+- Delve into physics questions, using mathematical reasoning and scientific principles
+  to deduce the correct outcomes from given situations.
+- "In this task, you\u2019ll be required to exhibit your understanding of fundamental\
+  \ physical laws through logical deductions based on hypothetical situations presented\
+  \ in the questions."
+- The challenge involves connecting different aspects of physics to analyze problems
+  that stem from real-world situations or thought experiments.
+- The task involves answering questions from the field of high school physics, where
+  you apply concepts like forces, motion, energy, and waves to determine correct solutions.
+- Your mission is to consider a range of high school physics topics by selecting the
+  appropriate answers grounded in relevant scientific context.
+- Your captivating journey through physics inquiry will push you to apply your analytical
+  skills as you decipher relationships between physical quantities and predict outcomes
+  accurately.
+- Engage with questions centered on physics by using your analytical skills to discern
+  which response aligns with established scientific theories and laws.
+- Apply theoretical knowledge from high school physics as you address questions about
+  charged particles, momentum, and force dynamics. Aim for consistency with established
+  physical laws in your answer.
+- Investigate relationships between mass, acceleration, motion, and more by applying
+  relevant physics principles for problem-solving.
+ds_kwargs:
+  path: Lots-of-LoRAs/task708_mmmlu_answer_generation_high_school_physics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task708_mmmlu_answer_generation_high_school_physics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- "You\u2019ll delve into common mathematical principles as you encounter problems\
+  \ related to weight comparisons, calculations over time, or digit placements within\
+  \ numbers."
+- In this task, you will demonstrate your proficiency in elementary math concepts
+  by finding the correct solutions to a series of problems.
+- This task challenges you to interpret real-life situations through math, enabling
+  you to practice and reinforce your foundational math abilities.
+- Utilize your math problem-solving skills to interpret questions and deduce the correct
+  answers from multiple choices.
+- The task requires you to think critically about mathematical scenarios, applying
+  your understanding of topics such as measurement and value placement.
+- Work through elementary math scenarios which involve recognizing patterns, relationships,
+  or operations required to find solutions.
+- Assess your ability to tackle elementary level math queries. The focus is on inputting
+  your calculations without extraneous detail about the process itself.
+- This activity aims to enhance your ability to synthesize information from various
+  mathematical contexts, urging you to discern the correct approaches for solving
+  diverse problems.
+- The task encourages analytical problem-solving skills through various elementary
+  math questions that test your understanding of basic concepts.
+- Engage with practical problems and develop your skills in math by determining quantities,
+  costs, or relationships derived from the information provided.
+- Approach each mathematical situation with analytical skills, honing your capability
+  to process numbers and maximize efficiency in calculations.
+- The task involves solving a variety of elementary mathematics problems where you
+  apply basic arithmetic skills to find the correct answer from a set of choices.
+- Explore basic concepts in mathematics with questions that may involve real-life
+  applications, helping you develop critical thinking skills in numerical contexts.
+- You will solve elementary math questions that call for applying arithmetical methods
+  effectively.
+- This task evaluates your ability to apply basic math principles to different scenarios.
+  Understanding how numbers behave in context will help you arrive at the correct
+  answers.
+- "This is an assessment of your understanding of elementary math concepts through\
+  \ questions that explore expressions involving time durations and numeric values\u2019\
+  \ significance."
+- Your objective is to utilize skills in addition, subtraction, multiplication, and
+  division to answer basic questions related to numbers.
+- Demonstrate your familiarity with elementary math as you work through practical
+  questions that necessitate an understanding of basic calculations.
+- Prepare to encounter different mathematical settings where you can practice computation,
+  estimation, and selection skills tailored towards clear outcomes.
+- The objective is to work through mathematical queries using your knowledge of numbers
+  and relationships between them, aiming for precise answers based on calculations.
+- This task focuses on critical thinking in mathematics, where you interpret questions
+  and find their corresponding numerical solutions.
+- This task requires the application of arithmetic reasoning as you determine quantities
+  or outcomes from problem statements related to typical activities or events.
+- Through careful analysis, you must apply your understanding of mathematical ratios,
+  values, or calculations to arrive at the right answer from a set of alternatives.
+- You will apply your knowledge of elementary mathematics to interpret and solve straightforward
+  numerical problems.
+- Your job is to evaluate basic math questions while applying relevant principles
+  of mathematics effectively. Utilize critical thinking to derive the correct answers.
+- Engage in solving simple equations and calculations, demonstrating your ability
+  to work with numbers and mathematical expressions.
+- Engage with elementary-level mathematics where practical application of addition,
+  subtraction, multiplication, or division is key for solving posed questions accurately.
+- You are expected to break down mathematical problems into manageable parts and apply
+  straightforward calculations to reach a conclusion.
+- The task entails working with numerical information and relationships, necessitating
+  an understanding of how to express and interpret quantities correctly.
+- You will solve various mathematical problems that require basic arithmetic skills
+  and logical reasoning.
+- Your job is to address each posed math question with logical reasoning and computation,
+  reinforcing your foundational math knowledge along the way.
+- This task involves understanding and applying elementary math concepts to find answers
+  to specific questions.
+- Your role is to break down simple mathematical scenarios and use arithmetic skills
+  to arrive at the correct conclusions.
+- You will analyze various math questions, applying your knowledge of basic arithmetic
+  and problem-solving skills to find the right solution.
+- This task requires you to engage with basic math equations and scenarios, using
+  logical reasoning to evaluate which answer best fits the given question.
+- In this task, you need to demonstrate your knowledge of elementary mathematics by
+  figuring out which option correctly answers the question posed.
+- Engage with simple math challenges, applying your skills in calculating, comparing
+  numbers, and understanding mathematical equivalences to find the left answer.
+- You are required to interpret mathematical questions that involve calculations and
+  comparisons. This task tests your ability to apply math concepts effectively.
+- The task is centered on evaluating elementary math concepts. You will be challenged
+  to interpret mathematical statements and identify the right outcome.
+- Be prepared to employ your understanding of simple math operations as you tackle
+  questions centered on numerical evaluations and relationships.
+- Apply your knowledge of addition, subtraction, multiplication, and division to solve
+  real-world math problems that are presented in a straightforward manner.
+- Analyze different mathematical scenarios and find the solutions based on fundamental
+  concepts, such as averages and simple operations.
+- Solve a variety of elementary-level math issues that require you to analyze situations
+  concerning number representation, weights, measures, and estimates.
+- The task involves solving basic math problems that may require arithmetic operations,
+  ratios, or understanding of simple equations.
+- Your assignment is to analyze mathematical problems and determine their correct
+  solutions, requiring a good understanding of numbers and operations.
+- Working through these questions enhances your ability to understand and manipulate
+  numbers in different formats while honing your problem-solving skills.
+- Delve into basic calculations that enhance your problem-solving prowess in mathematics
+  while arriving at accurate answers based on logical thinking.
+- You'll delve into elementary math inquiries focusing on everyday arithmetic situations
+  that call for proficiency in calculation and comprehension.
+ds_kwargs:
+  path: Lots-of-LoRAs/task696_mmmlu_answer_generation_elementary_mathematics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task696_mmmlu_answer_generation_elementary_mathematics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

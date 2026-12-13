@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Discover the essence of the passage you read and create an inline title representing
+  its most significant ideas in limited words.
+- This involves examining the details of the passage and determining a fitting title
+  that succinctly represents the content covered throughout.
+- By examining the text for key ideas, you will develop a fitting title that succinctly
+  presents what is most notable about the content.
+- Analyze the provided passage and generate an appropriate title that captures the
+  essence of the content in 1 to 5 words.
+- The goal is to identify the central idea of the passage and craft a brief title
+  that effectively represents what is discussed in the text.
+- Read the provided passage carefully and think about its central theme. Your job
+  is to derive a concise title, ideally between 1 to 5 words, that represents this
+  theme well.
+- Based on the details within the passage, generate a brief title that aligns closely
+  with the overall message or narrative.
+- Engage with the written material to extract its fundamental focus and articulate
+  this in a fitting title.
+- Look at the text provided and identify its main point, then summarize it by generating
+  an appropriate short title reflecting that idea.
+- Review the text thoroughly, then create a short, descriptive title that highlights
+  its central message or theme.
+- Task yourself with understanding the key message in a text so you can create an
+  insightful, brief title that serves as an accurate representation of its content.
+- Create a relevant and concise title for each passage you read, ensuring it conveys
+  the main subject matter discussed in just a few words.
+- Analyze the information in the passage to create an apt title. The title should
+  be both concise and indicative of the main ideas discussed.
+- Consider the major themes presented in the passage and formulate a succinct title
+  that represents them well.
+- Your task involves distilling the main aspects of the passage into a succinct title
+  that accurately reflects its content.
+- Delve into the text and pinpoint its main topics or figures, summarizing these elements
+  with a short and relevant title that captures attention.
+- The task involves reading a passage and creating a concise title that sums up its
+  main idea.
+- For each passage provided, distill its fundamental theme into a short, clear title
+  that represents its main content accurately.
+- The objective is to invent a short title for the given passage that accurately describes
+  its main focus or topic.
+- Craft a short title for the text based on its main theme. The title you select should
+  be representative of the essence of the content.
+- Digest the essential information within the passage to come up with a suitably concise
+  title that encompasses its key themes and subjects.
+- Create a concise title that effectively distills the key message or focus of the
+  provided text into just a few words.
+- Analyze the details of a passage to create an effective title, ensuring it resonates
+  with the content while being brief.
+- This task centers around understanding passages deeply enough to provide them with
+  titles that accurately represent their main themes.
+- Analyze the text carefully and determine the best title that represents what the
+  passage is about, ensuring it is concise and informative.
+- In this task, you will summarize the essence of a text by creating a title that
+  accurately reflects its key points. Ensure that it's concise and meaningful.
+- Your task is to read a passage and think critically about its main message, coming
+  up with a concise title that reflects its content.
+- You will analyze a passage and create an appropriate title, summarizing its essence
+  in just a few words.
+- You need to interpret a piece of text and produce an appropriate title that characterizes
+  its central theme or subject.
+- Examine a written excerpt for its main focus, aiming to create a short title that
+  accurately mirrors what the reader should pay attention to.
+- Carefully consider the content of the passage and come up with a suitable title
+  that represents the key points discussed.
+- Your goal is to comprehend a passage and synthesize its key points into a short
+  title that conveys its main focus.
+- You are tasked with reading a passage and synthesizing it into a brief, relevant
+  title that communicates its essential theme.
+- The challenge involves processing information from a text passage and deriving a
+  suitable, short title that aligns with its principal message.
+- Scrutinize the text and formulate a title that encapsulates its central idea in
+  just a few words.
+- Analyze the provided text and think of a brief title that accurately reflects what
+  the text is all about.
+- Examine the content of each passage and devise a brief title that captures its main
+  idea concisely yet effectively.
+- Identify the key themes and ideas of the passage and formulate an appropriate title
+  that represents them.
+- The challenge lies in understanding the core concepts of the passage so you can
+  create an effective title encapsulating those ideas.
+- Read through the provided passage to understand its significance, then produce a
+  suitable title that reflects that significance in just a few words.
+- Your assignment involves examining a written passage for its core theme and then
+  distilling that theme into a brief yet descriptive title within specific word limits.
+- Assess the themes and key points discussed in the passage to devise a meaningful
+  title that encapsulates its overall intent.
+- You are asked to distill a text into a few words, producing a title that summarizes
+  the core message presented in the passage.
+- Interpret the content of the passage and develop a brief title that strongly relates
+  to its main discussion points.
+- Reflect on the message contained within the passage, creating an appropriate title
+  that conveys this message clearly and concisely while adhering to word limits.
+- Look at the provided text and come up with an effective title that captures its
+  main themes in just a few words.
+- Comprehend the key elements within the provided passage and create an effective
+  title that emphasizes its main storyline or focal point in just a few words.
+- Ascertain the core message of the provided text and create a concise title encapsulating
+  this primary idea effectively.
+ds_kwargs:
+  path: Lots-of-LoRAs/task769_qed_summarization
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task769_qed_summarization
+user_prompt_template: '{task_def}
+
+
+  {problem}'

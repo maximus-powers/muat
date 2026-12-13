@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to track dialogue exchanges and correctly assign speaker
+  roles for specific sentences based on language cues and situational context.
+- You are tasked with determining the origin of specific statements in an exchange
+  between two participants. Careful attention to context will enhance your accuracy
+  in identifying the speaker.
+- This task revolves around recognizing dialogue turns within conversations, necessitating
+  an ability to recall prior remarks to correctly deduce who said what.
+- This task involves understanding the flow of a conversation and recognizing which
+  participant made a particular remark in that dialogue.
+- In this task, you analyze a series of sentences exchanged between a user and a system,
+  pinpointing the speaker of a selected line.
+- You will be presented with a set of interactions between a user and a system. Your
+  role is to identify the speaker of a designated sentence by interpreting dialogue
+  exchanges.
+- You'll be identifying speakers in conversational exchanges by assessing relationships
+  and flows between different statements provided in the dialogue.
+- Track comments made during an interaction and classify them under either user input
+  or system output based on their qualities and context.
+- In this job, identifying the speaker of a line within a conversation is key. Recognizing
+  the intent behind each part of the dialogue can clarify your choices.
+- Your mission involves navigating through dialogues and identifying the source of
+  a highlighted statement, taking note of conversational cues.
+- Your role is to interpret the interactions in a conversation and connect specific
+  sentences to their respective speakers, assessing language style and intent.
+- You will read through a dialogue and determine whether the user or the system said
+  a particular line. This requires careful consideration of how conversations typically
+  unfold.
+- Analyze the provided conversation snippets to discern whether the user or the system
+  voiced a particular statement. Familiarity with conversational norms can aid in
+  this task.
+- Determine whether it was the user or the system that made a specific remark in a
+  conversation, requiring scrutiny of their linguistic styles and context clues.
+- Analyze conversations step-by-step, noting who spoke each line based on how each
+  participant contributes to the exchange.
+- Your role is to analyze dialogue exchanges and attribute specific statements to
+  either the user or system, based on their interactions. This requires careful listening
+  skills.
+- Your job is to review a conversation between two parties and identify the speaker
+  of a particular statement. This requires careful reading and comprehension of dialogue
+  dynamics.
+- In this task, you will sift through dialogue snippets, discerning the speaker of
+  a highlighted sentence based on prior exchanges. Context clues will guide your decision-making
+  process.
+- Pay attention to dialogues between two parties and determine who said an indicated
+  statement by analyzing how users typically interact with systems.
+- The task involves examining a dialogue and determining which participant spoke a
+  specific sentence. You must analyze the conversation context to identify the speaker
+  accurately.
+- The task requires you to distinguish between two speakers in a conversation by determining
+  who issued a specific line. Careful interpretation of dialogues is crucial.
+- Focus on conversations between users and systems and discern the attribution of
+  spoken lines based on how each participant engages in discussion.
+- In this task, you'll investigate conversations to classify who articulated specific
+  statements based on their role in the communication dynamic.
+- Identify the speaker of an assigned sentence within an interactive dialogue. Pay
+  attention to context, as this will guide you in attributing statements correctly.
+- Scrutinize each part of a dialogue to deduce which participant gave voice to an
+  indicated sentence, considering previous context for clarification.
+- Review the conversation between two parties and decide who said an indicated sentence.
+  This necessitates careful listening to spoken cues within the dialogue.
+- Your task is to analyze a conversation and determine who made a specific statement,
+  using the context of previous interactions between a user and a system.
+- Examine a conversation where a user interacts with a system, and specify who said
+  a designated sentence, focusing on their communication patterns.
+- Your role is to interpret interaction patterns in a conversation. Determine whether
+  a highlighted sentence was spoken by the user or the assisting system.
+- You will engage with dialogue exchanges and determine who is responsible for a specified
+  statement. Consider who is asking questions versus providing information.
+- Delve into a dialogic interaction and determine which party expressed a certain
+  thought or inquiry, paying attention to conversational markers.
+- The task requires assessing exchanges in a conversation to identify who delivered
+  specific comments. Pay attention to cues that help clarify who is speaking.
+- Discern who spoke each sentence within a dialogue framework, applying your understanding
+  of conversational rules and roles for effective analysis.
+- Analyze the given dialogue to attribute sentences correctly to their respective
+  speakers. Understanding conversational dynamics will help you decide accurately.
+- Your job is to look at a series of statements made within a conversation and attribute
+  them to either the user or the system based on the context provided.
+- Identify the speaker of a given sentence from a conversation between a user and
+  a system. This requires attentiveness to the roles each party plays in the dialogue.
+- Your job is to dissect an ongoing dialogue and clarify who is speaking when. This
+  means considering the prior exchanges for context.
+- You need to read through a dialogue and identify whether the highlighted sentence
+  was spoken by the user or the system, relying on your understanding of conversational
+  dynamics.
+- The challenge lies in discerning which participant in a conversation made a certain
+  remark. Strong comprehension skills will lead you toward an informed conclusion.
+- Your task is to analyze a conversation between a user and a system to identify who
+  spoke a specific sentence. Understanding the context and flow of conversation will
+  aid in making the correct identification.
+- Your job involves going through dialogues to determine speaker attribution for specific
+  lines, requiring careful consideration of communication styles.
+- Determine the speaker of a quoted line within an interaction by examining the flow
+  of conversation, thus exercising your analytical listening skills.
+- Your job involves examining interactions to pinpoint who expressed a given idea
+  or request within the conversation. This requires attention to detail and comprehension
+  of conversational dynamics.
+- This activity requires understanding conversational dynamics and attributing statements
+  correctly based on who is speaking at various points in the exchange.
+- Carefully parse through conversations to figure out speaker attribution for various
+  sentences. Understanding how questions and responses flow will help in this decision-making
+  process.
+- You need to parse conversations to establish which party, user or system, made a
+  specified remark. This demands understanding conversational patterns and the typical
+  roles of each participant.
+- Engage in analyzing dialogue contexts to attribute comments or questions correctly,
+  emphasizing comprehension of interaction flow between participants.
+- You need to closely read the dialogue between a user and a system. From the sentences,
+  identify whether the user or the system was responsible for a given statement.
+ds_kwargs:
+  path: Lots-of-LoRAs/task638_multi_woz_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task638_multi_woz_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

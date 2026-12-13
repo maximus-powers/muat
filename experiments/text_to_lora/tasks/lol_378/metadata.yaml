@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Your challenge is to work with sentences where you need to distinguish between word
+  lengths, reversing only selected ones while keeping other parts intact.
+- The focus here is analytically transforming sentences by flipping qualifying words
+  based on their lengths. Relying on your awareness of language and structure will
+  guide your success in this task.
+- The task entails examining sentences for words that hit a particular length target,
+  allowing you to creatively reformat these terms through reversal.
+- Dive into language processing as you select and reverse only those words that fit
+  the designated length, transforming the original sentence's appearance.
+- You will be manipulating language by reversing selected words in a sentence according
+  to their number of letters.
+- The focus here is on word length as you work through sentences, taking those of
+  a specified size and transforming them by reversing their letters.
+- You will explore a sentence to discover words with a specific letter count, reversing
+  those selected words while maintaining the original context.
+- Analyze given sentences for specific word lengths; upon finding them, proceed to
+  reverse their letters without altering other components.
+- You will analyze sentences to find words that fit a certain letter count, reversing
+  only those words to create a new sentence. Attention to detail is key in identifying
+  the correct words.
+- Your role is to modify sentences by reversing specific-length words. This implementation
+  aids in enhancing syntax awareness and verbal agility.
+- The task involves identifying words of a specific length within a sentence and reversing
+  their order of letters. Focus on correctly recognizing word lengths for effective
+  completion.
+- Identifying which words fit a length requirement and then flipping them around is
+  at the heart of this task, testing your ability to manipulate language adeptly.
+- The objective here is straightforward yet requires an analytical approach as you'll
+  reverse selected words based purely on their letter count within designated sentences.
+- Your task is to transform certain words within a sentence based on their length
+  by reversing their characters. This helps sharpen your understanding of word manipulation.
+- This task involves identifying words of a specified length within a sentence and
+  then reversing the order of those words while keeping the rest of the sentence intact.
+- You will sift through sentences for selected word lengths, applying your skills
+  in manipulation by reversing those chosen elements.
+- "In this activity, you\u2019ll need to discern which words in a sentence should\
+  \ be reversed based on their length while keeping the rest intact."
+- In this challenge, you're tasked with reversing only those words matching a predetermined
+  length while ensuring that the overall structure of the sentence remains coherent.
+- This exercise entails working with sentences in which you'll modify specific words
+  based solely on their letter counts, ensuring clarity remains intact throughout
+  the transformation.
+- Delve into sentences with varied word lengths. Your responsibility is to reverse
+  only the applicable words, enhancing your ability to recognize patterns in language.
+- "In this activity, you will engage with language by transforming select words in\
+  \ sentences through reversal, activated by their counting letters\u2014leading to\
+  \ altered expressions."
+- "Your focus is on evaluating sentences for designated word lengths, performing relevant\
+  \ reversals where required\u2014a task that combines analytical thinking with linguistic\
+  \ creativity."
+- Here, you're tasked with manipulating language by reversing words of a specific
+  length in a sentence. This requires careful observation of each word's characteristics.
+- This task invites you to engage with sentences creatively by determining which words
+  have specific lengths and then manipulating those words through reversal.
+- You need to skim through a sentence, locate words of a certain length, and produce
+  a modified version where those words are reversed.
+- You will need to look at a sentence, find words of a certain number of letters,
+  and transform those words by reversing their characters.
+- The goal here is to take any sentence structure provided, identify significant words
+  based on letter count criteria, and revise them in reversed order for added complexity.
+- "You\u2019ll be tasked with taking simple sentences and reversing certain longer\
+  \ or shorter words based on their letter count, leading to inventive new arrangements."
+- Your goal is to process sentences, identifying words of a particular number of letters,
+  and altering them by reversing their spelling.
+- You'll need to decode sentences by identifying which words can be reversed due to
+  their lengths. This requires both analytical thinking and attention to word detail.
+- You will manipulate the given sentence by reversing each word that has a specified
+  number of letters.
+- The assignment requires you to take particular note of word lengths in a sentence
+  and apply a transformation by reversing those words as necessary.
+- Your task is to identify words in a sentence that meet a specified length and reverse
+  them. This requires careful word analysis and attention to detail.
+- Your goal is to take sentences and modify them by reversing the letters of only
+  those words that fit a certain length criterion. The challenge lies in picking out
+  the right words.
+- This is an engaging language task where you will find specific-length words in given
+  sentences and interactively reverse them while ensuring the other components remain
+  unchanged.
+- Task yourself with sifting through sentences to find and reverse words according
+  to their specified lengths, pushing the boundaries of standard linguistic arrangement.
+- This challenge involves discerning which words in a sentence need their letters
+  reversed based on specified lengths, fostering critical thinking and linguistic
+  analysis.
+- In this exercise, you will alter select words within sentences by reversing them
+  if they are of a certain length, promoting flexibility in language use.
+- Engage with the content of sentences to recognize which words can be reversed based
+  on their character count, resulting in altered phrasing.
+- In this exercise, focus on the individual components of sentences; selectively reverse
+  the characters in words that meet defined length criteria for meaningful transformation.
+- The objective is to manipulate a sentence by reversing specific words based on their
+  length. Your focus will be on correctly reversing only the relevant words.
+- Here, you are asked to transform sentences by inverting certain words according
+  to their length, enhancing your linguistic skills through practical application.
+- "The assignment involves working with sentences to assess word lengths and subsequently\
+  \ reversing selected ones\u2014a playful exploration of language mechanics."
+- You will take given sentences and identify certain words, then create an altered
+  sentence by reversing their letters.
+- Your task is to identify words in a sentence that match a specific length and reverse
+  the characters in those words.
+- You are tasked with changing the order of letters in words of a specific size found
+  within a sentence. This involves careful analysis of each word based on its length.
+- Engage with verbal structures as you reverse words that are exactly the specified
+  length in given sentences. This will sharpen both reading comprehension and text
+  editing skills.
+- Engage with the structure of language as you reverse words of specific lengths within
+  given sentences, showcasing your ability to handle text transformations efficiently.
+ds_kwargs:
+  path: Lots-of-LoRAs/task378_reverse_words_of_given_length
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task378_reverse_words_of_given_length
+user_prompt_template: '{task_def}
+
+
+  {problem}'

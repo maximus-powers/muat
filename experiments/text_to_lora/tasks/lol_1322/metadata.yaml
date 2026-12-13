@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- Analyze provided country names and identify their governance styles from a past
+  snapshot, needing a grasp on what defines each type of government.
+- In this task, you will analyze different countries and respond with the government
+  type governing each, which involves understanding global politics.
+- Engage with this task by dissecting how countries are managed politically, reflecting
+  on their governance styles as they stood in a specific historical context.
+- You will match each country to its corresponding government style from the list
+  provided, highlighting your awareness of international politics.
+- You will illustrate your understanding by specifying the type of government that
+  ruled each country listed, anchored in a specific historical snapshot from 2015.
+- The objective involves providing the correct government form for each country mentioned,
+  showcasing an understanding of worldwide governance differences and similarities.
+- Identify the form of government for given countries, focusing on specific classifications
+  such as constitutional monarchies and republics to illustrate your understanding
+  of political diversity.
+- Your challenge consists of linking nations with their respective forms of governance
+  from a specific timeframe, thus deepening comprehension of global political dynamics.
+- Use your understanding of international politics to categorize countries by their
+  governance model, referring specifically to conditions existing in 2015.
+- You will need to match each country with its government type reflecting the situation
+  in 2015, utilizing your knowledge of various political systems around the globe.
+- You will classify countries according to their governmental structures in place
+  during 2015, which requires a solid grasp of international governance models.
+- This task focuses on recognizing various government structures worldwide and associating
+  them with the respective countries listed.
+- This exercise requires you to define the governmental structure for given countries
+  based on information from the year under consideration, requiring adequate knowledge
+  and recall skills.
+- Your job is to inform others about the kind of government that governs certain countries,
+  shaping a deeper understanding of political diversity worldwide.
+- The task involves identifying the government type of a specified country as it was
+  in 2015, requiring knowledge of political systems and country profiles.
+- Use your general knowledge or history resources to detail the governance forms associated
+  with each country listed, reflecting an awareness of global politics.
+- Your task involves identifying how various countries were governed as of 2015, underscoring
+  the interplay between nations and their respective political frameworks.
+- This task emphasizes comprehension of world governments and tasks you with matching
+  countries to their forms of governance.
+- Your responsibility is to identify and express the type of governance for assorted
+  countries, relying on knowledge from the specific time frame of 2015.
+- Analyze each country's name to specify its government type as it was recognized
+  in 2015, adding an important layer of political knowledge to your understanding.
+- In this task, you are required to identify the type of government for a given country
+  based on knowledge of political systems and structures as of the year 2015.
+- Your role here is to connect country names with their corresponding forms of governance
+  as they existed in 2015, based on established political definitions.
+- Determine what kind of government each country had as of 2015. This will involve
+  recalling or researching diverse governance models used around the world.
+- Engage with information about world governments and classify specific countries
+  according to their dominant political systems as they were structured in the year
+  2015.
+- The goal is to provide the government type for each listed country from the year
+  2015, which invites critical thinking about how nations are structured politically.
+- The goal is to pinpoint the governmental structure for each named nation as recognized
+  in 2015, highlighting your familiarity with different governance frameworks.
+- The focus here is on differentiating among various governments, relying on your
+  existing knowledge or research about each country's system as it appeared in 2015.
+- You need to specify the type of government that existed in certain countries during
+  2015, relying on your knowledge of historical and contemporary political frameworks.
+- Your task relates to determining the governmental classifications for various countries
+  as they existed at a certain time, needing foundational knowledge in political science.
+- You will explore and determine each country's form of governance as per the classification
+  existing in 2015. Mastery over political categories enhances accuracy in this task.
+- This task is about linking countries with their types of government as known in
+  2015, which requires context on both historical and current political landscapes.
+- This task calls upon you to identify the nature of governance for different countries
+  at a specific point in time, promoting insight into national structures around the
+  world.
+- You will need to determine and report the political system of a specified country
+  as of the year 2015, utilizing your understanding of global governance.
+- "In this exercise, you\u2019ll need to interpolate information about countries to\
+  \ derive their forms of governance as recognized historically in a given year."
+- Here, you will match country names with the correct type of government, based on
+  research or factual knowledge from recent history.
+- You will explore various nations' governmental structures as they existed in 2015
+  and present your findings on what type of government they were utilizing.
+- The goal is to classify countries by their government system, requiring familiarity
+  with terms like Republic, Monarchy, or Federal Republic.
+- You must ascertain what kind of government governs a particular country, focusing
+  on the specific political classification from the year 2015. Knowledge about different
+  governance models is crucial.
+- This task challenges you to classify countries according to their type of government
+  as acknowledged in 2015, requiring a solid grasp of global governance terminology.
+- Your role is to interpret information about countries' political systems and classify
+  them based on a common framework reflective of their governance type in 2015.
+- Your task involves using your knowledge of political science to classify countries
+  according to their governmental structures as known in 2015.
+- Use your awareness of global politics and historical governance structures to identify
+  what form of government each listed country had back in 2015.
+- You will need to determine the government type of different countries, utilizing
+  information regarding their political frameworks and classifications.
+- This activity involves connecting countries with their respective government types
+  from a set list that reflects what was acknowledged globally in the year 2015.
+- The objective is to effectively connect each stated nation with its appropriate
+  governmental classification from 2015, necessitating insight into diverse political
+  environments.
+- For each country mentioned, you are expected to know its form of governance as known
+  during an earlier period, demonstrating your grasp on global politics.
+- The focus here is on recognizing the governmental framework of various nations.
+  You'll provide the type of government that defines each country's political landscape.
+- As part of this assignment, map out each country's political identity by answering
+  with its recognized government type based on historical facts.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1322_country_government_type
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1322_country_government_type
+user_prompt_template: '{task_def}
+
+
+  {problem}'

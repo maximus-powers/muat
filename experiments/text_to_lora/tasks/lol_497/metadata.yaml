@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Your goal is to work with an input list to find all numeric values hidden among
+  other types of data, preserving the order in which you found them for reporting.
+- You are challenged to differentiate numbers from other types of data in an input
+  list and return them sorted by their initial appearance.
+- In this activity, your primary goal will be to filter out digits from an assortment
+  that includes both letters and numbers without changing their order.
+- The objective is to filter out every numeric entry from the given list and present
+  them in the order of their appearance.
+- In this task, you will look at a collection of items and select those that are numeric
+  while disregarding any letters or symbols.
+- You will examine a collection of items and isolate those that are numeric values,
+  ensuring to list them as they occur in the input.
+- Parse through an input list filled with different data types and retrieve just those
+  elements that are numbers, keeping their sequential integrity.
+- Your responsibility is to evaluate an input list and identify which items qualify
+  as numerals, ensuring they are compiled without altering their original arrangement.
+- You are tasked with finding all numeric entries from an input list. Focus specifically
+  on distinguishing these numbers from other types of characters.
+- Your goal is to extract all numbers in their given order from a list that includes
+  various other elements without disrupting their arrangement.
+- In this challenge, you must differentiate between number strings and non-numeric
+  items in a list, preserving the original arrangement of numbers.
+- Your role is to carefully review an input list and identify which of its elements
+  are numbers, returning them in their input order without any additional comments.
+- Identify and list all the numerical values found within a provided input list, ensuring
+  that the sequence remains unchanged.
+- This task entails examining a list and finding all the entries that are numbers,
+  disregarding any characters or letters.
+- You will review a provided list and collect all the numerical values present, ensuring
+  they are arranged in the same order as in the source list.
+- Your objective is to extract only the numbers from a provided list, ignoring any
+  non-numeric characters and presenting the results sequentially.
+- "You\u2019ll need to sift through a provided list and successfully identify which\
+  \ elements are numerical, presenting these findings in correct sequence."
+- In this activity, you'll analyze a mixed-type input list and focus on locating just
+  the number elements for your response.
+- Here, you are required to comb through an input list for numerical values alone,
+  ensuring each one is recorded as it appears.
+- From a given list that contains various types of elements, locate all the numbers
+  and compile them into a single output while preserving their original order.
+- You will analyze an array of values and filter out only the numerical components,
+  presenting them exactly as they occur in the input.
+- Your objective is to find numerical elements in a given sequence of data while preserving
+  their positions as they were listed.
+- This task requires your attention to detail as you search through a list for numeric
+  strings to present them without altering their order.
+- The challenge is to extract numbers from an assortment of entries within a list
+  without altering their sequential placement.
+- Your focus is on a list of items where you must find and collect the numeric values
+  while excluding everything else, maintaining their original sequence.
+- This task requires skill in discerning which elements in a list are numbers, so
+  you can compile them into a new output.
+- Participate in an analysis where your focus is strictly on finding numerical characters
+  within an array of diverse entries, presented sequentially as discovered.
+- You are to look for numerical data within an array of diverse items and provide
+  only those numbers in their original order.
+- The task involves filtering a list to extract only the numerical elements while
+  maintaining their original order.
+- Here, your job is to filter out any numeric values from a mixed input list, presenting
+  them in the same order they were found.
+- Your assignment involves identifying all numerals present within an input collection
+  of characters and stating them in the correct order they were found.
+- Your task is to sift through a list and identify which items are numbers, maintaining
+  their original sequence.
+- You will need to review an input list and separate out all numeric values from other
+  types of characters or symbols.
+- In this task, you will extract numbers from an input list by identifying which entries
+  qualify as numeric data while retaining their initial arrangement.
+- You will be engaged in extracting numerical values from a diverse input list, ensuring
+  they are presented exactly as they appeared originally, allowing for clarity in
+  results.
+- This exercise asks you to identify and gather all numerical elements present in
+  a mixed list, ensuring that they are reported in the order they appear.
+- Scan through an input list and gather all elements that qualify as numbers. Ensure
+  to keep their arrangement consistent with the initial presentation.
+- The objective is to filter out and return only the number elements from a mixed
+  list of various types, preserving their order.
+- Your job is to go through a list of different characters and find those that are
+  digits, then list these numeric values in the order they were found.
+- This task involves selecting all digit strings from a diverse collection of entries
+  in a list, ensuring their original arrangement remains unchanged.
+- You will engage in finding numeric entries among various characters in an input
+  list and presenting them as they were positioned initially.
+- In this assignment, you will sort through a heterogeneous list to distinguish between
+  numbers and other items, focusing exclusively on numeric values.
+- Focus on extracting numerical content from the provided inputs without allowing
+  any non-numerical elements to interfere with your results.
+- The intention behind this activity is to examine a set of items for numeric values
+  and compile these findings while keeping the original structure intact.
+- You will engage with a mixed set of data and your job is to isolate any numerical
+  entries while keeping their order unchanged.
+- In this assignment, your skill in recognizing numbers amidst non-numeric distractions
+  will help you extract relevant data from an otherwise mixed array of items.
+- In this exercise, you'll be tasked with identifying numbers from a list that may
+  contain various other characters or letters, keeping them organized as they appear.
+- You will need to assess a collection of mixed items in a list and isolate the numbers
+  while disregarding non-numeric entries.
+ds_kwargs:
+  path: Lots-of-LoRAs/task497_extract_all_numbers_from_list_in_order
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task497_extract_all_numbers_from_list_in_order
+user_prompt_template: '{task_def}
+
+
+  {problem}'

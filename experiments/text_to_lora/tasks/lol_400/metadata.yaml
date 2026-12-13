@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to assess pairs of sentences and determine their semantic relationship,
+  categorizing them as either paraphrases or not based on their meanings.
+- "Identify and define the nature of relationships between high-overlap sentences\
+  \ \u2014 do they convey the same message under different guises or represent unique\
+  \ assertions?"
+- This involves assessing sentence pairs for meaning similarity. You must differentiate
+  between sentences that are paraphrased versions of each other and those that are
+  not.
+- This task challenges you to interpret sentence pairs critically, assigning them
+  labels based on whether they share the same message or represent distinct ideas.
+- Analyze whether two similar-sounding sentences have an equivalent meaning and can
+  be considered paraphrases, or if they differ enough to be categorized otherwise.
+- Assess sentence pairs for semantic equivalence. You must categorize them based on
+  whether they are considered paraphrases.
+- Your assignment is to assess sentence pairs for their meanings, discerning if they
+  are simply rephrased versions of one another or convey divergent concepts entirely.
+- Your task requires discerning subtle differences between two sentences with similar
+  language. Identifying these differences will help establish their relationship in
+  terms of meaning.
+- You will assess two sentences to see if they express identical ideas in different
+  words. This requires careful comparison of the meanings behind the phrases.
+- For each pair of sentences provided, determine if they restate the same message
+  using different language or if they express distinct ideas.
+- Your evaluation will focus on determining semantic parity between closely worded
+  sentence pairs, labeling those that share meaning as "Paraphrase" and calling out
+  any differences appropriately.
+- Compare and critique sentence pairs, determining their relationship in terms of
+  paraphrasing and meaning cohesion versus diversity.
+- Evaluate paired sentences to identify whether they represent the same idea expressed
+  in different ways or if they carry different implications.
+- Identify whether two sentences convey identical meanings despite variations in wording;
+  this calls for a good grasp of language nuances.
+- "You\u2019ll be identifying whether two sentences with significant lexical overlap\
+  \ convey the same concept or if the information differs fundamentally."
+- "Your role is to investigate two almost identical sentences and make a decision\
+  \ about their meanings \u2014 are they saying the same thing?"
+- Evaluate the meaning conveyed by two sentences that share lexical similarities.
+  Your goal is to identify whether they essentially deliver the same message or differ
+  in meaning.
+- This task requires you to scrutinize sentence pairs for semantic equivalence and
+  categorize them as either paraphrase or not based on your analysis.
+- In this exercise, you'll be analyzing sentence pairs to uncover similarities and
+  differences in meaning, requiring sharp attention to detail in phrasing and context.
+- This task requires you to read and critically evaluate two sentences to see if they
+  can be considered paraphrases or if they express differing content.
+- Analyze sentence pairs focused on semantic content. Your challenge is to determine
+  and label them based on whether they align in meaning or showcase discrepancies.
+- Examine two sentences with overlapping vocabulary and determine if they refer to
+  the same concept. Classify them accurately as either "Paraphrase" or "Not paraphrase."
+- You must scrutinize two provided sentences, equipped with similar language, to ascertain
+  whether they present synonymous meanings or diverging ideas.
+- Your role in this task is to discern subtle differences or agreements in meaning
+  between two sentence constructs that share significant lexical elements.
+- This task asks you to evaluate how closely related two sentences are in meaning,
+  labeling them based on whether they are paraphrases or separate thoughts.
+- This task asks you to look closely at two related sentences and decide whether they
+  are variations of the same idea or not by evaluating their meanings.
+- This task involves analyzing pairs of sentences to determine if they express the
+  same idea using different words. Identifying paraphrases requires careful reading
+  and understanding of meaning.
+- Compare the meaning of two sentences that appear similar. Classify them as paraphrases
+  or not based on their semantic relationship.
+- By comparing sentence pairs, you will evaluate their meanings and categorize them
+  as paraphrases if they are effectively saying the same thing despite wording changes.
+- Look at two sentences side by side and figure out if they express identical ideas
+  or diverging concepts, marking them appropriately based on your findings.
+- The task asks you to compare semantic meanings in sentence pairs. Identifying true
+  paraphrases involves a keen understanding of the context and intention behind the
+  wording.
+- Your duty is to inspect the relationship between two high-lexical overlap sentences,
+  discerning their meanings to evaluate if they are interchangeable or fundamentally
+  different.
+- Identify whether two given sentences express the same idea using different words.
+  Labels to apply are either "Paraphrase" or "Not paraphrase."
+- You will compare two sentences that share similar wording and decide if they are
+  paraphrases that mean the same thing or if they differ in meaning.
+- Evaluate each sentence pair closely to see if they essentially communicate the same
+  concept or present contrasting ideas despite their lexical similarities.
+- For each pair of sentences given, investigate whether they are rephrasings of one
+  another or distinctly different statements in terms of meaning.
+- Look at each sentence pair and decide if they represent the same idea using different
+  words or if there is a notable distinction between their meanings.
+- In this task, you'll scrutinize high-overlap sentence pairs to classify them as
+  either expressing the same content or differing in interpretation.
+- In this evaluation task, you will connect sentence pairs with high lexical overlap.
+  Assess their meanings closely and label them accurately.
+- Study pairs of sentences derived from a single source and ascertain whether their
+  meanings align sufficiently to warrant a "Paraphrase" label.
+- You will look at pairs of statements and ascertain whether they paraphrase one another
+  or represent distinct statements with different meanings.
+- Your job is to read and compare two sentences for meaning. Decide whether they rephrase
+  the same thought or differ significantly.
+- You will be presented with sentence pairs, and your responsibility is to judge whether
+  their meanings align closely enough to be seen as paraphrased versions.
+- This task requires you to analyze sentence pairs for semantic equivalence, labeling
+  them as either "Paraphrase" or "Not paraphrase" based on their meaning.
+- Your task involves analyzing sentence pairs to determine if they are paraphrases
+  of each other or not. This requires careful reading and comprehension.
+- Your job is to classify pairs of sentences based on their meanings. Identify whether
+  they are rephrased versions of the same statement or if they are fundamentally different.
+- As you read through sentence pairs, your task is to identify whether their meanings
+  align perfectly or diverge significantly enough to warrant a separate classification.
+- Evaluate the provided sentences to check if they assert similar information with
+  different phrasing, then classify them accordingly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task400_paws_paraphrase_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task400_paws_paraphrase_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

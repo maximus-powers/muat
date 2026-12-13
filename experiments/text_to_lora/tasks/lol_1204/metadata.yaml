@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- Analyze two provided phrases to determine if the action in the first phrase can
+  be obstructed by elements described in the second phrase.
+- You are reviewing two related statements to comment on if there exists any situation
+  that might impede or influence the primary action described.
+- In this analysis, evaluate head phrases for potential limitations caused by tail
+  phrases, considering possible reasons animals may impact human decisions or actions.
+- Examine each phrase carefully to determine if any factors mentioned pose challenges
+  for PersonX's actions. It employs reasoning about realistic scenarios and how they
+  interact.
+- This task involves analyzing two statements for their interrelation, focusing on
+  whether one describes an obstacle faced by another action or intent.
+- This task requires interpreting two phrases to see if one event can impede the other.
+  You should consider how various circumstances might obstruct a goal or action.
+- In this assessment, you will judge whether various situational aspects influence
+  or limit actions suggested earlier, providing insight into hindrances encountered.
+- In this task, you need to decipher if a particular outcome, represented by the Head,
+  could be affected or blocked by the scenario described in the Tail.
+- "Consider how statements about PersonX\u2019s intentions and associated challenges\
+  \ interrelate. Evaluate them for possible restrictions on achieving goals stated\
+  \ in each scenario."
+- Focus on identifying obstacles that could prevent an event from taking place based
+  on provided phrases. Your understanding of societal norms and personal situations
+  is essential for accurate analysis.
+- You are given a scenario involving two actions and must judge if the second action
+  prevents or complicates the first. Use your reasoning skills to draw conclusions
+  about possible hindrances.
+- Parse through given phrases that describe actions and ascertain whether external
+  information limits or blocks those actions from realization.
+- This task requires you to think critically about cause and effect, identifying whether
+  one statement logically affects another in terms of hindering an action.
+- In this exercise, you will consider pairs of phrases and decide if one phrase indicates
+  that something in the other phrase cannot be successfully completed.
+- Traverse through pairs of statements with an analytical mindset to weigh attitudes,
+  barriers, and potential hindrances affecting ongoing actions implied.
+- Assess interactions between different events to determine if external circumstances
+  could hinder intentions expressed. Recognizing barriers is a central skill for completing
+  this task effectively.
+- Your goal is to evaluate whether the situation described in the Tail can prevent
+  or hinder the action in the Head event from occurring.
+- Your goal is to discern whether any statements about circumstances from the Tail
+  imply that PersonX's action from the Head cannot be fulfilled smoothly.
+- In this task, you need to evaluate two phrases to determine if the first phrase
+  (the Head) can be obstructed by the second phrase (the Tail). This requires understanding
+  the relationships between actions and their potential hindrances.
+- You are tasked with analyzing potential obstacles relating to events described with
+  generic participants. Determine when an action may not go as planned based on given
+  external factors.
+- In this exercise, you will judge if a given goal expressed in one statement could
+  face challenges because of conditions mentioned in another statement. Contextual
+  thinking is required for accurate assessments.
+- Analyze two simple statements regarding actions and their potential constraints.
+  You must identify if there is any hindrance implied in the second statement that
+  could impact the first.
+- In this exercise, focus on two events portrayed in brief. Assess their interrelation
+  by deciding if one aspect could obstruct or interfere with another.
+- This task requires critical thinking about events involving PersonX. You must identify
+  if obstacles exist that could prevent the successful completion of the event described
+  in the Head phrase.
+- Your task focuses on linking two short phrases where one represents an action and
+  the other describes a possible barrier or complication. Evaluate their interaction
+  thoughtfully.
+- This task prompts you to scrutinize interactions between events, determining whether
+  one could hinder another based on shared implications discussed within brief statements.
+- This task challenges you to think about how events may interact or conflict. Identifying
+  possible hurdles that could affect outcomes is key to solving it.
+- "In this analytical exercise, you\u2019ll look at pairs of phrases that detail actions\
+  \ and possible complications related to them. Your determination hinges on understanding\
+  \ how these elements may interfere with each other\u2019s outcomes."
+- Assess whether an outcome mentioned in one statement can be potentially blocked
+  by situations described in another. This involves evaluating cause-and-effect relationships.
+- Investigate sequences of actions and conditions detailed in two phrases, assessing
+  whether the latter obstructs the former through logical deductions and real-world
+  reasoning.
+- Your job involves understanding scenarios where one event might restrict another.
+  You will decide if the Head's action can be limited based on the information in
+  the Tail.
+- Assess two phrases to see if one phrase contains information that could hinder the
+  action described in the other. This involves critical thinking about conflicts and
+  constraints.
+- Analyze the given phrases to identify whether the situation in the Tail has the
+  potential to hinder the action described in the Head.
+- This activity requires careful reading of two related phrases to see if one presents
+  dynamics that would prevent or complicate executing what's described in the other.
+- You will read phrases about actions or intentions. The task is to judge whether
+  any restrictions mentioned could inhibit or complicate the accomplishment of another
+  event.
+- You will consider two statements about events involving PersonX. Your task is to
+  discern whether the first event can be disrupted by the situation mentioned in the
+  second statement.
+- Your task revolves around understanding events and their potential interferences
+  with each other. Think critically about how external factors impact decisions.
+- You will assess a relationship between two statements by figuring out if what is
+  stated in the Tail could hinder the action described in the Head. Evaluating scenarios
+  and their implications is necessary for this task.
+- You will evaluate two statements to determine if the second statement (Tail) poses
+  any hindrance that could prevent the first statement (Head) from being accomplished.
+  This requires understanding potential obstacles.
+- This task requires you to think critically about relationships between two phrases.
+  Decide if the situation presented in the second phrase hinders or slows down the
+  action in the first.
+- You will be given two events described in simple terms. Your responsibility is to
+  assess if the second event creates a barrier that stops or complicates achieving
+  the first event.
+- You must analyze two events where PersonX is always involved, judging whether external
+  situations described could obstruct or hinder what PersonX aims to achieve. Assessing
+  impacts of situations is crucial here.
+- Determine if an action described can be hindered by another event. Consider how
+  certain factors could block the completion of the primary goal.
+- You are tasked with assessing whether a specific event can be obstructed by another
+  situation mentioned. This requires understanding the implications of both phrases.
+- Your focus will be on examining Action A and its corresponding Condition B, considering
+  whether B affects A negatively, hence determining any possible hindrances inherent
+  in that relationship.
+- This task involves analyzing how one event, represented as the Head, can be affected
+  by another event, shown as the Tail. You need to assess if the occurrence of the
+  Tail can obstruct or hinder the success of the Head.
+- The objective here is to examine two phrases and deduce if one could pose a barrier
+  to success in the other. You will rely on reasoning abilities to form your judgment.
+- You are to discern if an event described is feasible given a potential obstacle
+  mentioned in another phrase. Attention to detail and logical reasoning are necessary
+  skills for this analysis.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1204_atomic_classification_hinderedby
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1204_atomic_classification_hinderedby
+user_prompt_template: '{task_def}
+
+
+  {problem}'

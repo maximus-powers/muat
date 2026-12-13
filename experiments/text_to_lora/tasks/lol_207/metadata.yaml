@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to extract the highest integers from several lists provided within
+  an outer list, returning a new list that illustrates these highest values while
+  maintaining their sequence.
+- In this exercise, you are engaged in identifying maximum values within multiple
+  sets of integers. The goal is to summarize these maxima into a single output list.
+- The aim here is to pinpoint the largest integer from various inner integer lists
+  contained within a larger structure, emphasizing numerical comprehension.
+- Here, you will find yourself sorting through several sets of numbers. Your objective
+  is to track down the largest integer within each set for further analysis.
+- The goal here is to sift through multiple lists of numbers, selecting the largest
+  number from each inner list and returning them in their original order as a new
+  list.
+- The objective is to analyze a given set of lists filled with numbers. For each inner
+  list, find the maximum value and create a new list that includes these maximums.
+- You must evaluate several lists of integers, selecting the largest number from every
+  sub-list and assembling these maximum values into one cohesive list.
+- Your assignment is to inspect various lists containing integers. Your aim is to
+  extract the highest value from each inner list and return them sequentially in a
+  new overarching list format.
+- The objective is to parse through diverse lists filled with numbers, determining
+  their highest values. Collectively gather these maximums into a single cohesive
+  result for easy reference.
+- The assignment consists of scanning through multiple groups of integers listed within
+  inner lists. For every group, determine its maximum integer and gather these into
+  one single result.
+- "In this exercise, you\u2019ll be sifting through lists of integers, extracting\
+  \ the highest values from each group to form a cohesive summary of maximums."
+- In this task, you'll be working with nested lists of integers. The challenge is
+  to determine the maximum value from each inner list and compile these maximums into
+  a new list.
+- As part of this task, you'll assess groups of integer sequences to determine their
+  maximal values. Each sum will provide insight into which number ranks highest within
+  its subset.
+- You need to sift through various lists, searching for their highest numbers. This
+  will culminate in a new aggregate list that represents the greatest strengths across
+  all provided sets.
+- In this exercise, you will be handling several integer-laden lists. Your responsibility
+  lies in identifying the largest value found in each one and putting together an
+  output that highlights those maxima.
+- "Engage with an assortment of integer groups where your task is straightforward\u2014\
+  identify the largest item from each internal array and create a collective summary\
+  \ showcasing all identified maximums."
+- This task will test your ability to evaluate lists of integers. You must locate
+  the largest integer in each sublist and return a list that contains these maximum
+  values.
+- You are tasked with processing sets of integers to extract the highest number from
+  each set. The output should be organized as a new list that mirrors the original
+  order of sets.
+- 'The goal here is straightforward: sift through a variety of nested integer lists
+  and pick out their maximum values, enabling a consolidated overview of these peaks.'
+- You are challenged to sift through lists of varying integers, extracting the peak
+  values from each inner list and together formulating an output that retains their
+  order.
+- Your goal is to sift through multiple sub-lists filled with integers and extract
+  the maximum value from each one, organizing the results in the same sequence as
+  the original lists.
+- Your task is to review a list that contains other lists filled with integers. You
+  need to find and report the highest number from each smaller list.
+- The exercise revolves around identifying key figures in collections of numbers grouped
+  within lists. Each subgroup will yield its highest contributor as you analyze their
+  contents closely.
+- Expect to engage in a comparative analysis involving integer lists, where finding
+  peak values in every subgroup is essential for completing your output requirements
+  effectively.
+- Examine various inner lists filled with integer values, detect which number is the
+  greatest for each list, and compile those findings into another focused list format.
+- You are required to sift through nested lists containing integers, pinpointing the
+  largest value from each sublist and generating a new list showcasing these maximums.
+- In this task, you are presented with a structure containing lists of integers, where
+  your responsibility lies in retrieving the highest value from every sublist provided.
+- Your job involves examining a collection of integer lists to pinpoint the greatest
+  number within each list. The output should reflect these maximum values in their
+  original order.
+- This task entails scrutinizing numerous inner lists comprised of integers. From
+  these sets, you will extract the largest numbers and format them into one collective
+  representation.
+- The goal here is to delve into multiple lists packed with integers and find out
+  which number stands at the top in every individual list.
+- The assignment involves assessing several collections of integers where your primary
+  goal is to find and gather up the biggest numbers from each section into one organized
+  output.
+- In this challenge, your responsibility is to explore each list of numbers carefully,
+  retrieving the maximum value from every inner list to create a new compiled list.
+- In this exercise, you'll look at various lists made up of integers. Your job is
+  to locate the maximum integer within each sublist and return these values together
+  in a new list.
+- This challenge involves working with groups of integers arranged in lists. Your
+  role is to find the largest number in each sublist and compile those findings.
+- This task involves finding the distinct peaks among groups of integers presented
+  in lists. Your final result should emphasize the largest values from each group.
+- Your job is to systematically evaluate several lists and report back with the maximum
+  integer found in each one, reflecting your analytical skills with numbers.
+- You are tasked with reviewing several sublists made up of integers. The challenge
+  is to pinpoint the maximum integer from each sublist and present them collectively.
+- In this task, you need to identify the maximum number from several inner lists of
+  integers. Your final output should accurately reflect these maximum values in the
+  order they appear.
+- Explore different groups of integers where you aim to uncover the maximum values
+  present in each sub-list, curating these results into a singular new listing for
+  clarity.
+- The goal of this task is to analyze multiple nested lists of integers, selecting
+  and showcasing the highest value found within each smaller group.
+- This activity entails working with arrays of integers. For each subarray, determine
+  the highest number and compile an output list consisting of these maxima.
+- This exercise involves extraction of maximum values from various lists of integers.
+  Each inner list will be analyzed to find its peak value, which should then be recorded
+  in a new list.
+- In this exercise, you are expected to sift through multiple lists of numbers and
+  extract the maximum value from each list, generating a summary list of these maximums.
+- Your responsibility is to look through inner lists containing various integers,
+  find their maximum values, and summarize results by creating a new list containing
+  those maximum figures.
+- You are tasked with assessing several groups of numbers within lists. For every
+  group, find the largest number and compile these maxima into an ordered output list.
+- Your task is to analyze a series of lists containing integers and determine the
+  largest number from each individual list.
+- You will be working with inner lists that contain integers. Your mission is to identify
+  the highest value present in each list while preserving their original order for
+  presentation.
+- Your mission is to explore sets of numbers arranged in lists, extract the largest
+  element from each, and assemble them into a new consolidated list reflecting their
+  original order.
+ds_kwargs:
+  path: Lots-of-LoRAs/task207_max_element_lists
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task207_max_element_lists
+user_prompt_template: '{task_def}
+
+
+  {problem}'

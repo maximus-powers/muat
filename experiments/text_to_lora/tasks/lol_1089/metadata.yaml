@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- Tasked with evaluating an array, you must ascertain if the sequence is monotonically
+  ordered, refusing any interruptions between increases and decreases in values.
+- This task entails determining the nature of an integer array by checking its consistency
+  in increasing or decreasing order, identifying it as monotonic if confirmed.
+- Analyze the integers in the provided multiset and establish if they exhibit a consistent
+  increase or decrease over their range in order to classify them as monotonic.
+- Look at the integer array and analyze its progression to see if it consistently
+  rises or falls, identifying its monotonic characteristics based on this behavior.
+- In this task, you'll analyze integers arranged in a line and figure out if they
+  are strictly increasing or decreasing, which indicates they are monotonic.
+- Your objective is to check the integers' arrangement in the array. If they strictly
+  increase or decrease without changing direction, mark it as monotonic.
+- You will check the numeric order in an array of integers. If the numbers consistently
+  rise or fall, the array is monotonic.
+- Your task is to determine whether the given array of integers is monotonic, meaning
+  it either only increases or only decreases throughout its length.
+- Analyze an integer array for consistency in movement, checking if all values move
+  upward together or downward uniformly without interruption.
+- Your role involves evaluating an integer series to see if its values follow a singular
+  increasing or decreasing trend, confirming its monotonic status if applicable.
+- Your objective is to evaluate whether the given array of integers is orderly in
+  an increasing or decreasing manner.
+- The objective is to check the structure of a numerical array and establish if it
+  behaves monotonically, meaning it either solely ascends or descends throughout.
+- Investigate whether the integers in a sequence are organized in such a way that
+  they do not switch from rising to falling at any point.
+- Inspect the numbers in the array to ascertain whether they follow a smooth upward
+  or downward trajectory without breaking that pattern.
+- The task calls for determining if a given array remains consistent in its progression,
+  either increasing or decreasing throughout all its elements.
+- Review the integer list for characteristics of monotonicity by examining whether
+  successive values exclusively rise or fall throughout the entire sequence.
+- Your task is to evaluate a given array of integers and determine if it is monotonic,
+  meaning the numbers either consistently increase or decrease.
+- The task involves analyzing an array of integers to determine if it is monotonic,
+  meaning that its elements are either entirely non-increasing or non-decreasing.
+- The task at hand involves determining if the elements of the provided integer array
+  progress in one uniform direction exclusively, either upward or downward.
+- Your task is simply to evaluate an array of numbers and establish whether it adheres
+  to a single directional trend, qualifying as either monotonically increasing or
+  decreasing.
+- Check for monotonicity in the provided integer list by confirming whether its elements
+  exclusively rise or fall without any deviation.
+- Your role is to inspect a set of numbers to see if they fit the criteria of being
+  monotonic, meaning they either never increase after decreasing or never decrease
+  after increasing.
+- Your task is to inspect an integer array and determine whether it shows a steady
+  pattern; this identifies it as either being monotonic or not.
+- Inspect the numerical sequence for monotonic behavior, checking if it is consistently
+  increasing or consistently decreasing throughout.
+- The task involves determining the behavior of an integer array to see if its elements
+  climb up or drop down consistently without variation.
+- You need to explore an integer array to see if it is organized into a strictly increasing
+  or decreasing form throughout its entirety.
+- Determine whether the provided array maintains a uniform direction in its progression,
+  either ascending or descending without fluctuation.
+- Look into the provided numbers and ascertain whether they form a monotonic sequence
+  by having all elements either rise or fall in value.
+- Your task is to evaluate an array of integers and determine if the numbers are in
+  a monotonic sequence, meaning they either consistently increase or decrease.
+- You must determine if an array of integers maintains a uniform trend by being either
+  entirely increasing or entirely decreasing as you examine the sequence from start
+  to finish.
+- Your task is to scrutinize an integer array and decide if it follows a uniform pattern
+  of increasing or decreasing values.
+- The objective is to verify whether the sequence of integers provided shows a single
+  trend throughout, being uniformly high or low.
+- Assess the list of integers to confirm if it adheres to a monotonic pattern, meaning
+  it consistently goes up or down without interruption.
+- You will be looking into a list of integers to find out if it is characterized as
+  monotonic; this means verifying that all elements either rise or fall in order.
+- You will inspect a set of integers to check for a monotonic pattern, identifying
+  whether the elements steadily rise or fall without any fluctuations.
+- The aim is to evaluate a list of integers for their consistency in trend; the numbers
+  should either be all ascending or all descending.
+- You are to inspect a series of integers and conclude if they maintain a steady upward
+  or downward pattern.
+- You are tasked with confirming whether the sequence of numbers presented follows
+  a single trajectory, lacking any shifts between rising and falling.
+- Review the provided integer array and decide if it displays a consistent increase
+  or decrease across all its elements, thus qualifying as monotonic.
+- In this task, you will assess whether an integer array is monotonic, which implies
+  that its values either only increase or only decrease as you move along the list.
+- "Focus on evaluating a numerical array for its consistency in trend\u2014either\
+  \ being entirely non-increasing or non-decreasing qualifies as being monotonic."
+- The goal is to assess whether an array of integers is monotonic. This means looking
+  for a sequence where each number does not disrupt the overall trend of rising or
+  falling values.
+- In this challenge, you need to look at a sequence of integers and identify its monotonic
+  nature by confirming it either rises sharply or drops steadily throughout.
+- The task involves evaluating an array of integers to determine if it consistently
+  increases or decreases throughout.
+- Examine the provided set of integers and determine if they form a monotonic sequence.
+  A sequence is considered monotonic if it maintains a consistent directional trend.
+- The task involves scrutinizing an integer array for monotonic behavior, verifying
+  that there are no dips or rises interrupting a steady trend.
+- Identify if the integer array is monotonic by determining if it presents either
+  an entirely increasing sequence or an entirely decreasing one.
+- You will be determining if an integer array can be classified as monotonic by verifying
+  whether its elements all lead towards higher or lower values throughout their arrangement.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1089_check_monotonic_array
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1089_check_monotonic_array
+user_prompt_template: '{task_def}
+
+
+  {problem}'

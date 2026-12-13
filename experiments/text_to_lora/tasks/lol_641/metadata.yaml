@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- The task involves analyzing two sentences to determine their relationship. You must
+  decide if they agree, disagree, or if it's unclear based on the information provided.
+- Examine two statements closely and judge how they relate in terms of truthfulness.
+  Are they aligned, opposed, or ambiguous?
+- "Your role is to deduce the relationship between given sentence pairs through analytical\
+  \ interpretation\u2014do they confirm each other\u2019s truths, deny them, or remain\
+  \ unresolvable?"
+- This challenge requires you to read closely and think critically about relationships
+  expressed in sentence pairs. Are they consistent, contradictory, or unclear?
+- Your task is to analyze two sentences to identify their relationship, determining
+  whether they agree, contradict, or cannot be assessed based on the information given.
+- Analyze the meaning of given sentence pairs. Your goal is to clarify whether one
+  suggests agreement with the other, opposes it, or if their relationship cannot be
+  clearly established.
+- The job is to assess how two sentences relate to each other. Classify their relationship
+  as either supportive, contradictory, or indeterminate.
+- 'Analyze provided sentences to classify their semantic relationship into three categories:
+  agreement, disagreement, or uncertainty.'
+- Your task involves assessing if two given sentences reinforce each other, oppose
+  each other, or present ambiguous information about their relation.
+- The objective here is to gauge the compatibility of meanings in two sentences by
+  identifying whether they share a common understanding or stand in conflict.
+- "Engage in a logical evaluation of sentence relationships. Determine if they affirm\
+  \ one another, directly oppose each other, or if there\u2019s no clear determination."
+- Evaluate the logical connection between paired sentences and express whether they
+  correspond with each other, oppose each other, or are indeterminate.
+- Your role is to determine the nature of the relationship between two provided phrases;
+  decide if they clearly correlate, oppose each other, or fall into neutrality.
+- Engage critically with sentence pairs. It requires you to discern similarities and
+  differences in meaning and intentions behind each statement for proper classification.
+- The aim is to assess two sentences for agreement or disagreement while considering
+  if additional information might clarify their interaction or ambiguity.
+- In this task, you need to critically evaluate pairs of statements to identify their
+  relational dynamics, requiring close attention to details and context.
+- Read both sentences and apply critical thinking to determine if they are in sync
+  with each other, at odds with one another, or if it is unclear.
+- Your role is to interpret the meaning of two sentences and decide if one logically
+  follows from the other, directly contradicts it, or leaves you uncertain.
+- Your job is to evaluate how one sentence relates to another; this could involve
+  agreement, disagreement, or an unclear correlation between the two.
+- "The task entails a careful examination of statements for contextual relationships\u2014\
+  are they congruent in meaning, contradictory at their core, or too vague for a definitive\
+  \ position?"
+- Engage in a logical evaluation task where you interpret two sentences and decide
+  whether they're aligned in meaning, conflicting in content, or uncertain in relation.
+- "Your responsibility is to analyze the alignment between sentence pairs. Judgment\
+  \ is required on whether they resonate together, confound each other\u2019s meanings,\
+  \ or leave ambiguity unresolved."
+- You'll need to apply your understanding of semantics by parsing the relationships
+  between two sentences and categorizing them separately as entailment, contradiction,
+  or neutral status.
+- "Assess the arguments made by two sentences; categorize them based on whether they\
+  \ complement each other\u2019s views, negate them, or cannot be conclusively interpreted."
+- "Weigh the evidence within two sentences to see if one confirms the other's assertion\
+  \ or negates it. If there\u2019s no direct link, note that ambiguity exists."
+- "Evaluate given sentence pairs to determine how one statement corresponds with another\u2014\
+  whether they reflect agreement, conflict, or ambiguity."
+- Analyze the logical ties between the statements to determine if they overlap in
+  meaning, oppose one another outright, or leave some uncertainty regarding their
+  purpose.
+- "You will work with sentence pairs and need to recognize patterns in how they relate\u2014\
+  either through agreement, contradiction, or an inability to judge their relation\
+  \ clearly."
+- "Review the pairs of sentences for their relational clarity\u2014do they affirm\
+  \ one another's ideas or contradict them? Is there ambiguity?"
+- Analyze the given sentence pairs to see if they reinforce each other, contradict
+  one another, or if the relationship is uncertain.
+- Your task is to evaluate the relationship between two statements, determining if
+  they support, contradict, or are unrelated to one another.
+- "Engage in logical reasoning with sentence pairs to label them based on their degree\
+  \ of agreement\u2014confirming a shared perspective, opposing viewpoints, or exhibiting\
+  \ uncertainty."
+- "Assess the clarity of agreement or opposition between two sentences. This involves\
+  \ critical thinking and careful reading of each statement\u2019s context."
+- Work through pairs of sentences to determine the nature of their relationship. Identify
+  if they provide mutual support, contradict one another, or are neutral.
+- "Your task is to dissect the reasoning in pair sentences. Identify their connection\u2014\
+  either cohesion in thought, opposition in ideas, or ambiguity in meaning."
+- Consider the implications of each sentence and classify them based on whether they
+  agree with one another (entailment), oppose each other (contradiction), or suggest
+  no definitive connection (neutral).
+- This task involves parsing sentence pairs for meaning to see where concurrence exists,
+  where conflict arises, or where uncertainty prevails.
+- This task requires comprehension and critical thinking. Analyze pairs of sentences
+  to ascertain if they are aligned, opposed, or if it's impossible to tell.
+- Consider how two statements interact with one another in terms of agreement and
+  contradiction. This involves discerning clear meaning versus ambiguity.
+- Engage with pairs of sentences by determining their interconnection. Can they coexist
+  logically, stand at odds with each other, or leave room for uncertainty?
+- In this task, you must read pairs of sentences and make a judgment about whether
+  they imply concordance, conflict, or neutrality in their meaning.
+- 'Your job is to assess pairs of sentences and classify them into three categories:
+  agreement, contradiction, or neutrality. This requires careful reading and comprehension.'
+- The focus here is on understanding the connection between two sentences. Consider
+  the context and meaning to discern if they are in harmony, in conflict, or neutral.
+- The objective here is to discern how two sentences relate to one another. You will
+  decide if they support each other, contradict each other, or if their relation remains
+  ambiguous.
+- By examining the sentences closely, your goal is to discern if they convey compatible
+  ideas, opposing ideas, or if the link between them is indeterminate.
+- You'll be presented with two sentences and need to assess their compatibility. Judging
+  whether their meanings align, conflict, or if clarity cannot be reached is key.
+- Your task is to interpret two statements to unveil their relationship. They could
+  be aligned in meaning, contradictory, or too unclear to categorize.
+- "The challenge lies in interpreting two sentences in a way that renders their relationship\
+  \ clear\u2014 are they supportive of one another, at odds, or can no conclusion\
+  \ be drawn?"
+ds_kwargs:
+  path: Lots-of-LoRAs/task641_esnli_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task641_esnli_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

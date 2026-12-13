@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- This task involves interpreting customer reviews and analyzing them against specified
+  categories to confirm their relevance.
+- In this task, you need to evaluate whether the provided product review aligns with
+  its assigned category. Your analysis will determine if the review reflects the characteristics
+  of that category.
+- Your task here is to verify if a given review aligns with its related category.
+  This requires careful consideration of the details discussed in the review and how
+  they pertain to the category.
+- Use your analytical skills to determine the accuracy of product categories in relation
+  to Amazon reviews, identifying mismatches when necessary.
+- Analyze feedback provided by customers regarding products on Amazon and decide if
+  they align with typical attributes of their respective categories.
+- You'll need to evaluate reviews for Amazon products and check if their designated
+  categories are appropriate based on what the reviewers express about their experiences.
+- For each product review provided, check if it corresponds correctly with its designated
+  category. Use your understanding of product features and experiences described in
+  the review.
+- You need to discern if an Amazon review fits its corresponding category by interpreting
+  customer sentiment regarding consumer products.
+- Review written feedback on products and assess if it aligns with its associated
+  product category, using your understanding of consumer needs and expectations.
+- "You will analyze product reviews from Amazon and determine if the specified category\
+  \ fits the description provided by the reviewer. This involves critical thinking\
+  \ about both the review\u2019s message and the category."
+- Decide whether reviews align with their respective product categories by dissecting
+  key phrases and sentiments expressed by customers regarding their experiences.
+- Analyze a selection of Amazon product reviews paired with specific categories, determining
+  if those categories accurately reflect user sentiment expressed within each review
+  for appropriate matching.
+- Your objective is to evaluate a customer review and match it against a specific
+  product category. You need to decide whether they are compatible.
+- Look for corroboration between product reviews and categories, identifying truths
+  or mismatches by examining details closely.
+- You're tasked with analyzing Amazon reviews against their respective product categories.
+  Determine if the reviews appropriately match the labelled categories by looking
+  for relevant clues within the text.
+- "Scrutinize various Amazon user reviews to establish whether each aligns well with\
+  \ its assigned product category\u2014incorporating logic and textual analysis in\
+  \ your reasoning process."
+- Determine if the attitude presented in a review corresponds effectively with its
+  associated product category, considering both drawbacks and praises expressed.
+- Review customer opinions on products and classify them according to their relevance
+  to an assigned product category. This requires careful consideration of both language
+  and context used in reviews.
+- Your role is to gauge the suitability of specified product categories against customer
+  opinions found within their reviews on Amazon.
+- Your goal is to determine if a review corresponds with its assigned product category
+  by identifying key themes in the text and assessing if they align.
+- Assess whether each Amazon review belongs under its specified product category by
+  evaluating how well they resonate with consumer expectations for those products.
+- Assess whether provided reviews match their assigned categories by considering the
+  content of each review carefully. Look for key indicators that show an agreement
+  or mismatch.
+- You will classify product reviews relative to their respective categories, ensuring
+  that the review communicates experiences that match the assigned category.
+- Evaluate provided reviews from customers and decide if they fit within a specified
+  product category. Pay attention to key themes and sentiments expressed in the review.
+- Reflect on the relationship between reviews and their corresponding product categories.
+  Your analysis will guide whether they are in agreement or mismatched.
+- This task involves interpreting customer experiences detailed in reviews and correlating
+  them with predefined product categories, checking for alignment or mismatch.
+- Your responsibility is to confirm whether a review corresponds with its product
+  category. This involves closely reading and understanding both the review and category
+  context.
+- Engage in a classification process where you determine if a user's thoughts about
+  a product relate correctly to its designated category.
+- Decide if the information in a customer review accurately represents its categorization
+  and utilize deductive reasoning in your assessment.
+- You will scrutinize specific Amazon reviews and analyze whether their assigned product
+  categories are appropriate based on the content provided by reviewers, requiring
+  a clear understanding of both feedback and labels.
+- Your task involves reading Amazon reviews and assessing whether they correspond
+  correctly to their designated product categories. This requires understanding the
+  context and intent of the review.
+- Your objective is to match product reviews with their assigned categories, verifying
+  whether the classification is justified based on the review details.
+- Assess the relationship between an Amazon review and its designated product category.
+  Determine if they correspond with each other, examining details within the review
+  for accuracy.
+- This task requires you to judge the relevance of a categorized product against a
+  consumer's review, evaluating their compatibility based on user feedback provided
+  in the text.
+- Weigh the details of each review against the given product category to see if they
+  are decisively linked or misaligned.
+- Engage with Amazon reviews by checking their relevance against specified categories.
+  Your analysis will reflect whether or not the reviews appropriately describe items
+  within those categories.
+- Review user feedback for products and classify it according to specific categories
+  assigned to each. Accuracy hinges on discerning significant details within the text.
+- Your task is to evaluate whether a given product review aligns with its assigned
+  category. This requires understanding the content of the review and identifying
+  key themes.
+- Read through provided reviews along with their corresponding categories and determine
+  their compatibility based on content analysis.
+- You need to read user reviews from Amazon for different products and decide if their
+  associated categories are correct or incorrect.
+- Your task is to critically evaluate reviews to ensure they are categorized correctly
+  according to their descriptions in relation to the respective products.
+- Read through individual product reviews carefully and judge if the assigned category
+  accurately reflects what is being conveyed in each review.
+- Assess if user feedback regarding a product aligns with its labeled category. This
+  task requires comprehension of both positive and negative sentiments conveyed in
+  the reviews.
+- Analyze Amazon reviews to check for coherence between user experiences and the categories
+  that are designated for those products.
+- Your task is to verify if a review fits appropriately within the given product category,
+  which necessitates comprehension of the relationship between consumer satisfaction
+  and product types.
+- You will evaluate whether a product category matches the sentiment or context provided
+  in an Amazon review, requiring understanding of both the product description and
+  the user's experience.
+- In this task, you will analyze user reviews to see if they accurately represent
+  the product category mentioned, focusing on feelings, experiences, and product details.
+- Your role is to match Amazon reviews with their corresponding categories by determining
+  whether the sentiments expressed are fitting for those classifications.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1308_amazonreview_category_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1308_amazonreview_category_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

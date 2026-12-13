@@ -1,0 +1,147 @@
+assistant_prefill: ''
+descriptions:
+- Pick up from where the last player left off and generate a reply that resonates
+  with the game dynamics while highlighting cooperation or competition in strategies.
+- Your aim is to craft a message that logically follows from previous exchanges among
+  Diplomacy players, maintaining focus on partnership possibilities while considering
+  potential adversarial actions.
+- In this activity, you must delve into an ongoing conversation in the game of Diplomacy.
+  Use contextual clues from previous messages to craft a message that fits naturally
+  into their exchange.
+- You are tasked with continuing a conversation by generating an appropriate message
+  that acknowledges prior statements and incorporates strategic elements pertinent
+  to the game of Diplomacy.
+- You must write a message that reflects the current strategic setting in an ongoing
+  dialogue between Diplomacy players, understanding their alliances, conflicts, and
+  plans.
+- The objective is to produce a fitting next message in a series of communications
+  in Diplomacy. Consider the alliance dynamics and strategies discussed previously.
+- Your job is to craft a message that seamlessly fits into an ongoing dialogue about
+  strategic alliances and competition in the game of Diplomacy. You need to capture
+  the nuances of the conversation.
+- In this writing activity, you need to analyze prior exchanges among players discussing
+  their positions and plans, crafting your response with respect to these nuances
+  of strategy and diplomacy.
+- Your task involves generating the next message in a conversation between two players
+  of the game Diplomacy. You need to ensure that your response aligns with the ongoing
+  dialogue without deviating from the subject matter.
+- Generate an appropriate next statement based on prior messages exchanged by two
+  players of Diplomacy. Your response must add value by clarifying or elaborating
+  on their ongoing strategies.
+- Acknowledge the turns taken in prior conversations and use them as a basis for crafting
+  a thoughtful reply that supports or challenges existing positions within the game's
+  context.
+- Generate a logical follow-up message in a strategic board game scenario, focusing
+  on collaboration and territorial strategies as discussed in previous exchanges between
+  players.
+- You're exploring dialogues shared by players during their gameplay in Diplomacy.
+  Your challenge is to create follow-up messages that further their discussions on
+  strategy or alliances.
+- Your job is to step into the shoes of a Diplomacy player and, based on previous
+  discussions, craft a message that aligns with the ongoing strategic negotiations
+  between players.
+- In this exercise, you will generate a continuation of a dialogue centered around
+  strategic alliances and moves within the game of Diplomacy, ensuring your message
+  aligns with the ongoing discussion.
+- The goal here is to produce a logical continuation for an existing thread about
+  alliances and strategies in Diplomacy, considering all previously established points
+  by other players.
+- This task involves synthesizing information from a series of messages and expressing
+  it as the next logical step in the conversation, ensuring coherence and an understanding
+  of the game mechanics.
+- Carefully consider previous messages exchanged between players; your task involves
+  formulating a coherent next step in their competitive dialogue about alliances and
+  strategies.
+- Create a message that seamlessly fits into an existing thread of communication among
+  Diplomacy players, maintaining thematic relevance to their strategies and alliances.
+- This task requires you to consider an ongoing dialogue from two players of the game
+  Diplomacy. Use your understanding of their strategies and relationships to formulate
+  a sensible response that progresses the discussion.
+- This task requires you to understand how players are forming alliances and strategizing
+  against common threats, then generating a suitable reply to maintain momentum in
+  their conversation.
+- This task revolves around synthesizing knowledge from strategic gaming discussions.
+  Produce a cohesive next message that reflects an understanding of gameplay dynamics
+  among the participants.
+- Create a follow-up message in response to existing player dialogues from Diplomacy
+  gameplay. The focus is on expressing ideas or insights relevant to their strategic
+  conversations.
+- The objective is to produce a logical and relevant response based on prior exchanges
+  between two players engaged in a game of strategy, ensuring coherence and flow.
+- Based on a conversation exchanged among two Diplomacy players, you will need to
+  produce the next message that fits the established context and reflects the ongoing
+  strategy discussions.
+- Utilize contextual clues from earlier messages as you craft your next contribution
+  in this conversation about board game strategy, focusing on diplomacy between players.
+- Your role is to weave together thoughts from past dialogues into a forward-looking
+  message that reflects on alliances and strategy within Diplomacy.
+- Generate a follow-up message that resonates with an ongoing exchange focused on
+  tactical decisions in Diplomacy. It's essential to maintain coherence while adding
+  new strategic insights.
+- You're asked to respond to an ongoing discussion about game tactics in Diplomacy.
+  Your response should be contextually appropriate and should reflect or respond to
+  previous comments.
+- You will examine prior messages exchanged during gameplay, then compose a new message
+  that moves the interaction forward while respecting established themes and strategies
+  discussed so far.
+- "Generate a new message that follows logically from two players\u2019 discussion\
+  \ about alliances in Diplomacy, ensuring it engages with their specific strategies\
+  \ mentioned earlier."
+- Your challenge is to respond appropriately to messages exchanged between players
+  aiming for favorable outcomes in Diplomacy. Analyze their sentiments and plans before
+  crafting your reply.
+- Crafting your reply requires attention to detail, ensuring it evolves from previous
+  statements while aligning with the strategic conversations emphasized by players
+  in the game.
+- You are tasked with continuing a discourse among two individuals participating in
+  Diplomacy, focusing on strategy and cooperation while addressing any complexities
+  they may have mentioned.
+- Formulate your input based on prior interactions between players discussing their
+  approaches in Diplomacy. Your response should echo their strategies without deviating
+  into unrelated topics.
+- The task requires you to analyze previous messages in a gameplay context and to
+  produce a relevant response that moves the conversation forward while considering
+  players' strategies.
+- Engage with the context of a strategic game conversation, where you will formulate
+  an appropriate next message that reflects the ongoing negotiations and alliances.
+- You will create a continuation of dialogue between game players, ensuring your message
+  is relevant to their roles, objectives, and position characterized in earlier messages.
+- Your goal is to create a next message based on diplomatic dialogue from players.
+  The challenge lies in ensuring your response fits organically into their conversation
+  about alliances and game tactics.
+- Your task is to generate a response in a conversation between two players of the
+  Diplomacy game, considering their previous exchanges and the context that has been
+  set.
+- You must interpret a sequence of dialogues from a game of Diplomacy and generate
+  a continuation that makes sense within that specific interaction framework, reflecting
+  strategic considerations.
+- The goal here is to produce a message that fits into an existing conversation about
+  game strategies, particularly involving partnerships and tactical decisions against
+  competing players.
+- You are presented with a sequence of messages between players engaging in the strategic
+  board game Diplomacy. Generate the next logical response that aligns with their
+  ongoing discussion and strategies.
+- In this activity, you will formulate a response that builds on established conversations
+  focused on alliances in a board game, incorporating elements of strategy and trust
+  between players.
+- The task requires you to create an appropriate response that reflects both the strategic
+  context and player interactions outlined in prior messages during the game of Diplomacy.
+- Your task involves reflecting on prior messages exchanged during a game, creating
+  a response that incorporates tactical insights while avoiding unrelated topics.
+- Interact with an evolving narrative formed by two players discussing strategies
+  in Diplomacy. Your objective is to insert yourself into this narrative with relevant
+  content that steers conversation forward effectively.
+- Analyze communicative strategies in a player-to-player exchange within Diplomacy.
+  Your mission is to craft an appropriate follow-up message based on cues from existing
+  interactions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1590_diplomacy_text_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1590_diplomacy_text_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

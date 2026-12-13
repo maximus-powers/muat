@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- In this activity, you are expected to modify some integers by rounding them toward
+  the closest power of 2. Identify how each integer relates in size to surrounding
+  powers for optimal results.
+- Given a group of integers, you are required to round each number to the closest
+  equivalent power of 2. This involves understanding which numbers fit into this exponential
+  category.
+- This task involves processing a list of numbers to find the nearest power of 2 for
+  each integer. You'll need to evaluate the distance of each number from known powers
+  of 2.
+- In this task, you will assess various integers and round them to the nearest number
+  that is a power of 2, showcasing your knowledge of both rounding techniques and
+  exponential numbers.
+- The task tasks you with measuring the proximity of whole numbers to specific powers
+  of 2 and adjusting them accordingly within a structured output.
+- You are tasked with rounding integers in a list so that each is represented as the
+  closest corresponding power of two, calling for both analytical skills and numerical
+  knowledge.
+- Assess integers given in a list and convert them into their closest powers of two,
+  highlighting your mathematical intuition regarding exponential growth.
+- The objective is to evaluate numbers and adjust them towards the closest power of
+  two. This highlights your understanding of number theory and rounding principles.
+- In this activity, you will be working with powers of two, rounding a variety of
+  integers accordingly. This task requires familiarity with both basic mathematics
+  and exponential numbers.
+- You will work with lists of integers and modify each integer to match the closest
+  power of 2, ensuring accuracy in your calculations.
+- The exercise demands that you take integers from a provided list and convert them
+  into the nearest powers of two, fostering your skill in numerical approximation.
+- Analyze the provided integers and determine the appropriate powers of two they align
+  with most closely. It's important to apply correct judgment in rounded cases.
+- Your task is to take a list of integers and round each number to the nearest power
+  of 2. You will identify which power of 2 is closest to each integer, taking into
+  account specific rounding rules.
+- You will assess a collection of integers and round each one to the nearest power
+  of two, requiring awareness of both mathematical properties and rounding rules.
+- Your goal is to transform a list of integers into their nearest powers of 2. Knowing
+  the characteristics of powers of 2 will allow you to identify which number each
+  integer should round to.
+- You will be given numbers that need transformation into the closest higher or lower
+  powers of two, establishing your competency in number manipulation within defined
+  structures.
+- Your objective is to process a list of integers by identifying and replacing each
+  with the nearest power of 2. Familiarity with exponential values is essential for
+  this task.
+- Your job is to find and return the closest power of 2 for each number in a given
+  list. Understanding what constitutes a power of 2 is essential for completing this
+  accurately.
+- The aim here is to adjust a list of whole numbers so that each one represents its
+  nearest corresponding power of 2. Understanding what constitutes a power of 2 is
+  crucial.
+- You will process integers by determining the most suitable power of two for each
+  number provided in a list, requiring logical reasoning and mathematical insight.
+- In this challenge, you will take a set of integers and round each integer up or
+  down to the nearest power of 2. A solid grasp of what constitutes a power of 2 is
+  crucial.
+- Your mission entails taking a set of integers and assigning each one the nearest
+  power of two through an understanding of their numerical attributes and placement
+  in relation to nearby powers.
+- The goal is to take various integers and assign them rounded equivalents based on
+  powers of two, necessitating careful calculation and number comparison skills.
+- The aim here is to change a selection of integers into rounded figures that are
+  powers of two. This requires knowledge about numeric proximity and characteristics
+  specific to these values.
+- You are required to assess a series of whole numbers and return them as rounded
+  values corresponding to the nearest powers of 2, reflecting number theory awareness.
+- Engage with a list is composed solely of integers requiring conversion into the
+  closest power of two using your understanding of mathematical relationships between
+  whole numbers and exponentials.
+- "In this exercise, you\u2019ll transform lists of integers into their closest powers\
+  \ of 2, showcasing your ability to perform quick numerical evaluations."
+- You are asked to transform a set of integers into their nearest powers of two based
+  on proximity, emphasizing skills in rounding and number analysis.
+- You are required to analyze integer values by rounding them to their closest power
+  of two for a listed input. It necessitates an understanding of number relations
+  in powers.
+- You will work with a list of integers, changing each into the closest power of 2
+  based on specific rounding criteria. This will involve evaluating how close each
+  integer is to the powers listed.
+- "Your task is to analyze a list of integers and round them down or up to the nearest\
+  \ power of two. It\u2019s important to consider the definition and range of powers\
+  \ when making these conversions."
+- This activity involves analyzing a series of numbers and determining which powers
+  of 2 they are nearest to. The goal is to accurately convert each number according
+  to its proximity to these powers.
+- This task tests your ability to match integers with their nearest powers of 2, emphasizing
+  skills in basic mathematics and analytical thinking.
+- This assignment focuses on manipulating a series of integer inputs and aligning
+  them with the nearest valid power-of-2 outcomes through calculation.
+- In this activity, you analyze a group of numbers and determine how to round them
+  up or down to match the closest power of two values, showcasing your numerical analysis
+  skills.
+- Your challenge consists of converting a series of integers into their nearest powers
+  of two, demonstrating both understanding and application of basic math principles.
+- Using a list of integers, you will identify the nearest power of two for each number,
+  which requires logical reasoning and number sense.
+- You need to evaluate several given integers and round each one accordingly until
+  they match either the smaller or larger valid power of two based on defined criteria.
+- In this exercise, you are required to round each integer listed in the input closer
+  to the appropriate power of two. Logical comparisons play an important role in this
+  task.
+- "You\u2019ll be rounding a series of integers to their nearest corresponding power-of-2\
+  \ values. It will involve evaluating which value each integer aligns with best."
+- Analyzing a range of integer values is what this task is about. You must find their
+  nearest powers of two as part of understanding their numeric placement.
+- This activity requires you to explore a series of integers and round them to their
+  nearest powers of two, leveraging your numerical skills and knowledge of exponents.
+- As part of this task, you will take given integers and associate them with the nearest
+  powers of two by determining which one they most closely match.
+- This challenge entails analyzing a sequence of integers and identifying their closest
+  powers of two, showcasing your ability to handle numerical transformations effectively.
+- This task is about taking integers in varying forms and adjusting them to fit within
+  the range defined by powers of two through careful rounding processes.
+- You will take integers and round them to the appropriate nearest power of 2. Familiarity
+  with binary exponents can aid in completing this task efficiently.
+- This task requires you to take various integers and determine which powers of 2
+  are closest, rounding accordingly while respecting specific rules about equal distances.
+- The task involves rounding a list of integers to the nearest power of 2, requiring
+  an understanding of both powers of 2 and approximation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1444_round_power_of_two
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1444_round_power_of_two
+user_prompt_template: '{task_def}
+
+
+  {problem}'

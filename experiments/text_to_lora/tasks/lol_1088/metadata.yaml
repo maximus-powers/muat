@@ -1,0 +1,140 @@
+assistant_prefill: ''
+descriptions:
+- The task requires you to take an integer array and output another array where every
+  element is calculated as the product of all other elements from the original array.
+- This task focuses on processing lists of integers to create a new version. It involves
+  strategically multiplying elements while ensuring not to include one's own indexed
+  number in the calculations.
+- The task involves taking a list of integers and calculating a new list where each
+  element is the product of all other numbers in the original list. It tests your
+  ability to perform multiplication and understand array indexing.
+- Given an array of numbers, your role is to create an output array with results derived
+  from multiplying all other numbers at different indices together.
+- You must manipulate an array of integers by finding products that skip each individual
+  number one by one to form a new array showing relationships among the original values
+  through multiplication.
+- The focus is set on numerically transforming lists by implementing an algorithmic
+  approach to multiplications, enriching your understanding of how singular exclusions
+  affect outcomes.
+- You are engaged in a computational task where you must create an output based on
+  multiplying integer values while excluding the number currently being referenced.
+  This enhances your ability to manipulate sets of data correctly.
+- The task consists of analyzing lists of integers and generating a modified output
+  list based on multiplicative relations within the input data.
+- Your primary focus will be on reconstructing information from a collection of integers,
+  where each result hinges on excluding one number while multiplying those remaining.
+- Engaging with this task involves processing numerical lists such that outcomes hinge
+  upon understanding multiplicative principles as they relate to various indices within
+  an input structure.
+- "The task involves transforming a set of integers into a new format. The aim is\
+  \ to produce a list, with each position indicating the multiplied result of all\
+  \ other positions\u2019 numbers."
+- This task invites you to explore mathematical manipulation through integer arrays,
+  engaging in processes that require producing outcome lists rooted in unique product
+  evaluations excluding self-values at every step.
+- Your objective is to break down a list of integers and rebuild it such that each
+  element represents the combined product of all remaining elements from the original
+  list.
+- The task is about deriving a new list from a provided set of integers, specifically
+  where every item is calculated through the multiplication of other items in that
+  same list. This challenges your computational dexterity.
+- Here, you're tasked with creating a series of products derived from an input list.
+  Each position in your output will be filled by applying multiplication across all
+  but one corresponding number in the original set.
+- In this task, you will manipulate an array of integers to generate a new array.
+  Each entry in the resulting array should represent the product of all numbers except
+  the one in the same index from the original array.
+- This involves processing a sequence of numbers and finding a way to present their
+  interdependencies through multiplicative relationships that exclude self-influence.
+- The assignment entails evaluating integer lists and constructing resultant arrays
+  that represent comprehensive product calculations while systematically excluding
+  individual contributions.
+- This exercise revolves around manipulating groups of integers mathematically by
+  discovering how they can be used together through multiplication while omitting
+  singular aspects during these calculations.
+- The assignment requires transforming integers through multiplication principles.
+  Each result must stem from products that disregard any contributions from individual
+  positions within the original set.
+- The objective involves processing inputs formed by numerical sequences into modified
+  outputs, leveraging exclusive multiplicative techniques that emphasize all elements
+  save for self-referential entries.
+- The crucial skill required here is understanding how to manipulate integer arrays
+  into functional outputs by focusing on collective products while intentionally disregarding
+  specific indices.
+- The task requires deriving a result from a given numerical array based on multiplicative
+  exclusion principles, synthesizing outputs that represent variations in combinations.
+- Your mission is to reconfigure a list where every item becomes synonymous with the
+  product formed by all items excluding itself from an original collection of integers.
+- You are required to compute the product of numbers in a given list, ensuring that
+  each position in the output corresponds to the multiplied value of all the other
+  integers from the input. This requires careful arithmetic and attention to detail.
+- You need to transform a given list of numbers into a different list in which each
+  position reflects the product of every other number in that initial list.
+- This process requires you to use mathematical reasoning with lists, taking into
+  account how multiplicative effects can differ when single elements are ignored repeatedly.
+- You are to generate a transformed list from an existing number series where each
+  number becomes the product derived from excluding itself from multiplication with
+  all other numbers. Understanding array manipulation aids this task.
+- You are asked to process a list by generating another list that represents the product
+  of all remaining numbers for each index. This involves understanding how elements
+  interact within an array context.
+- This task consists of taking an array of numbers and producing another array where
+  each number is derived from multiplying every other number in the input array together.
+- Engage with a set of integers and create a fresh set that reflects the product results
+  where each entry takes into account all entries except the one aligned with it numerically.
+- "For this task, you will utilize multiplication to reconfigure a list by removing\
+  \ one integer\u2019s contribution to form new results for each position."
+- You will be given a set of integers and your job is to derive new integers from
+  the products of every other integer in the list. Strong mathematical skills and
+  an understanding of sequences are important here.
+- Your goal is to process a list by replacing each element with the product of all
+  other elements in that list, showcasing your numerical computation skills.
+- You'll undertake an analytical journey through numeric operations designed around
+  producing output lists based on interaction rules, notably focusing on exclusionary
+  criteria tied to their positioning within original lists.
+- This task requires you to analyze a given list of integers and compute a corresponding
+  output where each element is calculated as the product of every other integer in
+  the input list.
+- The challenge is centered around reconstructing a list based on multiplicative terms
+  from given integers while excluding self-contributions at each index.
+- Here, you're tasked with recalibrating numerical data through an analysis process
+  that generates outputs built upon multiplicative functions between assigned integer
+  positions.
+- The objective is to analyze a list of numbers and produce a transformed list based
+  on multiplication rules that consider all but one number at a time.
+- This task challenges you to create a new integer list based on the product of elements
+  excluding each position in the initial list. Calculating products and handling data
+  structures is crucial for success.
+- The goal is to generate a list where each element is formed by multiplying all numbers
+  from an input list, except for the number at its index.
+- "The focus is on procuring products within arrays\u2014specifically, you will ascertain\
+  \ new values through multiplications and sum them up appropriately across their\
+  \ original series while skipping self-referencing."
+- You'll engage with lists by calculating outputs where each number becomes significant
+  only when interacting with others through multiplication, enhancing your quantitative
+  assessment abilities along with strong critical thinking.
+- Delve into mathematical operations by reconfiguring an existing sequence of numbers
+  to yield new findings based on multiplications that consider all components but
+  one at each interval.
+- "This activity aims at leveraging numerical lists where outputs directly depend\
+  \ on products formed by incorporating all items but the current one\u2014highlighting\
+  \ your skills in arithmetic logic and object manipulation."
+- In this task, you'll utilize your mathematical skills to analyze an integer list,
+  producing a final product list based on specific multiplication criteria for each
+  index.
+- In this task, the focus lies on creating a new numerical array through specific
+  multiplication rules that involve all integers minus the one located at each index.
+- This task requires identifying multiplicative outputs for each integer within an
+  input roster, providing insight into the collective impact of other integers when
+  excluded from computations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1088_array_of_products
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1088_array_of_products
+user_prompt_template: '{task_def}
+
+
+  {problem}'

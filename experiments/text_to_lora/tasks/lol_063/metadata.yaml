@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- You are required to select and present a subset of items from a list, beginning
+  from the first item and continuing until the specified count is reached.
+- The challenge requires familiarity with operations involving lists where you will
+  select several leading components based on an integer directive.
+- In this activity, you'll be tasked with filtering through a list to retrieve its
+  beginning segment according to an integer index.
+- The objective is to extract and display the top section of a list according to a
+  specified integer input.
+- In this assignment, you'll retrieve the first few entries from a given list based
+  on an integer input. The challenge lies in accurately understanding the relationship
+  between that integer and the list's indexing.
+- You are tasked with selecting a specific number of elements from an array, beginning
+  from the first item.
+- You will navigate through a set of items and produce an output based on criteria
+  that dictate how many initial segments you should focus on.
+- In this task, you will identify how many items to take from the start of a list
+  and return those items as your output.
+- This task is about identifying how many items to extract from a list and ensuring
+  you accurately return that portion in sequence.
+- Here, your job is to work with lists by segmenting them based on length specifications
+  provided through numeric inputs, ensuring that what you capture begins at the top
+  of this collection.
+- The focus of this task is on extracting a specified number of items from an array-like
+  structure. Careful attention to detail is important as you identify which elements
+  to return.
+- In this task, your focus is on choosing elements from a list up to a specified count
+  indicated by an integer input.
+- This task involves extracting elements systematically; your objective is to gather
+  the first few items dictated by an integer from the provided array.
+- This task engages you in processing inputs that include both numbers and lists,
+  helping you practice selection and extraction skills based on provided criteria.
+- You are required to parse through a list using an integer as a guiding threshold
+  to isolate and report only those items that fall within your specified range.
+- The aim here is to accurately capture and return entities from a list per an integer
+  detail that states how many elements to include.
+- You need to focus on a list and return only its initial items up to a certain count.
+  The challenge lies in correctly interpreting how many to take based on the initial
+  input.
+- You need to exhibit your analytical skills by selecting the top items from a list,
+  constrained by a specified integer that informs how many to take.
+- The challenge lies in accessing and providing the first segment of list data dictated
+  by an integer value associated with that list.
+- Your focus should be on taking elements that appear at the beginning of a list,
+  aligned with a number that specifies how many should be gathered.
+- You must efficiently navigate through an array to output just the stipulated number
+  of leading elements as defined by your numeric reference.
+- You are expected to analyze a numeric cue and use it to slice a portion off the
+  start of a list provided in the input.
+- Your assignment takes place within data structures where you must demarcate and
+  extract parts of lists according to numeric guidelines given for how many items
+  to pull out.
+- This task is all about determining how many starting elements you need from a provided
+  list. You will demonstrate your skills in list management by accurately selecting
+  those elements.
+- In this assignment, you'll be extracting specific leading elements from arrays according
+  to numerical directions given with your input data.
+- You are tasked with identifying and listing the first portion of a series based
+  on numerical criteria, effectively filtering out extraneous elements beyond that
+  range.
+- Your responsibility is to take an input number and determine how many initial values
+  to pull from an array structure.
+- In this task, you'll need to demonstrate comprehension and application of basic
+  list operations by selecting elements according to an identified limit presented
+  numerically.
+- Your task involves extracting a specified number of elements from a provided list,
+  starting with the first element.
+- The focus of this task is on recognizing how many items to select from the front
+  of a list, highlighting your proficiency in basic sequential data handling.
+- In this task, you need to identify and list a portion of items from an array. This
+  involves counting how many to take and ensuring you start from the first element.
+- "In this exercise, you\u2019ll be tasked with parsing through a list and using a\
+  \ numeric prompt to determine how many top elements should be returned."
+- The job involves taking a defined number of elements from the start of a list, which
+  will help reinforce your understanding of list manipulation.
+- This task requires attention to detail as you retrieve and present a defined count
+  of items from the start of provided lists.
+- Your challenge will require precise engagement with lists, where you must draw out
+  initial components in accordance with set numeric limits.
+- You will be asked to extract a defined set of initial entries from a larger group,
+  emphasizing straightforward selection techniques in problem-solving.
+- "You will engage with two components\u2014a numerical guide for quantity and a sequence\u2014\
+  to yield an answer consisting only of initial elements defined by that number."
+- "You are tasked with working in tandem with two inputs\u2014an integer and an array\u2014\
+  to pinpoint and compile a specific number of leading entries."
+- In this activity, you're asked to utilize the first few entries from a given array
+  by counting how many entries you should take, as indicated by an integer.
+- The challenge here is to efficiently list out portions of data stored in arrays,
+  taking only the number of items specified by an integer input.
+- You will engage with lists and understand how to efficiently take out the first
+  few items defined by another integer input.
+- This is a straightforward extraction task requiring attention to detail as you summarize
+  parts of a longer list based on given instructions defined by a numerical indicator.
+- The essential task here is slicing lists to showcase a specific quantity of elements,
+  commencing from the first one.
+- This exercise involves extracting leading items from a list. You are told how many
+  items to take using an accompanying integer value.
+- The goal here is to extract some initial items from a list based on a numeric input.
+  This task emphasizes your ability to navigate and manipulate lists effectively.
+- The goal of this task is to slice a list according to a specified length, where
+  you will output only the leading section as defined by the given number.
+- You will receive an input that specifies how many entries to take from a list and
+  which list to take them from. The task is simply to identify those entries at the
+  start of the list.
+- 'The challenge is to work with two inputs: a number and a collection of items. Your
+  responsibility is to retrieve and display the initial elements from that collection
+  according to the given number.'
+ds_kwargs:
+  path: Lots-of-LoRAs/task063_first_i_elements
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task063_first_i_elements
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Be prepared to analyze sentence structures from clinical trials, targeting those
+  that reveal treatment efficacy or patient health status results. Accuracy in identifying
+  relevant terms is key here.
+- The goal is to sift through clinical study sentences to find and compile phrases
+  that discuss important outcomes. You will rely on your ability to recognize relevant
+  medical terms and concepts.
+- Review sentences that describe the impacts of medical treatments and extract relevant
+  phrases indicating patient outcomes as stated in the study.
+- Your objective is to sift through study sentences and emphasize phrases connected
+  to clinical or safety evaluations of new therapies in patients.
+- The aim of this task is to dissect research narratives and pull out phrases that
+  offer insights into the outcomes measured during medical trials.
+- This task involves carefully examining study reports to extract information about
+  treatment outcomes, focusing on descriptive phrases.
+- The objective is to collect specific phrases that inform about measured results
+  or reactions within participants in recent health studies.
+- As part of this exercise, you will identify and compile relevant outcome-related
+  phrases from a medical report sentence, paying strict attention to contextual clarity.
+- You will go through a report sentence to capture relevant phrases related to study
+  outcomes, focusing on what was learned about patient treatments.
+- You will analyze a study report to find and list phrases that provide information
+  about the various effects of medical treatments on participants.
+- Your task is to parse sentences from medical studies for content that discusses
+  the results of interventions on participants. Extract what relates specifically
+  to outcomes such as health metrics or notable events.
+- The objective is to sift through the provided text and pinpoint phrases that convey
+  outcome-related information from a medical study.
+- Identify phrases in sentences that reveal the outcomes of treatments in medical
+  research. This activity necessitates understanding what constitutes relevant outcome
+  information.
+- Your task is to extract specific information regarding outcomes from medical study
+  reports. This involves identifying key phrases that relate to patient measurements,
+  intervention assessments, or any relevant biological or behavioral results.
+- The task requires you to review sentences related to health studies and pick out
+  descriptive phrases that illustrate measurable outcomes.
+- This task focuses on dissecting a statement from medical research to pinpoint phrases
+  that reflect the effectiveness or results of treatment interventions.
+- Your role is to pick out outcome-focused phrases from medical research reports,
+  ensuring you capture the essence of each outcome discussed.
+- Focus on isolating phrases from a medical study that reveal findings about patient-related
+  outcomes while omitting irrelevant numerical data.
+- In this task, you will analyze a medical study's text to find phrases highlighting
+  study outcomes, such as treatment effectiveness or patient responses.
+- In this task, you will isolate crucial outcome-related language from medical study
+  descriptions, helping better understand the impact of interventions on participants.
+- Review text segments for outcomes associated with interventions by identifying systematic
+  phrases showing how treatments have affected patients' health statuses.
+- Capture essential phrases regarding treatment impacts from specified sentences,
+  highlighting those crucial for understanding clinical findings.
+- You will assess statements from research reports to reveal phrases associated with
+  patient or intervention outcomes, needing an understanding of what constitutes an
+  outcome description.
+- In this task, you need to identify phrases indicating the outcomes of medical trials
+  based on various interventions mentioned in the provided text.
+- In this task, you will sift through study descriptions to extract relevant phrases
+  that indicate the outcomes measured in a medical trial. You'll need a good grasp
+  of medical terminology and research context.
+- Your objective is to sift through study report sentences and pinpoint phrases that
+  detail the outcomes of treatments being investigated. Familiarity with medical research
+  language will aid in this process.
+- This involves interpreting sentences from medical research, focusing on finding
+  and listing phrases that detail outcomes, which demands attention and comprehension
+  skills.
+- You will need to identify specific informational phrases in medical reports that
+  describe how treatments performed concerning studied outcomes for participants.
+- In this task, you will sift through a sentence from a study report to pinpoint phrases
+  that highlight the results of a medical treatment.
+- Your role is to extract relevant outcome-related phrases from medical study descriptions.
+  This includes attention to effects on patients, intervention effectiveness, and
+  significant results, while avoiding data interpretations.
+- The objective here is to read a study summary and record specific outcome-related
+  phrases that showcase what was measured or observed during the research.
+- Delve into study report sentences, locating phrases that provide insights into the
+  results of medical treatments or measurements taken during research.
+- In this role, identify descriptive phrases from sentences about disease treatment
+  methodologies concerning their outcomes. Emphasizing human health impacts is essential
+  in your extractions.
+- Work through the provided sentences to find and note parts that mention outcomes
+  associated with medical studies, ensuring focus on the content without extraneous
+  details.
+- Your task is to extract phrases from a medical study report that indicate the outcomes
+  related to treatment effectiveness or patient health results.
+- Focus on recognizing key phrases in given texts that relate to the effectiveness
+  or results of medical interventions tested in studies.
+- The focus here is on identifying phrases within a medical context that indicate
+  various treatment outcomes. Familiarity with key terms related to patient health
+  measures will be crucial for this task.
+- This task involves reading through research findings and pinpointing key statements
+  that highlight the results of medical treatments.
+- Your assignment is to isolate impactful outcome-related statements in medical studies,
+  highlighting your capability to evaluate and summarize scientific findings succinctly.
+- Your objective is to isolate phrases from research sentences that indicate treatment
+  results or effects. Success in this task requires discernment and familiarity with
+  outcome context.
+- In this task, you'll engage with texts from medical studies, focusing on zeroing
+  in on phrases linked to outcomes observed during clinical assessments.
+- Your role here is to identify phrases that encapsulate important findings from medical
+  studies, emphasizing treatment effects and patient responses.
+- For this task, look at medical report sentences to identify and record phrases that
+  mention results or effects of interventions, which may include various patient outcomes.
+- You will be tasked with reading through summaries of medical studies in order to
+  gather and list meaningful phrases related to their outcomes.
+- Tasked with dissecting relevant information from a study's finding, you'll isolate
+  phrases that specifically address the effects observed in participant groups.
+- In this task, you will analyze sentences from medical studies to pick out descriptive
+  phrases that convey the outcomes of treatments. It requires a good understanding
+  of study design and outcome evaluation.
+- Your task involves finding and cataloging phrases in medical text that inform about
+  various patient-related outcomes resulting from experimentations.
+- Seek out and list phrases from the given sentence that reveal outcomes of a medical
+  intervention, ensuring you capture only relevant health information.
+ds_kwargs:
+  path: Lots-of-LoRAs/task181_outcome_extraction
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task181_outcome_extraction
+user_prompt_template: '{task_def}
+
+
+  {problem}'

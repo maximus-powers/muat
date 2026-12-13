@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- This task involves applying clinical knowledge to answer questions related to health
+  and medical concepts, requiring familiarity with human physiology and diseases.
+- Your focus should be on translating medical knowledge into applicable answers, discerning
+  accurate information from potentially misleading options within the questions.
+- You will be evaluating clinical questions focused on various health topics, calling
+  for an understanding of anatomy, pathology, and treatment protocols.
+- The aim of this task is to evaluate your professional knowledge in clinical settings.
+  Each question demands accurate identification of medical principles and the relationships
+  between various health factors.
+- This assignment necessitates analytical thinking within the field of medicine, as
+  you identify the right responses based on clinical evidence and standards.
+- This task challenges you to demonstrate your grasp of clinical concepts by discerning
+  the correct answer from a set of choices based on medical knowledge.
+- The task challenges you to utilize your comprehensive knowledge of healthcare to
+  answer questions correctly, covering a range of topics within the field of medicine.
+- The task requires synthesizing your comprehension of clinical facts to discern which
+  provided statements accurately reflect established medical knowledge.
+- You will assess questions revolving around clinical guidelines and practices, using
+  your understanding of health care to deduce correct answers effectively.
+- Approach this task by tapping into your clinical background. Knowing key details
+  about medical conditions will aid you in making the correct selections based on
+  provided scenarios.
+- Engage with questions centered on clinical knowledge where your ability to recall
+  and apply medical facts is essential for selecting the appropriate answer.
+- Your responsibility involves analyzing a series of statements related to health
+  knowledge and identifying the one that best reflects true medical information.
+- The goal here is to demonstrate your grasp of clinical knowledge by addressing questions
+  that require you to apply what you know about healthcare and patient care.
+- You need to leverage your understanding of healthcare issues by selecting the right
+  answer pertaining to the domain of clinical knowledge provided in each question.
+- Engage with a set of questions designed to evaluate your grasp of critical health
+  knowledge, where logical reasoning and familiarity with clinical facts are essential.
+- Your responsibility here is to discern accurate medical information presented in
+  question form, highlighting your competency in understanding patient care dynamics.
+- This assessment revolves around real-world clinical situations, testing your ability
+  to analyze and respond accurately based on established healthcare knowledge and
+  principles.
+- You will face inquiries that relate to core clinical knowledge. It's about matching
+  the queries with your familiarity with relevant medical information.
+- The objective is to resolve clinical questions that require analytical skills and
+  a solid foundation in medical principles to determine the best choice available.
+- "Prepare to engage with topics related to disease management, assessment techniques,\
+  \ and potential complications\u2014crucial areas within the field of healthcare\
+  \ that demand attention."
+- The task involves assessing knowledge in clinical subjects, requiring the application
+  of medical concepts and terminology to answer specific questions accurately.
+- In this role, you will sift through various clinical assertions and determine which
+  one accurately aligns with recognized medical standards.
+- Your task is centered around comprehending clinical aspects and selecting the response
+  that accurately reflects established medical truths.
+- Your task involves answering questions related to clinical knowledge by selecting
+  the accurate statement among several options provided.
+- Engage in a test of your clinical knowledge where recognizing the accuracy of information
+  within medical-related queries is essential for success.
+- This endeavor requires not just rote memorization but also an application of clinical
+  principles as you tackle questions designed to assess your understanding of specific
+  health topics.
+- Your task involves synthesizing knowledge from various areas of medicine to choose
+  the most appropriate answers to clinical questions presented.
+- The activity centers around making informed choices based on your grasp of medical
+  information, indicating a strong background in patient care practices.
+- Your job is to interpret clinical questions and select the most accurate response
+  that demonstrates a clear understanding of healthcare topics.
+- In this exercise, you need to utilize your background in clinical knowledge to resolve
+  inquiries about medical issues, demonstrating your expertise in health-related subjects.
+- This task challenges you to apply your familiarity with clinical practice by identifying
+  correct statements from those presented in multiple-choice format.
+- This task requires critical thinking in a healthcare context as you assess each
+  question and match it with your understanding of clinical practices.
+- You will encounter a series of questions pertaining to clinical practices. Your
+  role is to critically evaluate each question and select the answer that best reflects
+  medical standards.
+- Leverage your understanding of health sciences to explore questions that test not
+  only recall but also application of critical thinking in a clinical context.
+- You will navigate through questions about medical concepts, needing both practical
+  knowledge and theoretical understanding for effective decision-making.
+- You are expected to answer questions that involve assessing clinical scenarios or
+  definitions. Being well-versed in medical facts is essential for effective evaluation
+  of each scenario presented.
+- Engaging with these questions will demonstrate your depth of knowledge in clinical
+  settings. It requires you to analyze each question through a medical lens to arrive
+  at informed choices.
+- This requires you to be keenly aware of various aspects of healthcare and apply
+  that insight to answer questions accurately as it pertains to clinical practice.
+- Engage with clinical questions that require fundamental medical knowledge and make
+  informed judgments about various situations in patient management.
+- Engage with this task by utilizing an evidence-based approach regarding medical
+  conditions. Your responses should stem from solid clinical knowledge pertinent to
+  patient care.
+- Identify key elements within presented clinical scenarios and apply relevant theoretical
+  knowledge to select the most fitting responses based on established healthcare practices.
+- This task involves using clinical reasoning to identify the correct solution to
+  a medical question, which demonstrates your understanding of healthcare principles.
+- This task requires you to engage critically with various medical queries. A thorough
+  understanding of clinical terminology and underlying scientific principles helps
+  facilitate accurate response selection.
+- Dive into a series of medically-themed questions, where you must utilize both theoretical
+  knowledge and practical insights to make informed selections.
+- The objective is to demonstrate your understanding of clinical topics by identifying
+  which statements are true or false in the realm of health and medicine.
+- Address questions rooted in common healthcare scenarios, utilizing your understanding
+  of clinical science as a basis for making informed choices.
+- Engage in a test of your medical insight by responding to questions that require
+  familiarity with clinical data, research, and best practices in medicine.
+- This task involves interpreting clinical scenarios and selecting answers that accurately
+  reflect true medical knowledge and practices within healthcare settings.
+ds_kwargs:
+  path: Lots-of-LoRAs/task685_mmmlu_answer_generation_clinical_knowledge
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task685_mmmlu_answer_generation_clinical_knowledge
+user_prompt_template: '{task_def}
+
+
+  {problem}'

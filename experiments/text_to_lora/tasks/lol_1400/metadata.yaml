@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- Look at the core truth in the statement and use it as a springboard to devise answers
+  that misinterpret the information presented in the question.
+- Utilize your ability to reinterpret facts creatively by producing improper yet inventive
+  responses that highlight a playful twist on conventional understanding.
+- The challenge involves taking factual statements and constructing an array of possible
+  incorrect answers, emphasizing creativity while remaining in the topic realm.
+- Your focus will be on generating an array of implausible responses that resonate
+  with the question, all while utilizing factual information as your starting point.
+- You will be challenged to formulate erroneous responses to questions by twisting
+  true facts, ensuring a logical connection to the context but maintaining incorrectness.
+- Your challenge here is imaginative deception; provide alternatives that bear some
+  relation but falter in truth as precise answers, showcasing your creativity.
+- Craft false assertions in response to specific questions, leveraging factual information
+  as a backdrop. The objective is to make your answers sound applicable but ultimately
+  wrong.
+- Your task is to create incorrect yet plausible responses to specific questions based
+  on a true factual statement.
+- The objective revolves around inventing misleading ideas that might seem appropriate
+  at first glance but are far from accurate based on the established truth.
+- Develop inventive mistakes in response to direct questions while considering true
+  statements. This necessitates an understanding of both the subject matter and the
+  art of misdirection.
+- Use your creativity to come up with wrong answers that sound plausible yet contradict
+  the true statement provided.
+- You need to think critically about the relationship between the question and the
+  true statement, then generate several incorrect responses that fit those parameters.
+- Engage in this thought-provoking task focused on generating fanciful incorrect answers,
+  steering away from truth into imaginative territory tied back to genuine queries
+  posed.
+- Dive into creative thinking by twisting proven information into erroneous possibilities
+  that address specific questions while remaining off-mark.
+- Generate various incorrect responses to questions based on factual statements. The
+  skill needed here is a playful manipulation of language and concepts to create believable
+  inaccuracies.
+- This activity encourages you to reflect on potential answers that would not be true
+  if questioned based on existing facts. Think outside the box for humorous twists
+  and turns.
+- You need to demonstrate a unique skill of creating misleading responses rooted in
+  fact while straying far from correctness relative to the core questions asked.
+- Your focus should be on creatively generating wrong answers that have some semblance
+  of connection to the posed question while being clearly mistaken when analyzed deeper.
+- This exercise involves generating false answers that have a connection to the provided
+  question, but do not align with the facts given. Utilize your imagination to create
+  unexpected responses.
+- The goal is to devise false answers that seem plausible based on a factual statement,
+  even though they do not correctly address the question posed.
+- Approach this task by deriving series of false completions for each inquiry, ensuring
+  that they connect back to true statements while being fundamentally flawed.
+- The focus of this task is on generating incorrect options in response to questions
+  by leveraging true statements while ensuring they appear relevant and conceivable.
+- In this task, you'll need to invent some incorrect options for an inquiry that are
+  loosely associated with provided factual information, ensuring they don't make logical
+  sense in the context.
+- The objective is to generate inaccurate responses based on a question paired with
+  factual information. The answers should be plausible yet wrong in the context.
+- This task calls for generating a list of incorrect responses aligned with the concepts
+  from the provided statements but distinctly diverging from their truthfulness.
+- The goal here is to creatively misinterpret factual information by generating answers
+  that sound reasonable yet diverge from truth in their essence.
+- Here, your focus is on crafting incorrect responses that relate back to a specific
+  fact and question. It's important that these inaccuracies still feel relevant within
+  the context provided.
+- This task emphasizes generating misleading responses associated with a question
+  rooted in factual information. Understanding context will guide your creative approach.
+- This activity revolves around producing imaginative incorrect answers in response
+  to questions. Leverage your knowledge and imagination to produce fanciful alternatives
+  rather than factual accuracy.
+- In this task, your objective is to illustrate creative thinking by developing responses
+  contrary to known facts while still maintaining some semblance of relevance to the
+  given questions.
+- Your focus should be on crafting wrong answers that sound plausible. The key is
+  to understand the context and apply your creativity effectively.
+- Your role here is to form responses based on a wrong interpretation of facts tied
+  to exactly stated questions. The goal is for your answers to be incorrect but plausible.
+- You are tasked with coming up with possibilities for incorrect answers while being
+  inspired by true facts related to specific questions. Balance creativity with contextual
+  misunderstandings.
+- The goal is to use logical reasoning and creative thought processes to formulate
+  responses that sound credible but ultimately miss the mark in terms of accuracy.
+- "You\u2019ll engage in generating erroneous responses grounded in factual knowledge.\
+  \ The challenge is ensuring your answers stay on theme while purposefully veering\
+  \ off from the truth."
+- You are prompted to think beyond the obvious by providing irrelevant yet imaginative
+  answers that relate superficially to a specific fact and question prompt.
+- Your mission involves fabricating responses that could sound reasonable but ultimately
+  fail to answer the question accurately while drawing from related statements.
+- Your role is to distort accurate information into incorrect statements that still
+  relate back logically to the topics at hand, merging creativity with critical analysis
+  of knowledge.
+- This task is about deriving comical or nonsensical answers for specific queries
+  rooted in real statements, pushing creative thinking beyond usual boundaries of
+  correctness.
+- Explore the given fact and create several dubious responses that could fit the context
+  of the original question but are misinformed.
+- In this activity, you're expected to create erroneous answers based on a true statement
+  linked to each question. Your responses should be inventive and show a clear misunderstanding
+  of the original fact.
+- You need to think creatively to provide wrong answers that relate to a given question,
+  while using a true piece of information as a guideline.
+- Here, you're required to think critically and creatively as you devise responses
+  that reflect an understanding of the topic while intentionally misinterpreting it.
+- Your job is to produce incorrect responses related to a question by leveraging a
+  true fact. Focus on how the answers may sound relevant but are ultimately wrong.
+- Your challenge is to think outside the box and invent responses that are tangentially
+  related but ultimately incorrect based on provided facts.
+- "This task emphasizes generating falsehoods grounded in factual understanding\u2014\
+  combining comprehension with creativity to produce misleading yet relevant results."
+- Here, your mission is to derive incorrect answers from a true premise related to
+  the question posed. This requires synthesizing information in a way that creates
+  plausible yet wrong conclusions.
+- Here, you'll need to innovate by producing responses that twist factual information
+  into incorrect completions, thereby crafting misleading impressions regarding the
+  original inquiry.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1400_obqa_incorrect_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1400_obqa_incorrect_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

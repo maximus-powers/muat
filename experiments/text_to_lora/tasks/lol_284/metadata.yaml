@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- Your mission is to categorize different movie reviews by understanding whether they
+  express satisfaction or dissatisfaction with the films covered.
+- The task requires you to evaluate the sentiments behind movie reviews and label
+  them as either positive or negative based on the reviewers' impressions.
+- Assess the tone and language used in movie reviews to identify their sentiment.
+  Classify them accordingly into either a positive or negative category.
+- Engage with movie reviews critically by identifying key phrases and sentiments.
+  Classify each review based on whether it expresses enjoyment or disappointment.
+- Engage with the content of a movie review to discern its overall sentiment. Investigate
+  how the reviewer describes characters, plot, and themes to ascertain if they had
+  a positive experience.
+- From a selection of reviews, gauge the sentiment expressed and categorize them reliably
+  as either favorable or unfavorable towards the films mentioned.
+- This task involves synthesizing information from various movie reviews to identify
+  whether they express enthusiasm for a film or voiced disappointments, guiding your
+  classification approach.
+- "Classify movie reviews by identifying whether they reflect a positive sentiment\
+  \ towards the film or reveal dissatisfaction according to the reviewer\u2019s opinions."
+- Assess the overall opinion expressed in given movie reviews, marking them as either
+  positive or negative based on your evaluation of the content.
+- Your job is to listen to what reviewers are saying about movies through their written
+  expressions and classify those sentiments as positive or negative based on tone
+  and context.
+- Focus on the key phrases in each movie review to determine whether they present
+  a commendable view or a disapproving stance toward the film.
+- You'll be tasked with understanding the implications of what reviewers say about
+  movies and identifying whether their attitudes are overall positive or negative.
+- Your task involves evaluating movie reviews to determine whether their sentiment
+  is positive or negative based on the content provided.
+- Evaluate whether each review exhibits more praise or criticism for the film and
+  then classify appropriately as positive or negative.
+- You need to classify a movie review by recognizing cues of satisfaction or dissatisfaction
+  within the text and decide on its overall sentiment.
+- Investigate the sentiments behind multiple movie reviews. Your role is to determine
+  whether each review expresses satisfaction with the film or highlights critical
+  viewpoints.
+- The task entails sorting through movie evaluations to identify whether they express
+  enjoyment for the film or frustration, helping determine viewer satisfaction levels.
+- This task involves examining provided reviews and identifying if they reflect a
+  positive or negative perspective on the film discussed.
+- Read through several reviews while being attentive to both overt praise and latent
+  discontent present in writing. Aim to categorize each review as either positive
+  or negative based on these observations.
+- Your objective is to read movie reviews critically and identify their sentiment.
+  This requires carefully considering the reviewer's emotions, the specific points
+  made, and how they reflect their overall impression of the movie.
+- In this activity, you will analyze movie reviews, focusing on their content to classify
+  them as either favorable or unfavorable.
+- Your task involves analyzing movie reviews and determining whether the sentiments
+  expressed are mainly positive or negative. Focus on the language and overall tone
+  of the review to categorize it accurately.
+- Your assignment consists of evaluating film critiques for their expressed feelings
+  toward those films. Classify each review as positive or negative depending on its
+  overall impression.
+- "Your challenge here is to assess movie reviews critically, identifying their emotional\
+  \ tone\u2014whether they convey respect and admiration for a film or dissatisfaction\u2014\
+  and categorize them accordingly."
+- "The objective is to assess the given movie review and identify how the reviewer\
+  \ feels about the film\u2014whether they enjoyed it or found it disappointing."
+- "In this task, your role is to classify movie reviews into two distinct categories\
+  \ based on the reviewer\u2019s sentiments: those that are appreciative of the film\
+  \ and those that are critical."
+- By reading through various movie reviews, you'll gauge the overall opinion conveyed
+  and appropriately classify them as either supportive or critical of the film.
+- You will examine several movie critiques to identify whether they express approval
+  or disapproval of the films, classifying them accordingly.
+- Engage with a set of movie reviews to determine how well each one conveys its opinion,
+  categorizing them based on positivity or negativity in their evaluations.
+- You will interpret movie reviews to recognize the tone and main messages, categorizing
+  them as either supporting or disparaging towards the film.
+- In this task, you're tasked with interpreting movie reviews. You need to understand
+  the underlying sentiment expressed, classifying each review as either positive or
+  negative.
+- This task asks you to interpret various reviews and designate them as either positive
+  or negative by considering the opinions and words used by reviewers.
+- 'Analyze the language and emotion in the movie review to classify it into two distinct
+  categories: positive feedback or negative criticism.'
+- Your objective is to assess the subjective opinions found in movie reviews. Determine
+  whether each review aligns more with a positive outlook or a negative critique.
+- Survey different film reviews, focusing on sentiment analysis. By interpreting language
+  cues about enjoyment or dissatisfaction, categorize each one succinctly as positive
+  or negative.
+- You'll evaluate several pieces of feedback on movies with an aim to understand their
+  general tone, helping you categorize them into positive or negative sentiments based
+  on expressed views.
+- You will be given various movie reviews and your job is to judge the overall sentiment
+  expressed in each review, categorizing them accordingly.
+- The goal is to discern the mood of a movie review by looking for positive or negative
+  phrasing that indicates how much the reviewer liked or disliked the film.
+- The goal is to analyze provided movie reviews and determine whether the sentiment
+  expressed is favorable or unfavorable toward the film.
+- Analyze opinions expressed in film reviews, focusing on words and phrases that hint
+  at overall enjoyment or displeasure, leading you to classify them as positive or
+  negative.
+- Identify the overall sentiment in multiple movie critiques, determining whether
+  they lean towards a positive portrayal or a critical stance on the film.
+- Analyze the sentiments in various movie reviews. Your goal is to determine whether
+  they appreciate or criticize the film being discussed.
+- Evaluate a set of film reviews to determine how effectively they convey enjoyment
+  or frustration. Consider aspects like story quality, acting, and overall message
+  in your assessments.
+- In this task, you'll explore a range of movie reviews. Assess whether the language
+  used signifies pleasure with the film or dissatisfaction, categorizing accordingly
+  into positive or negative.
+- Take note of how reviewers articulate their thoughts about films, ensuring you classify
+  each review based on its general sentiment toward the work discussed.
+- Assess how well-received a film was according to its review by identifying sentiments
+  that express delight or discontent in relation to its quality.
+- "Your task is to interpret and categorize various film critiques by identifying\
+  \ their overall sentiment\u2014positive for admiration and negative for critique\
+  \ or dissatisfaction."
+- Categorize film reviews by discerning whether they capture an enthusiastic response
+  to the film or reflect disappointment, enhancing your grasp of opinion analysis.
+ds_kwargs:
+  path: Lots-of-LoRAs/task284_imdb_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task284_imdb_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

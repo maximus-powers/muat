@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- You are tasked with understanding and responding to questions about significant
+  world facts that reflect current societal trends and behaviors.
+- Engage with inquiries centered on world data, requiring quick recollection of significant
+  numbers related to various countries and topics.
+- Your role involves discerning factual information on various global issues. An understanding
+  of social statistics across regions will significantly contribute to your ability
+  to choose correctly.
+- Engage with queries exploring various global contexts; this involves utilizing your
+  analytical skills to recognize key truths from a collection of provided statements.
+- You need to actively engage with questions concerning global metrics and events,
+  synthesizing your understanding of various facts to form a clear answer.
+- You will assess various statements and determine their truthfulness based on the
+  most accurate information available related to global events and trends.
+- Engage in a task that assesses your ability to recall significant statistics related
+  to global challenges, requiring an understanding of historical and contemporary
+  contexts.
+- This task requires you to respond accurately to fundamental questions about the
+  world, demonstrating your grasp of essential data trends.
+- Examine and respond to factual inquiries exploring worldwide phenomena by producing
+  correct numerical representations linked to various aspects of life across nations.
+- Engage with queries investigating public opinions and behaviors globally. Highlight
+  your understanding of global issues such as corruption, punishment in education,
+  and economic growth.
+- You need to assess claims about global indicators like homelessness, military spending,
+  or internet usage, drawing on your knowledge of relevant statistics.
+- Here, you should recall data related to prevalent global statistics and views, indicating
+  a need for a broad awareness across various fields of knowledge.
+- Your responsibility is to engage with factual inquiries about global matters while
+  utilizing your knowledge of statistics and their implications for understanding
+  different societies.
+- The goal involves decoding significant global information presented through questions
+  that demonstrate important aspects of population studies and social dynamics.
+- Draw from your knowledge of global affairs to determine the truthfulness of presented
+  statements regarding social phenomena in various countries.
+- The focus here is on your comprehension of everyday life worldwide, as you connect
+  your knowledge with real-world data and events.
+- The task involves identifying accurate statements about global facts and statistics,
+  requiring an understanding of social issues and historical data.
+- This task focuses on your ability to comprehend and interpret data about global
+  health and societal trends, necessitating informed decision-making.
+- You'll be navigating various inquiries linked to global occurrences, highlighting
+  the importance of being informed about key statistics and public sentiment over
+  time.
+- Your ability to process and evaluate statements about worldwide issues is tested,
+  as you discern which options represent factual data accurately.
+- Prepare to delve into critical questions regarding demographics, as this task assesses
+  your knowledge about worldwide statistical realities.
+- This exercise challenges you to synthesize information relating to global data and
+  derive a conclusion based on your understanding.
+- "You are tasked with providing concise answers concerning the public\u2019s perception\
+  \ on significant matters such as media censorship or societal acceptance of diversity\
+  \ based on statistical evidence."
+- You are expected to demonstrate your understanding of global perspectives by interpreting
+  survey results and demographic data.
+- You will be exploring questions related to world demographics and health, requiring
+  a grasp of relevant data.
+- Respond to questions emphasizing statistical insights into human behavior across
+  nations. This task demands familiarity with survey results and social research methodologies.
+- Your task involves answering questions related to global statistics and facts, which
+  requires knowledge about various countries and significant social issues.
+- This task revolves around gauging your understanding of worldwide issues through
+  thoughtful consideration of related statistical claims.
+- This task tests your ability to remember and articulate significant world statistics
+  when prompted by specific inquiries relating to demographics or economic performance.
+- You will need to process questions concerning worldwide issues affecting public
+  perception and behavior, demanding familiarity with the underlying data sources.
+- This task involves interpreting information about different countries in relation
+  to social issues. Drawing upon your knowledge of history and statistics will guide
+  you as you answer.
+- Your focus will be on answering questions that require statistical knowledge while
+  considering various societal indicators that affect different populations.
+- Find and share correct numerical data related to the world's demographics, economies,
+  and cultural beliefs based on specific questions posed.
+- The task involves answering questions related to global statistics and facts, requiring
+  knowledge of demographic trends and current events.
+- You are tasked with delving into inquiries about significant global matters while
+  relying on an understanding of both historical contexts and modern data interpretations.
+- "Analyze comparative claims about countries\u2019 situations based on quantitative\
+  \ measures or public sentiments prevalent in specific years or periods."
+- Here, you will analyze questions about societal beliefs and phenomena, utilizing
+  your grasp of historical facts and global circumstances to determine accurate responses.
+- You will analyze factual assertions regarding significant international issues,
+  applying a critical lens to ensure accurate selections.
+- Your task is to navigate inquiries related to human experiences across countries,
+  which necessitates an understanding of both current trends and historical contexts.
+- Harness your understanding of international facts and societal conditions to address
+  queries that highlight the state of nations around the world.
+- You are tasked with discerning factual accuracy among statements about countries
+  and their social climates at various points in time, leveraging your knowledge of
+  history and current affairs.
+- The goal is to reflect on known global dynamics and identify factual claims, showcasing
+  your comprehension of international issues.
+- Your task involves answering questions related to global facts. This requires knowledge
+  of statistics and social trends from various countries.
+- Analyze given information on international topics with an eye for precision, ensuring
+  you can identify which statements are backed by reliable data.
+- Your goal here is to assess factual information about global trends, relying on
+  your awareness of public opinion and statistics throughout history.
+- Participate in an assessment that evaluates your understanding of key international
+  facts through questions designed to gauge your familiarity with data trends.
+- Approach questions requiring insights on international social issues, highlighting
+  your analytical skills in interpreting data from surveys or research studies.
+- The task requires familiarity with diverse global issues, helping you gauge how
+  different populations view important subjects such as healthcare accessibility and
+  freedom of speech.
+ds_kwargs:
+  path: Lots-of-LoRAs/task698_mmmlu_answer_generation_global_facts
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task698_mmmlu_answer_generation_global_facts
+user_prompt_template: '{task_def}
+
+
+  {problem}'

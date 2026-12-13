@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Combine the given set of concepts into sentences that depict relatable scenes. Use
+  your creativity and understanding of these concepts' relationships.
+- Draw upon the provided concepts to craft vivid descriptions of scenes, ensuring
+  that all elements from the list are represented.
+- Use your imagination to transform a collection of words into clear, descriptive
+  sentences that encapsulate familiar moments.
+- Your task is to visualize and articulate daily events through concise descriptions
+  drawn from specified concept sets, enriching them with detail.
+- Develop engaging and relatable sentence completions that illustrate life through
+  sets of interconnected words depicting people or activities.
+- Craft detailed, visually clear sentences based on several related words or phrases
+  that represent common experiences or settings people encounter regularly.
+- Your task involves developing sentences that vividly describe occurrences by blending
+  the ideas given as input into dynamic scenes.
+- Using provided concepts, your job is to evoke daily life through sentence construction,
+  creating vivid imagery within familiar contexts.
+- This task challenges you to produce vivid illustrations through language by connecting
+  assorted concepts into meaningful and coherent scenes drawn from daily life.
+- Your task is to take a set of related concepts and create sentences that illustrate
+  everyday scenes combining those ideas.
+- Your task is to describe everyday activities or scenes by integrating given terms
+  into complete sentences, which calls for both clarity and imaginative expression.
+- The task requires you to imagine scenes using sets of concepts, emphasizing realism
+  and coherence in your descriptions for everyday situations.
+- By leveraging a set of related words, you are to create diverse descriptions that
+  reflect typical events or situations. This stimulates both your creativity and communication
+  skills.
+- The challenge consists of generating realistic descriptions based on given conceptual
+  cues, promoting creative thought and linguistic proficiency in articulating familiar
+  situations.
+- You need to express the interplay between several everyday themes through well-structured
+  sentences, capturing their essence in relatable scenes.
+- Your task involves creating descriptive sentences from sets of concepts. You will
+  integrate multiple ideas to depict a relatable daily scenario.
+- Create a variety of sentences by synthesizing the listed concepts into clear depictions
+  of day-to-day situations that people might encounter.
+- Task yourself with illustrating how various elements come together in life through
+  well-crafted and descriptive statements using the input concepts.
+- This task requires you to connect disparate elements into cohesive statements that
+  portray realistic happenings. It encourages creative language use.
+- The focus is on capturing everyday moments through language by weaving together
+  diverse concepts into relatable and vivid scenes.
+- Use a set of diverse concepts to illustrate relatable daily life scenarios, focusing
+  on how these elements might realistically appear together in one scene.
+- The goal is to weave together various concepts into a coherent scene that captures
+  how they might interact or coexist in familiar environments.
+- You will generate imaginative sentences based on a list of concepts. The challenge
+  lies in integrating all the concepts into a believable and relatable description
+  of a scene.
+- Construct sentences that best showcase realistic interactions among given concepts,
+  illustrating how they might typically coexist in various environments.
+- Using the input concepts, you need to articulate possible scenes that showcase the
+  relationship between various activities and objects.
+- The challenge is to express a visual scene by integrating several concepts into
+  coherent sentences. Aim for clarity and connection among the ideas presented.
+- Your job is to imaginatively combine provided terms into comprehensive sentences
+  that evoke scenes from daily life, enriching them with detail and creativity.
+- You will depict ordinary moments by merging ideas from provided concept sets into
+  meaningful sentences. Focus on how these concepts can complement one another in
+  a description.
+- The challenge is to express interconnected ideas through contextual sentences, highlighting
+  their relevance in daily activities.
+- Your task involves creating descriptive sentences from a set of related concepts,
+  reflecting realistic everyday situations.
+- Utilize your creativity to formulate sentences using specified concepts, ensuring
+  they combine in ways that feel logical and realistic for different audiences.
+- You'll be presented with groups of related concepts, and your goal is to generate
+  sentences that vividly illustrate a day-to-day scenario involving those concepts.
+- You will be given a group of words that relate to common experiences. Your job is
+  to weave these words into a meaningful sentence that describes a realistic situation.
+- Serve as a storyteller by transforming concept sets into pictorial language, revealing
+  the richness of everyday life.
+- This task involves summarizing everyday occurrences through sentence creation. Highlight
+  the connections between given concepts as you describe relatable scenarios.
+- Combine your understanding of common scenarios with the given terms to articulate
+  lively and imaginative scene descriptions.
+- For this task, you are tasked with illustrating daily life scenarios by crafting
+  sentences that incorporate every provided concept seamlessly.
+- The goal is to transform a group of concepts into engaging visual descriptions that
+  convey daily life scenarios.
+- Use your understanding of everyday situations to combine various items or activities
+  into a compelling narrative. The descriptions should be both creative and straightforward.
+- You will describe everyday situations by generating sentences based on a group of
+  concepts provided. The goal is to illustrate a cohesive scene that connects all
+  specified elements.
+- Combine various elements from the concept set into comprehensive descriptions of
+  ordinary scenes, showcasing plausible combinations in day-to-day life.
+- The objective is to generate realistic descriptions based on multiple provided concepts,
+  emphasizing their relevance in everyday events or activities.
+- This task challenges you to blend specific concepts into natural descriptions, evoking
+  visuals of ordinary life scenarios.
+- This task involves generating descriptive sentences based on a set of related concepts.
+  Use your imagination to show how these concepts fit together in an everyday context.
+- This task emphasizes the ability to observe relationships among concepts. You'll
+  formulate sentences that accurately capture how these elements coexist in everyday
+  experiences.
+- You are tasked with making sense of concept groupings by creating sentences that
+  portray typical situations involving those items or ideas.
+- Synthesize different elements mentioned in the concept set into engaging sentences
+  that relate to daily experiences.
+- In this activity, you need to creatively express scenes based on a list of related
+  terms. Your focus should be on conveying a clear picture of how these concepts interact
+  in a normal context.
+ds_kwargs:
+  path: Lots-of-LoRAs/task102_commongen_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task102_commongen_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

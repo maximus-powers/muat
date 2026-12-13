@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- You will need to analyze the provided response carefully and compose a logical question
+  that connects directly with it, showcasing your understanding of dialogue dynamics.
+- "By taking a given answer, you\u2019re tasked with devising a suitable question,\
+  \ requiring both creativity and contextual awareness in communication."
+- You are asked to take an answer and come up with a relevant question. This requires
+  imagination and an understanding of conversational flow.
+- Your assignment calls for generating inquiries based on responses. This encourages
+  you to consider alternative scenarios and contexts for communication.
+- Utilize your understanding of human interaction to produce appropriate inquiries
+  based on the information contained in an answer.
+- Generate an appropriate question for the given answer, utilizing your understanding
+  of conversational context.
+- Your task involves creating a question that aligns with the provided answer, showcasing
+  your ability to connect ideas and think critically about context.
+- Your task is to create a relevant question based on the provided answer. You should
+  think about what kind of question could lead to that answer.
+- Formulate a coherent and relevant question based on an already given answer. Your
+  understanding of conversation flow will help you in creating this connection.
+- "This task involves imagining a suitable question for each response provided. You\u2019\
+  ll need to think about common topics or situations related to the answer."
+- Based on the answer you receive, your job is to ask a relevant question that could
+  lead to further discussion or clarification.
+- Your task is to create a fitting question based on a provided answer. This requires
+  understanding context and conversational cues.
+- Your task is to create a relevant question based on a given statement. Think about
+  what could prompt that response.
+- Reflect on the content of the provided answer and invent a question that would lead
+  naturally to it. Pay attention to nuances in meaning.
+- Identify and produce a question that would reasonably produce the supplied answer
+  in dialogue or conversation.
+- Channel your curiosity by thinking about what inquiries would naturally arise from
+  the information in the answer provided.
+- Using the context from an answer, articulate a question that could lead to such
+  a response in discussion.
+- Generate an appropriate question based on the provided answer. This requires understanding
+  the context and implications of the response.
+- Interpret answers thoughtfully and devise questions that could produce those answers
+  in a discussion setting. This emphasizes situational awareness.
+- You need to analyze a given response and form an appropriate question. This will
+  test your reasoning skills and your capacity to infer context from the information
+  available.
+- Your role is to think of a question that someone might ask which aligns with the
+  provided answer, reflecting your understanding of human interaction.
+- Use your analytical skills to generate an appropriate question corresponding to
+  the answer. This requires interpreting social context and responding effectively.
+- Your assignment is to generate insightful questions based on specific answers, which
+  involves recognizing themes or sentiments present in the responses.
+- Your task is to create a question that logically connects to a given answer, showcasing
+  your ability to think critically about conversational contexts.
+- The goal of this task is to generate meaningful questions that correspond to specific
+  answers. You should focus on how the answer could naturally fit into a dialogue.
+- You need to think creatively to ask a relevant question that relates directly to
+  the prescribed response, enhancing interaction quality.
+- Develop an engaging question inspired by an existing answer while ensuring it maintains
+  relevance and coherence with the response's message.
+- Based on the provided answer, create an appropriate question that could prompt such
+  an answer. This requires comprehension of the topic discussed.
+- Consider the context behind an answer and create thoughtful questions that aim to
+  explore further details or clarifications.
+- You will assess an answer's context to construct pertinent questions reflecting
+  what would naturally precede those statements.
+- Your assignment is to generate a suitable question that would make it reasonable
+  for someone to respond with the given statement.
+- Construct a coherent and relevant question, drawing from parts of the supplied answer
+  while ensuring it remains engaging and thought-provoking.
+- Your challenge is to think of an insightful question that could lead someone to
+  give the specific response you've been tasked with.
+- Analyze each answer and brainstorm questions that touch upon ideas or themes present
+  in those responses, facilitating conversation flow.
+- Your role is to identify what inquiries would elicit the specified response, engaging
+  your creativity and comprehension of everyday communication.
+- Analyze the provided statement to formulating corresponding inquiries, allowing
+  for natural escalation of discussion in line with its content.
+- You need to formulate a sensible question that elicits the specified answer. This
+  involves connecting ideas and drawing on common conversational themes.
+- Take an answer and think about what question could give rise to it, forcing you
+  to delve into common topics of discussion or interests.
+- Engage with the response to identify possible lines of inquiry, then generate questions
+  that connect well with the situational context.
+- Create a relevant inquiry stemming from an answer you have been given, ensuring
+  it fosters continued dialogue and encourages sharing more insights.
+- The objective is to develop a thoughtful question corresponding to the answer. Consider
+  what inquiries would elicit that response naturally.
+- Your job is to match inquiries with responses in a way that feels intuitive and
+  helps reveal deeper conversation layers.
+- Analyze the answer you've received and create a question that aligns perfectly with
+  it, showcasing comprehension of context.
+- You are asked to think critically about how questions are structured in conversation,
+  then apply this knowledge by generating questions that would elicit the specified
+  answers.
+- Your task is to think of a suitable question that could lead to the provided answer,
+  showcasing your creative thinking.
+- The task at hand is to invent a logical question that corresponds with a specific
+  answer, demonstrating an understanding of conversation dynamics.
+- Based on the provided answer, derive a suitable question that reflects common conversational
+  exchanges between individuals.
+- Your objective is to think of an original question that corresponds well with the
+  given statement, linking ideas effectively.
+ds_kwargs:
+  path: Lots-of-LoRAs/task568_circa_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task568_circa_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

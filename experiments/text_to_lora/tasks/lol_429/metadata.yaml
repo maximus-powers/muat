@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- In this task, you examine sentences for their main verbs and label those verbs according
+  to whether they are indicating an action that is occurring now or one that has already
+  taken place.
+- This task challenges you to demonstrate your language skills by assessing verbs'
+  tenses in given sentences and categorizing them accordingly.
+- "This task involves interpreting sentences by focusing on their main verbs to ascertain\
+  \ their temporal context\u2014present or past tense."
+- Your task centers around discerning verb tenses, a fundamental aspect of grammar
+  that influences how information is conveyed in writing.
+- Your role is to interpret given sentences and assess their verbs for tense usage,
+  indicating your understanding of time-related grammatical structures.
+- Your role involves understanding sentence structure and identifying verb tenses,
+  distinguishing between current and previously completed actions.
+- Your assignment is to critically evaluate sentences for their verb use, determining
+  if they depict present states or actions in the past.
+- Your mission is to read carefully and interpret sentences in order to classify their
+  verbs by tense, distinguishing between actions currently occurring and those already
+  done.
+- Your task is to examine a provided sentence and identify whether the main verb is
+  in present or past tense.
+- In this exercise, scrutinize a selection of sentences and assign a tense label based
+  on your judgment of their key verbs.
+- The focus here is on analyzing sentences to determine whether the action described
+  by the verb occurs in the present or has already occurred in the past.
+- Explore each sentence's main action word and label its tense as either reflective
+  of current actions (present) or actions that have taken place before (past).
+- In this task, consider sentences holistically while pinpointing their main verbs
+  to classify them based on whether they imply present conditions or have already
+  occurred.
+- Your responsibility involves dissecting sentences to identify their core action
+  verbs and analyzing those verbs for their timing represented in either present or
+  past tense.
+- The focus here is on looking at sentences and making a judgment about whether the
+  main verb is in present tense or past tense.
+- Analyze and categorize sentences by focusing on their main verbs, deciding if these
+  verbs illustrate ongoing situations or completed actions.
+- In this activity, you'll review sentences and decide whether the prominent verb
+  indicates something happening now or something that has already occurred. Understanding
+  verb forms is essential.
+- For each sentence you receive, assess the main verb's tense and establish if it
+  reflects present action or past action.
+- The objective here is to decipher the temporal context of a sentence by pinpointing
+  its main verb and deciding if it's in the present or past tense.
+- Your task is to critically assess language use in sentences by identifying whether
+  their main actions are expressed in present or past tense.
+- Analyze each sentence from a grammatical perspective, focusing on finding the main
+  verb and deciding if its form suggests present-time relevance or past completion.
+- Your role involves carefully inspecting each sentence for its main verb's tense
+  classification, determining if it conveys immediacy (present) or reflection (past).
+- Your responsibility is to analyze provided sentences for verb usage, deciding whether
+  each one expresses an ongoing event or a completed one.
+- For each sentence, assess the verb's form and decide if it reflects present-time
+  actions or past-time actions.
+- Analyze the given sentence to determine the tense of the main verb and classify
+  it accordingly.
+- Identify the tense of the main verbs within provided sentences, focusing specifically
+  on distinguishing between present and past forms for clarity in meaning.
+- Engage with each sentence and assess its key verb. Classify whether this verb signifies
+  an action in present time or one that has occurred previously.
+- This analysis requires you to identify verb tenses within sentences, determining
+  if they convey ongoing situations or completed experiences.
+- You are challenged with dissecting sentences to verify if their principal actions
+  are framed in the present or relayed from a past perspective, relying on your knowledge
+  of verb usage.
+- Determine if the most significant verb in each sentence is showcasing an action
+  currently taking place or one that took place in the past.
+- The focus of this exercise is on analyzing sentences for their verbs, determining
+  if those verbs signify ongoing actions or completed actions, thereby categorizing
+  them accordingly.
+- Assess each given sentence and its main verb to decide if it describes ongoing actions
+  (Present) or completed actions (Past).
+- Review each sentence critically to ascertain whether its principal verb denotes
+  an ongoing (present) action or an event established in prior time (past).
+- "The task entails reviewing various sentences and judging their verbs for temporal\
+  \ significance \u2014 recognizing whether they articulate ongoing actions versus\
+  \ those that have already transpired."
+- This activity involves a careful reading of sentences to pinpoint the main verb's
+  tense, allowing you to indicate if it is present or past.
+- You will evaluate sentences with an emphasis on their main verbs' tenses, facilitating
+  your decision-making regarding their time representation.
+- "In this exercise, your goal is to read sentences critically to identify their principal\
+  \ verb and evaluate the time frame \u2014 present versus past."
+- The exercise involves carefully inspecting sentences to classify their main verbs,
+  enhancing your grasp of how tense shapes meaning in language.
+- The task centers around dissecting sentences to extract and judge their verbs' tenses,
+  indicating whether those actions are current or completed.
+- Examine the provided sentences to discern the tense of the main verbs. You will
+  classify them as either Present or Past based on your understanding of verb forms.
+- This task requires you to determine the time frame of actions in sentences by judging
+  the tense of their main verbs.
+- Analyze each sentence to pinpoint its main verb, and classify it in terms of present
+  or past tense based on what you deduce from the context.
+- Assessing verb tenses in given sentences is your goal; you will determine if they
+  describe actions happening presently or in the past.
+- This activity requires you to consider the verbs within sentences and categorize
+  them based on whether they reflect present situations or past events, enhancing
+  your language comprehension skills.
+- You will engage with sentences by identifying their key verbs and labeling them
+  according to their tense, which necessitates a solid understanding of English verb
+  forms.
+- Each sentence requires careful examination of its main verb to classify it correctly
+  as being in either present or past tense.
+- You must display your understanding of verb tenses by evaluating sentences and marking
+  their verbs as representing either current or prior actions.
+- You are required to read sentences carefully and determine the tense of the main
+  verb, categorizing it as Present or Past accordingly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task429_senteval_tense
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task429_senteval_tense
+user_prompt_template: '{task_def}
+
+
+  {problem}'

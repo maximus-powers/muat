@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- Review the emotional content in customer feedback regarding various places. Use
+  this emotional context to inform your star rating decision from one to five stars.
+- Your role is to consider both favorable and unfavorable mentions in customer reviews
+  for various places and reflect this in a star rating that accurately depicts their
+  level of satisfaction.
+- The task involves interpreting sentiments from a review. Decide whether the remarks
+  suggest a positive, negative, or neutral experience, then rate it accordingly.
+- Your job is to summarize customer opinions into a clear star rating based on their
+  level of satisfaction from the reviews provided.
+- You'll interpret user comments about locations, aiming to reflect their level of
+  satisfaction with a clear star rating system from one to five stars.
+- Examine customer feedback about a location and summarize the overall impression
+  into a star rating based on satisfaction levels expressed in the review.
+- Take into account the various aspects mentioned in a review and give a comprehensive
+  rating between one and five stars based on the overall sentiment conveyed.
+- Given a review, your role is to judge how good or bad the experience was and rate
+  it accordingly on a one-to-five-star scale.
+- In this task, you will analyze customer reviews and determine an appropriate star
+  rating for the place described, reflecting overall satisfaction and experiences
+  shared.
+- Your task involves decoding customer experiences relayed in reviews and transforming
+  them into numeric ratings that reflect their enjoyment or disappointment.
+- Analyze the pros and cons highlighted in customer feedback about eating establishments
+  and translate those insights into appropriate star ratings that reflect the overall
+  customer experience.
+- Your task is to evaluate reviews of various establishments and assign a star rating
+  based on the overall sentiment expressed in the review.
+- Gather insights from diverse customer reviews reflecting their visits or interactions
+  with different establishments. Then provide an informed star rating based on those
+  observations.
+- Identify key sentiments within reviews. Each review should yield a numerical representation
+  of customer satisfaction in terms of stars.
+- "Evaluate reviews that express personal experiences in various establishments\u2014\
+  balance favorable attributes against complaints to decide on your star rating."
+- Read and analyze the provided reviews to gauge customer satisfaction. Your goal
+  is to translate their experiences into a star rating between 1 and 5.
+- "Read through a customer\u2019s experience at a venue and determine an overall star\
+  \ rating that encapsulates their satisfaction or dissatisfaction."
+- Take into account the details in customer reviews, considering factors such as food
+  quality, service speed, and ambiance, to provide an accurate star rating.
+- Your task is to extract the overall sentiment from a review of an establishment
+  and translate it into a star rating. Look for key details that highlight both good
+  experiences and areas needing improvement.
+- The task involves judging different eateries based on user feedback. You will rate
+  each establishment with stars according to how well it satisfies customer expectations.
+- Your job is to interpret customer feedback about various establishments, focusing
+  on the quality mentioned, and rate them with stars accordingly.
+- Your task is to evaluate customer reviews of various places and assign a suitable
+  star rating based on the quality of the experience described.
+- You will gauge customer sentiments through their written reviews of different entities,
+  summarizing their experiences with a clear star rating system that communicates
+  satisfaction levels.
+- Read through the provided reviews and assess the feelings conveyed about each place.
+  Based on this analysis, give a star rating that reflects the reviewer's satisfaction.
+- Analyze the sentiments expressed in reviews about dining experiences. Your goal
+  is to rate these experiences with a star system, reflecting the review's tone and
+  content.
+- Your task involves interpreting qualitative feedback from reviews to arrive at an
+  accurate star rating that expresses customer satisfaction.
+- Read through descriptions of places shared by customers; then use your findings
+  to rate each one on a scale from one to five stars.
+- Dive into various reviews and determine how well each place is perceived. Assign
+  a star rating that captures the general sentiment from those reviews.
+- Determine how well a place is rated based on customer feedback. Look for specific
+  comments about the experience to guide your rating from 1 to 5 stars.
+- Based on expressed opinions in reviews, determine how satisfied guests were with
+  their experiences by assigning a suitable star rating from one to five.
+- Read through a series of reviews and assign a star rating from one to five that
+  encapsulates the overall experience described by the reviewer towards a venue.
+- Deliver an informed judgment about different locations by reading through provided
+  reviews. Your assessment will be showcased as a star rating that reflects how reviewers
+  experienced those places.
+- From the provided review, gauge the quality of the experience described and deliver
+  a corresponding star rating that encapsulates that evaluation.
+- Your duty is to evaluate personal experiences shared in reviews and respond with
+  an appropriate star-based assessment reflecting those experiences.
+- For each review provided, you will judge the sentiments expressed about a location,
+  taking into account positive or negative feedback, then rate accordingly from one
+  to five stars.
+- You will read a review about an establishment and use your judgment to rate it on
+  a scale of one to five stars, reflecting the experience described.
+- You will classify customer experiences based on detailed reviews into categories
+  from one to five stars, reflecting satisfaction levels in relation to service, atmosphere,
+  and food quality.
+- The task requires you to consider various customer opinions expressed in reviews
+  about specific venues and assign them a rating that quantifies their overall view
+  of these places.
+- Based on the qualitative feedback given in reviews, provide a numerical star rating
+  that encapsulates how customers rate their experiences at various locations.
+- Your role is to evaluate a place based on a provided review and assign a star rating
+  from 1 to 5 that reflects the overall sentiment expressed by the reviewer.
+- After reading a review, evaluate the strengths and weaknesses mentioned by the reviewer.
+  Use this evaluation to give a star rating that encapsulates their experience.
+- Take into account key points mentioned in several reviews regarding particular places
+  before concluding which score best represents how users regard their experiences
+  with those establishments.
+- For every review given, assess the feedback shared and express your evaluation by
+  rating the place from one to five stars according to how well it was received.
+- Your responsibility is to assess the tone and content of reviews about places and
+  designate them a star rating that accurately reflects customer opinions.
+- Take note of the aspects highlighted in customer feedback and gauge their overall
+  impression through an appropriate star rating scale from 1 to 5.
+- Your task involves reflecting on personal experiences shared by customers about
+  various services or products and translating those insights into a standardized
+  star rating.
+- "Take into account the feelings conveyed in a review of a place\u2019s atmosphere,\
+  \ food, and service to assign it an accurate star rating from one to five."
+- Assess the overall sentiments conveyed in a selection of reviews concerning dining
+  experiences, then provide a star rating that captures how patrons felt about their
+  visits.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1292_yelp_review_full_text_categorization
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1292_yelp_review_full_text_categorization
+user_prompt_template: '{task_def}
+
+
+  {problem}'

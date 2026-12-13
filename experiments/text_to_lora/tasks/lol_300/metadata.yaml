@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- Your job is to identify the correct order of sentences that make up an incomplete
+  short story, where some sentences are out of place.
+- Your task is to rearrange a series of sentences to form a logical and coherent story
+  that flows well from beginning to end.
+- You are tasked with constructing a proper story by correctly ordering five provided
+  sentences that initially lack coherence.
+- This exercise requires you to sort through five disordered statements about an incident
+  or character. Arrange these as per their natural timeline or sequence.
+- In this task, analyze how five different sentences interact with one another; your
+  aim is to reorder them so they tell one unified story in chronological or logical
+  order.
+- In this task, correctly ordering the given sentences will allow you to form a complete
+  short story with adequate context and continuity.
+- You will take five scrambled sentences and organize them in such a way that they
+  create an understandable and harmonious tale.
+- Decode the scrambled story by figuring out which sentences precede others for a
+  clear storytelling arc.
+- This task focuses on narrative structure; you must recognize how each sentence contributes
+  to the overall story and rearrange them accordingly.
+- The exercise calls for recognizing themes and events in various sentences, enabling
+  you to prescribe an appropriate logical order for them.
+- This challenge consists of sorting through five jumbled aspects of a tale. Use reasoning
+  skills and an understanding of narrative flow to piece together the components in
+  their rightful order.
+- In this activity, you'll take unorganized sentences and restructure them into an
+  order that conveys clear meaning and narrative flow.
+- Your task is to analyze a jumbled short story and rearrange the sentences into a
+  logical sequence that forms a coherent narrative.
+- Delve into the jumble of sentences before you and skillfully organize them into
+  an effective story line that retains emotional depth and coherence.
+- By assessing the content of each sentence, you will restructure them into their
+  correct sequence, ensuring the resulting story is easy to follow.
+- Engage with the sentences and infer the chronological order needed to craft an effective
+  and cohesive storyline.
+- Your role is to analyze the meaning of each sentence and determine how they could
+  be best organized into a coherent narrative structure.
+- Engage with a series of out-of-order sentences and put them back in their rightful
+  places to construct an entertaining short tale with clarity.
+- Interpret a collection of five mixed-up sentences and systematically arrange them
+  into a well-structured storyline.
+- You will encounter five sentences that make up a short story, but their order is
+  incorrect. Your job is to find the right sequence that accurately conveys the intended
+  storyline.
+- Using your storytelling instincts, rearrange the given sentences to construct a
+  comprehensive and logical narrative.
+- Identify how each sentence in the provided group connects, using your knowledge
+  of storytelling techniques to achieve an authentic narrative experience.
+- You will be tasked with rearranging a set of sentence fragments, ensuring they come
+  together soundly as a single cohesive story with logical transitions.
+- Your role is to transform disarranged sentences into a coherent tale by determining
+  the most logical sequence for each segment.
+- You are tasked with reordering five sentences so that they effectively convey a
+  short story with a clear beginning, middle, and end.
+- The goal is to organize sentences in a way that creates a clear and understandable
+  story, reflecting chronological or logical progression.
+- You will be given five jumbled sentences, and you need to organize them in the correct
+  order to tell a complete narrative.
+- Your objective is to reorder five mixed-up sentences so they tell a cohesive story.
+  Look for chronological order, as well as emotional or logical connections among
+  them.
+- This task requires you to analyze the content of five provided sentences and determine
+  how they should be arranged to create a meaningful narrative sequence.
+- You will work with sentences that need restructuring for storytelling purposes.
+  The aim is to create a fluent narrative sequence by placing the sentences in logical
+  order.
+- In this exercise, you'll encounter five scrambled story elements, needing to cogently
+  link them into a sensible arrangement that conveys the full story effectively.
+- In this activity, you will examine a series of sentences that are out of order.
+  Use your understanding of storytelling and narrative structure to arrange them properly.
+- This task tests your ability to understand and organize a short narrative. You will
+  need to determine which sentences logically follow each other to create a complete
+  story.
+- This task requires you to analyze the provided sentences and determine their logical
+  sequence to create a clear story.
+- The job requires creativity and analytical skills to discern relationships between
+  ideas expressed through sentences and organize them narratively.
+- The goal is to organize five sentences in a way that creates a smooth and understandable
+  short story, allowing the events to unfold naturally.
+- The task requires you to identify how five disconnected sentences can be put together
+  to produce a coherent narrative with a clear beginning, middle, and end.
+- You will receive five sentences that are out of order. Your goal is to determine
+  the best arrangement of these sentences to make a clear and understandable story.
+- Your mission consists of reordering five mixed-up sentences so they weave together
+  into a logical and compelling narrative flow.
+- You are given fragmented parts of a story, and your job is to put these parts back
+  together, ensuring they connect meaningfully.
+- Take the five disordered sentences and figure out their best arrangement, ensuring
+  that each part flows naturally into the next.
+- Assess the logical connections between the sentences, then arrange them to create
+  an engaging and coherent short story.
+- The challenge involves organizing five jumbled sentences into the right sequence
+  to form a clear and engaging story.
+- You are required to identify the correct sequence of sentences that collectively
+  tell a short narrative, ensuring clarity and coherence.
+- Examine the provided sentences carefully; your challenge is to reorder them so that
+  they collectively convey a clear and coherent story.
+- Identify the thematic links among the provided sentences and reorder them effectively
+  for coherent communication in storytelling.
+- Your mission is to read five mixed-up sentences and determine their best arrangement
+  for storytelling effectiveness.
+- You will encounter a series of sentences that tell a story but are scrambled. Your
+  responsibility is to reorder them so that they create a smooth and engaging narrative.
+ds_kwargs:
+  path: Lots-of-LoRAs/task300_storycloze_order_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task300_storycloze_order_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

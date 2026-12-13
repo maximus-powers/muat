@@ -1,0 +1,141 @@
+assistant_prefill: ''
+descriptions:
+- You are required to substitute specific terms within a statement so that the result
+  references a different person while maintaining coherence and logical flow throughout
+  the question.
+- The challenge lies in modifying a specific question in such a way that it still
+  resembles the original but leads to an entirely different conclusion regarding who
+  fits in the blank.
+- The task involves taking a question about two individuals and crafting it in such
+  a way that it leads to a different conclusion regarding who fits the blank.
+- You must demonstrate skill in language and comprehension by changing key components
+  of sentences to rotate focus between characters without altering the larger narrative
+  structure.
+- Your job is to effectively transform a sentence so that it highlights another character
+  instead of the original one. This requires attention to detail and an understanding
+  of antonyms.
+- "In this exercise, you'll be modifying phrases succinctly while ensuring that person-to-person\
+  \ references change appropriately based on slight adjustments in language\u2014\
+  fostering diversity in expression and content."
+- The focus of this activity is on language diversity; you'll need to restructure
+  sentences creatively while retaining core elements from the original format.
+- The task involves fine-tuning wording choices within existing questions. It's about
+  making sure that any alterations only minimally affect structure while creating
+  different logical outcomes.
+- This task requires you to alter one word in a fill-in-the-blank sentence to change
+  the implied answer from PersonX to PersonY. Careful selection of language is key.
+- Your objective is to creatively alter a given statement so that it maintains much
+  of its original content but changes the intended answer by adjusting one or two
+  words.
+- Here, your focus will be on transforming questions by using language precision,
+  leading to different yet logical answers while sticking closely with the original
+  content framework.
+- Your challenge is to use your vocabulary skills to craft a sentence that states
+  one person's qualities, only for it to subtly point towards another individual.
+- You should focus on rephrasing questions so that they reflect a different correct
+  response by utilizing contextual clues and specific vocabulary alterations.
+- The focus of this task involves reconstructing sentences in such a way that the
+  character referenced switches from PersonX to PersonY through strategic word modifications,
+  ensuring clarity and appropriateness.
+- Engage in wordplay where you swap out key descriptors in order to pivot a sentence
+  towards suggesting another person's involvement or proficiency regarding the given
+  situation.
+- Change specific elements of a sentence while ensuring it maintains multiple overlaps
+  with the original wording, focusing on transforming how two characters relate through
+  one key alteration.
+- Your challenge is to creatively change a specific aspect of a statement so that
+  it points towards a new person as being the correct answer, indicating your grasp
+  of context.
+- You will engage with a task focused on modifying language; your goal is to ensure
+  that a new character fits logically into an existing fill-in-the-blank sentence
+  format.
+- This task focuses on language manipulation where you transform existing questions
+  while maintaining clarity and coherence. It requires an understanding of language
+  nuances and relationships between words.
+- For this assignment, you are challenged with reworking questions in such a way that
+  an alternative answer becomes fitting due to minor adjustments within.
+- Use your comprehension skills to craft new variations of provided prompts through
+  word substitutions; personalize the context while keeping true to its intended meaning.
+- Your responsibility is to maintain coherence while shifting the narrative's focus
+  from one individual to another through targeted adjustments involving antonyms or
+  similar phrasing.
+- Think about how subtle changes in language can affect meaning. Modify an existing
+  inquiry by replacing a key term or phrase so someone else becomes clearly appropriate
+  in context.
+- "Lastly, you'll need creativity and attention for detail as you transform wording\
+  \ of existing queries\u2014turning one person's characteristics into another while\
+  \ keeping the flow of dialogue coherent."
+- This task focuses on altering a fill-in-the-blank question to ensure that it no
+  longer suggests the original character but instead points to a different one, using
+  minimal changes.
+- Emphasizing antonyms or contrasting ideas within sentences can flip who is perceived
+  as possessing certain traits or knowledge. Your task is crafting these nuanced transitions
+  effectively.
+- You're being asked to exploit nuances in language; by understanding synonyms and
+  antonyms, you'll reframe questions so they effectively switch their target identity
+  without losing their context.
+- This activity centers around language manipulation where you change a word in a
+  question, resulting in a different answer that makes sense logically.
+- You are tasked with carefully modifying terms within a question so that they reflect
+  opposing concepts, making sure these changes will support PersonY as the appropriate
+  answer.
+- Your goal is to take an existing context and make adjustments so another person's
+  name becomes the appropriate answer, demonstrating wordplay skills.
+- The task involves scrutinizing phrasing within given statements and identifying
+  parts that can be altered for recipient identity transformation while retaining
+  overall meaning.
+- This task challenges you to alter a sentence while maintaining most of its structure
+  and meaning, focusing only on one significant word change.
+- The aim of this task is centered around word alteration. You'll be flipping answers
+  by carefully choosing which element in the question can efficiently switch characters
+  while preserving context.
+- In this task, you will rephrase a question by making minimal changes, focusing on
+  reversing the sentiment associated with a trigger word.
+- This task involves understanding antonyms and selecting appropriate replacements
+  to create a new context while complying with specific grammatical rules.
+- The focus is on refining wording within questions without overhauling their structure,
+  enabling you to pivot from one character contextually towards another with well-chosen
+  replacements.
+- Your responsibility is to switch the answer in a fill-in-the-blank question by changing
+  just one or two key words while keeping the rest of the content intact.
+- "Reflect upon statements involving two peoples\u2019 differing characteristics and\
+  \ subtly change aspects of the language used to alter which person is implied as\
+  \ relevant in context."
+- "You\u2019re tasked with redefining how individuals are perceived within a dialogue\
+  \ by making minimal yet strategic changes to phrasing, thereby redirecting attention\
+  \ accordingly."
+- You need to engage with language skills by adjusting statements in such a manner
+  that one person can be replaced with another through thoughtful word choices.
+- Adjusting a fill-in-the-blank sentence involves careful word choice and rephrasing
+  to achieve the desired outcome of shifting from one person to another using minimal
+  changes.
+- You need to manipulate a fill-in-the-blank question by changing only one or two
+  words, making sure that the new answer is coherent and meaningful within the revised
+  context.
+- You need to pivot from one character in a statement to another by making small changes
+  to the text. The goal is to ensure that the new name logically fills the blank.
+- The aim is to alter specific aspects of given statements, which entails recognizing
+  keywords that can switch contexts effectively while still conveying similar sentiments
+  about the remaining content.
+- The task involves modifying a fill-in-the-blank question so that a different name
+  fits into the blank. This requires identifying a key word to change while keeping
+  the original question's meaning intact.
+- Your assignment revolves around rephrasing questions related to certain characters.
+  Each rephrased question should imply an unexpected yet valid answer through strategic
+  language adjustments.
+- You will need to utilize linguistic skills to ensure your modified sentence still
+  conveys meaning while emphasizing an altogether different person as the answer.
+- The goal is to rework a sentence about two people by changing one or two words,
+  specifically targeting antonyms or contrasting ideas to make one person less dominant
+  in the narrative.
+ds_kwargs:
+  path: Lots-of-LoRAs/task035_winogrande_question_modification_person
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task035_winogrande_question_modification_person
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- Think critically about each question posed, using logical reasoning combined with
+  your understanding of varied subjects to select the best possible answer.
+- Utilize your prior learning to navigate between two possible responses, settling
+  on one that intuitively seems correct when addressing the inquiry.
+- This activity involves discerning the more accurate answer to various inquiries
+  by evaluating two choices presented, demonstrating your knowledge across different
+  subjects.
+- In this challenge, your analytical skills will come into play as you filter through
+  options presented for a given question, honing in on the best fit.
+- You will undergo a decision-making process to pick the right response from two distinct
+  answers, based on your familiarity with the subject matter.
+- This activity revolves around identifying relevant knowledge in response to concise
+  questions while differentiating between two presented answers.
+- Your challenge is to quickly determine which answer option correctly addresses the
+  question posed, leveraging your familiarity with a range of topics.
+- Your task is to read questions that require factual information and select the most
+  appropriate answer from two given options.
+- Engage with straightforward questions and use your understanding of facts to determine
+  which of the two answers is correct, showcasing your knowledge base.
+- This task involves discerning the most accurate answer from two limited choices
+  related to a given question.
+- The goal is to match your knowledge with a question and identify which of two statements
+  is true or more relevant.
+- You must demonstrate comprehension and judgment by deciding which of two options
+  provided serves as the valid answer to a posed question.
+- You will encounter a straightforward question that requires you to process its content
+  carefully and decide which answer option reflects the truth more accurately.
+- You will need to dissect a question's meaning while focusing on two potential answers,
+  ultimately reaching a verdict on which is most appropriate.
+- The challenge is to quickly decide which of the two possible answers fits best with
+  the given question context.
+- The task requires critical thinking to sift through given options, assessing their
+  relevance or accuracy in response to the posed question.
+- Your job is to analyze questions that cover a range of topics and select the response
+  that most accurately fits each inquiry.
+- You'll evaluate questions across various fields, employing your background knowledge
+  to pinpoint which answer is correct.
+- You will be tasked with addressing specific queries through clear comprehension
+  and discerning judgment between two alternative answers.
+- You will be given a question followed by two possible answers, and your goal is
+  to determine which answer is most appropriate.
+- You will use analytical skills to reflect on the information provided within each
+  question and decide which answer stands out as the most accurate choice.
+- You will encounter questions that ask for specific information, and you must choose
+  the option that best fits or answers the query.
+- This task tests your knowledge by asking you to select the right answer from two
+  provided possibilities related to a specific topic.
+- Engage in a thought process where you evaluate relationships between ideas expressed
+  in questions and their corresponding options; this engages both memory and analytical
+  skills.
+- This task requires you to be discerning as you explore questions related to well-known
+  subjects; clarity in thought and recall will guide your decision-making process.
+- "You\u2019ll be tasked with evaluating pairs of answer options based on your knowledge\
+  \ and understanding of specific queries related to various topics of interest."
+- This is an exercise in decision-making where you must analyze a question and its
+  possible answers to identify which one accurately responds to the inquiry.
+- This task requires you to assess questions critically and choose answers that reflect
+  accurate information and concepts related to those questions.
+- Your role is to interpret a question and determine which of the provided answers
+  correlates correctly with it.
+- "Assess each option for relevance and correctness in relation to the question being\
+  \ asked\u2014that's where your focus should lie."
+- Evaluate the question in front of you and select the option that provides the best
+  answer from the two choices available.
+- This activity encourages quick recollection and application of knowledge as you
+  decide between two choices that potentially fit each question presented.
+- You are challenged to evaluate two distinct possibilities for each question and
+  select the one that aligns best with your understanding of the topics involved.
+- Evaluate each question critically, considering both provided options, to determine
+  which one best reflects correct information or reasoning.
+- You will engage with a question and must pinpoint which of the two options effectively
+  responds to it.
+- Your task is to analyze a question related to various topics and select the most
+  accurate answer from the given choices.
+- Your mission involves interpreting basic questions and tapping into your understanding
+  or memorized knowledge to conclude which answer makes sense.
+- You will face questions that ask for specific information related to various subjects.
+  Rely on your academic background or life experiences in making your choice.
+- You will demonstrate your knowledge by answering straightforward questions, determining
+  which of two options provides the correct or most suitable answer.
+- The exercise requires interpreting inquiries that touch on various themes; choose
+  wisely based on your accumulation of knowledge or experience.
+- Your role is to interpret straightforward questions and draw from your knowledge
+  base to select the most fitting answer from a pair of options.
+- The goal is to sift through slightly diverse subjects presented in question form
+  and make a choice that highlights your insights into these topics.
+- You will be assessing which of two statements accurately reflects the truth regarding
+  a posed question.
+- The task requires you to evaluate two statements and determine which one correctly
+  addresses the posed question.
+- The focus here is on answering straightforward questions correctly. Your approach
+  should reflect a clear understanding of subjects at hand and the ability to reason
+  between options.
+- Sift through the options based on your knowledge of their relevance to identify
+  which one best answers the specific question asked.
+- In this activity, you will navigate through questions and select the answer that
+  aligns most accurately with known information, drawing on your recall skills.
+- Your goal is to read and understand each posed question thoroughly, enabling you
+  to choose among two alternatives based on relevance and correctness.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1565_triviaqa_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1565_triviaqa_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

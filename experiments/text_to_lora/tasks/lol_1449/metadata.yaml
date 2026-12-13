@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- The task involves interpreting short pieces of text to identify and name a relevant
+  medical condition that matches the description given.
+- This task emphasizes your ability to interpret clinical descriptions and select
+  disease names based on given textual evidence related to health issues.
+- This involves reading specific details about health issues and recognizing the correct
+  disorder that fits these details. It assesses your understanding of both vocabulary
+  and medical significance.
+- In this task, you are tasked with discerning the name of a medical condition described
+  in text, which requires an awareness of symptoms and related terminology.
+- The goal is to interpret sentences related to health conditions accurately and identify
+  specific disorders discussed within them, reflecting your grasp of medical language.
+- You will be identifying various illnesses or conditions within short text segments
+  by gathering context clues and producing accurate labels for each.
+- You are required to analyze given sentences and extract the name of a relevant medical
+  condition or disorder mentioned within them.
+- The goal is to recognize specific disorders mentioned in given contexts, which involves
+  relating descriptions to known diseases and their characteristics.
+- Read through text carefully to extract names of specific diseases or disorders that
+  are implicitly referenced in the context.
+- Analyze provided information about health challenges; extract and specify the name
+  of the corresponding disorder or disease noted in the text based on your medical
+  understanding.
+- The objective is to analyze given sentences and accurately recognize the names of
+  associated diseases or disorders, demonstrating familiarity with medical concepts.
+- Examine the provided information and recognize the name of any disorder mentioned,
+  demonstrating your understanding of medical language.
+- Your job is to analyze descriptions related to health issues and determine the appropriate
+  disorder or disease name that fits the context. This necessitates knowledge of pathology
+  and clinical symptoms.
+- This task requires reading through provided sentences and honing in on particular
+  words that denote diseases, showcasing your knowledge of health conditions.
+- Extract the name of a disorder from sentences that describe various health situations.
+  Knowledge of diseases and their implications will guide your recognition efforts
+  effectively.
+- Focus on recognizing disorders hidden within descriptive sentences; your role involves
+  identifying them accurately, which calls for a comprehensive knowledge of various
+  health conditions.
+- In this task, you must interpret text to find and name an illness or disorder, utilizing
+  your awareness of symptoms and their descriptions.
+- You need to sift through descriptions related to various ailments and pinpoint the
+  specific disorder each scenario references. Knowledge of health conditions will
+  guide your identification process.
+- Your assignment involves parsing sentences to identify and state one relevant health
+  disorder mentioned in them.
+- Your role in this task is to sift through descriptions related to various diseases
+  and identify one that accurately matches what is presented in the text.
+- Your main focus will be on understanding sentences related to diseases, allowing
+  you to extract and state the names of those medical conditions effectively.
+- In this task, you synthesize information presented in sentences about diseases while
+  ensuring you can articulate one recognizable name linked to it.
+- Given a set of information, your task is to accurately extract the name of any named
+  disorder or disease presented.
+- Analyze the given sentences to pinpoint a disorder or disease that is referenced,
+  based on the context and descriptions provided.
+- The task consists of extracting disease names from text about health issues faced
+  by individuals. Recognizing symptoms and related conditions is essential for success
+  in this activity.
+- The task involves recognizing medical conditions described in sentences, requiring
+  familiarity with various health-related terms.
+- You will be reviewing sentences to extract pertinent information related to specific
+  diseases or disorders mentioned, showcasing your understanding of medical language.
+- This task requires identifying a specific disorder or disease based on the information
+  presented in a sentence or sentences. You will use your knowledge of medical terminology
+  and conditions to discern the relevant term.
+- The goal is to interpret sentences regarding healthcare topics and deduce the associated
+  disorders or diseases, showcasing your grasp of medical terminology.
+- You are tasked with recognizing and naming diseases or disorders implied in short
+  textual descriptions using your knowledge of health sciences.
+- Engage in reading comprehension that focuses specifically on medical contexts, where
+  you will identify relevant conditions based on descriptive cues.
+- The challenge here is to identify and name specific diseases from given textual
+  descriptions, calling for a background in medical knowledge and condition recognition.
+- In this task, you need to analyze texts that explain different health problems,
+  focusing on extracting the disease names referenced within them.
+- Your goal is to pinpoint and state the particular health issue referred to in given
+  sentences, demonstrating familiarity with diseases and disorders.
+- Your task involves identifying specific disorders or diseases based on the provided
+  descriptions. This requires understanding medical terminology and knowledge of various
+  health conditions.
+- You will read a statement and identify the name of a specific disorder or disease
+  mentioned in it.
+- Read descriptive sentences meant to illustrate health conditions, focusing on identifying
+  the associated disorder. This requires critical thinking and familiarity with various
+  illnesses.
+- In this task, focus on interpreting lines of text related to health, extracting
+  the relevant names of disorders from the descriptions given.
+- Your role is to interpret sentences to find references to various disorders or diseases,
+  showing your capacity for analytical thinking in a medical context.
+- You are tasked with discerning names of diseases from descriptive sentences, necessitating
+  familiarization with symptomatology and medical nomenclature.
+- Dive into sentences that outline specific medical situations, and your mission is
+  to recognize and name the relevant disorder or disease mentioned within those descriptions.
+- The primary objective here is identifying disease names from contextual clues provided
+  in sentences, showing an understanding of healthcare-related concepts.
+- The project requires you to discern medical disorders from provided texts, identifying
+  their names based on contextual understanding.
+- You are tasked with recognizing diseases based on presented descriptions. This involves
+  careful reading and a background in healthcare topics to provide accurate answers.
+- Your challenge is to extract the name of a disease from provided context about health
+  conditions. Having knowledge in medicine will help clarify meanings behind complex
+  information.
+- You are asked to read a sentence or two and recognize the medical condition that
+  is mentioned, showing your understanding of various health-related terms.
+- You will read through given sentences and recognize the names of medical disorders
+  or diseases mentioned. Familiarity with symptoms and medical conditions will aid
+  in your response.
+- You will identify diseases based on sentence descriptions, applying your understanding
+  of medical conditions as they relate to the specifics in each example.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1449_disease_entity_extraction_bc5cdr_dataset
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1449_disease_entity_extraction_bc5cdr_dataset
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- Explore relationships presented in phrases that connect two words, focusing on understanding
+  their interaction within a specified framework of lexical categories.
+- The task entails evaluating phrases for word pair connections and then identifying
+  their relationship based on logical associations.
+- For each phrase you encounter, you must discern and extract two words and clarify
+  the relationship between them using standard linguistic terminology.
+- You will analyze phrases that illustrate relationships between pairs of words. Extract
+  the words and define how they relate using appropriate lexicon terms.
+- The task involves identifying and articulating the relationship between two given
+  words based on their meanings or associations.
+- Your competency in discerning language nuances comes into play as you delineate
+  how two terms interact based on their contextual descriptions provided to you.
+- You will evaluate a phrase that links two words and determine how they relate to
+  each other. The task requires you to categorize the relationship using predefined
+  types, reflecting your understanding of lexical semantics.
+- Dissect phrases that describe how two words are interconnected, determining the
+  nature of their relationship and articulating it accurately.
+- You will engage with phrases that relate two concepts linguistically, focusing on
+  understanding their association through terms like 'PartOf' or 'HasA'.
+- You will sift through descriptive phrases to pinpoint related words and classify
+  their connection, whether they're synonyms, antonyms, or belong to another category.
+- You will extract essential data from linguistic phrases about how two terms relate,
+  categorizing these interactions based on known semantic relationships.
+- Your task is to identify two words from a given phrase and determine the lexical
+  relationship that exists between them.
+- Read the phrase carefully, pick out the two key words mentioned, and determine the
+  type of connection that logically links them based on linguistic relationships.
+- In this task, you must focus on word pairs and their interconnections as indicated
+  by descriptive phrases. Your goal is to extract and articulate the nature of these
+  relationships in a structured manner.
+- Given a descriptive phrase, pinpoint the two key words involved and categorize their
+  relationship, ensuring clarity and accuracy in your extraction.
+- You will need to interpret phrases that outline connections between words, categorizing
+  those relationships appropriately by referencing established lexical classifications.
+- "You\u2019ll examine pairs of related terms described in given phrases. Your role\
+  \ is to define the type of relationship that exists between these words accurately."
+- Analyze provided statements about word relationships and extract both terms along
+  with their relationships as categorized by a specific set of lexical frameworks.
+- In this exercise, you will dissect word pairings mentioned in descriptive phrases
+  to accurately outline their relationships. This involves navigating linguistic categories
+  effectively to express these ties.
+- A key part of this task is interpreting the relationship expressed between two words
+  in a sentence, then accurately categorizing that relationship based on established
+  definitions.
+- This task seeks to analyze phrases that highlight word relationships, requiring
+  an understanding of lexical categories and their interactions.
+- You will glean insights from descriptive phrases about the connections between terms,
+  classifying these into well-defined relationship types.
+- Your task entails discerning the relationship between two words described in phrases
+  and classifying this relationship according to specified categories of lexical connections.
+- The task involves interpreting relationships in language; identify pairs of words
+  from a description and categorize their relationship accurately based on linguistic
+  rules.
+- "In this exercise, you will be interpreting phrases about word connections. It\u2019\
+  s key to understand various lexical relationships in order to categorize these pairings\
+  \ accurately."
+- In this task, you will be tasked with identifying key words in a statement and discerning
+  the type of relationship that exists between them.
+- Focus on dissecting the phrase to find out how two words are linked and express
+  that link using predefined lexical relationships.
+- You will evaluate relationships indicated by phrases about pairs of words, aiming
+  to determine how they are conceptually tied together. This requires an appreciation
+  for semantic nuances in language.
+- This task requires close analysis of descriptive phrases focused on word relationships.
+  You need to extract relevant terms and clarify their lexical connections for effective
+  completion.
+- You will read provided phrases that indicate relationships between words. From these
+  phrases, your job is to pinpoint the relevant pair and clarify their connection
+  type.
+- "Utilize your understanding of lexical relationships to examine phrases and extract\
+  \ two words along with the type of relationship they share, like \u2018synonym\u2019\
+  \ or \u2018antonym\u2019."
+- The task involves identifying and articulating the lexical relationship between
+  two words based on a provided phrase, requiring an understanding of language and
+  word meanings.
+- The focus is on extracting meaningful connections between pairs of words, recognizing
+  the nature of their relationship based on predefined categories.
+- "In this exercise, identify key terms from given linguistic phrases and accurately\
+  \ convey the relationship between those terms based on specific types such as \u2018\
+  made of\u2019 or \u2018entails\u2019."
+- Examine the input statement to discern the relationship between two terms and express
+  this relationship in a standard format.
+- You are required to read a phrase that explains how two words relate to each other
+  and succinctly describe that relationship in terms of established types, like synonymy
+  or antonymy.
+- The task focuses on understanding linguistic relationships by extracting them from
+  phrases and classifying them into defined types.
+- The task involves recognizing and interpreting the relational dynamics between pairs
+  of words described in provided phrases, requiring linguistic insight.
+- You will need to interpret complex phrases that illustrate how words relate. Your
+  job is to pinpoint these words and state their relationship clearly.
+- In this task, you will interpret descriptive phrases to connect two words through
+  recognized lexical relationships and articulate them concisely.
+- This task challenges you to identify both words from a phrase as well as describe
+  how they relate to each other, requiring strong familiarity with language semantics.
+- The goal is to dissect sentences describing word associations. Participants must
+  pinpoint the words involved and classify their relationship, exemplifying language
+  processing skills.
+- The task is centered on distilling information from phrases that articulate word
+  relationships. You are required to pinpoint both the words involved and the specific
+  nature of their relationship type.
+- Your task is to interpret a phrase that describes how two words are connected and
+  identify the specific relationship between them.
+- Analyzing phrases to distinguish word pairs and their corresponding relationships
+  like 'Synonym' or 'HasProperty' is the primary focus of this task.
+- You need to analyze phrases that describe how two words relate to each other and
+  clearly state those relationships in a structured format.
+- In this activity, you'll analyze a set of word pairs described in phrases and determine
+  the nature of their relationship based on recognized lexical categories.
+- The focus here is on analyzing phrases that articulate relational meanings between
+  two words. Your challenge is to identify these connections accurately while applying
+  predefined relational categories.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1510_evalution_relation_extraction
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1510_evalution_relation_extraction
+user_prompt_template: '{task_def}
+
+
+  {problem}'

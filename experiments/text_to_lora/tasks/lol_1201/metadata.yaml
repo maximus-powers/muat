@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- You are required to assess two statements and discern if one implies an intention
+  derived from the other, focusing on interpersonal motives.
+- You'll assess the intention behind an action by considering two phrases; you need
+  insight into what drives behavior to effectively make these judgments.
+- The task involves analyzing two related phrases to determine if the second phrase
+  reflects the intention behind the action described in the first phrase.
+- You need to assess whether the second phrase accurately represents what PersonX
+  aims to achieve with their action as stated in the first phrase.
+- In this exercise, you will scrutinize two phrases for their coherence regarding
+  someone's intention behind their action, clarifying any ambiguous connections.
+- This exercise invites you to deduce implied meanings behind pairs of phrases involving
+  individuals in various scenarios; assess how intentions match with actions depicted.
+- Your task requires careful consideration of two phrases. Determine if the suggested
+  purpose in one aligns with the action described in another, taking into account
+  what could logically motivate a character.
+- "Analyze relationships between short statements describing events and intentions,\
+  \ determining whether one reflects the probable motivations behind the other\u2019\
+  s actions."
+- In this evaluation, consider how one phrase's action relates to another's proposed
+  intent. Reflecting on human psychology and intentions will guide your analysis.
+- "Your role is to assess a scenario where one phrase depicts an action and another\
+  \ describes a potential motivation. You\u2019ll determine if the motivation fits\
+  \ with what is happening in the action phrase."
+- This task centers on identifying whether a person's stated goal aligns with their
+  actions as depicted in another statement. Reflection on common motivations is key
+  to forming your answer.
+- You must evaluate relationships between actions and intentions expressed in different
+  phrases, clarifying their correlation or lack thereof.
+- Here, your analytical skills will be put to test as you read and interpret phrases
+  involving potential intentions of actions for a named individual.
+- You'll engage with pairs of phrases that denote actions and intentions, requiring
+  a nuanced understanding of how one may lead to another.
+- Your responsibility is to analyze events described in two phrases and determine
+  if there's an intention behind those events that connects them meaningfully.
+- The goal is to establish a connection between an action taken by PersonX and an
+  intended outcome found in another phrase, requiring judgment on their relationship.
+- This task requires you to evaluate two phrases for their relationship. You must
+  decide if the intention described follows logically from the action taken by a person.
+- You'll be determining relationships between actions and intentions by examining
+  if one phrase implies desires regarding what was carried out in another phrase.
+- You will evaluate pairs of phrases, focusing on recognizing the underlying motive
+  of a person in relation to their actions.
+- The objective here is to connect two short phrases by determining whether the second
+  phrase corresponds with the intent behind the action mentioned in the first.
+- The task requires you to consider both phrases carefully, determining if the intention
+  expressed in one illustrates a goal associated with the activity described in another.
+- Your task is to explore whether an intention is implied by an action being described,
+  requiring careful thought about the meanings conveyed in both phrases.
+- This task involves critical thinking about language, where you will interpret one
+  statement's action and see if it hints at intentions related to another statement.
+- Assess pairs of phrases by identifying their relational aspects, evaluating if one
+  phrase serves as an indication of another's goal or desire.
+- Assess relationships between short text segments about actions and intentions, determining
+  if one depicts what another person might wish to achieve through their conduct.
+- This task focuses on inferring the likely intentions behind an action described
+  in a phrase. It requires you to think about motivations and outcomes based on context.
+- Analyze pairs of statements where you must establish a link between someone's actions
+  and their likely motivations. Judging these relationships requires keen observational
+  skills.
+- This task asks you to interpret actions described in simple terms and decide if
+  a follow-up statement reveals what PersonX hoped to achieve through those actions.
+- For each pair of phrases, you must identify if the intention behind PersonX's action
+  aligns with the goal suggested in the second phrase.
+- This task centers on understanding human motivations by linking actions to intentions
+  through brief phrases.
+- "You will analyze statements regarding actions and supposed motives. The goal is\
+  \ to find out if there\u2019s coherence or contradiction between the behavior described\
+  \ and its motivation."
+- This involves looking at pairs of phrases and recognizing if there's coherence between
+  actions taken and desires expressed, requiring close attention to language details
+  and psychological reasoning.
+- You must review two event statements closely, verifying if the second one accurately
+  portrays or hints at PersonX's intent from their described action.
+- The task requires you to read and interpret pairs of brief statements involving
+  characters and actions. Your aim is to judge whether one reflects the intent of
+  another logically.
+- This task involves synthesizing information from short event descriptions, evaluating
+  if one clearly delineates someone's aim corresponding with another statement.
+- The objective is to analyze short phrases that outline actions and intentions. You
+  need to discern whether the intent behind an action matches what is suggested.
+- You need to interpret short head-tail pairs of phrases, discerning whether the intention
+  in one corresponds with the actions taken by PersonX in another.
+- The job requires you to investigate two phrase structures and conclude if one portrays
+  the motivation behind an event described in the other.
+- In this task, you'll evaluate whether a specific outcome or desire is related to
+  an event or action described in the initial phrase. Understanding causal relationships
+  is key.
+- Evaluate two events related to PersonX to establish if the follow-up phrase correctly
+  indicates their likely intent behind the initial action.
+- Examine the connection between an event and a person's intention behind it. Decide
+  whether the proposed intention in the second phrase is a reasonable interpretation
+  of what the character aimed to achieve in the first.
+- Carefully examine paired statements that describe behaviors and intentions, assessing
+  if they logically correspond and reflect realistic human motivations or desires
+  for those actions.
+- Your job is to discern if the second phrase aligns with PersonX's motives as represented
+  by the action in the first phrase. You will need to engage with both phrases thoughtfully.
+- The task involves interpreting phrases related to actions, focusing on understanding
+  what a person aimed to achieve through their behavior as described in the first
+  phrase.
+- This task requires you to interpret phrases that involve actions and intentions,
+  discerning whether an expressed desire aligns with a person's behavior.
+- You will delve into two provided statements and identify if the latter adequately
+  encapsulates what the subject might desire based on their described action.
+- Engage in a task where you assess the relationship between an action and its purported
+  motivation. Identify if the motivations presented fit logically with the actions
+  taken by the character.
+- The task involves analyzing two related phrases to understand the implied intention
+  behind an action. Determine if a stated goal aligns with the action described.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1201_atomic_classification_xintent
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1201_atomic_classification_xintent
+user_prompt_template: '{task_def}
+
+
+  {problem}'

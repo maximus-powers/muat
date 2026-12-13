@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- You will look at a description of events and a corresponding answer, deciding if
+  they match appropriately. Analyzing context clues is crucial for making a logical
+  determination.
+- The objective is to validate an answer against a specific scenario by applying your
+  understanding of human emotions and social interactions.
+- Evaluate how well an answer fits the narrative provided in the context. Rely on
+  an understanding of logic and human behavior to guide your conclusion.
+- For each situation described, assess whether the answer offered is a logical conclusion
+  drawn from the context provided, taking into account normal human behavior and feelings.
+- Your task involves interpreting a scenario and reflecting on possible human reactions
+  or feelings. Determine if the response reflects an accurate understanding of the
+  given situation.
+- In this task, you determine if a provided answer accurately reflects the feelings
+  or actions described in a context based on everyday reasoning and social understanding.
+- Your goal is to apply common sense and knowledge of social dynamics to verify if
+  an answer corresponds accurately with both the provided scenario and question.
+- This task challenges you to synthesize information from a narrative, applying care
+  in assessing whether responses logically flow from what was presented.
+- The objective is to judge whether an answer correctly aligns with the feelings or
+  actions implied by the context, relying on common sense reasoning about relationships
+  and emotional responses.
+- Your task is to utilize your intuition about social situations to ascertain if given
+  answers accurately reflect the context they're based on.
+- Reflect on the situation depicted and evaluate whether the proposed answer aligns
+  well with what might realistically happen next under those circumstances.
+- You must consider both the description provided and common social experiences to
+  ascertain if the response fits well with what could occur in real life.
+- This task requires you to interpret a scenario and question, considering social
+  norms and relationships to judge if the suggested answer is appropriate.
+- Engage with implied emotional undertones in brief narratives, determining if suggested
+  responses make sense within those emotional frameworks.
+- You will be reviewing contextual information and gauging the correctness of responses
+  by employing commonsense knowledge about everyday life scenarios.
+- The focus here is on how well you can infer emotions and intentions based on dialogue
+  or actions provided in a context, leading to validation of a given answer.
+- Involves drawing connections between provided contexts and the resulting implications
+  about actions or emotions expressed in proposed answers.
+- In this assessment, you are tasked with using social reasoning to validate whether
+  answers reflect realistic outcomes derived from given contexts.
+- Analyze brief stories to determine if the conclusions drawn in responses are reasonable
+  based on the details provided and general understanding of social norms.
+- The goal here is to apply your understanding of human behavior and social cues to
+  judge if an answer is suitable given the circumstances laid out.
+- Use your judgment on social interactions showcased in provided contexts to confirm
+  whether associated responses are accurate or misplaced.
+- In this task, you'll evaluate whether an answer effectively addresses a contextual
+  question, relying on your understanding of human behavior and logical connections.
+- This task involves evaluating social interactions depicted in a short narrative
+  and deciding if an offered interpretation is valid based on common sense.
+- Analyze presented situations and their associated questions, then decide if specified
+  answers are appropriate reflections of human intent or behavior.
+- Examine the information in the context and apply your commonsense reasoning to verify
+  if the given answer is logically correct within that scenario.
+- Based on a context and associated question, determine if the response is appropriate.
+  Think about common social behaviors and reasoning when making your decision.
+- Analyze the context given along with a question to decide if the proposed answer
+  is valid. Use your reasoning skills to make this judgment.
+- Analyze situations involving emotional dynamics within narratives, using your intuition
+  regarding typical responses in social settings to verify correctness.
+- In this evaluation task, draw connections between narrative events and suggested
+  answers, ensuring your judgment reflects practical reasoning about human interactions.
+- Examine the relationship between the situation described and the provided answer
+  to determine its validity. Utilize logic and practical knowledge of everyday interactions
+  in your evaluation.
+- Reflect on personal experiences of similar situations or common societal norms to
+  evaluate whether an answer fits logically into the described context.
+- "In this exercise, you must connect dots between narratives about people\u2019s\
+  \ actions or thoughts and whether an answer articulates a reasonable reaction."
+- You need to closely consider how well an answer captures the essence of the given
+  context while applying your understanding of everyday social dynamics.
+- Analyze a brief storyline followed by an inquiry, assessing whether the recommended
+  response resonates with potential decisions someone could make in that scenario.
+- By reviewing contexts coupled with questions, your role is to determine if provided
+  answers are conducive, employing your knowledge of social norms and reasoning skills.
+- Your assessment involves dissecting a story-like context for relatable human dimension,
+  determining if responses reflect realistic interpretations or not.
+- In this exercise, you will determine if an assigned answer fits appropriately within
+  the context by applying reasoning related to common social experiences.
+- This task involves reading a narrative where a character faces a situation. You
+  must then figure out whether the suggested answer is relevant to what happens next.
+- Judge the appropriateness of answers by connecting them back to their respective
+  contexts using your understanding of common behaviors and social norms.
+- In this exercise, consider how people react in the contexts provided and determine
+  if the answers align with those expected reactions.
+- You need to apply insights from human experiences to verify if responses are consistent
+  with what one might feel or do in similar contexts.
+- The task involves analyzing a context and determining the appropriateness of an
+  answer to a question based on social reasoning and common sense.
+- Review the details of a context and consider commonsense knowledge about human behavior
+  to judge if the stated answer makes sense given the circumstances.
+- In this task, you will analyze a provided situation and question, applying your
+  understanding of social situations and reasoning to determine the correctness of
+  a given response.
+- The objective is to determine how accurately an answer captures the essence of a
+  situation through commonsense judgment linked with social interactions.
+- Comprehend a brief social situation and question, then decide if the provided answer
+  correctly captures what might happen next or how one might feel.
+- This task is about interpreting scenarios accurately. You must think through the
+  implications of the context to judge whether the proposed answer makes sense.
+- This task focuses on making judgments about the validity of answers related to a
+  narrative situation, grounding your reasoning in everyday experiences.
+ds_kwargs:
+  path: Lots-of-LoRAs/task579_socialiqa_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task579_socialiqa_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

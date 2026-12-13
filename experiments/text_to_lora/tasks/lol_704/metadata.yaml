@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- This task involves critical thinking about governmental concepts and an understanding
+  of how they shape political landscapes in the United States.
+- In this exercise, you will analyze questions about the U.S. government, including
+  key philosophies and roles within the political system, highlighting your knowledge
+  of civic education.
+- Your role is to critically assess questions regarding the function and structure
+  of government, requiring a foundational grasp of how political processes operate
+  in practice.
+- This task involves understanding principles and concepts from high school government
+  and politics. You will analyze various statements to identify which best aligns
+  with established political theories.
+- You'll need to utilize critical thinking while determining which political trends
+  align with demographic data regarding voter behavior across different groups.
+- You will be tasked with evaluating questions that cover foundational elements of
+  U.S. government, requiring a grasp of concepts such as federalism and the role of
+  committees.
+- Your task involves understanding concepts from high school government and politics
+  and applying that knowledge to analyze a specific question.
+- Examine the historical context of major Supreme Court rulings by identifying associated
+  cases that have shaped constitutional interpretations over time.
+- The questions challenge you to reflect on the relationship between citizens and
+  their government with an emphasis on civic responsibility and political culture.
+- The task engages you in critical thinking about constitutional principles while
+  considering how various legal interpretations inform contemporary governance.
+- In this exercise, expect to apply your knowledge of basic governmental operations,
+  focusing on identifying accurate descriptions while navigating terminology and concepts.
+- You will engage with essential ideas regarding governmental authority and civil
+  rights as part of a broader examination of U.S. governance principles.
+- Engage with significant topics in political science, dissecting the relevance of
+  different concepts and principles in the context of the questions presented.
+- Evaluate how various changes in public opinion can lead to shifts in party control
+  and legislative effectiveness.
+- This task centers on recognizing the significance of various landmark court decisions
+  and how they intersect with constitutional rights.
+- Emphasize critical thinking as you navigate through questions about governmental
+  processes, focusing on the relationship between political theories and real-world
+  applications.
+- This task encourages exploration of governmental functions and the roles played
+  by different branches during times of crisis or stability.
+- "Analyze complex relationships within the government\u2019s democratic processes,\
+  \ applying knowledge from classroom discussions or textbooks to real-world scenarios."
+- Explore themes related to political ethics, including how elected leaders can influence
+  legislation and public policy through their appointed roles.
+- The objective is to analyze questions based on fundamental ideas in political science,
+  determining which choice accurately reflects accepted political theories or facts.
+- The task emphasizes comprehension of the effects of political systems on society,
+  prompting you to select answers that best encapsulate significant insights into
+  governance and civic engagement.
+- This process involves synthesizing your knowledge of political terminology with
+  real-world applications within the realm of U.S. history and politics.
+- This exercise tests your understanding of key political concepts within the framework
+  of high school government curriculum, allowing you to display knowledge on topics
+  like federalism, elections, and political parties.
+- This task presents an opportunity to assess prevalent governance themes through
+  critical questions that require reflection on past practices and their relevance
+  today.
+- The focus of this task is on evaluating political principles and historical context
+  to determine the most accurate answer related to governance.
+- Engage in discussions surrounding electoral systems and their implications for party
+  dynamics, choosing responses that accurately reflect established theories in political
+  science.
+- This task requires familiarity with the structures of government and electoral systems,
+  helping you make informed judgments regarding political scenarios.
+- Analyze fundamental topics in governance by recalling key events, decisions, and
+  theories that have shaped the landscape of American politics.
+- Engage with questions about the structure and functions of government, requiring
+  you to recall critical information about political processes and historical events.
+- Responding to these questions requires a solid understanding of the interactions
+  between different branches of government and their authority.
+- This task focuses on engaging with the principles of American government, where
+  you're expected to apply your knowledge to identify accurate statements about political
+  processes and ideologies.
+- The objective is to apply your understanding of politics to assess different claims
+  about government operations, determining which statement is correct.
+- The task involves evaluating questions related to government and politics, requiring
+  a solid understanding of political concepts and theories to determine the correct
+  answer.
+- Focus on understanding how various factors influence political views and behaviors
+  within a governmental context, analyzing the effectiveness of different arguments
+  related to these influences.
+- You'll demonstrate your comprehension of the civic principles that underpin U.S.
+  governance, including the role of political factions and party organization.
+- You will draw upon your understanding of significant legislative frameworks while
+  addressing how they affect citizen engagement in a democratic society.
+- You'll explore various political mechanisms and theories as you address questions
+  about the administration of government functions and responsibilities.
+- This task requires assessing statements about government actions and policies, necessitating
+  a grasp of how various institutions interact within the political framework.
+- This opportunity allows you to showcase your understanding of essential political
+  ideas by examining several statements about governance and discerning their validity.
+- The questions you encounter will challenge your knowledge of political terminology
+  and concepts, providing insight into important aspects of governance.
+- Reflect on electoral consequences of historical developments within American politics
+  as you navigate questions designed to test your comprehension of significant political
+  events.
+- In this intellectual challenge, apply your knowledge about how governments operate,
+  focusing on identifying which statements about politics accurately convey their
+  intended meanings.
+- This task entails interpreting questions that delve into key aspects of the U.S.
+  Constitution and its interpretation through various political lenses.
+- Responding to questions regarding the role of media in politics and its effect on
+  public perception will be important. Use your analytical skills to navigate these
+  themes.
+- This task requires insight into public opinion formation and its impact on governance,
+  allowing you to consider how personal experiences shape broader political views.
+- Explore the development of political thought by addressing questions about the evolution
+  of government roles, responsibilities, and public perception over time.
+- This activity requires you to process complex information about governmental functions
+  while parsing out accurate statements from misleading ones.
+- "Examine the historical context behind major shifts in governmental authority since\
+  \ key events such as the New Deal, focusing on their resonance in today\u2019s policies."
+ds_kwargs:
+  path: Lots-of-LoRAs/task704_mmmlu_answer_generation_high_school_government_and_politics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task704_mmmlu_answer_generation_high_school_government_and_politics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

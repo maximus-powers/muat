@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- "You\u2019re asked to read an incomplete English sentence and decide what word would\
+  \ logically follow, demonstrating your skills in comprehension and syntax."
+- You will work on filling in the blanks of given sentences by determining what word
+  logically fits next. This skill involves comprehension of sentence flow and meaning.
+- Assess each incomplete statement and think critically about what single word would
+  seamlessly complete it while maintaining coherence and meaning.
+- This task requires you to think critically about sentence construction and vocabulary
+  usage to determine the next word in a given phrase.
+- The main objective is to utilize your vocabulary skills to find logical continuations
+  for unsentenced parts, strengthening your mastery of language.
+- Analyze the context provided in the given sentence and come up with a word that
+  naturally completes it, showing your grasp of English syntax.
+- Your task revolves around identifying the right word to follow in a series of incomplete
+  thoughts, demanding both creativity and linguistic intuition.
+- Your role is to analyze fragments of English sentences to determine which single
+  word can effectively continue the thought, showcasing your analytical capabilities
+  with language.
+- This exercise involves completing a given sentence by predicting the subsequent
+  word. Use your grasp of language structure and common usage.
+- You will be given sentences that are not finished, and your goal is to come up with
+  the next word that makes sense within the sentence context.
+- The challenge lies in anticipating the next word that would suit the tone and context
+  of the sentence, requiring thoughtful consideration of language.
+- This task requires you to analyze the sentence structure and context to generate
+  the next appropriate word in a sequence.
+- In this task, you're challenged to think creatively about language as you complete
+  incomplete sentences with suitable word choices.
+- The task focuses on linguistic prediction, where you must discern what comes next
+  in a sentence based on its context and overall flow.
+- The challenge involves using contextual hints from the sentence fragments to complete
+  them correctly with one word that fits seamlessly.
+- In this activity, you need to assess an unfinished sentence and determine the most
+  fitting word to fill in the blank based on linguistic patterns.
+- You will use contextual understanding to predict a word that should logically complete
+  a series of connected thoughts in English.
+- Your task is to complete English sentences by predicting what word should logically
+  follow. It taps into your understanding of grammar and word relationships.
+- In this activity, you are asked to complete sentences by selecting appropriate next
+  words. It tests your linguistic intuition and familiarity with English phrasing.
+- In this activity, you'll rely on contextual cues from partial sentences to predict
+  and insert words that complete rather than alter their meanings.
+- This activity requires you to think critically about language patterns and predict
+  logical continuities in sentence structures.
+- The focus of this task is on anticipating the next logical word based on preceding
+  context within sentences, which exercises both creativity and language skills.
+- The task involves completing a partially written English sentence by predicting
+  the next appropriate word based on context clues.
+- This exercise asks for your linguistic insight as you work to fill in words that
+  complete thoughts and maintain coherence.
+- Engage with the textual clues provided in each question to propose a word that enhances
+  or maintains the intended meaning of the incomplete sentence.
+- You are required to analyze segments of sentences critically and select appropriate
+  words that smoothly connect thoughts together.
+- You are challenged to finish incomplete sentences by choosing the most suitable
+  next word. This requires a keen sense of language nuances and word usage.
+- This task tests your ability to comprehend incomplete sentences and predict what
+  word fits best, reflecting correct language use.
+- You will work with fragmentary sentences and are tasked to identify what word completes
+  them best. This tests your grasp of syntax and semantic meaning.
+- The objective is to select a word that seamlessly fits into an unfinished statement,
+  exhibiting your knowledge of vocabulary and syntax.
+- You are encouraged to analyze hints within existing text, applying your understanding
+  of English grammar, to complete unfinished sentences accurately.
+- In this activity, you'll analyze incomplete sentences and use your linguistic intuition
+  to guess the word that logically follows.
+- You are expected to piece together an incomplete thought by figuring out which word
+  completes the sentence logically and grammatically.
+- Engage in imaginative thinking as you decipher what comes next in a sentence, showcasing
+  how well you understand language continuity.
+- Your task is to complete an incomplete English sentence by predicting the most suitable
+  next word based on the context provided.
+- Your role is to analyze incomplete English sentences and decide what word is most
+  appropriate to continue them, based on contextual hints.
+- This task requires you to utilize context clues derived from an unfinished sentence
+  to determine the most appropriate subsequent word.
+- You are encouraged to channel your knowledge of English syntax and semantics to
+  predict subsequent words in partly formed phrases.
+- Engage with a series of incomplete phrases and draw upon your knowledge of the English
+  language to suggest a suitable next word.
+- Use your knowledge of vocabulary and sentence structure to supply the missing word
+  that best fits into each incomplete English sentence.
+- Given a fragment of a sentence, your job is to think critically about the language
+  used and determine the most fitting word that follows.
+- This task engages your language skills as you are expected to foresee what follows
+  in a sentence given its context and structure.
+- This exercise emphasizes inference skills, challenging you to anticipate sequential
+  flow within sentences by selecting connecting words thoughtfully.
+- Here, you need to focus on how English sentences are formed so you can identify
+  a missing word that completes the meaning of the sentence fragment.
+- In this exercise, you must use your knowledge of English sentence structure and
+  context clues to predict what word logically comes next.
+- Engage your linguistic skills to fill in the gap in an incomplete sentence with
+  a word that maintains its meaning and structure.
+- You need to utilize your knowledge of vocabulary and sentence flow to suggest an
+  appropriate word that completes an ongoing thought.
+- The objective is to determine what word naturally fits into a sentence that is incomplete,
+  showcasing your grasp of language nuances.
+ds_kwargs:
+  path: Lots-of-LoRAs/task963_librispeech_asr_next_word_prediction
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task963_librispeech_asr_next_word_prediction
+user_prompt_template: '{task_def}
+
+
+  {problem}'

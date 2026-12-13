@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Reflect on the events within a narrative and their relation to a specific query;
+  choose only those that are relevant based on your understanding of both elements.
+- This task demands careful reading and analysis skills, allowing you to surface specific
+  actions from a narrative that respond appropriately to a question.
+- In this task, your goal is to extract significant events from a text passage that
+  directly relate to a question posed regarding that narrative.
+- You will be given a text with associated events and a question. Your task is to
+  sift through the events and determine which ones directly respond to the question
+  posed.
+- Your role is to extract single-word events from a text and assess which of them
+  helps answer a related question.
+- You are tasked with locating actions within passages and correlating them with questions,
+  emphasizing understanding of the material's core themes.
+- The focus here is on discerning which events from a broader narrative can directly
+  respond to questions posed about it.
+- In this task, you will be evaluating passages and deducing which of the events listed
+  can address specific questions posed about the content. It's an exercise in interpretation
+  and analytical reasoning.
+- Your objective is to parse through provided information by matching key events from
+  the text against a specific question for coherent understanding.
+- Your focus will be on determining which events from a provided list are pertinent
+  to answering a question related to a passage of text.
+- This task emphasizes critical reading skills, where you assess listed events against
+  a question and decide which ones hold relevance based on the passage content.
+- You need to consider a variety of events extracted from a passage and assess their
+  relevance in answering a specific question, highlighting your ability to relate
+  textual information with inquiry.
+- You will analyze a given text along with a question and a list of events, determining
+  which events are pertinent to answering the question posed.
+- This exercise consists of evaluating textual information alongside specific queries,
+  identifying which corresponding single-word events hold potential answers.
+- You will analyze a passage and identify specific events from a provided list that
+  can respond to a given question, showcasing your ability to extract relevant information.
+- This exercise challenges you to sift through provided information and pinpoint significant
+  events related to a specific inquiry rooted in the text.
+- This task requires you to interpret a brief text and identify key actions or occurrences
+  mentioned in it that relate directly to an posed inquiry.
+- This task involves reading comprehension where you match the elements of a textual
+  passage against related queries by identifying key events supplied separately. You'll
+  need to think critically about context.
+- This exercise asks you to discern connections between cited events from a passage
+  and the intent behind a question, enhancing your critical thinking.
+- You will gather insights from a passage, carefully selecting relevant events that
+  correspond with an inquiry directed towards anticipated outcomes or past actions.
+- The task involves analyzing a passage to extract specific words that relate to a
+  given question. You need to identify which events from the list can address the
+  question based on the passage's content.
+- The goal is to review textual elements for significant events that adequately respond
+  to specific inquiries based on the material given.
+- This task involves deep understanding of content where you must correlate textual
+  events with questions, selecting only those that provide answers.
+- The essence of this task lies in your ability to extract significant insights concerning
+  past occurrences from listed events based solely on textual context provided.
+- You will evaluate the connection between a question and various actions described
+  in a passage, selecting those that directly relate to what has been asked.
+- The focus of this task is to determine which events from a given list are applicable
+  to answering a question about the information contained within a passage.
+- You will critically analyze text content along with discrete events while determining
+  their relevance in addressing specific questions crafted around that text.
+- "Here, focus your reading on different event descriptors within a passage, assessing\
+  \ how they may respond to an inquiry about that text\u2019s content."
+- You will summarize critical points from a narrative by identifying single-word actions
+  that can provide answers when aligned with specific inquiries.
+- In this task, you will sift through identified events from a narrative and link
+  those that effectively respond to a posed question. Critical reading and comprehension
+  skills are essential to identify suitable connections.
+- Engage with a text's content to extract relevant actions that align with questions
+  asked, showcasing your comprehension skills.
+- You will assess passages for associated events while needing to recognize their
+  relevance in answering particular questions about those narratives.
+- You will read a passage and a question, then sift through a series of identified
+  events to determine which ones correlate with the question being asked.
+- Here, you will be synthesizing details from provided passages by matching significant
+  events with questions that seek clarification from those details.
+- Your responsibility is to connect the information in the passage with the question
+  and highlight all relevant occurrences that contribute to its answer.
+- The challenge involves interpreting context from a narrative and identifying how
+  certain events relate back to the inquiry at hand.
+- For each passage, your responsibility is to pinpoint events that successfully answer
+  the surrounding questions posed, drawing from the text provided.
+- The challenge here lies in your ability to extract significant actions from context-based
+  narratives that respond directly to inquiries posed about them.
+- Look for key occurrences within various narratives, selecting those that correlate
+  with immediate queries brought forth by the text.
+- This task centers on reading comprehension, requiring you to connect text events
+  with specific questions effectively.
+- In this task, you will evaluate a text, interpret a related question, and pinpoint
+  any single-word events that pertain to the inquiry. It assesses your ability to
+  connect ideas from the passage with specific terms.
+- The challenge lies in extracting meaningful actions from narrative text while ensuring
+  these selections effectively address the inquiry made.
+- You must assess a text and utilize event words to answer questions based on the
+  information contained within that text.
+- This task entails investigating a passage to find connections between its content
+  and a question. You must identify pertinent events from a supplied list that can
+  provide insight into answering that question.
+- The objective is to sift through textual information and pinpoint which actions
+  or events culminate in responding to a question accurately.
+- This assignment requires you to connect dots between narrative elements and specific
+  queries, pulling relevant information from event listings efficiently.
+- The exercise consists of linking important identified events to questions based
+  on text passages. It emphasizes synthesis of information and evaluation against
+  specific queries presented.
+- This task is about reading comprehension, where you must select meaningful words
+  from an event list that correspond with themes or developments in the text.
+ds_kwargs:
+  path: Lots-of-LoRAs/task390_torque_text_span_selection
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task390_torque_text_span_selection
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- You need to answer conversion-related queries by providing exact numeric outputs
+  based on the established relationships between different units.
+- You will engage with questions related to physical measurements, requiring an ability
+  to analyze and convert these into required units.
+- From volume to length or time conversions, your job is focused on interpreting these
+  inquiries and delivering accurate numerical equivalents efficiently.
+- Engage in converting different units of measure as per the given questions, ensuring
+  your final answers are precise and correct.
+- The goal here is to address queries related to the size of an acre by converting
+  it into various other units, illustrating your familiarity with measurements used
+  in real estate and agriculture.
+- This exercise challenges your ability to swiftly and accurately convert units of
+  measure based on straightforward questions.
+- "Here, you\u2019ll work with questions concerning measurement transformations, demonstrating\
+  \ proficiency in calculating equivalent values between diverse units."
+- This requires you to leverage knowledge of measurement conversions, focusing on
+  accuracy and clarity in your responses.
+- The task centralizes around understanding both metric and non-metric systems to
+  provide precise answers for unit conversion inquiries.
+- Your job is to accurately determine the equivalent values in different measurement
+  systems based on the questions provided.
+- Expect to receive numerical inquiries centered around conversion, where your challenge
+  lies in supplying the correct equivalent values without distractions.
+- This initiative involves directly addressing conversion from acres to alternative
+  area measures through succinct numerical responses based on established relationships.
+- This task involves answering questions that ask how many of a specific unit fit
+  into an acre, testing your knowledge of land area equivalences.
+- This task is centered around the accurate conversion of measurements, requiring
+  precision and familiarity with various unit systems.
+- You are tasked with exploring questions about measurement conversions and calculating
+  the appropriate values based on established relationships between units.
+- Your challenge is to quickly and accurately provide answers for questions dealing
+  with the conversion between distinct measures across various systems.
+- The activity involves taking given measurements and converting them into their respective
+  equivalents, enhancing numerical reasoning skills.
+- Here, you must analyze and respond to conversion-related questions by applying mathematical
+  reasoning regarding measurement units.
+- In this activity, you are asked to find equivalents in measurement units, which
+  calls for effective computation based on known conversion values.
+- You will need to calculate the equivalent values between different units of measurement
+  based on the questions provided.
+- The focus is on delivering the correct numerical equivalents for acreage-related
+  inquiries, tapping into your knowledge about land measurement systems.
+- You will be engaging with inquiries that relate to converting various measurements,
+  which calls for a clear understanding of unit relationships.
+- You will need to interpret questions about conversions between units and produce
+  accurate numerical responses without additional context.
+- Your focus will be on analyzing measurement-related questions and calculating the
+  right converted output while ensuring numerical accuracy.
+- The goal is to address direct questions regarding measurement equivalents with succinct
+  numeric answers derived from your knowledge base.
+- You need to provide quick and accurate responses for questions about measure transformations,
+  utilizing your knowledge of mathematical relationships between units.
+- Your task is to convert measurements from one unit to another. You must provide
+  the precise numerical value for the conversions requested.
+- This task tests your ability to understand and manipulate numeric values related
+  to different measurement units through straightforward computations.
+- "In this task, you\u2019ll demonstrate your ability to transform values between\
+  \ varied measurement units accurately."
+- Your focus is on giving precise numeric answers that correspond to conversion requests
+  between different measures of quantity.
+- Your job is to deliver precise equivalents for various measurements while demonstrating
+  comprehension of unit relationships.
+- This involves answering specific queries about the measurement system, requiring
+  you to know how different units relate to each other.
+- Your task is to convert measurements or quantities from one unit to another accurately
+  based on standard conversion factors.
+- This task focuses on quantitative reasoning as you provide the correct numerical
+  responses to questions about measurement equivalences.
+- You will need to identify and calculate conversions between various units of measure,
+  supplying the exact result as requested in each question.
+- The objective is to provide precise numerical answers that reflect unit conversions,
+  highlighting familiarity with various measurement systems.
+- This task requires you to interpret questions regarding acres and compute the exact
+  equivalents in other commonly used area measurements.
+- You will be working with various numerical inquiries related to unit conversion,
+  aiming for precision in translating quantities from one unit to another.
+- This task centers around providing answers for questions related to unit conversions,
+  where numerical precision and understanding of measurement systems are essential.
+- You will undergo several conversion problems that necessitate a solid understanding
+  of metric and imperial measurement systems.
+- This job entails responding to queries regarding unit equivalences, where you will
+  summarize the answer in its simplest numerical form.
+- In this task, you will tackle queries that involve translating one unit of measure
+  into another, demonstrating your familiarity with standard measurements.
+- You'll be asked questions that demand finding equivalent measurements across different
+  units, testing both your calculation skills and familiarity with standard conversions.
+- Responding to measurement questions will require you to apply your understanding
+  of conversion factors and give the correct numerical outputs.
+- The goal is to accurately finalize answers based on provided conversion inquiries,
+  drawing from your knowledge of how different units equate.
+- Your challenge is to transform inquiries about measurement units into accurate numerical
+  conversions without elaboration or explanation.
+- You will perform calculations that illustrate the relationships between units, solidifying
+  your understanding of how measurement systems operate.
+- This task involves solving for equivalent values in different units and requires
+  familiarity with basic measurement standards.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1656_gooaq_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1656_gooaq_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

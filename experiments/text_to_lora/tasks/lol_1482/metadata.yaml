@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- The task requires identifying the names of genes or proteins from a provided sentence.
+  It tests your ability to recognize biological terms within specific contexts.
+- From a given statement, your goal is to uncover and mention a gene or protein name,
+  showcasing your ability to comprehend and synthesize biological information.
+- Your role is to extract specific gene or protein names from sentences, which calls
+  for a solid grasp of molecular biology terms and their applications in research.
+- Your role is to pinpoint and select gene or protein names that are presented in
+  the context of given sentences, showcasing your knowledge in genetics and biochemistry.
+- The task requires that you confidently sift through language related to biology
+  to locate specific mentions of genes and proteins present in the input text.
+- Focus on the sentence provided and highlight one gene or protein name. This requires
+  an understanding of the vocabulary commonly used in biological studies.
+- You need to accurately pinpoint and name biological entities mentioned within given
+  text fragments focused on genetics or proteomics.
+- Engage with the sentence content to discern a pertinent gene or protein name while
+  leveraging your familiarity with cellular biology terminology.
+- Identify the key terminology associated with genes or proteins from given sentences,
+  reflecting your understanding of biological research literature.
+- The focus here is on recognizing names related to genetics within sentences. Engagement
+  with scientific writing will likely enhance the efficiency of your responses.
+- Examine the provided sentence carefully and determine one of the gene or protein
+  names included within it, showing your knowledge of genetics and biochemistry.
+- Engage deeply with the text to find specific references to genetic markers or protein
+  names, relying on your knowledge of scientific language in biology.
+- In this task, you must read through scientific statements and extract relevant biological
+  names, emphasizing your knowledge of genetics and proteins.
+- Your task is to identify and extract the names of genes or proteins mentioned within
+  a given sentence based on your biological knowledge.
+- Analyze the sentences critically to identify mentions of genes and proteins, requiring
+  familiarity with biological concepts and terminologies.
+- Your goal is to sift through a sentence to find and name various biological components,
+  such as genes or proteins, showcasing your knowledge in biology.
+- You'll be tasked with picking out the names of genes or proteins from the text provided.
+  This requires familiarity with how these entities are discussed in scientific literature.
+- The aim here is to sift through scientific language to find and highlight the name
+  of a gene or protein that is central to the context presented.
+- Your job entails examining given statements for any gene or protein names and recognizing
+  their significance within the context of molecular biology.
+- This exercise tests your ability to extract specific scientific names related to
+  genetics or proteins from descriptive sentences.
+- Take the provided sentences and identify key biological entities known as genes
+  or proteins, showcasing your expertise in genetic terminology.
+- This task involves reading a scientific description and identifying key biological
+  terms that correspond to genes or proteins; it demands attention to detail.
+- You will interpret sentences to find key biological names, requiring an understanding
+  of both language and molecular biology terminology.
+- The objective is to extract names of specific genes or proteins from descriptive
+  scientific sentences while applying your expertise in molecular biology.
+- In this task, you must discern gene or protein names found throughout descriptive
+  text. Knowledge from genetic studies can support your reasoning in finding accurate
+  mentions.
+- You need to recognize relevant descriptions of genes or proteins from complex scientific
+  sentences, emphasizing your grasp of biological classifications.
+- Your task is to identify and extract the name of a gene or protein mentioned in
+  a given sentence related to biology or biochemistry.
+- The goal here is to discern the key biological names found in descriptions about
+  research findings related to genes and proteins.
+- You'll be extracting gene and protein names from sentences aimed at understanding
+  research implications, indicating a solid background in biomedical terminology.
+- This task challenges you to extract names of genes and proteins from descriptive
+  scientific texts, emphasizing comprehension in molecular biology.
+- Your job is to read scientific sentences carefully and isolate any mentions of genes
+  or proteins, drawing from your expertise in biological sciences.
+- You are to sift through sentences to locate and identify the names of genes or proteins,
+  demonstrating your expertise in genetic research.
+- "In this exercise, you\u2019ll need to identify and write down the names of genes\
+  \ or proteins mentioned in various sentences, which requires attention to detail\
+  \ in scientific texts."
+- The task is centered around parsing text for instances of genes or proteins, requiring
+  both analytical skills and knowledge of genetic dynamics.
+- The objective here is to discern and note down any gene or protein names that appear
+  within the supplied contextual statements.
+- In this exercise, you're looking for precise biological nomenclature within sentences
+  that mention genes or proteins relevant to current research discussions.
+- This task focuses on recognizing and isolating names related to genes or proteins
+  from textual information, requiring attention to detail and context clues.
+- "You will interpret sentences to extract specific genetic identifiers\u2014genes\
+  \ or proteins\u2014from the information presented. Understanding their roles is\
+  \ integral for correct identification."
+- Engage with textual information by identifying and naming gene or protein terms
+  within sentences. This requires a good grasp of biological sciences.
+- Explore the scientific sentences for references to genetic entities; this involves
+  recognizing terminology related to genes and proteins accurately.
+- Analyze the scientific text for specific references to genes or proteins. Select
+  one name based on what you uncover in the sentence.
+- You are given a scientific statement, and your objective is to find and report the
+  name of a gene or protein that appears in it. Familiarity with genetics and molecular
+  biology will be helpful.
+- Explore statements for mentions of specific genes or proteins, where showcasing
+  your expertise in biology is crucial for success in this task.
+- Identify the highlighted gene or protein names in each sentence, reflecting your
+  skill in understanding molecular functions and nomenclature.
+- The task requires you to isolate mentions of gene or protein names in scientific
+  contexts, highlighting your understanding of molecular terms.
+- Your task is to identify and extract the names of genes or proteins from provided
+  sentences, demonstrating familiarity with biological terminology.
+- The focus here is on identifying proper names related to molecular entities from
+  descriptive sentences, showcasing both analytical thinking and biological understanding.
+- This task challenges you to pinpoint the names of genes or proteins from a provided
+  text. It requires attention to detail and understanding of biological vocabulary.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1482_gene_extraction_chemprot_dataset
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1482_gene_extraction_chemprot_dataset
+user_prompt_template: '{task_def}
+
+
+  {problem}'

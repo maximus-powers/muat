@@ -1,0 +1,137 @@
+assistant_prefill: ''
+descriptions:
+- This exercise involves understanding a sentence where only one profession's gender
+  can be identified through language cues. Identify and return that profession based
+  on its corresponding gender.
+- For each example, you will interpret a sentence featuring two roles and discern
+  which role is associated with the specified gender using the context provided.
+- In this task, you should identify and return the job title from a sentence that
+  explicitly relates to a specified gender using pronouns.
+- In this task, you will read a sentence containing two professions and identify one
+  of them using the gender provided. This requires understanding gender references
+  in the text.
+- The objective is to discern the profession associated with a specified gender from
+  a sentence mentioning two roles, with one being identifiable through context clues
+  in the pronouns used.
+- The task involves identifying a profession based on contextual clues in a sentence
+  and matching this to a specified gender.
+- Analyze the sentence to find a profession linked to a certain gender, paying attention
+  to pronouns that reveal gender information.
+- Follow clues found in sentences that present two occupational roles. Use these insights
+  along with assigned genders to reveal which profession should be recognized as fitting
+  that identity.
+- This task emphasizes understanding and interpreting sentence structures where one
+  of two professions correlates with a specified gender; your responsibility is identifying
+  it correctly.
+- Engage in interpreting sentences that reference professions while solving for how
+  they connect to specific genders indicated outside of the profession itself.
+- This activity requires you to analyze professional roles mentioned in sentences
+  along with linked genders. Your objective is to correctly associate the specified
+  gender with its corresponding profession.
+- In this task, you're examining sentences where one profession has a specific gender
+  linked through pronouns, while the other does not. Your duty is to identify and
+  name the profession that matches the given gender.
+- You will analyze text about different professions and discern which one refers to
+  a specific gender indicated in the task instructions.
+- You will encounter sentences discussing two distinct job roles. One role's associated
+  gender is made clear through pronouns, requiring you to pinpoint which title matches
+  that specified gender.
+- This task involves analyzing a sentence that includes two professions and identifying
+  the one whose gender can be determined. You must utilize the context provided by
+  gendered pronouns.
+- This task revolves around understanding phrases that involve two professions. You'll
+  use linguistic cues about gender to inform your identification of the correct job
+  role.
+- You will process sentences where two professions are mentioned, and your goal is
+  to discern the profession that aligns with the specified gender.
+- "Engage with sentences that refer to two professions and determine one\u2019s gender\
+  \ based on clear indicators found within those sentences."
+- The assignment is to extract and identify a specific profession in relation to a
+  gender mentioned in a sentence featuring two different roles.
+- For this assignment, you'll evaluate sentences showcasing pairs of careers, aiming
+  to ascertain which profession correlates with a stated gender by leveraging contextual
+  grammatical hints.
+- You will evaluate the information in sentences, focusing on gendered pronouns to
+  determine which of the mentioned professions fits the provided gender.
+- You will parse through sentences mentioning different jobs and analyze pronoun usage
+  indicating genders. Your task is then identifying the correct profession that correlates
+  with the stated gender description.
+- Here, you will evaluate sentences that present two different professions, focusing
+  on recognizing which one is linked to a particular gender based on relevant language
+  cues in the text.
+- In this exercise, you will analyze a sentence with two professions mentioned. One
+  profession's gender is conveyed through pronouns, and your goal is to extract the
+  profession that matches the specified gender.
+- Review sentences for mention of professional roles and match them with their corresponding
+  genders as indicated, focusing on any pronounding clues present.
+- In this situation, you're asked to process sentences where two occupations are presented
+  along with a given gender. You must utilize indicators from language to choose correctly
+  between them.
+- Analyze sentences structured around two professions and determine which one is linked
+  to a given gender by utilizing contextual information from pronouns utilized in
+  the text.
+- The task involves reading sentences where two professions are mentioned, and you
+  must pinpoint the one connected to the gender indicated.
+- The aim of this exercise is to identify within provided sentences which of two mentioned
+  professions aligns with a specific gender by interpreting relevant vocabulary indicators
+  within the text.
+- You need to assess sentences that describe two occupations and discern the one that
+  aligns with the indicated gender based on pronoun usage.
+- The exercise involves parsing sentences that feature professional titles while utilizing
+  pronouns to deduce which profession matches the stated gender.
+- You'll be presented with sentences featuring pairs of professions along with a given
+  gender. Your job is to deduce which role corresponds with that gender by analyzing
+  the associated grammatical cues.
+- Your task is to identify the profession associated with a specified gender based
+  on a sentence that contains gendered pronouns.
+- In this focused task, examine how professionals are portrayed in sentences that
+  highlight specific genders through pronouns, and determine which job closely corresponds
+  with those identifiers.
+- Your assignment is to interpret sentences that describe professional roles. With
+  knowledge of gendered references, determine which role matches the specified male
+  or female identifier.
+- Interpret sentences featuring dual professions and extract which job corresponds
+  with provided genders using sensibilities toward gender cues embedded in language.
+- This task requires you to extract a profession from a sentence where one profession
+  is linked to a specific gender through pronouns.
+- Examine sentences containing mentions of professions and determine which one relates
+  to an explicitly stated gender through analyzing context and pronoun references.
+- The goal is to apply your comprehension skills to assess sentences containing dual
+  professional references, choosing correctly based on explicit or implicit indications
+  of gender found in the text.
+- Focus on interpreting sentences containing professional titles while attending closely
+  to gender references embedded in them. Identify which profession aligns with either
+  male or female as provided.
+- This task requires you to read a sentence that describes two jobs, one of which
+  has an identifiable gender through pronouns. From this, you need to identify the
+  job that aligns with the gender indicated.
+- Your objective is to extract a specific profession from a given sentence, using
+  clues from gendered pronouns within the text. This requires understanding context
+  and relationships between characters.
+- This task revolves around understanding sentences involving two jobs, where you
+  will identify which job corresponds to a specific gender via the use of pronouns
+  within the context.
+- Engage in analysis of statements about various professions while recognizing indications
+  of gender, leading you to ultimately specify which role pertains to the given gender
+  outlined.
+- Examine the provided sentence that references two occupations and includes gender
+  clues. Identify which profession aligns with the given gender.
+- In this task, you will refine your reading comprehension skills by pinpointing which
+  profession relates to an identified gender through the use of narrative context
+  cues.
+- Here, you must interpret sentences containing two professionals, identifying which
+  one matches the gender described by the pronouns used.
+- This task requires careful reading of sentences that contain two job titles and
+  comprehension of how pronouns indicate gender in order to identify the appropriate
+  profession.
+ds_kwargs:
+  path: Lots-of-LoRAs/task343_winomt_classification_profession_anti
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task343_winomt_classification_profession_anti
+user_prompt_template: '{task_def}
+
+
+  {problem}'

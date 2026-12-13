@@ -1,0 +1,137 @@
+assistant_prefill: ''
+descriptions:
+- You will handle a series of arithmetic calculations that require you to interpret
+  the symbols differently than their standard meaning, adding a layer of complexity
+  to basic arithmetic.
+- This task involves performing calculations while applying unconventional rules to
+  the addition and subtraction operators. Focus on the numerical values and their
+  manipulated operations.
+- You will be working on calculations with numbers, ensuring to remember the switched
+  meanings of addition and subtraction in this process.
+- This task challenges you to apply unique operation interpretations to find the answers,
+  thus enhancing your mathematical adaptability.
+- Your task involves assessing a series of arithmetic expressions while recognizing
+  that standard operator definitions have shifted. Be prepared for a different calculation
+  process.
+- 'You will be tasked with computing results for various arithmetic expressions, but
+  with a twist: ''+'' denotes subtraction and ''-'' denotes addition. This exercise
+  will test your adaptability in handling numerical operations under altered rules.'
+- Your task involves solving arithmetic expressions where the addition and subtraction
+  operations are swapped. You will need to carefully interpret the symbols to perform
+  the correct calculations.
+- You will encounter mathematical challenges where the operatory meanings have been
+  reversed. Performing operations correctly amidst these changes is crucial for achieving
+  the right answers in your calculations.
+- For this task, you'll analyze and calculate mathematical equations where standard
+  operational signs are flipped. This requires a keen eye for detail and adjustment
+  in your computational approach.
+- This task is centered around solving arithmetic problems with manipulated operators.
+  You must be vigilant about how you interpret these symbols throughout your calculations.
+- "You will be given a series of numbers intertwined with addition and subtraction\
+  \ signs, but keep in mind their functions are reversed. It\u2019s important to pay\
+  \ close attention while calculating the final answer."
+- Your goal is to perform mathematical calculations where the signs for addition and
+  subtraction are switched. This requires careful attention to ensure the correct
+  operations are executed.
+- Engage in this task that asks you to deal with numbers and operators under special
+  rules. You will compute results by treating '+' as a different operation from its
+  usual meaning, illustrating your numerical skills in an unconventional way.
+- This task focuses on arithmetic operations where you must recognize that each '+'
+  sign actually indicates subtraction and each '-' sign denotes addition.
+- "This is an exercise in numerical reasoning with inverted operations\u2014you will\
+  \ interpret math tasks differently, enhancing your skills in adjusting standard\
+  \ calculations accordingly."
+- The objective here is to evaluate mathematical expressions while considering a unique
+  condition where addition is treated as subtraction. Understanding this reversal
+  is key to finding the correct answer.
+- This task involves calculating sums and differences through an understanding that
+  typical operators have been reversed. Adjust your calculative approach to meet these
+  requirements.
+- Engage with numbers by performing switched operations; when faced with an equation,
+  remember that each operator's role in calculation has been interchanged for the
+  purpose of solving it.
+- Engage in solving math problems where traditional operators are flipped. This requires
+  you to apply your arithmetic skills in an unconventional way.
+- Encounter arithmetic exercises where each standard operator takes on an opposite
+  role. Completing these tasks effectively calls for a clear understanding of how
+  basic operations can be transformed through different contexts.
+- In this exercise, you will analyze numerical expressions and apply unconventional
+  rules for addition and subtraction to arrive at the correct result.
+- This task requires you to perform arithmetic operations while applying an adjustment
+  to the standard operators. You will need to interpret plus signs as subtraction
+  and minus signs as addition, leading to a modified calculation process.
+- In this exercise, address mathematical operations featuring altered functional roles
+  of addition and subtraction. Familiarity with basic math will support your success
+  in this modified approach.
+- This task promotes your ability to work contextually with calculations where standard
+  symbols are recast into new meanings. You'll delve into solving these equations
+  creatively under these specific stipulations.
+- In this calculation exercise, approach the arithmetic expressions with a fresh perspective
+  by swapping the roles of addition and subtraction, which alters how you arrive at
+  the final answers.
+- This task entails finding solutions for a set of arithmetic contexts where conventional
+  meanings of operators are reversed. You'll need to navigate these changes cautiously
+  while calculating each expression.
+- You will engage with mathematical expressions reflecting reversed arithmetic operations,
+  requiring precision in applying these unconventional rules while working through
+  the numbers.
+- Your goal is to calculate the outcomes of given equations where addition becomes
+  subtraction and subtraction becomes addition. This unique rule will guide your computations.
+- Your responsibility is to take provided mathematical expressions and determine results
+  by applying swapped operator rules effectively.
+- The task challenges you to solve equations in which traditional addition is replaced
+  by subtraction and all subtractions are treated as additions.
+- Your job is to evaluate mathematical operations with altered operators, meaning
+  you'll subtract where there are plus signs and add where there are minus signs.
+- Engage with mathematical operations that challenge the norms; for this task, overlooked
+  aspects of addition and subtraction require your focus to be effectively recalibrated
+  for correct answers.
+- Solve a variety of arithmetic problems with manipulated operator functions that
+  require you to think critically about how each number interacts within its revised
+  context.
+- Your task is to solve arithmetic problems where the plus and minus signs have been
+  swapped. Understanding how to correctly process these operations is essential.
+- Engage with arithmetic operations in which you'll flip the usual roles of addition
+  and subtraction. It demands logical thinking to navigate this unconventional set
+  of rules.
+- You are required to analyze mathematical operations that have unconventional meanings
+  due to symbol swapping, which requires strong mental math skills for resolution.
+- This task focuses on computing answers to mathematical operations that have their
+  signs swapped, introducing an interesting twist to standard arithmetic procedures.
+- Approach this task as a numerical puzzle where common operators have a transformed
+  meaning, allowing for creative problem-solving techniques.
+- Your task will be to navigate through mathematical operations with reversed symbols,
+  requiring a strong grasp of arithmetic principles.
+- Experience in arithmetic manipulation is needed as you calculate results based on
+  altered interpretations of basic operators.
+- Your role in this task involves executing arithmetic calculations that require flipping
+  the functions of plus and minus signs. Understanding this switch is essential for
+  deriving accurate results.
+- You'll engage with exercises that involve reversing basic arithmetic signs, requiring
+  thoughtful calculation methods while progressing through each mathematical problem.
+- This task involves solving arithmetic problems that have non-standard operator meanings.
+  Your goal is to perform calculations with twisted operations, requiring careful
+  interpretation of the symbols provided.
+- Here, you'll be calculating results based on equations determined by modified operator
+  roles. The '+' sign will need to be considered as subtracting, while the '-' sign
+  signifies adding during evaluations.
+- The focus here is on evaluating equations under a different set of operator meanings,
+  demanding careful attention to detail in calculations.
+- This task challenges you to rethink typical arithmetic processes by applying a reversal
+  of operators. An understanding of how to handle numbers and symbols is crucial.
+- You will tackle a set of arithmetic problems that require reversing the common operations
+  of addition and subtraction during calculations.
+- In this exercise, evaluate a series of math expressions while recognizing that the
+  roles of '+' and '-' have been reversed. Logical reasoning will guide you through
+  the calculations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task085_unnatural_addsub_arithmetic
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task085_unnatural_addsub_arithmetic
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- This task involves synthesizing dialogue into clear summaries, focusing on key statements
+  and interactions to encapsulate what was communicated between participants.
+- In this activity, you will condense a conversation into a brief summary. Highlight
+  significant points that provide clarity regarding what took place in the dialogue.
+- Your role is to extract information from a conversational exchange and summarize
+  it in a way that preserves the original intent and major points raised during the
+  interaction.
+- The aim is to generate summaries from dialogues that encapsulate all crucial information
+  while preserving the original context of what was said.
+- As part of your task, distill conversations down to manageable summaries that communicate
+  essential takeaways for easy understanding by others not privy to original exchanges.
+- Work with a conversational input to create a concise yet informative summary. Capture
+  the key interactions while reflecting the tone and subject matter discussed.
+- In this task, focus on gauging the primary subjects highlighted in a dialogue and
+  concisely recapping those points for clarity.
+- The goal is to take a conversation and boil it down to its essentials, reflecting
+  the main ideas while ensuring that the context remains intact.
+- Your focus will be on summarizing conversational interactions by selecting vital
+  points discussed, providing an informative overview without unnecessary elaboration.
+- Your aim is to take insights from an interaction between two speakers and sentence
+  them into specific points for easy understanding.
+- Create an overview of interactions between speakers in a conversation, summarizing
+  their key points succinctly without altering their intent or meaning.
+- Your task is to listen or read through conversations and provide well-structured
+  summaries that encompass the main ideas discussed while keeping the context in mind.
+- Your job is to extract relevant details from the dialogue and create a clear and
+  informative summary that encapsulates the main topics discussed.
+- You are presented with dialogues where your aim is to extract key messages quantitatively,
+  ensuring your summaries deliver an accurate portrayal of exchanged thoughts.
+- Your goal is to transform spoken or written interactions into an understandable
+  written summary that captures intent, context, and outcomes.
+- Your job is to encapsulate conversations into informative summaries that highlight
+  core aspects of discussions while ensuring contextual relevance remains evident.
+- You are tasked with summarizing discussions in conversations, focusing on the most
+  important aspects while ensuring that the essence of the dialogue remains intact.
+- From the given text, derive an organized summary that explains what each participant
+  shared during their interaction, highlighting key takeaways.
+- Review the excerpts from different conversations and create brief summaries addressing
+  each interaction's key themes or decisions made.
+- Capture the main discussions or topics from a conversation, transforming them into
+  an easy-to-understand summary that conveys complete context.
+- From the context of a dialogue, extract pivotal moments and provide them as part
+  of a summarized output that remains faithful to the original text.
+- Your aim is to convey what transpired in conversations by summarizing exchanges
+  succinctly, ensuring you highlight all main topics discussed by the individuals
+  involved.
+- The objective is to capture the narrative of a dialogue in a short summary form,
+  ensuring no vital details are overlooked while maintaining clarity.
+- In this task, you'll summarize a dialogue by pinpointing crucial exchanges and topics.
+  The final output should deliver an understanding of the characters' interactions
+  and main messages.
+- Your work here is to interpret dialogue content by summarizing conversations into
+  comprehensive yet concise forms. Deliver summaries that encapsulate main contexts
+  while remaining accessible.
+- Observe how characters interact in conversations and summarize those exchanges into
+  clear statements that maintain their original context and intent.
+- Summarize conversations by identifying major themes, decisions, or feelings communicated
+  among the participants, while keeping your summary cohesive and focused.
+- Review chats between individuals to spot critical discussions or decisions made.
+  Your summary should be reflective of not just words spoken but also emotional undertones.
+- "Your task is to carefully read each exchange in the conversation and synthesize\
+  \ it into a summary that reflects both context and relevance of each participant\u2019\
+  s contributions."
+- The task is to examine conversations closely and extract significant ideas into
+  short summaries, highlighting insights while maintaining thematic coherence.
+- This task involves synthesizing conversations into brief summaries, ensuring that
+  each significant interaction is represented accurately.
+- Analyze the provided conversation and generate a clear summary that includes the
+  important details and interactions between the speakers.
+- You're asked to read through a dialogue and create a summary that highlights the
+  main ideas and exchanges without adding extra commentary.
+- You have to process conversations to formulate condensed summaries that cover all
+  essential information while portraying the conversational dynamic adequately.
+- The objective is to summarize a conversation in a way that captures all important
+  exchanges. This requires understanding both the explicit statements and any underlying
+  emotions or relationships.
+- Summarize conversations by identifying crucial pieces of information shared among
+  speakers, ensuring all main ideas are clearly conveyed.
+- Your task involves reading a conversation and summarizing the key points. Ensure
+  that the summary captures the essential context and main ideas discussed between
+  the speakers.
+- Create succinct summaries from given conversations that encapsulate essential discussions
+  while maintaining clarity about who communicated what.
+- Analyze given conversations and produce brief summaries covering all pertinent issues
+  while emphasizing clarity in what was communicated by each speaker.
+- Summarize the conversation by identifying its key points and emotions, providing
+  an overview that conveys what transpired between speakers.
+- Analyze conversations for underlying meanings, then produce summaries capturing
+  both explicit statements and implied insights shared during those interactions.
+- Read conversations thoroughly, then summarize them effectively so that essential
+  points reflect the underlying context of what was discussed.
+- Interpret the conversation material and generate a summary that maintains clarity
+  while representing all significant elements of their discussion.
+- Your task is to create a concise summary of a given conversation, capturing the
+  main points and context discussed by the participants.
+- You will review a chat between individuals and create a summary that reflects their
+  communication, ensuring that all critical aspects of the conversation are covered.
+- You will summarize conversations by identifying primary themes and messages exchanged
+  between speakers. Aim for accuracy in reflecting their intentions and emotions expressed.
+- The task involves synthesizing details from dialogues into summaries that inform
+  about characters' motivations, plans, or relationship dynamics as revealed through
+  their words.
+- Your role entails reviewing conversational text to formulate a brief yet comprehensive
+  summary that encapsulates essential discussions among individuals.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1572_samsum_summary
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1572_samsum_summary
+user_prompt_template: '{task_def}
+
+
+  {problem}'

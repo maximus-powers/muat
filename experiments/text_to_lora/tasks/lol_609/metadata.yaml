@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Review online posts with a critical eye for language that might be interpreted as
+  offensive or derogatory, shaping your classification based on societal norms.
+- In this task, you will reflect on social media dialogues and decide if certain statements
+  could reasonably upset viewers through biased expressions.
+- Your task is to assess social media posts for potentially offensive content, which
+  may include racial, sexual, or religious biases.
+- Review the text from a social media post and decide if it includes potentially harmful
+  or derogatory expressions that could cause offense.
+- Investigate whether certain expressions within a social media post might alienate
+  or offend certain groups. This demands critical thinking about language usage and
+  cultural sensitivity.
+- You will read each post with a critical eye for bias, categorizing them based on
+  whether they embody potentially inflammatory content.
+- Examine the provided text from a social media platform and classify it as potentially
+  offensive or not, based on the language used.
+- Assess social media entries for potential offensiveness, looking for terms or phrases
+  that could be deemed disrespectful to particular people or communities.
+- Evaluate social media entries with an eye for language that might be viewed as disrespectful
+  or inflammatory. Your classification will help understand public discourse trends.
+- Your role is to assess whether the language in the given posts might upset or offend
+  specific individuals or communities based on existing biases.
+- Review the content of a social media post and decide if it includes phrases or expressions
+  that could be hurtful to certain individuals or communities.
+- Evaluate the content of social media updates to identify if they include potentially
+  harmful expressions that could alienate any group of people.
+- Your job is to interpret social media messages with regard to their respectful nature,
+  categorizing them based on how they may be received by various groups.
+- Interpret the content within social media messages for traces of potentially negative
+  implications towards individuals or communities.
+- You will categorize social media posts based on whether they might be viewed as
+  offensive. This requires an awareness of various types of bias and harmful language.
+- Identify if a given social media message might be seen as offensive in its context.
+  This requires an awareness of how terms can impact various groups differently.
+- Your job is to scrutinize social media statements for any phrases or words that
+  might be perceived as harmful or insulting to individuals or social groups.
+- Your goal is to categorize a given social media entry based on its potential offensiveness.
+  This means being alert to harmful stereotypes or derogatory phrases.
+- Assess the provided text for any language that may carry offensive implications.
+  Classify each post to reflect its potential impact on readers.
+- Evaluate if the posted comments on social media are respectful or if they include
+  derogatory remarks towards specific groups or individuals.
+- Assess posts in terms of their impact and the safety they offer in conversations,
+  identifying if any part could upset someone directly or indirectly.
+- Your task is to evaluate social media posts and determine whether they express language
+  that could be offensive to individuals or groups.
+- The task is to check social media postings for potentially offensive material. Look
+  out for language that could be interpreted as derogatory towards specific people
+  or communities.
+- Reflect on the language in a social media post; your task is to decide if it includes
+  sexual, racial, or religious bias that might offend someone.
+- Evaluate whether the given social media text includes language that could be perceived
+  as offensive. This involves understanding context and nuances in communication.
+- You are tasked with weighing the implications of the language used in social media
+  posts. Think critically about how certain comments might affect individuals differently.
+- Evaluate each social media post for potentially harmful content. Your focus should
+  be on identifying whether any part of the post may alienate or insult specific groups.
+- You will categorize the texts by checking if they use slurs, derogatory references,
+  or inflammatory remarks that may upset various groups of people.
+- Make a judgment on each provided post based on its potential to cause offense, focusing
+  on expressions that may discriminate against others.
+- The task involves assessing the nature of words used in social media comments for
+  their potential harmful impact on targeted groups.
+- In this task, you analyze social media posts to determine if they contain potentially
+  offensive language that might upset specific groups or individuals.
+- Your task is to scrutinize the language used in social media posts to determine
+  if it contains potentially offensive remarks targeting specific individuals or demographics.
+- Carefully read the text from a social media post and judge if it contains any phrases
+  that are likely to cause offense to someone.
+- Your role is to classify given social media texts according to their potential offensiveness.
+  Pay attention to words or phrases that could be considered disrespectful.
+- The focus here is on identifying potentially offensive messages in social media
+  posts. Understand the context and nuances in language that can lead to negative
+  interpretations.
+- Review the text of a social media post to see if it contains any harmful or derogatory
+  expressions. You need to recognize what might be considered offensive in contemporary
+  conversation.
+- You are required to critically assess a piece of text for overtly insensitive comments
+  that may target specific demographic groups. Contextual interpretation is key here.
+- Review each post critically to see if it could be interpreted as derogatory or disrespectful
+  toward people based on their identities or beliefs.
+- Assess each provided tweet to determine if it contains language that can be interpreted
+  as offensive towards individuals based on race, gender, or other factors.
+- Analyze the provided posts for offensive language or sentiments that could impact
+  certain people negatively, marking them accordingly.
+- Your mission is to analyze social media texts for words or phrases that may be deemed
+  offensive, recognizing both overt and subtle forms of disrespectful language.
+- The task requires you to evaluate each post's wording and implications, identifying
+  whether they could offend certain individuals or communities.
+- Determine the potential offensiveness of a social media post by identifying language
+  that could insult or demean specific groups.
+- This task involves reading social media texts and deciding if they contain language
+  that could be considered disrespectful or derogatory towards any individuals or
+  communities.
+- This task requires you to interpret the messages in social media posts and ascertain
+  whether they include offensive language impacting certain communities.
+- Reflect carefully on the provided posts; contemplate if any segment may carry offensive
+  weight that could provoke members of different communities.
+- Engage with social media posts critically, looking for signs of offensive language
+  that could irritate or alienate parts of the audience.
+- Examine social media posts for any expressions that might be considered derogatory
+  or inappropriate towards any individual or demographic group.
+ds_kwargs:
+  path: Lots-of-LoRAs/task609_sbic_potentially_offense_binary_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task609_sbic_potentially_offense_binary_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Engage with the written material by creating a question that not only relates to
+  its specifics but also prompts deeper understanding of broader implications.
+- Develop an inquiry based on the paragraph's themes, ensuring it remains connected
+  to the content while inviting further exploration or explanation.
+- Analyze the given passage thoroughly and craft a question that encompasses its main
+  themes and messages.
+- Your goal is to translate key elements of information from the text into a well-framed
+  question that summarizes its main ideas effectively.
+- Analyze the paragraph, then formulate a well-structured question that can be directly
+  answered using the information given.
+- Read the text carefully and think about the key concepts. Your objective is to come
+  up with a question that captures those main ideas and encourages further exploration
+  of the topic.
+- You will be tasked with interpreting the information in a paragraph and framing
+  it into a precise question for further exploration.
+- This task requires you to extract key information from a paragraph and transform
+  it into a well-structured question starting with "what," "how," or "describe."
+- This task involves synthesizing information from the paragraph and forming a question
+  that starts with an interrogative word. It should concern the entirety of what has
+  been described in the text.
+- Using the information in the paragraph, create a question that initiates deeper
+  discussion or explanation about the subject matter covered.
+- In this task, you will glean important details from a paragraph and use them to
+  formulate a relevant and comprehensive question.
+- Engage with the paragraph and develop questions starting with what, how, or describe.
+  These questions should encapsulate the overall messages conveyed through detailed
+  explanations in the passage.
+- From what you've read in the paragraph, your duty is to construct an effective inquiry
+  that encapsulates central themes or processes without narrowing focus on minute
+  details.
+- This task entails creating a meaningful question from the content of the paragraph,
+  addressing core concepts while being thoughtfully constructed.
+- "Finally, as part of this task, you\u2019ll read through an informative paragraph\
+  \ and create sentences that prompt discussion about key themes conveyed throughout,\
+  \ helping others understand these core concepts."
+- Read the paragraph closely and develop a question that reflects a deep understanding
+  of the material discussed, beginning with words like "what," "how," or "describe."
+- Formulate a strategic question that encourages critical thinking related to the
+  information contained within the provided text.
+- Construct a well-rounded question derived from the provided text. It should encourage
+  exploration of fundamental concepts explained in the paragraph and be phrased in
+  an engaging manner.
+- The goal of this task is to derive insights from the reading material and compose
+  a direct question that invites curiosity about the broader implications or functioning
+  described in the text.
+- You are tasked with taking detailed information from a paragraph and transforming
+  it into an open-ended question that reflects foundational ideas while inviting further
+  exploration.
+- You are tasked with interpreting narrative content into a structured query. Aim
+  for clarity and depth, crafting questions aimed at illuminating major points highlighted
+  in the text.
+- Your task is to read a provided paragraph and create a comprehensive question based
+  on its content, ensuring that the question captures the core ideas conveyed.
+- Extract essential details from the text and formulate a question starting with "what,"
+  "how," or "describe" that encourages exploration of those details.
+- Identify key takeaways from the paragraph and turn them into an appropriate question
+  that generates further discussion or understanding.
+- Draw from the paragraph to create a thoughtful question that reflects an understanding
+  of the key points made in the passage.
+- Read the passage attentively and then produce a thoughtful question that reflects
+  the core elements. Avoid overly narrow focuses in your question.
+- Task yourself with interpreting the passage to create an insightful question, ensuring
+  it robustly covers significant aspects detailed in your reading.
+- Your goal is to take a written passage and develop a question that delves into its
+  main points and explanations.
+- Your task involves interpreting a textual passage and transforming its core ideas
+  into a coherent question format.
+- Engage with the paragraph to generate a balanced question that reflects complete
+  understanding while remaining connected to various aspects discussed in it.
+- Your task is to look closely at a passage and construct a thought-provoking question
+  that encompasses its main ideas, ensuring it prompts comprehensive responses.
+- In this exercise, read carefully and formulate an appropriate inquiry that delves
+  into main themes without being overly narrowed by minor details found in specific
+  sentences.
+- Based on your comprehension of the paragraph, frame a question that explores key
+  aspects detailed within while promoting further inquiry.
+- The task involves deriving an insightful question from the passage, interesting
+  enough to delve into further explanations or analyses of its content.
+- Build an effective question from reading a paragraph closely, focusing on essential
+  ideas and fostering dialogue about what has been expressed in the text.
+- The job requires you to analyze a paragraph and generate an insightful question
+  that reflects the information presented within it.
+- Utilize your comprehension skills to read through the passage and generate a question
+  that is both relevant and expansive in scope.
+- Assess the passage's information and develop an astute question that ensures comprehension
+  of its main ideas while inviting further thought.
+- Your task is to read a paragraph and formulate a comprehensive question that encapsulates
+  the main ideas presented in the text.
+- Extract vital information from the given passage and construct a thoughtful, broadly
+  relevant question designed to deepen understanding of its essential messages and
+  implications.
+- This involves reading through a paragraph and coming up with a guiding question
+  that captures transformative processes or outcomes described therein.
+- Your job is to transform the information from a given passage into a clear and concise
+  question that aligns with its themes.
+- Extract significant elements from the provided text to design a question that accurately
+  reflects its main arguments or processes.
+- Develop a well-rounded question from the provided passage, aiming to capture its
+  essence while adhering to starting words such as "what" or "how."
+- The job requires you to extract important themes from a passage and translate them
+  into a well-structured question, maintaining relevance to the overall context without
+  getting too narrow.
+- Analyze the provided content, breaking down essential facts, and then construct
+  a thoughtful question that invites deeper reflection on those findings or processes
+  discussed.
+- Your task is to read a paragraph and create a question that captures the main ideas
+  and details from the text.
+- Create a meaningful question from the paragraph content that prompts further discussion
+  or inquiry about the subject matter addressed.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1567_propara_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1567_propara_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

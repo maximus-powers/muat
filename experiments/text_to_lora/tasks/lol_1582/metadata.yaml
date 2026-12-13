@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- In essence, you will be tasked with identifying a term that serves as an umbrella
+  for the given word, showing its larger context.
+- Consider what larger group the provided term falls under, enabling you to express
+  these associations through appropriate hypernyms.
+- This exercise involves recognizing how specific concepts fit within broader categories,
+  requiring vocabulary knowledge and classification skills.
+- You will receive a specific noun and are tasked with generating its hypernym, which
+  is the overarching category it belongs to.
+- You will need to provide a word that serves as an overarching descriptor for the
+  given concept. This requires an understanding of language hierarchy and meaning.
+- Your job is to generate a term that describes a class or group that the input word
+  fits into, showcasing your knowledge of word meanings.
+- For each provided word, identify and produce a broader term that would classify
+  or describe it as part of a larger group.
+- The focus here is on expanding your lexical knowledge through linking items to more
+  generalized categories through hypernym generation.
+- Your mission is to articulate broader concepts for presented words, highlighting
+  your understanding of language structure and semantic relationships between terms.
+- The focus here is on identifying commonalities among distinct items and articulating
+  them through superordinate language.
+- The goal here is to replace each specific term with its more general equivalent,
+  which tests both your knowledge of vocabulary and ability to categorize information
+  effectively.
+- You will be working on linking words with their respective hypernyms, thereby enhancing
+  both your lexical depth and understanding of language structures.
+- The focus here is on deducing what overarching term could appropriately describe
+  or classify the presented word within its context.
+- Analyze the provided concept word and determine a general term that belongs to the
+  same category. Think about how different words can represent a common idea.
+- The aim is to synthesize knowledge of language structure by turning specific terms
+  into wider categorizations seamlessly.
+- You will be generating a term that is more inclusive than the provided word, indicating
+  a broader classification. This requires knowledge of vocabulary and conceptual associations.
+- The aim here is to think abstractly about words. For each given word, identify its
+  broader counterpart that might be used in more general discussions.
+- "Through this task, you\u2019ll explore the relationship between words by converting\
+  \ specific concepts into broader categories, enhancing your vocabulary skills."
+- For every concept word provided, determine its hypernym by thinking about how this
+  word fits into larger classifications. A solid grasp of semantics is needed for
+  this task.
+- Engage in vocabulary exploration by associating specific words with their respective
+  higher-level counterparts in terms of meaning.
+- The task consists of creating a broader term that can encompass the specific word
+  given. This demands an understanding of language categories.
+- Think about how words are organized and generate their overarching terms for each
+  concept you receive, using your knowledge of language relationships.
+- This task focuses on generating words that can represent larger groups or categories
+  related to the input words. It aims to explore linguistic connections.
+- In this task, you will take individual words and translate them into more general
+  terms, showcasing your understanding of language relationships.
+- The aim is to demonstrate your grasp of language by providing broader classification
+  words for specific examples presented to you.
+- This activity focuses on linking specific concepts with their broader counterparts,
+  allowing for a deeper exploration of vocabulary relationships.
+- This task challenges you to expand your vocabulary by associating specific items
+  with their more general definitions or categories.
+- The objective is to distill various concept words down to their broader terms, thereby
+  illustrating your ability to see how language can be organized into categories.
+- You need to find and express a general category or concept that includes the specific
+  word provided.
+- Your challenge is to transform detailed words into general ones by summarizing them
+  as broader categories, utilizing your understanding of language structure.
+- You will identify a superordinate word related to the concept given, highlighting
+  your ability to connect terms by their meanings.
+- Analyze the specified term and come up with its more generalized form through knowledge
+  of vocabulary connections and linguistic structures.
+- You are tasked with defining a more abstract concept for each given word by finding
+  its hypernym. This requires insight into how different terms can relate hierarchically.
+- You are asked to think beyond the specific term given and identify a general word
+  that represents the overarching category it fits into.
+- The task requires you to think of a broader term that encompasses the given word,
+  identifying its hypernym.
+- Each input requires you to think critically about the relationship between words
+  and classify them under appropriate overarching themes.
+- Your task is to identify and provide a broader category name for a given word. This
+  means understanding how terms relate to one another in terms of generalization.
+- The goal is to find a term that captures the essence of a given concept in a general
+  way, highlighting your ability to categorize ideas linguistically.
+- Your task is to identify a broader category that encompasses a given specific word.
+  This involves understanding the relationships between words and concepts.
+- The assignment involves generating hypernyms for specific words. This means identifying
+  a broader term that holds meaning beyond the specific example given.
+- Your mission is to simplify words by finding their hypernyms, thus enriching your
+  understanding of the language's structure.
+- The task requires generating hypernyms for specific input words; this helps illustrate
+  the hierarchy and structure within language effectively.
+- The focus here is on analyzing the input word in order to generate a hypernym, which
+  is a term representing a higher level of abstraction.
+- Your challenge is to extract the wider meaning of a word by pinpointing its hypernym.
+  This requires critical thinking about language and meaning.
+- Your task here is to reverse Engineer vocabulary by pinpointing terms that can broadly
+  encompass various instances of more narrow words.
+- Convert the specific input word into a term that describes its broader classification.
+  This requires critical thinking about vocabulary and the relationships between words.
+- Anticipate uncovering broader connections within language as you respond to prompts
+  with their appropriate hypernyms.
+- Identify and provide a commonly accepted broader term for the given concept, using
+  your knowledge of language and meaning.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1582_bless_hypernym_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1582_bless_hypernym_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

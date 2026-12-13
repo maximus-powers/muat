@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- The assignment necessitates careful reading of excerpts from scholarly articles,
+  followed by precisely answering questions that probe deeper into those texts for
+  detailed understanding.
+- The task at hand is to parse through academic contexts and respond to inquiries
+  that test your comprehension and the ability to extract meaningful data from written
+  research.
+- You need to familiarize yourself with specific excerpts of research writing and
+  articulate answers that reflect an understanding of the provided details.
+- You will interpret context-rich academic materials and provide responses that reflect
+  a precise understanding of the intricate details contained within those works.
+- In this activity, you will be tasked with analyzing academic content to answer specific
+  questions, requiring an ability to summarize and interpret research findings.
+- Your job is to interpret a section of an academic paper and answer questions based
+  on its content. Demonstrating comprehension of the material is crucial for successful
+  completion.
+- Your responsibility is to analyze content from academic literature and succinctly
+  provide answers to inquiries based on what you discover within those passages.
+- In this task, you're expected to utilize context clues from scholarly writing to
+  furnish precise answers, indicating a thorough understanding of the subject matter
+  discussed.
+- Focus on interpreting researched material effectively so you can provide responses
+  that are informed by the details contained within those texts.
+- This task entails evaluating academic content and providing answers based exclusively
+  on insights garnered from that passage, emphasizing precision and clarity.
+- This role involves investigating excerpts of academic writings followed by answering
+  targeted questions, emphasizing clarity in comprehension and correct interpretation
+  of the material you read.
+- The activity centers around reading insights extracted from specific academic studies
+  and providing concise answers drawn straight from those studies without additional
+  elaboration.
+- You will read a snippet from an academic paper and then respond to a question that
+  pertains to that content. This requires comprehension and the ability to distill
+  important details.
+- Analyze a context from an academic paper carefully before responding succinctly
+  to questions that draw upon key ideas or findings within that context.
+- The task at hand involves comprehending academic language and nuances, allowing
+  you to accurately answer questions that correlate with the provided passages.
+- "In this task, you\u2019ll extract factual information from an academic text to\
+  \ answer specific questions. Attention to detail in the reading is key for providing\
+  \ correct answers."
+- Engage with specific excerpts from academic papers while answering corresponding
+  questions, which will test your reading comprehension and analytical skills regarding
+  scholarly discussions.
+- You will look through contexts within research documents for clarification on topics
+  posed in questions, ensuring your responses capture essential learnings derived
+  from those readings.
+- In this task, you will analyze text from academic research papers and respond to
+  specific questions about the content. Understanding context and extracting relevant
+  details is key.
+- Utilize your skills in reading comprehension to navigate academic texts, identifying
+  essential information for accurately answering associated questions.
+- This task requires you to read an excerpt from an academic paper and answer a specific
+  question based on the information presented in that context. It involves comprehension
+  and synthesis of ideas.
+- The objective is to derive answers by synthesizing information found within an excerpt
+  from an academic source, responding to pertinent questions.
+- Your focus will be on synthesizing data from a scholarly article in order to provide
+  clear answers to inquiries based on that data.
+- Delve into academic papers and respond effectively to inquiries about their content,
+  showcasing your ability to comprehend complex ideas succinctly.
+- You will need to comprehend information presented in an academic text and accurately
+  respond to related questions derived from that text.
+- Engage with excerpts from studies or research papers while addressing specific questions.
+  The task tests your ability to recall details while contextualizing your answers.
+- Examine the supplied text from an academic source and respond to a corresponding
+  inquiry. Focus on identifying key information that addresses the query effectively.
+- You will read through specialized academic content and respond accurately to questions,
+  showcasing your ability to discern important information from complex ideas.
+- You will interpret excerpts from research papers and provide concise answers to
+  questions focused on the content, ensuring you capture key information accurately.
+- You will need strong reading comprehension as well as analytical skills as you sift
+  through academic material and provide precise responses based on your understanding
+  of the context given.
+- Seek out precise details within an academic context, enabling you to answer questions
+  that require awareness of that specific content.
+- In this exercise, you must review a passage from an academic source and provide
+  an answer to a relevant question, utilizing critical thinking to pinpoint precise
+  details in the text.
+- Your task is to read a passage from an academic paper and answer a specific question
+  by finding relevant information within the text.
+- Engage with excerpts from research papers and identify concise answers to posed
+  questions, showcasing your understanding of the core material within those texts.
+- Examine an academic context and thoughtfully summarize or extract information that
+  pertains to a specific question asked about it.
+- Read through provided academic contexts and respond to associated questions based
+  on your understanding of that material, demonstrating your ability to analyze and
+  synthesize information.
+- You will analyze snippets from scholarly articles and respond to pertinent questions,
+  relying on the information present in the provided text to formulate your answers.
+- Given an excerpt from an academic paper, your objective is to identify and convey
+  information that directly addresses a posed question, relying solely on the text
+  for your answer.
+- Engage with text from scholarly literature, examining details in order to answer
+  specific inquiries linked to the content presented.
+- The job involves comprehending segments of scholarly writing and accurately answering
+  inquiries that relate directly to those segments.
+- Tasked with interpreting contextual information from scholarly articles, you will
+  formulate responses based on the critical details found within the texts.
+- Your job is to reference information from an academic context and leverage it to
+  answer questions that explore concepts discussed in that text.
+- This task focuses on gathering contextual information from academic snippets in
+  order to answer straightforward questions effectively, highlighting your interpretative
+  skills.
+- Engage with detailed academic content, using your analytical skills to formulate
+  answers that are grounded in the text provided.
+- You will analyze a provided excerpt from research and answer a specific question
+  about it. This requires careful reading and comprehension of the material covered.
+- This task requires careful reading of a given passage and responding to a question
+  by summarizing key points mentioned in the content.
+- Your task is to read a short context from an academic paper and extract information
+  that directly answers a specific question about that context.
+- Your engagement with academic passages requires sound comprehension and analytical
+  skills as you extract and communicate relevant responses aligned with user inquiries.
+ds_kwargs:
+  path: Lots-of-LoRAs/task460_qasper_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task460_qasper_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

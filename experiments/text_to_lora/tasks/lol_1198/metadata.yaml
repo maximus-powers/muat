@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- Engage with scenarios involving participants' interactions, examining if one participant's
+  behavior instills a yearning or wish in another participant regarding a particular
+  outcome.
+- This task requires you to critically think about how an action from one participant
+  might prompt others to want certain outcomes, identifying connections between events.
+- "Your goal is to assess a scenario where one person\u2019s actions might trigger\
+  \ a desire in someone else for a specific outcome. Consider if the described situation\
+  \ logically leads to that desire."
+- Analyze how specific actions expressed can lead to subsequent wants or needs articulated
+  outside those actions. This requires assessing implications and motivations inherent
+  in human behavior.
+- You will be tasked with deciding if a described situation encourages someone else
+  to want what is mentioned in a following phrase. It requires understanding human
+  interactions and motivations.
+- Explore various scenarios where initial actions provoke reactions from others in
+  terms of wants and desires, evaluating how situations intertwine emotionally and
+  logically.
+- You will assess various interactions, determining whether they influence desires
+  or motivations, particularly focusing on how one action can lead another individual
+  wanting something.
+- Break down sequences of actions and their results. Determine if a character's request
+  or action leads another character to want something presented later.
+- The challenge here is to interpret events involving individuals and ascertain whether
+  these events lead another person to wish for something identified in the task.
+- In this task, you will parse through pairs of phrases, identifying whether an action
+  leads someone else to want what follows in a logical way.
+- Evaluate different scenarios where one person's action may influence another's feelings
+  or desires about a certain situation. Understanding emotional responses is central
+  to this task.
+- Scrutinize phrased interactions where motives are implied between actions taken
+  by one person and potential desires elicited from another's perspective within a
+  dichotomy.
+- Your task is to analyze a pair of phrases, determining if one leads to a desire
+  expressed in the second. This involves understanding context and the implications
+  of actions.
+- You will decipher a scenario involving distinct actions and determine if they lead
+  to a desire for something by another individual, based on contextual clues provided
+  in the phrases.
+- You are analyzing interpersonal scenarios to determine if an action leads someone
+  else to want something else, requiring an understanding of motivation.
+- "In this exercise, you will draw conclusions about intention and motivation by looking\
+  \ at an initial action and its potential impact on someone else\u2019s desires or\
+  \ needs."
+- Your role here is to critically evaluate events and their effects on desires, specifically
+  whether one event prompts interest or wishfulness in another participant.
+- In this task, you need to analyze relationships between events and determine if
+  one event leads another participant to have a desire related to a given outcome.
+- Your task requires evaluating a scenario where one action influences another person's
+  wants or needs. You'll decide whether that influence is present based on the information
+  given.
+- Your task is to gauge connections between two events and assess if the desire for
+  additional actions emerges as a consequence of the first event.
+- You are tasked with evaluating pairs of events to judge whether the first event
+  causes the second participant to want something specified in the second event. This
+  requires understanding cause and effect in social situations.
+- This task requires you to interpret a sequence of events and decide if the outcome
+  leads to a desire for what is stated in the Tail phrase.
+- You will scrutinize situations involving two parties and evaluate if one party's
+  action leads to yearning for something specific by the other involved party.
+- You need to look at how actions described in the first part of the statement affect
+  the wishes of other participants mentioned in the second part.
+- "In this task, interpret how particular scenarios create emotional responses, focusing\
+  \ on whether one event encourages another person\u2019s desire for something mentioned\
+  \ next."
+- The task involves interpreting short phrases related to events involving generic
+  participants. You need to analyze whether one participant's action will lead to
+  another participant wanting something.
+- You will explore whether certain actions by one individual create a heartfelt wish
+  or need in someone else for specific goals expressed afterward.
+- Focus on understanding relational cues and determine if actions taken lead others
+  to seek satisfaction or fulfillment related to those actions.
+- "The goal is to identify if an occurrence involving a person leads to another person\u2019\
+  s interest or intent regarding a subsequent activity indicated in the statements."
+- You are required to analyze the relationships between two phrases that indicate
+  actions or events. Your job is to assess whether one event creates a desire in another
+  person.
+- You will evaluate event pairs by identifying if there is a motivational link from
+  one person's action that influences another's desires mentioned afterward.
+- In this task, consider how actions taken by one person can generate wants or desires
+  in another, focusing on interpersonal dynamics and motivations.
+- Given two short statements, your responsibility is to interpret whether the action
+  of one person instigates a desire in another for what follows in the second statement.
+- The challenge requires discerning whether an individual's behavior leads others
+  to have hopes or aspirations linked with situations presented, testing relational
+  comprehension skills.
+- In this analytical task, you are tasked with connecting cause and effect within
+  social interactions by assessing whether one participant's behavior drives interest
+  or desire for something else by others involved.
+- In this evaluation task, examine different scenarios where one individual's actions
+  might lead others to have certain desires. Understanding context and implication
+  is crucial.
+- This involves reasoning whether an event leads another individual to develop an
+  interest or desire related to mentioned circumstances, analyzing cause and effect
+  in social interactions.
+- You are asked to evaluate a situation involving two events, considering whether
+  one event leads another person to want something specific. Understanding people's
+  intentions is key.
+- This task focuses on decoding situational dynamics to unveil whether specific behaviors
+  lead to an expressed desire from other characters involved.
+- You will need to consider how specific actions by one individual influence others
+  and whether these actions lead them to want what is outlined in another phrase.
+- The focus of this task is on scenarios where one person's actions impact another's
+  wants. You need to determine if there's a clear connection between the Head and
+  the Tail.
+- This exercise invites you to deduce connections between narrated events, determining
+  whether they bring about a yearning or intent within other specified individuals
+  following each main statement.
+- The task requires you to discern whether an event will lead to a longing for something
+  else by another individual, based on the context provided.
+- Your job is to assess given scenarios where actions involve different participants
+  and decide if those actions will create a desire in others for certain outcomes.
+- In this task, focus on the linkage between actions performed by one individual and
+  the resulting desires they might inspire in others. It tests your understanding
+  of motives and consequences.
+- "Your task is to extract insights regarding human behavior and desire from pairs\
+  \ of events, focusing on how actions can shape others\u2019 states of mind."
+- Engage with pairs of statements about actions taken by one party and explore if
+  those actions create a longing for something in another person according to what
+  is presented.
+- This task involves examining relationships and intentions, where you interpret what
+  someone may want based on another's actions in a given situation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1198_atomic_classification_owant
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1198_atomic_classification_owant
+user_prompt_template: '{task_def}
+
+
+  {problem}'

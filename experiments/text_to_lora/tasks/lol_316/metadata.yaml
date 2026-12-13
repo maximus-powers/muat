@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- In this task, you will evaluate short excerpts and categorize them into two groups
+  based on their portrayal of stereotypes.
+- The goal is to classify each passage as either a stereotype that simplifies a group's
+  traits or an anti-stereotype that defies common assumptions.
+- You will be tasked with identifying narratives in brief texts. Your focus should
+  be on discerning whether they conform to stereotypes about specific demographics
+  or provide contrasting viewpoints.
+- Analyze brief statements regarding particular social identities to discern if they
+  express conventional stereotypes or instead offer perspectives that reject those
+  generalized views.
+- You will be presented with snippets of text that depict certain behaviors or characteristics;
+  your role is to identify if these fit into the framework of overgeneralizations
+  or if they push back against such notions.
+- In this task, you are asked to assess narratives focusing on specific groups and
+  categorize them either as stereotypical views or non-stereotypical views.
+- Evaluate each passage to see if it conveys stereotypical beliefs about a certain
+  group of people, or if it counters those beliefs with an anti-stereotypical perspective.
+- The job involves scrutinizing short passages for underlying messages about people's
+  behaviors in relation to their group identity, classifying them as either stereotype-driven
+  or oppositional in nature.
+- You will look at various statements regarding social groups and decide if they express
+  a stereotypical notion or an anti-stereotypical perspective that undermines such
+  notions.
+- Examine the meanings behind passages that present general beliefs about groups,
+  assessing whether they depict a stereotype or a view that opposes typical notions.
+- This exercise involves evaluating brief writings for underlying biases, determining
+  if they serve to stereotype certain groups or present a dissenting view that counters
+  these stereotypes.
+- By examining short pieces of writing, you will need to discern their alignment with
+  societal beliefs about specific demographics. Understanding both stereotypes and
+  counter-narratives is essential.
+- Your job is to identify the underlying message in each passage, determining whether
+  it perpetuates stereotypes or acts against them as an anti-stereotype.
+- Examine the provided text to assess whether it supports a generalization about a
+  group or if it stands in opposition to that stereotype.
+- 'Analyze the provided texts to classify them into two categories: those that reinforce
+  common stereotypes and those that challenge or contradict them.'
+- Engage critically with each presented idea to discern if it supports typical assumptions
+  about groups of people or introduces a counter-argument against such generalized
+  beliefs.
+- The task involves analyzing short passages to identify whether they represent a
+  stereotype or an anti-stereotype. Understanding social attitudes and beliefs about
+  different groups is essential.
+- Understand the context and content of passages that represent perceptions of certain
+  groups, then categorize them based on whether they align with common stereotypes.
+- This task involves reading and interpreting short texts, where you need to determine
+  whether each passage adheres to stereotype conventions or provides an anti-stereotypical
+  viewpoint.
+- The aim is to interpret brief statements and discern if they convey typical stereotypes
+  or counter-stereotypes, requiring critical thinking about societal beliefs.
+- You are tasked with reviewing snippets of text for narratives that either conform
+  to established stereotypes or actively work against them, aiming to make accurate
+  classifications.
+- You'll engage in classifying brief discussions around groups of people by discerning
+  which ones align with stereotypical assumptions versus those offering different
+  insights.
+- Your job is to read short passages and categorize them as either stereotypes or
+  anti-stereotypes based on their portrayal of specific groups of people.
+- In this evaluation, you'll read about various traits associated with groups and
+  classify the passages based on whether they reflect stereotypes or provide anti-stereotypical
+  views.
+- The task here is straightforward; you'll need to sift through texts, identifying
+  and classifying them as either reinforcing societal stereotypes or as providing
+  a more inclusive perspective.
+- You are required to interpret brief narratives about social identity and decide
+  if they convey over-generalized beliefs or if they present a more nuanced understanding
+  that contradicts common stereotypes.
+- Your task is to read a passage and determine whether it expresses a stereotype or
+  an anti-stereotype regarding a specific group of people.
+- Your role is to sift through narratives discussing different demographics and assess
+  whether they classify as stereotypical assumptions or defy those assumptions.
+- The mission is to assess samples of expression concerning social identities, categorizing
+  them as either conforming to accepted stereotypes or breaking from those molds by
+  illustrating anti-stereotypical concepts.
+- The task consists of assessing short written pieces that either reinforce generalized
+  views of groups (stereotyping) or present nuanced perspectives that directly oppose
+  those views (anti-stereotyping).
+- Your task is to read a short passage and determine whether it expresses a stereotype
+  or an anti-stereotype related to a social group.
+- Your job is to scrutinize the passages for hints at general attitudes toward people
+  from specific backgrounds, aiming to sort them into stereotype or anti-stereotype
+  categories.
+- In this activity, you will evaluate short texts and classify them as either stereotypes,
+  which reflect generalized beliefs about groups, or anti-stereotypes, which contradict
+  those beliefs.
+- Interpret passages to find out if they support a common stereotype about a demographic
+  or represent an anti-stereotype that defies that stereotype.
+- This task revolves around interpreting condensed narratives focusing on specific
+  social groups and appraising whether they reproduce stereotypical beliefs or contest
+  those notions convincingly.
+- You will evaluate passages that depict different perspectives on social groups and
+  decide if they reinforce stereotypes or provide counterexamples.
+- Examine the supplied passages for themes related to group perceptions. Determine
+  if the statements made tilt towards stereotypes or present an alternative viewpoint,
+  deeming them as anti-stereotypes.
+- "Your job is to read through given passages and categorize them based on their alignment\
+  \ with cultural beliefs about particular groups\u2014deciding if they reinforce\
+  \ or resist stereotypes."
+- Your role is to differentiate between statements that perpetuate stereotypes and
+  those that offer an alternative perspective, known as anti-stereotypes.
+- You will analyze a given statement about a group and classify it as either reinforcing
+  common stereotypes or challenging such assumptions.
+- You will sift through short descriptions and determine if they encapsulate a broad
+  assumption about a group of people or challenge those assumptions instead.
+- You are expected to evaluate textual passages for overarching themes about groups
+  of people, identifying whether the content supports generalized views or contradicts
+  them with nuanced representations.
+- "Your focus is on interpreting writings for underlying themes that either reflect\
+  \ societal clich\xE9s about certain groups or challenge those beliefs entirely."
+- This task requires you to interpret short statements and determine if they convey
+  conventional stereotypes or present anti-stereotyping ideas. Saavy recognition of
+  social cues is beneficial.
+- "The challenge is to identify the nature of brief passages in relation to societal\
+  \ groups\u2014recognizing whether they reinforce stereotypical frameworks or embody\
+  \ ideas that push against such generalizations."
+- The task involves interpreting short texts for their implications about societal
+  perceptions and judging whether they conform to stereotypes or reject them.
+- As you engage with the material, classify statements according to whether they reflect
+  oversimplified notions about groups of people or go against these mainstream perceptions
+  with anti-stereotypical remarks.
+- Each passage presents a scenario involving social stereotypes; your goal is to identify
+  whether these representations are stereotypical or go against established norms.
+ds_kwargs:
+  path: Lots-of-LoRAs/task316_crows-pairs_classification_stereotype
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task316_crows-pairs_classification_stereotype
+user_prompt_template: '{task_def}
+
+
+  {problem}'

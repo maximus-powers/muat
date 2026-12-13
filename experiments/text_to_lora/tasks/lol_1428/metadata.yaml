@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- The assignment requires you to communicate the dimensions of various nations by
+  stating their surface areas in square kilometers, demanding a reliable grasp of
+  figures.
+- This activity involves retrieving and stating the size of countries in terms of
+  total land area, expressed in square kilometers.
+- The goal is to match country names with their surface areas. This requires awareness
+  of geographic dimensions and potentially learning about less-known nations.
+- You need to accurately state the surface area for a series of countries listed in
+  the input, showcasing your knowledge about national sizes.
+- This exercise challenges you to use your geographic knowledge by providing the correct
+  surface areas of listed countries in terms of square km.
+- You are tasked with converting country names into their corresponding surface area
+  measurements, focusing on precise numerical values.
+- This exercise requires you to extract surface area information for specific countries,
+  fostering your recognition and understanding of geographic data.
+- The objective is to supply the area coverage for specified countries in terms of
+  square kilometers, showcasing geographic data retrieval skills.
+- Your role is to interpret names of countries and supply their respective surface
+  areas, highlighting your capability in geography-related metrics.
+- Identify and provide the surface areas of listed countries in square kilometers.
+  This task relies on your knowledge of country sizes and geographical information.
+- Your job is to look up and report the surface area of a given country. You will
+  be defining its land size in terms of square kilometers, which involves understanding
+  geography and spatial statistics.
+- For each country listed, determine its surface area expressed in square kilometers.
+  This task necessitates familiarity with global geography and the specific area figures
+  of countries.
+- The goal is to state the surface area of specified countries, measured in square
+  kilometers. It requires knowledge of geography and country statistics.
+- For this task, you must convert country names into their corresponding land size
+  figures, measured in square kilometers, highlighting your geographical insights.
+- You are asked to find and state the surface area of various countries, which will
+  enhance your knowledge of global geography and land measurements.
+- Your assignment involves reporting the surface areas of countries. You need to know
+  how to convert or retrieve this data accurately as it relates to geography.
+- You will be identifying the physical size of various countries using surface area
+  data, highlighting your understanding of geographical dimensions.
+- You are to provide the size of certain countries' territories measured in square
+  kilometers. This demands an understanding of geographical dimensions and country
+  profiles.
+- Engage with geographical statistics by finding out how much land each mentioned
+  country covers in terms of square kilometers.
+- In this exercise, you'll return figures that represent how much space certain countries
+  occupy, measured neatly in square kilometers.
+- The task consists of offering information about the physical size of specific countries
+  using their surface area as a metric.
+- This assignment requires you to match country names with their respective land areas
+  as a measure of their geographical dimensions.
+- This task examines your ability to recall and express data regarding the spatial
+  extent of various nations.
+- This task involves recognizing country names and recalling or researching their
+  respective surface areas.
+- You will need to access knowledge regarding how large certain countries are, answering
+  with their respective areas measured in square kilometers.
+- "You are charged with finding out the measurements of various nations\u2019 surfaces,\
+  \ specifically reporting them in square kilometers."
+- Your goal is to find and report the surface areas of specified countries, showcasing
+  your grasp of geographic statistics and their proper notation.
+- You will identify and present results related to the geographic size of selected
+  nations by indicating their areas in square kilometers accordingly.
+- Your assignment is to find and communicate the surface area figures for countries,
+  showing your knowledge of global geography.
+- Your job is centered around identifying how large certain countries are by stating
+  their surface areas. This involves memory or research into international geography.
+- The challenge is to translate your geographic knowledge into measurable forms by
+  establishing the land area for different countries as expressed in square kilometers.
+- In this task, provide estimates of how large each country is by reporting their
+  respective areas in square kilometers, relying on your comprehension of geographical
+  metrics.
+- You are tasked with matching country names to their total surface areas, requiring
+  accurate recall or research skills about geography.
+- The task tests your knowledge of country sizes around the world and your ability
+  to provide their surface areas in an accurate format.
+- For each country given, you will analyze and share their physical dimensions in
+  terms of surface area.
+- Discover the land area of each listed country, focusing on expressing these measurements
+  in square kilometers for clarity and precision.
+- Engage with a list of country names and accurately report each one's corresponding
+  land area, stressing succinctness and accuracy.
+- "You\u2019re tasked with stating the amount of land that specific countries occupy\
+  \ in square kilometers. This will require familiarity with geographic facts about\
+  \ each nation."
+- You will be networking data on country areas, quantifying them after recognizing
+  which country corresponds with which measurement.
+- In this task, you need to determine how much land a country occupies, measured in
+  square kilometers. It tests your understanding of geography and country statistics.
+- You are asked to recall the size of different nations in terms of square kilometers,
+  which involves knowledge of global geography.
+- Evaluate and report the total landmass of countries based on their names, showcasing
+  your ability to access or remember geographic information.
+- In this exercise, you will identify the area each country covers in square kilometers.
+  It requires a good grasp of geographic statistics for different nations.
+- Your job involves referencing a database of geographic information to find and state
+  the total surface area for several countries.
+- You will need to find and express the surface areas of certain nations. This necessitates
+  both knowledge and recall skills related to geography.
+- You will be given a country, and your responsibility is to provide its surface area
+  value in kilometers squared, demonstrating your knowledge of geography.
+- You need to identify the total land area of various countries. This involves recalling
+  geographical facts related to surface measurements.
+- Engage with geographic information by identifying and articulating the surface area
+  of a range of countries.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1428_country_surface_area
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1428_country_surface_area
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Read and compare two sentences about health issues, then judge whether they convey
+  similar sentiments or entirely different ideas.
+- Your task is to determine if two medical questions share a similar meaning or not,
+  based on their connotations.
+- The task involves a comparison of two given medical statements, categorizing them
+  based on whether their meanings overlap or differ.
+- Examine two medical questions to find out if they evoke similar ideas regarding
+  health conditions, or if they represent different scenarios altogether.
+- Consider the phrasing and intent of each question pair about health matters, deciding
+  if they convey a shared concern or distinct queries.
+- The task involves interpreting two healthcare-related questions to conclude whether
+  they are synonymous in meaning or dissimilar due to varying contexts.
+- This task entails assessing pairs of medical queries for signs of similarity or
+  dissimilarity in meaning, assigning appropriate labels according to your evaluations.
+- Your task is to read two medical questions and determine if they express similar
+  concerns or different thoughts about a health issue.
+- Identify if the two given medical queries have the same intent or if they express
+  differing concerns regarding health issues.
+- Evaluate the nuances in the language of both questions to decide if they relate
+  closely in meaning or diverge significantly in context.
+- Review and analyze the connotations of each pair of medical questions provided.
+  Classify them according to their degree of similarity in intent and subject matter.
+- Your job is to evaluate two questions about medical symptoms and classify them based
+  on their similarity in meaning or difference in approach.
+- Analyze the provided pairs of medical questions to classify them based on their
+  connotation, deciding whether they relate closely or differ significantly.
+- In this task, you will judge pairs of medical inquiries for congruence in meaning
+  and categorize them based on that judgment.
+- Analyze the provided pairs of medical questions and classify them as either having
+  the same or different meanings.
+- Your focus is on classifying pairs of questions about health issues into two groups
+  based on their connotation, either indicating similarity or significant differences
+  in meaning.
+- For each pair of medical questions presented, discern if their essence is aligned
+  or if their meanings lead in separate directions.
+- Your task is to critically assess whether two medical statements ask about the same
+  issues or if they highlight different aspects of a health concern.
+- Review each question pair for thematic alignment and provide a classification based
+  on whether the questions indicate similar considerations regarding health issues.
+- The objective is to evaluate two medical question sentences and categorize them
+  according to whether they share the same concern or are distinct from one another.
+- Assess the provided pairs of questions to understand their meanings and classify
+  them according to how closely related they are, based on their context.
+- In this activity, you will compare two medical inquiries and classify them as either
+  'Similar' or 'Dissimilar' based on their connotations.
+- You will review pairs of health-related questions and categorize them according
+  to whether they express similar concerns or distinct issues.
+- You will compare two questions about medical issues and label them as either having
+  a similar meaning or different meanings based on their context.
+- Your role is to classify two given medical questions into 'Similar' if they have
+  the same connotation, or 'Dissimilar' if their meanings diverge.
+- You are called upon to compare the meanings behind two health-related inquiries,
+  classifying them based on their similarity or difference.
+- You will assess the connotation of pairs of medical inquiries, deciding if they
+  are asking about related concepts or unrelated ones.
+- Utilize your understanding of medical terminology and context to discern whether
+  two questions have the same underlying message or not.
+- This task requires you to interpret and compare two sets of medical questions, focusing
+  on how closely their ideas match or contrast with each other.
+- "Determine the relationship between two medical questions you've been given\u2014\
+  identify if they ask about the same concept or if they tackle different topics entirely."
+- Your objective is to classify paired medical inquiries into 'Similar' and 'Dissimilar'
+  based on the nuances of their meanings.
+- Engage with the nuances of the language within the paired medical inquiries to decide
+  if they suggest comparable meanings or different concepts altogether.
+- Your role is to analyze medical question pairs for their conceptual similarities
+  and differences, categorizing them appropriately based on your assessment.
+- Your responsibility is to read through pairs of medical questions and identify if
+  they address the same concept or diverge in interpretation.
+- Your responsibility is to determine if two given medical inquiries have similar
+  implications by classifying them appropriately as either 'Similar' or 'Dissimilar'.
+- Analyze the context and phrasing of given medical questions to determine if they
+  align in meaning or differ significantly.
+- Analyze and judge the connotation of two related medical sentences, deciding whether
+  they imply the same idea or different concepts.
+- Compare pairs of medical queries and discern whether they highlight comparable concerns
+  regarding health problems or explore disparate topics.
+- Compare and contrast each question pair, focusing on the intent behind the inquiries
+  to determine their similarity or dissimilarity.
+- The job entails categorizing medical questions into 'Similar' or 'Dissimilar' based
+  on their underlying meanings and implications.
+- Your task involves comparing two medical questions and determining if they convey
+  the same or different meanings.
+- You need to classify contrasting medical queries based on their connotation, distinguishing
+  between those that imply similar concerns and those that clearly do not.
+- This examination calls for your analytical skills to discern the nuanced meanings
+  behind two health inquiries and categorize them as either related or unrelated.
+- This task requires you to classify medical question pairs into different categories
+  based on how closely related their contexts are.
+- You will be working with pairs of health questions and need to determine their relationship,
+  deciding if they communicate comparable sentiments or separate issues.
+- In this task, compare the intent behind two medical statements and categorize them
+  as either expressing a similar concern or a different one.
+- In this exercise, you will interpret two medical questions and determine if they
+  share the same underlying issue, classifying them accordingly.
+- Examine the given sentence pairs that discuss health questions, deciding if their
+  themes align closely or differ significantly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1645_medical_question_pair_dataset_text_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1645_medical_question_pair_dataset_text_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- Delve into the domain of medical genetics through a series of questions that require
+  you to connect theoretical knowledge with practical implications of genetic traits.
+- Engage with challenging questions within the realm of medical genetics that encourage
+  deep analytical thinking regarding hereditary factors and their implications for
+  human health.
+- You will be working with questions that probe your understanding of the genetic
+  basis of certain diseases, encouraging you to think critically and select the correct
+  information.
+- Reflect on detailed scenarios regarding genetic mutations and their outcomes on
+  health conditions while synthesizing your understanding of the subject matter.
+- The objective here is to show proficiency in medical genetics by evaluating multiple-choice
+  questions. Knowledge of genetic diseases and their causes is essential.
+- Focus on deciphering complex genetic relationships within diseases by using your
+  educational background in medical genetics for accurate response formulation.
+- Use your understanding of genetic principles to tackle varied inquiries about medical
+  genetics, enhancing your ability to connect theory with applied knowledge in this
+  field.
+- Utilize your foundational knowledge in medical genetics to interpret scenarios involving
+  heredity and the biological basis of certain conditions.
+- Engage with challenging medical questions that ask for specifics about genetic makeup
+  and its influence on human features and health concerns.
+- Engage with medical genetics content critically, offering precise responses that
+  reflect current scientific understanding and research findings.
+- The task involves interpreting various queries within the field of medical genetics
+  and accurately responding based on scientific understanding of genetic implications.
+- You will need to utilize your insights into medical genetics to make informed judgments
+  about the consequences of genetic variations, such as those seen in diseases.
+- This task challenges your grasp of genetic science, requiring you to consider questions
+  about inherited conditions and cellular biology to find the best-fitting answer.
+- This activity requires you to correlate genetic knowledge with specific conditions,
+  addressing both common and rare syndromes in medical genetics.
+- Your focus will be on understanding the principles of inheritance, especially concerning
+  rare genetic disorders and their familial impacts.
+- The endeavor involves connecting theoretical aspects of genetics with real-world
+  applications, particularly focusing on inherited health issues.
+- Engage with questions focused on medical genetics, where your expertise in genetic
+  mechanisms and diseases will guide your selections among given choices.
+- Explore questions that critically assess the implications of genetic traits on populations,
+  focusing on adaptation and disease susceptibility.
+- Approach each question with critical thinking about how genetic diseases manifest
+  and the roles different genes play in these conditions.
+- Use your comprehension of medical genetics to evaluate questions about various conditions,
+  including their manifestations and genetic origins.
+- You will engage with questions centered on genetic concepts and disorders. Using
+  your understanding of genetics, you need to select the most accurate response to
+  each query.
+- The objective is to identify and select correct answers to questions involving concepts
+  in medical genetics, necessitating a solid understanding of genetic diagnostics.
+- Engage with topics in medical genetics by evaluating various options that relate
+  to genetic traits, conditions, and biological processes.
+- You will encounter questions that probe into various aspects of medical genetics,
+  demanding insights into genetic disorders, diagnostic tests, and their implications
+  for health.
+- Consider how different genetic mutations impact health and relate this knowledge
+  to accurately respond to inquiries about specific genetic disorders.
+- This task requires you to interpret questions in the field of medical genetics,
+  utilizing relevant information to pinpoint the most accurate answer.
+- Focus on medical genetics topics where you analyze statements for correctness, relying
+  on your expertise in genetic principles and ethical considerations in diagnostics.
+- You will be tasked with responding to medical genetics inquiries that challenge
+  your grasp of how genes function, interact, and contribute to various hereditary
+  conditions.
+- Use your knowledge about genetic coding mechanisms and family inheritance to determine
+  which statements relate correctly to modern genetic science.
+- Tackle inquiries that explore the nuances of medical genetics while employing logical
+  reasoning based on established scientific principles related to heredity.
+- This task requires you to demonstrate your knowledge of genetic principles and disorders.
+  Analyzing the provided options critically will help in identifying the correct response.
+- Your task revolves around understanding key concepts in genetics and selecting appropriate
+  responses to questions that test your comprehension of those subjects.
+- Interpret genetic concepts presented in questions, focusing on identifying relevant
+  factors like inheritance patterns, mutations, and their clinical implications.
+- This task calls for you to apply theoretical knowledge about genes and their transmission
+  patterns in order to recognize which answer aligns with established genetic science.
+- Engage with complex ideas in medical genetics, determining how various genetic mechanisms
+  interact with biological processes affecting individuals.
+- Engage with questions centered on medical genetics, drawing on your familiarity
+  with diagnosis methodologies and hereditary conditions.
+- You'll be evaluating the risks associated with various genetic conditions for family
+  members of affected individuals, applying statistical concepts in genetics.
+- "In this task, you\u2019ll explore intricate details about genetic diseases and\
+  \ concepts, understanding their associations and identifying the accurate information\
+  \ presented."
+- This task involves assessing questions about genetic conditions and human chromosomes.
+  You will need to draw on your comprehension of these topics to identify the correct
+  responses.
+- The objective lies in assessing knowledge regarding medical genetics topics, relying
+  on an understanding of genetic testing and the inheritance of traits.
+- Reflect on your understanding of how genes work in various contexts such as disease
+  manifestation or developmental changes in order to determine correct responses.
+- Tasked with evaluating statements concerning medical genetics, you should draw upon
+  familiarity with gene function, regulation, and disease associations to arrive at
+  your answer.
+- Approach questions regarding specific gene functions or inheritance patterns with
+  a comprehensive understanding of medical genetics principles.
+- "You\u2019ll benefit from thinking critically about genetics as you parse questions\
+  \ related to common diseases influenced by heredity and aberrations in genes."
+- You will be assessing your knowledge of concepts such as co-dominance and genetic
+  mutations to find the right answers related to heredity and genetic conditions.
+- This task involves answering questions related to medical genetics. You will need
+  a solid understanding of genetic concepts and terminology to arrive at the correct
+  answers.
+- In this task, you will engage with questions related to medical genetics, requiring
+  you to demonstrate your understanding of genetic concepts and disorders.
+- Engage in a series of questioning scenarios based on medical genetics. Your goal
+  is to match correct answers that reflect a solid understanding of genetic disorders
+  and their causes.
+ds_kwargs:
+  path: Lots-of-LoRAs/task721_mmmlu_answer_generation_medical_genetics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task721_mmmlu_answer_generation_medical_genetics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

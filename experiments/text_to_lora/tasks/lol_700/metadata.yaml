@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- Analyze questions that test your comprehension of chemistry topics, emphasizing
+  critical thinking and application of scientific knowledge to identify correct statements
+  about substances and reactions.
+- Apply your chemistry knowledge to understand questions about acids, bases, oxidation
+  states, and molecular interactions to find the correct conclusions.
+- Use your knowledge of chemical reactions and properties to respond accurately to
+  targeted questions about acidic and basic solutions, molecular shapes, and gas behavior
+  under specific conditions.
+- Delve into various topics within high school chemistry through this task. Use analytical
+  reasoning along with your foundational knowledge of chemical interactions and compounds.
+- Prepare to interact with questions emphasizing essential topics in chemistry. You
+  will need to apply theoretical knowledge and recall information regarding elements
+  and compounds.
+- Your role is to analyze a variety of chemistry questions that require knowledge
+  about molecular geometry, chemical reactivity, and ionic equations to arrive at
+  the right choice.
+- Prepare to utilize your understanding of varying chemical principles as you interact
+  with questions exemplifying high school-level chemistry.
+- In this assignment, you will encounter a series of chemistry questions that challenge
+  your understanding. Assess each option carefully based on established chemical knowledge.
+- Engage with chemistry-related inquiries that test your grasp of the subject, from
+  understanding elemental behavior to determining reaction types.
+- Engage with questions that explore key topics in chemistry. You will need to apply
+  your understanding of molecular structures and chemical behavior to determine the
+  correct answers.
+- Your task involves applying your knowledge of chemistry concepts to answer specific
+  questions related to the subject.
+- This task emphasizes your knowledge of foundational chemistry concepts. Analyze
+  questions that examine relationships between different chemical species and compound
+  names.
+- "Delve into questions targeting core chemistry concepts. The objective is to enhance\
+  \ your critical thinking while aligning choices with scientific principles you\u2019\
+  ve learned."
+- Take on questions about various aspects of chemistry. Rely on your studies and intuition
+  about chemical properties or reactions to uncover the right answer from given choices.
+- This task calls for you to evaluate chemical principles and make informed selections
+  based on common practices in chemistry education.
+- Challenge yourself by delving into different areas of high school chemistry as you
+  respond to questions concerning the properties and interactions of various substances.
+- Engage with an array of questions that require familiarity with chemical bonds,
+  structures, and reactions, applying logical reasoning rooted in chemistry concepts.
+- Engage with questions that assess your grasp of chemical behaviors, reactions, and
+  measurements within the field of chemistry.
+- Navigate through a series of chemistry-related questions that assess your understanding
+  of essential topics. Use reasoning skills rooted in chemical theories for accurate
+  evaluations.
+- Responding to these questions will test not just recall but also your ability to
+  apply chemical concepts in different contexts related to high school curriculum.
+- Engage with questions that test your grasp of different chemistry topics, such as
+  molecular structures and chemical behaviors in various contexts.
+- Your task involves applying your knowledge of high school chemistry to respond to
+  various questions, focusing on concepts such as acid-base interactions, solubility,
+  and molecular structures.
+- The task requires evaluating given information about chemical substances and responding
+  with the appropriate choice that reflects sound scientific reasoning.
+- Utilize your foundational concepts in chemistry to explore various problems, honing
+  in on understanding the intricacies of chemical behavior and relationships.
+- This task involves applying your understanding of chemistry to provide correct answers
+  to questions about various chemical compounds, bonding, and reactions.
+- This exercise engages you in fundamental chemistry discussions. Apply your critical
+  thinking skills alongside your chemistry insights to solve each posed question.
+- Your goal is to tackle questions on chemistry that may involve identifying characteristics
+  of salts, understanding molecular shapes, and interpreting experimental data relevant
+  to chemical processes.
+- In this task, you will explore concepts from high school chemistry. Your aim is
+  to draw upon your chemical knowledge to determine the appropriate response based
+  on provided questions.
+- Assess your chemistry knowledge by addressing questions related to important fundamental
+  principles such as molecule geometry, thermodynamic properties, and solution behavior.
+- Engage with fundamental chemistry questions designed to assess your comprehension
+  of topics like molecular structure and energy changes in reactions.
+- Review a collection of statements relating to high school-level chemistry. Utilize
+  your analytic skills to determine the correct scientific relationship or rule being
+  questioned.
+- Assess different statements about chemical reactions, properties, or principles.
+  Use analytical skills to match your knowledge with the most accurate choice.
+- The objective here is to interpret chemistry-related questions effectively. Use
+  your knowledge to identify which response accurately reflects chemical concepts.
+- This task invites you to take a closer look at chemistry-related topics such as
+  the behavior of different particles or the characteristics of chemical reactions.
+- Identify the accurate statements regarding chemical principles by invoking your
+  foundational knowledge in chemistry and astute examination of the proposed options.
+- Assess fundamental chemical principles as you navigate through questions focused
+  on acids vs. bases, solubility factors, and electron configurations.
+- Delve into questions that concern the characteristics of substances in chemistry,
+  requiring you to think logically about their properties and behavior under certain
+  conditions.
+- Analyze scenarios in chemistry and determine the correct interpretation based on
+  fundamental principles and data.
+- This task involves answering questions that pertain to high school level chemistry.
+  You are expected to leverage your comprehension of chemical formulas, reactions,
+  and properties.
+- Engage with a set of questions aimed at gauging your understanding of essential
+  topics in chemistry, such as molecular shapes and intermolecular forces.
+- Consider various aspects of chemistry as you engage with these inquiries, showcasing
+  your understanding of the subject's scope and significance.
+- This activity focuses on evaluating chemistry-related questions. You will need to
+  demonstrate your understanding of various chemistry topics to identify the correct
+  option.
+- The task requires you to think critically about chemical concepts, applying your
+  knowledge to select the appropriate answers for given queries.
+- Broaden your understanding of chemistry by tackling questions that involve recognizing
+  relationships between different chemical phenomena, thereby sharpening your analytical
+  skills.
+- This activity requires you to evaluate specific chemistry questions, focusing on
+  various chemical reactions and properties to determine accurate information from
+  the provided statements.
+- Use deductive reasoning to sift through chemistry-related inquiries. Your prevailing
+  aim is to pinpoint the correct scientific assertion amongst several possible answers.
+- Your task is centered around examining different aspects of high school chemistry
+  lessons. By applying learned principles, you aim to recognize the truth within multiple-choice
+  options presented.
+- Your job is to evaluate chemistry-related queries, connecting concepts with appropriate
+  chemical theories and practices learned during your studies.
+ds_kwargs:
+  path: Lots-of-LoRAs/task700_mmmlu_answer_generation_high_school_chemistry
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task700_mmmlu_answer_generation_high_school_chemistry
+user_prompt_template: '{task_def}
+
+
+  {problem}'

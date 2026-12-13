@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- This challenge involves reviewing text passages for their relevance to individuals,
+  demanding both direct reading skills and an ability to infer meaning from the content.
+- In this assessment, you examine pieces of writing and evaluate whether they revolve
+  around personal narratives. Critical reading skills will enhance your ability to
+  discern intent.
+- Examine the document's content to ascertain if it revolves around personal experiences
+  or features an individual's life prominently.
+- "The assignment is centered around evaluating text bodies for indications that they\
+  \ concentrate on personal subjects versus broader themes that don\u2019t involve\
+  \ individuals at their core."
+- Your job is to analyze textual information for emphasis on an individual. This involves
+  discerning nuances that indicate personal relevance.
+- Evaluate the given texts based on whether they concentrate on personal experiences
+  or details about individuals, demanding both attention to detail and comprehension.
+- Your role is to read through documents and distinguish those that illustrate personal
+  accounts from those that do not engage with individual subjects at all.
+- Your objective is to interpret the text thoroughly and judge whether its content
+  revolves around a person rather than locations, objects, or events.
+- You will review passages and determine their focus on individuals, thereby exercising
+  your judgment in understanding narrative priorities and character significance.
+- The objective is to determine if a given text expresses ideas or information primarily
+  about a person. Close reading skills are crucial for understanding implied meanings.
+- This task consists of evaluating texts for their relevance to individuals, requiring
+  attention to detail about what constitutes being "about" someone.
+- You will analyze various texts to determine if they primarily discuss a person.
+  This requires an ability to synthesize information and recognize thematic elements
+  relating to individual experiences.
+- The task requires you to interpret sentences and gauge their subjects, particularly
+  whether they revolve around individuals, showcasing your analytical skills.
+- Analyze the document to identify whether it centers around an individual. Think
+  critically about the main theme of the writing.
+- Your responsibility is to analyze whether the narrative primarily presents details
+  about a person, while recognizing that mentions of individuals alone may not suffice.
+- Your job is to determine if the text discusses a person or not, requiring you to
+  differentiate between general topics and those that highlight individual experiences
+  or characteristics.
+- Your responsibility is to evaluate written materials for their focus, deciding if
+  they address a person as their primary subject or not.
+- The focus of this task is on classifying texts based on whether they relate primarily
+  to individuals. You should read closely to ascertain if the main theme involves
+  a person.
+- You will evaluate a text's content and its focus, determining its relevance to a
+  person's story or life. This needs an ability to extract pertinent details effectively.
+- The assignment involves evaluating text passages for their emphasis on individuals.
+  You'll need to look beyond names to gauge if the overall narrative is person-focused.
+- Your responsibility is to sift through text content and gauge its emphasis on persons,
+  thereby developing your critical thinking about textual subjects.
+- Your job is to assess text content, identifying its subject matter concerning people,
+  requiring attention to detail and contextual understanding.
+- Your goal is to read text extracts and classify them as related or unrelated to
+  a person's story, emphasizing perceptual reading skills.
+- The goal is to clarify whether content revolves around a person; thus, close reading
+  skills are essential for pinpointing specific references that may indicate personal
+  significance.
+- "Analyze different texts to discern their primary focal point\u2014whether it involves\
+  \ people significantly or veers into discussions of non-human subjects."
+- Your assignment is to figure out if a given text is principally about a person.
+  Engage with the material in depth to gauge its primary subject matter effectively.
+- "Evaluate each passage to see if it centers around an individual as its main topic.\
+  \ This will involve interpreting the text\u2019s overall direction and emphasis."
+- The goal is to recognize when text emphasizes personal stories over non-personal
+  subjects, which demands sharp observational skills regarding themes and implications.
+- Your goal is to evaluate whether each passage conveys themes related to people,
+  requiring a nuanced understanding of narrative focus and detail recognition.
+- In this task, you must evaluate documents and conclude whether they focus on a person
+  or not. This will depend on your ability to identify key themes in the text.
+- You will need to identify passages that reflect on individuals. This entails picking
+  up on clues within the text that indicate a person's influence or importance.
+- "Your aim is to discern whether the writing primarily addresses aspects of an individual\u2019\
+  s life rather than general themes. Ability to read between the lines will be beneficial."
+- Analyze textual information critically, focusing on whether it discusses a person's
+  life experiences or achievements, as opposed to broader societal concepts or locations.
+- You need to determine if a passage centers significantly around a specific individual.
+  Note any nuances in discussion that indicate deeper engagement with personal themes.
+- The focus here is on reading comprehension; you'll conclude whether the text is
+  about someone by examining its content for personal references or narratives.
+- In this exercise, you're assessing texts for their thematic emphasis on individuals
+  versus other topics. It engages your skill in distinguishing focal points within
+  written works.
+- "You\u2019ll read various texts and decide if they primarily discuss a person. Consider\
+  \ if the narrative highlights human experiences or stories."
+- This task requires you to discern the subject matter of a given text. You must judge
+  whether it revolves around an individual rather than a general or abstract concept.
+- You are tasked with determining whether a provided text primarily discusses a person.
+  This involves recognizing key elements that indicate a focus on an individual's
+  life or actions.
+- Your responsibility is to analyze written content and decide if it centers on a
+  person's story or characteristics, which may require inferring context from the
+  details given.
+- The aim is to interpret various excerpts and conclude if they are predominantly
+  focused on individuals or alternative subjects. Critical reading skills will enhance
+  your analysis.
+- The task entails examining written material for its focus on individuals, which
+  requires an understanding of narrative perspective and character relevance.
+- This assignment calls for you to distinguish between passages focused on individuals
+  versus those that address broader topics, demanding critical thinking skills.
+- You will read through a text and identify whether it directly speaks about someone
+  as its main focus. Consider how deeply the content engages with that person's life
+  or character.
+- You'll scrutinize the text for mentions of people and assess if it revolves around
+  them as central characters, demanding a thoughtful evaluation of the narrative.
+- "Your task is to sift through texts and identify if they relate largely to an individual\u2019\
+  s life or actions. Observation skills will help in making accurate assessments."
+- Evaluate texts to conclude whether they concern personal narratives. This involves
+  assessing descriptions, names, and actions to see if they're focused on someone
+  significant.
+- Your assignment involves investigating whether the written passage highlights an
+  individual human being. It tests your reading comprehension and thematic recognition
+  skills.
+ds_kwargs:
+  path: Lots-of-LoRAs/task632_dbpedia_14_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task632_dbpedia_14_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

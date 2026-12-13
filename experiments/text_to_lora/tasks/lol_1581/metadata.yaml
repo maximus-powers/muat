@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- This task revolves around extracting factual answers from succinct statements based
+  on direct questioning about those same statements.
+- In this activity, you will locate specific information within a statement that answers
+  questions posed about it. Comprehension skills are crucial for success.
+- Your mission here is to extract knowledge from a provided statement and provide
+  it as an answer to an inquiry about that knowledge.
+- Focus on the key details in the statement and respond to the inquiry by referencing
+  what you have read.
+- This task involves finding one clear answer within a statement that corresponds
+  with the query given.
+- This exercise consists of analyzing a straightforward statement to inform your response
+  to its relevant question, all while sticking strictly to the text provided.
+- This task expects you to demonstrate comprehension by identifying facts within sentences
+  that respond satisfactorily to asked questions.
+- The task calls for careful reading and comprehension, allowing you to find answers
+  that are explicitly stated within the supplied information.
+- You are asked to look at a sentence and a question, then summarize or find the precise
+  answer found within that sentence.
+- This activity challenges you to connect statements with their corresponding questions
+  by identifying definitive answers nestled within them.
+- The task involves identifying and extracting specific information from a provided
+  statement in response to a related question.
+- Engage with the content of a statement and address questions by isolating key terms
+  or phrases directly derived from it.
+- This task requires you to comprehend a brief statement and to pinpoint the answer
+  to a question based on it.
+- Engaging with brief texts, your mission is to ascertain answers by interpreting
+  relevant details indicated by corresponding questions.
+- Your job is to pinpoint accurate information in a statement that corresponds to
+  a question about that information.
+- This task involves drawing out answers from a statement in response to direct questions
+  posed about that content.
+- You will read brief statements designed to inform about specific topics and respond
+  appropriately to questions regarding those topics based on provided information.
+- "Perform a careful reading of both parts\u2014the statement and its corresponding\
+  \ question\u2014to find an answer referenced directly in what you\u2019ve read."
+- The requirement is to comprehend the context offered in statements and succinctly
+  supply answers to questions based on that context.
+- Your mission is to comprehend the provided information and accurately respond to
+  questions that relate to that content.
+- The purpose here is to interpret given information and isolate relevant phrases
+  or words that clarify or answer accompanying questions.
+- You will undertake an exploration into provided statements and extract concise responses
+  for inquiries based solely on the information presented therein.
+- You will engage with statements and questions, focusing on drawing out clear and
+  concise answers found within those statements.
+- This task requires you to process a given statement, understand its meaning, and
+  respond to a question based on that statement's content.
+- This task involves analyzing both a statement and a question to reveal an answer
+  that is explicitly mentioned in the statement.
+- The assignment involves identifying an answer from a brief piece of information
+  (the statement), based on a related inquiry posed.
+- In this exercise, you will read a sentence and extract relevant information needed
+  to answer a specific question related to that sentence.
+- Analyze statements for contextual understanding and retrieve information necessary
+  for answering specific questions.
+- You need to extract information from a statement to respond to a question without
+  additional commentary or explanation.
+- Your role is to filter essential facts from statements into concise answers for
+  clearly outlined inquiries.
+- The aim is to extract key details from given statements in order to answer specific
+  inquiries without needing additional explanations.
+- In this undertaking, your skills in comprehension will be tested as you navigate
+  through statements seeking out direct answers to related questions.
+- The exercise requires combining comprehension and recall skills to find answers
+  within the text of a given statement.
+- Your job here involves interpreting sentences for factual content, aiming to respond
+  correctly to questions based on that contained information.
+- The objective is to derive answers from provided statements by recognizing and isolating
+  relevant details that respond directly to the questions.
+- For this task, read the provided statement and determine the answer to the question
+  asked. Success relies on accurately extracting the necessary detail from the text.
+- Your focus should be on observing how well you can locate answers embedded in general
+  statements when prompted with related questions.
+- The main focus is to relate questions to their corresponding statements and retrieve
+  clear answers from the information given, enhancing analytical reading capabilities.
+- "You\u2019ll engage in reading comprehension as you seek out and articulate answers\
+  \ derived from key points within supplied statements."
+- Analyze the given statement and respond to the question by pinpointing the information
+  found within the statement.
+- The task entails interpreting brief statements and drawing upon their content to
+  fulfill questions posed regarding them.
+- The mission is to uncover precise responses contained within text passages in relation
+  to posed questions, fostering critical reading strategies and comprehension.
+- In this activity, you will identify specific details within a given statement to
+  directly answer the question posed.
+- This exercise requires you to identify answers contained within contextual statements
+  as they relate directly to posed questions.
+- Review each statement carefully, then provide an answer that reflects the exact
+  terms mentioned in response to the related question.
+- The assignment involves reading a sentence and correlating it with an inquiry, then
+  outlining the specific term or concept mentioned that answers the inquiry.
+- This task requires interpretation of specific wording within statements so you can
+  provide precise answers that directly reflect what's written.
+- The challenge here is to understand a statement well enough that you can accurately
+  answer related questions using only what you find in the text.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1581_eqasc-perturbed_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1581_eqasc-perturbed_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

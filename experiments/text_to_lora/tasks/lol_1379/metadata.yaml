@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- The objective here is to determine inconsistency by matching your understanding
+  of the given scenario with one of the two possible answers.
+- From the details shared in a sentence, you are required to assess a subsequent query
+  and recognize which of the two possible answers is inaccurate.
+- This task involves distilling key insights from a textual description and related
+  questions, enabling you to detect inaccuracies in meaning among different answer
+  options.
+- In this exercise, you will read contextual information, ask yourself a question
+  about it, and then pick the answer option that contradicts what you have read.
+- Engage with concise information and evaluate it in relation to two options, focusing
+  on discerning which does not match what has been conveyed.
+- You will analyze the relationship between a declarative sentence and an ensuing
+  question to distinguish which of two potential answers is incorrect according to
+  what you've read.
+- Your task is to read a sentence and determine which option provided in response
+  to a question is wrong based on the context of that sentence.
+- You are tasked with parsing information from a sentence and answering a related
+  query, specifically identifying which option misrepresents that information.
+- Read the sentence carefully, then identify which answer choice mistakenly characterizes
+  the scenario or its elements.
+- By reviewing a sentence and answering a related question about it, your focus is
+  on determining the flawed answer from two choices presented.
+- You are tasked with comparing two statements against background information, with
+  an eye for spotting inaccuracies in relation to what has been shared.
+- Your assignment entails reading a sentence that sets a context, then deciding which
+  of two responses misrepresents that context in relation to the posed question.
+- Assessing knowledge of logic and comprehension will enable you to select which of
+  two provided answers fails to accurately represent the discussed concepts.
+- You will interpret descriptive sentences together with questions to assess properties
+  or actions related to them, identifying which of two proposed answers lacks validity.
+- Engage in careful evaluation of facts in conjunction with posed questions, determining
+  which of two possible responses presents misinformation regarding the stated situation.
+- This task involves reading comprehension wherein you'll identify an incorrect statement
+  based on a scenario presented in a short sentence.
+- Review the scenario described in the sentence, then discern which answer choice
+  is factually inaccurate based on your understanding of the context.
+- In this task, you will rely on your reading comprehension skills to evaluate a set
+  of statements in relation to a specific question, isolating the inaccurate option.
+- "This task requires you to assess a sentence and its associated question to find\
+  \ out which answer choice doesn\u2019t align with what is stated in the text."
+- Read carefully through the provided text and question, then uncover which offered
+  choice does not correctly represent the implied meaning or relationship within the
+  text.
+- In this task, you will read a short text and interpret a query related to it, selecting
+  the answer that fails to align with the information provided.
+- Your task is to analyze a given context and determine which of the two responses
+  is incorrect based on logical reasoning.
+- This exercise requires you to synthesize details from a given text and detect which
+  of two conclusions drawn from it is erroneous.
+- Assess an event described in a statement and select which option inaccurately describes
+  what would happen based on that event.
+- In this activity, you will process information from a sentence about an event or
+  object then address a comparative question by eliminating one of the inaccurate
+  answers.
+- Analyze the provided text and utilize critical thinking skills to identify which
+  answer option is not a valid conclusion from what you have read.
+- Engage with a descriptive sentence and subsequent question to discern which of two
+  given answers is misleading or incorrect based on comprehension of what you've read.
+- In this exercise, scrutinize informative statements where one answer misconstrues
+  or fails to align with clear implications laid out by prior details.
+- "Your responsibility is to read through the given information and determine which\
+  \ choice among two presented options is incorrect based on what you\u2019ve understood."
+- In this task, interpret a brief narrative and assess which of the two answer options
+  contradicts the details provided in the narrative.
+- Your task is to thoughtfully analyze a provided sentence along with its question,
+  identifying which of the two answers does not correctly reflect the information
+  discussed.
+- Analyze the context given in a sentence, then evaluate a question to find out which
+  answer option contradicts the information.
+- Utilize deductive reasoning to interpret a sentence and determine which of two options
+  does not correctly relate to it.
+- You will read a concise narrative followed by an inquiry, utilizing reasoning skills
+  to ascertain which of two possible answers is wrong according to the context provided.
+- Read through an informative excerpt and respond to an accompanying query by deducing
+  which reaction does not logically follow from the details offered in the text.
+- Formulate a judgment about one accurate statement out of two potential answers regarding
+  individual abilities or situations and identify any discrepancies in logic.
+- This task involves assessing a situation and choosing the answer that contradicts
+  or does not fit with the description given.
+- You will be provided with an explanatory sentence and a subsequent question. Determine
+  which answer does not fit logically with what has been presented.
+- Your responsibility is to investigate textual evidence from a scenario, processing
+  it alongside a question, leading you to highlight an incorrect choice.
+- "Engage with a brief narrative and assess a follow-up question to select the answer\
+  \ that inaccurately reflects what you\u2019ve read."
+- Use critical reasoning skills on a specific narrative and question pair, identifying
+  which choice appears inconsistent or incorrect according to the sentence.
+- Consider the context given in a small paragraph, then think critically about an
+  associated question to discern which response does not uphold the truth of the passage.
+- Your goal is to analyze a given sentence and a related question to identify which
+  of the two provided answers is incorrect based on the information presented.
+- Investigate a presented situation through a sentence and formulate your judgment
+  against specific answer options to find the one that stands as incorrect.
+- Read a descriptive sentence carefully, and consider a question that follows. Your
+  goal is to determine the misleading or incorrect answer from the options presented.
+- Analyze participant descriptions against their respective questions, classifying
+  one response as incorrect based on contextual reasoning derived from previous statements.
+- Your task involves reading a sentence and answering a question based on it. You
+  need to identify which of the provided choices is incorrect in relation to the information
+  given.
+- Engage with a statement alongside an associated question, determining which response
+  does not align or contradicts your reasoning from what you've read.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1379_quarel_incorrect_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1379_quarel_incorrect_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

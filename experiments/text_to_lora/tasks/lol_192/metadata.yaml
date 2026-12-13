@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to distill essential facts from the context that are pertinent
+  to answering a specific inquiry based on that material.
+- Analyze the context given and identify facts that directly assist in answering a
+  given question, focusing solely on the information presented.
+- The activity revolves around filtering through information in order to highlight
+  details that directly aid in validating an answer given for a relevant question.
+- This task is focused on extracting and listing essential facts from written context
+  to provide clear answers to accompanying questions.
+- The goal is to identify and articulate relevant information from a context paragraph
+  that supports the validity of an answered question.
+- You'll need to locate and highlight essential details in the text that align with
+  or explain the answer to a specific query.
+- Analyze the details in the provided text and identify specific knowledge that answers
+  a posed question.
+- Your task includes analyzing a context passage for insights that are crucial in
+  addressing specific questions about its content.
+- This exercise requires you to synthesize information from a paragraph and highlight
+  facts instrumental in answering a specific query tied to that information.
+- Read through a provided context and identify crucial facts that support answering
+  an associated question effectively.
+- The task challenges your ability to connect information from a text with a question,
+  ensuring that you pinpoint and convey supporting details that effectively answer
+  it.
+- The goal here is to gather explicit details from the provided context which aid
+  in providing clarity or support for answering an associated question.
+- The aim is to extract critical elements from the contextual information that substantiate
+  an answer for the related question at hand.
+- This task involves understanding a piece of writing and extracting essential details
+  that contribute to answering a related query.
+- This task assesses your ability to locate significant details in provided paragraphs
+  that confirm or lead to accurate answers about a specific issue.
+- This exercise involves interpreting content from a paragraph and articulating significant
+  facts that respond appropriately to an inquiring question.
+- The exercise calls for careful reading and evaluation of text portions involving
+  factual knowledge that substantiate particular inquiries.
+- You are tasked with determining which parts of the provided text offer direct support
+  for the answer regarding the related question.
+- The task involves extracting relevant information from a provided text to support
+  answers to specific questions.
+- In this task, you will identify specific pieces of information from a context that
+  can validate the answer to a related inquiry.
+- This task requires you to scan the provided text for pertinent information that
+  aligns with a specific question, helping to clarify the answer.
+- The aim is to find and present supporting information from the context that relates
+  to a question, making sure it's substantiated by the text.
+- In this task, you'll delve into context material and identify key insights or assertions
+  that buttress an answer determined from the query.
+- In this task, you will analyze a small text and extract supporting facts that relate
+  closely to a specific question.
+- This task requires you to analyze a paragraph and distill important details that
+  can help clarify answers to given questions.
+- You need to read a context paragraph and identify key details that substantiate
+  the answer to the accompanying question.
+- Your role is to sift through textual content identifying significant points of knowledge
+  or fact that contribute positively towards justifying an accepted response.
+- The task is about pulling together relevant details from a written passage that
+  correspond with questions asking about that content.
+- Your responsibility is to navigate through the context given, isolating areas of
+  knowledge that substantiate particular question responses.
+- "This task focuses on information extraction. You\u2019ll need to gather pertinent\
+  \ facts from the context to substantiate the response to the related inquiry."
+- Your task is to extract key information from a given context paragraph to support
+  a specific question about that content.
+- The challenge is to uncover and articulate pieces of data from a paragraph which
+  serve as corroborative details for the supplied response.
+- This exercise involves reviewing supplied passages to retrieve meaningful statements
+  that provide clarity or support for a asked question.
+- This involves carefully reading a contextual background and then summarizing facts
+  that substantiate the answer to a posed question.
+- In this activity, you read a context paragraph and identify factual statements that
+  can help answer a related question accurately without any additional commentary.
+- You are tasked with leveraging knowledge from a text paragraph, pulling together
+  significant details that are needed for addressing an associated question.
+- Engage with the context content to find supportive facts or statements relevant
+  to the question prompt you have encountered.
+- You are tasked with discerning important contextual clues that align with an answer,
+  demonstrating comprehension of the supplied content regarding the inquiry.
+- Your job is to connect varied pieces of information from detailed texts with their
+  respective questions, ensuring you select apt supportive facts for each answer provided.
+- The exercise comprises showcasing essential information derived from the text in
+  relation with resolving specific queries informed by it.
+- You will be gathering key details from a descriptive passage to ensure comprehensive
+  support for answering the related question accurately.
+- Your role is to read a provided context and an associated question, then pull out
+  specific details from the text that provide evidence supporting the answer to the
+  question.
+- The task is about distilling necessary information from a statement or narrative
+  to succinctly support an answer to an accompanying query based on details present
+  in the text.
+- Identify and collate pertinent background knowledge from surrounding text designed
+  to help clarify or respond to an associated inquiry.
+- This assignment requires careful reading of a context paragraph followed by pulling
+  pertinent information from it that supports a specified response to a given question.
+- Look through the provided paragraph and pull out exact phrases or sentences that
+  can credibly support the response to the specified question.
+- This task centers on analyzing a paragraph and selecting key details that help clarify
+  or justify an answer related to that paragraph.
+- The focus here is on identifying and compiling relevant evidence from the text that
+  correlates with the question presented.
+ds_kwargs:
+  path: Lots-of-LoRAs/task192_hotpotqa_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task192_hotpotqa_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

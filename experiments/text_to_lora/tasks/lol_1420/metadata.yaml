@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- This assessment emphasizes the application of mathematical thinking as you evaluate
+  scenarios and calculate needed values with precision and efficiency.
+- This task requires you to work through mathematical scenarios, employing logical
+  reasoning and calculations to determine the right answer based on the given information.
+- This activity tests your aptitude in solving quantitative problems, encouraging
+  you to utilize basic math operations and critical thinking to arrive at the right
+  answer.
+- This task is about addressing problems that require numerical reasoning. Familiarize
+  yourself with common math principles as you deduce the right answers from the context.
+- This task requires you to interpret mathematical statements and apply calculations
+  to determine the correct answer for each scenario.
+- You need to utilize your numeracy skills to interpret word problems into mathematical
+  terms and ascertain the appropriate solution through calculation.
+- "The emphasis here is on solving real-world \uBB38\uC81Cs using basic mathematical\
+  \ formulas and operations while ensuring precision in calculations."
+- Expect to encounter diverse mathematical scenarios that challenge your cognitive
+  abilities in arithmetic, analysis, and critical thinking within the realm of mathematics.
+- You will employ deduction skills to assess mathematical scenarios that test both
+  your conceptual grasp of the subject matter and practical calculation abilities.
+- The task necessitates clarity in thought as you solve for numbers hidden in textual
+  clues, melding comprehension with calculation.
+- You will encounter a set of mathematical inquiries that ask for specific calculations
+  or reasoning about numbers and their properties.
+- The task entails interpreting different types of mathematical queries that call
+  for an application of numerical analysis and logic-based reasoning.
+- The task consists of deciphering multiple scenarios from everyday life using math
+  principles. Focus on understanding how numbers interact within the context given.
+- Here, you will deal with various math-related questions that require careful reasoning
+  and computation. Employ critical thinking as you evaluate the given information
+  and derive the answers.
+- This exercise requires sharp mathematical intuition as you analyze problems that
+  involve real-world contexts like travel distances or averages. Focus on interpreting
+  data correctly while solving each question.
+- You will deal with mathematical inquiries that demand clear reasoning, accurate
+  computation, and careful consideration of varying numerical data.
+- The task involves solving math problems that require logical reasoning and numerical
+  calculations to find the correct result from the given choices.
+- Approach text-based math scenarios where understanding key terms and their numerical
+  implications is necessary for arriving at the correct conclusion.
+- In this task, you need to decipher math problems requiring logical reasoning and
+  numerical operations to yield solutions.
+- Solve problems involving real-life scenarios that require a grasp of mathematical
+  reasoning. This might include calculations involving weights, averages, and divisors.
+- Your focus is on performing calculations based on specified inputs in math problems,
+  ensuring accuracy in your answers.
+- You'll be engaged in evaluating mathematical problems, which call for computation
+  and logical deduction based on the principles of numbers and relationships.
+- In this activity, be prepared to crunch numbers based on distinct math problems
+  that arise from everyday situations. Apply numerical reasoning and computational
+  skills for success.
+- In this task, focus on interpreting problems related to arithmetic and algebra.
+  You will need to engage in reasoning and problem-solving skills to find the answers.
+- Assess and compute the outcomes based on mathematical situations, requiring an understanding
+  of fundamental math principles and operations.
+- Responding to diverse math questions forms the essence of this task. You will need
+  a good command of various math topics and problem-solving strategies for effective
+  answer selection.
+- Dive into mathematical challenges that require clarity in problem-solving. You will
+  utilize your arithmetic skills and critical thinking abilities to navigate through
+  multiple options.
+- The task revolves around interpreting mathematical scenarios, employing basic operations
+  like addition, subtraction, multiplication, or division as necessary.
+- This task involves solving mathematical word problems that require applying various
+  mathematical concepts, such as probability, average, and basic algebra.
+- The aim is to decipher various math-related problems that involve integers or arithmetic
+  sequences. Rely on your mathematical intuition and methods to work through them.
+- You are tasked with addressing mathematical inquiries that challenge your knowledge
+  breadth and depth in handling numbers and their relationships.
+- Your responsibility includes calculating results based on the parameters set by
+  math problems, drawing on your knowledge of mathematics fundamentals.
+- This task challenges your ability to work with numbers and mathematical concepts,
+  prompting you to calculate answers based on provided equations or conditions.
+- You are presented with problems that ask you to calculate values, necessitating
+  a clear understanding of proportions, averages, and percentages.
+- "You\u2019ll need to evaluate a variety of mathematical situations, applying formulas\
+  \ and rules to arrive at the correct results."
+- You will analyze problems presented in word format, using your math skills to derive
+  a solution based on the information given.
+- Your analytical skills will be put to the test as you tackle equations derived from
+  life-like scenarios, ensuring precision in your numerical conclusions.
+- In this assignment, your competence in math will be evaluated as you navigate through
+  differing levels of complexity by solving for unknown variables in given problems.
+- Dive into a series of math-related challenges where you assess different scenarios,
+  employing problem-solving techniques to derive numerical answers.
+- Tackle mathematical questions that assess your ability to perform operations and
+  analyze numerical data, guiding you toward the correct solutions.
+- Tackle a series of numerical problems that require critical thinking and comprehension
+  of mathematical principles. Each question demands a calculated approach towards
+  obtaining accurate results.
+- The core of this task lies in efficiently processing math-related inquiries where
+  identification of relationships between values leads you to a final answer.
+- Engage with math scenarios that require logical deductions, calculations, and an
+  understanding of mathematical relationships between numbers.
+- Engage with various math-related scenarios to find answers. This involves decoding
+  problems, performing calculations, and determining which solution fits best based
+  on logical reasoning.
+- Your task revolves around addressing different mathematical inquiries, leveraging
+  foundational concepts such as division, averages, and linear relationships. A logical
+  mindset is crucial for success.
+- The objective is to dissect given mathematical scenarios and use your knowledge
+  of formulas and concepts to determine the correct quantity or value being queried.
+- The activity is designed for you to leverage your mathematical skills, addressing
+  different kinds of problems that require calculation and thoughtful interpretation.
+- This task involves solving a mathematical problem based on various scenarios. You
+  must apply your understanding of calculations and logical reasoning to derive an
+  accurate answer.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1420_mathqa_general
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1420_mathqa_general
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to analyze two sentences that use the same word and determine if that
+  word has the same meaning in both sentences.
+- Evaluate whether a word maintains its meaning across two distinct sentences, paying
+  attention to the surrounding text.
+- You are challenged to identify if a certain word has a consistent meaning in both
+  provided sentences, illustrating your skill in language comprehension.
+- Evaluate the meanings conveyed by a specific word in each of two sentences and ascertain
+  if they are identical or not.
+- The objective is to analyze the usage of a designated word in two sentences and
+  identify if they align in meaning. You'll need to leverage your vocabulary skills
+  to make this determination.
+- Your task involves examining how one word can be perceived differently or similarly
+  within two various sentences. Contextual familiarity will guide your analysis.
+- Your task involves examining a given word within two sentences to identify whether
+  its meaning is consistent across both.
+- You will be given a word and two sentences to evaluate if they both express the
+  same idea through that word. This requires critical thinking and comprehension of
+  language nuances.
+- Identify whether a keyword's meaning stays unchanged when featured in separate sentences.
+  Focus on the context for clarity.
+- You need to investigate two sentences involving the same word and decide if they
+  both illustrate an identical meaning. This requires attention to detail and knowledge
+  of contextual language use.
+- Your role is to identify whether two sentences use a specified word in exactly the
+  same way, requiring careful reading and comprehension of language nuances.
+- Scrutinize the use of a particular term in each sentence to determine if both instances
+  share an equivalent sense. Understanding semantics is key here.
+- Analyze two sentences containing the same word and ascertain whether they utilize
+  that word with the same meaning. A good grasp of language and semantics is essential
+  for this task.
+- You must decide whether a chosen word is interpreted similarly in both of the provided
+  sentences by looking closely at their meanings.
+- Explore how a particular word is interpreted in different contexts by analyzing
+  its use in pairs of sentences.
+- Evaluate how the same word is presented within two separate statements and determine
+  if it conveys an identical meaning across those scenarios.
+- For each given word, analyze its dual usage in different sentences, checking for
+  alignment or disparity in meanings.
+- Evaluate how a word is utilized in two separate sentences, deciding whether the
+  meaning remains consistent in both. Careful attention to context will aid in your
+  assessment.
+- Determine if a specific word maintains its meaning across two given examples. This
+  exercise demands careful reading and understanding of language structure.
+- "Your challenge lies in determining if both instances of a word\u2014when viewed\
+  \ in different contexts\u2014maintain identical meanings or not."
+- In this task, examine whether a particular word is used similarly in two given sentences.
+  You will need to analyze the context and connotation of the word in each instance.
+- Your task is to analyze two sentences that contain the same word and determine if
+  the word is used in the same way. This requires understanding the context and meanings
+  of the word in both sentences.
+- Consider how context influences the meaning of a specified term found in both sentences,
+  aiming to conclude on their interpretative consistency.
+- Your goal is to discern any shifts in meaning of a shared word between two sentences,
+  requiring an understanding of context and connotation.
+- You are tasked with comparing how a particular word is used in two distinct sentences
+  to see if its meaning remains unchanged. Contextual clues will help guide your judgment.
+- Analyze the contextual implications of a specific term as it appears in two separate
+  sentences to see if their meanings align.
+- You need to compare the use of a specific word in two different sentences and determine
+  if both sentences convey the same meaning with that word.
+- This task invites you to closely examine two statements featuring an identical word
+  and decide if the meanings presented are equivalent or if there are notable differences.
+- You will look at a given word and two accompanying sentences to figure out if the
+  word is used consistently between the two, signaling a uniform meaning.
+- Investigate and compare how one specific word is utilized across two given sentences,
+  establishing whether its meanings overlap or diverge.
+- Analyze the use of a particular term in two diverse statements to discover if they
+  apply that term with equivalent interpretations, factoring in surrounding language
+  and intent.
+- "You will take one word and analyze its usage in two distinct statements to understand\
+  \ if there\u2019s a change in meaning or if it stays the same."
+- Scrutinize how a given term is defined through context within two sentences, judging
+  if they offer the same interpretation or vary significantly.
+- Engage with the provided sentences to identify whether a common word is interpreted
+  similarly in both. This requires a detailed examination of meaning and context.
+- Scrutinize how a certain word functions within two distinct sentences to evaluate
+  if its interpretation remains constant throughout both examples.
+- The objective of this task is to clarify whether the interpretation of a provided
+  word matches across two contexts presented through sentences.
+- Examine the context of a particular word within two different sentences. Your goal
+  is to determine if the sentences share the same meaning for that word.
+- The focus here is on determining if a single word used across two given sentences
+  conveys identical meanings, relying on your grasp of language semantics.
+- This task involves assessing the consistency of a word's meaning across two sentences.
+  Focus on context and how meanings may shift depending on wording.
+- Your task is to identify whether a singular word is employed with consistent meaning
+  across two statements, based on your understanding of vocabulary and context.
+- Analyze the function of a specific word as it appears in each sentence, deciding
+  if its meaning remains constant across both uses.
+- Analyze each sentence to discover whether the word maintains its essence consistently
+  or alters its significance under different circumstances.
+- In this exercise, assess whether a word retains its definition when it appears in
+  different sentence structures. Contextual understanding will be crucial for drawing
+  conclusions.
+- You'll be tasked with determining the consistency of meaning for a given word as
+  it appears in two separate statements. Close analysis is essential for accuracy.
+- Read two sentences containing the same word and assess whether they express an equivalent
+  meaning through that word.
+- Look at a specific word used in two sentences, then analyze whether its interpretation
+  remains unchanged between those sentences.
+- Conduct a comparison of how a specific word functions within two sentences to identify
+  whether it holds the same significance throughout.
+- Explore the meanings of words as expressed in two different sentences. You must
+  decide if their respective meanings align across contexts.
+ds_kwargs:
+  path: Lots-of-LoRAs/task625_xlwic_true_or_false_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task625_xlwic_true_or_false_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

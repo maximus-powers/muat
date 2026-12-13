@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Your objective is to carefully review sentences considering their grammatical structure
+  and context, deciding if they resonate as naturally acceptable.
+- Focus on the fluency and correctness of sentences to decide if they can be deemed
+  acceptable in everyday language.
+- The challenge at hand is to classify provided sentences based on their grammatical
+  proficiency and appropriateness for native-level communication.
+- The focus here is to critically assess the provided sentences based on established
+  guidelines for proper grammar and natural language flow.
+- You're expected to review sentences meticulously for any grammatical errors or unnatural
+  phrasing that detracts from their overall acceptability in English communication.
+- Evaluate sentences for their grammatical integrity and overall coherence while ensuring
+  they sound authentic to a native speaker's ear.
+- You must examine the sentences to see if they are constructed properly and sound
+  natural in conversation. This involves recognizing written language standards.
+- Determine if the given sentences align with standard language rules and common speech
+  patterns, marking them as acceptable or unacceptable.
+- Assess sentences based on their grammar and how naturally they convey ideas, ensuring
+  they reflect everyday speaking habits.
+- Determine if sentences maintain acceptable grammatical form while also feeling fluid
+  in everyday speech patterns when making your judgment.
+- You are tasked with identifying acceptable sentences based on their grammatical
+  structure and how well they communicate ideas without superfluous wording.
+- Evaluate each sentence according to its grammatical structure and ease of understanding,
+  determining whether it fits the criteria for acceptability in natural language use.
+- Classify sentences into acceptable or unacceptable categories by examining their
+  grammatical correctness and the naturalness of their phrasing.
+- Assess sentences for their adherence to the norms of grammar and natural expression
+  in order to categorize them as either acceptable or unacceptable.
+- The task involves assessing sentences for grammatical correctness and naturalness,
+  focusing on whether they reflect fluent, native-level English.
+- In this task, you determine if sentences meet the standards of good English, focusing
+  on grammar, fluency, and relevance.
+- Assess a range of sentences by determining their grammar correctness and overall
+  naturalness, as evaluated through the lens of typical native speaker standards.
+- Each sentence must be examined for its structure and clarity, deciding if it feels
+  authentic and is devoid of unnecessary complexity.
+- Engage with each sentence to recognize if it embodies proper linguistic structure
+  while avoiding complex or ambiguous language choices.
+- Your job is to carefully review each sentence for grammatical structure, naturalness,
+  and clarity to make a judgment about its acceptability.
+- Your challenge is to evaluate the acceptability of given sentences based on their
+  adherence to proper grammar and natural expression, as would be expected from a
+  native speaker.
+- Evaluate each sentence for grammatical accuracy and everyday language usage, categorizing
+  them as either acceptable or unacceptable.
+- The goal is to evaluate sentences critically, ensuring they follow grammatical conventions
+  and maintain natural flow in order to categorize them correctly.
+- The objective is to identify whether a sentence is written correctly and feels natural
+  in English, categorizing it as acceptable or not.
+- Your aim is to judge the acceptability of sentences based on their structure, viewer
+  perception, and whether they empower clarity without redundancy.
+- Examine sentences critically for grammatical soundness and naturalism while forming
+  judgments on their acceptability within everyday conversation.
+- Use your understanding of the English language to classify sentences as either acceptable
+  or unacceptable based on their coherence and grammatical form.
+- The challenge lies in reviewing each provided sentence to see if it is both grammatically
+  correct and reflects everyday native speaker usage.
+- Assess the provided sentences to judge if they meet standards of correctness and
+  fluency typical of native speakers.
+- Review the sentences, focusing on their correctness and clarity, to verify if they
+  fit the criteria for being classified as acceptable or unacceptable.
+- You will judge each sentence as acceptable or unacceptable, taking into account
+  grammar and clarity of expression.
+- Your task is to evaluate the grammatical correctness and natural flow of a given
+  sentence, determining if it meets the criteria for acceptability.
+- Your task is to discern how well each sentence adheres to grammatical rules and
+  conveys meaning effectively, leading to a classification as acceptable or unacceptable.
+- Engage with the provided sentence by interpreting whether it communicates clearly
+  and correctly in a way a native speaker would expect.
+- Engage in the analysis of sentences to discern if they meet the standards of correctness
+  and fluency expected in native English usage.
+- You must utilize your understanding of English grammar rules to evaluate sentences
+  for acceptability, considering both clarity and correctness.
+- You will assess whether a sentence is grammatically correct, sounds natural, and
+  avoids unnecessary complexity, determining its overall acceptability.
+- Your responsibility is to judge sentences based on grammatical correctness and the
+  absence of unnecessary or awkward phrasing.
+- Evaluate whether the provided sentences conform to expectations regarding grammar,
+  coherence, and minimal unnecessary complexity in writing style.
+- "You will decide if sentences meet the standards of fluent English writing\u2014\
+  this includes grammatical correctness and the absence of awkward constructions."
+- Evaluate each sentence critically to decide if it adheres to the norms of standard
+  English. Are they grammatically sound and clear?
+- This involves judging the acceptability of sentences based on their alignment with
+  grammatical norms and natural speech quality.
+- Your responsibility is to determine logical correctness and fluency in sentences,
+  highlighting your understanding of language norms.
+- Evaluate whether each sentence reflects correct language use in terms of grammar
+  and style, classifying them into acceptable or unacceptable categories.
+- Your role entails analyzing sentences for grammatical integrity and natural phrasing
+  before classifying them appropriately.
+- The task involves using your linguistic knowledge to gauge the acceptability of
+  various sentences based on clear and concise interpretation.
+- Your job involves discerning if a sentence is written correctly and reads naturally,
+  indicating proficiency in English grammar.
+- Assess whether a sentence meets the criteria of good grammar and sensible wording,
+  guiding your decision on its acceptability.
+ds_kwargs:
+  path: Lots-of-LoRAs/task616_cola_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task616_cola_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

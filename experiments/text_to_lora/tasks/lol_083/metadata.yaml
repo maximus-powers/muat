@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- This exercise requires you to employ skills in understanding context as you navigate
+  through facts depicting movements, leading you to identify one character's place.
+- Evaluating a passage full of people's movements, your job is to derive the latest
+  position of an individual by analyzing their reported activities throughout the
+  narrative.
+- Your task is to synthesize information from events narrated in a passage so that
+  you can answer where a specified individual currently is.
+- The challenge here is to read through a collection of statements and use them to
+  track the final whereabouts of an individual named in a question.
+- "Scan through provided details about multiple characters\u2019 locations over time\
+  \ to identify the current spot of one individual mentioned."
+- This task prompts you to read through a collection of actions involving several
+  people and determine the latest setting for a given individual based on that information.
+- Your job is to follow along with people's movements in a passage and identify where
+  a particular individual has ended up.
+- "Your task is to sift through text that describes people\u2019s movements to ascertain\
+  \ the final position of a given individual."
+- Your objective is to sift through a set of actions to discern the current whereabouts
+  of a named person, using the last known action reported in the passage.
+- You need to analyze given facts about people's movements in order to pinpoint where
+  someone is currently located.
+- The objective is to read through the provided text that outlines multiple locations
+  visited by different people and then specify where one particular person is currently
+  located within that context.
+- The job at hand demands connecting multiple events and inferring from them to find
+  out where an individual is situated at the end of those actions.
+- You will analyze textual narratives detailing movements and arrive at an informed
+  conclusion regarding where an individual can be found presently.
+- Read through a passage describing characters' movements and determine the current
+  location of one specific character mentioned in the query.
+- Your job is to extract information about the locations of individuals from a given
+  narrative and determine the most recent place mentioned for a specific person.
+- Your job is to extract information from a set of sentences about people's activities
+  and indicate where one named person has traveled last.
+- Involves discerning from written content about personal movements to systematically
+  clarify and report the whereabouts of one specified character.
+- "This task challenges you to use deductive reasoning skills as you follow and interpret\
+  \ reportings of several people's journeys to determine one person\u2019s location."
+- Your goal is to read a brief story, identify the latest activities of various people,
+  and pinpoint where a specific individual is situated.
+- Your mission is to analyze details shared in a narrative and identify which location
+  corresponds to a person's most recent activity or movement.
+- "Your aim is to read through descriptions of different characters\u2019 actions\
+  \ and extract information that allows you to answer where one individual has ended\
+  \ up."
+- In this task, you will be required to follow along with multiple characters and
+  figure out where one specific person is located, using contextual clues from their
+  actions.
+- Utilize your comprehension skills to interpret a sequence of facts and locate an
+  individual based on their most recent movement mentioned in the text.
+- The task entails deciphering movements made by different persons in several contexts
+  and clarifying where one queried individual can be found based on recent activities.
+- You are tasked with tracking the movements of various characters to accurately state
+  where one individual is based on the sequence of events.
+- You will analyze a passage of events and answer questions about the location of
+  people mentioned, focusing on their most recent positions.
+- Your mission is to dissect narratives concerning multiple characters' locations
+  over time. Use this understanding to reveal where one character is positioned at
+  present.
+- The task requires you to focus on a descriptive text about various characters moving
+  throughout different places, and from that, you must ascertain where one specific
+  character is located.
+- This activity consists of deducing an individual's current position based on sequential
+  events described in a passage, focusing on their most recent action or location
+  provided in the facts.
+- This task requires you to track movements of several individuals in different settings.
+  You must use the latest events from the text to identify where a particular person
+  is located.
+- The challenge involves interpreting a description of several actions to pinpoint
+  the most recent location of a named individual.
+- Analyze the provided passage that lists movements by various people and respond
+  to a specific inquiry about a person's last known location with accurate information
+  based on that passage.
+- You are tasked with reading through statements about people relocating among various
+  places and answering one specific question about an individual's location at the
+  moment described.
+- Examine the given facts about various individuals' movements and ascertain where
+  one particular person is at the end of those facts.
+- This involves piecing together information from a description of movements to figure
+  out where someone is positioned at that moment in time.
+- "The task asks you to combine information across narratives about people\u2019s\
+  \ journeys and find out exactly where one specific person has ended up."
+- Your task is to read a passage containing facts about people and their movements,
+  and then locate a specific person based on the information given.
+- Your mission involves compiling facts concerning multiple people's movements to
+  determine and state the exact location of one specific person mentioned in those
+  details.
+- Your task is to deduce the latest location of a person mentioned in a series of
+  events provided in a passage.
+- You must consider multiple statements outlining characters' locations and actions,
+  aiming to clarify the position of one specified individual at a particular moment.
+- You need to interpret a narrative that describes actions taken by different people
+  within various rooms or places. From this, answer the question regarding the current
+  whereabouts of a specified person.
+- You will extract details from a narrative to find out where a particular person
+  is, using the sequence of their movements.
+- Examine the given details about people's actions and specify the current location
+  of one individual mentioned in the text.
+- You will be analyzing clusters of facts relating to different individuals' interactions
+  with their surroundings and using this information to ascertain where a particular
+  person has traveled last.
+- You will analyze a text that details movements of individuals and answer where a
+  specific person is located according to the latest updates in the passage.
+- "Identify the recent location of an individual by scrutinizing related facts from\
+  \ a passage that chronicles various persons\u2019 movements."
+- The goal is to determine the most recent place occupied by a person by analyzing
+  the sequence of actions mentioned in the passage.
+- Your responsibility is to discern the last known position of an individual mentioned
+  in a sequence of events. This involves tracking movements as recorded in the narrative.
+ds_kwargs:
+  path: Lots-of-LoRAs/task083_babi_t1_single_supporting_fact_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task083_babi_t1_single_supporting_fact_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

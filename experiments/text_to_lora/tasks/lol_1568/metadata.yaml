@@ -1,0 +1,146 @@
+assistant_prefill: ''
+descriptions:
+- Engage with descriptive text focused on specific events and their outcomes for entities.
+  Your role is to classify whether those entities still exist, where their locations
+  stand, and choose from specified categories appropriately.
+- Examine how actions presented influence certain entities mentioned in a context.
+  Determine whether each entity continues to exist and where it can be found based
+  on given information.
+- In this analytical task, you will process paragraphs that detail interactions impacting
+  entities. Your goal is to classify these entities according to their existence status
+  and whether their locations can be determined.
+- Engage closely with paragraphs describing processes, aligning them with their outcomes
+  on specified elements while considering potential changes in state or location.
+- Examine narratives where particular changes occur, deducing whether entities remain
+  existent, have shifted to an unknown status, or occupy identifiable locations.
+- Your goal is to analyze narratives focusing on specific events that impact entities,
+  subsequently classifying their states based on what has happened to them as per
+  the context given.
+- For this task, read a detailed paragraph about a series of events, identify an impactful
+  moment for a specified entity, and determine how that moment affects its status
+  in terms of existence and location.
+- Your challenge is to interpret a given scenario where an event modifies how an entity
+  is perceived. You will classify this perception into three specified states based
+  on your interpretation.
+- Your mission is to extract meaningful data from descriptions of events concerning
+  certain entities, determining new classifications based on changes implied by those
+  events.
+- "In this task, you're asked to consider an event within its narrative context and\
+  \ to classify how that event affects an existing entity\u2019s condition\u2014whether\
+  \ it still exists and if so, where it might be located."
+- Analyze how events unfold in connecting narratives to discern changes in entities'
+  states. Your classification work should indicate these states based on their continued
+  existence and what is understood about their locations.
+- In this task, you'll examine a situation and determine whether an entity still exists
+  after the described changes have taken place.
+- Analyze how events described in a passage relate to certain entities. Your role
+  is to dissect these relationships and categorize the entities based on their new
+  inferred states.
+- Assessing how actions or changes in a narrative affect entities is central to this
+  task. You will categorize these entities as either non-existent, uncertain in location,
+  or definitively located based on the context.
+- The aim here is to examine occurrences described in text that influence certain
+  entities, requiring you to decide if they continue to exist and if so, whether their
+  locations are known or unknown.
+- "In this task, your objective is to dissect a paragraph containing an event related\
+  \ to an entity. You must identify how the event affects the entity\u2019s existence\
+  \ and provide a classification based on this change."
+- You are required to deduce the status of an entity as influenced by a specific event
+  within a broader narrative. Classify it correctly into one of three defined states
+  based on your understanding of the text.
+- This task involves interpreting a narrative to understand how a specific event alters
+  the state of an entity. You need to categorize the entity based on its existence
+  and location after the event occurs.
+- In this assignment, you'll parse through descriptive content about processes involving
+  certain entities. Your role is to establish their current circumstances, focusing
+  on existence and location specifics.
+- Engage with descriptive text to ascertain how certain events alter entities' states,
+  determining whether they are nonexistent, have an unknown location, or are situated
+  in a known place.
+- You'll be tasked with identifying changes in the status of various entities following
+  specific events detailed within paragraphs, determining their classification based
+  on given criteria.
+- You will engage with narrative texts that describe scenarios involving specific
+  actions impacting entities. Your role is to classify each entity's state accurately
+  based on its current existence status and any locational information present in
+  the text.
+- This task involves analyzing how events interact with entities to determine whether
+  they exist or are present in known or unknown locations.
+- This task engages you in understanding environmental interactions within paragraphs
+  that affect entities, leading you to make informed classifications.
+- "This job involves scrutinizing shifts in an entity\u2019s situation after particular\
+  \ events described in a paragraph, classifying its current status relative to existence\
+  \ and location."
+- You will investigate how events mentioned in a passage affect an associated entity.
+  Your classification will reflect whether the entity still exists and if it has a
+  known location or not.
+- Your job is to dissect a narrative segment where specific events change entities,
+  classifying these entities as extinct, conditionally present with unknown location,
+  or definitively located.
+- In this task, analyze shifts brought about by particular events within narratives
+  that influence specified entities and classify these changes into distinct categories
+  regarding their existence and location status.
+- This task involves analyzing a provided text to determine the current state of a
+  specific entity based on an event described within that text.
+- You will read a paragraph that contains an event linked to an entity. Your responsibility
+  is to determine how that event changes the state of the entity and classify it correctly.
+- Your responsibility is to read through a detailed scenario and identify how certain
+  events influence the state of an entity. Then categorize this state effectively
+  into one of three classifications based on what you glean from the text.
+- The task consists of evaluating an event within a broader context and determining
+  how it influences an entity's state. You'll place the entity into one of three categories
+  regarding its existence and location status.
+- You will be examining a text where certain events influence the status of an entity,
+  and your goal is to determine how these events affect its existence or whereabouts.
+- You will be given a narrative context involving an event that impacts an entity.
+  Your task is to assess the outcome for that entity and categorize it with respect
+  to its existence and geographical context.
+- "You will evaluate how specific actions within scenarios influence certain entities\u2019\
+  \ states. Categorization will help identify whether these entities no longer exist,\
+  \ are in unknown locations, or have known placements."
+- "This task involves understanding a process described in a paragraph. You will focus\
+  \ on an event that influences an entity and determine the entity\u2019s state afterward."
+- You must analyze how actions described in a passage influence certain elements or
+  entities, deciding if they remain existent and in what state.
+- Analyze how events presented in a paragraph affect particular entities, classifying
+  each based on whether they exist at all or if their locations are known or unknown.
+- You'll be working with narratives that detail events affecting specific entities.
+  The challenge lies in correctly identifying and classifying these entities concerning
+  their presence and location status following each event.
+- You will evaluate a scenario described in a paragraph to determine the state of
+  an entity after an event occurs, deciding if it no longer exists, its location is
+  unknown, or if its location is known.
+- Analyze the provided context to assess how a particular event transforms an entity's
+  state. The classification pertains to whether the entity has disappeared, exists
+  without a known location, or has a specific location.
+- Your job is to evaluate a scenario described in a paragraph and assess the status
+  of a specified entity after an event has occurred.
+- Your mission is to evaluate how events portrayed in paragraphs alter the state of
+  associated entities, determining whether they continue to exist or if their location
+  can be identified.
+- This assignment challenges you to consider how actions impact the state of described
+  entities, classifying their existence and positional awareness based on contextual
+  clues within the text.
+- In this task, you analyze paragraphs that describe events affecting entities. Your
+  classification involves determining if these entities are absent or still exist
+  with varying degrees of locational clarity.
+- You will consider a scenario detailed in a paragraph, identifying the influence
+  of events on entities. Each outcome must be classified as either existing or non-existent,
+  along with details about location if applicable.
+- You will read a process description that involves events affecting an entity. The
+  challenge is to evaluate the scenario and correctly classify the entity's state
+  regarding its existence and whereabouts.
+- You will read a passage that includes events affecting certain entities. Your job
+  is to recognize how these events alter the existence or location of the entities
+  and categorize them accordingly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1568_propara_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1568_propara_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- You will investigate whether a given year is classified as a leap year, using the
+  rules regarding divisibility by 4 and 100.
+- Clarify if the inputted year holds the designation of a leap year by accurately
+  measuring its divisibility properties against established criteria in our timekeeping
+  system.
+- The objective is to discern if the provided year qualifies as a leap year by checking
+  its divisibility against established criteria.
+- Examine the annual identity of the given input to conclude whether it can be deemed
+  a leap year based on outlined mathematical principles concerning number systems.
+- You will analyze a given year and decide if it is an exception in the leap year
+  rules, contributing to your understanding of the Gregorian calendar.
+- The assignment requires proficiency in applying historical calendar definitions
+  to evaluate whether specific years have exceptional day counts.
+- You will exercise your understanding of calendar mathematics to check if the indicated
+  year is indeed a leap year by following established classification principles.
+- Your goal is to analyze a given year based on specific rules to conclude whether
+  it qualifies as a leap year, requiring an understanding of both the numbers and
+  the calendar system.
+- You will investigate whether a specified year can be classified as a leap year,
+  which involves performing simple divisibility tests based on known mathematical
+  rules.
+- You will apply knowledge of mathematics and calendrical rules to assess whether
+  each provided year holds special status as a leap year.
+- You will analyze a year based on established mathematical rules to conclude if it
+  has the extra day characteristic of leap years.
+- You are tasked with examining a specific year to determine its leap year status,
+  necessitating familiarity with simple mathematical logic and calendrical rules.
+- Unravel the complexities of a given year's characteristics by checking against established
+  rules for identifying leap years.
+- You are asked to scrutinize a particular year and use your knowledge of leap years
+  to classify it appropriately.
+- You must evaluate whether the provided year corresponds to a leap year through understanding
+  its divisibility properties, engaging both arithmetic skills and knowledge of date
+  conventions.
+- This task engages you in a logical analysis of years based on defined criteria for
+  leap years, focusing on arithmetic evaluation techniques.
+- This activity requires you to apply your understanding of leap year rules to analyze
+  given years and classify them accordingly.
+- Your role is to evaluate years against criterion for being classified as a leap
+  year, which combines understanding numerical properties with practical application
+  in calendar calculations.
+- Determine if the specified year is a leap year by applying basic mathematical criteria
+  associated with leap years, assessing its divisibility accordingly.
+- You need to determine whether a given year is a leap year based on specific criteria
+  regarding divisibility by numbers such as 4 and 100.
+- Determine if the year provided fits into the category of leap years according to
+  specific mathematical rules regarding its divisibility.
+- Investigate whether a particular year should be considered a leap year based on
+  its divisibility by crucial numbers.
+- This assignment calls for applying known rules of leap years to ascertain if an
+  example year has the characteristics that define them.
+- Evaluate each given year's relationship with leap years through mathematical checks
+  that determine their eligibility for additional days in February.
+- You will interpret a given year through mathematical checks to affirm its classification
+  as a leap year based on defined rules.
+- Analyze a provided year to see if it meets the criteria for being a leap year, which
+  involves understanding divisibility.
+- The goal of this task is to establish whether the provided numerals meet the criteria
+  for being considered leap years or not.
+- Use your understanding of years and their distribution in the calendar to ascertain
+  if the presented year has an extra day.
+- Assess whether the year provided is a leap year by applying the rules of the Gregorian
+  calendar concerning how years are classified based on their divisibility.
+- Determine if the specified year adheres to the leap year conditions, focusing on
+  how it relates to divisibility by 4, 100, and 400.
+- Here, you'll engage with a basic arithmetic logic that directs you in determining
+  the leap-year characteristics of various years provided.
+- Conduct a logical evaluation on whether a given year is classified as leap or not,
+  reflecting your understanding of basic arithmetic operations related to calendars.
+- Analyze the provided year to conclude if it qualifies as a leap year, using knowledge
+  of the rules that define leap years in the Gregorian calendar.
+- Engage with the concept of leap years as you evaluate whether a given year meets
+  the criteria set forth by calendar conventions.
+- In this task, you evaluate years based on their divisibility to conclude if they
+  are leap years, highlighting an understanding of basic arithmetic principles.
+- Your challenge is to ascertain if a specified year falls into the category of leap
+  years by systematically applying the established criteria for classification.
+- Your assignment is to verify if a specified year is classified as a leap year by
+  utilizing division rules that differentiate these unique calendar years from regular
+  ones.
+- Your objective is to apply leap year rules to indicate whether the given year should
+  be recognized as having an extra day.
+- Check if the mentioned year fulfills the leap year's definition by applying relevant
+  mathematical checks related to divisibility.
+- Your task involves checking a year to see if it meets the conditions that classify
+  it as a leap year, requiring basic knowledge of arithmetic and divisibility rules.
+- In this activity, you are required to evaluate a year using the leap year conditions
+  and decide whether it should be classified as such.
+- This task is about evaluating years using specific conditions that determine their
+  status as leap years or common years in the calendar system.
+- This task centers around understanding the concept of leap years and determining
+  if a specific year qualifies under certain conditions.
+- The task involves evaluating a year to check if it meets the criteria for being
+  a leap year, relying on knowledge of calendar rules.
+- You must analyze the characteristics of a year provided and decide if it fulfills
+  the criteria for being designated as a leap year.
+- Your focus here is on identifying whether a specified year conforms to the conditions
+  that define leap years in the Gregorian calendar.
+- The task tests your ability to recognize patterns in calendar years and determine
+  if they should have an extra day in February.
+- You are called upon to use logical reasoning centered around divisibility tests
+  for assessing each year's status within the leap years framework.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1332_check_leap_year
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1332_check_leap_year
+user_prompt_template: '{task_def}
+
+
+  {problem}'

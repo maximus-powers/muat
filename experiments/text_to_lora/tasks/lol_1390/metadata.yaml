@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- This task involves parsing through sentences where you evaluate if a pronoun correctly
+  refers to another noun in its context. Diligence in understanding language relationships
+  is essential.
+- Analyze sentences closely, using logical reasoning, to confirm or refute the match
+  between a given pronoun and its corresponding noun.
+- Your job is to analyze sentences for pronouns and determine if they refer to a specific
+  noun provided in the question. It requires careful reading and comprehension of
+  relationships between words.
+- Interpret the meaning of a sentence where a pronoun appears, and decide if it refers
+  back to the designated noun. Effective interpretation of language is crucial for
+  this task.
+- In this challenge, you will review sentences and identify whether a given pronoun
+  does indeed refer back to the stated noun, demanding careful attention to contextual
+  cues.
+- In this activity, you will evaluate the relevance of a pronoun in relation to an
+  identified noun within its context. This involves linguistic analysis and comprehension.
+- Delve into sentences and discern whether the pronoun's implied meaning matches that
+  of the specified noun, based on its context.
+- Assess language connections where you'll evaluate whether a pronoun in the context
+  accurately reflects the designated noun, thinking about how words relate.
+- Your job is to decide if a pronoun used in a sentence pertains to the indicated
+  noun based on the surrounding text. This task assesses your referential interpretation
+  skills.
+- This task challenges you to analyze statements where you determine if particular
+  pronouns reference certain nouns correctly, drawing on your analytical skills and
+  understanding of references.
+- The task involves understanding how language works, specifically focusing on whether
+  pronouns in sentences correspond meaningfully with indicated nouns.
+- Your job involves scrutinizing the context around a pronoun and determining if it
+  effectively represents the given noun. Engage your comprehension skills for this
+  analysis.
+- The focus here is on identifying if a specific pronoun connects to the provided
+  noun within a given statement. Critical thinking and contextual analysis will guide
+  your assessment.
+- Evaluate provided contexts for evidence relating the highlighted pronouns back to
+  specific nouns, demanding precise understanding and assessment of textual clues.
+- This task measures your ability to analyze linguistic cues by determining if a pronoun
+  in a sentence indeed refers back to a given noun.
+- The objective here is to identify if the given pronoun in a context points back
+  to a specified noun, which calls for attention to detail in language and meaning.
+- The challenge lies in discerning relationships between pronouns and nouns based
+  on their usage in surrounding text.
+- This task demands vigilant reading and comprehension, enabling you to trace referential
+  links between a pronoun and its stated noun.
+- Utilize your skills in comprehension and deduction by evaluating if a contextual
+  pronoun is relevantly linked to its assigned noun throughout sentences.
+- This task focuses on understanding references in text, where you will judge if a
+  pronoun links back logically to the mentioned noun.
+- You will assess the relationship between a pronoun in a sentence and a given noun,
+  deciding if they refer to the same entity.
+- For each sentence provided, you will assess the relationship between the given pronoun
+  and a specified noun, testing your comprehension of language nuances.
+- The task involves analyzing a sentence to determine if a specified pronoun refers
+  to a specific noun mentioned in that context.
+- You have to evaluate whether specific pronouns connect with corresponding nouns
+  in given statements, which involves comprehending both syntax and semantics.
+- "In this activity, you're charged with verifying if there\u2019s an accurate match\
+  \ between described pronouns within contexts and the intended nouns they may represent."
+- Your task is to analyze pronoun references within a provided context and decide
+  whether the pronoun relates to a specified noun.
+- Your task is to read a short narrative and decide if an identified pronoun corresponds
+  to a named noun, enhancing your interpretive skills.
+- In this exercise, your analytical skills will be employed as you decide whether
+  each mention of a pronoun is appropriately directed toward the given noun in context.
+- This task challenges you to interpret references accurately by evaluating if pronouns
+  correspond meaningfully with specified nouns in sentences.
+- As part of this challenge, you will engage with text analysis by deciding on the
+  referential accuracy of pronouns concerning explicitly mentioned nouns.
+- The exercise involves reading for understanding how pronouns work within sentences
+  and seeing if they properly refer back to identified nouns.
+- This task involves determining the relationship between a pronoun and a noun in
+  various sentences, requiring understanding of context and semantics.
+- You will be given sentences with contexts, and your task is to judge whether a highlighted
+  pronoun accurately points to the specified noun, requiring careful reading and logic.
+- You are prompted to assess linguistic constructs by determining whether certain
+  pronouns in sentences refer back to designated nouns accurately.
+- Your role involves understanding how language functions, specifically judging the
+  accuracy of referred meanings where one word substitutes for another within provided
+  contexts.
+- Engage with textual analysis by determining if a provided pronoun indeed refers
+  to a clearly defined noun from the context.
+- The focus of this task is on understanding linguistic references, requiring you
+  to identify if a pronoun corresponds correctly to its related noun in context.
+- In this task, you need to identify whether a pronoun in a given context refers to
+  a specific noun provided. This requires understanding the relationships between
+  words in the sentence.
+- "Here, you\u2019ll navigate through sentence structures to evaluate how well a pronoun\
+  \ can be seen as referencing another word\u2014the noun\u2014in particular contexts."
+- Your objective is to evaluate the relationship between a pronoun in a sentence and
+  a noun provided. You must discern if they refer to the same person or thing based
+  on the contextual clues.
+- Challenge your comprehension skills by determining the accuracy of pronoun references
+  in sentences where tensions exist between different participants.
+- The challenge here is to read through a statement and establish whether a pronoun
+  consistently points to a specified noun.
+- The task at hand involves determining if the meaning of a pronoun in context aligns
+  with that of another provided noun, emphasizing an understanding of linguistic references.
+- You will explore how language works by determining if a specific pronoun accurately
+  references a noun mentioned in the context.
+- Engage with sentences to figure out if pronouns reference their linked nouns correctly.
+  Your analytical skills will help clarify these relationships in text.
+- You will read sentences and identify whether a pronoun within them accurately points
+  to the supplied noun, evaluating linguistic connections.
+- This task requires careful reading skills and understanding of language to judge
+  if a pronoun truly refers to the indicated noun.
+- Analyze the context of a sentence to assess the relationship between a pronoun and
+  a given noun. This task tests your reading comprehension and attention to detail.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1390_wscfixed_coreference
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1390_wscfixed_coreference
+user_prompt_template: '{task_def}
+
+
+  {problem}'

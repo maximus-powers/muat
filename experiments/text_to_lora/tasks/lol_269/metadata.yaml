@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- You need to evaluate a short story and, based on minor modifications in its setting
+  or context, write a new ending. The new conclusion should reflect these changes
+  but retain the intended message from the original version.
+- This task requires you to understand a narrative's premise and initial context,
+  then adjust its conclusion to fit a modified scenario without losing continuity.
+- In this exercise, you will craft a new conclusion to a narrative that fits with
+  an updated situation without straying too far from the original intent of the story.
+- "Given a premise and its context, your job is to produce an alternative ending that\
+  \ aligns with new information while preserving the original storyline\u2019s feel."
+- "In this activity, you will alter a story\u2019s conclusion by considering an updated\
+  \ scenario. Hold onto essential themes while integrating adjustments needed for\
+  \ consistency with newly presented elements in the narrative."
+- The goal is to reinterpret an existing conclusion of a story by integrating an updated
+  set of contextual factors while preserving character emotions and intentions.
+- You are to take a premise and adjust the original story's ending according to an
+  altered context, making sure the story remains logical and coherent.
+- This task requires you to think creatively about how changes in context affect character
+  decisions and outcomes, resulting in a fitting new conclusion to the story.
+- The focus of this exercise is on adaptive storytelling; you'll rewrite conclusions
+  while attending closely to nuanced shifts in context affecting character desires
+  or actions.
+- "You\u2019re expected to transform how a story ends using both familiar elements\
+  \ and new facts given by changes to its background setting."
+- "You\u2019ll be tasked with crafting an ending for a short story based on what has\
+  \ changed in the environment or circumstances, ensuring that it feels natural and\
+  \ fitting."
+- Your role is to reinterpret the ending of a given story when faced with slight changes
+  in its background. The essence of your rewrite should be similar to what was originally
+  penned.
+- In this task, you will adjust a story's conclusion to fit an altered situation,
+  ensuring that the revised ending still feels natural and believable within the new
+  framework provided.
+- You need to revise and innovate upon the end of a story based on slight changes
+  in context, all while maintaining consistency in character actions and underlying
+  themes.
+- The goal is to rewrite the last three sentences of a story, taking into account
+  new contextual information, allowing for a fresh perspective while trying to keep
+  it similar to the original.
+- The objective is to revise the ending of a narrative based on changed premises.
+  You should work creatively to unify the new context with the existing storyline.
+- "You are challenged to seamlessly weave together new elements into an existing narrative\u2019\
+  s ending. This requires careful attention to detail and consistency within the storyline."
+- Your task is to rewrite the ending of a story based on a modified scenario while
+  retaining the essence of the original conclusion.
+- You'll analyze an existing story structure and create a reimagined ending that matches
+  an altered context while echoing the tone and direction of the original tale.
+- "In this task, transform a narrative\u2019s closure by responding creatively to\
+  \ shifts in earlier provided scenarios. Keep your rewriting concise yet interconnected\
+  \ to maintain overall storyline coherence."
+- Your task is to rework the conclusion of an established narrative to reflect recent
+  changes in circumstances introduced earlier in the story.
+- You are tasked with crafting an alternate story ending that fits a slightly different
+  scenario, ensuring it still feels like a natural continuation of the narrative.
+- You will take into account modified elements of an initial scenario and produce
+  appropriate final sentences that reflect these changes while remaining true to core
+  ideas.
+- The goal is to modify the last part of a story so that it matches a new situation,
+  while maintaining the core elements of the original ending.
+- You will be given a story that includes a starting point and an original ending.
+  Your task is to adjust the ending to fit a new context while keeping it similar
+  to the original.
+- "Here, you\u2019ll transform an existing conclusion when certain elements of context\
+  \ change, ensuring that what you create feels like a natural continuation of the\
+  \ unfolding story."
+- You'll focus on refining story endings by considering how altered contexts can shift
+  character actions and thoughts, resulting in a version that maintains overall coherence
+  with the plot.
+- This task focuses on creative writing, requiring you to reformulate an existing
+  story ending to make it suitable for changes in the storyline's backdrop.
+- Your objective is to modify the ending of a narrative so that it reflects a new
+  situation introduced in the story while ensuring it stays true to the original message.
+- You will take a story and modify its ending based on what could have happened differently,
+  ensuring the revised ending feels natural and true to the characters.
+- The task requires imaginative thinking as you refashion an existing narrative termination
+  to suit new circumstances presented in the challenge.
+- "You'll take part in reshaping narratives\u2014a blend of creativity and appropriate\
+  \ alignment\u2014to produce endings that resonate with both original themes and\
+  \ altered contexts."
+- In this task, you will use prompt elements to write new final sentences for stories,
+  changing certain details but keeping close ties with their original endings.
+- Your task is to create a new ending for a story based on a given premise and a slightly
+  altered context. This involves modifying the original conclusion to maintain coherence
+  with the changes in the context.
+- This task invites you to engage your storytelling skills by redrafting endings according
+  to revised contexts, requiring both imagination and attention to narrative consistency.
+- Reimagine how a character's journey ends based on changes made in their environment
+  or experiences, ensuring your output closely resembles its predecessor's intent
+  and style.
+- Your mission is to write fresh endings for given stories that correspond with slight
+  adjustments in their settings. This requires imaginative revisions while keeping
+  the overall spirit and structure of the initial tale.
+- In this creative endeavor, focus on crafting an alternate conclusion that reflects
+  updated circumstances without completely abandoning prior developments in the plot.
+- This entails taking existing narrative threads and weaving them into a revised conclusion
+  that respects an updated framework within which the characters operate.
+- The task involves modifying the end of a short story based on a changed context.
+  You need to ensure the new ending still makes sense with what was provided at the
+  beginning.
+- This exercise involves transforming the final part of a narrative based on changes
+  in context. You must construct an ending that feels natural given these alterations
+  while preserving core elements from the original.
+- This project involves reworking brief story endings so they align harmoniously with
+  new situational contexts without altering fundamental characteristics of the narrative
+  arc or characters involved.
+- Your objective is to tailor an ending so it resonates well with newly introduced
+  context; remember to preserve character motivations and storyline clarity.
+- Your task is to create a new ending for a short story based on an altered scenario
+  while keeping it as close to the original conclusion as possible.
+- "The task focuses on storytelling skills\u2014transforming an existing story's end\
+  \ while considering alternative contexts that alter character actions or intentions."
+- The aim is to take an existing story and alter its ending so that it aligns with
+  a modified context, preserving the main themes and character actions.
+- This task challenges you to rethink how a story concludes when faced with adjusted
+  premises. It emphasizes maintaining conceptual linkage between endings despite modifications.
+- Your role is to generate a fitting ending based on a revised context, connecting
+  it logically with the initial premise and maintaining narrative structure.
+ds_kwargs:
+  path: Lots-of-LoRAs/task269_csrg_counterfactual_story_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task269_csrg_counterfactual_story_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

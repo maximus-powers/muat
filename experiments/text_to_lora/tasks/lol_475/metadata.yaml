@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Interpret customer sentiments from detailed reviews and categorize them appropriately,
+  ensuring clear identification of positive versus negative feelings.
+- Your job here is to read through Yelp reviews and classify them as expressing either
+  a positive vibe from happy customers or a negative feeling from those who were let
+  down.
+- "The exercise here is to examine customer critiques from Yelp and identify the predominant\
+  \ sentiment conveyed by each reviewer\u2014whether they were pleased with their\
+  \ service or felt let down."
+- Review customer feedback from Yelp and assign each review as either "POSITIVE" or
+  "NEGATIVE" according to how pleased or displeased the reviewer appears to feel.
+- The task requires you to read Yelp reviews and determine the overall sentiment expressed
+  in each one, categorizing it as either positive or negative based on the language
+  used.
+- In this task, you will evaluate Yelp reviews to determine their overall sentiment.
+  You will categorize each review as either positive or negative based on the feelings
+  conveyed in the text.
+- Your challenge is to decode customer feedback on Yelp by determining if each review
+  showcases a positive opinion or reveals disappointment.
+- Work with Yelp reviews, using your understanding of customer satisfaction, to judge
+  whether a review conveys a favorable or unfavorable experience.
+- In this task, you will assess customer feedback in Yelp reviews and assign a label
+  of "POSITIVE" or "NEGATIVE" according to the reviewers' sentiments.
+- In this exercise, you are asked to consider Yelp reviews and classify them. Determine
+  if the experiences described by customers are overwhelmingly positive or negative
+  in nature.
+- This task focuses on reading customer feedback from Yelp and determining whether
+  it indicates satisfaction with a business or an inclination towards discontent,
+  assigning appropriate labels accordingly.
+- As part of this task, you will interpret customer reviews on Yelp, choosing to label
+  them as either positive or negative depending on the tone and content of the remarks.
+- Your task is to analyze Yelp reviews and determine whether the overall sentiment
+  is positive or negative based on the content provided.
+- Read and evaluate customer feedback provided in Yelp reviews, and categorize each
+  review based on whether it reflects a positive experience or a negative one.
+- Analyze personal experiences described in Yelp reviews to conclude whether they
+  signify joy or frustration, denoting them as positive or negative accordingly.
+- This involves evaluating Yelp reviews for their overall emotional tone. Determine
+  if each review celebrates a positive customer experience or highlights dissatisfaction
+  with products or services.
+- The aim is to judge the overall sentiment in Yelp reviews. Decide if the reviewer's
+  feelings align more with satisfaction (positive) or dissatisfaction (negative).
+- Your task is to evaluate different Yelp reviews and classify each one as expressing
+  either a positive or negative opinion about a restaurant or dining experience.
+- Examine the wording used in Yelp reviews closely. Use this analysis to categorize
+  each review as either conveying a positive impression or revealing a negative experience.
+- In this task, interpret various Yelp reviews by identifying emotional cues and classifying
+  them as favorable reactions or adverse ones based on customer satisfaction.
+- "This involves reading analyses of dining experiences shared by customers on Yelp,\
+  \ categorizing their sentiments into two distinct classes\u2014those with a positive\
+  \ outlook versus those with negative feelings."
+- Your task is to assess reviews on Yelp and determine their emotional stance, categorizing
+  them as positive if they express enjoyment, or negative if they reflect dissatisfaction.
+- "You\u2019ll be reviewing several Yelp evaluations to tag each one as expressing\
+  \ good vibes (positive) or bad experiences (negative)."
+- Evaluate customer feedback found in Yelp reviews for their emotional accuracy. Decide
+  if customers felt positively about their visits or negatively due to unsatisfactory
+  service.
+- Analyze customer reviews from Yelp to categorize them based on sentiment. Your focus
+  should be on identifying whether the reviewer had a positive experience or a negative
+  one.
+- This task involves sentiment analysis of Yelp reviews. You will identify if the
+  reviewer had a good or bad experience at a business based only on what they wrote.
+- The task is about understanding user experiences captured in Yelp reviews. Identify
+  whether the feelings conveyed lean toward approval or disapproval of the service
+  received.
+- Examine a set of Yelp reviews, focusing on discerning whether each reflects a positive
+  experience worth recommending or a negative one that warns others.
+- "You will be scrutinizing customer reviews on Yelp, focusing on emotional content\
+  \ to label each review as either positive or negative based on the reviewer\u2019\
+  s satisfaction level."
+- This assignment requires you to interpret customer sentiments in Yelp reviews, discerning
+  whether the feedback praises or criticizes the service received.
+- Your role is to evaluate the feelings expressed in Yelp reviews. Determine if the
+  reviewer is pleased with their experience, indicating a positive sentiment, or unhappy,
+  which signifies a negative sentiment.
+- The task requires you to evaluate feedback provided in Yelp reviews, focusing on
+  identifying if the majority of the sentiments expressed are factors of satisfaction
+  (positive) or sources of complaint (negative).
+- The task at hand requires you to understand customer sentiments articulated in Yelp
+  reviews, distinguishing between those that convey positive and negative feedback.
+- In this task, you analyze Yelp reviews to determine whether the overall feeling
+  expressed is positive or negative.
+- Read through detailed Yelp reviews and decide if they reflect a positive view of
+  the service or product, or if they showcase negativity and disappointment regarding
+  the experience.
+- Your goal is to read and evaluate customer feedback from Yelp. You must decide whether
+  each review reflects a positive experience or a negative one.
+- In this task, you will look at customer sentiments expressed in Yelp reviews and
+  categorize them accordingly as either positive for happy customers or negative for
+  those who were let down by their experiences.
+- Examine Yelp reviews for indications of either positive or negative experiences.
+  Use your judgment to classify each review based on overall satisfaction expressed
+  by the customer.
+- Your job is to interpret feedback left on Yelp by customers. You should assess if
+  the sentiment of each review falls into positive sentiments or negative ones.
+- In this assessment, you will read multiple Yelp reviews and classify them based
+  on overall sentiment. Determine if they reflect a delighted experience or an unhappy
+  one.
+- Analyze customer feedback on Yelp to determine if the reviews express approval or
+  disapproval regarding their experiences.
+- The target of this task is to classify Yelp reviews by understanding the sentiments
+  involved. Determine whether the sentiments align more with enjoyment or disappointment.
+- Read through numerous Yelp reviews and gauge the general sentiment behind them.
+  Classify these reviews into either positive feedback for commendable service or
+  negative feedback for unsatisfactory experiences.
+- Identify sentiment in Yelp reviews by analyzing phrases and descriptors used by
+  customers. Classify each review according to whether it is generally positive or
+  negative.
+- Review the provided Yelp text snippets to evaluate customer sentiments, deciding
+  if they are favorable or critical based on the language used.
+- "You'll be identifying overall sentiments within Yelp reviews\u2014deciding if customers\
+  \ felt happy about their visit or not carding on with negative critiques."
+- You will explore shades of emotion in various Yelp reviews, deciding if the sentiment
+  reflected is favorable (positive) toward the dining experience or unfavorable (negative).
+- Read the Yelp reviews carefully, focusing on the feelings and opinions expressed,
+  to determine if they reflect a good or bad experience.
+ds_kwargs:
+  path: Lots-of-LoRAs/task475_yelp_polarity_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task475_yelp_polarity_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

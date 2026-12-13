@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- You need to carry out simple addition operations across all elements of an integer
+  array. With the provided integer, every number in your input should be increased
+  accordingly.
+- Your task is to manipulate a list of integers by adding a specified integer to each
+  element in that list. This requires basic arithmetic skills.
+- "You are tasked with enhancing a collection of numbers through addition\u2014adding\
+  \ a given integer to every single element in the list and outputting the new collection."
+- You will work with a list of numeric values, where you must add a given integer
+  to every element in that list. The final result should be a new list with these
+  adjusted values.
+- The assignment requires you to process numerical data by applying an addition operation
+  to all elements in an array, yielding an updated set of numbers as output.
+- The goal is to create a new list where every number has been increased by an additional
+  specified integer, demonstrating your ability to manipulate numerical data.
+- "The focus here is on modifying numerical data through addition, where you\u2019\
+  ll increase every member of a provided list by a specified integer."
+- In this activity, you will update an array of integers by summing it with another
+  specified number, leading to an enhanced version of the initial data.
+- 'The objective here is simple arithmetic: increase all numbers in a provided list
+  by the same amount, producing an output that reflects these changes.'
+- Your assignment involves taking an array of integers and enhancing each element
+  by a constant integer, yielding a modified array as your output.
+- You are set to take an input of integers and adjust each one by adding a certain
+  number, thereby generating a new list that represents this alteration.
+- The assignment is to take a collection of numbers and systematically add the same
+  number k to each one, resulting in a new list with updated values.
+- Your job is to modify a given list of numbers by adding another number to each one.
+  The end goal is to create and return the new list.
+- Engage in numeric transformation where you systematically add an integer across
+  all values in an input series, leading to a fresh set of numerical results.
+- The objective is to perform an addition operation on all elements of an input list
+  using a specified integer, thereby transforming the original list into an updated
+  version.
+- You'll be given a series of integers along with a single integer that you need to
+  add to every element in the list, returning the modified list.
+- The task challenges you to add a chosen integer across an entire set of previous
+  quantities. This requires both diligence and fluency in basic number operations.
+- This task is focused on modifying numerical sequences. You are required to increment
+  every integer in the provided list by another single integer for final verification.
+- In this exercise, you will apply addition across all items in an array, where each
+  number will be increased by a specific integer provided as part of the input.
+- You will work with an array of integers and an additional number that you need to
+  add to each member of the list. Accuracy in performing arithmetic tasks will be
+  essential.
+- "The aim here is clear\u2014transform an existing set of integers by incorporating\
+  \ an additional number into each one. Return the newly calculated sequence as your\
+  \ answer."
+- This task involves taking a list of numbers and adding a specified integer to each
+  of those numbers. You must perform the arithmetic operation efficiently.
+- The focus of this task lies within numeric manipulation. You will sum up each element
+  within an array with another specified integer to return an altered version of the
+  original array.
+- The goal here is to modify an existing array of integers by incrementing each value
+  with another specified integer so that the result is a new modified array.
+- This task requires you to execute addition across all items in a numeric collection.
+  Each number will have the same specified integer added, leading to a transformed
+  set of values.
+- The objective is to enhance every number in a list by adding the same specific integer
+  to each of them, thus producing a new number set.
+- In this exercise, you are tasked with enhancing each element in a specified list
+  by incorporating another integer into them through straightforward addition operations.
+- This activity revolves around arithmetic modification. You will receive a series
+  of numbers and another number that you must add to each entry within the series
+  before generating your output list.
+- This task allows you to practice basic arithmetic operations. Your aim is to add
+  a specified integer to each number within an array and provide the resulting set.
+- This activity centers around enhancing numerical data by performing addition with
+  a constant value on every component of the list provided.
+- This task requires you to take numerical data and enhance it through addition. You
+  will adjust all included numbers by adding a specified value, reshaping the entire
+  set as you go.
+- For this task, you must apply addition to each element in a provided list by incorporating
+  a second integer, yielding an updated list where all values are raised accordingly.
+- Given a set of numbers and another single number, your goal is to update the list
+  by increasing each number by the provided value.
+- This task involves manipulating numerical data. You need to take each integer from
+  a provided list and add a certain integer to it, creating a new set of numbers.
+- Your objective is to manipulate numerical data represented as a list by introducing
+  an additional number into the calculations for every existing entry in that list.
+- In this task, your purpose is to apply addition on all items within a list of integers
+  by including another specific integer, creating an updated version of those original
+  numbers.
+- Engage with this exercise by transforming distributions of integers. Adding another
+  integer provides an opportunity for revisiting numerical values through systematic
+  arithmetic operations.
+- In this challenge, you are expected to manipulate numerical data by taking each
+  value from a list and adding another defined integer, resulting in an updated set
+  of values.
+- "The goal here is to transform numeric data by applying an arithmetic operation\u2014\
+  specifically adding a set number to each item within an integer list."
+- Your task involves performing simple addition across all elements in a provided
+  list of integers while incorporating another given integer for adjustment purposes.
+- Your responsibility is to adjust values within a number list by systematically adding
+  another integer to each one, thus altering their existing values.
+- "In this role, you\u2019ll take lists of numbers and enhance them through simple\
+  \ addition with another integer value, producing newer lists as output."
+- You are asked to perform a simple mathematical operation on a list of integers by
+  adding the same integer value to all of them, then outputting the new set.
+- The assignment involves numerical operations where you will take each entry in a
+  list and add a specific value to it.
+- "Here, your responsibility is straightforward\u2014by taking each integer from the\
+  \ given list and increasing it using another integer, you'll form and return a new\
+  \ assembled list."
+- You are presented with a collection of integers and an additional integer, which
+  you must use to augment each number in the list. Mastery of basic math will aid
+  you.
+- This task requires you to perform arithmetic operations on a list of integers where
+  you add a specific value uniformly across all elements in that list.
+- This task requires you to transform a series of integers into new values by adding
+  another integer k, essentially recalibrating each original number.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1190_add_integer_to_list
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1190_add_integer_to_list
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- This task involves focusing on professional accounting concepts, where you must
+  assess scenarios and determine which answers correctly reflect sound financial judgment.
+- Evaluate different scenarios presented in accounting questions, using your knowledge
+  of standards to identify the correct procedural approach or understanding.
+- You are tasked with answering questions about accounting by drawing upon your familiarity
+  with best practices, historical contexts, and current regulations in finance.
+- Use analytical skills to review questions surrounding professional accounting issues,
+  determining which answer correctly reflects compliance with established protocols.
+- Utilize your expertise within accounting frameworks as you grapple with queries
+  aimed at financial performance evaluations and regulatory guidelines.
+- Engage with a range of inquiries that challenge your grasp of accounting topics,
+  requiring application of analytical thinking around fiscal practices and rules.
+- This task challenges you to leverage your accounting knowledge, focusing on different
+  aspects such as taxation, financial instruments, or compliance issues to arrive
+  at the right conclusion.
+- Work through real-life accounting scenarios requiring you to think critically about
+  issues like asset sales, quality control audits, and income recognition as you determine
+  appropriate responses.
+- In this task, you need to showcase your expertise in professional accounting by
+  choosing the right answer from options related to accounting regulations and practices.
+- This task engages you in critical analysis of accounting situations where your discernment
+  is required to identify the nuances of tax laws and reporting standards.
+- Engage with specialized questions in the field of accounting, applying theoretical
+  knowledge of financial reporting and regulatory standards to reach accurate conclusions.
+- This task requires a synthetic understanding of accounting and finance concepts,
+  effectively identifying appropriate responses based on hypothetical examples.
+- The objective is to assess your understanding of important accounting metrics and
+  standards, selecting the most accurate responses to presented queries.
+- The objective is to address queries on various accounting aspects and find the correct
+  answer by drawing on your understanding of financial rules and their applications.
+- You will encounter scenarios that challenge your comprehension of professional accounting
+  standards. Accurate reasoning and application of these principles are essential
+  for navigating the questions.
+- This exercise invites you to think deeply about the intersection of theory and practice
+  in accounting, encouraging insight into standard procedures and their exceptions.
+- This task requires deep familiarity with accounting rules and methodologies, allowing
+  you to sort through information to reach sound judgments about proper practices.
+- You will assess different accounting situations presented in the questions and use
+  your knowledge to pinpoint the correct choice that aligns with best practices in
+  the field.
+- Your goal here is to demonstrate comprehension of various accounting frameworks
+  and methodologies as posed through specific questioning about professional standards.
+- Focus on resolving questions that relate to key aspects of accounting practice,
+  including capital gains, engagement performance, and quality control within CPA
+  firms.
+- This exercise prompts you to reflect on fundamental accounting concepts in a practical
+  context, determining the correct responses as you analyze each situation presented.
+- This task requires not just recollection of facts but also a synthesis of information
+  pertaining to professional accounting practices, leading you toward the most logical
+  answers available.
+- Approach each question as an opportunity to showcase your ability to analyze financial
+  situations critically and arrive at conclusions consistent with standard accounting
+  principles.
+- Your task is centered around evaluating the implications of different accounting
+  transactions or decisions, considering ethical, legal, and financial perspectives.
+- You will tackle questions revolving around aspects like account confirmations or
+  methodological changes in financial reporting and deduce the proper solutions.
+- Your role involves examining realistic scenarios in the field of accounting and
+  leveraging your knowledge to make correct decisions about taxes and financial reporting
+  processes.
+- Use your expertise in accounting to respond to specific problem sets that delve
+  into concepts like inventory methods and capital gains taxation among other essential
+  topics.
+- This task involves the application of accounting principles to understand scenarios
+  or processes discussed in questions, leading you to select accurate answers.
+- It requires you to apply theoretical knowledge in practical scenarios encountered
+  in professional accounting, affirming both interpretation skills and subject familiarity.
+- You need to utilize your knowledge of professional accounting principles to address
+  questions that require precise understanding of tax regulations and auditing processes.
+- Understand and analyze scenarios related to professional accounting, utilizing your
+  skill set to identify the response that aligns best with financial integrity.
+- You will explore practical applications of accounting theory in relation to business
+  transactions, using logical reasoning to pinpoint the accurate resolutions.
+- Examine questions that touch upon topics like FASB updates or internal control frameworks
+  to select the most appropriate answer grounded in professional accounting knowledge.
+- The task presents you with different assertions regarding professional accounting.
+  Analyze each proposition critically to connect them back to relevant financial theories
+  and practical applications.
+- Focus on processing questions about specific accounting events or routines, requiring
+  you to assess the relevance of each option against established financial practices.
+- The task is about applying theoretical knowledge from your accounting education
+  to practical questions that involve decision-making in a business context.
+- Analyze questions concerning various aspects of accounting, such as inventory valuation,
+  capital gains, and filing statuses, drawing on your expertise in the subject matter.
+- Utilize your expertise in professional accounting to evaluate specific financial
+  circumstances presented and determine the most appropriate response based on accepted
+  practices.
+- The objective centers on examining elaborate inquiries in the field of professional
+  accounting, prompting a response based on comprehension of technical principles.
+- Your task involves analyzing questions pertaining to professional accounting concepts
+  and deriving the correct answer based on your knowledge of the subject.
+- "This task is centered around principles of accounting, where you\u2019ll analyze\
+  \ queries regarding financial practices and regulations, applying your learning\
+  \ effectively."
+- This task requires you to engage with fundamental concepts in accounting, determining
+  accurate interpretations of tax liabilities and audit procedures in real-world situations.
+- Your task involves answering questions related to professional accounting principles
+  and practices. You will need to apply your knowledge of accounting concepts to each
+  scenario presented.
+- You will engage with questions related to accounting practices, applying your knowledge
+  of financial statements, contracts, and auditing standards to derive the appropriate
+  responses.
+- You will navigate complex questions that test your understanding of how specific
+  accounting entries relate and impact overall business financial health.
+- This task requires you to evaluate various scenarios and principles in accounting,
+  applying your understanding to correctly identify key facts or procedures.
+- You are tasked with understanding complex accounting issues and articulating the
+  correct responses based on well-established financial practices and guidelines.
+- Engage with questions on various accounting topics that require a combination of
+  analytical reasoning and precise knowledge about financial laws and principles for
+  accurate outcomes.
+ds_kwargs:
+  path: Lots-of-LoRAs/task728_mmmlu_answer_generation_professional_accounting
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task728_mmmlu_answer_generation_professional_accounting
+user_prompt_template: '{task_def}
+
+
+  {problem}'

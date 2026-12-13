@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Your mission involves interpreting spoken interactions between characters to discern
+  and label their relationships accurately according to established relational definitions.
+- The goal is to reflect on verbal interactions and draw conclusions about the nature
+  of relationships between specific individuals, determining if they are related by
+  blood or marriage.
+- Your task is to interpret a dialog and extract information regarding the relationship
+  status between two speakers based on their conversation.
+- Utilize your understanding of familial structures and communication to analyze dialogues
+  for hidden relationships among the characters involved.
+- Carefully navigate through conversational texts to deduce how two individuals know
+  each other, discerning their familial or intimate bonds from contextual hints.
+- You are required to interpret a series of spoken exchanges and infer the type of
+  connection that exists between specific individuals mentioned.
+- Analyze dialogues to discern how two participants are related. Pay close attention
+  to their language and emotional exchanges for hints about their familial ties.
+- Dissect dialogs for indications regarding how speakers are related while considering
+  both explicit statements and inferred meanings throughout their exchanges.
+- Trace connections in spoken exchanges between individuals by pinpointing terminology
+  and context that illuminate their relationships, such as terms of endearment or
+  familial references.
+- Interpret spoken interactions to achieve clarity on inter-personal connections among
+  speakers, discerning if they exhibit sibling rivalry, partnership intimacy, or generational
+  links.
+- Examine the interactions within the given dialogue to uncover the familial or romantic
+  ties between two specific people based on their exchanges.
+- Dive into conversations where participants reveal personal insights and uncover
+  the underlying relationships by interpreting their words and sentiments.
+- Your task is to analyze a conversation to determine the relationship between two
+  participants based on their dialogue and interactions.
+- Your task is to analyze a conversation to determine the type of relationship between
+  specific participants based on their interactions and comments.
+- Use your analytical abilities to assess dialogues, identifying if participants share
+  a spousal bond, sibling connection, or parent-child relationship based on their
+  exchanges.
+- Interpret dynamics presented in conversations to categorize relationships accurately
+  between specified speakers based on contextual information shared.
+- Analyze dialogues critically to piece together how two characters relate to each
+  other, drawing from emotional context and interpersonal communication revealed in
+  their speech.
+- You need to analyze a conversation to identify the relationship between two individuals
+  mentioned in the dialogue.
+- Listen for emotional expressions and references between speakers that indicate either
+  a close family bond or a more formal relationship structure within their dialogue.
+- Your role is to dissect conversations for hints that inform you about character
+  relationships. This requires an understanding of social dynamics in personal interactions.
+- Evaluate character interactions for underlying family ties or romantic links while
+  interpreting the nuances in their speech.
+- Pay attention to how people talk about each other within various conversations.
+  Your task is to detect familial or romantic relationships between selected characters
+  based on those conversations.
+- Delve into interactions within conversations to unveil the type of relationship
+  portrayed. Use context clues that highlight familiarity or emotional bonds between
+  characters.
+- Assess the dynamics within a conversation to understand the relationship types indicated
+  through spoken exchanges among the involved parties.
+- You will examine the relational context in a conversation between characters to
+  conclude what kind of familial or spousal connection exists between two individuals
+  mentioned in the dialog.
+- Analyze contextual clues present in the dialogues to ascertain the nature of relationships
+  among different characters involved in the conversation.
+- You are expected to navigate through conversational text and pinpoint relational
+  dynamics between mention characters based on verbal cues.
+- Your job is to dissect conversations to uncover connections based on contextual
+  phrasing and relational hints given by the speakers.
+- Read through interactions between people and deduce their relationship by picking
+  up contextual hints such as references made in the conversation regarding family
+  roles or emotional attachment.
+- "The objective is to extract relational information from a set of conversations\
+  \ and classify the type of relationship\u2014spousal, sibling, or parent-child\u2014\
+  between two individuals."
+- Interpret relational contexts within conversations, gauging familial connections
+  such as parent-child or sibling dynamics through dialogue analysis.
+- Your responsibility is to interpret conversations that contain cues about personal
+  relationships, identifying if individuals are siblings, spouses, or parent/child
+  pairs.
+- Listen carefully to a dialog involving several speakers and determine the familial
+  or spousal connection between two specified characters.
+- By examining the interactions in a dialog, you must identify if the participants
+  are related as siblings, spouses, or parents and children.
+- Extract relational information from a dialog, utilizing context and dialogue cues,
+  to define the specific links between two characters.
+- Your role involves deriving relationship insights from dialogue exchanges, pinpointing
+  whether individuals are spouses, siblings, or in a parent-child dynamic.
+- The aim is to determine the nature of interpersonal connections based on conversational
+  context. Listen for identifiable relations through conversational markers indicating
+  familial roles or affections.
+- Sift through interactions captured in dialogues and employ analytical skills to
+  connect the dots that reveal relationship dynamics among featured participants.
+- "Determine relational dynamics by analyzing dialogues to see which familial connections\u2014\
+  such as parent-child or siblings\u2014are being referenced."
+- Your responsibility is to interpret conversations involving different individuals
+  and assess the kind of relationships they have based on verbal hints and relational
+  dynamics reflected in their dialogue.
+- Survey interactions presented in dialogues to understand familial ties or romantic
+  involvements. Your insights will be drawn from the speakers' exchanges and emotional
+  expressions.
+- Focus on verbal hints in a conversation to determine how two people know each other,
+  using relationship indicators embedded in their words.
+- Sift through verbal exchanges and contextual references in order to categorize the
+  nature of the relationship between two individuals.
+- From the provided dialogues, derive insights into character relationships by interpreting
+  their communication style and content to understand how they relate to one another.
+- Engage with a series of dialogues and apply reasoning to determine the precise connection
+  between two individuals highlighted in those exchanges.
+- Your task involves drawing conclusions about personal relationships from conversations
+  among characters, making use of inferred emotional connections evident in their
+  exchanges.
+- Analyze how characters refer to each other within a dialogue to derive their relationship
+  status from the context provided.
+- You need to interpret dialogue snippets to determine how two specific individuals
+  are related based on their words and interactions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task908_dialogre_identify_familial_relationships
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task908_dialogre_identify_familial_relationships
+user_prompt_template: '{task_def}
+
+
+  {problem}'

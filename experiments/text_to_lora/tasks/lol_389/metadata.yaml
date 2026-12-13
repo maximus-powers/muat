@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to analyze descriptions of events within a passage and ask about their
+  relationships in time, considering what precedes, follows, or happens simultaneously.
+- Your objective is to create questions that investigate temporal relationships between
+  events described in a given text, focusing on how they relate to one another over
+  time.
+- Your focus will be on understanding a narrative and then forming questions that
+  address the chronology of events within it.
+- This task involves interpreting temporal relationships in a passage and generating
+  questions that highlight these connections.
+- The goal is to develop questions related to timing and sequences found in a passage;
+  your questions should encourage exploration of event relationships over time.
+- You will analyze a given passage to create questions focused on temporal relations,
+  which examine how events are connected regarding time.
+- This task requires generating questions about the timeline of events found in the
+  passage, focusing on their duration or the transitions between them.
+- In this activity, you will analyze a text and generate inquiries related to the
+  order of events. Your questions should probe into when specific happenings take
+  place relative to each other.
+- The goal of this task is to produce questions aimed at exploring the timing and
+  sequence of events based on a provided text. This requires an understanding of how
+  actions are interconnected in time.
+- The aim here is to dissect passages and ask about their temporal relations, allowing
+  for insights into how different actions unfold concerning one another over time.
+- A crucial part of this task is understanding how timing impacts events within a
+  given passage and developing related questions about those chronological dynamics.
+- Based on the information in the passage, your task is to raise questions about the
+  timing of events, exploring which events happened before or after others.
+- Your challenge is to interpret passages regarding their timing of events and formulate
+  queries probing into when each event took place relative to others.
+- This task requires you to analyze a written passage and create questions about the
+  chronological relationships between events. Focus on identifying temporal connections,
+  like which events occurred sequentially.
+- The task requires you to read a passage and formulate questions that explore the
+  relationships between events over time.
+- In this task, you will read a given text and formulate questions that explore the
+  temporal aspects of actions or events described in the passage, considering what
+  happened before, during, and after specific events.
+- Explore a passage by producing questions centered on when specific events happen
+  concerning one another, thereby highlighting their temporal relationships.
+- You need to identify key events within a passage and construct questions that inquire
+  about their timing and order.
+- Your goal is to analyze a given piece of writing and generate questions concerning
+  the temporal aspects of the events that take place within it.
+- In this activity, you'll delve into passages to create thoughtful questions about
+  the sequence of actions or events based on time references.
+- From the provided narrative, your role is to produce questions that explore significant
+  actions or milestones in terms of their timeframes and interrelationships.
+- You are required to examine a passage and devise questions that pertain to the sequence
+  of events. These questions should help uncover how one event relates to another
+  with respect to time.
+- The task requires careful examination of an excerpt for its narrative timeline,
+  prompting you to pose questions concerning when things happened in relation to other
+  actions.
+- The focus here is on creating queries that explore how different occurrences are
+  related by their timing based on details given in a narrative. Think critically
+  about how events lead into one another temporally.
+- Focus on understanding the timeline presented in the text and construct questions
+  that explore when events happen relative to one another.
+- Analyze the provided text to generate questions about the timeline of events, focusing
+  on what happened before, during, or after specific occurrences.
+- This task asks you to interact with a written passage to produce questions about
+  when events happened or will happen, shedding light on their chronological connections.
+- You are expected to read carefully through the provided passages and think of questions
+  that address temporal relations between actions or situations presented.
+- Your task is to distill information from a given text into questions centered on
+  the timing of events. This includes exploring what has transpired, what is ongoing,
+  and what may transpire in the future.
+- You are tasked with reading a context and developing questions that explore the
+  chronological dynamics of the events described, including what has already happened
+  and what might occur next.
+- The task involves reading a passage and formulating questions that relate to the
+  timing of events mentioned in it.
+- This exercise seeks your ability to extract meaningful time-related inquiries from
+  passages by exploring how described events align with one another temporally.
+- You are to develop inquiries based on a given text focused on how various events
+  are connected through time, capturing their sequence and context.
+- This task invites you to form questions about timing and sequence derived from a
+  provided passage, emphasizing how different events interrelate in terms of chronology.
+- The task involves synthesizing information from a narrative to produce meaningful
+  questions regarding when certain things occurred relative to others.
+- Focus on determining the sequence of events in the context provided, crafting questions
+  that delve into time-related aspects of what happens before or after significant
+  moments described.
+- This task entails creating questions related to timing from a given passage, focusing
+  on understanding how different actions relate temporally to one another.
+- Generate insightful questions aimed at uncovering the sequence of events and how
+  they each impact subsequent occurrences as depicted in a text.
+- In this task, you will interpret a text and ask questions that illustrate temporal
+  relations, delving into what transpired during or after specific moments highlighted
+  in the passage.
+- This task requires you to interpret a text and frame questions that delve into the
+  timing of actions and events, looking for relationships of before, after, or during
+  between them.
+- You must extract temporal relations from a passage and formulate questions that
+  clarify how different actions or events are situated in time relative to one another.
+- Your role is to dissect a passage involving temporal information and develop questions
+  that clarify how different events align chronologically or influence one another
+  over time.
+- Construct thoughtful questions based on a narrative passage that investigate the
+  timing and relation between various reported actions and decisions.
+- Create thought-provoking questions regarding timing based on the information presented
+  in a narrative, focusing on how different happenings unfold relative to each other.
+- Assess the temporal framework of events presented in a narrative and create questions
+  that reflect their interconnections through time.
+- The goal here is to examine a provided text closely and formulate questions that
+  highlight how actions are connected over time.
+- You are required to extract temporal themes from a given text and create questions
+  that illuminate when events occur relative to each other.
+- Construct questions based on a textual excerpt that focus on how events are temporally
+  related to one another, exploring predecessors or successors of actions described.
+ds_kwargs:
+  path: Lots-of-LoRAs/task389_torque_generate_temporal_question
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task389_torque_generate_temporal_question
+user_prompt_template: '{task_def}
+
+
+  {problem}'

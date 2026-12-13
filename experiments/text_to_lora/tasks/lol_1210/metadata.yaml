@@ -1,0 +1,132 @@
+assistant_prefill: ''
+descriptions:
+- Examine relationships between concise events implied by short phrases, identifying
+  if one can be understood as belonging within or defining the scope of another.
+- The goal here is comprehension and assessment; analyze two related phrases and decide
+  if they express parts of a cohesive narrative or concept.
+- 'The focus of this task is on relationship assessment between two phrases: you need
+  to identify if one can be defined as an element of the other.'
+- You'll compare snippets of text to discern if the initial snippet is an element
+  within the context established by the subsequent snippet.
+- You must examine two phrases and classify their relationship. This includes recognizing
+  if the first phrase can be deemed a part of, or essential to, the meaning of the
+  second phrase.
+- The task involves interpreting two given phrases to establish whether one can be
+  said to exist as an intrinsic portion of the other.
+- In this exploration, examine pairs of sentences for relational meaning and determine
+  if one phrase logically fits into being a segment or portion of the other.
+- For this task, you will compare two events represented by short phrases. You must
+  decide whether the first phrase is contained within or contributes to the meaning
+  of the second.
+- Within this task, you will evaluate relationships between pairs of phrases, focusing
+  on whether one serves as an essential segment of another. Attention to detail is
+  important here.
+- You are presented with pairs of phrases and asked to discern whether there is a
+  conjunction where one serves as an essential part within another.
+- This task requires you to analyze two phrases and determine the relationship between
+  them. Specifically, you need to assess if the first phrase is a part or component
+  of the second phrase.
+- Your role involves determining if there exists a fundamental relationship between
+  two given phrases where one could serve as an integral piece within the conceptual
+  space of the other.
+- The challenge lies in investigating two provided phrases and assessing whether they
+  exhibit a part-whole relationship, where one is included in the other.
+- Here, you will compare two phrases and decide if the first phrase directly relates
+  to the second as a component or element. Understanding these links is crucial for
+  an accurate classification.
+- Your task is to examine two short phrases and determine if one phrase (the Head)
+  forms a part of the other phrase (the Tail), indicating a structural or conceptual
+  connection.
+- Evaluate whether the first phrase can accurately be described as part or whole of
+  the second phrase. Interpretation of their meanings and relationships will guide
+  your decision-making process.
+- Analyze two statements and decide if the initial statement is part of the broader
+  context implied by the second statement. This involves discerning relationships
+  between concepts.
+- Your task involves comparing two simple phrases and determining if one describes
+  a fundamental aspect or component of the other. Connecting these concepts requires
+  analytical skills.
+- Analyze pairs of phrases to see if the first one can be considered a part of the
+  second. Your task is to make a clear judgment on that relationship.
+- Compare and contrast phrases in terms of their components and classify whether one
+  serves as an essential characteristic of the other.
+- The goal is to interpret two given phrases and decide whether the 'Head' phrase
+  is included within or fundamentally linked to the 'Tail' phrase.
+- Assess whether the first phrase represents a component, part, or characteristic
+  of the second phrase. This requires you to think about how the concepts relate to
+  each other.
+- In this exercise, your role is to analyze phrased concepts and judge if they align
+  in a way that positions one as part of, or extending from, the other.
+- Your objective is to evaluate if a given Head phrase is included within or related
+  to the Tail phrase. This could involve assessing physical, conceptual, or situational
+  components.
+- Determine if one brief event (Head) can continue into another broader idea (Tail)
+  by identifying direct relationships reflected through their wording.
+- Your responsibility is to assess relationships between short phrases, determining
+  whether one incorporates or defines part of the other in some way.
+- Consider two short phrases and determine if there exists a part-whole relationship
+  between them, wherein one is considered as belonging within the scope of the other.
+- Through examining given phrases, you need to uncover whether one part serves as
+  a defining segment within the broader scope presented by another. This assesses
+  both comprehension and interpretation skills.
+- Engage in determining relational properties between two phrases. Your mission is
+  to define if the first phrase can be considered a building block or essential aspect
+  of the second.
+- The task requires you to assess the connection between two phrases. Determine if
+  the first phrase is fundamentally linked to or constitutes part of the second phrase's
+  definition.
+- You will engage with pairs of statements and analyze them for logical relationships.
+  The objective is to understand if one phrase encapsulates or comprises aspects of
+  the other.
+- You are tasked with examining two short phrases to see if the first phrase signifies
+  a component or aspect of the second phrase. This requires understanding relationships
+  and associations between different terms.
+- You will evaluate two given phrases to see if one is part of the other. Focus on
+  understanding relationships between the events or entities described in each phrase.
+- This task involves comparing two phrases to determine if the first phrase is included
+  within the meaning of the second phrase. Critical thinking is required to evaluate
+  the relationships between the events described.
+- This activity requires thoughtful consideration of linguistic relationships, specifically
+  whether one phrase can be identified as integrating with or being included in another
+  presented phrase.
+- Versatile reasoning about language usage is needed here; identify if the Head in
+  question can rightly be categorized as part of its corresponding Tail.
+- This task examines mutually exclusive statements where you must ascertain if one
+  serves as part of the other, honing your ability to connect concepts effectively
+  through language.
+- You will evaluate pairs of phrases for their relationship. Specifically, identify
+  if the first phrase is an integral part of the whole described by the second phrase.
+- This task is about distinguishing whether one phrase acts as a segment or characteristic
+  aspect of another, enhancing your awareness and understanding of linguistic relationships.
+- You will engage with pairs of phrases and assess whether the first one encapsulates
+  an aspect or form of the second. This task hinges on recognizing partial and whole
+  entities.
+- This task revolves around articulating relationships between short, descriptive
+  phrases by evaluating their possible interdependence or separation.
+- This activity focuses on interpreting relationships between short phrases, where
+  you decide if a head phrase can be seen as a portion of its corresponding tail phrase.
+- This activity involves identifying whether a specific term or concept in one phrase
+  directly relates to or is included in another phrase.
+- "Engage with pairs of phrases where you evaluate if there\u2019s a hierarchical\
+  \ connection \u2014mainly whether the first phrase serves as a portion or aspect\
+  \ of the second."
+- You will engage in a comparison of two expressions to discover if they share an
+  intrinsic relationship that dictates whether one is indeed part of the other.
+- Engage in constructing meaning from paired statements. You'll assess whether one
+  serves as a constituent part of the other in terms of representation.
+- You are analyzing relationships between concise statements, aiming to uncover whether
+  one statement operates within or defines aspects of what is expressed in another
+  statement.
+- In this task, you need to assess if the Head phrase represents a portion or makeup
+  of the Tail phrase based on their meanings.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1210_atomic_classification_madeupof
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1210_atomic_classification_madeupof
+user_prompt_template: '{task_def}
+
+
+  {problem}'

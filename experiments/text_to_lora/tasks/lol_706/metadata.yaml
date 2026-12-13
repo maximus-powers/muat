@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- This exercise involves critically evaluating multiple mathematical scenarios that
+  await your analytical approach toward discovering accurate results.
+- Participate in the examination of mathematical relationships and computations that
+  demand critical thinking and familiarity with various mathematical operations.
+- This task focuses on mathematical reasoning and problem-solving. You should utilize
+  techniques from algebra and pre-calculus to find the answers while identifying key
+  relationships in the problems.
+- This task expects you to interpret mathematical expressions and distill them into
+  solvable problems. You should employ logical reasoning combined with computational
+  skills to arrive at the conclusion.
+- Engage with high school-level math concepts, such as algebra and probability, to
+  determine solutions to various numerical problems presented in the format of multiple-choice
+  questions.
+- Explore the world of mathematics by solving questions requiring a synthesis of knowledge
+  in geometry, arithmetic operations, and abstract reasoning techniques.
+- Analyze mathematical statements involving points, functions, or operations, leveraging
+  your training in math principles to extract correct numerical solutions effectively.
+- This task offers a range of math questions requiring careful consideration and foundational
+  knowledge in arithmetic and geometric principles for successful resolution.
+- Utilize problem-solving techniques focused on mathematics topics such as proportions,
+  sequences, growth patterns, and their applications in real life.
+- This task involves deciphering and resolving complex mathematical queries. Your
+  approach should integrate various mathematical concepts such as sequences, logarithms,
+  and inequalities.
+- Analyze and solve a selection of math problems that require understanding of both
+  foundational concepts and more advanced topics in high school mathematics.
+- Analyze intricate math queries demanding sharp computational skills while employing
+  algebraic clarity to arrive at the correct conclusions efficiently.
+- The objective is to analyze and solve advanced math questions. Familiarity with
+  key mathematical properties will aid you in discerning the paths to find the correct
+  solution.
+- Your task requires critical analysis of mathematical situations presented in problems
+  in order to extract meaningful solutions through calculations.
+- You will navigate through a series of mathematically rich questions that ask for
+  precise answers. Analytical skills in evaluating numerical data and patterns are
+  crucial for success.
+- Use your knowledge of high school mathematics to analyze a series of problems that
+  test various skills such as calculations, function analysis, and probability assessments.
+- The focus is on mathematical comprehension, where each question tests your ability
+  to apply known formulas, solve equations, or calculate averages in clear-cut scenarios.
+- In this task, you will engage with mathematical problems that test your understanding
+  of various math principles and require critical thinking to arrive at the right
+  solution.
+- You are challenged with high school-level math queries where logical reasoning and
+  analytical skills are essential to find the correct numerical answers.
+- You will tackle mathematical queries by exploring the principles behind numbers,
+  providing solutions grounded in logic and foundational knowledge.
+- Tackle a variety of high school mathematics questions designed to assess your knowledge
+  of numerical reasoning and logical deduction skills.
+- Engage with high school mathematics by solving problems that challenge your analytical
+  skills and understanding of mathematical relationships.
+- Engage with mathematical inquiry that challenges your understanding of key concepts
+  such as combinatorics, mean scores, and variable transformations.
+- Prepare yourself for engaging with mathematical problems that require both critical
+  thinking and foundational knowledge. You'll be expected to discern correct answers
+  from given mathematical scenarios.
+- Engage with mathematical reasoning tasks where you analyze data sets, perform computations,
+  and derive conclusions based on given parameters.
+- You are expected to navigate through mathematical tasks that reinforce your skills
+  in problem-solving, especially within topics like integers and sequences.
+- Tackle challenges in mathematics that involve different types of calculations, identifying
+  maximum outputs or analyzing change over time.
+- "Solve practical math-related problems where you\u2019ll exercise your skills in\
+  \ numerical assessment and logical interpretation of given scenarios."
+- In this task, you will resolve issues related to numbers and equations while ensuring
+  that you follow reasoning steps that lead you logically towards a quantifiable outcome.
+- The task requires you to solve mathematical problems that may involve algebra, logarithms,
+  or functions. Apply your understanding of mathematical concepts to derive the correct
+  results.
+- The focus here is on performing calculations with clarity while tackling various
+  types of questions that cover essential aspects of high school mathematics.
+- "The challenge entails solving problems from high school math that engage different\
+  \ areas\u2014like statistics and algebra\u2014through well-structured reasoning\
+  \ processes."
+- Your role is to interpret and solve mathematical questions that challenge your skills
+  in evaluating functions, determining distances, and applying mathematical reasoning.
+- Your role involves using critical thinking and mathematical reasoning to determine
+  solutions for different mathematical scenarios involving calculations and equations.
+- Solve various math problems by applying your understanding of mathematical principles,
+  focusing on achieving accurate results through logical reasoning.
+- Engage in tests that blend various aspects of mathematics, including function domains
+  and combinatorial analysis. Critical evaluation of each question is essential for
+  success.
+- Solve complex math problems by determining the relationships between quantities,
+  often utilizing algebraic manipulations and functions.
+- This activity involves recognizing patterns in mathematics and using them to deduce
+  solutions, testing your comprehension of relevant concepts at a high school level.
+- This task revolves around mathematical reasoning where you must determine the values
+  or relationships in various mathematical scenarios presented in the questions.
+- This task involves traversing through mathematical expressions and conditions. You
+  need a keen understanding of mathematical properties and principles to reach the
+  correct conclusions.
+- You need to solve problems based on mathematical concepts learned in high school.
+  This involves applying formulas and reasoning through word problems to deduce the
+  appropriate solutions.
+- You are tasked with applying your knowledge of math principles, including solving
+  equations and interpreting mathematical statements, to determine accurate outputs
+  for given problems.
+- Work through a selection of mathematical problems that assess your ability to derive
+  results through logic, reasoning, and calculation skills.
+- This activity calls for a mathematical exploration where you must draw upon algebraic
+  insights and assess numerical properties under specific conditions.
+- Engage with high school level math questions that require you to employ critical
+  thinking and problem-solving skills to find numeric answers.
+- Analyze complex problems by extracting essential information and utilizing your
+  understanding of mathematics to arrive at the correct answer efficiently.
+- This task focuses on utilizing mathematical reasoning to explore relationships between
+  numbers and functions while finding optimal solutions.
+- The task is designed to evaluate your skills in solving mathematics-related questions
+  that span different themes encountered in high school math.
+ds_kwargs:
+  path: Lots-of-LoRAs/task706_mmmlu_answer_generation_high_school_mathematics
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task706_mmmlu_answer_generation_high_school_mathematics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- Your focus will be on differentiating forms of speech in dialogue. Check if Person1
+  starts with a question that prompts further discussion.
+- "Evaluate the dialogue exchanges and determine the nature of the first statement\u2014\
+  whether it seeks information or not."
+- You need to assess dialogue exchanges and identify when they start with a question.
+  This requires careful reading and comprehension of conversational cues.
+- Dive into the dialogues shared and evaluate their beginnings. Consider if they contain
+  questions and determine how to document that finding effectively.
+- Evaluate dialogues by focusing on their introductions, specifically identifying
+  whether they begin with an interrogative expression, guiding your assessment process.
+- "You are expected to evaluate conversations for their starting element, specifically\
+  \ whether it\u2019s a query or statement, heightening your analytical engagement\
+  \ with spoken exchanges."
+- Review the conversation presented. Based on its beginning, decide whether it starts
+  with a question or not, and provide the appropriate label.
+- Look closely at how each exchange starts and decide if the initial phrase contains
+  an inquiry or statement.
+- This task involves taking a close look at dialogue sequences and determining if
+  the opening line consists of a query. Methodical reading will aid in your selection.
+- Your task is to analyze a conversation between two people and determine whether
+  the discussion starts with a question or not.
+- Your role involves analyzing conversations and recognizing the point at which one
+  speaker asks something to another, distinguishing inquiries from statements.
+- Identify if dialogues begin with someone asking something, which requires careful
+  consideration of how people communicate and initiate exchanges.
+- In this challenge, you will look at conversations and decide if they kick off with
+  a question or not.
+- Analyze a dialogue between two individuals and identify whether the first line is
+  phrased as a question. Mark your findings accordingly.
+- Your objective is to assess a dialogue for the presence of an opening question.
+  This demands attention to the structure of the conversation.
+- Scrutinize the interactions between speakers, determining whether the conversation
+  begins with a person posing a question that requires affirmation or negation.
+- You will assess dialogues, distinguishing those that start with questions from those
+  that do not, by paying attention to how they begin.
+- Observe conversations closely; your job is to decide if they commence with a query
+  that guides the interaction.
+- Your assignment is to observe dialogues for the beginning context. Specifically,
+  check if Person1 opens with a question, marking it accordingly.
+- In this activity, you will evaluate dialogue exchanges between two individuals and
+  categorize the start of the conversation according to whether it poses a question.
+- Evaluate the dialogue between two speakers and label the initial statement based
+  on if it asks a question.
+- The objective is to label each conversation based on whether it opens with a question
+  or not. You should focus on understanding the interactions between the speakers.
+- Read the transcripts of conversations and classify them based on whether the first
+  line spoken is interrogative.
+- Your job is to sift through conversations and pinpoint if they open with a question,
+  helping you to develop analytical listening skills.
+- This task requires you to read through dialogue excerpts and label them based on
+  whether they begin with a question, enhancing your ability to discern conversational
+  cues.
+- This task is centered on reading dialogues and deciding if the first line features
+  a question. It tests your comprehension of spoken interactions.
+- In this task, you will read dialogues from two speakers and label the conversation
+  based on if the first speaker poses a question.
+- Your task is to analyze a dialogue and determine if the conversation opens with
+  a question. Identify and label the conversation accordingly.
+- "You're required to dissect conversational exchanges and judge them by their initial\
+  \ remarks\u2014labeling them as questions if applicable."
+- Delve into each conversation segment and recognize whether it leads off with someone
+  asking something or stating something directly instead.
+- Engage with the conversations by identifying their starting remarks. This should
+  involve determining whether those remarks are structured as questions or statements.
+- You will be looking at interactions between two characters and identifying if the
+  initial part of their dialogue is questioning in nature.
+- This task involves examining a conversation and recognizing if the opening line
+  involves someone asking a question.
+- Analyze conversations and detect whether the initial line by Person1 includes a
+  question format for proper labeling.
+- Identify whether each conversation begins with a question by reflecting on the context
+  provided in the dialogues, which will test your critical listening abilities.
+- You have to analyze dialogue snippets between two speakers to see if one of them
+  starts off with asking something, showcasing your comprehension of social exchanges.
+- The objective here is to classify dialogues based on their initiation. If the first
+  statement is a question, it should be recognized as such.
+- Your task is to sort through conversational examples and assess their beginnings.
+  Understanding what constitutes a question in dialogue is key here.
+- Examine each interaction within given dialogues to label them based on whether they
+  open with a question, brushing up on your skills in linguistic analysis.
+- You must identify whether the initial dialogue in each conversation comes from a
+  questioning stance or merely states information. Effective language recognition
+  skills are essential here.
+- Examine dialogues between two people and ascertain if the initial line is structured
+  as a question. This requires an understanding of question formats and cues.
+- Your task is to determine if the opening of each conversation reflects curiosity
+  in the form of a question.
+- Your job is to interpret short exchanges between two people, marking them according
+  to whether they start with an inquisitive line or not.
+- Assessing conversations for their opening lines to see if they start with questions
+  involves critical listening and attention to how individuals communicate within
+  dialogues.
+- Your objective is to determine if an opening statement in a conversation seeks clarification
+  or information by being phrased as a question.
+- In this task, you will look at dialogues to identify whether the first line is a
+  question or not. The focus is on understanding conversational cues.
+- The goal is to determine if any part of the conversation starts with a question,
+  which requires you to be vigilant in recognizing inquiry phrases.
+- "Focus on the initial turn in the conversation. If it asks something, indicate that\
+  \ it\u2019s a question; otherwise, identify it as non-questioning."
+ds_kwargs:
+  path: Lots-of-LoRAs/task1534_daily_dialog_question_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1534_daily_dialog_question_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

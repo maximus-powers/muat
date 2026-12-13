@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- The goal is to scrutinize two sentences closely and classify them based on their
+  corresponding meanings.
+- Your role here is understanding language by deciding if two statements convey the
+  same message or not. Clear reasoning and interpretation are required here.
+- Your task is to evaluate pairs of sentences and decide whether they convey the same
+  meaning or not.
+- Your task is to determine whether two sentences convey the same meaning or not,
+  requiring careful reading and comprehension of language nuances.
+- In this exercise, classify sentence pairs by their meanings; this requires an insightful
+  interpretation of content and context, revealing your understanding of language
+  intricacies.
+- The objective is to analyze sentence pairs critically, determining if their meanings
+  are aligned or distinct.
+- Here, you will analyze pairs of sentences for meaning congruence, necessitating
+  a solid grasp of language principles and effective communication strategies.
+- Classify sentence pairs based on their meanings. You must focus on the essence of
+  what each sentence conveys and how they relate to each other.
+- Analyze paired sentences for semantic similarity, allowing you to utilize your comprehension
+  skills to find connections or distinctions.
+- This task involves comparing two sentences and deciding if they essentially say
+  the same thing, drawing on your analytical skills.
+- You will evaluate the meaning relationships between two different sentences, determining
+  their similarity or lack thereof through careful analysis.
+- Analyze the meaning behind pairs of sentences to identify if they express equivalent
+  ideas, which requires a grasp of linguistic interpretation.
+- Look at each pair of statements with a critical eye and determine if their meanings
+  are aligned or if they differ fundamentally.
+- Assess whether two sentences can be considered synonymous, which involves an understanding
+  of context, idioms, and connotation.
+- This task requires you to scrutinize each pair of sentences for equivalent meaning
+  and respond with an appropriate classification.
+- Engage with pairs of sentences and judge whether they hold the same semantic value.
+  This requires both analytical and comparative skills.
+- You are tasked with assessing whether two provided sentences express the same idea,
+  which involves strong comprehension skills and attentiveness to meaning.
+- This task invites you to reflect on sentence meanings and categorize them as equivalent
+  or not, tapping into your analytical reasoning.
+- Your task is to identify if two separate sentences share equivalent meanings. This
+  involves interpreting language and recognizing subtleties in the phrasing used.
+- Your task involves reading two sentences and classifying them as synonymous or not,
+  drawing upon your analytical reasoning regarding language.
+- You will assess pairs of sentences to ascertain if they have the same meaning, which
+  requires attention to detail in phrasing and context.
+- Your role is to scrutinize sentence pairs for meaning alignment, using critical
+  thinking skills to discern subtle differences or agreements.
+- Engage in a mental exercise that requires you to find whether two sentences express
+  comparable thoughts.
+- This task requires you to evaluate pairs of sentences for meaning equivalence, using
+  critical thinking skills to discern similarities and differences.
+- "Your role is to identify similarities in meaning between two sentences and classify\
+  \ them as either \u201CYes\u201D or \u201CNo\u201D based on that assessment."
+- Analyze given sentences and classify them based on whether they express identical
+  ideas, showcasing your comprehension of language nuances.
+- By evaluating pairs of statements, you'll identify whether they present the same
+  message or vary in intent. This exercise emphasizes comprehension and linguistic
+  skills.
+- Investigate the meanings of two sentences together, determining their equivalence
+  or lack thereof in a clear-cut manner.
+- For this task, read each pair of sentences carefully and consider their meanings
+  before forming a conclusion about their similarity or difference.
+- Analyze the provided sentences to decide if they express identical ideas. This involves
+  a comparison of their meanings and intentions.
+- For each pair of sentences, identify if they communicate the same concept and classify
+  your findings accordingly.
+- Your task is to differentiate between sentence pairs that share the same meaning
+  and those that do not.
+- Evaluate each sentence pair for their conveyed meanings and decide on their level
+  of equivalency.
+- This activity requires you to determine semantic similarity by analyzing pairs of
+  sentences for equal meaning or distinction between them.
+- Your job is to evaluate pairs of statements and conclude if they signify the same
+  concept or diverge in meaning.
+- Evaluate the meaning of two sentences and decide if they align closely, indicating
+  strong comprehension of both context and vocabulary.
+- This exercise involves defining the core messages of paired sentences to decide
+  whether they can be considered identical in meaning.
+- Analyze pairs of sentences to decide if they express equivalent ideas, marking them
+  as either "Yes" or "No."
+- Delve into sentence comparison by discerning whether their meanings align closely
+  enough to be classified as the same.
+- You need to assess the similarity in meaning between two sentences and label them
+  accordingly.
+- You will review and compare two sentences to judge if they share identical meanings
+  or if they differ.
+- Your job requires critical thinking and comprehension as you determine if the meanings
+  of pairs of sentences coincide or differ.
+- This task involves linguistically analyzing pairs of sentences, focusing on their
+  meaning and determining their equivalence.
+- Your analysis will help you classify whether two provided sentences express equivalent
+  meanings or distinct thoughts.
+- Determine semantic similarity by closely examining pairs of sentences, categorizing
+  them as conveying the same meaning or not.
+- Your task is to judge if two different sentences convey a similar message or concept
+  by thoroughly comparing their meanings.
+- Determine if pairs of sentences express the same idea by critically examining their
+  content and tone.
+- The objective is to judge whether the meanings of two sentences match or diverge,
+  requiring careful reading and interpretation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task566_circa_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task566_circa_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

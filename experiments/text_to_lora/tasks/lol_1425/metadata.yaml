@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- You will be handling tasks that involve associating specific countries with their
+  designated ISO code numbers.
+- You will be tasked with returning the three-digit ISO code for a given country name,
+  leveraging knowledge of how countries are represented globally.
+- You will need to look up the ISO codes that uniquely identify countries and report
+  the correct number for each country listed.
+- In this task, you are asked to recall or determine the standard numeric ID for different
+  countries according to their designated ISO codes.
+- For each country mentioned, you will find and return its unique ISO numeric code
+  as defined by the International Organization for Standardization.
+- The objective is to translate a country's name into its official ISO code. This
+  involves recognizing the standard codes that represent different nations.
+- You need to match the names of countries with their official ISO codes, showcasing
+  an understanding of country codes used internationally.
+- In this exercise, you will match each queried country with its correct ISO code,
+  demonstrating a grasp of geographic data and international identifiers.
+- This task requires you to look up and provide the standardized numerical representation
+  for various countries as defined by the ISO.
+- Your goal is to retrieve the three-digit ISO code that represents the provided country.
+  Knowledge of how countries are classified in global standards is essential.
+- In this activity, you will cite the three-digit ISO code that matches each given
+  country's name, thereby confirming your awareness of geopolitical nomenclature.
+- You are tasked with returning a three-digit numeric code for the given country,
+  which represents its official ISO designation in international contexts.
+- The challenge here is to translate a country's name into its corresponding numeric
+  ISO code, which necessitates knowledge of international standardization.
+- The objective is to accurately identify and provide the ISO numeric code for a given
+  country name, based on internationally established standards.
+- Your task is to identify the numeric ISO code associated with a given country. This
+  requires knowledge of international standards and geographic codes.
+- Your objective is to find the unique three-digit code that represents a specific
+  country within the ISO coding system, reflecting your understanding of global geography.
+- This task involves retrieving the three-digit ISO code for a specified country,
+  which means you should have knowledge of global country codes.
+- This activity requires you to translate country names into their respective ISO
+  numerical identifiers, underscoring the significance of standardized coding in geography.
+- For each country mentioned, you will extract the associated ISO numeric code. Familiarity
+  with the official codes that represent countries is key.
+- You need to provide the specific ISO code that represents a listed country, requiring
+  familiarity with geographic coding conventions.
+- "You will receive a country\u2019s name, and your goal is to pinpoint its related\
+  \ ISO code without any added explanation or context."
+- You'll identify and return the numeric ISO code that uniquely represents a given
+  country, relying on geographical knowledge.
+- Given a country name, find and return its associated numeric ISO code. This requires
+  understanding how countries are categorized in international standards.
+- In this task, your knowledge of international standards will help you convert country
+  names into their respective three-digit ISO codes.
+- The task entails identifying and stating specific numeric codes that represent various
+  countries according to ISO standards. Familiarity with geographic data will be beneficial.
+- The challenge lies in associating each country's name with its official numeric
+  ISO designation, drawing on your learned knowledge about countries worldwide.
+- Your task is to extract and state the three-digit ISO codes associated with various
+  countries, reflecting knowledge of international categorization.
+- Your mission here is to identify the numeric representation as per ISO standards
+  for each mentioned country, relying on your familiarity with geopolitical classifications.
+- Your task involves identifying the three-digit ISO code that corresponds to the
+  given country name.
+- "The goal is to convert a country\u2019s name into its associated ISO code number\
+  \ by recognizing established international standards."
+- In this task, you will link country names with their official ISO codes by recalling
+  the standard coding system used internationally.
+- You are asked to supply the ISO numeric codes for given countries, which requires
+  an understanding of how these codes map to each nation.
+- You must accurately identify the three-digit ISO codes linked to specific countries,
+  showcasing your familiarity with global coding architectures.
+- You are required to link each given country name with its proper three-digit ISO
+  code, demonstrating awareness of international code systems.
+- This task challenges you to match a country name with its correct three-digit ISO
+  code. It calls for recognition of internationally established codes.
+- Your task involves identifying and providing the three-digit codes assigned to countries,
+  which serve as identifiers in various contexts.
+- You will be tasked with providing numeric codes that correspond to countries, reflecting
+  your understanding of ISO classifications.
+- In this task, you will identify and provide the numeric ISO code that corresponds
+  to a given country name, demonstrating knowledge of international standards.
+- You need to recognize the correct three-digit ISO code for various countries based
+  on their names.
+- The task involves identifying and providing the numeric ISO code corresponding to
+  a specific country name, showcasing your knowledge of international country codes.
+- The task requires information about ISO codes, and involves matching a list of countries
+  to their respective numeric identifiers, promoting familiarity with international
+  geography.
+- The job here is to identify and present the ISO numerical code linked with a provided
+  country. Knowledge of these standardized codes is necessary.
+- Your role is to leverage knowledge of country designations to retrieve the correct
+  three-digit numeric codes representing those nations.
+- The task entails recognizing and matching country names with their unique ISO numeric
+  designations using existing knowledge of international standards.
+- In this challenge, you must accurately return the numeric representation assigned
+  by the ISO for specific countries, relying on a solid understanding of geographic
+  identifiers.
+- Find the numeric ISO code that corresponds with the given country name. This requires
+  an understanding of global geographical codes and standards.
+- The task entails converting the input of a country name into its standard three-digit
+  ISO representation through knowledge of international coding systems.
+- You are expected to supply the correct numeric identifier for a listed country according
+  to the ISO coding system recognized worldwide.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1425_country_iso_numeric
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1425_country_iso_numeric
+user_prompt_template: '{task_def}
+
+
+  {problem}'

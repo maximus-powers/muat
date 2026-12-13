@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- Your assignment is to create queries using SQL language that retrieve required information
+  from a database structure. Mastery of join conditions and grouping essentials is
+  beneficial.
+- Use this opportunity to exercise your skills in relational databases by constructing
+  well-formed SQL queries that retrieve requested information based on context-driven
+  questions.
+- The task consists of constructing SQL queries based on various prompts, requiring
+  an understanding of how tables are interlinked and how to impose conditions effectively.
+- Write SQL queries that cater to explicit inquiries about data, ensuring you grasp
+  both the structure of the database and the logic needed for filtering results correctly.
+- Generate accurate SQL queries based on given questions about data. Recognizing which
+  tables contain the needed information and how they relate is crucial for crafting
+  effective queries.
+- The aim here is to build SQL statements that facilitate the retrieval of information
+  across linked tables, ensuring correct implementation of grouping and filtering
+  techniques.
+- This task necessitates the generation of valid SQL queries that meet specific data
+  retrieval requests, highlighting your ability to handle relational database structures
+  effectively.
+- In this exercise, you'll be tasked with writing SQL queries to extract data as requested.
+  An understanding of databases and query structure is crucial for successful completion.
+- This task requires the building of detailed SQL queries tailored to answer various
+  analytical questions about the dataset at hand. A solid grasp of conditional statements
+  and aggregate functions will prove essential.
+- You'll be crafting SQL statements to respond to inquiries regarding the data housed
+  within structured tables. Understanding aggregate functions may also be necessary
+  for some queries.
+- You are going to create SQL database queries based on provided questions looking
+  for specific information. Being adept at using inner joins, where clauses, and grouping
+  techniques will enhance your coding skills.
+- In this task, you will be constructing SQL queries to retrieve specific information
+  from a database. You'll need an understanding of database structure and SQL syntax
+  to effectively gather the requested data.
+- Your focus in this task is on writing clear and efficient SQL queries that answer
+  set questions regarding a dataset's structure and contents. Knowledge of primary
+  keys and foreign keys will be useful in drafting your queries.
+- You are tasked with writing specific SQL queries that pull relevant information
+  from multiple related tables within a database. Understanding relationships between
+  the tables is key for building effective queries.
+- Apply your command of SQL syntax as you write queries designed to extract insights
+  from structured datasets based on provided questions about those datasets.
+- Your responsibility is to generate SQL code that retrieves relevant information
+  from multiple tables as specified in the queries. Knowledge of joining tables and
+  filtering results is important here.
+- Create meaningful SQL statements designed to extract particular elements from a
+  database according to explicit questions. This will involve careful consideration
+  of data types and relationships.
+- Your job is to create SQL queries that fulfill specific data queries expressed in
+  clear terms. Understanding how different entities relate within the database is
+  crucial for completion.
+- Channel your analytical skills into creating precise SQL statements aimed at fetching
+  targeted information from databases in response to specific operational requests.
+- You are required to produce structured SQL queries based on given prompts regarding
+  relational databases. Familiarity with how data interlinks between tables will help
+  you succeed in this task.
+- Your goal is to construct SQL queries that identify and summarize data from different
+  tables based on the criteria outlined in the questions. This entails using grouping
+  and ordering techniques.
+- Use your understanding of SQL syntax to construct a query that will return the required
+  information as specified in the input question.
+- This task centers around generating SQL queries designed to return desired results
+  concerning database records. An understanding of aggregate functions and join operations
+  is key to successful completion.
+- This exercise will test your ability to formulate specific data extraction strategies
+  via SQL, ensuring you can navigate table relationships effectively through joins
+  and grouping guidelines.
+- You need to create SQL queries that answer a series of questions regarding database
+  records. This requires knowledge of data selection, aggregates, and table relationships.
+- Compose SQL queries that satisfy the requirements of each question. This necessitates
+  a solid grasp of SQL operations like aggregation, filtering, and sorting.
+- You need to formulate SQL statements that will gather data according to certain
+  criteria, focusing on the relationships between different tables in a database.
+- Create accurate SQL queries aimed at fetching pertinent data from database tables
+  based on certain logical parameters, including conditions for sorting or limiting
+  results.
+- In this task, you will construct SQL queries that extract meaningful insights from
+  multiple datasets based on defined parameters. Proficiency in forming complex statements
+  will aid your success.
+- Engage your analytical skills by writing specific SQL commands designed to return
+  requested data from one or more tables in a structured manner as per given questions.
+- This is a practical exercise where you're tasked with generating SQL queries that
+  fulfill specific data retrieval conditions laid out in the questions presented.
+- In this exercise, focus on writing detailed SQL queries which correctly interlink
+  multiple tables and reflect comprehensive understanding of relational databases.
+- Here, you are tasked with generating SQL queries aimed at satisfying specific inquiries
+  related to data management within a relational database framework.
+- Here, you are expected to illustrate your proficiency in SQL by constructing queries
+  tailored to reveal data as per the questions while adhering to proper syntax and
+  logic rules.
+- You will need to think critically about how database tables interact while formulating
+  inquiries through SQL queries to ensure accurate result retrieval according to set
+  criteria.
+- Your job is to compose SQL statements that accurately reflect the questions posed
+  regarding the data. This requires both critical thinking and technical skills in
+  SQL query construction.
+- The task involves constructing specific SQL queries designed to pull targeted information
+  from related tables in a database environment. Familiarity with the nuances of query
+  design will facilitate successful execution.
+- This involves writing comprehensive SQL commands tailored to pull particular information
+  from complex datasets where inter-table relationships are navigated through various
+  SQL functionality.
+- "You\u2019re expected to demonstrate your knowledge of database management by creating\
+  \ SQL queries that effectively access and manipulate data according to the questions\
+  \ posed."
+- The focus of this task is on formulating SQL commands that connect various pieces
+  of information within a database, based on specific prompts provided.
+- This task requires designing appropriate SQL statements that accurately reflect
+  the inquiries posed regarding the datasets present within the schema of a database.
+- The mission is to translate a data-related question into an SQL query, utilizing
+  various SQL commands and functions to get the desired results.
+- The objective is to design an SQL query that will pull together information across
+  various tables, taking care to apply the correct selection and sorting methods.
+- In this task, you will showcase your ability to navigate databases by answering
+  queries through appropriately structured SQL statements based on relational principles.
+- You will produce SQL queries that ask for particular datasets from given tables.
+  Recognizing how tables interconnect will enhance the efficiency of your queries.
+- Engage with SQL by creating queries that will select and summarize data according
+  to specific questions posed about the contents of different tables in a database.
+- The objective is to respond to questions by constructing SQL queries that accurately
+  reflect the data requirements specified.
+- Your goal is to construct an SQL statement that compiles data by selecting certain
+  columns and applying constraints, such as sorting and filtering, in a logical manner.
+ds_kwargs:
+  path: Lots-of-LoRAs/task107_splash_question_to_sql
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task107_splash_question_to_sql
+user_prompt_template: '{task_def}
+
+
+  {problem}'

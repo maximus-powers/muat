@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to understand customer-agent interactions and fill in necessary
+  gaps with relevant questions or statements that enhance communication.
+- In this activity, evaluate how customers express their needs and how agents respond.
+  Your goal is to find appropriate phrases or questions that fit naturally in the
+  response gap.
+- You will complete snippets of dialogue where customers are seeking travel information.
+  Your responses should reflect the prior context accurately.
+- In this task, you must find an appropriate sentence that fits logically in a dialogue
+  where a customer interacts with a flight booking agent about reservations.
+- You are tasked with completing a conversation between a customer and a flight booking
+  agent by filling in the missing dialogue. This requires understanding the context
+  and maintaining the flow of conversation.
+- In this task, you must use your comprehension of natural dialogue patterns to fill
+  in a blank within a conversation about travel arrangements, ensuring consistency
+  with prior statements.
+- This exercise involves critical thinking where you assess conversational dynamics
+  between a customer and an agent, then deduce the missing dialogue components for
+  clarity.
+- The objective here is to enhance a dialogue by inserting an absent customer response.
+  This requires comprehension of conversational dynamics and specific travel-related
+  inquiries.
+- This task involves reviewing a conversation and determining the most appropriate
+  response to fill in a gap. The response should be relevant to the context previously
+  established in the dialogue.
+- Engage with dialogues where one party is seeking assistance with travel arrangements.
+  You will complete the conversation by providing logical responses.
+- The focus of this task is on completing dialogues where information is needed for
+  flight booking. You should determine which details are essential to convey before
+  moving forward in the discussion.
+- Analyze the conversation provided between a customer and an agent, then determine
+  what logical response fits in the gap to maintain the flow of dialogue.
+- This task requires you to be attentive to dialogue cues. You need to infer what
+  the appropriate response should be based on the previous exchanges in the conversation.
+- Focus on understanding conversational techniques as they apply in customer service
+  scenarios related to flights. Your task is about finding fitting responses that
+  enhance clarity in these transactions.
+- Analyze the ongoing conversation between a customer and a flight booking agent,
+  and determine an appropriate response that logically follows from the preceding
+  dialogue.
+- Engage with a customer interaction scenario by completing a gap in their conversation.
+  Focus on maintaining relevance to the discussion while providing a coherent response.
+- Your role is to review given dialogues and supply a fitting reply that matches the
+  tension and progression of discussions related to flight reservations.
+- Interpret conversational cues between a customer and agent about flight reservations,
+  then complete the conversation with a relevant and logical response.
+- The challenge lies in completing dialogues about flight bookings with carefully
+  selected phrases or inquiries that adhere to conversational norms.
+- Assess the information exchange about flights between a customer and an agent, and
+  derive an appropriate response for the blank segment.
+- Your mission is to integrate missing dialogue in a way that aligns with conversational
+  norms found in customer service settings, specifically regarding airline ticket
+  bookings.
+- The task involves completing a dialogue between a customer and a flight booking
+  agent by filling in a missing response. You need to analyze the conversation context
+  to identify an appropriate reply.
+- Your job is to complete the dialogue by providing a fitting response that echoes
+  the purpose of booking flights while ensuring relevance to the preceding statements.
+- Your job is to identify what type of response would be suitable in the space provided
+  based on prior statements made by both the customer and agent in their dialogue.
+- Tasked with enhancing dialogue continuity, you will need to provide responses that
+  further clarify or progress customers' requests in airline bookings.
+- Your task is to fill in the blanks in dialogues between a customer and a flight
+  booking agent based on the context of their conversation.
+- You will closely review dialogues with missing elements and use logical reasoning
+  to determine appropriate responses that enhance continuity within the interaction.
+- You will engage with pieces of dialogue from travel conversations and supply appropriate
+  responses that would naturally arise based on prior exchanges between customers
+  and agents.
+- Read through a conversation between a flight booking agent and a customer, then
+  accurately provide what might have been said in place of the missing lines, observing
+  conversation etiquette.
+- Your job is to connect pieces of dialogue by filling in missing parts that are relevant
+  and appropriate, ensuring the conversation feels cohesive and natural.
+- Your role involves interpreting customer service dialogues around flight bookings
+  and offering suitable replies that enhance the natural flow of communication.
+- "The task requires you to understand an ongoing conversation about flight bookings\
+  \ and insert an appropriate line that resonates with customers\u2019 needs and agents\u2019\
+  \ responses."
+- The task challenges you to interpret contextual clues in an exchange between clients
+  and service personnel, empowering you to provide meaningful content for unfinished
+  sentences.
+- In this task, your focus is on understanding the flow of conversation between a
+  customer and an agent, to supply relevant responses that fill identified gaps in
+  the dialogue.
+- Your responsibility is to navigate through customer-agent interactions concerned
+  with flight services, filling in gaps responsively based on hints gleaned from earlier
+  parts of the conversation.
+- Interpret ongoing conversations between customers and agents about flight services
+  and accurately fill in missing segments to sustain engagement and information flow.
+- Here, you're expected to fill gaps in dialogues with reasonable responses based
+  on earlier questions and answers, keeping customer queries at the forefront of your
+  consideration.
+- You are tasked with finding the most suitable response to fill an empty space in
+  a dialogue between a customer and an agent, considering what would logically follow
+  in their exchange.
+- This exercise focuses on understanding conversational dynamics in customer service,
+  where your task is to supply reasonable dialogue that complements both parties'
+  communication.
+- You need to examine dialogues between customers and flight agents, identifying gaps
+  in communication. Your task is to infer and supply the most logical response that
+  keeps the conversation flowing.
+- This task requires thoughtful consideration of customer queries directed at booking
+  agents for flights. You will add missing responses based on prior conversational
+  prompts.
+- Analyze conversations for travel arrangements between customers and agents. Your
+  aim is to provide fitting customer responses that enhance understanding and facilitate
+  efficient service from agents.
+- Complete dialogues between customers and flight booking agents by filling gaps with
+  sensible answers, thereby ensuring the conversations remain fluid and make logical
+  sense based on earlier exchanges.
+- Your task is to analyze a customer service dialogue and fill in the missing part
+  of the conversation, ensuring that your completion fits contextually and logically
+  with what has already been said.
+- You will be utilizing your understanding of conversational dynamics to complete
+  customer service exchanges by providing contextually apt lines where text is missing.
+- Your task is to understand ongoing discussion points in a customer service context
+  for travel arrangements and provide a suitable follow-up statement.
+- Your goal is to seamlessly complete interactions between customers and flight agents
+  by supplying contextually appropriate answers or questions that reflect best practices
+  in customer support.
+- Your challenge is to reconstruct missing parts of a dialogue accurately by inferring
+  from previous statements made by both the customer and the agent.
+ds_kwargs:
+  path: Lots-of-LoRAs/task574_air_dialogue_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task574_air_dialogue_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'
