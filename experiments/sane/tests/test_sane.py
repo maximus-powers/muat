@@ -228,3 +228,48 @@ def test_vendored_property_readout(subjects):
     predictions = predict(features, torch.tensor([s.target for s in subjects]))
     assert predictions.shape == (4, 2)
     assert abs(predictions[0, 0] - 0.5) < 1e-3
+
+
+def test_range_reader_zip_and_retry(monkeypatch):
+    import urllib.error
+
+    raw = io.BytesIO()
+    with ZipFile(raw, "w") as zf:
+        zf.writestr("a/params.json", '{"model::nlin": "gelu"}')
+        zf.writestr("b/payload.bin", b"0123456789" * 500)
+    payload = raw.getvalue()
+    calls = []
+
+    class Resp:
+        status = 206
+
+        def __init__(self, data):
+            self._data = data
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return self._data
+
+    def fake_urlopen(req, timeout=180):
+        calls.append(req.headers["Range"])
+        if len(calls) == 1:
+            raise urllib.error.HTTPError(
+                req.full_url, 429, "Too Many Requests", {"Retry-After": "0"}, None
+            )
+        start, end = map(int, req.headers["Range"].removeprefix("bytes=").split("-"))
+        return Resp(payload[start : end + 1])
+
+    monkeypatch.setattr(zoo.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(zoo.time, "sleep", lambda _: None)
+    reader = zoo.RangeReader(
+        "https://zenodo.org/records/1/files/x.zip", len(payload), 1024
+    )
+    with ZipFile(reader) as zf:
+        assert json.loads(zf.read("a/params.json"))["model::nlin"] == "gelu"
+        assert zf.read("b/payload.bin") == b"0123456789" * 500
+    assert len(calls) >= 2

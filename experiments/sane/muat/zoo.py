@@ -1,11 +1,14 @@
-"""Read full CIFAR model trajectories directly from checksummed Zenodo archives."""
+"""Read full CIFAR model trajectories from checksummed Zenodo archives."""
 
 import hashlib
+import http.client
 import io
 import json
 import random
 import re
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -34,21 +37,152 @@ ARCHIVES = {
         "fe65a18b4184159616d7c86b39865bba",
     ),
 }
+FULL_DOWNLOAD_LIMIT = 1024**3
+RANGE_CHUNK = 8 * 1024**2
+RETRIES = 5
+
+
+def _retry_delay(exc, attempt):
+    if isinstance(exc, urllib.error.HTTPError):
+        header = exc.headers.get("Retry-After") if exc.headers else None
+        if header and header.isdigit():
+            return min(float(header), 60.0)
+    return min(2.0**attempt, 30.0)
+
+
+def _retryable(exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (408, 429, 500, 502, 503, 504)
+    return isinstance(
+        exc, (urllib.error.URLError, TimeoutError, http.client.HTTPException, OSError)
+    )
+
+
+def fetch_bytes(url, headers=None, timeout=180, expected_status=None):
+    for attempt in range(RETRIES):
+        try:
+            target = (
+                urllib.request.Request(url, headers=headers) if headers else url
+            )
+            with urllib.request.urlopen(target, timeout=timeout) as resp:
+                status = getattr(resp, "status", None)
+                if expected_status and status not in expected_status:
+                    raise ValueError(f"Unexpected HTTP status {status} for {url}")
+                return resp.read()
+        except Exception as exc:
+            if attempt + 1 >= RETRIES or not _retryable(exc):
+                raise
+            time.sleep(_retry_delay(exc, attempt))
+    raise RuntimeError("Unreachable")
+
+
+class RangeReader(io.RawIOBase):
+    """Seekable HTTP Range reader with 8 MiB read-ahead buffering."""
+
+    def __init__(self, url, size, chunk_size=RANGE_CHUNK):
+        self.url = url
+        self.size = int(size)
+        self.chunk_size = int(chunk_size)
+        self.pos = 0
+        self.start = 0
+        self.buf = b""
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, offset, whence=io.SEEK_SET):
+        if whence == io.SEEK_SET:
+            target = offset
+        elif whence == io.SEEK_CUR:
+            target = self.pos + offset
+        elif whence == io.SEEK_END:
+            target = self.size + offset
+        else:
+            raise ValueError(f"Unsupported whence {whence}")
+        if target < 0:
+            raise ValueError("Negative seek position")
+        self.pos = min(target, self.size)
+        return self.pos
+
+    def read(self, size=-1):
+        if self.pos >= self.size or size == 0:
+            return b""
+        want = self.size - self.pos if size is None or size < 0 else size
+        want = min(want, self.size - self.pos)
+        parts = []
+        remaining = want
+        while remaining > 0 and self.pos < self.size:
+            end = self.start + len(self.buf)
+            if not (self.start <= self.pos < end):
+                span = max(remaining, self.chunk_size)
+                last = min(self.size, self.pos + span) - 1
+                headers = {"Range": f"bytes={self.pos}-{last}"}
+                data = fetch_bytes(
+                    self.url, headers=headers, timeout=180, expected_status=(206,)
+                )
+                if len(data) != last - self.pos + 1:
+                    raise ValueError("Truncated HTTP Range response")
+                self.start = self.pos
+                self.buf = data
+                end = self.start + len(self.buf)
+            offset = self.pos - self.start
+            take = min(remaining, end - offset)
+            parts.append(self.buf[offset : offset + take])
+            self.pos += take
+            remaining -= take
+        return b"".join(parts)
+
+
+def verify_zenodo_record(path, expected):
+    record_id, _, filename = path.partition("/files/")
+    meta = json.loads(
+        fetch_bytes(f"https://zenodo.org/api/records/{record_id}", timeout=60)
+    )
+    entries = {entry["key"]: entry for entry in meta.get("files", [])}
+    if filename not in entries:
+        raise ValueError(f"Missing {filename} in Zenodo record {record_id}")
+    entry = entries[filename]
+    if entry.get("checksum") != f"md5:{expected}":
+        raise ValueError("Zenodo record digest mismatch")
+    return int(entry["size"])
+
+
+def download_verified(url, dest, expected):
+    for attempt in range(RETRIES):
+        try:
+            checksum = hashlib.md5(usedforsecurity=False)
+            with urllib.request.urlopen(url, timeout=300) as src, dest.open("wb") as f:
+                while chunk := src.read(1024**2):
+                    checksum.update(chunk)
+                    f.write(chunk)
+            if checksum.hexdigest() != expected:
+                raise ValueError("Zenodo digest mismatch")
+            return
+        except Exception as exc:
+            if attempt + 1 >= RETRIES or not _retryable(exc):
+                raise
+            time.sleep(_retry_delay(exc, attempt))
 
 
 @contextmanager
 def archive(name, folder):
+    del folder
     path, expected = ARCHIVES[name]
     url = "https://zenodo.org/records/" + path
-    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+    size = verify_zenodo_record(path, expected)
+    if size > FULL_DOWNLOAD_LIMIT:
+        with ZipFile(RangeReader(url, size)) as data:
+            yield data
+        return
+    with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         dest = Path(tmp) / "zoo.zip"
-        checksum = hashlib.md5(usedforsecurity=False)
-        with urllib.request.urlopen(url, timeout=300) as source, dest.open("wb") as out:
-            while chunk := source.read(1024**2):
-                checksum.update(chunk)
-                out.write(chunk)
-        if checksum.hexdigest() != expected:
-            raise ValueError("Zenodo digest mismatch")
+        download_verified(url, dest, expected)
         with ZipFile(dest) as data:
             yield data
 

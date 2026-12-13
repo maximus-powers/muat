@@ -47,7 +47,8 @@ Use [Model-J](https://huggingface.co/datasets/ProbeX/Model-J/tree/2fcce061f5da34
 at the linked revision. Within each ResNet and DINO stratum, order repository
 IDs by SHA-256 of the revision and ID. Take 96 train, 24 validation and 40 test
 subjects per tree, 320 total. Resolve each repository revision before fetching
-its config and weights. Verify its LFS SHA-256 and length, load the full state
+its config and weights using authenticated Hub requests with retry and
+`Retry-After` backoff. Verify its LFS SHA-256 and length, load the full state
 strictly and extract both views before deleting the single temporary checkpoint.
 The JSON report includes the ordered IDs, revisions and digests. Repositories
 can advance independently of the parquet revision. Compare manifests before

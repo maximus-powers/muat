@@ -13,15 +13,15 @@ import modal
 REMOTE = Path("/workspace/muat")
 ROOT = Path(__file__).resolve().parents[2] if modal.is_local() else REMOTE
 CPU_SECONDS = 600
-GPU_SECONDS = 14400
+GPU_SECONDS = 7200
 TREES = ("sane", "probex")
 PINS = {
     "sane": "888543c3edccd97c3e113907f4988abe6efb1a83",
     "probex": "e0b29aa590a04a2443040a2704b7fdbfdcd06a68",
 }
 BUNDLES = {
-    "sane": "2e2b68b4a2b837f26bb746bafa133ac787ad27e138e09271b66b118eb9074e37",
-    "probex": "4fd5d1b8a626d907083f83c0431e2a418c18bda3aaa48f556e1deb2fd85f49a2",
+    "sane": "44355255bb6d0b12ddbbe7584b6157a141c8a52751e388d0c605cf30c35ba1e3",
+    "probex": "e5ef3c8f2d18042839f424f558a7e3945c5975656e87fbacdb17478173624623",
 }
 
 image = (
@@ -137,6 +137,7 @@ def preflight():
     cpu=(4, 4),
     memory=(32768, 32768),
     volumes={"/vol": volume},
+    secrets=[modal.Secret.from_name("zeno-hf-token")],
     timeout=GPU_SECONDS,
     retries=0,
     scaledown_window=2,

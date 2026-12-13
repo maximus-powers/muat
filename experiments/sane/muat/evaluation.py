@@ -18,7 +18,7 @@ from model_zoo.muat_lib.hyper_tangent_flagship1 import (
 
 COLUMNS = (
     "Paper Published",
-    "Our Exact Upstream Code Repro",
+    "Upstream Code Repro",
     "Upstream + MUAT Behavioral Probes",
     "Upstream + MUAT Ablations",
 )

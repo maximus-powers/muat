@@ -42,7 +42,10 @@ def variants(mode):
     return arms
 
 
-def published(resnet):
+def published(name):
+    if name == "sample":
+        return {}
+    resnet = name == "resnet"
     return {
         "accuracy R²": 0.922 if resnet else 0.885,
         "gap R²": 0.879 if resnet else 0.772,
@@ -54,11 +57,13 @@ def published(resnet):
 def cifar(folder, resnet, train):
     check_split("train" if train else "test")
     dataset = datasets.CIFAR100 if resnet else datasets.CIFAR10
+    mean, std = (
+        ([0.5071, 0.4867, 0.4408], [0.2675, 0.2565, 0.2761])
+        if resnet
+        else ([0.4914, 0.4824, 0.4467], [0.2470, 0.2435, 0.2616])
+    )
     transform = transforms.Compose(
-        [
-            transforms.ToTensor(),
-            transforms.Normalize([0.5071, 0.4867, 0.4408], [0.2675, 0.2565, 0.2761]),
-        ]
+        [transforms.ToTensor(), transforms.Normalize(mean, std)]
     )
     data = dataset(str(folder), train=train, download=True, transform=transform)
     return DataLoader(data, batch_size=128, shuffle=train, num_workers=2)
@@ -67,13 +72,16 @@ def cifar(folder, resnet, train):
 @torch.no_grad()
 def accuracy(model, loader, device):
     model.eval()
-    correct = 0
+    correct = total = 0
     for x, y in loader:
         outputs = model(x.to(device))
         if not outputs.isfinite().all():
             raise ValueError("Nonfinite generated network")
         correct += (outputs.argmax(1).cpu() == y).sum().item()
-    return correct / len(loader.dataset)
+        total += len(y)
+    if not total:
+        raise ValueError("Empty evaluation loader")
+    return correct / total
 
 
 def warm_start(network, states, training, test, device):
@@ -181,15 +189,27 @@ def run_zoo(data, name, mode, folder, device):
         )
         return metrics
 
+    has_gauge = resnet or any(
+        s.config.get("model::nlin") in ("relu", "leakyrelu") for s in train
+    )
+    meta_varies = len({tuple(s.metadata()) for s in train}) > 1
+    skipped = {}
     for arm in variants(mode):
+        if arm == "M2" and not has_gauge:
+            skipped[arm] = "non-homogeneous GELU activation"
+            continue
+        if arm == "Hyperparameter Metadata" and not meta_varies:
+            skipped[arm] = "constant metadata across single-epoch seed zoo"
+            continue
         scores[arm] = fit_then_score(lambda: fit_arm(train, val, arm, config), score)
         gc.collect()
         torch.cuda.empty_cache()
     if len(set(counts.values())) != 1:
         raise ValueError("Unmatched SANE capacity")
     return {
-        "table": table(published(resnet), scores, "SANE", "MUAT"),
+        "table": table(published(name), scores, "SANE", "MUAT"),
         "parameters": counts,
+        "skipped_arms": skipped,
         "config": config,
         "subjects": parts,
         "split_sha256": validate_partitions(parts),
@@ -197,7 +217,7 @@ def run_zoo(data, name, mode, folder, device):
     }
 
 
-def run(mode, folder, device="cuda", zoos=tuple(ARCHIVES)):
+def run(mode, folder, device="cuda", zoos=("cnn", "resnet")):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     results = {}

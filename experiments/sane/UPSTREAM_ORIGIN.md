@@ -44,11 +44,13 @@ python experiments/sane/experiments/resnet18-cifar100/pretrain_sane_cifar100_res
 Use independent full networks from the [CNN sample](https://zenodo.org/records/13144018/files/cifar10_cnn_sample_ep21-25.zip),
 [CNN seed zoo](https://zenodo.org/records/6620869/files/cifar_large_seed.zip)
 and [ResNet-18 zoo](https://zenodo.org/records/6977382/files/cifar100_resnet18_epoch60.zip).
-Verify Zenodo checksums and read checkpoints in place from each ZIP. The largest
-archive needs about 42 GB on the mounted volume. Keep CNN epochs 21–25 together
+Verify Zenodo record checksums and read checkpoints in place from each ZIP.
+Archives above 1 GiB stream only the central directory and sampled members via
+retry-backed HTTP Range reads (~2.9 GB for 64 ResNet-18 checkpoints, verified by
+ZIP CRC-32) with no volume staging. Keep CNN epochs 21–25 together
 and ResNet epoch 60. Sort trajectory paths before the upstream seed-42 shuffle,
 take up to 64 trajectories per zoo and split 70/15/15 with integer truncation.
-The sample is a separate diagnostic and may overlap the CNN seed zoo.
+The sample is an optional diagnostic and may overlap the CNN seed zoo.
 
 Use upstream weight matching to a training reference, train-only layer statistics,
 289-wide CNN tokens or 288-wide ResNet tokens, and learned three-axis positions.

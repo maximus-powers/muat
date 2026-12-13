@@ -2,9 +2,14 @@
 
 import ast
 import hashlib
+import http.client
+import io
 import json
+import os
 import re
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -21,6 +26,51 @@ HUB = "https://huggingface.co"
 LAYERS = {"ResNet": RESNET[59], "DINO": VIT[59]}
 COUNTS = {"train": 96, "val": 24, "test": 40}
 LIMIT = 512 * 1024**2
+PARQUET_LIMIT = 8 * 1024**2
+RETRIES = 6
+
+
+def _hf_headers(url):
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    if token and str(url).startswith(HUB):
+        return {"Authorization": f"Bearer {token.strip()}"}
+    return None
+
+
+def _retry_delay(exc, attempt):
+    if isinstance(exc, urllib.error.HTTPError):
+        header = exc.headers.get("Retry-After") if exc.headers else None
+        if header and header.isdigit():
+            return min(float(header), 60.0)
+    return min(2.0**attempt, 30.0)
+
+
+def _retryable(exc):
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in (408, 429, 500, 502, 503, 504)
+    return isinstance(
+        exc, (urllib.error.URLError, TimeoutError, http.client.HTTPException, OSError)
+    )
+
+
+def read_url_bytes(url, timeout=60, max_bytes=PARQUET_LIMIT):
+    headers = _hf_headers(url)
+    for attempt in range(RETRIES):
+        try:
+            target = urllib.request.Request(url, headers=headers) if headers else url
+            with urllib.request.urlopen(target, timeout=timeout) as response:
+                chunks, total = [], 0
+                while chunk := response.read(2**18):
+                    total += len(chunk)
+                    if total > max_bytes:
+                        raise ValueError(f"Response exceeds {max_bytes} bytes")
+                    chunks.append(chunk)
+                return b"".join(chunks)
+        except Exception as exc:
+            if attempt + 1 >= RETRIES or not _retryable(exc):
+                raise
+            time.sleep(_retry_delay(exc, attempt))
+    raise RuntimeError("Unreachable")
 
 
 @dataclass
@@ -57,10 +107,8 @@ def official_rows(family, split):
     check_split(split)
     path = f"{family}/{split}-00000-of-00001.parquet"
     url = f"{HUB}/datasets/ProbeX/Model-J/resolve/{REVISION}/{path}"
-    with urllib.request.urlopen(url, timeout=60) as response:
-        import io
-
-        rows = pq.read_table(io.BytesIO(response.read(2**20))).to_pylist()
+    raw = read_url_bytes(url, timeout=60, max_bytes=PARQUET_LIMIT)
+    rows = pq.read_table(io.BytesIO(raw)).to_pylist()
     return select(rows, family, split, COUNTS[split])
 
 
@@ -77,16 +125,26 @@ def categories(raw):
 def download(url, destination, size, expected):
     if not 0 < size <= LIMIT:
         raise ValueError("Model exceeds scratch limit")
-    checksum = hashlib.sha256()
-    with urllib.request.urlopen(url, timeout=180) as response:
-        with destination.open("xb") as out:
-            while chunk := response.read(2**20):
-                if out.tell() + len(chunk) > size:
-                    raise ValueError("Unexpected model length")
-                checksum.update(chunk)
-                out.write(chunk)
-    if destination.stat().st_size != size or checksum.hexdigest() != expected:
-        raise ValueError("Model digest mismatch")
+    headers = _hf_headers(url)
+    for attempt in range(RETRIES):
+        try:
+            checksum = hashlib.sha256()
+            target = urllib.request.Request(url, headers=headers) if headers else url
+            with urllib.request.urlopen(target, timeout=180) as response:
+                with destination.open("wb") as out:
+                    while chunk := response.read(2**20):
+                        if out.tell() + len(chunk) > size:
+                            raise ValueError("Unexpected model length")
+                        checksum.update(chunk)
+                        out.write(chunk)
+            if destination.stat().st_size != size or checksum.hexdigest() != expected:
+                raise ValueError("Model digest mismatch")
+            return
+        except Exception as exc:
+            destination.unlink(missing_ok=True)
+            if attempt + 1 >= RETRIES or not _retryable(exc):
+                raise
+            time.sleep(_retry_delay(exc, attempt))
 
 
 def matrix(weight, family):
@@ -125,14 +183,14 @@ def read_subject(row, images, device):
     )
 
     repo, family = row["hf_model_id"], row["subset"]
-    with urllib.request.urlopen(f"{HUB}/api/models/{repo}?blobs=true", timeout=60) as r:
-        info = json.load(r)
+    info = json.loads(
+        read_url_bytes(f"{HUB}/api/models/{repo}?blobs=true", timeout=60)
+    )
     revision = info["sha"]
     files = {f["rfilename"]: f for f in info["siblings"]}
     lfs = files["model.safetensors"]["lfs"]
     prefix = f"{HUB}/{repo}/resolve/{revision}"
-    with urllib.request.urlopen(f"{prefix}/config.json", timeout=60) as r:
-        config = json.load(r)
+    config = json.loads(read_url_bytes(f"{prefix}/config.json", timeout=60))
     cls, cfg = {
         "ResNet": (ResNetForImageClassification, ResNetConfig),
         "DINO": (ViTForImageClassification, ViTConfig),

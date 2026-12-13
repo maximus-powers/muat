@@ -243,3 +243,32 @@ def test_evaluation_freezes_both_trees(monkeypatch, tmp_path):
         assert len(set(report["parameters"].values())) == 1
         assert len(report["split_sha256"]) == 64
         assert "Train-Mean" in report["table"]["MAE"][evaluation.COLUMNS[-1]]
+
+
+def test_hf_auth_header_and_429_retry(monkeypatch, tmp_path):
+    import io
+    import urllib.error
+
+    monkeypatch.setenv("HF_TOKEN", "hf_test_token_value")
+    monkeypatch.setattr(model_j.time, "sleep", lambda _: None)
+    seen_auth = []
+    attempts = {"n": 0}
+    body = b"safetensor-bytes"
+    sha = hashlib.sha256(body).hexdigest()
+
+    def fake_urlopen(req, timeout=60):
+        attempts["n"] += 1
+        seen_auth.append(req.get_header("Authorization"))
+        if attempts["n"] == 1:
+            raise urllib.error.HTTPError(
+                req.full_url, 429, "Rate limit", {"Retry-After": "0"}, None
+            )
+        return io.BytesIO(body)
+
+    monkeypatch.setattr(model_j.urllib.request, "urlopen", fake_urlopen)
+    dst = tmp_path / "m.safetensors"
+    url = f"{model_j.HUB}/ProbeX/m/resolve/main/m.safetensors"
+    model_j.download(url, dst, len(body), sha)
+    assert dst.read_bytes() == body
+    assert attempts["n"] == 2
+    assert seen_auth == ["Bearer hf_test_token_value", "Bearer hf_test_token_value"]
