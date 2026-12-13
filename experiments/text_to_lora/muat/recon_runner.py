@@ -8,8 +8,10 @@ written to disk at that point; scoring happens afterwards.
 
 `run_train_recon` is the GPU entry point. It fills the pinned adapter cache,
 the conditioning caches (`gte`, frozen-backbone active and passive features),
-the fit-only covariance, and the held-out SNI rows, then calls the core and,
-when asked, scores the ten downstream benchmarks per medium.
+the fit-only covariance, and the held-out SNI rows, then calls the core. When
+benchmarks are requested they open only if `muat_probes` passed its dev gate
+(`recon_report.run_gated_benchmarks`); the whole matched roster, the
+adapter-disabled origin included, is then scored.
 """
 
 from __future__ import annotations
@@ -19,18 +21,25 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .eval import (
-    build_four_column_comparison_table,
-    verify_complete_matched_roster,
-    verify_trainable_param_parity,
-)
+from .eval import verify_complete_matched_roster, verify_trainable_param_parity
 from .losses import LOSS_EFFECTIVE_UPDATE_FIT_COV
-from .probes import MEDIUM_GTE, MEDIUM_MUAT_PROBES, MEDIUM_PASSIVE_BACKBONE
+from .probes import (
+    MEDIUM_GTE,
+    MEDIUM_MUAT_PROBES,
+    MEDIUM_ORIGIN,
+    MEDIUM_PASSIVE_BACKBONE,
+    TRAINED_MEDIA,
+)
 from .recon_gate import (
     answer_only_dev_kl,
     lora_factors,
     run_dev_gate,
     train_mean_updates,
+)
+from .recon_report import (
+    build_recon_comparison_table,
+    load_official_repro_receipt,
+    run_gated_benchmarks,
 )
 from .recon_training import (
     BACKBONE_MEDIA,
@@ -193,6 +202,7 @@ def run_recon_core(
     receipts = {
         "regime": cfg.regime,
         "split_mode": cfg.split_mode,
+        "split_role": split.get("role"),
         "loss_mode": cfg.loss_mode,
         "media": list(cfg.media),
         "seed": cfg.seed,
@@ -242,10 +252,11 @@ def run_train_recon(
     descs_per_benchmark: int = 3,
     eval_limit: int = 0,
     batch_size: int = 16,
+    official_repro_receipt: Path | None = None,
     device: str = "cuda",
     on_commit: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
-    """Cache inputs, train the roster, gate on dev, then optionally score."""
+    """Cache inputs, train the roster, gate on dev, then apply the opening rule."""
     from .benchmark_eval import benchmark_descriptions, run_benchmark_suite
     from .data import load_lots_of_loras_split
     from .hf_fishfarm_backend import HFPeftSession, load_sakana_vllm_eval
@@ -280,6 +291,11 @@ def run_train_recon(
         regime=regime,
     )
     cfg.validate()
+    if eval_benchmarks and set(cfg.media) != set(TRAINED_MEDIA):
+        raise ValueError(
+            "--eval-benchmarks needs --medium all: the prespecified rule scores "
+            "the entire matched roster once muat_probes passes its dev gate."
+        )
     split_doc = load_lots_of_loras_split()
     split = resolve_split(split_doc, split_mode)
     all_ids = sorted(set(split["train"]) | set(split["dev"]))
@@ -391,8 +407,7 @@ def run_train_recon(
             on_receipts=on_commit,
         )
         core["flop_audit"] = flop_audit
-        if not eval_benchmarks:
-            return core
+        core["split_role"] = split["role"]
         session = HFPeftSession(
             peft_model,
             tokenizer,
@@ -400,26 +415,40 @@ def run_train_recon(
             batch_size=batch_size,
             eval_limit=eval_limit,
         )
-        scores: dict[str, Any] = {}
-        for m in cfg.media:
-            suite = run_benchmark_suite(
+
+        def score_medium(medium: str) -> dict[str, Any]:
+            dirs = None
+            if medium != MEDIUM_ORIGIN:
+                dirs = core["benchmark_lora_dirs"][medium]
+            return run_benchmark_suite(
                 vllm_eval,
                 session,
                 model_dir=cfg.base_model_dir,
                 chat_template=tokenizer.chat_template,
-                lora_dirs_by_bench=core["benchmark_lora_dirs"][m],
+                lora_dirs_by_bench=dirs,
             )
-            write_json_atomic(run_dir / "benchmarks" / f"{m}.json", suite)
-            scores[m] = suite["scores"]
+
+        def persist(name: str, payload: Mapping[str, Any]) -> None:
+            write_json_atomic(run_dir / "benchmarks" / f"{name}.json", payload)
             if on_commit is not None:
                 on_commit()
+
+        gated = run_gated_benchmarks(
+            core["gate_passed"],
+            requested=eval_benchmarks,
+            score_medium=score_medium,
+            persist=persist,
+        )
     finally:
         restore()
-    core["benchmark_scores"] = scores
-    core["comparison_table"] = build_four_column_comparison_table(
-        upstream_repro=scores.get(MEDIUM_GTE),
-        muat_probes=scores.get(MEDIUM_MUAT_PROBES),
-        muat_ablations=scores.get(MEDIUM_PASSIVE_BACKBONE),
-    )
-    core["eval_limit"] = int(eval_limit)
+    core.update(gated)
+    if gated["benchmarks_opened"]:
+        official, label = load_official_repro_receipt(official_repro_receipt)
+        core["comparison_table"] = build_recon_comparison_table(
+            official_repro=official,
+            official_label=label,
+            adapted=gated["benchmark_scores"],
+            split_role=split["role"],
+        )
+        core["eval_limit"] = int(eval_limit)
     return core

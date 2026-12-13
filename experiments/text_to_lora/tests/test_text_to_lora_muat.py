@@ -32,19 +32,18 @@ from muat.eval import (  # noqa: E402
     assert_qkv_modules_preserved,
     assignment_permutation_pvalue,
     build_answer_only_example,
-    build_four_column_comparison_table,
+    cosine_matrix_from_vectors,
     evaluate_anti_collapse_gate,
     verify_complete_matched_roster,
     verify_trainable_param_parity,
 )
 from muat.generalist import (  # noqa: E402
-    ScoredPanelItem,
     assert_no_fold_prefixed_items,
-    paired_bootstrap_iut,
     sample_stratified_calibration_prompts,
     select_single_candidate_on_dev,
     verify_independent_mt_lora_exposure,
 )
+from muat.generalist_stats import ScoredItem, confirmatory_iut  # noqa: E402
 from muat.modal_runner import verify_runner_ast  # noqa: E402
 from muat.probes import (  # noqa: E402
     build_length_matched_neutral_ids,
@@ -52,6 +51,7 @@ from muat.probes import (  # noqa: E402
     deterministic_derangement,
     verify_flop_matched_schedule,
 )
+from muat.recon_report import build_recon_comparison_table  # noqa: E402
 
 BINARY_SUFFIXES = frozenset({".safetensors", ".pt", ".bin", ".gif", ".jpg", ".png"})
 FORBIDDEN_URI_TOKENS = ("file:" + "///", "sidecar:" + "//")
@@ -201,19 +201,33 @@ def test_anti_collapse_whole_assignment_permutation_gate() -> None:
     n = 10
     aligned = [[0.85 if i == j else 0.05 for j in range(n)] for i in range(n)]
     groups = [f"grp_{i}" for i in range(n)]
-    ok = evaluate_anti_collapse_gate(aligned, source_groups=groups, seed=0)
+    diverse = cosine_matrix_from_vectors(
+        [[1.0 if k == i else 0.0 for k in range(n)] for i in range(n)],
+        [[1.0 if k == i else 0.0 for k in range(n)] for i in range(n)],
+    )
+    extras = {
+        "output_cosine_matrix": diverse,
+        "action_error_mean": {"pred": 0.5, "origin": 1.0, "train_mean": 0.8},
+    }
+    ok = evaluate_anti_collapse_gate(aligned, source_groups=groups, seed=0, **extras)
     assert ok["passed"] is True
     assert ok["permutation_method"] == "monte_carlo_group_assignment_permutation"
+    # Without the output-diversity and action-error inputs the gate fails closed.
+    assert evaluate_anti_collapse_gate(aligned, source_groups=groups)["passed"] is False
 
     collapsed = [[0.98 for _ in range(n)] for _ in range(n)]
-    bad_col = evaluate_anti_collapse_gate(collapsed, source_groups=groups, seed=0)
+    bad_col = evaluate_anti_collapse_gate(
+        collapsed, source_groups=groups, seed=0, **extras
+    )
     assert bad_col["passed"] is False
     assert bad_col["checks"]["offdiag_not_collapsed"] is False
 
     # Shuffled / deranged matrix must fail significance.
     perm = deterministic_derangement(n, seed=7)
     deranged = [[0.85 if j == perm[i] else 0.05 for j in range(n)] for i in range(n)]
-    bad_shuf = evaluate_anti_collapse_gate(deranged, source_groups=groups, seed=0)
+    bad_shuf = evaluate_anti_collapse_gate(
+        deranged, source_groups=groups, seed=0, **extras
+    )
     assert bad_shuf["passed"] is False
     assert bad_shuf["checks"]["margin_positive"] is False
 
@@ -263,9 +277,9 @@ def test_answer_only_truncation_and_eval_guards() -> None:
     assert verify_complete_matched_roster(
         {"gte": {}, "passive_backbone": {}, "muat_probes": {}}
     )["complete"]
-    table = build_four_column_comparison_table()
-    assert "Paper / README Published" in table["markdown"]
-    assert "Upstream + MUAT Probes" in table["markdown"]
+    table = build_recon_comparison_table()
+    assert "Paper / README Reference (r=8 SFT / T2L)" in table["markdown"]
+    assert "MUAT Behavioral Probes (B)" in table["markdown"]
 
 
 def test_probes_clipping_and_flop_parity() -> None:
@@ -307,7 +321,7 @@ def test_generalist_invariants_pure_stdlib() -> None:
     pillars = ("coding", "science_math", "general_knowledge", "knowledge_work_if")
     specs = [f"spec_{p}" for p in pillars]
     items = [
-        ScoredPanelItem(
+        ScoredItem(
             item_id=f"item_{i}",
             pillar=pillars[i % 4],
             cluster_id=f"cluster_{i % 8}",
@@ -319,24 +333,26 @@ def test_generalist_invariants_pure_stdlib() -> None:
         )
         for i in range(48)
     ]
-    iut = paired_bootstrap_iut(
+    iut = confirmatory_iut(
         items,
         "generalist",
         ["static_hull_sum", *specs],
-        required_constituent_specialists=specs,
+        required=specs,
         alpha=0.01,
         n_boot=400,
         seed=0,
     )
     assert iut["iut_passed"] is True
+    # Eight informative clusters: the exact sign-flip floor is 1/256.
+    assert iut["max_p_one_sided"] == 1.0 / 256.0
 
     # Missing a constituent specialist must fail closed.
     try:
-        paired_bootstrap_iut(
+        confirmatory_iut(
             items,
             "generalist",
             ["static_hull_sum", *specs[:2]],
-            required_constituent_specialists=specs,
+            required=specs,
             n_boot=200,
         )
         raise AssertionError("Expected ValueError when constituent specialist missing")

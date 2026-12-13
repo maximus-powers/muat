@@ -41,6 +41,14 @@ from .runtime import (
 logger = logging.getLogger(__name__)
 
 TARGET_MODULES: tuple[str, ...] = ("q_proj", "k_proj", "v_proj")
+# Sakana's published 479/11 split shares families across train and dev
+# (mmmlu, mnli, qasc), so it only supports replication. The family-disjoint
+# split (402 train / 28 dev / 41 held out over 145 / 18 / 18 families, zero
+# train/dev family overlap) is the primary transfer gate for `muat_probes`.
+SPLIT_ROLES: dict[str, str] = {
+    "published": "replication_only",
+    "clean_family_disjoint": "primary_transfer_gate",
+}
 BACKBONE_MEDIA = (MEDIUM_PASSIVE_BACKBONE, MEDIUM_MUAT_PROBES)
 GTE_DERIVED_MEDIA = (MEDIUM_GTE, MEDIUM_SHUFFLED, MEDIUM_CONSTANT)
 
@@ -100,7 +108,12 @@ def resolve_split(split_doc: Mapping[str, Any], split_mode: str) -> dict[str, An
         raise ValueError(f"Unsupported split_mode {split_mode!r}")
     adapters = split_doc["adapters"]
     groups = {t: str(adapters[t]["source_group_id"]) for t in [*train_ids, *dev_ids]}
-    return {"train": list(train_ids), "dev": list(dev_ids), "groups": groups}
+    return {
+        "train": list(train_ids),
+        "dev": list(dev_ids),
+        "groups": groups,
+        "role": SPLIT_ROLES[split_mode],
+    }
 
 
 def build_trainer_args(

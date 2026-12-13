@@ -6,7 +6,9 @@ batched `generate` calls, rendering prompts exactly like fishfarm's
 optional task-level `prefill_text`) and matching `vllm_eval`'s sampling
 settings (`temperature=0`, `repetition_penalty=1.0`, `max_tokens=512`,
 `max_model_len=4096`). `HFPeftSession` keeps one base model resident and swaps
-a single LoRA slot between adapter directories.
+a single LoRA slot between adapter directories; with
+`vllm_054_lora_scaling=True` it applies `use_rslora=True` adapters at the
+`alpha / r` scale that `vllm==0.5.4` used for the published numbers.
 
 `install_hf_eval_backend` rebinds `vllm_eval.eval_model`, so Sakana's own
 `eval`, `eval_qa`, `eval_gsm8k`, and `eval_coding` build the benchmark samples,
@@ -131,6 +133,7 @@ class HFPeftSession:
         max_new_tokens: int = VLLM_MAX_NEW_TOKENS,
         max_model_len: int = VLLM_MAX_MODEL_LEN,
         eval_limit: int = 0,
+        vllm_054_lora_scaling: bool = False,
     ) -> None:
         if batch_size < 1 or max_new_tokens < 1:
             raise ValueError("batch_size and max_new_tokens must be positive.")
@@ -143,8 +146,14 @@ class HFPeftSession:
         self.max_new_tokens = int(max_new_tokens)
         self.max_model_len = int(max_model_len)
         self.eval_limit = int(eval_limit)
+        self.vllm_054_lora_scaling = bool(vllm_054_lora_scaling)
         self.active_lora: str | None = None
-        self.stats = {"n_prompts": 0, "n_truncated_prompts": 0, "n_cap_hits": 0}
+        self.stats = {
+            "n_prompts": 0,
+            "n_truncated_prompts": 0,
+            "n_cap_hits": 0,
+            "n_rslora_emulated": 0,
+        }
         if tokenizer.pad_token_id is None:
             tokenizer.pad_token_id = tokenizer.eos_token_id
 
@@ -180,6 +189,10 @@ class HFPeftSession:
         )
 
         cfg = PeftConfig.from_pretrained(lora_dir)
+        if self.vllm_054_lora_scaling and getattr(cfg, "use_rslora", False):
+            # vllm==0.5.4 ignores use_rslora and scales B@A by alpha / r.
+            cfg.use_rslora = False
+            self.stats["n_rslora_emulated"] += 1
         if not self._is_peft():
             cfg.inference_mode = True
             self.model = get_peft_model(self.model, cfg).eval()

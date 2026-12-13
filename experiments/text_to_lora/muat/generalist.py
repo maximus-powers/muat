@@ -5,8 +5,8 @@ Enforces four core invariants for the adapted static generalist experiments:
    and grading on the reloaded standalone BF16 checkpoint.
 2. Freeze ONE standalone candidate on `dev` before opening `test`, rejecting
    fold-prefixed item/cluster pseudo-replication.
-3. Pillar-weight-stratified calibration prompt sampling for `Sigma_d` and
-   all-constituent single-skill comparators in the 99% paired-bootstrap IUT.
+3. Pillar-weight-stratified calibration prompt sampling for `Sigma_d`; the
+   confirmatory IUT itself lives in `generalist_stats`.
 4. Independent `MT-LoRA` supervised token/step parity check (`<= 2%`) against
    the specialist bank plus total-compute-matched `MT-LoRA` step calculation.
 """
@@ -17,7 +17,6 @@ import math
 import random
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -199,127 +198,6 @@ def select_single_candidate_on_dev(
         "frozen_candidate": frozen_candidate,
         "dev_means": summary,
         "test_opened_during_selection": False,
-    }
-
-
-@dataclass(frozen=True)
-class ScoredPanelItem:
-    """One deduplicated evaluation item scored by candidate and comparators."""
-
-    item_id: str
-    pillar: str
-    cluster_id: str
-    scores: Mapping[str, float]
-
-
-def _composite_score(items: Sequence[ScoredPanelItem], arm: str) -> float:
-    by_pillar: dict[str, list[float]] = {}
-    for item in items:
-        by_pillar.setdefault(item.pillar, []).append(float(item.scores[arm]))
-    return math.fsum(
-        math.fsum(vals) / len(vals) for vals in by_pillar.values()
-    ) / len(by_pillar)
-
-
-def _quantile(sorted_vals: Sequence[float], q: float) -> float:
-    h = (len(sorted_vals) - 1) * float(q)
-    lo = math.floor(h)
-    hi = min(lo + 1, len(sorted_vals) - 1)
-    return sorted_vals[lo] + (h - lo) * (sorted_vals[hi] - sorted_vals[lo])
-
-
-def paired_bootstrap_iut(
-    items: Sequence[ScoredPanelItem],
-    candidate: str,
-    comparators: Sequence[str],
-    *,
-    required_constituent_specialists: Sequence[str],
-    alpha: float = 0.01,
-    n_boot: int = 2000,
-    seed: int = 0,
-) -> dict[str, Any]:
-    """99% (`alpha=0.01`) paired-bootstrap Intersection-Union Test.
-
-    Requires every constituent single-skill specialist to be included in
-    `comparators` and rejects fold-prefixed pseudo-replicated IDs.
-    """
-    assert_no_fold_prefixed_items([it.item_id for it in items])
-    assert_no_fold_prefixed_items(
-        list(dict.fromkeys(it.cluster_id for it in items))
-    )
-    missing_const = [
-        spec for spec in required_constituent_specialists if spec not in comparators
-    ]
-    if missing_const:
-        raise ValueError(
-            "IUT must include every constituent single-skill specialist; "
-            f"missing {missing_const}"
-        )
-    arms = [candidate, *comparators]
-    for it in items:
-        lacks = [a for a in arms if a not in it.scores]
-        if lacks:
-            raise ValueError(f"Item {it.item_id!r} missing scores for {lacks}")
-
-    by_pillar_cluster: dict[str, dict[str, list[int]]] = {}
-    for idx, it in enumerate(items):
-        by_pillar_cluster.setdefault(it.pillar, {}).setdefault(
-            it.cluster_id, []
-        ).append(idx)
-    pillars = sorted(by_pillar_cluster)
-    clusters = [
-        [by_pillar_cluster[p][c] for c in sorted(by_pillar_cluster[p])]
-        for p in pillars
-    ]
-    rows = [tuple(float(it.scores[a]) for a in arms) for it in items]
-    obs = [_composite_score(items, a) for a in arms]
-
-    rng = random.Random(seed)
-    n_arms = len(arms)
-    boot_diffs: list[list[float]] = [[] for _ in range(len(comparators))]
-    for _ in range(n_boot):
-        comp_score = [0.0] * n_arms
-        for p_clusters in clusters:
-            k = len(p_clusters)
-            tot = [0.0] * n_arms
-            cnt = 0
-            for _ in range(k):
-                members = p_clusters[rng.randrange(k)]
-                m = len(members)
-                for _ in range(m):
-                    row = rows[members[rng.randrange(m)]]
-                    for a in range(n_arms):
-                        tot[a] += row[a]
-                    cnt += 1
-            for a in range(n_arms):
-                comp_score[a] += tot[a] / float(cnt)
-        for a in range(n_arms):
-            comp_score[a] /= float(len(pillars))
-        for c_idx in range(len(comparators)):
-            boot_diffs[c_idx].append(comp_score[0] - comp_score[c_idx + 1])
-
-    per_comparator: dict[str, dict[str, float]] = {}
-    for c_idx, comp_name in enumerate(comparators):
-        diffs = sorted(boot_diffs[c_idx])
-        p_val = (1.0 + sum(1 for d in diffs if d <= 0.0)) / (1.0 + n_boot)
-        lcb = _quantile(diffs, alpha)
-        per_comparator[comp_name] = {
-            "obs_diff": obs[0] - obs[c_idx + 1],
-            "lcb_one_sided": lcb,
-            "p_one_sided": p_val,
-        }
-
-    max_p = max(v["p_one_sided"] for v in per_comparator.values())
-    min_lcb = min(v["lcb_one_sided"] for v in per_comparator.values())
-    return {
-        "candidate": candidate,
-        "n_items": len(items),
-        "n_comparators": len(comparators),
-        "alpha": alpha,
-        "iut_passed": bool(max_p < alpha and min_lcb > 0.0),
-        "max_p_one_sided": max_p,
-        "min_lcb_one_sided": min_lcb,
-        "per_comparator": per_comparator,
     }
 
 

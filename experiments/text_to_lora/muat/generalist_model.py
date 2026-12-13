@@ -261,35 +261,32 @@ def _kl_on_answers(student: Any, teacher: Any, labels: Any) -> Any:
     return token_kl[valid].mean()
 
 
-def train_behavioral_decoder(
+def refine_combination(
     model: Any,
     *,
-    members: Mapping[str, Mapping[str, tuple[Any, Any]]],
-    init: Mapping[str, float],
+    members: Sequence[Mapping[str, tuple[Any, Any]]],
+    init: Sequence[float],
+    scale: float,
     teachers: Mapping[str, Deltas],
     examples: Mapping[str, Sequence[Mapping[str, Any]]],
     pad_id: int,
     steps: int,
     lr: float,
     seed: int,
-) -> dict[str, list[float]]:
-    """Learn per-member, per-module mixing coefficients by answer-only KL.
+) -> list[float]:
+    """Refine the decoded bank code `c` by answer-only teacher KL on `D_fit`.
 
-    `members[name][path] = (B_eff, A_eff)` are protected operators; each step
-    distills every pillar's specialist teacher on one of its fit examples.
+    `members[i][path] = (B_eff, A_eff)` are the protected bank operators and
+    `init` is the code decoded from the behavioral target. One coefficient per
+    member is shared by every path, so the result stays a single bank code.
     """
     import torch
 
     torch.manual_seed(seed)
     device = next(model.parameters()).device
-    paths = sorted(next(iter(members.values())))
-    coefs = {
-        name: torch.full((len(paths),), float(init[name]), device=device)
-        for name in members
-    }
-    for c in coefs.values():
-        c.requires_grad_(True)
-    optimizer = torch.optim.Adam(list(coefs.values()), lr=lr)
+    paths = sorted(members[0])
+    code = torch.tensor([float(c) for c in init], device=device, requires_grad=True)
+    optimizer = torch.optim.Adam([code], lr=lr)
     pillars = sorted(examples)
     for step in range(steps):
         optimizer.zero_grad(set_to_none=True)
@@ -300,30 +297,39 @@ def train_behavioral_decoder(
             with torch.no_grad(), DeltaHooks(model, teachers[pillar]):
                 t_logits = model(input_ids=ids, attention_mask=mask).logits
             student: dict[str, list[Term]] = {p: [] for p in paths}
-            for name, ops in members.items():
-                for i, path in enumerate(paths):
+            for i, ops in enumerate(members):
+                for path in paths:
                     b_eff, a_eff = ops[path]
-                    student[path].append(Term(b=b_eff, a=a_eff, coef=coefs[name][i]))
+                    student[path].append(
+                        Term(b=b_eff, a=a_eff, coef=float(scale) * code[i])
+                    )
             with DeltaHooks(model, student):
                 s_logits = model(input_ids=ids, attention_mask=mask).logits
             loss = _kl_on_answers(s_logits, t_logits, labels) / len(pillars)
             loss.backward()
         optimizer.step()
-    return {name: c.detach().cpu().tolist() for name, c in coefs.items()}
+    return [float(x) for x in code.detach().cpu().tolist()]
 
 
-def decoder_dense(
-    members: Mapping[str, Mapping[str, tuple[Any, Any]]],
-    coefs: Mapping[str, Sequence[float]],
+def combination_dense(
+    members: Sequence[Mapping[str, tuple[Any, Any]]],
+    coefs: Sequence[float],
+    scale: float = 1.0,
 ) -> dict[str, Any]:
-    """Dense `sum_k alpha_k E_k` per path from trained decoder coefficients."""
-    paths = sorted(next(iter(members.values())))
+    """Dense `scale * sum_i c_i B_i A_i` per path for one bank code."""
+    if len(members) != len(coefs) or not members:
+        raise ValueError("members and coefs must match and be non-empty.")
     out: dict[str, Any] = {}
-    for i, path in enumerate(paths):
+    for path in sorted(members[0]):
         acc = None
-        for name, ops in members.items():
+        for c, ops in zip(coefs, members, strict=True):
+            if float(c) == 0.0:
+                continue
             b_eff, a_eff = ops[path]
-            piece = float(coefs[name][i]) * (b_eff.float() @ a_eff.float())
+            piece = float(c) * (b_eff.float() @ a_eff.float())
             acc = piece if acc is None else acc + piece
-        out[path] = acc
+        if acc is None:
+            b_eff, a_eff = members[0][path]
+            acc = (b_eff.float() @ a_eff.float()) * 0.0
+        out[path] = float(scale) * acc
     return out

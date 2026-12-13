@@ -1,10 +1,15 @@
 """Generalist pipeline end to end on a tiny 2-layer causal LM (CPU).
 
-Two packs of four synthetic families run the full core: covariance
-calibration, the eight-member bank, MT-LoRA with exposure parity, Gate 0,
-the behavioral decoder, dev-tuned merges, the single dev freeze, then the
-quarantined panel with sandboxed LiveCodeBench items, the BF16
-materialize-and-reload of the frozen candidate, and the paired-bootstrap IUT.
+Two packs of four synthetic families run the full core: test reservation
+under the label custodian, covariance calibration, the whole-bank fit,
+MT-LoRA with whole-bank exposure parity, Gate 0, probe response vectors, the
+behavioral decoder grid, dev-tuned merges, the single dev freeze, then the
+quarantined panel where every arm goes through the same BF16
+materialize-and-reload path and the candidate is ONE persisted checkpoint.
+
+The stdlib tests pin the scorer false-positive witnesses, the cluster
+sign-flip IUT witness, the probe-conditioned decoder, the custodian seal,
+and the committed exposure index.
 """
 
 from __future__ import annotations
@@ -75,7 +80,7 @@ def test_generalist_core_end_to_end(tmp_path: Path) -> None:
     import torch
     from muat.data import PILLARS
     from muat.generalist_candidates import GeneralistConfig
-    from muat.generalist_data import SINGLE_NAMES, build_quarantine_buckets
+    from muat.generalist_data import build_quarantine_buckets
     from muat.generalist_runner import run_generalist_core
 
     tok = build_tokenizer(WORDS)
@@ -101,7 +106,9 @@ def test_generalist_core_end_to_end(tmp_path: Path) -> None:
         max_seq_len=48,
         n_calib=4,
         tau_grid=(1.0, 0.1),
-        decoder_steps=2,
+        n_probe=2,
+        decoder_ridges=(1.0,),
+        decoder_refine_steps=(0, 1),
         ta_lams=(1.0,),
         densities=(0.5,),
         merge_lams=(1.0,),
@@ -126,26 +133,209 @@ def test_generalist_core_end_to_end(tmp_path: Path) -> None:
     receipts = json.loads((tmp_path / "generalist_dev_receipts.json").read_text())
     confirm = json.loads((tmp_path / "generalist_confirmatory.json").read_text())
     assert receipts["test_opened"] is False
-    assert receipts["freeze"]["frozen_candidate"] == out["frozen_candidate"]
-    assert out["frozen_candidate"] in receipts["freeze"]["eligible_candidates"]
-    for pack in receipts["packs"]:
-        assert pack["mt_parity"]["data_matched_parity"] is True
-        assert set(SINGLE_NAMES) <= set(pack["gate0"])
+    freeze = receipts["freeze"]
+    assert freeze["frozen_candidate"] == out["frozen_candidate"] == "behavioral_decoder"
+    assert freeze["selection_pool"] == sorted(receipts["decoder_dev"])
+    assert len(receipts["decoder_dev"]) == 2
+    n_bank = N_PACKS * 7
+    assert len(receipts["bank_members"]) == n_bank
+    assert len(freeze["decoder_code"]) == len(freeze["hull_weights"]) == n_bank
+    assert receipts["mt_parity"]["data_matched_parity"] is True
+    assert receipts["mt_parity"]["n_bank_members"] == n_bank
+    assert len(receipts["behaviors"]) == n_bank
 
-    report = confirm["panel_report"]
-    assert report["per_bucket_hits"]["fit"] >= 1
-    assert report["n_kept"] == confirm["n_panel_items"] == report["n_candidates"] - 1
+    reservation = receipts["test_reservation"]
+    assert reservation["per_bucket_hits"]["fit"] >= 1
+    assert reservation["n_kept"] == reservation["n_candidates"] - 1
+    assert "reference" not in json.dumps(reservation)
     assert confirm["canaries"]["canaries_passed"] is True
-    assert len(out["checkpoints"]) == N_PACKS
-    for ckpt in out["checkpoints"]:
+
+    paths = out["evaluated_candidate_checkpoint_paths"]
+    assert len(paths) == 1 and Path(paths[0]).is_file()
+    assert Path(paths[0]).parent == tmp_path / "generalist_checkpoint"
+    n_reserved = confirm["panel_report"]["n_reserved"]
+    assert confirm["arm_checkpoints"]["candidate"]["n_items"] == n_reserved
+    for ckpt in confirm["arm_checkpoints"].values():
         assert ckpt["dtype"] == "bfloat16" and ckpt["max_reload_diff"] == 0.0
         assert len(ckpt["sha256"]) == 64
-    iut = out["iut"]
-    assert set(SINGLE_NAMES) <= set(iut["per_comparator"])
-    assert isinstance(iut["iut_passed"], bool)
+    singles = {f"pack{k}:single_{p}" for k in range(N_PACKS) for p in PILLARS}
+    required = {
+        "origin",
+        "static_hull_sum",
+        "mt_lora",
+        "task_arithmetic",
+        "ties",
+        "dare_ties",
+        "knots",
+        *singles,
+    }
+    assert set(out["iut_comparators"]) == required
+    assert set(confirm["probe_controls"]) == {"shuffled_probes", "constant_probes"}
+    assert isinstance(out["iut"]["iut_passed"], bool)
     for stats in out["arm_stats"].values():
-        assert stats["n_items"] == confirm["n_panel_items"]
+        assert stats["n_items"] == n_reserved
         assert 0.0 <= stats["cap_hit_rate"] <= 1.0
         assert 0.0 <= stats["answer_extraction_rate"] <= 1.0
     after = model.state_dict()
     assert all(torch.equal(before[k], after[k]) for k in before)
+
+
+def test_verified_scorers_reject_overlap_false_positives() -> None:
+    """ROUGE gives 1.0 to all three pairs; the verified scorers give 0.0."""
+    from muat.generalist_scoring import (
+        KIND_CODE,
+        KIND_EXACT,
+        KIND_NUMERIC,
+        infer_scorer_kind,
+        score_verified,
+    )
+
+    assert infer_scorer_kind({"reference": "+5"}) == KIND_NUMERIC
+    assert score_verified(KIND_NUMERIC, "-5", {"reference": "+5"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "1/7", {"reference": "1.7"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "1.7", {"reference": "1/7"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "so #### 5", {"reference": "+5"}) == 1.0
+    assert score_verified(KIND_NUMERIC, "x = 2/14", {"reference": "1/7"}) == 1.0
+    exact_gold = {"reference": "return x + y"}
+    assert score_verified(KIND_EXACT, "return x - y", exact_gold) == 0.0
+    code_gold = {
+        "interface": "functional",
+        "func_name": "add",
+        "tests": [{"input": "1\n2", "output": "3"}],
+    }
+    assert infer_scorer_kind(code_gold) == KIND_CODE
+    wrong = (
+        "```python\nclass Solution:\n    def add(self, x, y):\n"
+        "        return x - y\n```"
+    )
+    right = wrong.replace("x - y", "x + y")
+    assert score_verified(KIND_CODE, wrong, code_gold) == 0.0
+    assert score_verified(KIND_CODE, right, code_gold) == 1.0
+
+
+PILLARS_FIXED = ("coding", "science_math", "general_knowledge", "knowledge_work_if")
+
+
+def _witness_items() -> list:
+    """Wins in the first five clusters of one pillar, exact ties everywhere else."""
+    from muat.generalist_stats import ScoredItem
+
+    items = []
+    for p_idx, pillar in enumerate(PILLARS_FIXED):
+        for c in range(8):
+            for i in range(24):
+                tie = float(i % 2)
+                win = p_idx == 0 and c < 5
+                scores = {"cand": tie, "comp": tie}
+                if win:
+                    scores = {"cand": 1.0, "comp": 0.0}
+                items.append(
+                    ScoredItem(f"{pillar}:c{c}:i{i}", pillar, f"{pillar}:c{c}", scores)
+                )
+    return items
+
+
+def test_cluster_sign_flip_iut_rejects_five_cluster_witness() -> None:
+    """4 pillars x 8 clusters x 24 items, wins only in 5 clusters: p = 1/32."""
+    from muat.generalist_stats import (
+        confirmatory_iut,
+        exact_binomial_discordance_pvalue,
+    )
+
+    iut = confirmatory_iut(
+        _witness_items(), "cand", ["comp"], required=["comp"], alpha=0.01, n_boot=50
+    )
+    row = iut["per_comparator"]["comp"]
+    assert row["p_cluster_sign_flip"] == 1.0 / 32.0
+    assert row["n_informative_clusters"] == 5
+    assert row["p_item_discordance"] == 0.5**120
+    assert row["p_one_sided"] == 1.0 / 32.0
+    assert iut["iut_passed"] is False
+    assert exact_binomial_discordance_pvalue(0, 0) == 1.0
+    assert exact_binomial_discordance_pvalue(3, 1) == 5.0 / 16.0
+
+
+def test_equal_pillar_macro_is_not_micro() -> None:
+    from muat.generalist_stats import equal_pillar_macro
+
+    scores = {p: [1.0] for p in PILLARS_FIXED[:3]}
+    scores["knowledge_work_if"] = [0.0] * 9
+    assert equal_pillar_macro(scores) == 0.75
+
+
+def test_decoder_maps_probe_behavior_to_weight_update() -> None:
+    from muat.behavioral_decoder import (
+        PROBE_CONTROL_CONSTANT,
+        PROBE_CONTROL_SHUFFLED,
+        combine,
+        control_behaviors,
+        ridge_combination,
+        route_target_behavior,
+    )
+
+    bank = [
+        [1.0, 0.0, 0.2, 0.1],
+        [0.0, 1.0, 0.1, 0.3],
+        [0.3, 0.2, 1.0, 0.0],
+        [0.1, 0.4, 0.0, 1.0],
+        [0.5, 0.5, 0.5, 0.5],
+    ]
+    updates = [1.0, 10.0, 100.0, 1000.0, 10000.0]
+    blocks = {"a": [0, 1], "b": [2, 3]}
+    target = route_target_behavior(bank, blocks, {"a": 0, "b": 3})
+    assert target == [1.0, 0.0, 0.0, 1.0]
+    code = ridge_combination(bank, target, ridge=0.1)
+    moved = ridge_combination(bank, [1.0, 0.0, 0.5, 1.0], ridge=0.1)
+    assert abs(sum(code) - 1.0) < 1e-9
+    assert combine(code, updates) != combine(moved, updates)
+    shuffled = ridge_combination(
+        control_behaviors(bank, PROBE_CONTROL_SHUFFLED, seed=0), target, ridge=0.1
+    )
+    assert max(abs(a - b) for a, b in zip(code, shuffled, strict=True)) > 1e-6
+    constant = ridge_combination(
+        control_behaviors(bank, PROBE_CONTROL_CONSTANT, seed=0), target, ridge=0.1
+    )
+    assert all(abs(c - 0.2) < 1e-12 for c in constant)
+
+
+def test_custodian_seals_gold_until_freeze(tmp_path: Path) -> None:
+    from muat.generalist_custodian import (
+        LabelCustodian,
+        SealedLabelError,
+        load_opened_ledger,
+        record_opened_items,
+    )
+
+    row = {
+        "item_id": "fam:test0",
+        "pillar": "science_math",
+        "cluster_id": "fam",
+        "sub_benchmark": "fam",
+        "prompt": "2 + 3 = ?",
+        "gold": {"reference": "5"},
+    }
+    cust = LabelCustodian([row])
+    assert cust.sealed and cust.reservation[0]["scorer_kind"] == "numeric_exact"
+    assert "gold" not in cust.reservation[0]
+    try:
+        cust.gold("fam:test0")
+        raise AssertionError("gold must stay sealed before the dev freeze")
+    except SealedLabelError:
+        pass
+    cust.unseal("a" * 64)
+    assert cust.gold("fam:test0") == {"reference": "5"}
+    record_opened_items(tmp_path, cust.reservation, run_label="a" * 64)
+    assert load_opened_ledger(tmp_path)["item_ids"] == ["fam:test0"]
+
+
+def test_exposure_index_is_committed_and_required(tmp_path: Path) -> None:
+    from muat.generalist_custodian import exposed_livecodebench_ids, load_exposure_index
+
+    index = load_exposure_index()
+    assert index["n_items"] == 640
+    assert len(exposed_livecodebench_ids(index)) == 64
+    try:
+        load_exposure_index(tmp_path / "missing.json")
+        raise AssertionError("a missing exposure index must fail closed")
+    except FileNotFoundError:
+        pass

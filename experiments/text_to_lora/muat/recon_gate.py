@@ -1,8 +1,10 @@
 """Pre-benchmark dev gate for reconstruction-trained hypernetworks.
 
 For every trained medium and every held-out dev task this computes:
-- the cross-cosine matrix `M_ij = cos(dW_hat(c_i), dW_j)` and the
-  whole-assignment / source-group permutation anti-collapse gate,
+- the cross-cosine matrix `M_ij = cos(dW_hat(c_i), dW_j)`, the
+  output-output matrix `cos(dW_hat_i, dW_hat_j)`, and the gate that needs a
+  significant full-bijection group permutation test, a matched effect of at
+  least 0.02, non-collapsed outputs, and action errors below both references,
 - the normalized action error `||dW_hat - dW||^2 / ||dW||^2` next to the
   `origin` (zero update, error 1) and `train_mean` (mean training update)
   references,
@@ -186,9 +188,7 @@ def run_dev_gate(
     for medium, by_task in pred_factors.items():
         preds = [by_task[t] for t in dev_ids]
         matrix = compute_cross_cosine_matrix(preds, targets)
-        gate = evaluate_anti_collapse_gate(
-            matrix, source_groups=groups, alpha=alpha, seed=seed
-        )
+        output_matrix = compute_cross_cosine_matrix(preds, preds)
         errors = {
             t: normalized_action_errors(by_task[t], target_factors[t], train_mean)
             for t in dev_ids
@@ -197,9 +197,19 @@ def run_dev_gate(
             k: math.fsum(e[k] for e in errors.values()) / len(errors)
             for k in ("pred", "origin", "train_mean")
         }
+        gate = evaluate_anti_collapse_gate(
+            matrix,
+            output_cosine_matrix=output_matrix,
+            action_error_mean=mean_err,
+            source_groups=groups,
+            alpha=alpha,
+            seed=seed,
+        )
         entry: dict[str, Any] = {
             "gate": gate,
+            "gate_passed": gate["passed"],
             "cross_cosine_matrix": matrix,
+            "output_cosine_matrix": output_matrix,
             "action_error_per_task": errors,
             "action_error_mean": mean_err,
             "beats_train_mean": mean_err["pred"] < mean_err["train_mean"],

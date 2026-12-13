@@ -27,8 +27,6 @@ RUFF_THIRD_PARTY = (
     "muat_dropin",
     "t2l_tiny",
 )
-RELEASED_REPO = "SakanaAI/text-to-lora"
-RELEASED_SUBDIR = "trained_t2l/mistral_7b_t2l"
 
 
 def _tail(text: str, n: int = 6000) -> str:
@@ -101,19 +99,37 @@ def eval_published_job(
     cache_root: Path,
     *,
     revision: str | None,
+    backend: str,
+    benchmarks: str,
     descs_per_benchmark: int,
     eval_limit: int,
     batch_size: int,
     on_commit: Callable[[], None],
 ) -> dict[str, Any]:
-    """Released Mistral-7B T2L checkpoint on Sakana's 10 benchmarks, plus base."""
-    from huggingface_hub import HfApi, snapshot_download
+    """Pinned released Mistral-7B T2L checkpoint on Sakana's benchmarks, plus base.
 
-    from .benchmark_eval import run_released_checkpoint_eval
-    from .runtime import sha256_file
+    `backend="vllm"` is the exact upstream path (full splits, every evaluation
+    description); `backend="hf_peft"` is the labelled HF/PEFT port.
+    """
+    from huggingface_hub import snapshot_download
+
+    from .benchmark_eval import parse_benchmarks
+    from .released_checkpoint import (
+        RELEASED_REPO,
+        RELEASED_REVISION,
+        RELEASED_SUBDIR,
+        verify_released_digest,
+    )
 
     t0 = time.time()
-    resolved = HfApi().model_info(RELEASED_REPO, revision=revision).sha
+    if backend not in ("vllm", "hf_peft"):
+        raise ValueError(f"Unsupported backend {backend!r}.")
+    if backend == "vllm" and eval_limit != 0:
+        raise ValueError("The official vllm path scores full splits (eval_limit=0).")
+    resolved = revision or RELEASED_REVISION
+    if resolved != RELEASED_REVISION:
+        raise ValueError(f"Revision {resolved} is not the pinned {RELEASED_REVISION}.")
+    selected = parse_benchmarks(benchmarks)
     local = Path(
         snapshot_download(
             repo_id=RELEASED_REPO,
@@ -125,19 +141,28 @@ def eval_published_job(
     ckpt = local / RELEASED_SUBDIR / "hypermod.pt"
     if not ckpt.is_file():
         raise FileNotFoundError(f"Released checkpoint missing: {ckpt}")
+    digest = verify_released_digest(ckpt)
     on_commit()
-    out = run_released_checkpoint_eval(
-        ckpt,
-        run_dir,
-        descs_per_benchmark=descs_per_benchmark,
-        eval_limit=eval_limit,
-        batch_size=batch_size,
-        include_base=True,
-    )
+    if backend == "vllm":
+        from .benchmark_eval import run_official_vllm_eval
+
+        out = run_official_vllm_eval(ckpt.parent, run_dir, benchmarks=selected)
+    else:
+        from .benchmark_eval import run_released_checkpoint_eval
+
+        out = run_released_checkpoint_eval(
+            ckpt,
+            run_dir,
+            descs_per_benchmark=descs_per_benchmark,
+            eval_limit=eval_limit,
+            batch_size=batch_size,
+            include_base=True,
+            benchmarks=selected,
+        )
     summary = {
         "mode": "eval-published",
         "checkpoint": f"{RELEASED_REPO}@{resolved}:{RELEASED_SUBDIR}/hypermod.pt",
-        "checkpoint_sha256": sha256_file(ckpt),
+        "checkpoint_sha256": digest,
         "eval_limit": eval_limit,
         "descs_per_benchmark": descs_per_benchmark,
         **out,
@@ -163,9 +188,10 @@ def train_recon_job(
     descs_per_benchmark: int,
     eval_limit: int,
     batch_size: int,
+    official_repro_receipt: Path | None,
     on_commit: Callable[[], None],
 ) -> dict[str, Any]:
-    """Lots-of-LoRAs reconstruction training, dev gate, optional benchmarks."""
+    """Lots-of-LoRAs reconstruction training, dev gate, gated benchmarks."""
     from .recon_runner import run_train_recon
 
     t0 = time.time()
@@ -183,6 +209,7 @@ def train_recon_job(
         descs_per_benchmark=descs_per_benchmark,
         eval_limit=eval_limit,
         batch_size=batch_size,
+        official_repro_receipt=official_repro_receipt,
         on_commit=on_commit,
     )
     summary = {"mode": "train-recon", **out, "elapsed_sec": round(time.time() - t0, 3)}
@@ -203,7 +230,7 @@ def train_generalist_job(
     on_commit: Callable[[], None],
 ) -> dict[str, Any]:
     """Qwen2.5-1.5B multi-domain generalist: dev freeze, then one test pass."""
-    from .generalist_panel import run_train_generalist
+    from .generalist_entry import run_train_generalist
 
     t0 = time.time()
     out = run_train_generalist(

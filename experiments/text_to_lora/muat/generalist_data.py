@@ -4,7 +4,8 @@
 - Streams rows at each source's pinned `revision`, groups them by distinct
   normalized input, and cuts disjoint `fit` / `dev` / `test` pools.
 - Defines the per-pack adapter bank (four single-pillar, two pairs, one
-  skewed four-pillar mixture, one blind balanced reference) and draws
+  skewed four-pillar mixture; the blind balanced reference is calibration
+  only and not part of the decoder roster) and draws
   pillar-stratified training mixtures for each member.
 - Loads probe prompts, LiveCodeBench items for both grading interfaces, and
   the digest buckets used to quarantine the confirmatory panel.
@@ -220,8 +221,14 @@ def load_livecodebench_items(
     *,
     version_tag: str = "release_v1",
     revision: str | None = None,
+    exclude_question_ids: Iterable[str] = (),
 ) -> list[dict[str, Any]]:
-    """Stream LiveCodeBench items, alternating interfaces when both exist."""
+    """Stream LiveCodeBench items, alternating interfaces when both exist.
+
+    Items whose question id is in `exclude_question_ids` (already scored in an
+    earlier evaluation) are skipped before sampling.
+    """
+    excluded = {str(q) for q in exclude_question_ids}
     import datasets
 
     rows = datasets.load_dataset(
@@ -234,6 +241,8 @@ def load_livecodebench_items(
     )
     buckets: dict[str, list[dict[str, Any]]] = {"stdin": [], "functional": []}
     for row in rows:
+        if str(row.get("question_id")) in excluded:
+            continue
         item = parse_livecodebench_row(row)
         if item is not None and len(buckets[item["interface"]]) < n_items:
             buckets[item["interface"]].append(item)

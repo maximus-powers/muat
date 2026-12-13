@@ -7,15 +7,20 @@ Hugging Face Hub uploads). Job bodies live in `muat/remote_jobs.py`.
 Modes:
 - `preflight`: CPU container; `ruff check --select E9,F,I,B,UP,SIM`, the full
   pytest suite with `-W error::RuntimeWarning`, and the runner AST check.
-- `eval-published`: released `SakanaAI/text-to-lora` checkpoint
-  (`trained_t2l/mistral_7b_t2l/hypermod.pt`) generates one LoRA per eval
-  description; Sakana's 10 benchmarks run through the HF+PEFT backend, next to
-  the base Mistral-7B-Instruct-v0.2 (`--eval-limit` caps items per benchmark).
+- `eval-published`: the pinned released `SakanaAI/text-to-lora` checkpoint
+  (`trained_t2l/mistral_7b_t2l/hypermod.pt`, SHA-256 checked). The default
+  `--backend vllm` runs in a dedicated `vllm==0.5.4` image through the
+  vendored `eval_hypermod_checkpoint(full_eval=True, use_icl=False)` on full
+  splits (`--eval-limit 0`, every evaluation description) and is labelled
+  `Exact Upstream Repro`; `--backend hf_peft` is the labelled HF/PEFT port.
+  `--benchmarks` takes `all` or a comma-separated subset.
 - `train-recon`: pinned Lots-of-LoRAs download, embedding caches, vendored
-  `recon_trainer.train` per `--medium` (or `all`), dev gate receipts, and
-  optional `--eval-benchmarks` 4-column table.
-- `train-generalist`: Qwen2.5-1.5B-Instruct multi-domain generalist with a
-  single dev freeze and one quarantined confirmatory panel.
+  `recon_trainer.train` per `--medium` (or `all`), dev gate receipts, and,
+  with `--eval-benchmarks`, held-out benchmarks that open only if
+  `muat_probes` passes its dev gate (then the full roster is scored).
+- `train-generalist`: Qwen2.5-1.5B-Instruct generalist: one behavioral-decoded
+  BF16 checkpoint over the whole training family bank, one dev freeze, and
+  one quarantined confirmatory panel.
 
 Every run reserves against the shared billing registry first; when that
 registry exists and the reservation cannot be made, nothing is launched.
@@ -63,7 +68,6 @@ TRAIN_RECON_TIMEOUT_SEC = 10800
 GENERALIST_TIMEOUT_SEC = 10800
 STARTUP_TIMEOUT_SEC = 900
 A100_RATE_USD_HR = 3.50
-L4_RATE_USD_HR = 1.30
 
 EVALPLUS_PIN = (
     "evalplus @ git+https://github.com/evalplus/evalplus"
@@ -95,6 +99,31 @@ PIP_PINS: tuple[str, ...] = (
     "wandb>=0.18.0",
 )
 
+VLLM_PYTHON_VERSION = "3.11"
+VLLM_PIP_PINS: tuple[str, ...] = (
+    "vllm==0.5.4",
+    "transformers==4.46.2",
+    "peft==0.12.0",
+    "accelerate>=0.33.0",
+    "colorlog>=6.8.0",
+    "datasets>=3.1.0,<4",
+    "huggingface_hub>=0.26.0",
+    "inflect>=7.0.0",
+    "matplotlib>=3.8.0",
+    "numpy<2",
+    "pandas>=2.2.0",
+    "pyyaml>=6.0",
+    "rouge-score>=0.1.2",
+    "safetensors>=0.4.5",
+    "scipy>=1.13.0",
+    "termcolor>=2.4.0",
+    "torchmetrics>=1.4.0",
+    "tqdm>=4.66.0",
+    "wandb>=0.18.0",
+)
+VALID_BACKENDS: tuple[str, ...] = ("vllm", "hf_peft")
+DEFAULT_BENCHMARKS = "all"
+
 VALID_MODES: tuple[str, ...] = (
     "preflight",
     "eval-published",
@@ -121,6 +150,16 @@ def _run_dir(run_id: str, leaf: str) -> Path:
     if not run_id or "/" in run_id or run_id.startswith("."):
         raise ValueError(f"Invalid run_id {run_id!r}.")
     return VOLUME_ROOT / "runs" / run_id / leaf
+
+
+def _volume_path(relpath: str) -> Path | None:
+    """A path under `/vol` from a relative `--official-repro-receipt` value."""
+    if not relpath:
+        return None
+    rel = Path(relpath)
+    if rel.is_absolute() or ".." in rel.parts:
+        raise ValueError(f"Receipt path {relpath!r} must be relative to /vol.")
+    return VOLUME_ROOT / rel
 
 
 def _commit() -> None:
@@ -174,8 +213,30 @@ def _build_modal_image() -> Any:
     )
 
 
+def _build_vllm_image() -> Any:
+    """Upstream evaluation stack: `vllm==0.5.4` wheels exist for cp310/cp311."""
+    return (
+        modal.Image.debian_slim(python_version=VLLM_PYTHON_VERSION)
+        .apt_install("git")
+        .uv_pip_install(*VLLM_PIP_PINS, EVALPLUS_PIN)
+        .env(
+            {
+                "PYTHONHASHSEED": "0",
+                "TOKENIZERS_PARALLELISM": "false",
+                "WANDB_MODE": "disabled",
+            }
+        )
+        .add_local_dir(
+            str(EXPERIMENT_ROOT),
+            remote_path=str(REMOTE_EXPERIMENT_ROOT),
+            ignore=_IGNORE,
+        )
+    )
+
+
 if modal is not None:
     app = modal.App(APP_NAME, image=_build_modal_image())
+    eval_vllm_image = _build_vllm_image()
     run_volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
     hf_secret = modal.Secret.from_name("zeno-hf-token")
 else:  # pragma: no cover
@@ -188,6 +249,7 @@ else:  # pragma: no cover
             return lambda fn: fn
 
     app = _NoopApp()
+    eval_vllm_image = None
     run_volume = None
     hf_secret = None
 
@@ -210,6 +272,7 @@ def run_preflight_remote() -> dict[str, Any]:
 
 
 @app.function(
+    image=eval_vllm_image,
     gpu="A100-80GB",
     cpu=(GPU_CPU, GPU_CPU),
     memory=(GPU_MEM_MB, GPU_MEM_MB),
@@ -223,12 +286,14 @@ def run_eval_published_remote(
     run_id: str,
     *,
     approve_7b: bool,
+    backend: str,
+    benchmarks: str,
     descs_per_benchmark: int,
     eval_limit: int,
     batch_size: int,
     revision: str,
 ) -> dict[str, Any]:
-    """Released Mistral-7B T2L checkpoint on Sakana's 10 benchmarks, plus base."""
+    """Pinned released Mistral-7B T2L checkpoint on Sakana's benchmarks, plus base."""
     if not approve_7b:
         raise PermissionError("7B GPU evaluation requires --approve-7b.")
     _setup_remote_paths()
@@ -238,6 +303,8 @@ def run_eval_published_remote(
         _run_dir(run_id, "eval_published"),
         VOLUME_ROOT / "cache",
         revision=revision or None,
+        backend=backend,
+        benchmarks=benchmarks,
         descs_per_benchmark=descs_per_benchmark,
         eval_limit=eval_limit,
         batch_size=batch_size,
@@ -269,6 +336,7 @@ def run_train_recon_remote(
     descs_per_benchmark: int,
     eval_limit: int,
     batch_size: int,
+    official_repro_receipt: str,
     approve_7b: bool,
 ) -> dict[str, Any]:
     """Vendored `recon_trainer.train` on Lots-of-LoRAs, dev gate, benchmarks."""
@@ -293,12 +361,13 @@ def run_train_recon_remote(
         descs_per_benchmark=descs_per_benchmark,
         eval_limit=eval_limit,
         batch_size=batch_size,
+        official_repro_receipt=_volume_path(official_repro_receipt),
         on_commit=_commit,
     )
 
 
 @app.function(
-    gpu="L4",
+    gpu="A100-80GB",
     cpu=(GPU_CPU, GPU_CPU),
     memory=(GPU_MEM_MB, GPU_MEM_MB),
     timeout=GENERALIST_TIMEOUT_SEC,
@@ -331,65 +400,27 @@ def run_train_generalist_remote(
     )
 
 
-def _registry_candidates(anchor: Path | None = None) -> list[Path]:
-    """Shared billing registry locations, most authoritative first."""
-    name = BILLING_REGISTRY_RELPATH.name
-    paths = [
-        REPO_ROOT / BILLING_REGISTRY_RELPATH,
-        REPO_ROOT / ".local_agent_state" / name,
-    ]
-    if anchor is not None:
-        paths[:0] = [anchor, anchor.parent.parent / ".local_agent_state" / name]
-    return list(dict.fromkeys(paths))
-
-
 def _billing_guard(study_id: str) -> tuple[Any | None, Path | None]:
-    """`(guard, registry)`; `(None, None)` only when no registry exists anywhere.
-
-    Raises when a registry exists but the guard cannot be imported or has no
-    sub-cap for `study_id`, so a run is never launched unmetered by accident.
-    """
-    if str(REPO_ROOT) not in sys.path:
-        sys.path.insert(0, str(REPO_ROOT))
-    try:
-        from model_zoo.muat_lib.harness import billing_guard as bg
-    except ImportError as exc:
-        if any(p.is_file() for p in _registry_candidates()):
-            raise RuntimeError(f"Billing guard import failed: {exc}") from exc
-        return None, None
-    anchor = Path(bg.CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH)
-    resolved = bg.resolve_shared_billing_registry_path(REPO_ROOT)
-    found = [p for p in [resolved, *_registry_candidates(anchor)] if p.is_file()]
-    if not found:
-        print("No shared billing registry found; launching without reservation.")
-        return None, None
-    guard = bg.ProjectBillingGuard(found[0])
-    if study_id not in guard.load_registry().get("study_subcaps_usd", {}):
-        raise RuntimeError(f"Study {study_id!r} has no sub-cap in {found[0]}.")
-    return guard, found[0]
+    """`(guard, registry)`; see `runner_billing.resolve_billing_guard`."""
+    billing = _load_sibling("runner_billing")
+    return billing.resolve_billing_guard(
+        study_id, REPO_ROOT, BILLING_REGISTRY_RELPATH
+    )
 
 
 def _plan_spec(mode: str) -> tuple[str, int, float]:
     plans = {
         "preflight": (
-            "run_preflight_remote",
-            PREFLIGHT_TIMEOUT_SEC,
-            PREFLIGHT_RATE_USD_HR,
+            "run_preflight_remote", PREFLIGHT_TIMEOUT_SEC, PREFLIGHT_RATE_USD_HR
         ),
         "eval-published": (
-            "run_eval_published_remote",
-            EVAL_PUBLISHED_TIMEOUT_SEC,
-            A100_RATE_USD_HR,
+            "run_eval_published_remote", EVAL_PUBLISHED_TIMEOUT_SEC, A100_RATE_USD_HR
         ),
         "train-recon": (
-            "run_train_recon_remote",
-            TRAIN_RECON_TIMEOUT_SEC,
-            A100_RATE_USD_HR,
+            "run_train_recon_remote", TRAIN_RECON_TIMEOUT_SEC, A100_RATE_USD_HR
         ),
         "train-generalist": (
-            "run_train_generalist_remote",
-            GENERALIST_TIMEOUT_SEC,
-            L4_RATE_USD_HR,
+            "run_train_generalist_remote", GENERALIST_TIMEOUT_SEC, A100_RATE_USD_HR
         ),
     }
     if mode not in plans:
@@ -404,14 +435,17 @@ def main(
     medium: str = "gte",
     loss: str = "factor_l1",
     regime: str = "descriptions_only",
-    split_mode: str = "published",
+    split_mode: str = "clean_family_disjoint",
     epochs: int = 200,
     seed: int = 42,
     n_descs: int = 16,
     eval_benchmarks: bool = False,
     descs_per_benchmark: int = 3,
-    eval_limit: int = 100,
+    eval_limit: int = 0,
     batch_size: int = 16,
+    backend: str = "vllm",
+    benchmarks: str = DEFAULT_BENCHMARKS,
+    official_repro_receipt: str = "",
     revision: str = "",
     n_packs: int = 8,
     lcb_items: int = 40,
@@ -424,6 +458,10 @@ def main(
         raise ValueError(f"Unsupported --mode {mode!r}; use {VALID_MODES}")
     if mode in ("eval-published", "train-recon") and not approve_7b:
         raise PermissionError(f"Mode {mode!r} uses a 7B GPU and requires --approve-7b.")
+    if backend not in VALID_BACKENDS:
+        raise ValueError(f"Unsupported --backend {backend!r}; use {VALID_BACKENDS}")
+    if mode == "eval-published" and backend == "vllm" and eval_limit != 0:
+        raise ValueError("--backend vllm scores full splits; use --eval-limit 0.")
 
     ast_meta = verify_runner_ast()
     fn_name, timeout_sec, rate_usd = _plan_spec(mode)
@@ -460,6 +498,8 @@ def main(
             out = run_eval_published_remote.remote(
                 run_id,
                 approve_7b=approve_7b,
+                backend=backend,
+                benchmarks=benchmarks,
                 descs_per_benchmark=descs_per_benchmark,
                 revision=revision,
                 **common,
@@ -476,6 +516,7 @@ def main(
                 n_descs=n_descs,
                 eval_benchmarks=eval_benchmarks,
                 descs_per_benchmark=descs_per_benchmark,
+                official_repro_receipt=official_repro_receipt,
                 approve_7b=approve_7b,
                 **common,
             )

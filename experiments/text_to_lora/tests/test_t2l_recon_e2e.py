@@ -6,11 +6,16 @@ the upstream `train_outputs/sft/oracle_lora/<task>/` layout, so
 for the 479 Lots-of-LoRAs adapters. Every trained medium runs under every
 reconstruction loss, followed by the dev gate, the receipts, and a reload of
 one generated benchmark LoRA through the evaluation session.
+
+The stdlib tests pin the dev gate on the collapsed-output witness, the
+full-bijection permutation family, the benchmark-opening rule, and the
+column attribution of the comparison table.
 """
 
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -157,6 +162,11 @@ def test_recon_core_trains_every_medium(
     for medium in TRAINED_MEDIA:
         entry = receipts["gate"]["media"][medium]
         assert set(entry["action_error_mean"]) == {"pred", "origin", "train_mean"}
+        assert entry["gate_passed"] is receipts["gate_passed"][medium]
+        assert len(entry["output_cosine_matrix"]) == len(DEV_TASKS)
+        assert {"matched_effect", "output_diversity", "beats_train_mean_action"} <= set(
+            entry["gate"]["checks"]
+        )
         assert entry["dev_kl_mean"] >= -1e-6
         assert (run_dir / "hypermods" / medium / "hypermod.pt").is_file()
         (lora_dir,) = out["benchmark_lora_dirs"][medium][BENCH]
@@ -199,3 +209,137 @@ def test_recon_core_rejects_fit_cov_without_covariances(tmp_path: Path) -> None:
             run_dir=tmp_path,
             device="cpu",
         )
+
+
+def _unit(dim: int, i: int) -> list[float]:
+    return [1.0 if k == i else 0.0 for k in range(dim)]
+
+
+def _sq_dist(u: list[float], v: list[float]) -> float:
+    return math.fsum((a - b) ** 2 for a, b in zip(u, v, strict=True))
+
+
+def test_dev_gate_rejects_collapsed_output_witness() -> None:
+    """11 groups, `t_i = e_0 + e_i`, `h_i = e_0 + 0.001 e_i`: p = 1/2001, FAIL."""
+    from muat.eval import cosine_matrix_from_vectors, evaluate_anti_collapse_gate
+
+    n, dim = 11, 12
+    targets = [
+        [a + b for a, b in zip(_unit(dim, 0), _unit(dim, i), strict=True)]
+        for i in range(1, n + 1)
+    ]
+    outputs = [
+        [a + 0.001 * b for a, b in zip(_unit(dim, 0), _unit(dim, i), strict=True)]
+        for i in range(1, n + 1)
+    ]
+    mean_t = [math.fsum(t[k] for t in targets) / n for k in range(dim)]
+    norms = [_sq_dist(t, [0.0] * dim) for t in targets]
+    errors = {
+        "pred": math.fsum(
+            _sq_dist(h, t) / z for h, t, z in zip(outputs, targets, norms, strict=True)
+        ) / n,
+        "origin": 1.0,
+        "train_mean": math.fsum(
+            _sq_dist(mean_t, t) / z for t, z in zip(targets, norms, strict=True)
+        ) / n,
+    }
+    gate = evaluate_anti_collapse_gate(
+        cosine_matrix_from_vectors(outputs, targets),
+        output_cosine_matrix=cosine_matrix_from_vectors(outputs, outputs),
+        action_error_mean=errors,
+        source_groups=[f"family_{i}" for i in range(n)],
+        seed=0,
+    )
+    assert gate["p_one_sided"] == 1.0 / 2001.0
+    assert gate["checks"]["significant_specificity"] is True
+    assert gate["checks"]["matched_effect"] is False
+    assert gate["checks"]["output_diversity"] is False
+    assert gate["output_diversity"] < 1e-5
+    assert gate["checks"]["beats_origin_action"] is True
+    assert gate["checks"]["beats_train_mean_action"] is False
+    ratio = gate["normalized_action_error_ratios"]["vs_train_mean"]
+    assert abs(ratio - 1.0978011) < 1e-6
+    assert gate["passed"] is False
+
+
+def test_group_permutation_uses_full_bijections_with_fixed_points() -> None:
+    from muat.eval import assignment_permutation_pvalue
+
+    res = assignment_permutation_pvalue(
+        [[0.9 if i == j else 0.1 for j in range(3)] for i in range(3)],
+        source_groups=["a", "b", "c"],
+    )
+    assert res["n_permutations"] == 6
+    assert res["p_one_sided"] == 1.0 / 6.0
+    assert res["permutation_family"] == "full_group_bijections_S_G_with_fixed_points"
+
+
+def test_split_roles_label_published_split_as_replication_only() -> None:
+    from muat.data import load_lots_of_loras_split
+    from muat.recon_training import resolve_split
+
+    doc = load_lots_of_loras_split()
+    assert resolve_split(doc, "published")["role"] == "replication_only"
+    clean = resolve_split(doc, "clean_family_disjoint")
+    assert clean["role"] == "primary_transfer_gate"
+    assert (len(clean["train"]), len(clean["dev"])) == (402, 28)
+    groups = clean["groups"]
+    assert not {groups[t] for t in clean["train"]} & {groups[t] for t in clean["dev"]}
+
+
+def _gate_run(gate_passed: dict) -> tuple[dict, list[str], dict]:
+    from muat.recon_report import run_gated_benchmarks
+
+    scored: list[str] = []
+    persisted: dict = {}
+
+    def score(medium: str) -> dict:
+        scored.append(medium)
+        return {"scores": {"arc_easy": 50.0, "avg": 50.0}}
+
+    out = run_gated_benchmarks(
+        gate_passed,
+        requested=True,
+        score_medium=score,
+        persist=lambda name, payload: persisted.__setitem__(name, dict(payload)),
+    )
+    return out, scored, persisted
+
+
+def test_benchmarks_stay_closed_when_active_medium_fails_dev_gate() -> None:
+    from muat.probes import TRAINED_MEDIA
+    from muat.recon_report import STATUS_OPENED, STATUS_SKIPPED_GATE
+
+    failing = {m: m != "muat_probes" for m in TRAINED_MEDIA}
+    out, scored, persisted = _gate_run(failing)
+    assert scored == []
+    assert out["benchmarks_opened"] is False
+    assert out["benchmark_status"] == STATUS_SKIPPED_GATE
+    assert persisted["benchmark_decision"]["benchmark_status"] == STATUS_SKIPPED_GATE
+
+    passing = {m: m in ("muat_probes", "gte") for m in TRAINED_MEDIA}
+    out, scored, _ = _gate_run(passing)
+    assert out["benchmark_status"] == STATUS_OPENED
+    assert scored == [*TRAINED_MEDIA, "origin"]
+    assert set(out["benchmark_scores"]) == {*TRAINED_MEDIA, "origin"}
+
+
+def test_comparison_table_keeps_reference_repro_and_adapted_apart() -> None:
+    from muat.recon_report import build_recon_comparison_table
+
+    table = build_recon_comparison_table(
+        official_repro={"arc_easy": 88.0},
+        official_label="Exact Upstream Repro",
+        adapted={"gte": {"arc_easy": 70.0}, "muat_probes": {"arc_easy": 71.0}},
+        split_role="primary_transfer_gate",
+    )
+    groups = {c["key"]: c["group"] for c in table["columns"]}
+    assert groups["paper_readme_reference"] == "reference_r8_sft"
+    assert groups["official_checkpoint_repro"] == "official_r8_release"
+    for key in ("gte", "passive_backbone", "muat_probes", "shuffled", "constant"):
+        assert groups[key] == "adapted_r16_lol_recon"
+    assert groups["origin"] == "adapted_r16_lol_recon"
+    row = next(r for r in table["rows"] if r["benchmark"] == "arc_easy")
+    assert row["official_checkpoint_repro"] == 88.0 and row["gte"] == 70.0
+    assert row["constant"] is None
+    assert "Upstream Repro |" not in table["markdown"]

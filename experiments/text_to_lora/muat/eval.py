@@ -1,4 +1,4 @@
-"""Evaluation helpers, answer-only masking, anti-collapse gate, and tables."""
+"""Evaluation helpers, answer-only masking, and the pre-benchmark dev gate."""
 
 from __future__ import annotations
 
@@ -32,97 +32,6 @@ BENCHMARK_LABELS: dict[str, str] = {
     "winogrande": "WG",
     "humaneval": "HE",
     "mbpp": "MBPP",
-}
-
-# Reference attribution map explicitly separating:
-# 1. Authors' retrained GitHub README release (UPSTREAM_README.md lines 166-190,
-#    checkpoint `trained_t2l/mistral_7b_t2l/hypermod.pt`).
-# 2. Original paper SFT Table 2 (arXiv:2506.06105).
-# 3. Original paper Reconstruction Table 6 (arXiv:2506.06105).
-REFERENCE_SOURCE_NOTES: dict[str, str] = {
-    "github_readme_retrained": (
-        "Retrained Mistral-7B-Instruct-v0.2 release table from SakanaAI/"
-        "text-to-lora README.md:166-190 (commit 8ba77493, checkpoint "
-        "trained_t2l/mistral_7b_t2l/hypermod.pt, r=8 [q_proj, v_proj])."
-    ),
-    "paper_sft_table2": (
-        "Original arXiv:2506.06105 Table 2 SFT-trained T2L results (distinct "
-        "package versions from the retrained GitHub release)."
-    ),
-    "paper_recon_table6": (
-        "Original arXiv:2506.06105 Table 6 reconstruction-trained T2L results "
-        "(evaluated on seen/unseen oracle LoRAs and zero-shot benchmarks)."
-    ),
-}
-
-# Published Mistral-7B-Instruct-v0.2 retrained GitHub release scores
-# (UPSTREAM_README.md lines 166-190, commit 8ba77493).
-PUBLISHED_MISTRAL_7B_METRICS: dict[str, dict[str, float]] = {
-    "Mistral-7B": {
-        "arc_challenge": 65.79,
-        "arc_easy": 77.74,
-        "boolq": 71.56,
-        "gsm8k": 41.02,
-        "hellaswag": 49.64,
-        "openbookqa": 54.20,
-        "piqa": 72.96,
-        "winogrande": 45.07,
-        "humaneval": 39.02,
-        "mbpp": 42.61,
-        "avg": 55.96,
-    },
-    "Mistral-7B w/ ICL": {
-        "arc_challenge": 72.01,
-        "arc_easy": 86.03,
-        "boolq": 71.80,
-        "gsm8k": 41.02,
-        "hellaswag": 59.15,
-        "openbookqa": 65.60,
-        "piqa": 76.33,
-        "winogrande": 58.09,
-        "humaneval": 39.02,
-        "mbpp": 41.35,
-        "avg": 61.04,
-    },
-    "MT LoRA (eval #1)": {
-        "arc_challenge": 76.54,
-        "arc_easy": 89.27,
-        "boolq": 85.23,
-        "gsm8k": 46.47,
-        "hellaswag": 67.11,
-        "openbookqa": 72.40,
-        "piqa": 82.81,
-        "winogrande": 62.51,
-        "humaneval": 39.02,
-        "mbpp": 45.36,
-        "avg": 66.67,
-    },
-    "T2L (eval #1)": {
-        "arc_challenge": 77.42,
-        "arc_easy": 89.20,
-        "boolq": 84.62,
-        "gsm8k": 44.02,
-        "hellaswag": 67.08,
-        "openbookqa": 75.07,
-        "piqa": 82.32,
-        "winogrande": 63.14,
-        "humaneval": 38.62,
-        "mbpp": 48.71,
-        "avg": 67.02,
-    },
-    "T2L (eval #2)": {
-        "arc_challenge": 77.42,
-        "arc_easy": 89.20,
-        "boolq": 84.62,
-        "gsm8k": 44.20,
-        "hellaswag": 67.07,
-        "openbookqa": 75.07,
-        "piqa": 82.32,
-        "winogrande": 63.14,
-        "humaneval": 38.62,
-        "mbpp": 48.87,
-        "avg": 67.05,
-    },
 }
 
 _LORA_QKV_RE = re.compile(
@@ -384,6 +293,7 @@ def assignment_permutation_pvalue(
     return {
         "observed_stat": observed,
         "method": method,
+        "permutation_family": "full_group_bijections_S_G_with_fixed_points",
         "n_tasks": n,
         "n_groups": n_groups,
         "n_permutations": n_perm_used,
@@ -465,24 +375,57 @@ def compute_cross_cosine_matrix(
     return matrix
 
 
+def cosine_matrix_from_vectors(
+    left: Sequence[Sequence[float]], right: Sequence[Sequence[float]]
+) -> list[list[float]]:
+    """Plain cosine matrix between two lists of flat vectors (stdlib)."""
+
+    def _norm(v: Sequence[float]) -> float:
+        return math.sqrt(math.fsum(float(x) * float(x) for x in v))
+
+    out: list[list[float]] = []
+    for u in left:
+        nu = _norm(u)
+        row = []
+        for v in right:
+            den = nu * _norm(v)
+            dot = math.fsum(float(a) * float(b) for a, b in zip(u, v, strict=True))
+            row.append(0.0 if den <= 0.0 else max(-1.0, min(1.0, dot / den)))
+        out.append(row)
+    return out
+
+
+def _mean_offdiag(matrix: Sequence[Sequence[float]]) -> float:
+    n = len(matrix)
+    vals = [float(matrix[i][j]) for i in range(n) for j in range(n) if i != j]
+    return math.fsum(vals) / len(vals)
+
+
 def evaluate_anti_collapse_gate(
     cross_cosine_matrix: Sequence[Sequence[float]],
     *,
+    output_cosine_matrix: Sequence[Sequence[float]] | None = None,
+    action_error_mean: Mapping[str, float] | None = None,
     source_groups: Sequence[str] | None = None,
     alpha: float = 0.01,
+    min_effect: float = 0.02,
+    min_output_diversity: float = 0.02,
     collapse_offdiag_threshold: float = 0.95,
     min_diag_cosine: float = 0.05,
     n_permutations: int = 2000,
     seed: int = 0,
 ) -> dict[str, Any]:
-    """Pre-benchmark dev anti-collapse alignment gate on `M_ij`.
+    """Pre-benchmark dev gate on `M_ij = cos(dW_hat(c_i), dW_j)`.
 
-    Tests diagonal specificity via whole-assignment / source-group permutations
-    of `mean_i M_{i, pi(i)}` (never independent edge sign-flips). Passes only when:
-    1. Mean diagonal alignment exceeds `min_diag_cosine` (non-trivial signal),
-    2. Off-diagonal mean does not collapse (`mean_offdiag < threshold`),
-    3. Diagonal beats off-diagonal mean (`mean_diag - mean_offdiag > 0`), and
-    4. Whole-assignment permutation `p_one_sided < alpha`.
+    Passes only when all of these hold (missing inputs fail closed):
+    (a) full-bijection `S_G` group permutation `p_one_sided < alpha`,
+    (b) matched-vs-swapped effect `mean_diag - mean_offdiag >= min_effect`,
+    (c) decoded outputs are not collapsed:
+        `1 - mean_offdiag(cos(dW_hat_i, dW_hat_j)) >= min_output_diversity`,
+    (d) the prediction's mean normalized action error is strictly below both
+        the no-op update (`origin`) and the train-mean update,
+    plus the floor checks `mean_diag > min_diag_cosine` and
+    `mean_offdiag < collapse_offdiag_threshold`.
     """
     n = len(cross_cosine_matrix)
     if n < 2 or any(len(row) != n for row in cross_cosine_matrix):
@@ -508,12 +451,34 @@ def evaluate_anti_collapse_gate(
     mean_diag = math.fsum(diags) / n
     mean_offdiag = math.fsum(all_offdiags) / len(all_offdiags)
     max_offdiag = max(all_offdiags)
+    effect = mean_diag - mean_offdiag
+
+    diversity = None
+    if output_cosine_matrix is not None:
+        if len(output_cosine_matrix) != n:
+            raise ValueError("output_cosine_matrix must match the task count.")
+        diversity = 1.0 - _mean_offdiag(output_cosine_matrix)
+    err = dict(action_error_mean or {})
+    ratios: dict[str, float | None] = {}
+    if {"pred", "origin", "train_mean"} <= set(err):
+        ratios = {
+            name: err["pred"] / err[ref] if err[ref] > 0 else None
+            for name, ref in (("vs_origin", "origin"), ("vs_train_mean", "train_mean"))
+        }
+
+    def _below_one(key: str) -> bool:
+        val = ratios.get(key)
+        return val is not None and val < 1.0
 
     checks = {
         "diag_above_floor": mean_diag > min_diag_cosine,
         "offdiag_not_collapsed": mean_offdiag < collapse_offdiag_threshold,
         "margin_positive": mean_margin > 0.0,
         "significant_specificity": perm["p_one_sided"] < alpha,
+        "matched_effect": effect >= min_effect,
+        "output_diversity": diversity is not None and diversity >= min_output_diversity,
+        "beats_origin_action": _below_one("vs_origin"),
+        "beats_train_mean_action": _below_one("vs_train_mean"),
     }
     return {
         "passed": all(checks.values()),
@@ -523,68 +488,12 @@ def evaluate_anti_collapse_gate(
         "mean_diag": mean_diag,
         "mean_offdiag": mean_offdiag,
         "max_offdiag": max_offdiag,
+        "matched_effect": effect,
+        "output_diversity": diversity,
+        "normalized_action_error_ratios": ratios,
         "mean_specificity_margin": mean_margin,
         "p_one_sided": perm["p_one_sided"],
         "permutation_method": perm["method"],
+        "permutation_family": perm["permutation_family"],
         "n_permutations": perm["n_permutations"],
-    }
-
-
-def build_four_column_comparison_table(
-    *,
-    upstream_repro: Mapping[str, float] | None = None,
-    muat_probes: Mapping[str, float] | None = None,
-    muat_ablations: Mapping[str, float] | None = None,
-    published_row: str = "T2L (eval #1)",
-) -> dict[str, Any]:
-    """Render the 4-column benchmark comparison table (JSON + Markdown).
-
-    Explicitly anchors Column 1 to the authors' retrained GitHub README release
-    (`UPSTREAM_README.md:166-190`, `r=8, [q_proj, v_proj]`) and distinguishes
-    Column 2 (exact released checkpoint / upstream code repro) from Columns 3-4
-    (adapted factorized `Lots-of-LoRAs` `r=16, [k_proj, q_proj, v_proj]` runs).
-    """
-    pub = PUBLISHED_MISTRAL_7B_METRICS[published_row]
-    columns = (
-        ("Paper / README Published", pub),
-        ("Upstream Repro", upstream_repro or {}),
-        ("Upstream + MUAT Probes", muat_probes or {}),
-        ("Upstream + MUAT Ablations", muat_ablations or {}),
-    )
-
-    def _fmt(mapping: Mapping[str, float], key: str) -> str:
-        val = mapping.get(key)
-        return f"{val:.2f}" if isinstance(val, (int, float)) else "TBD"
-
-    header = (
-        "| Benchmark | Paper / README Published | Upstream Repro | "
-        "Upstream + MUAT Probes | Upstream + MUAT Ablations |"
-    )
-    sep = "|---|---:|---:|---:|---:|"
-    lines = [header, sep]
-    rows: list[dict[str, Any]] = []
-    for bench in (*BENCHMARK_ORDER, "avg"):
-        label = "AVG" if bench == "avg" else BENCHMARK_LABELS[bench]
-        vals = [col_map.get(bench) for _, col_map in columns]
-        rows.append(
-            {
-                "benchmark": bench,
-                "label": label,
-                "paper_published": vals[0],
-                "upstream_repro": vals[1],
-                "muat_probes": vals[2],
-                "muat_ablations": vals[3],
-            }
-        )
-        lines.append(
-            f"| {label} | "
-            + " | ".join(_fmt(col_map, bench) for _, col_map in columns)
-            + " |"
-        )
-
-    return {
-        "published_reference_row": published_row,
-        "reference_sources": REFERENCE_SOURCE_NOTES,
-        "rows": rows,
-        "markdown": "\n".join(lines),
     }
