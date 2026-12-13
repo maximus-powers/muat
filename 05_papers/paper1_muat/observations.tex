@@ -1,0 +1,85 @@
+\subsection{What finite observations determine}\label{sec:probes}
+There are two distinct questions about a probe set. How far is an
+unobserved point from the set? How far apart can two targets be when their
+observations are compatible with the same measurement?
+
+\begin{prop}[Coverage and ambiguity]\label{prop:coverage}
+Let \(D\subset X\) in a pseudometric space. Let \(f,g:X\to\R\) be
+\(L\)-Lipschitz on \(X\), and \(L,h,e\ge0\). Suppose that every \(x\in D\)
+lies within \(h\) of one of finitely many probes \(p_i\), and
+\(\abs{f(p_i)-g(p_i)}\le e\) for each \(i\). Then
+\(\abs{f(x)-g(x)}\le e+2Lh\) throughout \(D\).
+
+More generally, fix an admissible set \(A\), an observation map \(O\), a
+real-valued discrepancy \(d_S\), and a measurement \(s\) at tolerance \(\eta\).
+Let \(\theta_1,\theta_2\) belong to
+\(\{\theta\in A:d_S(O(\theta),s)\le\eta\}\).
+Let \(b_i=T(R(\theta_i))\) in a pseudometric behavior space. For every
+receiving weight \(w\),
+\[
+ \tfrac12 d(b_1,b_2)\le
+ \max\{d(R_*(w),b_1),d(R_*(w),b_2)\}.
+\]
+\end{prop}
+\begin{proof}
+Insert \(f(p_i)\) and \(g(p_i)\) between \(f(x)\) and \(g(x)\) for a
+probe within \(h\) of \(x\). For the second assertion use \(R_*(w)\) as
+the intermediate point in the triangle inequality for \(b_1,b_2\).
+\end{proof}
+
+Choosing the next observation to reduce \(h\) tightens the first bound
+when \(L>0\). The second bound gives a separate reason to choose a probe
+at which two candidate subjects differ. Three examples delimit these criteria.
+Every linear \(E:\R^k\to\R^M\) with \(M<k\) has a nonzero kernel vector,
+so it identifies two distinct coefficients. Even for \(k=M=2\), the probes
+\((1,0),(2,0)\) applied to \(x\mapsto z\cdot x\) cannot distinguish
+\(z=(0,0)\) from \(z=(0,1)\). Finally, on any set with decidable equality,
+if \(x_*\) was not queried, the zero function and the indicator of
+\(\{x_*\}\) agree on every probe and differ by one at \(x_*\).
+Coverage controls this last ambiguity only through a regularity hypothesis.
+
+\subsection{Choosing representatives}\label{sec:representatives}
+A behavioral observation is well defined on a realization fiber. Choosing
+weights continuously from all such fibers presents a different problem.
+
+\begin{prop}[Ordering a pair]\label{prop:pair}
+There is no continuous map on ordered pairs of points in \(\R^2\) that
+is invariant under interchange and always returns one of the two orderings.
+Nevertheless the exact bilinear rows
+\(w_\pm=(1,v,u,uv,\pm1)\), for \((u,v)\in I^2\), admit the fixed anchor
+assignment of Theorem~\ref{thm:main} with margin four. Either ordering
+realizes \(B_{u,v}\) at every matrix and scalar input. The arithmetic mean
+of the two ordered arrays minimizes the sum of squared distances to them,
+yet realizes zero at \((0,1)\) (zero matrix, unit scalar), where
+\(B_{u,v}=1/2\).
+\end{prop}
+\begin{proof}
+Let \(a(t)=(1-2t,t(1-t))\) for \(0\le t\le1\). The two points
+\(a(t),-a(t)\) stay distinct and exchange places between the endpoints.
+By continuity, the choice of which point comes first is locally constant
+along the path, hence constant. Interchange invariance requires opposite
+choices at the endpoints. For the bilinear rows, interchange merely
+reorders the two summands. The midpoint minimizes the quadratic loss by
+completing the square in each entry. Averaging cancels the last coordinate
+of each row; its two rectifiers then both vanish at the stated input.
+\end{proof}
+
+\paragraph{Scaling and change of basis.}
+In a one-hidden-layer ReLU network, let \(a_i,b_i,c_i\) denote incoming
+row, bias and outgoing column of unit \(i\). Permuting the units and
+replacing each triple by \((s_i a_i,s_i b_i,c_i/s_i)\), \(s_i>0\),
+preserves every output and the sorted multiset of
+\(\|c_i\|^2(\|a_i\|^2+b_i^2)\). This follows from positive homogeneity.
+One scalar unit with \(a=c=1,b=0\) retains balanced energy one while the
+raw squared sum \(s^2+s^{-2}\) exceeds any prescribed positive bound.
+
+For real square matrices with \(MN=I\), replacing \((W_Q,W_K)\) by
+\((W_QM,W_KN^\top)\) preserves each logit
+\(q^\top W_QW_K^\top k\). With an intervening matrix \(J\) the same
+argument requires \(MJ=JM\) to pass \(M\) through \(J\). For the quarter
+turn \(J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\),
+\(M=\operatorname{diag}(2,1)\), identity weights and \(q=e_1,k=e_2\)
+(in one-based indexing), the logit changes from \(-1\) to \(-2\).
+Simultaneously negating both weights preserves even the intervening-matrix
+logit, although averaging the two representatives annihilates the query
+matrix.

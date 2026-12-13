@@ -1,8 +1,10 @@
 import MuatSynthesis
+import MuatExtensions
 
 namespace Muat.PaperOne
 
 open Muat.ProbeTomography Muat.SymmetryCollapse Muat.AdditiveSuperposition Muat.Synthesis
+open Muat.ComputeLeverage Muat.Extensions
 
 -- These type ascriptions check the statements as well as the declaration names.
 example : ProbeGaugeAndCrossArchInvariantStmt := probe_gauge_and_cross_arch_invariant
@@ -14,6 +16,25 @@ example : OneScalarSquareLowerBoundStmt := one_scalar_square_lower_bound
 example : AxisOnlyInteractionNonIdentifiabilityStmt := axis_only_interaction_non_identifiability
 example : Witness2WidthOneCapacityFloorStmt := witness2_width_one_capacity_floor
 example : DiscreteQuantizedTargetFloorStmt := discrete_quantized_target_floor
+
+example : LipschitzFillDistanceBoundStmt := lipschitz_fill_distance_bound
+example : FiberRadiusPointwiseLowerBoundStmt := fiber_radius_pointwise_lower_bound
+example : ProbeLowerBoundCollisionStmt := probe_lower_bound_collision
+example : CollinearProbeCollisionStmt := collinear_probe_collision
+example : DropSmoothnessSpikeStmt := drop_smoothness_spike_counterexample
+example : NoContinuousS2QuotientSection2DStmt := no_continuous_s2_quotient_section_2d
+example : Witness2S2CollapseAndGap4LiftStmt := witness2_s2_collapse_and_gap4_lift
+example : AttentionHeadGaugeScopeStmt := attention_head_gauge_scope
+example : BalancedReLUGaugeInvarianceVsRawWeightFragilityStmt := balanced_relu_gauge_invariance_vs_raw_weight_fragility
+example : QuantizationCellMarginWeightCollapseVsHNormStmt := quantization_cell_margin_weight_collapse_vs_h_norm
+example : QuantizedSubjectEncoderTrainingTransferToFp32BoundStmt := quantized_subject_encoder_training_transfer_to_fp32_bound
+example : DualModeAndOrderedHistoryStmt := dual_mode_and_ordered_history
+example : PreTuningJacobianCertificateStmt := pre_tuning_jacobian_certificate
+example : SubdomainWeightedDualGramWoodburyEquivalenceAndImbalanceCrowdingStmt := subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding
+example : PreEditMRISubspaceCosineMinNormBlowupBoundStmt := pre_edit_mri_subspace_cosine_min_norm_blowup_bound
+example : SubspaceEditErrorDecompositionStmt := subspace_edit_error_decomposition
+example : SubspaceBreakEvenLawStmt := subspace_break_even_law
+example : SubspaceApproximationFloorStmt := subspace_approximation_floor
 
 theorem common_precision (ε : ℝ) (hε : 0 < ε) :
     ∃ m : ℕ, 1 ≤ m ∧ 5 / (4 * (m : ℝ)^2) < ε ∧ 1 / (8 * (m : ℝ)^2) < ε := by

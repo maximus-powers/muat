@@ -1,0 +1,172 @@
+\subsection{Quantized observations and perturbation of a decoder}\label{sec:quant}
+Fix a mesh \(\Delta>0\), and round each real weight by
+\(Q_\Delta(w)=\Delta\lfloor w/\Delta+1/2\rfloor\).
+Two distinct matrices strictly within \(\Delta/2\), entry by entry, of
+the same integer grid matrix \(\Delta K\) have identical rounded matrices.
+Every encoder of those rounded matrices therefore has identical outputs.
+Such pairs exist whenever both matrix dimensions are positive. In any
+column containing a differing entry, an input supported on that column can
+make the squared distance between the two original outputs exceed any
+prescribed \(M>0\), simply by scaling the input.
+
+For a fixed probe matrix \(H\) (one input per row) the actual error instead
+has an exact expression. With \(E=Q_\Delta(W)-W\),
+\begin{equation}\label{eq:quantgram}
+ \|EH^\top\|_F^2=\sum_{i,j,k} E_{ij}(H^\top H)_{jk}E_{ik}.
+\end{equation}
+Expanding the square proves the identity. At spacing one, \(W=(1/4,-1/4)\)
+rounds to zero, yet for \(H=(1,1)\) the observed error is exactly zero.
+The grid controls which weights coincide; the probe Gram matrix controls
+which changes affect the observations.
+
+\begin{prop}[Transfer between two linear fits]\label{prop:transfer}
+Suppose \(Aw=b\), \((A+E_A)w_q=b'\) over \(\R^d\). Write
+\(r=b'-b-E_Aw\). For any further perturbation \(e\) and test vector \(s\),
+\[
+ (A+E_A)(w_q-w)=r,\qquad
+ |\langle w_q+e-w,s\rangle|\le(\|w_q-w\|+\|e\|)\|s\|.
+\]
+If \(\lambda>0\) and \(\langle v,(A+E_A)v\rangle\ge\lambda\|v\|^2\)
+for every \(v\), then \(\|w_q-w\|\le\|r\|/\lambda\).
+\end{prop}
+\begin{proof}
+Subtract the two equations, and apply Cauchy--Schwarz. With \(v=w_q-w\)
+the last hypothesis gives \(\lambda\|v\|^2\le\|v\|\|r\|\); handle \(v=0\)
+separately. For a ridge normal matrix \(\widetilde S^\top\widetilde S+
+\lambda I\) the hypothesis follows from \(\|\widetilde S v\|^2\ge0\).
+\end{proof}
+
+The distinction between raw and observed design matrices already occurs for
+\[
+ W=\begin{pmatrix}2&1/3\\-1&2/3\end{pmatrix},\qquad
+ H_{\rm probe}=e_1,\quad s_{\rm test}=e_2 ,
+\]
+with one-based coordinates, labels \(y=We_1\), and unit rounding.
+The rounded and original designs have identical first columns. In a ridge
+fit from the full two-column designs, the original columns are orthogonal
+and the fitted coefficient on \(e_2\) is zero. The rounded columns
+\((2,-1)^\top,(0,1)^\top\) have nonzero inner product; solving the
+normal equations gives a nonzero coefficient on \(e_2\) for every
+\(\lambda>0\). Fitting on the single observed column gives identical ridge
+coefficients and identical predictions on every test weight. Ordinary least
+squares on that column recovers \(w_{\rm test}\cdot e_1\) exactly for every
+\(w_{\rm test}\). These are statements about real matrices and a specified
+quantizer; no floating-point arithmetic model enters the proof.
+
+\subsection{Sequential edits and protected directions}\label{sec:sequential}
+If \(S\) is constant on realization fibers, two distinct equivalent weights
+have the same signature. A deterministic function of this signature cannot
+return each original weight. A residual update
+\(\theta\mapsto\theta+\delta(\theta,q)\) returns the supplied
+\(\theta\) at zero request if \(\delta(\theta,0)=0\) for every \(\theta\).
+The distinction matters when a second edit acts on the result of the first.
+For \(A(x,y)=(x+1,y)\) and \(B(x,y)=(x,y+x)\), \(BA(0,0)=(1,1)\)
+whereas \(AB(0,0)=(1,0)\). Even commuting maps \(x\mapsto2x\) and
+\(x\mapsto3x\) give six at one; adding their two increments measured at
+one gives four. For two fixed translations the sum of these increments
+does equal the composed translation.
+
+\begin{prop}[Protected variation along a step]\label{prop:step}
+Let \(z,v\in\R^k\), \(H\ge0\), and suppose the target gain
+\(J(z+v)-J(z)\ge\alpha>0\). Suppose \(t\mapsto g(z+tv)\) has derivative
+\(d(t)\) at every \(t\in[0,1]\), with \(d(0)=0\) and
+\(|d(t)-d(0)|\le Ht\|v\|^2\). The prescribed gain then coexists with
+\(\abs{g(z+v)-g(z)}\le H\|v\|^2/2\).
+\end{prop}
+\begin{proof}
+Add and subtract \(Ht^2\|v\|^2/2\) along the segment. The resulting
+derivative signs bound the endpoint change on either side. In the two-ray
+family an exact recompile at \((u+\alpha,v_0)\) from \((u,v_0)\in I^2\),
+\(0<\alpha\le1-u\), gains \(\alpha\) at \((1,0)\) and has zero derivative
+and zero change on the protected ray. Tying the two slopes in
+\(\sigma(a(x_1+x_2)-1)\) instead gives a change of \(\alpha\) at both
+endpoints when \(a=1+u\), \(u\ge0\).
+\end{proof}
+
+\paragraph{Changes in the protected Gram matrix.}
+Let \(H\in\R^{m\times d}\), \(Y\in\R^{m\times c}\),
+\(W=\operatorname{diag}(w_i)\) with \(w_i>0\), \(C=W^{1/2}\), and
+\(\lambda>0\). Define \(P=H^\top WH+\lambda I\),
+\(D=CHH^\top C+\lambda I\). With \(U=H^\top C\), \(UD=PU\);
+also \(H^\top W(HH^\top W+\lambda I)=P H^\top W\).
+Both systems \(D a=CY\) and \(P V=H^\top WY\) have unique solutions,
+and \(V=Ua\). Indeed their quadratic forms are positive definite, and
+multiplication of the dual system by \(U\) gives the primal one.
+If later edits change the protected features, write the new primal matrix
+as \(P+E_A\) and the new right-hand side as \(b'\) for one target column.
+For the old solution \(w\), the residual driving the change is exactly
+\(b'-b-E_Aw\), as in Proposition~\ref{prop:transfer}. A change in the
+Gram matrix alone does not determine the change in the fitted update.
+
+For two nonempty groups of rows, weighting each row by its group's
+reciprocal size makes the Gram matrix and right-hand side invariant under
+repeating every row and label of the first group \(k\ge1\) times. Each
+group then contributes its own mean. In the shared scalar fit with unit
+features, group sizes \(n_1,n_2\ge1\), and targets \(0,\delta\ne0\),
+the squared errors on the second group are
+\[
+ E_{\rm bal}=\left(\frac{1+\lambda}{2+\lambda}\right)^2\delta^2,\qquad
+ E_{\rm raw}=\left(\frac{n_1+\lambda}{n_1+n_2+\lambda}\right)^2\delta^2.
+\]
+The minimizers follow by completing the square. Replicating the first
+group \(k\ge2\) times strictly increases \(E_{\rm raw}\).
+Here \(E_{\rm bal}<E_{\rm raw}\) exactly when
+\((1+\lambda)n_2<n_1+\lambda\). This is a change in an uncentered
+second moment caused by replication, with no assumption about a time
+series of edits.
+
+\paragraph{Cost of exact protection.}
+Let \(u,v\) be unit vectors, \(c=\langle u,v\rangle\), \(|c|<1\).
+Among edits satisfying \(\langle w,v\rangle=0\) and
+\(\langle w,u\rangle=\delta\), the unique minimum-norm edit is
+\[
+ w_*=\frac{\delta}{1-c^2}(u-cv),\qquad
+ \|w_*\|^2=\frac{\delta^2}{1-c^2}.
+\]
+Indeed \(\delta=\langle w,u-cv\rangle\) and \(\|u-cv\|^2=1-c^2\);
+the difference \(w-w_*\) is orthogonal to \(w_*\). Unit vectors in
+\(\R^2\) realize every \(c\in(-1,1)\), so for fixed \(\delta\ne0\)
+the squared norm can exceed any prescribed positive bound for every
+feasible edit. At \(|c|=1\) a nonzero \(\delta\) is infeasible.
+
+\subsection{Approximation and cost on a weight subspace}\label{sec:subspace}
+Let \(R_*\) map weights to a pseudometric space of behaviors, \(U:\R^K
+\to\R^N\) be linear, and \(\psi:\R^k\to\R^K\) be any coefficient map.
+For \(a=\theta_0+U\psi(\Delta z)\), \(p=\theta_0+Uc\), any reference
+weight \(\theta_*\), and target \(f_*\), the triangle inequality gives
+\[
+ d(R_*a,f_*)\le d(R_*a,R_*p)+d(R_*p,R_*\theta_*)+d(R_*\theta_*,f_*).
+\]
+The three terms separate coefficient error, error from the chosen subspace
+representative, and error already present at the reference. The comparison
+holds for any \(c\). When \(\psi:\R^K\to\R^K\) fixes zero, a zero request
+returns \(\theta_0\). If the setup costs \(A>0\), a direct evaluation costs
+\(b\), and a subsequent evaluation costs \(c_0\), the precise break-even
+condition for \(n>0\) is
+\[
+ A+nc_0<nb\quad\Longleftrightarrow\quad b>c_0
+       \ \text{and}\ n>A/(b-c_0).
+\]
+
+\begin{prop}[A subspace floor]\label{prop:subspace}
+For every linear \(U:\R^K\to\R^N\) with \(K<N\), some unit vector
+is at Euclidean distance at least one from every \(Uc\). For \(N>0\)
+and \(K\le N\), some standard basis vector \(e_j\) satisfies
+\(\|e_j-Uc\|^2\ge1-K/N\) for every \(c\).
+For \(N\ge2\) and each \(j\) there is a zero-sum vector \(w\) satisfying
+\(\|e_j-w\|^2=1/N\).
+\end{prop}
+\begin{proof}
+Take a unit vector perpendicular to the image of \(U\). For the second
+assertion let \(\Pi\) be orthogonal projection onto that image. The sum
+of \(\|\Pi e_j\|^2\) over all \(j\) is its rank, at most \(K\); some
+squared residual is at least \(1-K/N\). For the last assertion take
+\(w=e_j-\mathbf1/N\).
+\end{proof}
+To transfer a weight floor to behavior, take target updates \(V\), a
+nonempty admissible set \(W\), and \(B,\alpha\ge0\). Suppose some
+\(v\in V\) has \(\|v-w\|\ge B\) for all \(w\in W\).
+If \(d(R_*(\theta_0+v'),R_*(\theta_0+w))\ge\alpha\|v'-w\|\)
+for all \(v'\in V,w\in W\), that same target has behavioral error at
+least \(\alpha B\) against every admissible update. The lower Lipschitz
+hypothesis is where the choice of weight coordinates enters the conclusion.

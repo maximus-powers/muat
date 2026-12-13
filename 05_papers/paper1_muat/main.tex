@@ -8,7 +8,8 @@
 \DeclareFieldFormat*{title}{\iffieldundef{doi}
   {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
 \usepackage[hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
-\usepackage{enumitem}
+\usepackage{enumitem,tikz,longtable,float}
+\newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
 \setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.4em}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -34,6 +35,9 @@ gives a uniform error of order \(m^{-2}\), plus an explicit term for observation
 error. Counterexamples distinguish three obstacles: loss of information at
 observation, ambiguity in the family of functions, and insufficient capacity of
 the network receiving the weights.
+We give finite-probe and symmetry obstructions, bounds for quantized
+linear systems and protected edits, and explicit conditions under which a
+weight-subspace approximation floor transfers to behavior.
 \end{abstract}
 
 \section{Introduction}
@@ -45,6 +49,8 @@ established approximation results for feedforward networks with a single
 hidden layer. In the uniform problem, one chooses weights after specifying
 a function \(f\) and an accuracy \(\epsilon\). The weights must then serve
 for every \(x\in K\).
+
+\input{figure}
 
 Consider the following problem one level higher. The object presented to the
 approximator is itself a network. Only two evaluations of its realized function
@@ -65,6 +71,25 @@ other. A common mesh gives an explicit uniform bound. The order of choice is
 as in classical approximation: the accuracy fixes the decoder before the
 subject or the request is known. Section~\ref{sec:necessity} shows how the
 conclusion can fail even when the target family has only two parameters.
+
+Figure~\ref{fig:lift} separates the choice of approximation scheme from its
+application. Given the edit operator \(F\) and \(\epsilon\), choose
+meta-weights \(\phi\) once. Every subject function \(f\) and request \(q\)
+then determines \(\theta'=H_\phi(S(f),q)\in\Theta_*\). The quantity to
+control simultaneously in \(f,q,x\) is
+\(\abs{R_*(\theta')(x)-F(f,q)(x)}\). In our construction \(\phi\)
+consists of the coefficients of explicit rectified linear splines.
+The input to a behavioral operator is a class in \(\Theta/{\sim}\):
+two representatives of the same function must give the same target behavior.
+Probes are one way of factoring the input through this quotient.
+
+An approximation by admissible weights gives a scalar-output approximation
+upon evaluation. The converse can fail for a prescribed receiver.
+On the bilinear family the desired scalar output has an explicit two-unit
+formula, but every one-unit receiver incurs error at least \(1/4\) at some
+input (Proposition~\ref{prop:capacity}). It is this additional realization
+requirement that distinguishes our question from scalar evaluation of a
+function-valued operator \cite{chen,lu}.
 
 \section{Notation, spaces, and preliminaries}
 Fix an input domain \(D\). For a bounded real function \(h\) on \(D\), write
@@ -116,7 +141,10 @@ For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
 read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
 depends only on \(v\).
 
+\input{observations}
+
 \section{Main approximation results}
+\subsection{Constructive approximation on two families}\label{sec:constructive}
 A direct realization of the requested weights involves a quotient in the first
 family and a product in the second. Both can be approximated with the same
 mesh. Put \(h=1/m\) for an integer \(m\ge1\). On the grid
@@ -221,6 +249,8 @@ is strictly less than \(\epsilon\).
 Choose an integer \(m>\max(1,5/\epsilon)\). Both remainder terms in
 Theorem~\ref{thm:main} are then smaller than \(\epsilon\). Set \(\eta=0\).
 \end{proof}
+
+\input{stability}
 
 \section{Necessity of the hypotheses}\label{sec:necessity}
 \paragraph{Why the copy bound has a second noise hypothesis.}
@@ -338,6 +368,24 @@ A functional of raw weights descends to the behavioral quotient precisely
 when it is constant on realization fibers. Our decoder may choose one ordered
 pair of rows: the approximation error compares realized functions.
 
+Graph metanetworks encode the computation graph and its allowable
+permutations \cite{kofinas,lim}. Garipov et al.\ study low-loss paths
+between parameter vectors \cite{garipov}. Such a path concerns a loss
+landscape; orbit equivalence here requires identical realized functions.
+Huh et al.\ ask whether representations from different models become
+aligned \cite{platonic}. Our cross-architecture premise is exact equality
+of the realized functions with a common observation rule. It gives identical
+probes even after a realization-preserving symmetry of the first model.
+An explanation of the emergence of alignment would require further premises.
+
+Kaushik et al.\ propose shared low-dimensional spectral subspaces across
+trained models \cite{uwh}. Proposition~\ref{prop:subspace} quantifies the
+cost of covering an unrestricted target set with a fixed proper subspace.
+Proposition~\ref{prop:pair} also shows how averaging equivalent weight
+representatives can change the function. A shared subspace hypothesis must
+therefore specify both the class of target updates and the coordinates in
+which they are compared.
+
 \paragraph{Observing and generating weights.}
 HyperNetworks generate weights for a second network \cite{ha2017hypernetworks};
 Text-to-LoRA conditions adapter weights on a task description
@@ -365,41 +413,64 @@ in \eqref{eq:bil}; it uses only the particular realization displayed above.
 The formal statements use Lean~4 \cite{lean} and the mathematical library
 mathlib \cite{mathlib}.
 
-The following declarations specify the parameter and input sets, tolerances
-and order of quantifiers used above. The column at right gives the identifier
-within the indicated namespace. \(T,S,A\) stand for
-\decl{Muat.ProbeTomography}, \decl{Muat.Synthesis} and
-\decl{Muat.AdditiveSuperposition}, respectively. \(P_1\) stands for
-\decl{Muat.PaperOne} in the accompanying \decl{Correspondence.lean}.
+The correspondence below lists 36 named results, including one local
+multiplication lemma. Their proof terms use only \decl{propext},
+\decl{Classical.choice}, and \decl{Quot.sound}. The prefixes abbreviate namespaces under \decl{Muat}:
+\(T\) is \decl{ProbeTomography}, \(G\) is \decl{SymmetryCollapse},
+\(S\) is \decl{Synthesis}, \(E\) is \decl{Extensions}, \(A\) is
+\decl{AdditiveSuperposition}, \(C\) is \decl{ComputeLeverage}, and \(P\) is
+\decl{PaperOne}. The local lemma belongs to the proof module
+\decl{MuatSynthesis.Proofs}. Uniform bounds stated pointwise on a domain
+are written as sup norms in the text.
 
-\smallskip
-\begin{center}
+\begingroup
 \small
-\begin{tabularx}{\linewidth}{@{}X c l@{}}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\begin{longtable}{@{}p{.28\linewidth}c>{\raggedright\arraybackslash}p{.60\linewidth}@{}}
 \toprule
-Statement & Prefix & Lean declaration \\
-\midrule
-Probe invariance under a realization symmetry & \(T\) & \decl{probe_gauge_and_cross_arch_invariant}\\
-Two-ray observations and realization & \(T\) & \decl{two_ray_exact_geometry}\\
-Bilinear observations and stability & \(T\) & \decl{bilinear_bi_lipschitz_and_noise}\\
-Lemma~\ref{lem:spline}, the two interpolants & \(S\) & \decl{relu_spline_circuit_accuracy}\\
-Theorem~\ref{thm:main}, all three conclusions & \(S\) & \decl{muat_dual_witness_synthesis}\\
-Corollary~\ref{cor:uniform}, uniform edits & \(P_1\) & \decl{uniform_edits}\\
-Lost second coordinate & \(P_1\) & \decl{missing_retained_coordinate}\\
-Proposition~\ref{prop:scalar}, scalar observation & \(T\) & \decl{one_scalar_square_lower_bound}\\
-Proposition~\ref{prop:sign}, interaction sign & \(A\) & \decl{axis_only_interaction_non_identifiability}\\
-Proposition~\ref{prop:capacity}, one unit & \(S\) & \decl{witness2_width_one_capacity_floor}\\
-Proposition~\ref{prop:capacity}, discrete weights & \(S\) & \decl{discrete_quantized_target_floor}\\
-Copy noise and input bounds & \(P_1\) & \decl{copy_loses_first}, \decl{unbounded_input}\\
-Parameter ranges and mesh & \(P_1\) & \decl{singular_request}, \decl{clipped_subject},\\
- & & \decl{zero_mesh}\\
-\bottomrule
-\end{tabularx}
-\end{center}
-The multiplication estimate in Lemma~\ref{lem:spline} is the local lemma
-\decl{relu_mul_spline_err} in the proof of synthesis. The formal uniform
-bounds are stated pointwise for every input in the indicated set. We write
-them as sup norms.
+Result & Prefix & Lean declaration\\
+\midrule\endfirsthead
+\toprule Result & Prefix & Lean declaration\\\midrule\endhead
+\bottomrule\endfoot
+Realization-invariant probes & T & \leanname{probe_gauge_and_cross_arch_invariant}\\
+Two-ray coordinates & T & \leanname{two_ray_exact_geometry}\\
+Bilinear coordinates and noise & T & \leanname{bilinear_bi_lipschitz_and_noise}\\
+Probe coverage & T & \leanname{lipschitz_fill_distance_bound}\\
+Indistinguishable targets & T & \leanname{fiber_radius_pointwise_lower_bound}\\
+Rank obstruction & T & \leanname{probe_lower_bound_collision}\\
+Collinear probes & T & \leanname{collinear_probe_collision}\\
+Unobserved spike & T & \leanname{drop_smoothness_spike_counterexample}\\
+Continuous ordering & G & \leanname{no_continuous_s2_quotient_section_2d}\\
+Row mean and anchor margin & G & \leanname{witness2_s2_collapse_and_gap4_lift}\\
+Bilinear logit symmetry & G & \leanname{attention_head_gauge_scope}\\
+Balanced unit energy & E & \leanname{balanced_relu_gauge_invariance_vs_raw_weight_fragility}\\
+Spline interpolation & S & \leanname{relu_spline_circuit_accuracy}\\
+Polarization (local lemma) & S & \leanname{relu_mul_spline_err}\\
+Constructive edit and copy & S & \leanname{muat_dual_witness_synthesis}\\
+Common accuracy parameter & P & \leanname{common_precision}\\
+Uniform edits & P & \leanname{uniform_edits}\\
+Cell collisions and probe Gram & E & \leanname{quantization_cell_margin_weight_collapse_vs_h_norm}\\
+Perturbed linear fits & E & \leanname{quantized_subject_encoder_training_transfer_to_fp32_bound}\\
+Order and residual updates & A & \leanname{dual_mode_and_ordered_history}\\
+Protected variation & A & \leanname{pre_tuning_jacobian_certificate}\\
+Weighted systems and replication & E & \leanname{subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding}\\
+Cost of exact protection & E & \leanname{pre_edit_mri_subspace_cosine_min_norm_blowup_bound}\\
+Behavioral error decomposition & C & \leanname{subspace_edit_error_decomposition}\\
+Break-even condition & C & \leanname{subspace_break_even_law}\\
+Subspace floor & C & \leanname{subspace_approximation_floor}\\
+Lost retained coordinate & P & \leanname{missing_retained_coordinate}\\
+Lost copy coordinate & P & \leanname{copy_loses_first}\\
+Unbounded inputs & P & \leanname{unbounded_input}\\
+One scalar observation & T & \leanname{one_scalar_square_lower_bound}\\
+Unknown interaction sign & A & \leanname{axis_only_interaction_non_identifiability}\\
+Single-unit receiver & S & \leanname{witness2_width_one_capacity_floor}\\
+Discrete receiving space & S & \leanname{discrete_quantized_target_floor}\\
+Singular request & P & \leanname{singular_request}\\
+Clipped subject & P & \leanname{clipped_subject}\\
+Degenerate mesh & P & \leanname{zero_mesh}\\
+\end{longtable}
+\endgroup
 
 \printbibliography
 \end{document}

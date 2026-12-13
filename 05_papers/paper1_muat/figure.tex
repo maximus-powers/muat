@@ -1,0 +1,30 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,
+ stage/.style={draw=black!55,rounded corners=1pt,fill=black!3,
+               minimum height=7mm,inner xsep=5pt,font=\small},
+ cue/.style={font=\small\bfseries,anchor=west},
+ flow/.style={->,semithick}]
+\node[cue] at (0,2.3) {Classical approximation};
+\node[stage] (f) at (.9,1.65) {\(f,\epsilon\)};
+\node[stage] (theta) at (4,1.65) {\(\theta\)};
+\node[stage] (val) at (8.5,1.65) {\(R(\theta)(x)\approx f(x)\)};
+\draw[flow] (f)--node[above,font=\scriptsize]{choose weights}(theta);
+\draw[flow] (theta)--node[above,font=\scriptsize]{evaluate at \(x\)}(val);
+\node[cue] at (0,.85) {Meta approximation};
+\node[stage] (F) at (.9,.1) {\(F,\epsilon\)};
+\node[stage] (phi) at (4,.1) {\(\phi\)};
+\draw[flow] (F)--node[above,font=\scriptsize]{choose decoder}(phi);
+\node[stage] (sub) at (.9,-1) {subject \(f\)};
+\node[stage] (measure) at (3.05,-1) {\(S(f),q\)};
+\node[stage] (weights) at (6.3,-1) {\(\theta'=H_\phi(S(f),q)\)};
+\node[stage] (out) at (11.5,-1) {\(R_*(\theta')(x)\approx F(f,q)(x)\)};
+\draw[flow] (sub)--(measure);
+\draw[flow] (measure)--(weights);
+\draw[flow] (phi)-|(weights);
+\draw[flow] (weights)--node[above,font=\scriptsize]{evaluate at \(x\)}(out);
+\end{tikzpicture}
+\caption{The upper weights serve every input. The lower decoder serves every
+subject and request in the specified family; its returned weights serve every
+input. The lower approximation target is \(F(f,q)(x)\).}\label{fig:lift}
+\end{figure}
