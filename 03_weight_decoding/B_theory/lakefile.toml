@@ -1,0 +1,10 @@
+name = "WeightDecoding"
+version = "0.1.0"
+defaultTargets = ["WeightDecoding"]
+
+[[require]]
+name = "foundations"
+path = "../../01_foundations/B_theory"
+
+[[lean_lib]]
+name = "WeightDecoding"

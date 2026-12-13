@@ -50,6 +50,11 @@ lambdalabs.pem
 ./temp-diagram/*
 
 # Node / Turborepo
+.lake/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
 node_modules/
 .next/
 out/

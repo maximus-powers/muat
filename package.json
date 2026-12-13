@@ -11,7 +11,8 @@
     "zoo:data": "turbo data:gen --filter=@muat/model-zoo",
     "zoo:classifier": "turbo train:classifier --filter=@muat/model-zoo",
     "zoo:encoder": "turbo train:encoder --filter=@muat/model-zoo",
-    "zoo:rep-eng": "turbo rep-eng --filter=@muat/model-zoo"
+    "zoo:rep-eng": "turbo rep-eng --filter=@muat/model-zoo",
+    "check": "turbo run check"
   },
   "devDependencies": {
     "turbo": "^2"

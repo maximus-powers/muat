@@ -1,0 +1,10 @@
+name = "BehavioralFingerprinting"
+version = "0.1.0"
+defaultTargets = ["BehavioralFingerprinting"]
+
+[[require]]
+name = "foundations"
+path = "../../01_foundations/B_theory"
+
+[[lean_lib]]
+name = "BehavioralFingerprinting"

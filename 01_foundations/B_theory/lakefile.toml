@@ -1,0 +1,32 @@
+name = "foundations"
+version = "0.1.0"
+defaultTargets = ["ProbeTomography", "SymmetryCollapse", "AdditiveSuperposition", "ComputeLeverage", "MuatSynthesis", "MuatExtensions"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.16.0"
+
+[[lean_lib]]
+name = "ProbeTomography"
+srcDir = "ProbeTomography"
+
+[[lean_lib]]
+name = "SymmetryCollapse"
+srcDir = "SymmetryCollapse"
+
+[[lean_lib]]
+name = "AdditiveSuperposition"
+srcDir = "AdditiveSuperposition"
+
+[[lean_lib]]
+name = "ComputeLeverage"
+srcDir = "ComputeLeverage"
+
+[[lean_lib]]
+name = "MuatSynthesis"
+srcDir = "MuatSynthesis"
+
+[[lean_lib]]
+name = "MuatExtensions"
+srcDir = "extensions"
