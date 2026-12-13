@@ -184,11 +184,21 @@ def main(
         ProjectBillingGuard,
     )
 
-    registry = CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.resolve(strict=True)
+    fallback = CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.parents[1] / (
+        ".local_agent_state/shared_project_billing_registry.json"
+    )
+    reg_path = (
+        CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH
+        if CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.exists()
+        else fallback
+    )
+    registry = reg_path.resolve(strict=True)
     guard = ProjectBillingGuard(registry)
     seconds = CPU_SECONDS if cpu else GPU_SECONDS
+    study = "lane2_full_weight_sane_probex"
+    cap = float(guard.load_registry()["study_subcaps_usd"][study])
     spec = BatchReservationSpec(
-        study_id="lane2_full_weight_sane_probex",
+        study_id=study,
         stage=f"{experiment}_{mode}",
         decorated_timeout_sec=seconds,
         n_workers=1,
@@ -196,7 +206,7 @@ def main(
     )
     app_id = str(app.app_id or "")
     entry = guard.reserve_batch(
-        spec, study_subcap_usd=12.0, actual_worker_timeout_sec=seconds, app_id=app_id
+        spec, study_subcap_usd=cap, actual_worker_timeout_sec=seconds, app_id=app_id
     )
     try:
         elapsed, result = (

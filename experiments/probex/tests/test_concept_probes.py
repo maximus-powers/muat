@@ -113,6 +113,7 @@ def test_concept_probes_recover_subsets_within_and_across(trees):
     across = predictor.score(sharp_test)
     assert within["ROC-AUC"] > 0.95
     assert across["ROC-AUC"] > 0.95
+    assert across["category accuracy"] > 0.85
     assert within["R²"] > 0.5
     assert predictor.parameter_count() < 15_000
     assert 0 <= predictor.epoch < 200

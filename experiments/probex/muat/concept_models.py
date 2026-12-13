@@ -8,7 +8,7 @@ import torch
 from sklearn.linear_model import Ridge
 from torch import nn
 
-from experiments.probex.muat.concept_probes import accuracy_summary_features
+from experiments.probex.muat.concept_probes import N_RAW, accuracy_summary_features
 from experiments.sane.muat.evaluation import classification, regression
 
 ALPHAS = (0.1, 1.0, 10.0, 30.0, 100.0)
@@ -39,7 +39,7 @@ class ConceptSubsetModel(nn.Module):
     order and accepts fingerprints from any architecture with the same features.
     """
 
-    def __init__(self, features: int = 16, hidden: int = 64):
+    def __init__(self, features: int = N_RAW, hidden: int = 64):
         super().__init__()
         self.encoder = nn.Sequential(
             nn.Linear(features, hidden),
@@ -112,8 +112,9 @@ class ConceptPredictor:
     @torch.no_grad()
     def outputs(self, fold) -> tuple[torch.Tensor, torch.Tensor]:
         prints = self.features(fold)
+        z = prints[..., N_RAW:]
         self.model.eval()
-        logits = self.model((prints - self.mean) / self.std)
+        logits = self.model((z - self.mean) / self.std)
         return logits, self.readout.predict(prints)
 
     def score(self, fold) -> dict:
@@ -157,13 +158,14 @@ def fit_concept_predictor(
     """Train on the training fold; keep the epoch with the lowest val BCE."""
     x = select_prints(train, source, shuffle)
     v = select_prints(val, source, shuffle)
-    mean = x.mean(dim=(0, 1), keepdim=True)
-    std = x.std(dim=(0, 1), unbiased=False, keepdim=True) + 1e-6
-    xt, xv = (x - mean) / std, (v - mean) / std
+    xz, vz = x[..., N_RAW:], v[..., N_RAW:]
+    mean = xz.mean(dim=(0, 1), keepdim=True)
+    std = xz.std(dim=(0, 1), unbiased=False, keepdim=True) + 1e-6
+    xt, xv = (xz - mean) / std, (vz - mean) / std
     yt, yv = train.categories.float(), val.categories.float()
     torch.manual_seed(seed)
     order = torch.Generator().manual_seed(seed)
-    model = ConceptSubsetModel(x.size(-1))
+    model = ConceptSubsetModel(xz.size(-1))
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-2)
     loss_fn = nn.BCEWithLogitsLoss()
     best_loss, best_state, best_epoch = float("inf"), None, -1
