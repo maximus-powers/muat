@@ -65,3 +65,23 @@ centered data, 1,024 retained axes require at least 1,025 independent rows.
 
 The [description](configs/t2l_sft_v03_descriptions.json) and
 [support](configs/t2l_sft_v03_support.json) recipes differ only in regime.
+
+## Coupled decoding (0.3.0)
+
+Use an evaluation-mode student with identical initial choice rows (for example,
+a zero-initialized classifier). Give the encoder logits in fixed probe order.
+
+```python
+encoder = YonedaBehavioralProbeEncoder(len(probes))
+decoder = CoupledOperatorDecoder(student, head_name="fc")
+loss = coupled_layerwise_vjp_backward(
+    student, lambda name: decoder.emit_param(name, *encoder(teacher_logits)),
+    probes, teacher_logits,
+)
+```
+
+Each emission must be deterministic and build a fresh graph. The backward call
+accumulates gradients. Clear them before the next optimization step. At test
+time use `decoder(*encoder(teacher_logits))` for a single full state emission.
+The independent control varies one tensor at a time around the template.
+See the [study](../E_empirical_large_experiments/yoneda_decode/README.md).

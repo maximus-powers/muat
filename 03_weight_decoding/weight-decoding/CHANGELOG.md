@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added a slot-equivariant behavioral encoder, channel-aligned operator decoder,
+  coupled functional adjoint replay and independent window control.
+
 ## 0.2.0
 
 - Added stratified CIFAR training probes, train-only behavioral calibration
