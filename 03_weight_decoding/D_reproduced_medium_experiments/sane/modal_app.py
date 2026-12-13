@@ -23,7 +23,7 @@ PINS = {
     "probex": "e0b29aa590a04a2443040a2704b7fdbfdcd06a68",
 }
 BUNDLES = {
-    "sane": "0b4635b780fe7c150174f3192d31164a86dc1587706742c808c8284b5b2d37ad",
+    "sane": "43efc576945ca662dd2cbd1fd99a7874e768d73b8cefc32dee7c8b26d8d14fe1",
     "probex": "2aa5195a4c2f102c0e6bfe9e0e3ae2d7f8fe798c06c1b3697196a3897711a236",
 }
 
