@@ -169,6 +169,7 @@ def gte_embeddings(
     cache_dir: Path,
     *,
     device: str,
+    read_cache: Path | None = None,
 ) -> dict[str, Any]:
     """Upstream `gte-large-en-v1.5` CLS embeddings via the vendored `embed_texts`."""
     key = stable_digest(
@@ -195,7 +196,12 @@ def gte_embeddings(
         del model
         return out
 
-    return _cached_tensor_dict(cache_dir / f"gte_{key}.pt", _build)
+    path = cache_dir / f"gte_{key}.pt"
+    if read_cache is not None and (read_cache / path.name).is_file():
+        import torch
+
+        return torch.load(read_cache / path.name, map_location="cpu", weights_only=True)
+    return _cached_tensor_dict(path, _build)
 
 
 def backbone_features(

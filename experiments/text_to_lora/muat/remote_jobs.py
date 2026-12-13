@@ -1,4 +1,4 @@
-"""Container-side bodies for the four Modal modes.
+"""Container-side bodies for the Modal modes.
 
 `modal_runner.py` keeps only Modal wiring (image, resources, billing guard);
 each `@app.function` calls exactly one job here after `setup_import_paths()`.
@@ -247,6 +247,8 @@ def vllm_preflight_job() -> dict[str, Any]:
             "error::RuntimeWarning",
             "tests/test_t2l_reproduction.py",
             "tests/test_t2l_upstream_loader.py",
+            "tests/test_sft_medium_swap.py",
+            "tests/test_sft_resume.py",
         ],
         cwd=EXPERIMENT_ROOT,
         env=env,
@@ -428,3 +430,17 @@ def train_generalist_job(
     write_json_atomic(run_dir / "train_generalist_summary.json", summary)
     on_commit()
     return summary
+
+
+def train_sft_job(
+    run_dir: Path, cache_root: Path, *, on_commit: Callable, **options: Any
+) -> dict[str, Any]:
+    """Run SFT training or continuation and persist the family-level decision."""
+    from .sft_runner import run_train_sft
+
+    start = time.time()
+    result = run_train_sft(run_dir, cache_root, on_commit=on_commit, **options)
+    result["elapsed_sec"] = round(time.time() - start, 3)
+    write_json_atomic(run_dir / "train_sft_summary.json", result)
+    on_commit()
+    return result

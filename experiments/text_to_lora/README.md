@@ -4,6 +4,9 @@ The released Text-to-LoRA checkpoint improved OpenBookQA accuracy by **20.00
 percentage points** over the base model. In a separate reconstruction trial,
 **all five conditioning media failed** the transfer gate on unseen task
 families. The static generalist experiment yielded **development scores only**.
+In the [0.2.0 functional SFT study](#functional-sft-medium-swap-020), all four
+trained media reduced answer NLL, but the decision arm failed the family
+specificity test. OpenBookQA stayed closed for that study.
 
 This directory vendors [SakanaAI/text-to-lora](https://github.com/SakanaAI/text-to-lora/tree/8ba77493eb8c732bac41c22ca76117dcacfcf2a4)
 at `8ba77493eb8c732bac41c22ca76117dcacfcf2a4` with its [Apache-2.0 license](LICENSE).
@@ -185,6 +188,145 @@ and hash every specialist's factors before unsealing the panel.
 | Frozen `config.json` | `7cbf73d06ebae82aa66c46be28cf66749261ccbf38c90e87c8108d989803d94d` |
 | Derived `replayed_item_bindings_sha256` | `c70639b5cde5ce757f9b3c548f3887f7dec9d4ae13eb138c32d874a919cadb8f` |
 
+### Functional SFT medium swap (0.2.0)
+
+**Development stopped before OpenBookQA.** All four restored hypernetworks
+reduced answer negative log likelihood (NLL) on 28 development tasks from
+18 unseen SNI families. The sole decision arm, `muat_probes_concat`, had the
+lowest matched NLL, but its advantage over mismatched families did not meet
+the prespecified significance threshold ($p = 0.1259$). The **five evaluated
+arms** include the unadapted base. The 74.40% OpenBookQA score above belongs
+to the separate 0.1.0 released-checkpoint reproduction.
+
+#### Does matching the family help?
+
+Each family receives equal weight on both axes of the answer NLL matrix.
+Matched NLL averages its diagonal. Off-family NLL averages the remaining
+cells. The margin is off-family minus matched NLL, so positive values favor
+matching. Hits count random family assignments with NLL at least as low as
+the matched diagonal in 10,000 permutations (seed 42, fixed points allowed).
+
+| Arm | Matched NLL | Off-family NLL | Margin | Hits | One-sided $p$ | Mean cosine | Min norm | Trainable parameters |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `muat_probes_concat` | 1.184528 | 1.225297 | +0.040769 | 1,258 | 0.125887 | 0.714616 | 17.676155 | 55,424,000 |
+| `gte` | 1.185442 | 1.200246 | +0.014804 | 3,453 | 0.345365 | 0.775860 | 18.640517 | 55,424,000 |
+| `muat_probes` | 1.197491 | 1.277041 | +0.079549 | 616 | 0.061694 | 0.721998 | 18.067716 | 55,424,000 |
+| `passive_backbone_concat` | 1.218730 | 1.249070 | +0.030340 | 2,108 | 0.210879 | 0.705263 | 17.498689 | 55,424,000 |
+| `origin` | 11.485731 | 11.485731 | 0.000000 | 10,000 | 1.000000 | — | — | — |
+
+For **`muat_probes_concat`**, matched NLL was **1.184528** versus **1.225297**
+off-family. The margin was **+0.040769**, with 1,258 of 10,000 assignments
+doing at least as well, giving `p = (1258 + 1) / 10001 = 0.125887`. Its
+matched NLL was only **0.000914** lower than `gte` (1.185442). This test
+measures family specificity within each medium. It cannot establish
+superiority over `gte`.
+
+`origin` is a separate comparison with adapters disabled. Even off-family
+pairings retained **99.60%** of the absolute NLL reduction from `origin`
+to matched conditioning, calculated as
+`(11.485731 - 1.225297) / (11.485731 - 1.184528)`. This is consistent with
+shared adaptation, but the cause remains unresolved. Swapping adapters
+after training cannot substitute for training `shuffled` and `constant`
+to distinguish task conditioning from a shared SNI response format.
+
+#### What changed with functional supervision?
+
+The hypernetworks learned from answer tokens via the vendored
+`get_loss_batch` loss in place of `factor_l1` regression on LoRA factors.
+Across the four trained media, matched NLL fell from 11.4857 for `origin`
+to 1.1845–1.2187. All margins were positive (+0.0148 to +0.0795).
+Concatenated behavioral probes scored 1.1845, compared with 1.1854 for `gte`
+(`Alibaba-NLP/gte-large-en-v1.5`) and 1.2187 for concatenated passive
+hidden states (`passive_backbone_concat`).
+Averaging the four suffix contrasts into one vector (`muat_probes`) gave
+the largest margin (+0.0795, $p = 0.0617$).
+
+All four passed the adapter diversity checks. Mean pairwise cosine between
+effective updates was 0.7053–0.7759 and minimum norms were 17.50–18.64.
+The 0.1.0 reconstruction receipt above gives mean cosines of 0.4089–0.4682
+for the nonconstant media (one minus diversity) and 1.0000 for `constant`.
+The earlier run failed on specificity. These results do not establish that
+SFT reversed adapter collapse.
+
+#### Why the comparison stopped
+
+`muat_probes_concat` passed four of five strict necessary checks. It beat
+`origin` on matched NLL (`matched_nll_lt_origin`), had a positive margin
+(`margin_gt_zero`), and cleared `mean_cosine_lt_0_995` and `min_norm_gt_1e_6`.
+It failed `p_value_lt_0_05` ($0.1259 \ge 0.05$). At 2,500 steps, `gte` also
+missed this threshold ($p = 0.3454$). The [full seven-arm gate](muat/sft_gate.py)
+requires both $p < 0.05$ and `matched_nll < min(origin, constant, shuffled)`
+alongside the margin and diversity checks.
+
+`resume-sft` recorded `status = "early_dev_stop_necessary_condition_failed"`,
+`completed_seven_arm_comparison = false` and `benchmarks_opened = false`.
+**Neither control completed training or was evaluated**
+(`unevaluated_controls = ["shuffled", "constant"]`). The original worker
+timed out without saving either control. The continuation stopped before
+training either control. Their performance
+remains unknown. A longer training budget with both controls would help
+separate the explanations above. **Zero downstream benchmark items were
+opened or scored in 0.2.0**, including OpenBookQA.
+
+#### Adapted SFT protocol
+
+This study used one description for each of 402 training tasks across 145
+SNI families disjoint from development. Each medium trained for 2,500 steps,
+shorter than Sakana's upstream SFT schedules. Linear warmup occupied 20%
+of training, matching the [vendored default](src/hyper_llm_modulator/configs.py).
+[Table 11 of the paper](https://arxiv.org/pdf/2506.06105) specifies 10%.
+Each hypernetwork had 55,424,000 trainable parameters and generated rank-8
+`q_proj` and `v_proj` adapters for all 32 layers of the frozen
+`Mistral-7B-Instruct-v0.2`. Training and development used PEFT rsLoRA scaling
+of `16 / sqrt(8)`. Sakana's `vllm==0.5.4` downstream path would apply `16 / 8`
+only after a gate pass.
+
+#### Training and read-only continuation
+
+1. **Training** ran as `t2l_sft_clean_b7de1c44` (`ap-HDTqWhofKrmHqJ0JkYFOdt`)
+   at `b7de1c440a8b9ef3ed837bda3f4fe219f7c630e8` on 1 × A100-80GB.
+   The run atomically saved `dataset_revisions.json` at 04:56:38Z, wrote all
+   three linear projectors at 05:04:08Z and atomically saved the four
+   `hypermod.pt` files below (262,607,546 bytes each). The 10,800 s worker
+   timeout at 07:56:22Z left no control checkpoints. Benchmarks stayed closed.
+2. **Continuation** ran as `t2l_sft_resume_07eab10a` (`ap-V8ITBsIe6C0gLJUZzcEKjw`)
+   at `07eab10a1cef1aea68be5004c6f52c8248b6b3cb` for 800.658 s on
+   1 × A100-80GB. With the source read-only, it verified identical dataset
+   revisions and reproduced all three projectors exactly
+   (`recomputed_max_abs_diff = 0.0` each). It checked `heads.*` ordering against
+   `hypermod.module_to_int` and loaded tensors strictly.
+   The probe audit counted 3,440 passes. The run scored `origin` and each
+   restored medium once across all 28 tasks and saved
+   `sft_resumed_prebranch_dev.json` before checking the decision arm.
+
+<details>
+<summary>Checkpoint times and SHA-256 digests</summary>
+
+| Medium | Saved (UTC) | `hypermod.pt` SHA-256 |
+|---|---|---|
+| `gte` | 05:45:32Z | `286817999548ee2bd9cd38ac33e93ae7cde83a0b0cc40b7d65f6305ce8c9b9b4` |
+| `muat_probes_concat` | 06:28:22Z | `962c740d37c28251302b8f8e17509a650ffc9f1042efdb0f0c5ac7ba826420ac` |
+| `muat_probes` | 07:11:12Z | `c4b47b3fc146f2ac77ade6708795aeecefe67480dfa07956d8759800ea671b78` |
+| `passive_backbone_concat` | 07:54:01Z | `19b28e3c43151a1991714903306879343884429488aae8687aa394d0f2ccace8` |
+
+| Medium | `projector.pt` SHA-256 |
+|---|---|
+| `muat_probes_concat` | `d9dc590987758e49449d213e560ca352914c6375c8dda33d7d00fa0c481bbd26` |
+| `muat_probes` | `44b6ca7efa33aab35b815532bfdd944ac040d2a9734fe298c2065eb1aceffb43` |
+| `passive_backbone_concat` | `5c3ef8bc534537dfb81ce25eb8891cd88490b7e9d58f0858ccccd0023a4e0b52` |
+
+Continuation outputs are on Modal volume `muat-text-to-lora-runs` under
+`/vol/runs/t2l_sft_resume_07eab10a/sft/`.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `dataset_revisions.json` | 44,528 | `9867e1e43c60938148e77735fdd658b326e56976792061a708979a84c365d146` |
+| `sft_resumed_prebranch_dev.json` | 202,015 | `a60824ff638e5c6b90364d01d54f160af02d86db2902f8f1f1c70a7f1d9784dd` |
+| `sft_dev_gate_receipts.json` | 202,592 | `3b002c7ee955313fff28a838b8a982dfafd7cd3209ec2c89ecb8ec33582cd0a7` |
+| `train_sft_summary.json` | 202,794 | `41e2be90ad7a61ea0be8dc3b56644bbed7ec5c278c8c4f29c1e8b55032d0f2ac` |
+
+</details>
+
 ## Usage
 
 Run the commands below from the repository root with an authenticated Modal
@@ -204,9 +346,15 @@ or `MUAT_STUDY_ID` if your registered study differs from `text_to_lora`.
   parameters. The available losses are `factor_l1`, `effective_update_identity`
   and `effective_update_fit_cov`. The published split is for replication only.
   `--eval-benchmarks` requires `--medium all`. If the gate opens, the runner
-  scores every medium and the adapter-disabled base. The optional
-  `--official-repro-receipt` is a volume-relative path for the released
+  scores every medium and the adapter-disabled base. If supplied,
+  `--official-repro-receipt` gives the volume-relative path for the released
   checkpoint column in the [comparison report](muat/recon_report.py).
+- `train-sft` compares six conditioning media using the vendored answer-only
+  SFT loss. Each run trains all six hypernetworks on the same task draws.
+  The default is 2,500 optimizer steps per medium, eight tasks per step and
+  one example per task. The frozen Mistral backbone uses rank-8 q/v adapters
+  with alpha 16. `--n-descs` defaults to one training description in this mode.
+  Dev always uses each task’s first description.
 - `train-generalist` uses the [source registry](splits/multi_domain_sources.json)
   and [prior exposure index](splits/exposed_eval_index.json). It reserves
   prompts disjoint from fit, dev and probes, seals labels during selection
@@ -248,6 +396,11 @@ modal run experiments/text_to_lora/muat/modal_runner.py \
   --official-repro-receipt runs/released_mistral7b/eval_published/eval_published_summary.json \
   --approve-7b
 
+# Functional SFT on unseen families
+modal run experiments/text_to_lora/muat/modal_runner.py \
+  --mode train-sft --run-id functional_sft --approve-7b \
+  --sft-steps 2500 --stop-before-benchmarks
+
 # Adapted Qwen2.5-1.5B multi-domain generalist
 modal run experiments/text_to_lora/muat/modal_runner.py \
   --mode train-generalist --run-id qwen1p5b_generalist --n-packs 8 --lcb-items 40
@@ -279,3 +432,66 @@ modal run --detach experiments/text_to_lora/muat/modal_runner.py \
   --mode resume-generalist --source-run-id qwen15b_generalist_10b67a8f \
   --run-id qwen15b_generalist_completion
 ```
+
+## Functional SFT protocol (0.2.0)
+
+The clean split contains 402 training tasks from 145 families and 28 dev
+tasks from 18 unseen families. The loader reuses dataset revisions in the
+source registry and resolves missing dataset commits on first use. It saves
+the resulting lock in the volume cache and each run’s `dataset_revisions.json`.
+Each task contributes up to 128 distinct training examples or four validation
+examples from the first 256 distinct usable rows. `--regime support_examples`
+reserves one additional example per task. The split excludes normalized
+problem stems and 13-grams shared across support, training and evaluation.
+Chat sequences retain up to 512 tokens, reserving space for the response.
+
+`muat_probes_concat` concatenates four normalized final-layer contrasts.
+`muat_probes` averages the same four vectors. `passive_backbone_concat` uses
+the same sequence lengths and forward counts. All three projections fit
+training tasks only. The remaining inputs are GTE, a fixed derangement
+within each split and the training mean. The base model runs without adapters.
+
+The [gate](muat/sft_gate.py) averages the 28 × 28 answer NLL matrix over
+both family axes. Matched NLL must beat the base, constant and shuffled
+controls. The specificity margin must be positive with one-sided p < 0.05
+over 10,000 full family permutations. Every effective update norm must exceed
+1e-6 and mean pairwise cosine must be below 0.995. Nonfinite losses or
+unequal trainable counts invalidate the run.
+
+The runner saves `hypermods/<medium>/hypermod.pt`, frozen projectors,
+`sft_dev_gate_receipts.json` and `train_sft_summary.json` under
+`runs/<run_id>/sft/`. To request full vLLM scoring, replace
+`--stop-before-benchmarks` with `--eval-benchmarks` and supply
+`--official-repro-receipt` as a volume-relative path to an exact upstream
+evaluation summary. The selected `--gate-medium` defaults to
+`muat_probes_concat` and must pass before benchmark scoring begins.
+
+### Continue an interrupted functional SFT run
+
+Use `resume-sft` when the four experimental hypernetworks and three projectors
+are complete and neither synthetic control has a checkpoint. Supply a fresh
+output ID. The source directory stays read-only. The runner compares dataset
+revisions, refits each projector and checks that every tensor differs by at
+most 1e-6 before using the saved projection. A missing artifact, invalid
+tensor, head-order mismatch or nonfinite score invalidates the run.
+
+```bash
+modal run experiments/text_to_lora/muat/modal_runner.py \
+  --mode resume-sft --source-run-id t2l_sft_clean_b7de1c44 \
+  --run-id t2l_sft_continued --approve-7b --stop-before-benchmarks
+```
+
+The runner scores the base and four restored media once, then commits
+`sft_resumed_prebranch_dev.json` with the task and family losses, diversity
+statistics and checkpoint digests. Only `muat_probes_concat` can authorize
+evaluation. It must beat the base on matched NLL and clear the margin,
+permutation and diversity thresholds above. A tie fails. If any check fails,
+the summary records `early_dev_stop_necessary_condition_failed` and lists
+both controls as unevaluated.
+
+Otherwise, the runner trains `shuffled` and `constant` from scratch for
+2,500 steps each with seed 42 and reuses the five saved score matrices in
+the full gate. To allow OpenBookQA after a pass, replace
+`--stop-before-benchmarks` with `--eval-benchmarks --benchmarks openbookqa`
+and supply the exact upstream receipt described above. All new artifacts
+go under `runs/<run_id>/sft/` on the volume.

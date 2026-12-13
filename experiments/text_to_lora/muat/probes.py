@@ -6,6 +6,8 @@ so trainable parameter counts are bit-identical across all conditioning media:
 
 - `gte`: default `Alibaba-NLP/gte-large-en-v1.5` 1024-D text embeddings.
 - `muat_probes`: frozen backbone active probe-suffix response contrast.
+- `muat_probes_concat`: one normalized contrast block per probe suffix.
+- `passive_backbone_concat`: schedule-matched passive blocks.
 - `passive_backbone`: FLOP-matched passive backbone hidden-state control.
 - `shuffled`: deterministic fixed-point-free derangement of task embeddings.
 - `constant`: constant training-mean embedding control.
@@ -36,6 +38,8 @@ MISTRAL_BACKBONE_REPO = "mistralai/Mistral-7B-Instruct-v0.2"
 MEDIUM_GTE = "gte"
 MEDIUM_PASSIVE_BACKBONE = "passive_backbone"
 MEDIUM_MUAT_PROBES = "muat_probes"
+MEDIUM_MUAT_PROBES_CONCAT = "muat_probes_concat"
+MEDIUM_PASSIVE_BACKBONE_CONCAT = "passive_backbone_concat"
 MEDIUM_SHUFFLED = "shuffled"
 MEDIUM_CONSTANT = "constant"
 MEDIUM_ORIGIN = "origin"
@@ -53,6 +57,14 @@ TRAINED_MEDIA: tuple[str, ...] = (
     MEDIUM_GTE,
     MEDIUM_PASSIVE_BACKBONE,
     MEDIUM_MUAT_PROBES,
+    MEDIUM_SHUFFLED,
+    MEDIUM_CONSTANT,
+)
+SFT_TRAINED_MEDIA = (
+    MEDIUM_GTE,
+    MEDIUM_MUAT_PROBES_CONCAT,
+    MEDIUM_MUAT_PROBES,
+    MEDIUM_PASSIVE_BACKBONE_CONCAT,
     MEDIUM_SHUFFLED,
     MEDIUM_CONSTANT,
 )
@@ -225,7 +237,7 @@ class FrozenOrthonormalProjector(_ModuleBase):  # type: ignore[misc]
     ) -> FrozenOrthonormalProjector:
         """Fit train-only standardization + orthonormal PCA/QR basis."""
         t = _require_torch()
-        x = train_features.detach().to(t.float32)
+        x = train_features.detach().to(device="cpu", dtype=t.float32)
         if x.ndim != 2 or x.shape[0] < 2:
             raise ValueError("train_features must be 2-D with at least 2 rows.")
         in_dim = int(x.shape[1])
@@ -288,12 +300,13 @@ def extract_active_probe_contrast_features(
     max_tokens: int = SHARED_CONDITION_MAX_TOKENS,
     suffix_budget: int = PROBE_SUFFIX_TOKEN_BUDGET,
     device: str = "cpu",
+    concatenate: bool = False,
 ) -> tuple[Any, list[int]]:
     """Extract frozen-backbone active probe-suffix contrast features.
 
     For each pre-clipped task description and probe suffix, computes the pooled
     multi-layer hidden-state delta relative to a length-matched neutral baseline
-    prompt with the identical suffix, then averages across suffixes.
+    prompt with the identical suffix, then averages or concatenates responses.
     """
     t = _require_torch()
     neutral_ids = tokenizer.encode(neutral_text, add_special_tokens=False)
@@ -325,7 +338,10 @@ def extract_active_probe_contrast_features(
                 )
                 pooled = _pool_last_token_layers(out.hidden_states, tap_layers, mask)
                 deltas.append(pooled[0] - pooled[1])
-            features.append(t.stack(deltas, dim=0).mean(dim=0))
+            rows = t.stack(deltas)
+            if concatenate:
+                rows = t.nn.functional.normalize(rows, dim=-1)
+            features.append(rows.flatten() if concatenate else rows.mean(0))
     return t.stack(features, dim=0), token_counts
 
 
@@ -340,6 +356,7 @@ def extract_passive_backbone_features(
     max_tokens: int = SHARED_CONDITION_MAX_TOKENS,
     suffix_budget: int = PROBE_SUFFIX_TOKEN_BUDGET,
     device: str = "cpu",
+    concatenate: bool = False,
 ) -> tuple[Any, list[int]]:
     """Extract FLOP-matched passive backbone hidden-state control features.
 
@@ -378,7 +395,10 @@ def extract_passive_backbone_features(
                 )
                 pooled = _pool_last_token_layers(out.hidden_states, tap_layers, mask)
                 reps.append(pooled[0])
-            features.append(t.stack(reps, dim=0).mean(dim=0))
+            rows = t.stack(reps)
+            if concatenate:
+                rows = t.nn.functional.normalize(rows, dim=-1)
+            features.append(rows.flatten() if concatenate else rows.mean(0))
     return t.stack(features, dim=0), token_counts
 
 
@@ -396,8 +416,8 @@ def build_medium_embeddings(
     `[n_descs, out_dim]` and the projector is fitted strictly on `train_tasks`.
     """
     t = _require_torch()
-    if medium not in TRAINED_MEDIA:
-        raise ValueError(f"Unsupported trained medium {medium!r}; use {TRAINED_MEDIA}")
+    if medium not in (*TRAINED_MEDIA, *SFT_TRAINED_MEDIA):
+        raise ValueError(f"Unsupported trained medium {medium!r}")
     if not train_tasks:
         raise ValueError("train_tasks must be non-empty.")
 
