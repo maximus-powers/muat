@@ -338,7 +338,7 @@ class ResumeTests(unittest.TestCase):
         runner = modal_runner
         worker = runner.run_resume_sft_remote
         if runner.modal is not None:
-            worker = worker.get_raw_f()
+            worker = worker.local
         with (
             patch.object(runner, "_setup_remote_paths"),
             patch("muat.remote_jobs.train_sft_job", return_value={}) as job,
