@@ -96,3 +96,91 @@ def test_every_module_has_a_docstring() -> None:
         tree = ast.parse(path.read_text())
         assert ast.get_docstring(tree), path
         assert re.search(r"\w", ast.get_docstring(tree) or "")
+
+
+def test_stop_before_test_skips_judge_reservation() -> None:
+    import importlib.util
+    import sys
+    import types
+
+    class _FakeImage:
+        def uv_pip_install(self, *_a, **_k):
+            return self
+
+        def add_local_dir(self, *_a, **_k):
+            return self
+
+    class _FakeApp:
+        app_id = "ap-mock"
+
+        def function(self, **_k):
+            return lambda fn: types.SimpleNamespace(
+                fn=fn, remote=None, remote_gen=None
+            )
+
+        def local_entrypoint(self):
+            return lambda fn: fn
+
+    fake_modal = types.SimpleNamespace(
+        Image=types.SimpleNamespace(debian_slim=lambda **_k: _FakeImage()),
+        Volume=types.SimpleNamespace(from_name=lambda *_a, **_k: object()),
+        Secret=types.SimpleNamespace(from_name=lambda *_a, **_k: object()),
+        App=lambda *_a, **_k: _FakeApp(),
+    )
+    prev = sys.modules.get("modal")
+    sys.modules["modal"] = fake_modal
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "_modal_driver_audit", PKG / "modal_app.py"
+        )
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        if prev is None:
+            sys.modules.pop("modal", None)
+        else:
+            sys.modules["modal"] = prev
+
+    def run_case(stop_flag: bool) -> tuple[list[str], list[tuple[object, bool]]]:
+        reserved: list[str] = []
+        finalized: list[tuple[object, bool]] = []
+        judge_calls: list[object] = []
+        mod.audit_driver_source = lambda: {"ok": True}
+        mod._guard = lambda: ("guard", 14.5)
+        mod._write_local = lambda name, _doc: Path(name)
+        mod.code_judge.remote_gen = lambda w: judge_calls.append(w)
+        mod.run_gpu.remote = lambda *_a: {
+            "elapsed_s": 1.0,
+            "judge_elapsed_s": [],
+            "status": "stopped_before_test" if stop_flag else "completed",
+            "frozen": None,
+            "iut": None,
+        }
+
+        def fake_reserve(_g, _c, stage, *_rest):
+            reserved.append(stage)
+            return f"entry_{stage}"
+
+        def fake_finalize(_g, entry, **kw):
+            if entry is not None:
+                finalized.append((entry, bool(kw.get("succeeded"))))
+
+        mod._reserve = fake_reserve
+        mod._finalize = fake_finalize
+        mod.main(
+            mode="run-gpu",
+            confirm_gpu_run=True,
+            run_id="mock_run",
+            stop_before_test=stop_flag,
+        )
+        assert not judge_calls
+        return reserved, finalized
+
+    dev_res, dev_fin = run_case(True)
+    assert dev_res == ["gpu_run"]
+    assert dev_fin == [("entry_gpu_run", True)]
+
+    full_res, full_fin = run_case(False)
+    assert full_res == ["gpu_run", "code_judge"]
+    assert full_fin == [("entry_gpu_run", True), ("entry_code_judge", True)]

@@ -429,8 +429,14 @@ def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
     ]
     gpu_entry = _reserve(guard, cap, "gpu_run", GPU_TIMEOUT, 1,
                          rate_per_hour(GPU_CPU, GPU_MEM_MB, PRICE_A100_80GB_S))
-    judge_entry = _reserve(guard, cap, "code_judge", JUDGE_TIMEOUT, JUDGE_MAX_CALLS,
-                           rate_per_hour(JUDGE_CPU, JUDGE_MEM_MB))
+    judge_entry = (
+        None
+        if stop_before_test
+        else _reserve(
+            guard, cap, "code_judge", JUDGE_TIMEOUT, JUDGE_MAX_CALLS,
+            rate_per_hour(JUDGE_CPU, JUDGE_MEM_MB),
+        )
+    )
     try:
         res = run_gpu.remote(
             run_id or f"run_{stamp}", exposed, stop_before_test, reuse_work_dir
