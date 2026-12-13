@@ -165,13 +165,12 @@ def _single_or_last_standalone_number(span: str) -> Fraction | None:
         return direct
     if "," in span:
         cleaned = re.sub(_INT_GROUPED, "", span)
-        if re.search(r"\d\s*,\s*\d", span) or "," in cleaned:
-            if any(
-                not _GROUPED_RAT_RE.fullmatch(tok.strip("$. "))
-                for tok in span.split()
-                if "," in tok and any(c.isdigit() for c in tok)
-            ):
-                return None
+        if (re.search(r"\d\s*,\s*\d", span) or "," in cleaned) and any(
+            not _GROUPED_RAT_RE.fullmatch(tok.strip("$. "))
+            for tok in span.split()
+            if "," in tok and any(c.isdigit() for c in tok)
+        ):
+            return None
     matches = _NUM_TOKEN_RE.findall(span)
     return parse_number(matches[-1]) if matches else None
 
