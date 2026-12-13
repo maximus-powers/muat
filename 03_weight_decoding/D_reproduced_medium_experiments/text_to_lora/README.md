@@ -365,9 +365,10 @@ Only `descriptions_only` ran. In the optional `support_examples` regime,
 for support. This changes which items remain for scoring, so the two
 regimes would not give an item-paired one-shot comparison.
 
-The shared bank used FLOP-matched active and passive extraction schedules
-(`matched = true`). Each used 13,088 forward passes and 610,448 tokens
-with identical ordered sequence lengths. The training-only projectors for
+The shared bank used matched backbone input schedules (`matched = true`),
+each with 13,088 sequences and 610,448 unpadded tokens in identical ordered
+sequence lengths (832 batched backbone calls per schedule at `batch_pairs = 8`).
+The training-only projectors for
 `muat_probes`, `muat_probes_lastlayer` and `passive_backbone` each retained
 rank 1,024. The last-layer ablation drops both intermediate taps (−16 and
 −8) and the 64-feature predictive distribution-shift summary per suffix.
