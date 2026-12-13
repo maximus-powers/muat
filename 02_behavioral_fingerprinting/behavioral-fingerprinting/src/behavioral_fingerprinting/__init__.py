@@ -1,1 +1,54 @@
 """Behavioral fingerprints from trained model responses."""
+
+from typing import TYPE_CHECKING
+
+from .dual_channel_tokens import (
+    DualChannelAnchorExtractor,
+    compute_absolute_health_features,
+    compute_double_centered_cka_kernel,
+    masked_non_silence_pool,
+)
+from .probing_strategies import (
+    freeze_training_panels,
+    max_concept_to_panel_distance,
+    select_d_optimal_leverage_anchors,
+    select_random_anchors,
+    select_stratified_anchors,
+)
+from .rosetta_probes import BANK_VERSION, SEED, RosettaProbeBank, nats_per_byte
+
+if TYPE_CHECKING:
+    from .yoneda_encoder import (
+        YonedaEncoder,
+        fit_yoneda_trunk_train_only,
+        load_yoneda_trunk,
+        save_yoneda_trunk,
+    )
+
+__all__ = [
+    "BANK_VERSION",
+    "SEED",
+    "DualChannelAnchorExtractor",
+    "RosettaProbeBank",
+    "YonedaEncoder",
+    "compute_absolute_health_features",
+    "compute_double_centered_cka_kernel",
+    "fit_yoneda_trunk_train_only",
+    "freeze_training_panels",
+    "load_yoneda_trunk",
+    "masked_non_silence_pool",
+    "max_concept_to_panel_distance",
+    "nats_per_byte",
+    "save_yoneda_trunk",
+    "select_d_optimal_leverage_anchors",
+    "select_random_anchors",
+    "select_stratified_anchors",
+]
+
+
+def __getattr__(name: str):
+    if name in __all__:
+        from . import yoneda_encoder
+
+        return getattr(yoneda_encoder, name)
+    raise AttributeError(name)
