@@ -1,0 +1,57 @@
+\paragraph{From all observations to a finite panel.}
+Cayley's regular action distinguishes group elements by their value at the
+identity \cite{cayley}. For a presheaf \(F\), Yoneda identifies natural maps
+\(\mathrm{Hom}(-,X)\to F\) with elements of \(F(X)\) by evaluating at
+\(\mathrm{id}_X\) \cite{yoneda}. Both identities involve access to the
+specified action or natural family. Lawvere's enriched account
+\cite{lawvere} has a symmetric metric instance in
+Proposition~\ref{prop:distancepanel}. The loss \(2h\) enters when the
+landmarks replace the full distance profile. Likewise, a gauge-invariant
+realization induces a readout on its orbit quotient, but different orbits
+can still produce the same function.
+
+Let \((X,d)\) be a pseudometric space. A landmark \(p\in X\) returns
+\(s_p(x)=d(x,p)\). These are hypothetical distance measurements on the
+subject space. An evaluation \(f(t)\) of a network need not measure such a
+distance. For ordinary function evaluations, Proposition~\ref{prop:coverage} instead requires Lipschitz control.
+
+\begin{prop}[Resolution of a distance panel]\label{prop:distancepanel}
+For any \(x,y\in X\),
+\[
+ d(x,y)=\sup_{p\in X}|s_p(x)-s_p(y)|.
+\]
+Suppose \(P\subseteq X\) contains a landmark within \(h\) of \(x\), and that
+\(|s_p(x)-s_p(y)|\leq\delta\) for every \(p\in P\). Then
+\(d(x,y)\leq\delta+2h\). The coefficient of \(h\) is sharp.
+If \(P\) covers \(X\) to radius \(h\) and both subjects agree with the
+same readings to accuracy \(\eta\), their distance is at most \(2\eta+2h\).
+\end{prop}
+\begin{proof}
+The reverse triangle inequality bounds each coordinate difference by
+\(d(x,y)\), with equality at \(p=y\). At the chosen landmark,
+\(d(y,p)\leq \delta+d(x,p)\). Adding \(d(x,p)\) proves the finite bound.
+The two points \(-h,h\) on the real line, \(h>0\), have equal readings at
+zero and distance \(2h\). For the last assertion the triangle inequality
+on each pair of readings gives \(\delta=2\eta\).
+\end{proof}
+
+The observation alphabet matters as well as the placement of the landmarks.
+Adding probes can only shrink the set consistent with a fixed record and error
+tolerance. A deterministic procedure that identifies a member of a finite
+family from \(k\) binary answers induces an injection into \(\{0,1\}^k\).
+The family therefore has size at most \(2^k\), even when each query depends
+on earlier answers. This count does not bound an ideal real-valued query.
+
+\paragraph{Matching two sets of measurements.}
+Suppose two nonempty compact metric spaces admit isometries into a shared
+pseudometric space. If a matched set covers the first space to radius \(h_X\)
+and its images cover the second to radius \(h_Y\), and each matched pair
+is at most \(r\) apart after embedding, then
+\(d_{\mathrm{GH}}(X,Y)\leq h_X+r+h_Y\).
+Two triangle inequalities bound the pairwise distance distortion on the
+anchors by \(2r\); the approximate-subset bound for Gromov--Hausdorff
+distance gives the result in the compact metric setting \cite{gromov}. In Euclidean coordinates the orthogonal
+Procrustes objective satisfies
+\(\|XQ-Y\|_F^2=\|X\|_F^2+\|Y\|_F^2-2\langle XQ,Y\rangle_F\).
+Thus one can compare two orthogonal maps by their anchor correlations
+\cite{schonemann}. A small fitted residual supplies neither covering radius.

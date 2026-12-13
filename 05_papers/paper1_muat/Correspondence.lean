@@ -1,8 +1,11 @@
 import MuatSynthesis
+import MuatExtensions
+import ClassicalGeometry
 
 namespace Muat.PaperOne
 
 open Muat.ProbeTomography Muat.SymmetryCollapse Muat.AdditiveSuperposition Muat.Synthesis
+open Muat.ComputeLeverage Muat.Extensions
 
 -- These type ascriptions check the statements as well as the declaration names.
 example : ProbeGaugeAndCrossArchInvariantStmt := probe_gauge_and_cross_arch_invariant
@@ -14,6 +17,25 @@ example : OneScalarSquareLowerBoundStmt := one_scalar_square_lower_bound
 example : AxisOnlyInteractionNonIdentifiabilityStmt := axis_only_interaction_non_identifiability
 example : Witness2WidthOneCapacityFloorStmt := witness2_width_one_capacity_floor
 example : DiscreteQuantizedTargetFloorStmt := discrete_quantized_target_floor
+
+example : LipschitzFillDistanceBoundStmt := lipschitz_fill_distance_bound
+example : FiberRadiusPointwiseLowerBoundStmt := fiber_radius_pointwise_lower_bound
+example : ProbeLowerBoundCollisionStmt := probe_lower_bound_collision
+example : CollinearProbeCollisionStmt := collinear_probe_collision
+example : DropSmoothnessSpikeStmt := drop_smoothness_spike_counterexample
+example : NoContinuousS2QuotientSection2DStmt := no_continuous_s2_quotient_section_2d
+example : Witness2S2CollapseAndGap4LiftStmt := witness2_s2_collapse_and_gap4_lift
+example : AttentionHeadGaugeScopeStmt := attention_head_gauge_scope
+example : BalancedReLUGaugeInvarianceVsRawWeightFragilityStmt := balanced_relu_gauge_invariance_vs_raw_weight_fragility
+example : QuantizationCellMarginWeightCollapseVsHNormStmt := quantization_cell_margin_weight_collapse_vs_h_norm
+example : QuantizedSubjectEncoderTrainingTransferToFp32BoundStmt := quantized_subject_encoder_training_transfer_to_fp32_bound
+example : DualModeAndOrderedHistoryStmt := dual_mode_and_ordered_history
+example : PreTuningJacobianCertificateStmt := pre_tuning_jacobian_certificate
+example : SubdomainWeightedDualGramWoodburyEquivalenceAndImbalanceCrowdingStmt := subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding
+example : PreEditMRISubspaceCosineMinNormBlowupBoundStmt := pre_edit_mri_subspace_cosine_min_norm_blowup_bound
+example : SubspaceEditErrorDecompositionStmt := subspace_edit_error_decomposition
+example : SubspaceBreakEvenLawStmt := subspace_break_even_law
+example : SubspaceApproximationFloorStmt := subspace_approximation_floor
 
 theorem common_precision (ε : ℝ) (hε : 0 < ε) :
     ∃ m : ℕ, 1 ≤ m ∧ 5 / (4 * (m : ℝ)^2) < ε ∧ 1 / (8 * (m : ℝ)^2) < ε := by
@@ -93,4 +115,47 @@ theorem unbounded_input (m : ℕ) (t : ℝ) (ht : 0 ≤ t) :
   simp [denseB1Eval, bilinearReLUMetaDecoder, bilinearSpec, bilinearL,
     matUnit, relu, clip01, max_eq_right ht]
 
+
+-- These bounds distinguish measurement noise, landmark coverage and gauge nullity.
+open Muat.ClassicalGeometry
+
+example {X : Type*} [PseudoMetricSpace X] (x y : X) :
+    sSup (Set.range (fun p : X => |dist x p - dist y p|)) = dist x y :=
+  all_distance_probes_isometry x y
+
+example {X : Type*} [PseudoMetricSpace X] {P : Set X} {h δ : ℝ}
+    (reading : X → ℝ) (cover : ∀ x : X, ∃ p ∈ P, dist x p ≤ h) {x y : X}
+    (hx : ∀ p ∈ P, |dist x p - reading p| ≤ δ)
+    (hy : ∀ p ∈ P, |dist y p - reading p| ≤ δ) : dist x y ≤ 2*δ + 2*h :=
+  noisy_net_fiber_diameter reading cover hx hy
+
+example {p n : ℕ} (J : Matrix (Fin p) (Fin n) ℝ) (v : Fin n → ℝ) :
+    (J.transpose * J).mulVec v = 0 ↔ J.mulVec v = 0 :=
+  pullback_null_iff J v
+
+-- The gauge acts on both linear maps. The estimates compensate the output
+-- scale and have different lower thresholds for the two smooth gates.
+section Activations
+variable {E F ι : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
+variable (W : E →ₗ[ℝ] (ι → ℝ)) (V : (ι → ℝ) →ₗ[ℝ] F) (x : E)
+
+example : (-V) (fun i => Real.tanh ((-W) x i)) = V (fun i => Real.tanh (W x i)) :=
+  tanh_layer_sign_flip W V x
+
+example : ((1/2 : ℝ) • (V + -V)) (fun i => Real.tanh (((1/2 : ℝ) • (W + -W)) x i)) = 0 :=
+  tanh_layer_midpoint_zero W V x
+
+example : Real.tanh 2 ≠ 2 * Real.tanh 1 := tanh_two_ne_double
+example : silu 2 ≠ 2 * silu 1 := silu_two_ne_double
+example : gelu 2 ≠ 2 * gelu 1 := gelu_two_ne_double
+
+example {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) :
+    |silu (a*t)/a - silu t| ≤ (4/min a 1) * Real.exp (-(min a 1*t/2)) :=
+  silu_rescaling_exp_bound ha ht
+
+example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
+    |gelu (a*t)/a - gelu t| ≤ (4/min a 1) * Real.exp (-(min a 1*t/2)) :=
+  gelu_rescaling_exp_bound ha ht hat
+
+end Activations
 end Muat.PaperOne

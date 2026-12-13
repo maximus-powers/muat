@@ -1,0 +1,59 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
+  title/.style={font=\small\bfseries},lab/.style={font=\scriptsize}]
+\foreach \x in {4.97,10.16}{\draw[black!32] (\x,.25)--(\x,4.55);}
+\node[title] at (2.37,4.34) {A.\ One scalar probe};
+\node[title] at (7.56,4.34) {B.\ One receiving unit};
+\node[title] at (12.76,4.34) {C.\ Protected edit};
+% Opposite traversals of the square, at matching times.
+\begin{scope}[shift={(1.28,1.62)}]
+\draw[semithick] (0,1.86)--(1.86,1.86)--(1.86,0);
+\draw[semithick,dashed] (1.86,0)--(0,0)--(0,1.86);
+\draw[->,semithick] (.87,1.86)--(1.28,1.86);
+\draw[->,semithick] (1.86,1.34)--(1.86,.91);
+\draw[->,semithick] (.94,0)--(.57,0);
+\draw[->,semithick] (0,.58)--(0,1.02);
+\draw[densely dotted] (.42,1.86)--(1.44,0);
+\fill (.42,1.86) circle (1.8pt) (1.44,0) circle (1.8pt);
+\node[lab,above] at (.42,1.89) {\(z\)};
+\node[lab,below] at (1.44,-.03) {\(z'\)};
+\node[lab] at (1.32,.98) {\(I^2\)};
+\end{scope}
+\node at (2.37,.90) {\(o(z)=o(z')\)};
+\node[lab] at (2.37,.39) {worst error \(\ge 1/2\)};
+% Zero-matrix slice: the dashed constant is also a one-unit realization.
+\begin{scope}[shift={(7.52,1.64)}]
+\draw[->,black!55] (-1.69,0)--(1.77,0) node[right,lab]{\(t\)};
+\draw[->,black!55] (-1.41,-.13)--(-1.41,1.98);
+\draw[semithick] (-1.41,1.54)--(0,0)--(1.41,1.54);
+\draw[semithick,dashed] (-1.41,.77)--(1.41,.77);
+\foreach \xx/\tt in {-1.41/{-1},0/0,1.41/1}{
+  \node[lab,below] at (\xx,-.06) {\(\tt\)};
+}
+\node[lab,left] at (-1.41,1.54) {\(1/2\)};
+\node[lab,left] at (-1.41,.77) {\(1/4\)};
+\foreach \xx/\yy in {-1.41/1.54,0/0,1.41/1.54}
+  \fill (\xx,\yy) circle (1.6pt);
+\end{scope}
+\node at (7.56,.90) {\(B_z(0,t)=|t|/2\)};
+\node[lab] at (7.56,.39) {worst error \(\ge 1/4\)};
+% Unit edit direction u and its projection onto the protected direction v.
+\begin{scope}[shift={(11.07,1.65)}]
+\draw[->,semithick] (0,0)--(3.20,0) node[right,lab]{\(v\)};
+\draw[->,semithick] (0,0)--(2.36,1.55) node[above,lab]{\(u\)};
+\draw[->,dashed,semithick] (2.36,0)--(2.36,1.55);
+\draw[black!65] (2.15,0)--(2.15,.21)--(2.36,.21);
+\node[lab,anchor=west] at (2.47,.80) {\(u-cv\)};
+\draw[black!65] (.74,0) arc[start angle=0,end angle=33.3,radius=.74];
+\node[lab] at (.97,.22) {\(\alpha\)};
+\end{scope}
+\node at (12.76,.90) {\(\|w_*\|^2=\delta^2/(1-c^2)\)};
+\node[lab] at (12.76,.39) {\(c=\cos\alpha,\quad |c|<1\)};
+\end{tikzpicture}
+\caption{A continuous scalar takes the same value somewhere on two
+opposite boundary traversals of \(I^2\). A single rectified affine unit is
+monotone on the illustrated slice; the dashed constant attains the
+three-point lower bound. Exact protection leaves only the component
+\(u-cv\) to achieve a prescribed gain \(\delta\).}\label{fig:obstructions}
+\end{figure}

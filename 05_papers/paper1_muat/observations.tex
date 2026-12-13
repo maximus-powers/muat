@@ -1,0 +1,145 @@
+There are two distinct questions about a probe set. How far is an
+unobserved point from the set? How far apart can two targets be when their
+observations are compatible with the same measurement?
+
+\begin{prop}[Coverage and ambiguity]\label{prop:coverage}
+Let \(D\subset X\) in a pseudometric space. Let \(f,g:X\to\R\) be
+\(L\)-Lipschitz on \(X\), and \(L,h,e\ge0\). Suppose that every \(x\in D\)
+lies within \(h\) of one of finitely many probes \(p_i\), and
+\(\abs{f(p_i)-g(p_i)}\le e\) for each \(i\). Then
+\(\abs{f(x)-g(x)}\le e+2Lh\) throughout \(D\).
+
+More generally, fix an admissible set \(A\), an observation map \(O\), a
+real-valued discrepancy \(d_S\), and a measurement \(s\) at tolerance \(\eta\).
+Let \(\theta_1,\theta_2\) belong to
+\(\{\theta\in A:d_S(O(\theta),s)\le\eta\}\).
+Let \(b_i=T(R(\theta_i))\) in a pseudometric behavior space. For every
+receiving weight \(w\),
+\[
+ \tfrac12 d(b_1,b_2)\le
+ \max\{d(R_*(w),b_1),d(R_*(w),b_2)\}.
+\]
+\end{prop}
+\begin{proof}
+Insert \(f(p_i)\) and \(g(p_i)\) between \(f(x)\) and \(g(x)\) for a
+probe within \(h\) of \(x\). For the second assertion use \(R_*(w)\) as
+the intermediate point in the triangle inequality for \(b_1,b_2\).
+\end{proof}
+
+Choosing the next observation to reduce \(h\) tightens the first bound
+when \(L>0\). The second bound gives a separate reason to choose a probe
+at which two candidate subjects differ. Three examples delimit these criteria.
+Every linear \(E:\R^k\to\R^M\) with \(M<k\) has a nonzero kernel vector,
+so it identifies two distinct coefficients. Even for \(k=M=2\), the probes
+\((1,0),(2,0)\) applied to \(x\mapsto z\cdot x\) cannot distinguish
+\(z=(0,0)\) from \(z=(0,1)\). Finally, on any set with decidable equality,
+if \(x_*\) was not queried, the zero function and the indicator of
+\(\{x_*\}\) agree on every probe and differ by one at \(x_*\).
+Coverage controls this last ambiguity only through a regularity hypothesis.
+
+\input{classical}
+
+\subsection{Why Raw Weights Mislead}\label{sec:representatives}
+A behavioral observation is well defined on a realization fiber. Choosing
+weights continuously from all such fibers presents a different problem.
+Figure~\ref{fig:observation-fibers} shows how averaging two parameters
+on the same fiber can leave it.
+
+\begin{prop}[Ordering a pair]\label{prop:pair}
+There is no continuous map on ordered pairs of points in \(\R^2\) that
+is invariant under interchange and always returns one of the two orderings.
+Nevertheless the exact bilinear rows
+\(w_\pm=(1,v,u,uv,\pm1)\), for \((u,v)\in I^2\), admit the fixed anchor
+assignment of Theorem~\ref{thm:main} with margin four. Either ordering
+realizes \(B_{u,v}\) at every matrix and scalar input. The arithmetic mean
+of the two ordered arrays minimizes the sum of squared distances to them,
+yet realizes zero at \((0,1)\) (zero matrix, unit scalar), where
+\(B_{u,v}=1/2\).
+\end{prop}
+\begin{proof}
+Let \(a(t)=(1-2t,t(1-t))\) for \(0\le t\le1\). The two points
+\(a(t),-a(t)\) stay distinct and exchange places between the endpoints.
+By continuity, the choice of which point comes first is locally constant
+along the path, hence constant. Interchange invariance requires opposite
+choices at the endpoints. For the bilinear rows, interchange merely
+reorders the two summands. The midpoint minimizes the quadratic loss by
+completing the square in each entry. Averaging cancels the last coordinate
+of each row; its two rectifiers then both vanish at the stated input.
+\end{proof}
+
+\paragraph{Sign and scaling fibers.}
+For a bias-free layer \(f(x)=V\tanh(Wx)\), apply \(\tanh\) coordinatewise.
+Oddness gives \((-V)\tanh((-W)x)=V\tanh(Wx)\) at every input. Averaging
+the two pairs of maps gives \((0,0)\), whose realization vanishes everywhere.
+For instance \(W=V=1\) realizes a nonzero function. The pair thus belongs
+to one fiber while its midpoint lies outside it. Positive rescaling would
+require \(\tanh(2)=2\tanh(1)\) even in this scalar case. The double-angle
+formula gives \(2t/(1+t^2)\), with \(t=\tanh(1)>0\).
+
+In a one-hidden-layer ReLU network, let \(a_i,b_i,c_i\) denote incoming
+row, bias and outgoing column of unit \(i\). Permuting the units and
+replacing each triple by \((s_i a_i,s_i b_i,c_i/s_i)\), \(s_i>0\),
+preserves every output and the sorted multiset of
+\(\|c_i\|^2(\|a_i\|^2+b_i^2)\). This follows from positive homogeneity.
+One scalar unit with \(a=c=1,b=0\) retains balanced energy one while the
+raw squared sum \(s^2+s^{-2}\) exceeds any prescribed positive bound.
+
+For the sigmoid linear unit, put \(s(x)=x/(1+e^{-x})\). We have
+\(s(2)>2s(1)\) because \(e^{-2}<e^{-1}\). Yet on large positive
+preactivations a fixed rescaling is nearly invisible. For \(a>0\),
+\(b=\min(a,1)\), and \(x\ge0\),
+\begin{equation}\label{eq:silutail}
+ \left|\frac{s(ax)}a-s(x)\right| \le \frac{4}{b}\,e^{-bx/2}.
+\end{equation}
+Indeed \(0\le x-s(x)\le xe^{-x}\). Insert \(x\) between the two
+outputs to bound the discrepancy by \(x(e^{-ax}+e^{-x})\le2xe^{-bx}\).
+The inequality \(bx/2\le e^{bx/2}\) yields \eqref{eq:silutail}.
+Thus a fixed change of parameter scale can have exponentially small effect
+on these observations while changing the function at other inputs. This is
+one precise comparison with the weakly observed parameter directions in
+sloppy-model analysis \cite{machta}.
+
+\paragraph{Gaussian gating.}
+The Gaussian error linear unit has the form \(g(x)=x\Phi(x)\), where
+\(\Phi\) is the standard normal distribution function \cite{gelu}.
+The Gaussian mass of \((1,2]\) is positive, so \(g(2)>2g(1)\).
+For a standard normal \(Z\) and \(t>0\), the moment generating function
+gives \(\Pr(Z\ge x)\le\exp(t^2/2-tx)\). Choosing \(t=x\) yields
+\(1-\Phi(x)\le e^{-x^2/2}\le e^{-x}\) for \(x\ge2\).
+Thus \(0\le x-g(x)\le xe^{-x}\) on that range. Applying the same
+two-point estimate as in \eqref{eq:silutail} gives
+\[
+  \left|\frac{g(ax)}a-g(x)\right|\le (4/b)e^{-bx/2}
+       \qquad (a>0,\ b=\min(a,1),\ x\ge2,\ ax\ge2).
+\]
+At each fixed positive scale the right-hand side tends to zero. An
+exact realization fiber would require equality on the entire input domain.
+
+\paragraph{Change of basis in attention logits.}
+For real square matrices with \(MN=I\), replacing \((W_Q,W_K)\) by
+\((W_QM,W_KN^\top)\) preserves each logit
+\(q^\top W_QW_K^\top k\). With an intervening matrix \(J\) the same
+argument requires \(MJ=JM\) to pass \(M\) through \(J\). For the quarter
+turn \(J=\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)\),
+\(M=\operatorname{diag}(2,1)\), identity weights and \(q=e_1,k=e_2\)
+(in one-based indexing), the logit changes from \(-1\) to \(-2\).
+Simultaneously negating both weights preserves even the intervening-matrix
+logit, although averaging the two representatives annihilates the query
+matrix.
+
+\paragraph{Which tangent directions are visible?}
+\begin{prop}[Null directions]\label{prop:pullback}
+Let \(J\) be a real measurement Jacobian at a parameter point. The pullback
+of the Euclidean form has matrix \(J^\top J\) and kernel \(\ker J\).
+If a differentiable realization is locally constant along a differentiable
+curve through the point, its derivative annihilates the curve's tangent.
+Suppose a subspace \(G\) of invisible directions and a subspace \(T\) span
+parameter space and \(J|_T\) is injective. Then \(\ker(J^\top J)=G\).
+\end{prop}
+\begin{proof}
+For parameter vectors \(v,w\), \(v^\top J^\top Jw=\langle Jv,Jw\rangle\).
+Setting \(v=w\) gives the kernel identity. The chain rule gives the
+assertion about curves. If \(v=g+t\) is invisible, \(Jt=0\), hence \(t=0\).
+Conversely every \(g\in G\) is invisible by assumption. For the measurement
+\((x,y)\mapsto x\) and trivial gauge, the unit vector \((0,1)\) is invisible.
+\end{proof}

@@ -7,13 +7,17 @@
 \addbibresource{references.bib}
 \DeclareFieldFormat*{title}{\iffieldundef{doi}
   {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
+\usepackage{float}
 \usepackage[hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
-\usepackage{enumitem}
+\usepackage{enumitem,tikz,longtable}
+\usepackage{titlesec}
+\titleformat*{\section}{\normalfont\Large\bfseries\raggedright}
+\newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
 \setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.4em}
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{prop}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\newtheorem{corollary}{Corollary}
 \newcommand{\R}{\mathbb R}
 \newcommand{\s}{\sigma}
 \newcommand{\abs}[1]{\lvert #1\rvert}
@@ -25,48 +29,62 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Can the values of an unknown function at two points determine the weights of a
-network realizing a prescribed change to that function? We give a constructive
-answer for two families parametrized by the unit square. In each family a single
-rectified linear decoder works uniformly over all subjects and all requested
-values of one coordinate. Its output has fixed dimension. Linear interpolation
-gives a uniform error of order \(m^{-2}\), plus an explicit term for observation
-error. Counterexamples distinguish three obstacles: loss of information at
-observation, ambiguity in the family of functions, and insufficient capacity of
-the network receiving the weights.
+Two evaluations of a subject network suffice to construct the weights of a
+second network that carries out a requested edit. We prove this for two
+families parametrized by the unit square. For each family and accuracy, one
+fixed rectified linear decoder serves every subject and every requested
+value of the edited coordinate. The receiving weights have fixed dimension.
+With exact observations, the error is uniform of order \(m^{-2}\) on a
+mesh of width \(1/m\). In the bilinear family the edit preserves a specified
+set of inputs exactly, and feeding back a measured coordinate gives a copy
+in the receiving architecture. We give explicit bounds for noisy observations.
+Three quantities delimit these constructions: the diameter of an observation
+fiber, the capacity of the receiver, and the angle between an edit and a
+protected direction.
 \end{abstract}
 
-\section{Introduction}
-Let \(K=[0,1]^d\). Cybenko \cite{cybenko} proved that finite linear combinations of
-ridge functions \(x\mapsto\sigma(a\cdot x+b)\) with a fixed continuous
-sigmoidal activation are dense in
-\(C(K)\) in the uniform norm. Hornik, Stinchcombe and White \cite{hornik}
-established approximation results for feedforward networks with a single
-hidden layer. In the uniform problem, one chooses weights after specifying
-a function \(f\) and an accuracy \(\epsilon\). The weights must then serve
-for every \(x\in K\).
+\section{Introduction: Lifting Universal Approximation One Level Higher}
+A network can itself be the input to an approximation problem. Suppose we
+can evaluate a subject at two points and ask that one aspect of its behavior
+be changed while another is preserved. Can a fixed map send those two values
+and the request directly to weights that realize the edit? Theorem~\ref{thm:main}
+constructs such a map for two explicit families. Its weights depend on the
+desired accuracy. Once chosen, they serve every subject in the family.
 
-Consider the following problem one level higher. The object presented to the
-approximator is itself a network. Only two evaluations of its realized function
-are available. Can a single map of these evaluations and a request \(q\)
-return weights for a prescribed change of function, with error less than
-\(\epsilon\) for every subject, every request and every input? There is a
-reason to begin with functions. A permutation of hidden units can change the
-weight array while preserving its realization \cite{hecht}. Evaluations
-therefore have an intrinsic meaning on a class of functionally equivalent
-networks. Whether finitely many evaluations distinguish the classes needed
-for the requested change is a separate question.
+The order of these choices comes from classical universal approximation.
+Cybenko \cite{cybenko} proved uniform density of finite sums of sigmoidal
+ridge functions on the unit cube. Hornik, Stinchcombe and White \cite{hornik}
+proved approximation results for feedforward networks with one hidden
+layer. Given a function \(f\) and precision \(\epsilon\), the approximating
+weights must serve every input \(x\). Here one first fixes an operator \(F\)
+and an accuracy. The decoder chosen at that stage must serve every
+subject \(f\), request \(q\), and evaluation point \(x\) in the stated domains.
 
-We answer the question for two specified two-parameter families and the
-operator which replaces the first parameter by \(q\). Two observations
-recover the parameters in each family. To turn the requested behavior into
-weights one must approximate a reciprocal in one case and a product in the
-other. A common mesh gives an explicit uniform bound. The order of choice is
-as in classical approximation: the accuracy fixes the decoder before the
-subject or the request is known. Section~\ref{sec:necessity} shows how the
-conclusion can fail even when the target family has only two parameters.
+\input{figure}
 
-\section{Notation, spaces, and preliminaries}
+The lower map in Figure~\ref{fig:lift} has two obligations. Its input must
+identify the behavior needed for the edit, even when different weights
+realize the same function. Its output must belong to the parameter space
+of a prescribed receiver. Classical operator approximation already uses
+finite input evaluations \cite{chen,lu}. The extra realization requirement
+has consequences: in our bilinear example two rectifiers realize the target
+exactly, while one incurs uniform error at least \(1/4\).
+
+In both constructions two observations recover coordinates \((u,v)\).
+A request \(q\) replaces \(u\) and retains \(v\). One receiving architecture
+needs a reciprocal to implement this change, the other a product. Linear
+splines give explicit weights and uniform errors in each case. Section~2
+determines what the probes reveal, Section~3 constructs the weights, and
+Section~4 quantifies preservation and the sharp costs of losing a coordinate,
+a receiving unit, or a protected direction.
+
+\section{Observing a Model From the Outside: Quotients, Fibers, and Probes}
+Which coordinates of a network can an observer recover from its values?
+For the two families below the answer is explicit: two probes read out two
+coordinates exactly. We first give the coordinates and then examine what
+a finite panel can determine for a general family.
+
+\subsection{What External Probes Can See}\label{sec:probes}
 Fix an input domain \(D\). For a bounded real function \(h\) on \(D\), write
 \(\err{h}{D}=\sup_{x\in D}|h(x)|\). Let \(R:\Theta\to\R^D\) be the
 realization map of a network family.
@@ -116,7 +134,16 @@ For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
 read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
 depends only on \(v\).
 
-\section{Main approximation results}
+\input{observations}
+
+\input{observation-figure}
+
+\section{Constructive Weight Synthesis: A Meta Universal Approximation Theorem}
+Exact behavioral coordinates make weight synthesis a problem in scalar
+approximation. The receiving architecture determines which scalar functions
+are needed. We construct them first and then bound the error of the realized
+edit on every input.
+\paragraph{The spline construction.}\label{sec:constructive}
 A direct realization of the requested weights involves a quotient in the first
 family and a product in the second. Both can be approximated with the same
 mesh. Put \(h=1/m\) for an integer \(m\ge1\). On the grid
@@ -169,7 +196,9 @@ composition of affine maps and rectifications, including the clipping map
 \(c(r)=\s(r)-\s(r-1)\). Increasing \(m\) refines its computation while the
 dimensions of the returned weights stay fixed.
 
-\noindent We can now state the uniform estimates.
+Figure~\ref{fig:synthesis} shows where the mesh error enters and why a
+protected input can remove an error term altogether. The two effects appear
+separately in the following bounds.
 \begin{theorem}[Meta universal approximation on two families]\label{thm:main}
 Fix \(m\ge1\) and \(\eta\ge0\). For every \(z=(u,v)\in I^2\), every
 \(q\in I\), every \(\delta_1\in\R\) and every \(\abs{\delta_2}\le\eta\),
@@ -222,7 +251,46 @@ Choose an integer \(m>\max(1,5/\epsilon)\). Both remainder terms in
 Theorem~\ref{thm:main} are then smaller than \(\epsilon\). Set \(\eta=0\).
 \end{proof}
 
-\section{Necessity of the hypotheses}\label{sec:necessity}
+\input{synthesis-figure}
+
+
+
+\paragraph{Alignment under changes of coordinates.}
+A receiver may express its weights in a different coordinate system.
+For a map between spectral frames, the transformation rule can be
+established independently of any approximation error.
+Let \(U_A,U_B\) have their rows in a common anchor coordinate system.
+Let \(V_A,V_B\) denote right frames and \(s_A,s_B\) the respective lists of
+singular values. For a scalar function \(g\), define
+\[
+  W=V_B\big[(g(s_{B,i},s_{A,j}))_{ij}\odot(U_B^\top U_A)\big]V_A^\top .
+\]
+Changing external coordinates \(V_D\mapsto Q_DV_D\), \(D\in\{A,B\}\),
+sends \(W\) to \(Q_BWQ_A^\top\). Pulling that matrix back by the two
+orthogonal maps recovers \(W\). Within either decomposition, paired sign
+changes of left and right singular vectors cancel. More generally an
+orthogonal rotation confined to an equal-value block cancels because the
+mask is constant on each pair of blocks. A mask indexed by mode can
+distinguish two equal modes and change under their interchange. These
+identities concern representations of the map; they require no assertion
+that an alignment performs a prescribed edit. Stability under perturbing the data is a separate spectral-gap question \cite{wedin}.
+
+\section{Operating Laws: Protected Modifications, Subspaces, and Sharp Obstructions}\label{sec:necessity}
+In the bilinear decoder, an exact observation of \(v\) preserves every
+value on \(P_0\) even as \(q\) changes. For a general edit the geometry
+of the protected measurements determines its cost. We begin with
+perturbed observations, then compute the minimum norm for exact
+protection and the approximation floor of a fixed subspace.
+
+\input{stability}
+
+\subsection{Sharp Obstructions and Necessity of the Hypotheses}
+Figure~\ref{fig:obstructions} compares three different costs: an observation
+can identify distinct subjects, a narrow receiver can miss a target shape,
+and nearly parallel constraints can require a large edit.
+
+\input{obstruction-figure}
+
 \paragraph{Why the copy bound has a second noise hypothesis.}
 A request fixes the edited coordinate independently of its observation. A copy
 uses the observation to choose the request. For \(z=(1,0)\), an error of
@@ -302,104 +370,177 @@ and the subject gives two. Finally, at \(m=0\) the formal convention
 For \(s=(0,1), q=0\) the two-ray decoder then gives zero at \((0,1)\);
 the subject gives one. The positive mesh assumption excludes this degeneracy.
 
-\section{Concluding remarks and related literature}
-\paragraph{Density and rates.}
-The analogy with Cybenko and with Hornik, Stinchcombe and White
-\cite{cybenko,hornik} concerns the order of uniform approximation.
-Hornik distinguishes approximation in \(L^p\) from uniform approximation
-on compact sets \cite{hornik91}. Leshno et al.\ characterize the role of
-nonpolynomial activations for density under their regularity assumptions
-\cite{leshno}. Barron obtains quantitative bounds for a class defined by a
-Fourier moment condition \cite{barron}; Pinkus surveys the distinction
-between density and rates \cite{pinkus}. Here the rate \(m^{-2}\) comes
-from the chord errors for two particular scalar functions. The universal
-quantifiers range over the subjects and requests of the specified edit.
+\section{Related Literature and Outlook}
+The construction factors an operator through observations, then through
+receiving weights. Each factor has its own mathematical precedents and
+its own hypotheses.
 
-\paragraph{Operators on functions.}
-Chen and Chen approximate continuous nonlinear operators using networks
-with finitely many input evaluations \cite{chen}. DeepONet separates the
-encoding of these evaluations from the representation of the output
-coordinate \cite{lu}. Neural operators treat maps between function spaces
-and the relation of their representations to discretization \cite{kovachki}.
-In our two families the observation map already supplies exact coordinates.
-The additional requirement is a factorization of the edit through the
-weights of a prescribed receiving network. Proposition~\ref{prop:capacity}
-shows why approximating output values and producing admissible weights are
-distinct problems.
+\paragraph{Approximation.}
+Cybenko and Hornik, Stinchcombe and White \cite{cybenko,hornik} ask for
+one choice of weights that works throughout an input domain. Hornik
+distinguishes uniform from \(L^p\) approximation \cite{hornik91}, and
+Leshno et al.\ identify conditions for density with nonpolynomial
+activations \cite{leshno}. Barron derives rates under a Fourier moment
+hypothesis \cite{barron}; Pinkus surveys the distinction between rates
+and density \cite{pinkus}. Our \(m^{-2}\) rate comes from the curvature
+of a reciprocal and a square on compact intervals. Chen and Chen use
+finite input evaluations to approximate nonlinear operators \cite{chen}.
+DeepONet separates input measurements from output coordinates \cite{lu},
+and neural operators study maps between function spaces across
+discretizations \cite{kovachki}. The additional step in Theorem~\ref{thm:main}
+is to produce admissible weights for a specified receiver.
 
-\paragraph{Identifiability and weight coordinates.}
-Hecht-Nielsen described transformations of feedforward weights preserving
-the realized function \cite{hecht}. Sussmann obtained identifiability up to
-symmetries for irreducible one-hidden-layer tanh networks \cite{sussmann};
-Fefferman studied reconstruction from the output under structural hypotheses
-\cite{fefferman}. Permutation alignment also enters the study of linear mode
-connectivity and weight interpolation \cite{entezari,ainsworth2023gitrebasin}.
-A functional of raw weights descends to the behavioral quotient precisely
-when it is constant on realization fibers. Our decoder may choose one ordered
-pair of rows: the approximation error compares realized functions.
+\paragraph{Identification through observations.}
+Willems describes a system through its admissible trajectories \cite{willems}.
+Ho and Kalman recover a minimal linear realization from input/output data
+under rank hypotheses \cite{hokalman}. In a Hilbert feature space, a finite
+representer evaluates through its Gram matrix, its squared norm is the
+Gram quadratic form, and projection onto the closed sampled span preserves
+all sampled inner products while weakly reducing norm \cite{aronszajn,wahba}.
+These results make explicit how the observations restrict the representation.
+Amari's natural gradient uses a statistical metric \cite{amari}, and Watanabe
+studies singular statistical models \cite{watanabe}. Our pullback uses a
+specified measurement map. Its null directions therefore depend on the
+choice of measurements. Representational similarity analysis compares
+dissimilarities across systems \cite{rsa}; shape metrics specify the allowed
+alignments \cite{shape}. Model stitching supplies examples of why agreement
+on an alignment task need not identify a representation \cite{stitching}.
 
-\paragraph{Observing and generating weights.}
-HyperNetworks generate weights for a second network \cite{ha2017hypernetworks};
-Text-to-LoRA conditions adapter weights on a task description
-\cite{charakorn2025texttolora}. A different direction takes weights as input:
-Unterthiner et al.\ predict properties from weight statistics \cite{unterthiner},
-DWSNets and neural functionals use permutation-equivariant maps
-\cite{navon2023dwsnet,zhou2023nfn}, and SANE encodes sequences of weight
-subsets \cite{schurholt2024sane}. ProbeX uses learned probes of parameter
-tensors \cite{horwitz2025probex}. The probes in this paper are evaluations
-of the realized function. This distinction determines which subjects a decoder
-can distinguish, as Proposition~\ref{prop:scalar} illustrates.
+\paragraph{Symmetry and weight space.}
+Hecht-Nielsen describes weight symmetries \cite{hecht}. Sussmann and
+Fefferman obtain reconstruction results under hypotheses on the network
+\cite{sussmann,fefferman}. Permutation alignment can alter the quality of
+weight interpolation \cite{entezari,ainsworth2023gitrebasin}. Graph
+metanetworks encode allowable permutations \cite{kofinas,lim}, and mode
+connectivity studies paths of low loss \cite{garipov}. A realization fiber
+requires equality of the whole function. The representation hypothesis of Huh
+et al.\ concerns alignment across models \cite{platonic}; the weight-subspace
+hypothesis of Kaushik et al.\ concerns shared spectral directions \cite{uwh}.
+In our setting, exact equality of realizations implies equal behavioral
+probes. A weight-subspace floor transfers to behavior only with the lower
+bound on realization distance in Section~\ref{sec:subspace}.
 
-\paragraph{Editing and preservation.}
-Task arithmetic represents changes by differences of weights
-\cite{ilharco2023taskarithmetic}. ROME and MEMIT formulate targeted changes
-through updates to selected weight matrices \cite{meng2022rome,meng2023memit}.
-AlphaEdit projects an update into the null space of a matrix of representations
-to protect specified directions \cite{fang2025alphaedit}. Here protection
-has a pointwise definition: on \(P_0\) the two coefficients involving the
-edited coordinate multiply zero. That identity yields the protected bound
-in \eqref{eq:bil}; it uses only the particular realization displayed above.
+\paragraph{Synthesis and controlled modification.}
+HyperNetworks generate weights for a second network
+\cite{ha2017hypernetworks}; Text-to-LoRA generates adapters from task
+descriptions \cite{charakorn2025texttolora}. Weight statistics, equivariant
+maps, learned encodings and probes of parameter tensors give other ways
+to describe a network \cite{unterthiner,navon2023dwsnet,zhou2023nfn,schurholt2024sane,horwitz2025probex}.
+Using only external function evaluations makes the observation fiber in
+Proposition~\ref{prop:coverage} decisive. Task arithmetic operates on
+differences of weights \cite{ilharco2023taskarithmetic}. ROME and MEMIT
+target selected matrices, and AlphaEdit uses a representation null space
+to protect specified directions \cite{meng2022rome,meng2023memit,fang2025alphaedit}.
+Here protection on \(P_0\) follows directly from the vanishing of the two
+input coefficients carrying the edited coordinate, as in \eqref{eq:bil}.
+
+\paragraph{Outlook.}
+To extend Theorem~\ref{thm:main} to another family, one needs to identify
+behavioral coordinates on which the requested operation depends and exhibit
+an admissible weight map stable in those coordinates. The two constructions
+show how these requirements can be met separately and how the corresponding
+errors combine. The appendix identifies the Lean~4 declarations that
+machine-check the stated results and their hypotheses.
 
 \appendix
-\section{Machine-checked formalization index}
+\section{Machine-Checked Formalization Index}
 The formal statements use Lean~4 \cite{lean} and the mathematical library
 mathlib \cite{mathlib}.
 
-The following declarations specify the parameter and input sets, tolerances
-and order of quantifiers used above. The column at right gives the identifier
-within the indicated namespace. \(T,S,A\) stand for
-\decl{Muat.ProbeTomography}, \decl{Muat.Synthesis} and
-\decl{Muat.AdditiveSuperposition}, respectively. \(P_1\) stands for
-\decl{Muat.PaperOne} in the accompanying \decl{Correspondence.lean}.
+The correspondence below lists 72 named results, including one local
+multiplication lemma. Their proof terms use only \decl{propext},
+\decl{Classical.choice}, and \decl{Quot.sound}. The prefixes abbreviate namespaces under \decl{Muat}:
+\(T\) is \decl{ProbeTomography}, \(G\) is \decl{SymmetryCollapse},
+\(S\) is \decl{Synthesis}, \(E\) is \decl{Extensions}, \(A\) is
+\decl{AdditiveSuperposition}, \(C\) is \decl{ComputeLeverage}, \(M\) is \decl{ClassicalGeometry}, and \(P\) is
+\decl{PaperOne}. The local lemma belongs to the proof module
+\decl{MuatSynthesis.Proofs}. Uniform bounds stated pointwise on a domain
+are written as sup norms in the text.
 
-\smallskip
-\begin{center}
+\begingroup
 \small
-\begin{tabularx}{\linewidth}{@{}X c l@{}}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{\fill}
+\begin{longtable}{@{}p{.28\linewidth}c>{\raggedright\arraybackslash}p{.60\linewidth}@{}}
 \toprule
-Statement & Prefix & Lean declaration \\
-\midrule
-Probe invariance under a realization symmetry & \(T\) & \decl{probe_gauge_and_cross_arch_invariant}\\
-Two-ray observations and realization & \(T\) & \decl{two_ray_exact_geometry}\\
-Bilinear observations and stability & \(T\) & \decl{bilinear_bi_lipschitz_and_noise}\\
-Lemma~\ref{lem:spline}, the two interpolants & \(S\) & \decl{relu_spline_circuit_accuracy}\\
-Theorem~\ref{thm:main}, all three conclusions & \(S\) & \decl{muat_dual_witness_synthesis}\\
-Corollary~\ref{cor:uniform}, uniform edits & \(P_1\) & \decl{uniform_edits}\\
-Lost second coordinate & \(P_1\) & \decl{missing_retained_coordinate}\\
-Proposition~\ref{prop:scalar}, scalar observation & \(T\) & \decl{one_scalar_square_lower_bound}\\
-Proposition~\ref{prop:sign}, interaction sign & \(A\) & \decl{axis_only_interaction_non_identifiability}\\
-Proposition~\ref{prop:capacity}, one unit & \(S\) & \decl{witness2_width_one_capacity_floor}\\
-Proposition~\ref{prop:capacity}, discrete weights & \(S\) & \decl{discrete_quantized_target_floor}\\
-Copy noise and input bounds & \(P_1\) & \decl{copy_loses_first}, \decl{unbounded_input}\\
-Parameter ranges and mesh & \(P_1\) & \decl{singular_request}, \decl{clipped_subject},\\
- & & \decl{zero_mesh}\\
-\bottomrule
-\end{tabularx}
-\end{center}
-The multiplication estimate in Lemma~\ref{lem:spline} is the local lemma
-\decl{relu_mul_spline_err} in the proof of synthesis. The formal uniform
-bounds are stated pointwise for every input in the indicated set. We write
-them as sup norms.
+Result & Prefix & Lean declaration\\
+\midrule\endfirsthead
+\toprule Result & Prefix & Lean declaration\\\midrule\endhead
+\bottomrule\endfoot
+Realization-invariant probes & T & \leanname{probe_gauge_and_cross_arch_invariant}\\
+Two-ray coordinates & T & \leanname{two_ray_exact_geometry}\\
+Bilinear coordinates and noise & T & \leanname{bilinear_bi_lipschitz_and_noise}\\
+Probe coverage & T & \leanname{lipschitz_fill_distance_bound}\\
+Indistinguishable targets & T & \leanname{fiber_radius_pointwise_lower_bound}\\
+Rank obstruction & T & \leanname{probe_lower_bound_collision}\\
+Collinear probes & T & \leanname{collinear_probe_collision}\\
+Unobserved spike & T & \leanname{drop_smoothness_spike_counterexample}\\
+Continuous ordering & G & \leanname{no_continuous_s2_quotient_section_2d}\\
+Row mean and anchor margin & G & \leanname{witness2_s2_collapse_and_gap4_lift}\\
+Bilinear logit symmetry & G & \leanname{attention_head_gauge_scope}\\
+Odd layer sign gauge & M & \leanname{tanh_layer_sign_flip}\\
+Parameter midpoint collapse & M & \leanname{tanh_layer_midpoint_zero}\\
+Tanh scaling witness & M & \leanname{tanh_two_ne_double}\\
+SiLU scaling witness & M & \leanname{silu_two_ne_double}\\
+SiLU tail under rescaling & M & \leanname{silu_rescaling_exp_bound}\\
+GELU scaling witness & M & \leanname{gelu_two_ne_double}\\
+GELU tail under rescaling & M & \leanname{gelu_rescaling_exp_bound}\\
+Balanced unit energy & E & \leanname{balanced_relu_gauge_invariance_vs_raw_weight_fragility}\\
+Spline interpolation & S & \leanname{relu_spline_circuit_accuracy}\\
+Polarization (local lemma) & S & \leanname{relu_mul_spline_err}\\
+Constructive edit and copy & S & \leanname{muat_dual_witness_synthesis}\\
+Common accuracy parameter & P & \leanname{common_precision}\\
+Uniform edits & P & \leanname{uniform_edits}\\
+Cell collisions and probe Gram & E & \leanname{quantization_cell_margin_weight_collapse_vs_h_norm}\\
+Perturbed linear fits & E & \leanname{quantized_subject_encoder_training_transfer_to_fp32_bound}\\
+Order and residual updates & A & \leanname{dual_mode_and_ordered_history}\\
+Protected variation & A & \leanname{pre_tuning_jacobian_certificate}\\
+Weighted systems and replication & E & \leanname{subdomain_weighted_dual_gram_woodbury_equivalence_and_imbalance_crowding}\\
+Cost of exact protection & E & \leanname{pre_edit_mri_subspace_cosine_min_norm_blowup_bound}\\
+Behavioral error decomposition & C & \leanname{subspace_edit_error_decomposition}\\
+Break-even condition & C & \leanname{subspace_break_even_law}\\
+Subspace floor & C & \leanname{subspace_approximation_floor}\\
+Lost retained coordinate & P & \leanname{missing_retained_coordinate}\\
+Lost copy coordinate & P & \leanname{copy_loses_first}\\
+Unbounded inputs & P & \leanname{unbounded_input}\\
+One scalar observation & T & \leanname{one_scalar_square_lower_bound}\\
+Unknown interaction sign & A & \leanname{axis_only_interaction_non_identifiability}\\
+Single-unit receiver & S & \leanname{witness2_width_one_capacity_floor}\\
+Discrete receiving space & S & \leanname{discrete_quantized_target_floor}\\
+Singular request & P & \leanname{singular_request}\\
+Clipped subject & P & \leanname{clipped_subject}\\
+Degenerate mesh & P & \leanname{zero_mesh}\\
+Regular representation & M & \leanname{cayley_faithful}\\
+Readout on orbits & M & \leanname{orbitReadout_mk}\\
+Evaluation at the identity & M & \leanname{yoneda_identity_determines}\\
+One distance coordinate & M & \leanname{distance_coordinate_contraction}\\
+All distance coordinates & M & \leanname{all_distance_probes_isometry}\\
+Resolution at a landmark & M & \leanname{net_probe_resolution}\\
+Adding landmarks & M & \leanname{consistent_set_antitone}\\
+Noisy observation fiber & M & \leanname{noisy_net_fiber_diameter}\\
+Sharp additive loss & M & \leanname{midpoint_probe_ambiguity}\\
+Binary transcript count & M & \leanname{binary_transcript_capacity}\\
+Compact metric alignment & M & \leanname{gh_of_aligned_anchors}\\
+Feature evaluation & M & \leanname{representer_evaluation}\\
+Gram quadratic form & M & \leanname{gram_energy}\\
+Projection of features & M & \leanname{projection_preserves_data}\\
+Inverse of a rank-one update & M & \leanname{rank_one_inverse_apply}\\
+Pullback form & M & \leanname{pullback_inner}\\
+Invisible directions & M & \leanname{pullback_null_iff}\\
+Tangent of a constant realization & M & \leanname{realization_gauge_tangent}\\
+Transverse observability & M & \leanname{pullback_gauge_exact_of_transverse}\\
+Extra null direction & M & \leanname{projection_has_extra_null_direction}\\
+Orthogonal Gram identity & M & \leanname{orthogonal_alignment_gram}\\
+Alignment residual & M & \leanname{procrustes_residual_identity}\\
+Ordering orthogonal fits & M & \leanname{procrustes_order_iff}\\
+External coordinate change & M & \leanname{spectralBridge_change_coordinates}\\
+Orthogonal pullback & M & \leanname{spectralBridge_orthogonal_pullback}\\
+Common anchor frame & M & \leanname{spectralBridge_common_anchors}\\
+Equal-value blocks & M & \leanname{spectralBridge_mode_rotation}\\
+Independent signs & M & \leanname{spectralBridge_sign_invariance}\\
+Index-mask counterexample & M & \leanname{index_mask_breaks_degenerate_rotation}\\
+\end{longtable}
+\endgroup
 
 \printbibliography
 \end{document}
