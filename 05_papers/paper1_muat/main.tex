@@ -7,8 +7,9 @@
 \addbibresource{references.bib}
 \DeclareFieldFormat*{title}{\iffieldundef{doi}
   {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
+\usepackage{float}
 \usepackage[hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
-\usepackage{enumitem,tikz,longtable,float}
+\usepackage{enumitem,tikz,longtable}
 \newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
 \setlist[enumerate]{leftmargin=*,itemsep=.25em,topsep=.4em}
 \newtheorem{theorem}{Theorem}
@@ -61,7 +62,10 @@ reason to begin with functions. A permutation of hidden units can change the
 weight array while preserving its realization \cite{hecht}. Evaluations
 therefore have an intrinsic meaning on a class of functionally equivalent
 networks. Whether finitely many evaluations distinguish the classes needed
-for the requested change is a separate question.
+for the requested change is a separate question. Classical operator approximation
+already uses finite observations \cite{chen}. Proposition~\ref{prop:distancepanel}
+gives a sharp geometric price for finite distance observations. The main theorem
+then asks for weights in a prescribed receiving architecture.
 
 We answer the question for two specified two-parameter families and the
 operator which replaces the first parameter by \(q\). Two observations
@@ -142,6 +146,7 @@ read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
 depends only on \(v\).
 
 \input{observations}
+\input{classical}
 
 \section{Main approximation results}
 \subsection{Constructive approximation on two families}\label{sec:constructive}
@@ -357,6 +362,48 @@ weights of a prescribed receiving network. Proposition~\ref{prop:capacity}
 shows why approximating output values and producing admissible weights are
 distinct problems.
 
+\paragraph{Classical representations and finite observation.}
+Cayley's regular action distinguishes group elements by their value at the
+identity \cite{cayley}. For a presheaf \(F\), Yoneda identifies natural maps
+\(\mathrm{Hom}(-,X)\to F\) with elements of \(F(X)\) by evaluating at
+\(\mathrm{id}_X\) \cite{yoneda}. Both identities involve access to the
+specified action or natural family. Lawvere's enriched account
+\cite{lawvere} has a symmetric metric instance in
+Proposition~\ref{prop:distancepanel}. The loss \(2h\) enters when the
+landmarks replace the full distance profile. Likewise, a gauge-invariant
+realization induces a readout on its orbit quotient, but different orbits
+can still produce the same function.
+
+\paragraph{Observability and geometry.}
+Willems takes admissible trajectories as the description of a system
+\cite{willems}. The Ho--Kalman construction recovers a minimal linear
+realization from input/output data under its realization and rank
+hypotheses \cite{hokalman}. This is a precedent for asking which subject
+coordinates an observation determines. Here the two subject families
+supply their own coordinate inverses. Amari's natural gradient uses the
+information geometry of a statistical model \cite{amari}; Watanabe
+studies singular parameterizations in statistical learning
+\cite{watanabe}. Proposition~\ref{prop:pullback} concerns the differential
+of a specified deterministic measurement. It assumes no observation
+likelihood or Fisher metric. Representational similarity analysis compares
+pairwise dissimilarities across measurement systems \cite{rsa}; shape
+metrics make the choice of allowed alignments explicit \cite{shape}.
+Coverage and transverse observability explain which conclusions about the
+underlying spaces require more than a good alignment on measured points. Smith, Mannering and Marcu examine the corresponding identification problem for model stitching \cite{stitching}.
+
+\paragraph{Hilbert features and edits.}
+For a feature map \(\varphi\) into a real Hilbert space, evaluation of a
+finite representer \(w=\sum_i c_i\varphi(p_i)\) at \(p\) is
+\(\sum_i c_i\langle\varphi(p_i),\varphi(p)\rangle\).
+The Gram quadratic form equals \(\|w\|^2\). Projection onto the closed
+span of the sampled features preserves all sampled inner products and
+weakly reduces the norm. This is the geometric ingredient in classical
+kernel and spline representation results \cite{aronszajn,wahba}.
+The rank-one inverse formula extends the elementary matrix update studied by Sherman and Morrison \cite{sherman}. For an update of the identity \(z\mapsto z+v(z)u\) with \(v\)
+linear, the inverse is \(z\mapsto z-v(z)u/(1+v(u))\) when \(1+v(u)\ne0\).
+The denominator gives an algebraic condition to check before interpreting
+an update as a reversible change of coordinates.
+
 \paragraph{Identifiability and weight coordinates.}
 Hecht-Nielsen described transformations of feedforward weights preserving
 the realized function \cite{hecht}. Sussmann obtained identifiability up to
@@ -413,12 +460,12 @@ in \eqref{eq:bil}; it uses only the particular realization displayed above.
 The formal statements use Lean~4 \cite{lean} and the mathematical library
 mathlib \cite{mathlib}.
 
-The correspondence below lists 36 named results, including one local
+The correspondence below lists 65 named results, including one local
 multiplication lemma. Their proof terms use only \decl{propext},
 \decl{Classical.choice}, and \decl{Quot.sound}. The prefixes abbreviate namespaces under \decl{Muat}:
 \(T\) is \decl{ProbeTomography}, \(G\) is \decl{SymmetryCollapse},
 \(S\) is \decl{Synthesis}, \(E\) is \decl{Extensions}, \(A\) is
-\decl{AdditiveSuperposition}, \(C\) is \decl{ComputeLeverage}, and \(P\) is
+\decl{AdditiveSuperposition}, \(C\) is \decl{ComputeLeverage}, \(M\) is \decl{ClassicalGeometry}, and \(P\) is
 \decl{PaperOne}. The local lemma belongs to the proof module
 \decl{MuatSynthesis.Proofs}. Uniform bounds stated pointwise on a domain
 are written as sup norms in the text.
@@ -469,6 +516,35 @@ Discrete receiving space & S & \leanname{discrete_quantized_target_floor}\\
 Singular request & P & \leanname{singular_request}\\
 Clipped subject & P & \leanname{clipped_subject}\\
 Degenerate mesh & P & \leanname{zero_mesh}\\
+Regular representation & M & \leanname{cayley_faithful}\\
+Readout on orbits & M & \leanname{orbitReadout_mk}\\
+Evaluation at the identity & M & \leanname{yoneda_identity_determines}\\
+One distance coordinate & M & \leanname{distance_coordinate_contraction}\\
+All distance coordinates & M & \leanname{all_distance_probes_isometry}\\
+Resolution at a landmark & M & \leanname{net_probe_resolution}\\
+Adding landmarks & M & \leanname{consistent_set_antitone}\\
+Noisy observation fiber & M & \leanname{noisy_net_fiber_diameter}\\
+Sharp additive loss & M & \leanname{midpoint_probe_ambiguity}\\
+Binary transcript count & M & \leanname{binary_transcript_capacity}\\
+Compact metric alignment & M & \leanname{gh_of_aligned_anchors}\\
+Feature evaluation & M & \leanname{representer_evaluation}\\
+Gram quadratic form & M & \leanname{gram_energy}\\
+Projection of features & M & \leanname{projection_preserves_data}\\
+Inverse of a rank-one update & M & \leanname{rank_one_inverse_apply}\\
+Pullback form & M & \leanname{pullback_inner}\\
+Invisible directions & M & \leanname{pullback_null_iff}\\
+Tangent of a constant realization & M & \leanname{realization_gauge_tangent}\\
+Transverse observability & M & \leanname{pullback_gauge_exact_of_transverse}\\
+Extra null direction & M & \leanname{projection_has_extra_null_direction}\\
+Orthogonal Gram identity & M & \leanname{orthogonal_alignment_gram}\\
+Alignment residual & M & \leanname{procrustes_residual_identity}\\
+Ordering orthogonal fits & M & \leanname{procrustes_order_iff}\\
+External coordinate change & M & \leanname{spectralBridge_change_coordinates}\\
+Orthogonal pullback & M & \leanname{spectralBridge_orthogonal_pullback}\\
+Common anchor frame & M & \leanname{spectralBridge_common_anchors}\\
+Equal-value blocks & M & \leanname{spectralBridge_mode_rotation}\\
+Independent signs & M & \leanname{spectralBridge_sign_invariance}\\
+Index-mask counterexample & M & \leanname{index_mask_breaks_degenerate_rotation}\\
 \end{longtable}
 \endgroup
 

@@ -1,5 +1,6 @@
 import MuatSynthesis
 import MuatExtensions
+import ClassicalGeometry
 
 namespace Muat.PaperOne
 
@@ -113,5 +114,23 @@ theorem unbounded_input (m : ℕ) (t : ℝ) (ht : 0 ≤ t) :
     denseB1Eval (w 0) (w 1) p = t ∧ bilinearSpec (0, 0) p = 0 := by
   simp [denseB1Eval, bilinearReLUMetaDecoder, bilinearSpec, bilinearL,
     matUnit, relu, clip01, max_eq_right ht]
+
+
+-- These bounds distinguish measurement noise, landmark coverage and gauge nullity.
+open Muat.ClassicalGeometry
+
+example {X : Type*} [PseudoMetricSpace X] (x y : X) :
+    sSup (Set.range (fun p : X => |dist x p - dist y p|)) = dist x y :=
+  all_distance_probes_isometry x y
+
+example {X : Type*} [PseudoMetricSpace X] {P : Set X} {h δ : ℝ}
+    (reading : X → ℝ) (cover : ∀ x : X, ∃ p ∈ P, dist x p ≤ h) {x y : X}
+    (hx : ∀ p ∈ P, |dist x p - reading p| ≤ δ)
+    (hy : ∀ p ∈ P, |dist y p - reading p| ≤ δ) : dist x y ≤ 2*δ + 2*h :=
+  noisy_net_fiber_diameter reading cover hx hy
+
+example {p n : ℕ} (J : Matrix (Fin p) (Fin n) ℝ) (v : Fin n → ℝ) :
+    (J.transpose * J).mulVec v = 0 ↔ J.mulVec v = 0 :=
+  pullback_null_iff J v
 
 end Muat.PaperOne
