@@ -1,29 +1,7 @@
-"""Modal runner for vendored Sakana Text-to-LoRA and MUAT drop-in experiments.
+"""Modal resources, billing and dispatch for Text-to-LoRA experiments.
 
-Runs Sakana's vendored `HyperModulator`, `recon_trainer`, and benchmark code
-in isolated Modal containers (`retries=0`, hard CPU/memory limits, zero
-Hugging Face Hub uploads). Job bodies live in `muat/remote_jobs.py`.
-
-Modes:
-- `preflight`: CPU container; `ruff check --select E9,F,I,B,UP,SIM`, the full
-  pytest suite with `-W error::RuntimeWarning`, and the runner AST check.
-- `eval-published`: the pinned released `SakanaAI/text-to-lora` checkpoint
-  (`trained_t2l/mistral_7b_t2l/hypermod.pt`, SHA-256 checked). The default
-  `--backend vllm` runs in a dedicated `vllm==0.5.4` image through the
-  vendored `eval_hypermod_checkpoint(full_eval=True, use_icl=False)` on full
-  splits (`--eval-limit 0`, every evaluation description) and is labelled
-  `Exact Upstream Repro`; `--backend hf_peft` is the labelled HF/PEFT port.
-  `--benchmarks` takes `all` or a comma-separated subset.
-- `train-recon`: pinned Lots-of-LoRAs download, embedding caches, vendored
-  `recon_trainer.train` per `--medium` (or `all`), dev gate receipts, and,
-  with `--eval-benchmarks`, held-out benchmarks that open only if
-  `muat_probes` passes its dev gate (then the full roster is scored).
-- `train-generalist`: Qwen2.5-1.5B-Instruct generalist: one behavioral-decoded
-  BF16 checkpoint over the whole training family bank, one dev freeze, and
-  one quarantined confirmatory panel.
-
-Every run reserves against the shared billing registry first; when that
-registry exists and the reservation cannot be made, nothing is launched.
+The resume-generalist worker completes one frozen, already opened panel.
+Training and resumption use independent timeouts and output directories.
 """
 
 from __future__ import annotations
@@ -66,70 +44,11 @@ GPU_MEM_MB = 65536
 EVAL_PUBLISHED_TIMEOUT_SEC = 7200
 TRAIN_RECON_TIMEOUT_SEC = 10800
 GENERALIST_TIMEOUT_SEC = 10800
+RESUME_GENERALIST_TIMEOUT_SEC = 12600
+DEFAULT_SOURCE_RUN_ID = "qwen15b_generalist_10b67a8f"
 STARTUP_TIMEOUT_SEC = 900
 A100_RATE_USD_HR = 3.50
 
-EVALPLUS_PIN = (
-    "evalplus @ git+https://github.com/evalplus/evalplus"
-    "@1895d2f6aa8895044a7cf69defc24bd57695e885"
-)
-PYAIRPORTS_PIN = (
-    "pyairports @ https://files.pythonhosted.org/packages/6e/75/"
-    "b424aebc9f2fc5db319d5df5fff62fa19254c8ef974c254588d48c480df2/"
-    "pyairports-2.1.1-py3-none-any.whl"
-    "#sha256=3dfa0cc3e47696692ade92feccdc6b046968f2a75f5e30f65735d6db7251cb26"
-)
-PIP_PINS: tuple[str, ...] = (
-    "accelerate>=1.0.0",
-    "colorlog>=6.8.0",
-    "datasets>=3.1.0,<4",
-    "huggingface_hub>=0.26.0",
-    "inflect>=7.0.0",
-    "matplotlib>=3.8.0",
-    "numpy>=1.26.4",
-    "pandas>=2.2.0",
-    "peft>=0.15.2",
-    "pillow>=10.4.0",
-    "pydantic>=2.6.0",
-    "pytest>=8.2.0",
-    "pyyaml>=6.0",
-    "rouge-score>=0.1.2",
-    "ruff>=0.14.9",
-    "safetensors>=0.4.5",
-    "scipy>=1.13.0",
-    "termcolor>=2.4.0",
-    "torch>=2.5.0",
-    "torchmetrics>=1.4.0",
-    "tqdm>=4.66.0",
-    "transformers>=4.46.0,<5",
-    "wandb>=0.18.0",
-)
-
-VLLM_PYTHON_VERSION = "3.11"
-VLLM_PIP_PINS: tuple[str, ...] = (
-    "vllm==0.5.4",
-    "transformers==4.46.2",
-    "peft==0.15.2",
-    "accelerate==1.6.0",
-    "datasets==3.5.1",
-    "numpy==1.26.4",
-    "pandas==2.2.3",
-    "pyarrow==20.0.0",
-    "setuptools==80.3.1",
-    "colorlog>=6.8.0",
-    "huggingface_hub>=0.26.0",
-    "inflect>=7.0.0",
-    "matplotlib>=3.8.0",
-    "pytest>=8.2.0",
-    "pyyaml>=6.0",
-    "rouge-score>=0.1.2",
-    "safetensors>=0.4.5",
-    "scipy>=1.13.0",
-    "termcolor>=2.4.0",
-    "torchmetrics>=1.4.0",
-    "tqdm>=4.66.0",
-    "wandb>=0.18.0",
-)
 VALID_BACKENDS: tuple[str, ...] = ("vllm", "hf_peft")
 DEFAULT_BENCHMARKS = "all"
 
@@ -138,6 +57,7 @@ VALID_MODES: tuple[str, ...] = (
     "eval-published",
     "train-recon",
     "train-generalist",
+    "resume-generalist",
 )
 VALID_SPLIT_MODES: tuple[str, ...] = ("published", "clean_family_disjoint")
 
@@ -194,58 +114,26 @@ def verify_runner_ast(runner_path: Path | None = None) -> dict[str, Any]:
     return checker.verify_runner_ast(runner_path or Path(__file__).resolve())
 
 
-_IGNORE = ["**/__pycache__", "**/*.pyc", "**/runs/**", "**/train_outputs/**"]
+_images = _load_sibling("runner_images")
+PIP_PINS = _images.PIP_PINS
+EVALPLUS_PIN = _images.EVALPLUS_PIN
+VLLM_PYTHON_VERSION = _images.VLLM_PYTHON_VERSION
+VLLM_PIP_PINS = _images.VLLM_PIP_PINS
+PYAIRPORTS_PIN = _images.PYAIRPORTS_PIN
 
 
-def _build_modal_image() -> Any:
-    return (
-        modal.Image.debian_slim(python_version="3.12")
-        .apt_install("git")
-        .uv_pip_install(*PIP_PINS, EVALPLUS_PIN)
-        .env(
-            {
-                "PYTHONHASHSEED": "0",
-                "TOKENIZERS_PARALLELISM": "false",
-                "WANDB_MODE": "disabled",
-            }
-        )
-        .add_local_dir(
-            str(REPO_ROOT / "model_zoo"),
-            remote_path=str(REMOTE_REPO_ROOT / "model_zoo"),
-            ignore=_IGNORE,
-        )
-        .add_local_dir(
-            str(EXPERIMENT_ROOT),
-            remote_path=str(REMOTE_EXPERIMENT_ROOT),
-            ignore=_IGNORE,
-        )
-    )
-
-
-def _build_vllm_image() -> Any:
-    """Upstream evaluation stack: `vllm==0.5.4` wheels exist for cp310/cp311."""
-    return (
-        modal.Image.debian_slim(python_version=VLLM_PYTHON_VERSION)
-        .apt_install("git")
-        .uv_pip_install(*VLLM_PIP_PINS, PYAIRPORTS_PIN, EVALPLUS_PIN)
-        .env(
-            {
-                "PYTHONHASHSEED": "0",
-                "TOKENIZERS_PARALLELISM": "false",
-                "WANDB_MODE": "disabled",
-            }
-        )
-        .add_local_dir(
-            str(EXPERIMENT_ROOT),
-            remote_path=str(REMOTE_EXPERIMENT_ROOT),
-            ignore=_IGNORE,
-        )
-    )
+def _json_result(res: dict[str, Any]) -> dict[str, Any]:
+    return json.loads(json.dumps(res, default=str))
 
 
 if modal is not None:
-    app = modal.App(APP_NAME, image=_build_modal_image())
-    eval_vllm_image = _build_vllm_image()
+    image = _images.build_modal_image(
+        modal, REPO_ROOT, EXPERIMENT_ROOT, REMOTE_EXPERIMENT_ROOT
+    )
+    app = modal.App(APP_NAME, image=image)
+    eval_vllm_image = _images.build_vllm_image(
+        modal, EXPERIMENT_ROOT, REMOTE_EXPERIMENT_ROOT
+    )
     run_volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
     hf_secret = modal.Secret.from_name("zeno-hf-token")
 else:  # pragma: no cover
@@ -277,7 +165,7 @@ def run_preflight_remote() -> dict[str, Any]:
     _setup_remote_paths()
     from muat.remote_jobs import preflight_job
 
-    return preflight_job(REMOTE_REPO_ROOT, verify_runner_ast)
+    return _json_result(preflight_job(REMOTE_REPO_ROOT, verify_runner_ast))
 
 
 @app.function(
@@ -295,7 +183,7 @@ def run_vllm_preflight_remote() -> dict[str, Any]:
     _setup_remote_paths()
     from muat.remote_jobs import vllm_preflight_job
 
-    return vllm_preflight_job()
+    return _json_result(vllm_preflight_job())
 
 
 @app.function(
@@ -326,7 +214,7 @@ def run_eval_published_remote(
     _setup_remote_paths()
     from muat.remote_jobs import eval_published_job
 
-    return eval_published_job(
+    result = eval_published_job(
         _run_dir(run_id, "eval_published"),
         VOLUME_ROOT / "cache",
         revision=revision or None,
@@ -337,6 +225,7 @@ def run_eval_published_remote(
         batch_size=batch_size,
         on_commit=_commit,
     )
+    return _json_result(result)
 
 
 @app.function(
@@ -374,7 +263,7 @@ def run_train_recon_remote(
     _setup_remote_paths()
     from muat.remote_jobs import train_recon_job
 
-    return train_recon_job(
+    result = train_recon_job(
         _run_dir(run_id, "recon"),
         VOLUME_ROOT / "cache",
         medium=medium,
@@ -391,6 +280,7 @@ def run_train_recon_remote(
         official_repro_receipt=_volume_path(official_repro_receipt),
         on_commit=_commit,
     )
+    return _json_result(result)
 
 
 @app.function(
@@ -415,7 +305,7 @@ def run_train_generalist_remote(
     _setup_remote_paths()
     from muat.remote_jobs import train_generalist_job
 
-    return train_generalist_job(
+    result = train_generalist_job(
         _run_dir(run_id, "generalist"),
         VOLUME_ROOT / "cache",
         seed=seed,
@@ -425,14 +315,30 @@ def run_train_generalist_remote(
         runs_root=VOLUME_ROOT / "runs",
         on_commit=_commit,
     )
+    return _json_result(result)
 
 
-def _billing_guard(study_id: str) -> tuple[Any | None, Path | None]:
-    """`(guard, registry)`; see `runner_billing.resolve_billing_guard`."""
-    billing = _load_sibling("runner_billing")
-    return billing.resolve_billing_guard(
-        study_id, REPO_ROOT, BILLING_REGISTRY_RELPATH
+@app.function(
+    gpu="A100-80GB",
+    cpu=(GPU_CPU, GPU_CPU),
+    memory=(GPU_MEM_MB, GPU_MEM_MB),
+    timeout=RESUME_GENERALIST_TIMEOUT_SEC,
+    startup_timeout=STARTUP_TIMEOUT_SEC,
+    retries=0,
+    secrets=[hf_secret] if hf_secret is not None else [],
+    volumes={"/vol": run_volume} if run_volume is not None else {},
+)
+def run_resume_generalist_remote(
+    run_id: str, *, source_run_id: str
+) -> dict[str, Any]:
+    """Verify the frozen reservation before loading any GPU weights."""
+    _setup_remote_paths()
+    from muat.generalist_resume import resume_generalist_job
+
+    result = resume_generalist_job(
+        VOLUME_ROOT, run_id, source_run_id, on_commit=_commit
     )
+    return _json_result(result)
 
 
 def _plan_spec(mode: str) -> tuple[str, int, float]:
@@ -449,6 +355,11 @@ def _plan_spec(mode: str) -> tuple[str, int, float]:
         "train-generalist": (
             "run_train_generalist_remote", GENERALIST_TIMEOUT_SEC, A100_RATE_USD_HR
         ),
+        "resume-generalist": (
+            "run_resume_generalist_remote",
+            RESUME_GENERALIST_TIMEOUT_SEC,
+            A100_RATE_USD_HR,
+        ),
     }
     if mode not in plans:
         raise ValueError(f"Unsupported mode {mode!r}; expected one of {VALID_MODES}")
@@ -459,6 +370,7 @@ def _plan_spec(mode: str) -> tuple[str, int, float]:
 def main(
     mode: str = "preflight",
     run_id: str = "local_run",
+    source_run_id: str = DEFAULT_SOURCE_RUN_ID,
     medium: str = "gte",
     loss: str = "factor_l1",
     regime: str = "descriptions_only",
@@ -490,33 +402,25 @@ def main(
     if mode == "eval-published" and backend == "vllm" and eval_limit != 0:
         raise ValueError("--backend vllm scores full splits; use --eval-limit 0.")
 
+    if mode == "resume-generalist":
+        _run_dir(run_id, "generalist")
+        if run_id in ("local_run", source_run_id):
+            raise ValueError("Provide a fresh --run-id distinct from --source-run-id.")
+        if source_run_id != DEFAULT_SOURCE_RUN_ID:
+            raise ValueError("No frozen pins for this --source-run-id.")
+        if (seed, n_packs, lcb_items) != (42, 8, 40) or lcb_revision not in (
+            "", "0fe84c3912ea0c4d4a78037083943e8f0c4dd505"
+        ):
+            raise ValueError("Resume requires the original sampling settings.")
+
     ast_meta = verify_runner_ast()
     fn_name, timeout_sec, rate_usd = _plan_spec(mode)
     effective_study = study_id or os.environ.get("MUAT_STUDY_ID", DEFAULT_STUDY_ID)
-    guard, registry = _billing_guard(effective_study)
-    entry_id = ""
     aid = str(getattr(app, "app_id", "") or "")
-    n_workers = 2 if mode == "preflight" else 1
-    if guard is not None:
-        from model_zoo.muat_lib.harness.billing_guard import BatchReservationSpec
-
-        cap = float(guard.load_registry()["study_subcaps_usd"][effective_study])
-        spec = BatchReservationSpec(
-            study_id=effective_study,
-            stage=f"t2l_{mode.replace('-', '_')}",
-            decorated_timeout_sec=timeout_sec,
-            n_workers=n_workers,
-            rate_usd_per_hr=rate_usd,
-        )
-        entry_id = guard.reserve_batch(
-            spec,
-            study_subcap_usd=cap,
-            actual_worker_timeout_sec=int(ast_meta["timeouts"][fn_name]),
-            app_id=aid,
-        )
-        if not entry_id:
-            raise RuntimeError("Billing reservation returned no entry id.")
-        print(f"Reserved {entry_id} against {registry} for {effective_study}.")
+    guard, entry_id = _load_sibling("runner_billing").reserve_run(
+        REPO_ROOT, BILLING_REGISTRY_RELPATH, effective_study, mode, timeout_sec,
+        int(ast_meta["timeouts"][fn_name]), rate_usd, aid,
+    )
 
     common = {"eval_limit": eval_limit, "batch_size": batch_size}
     worker_elapsed: list[float] = []
@@ -559,6 +463,11 @@ def main(
                 official_repro_receipt=official_repro_receipt,
                 approve_7b=approve_7b,
                 **common,
+            )
+            worker_elapsed = [float(out.get("elapsed_sec", 0.0))]
+        elif mode == "resume-generalist":
+            out = run_resume_generalist_remote.remote(
+                run_id, source_run_id=source_run_id
             )
             worker_elapsed = [float(out.get("elapsed_sec", 0.0))]
         else:

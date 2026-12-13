@@ -1,13 +1,7 @@
-"""Data assembly for the multi-domain generalist.
+"""Pinned source streaming, distinct-input pools and generalist quarantine.
 
-- Assigns the 32 verified families to 8 packs (one family per pillar each).
-- Streams rows at each source's pinned `revision` (preserving explicit
-  `'default'` BuilderConfig names), extracts clean instance problem stems for
-  SNI tasks (`task_def` fixed from `Definition` without output-dependent rules,
-  demonstrations stripped and their input stems quarantined), groups by
-  distinct normalized stem, and cuts disjoint `fit` / `dev` / `test` pools.
-- Loads probe prompts/stems, LiveCodeBench items with hidden
-  `private_test_cases` decoded in-memory, and stem-level quarantine buckets.
+Strip SNI demonstrations, quarantine their stems and load hidden LiveCodeBench
+tests in memory. Each pack draws one source family per pillar.
 """
 
 from __future__ import annotations

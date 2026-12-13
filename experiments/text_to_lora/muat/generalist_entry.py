@@ -36,15 +36,59 @@ def run_train_generalist(
     on_commit: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     """Stream pinned sources, assemble packs and quarantine, run the core."""
+    from .generalist_custodian import load_exposure_index, load_opened_ledger
+    from .generalist_runner import run_generalist_core
+
+    index = load_exposure_index()
+    ledger = load_opened_ledger(cache_root)
+    cfg = GeneralistConfig(seed=seed)
+    inputs = load_generalist_inputs(
+        cache_root, cfg, index, ledger, runs_root=runs_root, n_packs=n_packs,
+        n_fit=n_fit, n_dev=n_dev, n_test=n_test, lcb_items=lcb_items,
+        lcb_revision=lcb_revision, quarantine_benchmarks=quarantine_benchmarks,
+    )
+    model, tokenizer = load_backbone(device)
+    out = run_generalist_core(
+        cfg, model=model, tokenizer=tokenizer, out_dir=run_dir,
+        exposure_dir=cache_root, on_commit=on_commit, **inputs,
+    )
+    out["exposure_index_items"] = int(index["n_items"])
+    out["n_prior_opened_items"] = len(ledger["item_ids"])
+    out["lcb_revision"] = lcb_revision or "unpinned"
+    out["n_packs"] = n_packs
+    return out
+
+
+def load_backbone(device: str) -> tuple[Any, Any]:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    tokenizer = AutoTokenizer.from_pretrained(QWEN_BACKBONE_REPO)
+    model = AutoModelForCausalLM.from_pretrained(
+        QWEN_BACKBONE_REPO, torch_dtype=torch.bfloat16, attn_implementation="sdpa"
+    ).to(device)
+    return model, tokenizer
+
+
+def load_generalist_inputs(
+    cache_root: Path,
+    cfg: GeneralistConfig,
+    index: dict[str, Any],
+    ledger: dict[str, Any],
+    *,
+    runs_root: Path | None,
+    n_packs: int = 8,
+    n_fit: int = 84,
+    n_dev: int = 8,
+    n_test: int = 24,
+    lcb_items: int = 40,
+    lcb_revision: str | None,
+    quarantine_benchmarks: bool = True,
+    read_only: bool = False,
+) -> dict[str, Any]:
+    """Assemble the same inputs for selection and read-only reservation replay."""
     from .data import load_multi_domain_sources
-    from .generalist_custodian import (
-        exposed_livecodebench_ids,
-        load_exposure_index,
-        load_opened_ledger,
-    )
+    from .generalist_custodian import exposed_livecodebench_ids
     from .generalist_data import (
         assign_packs,
         benchmark_item_texts,
@@ -55,13 +99,9 @@ def run_train_generalist(
         stream_source_rows,
         upstream_exposed_texts,
     )
-    from .generalist_runner import run_generalist_core
     from .hf_fishfarm_backend import load_sakana_vllm_eval
     from .runtime import stable_digest, write_json_atomic
 
-    index = load_exposure_index()
-    ledger = load_opened_ledger(cache_root)
-    cfg = GeneralistConfig(seed=seed)
     vllm_eval = load_sakana_vllm_eval()
     sources = load_multi_domain_sources()
     pack_sources = assign_packs(sources["families"], n_packs=8)[:n_packs]
@@ -77,6 +117,8 @@ def run_train_generalist(
             path = row_cache / f"{key}.json"
             if path.is_file():
                 rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
+            elif read_only:
+                raise FileNotFoundError(f"Missing original row cache: {path}")
             else:
                 rows = stream_source_rows(src, n_rows)
                 write_json_atomic(path, {"family_id": src["family_id"], "rows": rows})
@@ -136,24 +178,9 @@ def run_train_generalist(
         prior_texts=list(ledger["texts"]),
         demo_stems=demo_stems,
     )
-    tokenizer = AutoTokenizer.from_pretrained(QWEN_BACKBONE_REPO)
-    model = AutoModelForCausalLM.from_pretrained(
-        QWEN_BACKBONE_REPO, torch_dtype=torch.bfloat16, attn_implementation="sdpa"
-    ).to(device)
-    out = run_generalist_core(
-        cfg,
-        model=model,
-        tokenizer=tokenizer,
-        packs=packs,
-        probe_prompts=probes,
-        lcb_items=items,
-        quarantine=quarantine,
-        out_dir=run_dir,
-        exposure_dir=cache_root,
-        on_commit=on_commit,
-    )
-    out["exposure_index_items"] = int(index["n_items"])
-    out["n_prior_opened_items"] = len(ledger["item_ids"])
-    out["lcb_revision"] = lcb_revision or "unpinned"
-    out["n_packs"] = n_packs
-    return out
+    return {
+        "packs": packs,
+        "probe_prompts": probes,
+        "lcb_items": items,
+        "quarantine": quarantine,
+    }

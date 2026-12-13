@@ -50,3 +50,34 @@ def resolve_billing_guard(
     if study_id not in guard.load_registry().get("study_subcaps_usd", {}):
         raise RuntimeError(f"Study {study_id!r} has no sub-cap in {found[0]}.")
     return guard, found[0]
+
+
+def reserve_run(
+    repo_root: Path, relpath: Path, effective_study: str, mode: str,
+    timeout_sec: int, actual_timeout: int, rate_usd: float, aid: str,
+) -> tuple[Any, str]:
+    """Reserve exactly the resources declared on the selected worker."""
+    guard, registry = resolve_billing_guard(effective_study, repo_root, relpath)
+    entry_id = ""
+    n_workers = 2 if mode == "preflight" else 1
+    if guard is not None:
+        from model_zoo.muat_lib.harness.billing_guard import BatchReservationSpec
+
+        cap = float(guard.load_registry()["study_subcaps_usd"][effective_study])
+        spec = BatchReservationSpec(
+            study_id=effective_study,
+            stage=f"t2l_{mode.replace('-', '_')}",
+            decorated_timeout_sec=timeout_sec,
+            n_workers=n_workers,
+            rate_usd_per_hr=rate_usd,
+        )
+        entry_id = guard.reserve_batch(
+            spec,
+            study_subcap_usd=cap,
+            actual_worker_timeout_sec=actual_timeout,
+            app_id=aid,
+        )
+        if not entry_id:
+            raise RuntimeError("Billing reservation returned no entry id.")
+        print(f"Reserved {entry_id} against {registry} for {effective_study}.")
+    return guard, entry_id

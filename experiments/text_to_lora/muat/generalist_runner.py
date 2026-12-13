@@ -297,25 +297,8 @@ def dev_receipts(
     }
 
 
-def run_generalist_core(
-    cfg: GeneralistConfig,
-    *,
-    model: Any,
-    tokenizer: Any,
-    packs: Sequence[Mapping[str, FamilyPools]],
-    probe_prompts: Mapping[str, Sequence[str]],
-    lcb_items: Sequence[Mapping[str, Any]],
-    quarantine: Mapping[str, Mapping[str, Sequence[str]]],
-    out_dir: Path,
-    exposure_dir: Path | None = None,
-    on_commit: Callable[[], None] | None = None,
-) -> dict[str, Any]:
-    """Reserve test, run dev, freeze one decoder, then the confirmatory pass."""
-    from .generalist_custodian import assert_reservation_disjoint, load_exposure_index
-    from .generalist_panel import reserve_test_panel, run_confirmatory
-
-    exposure_index = load_exposure_index()
-    set_deterministic(cfg.seed)
+def prepare_generalist_model(model: Any, tokenizer: Any, seed: int) -> None:
+    set_deterministic(seed)
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
     for param in model.parameters():
@@ -323,6 +306,20 @@ def run_generalist_core(
     model.eval()
     for path in target_paths(model):
         model.get_submodule(path)
+
+
+def reserve_generalist_inputs(
+    exposure_index: Mapping[str, Any],
+    *,
+    packs: Sequence[Mapping[str, FamilyPools]],
+    probe_prompts: Mapping[str, Sequence[str]],
+    lcb_items: Sequence[Mapping[str, Any]],
+    quarantine: Mapping[str, Mapping[str, Sequence[str]]],
+) -> tuple[Any, list[dict[str, FamilyPools]], dict[str, Any]]:
+    """Apply the original reservation, pillar and disjointness checks."""
+    from .generalist_custodian import assert_reservation_disjoint
+    from .generalist_panel import reserve_test_panel
+
     custodian, public_packs, reservation = reserve_test_panel(
         packs, lcb_items, quarantine
     )
@@ -351,6 +348,32 @@ def run_generalist_core(
         probe=[t for v in probe_prompts.values() for t in v],
     )
     reservation["exposure_index_items"] = int(exposure_index["n_items"])
+    return custodian, public_packs, reservation
+
+
+def run_generalist_core(
+    cfg: GeneralistConfig,
+    *,
+    model: Any,
+    tokenizer: Any,
+    packs: Sequence[Mapping[str, FamilyPools]],
+    probe_prompts: Mapping[str, Sequence[str]],
+    lcb_items: Sequence[Mapping[str, Any]],
+    quarantine: Mapping[str, Mapping[str, Sequence[str]]],
+    out_dir: Path,
+    exposure_dir: Path | None = None,
+    on_commit: Callable[[], None] | None = None,
+) -> dict[str, Any]:
+    """Reserve test, run dev, freeze one decoder, then the confirmatory pass."""
+    from .generalist_custodian import load_exposure_index
+    from .generalist_panel import run_confirmatory
+
+    exposure_index = load_exposure_index()
+    prepare_generalist_model(model, tokenizer, cfg.seed)
+    custodian, public_packs, reservation = reserve_generalist_inputs(
+        exposure_index, packs=packs, probe_prompts=probe_prompts,
+        lcb_items=lcb_items, quarantine=quarantine,
+    )
     sigmas, counts = state_covariances(model, tokenizer, probe_prompts, cfg)
     art = run_dev_phase(model, tokenizer, public_packs, probe_prompts, sigmas, cfg)
     freeze = freeze_on_dev(model, art, cfg, int(tokenizer.pad_token_id))
@@ -373,11 +396,18 @@ def run_generalist_core(
     write_json_atomic(out_dir / "generalist_confirmatory.json", confirm)
     if on_commit is not None:
         on_commit()
+    return generalist_summary(receipts, dev_sha, confirm)
+
+
+def generalist_summary(
+    receipts: Mapping[str, Any], dev_sha: str, confirm: Mapping[str, Any]
+) -> dict[str, Any]:
+    freeze = receipts["freeze"]
     return {
         "dev_receipts_sha256": dev_sha,
         "frozen_candidate": freeze["frozen_candidate"],
         "frozen_setting": freeze["frozen_setting"],
-        "gate0_passed": art["gate0"]["passed"],
+        "gate0_passed": receipts["gate0"]["passed"],
         "iut": confirm["iut"],
         "arm_stats": confirm["arm_stats"],
         "panel": confirm["panel_report"],

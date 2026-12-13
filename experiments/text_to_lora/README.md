@@ -143,3 +143,38 @@ registry under `DEFAULT_STUDY_ID`; when a registry exists and the reservation
 fails, nothing is launched. Outputs go to the `muat-text-to-lora-runs` volume
 under `runs/<run_id>/`; adapters, embeddings, and streamed rows are cached
 under `cache/`.
+
+### Completing the opened Qwen reservation
+
+The original job `ap-9ygI2PPdWYBHFFid3ScHl5` disconnected at `02:54:03Z`
+during in-memory generation. Zero confirmatory scores were persisted,
+returned or observed. **Diagnostic Gate 0 failed.** Resume regenerates all
+42 arms on the same opened panel and preserves that disclosure in both
+result files. The candidate comes directly from its verified checkpoint.
+Comparator parity covers the original schedules and recorded ledgers.
+The original comparator checkpoint bytes were unavailable.
+
+For an independent CPU check, mount the runs volume read-only at `/vol`.
+Use the experiment environment with writable scratch for the Hugging Face
+cache. The family rows must already exist on the volume. Probes, benchmark
+quarantine texts and LiveCodeBench may require network access.
+
+```python
+from muat.generalist_replay import verify_generalist_resume_rehydration
+
+print(verify_generalist_resume_rehydration())
+```
+
+The check verifies all four artifact digests, all 788 ordered IDs and stems,
+the full reservation report and the 434 verified items. The original receipt
+records aggregate scorer counts. Per-item bindings are re-derived from the
+cached rows and pinned scorer rules. The witness includes their digest.
+
+Use an unused output ID. The worker saves raw generations under
+`runs/<run_id>/generalist/arm_generations/` before grading the complete roster.
+
+```bash
+modal run --detach experiments/text_to_lora/muat/modal_runner.py \
+  --mode resume-generalist --source-run-id qwen15b_generalist_10b67a8f \
+  --run-id qwen15b_generalist_completion
+```

@@ -20,9 +20,9 @@ from __future__ import annotations
 import dataclasses
 import math
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .data import PILLARS, deduplicate_confirmatory_panel
 from .generalist import export_and_verify_reloaded_bf16_checkpoint
@@ -48,7 +48,10 @@ from .generalist_scoring import (
     score_verified,
 )
 from .generalist_stats import ScoredItem, arm_macro, confirmatory_iut
-from .runtime import sha256_file
+from .runtime import sha256_file, write_json_atomic
+
+if TYPE_CHECKING:
+    from .generalist_replay import Replay
 
 CANDIDATE_ARM = "candidate"
 CANDIDATE_DIR = "generalist_checkpoint"
@@ -134,7 +137,8 @@ def reserve_test_panel(
     verified_by_pillar: dict[str, int] = {p: 0 for p in PILLARS}
     for row in custodian.reservation:
         kinds[row["scorer_kind"]] = kinds.get(row["scorer_kind"], 0) + 1
-        if row["scorer_kind"] in VERIFIED_KINDS:
+        row["verified"] = row["scorer_kind"] in VERIFIED_KINDS
+        if row["verified"]:
             verified_by_pillar[row["pillar"]] = (
                 verified_by_pillar.get(row["pillar"], 0) + 1
             )
@@ -236,6 +240,8 @@ def run_confirmatory(
     out_dir: Path,
     exposure_dir: Path,
     has_code_items: bool,
+    replay: Replay | None = None,
+    on_commit: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     """Open the reserved test panel once and grade every arm on it."""
     from .code_sandbox import run_grader_canaries
@@ -247,9 +253,19 @@ def run_confirmatory(
         raise RuntimeError("The confirmatory candidate must be the behavioral decoder.")
     canaries = run_grader_canaries() if has_code_items else {"canaries_passed": None}
     panel = list(custodian.reservation)
-    opened = record_opened_items(
-        exposure_dir, panel, run_label=str(custodian.unsealed_by)
-    )
+    if replay is None:
+        opened = record_opened_items(
+            exposure_dir, panel, run_label=str(custodian.unsealed_by)
+        )
+        ledger_size = len(opened["item_ids"])
+    else:
+        from .generalist_resume import generate_original
+
+        if custodian is not replay.custodian or (
+            custodian.unsealed_by != replay.pins.dev_receipts_sha256
+        ):
+            raise ValueError("Resume custodian does not match the pinned opening")
+        ledger_size = replay.witness["opened_ledger_size"]
     session = HFPeftSession(
         model,
         tokenizer,
@@ -259,34 +275,55 @@ def run_confirmatory(
     )
     base_sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     arms = comparator_updates(art, freeze, cfg)
+    if replay is not None and len(arms) != 42:
+        raise ValueError("Resume requires all 42 frozen arms")
     outputs: dict[str, list[str]] = {}
     receipts: dict[str, Any] = {}
     evaluated_candidate_paths: set[str] = set()
     with tempfile.TemporaryDirectory(prefix="muat_arm_bf16_") as scratch:
         for arm, (role, dense_fn) in arms.items():
-            if arm == CANDIDATE_ARM:
-                path = out_dir / CANDIDATE_DIR / CANDIDATE_FILE
+            candidate = arm == CANDIDATE_ARM
+            if candidate and replay is not None:
+                res = generate_original(
+                    replay, model, tokenizer, session, base_sd, dense_fn(), panel
+                )
             else:
-                path = Path(scratch) / f"{arm.replace(':', '_')}_bf16.pt"
-            res = materialize_and_generate(
-                model,
-                tokenizer,
-                session,
-                base_sd=base_sd,
-                dense=dense_fn(),
-                ckpt_path=path,
-                items=panel,
-            )
+                path = (
+                    out_dir / CANDIDATE_DIR / CANDIDATE_FILE
+                    if candidate
+                    else Path(scratch) / f"{arm.replace(':', '_')}_bf16.pt"
+                )
+                res = materialize_and_generate(
+                    model, tokenizer, session, base_sd=base_sd, dense=dense_fn(),
+                    ckpt_path=path, items=panel,
+                )
+                if candidate:
+                    _save_config(model, path.parent)
+                else:
+                    path.unlink()
+                    res["checkpoint_path"] = f"scratch:{path.name}"
+            if candidate:
+                evaluated_candidate_paths.add(res["checkpoint_path"])
             outputs[arm] = res.pop("texts")
-            if arm == CANDIDATE_ARM:
-                evaluated_candidate_paths.add(str(path))
-                _save_config(model, path.parent)
-            else:
-                path.unlink()
-                res["checkpoint_path"] = f"scratch:{path.name}"
+            if len(outputs[arm]) != len(panel):
+                raise ValueError(f"Incomplete generation for {arm}")
+            if replay is not None:
+                record = {
+                    "dev_receipts_sha256": custodian.unsealed_by,
+                    "arm": arm,
+                    "checkpoint": res,
+                    "item_ids": [row["item_id"] for row in panel],
+                    "texts": outputs[arm],
+                }
+                dest = out_dir / "arm_generations" / f"{arm}.json"
+                res["generations_sha256"] = write_json_atomic(dest, record)
+                if on_commit and (candidate or len(outputs) % 3 == 0):
+                    on_commit()
             receipts[arm] = {**res, "role": role, "n_items": len(outputs[arm])}
     if len(evaluated_candidate_paths) != 1:
         raise RuntimeError("The candidate must be one persisted checkpoint.")
+    if replay is not None and on_commit and len(outputs) % 3:
+        on_commit()
     scored = _score_arms(panel, outputs, custodian)
     required = [a for a, (role, _) in arms.items() if role == "required"]
     controls = [a for a, (role, _) in arms.items() if role == "control"]
@@ -301,7 +338,7 @@ def run_confirmatory(
         "panel_report": {
             "n_reserved": len(panel),
             "n_confirmatory": len(scored),
-            "opened_ledger_size": len(opened["item_ids"]),
+            "opened_ledger_size": ledger_size,
         },
         "iut": iut,
         "probe_control_tests": control_iut,
