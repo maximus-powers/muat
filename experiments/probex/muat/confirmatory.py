@@ -76,8 +76,8 @@ def holdout(fitted):
                 raise ValueError("Invalid prior fold size")
             prior.extend(runner.ids(fold))
         rows = model_j.parquet_rows(family, "test")
-        if len(rows) != 200:
-            raise ValueError("Expected 200 official test rows")
+        if len(rows) != 201:
+            raise ValueError("Expected 201 official test rows")
         ranked = model_j.select(rows, family, "test", 120)
         quarantine[family] = [r["hf_model_id"] for r in ranked[:40]]
         prior.extend(quarantine[family])

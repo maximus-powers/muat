@@ -15,7 +15,7 @@ The Markdown report gives the per-arm metrics.
 At Model-J revision `2fcce061f5da34b7edcf2b38770287cde4b23bd3`, each tree
 keeps the original 96 training and 24 validation checkpoints. Both trees
 finish fitting before reading either test parquet. Within each official
-200-row test split, rank by the SHA-256 digest of the JSON pair
+201-row test split, rank by the SHA-256 digest of the JSON pair
 `[revision, hf_model_id]`. Quarantine the exploratory prefix `[0:40]` and
 use only `[40:120]` for confirmation. All 160 IDs must be distinct and absent
 from the 320 prior IDs. Each download must match the LFS byte count and

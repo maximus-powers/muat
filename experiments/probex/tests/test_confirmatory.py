@@ -27,7 +27,7 @@ def rows(family):
             "subset": family,
             "split": "test",
         }
-        for i in range(200)
+        for i in range(201)
     ]
 
 
@@ -50,7 +50,7 @@ def prior(monkeypatch):
 @pytest.mark.parametrize("family", study.CANDIDATES)
 def test_quarantine_and_fresh_order(prior, family):
     fresh, quarantine, checksum = study.holdout(prior)
-    ranked = model_j.select(rows(family), family, "test", 200)
+    ranked = model_j.select(rows(family), family, "test", 201)
     assert quarantine[family] == [r["hf_model_id"] for r in ranked[:40]]
     assert fresh[family] == ranked[40:120]
     assert len(checksum) == 64
@@ -66,12 +66,12 @@ def test_cross_tree_prior_collision(prior, split):
 
 def test_short_parquet_rejected(prior, monkeypatch):
     monkeypatch.setattr(model_j, "parquet_rows", lambda f, s: rows(f)[:-1])
-    with pytest.raises(ValueError, match="200"):
+    with pytest.raises(ValueError, match="201"):
         study.holdout(prior)
 
 
 def test_duplicate_quarantined_row_rejected(prior, monkeypatch):
-    ranked = model_j.select(rows("ResNet"), "ResNet", "test", 200)
+    ranked = model_j.select(rows("ResNet"), "ResNet", "test", 201)
     ranked[45] = ranked[0]
     monkeypatch.setattr(model_j, "parquet_rows", lambda f, s: ranked)
     with pytest.raises(ValueError, match="Unexpected"):
