@@ -1,5 +1,7 @@
+import math
 import re
 import unicodedata
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -24,17 +26,47 @@ def validate(dev, test):
 
 
 def partition(rows, dev_size, test_size, reserved_prefix=1000):
-    """Reserve the original paper order for confirmation."""
+    """Keep the v5 development bank independent of confirmation length."""
+    # Retain the keyword for older callers. The v5 reservation is immutable.
     if dev_size < 0 or test_size < 1:
         raise ValueError("Invalid split sizes")
-    boundary = max(1000, reserved_prefix, test_size)
-    reserved = rows[:boundary]
+    reserved = rows[:1000]
     subjects = set(map(subject, reserved))
-    dev = [r for r in rows[boundary:] if subject(r) not in subjects][:dev_size]
-    if len(dev) != dev_size or len(reserved) < boundary:
+    dev = []
+    cursor = 1000
+    while len(dev) < dev_size and cursor < len(rows):
+        if subject(rows[cursor]) not in subjects:
+            dev.append(rows[cursor])
+        cursor += 1
+    if len(dev) != dev_size or len(reserved) < 1000:
         raise ValueError("Insufficient disjoint cases")
     validate(dev, reserved)
-    return dev, reserved[:test_size]
+    test = reserved[:test_size]
+    if test_size > 1000:
+        taken = {str(r["case_id"]) for r in dev + reserved}
+        excluded = set(map(subject, dev))
+        for row in rows[cursor:]:
+            if str(row["case_id"]) in taken or subject(row) in excluded:
+                continue
+            test.append(row)
+            if len(test) == test_size:
+                break
+    if len(test) != test_size:
+        raise ValueError("Insufficient confirmation cases")
+    validate(dev, test)
+    return dev, test
+
+
+def validate_probes(*groups) -> None:
+    """Reject overlap in prompts, completions and across their join."""
+    from weight_editing.behavioral_sensor import YonedaBehavioralSensor
+
+    banned = exclusions(*groups)
+    for prompt, choices in YonedaBehavioralSensor.probes:
+        check_anchor(prompt, banned)
+        for choice in choices:
+            check_anchor(choice, banned)
+            check_anchor(prompt + choice, banned)
 
 
 def exclusions(*groups):
@@ -84,3 +116,17 @@ def select(dev, evaluate, spectral):
             for power in (1, 2)
         ]
     return max(grid, key=lambda s: objective(evaluate(dev, s)))
+
+
+def calibrate_threshold(
+    dev: list, size: int, trajectory: Callable, setting: Setting,
+    output: dict, persist: Callable,
+) -> float:
+    """Fit only on adjacent observations of four static development batches."""
+    if size != 100 or len(dev) != 400:
+        raise ValueError("Calibration requires four batches of 100")
+    trajectory(dev, "AlphaEdit", setting, output, persist, dev=True, calibrate=True)
+    drifts = output["dev_drifts"]
+    if len(drifts) != 4 or any(d < 0 or not math.isfinite(d) for d in drifts):
+        raise ValueError("Invalid development drift history")
+    return 1.5 * sum(drifts) / 4

@@ -15,6 +15,7 @@ import modal
 app = modal.App("muat-alphaedit")
 volume = modal.Volume.from_name("muat-alphaedit-cache", create_if_missing=True)
 ROOT = Path("/opt/alphaedit")
+HERE = Path(__file__).resolve().parent
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install(
@@ -25,16 +26,36 @@ image = (
     )
     .run_commands("python -m nltk.downloader -d /usr/share/nltk_data punkt_tab")
     .env({"HF_HOME": "/vol/cache/hf", "TOKENIZERS_PARALLELISM": "false"})
-    .add_local_dir(
-        Path(__file__).resolve().parent / "../../weight-editing/src/weight_editing",
-        remote_path=str(ROOT / "weight_editing"),
-        ignore=["**/__pycache__/**", "**/*.pyc"],
-    )
-    .add_local_dir(
-        Path(__file__).resolve().parent, remote_path=str(ROOT),
-        ignore=["**/__pycache__/**", "**/.pytest_cache/**", "**/.ruff_cache/**"],
-    )
 )
+if len(HERE.parents) >= 3:
+    image = (
+        image.add_local_dir(
+            HERE / "../../weight-editing/src/weight_editing",
+            remote_path=str(ROOT / "weight_editing"),
+            ignore=["**/__pycache__/**", "**/*.pyc"],
+        )
+        .add_local_dir(
+            HERE / "../../weight-editing/tests",
+            remote_path=str(ROOT / "package_tests"),
+            ignore=["**/__pycache__/**", "**/*.pyc"],
+        )
+        .add_local_dir(
+            HERE / "../../../spaces/surgical_editor",
+            remote_path=str(ROOT / "spaces/surgical_editor"),
+            ignore=["**/__pycache__/**", "**/*.pyc", "yoneda_edit_summary.json"],
+        )
+        .add_local_dir(
+            HERE, remote_path=str(ROOT),
+            ignore=[
+                "**/__pycache__/**", "**/.pytest_cache/**", "**/.ruff_cache/**",
+                "muat/sequential_runner.py",
+            ],
+        )
+        .add_local_file(
+            HERE / "../../E_empirical_large_experiments/sequential_edits.py",
+            remote_path=str(ROOT / "muat/sequential_runner.py"),
+        )
+    )
 
 
 def initialize():
@@ -46,7 +67,7 @@ def initialize():
 
 
 @app.function(
-    image=image, retries=0, timeout=1800, startup_timeout=600,
+    image=image, retries=0, timeout=1800, startup_timeout=300,
     cpu=(4, 4), memory=(16384, 16384),
 )
 def preflight():
@@ -56,8 +77,10 @@ def preflight():
         py_compile.compile(str(path), doraise=True)
     logs = []
     for command in (
-        ["ruff", "check", "--line-length", "88", "muat", "tests", "modal_app.py"],
-        [sys.executable, "-m", "pytest", "-q", "tests"],
+        ["ruff", "check", "--line-length", "88", "muat", "tests", "modal_app.py",
+         "weight_editing", "package_tests", "spaces/surgical_editor"],
+        [sys.executable, "-m", "pytest", "-q", "tests", "package_tests",
+         "spaces/surgical_editor/tests"],
     ):
         result = subprocess.run(
             command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
@@ -69,24 +92,47 @@ def preflight():
 
 
 @app.function(
-    image=image, gpu="L40S", memory=(49152, 49152), cpu=(8, 8),
-    retries=0, timeout=6000, startup_timeout=600,
+    image=image, cpu=(4, 4), memory=(16384, 16384),
+    timeout=1800, startup_timeout=300, retries=0,
     volumes={"/vol": volume}, secrets=[modal.Secret.from_name("zeno-hf-token")],
 )
-def evaluate(config: dict, confirm_gpu_approved: bool = False, resume_run: str = ""):
+def extend_pool_worker() -> dict:
+    """Prepare the long pool without scheduling a GPU or loading a model."""
+    initialize()
+    from muat.corpus import prepare_pool
+    from muat.sequential_runner import MODEL_REVISIONS, WIKI_REVISION
+
+    receipt = prepare_pool(
+        Path("/vol/cache/data"), WIKI_REVISION, MODEL_REVISIONS["gpt2-xl"]
+    )
+    volume.commit()
+    return receipt
+
+
+@app.function(
+    image=image, gpu="L40S", memory=(49152, 49152), cpu=(8, 8),
+    retries=0, timeout=7200, startup_timeout=300,
+    volumes={"/vol": volume}, secrets=[modal.Secret.from_name("zeno-hf-token")],
+)
+def evaluate(config: dict, confirm_gpu_approved: bool = False, resume_run: str = "",
+             fork_from_run: str = ""):
     if not confirm_gpu_approved:
         raise ValueError("GPU approval required")
-    deadline = time.monotonic() + 5760
+    deadline = time.monotonic() + 6900
     tree = initialize()
-    from muat.reporting import PauseRun, load_run, persist, validate
+    from muat.reporting import PauseRun, fork_run, load_run, persist, validate
     from muat.sequential_runner import run
 
     validate(config)
+    if resume_run and fork_from_run:
+        raise ValueError("Choose either fork or resume")
     run_id = resume_run or uuid4().hex
     print("Run", run_id)
     report = dict(run_id=run_id, tree=tree, config=config, status="running")
     if resume_run:
         report = load_run(Path("/vol"), run_id, config, tree)
+    elif fork_from_run:
+        report = fork_run(Path("/vol"), fork_from_run, run_id, config, tree)
     root = Path("/vol") / run_id
 
     def save():
@@ -113,7 +159,8 @@ def evaluate(config: dict, confirm_gpu_approved: bool = False, resume_run: str =
 @contextmanager
 def reservation(study_id, mode):
     """Resolve the shared ledger on the caller only."""
-    repo = Path(__file__).resolve().parents[3]
+    parents = Path(__file__).resolve().parents
+    repo = parents[3] if len(parents) > 3 else parents[-1]
     anchor = Path("/home/agent/projects/muat")
     name = "shared_project_billing_registry.json"
     candidates = [
@@ -138,9 +185,9 @@ def reservation(study_id, mode):
     caps = guard.load_registry()["study_subcaps_usd"]
     if study_id not in caps:
         raise ValueError(f"No sub-cap for {study_id}")
-    cpu_only = mode == "preflight"
+    cpu_only = mode in ("preflight", "extend-anchor-pool")
     timeout, rate, overhead = (
-        (1800, 0.40, 30.0) if cpu_only else (6000, 2.752, 600.0)
+        (1800, 0.40, 30.0) if cpu_only else (7200, 2.752, 300.0)
     )
     spec = BatchReservationSpec(
         study_id=study_id, stage=f"alphaedit_{mode}", n_workers=1,
@@ -172,16 +219,19 @@ def main(
     num_batches: int = 10, dev_batches: int = 4, anchor_count: int = 1024,
     generation_cases: int = 200, mom2_samples: int = 0,
     stop_before_test: bool = False, confirm_gpu_approved: bool = False,
-    arms: str = "", resume_run: str = "",
+    arms: str = "", resume_run: str = "", fork_from_run: str = "",
+    skip_dev: bool = False,
     study_id: str = "flagship2_editing_spectral_mri",
 ):
     config = dict(locals())
     config.pop("confirm_gpu_approved")
     config.pop("resume_run")
+    config.pop("fork_from_run")
     config.pop("study_id")
-    if mode == "preflight":
+    if mode in ("preflight", "extend-anchor-pool"):
+        worker = preflight if mode == "preflight" else extend_pool_worker
         with reservation(study_id, mode):
-            result = preflight.remote()
+            result = worker.remote()
         print(json.dumps(result, allow_nan=False))
         return
 
@@ -189,8 +239,14 @@ def main(
     from muat.reporting import validate
 
     validate(config)
+    if resume_run and fork_from_run:
+        raise ValueError("Choose either fork or resume")
+    if fork_from_run and (mode != "hillclimb" or stop_before_test):
+        raise ValueError("Fork requires hillclimb confirmation")
+    if skip_dev and (mode != "hillclimb" or not (resume_run or fork_from_run)):
+        raise ValueError("Skipping selection requires a frozen hillclimb run")
     if not confirm_gpu_approved:
         raise ValueError("Pass --confirm-gpu-approved to launch evaluation")
     with reservation(study_id, mode):
-        result = evaluate.remote(config, True, resume_run)
+        result = evaluate.remote(config, True, resume_run, fork_from_run)
     print(json.dumps(result, allow_nan=False))

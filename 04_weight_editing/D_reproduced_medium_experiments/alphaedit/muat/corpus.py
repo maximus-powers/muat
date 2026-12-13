@@ -4,7 +4,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
-from .data_splits import check_anchor, contains_target
+from .data_splits import check_anchor, contains_target, exclusions
 
 WIKI = "wikimedia/wikipedia"
 CONFIG = "20231101.en"
@@ -180,8 +180,6 @@ def extend_anchor_pool(root, revision, tok, banned, general, base_anchors, targe
 
 
 def prefix_indices(texts, records, end, count=None):
-    from .data_splits import exclusions
-
     banned = exclusions(records[:end])
     selected = []
     for i, text in enumerate(texts):
@@ -215,14 +213,13 @@ def clean_batches(source, tok, samples, maxlen, reserved):
     raise ValueError("Insufficient Wikipedia articles")
 
 
-def statistics(root, model, tok, names, samples, count, banned, revision,
-               receipt=None):
+def cached_statistics(root, tok, model_revision, samples, count, banned, revision,
+                      receipt=None):
+    """Look up the original v5 key without loading any model weights."""
     import torch
 
-    from .nullspace import moments
-
     key = repr((
-        "v5", revision, model.config._commit_hash, samples, count, sorted(banned)
+        "v5", revision, model_revision, samples, count, sorted(banned)
     ))
     path = root / (hashlib.sha256(key.encode()).hexdigest() + ".pt")
     cache_hit = path.is_file()
@@ -233,6 +230,20 @@ def statistics(root, model, tok, names, samples, count, banned, revision,
         cached = torch.load(path, weights_only=True, mmap=True)
         for ids in cached[1]:
             check_anchor(tok.decode(ids), banned)
+        return path, cached
+    return path, None
+
+
+def statistics(root, model, tok, names, samples, count, banned, revision,
+               receipt=None):
+    import torch
+
+    from .nullspace import moments
+
+    path, cached = cached_statistics(
+        root, tok, model.config._commit_hash, samples, count, banned, revision, receipt
+    )
+    if cached is not None:
         return cached
     source = articles(revision)
     general, anchors = banks(source, tok, banned, count)
@@ -245,4 +256,55 @@ def statistics(root, model, tok, names, samples, count, banned, revision,
     with tempfile.NamedTemporaryFile(dir=root, delete=False) as f:
         torch.save(result, f)
     os.replace(f.name, path)
+    return result
+
+
+def prepare_pool(root: Path, revision: str, model_revision: str) -> dict:
+    """Replay v5 on CPU and certify all thirty causal selections."""
+    import json
+
+    from transformers import AutoTokenizer
+
+    from .checkpoints import digest
+    from .data_splits import partition, validate_probes
+
+    rows, _, _ = benchmark(root, 0)
+    dev, test = partition(rows, 400, 3000)
+    expected = "c9f64fafbd10de26669f0ff07491bd926889252b1d282ae609b3c3ff2b2ac231"
+    if hashlib.sha256(json.dumps(dev, sort_keys=True).encode()).hexdigest() != expected:
+        raise ValueError("Development bank changed")
+    validate_probes(dev, test)
+    banned = exclusions(dev)
+    tok = AutoTokenizer.from_pretrained("gpt2-xl", revision=model_revision)
+    tok.pad_token = tok.eos_token
+    receipt = {}
+    path, cached = cached_statistics(
+        root, tok, model_revision, 100000, 1536, banned, revision, receipt
+    )
+    if not receipt["cache_hit"] or cached is None:
+        raise FileNotFoundError(f"Required clean statistics missing at {path}")
+    general, base, _ = cached
+    pool = extend_anchor_pool(
+        root, revision, tok, banned, general, base, target_size=16384
+    )
+    prefix = "880eb12df0ec494c623727e577fcef872ab77379536436a6a2fceb925edb62d3"
+    if len(pool) != 16384 or digest(pool[:8192]) != prefix:
+        raise ValueError("Candidate pool prefix changed")
+    texts = [tok.decode(row) for row in pool.tolist()]
+    result = dict(pool_sha256=digest(pool), pool_total=len(pool))
+    batch_ten = "d85804622f5a31ee1563e16fd3c970df05fcb622cf16013bc22b2a124b75a93c"
+    survivors = list(range(len(pool)))
+    for end in range(100, 3001, 100):
+        # Filtering survivors by the next block equals screening the entire prefix.
+        banned = exclusions(test[end - 100:end])
+        survivors = [i for i in survivors if not contains_target(texts[i], banned)]
+        if len(survivors) < 2048:
+            raise ValueError(f"Only {len(survivors)} surviving windows at {end}")
+        if end == 1000:
+            result["surviving_at_1000"] = len(survivors)
+            selected = digest(pool[survivors[:1024]])
+            if selected != batch_ten:
+                raise ValueError("Batch 10 anchors changed")
+            result["anchor_digest_batch_10"] = selected
+    result["surviving_at_3000"] = len(survivors)
     return result

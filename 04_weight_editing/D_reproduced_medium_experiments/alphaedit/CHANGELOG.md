@@ -1,5 +1,11 @@
 # AlphaEdit study changelog
 
+## Yoneda sequential extension
+
+Stage the 3,000-edit protocol, CPU anchor replay, independent checkpoint
+forks, drift-triggered spectral refresh and solver parity diagnostics.
+The longer trajectories have no measured results in this change.
+
 ## Sequential MultiCounterFact confirmation
 
 - Added the [pinned AlphaEdit source](UPSTREAM_ORIGIN.md) with its original

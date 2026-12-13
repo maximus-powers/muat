@@ -42,6 +42,8 @@ def worker_module():
         spec.loader.exec_module(module)
     module.function_calls = [call.kwargs for call in app.function.call_args_list]
     module.preflight = MagicMock()
+    module.extend_pool_worker = MagicMock()
+    module.extend_pool_worker.remote.return_value = {}
     module.evaluate = MagicMock()
     module.preflight.remote.return_value = {}
     module.evaluate.remote.return_value = {}
@@ -79,9 +81,9 @@ class Entrypoint(unittest.TestCase):
                 mode="reproduce", study_id="study", confirm_gpu_approved=True
             )
         spec = self.guard.reserve_batch.call_args.args[0]
-        self.assertEqual(spec.decorated_timeout_sec, 6000)
+        self.assertEqual(spec.decorated_timeout_sec, 7200)
         self.assertEqual(spec.rate_usd_per_hr, 2.752)
-        self.assertEqual(spec.container_overhead_sec, 600.0)
+        self.assertEqual(spec.container_overhead_sec, 300.0)
         self.assertNotIn("study_id", self.module.evaluate.remote.call_args.args[0])
         self.assertFalse(self.guard.finalize_batch.call_args.kwargs["succeeded"])
 
@@ -103,13 +105,36 @@ class Entrypoint(unittest.TestCase):
         self.guard.reserve_batch.assert_not_called()
 
     def test_hard_resource_caps(self):
-        preflight_cfg, evaluate_cfg = self.module.function_calls
+        preflight_cfg, pool, evaluate_cfg = self.module.function_calls
+        self.assertNotIn("gpu", pool)
+        self.assertEqual(pool["timeout"], 1800)
+        self.assertEqual(pool["startup_timeout"], 300)
+        self.assertEqual(pool["retries"], 0)
+        self.assertEqual(pool["cpu"], (4, 4))
+        self.assertEqual(pool["memory"], (16384, 16384))
         self.assertEqual(preflight_cfg["cpu"], (4, 4))
         self.assertEqual(preflight_cfg["memory"], (16384, 16384))
-        self.assertEqual(preflight_cfg["startup_timeout"], 600)
+        self.assertEqual(preflight_cfg["startup_timeout"], 300)
         self.assertEqual(preflight_cfg["retries"], 0)
         self.assertEqual(evaluate_cfg["cpu"], (8, 8))
         self.assertEqual(evaluate_cfg["memory"], (49152, 49152))
-        self.assertEqual(evaluate_cfg["timeout"], 6000)
-        self.assertEqual(evaluate_cfg["startup_timeout"], 600)
+        self.assertEqual(evaluate_cfg["timeout"], 7200)
+        self.assertEqual(evaluate_cfg["startup_timeout"], 300)
         self.assertEqual(evaluate_cfg["retries"], 0)
+
+    def test_pool_cpu(self):
+        self.module.main(mode="extend-anchor-pool", study_id="study")
+        self.module.extend_pool_worker.remote.assert_called_once_with()
+        self.module.evaluate.remote.assert_not_called()
+        spec = self.guard.reserve_batch.call_args.args[0]
+        self.assertEqual(spec.decorated_timeout_sec, 1800)
+        self.assertEqual(spec.rate_usd_per_hr, 0.40)
+        self.assertEqual(spec.container_overhead_sec, 30.0)
+
+    def test_fork_and_resume_are_exclusive(self):
+        with self.assertRaises(ValueError):
+            self.module.main(
+                mode="hillclimb", study_id="study", confirm_gpu_approved=True,
+                resume_run="a" * 32, fork_from_run="b" * 32,
+            )
+        self.guard.reserve_batch.assert_not_called()

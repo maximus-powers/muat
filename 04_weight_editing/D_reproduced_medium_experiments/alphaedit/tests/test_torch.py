@@ -383,3 +383,101 @@ class TinyModel(unittest.TestCase):
             self.assertFalse(torch.equal(after[0][0], exp.original[0]))
             self.assertEqual(output["pool_total"], 4)
             self.assertEqual(output["pool_surviving_min"], 2)
+
+    def test_adaptive_resume(self):
+        rows = self.requests()[:3]
+        setting = Setting(0.25, 0.01, 2)
+
+        def observation(level):
+            return dict(
+                gram=torch.zeros(2, 2), byte_nll=torch.full((2, 4), float(level)),
+                effective_rank=1.0,
+            )
+
+        with tempfile.TemporaryDirectory() as tmp, cpu_solver():
+            exp = self.experiment(tmp)
+            output = {}
+
+            def stop():
+                if output["completed_batch"] == 2:
+                    raise PauseRun()
+
+            def run_arm():
+                exp.trajectory(
+                    rows, ns.ADAPTIVE, setting, output, stop, drift_threshold=0.5
+                )
+
+            states = [observation(x) for x in (0, 2, 2, 0, 2, 2)]
+            with (
+                patch.object(exp, "evaluate", return_value={}),
+                patch.object(runner.YonedaBehavioralSensor, "measure",
+                             side_effect=states),
+            ):
+                with self.assertRaises(PauseRun):
+                    run_arm()
+                state_path = next((Path(tmp) / "state").glob("test_*.pt"))
+                state = torch.load(state_path, weights_only=True)
+                self.assertEqual(len(state["cached_projectors"]), 2)
+                self.assertEqual(state["refresh_count"], 1)
+                # Enlarging a pool preserves the saved prefix and last build.
+                exp.pool = torch.cat([exp.pool, exp.pool])
+                exp.texts *= 2
+                exp.selections.clear()
+                run_arm()
+                self.assertEqual(output["pool_total"], 8)
+                self.assertEqual(output["refresh_count"], 1)
+                for step, triggered in zip(output["trace"], [False, True, False]):
+                    self.assertIs(step["refresh_triggered"], triggered)
+                    self.assertLess(step["woodbury_max_rel_diff"], 1e-9)
+                    if not triggered:
+                        self.assertEqual(step["cov_refresh_sec"], 0)
+                        self.assertEqual(step["svd_sec"], 0)
+                resumed = [w.clone() for w in exp.weights]
+                exp.root = Path(tmp) / "full"
+                full = {}
+                exp.trajectory(
+                    rows, ns.ADAPTIVE, setting, full, lambda: None, drift_threshold=0.5
+                )
+                for w, expected in zip(exp.weights, resumed, strict=True):
+                    self.assertTrue(torch.equal(w, expected))
+                self.assertEqual(
+                    full["woodbury_max_rel_diff"], output["woodbury_max_rel_diff"]
+                )
+                state["anchor_digests"][0] = "changed"
+                torch.save(state, state_path)
+                exp.root = Path(tmp)
+                with self.assertRaisesRegex(ValueError, "anchor selection"):
+                    exp.trajectory(
+                        rows, ns.ADAPTIVE, setting, {}, lambda: None,
+                        drift_threshold=0.5,
+                    )
+
+    def test_calibration_resume(self):
+        rows = self.requests()[:4]
+        output = {}
+        states = [
+            dict(gram=torch.eye(2), byte_nll=torch.tensor([level]), effective_rank=2)
+            for level in (0.0, 2.0, 6.0, 12.0, 20.0)
+        ]
+
+        def pause():
+            if output["completed_batch"] == 2:
+                raise PauseRun()
+
+        with tempfile.TemporaryDirectory() as tmp, cpu_solver():
+            exp = self.experiment(tmp)
+            with (
+                patch.object(exp, "evaluate", return_value={}),
+                patch.object(runner.YonedaBehavioralSensor, "measure",
+                             side_effect=states) as observe,
+            ):
+                with self.assertRaises(PauseRun):
+                    exp.trajectory(
+                        rows, ns.STATIC, Setting(0), output, pause,
+                        dev=True, calibrate=True,
+                    )
+                exp.trajectory(
+                    rows, ns.STATIC, Setting(0), output, pause, dev=True, calibrate=True
+                )
+                self.assertEqual(observe.call_count, 5)
+                self.assertEqual(output["dev_drifts"], [1, 2, 3, 4])

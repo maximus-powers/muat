@@ -2,6 +2,7 @@ import json
 import math
 import os
 import re
+import shutil
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -58,8 +59,16 @@ def persist(root, report):
     root.mkdir(parents=True, exist_ok=True)
     report = sanitize(report)
     data = json.dumps(report, indent=2, allow_nan=False)
-    for ext, text in (("json", data), ("md", markdown(report))):
-        path = root / f"alphaedit-{report['config']['mode']}.{ext}"
+    stem = f"alphaedit-{report['config']['mode']}"
+    files = {stem + ".json": data, stem + ".md": markdown(report)}
+    if report.get("trajectories") and "pool_sha256" in report:
+        from .summary import space_summary
+
+        summary = space_summary(report)
+        if summary:
+            files["yoneda_edit_summary.json"] = json.dumps(summary, allow_nan=False)
+    for name, text in files.items():
+        path = root / name
         with NamedTemporaryFile(mode="w", dir=root, delete=False) as f:
             f.write(text)
         os.replace(Path(f.name), path)
@@ -67,13 +76,14 @@ def persist(root, report):
 
 
 BASELINES = ("Origin", "MEMIT_seq", "NSE", "AlphaEdit", "AlphaEdit-StaticAnchor")
+ADAPTIVE = "Yoneda-AdaptiveCascade"
 CASCADE = "AlphaEdit-CascadeCov"
 SPECTRAL = "AlphaEdit-SpectralCascade"
 INTER = "AlphaEdit-InterBatchCov"
 RANDOM = "AlphaEdit-RandomNullControl"
 ROSTERS = {
     "reproduce": BASELINES,
-    "hillclimb": BASELINES + (INTER, CASCADE, SPECTRAL, RANDOM),
+    "hillclimb": BASELINES + (INTER, CASCADE, SPECTRAL, ADAPTIVE, RANDOM),
     "dev-timing": ("AlphaEdit", CASCADE),
 }
 
@@ -115,11 +125,44 @@ def load_run(base, run_id, config, tree):
     path = base / run_id / f"alphaedit-{config['mode']}.json"
     report = json.loads(path.read_text())
     previous = dict(report["config"])
+    previous.pop("skip_dev", None)
     if "arms" in config:
         previous["arms"] = config["arms"]
     if previous["stop_before_test"] and not config["stop_before_test"]:
         previous["stop_before_test"] = False
-    if previous != config or tree != report["tree"] or report["run_id"] != run_id:
+    expected = dict(config)
+    expected.pop("skip_dev", None)
+    if previous != expected or tree != report["tree"] or report["run_id"] != run_id:
         raise ValueError("Incompatible checkpoint")
     report.update(config=config, status="running")
+    return report
+
+
+def fork_run(base: Path, source: str, run_id: str, config: dict, tree: str) -> dict:
+    """Copy immutable receipts and tensor snapshots into a fresh run directory."""
+    if not re.fullmatch("[a-f0-9]{32}", run_id) or run_id == source:
+        raise ValueError("Expected a fresh run identifier")
+    if config["mode"] != "hillclimb" or config["stop_before_test"]:
+        raise ValueError("Fork requires hillclimb confirmation")
+    if not re.fullmatch("[a-f0-9]{32}", source):
+        raise ValueError("Invalid source identifier")
+    src, dst = base / source, base / run_id
+    raw = (src / "alphaedit-hillclimb.json").read_bytes()
+    previous = json.loads(raw)["config"]
+    prior = dict(config, num_batches=previous["num_batches"])
+    report = load_run(base, source, prior, tree)
+    if config["num_batches"] < prior["num_batches"] or not report.get("frozen"):
+        raise ValueError("Fork requires frozen settings and a compatible horizon")
+    report.update(run_id=run_id, config=config, fork_from_run=source)
+    factor = 16 if prior["num_batches"] > 10 else 8
+    if "pool_sha256" in report:
+        report["source_pool"] = {
+            "sha256": report.pop("pool_sha256"),
+            "total": max(prior["anchor_count"] + 512, prior["anchor_count"] * factor),
+        }
+    dst.mkdir(exist_ok=False)
+    for folder, pattern in (("state", "test_*.pt"), ("clean_anchor_moments", "*.pt")):
+        (dst / folder).mkdir()
+        for path in (src / folder).glob(pattern):
+            shutil.copyfile(path, dst / folder / path.name)
     return report

@@ -68,7 +68,8 @@ def precompute_nse(model, tok, rows, hp, templates, root, deadline, persist):
     return template
 
 
-def load_state(path, identity, output, weights, total):
+def load_state(path, identity, output, weights, total, anchor_at, runtime):
+    """Verify every causal prefix before restoring any weights or runtime state."""
     if not path.exists():
         if output.get("completed_batch"):
             raise ValueError("Missing batch state")
@@ -81,14 +82,32 @@ def load_state(path, identity, output, weights, total):
         raise ValueError("Stale batch state")
     if state["seed"] != 42 + batch:
         raise ValueError("Incompatible batch seed")
+    if state["pool_total"] > output["pool_total"]:
+        raise ValueError("Candidate pool shrank")
+    saved = state["anchor_digests"]
+    known = output["anchor_digests"]
+    if len(saved) != batch or saved[:len(known)] != known:
+        raise ValueError("Inconsistent anchor history")
+    if any(anchor_at(b) != saved[b - 1] for b in range(1, batch + 1)):
+        raise ValueError("Saved anchor selection changed")
     restore(weights, state["weights"])
     for key in (
         "completed_batch", "checkpoints", "ranks", "anchor_digests", "elapsed_sec",
         "batch_sec", "cov_refresh_sec", "svd_sec",
     ):
         output[key] = state[key]
-    if "pool_surviving_min" in state:
-        if state["pool_total"] != output["pool_total"]:
-            raise ValueError("Candidate pool size changed")
-        output["pool_surviving_min"] = state["pool_surviving_min"]
+    for key in (
+        "pool_surviving_min", "trace", "refresh_count", "refresh_triggered",
+        "yoneda_probe_sec", "yoneda_composite_drift", "woodbury_max_rel_diff",
+        "woodbury_frobenius_rel_diff", "dev_drifts", "evaluation_sec",
+        "woodbury_cache_rel_diff",
+    ):
+        if key in state:
+            output[key] = state[key]
+    for key in (
+        "cached_projectors", "last_refresh_sensor_state", "last_build",
+        "woodbury_gram", "woodbury_inverse", "dev_sensor_state",
+    ):
+        if key in state:
+            runtime[key] = state[key]
     return state["cache_c"]

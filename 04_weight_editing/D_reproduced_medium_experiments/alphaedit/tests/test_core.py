@@ -86,8 +86,8 @@ class Splits(unittest.TestCase):
         rows = list(map(row, range(1500)))
         for size in (1, 100, 1000, 1100):
             dev, test = splits.partition(rows, 400, size)
-            self.assertEqual(dev[0]["case_id"], max(1000, size))
-            self.assertEqual(test, rows[:size])
+            self.assertEqual(dev, rows[1000:1400])
+            self.assertEqual(test, rows[:min(size, 1000)] + rows[1400:400 + size])
 
     def test_causal_indices(self):
         rows = list(map(row, range(10)))

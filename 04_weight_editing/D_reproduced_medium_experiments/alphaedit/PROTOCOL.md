@@ -101,8 +101,8 @@ modal run modal_app.py --mode hillclimb --resume-run RUN_ID --confirm-gpu-approv
   --arms AlphaEdit,AlphaEdit-StaticAnchor,AlphaEdit-CascadeCov
 ```
 
-The current entry point uses one L40S with a 6,000 s execution limit,
-a 600 s startup limit and an internal 5,760 s budget. A cold cache or
+The current entry point uses one L40S with a 7,200 s execution limit,
+a 300 s startup limit and an internal 6,900 s budget. A cold cache or
 long trajectory may require multiple invocations. If a run pauses, repeat
 its command with `--resume-run` and its ID. Keep `--stop-before-test`
 until the development receipt says `frozen`. Supply the explicit arm list
@@ -117,3 +117,68 @@ another batch, it checks the remaining budget and can return `paused`.
 A timeout can lose unsaved work. Resume with the same data, tree and
 experiment settings. Completed arms are reused and each unfinished arm
 continues from its last saved batch.
+
+## Yoneda.edit extension to 3,000 edits
+
+Keep the original development and first 1,000 confirmation rows unchanged.
+Continue in dataset order after the last development row. Skip IDs in
+either original split and normalized subjects in development. Validate all
+IDs and cross-split subjects again. Score at batches 1, 2, 5, 10, 15, 20,
+25 and 30. The archived 1,000-edit findings do not cover this extension.
+
+Prepare 16,384 candidate windows on CPU. This requires a v5 cache hit and
+checks the development digest, original 8,192-window prefix, Batch 10
+selection and at least 2,048 survivors through Batch 30. Each edit batch
+still uses the first 1,024 eligible windows. CPU preparation never loads
+model weights. The GPU run checks all saved causal selections before
+restoring an arm. Use the following commands after compute approval.
+
+```sh
+modal run modal_app.py --mode extend-anchor-pool
+arms=Origin,AlphaEdit,AlphaEdit-StaticAnchor,AlphaEdit-CascadeCov
+arms=$arms,AlphaEdit-SpectralCascade,Yoneda-AdaptiveCascade
+modal run modal_app.py --mode hillclimb --num-batches 30 --arms "$arms" \
+  --fork-from-run d4353680f80f49bb9ba00b7bcea0cbd5 --skip-dev --confirm-gpu-approved
+modal run modal_app.py --mode hillclimb --num-batches 30 --arms "$arms" \
+  --resume-run NEW_RUN_ID --confirm-gpu-approved
+```
+
+Fork once. The new run copies the frozen settings, development history,
+completed trajectories, test tensor states and paired clean moments. Use
+its new ID for all later invocations. A fresh run can omit both fork and
+skip flags. A fork reuses completed selection and calibrates only a missing
+adaptive threshold when the adaptive arm is selected.
+
+### Adaptive rule
+
+Measure the fixed 64 prompts before and after each of four 100-edit
+development batches of static AlphaEdit. Each probe has four complete
+continuations. Sum causal token losses and divide by continuation bytes.
+Center the final prompt-token hidden vectors across prompts, take their
+Gram and normalize by its Frobenius norm. Drift is the Frobenius distance
+between normalized Grams plus half the RMS change in byte-normalized
+losses. Freeze the threshold at 1.5 times mean single-batch development
+drift. Reject target overlap in probes and continuations. Confirmation
+targets never determine a threshold or a probe choice.
+
+Batch 1 uses the original clean projector. Before each later batch, compare
+the observation with the pre-batch state at the most recent build. Strict
+exceedance triggers layer-by-layer refresh with the frozen spectral settings
+(β 0.25, γ 0.01, power 2 in the archived grid). Otherwise reuse the exact
+saved matrices. Save the build observation, projectors, count and drift.
+Report probe time separately from covariance and SVD time.
+
+### Inverse diagnostic and exports
+
+For AlphaEdit variants, take the first 64 coordinates of the first edited
+layer's final key pass. Start with the clean principal block plus identity
+and any inherited accumulated key Gram. Track the inverse in float64.
+Compare with a direct solve against identity after each update. Also
+compare against the actual float32 cache to separate accumulation error.
+The diagnostic leaves the published edit solve unchanged.
+
+Each run with supported trajectories exports `yoneda_edit_summary.json`
+beside the full receipt. Leakage averages the last-used projector leakage
+across layers, using the clean projector for Origin. Historical batches
+without monitoring retain their scores and have no inferred parity or
+refresh costs. Only complete timing prefixes enter cumulative cost curves.
