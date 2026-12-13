@@ -13,8 +13,9 @@ import modal
 REMOTE = Path("/workspace/muat")
 ROOT = Path(__file__).resolve().parents[2] if modal.is_local() else REMOTE
 CPU_SECONDS = 600
-GPU_SECONDS = 7200
+GPU_SECONDS = 12600
 TREES = ("sane", "probex")
+SANE_ZOOS = ("cnn", "resnet")
 PINS = {
     "sane": "888543c3edccd97c3e113907f4988abe6efb1a83",
     "probex": "e0b29aa590a04a2443040a2704b7fdbfdcd06a68",
@@ -142,10 +143,19 @@ def preflight():
     retries=0,
     scaledown_window=2,
 )
-def evaluate(experiment: str, mode: str, confirm_gpu_approved: bool = False):
+def evaluate(
+    experiment: str,
+    mode: str,
+    confirm_gpu_approved: bool = False,
+    zoo: str = "all",
+):
     started = time.monotonic()
     if not confirm_gpu_approved or mode not in ("reproduce", "muat", "ablations"):
         raise ValueError("Approved GPU run required")
+    if zoo not in (*SANE_ZOOS, "all"):
+        raise ValueError(f"Unsupported zoo {zoo!r}")
+    if zoo != "all" and experiment != "sane":
+        raise ValueError("--zoo selector requires --experiment sane")
     from experiments.probex.muat.runner import run as probex
     from experiments.sane.muat.runner import run as sane
 
@@ -156,21 +166,31 @@ def evaluate(experiment: str, mode: str, confirm_gpu_approved: bool = False):
     if folder.resolve(strict=True).parent != base:
         raise ValueError("Unexpected output directory")
     result = {"folder": str(folder)}
+    zoos = SANE_ZOOS if zoo == "all" else (zoo,)
     for name in TREES if experiment == "both" else (experiment,):
-        records = {"sane": sane, "probex": probex}[name](mode, folder)
+        records = (
+            sane(mode, folder, zoos=zoos)
+            if name == "sane"
+            else probex(mode, folder)
+        )
         result[name] = {k: v["table"] for k, v in records.items()}
         volume.commit()
-    return time.monotonic() - started, result
+    return time.monotonic() - started, json.loads(json.dumps(result))
 
 
 @app.local_entrypoint()
 def main(
     mode: str = "preflight",
     experiment: str = "both",
+    zoo: str = "all",
     confirm_gpu_approved: bool = False,
 ):
     if experiment not in (*TREES, "both"):
         raise ValueError(experiment)
+    if zoo not in (*SANE_ZOOS, "all"):
+        raise ValueError(zoo)
+    if zoo != "all" and experiment != "sane":
+        raise ValueError("--zoo selector requires --experiment sane")
     cpu = mode == "preflight"
     if not cpu and (
         not confirm_gpu_approved or mode not in ("reproduce", "muat", "ablations")
@@ -184,25 +204,36 @@ def main(
         ProjectBillingGuard,
     )
 
-    registry = CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.resolve(strict=True)
+    fallback = CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.parents[1] / (
+        ".local_agent_state/shared_project_billing_registry.json"
+    )
+    reg_path = (
+        CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH
+        if CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH.exists()
+        else fallback
+    )
+    registry = reg_path.resolve(strict=True)
     guard = ProjectBillingGuard(registry)
     seconds = CPU_SECONDS if cpu else GPU_SECONDS
+    study = "lane2_full_weight_sane_probex"
+    cap = float(guard.load_registry()["study_subcaps_usd"][study])
+    stage_prefix = f"{experiment}_{zoo}" if zoo != "all" else experiment
     spec = BatchReservationSpec(
-        study_id="lane2_full_weight_sane_probex",
-        stage=f"{experiment}_{mode}",
+        study_id=study,
+        stage=f"{stage_prefix}_{mode}",
         decorated_timeout_sec=seconds,
         n_workers=1,
         rate_usd_per_hr=0.40 if cpu else 1.35,
     )
     app_id = str(app.app_id or "")
     entry = guard.reserve_batch(
-        spec, study_subcap_usd=12.0, actual_worker_timeout_sec=seconds, app_id=app_id
+        spec, study_subcap_usd=cap, actual_worker_timeout_sec=seconds, app_id=app_id
     )
     try:
         elapsed, result = (
             preflight.remote()
             if cpu
-            else evaluate.remote(experiment, mode, confirm_gpu_approved)
+            else evaluate.remote(experiment, mode, confirm_gpu_approved, zoo)
         )
     except BaseException as exc:
         guard.finalize_batch(
