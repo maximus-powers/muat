@@ -95,21 +95,27 @@ class ScoringTests(unittest.TestCase):
             net, params.__getitem__, x, target, blocks=blocks, normalize_blocks=True
         )
         self.assertTrue(all(p.grad is not None for p in params.values()))
+        for p in params.values():
+            p.grad = None
         expected_mean = sum(
             functional_kl(
                 functional_call(net, {**dict(net.named_parameters()), **{
-                    k: params[k].detach() for k in b
+                    k: params[k] for k in b
                 }}, x),
                 target,
             )
             for b in blocks
         ) / len(blocks)
+        expected_mean.backward()
+        expected_grads = {k: p.grad.clone() for k, p in params.items()}
         for p in params.values():
             p.grad = None
         actual_mean = uncoupled_layerwise_surrogate_backward(
             net, params.__getitem__, x, target, blocks=blocks, normalize_blocks=True
         )
         torch.testing.assert_close(actual_mean, expected_mean.detach())
+        for k, p in params.items():
+            torch.testing.assert_close(p.grad, expected_grads[k])
 
     def test_translator_step_matches_monolithic_autograd_both_paths(self):
         torch.manual_seed(17)

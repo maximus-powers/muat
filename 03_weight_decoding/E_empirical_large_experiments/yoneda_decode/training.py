@@ -191,10 +191,18 @@ def fit(
 
 @torch.no_grad()
 def predict(template: nn.Module, state: State, inputs: Batch) -> Tensor:
-    return torch.cat([
-        functional_call(template, state, tuple(x[i : i + 128] for x in inputs))
-        for i in range(0, len(inputs[0]), 128)
-    ])
+    matmul_tf32 = torch.backends.cuda.matmul.allow_tf32
+    cudnn_tf32 = torch.backends.cudnn.allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    try:
+        return torch.cat([
+            functional_call(template, state, tuple(x[i : i + 128] for x in inputs))
+            for i in range(0, len(inputs[0]), 128)
+        ])
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = matmul_tf32
+        torch.backends.cudnn.allow_tf32 = cudnn_tf32
 
 
 def accuracy(template: nn.Module, state: State, task: Task) -> float:

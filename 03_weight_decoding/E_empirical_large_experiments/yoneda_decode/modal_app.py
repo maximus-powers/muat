@@ -146,7 +146,11 @@ def gradient_error() -> float:
                 if p.grad is not None:
                     return math.inf
                 continue
-            if p.grad is None or not torch.isfinite(p.grad).all():
+            if (
+                p.grad is None
+                or not torch.isfinite(g).all()
+                or not torch.isfinite(p.grad).all()
+            ):
                 return math.inf
             worst = max(worst, (p.grad - g).abs().max().item())
     return worst
