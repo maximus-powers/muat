@@ -1,158 +1,113 @@
-# AGENTS.md - AI Coding Agent Instructions
+# Working in MUAT
 
-This document provides essential information for AI coding agents working in this repository.
+MUAT is the research umbrella for **Meta Universal Approximation Theory**.
+Use **Meta Universal Approximation Theorem** for a formal theorem and state
+its hypotheses. Keep claims about a particular algorithm tied to its evidence.
+A successful experiment alone establishes no theorem.
 
-## Project Overview
+## Where to work today
 
-**MUAT (Meta Universal Activation Theory)** - A Python ML research project for weight-space learning and neural network interpretability. Trains "interpreter" models that understand neural network weights via activation signatures.
+The Python implementation lives in `model_zoo/`. Start at `model_zoo/cli.py`
+for commands, `model_zoo/muat_lib/` for shared research code and
+`milestones/` for existing studies. Turborepo coordinates workspace tasks.
+Keep active experiments in place until all three current studies have landed.
+When paths change, update their consumers in the same change.
 
-**Tech Stack:** Python 3.10+, PyTorch (>=2.0.0), HuggingFace, pip, Ruff (>=0.14.9), YAML configs
+Use Python 3.10 or later with PyTorch, Hugging Face and the YAML configs.
+Install the workspace dependencies and run lint from the repository root.
 
-## Repository Structure
-
+```sh
+pnpm install --frozen-lockfile
+python -m pip install -r model_zoo/requirements.txt pytest matplotlib
+pnpm lint
 ```
-muat/
-├── model_zoo/                    # Main Python package
-│   ├── cli.py                    # Unified CLI entry point
-│   ├── requirements.txt
-│   ├── configs/                  # YAML configuration files
-│   ├── dataset_generation/       # Subject model + signature dataset generation
-│   ├── classification_training/  # Pattern classifier training
-│   ├── encoder_decoder_training/ # Weight-space autoencoder training
-│   └── representation_engineering/ # Steering vector computation
-└── docs/                         # Research documentation
+
+Some tests verify hashes of intermediate manifests and receipts that now
+live in Git history. A clean checkout alone lacks these fixtures. Run the
+full suite in a temporary directory by extracting those records first, then
+overlaying the current commit. Fetch the archive commit first in a shallow
+clone. For a historical experiment, replay its original revision separately.
+
+```sh
+archive=526bdee691887afca6181b669343749c777db427
+study=milestones/06_empirical_and_open_llms
+replay=$(mktemp -d)
+git archive "$archive" -- "$study/*manifest*.json" "$study/*receipt*.json" | tar -x -C "$replay"
+git archive HEAD | tar -x -C "$replay"
+(cd "$replay" && PYTHONPATH="$replay:$replay/model_zoo" python -m pytest -q model_zoo)
 ```
 
-## Build & Run Commands
+Run `pnpm zoo` for the interactive CLI. From `model_zoo/`, a config path
+can name a single YAML file or a directory for batch execution.
 
-```bash
-# Installation
-cd model_zoo && pip install -r requirements.txt
-
-# Interactive mode
-python cli.py
-
-# Dataset generation
+```sh
 python cli.py data run-data-gen --config-path configs/dataset_gen/my_config.yaml
-
-# Train classifier
 python cli.py experiment classifier train --config configs/classification/my_config.yaml
-
-# Train encoder-decoder
 python cli.py experiment encoder-decoder train --config configs/my_config.yaml
-
-# Representation engineering
 python cli.py experiment representation-engineering --config configs/rep_eng/my_config.yaml
-
-# Resume from checkpoint
-python cli.py experiment classifier train --config config.yaml --resume path/to/checkpoint.pt
-
-# Batch execution (pass directory instead of file)
-python cli.py data run-data-gen --config-path configs/dataset_gen/
-
-# Linting
-ruff check .
-ruff check --fix .
 ```
 
-**Testing:** No formal test suite. Validation via training metrics and TensorBoard.
+## Phase 2 layout
 
-## Code Style Guidelines
+This is the migration target after the current experiments land. Preserve
+`docs/` intact. Move shared infrastructure into `tooling/`, including the
+synthetic model zoo generator, experiment harness and shared metrics.
+Keep that directory private to the repository and exclude it from distributions.
 
-### Imports (grouped with blank lines)
-```python
-import argparse
-import logging
-from pathlib import Path
-from typing import Dict, Any, Optional
-
-import torch
-import torch.nn as nn
-
-from .evaluator import compute_metrics
+```text
+docs/
+tooling/
+01_foundations/
+    human-media/
+    A_related_works/
+    B_theory/
+02_behavioral_fingerprinting/
+    behavioral-fingerprinting/
+03_weight_decoding/
+    weight-decoding/
+04_weight_editing/
+    weight-editing/
+05_papers/
 ```
 
-### Naming Conventions
-- **Classes:** PascalCase (`PatternClassifierMLP`, `SubjectModel`)
-- **Functions/methods:** snake_case (`create_dataloaders`)
-- **Private methods:** Leading underscore (`_build_mlp`)
-- **Constants:** UPPER_CASE
-- **Variables:** snake_case (`train_loader`)
+Each domain from 02 through 04 contains the following directories alongside
+the package shown above. Only `behavioral-fingerprinting`, `weight-decoding`
+and `weight-editing` are intended for PyPI. Use the distribution name as its
+directory name, without a letter prefix.
 
-### Type Hints
-```python
-def load_dataset(config: Dict[str, Any]) -> Dict[str, Any]:
-    ...
-```
+| Directory | Contents |
+| --- | --- |
+| `human-media/` | Concise half-page Markdown sections separated by horizontal rules. Put one polished static SVG or PNG per concept or experiment, its source scripts and a gallery `README.md` in `visualizations/`. Keep video generation code in `videos/`. |
+| `A_related_works/` | Papers in PDF form and a `README.md` explaining the field and how the papers relate. |
+| `B_theory/` | A standalone Lean 4 package and concise `README.md` explaining the mathematics. Each domain imports the shared Lean package in `01_foundations/B_theory/` through a Lake path dependency. |
+| `C_controlled_small_experiments/` | Small tests that isolate one assumption or predicted failure at a time. |
+| `D_reproduced_medium_experiments/` | Reproductions of published systems and controlled substitutions using the domain package. |
+| `E_empirical_large_experiments/` | Large empirical studies with their protocols, results and limitations. |
 
-### Logging
-```python
-logger = logging.getLogger(__name__)
-logger.info("Starting process...")
-logger.error(f"Failed: {e}", exc_info=True)
-```
+Give each distribution a `pyproject.toml`, `CHANGELOG.md`, focused ablation
+`configs/` and tests. Install it in editable mode for development. The small,
+medium and large experiments must import the same package people will install.
+Put LaTeX manuscripts in `05_papers/`. Each paper can draw selectively from
+the foundations and any of the three domains.
 
-### Error Handling
-```python
-if not config_path.exists():
-    logger.error(f"Configuration file not found: {config_path}")
-    sys.exit(1)
+## Research and writing standards
 
-try:
-    result = process_data()
-except Exception as e:
-    logger.error(f"Processing failed: {e}", exc_info=True)
-    sys.exit(1)
-```
-
-### Class Structure
-```python
-class MyTrainer:
-    def __init__(self, model: nn.Module, config: Dict[str, Any], device: str):
-        self.model = model.to(device)
-        self.config = config
-        self._setup_loss()
-    
-    def _setup_loss(self):
-        """Private setup method."""
-        ...
-    
-    def train(self):
-        """Public training method."""
-        ...
-```
-
-### Configuration Pattern
-```python
-with open(config_path, "r") as f:
-    config = yaml.safe_load(f)
-
-loss_config = config.get("loss", {})
-recon_enabled = loss_config.get("reconstruction", {}).get("enabled", False)
-```
-
-### Docstrings (concise)
-```python
-class SubjectModel(nn.Module):
-    """Simple neural network for sequence binary classification."""
-```
-
-### Line Length
-Target ~88-100 characters (Ruff defaults).
-
-## Key Abstractions
-
-| Component | Purpose |
-|-----------|---------|
-| `SubjectModel` | Small neural networks trained on pattern classification |
-| `PatternClassifierMLP` | Classifier predicting patterns from weights+signatures |
-| `MLPEncoderDecoder` / `TransformerEncoderDecoder` | Autoencoders for weight-space learning |
-| `WeightTokenizer` | Neuron-level tokenization for weight sequences |
-| `RepresentationPipeline` | End-to-end steering vector computation |
-
-## Important Notes
-
-- All outputs go to `runs/` directory (gitignored)
-- TensorBoard auto-launches when configured
-- HuggingFace Hub integration for model/dataset sharing
-- Batch execution: pass directory paths instead of config files
+- Reproduce the published baseline first. Preserve the upstream revision,
+  license, data split and checkpoint identities. Keep local changes easy to
+  diff. Compare the published result, reproduction, single change and ablations
+  side by side with the same training budget and metric.
+- Keep probe, fit, validation and held-out data separate. Freeze model selection
+  and evaluation rules before scoring. Preserve final preregistrations, receipts,
+  reports and results, including null findings.
+- Keep modules short and cohesive. Use typed interfaces, focused tests,
+  descriptive names and Ruff. Separate model code, evaluation and reporting.
+- Write for readers outside the project. Omit internal names, process labels,
+  temporary identifiers and revision-specific repair names from public paths,
+  code, comments and documentation.
+- Preserve Max's writing, notes, diagrams and voice. Limit necessary edits to
+  targeted path or status corrections. Keep the entire `docs/` tree intact.
+- Keep local state in `.local_agent_state/` and leave runtime registries out of
+  Git. Preserve the authoritative local records when changing branches.
+- Public releases on PyPI, Hugging Face, X and arXiv require explicit human
+  approval. Stage GitHub Actions OIDC Trusted Publishing for a later release
+  phase. Never publish automatically on push or merge.

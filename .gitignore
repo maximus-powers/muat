@@ -55,5 +55,6 @@ node_modules/
 out/
 .turbo/
 
-# Local OS file locks
-milestones/shared_project_billing_registry.json.lock
+# Local runtime state
+.local_agent_state/
+**/shared_project_billing_registry.json*

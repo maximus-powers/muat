@@ -1,4 +1,3 @@
 packages:
-  - "apps/*"
   - "packages/*"
   - "model_zoo"
