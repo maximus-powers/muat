@@ -1,0 +1,21 @@
+{
+  "version": "0.3.0",
+  "regime": "support_examples",
+  "probe_mode": "v03_multilayer",
+  "tap_layers": [-16, -8, -1],
+  "include_predictive_summary": true,
+  "batch_pairs": 8,
+  "ridge": 0.001,
+  "svd_tol": 0.000001,
+  "eps": 0.000001,
+  "n_descs": 4,
+  "sft_steps": 4000,
+  "lr": 0.0001,
+  "weight_decay": 0.001,
+  "warmup_frac": 0.1,
+  "hierarchical_sampling": true,
+  "equally_weight_sample": true,
+  "use_rslora": false,
+  "checkpoint_every": 500,
+  "gate_medium": "muat_probes"
+}

@@ -26,6 +26,7 @@ RUFF_THIRD_PARTY = (
     "muat",
     "muat_dropin",
     "t2l_tiny",
+    "weight_decoding",
 )
 
 
@@ -51,8 +52,15 @@ def preflight_job(
     """Ruff, the full pytest suite (RuntimeWarnings are errors), AST checks."""
     t0 = time.time()
     rel = EXPERIMENT_ROOT.relative_to(repo_root)
-    targets = [str(rel / "muat"), str(rel / "tests")]
+    test = "weight-decoding/tests/test_behavioral_probes.py"
+    targets = [
+        str(rel / "muat"), str(rel / "tests"), test,
+        str(rel / "weight_decoding" / "behavioral_probes.py"),
+    ]
     env = {**os.environ, "MUAT_REQUIRE_FULL_STACK": "1", "WANDB_MODE": "disabled"}
+    env["PYTHONPATH"] = os.pathsep.join(
+        [str(EXPERIMENT_ROOT), env.get("PYTHONPATH", "")]
+    )
     ruff_out = _run_checked(
         [
             sys.executable,
@@ -78,7 +86,7 @@ def preflight_job(
             "-q",
             "-W",
             "error::RuntimeWarning",
-            targets[1],
+            targets[1], test,
         ],
         cwd=repo_root,
         env=env,
@@ -249,6 +257,8 @@ def vllm_preflight_job() -> dict[str, Any]:
             "tests/test_t2l_upstream_loader.py",
             "tests/test_sft_medium_swap.py",
             "tests/test_sft_resume.py",
+            "tests/test_sft_shards.py",
+            "../../weight-decoding/tests/test_behavioral_probes.py",
         ],
         cwd=EXPERIMENT_ROOT,
         env=env,
@@ -439,6 +449,11 @@ def train_sft_job(
     from .sft_runner import run_train_sft
 
     start = time.time()
+    if options.pop("sft_version", "0.2.0") == "0.3.0":
+        from .sft_shards import run_shards
+
+        result = run_shards(run_dir, cache_root, on_commit=on_commit, **options)
+        return {**result, "elapsed_sec": round(time.time() - start, 3)}
     result = run_train_sft(run_dir, cache_root, on_commit=on_commit, **options)
     result["elapsed_sec"] = round(time.time() - start, 3)
     write_json_atomic(run_dir / "train_sft_summary.json", result)

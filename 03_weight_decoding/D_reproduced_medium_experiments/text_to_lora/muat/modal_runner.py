@@ -5,7 +5,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -14,15 +13,12 @@ try:
 except ImportError:  # pragma: no cover - allows stdlib AST/import checks
     modal = None  # type: ignore[assignment]
 
-EXPERIMENT_ROOT = Path(__file__).resolve().parent.parent
-REPO_ROOT = (
-    EXPERIMENT_ROOT.parents[2]
-    if len(EXPERIMENT_ROOT.parents) > 2
-    and (EXPERIMENT_ROOT.parents[2] / "model_zoo").exists()
-    else Path("/workspace/muat")
-)
 REMOTE_REPO_ROOT = Path("/workspace/muat")
 REMOTE_EXPERIMENT_ROOT = REMOTE_REPO_ROOT / "experiments" / "text_to_lora"
+_LOCAL = Path(__file__).resolve().parent.parent
+_IS_REPO = len(_LOCAL.parents) > 2 and (_LOCAL.parents[2] / "model_zoo").exists()
+EXPERIMENT_ROOT = _LOCAL if _IS_REPO else REMOTE_EXPERIMENT_ROOT
+REPO_ROOT = _LOCAL.parents[2] if _IS_REPO else REMOTE_REPO_ROOT
 BILLING_REGISTRY_RELPATH = Path("milestones") / "shared_project_billing_registry.json"
 
 APP_NAME = "muat-vendored-text-to-lora"
@@ -62,16 +58,7 @@ VALID_SPLIT_MODES: tuple[str, ...] = ("published", "clean_family_disjoint")
 
 
 def _setup_remote_paths() -> None:
-    for entry in (
-        str(REMOTE_REPO_ROOT),
-        str(REMOTE_EXPERIMENT_ROOT),
-        str(REMOTE_EXPERIMENT_ROOT / "src"),
-        str(REMOTE_EXPERIMENT_ROOT / "src" / "fishfarm"),
-    ):
-        if entry not in sys.path:
-            sys.path.insert(0, entry)
-    os.environ.setdefault("WANDB_MODE", "disabled")
-    os.environ.setdefault("HF_HUB_ENABLE_HF_TRANSFER", "0")
+    _settings.setup_remote_paths(REMOTE_REPO_ROOT, REMOTE_EXPERIMENT_ROOT)
 
 
 def _run_dir(run_id: str, leaf: str) -> Path:
@@ -257,6 +244,8 @@ def run_train_sft_remote(
     _setup_remote_paths()
     from muat.remote_jobs import train_sft_job
 
+    if run_volume is not None:
+        run_volume.reload()
     result = train_sft_job(
         _run_dir(run_id, "sft"), VOLUME_ROOT / "cache", on_commit=_commit,
         official_repro_receipt=_volume_path(official_repro_receipt), **options,
@@ -355,8 +344,6 @@ def _plan_spec(mode: str) -> tuple[str, int, float]:
         "train-generalist": GENERALIST_TIMEOUT_SEC,
         "resume-generalist": RESUME_GENERALIST_TIMEOUT_SEC,
     }
-    if mode not in timeouts:
-        raise ValueError(f"Unsupported mode {mode!r}")
     rate = PREFLIGHT_RATE_USD_HR if mode == "preflight" else A100_RATE_USD_HR
     return f"run_{mode.replace('-', '_')}_remote", timeouts[mode], rate
 
@@ -373,8 +360,14 @@ def main(
     epochs: int = 200,
     seed: int = 42,
     n_descs: int = 0,
-    sft_steps: int = 2500,
-    gate_medium: str = "muat_probes_concat",
+    sft_version: str = "0.3.0",
+    sft_steps: int = 0,
+    gate_medium: str = "",
+    arms: str = "all",
+    eval_arms: str = "all",
+    lr: float = 1e-4,
+    warmup_frac: float = 0.1,
+    checkpoint_every: int = 500,
     stop_before_benchmarks: bool = False,
     eval_benchmarks: bool = False,
     descs_per_benchmark: int = 3,
@@ -405,6 +398,11 @@ def main(
         split_mode != "clean_family_disjoint" or backend != "vllm" or eval_limit
     ):
         raise ValueError("SFT requires the clean split and full vLLM evaluation.")
+    if sft_version not in ("0.2.0", "0.3.0"):
+        raise ValueError("Unsupported --sft-version.")
+    current = mode == "train-sft" and sft_version == "0.3.0"
+    gate_medium = gate_medium or ("muat_probes" if current else "muat_probes_concat")
+    sft_steps = sft_steps or (4000 if current else 2500)
     if mode == "resume-sft":
         _settings.validate_sft_resume(
             run_id, source_run_id, gate_medium, split_mode, backend, eval_limit,
@@ -430,17 +428,10 @@ def main(
     worker_elapsed: list[float] = []
     try:
         if mode == "preflight":
-            py312_out = run_preflight_remote.remote()
-            vllm_out = run_vllm_preflight_remote.remote()
-            worker_elapsed = [
-                float(py312_out.get("elapsed_sec", 0.0)),
-                float(vllm_out.get("elapsed_sec", 0.0)),
-            ]
-            out = {
-                **py312_out,
-                "vllm_py311_preflight": vllm_out,
-                "elapsed_sec": round(sum(worker_elapsed), 3),
-            }
+            out = _settings.preflight_results(
+                run_preflight_remote.remote(), run_vllm_preflight_remote.remote()
+            )
+            worker_elapsed = out.pop("worker_elapsed")
         elif mode == "eval-published":
             out = run_eval_published_remote.remote(
                 run_id, approve_7b=approve_7b, backend=backend, benchmarks=benchmarks,
@@ -455,6 +446,13 @@ def main(
             )
             if mode in ("train-sft", "resume-sft"):
                 worker = run_train_sft_remote
+                if current:
+                    options.update(
+                        sft_version=sft_version, arms=arms, eval_arms=eval_arms,
+                        lr=lr, warmup_frac=warmup_frac,
+                        checkpoint_every=checkpoint_every,
+                    )
+                    n_descs = n_descs or 4
                 if mode == "resume-sft":
                     worker = run_resume_sft_remote
                     options.update(

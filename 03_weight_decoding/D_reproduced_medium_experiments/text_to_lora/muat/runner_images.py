@@ -68,10 +68,24 @@ VLLM_PIP_PINS: tuple[str, ...] = (
 _IGNORE = ["**/__pycache__", "**/*.pyc", "**/runs/**", "**/train_outputs/**"]
 
 
+def _mount_decoding(image: Any, experiment_root: Path, remote_root: Path) -> Any:
+    package = experiment_root.parents[1] / "weight-decoding"
+    remote = remote_root.parents[1] / "weight-decoding"
+    for folder in ("configs", "tests"):
+        image = image.add_local_dir(
+            str(package / folder), remote_path=str(remote / folder), ignore=_IGNORE
+        )
+    return image.add_local_dir(
+        str(package / "src/weight_decoding"),
+        remote_path=str(remote_root / "weight_decoding"),
+        ignore=_IGNORE,
+    )
+
+
 def build_modal_image(
     modal: Any, repo_root: Path, experiment_root: Path, remote_root: Path
 ) -> Any:
-    return (
+    image = (
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git")
         .uv_pip_install(*PIP_PINS, EVALPLUS_PIN)
@@ -88,23 +102,19 @@ def build_modal_image(
             ignore=_IGNORE,
         )
         .add_local_dir(
-            str(experiment_root.parents[1] / "weight-decoding/src/weight_decoding"),
-            remote_path=str(remote_root / "weight_decoding"),
-            ignore=_IGNORE,
-        )
-        .add_local_dir(
             str(experiment_root),
             remote_path=str(remote_root),
             ignore=_IGNORE,
         )
     )
+    return _mount_decoding(image, experiment_root, remote_root)
 
 
 def build_vllm_image(
     modal: Any, experiment_root: Path, remote_root: Path
 ) -> Any:
     """Upstream evaluation stack: `vllm==0.5.4` wheels exist for cp310/cp311."""
-    return (
+    image = (
         modal.Image.debian_slim(python_version=VLLM_PYTHON_VERSION)
         .apt_install("git")
         .uv_pip_install(*VLLM_PIP_PINS, PYAIRPORTS_PIN, EVALPLUS_PIN)
@@ -116,13 +126,9 @@ def build_vllm_image(
             }
         )
         .add_local_dir(
-            str(experiment_root.parents[1] / "weight-decoding/src/weight_decoding"),
-            remote_path=str(remote_root / "weight_decoding"),
-            ignore=_IGNORE,
-        )
-        .add_local_dir(
             str(experiment_root),
             remote_path=str(remote_root),
             ignore=_IGNORE,
         )
     )
+    return _mount_decoding(image, experiment_root, remote_root)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 — Functional SFT and behavioral probes
+
+- Compare multi-layer and last-layer probes with a matched passive control,
+  GTE and two synthetic controls. Fit frozen projections on training rows.
+- Align adapter scaling, equalize example weights and sample by family.
+- Share one conditioning bank, resume each arm independently and persist
+  the development decision before any benchmark scoring.
+
+See the [protocol and commands](SFT.md). No new scores are reported.
+
 ## 0.2.0 — Functional SFT medium swap
 
 - The adapted study evaluated four restored hypernetworks and the unadapted

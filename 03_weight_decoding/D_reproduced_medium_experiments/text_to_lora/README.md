@@ -349,12 +349,10 @@ or `MUAT_STUDY_ID` if your registered study differs from `text_to_lora`.
   scores every medium and the adapter-disabled base. If supplied,
   `--official-repro-receipt` gives the volume-relative path for the released
   checkpoint column in the [comparison report](muat/recon_report.py).
-- `train-sft` compares six conditioning media using the vendored answer-only
-  SFT loss. Each run trains all six hypernetworks on the same task draws.
-  The default is 2,500 optimizer steps per medium, eight tasks per step and
-  one example per task. The frozen Mistral backbone uses rank-8 q/v adapters
-  with alpha 16. `--n-descs` defaults to one training description in this mode.
-  Dev always uses each task’s first description.
+- `train-sft` defaults to the [0.3.0 functional protocol](SFT.md) with
+  six conditioning media, four training descriptions per task, 4,000 steps
+  and resumable independent workers. Development uses the first description.
+  Use `--sft-version 0.2.0` for the original 2,500-step comparison.
 - `train-generalist` uses the [source registry](splits/multi_domain_sources.json)
   and [prior exposure index](splits/exposed_eval_index.json). It reserves
   prompts disjoint from fit, dev and probes, seals labels during selection
@@ -399,7 +397,7 @@ modal run experiments/text_to_lora/muat/modal_runner.py \
 # Functional SFT on unseen families
 modal run experiments/text_to_lora/muat/modal_runner.py \
   --mode train-sft --run-id functional_sft --approve-7b \
-  --sft-steps 2500 --stop-before-benchmarks
+  --sft-version 0.2.0 --sft-steps 2500 --stop-before-benchmarks
 
 # Adapted Qwen2.5-1.5B multi-domain generalist
 modal run experiments/text_to_lora/muat/modal_runner.py \
