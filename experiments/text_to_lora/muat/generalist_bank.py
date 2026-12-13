@@ -199,7 +199,7 @@ def route_specialists(
     scores: dict[str, dict[str, float]] = {}
     for pillar in PILLARS:
         scores[pillar] = {}
-        for i, m in enumerate(bank):
+        for m in bank:
             if m["single_pillar"] != pillar:
                 continue
             nlls = per_example_nll(
