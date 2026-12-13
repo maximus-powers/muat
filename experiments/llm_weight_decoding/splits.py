@@ -229,3 +229,40 @@ def dedup_against_exposed(
         and stem_digest(item_stem(it)) not in digests
     ]
     return kept, len(items) - len(kept)
+
+
+def clean_pool(
+    rows: Iterable[Mapping[str, Any]],
+    blocked_prompts: set[str],
+    blocked_stems: set[str],
+) -> list[dict[str, Any]]:
+    """Drop rows whose rendered prompt or unwrapped stem is already blocked."""
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        pd = prompt_digest(str(row["prompt"]))
+        sd = stem_digest(item_stem(row))
+        if pd not in blocked_prompts and sd not in blocked_stems:
+            blocked_prompts.add(pd)
+            blocked_stems.add(sd)
+            out.append(dict(row))
+    return out
+
+
+def assert_stem_disjoint(
+    named_items: Mapping[str, Iterable[Mapping[str, Any]]]
+) -> None:
+    """Raise if any two named item sets share a wrapper-agnostic stem digest."""
+    seen: dict[str, str] = {}
+    clashes: list[str] = []
+    for name, items in named_items.items():
+        own: set[str] = set()
+        for item in items:
+            sd = stem_digest(item_stem(item))
+            other = seen.get(sd)
+            if other is not None and other != name:
+                clashes.append(f"stem:{other}<->{name}:{sd[:12]}")
+            if sd not in own:
+                own.add(sd)
+                seen.setdefault(sd, name)
+    if clashes:
+        raise ValueError(f"stem sets overlap ({len(clashes)}): {clashes[:5]}")

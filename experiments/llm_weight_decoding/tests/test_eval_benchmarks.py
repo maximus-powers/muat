@@ -233,3 +233,61 @@ def test_four_pillar_and_ten_benchmark_aggregates_differ() -> None:
     assert agg["ten_benchmark_item_mean"] == 0.5
     assert agg["four_pillar_macro_mean"] == (1.0 + 0.0 + 1.0 + 0.0) / 4
     assert ev.aggregate_scores({"gsm8k:1": 1.0})["four_pillar_macro_mean"] is None
+
+
+def test_comma_grouping_and_strict_theoremqa_booleans() -> None:
+    assert not _score("math500", {"answer": "12"}, r"\boxed{1,2}")
+    assert not _score("math500", {"answer": "1234"}, r"\boxed{1, 234}")
+    assert _score("math500", {"answer": "1234"}, r"\boxed{1,234}")
+    assert _score("math500", {"answer": "1,234,567"}, r"\boxed{1234567}")
+    assert not _score("theoremqa", {"answer": "False"}, r"\boxed{valid}")
+    assert not _score("theoremqa", {"answer": "True"}, r"\boxed{valid}")
+    assert not _score("theoremqa", {"answer": "False"}, r"\boxed{invalid}")
+    assert not _score("theoremqa", {"answer": "False"}, r"\boxed{True and False}")
+    assert _score("theoremqa", {"answer": "False"}, r"\boxed{False}")
+    assert _score("theoremqa", {"answer": "False"}, r"\boxed{no}")
+    assert _score("theoremqa", {"answer": "True"}, r"\boxed{yes}")
+
+
+def test_theoremqa_loader_skips_encoded_pictures_without_pillow() -> None:
+    import sys
+    import types
+    from llm_weight_decoding import panel_data
+
+    class FakeDataset(list):
+        column_names = ("Question", "Answer", "Picture")
+
+        def __init__(self, rows, decoded=True):
+            super().__init__(rows)
+            self._decoded = decoded
+
+        def __iter__(self):
+            if self._decoded:
+                raise ImportError("To support decoding images, please install 'Pillow'")
+            return super().__iter__()
+
+        def cast_column(self, col, feature):
+            assert col == "Picture" and getattr(feature, "decode", True) is False
+            return FakeDataset(list.__iter__(self), decoded=False)
+
+    rows = [
+        {"Question": "Q0?", "Answer": "42",
+         "Picture": {"bytes": None, "path": None}},
+        {"Question": "Q1?", "Answer": "7",
+         "Picture": {"bytes": b"PNG", "path": "x.png"}},
+        {"Question": "Q2?", "Answer": "9", "Picture": None},
+    ]
+    fake_mod = types.SimpleNamespace(
+        load_dataset=lambda *a, **kw: FakeDataset(rows),
+        Image=lambda decode=True: types.SimpleNamespace(decode=decode),
+    )
+    prev = sys.modules.get("datasets")
+    sys.modules["datasets"] = fake_mod
+    try:
+        got = panel_data.load_benchmark("theoremqa")
+    finally:
+        if prev is None:
+            sys.modules.pop("datasets", None)
+        else:
+            sys.modules["datasets"] = prev
+    assert [r["item_id"] for r in got] == ["theoremqa:0", "theoremqa:2"]

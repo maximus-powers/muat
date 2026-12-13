@@ -115,6 +115,38 @@ def test_stem_digest_ignores_wrappers() -> None:
     assert kept == [] and removed == 1
 
 
+def test_clean_pool_blocks_mbpp_and_arc_wrapped_stems() -> None:
+    from llm_weight_decoding.panel_data import _choice_prompt, mbpp_item
+
+    stem = "Return the absolute value of x."
+    mbpp_eval = mbpp_item({
+        "task_id": 1, "prompt": stem,
+        "test_list": ["assert f(-1) == 1", "assert f(2) == 2", "assert f(0) == 0"],
+    })
+    arc_stem = "Which planet is closest to the Sun?"
+    arc_eval = {"item_id": "arc_challenge:1",
+                "prompt": _choice_prompt(arc_stem, ["Mercury", "Venus"]),
+                "stem": arc_stem}
+    blocked_p = {splits.prompt_digest(mbpp_eval["prompt"]),
+                 splits.prompt_digest(arc_eval["prompt"])}
+    blocked_s = {splits.stem_digest(splits.item_stem(mbpp_eval)),
+                 splits.stem_digest(splits.item_stem(arc_eval))}
+    train_rows = [
+        {"prompt": stem, "stem": stem, "response": "def f(x): return abs(x)"},
+        {"prompt": _choice_prompt(arc_stem, ["Venus", "Mercury"]),
+         "stem": arc_stem, "response": "The answer is (B)."},
+        {"prompt": "Fresh prompt.", "stem": "Fresh prompt.", "response": "ok"},
+    ]
+    kept = splits.clean_pool(train_rows, blocked_p, blocked_s)
+    assert [r["prompt"] for r in kept] == ["Fresh prompt."]
+    try:
+        splits.assert_stem_disjoint({"fit": [train_rows[0]], "test": [mbpp_eval]})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wrapped MBPP stem overlap accepted")
+
+
 def test_regression_metrics() -> None:
     y = [1.0, 2.0, 3.0, 4.0]
     assert stats.r2(y, y) == 1.0 and stats.mae(y, [2, 3, 4, 5]) == 1.0

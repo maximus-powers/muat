@@ -60,6 +60,14 @@ def _choice_prompt(question: str, options: list[str]) -> str:
     return "\n".join(lines)
 
 
+def _has_picture(val: Any) -> bool:
+    if not val:
+        return False
+    if isinstance(val, Mapping):
+        return bool(val.get("bytes") or val.get("path"))
+    return True
+
+
 def load_benchmark(name: str) -> list[dict[str, Any]]:
     """All evaluation-split items of one panel benchmark."""
     from datasets import load_dataset
@@ -70,6 +78,10 @@ def load_benchmark(name: str) -> list[dict[str, Any]]:
     if name == "bbh":
         return _load_bbh()
     ds = load_dataset(spec.dataset, spec.config, split=spec.split)
+    if name == "theoremqa" and "Picture" in getattr(ds, "column_names", ()):
+        from datasets import Image
+
+        ds = ds.cast_column("Picture", Image(decode=False))
     out: list[dict[str, Any]] = []
     for i, row in enumerate(ds):
         if name == "gsm8k":
@@ -81,7 +93,7 @@ def load_benchmark(name: str) -> list[dict[str, Any]]:
                     "stem": row["problem"],
                     "answer": row["answer"]}
         elif name == "theoremqa":
-            if row.get("Picture"):
+            if _has_picture(row.get("Picture")):
                 continue
             item = {"item_id": f"theoremqa:{i}", "prompt": row["Question"],
                     "stem": row["Question"],
@@ -221,14 +233,20 @@ def load_domain_pools(
     rng = random.Random(seed)
     pools: dict[str, list[dict[str, str]]] = {}
     gsm = load_dataset("openai/gsm8k", "main", split="train")
-    pools["math"] = [{"prompt": r["question"], "response": r["answer"]} for r in gsm]
+    pools["math"] = [
+        {"prompt": r["question"], "stem": r["question"], "response": r["answer"]}
+        for r in gsm
+    ]
     mbpp = load_dataset("google-research-datasets/mbpp", "full", split="train")
     pools["code"] = [
-        {"prompt": r["text"], "response": f"```python\n{r['code']}\n```"} for r in mbpp
+        {"prompt": r["text"], "stem": r["text"],
+         "response": f"```python\n{r['code']}\n```"}
+        for r in mbpp
     ]
     arc = load_dataset("allenai/ai2_arc", "ARC-Easy", split="train")
     pools["knowledge"] = [
         {"prompt": _choice_prompt(r["question"], list(r["choices"]["text"])),
+         "stem": r["question"],
          "response": f"The answer is ({r['answerKey']})."}
         for r in arc
         if r["answerKey"] in r["choices"]["label"] and r["answerKey"].isalpha()
@@ -236,7 +254,9 @@ def load_domain_pools(
     chat = load_dataset("HuggingFaceH4/ultrachat_200k", split="train_sft")
     chat = chat.select(range(min(len(chat), 20 * n_per_domain)))
     pools["chat"] = [
-        {"prompt": r["messages"][0]["content"], "response": r["messages"][1]["content"]}
+        {"prompt": r["messages"][0]["content"],
+         "stem": r["messages"][0]["content"],
+         "response": r["messages"][1]["content"]}
         for r in chat
         if len(r["messages"]) >= 2 and r["messages"][1]["role"] == "assistant"
     ]

@@ -25,6 +25,9 @@ _FINAL_PHRASE = re.compile(
 _PAREN_LETTER = re.compile(r"\(([A-Z])\)")
 _BOOL_WORDS = ("true", "false", "yes", "no", "valid", "invalid")
 _BOOL_TOKEN = re.compile(r"\b(" + "|".join(_BOOL_WORDS) + r")\b", re.I)
+_STRICT_BOOL_TOKEN = re.compile(r"\b(true|false|yes|no)\b", re.I)
+_GROUPED_PART = r"[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?"
+_GROUPED_RAT = re.compile(rf"^{_GROUPED_PART}(?:\s*/\s*{_GROUPED_PART})?$")
 
 
 def extract_boxed(text: str) -> str | None:
@@ -52,10 +55,11 @@ def final_phrase_span(text: str) -> str | None:
     return span or None
 
 
-def _strip_number(s: str) -> str:
-    s = s.strip().replace("\\$", "").replace("$", "").replace("\\!", "")
-    s = s.replace(",", "").replace(" ", "")
-    return s.rstrip(".")
+def _strip_number(s: str) -> str | None:
+    s = s.strip().replace("\\$", "").replace("$", "").replace("\\!", "").rstrip(".")
+    if "," in s and not _GROUPED_RAT.fullmatch(s):
+        return None
+    return s.replace(",", "").replace(" ", "")
 
 
 def parse_rational(s: str | None) -> Fraction | None:
@@ -64,7 +68,10 @@ def parse_rational(s: str | None) -> Fraction | None:
         return None
     s = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", s)
     s = re.sub(r"\\text\{[^{}]*\}", "", s)
-    s = _strip_number(s).lstrip("+")
+    cleaned = _strip_number(s)
+    if cleaned is None:
+        return None
+    s = cleaned.lstrip("+")
     if not s or not re.fullmatch(r"-?[\d.]+(?:[eE][-+]?\d+)?(?:/-?[\d.]+)?", s):
         return None
     try:
@@ -128,6 +135,8 @@ def extract_math(text: str) -> str | None:
 
 def math_equal(pred: str, gold: str) -> bool:
     a, b = normalize_math(pred), normalize_math(gold)
+    if re.search(r",\s", pred) or re.search(r",\s", gold):
+        return a == b
     ra, rb = parse_rational(a), parse_rational(b)
     if ra is not None and rb is not None:
         return ra == rb
@@ -143,8 +152,11 @@ def _float(s: str) -> float | None:
     r = parse_rational(s)
     if r is not None:
         return float(r)
+    cleaned = _strip_number(s)
+    if cleaned is None:
+        return None
     m = re.fullmatch(
-        r"(-?[\d.]+)\s*(?:\\times|\*|x)\s*10\^\{?(-?\d+)\}?", _strip_number(s)
+        r"(-?[\d.]+)\s*(?:\\times|\*|x)\s*10\^\{?(-?\d+)\}?", cleaned
     )
     if m:
         try:
@@ -184,13 +196,14 @@ def grade_theoremqa(gold: Any, text: str) -> tuple[str | None, bool]:
     if pred is None:
         return None, False
     g = str(gold).strip()
-    if isinstance(gold, bool) or g.lower() in ("true", "false"):
-        words = _BOOL_TOKEN.findall(pred)
-        want = g.lower() == "true"
-        got = words[-1].lower() in ("true", "yes") if words else None
-        return pred, got is not None and len(set(map(str.lower, words))) == 1 and (
-            got == want
-        )
+    if isinstance(gold, bool) or g.lower() in ("true", "false", "yes", "no"):
+        words = [w.lower() for w in _STRICT_BOOL_TOKEN.findall(pred)]
+        other = _BOOL_TOKEN.findall(pred)
+        if not words or len(other) != len(words):
+            return pred, False
+        vals = {w in ("true", "yes") for w in words}
+        want = g.lower() in ("true", "yes")
+        return pred, len(vals) == 1 and want in vals
     gl, pl = _as_list(g), _as_list(pred)
     if gl is not None:
         ok = pl is not None and len(pl) == len(gl) and all(

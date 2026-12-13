@@ -61,6 +61,8 @@ from .screening import SCREEN_LAYER, screen_pool
 from .selection import choose_protected, freeze_and_gate, select_lambda
 from .splits import (
     assert_disjoint,
+    assert_stem_disjoint,
+    clean_pool,
     item_stem,
     lineage_group,
     prompt_digest,
@@ -102,15 +104,8 @@ def _digests(items) -> set[str]:
     return {prompt_digest(str(i["prompt"])) for v in items.values() for i in v}
 
 
-def _clean_pool(rows, blocked: set[str]) -> list[dict[str, str]]:
-    """Drop panel prompts and repeated normalized prompts (first one wins)."""
-    out = []
-    for row in rows:
-        digest = prompt_digest(row["prompt"])
-        if digest not in blocked:
-            blocked.add(digest)
-            out.append(row)
-    return out
+def _stems(items) -> set[str]:
+    return {stem_digest(item_stem(i)) for v in items.values() for i in v}
 
 
 def build_prompt_sets(cfg: RunConfig) -> dict[str, Any]:
@@ -132,20 +127,35 @@ def build_prompt_sets(cfg: RunConfig) -> dict[str, Any]:
     test = reserve_panel(items, n_per_benchmark=cfg.n_test, exposed_ids=exposed,
                          replication_digests=stems, seed=cfg.seed)
     taken = exposed | {i["item_id"] for v in test["items"].values() for i in v}
-    test_stems = {stem_digest(item_stem(i)) for v in test["items"].values() for i in v}
+    test_stems = _stems(test["items"])
     dev = reserve_panel(items, n_per_benchmark=cfg.n_dev, exposed_ids=taken,
                         replication_digests=stems | test_stems
                         | _digests(test["items"]), seed=cfg.seed + 1)
-    panel = _digests(test["items"]) | _digests(dev["items"])
+    blocked_prompts = _digests(test["items"]) | _digests(dev["items"])
+    blocked_stems = set(stems) | test_stems | _stems(dev["items"])
     raw = load_domain_pools(cfg.n_probe + cfg.n_fit, cfg.seed)
-    pools = {d: _clean_pool(raw[d], panel) for d in DOMAINS}
+    pools = {
+        d: clean_pool(raw[d], blocked_prompts, blocked_stems) for d in DOMAINS
+    }
     probe = {d: pools[d][: cfg.n_probe] for d in DOMAINS}
     fit = {d: pools[d][cfg.n_probe : cfg.n_probe + cfg.n_fit] for d in DOMAINS}
+    for d in DOMAINS:
+        if len(probe[d]) != cfg.n_probe or len(fit[d]) != cfg.n_fit:
+            raise RuntimeError(
+                f"domain {d} short after deduplication: "
+                f"probe={len(probe[d])}/{cfg.n_probe}, fit={len(fit[d])}/{cfg.n_fit}"
+            )
     sizes = assert_disjoint({
         "probe": [p["prompt"] for d in DOMAINS for p in probe[d]],
         "fit": [p["prompt"] for d in DOMAINS for p in fit[d]],
         "dev": [i["prompt"] for v in dev["items"].values() for i in v],
         "test": [i["prompt"] for v in test["items"].values() for i in v],
+    })
+    assert_stem_disjoint({
+        "probe": [p for d in DOMAINS for p in probe[d]],
+        "fit": [p for d in DOMAINS for p in fit[d]],
+        "dev": [i for v in dev["items"].values() for i in v],
+        "test": [i for v in test["items"].values() for i in v],
     })
     return {"probe": probe, "fit": fit, "dev": dev, "test": test, "sizes": sizes,
             "n_exposed_ids": len(exposed), "n_exposed_stem_digests": len(stems),
