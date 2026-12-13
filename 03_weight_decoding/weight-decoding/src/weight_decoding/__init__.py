@@ -12,6 +12,10 @@ from .behavioral_probes import (
 )
 
 __all__ = [
+    "CoupledOperatorDecoder",
+    "YonedaBehavioralProbeEncoder",
+    "coupled_layerwise_vjp_backward",
+    "uncoupled_layerwise_surrogate_backward",
     "MODES",
     "NEUTRAL",
     "SUFFIXES",
@@ -31,6 +35,11 @@ __all__ = [
 
 # The configuration and sampling checks also run without PyTorch.
 try:
+    from .coupled_decoder import CoupledOperatorDecoder, YonedaBehavioralProbeEncoder
+    from .coupled_vjp import (
+        coupled_layerwise_vjp_backward,
+        uncoupled_layerwise_surrogate_backward,
+    )
     from .functional_decoding import (
         TrainOnlyBehavioralCodeProjector,
         build_stratified_cifar_probe_bank,
