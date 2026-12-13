@@ -78,7 +78,7 @@ KNOWN_EXTERNAL_APP_STUDY_MAP: dict[str, str] = {
     "ap-v8HGfEKe2BHN3zUnmhRFc5": "real_hf_pilot",
     "ap-zN0WVQ1FliXNlwMUsakYr3": "real_hf_pilot",
     "ap-hccLDUlX69e6t4AG7RCMJO": "real_hf_pilot",
-    # Independent fresh-context Gemini-4-Neon adversarial verifier apps (booked once per ID)
+    # Independent verifier apps, each billed once per ID
     "ap-NgfpTc7zQpo9IESFqEf1ZI": "neon_independent_verifiers",
     "ap-4sOmypAx8iIloe7yxADFkY": "neon_independent_verifiers",
     "ap-T4Lfr56ce6oPKxSjPkli9K": "neon_independent_verifiers",
@@ -441,7 +441,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.25,
         "approved_at_commit": "6c78b8511e6a404ab9d51ad2b52b4ea0ef3aed17",
         "authority": (
-            "Max $50.00 global cap + Astra co-signed $0.25 contingency transfer "
+            "Max $50.00 global cap + co-signed $0.25 contingency transfer "
             "(ap-gf5QjyiH6SWMER6heYrZ1i)"
         ),
         "from_study_id": "ablation_lane",
@@ -455,7 +455,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 1.75,
         "approved_at_commit": "b069cfe",
         "authority": (
-            "Max $12.00 Real-HF / $50.00 global standing autonomy + Astra co-signed "
+            "Max $12.00 Real-HF / $50.00 global standing autonomy + co-signed "
             "$4.25 real_hf_pilot sub-cap with one-app-one-study 15-CPU reconciliation"
         ),
         "from_study_id": "real_hf_12p00_envelope",
@@ -485,7 +485,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 4.50,
         "approved_at_commit": "f056b53e8052d6aba4e655cdb40383f274a0b644",
         "authority": (
-            "Max $50.00 global cap + Astra co-signed Flagship 1 planning limit increase "
+            "Max $50.00 global cap + co-signed Flagship 1 planning limit increase "
             "from $12.00 to $16.50 inside $50.00 global guard, keeping ap-KjUiFW9psHE6ylYcg3grub "
             "$7.350000 failed reservation charged and funding 4x3600s fit + 3x2400s eval + "
             "2x600s CPU judge ($7.3250864 -> $7.350000) v1.6 worker deadlines"
@@ -501,9 +501,9 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.25,
         "approved_at_commit": "7180d09e8abe8f3ee2091ee146ae1af4ce493ff5",
         "authority": (
-            "Max parallel-track directive via Tutor inside $50.00 global guard: "
+            "Max parallel-track directive inside $50.00 global guard: "
             "$0.25 CPU-only Phase-2A preflight sub-cap for Track 2 Flagship 2 "
-            "(Spectral MRI + Implicit Nullspace Editing, $0 GPU until Astra sign-off)"
+            "(Spectral MRI + Implicit Nullspace Editing, $0 GPU until approval)"
         ),
         "from_study_id": "unallocated_50p00_project_headroom",
         "from_subcap_after_usd": 3.30,
@@ -516,7 +516,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.25,
         "approved_at_commit": "7180d09e8abe8f3ee2091ee146ae1af4ce493ff5",
         "authority": (
-            "Max parallel-track directive via Tutor inside $50.00 global guard: "
+            "Max parallel-track directive inside $50.00 global guard: "
             "$0.25 CPU-only prep sub-cap for Track 3 Flagship 1 Stage-2 MUAT-8B "
             "45-node 3B-8B harness & eval prep ($0 >2.0B GPU until Stage-1B settles & Max approves)"
         ),
@@ -531,7 +531,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.05,
         "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
         "authority": (
-            "Max $100 envelope + Astra co-signed +$0.05 CPU-only Flagship 1 v1.8 "
+            "Max $100 envelope + co-signed +$0.05 CPU-only Flagship 1 v1.8 "
             "preflight sub-cap ($16.50 -> $16.550000 inside unchanged active $50.00 "
             "global guard, reserving $0.083334 ceiling-rounded 750s x $0.40/h while "
             "retaining all 7 failed CPU reservations and both $7.35 GPU failures)"
@@ -547,7 +547,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.10,
         "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
         "authority": (
-            "Max $100 envelope + Astra co-signed +$0.10 CPU-only Flagship 1 v1.8 "
+            "Max $100 envelope + co-signed +$0.10 CPU-only Flagship 1 v1.8 "
             "preflight sub-cap ($16.55 -> $16.650000 inside unchanged active $50.00 "
             "global guard, reserving $0.083334 after I001 fix while retaining all 8 "
             "failed CPU reservations and both $7.35 GPU failures)"
@@ -563,7 +563,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.10,
         "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
         "authority": (
-            "Max $100 envelope + Astra co-signed +$0.10 CPU-only Flagship 1 v1.8 "
+            "Max $100 envelope + co-signed +$0.10 CPU-only Flagship 1 v1.8 "
             "preflight sub-cap ($16.65 -> $16.750000 inside unchanged active $50.00 "
             "global guard, reserving $0.083334 after 1-thread falsifier config freeze "
             "while retaining all 9 failed CPU reservations incl. 1.0012s run and both "
@@ -580,7 +580,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.10,
         "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
         "authority": (
-            "Max $100 envelope + Astra co-signed +$0.10 CPU-only Flagship 1 v1.8 "
+            "Max $100 envelope + co-signed +$0.10 CPU-only Flagship 1 v1.8 "
             "preflight sub-cap ($16.75 -> $16.850000 inside unchanged active $50.00 "
             "global guard, reserving $0.083334 after 0-D BatchNorm2d num_batches_tracked "
             "byte-view fix while retaining all 10 failed CPU reservations and both "
@@ -597,7 +597,7 @@ APPROVED_ALLOCATION_TRANSFERS: list[dict[str, Any]] = [
         "amount_usd": 0.05,
         "approved_at_commit": "2d420a4aedc02c47a8323f0eb3c9c655c08ce703",
         "authority": (
-            "Max $100 envelope + Astra co-signed +$0.05 CPU-only Flagship 1 v1.8 "
+            "Max $100 envelope + co-signed +$0.05 CPU-only Flagship 1 v1.8 "
             "preflight sub-cap ($16.85 -> $16.900000 inside unchanged active $50.00 "
             "global guard, reserving $0.083334 after scratch-safetensors missing-key "
             "exception fix while retaining all 11 failed CPU reservations and both "

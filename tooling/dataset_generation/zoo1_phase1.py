@@ -349,7 +349,7 @@ def generate_dev_and_reserved_row_pools(
 ) -> dict[str, Any]:
     """Partition the 786,432 universe into dev banks, escrow reserve & train pools.
 
-    Zero-retraining cryptographic escrow (Astra Fix #2):
+    Cryptographic escrow without retraining.
     - Keeps the original `master_seed=20261210` partition identical so all 224
       primary `train_cal` seeds (including the 3 saved sentinels) are preserved
       with zero retraining.

@@ -329,7 +329,7 @@
       "proof_relpath": "MuatExtensions/FrameworkWave7Proofs.lean",
       "spec_import": "MuatExtensions.FrameworkWave7Spec",
       "spec_relpath": "MuatExtensions/FrameworkWave7Spec.lean",
-      "status": "PROOFS_VERIFIED_AWAITING_ASTRA_REPLAY"
+      "status": "PROOFS_VERIFIED"
     }
   }
 }

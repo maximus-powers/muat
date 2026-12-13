@@ -1,6 +1,6 @@
 """Zoo-1 C1-R (~30K) Independent-Block Pooled Conditional-Simplex Replication Module.
 
-Implements Astra's Scientific Disposition A (`2026-12-10T10:04:32Z`):
+The replication uses independent blocks and a pooled estimator.
 - Fresh `master_seed = 20270315` row pools (`U_train`, `X_qc`, shuffled `P_enc_c1r` with
   `32` disclosed diagnostic indices & class coordinate `1`, shuffled `P_opt_192_c1r`,
   `D_eval_dev_c1r`, and `32,768`-row untouched `escrow_candidate_reserve_c1r`).
@@ -344,7 +344,7 @@ def infer_gap_pooled_conditional_simplex_05(
     diag32_indices: list[int],
     class_idx: int = C1R_DISCLOSED_CLASS_IDX,
 ) -> tuple[np.ndarray, list[int], float]:
-    """Exact Astra `10:09:52Z` pooled conditional-simplex `(0.5, 0.5)` estimator.
+    """Estimate the conditional simplex at `(0.5, 0.5)` by pooling across boundary axes.
 
     1. Fits `X = [1, u, v, u^2, v^2]` on boundary axes via `(X^T X + 0.001 I)^{-1} X^T Y`
        at `(0.5, 0.5)` in probability space, clips `[1e-4, 1]`, and normalizes each row (`mu`).

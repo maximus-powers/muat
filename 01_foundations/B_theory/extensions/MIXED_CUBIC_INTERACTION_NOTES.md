@@ -1,6 +1,6 @@
-# Queued Reviewer-Proposed Optional Extension: Mixed-Cubic Adaptive Interaction Stress Test
+# Mixed-cubic interactions, selective abstention, and singleton identification
 
-- **Source:** Proposed and kernel-checked in temporary Lean `v4.16.0` by `Astra Orchestrator` (`2026-12-10T08:10:15Z`), queued as an optional post-`M6-02A` extension without modifying the approved `9/9` `MuatExtensions` theorems at `f1815c9619e18102faa47db441ec4cee1b21fb8a`.
+These three examples were checked with Lean 4.16.0 separately from the nine `MuatExtensions` theorems at `f1815c9619e18102faa47db441ec4cee1b21fb8a`.
 - **Mathematical Summary:**
   - Define $B(u, v) = (2 + u - v + uv)/4$ and $h(u, v) = uv(u + v - 1)/8$, comparing $B \pm h$ on $[0, 1]^2$:
     1. Both laws lie strictly in $[1/8, 7/8]$ across $[0, 1]^2$.
@@ -8,7 +8,7 @@
     3. Purchasing one additional interior location $(3/4, 1/2)$ separates the pair by $3/128$, and the three interior queries $\{(1/2, 1/2), (3/4, 1/2), (1/2, 3/4)\}$ uniquely identify all general mixed-cubic remainders $uv(a + bu + cv)$.
     4. **Sharp Conditioning Note:** At $(1, 1)$, linear reconstruction of $uv(a + bu + cv)$ from the three interior residuals at $\{(1/2, 1/2), (3/4, 1/2), (1/2, 3/4)\}$ has exact sharp worst-case $\ell_\infty \to |\cdot|$ noise amplification **$68 / 3 \approx 22.67\times$**, motivating either broader interior query placement (closer to the $(1, 1)$ corner) or uncertainty-gated abstention under sampling noise.
 
-## Verified Lean `v4.16.0` Source (Queued for Optional Follow-On)
+## Lean proof of the mixed-cubic bounds
 
 ```lean
 import Mathlib
@@ -78,9 +78,8 @@ end MuatReview
 
 ---
 
-## 2. Queued Reviewer-Proposed Optional Extension: Sharp `TV >= 2/3` Selective-Abstention Bound (`C2`)
+## Selective abstention requires total variation distance of at least 2/3 (C2)
 
-- **Source:** Proposed and kernel-checked in temporary Lean `v4.16.0` by `Astra Orchestrator` (`2026-12-10T08:42:08Z`), queued outside the repository's `9/9` `MuatExtensions` proof count.
 - **Mathematical Summary:**
   - For any fractional abstention rule $a(s) \in [0, 1]$ over finite transcript distributions $(P_{\rm control}, P_{\rm other})$, $|\mathbb{E}_{\rm control}[a] - \mathbb{E}_{\rm other}[a]| \le \mathrm{TV}(P_{\rm control}, P_{\rm other})$.
   - With $q = 1/4$ (`25%`) controls and at least `70%` overall coverage ($\frac{1}{4}\mathbb{E}_{\rm control}[a] + \frac{3}{4}\mathbb{E}_{\rm other}[a] \le \frac{3}{10}$), abstaining on $\ge 80\%$ of controls ($\mathbb{E}_{\rm control}[a] \ge 4/5$) forces $\mathrm{TV}(P_{\rm control}, P_{\rm other}) \ge 2/3$ — attained sharply by a binary observable with rates $4/5$ vs. $2/15$ (note: a near-chance trained classifier alone does not certify an upper bound on $\mathrm{TV}$).
@@ -155,11 +154,10 @@ end MuatReview
 
 ---
 
-## 3. Queued Reviewer-Proposed Scope Boundary: Single-Probe Injectivity on Known `±1` Singleton Menu (`C3`)
+## A single probe identifies a singleton of known unit magnitude (C3)
 
-- **Source:** Proposed and kernel-checked in temporary Lean `v4.16.0` by `Astra Orchestrator` (`2026-12-10T08:59:10Z`), archived as an exact scope boundary outside the frozen `9/9` `MuatExtensions` count.
 - **Mathematical Summary:**
-  - The approved `OneForwardQuerySingletonCollisionStmt` proves that one forward query $M q$ cannot separate all arbitrary unknown real-amplitude singletons $c E_{ij}$ ($c \in \mathbb{R}$).
+  - The theorem `OneForwardQuerySingletonCollisionStmt` proves that one forward query $M q$ cannot separate all arbitrary unknown real-amplitude singletons $c E_{ij}$ ($c \in \mathbb{R}$).
   - By contrast, on the **known unit-magnitude menu** $M = \pm E_{ij}$ ($|a| = 1$) used in `build_c3_analytic_splits`, a **single** ordinal probe $q_j = j + 1$ (or $q / \|q\|_2$) IS noiselessly injective (`signed_menu_one_forward_injective`): the unique nonzero output coordinate identifies $i$, its magnitude identifies $j$, and its sign identifies $a \in \{-1, +1\}$ (while nonzero $a I_d$ for $d \ge 2$ yields a dense response). At $d = 64$ with unit-norm $q / \|q\|_2$, adjacent level spacing is $1 / \sqrt{89440}$, tolerating uniform per-coordinate noise $< 1 / (2\sqrt{89440})$ — whereas the 2-probe $(M q_0, M q_1)$ control additionally handles arbitrary unknown amplitudes $c \in \mathbb{R}$.
 
 ```lean

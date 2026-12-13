@@ -1546,7 +1546,7 @@ def run_c4_cold_active_toggle_audit(
 ) -> dict[str, dict[str, Any]]:
     """Cold active-toggle audit across ALL 4 byte budgets (`64, 256, 1024, 4096`)!
 
-    Replicates Astra's exact test on synthetic Hydra twins (zero zoo volumes):
+    Tests synthetic Hydra twins without mounting any zoo volumes.
     fits `PromptConditionedC4Predictor` on what `deserialize_c4_sketch_bytes` reads,
     then overwrites EVERY serialized internal FP16 in `payload` while keeping the
     header and clean FP16s bit-identical, verifying that internal arms change output

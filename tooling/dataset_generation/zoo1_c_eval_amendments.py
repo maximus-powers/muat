@@ -3,7 +3,7 @@
 Preserves ALL 4 fit-bound `f1917cb` scientific modules (`zoo1_c_tasks.py`,
 `zoo1_c_compilers.py`, `zoo1_c_evaluator.py`, `zoo1_c_scorer.py`) and the
 `43,884,535`-byte frozen method bundle (`ac3f615d...`) 100% byte-identical, while
-adding Astra's 3 narrow pre-scoring evaluation extensions alongside the original
+adding three pre-scoring evaluation extensions alongside the original
 `f1917cb` endpoints:
 
 1. `C2` Exact Fractional Keep Mass `cov * n` (`70.00%` and `85.00%` exact realized
@@ -177,7 +177,7 @@ def compute_pre_open_evaluation_amendments(
     device: str = "cuda",
     seed_offset: int = 0,
 ) -> dict[str, Any]:
-    """Compute Astra's 3 narrow pre-scoring extensions without changing fitted weights."""
+    """Compute the three pre-scoring extensions without changing fitted weights."""
     assert split_name in ("dev_val", "sealed_test")
 
     def load_split_model(cname: str, spec: dict[str, Any]) -> torch.nn.Module:

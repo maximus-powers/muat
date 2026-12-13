@@ -1,6 +1,6 @@
 # Rejected Broader Paradigm Claims & Concrete Counterexamples (`Muat.Extensions`)
 
-Per Astra's blind-review protocol for `lean_extensions/MuatExtensions/Spec.lean` (`3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2`) and companion `AddonSpec.lean`, every scoped machine-checked theorem in the extension namespace pairs its exact Lean 4.16.0 domain with an explicit concrete counterexample refuting the naive un-scoped generalization:
+Each row gives the hypotheses of a Lean 4.16.0 theorem and a counterexample to a broader claim. The declarations are in `MuatExtensions/Spec.lean` (SHA-256 `3389073b5c3f34da84085635faf8bbc39f44664ca4ddd101f307cca4858c70c2`) and `MuatExtensions/AddonSpec.lean`.
 
 | Extension Declaration | Scoped Claim in `MuatExtensions/{Spec,AddonSpec}.lean` | Rejected Broader Claim | Concrete Counterexample Logged |
 |---|---|---|---|

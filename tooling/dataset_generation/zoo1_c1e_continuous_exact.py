@@ -2,7 +2,7 @@
 
 Implements Prospective Design A (`ZOO1_C1E_CONTINUOUS_EXACT_PREREG.md`) with
 strict zero-overlap separation from BOTH `M6-02A` (`20261220`) and `C1-R`
-(`20270315`) and Astra's anti-lookup continuous amplitude counterfactual:
+(`20270315`) and a continuous-amplitude counterfactual that tests for lookup:
 - `generate_c1e_row_pools(master_seed=20270420)`: excludes all 24 prior named
   `*_ids` pools (`18` `M6-02A` + `6` `C1-R` = `118,432` rows, including both
   prior escrow reserves) and asserts `0 / 168` cross-generation overlaps.

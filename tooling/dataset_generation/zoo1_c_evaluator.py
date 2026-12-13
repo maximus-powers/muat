@@ -149,7 +149,7 @@ def evaluate_three_zone_sibling_preservation(
 ) -> dict[str, Any]:
     """Score own-minus-swapped agreement strictly on learned source disagreements.
 
-    3-Zone Decision Rule (Astra Co-Signed):
+    Three-zone decision rule.
     - `INDIVIDUAL_EXCEPTION_PRESERVED`: `qualifying_pairs > 0` AND `95% LCB >= 0.15`
     - `CLASS_LEVEL_EDIT_ONLY`: `qualifying_pairs == 0` OR `95% UCB <= 0.05`
     - `INCONCLUSIVE_MIDDLE_BAND`: otherwise (including CIs spanning `0` and `+0.15`

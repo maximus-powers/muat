@@ -1,6 +1,6 @@
 """M6-02B (S1: ~34K -> S6: <= 9.97M) Exact-Probability Continuous-Interaction Transport.
 
-Transports the Astra-approved `C1-E` promoted native editor
+Transports the native editor selected in `C1-E`
 (`exact_prob_pooled_blend_head_regime_e`, `FINE_WITHIN_WING_AND_CROSS_WING_EARNED`
 at `0be48dae`) onto the progressive `S1..S6` scaling ladder
 (`ZOO1_S_LADDER_C1E_TRANSPORT_PREREG.md`) with all pre-data safeguards:
