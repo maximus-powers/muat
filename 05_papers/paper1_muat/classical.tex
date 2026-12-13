@@ -1,11 +1,19 @@
-\subsection{Distance probes and unobservable directions}
-\label{sec:classical}
-A class of observations admits a useful exact comparison with finite sampling.
+\paragraph{From all observations to a finite panel.}
+Cayley's regular action distinguishes group elements by their value at the
+identity \cite{cayley}. For a presheaf \(F\), Yoneda identifies natural maps
+\(\mathrm{Hom}(-,X)\to F\) with elements of \(F(X)\) by evaluating at
+\(\mathrm{id}_X\) \cite{yoneda}. Both identities involve access to the
+specified action or natural family. Lawvere's enriched account
+\cite{lawvere} has a symmetric metric instance in
+Proposition~\ref{prop:distancepanel}. The loss \(2h\) enters when the
+landmarks replace the full distance profile. Likewise, a gauge-invariant
+realization induces a readout on its orbit quotient, but different orbits
+can still produce the same function.
+
 Let \((X,d)\) be a pseudometric space. A landmark \(p\in X\) returns
 \(s_p(x)=d(x,p)\). These are hypothetical distance measurements on the
 subject space. An evaluation \(f(t)\) of a network need not measure such a
-distance. The fill-distance bound for ordinary function evaluations in the
-previous subsection uses a separate Lipschitz hypothesis.
+distance. For ordinary function evaluations, Proposition~\ref{prop:coverage} instead requires Lipschitz control.
 
 \begin{prop}[Resolution of a distance panel]\label{prop:distancepanel}
 For any \(x,y\in X\),
@@ -34,22 +42,6 @@ family from \(k\) binary answers induces an injection into \(\{0,1\}^k\).
 The family therefore has size at most \(2^k\), even when each query depends
 on earlier answers. This count does not bound an ideal real-valued query.
 
-\begin{prop}[Null directions]\label{prop:pullback}
-Let \(J\) be a real measurement Jacobian at a parameter point. The pullback
-of the Euclidean form has matrix \(J^\top J\) and kernel \(\ker J\).
-If a differentiable realization is locally constant along a differentiable
-curve through the point, its derivative annihilates the curve's tangent.
-Suppose a subspace \(G\) of invisible directions and a subspace \(T\) span
-parameter space and \(J|_T\) is injective. Then \(\ker(J^\top J)=G\).
-\end{prop}
-\begin{proof}
-For parameter vectors \(v,w\), \(v^\top J^\top Jw=\langle Jv,Jw\rangle\).
-Setting \(v=w\) gives the kernel identity. The chain rule gives the
-assertion about curves. If \(v=g+t\) is invisible, \(Jt=0\), hence \(t=0\).
-Conversely every \(g\in G\) is invisible by assumption. For the measurement
-\((x,y)\mapsto x\) and trivial gauge, the unit vector \((0,1)\) is invisible.
-\end{proof}
-
 \paragraph{Matching two sets of measurements.}
 Suppose two nonempty compact metric spaces admit isometries into a shared
 pseudometric space. If a matched set covers the first space to radius \(h_X\)
@@ -63,20 +55,3 @@ Procrustes objective satisfies
 \(\|XQ-Y\|_F^2=\|X\|_F^2+\|Y\|_F^2-2\langle XQ,Y\rangle_F\).
 Thus one can compare two orthogonal maps by their anchor correlations
 \cite{schonemann}. A small fitted residual supplies neither covering radius.
-
-\paragraph{Spectral frames.}
-Let \(U_A,U_B\) have their rows in a common anchor coordinate system.
-Let \(V_A,V_B\) denote right frames and \(s_A,s_B\) the respective lists of
-singular values. For a scalar function \(g\), define
-\[
-  W=V_B\big[(g(s_{B,i},s_{A,j}))_{ij}\odot(U_B^\top U_A)\big]V_A^\top .
-\]
-Changing external coordinates \(V_D\mapsto Q_DV_D\), \(D\in\{A,B\}\),
-sends \(W\) to \(Q_BWQ_A^\top\). Pulling that matrix back by the two
-orthogonal maps recovers \(W\). Within either decomposition, paired sign
-changes of left and right singular vectors cancel. More generally an
-orthogonal rotation confined to an equal-value block cancels because the
-mask is constant on each pair of blocks. A mask indexed by mode can
-distinguish two equal modes and change under their interchange. These
-identities concern representations of the map; they require no assertion
-that an alignment performs a prescribed edit. Stability under perturbing the data is a separate spectral-gap question \cite{wedin}.

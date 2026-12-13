@@ -1,0 +1,39 @@
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,font=\small,
+ cue/.style={font=\small\bfseries,anchor=west}, lab/.style={font=\scriptsize},
+ card/.style={draw=black!50,rounded corners=1pt,fill=black!3,minimum height=6.8mm,inner xsep=7pt}]
+\node[cue] at (0,4.05) {Reciprocal on the two rays};
+\node[cue] at (7.73,4.05) {Weights for the bilinear family};
+\draw[black!32] (7.35,.14)--(7.35,4.23);
+\begin{scope}[shift={(.86,.99)},x=5.20cm,y=3.35cm]
+% The gray band has the theoretical height h^2/4; the chord is inside it.
+\fill[black!17] plot[domain=0:1,samples=65] (\x,{1/(1+\x)-.46})
+  --plot[domain=1:0,samples=65] (\x,{1/(1+\x)-.46+.0625})--cycle;
+\draw[->,black!65] (-.045,0)--(1.10,0) node[right,lab]{\(a\)};
+\draw[->,black!65] (0,-.045)--(0,.72);
+\draw[semithick] plot[domain=0:1,samples=65] (\x,{1/(1+\x)-.46});
+\draw[semithick,dashed] (0,.54)--(.5,{2/3-.46})--(1,.04);
+\foreach \x/\val in {0/1,.5/{3/2},1/2}{
+  \draw (\x,-.015)--(\x,.015);
+  \node[lab,below] at (\x,-.016) {\(\val\)};
+  \fill (\x,{1/(1+\x)-.46}) circle[radius=1.4pt];
+}
+\draw[black!55] (0,.54)--(-.025,.54) node[left,lab]{\(1\)};
+\end{scope}
+\draw[semithick] (.55,.30)--(1.12,.30) node[right,lab]{\(1/a\)};
+\draw[semithick,dashed] (2.03,.30)--(2.62,.30) node[right,lab]{\(R_m(a)\)};
+\fill[black!17] (4.01,.19) rectangle (4.32,.41);
+\node[lab,anchor=west] at (4.40,.30) {band \(1/(4m^2)\)};
+\node[card] (s) at (11.51,3.18) {probes \((u,v)\), request \(q\)};
+\node[card] (w) at (11.51,1.96) {\(w_{\pm}=(1,v,q,M_m(q,v),\pm1)\)};
+\node[card] (out) at (11.51,.73) {\(N_w|_{P_0}=B_{u,v}|_{P_0}\)};
+\draw[->,semithick] (s)--node[right,lab]{fixed decoder \(H_m\)}(w);
+\draw[->,semithick] (w)--node[right,lab]{evaluate at \(X_{10}=X_{11}=0\)}(out);
+\end{tikzpicture}
+\caption{On the left, the two-ray construction uses the reciprocal chord
+spline on \([1,2]\) (shown for \(m=2\), mesh \(1/m\)). On the right, the
+bilinear construction returns two rows of five weights for every mesh.
+With exact observations both edit-dependent coefficients drop out on \(P_0\),
+including the approximate product.}\label{fig:synthesis}
+\end{figure}

@@ -1,4 +1,4 @@
-\subsection{Quantized observations and perturbation of a decoder}\label{sec:quant}
+\subsection{Quantization and Protected Sequential Edits}\label{sec:quant}
 Fix a mesh \(\Delta>0\), and round each real weight by
 \(Q_\Delta(w)=\Delta\lfloor w/\Delta+1/2\rfloor\).
 Two distinct matrices strictly within \(\Delta/2\), entry by entry, of
@@ -53,7 +53,7 @@ squares on that column recovers \(w_{\rm test}\cdot e_1\) exactly for every
 \(w_{\rm test}\). These are statements about real matrices and a specified
 quantizer; no floating-point arithmetic model enters the proof.
 
-\subsection{Sequential edits and protected directions}\label{sec:sequential}
+\paragraph{Sequential edits and protected directions.}\label{sec:sequential}
 If \(S\) is constant on realization fibers, two distinct equivalent weights
 have the same signature. A deterministic function of this signature cannot
 return each original weight. A residual update
@@ -82,6 +82,12 @@ and zero change on the protected ray. Tying the two slopes in
 \(\sigma(a(x_1+x_2)-1)\) instead gives a change of \(\alpha\) at both
 endpoints when \(a=1+u\), \(u\ge0\).
 \end{proof}
+
+\paragraph{When a rank-one update is reversible.}
+The rank-one inverse formula extends the elementary matrix update studied by Sherman and Morrison \cite{sherman}. For an update of the identity \(z\mapsto z+v(z)u\) with \(v\)
+linear, the inverse is \(z\mapsto z-v(z)u/(1+v(u))\) when \(1+v(u)\ne0\).
+The denominator gives an algebraic condition to check before interpreting
+an update as a reversible change of coordinates.
 
 \paragraph{Changes in the protected Gram matrix.}
 Let \(H\in\R^{m\times d}\), \(Y\in\R^{m\times c}\),
@@ -129,7 +135,7 @@ the difference \(w-w_*\) is orthogonal to \(w_*\). Unit vectors in
 the squared norm can exceed any prescribed positive bound for every
 feasible edit. At \(|c|=1\) a nonzero \(\delta\) is infeasible.
 
-\subsection{Approximation and cost on a weight subspace}\label{sec:subspace}
+\subsection{Shared Subspaces and the Break-Even Law}\label{sec:subspace}
 Let \(R_*\) map weights to a pseudometric space of behaviors, \(U:\R^K
 \to\R^N\) be linear, and \(\psi:\R^k\to\R^K\) be any coefficient map.
 For \(a=\theta_0+U\psi(\Delta z)\), \(p=\theta_0+Uc\), any reference

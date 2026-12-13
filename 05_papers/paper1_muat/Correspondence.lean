@@ -133,4 +133,29 @@ example {p n : ℕ} (J : Matrix (Fin p) (Fin n) ℝ) (v : Fin n → ℝ) :
     (J.transpose * J).mulVec v = 0 ↔ J.mulVec v = 0 :=
   pullback_null_iff J v
 
+-- The gauge acts on both linear maps. The estimates compensate the output
+-- scale and have different lower thresholds for the two smooth gates.
+section Activations
+variable {E F ι : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F] [Module ℝ F]
+variable (W : E →ₗ[ℝ] (ι → ℝ)) (V : (ι → ℝ) →ₗ[ℝ] F) (x : E)
+
+example : (-V) (fun i => Real.tanh ((-W) x i)) = V (fun i => Real.tanh (W x i)) :=
+  tanh_layer_sign_flip W V x
+
+example : ((1/2 : ℝ) • (V + -V)) (fun i => Real.tanh (((1/2 : ℝ) • (W + -W)) x i)) = 0 :=
+  tanh_layer_midpoint_zero W V x
+
+example : Real.tanh 2 ≠ 2 * Real.tanh 1 := tanh_two_ne_double
+example : silu 2 ≠ 2 * silu 1 := silu_two_ne_double
+example : gelu 2 ≠ 2 * gelu 1 := gelu_two_ne_double
+
+example {a t : ℝ} (ha : 0 < a) (ht : 0 ≤ t) :
+    |silu (a*t)/a - silu t| ≤ (4/min a 1) * Real.exp (-(min a 1*t/2)) :=
+  silu_rescaling_exp_bound ha ht
+
+example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
+    |gelu (a*t)/a - gelu t| ≤ (4/min a 1) * Real.exp (-(min a 1*t/2)) :=
+  gelu_rescaling_exp_bound ha ht hat
+
+end Activations
 end Muat.PaperOne
