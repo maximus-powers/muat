@@ -13,7 +13,7 @@ import modal
 REMOTE = Path("/workspace/muat")
 ROOT = Path(__file__).resolve().parents[2] if modal.is_local() else REMOTE
 CPU_SECONDS = 600
-GPU_SECONDS = 7200
+GPU_SECONDS = 12600
 TREES = ("sane", "probex")
 GPU_MODES = ("reproduce", "muat", "ablations", "confirmatory")
 SANE_ZOOS = ("cnn", "resnet")
