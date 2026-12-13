@@ -233,12 +233,18 @@ def test_vendored_property_readout(subjects):
 
 
 def test_range_reader_zip_and_retry(monkeypatch):
+    import random
     import urllib.error
+    from zipfile import ZIP_DEFLATED
 
+    rng = random.Random(7)
+    blob_a = bytes(rng.randrange(256) for _ in range(6000))
+    blob_b = bytes(rng.randrange(256) for _ in range(9000))
     raw = io.BytesIO()
-    with ZipFile(raw, "w") as zf:
+    with ZipFile(raw, "w", compression=ZIP_DEFLATED) as zf:
         zf.writestr("a/params.json", '{"model::nlin": "gelu"}')
-        zf.writestr("b/payload.bin", b"0123456789" * 500)
+        zf.writestr("a/ckpt.bin", blob_a)
+        zf.writestr("b/payload.bin", blob_b)
     payload = raw.getvalue()
     calls = []
 
@@ -269,9 +275,10 @@ def test_range_reader_zip_and_retry(monkeypatch):
     monkeypatch.setattr(zoo.urllib.request, "urlopen", fake_urlopen)
     monkeypatch.setattr(zoo.time, "sleep", lambda _: None)
     reader = zoo.RangeReader(
-        "https://zenodo.org/records/1/files/x.zip", len(payload), 1024
+        "https://zenodo.org/records/1/files/x.zip", len(payload), 128
     )
     with ZipFile(reader) as zf:
         assert json.loads(zf.read("a/params.json"))["model::nlin"] == "gelu"
-        assert zf.read("b/payload.bin") == b"0123456789" * 500
-    assert len(calls) >= 2
+        assert zf.read("b/payload.bin") == blob_b
+        assert zf.read("a/ckpt.bin") == blob_a
+    assert len(calls) > 20

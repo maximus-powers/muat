@@ -132,8 +132,11 @@ class RangeReader(io.RawIOBase):
                 self.buf = data
                 end = self.start + len(self.buf)
             offset = self.pos - self.start
-            take = min(remaining, end - offset)
-            parts.append(self.buf[offset : offset + take])
+            take = min(remaining, len(self.buf) - offset)
+            chunk = self.buf[offset : offset + take]
+            if len(chunk) != take:
+                raise RuntimeError("RangeReader buffer slice mismatch")
+            parts.append(chunk)
             self.pos += take
             remaining -= take
         return b"".join(parts)
