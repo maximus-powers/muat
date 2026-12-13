@@ -23,7 +23,7 @@ COLUMNS = (
     "Upstream + MUAT Ablations",
 )
 SPLITS = ("train", "val", "test")
-MODES = ("reproduce", "muat", "ablations")
+MODES = ("reproduce", "muat", "ablations", "functional")
 
 
 def seed_all(seed=32):
