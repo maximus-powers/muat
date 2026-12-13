@@ -105,7 +105,7 @@ def _import_pkg():
 
 def resolve_run_dir(run_id: str) -> Path:
     """`/vol/runs/<run_id>`, refusing symlinks inside the mounted volume."""
-    if not _RUN_ID.fullmatch(run_id) or ".." in run_id:
+    if not _RUN_ID.fullmatch(run_id) or ".." in run_id or run_id == ".":
         raise ValueError(f"invalid run id {run_id!r}")
     base = Path("/vol").resolve(strict=True)
     runs = base / "runs"
@@ -254,7 +254,7 @@ def cpu_preflight() -> dict[str, Any]:
         and out["pytest"]["n_passed"] >= MIN_TESTS
         and out["smoke"]["all_ok"]
     )
-    return out
+    return json.loads(json.dumps(out, default=str))
 
 
 @app.function(
@@ -266,13 +266,20 @@ def cpu_preflight() -> dict[str, Any]:
     secrets=[modal.Secret.from_name("zeno-hf-token")],
     volumes={"/vol": volume},
 )
-def run_gpu(run_id: str, exposed_results: list[str]) -> dict[str, Any]:
+def run_gpu(
+    run_id: str,
+    exposed_results: list[str],
+    stop_before_test: bool = False,
+    reuse_work_dir: bool = False,
+) -> dict[str, Any]:
     """Full experiment; judge calls are capped and timed for billing."""
     _import_pkg()
     from llm_weight_decoding.runner import RunConfig, run
 
     t0 = time.time()
     run_dir = resolve_run_dir(run_id)
+    if not reuse_work_dir and any(run_dir.iterdir()):
+        raise ValueError("run id already in use, choose a fresh id")
     exposed_dir = run_dir / "exposed"
     exposed_dir.mkdir(exist_ok=True)
     paths = []
@@ -283,17 +290,19 @@ def run_gpu(run_id: str, exposed_results: list[str]) -> dict[str, Any]:
     judge = JudgeClient()
     cfg = RunConfig(census=Path(REMOTE_PKG) / "qwen2p5_1p5b_models.json",
                     cache_dir=Path("/vol/hf_cache"), work_dir=run_dir,
-                    exposed_results=paths)
+                    exposed_results=paths, stop_before_test=stop_before_test,
+                    reuse_work_dir=reuse_work_dir)
     try:
         report = run(cfg, judge)
     finally:
         volume.commit()
-    return {"report_path": str(run_dir / "report.json"),
+    result = {"report_path": str(run_dir / "report.json"),
             "status": report["evaluation"].get("status"),
             "frozen": report["evaluation"]["frozen"],
             "iut": report["evaluation"]["iut"],
             "elapsed_s": round(time.time() - t0, 3),
             "judge_elapsed_s": judge.elapsed}
+    return json.loads(json.dumps(result, default=str))
 
 
 def audit_driver_source(path: Path = Path(__file__)) -> dict[str, Any]:
@@ -390,7 +399,8 @@ def _write_local(name: str, doc: dict[str, Any]) -> Path:
 
 @app.local_entrypoint()
 def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
-         exposed_results: str = "", run_id: str = "") -> None:
+         exposed_results: str = "", run_id: str = "",
+         stop_before_test: bool = False, reuse_work_dir: bool = False) -> None:
     audit = audit_driver_source()
     guard, cap = _guard()
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
@@ -412,6 +422,8 @@ def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
         raise SystemExit(f"unknown mode {mode!r}")
     if not confirm_gpu_run:
         raise SystemExit("run-gpu needs --confirm-gpu-run")
+    if reuse_work_dir and not run_id:
+        raise SystemExit("--reuse-work-dir needs an explicit --run-id")
     exposed = [
         Path(p).read_text(encoding="utf-8") for p in exposed_results.split(",") if p
     ]
@@ -420,7 +432,9 @@ def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
     judge_entry = _reserve(guard, cap, "code_judge", JUDGE_TIMEOUT, JUDGE_MAX_CALLS,
                            rate_per_hour(JUDGE_CPU, JUDGE_MEM_MB))
     try:
-        res = run_gpu.remote(run_id or f"run_{stamp}", exposed)
+        res = run_gpu.remote(
+            run_id or f"run_{stamp}", exposed, stop_before_test, reuse_work_dir
+        )
     except Exception as exc:
         for entry in (gpu_entry, judge_entry):
             _finalize(guard, entry, succeeded=False, error_summary=repr(exc))

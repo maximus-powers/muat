@@ -4,7 +4,7 @@ The decoder maps an anchor-centred behavioral coordinate `b` to a dense delta
 for every trunk tensor `g` (196 linear matrices, 57 RMSNorm scales, 84 q/k/v
 biases):
 
-    dW_g(b) = sum_k alpha_{g,k}(b) * E_{g,k},     alpha_g(b) = A_g (b / s)
+    dW_g(b) = sum_k alpha_{g,k}(b) * E_{g,k},     alpha_g(b) = gain A_g (b / s)
 
 `E_{g,k}` are full-rank dictionary atoms built from training checkpoints
 (raw dense deltas or protected operators), `s` is a frozen positive scale and
@@ -17,12 +17,14 @@ streaming into a `GramBank`.
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 
 import torch
 from torch import nn
 
+from .calibration import lineage_weights
 from .stats import group_permutation_test
 
 
@@ -69,10 +71,16 @@ class FeatureScale(nn.Module):
 
 
 class ZeroOriginDecoder(nn.Module):
-    """`alpha_g(b) = A_g (b / s)` for every tensor `g`; no bias term."""
+    """`alpha_g(b) = gain A_g (b / s)` for every tensor `g`; no bias term."""
 
-    def __init__(self, n_tensors: int, n_atoms: int, scale: FeatureScale) -> None:
+    def __init__(
+        self, n_tensors: int, n_atoms: int, scale: FeatureScale,
+        output_gain: float = 1.0,
+    ) -> None:
         super().__init__()
+        if not math.isfinite(output_gain) or output_gain < 0:
+            raise ValueError("gain must be finite and nonnegative")
+        self.register_buffer("output_gain", scale.scale.new_tensor(output_gain))
         self.scale = scale
         n_feat = scale.scale.shape[0]
         init = torch.zeros(n_tensors, n_atoms, n_feat, dtype=torch.float64)
@@ -81,7 +89,7 @@ class ZeroOriginDecoder(nn.Module):
     def forward(self, b: torch.Tensor) -> torch.Tensor:
         """`b`: `[n, p]` -> coefficients `[n, n_tensors, n_atoms]`."""
         z = self.scale(b)
-        return torch.einsum("gkp,np->ngk", self.A.to(device=z.device), z)
+        return self.output_gain * torch.einsum("gkp,np->ngk", self.A, z)
 
 
 def coefficient_targets(bank: GramBank, train_idx: list[int], eps_rel: float = 1e-8):
@@ -89,13 +97,29 @@ def coefficient_targets(bank: GramBank, train_idx: list[int], eps_rel: float = 1
 
     Returns `[n_tensors, K, n_train]`.
     """
-    out = []
-    for g in range(bank.G.shape[0]):
-        gram = bank.G[g]
-        eps = eps_rel * float(torch.trace(gram)) / gram.shape[0] + 1e-30
-        reg = gram + eps * torch.eye(gram.shape[0], dtype=gram.dtype)
-        out.append(torch.linalg.solve(reg, bank.H[g][:, train_idx]))
-    return torch.stack(out)
+    k = bank.G.shape[1]
+    eps = eps_rel * bank.G.diagonal(dim1=1, dim2=2).sum(-1) / k + 1e-30
+    eye = torch.eye(k, dtype=bank.G.dtype, device=bank.G.device)
+    reg = bank.G + eps[:, None, None] * eye
+    return torch.linalg.solve(reg, bank.H[:, :, train_idx])
+
+
+def target_norms(bank: GramBank, indices: list[int]) -> torch.Tensor:
+    """One action norm per target, summed over the entire trunk."""
+    return bank.T[:, indices, indices].sum(0).clamp_min(1e-300).sqrt()
+
+
+def prediction_sq(bank: GramBank, alpha: torch.Tensor) -> torch.Tensor:
+    a = alpha.to(torch.float64)
+    return torch.einsum("ngk,gkl,ngl->n", a, bank.G, a)
+
+
+def ridge_dual(z: torch.Tensor, lam: float, weights: torch.Tensor) -> torch.Tensor:
+    """Transpose of the weighted ridge map from training values to slopes."""
+    root = weights.sqrt()[:, None]
+    x = root * z
+    eye = torch.eye(len(z), dtype=z.dtype, device=z.device)
+    return root * torch.linalg.solve(x @ x.T + lam * eye, x)
 
 
 def fit_ridge_decoder(
@@ -104,14 +128,32 @@ def fit_ridge_decoder(
     train_idx: list[int],
     *,
     lam: float = 1e-2,
+    target_mode: str = "raw",
+    groups: list[str] | None = None,
+    lineage_weighted: bool | None = None,
+    output_gain: float = 1.0,
 ) -> ZeroOriginDecoder:
-    """Closed-form ridge initialisation, dual form (`n_train` small)."""
+    """Fit projected targets, optionally normalized before regression.
+
+    Groups, like the columns of H, are indexed by global checkpoint index.
+    """
+    if target_mode not in ("raw", "unit"):
+        raise ValueError(f"unknown target mode {target_mode}")
     scale = FeatureScale.from_training(b_train)
-    z = scale(b_train)  # [n_train, p]
-    w = coefficient_targets(bank, train_idx)  # [g, K, n_train]
-    kern = z @ z.T + lam * torch.eye(z.shape[0], dtype=z.dtype)
-    dual = torch.linalg.solve(kern, z)  # [n_train, p]
-    dec = ZeroOriginDecoder(bank.G.shape[0], bank.G.shape[1], scale)
+    z = scale(b_train)
+    w = coefficient_targets(bank, train_idx)
+    if target_mode == "unit":
+        w = w / target_norms(bank, train_idx)[None, None, :]
+    if lineage_weighted is None:
+        lineage_weighted = target_mode == "unit"
+    weights = z.new_ones(len(train_idx))
+    if lineage_weighted:
+        if groups is None:
+            raise ValueError("weighted fitting requires checkpoint lineages")
+        mass = lineage_weights([groups[i] for i in train_idx])
+        weights = z.new_tensor(mass) * len(train_idx)
+    dual = ridge_dual(z, lam, weights)
+    dec = ZeroOriginDecoder(*bank.G.shape[:2], scale, output_gain)
     with torch.no_grad():
         dec.A.copy_(torch.einsum("gkn,np->gkp", w, dual))
     return dec
@@ -126,9 +168,8 @@ def cosine_matrix(
     """
     a = alpha.to(torch.float64)
     num = torch.einsum("ngk,gkj->nj", a, bank.H[:, :, targets])
-    pred_sq = torch.einsum("ngk,gkl,ngl->n", a, bank.G, a)
-    true_sq = torch.stack([bank.T[:, j, j].sum() for j in targets])
-    den = pred_sq.clamp_min(1e-300).sqrt()[:, None] * true_sq.sqrt()[None, :]
+    pred_sq = prediction_sq(bank, a)
+    den = pred_sq.clamp_min(1e-300).sqrt()[:, None] * target_norms(bank, targets)
     return num / den
 
 
@@ -144,14 +185,13 @@ def action_errors(
 ) -> dict[str, torch.Tensor]:
     """Normalised squared error of decoder, no-op and training mean."""
     a = alpha.to(torch.float64)
-    pred_sq = torch.einsum("ngk,gkl,ngl->n", a, bank.G, a)
+    pred_sq = prediction_sq(bank, a)
     cross = torch.stack(
         [torch.einsum("gk,gk->", a[n], bank.H[:, :, j]) for n, j in enumerate(targets)]
     )
-    t_all = bank.T.sum(dim=0)
-    true_sq = torch.stack([t_all[j, j] for j in targets])
-    mean_sq = t_all[train_idx][:, train_idx].mean()
-    mean_cross = torch.stack([t_all[train_idx, j].mean() for j in targets])
+    true_sq = bank.T[:, targets, targets].sum(0).clamp_min(1e-300)
+    mean_sq = bank.T[:, train_idx][:, :, train_idx].sum(0).mean()
+    mean_cross = bank.T[:, train_idx][:, :, targets].sum(0).mean(0)
     return {
         "decoder": (pred_sq - 2 * cross + true_sq) / true_sq,
         "noop": torch.ones_like(true_sq),
@@ -162,39 +202,6 @@ def action_errors(
 def subset_atoms(bank: GramBank, keep: list[int]) -> GramBank:
     """The same targets against a sub-dictionary of atoms `keep`."""
     return GramBank(bank.names, bank.G[:, keep][:, :, keep], bank.H[:, keep], bank.T)
-
-
-def inner_cv_score(
-    bank: GramBank,
-    b_all: torch.Tensor,
-    train_idx: list[int],
-    groups: list[str],
-    atom_groups: list[str],
-    lam: float,
-) -> dict[str, object]:
-    """Leave-one-lineage-group-out score on training checkpoints only.
-
-    For each training group `h` the decoder is fit on the other training
-    groups with every atom built from `h` removed, then scored by the mean
-    `M_ii` on the checkpoints of `h`. The score is the equal-weight mean over
-    groups. No validation or test checkpoint is touched.
-    """
-    per_group: dict[str, float] = {}
-    for held in sorted({groups[i] for i in train_idx}):
-        fit_idx = [i for i in train_idx if groups[i] != held]
-        out_idx = [i for i in train_idx if groups[i] == held]
-        keep = [k for k, g in enumerate(atom_groups) if g != held]
-        if not fit_idx or not keep:
-            continue
-        sub = subset_atoms(bank, keep)
-        dec = fit_ridge_decoder(sub, b_all[fit_idx], fit_idx, lam=lam)
-        with torch.no_grad():
-            m = cosine_matrix(sub, dec(b_all[out_idx]), out_idx)
-        per_group[held] = float(m.diagonal().mean())
-    if not per_group:
-        raise ValueError("inner CV needs at least two training lineage groups")
-    return {"mean_m_ii": sum(per_group.values()) / len(per_group),
-            "per_group": per_group, "lambda": lam}
 
 
 def anti_collapse_gate(
@@ -240,6 +247,8 @@ def anti_collapse_gate(
                 "mean_offdiag_output_cosine": float(off.mean()) if off.numel() else 0.0,
                 "m": m.tolist(),
             }
+            pred_sq = prediction_sq(bank, alpha)
+            checks[f"{split}_nonzero_edit"] = bool((pred_sq > 1e-30).all())
             checks[f"{split}_positive_m_ii"] = mean_diag > 0
             checks[f"{split}_beats_group_permutations"] = (
                 float(perm["p_value"]) < alpha_level

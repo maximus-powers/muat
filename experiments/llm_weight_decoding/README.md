@@ -24,6 +24,35 @@ Two questions are tested side by side with published baselines:
 
 The analysis plan, gates and statistics are fixed in [PROTOCOL.md](PROTOCOL.md).
 
+## Direction and scale in 0.2.0
+
+The original dense fit had development action error 42.59 against a no-op
+error of 1.00. The six validation lineages are now reused development data.
+The 640-item confirmatory panel remains reserved.
+
+For each training checkpoint, divide its projected coefficients by the
+global action norm `sqrt(sum_g T[g,i,i])`. Fit the bias-free map on
+RMS-scaled features with equal total weight per lineage. In each training
+leave-one-lineage-out (LOLO) fold, remove that lineage's checkpoints and
+atoms together. The direct projection residual measures missing dictionary
+span. The rowwise lower bound `1 - max(c,0)^2` measures what rescaling a
+predicted direction could achieve, with bound 1 for a zero prediction.
+
+For predicted-to-true norm ratio `r` and action cosine `c`, the loss is
+`1 - 2src + (sr)^2`. With equal lineage mass, the shared training-fold gain
+is `max(0, sum(w r c) / sum(w r²))` (zero for a negligible denominator).
+Select ridge and protected strength by calibrated training-fold loss,
+breaking ties by higher mean cosine. Freeze the gain for inference.
+Both the origin and a zero gain produce an exact zero edit. The gate
+explicitly rejects zero edits.
+
+`report.json` records `factorial_ablation` for dense and protected
+dictionaries at τ = 1.0, 0.5 and 0.1. Each has `training_lolo` and `val`
+matrices, action errors and per-lineage direction changes. The raw pair
+uses the original cosine-selected ridge with gain 1 or calibrated gain.
+The unit pair uses training RMS restoration or calibrated gain. Only the
+training folds supply gains, projection diagnostics and oracle bounds.
+
 ## Checkpoint census
 
 `census.py` lists fine-tunes of `Qwen/Qwen2.5-1.5B-Instruct` and
@@ -65,7 +94,10 @@ architecture, 3 exact file clones, 2 GGUF only, 2 non-standard vocabulary,
 | `stats.py` | R2, MAE, Spearman, exact discordance IUT, `S_G` group permutations |
 | `tokens.py` | token-id normalization, shared-tokenizer packet check |
 | `screening.py` | root-only snapshots, tokenizer and dense screens, group floors |
-| `selection.py` | train-only inner-CV selection, one val gate per decoder |
+| `selection.py` | lineage folds, ridge selection, projection and frozen gates |
+| `calibration.py` | weighted loss, optimal gain and RMS restoration |
+| `diagnostics.py` | direction and scale ablations, changes in cosine matrices |
+| `cache.py` | input digests and cache completion records |
 | `operators.py` | streaming deltas, covariances, protected operators, screens |
 | `weightspace.py` | covariance store, atom sources, Gram banks, per-tensor arms |
 | `baselines.py` | Task Arithmetic, TIES, DARE, DARE-TIES, RegMean |
@@ -94,13 +126,24 @@ python experiments/llm_weight_decoding/census.py \
 # CPU preflight: tests, ruff, compile, census checks, smoke tests, canaries
 modal run experiments/llm_weight_decoding/modal_app.py --mode cpu-preflight
 
+# Diagnostics only, even if a primary gate passes
+modal run experiments/llm_weight_decoding/modal_app.py --mode run-gpu \
+    --confirm-gpu-run --run-id direction_study --stop-before-test
+
 # Full GPU run (refuses to start without the flag); exposed_history.json is
 # always applied, --exposed-results only adds further result files
 modal run experiments/llm_weight_decoding/modal_app.py --mode run-gpu \
     --confirm-gpu-run --exposed-results path/to/earlier_results.json
 ```
 
-If no decoded candidate passes its validation gate, the run still writes
+The default is a fresh run directory. To repeat diagnostics, add
+`--reuse-work-dir` with the same explicit `--run-id` and keep
+`--stop-before-test`. Only completed coordinates, covariances and Gram banks
+with matching SHA-256 input digests and file sizes are reused. An older run
+without manifests must rebuild these products. A locked run stops before
+Study A and Study B. A run that has started test evaluation cannot be reused.
+
+In an unlocked run, if neither primary decoder passes its gate, the run writes
 `report.json` (Study A, gates, inner-CV selection) to the volume and exits
 with `evaluation.status = skipped_no_candidate_passed_val_gate`.
 

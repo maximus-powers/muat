@@ -85,7 +85,7 @@ def test_markdown_has_no_local_links() -> None:
 def test_python_files_are_small_and_within_88_columns() -> None:
     for path in PKG.rglob("*.py"):
         lines = path.read_text().splitlines()
-        assert len(lines) <= 520, (path, len(lines))
+        assert len(lines) <= 500, (path, len(lines))
         long = [i + 1 for i, line in enumerate(lines) if len(line) > 88]
         assert not long, (path, long[:5])
         assert not [i for i, line in enumerate(lines) if line != line.rstrip()], path

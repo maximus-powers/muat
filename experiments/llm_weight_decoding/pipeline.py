@@ -32,6 +32,7 @@ _TLS = threading.local()
 
 Scorer = Callable[[Path, str], Mapping[str, float]]
 SKIPPED = "skipped_no_candidate_passed_val_gate"
+STOPPED = "stopped_before_test"
 
 
 class EvalSplitAccessGuard:

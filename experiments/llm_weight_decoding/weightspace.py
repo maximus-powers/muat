@@ -52,7 +52,8 @@ class CovarianceStore:
         if key not in self._cache:
             if len(self._cache) > 16:
                 self._cache.clear()
-            self._cache[key] = torch.load(self.path(*key)).to(device, torch.float64)
+            sigma = torch.load(self.path(*key), weights_only=True)
+            self._cache[key] = sigma.to(device, torch.float64)
         return self._cache[key]
 
     def pooled(self, layer: int, group: str, device: str = "cuda") -> torch.Tensor:
@@ -91,7 +92,7 @@ class AtomSource:
         self.cov = covariances
         self.tau = tau
         self.device = device
-        self.kind = "dense" if tau is None else f"protected_tau{tau:g}"
+        self.kind = "dense" if tau is None else f"protected_tau{float(tau)}"
 
     def deltas(self, name: str, readers: Sequence[Reader]) -> list[torch.Tensor]:
         w0 = self.anchor(name).to(self.device, torch.float32)

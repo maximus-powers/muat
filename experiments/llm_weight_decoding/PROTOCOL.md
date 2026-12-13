@@ -1,7 +1,8 @@
 # Analysis protocol
 
-Fixed before any GPU run. Every rule below is enforced in code; the module
-that enforces it is named in brackets.
+Version 0.2.0 revises direction fitting and scale calibration after the
+0.1.0 diagnosis. The six validation groups are reused for development.
+The confirmatory benchmark panel was never scored in that diagnosis.
 
 ## 1. Checkpoints
 
@@ -94,7 +95,7 @@ that enforces it is named in brackets.
   dense atoms `E_k = W_k - W0`, and protected atoms
   `E_k(tau) = (W_k - W0) S_d (S_d + tau S_notd + lam I)^{-1}` with `d` the
   checkpoint's strongest probe domain, `lam = 1e-4 * mean eig(S_d)`,
-  `tau in {0.5, 1, 2}`, solved by FP64 Cholesky. Vectors use raw deltas.
+  `tau in {1.0, 0.5, 0.1}`, solved by FP64 Cholesky. Vectors use raw deltas.
   [`operators.protected_factor`, `weightspace.AtomSource`]
 * All decoder fitting and diagnostics use per-tensor inner products under
   `<A, B>_S = tr(A S_pool B^T)`, collected once per dictionary.
@@ -102,21 +103,28 @@ that enforces it is named in brackets.
 
 ## 4. Decoder and the anti-collapse gate
 
-* `dW_g(b) = sum_k alpha_{g,k}(b) E_{g,k}`, `alpha_g(b) = A_g (b / s)`, one map
-  per tensor (layer and role aware), no bias, frozen positive scale `s` held
-  as a buffer. `b = 0` gives exactly the anchor. [`decoder.ZeroOriginDecoder`]
-* Closed-form ridge initialisation from each training target's metric
-  projection onto the atom span. [`decoder.fit_ridge_decoder`]
-* Selection on train only: ridge `lam in {1e-3, 1e-2, 1e-1, 1}` per
-  dictionary, and the single protected `tau`, maximise the mean held-out
-  `M_ii` of leave-one-lineage-group-out cross-validation inside the training
-  split (the held-out group's atoms are removed from the dictionary too; no
-  val or test checkpoint is touched). [`decoder.inner_cv_score`,
-  `selection.select_lambda`, `selection.choose_protected`]
+* Predict `alpha_g(b) = gain A_g (b / s)` with frozen feature RMS `s`,
+  no centering or intercept, and a shared nonnegative gain. Sum the
+  resulting atom contributions to obtain each tensor delta.
+* Project by solving the regularized per-tensor Gram systems. Divide each
+  training column by its global action norm before fitting the primary
+  direction. Ridge weights have mean one and equal mass per lineage.
+* Leave out one training lineage at a time, removing its atoms too.
+  Use equal lineage mass to calibrate one gain on pooled out-of-fold
+  predictions and minimize normalized action loss over ridge penalties
+  `{0.001, 0.01, 0.1, 1, 10, 100, 500}` and protected strengths. Prefer
+  higher mean matched cosine on ties. Recalibrate matched teacher
+  dictionaries at their parent's penalty. Freeze before validation.
+  [`selection.select_lambda`, `selection.freeze_and_gate`]
+* Raw controls fit unweighted targets on the first four penalties and
+  maximize mean lineage cosine. Compare both pairs on training folds and
+  development data as specified in [README.md](README.md). The lower bound
+  and direct span projection are training diagnostics only.
 * Gate, evaluated once on val for the frozen dense decoder and once for the
   frozen protected decoder, before any benchmark is scored, with
   `M_ij = cos_S(dW_hat(b_i), dW_j)` aggregated over all decoded tensors:
-  1. mean `M_ii > 0` in sample and on held-out checkpoints;
+  1. every predicted squared norm exceeds `1e-30` and mean `M_ii > 0`
+     both in sample and on held-out checkpoints;
   2. `M` is averaged to an equal-weight `G x G` lineage-group matrix and
      `T(pi) = mean_g M_group[g, pi(g)]`; `T(id)` must exceed the null mean
      and reach `p < 0.01` against all bijections of `S_G` (identity and
@@ -143,9 +151,10 @@ that enforces it is named in brackets.
 * Report R2, MAE and Spearman on test checkpoints, and held-out mean `M_ii`
   for reconstruction from each conditioning family.
   [`capability`, `runner.capability_study`]
-* Study A and the gate results are written to `report.json` even when every
-  gate fails. Study B then does not run (no refinement, no test pass) and
-  the report records `skipped_no_candidate_passed_val_gate`. [`runner.run`]
+* With `--stop-before-test`, only diagnostics and gates are written.
+  Otherwise Study A runs even if every gate fails. Study B requires at
+  least one full-dictionary primary decoder to pass its gate. A matched
+  teacher alone cannot open the panel. [`runner.run`]
 
 ## 6. Study B: generalist synthesis
 

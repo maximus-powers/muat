@@ -29,7 +29,7 @@ from .eval_benchmarks import aggregate_scores, summarize
 from .export import export_checkpoint, merged_state
 from .generation import accumulate_covariances, load_model, make_batches, score_panel
 from .operators import SafetensorsReader, trunk_entries
-from .pipeline import run_frozen_evaluation
+from .pipeline import assert_split_allowed, run_frozen_evaluation
 from .probes import teacher_topk
 from .refine import AtomMaterializer, refine
 from .screening import fetch
@@ -107,6 +107,8 @@ def _tune(method, grid, readers, ctx, export_dir, judge, grams=None):
 
 def study_b(cfg, judge: Callable, ctx: dict[str, Any]) -> dict[str, Any]:
     """Build candidates and comparators, then freeze on dev and test once."""
+    if cfg.stop_before_test:
+        raise PermissionError("development-only run")
     anchor, anchor_dir, dirs = ctx["anchor"], ctx["anchor_dir"], ctx["dirs"]
     pool, tr, readers, domains = ctx["pool"], ctx["tr"], ctx["readers"], ctx["domains"]
     teacher, b_star, gate_ok = ctx["teacher"], ctx["b_star"], ctx["gate_ok"]
@@ -138,7 +140,7 @@ def study_b(cfg, judge: Callable, ctx: dict[str, Any]) -> dict[str, Any]:
         dec = ctx["fits"][kind]["decoder"]
         mat = AtomMaterializer(
             [e[0] for e in entries], anchor, lambda n, s=src: s(*index[n]),
-            dec.A.detach(), dec.scale, b_star, top_m=cfg.top_m,
+            dec.A.detach() * dec.output_gain, dec.scale, b_star, top_m=cfg.top_m,
         ).cuda()
         refine_logs[kind] = refine(mat, a_model, fit_batches, steps=cfg.refine_steps)
         path = cfg.work_dir / "refined" / f"{kind}.safetensors"
@@ -191,6 +193,7 @@ def study_b(cfg, judge: Callable, ctx: dict[str, Any]) -> dict[str, Any]:
     sets = ctx["sets"]
 
     def score(path: Path, split: str) -> dict[str, float]:
+        assert_split_allowed(split)
         scores, rows_ = score_panel(path, sets[split]["items"], judge=judge,
                                     ifeval_check=ctx["ifeval"])
         label = f"{label_of.get(str(path), path.name)}:{split}"
