@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Your mission is to simplify information presented in longer sentences, making it
+  accessible without altering its meaning.
+- The goal is to condense complicated information into simpler phrases that are easy
+  to digest for a wide audience.
+- Your objective is to clarify dense information by rewriting it in plain English.
+  This enhances comprehension without changing essential ideas.
+- Simplify the provided sentences by using less complex vocabulary and straightforward
+  sentence structures while maintaining their essence.
+- The challenge is to take intricate descriptions and convert them into plain spoken
+  English that anyone can relate to easily.
+- This task requires you to transform intricate sentences into straightforward ones
+  by removing unnecessary details and confusing terms.
+- The task involves taking intricate sentences and simplifying them for better understanding.
+  Use basic vocabulary and sentence structures for improved readability.
+- The assignment requires you to translate complex phrases into everyday language,
+  achieving greater accessibility for readers while preserving the original meaning.
+- The challenge lies in converting hard-to-understand passages into easy English,
+  simplifying vocabulary and structure as needed.
+- The task involves dissecting complex statements and reconstructing them with basic
+  vocabulary and straightforward sentence forms.
+- The task is about taking longer, complex phrases and breaking them down into simpler
+  expressions that communicate the same ideas effectively.
+- You are tasked with making challenging sentences easier by avoiding jargon and ensuring
+  the meaning remains unchanged.
+- Your task is to break down complex texts into straighforward, easy-to-read sentences
+  focusing on clarity and simplicity of expression.
+- Your goal is to break down dense sentences and convey their essence in a clearer
+  and more direct way for better comprehension.
+- Rewrite the given statements using easy words and simpler structures so they are
+  easier to read without losing the original message.
+- In this exercise, you'll condense lengthy or complicated sentences into simpler
+  constructs that convey the same message clearly.
+- You will be simplifying text by choosing easy words and short sentences, helping
+  to convey the same ideas in a more straightforward manner.
+- You will revise complex or wordy explanations into clearer, shorter sentences for
+  better comprehension.
+- The purpose of this task is to rephrase complicated content into simpler language
+  for better comprehension, ensuring no significant details are lost in the process.
+- You will rewrite sentences to make them clearer and more understandable for a wider
+  audience, using simpler language.
+- You will reword intricate statements into simpler expressions, emphasizing clarity
+  and brevity while keeping the same message.
+- The challenge is to rewrite complex thoughts in a way that's more digestible for
+  anyone reading. Keep it concise and understandable.
+- The task involves simplifying a complex sentence into easier-to-understand language
+  while keeping its main idea intact.
+- The primary focus here is on making complicated ideas more approachable by using
+  everyday language in your rewrites.
+- You need to take a given sentence that might be hard to grasp and restate it in
+  simpler terms that anyone can understand.
+- The goal here is to break down complicated ideas and express them in plain English
+  that anyone can understand.
+- The task involves simplifying detailed sentences into concise and basic versions.
+  Ensure the underlying meaning remains intact as you do this.
+- Expect to rewrite sophisticated ideas in a format that is simple and straightforward
+  while ensuring that no essential meaning is lost in translation.
+- The aim is to take elaborate descriptions or explanations and present them in an
+  easy-to-read format, ensuring the main ideas are still clear.
+- You need to take a detailed sentence and rewrite it using simpler vocabulary and
+  clearer structure to make it more readable.
+- Reword sentences so they are easier to read. The aim is to keep the same meaning,
+  but use simpler vocabulary and structure.
+- The aim is to make difficult sentences more accessible by using common language
+  and reducing unnecessary details.
+- You will be focusing on rewriting sentences using plain language. The goal is to
+  make them accessible while ensuring that the core message remains the same.
+- The aim of this task is to make difficult sentences more approachable and easier
+  for readers without losing their main ideas.
+- The goal is to rewrite sentences that use intricate language and structures, making
+  them more digestible for readers who may struggle with complexity.
+- Your role involves changing hard-to-understand text into simpler phrases that express
+  the same thoughts clearly.
+- You need to transform complex phrases into simpler ones that anyone can read easily.
+  This involves shortening sentences and using common words.
+- The goal is to take a complex sentence and make it easier to understand through
+  simpler language and structure.
+- This activity requires you to make challenging sentences more reader-friendly by
+  simplifying their structures without losing key ideas.
+- Take the intricate parts of provided sentences and rephrase them in a way that is
+  clear for all readers, keeping essential details.
+- You need to rephrase a sentence to make it more accessible, using straightforward
+  vocabulary and cutting out unnecessary details.
+- The task is all about rephrasing difficult language into plain English while retaining
+  the essential meaning of the original text.
+- The goal here is to simplify written expressions by using straightforward language.
+  The emphasis should be on clarity and maintaining the essence of the original sentence.
+- Your job is to transform complicated sentences into simpler ones without changing
+  their core message, aiming for clarity.
+- The aim is to convert dense academic or formal writing into casual language while
+  preserving its original meaning and context.
+- Your job is to transform sentences into simpler forms. Focus on clarity and ease
+  of reading without changing the core message.
+- In this task, you'll be converting complex wording into clear and simple sentences,
+  preserving the original message throughout the process.
+- The task requires you to distill complicated language into straightforward expression,
+  making sure the important points are still conveyed well.
+ds_kwargs:
+  path: Lots-of-LoRAs/task933_wiki_auto_style_transfer
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task933_wiki_auto_style_transfer
+user_prompt_template: '{task_def}
+
+
+  {problem}'

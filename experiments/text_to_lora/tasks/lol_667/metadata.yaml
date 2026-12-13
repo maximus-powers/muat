@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- The challenge lies in connecting theoretical knowledge about business ethics with
+  practical scenarios presented in the questions, leading you to discern the right
+  answer.
+- Engage with questions that challenge your understanding of moral dilemmas in the
+  business world and choose the relevant answer that fits the ethical scenario described.
+- Engage in questions that challenge your grasp of ethical practices in the business
+  realm, testing your knowledge on stakeholder relationships and corporate responsibility.
+- The challenge will test your comprehension of how ethics intersect with business
+  practices, prompting you to think critically about the implications of moral decisions.
+- You will navigate through questions regarding ethical considerations in a business
+  context, where your responses must showcase clarity on policies such as affirmative
+  action or sustainability.
+- The focus is on dissecting questions that require a solid grasp of the ethical challenges
+  faced by organizations today.
+- You will engage with concepts in business ethics, analyzing scenarios to determine
+  which options best reflect ethical reasoning and decision-making.
+- This task requires familiarity with terminology and principles within business ethics,
+  as you identify the correct descriptions and definitions relevant to ethical behavior
+  in enterprises.
+- The task invites you to explore theoretical models of behavior within a corporate
+  framework and determine their relevance based on established ethical norms.
+- You will delve into the principles that guide ethical decision-making in businesses,
+  evaluating statements for their correctness based on learned concepts.
+- The task centers on questioning the moral implications of business practices and
+  understanding how various ethical theories can guide behavior in an organizational
+  setting.
+- Analyze questions related to the application of ethics in business practices, leveraging
+  your knowledge on topics such as stakeholder engagement and work-life balance.
+- The objective is to engage with complex ideas surrounding ethics in business environments,
+  requiring critical thinking and familiarity with relevant concepts.
+- In this task, explore foundational ideas in business ethics, assessing how they
+  apply to real-world situations faced by companies today.
+- This task involves critical thinking about the role of ethics in business decisions,
+  requiring familiarity with popular ethical models and theories.
+- This exercise involves synthesizing knowledge about moral dilemmas in trade and
+  identifying which statements accurately reflect established ethics concepts within
+  a professional setting.
+- Your task is to assess questions related to business ethics, requiring you to apply
+  your understanding of moral principles in a corporate setting.
+- You will need to engage with various ethical dilemmas and frameworks that inform
+  decision-making in the business environment.
+- This exercise hones your ability to address ethical quandaries faced by businesses,
+  demanding a solid grounding in principles that guide appropriate corporate behavior.
+- The focus is on clarifying what constitutes right or wrong behavior within a business
+  context, assessing your analytical skills in identifying proper ethical responses.
+- Concentrate on discerning nuances in ethical language within a corporate context,
+  where your insights can identify right from wrong amid complex scenarios faced by
+  businesses.
+- Delve into a series of inquiries that elucidate the role of ethics in fostering
+  responsible business practices, requiring you to think about both short-term gains
+  and long-term impacts.
+- This task challenges you to leverage your knowledge of ethics as applied in business,
+  focusing on how these concepts manifest in everyday practices.
+- Your task is to unravel complex ethical questions surrounding organizational behavior,
+  focusing on identifying the moral implications behind various actions.
+- The objective is to evaluate different aspects of ethics in business, focusing on
+  decision-making and behaviors that impact companies and stakeholders.
+- Reflect on questions addressing moral considerations in business strategies, aiming
+  to ascertain how these considerations shape operational practices within companies.
+- Explore scenarios related to business ethics, requiring you to apply your knowledge
+  effectively in identifying correct descriptions or definitions pertinent to ethical
+  issues faced by organizations.
+- Investigate the principles behind business ethics through thoughtfully presented
+  questions, requiring you to analyze and respond informedly based on ethical frameworks.
+- You will be evaluating queries on ethical practices in the business world, requiring
+  a grasp of key terms and principles in business ethics.
+- The objective is to evaluate various ethical statements and choose the one that
+  accurately reflects established business practices and theories.
+- In this task, your analytical abilities are put to the test as you navigate through
+  various aspects of corporate ethics and decision-making accountability.
+- The exchange revolves around ethics as applied to everyday business practices, highlighting
+  how such principles serve as guidance for responsible behavior.
+- Tap into your knowledge of moral responsibility within businesses and determine
+  which answers best reflect principles like social accountability and community engagement.
+- This activity will enhance your comprehension of key ethical issues that arise in
+  businesses, sharpening your judgment on matters where right and wrong are often
+  intertwined.
+- Navigate through the intricacies of business ethics by interpreting questions that
+  reflect real-life ethical challenges faced by organizations today.
+- Explore foundational concepts within business ethics as you address questions that
+  challenge you to apply these principles practically in various contexts.
+- You will be presented with inquiries about business ethics, and your responses should
+  reflect your understanding of key concepts like social responsibility and ethical
+  decision-making processes.
+- Responding to these questions will require you to apply your understanding of moral
+  principles specifically relevant to business operations and employee relationships.
+- You must utilize your grasp of ethical practices within business contexts to discern
+  the most accurate statements or definitions related to ethical challenges.
+- You are challenged to display your understanding of business ethics by addressing
+  various queries that explore moral issues encountered within corporate environments.
+- This task involves answering questions related to business ethics by applying your
+  understanding of ethical principles and practices in a corporate context.
+- The task involves examining key terms and principles related to business ethics,
+  using deductive reasoning to identify correct interpretations in context.
+- This exercise requires you to think critically about how ethical standards are upheld
+  in business, identifying correct answers based on your comprehension of these standards.
+- Expect to navigate complex ideas about ethics in business, discerning which statements
+  accurately portray the relationship between morals and professional conduct.
+- This is about evaluating different ethical frameworks and identifying which ones
+  apply to specific business contexts or dilemmas presented in the questions.
+- Your objective is to demonstrate your competence in identifying core principles
+  of business ethics while responding to queries that test your understanding of various
+  ethical dimensions.
+- Your task involves understanding concepts in business ethics, specifically related
+  to organizational behavior and morality in a business context.
+- The objective is to evaluate various scenarios and articulate which best represents
+  concepts in business ethics, emphasizing the decision-making aspect inherent in
+  ethical discussions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task667_mmmlu_answer_generation_business_ethics
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task667_mmmlu_answer_generation_business_ethics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- Analyze questions that explore various facets of sexuality, including physiological
+  responses and behavioral patterns, using your existing grasp of the subject matter.
+- You will explore various concepts related to human sexual behavior and physiology
+  through multiple-choice questions.
+- Delve into inquiries about sexual behaviors and attitudes, applying your understanding
+  from health education or psychological studies.
+- This task requires you to delve into inquiries concerning aspects of human sexuality,
+  employing a deep understanding of anatomy, psychology, and sexual function.
+- You will navigate inquiries that assess your understanding of how physiological
+  factors correlate with sexual behaviors and conditions.
+- In this activity, you're asked to respond to questions concerning topics in human
+  sexuality. Your responses should reflect an informed understanding of both psychological
+  factors and biological truths.
+- Engage with questions that explore various aspects of human sexual behavior, relying
+  on your insights from biology and cultural studies.
+- You are tasked with recognizing essential facts about sexuality by analyzing given
+  statements, emphasizing the need for a well-rounded foundation in sexual studies.
+- The task is to evaluate multiple-choice questions focusing on aspects of human sexuality.
+  It requires a good grasp of sexual health and behaviors to determine the most accurate
+  statements.
+- Use your understanding of sexual education and behavior to determine responses that
+  align with established principles regarding human sexuality.
+- You will be assessing statements regarding human sexuality and determining their
+  validity based on established research findings in the field. Critical thinking
+  is essential for this task.
+- This task requires familiarity with themes in sexuality, prompting you to reflect
+  critically on behavior and societal norms.
+- Your role is to navigate queries related to sexuality, ensuring you apply a holistic
+  understanding of cultural, psychological, and biological factors involved in sexual
+  health.
+- Engage in a cognitive exercise where you must match terminology and concepts from
+  human sexuality with appropriate illustrations or scenarios.
+- You are expected to reflect on fundamental issues in human sexuality and provide
+  informed responses based on established knowledge.
+- The exercise is centered around applying your knowledge of human sexuality to select
+  the relevant facts or concepts that best match the question prompts.
+- You will encounter various inquiries pertaining to human sexuality, requiring you
+  to utilize your understanding of concepts, terms, and conditions relevant to the
+  subject.
+- You need to examine statements related to human sexuality, using critical thinking
+  to determine which answer best captures the essence of the issue.
+- This task requires you to analyze scenarios or statements related to human sexuality,
+  employing critical thinking to match them with appropriate terms or situations.
+- You will need to respond to inquiries regarding human sexual anatomy and psychology,
+  highlighting the importance of accurate scientific knowledge in your responses.
+- Your job is to interpret various aspects of sexual health and interpersonal dynamics
+  as you navigate through related questions in this field of study.
+- The objective is to evaluate questions pertaining to human sexuality, requiring
+  familiarity with various aspects of sexual behavior and societal beliefs.
+- This involves scrutinizing an array of scenarios pertaining to sexual behavior and
+  medical conditions, using existing knowledge of these topics to inform your responses.
+- Utilize your expertise in human sexuality to answer questions that probe into physical
+  and psychological aspects of sexual relationships.
+- Task yourself with identifying accurate representations of human sexual dynamics
+  from a multi-faceted array of statements or scenarios provided for selection.
+- You will respond to inquiries focusing on sexual function and dysfunction, highlighting
+  your familiarity with human anatomy and psychological factors involved.
+- This task focuses on evaluating your grasp of physiological changes during sexual
+  activity and related anatomical functions.
+- This task analyzes perspectives on various sexual practices, so a nuanced grasp
+  of current debates around these topics is essential for effective responses.
+- You are tasked with answering queries that delve into human sexual behavior and
+  health, making use of definitions and clinical understanding of these themes.
+- This task requires a good understanding of human sexuality, including knowledge
+  of sexual response models and societal norms.
+- This activity encourages exploration into the realm of human sexuality through applied
+  knowledge of psychology, biology, and social ethics.
+- Equip yourself with a comprehensive understanding of sex education principles as
+  you address various questions regarding human sexuality.
+- Analyze questions about sexual health and relationships, using critical thinking
+  skills to select the best answer based on established facts and theories.
+- Engage with important themes in human sexuality through thoughtful consideration
+  of each question, ensuring your answers are rooted in established scientific understanding.
+- This task entails interpreting questions related to sexual identity, arousal, and
+  societal viewpoints, highlighting your ability to connect theoretical concepts with
+  practical situations.
+- Engage with thought-provoking queries that probe into various dimensions of human
+  sexuality, requiring an analysis of physiological and psychological components.
+- Use your expertise in human sexual health and behavior to thoughtfully select the
+  most fitting answers for given questions based on historical and modern perspectives.
+- Delve into questions about the physiological responses surrounding human sexuality
+  and the contexts in which they occur.
+- Your task involves grappling with complex sexual health issues presented in question
+  form, utilizing a well-rounded knowledge base to derive satisfying answers.
+- "You\u2019ll engage with topics in human sexuality, evaluating different claims\
+  \ or explanations and discerning which aligns most closely with common theories\
+  \ or studies."
+- Reflect on diverse scenarios presented through questions about human sexuality;
+  this requires a nuanced understanding of behaviors, health challenges, and cultural
+  contexts.
+- Engage with educational material surrounding human sexuality issues; apply your
+  knowledge to differentiate between factual statements and misconceptions.
+- The task is designed to test your grasp of human sexual behavior and societal norms
+  through questions that demand clarity in conceptual understanding.
+- This involves processing inquiries about sexual orientation, gender identity, and
+  societal norms, needing a well-rounded comprehension of these evolving concepts.
+- Your task is to analyze various statements about human sexual responses and theories,
+  applying relevant knowledge to identify the most appropriate assertions.
+- Analyze scenarios and questions regarding human sexuality that challenge your knowledge
+  of sexual health, behavior, and psychoanalytic concepts.
+- Your job is to apply insights into human sexuality and associated disorders to respond
+  accurately to posed questions within this thematic area.
+- The task encompasses recognizing key concepts in human sexual function, social stigmas,
+  and historical viewpoints affecting sexuality.
+ds_kwargs:
+  path: Lots-of-LoRAs/task714_mmmlu_answer_generation_human_sexuality
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task714_mmmlu_answer_generation_human_sexuality
+user_prompt_template: '{task_def}
+
+
+  {problem}'

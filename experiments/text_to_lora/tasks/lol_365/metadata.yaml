@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Perform an operation on the provided text where every vowel must be eliminated to
+  yield an output that consists exclusively of consonants.
+- Your job is to take a string and produce a new version that contains no vowels,
+  focusing on the skill of analyzing and transforming written content.
+- Engage in a string manipulation activity where you remove all instances of the vowels
+  from a given input, thus obtaining a condensed version made up of consonants.
+- Your role in this task is to transform a string by stripping away the vowel letters
+  while retaining the rest of the characters exactly as they appear.
+- You are to extract just the consonants from given strings, eliminating any vowels
+  present. This tests your ability to focus on specific letter categories.
+- This task revolves around processing strings to filter out vowels, resulting in
+  a consonant-only output. You need to recognize that 'y' is not included in vowels.
+- Approach the task by processing strings to clear out any vowel sounds, revealing
+  only the consonants left behind.
+- Here, you will engage in textual processing where the primary task is removing vowels
+  from a sequence of characters. Clarity in vowel identification is key to this endeavor.
+- The task at hand requires you to take strings of text and systematically eliminate
+  all instances of vowels. This means having clear recognition of the vowels when
+  they appear.
+- Remove all vowel letters from an input string provided to you, ensuring that the
+  final output highlights only consonant characters.
+- Your mission is to simplify the character input by erasing every instance of vowels
+  while preserving other letters intact.
+- This task involves textual analysis as you sift through a string to remove any letters
+  deemed as vowels, altering the overall composition of the input.
+- The goal here is to manipulate strings such that they exclude vowel characters entirely,
+  capturing your ability to edit language effectively.
+- You will refine character sequences by purging them of any non-consonant letters,
+  an exercise that tests your linguistic analysis skills.
+- "You\u2019ll need to eliminate specific vowel symbols from a collection of characters,\
+  \ resulting in a streamlined output that consists exclusively of consonants."
+- Your job is to take a sequence of characters and transform it by removing vowels
+  while preserving the integrity of the non-vowel content.
+- The challenge is to take given sequences of letters and refine them by removing
+  all instances of vowels while keeping other characters.
+- Your mission involves working with text strings and applying rules that dictate
+  which letters should be removed based on vowel classification.
+- Focus on the text provided as you work to eliminate all vowel letters from the strings
+  you receive.
+- This task involves filtering a string to exclude vowels. Pay attention to the characters
+  being removed to ensure an accurate outcome.
+- You are tasked with cleaning up a string by discarding vowels. You'll need to be
+  precise in identifying and excluding these specific letters.
+- The objective of this task is to take a string and filter it by removing every vowel
+  present. It demands a careful reading of the text.
+- Focus on a given line of text where your objective is to delete any vowel elements,
+  transforming it into a consonant-only format.
+- Engage with character strings while applying the rule of removing vowels, such as
+  'a', 'e', 'i', 'o', and 'u'.
+- You are asked to transform written text by removing letters defined as vowels from
+  a given string.
+- You will be tasked with refining a character sequence by identifying and omitting
+  the vowels, ensuring only consonants appear in your final output.
+- The task involves processing a string of characters by eliminating all vowels. This
+  requires an understanding of which letters are considered vowels.
+- The goal of this task is to alter strings by cutting out the vowels, providing an
+  output that only highlights the consonant sounds remaining.
+- Your objective is to parse through a series of letters and remove those identified
+  as vowels, narrowing down the content to non-vowel letters.
+- The focus here is on simplifying strings by cutting out vowels from them. Mastery
+  of this will improve your efficiency in handling text.
+- In this task, focus on how to edit character sequences by eliminating vowels, thus
+  honing your skills in identifying and sorting different types of letters.
+- In this activity, you will take a character string and strip it of vowels, which
+  include standard vowels like A, E, I, O, and U.
+- Engage with textual data by removing vowels from provided character strings. This
+  exercise improves your analytical reading abilities.
+- You are tasked with finding every vowel in the given strings and removing them entirely
+  while retaining all other letters intact.
+- This task challenges you to strip down a character sequence by excluding all vowels,
+  demonstrating your skills in text analysis and processing.
+- Your duty is to filter through an assortment of letters, discarding those marked
+  as vowels so that only the consonants are left intact.
+- Your responsibility is to revise provided strings by removing every vowel present.
+  Fine-tuning your awareness of vowels will facilitate this process.
+- You'll engage with various strings and remove all vowel characters from them. This
+  highlights not just text processing but also comprehension of letter dynamics.
+- Engage in this exercise where you'll take a string and methodically eliminate the
+  vowels to produce a refined version.
+- You are tasked with editing a string so that it contains only consonants by eliminating
+  every vowel character within the input.
+- You will engage in the process of vowel removal from textual strings, showcasing
+  your analytical skills in character recognition and manipulation.
+- "In this challenge, you\u2019ll refine a list of characters by discarding vowels,\
+  \ allowing you to focus on the structure formed by non-vowels."
+- In this task, you will deal with strings and focus on stripping away specific characters
+  categorized as vowels.
+- The task requires you to process a given string by extracting all non-vowel characters,
+  which tests your understanding of vowel identification in English.
+- This task entails taking a given string and modifying it by removing all vowels.
+  Careful attention to the characters is essential to properly execute this task.
+- Your responsibility is to analyze the given string and carry out the removal of
+  vowel characters systematically.
+- "You\u2019ll be undertaking the modification of strings by systematically taking\
+  \ out any vowel characters, culminating in pure consonant outputs for each input\
+  \ string."
+- Your task is to identify and remove all vowel characters from a provided string
+  of letters.
+ds_kwargs:
+  path: Lots-of-LoRAs/task365_synthetic_remove_vowels
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task365_synthetic_remove_vowels
+user_prompt_template: '{task_def}
+
+
+  {problem}'

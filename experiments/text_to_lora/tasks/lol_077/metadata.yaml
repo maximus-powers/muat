@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- Your goal is to synthesize information presented in text form into logical SQL queries,
+  accounting for all specified criteria and data requirements without missing key
+  details.
+- Utilize your expertise in Structured Query Language to develop a query from provided
+  natural language prompts regarding data selection criteria.
+- This task requires a deep understanding of relational databases, allowing you to
+  take complex English descriptions and distill them into concise SQL statements.
+- Your task is to derive coherent SQL instructions based on complex descriptions of
+  how different elements in a database should interact during data retrieval operations.
+- Engage with a set of detailed instructions regarding database transactions and synthesize
+  these into an accurate and functional SQL query.
+- The task at hand is designed for someone skilled in SQL querying. You must comprehend
+  multi-step instructions regarding data retrieval and formulate them into a correct
+  and efficient SQL statement.
+- You need to synthesize multiple steps outlined in a textual description into a single,
+  coherent SQL statement that accurately retrieves the desired information from a
+  database.
+- You are tasked with converting natural language requests into SQL code. This requires
+  knowledge of database concepts and querying techniques.
+- The task requires you to take a multi-step procedure described in plain language
+  and condense it into a coherent SQL statement that adheres to the specified conditions.
+- This exercise is centered around turning verbal requests for specific information
+  from databases into structured SQL queries while ensuring all parameters indicated
+  in the description are accurately reflected in your output.
+- You are expected to distill an English explanation into an SQL query that reflects
+  the operations needed on specified tables with corresponding criteria and conditions.
+- You are asked to create an SQL query based on a description of data selection and
+  manipulation. This task tests your comprehension of relational databases and SQL
+  commands.
+- Your task is to understand a series of requirements for gathering information from
+  a database and represent this understanding through an SQL statement reflecting
+  those requirements.
+- This task is about interpreting a summary of database actions and converting it
+  into a precise SQL command that achieves those actions efficiently.
+- Your task is to analyze narrative requests about data collection and articulate
+  a cohesive SQL statement that encapsulates all instructions provided. Mastery of
+  SQL operations is key in this process.
+- You will be crafting SQL statements based on detailed descriptions of how you should
+  gather and analyze data from different tables within a database.
+- This activity involves breaking down requirements presented in plain English and
+  converting them into a formal SQL statement capable of retrieving specific data
+  from one or more database tables.
+- Your responsibility is to parse English language descriptions of table relationships
+  and extraction conditions into well-structured SQL queries for accurate data retrieval.
+- This task requires you to understand detailed descriptions of data operations and
+  create a single SQL statement that meets all specified requirements. Familiarity
+  with SQL components like SELECT, FROM, and WHERE is essential.
+- You are expected to create a singular SQL query based on a detailed set of requirements
+  provided in plain language. Mastery of SQL concepts like SELECT, WHERE, and JOIN
+  is essential for this task.
+- Formulate appropriate SQL code based on descriptions that involve selecting and
+  filtering information from tables according to specified conditions. Understanding
+  relational databases will aid your execution.
+- Analyze multiple steps of data handling described in plain language, then articulate
+  these steps as a cohesive SQL command that executes the intended query effectively.
+- In this assignment, you will formulate SQL queries from given descriptions. It requires
+  an understanding of SQL syntax and the ability to analyze specific data retrieval
+  needs.
+- The task involves translating an English description into a corresponding SQL statement
+  that embodies the specified data retrieval operations.
+- Convert natural language instructions regarding database interactions into a precise
+  SQL statement. A strong grasp of SQL language structure will help you accomplish
+  this.
+- Your task involves synthesizing statements about what data needs to be retrieved
+  and formulating those requests into concise and correct SQL queries.
+- You are asked to distill a narrative description of data needs into an executable
+  SQL query. Focus on how to effectively select, filter, and group data as indicated
+  by the instructions.
+- "You\u2019ll be transforming descriptive phrases about query requirements into effective\
+  \ SQL syntax. Attention to detail will be vital in accurately capturing the intent\
+  \ of each step."
+- The task involves interpreting English descriptions to create SQL queries. You must
+  understand the structure of SQL statements and how to extract data effectively.
+- The main challenge lies in taking narrative descriptions of data selection and transformation
+  processes and translating them into accurate SQL commands for database interaction.
+- You are expected to identify key components of English descriptions regarding database
+  operations and reflect them accurately in corresponding SQL statements.
+- You are required to analyze given English sentences explaining how to retrieve specific
+  data from one or more tables and translate them into proper SQL syntax.
+- This task entails analyzing descriptive instructions related to relational databases,
+  both gathering and sorting information, then formulating them into one SQL query.
+- You are required to read a detailed series of instructions regarding data retrieval
+  from a database and convert those instructions into a single SQL query that encompasses
+  all steps.
+- The objective here is to take an English narrative that outlines steps to fetch
+  or manipulate data from tables and construct a valid SQL statement based on that
+  outline.
+- Your task involves deciphering English text detailing certain data inquiries and
+  crafting corresponding SQL commands that fulfill all stipulated requirements effectively,
+  utilizing proper SQL conventions.
+- You are expected to read through provided English statements about data processing
+  requirements and convert them into structured queries using SQL syntax.
+- The task requires you to understand how different database operations interact with
+  each other, allowing you to translate a complex English description into a streamlined
+  SQL statement that performs those operations.
+- Using an English description as your guide, your goal is to create a precise SQL
+  command that retrieves specified columns from a database while adhering to any conditions
+  mentioned.
+- In this exercise, you will take plain language requests related to data and formulate
+  corresponding SQL queries. This requires knowledge of SQL syntax and functions used
+  for querying databases.
+- You'll read an English narrative detailing how to extract and manipulate data from
+  database tables, then construct a singular SQL query based on that information.
+- In this task, you are required to interpret a complete set of instructions that
+  describe what data to extract and how. Use your understanding of SQL syntax to construct
+  a query that fulfills these instructions.
+- You are tasked with reading a sequence of instructions related to database queries
+  and crafting a corresponding SQL command that accurately captures the essence of
+  those instructions.
+- Convert plain language requests regarding dataset queries into formal SQL code,
+  reflecting all user desires for specific fields, conditions, or ordering of results.
+- This task focuses on understanding an English narrative about data retrieval and
+  constructing an SQL query that matches the demands of that narrative in an efficient
+  manner.
+- "Here, you\u2019ll encounter descriptions detailing how to navigate through tables\
+  \ and relationships in a database environment. Your job is to create an SQL query\
+  \ that adheres to these guidelines."
+- Given an English narrative detailing steps to extract information, your role is
+  to construct an appropriate SQL query that fulfills the described criteria.
+- The task requires you to capture complex instructions conveyed through descriptive
+  text and transmute them into an executable SQL statement capable of serving database
+  queries accurately.
+ds_kwargs:
+  path: Lots-of-LoRAs/task077_splash_explanation_to_sql
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task077_splash_explanation_to_sql
+user_prompt_template: '{task_def}
+
+
+  {problem}'

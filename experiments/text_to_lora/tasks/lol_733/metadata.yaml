@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- Delve into inquiries pertaining to critical themes of security, using your expertise
+  in social constructs and their implications for state actions or international relations
+  for effective choice-making.
+- Evaluate these questions about security studies, integrating your critical reasoning
+  skills to decide which option best captures the essence of scholarly perspectives.
+- You will be exploring ideas around peace studies, conflict resolution, and their
+  interplay within security frameworks. Familiarity with interdisciplinary approaches
+  can enhance your effectiveness in this task.
+- Analyze the provided scenarios related to global security issues. The goal is to
+  pinpoint the description that most accurately reflects established theories or practices
+  in the field.
+- Your task entails a deep dive into scholarly discussions within the domain of environmental
+  and traditional security, assessing how theories relate to practical scenarios faced
+  globally.
+- Your task is to delve into concepts from security studies and demonstrate your understanding
+  by selecting the most accurate statement that aligns with the given question.
+- Analyze various aspects of security issues such as weak states, perceptions of power,
+  and the implications of global interactions while discerning the nuances in interpretations.
+- Your task focuses on security theory evaluation, requiring you to draw upon your
+  understanding of institutional relationships and their impact on security policy
+  formation.
+- Assess various descriptions related to security studies, ensuring clarity in thought
+  as you differentiate between well-supported arguments and those that lack resonance
+  or truth.
+- You will engage with theoretical frameworks that inform our understanding of security
+  challenges. The goal is to dissect and evaluate which interpretations hold merit
+  in scholarly discourse.
+- This exercise is about synthesizing knowledge from different branches within security
+  studies. It encourages you to draw connections between theory, practice, and real-world
+  implications.
+- This task focuses on scrutinizing topics related to global security challenges.
+  You will utilize your comprehension of the subject matter to judge which responses
+  are fundamentally sound.
+- Your task encompasses scrutinizing important themes within security studies and
+  articulating which concepts fail to accurately represent the broader discourse.
+- Engage with material that seeks to uncover the dynamics of societal security and
+  conflict through a lens grounded in real-world examples and research findings.
+- The task invites you to scrutinize discussions around security principles and identify
+  which statement correctly reflects widely recognized views and academic arguments
+  in this field.
+- Your responsibility is to analyze statements in the context of security paradigms,
+  distinguishing those that accurately represent the dynamic field from those that
+  do not.
+- You are tasked with identifying key criticisms or trends within significant security
+  theories, evaluating their implications for understanding global security challenges.
+- Navigate through various claims related to security theory. The objective is to
+  discern which assertion most accurately represents the prevailing understandings
+  and conceptualizations shared by scholars.
+- Your objective is to distill complex ideas about international security into easily
+  assessable propositions and identify those that misrepresent key concepts.
+- Your examination will require evaluating statements that discuss national interests,
+  military strategies, and cultural influences on security practices worldwide.
+- You are tasked with evaluating statements from security studies and judging which
+  one stands out as inconsistent with established theories or principles.
+- Use your understanding of strategic studies to interpret queries involving key terminologies
+  and practices in the realm of international defense and diplomacy.
+- Investigate the development of key concepts in security theory. You're tasked with
+  evaluating assertions that capture important distinctions in perceptions of threat
+  and safety.
+- Consider the underlying motivations behind states' strategic choices; your analytical
+  abilities must reveal how these motivations inform the presented answers linked
+  to security issues.
+- This task requires a thorough understanding of security frameworks and the ability
+  to critically assess their alignment with real-world situations and challenges.
+- You are tasked with determining which options best capture significant theories
+  and frameworks in security studies, reflecting a grasp of current academic discourse
+  in this field.
+- In this exercise, you will consider questions about security dynamics. Use your
+  analytical skills to determine which option best articulates the essence of current
+  debates within the field.
+- This task requires critical thinking about nuanced concepts in security studies,
+  identifying which statements or definitions appropriately reflect theoretical positions.
+- Engaging with complex topics in security studies, this task invites you to critically
+  assess arguments that highlight tensions in how security is defined and pursued.
+- You will be evaluating various statements concerning security topics and determining
+  which one best encapsulates the primary issues involved. Knowledge of contemporary
+  security challenges is essential.
+- The task involves a thorough examination of different positionalities within conversations
+  on state power, conflict resolution, and societal safety.
+- Your task involves responding to questions related to security studies by identifying
+  the most accurate statements or facts on the topic.
+- Engage with key themes in security scholarship, reflecting on how different perspectives
+  align or diverge from accepted notions in the field.
+- The task requires a nuanced exploration of security theory. Assess each option based
+  on your understanding of how states interact and respond to various threats or challenges.
+- Your analysis will explore how evolving global threats influence academic discourse
+  in security studies while developing insights into potential frameworks for addressing
+  them.
+- Assess descriptions pertaining to the evolving landscape of international security
+  theory, focusing on how various ideologies shape responses to global challenges.
+- Engage with questions that explore various dimensions of security studies, requiring
+  you to analyze theoretical implications and trends in policy-making related to security.
+- Your analysis will delve into the dimensions of security that challenge traditional
+  assumptions, encouraging a broader understanding of what constitutes a threat or
+  a risk.
+- This involves synthesizing knowledge from various aspects of international relations
+  and assessing their implications on contemporary understanding of security challenges.
+- Engage with critical theory in security studies by evaluating diverse assertions,
+  thereby illustrating your understanding of critical thought in international relations.
+- Engage with pertinent questions about how international systems shape behaviors
+  within states, focusing on factors such as power transitions and solidarity among
+  nations.
+- Your focus will be on evaluating divergent approaches within security studies, assessing
+  their contributions to policymaking and international relations discourse.
+- This task requires an understanding of both theoretical frameworks and situational
+  analyses relevant to modern security challenges faced globally today.
+- The exercise involves reflecting critically on various academic viewpoints regarding
+  military engagement and economic strategies in promoting or undermining security.
+- Delve into issues that affect global stability and assess which explanations align
+  with historical evidence or prevailing thought in the field of security studies.
+- The task requires parsing through theoretical frameworks on humanitarian crises
+  and organized crime within state capacities; identifying these nuances is essential
+  for a comprehensive response.
+- Analyze the philosophical underpinnings of concepts like liberalism, terrorism,
+  and energy security within the scope of global relations and select supporting statements
+  accordingly.
+- This task involves investigating claims within the realm of security studies, with
+  an emphasis on discerning between valid and invalid points of view.
+ds_kwargs:
+  path: Lots-of-LoRAs/task733_mmmlu_answer_generation_security_studies
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task733_mmmlu_answer_generation_security_studies
+user_prompt_template: '{task_def}
+
+
+  {problem}'

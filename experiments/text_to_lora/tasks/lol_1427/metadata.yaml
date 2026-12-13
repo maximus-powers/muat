@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Based on the name of a country, you need to determine its geographical region from
+  a predefined list of world regions.
+- This task focuses on recognizing and assigning countries to their appropriate regions
+  around the world based on geography.
+- You will analyze the name of each country and reference your understanding of global
+  geography to specify its regional affiliation.
+- You are to apply your knowledge of political and geographical divisions here by
+  mapping country names to defined regions.
+- You need to recognize and classify countries by their geographical locations, identifying
+  the correct regional group for each country provided.
+- Your responsibility is to classify various countries by recognizing which part of
+  the world they belong to based on available data.
+- This requires familiarity with worldwide geography to decode where a country is
+  located based on its name alone.
+- Your task requires knowledge of world geography. You need to identify the specific
+  region of the world where a given country is located.
+- Your objective is to match each country with its corresponding location on the world
+  map based on regional boundaries.
+- You will identify which region fits each given country name, relying on a strong
+  understanding of world geography for accuracy.
+- This task demands awareness of geographic regions as you categorize individual countries
+  into broader areas on a world map.
+- Engage with this task by using your spatial reasoning skills to determine which
+  world region each listed country belongs to.
+- This exercise tests your ability to recognize which areas of the world various countries
+  belong to, drawn from your understanding of geography and global positioning.
+- This challenge tests your familiarity with world maps as you identify and assign
+  specific regions to different countries.
+- Your job is to navigate through the complexities of geographic regions by classifying
+  countries accurately based on their locations on the globe.
+- This assignment is about recognizing which parts of the world various countries
+  inhabit according to established geographic divisions.
+- This activity focuses on linking country names with their respective regions, emphasizing
+  familiarity with world geography.
+- You will demonstrate your understanding of geography by associating nation names
+  with their correct regional groupings on a map.
+- Utilize your familiarity with world regions to assign the correct geographical area
+  to each country provided in the inputs.
+- Use your familiarity with world geography to ascertain the correct region for each
+  listed country, reinforcing your understanding of international locations.
+- Identify the region on the map that corresponds to the given country name, utilizing
+  global geographical knowledge.
+- Determine the regional classification of a given country, allowing you to synthesize
+  your knowledge about geography and world landscapes effectively.
+- In this activity, you will match countries with their geographic regions, emphasizing
+  your understanding of world geography and continent definitions.
+- Classify countries into regions as per a standard geographical framework that outlines
+  their locations on a global map.
+- Using your knowledge, you will categorize countries into various regions, contributing
+  to a deeper understanding of world geography and its diversity.
+- Utilize your understanding of continents and regions to classify countries accurately
+  based on their geographic locations.
+- Harness your ability to correlate countries with their geographical regions to demonstrate
+  comprehensive knowledge of global geography.
+- Your task is to determine the geographical region where a specified country is located
+  based on your knowledge of world geography.
+- This task tests your geographic literacy by asking you to identify the region for
+  each country listed. Familiarity with world regions is important for success.
+- You will be tasked with determining regional boundaries as they relate to various
+  countries in order to provide a precise geographic classification.
+- Your job is to navigate through keywords related to global regions, attaching each
+  country listed to its rightful geographical context.
+- You are tasked with identifying which geographical region fits each provided country
+  name, emphasizing your grasp of international geography and spatial relationships.
+- You will need to leverage your knowledge of international geography to categorize
+  each given country by its respective region on the world map.
+- This activity challenges you to pinpoint the geographical area for each country
+  listed, demonstrating your understanding of global regional distinctions.
+- Assessing each country name is essential in determining its proper location within
+  a specific region on the map.
+- You are required to analyze a country name and determine its location on the global
+  map by associating it with an appropriate geographic region.
+- This task is about classifying countries into the appropriate geographic regions
+  they belong to, reflecting your familiarity with world geography.
+- Your task involves identifying which region of the world a given country belongs
+  to based on geographical knowledge.
+- The task involves identifying the geographical region of a given country based on
+  its name, highlighting knowledge of world geography.
+- In this task, you need to recognize which region a given country belongs to on the
+  map of the world.
+- Your goal is to categorize countries into their respective geographic regions, using
+  your knowledge of global geography.
+- This task requires you to pinpoint the geographical area that corresponds to a listed
+  country.
+- The objective is to categorize provided countries into their respective geographical
+  regions, utilizing knowledge about continents and cultural areas.
+- Your mission is to determine which region of the world corresponds to a specified
+  country name, drawing on your understanding of global geography and regional classifications.
+- Match countries with their corresponding locations on the world map by identifying
+  their global region based on their name.
+- You will identify the regions that each specified country belongs to, requiring
+  knowledge about the geographical landscape and how countries are grouped.
+- This exercise requires you to think about world geography and assign countries correctly
+  to their respective locations.
+- The objective here is to determine which region corresponds to a provided country
+  name based on established geographical classifications.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1427_country_region_in_world
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1427_country_region_in_world
+user_prompt_template: '{task_def}
+
+
+  {problem}'

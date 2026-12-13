@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- Take a look at a product review in English and classify it as either good or bad
+  based on whether it demonstrates an enthusiastic or discouraging viewpoint.
+- Assess the given English review to determine if it conveys a positive experience
+  or a negative one, paying attention to the phrasing and sentiments expressed.
+- "Your job is to decode consumer sentiments in product reviews, classifying them\
+  \ into two categories based on expressed feelings\u2014one for positive experiences\
+  \ and another for negative ones."
+- "Determine the nature of feedback provided by customers about products\u2014whether\
+  \ it depicts a favorable view (good) or an unfavorable one (bad)\u2014by closely\
+  \ reading their comments."
+- "You are expected to evaluate English-language reviews and classify them based on\
+  \ their tone\u2014identifying those that indicate good experiences versus those\
+  \ that reflect negative experiences."
+- You are tasked with understanding customer sentiments expressed in reviews and classifying
+  them as either favorable (good) or unfavorable (bad).
+- Determine the nature of product feedback by assessing the written reviews. A positive
+  sentiment denotes a Good Review, and a negative sentiment indicates a Bad Review.
+- Based on the detailed feedback in the reviews, identify if customers had a positive
+  experience or faced issues that led to dissatisfaction.
+- Review various customer feedback entries and assess whether they lean towards being
+  good reviews, which show approval, or bad reviews, which indicate displeasure with
+  a product.
+- Analyze English language reviews to ascertain their quality based on positive or
+  negative sentiments. Your decision should stem from how reviewers articulate their
+  experiences.
+- Your role involves understanding the emotional content of a product review to discern
+  if it reflects a happy experience or a negative one.
+- This task involves interpreting the feedback in product reviews. Categorize the
+  reviews based on whether they convey enthusiasm and praise or disappointment and
+  criticism.
+- Take time to understand different perspectives expressed in product reviews. Assess
+  whether these perspectives highlight positives that customers enjoy or negatives
+  that lead to dissatisfaction.
+- In this exercise, you are required to look at how reviewers feel about products
+  and classify their feedback as either positive or negative depending on their sentiments.
+- Engage with written product feedback to classify it into good or bad categories
+  by recognizing optimistic comments versus those that express criticism or disappointment.
+- Analyze written feedback about products and determine whether it reflects a beneficial
+  impression or negative critique regarding user experience.
+- Assess the tone of each review and label it appropriately based on customer satisfaction,
+  identifying good experiences and bad ones.
+- The task involves analyzing product reviews to determine their overall sentiment.
+  You will identify if the reviews are favorable or critical in tone.
+- Analyze reviews for products and classify them based on whether they express approval
+  or disapproval, focusing on key phrases that point to respectively good or bad experiences.
+- In this task, you will sift through written opinions on products to ascertain their
+  quality based on the sentiment conveyed in each review.
+- Read through various product evaluations and classify them according to whether
+  they illustrate a happy or disappointed customer perspective on their purchases.
+- Engage with written feedback on products and assess whether it leans towards praise
+  indicating a good experience or criticism reflecting a bad experience.
+- Your challenge is to gauge the sentiment in various product reviews, classifying
+  them as either positive (Good Review) or negative (Bad Review), based on how they
+  describe the product's performance.
+- "You will interpret and analyze reviews of products to establish each review\u2019\
+  s tone, marking them as either good reviews that praise or bad reviews that criticize."
+- Assess product reviews for their emotional impact, classifying them into two categories
+  based on whether they express joy and satisfaction or disappointment.
+- The task requires careful reading of product reviews to distinguish between positive
+  feedback that rates products highly and negative commentary that suggests poor performance
+  or quality issues.
+- After reading an English product review, identify if the feedback is generally positive
+  or negative based on the writer's tone and word choice.
+- Evaluate customer feedback to identify whether it leans more towards praise or criticism
+  of the products discussed.
+- Your task is to evaluate product reviews and classify them as Good or Bad based
+  on their tone. A positive tone indicates a Good Review, while a negative tone suggests
+  a Bad Review.
+- Your task is to analyze product reviews and decide if they are favorable or unfavorable.
+  This involves identifying positive or negative language within the reviews.
+- Determine the overall stance in product reviews, separating those that highlight
+  customer satisfaction from those indicating problems encountered.
+- In this evaluation task, focus on understanding the tone of customer feedback, labeling
+  reviews based on whether they represent good experiences or bad ones.
+- Analyze various customer sentiments described in reviews to label them according
+  to their positivity or negativity, understanding there are specific indicators for
+  both perceptions.
+- For this task, analyze customer feedback on products thoroughly. Classifications
+  should be made based on whether the review suggests a positive experience or highlights
+  problems with the product.
+- Analyze the tone of a product review to classify it as either a good review, which
+  expresses satisfaction, or a bad review, which indicates disappointment or criticism.
+- You will evaluate customer reviews to identify their overall sentiment, labeling
+  them as positive if they express satisfaction and negative if they express dissatisfaction.
+- Review the feedback given on products and decide if the sentiment is supportive
+  or critical. Your classification will help understand customer satisfaction levels.
+- Review customer comments on products to see if they convey positive emotions about
+  their experiences or negative frustrations.
+- Read through product reviews carefully and differentiate between positive feedback
+  and negative feedback. Your judgment should be based on the language used by the
+  reviewer.
+- Analyze consumer assessments for products. Your role is to identify whether these
+  assessments show positive sentiments related to satisfaction or negative feelings
+  due to lack of satisfaction.
+- Your objective is to assess the given product reviews and label them as either good
+  or bad, focusing on the emotional tone conveyed by the reviewer.
+- Analyze given product reviews and determine whether they reflect a satisfactory
+  experience (Good Review) or an unsatisfactory one (Bad Review).
+- Analyze given product reviews, focusing on the sentiment expressed. Determine if
+  the review reflects a good experience or a bad one.
+- Your task is to evaluate a product review and classify it as either positive or
+  negative based on the tone of the language used.
+- Your goal is to categorize the review as positive or negative by considering how
+  the writer feels about the product based on their comments.
+- "In this task, you'll analyze a product review to identify if it reflects satisfaction\
+  \ or dissatisfaction. Look for keywords that signal the reviewer\u2019s feelings."
+- Evaluate given product reviews by recognizing sentiments that denote appreciation
+  or criticism, interpreting whether the overall impression of the product is good
+  or bad.
+- Your responsibility is to read through several product reviews, assessing their
+  nature. Decide if each review indicates consumer satisfaction (Good Review) or frustration
+  (Bad Review).
+ds_kwargs:
+  path: Lots-of-LoRAs/task929_products_reviews_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task929_products_reviews_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

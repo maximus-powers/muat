@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- Your assignment involves producing a question that clearly corresponds to the specific
+  answer offered in the input context. Ensure logical connections are evident.
+- In this task, you will generate questions that connect clearly with the context
+  provided and can only be answered in one specific way.
+- Generate a question based on the provided details, ensuring it can be answered with
+  precision using just the input information, without outside knowledge.
+- Your goal is to formulate concise questions based on context that specifically lead
+  to one clear answer. Focus on clarity and relevance in your phrasing.
+- The goal is to create a focused question that can be answered using just the information
+  provided, ensuring a direct link to the answer.
+- This task emphasizes understanding the core details in the context, allowing you
+  to craft a precise question about them for precise understanding.
+- Using the provided context, design a question that seeks specific details, which
+  can be answered by the response given.
+- Reflect on the context presented and construct a well-formed question aimed at eliciting
+  the exact response indicated.
+- The task involves generating a specific question that correlates directly with a
+  provided answer, drawn from the context given.
+- Your role is to distill key details from the context into an effective question
+  format that accurately produces the specific answer outlined in the input.
+- Develop a question that captures the essence of the context and naturally points
+  to the specified answer without requiring any extra information.
+- Your responsibility is to formulate questions that reflect an understanding of the
+  provided context and pinpoint an exact answer without external information.
+- "In this activity, you\u2019ll craft targeted questions based on short texts. Each\
+  \ question should be crafted so it leads clearly to an expected response derived\
+  \ from the given information."
+- Generate a precise question that highlights key aspects of the context while ensuring
+  that it can be succinctly answered by the provided response.
+- This task emphasizes crafting concise questions that effectively connect given information
+  with its corresponding answer.
+- Using the provided context, your objective is to formulate a question whose answer
+  is explicitly stated in the input. This requires a good understanding of the context
+  presented.
+- This task involves formulating questions that elicit a precise answer from a brief
+  background statement.
+- Formulate an exacting question based on specific facts from your input. The generated
+  question should directly correspond to and lead to its intended answer efficiently.
+- Your task is to create a question based on a context provided, ensuring that the
+  answer to this question matches a specific answer given.
+- Your assignment is to generate tuned inquiries based on contextual clues that yield
+  responses directly linked to a provided answer.
+- Generate questions that connect closely with brief contexts. The intent is for these
+  questions to directly solicit an answer drawn from the shared information.
+- Craft a precise question taking cues from the surrounding context, such that your
+  generated question directly correlates with the provided answer.
+- Create a straightforward inquiry derived from provided content, designed so it can
+  be definitively answered by the detail supplied in your input.
+- Tasked with synthesizing data from given material, your goal is to produce a question
+  that harmonizes with and reveals the corresponding answer indicated in input.
+- You will need to create questions that are tightly aligned with specific details
+  within the context, ensuring they lead directly to the answer without deviation.
+- Generate a specific question that matches the answer provided. This requires you
+  to closely analyze the context and extract the relevant details.
+- You are expected to analyze given information and formulate a coherent question
+  consistent with providing an exact answer.
+- Analyze the provided context and construct a relevant question that can be answered
+  using the given response.
+- Reflect on the context and generate question prompts that pinpoint significant elements
+  allowing for easy identification of the correct answers.
+- The goal is to come up with a suitable question that has a straightforward answer
+  based solely on the input you've received. Focus on clarity and relevance.
+- Formulate questions that align precisely with the context provided, ensuring they
+  lead to the exact answer specified.
+- Focus on the details in the context to devise questions that make sense and seamlessly
+  guide towards the intended answer specified in your input.
+- This task requires you to create concise questions from contextual information so
+  they point straight to a predetermined correct answer.
+- Your task is to create a question based on a given context that leads directly to
+  a specified answer. Focus on ensuring that the question aligns closely with the
+  information provided.
+- Your job is to think critically about how to phrase a question derived from certain
+  information ensuring it leads directly to one correct answer as per the input instructions.
+- Focus on deriving an essential inquiry from pertinent contextual information in
+  order to lead directly toward an identified and clearly defined answer.
+- Develop a precise question that can be directly answered with minimal interpretation,
+  relying solely on what has been outlined in the input.
+- You need to design a question around a given statement or context that will naturally
+  point towards the expected answer without needing further elaboration.
+- You must construct a relevant question that utilizes the context provided and leads
+  directly to the stated answer without requiring further elaboration.
+- You must create an appropriate question to extract a direct answer based on the
+  provided context information.
+- Based on the supplied information, your job is to invent a question that will naturally
+  lead to the provided answer without needing any outside knowledge.
+- Create an inquiry about the given content, which will provide clarity by directly
+  leading to the defined answer.
+- Derive questions from contextual information in such a way that the responses are
+  clearly and directly contained in that information.
+- Analyze the given information and design a focused question that corresponds exactly
+  with the supplied answer, emphasizing clarity and relevance.
+- Generate a relevant question that can only be answered by the given answer, using
+  only the details available in the context.
+- This assignment requires you to utilize contextual knowledge to craft questions
+  that can lead unequivocally to a specified answer, showcasing your comprehension
+  skills.
+- Focus on crafting a clear and logical question from contextual clues, so that it
+  leads directly and solely to the outlined answer with precision.
+- This task requires you to synthesize a simple inquiry from given content, structuring
+  it in such a way that it directly elicits the intended answer.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1326_qa_zre_question_generation_from_answer
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1326_qa_zre_question_generation_from_answer
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- The focus here is on assessing your knowledge of marketing. Analyzing the context
+  provided will allow you to pinpoint relevant terminology and concepts in marketing.
+- This task leverages your familiarity with branding strategies and market positioning
+  to interpret queries accurately and arrive at optimal solutions quickly.
+- Your role involves critically reviewing marketing-related questions and selecting
+  answers that reflect a comprehensive understanding of market practices.
+- Your knowledge of marketing dynamics is tested as you assess different statements
+  to identify the most accurate reflection of terminology and practices in the field.
+- This task invites you to showcase your knowledge of essential marketing theories
+  and their applications through thought-provoking questions that mirror industry
+  challenges.
+- This task engages you with foundational principles in marketing. You'll draw from
+  what you know about the subject to identify suitable options related to various
+  queries.
+- Your task is rooted in examining concepts critical to understanding marketing. Leverage
+  your expertise to select responses that convey accurate understandings of these
+  concepts.
+- Address problems in marketing by leveraging your background in the discipline, focusing
+  on how different strategies impact decision-making and market behavior.
+- Your assignment is centered on evaluating your insights into marketing terms. Familiarity
+  with industry terminology and practices is essential for success in this exercise.
+- In this task, you'll engage with marketing terminology and principles. Understanding
+  fundamental ideas in marketing will help you choose the appropriate response.
+- Engage with inquiries about fundamental principles of marketing, needing a keen
+  understanding of various processes businesses use to reach consumers effectively.
+- Utilize critical thinking to evaluate various facets of marketing practices showcased
+  in questions while distinguishing between competing concepts effectively.
+- Engage with questions related to marketing topics, identifying essential theories
+  and practices. Your analytical skills in marketing will guide your selections among
+  the choices provided.
+- In this task, you need to exhibit your understanding of marketing terms and strategies
+  by selecting the option that best explains the concepts mentioned in each question.
+- The task focuses on assessing your grasp of the dynamic nature of marketing, particularly
+  how firms adapt their choices under competition and consumer influences.
+- Delve into various aspects of marketing through targeted questions, using your expertise
+  to determine the most accurate representation of concepts in your answers.
+- Your goal here is to navigate through various elements of the marketing domain,
+  employing analytical skills to discern the appropriate terminologies linked to the
+  given prompts.
+- Your task involves applying your marketing knowledge to answer questions related
+  to various concepts in the field. Each question will test your understanding of
+  marketing terminology and principles.
+- You will engage with questions requiring you to think critically about how consumer
+  perceptions and organizational structures influence marketing efforts.
+- Analyze each question regarding fundamental concepts in marketing and extract meaning
+  based on your foundational knowledge in order to pick the most fitting response.
+- Tackle questions referencing essential terminology and concepts in marketing, showcasing
+  your ability to connect theories with their practical implications.
+- "Engage in a series of inquiries focused on different facets of marketing, where\
+  \ you\u2019ll need to apply what you know to determine the right choice."
+- You are tasked with answering questions related to the fundamentals of marketing,
+  requiring an understanding of how different tools and strategies interact.
+- Prepare to analyze various queries about marketing concepts, applying critical thinking
+  about how these concepts interact within real-world contexts.
+- You are tasked with applying your knowledge of consumer behavior and marketing strategies
+  to correctly identify responses to common marketing inquiries.
+- This task involves understanding various concepts in marketing and determining which
+  statement aligns best with established marketing principles.
+- Explore fundamental marketing theories as you navigate through questions. Your aim
+  is to recognize accurate representations of strategies used by firms in various
+  market contexts.
+- Assess your comprehension of strategic marketing approaches by answering questions
+  that highlight important analytical concepts in the field.
+- Analyze each question with a focus on operational aspects of marketing strategies,
+  leading you towards an informed choice reflecting strong comprehension.
+- You will encounter various queries centered on marketing concepts, prompting you
+  to apply your knowledge in a precise manner.
+- This task engages your understanding of diverse aspects of marketing. Evaluating
+  scenarios and selecting the correct terminology is the heart of this exercise.
+- Review questions related to significant topics within marketing and apply your academic
+  or practical knowledge in the field to indicate which answer best corresponds with
+  each question's intent.
+- You need to think critically about established marketing practices and concepts.
+  Familiarity with industry-specific language and ideas will be essential for responding
+  accurately.
+- Assess multiple-choice questions focused on various aspects of marketing. Your goal
+  is to select the answer that best matches the information or concept being queried.
+- Your challenge lies in integrating key marketing theories with practical examples
+  presented in the questions to arrive at the best conclusions.
+- Evaluate inquiries that explore various facets of marketing, determining which choice
+  most accurately represents established marketing principles or practices.
+- Draw upon your expertise in marketing to evaluate different theoretical aspects
+  and select the correct explanation that fits each given question.
+- The task is centered around refining your knowledge in marketing by identifying
+  correct associations between concepts and their descriptions.
+- You must demonstrate your proficiency in distinguishing between various marketing
+  terms used within specific contexts while responding to explicit inquiries.
+- This task focuses on assessing your understanding of different marketing concepts.
+  You need to correlate questions with appropriate responses based on your insights
+  into marketing.
+- Your role involves interpreting various aspects of marketing theory, which will
+  test your knowledge on topics such as elasticity and market segmentation.
+- The focus is on exploring marketing mechanisms. You will utilize your knowledge
+  of product positioning, market leaders, and consumer perceptions to select the most
+  fitting answer.
+- Your role encompasses interpreting marketing-related questions effectively. Synthesize
+  what you know about branding, market analysis, and competitive strategies to choose
+  wisely.
+- Prepare to evaluate different aspects of marketing as you address inquiries surrounding
+  consumer satisfaction, pricing strategies, and market segmentation.
+- This task requires an understanding of specific marketing scenarios and concepts.
+  You should be familiar with various terms used in the industry to find the right
+  answer.
+- Analyze the questions focused on key marketing ideas and utilize your knowledge
+  to determine which statement aligns best with established marketing principles.
+- Delve into questions concerning marketing functions and strategies. Identify the
+  best answer that aligns with established practices within the marketing field.
+- You will be required to draw upon your knowledge of marketing fundamentals to identify
+  correct terms or definitions that align with given scenarios presented in questions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task720_mmmlu_answer_generation_marketing
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task720_mmmlu_answer_generation_marketing
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- The activity challenges you to connect different entities within a broad subject
+  by creating thought-provoking and non-ambiguous trivia questions based on established
+  facts.
+- In this exercise, you will create clear, single-focus trivia questions related to
+  specified categories. Your aim is to promote an understanding of various facts associated
+  with identified entities within those themes.
+- In this task, you aim to produce trivia-type questions rooted in distinct themes
+  or subjects, channeling knowledge into inquiries that can prompt thoughtful responses.
+- The goal is to formulate straightforward trivia questions that pertain to specific
+  subjects, demonstrating your understanding of the topic and relevant details.
+- This task requires you to generate clear and precise questions based on a defined
+  category, focusing on specific facts or entities that can spark curiosity and engagement.
+- The task centers on writing trivia questions that address distinct entities associated
+  with a broad theme, highlighting notable information while remaining easily understandable.
+- The focus is on creating exacting yet engaging inquiries that highlight relevant
+  details concerning entities associated with the provided category.
+- Formulate detailed trivia-style queries based on a broad range of topics. Your goal
+  is intuitive questioning that encourages responses grounded in factual knowledge.
+- Leverage your grasp of various subjects to formulate distinct trivia questions,
+  each aimed at enhancing knowledge through fun and challenging inquiries.
+- Your aim is to frame trivia questions in a way that they encourage critical thinking
+  and exploration of knowledge across varied themes such as organizations and awards.
+- For this task, you'll focus on a given topic and craft trivia questions. Aim for
+  clarity and relevance in each question, ensuring it works well within the context
+  of the specified category.
+- The aim here is to derive trivia-style inquiries based on a wide-ranging subject
+  matter. Questions should be crafted to elicit factual responses about specific elements
+  within that realm.
+- Assemble trivia questions based on detailed insights into specific topics, focusing
+  on clarity and relevance while engaging an audience with your prompts.
+- You need to design well-crafted trivia questions relevant to a specified category.
+  Thorough knowledge about the area will ensure your queries are pertinent and informative.
+- Your job involves generating concise questions that test knowledge of specific entities
+  within a category while remaining easily answerable by someone familiar with the
+  topic.
+- Engage in formulating straightforward and fact-based trivia questions that derive
+  from broad and diverse subject areas for better comprehension.
+- "The objective is to think critically within a designated category and produce non-ambiguous\
+  \ trivia questions. You\u2019ll need to tap into your knowledge or research skills\
+  \ to ensure the questions are valid and engaging."
+- Formulate non-ambiguous questions that relate to specific items or concepts within
+  a given category, requiring research for accuracy.
+- Engage your knowledge across various subjects by producing trivia questions that
+  ask about important figures and events linked to the specified category.
+- Your challenge is to craft relevant and precise questions aligned with various categories,
+  relying on factual understanding of history, culture, or science as applicable.
+- The objective is to form trivia questions about a defined subject area, focusing
+  on specific details and facts that would challenge someone's knowledge.
+- This task consists of creating trivia questions within a specific field. Your questions
+  should focus on clear entities or ideas and should stimulate curiosity and learning
+  about those subjects.
+- Generate interesting trivia-type inquiries based on defined topics or entities,
+  allowing for an exploration of diverse knowledge areas through well-thought-out
+  questioning.
+- Your goal is to produce trivia-type queries that unravel around certain entities,
+  sharpening focus on distinct elements through targeted questioning.
+- In this task, you will generate trivia questions related to a given category. Your
+  aim is to create clear and specific questions that can be answered factually.
+- You are expected to develop interesting trivia inquiries that spotlight unique attributes
+  or events connected to broader themes, calling for an understanding of practical
+  information.
+- Create stimulating inquiries across various disciplines that are tailored to draw
+  on existing knowledge while remaining accessible and interesting.
+- This task calls for your understanding of a range of topics to generate precise
+  and informative trivia questions that cater to diverse interests.
+- The task is to generate quiz questions that require an understanding of specific
+  themes, highlighting essential information within broader concepts.
+- Construct clear, fact-driven trivia questions that emphasize specific aspects within
+  a broader category. Thoughtfulness in content will enrich the questioning process.
+- This task requires you to generate insightful trivia inquiries centered around specific
+  subjects for a given category. It's important for each question to prompt thought
+  while providing an avenue for learning.
+- Formulate trivia questions without ambiguity, focusing on particular topics or entities.
+  Ensure that your questions stimulate interest and encourage further exploration.
+- This task entails writing trivia-style questions relevant to distinct topics within
+  given categories. Each question should be focused and precise, inviting deeper consideration
+  of the respective subjects.
+- Generate trivia questions that pertain to a specified category, drawing from knowledge
+  of the related entities and their significance in that field.
+- The task involves forming direct questions related to various subjects. It requires
+  a fact-based approach to ensure clarity and specificity in your inquiries.
+- Invent clear, relevant trivia-type questions using known entities from chosen categories,
+  emphasizing simplicity and direct understanding.
+- This task involves producing trivia questions from a wide range of categories, emphasizing
+  the ability to think critically about known information and formulate inquiries
+  that provoke thought.
+- Your mission is to craft specialty trivia questions that bring out knowledge about
+  particular items or concepts in a wider field. These inquiries should foster interest
+  and investigation.
+- Develop trivia questions that encourage exploration of specific subjects within
+  assigned categories, demanding precise and verifiable knowledge.
+- Formulate precise and informed trivia inquiries that shine a light on interesting
+  people or concepts within specified categories, enhancing overall understanding.
+- Your responsibility is to formulate informative questions pertaining to a wide topic,
+  making sure each question has an unambiguous answer that relates to recognized information.
+- This exercise challenges you to create trivia questions from several areas of knowledge.
+  Each inquiry needs to address a specific concept or detail in a way that encourages
+  exploration of the subject matter.
+- In this role, you will construct targeted trivia inquiries pertaining to particular
+  topics in different fields, ensuring each question is clear and stimulating for
+  those who engage with it.
+- Delve into a specified area of knowledge and assemble trivia-type questions. Ensure
+  these inquiries are distinct and accurately reflect the relevant facts or entities
+  of the domain.
+- Your task is to create trivia-style questions about specific topics or entities
+  based on a broad category. You should ensure that the questions are clear and not
+  ambiguous, drawing upon available knowledge.
+- Construct trivia questions that prompt interesting and factual answers, ensuring
+  the questions are focused on unique aspects of entities from the given categories.
+- This task requires you to formulate non-ambiguous trivia questions based on a given
+  broad category, which can include historical figures, organizations, or food-related
+  themes.
+- Task yourself with generating compelling trivia questions about a specific theme
+  or topic. Relying on both general knowledge and specialized information will be
+  crucial.
+ds_kwargs:
+  path: Lots-of-LoRAs/task901_freebase_qa_category_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task901_freebase_qa_category_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

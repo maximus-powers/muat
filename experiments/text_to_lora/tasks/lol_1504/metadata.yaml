@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- Evaluate the language used in tweets and draw out one phrase that clearly demonstrates
+  hatefulness or offensiveness.
+- Review the given tweet and isolate a phrase representing hate speech or offensive
+  remarks, demonstrating sensitivity to harmful rhetoric.
+- The job involves engaging with tweets critically, identifying phrases that contribute
+  to harmful narratives about individuals or communities.
+- Extract a single phrase from a tweet that embodies hate or offense, showing the
+  ability to recognize harmful expressions in social media communication.
+- The goal is to read and interpret tweets critically, locating segments of text that
+  demonstrate hostility or derogatory terms aimed at specific communities.
+- You are tasked with highlighting sections of tweets that exhibit extreme viewpoints
+  or hate speech, ensuring a focus on what makes them offensive within the text itself.
+- Your objective is to identify an excerpt from the tweet that qualifies it as displaying
+  hate speech or offensive commentary.
+- Identify one particular phrase in the tweet that can be classified as hate speech
+  or offensive. This requires an understanding of social implications related to language.
+- This task requires the ability to discern phrases in tweets that convey aggressiveness
+  or prejudice, emphasizing skills in critical reading and sensitivity to offensive
+  terms.
+- You are tasked with finding a particular phrase in a tweet that reflects hate speech
+  or offensiveness. This involves evaluating the language critically.
+- Scrutinize the contents of a tweet to locate a phrase that qualifies as hateful
+  or offensive. This task requires linguistic awareness and contextual understanding.
+- From the provided tweet, extract any phrase that conveys racism, sexism, or other
+  forms of intolerance. This task engages your comprehension of sensitive language
+  issues.
+- This task requires you to sift through a tweet and highlight the part of the message
+  that can be interpreted as hate speech or offensive remarks.
+- In this exercise, you will evaluate tweets with potentially harmful content and
+  highlight phrases that demonstrate that harmfulness.
+- Your task is to isolate particular phrases from tweets notorious for promoting negativity
+  or discrimination, demanding clarity in judgment regarding social discourse.
+- Examine each tweet closely and identify one key phrase that stands out as hate speech,
+  emphasizing your ability to recognize and articulate socially damaging language.
+- Your role is to read tweets and identify one phrase within them that reflects hateful
+  or disrespectful language.
+- In this task, you will extract a specific phrase from tweets that embodies hate
+  speech or offensive content.
+- You are required to read and interpret tweets, then pinpoint specific phrases that
+  contribute to hate speech or offensive messages.
+- Delve into the text of tweets to extract specific harmful phrases representing hateful
+  attitudes, which sharpens your critical thinking about language use.
+- Evaluate tweets for any expressions that are detrimental or insulting, pulling out
+  key phrases indicative of hate speech for heightened social awareness.
+- Analyze social media messages for evidence of bias or hate-filled rhetoric by isolating
+  particular phrases that suggest contempt towards certain groups.
+- This task requires you to parse through tweets and extract a phrase that can be
+  classified as hate speech. Focus on finding one clear example from the text provided.
+- In this task, you will need to find and report a specific phrase from the tweet
+  that stands out as offensive or derogatory, applying your knowledge of respectful
+  discourse.
+- Examine the provided tweet and highlight a specific phrase that conveys hate or
+  offense. This requires an understanding of derogatory language and its implications.
+- Analyze a tweet for hate speech content, identifying a separate part that exemplifies
+  offensiveness. Your skills in language comprehension will be important here.
+- Examine tweets closely and pinpoint any phrases that could hurt or offend others.
+  The goal here is to select one specific phrase as a representative example.
+- Examine the provided tweet and retake focus on a specific excerpt that encapsulates
+  hate speech or offensive commentary, using your analytical skills.
+- In this assignment, you'll read tweets and search for expressions of hate or offense
+  within them. Identify a specific phrase that serves as an example of such language.
+- The task involves reviewing a tweet to identify a specific phrase that qualifies
+  as hate speech or is offensive in nature.
+- Your mission is to analyze tweets for language that could be harmful or derogatory.
+  Identify one explicit phrase in the text that makes it qualify as hate speech.
+- Analyze the wording in tweets to find a phrase that demonstrates hate-filled sentiment
+  or offensive language.
+- Your task is to review a tweet and identify any offensive remarks within it. You
+  need to select one particular phrase that stands out as hate speech.
+- You'll be tasked with reading various tweets and isolating phrases indicative of
+  offensive content. Focus on extracting just one phrase to represent this sentiment.
+- You need to extract a phrase from a tweet that exemplifies hate speech or offensiveness.
+  This involves careful reading and interpretation of the tweet's content.
+- Review the provided tweet and highlight words or phrases that make it objectionable
+  or hateful. The focus here is on understanding harmful expressions in communication.
+- Evaluate tweets carefully to find expressions of intolerance, extracting specific
+  phrases that highlight offensive sentiments directed at groups or individuals.
+- Review the tweets provided and locate a single phrase that is hateful or offensive.
+- Your task is to identify specific phrases in tweets that contain hate speech or
+  offensive language.
+- Delve into tweets and extract any phrasing that might be categorized as hate speech.
+  Consideration of societal impacts and meanings will guide your analysis.
+- Work with tweets by scrutinizing them for toxic phrases indicative of hate speech
+  while considering the broader implications of such language in society.
+- Your responsibility is to locate and relay a phrase from the tweet that epitomizes
+  offensive language, highlighting your sensitivity to disparaging terms.
+- This task involves analyzing a tweet for potentially offensive or hateful language.
+  Your goal is to identify and extract a specific phrase that embodies the hate speech
+  or offensive content.
+- The task requires identifying offensive or hate speech phrases within a provided
+  tweet, demonstrating familiarity with harmful language.
+- Look at the provided tweet and select a specific wording that expresses hate or
+  offense, indicating your familiarity with language's impact on society.
+- You are tasked with identifying language within tweets that incites hate or offense
+  and providing a representative phrase from the text.
+- Your responsibility is to distill a tweet down to its offending language, showcasing
+  the phrase that reflects hate speech or offense.
+- The main objective is to find and highlight a single phrase from each tweet that
+  evokes hate or offense, showcasing your critical analysis skills in language.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1504_hatexplain_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1504_hatexplain_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

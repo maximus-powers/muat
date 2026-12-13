@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- In this assignment, you'll restructure disfluent questions to ensure they pose their
+  inquiries effectively without any distractions.
+- The task is centered around rewriting jumbled questions into well-formed sentences
+  that accurately convey the original query's intention.
+- This task asks you to express awkwardly worded questions in a clear format that
+  retains the original message without confusion.
+- In this exercise, you will take fragmented questions and revise them so they ask
+  clearly and directly what the inquirer intends.
+- The task is designed for you to practice editing skills by converting hesitant or
+  unclear questions into polished and professional formats.
+- Your assignment is to distill unclear or convoluted questions down to their core,
+  producing a clean and concise version suitable for straightforward communication.
+- You will be focusing on enhancing the form of disfluent questions, making them easier
+  to grasp for the reader.
+- You will be tasked with clarifying and correcting awkwardly framed inquiries so
+  they effectively express the intended question without ambiguity.
+- Your job is to take a question that has awkward phrasing or filler words and turn
+  it into a straightforward, properly structured question.
+- "In this task, you\u2019ll be focusing on transforming questions filled with verbal\
+  \ clutter into concise queries, ensuring they are expressed cleanly without superfluous\
+  \ elements."
+- You need to improve the phrasing of questions that are awkward or disfluent, transforming
+  them into clear and concise inquiries.
+- You will enhance the clarity of fragmented questions by reconstructing them into
+  proper forms without changing their fundamental meaning.
+- You will convert unpolished questions, which may include hesitations or unnecessary
+  words, into straightforward and appropriate questions.
+- You are required to edit questions that have verbal fillers or interruptions, ensuring
+  they flow smoothly while maintaining their original intent.
+- Your task requires you to process questions that lack fluency due to interruptions,
+  focusing on restructuring them so they articulate their intended inquiries clearly.
+- Work to smooth out awkwardly stated questions by identifying interruptions and restructuring
+  sentences for improved clarity.
+- The focus here is on recognizing disfluencies in questions and rephrasing them to
+  enhance clarity while maintaining their original intent.
+- Engage in the task of turning jumbled questions into proper queries that effectively
+  convey what is being asked without confusion.
+- The objective is to convert fragmented questions into organized and articulate forms,
+  enhancing their overall communicative power.
+- You are required to take a disfluent question, which has unnecessary words or confusion,
+  and transform it into a direct and coherent inquiry.
+- Your aim is to clarify confusing or awkwardly-worded inquiries by restructuring
+  them into effective and properly formatted questions.
+- The assignment focuses on enhancing clarity by transforming confusing or awkwardly
+  phrased questions into fluent, easily comprehensible forms.
+- You need to rephrase questions that contain hesitations or filler words into concise
+  and straightforward questions that are easy to understand.
+- In this exercise, you will refine poorly articulated questions to improve their
+  flow and logical structure, making them easier to navigate.
+- Your focus will be on identifying disruptions within a question and smoothing out
+  its structure for better communication.
+- You will be correcting questions that contain hesitations or digressions, focusing
+  on crafting a version that is neatly formulated and easy to follow.
+- This task asks you to identify the main idea of a poorly phrased question and restate
+  it in a clear and proper manner, removing any disfluency.
+- Engage in the process of clarifying disfluent or awkwardly worded questions so that
+  they can be easily understood by readers.
+- The task involves refining and clarifying disfluent questions into properly formed
+  ones, enhancing their clarity and coherence.
+- The task entails refining questions that are cluttered with interruptions, transforming
+  them into concise and direct forms.
+- In this activity, your objective is to refine the wording of confusing inquiries
+  while preserving their underlying intent for better clarity.
+- Help make sense of cluttered questions by reformatting them into standard language,
+  thereby facilitating better communication.
+- The main idea of this task is to refine poorly constructed questions into clear
+  asks that can be easily understood by the audience.
+- This task involves transforming disfluent questions, which may include hesitations
+  or corrections, into clear and grammatically correct inquiries.
+- Your goal is to ensure that each disfluency in a question is appropriately handled,
+  resulting in a direct and understandable format.
+- Your role involves the skillful transformation of disfluent sentences into polished
+  questions that flow naturally.
+- The goal of this task is to distill complex, unclear questions into straightforward
+  inquiries by carefully rephrasing them for better communication.
+- This task asks you to edit questions that have unnecessary verbal distractions,
+  correcting them to reflect their intended meaning without confusion.
+- This task requires you to streamline questions that have been poorly articulated,
+  ensuring they sound natural and engaging.
+- You will need to streamline any disfluent questioning by adjusting awkward phrasing,
+  producing a smoothly articulated question as a result.
+- This task involves improving the fluency of disjointed questions by editing out
+  hesitations and streamlining their content.
+- The task involves refining questions that contain interruptions or unclear phrases
+  into their correct, fluent forms for better clarity.
+- "You\u2019ll be working on adjusting the phrasing of awkwardly asked questions so\
+  \ they are concise and reflect their intended queries more directly."
+- The goal is to streamline disfluent questions, making them coherent by eliminating
+  unnecessary words or phrases that disrupt their clarity.
+- This task entails clarifying verbose or awkwardly constructed inquiries, leading
+  to concise and appropriate question forms.
+- Engage with various flawed question structures, focusing on restoring grammatical
+  accuracy and directness for clearer comprehension.
+- In this task, you will convert jumbled or hesitant questions into direct and fluent
+  questions that can be easily understood.
+- Your task is to review disjointed questions and reformulate them into polite, coherent
+  inquiries devoid of interruptions or fluff.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1622_disfl_qa_text_modication
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1622_disfl_qa_text_modication
+user_prompt_template: '{task_def}
+
+
+  {problem}'

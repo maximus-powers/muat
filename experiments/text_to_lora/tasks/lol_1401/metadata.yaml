@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- You need to produce a statement that reflects a relevant fact related to both the
+  question and answer, which helps in understanding what is being discussed.
+- Your task involves thinking critically about how certain facts can logically connect
+  to and support the given answer for a specific question.
+- The task revolves around producing concise clarifications that assist in comprehending
+  how a particular answer is reached.
+- Produce concise factual statements that are informative, linking specific knowledge
+  directly back to the subject of the question and its resolution.
+- Using the question and its corresponding answer, your role is to craft a statement
+  that presents useful information related to the inquiry.
+- You will create an explanatory statement that ties together elements of knowledge
+  derived from the question and its associated answer.
+- Craft meaningful statements that elaborate on connections or principles underlying
+  both the posed question and its supplied answer for enhanced understanding.
+- This task emphasizes linking scientific or general facts to specific inquiries,
+  enhancing knowledge application.
+- Your task is to create factual statements that relate to provided questions and
+  their corresponding answers, using logical connections.
+- The objective is to articulate a relevant fact that supports understanding of the
+  relationship between the query and its corresponding answer.
+- The challenge here is to connect knowledge with inquiry by expressing a relevant
+  fact that arises from the given question-answer context.
+- Create informative statements grounded in common knowledge that aid in clarifying
+  the answers to various questions.
+- Your task involves generating an informative sentence based on a given pair of question
+  and answer, emphasizing relevant knowledge that supports them.
+- Create an explanatory sentence that offers concrete details aligning with the answer
+  while addressing the underlying question's concept.
+- Create an informative fact based on a given question and its answer, enhancing comprehension
+  of the subject at hand.
+- Based on the given question and answer, you will generate a useful fact that clarifies
+  or explains the underlying concept involved.
+- Analyze the relationship between a question and its answer to formulate a relevant
+  fact statement that supports the answer.
+- Produce a statement based on factual insights that can clarify motivations behind
+  questions and their respective answers, using general knowledge principles.
+- Develop an instructional fact that aids in answering the question through logical
+  reasoning by highlighting relevant knowledge from various fields.
+- Your task is to read a question and its given answer, then create a factual statement
+  that relates to them.
+- Respond by synthesizing ideas from paired questions and answers into coherent fact
+  statements that enrich overall comprehension of each scenario.
+- Provide an insightful fact based on your knowledge about how it connects directly
+  with the content of both the question and its answer.
+- Produce a clear fact statement that encapsulates relevant information tying together
+  the query with its response, fostering understanding of their connection.
+- Formulate a relevant fact that can act as a bridge between the posed question and
+  its corresponding answer, making their relationship clearer.
+- Your assignment is to create factual statements that enhance understanding by linking
+  questions explicitly with their corresponding answers.
+- Your goal is to summarize essential knowledge related to the question, effectively
+  linking it with the correct answer for further comprehension.
+- Identify and articulate supportive facts that connect directly to each given question
+  while reinforcing its answered element.
+- Think about essential characteristics or behaviors related to the topic to express
+  in a way that aligns well with both the question and its answer.
+- The task requires you to articulate factual information that contributes to a deeper
+  understanding of how the answer responds to the question asked.
+- You are required to extract key information from the question-answer pair and articulate
+  it as a useful factual statement.
+- You need to identify key facts that can provide additional insight into the question
+  asked, making sure they relate directly to the given answer.
+- Generate a concise factual statement that connects key information from both the
+  question and answer while enhancing understanding of their relevance.
+- Your job is focused on creating a concise fact that encapsulates an important concept
+  tied to both the question and its answer provided.
+- Your task is to generate a factual statement that relates directly to a given question
+  and its corresponding answer.
+- Your task is to extract a useful fact that relates directly to the given question
+  and answer pair, providing additional context or clarity.
+- Your task involves crafting meaningful statements from the information contained
+  within questions and answers to provide clarity on topics discussed.
+- Utilize critical thinking to form succinct factual explanations based on the context
+  established by the question and its response.
+- Analyze both the question and answer to produce a relevant statement that clarifies
+  or explains the subject matter.
+- This task requires you to synthesize information from a question and its answer
+  into a clear-cut factual sentence that highlights their connection.
+- You must generate significant and relevant facts, bolstering comprehension of concepts
+  tied to specific question-answer pairs.
+- The objective is to identify relevant facts that clarify how specific knowledge
+  informs responses, fostering comprehensive understanding of each question-answer
+  pair.
+- You need to create an informative statement that connects the question to the answer
+  by outlining relevant knowledge or principles.
+- Your role is to extract and articulate a fact that is instrumental in deepening
+  the understanding of how the specified question relates to its answer.
+- The goal is to formulate a factual statement that links the context of the question
+  with its answer, enhancing clarity and understanding.
+- The aim is to create fact statements that are not only relevant but also enhance
+  understanding of how the answer addresses the question posed.
+- From the information in the question and answer, formulate a concise fact that aids
+  in understanding the topic discussed.
+- Formulate a relevant piece of information that serves as a background or context
+  for understanding how the answer relates to the question.
+- Generate a fact statement from given pairs by connecting information meaningfully
+  to deepen comprehension of the discussed issue.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1401_obqa_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1401_obqa_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

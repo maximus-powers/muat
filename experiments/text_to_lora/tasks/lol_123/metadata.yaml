@@ -1,0 +1,142 @@
+assistant_prefill: ''
+descriptions:
+- "The focus of this activity is on organizing data residing in dictionaries according\
+  \ to clearly defined keys. It\u2019s important to maintain clarity in sorting rules\
+  \ while processing negative and positive values."
+- As part of this task, you are asked to systemically organize data from dictionaries
+  by applying sorting techniques focused on specified numerical keys.
+- Your goal is to organize a list of dictionaries by examining the values associated
+  with their keys. You'll sort primarily by one key and resolve ties with another
+  key when necessary.
+- In this task, you'll arrange dictionaries so that they are displayed in ascending
+  order based on particular numeric keys while respecting defined sorting conventions.
+- You will be tasked with sorting a list of dictionaries. The main criteria are the
+  values associated with the 'first' key, with ties resolved by the 'second' key.
+  Make sure to give priority to negative numbers.
+- This task tests your ability to handle data structures like lists and dictionaries
+  by requiring you to sort them based on two levels of key-value comparisons.
+- The aim here is to take a series of key-value pairs found in dictionaries and arrange
+  them based on your analysis of selected numerical keys, focusing on both primary
+  and secondary elements for sorting.
+- You will work with dictionaries that contain pairs of keys and values. The goal
+  is to sort these pairs according to defined numerical criteria.
+- The objective is to take a list of dictionaries and arrange them in order based
+  on two specific keys. Negative values take precedence over positive ones in the
+  final arrangement.
+- You will analyze a list comprised of dictionary entries, assessing their numeric
+  properties so you can sequence them accurately from smallest to largest under specified
+  rules.
+- In this task, you need to put dictionaries into a specific order, focusing on their
+  'first' and 'second' values. The organization should start with lower numbers and
+  handle negatives appropriately.
+- This task requires an understanding of how to evaluate dictionary entries based
+  on their numerical keys for effective sorting.
+- "Engage in ordering a collection of dictionary entries using defined criteria related\
+  \ to their numerical aspects \u2013 with specific focus given to prioritizing negative\
+  \ over positive numbers while utilizing multiple keys for sorting."
+- This task focuses on organizing data. You need to identify how to sort dictionaries
+  by their numerical attributes while accounting for both primary and secondary sorting
+  criteria.
+- The objective is to sort multiple dictionaries according to their 'first' key, handling
+  negative values first. If two dictionaries share the same 'first' key, the 'second'
+  key will guide the sorting process.
+- This task requires you to focus on the values within dictionaries and arrange them
+  from the smallest to largest, ensuring negative numbers are placed before positive
+  ones.
+- Take lists that represent structured data and refine their order based on specific
+  given parameters. Grasping how these parameters interact is crucial for success
+  in this task.
+- This task challenges you to arrange items in a given list of dictionaries using
+  logic related to two numerical keys, emphasizing an ordered approach from lower
+  to higher values.
+- "In this task, you\u2019re set with the responsibility of arranging dictionary records.\
+  \ Mastery over basic sorting principles will be essential as you work through various\
+  \ numerical entries."
+- You need to assess and reorganize a group of dictionaries by specific criteria set
+  forth in their key-values, leaning on your knowledge of numeric ordering principles.
+- Engage with a set of dictionaries and utilize your skills in sorting them according
+  to specific numeric criteria. This involves critical thinking about how numbers
+  relate and compare.
+- The task requires you to process a list of dictionaries, applying sorting principles
+  based on numerical values within them while observing certain order conditions for
+  consistent results.
+- This exercise challenges your ability to process lists containing dictionary records
+  by structuring their arrangement through clearly outlined numeric order preferences.
+- As part of this task, you will engage with distinct pairs of values within dictionaries.
+  Your challenge lies in comprehensively sorting these entries while adhering strictly
+  to defined ordering protocols.
+- In this activity, you'll navigate through lists of dictionaries and sort them by
+  important keys, ensuring that your approach accounts for ties in value appropriately.
+- Your challenge here is to put together an ordered list from given sets of dictionaries.
+  Focus on comparing numerical values primarily located under specified keys while
+  ensuring correct order placement.
+- You need to take a set of dictionaries and arrange them from smallest to largest
+  using the first key, making sure to follow special rules for negative and positive
+  numbers.
+- This task is focused on sorting; you'll be given dictionaries with numerical keys
+  and values, and your goal is to list them from least to greatest according to specified
+  criteria.
+- This task challenges you to work with key-value sets (dictionaries) and order them
+  logically based on defined numeric attributes. Understanding how sorting works is
+  crucial here.
+- The emphasis here is on sorting techniques as applied to a list of dictionaries,
+  where comprehension of numeric relationships will aid in establishing an appropriate
+  order according to specified rules.
+- The assignment involves taking a series of dictionaries and sorting them in a way
+  that respects both negative and positive values, ensuring proper placement.
+- You're tasked with restructuring an unordered list of dictionaries by aligning them
+  based on the numerical representations found within specific keys.
+- Your task is to handle a collection of key-value pairs within dictionaries and reorder
+  them based on specific numerical criteria. It's about applying logic to achieve
+  proper organization.
+- You are presented with several sets of paired values within dictionaries, and your
+  job is to arrange these collections systematically. Sorting accurately will showcase
+  your organizational skills.
+- This activity involves sorting through a collection of dictionaries. Analyze the
+  numeric keys carefully, starting with the smallest in relation to the 'first' key
+  and using additional criteria for tie-breaking.
+- The task requires you to sort dictionaries by their numerical properties. Start
+  by assessing the 'first' key for each dictionary and sort accordingly, using the
+  'second' key for any ties that arise.
+- You will be working with lists of dictionaries and must sort them strategically.
+  Begin by evaluating numbers from the 'first' key and make sure that values are presented
+  from smallest to largest.
+- You are required to organize a group of dictionaries into ascending order using
+  their designated 'first' values. If there are ties in these values, the 'second'
+  values will then guide the sorting.
+- Your task is to take a list of dictionaries and arrange them in order based on their
+  values, prioritizing lower numbers first.
+- A data structuring challenge awaits you as you arrange various dictionary entries
+  based on specific numeric keys. It's vital that you carefully consider how to handle
+  values that are similar or equal.
+- This task revolves around the sorting of dictionary lists, focusing on the comparative
+  values of keys, which tests your ability to organize information systematically.
+- You will work with a series of dictionaries and arrange them in order according
+  to values associated with certain keys. The challenge lies in managing the hierarchy
+  of sorting when multiple values are the same.
+- This activity requires careful evaluation of dictionary entries as you determine
+  their order based on prescribed numerical keys while following sorting guidelines.
+- This task involves analyzing a list of dictionaries and determining the correct
+  sequence based on designated keys, prioritizing certain numbers over others as per
+  the rules provided.
+- This task requires you to organize a collection of dictionaries based on specific
+  key values. You'll need to understand sorting principles, particularly how to handle
+  negative and positive numbers within those keys.
+- Your objective is to arrange a list of dictionaries by their numerical values, respecting
+  the rules about negative and positive numbers.
+- In this exercise, your analytical skills will be tested as you sort a series of
+  dictionaries by interpreting and comparing their contents numerically.
+- You'll be sorting through sequences of entries denoted by dictionaries; your task
+  is structured around organizing these according to numeric values found within specified
+  keys efficiently.
+ds_kwargs:
+  path: Lots-of-LoRAs/task123_conala_sort_dictionary
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task123_conala_sort_dictionary
+user_prompt_template: '{task_def}
+
+
+  {problem}'

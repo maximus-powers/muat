@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- This involves reviewing pairs of phrases and deciding if one clearly indicates a
+  presence or relation to the other, which may involve participants or objects.
+- In this task, use reasoning skills to analyze if any specified situation (Head)
+  can meaningfully correspond with or be situated in another phrase (Tail).
+- The goal is to identify whether an entity described by one phrase can realistically
+  be situated at, in, or on what is described by another phrase.
+- You will evaluate short descriptive phrases to establish if a specific event correlates
+  with a location or situation described by a second phrase.
+- You are tasked with analyzing two statements to see if the first phrase (Head) can
+  be connected or situated within the context of the second phrase (Tail).
+- You are tasked with evaluating short phrases to see if the subject (Head) is associated
+  with the context provided (Tail). This requires understanding the meanings of both
+  phrases.
+- Your task is to discern whether an event referenced in the first phrase can logically
+  happen in relation to what is expressed in the second phrase.
+- Your job is to analyze two short phrases and categorize their connection based on
+  whether the first phrase exists in the context of the second phrase.
+- In this evaluation, you will need to distinguish whether an event presented in one
+  statement correlates with and exists within another given statement's scenario.
+- Engage with pairs of phrases to discover whether there exists a relationship indicating
+  that one can be found in connection with the other.
+- As part of this task, you need to identify whether a specific action or object mentioned
+  in one phrase applies to another contextual phrase.
+- This activity involves understanding relationships among parts of phrases, assessing
+  whether what is stated in one can indeed exist alongside what is indicated in another.
+- Your task is to evaluate two events and determine if one is situated within or can
+  be found at the location described by the other.
+- Determine the relationship between a "Head" event and a "Tail" statement by ascertaining
+  whether they are linked through concepts of location or relevance.
+- In this task, you are assessing if an action or subject in one phrase pertains to,
+  interacts with, or can be found in the situation described by another phrase.
+- Assess words representing events and analyze any potential associations regarding
+  whether one scenario can feasibly occur at, in, or on another described location.
+- In this task, your interpretation skills are put to work as you compare two statements,
+  aiming to see whether they align with each other in terms of spatial or contextual
+  relevance.
+- Evaluate and interpret two distinct phrases to ascertain if one can be appropriately
+  found in relation to the other based on their meanings and contexts.
+- In this task, you are investigating whether the first phrase can be logically tied
+  to being located physically or contextually within the second phrase.
+- You will compare two given events and discern if the first event occurs in relation
+  to the second event. This involves understanding spatial or contextual relationships.
+- The challenge is to determine whether one concept (the Head) can be said to belong
+  in, at, or on another concept (the Tail), examining their relevance and positioning.
+- Evaluate pairs of statements and utilize reasoning skills to figure out if a Head
+  event can logically reside within or be influenced by a Tail situation.
+- This task involves analyzing two related phrases to determine if one is present
+  or can be found in the context of the other.
+- You will review two events expressed in short phrases and judge if they share a
+  location or context, focusing on possible overlap in meaning or situation.
+- You will analyze phrases to find out if the essence of one can reside at or be linked
+  to another using contextual reasoning.
+- The task involves analyzing two statements to determine whether the first phrase
+  (Head) is present or can be found in the context of the second phrase (Tail).
+- The goal here is to discern if there is an appropriate locational match between
+  two provided phrases, requiring analytical thought processes about their meanings.
+- This task involves critical reading and reasoning as it requires identifying whether
+  one described event or object aligns with another contextual statement.
+- In this task, you assess whether an event described in one phrase (the Head) occurs
+  in the scenario described by another phrase (the Tail). It requires understanding
+  both components and their implied meanings.
+- This task consists of examining short phrases to establish a physical or metaphorical
+  location connection. Understanding relational dynamics will aid in your conclusions.
+- This task focuses on comparing two related phrases to evaluate the spatial or contextual
+  relationship between them.
+- The challenge lies in making determinations about spatial relationships derived
+  from two statements involving potential physical connections or associations.
+- In this exercise, you evaluate pairs of phrases to decide if the first phrase can
+  be found at the location described by the second phrase.
+- You must assess pairs of phrases and conclude whether there is a spatial relationship
+  between them, indicating if one is present where the other is located.
+- Engage with pairs of short phrases, interpreting their meaning and relationship
+  to decide if one action can be associated with another contextually without needing
+  extra information.
+- Engage with complex relationships among language components by deciding how actions
+  described in one phrase interact with locations or contexts denoted by another,
+  honing critical interpretation skills.
+- You are required to assess how closely related two sentences are by judging if actions
+  or descriptions from one can logically fit into those conveyed by another.
+- Your analysis will focus on understanding whether an event from one phrase directly
+  interfaces with information given in another connecting phrase.
+- You will analyze the relationship between pairs of short statements and make judgments
+  based on their logical or physical connection.
+- This task engages your understanding of language and context as you compare short
+  phrases, coming to conclusions about their relational dynamics.
+- The objective here is to compare two given phrases and make a determination about
+  their physical or contextual relationship, all while navigating through potentially
+  ambiguous wording.
+- Your objective is to determine the relationship between two phrases through a situational
+  analysis. Assess whether the first phrase can be reasonably linked as being found
+  in or at the second phrase.
+- Assess the connection between two given phrases. Identify if the first phrase ("Head")
+  can be considered to exist within the context of the second phrase ("Tail").
+- This exercise requests your judgment on how related two phrases are through examining
+  if one event can naturally exist alongside or within another.
+- You need to analyze pairs of phrases and discern their relational context, specifically
+  whether the scenario in the first phrase is situated in, on, or at the location
+  indicated in the second phrase.
+- This exercise requires critical reasoning as you determine if one description implies
+  presence within or at another description's context.
+- You will need to interpret and evaluate pairs of phrases to decide if they share
+  a meaningful connection, requiring good language comprehension and reasoning skills.
+- In this analytical approach, you weigh two short phrases against each other to ascertain
+  if an association exists whereby one would appear in or relate directly to the other.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1207_atomic_classification_atlocation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1207_atomic_classification_atlocation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

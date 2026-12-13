@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- The task involves applying principles from abstract algebra to evaluate given statements
+  about mathematical structures and transformations.
+- The task involves applying concepts from abstract algebra to determine the validity
+  of mathematical statements or properties, such as field structure and subgroup characteristics.
+- Your role is to validate claims about properties associated with groups and rings
+  through careful analysis grounded in abstract algebra knowledge.
+- In this task, you're tasked with evaluating claims about algebraic operations and
+  theorems within abstract algebra, recognizing their truthfulness or falsehood.
+- The task requires you to evaluate paired statements related to properties of groups
+  and rings under the umbrella of abstract algebra, using logical reasoning.
+- Assess theories related to integral domains, homomorphisms, and polynomial rings.
+  Use your analytic skills to determine the correctness of provided claims or calculations.
+- Engage with the foundational ideas of abstract algebra by distinguishing true mathematical
+  statements from false ones.
+- Analyze various claims in the realm of abstract algebra that delve into group orders,
+  ideals, and bases, utilizing both theoretical knowledge and practical insights.
+- Evaluate statements that relate to group theory and function properties, using your
+  understanding of abstract algebra to guide your judgment.
+- Your task revolves around analyzing mathematical postulates used in abstract algebra
+  with an eye for logical consistency and theoretical correctness.
+- The task challenges you to apply your understanding of abstract algebra concepts.
+  Your reasoning skills will help evaluate the truth value of assertions about groups
+  and domains.
+- The task is centered around analyzing mathematical truths related to groups and
+  rings, necessitating a solid understanding of abstract algebra foundations.
+- Dive into a mathematical investigation where you must discern the correctness of
+  various theoretical assertions linked to abstract algebra concepts.
+- Engage with the essence of abstract algebra by evaluating propositions about mathematical
+  systems designed to generalize operations using symbols.
+- Delve into the intricacies of abstract algebra by assessing various propositions.
+  Your mathematical acumen will guide you in determining their validity based on theoretical
+  foundations.
+- This exercise focuses on assessing knowledge in abstract algebra. It involves interpreting
+  mathematical statements accurately and validating or refuting them using logical
+  reasoning.
+- Your knowledge of symbols and operations in abstract mathematics will be tested
+  as you analyze and validate assertions related to groups' properties.
+- Engage with the world of abstract mathematics by interpreting questions related
+  to polynomial computation and group theory, requiring careful logic and reasoning.
+- You'll need to navigate through assertions concerning groups and functions, using
+  your knowledge of algebraic principles to draw conclusions about their truthfulness.
+- The challenge here is to decipher statements related to groups, rings, and algebraic
+  structures, determining the accuracy of each while employing sound mathematical
+  logic.
+- Use your expertise in mathematical reasoning and abstraction to systematically evaluate
+  propositions related to key concepts within abstract algebra.
+- Test your comprehension of advanced algebraic theories through this task focused
+  on group theory assertions and their implications in abstract mathematics.
+- Engage critically with foundational principles in abstract algebra as you assess
+  various statements regarding groups, fields, and their relationships.
+- The focus of this task is on evaluating the accuracy of given mathematical propositions
+  based on your grasp of group theory within the realm of abstract algebra.
+- Use your understanding of algebraic fundamentals to make sense of complex ideas,
+  such as field extensions or group orders, through logical reasoning.
+- Engage with questions that explore relationships within algebraic groups and fields,
+  reflecting a need for critical thinking in mathematics.
+- Engage with statements that propose characteristics of algebraic structures, drawing
+  on your mathematical intuition to evaluate their correctness.
+- In this task, you are required to solve questions related to abstract algebra, applying
+  your knowledge of algebraic structures and concepts.
+- Engage with challenging questions that delve into the complexities of group theory,
+  focusing on statements about kernels, homomorphism behaviors, and group orders.
+- In this task, you will scrutinize mathematical statements within the context of
+  abstract algebra, leveraging your expertise in algebraic structures to arrive at
+  conclusions.
+- Evaluate abstract algebra statements by referencing fundamental concepts such as
+  symmetry, transitivity, substructures, and other relational properties among algebraic
+  entities.
+- The task is centered around evaluating expressions and properties related to abstract
+  algebra. You'll need critical thinking skills to navigate through the concepts presented.
+- Delve into abstract algebra concepts by scrutinizing given propositions for their
+  factual accuracy, fostering a deeper appreciation for the intricacies of mathematical
+  theory.
+- This is a theoretical exercise that requires you to reason about the nature of groups
+  and mathematical extensions based on established algebraic principles.
+- You will assess various mathematical propositions concerning abstract structures,
+  utilizing logical reasoning and established principles of algebra.
+- This task requires a critical mindset as you evaluate essential statements about
+  abstract algebra, determining which are true and which are not based on your understanding.
+- Analyze and solve abstract algebraic questions that might involve classifying structures
+  such as rings and fields based on specific conditions.
+- Your objective is to engage with abstract algebra questions that require you to
+  apply mathematical reasoning about groups and operations in a structured way.
+- Your role is to navigate through abstract algebraic assertions, using your knowledge
+  of group theory and associated rules to make informed evaluations.
+- Your mission is to dissect mathematical declarations regarding groups and rings,
+  determining their correctness based on algebraic principles.
+- This task requires you to analyze statements in abstract algebra, focusing on principles
+  such as group elements, fields, and homomorphisms, and decide if they are true or
+  false.
+- Engage with fundamental principles of abstract algebra to analyze and interpret
+  mathematical statements regarding groups, fields, or polynomials.
+- Analyze a series of logical statements tied to abstract algebraic notions; ensure
+  that each claim is scrutinized for its adherence to theoretical norms and definitions.
+- In this task, you must discern the accuracy of given statements related to abstract
+  algebra, ensuring a deep understanding of properties like kernels and characteristics.
+- Engage with mathematical assertions regarding abstract algebra and determine their
+  validity based on your knowledge of algebraic systems, including concepts like injectivity
+  and cyclic groups.
+- Interpret various statements related to fundamental algebraic concepts and validate
+  their truth against your mathematical knowledge in abstract algebra.
+- As part of this task, analyze assertions relating to the framework of abstract algebra,
+  where a deep understanding of groups and their properties will guide your assessment.
+- Find solutions by exploring core questions that delve into relationships among various
+  elements in the context of abstract mathematical constructs.
+ds_kwargs:
+  path: Lots-of-LoRAs/task664_mmmlu_answer_generation_abstract_algebra
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task664_mmmlu_answer_generation_abstract_algebra
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- This activity tests your ability to identify connections between objects and components,
+  unraveling their inherent structures logically.
+- You need to identify whether an object features a certain part. This requires familiarity
+  with various objects and their relevant components.
+- Engage in discerning factual connections between an object and its function by determining
+  if a particular part is present.
+- Examine the relationship between names of objects and their suggested parts to ascertain
+  the correctness of inclusion.
+- Tasked with determining whether objects have specified parts, you will utilize your
+  understanding of common items and their associated attributes.
+- This assignment asks you to affirm or deny the presence of distinct parts within
+  various objects, invoking your familiarity with how such items typically function.
+- Explore whether certain components belong to described objects, focusing on factual
+  knowledge about their designs and operational features.
+- The objective is to decide if a named object has a listed part, needing an understanding
+  of what those objects generally entail.
+- Your objective is to analyze given pairs of objects and parts to confirm if the
+  object has that part included within it.
+- This task involves deducing whether an object includes a designated part, utilizing
+  your knowledge of various physical items and their elements.
+- In this task, you must examine a pair consisting of an object and a part to ascertain
+  their compatibility in terms of assembly or function.
+- Use your knowledge about various items to determine if an object includes a specific
+  part, thus understanding its structure better.
+- Your goal is to identify the presence or absence of a part in an object. This requires
+  familiarity with the physical structures or features of different items.
+- In this task, you will ascertain whether particular parts are connected to specific
+  objects, requiring attentiveness to the details of their construction.
+- Consider each object and its named part, determining whether they relate as a component
+  to host relationship. Understanding general anatomy of objects is key here.
+- You will explore connections between specified items and their elements, determining
+  if these parts form essential aspects of those objects.
+- Identify if an object can be associated with a particular part by understanding
+  standard elements that make up common items.
+- Your objective is to verify if an object has a designated part by relying on your
+  existing knowledge of how everyday things are constructed.
+- Reflect on common household or common-use items and ascertain if they possess specified
+  parts through simple deduction.
+- Assess whether an object possesses a certain part by understanding the typical features
+  and structures of that object.
+- Examine relationships between objects and parts, identifying if the stated part
+  is factually part of the listed object.
+- You will need to identify relationships between objects and their components, confirming
+  if the queried part is included in each object examined.
+- Assess the relationship between an object and a part to conclude whether the part
+  is included in the object.
+- You are tasked with investigating whether particular parts are part of broader object
+  classifications, based on your existing knowledge or intuition about their features.
+- You must find out if particular parts form a part of given objects. Reflect on your
+  observations and knowledge about common items in answering this.
+- "Explore whether specified parts belong to given objects by using your general awareness\
+  \ of each item\u2019s structure and use."
+- The task requires determining if a specific object includes a certain part as one
+  of its components. You need to use your knowledge of objects and their characteristics.
+- This task requires you to judge the inclusion of parts in objects, leveraging knowledge
+  of everyday items and their components.
+- The task challenges you to recognize if an object contains a specific component,
+  tapping into your memory of its usual features and functionalities.
+- The task entails verifying if certain specified parts exist within various objects,
+  encouraging exploration into common physical assemblies and uses.
+- Determine whether the given object possesses the mentioned part, requiring knowledge
+  of the object's structure and function.
+- In this activity, you assess the relationship between objects and their various
+  parts, determining the inclusion or exclusion of these parts.
+- You need to decide if an object has a given component as part of its design. This
+  requires some level of knowledge about various items and their uses.
+- Your job is to determine if objects contain specific elements based on their perceived
+  characteristics in relation to known structures and functionalities.
+- You are tasked with checking for the presence of specific parts in objects; it calls
+  for consideration of what comprises those objects in reality.
+- Your task is to evaluate whether a specific object contains a certain part. This
+  requires a basic understanding of the object's structure and components.
+- In this activity, analyze whether various objects include particular features by
+  considering common associations and their known components.
+- The goal is to identify the relationship between certain objects and their components,
+  requiring comprehension of diverse item functionalities.
+- You must establish if certain components are inherent to particular objects by assessing
+  your understanding of their functionalities.
+- You need to evaluate whether typical parts are found in given objects. This requires
+  critical thinking and familiarity with everyday items.
+- Your role involves verifying if specified features belong to identified objects,
+  which may require prior knowledge of various items.
+- In this task, evaluate whether a named object possesses a particular part. Use your
+  knowledge of objects and their typical parts for accurate assessments.
+- The objective is to confirm whether a chosen object has a particular part, which
+  encourages critical thinking about physical items and their functions.
+- Evaluate whether the part mentioned is a component of the given object by analyzing
+  its design and functionality.
+- This task entails judging whether an object includes a particular part based on
+  your general knowledge of its structure.
+- Identify whether specific parts exist within various objects, leveraging your understanding
+  of how those objects are built or used.
+- You will be presented with statements about objects having certain parts, and you
+  must evaluate the truth of these statements based on your understanding of the objects
+  in question.
+- The task involves determining whether a given object includes a specific part, based
+  on knowledge of various objects and their components.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1583_bless_meronym_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1583_bless_meronym_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

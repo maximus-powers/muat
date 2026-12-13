@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- The goal here is to think creatively and complete the short narrative with an effective
+  connecting sentence.
+- Your job is to smooth the transition between two sentences in a story by inserting
+  an appropriate middle sentence.
+- Write a connecting sentence for a short story, ensuring it completes the plot in
+  a clear and concise way.
+- You must find a thoughtful way to join the initial situation and ultimate outcome
+  of a short story with one simple sentence.
+- Use your understanding of storytelling to insert an appropriate middle segment between
+  two given ideas, ensuring it aligns with their context.
+- Your job is to formulate an intermediate statement for a narrative, ensuring it
+  aligns well with both the introductory phrase and concluding thought.
+- You are tasked with crafting a concise connecting sentence for a mini-story that
+  maintains an easy-to-understand structure and flow.
+- Determine what logical event could occur between two parts of a story and write
+  it succinctly as your middle contribution.
+- The objective is to build upon given narrative prompts by generating a straightforward
+  middle sentence that flows logically between them.
+- Think of a short sentence that can connect the beginning part of the story to the
+  conclusion smoothly and simply.
+- Formulate a clear and concise sentence that adds coherence to the narrative, bridging
+  its beginning and conclusion.
+- Your task is to succinctly express what happens in the middle of two existing sentences
+  in an easy-to-digest format.
+- Your task is to connect two story parts by writing a short sentence that fits between
+  them.
+- Write a brief sentence that logically links the start and finish of a narrative,
+  maintaining coherence throughout.
+- Using the hints from the story's beginning and ending, invent a simple sentence
+  that tells what occurred next.
+- "You will engage in narrative expansion by introducing a brief, coherent connecting\
+  \ thought that fulfills the story\u2019s framework."
+- Write an easy-to-understand connecting phrase that enriches the transition between
+  the beginning and end of a short tale.
+- Draw upon your imagination to connect two sentences with a brief middle piece in
+  a storytelling format.
+- Write a brief, coherent sentence that helps bridge two parts of a story, ensuring
+  it's relatable to children.
+- Your task involves filling in gaps with appropriate context while keeping language
+  simple enough for young readers to understand.
+- Formulate an uncomplicated middle statement that logically relates the introduction
+  of the storyline with how it concludes.
+- You will complete a short narrative by crafting a simple sentence that links the
+  first and last parts together smoothly.
+- The task involves filling in the gap in a three-part tale with a concise sentence
+  that enhances the overall storyline.
+- This task involves completing a short story by adding a middle sentence that connects
+  the provided beginning and ending.
+- You must generate a simple sentence that fits between two sentences of a story,
+  creating a coherent narrative.
+- Analyze the provided story segments and come up with a brief, logical middle sentence
+  that connects them effectively.
+- Your task is to fill in the gap of a story by connecting the beginning and the end
+  with a middle sentence that makes sense.
+- Your task is to think of an effective middle line that fits well between two sentences
+  in order to complete the brief narrative.
+- Combine creativity and clarity as you generate a succinct sentence that helps bridge
+  two separate points in a narrative structure.
+- Write an effective middle statement for a story that maintains simplicity and clarity
+  throughout its progression.
+- The task involves summarizing a transition in the story with a concise and clear
+  middle sentence.
+- Craft a connecting sentence for a short story, ensuring it is less than ten words
+  and clear enough for kids to understand.
+- Use your storytelling skills to generate a line that links the start of a tale with
+  its conclusion.
+- Create an engaging yet simple connecting sentence that smoothly transitions from
+  the beginning to the conclusion in the given context.
+- The task involves crafting a straightforward middle sentence that aligns the beginning
+  and ending of a narrative seamlessly.
+- Your goal is to imagine what happens between the beginning and end of a story and
+  express it in one short sentence.
+- Weave together elements from both ends of the story into one coherent yet brief
+  middle sentence that ties everything together.
+- You will write short, child-friendly sentences that seamlessly link two parts of
+  a simple story while following logical reasoning from start to end.
+- Convey continuity in storytelling by creating a brief and simple connection between
+  the beginning and end sections.
+- Your task is to produce clear statements connecting different parts of a story,
+  ensuring they flow naturally for young audiences.
+- Your role is to add clarity to a short story by writing a middle sentence that brings
+  coherence between its two parts.
+- You will generate brief, child-friendly sentences that enhance storytelling by connecting
+  initial actions or thoughts with their resolutions.
+- The goal is to enhance storytelling by inserting a relevant middle sentence, fostering
+  continuity between the start and finish of the narrative.
+- Your role involves completing a short tale with a fitting middle sentence that ties
+  together the start and finish.
+- Complete the three-part story by adding one easy-to-understand sentence that links
+  the first and last parts.
+- Use your storytelling talent to create one smooth, easy-to-understand middle sentence
+  linking two segments in a child-friendly manner.
+- Your task is to connect thoughts within a simple storytelling structure, ensuring
+  your input aligns with established content for clarity.
+- Your job is to think creatively and formulate a middle statement that logically
+  fits in between the start and end points of a story.
+ds_kwargs:
+  path: Lots-of-LoRAs/task067_abductivenli_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task067_abductivenli_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

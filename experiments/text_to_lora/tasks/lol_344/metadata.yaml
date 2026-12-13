@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- 'The task is simple: respond accurately to a range of posed questions with brief
+  answers while utilizing your accumulated knowledge.'
+- You will answer questions that test a broad range of information you're familiar
+  with, expecting clarity in the content of your answers.
+- Engage with questions that require you to tap into your existing knowledge, and
+  respond appropriately without unnecessary elaboration.
+- This task involves responding to questions pertaining to sports, media, geography,
+  or biology by recalling relevant information from memory.
+- Focus on delivering quick responses that reflect your understanding of a wide array
+  of topics without any detail expansion.
+- Engage with a set of queries that span different fields of interest, using your
+  retention of information to deliver accurate answers in a few words.
+- Engage with a series of knowledge-based questions focused on facts related to history
+  or personal accomplishments. Responses should be short yet precise.
+- Use this opportunity to leverage what you've learned and respond succinctly to an
+  assortment of questions seeking clear-cut information.
+- The goal is to supply quick, accurate answers that reflect your understanding of
+  the topics addressed in the questions.
+- You will be presented with queries and must supply factual and concise responses
+  from your own knowledge repertoire.
+- You are tasked with recalling key facts or significant data points to answer various
+  straightforward questions posed in this exercise.
+- Your task is to provide accurate and concise answers to a variety of knowledge-based
+  questions. This requires familiarity with historical events, notable figures, and
+  specific details.
+- Expect a range of questions that require you to rely on general knowledge and recall
+  precise details relevant to each query.
+- The challenge consists of recalling and sharing exact answers for straightforward
+  questions based on prior learning.
+- This challenge tests your familiarity with various facts, urging you to give clear
+  and brief answers without extra detail.
+- This assignment requires you to leverage your knowledge to answer straightforward
+  questions quickly and accurately.
+- This task involves accurately identifying or recalling information in response to
+  posed queries, reflecting your broad understanding.
+- Your role is to draw on your enrichment of general knowledge to succinctly respond
+  to inquiries regarding historical events or locations.
+- You are asked to tap into your general knowledge and deliver short responses to
+  questions spanning diverse themes.
+- You will encounter questions that prompt you to focus on the retrieval of factual
+  information, often requiring a precise answer.
+- Respond to a variety of factual questions, drawing from your accumulated knowledge
+  across different fields.
+- You will respond to questions that test your general knowledge across different
+  subjects. Focus on providing short, precise answers without any additional commentary.
+- This task involves responding to various questions by providing concise answers
+  based on general knowledge across multiple topics.
+- You should rely on your existing knowledge of facts and events to give straightforward
+  answers to direct inquiries.
+- Provide succinct answers to direct queries about people or specific events. Your
+  knowledge base will guide you in giving the most accurate responses possible.
+- You will engage in a series of queries which require prompt responses that reflect
+  your comprehension of various subjects at hand.
+- In this activity, respond to inquiries that test your general trivia and specialized
+  knowledge across several areas.
+- Engage with various questions and provide sharp and relevant answers that reflect
+  accurate details from what you know.
+- The main objective here is to answer direct questions that span topics like sports,
+  media figures, or geography with well-informed and succinct replies.
+- Your goal is to respond to inquiries using your understanding and recall of cultural
+  or historical details without elaborating or explaining yourself.
+- Your objective is to succinctly reply to inquiries, making use of your background
+  knowledge related to the questions.
+- Answer specific knowledge-based questions posed to you by recalling information
+  you have learned about various topics in different fields.
+- This task involves answering general knowledge questions. You will need to recall
+  specific information quickly and accurately.
+- The task requires quick thinking and a strong grasp of facts, as you will answer
+  various trivia-like questions with minimal information.
+- Your assignment is to answer various factual questions using concise and precise
+  knowledge in a range of subjects like pop culture and sports.
+- This challenge tests your immediate recall abilities as you provide quick answers
+  about specific topics or facts you already know well.
+- Responding accurately to factual queries based on your knowledge spans a variety
+  of subjects is the main focus of this task.
+- The task requires you to demonstrate your knowledge by succinctly answering inquiries
+  about facts or significant figures from various fields.
+- In this activity, your goal is to respond correctly to queries that can span categories
+  such as sports, music, or notable historical figures.
+- The focus is on responding accurately to queries about events or figures' backgrounds.
+  Ensure that your answers are both clear and directly relevant.
+- Your task is to answer questions using your knowledge on various topics, giving
+  concise responses.
+- You will be asked to provide answers based on your general knowledge, focusing on
+  clarity and efficiency in your responses.
+- This task involves answering specific questions related to historical facts, geographic
+  locations, or other informational inquiries using your knowledge.
+- Answer the presented questions using relevant knowledge. This task assesses how
+  well you can recall facts related to different topics.
+- You are given questions that demand factual answers. This task checks your ability
+  to retrieve and share knowledge concisely.
+- This task consists of responding to direct questions, relying on your personal knowledge
+  without additional commentary.
+- In this task, you will be presented with various trivia-style questions. Use your
+  awareness of history and current affairs to deliver straightforward responses.
+- In this task, succinctness is key as you answer straightforward inquiries utilizing
+  facts you are familiar with.
+ds_kwargs:
+  path: Lots-of-LoRAs/task344_hybridqa_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task344_hybridqa_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Your role is to think through high school-level concepts in computer science and
+  select the answer that most closely aligns with correct principles and practices
+  in the field.
+- Make evaluations based on your understanding of specific programming tasks and language
+  functions while distinguishing correct from untrue assertions.
+- Interpret logical conditions and their implications within code sequences, aiming
+  to clarify intended operations and highlight correct answers based on programming
+  principles.
+- Interpret scenarios in computer science that require logical reasoning about code
+  execution paths to provide accurate assessments within the context given.
+- Your task is to analyze questions related to computer science concepts, applying
+  your understanding of programming and algorithms to identify the correct response.
+- The task is to assess various assertions related to computer science principles.
+  Leverage your expertise in coding, algorithms, and data structures to choose the
+  best description.
+- Use your knowledge of programming language syntax and logic to analyze the provided
+  scenarios. Identify which statements accurately reflect outcomes based on Python
+  behavior.
+- Engage with questions centered on programming principles, code outputs, and theoretical
+  concepts in computer science to find the right answers based on your expertise.
+- You will examine problems regarding coding practices and results in programming
+  languages, demanding careful consideration and familiarity with expected outcomes
+  in a coding environment.
+- Analyze provided scenarios within computer science and interpret them through your
+  academic foundation, helping you sift through various answers based on logical reasoning.
+- The task involves answering questions related to high school computer science concepts,
+  requiring an understanding of programming languages and algorithms.
+- Evaluate a series of inquiries pertaining to fundamental computer software concepts,
+  applying learned theories and practices to assess which statements hold true under
+  scrutiny.
+- This task involves interpreting questions centered on high school-level computer
+  science topics, requiring you to apply your knowledge effectively to determine the
+  correct answer.
+- This engaging set of questions invites you to delve into the world of computer science
+  where understanding of code structure, effectiveness, and ethical considerations
+  is essential.
+- The objective here revolves around concrete understanding of programming output
+  behavior. Analyze claims about algorithms through a knowledgeable lens of computer
+  science theory.
+- Engage with computer science inquiries that test your grasp of programming logic
+  and syntax, requiring you to discern correct outputs or concepts from misleading
+  options.
+- Your ability to navigate through coding-related questions will be tested, necessitating
+  a clear understanding of language specifics and general coding principles.
+- You are tasked with evaluating specific claims about computer science practices
+  and theories, requiring a balance of critical thinking and foundational knowledge
+  in the subject matter.
+- You'll participate in an evaluation of programming-related queries, drawing from
+  your understanding of specific programming scenarios and their correct operational
+  outcomes.
+- Your ability to interpret and manipulate programming constructs will be put to the
+  test as you work through multiple questions on technical subjects within computer
+  science.
+- This task assesses your grasp of basic programming logic and structures through
+  challenging questions; think critically about each scenario presented.
+- The task aims to test your ability to analyze code snippets and predict outcomes
+  based on established programming rules and logic.
+- Analyze programming questions that evaluate knowledge of variable manipulation and
+  algorithmic behavior in order to choose the correct answer from the options provided.
+- The questions push you to think critically about practical applications of code,
+  asking you to judge their validity or efficiency within typical programming scenarios.
+- This task requires you to apply your knowledge of high school-level computer science
+  topics, focusing on programming languages, functions, and code behavior.
+- The task involves answering questions related to computer science concepts, requiring
+  knowledge of programming, algorithms, and software licensing.
+- Delve into a series of questions related to the fundamentals of computing. The goal
+  is to extract essential insights from the prompts provided and arrive at factual
+  conclusions.
+- You will use your expertise in programming languages and principles to analyze provided
+  situations and distinguish the most appropriate responses based on context.
+- You are required to use your understanding of computer science principles to assess
+  a given scenario and select the most appropriate solution from the provided options.
+- You are required to analyze multiple-choice questions that focus on various aspects
+  of computer programming, ensuring your reasoning aligns with established practices.
+- Your responsibility is to navigate through questions about computer systems and
+  code execution while applying your theoretical understanding to real-world coding
+  situations.
+- Review conceptual inquiries that investigate key principles in computer science
+  education. Utilize logical reasoning based on foundational knowledge in the field.
+- Use your knowledge of algorithms and programming languages to analyze given code
+  snippets or scenarios and determine the potential output or correctness.
+- You will need to leverage your understanding of coding standards and conventions
+  in computer science to choose the right answer among given scenarios.
+- The task involves analyzing a computer science question and applying your knowledge
+  of programming concepts to identify the correct answer.
+- You will be required to apply theoretical knowledge concerning algorithms and basic
+  operations within one or more defined programming languages.
+- The objective is to demonstrate your understanding of key computer science principles
+  and the ability to interpret programming-related questions correctly.
+- You will explore topics in computer science, demonstrating your understanding of
+  code usage, data structures, and encoding methods to arrive at the correct response.
+- Analyze computer science principles presented through various scenarios. You must
+  leverage your analytical skills to judge the validity of these statements effectively.
+- Explore problem statements that require an understanding of data processing, variable
+  manipulation, or output generation in relation to various programming instructions.
+- Your task is to demonstrate your knowledge of Python programming and computer science
+  concepts through a series of multiple-choice questions.
+- You will be asked questions that test your knowledge of programming fundamentals,
+  such as variable assignment and function usage, requiring critical thinking to arrive
+  at the correct option.
+- Familiarize yourself with common programming patterns and conditions, then critically
+  evaluate which among them logically fulfills the stated requirements of a task.
+- This involves evaluating statements about computer science principles, using your
+  knowledge of programming languages and their functionalities to determine the accuracy
+  of each claim.
+- You are expected to utilize your background in computer science to dissect various
+  questions about code snippets and theoretical constructs, ensuring accurate selections
+  based on sound reasoning.
+- Engage with descriptive challenges relating to Python programming. Assess provided
+  answers based on how accurately they represent expected outcomes from specific code
+  examples.
+- Your objective is to evaluate computer science-related queries, some of which may
+  involve debugging code or assessing algorithmic efficiency, to hone in on the right
+  choice.
+- Delve into the evaluation of technical queries in computer science, focusing on
+  code functionalities and data processing methods to verify correct applications.
+ds_kwargs:
+  path: Lots-of-LoRAs/task701_mmmlu_answer_generation_high_school_computer_science
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task701_mmmlu_answer_generation_high_school_computer_science
+user_prompt_template: '{task_def}
+
+
+  {problem}'

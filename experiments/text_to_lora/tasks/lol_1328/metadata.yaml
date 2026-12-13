@@ -1,0 +1,139 @@
+assistant_prefill: ''
+descriptions:
+- Classify the association presented in a question related to a context, distinguishing
+  it from other potential relationships specified in a list.
+- As part of this task, you will sort relationships involving questions and their
+  contextual information into discrete categories that define their interactions clearly.
+- Interpret both question and context to pinpoint their interaction, identifying which
+  classification from a concrete list applies best.
+- In this exercise, you will need to decide which category best represents the relationship
+  between questions and contexts. This means engaging with diverse areas like media
+  origins or personal histories.
+- Your task is to identify the type of relationship between a given question and its
+  related context by selecting from a list of predefined categories.
+- Engage in classifying relationships between specific inquiries and their contextual
+  elements across diverse themes, focusing on identifying relevant classifications
+  such as 'conflict' or 'occupation'.
+- You will evaluate a set of questions in relation to their context and assign them
+  to one of many pre-defined categories that describe the nature of their relationships.
+  A broad understanding of contexts like war or education will enhance classification
+  accuracy.
+- A thorough understanding of relationships within historical narratives or institutional
+  associations will enable accurate categorization of questions based on their respective
+  contexts.
+- Analyze how specific questions align with provided contexts and assign them to suitable
+  categories, demonstrating your ability to synthesize information across various
+  subjects.
+- Your task involves determining the appropriate category that aligns with the question
+  in relation to its context. You will analyze connections concerning series titles,
+  production companies, and more.
+- In this task, you will be examining questions related to certain contexts and categorizing
+  the type of relationship they share. Categories may include narrative locations
+  or awards received.
+- Your role is to extract meaningful insights from questions relative to their contexts,
+  categorizing them into specified relationships which further call upon your descriptive
+  analytical skills.
+- Engage in synthesizing information by examining questions in relation to their contextual
+  backgrounds and classifying these linkages into predetermined categories requiring
+  diverse knowledge.
+- Analyze and interpret connections illustrated through questions about specific contexts
+  by classifying those relationships into suitable established types.
+- Your role is to identify the nature of the connection between a question and its
+  contextual background by selecting from various predefined relationship categories.
+- Your objective is to identify what type of relationship exists between each question
+  and its associated context by classifying them under relevant thematic categories
+  from a predetermined list.
+- The focus here is on categorizing relationships. You will look at questions in light
+  of their context to determine which classification fits best, drawing on your understanding
+  of how different entities relate.
+- Delve into interpreting relationships between a question and its connected information,
+  categorizing these based on defined themes that reflect real-world knowledge areas.
+- The task is about associating questions with appropriate categories based on given
+  contexts. It demands a solid understanding of multiple subjects and the contexts
+  they encompass.
+- This task focuses on breaking down a question's content and its associated aspects
+  in context before placing it into an appropriate classification centered around
+  relational themes.
+- This task consists of categorizing relationships indicated between questions and
+  contexts. Recognizing these ties requires grounding in historical narratives and
+  knowledge about social institutions.
+- In this task, you categorize questions based on what they ask concerning the accompanying
+  context, demanding knowledge of various subjects like lineage, literary works, or
+  professional roles.
+- You will identify how conceptual connections manifest between questions and contexts,
+  categorizing them accurately based on predefined topics within diverse fields of
+  knowledge.
+- You will examine questions and associated contexts to determine which category the
+  question fits into, using contextual clues to discern meanings.
+- The task demands an assessment of how questions align with specific contextual details,
+  followed by proper categorization among given options that reflect those relationships
+  accurately.
+- This task is about connecting questions with contextual information, recognizing
+  patterns or themes, and categorizing them accordingly.
+- You'll be taking context into account to assess questions critically, establishing
+  relational categories that reflect the content's meaning.
+- Classification requires you to evaluate how a question pertains to its corresponding
+  context based on defined categories. Understanding various fields will aid you in
+  this task.
+- Your role involves correlating a question with its respective context and determining
+  which category accurately represents their relationship in terms of subject matter
+  relevance.
+- This task requires you to consider the context surrounding a question and identify
+  the specific type of relation it has among several given options.
+- The task involves determining the type of relationship that exists between a provided
+  question and its associated context. This requires an understanding of different
+  relationship categories, such as awards or affiliations.
+- Assess the provided context in conjunction with a related question, categorizing
+  their relationship according to established classifications.
+- Your task centers around linking questions to their contexts by identifying specific
+  relational categories that capture the essence of their connections.
+- Engage in classifying questions by identifying their relevant category in relation
+  to a context. It requires recognizing connections between different types of information
+  presented.
+- The activity involves linking questions to their corresponding contexts through
+  thoughtful classification based on defined criteria.
+- The task is to analyze questions and their corresponding context to accurately categorize
+  the relationship between them into predefined categories, requiring comprehension
+  of historical, educational, and organizational details.
+- You will engage in categorization by analyzing how questions connect with their
+  respective contexts, identifying relationships to place them correctly within given
+  categories.
+- This activity involves discerning intricate connections between questions and their
+  contexts, requiring effective categorization based on your understanding of multiple
+  options provided.
+- In this task, you must identify the type of relationship that exists between the
+  question and context provided. This requires knowledge about different categories
+  like occupations, dates, and production details.
+- The task consists of linking questions to contextual statements by identifying and
+  categorizing their relational nature. Understanding relationship types will be essential
+  for this analysis.
+- In this role, you'll be classifying questions by assessing how they relate to contextual
+  information through understanding various themes including personal backgrounds
+  and historical engagements.
+- You are required to review a question alongside its context and classify the relationship
+  according to one of the available categories, such as occupation or date of death.
+- This activity is about identifying relational links between specific inquiries and
+  their contextual backgrounds while employing critical thinking for accurate categorization.
+- For each pair of question and context, determine which of the various categories
+  accurately reflects the nature of their association.
+- In this exercise, determine the classification that depicts the relationship between
+  a contextual statement and an associated inquiry.
+- The task requires evaluating the context surrounding a question and assigning it
+  to one of several distinct categories. This necessitates critical thinking and an
+  understanding of various domains.
+- Utilize your knowledge and reasoning skills to distinguish different types of relationships
+  between questions and their contexts.
+- This task requires you to connect specific questions with their contexts in order
+  to classify the relationship accurately. Familiarity with different areas such as
+  occupations, conflicts, and organizational affiliations is important for success.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1328_qa_zre_relation_generation_from_question
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1328_qa_zre_relation_generation_from_question
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- You are tasked with reworking a statement to make it richer in detail and nuance
+  while strictly adhering to the original meaning it conveys.
+- You need to think critically about how to expand the provided sentence, enriching
+  its content while maintaining its essential point.
+- The goal is to take a simple declarative statement and turn it into something more
+  expressive and informative through careful elaboration and detail enhancement.
+- In this task, you will take a straightforward statement and elaborate on it to offer
+  a clearer and more informative explanation.
+- Your task is centered around enhancing a provided statement. You'll want to ensure
+  that all pertinent information is clearly communicated, using elaboration as necessary
+  for better comprehension.
+- This task challenges you to take a simple statement and flesh it out with more detailed
+  information, allowing for greater understanding without altering its fundamental
+  implications.
+- The challenge lies in enhancing a provided sentence by supplementing it with further
+  insights or clarifications, all the while ensuring the central idea is not lost.
+- "The focus of this task is on elaboration; you\u2019ll be asked to flesh out sentences,\
+  \ providing breadth without detracting from their intended message."
+- This exercise involves amplifying a given statement with further explanations or
+  supplementary details while meticulously maintaining its foundational meaning.
+- You are expected to provide an expanded version of a given statement, which entails
+  using descriptive language to enrich the content while keeping true to what was
+  initially conveyed.
+- You will be elaborating on provided sentences, enriching them with added context
+  or precision while keeping their essential message intact.
+- You are tasked with elaborating on a provided statement. This means enriching the
+  content with additional explanations and precise terminology while adhering closely
+  to the original meaning.
+- Your mission is to expand upon a brief sentence by adding relevant context and explanatory
+  information. This will make the idea clearer without altering what was originally
+  expressed.
+- The objective is to expand on the information included in a given sentence, making
+  it more informative through careful elaboration.
+- You will receive a statement that may be rather brief or straightforward. Your goal
+  is to provide a more detailed version of that statement, using precise language
+  and additional context while maintaining its meaning.
+- You need to further explain or clarify an initial idea, presenting it in a way that
+  resonates well without straying from what has been originally expressed.
+- This task asks you to rephrase a sentence in a more detailed manner without altering
+  its core idea, enriching the content for better understanding.
+- You will expand on a brief sentence by adding relevant explanations or examples
+  that provide clearer insight, ensuring the original significance is preserved.
+- The task involves expanding a given sentence by adding more details while maintaining
+  its original meaning.
+- This task requires you to enhance a provided statement by introducing further explanation
+  or clarification, making it richer in detail while preserving its original meaning.
+- In this task, you will enhance a provided sentence by adding context or qualifiers.
+  The goal is to produce a richer version of the original statement while retaining
+  its core meaning.
+- You need to elaborate on a provided statement by fleshing it out with additional
+  information that supports or clarifies its meaning.
+- You are tasked with expanding upon a basic statement by adding supporting information
+  and ensuring no change in its initial meaning.
+- The objective is to take a brief expression and transform it into an extended narrative.
+  Your focus should be on depth and clarity while maintaining the essence of the original
+  message.
+- You will engage in the practice of elaboration, where you refine a concise statement
+  into a more detailed format, ensuring that the original meaning stands firm.
+- The focus of this task is on elaboration, requiring you to enhance a simple statement
+  into one that provides deeper insights and richer context.
+- Your assignment focuses on elaborating sentences meaningfully by providing additional
+  insights or clarifications. You must ensure that the core message is still properly
+  communicated.
+- Here, your job is to deepen the content of a simple sentence through elaboration.
+  Add layers of information that clarify or enhance its meaning without modifying
+  its original intent.
+- This task asks you to take concise statements and enrich them with further details
+  and explanations, ensuring that their essential meaning remains consistent.
+- Your objective is to enhance the informativeness of a given statement by adding
+  relevant details. This requires careful attention to maintaining the integrity of
+  the original meaning.
+- You will need to provide more intricate details related to a straightforward statement.
+  Your goal is clarity through elaboration, all while respecting its original intent.
+- Your task is about deepening an initial thought expressed in a sentence. Use qualifiers,
+  auxiliary information, and precise wording to create a fuller understanding of the
+  subject matter at hand.
+- The task involves expanding on a given sentence while preserving its essential meaning,
+  providing more detail and context.
+- This task involves elaborating on a sentence to make it more informative and precise.
+  You should add qualifiers or supplementary information that enriches the original
+  content without changing its spirit.
+- You will take a straightforward sentence and enrich it with nuanced language and
+  descriptions to provide greater insight without modifying its fundamental meaning.
+- The objective is to elaborate on a supplied sentence, providing more context or
+  explanation. This requires a good grasp of language nuances to ensure the original
+  intent is preserved.
+- You will take a straightforward sentence and transform it into something more elaborate,
+  emphasizing clarity and understanding while keeping its central message unchanged.
+- The focus of this task is on expansion. Take the provided sentence and transform
+  it into a more descriptive statement without shifting the underlying meaning conveyed
+  within the original text.
+- In this task, you will take an existing sentence and enrich it with more description
+  or context, ensuring that the main idea stays the same throughout your elaboration.
+- You will work on enhancing an initial phrase by expanding on its meaning through
+  clarification or added detail, ensuring the original concept shines through clearly.
+- The job requires transforming a basic phrase into an expansive explanation, which
+  involves careful wording decisions and thoughtful elaboration based on the original
+  intent.
+- You need to provide an expanded version of a given sentence while keeping its essence
+  intact. This requires an understanding of language and the ability to articulate
+  thoughts more comprehensively.
+- You will be asked to take a straightforward statement and elaborate on it, enriching
+  it with more precise language and details for a fuller understanding.
+- In this task, you are required to enhance an input sentence by adding supplementary
+  information or clarifications, helping to create a comprehensive expression of the
+  thought originally presented.
+- The goal is to transform a simple sentence into a more informative one, broadening
+  its scope without altering what it fundamentally communicates.
+- This task asks you to enrich a provided sentence by adding specifics, which may
+  include definitions or context, while keeping its overall meaning intact.
+- The task involves expanding a given sentence by adding more detail while maintaining
+  its original meaning. You need to enhance clarity and precision in your expression.
+- The objective of this task is to enrich simple statements by providing additional
+  context or clarifying descriptions that enhance understanding while preserving their
+  original intent.
+ds_kwargs:
+  path: Lots-of-LoRAs/task955_wiki_auto_style_transfer
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task955_wiki_auto_style_transfer
+user_prompt_template: '{task_def}
+
+
+  {problem}'

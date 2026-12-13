@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Analyze the content of online comments to identify those that suggest harm versus
+  those that express opinions or observations without threatening anyone.
+- "You will examine various online comments and pick out ones that imply a threat\
+  \ to someone\u2019s safety from those that do not carry such implications."
+- Take a closer look at online comments to determine their intent, determining which
+  express threats of violence versus those that are harmless commentary.
+- You will read through comments made on online platforms and label them as either
+  a threat or non-threat, focusing on the intent behind the words.
+- You will be looking at public forum comments and assessing whether they cross the
+  line into threats of violence or intimidation against others.
+- Your task involves scrutinizing public comments for threatening language, categorizing
+  them based on their risk level with respect to personal safety.
+- Consider the context of each comment carefully; this will help you judge whether
+  it carries a threat to someone's safety or not.
+- Your job is to distinguish between threatening comments that suggest somebody will
+  be hurt and those that do not imply any harm.
+- You will be classifying comments based on their implications, determining whether
+  they pose a risk to someone's safety or merely share personal insights.
+- In this task, you need to read public comments and determine whether they pose a
+  threat or not. Your classification should reflect whether the comment implies someone
+  will be harmed.
+- Evaluate discussions found online for any expressions of threats of violence or
+  harm, distinguishing them from neutral or general commentary.
+- Use your critical thinking skills to analyze statements and identify those that
+  could be interpreted as threats versus innocuous remarks.
+- Assess the content of public comments by monitoring their tone and implications,
+  focusing specifically on whether they constitute a threat or not.
+- Your job involves evaluating intents behind words used in social media and public
+  discussions, distinguishing harmful threats from opinions or grievances.
+- Study different public remarks on platforms to judge their tone and intent regarding
+  threats. Logical reasoning about the language will enhance your judgment in this
+  task.
+- Your role is to evaluate comments based on the potential for harm. You need to recognize
+  statements that suggest someone might be in danger.
+- Read through online remarks and categorize them based on their emotional tone, especially
+  looking for threats against others' safety.
+- Analyze the tone and content of various public comments to classify them as threatening
+  or not. Critical thinking about language use is crucial here.
+- The goal is to determine the nature of an online comment by deciding whether it
+  poses a potential threat of violence or is simply an opinion without harmful intent.
+- The task requires careful consideration of the wording in comments to identify potential
+  threats and separate them from neutral or non-threatening statements.
+- Review ethical implications in online commentary by determining which statements
+  indicate danger or threats against individuals versus benign observations.
+- Read through online statements and distinguish whether they are threats, indicating
+  potential harm, or non-threats, which do not suggest any danger.
+- Evaluate public statements and distinguish comments that express aggression or harm
+  from those that are benign or defensive in tone.
+- "Analyze public comments to determine whether they express a potential threat to\
+  \ someone\u2019s safety or not, using your judgment on the language used."
+- "The aim of this assignment is to classify user-generated content into two distinct\
+  \ types\u2014potentially harmful remarks versus harmless observations."
+- Your task is to analyze public comments and determine whether they pose a threat
+  or not. Understanding the nuances of language and context is key.
+- Interpret internet comments through the lens of safety, where your goal is to flag
+  those that threaten harm while dismissing others as non-threatening input.
+- Take each comment into consideration, determining whether its content poses a threat
+  or aligns with general commentary lacking harmful intent.
+- The job is to assess comments made in public forums, distinguishing between those
+  that convey possible harm and those that are harmless.
+- The goal is to evaluate various comments and categorize them as either threatening
+  or non-threatening based on their content.
+- Analyze the language used in comments, focusing on phrases that indicate a threat
+  versus those that express opinions or statements without harm.
+- Your role is to interpret various public statements and decide if they pose a risk
+  to someone or simply reflect personal viewpoints without any danger.
+- 'Classify the given public comments into two categories: threats, which indicate
+  possible harm to individuals, and non-threats, which do not suggest any intention
+  to hurt.'
+- This task involves categorizing public opinions as threats or safe based on the
+  presence of harmful intentions expressed in the comments.
+- Look at the given public opinions and classify them based on whether they include
+  specific threats of harm. Use contextual clues from the comments to guide your judgment.
+- Your responsibility is to sift through online remarks and identify those that may
+  threaten someone's well-being by implying danger.
+- This task requires you to read through comments and assess their nature, identifying
+  which ones express a potential threat to someone's safety.
+- Your responsibility is to sift through public comments and detect any language that
+  signals potential danger while identifying safe remarks.
+- The task involves scrutinizing public remarks to see if they pose any threats against
+  a person or entity. Classify them accordingly based on their tone and wording.
+- In this task, you will evaluate comments found online and classify them as either
+  threats or non-threats, requiring careful interpretation of the language used.
+- Assess various comments made in public forums and determine whether they involve
+  threats towards anyone or merely express opinions without harmful intent.
+- "Work with various comments found online, deciding on their nature\u2014threatening\
+  \ or not\u2014from cues embedded in the text."
+- You are tasked with determining the nature of public comments by assessing whether
+  they suggest risk to individuals or if they are benign expressions of opinion.
+- "You\u2019ll be required to differentiate between aggressive remarks and innocuous\
+  \ statements in online comments, categorizing them based on the potential for harm."
+- In this activity, assess comments to establish if they qualify as threats. This
+  involves understanding subtle linguistic cues that might indicate aggression or
+  hostility.
+- Your responsibility is to identify harmful commentary in online spaces, distinguishing
+  between threats and innocuous assertions.
+- The task requires you to read comments and judge if they contain threats or not.
+  You should identify language that implies someone could get hurt.
+- Your task involves reviewing comments from social media and determining if they
+  express a potential threat toward individuals or groups. Consider the context and
+  wording carefully.
+ds_kwargs:
+  path: Lots-of-LoRAs/task322_jigsaw_classification_threat
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task322_jigsaw_classification_threat
+user_prompt_template: '{task_def}
+
+
+  {problem}'

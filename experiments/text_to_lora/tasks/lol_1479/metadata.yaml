@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Your job is to scan the sentence for any reference that could be recognized as a
+  company or organization name.
+- This task focuses on recognizing corporate entities within text. You'll highlight
+  their names based on your understanding of the sentences provided.
+- In this task, directly recognize and denote the name of an organization presented
+  in a descriptive sentence.
+- Engage with the text by locating references to commercial entities or associations,
+  providing one identifiable name as your result.
+- Use your analytical skills to identify and record the name of one business or organizational
+  entity presented in textual form.
+- Your task involves scrutinizing text passages for identifiable companies or organizations,
+  embedding their names into your response.
+- In this exercise, you will locate and present the name of a business or organization
+  hidden within a larger sentence.
+- Read the provided sentence and recognize the specific name of a company, brand,
+  or organization contained within it.
+- Identify and report a company or organization name that appears in the supplied
+  text, ensuring accurate recognition of proper nouns.
+- Extract a prominent company's name from the provided sentence, ensuring you comprehend
+  its meaning.
+- Your goal is to extract specific entities, such as companies or organizations, from
+  sentences. This will require both reading and recognition skills.
+- Your job is to identify an extracted organizational name from the context provided
+  in the input sentence.
+- The objective here is to sift through a provided statement to locate and recognize
+  the name of a company or an organization.
+- Analyze each sentence for mentions of companies or organizations, then provide one
+  such name you have identified.
+- Analyze the provided sentences to find and name any corporate or organizational
+  reference, showcasing your familiarity with different companies.
+- Engage with the given text to find out which company or organization is mentioned
+  and state one name clearly.
+- You will be interpreting sentences to isolate names of companies or organizations,
+  which requires keen attention to detail.
+- The objective is to sift through a sentence to identify a company or organizational
+  name, showcasing your ability to recognize such entities in context.
+- "Delve into each sentence to find an organization\u2019s name mentioned therein,\
+  \ using your background knowledge of businesses to assist in identification."
+- In this task, concentrate on identifying organizational names woven into the narrative
+  of the provided sentences.
+- You are expected to pull out a single organization name from each sentence based
+  on the text's context, reflecting your focus on relevant information.
+- Analyze the provided sentences for clues about companies and organizations, focusing
+  on their named entities.
+- Identify references to businesses or service providers within the sentences provided.
+  Look for contextual clues that may indicate such names.
+- Your task involves parsing through a sentence to find the name of a recognized company
+  or organization, reflecting your understanding of brands and institutions.
+- Your objective is to locate and report on an organizational name embedded in the
+  text provided.
+- You will read a sentence and find a company or organization name embedded within
+  it. Your focus should be on recognizing brand names or institutional identifiers
+  present in the context.
+- You will examine a sentence to find an associated company or organization's name,
+  requiring attention to detail and comprehension skills.
+- Identify a noteworthy company or organization from the provided sentence and express
+  that name clearly.
+- In this exercise, you'll need to highlight the names of companies or organizations
+  that appear in a sentence. Focus on any words that are associated with corporate
+  entities.
+- Your responsibility is to sift through the sentence to identify and present a relevant
+  company or organization name.
+- Interpret the sentences in order to extract the names of businesses or organizations
+  accurately.
+- This task involves recognizing and selecting a company or organization name from
+  the provided text.
+- Analyze the sentence to pinpoint and provide one name of a business or organization
+  that stands out.
+- The goal is to sift through the information in a sentence and pinpoint the name
+  of an entity or organization, using context clues and your knowledge.
+- You will read a sentence and pinpoint any company or organization names included,
+  demonstrating your ability to recognize business entities in text.
+- Your role is to analyze sentences for references to commercial entities or organizations,
+  ensuring you can identify at least one correctly.
+- You need to focus on determining any company or organization mentioned in the sentence
+  and select one of them as your answer.
+- Engage with each sentence thoughtfully and determine which entity, be it a company
+  or organization, is mentioned prominently.
+- Carefully read through the provided sentence to detect any business or organizational
+  names, emphasizing your ability to locate specific information.
+- The task includes recognizing key terms in each sentence that represent companies
+  or organizations, showcasing your grasp of language nuances.
+- Interpret the sentence for clues about companies or organizations and provide one
+  notable example based on your understanding.
+- This task challenges you to pick out and report one company or organizational name
+  based on context from the sentence.
+- As you read through the texts, aim to capture any references tied to business entities,
+  demonstrating your recognition skills in this context.
+- Your task is to identify and extract the names of companies or organizations mentioned
+  in a provided sentence.
+- You are tasked with locating and stating the name of an organization mentioned in
+  the text, using your comprehension skills to identify relevant terms.
+- Focus on the sentence and find any reference to a company or organization, then
+  provide that name as your response.
+- Find distinct names of businesses or institutions in the given text passages. This
+  requires careful reading and contextual understanding.
+- Look closely at the sentence and identify any mention of a company, paying attention
+  to potential keywords.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1479_organization_entity_extraction_btc_corpus
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1479_organization_entity_extraction_btc_corpus
+user_prompt_template: '{task_def}
+
+
+  {problem}'

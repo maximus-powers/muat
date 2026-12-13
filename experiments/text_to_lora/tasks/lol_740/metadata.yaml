@@ -1,0 +1,117 @@
+assistant_prefill: ''
+descriptions:
+- The task requires careful reading and analysis of text snippets so that you can
+  find the precise numbers needed in response to each question.
+- The task centers on querying written information to find and express specific numerical
+  relationships or statistics mentioned in the passages.
+- The purpose is to read complex sentences containing quantitative data thoroughly,
+  allowing you to form clear and accurate responses to related questions.
+- The work consists of identifying specific numbers within texts that relate directly
+  to certain inquiries about defined objects or phenomena.
+- This task revolves around understanding passages that mention certain quantities
+  and determining the correct answer based on the provided information in response
+  to particular questions.
+- In this task, you will identify important numeric data points hidden within text
+  passages, tackling direct questions by providing precise answers shaped by your
+  interpretation rather than repetition.
+- This task challenges you to find significant numerical references from a provided
+  body of text when prompted by associated inquiries, requiring both comprehension
+  and unique expression skills.
+- You will read passages that provide information about different quantities. Your
+  task is to meticulously ascertain the appropriate value corresponding to a question
+  drawn from those passages.
+- You are to interpret passages and respond with the relevant quantitative information
+  that directly answers each question.
+- You are expected to read through descriptions carefully and pinpoint numerical answers
+  that align with corresponding question prompts.
+- The goal is to sift through informational passages to find precise numerical values
+  that answer particular questions presented alongside the text.
+- You need a keen eye for detail, as this task asks you to extract relevant numeric
+  information from context-rich sentences based on related queries.
+- In this task, you must interpret information from passages and respond to queries
+  by locating and expressing the specified amounts.
+- Your aim is to navigate through textual information to pinpoint and retrieve specific
+  quantities as answers for various inquiries posed.
+- This task tests your ability to read comprehension passages carefully, discerning
+  particular numbers or quantities that correspond to questions asked about the text's
+  content.
+- This task exercises your reading skills and ability to retrieve precise numerical
+  data from contextually rich passages in response to specific questions.
+- Your task involves digesting written content rich in numerical references and synthesizing
+  responses that directly correspond with questions about those values.
+- Engage with descriptive texts to locate and relay exact counts or figures as required
+  by accompanying inquiries.
+- The aim is to parse through detailed descriptions, translating them into precise
+  numerical answers based on asked questions.
+- This task revolves around parsing through detailed narratives for figures and providing
+  accurate responses based on quantitative data found within them.
+- You are expected to investigate passages for specified quantities, ensuring your
+  output directly relates to the asked question without unnecessary elaboration.
+- You will parse through passages for clear numerical references, producing concise
+  answers to specific questions regarding those figures.
+- The objective is to carefully read through snippets of information that mention
+  quantities and successfully identify the correct number in response to posed questions.
+- You are expected to sift through textual information to locate figures that directly
+  answer specific queries relating to quantities mentioned.
+- The assignment is about extracting quantitative details from explanatory passages
+  and responding accurately based on the questions asked.
+- In this activity, you must interpret written material in order to extract precise
+  numerical details needed for answering specific questions effectively.
+- Your role is to process textual information containing figures, determining accurate
+  responses that reflect what is stated in the passages given.
+- You will be responsible for pinpointing essential numerical details within broader
+  narratives and articulating those figures in response to specific queries.
+- The objective is to read through provided sentences and pinpoint exact numerical
+  data relevant to a question, showcasing your ability to connect details from context.
+- You are required to extract concrete quantitative information from textual content
+  that satisfies particular queries about those quantities.
+- You will analyze given sentences to find precise quantities related to the questions
+  asked.
+- The objective is to sift through descriptive passages and identify the exact figures
+  relevant to the questions asked about them.
+- Your task involves analyzing provided passages to locate specific numerical answers
+  relevant to posed queries regarding contents within the text.
+- You are required to extract relevant numerical details from descriptions, responding
+  effectively to queries with succinct, original responses based on your understanding
+  of the material presented.
+- Your challenge is to identify and report exact counts or measurements referenced
+  in the readings when prompted by relevant questions.
+- This task involves reading comprehension and numerical reasoning, specifically focusing
+  on locating and articulating numerical data mentioned in a text.
+- This task requires you to identify and state the exact number mentioned in the context
+  related to the query.
+- The goal is to identify and present accurate numerical values from a text based
+  on given queries. This involves understanding the context and rephrasing the answer
+  without directly copying from the source.
+- This task requires you to interpret written content to find precise numerical answers
+  to given questions related to the text.
+- In this task, understanding both the context and specifics of passages will enable
+  you to answer questions regarding quantitative details effectively.
+- You must sift through a contextual description to uncover and output the correct
+  figures in response to the questions.
+- This activity focuses on interpreting written information to glean quantitative
+  answers from contextually relevant data.
+- The focus of this exercise is on parsing text passages for quantitative data that
+  corresponds directly to posed inquiries for clarity.
+- This task revolves around discerning exact quantities from written content based
+  on associated questions. It tests both your comprehension and ability to succinctly
+  articulate the information.
+- The goal is to identify and summarize numerical data embedded in contextual passages
+  while answering specific questions about those numbers.
+- The task is centered on extracting numerical details accurately from provided texts
+  to satisfactorily answer the posed questions.
+- This involves examining text passages for numerical values that correspond with
+  a specific question, illustrating your skills in detailed textual analysis and extraction.
+- This activity requires careful reading and comprehension of passages to pull out
+  exact amounts related to the questions you receive.
+ds_kwargs:
+  path: Lots-of-LoRAs/task740_lhoestq_answer_generation_quantity
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task740_lhoestq_answer_generation_quantity
+user_prompt_template: '{task_def}
+
+
+  {problem}'

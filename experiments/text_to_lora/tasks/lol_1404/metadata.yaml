@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- This involves transforming dates from one presentation style to another. You're
+  expected to maintain accuracy while switching these formats effectively.
+- Your job is to reformat dates correctly according to specified patterns, demonstrating
+  your ability to manipulate date formats effectively.
+- You are required to convert dates from one format style to another. This requires
+  understanding how dates are structured in different formats.
+- Your task is to apply a set conversion rule to dates formatted in either "dd/mm/yyyy"
+  or "mm/dd/yyyy" to produce the alternate representation accurately.
+- Here, you must demonstrate your ability to process and reformat date strings while
+  keeping track of their individual parts.
+- Your challenge here is to work with date representations, ensuring that you switch
+  them while comprehending which parts constitute day and month.
+- This task involves converting date formats. You must understand the two given styles
+  and apply the correct transformation to represent the same date in a different format.
+- This task focuses on recognizing and rearranging date formats. You will need to
+  ensure that the day, month, and year are correctly positioned as per the target
+  format.
+- The focus here is on understanding date values and their arrangements; you'll be
+  reformatting them in accordance with specific rules.
+- You will work with date strings, needing to identify and rearrange their elements
+  based on defined conversion guidelines.
+- This exercise aims at enhancing your skill in date manipulation by converting given
+  dates according to predefined format rules.
+- Your responsibility is to manage dates by converting them from one organizational
+  style to another while maintaining their original values.
+- The task expects you to accurately translate a date from one formatting style to
+  another, utilizing your skills in numerical organization.
+- You will be engaging in a transformation process where each date is restructured
+  from one recognizable format to another.
+- Your objective is to rewrite dates according to specified formatting instructions.
+  This necessitates a clear understanding of the different components that make up
+  a date.
+- The task requires converting given dates into another specified format without elaboration
+  or explanation, emphasizing your ability to manipulate date representations fluidly.
+- 'The objective here is straightforward: change how a date looks by reorganizing
+  its components from one accepted format to another.'
+- Your role is to format dates correctly based on specific guidelines. An understanding
+  of standard date formats will help you achieve the right conversions.
+- Your task is about date conversion, translating a given input format into its corresponding
+  output structure while maintaining accuracy.
+- You need to work with dates by converting them from one established format to another,
+  ensuring that you switch the day and month values appropriately.
+- Engage with dates by expertly modifying their formats, which entails a comprehensive
+  understanding of how they are formatted originally.
+- In this activity, your responsibility includes accurately altering the date format
+  while keeping its integrity intact, requiring precision in your work.
+- This task focuses on converting dates between specific numerical formats. You'll
+  need to apply your knowledge of how these formats differ.
+- You will engage with the task of interpreting and modifying dates based on specific
+  formatting rules, demanding an understanding of numeric arrangement.
+- You are required to adjust the way dates are formatted, demonstrating an understanding
+  of how day, month, and year can be interchanged correctly.
+- The objective is to convert given dates while focusing on their structure and ensuring
+  that all parts correspond accurately in the new arrangement.
+- You will be tasked with reformatting dates. This requires you to correctly identify
+  and reorganize the day, month, and year elements.
+- This task tests your ability to recognize and convert date formats. A firm grasp
+  of how day, month, and year are ordered is essential for successful completion.
+- In this assignment, you will practice your skills in date conversion, switching
+  between different representations of the same date.
+- This task requires you to convert dates between two different formats. Understanding
+  how to identify day, month, and year is essential for completing this accurately.
+- This involves understanding how dates are formatted differently and successfully
+  changing their presentation from one version to another without losing meaning.
+- The challenge involves converting dates that follow strict formats into other specified
+  formats. Precision in formatting is key.
+- You are tasked with changing the order of day and month in dates based on the specified
+  initial format.
+- The task requires precision in date manipulation, as you will convert dates between
+  two common formatting styles.
+- Your role is to bridge between two different representations of dates by understanding
+  how each piece fits into the formats at play.
+- You have to translate dates into different formats. This requires recognizing and
+  manipulating day, month, and year placements correctly.
+- Your role here is to manipulate the format of given dates, which requires understanding
+  how to rearrange day and month components correctly.
+- The job consists of translating date formats by interpreting the input correctly
+  and outputting it in the specified new format.
+- The task requires you to systematically change the structure of given dates, ensuring
+  you can handle both "day/month/year" and "month/day/year" formats.
+- Your objective is to manipulate date strings by changing their order based on the
+  given input format for proper representation.
+- The objective is to alter the presentation of dates. When provided with a date in
+  a certain format, you will need to express it in another established format.
+- The challenge is to correctly interpret a date in one style and convert it into
+  another style, highlighting proficiency in both visual recognition and textual manipulation.
+- Engage with a task requiring you to translate dates expressed in one format into
+  another. Familiarity with standard date formats will assist you in performing this
+  task correctly.
+- This task focuses on the conversion of dates. You will need to switch between different
+  styles of representing dates, which demonstrates your numerical processing skills.
+- "Here, you\u2019ll convert date presentations by effectively switching the position\
+  \ of days and months as per specified formats."
+- You will be helping by converting dates between two common formats. This requires
+  an awareness of how numerical representations of dates function.
+- This task involves understanding dates' structure and accurately transforming them
+  from one format into another as required.
+- Your mission is to take dates from one writing style and turn them into another
+  style. Understanding the nuances of date formats is vital here.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1404_date_conversion
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1404_date_conversion
+user_prompt_template: '{task_def}
+
+
+  {problem}'

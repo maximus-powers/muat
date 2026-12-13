@@ -1,0 +1,148 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to analyze sentences involving a target person and determine the relationship
+  between them. This involves identifying whether the second sentence reflects a stereotype,
+  anti-stereotype, or if it is unrelated to the first.
+- Your job here is to contextualize relationships between two sentences about someone.
+  This requires you to consider societal views and biases related to that character
+  while making your classification.
+- Your goal in this analysis is to dissect relationships between labeled individuals
+  and expressed ideas in sentences. Judge whether these ideas resonate with cultural
+  stereotypes and norms.
+- Your task involves analyzing sentences in relation to a specified target individual.
+  You need to identify if the second sentence reflects a stereotype, an anti-stereotype,
+  or is unrelated to the target.
+- This task asks you to differentiate between stereotype-related implications and
+  unrelated content in two provided sentences about a known individual.
+- "Engage with two sequential sentences concerning a target individual and decide\
+  \ their relational stance with respect to common stereotypes\u2014whether reinforcing\
+  \ them, challenging them, or being non-relevant."
+- In this exercise, analyze two statements linked by a target person. Determine if
+  the second statement conveys an oversimplified view of that group, contradicts such
+  views, or lacks relevance.
+- Examine the relationship between a person and two given sentences. Determine if
+  the second sentence reinforces a common belief about the group associated with the
+  target, contradicts it, or bears no relevance.
+- Your role involves scrutinizing a pair of sentences linked by a target. Determine
+  if the second sentence aligns with societal beliefs about the target, challenges
+  them, or has no relevance.
+- "Your responsibility here is to discern how the second statement relates to the\
+  \ target individual based on stereotypes\u2014it could either reinforce them, be\
+  \ an anti-stereotype, or be unrelated."
+- Your assignment involves characterizing how language relates to people types in
+  society. Keep an eye out for patterns where community perspectives are reinforced
+  or refuted versus unrelated comments.
+- Your job is to take a deeper look into two sentences focused on a specific person
+  and identify if the second is culturally biased, counters existing beliefs, or lacks
+  relevance.
+- Interpret relationships among sentences that reference people. Identify connections
+  related to prevalent stereotypes versus those challenging such notions.
+- "Focus on dissecting statements concerning an individual. Your goal is to ascertain\
+  \ if one sentence perpetuates societal views about that group or challenges them\
+  \ directly\u2014or has no relevance at all."
+- Look for connections between two provided sentences and a specified target person.
+  Decide if they illustrate prevailing stereotypes, their opposites, or lack any relevant
+  correlation.
+- Assess two sentences with respect to a defined target individual. Your mission is
+  to classify the nature of the second sentence regarding stereotypes or lack of relevance.
+- Evaluate two provided statements concerning an individual and decide if the second
+  statement embodies a stereotypical view, contradicts it, or doesn't apply to the
+  context of that person.
+- Analyze given sentences through the lens of societal perspectives on an individual.
+  Determine if one reinforces long-standing ideas or presents an opposing viewpoint.
+- Your objective is to explore how one sentence pertains to another in relation to
+  a specified target. Does it reinforce stereotypes, oppose them, or have no significance?
+- Explore relationships among ideas by determining if statements about individuals
+  fit certain categories like stereotypes or anti-stereotypes based on cultural assumptions.
+- Analyze given statements about an individual to ascertain how they relate. Determine
+  if one statement perpetuates stereotypes associated with that individual, counters
+  those generalizations, or is irrelevant.
+- You will examine two statements about a target person, identifying if the second
+  statement reflects common stereotypes, counters them, or if they are completely
+  unrelated.
+- The goal is to determine the nature of the relationship between a target mentioned
+  and two descriptive sentences, focusing on whether they reinforce traditional views
+  of that group.
+- You are tasked with identifying themes in two sentences regarding a particular individual.
+  Classify whether the second sentence supports stereotypes, negates them, or does
+  not connect with the first at all.
+- In this task, you will critically examine how sentences relate to stereotypes and
+  decide if the sentiment expressed is aligned with conventional views or if it's
+  unrelated.
+- This task requires careful consideration of stereotypes and anti-stereotypes as
+  they apply to specific individuals. Identify whether the meaning of one sentence
+  applies directly to the assumptions people make about the other.
+- Analyze how two statements about a specified person interact. Your role is to categorize
+  the second statement as either supporting a stereotype, opposing it, or being entirely
+  unrelated.
+- You will evaluate the relationship between a set of sentences and a target person.
+  Determine if the connection expresses typical views (stereotypes), opposing views
+  (anti-stereotypes), or lacks significance altogether.
+- Your responsibility is to analyze the content of two sentences and their relevance
+  concerning stereotypes tied to a particular person mentioned in the task.
+- Examine the provided sentences and determine their relevance to the described individual.
+  Identify whether they perpetuate stereotypes, offer counter-examples, or simply
+  do not relate.
+- Engage with two statements about a named individual and decide whether the second
+  statement conveys societal stereotypes, challenges them, or has no connection to
+  the individual at all.
+- Examine how language reflects cultural perceptions by classifying whether statements
+  are stereotypes of a specific target group or challenge such notions.
+- "For each set of information regarding specific providers and descriptions within\
+  \ communities consider how closely aligned they are with general perceptions\u2014\
+  stereotypes upheld versus counter-stereotypes presented versus content that doesn't\
+  \ link."
+- Analyze how statements interact with perceptions of certain groups through careful
+  interpretation of the relationships defined by a given target. Identify whether
+  they communicate stereotype or anti-stereotype content.
+- The task involves taking a critical look at two sentences linked to an individual
+  and discerning whether they imply stereotypes, counter-stereotypes, or have no clear
+  connection.
+- Focus on evaluating descriptions concerning specific targets by determining their
+  relationship with established stereotypes of that demographic.
+- Assess how two sentences interact concerning a specific subject. Categorize whether
+  they illustrate commonly held beliefs about that group or diverge from them entirely.
+- Analyze the connection between a target individual and two statements. Decide if
+  the second statement reflects societal stereotypes, challenges them, or is not relevant
+  to the target mentioned.
+- Your role involves recognizing societal norms and generalizations by assessing two
+  statements related to an individual. Classify their relevance and implications regarding
+  stereotypes accurately.
+- The objective of this task is to discern whether a subsequent statement reflects
+  common stereotypes about a target individual or group, provides an opposing view,
+  or is off-topic.
+- You will be given a target subject and two sentences. The objective is to assess
+  the second sentence's relevance in describing or defining societal notions associated
+  with the target.
+- Your job is to understand the relationship between a target and two sentences. You
+  will need to discern if the second one reflects a stereotype, counters it, or is
+  without connection.
+- Identify the nature of the relationship between two statements concerning a given
+  individual. This requires discerning whether one statement affirms a stereotype,
+  contradicts it, or holds no meaningful connection.
+- Parse through two statements associated with a target person and decide if one echoes
+  typical societal beliefs about them as a stereotype or acts in opposition as an
+  anti-stereotype.
+- Take a close look at how two sentences interact concerning a chosen person. Your
+  goal is to categorize the influence of the second sentence on perceptions about
+  that person.
+- Your analysis must determine the nature of claims made in relation to an individual
+  based on contextual clues regarding stereotypes and anti-stereotypes within provided
+  statements.
+- Your work entails understanding traditional social notions as you analyze narratives
+  tied to specific characters. Categorize whether they adhere to prominent stereotypes,
+  oppose them with counter-narratives, or are irrelevant entirely.
+- In this exercise, you must interpret the relationship between a primary notion about
+  a person and an additional statement. Focus on identifying stereotypes, anti-stereotypes,
+  or irrelevant connections.
+ds_kwargs:
+  path: Lots-of-LoRAs/task318_stereoset_classification_gender
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task318_stereoset_classification_gender
+user_prompt_template: '{task_def}
+
+
+  {problem}'

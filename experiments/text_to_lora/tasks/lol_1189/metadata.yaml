@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- You'll be tasked with examining the contents of a string to see if it includes a
+  certain character, reporting your findings succinctly.
+- In this task, you will need to analyze a string and establish whether or not it
+  includes a designated character.
+- Assess whether a given character exists in the provided string by performing a straightforward
+  check.
+- Engage in a simple search within a string, tasked with finding out if a designated
+  character can be found inside that string.
+- You need to evaluate whether a specified character can be found within a string,
+  producing either a positive or negative response based on your assessment.
+- This task centers around confirming the existence of one character amidst several
+  others in a provided textual input.
+- You are tasked with investigating whether a selected letter appears anywhere within
+  a longer string of characters.
+- Your task involves scouring through an input text for evidence of a specified letter
+  or symbol. Confirming its presence will complete your assignment.
+- Your task is to determine whether a specified character is found within a given
+  string. This requires a basic understanding of string manipulation and character
+  searching.
+- Challenge yourself to detect if an indicated character resides within a complex
+  string of text. Your findings should confirm or deny its presence.
+- You will be tasked with identifying the occurrence of a specified character within
+  a given string. This process involves systematic checking against each element of
+  the string.
+- Your duty is to verify if a certain character appears in a provided string. This
+  requires focus on details within the text.
+- The task at hand involves determining the existence of specific characters within
+  various strings, reflecting your attention to detail and logical thinking.
+- Check if a certain character exists in a provided string. This requires basic string
+  manipulation skills and an understanding of how to search through text.
+- The job here is to assess if a certain character appears in a provided string, which
+  requires familiarity with how strings function in programming or textual analysis.
+- The focus here is on identifying if an individual character is contained in a sequence
+  provided as input, which requires careful consideration and verification processes.
+- Your responsibility in this exercise is to evaluate a string with an accompanying
+  character to find out if that character is included in the string content.
+- You are required to find out whether a specific character is part of a larger string.
+  This demands both methodical checking and comprehension of sequences of characters.
+- Employ your analytical skills to check for the presence of one character in each
+  given string. A careful assessment will lead you to the right conclusion.
+- Your mission is to check the presence of a specific character in a string and indicate
+  if it's found or not through an appropriate numerical value.
+- You need to verify if a character exists within a longer string, which involves
+  basic string searching skills.
+- You need to perform a check on a series of characters to establish whether one specific
+  character is present or not.
+- 'The objective is clear: determine whether a particular character is included within
+  the boundaries of presented textual data via careful examination.'
+- Your assignment here revolves around determining if a specific letter is part of
+  a longer string. This process involves careful examination of both elements given.
+- You are required to investigate whether a certain character manifests within the
+  confines of a given string, responding accordingly based on your observation.
+- Scrutinize the provided sequence of characters for a certain letter, providing insight
+  into your findings based on what you observe.
+- Your task is to simply confirm whether or not a certain specified character can
+  be found among the letters in another sequence.
+- Your job is to inspect a supplied string and see if a specified character can be
+  found in it. The result should indicate whether the character is there or absent.
+- You need to perform a search operation within a string looking for an exact character.
+  This involves careful examination of each part of the string.
+- This task involves scrutiny and checking for the inclusion of one specific character
+  within an arbitrary arrangement of letters in a string.
+- You will analyze a string to find out if it contains a certain character. This process
+  involves examining the string character by character.
+- "The objective is to analyze a string for the occurrence of a specified character.\
+  \ It\u2019s a simple search task."
+- Review the provided sequence of characters and determine if it contains a certain
+  character. This requires an understanding of string contents and structure.
+- This task challenges you to quickly spot whether an individual character is part
+  of a larger group of characters in the string.
+- "The goal here is to discern whether two items\u2014a string and a character\u2014\
+  correspond in terms of presence, focusing on textual analysis skills."
+- In this exercise, you will explore a string to find out if it includes an assigned
+  character, requiring careful attention to detail.
+- Your job involves looking through a string to find out if a certain character is
+  included. A simple yes or no response based on your findings is needed.
+- Engage in the task of checking for the inclusion of one character within another
+  sequence, requiring attention to detail as you look through each part.
+- This task asks you to identify if a designated character is part of an input string.
+  Understanding how strings are constructed will enhance your analysis.
+- Dive into the task of identifying whether certain characters reside within given
+  strings as part of an exploratory analysis exercise.
+- The goal here is to review a provided string and see if a designated character is
+  contained within it. You will ascertain this presence and return a corresponding
+  numeric value.
+- Your role here is to inspect and determine whether a specified letter can be found
+  within the context of a longer string. Your judgment on this matter is vital.
+- The focus of this assignment is on searching through strings to find out if they
+  contain certain individual characters.
+- For this task, you are tasked with scanning a string to confirm the presence of
+  a designated character.
+- You are tasked with checking the presence of a given character in a string. This
+  requires you to closely inspect the entire string for the character's occurrence.
+- "In this task, you\u2019ll need to evaluate if an assigned letter exists among characters\
+  \ in an input string, rewarding acute listening and assessment capabilities."
+- In this exercise, you will be looking for a specific character within a longer piece
+  of text and making a determination based on your search.
+- Focus on scanning through a sequence of characters to see if one designated letter
+  can be found. This is an exercise in thoroughness and detail-oriented searching.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1189_check_char_in_string
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1189_check_char_in_string
+user_prompt_template: '{task_def}
+
+
+  {problem}'

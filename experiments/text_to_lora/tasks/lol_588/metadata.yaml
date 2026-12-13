@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Assess written reviews of food products, determining how much the reviewer liked
+  or disliked the item, and represent this through a numerical rating.
+- In this activity, you will assess customer reviews of food items sold on Amazon
+  and assign a corresponding rating that encapsulates their satisfaction or dissatisfaction.
+- Your task is to evaluate a customer's review of a food product and assign a rating
+  that reflects your perception of the quality described.
+- Read each review closely and evaluate the level of satisfaction or dissatisfaction
+  expressed by the customer, providing a rating accordingly.
+- "For each review of food products, you need to appraise the sentiments expressed\
+  \ and assign a relevant rating based on the review\u2019s overall tone."
+- Your job is to assess consumer sentiments found in Amazon reviews for food items
+  and provide a rating that summarizes their opinion on the product's quality.
+- "Read through diverse reviews on Amazon for food items, then evaluate and create\
+  \ a numerical rating that summarizes each consumer\u2019s overall impression."
+- Your role involves interpreting consumer feedback collected from Amazon reviews
+  and providing ratings that reflect their overall satisfaction levels with food products.
+- Assess the quality of food products as described in customer reviews and denote
+  the degree of satisfaction through numerical ratings reflecting how well each product
+  met expectations.
+- By reviewing customer input about food products, generate ratings that succinctly
+  express how much customers enjoyed or disliked these items.
+- Evaluate the provided review of a food item and decide on a rating between 1 and
+  5 based on the sentiments expressed. Aim to capture the reviewer's overall impression.
+- Review multiple assessments of food products purchased from Amazon and assign numerical
+  ratings summarizing the reviewer's perspectives on quality and satisfaction.
+- Examine feedback provided by consumers on food products and evaluate their satisfaction
+  with a corresponding score.
+- Analyze the level of satisfaction shown in food product reviews and use that to
+  create an appropriate rating score.
+- Read through the comments provided by customers regarding particular food products
+  and evaluate them with a score that summarizes their opinions about those products.
+- Review customer feedback regarding food products and determine a rating that best
+  reflects the overall sentiment of those reviews.
+- Your job is to summarize the sentiment of product reviews and translate that into
+  a numeric rating indicating the quality perceived by the reviewer.
+- Your job is to characterize the feedback given in a review of food products and
+  express that judgment through a numerical rating that sums up the experience.
+- In this activity, you are tasked with reviewing comments on food products by customers,
+  determining an appropriate score based on their expressed feelings toward those
+  products.
+- Consider each customer's review of food items carefully; your task is to render
+  a rating that accurately reflects their overall impression, ensuring clarity about
+  their level of satisfaction.
+- Your task is to evaluate a review of a food product and assign it a rating between
+  1 and 5 based on the overall sentiment expressed in the review.
+- Your responsibility is to read the feedback on food items sold on Amazon and give
+  a score that summarizes the reviewer's opinion regarding its quality.
+- Your job is to read consumer opinions about food products and develop a rating system
+  that visually captures their feelings towards these items.
+- Review the feedback provided by customers regarding food items and rate their overall
+  satisfaction from very poor to extremely good.
+- Assess reviews for indications of quality, taste, and service related to food products.
+  Sum up your analysis in a simple rating reflecting overall satisfaction.
+- In this task, you need to read customer reviews of food products and evaluate the
+  overall sentiment to provide a rating from 1 to 5.
+- Examine reviews describing food items, focusing on key points about quality and
+  satisfaction. Your task is to determine a fitting numeric rating based on those
+  notes.
+- Determine how well-received specific food items are by evaluating consumer reviews
+  and providing a corresponding rating based on their experiences.
+- Judging by consumer feedback on food products, you need to determine an appropriate
+  rating that represents their degree of contentment or frustration.
+- You will evaluate customer reviews for food products and provide a rating on a scale
+  from 1 to 5, indicating how positive or negative the experience was.
+- For each food product review, assess the overall sentiment conveyed in the text
+  and give it a rating that corresponds to happy or unpleasant customer experiences.
+- For every review provided, identify how satisfied or dissatisfied the reviewer is
+  with their purchase, then assign a rating reflecting that sentiment.
+- Determine how satisfied customers were with certain food products based on their
+  reviews, then give an appropriate rating that reflects this opinion quantitatively.
+- Your role is to interpret customer feedback about food items and decide on a rating
+  that best reflects the comments they've shared.
+- Assess comprehensive user reviews for Amazon's food items, translating those sentiments
+  into respective ratings based on how well or poorly the reviewers felt about them.
+- Based on given reviews, your role is to gauge whether customers were pleased or
+  dissatisfied with their food products and assign an appropriate rating based on
+  that analysis.
+- Consider the feelings and opinions presented in the given food product review. Your
+  goal is to rate the product on a scale from very poor to extremely good.
+- Read through consumer reviews for food products closely, focusing on aspects such
+  as enjoyment and dissatisfaction, and translate this understanding into a numerical
+  rating.
+- Understand consumers' assessments of food products by interpreting their written
+  feedback and assigning scores indicative of overall quality and satisfaction.
+- Analyze customer feedback on food products and produce a numerical rating that reflects
+  the reviewer's overall experience.
+- Distill feedback on food products into ratings, capturing how reviewers have experienced
+  each item they discuss.
+- Analyze consumer reviews focused on food items to generate a star rating that indicates
+  how well-received or appreciated the product was by its users.
+- Interpret food product reviews by considering both positive and negative aspects
+  presented by consumers, then assign an appropriate score reflecting their overall
+  satisfaction.
+- Interpret feedback from customers regarding food items and distill those opinions
+  into clear ratings, helping others understand how well these products are received
+  in the marketplace.
+- Use critical thinking to navigate through customer feedback on food products and
+  represent their satisfaction level with a numeric rating from 1 to 5.
+- "Take the customer\u2019s voice into account as you read their feedback on food\
+  \ items. Translate their opinion into a clear numerical representation of satisfaction."
+- Evaluate written feedback from Amazon customers about different food products, interpreting
+  their sentiments into a straightforward star rating system.
+- In this task, focus on customers' opinions concerning food products, facilitating
+  an understanding of their experiences through ratings that indicate satisfaction
+  levels.
+ds_kwargs:
+  path: Lots-of-LoRAs/task588_amazonfood_rating_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task588_amazonfood_rating_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

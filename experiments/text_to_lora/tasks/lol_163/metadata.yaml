@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- In this task, focus on identifying and counting the words in each sentence that
+  culminate in a specified letter.
+- This task involves perceptively sifting through sentences to spot words concluding
+  with a certain letter and then counting them accurately.
+- "For this activity, you\u2019ll need to sift through a sentence and count the occurrences\
+  \ of words ending with a designated letter, enhancing your observation skills and\
+  \ focus."
+- Count the total words in the provided sentence that end with the letter indicated
+  in the prompt.
+- The focus here is on counting the words that finish with a specified letter within
+  various sentences, emphasizing attention to detail.
+- Your job is to look at a sentence and figure out how many words finish with a particular
+  letter. This requires careful reading and counting skills.
+- The objective is to review a sentence and count the total number of words that have
+  a particular ending letter, emphasizing word structure.
+- The task focuses on analyzing sentences for specific letter-ending words and providing
+  their total count.
+- You need to examine the sentence closely and count the occurrences of words that
+  end with a specific letter, highlighting your linguistic awareness.
+- Examine the provided sentences closely to determine the count of words that end
+  in a specified letter, emphasizing careful reading and full comprehension.
+- Analyze the given sentence for words that end with a specific letter, requiring
+  focused reading and counting skills to derive an accurate total.
+- In this task, you will examine sentences and track how many words conclude with
+  a given letter. This exercise emphasizes reading comprehension and word recognition.
+- This exercise involves dissecting a sentence to find out how many words conclude
+  with a specific character, honing skills in language processing.
+- In this activity, you'll evaluate sentences to find words that conclude with specific
+  letters, sharpening your observational skills in language patterns.
+- Analyze each provided sentence for its word structure, focusing on terminating letters,
+  and report the totals for those that match.
+- You will count occurrences of words in a sentence that finish with a designated
+  letter, showcasing your attention to detail.
+- This task requires dissecting sentences to find how many words end with the requested
+  letter, encouraging keen observation and identification skills in text analysis.
+- You will be tasked with finding and counting the words in a sentence that conclude
+  with a given letter, showcasing your ability to focus on details in language.
+- Review the words in the specified sentence for their endings, specifically looking
+  for matches to a given letter and enhancing your language processing skills.
+- Review the sentences carefully to find out how many words conclude with a particular
+  letter. This fosters analytical thinking as you engage with text.
+- Delve into the structure of each sentence by identifying the number of words that
+  end with a chosen letter, requiring critical thinking about language patterns.
+- Count how many words in the provided sentence conclude with a certain letter, showcasing
+  your analytical skills in text processing.
+- The task requires you to tally the occurrences of words ending in a chosen letter
+  from the provided sentence, testing both your counting abilities and linguistic
+  awareness.
+- Your job is to evaluate sentences and determine the number of words that end with
+  a designated letter. This enhances your ability to process language effectively.
+- Your task is to identify and count the words in a sentence that conclude with a
+  specific letter.
+- Find and count the number of words in the provided sentences that end with a specified
+  letter.
+- Work through sentences to find out how many words wrap up with a given letter. Be
+  mindful of each word's spelling as you compile your counts.
+- Your assignment is to examine each word in a sentence and identify those whose endings
+  match a specified letter, honing your analytical skills in language.
+- "You\u2019ll need to evaluate sentences closely for any words that conclude with\
+  \ the specified character, enhancing your language skill set while promoting accuracy\
+  \ in counting."
+- Tally up how many words conclude with a certain letter from the provided sentence.
+  This will enhance your numerical counting along with language examination skills.
+- Your goal is to tally the words that terminate in a specified letter from a given
+  sentence. Familiarity with spelling and word structure will aid you in this task.
+- In this analysis, you seek to count the instances of words ending with a specified
+  letter within given sentences. It enhances your attention to detail in language
+  processing.
+- The goal here is to count the total number of words in different sentences ending
+  with a certain character. Pay careful attention as you read through each sentence.
+- The objective here is to read through a sentence and figure out how many words end
+  with the specified letter, testing your skills in reading and counting.
+- Your role here is to filter through the words in a sentence to spot those that terminate
+  in a particular letter and provide a count.
+- Your job entails analyzing various sentences for particular word endings, specifically
+  those matching a designated letter. Precision in counting will lead to accurate
+  results.
+- In this exercise, you will identify and count how many words from a sentence end
+  with a chosen letter.
+- The task requires you to closely investigate a sentence for words that finish with
+  a designated letter, reflecting your capability to assess language characteristics.
+- Your task is to read a sentence and identify how many words end with a specific
+  letter.
+- This activity focuses on word endings within given sentences; your job is to find
+  and count all occurrences of words terminating in a specified letter.
+- You need to evaluate a sentence for specific word endings, counting those that align
+  with a particular letter. This task highlights your attention to linguistic detail.
+- The objective is to read through various sentences and pinpoint how many of the
+  words end with a particular letter, demanding keen observation skills.
+- The task requires careful review of sentences, focusing on counting words that meet
+  the criteria of ending with the specified character.
+- Your job is to examine a sentence closely and count the number of words that end
+  with a designated letter, focusing on their spelling patterns.
+- In sentences you review, pinpoint and calculate the number of words that have endings
+  corresponding to a specific letter.
+- You need to examine each sentence carefully and determine the number of words concluding
+  with the designated letter.
+- In this task, you will look at a given sentence and count the words that have a
+  certain letter at their end. This requires careful observation of wording.
+- You need to analyze a sentence and identify how many words conclude with a specified
+  letter. This involves careful reading and counting.
+ds_kwargs:
+  path: Lots-of-LoRAs/task163_count_words_ending_with_letter
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task163_count_words_ending_with_letter
+user_prompt_template: '{task_def}
+
+
+  {problem}'

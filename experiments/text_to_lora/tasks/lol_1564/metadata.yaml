@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Your mission is to answer each question thoughtfully, relying on your existing knowledge
+  to produce appropriate information.
+- Differentiate between various elements such as locations and film titles through
+  precise answers based on what you know already.
+- The focus here is on responding with information relevant to the questions asked,
+  allowing for demonstration of your knowledge breadth.
+- Demonstrate your comprehension and recall of information by providing answers to
+  the questions presented.
+- This task involves interpreting questions accurately and answering them based on
+  your factual understanding of topics ranging from history to science, emphasizing
+  clear communication.
+- Your challenge is to navigate through a number of inquiries by providing succinct
+  answers that draw from your existing knowledge base.
+- This task involves responding to general knowledge questions by providing concise
+  and accurate answers. It requires a broad understanding of various topics.
+- Your goal is to synthesize relevant facts in response to specific inquiries without
+  elaborating beyond the necessary details.
+- Engage in the process of delivering factual answers to posed questions relevant
+  to distinct topics like geography and cultural practices.
+- You are required to express knowledge succinctly by addressing questions that span
+  a range of topics beyond mere facts.
+- This exercise will challenge you with historical and factual questions. Use your
+  retrieved knowledge effectively to respond appropriately each time.
+- This activity centers around providing precise answers to a set of diverse questions,
+  emphasizing the need for reliable knowledge retention.
+- This task requires you to retrieve specific information in response to posed questions,
+  displaying a broad understanding of different subjects and concepts.
+- The focus of this task is on responding to inquiries about specific topics. It demands
+  a good grasp of facts and concepts to ensure accurate and complete answers.
+- You are expected to generate answers to specific questions requiring factual responses,
+  leveraging your existing knowledge base.
+- This task requires you to read questions carefully and deliver responses that accurately
+  answer them, utilizing your educational background.
+- The aim is to produce an informative response to each question based on well-stored
+  knowledge. Clarity and directness in your answers will enhance communication effectiveness.
+- Engage with various topics by providing correct answers, drawing upon what you know
+  in an efficient way.
+- Responding to questions in this task will rely on your familiarity with facts and
+  concepts across a wide range of areas.
+- In this task, your ability to recall specific facts and information is key. Each
+  question should be answered with clarity and accuracy.
+- This task requires you to demonstrate comprehension and familiarity with various
+  disciplines by answering presented queries directly.
+- In this exercise, you are engaging with general trivia or facts that challenge your
+  recall ability within an array of subjects.
+- Respond accurately to queries using your knowledge. This requires comprehension
+  skills and the ability to recall information efficiently.
+- Each question poses a challenge for you to retrieve information swiftly, reflecting
+  both memory and understanding across multiple fields.
+- Answering these questions requires quick thinking about factual information relevant
+  to each posed inquiry.
+- Engage with the questions by recalling information and articulating answers that
+  reflect your understanding of the subjects discussed.
+- Engage with straightforward questions and deliver precise answers rooted in factual
+  knowledge and awareness of global topics.
+- The task involves generating responses based on questions from various domains,
+  testing both memory and comprehension of factual concepts.
+- Your job is to recall information related to cultural phenomena and geographical
+  locations when answering questions one by one.
+- You will be challenged with questions that require factual responses based on general
+  knowledge from various fields.
+- Interview-style questioning awaits you, where you must respond with accuracy based
+  on what you already know about the topics presented.
+- As you navigate through this task, be prepared to utilize your knowledge effectively
+  to answer diverse questions correctly. Your response will showcase what you've learned.
+- Answering these inquiries will necessitate thoughtful consideration of historical
+  events, influential personalities, and relevant terminology in many domains.
+- The objective is to demonstrate your understanding by answering a series of questions
+  efficiently, reflecting knowledge across multiple disciplines.
+- The aim here is to tap into your reservoir of knowledge and deliver accurate answers
+  regarding people, places, and significant occurrences as prompted.
+- Analyze each posed question and respond appropriately, reflecting your understanding
+  of wide-ranging topics in a clear manner.
+- Your task is to answer various questions by providing factual information based
+  on your knowledge of geography, film, religion, and other subjects.
+- This task demands you to synthesize information you have learned into succinct answers
+  for various inquiries presented.
+- This task involves interpreting questions and generating concise responses that
+  accurately depict the requested knowledge or fact.
+- The task at hand requires you to interpret questions and supply clear answers that
+  showcase your understanding of the subject matter being addressed.
+- Your task is to answer a series of questions by providing accurate and concise responses
+  based on your knowledge across various topics.
+- In this exercise, you're expected to navigate through questions and produce responses
+  that reflect well-known facts or widely accepted concepts, reinforcing your knowledge
+  base.
+- This task involves understanding questions related to various topics and producing
+  concise answers. You need to draw upon facts and information you've learned.
+- This task focuses on extracting specific knowledge from your memory and supplying
+  straightforward answers to each question presented.
+- In this task, you will work with diverse questions and are expected to recall facts
+  that directly relate to them.
+- You are tasked with addressing questions based on your knowledge. Your response
+  should reflect your ability to recall relevant information.
+- Showcase your breadth of knowledge by answering diverse queries that require factual
+  recall and understanding.
+- Answer inquiries across diverse topics, utilizing your understanding to supply information
+  clearly and directly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1564_triviaqa_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1564_triviaqa_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- "This task requires evaluating how set contexts interact with characters\u2019 behaviors\
+  \ to reveal deeper motivations behind their choices."
+- This exercise centers around interpreting motives behind actions taken by characters,
+  necessitating an exploration of both sentence content and contextual backdrop.
+- Your challenge is to explore the dynamic between circumstance and motivation in
+  character behaviors, identifying what fuels their choices based on available clues.
+- Use the provided context to infer why a character undertakes a certain action, exploring
+  their aspirations or feelings that drive them.
+- The objective is to elucidate a character's drive or motive for performing specific
+  actions by examining the provided sentence and accompanying context.
+- "Your goal is to evaluate how described actions relate back to a character\u2019\
+  s intentions or motivations, often using insights gained from context."
+- Explore characters as they navigate events, identifying what fuels their decision-making
+  process through contextual clues regarding their feelings or desires.
+- Evaluate the intents behind characters' choices by synthesizing insights from sentences
+  detailing their actions within specific contexts.
+- "Interpret motivations for various characters\u2019 jobs or actions as described\
+  \ in sentences, taking contextual clues into account to support your conclusions."
+- "Utilize context clues along with specific action descriptions to highlight either\
+  \ potential motivations of characters or recognize when there\u2019s no discernible\
+  \ motive."
+- Tasked with interpreting various narrative fragments, you'll assess characters'
+  decisions through the lens of motivation, drawing conclusions based on provided
+  contexts.
+- Your challenge is to combine context clues with sentences about characters' actions
+  to logically deduce what motivates them.
+- Your job is to determine the motivations of a character in relation to an action
+  they've taken, considering any relevant background information or context.
+- This task involves analyzing a context and a sentence about a character's action
+  to identify the motivation behind that action.
+- You will analyze a character's job or actions and use provided context to infer
+  their underlying motivations, considering both stated facts and implied reasons.
+- Discover and articulate reasons behind characters' actions by synthesizing information
+  given in a sentence along with any relevant context clues.
+- Analyze how different scenarios impact character choices as expressed in their actions
+  while drawing upon contextual information for additional insights into motivations.
+- Reflect on the dynamics of character actions and extract motivations that reflect
+  their desires, needs, or circumstances based on provided narratives.
+- This exercise involves synthesizing information from a sentence regarding a character's
+  action with potential motivations pulled from contextual details.
+- Engage with diverse characters and their circumstances to pinpoint various possible
+  motivations that inform their actions outlined in each scenario.
+- Your task is to analyze the motivations of a character based on a given context
+  and sentence that describes their actions.
+- Review the details provided in the context alongside the action described in the
+  sentence, then infer what motivates that character to act in such a way.
+- "Analyzing the motivations behind characters\u2019 actions involves understanding\
+  \ the broader context influencing those actions, along with the specifics provided\
+  \ in sentences."
+- In this exercise, interpret characters' actions from their contexts, identifying
+  what compels them to act in certain ways.
+- "Identify and express the reasons behind a character\u2019s actions from a specific\
+  \ sentence, using any context given to enhance your understanding of their motivations."
+- Assess the relationship between a character's actions and their underlying motivations
+  using information from surrounding context.
+- Your job is to break down the relationship between a character's described actions
+  and their potential motivations, using overarching context when it is available.
+- You are tasked with interpreting various situations in which characters find themselves
+  and determining what drives them to act as they do within those scenarios.
+- This task involves interpreting the relationship between a character's job as described
+  in the sentence and the context that leads to understanding their motivations.
+- Your role is to extract motivations from a character's job based on contextual clues,
+  considering cases where motivations may not be evident.
+- "Discern the underlying motives for characters\u2019 behaviors through careful contemplation\
+  \ of both direct action statements and overarching contextual narratives."
+- This task involves reading a character's context and action to infer their underlying
+  motives. You should reflect on what drives them to act in the given way.
+- "You\u2019ll be examining how circumstances influence motivations, often resulting\
+  \ in multiple layers of reasoning behind why characters undertake particular jobs\
+  \ or activities."
+- For each scenario, you need to assess the relationship between the context and the
+  character's job, focusing on what drives their behavior.
+- Your task is to identify the motivations behind a character's actions based on contextual
+  information provided in a sentence and related background context.
+- Your task is to analyze a given scenario, identify the character, and determine
+  their motivation for performing a specific action mentioned in the provided sentence.
+- Through examination of both context and action, determine what internal or external
+  factors motivate a particular character's decisions.
+- This involves assessing a character's behavior along with any context given to deduce
+  what might inspire their choices or actions.
+- Your objective is to connect character actions with motivations derived from contextual
+  clues within sentences, noting that some situations may yield none.
+- "Analyze how provided scenarios relate to characters\u2019 actions in order to express\
+  \ their motivations clearly, using contextual hints effectively for support."
+- The job requires you to read a scenario and determine why a character might be doing
+  something based on their situation and actions.
+- Your task is to synthesize information from the context and sentences about characters
+  to uncover their motivations for performing certain jobs or tasks.
+- This task requires critical thinking to derive motivations from actions based on
+  contextual clues surrounding the character involved.
+- This task involves interpreting a character's behavior by breaking down the context
+  and extracting possible motivations for their actions.
+- The aim is to extract motivations from the provided context and sentence related
+  to a character's actions, determining why they act as they do.
+- You are required to explore the motivations behind a character's choices in a given
+  context, focusing on both their immediate actions and broader circumstances.
+- You must think about why a character engages in certain activities based on their
+  situation and formulate possible motivations clearly.
+- In this task, you will analyze a character's actions within a given context and
+  deduce their motivation for performing a specific job or action.
+ds_kwargs:
+  path: Lots-of-LoRAs/task294_storycommonsense_motiv_text_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task294_storycommonsense_motiv_text_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

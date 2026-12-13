@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- "Analyze a narrative and focus on understanding how one sentence relates to others\
+  \ that came before it. You\u2019ll need to consider what caused or allowed that\
+  \ sentence to occur."
+- Engage with a given story by pinpointing how past events contribute to a selected
+  line. This assessment of causation sheds light on character motivations and plot
+  development.
+- This task requires you to connect narrative dots by analyzing past events leading
+  up to an identified sentence in a story, clarifying their interrelationships.
+- Involves breaking down a short tale to find out which actions or circumstances led
+  up to an important sentence, establishing clear causal links.
+- The task is centered on understanding character motivations and plot dynamics in
+  a narrative. Define what previous actions lead up to or support significant statements
+  in the story.
+- Explore causality within stories by mapping out how previous sentences impact or
+  influence the selected action implied by one significant detail from the narrative.
+- You will assess narratives to unearth relationships between contained actions and
+  reactions, particularly focusing on how they contribute to stating specific sentences.
+- In this activity, you will explore a story and pinpoint connections between specific
+  sentences and prior events that create a narrative flow.
+- The task requires you to think critically about a narrative and establish connections
+  between a sentence and related preceding actions.
+- The focus here is on understanding implications within a story, where you determine
+  what actions laid the foundation for assertions made in key selected sentences.
+- In this task, you will piece together a narrative's timeline, identifying how past
+  events serve as catalysts for a specific point in the story.
+- Your role is to explore the cause and effect in a story, pinpointing how past events
+  help set the stage for the outcome described in a highlighted sentence.
+- You will read through a short story and focus on one selected line, tracing back
+  its roots to earlier narrative developments.
+- You will interpret sections of stories and evaluate them for causative relationships,
+  highlighting how previous actions lead up to pivotal moments presented in sentences.
+- Your job is to determine how preceding events in the story result in or enable the
+  occurrence of a chosen sentence.
+- In this task, you will read through narratives deeply and recognize which past occurrences
+  pave the way for focal sentences, highlighting their interdependent nature.
+- The aim of this task is to trace lines of causation within storytelling. By selecting
+  sentences from narratives, you will elucidate how their meanings are derived from
+  what precedes them.
+- The task is about interpreting connections in storytelling, particularly how one
+  event reflects and relies on previous actions as its cause or enabler.
+- The task challenges you to reflect on the interplay of events within a story, elucidating
+  how one sequence influences another based on given details.
+- Identify and explain the relationships between events in a story, concentrating
+  on how they lead up to a particular sentence you've been given.
+- Your role here is to investigate how certain sentences in stories reflect outcomes
+  born from earlier happenings. Identify connections that clarify event relationships
+  within the plot.
+- In this activity, you need to investigate the connections between different elements
+  in a story. By considering an earlier action's impact on a particular sentence,
+  you illustrate the flow of cause-and-effect.
+- The task challenges you to parse through plots, connecting dots between character
+  decisions and pivotal moments, illustrating their impact on sequential events.
+- The focus here is on recognizing causal relationships in storytelling. You are expected
+  to analyze how former events contribute and lead up to moments represented in selected
+  sentences.
+- You are expected to scrutinize parts of a story for underlying connections that
+  demonstrate causality between actions and subsequent outcomes.
+- Read a given story and pinpoint how preceding events influence a highlighted moment.
+  You are asked to articulate the relationship using cause-and-effect language.
+- This task requires you to interpret a story by tracing back its events. Identify
+  which preceding scenarios directly lead to or facilitate the situation described
+  in the selected sentence.
+- "This activity involves deep comprehension of cause-and-effect within storytelling\u2014\
+  examining how earlier elements shape later outcomes."
+- Engage with a brief narrative, selecting one line that stands out, then explore
+  the earlier buildup of circumstances that contribute to it.
+- This entails evaluating a story's timeline to determine what comes before a pivotal
+  moment and how earlier happenings contribute to or enable that moment.
+- Your task is to analyze a short story and identify causal relationships between
+  events based on a selected sentence.
+- This exercise requires thoughtful reflection on stories. Pick one notable sentence
+  and analyze how earlier narrative moments empower or bring about that specific instance.
+- Your task involves dissecting story elements to reveal connections that enable or
+  result in certain actions indicated in a selected sentence from the text.
+- This task involves reading a brief narrative and determining which earlier events
+  directly cause or support the happenings mentioned in a particular sentence.
+- Analyze the provided story to understand how earlier incidents or decisions impact
+  a highlighted sentence, illustrating the cause-and-effect relationship within the
+  narrative.
+- This task involves interpreting short stories to identify which previous actions
+  enable or cause later occurrences highlighted by chosen sentences.
+- You will be analyzing stories and focusing on specific sentences, uncovering which
+  earlier parts of the narrative serve as causes or facilitators for the key moment.
+- In this task, you delve into storytelling and focus on understanding character actions
+  and their consequences. Your analysis should uncover previous events that enable
+  present actions in the narrative.
+- Understand the flow of events in a story, drawing links between what is mentioned
+  in the selected sentence and earlier occurrences that lead to it.
+- You will examine a story for cause-and-effect relationships, identifying how earlier
+  events set the stage for later outcomes described in a specific sentence.
+- Your job is to think critically about narrative structure, linking a highlighted
+  moment in a story to prior actions that may have prompted it.
+- Focus on understanding the flow of events in a story. Your challenge is to articulate
+  how prior moments shape or enable the occurrence of an important phrase from that
+  story.
+- Read through a short narrative and think critically about what led up to an important
+  line within it. Your analysis should reveal how past actions influence current events
+  in the story.
+- The challenge here is recognizing narrative causality by determining what elements
+  precede and empower certain pivotal moments expressed within given sentences.
+- Your task involves connecting dots within a storyline by analyzing previous occurrences
+  that support or lead into the significance of one particular sentence.
+- You'll explore narrative dynamics by choosing sentences from stories and identifying
+  earlier instances that directly influence their occurrence or significance.
+- Your goal is to break down the storyline and point out how earlier occurrences make
+  a specific moment possible or inevitable.
+- By engaging with a short story, identify point-by-point relations of actions that
+  lead up to a specific line, explaining how certain situations arise from prior events.
+ds_kwargs:
+  path: Lots-of-LoRAs/task614_glucose_cause_event_detection
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task614_glucose_cause_event_detection
+user_prompt_template: '{task_def}
+
+
+  {problem}'

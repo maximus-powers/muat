@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- You will be tasked with interpreting sociological statements and discerning which
+  response best captures the essence of various sociological principles.
+- Evaluate the complexities of social interactions and systems through thoughtfully
+  considering each option for its merit based on established sociological understandings.
+- This task involves understanding concepts in sociology and applying that knowledge
+  to select the best answer from a set of options. Critical thinking about social
+  theories and their implications is essential.
+- In this task, you'll draw upon your understanding of sociological concepts to evaluate
+  questions critically, aiming to determine the validity of each statement presented.
+- Equip yourself with sociological insight as you engage with queries regarding social
+  participation and organization, determining which provided answer is most accurate.
+- Engage with diverse aspects of sociology by answering questions that pertain to
+  its fundamental concepts, showing a clear grasp of theoretical nuances.
+- Delve into sociology by interpreting scenarios and concepts presented in question
+  form. Critical analysis of the meaning behind each option is necessary for successful
+  completion.
+- Your role here is to apply critical thinking and analytical skills as you consider
+  sociological statements on issues like discrimination or urbanization, forming conclusions
+  based on established views.
+- Participate in analyzing complex social phenomena by answering targeted sociology
+  questions that reflect real-world sociological issues.
+- The challenge lies in examining sociological questions and using critical thinking
+  to decipher which response most closely corresponds to recognized social constructs.
+- Your focus is on interpreting sociological inquiries by applying critical thinking
+  to determine which offered perspective accurately reflects sociological literature.
+- Focus on understanding key sociological theories while assessing statements related
+  to societal behavior and interactions that demand applied knowledge.
+- Your role is to evaluate various aspects of sociology and determine which response
+  most accurately reflects established sociological principles or theories.
+- Analyze sociological statements and hypotheses, drawing on your understanding of
+  societal trends and dynamics to pinpoint the most suitable answer.
+- You will need to dissect each sociology question, using your familiarity with sociological
+  discussions and terminology, to find the most relevant answer.
+- This task requires you to think critically about sociological principles, identifying
+  the core meanings and implications embedded within each question's context.
+- Engage with theoretical elements of sociology, interpreting scenarios through a
+  sociological lens to select responses that resonate with classical and contemporary
+  theories.
+- This activity encourages you to reflect on significant sociological themes as you
+  weigh each potential answer against established knowledge in the field.
+- Your mission is to identify accurate portrayals of social theories through critical
+  thinking, ensuring that your selection reflects a deep understanding of sociology.
+- Analyze the essence of sociological questions, connecting them to established theories
+  and concepts. Determine which presented information accurately represents these
+  established ideas.
+- You will delve into questions touching on different aspects of sociology, using
+  critical thinking and comprehension of social dynamics to identify proper conclusions.
+- This task centers on identifying the relationships and distinctions within society
+  as revealed through various sociological lenses.
+- You are tasked with investigating sociological claims, using reasoning skills shaped
+  by your understanding of societal principles to determine which assertions align
+  with scholarly discourse.
+- Delve into the disciplines of sociology by providing responses that require a nuanced
+  understanding of human interactions within societal contexts.
+- Utilize critical thinking within the realm of sociology to navigate questions that
+  invite exploration of societal norms and interactions while choosing correct answers.
+- The task involves an assessment of sociological queries where you must pick responses
+  that highlight key understandings within the discipline of sociology.
+- Dive into scenarios involving sociology. By analyzing various viewpoints, your task
+  is to pinpoint the response that captures the correct sociological interpretation.
+- Investigate sociological themes presented in questions, relying on critical thinking
+  skills to determine the most accurate or relevant response.
+- Approach questions within the realm of sociology by applying conceptual knowledge,
+  honing in on nuances of sociological theory that inform your final selection.
+- Use your familiarity with sociological concepts to interpret questions related to
+  society's structures and dynamics. Choose answers that reflect true sociological
+  insights.
+- The task calls upon you to identify correct interpretations of social concepts,
+  drawing on your background in sociology and critical thinking skills.
+- The task involves interpreting sociology-related questions and selecting the most
+  accurate responses based on established academic principles and discussions in the
+  field.
+- You'll engage in a thoughtful examination of sociological inquiries, calling upon
+  your understanding of social constructs, policies, and historical contexts to select
+  appropriate answers.
+- Assess the relevance of multiple ideas related to sociology and determine which
+  viewpoint most appropriately addresses the question posed.
+- This task requires a nuanced comprehension of sociological themes. Your objective
+  is to select responses that closely resonate with established theoretical understandings.
+- The emphasis is on assessing your grasp of sociological frameworks as you navigate
+  through theoretical questions about human behavior.
+- Engage with critical elements of sociological discourse by evaluating various propositions
+  related to society, ensuring that you select answers rooted in theoretical accuracy.
+- Engage critically with scenarios presented through sociological questions, employing
+  reasoning skills to draw conclusions that align with scholarly perspectives in sociology.
+- Navigate through engaging questions focused on reliable concepts within sociology,
+  crafting an understanding that leads you toward the most pertinent choice available.
+- In this exercise, assess concepts from sociology by identifying answers that best
+  represent accepted ideas within the field regarding society and behavior.
+- This task involves interpreting sociological inquiries and synthesizing information
+  from your understanding to pinpoint the correct option among various answers.
+- Engage with questions focused on social issues, employing your understanding of
+  sociological frameworks to determine the right answer.
+- You will tap into your knowledge of sociology to understand and respond accurately
+  to questions about social interactions and societal constructs.
+- You are expected to utilize your understanding of social phenomena to navigate complex
+  questions. The focus is on how well you can match theoretical constructs with practical
+  examples.
+- This task emphasizes your ability to recall and utilize key concepts from sociology,
+  compelling you to distinguish between various assertions related to social issues
+  and frameworks.
+- Assess questions that examine foundational topics in sociology, using your familiarity
+  with social theories to identify the most suitable answer choice.
+- Use your knowledge of sociological frameworks to interpret questions and identify
+  responses that align with significant ideas in modern sociology.
+- Your task is centered around assessing different sociological claims, requiring
+  a keen analytical eye for differences in perspective and theoretical foundation
+  inherent in each answer option.
+ds_kwargs:
+  path: Lots-of-LoRAs/task734_mmmlu_answer_generation_sociology
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task734_mmmlu_answer_generation_sociology
+user_prompt_template: '{task_def}
+
+
+  {problem}'

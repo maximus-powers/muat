@@ -1,0 +1,144 @@
+assistant_prefill: ''
+descriptions:
+- You'll transform SQL queries by clarifying their structure and content through constructive
+  feedback, enhancing their operational efficiency.
+- In this exercise, you will amend SQL queries according to feedback given for each
+  statement. This entails recognizing the problem in the original query and applying
+  the necessary adjustments.
+- This task requires you to synthesize provided feedback into revised SQL commands.
+  You'll need a solid grasp of how different clauses interact within a query.
+- This assignment requires you to fix SQL statements that are incorrect. You will
+  assess the issues pointed out in the feedback and apply your knowledge of database
+  querying to create a valid SQL statement.
+- You are required to translate feedback into actionable changes for SQL queries.
+  It necessitates a clear understanding of how different SQL commands work in order
+  to ensure that the corrected queries run smoothly.
+- Your responsibility is to refine an SQL statement by following instructions laid
+  out in feedback notes. This may involve changing table references or the conditions
+  under which data is queried.
+- You are tasked with adjusting SQL statements by applying constructive criticism
+  provided for each query's performance or structure, requiring an understanding of
+  database querying.
+- You are asked to refine SQL statements based on provided evaluations. This involves
+  critical thinking and problem-solving skills to ensure that your final query correctly
+  retrieves or manipulates data as intended.
+- You will engage with SQL statements that need adjustment due to outlined issues.
+  Your ability to dissect and reformulate these queries using appropriate syntax is
+  vital for addressing the queries effectively.
+- The goal is to review an SQL statement and make corrections according to specific
+  instructions. You should be familiar with how SQL works, including table structures
+  and relationships.
+- In this activity, you will be given an SQL query that contains mistakes along with
+  feedback explaining what needs to be changed. You must apply your knowledge of SQL
+  to revise the query accurately.
+- The primary objective here is to enhance SQL queries by fixing problems identified
+  through feedback. Understanding both the structure of queries and relational database
+  design is important for achieving the right outcome.
+- Your responsibility is to edit SQL statements so they comply with specified requirements.
+  Understand the functions and structures of SQL to implement these changes effectively.
+- You will work with SQL statements and learn to adapt them based on critiques. An
+  understanding of how different components of SQL interact is vital for making accurate
+  corrections.
+- "You must dissect an SQL query, understand what\u2019s wrong with it based on feedback,\
+  \ and make necessary adjustments for a polished result."
+- You will focus on reworking a problematic SQL query by adhering to detailed criticism
+  regarding its performance or structure. A deep understanding of database management
+  systems will guide your corrections.
+- You are expected to enhance flawed SQL queries based on specific guidance given
+  in feedback remarks. Strong skills in troubleshooting syntax and logical relationships
+  are required for success.
+- This challenge involves improving existing SQL code through careful analysis of
+  associated feedback comments. Strong foundational understanding of relational database
+  language principles is necessary for achieving your objectives here.
+- In this task, you'll interpret feedback on SQL statements and make necessary adjustments
+  to ensure they function correctly within a database context. Precision in syntax
+  and logic is key.
+- This involves scrutinizing an SQL query and making necessary changes based on observations
+  provided. A strong grasp of how different SQL clauses interact will help you succeed
+  in this task.
+- You will engage in improving SQL queries by interpreting feedback about their structure
+  or content. This necessitates a comprehensive grasp of relational databases and
+  query formation.
+- The core activity here is adjusting a given SQL statement so that it aligns with
+  specified corrections from feedback while ensuring that data retrieval remains consistent
+  with intended goals.
+- You will be correcting flaws in given SQL queries as per the provided input. It
+  requires both analytical skills to understand the existing query and technical skills
+  to rectify it.
+- The task involves modifying existing SQL queries based on detailed instructions
+  about what needs changing. It requires a good understanding of data selection methods
+  in SQL.
+- The task involves reviewing and correcting SQL queries. You will analyze the query
+  and identify specific errors based on given feedback to ensure it accurately retrieves
+  the desired data from the correct tables.
+- You're tasked with reworking specific SQL statements that do not meet the required
+  standards as indicated by feedback comments. Knowledge of command functions within
+  SQL will assist you in making proper amendments.
+- In this activity, you will focus on enhancing an SQL statement by applying corrective
+  feedback regarding its effectiveness and accuracy in querying data.
+- You are expected to refine an SQL query by applying provided feedback, requiring
+  familiarity with SQL syntax and logical structure.
+- You are tasked with rectifying an error-prone SQL statement, guided by criticism
+  that identifies what needs correcting in terms of how data is queried from the database.
+- This assignment is about fixing SQL queries based on specific comments. You'll need
+  to evaluate the original query and implement changes that align with database principles
+  and logic.
+- Your role is to enhance SQL commands through careful interpretation of critique,
+  ensuring they effectively target the necessary data from specified tables.
+- This task tests your ability to read an SQL query and make necessary adjustments
+  according to provided critiques, ensuring that the statements return the intended
+  results.
+- This task involves correcting SQL statements by interpreting feedback effectively.
+  You will refine the logic of the queries for better performance and accuracy in
+  retrieving data.
+- This task involves troubleshooting SQL queries so that they adhere to specific requirements.
+  You will need to comprehend both the original statement and the suggested edits.
+- The task involves reviewing an SQL query and modifying it based on specific feedback.
+  You will need to ensure that the modified query aligns with the instructions provided
+  and adheres to SQL syntax rules.
+- In this activity, you will fix errors in SQL statements based on critique provided.
+  Knowledge of query building, including aggregation and filtering techniques, will
+  be instrumental in making the necessary updates.
+- In this exercise, you'll be tasked with fixing flawed SQL queries. Understanding
+  how tables relate in a database will be crucial for implementing necessary changes
+  based on specific feedback.
+- Your job is to refine existing SQL queries by addressing issues identified in feedback.
+  Knowledge of common SQL practices will assist you in properly completing this task.
+- You need to refine an SQL query to align with feedback provided about its correctness.
+  This requires interpretation of that feedback and knowledge of how SQL queries are
+  structured.
+- The aim of this task is to take flawed SQL queries and improve them based on specific
+  guidance, demonstrating your proficiency with SQL grammar and principles.
+- The objective is to enhance existing SQL queries by implementing feedback responsibly.
+  A strong understanding of data relationships in databases will assist you in producing
+  correct and functional queries.
+- You are tasked with improving SQL queries by addressing issues highlighted in feedback.
+  Understanding database relationships and join operations can help make these corrections
+  effectively.
+- This exercise involves scrutinizing SQL commands for errors as described in the
+  feedback. You will make modifications to enhance their functionality within a relational
+  database context.
+- You must analyze an existing SQL query and fix any issues highlighted in the feedback.
+  This involves translating the feedback into practical adjustments within the code.
+- Your challenge is to refine SQL commands following specified guidance from reviewers,
+  ensuring queries accurately represent intended data retrieval needs.
+- Your job is to assess and transform incorrect or inadequate SQL statements into
+  functional ones, utilizing directed feedback as your roadmap. Critical thinking
+  in conjunction with technical knowledge is essential.
+- In this activity, adjust given SQL queries based on identified weaknesses or inaccuracies
+  through precise feedback. Your skills in database management systems and query construction
+  will be critical.
+- Your goal is to modify SQL statements so that they align with specific feedback.
+  This demands familiarity with database concepts like tables, columns, and the appropriate
+  clauses in SQL.
+ds_kwargs:
+  path: Lots-of-LoRAs/task076_splash_correcting_sql_mistake
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task076_splash_correcting_sql_mistake
+user_prompt_template: '{task_def}
+
+
+  {problem}'

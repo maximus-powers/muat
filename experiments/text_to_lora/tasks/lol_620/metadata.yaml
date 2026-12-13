@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Examine academic abstracts closely and select keyword phrases that accurately represent
+  the major topics or findings discussed within them.
+- Analyze the given abstract carefully and derive noun phrases that best represent
+  significant concepts or points discussed in the study.
+- The task involves analyzing a scientific abstract to extract relevant keywords that
+  summarize the main topics or contributions of the research paper.
+- Unearth and assemble keyword phrases from the abstract of a paper, clearly reflecting
+  its scientific contributions and focal points.
+- The task includes evaluating a series of abstracts and formulating a keyword list
+  that reflects each paper's main contributions or focuses on specific topics.
+- Your job involves synthesizing the content of an abstract into concise keywords
+  that reflect the main ideas, findings, or areas of investigation discussed.
+- "The goal is to read through a scientific abstract and generate relevant keywords\
+  \ or phrases that reflect its main subjects, requiring familiarity with the field\u2019\
+  s terminology."
+- Your job entails identifying important keywords in given scientific abstracts to
+  summarize core contributions and insights efficiently.
+- "Analyze an academic abstract to select relevant keywords that capture the study\u2019\
+  s objectives, methodologies, or significant results efficiently."
+- This task involves diving into an academic abstract and pulling out significant
+  keywords that reflect its primary messages and contributions.
+- Your task is to analyze abstracts in order to pinpoint keywords that succinctly
+  convey the primary themes of the research, reflecting an understanding of both content
+  and context.
+- The task consists of finding and listing significant terms that capture the main
+  themes in research abstracts, reflecting your ability to engage with academic content
+  meaningfully.
+- Your role is to distill complex academic content into representative keywords, helping
+  to convey the essence of the research paper clearly.
+- This activity involves carefully reviewing scientific abstracts to generate a keyword
+  list that succinctly represents their central messages.
+- The goal is to take an abstract from a scientific paper and pull out noun phrases
+  that succinctly describe its main focus, findings, or implications on the research
+  topic.
+- The aim is to distill information from an academic abstract into meaningful keyword
+  phrases that accurately reflect what issues were addressed in the study.
+- This task focuses on extracting pivotal nouns and phrases from narrative abstracts
+  to highlight major themes and findings relevant to the scientific community.
+- Analyze a written abstract to pinpoint vital terms that succinctly convey the core
+  themes and outcomes of the research presented.
+- This challenge entails reviewing scientific narratives and discerning significant
+  keyword phrases that sum up the contributions made by each research paper.
+- Your challenge is to encapsulate complex scientific research into a series of keywords
+  derived from its abstract, showcasing principal ideas and findings.
+- The objective here is to extract meaningful keywords from given abstracts, reflecting
+  the significant aspects of the research or study discussed.
+- Analyze the provided abstract to extract pertinent terms or phrases that summarize
+  the essence of the research paper.
+- This task consists of distilling complex research findings from abstracts into simple
+  yet impactful keywords that reflect significant concepts within the studies.
+- The objective is to draw meaningful keywords from an abstract, emphasizing crucial
+  aspects such as study populations, methodologies, or findings.
+- Analyze research summaries to produce compact keyword lists that identify pivotal
+  aspects of the studies being examined.
+- Your objective is to read an abstract and generate relevant noun phrases that best
+  summarize the main aspects of the study discussed within it.
+- You will need to extract and compile significant noun phrases from research abstracts,
+  which involves critical reading and understanding of various academic disciplines.
+- Your task focuses on interpreting research abstracts by generating pertinent keyword
+  phrases that articulate their main objectives and results.
+- This task requires extracting nouns or phrases from abstracts that comprehensively
+  depict key themes or areas of investigation, showcasing interpretive skills in academic
+  contexts.
+- You will identify core concepts within an abstract by extracting important noun
+  phrases to generate a coherent keyword list reflecting the research's focus.
+- This task requires reading a research abstract and generating a list of relevant
+  keywords that summarize the essential findings or topics covered in the paper.
+- Evaluate the information in the abstract and compile a list of noun phrases that
+  represent the core topics or subjects addressed in the research study.
+- Your task is to generate a set of descriptive keywords after evaluating abstracts,
+  drawing from both terms used within them and established terminology in the respective
+  fields.
+- This task focuses on scrutinizing academic abstracts to identify distinct keywords
+  that encapsulate the study's primary subjects and objectives.
+- "You must analyze provided abstracts and craft a list of key descriptors that encapsulate\
+  \ important elements within each study\u2019s findings or methodologies."
+- The objective is to generate a list of key terms that define the essence of a research
+  paper as presented in its abstract. This requires expertise in interpreting scientific
+  language.
+- Your job is to interpret an abstract and identify specific keywords that highlight
+  the primary research questions and findings discussed in the paper.
+- In this task, you'll interpret scientific abstracts to produce meaningful keywords
+  or phrases that encapsulate their core contributions to the field.
+- Your task includes reading a research abstract carefully and selecting key terms
+  that represent its central ideas and findings accurately.
+- Your goal is to distill important terms from a research abstract, providing a list
+  of keywords that highlight the central themes of the paper.
+- Analyze the given abstract and produce keywords that best represent the core topics
+  and results discussed within it.
+- You are required to identify and list key nouns or phrases that summarize the focus
+  of the research presented in the provided abstract.
+- Your objective is to extract noun phrases from an abstract, which succinctly describe
+  the primary focus or findings of the scholarly article.
+- You will be tasked with sifting through abstracts and selecting specific terms that
+  denote key concepts, allowing for a better understanding of the research's scope.
+- You are expected to read an abstract carefully and identify key noun phrases that
+  summarize the main topics investigated, reflecting knowledge of the relevant field.
+- Your role is to capture significant keywords from an abstract that illustrate key
+  elements and contributions made by the research presented therein.
+- You will sift through scholarly abstracts to pinpoint keywords that convey vital
+  insights into the research themes covered by each piece of work presented.
+- Engage with a research abstract to tease out critical noun phrases that represent
+  vital concepts in the study conducted.
+ds_kwargs:
+  path: Lots-of-LoRAs/task620_ohsumed_medical_subject_headings_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task620_ohsumed_medical_subject_headings_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

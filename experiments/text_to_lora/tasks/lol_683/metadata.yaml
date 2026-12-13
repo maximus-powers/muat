@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Interpret various sections of privacy policy texts with a focus on uncovering stated
+  intentions behind gathering user information.
+- Tasked with analyzing passages from privacy policies, your objective is to extract
+  the intended use of sensitive information, looking for clear directives within the
+  text.
+- Analyze snippets from privacy policies to identify the described purposes of user
+  information collection and provide a clear answer based on the given text.
+- Assess the shown text from a privacy policy to identify any specific purposes associated
+  with the collection of personal information mentioned.
+- Your job is to sift through excerpts from privacy policies to uncover what specific
+  uses, if any, are articulated regarding user information collection.
+- Your objective is to explore relevant parts of privacy policies, extracting explicit
+  mentions regarding how user data is planned to be utilized by third parties or organizations.
+- Scrutinize excerpts from various privacy policies and draw out explicit statements
+  detailing how user information is planned to be used or managed.
+- The goal is to review sections of privacy policies and summarize the specified objectives
+  for collecting user information as described in those texts.
+- In this task, you're tasked with interpreting legal language found in privacy policies
+  to determine explicit purposes for data collection as articulated in the text.
+- Your task is to read a segment of privacy policy text and determine the purpose
+  for which user information is collected or used. Knowledge of privacy policies is
+  essential.
+- You are tasked with scrutinizing parts of privacy agreements to convey the purposes
+  of user data collection clearly.
+- This task focuses on understanding privacy policies by analyzing excerpts to determine
+  how user information is intended to be used, based directly on the text.
+- Your task is to analyze a section of privacy policy text and determine the specific
+  purpose for which user data is collected or used.
+- The task involves closely examining provided portions of privacy policy content
+  to retrieve information regarding intended uses for collected data or its management.
+- "Break down sections of privacy policies to reveal explicit uses of personal information\
+  \ as outlined in those texts\u2014recognizing instances where such insights are\
+  \ absent."
+- Analyze the provided privacy policy excerpt to identify specific purposes for data
+  collection. You'll need to evaluate the text carefully to extract relevant information
+  about user data usage.
+- Review a section of a privacy policy and summarize its intent regarding user information
+  usage. Understanding the structure of such policies will aid in your assessment.
+- Scrutinize excerpts from privacy policies to ascertain specific reasons provided
+  for gathering personal information from users as per their statements.
+- Analyze sections of privacy policies for clues about the reasons behind data collection
+  practices, focusing on any clear statements related to user information use.
+- "Interpret segments of privacy policies, focusing on determining their precise objectives\
+  \ for collecting user data based on what\u2019s explained in the excerpt."
+- "Look into provided portions of privacy policies to articulate their respective\
+  \ intentions regarding user data utilization, highlighting when those intentions\
+  \ aren\u2019t clear-cut."
+- Your task is to read a segment of privacy policy text and determine the specific
+  purpose for which user information is gathered. This requires an understanding of
+  language and context.
+- Identify and express the reasons listed within excerpts of privacy policy texts
+  concerning user data collection, focusing on accurately reflecting what's presented
+  in each snippet.
+- Analyze specified parts of privacy policies to draw conclusions about their purpose
+  in gathering personal information or observing when it remains undefined.
+- Investigate snippets from various privacy policies to find out the purposes indicated
+  for collecting personal information, navigating through potentially ambiguous phrases
+  properly.
+- Read through the provided privacy statements and highlight how they specify using
+  collected user data, identifying particular uses mentioned in them.
+- Your job is to sift through segments of privacy policy texts that may explain how
+  user information will be used, honing your analytical reading skills on legal verbiage.
+- The challenge involves identifying stated purposes within snippets of privacy policy
+  text regarding user information collection, where precision in reading will be necessary.
+- Review the text from a privacy policy and pinpoint the reasoning behind collecting
+  user data. If the purpose isn't clearly mentioned, you'll classify it accordingly.
+- The goal is to extract from privacy policy excerpts the intended use of user data,
+  making sure to reference only the information stated in the text.
+- Identify and articulate the purposes cited in privacy policy fragments regarding
+  how personal information may be collected and used by organizations.
+- Analyze the provided privacy policy text to extract information about how user data
+  is utilized. You need to identify explicit mentions of its purpose.
+- Review the provided sections of privacy policies to find out why user data is collected,
+  making sure to pay attention to specific wording that defines these purposes.
+- Dive into selected sections of privacy documents to identify and clarify any stated
+  uses for collecting personal information from users.
+- Delve into privacy policy text and extract any explicit purposes outlined for the
+  gathering of user information, if available in the text.
+- Examine various portions of privacy policy texts and discern what they reveal regarding
+  the collection and utilization of user information.
+- Evaluate short texts derived from privacy policies to clarify how user information
+  is to be utilized or if such a purpose is not provided.
+- "It\u2019s your responsibility to find and articulate the outlined uses of user\
+  \ data within given segments of privacy policies."
+- From segments of privacy policies, pinpoint what reasons are given for gathering
+  user data, distinguishing between clearly stated purposes and vague references.
+- The goal is to comprehend quotations from privacy policies and directly relate them
+  to the purposes of data collection as specified in the text.
+- In this exercise, read privacy policy excerpts and summarize their stated intentions
+  regarding user data collection, ensuring clarity and accuracy in your findings.
+- Scrutinize parts of privacy policies to derive clear explanations regarding the
+  usage intentions associated with personal data collection.
+- You will review sections of privacy agreements to discern what user information
+  is used for, based on explicit descriptions found within the text.
+- Analyze statements from privacy policies to discern what purposes are articulated
+  for user data collection efforts.
+- Extract and specify the purpose of information collection from a given text in a
+  privacy policy. This requires comprehension of legal language and data usage contexts.
+- Comprehensively analyze fragments of privacy policies where user data collection
+  practices are discussed, concentrating on accurately capturing outlined objectives
+  based on what is presented.
+- Engage with fragments of privacy policies to discern the purposes behind user data
+  collection. Your ability to analyze textual detail will be essential here.
+- This task requires you to carefully read sections of privacy policy texts and identify
+  any stated reasons for collecting user information, striving for precision in your
+  response.
+ds_kwargs:
+  path: Lots-of-LoRAs/task683_online_privacy_policy_text_purpose_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task683_online_privacy_policy_text_purpose_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

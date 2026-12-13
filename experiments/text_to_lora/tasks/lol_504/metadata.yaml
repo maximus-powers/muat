@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- You will be presented with a list containing various types of elements. Your goal
+  is to count how many of these elements are letters from the alphabet.
+- The task requires you to sift through a mixture of numerical and alphabetic entries,
+  focusing on accurately counting just the letters found in the given list.
+- For a given list consisting of mixed data types, determine how many items are actual
+  letters of the alphabet.
+- The assignment focuses on counting the occurrences of alphabetical symbols in a
+  given list, disregarding any non-alphabetic content.
+- Your challenge is to count how many alphabetic entries are present in a given list
+  that also includes numerical values among its items.
+- Here, you will engage with a list containing both numbers and letters. Your challenge
+  is to focus solely on the letter components for your final count.
+- Run through a checklist of items from an input array and gather a tally for how
+  many fall under the alphabetic category exclusively.
+- In this task, examine the contents of a list provided in brackets and find out how
+  many elements are alphabetical. Non-alphabetical entries should be disregarded entirely.
+- In this task, compile the total number of alphabetical characters from a provided
+  list while filtering out any numeric or special items.
+- Analyze a mixed-element list for its alphabetical values, ensuring you provide an
+  accurate count while disregarding any numbers included.
+- "Your objective is to parse through a list and count every single alphabetical character\
+  \ within it, disregarding anything that isn\u2019t a letter."
+- This exercise involves identifying which elements in a list are alphabetical characters
+  and tallying their count from a mixture of letters and numbers.
+- Your objective is to comb through a specified array for alphabetical items and report
+  their total count, making sure to exclude any non-letter entries.
+- Use your analytical ability to explore an input array and return the numerical count
+  reflecting only those components that are alphabetic.
+- This task involves reviewing a provided list and tracking the number of letters
+  found, disregarding any non-alphabetical items in the process.
+- "Your task is to determine the total number of alphabetic entries within a given\
+  \ list by examining each item and disregarding anything that isn\u2019t a letter."
+- You'll be working with an input array where your main focus should be on determining
+  how many items are alphabetical letters. The task encourages keen examination for
+  proper counting.
+- You are required to process a given list and determine the total number of elements
+  that are letters of the alphabet.
+- Examine a provided collection of items where you must pinpoint all the alphabetic
+  characters and calculate their total number.
+- You are tasked with reviewing a list that contains different types of data and quantifying
+  how many of them are alphabets.
+- Your task is to analyze a list of items and determine how many of them are alphabetical
+  characters.
+- The task asks you to examine an input list and calculate how many entries are purely
+  alphabetical, necessitating attention to character types.
+- You need to sift through a list of various items and tally up how many are alphabetical,
+  focusing solely on the letters.
+- In this task, you are required to detect and count all the letters in a given list,
+  excluding any numbers or symbols.
+- In this task, you will go through a list and tally up the letters present while
+  excluding any numeric or non-alphabetical entries from your final count.
+- "Here, your objective is straightforward\u2014you must go through a given set of\
+  \ items and tally how many correspond to alphabetically defined elements."
+- Your job is to inspect a list that contains a mix of numbers and letters, focusing
+  on determining the quantity of alphabetic elements present.
+- This task involves examining a list for letters and counting them. You will need
+  to recognize which elements are alphabetic within a mix of different types of entries.
+- In this activity, you will scan a list filled with various elements. Count only
+  the alphabetical parts, being careful to disregard numbers or any other non-letter
+  elements.
+- You are asked to evaluate a list containing various items. The goal is to determine
+  and return the number of elements that are alphabetic characters.
+- This task revolves around counting the letters within a given list, filtering out
+  any numeric entries while focusing solely on alphabetical characters.
+- Here, your responsibility is to assess a list filled with diverse items and figure
+  out the number of items that are alphabet characters.
+- The task involves scanning a list containing both numbers and letters, solely counting
+  those that are alphabetical while excluding anything else.
+- You will analyze a set of items presented in brackets and figure out the number
+  of those that consist solely of letters, showcasing your counting skills.
+- The task entails reviewing a collection of inputs to find and tally up the alphabetical
+  characters among them. Your focus should remain on letters only.
+- The goal is to explore a given set of data in a list format and quantify only the
+  components that are made up of letters, while ignoring all numerical values or any
+  irrelevant symbols.
+- You will categorize each item in the input list into alphabetical or non-alphabetical,
+  ultimately providing a total count for the alphabetical category.
+- Engage with an input list that combines letters with various numbers, focusing on
+  accurately identifying and counting just the alphabetic figures.
+- Your assignment will have you explore a set of input values to pick out the alphabetical
+  characters from others, enhancing your capacity for thorough examination in data
+  sets.
+- Assess an input list filled with various elements and return the number of alphabetic
+  characters found within it, focusing solely on letters as your target output.
+- The task involves analyzing a list containing a mix of items and counting how many
+  of them are alphabetical characters.
+- Given a mixed collection, your job is to discern and quantify how many elements
+  meet the criteria of being letters from the alphabet.
+- In this task, you will evaluate an input list comprised of different elements and
+  return the total number of alphabetic characters found in it.
+- You will complete a counting task that focuses on identifying alphabetic elements
+  amidst other characters in a structured input list.
+- Review a list filled with mixed data types and focus on identifying all alphabetical
+  elements for counting purposes.
+- The objective is to count how many items in a provided list are letters of the alphabet.
+  You will be required to filter out any non-alphabetical items.
+- Your task requires you to verify a list, identifying and counting only its letters
+  while discarding all numerical or non-alphabetical inputs.
+- The main challenge is to assess an array mixed with both text and numbers, focusing
+  solely on counting the text components.
+ds_kwargs:
+  path: Lots-of-LoRAs/task504_count_all_alphabetical_elements_in_list
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task504_count_all_alphabetical_elements_in_list
+user_prompt_template: '{task_def}
+
+
+  {problem}'

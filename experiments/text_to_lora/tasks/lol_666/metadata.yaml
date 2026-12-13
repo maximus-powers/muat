@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- Here, you'll address questions that explore the scientific principles governing
+  celestial bodies and their behaviors in the universe.
+- Examine thoughtful questions regarding astronomical phenomena as you utilize analytical
+  skills and scientific reasoning rooted in observational knowledge.
+- The task involves answering questions related to astronomy, requiring knowledge
+  about celestial objects, their characteristics, and associated phenomena.
+- Delve into important astronomical topics by evaluating different inquiries that
+  will require familiarity with key terms and concepts in the field.
+- Analyze astronomy-related questions that test your understanding of the universe's
+  mechanics. Your insights into celestial relationships will be essential for answering
+  correctly.
+- This task calls for a solid foundation in astronomy as you consider various scenarios
+  and select the answer that aligns best with accepted scientific theories.
+- Challenge yourself with questions that delve into the intricacies of the universe,
+  including the properties of moons, planets, and galaxies.
+- You will navigate through a range of questions exploring different aspects of the
+  universe, drawing on your awareness of scientific facts related to astronomy.
+- Engage with content that covers a range of astronomical principles, examining topics
+  from star formations to the nature of cosmic distances.
+- Equip yourself with scientific facts about astronomy to answer queries related to
+  the structure of the universe. This might include recognizing the significance of
+  different cosmic entities or phenomena.
+- "You\u2019ll assess your knowledge through inquiries about physical processes in\
+  \ astronomy, highlighting aspects like thermal energy generation on other planets."
+- Engage with questions centered on astronomical science, requiring you to draw upon
+  facts and theories relevant to space exploration and planetary science.
+- Delve into questions that require a fusion of theoretical and observational astronomy.
+  Awareness of historical astronomical findings may also be beneficial.
+- Engage with scientific concepts related to astronomy by addressing queries regarding
+  the characteristics and interactions between different celestial entities.
+- This assignment is centered around interpreting astronomical facts and theories,
+  thereby forming informed decisions about various advanced cosmic scenarios.
+- Engage with scientific questions exploring various phenomena in astronomy. Your
+  task is to use established theories and principles to arrive at the correct conclusions.
+- This task will evaluate how well you grasp important concepts in astronomy through
+  multiple-choice inquiries focusing on celestial mechanics and planetary science.
+- The task at hand requires applying your scientific reasoning skills in astronomy
+  to navigate complex or straightforward queries related to cosmic dynamics and classification.
+- Engage thoughtfully with a progression of astronomy-related questions requiring
+  analytical reasoning about various aspects of space exploration and observation.
+- Test your understanding of various astronomical elements by evaluating questions
+  that explore the nature and science behind celestial objects and events.
+- Clarify some aspects of our universe by addressing specific questions related to
+  the physical attributes or behaviors of celestial objects through analysis and application
+  of astronomical concepts.
+- This activity prompts you to engage with theoretical scenarios in astronomy while
+  drawing connections between various principles governing celestial bodies.
+- You will be confronted with various questions about celestial bodies and their properties,
+  requiring an understanding of significant astronomical principles to provide accurate
+  answers.
+- Engage with questions that challenge your knowledge of the universe, focusing on
+  why certain astronomical events occur or the nature of celestial objects.
+- You will need to recall specific astronomical details about planetary shapes or
+  compositions as you work through the presented queries.
+- You will interpret various astronomical queries that test your understanding of
+  how celestial mechanics and thermal processes operate across different environments.
+- Analyze questions pertaining to the field of astronomy and select answers that align
+  with accepted scientific facts about celestial behavior and physical laws.
+- Engage critically with space science by addressing questions tailored around key
+  principles, encouraging a deeper understanding of how our universe operates.
+- You will explore a range of astronomical inquiries that require an assessment of
+  scientific data concerning planets and their interactions within the universe.
+- Familiarity with observational astronomy will be beneficial as you respond to queries
+  about celestial events and characteristics exhibited by astronomical entities.
+- Engage with questions focusing on astronomical concepts, using your understanding
+  of the universe to determine the accurate responses.
+- "You\u2019ll be dealing with questions rooted in astronomy, requiring you to leverage\
+  \ your knowledge about stars, planets, and their physical properties."
+- Draw from your knowledge of astronomy as you tackle questions that involve understanding
+  how different astronomical phenomena influence each other in space.
+- "Navigate through a collection of inquiries aimed at testing your astronomy knowledge.\
+  \ You\u2019ll utilize facts about celestial phenomena to respond appropriately."
+- You will investigate specific questions about the universe, using logical reasoning
+  grounded in the principles of astronomy to arrive at accurate conclusions.
+- Explore questions about space and its wonders, utilizing your understanding of astronomy
+  to identify the correct explanations or phenomena involved.
+- Synthesize your understanding of the principles governing the universe as you tackle
+  questions that elucidate star compositions or cosmic structures like galaxies.
+- Embrace questions spanning theoretical concepts and observed phenomena in the sky,
+  applying your understanding of astronomy to provide correct insights.
+- The objective is to sift through astronomy-related queries using your expertise
+  in space science to recognize and affirm correct statements about celestial affairs.
+- The objective is to showcase your familiarity with astronomical terminology and
+  concepts in astrophysics, planetary science, and other related fields.
+- In this task, you will harness your grasp of astronomical facts and theories to
+  respond accurately to questions concerning planetary systems and cosmic events.
+- The task aims to deepen your understanding of space by testing your ability to connect
+  various astronomical concepts with real-world observations.
+- Put your expertise in astrophysics to work by identifying accurate answers concerning
+  cosmic structures, planetary atmospheres, and energetic processes in space.
+- This task tests your ability to comprehend and analyze astronomy-related questions
+  that may involve concepts like distance between celestial bodies or time measurements
+  in space.
+- You will encounter questions that explore key concepts within astronomy, necessitating
+  a strong command of scientific principles underlying celestial movements and characteristics.
+- Your task involves applying knowledge of astronomy to a series of questions. This
+  may include identifying stars, understanding celestial phenomena, or recalling scientific
+  constants.
+- Tackle questions that explore the characteristics of celestial objects, their motions,
+  and interactions while relying on known astronomical data.
+- Delve into the fascinating realm of astronomy as you tackle questions designed to
+  gauge your familiarity with cosmic phenomena and their underlying mechanisms.
+ds_kwargs:
+  path: Lots-of-LoRAs/task666_mmmlu_answer_generation_astronomy
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task666_mmmlu_answer_generation_astronomy
+user_prompt_template: '{task_def}
+
+
+  {problem}'

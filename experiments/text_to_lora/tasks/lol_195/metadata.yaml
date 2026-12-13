@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- "Your assignment is to sift through various tweet texts to classify them based on\
+  \ emotional tone\u2014marking them as either positive or negative as derived from\
+  \ their content."
+- You will read several tweets and make judgments about their emotional undercurrents,
+  labeling them as either uplifting or disheartening.
+- For each tweet provided, interpret its content and identify whether it communicates
+  an optimistic or pessimistic sentiment.
+- This exercise focuses on your ability to gauge sentiment in social media posts,
+  categorizing them into feelings of positivity or negativity.
+- Interpret the feelings presented in the tweet and classify them accordingly, identifying
+  whether the sentiment is uplifting or discouraging.
+- Review shared tweets and determine whether they resonate with positive sentiments
+  like joy or negative ones like stress, labeling them appropriately.
+- Evaluate the content of each tweet, focusing on its sentiment to categorize it as
+  either uplifting or discouraging.
+- You need to consider the overall context of each tweet, using your knowledge of
+  language and sentiment to classify them as either positive or negative.
+- Sort tweets by their emotional resonance; categorize them based on whether they
+  present an encouraging message or a discouraging one.
+- In this activity, you will analyze tweets for sentiment expression, categorizing
+  them as either reflecting a happy, bright sentiment or a sad, gloomy sentiment.
+- Analyze the sentiment of provided tweet texts. Decide whether the feeling conveyed
+  is more optimistic or pessimistic.
+- Look at the tweet's wording and overall tone to classify its sentiment as either
+  expressing positivity or negativity.
+- Survey the provided tweets to characterize them by mood. Your classification should
+  clearly indicate if the sentiment expressed is positive or negative.
+- You will read through tweets and decide if the overall feeling is upbeat and positive
+  or more downbeat and negative, based on the words and context presented.
+- Each tweet will need your careful attention to decipher its mood. Classify it as
+  optimistic or pessimistic based on its content and phrasing.
+- You need to evaluate the sentiment expressed in a tweet, deciding whether it reflects
+  a positive or negative viewpoint.
+- "Scrutinize each tweet for clear indicators of mood\u2014determine whether each\
+  \ expresses an encouraging sentiment (positive) or conveys a less favorable perspective\
+  \ (negative)."
+- You will encounter tweets whose sentiments you need to identify, classifying them
+  into two distinct categories of emotion.
+- Classify a collection of tweets into positive or negative based on the tone and
+  emotions communicated in the text.
+- The task requires you to read through tweet content and make a judgment about its
+  sentiment, placing it in either the positive or negative category.
+- Your task is to read a tweet and determine if it expresses a positive or negative
+  sentiment based on its content and tone.
+- Delve into the tweets' language and themes, classifying them based on whether they
+  evoke a feeling of positivity or convey something negative.
+- Determine if a given tweet is optimistic or pessimistic based on its message, allowing
+  your judgment of language to guide your classification.
+- Interpret the feelings behind the tweet and place it into the appropriate category,
+  recognizing expressions of happiness or discontent.
+- Analyze the emotional tone of short texts from social media, categorizing them into
+  positive or negative sentiments.
+- Engage with the text of tweets by discerning emotional expressions, making decisions
+  about whether they radiate positivity or negativity.
+- The task requires you to look at tweets and decide their emotional direction, marking
+  them as either optimistic (positive) or pessimistic (negative).
+- Examine the language and context of tweets provided to you, deciding whether they
+  communicate good vibes or bad feelings.
+- Assess each tweet for its emotional content and determine if it communicates a sense
+  of positivity or negativity.
+- Your task is to identify feelings in tweet texts and classify them appropriately,
+  distinguishing between expressions of happiness or discontent.
+- Read through the statement made in the tweet, then classify it into positive or
+  negative based on how it makes you feel.
+- "Classify the tweets by gauging their emotional context\u2014determine if they express\
+  \ feelings of happiness or dissatisfaction."
+- Read through tweets carefully to identify their emotional quality, labeling them
+  as positive when they convey good news or feelings and negative when they do not.
+- Analyze the feelings expressed in multiple tweets and sort them into two groups
+  that reflect either positive sentiments or negative sentiments.
+- You will assess the words and phrases used in tweets, determining whether they convey
+  optimism or pessimism.
+- This task involves reading and understanding tweets to classify their emotional
+  tone as positive if they evoke a good feeling or negative if they do not.
+- Take a close look at the tweets presented, assess their emotional weight, and categorize
+  them into expressions of positivity or negativity based on what you interpret.
+- "Navigate through various tweet expressions to determine their emotional weight\u2014\
+  whether they inspire positivity or illustrate negativity."
+- For this task, interpret the meaning behind the tweets and classify them as either
+  expressing positive or negative sentiments.
+- "In this task, you will assess various tweets and categorize them according to their\
+  \ emotional sentiment\u2014whether they carry a positive or negative vibe."
+- Your task is to evaluate tweets based on their emotional tone and categorize them
+  as either positive or negative.
+- Your job is to interpret the sentiment of a given tweet, deciding if it's a statement
+  of happiness or dissatisfaction.
+- Your responsibility is to discern the mood of the tweets presented to you. Judge
+  whether their tone leans towards positive enthusiasm or negative discontent.
+- You will review text from tweets to identify whether they carry a positive message
+  or reflect a negative outlook, helping to gauge public sentiment.
+- Analyze tweets for emotional content, deciding if they express satisfaction or discontent
+  in their messaging.
+- "Your goal is to examine social media messages for their emotional weight\u2014\
+  labeling them as either uplifting or unfavorable based on their tone."
+- Analyze the tweet texts to identify their sentiment, deciding whether each one conveys
+  a positive feeling or a negative sentiment.
+- Dissect social media messages for nuanced meanings and feelings, deciding where
+  they fit on a spectrum of positive versus negative sentiment.
+ds_kwargs:
+  path: Lots-of-LoRAs/task195_sentiment140_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task195_sentiment140_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to pinpoint any direct references to films in a discussion. Each
+  conversation may contain one or more titles that you will identify.
+- The aim is to extract a movie name from a text-based conversation, paying attention
+  to details that indicate which films are being referred to.
+- Analyze dialogues to identify any films that users talk about or praise. This requires
+  careful attention to their responses regarding their favorite movies.
+- Delve into chat excerpts looking for notable references to movies. You need to provide
+  the accurate title mentioned within the text.
+- You are tasked with recognizing movie names in conversational exchanges. Collaborate
+  with user input to determine and extract their favorite films.
+- Your goal is to navigate through conversations seeking references to actual movie
+  titles made by users. Stay alert for clear mentions throughout the dialogue.
+- Your role is to discern which movies are referenced during discussions with users.
+  Look out for any explicit statements regarding likes or dislikes of certain films.
+- Monitor conversations between users for any discussions around films, focusing on
+  extracted movie titles as they relate to personal enjoyment or memories.
+- Engage with the conversation and look for hints or direct mentions of movie names
+  that indicate what the user enjoys watching.
+- "Your task is to extract the name of a movie from a conversation. Pay attention\
+  \ to the user\u2019s comments about their preferences and favorite films."
+- Review dialogues to find and note down specific movie references that users express
+  admiration for or enjoyment of.
+- Here, you need to pinpoint any movies that are brought up during a conversation
+  about film preferences. Take note of any explicit titles given by the user.
+- Your goal is to extract movie titles from given conversations. Focus on the specific
+  film names mentioned by the users without additional context.
+- Read through the dialogue to unearth any film titles that might be tucked within
+  the user's expressions of their cinematic preferences.
+- Your assignment is to extract film names from dialogues that reflect users' tastes
+  or favorites. Look out for specific references throughout the exchange.
+- Your task includes recognizing when a film title is said during a conversation and
+  relaying that information appropriately as your output.
+- "Listen attentively to the dialogue, looking specifically for any film titles that\
+  \ are relevant to the user\u2019s conversation about their favorites."
+- This task calls for identifying movie titles woven into spoken exchanges. Attention
+  to detail during the dialogue is crucial for success.
+- Examine the dialogue carefully for any references to movies given by the user. Record
+  any titles you find; if there are none, report it as unknown.
+- Carefully examine conversational exchanges where users may express preferences or
+  opinions on films, keeping an ear out for named movies.
+- Your challenge is to listen for movie titles embedded in a discussion about film
+  preferences and deliver that title as your answer.
+- Engage with the dialogue content to capture any movie titles shared by users. The
+  ability to comprehend context will be helpful in this task.
+- Your role is to identify if there are any movies being talked about in a back-and-forth
+  dialogue; focus especially on what users have stated explicitly.
+- Identify movies based on conversations where individuals express their preferences
+  or experiences with certain films. Focus on distinct titles mentioned.
+- In this assignment, listen to discussions related to movies and identify if a specific
+  title has been shared. Detect the references made by the user for clarity.
+- Your objective is to discern whether a movie title is explicitly stated in the exchange
+  and report it accurately as your answer.
+- In this activity, you need to find movie titles mentioned in dialogues. Focus on
+  how the user describes their favorite films to pinpoint the exact name.
+- You need to sift through a dialogue and determine if any movie titles are stated.
+  Look for specific mentions while ignoring general conversations.
+- The focus of this task is analyzing dialogue snippets for any recognizable movie
+  names provided by users talking about their interests and favorites.
+- You are expected to extract specific movie titles from dialogues based on what characters
+  discuss regarding their preferences and favorites.
+- Your task is to identify the title of a movie based on a conversation. Listen carefully
+  and extract the name mentioned by the user.
+- The task at hand requires you to extract movie names from conversations. Watch for
+  when users express enjoyment or preference for particular films.
+- As you read through the exchange, focus on identifying any movies that are talked
+  about. Your output should be the title of the film mentioned.
+- Your objective is to extract any stated movie names from an exchange and list them
+  as they appear within the context of the discussion.
+- Extract specific film names from dialogues where users express their love for certain
+  genres or titles, utilizing comprehension skills throughout.
+- The task requires you to extract information regarding a movie from a dialogue,
+  determining which title stands out based on user input.
+- Listen closely to the dialogue exchanges for mentions of movies. Your job is to
+  identify and name any film titles presented by the users.
+- Analyze the provided chat to find out which movie the user references. If no movie
+  is named, you should label your response as "unknown."
+- You are tasked with finding out which movies are mentioned in a conversation. Look
+  closely at how users describe their tastes in film regarding particular titles.
+- Engage with the dialogue provided and determine if there is a specific movie referenced.
+  Your focus will be on user responses considering their interests.
+- In this task, you will parse through discussions and highlight any instances where
+  the speakers refer to specific movies by name.
+- Extract movie titles from conversations about personal tastes in films, concentrating
+  on direct responses about favorite films offered by users.
+- Your goal is to carefully read through conversations and note down any film titles
+  that participants talk about or inquire about.
+- The goal is to recognize and pull out movie names mentioned by users in a dialogue
+  format. Pay careful attention to their stated preferences.
+- Extract a movie name from a conversation. You'll need to understand what constitutes
+  a film title as mentioned by the user in their responses.
+- The goal is to listen for direct mentions of movie names during a discussion about
+  film preferences and interests.
+- Your objective is to pick apart discussions concerning user interests in films and
+  highlight any mentioned titles within those dialogs.
+- Look for clear references or statements about movies in dialogues and report back
+  the name of any film mentioned by users.
+ds_kwargs:
+  path: Lots-of-LoRAs/task926_coached_conv_pref_word_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task926_coached_conv_pref_word_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- Review content will be assessed for emotional tone, helping you decide if a customer's
+  viewpoint is optimistic (positive) about a DVD or critical (negative).
+- The challenge here is to assess sentiments in DVD reviews, labeling them as positive
+  if the reviewer enjoyed the film and negative if they were displeased.
+- The goal of this activity is to assess DVD reviews and classify them based on whether
+  the feedback reflects a positive or negative experience.
+- 'You''re tasked with assessing how viewers feel about specific DVDs by interpreting
+  their written reviews, categorizing those feelings into two distinct groups: one
+  reflecting pleasure (POS) and another reflecting displeasure (NEG).'
+- The task involves analyzing DVD reviews to determine whether the overall sentiment
+  expressed is positive or negative. It requires an understanding of the cues in language
+  that indicate satisfaction or dissatisfaction.
+- Your role here is to read reviews for different DVDs and judge their emotional content.
+  Are they expressing a love for the film, or are they disappointed with it?
+- "You will classify various DVD reviews based on overall emotional tone\u2014indicating\
+  \ whether the reviewers felt pleased or displeased with their viewing choices and\
+  \ experience."
+- By analyzing reviews related to DVDs, your focus should be on identifying how reviewers
+  feel about them. Classify their feelings as either satisfied or dissatisfied.
+- You are tasked with evaluating DVD reviews, focusing on their sentiment. Identify
+  words and phrases that reflect positive emotions versus those indicative of negative
+  experiences.
+- Analyze various DVD reviews with an emphasis on sentiment, identifying whether they
+  reflect appreciation (positive) or frustration (negative).
+- This task centers on reading and understanding product reviews, judging whether
+  each review reflects a positive reception or negative critique of the DVDs in question.
+- Your responsibility is to sift through DVD reviews, spotting key phrases that indicate
+  customer satisfaction or dissatisfaction, leading to classification.
+- This task involves analyzing written feedback on DVDs. You will categorize each
+  review depending on whether it conveys a good feeling or a bad impression about
+  the DVD.
+- This activity requires you to interpret the overall sentiments in reviews related
+  to DVDs, categorizing them as either positive feedback or negative criticism.
+- You are required to interpret DVD reviews to identify and classify whether the sentiment
+  is overall good or bad.
+- This task centers around reading through product evaluations for DVDs and determining
+  if they lean towards positivity or negativity, focusing on overall reviewer satisfaction.
+- In this assignment, you will examine several written assessments of DVDs to identify
+  their sentiment. Emphasize identifying positive versus negative sentiments communicated
+  by consumers.
+- In this task, your responsibility is to understand consumer sentiments towards various
+  DVD products and indicate whether those feelings are positive or negative.
+- Your role is to look through reviews for DVDs and identify the underlying sentiment
+  in each review, categorizing them as either positive or negative.
+- You are tasked with classifying product reviews of DVDs by determining if they convey
+  a favorable or unfavorable opinion about the film.
+- Analyze the language used in DVD reviews to determine whether the sentiment expressed
+  leans towards enjoyment and satisfaction or frustration and discontent.
+- This task requires understanding subjective opinions expressed in DVD reviews. Determine
+  if each review portrays a positive reflection of viewer delight or a negative reflection
+  of dissatisfaction with the content.
+- Your task is to evaluate DVD reviews and determine whether the sentiment expressed
+  is positive or negative. This involves analyzing the language and tone used in the
+  reviews.
+- Your role involves reviewing user comments about DVDs and deciding if their viewpoint
+  reflects positivity or negativity.
+- Look at the opinions provided in DVD reviews and decide if they reflect a positive
+  experience or a negative one.
+- Review statements about DVDs are provided, and you need to determine if the overall
+  sentiment is favorable or unfavorable based on the content of each review.
+- Your task is to read and analyze product reviews focused on DVDs. You need to determine
+  if the sentiment expressed in each review is positive or negative.
+- You need to classify DVD reviews by sentiment. Determine if reviewers found their
+  viewing experience enjoyable (POS) or disappointing (NEG).
+- You are tasked with reading product reviews specifically for DVDs and determining
+  the overall sentiment expressed in each review, classifying it as either positive
+  or negative based on the reviewer's satisfaction or dissatisfaction.
+- "Your task involves interpreting DVD reviews and classifying them according to the\
+  \ sentiments expressed\u2014either as positive or negative experiences."
+- The task is centered around understanding customer sentiments in DVD reviews in
+  order to conclude whether the reviewer is generally satisfied (POS) or dissatisfied
+  (NEG).
+- In this exercise, analyze customer reviews about DVDs for emotional tone. You will
+  label them as positive if satisfaction is communicated, or negative if discontent
+  is expressed.
+- The aim of this task is to sort through various opinions expressed in DVD reviews.
+  Determine if respondents felt positively influenced or negatively impacted by what
+  they viewed.
+- The job at hand involves interpreting a series of DVD reviews, determining which
+  ones convey approval and which convey disapproval. Focus closely on how reviewers
+  frame their experiences.
+- Read DVD reviews with an eye toward evaluating overall sentiment. Classify them
+  according to whether they relay positive feelings of enjoyment or negative feelings
+  of regret over watching.
+- "Identify and categorize excerpts from DVD reviews based on their overall emotional\
+  \ tone\u2014are they positive reflections of satisfaction or negative critiques\
+  \ of dissatisfaction?"
+- The objective is to interpret reviews for movies on DVD and classify them appropriately
+  based on how satisfied the reviewer appears to be with their viewing experience.
+- Examine each review critically to gauge whether the reviewer was pleased or displeased
+  with their DVD purchase.
+- This task involves carefully reviewing consumer opinions on DVDs to see if they
+  reflect a level of enjoyment or dissatisfaction with the product.
+- Determine whether the feedback on DVDs reveals enjoyment or frustration by evaluating
+  each review's sentiment.
+- Engage in a sentiment analysis of DVD reviews, marking them as positive if they
+  resonate with approval and negative if they echo disappointment.
+- You are tasked with reading and categorizing reviews of DVD films based on their
+  tone. Look for signs that indicate whether a reviewer enjoyed or disliked the movie.
+- In this task, you will interpret reviews related to DVDs, focusing on the feelings
+  shared by reviewers to classify their responses as positive or negative.
+- Carefully read through DVD review comments, gauging the feelings expressed to classify
+  them as satisfied (positive) or dissatisfied (negative).
+- Your task involves analyzing product reviews for DVDs and determining the overall
+  sentiment conveyed in each review.
+- "The assignment requires you to analyze customer reviews for DVDs and categorize\
+  \ each review based on an overall impression of quality\u2014whether the reviewer\
+  \ enjoyed it (positive) or found it lacking (negative)."
+- Read through various DVD reviews and analyze comments to determine if they reflect
+  a positive sentiment (joy) or a negative sentiment (frustration).
+- Your objective is to evaluate the tone of provided reviews and decide if they express
+  approval or disappointment regarding the DVDs discussed.
+ds_kwargs:
+  path: Lots-of-LoRAs/task477_cls_english_dvd_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task477_cls_english_dvd_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

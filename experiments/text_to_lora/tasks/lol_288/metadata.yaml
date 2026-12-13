@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- You should summarize what you read into an effective title, capturing the essence
+  of the message conveyed in the article.
+- Generate a headline for the provided article text that reflects its key points succinctly.
+- "Create a short, informative title based on an article\u2019s substance, aiming\
+  \ to reflect its most important undertaking or discovery."
+- You are required to summarize the essence of an article into a catchy title, ensuring
+  you highlight the key points.
+- This task requires you to extract the core message from an article and formulate
+  it into an informative headline.
+- "Develop a punchy title that represents the article\u2019s main topic, ensuring\
+  \ it captures readers' interest."
+- Capture the main message of the article in a headline, making sure it is both informative
+  and engaging to readers.
+- You will read a passage and create a title that encapsulates its primary focus while
+  being attention-grabbing.
+- This task requires you to synthesize information from articles into clear, compelling
+  headlines that accurately represent the content.
+- The objective is to distill the information in an article into a brief headline
+  that highlights the most important details.
+- You will read brief excerpts from articles and generate appropriate titles that
+  capture the essence of the text. Your aim is to produce clear and informative headlines.
+- The goal is to distill the information in the article into a concise and compelling
+  headline that reflects the main ideas discussed.
+- Your goal is to read and interpret the article text, then generate a fitting headline
+  that captures its essence clearly.
+- Read through the article text and formulate an engaging title that reflects its
+  content and significance.
+- From the provided content, create an attention-grabbing headline that accurately
+  represents the central theme or event discussed in the article.
+- Your challenge is to distill important information from an article into a gripping
+  headline, emphasizing key events or insights.
+- Based on the details in the text, generate a sensible and engaging headline that
+  conveys the gist of what is happening in the article.
+- You are tasked with creating an informative and engaging title from an article,
+  highlighting its most important aspects.
+- Your task requires you to blend journalism skills with creativity to turn article
+  content into engaging headlines.
+- Read through the provided article and create a concise title that effectively communicates
+  its main issue or event.
+- Assess the main elements of an article text and formulate a concise and relatable
+  headline for it, ensuring it expresses key aspects clearly.
+- In this task, take article text and boil it down into punchy, meaningful titles
+  that convey the essence of what you've read.
+- Analyze the text and create an engaging title that conveys the core message of the
+  article.
+- Your task involves summarizing an article through a well-crafted title that reflects
+  its core ideas and attracts audience interest.
+- You need to read through a snippet of an article and produce a fitting headline
+  that conveys the core message in an impactful way.
+- Read through the article's content and craft a headline that effectively conveys
+  its primary subject matter while engaging an audience.
+- "In this task, you\u2019ll take text from news articles and craft headlines that\
+  \ summarize the content effectively. Focus on clarity and relevance to engage potential\
+  \ readers."
+- Your goal is to summarize the content of an article by crafting a headline that
+  highlights the essential information or news featured within.
+- You will extract the essential information from the article text and articulate
+  it in the form of a concise headline, ensuring it reflects the overall message.
+- Generate concise titles for news stories based on their text, highlighting key facts
+  or themes in your headlines.
+- In this role, you will create concise titles for article summaries. It demands a
+  sharp eye for detail and the ability to communicate effectively through minimal
+  wording.
+- Read carefully through the article to formulate an exciting title that mirrors its
+  content in just a few words.
+- "The objective is to encapsulate the article\u2019s main ideas into a compelling\
+  \ title that accurately represents its content."
+- You need to analyze a piece of text and create a short title that captures the essence
+  of the article.
+- Summarize the given article by producing an engaging and informative headline that
+  quickly communicates what it's about.
+- Sift through the details of an article to produce a succinct title that underscores
+  its focal point and engages potential readers.
+- Your responsibility is to distill the essential information of an article into an
+  attention-grabbing headline.
+- Your task is to identify critical information within an article and convert it into
+  an engaging headline that encapsulates its message.
+- Analyze the provided text and summarize its main idea into a title that reflects
+  key themes and information.
+- Your task is to read a given article and create a concise and engaging title that
+  captures the main idea.
+- Your task is to analyze the content of news articles and create a concise headline
+  that captures the main idea.
+- Produce a title for each given article, driving home its key points while ensuring
+  clarity and interest.
+- In this task, you'll create a headline that encapsulates the primary focus of an
+  article, requiring careful reading and comprehension.
+- Read through the article's text and create a headline that communicates its primary
+  focus while grabbing attention.
+- Craft a compelling headline from an article, focusing on conveying its central theme
+  or message in just a few words.
+- Your task is to create a catchy headline based on a given article text, summarizing
+  its main idea effectively.
+- Using the provided article text as a guide, formulate a headline that succinctly
+  summarizes the topic and context of the writing.
+- Your assignment involves extracting the essence of an article's content and transforming
+  it into an impactful headline.
+ds_kwargs:
+  path: Lots-of-LoRAs/task288_gigaword_summarization
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task288_gigaword_summarization
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- The task requires thoughtful consideration of the words spoken by conversational
+  partners, empowering you with insights needed for answering associated questions
+  correctly.
+- The exercise includes listening or reading dialogues between two people, requiring
+  you to pinpoint vital information relevant to a later inquiry about their discussion.
+- Analyze a dialogue between a man and a woman to extract relevant information that
+  answers a posed question. Focus on comprehension and interpretation of their exchange.
+- The task consists of dissecting conversations and relating them back to questions
+  that probe understanding of the material discussed.
+- "Your role is to read a conversation and extract meaning regarding the characters'\
+  \ feelings or circumstances. After that, you will provide an answer to a question\
+  \ connected to the dialogue\u2019s content."
+- "The objective is to evaluate characters' exchanges in order to respond to questions\
+  \ that reflect critical understanding of the dialogue\u2019s content."
+- Analyze the statements made by speakers in a conversation and recall facts or implications
+  that are crucial for answering the posed questions.
+- Engage with a conversational scenario where you must identify key information that
+  addresses an inquiry. Your understanding of spoken language in context is essential.
+- This task requires you to synthesize information from conversational exchanges in
+  order to accurately address related questions.
+- Assess conversations for specific information that relates directly to subsequent
+  questions, employing effective listening or reading skills throughout the process.
+- Immerse yourself in conversations where characters share information about personal
+  experiences, plans, or preferences. The essence of the task is to understand these
+  exchanges deeply enough to answer questions.
+- The objective here is to interpret discussions between two figures and derive specific
+  insights required for resolving inquiries about their topics.
+- Read and comprehend dialogues to grasp the subject matter, helping you determine
+  relevant outcomes or sentiments expressed therein.
+- You are invited to explore conversational anecdotes and respond thoughtfully to
+  queries based on them. Your responses must reflect comprehension of both explicit
+  statements and subtle hints within the dialogue.
+- This is an exercise in comprehension where you'll sift through conversations and
+  connect the dots between what was said and the question posed afterward.
+- This task involves reviewing a written exchange between two characters, followed
+  by a question. The challenge lies in extracting relevant information from the dialogue
+  to support your answer.
+- The aim is to carefully interpret characters' dialogues, taking note of emotional
+  undertones and factual information essential for answering relevant questions accurately.
+- In this task, you will analyze a conversational exchange between two individuals
+  and respond to a related question. Understanding the context and relationships depicted
+  in the dialogue is essential for arriving at the correct conclusion.
+- You are presented with a conversation to explore the relationship dynamics and information
+  sharing between the speakers, and you will then answer a question based on this
+  understanding.
+- Focus on conversations held between two people, where your goal is to derive insights
+  from their interaction that will help you address inquiries afterwards.
+- You will engage with the dialogue provided by identifying key themes or sentiments
+  conveyed by the speakers, enabling you to respond appropriately.
+- Draw upon your comprehension skills as you interpret conversations and weave together
+  insights necessary for answering related queries.
+- The focus of this task is on conversations that carry thematic relevance; you'll
+  be expected to interpret these narratives while considering associated inquiries
+  thoughtfully.
+- Delve into dialogues between characters and respond to inquiries by summarizing
+  their discussion points. This will test your recollection skills and comprehension
+  of conversation dynamics.
+- Involves processing verbal interactions to ascertain information that answers specific
+  queries regarding the conversation contents.
+- Your objective is to analyze conversations between individuals, paying attention
+  to verbal cues and underlying sentiments in order to answer follow-up questions
+  accurately.
+- This exercise revolves around listening critically to character dialogues, allowing
+  you to respond insightfully by understanding the broader implications of their words.
+- Analyze the given dialogues carefully. Your goal is to identify relevant information
+  that directly addresses a follow-up question regarding the discussion.
+- You will be tasked with deriving knowledge from dialogues by understanding the context
+  and intentions of the speakers involved.
+- Your goal is to distill essential information from a conversational exchange between
+  two people and use that understanding to answer questions accurately.
+- Your goal is to interpret the meaning behind a dialogue and draw the right conclusion
+  based on the information shared between the speakers.
+- In this task, you need to listen to a exchange between characters and figure out
+  what important detail or event is being highlighted.
+- Read through a conversation carefully, noting the interaction between speakers,
+  and determine the correct response to a related question, highlighting your understanding
+  of context.
+- The goal is to decipher conversations between two individuals discussing various
+  themes while providing answers that demonstrate your understanding of their remarks
+  and implications.
+- Utilize your comprehension skills in this task as you absorb dialogues and extract
+  relevant details in order to provide correct answers regarding them.
+- You will engage with dialogues featuring characters discussing various subjects,
+  from which you must extract relevant facts for specific queries.
+- You will read a short conversation and determine the underlying feelings or situations
+  presented in it. Then, you will answer a question that reflects your understanding
+  of that interaction.
+- The objective is to understand conversations thoroughly, picking up on nuanced meanings
+  or details that are critical for addressing follow-up inquiries.
+- Your task involves listening carefully to conversations and drawing connections
+  that lead you to answer questions about aspects of that exchange.
+- Engage with text-based conversations, focusing on synthesizing information shared
+  by speakers to respond accurately to related inquiries.
+- Identify essential information from a conversation between two individuals and utilize
+  that information to address specific questions posed afterward.
+- You will be presented with informal interactions between characters. Use your ability
+  to comprehend their dialogue and respond correctly to related questions.
+- In this task, interpret a dialogue between two people and provide an answer that
+  reflects the details and implications of their conversation. Critical listening
+  is necessary.
+- You will interpret a brief conversation between two people. Based on their discourse,
+  you need to answer a related question by drawing on the context and clues provided
+  in their interaction.
+- Engage with dialogues consisting of personal or situational discussions, determining
+  answers based on insights gleaned from the conversation dynamics.
+- Engage with conversational content to understand what key elements are being communicated,
+  allowing you to respond accurately when asked about it afterward.
+- This task revolves around examining interactions between a man and a woman with
+  different viewpoints. You will need to capture essential details for question-answering
+  purposes.
+- The challenge lies in transmuting spoken exchanges into clear answers by comprehending
+  the intentions and emotions of characters involved in the conversation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task247_dream_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task247_dream_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

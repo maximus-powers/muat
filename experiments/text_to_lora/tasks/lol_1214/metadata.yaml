@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- This activity requires you to think about whether actions or events from a specified
+  subject lead to wanting something described in another phrase.
+- Determine if the actions described influence or lead to desires from PersonX by
+  considering the connection between two phrases.
+- Analyze pairs of actions and desires, focusing on whether the first action incites
+  a longing for what is expressed subsequently.
+- Evaluate two connected phrases and identify whether the first phrase incites a longing
+  for something implied in the second by PersonX.
+- You will analyze scenarios described in two phrases, assessing if the first phrase
+  creates a wish or desire for what is mentioned in the second phrase.
+- Your goal is to assess the connection between two events involving PersonX and conclude
+  whether these events evoke a desire related to the Tail event.
+- Consider whether the actions of PersonX imply any desire for something referenced
+  following their initial act, focusing on emotional outcomes.
+- The task involves evaluating two separate phrases to determine if one phrase indicates
+  a desire connected to the other for a given character.
+- "You will determine if a given circumstance prompts a character\u2019s desire for\
+  \ actions or outcomes expressed in a secondary statement."
+- Determine whether an initial scenario influences wants as highlighted by a succeeding
+  phrase, taking into account human psychological responses.
+- Identify the relationship between an initial event and its potential impact on PersonX's
+  desires connected to another event described in second phrase.
+- "Identify whether PersonX\u2019s actions, as described in one phrase, produce a\
+  \ wish or intent for something mentioned in another phrase."
+- Explore how one occurrence may inherently cause desires related to another outcome,
+  with focus on what it means for PersonX.
+- You must carefully consider the relationship between two phrases, focusing on whether
+  an action leads to wanting something described afterward.
+- "Analyze interactions presented in simplified phrases and conclude whether there\u2019\
+  s a connection where one event suggests a craving for what\u2019s found in another."
+- You will evaluate whether fulfilling or experiencing one statement (Head) leads
+  to wanting something described in another statement (Tail) for PersonX.
+- You will assess pairs of short phrases to identify whether the action in the first
+  phrase creates a desire for the outcome described in the second phrase.
+- The challenge involves reviewing two statements and concluding whether the initial
+  event makes someone yearn for what follows in the subsequent statement.
+- The task consists of determining connections between desires and actions described
+  across paired phrases, focusing solely on implications regarding PersonX's feelings
+  or wishes.
+- You are working with pairs of events where the first indicates an action taken by
+  PersonX, and you must decide if it influences their desires in the second event.
+- Reflect on how actions performed by PersonX relate to desires expressed later; this
+  requires insight into emotional or psychological responses.
+- Assess whether the scenario described in the first phrase leads to a desire for
+  something mentioned in the second. This requires understanding context and implications.
+- In this task, you evaluate two phrases to determine if they indicate a desire or
+  intention on the part of the subject, PersonX.
+- Your task is to analyze two phrases and consider if the content of the first phrase
+  suggests that the person would want what is indicated in the second.
+- Examine how different scenarios may imply various desires by PersonX when comparing
+  phrases that depict sequential events and outcomes.
+- Analyze how one phrase might result in PersonX wanting something stated in another
+  phrase, considering emotional connections or motivations involved.
+- "You will look at two brief events involving PersonX, assessing whether the first\
+  \ leads to a follow-up want concerning what\u2019s indicated next."
+- Focus on understanding how specific actions might trigger desires within generic
+  scenarios, interpreting relational dynamics between two statements.
+- In this task, you evaluate the relationship between two phrases to determine if
+  the first phrase implies a desire in the subject for something mentioned in the
+  second phrase.
+- You need to assess whether the action described in the first phrase influences PersonX's
+  wants or feelings towards the concept stated in the second phrase.
+- Your focus is on determining if what PersonX does in the first phrase triggers a
+  wish for something mentioned in the second phrase, reflecting their intentions.
+- You are tasked with identifying whether an event led by PersonX creates a desire
+  for something mentioned later on.
+- "Your challenge is to decide if there\u2019s a logical connection between an event\
+  \ involving PersonX and a subsequent desire that arises from it."
+- Your task involves analyzing how the actions or situations described in one phrase
+  might inspire or motivate a wish stated in another phrase involving PersonX.
+- Here, the challenge lies in interpreting how an action by PersonX influences their
+  feelings towards what is mentioned next.
+- For each pair of phrases, your job is to determine if PersonX's actions or experiences
+  in the first phrase create a want for what is described in the second phrase.
+- Engage with pairs of expressions, determining if actions taken by PersonX in one
+  context lead to wanting something stated in another context.
+- This task involves assessing how the actions of PersonX are linked to a desire for
+  something that comes after in a separate phrase.
+- "Analyze how one action can lead to a desire. You must evaluate if PersonX\u2019\
+  s engagement in an event influences what they want afterward."
+- Based on given phrases, identify if the actions taken by PersonX result in wanting
+  what is suggested in the subsequent phrase.
+- You will be interpreting simple scenarios involving PersonX and determining whether
+  there is a desired outcome resulting from previous events.
+- This activity engages your reasoning skills as you assess whether an action related
+  to PersonX leads them to wish for something mentioned afterward.
+- Your job is to discern the relationship between two phrases, identifying if the
+  first action creates a want or desire as outlined in the second action.
+- "You will evaluate two phrases for their causal relationship, specifically whether\
+  \ an event influences PersonX's desire for what\u2019s mentioned next."
+- This task focuses on understanding implications in scenarios involving characters.
+  You need to identify if a given action leads to a specific wish outlined in another
+  phrase.
+- Assess the emotional or motivational implications of one action described in the
+  Head and determine if it naturally leads to a want expressed in the Tail.
+- Examine the two phrases provided and deduce whether the person's actions in the
+  first phrase indicate a desire connected to the second phrase.
+- Your goal here is to decide whether an action described initially leads PersonX
+  to seek out or wish for an outcome stated next.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1214_atomic_classification_xwant
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1214_atomic_classification_xwant
+user_prompt_template: '{task_def}
+
+
+  {problem}'

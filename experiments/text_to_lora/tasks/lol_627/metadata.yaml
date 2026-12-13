@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- You will need to tap into your knowledge of genres and semantics by building coherent
+  sentences featuring keywords supplied along with contextually rich examples.
+- Leverage your vocabulary skills by weaving together sentences that incorporate potent
+  keywords without losing sight of their contextual significance.
+- Your responsibility is to transform insights from provided contexts into fresh sentences
+  using specified words, maintaining their meanings throughout your response.
+- Your task is to create a sentence that uses a given word, ensuring the meaning of
+  the word aligns with its usage in an accompanying sentence.
+- In this activity, you will showcase your ability to express ideas creatively by
+  crafting valid sentences with specific words while upholding their contextual significance.
+- Your challenge is to manipulate a specific term into new phrasing while retaining
+  its implied meaning as seen in the reference sentence.
+- In this exercise, you're expected to navigate language nuances by generating original
+  content anchored by key terms reflective of their meanings as showcased through
+  prior illustrations.
+- You will receive a term and a context. Your role is to express this term within
+  a new context while keeping its meaning consistent with the original phrase.
+- You are tasked with expressing the given word through new sentences that convey
+  its meaning as used in the accompanying sentence.
+- This task involves integrating chosen words into fresh sentences, carefully preserving
+  their meanings from previous language examples while providing clarity and relevance
+  in use.
+- The objective is to generate a coherent sentence containing a specific term, reflecting
+  its meaning based on how it was originally used.
+- With each keyword provided, create an original yet associated phrase that illustrates
+  the same meaning as it stood in the foundational example you receive.
+- You will be provided with a word and a sentence; your job is to construct a valid
+  new sentence that incorporates the word while maintaining its intended meaning.
+- Tasks consist of creating coherent sentences featuring given words while ensuring
+  those expressions correspond accurately to their previous contexts.
+- Focus on synthesizing the meaning of a given word within its context to formulate
+  an original and accurate sentence utilizing that word.
+- Your mission is to take both an individual word and an associated example sentence
+  to construct an entirely new statement while keeping true to the original meaning
+  of the word.
+- In this activity, you need to manipulate language by forming sentences that include
+  specific words, reflecting their meanings as presented in provided examples.
+- You will engage with language by taking a word and a related sentence, then generating
+  a fresh sentence where the word maintains its meaning as portrayed in the original
+  context.
+- Engage your language skills by generating sentences using specified words, ensuring
+  they echo the same meanings found in earlier contexts.
+- Your challenge lies in interpreting provided words within their situated meanings,
+  thereby effortlessly embedding them into completely new yet relevant sentence constructions.
+- The assignment challenges you to pair vocabulary knowledge with creativity by forming
+  coherent and contextually appropriate sentences around specific terms.
+- This is an opportunity to apply your knowledge of language by responding with valid
+  sentences that incorporate specific terms thoughtfully and accurately based on contextual
+  clues.
+- You need to transform the specified word into a new sentence that accurately mirrors
+  its significance as presented in an example statement.
+- Consider the word presented and compose a sentence that utilizes this word in a
+  way that stays true to its intended meaning in relation to the initial statement
+  provided.
+- Transform and adapt a presented keyword into your own unique expression through
+  crafting complete sentences that anchor back to their originally implied meanings.
+- This task emphasizes understanding nuanced language use, showcasing your ability
+  to alter context while retaining semantic value through new sentence generation.
+- You need to respond with original sentences using a specific word, reflecting its
+  meaning from the provided context correctly.
+- The purpose of this task is to consider how a certain term is employed in context
+  and replicate similar usage in your own written statement featuring that term.
+- The assignment involves transforming a specific word into its own meaningful sentence
+  while keeping true to the context outlined in the provided example.
+- You are asked to construct sentences that integrate a specified word, ensuring it
+  conveys the same significance as outlined in the accompanying sentence.
+- You will receive words associated with example sentences and need to transform them
+  into fresh content that still conveys similar meanings effectively.
+- The goal here is to ensure your sentences clearly articulate ideas using essential
+  words that fit seamlessly with what has already been presented beforehand.
+- The challenge lies in understanding and expressing the connotations of certain words
+  within original phrases by restructuring them in different yet relevant ways.
+- The goal is to rewrite a sentence using a highlighted word while maintaining its
+  intended meaning from the original example.
+- You will be tasked with taking a specific word and, based on its use within an accompanying
+  sentence, crafting another sentence that accurately reflects its meaning.
+- This task emphasizes your linguistic skills, requiring you to form new meanings
+  while incorporating an assigned word into sentences that align with its original
+  usage.
+- The task focuses on using vocabulary in context by forming a new sentence with a
+  designated word, highlighting its meaning as illustrated in the reference sentence.
+- This task involves creating a coherent and meaningful sentence containing a specified
+  word, reflecting its significance as outlined in an example sentence.
+- Your writing will be tested as you combine new sentence construction with fidelity
+  to meaning by integrating a chosen word from an example into your own original sentence.
+- In this task, you are required to create a new sentence that includes a specific
+  word while maintaining its meaning as presented in the given sentence.
+- This exercise invites you to explore how certain words fit into different contexts
+  by creating sentences that effectively utilize those words as they were initially
+  presented.
+- For this exercise, you will transform ideas into sentences by using a certain word
+  while keeping true to its meaning as suggested by an earlier statement concerning
+  that word.
+- This exercise requires you to interpret the use of a word within a context and generate
+  an appropriate alternative sentence reflecting the same concept.
+- You will be given a word and a sentence. Your job is to formulate a new sentence
+  that incorporates the word while keeping its intended meaning in mind.
+- This task revolves around recognizing how defined words can be implemented creatively
+  into sentences while preserving their authentic meanings throughout.
+- In this exercise, your challenge is to creatively embed a provided word into a new
+  sentence, aligning it with the meaning derived from the example sentence.
+- You are challenged to produce sentences wherein included words match their contextual
+  meanings from previous examples, ensuring clarity and coherence in your expression.
+- You will receive a word along with a sentence, and you must write a new sentence
+  containing the word, reflecting its intended meaning from the original context.
+ds_kwargs:
+  path: Lots-of-LoRAs/task627_xlwic_word_with_same_meaning_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task627_xlwic_word_with_same_meaning_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

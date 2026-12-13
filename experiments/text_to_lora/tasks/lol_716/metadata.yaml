@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- Your role is to engage critically with concepts in jurisprudence, determining which
+  statement about law and morality does not fit within the framework of judicial ethics.
+- Engage thoughtfully with questions that intertwine ethics and law, distinguishing
+  between relevant perspectives on how judges should operate within legal frameworks.
+- This task requires you to delve into legal concepts and theories, making connections
+  between questions and potential answers rooted in jurisprudential knowledge.
+- Delve into the philosophical underpinnings of law through this task. You'll analyze
+  foundational juristic ideas that shape contemporary discussions around rights and
+  justice.
+- Your objective is to evaluate statements concerning the theory of law. Familiarity
+  with significant legal thinkers and their perspectives will aid you in completing
+  this task effectively.
+- The task involves answering questions related to jurisprudence, which requires understanding
+  legal theories and philosophies.
+- Your understanding of the relationship between law and morality is crucial here.
+  You will analyze statements based on their alignment or misalignment with core legal
+  philosophies.
+- Your task is to evaluate concepts in jurisprudence, applying your understanding
+  of legal theories and philosophies to determine the most accurate response to given
+  inquiries.
+- Assess questions surrounding legal theories with a specific focus on understanding
+  their philosophical roots within the domain of jurisprudence.
+- Your task involves interpreting questions related to jurisprudence and selecting
+  the appropriate response based on legal principles and theories.
+- Analyze foundational issues relating to legal philosophy through targeted questions
+  that assess your ability to discern valid interpretations from falsehoods.
+- The focus here is on juristic discourse, requiring a thoughtful assessment of how
+  legal theories respond to real-world issues related to rights and obligations.
+- The task offers an opportunity to explore fundamental questions in the realm of
+  jurisprudence. Reflect on significant theories that shape our understanding of law
+  when answering.
+- Your task is rooted in a rich understanding of how different legal philosophers
+  conceptualize law and its functions in society.
+- You'll engage with jurisprudential concepts that underline various viewpoints in
+  legal philosophy, requiring thoughtful evaluation to arrive at the correct conclusions.
+- The task involves answering questions related to jurisprudence and legal theory,
+  assessing your understanding of complex concepts and arguments in law.
+- This task emphasizes critical engagement with theoretical frameworks in law, pushing
+  you to articulate what certain philosophers may advocate regarding legal principles.
+- This exercise focuses on discerning meanings behind various legal propositions and
+  theories. A thorough understanding of juristic concepts is necessary for compelling
+  answers.
+- Examine various theories in the realm of law, evaluating their significance and
+  how they relate to practical aspects of judicial systems.
+- Unpack complex ideas behind different types of law, focusing on how they are framed
+  philosophically within a disciplinary context.
+- Tackle inquiries related to key juristic concepts that inform the development of
+  law and its impact on society through historically significant thoughts.
+- Delve into legal formulations and their theoretical basis, using critical reasoning
+  to differentiate between competing perspectives in law.
+- An analysis is needed to understand differing opinions within the field of jurisprudence,
+  focusing on both historical entitlements and contemporary legal interpretations.
+- Engage deeply with questions related to the philosophy and theory of law, assessing
+  various statements and effectively choosing the one that correctly captures jurisprudential
+  insights.
+- This task requires familiarity with key concepts in jurisprudence, including the
+  distinctions between various philosophical approaches to law.
+- This task requires an examination of fundamental legal principles. Use your familiarity
+  with various legal theories to respond accurately to the questions presented.
+- Engage with questions that require a solid grasp of key philosophical debates in
+  law, using that knowledge to evaluate statements or claims made by different theorists.
+- Your task involves identifying key ideas within contemporary legal theories, allowing
+  you to determine which statements align closely with established jurisprudential
+  beliefs.
+- Equip yourself with knowledge about prominent legal theories while evaluating their
+  applications in contemporary issues facing the legal system.
+- Assess the philosophical arguments surrounding judicial processes and determine
+  the most accurate interpretations of those arguments.
+- Your goal is to evaluate statements about law and its interpretation based on various
+  schools of thought in jurisprudence.
+- Your challenge is to reflect on significant jurisprudential concepts while answering
+  questions that may evoke critical thinking about the role of law in society.
+- Your responsibility is to examine and interpret challenging questions about legal
+  philosophy while integrating key concepts from various jurisprudential perspectives.
+- "The focus here is on jurisprudence; you\u2019ll be evaluating claims related to\
+  \ the moral implications of law and identifying those that do not adhere to foundational\
+  \ legal tenets."
+- Your challenge lies in interpreting questions on legal philosophy and applying your
+  understanding to distinguish between competing assertions about law.
+- This task challenges you to reflect on key aspects of legal theory and philosophy
+  through specific questions that require informed answers based on jurisprudential
+  knowledge.
+- This task involves engaging with questions about legal theory and philosophy, requiring
+  an understanding of complex concepts in jurisprudence and their applicability in
+  various contexts.
+- The task requires critical thinking as you delve into jurisprudential ideas and
+  determine the most accurate interpretations of legal principles.
+- Your mission is to decode complex ideas within legal philosophy, using analytical
+  skills rooted in jurisprudential knowledge to draw accurate conclusions from posed
+  questions.
+- Explore and analyze questions based on legal philosophy, distinguishing the most
+  relevant answer linked to established principals in jurisprudence.
+- The objective here is to explore significant philosophical questions surrounding
+  law. Understanding diverse interpretations in jurisprudence will help you articulate
+  well-informed answers.
+- You will explore questions concerning legal theory and the views of historical philosophers,
+  assessing which statements align correctly.
+- Reflect on significant philosophical inquiries in law during your exploration of
+  jurisdiction and statutory interpretation concepts.
+- This task involves critically engaging with sophisticated questions on legal philosophy.
+  You will assess various viewpoints within jurisprudence and select answers that
+  best represent foundational theories.
+- Learn to differentiate between various judicial philosophies and their practical
+  applications by interpreting abstract questions based on established principles.
+- "You\u2019ll be examining various philosophical perspectives on law and must identify\
+  \ correct statements based on your comprehension of those viewpoints."
+- Analyze questions about law and justice, demonstrating your grasp on philosophical
+  legal concepts.
+- Your challenge lies in relating intricate aspects of jurisprudence, where you'll
+  identify statements that mischaracterize pivotal concepts in the philosophy of law.
+ds_kwargs:
+  path: Lots-of-LoRAs/task716_mmmlu_answer_generation_jurisprudence
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task716_mmmlu_answer_generation_jurisprudence
+user_prompt_template: '{task_def}
+
+
+  {problem}'

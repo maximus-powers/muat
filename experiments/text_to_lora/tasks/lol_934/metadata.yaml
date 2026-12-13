@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- You'll be simplifying sentences through lexical changes, which means replacing words
+  with synonyms or reordering phrases for clarity.
+- You are tasked with generating various simplified versions of a sentence, focusing
+  on rewording rather than changing the underlying meaning.
+- The task requires you to generate paraphrases of provided sentences, which means
+  expressing the same thought differently without changing its essence. This tests
+  both language skills and comprehension.
+- Your task is to take a complex sentence and rephrase it using simpler language while
+  retaining the original meaning.
+- You need to generate various simplified sentences from the original. This requires
+  paraphrasing skills and the ability to maintain essential information.
+- This task requires you to take a complex statement and generate several paraphrased
+  variations that highlight its core meaning without adding new information.
+- You'll be tasked with making clearer renditions of complicated statements by reworking
+  their language in several distinct ways without changing their essential meanings.
+- You'll need to extract key ideas from provided sentences and articulate them in
+  various forms, testing not only comprehension but also adaptability in language
+  use.
+- In this task, focus on generating several different versions of a single sentence
+  using synonyms and varied expressions without altering its underlying meaning.
+- The focus of your task is on lexical paraphrasing; you need to take an original
+  statement and create several simplified renditions without altering its essential
+  context.
+- Your role is to create multiple simplified expressions based on a provided sentence
+  while keeping its core message intact.
+- Here, you need to paraphrase a given sentence, focusing on using different words
+  and phrases to express the same ideas.
+- You will receive a sentence that needs to be transformed into simpler phrasing.
+  This means rethinking the language used while preserving the key ideas.
+- In this assignment, your job is to creatively rephrase sentences. Use different
+  expressions that reflect the same content through varied lexicon.
+- You need to create alternative phrasings of a sentence that condense its meaning
+  without losing any significant details or ideas.
+- This task involves lexical paraphrasing, where you'll create multiple expressions
+  for a single statement by changing words but retaining its overall significance
+  and truth.
+- The task involves simplifying complex sentences by rewriting them while retaining
+  their original meanings. This requires understanding the core message and using
+  different wording.
+- You must distill the information from the provided sentence into varied, clearer
+  statements while keeping the fundamental meaning intact.
+- Your task centers on rewriting sentences in multiple ways, concentrating on changing
+  specific words or phrases for variety. It assesses your linguistic flexibility.
+- In this task, you will take a complex sentence and distill it into its fundamental
+  concepts. Focus on rewording the original information while keeping the meaning
+  intact.
+- This task requires you to take a given sentence and generate new versions that convey
+  the same information using different wording. The goal is to create multiple variations
+  that are understandable.
+- You will be simplifying complex sentences by rephrasing them, which requires your
+  knowledge of synonyms and clarity in expression.
+- You will be generating multiple ways to express the same idea from a complicated
+  sentence. This involves lexical paraphrasing where synonyms and various alternatives
+  are utilized.
+- Your duty is to rephrase lengthy sentences into simpler ones. Each version should
+  change the wording but stay true to the original concept.
+- You need to take detailed sentences and express the same ideas in simpler terms,
+  focusing on paraphrasing specific phrases without altering the overall meaning.
+- In this exercise, you'll rewrite sentences by substituting specific terms and altering
+  phrases while ensuring the primary message remains clear.
+- You'll be tasked with reworking sentences to express the same ideas in varied forms
+  that are easier to understand for a wider audience.
+- You'll work with given sentences to generate diverse paraphrases, showcasing your
+  understanding of vocabulary and syntax in rewriting texts while preserving their
+  meaning.
+- You will simplify elaborate sentences, focusing solely on lexical adjustments and
+  restructuring phrases to create various clear iterations of the given text.
+- You are expected to take each provided sentence and rephrase it in various ways
+  that remain true to the original context, ensuring comprehension and readability.
+- You will be simplifying sentences by rewording them while keeping all important
+  details intact. This helps in making complex information more accessible.
+- You are required to translate intricate ideas from lengthy sentences into shorter,
+  clearer paraphrases, ensuring each version still communicates the main idea effectively.
+- This task involves taking a complex sentence and creating several alternative versions
+  that express the same idea using different wording.
+- This task centers on the skill of simplification, requiring you to reformulate a
+  sentence using different words while preserving its meaning.
+- The aim is to reinterpret provided sentences using your own words, targeting clarity
+  and comprehension while preserving the original ideas expressed in them.
+- The objective is to create alternative versions of a given sentence by changing
+  its wording while keeping its meaning intact.
+- In this task, you will interpret a given sentence and produce numerous simplified
+  forms that resonate with the same intended meaning.
+- You are tasked with producing various simpler sentences based on an original one.
+  This involves understanding the content well enough to express it differently.
+- The goal is to take sentences with potentially complex structures and turn them
+  into clearer, more accessible variations.
+- This task requires you to reformulate provided sentences in simpler language, ensuring
+  that the essential message is still conveyed.
+- You'll work with sentences that need rephrasing, focusing on lexical adjustments.
+  Think about synonyms or different sentence constructions that convey similar ideas.
+- The job is to reformulate sentences into simpler structures or wording, resulting
+  in a set of variations that reflect the same overall meaning.
+- The task is to create a range of simplified paraphrases from a detailed sentence,
+  using less complex terms but keeping its core meaning.
+- This task asks you to convey an original thought in simpler terms by creating numerous
+  paraphrases that maintain the idea without complicating the language.
+- Your task entails refining complex sentences by transforming them into a more concise
+  and clear format while maintaining their essential content.
+- Your job is to express the same thoughts contained in a given sentence through alternate
+  wording, making it easier for varied audiences to grasp.
+- Your task is about creatively rephrasing a sentence, exploring different linguistic
+  routes while keeping its foundational meaning unchanged.
+- You need to take a given sentence and rephrase it in simpler terms, creating multiple
+  variations that still convey the same core idea.
+ds_kwargs:
+  path: Lots-of-LoRAs/task934_turk_simplification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task934_turk_simplification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,112 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to categorize each comment regarding whether it is sexually explicit
+  or not, using your understanding of language nuances.
+- Your responsibility is to interpret comments for any signs of sexual explicitness,
+  striving to make precise distinctions about their nature while avoiding ambiguity.
+- Assess each provided comment for references to sexual themes. This requires careful
+  reading and an understanding of social context around language use.
+- Assess various comments for sexual content and decide if they are explicit or not.
+  This requires careful reading and evaluation of the language used.
+- In this task, you will analyze text for sexually explicit content, distinguishing
+  between appropriate and inappropriate expressions.
+- Analyze a set of comments for sexual innuendos or explicit remarks, determining
+  whether each one fits into the sexually explicit category or not.
+- For each comment presented, assess whether it crosses into sexual explicit territory,
+  which requires critical thinking about word choices.
+- Read through the comments and classify them based on whether they express sexual
+  content. A keen understanding of language nuances will aid in making these distinctions.
+- You are tasked with classifying comments based on their sexual nature. Analyzing
+  the language used is essential, as context can significantly influence interpretation.
+- The task involves evaluating comments to determine if they contain sexually explicit
+  content. You need to discern the nature of the language used.
+- The task necessitates a critical evaluation of comments for their sexual content.
+  A thorough understanding of language subtleties can aid in accurate categorization.
+- You are tasked with categorizing statements by assessing whether they contain any
+  form of sexual expression or implication.
+- Judge and classify remarks according to whether they exhibit sexual explicitness,
+  relying on your insight into language use and context.
+- Your task consists of evaluating text for its sexual nature. Determine if any comment
+  contains offensive or suggestive language.
+- Tasked with categorizing language, your job is to discern whether each comment contains
+  sexually charged content or is innocuous in nature.
+- The job is to evaluate comments based on their sexual nature. You will need to discern
+  between general statements and those that are sexually suggestive.
+- Examine different comments to see if they contain sexually explicit language, necessitating
+  sharp attention to detail in nuance and tone.
+- You are tasked with determining whether comments contain sexual content. Analyze
+  the language used in each comment to make your judgment.
+- Your mission is to establish whether the language used in each submission is sexually
+  suggestive or straightforward, demanding attention to detail in comprehension.
+- Analyze comments for sexually charged words or phrases; your judgment will help
+  in classifying them appropriately.
+- The objective is to classify comments by their sexual explicitness. You'll need
+  to navigate language and contextual clues effectively.
+- The goal is to categorize comments as either sexually explicit or not, based on
+  their language and implications.
+- Examine the provided comments and denote whether they contain sexually explicit
+  elements, requiring you to engage deeply with the text.
+- Analyze the given comment to assess its level of sexual content. Decide whether
+  it warrants a "Yes" for explicitness or a "No".
+- Your responsibility is to sort through various statements to identify any that might
+  be deemed sexually explicit, employing critical reading skills.
+- Assess comments for sexual explicitness, determining if they contain language that
+  crosses the line into explicit territory. This requires a good understanding of
+  context and meaning.
+- The objective is to gauge the sexual nature of given comments, identifying if they
+  are explicit or not based on commonly accepted standards.
+- Assess each comment to see if it includes any form of sexual expression. This requires
+  critical thinking about the wording.
+- Your goal is to filter through comments to categorize them solely based on their
+  level of sexual content, relying on both implied meanings and direct statements.
+- Your role is to sift through comments and label them as sexually explicit or not,
+  relying on your judgment and comprehension of expressions.
+- Analyze each comment to see if it contains sexually suggestive language or themes.
+  This requires both comprehension skills and sensitivity to tone.
+- Distinguish between sexually explicit and non-explicit comments by interpreting
+  their meaning and context carefully.
+- In this task, you'll interpret comments for sexual connotations. Assessing word
+  choices and phrases will be important in making accurate determinations.
+- You will be categorizing comments based on their sexual content, requiring you to
+  interpret the intention behind words and phrases used in context.
+- The objective is to decide if a comment crosses into sexually explicit territory.
+  A careful reading of the phrases used will help in making an accurate judgment.
+- You need to evaluate each statement based on its sexual tone or implications. This
+  entails recognizing language that may be considered explicit.
+- You will parse through various comments to distinguish between those that are sexually
+  charged and those that remain neutral or safe in context.
+- Identify if the given comments are sexually explicit or not, calling upon your discernment
+  skills regarding sensitivity in language use.
+- Take a close look at each comment and decide if it qualifies as sexually explicit.
+  Use your understanding of language to make an informed classification.
+- Your goal is to analyze written comments and classify them based on the presence
+  of sexual explicitness. This requires familiarity with various expressions and their
+  implications.
+- Assess the content of comments to identify any sexual explicitness. This involves
+  critical thinking and an understanding of social and cultural references.
+- Your role is to categorize remarks regarding their sexual explicitness. This involves
+  understanding context and recognizing phrases that imply sexual undertones.
+- Your role is to look at remarks made in comments and identify whether they are sexually
+  explicit or not. Familiarity with social norms surrounding such language will support
+  your evaluation.
+- In this assignment, you need to assess various comments and determine if they include
+  any sexually explicit remarks. Critical thinking skills will help with this task.
+- Determine whether the language in each comment is sexually explicit by analyzing
+  its tone and vocabulary carefully.
+- You will categorize a series of statements based on their sexual content, using
+  your understanding of language to identify explicit remarks.
+- Engage with the provided comments by determining their level of sexual connotation,
+  carefully distinguishing between innocent remarks and those with sexual implications.
+- Investigate the nature of each comment and decide on their sexual content classification.
+  Use your knowledge of language and context for this determination.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1723_civil_comments_sexuallyexplicit_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1723_civil_comments_sexuallyexplicit_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

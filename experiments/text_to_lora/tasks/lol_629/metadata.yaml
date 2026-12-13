@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- This activity demands a clear understanding of diverse subjects as you categorize
+  each text into predetermined topics like plants or office holders based on its content.
+- You will assess sentences in relation to specific thematic categories, ensuring
+  you understand enough about various subjects from companies to natural habitats
+  for accurate classification.
+- The goal is to accurately capture the essence of different documents by classifying
+  their content into specific themes, reflecting an understanding of diverse subject
+  areas.
+- This exercise involves analyzing texts to identify their thematic relevance with
+  respect to pre-established categories such as community colleges or animal species.
+- For each text you are given, you should discern its main focus and match it with
+  one of the defined categories, drawing from your understanding of various topics.
+- Your task is to assess written material and categorize it accordingly by identifying
+  whether it pertains to an organization, an artist, or similar subjects.
+- Assess the provided text for its thematic elements and make a determination about
+  its classification according to established categories.
+- Your objective is to read a description and assign it a category based on what it
+  talks about. Knowledge across multiple disciplines will aid in making correct classifications.
+- "Your task is to interpret texts and determine the appropriate classification based\
+  \ on theme recognition\u2014be it related to natural settings or human-made objects."
+- Determine how to categorize various topics by reading through provided texts and
+  analyzing their key elements for proper identification.
+- In this task, interpret the main subject matter of a provided text and assign it
+  to an appropriate category. Effective reading comprehension is essential for success.
+- This task requires you to interpret the content of a passage and select the category
+  that best describes the subject matter, such as an athlete, building, or written
+  work.
+- Classify the main subject of the document based on your comprehension of its content
+  as it aligns with one of the defined categories available.
+- Your role is to dissect the text and identify its essential topic, demonstrating
+  proficiency in classification based on provided categories.
+- The aim is to read each document carefully and classify it according to its main
+  themes, which can relate to different categories including artists and educational
+  entities.
+- The goal here is to read through a text and discern its topic, assigning it to one
+  of the specific categories that cover a broad array of subjects.
+- Review the content of the text provided and identify which category it best fits
+  into among a list of options covering various entities and classifications.
+- In this task, you interpret written documents to determine their subject matter
+  and align them with categories like albums, artistic creations, or specific species
+  in nature.
+- As part of this task, you'll read the provided document carefully, allowing you
+  to categorize it correctly among various subject areas based on content analysis.
+- Draw conclusions about the essence of the text you're examining by matching it with
+  one of several designated categories that pertain to its content type.
+- The objective is to extract meaning from a textual body and segment that meaning
+  into one of several outlined categories that encapsulate its topic.
+- Your role is to classify various texts according to their central themes, necessitating
+  familiarity with diverse fields and entities.
+- This activity entails evaluating different texts for their central themes in order
+  to assign them correctly from a set list of potential classifications.
+- Your responsibility is to evaluate textual content and categorize it within defined
+  subjects ranging from educational establishments to natural locations.
+- The aim is to read a piece of text and determine its primary classification within
+  a range of options that cover everything from plants to public figures.
+- You will review documents and classify them according to their essence, ensuring
+  they fit within appropriate thematic categories.
+- This activity involves reading texts and discerning their subject matter in order
+  to assign them appropriately within a spectrum of categories that relate to human
+  culture or the natural world.
+- "You will be engaged in classifying topics across a range of categories based on\
+  \ textual cues that indicate what is being discussed\u2014whether it\u2019s an entity\
+  \ or concept."
+- Your responsibility is to classify each document based on its content into suitable
+  categories that include various entities like companies or natural landmarks.
+- Engage with the content by analyzing its characteristics and determining which category
+  best describes the essence of the information presented.
+- This task involves understanding the key subject of a given document and placing
+  it into one of several categories. It tests your ability to interpret information
+  accurately.
+- The goal is to interpret the information in a text and ascertain what general subject
+  it represents among various categories.
+- This involves understanding what the document discusses and placing it within an
+  appropriate predefined category based on that understanding.
+- Focus on understanding the essence of each text well enough to determine its classification
+  among various thematic groups reflecting real-world items or concepts.
+- Your assignment is centered around evaluating texts for their subjects and placing
+  them into appropriate categories that represent their overarching themes or types.
+- Your job is to discern the theme of the document, categorizing it under one of multiple
+  options relevant to different fields like arts, geography, or professions.
+- You need to read a document and identify its main topic, classifying it into one
+  of several specified categories.
+- The objective is to analyze the text provided and determine the category it belongs
+  to, showcasing your ability to classify different types of content effectively.
+- This exercise requires you to assess text and categorize it based on its main idea
+  or subject matter, enhancing your understanding of various domains.
+- In this task, you will sift through textual information to classify the document
+  appropriately into defined subject categories, using your knowledge of various topics.
+- Your job entails classification through currency in recognizing diverse subjects
+  within texts and relating them accurately to broad categorizations available.
+- You are required to examine given texts carefully and classify them according to
+  specific thematic categories such as buildings or natural places.
+- Your task is to read a text and determine its main topic, categorizing it into one
+  of several predefined groups based on the content.
+- You will analyze a body of text and classify it according to specific pre-defined
+  topics. This requires an understanding of various fields such as nature, politics,
+  and art.
+- The aim of this task is to classify a document's topic by understanding its content
+  and matching it with one of several listed categories.
+- Assess the text for significant topics and place it into one of several agreed-upon
+  categories that cover diverse themes from nature to media.
+- Read the provided text carefully, then categorize it into one of the specific subjects
+  listed. This demands comprehension skills and a broad awareness of various topics.
+- Read through the body of the document carefully, then determine which label from
+  the provided categories most accurately reflects its subject.
+ds_kwargs:
+  path: Lots-of-LoRAs/task629_dbpedia_14_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task629_dbpedia_14_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

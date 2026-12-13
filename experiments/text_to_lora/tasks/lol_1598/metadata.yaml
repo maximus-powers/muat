@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to summarize a restaurant's features in a few well-structured sentences,
+  utilizing the provided descriptors such as cuisine type and location.
+- Gather the elements given about a restaurant and formulate a brief review that presents
+  an overview of what it offers based on those details.
+- "You\u2019ll be synthesizing specific details about food, pricing, and service from\
+  \ the provided information into an engaging and informative overview of a restaurant."
+- Focus on encapsulating key details about the restaurant into brief narratives that
+  effectively communicate what diners might expect when visiting.
+- "Create a brief description of a restaurant using all specified attributes, focusing\
+  \ on how these features might influence a patron\u2019s decision to dine there."
+- Create an articulate summary containing essential elements of a restaurant experience
+  using the information given, giving potential diners clarity on what to expect.
+- You are required to turn detailed restaurant information into informative sentences
+  that provide insight into its key features. This involves combining facts with fluid
+  language.
+- The goal is to produce concise descriptive text that incorporates important attributes
+  of a restaurant like its name, cuisine type, and other defining factors mentioned.
+- The objective is to create brief reviews of restaurants while ensuring that all
+  relevant information is included. This includes their names, cuisines offered, price
+  ranges, location descriptors, and ratings.
+- The objective is to produce short but meaningful insights about each restaurant
+  based on concrete details like cost factors and overall dining experience.
+- Using all supplied details regarding aspects such as pricing and recommendations,
+  write up an overview that encapsulates the essence of the dining establishment.
+- This task focuses on creating summarized evaluations of dining establishments by
+  interweaving shared characteristics like quality and affordability into your sentences.
+- The objective is to creatively summarize essential aspects of a restaurant based
+  on detailed input, crafting sentences that are both informative and engaging.
+- This task requires you to write a short evaluation of a restaurant, blending in
+  all relevant data points such as the quality of food, service, and setting.
+- The task is to summarize varied aspects of a restaurant in a few sentences while
+  ensuring all given information is reflected accurately in your review.
+- Your goal is to write a succinct review by integrating multiple aspects of a restaurant's
+  profile, highlighting both its strengths and defining attributes.
+- In this assignment, you'll express an opinion about a dining venue by pulling together
+  given elements into clear and persuasive sentences.
+- Your role is to craft articulated sentences that serve as a review for the specified
+  restaurant details. Inclusion of all relevant characteristics is crucial for completeness.
+- Create an informative written account of different dining establishments based on
+  the details provided. Ensure you represent aspects like menu style, pricing tiers,
+  atmosphere, and specific recommendations when required.
+- Your goal is to take multiple pieces of information regarding a restaurant and combine
+  them into a cohesive sentence or two that describes it accurately.
+- The task involves creating a concise review of a restaurant using specific details
+  provided. You will express opinions based on attributes like cuisine, location,
+  and quality.
+- You are to create written content that reviews a restaurant's key components like
+  cuisine style and cost while capturing the overall impression formed by these factors.
+- Using specific information about a restaurant, your job is to formulate a succinct
+  review that conveys key features such as price, atmosphere, and food type.
+- Formulate two sentences reviewing the characteristics of a restaurant based on inputs
+  regarding cuisine type, pricing, ambiance, and service quality.
+- The assignment is to compose a restaurant review that reflects the provided data
+  accurately. It involves analyzing details like location, price, and cuisine while
+  articulating them in complete sentences.
+- Your mission is to articulate an informative review based on multiple descriptors
+  related to a restaurant's dining experience in written form.
+- Utilize the various attributes provided for a restaurant to generate a cohesive
+  review that presents the establishment positively or highlights any drawbacks.
+- Your role is to turn factual information about restaurants into engaging reviews
+  that highlight noteworthy features like cuisine and ambiance.
+- The task is to distill the specifics about a restaurant into clear sentences that
+  inform potential customers about what they can expect when visiting.
+- The goal is to express all relevant information about a restaurant in one or two
+  coherent sentences. Focus on integrating various elements such as service and decor
+  into your review.
+- Your objective is to write an informative sentence or two about a restaurant that
+  incorporates all given facts distinctly and clearly.
+- This task is about assembling details regarding a dining venue into concise sentences
+  that highlight its features and provide recommendations when applicable.
+- You need to write a short review of a restaurant based on various factors such as
+  price, cuisine, and service. This requires synthesizing the details into coherent
+  sentences.
+- The objective is to summarize essential information about a restaurant in the form
+  of a short review, focusing on qualities like cuisine type and location.
+- You will extract important details from the information supplied about a restaurant
+  to produce a succinct evaluation that gives insight into the dining experience.
+- Write a concise review of a restaurant by integrating all provided information,
+  including decor, service quality, and culinary offerings into a well-structured
+  narrative.
+- You are tasked with synthesizing information into a compact review of a restaurant
+  that captures essential aspects like its reputation, location, and pricing structure.
+- Your challenge is to express restaurant information in the form of coherent reviews.
+  Use all given details to describe the setting accurately while focusing on aspects
+  like cuisine specifications and customer ratings.
+- Translate the structured data concerning a restaurant into fluid language that communicates
+  essential insights about its offerings and environment.
+- This assignment requires you to deliver concise evaluations that encapsulate multiple
+  facets of restaurants, from their culinary offerings to their suitability for families.
+- The task is to formulate coherent restaurant summaries that incorporate every provided
+  piece of information. Review clarity will depend on effective integration of names,
+  food types offered, pricing contexts, and customer feedback.
+- "Develop short descriptive sentences that reflect various aspects of a restaurant's\
+  \ profile using the elements you\u2019ve been given. This involves analytical and\
+  \ creative skills."
+- Compose an articulate review of a restaurant utilizing all details provided about
+  its cuisine, service, decor, and location to give an overall impression.
+- You need to compose one or two sentences summarizing a restaurant review by incorporating
+  all the information given about the dining establishment.
+- Your task is to describe a dining establishment succinctly by weaving together important
+  factors like name, type, and quality as given in the input.
+- You are tasked with weaving together bits of information about restaurants into
+  well-structured reviews. Make sure to include essential attributes such as name,
+  type of cuisine served, price range, location details, and friendly environment
+  notes.
+- The task is to craft a meaningful review based on outlined properties of a restaurant.
+  It encourages creativity and clarity in written expression.
+- The task involves summarizing information about a restaurant into a concise review,
+  incorporating specific details such as cuisine, location, and personal recommendations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1598_nyc_long_text_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1598_nyc_long_text_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

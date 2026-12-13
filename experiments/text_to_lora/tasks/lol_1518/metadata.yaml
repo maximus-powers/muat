@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Analyze the given sentences for references to movement and list the key participants
+  involved, whether they are people or objects.
+- Carefully assess each input sentence for any motion and compile a list of all relevant
+  subjects and objects that partake in that motion, distinguishing between living
+  beings and materials.
+- Read through sentences highlighting movement and identify the specific entities
+  taking part, whether they are living beings or objects.
+- In this activity, you need to extract entities that are part of a motion described
+  in a sentence. Look for both humans or animals and objects mentioned.
+- Examine the given sentences to uncover which entities are engaged physically during
+  actions, including both sentient beings and lifeless objects.
+- "Identify which characters or items from the sentences exhibit movement by listing\
+  \ them according to their nature\u2014alive or not\u2014in relation to the described\
+  \ actions."
+- Your task is to discern which elements are engaged in movement based on descriptive
+  sentences while considering both living and non-living factors.
+- Analyze the provided sentences to determine which entities are engaged in motion.
+  You must differentiate between beings that are alive and those that are not.
+- Examine sentences of action to uncover the various physical entities involved. Pay
+  attention to how many of these are animate versus inanimate.
+- From the provided sentences, find and list the entities that participate in the
+  motion being described. Include all relevant animate beings and inanimate objects.
+- Your job is to identify the various entities engaging in motion as depicted in the
+  input sentences while considering both living beings and non-living items.
+- Interpret the given sentences for motions described and determine all relevant entities
+  engaged, including those that exhibit life as well as static items.
+- "Review sentences for descriptions of movement and extract all relevant physical\
+  \ entities\u2014including those that animate action and those that do not."
+- This exercise entails interpreting sentences with motion to pinpoint key entities,
+  acknowledging both the living participants and any corresponding objects.
+- Focus on extracting physical participants from sentences depicting any form of motion.
+  Both living beings and objects can be included, depending on their involvement.
+- Your role is to identify which physical entities are engaged in actions presented
+  within sentences, attending carefully to the distinctions between animated creatures
+  and non-animated items.
+- This task requires a keen eye for detail as you read sentences about motions; pinpoint
+  which entities, living or otherwise, are implicated in those movements.
+- The job requires you to identify all physical entities that are involved in a motion
+  as described in various sentences, considering both life forms and objects.
+- Identify all the physical entities that are part of a motion described in a given
+  sentence. This involves recognizing which entities are animate and which are not.
+- This task asks you to identify all physical items related to motion within a sentence,
+  whether they are living creatures or non-living things.
+- Your job is to sift through sentences containing motions to find entities that move,
+  categorizing them as either animate or inanimate.
+- Your goal is to parse through sentences expressing motion and pinpoint each entity
+  that partakes in the action, whether it be alive or not.
+- Look for verbs that indicate movement in each sentence and report the entities associated
+  with those actions.
+- Your task is to identify and list the physical entities involved in motions described
+  in given sentences.
+- Review narratives of movement carefully and pick out all entities mentioned within
+  those narratives that are engaging physically.
+- You're asked to derive an understanding from sentences describing actions, extracting
+  any animate or inanimate beings that contribute directly to the motion depicted.
+- Delve into sentences detailing motions and articulate all involved entities, recognizing
+  how both living beings and lifeless objects contribute to the described action.
+- Differentiate between animate and inanimate entities present in sentences about
+  movement; note who or what is taking part in the action described.
+- This task involves deciphering sentences containing actions to find out what physical
+  entities are engaged in those actions, encompassing living beings and inanimate
+  items.
+- As you read through each sentence, pinpoint the entities that play a role in the
+  action or motion being described, regardless of their nature.
+- You will examine sentences related to movement and report on all physical entities
+  that are engaged in or affected by that movement.
+- Your task is to sift through provided sentences focusing on activity description
+  and pinpoint all entities engaging in movements, counting both humans and tangible
+  items.
+- Examine each sentence for signs of motion and extract all relevant entities taking
+  part in these movements, regardless of their nature.
+- Focus on identifying all physical actors mentioned within each sentence about motion,
+  whether they are animate beings or inanimate items.
+- Analyze a given sentence to find out which entities are participating in motion,
+  whether they are alive or not.
+- You must evaluate each provided sentence for its depiction of motion and extract
+  the relevant entities involved, distinguishing whether they are alive or non-alive.
+- You will examine sentences about actions and motions, then identify and separate
+  the entities that play a role in these movements.
+- Interact with a sentence to extract specific nouns that represent entities involved
+  in motion, assessing their nature as living or non-living.
+- Read through sentences that illustrate motion and determine the involved physical
+  entities, taking care to distinguish between animated beings and inanimate objects.
+- Examine motion-related sentences closely and determine which animate or inanimate
+  entities are participating in the actions described therein.
+- Your task is to detect and record all entities connected to actions depicted in
+  sentences, focusing on whether they are alive or lifeless.
+- Your responsibility is to perceive actions within the context of given sentences
+  and accurately identify the relevant animate and inanimate entities participating
+  in these movements.
+- Read each sentence carefully and determine which entities are taking part in any
+  movement. This includes recognizing both human characters and physical objects.
+- Here, you will look for and name entities mentioned in sentences that depict physical
+  movement, clarifying their roles as animate or inanimate.
+- The task requires you to identify all physical characters involved in the motions
+  stated within given sentences, considering both living beings and objects.
+- Review sentences depicting physical actions and ascertain which emotional beings
+  or objects are present and active within those motions.
+- In this task, focus on identifying all the entities that are physically engaged
+  in the actions described in the sentences. Understanding context is essential for
+  accurate identification.
+- Analyze sentences describing movement to uncover the various physical entities participating
+  in those motions, ensuring to note their classifications.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1518_limit_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1518_limit_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

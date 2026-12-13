@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- In this exercise, you will transform the meaning of a given word by embedding it
+  within a new sentence, thus illustrating its versatility in language.
+- Engage in this task by interpreting the meaning of a word creatively and expressing
+  this new understanding through writing an additional meaningful sentence.
+- Here, you must think critically about meanings and contexts. Take the assigned word
+  and frame it into a new sentence where it delivers an alternate sense compared to
+  the example given.
+- This task requires you to demonstrate your understanding of words with multiple
+  meanings by using them in sentences that highlight alternate definitions.
+- Challenge yourself to explore synonymous and varied meanings of given words by creating
+  unique sentences that reflect those differences creatively.
+- This exercise centers on linguistic flexibility. You'll draw upon your vocabulary
+  skills to invent sentences that employ words differently from their initial presentation.
+- The job is to showcase your linguistic proficiency by reformulating a sentence that
+  employs a specified word differently than how it was used in the provided example.
+- "You must delve into the richness of language, finding new ways to use words. Create\
+  \ sentences that exhibit their varied meanings beyond what\u2019s presented."
+- For this task, focus on flexibility in language. You are expected to take a single
+  word provided and express it uniquely in your own sentences with altered meanings.
+- The task calls for you to engage with language by exploring different interpretations
+  of a specific word and then articulating this in a well-formed sentence.
+- Your focus will be on demonstrating the flexibility of language by reusing a given
+  word in an unexpected context through an original sentence.
+- Exercise your language skills by reinterpreting a specific word within fresh sentences,
+  aiming for clarity while altering its original implication.
+- The exercise involves identifying how words can shift in meaning depending on context
+  and tense, showcasing your ability to adapt language effectively.
+- The task involves taking a word and a sentence, then crafting a new sentence that
+  uses the word differently from its original context.
+- You must creatively think about how language can shift, thus writing sentences that
+  utilize specific words differently from their original use without losing clarity.
+- The goal of this task is to show how one word can have multiple meanings by creating
+  a sentence that reflects a contrast to the meaning used in the accompanying sentence.
+- This activity demands an understanding of polysemy as you generate new contexts
+  for specific words, enabling you to highlight diverse meanings through original
+  sentences.
+- You will take a word and create a new sentence where that word carries a distinct
+  meaning from the one presented in the original context.
+- The task involves taking a word and a provided sentence, then creating a new sentence
+  that uses the same word in a different context or meaning.
+- This challenge emphasizes understanding language nuances; you're tasked with showing
+  how one word can carry multiple meanings through distinct yet coherent sentence
+  constructions.
+- Engage with vocabulary creatively by reinterpreting words based on their original
+  usage, prompting you to produce sentences that highlight alternative meanings.
+- You will tackle this task by interpreting words in varied contexts. Your mission
+  is to render sentences that exploit different interpretations of a word distinct
+  from its original usage.
+- This exercise challenges your language skills by prompting you to shift the meaning
+  of words creatively, enabling you to showcase diverse language use.
+- The challenge here lies in recognizing multiple meanings of words; your task is
+  to write sentences illustrating these meanings distinctly from their provided contexts.
+- This task revolves around semantic versatility. Use your creativity to illustrate
+  how words can function differently in diverse contexts through new sentence formation.
+- "The task challenges you to shift the perspective of word usage. By examining a\
+  \ word closely, you\u2019ll create new sentences that illustrate its varied meanings."
+- Your aim is to manipulate language skillfully over various contexts. By working
+  with individual words, you'll illustrate their flexibility through innovative sentence
+  creation.
+- In this task, you are encouraged to think outside the box with word usage. Use your
+  imagination to give new life to vocabulary by placing it into varied contexts effectively.
+- In this activity, you are exploring semantic variety by generating new contexts
+  for specified words, not just recognizing their traditional meanings but also embracing
+  alternative interpretations.
+- You'll need to analyze how words are functioning within sentences. Your goal is
+  to write new sentences where those same words take on different meanings entirely.
+- The objective is to deepen your understanding of word usage by inventively repositioning
+  them to reflect alternate meanings through thoughtful sentence construction.
+- You will reflect on words' dual meanings as you take something familiar and reshuffle
+  it into an original thought, showcasing your understanding of language's complexity.
+- For this exercise, you'll work with word definitions and contexts. You'll take a
+  word from a sentence and write a new sentence that showcases an alternative meaning.
+- The challenge lies in constructing a meaningful new sentence that employs the specified
+  word, shifting its intended meaning from the provided usage.
+- This task involves taking a word and applying it in a new context, based on a sentence
+  provided. You should demonstrate your understanding of multiple meanings of words.
+- You need to accurately leverage your vocabulary to construct sentences that reinterpret
+  words so that they reflect alternative meanings from their initial use.
+- This task challenges your linguistic skills by requiring you to generate sentences
+  that redefine how a particular word is typically understood in given contexts.
+- In this task, you're invited to play with language and develop sentences where designated
+  words are placed within fresh contexts, illustrating differing meanings from the
+  examples provided.
+- Your challenge here is to creatively reinterpret a provided word within new sentences,
+  showcasing variations in its understanding and implication.
+- "Approach this task with an open mind for language interpretation\u2014your goal\
+  \ is to express words differently while respecting their core essence."
+- You'll need to demonstrate your understanding of a word by using it in a different
+  context or form than provided. This ensures that you grasp its full range of meanings.
+- You need to think critically about the nuances of language as you rewrite sentences
+  to incorporate words that have multiple meanings, showcasing your linguistic flexibility.
+- Delve into synonyms and varied contexts, as you're tasked with illustrating how
+  specific words can be expressed differently while still being grammatically correct.
+- Create an alternative statement using a given word, ensuring that it reflects an
+  entirely different significance than that expressed in the accompanying example.
+- This task calls for linguistic creativity as you formulate a sentence that repurposes
+  the given word with fresh connotations distinct from those in the original.
+- You will explore the versatility of language by crafting sentences that demonstrate
+  different meanings for specific words you receive.
+- The goal is to show how versatile language can be by using words from specific sentences
+  in ways that demonstrate distinct interpretations or different grammatical forms.
+- You need to think beyond the original meaning of a given word and craft a new sentence
+  where the word serves a different purpose or denotation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task628_xlwic_word_with_different_meaning_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task628_xlwic_word_with_different_meaning_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

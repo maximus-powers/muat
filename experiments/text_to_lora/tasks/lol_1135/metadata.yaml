@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- Engaging with this task means drawing upon your general observations of life and
+  society, allowing you to choose answers that resonate with real-world logic.
+- Your task involves selecting a relevant answer to a given question based on everyday
+  knowledge and experience.
+- Employ basic reasoning skills and familiarity with common occurrences, guiding you
+  in identifying suitable answer choices for each inquiry.
+- As you engage in this activity, you'll showcase how well you can navigate ordinary
+  circumstances, using that insight to select logical answers from given options.
+- You will navigate through various inquiries that test your familiarity with real-life
+  scenarios, choosing the one that best fits each context.
+- This task focuses on assessing your ability to relate everyday experiences and facts
+  in order to decide which answer makes the most sense.
+- Engage in this activity by applying practical knowledge to recognize which options
+  adequately respond to each presented question.
+- Assess each question and draw from your general knowledge to pinpoint the option
+  that is most likely correct given the context.
+- The purpose of this task is to consider everyday happenings critically and deduce
+  which answer solution best corresponds with each posed question.
+- This task assesses your ability to connect dots between typical inquiries and reasonable
+  answers based on shared human experiences or facts.
+- Evaluate a question thoughtfully based on realistic human experiences, determining
+  which answer best captures plausible actions or locations concerned with everyday
+  life situations.
+- You will need to utilize your awareness of everyday phenomena and human motivations
+  to discern which answer fits best with each query.
+- The challenge lies in understanding a question thoroughly and selecting the answer
+  that embodies the clearest understanding based on common experience.
+- This task requires you to think critically about a scenario and pick the answer
+  that best fits based on your understanding of common situations and environments.
+- You are required to navigate through common themes found in questions, employing
+  your personal understanding of how things generally work to choose the right response.
+- In this task, you must sift through typical scenarios presented in questions and
+  select an answer that fits best according to your general understanding.
+- Here, you'll engage in evaluating scenarios posed by questions and select responses
+  based on logical coherence with recognized scenarios.
+- This task challenges your commonsense awareness; carefully consider how well each
+  option corresponds to the essence of the questions.
+- This task calls for a reasoned approach, where you analyze questions while considering
+  societal expectations and typical practices that inform informed choices.
+- Interpret the questions based on what you know about cause-and-effect relationships
+  in daily life, aiming for an answer that logically fits.
+- You are expected to demonstrate your ability to think through simple yet relevant
+  questions, choosing an answer that resonates with common logical reasoning.
+- This task invites you to explore various queries, encouraging you to think critically
+  about everyday phenomena and situations.
+- Use your intuitive grasp of human actions and environments to assess a multiple-choice
+  question, selecting the response that aligns best with everyday logic.
+- By participating in this task, you demonstrate your ability to relate questions
+  about real-life scenarios to appropriate answers through logical reasoning.
+- This task requires you to reflect on real-world knowledge and insights in order
+  to determine the best match for each inquiry.
+- Analyze general questions that involve typical actions or concepts, and figure out
+  which response makes the most sense given common understanding.
+- Your focus should be on identifying patterns in everyday knowledge to respond accurately
+  concerning various themes presented in the questions.
+- You will decide on the most appropriate response by drawing upon commonsense reasoning
+  and familiarity with common situations as implied by each inquiry.
+- It involves interpreting questions that touch on daily life, asking you to tap into
+  your commonsense understanding to pinpoint the correct choice.
+- The focus is on using common sense and experiential knowledge to identify accurate
+  responses that are aligned with familiar situations people encounter.
+- This exercise tests how well you can connect concepts from daily life with the questions
+  posed, guiding you towards selecting logical responses.
+- Your role is to interpret a question within a real-world context and select the
+  response that accurately reflects common knowledge or practices.
+- You are asked to reflect on typical social interactions and experiences, providing
+  answers that correspond effectively with everyday life scenarios.
+- The aim is to match each question with an appropriate answer based on your perception
+  of normal life experiences and societal norms.
+- Rely on your general knowledge about life situations as you face each question,
+  choosing the statement that aligns most closely with ordinary understandings.
+- You are expected to engage with questions that challenge your basic comprehension
+  of typical scenarios, helping you practice making reasoned choices.
+- Your task focuses on using common sense reasoning skills to evaluate various scenarios
+  and choose an answer that represents a plausible conclusion.
+- You are required to reflect on typical life experiences to discern which of the
+  potential answers makes the most sense in response to each question.
+- This involves dissecting questions and arriving at conclusions about suitable answers
+  by applying what you commonly know about various subjects.
+- The exercise requires you to match your thoughts against questions, determining
+  which considerations are most aligned with practical wisdom.
+- Analyze various queries by leveraging your commonsense insights and selecting answers
+  that resonate with usual experiences or knowledge.
+- This task involves thinking about where or how certain items or actions are commonly
+  found or conducted in society, demonstrating your understanding of typical behavior.
+- The objective is to apply your broad knowledge and insights into human behavior
+  when answering a range of straightforward questions.
+- The task looks into how well you can connect typical situations with appropriate
+  responses, drawing from your everyday experiences.
+- This activity involves evaluating questions that pertain to daily life, where you
+  should draw on common sense to find the best-fitting answer.
+- The task involves decoding scenarios illustrated in questions and selecting answers
+  that logically align with previously established knowledge about everyday situations.
+- Reflect on each question thoughtfully, as your understanding of typical life scenarios
+  will be essential in selecting fitting answers.
+- Evaluate given inquiries with a lens of everyday logic and pick choices that harmonize
+  well with commonly accepted facts or typical events.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1135_xcsr_en_commonsense_mc_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1135_xcsr_en_commonsense_mc_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

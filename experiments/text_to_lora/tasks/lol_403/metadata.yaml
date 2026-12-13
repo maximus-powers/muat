@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- Your role involves interpreting a statement along with its explanation. Evaluate
+  their consistency to determine the truthfulness of the initial claim.
+- Evaluate pairs of statements and explanations to discern if the latter confirms
+  or undermines the claims made in the former.
+- You are tasked with determining the truth of various claims based on supplementary
+  explanations. This involves comparing and contrasting two pieces of information.
+- Your focus will be on judging the accuracy of a statement by comparing it against
+  an explanation. Understanding how these two pieces relate is key to your assessment.
+- This involves scrutinizing a fact against an explanation. Your role is to identify
+  whether the explanation reinforces or negates the claim made in the statement.
+- This task entails scrutinizing an assertion paired with clarifying details to decide
+  if the assertion holds truth or is contradicted by that description.
+- "The task is to analyze pairs of sentences where one asserts a fact and the other\
+  \ provides context. You\u2019ll label them accurately by determining their correspondence\
+  \ in truthfulness."
+- Analyze a statement in light of an explanatory sentence. Decide if the explanation
+  confirms or contradicts the statement, exercising discernment and logical assessment.
+- Engage in a truth evaluation process where you compare statements with provided
+  explanations to conclude if each statement is validated or disproven.
+- The task focuses on linking assertions with contextual explanations, prompting you
+  to discern logical coherence between them. Your evaluation will categorize each
+  instance as true or false.
+- Evaluate statements within a framework of supporting explanations, determining their
+  validity based on confirmation or contradiction found in those explanations.
+- The focus here is on evaluating written assertions against elaborating details.
+  You should establish whether those details substantiate or disprove the main statements.
+- This task requires you to make distinctions between true and false claims based
+  on explanations provided for specific statements. Logical reasoning will aid you
+  in this evaluation.
+- You are tasked with evaluating a statement against an explanation to determine its
+  truthfulness. This involves understanding the context and verifying claims based
+  on provided information.
+- You need to determine if a statement is true or false by referencing an explanation.
+  This process involves understanding both elements clearly and comparing their meanings.
+- Review each statement alongside its explanation and decide its truth value based
+  on how well they correspond with each other, focusing on logical coherence.
+- The goal is to evaluate whether claims presented in statements are validated or
+  disproved by attached explanations. This requires careful consideration of both
+  pieces of information.
+- "This task challenges you to validate statements by leveraging explanations that\
+  \ provide context or elaboration\u2014assess if they match or contradict each other."
+- You will evaluate statements based on accompanying explanations, focusing on understanding
+  whether the explanation supports or refutes the given assertion.
+- Analyze combinations of statements and additional information to establish whether
+  claims are backed up with adequate support or are proven false.
+- Here, you will encounter a claim and supporting details. Your task involves judging
+  if the details support or undermine the validity of the claim made in the statement.
+- This task requires critical thinking as you judge the accuracy of statements in
+  light of additional information provided in explanations.
+- Evaluate how well an explanatory comment supports or undermines a specific declaration
+  about an entity or concept to establish factual correctness.
+- You will explore how a statement stands in light of further details offered in an
+  explanation, determining its validity based on whether these details support it.
+- Through critical analysis of both statements and their explanations, identify whether
+  claims made are substantiated or challenged by further context. Your judgments hinge
+  on establishing logical connections clearly.
+- The task involves validating statements by referencing further knowledge provided
+  in explanations. Decipher whether these explanations enhance or detract from the
+  original statements.
+- You need to discern the truth of a statement based on additional information provided
+  in an explanation. Identify if this information corroborates or contradicts the
+  initial claim.
+- You will read a statement and an accompanying explanation, then decide whether the
+  statement is accurate according to the information in the explanation. This requires
+  critical thinking and comprehension skills.
+- You will assess a claim and its associated explanation to decide if they are compatible,
+  marking the statement as true if it holds, or false if contradicted.
+- Assess and judge statements by juxtaposing them with explanations, identifying confirmations
+  or contradictions within that information.
+- Connect insights from provided explanations back to initial statements, deciding
+  whether these relations confirm or challenge the truth of those claims.
+- This task revolves around logical evaluation of claims in light of explanations
+  given. You'll work with nuanced information and be tasked with understanding its
+  relation to the assertions made.
+- Determine truthfulness by verifying if the explanations affirm or challenge the
+  claims made in the statements presented to you.
+- The objective of this task is to determine if a given statement is true or false.
+  You will rely on a provided explanation to make your judgment.
+- You will engage with assertions about various subjects, using specified explanations
+  as a context for judgment. This analysis requires discernment and sound reasoning
+  skills.
+- This task revolves around assessing factual assertions and their defenses through
+  deeper contextual information represented by explanatory notes.
+- In this exercise, you need to analyze a statement and an explanation. Your goal
+  is to conclude whether the statement holds true as supported by the explanation.
+- You will consider statements related to various topics and refer to explanatory
+  details that clarify or contradict those statements as part of your evaluation.
+- In this process, you'll interpret statements through corresponding clarifications,
+  labeling them accordingly based on their truthfulness related to the provided context.
+- This task requires you to read a statement and an explanatory note, then judge if
+  the statement is supported or contradicted by the explanation provided.
+- Your job is to interpret statements alongside their explanations, judging their
+  validity based on coherence and confirmation provided in those explanations.
+- This task entails verifying statements by referencing explanations that provide
+  context or additional knowledge. You need to make informed judgments about their
+  truthfulness.
+- You are given a fact and an accompanying explanation. Use critical thinking to assess
+  whether the fact is supported or contradicted by the explanation.
+- In this task, you'll blend comprehension of constructs and nuances in language while
+  deciding whether mentioned truths align with supporting information.
+- In this task, you will evaluate a statement based on an explanation provided. You
+  need to determine if the explanation supports or contradicts the statement's claim.
+- Analyze a statement alongside its explanation to determine its truthfulness. You'll
+  need to be skilled at identifying supportive or contradictory information.
+- "The goal is to verify a statement's truthfulness by examining an explanation. If\
+  \ the explanation upholds the statement or doesn\u2019t contradict it, you label\
+  \ it as true; otherwise, it is false."
+- In this task, focus on judging the validity of a statement by considering an explanation
+  that provides additional context; you must determine if the statement stands true
+  or false.
+ds_kwargs:
+  path: Lots-of-LoRAs/task403_creak_commonsense_inference
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task403_creak_commonsense_inference
+user_prompt_template: '{task_def}
+
+
+  {problem}'

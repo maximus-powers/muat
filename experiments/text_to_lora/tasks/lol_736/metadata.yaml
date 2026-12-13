@@ -1,0 +1,128 @@
+assistant_prefill: ''
+descriptions:
+- The task requires familiarity with infection dynamics, particularly how certain
+  viruses relate to specific health outcomes or population groups.
+- The goal is to utilize your expertise in infectious diseases to address questions
+  that explore the relationship between viruses and human health metrics effectively.
+- The task involves understanding fundamental concepts in virology, requiring knowledge
+  of viral behavior, characteristics, and epidemiology.
+- Engage with questions that test your understanding of virology concepts, employing
+  critical thinking to identify correct statements regarding viral behavior and research
+  ethics.
+- You must engage with questions focused on various aspects of virology and utilize
+  your knowledge to choose the most accurate answer from given options.
+- Your knowledge base in virology will be tested through specific queries. Understanding
+  core principles about viruses and how they spread is crucial for formulating successive
+  answers.
+- You will be assessing questions focused on various aspects of virology, requiring
+  an understanding of viral structures, replication cycles, and impacts on populations.
+- Engage with questions on virology for a deeper understanding of how viruses function,
+  including their replication and potential interventions for viral diseases.
+- Investigate questions addressing key aspects of virulence and immunity; relying
+  on your background in virology will help you arrive at sound conclusions.
+- Your role is to analyze virology concepts and select the best-fitting answer from
+  the options provided, demonstrating your grasp of viral science.
+- "In this task, you\u2019ll navigate through a set of virology questions designed\
+  \ to challenge your comprehension of disease dynamics and research methodologies."
+- "In this task, you will encounter questions that focus on different elements of\
+  \ virology. You\u2019ll need to use your understanding of these concepts to arrive\
+  \ at the right answer."
+- Analyze different questions on topics like viral replication and ethics in research,
+  drawing from your knowledge to select answers that convey true understanding of
+  these subjects.
+- The goal here is to demonstrate an understanding of virology through accurate answers.
+  You need to synthesize information from various aspects of virus research and epidemiology.
+- This activity involves addressing inquiries pertinent to virology, focusing on the
+  implications of viral diseases and the body's mechanisms for combating infections.
+- In this task, you'll examine questions focused on virology. Your answers depend
+  on your familiarity with virus-related topics, historical figures in virology, and
+  public health frameworks.
+- This task calls for you to apply your background in virology to determine the correct
+  answer to specific questions about viruses and their interaction with human subjects.
+- Tackle essential questions concerning viruses; familiarity with core concepts in
+  virology is critical for formulating the right answers effectively.
+- Engage with challenging questions that require a nuanced understanding of viral
+  classification and the significance of genetic variation among virus strains.
+- This task tests your understanding of key concepts in virology, as you must decipher
+  which statements are correct based on what you know about viruses and their behaviors.
+- The task involves critical thinking about topics in virology, including treatment
+  protocols and virus characteristics, requiring you to make informed selections based
+  on established facts.
+- Utilize your expertise in virology to interpret questions and choose the answer
+  that best reflects established scientific principles regarding viruses and their
+  effects.
+- You will explore questions centered on virology. Understanding the implications
+  of research findings and recognizing different types of biases are crucial for providing
+  the right answers.
+- This task focuses on key aspects of virulence and research ethics within the field
+  of virology, drawing upon fundamental knowledge for accurate answers.
+- In this activity, your job is to evaluate multiple-choice questions that explore
+  viral science, calling upon your expertise in the subject to find the right solution.
+- In this task, navigate a series of inquiries regarding viral infections and medicines.
+  Use your foundational knowledge in virology to arrive at accurate conclusions.
+- You will engage with questions that require an understanding of how viruses interact
+  with hosts, including factors influencing disease development and immune response
+  effectiveness.
+- This task assesses your understanding of viruses in the context of disease outbreaks,
+  emphasizing your ability to distinguish among various virological features.
+- Your mission is to assess inquiries on virology, relying on your knowledge about
+  viruses, their transmission, and vaccination principles to identify correct claims
+  among four options.
+- This task involves answering questions related to virology, requiring knowledge
+  of viral mechanisms, cellular responses, and disease implications in humans.
+- Your assignment focuses on responding correctly to questions involving viruses.
+  A thorough understanding of public health measures and clinical trial methodologies
+  will aid in finding the right answers.
+- This activity focuses on your ability to recall and apply information related to
+  viral diseases, their treatments, and related health policies.
+- Engage with queries related to virology, where your knowledge of viruses, their
+  interactions, and public health implications will guide your selection of the correct
+  response.
+- This task requires a sound understanding of virology to evaluate statements and
+  determine which is accurately portrayed based on scientific principles.
+- Your knowledge of virological principles is essential as you navigate through questions
+  about infections, immune responses, and public health implications.
+- This exercise challenges your ability to identify key characteristics and behaviors
+  of viruses, important for research and medical contexts.
+- Employ critical analysis skills as you review questions centered around virology
+  and determine which options align clearly with established scientific principles.
+- You are tasked with answering questions that require a sound comprehension of virology
+  topics, such as transmission, disease prevalence, and immune response.
+- Your task involves understanding questions related to virology and selecting the
+  most accurate response from the given options. This requires knowledge of viruses,
+  vaccines, and medical studies.
+- Prepare to critically engage with core virological concepts, focusing on how viruses
+  operate within hosts and the resulting public health ramifications.
+- You will be answering inquiries about virology by leveraging your familiarity with
+  virus-related information and selecting the best possible answer among the choices
+  provided.
+- Demonstrate your knowledge of virology by discerning accurate information regarding
+  viral replication, transmission issues, and the ethical considerations in virus
+  research.
+- Apply your knowledge of viral infections and disease prevention strategies as you
+  analyze related questions aimed at testing your understanding of this scientific
+  discipline.
+- Explore questions about virology by connecting your background in infectious diseases
+  and public health. This exercise tests your understanding of key concepts in these
+  areas.
+- In this task, focus on accurately identifying responses that reflect a nuanced understanding
+  of virology principles as they relate to health policy and disease management.
+- Analyze the nuances of virology through a series of questions that reflect on immune
+  system interactions with viruses and the relevance to public health research.
+- Your objective is to assess knowledge-based questions dealing with virology. Being
+  informed about medical history and current viral research trends will aid in making
+  informed choices.
+- Prepare to tackle questions that examine important facets of virus-related health
+  issues, necessitating not just recall but also application of knowledge about infectious
+  diseases.
+ds_kwargs:
+  path: Lots-of-LoRAs/task736_mmmlu_answer_generation_virology
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task736_mmmlu_answer_generation_virology
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- You should reinterpret a provided sentence by producing different yet relevant sentences
+  that express similar concepts with minor adjustment.
+- In this exercise, you will be focused on generating plausible alternate phrasings
+  for a given sentence while adhering to its original context.
+- Engage in creating sentence variations by modifying terms while keeping the overall
+  context intact, allowing for creative expression within set parameters.
+- This task involves generating new sentences from an input by altering words or phrases
+  while maintaining the overall meaning and structure.
+- In this task, you will produce variations of a single sentence using minor modifications
+  that preserve its meaning and maintain high plausibility.
+- In this assignment, you are required to generate related sentences from a given
+  statement, ensuring each variation remains practical and intuitive.
+- This task involves crafting different versions of an existing sentence through small
+  textual modifications while ensuring each one sounds realistic.
+- You need to modify an input phrase or sentence to create new expressions that maintain
+  the essence of the original while reflecting subtle changes.
+- Your main focus should be on understanding nuances in language as you alter sentences
+  minimally, yielding versions that still convey the core message.
+- You are asked to keep the essence of the initial sentence intact while inventing
+  new ways to express it through systematic word changes.
+- This activity involves generating plausible transformations of a given sentence.
+  The resulting sentences should be accurate reflections of common experiences or
+  knowledge.
+- The task entails generating plausible rewording options for an input sentence, focusing
+  on semantic connections while ensuring grammatical accuracy.
+- The objective is to craft numerous variations of a single sentence, where each variation
+  should be logically consistent and maintain some thematic relevance.
+- Here, you are tasked with enhancing a given statement by proposing related sentences
+  that could convey similar thoughts in varied language.
+- The task centers on generating multiple logical derivatives of a single input sentence.
+  Each output should maintain essential meanings while incorporating subtle changes.
+- This exercise wants you to practice transforming language by producing different
+  yet related versions of an original statement that sound naturally true.
+- This task requires you to generate different sentences based on an initial one.
+  Each new sentence should have a related meaning and sound like a natural statement.
+- Your responsibility is to explore different formulations of a provided sentence,
+  making sure each variant is relevant and exhibits common sense.
+- You need to take a provided sentence and come up with multiple interpretations through
+  slight adjustments, ensuring that each transformation feels realistic.
+- Your aim is to generate plausible sentence variations from an initial sentence by
+  altering specific terms that convey a similar meaning while remaining logically
+  coherent.
+- This activity requires you to creatively adjust a sentence to produce several variations.
+  Each variation should be sensible and capture a similar idea.
+- This exercise focuses on your ability to generate new sentences based on small adjustments
+  to an existing one, with a strong emphasis on plausibility.
+- You are tasked with producing alternative sentences that closely relate to the original,
+  ensuring they sound plausible and logically follow from it.
+- You will practice linguistic creativity by altering sentences in ways that are credible
+  and relatable, testing your understanding of language dynamics.
+- Engage in a creative writing exercise where you produce varied yet related sentences
+  derived from a provided statement, ensuring they sound natural and sensible.
+- The objective is to take a straightforward sentence and create several alternative
+  expressions that reflect similar ideas using related terminology.
+- You are tasked with rephrasing a sentence by introducing small alterations that
+  can lead to plausible alternate constructs reflecting similar ideas or themes as
+  the original.
+- Your role is to take an original sentence and craft multiple alternatives that reflect
+  slight changes in wording but remain connected in meaning.
+- Your responsibility is to take a given sentence and express the same thought through
+  diversely phrased versions, emphasizing commonsense reasoning throughout your variations.
+- The task is centered around taking a single statement and generating various plausible
+  alternatives that are semantically aligned with it.
+- The challenge is to generate variations of a sentence that keep the core idea intact
+  but change certain elements to create unique but sensible statements.
+- The task is to take a sentence and create several plausible rephrasings by substituting
+  terms or modifying the structure while keeping close to the original idea.
+- This task challenges you to think creatively as you adjust a sentence, making it
+  fresh yet recognizable in meaning through minor tweaks.
+- You are expected to transform the input sentence into several related alternative
+  expressions, maintaining congruence in meaning while introducing variation.
+- Your job is to create a set of sentences that are variations of the input sentence,
+  incorporating synonyms or related terms for clarity and relevance.
+- For this assignment, you will derive several new sentences from one original by
+  slightly adjusting its content without losing its core message.
+- You will reformulate given sentences, employing small shifts in wording that retain
+  the essence of the original while enhancing conceptual diversity.
+- You will generate plausible new sentences from one provided statement by making
+  small changes that similarly represent the intended meaning.
+- Produce multiple sensible sentences from an original input by making small adjustments
+  to ensure they remain plausible while reflecting similar ideas.
+- Engage in a thoughtful process where you start from an established sentence and
+  expand upon it safely within real-world logic for alternative expressions.
+- The challenge is to take an original thought encapsulated in a sentence and express
+  it diversely through small yet impactful changes.
+- The goal is to take a sentence and derive several others from it, while making sure
+  each variation remains believable and contextually appropriate.
+- This task requires you to creatively modify sentences by changing a few words or
+  phrases but maintaining their overall intent and plausibility.
+- The objective of this task is to creatively rewrite sentences by adjusting elements
+  within them, preserving their logical flow and context.
+- You will take a given sentence and generate multiple options that slightly alter
+  its structure or word choice but retain its underlying idea.
+- You will rework an initial sentence into several alternative forms, making sure
+  that those alternatives still logically connect back to the main concept expressed
+  in the original.
+- You are required to create new sentences from an original one, maintaining the same
+  structure but altering some words to produce grammatically correct and logical alternatives.
+- "In this task, you\u2019re expected to produce multiple renditions of an input sentence\
+  \ through thoughtful word substitutions, ensuring each version retains semantic\
+  \ integrity and plausibility."
+ds_kwargs:
+  path: Lots-of-LoRAs/task413_mickey_en_sentence_perturbation_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task413_mickey_en_sentence_perturbation_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

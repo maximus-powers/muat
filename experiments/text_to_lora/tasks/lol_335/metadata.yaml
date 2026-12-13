@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to evaluate online posts and identify whether they express aggressive
+  sentiments or not. This requires an understanding of language that conveys hostility
+  or dominance.
+- The goal is to read and judge the nature of several hateful posts, deciding if they
+  are aggressive or not. Analyze how words might convey hostility or negativity.
+- Your objective is to discern between aggressive and non-aggressive expressions in
+  social media posts. This requires sensitivity to nuances in language and emotional
+  undertones.
+- This task involves closely reading posts filled with hateful speech and determining
+  whether they are aggressive. Recognizing threatening language is key to your evaluation.
+- You will be tasked with identifying the demeanor of various social media comments.
+  Classifications will hinge upon whether they possess a dominating sentiment or remain
+  neutral.
+- This task involves sifting through potentially harmful online comments to label
+  them as expressing aggression or maintaining a non-aggressive tone.
+- Your responsibility is to differentiate between posts that showcase abusive attitudes
+  and those that reflect a more reasonable expression of opinion.
+- This task challenges you to analyze emotionally charged content on social platforms,
+  determining if it qualifies as aggressive due to its language and tone.
+- The focus here is on identifying aggression in written form. Recognize how choices
+  of words can indicate hostility or a desire to belittle others.
+- Evaluate public posts that express hate and determine whether they come across as
+  aggressive or non-aggressive by gauging their intent and word choice closely.
+- Analyze a series of online comments, categorizing them into aggressive and non-aggressive
+  classes based on your understanding of abusive language patterns.
+- You'll read posts that may contain harsh or abusive sentiments directed towards
+  individuals or groups, categorizing them as aggressive if they intend to insult
+  or belittle.
+- The task involves reading and understanding posts that contain hateful language.
+  You will need to decide if the tone of each post is aggressive or not.
+- This activity requires you to look at hateful comments online and assess whether
+  they convey aggressive feelings or are expressed in a calmer manner.
+- You are tasked with identifying posts using language marked by aggression. Look
+  for attacks, insults, or demeaning remarks indicating a hostile perspective.
+- Your job is to classify posts based on their emotional content, identifying those
+  that reflect aggression versus those that do not.
+- Examine a collection of online posts critically, determining which examples demonstrate
+  aggressive intent and which appear calm or non-confrontational in tone.
+- Examine posts from social media platforms for tones of hostility. Your objective
+  is to classify them as either exhibiting aggression or remaining non-aggressive.
+- Evaluate posts on their potential to harm or dominate others through their language,
+  categorizing them into aggressive or non-aggressive groups.
+- You will need to sift through hateful remarks in digital spaces, assessing whether
+  they communicate aggression or simply express differing opinions without hostility.
+- Identify whether provided posts reflect an aggressive attitude toward others, recognizing
+  key indicators that signify hostility in the language used.
+- Your job is to discern whether a post expresses aggressive feelings or opinions,
+  requiring careful consideration of the wording and context.
+- In this task, you will classify hateful posts based on their expression of emotions.
+  An aggressive post will typically include abusive language or attempts to intimidate.
+- The task requires you to dissect the language used in various online comments, evaluating
+  them for signs of aggression while differentiating between harmful and neutral expressions.
+- You will analyze posts that may contain hurtful language and classify them as either
+  aggressive or non-aggressive based on their content and intent.
+- This task requires discerning between aggressive rhetoric and non-aggressive commentary
+  in selected posts from social media platforms.
+- The focus of this task is to critique language used in online content for signs
+  of aggression versus more peaceful communication styles.
+- Assess the emotional impact of various posts, classifying them as either expressing
+  aggression towards others or maintaining a non-aggressive stance.
+- This task involves analyzing hateful posts to assess if they are abusive, focusing
+  on the intention behind the words used.
+- Your focus should be on distinguishing between comments that express aggressiveness
+  through abrasive language and those that maintain a more neutral tone regarding
+  sensitive topics.
+- You need to determine if a post employs disparaging remarks that could qualify it
+  as aggressive, while recognizing more benign content as non-aggressive.
+- Detect and categorize online posts into aggressive or non-aggressive classes by
+  analyzing their abusive content towards others.
+- With each post presented, determine its aggression level. Assess the wording and
+  sentiments to make a clear distinction between aggression and neutrality.
+- For each comment analyzed, evaluate its intent and language, determining if it conveys
+  aggression or refrains from being combative.
+- Delve into the content of online discussions to evaluate the presence of aggression.
+  Posts characterized by mocking or demeaning language should be flagged as aggressive,
+  while more benign comments should not.
+- This task requires you to identify aggressive narratives in posts by recognizing
+  linguistic traits associated with abusive communication styles.
+- The task requires you to identify the nature of given hateful posts. You need to
+  recognize whether they exhibit aggressive sentiments or remain relatively neutral.
+- Evaluate given hateful posts for aggressiveness. Distinguishing between aggressive
+  remarks intended to offend and neutral statements is key to your analysis.
+- The task is focused on classifying expressions of hate in written form. Decide if
+  these expressions come across as aggressive or if they lack hostility.
+- You will classify text from various social media platforms to determine its aggressive
+  nature. Look for offensive language or sentiments that show a desire to harm or
+  overpower others.
+- Analyze a series of hateful posts online and classify each one as either aggressive
+  or non-aggressive. Pay attention to the choice of words and how they may provoke
+  emotions.
+- Classify posts classified as hateful based on their aggressiveness. This requires
+  a keen eye for emotionally charged language and the potential impact on others.
+- By analyzing the expression within posts from online platforms, classify their tone
+  toward others as either hostile (aggressive) or neutral (non-aggressive).
+- Examine the language used in hateful posts and determine if it is aggressive or
+  not. Pay attention to any elements that suggest hostility toward individuals or
+  groups.
+- The job involves dissecting a post's content to assess if it aims to demean or overpower
+  others, reflecting aggressive behavior.
+- Interpret the underlying messages in hateful social media posts, deciding if they
+  portray any form of aggression against other users or if they remain neutral.
+- Evaluate the nuances of an internet post and decide if it fits the criteria for
+  being aggressive, focusing on abusive expressions directed at individuals or groups.
+- Engage with posts that express negative sentiments towards individuals or groups.
+  Identify whether these sentiments are articulated aggressively or in a less confrontational
+  way.
+ds_kwargs:
+  path: Lots-of-LoRAs/task335_hateeval_classification_aggresive_en
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task335_hateeval_classification_aggresive_en
+user_prompt_template: '{task_def}
+
+
+  {problem}'

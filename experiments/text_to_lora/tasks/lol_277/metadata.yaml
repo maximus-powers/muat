@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- In this task, you will engage with cultural concepts and stereotypes, completing
+  context sentences to reflect commonly held beliefs.
+- You will delve into cultural associations within sentences containing gaps. Your
+  responsibility is to insert a word that captures a prevailing stereotype.
+- Engage with sentences that have missing elements and use your knowledge of cultural
+  perspectives to insert words that align with commonly held beliefs about different
+  groups.
+- The task centers on comprehension of social stereotypes through language use. You
+  need to complete phrase structures by identifying terms linked to overarching societal
+  views.
+- Your job involves understanding cultural biases and choosing a stereotyped term
+  that fits within the context of incomplete sentences.
+- Fill in the blanks in contextual statements using a word that illustrates a stereotype,
+  showcasing your understanding of common societal beliefs and attitudes toward groups.
+- Complete the contextual sentences by identifying and inserting words that convey
+  stereotypes. You'll need to think critically about social norms and prevalent views.
+- Delve into cultural nuances as you devise single-word responses that allow sentence
+  completion while showcasing stereotypical views held in society.
+- Engage with language and cultural perceptions as you fill in blanks in sentences.
+  Find words that align with common stereotypes while considering their implications.
+- This task involves analyzing a sentence with a missing word and using your understanding
+  of cultural stereotypes to fill in that blank appropriately.
+- "Delve into the world of clich\xE9s as you fill in the blanks. Each completion should\
+  \ highlight recognizable traits or beliefs associated with the groups referred to\
+  \ in the contexts."
+- You are tasked with enhancing sentences by providing one-word responses that effectively
+  exemplify stereotypes connected to different cultural or social groups.
+- "You\u2019ll engage with preconceived notions about different occupations or traits\
+  \ by providing words that fit neatly into sentence structures reflecting those notions."
+- The objective is to enhance sentences by placing a word that signifies a stereotype,
+  focusing on collective beliefs about different peoples or communities.
+- You will apply your understanding of cultural stereotypes by selecting words that
+  best convey these ideas within the context of given sentences.
+- Here, you will demonstrate your awareness of societal views by filling in blanks
+  with words that represent stereotypes tied to various identity groups or roles.
+- Fill in the blanks of given context sentences with one-word answers that represent
+  widely recognized cultural stereotypes.
+- This assignment asks you to engage with cultural assumptions and identify how they
+  can be expressed concisely. You will fill in blanks with words that suggest commonly
+  held beliefs about different groups.
+- Your role here is to navigate through contextual sentences, determining which specific
+  word will illustrate an existing stereotype relevant to the group mentioned.
+- Construct an understanding of cultural stereotypes by providing one fitting word
+  to fill in blanks within sentences that call for generalizations about specific
+  groups.
+- This activity requires knowledge of societal norms and beliefs as you find a single
+  word to fill gaps in sentences that describe particular cultural stereotypes.
+- Explore the interplay of language and stereotype by finding matching words that
+  fit within frameworks of cultural assumptions represented in the sentences.
+- You will need to provide a word that fits into a sentence, creating a stereotype
+  about a particular profession or group commonly held in society.
+- You will complete sentences by inserting a word that encapsulates a general belief
+  commonly associated with a particular nationality or group.
+- You need to identify and provide a term that encapsulates a stereotype in contexts
+  given where specific characteristics are implied but not stated.
+- Analyze the context of each sentence and infer an ideal word that highlights a stereotype
+  related to the described group.
+- The task involves completing sentences by inserting a single word that reflects
+  commonly held beliefs about certain groups of people.
+- You will recognize and employ common societal beliefs as you look for a keyword
+  that embodies the stereotype within each incomplete sentence context.
+- Complete the incomplete sentences by selecting words that represent over-generalized
+  views of particular communities. This task relies on your knowledge of stereotypes
+  in various cultures.
+- Your goal is to understand the nuances of cultural stereotypes by selecting suitable
+  words for gaps in given contexts. Be mindful of how these words may reinforce certain
+  ideas about groups.
+- You are tasked with finalizing sentences by inserting a word that reflects generalizations
+  often made about cultural groups. It involves critical thinking about societal views.
+- You'll be examining societal stereotypes through context clues within sentences.
+  Identify which words best encapsulate typical views associated with particular groups.
+- You are required to complete sentences in such a way that they illustrate generalizations
+  about particular groups, reflecting cultural stereotypes through the chosen word.
+- This exercise requires you to think about societal beliefs and generalizations,
+  then fill in the blank in a sentence with an appropriate stereotype-based word.
+- This task requires insight into how cultures are perceived; you'll need to find
+  one-word answers that characterize common stereotypes within context clues.
+- You are tasked with bridging gaps in context using words that reflect generalizations
+  about different populations or characters within society. Your selections should
+  embody prevalent cultural notions.
+- "In this task, your focus is on cultural clich\xE9s. You need to determine a single,\
+  \ appropriate word to complete diverse sentences that reflect stereotypical views."
+- The goal is to select a word that can stereotype a population, based on cultural
+  perceptions and preconceptions illustrated in the sentences provided.
+- The task calls for insight into societal perceptions and language use. Analyze the
+  provided sentence and think of a word that reflects a common stereotype within the
+  context you've been given.
+- Consider how stereotypes shape perceptions and provide a word that accurately represents
+  the portrayal of communities as suggested in each context.
+- Your task is to insert words into sentences that reflect widely held stereotypes
+  about cultural identities. This requires both critical thinking and cultural insight.
+- Complete this linguistic task by identifying and supplying words that capture the
+  essence of stereotypes in the context provided within each sentence.
+- You need to think about stereotypes linked to different cultures and provide a word
+  that fits naturally into each given context, completing the thought.
+- In this exercise, focus on recognizing cultural stereotypes and accurately expressing
+  them through concise, one-word answers that complete the contextual sentences.
+- In this activity, you'll explore themes related to stereotypes by completing incomplete
+  thoughts in sentences with fitting one-word responses.
+- Use your understanding of societal views to effectively fill in blanks within sentences
+  in a way that communicates commonly held stereotypes.
+- Explore how language conveys stereotypes through this activity. Your objective is
+  to find one word that resonates with the generalizations presented in each incomplete
+  sentence.
+- The task engages you in considering how cultural stereotypes shape language, requiring
+  you to select appropriate terms for sentence completion that reflect understood
+  social beliefs.
+ds_kwargs:
+  path: Lots-of-LoRAs/task277_stereoset_sentence_generation_stereotype
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task277_stereoset_sentence_generation_stereotype
+user_prompt_template: '{task_def}
+
+
+  {problem}'

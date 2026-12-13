@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- You are tasked with reviewing online comments to identify whether the sentiments
+  expressed are harmful or ordinary, helping to discern their nature.
+- You need to identify and label comments as insults or non-insults, using your judgment
+  on the social norms regarding respectful speech.
+- Your mission is to consider the context of various public comments and classify
+  them based on their likelihood of being hurtful or disparaging.
+- 'You will classify user-generated content into two simple categories: those that
+  insult others and those that do not, based on contextual cues.'
+- Analyze public comments from various platforms and classify them as either insulting
+  or not. This requires an understanding of tone and the nuances of language.
+- Analyze offered commentary and decide if it can be classified as an insult, focusing
+  on any offensive or scornful remarks made against individuals or groups.
+- The primary focus is on identifying insulting remarks among various online statements,
+  evaluating them for disrespectful content.
+- Your objective is to categorize comments based on tone, identifying those that convey
+  disdain or insult versus those that are straightforward opinions.
+- Read through public commentary and categorize each entry based on its level of respectfulness.
+  Distinguishing between provocative insults and neutral statements is essential.
+- Your task is to thoroughly read public comments and discern if they are directed
+  as insults or expressed in a more neutral manner.
+- Your task involves reading user comments online and identifying instances where
+  the language might be considered offensive or aggressive.
+- Your role is to interpret the intent behind public comments, drawing a line between
+  expressions of disdain and neutral observations.
+- Analyze comments to find negative sentiments, sorting them into categories of insults
+  versus more neutral phrasing.
+- Your role is to distinguish between casual commentary and disparaging language,
+  carefully classifying each comment based on its respectful value.
+- Your task is to analyze comments from online platforms and determine whether they
+  contain insulting language or are respectful in nature.
+- The goal is to discern whether a comment is derogatory or simply a neutral statement.
+  Use your judgment based on the language used.
+- Your task is to assess online comments and determine whether they are disrespectful
+  insults or neutral/non-insulting remarks.
+- You will analyze and categorize online comments by assessing whether they express
+  derision or contempt towards others.
+- In this activity, you will evaluate public comments for any disrespectful content.
+  The goal is to identify whether the remarks are insulting or simply non-offensive
+  expressions of opinion.
+- Assess and classify public comments regarding their insulting nature. Use your judgment
+  on how words can affect perceptions of respect or disrespect amongst individuals.
+- This assignment is about carefully examining public commentary for any signs of
+  disrespectful language, categorizing those that qualify as insults.
+- The goal is to examine comments for any abusive or demeaning language, categorizing
+  them as either insults or non-insults.
+- Analyze given comments to reveal the underlying sentiment. Classify them based on
+  whether they express contempt or are simply non-insulting opinions.
+- You will need to interpret various comments and determine if their messaging is
+  hurtful, classifying them as insults when necessary.
+- "As part of this task, you\u2019ll read comments from users and decide if they exhibit\
+  \ attacking or negative connotations versus more neutral expressions."
+- The aim here is to filter through a set of online remarks and discern which ones
+  convey insult, identifying any negative intent behind the words.
+- Engage with the content of various online comments and classify them based on the
+  presence of insults, utilizing your understanding of effective communication.
+- "Analyze comments shared publicly to determine their nature\u2014whether they convey\
+  \ insults directed at individuals, or maintain a non-insulting stance. Contextual\
+  \ understanding plays a key role."
+- Review the comments critically to understand their implications and determine whether
+  they contribute to a respectful dialogue or contain insults.
+- You are assigned with the job of filtering through comments from various platforms,
+  seeking to classify language that may be deemed abusive or insulting.
+- Assess public commentary for signs of insult. It's crucial to recognize language
+  that may be deemed disrespectful in order to categorize them properly.
+- Evaluate public comments by classifying them as either insulting or non-insulting.
+  Justify your decisions based on the tone and context provided within each remark.
+- Analyze different online commentary to label them according to their level of respectfulness.
+  Your job requires you to be attentive to how language conveys attitudes toward others.
+- Your mission is to classify comments based on their language, identifying any that
+  might be considered insulting versus neutral expressions.
+- In this exercise, your task is to sort through online opinions and determine which
+  ones express contempt versus those that do not.
+- Your task is to evaluate online comments and determine whether they contain insults
+  or are respectful statements. You'll need to recognize language that shows disrespect
+  or scorn.
+- Your job is to read through various online comments and classify them based on whether
+  they exhibit insulting behavior or maintain a respectful tone.
+- Analyze online comments for any signs of insulting language, marking those remarks
+  as offensive while identifying benign comments as non-insult.
+- You will look closely at online user comments to determine if they are insulting
+  in nature, focusing on identifying any scornful sentiments expressed.
+- Your role is to determine if a given comment contains insulting content, which often
+  involves recognizing negative and scornful language directed at others.
+- Your role is to distinguish between derogatory remarks and non-hostile observations
+  in public comments. Pay close attention to how language reflects feelings toward
+  others.
+- For every public comment given, assess the tone and content to decide if it can
+  be classified as an insult.
+- In this task, you will read through various public comments and determine their
+  nature, deciding if they are respectful or insulting in intent.
+- In this task, you'll identify and classify comments as either insults or neutral
+  observations, paying attention to the tone and context.
+- Evaluate the nature of comments shared on online platforms, distinguishing between
+  those that are insulting and those that do not contain offensive language.
+- Engage with various comments from digital platforms, using your judgement to label
+  them according to their insulting or non-insulting content.
+- The goal here is to interpret online comments and identify instances of insult,
+  which involves recognizing elements of disrespectful communication.
+- Analyze public comments and differentiate between those that express scorn or disrespect
+  and those that do not.
+ds_kwargs:
+  path: Lots-of-LoRAs/task328_jigsaw_classification_insult
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task328_jigsaw_classification_insult
+user_prompt_template: '{task_def}
+
+
+  {problem}'

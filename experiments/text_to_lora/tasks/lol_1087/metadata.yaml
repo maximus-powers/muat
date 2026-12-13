@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- You will explore a list to determine which pairs, if any, can be combined to achieve
+  a specific target number. An understanding of pairing numbers accurately is necessary.
+- This exercise involves assessing a series of integers for compatible pairs that
+  can achieve a defined sum. A clear understanding of addition is necessary for working
+  through the options.
+- Your task centers around determining which numbers from provided lists can be added
+  together to reach a certain target sum. Familiarity with number pairing and totals
+  will aid in your search.
+- In this task, you must identify pairs within a list of integers that can be added
+  together in various orders to meet or exceed a given target, drawing on your numerical
+  insight.
+- The goal here is to traverse collections of integers and evaluate possible pairings
+  that effectively meet the predetermined sum through addition.
+- This task requires you to sift through a collection of integers and pinpoint pairs
+  that combine to meet a specified sum, demonstrating your problem-solving skills.
+- Identify pairs from a set of integers that fulfill the sum requirement defined by
+  the given target number.
+- Look through a specified group of numbers to pinpoint combinations that create a
+  certain total, utilizing straightforward mathematical principles.
+- Your objective is to find and return pairs of numbers from a list that total up
+  to the target specified by the input.
+- Assess the integer list for possible pairs that can combine to create the target
+  sum. This requires an understanding of addition and number patterns.
+- You need to analyze lists of integers and pinpoint pairs that combine to form a
+  designated value. Engaging with numerical relationships and employing problem-solving
+  strategies are key here.
+- Your job is to pick out combinations of two numbers from an array that, when summed,
+  equal a certain specified amount.
+- Analyze and sift through provided numbers to identify pairs whose sums satisfy the
+  conditions laid out by the given target.
+- You will be tasked with evaluating sets of integers to uncover pairs whose sum matches
+  an assigned target. Your analytical skills will play an important role in finding
+  successful combinations.
+- You need to identify two integers from a list that, when combined, equal the provided
+  target sum.
+- Find all distinct pairs in the provided list of integers where the addition equals
+  the stated target number.
+- Your objective is to analyze a list of integers and identify one or more pairs that
+  add up to a particular target number. This requires systematic review of potential
+  pairings.
+- In this activity, you need to find two distinct numbers from a list that add up
+  to a given number. Effective problem-solving and attention to detail are essential
+  for success.
+- "In this endeavor, you\u2019re expected to analyze integer arrays for pairs that\
+  \ sum up correctly to an assigned target amount. It involves critical thinking and\
+  \ calculation abilities."
+- Investigate integer arrays for specific combinations whose sum corresponds with
+  the set target, revealing your ability to conduct mathematical explorations.
+- Analyze the provided set of numbers for any two elements that, when summed, equal
+  the specified target value, utilizing your math skills effectively.
+- Your mission is to locate pairs of numbers from a given group that, when summed,
+  equal a target amount. Attention to detail is crucial here.
+- This task involves scanning through a set of numbers and selecting pairs that, when
+  added together, match a specific target value.
+- Seek out two integers in the given list which, when added together, yield the identified
+  target value - applying simple math skills in the process.
+- Your task is to find two numbers within a list that add up to a given target value.
+  This requires careful examination of the available integers.
+- Analyze a series of numbers and determine which two, when added together, equal
+  the provided target value. If none exist, acknowledge that with an empty response.
+- Given various integers, you must pinpoint those that combine perfectly into a designated
+  total number, thus demonstrating competency with addition in practical situations.
+- Your task is to find all unique sets of two numbers from the list that combine to
+  match a predetermined sum.
+- 'The goal is straightforward: identify two numbers within a list that add up to
+  match an exact target value. This task necessitates quick thought processes and
+  proficient calculation skills.'
+- You must search through an integer list and find suitable combinations that form
+  the target sum. Adopting analytical skills in identifying numbers is essential.
+- Your task involves analyzing a list of integers to find pairs that sum up to a specified
+  target number.
+- This assignment is about determining which combinations of two integers from a list
+  can achieve a set sum illustrated by the target.
+- The goal is to search through the integers provided and find pairs that sum up perfectly
+  to the specified target number without needing detailed explanations.
+- The task involves finding pairs of integers within an array that add up to a specified
+  number, as outlined in the input.
+- In this exercise, identify pairs of integers from an input list that combine to
+  match a certain target. Creative mathematical thinking will aid in your success.
+- Identify unique pairs of integers from a collection that add up to an aimed-for
+  number, displaying an understanding of additive combinations.
+- The challenge is about finding two integers from a given list that can combine through
+  addition to equal a certain prescribed total.
+- You will be working with lists of integers where your task is to identify pairs
+  of numbers that, when added together, yield a specified total. Familiarity with
+  basic arithmetic will be beneficial.
+- Analyze sequences of integers for viable pairings and assess whether their addition
+  reaches the specified target value.
+- The job requires selecting pairs of integers from a list such that their sum matches
+  a given target value, using foundational math skills effectively.
+- The aim is to comb through an array of whole numbers for two values that sum exactly
+  to a provided figure. Proficient arithmetic skills will aid in achieving success
+  here.
+- You will work with a collection of numbers and aim to discover combinations that
+  add up to a target figure.
+- Your mission is to return pairs of integers from a list that combine to reach a
+  particular sum indicated by the target number.
+- Your task is to identify pairs of numbers from a given list that add up to a specified
+  target number.
+- Find pairs of numbers within a list that, when summed together, yield a specified
+  target. This task demands skillful navigation through numerical data.
+- You need to evaluate if there exist any pairings within an integer list that yield
+  the specified target when added together.
+- You will undertake the task of spotting two integers among many that add up correctly
+  to meet a precise numerical target. This calls for focused analysis and quick mental
+  arithmetic.
+- The goal is to match pairs of numbers from a list with their total equaling an assigned
+  target sum, while remaining open to multiple combinations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1087_two_number_sum
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1087_two_number_sum
+user_prompt_template: '{task_def}
+
+
+  {problem}'

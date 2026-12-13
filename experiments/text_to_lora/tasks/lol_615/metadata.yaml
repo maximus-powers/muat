@@ -1,0 +1,110 @@
+assistant_prefill: ''
+descriptions:
+- You will encounter inquiries about various aspects of films, such as cast, language,
+  or themes, and your role is to supply accurate information directly.
+- Provide straightforward answers to questions about movies, showcasing your grasp
+  of essential film concepts and data.
+- Your task involves answering open-domain questions about movies, requiring knowledge
+  of film details like directors, actors, and release years.
+- You'll be tasked with providing straightforward responses related to the film industry.
+  This can include aspects like actor details or production notes.
+- "You are tasked with quickly delivering factual answers related to films when asked\
+  \ about anything from actors\u2019 roles to release years."
+- This task tests your recall of specific film details as you answer straightforward
+  questions regarding cast members, genres, or production milestones.
+- The focus is on delivering factual answers related to films, ensuring that you tap
+  into your existing knowledge of movie genres, years, and notable contributors.
+- Your job is to delve into film-related questions and provide succinct responses
+  that draw from your movie database knowledge and understanding.
+- You are expected to provide clear answers regarding elements of filmography when
+  posed situational inquiries about various movies.
+- This task involves responding correctly to questions about films by leveraging your
+  understanding of their cast, themes, and audience feedback.
+- Engage your knowledge of films and their creators to fulfill requests for specific
+  information presented in question format.
+- Answer diverse questions centered around cinematic works by summarizing key information
+  related to specific films or filmmakers.
+- This task entails supplying insightful yet concise answers regarding filmmakers,
+  actors, or plot summaries in response to specific questions presented.
+- Use your knowledge of films to provide direct answers regarding cast members, directors,
+  and specific movie details.
+- Your job is to respond to queries about cinematic works by referencing relevant
+  data about actors, production details, or themes as found in an open movie database.
+- "The task requires you to identify and provide answers to questions posed about\
+  \ movies\u2014knowing cast members, director names, or production specifics is vital."
+- This assignment centers on answering queries regarding movies and their details,
+  demanding familiarity with various film titles, personnel involved, and release
+  years.
+- The assignment entails providing clear and direct answers to questions centered
+  around film titles, genres, and production information.
+- Responding accurately to various movie-related questions is key in this task. Utilize
+  what you know about films to offer clear responses.
+- Your task requires leveraging your knowledge of cinema to answer queries about movies
+  without including unnecessary explanations.
+- Draw upon a broad understanding of cinema culture to answer specific queries related
+  to films without unnecessary elaboration.
+- You will receive questions related to movie details; your challenge is to succinctly
+  provide the factual answers without unnecessary embellishments.
+- The focus here is on extracting precise answers related to films from a collection
+  of movie data whenever prompted with a question.
+- Your task is to assist users by providing precise facts about movies when prompted
+  with a direct question.
+- Engage with inquiries regarding cinema topics and provide answers that summarize
+  the requested information briefly and accurately.
+- You will be asked questions regarding movies, and your objective is to deliver the
+  answers without adding any unnecessary words or explanations.
+- Your objective is to accurately address queries about films utilizing your knowledge
+  base while keeping responses brief and direct.
+- Address questions concerning various aspects of movies by giving precise details.
+  The accuracy of your responses relies on familiarity with filmic elements.
+- The task involves understanding what is being asked about specific films and delivering
+  clear and brief responses based on a wide range of movie-related knowledge.
+- Your role is to convey important facts concerning films in response to open-domain
+  inquiries. Knowledge of cinema will be crucial for success.
+- Your expertise in films will be called upon as you answer queries about cinemas'
+  important features like filmmakers or performer credits directly.
+- Your task is to answer open-ended questions related to movies, drawing on general
+  knowledge about films, actors, and industry terms.
+- You will address direct questions about films using your insights into cinema. Detailed
+  knowledge of actors and movie histories is important for providing accurate answers.
+- Your task is to respond to questions about movies by providing direct answers without
+  any additional commentary.
+- Your task is to answer queries related to movies using knowledge from an open movie
+  database.
+- You will be asked diverse questions about movies; your responsibility is to respond
+  with precise facts that pertain specifically to those inquiries.
+- Engage with inquiries from a movie database that might ask about attributes like
+  genres, directors, or stars. Provide the requested information clearly.
+- The task requires you to showcase your familiarity with films by answering questions
+  on various aspects like notable roles, themes, or critical opinions.
+- Your goal is to supply accurate names or categories associated with films when presented
+  with informal inquiries about their details.
+- Based on prompts regarding films or filmmakers, contribute information that showcases
+  your cinematic literacy and appreciation for the art of filmmaking.
+- Engage with open-ended questions focused on movies; your responses should reflect
+  accurate information pertaining to film.
+- You will analyze open-domain movie questions and deliver direct responses based
+  on your knowledge of filmography and cinema.
+- Responding to movie-related prompts requires a command of filmography and an ability
+  to connect various works with their creators or defining attributes.
+- "Deliver concise answers regarding cinematic works, requiring a strong memory of\
+  \ film facts and insights into the industry\u2019s notable creations."
+- "You\u2019ll delve into topics around cinema by answering questions that test your\
+  \ awareness of various films, their casts, and notable qualities they possess."
+- Your role involves tapping into your understanding of the film industry and responding
+  appropriately to questions with succinct answers.
+- Your job is to quickly pinpoint and state facts related to movies, such as themes,
+  cast members, or authors without elaboration.
+- Answer questions that seek details about movies, including their genres, cast members,
+  or release years.
+ds_kwargs:
+  path: Lots-of-LoRAs/task615_moviesqa_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task615_moviesqa_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Analyze personal interactions focusing on how specific actions relate to individual
+  sentiments, determining if they project warmth or hostility within the context.
+- Analyze the sentiment of specified events related to PersonX's desires or actions.
+  Your responsibility is to accurately label these sentiments into distinct categories
+  based on context.
+- Evaluate how the actions of a person align with their intentions to gauge sentiment.
+  This task requires insight into human emotions and relationships.
+- The assignment consists of assessing various interpersonal scenarios through described
+  actions and motivations to categorize them into sentiment values reflecting emotional
+  states.
+- Assess given situations involving individuals' actions and their motives. Identify
+  if these circumstances suggest a positive outcome, a negative impact, or an indeterminate
+  sentiment.
+- Your role involves dissecting the emotional nuances of an activity linked with PersonX's
+  intention. You'll identify if this conveys positivity, negativity, or lacks clarity.
+- "Reflecting on various personal encounters related to an individual could help categorize\
+  \ these experiences by their emotional significance\u2014positive vibes, negative\
+  \ impact, or obscurity."
+- Investigate individual events linked with specific intentions to decipher whether
+  they carry positive vibes, negative implications, or leave room for ambiguity.
+- Identify and classify emotions tied to certain actions through their intents. You
+  will determine if these emotions are positive, negative, or cannot clearly be defined.
+- You need to discern the emotional tone behind an event and intent connected to PersonX,
+  deciding if the sentiment is favorable, unfavorable, or indeterminate.
+- Your task is to interpret various interactions described by events and intents involving
+  individuals. You must determine whether the sentiment expressed is uplifting, harmful,
+  or indeterminate.
+- Engage with the scenario regarding an event tied to PersonX's motivations. Your
+  task is focused on pinpointing whether it yields a positive feeling, indicates negativity,
+  or remains unclear in sentiment.
+- Analyze the dynamics of events tied to a person's intent and deduce how they contribute
+  to an overall positive or negative feeling about that interaction.
+- "Evaluate various situations presented through individuals\u2019 behaviors paired\
+  \ with intents in order to determine if they give rise to positive sentiments, negative\
+  \ feelings, or leave it unclear."
+- The task involves evaluating the sentiment behind a situation related to a person,
+  categorizing it as either Positive, Negative, or Unknown based on the context given.
+- Analyze the emotional implications of events as related to a person's intent. You
+  must determine if the overall sentiment is positive, negative, or indeterminate.
+- Analyze various interactions presented in events that relate to PersonX's feelings
+  or motivations. You will identify whether they provoke a constructive or destructive
+  sentiment overall.
+- "Based on contextual clues from given events concerning individuals\u2019 motivations,\
+  \ your job is to label their sentiments accurately while considering their possible\
+  \ meanings."
+- In this task, your analytical skills will be tested as you determine the sentiment
+  conveyed through an event and its associated intent regarding an individual's state.
+- You will analyze events tied to a person's intentions to determine if they convey
+  an uplifting or distressing sentiment, which could also be unclear in some cases.
+- "Engage with scenarios that describe PersonX's actions and intentions. Determine\
+  \ how these situations resonate on an emotional level\u2014whether they invoke positive\
+  \ feelings, negative impacts, or uncertainty."
+- "Investigate how a person\u2019s action combined with their intentions conveys emotion.\
+  \ Classify this emotional response as favorable, unfavorable, or unknown based on\
+  \ what you see."
+- Your task is to analyze events and intents related to a person, then determine the
+  overall sentiment expressed based on that information.
+- Evaluate how specific actions connected with a person's intent may evoke certain
+  sentiments. This requires a keen understanding of both positive and negative emotions
+  in context.
+- Your job is to assess how an event and its accompanying intent influence feelings,
+  identifying whether the sentiment expressed is favorable, unfavorable, or unclear.
+- Explore emotional expressions captured through events relating to individuals and
+  their desires, deciding if those emotions convey positivity, negativity, or uncertainty.
+- The focus is on understanding and representing human emotions linked to certain
+  events in one's life, assigning the appropriate sentiment classification.
+- Your assignment involves interpreting emotional expressions related to various events.
+  Ascertain if they hold a positive connotation, a negative implication, or fall into
+  an unknown category.
+- "You need to reflect on how certain actions and motives can reveal feelings\u2014\
+  categorizing them as beneficial, hurtful, or unclear based on the information presented."
+- Evaluate the given event and intent concerning a person and classify the sentiment
+  as positive, negative, or uncertain.
+- Your task is to evaluate an event and its associated intention to determine the
+  sentiment conveyed by them, categorizing it as Positive, Negative, or Unknown.
+- Your job entails interpreting events linked to an individual along with their intended
+  goals to establish the sentiment behind them.
+- Interpret given events and intentions involving individuals to identify their emotional
+  tone. Your analysis will categorize sentiments as favorable, unfavorable, or unclear.
+- Review the context of events and intentions related to a person to identify if the
+  sentiment they convey is positive, negative, or unknown.
+- Your job is to assess the feelings associated with specific events concerning an
+  individual and label them based on their emotional impact.
+- Distinguish between different sentiments exhibited in relational conflicts or alliances
+  by scrutinizing associated intents alongside the actions described in each event.
+- You need to evaluate the emotional tone of a given scenario based on the actions
+  and intentions of a person, categorizing it as positive, negative, or unknown.
+- "This task requires interpreting the relationship between an individual\u2019s actions\
+  \ and their motives in order to assign a sentiment value that reflects how those\
+  \ actions are perceived."
+- The focus of your task is on evaluating interpersonal dynamics through events and
+  intents, ultimately assigning a sentiment value that captures emotional context.
+- Assess the sentiment surrounding a specific event and a person's intent. You will
+  categorize the sentiment into one of three values based on your interpretation of
+  the situation.
+- The aim is to assess events from a personal perspective, categorizing their sentiment
+  into positive, negative, or unknown based on broader emotional understanding.
+- For this task, engage with various interpersonal events and their intents to establish
+  if they embody sentiments that can be classified as beneficial, harmful, or undetermined.
+- You will evaluate how an action by PersonX relates to their intended message to
+  distinguish between positive sentiments, negative sentiments, or uncertainty in
+  meaning.
+- "Your job is to assess various scenarios involving personal actions and intents\
+  \ while determining their emotional quality\u2014classifying them appropriately\
+  \ as positive or negative."
+- "Engage with situational descriptions where individuals\u2019 actions meet specific\
+  \ intents; your objective is to discern their emotional weight as positive, negative,\
+  \ or uncertain."
+- Determine the emotional nature of described situations involving personal actions
+  and intents by discerning if the overall tone is one of positivity, negativity,
+  or ambiguity.
+- Your job is to identify the emotional quality of interactions described in terms
+  of events and intentions of people, focusing on how these reflect on sentiments.
+- Evaluate relationships between actions and intentions in presented scenarios to
+  determine whether they reveal positive feelings, negative sentiments, or ambiguity
+  in emotional interpretation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task923_event2mind_classifier
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task923_event2mind_classifier
+user_prompt_template: '{task_def}
+
+
+  {problem}'

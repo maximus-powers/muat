@@ -1,0 +1,133 @@
+assistant_prefill: ''
+descriptions:
+- You will engage in a critical thinking exercise where you evaluate one main assertion
+  and sift through three response choices, selecting one that disputes or contradicts
+  it directly.
+- You'll evaluate a statement's essence and then assess three sentences against it.
+  The challenge lies in accurately recognizing which option presents a conflicting
+  idea.
+- You will read a statement and then choose the sentence that presents an opposing
+  idea. This task requires attention to detail and an understanding of nuances in
+  language.
+- You will be tasked with identifying disagreement within provided choices relative
+  to a given statement. Clear thinking and comprehension are key for success here.
+- You will identify contradictions by examining a statement alongside multiple choices.
+  Being able to connect ideas will help you find the most opposing statement.
+- You will be presented with a statement, and it's your responsibility to identify
+  the countering argument from several choices, putting your reasoning to work.
+- This exercise involves carefully reading a statement and selecting another sentence
+  that provides a viewpoint or assertion that contradicts it.
+- Diving into this task means navigating through statements and choices, seeking out
+  contradictions that demand precision in language use and critical evaluation skills.
+- Involves the analysis of a statement to uncover which among the chosen options stands
+  in opposition. It demands clarity of thought and precision in language understanding.
+- Your job is to read a statement closely and select an option that expresses an opposite
+  sentiment. This requires strong analytical skills to ensure accurate comprehension.
+- The exercise involves understanding a core statement then selecting among options
+  for one that inaccurately portrays that essence, testing your ability for thorough
+  analysis and comprehension.
+- The task involves comprehension skills as you separate statements into their core
+  messages and seek out written responses that diverge from those messages.
+- This task involves interpreting statements and analyzing choices for contradiction,
+  demonstrating proficiency in comprehension and logical analysis.
+- Your task is to identify a statement that contradicts a given assertion in a clear
+  manner, requiring you to analyze the relationships between statements.
+- This task requires identifying disagreement by evaluating a given statement alongside
+  possible contrasting sentences. A strong grasp of language is beneficial for uncovering
+  discrepancies.
+- This task requires reading comprehension as you seek out opposing ideas within provided
+  sentences in relation to an overarching statement.
+- Delve into understanding statements and assess options for conflicting messages,
+  honing your critical analysis skills through this interpretative exercise.
+- The goal is to assess a statement carefully and pinpoint the choice that directly
+  conflicts with or negates the original statement's claim.
+- Use your understanding of language to analyze a statement and its choices. Your
+  mission is to select the sentence that does not align with the initial claim.
+- The process demands careful reading skills, where your goal is to find expressions
+  that contradict assertions made in the primary statement provided.
+- Your responsibility is to analyze statements for disagreement. You must understand
+  complex ideas and select which supporting sentence does not correspond with the
+  initially provided thought.
+- In this challenge, you're evaluating textual content for logical inconsistencies
+  by distinguishing which sentence among several does not align with or supports an
+  opposing stance to a provided statement.
+- Engage with a statement provided and determine which of the three choices does not
+  align with it, requiring you to interpret language and meanings effectively.
+- This task requires you to analyze a statement and identify the sentence that contradicts
+  it. Your understanding of the nuances in meaning will help you distinguish the disagreement.
+- You must carefully read an assertion and then identify which of the accompanying
+  sentences directly opposes it, showcasing both your reading comprehension and logical
+  analysis skills.
+- Engage metacognitively with presented statements and options. Your job is unveiling
+  discrepancies where one choice does not match or conflicts with the sentiment of
+  another.
+- This task tests your ability to think critically about written content by identifying
+  which option does not fit the sentiment or claim made in the original statement.
+- The task involves understanding a main idea presented in a statement and then finding
+  which of the provided sentences conflicts with that idea. Language comprehension
+  is essential here.
+- The objective is to evaluate the provided choices and select the one that clearly
+  disagrees with a given statement, showcasing your understanding of meaning and context.
+- Your mission is to read through choices related to a particular statement and accurately
+  indicate which one presents an opposite view or idea.
+- Your job is to assess the truthfulness of a provided statement against three potential
+  responses. Identifying the option that disputes the original claim requires careful
+  reading and reasoning.
+- In this task, engage with statements and multiple sentences to ascertain which one
+  diverges from the original assertion, focusing on your ability to recognize logical
+  contradictions.
+- This task challenges you to think critically about language and meaning by identifying
+  which of the options presents an opposite view of the initial statement.
+- You must judge one statement against three options and recognize which one does
+  not align with it. This requires evaluating semantics closely to understand the
+  different viewpoints presented.
+- "In this task, you\u2019ll confront statements alongside various potential rebuttals.\
+  \ Choose the one that disagrees at its core, which tests your recognition of opposing\
+  \ perspectives."
+- This task requires you to read a statement carefully and analyze three different
+  sentences to find one that presents an opposing viewpoint or disagreement. Analytical
+  skills are essential here.
+- Your task is to assess a statement and identify the response that opposes or contradicts
+  it, demonstrating critical thinking and comprehension.
+- You will be given a statement and three possible responses. Your goal is to select
+  the response that clearly contradicts the statement, showing your comprehension
+  of nuances in meaning.
+- This activity challenges you to analyze a foundational idea presented in a statement
+  and find another sentence that counters it effectively.
+- Your challenge is to interpret a statement and sift through multiple choices to
+  find one that clearly conflicts with it. Attention to detail is crucial for success
+  here.
+- The goal is to read a sentence that makes a claim, followed by several responses.
+  Determine which response contradicts that claim, exercising your analytical judgment
+  throughout the process.
+- You will engage with a central idea expressed in a statement and assess three alternatives
+  to find which one clearly expresses an opposing viewpoint, requiring careful interpretation
+  of language.
+- Evaluate how well various sentences correlate with an original assertion. Focus
+  on identifying which one presents an incongruent position regarding the main idea
+  expressed in the statement.
+- In this task, you evaluate a statement and identify which of several choices contradicts
+  it. Your understanding of language and contradiction is key to succeeding.
+- This task focuses on interpretation and contradiction by asking you to analyze a
+  claim alongside potential contrary statements, testing your ability to identify
+  incongruence.
+- In this task, you are tasked with identifying which choice contradicts the main
+  assertion of a given statement. It tests your ability to discern opposing viewpoints
+  effectively.
+- In this task, you need to analyze a statement and identify which of the provided
+  sentences opposes the main idea. Critical thinking and comprehension skills are
+  essential to recognize contradictions.
+- Engage your analytical skills to compare a statement with provided choices. Look
+  for the sentence that contains an idea contrary to the statement's main point or
+  context.
+ds_kwargs:
+  path: Lots-of-LoRAs/task202_mnli_contradiction_classification
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task202_mnli_contradiction_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to carefully extract meaningful sentences or phrases from an assigned
+  text that directly respond to the questions posed. You'll sharpen your analytical
+  skills while doing so.
+- This task centers around identifying essential details in paragraph form and selectively
+  quoting them as answers. Be keen on how various segments relate back to questions.
+- The purpose of this task is to comprehend and summarize key details from a passage
+  in response to specific questions posed about that content.
+- This task requires skillful reading comprehension as you are asked to extract concise
+  answers from passages. Each response should be derived from the exact wording found
+  within.
+- "You\u2019re expected to read a short passage and pinpoint specific information\
+  \ that answers a corresponding question. This requires critical thinking and reading\
+  \ for detail, as you'll need the most relevant part of the text."
+- The challenge lies in analyzing written content to unearth pertinent details that
+  provide answers based on given inquiries about that text.
+- The task requires understanding a reading passage and pulling out specific phrases
+  that answer questions, emphasizing clarity and accuracy.
+- You are tasked with assessing a written passage to discover specific details in
+  answer to given questions. The aim is to find accurately worded responses within
+  the text itself.
+- In this undertaking, you will highlight essential pieces of information within passages,
+  discerning those snippets that most logically fulfill the requirements of the questions.
+- The task is about thorough reading of passages followed by locating and retrieving
+  clear, concise answers embedded in the text itself pertaining to posed inquiries.
+- You will examine passages and respond to questions by pinpointing exact phrases
+  within those passages, ensuring that your selections directly address the questions
+  asked.
+- In this assignment, you will read a passage and find the precise wording that directly
+  relates to the question asked. Understanding the text well is crucial for identifying
+  the correct section to quote.
+- Your focus will be on connecting the information within a reading passage to specific
+  queries posed. You need to identify substantial text that serves as an answer.
+- The task involves reading a passage and extracting the specific text that directly
+  answers a given question. You need to find the most relevant phrase without adding
+  any extra information.
+- In this activity, your goal is to analyze a provided passage and identify the exact
+  segment of text that responds correctly to a posed question. Focus on clarity and
+  accuracy in your selection.
+- You will explore passages for succinct statements that answer questions formulated
+  based on the content, showcasing your reading and reasoning abilities.
+- Your role in this task is to summarize comprehension by identifying and citing the
+  shortest relevant text span that answers a posed question clearly.
+- The goal here is to demonstrate your understanding of written English by identifying
+  exact language in passages that provides clear answers to particular questions.
+- You will need to review each passage critically and fetch precise textual spans
+  that directly correlate with the posed questions for resolution.
+- In this task, focus on identifying the part of the provided passage that answers
+  a specific question accurately. Familiarity with scanning for keywords and phrases
+  will aid in your success.
+- You need to utilize your reading skills to find short, relevant portions of text
+  in answer to questions while ensuring accuracy and relevance.
+- Your role is to read a passage and pull out a key piece of information that addresses
+  a specific question, ensuring that the answer is taken verbatim from the text.
+- This activity is about comprehending written material and effectively locating the
+  exact text needed to address a given question.
+- The task involves extracting a precise phrase from a given text that directly addresses
+  a specific question, showcasing comprehension of reading material.
+- This assignment tests your ability to comprehend written passages by requiring you
+  to cite specific text segments that logically answer given questions.
+- You will analyze a given text passage to identify direct phrases or sentences that
+  specifically respond to a related question.
+- You will read a provided passage and find the shortest continuous excerpt that answers
+  a given question, ensuring it is accurate and directly relates to the information
+  presented.
+- The goal here is to read a passage closely and identify a focused answer to a specific
+  question using the most relevant part of the text. This requires both comprehension
+  and summarization skills.
+- The task is centered around extracting textual evidence from passages, guiding you
+  in finding specific phrases or sections that effectively answer inquiries.
+- The task involves reading a provided passage and identifying a specific text segment
+  that directly answers a given question related to the content of that passage.
+- In this task, you need to sift through a passage to locate the most straightforward
+  text segment that can clearly answer the given inquiry.
+- The goal is to carefully read a provided passage and effectively identify snippets
+  of text that accurately fulfill the information needs outlined in accompanying questions.
+- The exercise emphasizes comprehension by requiring you to sift through paragraphs
+  and find succinct, accurate responses that quote directly from the material presented.
+- You are tasked with comprehending passages and identifying direct quotes or text
+  spans that fulfill specific question requirements.
+- This task focuses on finding brief excerpts in a passage that serve as accurate
+  answers to questions, necessitating careful attention to the text's details.
+- You'll be working with written material, identifying brief segments of text that
+  effectively satisfy each question's intent and requirements.
+- Engage with a passage of writing, discerning the essential phrases or sentences
+  that aptly address the queries related to that text.
+- The assignment requires you to engage with a textual passage and extract the smallest
+  continuous sequence of words that directly resolve the question presented.
+- You will read a short text and then respond to questions related to that text by
+  providing the exact wording found in it. This involves careful reading and comprehension
+  skills.
+- This task tests your comprehension skills by asking you to identify relevant information
+  in a provided text that resolves the given question.
+- This task tests your ability to read and interpret passages, necessitating the identification
+  of exact phrases or sentences that address the given questions.
+- The objective is to engage in critical reading by recognizing which segments of
+  the text contain the direct answers needed for the questions posed.
+- This involves analyzing written content and responding accurately to comprehension
+  questions by selecting the most appropriate text excerpts from the provided material.
+- This task centers on reading comprehension, where you must locate succinct text
+  segments that accurately respond to specific questions based on the provided reading
+  material.
+- In this activity, you are asked to find explicit answers within written material
+  in response to focused inquiries, ensuring textual fidelity as you draw upon concise
+  segments.
+- This challenge emphasizes your ability to read closely and choose exact expressions
+  from a given text that effectively respond to targeted queries.
+- This task focuses on reading comprehension where you must identify and extract short,
+  continuous segments of text that directly respond to posed questions.
+- The task involves discerning key information from a text, ensuring that you identify
+  the shortest relevant portion that serves as an answer.
+ds_kwargs:
+  path: Lots-of-LoRAs/task075_squad1.1_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task075_squad1.1_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

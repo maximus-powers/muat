@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- You will interpret situational data from sentences and critically evaluate answer
+  options based on your comprehension of those situations.
+- Evaluate contextual clues within a sentence, ensuring that you align your answer
+  with the situation at hand as outlined in the corresponding question.
+- Analyze the context given in the sentence, and use your comprehension skills to
+  determine the correct response to the related question posed.
+- You are tasked with drawing conclusions from a narrative and determining which answer
+  choice correctly addresses the question posed about that narrative.
+- You will examine succinct narrative statements linked to particular queries. Your
+  role is to apply analytical reasoning skills in order to determine which response
+  accurately represents an understanding of those narratives.
+- By examining elements of cause and relation in the narration, derive what logically
+  follows in response to the accompanying question asked afterward.
+- For this task, you must read about an event or situation, consider a related question,
+  and select the answer that logically fits with the details given in the sentence.
+- Assess the narrative or description given in the sentence and apply your understanding
+  to select an answer that best fits the question being asked.
+- The objective here is to engage with descriptive sentences combined with questions
+  about them. You need to draw from your comprehension of these sentences to select
+  an appropriate response from two viable options.
+- You'll engage with narrative statements about various subjects or scenarios and
+  need to respond correctly to associated questions by discerning which of two options
+  is more fitting according to what you've read.
+- "You\u2019ll analyze concise narrative descriptions and determine logical relationships\
+  \ that lead you to accurate responses for associated inquiries."
+- This activity requires close reading and comprehension skills as you examine a situation
+  described in a sentence, then infer the correct answer for an ensuing question.
+- Utilize your comprehension skills to assess a statement and its inquiry, then choose
+  the answer that logically aligns with the information presented.
+- This task involves analyzing a scenario presented in a sentence, and then solving
+  a question related to that scenario using logical reasoning.
+- Given a statement and a question derived from it, your objective is to choose the
+  correct answer out of two possibilities, utilizing your critical thinking skills
+  to assess which fits best based on the content.
+- You need to read a sentence, understand the context, and then answer a question
+  that tests comprehension based on that context.
+- Use analytical skills to extract necessary information from a statement in order
+  to answer a question accurately. Attention to detail is critical here.
+- You'll engage with sentences that provide insights into specific subjects, along
+  with questions that challenge your interpretive skills. The aim is to find which
+  of two responses correctly reflects your understanding of what has been shared.
+- In this task, you'll analyze statements reflecting different circumstances or items
+  and answer questions that test your knowledge based on those descriptions, choosing
+  between two possible answers.
+- You are tasked with connecting insights from a given sentence to answer a question
+  about it correctly.
+- The goal is to examine a brief narrative, consider an associated inquiry, and derive
+  the answer from the available choices through careful inference.
+- Engage with a descriptive sentence and its related question, focusing on understanding
+  relationships or attributes to select the right answer.
+- You are tasked with interpreting given sentences that describe specific scenarios.
+  Use your reasoning skills to assess who or what aligns best with the question asked.
+- You will interpret descriptive scenarios and leverage critical thinking to match
+  them with appropriate responses, demonstrating awareness of cause and effect.
+- You'll interpret a small passage and its query to find the most logical answer amongst
+  options. Clear focus on key details will aid in reaching an informed decision.
+- Read through the configurable elements of a provided statement and use that understanding
+  to enlighten your answering process for a question.
+- You are required to extract relevant information from a scenario described in a
+  sentence to inform your response to an associated question.
+- Engage with presented scenarios through careful reading and thoughtful consideration,
+  aiming for clarity in determining precise answers related to given questions.
+- Assess the context of a sentence along with its associated question and determine
+  which response best matches that situation.
+- You will engage with a scenario presented in a sentence and use reasoning to choose
+  the answer that most accurately reflects the situation described.
+- Read each given situation carefully and respond appropriately based on your understanding
+  of context presented alongside an associated question.
+- The task requires you to examine a brief description or scenario and respond to
+  a follow-up question. By analyzing the provided information, you will select the
+  most fitting answer from two alternatives.
+- Read each provided scenario carefully, then determine which response corresponds
+  accurately with what has been described in relation to the question.
+- This exercise involves drawing conclusions from brief provided context in order
+  to choose between two discrete statements that answer a follow-up question.
+- "You\u2019ll assess context from descriptive sentences and apply critical thinking\
+  \ skills to determine correct answers for posed inquiries that relate back to that\
+  \ context."
+- You will assess the details presented in a sentence and apply critical thinking
+  skills to determine which answer best represents the truth of the situation described.
+- This task focuses on understanding scenarios from written text and using analytical
+  thinking skills to generate appropriate answers to specific questions.
+- Your mission is to delve into a short paragraph, glean insights, and use them to
+  find which provided option corresponds correctly with the inquiry made.
+- Your job is to consider the details in the provided sentence and answer the question
+  based on what you infer. This requires you to think critically about the context
+  and relationships illustrated.
+- This task involves reading a brief scenario followed by a related inquiry. You will
+  need to utilize deductive reasoning skills to reflect upon what has been presented
+  and derive an appropriate response.
+- Use analytical thinking to dissect provided information through sentences and correlate
+  logical connections to formulate responses accurately.
+- This task involves understanding a brief scenario captured in a sentence, then applying
+  that understanding to choose which answer fits best with the follow-up question.
+- This exercise focuses on evaluating short descriptions and determining connections
+  or outcomes based on them, requiring interpretive reading abilities.
+- You will be tasked with interpreting a short piece of text and answering a follow-up
+  question by reasoning through the details provided.
+- You will read a short statement and a question, then determine which answer option
+  is correct by evaluating the information contained in the sentence.
+- Interpret the information contained within a brief description, focusing on identifying
+  relationships or outcomes presented, and use this to formulate your answer.
+- Assess information from a scenario described in words and determine how it connects
+  to clarify an asking point through appropriate selection.
+- Utilize comprehension skills on a short passage of text to respond meaningfully
+  to related inquiries posed within the structure.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1378_quarel_correct_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1378_quarel_correct_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

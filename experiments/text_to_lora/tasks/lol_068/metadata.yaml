@@ -1,0 +1,125 @@
+assistant_prefill: ''
+descriptions:
+- Read through a short narrative and carefully revise the middle segment so that it
+  contradicts either the tone or details established in the other two parts.
+- Review structured stories and make limited alterations in their midpoints, causing
+  noticeable disparities between what happens in the beginning and at the end.
+- This task focuses on storytelling skills, where you adapt a specific part of a narrative
+  to disrupt its flow or logic without losing the essence of the original text.
+- "You will rewrite a pivotal segment in a three-part tale so that it introduces improbability,\
+  \ ensuring any edits made remain closely tied to the overall storyline\u2019s themes."
+- Your role is to revise specific parts of given narratives, creating subtle modifications
+  to introduce unconventional elements that disrupt the flow and credibility of the
+  stories as intended.
+- Your task is to read a short story consisting of three parts and make subtle changes
+  to the middle part to create an unlikely outcome.
+- Use your understanding of storytelling dynamics to identify potential discrepancies
+  in character arcs or plot progression through small edits in the story's middle.
+- Engage in creative writing by taking an existing story framework and manipulating
+  one part of it, aiming for a result that undermines what comes before and after.
+- You will be presented with a narrative consisting of a beginning, middle, and end.
+  The goal is to slightly change the middle part so that it conflicts with the overall
+  storyline.
+- The task involves reading a short story with a clear beginning, middle, and end.
+  Your goal is to alter the middle section in a way that makes the whole story seem
+  improbable or unusual.
+- "You\u2019ll engage with storytelling by modifying a specific section within a structured\
+  \ narrative, aiming for changes that render the entire plot less believable while\
+  \ maintaining proper grammar."
+- This task requires you to analyze a story's structure and identify how altering
+  just one sentence can affect the realism of the entire narrative.
+- The goal is to take a story and tweak the middle part slightly, which should lead
+  to an outcome that feels unusual or inconsistent with the rest of the tale.
+- Engage with the given narrative by making slight amendments that lead to an unexpected
+  or implausible outcome in the storyline.
+- Analyze compact narratives and transform middle sections to make them unravel or
+  stand out as improbable when juxtaposed against beginnings and endings.
+- Your job is to creatively adjust the middle of a narrative to render its overall
+  plot less believable while maintaining grammatical correctness.
+- This task challenges your creativity and comprehension skills, requiring you to
+  alter a specific portion of a story while keeping grammatical integrity intact.
+- The task focuses on modifying the middle part of a three-part story. You must ensure
+  that your changes introduce an unlikely element, creating an inconsistency in the
+  narrative flow.
+- The task involves evaluating a short story and making minor adjustments to the middle
+  part so that the overall narrative becomes less believable or inconsistent.
+- You will delve into a three-part story, tweaking its center to generate outcomes
+  that clash with what is expected based on the beginning and ending parts.
+- This job asks you to preserve the essence of a three-part story while slightly modifying
+  its middle section. These changes should lead to an inconsistency that stands out
+  against other elements.
+- You are presented with a short story consisting of three sections. Modify the central
+  section to make the entire story seem less believable or logical.
+- The goal is to take an existing story and revise its middle part in minimal ways
+  that contradict or create confusion about its overall direction.
+- Your focus will be on manipulating storytelling elements by adjusting intermediary
+  sections of tales to fabricate unlikely scenarios among their components.
+- The task requires you to maintain grammatical integrity while modifying a middle
+  portion of a three-part tale, disrupting logical expectations established in surrounding
+  sentences.
+- You're tasked with modifying a segment of a given story so that the events become
+  improbable. This requires an understanding of context and coherence in storytelling.
+- This task challenges you to rework the middle section of a story so that it contradicts
+  or conflicts with the other parts. Your modifications should be subtle and relevant
+  to the context of the entire tale.
+- In this activity, you will be working with a structured story. Adjusting the middle
+  part should introduce inconsistency or improbability within the narrative framework.
+- The focus here is on storytelling; you have to find points in the middle part that,
+  when changed slightly, can lead to an improbable outcome in the story.
+- Engage with a story where you must take the middle part and tweak it. The aim is
+  to introduce improbability, making it less believable while still keeping the grammatical
+  integrity of the sentence.
+- You will engage with characters and events within their respective contexts, creating
+  changes in the storyline that lead to ambiguity or absurdity in outcomes.
+- You'll be examining a brief story and will need to rephrase a key part to challenge
+  the storytelling's credibility, making it appear less realistic.
+- The task involves analyzing a three-part story and making minor alterations to the
+  middle section to create inconsistencies or improbabilities within the narrative.
+- Your task is to manipulate the central portion of a three-part story so that it
+  appears unlikely, altering its relationship with both the context set by the beginning
+  and resolution at the end.
+- The objective is to take a given story and brainstorm alterations in its mid-section
+  that turn the narrative unlikely while keeping it cohesive and relevant to the overall
+  message.
+- You need to think critically about a story's structure and apply slight modifications
+  to its middle segment, aiming to generate a plot twist that deviates from the expected
+  outcome.
+- "This activity involves analyzing a simple plotline and crafting minor revisions\
+  \ to its central premise, resulting in contradictions or unusual circumstances for\
+  \ the plot\u2019s resolution."
+- "This task challenges you to think critically about story elements by changing one\
+  \ segment so that it doesn\u2019t align with the beginning or ending narratives."
+- This exercise centers on understanding story dynamics, as you propose slight alterations
+  in one segment and explore their implications on narrative believability.
+- You are tasked with taking a structured narrative and subtly changing the middle
+  section so that it leads to an outcome that feels unrealistic or disconnected from
+  the plot.
+- This exercise involves taking a coherent story and twisting its central part so
+  that it contradicts or makes the storyline appear unrealistic.
+- In this exercise, you'll explore how slight modifications to a central section of
+  a narrative can impact the overall believability, requiring careful attention to
+  both language and context.
+- You are tasked with rewriting the middle of a three-part narrative. The change you
+  make should create inconsistencies in the story while remaining within grammatical
+  and contextual limits.
+- You must manipulate narrative elements subtly enough that they maintain proper grammar
+  but ultimately lead to an improbable storyline when assessed as a whole.
+- "You'll be focusing on making tiny adjustments within a narrative\u2019s structure\
+  \ that alter its plausibility, offering insights into storytelling techniques."
+- You will analyze a framework of a short story and delicately tweak its middle section
+  to create inconsistencies that alter how the tale is perceived by readers.
+- This exercise involves using language creatively to produce variations in a narrative
+  that can undermine its coherence and flow.
+- In this activity, you will receive a three-part story. You must adjust the middle
+  section just enough so that it disrupts the overall coherence or logic of the tale.
+ds_kwargs:
+  path: Lots-of-LoRAs/task068_abductivenli_incorrect_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task068_abductivenli_incorrect_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

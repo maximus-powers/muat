@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to extract meaning from a sentence and use that understanding to
+  correctly answer a specific inquiry regarding that information.
+- Analyze the information given in the sentence and interpret it to determine which
+  answer choice is correct based on your comprehension.
+- Your task involves connecting ideas presented within sentences to broader themes
+  or connections when answering corresponding questions.
+- Engage with the context offered in a sentence and use critical thinking to identify
+  which option best resolves the question asked.
+- You are tasked with interpreting a short story or statement and answering a question
+  based on your insights about what you read.
+- Analyze simple scenarios involving physical laws and mechanisms depicted in sentences
+  to correctly choose an appropriate response to any related questions raised.
+- You will evaluate a scenario described in a sentence and deduce an answer to a question.
+  This requires comprehension of the context and implications within the text.
+- Your role involves synthesizing information from a sentence with a question and
+  choosing which answer is most appropriate based on that synthesis.
+- You will critically examine the content of sentences while applying reasoning skills
+  to select answers that align accurately with each inquiry posed.
+- Interpret scenarios presented in text form while weighing your options against what
+  is inferred from those texts, aiming for clarity in your choice.
+- Examine the context of the sentence alongside the question it poses, and identify
+  the option that best fits the scenario.
+- Your task is to analyze a given statement and answer a related question by selecting
+  the most suitable option based on your understanding of physics or concepts involved.
+- This task involves interpreting information from a given scenario. Based on that
+  understanding, you are expected to draw conclusions that lead to one of two possible
+  answers.
+- Read and comprehend the given sentence, then use deductive reasoning to select the
+  answer that best fits the inquiry presented in the question.
+- Delve into the meaning of sentences presented alongside questions and draw conclusions
+  based on your interpretation of that information.
+- Reflect on the details from the sentence in order to provide an answer that truly
+  aligns with the concepts at play in relation to motion and forces described.
+- The exercise centers around reading comprehension; interpret the ideas conveyed
+  in a sentence to resolve questions about them effectively.
+- Comprehend the scenario laid out in a sentence and leverage your reasoning ability
+  to find out which answer best responds to a relevant question.
+- You will engage with written content, interpreting it to answer questions that explore
+  its meanings and conclusions based on critical thinking skills.
+- You are to comprehend and analyze a brief context, then make an informed choice
+  that accurately reflects the details conveyed in that context.
+- Utilize critical thinking skills to process the information in the sentence and
+  relate it to the question posed for a correct answer.
+- Read a sentence that sets up a specific context, then answer a question based on
+  your understanding of that context. Assess which option best fits.
+- Utilize your comprehension skills to process a statement and its related inquiry,
+  then pinpoint which of the two options responds accurately.
+- You will engage with written scenarios to distill essential points, utilizing those
+  insights to choose an appropriate answer for each query.
+- You will be reading descriptive sentences and drawing upon your analytical abilities
+  to identify answers that are consistent with what you read.
+- Leverage your reading skills by interpreting provided texts, enabling you to answer
+  questions with confidence grounded in your understanding of what you read.
+- Leverage your analytical skills as you read a brief statement and then decide on
+  the correct answer regarding the fact or scenario described.
+- From the sentence and the question asked, deduce which option is more accurate by
+  interpreting the information given.
+- Examine the details in the sentence to find which option best answers the posed
+  question, relying on knowledge of forces or physical properties mentioned.
+- Using logic and clear reasoning related to physics topics covered in the statement,
+  infer which option offers the right answer based on your understanding.
+- Interpret the details in a statement alongside a related inquiry, aiming to select
+  the option that best aligns with what you've read.
+- In this task, interpret given information about physical properties or forces, then
+  identify which answer appropriately addresses the specific question related to that
+  information.
+- Evaluate content provided in textual form along with a relevant question, pinpointing
+  which answer correlates well with understanding gained from the text.
+- Engage with concise statements about physical interactions and apply your knowledge
+  of science to choose an accurate answer based on those descriptions.
+- Your engagement involves forming conclusions based on narrated experiences in short
+  sentences while solving questions related to those experiences.
+- The aim is to interpret sentences that describe actions or phenomena and to apply
+  logical reasoning when selecting from two answer options based on contextual cues.
+- This task focuses on reading comprehension skills, where you must evaluate provided
+  information and make an informed choice based on that data.
+- You will need to read a context sentence and answer a specific inquiry prompted
+  by it, making sure your choice reflects an understanding of the underlying scientific
+  ideas.
+- Engage with sentences describing situations, then determine which response best
+  answers an associated inquiry about those scenarios.
+- In this task, you will analyze a presented scenario and answer a related question
+  by selecting the most appropriate option based on your comprehension of the context.
+- Evaluate statements carefully before determining which option aligns most closely
+  with the insights drawn from them in response to given questions.
+- Use your comprehension of simple physical concepts to decide which response is correct,
+  considering the relevant attributes discussed in the provided text.
+- Your task involves understanding a given scenario or narrative and deducing the
+  correct answer to a question relating to it, using critical thinking and analytical
+  skills.
+- This exercise challenges you to connect insights from short texts with corresponding
+  questions, ensuring your answers make sense in context.
+- You'll process descriptive texts that lead into specific questions, ensuring your
+  choices reflect an accurate interpretation of events or properties discussed within
+  those texts.
+- Focus on deriving meaning from a short passage and aligning that meaning with an
+  appropriate answer when questioned further.
+- You will need to engage closely with the details in a sentence, allowing your comprehension
+  abilities to guide you toward making an informed choice between two responses.
+- Your role is to link details from one sentence to answer an associated question.
+  This requires comprehension and interpretation skills.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1380_quarel_correct_option_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1380_quarel_correct_option_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

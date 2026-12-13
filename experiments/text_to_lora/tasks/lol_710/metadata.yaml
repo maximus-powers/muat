@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- "The focus is on solving applied statistical problems that require integrating theory\
+  \ with practical examples\u2014from calculating differences in population proportions\
+  \ to evaluating results with confidence limits."
+- Here, you are tasked with understanding and interpreting questions about statistical
+  methods. Familiarity with correlation, probability, and hypothesis testing will
+  guide you in making accurate selections.
+- Engage with statistical questions that ask you to infer results based on sample
+  data. Your existing knowledge of statistical tests and their outcomes will help
+  guide your reasoning process.
+- Your focus will be on understanding relationships between variables in statistics,
+  such as how increased samples can tighten confidence intervals.
+- Engage critically with multiple scenarios about data collection and interpretation
+  in order to demonstrate a comprehensive grasp of high school-level statistics.
+- Engage with problems that require a solid grasp of statistics as you assess the
+  strength of evidence behind claims made from sample data.
+- Engage with questions about statistical methods, where you'll evaluate different
+  hypotheses, data distributions, and assumptions.
+- Assess the appropriateness of different statistical techniques for various research
+  contexts by applying your understanding of foundational statistics.
+- This is a chance to showcase your ability to connect theoretical aspects of statistics
+  with practical scenarios that illustrate those concepts.
+- The task involves evaluating statistical scenarios and concepts. You need to apply
+  your knowledge of statistics to determine the correct interpretation or conclusion
+  from the provided information.
+- Your role is to leverage your knowledge of statistics to analyze sample studies
+  and results. Expect to encounter questions regarding assumptions needed for different
+  statistical tests or interpretations relevant to data analysis.
+- Analyze the implications of various statistical methods, focusing on construct validity
+  and how different variables can affect results in studies.
+- You will examine hypothetical situations related to statistics, needing to differentiate
+  between correct and incorrect statements based on learned concepts.
+- The task involves answering multiple-choice questions related to statistics. You
+  need to apply your knowledge of statistical principles and concepts to identify
+  correct statements or interpretations.
+- The focus here is on using statistical reasoning to identify why certain analyses
+  are applicable or not in different experimental designs.
+- Use your knowledge of statistical concepts to critically analyze experiments, focusing
+  on outcomes related to hypotheses and data comparisons.
+- Prepare to investigate questions that delve into the heart of hypothesis testing
+  in statistics. Applying foundational concepts like standard deviation, means, and
+  t-tests will be essential in making determinations.
+- Apply your understanding of statistical analysis to determine outcomes based on
+  experimental results or survey findings in various scenarios.
+- You will delve into statistics-related questions that require a calculation of probabilities
+  and the application of diverse testing methods to drive conclusions.
+- You are required to navigate through potential scenarios utilizing your foundational
+  understanding of how statistics works in practical applications.
+- This task requires the application of high school-level statistics knowledge, particularly
+  in understanding how sample analysis can lead to conclusions about larger populations.
+- Your task involves selecting accurate statements from given options related to high
+  school statistics. Understanding the nuances of statistical analysis will significantly
+  contribute to achieving the correct results.
+- You are tasked with interpreting situations that involve probability, averages,
+  and statistical calculations to identify correct assertions.
+- You will be applying your knowledge of statistics to analyze hypothetical situations
+  involving grades and exam scores or customer satisfaction levels over different
+  products in survey studies.
+- In this task, you will bridge theoretical statistics with practical examples, evaluating
+  how different statistical measures relate to real-life data scenarios.
+- Enrich your ability to interpret quantitative data by engaging with problems that
+  require a solid grounding in high school statistics concepts.
+- You will explore concepts like probability and distribution in statistics, applying
+  these ideas in real-world-like situations presented through questions.
+- The task involves applying statistical concepts to analyze questions based on data
+  distributions, hypothesis testing, and confidence intervals. You will need a good
+  understanding of statistics to interpret the scenarios correctly.
+- Your analytical skills will be put to use as you navigate through various statistics-based
+  dilemmas, drawing on essential knowledge from high school materials.
+- This task requires you to leverage your knowledge in high school statistics to solve
+  questions related to probability, data interpretation, and statistical significance
+  while using principles of normal distribution and hypothesis testing.
+- This exercise challenges you to interpret data from various test situations within
+  statistics. Synthesizing information from different parameters is key to cracking
+  these problem statements successfully.
+- This exercise challenges you to think critically about fundamental statistical principles.
+  You must analyze given situations and recognize factual statements versus misconceptions.
+- Engage with high school-level statistical questions where you apply reasoning about
+  averages, probabilities, and z-scores to determine truthfulness of claims.
+- "The goal here is to interpret several statistical scenarios accurately. You\u2019\
+  ll need to draw upon your knowledge of mathematical probabilities and empirical\
+  \ research methods to inform your choices."
+- Your job is to analyze statistical situations and make informed decisions based
+  on data characteristics and the implications of sampling sizes.
+- This task focuses on evaluating hypotheses, understanding sampling distributions,
+  and applying the central limit theorem within various contexts.
+- Your responsibility is to assess questions related to high school statistics. This
+  may involve probability calculations, assessing sample distributions, or understanding
+  statistical tests.
+- You are tasked with interpreting the results from studies and determining their
+  significance in everyday contexts through proper statistical techniques.
+- The essence of this task involves interpreting various statistical outputs and their
+  implications in real-world contexts. You'll navigate questions that require critical
+  thinking around sample sizes, distribution laws, and result validation.
+- Delve into the nuances of statistical analysis where you'll consider factors like
+  normal distribution, sample proportion spread, and mean comparisons.
+- This task engages with crucial elements of statistics including sampling methods
+  and distribution characteristics. You'll work through different scenarios where
+  proper analysis leads you toward a correct conclusion.
+- In this task, you will answer questions about high school-level statistics. It requires
+  an understanding of sampling methods, probability, and data interpretation.
+- Reflect on key statistical principles as you explore how they apply to various experimental
+  designs and data interpretations within given scenarios.
+- Analyze statistical scenarios where you must interpret data results based on given
+  parameters. Utilizing your knowledge of statistics will allow you to discern the
+  relationships between sample populations effectively.
+- Your task involves using analytical skills to navigate questions centered around
+  statistical terms and apply appropriate reasoning to arrive at valid insights.
+- The task challenges you to apply statistical reasoning across differing scenarios
+  that address effects of studying behaviors on exam performance or consumer satisfaction
+  measures between competing brands.
+- The task involves evaluating statistical scenarios and determining appropriate methods
+  or outcomes based on provided data.
+- This task requires you to analyze statistical scenarios and determine the correct
+  answers based on your understanding of statistical theories.
+ds_kwargs:
+  path: Lots-of-LoRAs/task710_mmmlu_answer_generation_high_school_statistics
+  split: train
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task710_mmmlu_answer_generation_high_school_statistics
+user_prompt_template: '{task_def}
+
+
+  {problem}'

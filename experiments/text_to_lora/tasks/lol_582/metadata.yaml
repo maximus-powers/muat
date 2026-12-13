@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Solve straightforward queries by identifying notable names, dates, or facts that
+  are relevant to the asked question.
+- The task consists of answering straightforward questions by sharing relevant facts
+  shortly and concisely.
+- Your task involves answering factual questions concisely. You need to recall and
+  provide specific information based on a wide range of topics.
+- You need to deliver quick, factual responses to various inquiries, ensuring clarity
+  and precision in your answers.
+- You will respond to inquiries by supplying succinct answers derived from existing
+  factual information, emphasizing clarity and precision.
+- Respond to open-domain questions by presenting short factual responses that signify
+  a solid grasp of general knowledge.
+- For each query, your job is to summarize the answer succinctly, focusing on key
+  facts or entities.
+- Your task is to provide concise answers to open-ended questions based on factual
+  knowledge.
+- The objective is to answer different types of factual inquiries with clear and concise
+  replies.
+- This task expects you to deliver brief answers that contain essential information
+  regarding a variety of topics.
+- This task requires you to provide succinct information in response to questions,
+  reflecting your ability to draw from factual knowledge across multiple domains.
+- Your job centers around processing open-domain questions accurately and responding
+  with short yet informative answers based on facts.
+- Responding accurately to factual inquiries is crucial in this task, requiring a
+  good grasp of various subjects and the ability to condense knowledge.
+- Answer a series of general knowledge questions with succinct replies that showcase
+  your ability to recall important facts effectively.
+- Your mission is to answer open-ended questions factually and briefly, reflecting
+  an efficient grasp of diverse content areas.
+- Your responsibility is to distill questions into simple answers that convey the
+  necessary information clearly and efficiently.
+- The exercise revolves around supplying brief responses that fully satisfy the information
+  requests posed by fact-based queries.
+- Your task is to distill complex information into brief answers that address specific
+  queries with relevant facts.
+- This task centers around delivering succinct answers that address direct questions
+  about notable events or people.
+- Deliver short answers to a variety of inquiries, relying on your recall of known
+  facts and data for accurate responses.
+- Your task is to provide short, precise answers to a variety of straightforward questions
+  that rely on factual information.
+- Your mission is to accurately convey essential information in response to provided
+  inquiries while keeping your answers short and focused.
+- Respond accurately and briefly to questions rooted in factual inquiry while employing
+  your understanding of various topics effectively.
+- Provide short answers to straightforward questions that demand factual knowledge
+  across several fields.
+- Your task involves providing concise factual answers to general knowledge questions
+  without elaboration.
+- This exercise requires you to articulate compact responses to open-ended inquiries
+  using clear and factual information relevant to each question.
+- Deliver concise replies that reflect your familiarity with general knowledge, fulfilling
+  the requirements of each question raised.
+- Answer a variety of questions with a focus on clarity and conciseness, utilizing
+  your background knowledge across different fields.
+- Your challenge is to condense the essence of open-ended questions into crisp, factual
+  statements.
+- The task consists of providing quick replies to questions that test your familiarity
+  with general knowledge topics.
+- This task challenges you to provide concise responses to diverse factual inquiries
+  while maintaining clarity and accuracy.
+- Use your general knowledge and understanding of key topics to deliver focused answers
+  in a few words.
+- You will be asked questions that seek factual data, and your responsibility is to
+  present short and accurate answers without elaboration.
+- Your challenge is to identify significant facts related to presented questions and
+  articulate them clearly in a few words.
+- The challenge lies in providing accurate and brief answers to questions that cover
+  many themes, ensuring clarity while showcasing your expertise.
+- You will respond to general knowledge questions with brief answers, demonstrating
+  your ability to recall specific facts or entities.
+- You will process questions that require factual responses, delivering short answers
+  that capture the essence of the information requested.
+- This task requires you to quickly recall and state key facts in response to queries
+  from a range of subjects.
+- Provide short answers to factual inquiries, showcasing your understanding of different
+  topics while keeping responses clear and simple.
+- You will encounter a variety of factual questions, and your job is to reply with
+  minimal yet informative answers.
+- Engage in a task where you'll need to quickly provide exact answers based on verifiable
+  data from multiple areas of study.
+- Your role is to respond to straightforward questions with concise answers that reflect
+  factual information found in history, literature, or general knowledge.
+- The task is centered on retrieving essential factual information and presenting
+  it in a simplified format as responses to diverse queries.
+- Your goal is to respond succinctly to open-domain queries with clear factual insights
+  while avoiding long explanations or superfluous detail.
+- You will answer factual open-domain questions with concise responses based on your
+  knowledge and understanding of various topics.
+- Engage with open-domain questions by offering brief responses that convey clear
+  and accurate information on each subject.
+- Gather relevant facts to respond to questions accurately and succinctly, based on
+  your understanding of various subjects.
+- Provide short responses that directly answer questions, utilizing your background
+  knowledge and understanding of common facts.
+ds_kwargs:
+  path: Lots-of-LoRAs/task582_naturalquestion_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task582_naturalquestion_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

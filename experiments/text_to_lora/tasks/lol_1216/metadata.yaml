@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Analyze short event descriptions to evaluate their interdependencies. Your task
+  is to identify if the first statement causes or contributes to the situation mentioned
+  in the second statement.
+- You will be examining pairs of events for possible causation, applying deductive
+  reasoning to establish whether there is a clear link between them.
+- This activity requires careful analysis of stated events. You must judge whether
+  an action or state presented in the Head phrase results in an observable effect
+  described in the Tail phrase.
+- This exercise involves critical thinking where you'll decide if one event might
+  potentially lead to another, as indicated by two provided phrases.
+- This task involves investigating connections between two given phrases. You must
+  decide if the occurrence of one event results in or improves the other.
+- You are tasked with identifying potential cause-and-effect links within given phrases,
+  using comprehension skills to distinguish between direct influences and unrelated
+  actions.
+- Examine two related statements and conclude whether the action or situation in the
+  first phrase results in the effect noted in the second phrase.
+- This task involves assessing whether a scenario described as one action logically
+  leads to another; it challenges your reasoning skills regarding event consequence.
+- You need to evaluate two connected phrases to determine if one event causes the
+  other. This requires logical reasoning and an understanding of cause-and-effect
+  relationships.
+- You are tasked with understanding how one phrase may lead to a consequence expressed
+  in another, evaluating each pair critically.
+- Engage with the provided phrases by evaluating their meanings and relationships.
+  You need to judge whether one phrase describes a cause that affects the other.
+- Evaluate whether there is a direct connection between two stated events. Your analysis
+  will help you conclude if one meaningful statement leads to another.
+- Use your reasoning skills to evaluate phrases, deciding if what happens first logically
+  leads to what is described second.
+- "By looking into two segments involving a subject's action and its possible effect,\
+  \ discern if there\u2019s a significant connection that indicates causality."
+- This task requires exploring causal links between two fluently described events.
+  Utilize your understanding of events and their potential implications as you evaluate
+  them.
+- Evaluate pairs of phrases for causation by considering if carrying out the action
+  in the first phrase naturally leads to what occurs in the second phrase.
+- Evaluate pairs of related phrases to ascertain whether a causal link exists between
+  them. Use reasoning to establish if one leads to or affects another.
+- "Your task requires you to parse two phrases and deduce whether there\u2019s a logical\
+  \ progression from one to the other based on cause and effect."
+- Judge the linkage between two phrases by determining if the action in the Head phrase
+  produces or creates the result found in the Tail phrase.
+- This exercise requires you to interpret short sentences and discern whether a cause-and-effect
+  relation exists between them. Use your reasoning skills to analyze their connection.
+- "The goal here is to dissect relationships conveyed through two phrases and conclude\
+  \ if there\u2019s evidence that supports a cause leading to an effect."
+- In this challenge, you navigate through pairs of phrases to discern if there's a
+  causal link. The focus is on your ability to determine relationships within simple
+  statements.
+- Your role is to interpret short phrases and decide if the situation depicted in
+  the first phrase potentially leads to the outcome described in the second phrase.
+- This task focuses on causal inference; you will evaluate whether the action or situation
+  presented in the Head phrase causes the situation in the Tail phrase.
+- Delve into relationships between pairs of phrases by assessing whether the initial
+  concept can be seen as catalyzing or giving rise to what follows.
+- Examine two brief statements and decide whether an action in the first statement
+  leads to an outcome described in the second statement.
+- You will be identifying direct cause-effect relationships expressed through textual
+  phrases, where you need to extract meaning from brief scenarios.
+- In this activity, you need to determine if one phrase contributes to or causes another.
+  Understanding the implications of each phrase is essential for making the correct
+  classification.
+- The task involves assessing whether one event (the Head) leads to another event
+  (the Tail). You will analyze the relationship between the two phrases to determine
+  causality.
+- Your challenge lies in exploring how one action may influence another as represented
+  in paired phrases. Use analytical reasoning skills for accurate judgments on causation.
+- Determine whether an action presented in one short phrase has direct repercussions
+  on what happens next according to another simple statement about consequences.
+- For each pair of phrases provided, your role is to examine them closely and classify
+  them based on whether one leads to the other or not.
+- You need to consider the relationship between two phrases and decide whether one
+  phrase is a cause of the other, identifying any direct connections.
+- Here, you will look at two related phrases and consider if the first phrase logically
+  results in the second. This requires good reasoning skills to make an accurate determination.
+- Your goal is to inspect pairs of phrases and determine if there is a cause-and-effect
+  relationship between them. Consider both phrases carefully in your evaluation.
+- The task centers around understanding causal connections between two events. You
+  must analyze whether the first event logically leads to the second, requiring insight
+  into various circumstances and their outcomes.
+- You are required to think about how one event might influence or trigger another.
+  This requires discerning relationships between actions and consequences based on
+  context clues within the phrases.
+- The focus of this task is on logical connections. Assess two short phrases and evaluate
+  if they establish a cause-and-effect relationship clearly or not.
+- Consider two related phrases and analyze if one implies an effect that results from
+  another. This requires identifying cause-and-effect dynamics between them.
+- Analyze two statements and decide if the first one brings about, or influences,
+  the condition stated in the second one. Use your understanding of events and their
+  consequences.
+- Your task involves two brief statements regarding actions or events, where you will
+  deduce whether one influences or causes another. Critical thinking is essential
+  here.
+- Your mission is to dissect short phrases involving participants and see if an action
+  in one phrase (the Head) leads logically to an outcome in another (the Tail).
+- This task challenges you to think about how one event might result from another.
+  You'll need careful consideration of language and context.
+- You will explore relationships between succinct phrases concerning events and actions.
+  The key is evaluating if one situation results from or influences another.
+- You will review short phrases that describe events and need to decide if the first
+  event causes the second. This requires you to think critically about their implications.
+- Your role is to examine two related phrases and determine if the first (Head) leads
+  to or influences the second (Tail). Think about sequence and causality as you analyze
+  them.
+- In this exercise, you assess relationships between short phrases. You'll decide
+  if the event in the Head directly leads to the event in the Tail.
+- This task involves analyzing two phrases to determine if one phrase causes the other.
+  You'll need to think critically about the relationship between the events described.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1216_atomic_classification_causes
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1216_atomic_classification_causes
+user_prompt_template: '{task_def}
+
+
+  {problem}'

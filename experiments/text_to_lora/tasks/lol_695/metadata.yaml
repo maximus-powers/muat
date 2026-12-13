@@ -1,0 +1,131 @@
+assistant_prefill: ''
+descriptions:
+- Your focus will be on understanding different aspects of electrical engineering,
+  helping you choose the responses that best reflect industry practices.
+- Test your knowledge of electrical engineering by addressing questions that involve
+  critical thinking and application of theory to practice within the field.
+- In this activity, you will demonstrate your familiarity with crucial aspects of
+  electrical engineering, ensuring you can accurately address technical questions
+  relevant to the field.
+- The goal is to accurately respond to questions pertaining to items like electronic
+  devices or electromagnetic theory. A grasp of fundamental concepts in these areas
+  will guide your answers effectively.
+- The task challenges you to recall and apply key concepts from electrical engineering
+  while distinguishing among closely related answers.
+- Assess various claims about electrical engineering concepts and utilize analytical
+  skills to determine which best applies to each context presented.
+- The challenge involves recognizing and understanding key terms and functions within
+  the realm of electrical engineering, requiring integration of theoretical knowledge
+  with practical implications.
+- This exercise challenges your familiarity with electrical engineering topics, requiring
+  you to assess given scenarios and identify the most appropriate answers based on
+  technical knowledge.
+- Engage with inquiries focused on electromagnetic principles. Apply scientific reasoning
+  and technical knowledge about electricity for precise answers.
+- The project encourages a scrupulous review of concepts within electrical engineering,
+  prompting you to think deeply about the material when determining suitable answers
+  to complex questions.
+- Harness your expertise in electricity and magnetism as you tackle questions designed
+  to test your comprehension and problem-solving skills in electrical engineering.
+- Immerse yourself in a series of inquiries focused on electrical engineering concepts
+  that necessitate an informed decision-making process regarding which answers are
+  accurate.
+- Engage with fundamental electrical engineering queries that require you to reflect
+  on your knowledge of electrical devices, circuits, and systems.
+- Here, you will encounter inquiries touching on various aspects of electrical engineering.
+  Recognizing key principles will be crucial in discerning the correct answers presented.
+- This task involves answering questions regarding electrical engineering concepts.
+  A strong understanding of electrical principles and terminology is required to select
+  the right answer.
+- You will utilize critical thinking skills to navigate through inquiries about electrical
+  engineering, using reasoning based on established principles to identify accurate
+  information.
+- The task centers on evaluating questions about electrical engineering, necessitating
+  a solid grasp of theoretical and practical aspects of the field to arrive at correct
+  conclusions.
+- You are tasked with applying your understanding of electrical engineering concepts
+  to answer multiple-choice questions that cover a variety of relevant topics.
+- The task centers on familiarizing yourself with electrical engineering concepts
+  and utilizing that knowledge to navigate through various related statements.
+- Your task is centered around synthesizing knowledge from electrical engineering
+  to effectively match precise definitions or descriptions with the appropriate questions.
+- The task involves synthesizing information from the realm of electrical engineering
+  to find solutions to specific technical questions presented.
+- "In this exercise, you\u2019ll use theoretical knowledge coupled with problem-solving\
+  \ skills in electrical engineering to navigate through targeted questions effectively."
+- Analyze a variety of topics in electrical engineering through challenging questions
+  that require not only recall but also an ability to synthesize information across
+  different areas of study.
+- You will tackle questions centered on the principles and applications of electrical
+  engineering. This demands a solid grasp of both theoretical concepts and practical
+  applications.
+- This exercise tests your understanding of essential aspects of electrical engineering,
+  focusing on identifying correct relationships or definitions among multiple options.
+- Engage with questions that challenge your understanding of circuits and electronic
+  systems within the field of electrical engineering. Your analytical reasoning will
+  be key to finding the solutions.
+- Your challenge is to respond correctly to technical inquiries related to aspects
+  of electrical engineering. An understanding of device functionality, signal processing,
+  and core engineering principles will be necessary.
+- Apply fundamental electrical engineering principles to a set of questions, demonstrating
+  your ability to connect theory with practice in generating accurate answers.
+- Rely on your foundational knowledge of electrical systems to sift through different
+  questions and select responses that accurately reflect principles within the field.
+- Each question presents a scenario or concept related to electrical engineering that
+  tests your analytical skills and command over applicable laws and theories in the
+  discipline.
+- Delve into questions related to electrical engineering topics, utilizing logical
+  reasoning and conceptual insights to derive the correct answers.
+- Prepare to address questions steeped in electrical engineering knowledge. Recognizing
+  fundamental principles and definitions is crucial for navigating this challenge
+  successfully.
+- You will engage with questions related to the principles and applications of electricity
+  and electronics, necessitating an analytical approach to determine the correct responses.
+- You are tasked with answering inquiries based on your understanding of electrical
+  engineering scenarios. Relating these queries to your existing knowledge base is
+  critical for success.
+- Analyze questions based on electrical engineering disciplines and concepts, using
+  critical thinking skills informed by your understanding of electronics.
+- Use your understanding of electrical principles and devices to respond correctly
+  to questions that challenge your grasp of the subject matter.
+- You will tackle inquiries centered on the principles of electricity and electronic
+  systems. Critical thinking and familiarity with relevant concepts will determine
+  your success in answering.
+- Your objective is to solve questions focused on various topics within electrical
+  engineering. Understanding electrical systems and their behaviors is essential for
+  arriving at the correct response.
+- Your mission is to tackle technical questions about electrical systems. Drawing
+  from your expertise, identify which answers represent accurate understandings of
+  those systems.
+- Your task is to evaluate questions related to electrical engineering concepts, applying
+  your knowledge of electronics and electromagnetism to arrive at the correct answer.
+- Respond to questions pertaining to electrical engineering by decoding the underlying
+  principles and selecting the answer that accurately reflects those concepts.
+- You will explore key areas in electrical engineering through various inquiries.
+  Understanding how different concepts interrelate assists in selecting the correct
+  option.
+- The purpose of this task is to assess your understanding of fundamental electrical
+  engineering topics. Utilize analytical skills along with learned knowledge for the
+  best results.
+- This task requires you to respond to questions related to electricity, electronics,
+  and electromagnetism. Knowledge of these domains will aid in selecting the appropriate
+  response.
+- Your task is to navigate questions on concepts such as circuit designs, capacitance,
+  inductance, and electromagnetism by applying the appropriate engineering concepts.
+- This task emphasizes logical reasoning and application-based thinking in electrical
+  engineering scenarios, aiming for precision in choosing the right answers.
+- Engage with questions centered on electrical engineering fundamentals. Demonstrate
+  your expertise by interpreting concepts and providing knowledgeable responses.
+- Focus on applying your expertise in electrical engineering as you evaluate the effectiveness
+  of different solutions to technical problems posed in questions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task695_mmmlu_answer_generation_electrical_engineering
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task695_mmmlu_answer_generation_electrical_engineering
+user_prompt_template: '{task_def}
+
+
+  {problem}'

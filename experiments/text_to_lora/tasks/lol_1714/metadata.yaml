@@ -1,0 +1,140 @@
+assistant_prefill: ''
+descriptions:
+- Read through interactions where users present inquiries and computers prompt for
+  clarification. Your aim is to provide an expected response that reflects the users'
+  actual intentions accurately.
+- This task involves reading a dialogue where a user requests information and receiving
+  a follow-up question from the computer. You need to generate a plausible response
+  that reflects the user's intent.
+- You will focus on discerning what a user truly wants based on their initial question
+  and how they would reply to further inquiry by the computer.
+- Examine the concatenated strings of user questions and clarifying prompts, predicting
+  how the user would confirm or correct their initial request.
+- Engage with dialogues consisting of a user's question and a computer's subsequent
+  clarification. Your job is to infer and articulate what the user truly wants based
+  on these exchanges.
+- "This activity involves interpreting a user's question and the subsequent follow-up\
+  \ from a computer. You should provide a likely response that clarifies the user\u2019\
+  s original intent without introducing additional topics."
+- You will interpret conversations involving user questions followed by machine-generated
+  clarifications. Formulate an expected user reply that sheds light on their specific
+  area of interest.
+- You are tasked with interpreting conversational input and providing insight into
+  what a user might clarify or elaborate on in response to an automated follow-up
+  question.
+- Your duty is to comprehend conversations between users and computers as they unfold,
+  predicting how users will articulate necessary details following machine prompts
+  for further clarification.
+- Leverage your understanding of conversation dynamics to deliver predictions on how
+  users might respond to probing questions regarding their inquiries.
+- Engage with a scenario composed of a user's query and a computer's follow-up. Your
+  job is to articulate what you believe the user would say to make their request more
+  explicit.
+- Read through snippets of conversation to understand how users interact with computers.
+  Then, derive an expected reaction from the user that makes clear their original
+  intentions.
+- By assessing both segments of the conversation, your task is to extrapolate the
+  user's intentions and formulate a response that accurately reflects their desired
+  information.
+- You're tasked with understanding an information-seeking conversation and providing
+  insights into how users can further clarify their questions in response to follow-ups
+  from computers.
+- Your task is to understand a user's initial question and predict their answer to
+  a follow-up question from a computer, providing clarity on their intent.
+- "You\u2019re tasked with predicting how a user would clarify their question when\
+  \ prompted by a followed-up query from an automated system."
+- Your role is to read both the user's question and the computer's follow-up, then
+  produce a response that indicates what the user actually seeks in terms of information
+  or guidance.
+- Given an interaction with two parts, your role is to predict the user's answer to
+  ensure their request is accurately understood by the computer.
+- "Your role is to assess both parts of a conversation\u2014what the user initially\
+  \ asked and how the computer responded\u2014and then conjure an accurate prediction\
+  \ of the user\u2019s anticipated response."
+- This task expects you to engage with dialogue snippets comprising inquiries and
+  subsequent clarifying questions. Generate predictions about how users are likely
+  to respond based on their expressed needs.
+- Your job involves understanding both parts of dialogue between users and computers.
+  Predict how users might clarify their intent after being prompted by clarifying
+  questions from computers.
+- "Your challenge is to review short dialogues where users receive follow-up questions\
+  \ from computers. From this, you will predict realistic answers that clarify users\u2019\
+  \ intents."
+- You are tasked with discerning conversational clues between users and computers,
+  anticipating how users might intend to refine or redirect discussions toward clearer
+  answers.
+- Your challenge is to navigate back-and-forth interactions between human inquiries
+  and machine responses, predicting a suitable user reply that aligns well with their
+  initial concern.
+- In this task, you will decipher a user's initial inquiry and how they would reply
+  to the specific clarification posed by the computer, showcasing their real intent.
+- Follow through on conversational exchanges to foresee how users might wish to refine
+  or clarify their requests based on interactive questioning from automated systems.
+- Analyze the interaction between a user and a computer. Based on their exchange,
+  your goal is to forecast the user's likely reply that clarifies their original question.
+- Engage in understanding conversations that involve user queries and computer clarifications.
+  The aim is to predict user responses that encapsulate their original intentions
+  in clearer terms.
+- "Engage with a simulated dialogue, discerning the user\u2019s actual needs based\
+  \ on their first question and crafting an insightful reply to further inquiries."
+- Delve into text-based exchanges between users seeking information and computers
+  trying to narrow down those queries. Your challenge is predicting what response
+  would most likely resonate with the user's intent.
+- This exercise requires you to interpret an interaction involving a user's inquiry
+  and a clarifying question posed by a computer. Your goal is to generate an anticipated
+  response that clarifies the user's original request.
+- Assess the interaction between a user and a computer. Predict the user's response
+  by interpreting their original question alongside the clarifying prompt from the
+  computer.
+- "You need to evaluate a conversation snippet involving a user's inquiry and a response\
+  \ from a computer, then generate a plausible answer that reveals the user\u2019\
+  s true intention."
+- This task requires you to read a segment of dialogue between a user and a computer.
+  You need to predict an appropriate response from the user, emphasizing their intentions
+  when they first asked their question.
+- Embrace your analytical skills in evaluating conversations by discerning how users
+  might express their needs when additional clarity is sought by a digital assistant.
+- The challenge lies in differentiating between the surface-level inquiry and underlying
+  intentions, allowing you to craft meaningful replies that resonate with user goals.
+- You will evaluate an interaction where a user asks for information, followed by
+  a computer's clarifying question. Your job is to predict how the user might reply
+  to clarify their original request.
+- Consider the implications of follow-up questions in human-computer interactions
+  and predict likely responses from users based on their original inquiries.
+- You are asked to predict responses in a conversation where the user initially asks
+  a question, followed by a clarifying inquiry from the computer. Your output should
+  express what the user really wants based on their first question.
+- Your job is to engage with snippets from human-computer dialogues, using context
+  clues to establish accurate predictions about what users would express after clarification
+  prompts are made.
+- "Read a conversation snippet, comprehend the user\u2019s primary question, and anticipate\
+  \ a suitable response to the computer's clarifying query."
+- This task involves reading an exchange between users and computers. Your role is
+  to forecast how users would react when asked for more details regarding their questions.
+- Break down the communication between human and machine, inferring what additional
+  details the user is seeking based on their original statement.
+- The task involves reading through an interaction where a user poses a question followed
+  by a clarifying question from a computer. You need to provide an insight into the
+  user's intent by predicting their likely response.
+- Interpret the context of a conversation where a user asks about a topic, and then
+  assess how they might respond to additional queries aimed at refining their needs.
+- Engage with dialogues where initial queries are posed by users, followed by cautious
+  inquiries from computers. Predict how users would respond in order to clearly articulate
+  their needs or concerns.
+- "In this task, you will consider a user\u2019s question and a clarifying question\
+  \ from the computer. Predict how the user would respond to convey their true informational\
+  \ needs."
+- Summarize potential responses that users might provide when confronted with follow-up
+  queries from computers, emphasizing original intents articulated in understandable
+  terms throughout discussions.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1714_convai3_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1714_convai3_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

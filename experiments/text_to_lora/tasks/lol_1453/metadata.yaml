@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- In this exercise, you are required to recognize human names embedded within sentences.
+  Filter out any unrelated terms and find recognizable individuals.
+- In this challenge, you will identify persons referred to within each sentence by
+  their actual names, ensuring that only appropriate human references are noted.
+- Analyze the sentences carefully and highlight any references to individuals by their
+  names, using your knowledge of common naming conventions.
+- The challenge presented is to analyze each sentence for a person's name, demonstrating
+  your proficiency in understanding context and language cues.
+- "This exercise asks you to identify one person\u2019s name from each sentence given,\
+  \ using comprehension of language and context cues."
+- Your focus should be on parsing through the information presented and pulling out
+  any valid personal names mentioned within the text.
+- Your responsibility is to parse through sentences and identify any personal names
+  present. This requires careful reading to filter out unrelated terms.
+- The aim is to extract personal names found in provided sentences, requiring you
+  to distinguish these from other descriptive or contextual elements.
+- Evaluate the input sentences for names of individuals and document one of them.
+  Keep in mind that you should disregard Twitter usernames.
+- You will analyze sentences for person-specific names. Important details like job
+  titles or descriptors should not confuse your recognition process.
+- Your task is to determine which phrases contain the names of actual people while
+  disregarding unrelated terms or digital identities.
+- You will work through given sentences to identify any notable individuals' names
+  present, while sound discretion is needed regarding online identities.
+- The main objective is to isolate and recognize actual human names within various
+  given sentences while ignoring social media handles or pseudonyms.
+- The task at hand requires careful reading skills as you identify names signifying
+  real persons from given statements without being influenced by social media references.
+- In this task, examine the text closely to identify the mention of any person's name,
+  ensuring accuracy by filtering out non-name elements like hashtags.
+- Engage your reading skills to extract a name from the sentences given, paying close
+  attention to ensure it's a person's name rather than a digital identity.
+- Engage with the sentences provided to locate names of people, applying your analytical
+  skills to discern proper nouns relevant to individuals.
+- Your responsibility involves finding and reporting on the names of real people mentioned
+  in sentences, requiring you to effectively parse through language.
+- The assignment focuses on recognizing names within sentences. You'll need to filter
+  out irrelevant information such as brands or online identities.
+- This task involves recognizing and reporting the names of individuals mentioned
+  in given statements, showcasing your comprehension of proper nouns in language.
+- Your responsibility is to distill sentences down to the relevant human names they
+  mention, filtering out non-identifying information such as social media references.
+- Your mission is to evaluate sentences for personal names and accurately pick one
+  name found therein, avoiding any disregard for social media mentions.
+- In this activity, you'll examine written context to single out names of people while
+  disregarding less relevant references, such as social media tags.
+- Your task is to identify and extract the names of individuals from given sentences.
+  Focus on proper names that indicate specific people.
+- In this assignment, you will extract a person's name from given sentences, demonstrating
+  your skills in recognizing names within context.
+- Focus on identifying and noting one person's name per sentence extracted from the
+  input. Ensure you're considering only legitimate names over digital handles.
+- This task challenges you to recognize and list the name of an individual mentioned
+  within each supplied context, showcasing your observational skills.
+- "This task requires you to sift through sentences to find references to people\u2019\
+  s names while avoiding any online aliases or handles."
+- Engage with the text by identifying one person's name featured in each given sentence.
+  Concentrate solely on proper nouns without regard to additional online identifiers.
+- The task involves reading sentences and identifying the names of individuals mentioned
+  within those sentences.
+- You are tasked with finding and stating the name of any individual present in the
+  sentences provided, emphasizing recognition and recall of names.
+- This task requires you to sift through sentences to find and record the names of
+  people, emphasizing your skills in language comprehension and recognition.
+- "Your responsibility is to extract a properly identified person\u2019s name from\
+  \ textual examples while disregarding potential distractions like Twitter references."
+- You are to extract and provide a person's name embedded in provided statements.
+  Make sure to ignore any non-personal identifiers, like online handles.
+- Your role is to sift through textual information and extract valid names of people,
+  demonstrating an understanding of identifying personal names in various contexts.
+- The task is focused on recognizing individual names within a variety of sentences,
+  which tests your ability to read for essential details in context.
+- The challenge is to read through sentences and identify an individual's name, ensuring
+  not to include any Twitter accounts or handles in your response.
+- You must read through text carefully to find and name individuals, exercising your
+  identification skills in language processing.
+- In this activity, you will analyze sentences to discover a person's name. Watch
+  for proper nouns that signify an individual's identity.
+- This task revolves around identifying individuals by their names as presented in
+  sentences while dismissing any social media identities mentioned.
+- "You will examine provided sentences for mentions of people\u2019s names, pushing\
+  \ your skills in textual analysis and comprehension to the forefront."
+- "Use your reading abilities to identify persons\u2019 names embedded in textual\
+  \ statements. This may require filtering out non-name elements."
+- Analyze the given text thoroughly to discover individual names instated. Apply your
+  linguistic knowledge to discern human names amidst other content.
+- As part of this exercise, focus on locating proper names that refer to people within
+  provided statements while excluding online usernames.
+- Your goal is to sift through written sentences to highlight any names referring
+  to individuals. Be cautious not to confuse these with non-personal references.
+- The goal here is to recognize and isolate individual names from the text, making
+  sure they do not belong to Twitter or similar platforms.
+- In this exercise, focus on reading sentences to find human names present in the
+  text. Avoid extracting information related to social media handles.
+- You will need to discern and report a specific individual's name found in the sentence,
+  showcasing your ability to process written information accurately.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1453_person_entity_extraction_btc_corpus
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1453_person_entity_extraction_btc_corpus
+user_prompt_template: '{task_def}
+
+
+  {problem}'

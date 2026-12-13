@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Delve into the language used in public comments to classify them accordingly, focusing
+  on identifying clear instances of sexual matter where present.
+- Your focus will be on evaluating how commentators express themselves online, judging
+  whether their words convey explicit sexual meanings or adhere to more conventional
+  topics.
+- The goal here is to evaluate public comments and distinguish between sexual and
+  non-sexual content based on their wording.
+- In this exercise, you will work with a range of online comments and classify them
+  based on whether or not they contain any references that could be viewed as sexually
+  explicit.
+- The goal is to discern between comments that include explicit sexual references
+  and those that do not.
+- "This task requires you to categorize comments from social media based on their\
+  \ explicitness. You\u2019ll need to identify clear references or implications of\
+  \ sexuality in the language used."
+- You will sort through various comments from users online, determining which ones
+  contain explicit content related to sexuality while disregarding others without
+  such implications.
+- You are required to categorize comments as either containing sexual material or
+  being devoid of such themes. This requires critical reading and interpretation skills.
+- Analyze the content of public comments to judge whether they fall under categories
+  related to sexual matters or are simply non-sexual in tone and intent.
+- Classify comments from internet users into relevant categories by assessing the
+  presence of any language related to sexual content within the texts provided.
+- You will read public comments and classify them according to whether they explicitly
+  display sexual themes. This requires critical thinking and comprehension skills.
+- You will categorize online comments by examining their language and determining
+  if they discuss sexuality directly or focus on other subjects.
+- 'In this assignment, you will read various comments from an online platform and
+  categorize them into two groups: those that are sexual in nature and those that
+  are not.'
+- Differentiate between comments that portray sexual content and those that do not
+  by closely analyzing their wording and implications.
+- Your role involves interpreting comments to identify whether they are making explicit
+  sexual references or if they are simply neutral in nature.
+- "Engage with various comments from online discussions and identify their nature\u2014\
+  distinguishing between those that explicitly detail sexual content and those that\
+  \ do not."
+- Conduct a classification task that evaluates public comments for explicit sexual
+  references, categorizing them accordingly as either fitting or outside that definition.
+- Your role involves scrutinizing public remarks online to classify them regarding
+  their sexual explicitness.
+- Your task is to evaluate online comments and determine whether they explicitly mention
+  sexual content or not.
+- This task involves analyzing online comments to determine whether they contain sexual
+  content or not. You need to understand the context of the language used to classify
+  each comment correctly.
+- In this task, you need to critically analyze online comment threads and classify
+  remarks pertaining to explicit sexual references or lack thereof.
+- "Your role is to examine online remarks and make a determination about their sexual\
+  \ nature. It\u2019s important to analyze the words carefully to identify any explicit\
+  \ themes."
+- For each comment, evaluate its language for any direct or indirect sexual implications,
+  then categorize it accordingly. Critical thinking will help clarify intent.
+- 'Analyze a range of public comments and classify them into two groups: those that
+  discuss sexual content explicitly and those that do not. This requires careful attention
+  to word choice and context.'
+- Analyze various online comments and judge if they feature sexual themes, using critical
+  thinking to discern explicit language.
+- Examine a range of public comments from digital platforms, deciding if any cross
+  into sexually explicit territory while others stay clear of such content.
+- The assignment involves identifying which comments cross the line into sexual discussion
+  versus those that stay away from it.
+- This assignment asks you to review collected comments on digital platforms and determine
+  their content's relationship with sexuality, requiring both analytical reading skills
+  and understanding societal norms about language.
+- Engage with public online comments critically, identifying those that venture into
+  sexual terminology while separating them from those that do not.
+- Review the comments, searching for explicit discussions about sex, and classify
+  them properly while ensuring an understanding of subtle variations in expression.
+- Engage with a dataset of public commentary and sift through the texts to define
+  them either as explicitly sexual or not, requiring a nuanced understanding of language
+  nuances and context.
+- The task is centered around categorizing online comments based on their sexual content,
+  distinguishing between explicit and non-explicit phrases.
+- Explore the language in multiple public remarks and classify them according to their
+  sexual explicitness, focusing on clear indicators of such themes.
+- You need to read a comment from online platforms and decide if it contains sexual
+  content or not. This involves understanding the context and language used in the
+  comment.
+- Your task is to evaluate comments found in online discussions and determine whether
+  they portray sexual matters. This requires interpretation of the language used.
+- Assess each public comment for its potential sexual implications, labeling them
+  in terms of their explicitness or neutrality regarding sexual matters.
+- You will be working with various public comments, deciding if each one contains
+  sexual elements. Your classification needs an understanding of what constitutes
+  explicit sexual language.
+- Analyze online comments critically, labeling them according to whether they express
+  sexual ideas explicitly or are free from such references.
+- You need to classify comments according to their content, identifying which ones
+  have sexual connotations versus those that express general views.
+- Your task is to pinpoint remarks that explicitly talk about sexual issues compared
+  to those that are unrelated.
+- This task requires you to judge the content of online comments and decide if they
+  are sexually explicit or non-sexual. This process involves careful reading and comprehension
+  skills.
+- Take a closer look at numerous online discussions and identify whether any comment
+  directly depicts sexual activity or remains non-sexual in nature.
+- You will examine a series of online comments, determining if they contain explicit
+  sexual references or if they can be classified as non-sexual in nature depending
+  on their wording.
+- 'Classify the given comments into two categories based on their content: sexual-explicit
+  or non-sexual-explicit.'
+- You need to evaluate comments critically to see if they describe or imply any sexual
+  activities or content, identifying which class they belong to.
+- Your job is to interpret the meaning behind comment choices and assess whether they
+  contain references to sex or are devoid of such topics.
+- You are tasked with sorting public comments into specific categories by evaluating
+  their language and intent related to sexual topics.
+- Engage in classifying a range of public comments based on their degree of sexual
+  explicitness, necessitating a nuanced understanding of the text presented.
+ds_kwargs:
+  path: Lots-of-LoRAs/task323_jigsaw_classification_sexually_explicit
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task323_jigsaw_classification_sexually_explicit
+user_prompt_template: '{task_def}
+
+
+  {problem}'

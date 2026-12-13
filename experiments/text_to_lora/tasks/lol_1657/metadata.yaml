@@ -1,0 +1,116 @@
+assistant_prefill: ''
+descriptions:
+- Develop questions linked to given answers using critical thinking skills to ascertain
+  what inquiries would logically evoke those responses.
+- Your task is to generate a relevant question based on a given answer, ensuring that
+  the question logically seeks the information provided.
+- The objective is to derive questions from answers while considering concepts related
+  to cooking measurements, conversions, or other factual data.
+- Formulate a question based on your comprehension of measurement metrics in cooking
+  and how they relate to each other.
+- For each provided answer, generate an insightful question that could logically lead
+  someone to that particular conclusion. Consider what aspects of the answer can be
+  expanded into a query.
+- Tasked with creating questions, derive one from a specified answer by examining
+  its content and significance within its context.
+- By interpreting an existing answer, construct a corresponding question that would
+  lead someone toward understanding that same information.
+- Your mission is to read through answers and create corresponding questions that
+  encapsulate their content. This requires attention to detail and creative thinking
+  about phrasing inquiries.
+- Build questions that match specific answers by evaluating the content and context
+  of the response for coherence and relevance.
+- Derive relevant questions from specific answers by grasping underlying information
+  and creating contextually accurate inquiries.
+- This activity entails linking answers back to their corresponding questions, allowing
+  you to demonstrate both analytical reasoning and creativity in formulation.
+- You should develop questions that align with specific quantitative data presented
+  in the answers, effectively conveying measurement-related concepts.
+- Your role is to take an answer and devise a question that aligns with it. Focus
+  on conveying the same idea or fact embedded in the answer through your question.
+- The objective is to think of inquiries that could produce the given answers, particularly
+  concerning practical applications like cooking measurements.
+- Your task is to formulate a question based on the given answer by analyzing its
+  content and context.
+- The goal of this task is to transform a provided answer into a structured question.
+  Focus on extracting the essence of the answer to create something relevant.
+- Your role is to generate an appropriate inquiry based on the supplied answer, highlighting
+  your ability to connect concepts.
+- Focus on constructing questions surrounding conversions or measures referenced in
+  answers, ensuring clarity and relevance in relation to the topic at hand.
+- Utilize your comprehension skills by generating questions from answers articulated
+  to you. This task requires you to think critically about meanings and relationships
+  within each statement.
+- Use your understanding of common kitchen measurements and their conversions to generate
+  a question linked to the provided answers.
+- Using critical thinking, your task is to ascertain what question can be derived
+  from the specified answer.
+- The aim is to generate a question from the provided answer. This task will test
+  your ability to comprehend the information and rephrase it into an interrogative
+  form.
+- Your assignment is to think about how to rephrase or inquire aspects of measurement
+  conversions based on the given information.
+- Your task is to formulate a question that corresponds to the given answer, demonstrating
+  an understanding of measurement conversions.
+- You'll be given answers and must devise suitable questions. This task will help
+  you practice linking knowledge with inquiry effectively.
+- Your assignment is to create meaningful questions based on specific answers provided.
+  Analyze what information the answers offer, considering how best to format it as
+  a question.
+- The job calls for you to generate questions from responses given as answers. This
+  will require insight into what nuances or facts can inform a suitable inquiry from
+  the information presented.
+- This task involves taking an answer and crafting a question that it could plausibly
+  respond to. Think about the details in the answer to guide your question.
+- You will need to formulate questions based on specific answers related to measurements
+  and quantities, demonstrating an understanding of how these values relate.
+- Analyze and investigate the provided answer, then create an insightful question
+  that connects meaningfully with it.
+- You'll be provided with various answers, and your task is to construct cohesive
+  questions for these responses. Delve into the significances of each answer for an
+  appropriate questioning approach.
+- Given an answer, your role is to formulate a question that aligns with it. Analyze
+  the content to understand what kind of inquiry would yield that specific response.
+- Your mission is to think critically and craft a suitable question that accurately
+  reflects the value stated in the provided answer.
+- Take the information presented in the answer and develop a thought-provoking question
+  that could guide further discussion or exploration.
+- Draw upon your knowledge of cooking measurements or texting shorthand to craft relevant
+  inquiry questions from given information.
+- Your objective is to identify what question corresponds with a provided answer,
+  showcasing your understanding of the material at hand.
+- The objective here is to produce a fitting question from a given answer, requiring
+  you to analyze what that answer means and how it can be appropriately quizzed.
+- Your challenge will be to produce accurate questions from supplied answers, highlighting
+  your grasp of language and context.
+- The assignment involves synthesizing information from answers into questions that
+  would make someone curious about conversions and definitions.
+- Generate clear and concise questions from given answers related to volume and weight
+  measurements that would allow someone else to arrive at those answers.
+- Formulate an inquiry that mirrors the content of the answer, demonstrating your
+  engagement with its underlying themes.
+- The task is centered on generating questions based on provided responses. Aim for
+  clarity and relevance in framing your questions.
+- Using your analytical skills, you will create thoughtful questions based on specified
+  answers, focusing on clarity and relevance.
+- Your job is to invent a question that leads to the specified answer. Analyze the
+  content of the answer for clues on how to formulate your question.
+- Think creatively to craft interesting questions from straightforward answers related
+  to measurement or quantity aspects.
+- You are to generate a question that aligns with an existing answer. Explore the
+  information presented in the answer as you think about forming your query.
+- Use your understanding of recipes or measurement conversions to turn specific answers
+  into clear and direct questions.
+- Create a new question based on the given answer. This exercise will involve understanding
+  what information is being conveyed.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1657_gooaq_question_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1657_gooaq_question_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

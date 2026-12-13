@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Your task is to take two questions about a specific topic and create a new question
+  that combines their main ideas into one coherent query.
+- This task involves formulating a new question derived from two given ones by capturing
+  their core subjects and expressing them together in a direct way.
+- You'll need to analyze two questions and find common elements between them to create
+  a cohesive and logical new question that reflects both subjects.
+- Engage in combining ideas from distinct questions about presidents, national parks,
+  or dog breeds into one cohesive question that flows well and remains pertinent.
+- The task requires you to take two distinct questions and weave them together into
+  one cohesive question, capturing key elements from both in a smooth manner.
+- Examine the subjects of two related queries and merge them smoothly to create an
+  engaging and sensible new question.
+- Merging two given questions into one is the challenge here, requiring keen insight
+  into their respective themes for an effective combination.
+- Formulate a new question by blending the primary themes from the input questions
+  while ensuring it remains relevant and easy to understand.
+- By analyzing two provided questions, your job is to create a seamless question that
+  encapsulates important themes mentioned in both, without losing clarity or context.
+- Combine important aspects of two provided questions into one succinct question,
+  ensuring that it stays relevant to the original topics.
+- The objective here is to distill the main points from two questions into a concise,
+  single query. This involves critical thinking and language proficiency.
+- You will analyze two thematic questions and compose a single new question that effectively
+  conveys important aspects of both inquiries while maintaining simplicity.
+- Using your comprehension of the original questions, craft a singular question that
+  reflects combined subject matter without becoming awkward or unclear.
+- Formulate an engaging new question by intertwining the subject matter of two previous
+  queries without losing contextual integrity.
+- Your mission is to blend ideas from two separate queries into one appropriate question,
+  ensuring it retains logical connections within its domain.
+- Craft a singular question by blending themes from two original inquiries, focusing
+  on clarity and seamless integration of ideas from both topics.
+- The task is to create a new question that combines elements from two provided questions.
+  This requires identifying the main subjects and rephrasing them into a coherent
+  form.
+- This exercise asks you to integrate the principal concepts from two different questions
+  into a well-structured new question that fits naturally within the given context.
+- Identify the primary ideas in two questions, and merge them to create a new, unified
+  question that someone might realistically ask about the topic at hand.
+- Your role is to derive one informative question from two separate ones while maintaining
+  naturalness and ensuring it is sensible within its thematic area.
+- Create an integrated question from two individual inquiries by identifying their
+  key elements and ensuring that they form a new query that flows naturally.
+- Unify two distinct inquiries into one new question that preserves their main themes
+  while expressing them in a natural manner suited for everyday conversation.
+- This task is about understanding the core points of two related questions, then
+  creatively integrating those points into one logical question.
+- Formulate a unified question by synthesizing the core ideas expressed in two distinct
+  queries while ensuring it sounds logical and natural.
+- Combining ideas from two inquiries into one clear question is the essence of this
+  task. It requires an understanding of both subjects and skillful articulation.
+- Examine two distinct queries and generate a unified question that reflects the central
+  themes or issues posed by both, using clear and natural language.
+- Assess the main subjects in the provided questions and formulate an original question
+  that effectively weaves together the pertinent elements from each.
+- Analyze the themes present in two questions and generate a new, concise question
+  that integrates aspects of both while staying true to everyday language use.
+- The task involves synthesizing information from two different questions into one
+  comprehensive question that retains clarity and relevance.
+- Extract key elements from both questions provided and merge them creatively into
+  a single coherent query relevant to the appropriate domain.
+- Your aim is to take separate queries and without altering their original intent
+  too much, craft a unified question that still makes sense contextually within its
+  domain.
+- You will be given two distinct questions, and your goal is to merge their key subjects
+  into a single, well-structured question that sounds natural.
+- In this exercise, derive a single new question from two existing ones, ensuring
+  that it explores the overlapping themes relevant to their subject matter.
+- Your task is to create a new question by merging the main ideas of two provided
+  questions. Focus on the common subjects while ensuring that the new question sounds
+  natural.
+- The objective is to distill the key elements from two provided questions and formulate
+  a new question that logically connects those elements within the identified domain.
+- Transform two provided questions into one unified question that combines their main
+  themes. Ensure that it maintains clarity and relevance within its domain.
+- You must take two relevant questions on a particular topic and formulate them into
+  one cohesive inquiry. The challenge lies in maintaining coherence while merging
+  ideas.
+- Synthesize information from two relevant questions into one that would logically
+  follow in conversation, focusing on maintaining sensibility and coherence.
+- Synthesize information from two distinct questions by finding common ground, and
+  express this in a single, fluid question.
+- Your task is to merge two questions from specific domains into a single, coherent
+  question that maintains the essence of both original inquiries.
+- Synthesize key themes from two related inquiries to compose a single question that
+  feels authentic and appropriately addresses its subject matter.
+- From two questions, extract their central themes and formulate a single question
+  that encapsulates both topics in a clear manner.
+- You need to take two questions related to specific subjects and create a new query
+  that brings together the important themes from each, ensuring it sounds authentic.
+- You are required to take the main ideas of two related inquiries and create a unified
+  question that flows smoothly and incorporates key details from both.
+- The aim is to take two questions related to a specific topic and combine their focus
+  into a new question. This requires creative thinking and ability to convey information
+  succinctly.
+- The goal is to synthesize information from two separate questions into a newly formed
+  question that makes sense within the context provided. Focus on the central concepts.
+- You will merge two related questions into a single question that captures their
+  essence, ensuring that it feels like something someone might genuinely ask.
+- Your goal is to synthesize information from two questions into a single, comprehensive
+  question. It should derive from the key concepts of each original question.
+ds_kwargs:
+  path: Lots-of-LoRAs/task121_zest_text_modification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task121_zest_text_modification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

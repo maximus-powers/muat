@@ -1,0 +1,120 @@
+assistant_prefill: ''
+descriptions:
+- Think deeply about biological scenarios presented in each question. You'll use this
+  reasoning process to select options that demonstrate correct interpretations of
+  biological facts.
+- Engage in content analysis centered on high school-level biology topics. You'll
+  be identifying accurate depictions of theories, mechanisms, or evidence within that
+  realm of study.
+- Reflect on crucial aspects of high school biology while tackling inquiries meant
+  to assess your ability to connect various biological concepts effectively.
+- Explore questions centered on biological systems and their characteristics. Your
+  understanding of traits and population dynamics will help you identify the correct
+  answers.
+- In this exercise, dissect various statements that pertain to biology; employ reasoning
+  based on established facts and your prior learning in the field.
+- Engage with informative biology queries that draw on various themes in the subject.
+  Your grasp of fundamental principles will help you recognize the correct answer
+  among several choices.
+- This activity prompts you to evaluate various biological claims, relying on your
+  academic understanding to sift through information and pinpoint the most accurate
+  interpretations.
+- Reflect on your understanding of biological processes, including how organisms interact
+  with their environment and each other, to accurately answer the posed questions.
+- This task focuses on your ability to recall and apply concepts from biology as you
+  discern the validity of various statements regarding bodily functions and genetics.
+- You need to navigate through questions related to development, genetics, and ecological
+  interactions in biology, selecting responses that best reflect current knowledge
+  in these areas.
+- In this activity, expect to draw from your existing knowledge of biology as you
+  determine which listed statements are valid representations of biological concepts.
+- Engage with thought-provoking questions that challenge your comprehension in biology.
+  Your answers should stem from an understanding of how biological systems operate.
+- The focus is on understanding the relationships between biological structures and
+  functions. You will assess information and select the option that provides a correct
+  assessment.
+- Your challenge is to link scientific knowledge with presented scenarios in biology,
+  whereby each question tests your grasp of fundamental concepts and applications
+  in life sciences.
+- Your job is to comprehend various biological principles through multiple-choice
+  questions, where your choices reflect an accurate grasp of the subject matter.
+- The task is to assess your understanding of biology concepts. You will evaluate
+  various statements and determine which one aligns best with biological principles.
+- Your task involves responding to questions related to high school biology, which
+  requires a solid understanding of biological concepts and principles.
+- Analyzing questions on biology requires you to apply your comprehension of topics
+  such as evolution and cell biology, making connections to select the right answer.
+- You will explore concept-based questions in biology, identifying key principles
+  and relationships in order to choose the correct answer from several provided options.
+- In this task, you will encounter questions that pertain to various biological mechanisms.
+  Assess these mechanisms based on your prior learning and reasoning skills.
+- Your exploration of biology continues as you navigate through conceptual questions
+  that require discerning the interactions and adaptations observed in nature.
+- Demonstrate your grasp of biological concepts by distinguishing between various
+  types of species relationships and the mechanisms of natural selection.
+- You'll be tasked with responding to biology questions that require critical thinking
+  about genetic traits, environmental pressures, and their effects on populations.
+- Think critically about biological terms and their implications in relation to species
+  behaviors and environmental adaptations depicted in various scenarios.
+- This activity involves analyzing statements regarding cellular mechanisms and evolutionary
+  principles, selecting responses that accurately represent known biological theories.
+- This task requires you to apply your knowledge of biology to determine the correct
+  answer from the provided options based on fundamental biological facts.
+- Your role is to interpret a series of biology-related inquiries and utilize your
+  academic background to pinpoint accurate depictions of biological phenomena.
+- Analyze specific biological inquiries that necessitate an understanding of heredity,
+  evolutionary trends, and ecological interactions between different species.
+- This task aims to deepen your understanding of biological systems by asking questions
+  that demand clear reasoning and application of biological theories.
+- The task involves answering questions related to biology concepts, where you must
+  identify and select the accurate statement reflecting biological principles or theories.
+- This activity emphasizes analytical reasoning in biological contexts, where careful
+  consideration of each option leads you to the most scientifically valid conclusion.
+- Engage with concepts surrounding diverse biology topics by evaluating given statements
+  and determining their validity based on fundamental biological knowledge.
+- This task requires you to utilize your comprehension of biological mechanisms, such
+  as osmosis or photosynthesis, to discern the correct explanation from given statements.
+- Your task is to evaluate questions related to high school biology and identify the
+  most appropriate response based on your knowledge of biological concepts.
+- Your challenge is to evaluate questions pertaining to biological concepts and discern
+  the statement that aligns most closely with established scientific understanding.
+- The exercise requires you to reflect on core principles of biology, drawing conclusions
+  from presented facts and determining probable outcomes or explanations.
+- The task assesses your grasp of biological concepts through specific inquiries,
+  requiring a familiarity with scientific theories related to heredity and environmental
+  adaptation.
+- Engage deeply with high school-level biology questions, utilizing not only memory
+  but also an ability to synthesize information across concepts for informed decision-making.
+- Examine a variety of biology-related inquiries that focus on important processes
+  such as DNA transcription, ecological succession, and immune response. Knowledge
+  of these areas will guide your selections.
+- You are evaluated based on how well you understand and respond to questions about
+  biological diversity and characteristics related to reproduction methods.
+- Solve questions related to biological phenomena, such as gene expression and ecological
+  dynamics. Accurate answers depend on a thorough understanding of these topics.
+- You will be dealing with various aspects of biology, needing to sift through claims
+  and identify which ones hold true under scrutiny.
+- Your responsibility is to engage with questions that link directly to important
+  outcomes in biology, emphasizing clarity in recognizing factual correctness among
+  options given.
+- Respond to questions testing your knowledge in high school biology about processes
+  like asexual reproduction and the implications of genetic variations in populations.
+- Assess your comprehension of high school biology as you respond to various questions.
+  This will require familiarity with topics such as plant and animal physiology.
+- This task is intended for those with a grasp of high school biology concepts, challenging
+  you to validate statements against established scientific information.
+- You are tasked with investigating various aspects of biotic life, employing reasoning
+  skills to discern which statements accurately reflect biological realities.
+- You'll be navigating an array of biology-related inquiries, requiring you to make
+  connections between theoretical knowledge and practical applications in life sciences.
+ds_kwargs:
+  path: Lots-of-LoRAs/task699_mmmlu_answer_generation_high_school_biology
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task699_mmmlu_answer_generation_high_school_biology
+user_prompt_template: '{task_def}
+
+
+  {problem}'

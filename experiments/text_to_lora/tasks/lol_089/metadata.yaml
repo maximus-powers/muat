@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- In this task, you'll look for pairs of adjacent words in a sentence that have been
+  interchanged and provide the indices of these words.
+- Investigate the arrangement of words given in a sentence to discern which ones have
+  been switched, and specify their original order's indices.
+- This task involves going through sentences carefully to find pairs of consecutive
+  words that were placed incorrectly due to swapping.
+- You are required to analyze sentences and find the specific locations of consecutive
+  words that have been mistakenly swapped.
+- You will analyze sentences for transitions between paired words that should not
+  be exchanged, highlighting their locations effectively.
+- "In this activity, you\u2019ll look for adjacent word pairs in a sentence that have\
+  \ been placed incorrectly and provide their correct indices."
+- This task challenges you to pinpoint specific words that have been incorrectly ordered
+  next to each other in a sentence, requiring keen observation and language skills.
+- Analyze the given sentence to find pairs of adjacent words that are out of order
+  and determine their original positions.
+- Scrutinize the sentence structure for any consecutive word swaps, indicating where
+  both words were situated before they were switched around.
+- You will be tasked with scanning sentences to spot any pairs of consecutive words
+  that have swapped places. Once identified, indicate their respective indexes.
+- This task asks you to look for specific word variations in a sentence where two
+  adjacent elements are not properly aligned and note their places.
+- The challenge focuses on finding pairs of adjacent words that have been interchanged
+  in the provided sentence and specifying their locations.
+- You will read sentences looking for two words that are next to each other and have
+  traded places, then identify their locations.
+- Detect and provide the positions of two consecutive words in a sentence that have
+  been swapped incorrectly.
+- In this exercise, you will sort through provided sentences to spot and locate two
+  adjacent words that were swapped.
+- Examine a sentence for any errors where two consecutive words are switched. You
+  should output the indices of these words.
+- In this activity, you are identifying two neighboring words that have been switched
+  in placement within a sentence and providing their position indexes.
+- Your task is to identify which two consecutive words in a given sentence have been
+  switched around and mark their original positions.
+- You will evaluate a sentence to discover any consecutive words that are incorrectly
+  arranged, and you need to specify where in the sentence this occurs.
+- Your challenge is to filter through provided sentences, spotting swapped pairs of
+  adjacent terms, then accurately listing their original positional indexes as required.
+- Your job is to take note of any consecutive word positions in a sentence that appear
+  to be swapped and report those locations clearly.
+- The objective is to pinpoint two consecutive words that have switched places in
+  the provided sentences and articulate their original positions.
+- In this task, you will look at given sentences and determine which two adjacent
+  words have exchanged places. The goal is to pinpoint their original positions within
+  the sentence.
+- This task asks you to engage with sentence structures where two consecutive words
+  have been improperly arranged. Find these swaps and note where they occur.
+- Look through the input sentence carefully to find any pair of adjacent words that
+  have been repositioned, and output their indices.
+- This task requires careful reading of sentences to uncover which two neighboring
+  words have switched places and where they are found.
+- The focus of this task is recognizing consecutive words that have been swapped in
+  a sentence and pinning down their indices.
+- This exercise requires you to discern between correct and incorrect word pairings
+  in a sentence by recognizing which adjacent words have swapped places.
+- In this exercise, your mission is to pinpoint two neighboring words that have changed
+  places in a sentence, focusing on their index locations for clarity.
+- Analyze the text provided in sentences for inconsistencies in word order, particularly
+  focusing on consecutive word pairs that need repositioning.
+- Your responsibility is to decipher which consecutive words within a statement were
+  exchanged, requiring you to define where those terms originally fell in relation
+  to one another.
+- Analyze the provided text carefully for instances where two adjacent words appear
+  swapped. Record their original placements within the given sentence structure.
+- Examine each word position in the sentence closely; your goal is to uncover which
+  two word placements were modified through inversion.
+- This task involves identifying the positions of two words in a sentence that have
+  been switched. You need to closely analyze the sentence to pinpoint where the swap
+  occurred.
+- Scrutinize the input sentences and locate the two swapped words, paying attention
+  to their original sequence in the sentence structure.
+- Determine which adjacent words in a sentence are out of sequence; locate these swapped
+  words based on their positions within the text.
+- This task requires careful reading of a sentence to spot any consecutive words that
+  are incorrect in order, followed by reporting their positions.
+- Analyze the word arrangement within a provided phrase to find any instances of wrong
+  positioning between two successive words.
+- You will encounter sentences featuring two adjacent misordered words, requiring
+  you to uncover their previous positions based on context and language flow.
+- Your job is to parse through a provided phrase to find any swapped pairs of consecutive
+  words, then report on where they are situated.
+- Identify the positions in a given sentence where two consecutive words have been
+  mistakenly interchanged. This involves understanding word order and syntax.
+- The goal is to observe and identify instances where adjacent words in a sentence
+  are out of sequence due to swapping, and denote their locations.
+- The focus of this task is on word arrangement within sentences. Locate two adjacent
+  words that have been exchanged and record their sequential positions.
+- Your job is to scrutinize a sentence for any swapped consecutive words and specify
+  their respective locations in the sentence.
+- Evaluate the given sentences to detect and state where two adjacent words have been
+  interchanged in their order.
+- You will be provided with sentences featuring swapped words. Your task is to identify
+  the exact locations of these two words that are next to each other in the incorrect
+  order.
+- Scrutinize the provided statement for any mistaken placements of neighboring words,
+  then indicate where these misplacements occur.
+- You need to process sentences where positioning errors exist between consecutive
+  words. Focus on determining where these mismatches occur within the text.
+ds_kwargs:
+  path: Lots-of-LoRAs/task089_swap_words_verification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task089_swap_words_verification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

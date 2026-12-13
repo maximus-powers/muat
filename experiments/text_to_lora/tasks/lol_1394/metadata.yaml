@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- "Review interactions defined by a bot's task and user\u2019s expectations, classifying\
+  \ them into specific domains that illustrate what help or service is being requested."
+- Utilize your comprehension skills to match statements about tasks with relevant
+  categories, ensuring an accurate representation of their intended functions.
+- Analyze the provided sentences about bot capabilities and user requests to classify
+  them under specific domains. This involves comprehension and contextual awareness.
+- You will be given multiple sentences related to a bot's functions and user interactions.
+  Your role is to determine which domain best represents the context of these sentences,
+  relying on your comprehension of different service categories.
+- The task involves understanding the roles of a bot and user from multiple sentences,
+  categorizing these interactions according to specific domains that define these
+  functions.
+- Assess sentence pairs describing users seeking information or action from bots,
+  then place those pairs into appropriate classification categories based on their
+  context.
+- As you read through task descriptions involving bots, use comprehension skills to
+  pinpoint their central functions and classify the interactions accordingly.
+- Take a set of sentences outlining the roles of a bot and a user in an interaction,
+  then determine which broad topic or service they correspond with from a list of
+  domains.
+- You need to assess the given sentences that describe a bot's purpose and classify
+  them into one of the predefined categories that represent various functionalities.
+- This task requires you to classify sentences by identifying the main subject or
+  function described in each one. Use your understanding of various areas to select
+  the most fitting domain for each task.
+- Process and classify descriptions of interactions involving bots according to specified
+  domains that represent varied roles or functionalities they serve.
+- You will be tasked with identifying the correct domain for given statements detailing
+  a bot's interactions and the user's requests.
+- Your challenge involves interpreting dialogue exchanges between users and bots,
+  guiding them into logical classifications that reflect their primary roles.
+- Read through statements related to task-oriented chatbot functionality and user
+  requests, then categorize these into appropriate pre-defined classifications.
+- Interpret the meaning of verbal communication in a task-oriented setting, ensuring
+  that you place each segment into an appropriate domain classification.
+- This task focuses on language comprehension where you will categorize dialogues
+  based on function, intent, and context within prescribed domains.
+- Interpret the user-bot dialogue samples, then effectively classify them into one
+  of 47 specific domains based on their purpose.
+- You will be given a series of sentences that depict a bot's activity and its interaction
+  with a user. Your goal is to match these descriptions to the correct domain.
+- Analyze bot-related sentences that describe tasks or roles within specified areas.
+  You'll need familiarity with diverse service functions for precise categorization.
+- For each set of sentences related to a bot's tasks and user questions, your role
+  is to classify these into targeted categories reflecting their purpose.
+- Evaluate how different bots operate in response to user queries, and assign categories
+  that best represent their functions based on supplied sentences.
+- The focus of this task is distinguishing various service types as outlined through
+  dialogue examples. You'll match interactions with their respective operational areas
+  or domains.
+- Systematically analyze how users engage with bots, focusing on how their questions
+  align with specific action-oriented categories established for these interactions.
+- Assess and categorize provided sentences related to chatbot duties and user engagement,
+  utilizing a deep understanding of their descriptive contexts.
+- Using your grasp of conversation contexts involving bots and users, categorize the
+  provided examples into suitable domains that reflect their operational areas.
+- Engage with sentence pairs reflecting interactions between bots and users, focusing
+  on assigning them accurately to their respective operational domains.
+- You will encounter descriptions of bot tasks and user needs, and your job is to
+  assign the correct domain label that fits the interactions described.
+- Break down each example based on its core function, identifying which domain best
+  represents the purpose behind each bot-user interaction.
+- Your work involves recognizing patterns in how bots operate in response to user
+  requests, targeting appropriate classification domains from a provided list.
+- Engage with sentence structures that detail bot functions and user inquiries, classifying
+  these into predetermined categories based on analysis.
+- Analyze the provided sentences to classify them accurately within one of the 47
+  specified areas, showcasing your understanding of bot interactions and their purposes.
+- Evaluate the given bot task and user requests to identify which domain is most relevant.
+  Familiarity with various service categories will guide your classification.
+- Your assignment is to read and understand brief statements about bot interactions.
+  From these, you must pick the correct domain that aligns with each scenario, drawing
+  from a set list of possibilities.
+- This task requires you to discern the context and purpose of each sentence to accurately
+  classify it into one of the multiple domains provided.
+- Investigate the nature of user-bot dialogues described in multiple examples, preparing
+  classifications that reflect the thematic intent behind each interaction.
+- Analyze the provided summaries about bot activities and user requests. Your aim
+  is classifying these elements within suitable category frameworks based on their
+  functional intent.
+- Your responsibility is to categorize different sentences depicting bot dialogues
+  with users. Properly recognizing roles and tasks will enable you to make accurate
+  classifications.
+- Your challenge lies in breaking down communication components from user requests
+  and bot roles, identifying thematic elements for classification assignments.
+- Engage with text that describes interactions and classify those interactions into
+  specific domains by recognizing patterns and themes.
+- Consider a collection of sentences that outline what bots can do for users. Identify
+  where each interaction fits within a structured set of domains.
+- Engage with task-related dialogue snippets between bots and users, then categorize
+  these interactions appropriately by understanding their context and purpose.
+- The goal is to identify the relevant category for each set of sentences concerning
+  a bot's role and the user's interaction, focusing on their purpose and context.
+- Engage in a classification exercise where you will determine which category best
+  encapsulates each set of bot-user interaction sentences from a comprehensive list.
+- Review the provided information about bot tasks and user roles, and classify them
+  according to established domain labels that reflect their nature.
+- By evaluating the intent behind bot tasks and user actions, you must classify each
+  scenario into one of established interaction domains.
+- This exercise involves interpreting user and bot dialogues, identifying their purposes,
+  and aligning them with one of many relevant categories.
+- In this task, you need to identify which of the 47 defined categories best fits
+  the interaction between a user and a bot based on given sentences.
+- Analyze the relationship between stated tasks and their roles in conversation to
+  accurately categorize them based on specific criteria.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1394_meta_woz_task_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1394_meta_woz_task_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

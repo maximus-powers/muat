@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- You'll engage in evaluating how well an extra sentence ties back to a series of
+  contextually related statements that form a cohesive narrative arc.
+- You will need to critically analyze how well the concluding sentence aligns with
+  and either resolves or extends the themes presented in the prior sentences.
+- The task requires you to inspect whether an additional sentence logically completes
+  and ties back to earlier established ideas within a mini-narrative.
+- Determine if the last line enhances or detracts from the storyline by analyzing
+  how well it corresponds to what has been previously established in the text.
+- Determine if the final sentence enhances or undermines the narrative established
+  by the previous four sentences in a brief story.
+- Evaluate whether the last line serves as a fitting end to what has transpired throughout
+  the story, considering character development and plot trajectory.
+- Analyze the provided story and its concluding sentence to see if it completes the
+  sequence in a coherent manner.
+- Your objective is to judge if an extra sentence effectively wraps up the plot established
+  in the earlier sentences, considering how well it relates to the events described.
+- You are tasked with verifying if a concluding statement logically synthesizes with
+  the earlier narrative elements, resulting in a cohesive story.
+- Evaluate how well the final sentence synchronizes with earlier statements, checking
+  for logical coherence throughout.
+- Analyze a short narrative's structure by juxtaposing it against an ending statement
+  to see if they complement each other narratively.
+- Your task is to determine if the last sentence logically completes the story presented
+  in the first four sentences.
+- Analyze a short story made up of five sentences and evaluate whether the final sentence
+  fits well with the narrative established in the prior sentences.
+- For a given set of four contextual sentences, decide if the concluding sentence
+  makes sense in relation to the entire story.
+- Review a collection of sentences that tell a story and judge if the final sentence
+  contributes logically to the conclusion or leaves gaps in understanding.
+- This task requires you to evaluate whether a given sentence logically aligns with
+  the preceding storyline, taking into account character actions and plot development.
+- Weigh the compatibility of an extra sentence against previously presented information,
+  deciding on its ability to bring closure to the narrative arc.
+- Interpret a brief narrative and determine if an additional sentence maintains logical
+  consistency with what has been presented prior.
+- "You are tasked with making a decision regarding narrative closure by identifying\
+  \ if there\u2019s a logical flow from previous information to the final statement\
+  \ made."
+- You will need to determine if a concluding sentence ties together themes or events
+  established in earlier parts of the narrative.
+- Reflect on a storyline conveyed in several sentences and decide if the ending statement
+  reinforces or detracts from that storytelling.
+- You are required to identify whether the conclusion provided enhances or disrupts
+  the flow of information within the story prior to it.
+- You need to evaluate a series of sentences that form a story and decide if the concluding
+  sentence makes sense in relation to what has come before.
+- Identify if there is a logical connection between the last sentence and what has
+  happened before. Think about narrative relevance and continuity.
+- "Your assessment focuses on determining if there\u2019s coherence between an entire\
+  \ storyline and its conclusion, requiring an evaluation of thematic consistency\
+  \ and narrative clarity."
+- Assess how well the final sentence resonates with the earlier elements of a short
+  story and whether it contributes logically to the narrative flow.
+- Determine if the last line makes sense in relationship to the earlier sentences,
+  requiring careful consideration of context and meaning.
+- Deduce if the concluding remark following a set of narrative sentences effectively
+  encapsulates their essence without introducing dissonance.
+- Your task is to assess whether a concluding sentence logically fits with the preceding
+  sentences of a story, indicating coherence and flow.
+- Essentially, you will conclude whether an added statement successfully completes
+  or disrupts the flow of thoughts expressed through prior sentences.
+- Assess the relationship between an ending statement and an ongoing narrative, focusing
+  on whether it offers a coherent completion to what has been described.
+- Consider if adding this last piece of information feels natural when placed alongside
+  earlier statements, implying a cohesive storyline.
+- Your objective is to interpret a storyline told across five sentences and determine
+  if the last one naturally follows from what has been established.
+- Review a brief storyline presented through several sentences and classify whether
+  an additional statement logically concludes that storyline.
+- Your role is to evaluate how well the last provided sentence aligns with the overall
+  meaning and tone of the preceding sentences in the story.
+- Look into whether there are logical connections between what was detailed before
+  and how well it is concluded by the given final sentence.
+- Your objective is to judge whether the final sentence aligns with and concludes
+  the story that has been developed through the previous sentences.
+- Analyze if the content of the last sentence harmonizes with or breaks away from
+  the themes, actions, and resolutions introduced earlier in the narrative.
+- This task involves taking a close look at four sentences that build a storyline
+  and determining if an extra sentence appropriately concludes that narrative thread.
+- Your task involves reading a short narrative composed of several sentences and determining
+  if an additional sentence logically concludes the story.
+- "Evaluate the final sentence\u2019s relevance and connection to the previous sentences\
+  \ of a story, determining if it completes the narrative."
+- Read through several lines of narrative and evaluate if an extra line is a logical
+  and coherent addition to that sequence.
+- Read a concise set of story sentences carefully, then critically analyze if the
+  concluding phrase contributes to or detracts from the established narrative.
+- Your task is to explore four sentences that tell a story and analyze if an additional
+  statement logically follows from them or disrupts their meaning.
+- In this task, you read through a small sequence of statements and evaluate if the
+  concluding sentence enhances or contradicts what has been shared earlier.
+- Consider how well a final sentence fits into an ongoing narrative as presented in
+  four preceding sentences to see if they create a complete picture.
+- In this task, you need to ascertain if there is logical consistency between all
+  sentences presented, especially between the conclusion and preceding story elements.
+- Investigate the coherence between two parts of a brief narrative by deciding how
+  well they relate to one another.
+ds_kwargs:
+  path: Lots-of-LoRAs/task298_storycloze_correct_end_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task298_storycloze_correct_end_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

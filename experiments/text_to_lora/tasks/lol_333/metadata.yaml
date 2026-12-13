@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Analyze expressions found in different posts to determine if they reflect hostile
+  attitudes toward immigrants or women, requiring both awareness and discernment.
+- You need to assess statements from various online platforms for hate speech against
+  certain identities, focusing primarily on how they refer to immigrants and women.
+- The objective is to analyze digital communications for potential hate speech that
+  could undermine the dignity of immigrants or women in the narrative presented.
+- You will assess diverse viewpoints expressed in posts, focusing on identifying any
+  hatred aimed particularly at immigrant populations and women.
+- In this project, you will categorize social media posts based on whether they express
+  animosity towards immigrants and women. Carefully consider the wording used in each
+  post.
+- Review given posts to determine if they present hateful rhetoric directed against
+  people based on immigration status or gender identity, practicing empathy in your
+  evaluation.
+- Examine posts for indication of hate against certain groups, particularly focusing
+  on immigrants and women. Understanding the nuances in language is key.
+- Your evaluation will require you to navigate the language of the posts and identify
+  any hateful sentiments directed toward specific populations like immigrants and
+  women.
+- You need to evaluate online posts to determine if they contain hateful sentiments
+  directed towards immigrants and women. Consider the language and tone used to make
+  your judgment.
+- Work on identifying negativity in online discussions that could relate to immigrants
+  or women's rights. Recognize that even casual remarks can carry hateful implications
+  depending on context.
+- Your mission is to detect hateful expressions in social media posts, paying special
+  attention to sentiments against immigrants and women.
+- Scrutinize comments shared online to find hateful expressions directed at immigrants
+  and women, assessing the sentiments conveyed deeply.
+- "Consider each post\u2019s intent and wording as you assess whether it promotes\
+  \ hate or discrimination against specific communities, namely immigrants and women."
+- Analyze posts from online platforms to identify instances of hateful language aimed
+  at immigrants and women, focusing on the overall tone and implications.
+- Examine online discourse for signs of hostility toward immigrants and women, categorizing
+  content based on its hateful connotations.
+- Examine online posts carefully to identify any hateful sentiments directed against
+  specific groups, especially immigrants and women.
+- Review the given posts and identify if they contain hate speech targeting immigrants
+  and women. Consider the context and wording to make your decision.
+- "You\u2019ll need to identify whether a post promotes hostility or violence towards\
+  \ immigrants and women, assessing the language used in each case."
+- You need to sift through various online posts and discern if they include hateful
+  remarks aimed at either immigrants or women. It's important to recognize subtle
+  forms of hate speech.
+- Evaluate the linguistic structure of a post to assess if it conveys derogatory feelings
+  about women and immigrants.
+- Scrutinize language in posts for any signals of hatred that could impact immigrant
+  or female identities.
+- "In this task, you\u2019re analyzing expression patterns in posts to judge their\
+  \ potential for harming targeted groups, particularly assessing attitudes toward\
+  \ immigrants and women."
+- Analyze statements from online platforms for negativity that may promote violence
+  or disdain against women and immigrant communities.
+- Read through posts that may express prejudice or intolerance and decide which ones
+  exhibit hate against immigrants and women.
+- Determine the presence of hate speech against selected groups by analyzing the intent
+  behind words used in posts related to immigrants and women.
+- Your task is to filter through social media content to spot harmful speech targeted
+  at specific demographics, particularly women and immigrants.
+- Look through posts to find elements of hate speech that potentially directed at
+  marginalized groups, including women and immigrants.
+- Your responsibility is to identify whether social media posts are expressing hatred
+  towards certain groups, specifically focusing on immigrants and women based on the
+  content of each post.
+- You will assess the sentiment of online posts, determining if they convey hate against
+  immigrants or women, which demands an understanding of context and nuance.
+- Your role is to evaluate the sentiment of various online posts and label them accurately
+  if they contain hate directed at immigrants or women. Familiarity with current social
+  debates will help.
+- Look into each statement's sentiment to classify it based on its treatment of immigrants
+  and women, noting either hateful or non-hateful expressions.
+- Review the provided posts and decide whether they contain hateful language that
+  targets immigrants or women.
+- Your task is to evaluate social media posts to determine if they express hateful
+  sentiments specifically towards immigrants and women.
+- Assess each post for hateful language that incites violence or expresses hostility
+  towards immigrants and women, distinguishing between hateful and non-hateful remarks.
+- Scrutinize social media content for expressions of hate specifically directed towards
+  migrants and women. Use your understanding of societal issues to inform your decisions
+  about each post.
+- Ascertain the nature of various online dialogues, focusing on expressions of hate
+  against immigrants and women to classify them correctly.
+- You are required to evaluate comments from online platforms for any hateful content
+  directed towards immigrants and women.
+- Analyze the content of given online posts to decide if they contain hateful sentiments
+  against immigrants and women, recognizing specific phrases that might indicate hostility.
+- Examine the tone and content of a post to see if it promotes negative sentiments
+  about immigrants or women, marking it as either hateful or non-hateful based on
+  your analysis.
+- Your focus will be on identifying expressions of hate in various texts, particularly
+  those targeting immigrant communities or women's rights.
+- The goal is to assess whether a post contains hateful language aimed at immigrants
+  or women. You'll need to look for expressions of contempt, violence, or discrimination.
+- You will read various digital messages to judge whether they propagate hate against
+  immigrants and women. Recognizing harmful language is crucial for this task.
+- You will read through multiple posts and discern whether any of them contain aggressive
+  or hateful remarks about immigrants and women.
+- Read each post carefully to ascertain if there are any expressions of hate or violent
+  intentions against groups such as immigrants or women.
+- The goal is to sift through online communications to see if they promote hatred
+  particularly aimed at immigrants and women, identifying language that could be deemed
+  harmful.
+- Your task is to examine social media posts and determine if they promote hate against
+  immigrants and women. This requires an understanding of the language and context
+  used in the posts.
+- Examine the posts for indications of hate against specific groups, particularly
+  immigrants and women. Your judgement should reflect an awareness of how language
+  can convey hostility.
+- You will determine if the posts are offensive towards immigrants and women, using
+  knowledge of hate speech characteristics. This requires a nuanced understanding
+  of social biases.
+ds_kwargs:
+  path: Lots-of-LoRAs/task333_hateeval_classification_hate_en
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task333_hateeval_classification_hate_en
+user_prompt_template: '{task_def}
+
+
+  {problem}'

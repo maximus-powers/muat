@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Your responsibility is to critically engage with an established scenario and its
+  associated hypothesis. Assess whether additional context supports or challenges
+  the initial inference presented.
+- The task involves analyzing a premise and a hypothesis, along with additional information,
+  to determine if the update supports or contradicts the hypothesis.
+- Focus on assessing changes in belief systems when faced with new evidence related
+  to an initial real-world scenario and its inferred conclusions.
+- You are tasked with interpreting how additional context from an update might clarify
+  or confuse your belief in a given hypothesis based on an initial premise.
+- Your task centers around interpreting descriptions of events and considering the
+  effects of supplementary information on the validity of inferred conclusions.
+- Your focus will be on understanding how updates modify initial assumptions about
+  a situation, evaluating if they add credibility or cast doubt on those assumptions.
+- The objective here is to identify shifts in understanding as new contexts are introduced
+  regarding previously made inferences about general situations presented in statements.
+- Your task is to evaluate a premise and a hypothesis based on an update. You need
+  to determine whether the update makes the hypothesis more likely or less likely
+  to be true.
+- This task centers around assessing implied truths within given statements about
+  real-world events and considering how extra information harmonizes or clashes with
+  those implications.
+- This task involves interpreting a scenario and an assumption about it. You will
+  judge whether new information supports or contradicts the assumption.
+- In this analysis, you will consider the impact of new information on a pre-existing
+  assumption about a situation, discarding any biases while focusing solely on logical
+  implications.
+- Your task involves evaluating a real-world scenario and understanding the implications
+  of an inference made about that situation. You'll assess additional information
+  to determine whether it supports or undermines the inference.
+- To complete this task, you must consider a scenario and an inference derived from
+  it. The additional statement will help you judge whether it supports the assumption
+  or casts doubt on it.
+- You will be working with premises that portray situations, drawing potential conclusions
+  from them, and then reassessing those conclusions in light of new information.
+- Engage critically with provided real-world contexts to grasp underlying assumptions.
+  Then analyze any further details available for their effect on those assumptions'
+  viability.
+- This activity involves examining how supplemental insights align or conflict with
+  hypothesized conclusions drawn from scenarios described in premises.
+- The objective is to think critically about real-life situations. Analyze how new
+  facts can shift your understanding of assumptions based on observations made in
+  the premise.
+- Engage with premises that set up situations, along with hypotheses that suggest
+  interpretations. Your job is to evaluate updates that may impact these interpretations
+  positively or negatively.
+- Your responsibility is to consider a scenario described by the premise and determine
+  whether an accompanying update strengthens or weakens an inferred statement about
+  that scenario.
+- Analyze a situation described in a premise, assess an inferred statement in the
+  hypothesis, and consider an update to see how it affects your belief in the hypothesis's
+  truth.
+- You will evaluate a real-world scenario presented in a premise and determine how
+  an update can alter your perception of the hypothesis related to that premise.
+- "This task requires you to dissect relationships between insights derived from situations\
+  \ and any additional facts that may sway your judgment on those insights\u2019 accuracy."
+- In this task, you're tasked with linking premises to hypotheses while weighing the
+  influence of additional statements that can either solidify or challenge those hypotheses.
+- You need to analyze a premise and a hypothesis based on a given set of facts. By
+  considering additional context, your goal is to decide if this context makes the
+  hypothesis more or less likely to be true.
+- You will investigate how well an assumption aligns with a foundational premise when
+  juxtaposed with additional context that could enhance or detract from its credibility.
+- You will engage in logical reasoning by evaluating claims made in hypotheses relative
+  to real-world contextual data presented in premises and updates.
+- You will explore if providing extra context alters the belief in an assumption regarding
+  a scenario, determining if it makes that assumption seem more or less plausible.
+- Engage with statements about reality by connecting them through logical reasoning,
+  identifying new environmental factors that influence your judgment on assumptions.
+- Determine the impact of supplementary information on assumptions drawn from a real-world
+  premise, relying on deductive reasoning to reach your conclusion.
+- Your task involves evaluating a premise, which describes a real-world scenario,
+  and a hypothesis, which is an assumption about that scenario. You must decide if
+  an additional update makes the hypothesis more or less likely to be true.
+- Your role involves interpreting real-world examples, assessing related assumptions,
+  and determining how new insights impact your belief in those assumptions' accuracy.
+- Examine the relationship between a provided premise, an inference you might make,
+  and new contextual clues to identify if they work together or against each other.
+- You will be evaluating how supplementary information can reshape your understanding
+  of a scenario and its inferred meanings drawn from initial premises.
+- You will investigate how an update provides insight into a scenario detailed in
+  the premise, particularly regarding its influence on an inferred belief.
+- This task requires you to interpret information critically by determining how an
+  update affects the credibility of an assumption derived from the initial premise.
+- The key here is to utilize logical reasoning skills as you determine how updates
+  play a role in confirming or disputing assumptions derived from premises.
+- Your task is to navigate through statements about real-life scenarios. You'll make
+  inferences and then verify them against new information that could change their
+  accuracy.
+- In this task, you will interpret a real-world scenario through its premise and hypothesis.
+  You'll also consider new information (the update) that may impact your understanding
+  of the situation.
+- You need to critically analyze how individual pieces of information intertwine within
+  given facts and assumptions, judging their combined effect on perceived truths.
+- You are presented with a real-world situation, an inference based on it, and new
+  information. The goal is to decide if the new information strengthens or weakens
+  the inference.
+- Analyze arguments concerning genuine situations while identifying nuances in updated
+  facts that could influence belief about inferred conclusions stated in hypotheses.
+- You need to determine if an added piece of information makes you more or less likely
+  to agree with an assumption drawn from a premise about a real-life occurrence.
+- In this task, you will assess how an update influences an assumption based on a
+  factual statement. You must discern if it confirms or challenges the assumption.
+- You will navigate through statements about actions and make judgments based on new
+  insights provided. The goal is to recognize whether these insights strengthen or
+  weaken initial assumptions.
+- Engage with a real-world situation presented in a premise, evaluate an assumption
+  made about it in the hypothesis, and analyze how new information from the update
+  alters your belief in that assumption.
+- "Evaluate the dynamics between factual premises and hypothetical interpretations\
+  \ to see how supplemental details shift your perception about those interpretations\u2019\
+  \ validity."
+- "You\u2019ll be inspecting premises alongside their inferred hypotheses and see\
+  \ how updates either affirm or refute those assumptions about the actual events\
+  \ described."
+- Your role is to identify the effects of added context on hypothetical assumptions
+  arising from specific premises, thereby gauging their interconnectedness.
+ds_kwargs:
+  path: Lots-of-LoRAs/task936_defeasible_nli_snli_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task936_defeasible_nli_snli_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

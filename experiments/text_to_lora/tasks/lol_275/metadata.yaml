@@ -1,0 +1,123 @@
+assistant_prefill: ''
+descriptions:
+- You will perform grammatical adjustments on brief texts based on specific alteration
+  requests. Understanding grammatical rules is essential for accomplishing this task
+  successfully.
+- Engage with the text by applying specific changes as instructed, which may include
+  altering verb forms, switching singulars to plurals, and adjusting pronouns based
+  on gender.
+- In this activity, you'll be given sentences and asked to alter them according to
+  particular change aspects like number or adverb addition. Understanding these concepts
+  is vital for success.
+- Your mission is to adjust sentences in response to specific aspect requests. Mastery
+  of English language norms will guide you in creating accurate transformations.
+- You are required to revise statements based on specific instructions about how elements
+  within the text should be altered, requiring attention to grammar and syntax.
+- "In this task, you\u2019ll need to creatively adjust sentences by applying grammatical\
+  \ changes as instructed. It tests your understanding of linguistic nuances."
+- By engaging with sentence transformations based on set criteria, you'll refine your
+  skills in language manipulation while appreciating the nuances of grammar.
+- You will adapt sentences selectively according to outlined criteria, demonstrating
+  your ability to manipulate language for clarity and accuracy.
+- You will be presented with sentences that need to be altered according to provided
+  instructions. Your changes must reflect the requested aspect, ensuring the overall
+  meaning remains clear.
+- Your task consists of revising sentences while adhering to certain parameters that
+  dictate how each sentence should be altered grammatically.
+- The task centers around manipulating written sentences through grammatical transformations,
+  enhancing your skills in language comprehension and expression.
+- Engage with this editing task which revolves around rephrasing sentences according
+  to defined aspects such as verb tense or noun number. A solid knowledge base in
+  grammar will be helpful.
+- The objective is to rework sentences based on designated aspects, focusing on grammar
+  rules regarding tense, voice, and number.
+- The exercise requires you to take a sentence and adapt it creatively based on assigned
+  criteria, reflecting your grasp of language mechanics.
+- This task involves comprehensively understanding sentential structure to accurately
+  make changes in aspects that reflect your linguistic capabilities.
+- This activity challenges you to engage critically with text manipulation based on
+  defined grammatical aspects while maintaining logical clarity in your revisions.
+- Your task is to rewrite sentences by applying various grammatical changes directed
+  by specific aspects, revealing your see-through understanding of language dynamics.
+- Your role involves carefully editing statements while applying prescribed changes
+  that affect both structure and intent in line with academic writing norms.
+- You will modify sentences based on particular parameters provided, focusing on aspects
+  like tense, number, and voice to create new textual forms.
+- Engage with sentences requiring modification according to a given aspect; your changes
+  will reshape how components within the text function grammatically.
+- You are invited to exercise your grammatical skills by changing sentences as per
+  outlined criteria. Each adjustment requires attentiveness to ensure correctness
+  and adherence to language rules.
+- In this activity, you're tasked with revising short sentences based on specific
+  criteria, which involves applying your knowledge of grammar and language functionality.
+- The task involves systematic alteration of text according to outlined parameters
+  that influence its meaning and grammatical form.
+- In this exercise, you will modify given sentences based on specified criteria. You'll
+  need to identify the correct grammatical aspect to change while preserving the sentence's
+  meaning.
+- The challenge lies in editing sentences according to different specified aspects
+  while maintaining clarity and fluency in your modified text choices.
+- The task here is about modifying given text according to precise grammatical instructions.
+  Careful consideration of how changes affect clarity and coherence is necessary.
+- In this task, you need to change the form of the verbs and nouns in the provided
+  text according to specified criteria. This tests your command of grammatical concepts.
+- The task consists of adjusting sentences using guidelines for format and structure.
+  This means carefully considering how each word contributes to overall meaning.
+- Your job here is related to transforming provided sentences by making specified
+  grammatical changes. This task hinges on your comprehension of various language
+  components and their interactions.
+- Through this task, you'll practice adjusting sentence constructions based on certain
+  guidelines that affect various parts of speech and sentence dynamics.
+- This task involves changing the structure of a sentence according to specified criteria,
+  which may include altering verb tenses or switching between active and passive voice.
+- Engage creatively with language by altering provided sentences. You may need to
+  change how actions are expressed through transformative grammatical adjustments.
+- In this activity, you will apply grammatical transformations to text based on designated
+  aspects. Each adjustment should reflect your understanding of language structure.
+- Given a sentence, you must apply changes related to grammatical aspects, like changing
+  the subject's gender or adjusting verb tenses.
+- You'll need to make precise language edits based on aspects like adding descriptive
+  adverbs or changing the gender references within the sentences provided.
+- You need to apply grammatical changes to provided sentences based on given aspects
+  like changing the tense or transforming active voice into passive voice.
+- This exercise requires you to edit text segments based on given aspects like voice
+  or tense alterations. It's crucial to have a strong foundation in grammar for accurate
+  transformations.
+- The main goal is to modify the initial sentences in accordance with given instructions
+  prompted by certain grammatical aspects or stylistic choices.
+- The task entails altering sentences according to different specified aspects, which
+  can include modifying tenses, changing noun forms, or adjusting sentence voice.
+- This task involves altering a given sentence based on a specified aspect such as
+  tense, number, voice, adverb, or gender. It requires an understanding of grammar
+  and sentence structure.
+- The objective is to revise sentences in accordance with assigned change aspects.
+  This entails recognizing how alterations impact sentence structure and meaning overall.
+- "The task requires you to change sentence components according to given specifications\u2014\
+  whether they be tense shifts or pluralizations\u2014testing your attention to detail\
+  \ in language."
+- Modify specified statements based on certain grammatical characteristics while retaining
+  their essential message; this tests both your knowledge and creativity in sentence
+  formation.
+- In this task, you will be manipulating sentences through specified modifications.
+  Analyzing how different aspects affect meaning and structure is key to successfully
+  completing each change.
+- The task requires you to change aspects of given sentences deliberately, using your
+  understanding of grammar to enhance or alter the original meaning effectively.
+- The assignment requires you to showcase your understanding of language mechanics
+  by altering sentences through specified grammatical lenses.
+- You will be given a piece of text and an aspect to adjust. This requires a careful
+  understanding of grammatical rules and the ability to alter the phrasing accordingly.
+- "Transforming text based on different criteria is the focus here, asking for precision\
+  \ and a solid grasp on language mechanics\u2014like changing voices or adding adverbs\u2014\
+  as needed."
+ds_kwargs:
+  path: Lots-of-LoRAs/task275_enhanced_wsc_paraphrase_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task275_enhanced_wsc_paraphrase_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

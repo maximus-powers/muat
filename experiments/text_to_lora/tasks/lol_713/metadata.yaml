@@ -1,0 +1,115 @@
+assistant_prefill: ''
+descriptions:
+- Engage critically with concepts related to aging, including influences from both
+  biological factors and external environments, to gauge the correctness of statements.
+- The task requires an evaluation of various aspects of aging, encouraging a synthesis
+  of your knowledge about physical, emotional, and social dimensions.
+- Assess questions that revolve around the intricacies of how aging affects human
+  traits and characteristics, using empirical evidence to guide your answers.
+- This task requires you to reflect on research in the field of human aging. Understanding
+  how various factors influence older adults' behaviors and feelings is key to choosing
+  the right answer.
+- "You\u2019ll need to engage critically with questions about aging, using insights\
+  \ from psychology and biology to accurately select a relevant answer."
+- Engage with impactful queries about the nature of aging, requiring you to synthesize
+  knowledge from various scientific fields to identify correct points.
+- Respond to inquiries that explore aspects of aging. Utilize insights from various
+  academic fields to navigate through the concepts presented in the questions.
+- Analyze diverse perspectives on issues related to human aging, calling upon your
+  awareness of cultural and biological factors influencing this stage of life.
+- Using your background knowledge in the field of aging studies, identify which answers
+  accurately reflect research findings or theoretical discussions about senescence.
+- This task requires you to evaluate different perspectives on aging, examining traits
+  and phenomena that occur as individuals grow older.
+- Utilize your background knowledge on the complexities of aging when responding to
+  queries that delve into physical and mental changes over time.
+- This task involves answering questions related to human aging by applying knowledge
+  in gerontology and related fields.
+- This exercise emphasizes awareness of different dimensions of aging, calling on
+  your expertise to assess the best possible answer from a collection of statements.
+- Engage with important issues related to aging that require careful thought to connect
+  concepts around health, safety, and lifestyle choices.
+- Your task is to analyze questions related to human aging and identify the most accurate
+  answer from a list of options based on your knowledge in the field.
+- You are tasked with discerning which statements most accurately capture the complexities
+  and facts surrounding the aging process.
+- The aim is to identify credible statements regarding adult experiences related to
+  stressors like loss and social support during aging.
+- Tackle inquiries concerning aspects of aging, asking you to consider implications
+  on health or societal roles, highlighting your analytical abilities.
+- You are tasked with evaluating statements about human aging, necessitating a strong
+  grasp of how various factors influence the aging process.
+- Reflect on established research about aging while critically assessing statements
+  that address various levels of growth and personality changes throughout life.
+- Investigate questions centered around the physiological and psychological aspects
+  of aging, using your expertise to identify the most accurate answers.
+- Investigate statements about life phases related to aging, interpreting their relevance
+  through a lens of observed phenomena and scientific understanding.
+- "Delve into questions addressing the impact of aging on individuals\u2019 lives,\
+  \ particularly regarding their social support systems and emotional resilience.\
+  \ Critical analysis plays a significant role here."
+- Explore how aging impacts people physically and emotionally through this task, where
+  you'll engage with theoretical frameworks surrounding senescence.
+- You will engage with questions that explore various aspects of aging, including
+  health conditions and their implications for older adults.
+- Contemplate differing perspectives on aging-related concepts presented in questions,
+  choosing responses that resonate with key research findings and common experiences.
+- You will need to analyze various statements about aging to determine which best
+  fits the question posed, using your understanding of the topic.
+- You need to analyze information regarding human aging and assess which options accurately
+  reflect the realities of age-related changes and experiences.
+- Delve into critical queries regarding the experiences of older adults in society,
+  necessitating an understanding of health trends and psychosocial dynamics in later
+  life.
+- In this assignment, assess knowledge surrounding life stages and age-related phenomena
+  by drawing on established principles within both psychology and biology.
+- This task tests your understanding of the factors affecting older populations, such
+  as health concerns and living situations.
+- Assess inquiries regarding aging phenomena and select the option that best reflects
+  established facts or findings about elder individuals.
+- This task expects you to leverage insights from studies surrounding human aging,
+  addressing key themes such as health, resilience, and change.
+- Your task engages with human developmental processes as they relate to aging, requiring
+  you to think critically about what defines accurate information in this realm.
+- This task encourages a thoughtful exploration of how respect towards older generations
+  is shaped by their life experiences and contributions.
+- Utilize your understanding of psychological and physiological changes in older adults
+  as you respond to questions tailored to this age demographic.
+- Engage in a cognitive evaluation of statements related to older adults, combining
+  both theoretical knowledge and practical insights into aging processes.
+- Engage with questions focused on human aging phenomena, where your insights into
+  social and biological aspects will guide your responses.
+- This task is centered around understanding the complexities of aging in humans.
+  Knowledge of psychological constructs and their relevance to older populations is
+  crucial for effective responses.
+- This task focuses on understanding theories and facts related to human aging, requiring
+  a blend of critical thinking and background knowledge in gerontology.
+- Engage with content that pertains specifically to older adults and their unique
+  challenges, drawing from current literature and empirical studies in gerontology.
+- Your role is to think critically about questions addressing human longevity and
+  health considerations. Look for connections within your existing knowledge base
+  across multiple disciplines.
+- You will synthesize knowledge about age-related traits to determine their relevance
+  in real-life scenarios involving older individuals.
+- By delving into topics concerning age-related decline or transformation, you will
+  identify key concepts that impact human development over time.
+- This task revolves around evaluating questions on human aging, where knowledge about
+  chronic illnesses and lifestyle adaptations plays a key role.
+- Demonstrate your understanding of senescence and its implications by responding
+  accurately to questions that explore both the biological and emotional facets of
+  growing older.
+- Your focus is on identifying facts about aging, such as emotional stability, generational
+  roles, and social dynamics experienced over the adult lifespan.
+- You're tasked with reflecting on questions about human beings as they age. This
+  may involve concepts from psychology, healthcare, or cultural studies.
+ds_kwargs:
+  path: Lots-of-LoRAs/task713_mmmlu_answer_generation_human_aging
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task713_mmmlu_answer_generation_human_aging
+user_prompt_template: '{task_def}
+
+
+  {problem}'

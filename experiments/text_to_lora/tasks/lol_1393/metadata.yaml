@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- Your role involves scrutinizing a given premise and deciding which of the provided
+  choices likely influences it as a cause, or results from it as an effect.
+- You need to analyze a premise and determine whether one of the given options serves
+  as a potential cause or effect related to that premise.
+- Analyze sentences in terms of their implications. Decide if one listed option reasonably
+  explains why something happened (a cause) or describes what may happen next (an
+  effect).
+- Your focus is on understanding the dynamics between different statements, figuring
+  out what leads to what in a straightforward narrative.
+- Your objective is to analyze a situation and determine whether a provided option
+  serves as a potential cause or effect of the premise.
+- In this task, you'll explore logical relationships by recognizing how different
+  statements can connect as causes or effects based on context clues.
+- Draw upon your analytical skills to investigate premises and their options, determining
+  which is more likely related through causality or outcome effects.
+- Engage in critical thinking by looking at a premise, then considering two possible
+  related items, determining their causal or resultant nature.
+- This task requires you to evaluate statements and decide if they can be linked as
+  cause and effect in relation to an initial premise sentence.
+- In this task, you will interpret scenarios and choose alternatives that either lead
+  to an event or arise as consequences of that event.
+- Engage in critical thinking about textual relationships, determining whether one
+  statement serves as a plausible explanation for another based on the provided inquiry.
+- Explore logical sequences implied in brief narratives where you appraise if one
+  event might result from another based on specified inquiry cues like 'cause' or
+  'effect'.
+- Assess a scenario and select an option that either explains why something happened
+  or what might result from it. Your focus is on causal relationships.
+- This involves determining which of two options can be logically seen as a cause
+  of, or an effect of, the information contained in a starting statement.
+- "Examine a premise and differentiate between two options based on their relationship\u2014\
+  whether one leads into the other as cause or effect."
+- Analyze a situation's narrative and determine how related scenarios interact, identifying
+  causes behind actions or effects stemming from them.
+- The objective is to interpret a scenario and choose between two alternatives, focusing
+  on their potential cause-and-effect relationship with the main premise.
+- In this task, you assess relationships between events or statements by identifying
+  causes and effects based on a given premise.
+- This task involves making connections between various statements. Examine the provided
+  discourse to determine which option serves as a plausible explanation for an event
+  or its outcome.
+- In this critical thinking exercise, parse through given information about events
+  and select between two options that represent either an initiating factor or a resultant
+  consequence within that context.
+- This task involves analyzing a sentence and judging the relationship between two
+  alternatives provided based on whether they are causes or effects of that sentence.
+- Engage critically with supplied scenarios and their possible impacts by identifying
+  whether each alternative serves as a plausible explanation for or consequence of
+  what is described.
+- The goal is to interpret a given statement and deduce which of the two presented
+  options logically connects as either the reason for or the result of that statement.
+- This requires analytical reasoning where you must connect dots between scenarios
+  by identifying one potential trigger action or subsequent result related to the
+  premise.
+- Determine which of the two responses can be seen as influencing or resulting from
+  the given premise by examining their implications closely.
+- Discern logical connections between statements by identifying if one scenario could
+  effectively lead to another in terms of cause and effect.
+- The task involves understanding relationships between actions or states. You need
+  to identify either the cause or the effect based on a given premise.
+- "Your task is to analyze a premise and make connections between it and two possible\
+  \ scenarios, based on whether you\u2019re looking for a cause or an effect."
+- This activity requires you to think critically about statements, discerning how
+  one might lead to another, whether it's causing change or resulting from it.
+- The focus of this task is to interpret the relationship between a premise and two
+  possible outcomes, specifically identifying what leads to what.
+- You will evaluate statements and their implications. The challenge lies in discerning
+  whether the provided options represent causes that lead to the situation described
+  or results that stem from it.
+- Think critically about given situations and sift through alternatives to determine
+  which illustrates causation or shows how one outcome leads from another.
+- You're tasked with identifying how actions or events relate. Choose an option that
+  corresponds to either instigating the situation or being a result of it.
+- You will evaluate a given statement to recognize whether one of the provided options
+  could reasonably explain why it happened or what resulted from it.
+- Here, you will explore connections between actions and outcomes. After reading the
+  premise, determine which option reflects the underlying reason or the resulting
+  situation.
+- This exercise invites you to analyze a statement and use your reasoning skills to
+  associate it with potential causes or effects illustrated by two different choices.
+- This task involves evaluating a premise and recognizing the appropriate cause or
+  effect from the given choices, showcasing your comprehension of logical connections.
+- Engage with textual scenarios where your ability to connect ideas and understand
+  implications surrounding causality is put to the test through clear reasoning.
+- Your role is to look closely at implications in provided sentences and deduce appropriate
+  relationships among statements, highlighting causes versus effects.
+- Engage with premises and related scenarios to draw logical connections about causality
+  and results based on supplied choices.
+- This exercise tests your ability to comprehend scenarios and infer which option
+  directly relates as either a reason for the given statement or a consequence of
+  it.
+- Your task is to select the option that relates causally or consequentially to the
+  premise, depending on whether the query focuses on cause or effect.
+- The task requires you to delve into the intricacies of scenarios, uncovering how
+  one event might lead to another by evaluating two specific claims.
+- Participate in reasoning tasks where you analyze causal relationships between statements.
+  Identify which of two choices appropriately fits your understanding of cause-and-effect
+  logic.
+- Engage with a premise and weigh two suggestions to establish which represents an
+  originating cause or describes an end result.
+- You are asked to analyze a statement and determine what led to it or what followed
+  from it, based on two potential outcomes.
+- Assess hypothetical situations where you have to identify believable explanations
+  for occurrences based on initial statements presented to you.
+- This task involves logical reasoning where you must interpret statements and ascertain
+  how provided options could relate in terms of causation or outcome.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1393_superglue_copa_text_completion
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1393_superglue_copa_text_completion
+user_prompt_template: '{task_def}
+
+
+  {problem}'

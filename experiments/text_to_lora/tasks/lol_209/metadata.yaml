@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- You need to evaluate the sentiments expressed in statements about certain topics
+  to label them accurately as in favor, against, or neutral.
+- 'You are tasked with interpreting arguments about various subjects and categorizing
+  them based on their stance: whether they support, oppose, or are indifferent to
+  the topic at hand.'
+- For each provided argument about a certain topic, your task is to determine if the
+  argument supports the topic, opposes it, or maintains a neutral position.
+- Your role is to process statements regarding specific topics and classify their
+  stance based on expressed opinions.
+- The task requires you to discern the viewpoint expressed in an argument concerning
+  a particular subject and label it as supportive, opposing, or neither.
+- Assess how an argument aligns with or contrasts a specified topic by determining
+  if it expresses support, opposition, or neutrality regarding that subject.
+- "Within this exercise, you'll interpret various arguments related to designated\
+  \ topics and classify their stance accordingly\u2014identifying them as either favorable,\
+  \ unfavorable, or neutral."
+- 'Your responsibility is to judge multiple arguments linked with particular issues
+  and assign them one of three stances: supportive of the issue at hand, against it
+  entirely, or remaining neutral.'
+- In this role, you must identify how various arguments reflect attitudes toward a
+  specified subject and classify them based on their stance.
+- The goal is to evaluate the relationship between the argument presented and the
+  topic, identifying whether it promotes, opposes, or remains indifferent to the subject.
+- Examine the content of an argument against its corresponding topic and determine
+  if it is advocating for it, arguing against it, or taking a neutral position.
+- You will be interpreting statements related to different subjects while identifying
+  whether they express a favorable, dissenting, or neutral stance.
+- 'You will read an argument concerning a defined topic and decide what stance it
+  takes: whether it supports the topic, opposes it, or remains neutral.'
+- The task consists of interpreting the perspective of an argument towards a specified
+  subject matter and categorizing it appropriately.
+- The task involves identifying the perspective expressed in an argument regarding
+  a particular topic. You must categorize the argument as supporting, opposing, or
+  having no strong position on the issue.
+- 'Analyze the provided argument in relation to the stated topic and identify the
+  argument''s position: whether it supports, opposes, or remains indifferent to the
+  subject at hand.'
+- Assess positions presented in arguments surrounding distinct topics and categorize
+  each argument's position as supportive of the idea, against it, or neutral.
+- Assess how the argument relates to the topic presented and classify its stance accordingly.
+  Your options are "in favor," "against," or "neutral."
+- Analyzing different arguments around selected topics is your focus here. You'll
+  need to determine if they express support for the topic, oppose it outright, or
+  take no clear stance.
+- This task requires you to read an argument related to a given subject and assess
+  its tone, deciding if it advocates for, against, or remains neutral on the topic.
+- This task involves critically examining an argument's perspective on a specific
+  issue and determining if that perspective aligns positively, negatively, or neutrally.
+- The goal is to evaluate the expression of an argument about a specified topic. This
+  involves identifying whether it aligns with support, contrasts with opposition,
+  or expresses neutrality.
+- "Your job is to determine the sentiment conveyed in arguments concerning various\
+  \ topics and classify them as favoring or opposing the views presented\u2014or being\
+  \ neutral."
+- Your job involves assessing an argumentative statement in relation to its associated
+  topic and categorizing its approach as either positive, negative, or neutral.
+- Engage with various arguments regarding social issues and assess their tones to
+  see if they lean toward support, criticism, or neutrality.
+- Determine the viewpoint presented in an argumentative text related to a designated
+  topic and classify it based on whether it shows support, opposition, or neutrality.
+- Engage with arguments made about particular topics and discern their stances. Assess
+  whether they advocate for positive action, criticize something negatively, or remain
+  neutral.
+- "Evaluate how different arguments relate to their respective topics by determining\
+  \ the overall sentiment\u2014whether it\u2019s positive (in favor), negative (against),\
+  \ or neutral."
+- Identify the underlying stance of an argument directed at a particular topic by
+  evaluating its tone and content for positivity, negativity, or neutrality.
+- In this task, you will evaluate how arguments position themselves concerning certain
+  issues. This includes categorizing their stance as favorable, unfavorable, or neutral.
+- The task involves analyzing a statement about a specific topic and determining the
+  expressed opinion or attitude toward that topic, categorizing it as supportive,
+  opposing, or neutral.
+- In this task, identifying the perspective of each argument toward given subjects
+  is essential. You'll decide if each is advocating for, opposing, or unbiased about
+  those subjects.
+- Your focus here is on determining whether an argument promotes a viewpoint, opposes
+  it, or maintains a neutral position concerning a specified matter.
+- "This task involves interpreting stances expressed in arguments about specific subjects\
+  \ and categorizing how they relate\u2014whether positively inclined (in favor),\
+  \ negatively inclined (against), or without strong opinion (neutral)."
+- In this task, you will analyze given arguments concerning various topics. The focus
+  is on whether each argument advocates for the topic, opposes it, or maintains neutrality.
+- Your task is to interpret arguments provided alongside topics and evaluate whether
+  these arguments reflect a favorable position, unfavorable position, or show neutrality.
+- Assess claims made about certain issues and ascertain whether they indicate support
+  for the idea, opposition to it, or neutrality towards it.
+- "You'll need to critically examine different arguments related to specified subjects\
+  \ and assign each one a label reflecting its stance \u2014 pro-topic support, anti-topic\
+  \ criticism, or neutral."
+- Identify and categorize the perspective of an argument with respect to its target
+  topic as either supporting, opposing, or being indifferent.
+- The challenge involves understanding an argument's position regarding a particular
+  subject matter and determining whether it is in favor of, against, or indifferent
+  toward the topic.
+- In this task, you assess arguments related to various subjects and identify whether
+  the stance taken is positive, negative, or impartial.
+- In this task, you're tasked with understanding an argument's position on a given
+  issue and labeling that position accurately as for, against, or neither.
+- Your job is to analyze an opinion about a topic and categorize it as advocating
+  for it, opposing it, or remaining neutral without bias.
+- This task involves assessing how an argument relates to a topic and determining
+  if it displays alignment, disagreement, or neutrality.
+- This task requires you to evaluate an argument and discern its attitude towards
+  a particular issue, labeling it as supportive, opposed, or neutral.
+- Evaluate arguments on specified issues to ascertain their tone or stance. You will
+  identify whether they align positively with the topic, criticize it, or take no
+  clear side.
+- In this task, analyze the stance of a given argument related to a specific subject.
+  Determine whether the argument shows support, opposition, or neutrality towards
+  that topic.
+- Read the argument and evaluate how it aligns with the topic, then identify if it
+  expresses approval, disapproval, or a neutral perspective.
+ds_kwargs:
+  path: Lots-of-LoRAs/task209_stancedetection_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task209_stancedetection_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

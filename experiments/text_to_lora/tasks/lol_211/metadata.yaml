@@ -1,0 +1,148 @@
+assistant_prefill: ''
+descriptions:
+- This task calls for an understanding of how logical operations translate into actionable
+  steps within a table context, necessitating an evaluation of both commands and their
+  described interpretations.
+- Your focus in this task will be on scrutinizing command interpretations involving
+  logical operations against a backdrop of dataset actions. Accuracy in reflecting
+  how selections or filters are applied is key here.
+- Analyze commands composed of logical operations aimed at selecting and filtering
+  data from a table. Assess if their natural interpretations can be considered correct
+  based on your understanding of logic.
+- You will review commands that involve various logical operations and determine whether
+  the associated natural language interpretations accurately describe what those commands
+  accomplish when selecting or aggregating data.
+- This assignment requires you to analyze logical commands that filter and manipulate
+  data, deciding if their corresponding interpretations correctly describe the intended
+  operation.
+- "You\u2019ll investigate whether various command interpretations pertaining to row\
+  \ selection from datasets are valid and accurately represent their intended effects\
+  \ derived from defined logical operations."
+- You will analyze commands that involve logical actions on data tables, determining
+  if the provided explanations correctly represent the intended outcomes of those
+  commands.
+- In this task, you will interpret logical command structures and their intended data
+  actions. You need to consider whether the natural language explanations accurately
+  represent what the commands aim to do with the data.
+- In this task, you'll analyze data-related commands based on logical reasoning. You
+  need to decide if the provided explanations correctly contextualize how those commands
+  operate within the structure of a dataset.
+- You will evaluate logical commands that operate on rows in a dataset against their
+  descriptive interpretations. Adequate reasoning skills are required to draw conclusions
+  regarding their accuracy.
+- Your job involves verifying how well natural language explanations align with data
+  selection commands. This requires an understanding of both logic and context within
+  the provided data structure.
+- Tasked with verification, you will analyze command interpretations based on their
+  validity concerning logical criteria executed on specific table entries, using your
+  analytical judgment.
+- In this task, you must determine if a natural language explanation fits the logic
+  behind a set of commands. Each command utilizes various data operations, and you'll
+  need to verify their alignment with the interpretations provided.
+- As part of this evaluation task, you'll determine if the natural language summaries
+  fit well with the specified logical operations meant for selecting or evaluating
+  data from a table.
+- You'll need to consider both the syntax of logical commands and their real-world
+  implications as expressed through accompanying interpretations, gauging their alignment
+  or dissonance.
+- This task requires you to inspect pairs of commands and their interpretations, deciding
+  if the interpretations align well with the logical intentions of the commands within
+  the context of data selection.
+- This task requires you to interpret logical commands related to data selection and
+  manipulation. You need to verify if the provided interpretation correctly corresponds
+  to the command's intended function on the dataset.
+- In this task, you will evaluate logical operations and their natural language interpretations.
+  The goal is to determine if the interpretations accurately describe how to filter
+  or select rows from a data table based on the given commands.
+- You will be deciding if the interpretation given for logical commands reflects what
+  those commands are supposed to do when interacting with specific rows within a dataset.
+- This task involves scrutinizing whether detailed interpretations align with specified
+  logical commands aimed at selecting relevant information from a dataset.
+- Analyze sequences that contain logical operations along with their descriptions,
+  validating whether these descriptions are appropriate for what each command aims
+  to accomplish in data retrieval.
+- The mission here is to ensure that various logical operations have been interpreted
+  correctly in relation to commands involving selection and comparison processes in
+  data handling.
+- This task involves evaluating logical commands and their interpretations to verify
+  if the explanations provided match the intended outcomes.
+- This task requires you to evaluate logical operations on data commands and determine
+  if the natural interpretations accurately reflect those operations. An understanding
+  of logical reasoning and data manipulation is key.
+- In this exercise, you must evaluate logical commands designed for manipulating tables,
+  focusing specifically on whether their explanations in natural language make sense
+  based on your knowledge of logic.
+- The task centers on validating interpretations of logical commands concerning table
+  data. An understanding of how each command operates will assist in accurate evaluation.
+- This task requires you to understand logical operations applied to datasets and
+  assess whether a natural language interpretation aligns with the specified command.
+- Evaluate whether the interpretations of various logical commands align correctly
+  with their intended functions in selecting data rows. Familiarity with data querying
+  concepts is essential.
+- You'll be exploring logical constructs used in data management and checking whether
+  the phrasing used in interpretations effectively captures the essence of those constructs.
+- In this challenge, you will verify if the natural language interpretation of specific
+  logical commands is appropriate, judging it against the rules of data manipulation
+  and comparisons.
+- You're tasked with verifying the accuracy of interpretations assigned to specific
+  logical operations affecting datasets. This requires a good grasp of both logic
+  and data interpretation.
+- The goal here centers around verifying whether summaries provided for various data
+  operations through logical frameworks are represented properly in easily understandable
+  terms.
+- The task requires you to analyze commands related to logical operations and determine
+  if their interpretations properly reflect data selection criteria from a given table,
+  based on specific conditions.
+- You will analyze a series of commands that involve filtering and aggregating data
+  from a table. Your goal is to ascertain whether the given interpretations correctly
+  describe the actions of these commands.
+- You will evaluate whether given descriptions accurately depict the logical operations
+  intended by specific commands applied to extracting or analyzing rows within a table
+  structure.
+- This involves analyzing whether provided command interpretations truly correspond
+  with their logical processing intents in relation to tabular information.
+- This task involves assessing logical data manipulation actions described in verbal
+  form. Your input will help identify accurate representations of those actions concerning
+  how rows are selected or filtered.
+- You will be tasked with determining whether a logical operation command correctly
+  captures the intended meaning based on how it applies to selecting relevant rows
+  from a dataset.
+- You will determine if the natural language interpretation of data-related commands
+  corresponds correctly to their action. This task requires both attention to detail
+  and analytical thinking.
+- The objective is to ensure clarity and correctness in interpreting data-related
+  logic commands, verifying that explanations align unmistakably with what the logic
+  asks for.
+- Analyze various logical operations that filter or manipulate rows in a dataset,
+  then judge if the provided interpretations properly reflect what those commands
+  entail.
+- Your job is to assess whether the interpretations provided for logical commands
+  match what those commands are supposed to do in a data manipulation context. Familiarity
+  with logical operators is essential for this task.
+- This task requires attention to detail as you verify whether each interpretation
+  appropriately expresses its corresponding logical operation on table data. A strong
+  grasp of both logic and context is necessary.
+- Evaluate directives involving logical manipulation of data against plain-language
+  interpretations, ensuring clarity and correctness in representing the intended operations.
+- This task engages you in determining correctness in logical command interpretations
+  that stipulate how various conditions apply when referencing particular rows in
+  data tables.
+- Your task is to validate or invalidate descriptions associated with logical commands
+  based on how they resonate with the results these commands would produce when applied
+  to datasets.
+- The goal is to ascertain whether given natural language descriptions can rightly
+  capture the essence of logical data operations defined in commands, informing your
+  analytical decision-making.
+- In this task, you will consider commands that manipulate data based on logical principles
+  and check if the natural language explanations faithfully represent these manipulations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task211_logic2text_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task211_logic2text_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

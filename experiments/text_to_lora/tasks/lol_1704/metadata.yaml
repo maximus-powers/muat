@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- This activity entails going through sentences carefully and translating any verbalized
+  numbers into digits to clarify the intended information.
+- The task is to identify and convert numbers written in words into their numeral
+  forms. It requires attention to detail and an understanding of how numbers are represented.
+- "Analyze texts and locate all instances where numbers are articulated in word form,\
+  \ then render those into digits\u2014an essential skill for accurate documentation."
+- Engage with the provided text by identifying words that represent numbers and transforming
+  these into numerals. This helps convey information succinctly.
+- This task requires you to convert text-based representations of numbers into digits
+  within a provided passage, ensuring that all numerical data is accurately presented.
+- The purpose of this task is to read and recognize numeric terms articulated in written
+  form, then translate them swiftly into numerical digits.
+- The objective is to revise the provided text by changing numbers that are spelled
+  out into their corresponding numerals. This includes various types of numerical
+  references.
+- Your task is to take written numbers in a passage and change them into their numerical
+  form, improving clarity and ease of understanding.
+- Your goal is to locate all instances of numbers represented in textual format within
+  a given passage and convert them correctly into digit form.
+- As part of this task, you will need to identify and convert textual expressions
+  of numbers into digits, which requires close reading and attention to detail for
+  accuracy.
+- In this exercise, your responsibility is to select words representing numbers in
+  a text and replace them with appropriate digits to enhance readability.
+- Focus on extracting numbers presented as words within the narrative, converting
+  each instance into a digit form with careful consideration for context and meaning.
+- Your effort here involves reading through passages to find descriptions of numbers
+  that need transforming into their digit format, making sure every detail aligns
+  perfectly following your edits.
+- This task involves reviewing a passage for any numeric expressions provided in written
+  form and adjusting them to be represented as numerical digits.
+- Your goal is to read given sentences carefully and convert all words that represent
+  numbers into their corresponding digit forms.
+- Engage fully with the provided material by systematically addressing any written
+  numerical values, converting them into cohesive digits that align with standard
+  formatting conventions.
+- In this activity, you will examine a passage for spelled-out numbers. Your role
+  is to replace these worded numbers with digits.
+- This task seeks your ability to modify passages by replacing worded numbers with
+  digits, thereby facilitating easier comprehension of quantities, dates, and other
+  figures.
+- In this exercise, you will read passages that contain numerically expressed phrases,
+  altering these from a textual representation to a digit representation effectively.
+- You will need to analyze the provided passage carefully to find every occurrence
+  of number words. Your task is to substitute these with their numerical equivalent.
+- The objective of this task is to identify written numbers within texts and replace
+  them with their digit forms, contributing to more concise and standard communication.
+- In this task, you will encounter passages that contain numbers written out in text.
+  Your duty is to convert those to numerals for clarity.
+- For this assignment, you will work through a passage identifying numbers represented
+  as words and transcribing them accurately into digit notation.
+- "In this exercise, you\u2019ll read through a passage and transform any written\
+  \ number phrases into their numeric forms to streamline the information."
+- Engage with the provided passage by locating all the numerical expressions presented
+  as words, and convert those words into their digit equivalents.
+- You'll examine the provided text to pinpoint numbers articulated in words and systematically
+  convert them into digits as part of your task responsibilities.
+- Your mission is to read through provided passages and recognize different formats
+  of numerical expressions, transforming them smoothly into numeric representation
+  where necessary.
+- This assignment requires you to analyze textual content and replace any text-based
+  numbers with their equivalent numeric forms. This is important for maintaining precision
+  in communication.
+- You will be tasked with enhancing readability by converting spoken-number forms
+  within texts into their digit counterparts, ensuring that all amounts are clear
+  and readily understandable.
+- The assignment requires careful reading of text passages to find any spelled-out
+  numbers and converting them accurately into numeral format for better understanding.
+- As you read through the supplied passage, focus on spotting any written-out numbers
+  and substituting them with their corresponding digits.
+- The focus here is on thoroughly examining the text to locate all instances where
+  numbers are spelled out and translating these instances to digit format correctly.
+- You will be tasked with converting any numerical values found in word form within
+  a passage into plain digit format for easier comprehension.
+- This task invites you to process textual information where certain numbers have
+  been written out in full form. Your role is to convert these phrases into digits
+  for better comprehension.
+- This exercise calls for an understanding of language structure as you will replace
+  numbers described in words within a text with their numerical forms, focusing on
+  accuracy.
+- Engage in reading passages and make necessary edits by converting all numeric expressions
+  that have been written out into digit forms seamlessly integrated into the text.
+- Analyze the narrative provided by locating instances of text-based numerals. Your
+  main action will be converting these instances into their numeric representations
+  effectively.
+- You'll scrutinize textual inputs for numbers articulated through terms, translating
+  them into accurately formatted digits while maintaining the integrity of the surrounding
+  information.
+- Your role is to analyze passages for all instances of numerically expressed words
+  and convert them accordingly, demanding an eye for detail in written language.
+- The objective here is to scan through the text for numeric representations written
+  in words and change them into digits, which will create a more standardized presentation.
+- You will focus on changing all the spelled-out numbers to their numerical forms
+  within a passage, promoting straightforward comprehension of the content.
+- This task demands a careful examination of text for numerals represented in word
+  format. You will need to translate those into digits, enhancing readability and
+  uniformity in numeric representation.
+- The mission is to refine the clarity of textual passages by converting all spelled-out
+  numbers into their digit representations.
+- You are expected to read a text segment and spot any number that has been spelled
+  out. Change those instances into their numerical (digit) form.
+- Read through the provided text and identify where numbers have been written as words;
+  your role is to convert these into numeric form while retaining the original meaning.
+- Engage with the text by locating number words and converting them to numerical digits;
+  this task emphasizes numerical literacy and comprehension of context.
+- "You\u2019ll be tasked with enhancing a written piece by converting each occurrence\
+  \ of a number described by words into its corresponding numerical format."
+- You will read through a given text and change any spelled-out numbers into digit
+  form. This includes dates, times, and other quantities.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1704_ljspeech_textmodification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1704_ljspeech_textmodification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,138 @@
+assistant_prefill: ''
+descriptions:
+- The task involves understanding a fictional scenario involving multiple characters
+  and the movement of items. Your aim is to pinpoint the location of an item based
+  on the given actions.
+- In this task, you will interpret the movements of objects within a story and answer
+  questions that challenge your understanding of where those objects are located.
+- This task involves interpreting a story to determine the location of an object based
+  on the actions of the characters. It requires you to understand the relationships
+  and beliefs of the individuals involved.
+- Understand scenarios involving movement and perception among characters. You'll
+  derive conclusions about object positions based on both their misconceptions and
+  actual changes in location.
+- Your task is to read a narrative and determine the location of an object based on
+  the events described in the story.
+- Engage with stories where characters change the locations of objects. Your responsibility
+  is to recognize these changes and answer questions about the state of affairs based
+  on character perspectives.
+- This task involves reading a short story and then responding to a question related
+  to it. It tests your comprehension of the plot, particularly where items are located
+  at different points in the story.
+- The task is about reading and comprehending short stories where items change locations
+  due to character actions, followed by answering questions regarding these changes.
+- "In this exercise, you\u2019ll analyze tales that involve movements of objects among\
+  \ characters. Answering questions based on these movements helps reveal insights\
+  \ into the assumptions characters hold about each other\u2019s thoughts."
+- The task requires you to comprehend a written scenario and ascertain where an object
+  ends up after some characters interact with it. It emphasizes logical reasoning.
+- This task encourages you to think about how individuals perceive information differently.
+  You'll assess these perceptions in light of factual object placements during character
+  interactions.
+- You must refer to a situation in which characters engage with objects to conclude
+  their final locations. Recognizing how belief influences behavior is key to this
+  analysis.
+- The main focus is on analyzing the relationships and misunderstandings between individuals
+  in guidance of tracking object movements within different settings described in
+  the stories.
+- "The challenge lies in piecing together a sequence of events in the narrative to\
+  \ understand the perspective of one character regarding another character\u2019\
+  s expectations about an object\u2019s location."
+- The goal of this exercise is to follow the flow of a short narrative while focusing
+  on the locations of certain items as perceived by individuals involved in the story's
+  events.
+- This task requires reading comprehension applied in fictional contexts, specifically
+  distilling information on how characters move items from one place to another within
+  given narratives.
+- This involves reading wills and understanding plot dynamics that revolve around
+  object placements by characters. You must keep track of changes brought by actions
+  described in the text.
+- You will read narratives revealing movements involving different items. Your aim
+  is to ascertain where those items end up after all given actions are considered.
+- The task focuses on comprehending a narrative structure that presents changes in
+  object location and requires you to predict the thoughts or assumptions made by
+  one character about another's actions.
+- Analyze engaging stories that depict how characters interact with various objects
+  over time. Your challenge is to figure out what one character might think another
+  character believes about an object's whereabouts.
+- This task illustrates how beliefs can differ from reality through a story. You will
+  identify where an object is at key moments, considering what characters think or
+  know.
+- Engage with stories filled with twists involving belief about reality; your goal
+  will be to discern how shifts in object location influence what one character believes
+  another will do next.
+- Engage with a description that leads to querying the state of an object after a
+  set of character-driven events. Understanding context is crucial for your response.
+- This task encourages you to analyze brief stories focusing on shifts in object locations
+  caused by characters, requiring clear comprehension for accurate identification.
+- Read through a concise story focused on character interactions with objects, then
+  answer specific inquiries about those object's original or perceived locations throughout
+  the plot.
+- Your challenge is to navigate through the plot points of a narrative, keeping an
+  eye on where items are transferred and what that means for each character's understanding
+  of their whereabouts.
+- You will be tasked with analyzing a brief narrative and deducing where an object
+  is located after a series of events, emphasizing your understanding of the storyline.
+- This task involves understanding a narrative and determining the real location of
+  an object based on events described in the story. It tests comprehension and tracking
+  of information.
+- This task involves understanding a narrative context and formulating answers regarding
+  an object's location as perceived by different characters within that context.
+- You will evaluate scenarios involving different beliefs about reality as depicted
+  in stories, culminating in determining where one character mistakenly thinks another
+  might look for an item based on prior events.
+- This involves reading a situation where characters move objects and you must determine,
+  based on their actions, where those objects are positioned.
+- Delve into the details of a storyline, tracking how characters perceive objects
+  and responding appropriately to questions related to the placement of those objects
+  over time.
+- This exercise involves understanding both the physical movements of characters and
+  their perceptions regarding object locations within a defined scenario.
+- "You\u2019ll examine character dynamics in a short narrative and deduce appropriate\
+  \ answers regarding the location of items based on their beliefs during various\
+  \ plot moments."
+- In this task, you will assess a given story and its events to identify where an
+  item is at a certain moment. Understanding character beliefs and realities is crucial
+  to finding the correct answer.
+- Engage with character-driven events in a narrative, tracing object movement carefully
+  to provide insight into their final locations according to various scenarios.
+- This task challenges you to interpret a story and track the changes made to certain
+  objects, allowing you to conclude their final positions accurately.
+- You'll work with tales that explore beliefs versus reality and need to deduce where
+  items truly are post-narrative developments showing various character engagements.
+- Evaluate a situation presented in a story format, focusing on object placement while
+  recognizing how character beliefs may diverge from reality.
+- Your job is to analyze a scenario presented in a narrative format and provide an
+  answer based on specific character actions and their beliefs about object locations.
+- "You need to analyze a brief story and report on where specific objects are based\
+  \ on shifting locations and the characters\u2019 beliefs about those locations."
+- Derive answers from a narrative by considering where an object was placed at different
+  times, as well as what characters believe about that placement.
+- "The focus is on interpreting actions within a story, understanding how they influence\
+  \ the object\u2019s position, and discerning what characters believe about those\
+  \ changes."
+- The focus of this activity is understanding how beliefs are represented in narratives,
+  especially concerning how one character anticipates another's search for an object
+  based on previous interactions.
+- "Your goal is to analyze a scenario involving multiple characters and track the\
+  \ movement of objects, ultimately predicting what one character thinks another might\
+  \ do concerning an object\u2019s location."
+- You will read along in a story to gather insights into character beliefs about object
+  placements, deciphering truths from potential misunderstandings stemming from object
+  moves.
+- This task requires you to digest short stories featuring characters and their actions
+  concerning various items. You must use this context to discern what one character
+  believes about another's searching behavior.
+- In this task, you read a brief fictional account and must answer questions about
+  object placement as it relates to what characters know or think.
+ds_kwargs:
+  path: Lots-of-LoRAs/task151_tomqa_find_location_easy_clean
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task151_tomqa_find_location_easy_clean
+user_prompt_template: '{task_def}
+
+
+  {problem}'

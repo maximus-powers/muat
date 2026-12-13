@@ -1,0 +1,121 @@
+assistant_prefill: ''
+descriptions:
+- Your aim is to establish links between various household items and their respective
+  rooms, piecing together the right associations based on learned analogies presented
+  in your input.
+- Your task is to find the appropriate room associated with a given object based on
+  a known analogy of another object and its room.
+- Your task involves interpreting analogies that link objects with rooms, necessitating
+  knowledge of where items usually belong in typical living environments.
+- This task requires finding the right room for an object by interpreting relationships
+  seen in earlier analogies, showcasing your ability to categorize based on settings.
+- Your role here is to leverage relationships between items and rooms using logical
+  reasoning to figure out where a new object belongs.
+- This task is about translating relationships into categories. You will establish
+  which space fits a new item by analyzing its characteristics alongside known pairings.
+- In this task, you will explore the correlation between specific items and the rooms
+  they belong to, applying logical reasoning to deduce the appropriate associations.
+- Use your understanding of domestic spaces to align a new object with a suitable
+  room based on previously established relationships in other examples.
+- This task is centered around identifying common placements for various objects by
+  interpreting the connections made through the provided comparisons.
+- Interpret analogies that associate items with different rooms, employing logical
+  reasoning to deduce the correct room for a given item.
+- "This task involves interpreting comparisons that relate items to their appropriate\
+  \ places within a house. You\u2019ll identify where an unassociated object would\
+  \ typically belong based on prior examples."
+- This task involves analyzing relationships between household items and their corresponding
+  rooms. Use your knowledge of typical home layouts to find the right match.
+- This activity calls upon your ability to recognize patterns in household organization
+  by relating specific items with their corresponding areas in a home environment.
+- The goal here is to exercise logical thinking about household organization by determining
+  which room an unfamiliar object should be associated with, using established analogy
+  comparisons as your guide.
+- This exercise requires you to leverage your knowledge of home layouts and functions
+  of various rooms to identify the appropriate spaces for different objects listed.
+- You need to analyze relationships between two known object-room pairings and apply
+  that understanding to assign another object to its corresponding room.
+- You'll examine analogies involving rooms and common household items to determine
+  where a specific object fits best within those contexts.
+- By analyzing the connections between given pairs of objects and rooms, you will
+  be expected to reason out where an additional item falls within that structure.
+- Your task is to derive insights from established correlations between specific objects
+  and their corresponding spaces, applying this reasoning to find where another object
+  should be placed.
+- The objective is to interpret analogies linking objects to rooms in order to provide
+  a logical place for a different object based on similar reasoning.
+- You'll leverage your understanding of home layouts to fill in the missing room for
+  a specific object by drawing from established analogies provided to you.
+- You will utilize existing parallels between objects and their matching rooms to
+  deduce suitable placements for new items, demonstrating comprehension of household
+  organization norms.
+- The assignment focuses on drawing parallels between specific objects and the rooms
+  they occupy based on described relationships. Use this knowledge for further reasoning.
+- Examine the relationship between an object and its associated living space as presented
+  in the format of an analogy. Then, determine where a new item typically resides.
+- The goal of this task is to deduce the relevant room for an object by following
+  patterns from previously provided analogies. Strong reasoning and familiarity with
+  household items and their typical locations will help in finding the right connections.
+- Analyze the relationship presented between an object and its room, and apply that
+  understanding to determine the most suitable room for another object.
+- By studying provided analogies, you will identify where new objects belong in the
+  context of familiar household arrangements, enhancing your spatial reasoning skills.
+- Here, you'll connect objects with their respective rooms based on examples provided.
+  Your reasoning should draw from everyday experiences in domestic environments.
+- You'll need to think about how certain objects are typically linked to specific
+  areas in a home and apply that understanding to find the right location for another
+  item.
+- This task revolves around recognizing the association between objects and their
+  respective living spaces. By using provided analogies, you will identify the most
+  fitting room for a new object presented to you.
+- The task at hand involves determining the suitable room for an object by drawing
+  parallels from given examples of other object-room pairs.
+- In this activity, identify appropriate locations for various household items based
+  on previous examples. Your reasoning needs to draw upon common placements within
+  a house.
+- This task involves drawing parallels between objects and their commonly associated
+  rooms. Consider the logical placements of items and rooms to find the answer.
+- Using provided analogies as a reference, your goal is to match a given object to
+  its appropriate room in a similar manner.
+- Your task is to determine which room is associated with a given object based on
+  a provided relationship. You will need to think about common items and where they
+  are typically found in a household.
+- Engage in identifying logical relationships among household items and their associated
+  spaces through analogies. Using established links, determine the correct location
+  for a new item.
+- Dive into relationships between household objects and their respective rooms. Analyze
+  these connections to find an appropriate match for an additional item.
+- Determine the appropriate room for an item by reflecting on previous relationships
+  between objects and their corresponding spaces in a home.
+- Engage with examples that illustrate how certain objects are associated with particular
+  rooms, then use that insight to find a match for another object.
+- Utilize existing analogies between objects and rooms to infer the appropriate space
+  for another specified item by observing their common traits.
+- This task is about discerning the relationship between objects and their typical
+  surroundings within a home. Use this insight to categorize a separate object correctly.
+- Your skill in reasoning about household organization will help you match objects
+  with their commonly associated rooms based on given examples.
+- You will be matching objects with their likely rooms in a home setting. Consider
+  where each object is most commonly located to come to the right conclusion.
+- You are called upon to think about various rooms in a house and identify where different
+  objects logically fit based on provided analogies that establish a clear relationship.
+- The challenge lies in translating provided object-room relations into new scenarios,
+  requiring strong reasoning skills and familiarity with household organization.
+- The goal of this exercise is to understand how certain objects are linked to particular
+  rooms, allowing you to fill in the blanks and make logical associations.
+- The challenge is to think critically about where items belong in a living space,
+  following analogical reasoning from supplied relationships between objects and rooms.
+- Your role involves understanding the typical associations between objects and their
+  rooms in a home. Leverage these associations to complete an analogy regarding another
+  item.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1157_bard_analogical_reasoning_rooms_for_containers
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1157_bard_analogical_reasoning_rooms_for_containers
+user_prompt_template: '{task_def}
+
+
+  {problem}'

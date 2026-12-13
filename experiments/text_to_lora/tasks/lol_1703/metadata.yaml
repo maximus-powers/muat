@@ -1,0 +1,135 @@
+assistant_prefill: ''
+descriptions:
+- The activity consists of analyzing a paragraph that contains various digits and
+  converting each number into its textual counterpart, while maintaining the flow
+  of the original text.
+- The assignment involves converting numerical digits present in sentences into their
+  full word forms. This will enhance readability while keeping all necessary details
+  intact.
+- The task is to convert numerical digits written in a paragraph into their equivalent
+  textual forms. This involves recognizing various types of numbers such as dates,
+  quantities, and time.
+- The task is centered around understanding and converting numeric representations
+  into words in a text. It requires familiarity with how numbers are expressed in
+  written language.
+- In this task, you will transform straight-digit representations of numbers into
+  their full word counterparts within the context of a narrative.
+- Focus on reading a given paragraph that contains numbers and translate each number
+  into its corresponding word form. Pay close attention to maintaining context and
+  formatting with your conversions.
+- Engage with textual content that includes numbers and transcribe them neatly into
+  words while ensuring their original contextual meanings remain preserved.
+- Engage with a piece of writing by identifying all instances of digitized numbers
+  and converting them to their full textual representations, excluding any explanations.
+- You'll be working with paragraphs that include various numerical formats. The goal
+  is to alter these numbers into word-based equivalents, ensuring that the essence
+  of the original text remains intact.
+- This task requires you to process paragraphs filled with numerical values and rephrase
+  them in plain text. Each digit should become its word representation.
+- Your objective is to take numerals from a provided passage and express them in full
+  text form. This includes ensuring correct spelling and formatting for the translated
+  numbers.
+- Attending carefully to written paragraphs with digitized numbers, you'll convert
+  these numerals fully into words while keeping intact all relevant details that help
+  maintain clarity.
+- Engage with text paragraphs featuring numbers and represent these numerals fully
+  in written language for clarity and uniformity.
+- Your responsibility is to examine sentences containing numerical figures and convert
+  each digit into its full wording without altering the overall message of the sentences.
+- This exercise requires you to track numerical values within a paragraph and translate
+  them explicitly into words, enriching the text while preserving its meaning.
+- You are required to read through paragraphs with numbers written as digits and rewrite
+  these numbers word-for-word, capturing any special instructions related to formatting.
+- "This task challenges you to turn numerals from any context\u2014be it time, age,\
+  \ or quantity\u2014into articulate text, preserving their intended interpretations."
+- The activity requires you to delve into paragraphs filled with numbers and transcribe
+  these values meaningfully into text while respecting existing sentence structures.
+- The challenge is translating visible numbers into written words while keeping track
+  of any related grammatical structure intact.
+- You will be interpreting text that features numerical figures and converting those
+  figures into their spelled-out versions. This task requires comprehension of context
+  to ensure accurate representation.
+- You are tasked with changing numeric digits found in a narrative format into their
+  respective word forms, ensuring clarity of meaning is preserved.
+- This task centers on identifying numerical representations within sentences and
+  properly translating them into words, thereby enhancing readability and understanding
+  for readers.
+- The objective is to take a piece of writing that contains numerical figures and
+  restate these figures using words, maintaining the meaning and context of the original
+  text.
+- You must interpret numeric values found within written content and reformulate them
+  as words. Pay attention to any special formats like dates and times during the conversion.
+- In this activity, your job is to read passages with numeric digits and systematically
+  translate those digits into their corresponding word forms. This includes maintaining
+  any associated punctuation or formatting.
+- This task entails converting number digits found throughout a narrative into their
+  correct verbal counterparts while retaining any specific contextual cues that accompany
+  those figures.
+- You are required to interpret numbers within a paragraph and express them in words.
+  The task tests your ability to convert numerical representations while ensuring
+  the accuracy of context and detail.
+- The focus of this task is on converting all numerical digits encountered in text
+  to a fully spelled-out format while considering how different contexts may first
+  affect interpretation.
+- You will engage with passages that contain digits, converting them into textual
+  representations while keeping any accompanying punctuation intact.
+- Engage with paragraphs that feature numbers displayed as digits. Your task will
+  be to convert those digits into their respective wording without losing context
+  or clarity in meaning.
+- Your role is to extract numeric values expressed in digits from a paragraph and
+  convert them into written words, taking care to maintain context and sentence structure.
+- In this activity, you will encounter numbers spelled out as digits in a text. Your
+  objective is to translate those digits into their corresponding word forms throughout
+  the entire passage seamlessly.
+- You will read sentences that feature numerals represented as digits, rephrasing
+  all occurrences so that they are expressed entirely in written form while maintaining
+  clarity.
+- This task challenges you to read closely for any numerical information that needs
+  transforming from digits to words within a structured form of text.
+- The challenge lies in deciphering paragraphs that use digits for various representations
+  and transforming those figures into coherent textual expressions without altering
+  the original meaning.
+- This task nurtures your skills in text conversion by having you take any digits
+  found in a written passage and transform them into their appropriate written representations.
+- The objective is to interpret digits in a given paragraph as words. This means providing
+  the full written form for quantities, times, and dates while preserving their context
+  in the sentence.
+- The challenge involves interpreting digits present in a text and reformatting them
+  into words, which reflects an understanding of language and numerical representation.
+- In this task, you will read through paragraphs filled with numbers and convert every
+  instance of a digit into its corresponding word form, ensuring clarity in communication.
+- The task involves reading through a written paragraph and changing any numerical
+  figures into their text counterparts. This skill tests your ability to recognize
+  and verbalize numerical information.
+- The main goal is to comprehend a piece of writing featuring numerical figures and
+  rewrite those figures in words. Provide all details accurately for clarity.
+- Convert numerical representations in a paragraph to their text forms while maintaining
+  the surrounding sentence structure and punctuation.
+- Read through provided texts that include various types of numeric expressions, and
+  convert these into words for better readability while preserving their original
+  structure and intent.
+- As part of this assignment, you will rephrase numerical values found in text so
+  they are presented as complete words. Understanding contextual use of numbers will
+  be vital for accuracy.
+- This task is about transforming descriptive passages that include digitized numbers.
+  You will translate those numerals into accurate text forms while maintaining clarity
+  throughout the paragraph.
+- The focus is on reading material that includes numerical data and systematically
+  changing it from digit form to written language, considering each numeral's context
+  and significance.
+- This exercise involves taking numeric characters embedded within written narratives
+  and expressing those values as words, requiring an understanding of both language
+  mechanics and numerical representation.
+- This exercise necessitates your skills in linguistic translation by converting digit-based
+  information in text into a readable and understandable format.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1703_ljspeech_textmodification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1703_ljspeech_textmodification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

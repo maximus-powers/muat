@@ -1,0 +1,127 @@
+assistant_prefill: ''
+descriptions:
+- Examine the details in hotel reviews and determine if the polarity label given (Negative
+  or Positive) is correct based on how they describe their experience at the hotel.
+- Examine different hotel reviews alongside their suggested sentiment ratings, and
+  check if these ratings accurately represent the reviewers' opinions.
+- The task involves evaluating hotel reviews and determining whether the assigned
+  sentiment (positive or negative) aligns with the content of the review.
+- Your job is to analyze hotel reviews to see if the stated polarity matches the overall
+  impression conveyed by the reviewer. Careful reading is key to understanding their
+  feelings.
+- Your role is to analyze hotel reviews and determine if their designated polarity,
+  either Positive or Negative, is appropriate based on the language used and the sentiments
+  conveyed in the text.
+- The task involves evaluating a hotel review and determining whether the description
+  aligns with its assigned polarity, either negative or positive.
+- "The task involves evaluating hotel reviews to determine if their assigned polarity\u2014\
+  positive or negative\u2014is accurate based on the content of the review."
+- The task requires an understanding of customer satisfaction as expressed in written
+  reviews and discerning whether their assigned polarities are fitting or not.
+- Evaluate hotel guest experiences by examining both the reviews and their assigned
+  polarity. Decide whether each polarity correctly correlates with how guests feel
+  about their stays.
+- You are required to read through hotel reviews that come with a sentiment polarity
+  tag. Assess whether the tag accurately represents the impressions conveyed in the
+  review.
+- Examine several hotel guest reviews for sentiment analysis, determining if how guests
+  feel is aligned accurately with the emotional cues present in their feedback.
+- This task involves reading descriptions of guest experiences at hotels to ensure
+  that provided polarities accurately convey the sentiments intended by reviewers.
+- Your job involves reading through hotel reviews while keeping an eye on their emotional
+  labeling to see if it accurately captures the writer's feelings.
+- Explore various reviews of hotels and align each one with its respective sentiment
+  rating, confirming if they match or contradict what has been described.
+- This task involves critical reading of customer reviews for hotels, where you'll
+  analyze if the specified sentiment fits with the guests' actual experiences described
+  within the text.
+- For each hotel review given, you need to judge whether the associated polarity correctly
+  captures the overall feeling expressed in the review.
+- The objective is to identify discrepancies between expressed sentiments in hotel
+  reviews and the polarity labels assigned, ensuring accurate sentiment classification.
+- The challenge lies in identifying discrepancies between a hotel review's content
+  and its corresponding polarity, leveraging your understanding of nuanced language
+  in evaluating customer sentiments.
+- Assess whether the sentiment label given to a hotel review is correct based on the
+  review's content. This involves reading and interpreting customer feedback regarding
+  their hotel experiences.
+- The task is to assess various stories shared by hotel guests and determine if the
+  evaluation of those stories as favorable or unfavorable is on point.
+- Your task will be to scrutinize customer reviews about hotels to verify that stated
+  sentiments correctly align with the satisfaction level described within those evaluations.
+- You will be analyzing hotel feedback provided by guests, checking for consistency
+  between their expressed feelings and the assigned polarity of those feelings.
+- Assessing hotel reviews entails judging whether the polarity attached matches what
+  clientele express in terms of happiness or dissatisfaction about their experiences.
+- This task demands that you read and interpret customer ratings related to hotels
+  and evaluate whether their characterizations are accurately reflected in their assigned
+  polarities.
+- Review statements made by customers about hotels, verifying if their designated
+  thumbs up or down sentiments truly reflect the narratives provided.
+- Read through guest evaluations of hotels, noting how they feel about their stay,
+  and then judge whether the assessed sentiment corresponds with their feedback.
+- Evaluate hotel experiences shared in written reviews to confirm if the identified
+  sentiments are justified given the context and content of each review.
+- "Assess written accounts from travelers regarding hotels to see if their expressed\
+  \ sentiment (whether happy or disappointed) corresponds correctly with what they\u2019\
+  ve shared."
+- "This task involves analyzing hotel reviews and their assigned sentiment labels.\
+  \ You'll need to decide if the label accurately represents the reviewer\u2019s feelings\
+  \ about their stay."
+- You need to read a hotel review and assess whether the given emotional tone matches
+  the overall sentiments expressed in the text.
+- In this exercise, verify whether hotel reviews correspond correctly with their stated
+  emotional polarities. Reviewers may express opinions that differ from their labels.
+- The objective is to scrutinize a selection of hotel feedback and assess if the mood
+  conveyed in each review aligns with its stated classification, using comprehension
+  and judgement regarding words and phrases.
+- "Analyze reviews for hospitality services, verifying if how guests rated their experience\u2014\
+  their emotional stance\u2014matches their written feedback accurately."
+- "Assess hotel reviews critically, ensuring that each review\u2019s tone matches\
+  \ its labeled polarity, requiring a blend of reading comprehension and interpretative\
+  \ skills."
+- "Your task involves going through various evaluations of hotels and confirming if\
+  \ their sentiments\u2014positive or negative\u2014are true to what was expressed\
+  \ in each review."
+- The task requires you to read through hotel reviews and verify if the assigned polarity
+  corresponds properly with the feelings expressed by the reviewer about their stay.
+- "Engage with a series of hotel reviews and judge if their assigned emotional tones\
+  \ align appropriately with guests\u2019 experiences, demanding attention to detail\
+  \ in language interpretation."
+- You are required to assess hotel reviews and judge if the assigned polarities correctly
+  fit the emotional tone of the text.
+- Your role is to read through hotel reviews and verify if the assigned sentiment
+  (positive or negative) corresponds correctly with the review's overall message.
+- "This task requires critical reading of hotel reviews, followed by an evaluation\
+  \ of whether their associated polarity labels\u2014positive or negative\u2014are\
+  \ confirmed by the review content."
+- This exercise focuses on validating whether customers' sentiments captured in reviews
+  accurately represent what is expressed, requiring a nuanced understanding of language
+  and tone.
+- Analyze a variety of hotel reviews and their corresponding sentiment labels, ensuring
+  that positive reviews are accurately identified as such while negative impressions
+  are not misclassified.
+- You are tasked with verifying if pairing a hotel review with a sentiment polarity
+  is accurate based on how positive or negative the overall review appears to be.
+- Assess various hotel reviews, determining if the indicated polarity (Positive/Negative)
+  corresponds with each review's actual sentiment.
+- Identify whether the provided emotional tone for a series of hotel reviews holds
+  true according to your understanding of their expressions and experiences discussed.
+- This exercise involves scrutinizing written hotel evaluations to determine if they
+  have been labeled correctly as positive or negative according to their expressed
+  sentiment.
+- Your job is to scrutinize comments about hotels and ascertain whether the sentiments
+  attributed to them are true to what is conveyed in the language used.
+- Review a set of hotel critiques while determining if their described sentiments
+  accurately reflect the feelings expressed in those critiques.
+ds_kwargs:
+  path: Lots-of-LoRAs/task903_deceptive_opinion_spam_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task903_deceptive_opinion_spam_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

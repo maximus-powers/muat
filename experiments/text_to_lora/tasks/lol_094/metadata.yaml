@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- In this activity, you are to find the average of a set of numerical values. You
+  need to perform the necessary arithmetic operations to derive that average.
+- You will be tasked with averaging a list of figures. This involves essential math
+  skills as well as an ability to handle rounding figures properly.
+- Calculate the mean from a given set of numbers, which requires knowledge of basic
+  arithmetic operations including addition and division.
+- The goal here is to determine the mean value from an array of numbers, emphasizing
+  your calculation skills and understanding of averages.
+- You will engage with a set of numbers, determining their collective average through
+  summation and subsequent division, reflecting foundational mathematical principles.
+- In this task, you must correctly calculate the mean from several numerical data
+  points provided. Proficiency in arithmetic computations is essential for achieving
+  accuracy in your results.
+- This task involves calculating the average value of a given list of numbers. You
+  will need to sum the values and then divide by the number of items in the list.
+- The goal of this task is to derive the average from provided numbers. This process
+  involves summation followed by division, requiring both calculation and attention
+  to detail.
+- "In this task, you\u2019re required to compute an average based on a given set of\
+  \ numbers, honing your mathematical abilities."
+- In this exercise, you must establish the mean of supplied numbers, blending your
+  understanding of arithmetic operations with practical application in analyzing data
+  sets.
+- You will engage in determining the mean from a numeric list, which involves using
+  skills in addition and division, central to basic mathematical competence.
+- You need to analyze a collection of numbers and compute their average, showcasing
+  your mathematical skills.
+- This task challenges you to compute the mean of numerical lists, relying on your
+  understanding of statistical concepts and calculations.
+- Your task is centered around finding averages from sets of numbers. You will apply
+  basic operations for an accurate result rounded to three decimal places.
+- Your role in this task involves statistical computation, specifically deriving an
+  average from lists of numbers by employing summation and division techniques.
+- You need to analyze a list of numerical data and determine the central tendency
+  by calculating the mean. Rounding your final answer is also part of the task.
+- This exercise is about calculating the mean from given numeric lists. It captures
+  essential skills in math and the ability to process data efficiently.
+- You'll be required to calculate the mean of listed figures, focusing on skillful
+  summation and division as part of everyday mathematical practices.
+- The task requires you to give insight into a list's data by calculating its mean,
+  thereby strengthening your quantitative analysis capabilities.
+- You will examine a set of numerical values for which you need to find the average.
+  This requires adding up all the numbers and dividing by how many there are.
+- Your task is to work with a list of numbers to find their average. This will test
+  your arithmetic abilities as you sum values and divide them accordingly.
+- You will be given different sets of numbers, and your objective is to calculate
+  their average, which means you must perform basic calculations involving addition
+  and division.
+- Your objective is to analyze numerical lists and compute their mean, thus exercising
+  math skills centered around combining quantities and determining averages.
+- Your responsibility is to calculate the mean based on a defined list of numbers,
+  which involves clear computational steps to derive an accurate result.
+- In this exercise, you will find the average of several numbers. This involves adding
+  all the numbers together and dividing by how many numbers there are.
+- You will be given several numerical values, and your job is to compute their average.
+  This requires basic arithmetic skills and attention to rounding.
+- The task is to calculate the average of given numerical data by summing the values
+  and dividing by their quantity, all while ensuring that the result is presented
+  accurately.
+- The aim is to compute the average from an array of numbers presented to you. You'll
+  use key operations like adding and dividing, typical in data analysis tasks.
+- You'll be working with numerical lists in this assignment and are expected to carry
+  out calculations to find their mean.
+- Calculate the mean of supplied numerical figures as part of this assignment, showcasing
+  your basic math skills along with your ability to process data efficiently.
+- Your assignment is centered around computing the mean from a given list of figures.
+  This process involves basic math skills, specifically addition and division with
+  rounding at the end.
+- Your responsibility is to calculate the average from multiple numeric values provided
+  to you. This requires understanding how averages are derived mathematically.
+- Your challenge is to compute the average of a set of numbers. You will combine all
+  the listed values into a total sum and then adjust that sum based on how many values
+  you calculated.
+- Your goal is to find the mean among a group of numbers, engaging with mathematical
+  operations that highlight your understanding of averages.
+- You are required to analyze a series of numbers and derive their average. This task
+  demands an understanding of how to aggregate data and perform division accurately.
+- You need to derive the average from various numbers provided. This will entail mathematical
+  calculations that gauge their overall value collectively.
+- You will be tasked with computing the mean from a list of numbers. This requires
+  familiarity with the concept of averages and proficiency in basic math operations.
+- Your task is to perform calculations to find the average value from a list of given
+  numbers. You'll be summing total values and dividing by the number count.
+- The task involves calculating the mean of a given list of numbers, requiring basic
+  arithmetic skills and an understanding of averages.
+- The task at hand challenges you to find the mean number in a set provided. It will
+  require you to effectively process numerical data through summation and division.
+- Your role is to take a list of numbers and compute their central value, known as
+  the mean. This will involve performing arithmetic operations systematically.
+- This task requires you to find the average value from a set of given numbers by
+  performing arithmetic operations.
+- Engage with a collection of digits to uncover their mean value. The job entails
+  straightforward calculations, ensuring accuracy in your final output.
+- The objective here is to analyze provided numerical data and find their mean, reinforcing
+  your understanding of averages in mathematics.
+- "In this task, you\u2019ll need to find out what an average number would be across\
+  \ different data points. It requires fundamental skills in mathematics for adding\
+  \ and dividing."
+- The assignment is focused on statistical analysis, specifically finding the mean
+  from a list of numbers, which entails calculating both the sum and the count.
+- You will be analyzing a series of numerical values to compute their mean. This task
+  tests your understanding of averaging and requires a careful summation and division.
+- 'You will work with lists containing multiple numerical values and your task will
+  be to compute their average, involving two main steps: adding them together and
+  dividing by their quantity.'
+ds_kwargs:
+  path: Lots-of-LoRAs/task094_conala_calculate_mean
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task094_conala_calculate_mean
+user_prompt_template: '{task_def}
+
+
+  {problem}'

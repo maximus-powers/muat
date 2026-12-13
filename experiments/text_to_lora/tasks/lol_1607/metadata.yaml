@@ -1,0 +1,114 @@
+assistant_prefill: ''
+descriptions:
+- Analyze the provided text for any derogatory remarks aimed at religions or religious
+  groups, identifying whether such hate is present.
+- Read the provided text and classify it based on whether it contains hateful sentiments
+  related to religion.
+- Evaluate whether the narrative in the text includes harmful rhetoric directed at
+  religious groups by identifying language that conveys such sentiments.
+- Determine if the provided text contains hateful remarks directed at a religion or
+  its followers. This assessment requires careful reading for language that signals
+  intolerance.
+- Your job is to detect any hateful language directed at people based on their religion
+  in the given passage.
+- Assess and interpret expressions in the text, making judgments on whether they can
+  be categorized as promoting hatred towards particular religions or not.
+- Determine if the text you read conveys negative feelings related to a particular
+  religion or its followers. Make a clear classification based on this assessment.
+- Examine the content to see if any hateful sentiments are aimed at a religion or
+  a group of individuals based on their faith.
+- Your task is to scrutinize textual statements for indications of discrimination
+  or hostility based on religious affiliations and provide a classification based
+  on your observations.
+- Assess the provided text to see if it targets a religion or religious group negatively.
+  Your judgment will inform whether it falls under religious hate.
+- This challenge requires you to be sensitive to language that may incite religious
+  hatred, allowing you to distinguish harmful content from neutral discussions.
+- You need to read the provided text and classify it according to whether it contains
+  religious hate or not, considering the sentiments expressed towards religions or
+  religious groups.
+- Your task is to read a text and identify whether it expresses hate towards a religion
+  or a specific group of people based on their religious beliefs.
+- In this task, examine the text for instances of hostility directed toward particular
+  religions or their adherents, and make a judgment about the nature of that hostility.
+- This task involves exploring textual content for hateful expressions against religions
+  or adherents of specific faiths, determining if they are present in each case.
+- Your task is to examine a given piece of text and decide if it contains hate directed
+  at a religion or religious group.
+- This task involves understanding the nuances of language used in relation to religions.
+  Identify whether the text promotes hate or not, focusing on religious aspects.
+- Evaluate the statements made in the text and determine if they reflect animosity
+  towards a particular faith or its followers.
+- Review the excerpted texts for any signs of hostile attitudes aimed at religious
+  beliefs or communities, producing a classification based upon your review.
+- Assess the given text for indications of hate against religions or religious groups
+  and classify it as either containing religious hate or not.
+- Determine if there's an indication of hatred toward a specific faith or its practitioners
+  through careful reading and analysis of the provided excerpt.
+- Identify and label any negative sentiments in the text that target religions or
+  religious figures, distinguishing them from neutral statements.
+- Your task involves reading a piece of text and determining whether it expresses
+  hate directed at a religion or specific groups of people based on their faith.
+- Analyze whether any negative language in the text targets a religion, identifying
+  instances of intolerance.
+- In this task, you will read a piece of writing and identify if it conveys animosity
+  towards any religious group or individual.
+- Your goal is to distinguish between harmful discourse targeting religions and benign
+  or neutral expressions found within the texts given.
+- Scrutinize texts to see if they communicate negative feelings towards particular
+  religions or their followers, allowing you to classify them appropriately as 'religious
+  hate' or not.
+- Analyze and interpret phrases in the text for their implications regarding religious
+  hate, differentiating them from general criticism.
+- Look for any signs of derogatory sentiments expressed in the text towards specific
+  religions or groups associated with those religions.
+- Your task is to scrutinize the provided text for any indications of hostility stemming
+  from religious beliefs and categorize it accordingly.
+- Analyze the content and expressions in the text for any elements that convey disdain
+  or animosity rooted in religious beliefs.
+- Your task is to determine if the portrayal of religious groups in the text is negative
+  or hateful in nature.
+- The challenge is to determine if hate speech related to religion exists in the text,
+  requiring careful consideration of its tone and context.
+- Your job is to interpret whether the text includes elements of anti-religious sentiment,
+  categorizing it appropriately based on your understanding.
+- Analyze the text for clues indicating whether it promotes hostility against a particular
+  religious belief or community.
+- Your analysis should focus on finding hate speech that may target specific religions
+  or groups following those religions, distinguishing this from neutral commentary.
+- You will examine each sentence for its attitudes towards religions, figuring out
+  whether it includes hostility or remains neutral.
+- Look closely at the statement and decide if it conveys any form of hate towards
+  a specific religion or its followers.
+- Your task is centered around reflecting on available text and identifying if expressions
+  of hate related to religion are present within its context.
+- Consider the message in the text and ascertain whether it targets a group based
+  on their religion with hate. Your classification should reflect this judgment.
+- In this examination, identify any harsh or derogatory messages aimed at religions,
+  assessing whether they constitute hate speech from a religious standpoint.
+- Analyze and interpret sentiments expressed in the text toward any religious ideology,
+  looking for expressions of disdain that could indicate religious hate.
+- The task involves analyzing a piece of text to determine if it expresses hate towards
+  a certain religion or group of people based on their religious beliefs.
+- Examine the provided excerpt to classify its content as either promoting hate against
+  a religion or being neutral.
+- Read the provided text carefully, and decide whether it contains hateful sentiments
+  directed at a religion or its followers.
+- Examine the text to identify whether it showcases hostility towards a religion or
+  its adherents. This task requires keen observation of language that indicates bias
+  or hate.
+- Assess whether the provided text expresses any form of hatred towards religious
+  communities or figures.
+- You must look for instances of hatefulness directed at religions or religious groups
+  within texts and differentiate those from neutral statements.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1607_ethos_text_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1607_ethos_text_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

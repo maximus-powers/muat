@@ -1,0 +1,103 @@
+assistant_prefill: ''
+descriptions:
+- Your challenge is to summarize or imply backstory through a straightforward introduction
+  related to characters and events in the story.
+- The task involves reflecting on the provided story parts, then constructing an introductory
+  line that aligns with them.
+- Employ critical thinking to derive an initial scenario that logically precedes what
+  happens in the later parts of the narrative.
+- Your task is to create the beginning of a story using the given middle and end.
+- Sketch out an initial scenario for the tale, emphasizing clarity and simplicity,
+  while connecting themes from both the middle and ending.
+- Complete a three-part story by writing a short introduction that is easy to understand
+  and relatable.
+- Your mission is to summarize what might have happened before the highlighted parts
+  of the story provided in the task.
+- Based on the details of the story's middle and ending, formulate a fitting beginning
+  in straightforward language.
+- Produce a straightforward opening line for a story while complying with character-centric
+  writing that features names prominently instead of vague pronouns.
+- Your goal is to imagine a plausible start for a tale, guided by the story's middle
+  and ending components.
+- From limited context, create an engaging start that provides insight into forthcoming
+  events while remaining succinct and straightforward.
+- Formulate an engaging start for a narrative, ensuring it is concise, simple, and
+  aligns well with the provided sections of the storyline.
+- Think about how you would start a story that culminates in the provided middle and
+  ending details.
+- Assemble the start of a tale by interpreting the middle and ending portions given.
+- From the hints in the middle and end of the story, craft an engaging starting line.
+- Condense your understanding of storytelling dynamics into a short, simple sentence
+  that suitably begins the tale indicated by its later parts.
+- Formulate a concise beginning that aligns well with the context set by the story's
+  middle events and final outcome.
+- Write a simple beginning for a story using clues from provided segments.
+- Formulate a suitable start to a narrative that connects logically to the middle
+  and ending sections provided.
+- Create an introduction for a short story, using snapshots from later sections to
+  inform your narrative choices.
+- "Think about the characters\u2019 challenges in order to craft an early scene that\
+  \ establishes context related to their experiences described later."
+- Formulate a basic storyline introduction using simple language, ensuring it connects
+  smoothly to the later parts of the story.
+- Your task is to imagine what could realistically happen before the events described
+  in both the middle and ending of a story.
+- Formulate an opening that establishes character and setting in line with the subsequent
+  events indicated in the middle and end.
+- Your task is to create a beginning for a short story based on its middle and ending
+  parts.
+- Think of a simple way to begin a story while focusing on creating sentences that
+  children would easily understand.
+- Your challenge is to write an appropriate lead-in for a story, drawing inspiration
+  from what comes after and in-between.
+- Formulate a scenario that could logically lead into the action of the story's middle
+  part.
+- Focus on crafting an intro that captures character motivation and leads toward the
+  eventual outcomes.
+- Construct a brief opening for a short tale based on hints from the scenario's middle
+  section and its conclusion.
+- Connect the dots in a three-part storyline by writing an appealing opening that
+  segues smoothly into the existing narrative.
+- Complete a short story by generating an appropriate opening that sets the stage
+  for the events described in the middle and ending.
+- "Let your imagination guide you to write a compelling start that sets up the story\u2019\
+  s main events hinted at in later sections."
+- Devise an engaging beginning for a simple story, ensuring it remains concise and
+  relatable, given context clues from the other segments.
+- Use your imagination to fill in the beginning of a narrative based on key points
+  from the middle and ending.
+- Generate an engaging lead for a story while ensuring it aligns with what follows
+  in the plot.
+- Begin a story based on its middle and ending parts, keeping it simple and short.
+- Create a fitting introduction that hints at what happens in both the middle and
+  ending segments of a short narrative.
+- Consider initial character actions or thoughts that naturally connect with the challenge
+  and resolution described in both middle and ending parts.
+- Generate a simple and concise beginning for the provided story while ensuring clarity
+  for young readers.
+- Generate imaginative yet brief first lines for different stories by using context
+  clues from both their progression and outcomes.
+- Craft a concise introduction that presents key themes and scenarios derived from
+  the subsequent middle and ending.
+- Use hints from the narrative's conclusion and development to suggest what might
+  have happened at the story's beginning.
+- Work with existing fragments of a story to brainstorm a suitable opening, keeping
+  vocabulary child-friendly and straightforward.
+- "Create an engaging start for a children\u2019s narrative, making sure it flows\
+  \ into the next sections smoothly."
+- Analyze the given story segments to craft a fitting opening that connects to both.
+- Think about how stories typically unfold; consider what would come first leading
+  into those described moments found in the middle and end.
+- Think creatively to establish a context for the middle and final parts of a narrative
+  by writing their beginning.
+ds_kwargs:
+  path: Lots-of-LoRAs/task072_abductivenli_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task072_abductivenli_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

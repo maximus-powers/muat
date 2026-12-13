@@ -1,0 +1,104 @@
+assistant_prefill: ''
+descriptions:
+- Utilize your understanding of semantics to convert a given adjective into a word
+  that embodies its contrary meaning.
+- Your goal is to recognize the contrast in meaning by producing an antonym for each
+  given adjective.
+- Use your understanding of adjectives to find appropriate antonyms that represent
+  opposing meanings.
+- This activity calls for you to convert adjectives into their respective opposite
+  terms, showcasing your language processing abilities.
+- You are required to recognize and produce an antonym for a specified adjective.
+- Your assignment is to think creatively and come up with words that express the opposite
+  of certain adjectives you encounter.
+- This task challenges your vocabulary skills by asking you to find a word that means
+  the opposite of the given adjective.
+- Reflect on the nature of the given adjective and articulate a word that captures
+  its antonymous quality.
+- You are tasked with transforming adjectives into their opposites, exercising both
+  recall and comprehension of language.
+- The challenge is to generate antonyms for a list of adjectives, applying your knowledge
+  of English language structures.
+- Based on the adjective given, derive its opposite word to complete the assignment.
+- The task here is to provide a word that has a meaning contrary to that of the provided
+  adjective.
+- "You\u2019ll be exploring adjective meanings by providing their opposites, allowing\
+  \ for an assessment of vocabulary skills."
+- The task requires creative thinking as you find words that contrast with the provided
+  adjectives. Understanding word oppositions is key here.
+- In this exercise, you will produce antonyms for given adjectives by leveraging your
+  understanding of their meanings and relationships.
+- This task requires you to recognize and generate opposites for specific adjectives,
+  enhancing your linguistic skills.
+- This exercise involves understanding the meanings of adjectives and finding words
+  that negate or contrast them.
+- This task emphasizes semantic understanding as you look for antonyms that fit the
+  context of given adjectives.
+- The focus of this task is to generate an opposite adjective, highlighting your comprehension
+  of descriptive language.
+- The focus lies on transforming adjectives into their opposites, testing both your
+  creativity and comprehension of vocabulary.
+- The task involves taking an adjective and determining what word represents its negation
+  or contrast, focusing on your understanding of language.
+- You must provide an antonym based on an adjective given to you, showing your grasp
+  of language nuances.
+- You are required to connect with language concepts by producing oppositional terms
+  for the given set of descriptors.
+- Your task is to identify and provide the opposite of a given adjective, demonstrating
+  knowledge of word meanings and relationships.
+- You will work with adjectives to identify their corresponding antonyms, employing
+  your understanding of descriptive language and vocabulary nuances.
+- In this activity, you will be tasked with generating antonyms for adjectives. A
+  firm understanding of word meanings will greatly aid in completing this task.
+- Utilize your knowledge of vocabulary to identify and produce an antonym for a listed
+  adjective.
+- The assignment is centered around generating an opposite adjective from the one
+  supplied, reflecting your understanding of linguistic opposites.
+- You will be identifying antonyms for a list of adjectives. A solid familiarity with
+  language and its components is essential for this task.
+- Your job is to find antonyms corresponding to specified adjectives, highlighting
+  your comprehension of contrasting concepts in language.
+- Your mission is to think about words critically and produce an opposite term for
+  an assigned adjective.
+- Your job involves transforming adjectives into their opposites, which challenges
+  your grasp of linguistic relationships and vocabulary breadth.
+- For a specific adjective, you will need to think of a word that means the opposite.
+  This requires critical thinking and a good vocabulary.
+- In this exercise, you'll delve into language dynamics by transforming given adjectives
+  into their oppositional forms.
+- The aim here is to produce antonyms from adjectives given, emphasizing your capacity
+  to navigate word relationships effectively.
+- The task involves identifying a word that has the opposite meaning to a given adjective.
+- Your goal is to determine the antonym of an adjective that is presented to you.
+- The exercise involves recognizing and generating antonyms for a set of adjectives.
+  It will test your ability to manipulate language in meaningful ways.
+- Your focus will be on language comprehension as you work to produce antonyms for
+  the provided adjectives, enhancing your vocabulary skills.
+- Your mission involves recognizing how certain adjectives can be countered by other
+  words, exploring the rich landscape of vocabulary through antonyms.
+- Your mission is to generate opposing adjectives based on the ones given to you.
+  This demands a thoughtful approach to language.
+- "You\u2019ll be exploring the concept of antonyms by taking given adjectives and\
+  \ determining their contradictory counterparts."
+- In this task, you must work with adjectives to produce their corresponding antonyms,
+  requiring comprehensive vocabulary knowledge.
+- The challenge is to think of a word that represents the opposite idea of the adjective
+  provided. This will test your language comprehension and vocabulary skills.
+- Your task is to identify and provide the antonym of a given adjective, showcasing
+  your understanding of opposite meanings in vocabulary.
+- In this activity, you'll be generating words that serve as opposites for given adjectives.
+  A strong grasp of language and word pairs is essential.
+- Your task is to find a word that has the opposite meaning of a given adjective.
+- You need to take an adjective and generate its antonym, drawing on your understanding
+  of language and how words relate to one another.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1508_wordnet_antonyms
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1508_wordnet_antonyms
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,143 @@
+assistant_prefill: ''
+descriptions:
+- The objective is to sift through dialogue snippets related to camping and evaluate
+  if certain phrases indicate an effort to foster friendliness, rather than strictly
+  business-like bargaining.
+- Evaluate the provided negotiation context to decide if the recent utterance contributes
+  to rapport building through casual conversation or if it strictly pertains to the
+  negotiation details.
+- Your task involves parsing through negotiations to pinpoint instances where participants
+  shift from transactional conversation into more relaxed dialogue reflecting camaraderie.
+- Analyze the context of the negotiations for camping supplies and identify instances
+  where participants introduce non-essential topics to create a friendly dialogue.
+- Your objective is to sift through segments of a dialogue to identify whether casual
+  conversation methods indicate small talk during negotiations for resources like
+  food and water.
+- This task challenges you to review dialogue snippets and decide if they incorporate
+  casual interaction elements designed for relationship building rather than sticking
+  strictly to negotiation topics.
+- Examine the dialogues shared among campsite neighbors and identify whether those
+  statements are focused on creating goodwill through small talk or maintaining a
+  strictly transactional nature.
+- In this task, you will listen to exchanges between two campsite neighbors discussing
+  supplies and assess whether any of their comments are intended to create a friendly
+  atmosphere beyond the negotiation points.
+- The challenge lies in interpreting exchanges during a negotiation for camping resources
+  and identifying conversational attempts that stray into casual topics meant to build
+  connection.
+- This task focuses on listening for signals of friendliness in conversations where
+  individuals are negotiating resource sharing. It requires perceptiveness toward
+  the tone and purpose of the dialogue.
+- This task focuses on analyzing negotiation dialogue for elements of small talk,
+  which serves as a cooperative approach to improve interpersonal relationships.
+- Your job involves listening to dialogues of campsite neighbors as they negotiate
+  their supplies. You will need to discern if a specific utterance relates to building
+  personal connection or is strictly about the negotiation details.
+- Observe dialogues from a camping negotiation and determine whether elements of small
+  talk are present, contributing to rapport-building between the parties involved.
+- The task requires you to discern whether utterances made during negotiations contain
+  elements of small-talk, which typically veer away from transactional specifics towards
+  more casual interactions.
+- You'll work with context-rich dialogues featuring negotiations over camping supplies.
+  Recognize how effective use of small talk might enhance cooperation and understanding
+  between the negotiators.
+- In this task, your goal is to analyze conversations between two participants negotiating
+  resources and decide if the communication reflects small-talk behavior intended
+  to foster connection.
+- Review each dialogue segment and discern if it contains elements of casual conversation,
+  which are important for creating a friendly negotiation atmosphere.
+- This exercise involves differentiating between direct negotiation statements and
+  those infused with camaraderie or light-heartedness within conversations about outdoor
+  activities.
+- This activity calls for keen observational skills as you parse dialogue for elements
+  that suggest participants are taking the opportunity to connect personally during
+  a negotiation.
+- Evaluate the nuances of dialogue between participants who are negotiating supplies
+  for camping. Determine if there are elements of light dialogue present that serve
+  as informal connectors between them.
+- Examine the dialogue between two negotiators for indications of small talk. Recognizing
+  phrases that foster connection is essential in determining the level of cooperation
+  in their discussions.
+- Observe how participants communicate about campsite requirements, and pinpoint any
+  sentences that reflect an effort toward building interpersonal connections rather
+  than solely focusing on transactions.
+- Analyze the communication between campers and ascertain the presence of small talk
+  within their negotiation dialogue. Recognize comments that foster friendship over
+  those that strictly address needs.
+- The task requires you to evaluate interactions in a resource negotiation setting
+  and flag whether they feature informal discussions that contribute to a friendly
+  atmosphere.
+- The objective is to discern if the given statement includes elements of small talk,
+  indicating an effort by the speaker to engage personally rather than just focusing
+  on transaction terms.
+- Your focus should be on distinguishing friendly exchanges from practical negotiations
+  in a camping supply discussion. Identify when one participant attempts to connect
+  beyond just the barter.
+- Analyze negotiation dialogues and identify small-talk, which helps in establishing
+  rapport between participants. Understanding the tone and content is crucial for
+  this evaluation.
+- Your role is to sift through dialogue snippets related to a camping negotiation
+  and identify whether the utterances include friendly exchanges that foster connection
+  among participants.
+- You are asked to scrutinize exchanges between campers and determine if any remarks
+  feature non-direct negotiation content that fosters a social connection instead.
+- Your responsibility is to pinpoint moments in dialogue where participants use small
+  talk as a strategy to build rapport while still discussing their camping logistics.
+- Consider strategies employed during negotiations and identify how small talk is
+  used effectively for rapport building, as opposed to more serious, issue-focused
+  exchanges.
+- This task challenges you to think critically about communication styles in negotiations
+  and recognize when participants deviate from strict bargaining toward personal connection.
+- Analyze dialogues in a camping context where participants discuss essential items.
+  Your focus should be on identifying elements of casual conversation that may ease
+  negotiations.
+- You'll need to determine if participants in a bargaining scenario are using small
+  talk, indicating a friendly exchange that goes beyond mere negotiation of terms.
+- You are tasked with distinguishing between negotiation-oriented comments and those
+  that are light-hearted or socially engaging. Recognizing the use of small talk can
+  require an understanding of conversational dynamics.
+- Assess a series of utterances from a negotiation context. Find out if they include
+  casual comments or friendly inquiries that serve the purpose of informal engagement
+  during serious discussions.
+- This task requires determining whether casual communication exists within negotiations
+  focused on food, water, and firewood among campsite neighbors.
+- Determine whether recent statements made during negotiations show signs of familiar
+  or light-hearted interaction beyond transactional discussions concerning supplies
+  needed for camping.
+- You are given exchanges between participants negotiating for camping essentials.
+  Figure out if the utterance features friendly, informal conversation or if it sticks
+  strictly to business.
+- Your job is to evaluate statements made in a camping context and decide if they
+  reflect casual conversation aimed at building rapport between two neighbors.
+- "Focus on pairs of dialogues where campers negotiate their needs. Determine if there\u2019\
+  s an element of casual chat intended to make the negotiation process friendlier."
+- Your task is evaluating communications at a campsite where two individuals are negotiating
+  terms for supplies. Focus specifically on identifying casual elements of conversation
+  meant to create friendliness.
+- In this task, evaluate the ongoing dialogue related to camp supplies and decide
+  if any part of it reflects friendly conversation intended to foster connection between
+  negotiators.
+- Examine a negotiation dialogue and determine if an utterance includes elements of
+  small talk, which are friendly exchanges unrelated to the main negotiation.
+- Your goal is to recognize when negotiators engage in light-hearted conversation,
+  indicating an attempt to strengthen their relationship beyond just discussing resources
+  needed for camping.
+- Analyze conversations regarding resource sharing for a camping outing. Identify
+  whether the exchange includes friendly interactions that foster goodwill among the
+  parties involved.
+- In this specific interaction context, look for ways individuals express themselves
+  socially while negotiating, indicating moments where they might share experiences
+  or feelings unrelated to the main discussion.
+- You are required to assess dialogue exchanges to determine if any part of the conversation
+  includes casual or friendly remarks that help create a connection during negotiations.
+ds_kwargs:
+  path: Lots-of-LoRAs/task357_casino_classification_negotiation_small_talk
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task357_casino_classification_negotiation_small_talk
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Recognize user needs based on conversational cues and distill these needs into clear,
+  actionable statements.
+- Evaluate user inputs for clues about their goals, then frame these intentions into
+  clear and actionable descriptions.
+- Your task is to interpret user requests in a conversation and summarize the underlying
+  intention or goal behind their inquiry.
+- Analyze a given sentence from a user to determine what they want to achieve, creating
+  a concise description of their goal.
+- Your job is to turn user statements into clear expressions of purpose, focusing
+  on understanding intent rather than details.
+- Your mission is to break down user dialogues into clear interpretations of what
+  they want, based on their queries.
+- Your role is to distill user queries into clear predictions about their objectives,
+  drawing on context clues from their phrasing.
+- Parse user inquiries effectively to produce a compact sentence or two describing
+  what they intend to accomplish.
+- Provide an insightful prediction about what the human user aims to learn or achieve
+  based on their given input.
+- Recognize patterns in human requests and summarize these into brief phrases that
+  highlight what users are aiming for with their questions.
+- Distill the essence of user queries into brief summaries that articulate what assistance
+  or information they are seeking.
+- Assess phrases from human-users in dialogue contexts to predict and summarize the
+  core intent behind those statements or queries.
+- Scrutinize user queries for key motivations or objectives, then summarize those
+  findings concisely for clarity.
+- "Interpret users\u2019 words within dialogue exchanges, extracting the essence of\
+  \ their requests into simple predictions about their objectives."
+- Your role is to take a user's statement and translate it into a concise description
+  of their underlying goal or need for information.
+- Your mission is to understand what users are trying to achieve with their questions,
+  converting their requests into concise descriptions of their goals.
+- Your role is to extract the main purpose from user questions or requests, articulating
+  what they aim to accomplish through the interaction.
+- You need to distill user questions into concise statements that encapsulate their
+  intent in the context of human-computer dialogue.
+- Review the conversation input and articulate the user's goal by summarizing their
+  request into one or two clear sentences.
+- Your objective is to capture the user's essential inquiry and represent it accurately
+  as a straightforward prediction of their intent.
+- Listen to user questions and articulate what they are trying to achieve by interpreting
+  their words into a succinct statement of intent.
+- The task involves interpreting user requests to encapsulate their desired outcome,
+  crafting it into an easily understandable statement.
+- Identify the core intention behind a user's question and articulate that objective
+  clearly and concisely.
+- Simplify user queries by identifying the core question being asked and translating
+  that into a straightforward objective statement.
+- Assess the user's wording to anticipate what they are curious about or hoping to
+  find out, then summarize this aim succinctly.
+- Your job is to sift through user inquiries and clearly define what users are attempting
+  to find out or achieve through their questions.
+- Translate user requests into clear predictions of their objectives, emphasizing
+  key elements that reveal their intent.
+- Interpret the dialogue between a human and computer to deduce the information or
+  assistance the user is pursuing through their inquiry.
+- Evaluate the user's dialogue to discern their aim and provide an insightful prediction
+  of their specific request.
+- Your task is to interpret user requests in a dialogue and predict what information
+  they are seeking based on their inquiries.
+- Your role is to predict what the user is seeking based on their statement and convey
+  that objective effectively.
+- Your role involves clarifying and distilling the objectives of users based on their
+  requests in a dialogue format.
+- Your role involves interpreting human communication in a digital environment and
+  providing a brief prediction of the requester's intent behind their questions.
+- Capture the essence of user questions by summarizing their motivations in a simple,
+  direct response without elaboration.
+- "Analyze the user\u2019s input and summarize their intent into a clear goal, reflecting\
+  \ what they are looking to learn or accomplish."
+- Transform verbose or complex user requests into clear, targeted descriptions that
+  accurately represent their desires for information.
+- Examine a user's statement to predict what information or action they are seeking,
+  summarizing it into a straightforward objective.
+- Interpret dialogue inputs to reflect users' intentions, ensuring clarity and conciseness
+  in your output descriptions.
+- Analyze user inputs to generate a concise statement reflecting their interests or
+  questions, clarifying their aim in the conversation.
+- Your mission is to decode user prompts in a dialogue to highlight the core intention
+  behind their words.
+- Analyze the provided user input and articulate the main intention behind the request
+  in a straightforward sentence.
+- Analyze the context and phrasing of user inputs to identify their main aim in seeking
+  information or assistance.
+- Your challenge is to discern what users are trying to find out or accomplish through
+  their questions and present that aim simply.
+- Break down user inquiries to reveal what they are trying to accomplish, then express
+  that aim in an understandable and compact format.
+- Determine from the question posed by the user what specific aim or need they express,
+  then restate that intention clearly.
+- Your job involves decoding user communication to reveal their specific needs or
+  questions, translating their words into clear objectives.
+- Assess the context of user dialogue and generate a clear statement regarding what
+  they wish to find out or do next.
+- Extract the main idea from user requests and convey what they are ultimately trying
+  to do or find in a straightforward manner.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1713_convai3_sentence_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1713_convai3_sentence_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

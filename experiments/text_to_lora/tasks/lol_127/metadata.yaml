@@ -1,0 +1,119 @@
+assistant_prefill: ''
+descriptions:
+- The challenge lies in taking a sequence of action cues and articulating them into
+  human-readable instructions that guide an agent's navigation.
+- This task requires you to summarize a series of action steps - including turns,
+  jumps, walks, and looks - into an intelligible command format that accurately conveys
+  the intended movements.
+- This task requires you to analyze a series of action codes and express them in plain
+  language commands, reflecting the intended movements and orientations of an agent.
+- This task focuses on translating coded movement behaviors into clear command structures,
+  ensuring that the sequence reflects the intended action plan for the agent.
+- In this process, you will take structured sequences representing physical activity
+  and translate those into efficient command phrases for movement execution.
+- This involves taking a sequence involving movements like jumping, walking, or turning
+  and expressing that sequence as coherent commands while preserving their meaning.
+- The challenge involves synthesizing movement commands from a structured sequence
+  of action data, ensuring that every aspect of the navigation is effectively captured
+  in the final format.
+- The objective is to take structured action sequences and transform them into verbal
+  commands that make sense in a navigational context.
+- The challenge involves taking an action series and summing it up correctly in command
+  form, discerning patterns in the movements and their corresponding expressions.
+- "The aim is to distill simple action sequences into straightforward command language,\
+  \ ensuring clarity in guiding the agent\u2019s behavior."
+- Utilize your understanding of the movements described to formulate appropriate instructions
+  that represent the combination of actions given in a concise manner.
+- This involves constructing natural language interpretations of movement sequences
+  for an agent, emphasizing clarity while accurately reflecting the series of actions
+  implied.
+- You need to transform a sequence of navigational commands into structured language.
+  This involves recognizing patterns in the listed actions and summarizing them effectively.
+- You will be tasked with breaking down a series of specific movement actions into
+  straightforward commands that clarify how an agent interacts with its environment.
+- Your role is to interpret a sequence of actions for an agent in its environment
+  and express these movements in a limited natural language format that reflects task
+  logic.
+- You will take a collection of defined actions from an agent's navigation tasks and
+  convert these sequences into clear command phrases matching their intended logic.
+- "Your main responsibility is to streamline complex movement patterns into accessible\
+  \ command form, preserving clarity and accuracy while guiding an agent\u2019s actions."
+- The task involves interpreting a sequence of actions to create corresponding natural
+  language commands that accurately convey those actions.
+- This task centers around interpreting individual movements and combining them logically
+  into speech-like directives that clearly communicate intended actions.
+- This task consists of interpreting sequences and articulating them as logical commands,
+  requiring careful attention to detail in preserving the intended fare.
+- You will distill a sequence of outlined actions into succinct commands, ensuring
+  that the essence of each step is captured in a way that's logical and instructive.
+- You will distill a defined set of actions into minimalistic natural language commands.
+  It's essential to accurately convey the intended sequence through verbal instructions.
+- This task demands you to synthesize lengthy sequences of movements into shorter,
+  precise commands that are faithful to the original intent outlined by the actions.
+- This task centers on summarizing a series of movement instructions into clear commands,
+  using a predefined vocabulary for movement and direction.
+- Focus on expressing movement sequences in a natural command format while ensuring
+  clarity about the direction and type of actions conveyed within each command.
+- Your objective here is to condense complex sequences of physical actions into efficient
+  command language, prioritizing clarity while adhering to established directional
+  conventions.
+- The goal is to distill complex series of actions into coherent commands that clearly
+  describe what needs to be done based on the given movements.
+- In this exercise, your responsibility is to interpret navigational data into succinct
+  command phrases that reflect the desired outcomes based on the agent's movements.
+- In this task, you will analyze an ordered set of agent movements and distill them
+  into simplified, human-readable instructions that align with the provided actions.
+- You are tasked with simplifying and articulating a sequence of navigational commands
+  into friendly, readable language. Analyzing the movement types will inform your
+  output.
+- You must take sets of directional instructions for an agent and express them succinctly
+  as commands, ensuring each directive is both intuitive and reflective of the intended
+  actions.
+- You are tasked with converting specified sequences of actions into brief, clear
+  instructions that dictate how the agent should proceed through its environment.
+- Your task is to take a given set of navigational steps and represent them as clear,
+  logical commands, making them understandable for executing the intended movements.
+- In this task, you'll take a list of given movements and create corresponding commands
+  that encapsulate the essence of those movements in a simplified form.
+- Create a verbal instruction from specified action sequences by analyzing and organizing
+  the movements logically. Understanding directional implications is crucial for accuracy.
+- "The purpose of this task is to craft commands reflecting a set series of actions\
+  \ using natural language, where each step\u2019s intent must be clear and coherent."
+- Your mission is to convert given sequences into structured commands by understanding
+  how different phrases impact the instructions represented by various movements.
+- This task involves interpreting a list of specific movements and summarizing them
+  into an understandable command. Recognizing how these actions flow together is key.
+- You will interpret sequences of movements and translate them into commands that
+  represent those actions. An understanding of directional cues and action terminology
+  is crucial.
+- This task centers on converting detailed movements into easy-to-understand laws
+  while adhering to specific language rules regarding navigation.
+- You need to synthesize multiple movements into comprehensible instructions that
+  convey what the agent should do and how it should navigate its space based on defined
+  action types.
+- This task emphasizes your ability to condense specific actions into straightforward
+  commands. You should be able to break down movements while maintaining clarity.
+- Interpret a sequence of actions and express it as a command using limited natural
+  language, emphasizing clarity in how the agent is to navigate its environment.
+- The task requires you to generate commands in natural language that reflect a given
+  sequence of actions. You need to interpret movements and turns to create coherent
+  instructions.
+- By interpreting various movement inputs, your role is to generate clear command
+  phrases that capture the complexity and order of those actions.
+- Your job is to interpret action sequences performed by an agent and express this
+  series of events as structured commands using limited natural language.
+- You will be tasked with interpreting action sequences for an agent and forming corresponding
+  commands that describe these actions efficiently.
+- The focus lies in translating various physical maneuvers performed by an agent into
+  simplified command structures which maintain clarity about order and intent.
+ds_kwargs:
+  path: Lots-of-LoRAs/task127_scan_long_text_generation_action_command_all
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task127_scan_long_text_generation_action_command_all
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,118 @@
+assistant_prefill: ''
+descriptions:
+- Examine questions that cover various aspects of prehistoric life and societies.
+  Your understanding of historical developments will be crucial for making informed
+  choices.
+- Your goal is to assess questions centered around human history before written records,
+  using your critical thinking skills to arrive at the best choice.
+- You need to demonstrate your understanding of historical events and cultural practices
+  by selecting the correct answer to each question presented.
+- Engage with questions concerning early human history and archaeological findings.
+  This requires analytical skills to identify the most accurate statements about prehistoric
+  life.
+- The assignment challenges you to reflect on historical evidence regarding early
+  human communities, their habits, and technological innovations.
+- This task consists of interpreting questions about our early ancestors and their
+  environments, necessitating knowledge about both biology and societal development.
+- Your responsibility is to evaluate statements about prehistoric events, ensuring
+  your selection aligns with established knowledge about early humans and their societies.
+- You will explore various aspects of prehistoric life, examining concepts like ancient
+  human characteristics and technological advances.
+- Delve into the rich tapestry of prehistory by responding to questions that challenge
+  your understanding of early human life and societal organization throughout history.
+- Engage with the historical context of named sites or events in prehistoric times,
+  assessing their significance based on existing evidence.
+- Dive into questions focused on primitive human societies. Use your background in
+  anthropology or history to identify which assertions about these groups are correct
+  or incorrect.
+- Investigate the lives of our early ancestors through a series of questions aimed
+  at uncovering their technologies, cultural innovations, and survival strategies.
+- This task involves responding to questions related to prehistory. It requires knowledge
+  of ancient civilizations and their practices.
+- "You\u2019ll explore the interactions and structures within prehistoric cultures\
+  \ through targeted questions, assessing your comprehension of their history."
+- You will delve into the realm of anthropology, discussing how past communities adapted
+  to their environments and resources.
+- Apply insights from human history as it relates to archaeological and paleoanthropological
+  evidence when addressing questions about prehistoric civilizations.
+- This particular exercise demands an understanding of early human existence and cultural
+  development, allowing you to discern factual claims from misleading ones.
+- Analyze questions related to prehistory, focusing on archaeological findings and
+  their implications for understanding early human life.
+- The task involves summarizing critical events in human history through the lens
+  of research and evidence in archaeology and anthropology.
+- You are expected to engage with inquiries focused on prehistory, bringing into consideration
+  what is known from research in archaeology and anthropology regarding ancient humans.
+- You'll be tasked with understanding complex concepts related to human ancestry,
+  ancient settlements, and advancements like agriculture and architecture.
+- Analyze the information presented about prehistoric topics and select the statement
+  that best fits with established historical or archaeological facts.
+- Engage with questions that require you to recall and apply knowledge from the field
+  of prehistory. This includes understanding artifact significance and human development.
+- The task emphasizes identifying correct historical interpretations related to prehistoric
+  life based on evidence from archaeological studies.
+- Examine pivotal moments in human history regarding agriculture, art, and communal
+  living as you tackle these questions on prehistory.
+- Your task includes synthesizing knowledge from various fields related to prehistory
+  to arrive at informed conclusions regarding ancient cultures.
+- Challenge your understanding of early human history by answering questions that
+  delve into significant events and practices from prehistoric times.
+- Investigate topics pertaining to early civilizations as you assess multiple statements.
+  Leverage your understanding of archaeological findings to recognize accurate historical
+  interpretations.
+- The focus of this task is on understanding ancient human behavior and evolution,
+  enabling you to differentiate among several statements to find the one that holds
+  true.
+- Explore questions that probe into ancient agricultural practices, societal structures,
+  and environment interaction on topics from early hominids to civilization emergence.
+- This task requires you to synthesize information about different prehistoric groups
+  and articulate how they interacted with their environments.
+- By exploring questions regarding prehistorical significance, you will evaluate the
+  impact of various factors on ancient human societies.
+- Explore inquiries related to the lifestyle of our ancestors. Analyzing evidence
+  from archaeological findings will help inform your responses.
+- Dive into inquiries about early human behavior, societal norms, and technological
+  advancements in prehistory. Your insights into these areas will help uncover correct
+  options.
+- This task revolves around testing your understanding of historical concepts and
+  events in prehistory, requiring analytical thinking.
+- Take on questions related to archeological insights regarding ancient populations.
+  Your ability to connect historical clues will enable you to identify the most accurate
+  statements.
+- You will use your knowledge of historical anthropology and archaeology to address
+  questions about the past civilizations' achievements and challenges.
+- Embrace your knowledge of ancient societies as you evaluate questions drawn from
+  prehistory. Each question seeks to explore different facets of human development
+  over time.
+- The project tests your familiarity with prehistorical facts, allowing you to showcase
+  your knowledge about ancient societies and their lifestyles.
+- Leverage your grasp of ancient cultures, technological inventions, and ecological
+  adaptations while discerning the most accurate answers from provided statements.
+- You will encounter questions that test your knowledge of prehistoric cultures and
+  practices. Familiarity with different species and their behaviors will be essential.
+- Delve into the formations of primitive societies, examining how environment and
+  resources influenced their growth and development.
+- You are expected to synthesize information from early historic narratives about
+  societal practices and environmental challenges faced by ancient peoples.
+- Questions will probe into your awareness of significant archaeological findings
+  and cultural characteristics from those early civilizations.
+- You will analyze questions about early human behavior and cultural practices. Understanding
+  the archaeological record is crucial for identifying correct interpretations.
+- "Tap into your knowledge of ancient civilizations. You\u2019ll be assessing questions\
+  \ on prehistoric matters and determining which statements are valid according to\
+  \ historical evidence."
+- This activity focuses on prehistory, requiring you to analyze given questions and
+  use your knowledge of ancient cultures to find the correct answer.
+- This endeavor focuses on recognizing essential characteristics and practices that
+  defined prehistoric eras, highlighting your historical knowledge.
+ds_kwargs:
+  path: Lots-of-LoRAs/task727_mmmlu_answer_generation_prehistory
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task727_mmmlu_answer_generation_prehistory
+user_prompt_template: '{task_def}
+
+
+  {problem}'

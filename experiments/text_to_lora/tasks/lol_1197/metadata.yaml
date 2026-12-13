@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- Your role is to reflect on various human interactions and deduce if corresponding
+  emotions are likely to materialize as a result of those interactions.
+- You will investigate how specific actions influence emotional reactions in social
+  settings, considering both the actions and their potential impacts on others.
+- You will be interpreting concise descriptions of actions and assessing resulting
+  emotions for individuals related to those actions, making connections between them.
+- The focus here is on recognizing if specific actions trigger certain feelings in
+  others. This requires both logical reasoning and an understanding of human emotions.
+- This task revolves around character interactions, where you deduce if one party's
+  action results in an emotional state for another. Empathy plays a significant role
+  in your analysis.
+- Interpret short phrases about events and emotions, determining whether there is
+  an emotional reaction in someone due to another's action or situation presented.
+- The objective here is to ascertain whether particular actions lead to anticipated
+  feelings by analyzing short, connected statements about interpersonal interactions.
+- You will consider how specific scenarios influence emotions and decisions made by
+  individuals as described in two distinct but related phrases.
+- Your assignment involves analyzing short phrases to assess whether one event influences
+  the emotions of another participant. Focus on interpreting feelings based on the
+  context provided.
+- This task assesses your ability to link actions to emotional outcomes. By interpreting
+  one person's behavior and its effect on another, you'll establish whether a particular
+  emotion exists.
+- Your job is to explore connections between given events and implied feelings, evaluating
+  if such emotional responses could logically occur.
+- Delve into a series of event-based statements where your task is to conclude whether
+  specific outcomes create an emotional impact on others.
+- Assess interactions between individuals and identify if the emotions expressed correlate
+  with typical responses to such actions or scenarios.
+- You will look closely at relationships between simple events and feelings, deciding
+  if one leads to a recognizable emotional outcome for another participating party.
+- This task requires you to consider how specific actions (Head) might lead to certain
+  emotional reactions (Tail) from other individuals involved in the scenario. Think
+  carefully about the implications of each phrase.
+- Your task is to make judgments about potential emotional outcomes based on given
+  circumstances. Think about familiar emotional responses in typical social interactions.
+- Your role is to discern the feelings elicited by an event initiated by one individual,
+  focusing on how it affects the emotional state of another participant mentioned.
+- You will determine connections between actions and emotional outcomes by analyzing
+  how one event might affect another person's feelings.
+- You will read pairs of phrases that depict interpersonal events and determine if
+  the first phrase leads to an emotional response as outlined in the second phrase.
+- You will interpret sequences of events to ascertain if they result in certain emotions
+  for those affected. This involves understanding social interactions and emotional
+  responses.
+- The task consists of interpreting events where you must identify if a certain behavior
+  influences the feelings of others involved.
+- In this activity, you need to critically assess pairs of events, focusing on whether
+  one action causes emotions or reactions in another individual referenced.
+- The objective is to interpret phrases that describe actions and their consequences,
+  specifically regarding how those actions may influence feelings.
+- "This task involves exploring how actions can influence interpersonal feelings.\
+  \ You\u2019ll consider different contexts to see if emotional outcomes naturally\
+  \ follow from given events."
+- Here, your role is similar to that of a social observer, evaluating how the dynamics
+  of interaction influence emotions and determining if these interactions result in
+  detectable feelings.
+- This task requires you to connect events and emotions, determining if one leads
+  to specified feelings for other individuals involved in the scenario.
+- The purpose here is to explore emotional connections between people based on certain
+  actions and assess whether those actions result in a described feeling.
+- 'In this task, you need to evaluate the relationship between two events: the Head
+  and the Tail. You will determine if the emotional response described in the Tail
+  is a natural reaction to the situation outlined in the Head.'
+- Your objective is to identify emotional reactions linked to specific actions. You
+  will consider if PersonY feels what is stated in the Tail when considering the Head.
+- Your role is to judge relationships between actions and feelings expressed in short
+  phrases, focusing solely on emotional implications resulting from those actions.
+- Analyze the relational dynamics between events and emotional responses. Your role
+  is to evaluate whether the first event causes particular feelings in others.
+- You will consider short phrases representing actions and emotions, deciding if there
+  is a connection that results in feelings experienced by others.
+- In this task, you will explore how emotions can arise from interactions between
+  individuals. Reflect on whether the Head event can reasonably cause the feelings
+  noted in the Tail.
+- By examining phrases describing actions and reactions, you need to determine if
+  an emotion is elicited by the described events.
+- You are examining short snippets of social interactions to infer emotional reactions.
+  Use your understanding of human psychology to make these determinations.
+- The objective is to infer the emotional impact of an interaction. You need to apply
+  your understanding of psychology and social behavior to determine if the given event
+  triggers an emotional response.
+- This task involves analyzing events and their emotional outcomes. You will determine
+  if one person's actions provoke a specific feeling in another.
+- You will be provided with scenarios involving different participants. Your goal
+  is to consider if the first scenario leads to the emotional response indicated in
+  the second phrase.
+- Your task is to interpret the interactions between characters in given situations
+  and evaluate if those interactions logically result in the emotions mentioned.
+- Your role is to interpret interactions that happen between individuals and decide
+  on their emotional consequences based on those interactions.
+- You are tasked with analyzing distinct scenarios between individuals and deducing
+  whether these scenarios lead to specific feelings in another person based on their
+  interaction.
+- You are tasked with evaluating whether particular actions yield specific feelings
+  in others. Reflect on social cues and emotional responses related to the context
+  given.
+- This task requires an exploration of emotional motivations within social scenarios.
+  Determine if a stated feeling fits the context of another person's action.
+- Examine brief descriptions of events to judge if they are likely to evoke the emotions
+  mentioned, focusing on empathy and comprehension of social circumstances.
+- Your role is to determine whether specific actions lead to certain feelings, focusing
+  on the emotional impact of interactions involving a given subject.
+- Understand brief interactions where you evaluate if they lead to emotions felt by
+  other people within those contexts, offering insights into emotional consequences.
+- As you evaluate given events, consider how they impact participants' feelings, emphasizing
+  your skills in social cognition and empathy.
+- Interpret short head-and-tail phrases that capture events and emotional reactions,
+  determining the validity of emotional connections implied within each set.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1197_atomic_classification_oreact
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1197_atomic_classification_oreact
+user_prompt_template: '{task_def}
+
+
+  {problem}'

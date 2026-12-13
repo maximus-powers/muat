@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- Determine the relevant preposition that connects each pair of words by assessing
+  how they interact within a certain context.
+- Engage with pairs of words critically by identifying an apt preposition that describes
+  their linkage in an intuitive way.
+- The objective is to select a preposition that accurately represents the connection
+  between two words you are given.
+- You must identify a preposition that suitably relates the meanings of two chosen
+  words and completes their association naturally.
+- This task involves determining the appropriate preposition that connects two given
+  words, highlighting their relationship and meaning.
+- The objective is to select a preposition that seamlessly integrates two given words
+  to convey a clear and accurate relationship.
+- The task requires you to find a preposition that accurately joins two nouns, effectively
+  representing their relationship in language.
+- Determine which preposition effectively links two given concepts, considering how
+  they align within language usage.
+- You must examine pairs of words and select an appropriate preposition that expresses
+  their semantic relationship effectively.
+- For each word pair, your task is to ascertain which preposition best articulates
+  their relationship or association in context.
+- Analyze the relationship between two words and choose the preposition that establishes
+  the most logical connection between them.
+- For each pair of words presented, identify the connecting preposition that most
+  clearly conveys their combined meaning.
+- You will explore the relationship between pairs of words and select a fitting preposition
+  to highlight their connection.
+- You must demonstrate your understanding of language by connecting two related concepts
+  with a suitable preposition.
+- This task requires you to explore word relationships and select a preposition that
+  makes their connection obvious and accurate.
+- You will be tasked with analyzing word pairs to deduce a fitting prepositional phrase
+  that cohesively ties them together.
+- Your task is to identify the appropriate preposition that links two given words,
+  helping convey the relationship between them.
+- Assess the given word pairs and choose an appropriate preposition that clarifies
+  the nature of their interaction or relationship.
+- Your mission is to discern the right preposition that connects two words, helping
+  to express their relationship effectively.
+- Identify which preposition effectively bridges the meaning between two presented
+  words. This tests your ability to recognize linguistic relationships.
+- This task requires understanding the nuances between word pairs so you can appropriately
+  determine a connecting preposition.
+- You are required to determine which preposition best connects two given words, capturing
+  the intended meaning between them. This requires a good grasp of word associations
+  in the English language.
+- Determine which among several prepositions can correctly illustrate the relationship
+  between two specified words.
+- Analyze the relationship between two words and predict which preposition can link
+  them effectively. This task tests your vocabulary and comprehension of English syntax.
+- Analyze the meanings of two words and predict the preposition that best represents
+  their relationship.
+- The focus of this task is on understanding the interaction between two given words
+  and selecting the right preposition to describe that interaction.
+- Analyze the given word pairs and select a preposition that captures the relationship
+  or context they share.
+- This task challenges you to reflect on the relationship between two terms and identify
+  a preposition that expresses that connection clearly.
+- The task involves predicting a preposition that meaningfully joins two related words,
+  reflecting their inherent relationship.
+- For each pair of words, derive the most accurate prepositional link that correctly
+  combines their meanings in context.
+- The goal here is to connect two terms with a suitable preposition, reflecting an
+  understanding of how language conveys relationships.
+- For each pair of words, decipher their relationship and indicate which preposition
+  best bridges their meanings together.
+- Explore the relationship between word pairs and assess which preposition best articulates
+  their interaction or association.
+- The focus of your task is to determine which preposition best expresses the relationship
+  between the two words you are given.
+- Analyze the meanings of two provided words to extract and articulate the appropriate
+  preposition that correctly links them together.
+- Connect every pair of words with a suitable preposition that encapsulates their
+  meaning together. Language intuition and grammatical awareness will guide your choices.
+- Assess the meanings of two words and provide the preposition that succinctly conveys
+  how they relate to each other.
+- This task involves linking two words by identifying the most appropriate preposition
+  that reflects their relationship. Knowledge of language and common phrases is essential.
+- Your task is to create a meaningful connection between two words through a suitable
+  preposition, illustrating their relationship efficiently. Proficiency in English
+  expressions is needed.
+- This exercise focuses on understanding how two terms relate and requires you to
+  pinpoint the correct preposition to connect them.
+- Your task is to identify the appropriate preposition that describes the relationship
+  between two given words, ensuring both words' meanings are conveyed accurately.
+- You need to assess how two specific terms relate and determine the correct linking
+  preposition to express that relationship.
+- Analyze pairs of words and deduce the preposition that integrates their meanings.
+  This requires language comprehension and contextual awareness.
+- For each pair of words provided, identify the preposition that conveys their connection
+  clearly and effectively.
+- The task involves understanding the semantics of word pairs and predicting which
+  preposition would correctly join them.
+- Your mission is to determine which preposition best bridges the meanings of two
+  connected terms, ensuring clarity in their relationship.
+- For each set of words presented, your objective is to determine the preposition
+  that best describes how they are related or associated.
+- You will be given pairs of words and are required to identify a preposition that
+  accurately links their meanings.
+ds_kwargs:
+  path: Lots-of-LoRAs/task585_preposition_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task585_preposition_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

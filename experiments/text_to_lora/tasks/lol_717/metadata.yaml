@@ -1,0 +1,122 @@
+assistant_prefill: ''
+descriptions:
+- You are tasked with dissecting claims about logical fallacies, leveraging your knowledge
+  of logic to highlight the statement that is fundamentally flawed or incorrect.
+- You will explore claims and arguments, determining which one exemplifies a specific
+  logical fallacy. This requires analytical skills and awareness of error-prone reasoning
+  patterns.
+- Your focus will be on identifying incorrect reasoning patterns within brief arguments,
+  looking for inconsistencies and misrepresentations tied to specific fallacies.
+- The task requires you to analyze brief descriptions about logical flaws in reasoning
+  and determine which specific type they refer to.
+- Your assignment involves identifying specific types of faulty reasoning classified
+  under logical fallacies, drawing from examples provided for clarity.
+- This activity challenges you to discern various logical fallacies presented in prompts,
+  requiring careful thought regarding principles in argumentation and logic.
+- Your goal is to analyze each statement about logical errors in argumentation and
+  discern the type of fallacy it represents based on your comprehension.
+- This task involves identifying types of logical fallacies, requiring a good understanding
+  of logical reasoning and argumentation techniques.
+- Your aim is to differentiate between various forms of faulty reasoning based on
+  examples provided. This reinforces your critical thinking capabilities in logic.
+- In this analytical exercise, classify different instances of flawed reasoning into
+  their respective categories according to your comprehension of logical inconsistencies.
+- Navigate through assertions regarding specific logical Fallacies and pinpoint the
+  incorrect statement by applying critical thinking skills related to logic.
+- You will delve into topics concerning errors in logic known as fallacies. Your analytical
+  skills are crucial for distinguishing between different types of misleading arguments.
+- The goal of this activity is to explore the realm of logical arguments and errors.
+  By evaluating various statements, you'll need to pinpoint which definition aligns
+  with the given fallacy.
+- You will explore questions related to logical fallacies, which are errors in reasoning.
+  Your understanding of these fallacies will guide you to identify the correct response
+  among given options.
+- This exercise will test your familiarity with different types of logical fallacies.
+  You must recognize patterns and apply definitions to the statements provided.
+- This task involves recognizing specific types of logical fallacies by evaluating
+  provided statements, necessitating familiarity with the principles of sound reasoning.
+- You will need to apply your knowledge of logical fallacies to accurately interpret
+  descriptions and link them with the appropriate terminology used in arguments.
+- The focus here is on evaluating claims for logical validity, specifically identifying
+  mistakes in reasoning categorized as fallacies.
+- Engage critically with descriptions of argumentative mistakes known as fallacies,
+  harnessing your understanding of logic to find matches accurately.
+- You will study questions regarding common reasoning errors and apply your understanding
+  to pinpoint the accurate terms associated with each fallacy.
+- You are tasked with identifying different types of logical fallacies presented in
+  various contexts. Each question requires careful consideration of how reasoning
+  can be manipulated or misapplied.
+- Your objective is to discern the underlying fallacies in given propositions. This
+  entails a grasp of both logic and how arguments can go awry.
+- The task revolves around recognizing logical fallacies as they apply to various
+  statements. Here, an appreciation for the nuances of argumentation is key.
+- In this task, you will analyze questions related to logical fallacies, utilizing
+  your knowledge of argumentation and critical thinking to pinpoint the fallacy being
+  referenced.
+- Delve into a series of questions that revolve around misconceptions and errors in
+  logic. Understanding how these flaws manifest is critical to finding correct answers.
+- The job involves dissecting arguments for logical flaws based on fallacy types.
+  A strong grasp of how different logical errors manifest is key to identifying them
+  accurately.
+- Your understanding of logical reasoning will be tested as you classify various fallacies
+  based on concise explanations and examples provided in the questions.
+- Your goal is to recognize the type of logical fallacy presented in each case. This
+  requires knowledge of different fallacies and the ability to analyze arguments critically.
+- Analyze various claims about logical fallacies. Your aim is to discern the correct
+  classifications or characteristics of each fallacy presented.
+- Your assignment is to analyze statements related to common logical errors and identify
+  the one that does not accurately reflect true reasoning practices.
+- In this task, you are asked to recognize the type of logical fallacy presented in
+  specific examples. This demands familiarity with various logical concepts and their
+  applications.
+- Analyze a series of prompts about logical reasoning errors where you must utilize
+  your insight into argumentative flaws for accurate identification.
+- The task requires you to scrutinize various claims associated with logical fallacies,
+  using your understanding of sound argumentation to find the false claim.
+- Your responsibility is to pinpoint and label the logical fallacies contained within
+  the arguments presented. This demands both critical thinking and an understanding
+  of logical principles.
+- Your objective is to discern and label specific types of logical fallacies presented
+  in the questions, reflecting your knowledge of sound reasoning principles.
+- This task challenges your understanding of argumentation by asking you to identify
+  specific logical fallacies. Assessing each definition calls for critical thinking
+  and knowledge of rhetoric.
+- You'll be exploring concepts related to flawed reasoning by identifying various
+  types of logical fallacies that may arise in arguments.
+- You will examine statements regarding logical flaws, needing a strong comprehension
+  of how these errors manifest in persuasive contexts. Critical reading and logic
+  skills will be your tools for selection.
+- For each argument, your role is to detect which classical fallacy applies, leveraging
+  your knowledge of logic and debate dynamics in the process.
+- The task involves identifying logical fallacies based on the provided definitions
+  and characteristics. You need to recognize and differentiate between various types
+  of fallacies.
+- This task is about dissecting flawed arguments within the realm of logic, requiring
+  an informed selection from specified categorization of errors.
+- This exercise requires assessing arguments to pinpoint inherent flaws recognized
+  as logical fallacies, enhancing your reasoning skills.
+- Your goal is to interpret questions related to logical inaccuracies and choose the
+  option that best describes each fallacy referenced.
+- You must interpret argumentative claims accurately while identifying any logical
+  errors present within them, drawing upon a comprehensive understanding of logic
+  theory.
+- You will assess different statements about arguments, identifying which ones represent
+  a particular logical fallacy from the field of reasoning.
+- You will examine statements concerning logical fallacies and apply your expertise
+  in critical reasoning to correctly match them with their definitions.
+- You are given definitions related to logical fallacies, requiring you to connect
+  them accurately with their corresponding forms. This task tests your analytical
+  skills and understanding of reasoning.
+- You are presented with concepts related to flawed logic; your role is to assess
+  and categorize these concepts accurately according to your analytical judgment.
+ds_kwargs:
+  path: Lots-of-LoRAs/task717_mmmlu_answer_generation_logical_fallacies
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task717_mmmlu_answer_generation_logical_fallacies
+user_prompt_template: '{task_def}
+
+
+  {problem}'

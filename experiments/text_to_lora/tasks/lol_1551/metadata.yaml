@@ -1,0 +1,134 @@
+assistant_prefill: ''
+descriptions:
+- This task involves selecting specific items from a list based on given starting
+  and interval points. It requires careful indexing to ensure the right elements are
+  retrieved.
+- Here, your focus is on dissecting a list into its components based on directional
+  input regarding distance from an initial index. The essence of the task centers
+  around precision in selection.
+- Your task is about selecting elements systematically from a provided list based
+  on set parameters for where your extraction begins and how often it occurs along
+  the way.
+- This exercise entails navigating through a sequence of values with consideration
+  for dimensions set by starting point and spacing, ultimately forming a concise output
+  based on these criteria.
+- You need to identify every nth item from a list, beginning at a specified index,
+  until you run out of elements to select.
+- Engage with sequences by extracting certain entries determined via initial positions
+  coupled with consistent stepping rules, executing this process until all potential
+  selections are exhausted.
+- Your assignment is to interact with given lists of values by extracting specific
+  entries determined by starting index and interval size.
+- This exercise puts your analytical skills to the test as you demonstrate your capability
+  to filter a list based on criteria of position and selection intervals.
+- You will extract elements from a list using specified positions. Understanding how
+  to navigate lists and use indices correctly is essential for completing this task.
+- Your goal is to retrieve items from a collection based on specific instructions
+  regarding their position and spacing. Accurate counting and attention to detail
+  are key factors in achieving the right answers.
+- The task at hand entails navigating through a collection of elements, focusing on
+  a start point and establishing increments for further selections as long as they
+  stay within valid boundaries.
+- This task requires you to work with lists and locate certain elements by starting
+  at a given position and selecting items at regular intervals until the end of the
+  list is reached.
+- In this activity, you'll pinpoint certain items within an array by utilizing provided
+  starting indices and step sizes, ensuring that you don't overlook any boundaries
+  imposed by the list length.
+- You will perform an operation involving lists, using specific inputs that denote
+  where to start and how frequently to choose subsequent items. Your quest for extraction
+  pauses at logical boundaries dictated by input parameters.
+- This task prompts you to select elements from an array by starting at a given index
+  and stepping through it in fixed increments. Maintaining focus on the limits of
+  the array is essential.
+- The objective here is to use logical reasoning to traverse through an indexed collection
+  and select data points that meet criteria of position and step size.
+- The goal is to navigate through a list and extract specific values using indices
+  based on supplied parameters.
+- This task involves using arithmetic logic to retrieve every ith element from a listed
+  series based on provided starting points.
+- This task emphasizes systematic extraction of elements from an array using initial
+  set points and intervals defined numerically.
+- This task involves navigating through a list to select items based on specific counting
+  rules.
+- The goal is to pick out elements from a given list starting at a specified index
+  and using a consistent interval. This will involve a systematic approach to indexing
+  into the list.
+- This task focuses on pinpointing specific elements within an array by following
+  designated starting rules and intervals.
+- You need to select items from an array by starting at a particular index and then
+  skipping elements according to another integer, stopping when you reach the end
+  of the list.
+- You are required to track down items in a sequence based on initial parameters that
+  guide your selection steps, ceasing when you surpass what the list can provide.
+- Your objective is to filter out specific items from a list by following given positions
+  and skips, ensuring accuracy in selection as you progress through the array.
+- Your task is to extract specific elements from a list based on given starting and
+  interval values. This requires understanding how to navigate lists by using indices
+  effectively.
+- Your role is to determine which elements of a list correspond to a sequence defined
+  by two integers provided as input.
+- In this task, you need to find every nth element in a sequence derived from an input
+  list, making sure to respect the given parameters for both initiation and iteration.
+- This exercise involves choosing and listing items from an array while adhering to
+  rules set by numerical inputs for starting positions and steps.
+- You are required to navigate through a list to find every nth element, starting
+  from a particular position and stopping when you go beyond the list's length.
+- You'll engage with lists to extrapolate certain values, initiating at selected points
+  with fixed steps that lead through the array without transgressing its limits.
+- Your job involves analyzing input values that dictate your movement through a list
+  of elements, and it requires careful adherence to indexing rules as you select items
+  systematically.
+- You need to utilize your skills in array traversal, where the aim is to collect
+  elements based on designated starting positions and intervals.
+- In this task, you will identify and select elements from a sequence based on a starting
+  index and a step, which trains your ability to manipulate array structures in programming
+  contexts.
+- You will work with a list and select its elements according to defined starting
+  and stepping rules. This requires understanding of list indexing and movement through
+  the data.
+- Your assignment consists of identifying select entries from an array through careful
+  navigation defined by positional instructions given in the form of integers.
+- In this task, you will be working with a list to gather elements positioned at regular
+  intervals, starting at a specified point. Make sure your selections adhere to the
+  bounds of the list provided.
+- The intent of the task is to evaluate an input sequence for regularly spaced items
+  beginning from a predetermined index value.
+- In this task, you will need to critically assess a sequence of elements, extracting
+  those that fit within predefined indices and increments.
+- This task requires you to select every nth element from a given position in a list,
+  stopping when you go beyond its length. A clear understanding of indexing is necessary
+  for successful completion.
+- You are tasked with selecting elements out of an array using index parameters that
+  tell you where to begin and how far apart each selected element should be. It's
+  vital not to exceed the array limits.
+- In this task, you need to extract specific elements from a given list based on provided
+  starting and step positions. Your focus is on identifying and listing these elements
+  correctly.
+- Your job involves iterating over a set of values in an intelligent manner by defining
+  both where your exploration starts and how far apart selections should be, taking
+  care not to extend beyond available data.
+- Identify and extract specified values from an array based on set rules for starting
+  positions and step counts; careful attention will be necessary for position management.
+- You are tasked with sifting through a list and pulling out certain items according
+  to defined parameters. Understanding how to work with list indices is important
+  for success in this task.
+- You will be engaging with lists by hopping along them using specified start points
+  and intervals, capturing pertinent entries as instructed, up until the edges of
+  the list.
+- You will evaluate items within an array, drawing upon knowledge of numerical sequencing
+  and interval selection as you extract relevant data points from the list.
+- You will apply a structured method to find elements in an array, beginning from
+  a specific position and moving through the list at regular intervals. This must
+  be executed until you can no longer choose items that meet the criteria.
+ds_kwargs:
+  path: Lots-of-LoRAs/task1551_every_ith_element_from_kth_element
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task1551_every_ith_element_from_kth_element
+user_prompt_template: '{task_def}
+
+
+  {problem}'

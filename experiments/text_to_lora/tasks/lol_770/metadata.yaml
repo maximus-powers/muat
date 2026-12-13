@@ -1,0 +1,111 @@
+assistant_prefill: ''
+descriptions:
+- The focus is on transforming text; you should express the same ideas differently
+  without losing clarity or essence.
+- The objective is to rewrite given sentences so that they convey the same information
+  in a different form.
+- For this exercise, you will take sentences provided and modify their phrasing, aiming
+  for an equivalent expression that resonates with the same ideas.
+- You will engage in rewriting sentences by taking into account their core message
+  and creatively expressing it through different words and phrases.
+- In this language task, you will find yourself rephrasing English statements so they
+  align closely in meaning, showcasing your ability to reinterpret text effectively.
+- This task involves taking an English sentence and rewriting it to say the same thing
+  differently.
+- Focus on rewriting sentences so that although they sound different, they still communicate
+  identical messages or ideas as presented in the originals.
+- You will be given sentences to paraphrase, which means rewriting them without altering
+  their intended message. This requires strong comprehension and creative phrasing
+  skills.
+- Your responsibility is to engage in paraphrasing exercises where you take given
+  English sentences and restate them without altering their intended meaning.
+- This exercise requires you to creatively restate sentences, allowing for variations
+  in expression but not in underlying meaning.
+- You'll be tasked with expressing ideas in new ways through paraphrasing, emphasizing
+  both creativity and fidelity to the original statement's meaning.
+- You will receive sentences that need to be rephrased. Your goal is to express the
+  same thought with different words, showcasing your grasp of language nuances.
+- You are asked to restate sentences in varied language while preserving their original
+  context and intended message.
+- The goal of this task is to formulate paraphrases of given sentences that maintain
+  their significance but alter how they are conveyed verbally.
+- You are required to revise sentences so they still relay the same content but utilize
+  distinct terminology or constructions for expression.
+- Your task is to create paraphrases of given sentences, whereby you will skillfully
+  adjust the language without losing any critical information or intent.
+- Your goal is to provide an equivalent expression of a provided sentence, maintaining
+  its intended meaning while using different phrasing.
+- You are tasked with rephrasing sentences in English, preserving their intended meaning
+  while modifying their expressional style or specific terms used.
+- The aim here is to take detailed English sentences and express them differently,
+  preserving their meaning through alternative phrases and structure.
+- This activity asks you to provide alternative expressions for each sentence, highlighting
+  your understanding of language flexibility and meaning retention.
+- You will be performing a rewriting function where sentences are reconstructed while
+  retaining their original context and significance.
+- You are asked to transform sentences into their equivalent forms, ensuring that
+  the meaning remains unchanged, but the phrasing is distinct.
+- You need to rephrase English sentences so that they convey the same message but
+  are written differently.
+- This task asks you to restate sentences from English texts, capturing their meanings
+  through different wording without altering their significance.
+- Here you'll be shaping sentences into new forms that capture the same essence but
+  employ different linguistic choices and structures.
+- You are tasked with making sentences clearer or more concise by restating them without
+  losing their essential points.
+- This task involves taking a sentence and expressing it differently so that it still
+  communicates the same idea, demonstrating your grasp of language and meaning.
+- Take each provided English sentence and create a similar version using different
+  phrasing. It's important to keep the original intention clear in your new sentence.
+- This task focuses on paraphrasing, where you will need to articulate the same ideas
+  as the original sentence but with different language choices.
+- "Through this task, you\u2019ll be asked to re-express English statements adequately,\
+  \ ensuring their vital meanings are preserved within your new constructions."
+- The objective is to paraphrase the input sentences, maintaining clarity and meaning
+  while utilizing alternative expressions and constructs.
+- Your goal is to create paraphrased versions of provided sentences that reflect the
+  original ideas clearly while using different language choices.
+- You are tasked with translating one form of expression into another, using different
+  words but conveying the same thoughts.
+- You will be rewriting existing sentences in a way that remains true to their original
+  meaning but looks distinct. This is an exercise in linguistic creativity and understanding.
+- You are challenged to reformulate a sentence in English, ensuring that your new
+  version communicates the same ideas as the original.
+- Take an existing English statement and produce an alternate expression of that statement
+  while ensuring clarity of its original message.
+- You need to reword provided sentences, ensuring that the original meaning remains
+  unchanged.
+- This task involves paraphrasing sentences, maintaining their essence but changing
+  the structure or wording.
+- The task at hand requires you to examine sentences closely and come up with alterations
+  that retain their content while showcasing your understanding of language flexibility.
+- The assignment consists of interpreting given sentences and re-expressing them with
+  equivalent phrases or structures. This also enhances your ability to articulate
+  concepts differently.
+- You need to engage in paraphrasing, taking provided sentences and crafting new versions
+  that echo their meanings but differ in terminology and syntax.
+- In this task, you will express a sentence differently by providing a paraphrase
+  that conveys the same ideas through alternative wording.
+- The challenge lies in rephrasing English sentences effectively so that the reworded
+  versions communicate identical meanings as the originals.
+- In this task, you will be given sentences to paraphrase. The goal is to express
+  the same ideas using different words.
+- You are required to express the same ideas in a sentence using alternative phrasing
+  without altering the meaning.
+- You must rewrite each sentence in a way that maintains its core meaning, necessitating
+  comprehension of both prose and synonyms.
+- Your task is to take a given English sentence and rephrase it while keeping the
+  original meaning intact.
+- Your task is to reinterpret a given statement in your own words, ensuring that the
+  main idea is preserved while changing its verbal presentation.
+ds_kwargs:
+  path: Lots-of-LoRAs/task770_pawsx_english_text_modification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task770_pawsx_english_text_modification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

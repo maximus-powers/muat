@@ -1,0 +1,109 @@
+assistant_prefill: ''
+descriptions:
+- Your job is to discern whether both dialogues reflect a similar emotional state.
+  Analyzing feelings behind the words is crucial for this task.
+- You will be tasked with comparing two conversations regarding their underlying emotions.
+  Think critically about how the dialogue reflects feelings like happiness or frustration.
+- In this task, you will discern the emotional essence of each dialogue and establish
+  if they resonate with the same feeling.
+- Identify the underlying emotions in two dialogues and decide if they are congruent.
+  The options include happy, sad, or anger among others.
+- Look into the emotions conveyed in both dialogues, using your understanding of language
+  to ascertain whether they match.
+- Analyze two distinct conversations, focusing on the underlying emotions expressed,
+  and decide if they are consistent or not.
+- You are tasked with determining if two dialogues express the same underlying emotion.
+  This involves careful listening and interpretation of emotional language.
+- Review two dialogues to gauge their emotional content and decide if the sentiments
+  align or vary significantly.
+- You will be examining two conversations to see if they reveal similar emotions.
+  Your insight into emotional cues will help guide your judgment.
+- Observe both dialogues critically for their underlying emotions to ascertain if
+  they align or diverge from one another.
+- Your challenge is to establish if both dialogues project the same type of emotion
+  by evaluating their language and sentiment carefully.
+- Your job is to sift through dialogues and establish whether they communicate equivalent
+  emotions, requiring careful attention to emotional context.
+- Examine the provided dialogues for their emotional implications. Your job is to
+  see if they align in sentiment, needing careful consideration of each line's meaning.
+- Your task is to assess two given dialogues and identify whether they express the
+  same emotion, such as happy, sad, or angry.
+- The goal is to compare emotions in two pieces of dialogue. Determine if they reflect
+  the same kind of feelings like joy or disappointment.
+- You will need to compare two conversations and determine if they express similar
+  feelings or emotions, categorizing them into predefined emotional states.
+- "You\u2019re tasked with interpreting and analyzing the emotions expressed in two\
+  \ dialogues to check if they share a common emotional theme."
+- In this task, you must assess the emotional content of two given dialogues and conclude
+  whether their sentiments match or not.
+- You need to analyze pairs of dialogues to identify if they express the same emotion,
+  such as happy, sad, or angry.
+- Your challenge is rooted in reading closely between the lines of two dialogues to
+  identify if they echo similar feelings or tell different emotional stories.
+- In this exercise, evaluate two conversations for their emotional resonance. You
+  must identify whether their feelings align according to specific types of emotion.
+- In this assessment, consider the emotions implied in two conversations. You will
+  determine if they share a common emotional thread or diverge from one another.
+- Your task is to interpret the feelings conveyed in two conversations and conclude
+  if they depict a shared emotional state.
+- In this task, you evaluate two dialogues to identify whether they convey the same
+  emotion. This requires insight into emotional cues and language.
+- You will examine two conversations for shared emotional characteristics. This requires
+  interpreting not just words but also the emotions behind them.
+- Your task involves analyzing two dialogues to determine if they express the same
+  emotion. You will need to identify and compare the feelings conveyed in each conversation.
+- This activity involves understanding and interpreting the feelings expressed in
+  two dialogues to find out if they evoke similar responses emotionally.
+- This task involves discerning the emotional messages behind two conversations and
+  concluding whether they resonate with the same emotion or differ.
+- Evaluate the emotional tone of two given dialogues to see if they match. This requires
+  careful consideration of the language and sentiments shared.
+- This exercise requires you to delve into the emotional layers of two separate conversations
+  to disclose any similarities or disparities in their emotional expressions.
+- For this exercise, you will analyze dialogue pairs for emotional consistency, identifying
+  whether they express joy, sadness, anger, or neutrality.
+- You will analyze the sentiments expressed in two separate conversations and infer
+  whether they communicate similar emotional feelings like joy or sadness.
+- You are presented with dialogue pairs and need to assess if they convey matching
+  emotions. It calls for sensitivity to emotional nuances in language.
+- You will be tasked with identifying the core emotions in each dialogue pair to see
+  if there are any matches among them.
+- Your task is to analyze two dialogues and identify if they express the same emotional
+  tone, such as happiness or sadness.
+- Your responsibility will be to scrutinize two dialogues for their emotional implications
+  and ascertain whether their feelings align or contrast.
+- This task challenges you to evaluate pairs of dialogues based on their emotional
+  content. Determine if they convey a harmonious emotional message or not.
+- The task involves evaluating how two dialogues reflect emotions and whether those
+  emotions match up across both conversations.
+- Compare the underlying emotions of two given dialogues. Decide if they share a similar
+  sentiment or if they differ significantly.
+- Your job is to interpret two dialogues and judge if they share the same emotional
+  foundation. Take into account the overall tone and mood.
+- The task is centered around assessing whether both dialogues reflect a consistent
+  emotional tone, identifying happiness, sadness, anger, or another emotion.
+- Your job is to evaluate two given dialogues and decide if their underlying feelings
+  match.
+- You will be analyzing pairs of dialogues to identify similarities in their emotional
+  expressions across defined categories like happiness or anger.
+- Investigate the emotional undertones within two dialogues and determine if both
+  express the same types of feelings.
+- The task is centered around exploring emotions within dialogues, looking for congruence
+  or disparity in feelings expressed.
+- Read through each dialogue pair and think carefully about their emotional meanings.
+  Your goal is to find out if they reflect similar feelings.
+- Examine the content of two dialogues to see if they evoke similar emotions. Focus
+  on each dialogue's mood and overall message.
+- Assess the interactions in two dialogues to determine whether they reflect similar
+  emotional undercurrents, categorizing them accordingly.
+ds_kwargs:
+  path: Lots-of-LoRAs/task518_emo_different_dialogue_emotions
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task518_emo_different_dialogue_emotions
+user_prompt_template: '{task_def}
+
+
+  {problem}'

@@ -1,0 +1,124 @@
+assistant_prefill: ''
+descriptions:
+- Delve into discussions about capital punishment, evaluating each argument's strength
+  and deciding if it stands as a logically sound contribution or fails to do so.
+- In this assessment, you will evaluate the logical structure of claims related to
+  the death penalty and classify them based on their argumentation quality.
+- Engage in evaluating multiple claims about the death penalty, identifying those
+  that constitute valid argumentative statements versus those lacking in seriousness
+  or focus.
+- Take a close look at statements regarding capital punishment and decide if they
+  qualify as meaningful arguments or if they fall short of that standard.
+- Determine whether each given assertion on the death penalty qualifies as a valid
+  argument that can inform discussions or if it's invalid due to ambiguity or off-topic
+  nature.
+- Analyze given phrases discussing the death penalty and assess if they are structured
+  as valid arguments, or if they lack coherence and fall under invalid statements.
+- Your task involves interpreting statements on the death penalty, distinguishing
+  between valid arguments and those that are irrelevant or nonsensical.
+- In this task, your focus is on distinguishing valid reasoning regarding the death
+  penalty from statements that do not hold up as credible arguments.
+- Your role is to critique sentences discussing capital punishment in order to categorize
+  them accurately based on valid argumentative standards.
+- Investigate different thoughts around the topic of capital punishment to determine
+  if each statement offers a substantial argument or is merely a vague assertion.
+- You must critically examine statements related to the death penalty and identify
+  which ones express valid arguments that contribute to discussions on the topic.
+- You will analyze statements about the death penalty and determine if they present
+  clear arguments or logical reasoning, marking each as valid if they do and invalid
+  otherwise.
+- Your challenge is to assess statements regarding the death penalty for their argumentative
+  quality. Valid claims should drive conversation, while invalid claims may obscure
+  it.
+- Evaluate statements discussing the death penalty to see if they express sound reasoning
+  or articulate a actual argument, tagging them as valid or invalid accordingly.
+- Review a series of phrases discussing the death penalty, and categorize each as
+  either a legitimate argument or one that is not structurally sound.
+- You will review various statements discussing the death penalty and judge whether
+  they constitute valid arguments or not, relying on your comprehension of argumentative
+  structure.
+- You will assess whether statements concerning death penalty arguments can be clearly
+  understood and contribute meaningfully to ongoing discussions, deciding if they
+  are valid or invalid.
+- You will examine statements related to the death penalty to determine their argumentative
+  quality. Valid arguments should express coherent premises, while invalid ones fail
+  to meet this criterion.
+- You will assess each statement related to the death penalty for its argumentative
+  strength and validity, establishing which are reasoned and which lack coherence.
+- The job involves judging the logical strength of arguments concerning the death
+  penalty, categorizing them as either valid or invalid.
+- Your task consists of gauging various arguments related to the death penalty, focusing
+  on their validity by examining how well they articulate premises or conclusions.
+- You must evaluate argumentative statements surrounding the topic of the death penalty,
+  discerning those that convey clear reasoning from those that do not.
+- Your job is to evaluate arguments linked to capital punishment and decide whether
+  they present valid premises or conclusions.
+- The task is to analyze multiple assertions regarding the death penalty to see if
+  they make coherent arguments or if they lack clarity and relevance.
+- "In this assessment, classify arguments about the death penalty as either valid\u2014\
+  meaning they contribute meaningfully to a debate\u2014or invalid, lacking substance\
+  \ or clarity needed for consideration."
+- The focus of this task is on understanding and evaluating different opinions about
+  capital punishment, allowing you to classify them in terms of their argumentative
+  validity.
+- You must examine various opinions on the death penalty and assess their quality,
+  labeling them appropriately based on their alignment with argumentative structure.
+- Analyze claims about the death penalty and decide whether they constitute valid
+  arguments that can contribute meaningfully to discussions on this subject or if
+  they're irrelevant.
+- Your job is to assess a series of claims made about the death penalty. Determine
+  if each claim stands as a valid argument or if it fails to articulate a relevant
+  idea effectively.
+- Your task is to evaluate various statements about the death penalty and determine
+  if they represent valid arguments or not.
+- Engage in evaluating statements discussing the topic of capital punishment, determining
+  if they stand as valid arguments or are invalid for their lack of interpretability.
+- In this exercise, assess various statements regarding the death penalty. You must
+  identify if they can effectively contribute to a discussion on the topic or if they
+  lack coherence or connection.
+- Analyze a collection of arguments concerning the death penalty for their validity
+  by assessing how well they communicate coherent ideas related to that topic.
+- The task focuses on judging statements concerning the death penalty. Valid arguments
+  should communicate clear premises or conclusions; invalid ones will fail in this
+  regard.
+- You must examine and judge several claims about the death penalty, identifying those
+  that clearly articulate an argument versus those that do not.
+- Evaluate the coherence and interpretability of statements related to capital punishment,
+  deciding if each can serve as a legitimate argument within that context.
+- Assess the quality of arguments regarding the death penalty. A valid argument will
+  be interpretable and connected to the issue, while an invalid one will not.
+- Your focus will be on assessing whether specific arguments related to the death
+  penalty are structured effectively enough to qualify as valid reasoning.
+- Examine several phrases regarding the death penalty and classify them based on their
+  argumentative strength, identifying which ones provide valid reasoning.
+- Your role in this analysis is to assess several claims about the death penalty,
+  determining whether they serve as valid premises in a reasoned argument or if they
+  fall short.
+- Evaluate opinions presented about the death penalty by identifying whether they
+  form coherent arguments or whether they are simply unrelated comments.
+- This task requires you to discern between valid and invalid arguments concerning
+  the death penalty, focusing on their interpretability and relevance.
+- Analyze arguments related to the death penalty, determining if they are valid expressions
+  of thought or invalid comments that do not contribute meaningfully to the discussion.
+- Your task is to evaluate statements related to the death penalty and determine their
+  relevancy as valid or invalid arguments.
+- The objective here is to classify arguments related to the death penalty based on
+  their validity. Valid arguments are constructive, while invalid ones lack clarity
+  or relevance.
+- Your task involves evaluating arguments related to the death penalty and determining
+  if each one is valid or invalid based on clarity and relevance.
+- Delve into different arguments around the death penalty, and determine whether each
+  one presents a valid rationale or falls short of argumentative standards.
+- Assess the quality of provided statements on the topic of the death penalty, categorizing
+  them as either valid arguments or irrelevant phrases.
+ds_kwargs:
+  path: Lots-of-LoRAs/task149_afs_argument_quality_death_penalty
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task149_afs_argument_quality_death_penalty
+user_prompt_template: '{task_def}
+
+
+  {problem}'

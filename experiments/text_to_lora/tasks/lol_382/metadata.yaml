@@ -1,0 +1,129 @@
+assistant_prefill: ''
+descriptions:
+- Your assignment will delve into sentence structures within various questions as
+  you pinpoint the correct labels for selected words. Each word's function must be
+  recognized accurately.
+- The focus here is on understanding how different words contribute to meaning in
+  a sentence, requiring an awareness of parts of speech.
+- This task centers around recognizing and categorizing words according to their parts
+  of speech within sentences, highlighting your grasp of English language structure.
+- "Analyze questions by selecting the correct grammatical classification for given\
+  \ words. This involves recognizing how context influences a word\u2019s function\
+  \ in language."
+- Study given inquiries and identify the part-of-speech tags for specific terms, showcasing
+  your grasp on how language elements interact in sentences.
+- The primary focus of this task is to analyze linguistic elements found within questions
+  and assign them the correct parts-of-speech labels accordingly.
+- The task requires you to pinpoint the grammatical type of selected words from a
+  question. This requires familiarity with various grammatical terms and their uses.
+- This task involves identifying the grammatical role of specific words in a sentence.
+  You will analyze the context to determine the appropriate part-of-speech tag.
+- This task focuses on pinpointing the grammatical categories associated with words
+  used in questions. It relies heavily on your understanding of English language structure.
+- Engage with sentences and classify individual words by recognizing their grammatical
+  categories. This effort calls for a keen understanding of language structure.
+- Analyze the syntax of provided sentences by determining how individual words function
+  grammatically, fostering a deeper understanding of English language mechanics.
+- By examining question structures, you'll classify certain words into specific parts
+  of speech, showcasing your understanding of their roles in conveying meaning within
+  language.
+- Your role is to systematically identify parts of speech for specified terms within
+  the provided questions. A solid background in English grammar will facilitate accurate
+  tagging.
+- The task consists of evaluating selected words in provided questions and assigning
+  them the correct grammatical tags grounded in your understanding of language use.
+- Your role is to read questions and pinpoint the grammatical classification of highlighted
+  words. Accuracy in identifying nouns, verbs, and other parts of speech is key.
+- The focus is on evaluating specific words in questions to determine their grammatical
+  roles in phrasing. Your ability to understand and apply grammar concepts will be
+  vital.
+- The focus here is on exploring how words are classified grammatically as you work
+  through the task of tagging them accurately based on their use in context.
+- The objective here is to examine questions closely and pinpoint the correct part-of-speech
+  labels for highlighted words. A good grasp of English grammar is necessary for this
+  task.
+- This exercise tests your ability to categorize various linguistic elements as you
+  determine the correct part-of-speech tags necessary for grammar analysis.
+- In this task, you'll work with language concepts by classifying individual words
+  from questions according to their parts of speech. Applying your grammatical knowledge
+  will be key in achieving accurate classifications.
+- You will review questions and specify the grammatical roles of certain highlighted
+  words, requiring familiarity with language and grammatical definitions.
+- In this task, you will explore the world of grammar by focusing on identifying and
+  tagging parts of speech for selected words within various inquiries.
+- You will be tasked with determining the type of speech associated with given words.
+  This requires a solid grasp of grammar and vocabulary.
+- Engage with a series of questions where you will outline the grammatical classification
+  of individual terms, demanding insight into language structure and usage.
+- As part of this activity, identify particular words from inquiries and determine
+  their corresponding grammatical functions. Knowledge of syntax will be advantageous
+  here.
+- Focus on recognizing the grammar role of words within questions, categorizing them
+  into correct part-of-speech tags. An understanding of English syntax is key to this
+  task.
+- This activity asks you to dissect questions and recognize the parts of speech that
+  make up each word's role within the context provided.
+- The activity involves examining words from the provided questions and categorizing
+  them appropriately according to an established set of part-of-speech tags.
+- Your goal is to determine how specific words function within a question, providing
+  insight into their grammatical classifications based on established linguistic rules.
+- The task involves identifying the grammatical category of a specified word within
+  a given question. You need to understand various parts of speech to complete it
+  successfully.
+- The objective is to dissect sentence structure through categorical labeling, requiring
+  a solid foundation in grammar and vocabulary comprehension.
+- The task focuses on recognizing the grammatical role that certain words play within
+  the context of questions, highlighting your grasp of syntax.
+- In this activity, you identify how specific words interact within a sentence by
+  assigning them appropriate part-of-speech labels based on your linguistic knowledge.
+- Your goal is to analyze sentences and categorize specific words based on their grammatical
+  roles. This requires an understanding of different parts of speech and their functions
+  within sentences.
+- Your role is to analyze question sentences and identify the parts of speech associated
+  with specific terms. This involves an understanding of word meaning related to its
+  grammatical function.
+- This exercise requires you to classify words according to their part-of-speech tags
+  in various questions. Familiarity with terminology like nouns, verbs, and adjectives
+  will support your responses.
+- You are tasked with examining question sentences and extracting the grammatical
+  function of particular words. This involves applying knowledge of linguistic classification
+  systems used in grammar.
+- This exercise involves discerning which part-of-speech tag fits specific words within
+  questions by applying your knowledge of language mechanics.
+- "In this exercise, you\u2019ll be tasked with labeling certain words from questions\
+  \ as per their grammatical classification. Knowledge of linguistic elements such\
+  \ as pronouns, verbs, and nouns is essential here."
+- "The focus here is on dissecting language through its parts of speech. You will\
+  \ evaluate each word\u2019s grammatical role within the confines of a sentence."
+- This exercise tests your ability to discern how particular words fit into sentence
+  structures by naming their parts of speech based on contextual clues.
+- This activity requires you to analyze sentences and recognize the grammatical function
+  of specific words. You will need to apply your knowledge of language and grammar
+  rules.
+- Engage with different phrases and ascertain the part-of-speech tags for selected
+  words. You will need a solid understanding of grammar rules that govern language
+  usage.
+- This task challenges you to analyze wording in various contexts from questions and
+  determine how each highlighted word fits into the larger picture of sentence structure
+  through parts of speech.
+- Your mission is to inspect each question closely and discern the part-of-speech
+  tag associated with particular words, drawing on your expertise in linguistics to
+  make accurate decisions.
+- You are tasked with analyzing the grammatical functionality of specific words in
+  given questions, drawing on your knowledge of syntax and semantics.
+- The task involves classifying words according to their grammatical category, helping
+  refine your language comprehension and analysis skillset.
+- The task involves examining sentences and recognizing the specific function of individual
+  words by assigning them their appropriate part-of-speech tags. A good knowledge
+  base in grammar is necessary.
+ds_kwargs:
+  path: Lots-of-LoRAs/task382_hybridqa_answer_generation
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task382_hybridqa_answer_generation
+user_prompt_template: '{task_def}
+
+
+  {problem}'

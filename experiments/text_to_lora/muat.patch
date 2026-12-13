@@ -1,0 +1,70 @@
+--- a/src/hyper_llm_modulator/hyper_modulator.py
++++ b/src/hyper_llm_modulator/hyper_modulator.py
+@@ -365,6 +365,7 @@
+ 
+         encoded_task_emb_size = 0
+ 
++        self.task_emb_projector = None
+         if task_emb_size is not None:
+             encoded_task_emb_size = latent_size // 2
+             self.task_encoder = {
+@@ -581,6 +582,20 @@
+         # so the shape is always [1, num_target_modules]
+         return self.layer_type_encoder(module_idx)
+ 
++    def set_task_emb_projector(self, projector: Optional[nn.Module]) -> None:
++        """Attach an optional frozen (0-trainable-param) input projector."""
++        if projector is not None:
++            trainable = sum(p.numel() for p in projector.parameters() if p.requires_grad)
++            if trainable != 0:
++                raise ValueError(f"task_emb_projector must have 0 trainable params, got {trainable}")
++        self.task_emb_projector = projector
++
++    def encode_task_embedding(self, task_embs: torch.Tensor) -> dict[str, torch.Tensor]:
++        """Apply optional frozen input projector before the upstream task_encoder."""
++        if self.task_emb_projector is not None:
++            task_embs = self.task_emb_projector(task_embs)
++        return self.task_encoder(task_embs)
++
+     def get_one_hot_task_emb(
+         self, num_tasks: int, task_idx: torch.Tensor
+     ) -> torch.Tensor:
+--- a/src/hyper_llm_modulator/recon_trainer.py
++++ b/src/hyper_llm_modulator/recon_trainer.py
+@@ -73,7 +73,9 @@
+     sd = hypermod.state_dict()
+     save_path = f"{save_dir}/hypermod.pt"
+     torch.save(sd, save_path)
+-    eval_hypermod_checkpoint(save_path, device, curstep, full_eval=True)
++    if not getattr(args, "skip_eval", False):
++        full_eval = not getattr(args, "seal_full_eval", False)
++        eval_hypermod_checkpoint(save_path, device, curstep, full_eval=full_eval)
+ 
+ 
+ def log_scalar(metric_name, val, curstep):
+@@ -100,7 +102,7 @@
+     emb_dim = task_embs.shape[-1]
+ 
+     # [n_tasks * n_embs, emb_dim]
+-    encoder_out = hypermod.task_encoder(task_embs)
++    encoder_out = hypermod.encode_task_embedding(task_embs)
+     encoded_task_embs = encoder_out["encoded_task_emb"].tile(len(layer_indices), 1)
+     if "loss" in encoder_out:
+         aux_loss += encoder_out["loss"]
+@@ -128,6 +130,16 @@
+             with torch.no_grad():
+                 target_A = target_A.unsqueeze(2).expand(-1, -1, n_embs, -1, -1)
+                 target_B = target_B.unsqueeze(2).expand(-1, -1, n_embs, -1, -1)
++            if getattr(args, "muat_loss_mode", "factor_l1") != "factor_l1":
++                from muat_dropin import compute_dropin_module_loss
++
++                mod_loss, mod_err = compute_dropin_module_loss(
++                    args, hypermod, target_module, A, B, target_A, target_B
++                )
++                loss += mod_loss
++                err += mod_err
++                continue
++            with torch.no_grad():
+                 if hypermod.pred_z_score:
+                     avg_A = hypermod.mean_recon_target["A"][target_module].unsqueeze(0).unsqueeze(2)
+                     avg_B = hypermod.mean_recon_target["B"][target_module].unsqueeze(0).unsqueeze(2)

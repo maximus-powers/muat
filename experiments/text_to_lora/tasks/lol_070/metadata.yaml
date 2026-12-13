@@ -1,0 +1,126 @@
+assistant_prefill: ''
+descriptions:
+- In this analysis task, you are to explore coherence within storytelling. Identify
+  which middle statement creates confusion when aligned with both beginning and ending
+  segments.
+- The aim here is to critically assess narrative consistency by selecting a middle
+  phrase that alters the coherence of a provided beginning and ending.
+- You are engaging with a creative piece where you will select the less credible statement
+  from two options based on contextual understanding.
+- You will assess short stories for consistency, identifying which middle addition
+  leads to an implausible scenario or confuses the original intentions conveyed in
+  earlier passages.
+- Your objective is to interpret and critique a short narrative by selecting the middle
+  statement that fails to integrate well with its overall message.
+- Your task is to evaluate a short story's coherence by selecting the middle statement
+  that disrupts the flow of the narrative.
+- In this challenge, you will be working with narrative components to assess which
+  middle statement fails to support a coherent storyline.
+- Your job involves interpreting a short story, focusing on two suggested middle segments,
+  to see which one contradicts the story's theme or events.
+- Your job is to read a short narrative and decide which of two statements fails to
+  fit well within the story's progression.
+- For this task, you will inspect a short tale and discern which transitional phrase
+  creates confusion or breaks the flow of the plot.
+- The goal is to assess two provided middle sentences in a story context and determine
+  which one contradicts the intended narrative direction.
+- Determine which of two potential middles in a short story disrupts its clarity and
+  flow, hampering understanding of the full narrative.
+- You will read a brief narrative with a clear beginning, two potential developments,
+  and a conclusion. Your goal is to spot which middle statement is less logical or
+  out of place.
+- You will need to critically assess a storytelling structure, distinguishing which
+  of two potential middle sections is more inconsistent with its setup and conclusion.
+- In this task, you will dissect narratives involving characters and scenarios to
+  ascertain which segment provides lesser clarity or suggests implausibility in relation
+  to its surrounding context.
+- In this task, you're looking for logical consistency in storytelling as you assess
+  contrasting developments within a short given narrative.
+- This task entails engaging with plots that have discernible beginnings and endings.
+  Your focus will be on selecting one middle statement that lacks clarity or contradicts
+  other elements presented in the story.
+- The objective is to identify the middle statement in a short story that creates
+  confusion or challenges the credibility of the plot's progression.
+- Your role is to discern narrative unity by identifying which of two given middle
+  statements disrupts coherence within a structured tale.
+- In this task, judge the coherence of stories by selecting which middle statement
+  seems less relevant or believable compared to its surrounding context.
+- You will analyze a short narrative and determine which middle statement does not
+  fit within the storyline, reflecting on reasoning and context.
+- You will be presented with a complete story structure and must identify which middle
+  statement makes the overall story implausible or confusing.
+- Read through short stories featuring clearly defined segments and analyze them critically
+  to find out which middle scenario feels disconnected from what precedes or follows
+  it.
+- Examine a given story and choose the middle statement that makes the least sense
+  in relation to what has been presented.
+- Your task is to assess a short story by evaluating two potential middle parts and
+  deciding which one disrupts the flow or coherence of the narrative.
+- Analyze how different segments of a story work together coherently or incoherently,
+  selecting the choice that misaligns most with the flow.
+- You will be given parts of a story to read and need to discern which middle part
+  is more illogical in relation to what comes before and after it.
+- "Engage with storytelling by determining how well segments connect in a brief piece\
+  \ of fiction. You\u2019ll clarify which continuation skews the narrative\u2019s\
+  \ plausibility."
+- This activity involves interpreting plot developments in stories and selecting which
+  ongoing idea contradicts earlier indications or culminations successfully laid out
+  in the tale.
+- The task at hand is to assess consistency within brief storytelling fragments. You'll
+  determine which of two segments misaligns with what has been established in earlier
+  parts of the narrative.
+- 'Your task involves analyzing a concise tale with a structured format: a beginning,
+  two possible middles, and an ending. You must discern which middle option fails
+  to maintain coherence with the rest of the narrative.'
+- Your objective is to read a brief story and determine which of two possible middle
+  sentences creates confusion or inconsistency within the plot. Critical thinking
+  and comprehension skills are essential for this evaluation.
+- In this task, you'll focus on narrative coherence by evaluating two possible continuations
+  of a story to identify which one contributes less to a believable progression.
+- You will evaluate the internal logic of a short narrative comprising a start, two
+  alternatives for transition, and an end. Determine which alternative disrupts coherence
+  in the story's unfolding.
+- Here, you will be tasked with reading a concise story and analyzing two options
+  for the middle part. Your goal is to select the one that least complements or makes
+  sense when considering the entire narrative.
+- This assignment involves examining a short tale. You are tasked with identifying
+  which middle conclusion detracts from the overall coherence of the storyline.
+- This task challenges you to think critically about plot developments by selecting
+  the option that introduces confusion or inconsistency into an otherwise coherent
+  story.
+- Analyze a storyline where you have to choose between two proposed middles based
+  on their relevance and compatibility with the beginning and ending sections.
+- You are challenged to look critically at a short narrative and pick out which middle
+  statement does not fit well, creating an incoherent storyline.
+- Evaluate a given story where you have to pick the middle section that contributes
+  least to making the narrative flow logically.
+- The task demands an understanding of how stories are structured; you must find the
+  aspect that creates dissonance within a seemingly straightforward narrative flow.
+- You need to evaluate a brief story by identifying which of two middle statements
+  makes the story less believable or coherent.
+- The task is centered around narrative analysis, where you identify elements within
+  a story that seem out of place or logically inconsistent.
+- Analyze a short narrative with given sections to determine which middle part does
+  not logically fit with the beginning and ending.
+- Analyze a structured story whereby you must identify which of two middle scenarios
+  conflicts with the established storyline.
+- In this activity, you'll be challenged to discern logical consistency within a narrative
+  by evaluating two potential middles and identifying which one deviates from what
+  makes sense in that scenario.
+- In this task, you will evaluate a short story with a clear beginning, two different
+  middle sections, and a conclusion. Your goal is to identify which middle statement
+  disrupts the flow of the story and makes it nonsensical.
+- This exercise asks you to dissect a concise tale formed by an introduction, two
+  conflicting middles, and an ending. Your aim is to recognize which middle option
+  breaks coherence within the storyline.
+ds_kwargs:
+  path: Lots-of-LoRAs/task070_abductivenli_incorrect_classification
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task070_abductivenli_incorrect_classification
+user_prompt_template: '{task_def}
+
+
+  {problem}'

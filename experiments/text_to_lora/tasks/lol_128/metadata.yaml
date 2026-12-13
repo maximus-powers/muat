@@ -1,0 +1,113 @@
+assistant_prefill: ''
+descriptions:
+- The challenge lies in decoding simple instructions and mapping them out into a logical
+  flow of actions that enable effective movement by an agent within its space.
+- You are tasked with transforming given commands into a sequence of operational steps,
+  demonstrating an understanding of spatial orientation and command structures.
+- Your goal is to translate concise commands into sequences of actions, ensuring the
+  agent can navigate appropriately based on directional cues and modifiers.
+- This activity involves translating spoken or written commands into systematic actions
+  for an agent, applying knowledge of movement and directional turns.
+- The goal is to decipher command input into action sequences that govern how an agent
+  will behave in its environment based on specific linguistic cues.
+- In this task, you will synthesize sequences of actions based on directional commands,
+  ensuring that each action aligns with the intended movement described in the instruction.
+- The task requires you to assess directives given in a limited vocabulary and systematically
+  generate corresponding actionable steps for the agent.
+- This task centers around converting verbal commands into actionable steps by identifying
+  key verbs and their contexts within the given instructions.
+- Your job is to interpret limited natural language commands and derive from them
+  a logical series of actions that navigates the agent correctly in its environment.
+- The focus here is on deconstructing verbal navigation prompts into legible sequences
+  of actions so that an agent can follow through efficiently in its designated environment.
+- You need to interpret commands providing movement instructions for an agent and
+  determine the correct sequence of actions based on those instructions.
+- This involves understanding and implementing commands that dictate how an agent
+  should move or act in relation to its environment using a specific action set.
+- You are tasked with identifying individual actions from complex commands and organizing
+  these into a logical sequence that an agent can follow for proper navigation.
+- "Your duty is to examine written directives concerning navigation and convert these\
+  \ statements into concise action sequences that facilitate the agent\u2019s movements."
+- You will work with directives specifying physical interaction or movement, converting
+  them into a systematic list of actions for navigational performance.
+- The goal is to turn a command expressed in simple terms into a detailed sequence
+  of movements, ensuring that each action aligns with the intended instruction.
+- You will need to deconstruct simple commands that dictate an agent's movements and
+  provide sequenced actions that fulfill those commands accurately.
+- The challenge lies in understanding and translating specific language instructions
+  related to movement into corresponding actions that can be executed by an agent.
+- This task is about understanding directional commands and translating those directions
+  into formatted actions for effective navigation by an agent.
+- You'll be breaking down instructions that detail what an agent needs to do, identifying
+  movements like walking or jumping while considering directional elements.
+- The objective involves transforming complex command structures into linear action
+  prompts, ensuring that movement directions are clear and easily executable by the
+  agent.
+- You need to break down natural language commands into a structured sequence of actions
+  that dictate how an agent should move or look in various directions.
+- Your goal is to take a natural language input and break it down into discrete movements
+  that guide an agent through a sequence of actions.
+- Focus on breaking down linguistic commands about direction and action into straightforward
+  operational steps so that an agent can navigate through its environment appropriately.
+- Your goal is to listen to commands made up of directional movements, find their
+  meanings, and produce a list of actions that would enable an agent to follow those
+  instructions correctly.
+- The focus of this task is on interpreting commands properly to navigate an agent,
+  ensuring clarity in instructions while following specified action guidelines.
+- Your role is to analyze a command's structure, identify key words, and prepare a
+  sequence of actions that fulfills the command effectively within an environment.
+- In this assignment, you will analyze simple commands and identify the appropriate
+  steps for an agent to take, focusing on direction and repetitive actions as needed.
+- Your responsibility is to dissect the natural language command into actionable steps
+  and communicate those in a clear sequence for an agent.
+- This task requires you to grasp the intent behind various movements outlined in
+  everyday language, reshaping them into actionable strategies for navigation challenges
+  faced by an entity.
+- The task involves interpreting simple natural language commands and translating
+  them into a series of specific actions that guide an agent through its environment.
+- You will interpret limited natural language directives and respond with the set
+  of actions necessary for an agent's implementation of those directives effectively.
+- In this activity, you will decode simple commands and map them to specific action
+  sequences that guide an agent accurately through various directions.
+- You need to break down a given command into distinct actions, using predefined movements
+  that correspond to various directional instructions.
+- This task involves understanding action-oriented commands and translating them into
+  a structured series of steps for an agent to carry out in its surroundings.
+- The task is about extracting navigational directives from commands given in words,
+  converting them into organized actions that serve as building blocks for completion.
+- You are required to decode instructions related to movement into a formalized action
+  plan that an agent can realistically execute in its surroundings.
+- In this task, you must take commands and identify the appropriate sequence of movements
+  that an agent should perform, incorporating elements like direction and repetition.
+- Analyze the command provided to identify the necessary actions, then compile these
+  actions in the correct order for the agent to execute.
+- The task requires converting spoken or written commands into precise movements while
+  considering adjustments based on specific keywords like "twice" or "opposite."
+- You are tasked with dissecting simple navigation instructions into a linear format,
+  capturing all necessary details for an agent's operational steps.
+- You need to break down commands given in a limited language into individual actions.
+  This requires understanding the instructions related to direction and movement.
+- The job is to transform commands, often containing several steps and modifiers like
+  "twice" or "around," into sequences of executable actions for an agent's navigation.
+- In this task, you translate user instructions into actionable steps, considering
+  elements like repetition and direction changes that influence the agent's path.
+- Analyze each command's structure and intent to derive the necessary actions, honoring
+  all directions, repetitions, and spatial turns indicated in the command.
+- You will need to extract actionable steps from natural language commands, considering
+  directional guidance and conditions for repetition as you formulate the appropriate
+  series of movements.
+- By understanding the structure of basic commands, you will identify the necessary
+  movements for an agent to follow the instructions given in the command prompts.
+- Task analysis here revolves around taking natural language guidance and translating
+  it into an organized series of actions based on clear cues from the command phrasing.
+ds_kwargs:
+  path: Lots-of-LoRAs/task128_scan_structured_text_generation_command_action_short
+  split: train[:10000]
+  name: default
+response_field: answer
+system_message: ''
+task_name: Lots-of-LoRAs/task128_scan_structured_text_generation_command_action_short
+user_prompt_template: '{task_def}
+
+
+  {problem}'
