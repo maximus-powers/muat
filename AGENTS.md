@@ -16,7 +16,7 @@ Install the workspace and its three empirical packages from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
-python -m pip install -r model_zoo/requirements.txt pytest matplotlib \
+python -m pip install -r model_zoo/requirements.txt pytest matplotlib modal \
   -e 02_behavioral_fingerprinting/behavioral-fingerprinting \
   -e 03_weight_decoding/weight-decoding -e 04_weight_editing/weight-editing
 pnpm check
