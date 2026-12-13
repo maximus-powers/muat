@@ -326,10 +326,28 @@ def run_generalist_core(
     custodian, public_packs, reservation = reserve_test_panel(
         packs, lcb_items, quarantine
     )
+    empty_pillars = [
+        p for p in PILLARS if reservation["verified_by_pillar"].get(p, 0) < 1
+    ]
+    if empty_pillars:
+        raise RuntimeError(
+            "Confirmatory panel lost all verified items in pillar(s) before "
+            f"training: {reservation['verified_by_pillar']}"
+        )
     reservation["disjoint_hits"] = assert_reservation_disjoint(
         custodian,
-        fit=[x["prompt"] for p in packs for f in p.values() for x in f.fit],
-        dev=[x["prompt"] for p in packs for f in p.values() for x in f.dev],
+        fit=[
+            str(x.get("stem") or x["prompt"])
+            for p in packs
+            for f in p.values()
+            for x in f.fit
+        ],
+        dev=[
+            str(x.get("stem") or x["prompt"])
+            for p in packs
+            for f in p.values()
+            for x in f.dev
+        ],
         probe=[t for v in probe_prompts.values() for t in v],
     )
     reservation["exposure_index_items"] = int(exposure_index["n_items"])

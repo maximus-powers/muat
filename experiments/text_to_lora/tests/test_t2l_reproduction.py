@@ -32,10 +32,24 @@ def test_module_order_is_bound_from_checkpoint_keys() -> None:
         checkpoint_module_order,
     )
 
-    assert checkpoint_module_order(RELEASED_KEYS) == ["v_proj", "q_proj"]
+    # Real released hypermod.pt has heads.* in [v_proj, q_proj] and AB_offset.*
+    # in [q_proj, v_proj]; heads.* alone defines module_to_int while auxiliary
+    # prefixes must match the module set.
+    real_layout_keys = (
+        "heads.v_proj.weight",
+        "heads.v_proj.bias",
+        "heads.q_proj.weight",
+        "heads.q_proj.bias",
+        "mean_recon_target.A.v_proj",
+        "mean_recon_target.A.q_proj",
+        "AB_offset.B.q_proj",
+        "AB_offset.B.v_proj",
+        "layer_type_encoder.weight",
+    )
+    assert checkpoint_module_order(real_layout_keys) == ["v_proj", "q_proj"]
     hypermod = SimpleNamespace(module_to_int={"q_proj": 0, "v_proj": 1})
     receipt = bind_module_order(
-        hypermod, list(RELEASED_KEYS), expected=RELEASED_MODULE_TO_INT
+        hypermod, list(real_layout_keys), expected=RELEASED_MODULE_TO_INT
     )
     assert hypermod.module_to_int == {"v_proj": 0, "q_proj": 1}
     assert receipt["rebound"] is True
@@ -44,14 +58,14 @@ def test_module_order_is_bound_from_checkpoint_keys() -> None:
 def test_module_order_disagreement_and_unexpected_order_fail() -> None:
     from muat.released_checkpoint import bind_module_order, checkpoint_module_order
 
-    bad = [
+    bad_set = [
         "heads.v_proj.weight",
         "heads.q_proj.weight",
-        "mean_recon_target.A.q_proj",
-        "mean_recon_target.A.v_proj",
+        "AB_offset.B.k_proj",
+        "AB_offset.B.v_proj",
     ]
     for call in (
-        lambda: checkpoint_module_order(bad),
+        lambda: checkpoint_module_order(bad_set),
         lambda: checkpoint_module_order(["layer_type_encoder.weight"]),
         lambda: bind_module_order(
             SimpleNamespace(module_to_int={}),
@@ -118,7 +132,23 @@ def test_upstream_eval_results_average_eval_descs(tmp_path: Path) -> None:
     path.write_text(json.dumps({"openbookqa": rows}), encoding="utf-8")
     out = parse_upstream_eval_results(tmp_path, ["openbookqa"])
     assert abs(out["scores"]["openbookqa"] - 75.0) < 1e-9
+    assert "avg" not in out["scores"]
     assert out["n_loras_per_benchmark"] == {"openbookqa": 3}
+
+    from muat.recon_report import build_recon_comparison_table
+
+    sub_table = build_recon_comparison_table(
+        official_repro=out["scores"],
+        official_label="Exact Upstream Repro",
+        benchmarks=["openbookqa"],
+    )
+    assert [r["benchmark"] for r in sub_table["rows"]] == ["openbookqa"]
+    assert "| AVG |" not in sub_table["markdown"]
+    assert sub_table["includes_full_suite_avg"] is False
+
+    full_table = build_recon_comparison_table()
+    assert full_table["includes_full_suite_avg"] is True
+    assert full_table["rows"][-1]["benchmark"] == "avg"
 
 
 def _main_defaults() -> dict[str, object]:
@@ -151,6 +181,10 @@ def test_runner_defaults_to_official_full_split_eval() -> None:
     assert defaults["split_mode"] == "clean_family_disjoint"
     assert "vllm==0.5.4" in modal_runner.VLLM_PIP_PINS
     assert "transformers==4.46.2" in modal_runner.VLLM_PIP_PINS
+    assert "peft==0.15.2" in modal_runner.VLLM_PIP_PINS
+    assert "pyarrow==20.0.0" in modal_runner.VLLM_PIP_PINS
+    assert "setuptools==80.3.1" in modal_runner.VLLM_PIP_PINS
+    assert "pyairports-2.1.1" in modal_runner.PYAIRPORTS_PIN
     assert modal_runner.VLLM_PYTHON_VERSION == "3.11"
     src = (EXPERIMENT_ROOT / "muat" / "modal_runner.py").read_text()
     assert "image=eval_vllm_image" in src

@@ -50,7 +50,7 @@ def run_train_generalist(
         benchmark_item_texts,
         build_quarantine_buckets,
         load_livecodebench_items,
-        load_probe_prompts,
+        load_probe_records,
         split_distinct_pools,
         stream_source_rows,
         upstream_exposed_texts,
@@ -71,7 +71,9 @@ def run_train_generalist(
         pack: dict[str, FamilyPools] = {}
         for pillar, src in pack_src.items():
             n_rows = 3 * (n_fit + n_dev + n_test)
-            key = stable_digest({"src": dict(src), "n": n_rows})
+            key = stable_digest(
+                {"src": dict(src), "n": n_rows, "schema": "sni_stem_v2"}
+            )
             path = row_cache / f"{key}.json"
             if path.is_file():
                 rows = json.loads(path.read_text(encoding="utf-8"))["rows"]
@@ -83,7 +85,24 @@ def run_train_generalist(
                 n_test=n_test,
             )
         packs.append(pack)
-    probes = load_probe_prompts(sources["probe_sources"], cfg.n_calib)
+    probe_records = load_probe_records(sources["probe_sources"], cfg.n_calib)
+    probes = {
+        pillar: [str(r["prompt"]) for r in rows]
+        for pillar, rows in probe_records.items()
+    }
+    demo_stems = [
+        str(d)
+        for p in packs
+        for f in p.values()
+        for pool in (f.fit, f.dev, f.test)
+        for x in pool
+        for d in (x.get("demo_stems") or ())
+    ] + [
+        str(d)
+        for rows in probe_records.values()
+        for r in rows
+        for d in (r.get("demo_stems") or ())
+    ]
     items = []
     if lcb_items:
         opened_lcb = {
@@ -96,11 +115,26 @@ def run_train_generalist(
         )
     bench_texts = benchmark_item_texts(vllm_eval) if quarantine_benchmarks else []
     quarantine = build_quarantine_buckets(
-        fit_texts=[x["prompt"] for p in packs for f in p.values() for x in f.fit],
-        dev_texts=[x["prompt"] for p in packs for f in p.values() for x in f.dev],
-        probe_texts=[t for v in probes.values() for t in v],
+        fit_texts=[
+            str(x.get("stem") or x["prompt"])
+            for p in packs
+            for f in p.values()
+            for x in f.fit
+        ],
+        dev_texts=[
+            str(x.get("stem") or x["prompt"])
+            for p in packs
+            for f in p.values()
+            for x in f.dev
+        ],
+        probe_texts=[
+            str(r.get("stem") or r["prompt"])
+            for rows in probe_records.values()
+            for r in rows
+        ],
         upstream_texts=upstream_exposed_texts(runs_root, bench_texts),
         prior_texts=list(ledger["texts"]),
+        demo_stems=demo_stems,
     )
     tokenizer = AutoTokenizer.from_pretrained(QWEN_BACKBONE_REPO)
     model = AutoModelForCausalLM.from_pretrained(

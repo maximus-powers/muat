@@ -73,6 +73,12 @@ EVALPLUS_PIN = (
     "evalplus @ git+https://github.com/evalplus/evalplus"
     "@1895d2f6aa8895044a7cf69defc24bd57695e885"
 )
+PYAIRPORTS_PIN = (
+    "pyairports @ https://files.pythonhosted.org/packages/6e/75/"
+    "b424aebc9f2fc5db319d5df5fff62fa19254c8ef974c254588d48c480df2/"
+    "pyairports-2.1.1-py3-none-any.whl"
+    "#sha256=3dfa0cc3e47696692ade92feccdc6b046968f2a75f5e30f65735d6db7251cb26"
+)
 PIP_PINS: tuple[str, ...] = (
     "accelerate>=1.0.0",
     "colorlog>=6.8.0",
@@ -82,7 +88,7 @@ PIP_PINS: tuple[str, ...] = (
     "matplotlib>=3.8.0",
     "numpy>=1.26.4",
     "pandas>=2.2.0",
-    "peft>=0.13.0",
+    "peft>=0.15.2",
     "pillow>=10.4.0",
     "pydantic>=2.6.0",
     "pytest>=8.2.0",
@@ -103,15 +109,18 @@ VLLM_PYTHON_VERSION = "3.11"
 VLLM_PIP_PINS: tuple[str, ...] = (
     "vllm==0.5.4",
     "transformers==4.46.2",
-    "peft==0.12.0",
-    "accelerate>=0.33.0",
+    "peft==0.15.2",
+    "accelerate==1.6.0",
+    "datasets==3.5.1",
+    "numpy==1.26.4",
+    "pandas==2.2.3",
+    "pyarrow==20.0.0",
+    "setuptools==80.3.1",
     "colorlog>=6.8.0",
-    "datasets>=3.1.0,<4",
     "huggingface_hub>=0.26.0",
     "inflect>=7.0.0",
     "matplotlib>=3.8.0",
-    "numpy<2",
-    "pandas>=2.2.0",
+    "pytest>=8.2.0",
     "pyyaml>=6.0",
     "rouge-score>=0.1.2",
     "safetensors>=0.4.5",
@@ -218,7 +227,7 @@ def _build_vllm_image() -> Any:
     return (
         modal.Image.debian_slim(python_version=VLLM_PYTHON_VERSION)
         .apt_install("git")
-        .uv_pip_install(*VLLM_PIP_PINS, EVALPLUS_PIN)
+        .uv_pip_install(*VLLM_PIP_PINS, PYAIRPORTS_PIN, EVALPLUS_PIN)
         .env(
             {
                 "PYTHONHASHSEED": "0",
@@ -269,6 +278,24 @@ def run_preflight_remote() -> dict[str, Any]:
     from muat.remote_jobs import preflight_job
 
     return preflight_job(REMOTE_REPO_ROOT, verify_runner_ast)
+
+
+@app.function(
+    image=eval_vllm_image,
+    gpu=None,
+    cpu=(PREFLIGHT_CPU, PREFLIGHT_CPU),
+    memory=(PREFLIGHT_MEM_MB, PREFLIGHT_MEM_MB),
+    timeout=PREFLIGHT_TIMEOUT_SEC,
+    startup_timeout=STARTUP_TIMEOUT_SEC,
+    retries=0,
+    secrets=[],
+)
+def run_vllm_preflight_remote() -> dict[str, Any]:
+    """Python 3.11 vllm==0.5.4 stack, PEFT corda_config, and checkpoint meta-bind."""
+    _setup_remote_paths()
+    from muat.remote_jobs import vllm_preflight_job
+
+    return vllm_preflight_job()
 
 
 @app.function(
@@ -469,6 +496,7 @@ def main(
     guard, registry = _billing_guard(effective_study)
     entry_id = ""
     aid = str(getattr(app, "app_id", "") or "")
+    n_workers = 2 if mode == "preflight" else 1
     if guard is not None:
         from model_zoo.muat_lib.harness.billing_guard import BatchReservationSpec
 
@@ -477,7 +505,7 @@ def main(
             study_id=effective_study,
             stage=f"t2l_{mode.replace('-', '_')}",
             decorated_timeout_sec=timeout_sec,
-            n_workers=1,
+            n_workers=n_workers,
             rate_usd_per_hr=rate_usd,
         )
         entry_id = guard.reserve_batch(
@@ -491,9 +519,20 @@ def main(
         print(f"Reserved {entry_id} against {registry} for {effective_study}.")
 
     common = {"eval_limit": eval_limit, "batch_size": batch_size}
+    worker_elapsed: list[float] = []
     try:
         if mode == "preflight":
-            out = run_preflight_remote.remote()
+            py312_out = run_preflight_remote.remote()
+            vllm_out = run_vllm_preflight_remote.remote()
+            worker_elapsed = [
+                float(py312_out.get("elapsed_sec", 0.0)),
+                float(vllm_out.get("elapsed_sec", 0.0)),
+            ]
+            out = {
+                **py312_out,
+                "vllm_py311_preflight": vllm_out,
+                "elapsed_sec": round(sum(worker_elapsed), 3),
+            }
         elif mode == "eval-published":
             out = run_eval_published_remote.remote(
                 run_id,
@@ -504,6 +543,7 @@ def main(
                 revision=revision,
                 **common,
             )
+            worker_elapsed = [float(out.get("elapsed_sec", 0.0))]
         elif mode == "train-recon":
             out = run_train_recon_remote.remote(
                 run_id,
@@ -520,6 +560,7 @@ def main(
                 approve_7b=approve_7b,
                 **common,
             )
+            worker_elapsed = [float(out.get("elapsed_sec", 0.0))]
         else:
             out = run_train_generalist_remote.remote(
                 run_id,
@@ -528,11 +569,12 @@ def main(
                 lcb_items=lcb_items,
                 lcb_revision=lcb_revision,
             )
+            worker_elapsed = [float(out.get("elapsed_sec", 0.0))]
         if guard is not None:
             guard.finalize_batch(
                 entry_id,
                 succeeded=True,
-                worker_elapsed_secs=[float(out.get("elapsed_sec", 0.0))],
+                worker_elapsed_secs=worker_elapsed,
                 app_id=str(getattr(app, "app_id", "") or aid),
             )
     except Exception as exc:

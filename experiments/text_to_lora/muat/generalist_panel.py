@@ -38,11 +38,13 @@ from .generalist_candidates import (
     merge_dense,
 )
 from .generalist_custodian import LabelCustodian, record_opened_items
-from .generalist_data import FamilyPools, livecodebench_prompt
+from .generalist_data import FamilyPools, extract_instance_stem, livecodebench_prompt
 from .generalist_model import DeltaHooks, combination_dense, render_chat
 from .generalist_scoring import (
+    KIND_PUBLIC_CODE_DIAGNOSTIC,
     VERIFIED_KINDS,
     rouge_l_diagnostic,
+    score_code,
     score_verified,
 )
 from .generalist_stats import ScoredItem, arm_macro, confirmatory_iut
@@ -64,35 +66,46 @@ def reserve_test_panel(
         for pillar in PILLARS:
             fam = pack[pillar]
             for i, ex in enumerate(fam.test):
+                prompt = str(ex["prompt"])
+                stem = str(ex.get("stem") or extract_instance_stem(prompt))
                 items.append(
                     {
                         "item_id": f"{fam.family_id}:test{i}",
+                        "family_id": fam.family_id,
                         "pillar": pillar,
                         "cluster_id": fam.family_id,
                         "sub_benchmark": fam.family_id,
-                        "prompt": ex["prompt"],
+                        "prompt": prompt,
+                        "stem": stem,
                         "gold": {"reference": ex["response"]},
                     }
                 )
     for lcb in lcb_items:
+        stem = str(lcb.get("stem") or lcb["question"])
         items.append(
             {
                 "item_id": str(lcb["item_id"]),
+                "family_id": "LiveCodeBench",
                 "pillar": "coding",
                 "cluster_id": str(lcb["item_id"]),
                 "sub_benchmark": "LiveCodeBench",
                 "prompt": livecodebench_prompt(lcb),
+                "stem": stem,
                 "gold": {
                     "tests": list(lcb["tests"]),
                     "interface": lcb["interface"],
                     "func_name": lcb.get("func_name"),
+                    "has_private_tests": bool(lcb.get("has_private_tests", True)),
                 },
             }
         )
     report = deduplicate_confirmatory_panel(
         [
-            {"item_id": it["item_id"], "sub_benchmark": it["sub_benchmark"],
-             "text": it["prompt"]}
+            {
+                "item_id": it["item_id"],
+                "sub_benchmark": it["sub_benchmark"],
+                "text": it["stem"],
+            }
             for it in items
         ],
         quarantine,
@@ -102,17 +115,32 @@ def reserve_test_panel(
     public = [
         {
             p: dataclasses.replace(
-                pack[p], test=[{"prompt": ex["prompt"]} for ex in pack[p].test]
+                pack[p],
+                test=[
+                    {
+                        "prompt": str(ex["prompt"]),
+                        "stem": str(
+                            ex.get("stem") or extract_instance_stem(str(ex["prompt"]))
+                        ),
+                    }
+                    for ex in pack[p].test
+                ],
             )
             for p in PILLARS
         }
         for pack in packs
     ]
     kinds: dict[str, int] = {}
+    verified_by_pillar: dict[str, int] = {p: 0 for p in PILLARS}
     for row in custodian.reservation:
         kinds[row["scorer_kind"]] = kinds.get(row["scorer_kind"], 0) + 1
+        if row["scorer_kind"] in VERIFIED_KINDS:
+            verified_by_pillar[row["pillar"]] = (
+                verified_by_pillar.get(row["pillar"], 0) + 1
+            )
     summary = {k: v for k, v in report.items() if k != "kept_item_ids"}
     summary["scorer_kinds"] = kinds
+    summary["verified_by_pillar"] = verified_by_pillar
     summary["item_ids"] = [r["item_id"] for r in custodian.reservation]
     return custodian, public, summary
 
@@ -346,6 +374,11 @@ def _arm_stats(
         for i, r in enumerate(panel)
     ]
     text_rows = [(i, ref) for i, ref in text_rows if ref]
+    pub_code_rows = [
+        (i, custodian.gold(r["item_id"]))
+        for i, r in enumerate(panel)
+        if r["scorer_kind"] == KIND_PUBLIC_CODE_DIAGNOSTIC
+    ]
     stats: dict[str, Any] = {}
     for arm, texts in outputs.items():
         n = len(texts)
@@ -353,6 +386,12 @@ def _arm_stats(
         for it in scored:
             by_pillar.setdefault(it.pillar, []).append(it.scores[arm])
         complete = all(by_pillar.get(p) for p in PILLARS)
+        pub_code = (
+            math.fsum(score_code(texts[i], g) for i, g in pub_code_rows)
+            / len(pub_code_rows)
+            if pub_code_rows
+            else None
+        )
         stats[arm] = {
             "n_items": n,
             "n_confirmatory": len(scored),
@@ -367,5 +406,6 @@ def _arm_stats(
             "rouge_l_diagnostic": rouge_l_diagnostic(
                 [texts[i] for i, _ in text_rows], [str(ref) for _, ref in text_rows]
             ),
+            "public_code_diagnostic": pub_code,
         }
     return stats

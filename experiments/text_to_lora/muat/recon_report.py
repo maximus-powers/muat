@@ -174,9 +174,23 @@ def build_recon_comparison_table(
     adapted: Mapping[str, Mapping[str, float]] | None = None,
     split_role: str | None = None,
     published_row: str = "T2L (eval #1)",
+    benchmarks: Sequence[str] | None = None,
 ) -> dict[str, Any]:
-    """Reference, official repro, and adapted roster in separate columns."""
+    """Reference, official repro, and adapted roster in separate columns.
+
+    When `benchmarks` is a proper subset of the 10-task suite, only those
+    benchmark rows are rendered and the 10-task `AVG` row is omitted so a
+    single-benchmark score is never juxtaposed with a 10-task average.
+    """
     adapted = adapted or {}
+    if benchmarks is None:
+        active = BENCHMARK_ORDER
+    else:
+        wanted = set(benchmarks)
+        active = tuple(b for b in BENCHMARK_ORDER if b in wanted)
+    include_avg = set(active) == set(BENCHMARK_ORDER)
+    row_keys: tuple[str, ...] = (*active, "avg") if include_avg else active
+
     values: dict[str, Mapping[str, float]] = {
         "paper_readme_reference": PUBLISHED_MISTRAL_7B_METRICS[published_row],
         "official_checkpoint_repro": official_repro or {},
@@ -190,7 +204,7 @@ def build_recon_comparison_table(
     header = "| Benchmark | " + " | ".join(t for _, t, _ in TABLE_COLUMNS) + " |"
     lines = [header, "|---|" + "---:|" * len(TABLE_COLUMNS)]
     rows: list[dict[str, Any]] = []
-    for bench in (*BENCHMARK_ORDER, "avg"):
+    for bench in row_keys:
         label = "AVG" if bench == "avg" else BENCHMARK_LABELS[bench]
         row: dict[str, Any] = {"benchmark": bench, "label": label}
         for key, _, _ in TABLE_COLUMNS:
@@ -202,6 +216,8 @@ def build_recon_comparison_table(
     return {
         "published_reference_row": published_row,
         "reference_sources": REFERENCE_SOURCE_NOTES,
+        "benchmarks": list(active),
+        "includes_full_suite_avg": include_avg,
         "columns": [
             {"key": k, "title": t, "group": g} for k, t, g in TABLE_COLUMNS
         ],

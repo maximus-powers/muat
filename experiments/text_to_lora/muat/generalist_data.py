@@ -1,20 +1,24 @@
 """Data assembly for the multi-domain generalist.
 
 - Assigns the 32 verified families to 8 packs (one family per pillar each).
-- Streams rows at each source's pinned `revision`, groups them by distinct
-  normalized input, and cuts disjoint `fit` / `dev` / `test` pools.
-- Defines the per-pack adapter bank (four single-pillar, two pairs, one
-  skewed four-pillar mixture; the blind balanced reference is calibration
-  only and not part of the decoder roster) and draws
-  pillar-stratified training mixtures for each member.
-- Loads probe prompts, LiveCodeBench items for both grading interfaces, and
-  the digest buckets used to quarantine the confirmatory panel.
+- Streams rows at each source's pinned `revision` (preserving explicit
+  `'default'` BuilderConfig names), extracts clean instance problem stems for
+  SNI tasks (`task_def` fixed from `Definition` without output-dependent rules,
+  demonstrations stripped and their input stems quarantined), groups by
+  distinct normalized stem, and cuts disjoint `fit` / `dev` / `test` pools.
+- Loads probe prompts/stems, LiveCodeBench items with hidden
+  `private_test_cases` decoded in-memory, and stem-level quarantine buckets.
 """
 
 from __future__ import annotations
 
+import base64
+import io
 import json
+import pickle
 import random
+import re
+import zlib
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -41,6 +45,120 @@ BANK_SPECS: tuple[tuple[str, tuple[float, float, float, float]], ...] = (
 )
 SINGLE_NAMES: tuple[str, ...] = tuple(f"single_{p}" for p in PILLARS)
 BLIND_NAME = "blind_balanced"
+SNI_DELIMITER = "Now complete the following example"
+SNI_INSTRUCTION_SUFFIX = " Please complete the task without any explanation."
+LCB_VERSION_FILES: dict[str, tuple[str, ...]] = {
+    "release_v1": ("test.jsonl",),
+    "release_v2": ("test.jsonl", "test2.jsonl"),
+    "release_v3": ("test.jsonl", "test2.jsonl", "test3.jsonl"),
+    "release_v4": ("test.jsonl", "test2.jsonl", "test3.jsonl", "test4.jsonl"),
+    "release_v5": (
+        "test.jsonl",
+        "test2.jsonl",
+        "test3.jsonl",
+        "test4.jsonl",
+        "test5.jsonl",
+    ),
+    "release_v6": (
+        "test.jsonl",
+        "test2.jsonl",
+        "test3.jsonl",
+        "test4.jsonl",
+        "test5.jsonl",
+        "test6.jsonl",
+    ),
+}
+_DEMO_SPLIT_RE = re.compile(
+    r"\n\s*(?:Positive|Negative)\s+Example\s+\d+\b", re.IGNORECASE
+)
+_DEMO_INPUT_RE = re.compile(
+    r"Input\s*:\s*(.*?)(?=\n\s*(?:Output|Explanation|"
+    r"(?:Positive|Negative)\s+Example)\b|\Z)",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+class _PrimitiveOnlyUnpickler(pickle.Unpickler):
+    def find_class(self, module: str, name: str) -> Any:  # pragma: no cover
+        raise pickle.UnpicklingError(f"Refusing pickle global {module}.{name}")
+
+
+def decode_lcb_private(raw: Any) -> list[dict[str, Any]]:
+    """Decode LiveCodeBench `private_test_cases` (JSON or base64+zlib+pickle)."""
+    if not raw:
+        return []
+    if isinstance(raw, list):
+        return list(raw)
+    text = str(raw).strip()
+    if not text:
+        return []
+    if text.startswith("["):
+        return list(json.loads(text))
+    blob = zlib.decompress(base64.b64decode(text))
+    try:
+        payload = _PrimitiveOnlyUnpickler(io.BytesIO(blob)).load()
+    except pickle.UnpicklingError:
+        payload = blob.decode("utf-8")
+    return list(json.loads(payload)) if isinstance(payload, str) else list(payload)
+
+
+def parse_sni_raw_input(raw_input: str) -> dict[str, Any]:
+    """Extract Sakana's SNI `problem` stem, gold-free `task_def`, and demo stems."""
+    if SNI_DELIMITER not in raw_input:
+        raise ValueError("SNI row missing 'Now complete the following example'.")
+    header, tail = raw_input.rsplit(SNI_DELIMITER, 1)
+    problem = ""
+    if "Now complete the following example -" in raw_input:
+        try:
+            from hyper_llm_modulator.utils.preprocessing import get_preprocessing_fn
+
+            parsed = get_preprocessing_fn("lol_000")(
+                {"input": raw_input, "output": [""]}
+            )
+            problem = str(parsed["problem"]).strip()
+        except Exception:
+            problem = ""
+    if not problem:
+        body = re.sub(r"^\s*[-:]?\s*", "", tail)
+        body = re.sub(r"^Input\s*:\s*", "", body, flags=re.IGNORECASE)
+        body = re.sub(r"\n?\s*Output\s*:\s*$", "", body, flags=re.IGNORECASE)
+        problem = body.strip()
+    if not problem:
+        raise ValueError("SNI row produced an empty instance problem stem.")
+
+    after_def = (
+        header.split("Definition: ", 1)[1] if "Definition: " in header else header
+    )
+    demo_match = _DEMO_SPLIT_RE.search(after_def)
+    if demo_match is not None:
+        raw_def = after_def[: demo_match.start()].strip()
+        demos_block = after_def[demo_match.start() :]
+    else:
+        raw_def = after_def.strip()
+        demos_block = ""
+    demo_stems = [
+        m.group(1).strip()
+        for m in _DEMO_INPUT_RE.finditer(demos_block)
+        if m.group(1).strip()
+    ]
+    task_def = f"{raw_def}{SNI_INSTRUCTION_SUFFIX}" if raw_def else ""
+    prompt = f"{task_def}\n\n{problem}" if task_def else problem
+    return {
+        "prompt": prompt,
+        "stem": problem,
+        "task_definition": task_def,
+        "demo_stems": demo_stems,
+    }
+
+
+def extract_instance_stem(text: str) -> str:
+    """Recover the instance stem from either raw SNI, formatted SNI, or plain text."""
+    if SNI_DELIMITER in text:
+        return str(parse_sni_raw_input(text)["stem"])
+    marker = f"{SNI_INSTRUCTION_SUFFIX}\n\n"
+    if marker in text:
+        return text.split(marker, 1)[1].strip()
+    return text.strip()
 
 
 @dataclass
@@ -49,9 +167,9 @@ class FamilyPools:
 
     family_id: str
     pillar: str
-    fit: list[dict[str, str]] = field(default_factory=list)
-    dev: list[dict[str, str]] = field(default_factory=list)
-    test: list[dict[str, str]] = field(default_factory=list)
+    fit: list[dict[str, Any]] = field(default_factory=list)
+    dev: list[dict[str, Any]] = field(default_factory=list)
+    test: list[dict[str, Any]] = field(default_factory=list)
 
 
 def assign_packs(
@@ -68,9 +186,9 @@ def assign_packs(
     return [{p: by_pillar[p][k] for p in PILLARS} for k in range(n_packs)]
 
 
-def row_to_pair(row: Mapping[str, Any], source: Mapping[str, Any]) -> dict[str, str]:
-    """Map a raw row to `{prompt, response}` using the registry's field names."""
-    prompt = str(row.get(source["prompt_field"]) or "").strip()
+def row_to_pair(row: Mapping[str, Any], source: Mapping[str, Any]) -> dict[str, Any]:
+    """Map a raw row to `{prompt, stem, response, demo_stems}`."""
+    raw_prompt = str(row.get(source["prompt_field"]) or "").strip()
     extra = row.get("input")
     if (
         source["prompt_field"] != "input"
@@ -78,31 +196,52 @@ def row_to_pair(row: Mapping[str, Any], source: Mapping[str, Any]) -> dict[str, 
         and isinstance(extra, str)
         and extra.strip()
     ):
-        prompt = f"{prompt}\n\n{extra.strip()}"
+        raw_prompt = f"{raw_prompt}\n\n{extra.strip()}"
     resp = row.get(source["response_field"])
     if isinstance(resp, list):
         resp = resp[0] if resp else ""
-    return {"prompt": prompt, "response": str(resp or "").strip()}
+    response = str(resp or "").strip()
+    if not raw_prompt:
+        return {"prompt": "", "stem": "", "response": response, "demo_stems": []}
+    is_sni = (
+        str(source.get("source_origin") or "") == "sni_lots_of_loras"
+        or SNI_DELIMITER in raw_prompt
+    )
+    if is_sni:
+        sni = parse_sni_raw_input(raw_prompt)
+        return {
+            "prompt": sni["prompt"],
+            "stem": sni["stem"],
+            "response": response,
+            "demo_stems": sni["demo_stems"],
+        }
+    return {
+        "prompt": raw_prompt,
+        "stem": raw_prompt,
+        "response": response,
+        "demo_stems": [],
+    }
 
 
 def stream_source_rows(
     source: Mapping[str, Any], max_rows: int
-) -> list[dict[str, str]]:
+) -> list[dict[str, Any]]:
     """Stream up to `max_rows` usable pairs at the source's pinned revision."""
     import datasets
 
     config = source.get("config")
+    cfg_name = None if config in (None, "") else str(config)
     rows = datasets.load_dataset(
         str(source["dataset_id"]),
-        None if config in (None, "", "default") else str(config),
+        cfg_name,
         split=str(source["split"]),
         revision=str(source["revision"]),
         streaming=True,
     )
-    out: list[dict[str, str]] = []
+    out: list[dict[str, Any]] = []
     for row in rows:
         pair = row_to_pair(row, source)
-        if pair["prompt"] and pair["response"]:
+        if pair["prompt"] and pair["stem"] and pair["response"]:
             out.append(pair)
         if len(out) >= max_rows:
             break
@@ -112,24 +251,27 @@ def stream_source_rows(
 def split_distinct_pools(
     family_id: str,
     pillar: str,
-    pairs: Iterable[Mapping[str, str]],
+    pairs: Iterable[Mapping[str, Any]],
     *,
     n_fit: int,
     n_dev: int,
     n_test: int,
 ) -> FamilyPools:
-    """Keep one pair per distinct normalized prompt, then cut fit/dev/test."""
+    """Keep one pair per distinct normalized instance stem, then cut fit/dev/test."""
     seen: set[str] = set()
-    distinct: list[dict[str, str]] = []
+    distinct: list[dict[str, Any]] = []
     for pair in pairs:
-        key = sha256_text(normalize_text(pair["prompt"]))
+        stem = str(pair.get("stem") or extract_instance_stem(str(pair["prompt"])))
+        key = sha256_text(normalize_text(stem))
         if key in seen:
             continue
         seen.add(key)
-        distinct.append(dict(pair))
+        item = dict(pair)
+        item["stem"] = stem
+        distinct.append(item)
     need = n_fit + n_dev + n_test
     if len(distinct) < need:
-        raise ValueError(f"{family_id}: {len(distinct)} distinct prompts < {need}.")
+        raise ValueError(f"{family_id}: {len(distinct)} distinct stems < {need}.")
     pools = FamilyPools(
         family_id,
         pillar,
@@ -139,9 +281,9 @@ def split_distinct_pools(
     )
     assert_normalized_prompt_disjointness(
         {
-            "fit": [x["prompt"] for x in pools.fit],
-            "dev": [x["prompt"] for x in pools.dev],
-            "test": [x["prompt"] for x in pools.test],
+            "fit": [str(x["stem"]) for x in pools.fit],
+            "dev": [str(x["stem"]) for x in pools.dev],
+            "test": [str(x["stem"]) for x in pools.test],
         }
     )
     return pools
@@ -153,7 +295,7 @@ def bank_training_mixture(
     *,
     n_examples: int,
     seed: int,
-) -> list[dict[str, str]]:
+) -> list[dict[str, Any]]:
     """Pillar-stratified fit examples for one bank member (largest remainder)."""
     keyed = {
         p: [f"{p}\x1f{i}" for i in range(len(pack[p].fit))] for p in PILLARS
@@ -169,14 +311,22 @@ def bank_training_mixture(
     return out
 
 
+def load_probe_records(
+    probe_sources: Mapping[str, Mapping[str, Any]], n_per_pillar: int
+) -> dict[str, list[dict[str, Any]]]:
+    """Full `{prompt, stem, demo_stems}` probe records per pillar."""
+    return {
+        pillar: stream_source_rows(src, n_per_pillar)
+        for pillar, src in probe_sources.items()
+    }
+
+
 def load_probe_prompts(
     probe_sources: Mapping[str, Mapping[str, Any]], n_per_pillar: int
 ) -> dict[str, list[str]]:
     """Prompts from the four disjoint probe sources (calibration only)."""
-    return {
-        pillar: [p["prompt"] for p in stream_source_rows(src, n_per_pillar)]
-        for pillar, src in probe_sources.items()
-    }
+    records = load_probe_records(probe_sources, n_per_pillar)
+    return {p: [str(r["prompt"]) for r in rows] for p, rows in records.items()}
 
 
 def livecodebench_prompt(item: Mapping[str, Any]) -> str:
@@ -195,9 +345,11 @@ def livecodebench_prompt(item: Mapping[str, Any]) -> str:
 
 
 def parse_livecodebench_row(row: Mapping[str, Any]) -> dict[str, Any] | None:
-    """Normalize a `code_generation_lite` row to the sandbox item schema."""
-    tests = row.get("public_test_cases")
-    tests = json.loads(tests) if isinstance(tests, str) else list(tests or [])
+    """Normalize a `code_generation_lite` row, decoding hidden private tests."""
+    pub_raw = row.get("public_test_cases")
+    pub_tests = json.loads(pub_raw) if isinstance(pub_raw, str) else list(pub_raw or [])
+    priv_tests = decode_lcb_private(row.get("private_test_cases"))
+    tests = [*pub_tests, *priv_tests]
     if not tests:
         return None
     meta = row.get("metadata")
@@ -206,14 +358,38 @@ def parse_livecodebench_row(row: Mapping[str, Any]) -> dict[str, Any] | None:
     interface = "functional" if kinds == {"functional"} else "stdin"
     if interface == "functional" and not meta.get("func_name"):
         return None
+    question = str(row.get("question_content") or "")
     return {
         "item_id": f"lcb:{row.get('question_id')}",
-        "question": str(row.get("question_content") or ""),
+        "question": question,
+        "stem": question,
         "starter_code": str(row.get("starter_code") or ""),
         "interface": interface,
         "func_name": meta.get("func_name"),
         "tests": [{"input": t["input"], "output": t["output"]} for t in tests],
+        "n_public_tests": len(pub_tests),
+        "n_private_tests": len(priv_tests),
+        "has_private_tests": bool(priv_tests),
     }
+
+
+def _iter_lcb_jsonl_rows(
+    version_tag: str, revision: str | None
+) -> Iterable[dict[str, Any]]:
+    from huggingface_hub import hf_hub_download
+
+    shards = LCB_VERSION_FILES.get(version_tag, ("test.jsonl",))
+    for shard in shards:
+        local = hf_hub_download(
+            "livecodebench/code_generation_lite",
+            shard,
+            revision=revision,
+            repo_type="dataset",
+        )
+        with Path(local).open("r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.strip():
+                    yield json.loads(line)
 
 
 def load_livecodebench_items(
@@ -222,29 +398,20 @@ def load_livecodebench_items(
     version_tag: str = "release_v1",
     revision: str | None = None,
     exclude_question_ids: Iterable[str] = (),
+    require_private_tests: bool = True,
 ) -> list[dict[str, Any]]:
-    """Stream LiveCodeBench items, alternating interfaces when both exist.
-
-    Items whose question id is in `exclude_question_ids` (already scored in an
-    earlier evaluation) are skipped before sampling.
-    """
+    """Stream LiveCodeBench items with hidden `private_test_cases` execution."""
     excluded = {str(q) for q in exclude_question_ids}
-    import datasets
-
-    rows = datasets.load_dataset(
-        "livecodebench/code_generation_lite",
-        version_tag=version_tag,
-        split="test",
-        revision=revision,
-        streaming=True,
-        trust_remote_code=True,
-    )
     buckets: dict[str, list[dict[str, Any]]] = {"stdin": [], "functional": []}
-    for row in rows:
+    for row in _iter_lcb_jsonl_rows(version_tag, revision):
         if str(row.get("question_id")) in excluded:
             continue
         item = parse_livecodebench_row(row)
-        if item is not None and len(buckets[item["interface"]]) < n_items:
+        if item is None:
+            continue
+        if require_private_tests and not item["has_private_tests"]:
+            continue
+        if len(buckets[item["interface"]]) < n_items:
             buckets[item["interface"]].append(item)
         if all(len(v) >= n_items for v in buckets.values()):
             break
@@ -313,12 +480,24 @@ def build_quarantine_buckets(
     probe_texts: Sequence[str],
     upstream_texts: Sequence[str],
     prior_texts: Sequence[str],
+    demo_stems: Sequence[str] = (),
 ) -> dict[str, dict[str, list[str]]]:
-    """One-way digest buckets for `deduplicate_confirmatory_panel`."""
-    return {
+    """One-way stem digest buckets for `deduplicate_confirmatory_panel`."""
+    buckets = {
         "upstream_replication_exposed": build_one_way_text_digests(upstream_texts),
-        "prior_exposed": build_one_way_text_digests(prior_texts),
-        "probe": build_one_way_text_digests(probe_texts),
-        "fit": build_one_way_text_digests(fit_texts),
-        "dev": build_one_way_text_digests(dev_texts),
+        "prior_exposed": build_one_way_text_digests(
+            [extract_instance_stem(t) for t in prior_texts]
+        ),
+        "probe": build_one_way_text_digests(
+            [extract_instance_stem(t) for t in probe_texts]
+        ),
+        "fit": build_one_way_text_digests(
+            [extract_instance_stem(t) for t in fit_texts]
+        ),
+        "dev": build_one_way_text_digests(
+            [extract_instance_stem(t) for t in dev_texts]
+        ),
     }
+    if demo_stems:
+        buckets["sni_demonstration_stems"] = build_one_way_text_digests(demo_stems)
+    return buckets

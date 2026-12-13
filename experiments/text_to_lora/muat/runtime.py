@@ -88,28 +88,32 @@ def prefer_sdpa_attention() -> None:
     """Load vendored models with SDPA attention instead of `flash_attention_2`.
 
     The vendored `get_model_and_tokenizer` defaults to flash attention, which
-    needs a separately compiled wheel. Wrapping the name bound inside
-    `hyper_modulator` keeps every other loader argument unchanged.
+    needs a separately compiled wheel. Wrapping the bound names keeps every
+    other loader argument unchanged.
     """
     from hyper_llm_modulator import hyper_modulator
+    from hyper_llm_modulator import utils as hlm_utils
     from hyper_llm_modulator.utils import model_loading
 
     original = model_loading.get_model_and_tokenizer
     if getattr(original, "_muat_sdpa", False):
         return
-    wrapped = functools.partial(original, use_flash_attn=False)
 
     @functools.wraps(original)
     def _loader(*args: Any, **kwargs: Any) -> Any:
-        kwargs.setdefault("model_kwargs", {})
+        if len(args) >= 4:
+            args = (*args[:3], False, *args[4:])
+        else:
+            kwargs["use_flash_attn"] = False
         kwargs["model_kwargs"] = {
-            **(kwargs["model_kwargs"] or {}),
+            **(kwargs.get("model_kwargs") or {}),
             "attn_implementation": "sdpa",
         }
-        return wrapped(*args, **kwargs)
+        return original(*args, **kwargs)
 
     _loader._muat_sdpa = True  # type: ignore[attr-defined]
     hyper_modulator.get_model_and_tokenizer = _loader
+    hlm_utils.get_model_and_tokenizer = _loader
     model_loading.get_model_and_tokenizer = _loader
 
 

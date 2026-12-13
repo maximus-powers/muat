@@ -86,7 +86,8 @@ def parse_upstream_eval_results(
             raise ValueError(f"{path} has no {split!r} rows.")
         scores[bench] = math.fsum(vals) / len(vals)
         counts[bench] = len(vals)
-    scores["avg"] = math.fsum(scores[b] for b in benchmarks) / len(benchmarks)
+    if set(benchmarks) == set(BENCHMARK_ORDER):
+        scores["avg"] = math.fsum(scores[b] for b in benchmarks) / len(benchmarks)
     return {"scores": scores, "n_loras_per_benchmark": counts, "split": split}
 
 
@@ -179,7 +180,8 @@ def run_benchmark_suite(
         scores[bench] = math.fsum(p["score"] for p in per_lora) / len(per_lora)
         details[bench] = {"mean": scores[bench], "per_adapter": per_lora}
         logger.info("%s: %.2f", bench, scores[bench])
-    scores["avg"] = math.fsum(scores[b] for b in benchmarks) / len(benchmarks)
+    if set(benchmarks) == set(BENCHMARK_ORDER):
+        scores["avg"] = math.fsum(scores[b] for b in benchmarks) / len(benchmarks)
     return {
         "scores": scores,
         "details": details,
@@ -214,89 +216,98 @@ def run_released_checkpoint_eval(
     """HF/PEFT port: released-T2L LoRAs per description, scored per benchmark."""
     vllm_eval = load_sakana_vllm_eval()
     prefer_sdpa_attention()
+    import tempfile
+
     from hyper_llm_modulator.hyper_modulator import load_hypermod_checkpoint
     from hyper_llm_modulator.utils import get_layers
     from hyper_llm_modulator.utils.eval_hypermod import gen_and_save_lora
 
-    restore = chdir_for(prepare_work_dir(run_dir / "work", EXPERIMENT_ROOT))
-    try:
-        (
-            args,
-            hypermod,
-            model,
-            tokenizer,
-            emb_model,
-            emb_tokenizer,
-            fmt_fn,
-            pool_fn,
-        ) = load_hypermod_checkpoint(str(ckpt_path), device)
-        import torch
+    with tempfile.TemporaryDirectory(prefix="sakana_t2l_", dir="/tmp") as tmp_root:
+        staged = stage_official_release_dir(ckpt_path.parent, Path(tmp_root))
+        staged_ckpt = staged / ckpt_path.name
+        restore = chdir_for(prepare_work_dir(Path(tmp_root) / "work", EXPERIMENT_ROOT))
+        try:
+            (
+                args,
+                hypermod,
+                model,
+                tokenizer,
+                emb_model,
+                emb_tokenizer,
+                fmt_fn,
+                pool_fn,
+            ) = load_hypermod_checkpoint(str(staged_ckpt), device)
+            import torch
 
-        binding = strict_bind(
-            hypermod,
-            torch.load(str(ckpt_path), map_location=device, weights_only=True),
-        )
+            binding = strict_bind(
+                hypermod,
+                torch.load(str(staged_ckpt), map_location=device, weights_only=True),
+            )
 
-        layer_indices = torch.tensor(
-            range(len(get_layers(model))), dtype=torch.long, device=device
-        )
-        descs = benchmark_descriptions(
-            getattr(args, "eval_ds_info", None),
-            per_benchmark=descs_per_benchmark,
-            benchmarks=benchmarks,
-        )
-        gen_fn = partial(
-            _gen_released_lora,
-            gen_and_save_lora,
-            dict(
-                model_dir=args.model_dir,
-                device=device,
-                layer_indices=layer_indices,
-                emb_model=emb_model,
-                emb_tokenizer=emb_tokenizer,
-                task_desc_format_fn=fmt_fn,
-                pooling_fn=pool_fn,
-                hypermod=hypermod,
-            ),
-        )
-        lora_dirs = generate_benchmark_loras(gen_fn, descs, run_dir / "generated_loras")
-        chat_template = tokenizer.chat_template
-        del hypermod, emb_model, emb_tokenizer, gen_fn
-        free_cuda()
-        model.config.output_hidden_states = False
-        session = HFPeftSession(
-            model,
-            tokenizer,
-            model_dir=str(args.model_dir),
-            batch_size=batch_size,
-            eval_limit=eval_limit,
-            vllm_054_lora_scaling=True,
-        )
-        t2l = run_benchmark_suite(
-            vllm_eval,
-            session,
-            model_dir=str(args.model_dir),
-            chat_template=chat_template,
-            lora_dirs_by_bench=lora_dirs,
-            benchmarks=benchmarks,
-        )
-        write_json_atomic(run_dir / "released_t2l_scores.json", t2l)
-        base = None
-        if include_base:
-            base = run_benchmark_suite(
+            layer_indices = torch.tensor(
+                range(len(get_layers(model))), dtype=torch.long, device=device
+            )
+            descs = benchmark_descriptions(
+                getattr(args, "eval_ds_info", None),
+                per_benchmark=descs_per_benchmark,
+                benchmarks=benchmarks,
+            )
+            gen_fn = partial(
+                _gen_released_lora,
+                gen_and_save_lora,
+                dict(
+                    model_dir=args.model_dir,
+                    device=device,
+                    layer_indices=layer_indices,
+                    emb_model=emb_model,
+                    emb_tokenizer=emb_tokenizer,
+                    task_desc_format_fn=fmt_fn,
+                    pooling_fn=pool_fn,
+                    hypermod=hypermod,
+                ),
+            )
+            lora_dirs = generate_benchmark_loras(
+                gen_fn, descs, run_dir / "generated_loras"
+            )
+            chat_template = tokenizer.chat_template
+            del hypermod, emb_model, emb_tokenizer, gen_fn
+            free_cuda()
+            model.config.output_hidden_states = False
+            session = HFPeftSession(
+                model,
+                tokenizer,
+                model_dir=str(args.model_dir),
+                batch_size=batch_size,
+                eval_limit=eval_limit,
+                vllm_054_lora_scaling=True,
+            )
+            t2l = run_benchmark_suite(
                 vllm_eval,
                 session,
                 model_dir=str(args.model_dir),
                 chat_template=chat_template,
-                lora_dirs_by_bench=None,
+                lora_dirs_by_bench=lora_dirs,
                 benchmarks=benchmarks,
             )
-            write_json_atomic(run_dir / "base_model_scores.json", base)
-    finally:
-        restore()
+            write_json_atomic(run_dir / "released_t2l_scores.json", t2l)
+            base = None
+            if include_base:
+                base = run_benchmark_suite(
+                    vllm_eval,
+                    session,
+                    model_dir=str(args.model_dir),
+                    chat_template=chat_template,
+                    lora_dirs_by_bench=None,
+                    benchmarks=benchmarks,
+                )
+                write_json_atomic(run_dir / "base_model_scores.json", base)
+        finally:
+            restore()
     label = reproduction_label("hf_peft", eval_limit)
     table = build_recon_comparison_table(
-        official_repro=t2l["scores"], official_label=label
+        official_repro=t2l["scores"],
+        official_label=label,
+        benchmarks=benchmarks,
     )
     return {
         "backend": "hf_peft",
@@ -323,6 +334,24 @@ def _gen_released_lora(
     gen_and_save_lora(lora_dir=lora_dir, task_desc=task_desc, **fixed)
 
 
+def stage_official_release_dir(ckpt_dir: Path, staging_root: Path) -> Path:
+    """Copy released files into a path free of `'checkpoint'` in any ancestor.
+
+    Upstream `hyper_modulator.py:966` and `res_aggregator.py:19` call
+    `path.split("checkpoint")[0]`, which corrupts any path whose directory or
+    ancestor contains the substring `'checkpoint'`.
+    """
+    import shutil
+
+    local = Path(staging_root) / "release"
+    if "checkpoint" in str(local):
+        raise ValueError(f"Staging path must not contain 'checkpoint': {local}")
+    local.mkdir(parents=True, exist_ok=True)
+    for name in RELEASED_FILES:
+        shutil.copy2(Path(ckpt_dir) / name, local / name)
+    return local
+
+
 def run_official_vllm_eval(
     ckpt_dir: Path,
     run_dir: Path,
@@ -335,6 +364,7 @@ def run_official_vllm_eval(
     """Exact upstream path: `eval_hypermod_checkpoint(full_eval=True,
     use_icl=False)` under the official `vllm==0.5.4` engine."""
     import shutil
+    import tempfile
 
     from .released_checkpoint import install_checkpoint_binding
     from .runtime import (
@@ -350,35 +380,48 @@ def run_official_vllm_eval(
     install_optional_import_stubs()
     if "vllm" in STUBBED_MODULES:
         raise RuntimeError("The official path needs the real vllm engine.")
+    prefer_sdpa_attention()
     from hyper_llm_modulator.utils import eval_hypermod
 
-    local = run_dir / "released_checkpoint"
-    local.mkdir(parents=True, exist_ok=True)
-    for name in RELEASED_FILES:
-        shutil.copy2(ckpt_dir / name, local / name)
-    receipt: dict[str, Any] = {}
-    restore = chdir_for(prepare_work_dir(run_dir / "work", EXPERIMENT_ROOT))
-    unwrap = install_checkpoint_binding(
-        eval_hypermod, benchmarks=list(benchmarks), receipt=receipt
-    )
-    try:
-        set_deterministic(seed)
-        upstream = eval_hypermod.eval_hypermod_checkpoint(
-            str(local / "hypermod.pt"), device, 0, full_eval=True, use_icl=False
+    run_dir.mkdir(parents=True, exist_ok=True)
+    receipt: dict[str, Any] = {"hf_loader_attn_implementation": "sdpa"}
+    with tempfile.TemporaryDirectory(prefix="sakana_t2l_", dir="/tmp") as tmp_root:
+        local = stage_official_release_dir(ckpt_dir, Path(tmp_root))
+        work_dir = prepare_work_dir(Path(tmp_root) / "work", EXPERIMENT_ROOT)
+        if "checkpoint" in str(work_dir):
+            raise ValueError(f"Work path must not contain 'checkpoint': {work_dir}")
+        restore = chdir_for(work_dir)
+        unwrap = install_checkpoint_binding(
+            eval_hypermod, benchmarks=list(benchmarks), receipt=receipt
         )
-        t2l = parse_upstream_eval_results(local, benchmarks)
-        base = None
-        if include_base:
-            base = _vllm_base_scores(eval_hypermod, receipt, benchmarks, local)
-    finally:
-        unwrap()
-        restore()
+        try:
+            set_deterministic(seed)
+            upstream = eval_hypermod.eval_hypermod_checkpoint(
+                str(local / "hypermod.pt"), device, 0, full_eval=True, use_icl=False
+            )
+            t2l = parse_upstream_eval_results(local, benchmarks)
+            if (local / "eval_results").is_dir():
+                shutil.copytree(
+                    local / "eval_results",
+                    run_dir / "upstream_eval_results",
+                    dirs_exist_ok=True,
+                )
+            free_cuda()
+            base = None
+            if include_base:
+                base = _vllm_base_scores(
+                    eval_hypermod, receipt, benchmarks, local, run_dir
+                )
+        finally:
+            unwrap()
+            restore()
     label = reproduction_label("vllm", 0)
     write_json_atomic(run_dir / "released_t2l_scores.json", t2l)
     return {
         "backend": "vllm",
         "reproduction_label": label,
         "lora_scaling": VLLM_054_RSLORA_NOTE,
+        "hf_loader_attn_implementation": "sdpa",
         "checkpoint_binding": receipt,
         "benchmarks": list(benchmarks),
         "upstream_summary": _jsonable(upstream),
@@ -386,7 +429,9 @@ def run_official_vllm_eval(
         "n_loras_per_benchmark": t2l["n_loras_per_benchmark"],
         "base": None if base is None else base["scores"],
         "comparison_table": build_recon_comparison_table(
-            official_repro=t2l["scores"], official_label=label
+            official_repro=t2l["scores"],
+            official_label=label,
+            benchmarks=benchmarks,
         ),
         "eval_limit": 0,
     }
@@ -397,6 +442,7 @@ def _vllm_base_scores(
     receipt: Mapping[str, Any],
     benchmarks: Sequence[str],
     local: Path,
+    run_dir: Path,
 ) -> dict[str, Any]:
     """Base model on the same full splits through the official engine."""
     import yaml
@@ -417,6 +463,9 @@ def _vllm_base_scores(
             use_icl=False,
         )
         scores[bench] = primary_metric(next(iter(out.values())))[1]
-    scores["avg"] = math.fsum(scores[b] for b in benchmarks) / len(benchmarks)
-    write_json_atomic(local.parent / "base_model_scores.json", {"scores": scores})
+        del out
+        free_cuda()
+    if set(benchmarks) == set(BENCHMARK_ORDER):
+        scores["avg"] = math.fsum(scores[b] for b in benchmarks) / len(benchmarks)
+    write_json_atomic(run_dir / "base_model_scores.json", {"scores": scores})
     return {"scores": scores, "binding": dict(receipt)}

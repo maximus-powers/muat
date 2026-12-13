@@ -94,6 +94,152 @@ def preflight_job(
     }
 
 
+def _verify_real_released_checkpoint_meta(tmp_root: Path) -> dict[str, Any]:
+    """Download the SHA-pinned hypermod.pt and strictly meta-bind on 32L Mistral."""
+    import argparse
+
+    import torch
+    import yaml
+    from huggingface_hub import snapshot_download
+    from hyper_llm_modulator.hyper_modulator import create_hypermod
+    from peft import PeftConfig, PeftModel, get_peft_config
+    from transformers import MistralConfig, MistralForCausalLM
+
+    from .benchmark_eval import stage_official_release_dir
+    from .released_checkpoint import (
+        RELEASED_MODULE_TO_INT,
+        RELEASED_REPO,
+        RELEASED_REVISION,
+        RELEASED_SUBDIR,
+        strict_bind,
+        verify_released_digest,
+    )
+
+    dl = Path(
+        snapshot_download(
+            repo_id=RELEASED_REPO,
+            revision=RELEASED_REVISION,
+            local_dir=str(tmp_root / "released_checkpoint" / "dl"),
+            allow_patterns=[f"{RELEASED_SUBDIR}/*"],
+        )
+    )
+    staged = stage_official_release_dir(dl / RELEASED_SUBDIR, tmp_root / "neutral")
+    if "checkpoint" in str(staged):
+        raise RuntimeError(f"Staging path leaked 'checkpoint': {staged}")
+    digest = verify_released_digest(staged / "hypermod.pt")
+    args = argparse.Namespace(
+        **yaml.safe_load((staged / "args.yaml").read_text(encoding="utf-8"))
+    )
+    peft_cfg = get_peft_config(
+        PeftConfig.from_json_file(str(staged / "adapter_config.json"))
+    )
+    meta_state = torch.load(
+        str(staged / "hypermod.pt"), map_location="meta", weights_only=True
+    )
+    m_cfg = MistralConfig(
+        vocab_size=32000,
+        hidden_size=4096,
+        intermediate_size=14336,
+        num_hidden_layers=32,
+        num_attention_heads=32,
+        num_key_value_heads=8,
+    )
+    with torch.device("meta"):
+        meta_base = MistralForCausalLM(m_cfg)
+        meta_peft = PeftModel(meta_base, peft_cfg)
+        meta_hypermod = create_hypermod(
+            args,
+            peft_cfg.peft_type.lower(),
+            "meta",
+            meta_peft,
+            list(range(32)),
+            1024,
+            from_scratch=False,
+        )
+    binding = strict_bind(
+        meta_hypermod, meta_state, expected=RELEASED_MODULE_TO_INT, assign=True
+    )
+    return {
+        "checkpoint_sha256": digest,
+        "staged_path": str(staged),
+        "peft_use_rslora": bool(getattr(peft_cfg, "use_rslora", False)),
+        "binding": binding,
+    }
+
+
+def _verify_real_sni_default_configs() -> dict[str, Any]:
+    """Stream 2 fit-only rows from 2 pinned SNI `'default'` configs (no dev/test)."""
+    from .data import load_multi_domain_sources
+    from .generalist_data import SNI_DELIMITER, stream_source_rows
+
+    sources = load_multi_domain_sources()["families"]
+    by_id = {str(f["family_id"]): f for f in sources}
+    checked: dict[str, int] = {}
+    for fid in ("knowledge_work_if:ag_news", "coding:leetcode"):
+        rows = stream_source_rows(by_id[fid], max_rows=2)
+        if len(rows) != 2:
+            raise RuntimeError(f"{fid}: expected 2 fit rows, got {len(rows)}")
+        for row in rows:
+            if not row["stem"] or SNI_DELIMITER in row["stem"]:
+                raise RuntimeError(f"{fid}: unstripped SNI stem {row['stem'][:80]!r}")
+        checked[fid] = len(rows)
+    return checked
+
+
+def vllm_preflight_job() -> dict[str, Any]:
+    """Python 3.11 `vllm==0.5.4` stack, upstream loader, and real asset checks."""
+    import tempfile
+
+    import outlines  # noqa: F401
+    import peft
+    import pyairports.airports  # noqa: F401
+    import pyarrow
+    import transformers
+    import vllm
+
+    from .runtime import STUBBED_MODULES, install_optional_import_stubs
+
+    t0 = time.time()
+    if sys.version_info[:2] != (3, 11):
+        raise RuntimeError(f"Expected Python 3.11, got {sys.version_info[:2]}")
+    install_optional_import_stubs()
+    if "vllm" in STUBBED_MODULES:
+        raise RuntimeError("vllm must not be stubbed in eval_vllm_image.")
+    from hyper_llm_modulator.utils import eval_hypermod  # noqa: F401
+
+    env = {**os.environ, "MUAT_REQUIRE_FULL_STACK": "1", "WANDB_MODE": "disabled"}
+    pytest_out = _run_checked(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-W",
+            "error::RuntimeWarning",
+            "tests/test_t2l_reproduction.py",
+            "tests/test_t2l_upstream_loader.py",
+        ],
+        cwd=EXPERIMENT_ROOT,
+        env=env,
+    )
+    with tempfile.TemporaryDirectory(prefix="t2l_py311_check_", dir="/tmp") as tmp:
+        meta_check = _verify_real_released_checkpoint_meta(Path(tmp))
+    sni_check = _verify_real_sni_default_configs()
+    return {
+        "python": f"{sys.version_info.major}.{sys.version_info.minor}",
+        "versions": {
+            "vllm": vllm.__version__,
+            "transformers": transformers.__version__,
+            "peft": peft.__version__,
+            "pyarrow": pyarrow.__version__,
+        },
+        "py311_pytest_summary": pytest_out.splitlines()[-1] if pytest_out else "",
+        "released_checkpoint_meta": meta_check,
+        "sni_default_config_fit_smoke": sni_check,
+        "elapsed_sec": round(time.time() - t0, 3),
+    }
+
+
 def eval_published_job(
     run_dir: Path,
     cache_root: Path,

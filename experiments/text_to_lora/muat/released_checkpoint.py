@@ -66,7 +66,8 @@ def verify_released_digest(
 
 
 def checkpoint_module_order(keys: Iterable[str]) -> list[str]:
-    """Module order as serialized; every prefix that names modules must agree."""
+    """Module order of `heads.*` (defines `module_to_int`); auxiliary prefixes
+    are keyed by module name and must expose the identical module set."""
     orders: dict[str, list[str]] = {}
     for key in keys:
         for prefix in ORDER_PREFIXES:
@@ -80,10 +81,11 @@ def checkpoint_module_order(keys: Iterable[str]) -> list[str]:
     if "heads." not in orders:
         raise ValueError("Checkpoint has no heads.* entries to read module order.")
     reference = orders["heads."]
+    ref_set = set(reference)
     for prefix, order in orders.items():
-        if order != reference:
+        if set(order) != ref_set:
             raise ValueError(
-                f"Module order of {prefix}* {order} disagrees with heads.* {reference}."
+                f"Module set of {prefix}* {sorted(order)} != heads.* {sorted(ref_set)}."
             )
     return reference
 
@@ -118,12 +120,17 @@ def strict_bind(
     state_dict: Mapping[str, Any],
     *,
     expected: Mapping[str, int] | None = RELEASED_MODULE_TO_INT,
+    assign: bool = False,
 ) -> dict[str, Any]:
     """Strict full state-dict load, then bind the module order."""
-    hypermod.load_state_dict(dict(state_dict), strict=True)
-    return {"strict_load": True, **bind_module_order(
-        hypermod, list(state_dict.keys()), expected=expected
-    )}
+    if assign:
+        hypermod.load_state_dict(dict(state_dict), strict=True, assign=True)
+    else:
+        hypermod.load_state_dict(dict(state_dict), strict=True)
+    return {
+        "strict_load": True,
+        **bind_module_order(hypermod, list(state_dict.keys()), expected=expected),
+    }
 
 
 def install_checkpoint_binding(

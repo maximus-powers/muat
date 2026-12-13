@@ -196,6 +196,17 @@ def test_verified_scorers_reject_overlap_false_positives() -> None:
     assert score_verified(KIND_NUMERIC, "1.7", {"reference": "1/7"}) == 0.0
     assert score_verified(KIND_NUMERIC, "so #### 5", {"reference": "+5"}) == 1.0
     assert score_verified(KIND_NUMERIC, "x = 2/14", {"reference": "1/7"}) == 1.0
+    assert score_verified(
+        KIND_NUMERIC, r"\boxed{\frac{1}{2}}", {"reference": "2"}
+    ) == 0.0
+    assert score_verified(
+        KIND_NUMERIC, r"\boxed{\frac{1}{2}}", {"reference": "0.5"}
+    ) == 1.0
+    assert score_verified(KIND_NUMERIC, "1,2", {"reference": "12"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "1,234", {"reference": "1234"}) == 1.0
+    assert score_verified(
+        KIND_EXACT, "return x", {"reference": "return x()"}
+    ) == 0.0
     exact_gold = {"reference": "return x + y"}
     assert score_verified(KIND_EXACT, "return x - y", exact_gold) == 0.0
     code_gold = {
@@ -211,6 +222,150 @@ def test_verified_scorers_reject_overlap_false_positives() -> None:
     right = wrong.replace("x - y", "x + y")
     assert score_verified(KIND_CODE, wrong, code_gold) == 0.0
     assert score_verified(KIND_CODE, right, code_gold) == 1.0
+
+
+def test_family_scorer_bindings_and_sni_stem_deduplication() -> None:
+    """All 32 families explicitly bound; SNI shared headers do not self-block."""
+    import base64
+    import pickle
+    import zlib
+
+    from muat.data import deduplicate_confirmatory_panel, load_multi_domain_sources
+    from muat.generalist_data import (
+        build_quarantine_buckets,
+        parse_livecodebench_row,
+        row_to_pair,
+    )
+    from muat.generalist_scoring import (
+        FAMILY_SCORER_BINDINGS,
+        KIND_CLASS_LABEL,
+        KIND_CODE,
+        KIND_PUBLIC_CODE_DIAGNOSTIC,
+        KIND_UNVERIFIABLE,
+        infer_scorer_kind,
+        score_verified,
+    )
+
+    fams = load_multi_domain_sources()["families"]
+    assert set(FAMILY_SCORER_BINDINGS) == {str(f["family_id"]) for f in fams}
+    assert (
+        infer_scorer_kind({"reference": "return x()"}, family_id="coding:conala")
+        == KIND_UNVERIFIABLE
+    )
+    assert (
+        infer_scorer_kind(
+            {"reference": "short summary"}, family_id="knowledge_work_if:gigaword"
+        )
+        == KIND_UNVERIFIABLE
+    )
+    # Numeric class labels (e.g. ag_news "1".."4") stay categorical, not arithmetic.
+    assert (
+        infer_scorer_kind({"reference": "1"}, family_id="knowledge_work_if:ag_news")
+        == KIND_CLASS_LABEL
+    )
+    assert score_verified(KIND_CLASS_LABEL, "2/2", {"reference": "1"}) == 0.0
+    assert score_verified(KIND_CLASS_LABEL, "1.0", {"reference": "1"}) == 0.0
+    assert score_verified(KIND_CLASS_LABEL, "Answer: 1", {"reference": "1"}) == 1.0
+
+    # Shared 40-word SNI header + demo across 12 fit and 12 test rows: 12/12 survive,
+    # while a test row reusing the demonstration stem is quarantined.
+    shared_def = (
+        "Definition: Classify whether the given news headline belongs to world, "
+        "sports, business, or science and technology topics based on its subject "
+        "matter and named entities.\n\n"
+        "Positive Example 1 -\n"
+        "Input: Olympic swimmers set a new relay world record in finals today.\n"
+        "Output: 2\n\n"
+        "Now complete the following example -\n"
+    )
+    src = {
+        "prompt_field": "input",
+        "response_field": "output",
+        "source_origin": "sni_lots_of_loras",
+    }
+    fit_rows = [
+        row_to_pair(
+            {
+                "input": f"{shared_def}Input: Fit headline alpha {i}\nOutput:",
+                "output": ["1"],
+            },
+            src,
+        )
+        for i in range(12)
+    ]
+    test_rows = [
+        row_to_pair(
+            {
+                "input": f"{shared_def}Input: Test headline beta {i}\nOutput:",
+                "output": ["3"],
+            },
+            src,
+        )
+        for i in range(12)
+    ]
+    demo_leak = row_to_pair(
+        {
+            "input": (
+                f"{shared_def}Input: Olympic swimmers set a new relay world record "
+                "in finals today.\nOutput:"
+            ),
+            "output": ["2"],
+        },
+        src,
+    )
+    # Output length must never alter the model prompt (zero gold leakage).
+    long_out = row_to_pair(
+        {
+            "input": f"{shared_def}Input: Test headline beta 0\nOutput:",
+            "output": ["3", "4"],
+        },
+        src,
+    )
+    assert long_out["prompt"] == test_rows[0]["prompt"]
+
+    quarantine = build_quarantine_buckets(
+        fit_texts=[r["stem"] for r in fit_rows],
+        dev_texts=[],
+        probe_texts=[],
+        upstream_texts=[],
+        prior_texts=[],
+        demo_stems=fit_rows[0]["demo_stems"],
+    )
+    cands = [
+        {"item_id": f"t{i}", "sub_benchmark": "ag_news", "text": r["stem"]}
+        for i, r in enumerate(test_rows)
+    ] + [{"item_id": "demo_dup", "sub_benchmark": "ag_news", "text": demo_leak["stem"]}]
+    dedup = deduplicate_confirmatory_panel(cands, quarantine)
+    assert dedup["kept_item_ids"] == [f"t{i}" for i in range(12)]
+
+    # LiveCodeBench public-only vs hidden private_test_cases separation.
+    pub_only = parse_livecodebench_row(
+        {
+            "question_id": "q_pub",
+            "question_content": "Print 1.",
+            "public_test_cases": json.dumps([{"input": "", "output": "1\n"}]),
+            "private_test_cases": "",
+            "metadata": "{}",
+        }
+    )
+    assert pub_only is not None and pub_only["has_private_tests"] is False
+    assert infer_scorer_kind(pub_only) == KIND_PUBLIC_CODE_DIAGNOSTIC
+
+    priv_blob = base64.b64encode(
+        zlib.compress(pickle.dumps(json.dumps([{"input": "2\n", "output": "4\n"}])))
+    ).decode("ascii")
+    with_priv = parse_livecodebench_row(
+        {
+            "question_id": "q_priv",
+            "question_content": "Double n.",
+            "public_test_cases": json.dumps([{"input": "1\n", "output": "2\n"}]),
+            "private_test_cases": priv_blob,
+            "metadata": "{}",
+        }
+    )
+    assert with_priv is not None and with_priv["has_private_tests"] is True
+    assert with_priv["n_private_tests"] == 1 and len(with_priv["tests"]) == 2
+    assert infer_scorer_kind(with_priv) == KIND_CODE
 
 
 PILLARS_FIXED = ("coding", "science_math", "general_knowledge", "knowledge_work_if")
