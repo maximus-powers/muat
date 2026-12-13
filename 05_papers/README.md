@@ -6,8 +6,9 @@
 | 2. Implemented system | Behavioral fingerprinting, weight decoding, and weight editing | Planned for `paper2_system/` after the Wave 3 weight-decoding study |
 | 3. Workshop overview | Four-page overview of the theory and system | Planned for `paper3_workshop/` after the same study |
 
-To rebuild Paper 1, run `pdflatex -halt-on-error main.tex` twice in
-`paper1_muat/`. From `01_foundations/B_theory/`, run `lake build`, then
+To rebuild Paper 1 in `paper1_muat/`, run `pdflatex -halt-on-error main.tex`,
+then `biber main`, followed by two more pdfLaTeX passes.
+From `01_foundations/B_theory/`, run `lake build`, then
 `lake env lean ../../05_papers/paper1_muat/Correspondence.lean` to check the
 manuscript's correspondence with the pinned Lean libraries.
 

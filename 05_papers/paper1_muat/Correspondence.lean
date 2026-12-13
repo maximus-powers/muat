@@ -5,6 +5,7 @@ namespace Muat.PaperOne
 open Muat.ProbeTomography Muat.SymmetryCollapse Muat.AdditiveSuperposition Muat.Synthesis
 
 -- These type ascriptions check the statements as well as the declaration names.
+example : ProbeGaugeAndCrossArchInvariantStmt := probe_gauge_and_cross_arch_invariant
 example : TwoRayExactGeometryStmt := two_ray_exact_geometry
 example : BilinearBiLipschitzAndNoiseStmt := bilinear_bi_lipschitz_and_noise
 example : ReLUSplineCircuitAccuracyStmt := relu_spline_circuit_accuracy
