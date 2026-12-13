@@ -74,6 +74,22 @@ def assignments(matrix: list[list[float]]) -> dict:
     }
 
 
+def paired_family_assignments(matrix: list[list[float]]) -> dict:
+    """Whole-base permutation test preserving (+c, reflect_c) slot pairs."""
+    n = len(matrix)
+    if n < 2 or n % 2 != 0 or any(len(row) != n for row in matrix):
+        raise ValueError("Expected an even square assignment matrix")
+    families = n // 2
+    reduced = [
+        [
+            (matrix[2 * i][2 * j] + matrix[2 * i + 1][2 * j + 1]) / 2.0
+            for j in range(families)
+        ]
+        for i in range(families)
+    ]
+    return assignments(reduced)
+
+
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile("w", dir=path.parent, delete=False) as file:

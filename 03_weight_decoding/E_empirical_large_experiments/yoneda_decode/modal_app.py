@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -114,31 +115,41 @@ def gradient_error() -> float:
     from torch import nn
     from torch.func import functional_call
 
-    from weight_decoding import CoupledOperatorDecoder, coupled_layerwise_vjp_backward
     from weight_decoding.coupled_vjp import functional_kl
+    from yoneda_decode.training import Translator, translator_step_backward
 
     torch.manual_seed(20260413)
-    net = nn.Sequential(nn.Linear(8, 12), nn.GELU(), nn.Linear(12, 4)).cuda().eval()
-    decoder = CoupledOperatorDecoder(net, 8, 4).cuda()
-    with torch.no_grad():
-        for p in decoder.parameters():
-            p.add_(0.03 * torch.randn_like(p))
-    z = torch.randn(8, device="cuda", requires_grad=True)
-    rows = torch.randn(4, 8, device="cuda")
-    x = torch.randn(32, 8, device="cuda")
-    y = torch.randn(32, 4, device="cuda")
-    functional_kl(functional_call(net, decoder(z, rows), x), y).backward()
-    params = [*decoder.parameters(), z]
-    reference = [v.grad.clone() for v in params]
-    for v in params:
-        v.grad = None
-    coupled_layerwise_vjp_backward(net, lambda k: decoder.emit_param(k, z, rows), x, y)
-    error = torch.stack([
-        (p.grad - g).abs().max() for p, g in zip(params, reference, strict=True)
-    ]).max().item()
-    if not error < 1e-5:
-        raise AssertionError(f"GPU adjoint error {error}")
-    return error
+    worst = 0.0
+    for head in ("2", None):
+        net = nn.Sequential(nn.Linear(8, 12), nn.GELU(), nn.Linear(12, 4)).cuda().eval()
+        if head is not None:
+            with torch.no_grad():
+                net[2].weight.zero_()
+                net[2].bias.zero_()
+        model = Translator(net, probes=6, rank=4, head=head).cuda()
+        with torch.no_grad():
+            for p in model.parameters():
+                p.add_(0.05 * torch.randn_like(p))
+        resp = torch.randn(6, 4, device="cuda")
+        x = torch.randn(32, 8, device="cuda")
+        y = torch.randn(32, 4, device="cuda")
+        functional_kl(functional_call(net, model(resp), x), y, 2.0).backward()
+        params = list(model.parameters())
+        reference = [None if p.grad is None else p.grad.clone() for p in params]
+        for p in params:
+            p.grad = None
+        translator_step_backward(
+            model, net, (x,), resp, y, coupled=True, temperature=2.0
+        )
+        for p, g in zip(params, reference, strict=True):
+            if g is None:
+                if p.grad is not None:
+                    return math.inf
+                continue
+            if p.grad is None or not torch.isfinite(p.grad).all():
+                return math.inf
+            worst = max(worst, (p.grad - g).abs().max().item())
+    return worst
 
 
 def check_gate(approved: bool) -> str:
@@ -166,6 +177,16 @@ def micro_gate(approved: bool) -> tuple[float, dict]:
     volume.reload()
     version = stamp()
     error = gradient_error()
+    if not math.isfinite(error) or not (error < 1e-5):
+        gate = {
+            "stamp": version,
+            "passed": False,
+            "failed_conditions": [f"max_abs_error={error}"],
+            "max_abs_error": error if math.isfinite(error) else None,
+            "holdout_access": "none_stopped_before_data",
+        }
+        record(OUTPUT / "micro_gate.json", gate, volume.commit)
+        raise ValueError(f"Micro-gate GPU gradient parity failed: {error}")
     template, probes, tasks, _, report = teachers(
         OUTPUT / version, volume.commit, True
     )
@@ -177,8 +198,6 @@ def micro_gate(approved: bool) -> tuple[float, dict]:
         const_state = pilot(torch.stack([t.response for t in train_r]).mean(0))
         const_acc = mean(accuracy(template, const_state, t) for t in test_v)
     failed = []
-    if not error < 1e-5:
-        failed.append(f"max_abs_error={error}")
     for key, row in report["teachers"].items():
         if row["score"] <= 0.5:
             failed.append(f"{key}_score={row['score']:.4f}")
@@ -188,7 +207,8 @@ def micro_gate(approved: bool) -> tuple[float, dict]:
         "stamp": version,
         "passed": not failed,
         "failed_conditions": failed,
-        "confirmatory_holdout_opened": False,
+        "holdout_access": report["probe_isolation"]["holdout_access"],
+        "probe_isolation": report["probe_isolation"],
         "max_abs_error": error,
         "pilot_cross_arch_val_accuracy": cross_acc,
         "pilot_constant_code_val_accuracy": const_acc,

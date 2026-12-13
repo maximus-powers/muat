@@ -7,7 +7,12 @@ import unittest
 from collections import Counter
 from unittest.mock import MagicMock, patch
 
-from yoneda_decode.protocol import assignments, scaling_table, vision_plan
+from yoneda_decode.protocol import (
+    assignments,
+    paired_family_assignments,
+    scaling_table,
+    vision_plan,
+)
 from yoneda_decode.reasoning import (
     CHOICES,
     PROBE_TRIPLES,
@@ -70,6 +75,14 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(result["exact_p"], 1 / math.factorial(n))
             self.assertEqual(result["cyclic"], 0)
         self.assertEqual(assignments([[1, 1], [1, 1]])["exact_p"], 1)
+        paired = [
+            [float(i // 2 == j // 2 and i % 2 == j % 2) for j in range(6)]
+            for i in range(6)
+        ]
+        whole = paired_family_assignments(paired)
+        self.assertEqual(whole["assignments"], 6)
+        self.assertEqual(whole["exact_p"], 1 / 6)
+        self.assertEqual(whole["matched"], 1.0)
 
     def test_reservations(self):
         modal = MagicMock()

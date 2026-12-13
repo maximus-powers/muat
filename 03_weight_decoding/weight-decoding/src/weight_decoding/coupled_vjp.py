@@ -76,15 +76,16 @@ def uncoupled_layerwise_surrogate_backward(
     *,
     names: Iterable[str] | None = None,
     blocks: Sequence[Sequence[str]] | None = None,
+    normalize_blocks: bool = False,
     temperature: float = 1.0,
     reference: dict[str, Tensor] | None = None,
 ) -> Tensor:
-    """Sum independent parameter-window losses against the teacher response.
+    """Sum or average independent parameter-window losses against teacher logits.
 
     Each window varies one tensor (or one disjoint architectural block when
-    blocks is supplied) around a detached reference network. No other block's
-    emission participates in that window, removing inter-block mixed terms
-    (2 * crossChunkCovPairing in ChunkSplittingCovarianceLossStmt).
+    blocks is supplied) around a detached reference network. When
+    normalize_blocks is True, both the backpropagated objective and returned
+    detached value are the per-block mean KL.
     """
     base, keys = _parameters(student_template, names)
     groups = tuple((k,) for k in keys) if blocks is None else tuple(
@@ -97,11 +98,12 @@ def uncoupled_layerwise_surrogate_backward(
         raise ValueError("Blocks must partition the selected parameter names")
     if reference is not None:
         base.update({k: v.detach() for k, v in reference.items()})
+    scale = 1.0 / len(groups) if normalize_blocks else 1.0
     total = teacher_logits.new_zeros(())
     for group in groups:
         state = {**base, **{name: emit_param(name) for name in group}}
         output = functional_call(student_template, state, probe_inputs)
-        loss = functional_kl(output, teacher_logits, temperature)
+        loss = functional_kl(output, teacher_logits, temperature) * scale
         loss.backward()
         total = total + loss.detach()
         del state, output, loss

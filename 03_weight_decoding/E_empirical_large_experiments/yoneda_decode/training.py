@@ -102,6 +102,42 @@ def parameter_blocks(
     return tuple(tuple(group) for group in groups if group)
 
 
+def translator_step_backward(
+    model: Translator,
+    template: nn.Module,
+    probes: Batch,
+    response: Tensor,
+    target: Tensor,
+    *,
+    coupled: bool = True,
+    blocks: Sequence[Sequence[str]] | None = None,
+    reference: State | None = None,
+    temperature: float = 2.0,
+) -> Tensor:
+    """Replay tensor graphs into detached code leaves, then backward encoder once."""
+    code, slots = model.codes(response)
+    z = code.detach().requires_grad_()
+    rows = slots.detach().requires_grad_()
+
+    def emit(name: str, z: Tensor = z, rows: Tensor = rows) -> Tensor:
+        return model.decoder.emit_param(name, z, rows)
+
+    if coupled:
+        loss = coupled_layerwise_vjp_backward(
+            template, emit, probes, target, temperature=temperature
+        )
+    else:
+        loss = uncoupled_layerwise_surrogate_backward(
+            template, emit, probes, target, blocks=blocks,
+            normalize_blocks=True, temperature=temperature, reference=reference,
+        )
+    if rows.grad is None:
+        code.backward(z.grad)
+    else:
+        torch.autograd.backward([code, slots], [z.grad, rows.grad])
+    return loss
+
+
 def fit(
     template: nn.Module,
     tasks: Sequence[Task],
@@ -129,29 +165,11 @@ def fit(
         for i in torch.randperm(len(tasks)).tolist():
             task = tasks[i]
             opt.zero_grad(set_to_none=True)
-            # Replay tensor graphs into two leaves, then differentiate the
-            # shared encoder once using their accumulated adjoints.
-            code, slots = model.codes(task.response)
-            z = code.detach().requires_grad_()
-            rows = slots.detach().requires_grad_()
-
-            def emit(name: str, z: Tensor = z, rows: Tensor = rows) -> Tensor:
-                return model.decoder.emit_param(name, z, rows)
-
-            if coupled:
-                loss = coupled_layerwise_vjp_backward(
-                    template, emit, probes, task.target, temperature=2
-                )
-            else:
-                # Update every parameter block independently on every step.
-                loss = uncoupled_layerwise_surrogate_backward(
-                    template, emit, probes, task.target, blocks=blocks,
-                    temperature=2, reference=references[i],
-                ) / len(blocks)
-            if rows.grad is None:
-                code.backward(z.grad)
-            else:
-                torch.autograd.backward([code, slots], [z.grad, rows.grad])
+            loss = translator_step_backward(
+                model, template, probes, task.response, task.target,
+                coupled=coupled, blocks=blocks, reference=references[i],
+                temperature=2.0,
+            )
             nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
             opt.step()
             losses.append(loss)

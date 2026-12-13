@@ -1,6 +1,7 @@
 """Full-parameter causal language model specialization and operator rank sweep."""
 
 import copy
+from collections import Counter
 from pathlib import Path
 from statistics import mean
 
@@ -8,8 +9,15 @@ import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
 
-from .protocol import PYTHIA_REVISION, SEED
-from .reasoning import RULES, Example, examples
+from .protocol import PYTHIA_REVISION, SEED, paired_family_assignments
+from .reasoning import (
+    PROBE_TRIPLES,
+    RULES,
+    TEST_TRIPLES,
+    TRAIN_TRIPLES,
+    Example,
+    examples,
+)
 from .training import (
     Batch,
     Commit,
@@ -145,6 +153,25 @@ def cohort(
     return tasks, probes, scores
 
 
+def label_histograms() -> dict[str, dict[str, dict[str, int]]]:
+    """Record actual label distributions on probe, fit, test and full-cube splits."""
+
+    def counts(triples, rule) -> dict[str, int]:
+        hist = Counter(rule(*t) for t in triples)
+        return {str(c): int(hist.get(c, 0)) for c in range(4)}
+
+    full_cube = PROBE_TRIPLES + TRAIN_TRIPLES + TEST_TRIPLES
+    return {
+        name: {
+            "probe": counts(PROBE_TRIPLES, rule),
+            "fit": counts(TRAIN_TRIPLES, rule),
+            "test": counts(TEST_TRIPLES, rule),
+            "full_cube": counts(full_cube, rule),
+        }
+        for name, rule in RULES.items()
+    }
+
+
 def run_pythia(root: Path, commit: Commit, stamp: str) -> dict:
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -162,6 +189,8 @@ def run_pythia(root: Path, commit: Commit, stamp: str) -> dict:
     report = {
         "stamp": stamp,
         "revision": revision,
+        "rank_comparison_scope": "descriptive_three_rank_ladder",
+        "label_histograms": label_histograms(),
         "teachers": scores,
         "Base-Pythia-70M": mean(accuracy(template, {}, t) for t in test),
         "ranks": {},
@@ -169,6 +198,9 @@ def run_pythia(root: Path, commit: Commit, stamp: str) -> dict:
     for rank in (16, 64, 512):
         model, stats = fit(template, train, probes, rank, None)
         result = evaluate(model, template, train, test, stats, "Pythia-70M")
+        result["whole_base_family_assignment"] = paired_family_assignments(
+            result["assignment"]["matrix"]
+        )
         result["Yoneda-CoupledVJP"] = result["assignment"]["matched"]
         result["validation_accuracy"] = mean(
             accuracy(template, timed_decode(model, t.response)[0], t)
