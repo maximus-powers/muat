@@ -89,3 +89,23 @@ score is committed to `benchmarks/<medium>/<benchmark>.json`.
 
 For 0.2.0 training use `--sft-version 0.2.0`. The original `resume-sft`
 command still uses the original protocol.
+
+## Inspect a saved conditioning bank
+
+```bash
+modal run "$runner" --mode diagnose-sft-bank --source-run-id t2l_sft_v03_desc
+```
+
+This CPU worker mounts the volume read-only and prints JSON. It checks each
+step checkpoint against a fresh model on the meta device and replays the
+training sampler, including example draws. A schedule hash describes the
+replay. The saved Python RNG state provides a separate check at the last
+checkpoint. On restart, the saved module indices determine head construction
+and optimizer parameter order before any weights or optimizer slots load.
+
+The packed file contains development bytes. Only training task keys are
+indexed, and the worker checks for development score files by name only.
+The four transforms use the same training descriptions. Each centroid fit
+and ridge regression excludes the query family. The original bank projector
+was fitted on all training rows. These comparisons are training diagnostics
+and cannot open the development gate or authorize benchmark scoring.

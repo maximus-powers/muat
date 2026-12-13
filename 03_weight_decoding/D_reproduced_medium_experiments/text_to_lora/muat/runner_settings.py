@@ -4,6 +4,17 @@ import os
 import sys
 from pathlib import Path
 
+VALID_MODES: tuple[str, ...] = (
+    "preflight",
+    "eval-published",
+    "train-recon",
+    "train-sft",
+    "diagnose-sft-bank",
+    "resume-sft",
+    "train-generalist",
+    "resume-generalist",
+)
+
 
 def validate_run_id(run_id: str) -> None:
     if not run_id.strip() or "/" in run_id or run_id.startswith("."):

@@ -2,8 +2,8 @@
 
 `modal_runner.py` keeps only Modal wiring (image, resources, billing guard);
 each `@app.function` calls exactly one job here after `setup_import_paths()`.
-Every job writes its JSON summary under `/vol/runs/<run_id>/` and commits the
-volume through the `on_commit` callable it is given.
+Training and evaluation jobs commit through their on_commit callbacks.
+The bank diagnostic returns its report directly from a read-only mount.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from .runner_settings import VALID_MODES as VALID_MODES
 from .runtime import EXPERIMENT_ROOT, write_json_atomic
 
 RUFF_SELECT = "E9,F,I,B,UP,SIM"
@@ -440,6 +441,20 @@ def train_generalist_job(
     write_json_atomic(run_dir / "train_generalist_summary.json", summary)
     on_commit()
     return summary
+
+
+def diagnose_sft_bank_job(root: Path) -> dict[str, Any]:
+    """Inspect an existing bank without downloads, commits or scoring dev."""
+    import torch
+
+    from .runtime import install_optional_import_stubs, setup_import_paths
+    from .sft_bank_diagnostic import diagnose_sft_bank
+
+    setup_import_paths()
+    install_optional_import_stubs()
+    torch.set_num_threads(4)
+    with torch.no_grad():
+        return diagnose_sft_bank(root)
 
 
 def train_sft_job(

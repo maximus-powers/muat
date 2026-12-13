@@ -83,7 +83,7 @@ def _generate(
         if name == "origin":
             continue
         path = root / "arms" / name / "hypermod.pt"
-        hypermod = restore_hypermod(model, seed, path)
+        hypermod = restore_hypermod(model, seed, path, bind_head_order=True)
         if hypermod.scaling != 2.0 or hypermod.peft_config.use_rslora:
             raise ValueError("Adapter scale mismatch.")
         dirs[name] = {}

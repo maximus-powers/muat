@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import dataclasses
 import math
 import random
@@ -22,7 +23,9 @@ from .sft_steps import StepCheckpoint, family_tasks, sample_batch, save_atomic
 MODULES = ("q_proj", "v_proj")
 
 
-def create_model(model: Any, seed: int) -> Any:
+def create_model(
+    model: Any, seed: int, *, module_order: Mapping[str, int] | None = None
+) -> Any:
     from hyper_llm_modulator.configs import TrainingArguments
     from hyper_llm_modulator.hyper_modulator import create_hypermod
 
@@ -38,14 +41,37 @@ def create_model(model: Any, seed: int) -> Any:
         mt_lora_path=None,
         seed=seed,
     )
-    return create_hypermod(
-        argparse.Namespace(**defaults),
-        "lora",
-        model.device,
-        model,
-        list(range(model.config.num_hidden_layers)),
-        PINNED_TASK_EMB_DIM,
-    )
+
+    def construct() -> Any:
+        return create_hypermod(
+            argparse.Namespace(**defaults),
+            "lora",
+            model.device,
+            model,
+            list(range(model.config.num_hidden_layers)),
+            PINNED_TASK_EMB_DIM,
+        )
+
+    if module_order is None:
+        return construct()
+    if (
+        set(module_order) != set(MODULES)
+        or any(type(index) is not int for index in module_order.values())
+        or sorted(module_order.values()) != list(range(len(MODULES)))
+    ):
+        raise ValueError(
+            f"Incompatible SFT step checkpoint (module_order={module_order})."
+        )
+    # Keep the ordered config on this hypernetwork only. Arms share a backbone.
+    configs = model.peft_config
+    original = configs["default"]
+    ordered = copy.copy(original)
+    ordered.target_modules = sorted(module_order, key=module_order.__getitem__)
+    configs["default"] = ordered
+    try:
+        return construct()
+    finally:
+        configs["default"] = original
 
 
 def batch_rows(rows: Sequence[Mapping], device: Any, pad: int) -> dict[str, Any]:
@@ -87,7 +113,8 @@ def train_medium(
         raise ValueError("Expected a positive SFT step count.")
     # PEFT can re-enable adapter gradients when leaving disable_adapter().
     model.requires_grad_(False)
-    hypermod = create_model(model, seed).train()
+    order = checkpoint.peek_module_order() if checkpoint else None
+    hypermod = create_model(model, seed, module_order=order).train()
     params = [p for p in hypermod.parameters() if p.requires_grad]
     hierarchical_sampling = split is not None
     if hierarchical_sampling:

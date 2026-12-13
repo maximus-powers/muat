@@ -45,15 +45,6 @@ A100_RATE_USD_HR = 3.50
 VALID_BACKENDS: tuple[str, ...] = ("vllm", "hf_peft")
 DEFAULT_BENCHMARKS = "all"
 
-VALID_MODES: tuple[str, ...] = (
-    "preflight",
-    "eval-published",
-    "train-recon",
-    "train-sft",
-    "resume-sft",
-    "train-generalist",
-    "resume-generalist",
-)
 VALID_SPLIT_MODES: tuple[str, ...] = ("published", "clean_family_disjoint")
 
 
@@ -100,6 +91,7 @@ def verify_runner_ast(runner_path: Path | None = None) -> dict[str, Any]:
 
 
 _settings = _load_sibling("runner_settings")
+VALID_MODES = _settings.VALID_MODES
 _images = _load_sibling("runner_images")
 PIP_PINS = _images.PIP_PINS
 EVALPLUS_PIN = _images.EVALPLUS_PIN
@@ -152,6 +144,24 @@ def run_preflight_remote() -> dict[str, Any]:
     from muat.remote_jobs import preflight_job
 
     return _json_result(preflight_job(REMOTE_REPO_ROOT, verify_runner_ast))
+
+
+@app.function(
+    gpu=None,
+    cpu=(PREFLIGHT_CPU, PREFLIGHT_CPU),
+    memory=(PREFLIGHT_MEM_MB, PREFLIGHT_MEM_MB),
+    timeout=PREFLIGHT_TIMEOUT_SEC,
+    startup_timeout=STARTUP_TIMEOUT_SEC,
+    retries=0,
+    secrets=[],
+    volumes={"/vol": run_volume.read_only()} if run_volume is not None else {},
+)
+def run_diagnose_sft_bank_remote(source_run_id: str) -> dict[str, Any]:
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    _setup_remote_paths()
+    from muat.remote_jobs import diagnose_sft_bank_job
+
+    return diagnose_sft_bank_job(_run_dir(source_run_id, "sft"))
 
 
 @app.function(
@@ -337,6 +347,7 @@ def run_resume_generalist_remote(
 def _plan_spec(mode: str) -> tuple[str, int, float]:
     timeouts = {
         "preflight": PREFLIGHT_TIMEOUT_SEC,
+        "diagnose-sft-bank": PREFLIGHT_TIMEOUT_SEC,
         "eval-published": EVAL_PUBLISHED_TIMEOUT_SEC,
         "train-sft": TRAIN_RECON_TIMEOUT_SEC,
         "resume-sft": RESUME_SFT_TIMEOUT_SEC,
@@ -344,48 +355,39 @@ def _plan_spec(mode: str) -> tuple[str, int, float]:
         "train-generalist": GENERALIST_TIMEOUT_SEC,
         "resume-generalist": RESUME_GENERALIST_TIMEOUT_SEC,
     }
-    rate = PREFLIGHT_RATE_USD_HR if mode == "preflight" else A100_RATE_USD_HR
+    cpu_only = mode in ("preflight", "diagnose-sft-bank")
+    rate = PREFLIGHT_RATE_USD_HR if cpu_only else A100_RATE_USD_HR
     return f"run_{mode.replace('-', '_')}_remote", timeouts[mode], rate
 
 
 @app.local_entrypoint()
 def main(
-    mode: str = "preflight",
-    run_id: str = "local_run",
-    source_run_id: str = "",
-    medium: str = "gte",
-    loss: str = "factor_l1",
-    regime: str = "descriptions_only",
-    split_mode: str = "clean_family_disjoint",
-    epochs: int = 200,
-    seed: int = 42,
-    n_descs: int = 0,
-    sft_version: str = "0.3.0",
-    sft_steps: int = 0,
-    gate_medium: str = "",
-    arms: str = "all",
-    eval_arms: str = "all",
-    lr: float = 1e-4,
-    warmup_frac: float = 0.1,
-    checkpoint_every: int = 500,
-    stop_before_benchmarks: bool = False,
-    eval_benchmarks: bool = False,
-    descs_per_benchmark: int = 3,
-    eval_limit: int = 0,
-    batch_size: int = 16,
-    backend: str = "vllm",
-    benchmarks: str = DEFAULT_BENCHMARKS,
-    official_repro_receipt: str = "",
-    revision: str = "",
-    n_packs: int = 8,
-    lcb_items: int = 40,
-    lcb_revision: str = "",
-    approve_7b: bool = False,
-    study_id: str = "",
+    mode: str = "preflight", run_id: str = "local_run",
+    source_run_id: str = "", medium: str = "gte",
+    loss: str = "factor_l1", regime: str = "descriptions_only",
+    split_mode: str = "clean_family_disjoint", epochs: int = 200,
+    seed: int = 42, n_descs: int = 0,
+    sft_version: str = "0.3.0", sft_steps: int = 0,
+    gate_medium: str = "", arms: str = "all",
+    eval_arms: str = "all", lr: float = 1e-4,
+    warmup_frac: float = 0.1, checkpoint_every: int = 500,
+    stop_before_benchmarks: bool = False, eval_benchmarks: bool = False,
+    descs_per_benchmark: int = 3, eval_limit: int = 0,
+    batch_size: int = 16, backend: str = "vllm",
+    benchmarks: str = DEFAULT_BENCHMARKS, official_repro_receipt: str = "",
+    revision: str = "", n_packs: int = 8,
+    lcb_items: int = 40, lcb_revision: str = "",
+    approve_7b: bool = False, study_id: str = "",
 ) -> None:
     """Dispatch one Text-to-LoRA or MUAT drop-in experiment mode on Modal."""
     if mode not in VALID_MODES:
         raise ValueError(f"Unsupported --mode {mode!r}; use {VALID_MODES}")
+    if mode == "diagnose-sft-bank":
+        _settings.validate_run_id(source_run_id)
+        verify_runner_ast()
+        out = run_diagnose_sft_bank_remote.remote(source_run_id=source_run_id)
+        print(json.dumps(out, indent=2, sort_keys=True, allow_nan=False))
+        return
     uses_7b = mode in ("eval-published", "train-recon", "train-sft", "resume-sft")
     if uses_7b and not approve_7b:
         raise PermissionError(f"Mode {mode!r} requires --approve-7b.")
