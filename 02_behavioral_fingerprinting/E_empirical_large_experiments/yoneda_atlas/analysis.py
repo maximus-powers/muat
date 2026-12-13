@@ -168,7 +168,6 @@ class YonedaBehavioralAtlas:
             })
 
     def evaluate(self):
-        import numpy as np
         import torch
 
         from behavioral_fingerprinting import fit_yoneda_trunk_train_only

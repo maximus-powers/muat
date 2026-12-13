@@ -137,8 +137,9 @@ class RosettaProbeBank:
         if split != "train":
             raise ValueError("Only CIFAR-100 training images are eligible")
         pools: dict[tuple[str, int], list[int]] = {}
-        for idx, pair in enumerate(zip(labels, coarse, strict=True)):
-            pools.setdefault(pair, []).append(idx)
+        for idx, (lbl, grp) in enumerate(zip(labels, coarse, strict=True)):
+            # uoft-cs/cifar100 truncates fine_label 26 ("crab") to "cra".
+            pools.setdefault(({"cra": "crab"}.get(lbl, lbl), grp), []).append(idx)
         rng = random.Random(SEED)
         selected = []
         for anchor in cls.concepts:

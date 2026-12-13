@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -18,6 +19,7 @@ class Budget:
     cpu: int
     memory: int
     timeout: int
+    startup: int = 180
 
     @property
     def rate(self) -> float:
@@ -26,17 +28,17 @@ class Budget:
 
     @property
     def bound(self) -> float:
-        return (self.timeout + 30) * self.rate / 3600
+        return (self.timeout + self.startup) * self.rate / 3600
 
 
 BUDGETS = {
-    "preflight": Budget(None, 2, 8192, 600),
-    "verify-roster": Budget(None, 2, 8192, 1800),
-    "micro-gate": Budget("L40S", 2, 16384, 930),
-    "vision_embed_audio": Budget("L4", 2, 16384, 5400),
-    "llm_a": Budget("L40S", 2, 16384, 7200),
-    "llm_b": Budget("L40S", 2, 16384, 7200),
-    "analyze-atlas": Budget(None, 2, 8192, 420),
+    "preflight": Budget(None, 2, 8192, 600, 180),
+    "verify-roster": Budget(None, 2, 8192, 1800, 180),
+    "micro-gate": Budget("L40S", 2, 16384, 840, 120),
+    "vision_embed_audio": Budget("L4", 2, 16384, 5400, 300),
+    "llm_a": Budget("L40S", 2, 16384, 7200, 300),
+    "llm_b": Budget("L40S", 2, 16384, 7200, 300),
+    "analyze-atlas": Budget(None, 2, 8192, 270, 180),
 }
 
 
@@ -59,45 +61,101 @@ def route(mode: str, shard: str, approved: bool) -> str:
     return key
 
 
+def _registry_path(root: Path) -> Path:
+    override = os.getenv("MUAT_AUTHORITATIVE_BILLING_REGISTRY", "").strip()
+    if override:
+        return Path(override).resolve(strict=True)
+    anchor = Path("/home/agent/projects/muat")
+    name = "shared_project_billing_registry.json"
+    for base in (anchor, root):
+        for folder in ("milestones", ".local_agent_state"):
+            candidate = base / folder / name
+            if candidate.is_file():
+                return candidate.resolve(strict=True)
+    raise FileNotFoundError(name)
+
+
 def _dispatch(mode: str, shard: str, approved: bool):
     key = route(mode, shard, approved)
     budget = BUDGETS[key]
     root = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(root))
-    from tooling.harness.billing_guard import (
-        BatchReservationSpec,
-        ProjectBillingGuard,
-        resolve_shared_billing_registry_path,
-    )
+    from tooling.harness.billing_guard import BatchReservationSpec, ProjectBillingGuard
 
-    guard = ProjectBillingGuard(resolve_shared_billing_registry_path(root))
-    state = guard.sync_all_sources(root)
-    spec = BatchReservationSpec(STUDY, key, budget.timeout, 1, budget.rate)
+    guard = ProjectBillingGuard(_registry_path(root))
+    caps = guard.load_registry()["study_subcaps_usd"]
+    spec = BatchReservationSpec(
+        STUDY, key, budget.timeout, 1, budget.rate, float(budget.startup)
+    )
+    app_id = str(app.app_id or "")
     reservation = guard.reserve_batch(
-        spec, study_subcap_usd=state["study_subcaps_usd"][STUDY],
-        actual_worker_timeout_sec=budget.timeout, app_id=app.app_id,
+        spec, study_subcap_usd=float(caps[STUDY]),
+        actual_worker_timeout_sec=budget.timeout, app_id=app_id,
     )
     start = time.monotonic()
     ok = False
+    err = ""
     try:
         result = workers[key].remote(mode, shard)
         ok = True
         print(result)
+    except BaseException as exc:
+        err = type(exc).__name__
+        raise
     finally:
         guard.finalize_batch(
             reservation, succeeded=ok, worker_elapsed_secs=[time.monotonic() - start],
-            app_id=app.app_id,
+            app_id=str(app.app_id or app_id), error_summary=err,
         )
 
 
-def _register():
+def _run(key: str, mode: str, shard: str):
+    deadline = time.monotonic() + BUDGETS[key].timeout
+    from pipeline import execute
+
+    volume.reload()
+    return execute(mode, shard, volume.commit, deadline)
+
+
+def yoneda_preflight(mode: str, shard: str):
+    return _run("preflight", mode, shard)
+
+
+def yoneda_verify_roster(mode: str, shard: str):
+    return _run("verify-roster", mode, shard)
+
+
+def yoneda_micro_gate(mode: str, shard: str):
+    return _run("micro-gate", mode, shard)
+
+
+def yoneda_vision_embed_audio(mode: str, shard: str):
+    return _run("vision_embed_audio", mode, shard)
+
+
+def yoneda_llm_a(mode: str, shard: str):
+    return _run("llm_a", mode, shard)
+
+
+def yoneda_llm_b(mode: str, shard: str):
+    return _run("llm_b", mode, shard)
+
+
+def yoneda_analyze_atlas(mode: str, shard: str):
+    return _run("analyze-atlas", mode, shard)
+
+
+def main(
+    mode: str = "preflight", shard: str = "", confirm_gpu_approved: bool = False
+):
+    _dispatch(mode, shard, confirm_gpu_approved)
+
+
+if importlib.util.find_spec("modal") is not None:
     import modal
 
     app = modal.App("yoneda-atlas")
     volume = modal.Volume.from_name("yoneda-shared-atlas", create_if_missing=True)
-    study = Path(__file__).resolve().parent
-    package = study.parents[1] / "behavioral-fingerprinting"
-    space = study.parents[2] / "spaces" / "atlas_xray"
     image = (
         modal.Image.debian_slim(python_version="3.11")
         .apt_install("libsndfile1")
@@ -113,42 +171,38 @@ def _register():
             "HF_HUB_DISABLE_XET": "1", "OMP_NUM_THREADS": "2",
             "OPENBLAS_NUM_THREADS": "1",
         })
-        .add_local_dir(package, "/package")
-        .add_local_dir(study, "/study")
-        .add_local_dir(space, "/space")
     )
-
-    def register(key: str, budget: Budget):
-        timeout = budget.timeout
-
-        @app.function(
-            name=f"yoneda_{key.replace('-', '_')}", image=image,
-            volumes={MOUNT: volume}, gpu=budget.gpu,
-            cpu=(budget.cpu, budget.cpu), memory=(budget.memory, budget.memory),
-            timeout=budget.timeout, retries=0, max_containers=1,
-            serialized=True, scaledown_window=2,
+    study = Path(__file__).resolve().parent
+    if modal.is_local() and len(study.parents) >= 3:
+        package = study.parents[1] / "behavioral-fingerprinting"
+        space = study.parents[2] / "spaces" / "atlas_xray"
+        skip = [
+            "**/__pycache__/**", "**/*.pyc",
+            "**/.pytest_cache/**", "**/.ruff_cache/**",
+        ]
+        image = (
+            image.add_local_dir(package, "/package", ignore=skip)
+            .add_local_dir(study, "/study", ignore=skip)
+            .add_local_dir(space, "/space", ignore=skip)
         )
-        def worker(mode: str, shard: str):
-            deadline = time.monotonic() + timeout
-            from pipeline import execute
-
-            volume.reload()
-            return execute(mode, shard, volume.commit, deadline)
-
-        return worker
-
-    workers = {key: register(key, budget) for key, budget in BUDGETS.items()}
-
-    @app.local_entrypoint()
-    def main(
-        mode: str = "preflight", shard: str = "", confirm_gpu_approved: bool = False
-    ):
-        _dispatch(mode, shard, confirm_gpu_approved)
-
-    return app, workers
-
-
-if importlib.util.find_spec("modal") is not None and Path("/study") != Path(
-    __file__
-).resolve().parent:
-    app, workers = _register()
+    _FUNCS = {
+        "preflight": yoneda_preflight,
+        "verify-roster": yoneda_verify_roster,
+        "micro-gate": yoneda_micro_gate,
+        "vision_embed_audio": yoneda_vision_embed_audio,
+        "llm_a": yoneda_llm_a,
+        "llm_b": yoneda_llm_b,
+        "analyze-atlas": yoneda_analyze_atlas,
+    }
+    workers = {
+        key: app.function(
+            image=image, volumes={MOUNT: volume}, gpu=budget.gpu,
+            cpu=(budget.cpu, budget.cpu), memory=(budget.memory, budget.memory),
+            timeout=budget.timeout, startup_timeout=budget.startup, retries=0,
+            max_containers=1, scaledown_window=2,
+        )(fn)
+        for key, (budget, fn) in (
+            (k, (BUDGETS[k], _FUNCS[k])) for k in BUDGETS
+        )
+    }
+    app.local_entrypoint()(main)

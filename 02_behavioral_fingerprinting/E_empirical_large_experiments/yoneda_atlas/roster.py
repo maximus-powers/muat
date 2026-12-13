@@ -84,7 +84,9 @@ LLMS = {
             for size in ("1.5", "7")
         ],
         *_models("deepseek-ai/DeepSeek-R1-Distill-Qwen-{}B", "1.5 7"),
-        *_models("huihui-ai/Qwen2.5-{}B-Instruct-abliterated", "1.5 3 7"),
+        "Qwen/Qwen2.5-Coder-3B-Instruct",
+        "huihui-ai/Qwen2.5-0.5B-Instruct-abliterated-v3",
+        "huihui-ai/Qwen2.5-7B-Instruct-abliterated-v2",
     ],
     "llama": [
         *_models("unsloth/Llama-3.2-{}", "1B 1B-Instruct 3B 3B-Instruct"),
@@ -106,27 +108,42 @@ LLMS = {
     ],
     "phi3_olmo": [
         "microsoft/Phi-3.5-mini-instruct",
-        "allenai/OLMo-2-1124-7B",
+        "allenai/OLMo-2-0425-1B",
+        "allenai/OLMo-2-0425-1B-Instruct",
         "allenai/OLMo-2-1124-7B-Instruct",
         *_models("HuggingFaceTB/SmolLM2-{}", "360M-Instruct 1.7B 1.7B-Instruct"),
     ],
     "pythia": _models("EleutherAI/pythia-{}", "160m 410m 1.4b 2.8b"),
 }
 TOWERS = {
-    "clip": _models("openai/clip-vit-{}", "base-patch32 base-patch16 large-patch14"),
-    "siglip": _models("google/siglip-{}", "base-patch16-224 large-patch16-256"),
+    "clip": [
+        "openai/clip-vit-large-patch14",
+        "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+    ],
+    "siglip": _models(
+        "google/siglip-{}", "base-patch16-224 base-patch16-256 large-patch16-256"
+    ),
 }
 VISION = {
-    "vit": _models("google/vit-{}-224", "base-patch16 base-patch32 large-patch16"),
-    "deit": _models("facebook/deit-{}-patch16-224", "tiny small base"),
+    "vit": [
+        "google/vit-base-patch16-224",
+        "google/vit-base-patch16-224-in21k",
+        "google/vit-base-patch32-224-in21k",
+        "google/vit-base-patch32-384",
+        "google/vit-large-patch16-224-in21k",
+    ],
     "beit": ["microsoft/beit-base-patch16-224"],
     "dinov2": _models(
         "facebook/dinov2-{}",
-        "small base large with-registers-small with-registers-base",
+        "small base large with-registers-small with-registers-base "
+        "with-registers-large",
     ),
-    "resnet": _models("microsoft/resnet-{}", "18 34 50 101 152"),
-    "convnext": _models("facebook/convnext-{}-224", "tiny small base large"),
-    "swin": _models("microsoft/swin-{}-patch4-window7-224", "tiny small base"),
+    "resnet": _models("microsoft/resnet-{}", "18 34 50 152"),
+    "convnext": [
+        "facebook/convnext-small-224",
+        *_models("facebook/convnextv2-{}-1k-224", "nano tiny base large"),
+    ],
+    "swin": _models("microsoft/swin-{}-patch4-window7-224", "tiny base"),
     **TOWERS,
 }
 TEXT = {
@@ -144,8 +161,11 @@ TEXT = {
     **TOWERS,
 }
 AUDIO = {
-    "whisper": _models("openai/whisper-{}", "tiny base small"),
-    "wav2vec2": _models("facebook/wav2vec2-{}-960h", "base large"),
+    "whisper": [
+        *_models("openai/whisper-{}", "tiny base small medium large-v3-turbo"),
+        "distil-whisper/distil-small.en",
+    ],
+    "wav2vec2": ["facebook/wav2vec2-base-960h"],
     "ast": ["MIT/ast-finetuned-audioset-10-10-0.4593"],
 }
 
