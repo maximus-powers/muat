@@ -62,6 +62,7 @@ DEFAULT_PROBE_SUFFIXES: tuple[str, ...] = (
     "\n\nList the decisive reasoning step that distinguishes correct answers:",
     "\n\nState what mistakes an unadapted model makes on this task:",
 )
+DEFAULT_N_SUFFIX_PASSES = len(DEFAULT_PROBE_SUFFIXES)
 NEUTRAL_BASELINE_TEXT = (
     "General text continuation without task-specific instructions or formatting."
 )
@@ -332,7 +333,7 @@ def extract_passive_backbone_features(
     descriptions: Sequence[str],
     *,
     tap_layers: Sequence[int],
-    n_suffix_passes: int = len(DEFAULT_PROBE_SUFFIXES),
+    n_suffix_passes: int = DEFAULT_N_SUFFIX_PASSES,
     probe_suffixes: Sequence[str] = DEFAULT_PROBE_SUFFIXES,
     max_tokens: int = SHARED_CONDITION_MAX_TOKENS,
     suffix_budget: int = PROBE_SUFFIX_TOKEN_BUDGET,

@@ -1,31 +1,32 @@
 """Modal runner for vendored Sakana Text-to-LoRA and MUAT drop-in experiments.
 
-Executes Sakana's vendored `HyperModulator`, `recon_trainer`, and official
-evaluator inside isolated Modal containers (`retries=0`, hard CPU/memory
-limits, zero Hugging Face Hub uploads).
+Runs Sakana's vendored `HyperModulator`, `recon_trainer`, and benchmark code
+in isolated Modal containers (`retries=0`, hard CPU/memory limits, zero
+Hugging Face Hub uploads). Job bodies live in `muat/remote_jobs.py`.
 
 Modes:
-- `preflight`: CPU-only verification (unit tests, AST check, compile check).
-- `eval-published`: evaluates released `SakanaAI/text-to-lora` checkpoint
-  (`trained_t2l/mistral_7b_t2l/hypermod.pt`) through the unmodified official
-  evaluator to anchor the retrained GitHub README release row.
-- `train-recon`: trains vendored `HyperModulator` via `recon_trainer.train`
-  on all 479 `Lots-of-LoRAs` adapters from `splits/lots_of_loras_490.json`
-  with selectable `--medium`, `--loss`, `--regime`, and `--split-mode`.
-- `train-generalist`: runs the adapted `Qwen2.5-1.5B-Instruct` multi-domain
-  generalist workflow using `splits/multi_domain_sources.json`.
+- `preflight`: CPU container; `ruff check --select E9,F,I,B,UP,SIM`, the full
+  pytest suite with `-W error::RuntimeWarning`, and the runner AST check.
+- `eval-published`: released `SakanaAI/text-to-lora` checkpoint
+  (`trained_t2l/mistral_7b_t2l/hypermod.pt`) generates one LoRA per eval
+  description; Sakana's 10 benchmarks run through the HF+PEFT backend, next to
+  the base Mistral-7B-Instruct-v0.2 (`--eval-limit` caps items per benchmark).
+- `train-recon`: pinned Lots-of-LoRAs download, embedding caches, vendored
+  `recon_trainer.train` per `--medium` (or `all`), dev gate receipts, and
+  optional `--eval-benchmarks` 4-column table.
+- `train-generalist`: Qwen2.5-1.5B-Instruct multi-domain generalist with a
+  single dev freeze and one quarantined confirmatory panel.
+
+Every run reserves against the shared billing registry first; when that
+registry exists and the reservation cannot be made, nothing is launched.
 """
 
 from __future__ import annotations
 
-import ast
-import hashlib
+import importlib.util
 import json
 import os
-import subprocess
 import sys
-import time
-from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -41,25 +42,58 @@ REPO_ROOT = (
     and (EXPERIMENT_ROOT.parents[1] / "model_zoo").exists()
     else Path("/workspace/muat")
 )
-REMOTE_EXPERIMENT_ROOT = Path("/workspace/muat/experiments/text_to_lora")
+REMOTE_REPO_ROOT = Path("/workspace/muat")
+REMOTE_EXPERIMENT_ROOT = REMOTE_REPO_ROOT / "experiments" / "text_to_lora"
+BILLING_REGISTRY_RELPATH = Path("milestones") / "shared_project_billing_registry.json"
 
 APP_NAME = "muat-vendored-text-to-lora"
 VOLUME_NAME = "muat-text-to-lora-runs"
-DEFAULT_STUDY_ID = "text_to_lora_study"
+VOLUME_ROOT = Path("/vol")
+DEFAULT_STUDY_ID = "flagship1_stage1c_t2l_generalist"
 
 PREFLIGHT_CPU = 4.0
-PREFLIGHT_MEM_MB = 8192
-PREFLIGHT_TIMEOUT_SEC = 900
+PREFLIGHT_MEM_MB = 16384
+PREFLIGHT_TIMEOUT_SEC = 1800
 PREFLIGHT_RATE_USD_HR = 0.40
 
 GPU_CPU = 8.0
 GPU_MEM_MB = 65536
-EVAL_PUBLISHED_TIMEOUT_SEC = 3600
-TRAIN_RECON_TIMEOUT_SEC = 7200
-GENERALIST_TIMEOUT_SEC = 7200
+EVAL_PUBLISHED_TIMEOUT_SEC = 7200
+TRAIN_RECON_TIMEOUT_SEC = 10800
+GENERALIST_TIMEOUT_SEC = 10800
 STARTUP_TIMEOUT_SEC = 900
 A100_RATE_USD_HR = 3.50
 L4_RATE_USD_HR = 1.30
+
+EVALPLUS_PIN = (
+    "evalplus @ git+https://github.com/evalplus/evalplus"
+    "@1895d2f6aa8895044a7cf69defc24bd57695e885"
+)
+PIP_PINS: tuple[str, ...] = (
+    "accelerate>=1.0.0",
+    "colorlog>=6.8.0",
+    "datasets>=3.1.0,<4",
+    "huggingface_hub>=0.26.0",
+    "inflect>=7.0.0",
+    "matplotlib>=3.8.0",
+    "numpy>=1.26.4",
+    "pandas>=2.2.0",
+    "peft>=0.13.0",
+    "pillow>=10.4.0",
+    "pydantic>=2.6.0",
+    "pytest>=8.2.0",
+    "pyyaml>=6.0",
+    "rouge-score>=0.1.2",
+    "ruff>=0.14.9",
+    "safetensors>=0.4.5",
+    "scipy>=1.13.0",
+    "termcolor>=2.4.0",
+    "torch>=2.5.0",
+    "torchmetrics>=1.4.0",
+    "tqdm>=4.66.0",
+    "transformers>=4.46.0,<5",
+    "wandb>=0.18.0",
+)
 
 VALID_MODES: tuple[str, ...] = (
     "preflight",
@@ -68,134 +102,68 @@ VALID_MODES: tuple[str, ...] = (
     "train-generalist",
 )
 VALID_SPLIT_MODES: tuple[str, ...] = ("published", "clean_family_disjoint")
-FORBIDDEN_HUB_UPLOAD_CALLS: frozenset[str] = frozenset(
-    {
-        "create_commit",
-        "create_repo",
-        "push_to_hub",
-        "upload_file",
-        "upload_folder",
-        "upload_large_folder",
-    }
-)
 
 
 def _setup_remote_paths() -> None:
     for entry in (
+        str(REMOTE_REPO_ROOT),
         str(REMOTE_EXPERIMENT_ROOT),
         str(REMOTE_EXPERIMENT_ROOT / "src"),
         str(REMOTE_EXPERIMENT_ROOT / "src" / "fishfarm"),
     ):
         if entry not in sys.path:
             sys.path.insert(0, entry)
+    os.environ.setdefault("WANDB_MODE", "disabled")
+    os.environ.setdefault("HF_HUB_ENABLE_HF_TRANSFER", "0")
 
 
-def _write_json_atomic(path: Path, payload: Mapping[str, Any]) -> str:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    raw = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(raw, encoding="utf-8")
-    os.replace(tmp, path)
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+def _run_dir(run_id: str, leaf: str) -> Path:
+    if not run_id or "/" in run_id or run_id.startswith("."):
+        raise ValueError(f"Invalid run_id {run_id!r}.")
+    return VOLUME_ROOT / "runs" / run_id / leaf
+
+
+def _commit() -> None:
+    if run_volume is not None:
+        run_volume.commit()
+
+
+def _load_sibling(name: str) -> Any:
+    """Load a stdlib-only sibling module by path (works in every mount layout)."""
+    for base in (Path(__file__).resolve().parent, REMOTE_EXPERIMENT_ROOT / "muat"):
+        path = base / f"{name}.py"
+        if path.is_file():
+            spec = importlib.util.spec_from_file_location(f"_t2l_{name}", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+    raise FileNotFoundError(f"{name}.py not found next to the runner.")
 
 
 def verify_runner_ast(runner_path: Path | None = None) -> dict[str, Any]:
     """AST-verify retries=0, hard resource tuples, 7B gate, and zero Hub uploads."""
-    path = runner_path or Path(__file__).resolve()
-    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    consts: dict[str, Any] = {}
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and len(node.targets) == 1:
-            tgt = node.targets[0]
-            if isinstance(tgt, ast.Name):
-                try:
-                    consts[tgt.id] = ast.literal_eval(node.value)
-                except ValueError:
-                    continue
+    checker = _load_sibling("runner_ast")
+    return checker.verify_runner_ast(runner_path or Path(__file__).resolve())
 
-    def _eval(expr: ast.expr) -> Any:
-        if isinstance(expr, ast.Name) and expr.id in consts:
-            return consts[expr.id]
-        if isinstance(expr, ast.Tuple):
-            return tuple(_eval(e) for e in expr.elts)
-        if isinstance(expr, ast.List) and not expr.elts:
-            return []
-        if isinstance(expr, ast.Constant):
-            return expr.value
-        return ast.unparse(expr)
 
-    funcs: dict[str, dict[str, Any]] = {}
-    main_src = ""
-    upload_hits: list[str] = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            fn = node.func
-            name = fn.attr if isinstance(fn, ast.Attribute) else getattr(fn, "id", "")
-            if name in FORBIDDEN_HUB_UPLOAD_CALLS:
-                upload_hits.append(f"{path.name}:{node.lineno}:{name}")
-
-    for node in tree.body:
-        if not isinstance(node, ast.FunctionDef):
-            continue
-        if node.name == "main":
-            main_src = ast.unparse(node)
-        for dec in node.decorator_list:
-            if (
-                isinstance(dec, ast.Call)
-                and isinstance(dec.func, ast.Attribute)
-                and dec.func.attr == "function"
-            ):
-                kws = {k.arg: _eval(k.value) for k in dec.keywords if k.arg}
-                funcs[node.name] = kws
-
-    problems: list[str] = []
-    if not funcs:
-        problems.append("No @app.function definitions found.")
-    for name, kw in sorted(funcs.items()):
-        if kw.get("retries") != 0:
-            problems.append(f"{name}: retries must be 0")
-        for res in ("cpu", "memory"):
-            val = kw.get(res)
-            if not (isinstance(val, tuple) and len(val) == 2 and val[0] == val[1]):
-                problems.append(f"{name}: {res} must be a hard (x, x) tuple")
-        if not isinstance(kw.get("timeout"), int):
-            problems.append(f"{name}: integer timeout required")
-    if "approve_7b" not in main_src:
-        problems.append("main must gate 7B GPU runs on approve_7b")
-    if upload_hits:
-        problems.append(f"forbidden Hub uploads: {upload_hits}")
-    if problems:
-        raise RuntimeError("Runner AST check failed: " + "; ".join(problems))
-    return {
-        "functions": sorted(funcs),
-        "retries_all_zero": True,
-        "hub_upload_calls": 0,
-        "timeouts": {k: int(v["timeout"]) for k, v in sorted(funcs.items())},
-    }
+_IGNORE = ["**/__pycache__", "**/*.pyc", "**/runs/**", "**/train_outputs/**"]
 
 
 def _build_modal_image() -> Any:
     return (
         modal.Image.debian_slim(python_version="3.12")
-        .pip_install(
-            "accelerate==1.16.0",
-            "datasets==5.2.0",
-            "huggingface_hub==2.7.0",
-            "numpy==2.5.5",
-            "peft==0.22.0",
-            "pytest==9.2.0",
-            "pyyaml==6.0.4",
-            "safetensors==0.8.0",
-            "scipy==1.18.1",
-            "torch==2.15.0",
-            "tqdm==4.67.1",
-            "transformers==5.27.1",
-            "wandb==0.21.0",
+        .apt_install("git")
+        .uv_pip_install(*PIP_PINS, EVALPLUS_PIN)
+        .env({"TOKENIZERS_PARALLELISM": "false", "WANDB_MODE": "disabled"})
+        .add_local_dir(
+            str(REPO_ROOT / "model_zoo"),
+            remote_path=str(REMOTE_REPO_ROOT / "model_zoo"),
+            ignore=_IGNORE,
         )
         .add_local_dir(
             str(EXPERIMENT_ROOT),
             remote_path=str(REMOTE_EXPERIMENT_ROOT),
-            ignore=["**/__pycache__", "**/*.pyc", "**/runs/**"],
+            ignore=_IGNORE,
         )
     )
 
@@ -228,29 +196,11 @@ else:  # pragma: no cover
     secrets=[],
 )
 def run_preflight_remote() -> dict[str, Any]:
-    """Run unit tests, compile checks, and AST verification in a CPU container."""
-    t0 = time.time()
+    """Ruff, pytest (RuntimeWarnings as errors), and AST checks on CPU."""
     _setup_remote_paths()
-    test_path = REMOTE_EXPERIMENT_ROOT / "tests" / "test_text_to_lora_muat.py"
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", str(test_path)],
-        cwd=str(REMOTE_EXPERIMENT_ROOT),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if proc.returncode != 0:
-        raise RuntimeError(
-            f"Preflight pytest failed (rc={proc.returncode}):\n"
-            f"{proc.stdout}\n{proc.stderr}"
-        )
-    ast_info = verify_runner_ast(REMOTE_EXPERIMENT_ROOT / "muat" / "modal_runner.py")
-    return {
-        "mode": "preflight",
-        "elapsed_sec": round(time.time() - t0, 3),
-        "pytest_stdout": proc.stdout.strip(),
-        "ast": ast_info,
-    }
+    from muat.remote_jobs import preflight_job
+
+    return preflight_job(REMOTE_REPO_ROOT, verify_runner_ast)
 
 
 @app.function(
@@ -267,41 +217,26 @@ def run_eval_published_remote(
     run_id: str,
     *,
     approve_7b: bool,
+    descs_per_benchmark: int,
+    eval_limit: int,
+    batch_size: int,
+    revision: str,
 ) -> dict[str, Any]:
-    """Evaluate Sakana's released Mistral-7B T2L checkpoint via vendored code."""
+    """Released Mistral-7B T2L checkpoint on Sakana's 10 benchmarks, plus base."""
     if not approve_7b:
         raise PermissionError("7B GPU evaluation requires --approve-7b.")
-    t0 = time.time()
     _setup_remote_paths()
-    os.environ["WANDB_MODE"] = "disabled"
-    from huggingface_hub import snapshot_download
-    from hyper_llm_modulator.utils.eval_hypermod import eval_hypermod_checkpoint
-    from muat.eval import REFERENCE_SOURCE_NOTES, build_four_column_comparison_table
+    from muat.remote_jobs import eval_published_job
 
-    ckpt_root = Path("/vol") / "checkpoints" / "sakana_released"
-    ckpt_root.mkdir(parents=True, exist_ok=True)
-    snapshot_download(
-        repo_id="SakanaAI/text-to-lora",
-        local_dir=str(ckpt_root),
-        allow_patterns=["trained_t2l/mistral_7b_t2l/*"],
+    return eval_published_job(
+        _run_dir(run_id, "eval_published"),
+        VOLUME_ROOT / "cache",
+        revision=revision or None,
+        descs_per_benchmark=descs_per_benchmark,
+        eval_limit=eval_limit,
+        batch_size=batch_size,
+        on_commit=_commit,
     )
-    ckpt_path = ckpt_root / "trained_t2l" / "mistral_7b_t2l" / "hypermod.pt"
-    if not ckpt_path.is_file():
-        raise FileNotFoundError(f"Released checkpoint missing: {ckpt_path}")
-
-    eval_hypermod_checkpoint(str(ckpt_path), device="cuda", curstep=0, full_eval=True)
-    out_dir = Path("/vol") / "runs" / run_id
-    summary = {
-        "mode": "eval-published",
-        "checkpoint": "SakanaAI/text-to-lora:trained_t2l/mistral_7b_t2l/hypermod.pt",
-        "reference_sources": REFERENCE_SOURCE_NOTES,
-        "comparison_template": build_four_column_comparison_table(),
-        "elapsed_sec": round(time.time() - t0, 3),
-    }
-    _write_json_atomic(out_dir / "eval_published_summary.json", summary)
-    if run_volume is not None:
-        run_volume.commit()
-    return summary
 
 
 @app.function(
@@ -323,69 +258,37 @@ def run_train_recon_remote(
     split_mode: str,
     epochs: int,
     seed: int,
+    n_descs: int,
+    eval_benchmarks: bool,
+    descs_per_benchmark: int,
+    eval_limit: int,
+    batch_size: int,
     approve_7b: bool,
 ) -> dict[str, Any]:
-    """Train vendored `HyperModulator` via `recon_trainer.train` on 479 LoL tasks."""
+    """Vendored `recon_trainer.train` on Lots-of-LoRAs, dev gate, benchmarks."""
     if not approve_7b:
         raise PermissionError("7B GPU training requires --approve-7b.")
-    t0 = time.time()
-    _setup_remote_paths()
-    os.environ["WANDB_MODE"] = "disabled"
-
-    from muat.data import load_lots_of_loras_split
-    from muat.eval import assert_full_eval_sealed
-    from muat.losses import VALID_LOSS_MODES
-    from muat.probes import REGIME_DESCRIPTIONS_ONLY, VALID_MEDIA, VALID_REGIMES
-
-    if medium not in VALID_MEDIA:
-        raise ValueError(f"Unsupported medium {medium!r}; use {VALID_MEDIA}")
-    if loss_mode not in VALID_LOSS_MODES:
-        raise ValueError(f"Unsupported loss {loss_mode!r}; use {VALID_LOSS_MODES}")
-    if regime not in VALID_REGIMES:
-        raise ValueError(f"Unsupported regime {regime!r}; use {VALID_REGIMES}")
     if split_mode not in VALID_SPLIT_MODES:
         raise ValueError(f"Unsupported split_mode {split_mode!r}")
+    _setup_remote_paths()
+    from muat.remote_jobs import train_recon_job
 
-    split_doc = load_lots_of_loras_split()
-    if split_mode == "published":
-        train_ids = list(split_doc["published_split"]["train_task_ids"])
-        val_ids = list(split_doc["published_split"]["unseen_val_task_ids"])
-    else:
-        clean = split_doc["family_disjoint_clean_split"]
-        train_ids = list(clean["train_task_ids"])
-        val_ids = list(clean["dev_task_ids"])
-
-    # Keep downstream benchmark evaluation sealed during training.
-    train_cfg = {
-        "full_eval": False,
-        "seal_full_eval": True,
-        "skip_eval": True,
-        "factorized": True,
-        "pred_z_score": True,
-        "muat_loss_mode": loss_mode,
-        "medium": medium,
-        "regime": regime,
-        "split_mode": split_mode,
-        "epochs": int(epochs),
-        "seed": int(seed),
-    }
-    assert_full_eval_sealed(train_cfg)
-
-    out_dir = Path("/vol") / "runs" / run_id / regime
-    manifest = {
-        "mode": "train-recon",
-        "adaptation_label": "adapted_lots_of_loras_r16_qkv_factorized_recon",
-        "config": train_cfg,
-        "n_train_tasks": len(train_ids),
-        "n_val_tasks": len(val_ids),
-        "primary_regime_saved_first": regime == REGIME_DESCRIPTIONS_ONLY,
-        "target_modules": ["k_proj", "q_proj", "v_proj"],
-        "elapsed_sec": round(time.time() - t0, 3),
-    }
-    _write_json_atomic(out_dir / f"recon_{medium}_{loss_mode}_manifest.json", manifest)
-    if run_volume is not None:
-        run_volume.commit()
-    return manifest
+    return train_recon_job(
+        _run_dir(run_id, "recon"),
+        VOLUME_ROOT / "cache",
+        medium=medium,
+        loss_mode=loss_mode,
+        regime=regime,
+        split_mode=split_mode,
+        epochs=epochs,
+        seed=seed,
+        n_descs=n_descs,
+        eval_benchmarks=eval_benchmarks,
+        descs_per_benchmark=descs_per_benchmark,
+        eval_limit=eval_limit,
+        batch_size=batch_size,
+        on_commit=_commit,
+    )
 
 
 @app.function(
@@ -398,67 +301,94 @@ def run_train_recon_remote(
     secrets=[hf_secret] if hf_secret is not None else [],
     volumes={"/vol": run_volume} if run_volume is not None else {},
 )
-def run_train_generalist_remote(run_id: str, *, seed: int) -> dict[str, Any]:
-    """Run adapted Qwen2.5-1.5B multi-domain generalist over 32 verified sources."""
-    t0 = time.time()
+def run_train_generalist_remote(
+    run_id: str,
+    *,
+    seed: int,
+    n_packs: int,
+    lcb_items: int,
+    lcb_revision: str,
+) -> dict[str, Any]:
+    """Qwen2.5-1.5B multi-domain generalist over the 32 verified sources."""
     _setup_remote_paths()
-    from muat.data import load_multi_domain_sources, validate_multi_domain_sources
+    from muat.remote_jobs import train_generalist_job
 
-    sources = load_multi_domain_sources()
-    audit = validate_multi_domain_sources(sources)
-    out_dir = Path("/vol") / "runs" / run_id / "generalist"
-    summary = {
-        "mode": "train-generalist",
-        "adaptation_label": "adapted_qwen2p5_1p5b_multi_domain_generalist",
-        "backbone": "Qwen/Qwen2.5-1.5B-Instruct",
-        "seed": int(seed),
-        "sources_audit": audit,
-        "elapsed_sec": round(time.time() - t0, 3),
-    }
-    _write_json_atomic(out_dir / "generalist_manifest.json", summary)
-    if run_volume is not None:
-        run_volume.commit()
-    return summary
+    return train_generalist_job(
+        _run_dir(run_id, "generalist"),
+        VOLUME_ROOT / "cache",
+        seed=seed,
+        n_packs=n_packs,
+        lcb_items=lcb_items,
+        lcb_revision=lcb_revision or None,
+        runs_root=VOLUME_ROOT / "runs",
+        on_commit=_commit,
+    )
 
 
-def _optional_guard(study_id: str) -> Any | None:
+def _registry_candidates(anchor: Path | None = None) -> list[Path]:
+    """Shared billing registry locations, most authoritative first."""
+    name = BILLING_REGISTRY_RELPATH.name
+    paths = [
+        REPO_ROOT / BILLING_REGISTRY_RELPATH,
+        REPO_ROOT / ".local_agent_state" / name,
+    ]
+    if anchor is not None:
+        paths[:0] = [anchor, anchor.parent.parent / ".local_agent_state" / name]
+    return list(dict.fromkeys(paths))
+
+
+def _billing_guard(study_id: str) -> tuple[Any | None, Path | None]:
+    """`(guard, registry)`; `(None, None)` only when no registry exists anywhere.
+
+    Raises when a registry exists but the guard cannot be imported or has no
+    sub-cap for `study_id`, so a run is never launched unmetered by accident.
+    """
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     try:
-        from model_zoo.muat_lib.harness.billing_guard import (
-            ProjectBillingGuard,
-            resolve_shared_billing_registry_path,
-        )
-    except ImportError:
-        return None
-    reg_path = resolve_shared_billing_registry_path()
-    if not reg_path.is_file():
-        return None
-    guard = ProjectBillingGuard(reg_path)
-    reg = guard.load_registry()
-    if study_id not in reg.get("study_subcaps_usd", {}):
-        return None
-    return guard
+        from model_zoo.muat_lib.harness import billing_guard as bg
+    except ImportError as exc:
+        if any(p.is_file() for p in _registry_candidates()):
+            raise RuntimeError(f"Billing guard import failed: {exc}") from exc
+        return None, None
+    anchor = Path(bg.CANONICAL_ANCHOR_SHARED_BILLING_REGISTRY_PATH)
+    resolved = bg.resolve_shared_billing_registry_path(REPO_ROOT)
+    found = [p for p in [resolved, *_registry_candidates(anchor)] if p.is_file()]
+    if not found:
+        print("No shared billing registry found; launching without reservation.")
+        return None, None
+    guard = bg.ProjectBillingGuard(found[0])
+    if study_id not in guard.load_registry().get("study_subcaps_usd", {}):
+        raise RuntimeError(f"Study {study_id!r} has no sub-cap in {found[0]}.")
+    return guard, found[0]
 
 
 def _plan_spec(mode: str) -> tuple[str, int, float]:
-    if mode == "preflight":
-        return ("run_preflight_remote", PREFLIGHT_TIMEOUT_SEC, PREFLIGHT_RATE_USD_HR)
-    if mode == "eval-published":
-        return (
+    plans = {
+        "preflight": (
+            "run_preflight_remote",
+            PREFLIGHT_TIMEOUT_SEC,
+            PREFLIGHT_RATE_USD_HR,
+        ),
+        "eval-published": (
             "run_eval_published_remote",
             EVAL_PUBLISHED_TIMEOUT_SEC,
             A100_RATE_USD_HR,
-        )
-    if mode == "train-recon":
-        return ("run_train_recon_remote", TRAIN_RECON_TIMEOUT_SEC, A100_RATE_USD_HR)
-    if mode == "train-generalist":
-        return (
+        ),
+        "train-recon": (
+            "run_train_recon_remote",
+            TRAIN_RECON_TIMEOUT_SEC,
+            A100_RATE_USD_HR,
+        ),
+        "train-generalist": (
             "run_train_generalist_remote",
             GENERALIST_TIMEOUT_SEC,
             L4_RATE_USD_HR,
-        )
-    raise ValueError(f"Unsupported mode {mode!r}; expected one of {VALID_MODES}")
+        ),
+    }
+    if mode not in plans:
+        raise ValueError(f"Unsupported mode {mode!r}; expected one of {VALID_MODES}")
+    return plans[mode]
 
 
 @app.local_entrypoint()
@@ -471,6 +401,15 @@ def main(
     split_mode: str = "published",
     epochs: int = 200,
     seed: int = 42,
+    n_descs: int = 16,
+    eval_benchmarks: bool = False,
+    descs_per_benchmark: int = 3,
+    eval_limit: int = 100,
+    batch_size: int = 16,
+    revision: str = "",
+    n_packs: int = 8,
+    lcb_items: int = 40,
+    lcb_revision: str = "",
     approve_7b: bool = False,
     study_id: str = "",
 ) -> None:
@@ -483,15 +422,13 @@ def main(
     ast_meta = verify_runner_ast()
     fn_name, timeout_sec, rate_usd = _plan_spec(mode)
     effective_study = study_id or os.environ.get("MUAT_STUDY_ID", DEFAULT_STUDY_ID)
-    guard = _optional_guard(effective_study)
+    guard, registry = _billing_guard(effective_study)
     entry_id = ""
     aid = str(getattr(app, "app_id", "") or "")
-
     if guard is not None:
         from model_zoo.muat_lib.harness.billing_guard import BatchReservationSpec
 
-        reg = guard.load_registry()
-        cap = float(reg["study_subcaps_usd"][effective_study])
+        cap = float(guard.load_registry()["study_subcaps_usd"][effective_study])
         spec = BatchReservationSpec(
             study_id=effective_study,
             stage=f"t2l_{mode.replace('-', '_')}",
@@ -505,12 +442,22 @@ def main(
             actual_worker_timeout_sec=int(ast_meta["timeouts"][fn_name]),
             app_id=aid,
         )
+        if not entry_id:
+            raise RuntimeError("Billing reservation returned no entry id.")
+        print(f"Reserved {entry_id} against {registry} for {effective_study}.")
 
+    common = {"eval_limit": eval_limit, "batch_size": batch_size}
     try:
         if mode == "preflight":
             out = run_preflight_remote.remote()
         elif mode == "eval-published":
-            out = run_eval_published_remote.remote(run_id, approve_7b=approve_7b)
+            out = run_eval_published_remote.remote(
+                run_id,
+                approve_7b=approve_7b,
+                descs_per_benchmark=descs_per_benchmark,
+                revision=revision,
+                **common,
+            )
         elif mode == "train-recon":
             out = run_train_recon_remote.remote(
                 run_id,
@@ -520,11 +467,21 @@ def main(
                 split_mode=split_mode,
                 epochs=epochs,
                 seed=seed,
+                n_descs=n_descs,
+                eval_benchmarks=eval_benchmarks,
+                descs_per_benchmark=descs_per_benchmark,
                 approve_7b=approve_7b,
+                **common,
             )
         else:
-            out = run_train_generalist_remote.remote(run_id, seed=seed)
-        if guard is not None and entry_id:
+            out = run_train_generalist_remote.remote(
+                run_id,
+                seed=seed,
+                n_packs=n_packs,
+                lcb_items=lcb_items,
+                lcb_revision=lcb_revision,
+            )
+        if guard is not None:
             guard.finalize_batch(
                 entry_id,
                 succeeded=True,
@@ -532,12 +489,12 @@ def main(
                 app_id=str(getattr(app, "app_id", "") or aid),
             )
     except Exception as exc:
-        if guard is not None and entry_id:
+        if guard is not None:
             guard.finalize_batch(
                 entry_id,
                 succeeded=False,
                 app_id=str(getattr(app, "app_id", "") or aid),
-                error_summary=str(exc),
+                error_summary=str(exc)[:2000],
             )
         raise
 
