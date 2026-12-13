@@ -6,17 +6,23 @@ app_file: app.py
 
 # Yoneda Behavioral Atlas & Model X-Ray
 
-This directory stages a local Gradio app. Install `requirements.txt` and the
-workspace's `behavioral-fingerprinting` package at version 0.2.0 in the same
-environment. For a standalone staging directory, include the trusted
-`behavioral_fingerprinting` source package alongside `app.py`. Run
-`python app.py`. No hosting, publication or access token is required to
-explore the sample.
+The staged Gradio app loads the bundled
+[measured atlas](yoneda_atlas_summary.json) by default. It covers 131
+conditions across language models, vision, text and audio. The map uses
+a fit to all completed conditions. See the [study report](../../02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas/)
+for the separate family-held-out evaluation and its limitations.
 
-Replace the illustrative fallback by placing a trusted
-`yoneda_atlas_summary.json` from the study next to the app and restarting.
-Live and uploaded comparisons require a measured atlas. The map uses two
-PCA coordinates for display. Neighbor searches use the full embedding.
+Install `requirements.txt` and the workspace's `behavioral-fingerprinting`
+package at version 0.2.0 in the same environment. For standalone staging,
+include the trusted `behavioral_fingerprinting` source alongside `app.py`.
+Run `python app.py` locally. Exploring the atlas requires no publication
+or access token.
+
+If the measured summary is absent, the app loads the illustrative
+`sample_atlas_data.json` fallback and disables live and uploaded comparisons.
+
+The map uses two PCA coordinates for display. Neighbor searches use the
+full embedding.
 A diagnostic upload instead compares all 512 byte losses. Proximity alone
 does not identify model ancestry, distillation, safety behavior or damage.
 
