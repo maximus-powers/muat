@@ -1,0 +1,11 @@
+{
+  "num_classes": 100,
+  "per_class": 1,
+  "seed": 32,
+  "code_scale": 0.25,
+  "temperature": 2.0,
+  "kl_weight": 0.1,
+  "pullback_weight": 1.0,
+  "parameters": 865050012,
+  "split_sha256": "bd1f5106224313751982d34e2cfd8619e8747bcea0e758b2e313acee07fcdb5b"
+}
