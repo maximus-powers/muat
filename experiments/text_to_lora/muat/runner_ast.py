@@ -95,3 +95,25 @@ def verify_runner_ast(runner_path: Path | None = None) -> dict[str, Any]:
         "hub_upload_calls": 0,
         "timeouts": {k: int(v["timeout"]) for k, v in sorted(funcs.items())},
     }
+
+
+def verify_runner_hygiene() -> dict[str, Any]:
+    """Check the shared resource budget and the hash seed in both images."""
+    info = verify_runner_ast()
+    timeouts = info["timeouts"]
+    if timeouts["run_train_sft_remote"] != timeouts["run_train_recon_remote"]:
+        raise ValueError("Training workers require equal reservations.")
+    images = Path(__file__).with_name("runner_images.py")
+    tree = ast.parse(images.read_text())
+    for fn in tree.body:
+        if isinstance(fn, ast.FunctionDef) and fn.name.startswith("build_"):
+            configs = [
+                ast.literal_eval(call.args[0])
+                for call in ast.walk(fn)
+                if isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Attribute)
+                and call.func.attr == "env"
+            ]
+            if not configs or configs[-1].get("PYTHONHASHSEED") != "0":
+                raise ValueError(f"Missing deterministic hash seed in {fn.name}.")
+    return info

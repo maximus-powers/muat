@@ -207,6 +207,12 @@ or `MUAT_STUDY_ID` if your registered study differs from `text_to_lora`.
   scores every medium and the adapter-disabled base. The optional
   `--official-repro-receipt` is a volume-relative path for the released
   checkpoint column in the [comparison report](muat/recon_report.py).
+- `train-sft` compares six conditioning media using the vendored answer-only
+  SFT loss. Each run trains all six hypernetworks on the same task draws.
+  The default is 2,500 optimizer steps per medium, eight tasks per step and
+  one example per task. The frozen Mistral backbone uses rank-8 q/v adapters
+  with alpha 16. `--n-descs` defaults to one training description in this mode.
+  Dev always uses each task’s first description.
 - `train-generalist` uses the [source registry](splits/multi_domain_sources.json)
   and [prior exposure index](splits/exposed_eval_index.json). It reserves
   prompts disjoint from fit, dev and probes, seals labels during selection
@@ -248,6 +254,11 @@ modal run experiments/text_to_lora/muat/modal_runner.py \
   --official-repro-receipt runs/released_mistral7b/eval_published/eval_published_summary.json \
   --approve-7b
 
+# Functional SFT on unseen families
+modal run experiments/text_to_lora/muat/modal_runner.py \
+  --mode train-sft --run-id functional_sft --approve-7b \
+  --sft-steps 2500 --stop-before-benchmarks
+
 # Adapted Qwen2.5-1.5B multi-domain generalist
 modal run experiments/text_to_lora/muat/modal_runner.py \
   --mode train-generalist --run-id qwen1p5b_generalist --n-packs 8 --lcb-items 40
@@ -279,3 +290,66 @@ modal run --detach experiments/text_to_lora/muat/modal_runner.py \
   --mode resume-generalist --source-run-id qwen15b_generalist_10b67a8f \
   --run-id qwen15b_generalist_completion
 ```
+
+## Functional SFT protocol (0.2.0)
+
+The clean split contains 402 training tasks from 145 families and 28 dev
+tasks from 18 unseen families. The loader reuses dataset revisions in the
+source registry and resolves missing dataset commits on first use. It saves
+the resulting lock in the volume cache and each run’s `dataset_revisions.json`.
+Each task contributes up to 128 distinct training examples or four validation
+examples from the first 256 distinct usable rows. `--regime support_examples`
+reserves one additional example per task. The split excludes normalized
+problem stems and 13-grams shared across support, training and evaluation.
+Chat sequences retain up to 512 tokens, reserving space for the response.
+
+`muat_probes_concat` concatenates four normalized final-layer contrasts.
+`muat_probes` averages the same four vectors. `passive_backbone_concat` uses
+the same sequence lengths and forward counts. All three projections fit
+training tasks only. The remaining inputs are GTE, a fixed derangement
+within each split and the training mean. The base model runs without adapters.
+
+The [gate](muat/sft_gate.py) averages the 28 × 28 answer NLL matrix over
+both family axes. Matched NLL must beat the base, constant and shuffled
+controls. The specificity margin must be positive with one-sided p < 0.05
+over 10,000 full family permutations. Every effective update norm must exceed
+1e-6 and mean pairwise cosine must be below 0.995. Nonfinite losses or
+unequal trainable counts invalidate the run.
+
+The runner saves `hypermods/<medium>/hypermod.pt`, frozen projectors,
+`sft_dev_gate_receipts.json` and `train_sft_summary.json` under
+`runs/<run_id>/sft/`. To request full vLLM scoring, replace
+`--stop-before-benchmarks` with `--eval-benchmarks` and supply
+`--official-repro-receipt` as a volume-relative path to an exact upstream
+evaluation summary. The selected `--gate-medium` defaults to
+`muat_probes_concat` and must pass before benchmark scoring begins.
+
+### Continue an interrupted functional SFT run
+
+Use `resume-sft` when the four experimental hypernetworks and three projectors
+are complete and neither synthetic control has a checkpoint. Supply a fresh
+output ID. The source directory stays read-only. The runner compares dataset
+revisions, refits each projector and checks that every tensor differs by at
+most 1e-6 before using the saved projection. A missing artifact, invalid
+tensor, head-order mismatch or nonfinite score invalidates the run.
+
+```bash
+modal run experiments/text_to_lora/muat/modal_runner.py \
+  --mode resume-sft --source-run-id t2l_sft_clean_b7de1c44 \
+  --run-id t2l_sft_continued --approve-7b --stop-before-benchmarks
+```
+
+The runner scores the base and four restored media once, then commits
+`sft_resumed_prebranch_dev.json` with the task and family losses, diversity
+statistics and checkpoint digests. Only `muat_probes_concat` can authorize
+evaluation. It must beat the base on matched NLL and clear the margin,
+permutation and diversity thresholds above. A tie fails. If any check fails,
+the summary records `early_dev_stop_necessary_condition_failed` and lists
+both controls as unevaluated.
+
+Otherwise, the runner trains `shuffled` and `constant` from scratch for
+2,500 steps each with seed 42 and reuses the five saved score matrices in
+the full gate. To allow OpenBookQA after a pass, replace
+`--stop-before-benchmarks` with `--eval-benchmarks --benchmarks openbookqa`
+and supply the exact upstream receipt described above. All new artifacts
+go under `runs/<run_id>/sft/` on the volume.
