@@ -1,6 +1,6 @@
 name = "foundations"
 version = "0.1.0"
-defaultTargets = ["ProbeTomography", "SymmetryCollapse", "AdditiveSuperposition", "ComputeLeverage", "MuatSynthesis", "MuatExtensions"]
+defaultTargets = ["ProbeTomography", "SymmetryCollapse", "AdditiveSuperposition", "ComputeLeverage", "MuatSynthesis", "MuatExtensions", "ClassicalGeometry"]
 
 [[require]]
 name = "mathlib"
@@ -30,3 +30,6 @@ srcDir = "MuatSynthesis"
 [[lean_lib]]
 name = "MuatExtensions"
 srcDir = "extensions"
+
+[[lean_lib]]
+name = "ClassicalGeometry"
