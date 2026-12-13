@@ -27,6 +27,8 @@ Predicting a capability score, reconstructing parameter tensors and emitting wor
 
 ## A discriminating experiment
 
+With a modulator depending only on the singular values, the formal bridge is invariant under paired singular-vector sign changes and rotations inside repeated-value blocks. An external change of weight coordinates transforms its output equivariantly. These are algebraic controls for testing a fitted decoder. [Spectral bridge identities](../../01_foundations/B_theory/ClassicalGeometry/Bridge.lean)
+
 Fit the bridge and choose rank on training anchors. Break out same-family, cross-architecture, cross-family and cross-modal transfer wherever a receiving parameterization is defined. Test sign flips and rotations inside repeated-singular-value blocks, compare the transformed weight tensors, and evaluate held-out realized functions. Report projection residual, adapter rank and behavioral error separately. Low reconstruction error alone gives little information about a poorly represented but behaviorally important direction.
 
 ## Local reading copies

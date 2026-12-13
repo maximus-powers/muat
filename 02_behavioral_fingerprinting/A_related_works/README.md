@@ -30,6 +30,8 @@ Two subjects can agree on every item in a probe bank and disagree on the next in
 
 ## A discriminating experiment
 
+For distance-valued anchors, an anchor within $h$ of a subject and panel discrepancy at most $\delta$ imply a subject distance at most $\delta+2h$. Applying this bound to a learned fingerprint requires a distance interpretation and a coverage estimate. [Finite-probe theorem and sharp example](../../01_foundations/B_theory/ClassicalGeometry/Probes.lean)
+
 Freeze the capability labels and lineage split. Use independent examples for probe fitting, calibration and final evaluation. Compare random, coverage-based, design-based and adaptive selection at equal subject forward passes, including selection-time queries. Alongside average accuracy, report the largest held-out behavioral gap between pairs with indistinguishable signatures. Repeat under function-preserving hidden-unit permutations and different quantizations with the output-label correspondence fixed.
 
 ## Local reading copies

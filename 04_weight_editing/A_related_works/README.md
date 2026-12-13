@@ -28,6 +28,8 @@ Specify the requested change, the behaviors that should follow from it, and a se
 
 ## A discriminating experiment
 
+For the measured linearization $J$, the pullback form has kernel exactly $\ker J$. A direction can be invisible to the selected measurements even with trivial gauge symmetry. Preserving the bank therefore needs an independent behavioral check. [Pullback kernel and counterexample](../../01_foundations/B_theory/ClassicalGeometry/Pullback.lean) · [Rank-one inverse formula](../../01_foundations/B_theory/ClassicalGeometry/Kernel.lean)
+
 Freeze an estimation bank and keep an independent preservation bank, paraphrases and logically dependent questions. Replay the same edit sequence in multiple orders at the same rank and regularization. Compare frozen covariance, refreshed covariance and a batch refit. Measure solver residual, update norm, actual held-out drift and prior edit retention by lag and domain. Pooling across domains can hide the cost of preserving a less represented group.
 
 ## Local reading copies
