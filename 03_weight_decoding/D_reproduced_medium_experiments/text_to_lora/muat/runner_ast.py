@@ -75,6 +75,14 @@ def verify_runner_ast(runner_path: Path | None = None) -> dict[str, Any]:
     if not funcs:
         problems.append("No @app.function definitions found.")
     for name, kw in sorted(funcs.items()):
+        if name == "run_diagnose_sft_bank_remote":
+            if kw.get("gpu", "missing") is not None or kw.get("secrets") != []:
+                problems.append(f"{name}: require CPU only and no secrets")
+            mount = "{'/vol': run_volume.read_only()}"
+            if kw.get("volumes") not in (
+                mount, f"{mount} if run_volume is not None else {{}}"
+            ):
+                problems.append(f"{name}: /vol must be read-only")
         if kw.get("retries") != 0:
             problems.append(f"{name}: retries must be 0")
         for res in ("cpu", "memory"):

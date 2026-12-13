@@ -1,5 +1,67 @@
 # weight-decoding
 
-Fit a weighted ridge map, condition a weight autoencoder, or evaluate low-rank adapter reconstruction errors. See `regression.ridge_dual`, `conditioning.condition` and `adapter_losses.effective_update_mse_lowrank`.
+Fit a weighted ridge map, condition a weight autoencoder, or evaluate low-rank
+adapter reconstruction errors. See `regression.ridge_dual`,
+`conditioning.condition` and `adapter_losses.effective_update_mse_lowrank`.
 
-Install with `python -m pip install -e .` from this directory. Run `python -m pytest -q tests`. Run `python ../C_controlled_small_experiments/adapter_reconstruction.py` for the reference condition. Pass `--config configs/adapter_reconstruction_rank.json` to change only `rank`.
+Install with `python -m pip install -e .` from this directory. Run
+`python -m pytest -q tests`. Run
+`python ../C_controlled_small_experiments/adapter_reconstruction.py` for the
+reference condition. Pass `--config configs/adapter_reconstruction_rank.json`
+to change only `rank`.
+
+## Full-weight decoding
+
+Use `build_stratified_cifar_probe_bank` with a CIFAR training dataset and a
+deterministic tensor transform. It returns images, labels and a SHA-256
+digest over indices, labels and image values. Fit
+`TrainOnlyBehavioralCodeProjector` once on training-network logits shaped
+`[subjects, probes, classes]`. Call `transform` on each later fold with the
+same probe order. The projector standardizes features using training statistics,
+retains observed singular directions and pads unused coordinates with zeros.
+Class confidence averages winning probabilities by predicted class, with zero
+for a class the subject never predicts.
+Each nonzero code has a target RMS of 0.25.
+
+`differentiable_tokens_to_params` inverts normalized SANE tokens using the
+reference state layout and training layer statistics.
+`functional_kl_distillation_loss` evaluates complete classifiers with dropout
+disabled. `classifier_head_functional_kl_loss` evaluates decoded classifier rows
+on cached penultimate features. Both average temperature-scaled KL over
+subjects and images.
+
+Pass **unconditioned** training anchors and their corresponding codes to
+`conditioned_sample_models` with the upstream joint sampler. For direct
+evaluation use `reconstruct_subject_weights` with an encoded subject dataset.
+
+The [CNN](configs/sane_v02_functional_cnn.json) and
+[ResNet](configs/sane_v02_functional_resnet.json) settings drive the
+[SANE comparison](../D_reproduced_medium_experiments/sane/README.md).
+Its preflight runs the integration test against the pinned CNN3 and tokenizer.
+
+## Behavioral conditioning
+
+With a frozen causal language model in evaluation mode, call
+`extract_behavioral_probe_features(model, tokenizer, descriptions)` and
+`extract_matched_passive_features` with identical arguments. Both return a
+feature matrix and the same ordered sequence lengths. The passive control
+uses neutral suffixes on the same forward schedule. Each batch contains
+up to eight pairs by default. The active representation concatenates
+four suffix blocks, each with three normalized hidden-state differences
+and a 64-value next-token distribution summary. Use
+`probe_mode="v02_lastlayer"` for a final-layer-only suffix representation.
+
+For support conditioning, call `clip_condition` with all tokenizers and a
+held-out `(stem, answer)` pair. Supply the returned description and support
+fields to both extractors via `descriptions` and `support_examples`. Use
+`conditioning_text` to give the text encoder the same clipped span. The
+active representation appends a final answer contrast, mean log-probability
+gain and the 10th, 50th and 90th percentiles of token NLL reduction.
+
+Fit `SubspaceConsistentProjector.fit_train_only(train_features)` once, then
+apply the frozen module to all splits. It masks dead coordinates, dampens
+low-variance axes and returns exact zeros beyond the retained rank. With
+centered data, 1,024 retained axes require at least 1,025 independent rows.
+
+The [description](configs/t2l_sft_v03_descriptions.json) and
+[support](configs/t2l_sft_v03_support.json) recipes differ only in regime.

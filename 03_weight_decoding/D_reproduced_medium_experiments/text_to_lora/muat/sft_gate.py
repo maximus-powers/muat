@@ -8,7 +8,7 @@ from statistics import fmean
 from typing import Any
 
 from .eval import assignment_permutation_pvalue, verify_trainable_param_parity
-from .probes import SFT_TRAINED_MEDIA
+from .probes import SFT_TRAINED_MEDIA, SFT_V03_TRAINED_MEDIA
 
 Matrix = Sequence[Sequence[float]]
 CONTROLS = ("origin", "constant", "shuffled")
@@ -58,7 +58,10 @@ def sft_gate(
     counts: Mapping[str, int],
     seed: int = 42,
 ) -> dict[str, Any]:
-    roster = set(SFT_TRAINED_MEDIA)
+    media = SFT_TRAINED_MEDIA
+    if "muat_probes_lastlayer" in counts:
+        media = SFT_V03_TRAINED_MEDIA
+    roster = set(media)
     if set(counts) != roster or set(diversity) != roster:
         raise ValueError("Incomplete trained roster.")
     if set(losses) != roster | {"origin"} or min(counts.values()) <= 0:
@@ -69,7 +72,7 @@ def sft_gate(
         matrix = family_matrix(values, groups)
         scores[name] = {"family_nll": matrix, **specificity(matrix, seed)}
     best_control = min(scores[name]["matched_nll"] for name in CONTROLS)
-    for name in SFT_TRAINED_MEDIA:
+    for name in media:
         score = scores[name]
         stats = diversity[name]
         if not all(math.isfinite(x) for x in stats.values()):
@@ -86,5 +89,5 @@ def sft_gate(
         "families": list(dict.fromkeys(groups)),
         "trainable_param_parity": parity,
         "media": scores,
-        "gate_passed": {m: scores[m]["passed"] for m in SFT_TRAINED_MEDIA},
+        "gate_passed": {m: scores[m]["passed"] for m in media},
     }

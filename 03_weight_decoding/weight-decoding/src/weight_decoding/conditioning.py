@@ -39,13 +39,15 @@ def canonicalize(model):
 
 
 @torch.no_grad()
-def sense(model, images, covariance=False):
+def sense(model, images, covariance=False, *, penultimate=None):
     """Retain small factors X for Σ = XᵀX / n rather than dense Grams."""
     factors, handles = {}, []
     modules = dict(model.named_modules())
 
     def capture(layer, args):
-        x = args[0][:8]
+        x = args[0] if penultimate is not None else args[0][:8]
+        if penultimate is not None and layer is model.fc:
+            penultimate.append(x.detach().cpu())
         if isinstance(layer, nn.Conv2d):
             x = F.unfold(
                 x, layer.kernel_size, layer.dilation, layer.padding, layer.stride
@@ -57,6 +59,8 @@ def sense(model, images, covariance=False):
             x = F.pad(x, (0, 1), value=1)
         factors[layer] = x
 
+    if penultimate is not None and not covariance:
+        raise ValueError("Penultimate features require activation capture")
     if covariance:
         for layer in modules.values():
             if isinstance(layer, (nn.Conv2d, nn.Linear)):
@@ -93,7 +97,12 @@ def condition(module, code):
         return
 
     def fuse(layer, inputs, z):
-        return z + code[:, None, :].to(z)
+        offsets = code.to(z)
+        if len(offsets) == 1:
+            offsets = offsets.expand(z.size(0), -1)
+        if offsets.shape != (z.size(0), z.size(-1)):
+            raise ValueError("Expected one code or one per encoder input")
+        return z + offsets[:, None, :]
 
     handle = module.model.encoder_comp.register_forward_hook(fuse)
     try:
@@ -138,14 +147,15 @@ def window_loss(delta, positions, factors, scales, starts):
 
 
 @contextmanager
-def reconstruction(module, penalty):
+def reconstruction(module, penalty, *, clean_target=None):
     if penalty is None:
         yield
         return
 
     def augment(layer, args, kwargs, losses):
         # Only the second view is in the canonical activation coordinates.
-        delta = (kwargs["y"] - kwargs["t"]).chunk(2)[1]
+        target = kwargs["t"].chunk(2)[1] if clean_target is None else clean_target
+        delta = kwargs["y"].chunk(2)[1] - target
         with torch.autocast(device_type=delta.device.type, enabled=False):
             losses["loss/loss"] = losses["loss/loss"] + penalty(delta.float())
 

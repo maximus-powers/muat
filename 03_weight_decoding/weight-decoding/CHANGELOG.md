@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Added stratified CIFAR training probes, train-only behavioral calibration
+  and conditioned full-network sampling and reconstruction.
+- Added differentiable SANE unpacking, whole-classifier and classifier-head
+  distillation, and optional penultimate feature capture.
+- Added frozen causal language model suffix contrasts, a passive control
+  with a matched forward schedule and the train-only
+  `SubspaceConsistentProjector` for Text-to-LoRA. The two recipes condition
+  on descriptions alone or include support examples.
+
 ## 0.1.0
 
 First standalone packaging of existing research methods. Study revisions and results are recorded in the corresponding experiment changelogs.

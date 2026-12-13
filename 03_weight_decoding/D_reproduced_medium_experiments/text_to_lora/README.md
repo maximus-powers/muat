@@ -327,6 +327,196 @@ Continuation outputs are on Modal volume `muat-text-to-lora-runs` under
 
 </details>
 
+### Behavioral probes in functional SFT (0.3.0)
+
+**The sole predeclared decision arm, `muat_probes`, failed the family
+assignment test** ($p = 0.243876$, required $p < 0.05$). This incomplete
+five-arm development comparison covers four trained hypernetworks and the
+adapter-disabled base, `origin`. We reused the 0.2.0 development set of 28 tasks
+in 18 families unseen during training. These results therefore provide
+no independent confirmation.
+
+Modal preempted `passive_backbone` and `constant`. Their last saved steps
+were **2,000 / 4,000** and **2,500 / 4,000**, respectively. Both remain
+unevaluated. Neither missing result could change the decision arm's
+assignment test. The study ended without recovering those runs or
+finalizing the seven-arm comparison. Benchmarks stayed closed
+(`benchmarks_opened = false`). Zero downstream items were scored in 0.3.0.
+
+#### Adapted SFT recipe
+
+Each hypernetwork had 55,424,000 trainable parameters and a budget of
+4,000 steps. At each step, hierarchical sampling drew 8 distinct families
+uniformly from 145 training families, then 1 task per family from the
+402 training tasks, followed by a description and answer example per task.
+Training used `n_descs = 4`, `lr = 1e-4`, `weight_decay = 1e-3`,
+`warmup_frac = 0.10` and `equally_weight_sample = True`. With
+`use_rslora = False`, training, PEFT and vLLM share the scale
+`alpha / r = 16 / 8 = 2.0`.
+
+The released checkpoint's [args.yaml](https://huggingface.co/SakanaAI/text-to-lora/blob/6e571eda2188b216f027263cd28c99c0fdcf2fa3/trained_t2l/mistral_7b_t2l/args.yaml)
+specifies `batch_size = 4`, `n_descs_per_ds = 128`, `lr = 2.5e-5`,
+`weight_decay = 0.01` and `warmup_frac = 0.2`. Its
+[adapter configuration](https://huggingface.co/SakanaAI/text-to-lora/blob/6e571eda2188b216f027263cd28c99c0fdcf2fa3/trained_t2l/mistral_7b_t2l/adapter_config.json)
+sets `use_rslora = True`.
+
+Only `descriptions_only` ran. In the optional `support_examples` regime,
+[`sft_data.partition`](muat/sft_data.py) reserves the first eligible row
+for support. This changes which items remain for scoring, so the two
+regimes would not give an item-paired one-shot comparison.
+
+The shared bank used matched backbone input schedules (`matched = true`),
+each with 13,088 sequences and 610,448 unpadded tokens in identical ordered
+sequence lengths (832 batched backbone calls per schedule at `batch_pairs = 8`).
+The training-only projectors for
+`muat_probes`, `muat_probes_lastlayer` and `passive_backbone` each retained
+rank 1,024. The last-layer ablation drops both intermediate taps (−16 and
+−8) and the 64-feature predictive distribution-shift summary per suffix.
+Its result cannot isolate the contribution of either change.
+
+#### Does the adapter distinguish its assigned family?
+
+Averaging the 28 × 28 task NLL matrix within families on both axes gives
+an 18 × 18 matrix. Matched NLL averages its diagonal. Off-family NLL
+averages all other cells. The margin is off-family minus matched NLL,
+computed before rounding. Hits count random family bijections with mean
+NLL at least as low as the diagonal over 10,000 draws (seed 42, fixed
+points allowed). The one-sided assignment test measures specificity
+against random pairings. It does not test superiority over another arm.
+
+| Arm | Matched NLL | Off-family NLL | Margin | Hits | One-sided $p$ | Mean cosine | Min norm | Mean training loss |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `muat_probes` | 1.158930 | 1.181207 | +0.022277 | 2,438 | 0.243876 | 0.910347 | 21.573221 | 2.141786 |
+| `gte` | 1.102040 | 1.152887 | +0.050847 | 58 | 0.005899 | 0.887532 | 19.542087 | 2.122067 |
+| `muat_probes_lastlayer` | 1.169151 | 1.158262 | -0.010889 | 6,590 | 0.659034 | 0.919121 | 19.598351 | 2.139898 |
+| `shuffled` | 1.172125 | 1.129096 | -0.043030 | 9,876 | 0.987601 | 0.883507 | 19.975797 | 2.121953 |
+| `origin` | 11.485731 | 11.485731 | 0.000000 | 10,000 | 1.000000 | — | — | — |
+
+For `muat_probes`, the positive margin still gave
+$p = (2{,}438 + 1) / 10{,}001 = 0.243876$. The text encoder `gte` passed
+**only the assignment-specificity component** with 58 hits in 10,000 draws
+($p = (58 + 1) / 10{,}001 = 0.005899$). It was a reference arm and could
+not replace the predeclared decision arm.
+
+**All 18 families are primary.** On matched NLL, `muat_probes` and `gte`
+each won 9 / 18 families. The mean difference (MUAT − GTE) was **+0.056890**
+(1.158930 versus 1.102040), favoring GTE. As a leave-one-family sensitivity
+check, omitting `detoxifying_lms` (difference +1.145330) changes the mean
+to −0.007136 over the remaining 17 families.
+
+#### Training-bank retrieval and spectrum
+
+A read-only CPU diagnostic examined the retained top 1,024 coordinates
+of 1,608 descriptions from 402 training tasks in 145 families. Of these,
+74 families contained multiple tasks. The packed file included development
+data (`packed_file_contains_dev_bytes = true`), but the diagnostic read
+only training keys (`accessed_dev_keys_count = 0`). The initial PCA basis
+used all 1,608 training rows. Each fold excluded the query family when
+fitting the task-centroid basis and ridge map. These are training-bank
+measurements, with no independent test of unseen-family generalization.
+
+For `muat_probes`, a ridge coefficient of 0.001 gives a global bound of
+$\sqrt{1001}$ (31.64×) on the ratio of the largest whitening weight to
+the smallest. The ratio over retained axes was 22.65×. The first-to-last
+RMS ratio of the unwhitened principal scores was 32.43×. Before whitening,
+the first 16, first 64 and last 512 coordinates held 46.24%, 67.95% and 6.51% of the
+energy, respectively. In the saved whitened representation (`current`),
+the corresponding shares were 2.17%, 8.56% and 41.07%.
+
+Leave-one-description-out (LODO) retrieval compares each query with the
+mean of the other three description positions for every task. The LODO
+cosine margin compares the correct task with the average over other
+families. The half-split margin compares matched and mismatched family
+centroids built from disjoint description halves. Top-1 accuracy weights
+families equally across all 402 candidates or restricts candidates to the
+query family for the 74 multi-task families. Between-family energy is the
+fraction of centered squared variation attributable to family means.
+
+| Bank | Transform | Between-family energy | LODO margin | Half-split margin | 402-way top-1 | Within-family top-1 |
+|---|---|---:|---:|---:|---:|---:|
+| `gte` | Reference | 37.80% | 0.2224 | 0.2160 | 70.36% | 84.52% |
+| `passive_backbone` | `current` | 12.64% | 0.1465 | 0.2031 | 63.70% | 78.28% |
+| `muat_probes` | `current` | 12.62% | 0.1737 | 0.2314 | 70.97% | 82.36% |
+| `muat_probes` | `sphere_only` | 13.14% | 0.1771 | 0.2410 | 70.73% | 81.47% |
+| `muat_probes` | `unwhitened_sphere` | 31.78% | 0.4387 | 0.5638 | 43.14% | 71.44% |
+| `muat_probes` | `centroid_unwhitened_sphere` | 38.51% | 0.4877 | 0.6067 | 37.88% | 67.47% |
+
+Normalizing row lengths alone (`sphere_only`) changed retrieval little.
+Undoing whitening before normalization increased both family margins,
+yet 402-way retrieval fell from 70.97% to 43.14%. Projecting onto the
+task-centroid span before normalization reduced it further to 37.88%.
+Within-family retrieval also fell. Stronger family separation came at
+the expense of task identification, so the prespecified consistency
+check failed and no follow-up SFT run was launched. These measurements
+cannot establish that whitening caused the SFT outcome.
+
+#### Checkpoint restart and replay
+
+Both container images already set `PYTHONHASHSEED=0`. On restart, workers
+`ap-RD8cUiQsEuFl2O9S4Qnc9o` and `ap-nlVOnv82Sh1ama2st4IvyQ` raised
+`Incompatible SFT step checkpoint.` The error combined several checks.
+Neither worker logged the restarted container's fresh `module_to_int`
+mapping, so the historical cause remains uncertain.
+
+Offline CPU replay checked all six `step_ckpt.pt` files. Each passed
+`identity_matches`, `step_in_range`, `losses_len_matches`,
+`norms_len_matches`, `saved_order_matches_heads` and
+`checkpoint_py_rng_matches_replay`. Only `module_order_matches` failed in
+replay. All six records showed the same reversal between
+`saved_module_order = {"q_proj": 0, "v_proj": 1}` and
+`fresh_module_to_int = {"q_proj": 1, "v_proj": 0}`.
+
+Revision `e4ee4f32` makes [`StepCheckpoint`](muat/sft_steps.py) identify
+each failed predicate. The [training code](muat/sft_training.py) now
+reads and binds the saved `module_order` before constructing the
+hypernetwork and optimizer, preserving head and parameter order before
+restoring weights and optimizer state. The interrupted runs were not
+resumed with this change.
+
+#### Execution records and SHA-256 digests (0.3.0)
+
+Bank preparation and training used
+`0f4de41b8a0df68bf262da0657a7cc8585304b79` under
+`/vol/runs/t2l_sft_v03_desc_0f4de41/sft/`. The read-only diagnostic used
+`e4ee4f321e1129d781ba3e745f1c1d283d60beee`.
+
+| Modal application | Work |
+|---|---|
+| `ap-R98qmu2fRW8MGmPuAboINh` | Shared bank and `origin` |
+| `ap-Z8wSNnvJeJgPlemVB5oi0J` | `gte`, `muat_probes` |
+| `ap-RD8cUiQsEuFl2O9S4Qnc9o` | `muat_probes_lastlayer`, `passive_backbone` |
+| `ap-nlVOnv82Sh1ama2st4IvyQ` | `shuffled`, `constant` |
+| `ap-7Cs3JjDdL9RYDtDQ1UNvY3` | Training-bank diagnostic and checkpoint replay |
+
+<details>
+<summary>Bank, diagnostic and trained-arm digests</summary>
+
+The bank identifier hashes the manifest serialized with
+`json.dumps(manifest, sort_keys=True)`. The file digest covers the stored
+bytes. All six checkpoint replays shared the same sampling schedule.
+
+| Record | SHA-256 |
+|---|---|
+| Canonical manifest (`bank_sha256`) | `f5f2f0c773716b9056771d09129d4990f5f403004528cb801c13b81b7ded1092` |
+| `bank/conditioning_manifest.json` | `de821b3eb7e8607a78002fc2d626a9ee0712423d5b3003eefab2403355f8b68a` |
+| `bank/dataset_revisions.json` | `9867e1e43c60938148e77735fdd658b326e56976792061a708979a84c365d146` |
+| `bank/origin_dev.json` | `2e971677bb2bb484db07ddd544d58bd9d850a613c545ff950df766dea7310c6b` |
+| Diagnostic stdout JSON (without trailing newline) | `6fdd082e94acf1f77ff0fb4ab2103e27c68ce5c2ce82ac28539d478d892da02e` |
+| Normalized JSON (with trailing newline) | `b10e49c15d98c03c260a5a513d019d88ecc69a60b98292d436ee92a84c016b8f` |
+| `sampling_schedule_sha256` | `4c3461c2e136821a3fe58fe143d439d977e6f23176bb9acea71d4eedd6fcb257` |
+
+Each completed arm's `arms/<arm>/dev_eval.json` records the SHA-256 of
+its corresponding `hypermod.pt` in `hypermod_sha256`.
+
+| Arm | `dev_eval.json` SHA-256 | `hypermod.pt` SHA-256 |
+|---|---|---|
+| `muat_probes` | `b2bbaf27cd8c4f726fdf5629454ad85f2be1bdce34236b66b4ad66ae2575e0ea` | `37e5de53bb3a3e56a41c651ab2388788770da3c31e48c390339b39a68c6a73ae` |
+| `gte` | `c84344fa5bc48013eaa1797347f35cd61ccf6540f49c4d627a0f29c68b04f2fb` | `019ea007ea42e6257fe9a87a8361037a4656bc7c17de09dd933ce1f18e23c398` |
+| `muat_probes_lastlayer` | `ddb949beecb6fff53fca8824dd52b1515efe977c1b5dcc45f9a68109b07e9f12` | `0b2693569218395a09370e68273e8caeafe6cfe1782418a91cf27454e7f887e5` |
+| `shuffled` | `1c6c98af7bfcba238325afb18454b05db27e396b31207baa48bb12555418f599` | `b18e56e353505a72263716fae0c8e3b3d2a62552ca92b9e0b983020f037cb182` |
+
+</details>
+
 ## Usage
 
 Run the commands below from the repository root with an authenticated Modal
@@ -349,12 +539,10 @@ or `MUAT_STUDY_ID` if your registered study differs from `text_to_lora`.
   scores every medium and the adapter-disabled base. If supplied,
   `--official-repro-receipt` gives the volume-relative path for the released
   checkpoint column in the [comparison report](muat/recon_report.py).
-- `train-sft` compares six conditioning media using the vendored answer-only
-  SFT loss. Each run trains all six hypernetworks on the same task draws.
-  The default is 2,500 optimizer steps per medium, eight tasks per step and
-  one example per task. The frozen Mistral backbone uses rank-8 q/v adapters
-  with alpha 16. `--n-descs` defaults to one training description in this mode.
-  Dev always uses each task’s first description.
+- `train-sft` defaults to the [0.3.0 functional protocol](SFT.md) with
+  six conditioning media, four training descriptions per task, 4,000 steps
+  and resumable independent workers. Development uses the first description.
+  Use `--sft-version 0.2.0` for the original 2,500-step comparison.
 - `train-generalist` uses the [source registry](splits/multi_domain_sources.json)
   and [prior exposure index](splits/exposed_eval_index.json). It reserves
   prompts disjoint from fit, dev and probes, seals labels during selection
@@ -399,7 +587,7 @@ modal run experiments/text_to_lora/muat/modal_runner.py \
 # Functional SFT on unseen families
 modal run experiments/text_to_lora/muat/modal_runner.py \
   --mode train-sft --run-id functional_sft --approve-7b \
-  --sft-steps 2500 --stop-before-benchmarks
+  --sft-version 0.2.0 --sft-steps 2500 --stop-before-benchmarks
 
 # Adapted Qwen2.5-1.5B multi-domain generalist
 modal run experiments/text_to_lora/muat/modal_runner.py \

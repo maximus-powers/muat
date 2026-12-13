@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 — Behavioral probes in functional SFT
+
+- Evaluated four trained arms and the adapter-disabled base on 28 reused
+  development tasks from 18 families. The adapted 4,000-step recipe used
+  family-balanced sampling, equal example weights and uniform LoRA scaling.
+  Only the description regime ran.
+- The sole decision arm, `muat_probes`, missed the assignment threshold
+  (+0.022277 NLL margin, $p = 0.243876$). GTE passed the specificity
+  component only ($p = 0.005899$). Preemption left `passive_backbone` at
+  2,000 steps and `constant` at 2,500, both unevaluated. The comparison
+  ended incomplete with zero downstream items scored.
+- On the training bank, undoing whitening improved family margins but
+  reduced task retrieval. The consistency check failed. No SFT rerun
+  followed.
+- CPU replay isolated a module-order mismatch across all six checkpoints.
+  The original restart logs could not establish the cause. `StepCheckpoint`
+  now reports individual failures and supplies the saved order before
+  hypernetwork construction.
+
+See the [development results, diagnostic and digests](README.md#behavioral-probes-in-functional-sft-030)
+and [training protocol](SFT.md).
+
 ## 0.2.0 — Functional SFT medium swap
 
 - The adapted study evaluated four restored hypernetworks and the unadapted

@@ -286,3 +286,102 @@ def test_range_reader_zip_and_retry(monkeypatch):
     reader.seek(10)
     assert reader.read(500) == payload[10:510]
     assert len(calls) >= 6
+
+
+def test_functional_comparison(tmp_path, config, monkeypatch):
+    from torch.utils.data import DataLoader, TensorDataset
+
+    arms = runner.variants("functional")
+    parts = {k: [f"{k}-{i}" for i in range(4)] for k in evaluation.SPLITS}
+    subjects = {
+        split: [
+            zoo.Subject(
+                CNN3(3, "gelu", init_type="kaiming_normal").state_dict(),
+                (0.5 + i / 20, i / 10),
+                {"model::nlin": "gelu"},
+                25,
+            )
+            for i in range(4)
+        ]
+        for split in parts
+    }
+    spec = runner.settings("cnn")
+    model = training.AEModule({**config, "training::steps_per_epoch": 2})
+    spec.update(
+        parameters=sum(p.numel() for p in model.parameters()),
+        split_sha256=evaluation.validate_partitions(parts),
+        per_class=1,
+    )
+
+    def cifar(folder, resnet, train):
+        evaluation.check_split("train" if train else "test")
+        dataset = TensorDataset(torch.randn(10, 3, 32, 32), torch.arange(10))
+        dataset.train = train
+        return DataLoader(dataset, batch_size=10)
+
+    def read(data, files, parts, split):
+        evaluation.check_split(split)
+        return subjects[split]
+
+    def reject_panel(*args, **kwargs):
+        raise AssertionError("Unexpected procedural probes")
+
+    monkeypatch.setattr(runner, "index", lambda *args: ({}, parts))
+    monkeypatch.setattr(runner, "settings", lambda name: spec)
+    monkeypatch.setattr(runner, "configuration", lambda *args: config.copy())
+    monkeypatch.setattr(runner, "read_subjects", read)
+    monkeypatch.setattr(runner, "align", lambda *args: None)
+    monkeypatch.setattr(runner, "cifar", cifar)
+    monkeypatch.setattr(training, "panel", reject_panel)
+    monkeypatch.setattr(training, "project", reject_panel)
+    commits = []
+
+    def committed():
+        path = tmp_path / "sane-functional-cnn.partial.json"
+        commits.append(list(json.loads(path.read_text())["cnn"]["parameters"]))
+
+    result = runner.run_zoo(None, "cnn", "functional", tmp_path, "cpu", committed)
+    assert commits == [arms[:i] for i in range(1, 8)]
+    assert len(result["table"]) == 12
+    for metric in ("reconstructed accuracy", "teacher agreement"):
+        row = result["table"][metric]
+        assert row[evaluation.COLUMNS[0]] is None
+        assert 0 <= row[evaluation.COLUMNS[1]] <= 1
+        assert 0 <= row[evaluation.COLUMNS[2]] <= 1
+        assert set(row[evaluation.COLUMNS[3]]) == set(arms[2:])
+
+
+def test_functional_resnet_penalty(config):
+    from experiments.sane.muat.functional import Observations, functional_penalty
+
+    config.update(
+        {
+            "ae:i_dim": 288,
+            "ae:max_positions": [300, 10, 120],
+            "functional": runner.settings("resnet"),
+        }
+    )
+    module = training.AEModule({**config, "training::steps_per_epoch": 2})
+    observations = Observations(
+        images=torch.randn(3, 3, 32, 32),
+        logits=torch.randn(2, 3, 100),
+        penultimate=torch.randn(2, 3, 512),
+    )
+    positions = [[i, 0, i] for i in range(16)]
+    positions.extend([16 + i, 1, i // 2] for i in range(200))
+    tokens = training.Tokens(
+        x=torch.randn(2, 216, 288),
+        mask=torch.ones(216, 288, dtype=torch.bool),
+        pos=torch.tensor(positions),
+        code=None,
+        factors=[{0: torch.randn(4, 27)} for _ in range(2)],
+        stats=(torch.zeros(2), torch.ones(2)),
+        observations=observations,
+    )
+    error = torch.randn(2, 16, 288, requires_grad=True)
+    loss = functional_penalty(
+        module, tokens, torch.arange(2), torch.tensor([0, 0]), error
+    )
+    loss.backward()
+    assert error.grad.abs().sum() > 0
+    assert module.model.detokenizer.weight.grad.abs().sum() > 0
