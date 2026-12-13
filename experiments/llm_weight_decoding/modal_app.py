@@ -258,6 +258,25 @@ def cpu_preflight() -> dict[str, Any]:
 
 
 @app.function(
+    cpu=(PREFLIGHT_CPU, PREFLIGHT_CPU),
+    memory=(PREFLIGHT_MEM_MB, PREFLIGHT_MEM_MB),
+    timeout=PREFLIGHT_TIMEOUT,
+    retries=0,
+    secrets=[],
+    volumes={"/vol": volume.read_only()},
+)
+def analyze_saved_banks(run_id: str, baseline_run_id: str = "") -> dict[str, Any]:
+    """CPU-only replay with an immutable volume and no benchmark dispatch."""
+    _import_pkg()
+    t0 = time.time()
+    from llm_weight_decoding.saved_analysis import analyze_saved_banks as analyze
+
+    result = analyze(run_id, baseline_run_id)
+    result["elapsed_s"] = round(time.time() - t0, 3)
+    return result
+
+
+@app.function(
     gpu="A100-80GB",
     cpu=(GPU_CPU, GPU_CPU),
     memory=(GPU_MEM_MB, GPU_MEM_MB),
@@ -342,6 +361,10 @@ def audit_driver_source(path: Path = Path(__file__)) -> dict[str, Any]:
     if not (judge.get("block_network") == "True" and judge.get("secrets") == "[]"
             and judge.get("volumes") == "{}" and judge.get("gpu") == "None"):
         problems.append("code_judge must have no network, secrets, volumes or GPU")
+    replay = funcs.get("analyze_saved_banks", {})
+    if (replay.get("volumes") != "{'/vol': volume.read_only()}"
+            or replay.get("secrets") != "[]" or "gpu" in replay):
+        problems.append("saved analysis requires read-only CPU isolation")
     if problems:
         raise RuntimeError(f"driver audit failed: {problems}")
     return {"functions": sorted(funcs), "ok": True}
@@ -400,10 +423,25 @@ def _write_local(name: str, doc: dict[str, Any]) -> Path:
 @app.local_entrypoint()
 def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
          exposed_results: str = "", run_id: str = "",
-         stop_before_test: bool = False, reuse_work_dir: bool = False) -> None:
+         stop_before_test: bool = False, reuse_work_dir: bool = False,
+         baseline_run_id: str = "") -> None:
     audit = audit_driver_source()
     guard, cap = _guard()
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    if mode == "analyze-saved-banks":
+        if not run_id:
+            raise SystemExit("analyze-saved-banks needs --run-id")
+        entry = _reserve(guard, cap, "analyze_saved_banks", PREFLIGHT_TIMEOUT, 1,
+                         rate_per_hour(PREFLIGHT_CPU, PREFLIGHT_MEM_MB))
+        try:
+            res = analyze_saved_banks.remote(run_id, baseline_run_id)
+        except Exception as exc:
+            _finalize(guard, entry, succeeded=False, error_summary=repr(exc))
+            raise
+        _finalize(guard, entry, succeeded=True, worker_elapsed_secs=[res["elapsed_s"]])
+        path = _write_local(f"saved_analysis_{run_id}_{stamp}.json", res)
+        print(f"saved development analysis -> {path}")
+        return
     if mode == "cpu-preflight":
         entry = _reserve(guard, cap, "cpu_preflight", PREFLIGHT_TIMEOUT, 1,
                          rate_per_hour(PREFLIGHT_CPU, PREFLIGHT_MEM_MB))

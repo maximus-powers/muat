@@ -107,11 +107,11 @@ def test_fold_span_is_exact_for_in_span_and_orthogonal_targets():
     bank = _bank(y, y)
     result = span_diagnostics(bank, [0, 1, 2], ["a", "b", "c"])
     for row, residual in zip(result["rows"], [0, 0, 1], strict=True):
-        assert abs(row["residual"] - residual) < 1e-12
-        assert abs(row["max_cosine"] - (1 - residual)) < 1e-12
+        assert abs(row["geometric_span_residual"] - residual) < 1e-12
+        assert abs(row["geometric_max_cosine"] - (1 - residual)) < 1e-12
     # Removing both collinear atoms together leaves only the orthogonal axis.
     result = span_diagnostics(bank, [0, 1, 2], ["a", "a", "c"])
-    assert result["normalized_residual"]["lineage_mean"] == 1
+    assert result["geometric_span_residual"]["lineage_mean"] == 1
 
 
 def test_zero_gain_explicitly_fails_both_nonzero_checks():
@@ -171,3 +171,31 @@ def test_protected_selection_prefers_calibrated_loss():
         "protected_tau0.1": {"calibrated_error": 0.90, "inner_cv_mean_m_ii": 0.5},
     }
     assert choose_protected(candidates) == "protected_tau0.1"
+
+
+def test_equilibration_preserves_small_in_span_atom():
+    y = [[100000, 0], [0, 1], [0, 1]]
+    report = span_diagnostics(_bank(y, y), [0, 1, 2], ["a", "b", "c"])
+    row = report["rows"][2]
+    assert isclose(row["regularized_reconstruction_error"], 0.961169, abs_tol=1e-6)
+    assert row["geometric_span_residual"] < 1e-12
+    assert abs(row["geometric_max_cosine"] - 1) < 1e-12
+    assert row["numerical_rank"] == 2
+
+
+def test_fixed_contrasts_separate_equal_norm_targets_from_group_weights():
+    y = [[2, 0], [2, 0], [0, 2], [2, 0], [0, 2], [2, 0], [0, 2]]
+    train = list(range(5))
+    groups = ["a", "a", "b", "c", "d", "e", "f"]
+    bank = _bank(y[:5], y)
+    b = torch.ones((len(y), 1), dtype=torch.float64)
+    raw = select_lambda(bank, b, train, groups, RAW_GRID, target_mode="raw")
+    unit = select_lambda(bank, b, train, groups)
+    report = factorial_report(bank, b, train, [5, 6], groups, raw, unit)
+    for split in ("training_lolo", "val"):
+        contrasts = report[split]["single_factor_attribution"]
+        assert set(contrasts) == {"0.01", "0.1", "1.0", "10.0"}
+        for trial in contrasts.values():
+            assert trial["target_norm_only_unweighted"]["max_abs"] < 1e-12
+            assert trial["target_norm_only_lineage_weighted"]["max_abs"] < 1e-12
+            assert trial["lineage_weight_only_unit_target"]["max_abs"] > 0.01

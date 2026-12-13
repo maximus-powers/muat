@@ -7,7 +7,7 @@ from unittest.mock import Mock
 
 import torch
 
-from llm_weight_decoding import runner
+from llm_weight_decoding import development, runner
 from llm_weight_decoding.cache import WorkCache
 from llm_weight_decoding.smoke import synthetic_bank
 
@@ -17,10 +17,13 @@ def test_cached_gram_bank_round_trip(tmp_path, monkeypatch):
     build = Mock(return_value=bank)
     monkeypatch.setattr(runner, "build_gram_bank", build)
     source = runner.AtomSource(None, [], [])
+    source.fallbacks = [{"layer": 5, "ridge": 0.1}]
     cache = WorkCache(tmp_path, {"pool_sha256": "abc"}, False)
     runner.cached_bank(cache, source, [], None)
     reuse = WorkCache(tmp_path, cache.identity, True)
+    source.fallbacks = []
     loaded = runner.cached_bank(reuse, source, [], None)
+    assert source.fallbacks == [{"layer": 5, "ridge": 0.1}]
     build.assert_called_once()
     assert loaded.names == bank.names
     for key in ("G", "H", "T"):
@@ -53,17 +56,20 @@ def test_development_lock_stops_even_with_passing_gates(tmp_path, monkeypatch):
         "load_pool": (recs, pool), "screen_pool": screen, "load_tokenizer": None,
         "build_prompt_sets": sets, "SafetensorsReader": None, "compute_coordinates": b,
         "compute_covariances": object(), "cached_bank": bank,
-        "freeze_and_gate": {"gate": {"passed": True}, "output_gain": 1.0},
     }.items():
         monkeypatch.setattr(runner, name, Mock(return_value=value))
     forbidden = Mock(side_effect=AssertionError("opened held-out evaluation"))
     for name in ("capability_study", "ifeval_checker", "score_panel", "study_b"):
         monkeypatch.setattr(runner, name, forbidden)
+    monkeypatch.setattr(
+        development, "freeze_and_gate",
+        Mock(return_value={"gate": {"passed": True}, "output_gain": 1.0}),
+    )
     report = runner.run(cfg, forbidden)
     assert report["evaluation"]["status"] == "stopped_before_test"
     assert all(report["gate_passed"].values())
     assert set(report["factorial_ablation"]) == {
-        "dense", "protected_tau1.0", "protected_tau0.5", "protected_tau0.1",
+        "dense", "protected_tau1.0", "protected_tau0.5", "protected_tau2.0",
     }
     saved = json.loads((tmp_path / "report.json").read_text())
     assert saved["test_manifest_sha256"] == "sealed"

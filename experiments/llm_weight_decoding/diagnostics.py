@@ -92,6 +92,39 @@ def _split_report(bank, predictions, idx, train, groups, selections, *, training
     return out
 
 
+def _fixed_contrasts(bank, b_all, train, val, groups):
+    """Compare directions at the same penalty, dictionary and unit gain."""
+    labels = [groups[i] for i in train]
+    dev_labels = [groups[i] for i in val]
+    oof, dev = {}, {}
+    for lam in (0.01, 0.1, 1.0, 10.0):
+        train_m, val_m = {}, {}
+        for mode in ("raw", "unit"):
+            for weighted in (False, True):
+                args = dict(lam=lam, target_mode=mode, lineage_weighted=weighted)
+                alpha = oof_predictions(bank, b_all, train, groups, labels, **args)
+                dec = fit_ridge_decoder(
+                    bank, b_all[train], train, groups=groups, **args
+                )
+                train_m[mode, weighted] = cosine_matrix(bank, alpha, train)
+                val_m[mode, weighted] = cosine_matrix(bank, dec(b_all[val]), val)
+        for result, matrices, names in (
+            (oof, train_m, labels), (dev, val_m, dev_labels)
+        ):
+            result[str(lam)] = {
+                "target_norm_only_unweighted": delta_m_vs_raw(
+                    matrices["unit", False], matrices["raw", False], names
+                ),
+                "target_norm_only_lineage_weighted": delta_m_vs_raw(
+                    matrices["unit", True], matrices["raw", True], names
+                ),
+                "lineage_weight_only_unit_target": delta_m_vs_raw(
+                    matrices["unit", True], matrices["unit", False], names
+                ),
+            }
+    return oof, dev
+
+
 @torch.no_grad()
 def factorial_report(bank, b_all, train, val, groups, raw, unit):
     """Evaluate four frozen variants. Development rows never enter calibration."""
@@ -107,7 +140,9 @@ def factorial_report(bank, b_all, train, val, groups, raw, unit):
         dev[mode] = dec(b_all[val])
     training = _split_report(bank, oof, train, train, groups, selections, training=True)
     training["dictionary_span"] = span_diagnostics(bank, train, groups)
-    return {
-        "training_lolo": training,
-        "val": _split_report(bank, dev, val, train, groups, selections, training=False),
-    }
+    validation = _split_report(
+        bank, dev, val, train, groups, selections, training=False
+    )
+    key = "single_factor_attribution"
+    training[key], validation[key] = _fixed_contrasts(bank, b_all, train, val, groups)
+    return {"training_lolo": training, "val": validation}

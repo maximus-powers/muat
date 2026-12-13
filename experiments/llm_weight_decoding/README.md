@@ -24,7 +24,7 @@ Two questions are tested side by side with published baselines:
 
 The analysis plan, gates and statistics are fixed in [PROTOCOL.md](PROTOCOL.md).
 
-## Direction and scale in 0.2.0
+## Direction and scale in 0.2.1
 
 The original dense fit had development action error 42.59 against a no-op
 error of 1.00. The six validation lineages are now reused development data.
@@ -34,8 +34,10 @@ For each training checkpoint, divide its projected coefficients by the
 global action norm `sqrt(sum_g T[g,i,i])`. Fit the bias-free map on
 RMS-scaled features with equal total weight per lineage. In each training
 leave-one-lineage-out (LOLO) fold, remove that lineage's checkpoints and
-atoms together. The direct projection residual measures missing dictionary
-span. The rowwise lower bound `1 - max(c,0)^2` measures what rescaling a
+atoms together. Report the ridge reconstruction error separately from
+the geometric projection residual. The latter uses equilibrated atoms and
+an FP64 eigenvalue cutoff of `1e-10` times the largest eigenvalue per tensor.
+The rowwise lower bound `1 - max(c,0)^2` measures what rescaling a
 predicted direction could achieve, with bound 1 for a zero prediction.
 
 For predicted-to-true norm ratio `r` and action cosine `c`, the loss is
@@ -47,11 +49,14 @@ Both the origin and a zero gain produce an exact zero edit. The gate
 explicitly rejects zero edits.
 
 `report.json` records `factorial_ablation` for dense and protected
-dictionaries at τ = 1.0, 0.5 and 0.1. Each has `training_lolo` and `val`
+dictionaries at τ = 0.5, 1.0 and 2.0. Each has `training_lolo` and `val`
 matrices, action errors and per-lineage direction changes. The raw pair
 uses the original cosine-selected ridge with gain 1 or calibrated gain.
 The unit pair uses training RMS restoration or calibrated gain. Only the
 training folds supply gains, projection diagnostics and oracle bounds.
+Within each split, `single_factor_attribution` compares directions at fixed
+λ = 0.01, 0.1, 1 and 10 within one dictionary. It varies normalization with
+and without lineage weighting, then varies weighting for unit targets.
 
 ## Checkpoint census
 
@@ -74,7 +79,7 @@ inspected 123 of 403 listed candidates and admitted 45:
 
 | Interface format | Count | Role |
 |---|---|---|
-| `chat_instruct_compatible` | 34 | decoding pool (anchor `Qwen/Qwen2.5-1.5B-Instruct`) |
+| `chat_instruct_compatible` | 34 | decoding (anchor `Qwen/Qwen2.5-1.5B-Instruct`) |
 | `base_completion` | 8 | quarantined from chat target synthesis |
 | `long_cot_think_tagged` | 3 | quarantined from chat target synthesis |
 
@@ -97,7 +102,11 @@ architecture, 3 exact file clones, 2 GGUF only, 2 non-standard vocabulary,
 | `selection.py` | lineage folds, ridge selection, projection and frozen gates |
 | `calibration.py` | weighted loss, optimal gain and RMS restoration |
 | `diagnostics.py` | direction and scale ablations, changes in cosine matrices |
-| `cache.py` | input digests and cache completion records |
+| `development.py` | shared selection, routed targets and development gates |
+| `cache.py` | solver identity, input digests and content verification |
+| `saved_artifacts.py` | read-only verification and census reconstruction |
+| `saved_analysis.py` | CPU replay on training and development rows |
+| `saved_comparison.py` | raw fit comparisons with archived trials and gates |
 | `operators.py` | streaming deltas, covariances, protected operators, screens |
 | `weightspace.py` | covariance store, atom sources, Gram banks, per-tensor arms |
 | `baselines.py` | Task Arithmetic, TIES, DARE, DARE-TIES, RegMean |
@@ -126,6 +135,11 @@ python experiments/llm_weight_decoding/census.py \
 # CPU preflight: tests, ruff, compile, census checks, smoke tests, canaries
 modal run experiments/llm_weight_decoding/modal_app.py --mode cpu-preflight
 
+# Read-only CPU replay of available banks, with optional baseline comparison
+modal run experiments/llm_weight_decoding/modal_app.py \
+    --mode analyze-saved-banks --run-id qwen15b_fullweight_5698c6e_dev \
+    --baseline-run-id qwen15b_fullweight_7a661398
+
 # Diagnostics only, even if a primary gate passes
 modal run experiments/llm_weight_decoding/modal_app.py --mode run-gpu \
     --confirm-gpu-run --run-id direction_study --stop-before-test
@@ -139,8 +153,9 @@ modal run experiments/llm_weight_decoding/modal_app.py --mode run-gpu \
 The default is a fresh run directory. To repeat diagnostics, add
 `--reuse-work-dir` with the same explicit `--run-id` and keep
 `--stop-before-test`. Only completed coordinates, covariances and Gram banks
-with matching SHA-256 input digests and file sizes are reused. An older run
-without manifests must rebuild these products. A locked run stops before
+with matching input hashes, solver version, byte sizes and SHA-256 output
+hashes are reused. Legacy products must be rebuilt for a new GPU run.
+A locked run stops before
 Study A and Study B. A run that has started test evaluation cannot be reused.
 
 In an unlocked run, if neither primary decoder passes its gate, the run writes
@@ -149,6 +164,33 @@ with `evaluation.status = skipped_no_candidate_passed_val_gate`.
 
 Local receipts are written to `model_zoo/runs/llm_weight_decoding/`
 (ignored by git); GPU outputs go to the `llm-weight-decoding` Modal Volume.
+
+## Saved development analysis
+
+The CPU replay reads the census, coordinates, Gram banks, manifests and
+optional baseline report. It matches the ordered screened pool and training
+indices to the saved digest and checks the baseline pool and splits exactly.
+The worker selects only training and development rows from the saved tensors.
+It loads no benchmarks, calls no judge and writes nothing to the volume.
+The local entrypoint saves the full `saved_analysis_<run_id>_<stamp>.json`.
+Legacy manifests establish byte counts and input identity. The report's
+`first_read_content_sha256_pins` establish hashes for future comparison.
+They cannot establish the contents at the time of the original write.
+
+For `ap-3XgTwYIReBj5g9lIXospop`, reservation and deduplication loaded
+benchmark rows before bank assembly. The development lock dropped test
+items. There were zero benchmark forward passes, judge calls or scores.
+The `exposed/` directory for optional imported exposure manifests was empty.
+At τ = 0.1 Cholesky encountered a non-SPD input at leading minor 5715.
+The run generated no τ = 2.0 bank. Its dense, τ = 0.5 and τ = 1.0 banks
+support a partial replay only. The restricted choice of τ cannot establish
+a full-grid result or validate the revised regularization.
+
+The baseline comparison uses absolute tolerance `1e-10` for the raw selected
+penalty, all archived training-fold trials and available development cosine
+matrices and mean decoder errors. The 0.1.0 report archived development
+gates for dense and τ = 0.5 only. The τ = 1.0 entry reports the missing gate
+as `unavailable_in_baseline_report`.
 
 Reference algorithms and their sources are listed in
 [UPSTREAM_ORIGIN.md](UPSTREAM_ORIGIN.md).

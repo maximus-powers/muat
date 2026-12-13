@@ -58,7 +58,8 @@ def test_cache_invalidates_changed_model_split_prompt_response_and_dictionary():
         [1.0, 0.5, 0.1],
     ]
     key = cache_identity(*inputs)
-    assert all(len(value) == 64 for value in key.values())
+    assert key["solver_version"]
+    assert all(len(v) == 64 for k, v in key.items() if k.endswith("_sha256"))
     replacements = [
         [("anchor", "new"), *inputs[0][1:]],
         [1],
@@ -92,3 +93,28 @@ def test_cache_requires_explicit_reuse_and_complete_matching_files():
         cache.finish("grams", paths)
         paths[0].unlink()
         assert not cache.ready("grams", paths)
+
+
+def test_cache_checks_bytes_and_directory_members_without_invalidating_on_read():
+    import hashlib
+    import json
+
+    with TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+        root = Path(tmp)
+        cache = WorkCache(root, {}, True)
+        folder = root / "data"
+        folder.mkdir()
+        path = folder / "a"
+        path.write_bytes(b"abc")
+        cache.finish("single", [path])
+        manifest = root / "single.manifest.json"
+        saved = json.loads(manifest.read_text())
+        assert saved["output_sha256"] == hashlib.sha256(b"abc").hexdigest()
+        cache.finish("folder", [folder])
+        assert cache.has("folder", [folder])
+        path.write_bytes(b"def")
+        assert not cache.has("single", [path]) and manifest.exists()
+        assert not cache.has("folder", [folder])
+        path.write_bytes(b"abc")
+        path.rename(folder / "b")
+        assert not cache.has("folder", [folder])

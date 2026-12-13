@@ -47,6 +47,8 @@ def oof_predictions(
     atom_groups: list[str],
     lam: float,
     target_mode: str,
+    *,
+    lineage_weighted: bool | None = None,
 ) -> torch.Tensor:
     """Zero-pad removed atoms so all OOF rows share the same Gram basis."""
     if len(atom_groups) != bank.G.shape[1]:
@@ -57,7 +59,8 @@ def oof_predictions(
             continue  # Empty matched roster predicts the zero edit for this fold.
         sub = subset_atoms(bank, keep)
         dec = fit_ridge_decoder(
-            sub, b_all[fit], fit, lam=lam, groups=groups, target_mode=target_mode
+            sub, b_all[fit], fit, lam=lam, groups=groups, target_mode=target_mode,
+            lineage_weighted=lineage_weighted,
         )
         pred = dec(b_all[[train_idx[j] for j in rows]])
         for row, values in zip(rows, pred, strict=True):
@@ -65,26 +68,66 @@ def oof_predictions(
     return alpha
 
 
+def _geometric_projection(sub: GramBank, out: list[int], rcond: float = 1e-10):
+    """Equilibrate atoms before resolving each tensor's numerical span."""
+    g = sub.G.double()
+    g = 0.5 * (g + g.mT)
+    h = sub.H[:, :, out].double()
+    alpha = torch.zeros_like(h)
+    ranks = []
+    for gram, cross, coeff in zip(g, h, alpha, strict=True):
+        diag = gram.diagonal()
+        active = diag > 1e-30
+        if not active.any():
+            ranks.append(0)
+            continue
+        inv = diag[active].rsqrt()
+        eq = gram[active][:, active] * inv[:, None] * inv[None, :]
+        rhs = inv[:, None] * cross[active]
+        values, vectors = torch.linalg.eigh(0.5 * (eq + eq.T))
+        mask = values > rcond * max(float(values.max()), 0.0)
+        ranks.append(int(mask.sum()))
+        basis = vectors[:, mask]
+        solution = basis @ ((basis.T @ rhs) / values[mask, None])
+        coeff[active] = inv[:, None] * solution
+
+    length_sq = (alpha * (g @ alpha)).sum((0, 1))
+    inner = (alpha * h).sum((0, 1))
+    true_sq = sub.T[:, out, out].double().sum(0).clamp_min(1e-300)
+    residual = ((length_sq - 2 * inner + true_sq) / true_sq).clamp_min(0)
+    cosine = inner / (length_sq.clamp_min(1e-300).sqrt() * true_sq.sqrt())
+    return residual, cosine, ranks
+
+
+@torch.no_grad()
 def span_diagnostics(bank: GramBank, train_idx: list[int], groups: list[str]):
-    """Project training rows directly into the same reduced fold dictionaries."""
+    """Separate decoder regularization from geometric span on training folds."""
     labels = [groups[i] for i in train_idx]
-    errors = bank.G.new_ones(len(labels))
-    cosines = bank.G.new_zeros(len(labels))
+    results = [{"index": i} for i in train_idx]
+    fold_ranks = {}
     for fit, rows, keep in training_folds(train_idx, groups, labels):
         out = [train_idx[j] for j in rows]
         sub = subset_atoms(bank, keep)
         proj = coefficient_targets(sub, out).permute(2, 0, 1)
-        errors[rows] = action_errors(sub, proj, out, fit)["decoder"]
-        cosines[rows] = cosine_matrix(sub, proj, out).diagonal()
+        errors = action_errors(sub, proj, out, fit)["decoder"]
+        cosines = cosine_matrix(sub, proj, out).diagonal()
+        residual, cosine, ranks = _geometric_projection(sub, out)
+        fold_ranks[labels[rows[0]]] = dict(zip(sub.names, ranks, strict=True))
+        for j, row in enumerate(rows):
+            results[row].update({
+                "regularized_reconstruction_error": float(errors[j]),
+                "regularized_cosine": float(cosines[j]),
+                "geometric_span_residual": float(residual[j]),
+                "geometric_max_cosine": float(cosine[j]),
+                "numerical_rank": sum(ranks),
+            })
     return {
-        "normalized_residual": summarize(errors.tolist(), labels),
-        "max_cosine": summarize(cosines.tolist(), labels),
-        "rows": [
-            {"index": i, "residual": e, "max_cosine": c}
-            for i, e, c in zip(
-                train_idx, errors.tolist(), cosines.tolist(), strict=True
-            )
-        ],
+        "rows": results,
+        "numerical_rank_by_tensor": fold_ranks,
+        **{
+            key: summarize([row[key] for row in results], labels)
+            for key in results[0] if key != "index"
+        },
     }
 
 

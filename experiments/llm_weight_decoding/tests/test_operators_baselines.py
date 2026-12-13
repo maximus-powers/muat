@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import torch
 
 from llm_weight_decoding import baselines as bl
@@ -36,6 +37,13 @@ def test_protected_operator_matches_explicit_inverse() -> None:
     lam = 1e-3 * float(torch.trace(s1)) / 9
     eye = torch.eye(9, dtype=torch.float64)
     want = d @ s1 @ torch.linalg.inv(s1 + 2.0 * s2 + lam * eye)
+    events = []
+    _, chol = op.protected_factor(
+        s1, s2, tau=2.0, lam_rel=1e-3, allow_fallback=True,
+        on_fallback=events.append,
+    )
+    assert torch.equal(chol, torch.linalg.cholesky(s1 + 2.0 * s2 + lam * eye))
+    assert events == []
     got = op.protected_operator(d, s1, s2, tau=2.0, lam_rel=1e-3)
     assert got.shape == d.shape and torch.allclose(got, want, atol=1e-10)
 
@@ -48,6 +56,51 @@ def test_protected_operator_reduces_to_delta_without_protection() -> None:
     got = op.protected_operator(d, s, torch.eye(5, dtype=torch.float64), tau=0.0,
                                 lam_rel=1e-12)
     assert torch.allclose(got, d, atol=1e-8)
+
+
+def test_fp32_rounded_spiked_low_rank_covariance_has_finite_spd_solve():
+    x = torch.randn(512, 128, generator=_gen(11), dtype=torch.float64)
+    basis, _ = torch.linalg.qr(x)
+    spectrum = torch.ones(128, dtype=x.dtype)
+    spectrum[0] = 1e6
+    rounded = ((basis * spectrum) @ basis.T).float()
+    assert torch.linalg.eigvalsh(rounded.double()).min() < 0
+    other = rounded.clone()
+    other[1, 0] += 1e-3
+    _, standard = op.protected_factor(rounded, other, tau=0.1, allow_fallback=True)
+    assert torch.isfinite(standard).all() and (standard.diagonal() > 0).all()
+    # Removing the primary ridge exposes the numerical null space.
+    events = []
+    s_d, chol = op.protected_factor(
+        rounded, other, tau=0.1, lam_rel=0, allow_fallback=True,
+        on_fallback=events.append,
+    )
+    assert len(events) == 1 and events[0]["minor"] > 0
+    base = rounded.double() + 0.1 * other.double()
+    system = (base + base.T) / 2
+    system.diagonal().add_(events[0]["ridge"])
+    torch.testing.assert_close(chol @ chol.T, system)
+    assert (chol.diagonal() > 0).all()
+    solved = torch.cholesky_solve(s_d, chol)
+    assert torch.isfinite(solved).all()
+    torch.testing.assert_close(system @ solved, s_d, atol=1e-7, rtol=1e-8)
+
+
+def test_cholesky_retries_indefinite_system():
+    s = torch.diag(torch.tensor([1.0, -0.002], dtype=torch.float64))
+    with pytest.raises(RuntimeError, match="minor=2"):
+        op.protected_factor(s, torch.zeros_like(s), tau=0.1, lam_rel=0)
+    events = []
+    _, chol = op.protected_factor(
+        s, torch.zeros_like(s), tau=0.1, lam_rel=0, allow_fallback=True,
+        on_fallback=events.append,
+    )
+    assert events[0]["escalations"] == 3
+    with pytest.raises(RuntimeError, match="ridge="):
+        op.protected_factor(
+            -torch.eye(2), torch.zeros(2, 2), tau=0.1, allow_fallback=True
+        )
+    torch.testing.assert_close(chol @ chol.T, s + 0.01 * torch.eye(2, dtype=s.dtype))
 
 
 def test_covariance_accumulator_respects_mask() -> None:

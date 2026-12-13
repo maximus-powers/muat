@@ -37,10 +37,8 @@ from .decoder import (
     GramBank,
     cosine_matrix,
     fit_ridge_decoder,
-    routed_target_behavior,
-    simplex_least_squares,
 )
-from .diagnostics import factorial_report
+from .development import DOMAINS, domain_dims, evaluate_development
 from .eval_benchmarks import (
     PANEL,
     collect_exposed_ids,
@@ -62,13 +60,7 @@ from .pipeline import SKIPPED, STOPPED, EvalSplitAccessGuard, assert_split_allow
 from .probes import behavioral_coordinates, probe_values, qr_select
 from .screening import SCREEN_LAYER, screen_pool
 from .qwen2_spec import QWEN2P5_1P5B
-from .selection import (
-    RAW_GRID,
-    RIDGE_GRID,
-    choose_protected,
-    freeze_and_gate,
-    select_lambda,
-)
+from .selection import RIDGE_GRID
 from .splits import (
     assert_disjoint,
     assert_stem_disjoint,
@@ -80,7 +72,6 @@ from .splits import (
 )
 from .weightspace import AtomSource, CovarianceStore, build_gram_bank
 
-DOMAINS = ("code", "math", "knowledge", "chat")
 SPECIALISTS = ("Qwen/Qwen2.5-Coder-1.5B-Instruct", "Qwen/Qwen2.5-Math-1.5B-Instruct")
 EXTERNAL_REFERENCE = "Qwen/Qwen3-1.7B"
 EXTERNAL_REFERENCE_SHA = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
@@ -101,7 +92,7 @@ class RunConfig:
     n_test: int = 64
     n_dev: int = 32
     n_tune: int = 8
-    taus: tuple[float, ...] = (1.0, 0.5, 0.1)
+    taus: tuple[float, ...] = (0.5, 1.0, 2.0)
     ridge: tuple[float, ...] = RIDGE_GRID
     top_m: int = 8
     refine_steps: int = 400
@@ -223,10 +214,11 @@ def cached_bank(cache, source, readers, cov):
     name = f"gram_bank_{source.kind}"
     path = cache.root / f"{name}.pt"
     if cache.ready(name, [path]):
+        source.fallbacks = cache.fallbacks[name]
         return GramBank(**torch.load(path, map_location="cpu", weights_only=True))
     bank = build_gram_bank(source, readers, cov)
     torch.save(vars(bank), path)
-    cache.finish(name, [path])
+    cache.finish(name, [path], fallbacks=source.fallbacks)
     return bank
 
 
@@ -321,10 +313,7 @@ def _run(cfg: RunConfig, judge: Callable) -> dict:
     tok = load_tokenizer(anchor_dir)
     sets = build_prompt_sets(cfg)
     probe_pairs = [p for d in DOMAINS for p in sets["probe"][d]]
-    dims = {
-        d: list(range(k * cfg.n_probe, (k + 1) * cfg.n_probe))
-        for k, d in enumerate(DOMAINS)
-    }
+    dims = domain_dims(cfg.n_probe)
     revisions = [(r, recs[r]["commit_sha"]) for r in (ANCHOR_REPO, *pool)]
     identity = cache_identity(revisions, tr, sets["probe"], sets["fit"], cfg.taus)
     cache = WorkCache(cfg.work_dir, identity, cfg.reuse_work_dir)
@@ -346,42 +335,16 @@ def _run(cfg: RunConfig, judge: Callable) -> dict:
         src = AtomSource(anchor, train_readers, train_doms, covariances=cov, tau=tau)
         sources[src.kind] = src
     banks = {k: cached_bank(cache, s, readers, cov) for k, s in sources.items()}
-    selected = {k: select_lambda(b, b_all, tr, groups, cfg.ridge)
-                for k, b in banks.items()}
-    raw = {
-        k: select_lambda(b, b_all, tr, groups, RAW_GRID, target_mode="raw")
-        for k, b in banks.items()
-    }
-    protected = choose_protected(selected)
-    decoded_kinds = ("dense", protected)
-    fits = {k: freeze_and_gate(banks[k], b_all, tr, idx["val"], groups,
-                               selected[k]["lambda"], seed=cfg.seed,
-                               output_gain=selected[k]["output_gain"])
-            for k in decoded_kinds}
-
-    # Routed target and constituents (training checkpoints only).
-    teacher = {
-        d: max(range(len(tr)), key=lambda k, d=d: domain_mean(tr[k], d))
-        for d in DOMAINS
-    }
-    b_star = routed_target_behavior(b_all[tr], dims, teacher)
-    w_star = simplex_least_squares(b_all[tr].T, b_star)
-    con_atoms = sorted(set(teacher.values()))
-    constituents = sorted({pool[tr[k]] for k in con_atoms})
-    fits_con = {k: freeze_and_gate(banks[k], b_all, tr, idx["val"], groups,
-                                   selected[k]["lambda"], atoms=con_atoms,
-                                   seed=cfg.seed)
-                for k in decoded_kinds}
-    gate_ok = {}
-    for k in decoded_kinds:
-        gate_ok[f"decoded_{k}"] = bool(fits[k]["gate"]["passed"])
-        gate_ok[f"decoded_{k}_refined"] = bool(fits[k]["gate"]["passed"])
-        gate_ok[f"decoded_teachers_{k}"] = bool(fits_con[k]["gate"]["passed"])
-
+    development, fit_context = evaluate_development(
+        banks, b_all, pool, tr, idx["val"], groups, ridge=cfg.ridge, seed=cfg.seed
+    )
     report: dict[str, Any] = {
-        "version": "0.2.0",
-        "development_split_role": "development_reused_after_v0_1_diagnosis",
+        **development,
         "cache": {"inputs": identity, "reused": cache.hits},
+        "protected_fallbacks": {
+            k: {"count": len(s.fallbacks), "events": list(s.fallbacks)}
+            for k, s in sources.items() if s.tau is not None
+        },
         "config": {k: str(v) for k, v in asdict(cfg).items()},
         "pool": pool, "screens": scr["screens"], "splits": split_of,
         "tokenizer_checks": scr["tokenizer_checks"],
@@ -394,19 +357,6 @@ def _run(cfg: RunConfig, judge: Callable) -> dict:
         "exposed_stem_digests": sets["exposed_stem_digests"],
         "test_manifest_sha256": sets["test"]["manifest_sha256"],
         "dev_manifest_sha256": sets["dev"]["manifest_sha256"],
-        "inner_cv_selection": selected,
-        "raw_inner_cv_selection": raw,
-        "factorial_ablation": {
-            k: factorial_report(b, b_all, tr, idx["val"], groups, raw[k], selected[k])
-            for k, b in banks.items()
-        },
-        "teacher_gains": {k: fits_con[k]["output_gain"] for k in decoded_kinds},
-        "decoded_kinds": decoded_kinds,
-        "gates": {f"decoded_{k}": fits[k]["gate"] for k in decoded_kinds}
-        | {f"decoded_teachers_{k}": fits_con[k]["gate"] for k in decoded_kinds},
-        "gate_passed": gate_ok,
-        "teachers": {d: pool[tr[k]] for d, k in teacher.items()},
-        "w_star": w_star.tolist(), "constituents": constituents,
         "external_reference_commit": EXTERNAL_REFERENCE_SHA,
     }
     if cfg.stop_before_test:
@@ -423,17 +373,15 @@ def _run(cfg: RunConfig, judge: Callable) -> dict:
     report["capability_study"] = capability_study(
         banks["dense"], b_all, idx, groups, readers, anchor, labels
     )
-    if not any(gate_ok[f"decoded_{k}"] for k in decoded_kinds):
+    if not any(development["gate_passed"][f"decoded_{k}"]
+               for k in development["decoded_kinds"]):
         report["evaluation"] = {"status": SKIPPED, "frozen": None, "iut": None}
         return _write_report(cfg, report)
     _write_report(cfg, {**report, "evaluation": {"status": "running"}})
     ctx = {
         "anchor": anchor, "anchor_dir": anchor_dir, "dirs": dirs, "pool": pool,
         "tr": tr, "readers": readers, "tok": tok, "sets": sets, "sources": sources,
-        "fits": fits, "fits_con": fits_con, "decoded_kinds": decoded_kinds,
-        "b_star": b_star, "w_star": w_star, "teacher": teacher,
-        "con_atoms": con_atoms, "constituents": constituents, "dom_of": dom_of,
-        "gate_ok": gate_ok, "cap_items": cap_items, "ifeval": ifeval,
+        **fit_context, "dom_of": dom_of, "cap_items": cap_items, "ifeval": ifeval,
         "domains": DOMAINS, "specialists": SPECIALISTS,
         "external": (EXTERNAL_REFERENCE, EXTERNAL_REFERENCE_SHA,
                      [*ROOT_SNAPSHOT_FILES, *EXTERNAL_REFERENCE_SHARDS]),

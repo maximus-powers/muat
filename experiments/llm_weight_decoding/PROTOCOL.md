@@ -1,6 +1,6 @@
 # Analysis protocol
 
-Version 0.2.0 revises direction fitting and scale calibration after the
+Version 0.2.1 refines the diagnostics and numerical solver after the
 0.1.0 diagnosis. The six validation groups are reused for development.
 The confirmatory benchmark panel was never scored in that diagnosis.
 
@@ -95,7 +95,11 @@ The confirmatory benchmark panel was never scored in that diagnosis.
   dense atoms `E_k = W_k - W0`, and protected atoms
   `E_k(tau) = (W_k - W0) S_d (S_d + tau S_notd + lam I)^{-1}` with `d` the
   checkpoint's strongest probe domain, `lam = 1e-4 * mean eig(S_d)`,
-  `tau in {1.0, 0.5, 0.1}`, solved by FP64 Cholesky. Vectors use raw deltas.
+  `tau in {0.5, 1.0, 2.0}`, solved by FP64 Cholesky. Vectors use raw deltas.
+  On failure only, bank assembly symmetrizes the combined covariance and
+  retries with the maximum of `1e-4` times its mean eigenvalue, `1e-5` times
+  its largest diagonal and `1e-12`. Allow up to four tenfold increases.
+  Record each fallback and version the solver in the cache identity.
   [`operators.protected_factor`, `weightspace.AtomSource`]
 * All decoder fitting and diagnostics use per-tensor inner products under
   `<A, B>_S = tr(A S_pool B^T)`, collected once per dictionary.
@@ -119,7 +123,13 @@ The confirmatory benchmark panel was never scored in that diagnosis.
 * Raw controls fit unweighted targets on the first four penalties and
   maximize mean lineage cosine. Compare both pairs on training folds and
   development data as specified in [README.md](README.md). The lower bound
-  and direct span projection are training diagnostics only.
+  and direct span projection are training diagnostics only. Report the
+  geometric residual using a relative cutoff of `1e-10` on the symmetric
+  Gram matrix after unit-norm equilibration. Report the sum of retained
+  ranks across tensors per row and individual ranks by fold and tensor.
+* Saved-bank replay also reports descriptive gates for all available
+  dictionaries. Restrict protected selection to those banks. Keep the
+  test panel closed and exclude test coordinates and Gram targets.
 * Gate, evaluated once on val for the frozen dense decoder and once for the
   frozen protected decoder, before any benchmark is scored, with
   `M_ij = cos_S(dW_hat(b_i), dW_j)` aggregated over all decoded tensors:
@@ -228,12 +238,13 @@ The confirmatory benchmark panel was never scored in that diagnosis.
 
 ## 8. Compute and billing
 
-* CPU preflight: 4 vCPU, 8 GiB, 900 s. GPU run: 1 x A100-80GB, 8 vCPU,
+* CPU preflight and saved analysis each reserve one 4 vCPU, 8 GiB worker
+  for 900 s. Saved analysis reserves no judge or GPU. GPU run: 1 x A100-80GB, 8 vCPU,
   64 GiB, 9,000 s. Code judge: 2 vCPU, 4 GiB, 600 s per call, at most 100
   calls. Worst case about USD 10.7 for a GPU run, reserved against the
   study's sub-cap in the shared billing registry before dispatch when that
-  registry exists locally; a failed batch keeps its full reservation. `retries=0` on every non-streaming
-  function. [`modal_app`]
+  registry exists locally. A failed batch keeps its full reservation.
+  Every non-streaming function uses `retries=0`. [`modal_app`]
 * Known risk: generation for about 70 panel passes may not fit in 9,000 s.
   The run then fails closed with its reservation retained; raising the
   timeout is a protocol amendment, not a silent change.

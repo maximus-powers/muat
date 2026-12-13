@@ -10,6 +10,7 @@ RMSNorm scales are differenced with their sign intact (no clamping).
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 
@@ -124,16 +125,40 @@ def protected_factor(
     *,
     tau: float,
     lam_rel: float = 1e-4,
+    allow_fallback: bool = False,
+    on_fallback: Callable[[dict], None] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """`(S_d, chol(S_d + tau * S_notd + lam * I))` in FP64, reusable per atom.
 
-    `lam` is `lam_rel` times the mean eigenvalue of `S_d`.
+    Preserve the original solve on success. If enabled, retry failed solves
+    with a symmetric system and a ridge floor, then at most four increases.
     """
     s_d = sigma_d.to(torch.float64)
     s_n = sigma_not_d.to(device=s_d.device, dtype=torch.float64)
-    lam = _ridge_scale(s_d, lam_rel)
-    eye = torch.eye(s_d.shape[0], dtype=torch.float64, device=s_d.device)
-    return s_d, torch.linalg.cholesky(s_d + tau * s_n + lam * eye)
+    eye = torch.eye(s_d.shape[0], dtype=s_d.dtype, device=s_d.device)
+    original = _ridge_scale(s_d, lam_rel)
+    chol, info = torch.linalg.cholesky_ex(s_d + tau * s_n + original * eye)
+    minor = int(info)
+    if not minor:
+        return s_d, chol
+    if not allow_fallback:
+        raise RuntimeError(f"protected Cholesky failed at tau={tau}, minor={minor}")
+    del chol
+    base = s_d + tau * s_n
+    base = 0.5 * (base + base.T)
+    lam = max(_ridge_scale(base, lam_rel), 1e-5 * float(base.diagonal().max()), 1e-12)
+    for step in range(5):
+        chol, info = torch.linalg.cholesky_ex(base + lam * eye)
+        if int(info) == 0:
+            event = dict(tau=tau, minor=minor, ridge=lam, escalations=step)
+            logging.getLogger(__name__).warning("Protected fallback %s", event)
+            if on_fallback is not None:
+                on_fallback(event)
+            return s_d, chol
+        del chol
+        if step < 4:
+            lam *= 10
+    raise RuntimeError(f"protected Cholesky failed at tau={tau}, ridge={lam}")
 
 
 def apply_protected(
@@ -155,8 +180,7 @@ def protected_operator(
 ) -> torch.Tensor:
     """`delta @ S_d @ (S_d + tau * S_notd + lam * I)^{-1}` via FP64 Cholesky.
 
-    Full rank: the result has the shape of `delta`. With `tau = 0` and
-    `lam -> 0` the operator reduces to `delta` on the support of `S_d`.
+    Uses the original ridge without fallback.
     """
     s_d, chol = protected_factor(sigma_d, sigma_not_d, tau=tau, lam_rel=lam_rel)
     return apply_protected(delta, s_d, chol)

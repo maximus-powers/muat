@@ -91,6 +91,7 @@ class AtomSource:
         self.domains = list(train_domains)
         self.cov = covariances
         self.tau = tau
+        self.fallbacks: list[dict] = []
         self.device = device
         self.kind = "dense" if tau is None else f"protected_tau{float(tau)}"
 
@@ -110,7 +111,10 @@ class AtomSource:
                 factors[dom] = protected_factor(
                     self.cov.get(dom, layer, group, self.device),
                     self.cov.complement(dom, layer, group, self.device),
-                    tau=self.tau,
+                    tau=self.tau, allow_fallback=True,
+                    on_fallback=lambda event, d=dom: self.fallbacks.append({
+                        **event, "layer": layer, "tensor": name, "domain": d,
+                    }),
                 )
             out.append(apply_protected(delta, *factors[dom]).to(torch.float32))
         return torch.stack(out)

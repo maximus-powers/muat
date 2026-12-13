@@ -98,7 +98,7 @@ def test_every_module_has_a_docstring() -> None:
         assert re.search(r"\w", ast.get_docstring(tree) or "")
 
 
-def test_stop_before_test_skips_judge_reservation() -> None:
+def _load_driver():
     import importlib.util
     import sys
     import types
@@ -123,7 +123,9 @@ def test_stop_before_test_skips_judge_reservation() -> None:
 
     fake_modal = types.SimpleNamespace(
         Image=types.SimpleNamespace(debian_slim=lambda **_k: _FakeImage()),
-        Volume=types.SimpleNamespace(from_name=lambda *_a, **_k: object()),
+        Volume=types.SimpleNamespace(
+            from_name=lambda *_a, **_k: types.SimpleNamespace(read_only=object)
+        ),
         Secret=types.SimpleNamespace(from_name=lambda *_a, **_k: object()),
         App=lambda *_a, **_k: _FakeApp(),
     )
@@ -141,6 +143,12 @@ def test_stop_before_test_skips_judge_reservation() -> None:
             sys.modules.pop("modal", None)
         else:
             sys.modules["modal"] = prev
+
+    return mod
+
+
+def test_stop_before_test_skips_judge_reservation() -> None:
+    mod = _load_driver()
 
     def run_case(stop_flag: bool) -> tuple[list[str], list[tuple[object, bool]]]:
         reserved: list[str] = []
@@ -184,3 +192,45 @@ def test_stop_before_test_skips_judge_reservation() -> None:
     full_res, full_fin = run_case(False)
     assert full_res == ["gpu_run", "code_judge"]
     assert full_fin == [("entry_gpu_run", True), ("entry_code_judge", True)]
+
+
+def test_saved_analysis_is_read_only_and_reserves_only_one_cpu_worker():
+    mod = _load_driver()
+    assert mod.audit_driver_source()["ok"]
+    settings = _modal_functions()["analyze_saved_banks"]
+    assert settings["volumes"] == "{'/vol': volume.read_only()}"
+    assert settings["secrets"] == "[]" and "gpu" not in settings
+    assert settings["cpu"] == "(PREFLIGHT_CPU, PREFLIGHT_CPU)"
+    assert settings["memory"] == "(PREFLIGHT_MEM_MB, PREFLIGHT_MEM_MB)"
+    assert settings["timeout"] == "PREFLIGHT_TIMEOUT"
+    reserved, finalized, writes = [], [], []
+    mod._guard = lambda: ("guard", 10)
+    mod._reserve = lambda *args: reserved.append(args) or "entry"
+    mod._finalize = lambda *args, **kw: finalized.append((args, kw))
+    mod._write_local = lambda name, doc: writes.append((name, doc))
+    mod.analyze_saved_banks.remote = lambda *args: {"ids": args, "elapsed_s": 3}
+    mod.main(mode="analyze-saved-banks", run_id="run", baseline_run_id="old")
+    rate = mod.rate_per_hour(mod.PREFLIGHT_CPU, mod.PREFLIGHT_MEM_MB)
+    assert reserved == [
+        ("guard", 10, "analyze_saved_banks", mod.PREFLIGHT_TIMEOUT, 1, rate)
+    ]
+    assert finalized == [
+        (("guard", "entry"), {"succeeded": True, "worker_elapsed_secs": [3]})
+    ]
+    assert len(writes) == 1
+    assert writes[0][0].startswith("saved_analysis_run_")
+    assert writes[0][1] == {"ids": ("run", "old"), "elapsed_s": 3}
+
+
+def test_replay_does_not_open_benchmarks_or_mutate_artifacts():
+    forbidden = {
+        "ready", "finish", "build_prompt_sets", "load_dataset", "load_benchmark",
+        "score_panel", "run_gpu", "code_judge", "write_text", "write_bytes",
+        "commit", "unlink", "mkdir", "save", "cuda",
+    }
+    for path in [*PKG.glob("saved_*.py"), PKG / "development.py"]:
+        for call in ast.walk(ast.parse(path.read_text())):
+            if not isinstance(call, ast.Call):
+                continue
+            name = getattr(call.func, "id", None) or getattr(call.func, "attr", "")
+            assert name not in forbidden, (path, name)
