@@ -135,7 +135,66 @@ the difference \(w-w_*\) is orthogonal to \(w_*\). Unit vectors in
 the squared norm can exceed any prescribed positive bound for every
 feasible edit. At \(|c|=1\) a nonzero \(\delta\) is infeasible.
 
-\subsection{Shared Subspaces and the Break-Even Law}\label{sec:subspace}
+\subsection{Behavioral Complexity, Subspaces, and Scaling Ratios}\label{sec:subspace}
+Fix a request \(q\). What must be learned about a single unknown subject
+to synthesize its requested behavior to accuracy \(\varepsilon>0\)?
+Write \(\mathcal B\) for the nonempty family of possible target behaviors,
+with functions identified when they agree on the evaluation domain.
+Even for a subject with \(P_{\rm raw}\) parameters, the relevant size of
+this family depends on the metric and on the accuracy requested.
+
+\paragraph{Degrees of freedom seen by probes.}
+For \(\mathcal B\) in a normed space of functions, define
+\(d_{\rm beh}(\varepsilon)\) to be the least dimension of an affine subspace
+\(L\) such that each \(b\in\mathcal B\) lies within \(\varepsilon\) of some
+point of \(L\). Set it to infinity if no finite-dimensional space suffices.
+This is an effective \emph{affine} dimension at the chosen accuracy.
+For an exact \(d\)-dimensional affine model with known offset and basis
+\(g_1,\ldots,g_d\), scalar evaluations at \(p_i\) recover the coefficients
+precisely when \((g_j(p_i))_{ij}\) has column rank \(d\), assuming the
+coefficients range freely. Thus \(d\) independent scalar measurements
+suffice to solve for the coordinates. To identify an unrestricted linear alignment on these coordinates, the
+source anchor coordinates must span the space: otherwise two maps can
+agree on every anchor and differ on a missing direction.
+For noisy data the conditioning of that solve matters, and an approximate
+subspace also leaves a residual. The rank alone specifies neither error.
+
+\paragraph{Bits needed at resolution \(\varepsilon\).}
+Let \(N_\varepsilon(\mathcal B)\) be the least number of closed
+radius-\(\varepsilon\) balls in the behavior metric that cover \(\mathcal B\),
+with centers among the allowed output behaviors.
+In the covering-number convention the behavioral \(\varepsilon\)-entropy
+is \(I_{\rm beh}(\varepsilon)=\log_2 N_\varepsilon(\mathcal B)\) bits
+\cite{kolmogorovtikhomirov}. A deterministic receiver given \(k\) binary
+answers and the fixed request can return at most \(2^k\) behaviors. For
+uniform synthesis its outputs must form a cover, hence
+\[
+                  k\ \ge\ \lceil I_{\rm beh}(\varepsilon)\rceil .
+\]
+For a finite cover this bound is attained by an unrestricted encoder that
+knows the target and transmits a covering-center index. A specified probe
+family may be unable to find that index. On any finite subset of \(M\)
+targets at pairwise distance greater than \(2\varepsilon\), successful
+synthesis forces distinct transcripts by the triangle inequality. The
+binary transcript bound of Section~\ref{sec:probes} then gives
+\(M\le 2^k\), including for adaptive binary queries.
+
+For example, let \(f_\theta(t)=(\sum_{j=1}^{P_{\rm raw}}\theta_j)t\) on
+\([0,1]\), with the sum ranging over \([0,1]\). In the uniform norm the
+distance between two functions is the absolute difference of their slopes.
+For \(0<\varepsilon<1/2\), \(d_{\rm beh}(\varepsilon)=1\): a line contains
+the family, and a single point cannot cover both endpoints. One exact
+real-valued evaluation at \(t=1\) recovers the slope. A binary description
+instead needs \(\lceil\log_2\lceil 1/(2\varepsilon)\rceil\rceil\) bits
+for uniform error \(\varepsilon\). Each ball covers an interval of slopes
+of length at most \(2\varepsilon\), and equal subintervals with midpoint
+representatives attain the count. Thus \(d_{\rm beh}(\varepsilon)/P_{\rm raw}=1/P_{\rm raw}\) here, while
+the bit requirement depends only on the requested accuracy.
+
+\paragraph{Receiving subspaces and the ratio \(K/N\).}
+These counts describe the target family in function space. Synthesis imposes a
+further constraint when the decoder may write only \(K\) coordinates in an
+\(N\)-dimensional weight space.
 Let \(R_*\) map weights to a pseudometric space of behaviors, \(U:\R^K
 \to\R^N\) be linear, and \(\psi:\R^k\to\R^K\) be any coefficient map.
 For \(a=\theta_0+U\psi(\Delta z)\), \(p=\theta_0+Uc\), any reference
@@ -146,13 +205,8 @@ weight \(\theta_*\), and target \(f_*\), the triangle inequality gives
 The three terms separate coefficient error, error from the chosen subspace
 representative, and error already present at the reference. The comparison
 holds for any \(c\). When \(\psi:\R^K\to\R^K\) fixes zero, a zero request
-returns \(\theta_0\). If the setup costs \(A>0\), a direct evaluation costs
-\(b\), and a subsequent evaluation costs \(c_0\), the precise break-even
-condition for \(n>0\) is
-\[
- A+nc_0<nb\quad\Longleftrightarrow\quad b>c_0
-       \ \text{and}\ n>A/(b-c_0).
-\]
+returns \(\theta_0\). (For setup cost \(A>0\), per-use costs \(b>c_0\)
+and \(n\) uses, the algebraic break-even condition is \(n>A/(b-c_0)\).)
 
 \begin{prop}[A subspace floor]\label{prop:subspace}
 For every linear \(U:\R^K\to\R^N\) with \(K<N\), some unit vector
