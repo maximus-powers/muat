@@ -1,15 +1,19 @@
-"""Render the silent film of "A Meta Universal Approximation Theorem" on Modal (CPU only).
+"""Render the narrated film of "A Meta Universal Approximation Theorem" on Modal (CPU only).
 
-Each part is a Manim scene in `scenes/<part>.py` exposing a `Main` class. The film
-has no narration, so the output has no audio track.
+Each part is a Manim scene in `scenes/<part>.py` exposing a `Main` class. The
+narration is synthesized inside the container with the open-source Kokoro speech
+model, so no text leaves it. Speech is cached on a Modal Volume and mixed in with
+ffmpeg.
 
 Usage (from the directory containing this file):
     modal run render_app.py --selfcheck
-    modal run render_app.py --parts paper1_3_bending --quality l
-    modal run render_app.py --quality h --fetch
+    modal run render_app.py --parts paper1_2_probes --quality l
+    modal run render_app.py --quality h --fetch --check
 
-Without `--parts`, the six parts render in parallel and are joined into `paper1.mp4`
-with a chapter list. `--selfcheck` runs `scenes/paper1_check.py` and prints its output.
+Without `--parts`, the seven parts render in parallel and are joined into `paper1.mp4`
+with captions and a chapter list. `--check` transcribes the result with Whisper and
+prints every place where the speech differs from the script. `--voice` picks one of
+`VOICES`. `--selfcheck` runs `scenes/paper1_check.py` and prints its output.
 """
 from __future__ import annotations
 
@@ -21,19 +25,34 @@ import modal
 
 HERE = Path(__file__).parent
 SCENES_REMOTE = "/root/scenes"
+VOICES = ("am_michael", "am_fenrir", "bm_george")   # male Kokoro voices; the first is used
 
 # Parts of the film in running order, with the titles used for the chapter list.
 PARTS = (
-    ("paper1_1_question", "The question"),
-    ("paper1_2_families", "Two families"),
-    ("paper1_3_bending", "What a ReLU network can do"),
+    ("paper1_1_idea", "The idea"),
+    ("paper1_2_probes", "What probes can see"),
+    ("paper1_3_weights", "Why raw weights mislead"),
     ("paper1_4_theorem", "The theorem"),
-    ("paper1_5_necessity", "Where it must fail"),
-    ("paper1_6_close", "Summary"),
+    ("paper1_5_stability", "Rounding and repeated edits"),
+    ("paper1_6_subspace", "Shared subspaces and cost"),
+    ("paper1_7_limits", "Where it has to fail"),
 )
 
 app = modal.App("paper1-film")
 vol = modal.Volume.from_name("paper1-film", create_if_missing=True)
+
+
+def _warm() -> None:
+    """Bake the speech and transcription model weights into the image."""
+    from faster_whisper import WhisperModel
+    from kokoro import KPipeline
+
+    for voice in VOICES:
+        pipe = KPipeline(lang_code=voice[0])
+        for _ in pipe("Warming up the narration voice.", voice=voice):
+            pass
+    WhisperModel("base.en", device="cpu", compute_type="int8")
+
 
 image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -41,10 +60,16 @@ image = (
         "ffmpeg", "build-essential", "pkg-config", "python3-dev",
         "libcairo2-dev", "libpango1.0-dev",
         "texlive-latex-base", "texlive-latex-recommended", "texlive-latex-extra",
-        "texlive-fonts-recommended", "dvisvgm", "cm-super",
+        "texlive-fonts-recommended", "dvisvgm", "cm-super", "espeak-ng",
     )
+    .pip_install("torch", index_url="https://download.pytorch.org/whl/cpu")
+    .pip_install(
+        "manim==0.19.0", "kokoro>=0.9.4", "soundfile", "scipy",
+        "faster-whisper", "pillow",
+    )
+    .run_function(_warm)
     # Manim 0.19.0 draws images through a Pillow call that Pillow 13 rejects.
-    .pip_install("manim==0.19.0", "pillow==11.2.1")
+    .pip_install("pillow==11.2.1")
     .add_local_dir(str(HERE / "scenes"), SCENES_REMOTE, ignore=["__pycache__"])
 )
 
@@ -67,6 +92,7 @@ sys.stderr.flush()
 os._exit(code)
 """
 RENDER_LIMIT = 3000  # seconds; a backstop below the function timeout
+SAMPLE_RATE = 48_000
 
 
 def _sh(cmd: list[str], **kw) -> subprocess.CompletedProcess:
@@ -81,13 +107,58 @@ def _duration(path: str) -> float:
 
 def _streams(path: str) -> str:
     out = _sh(["ffprobe", "-v", "error", "-show_entries",
-               "stream=codec_type,codec_name,width,height,r_frame_rate", "-of", "csv=p=0",
-               path]).stdout.strip()
+               "stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate",
+               "-of", "csv=p=0", path]).stdout.strip()
     return out.replace("\n", " | ")
 
 
+def _stamp(t: float, sep: str = ",") -> str:
+    ms = round(t * 1000)
+    h, ms = divmod(ms, 3_600_000)
+    m, ms = divmod(ms, 60_000)
+    s, ms = divmod(ms, 1000)
+    return f"{h:02d}:{m:02d}:{s:02d}{sep}{ms:03d}"
+
+
+def _captions(cues: list[dict], offset: float = 0.0, limit: int = 84) -> list[tuple]:
+    """Split each spoken line into caption blocks of at most `limit` characters.
+
+    A block's share of the line's time is its share of the line's characters."""
+    blocks = []
+    for cue in cues:
+        pieces, current = [], ""
+        for word in cue["text"].split():
+            if current and len(current) + 1 + len(word) > limit:
+                pieces.append(current)
+                current = word
+            else:
+                current = f"{current} {word}".strip()
+            if current[-1] in ".?!" and len(current) > limit // 2:
+                pieces.append(current)
+                current = ""
+        if current:
+            pieces.append(current)
+        total = sum(len(p) for p in pieces)
+        start = cue["t"] + offset
+        for piece in pieces:
+            span = cue["dur"] * len(piece) / total
+            blocks.append((start, start + span, piece))
+            start += span
+    return blocks
+
+
+def _srt(blocks: list[tuple]) -> str:
+    return "".join(f"{i}\n{_stamp(a)} --> {_stamp(b)}\n{text}\n\n"
+                   for i, (a, b, text) in enumerate(blocks, 1))
+
+
+def _vtt(blocks: list[tuple]) -> str:
+    return "WEBVTT\n\n" + "".join(f"{_stamp(a, '.')} --> {_stamp(b, '.')}\n{text}\n\n"
+                                  for a, b, text in blocks)
+
+
 def _contact_sheets(video: str, marks: list[float], part: str) -> list[bytes]:
-    """The settled frame under every caption, tiled three across."""
+    """The settled frame at the end of every spoken line, tiled three across."""
     import io
 
     from PIL import Image, ImageDraw
@@ -116,17 +187,23 @@ def _contact_sheets(video: str, marks: list[float], part: str) -> list[bytes]:
 
 
 @app.function(image=image, cpu=4, memory=8192, timeout=3600, volumes={"/vol": vol})
-def render(part: str, quality: str = "l", fetch: bool = False) -> dict:
-    """Render one part, store it on the volume and return its contact sheets."""
+def render(part: str, quality: str = "l", voice: str = VOICES[0], fetch: bool = False,
+           speech: bool = True, frames: str = "") -> dict:
+    """Render one part with its narration, store it on the volume and return its
+    contact sheets. With `speech` off the picture is rendered to estimated timings."""
     import os
     import time
 
+    import numpy as np
+    import soundfile as sf
+
     t_start = time.time()
-    marks_path = f"/tmp/marks_{part}.json"
+    cues_path = f"/tmp/cues_{part}.json"
     media = f"/tmp/media_{part}"
     env = dict(os.environ)
-    env.update({"MUAT_TEX_CACHE": "/vol/tex", "MUAT_CUES": marks_path,
-                "PYTHONPATH": SCENES_REMOTE})
+    env.update({"MUAT_TEX_CACHE": "/vol/tex", "MUAT_TTS_CACHE": "/vol/tts",
+                "MUAT_CUES": cues_path, "MUAT_VOICE": voice,
+                "MUAT_TTS": "on" if speech else "off", "PYTHONPATH": SCENES_REMOTE})
     cmd = ["python", "-c", RUNNER, "render", f"-q{quality}", "--fps", "30",
            "--disable_caching", "--media_dir", media, "-o", part,
            f"{SCENES_REMOTE}/{part}.py", "Main"]
@@ -138,52 +215,113 @@ def render(part: str, quality: str = "l", fetch: bool = False) -> dict:
     found = sorted(Path(media).glob(f"videos/**/{part}.mp4"))
     if proc.returncode != 0 or not found:
         return {"part": part, "ok": False, "log": log}
+    silent = str(found[0])
+    meta = json.loads(Path(cues_path).read_text())
+    cues, marks = meta["cues"], meta["marks"]
+    total = _duration(silent)
+
+    track = np.zeros(round(total * SAMPLE_RATE), dtype=np.float32)
+    for cue in cues:
+        if not cue["wav"]:
+            continue
+        data, rate = sf.read(cue["wav"], dtype="float32")
+        assert rate == SAMPLE_RATE, rate
+        i = int(cue["t"] * SAMPLE_RATE)
+        n = min(len(data), len(track) - i)
+        if n > 0:
+            track[i:i + n] += data[:n]
+    peak = float(np.max(np.abs(track))) or 1.0
+    wav = f"/tmp/{part}.wav"
+    sf.write(wav, track / peak * 0.89, SAMPLE_RATE, subtype="PCM_16")
     final = f"/tmp/{part}_final.mp4"
-    mux = _sh(["ffmpeg", "-y", "-i", str(found[0]), "-c:v", "copy", "-an", "-movflags",
+    mux = _sh(["ffmpeg", "-y", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a",
+               "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags",
                "+faststart", final])
     if mux.returncode != 0:
         return {"part": part, "ok": False, "log": log + mux.stderr[-2000:]}
+
     outdir = Path(f"/vol/out/{quality}")
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / f"{part}.mp4").write_bytes(Path(final).read_bytes())
+    (outdir / f"{part}.json").write_text(json.dumps({"cues": cues, "duration": total}))
     vol.commit()
-    marks = json.loads(Path(marks_path).read_text())["marks"]
-    result = {"part": part, "ok": True, "duration": _duration(final), "captions": len(marks),
+    result = {"part": part, "ok": True, "duration": total, "lines": len(cues),
+              "words": sum(len(c["text"].split()) for c in cues),
+              "spoken": sum(c["dur"] for c in cues),
               "render_sec": round(time.time() - t_start, 1),
-              "sheets": _contact_sheets(final, marks, part)}
+              "sheets": _contact_sheets(silent, marks, part)}
+    if frames:
+        result["frames"] = []
+        for t in (float(x) for x in frames.split(",") if x):
+            png = f"/tmp/{part}_at_{t:.2f}.png"
+            _sh(["ffmpeg", "-y", "-ss", f"{t:.3f}", "-i", silent, "-frames:v", "1", png])
+            if Path(png).exists():
+                result["frames"].append((t, Path(png).read_bytes()))
     if fetch:
         result["mp4"] = Path(final).read_bytes()
     return result
 
 
-@app.function(image=image, cpu=2, memory=4096, timeout=1800, volumes={"/vol": vol})
+@app.function(image=image, cpu=4, memory=8192, timeout=1800, volumes={"/vol": vol})
 def stitch(quality: str = "l", fetch: bool = False) -> dict:
-    """Join the rendered parts into one video with a chapter list."""
+    """Join the rendered parts into one video with captions and a chapter list."""
     vol.reload()
     outdir = Path(f"/vol/out/{quality}")
-    listing, marks, offset = [], [], 0.0
+    listing, blocks, marks, offset = [], [], [], 0.0
     for part, title in PARTS:
         mp4 = outdir / f"{part}.mp4"
         if not mp4.exists():
             return {"ok": False, "log": f"missing part {part}"}
         listing.append(f"file '{mp4}'\n")
         marks.append((offset, title))
+        meta = json.loads((outdir / f"{part}.json").read_text())
+        blocks += _captions(meta["cues"], offset)
         offset += _duration(str(mp4))
     Path("/tmp/parts.txt").write_text("".join(listing))
     final = "/tmp/paper1.mp4"
     proc = _sh(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "/tmp/parts.txt",
-                "-c:v", "copy", "-an", "-movflags", "+faststart", final])
+                "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
+                final])
     if proc.returncode != 0:
         return {"ok": False, "log": proc.stderr[-3000:]}
     chapters = "".join(f"{int(t // 60)}:{int(t % 60):02d} {title}\n" for t, title in marks)
     (outdir / "paper1.mp4").write_bytes(Path(final).read_bytes())
+    (outdir / "paper1.srt").write_text(_srt(blocks))
+    (outdir / "paper1.vtt").write_text(_vtt(blocks))
     (outdir / "paper1_chapters.txt").write_text(chapters)
     vol.commit()
     result = {"ok": True, "duration": _duration(final), "chapters": chapters,
-              "streams": _streams(final), "sum_parts": offset}
+              "streams": _streams(final), "sum_parts": offset, "srt": _srt(blocks),
+              "vtt": _vtt(blocks), "starts": [round(t, 2) for t, _ in marks]}
     if fetch:
         result["mp4"] = Path(final).read_bytes()
     return result
+
+
+@app.function(image=image, cpu=4, memory=8192, timeout=1800, volumes={"/vol": vol})
+def check_narration(quality: str = "l") -> dict:
+    """Transcribe the joined film with Whisper and compare it with the script."""
+    import difflib
+    import re
+
+    from faster_whisper import WhisperModel
+
+    vol.reload()
+    outdir = Path(f"/vol/out/{quality}")
+    script = " ".join(cue["text"] for part, _ in PARTS
+                      for cue in json.loads((outdir / f"{part}.json").read_text())["cues"])
+    model = WhisperModel("base.en", device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(str(outdir / "paper1.mp4"), beam_size=5)
+    heard = " ".join(s.text.strip() for s in segments)
+
+    def words(text: str) -> list[str]:
+        return re.sub(r"[^a-z0-9 ]", " ", text.lower()).split()
+
+    a, b = words(script), words(heard)
+    match = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    diffs = [(" ".join(a[max(i1 - 3, 0):i2 + 3]), " ".join(b[max(j1 - 3, 0):j2 + 3]))
+             for tag, i1, i2, j1, j2 in match.get_opcodes() if tag != "equal"]
+    return {"ratio": round(match.ratio(), 4), "words": len(a), "diffs": diffs}
 
 
 @app.function(image=image, cpu=4, memory=8192, timeout=1800)
@@ -199,17 +337,21 @@ def selfcheck_remote() -> str:
 
 
 @app.local_entrypoint()
-def main(parts: str = "all", quality: str = "l", fetch: bool = False,
-         selfcheck: bool = False, outdir: str = str(HERE / "out")) -> None:
+def main(parts: str = "all", quality: str = "l", voice: str = VOICES[0],
+         fetch: bool = False, check: bool = False, selfcheck: bool = False,
+         speech: bool = True, frames: str = "", outdir: str = str(HERE / "out")) -> None:
     if selfcheck:
         print(selfcheck_remote.remote())
         return
+    if voice not in VOICES:
+        raise SystemExit(f"--voice must be one of {', '.join(VOICES)}")
     whole = parts == "all"
     names = [name for name, _ in PARTS] if whole else [p for p in parts.split(",") if p]
     out = Path(outdir)
     (out / "sheets").mkdir(parents=True, exist_ok=True)
     failed = []
-    for res in render.starmap([(n, quality, fetch) for n in names], return_exceptions=True):
+    jobs = [(n, quality, voice, fetch and not whole, speech, frames) for n in names]
+    for res in render.starmap(jobs, return_exceptions=True):
         if isinstance(res, Exception):
             print(f"!! exception: {res!r}")
             failed.append("?")
@@ -219,23 +361,34 @@ def main(parts: str = "all", quality: str = "l", fetch: bool = False,
             print(f"!! {part} FAILED\n{res['log']}")
             failed.append(part)
             continue
-        print(f"== {part}: {res['duration']:.1f}s, {res['captions']} captions, "
-              f"rendered in {res['render_sec']}s")
+        print(f"== {part}: {res['duration']:.1f}s, {res['lines']} lines, {res['words']} "
+              f"words, {res['spoken']:.1f}s spoken, rendered in {res['render_sec']}s")
         for old in (out / "sheets").glob(f"{part}_q{quality}_*.png"):
             old.unlink()
         for i, png in enumerate(res["sheets"]):
             (out / "sheets" / f"{part}_q{quality}_{i}.png").write_bytes(png)
-        if fetch:
+        for t, png in res.get("frames", []):
+            (out / "sheets" / f"{part}_at_{t:.2f}.png").write_bytes(png)
+        if "mp4" in res:
             (out / f"{part}_q{quality}.mp4").write_bytes(res["mp4"])
-    if whole and not failed:
-        res = stitch.remote(quality, fetch)
-        if not res["ok"]:
-            print(f"!! stitch FAILED\n{res['log']}")
-            return
-        print(f"== paper1: {res['duration']:.1f}s ({res['duration'] / 60:.1f} min), "
-              f"parts sum {res['sum_parts']:.1f}s, streams {res['streams']}")
-        print(res["chapters"])
-        (out / "paper1_chapters.txt").write_text(res["chapters"])
-        if fetch:
-            (out / f"paper1_q{quality}.mp4").write_bytes(res["mp4"])
-            print(f"   wrote {out / f'paper1_q{quality}.mp4'} ({len(res['mp4']) / 1e6:.1f} MB)")
+    if not whole or failed:
+        return
+    res = stitch.remote(quality, fetch)
+    if not res["ok"]:
+        print(f"!! stitch FAILED\n{res['log']}")
+        return
+    print(f"== paper1: {res['duration']:.1f}s ({res['duration'] / 60:.1f} min), "
+          f"parts sum {res['sum_parts']:.1f}s, streams {res['streams']}")
+    print(res["chapters"])
+    print(f"   part starts in seconds: {res['starts']}")
+    (out / "paper1_chapters.txt").write_text(res["chapters"])
+    (out / "paper1.srt").write_text(res["srt"])
+    (out / "paper1.vtt").write_text(res["vtt"])
+    if fetch:
+        (out / f"paper1_q{quality}.mp4").write_bytes(res["mp4"])
+        print(f"   wrote {out / f'paper1_q{quality}.mp4'} ({len(res['mp4']) / 1e6:.1f} MB)")
+    if check:
+        report = check_narration.remote(quality)
+        print(f"-- narration check: match ratio {report['ratio']} over {report['words']} words")
+        for said, heard in report["diffs"]:
+            print(f"     script: {said!r}\n     heard : {heard!r}")

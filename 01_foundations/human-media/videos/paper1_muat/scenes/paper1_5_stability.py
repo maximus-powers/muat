@@ -1,0 +1,350 @@
+"""Part 5: rounding and repeated edits.
+
+Source: the sections "Quantized observations and perturbation of a decoder" and
+"Sequential edits and protected directions". Weights in one grid cell round to the
+same stored value; the change a probe sees is the rounding error measured along that
+probe, so (1/4, -1/4) rounds to zero unseen by the probe (1, 1). The maps
+A(x, y) = (x + 1, y) and B(x, y) = (x, y + x) give different results in the two
+orders. For unit vectors with overlap c, the smallest edit that changes one by delta
+and leaves the other alone has squared size delta^2 / (1 - c^2).
+
+The sample weights in the first scene and the turning probe are illustrations; the
+probe keeps the length of (1, 1) as it turns.
+"""
+from paper1_kit import *
+
+SAMPLES = ((0.25, -0.25), (-0.3, 0.2), (0.1, 0.38), (0.8, 0.3), (1.25, -0.3),
+           (-0.7, -0.75), (-1.2, -1.3))
+WEIGHTS = np.array([0.25, -0.25])
+
+
+def turned_probe(degrees: float) -> np.ndarray:
+    """A probe of the length of (1, 1), pointing at the given angle."""
+    angle = np.deg2rad(degrees)
+    return np.sqrt(2.0) * np.array([np.cos(angle), np.sin(angle)])
+
+
+class Main(NarratedScene):
+    def construct(self):
+        self.chapter(5, "Rounding and repeated edits")
+        self.grid()
+        self.one_cell()
+        self.order()
+        self.protection()
+
+    # ------------------------------------------------------------------- the grid
+    def grid(self):
+        unit, center = 1.5, np.array([-3.3, -0.3, 0.0])
+
+        def at(w):
+            return center + unit * np.array([w[0], w[1], 0.0])
+
+        edges = (-1.5, -0.5, 0.5, 1.5)
+        borders = VGroup(
+            *[Line(at((k, -1.5)), at((k, 1.5)), color=GREY_D, stroke_width=2) for k in edges],
+            *[Line(at((-1.5, k)), at((1.5, k)), color=GREY_D, stroke_width=2) for k in edges])
+        nodes = VGroup(*[Dot(at((i, j)), radius=0.06, color=C_DIM)
+                         for i in (-1, 0, 1) for j in (-1, 0, 1)])
+        dots = VGroup(*[Dot(at(w), radius=0.095, color=C_W).set_z_index(3) for w in SAMPLES])
+        stored = [round_to_grid(np.array(w)) for w in SAMPLES]
+        distinct = len({tuple(s) for s in stored})
+        plane_lab = T("two weights of a network", size=24, color=C_DIM)
+        plane_lab.next_to(borders, DOWN, buff=0.25)
+
+        notes = VGroup(
+            VGroup(Dot(radius=0.095, color=C_W), T("weights as trained", size=28)),
+            VGroup(Dot(radius=0.06, color=C_DIM), T("values that can be stored", size=28)),
+        )
+        for n in notes:
+            n.arrange(RIGHT, buff=0.3)
+        notes.arrange(DOWN, buff=0.4, aligned_edge=LEFT).move_to([3.5, 1.2, 0])
+        tally = VGroup(
+            T(f"{len(SAMPLES)} different weight pairs", size=30),
+            T(f"{distinct} stored pairs", size=30, color=C_BAD),
+        ).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([3.5, -1.0, 0])
+
+        with self.voice(
+            "Real systems add complications, and the paper takes up two. The first is "
+            "rounding. Stored weights are snapped to a grid, so weights that start out "
+            "different can end up identical."
+        ) as v:
+            v.until(0.3)
+            self.play(Create(borders), FadeIn(nodes), FadeIn(plane_lab), FadeIn(notes[1]),
+                      run_time=1.1)
+            self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in dots], lag_ratio=0.1),
+                      FadeIn(notes[0]), FadeIn(tally[0]), run_time=1.1)
+            v.until(0.62)
+            self.play(*[d.animate.move_to(at(s)) for d, s in zip(dots, stored)],
+                      run_time=1.5)
+            self.play(FadeIn(tally[1]), run_time=0.6)
+        self.wipe()
+
+    # --------------------------------------------------- what a probe sees of it
+    def one_cell(self):
+        side, center = 4.6, np.array([-3.5, -0.3, 0.0])
+
+        def at(w):
+            return center + side * np.array([w[0], w[1], 0.0])
+
+        cell = Square(side_length=side, color=GREY_D, stroke_width=2, fill_color=PANEL,
+                      fill_opacity=1.0).move_to(center)
+        cell_lab = T("one grid cell, magnified", size=24, color=C_DIM).next_to(cell, DOWN,
+                                                                               buff=0.22)
+        node = Dot(center, radius=0.09, color=C_DIM).set_z_index(3)
+        node_lab = T("stored: $(0,\\ 0)$", size=24, color=C_DIM).next_to(node, LEFT, buff=0.25)
+        w_dot = Dot(at(WEIGHTS), radius=0.11, color=C_W).set_z_index(4)
+        w_lab = T("trained: $(\\frac14,\\ -\\frac14)$", size=24, color=C_W)
+        w_lab.next_to(w_dot, DL, buff=0.1)
+        error = Arrow(at(WEIGHTS), center, buff=0.13, color=C_BAD, stroke_width=4,
+                      tip_length=0.2)
+        error_lab = T("rounding", size=22, color=C_BAD).move_to(at(WEIGHTS / 2) + UR * 0.38)
+
+        with self.voice(
+            "Whether that matters depends on where you look. Take the pair of weights "
+            "one quarter and minus one quarter. Both round to zero."
+        ) as v:
+            self.play(FadeIn(cell), FadeIn(cell_lab), FadeIn(node), run_time=0.9)
+            v.until(0.38)
+            self.play(FadeIn(w_dot, scale=2.0), FadeIn(w_lab), run_time=0.8)
+            v.until(0.8)
+            self.play(GrowArrow(error), FadeIn(error_lab), FadeIn(node_lab), run_time=0.9)
+
+        angle = ValueTracker(45.0)
+
+        def direction() -> np.ndarray:
+            a = np.deg2rad(angle.get_value())
+            return np.array([np.cos(a), np.sin(a), 0.0])
+
+        def probe_marks():
+            d = direction()
+            foot = center + side * float(np.dot(WEIGHTS, d[:2])) * d
+            out = VGroup(
+                Line(center - 2.25 * d, center + 2.25 * d, color=C_S, stroke_width=1.5,
+                     stroke_opacity=0.5),
+                Arrow(center, center + 1.9 * d, buff=0, color=C_S, stroke_width=5,
+                      tip_length=0.22))
+            if np.linalg.norm(foot - center) > 0.02:     # the shadow of the rounding error
+                out.add(Line(center, foot, color=C_BAD, stroke_width=9).set_z_index(2))
+            if np.linalg.norm(foot - at(WEIGHTS)) > 0.1:
+                out.add(DashedLine(at(WEIGHTS), foot, color=C_DIM, stroke_width=2,
+                                   dash_length=0.07))
+            return out
+
+        marks = always_redraw(probe_marks)
+        col_l, col_r = 0.55, 6.6
+        ys = (1.35, 0.6, -0.15)
+        labels = VGroup(*[T(text, size=26, color=C_DIM).move_to([col_l, y, 0],
+                                                                aligned_edge=LEFT)
+                          for text, y in zip(("reading before rounding",
+                                              "reading after rounding",
+                                              "change the probe sees"), ys)])
+
+        def pinned(fn, y, color):
+            num = live_number(fn, places=2, size=34, color=color)
+            num.add_updater(lambda d: d.move_to([col_r, y, 0], aligned_edge=RIGHT))
+            return num.move_to([col_r, y, 0], aligned_edge=RIGHT)
+
+        def probe():
+            return turned_probe(angle.get_value())
+
+        before = pinned(lambda: float(np.dot(WEIGHTS, probe())), ys[0], WHITE)
+        after = pinned(lambda: float(np.dot(round_to_grid(WEIGHTS), probe())), ys[1], WHITE)
+        seen = pinned(lambda: observed_error(WEIGHTS, probe()), ys[2], C_BAD)
+        probe_lab = T("a probe that adds the two weights", size=26, color=C_S)
+        probe_lab.move_to([(col_l + col_r) / 2, 2.35, 0])
+        turned_lab = T("the same probe, turned", size=26, color=C_S).move_to(probe_lab)
+
+        with self.voice(
+            "Now probe with an input that adds the two weights together. Before "
+            "rounding, the answer is zero. After rounding, it is still zero. This probe "
+            "cannot see the change. Turn the probe, and the same rounding error shows up."
+        ) as v:
+            self.play(FadeIn(marks), FadeIn(probe_lab), run_time=0.9)
+            v.until(0.26)
+            self.play(FadeIn(labels[0]), FadeIn(before), run_time=0.6)
+            v.until(0.42)
+            self.play(FadeIn(labels[1]), FadeIn(after), run_time=0.6)
+            v.until(0.56)
+            self.play(FadeIn(labels[2]), FadeIn(seen), run_time=0.6)
+            v.until(0.74)
+            self.play(FadeOut(probe_lab), FadeIn(turned_lab),
+                      angle.animate.set_value(-45.0), run_time=2.4)
+
+        rules = VGroup(
+            T("the grid decides which weights collide", size=28),
+            T("the probes decide which collisions show", size=28, color=C_S),
+        ).arrange(DOWN, buff=0.28).move_to([(col_l + col_r) / 2, -1.9, 0])
+        with self.voice(
+            "The grid decides which weights collide. The probes decide which collisions "
+            "anyone can observe."
+        ) as v:
+            self.play(FadeIn(rules[0], shift=UP * 0.12), run_time=0.7)
+            v.until(0.45)
+            self.play(FadeIn(rules[1], shift=UP * 0.12), run_time=0.7)
+        for m in (marks, before, after, seen):
+            m.clear_updaters()
+        self.wipe()
+
+    # --------------------------------------------------------------- order of edits
+    def order(self):
+        unit = 1.7
+        start = np.zeros(2)
+        after_a = edit_shift(start)
+        a_then_b = edit_shear(after_a)
+        after_b = edit_shear(start)
+        b_then_a = edit_shift(after_b)
+
+        def panel(origin, title):
+            def at(p):
+                return origin + unit * np.array([p[0], p[1], 0.0])
+
+            frame = VGroup(
+                Line(at((-0.25, 0)), at((1.6, 0)), color=GREY_D, stroke_width=2),
+                Line(at((0, -0.25)), at((0, 1.45)), color=GREY_D, stroke_width=2))
+            lifts = VGroup(*[Arrow(at((x, 0)), at(edit_shear(np.array([x, 0.0]))), buff=0,
+                                   color=C_EDIT, stroke_width=3, tip_length=0.14,
+                                   stroke_opacity=0.3).set_opacity(0.3)
+                             for x in (0.5, 1.0)])
+            name = T(title, size=30).move_to(at((0.7, 1.85)))
+            home = Dot(at(start), radius=0.1, color=WHITE).set_z_index(4)
+            return at, VGroup(frame, lifts, name, home)
+
+        at_l, left = panel(np.array([-5.4, -1.45, 0.0]), "A, then B")
+        at_r, right = panel(np.array([1.5, -1.45, 0.0]), "B, then A")
+
+        def step(at, p, q, color):
+            return Arrow(at(p), at(q), buff=0.12, color=color, stroke_width=6,
+                         tip_length=0.22)
+
+        l_a = step(at_l, start, after_a, C_W)
+        l_b = step(at_l, after_a, a_then_b, C_EDIT)
+        l_end = Dot(at_l(a_then_b), radius=0.12, color=C_EDIT).set_z_index(4)
+        r_b = Circle(radius=0.26, color=C_EDIT, stroke_width=5).move_to(at_r(after_b))
+        r_b_lab = T("nothing to lift here", size=22, color=C_EDIT)
+        r_b_lab.next_to(r_b, DL, buff=0.08)
+        r_a = step(at_r, after_b, b_then_a, C_W)
+        r_end = Dot(at_r(b_then_a), radius=0.12, color=C_W).set_z_index(4)
+
+        def ends(at, p):
+            return T(f"ends at $({p[0]:g},\\ {p[1]:g})$", size=26).next_to(at(p), RIGHT,
+                                                                          buff=0.3)
+
+        l_lab, r_lab = ends(at_l, a_then_b), ends(at_r, b_then_a)
+        legend = VGroup(T("A: shift right by one", size=26, color=C_W),
+                        T("B: lift by the horizontal position", size=26, color=C_EDIT))
+        legend.arrange(RIGHT, buff=0.9).move_to([0.6, 2.75, 0])
+        verdict = T("the same two edits, two different results", size=30, color=C_BAD)
+        verdict.move_to([0, -2.85, 0])
+
+        with self.voice(
+            "The second complication is editing more than once. Edits do not simply add "
+            "up. Apply edit A and then edit B, and you can land somewhere different from "
+            "B and then A."
+        ) as v:
+            self.play(FadeIn(legend), FadeIn(left), FadeIn(right), run_time=1.0)
+            v.until(0.46)
+            self.play(GrowArrow(l_a), run_time=0.8)
+            self.play(GrowArrow(l_b), run_time=0.8)
+            self.play(FadeIn(l_end, scale=1.6), FadeIn(l_lab), run_time=0.5)
+            v.until(0.82)
+            self.play(Create(r_b), FadeIn(r_b_lab), run_time=0.7)
+            self.play(GrowArrow(r_a), run_time=0.8)
+            self.play(FadeIn(r_end, scale=1.6), FadeIn(r_lab), FadeIn(verdict), run_time=0.6)
+        self.wait(0.4)
+        self.wipe()
+
+    # ------------------------------------------------------ the price of protection
+    def protection(self):
+        unit, origin = 1.5, np.array([-3.9, -2.35, 0.0])
+        phi = ValueTracker(75.0)
+        low = 17.0
+
+        def u_dir() -> np.ndarray:
+            a = np.deg2rad(phi.get_value())
+            return np.array([np.cos(a), np.sin(a)])
+
+        def overlap() -> float:
+            return float(np.dot(u_dir(), [1.0, 0.0]))
+
+        def at(p):
+            return origin + unit * np.array([p[0], p[1], 0.0])
+
+        v_vec = Arrow(origin, at((1, 0)), buff=0, color=C_OK, stroke_width=6, tip_length=0.22)
+        v_lab = T("leave this alone", size=22, color=C_OK).next_to(at((1, 0)), DOWN, buff=0.2)
+        no_touch = DashedLine(at((0, -0.3)), at((0, 3.6)), color=C_OK, stroke_width=2,
+                              dash_length=0.09)
+
+        def moving():
+            u = u_dir()
+            edit = min_norm_edit(u, [1.0, 0.0], 1.0)
+            along = np.array([-u[1], u[0]])
+            reach = u[0] / u[1]                 # where the line meets the smallest edit
+            back = min(0.7, 0.9 * u[1] / u[0])  # stop short of the protected direction
+            line = DashedLine(at(u - back * along), at(u + reach * along),
+                              color=C_EDIT, stroke_width=2, dash_length=0.09)
+            return VGroup(
+                line,
+                Arrow(origin, at(u), buff=0, color=C_EDIT, stroke_width=6, tip_length=0.22),
+                Arrow(origin, at(edit), buff=0, color=WHITE, stroke_width=7, tip_length=0.24),
+                Dot(at(edit), radius=0.09, color=WHITE),
+            )
+
+        picture = always_redraw(moving)
+        def place_u(m):
+            return m.next_to(at(u_dir()), UR, buff=0.1)
+
+        def place_edit(m):
+            return m.next_to(at(min_norm_edit(u_dir(), [1.0, 0.0], 1.0)), LEFT, buff=0.22)
+
+        u_lab = place_u(T("change along this", size=22, color=C_EDIT))
+        u_lab.add_updater(place_u)
+        edit_lab = place_edit(T("smallest edit", size=22))
+        edit_lab.add_updater(place_edit)
+
+        ax = axes([0, 1, 0.5], [0, 12, 4], 4.5, 2.9, xplaces=1).move_to([3.9, 0.85, 0])
+        x_lab = T("overlap of the two directions", size=22, color=C_DIM).next_to(
+            ax, DOWN, buff=0.3)
+        y_lab = T("cost", size=22, color=C_DIM).next_to(ax, UP, buff=0.15).shift(LEFT * 2.0)
+        top = np.cos(np.deg2rad(low))
+        cost_curve = ax.plot(protection_cost, x_range=[0, top, 0.004], color=WHITE,
+                             stroke_width=3.5)
+        wall = DashedLine(ax.c2p(1, 0), ax.c2p(1, 12), color=C_BAD, stroke_width=2.5)
+        wall_lab = T("impossible", size=22, color=C_BAD).next_to(ax.c2p(1, 12), UP, buff=0.1)
+        tracer = always_redraw(lambda: Dot(ax.c2p(overlap(), protection_cost(overlap())),
+                                           radius=0.1, color=C_S).set_z_index(4))
+
+        with self.voice(
+            "And protecting behavior has a price. Suppose an edit must change the "
+            "response along one direction, and leave another direction exactly alone."
+        ) as v:
+            v.until(0.3)
+            self.play(FadeIn(picture), FadeIn(u_lab), run_time=0.9)
+            v.until(0.68)
+            self.play(GrowArrow(v_vec), FadeIn(v_lab), Create(no_touch), run_time=1.0)
+            self.play(FadeIn(edit_lab), run_time=0.5)
+
+        with self.voice(
+            "When the two directions are far apart, a small edit does it. As they line "
+            "up, the smallest edit that works grows, and grows without limit."
+        ) as v:
+            self.play(Create(ax), FadeIn(x_lab), FadeIn(y_lab), Create(cost_curve),
+                      FadeIn(tracer), run_time=1.3)
+            v.until(0.36)
+            self.play(phi.animate.set_value(low), run_time=v.left() - 0.2,
+                      rate_func=smooth)
+
+        formula = M(r"\text{cost}", "=", r"\frac{\delta^{2}}{1-c^{2}}", size=48)
+        formula.move_to([3.9, -2.45, 0])
+        frame = boxed(formula, buff=0.25)
+        with self.voice(
+            "The cost is delta squared, over one minus c squared, where c is the overlap "
+            "between the two directions. At full overlap, no edit can do both."
+        ) as v:
+            self.play(Write(formula), run_time=1.4)
+            self.play(Create(frame), run_time=0.6)
+            v.until(0.72)
+            self.play(Create(wall), FadeIn(wall_lab), run_time=0.9)
+        for m in (picture, tracer, u_lab, edit_lab):
+            m.clear_updaters()
+        self.wait(0.3)
+        self.wipe(run_time=0.9)

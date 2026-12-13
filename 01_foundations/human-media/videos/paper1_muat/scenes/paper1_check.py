@@ -1,8 +1,10 @@
 """Numeric self-check for the film of "A Meta Universal Approximation Theorem".
 
-Tests the functions in `paper1_kit.py` against the statements of the paper
-(`05_papers/paper1_muat/main.tex`): the spline lemma, both bounds of the theorem
-and every counterexample of the necessity section. Run it with
+Tests the functions in `paper1_math.py` against the statements of the paper
+(`05_papers/paper1_muat`): the spline lemma and both bounds of the theorem, the
+coverage bound and its counterexamples, the symmetry examples, the rounding and
+editing examples, the subspace floor, the break-even condition and the
+counterexamples of the necessity section. Run it with
 
     modal run render_app.py --selfcheck
 
@@ -10,7 +12,7 @@ It prints one line per check and exits non-zero on the first failure.
 """
 import sys
 
-from paper1_kit import *
+from paper1_math import *
 
 TOL = 1e-12
 MESHES = (1, 2, 3, 4, 8, 16, 32, 64)
@@ -27,33 +29,39 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 def lemma() -> None:
     for m in MESHES:
-        bound = 1 / (4 * m * m)
+        limit = 1 / (4 * m * m)
         s = np.linspace(-1, 2, 6 * 64 * 3 + 1)
         gap = square_spline(m)(s) - s * s
-        check(f"square spline m={m}", gap.min() >= -TOL and gap.max() <= bound + TOL,
-              f"gap in [{gap.min():.2e}, {gap.max():.6f}], bound {bound:.6f}")
+        check(f"square spline m={m}", gap.min() >= -TOL and gap.max() <= limit + TOL,
+              f"gap in [{gap.min():.2e}, {gap.max():.6f}], bound {limit:.6f}")
         r = np.linspace(1, 2, 6 * 64 + 1)
         val = recip_spline(m)(r)
         gap = val - 1 / r
         check(f"reciprocal spline m={m}",
-              gap.min() >= -TOL and gap.max() <= bound + TOL
+              gap.min() >= -TOL and gap.max() <= limit + TOL
               and val.min() >= 0.5 - TOL and val.max() <= 1 + TOL,
               f"gap max {gap.max():.6f}, values in [{val.min():.3f}, {val.max():.3f}]")
         g = np.linspace(0, 1, 8 * m + 1)   # eight points per cell, at every mesh
         err = np.abs(mul_spline(m, g[:, None], g[None, :]) - g[:, None] * g[None, :])
         check(f"product spline m={m}", err.max() <= 1 / (16 * m * m) + TOL,
               f"max {err.max():.6f}, bound {1 / (16 * m * m):.6f}")
+    # The film says the largest gap of the square spline falls by exactly four.
+    r = np.linspace(-1, 2, 96 * 8 + 1)
+    for m in (1, 2, 4, 8):
+        gap = float(np.max(square_spline(m)(r) - r * r))
+        check(f"square gap is 1/(4 m^2), m={m}", abs(gap - 1 / (4 * m * m)) < 1e-9,
+              f"{gap:.6f}")
 
 
 def theorem() -> None:
     for m in MESHES:
         for eta in (0.0, 0.05, 0.2):
-            got, bound = ray_worst_error(m, eta), eta + 5 / (4 * m * m)
-            check(f"two rays m={m} eta={eta}", got <= bound + TOL,
-                  f"worst {got:.6f} <= {bound:.6f}")
-            got, bound = bil_worst_error(m, eta), 2 * eta + 1 / (8 * m * m)
-            check(f"bilinear m={m} eta={eta}", got <= bound + TOL,
-                  f"worst {got:.6f} <= {bound:.6f}")
+            got, limit = ray_worst_error(m, eta), eta + 5 / (4 * m * m)
+            check(f"two rays m={m} eta={eta}", got <= limit + TOL,
+                  f"worst {got:.6f} <= {limit:.6f}")
+            got, limit = bil_worst_error(m, eta), 2 * eta + 1 / (8 * m * m)
+            check(f"bilinear m={m} eta={eta}", got <= limit + TOL,
+                  f"worst {got:.6f} <= {limit:.6f}")
     # Ray 1 is matched exactly, for any second reading.
     x = np.linspace(0, 1, 41)
     for m in (1, 2, 5):
@@ -61,6 +69,18 @@ def theorem() -> None:
             a, b = ray_decoder(m, 0.6, q)
             exact = np.max(np.abs(ray_receiver(a, b, x, 0 * x) - ray_subject(q, 0.6, x, 0 * x)))
             check(f"ray 1 exact m={m} q={q}", exact <= TOL)
+    # The error the film prints for one subject and request agrees with a direct scan.
+    rng = np.random.default_rng(2)
+    worst = 0.0
+    for _ in range(300):
+        m, (v, q) = int(rng.choice([1, 2, 4, 8])), rng.uniform(0, 1, 2)
+        a, b = ray_decoder(m, v, q)
+        scan = max(np.max(np.abs(ray_receiver(a, b, x, 0 * x) - ray_subject(q, v, x, 0 * x))),
+                   np.max(np.abs(ray_receiver(a, b, 0 * x, x) - ray_subject(q, v, 0 * x, x))))
+        worst = max(worst, abs(scan - ray_error(m, v, q)))
+        if ray_error(m, v, q) > 5 / (4 * m * m) + TOL:
+            check("error on screen under the bound", False)
+    check("error on screen equals a scan of both rays", worst <= 1e-9, f"gap {worst:.1e}")
     # Protected inputs (second row of X empty): error at most eta.
     rng = np.random.default_rng(0)
     worst = 0.0
@@ -72,17 +92,112 @@ def theorem() -> None:
         t = rng.uniform(-1, 1)
         worst = max(worst, abs(bil_value(w, xin, t) - bil_value(bil_coeffs(u, v), xin, t)))
     check("bilinear protected inputs, eta=0.2", worst <= 0.2 + TOL, f"worst {worst:.4f}")
-    # Copy: both readings within eta, request taken from the first reading.
-    worst = 0.0
-    for _ in range(4000):
-        u, v = rng.uniform(0, 1, 2)
-        eta, m = 0.1, 4
-        q = float(clip01(u + rng.uniform(-eta, eta)))
-        w = bil_decoder(m, v + rng.uniform(-eta, eta), q)
-        xin, t = rng.choice([-1.0, 1.0], 4), rng.choice([0.0, 1.0])
-        worst = max(worst, abs(bil_value(w, xin, t) - bil_value(bil_coeffs(u, v), xin, t)))
-    check("bilinear copy, eta=0.1 m=4", worst <= 4 * 0.1 + 1 / (8 * 16) + TOL,
-          f"worst {worst:.4f} <= {4 * 0.1 + 1 / 128:.4f}")
+
+
+def probes() -> None:
+    # Coverage: slope at most L, agreement within e at the probes, gap at most e + 2Lh.
+    rng = np.random.default_rng(3)
+    grid = np.linspace(0, 1, 2001)
+    for n in (3, 6, 12, 24):
+        p = (np.arange(n) + 0.5) / n
+        h = fill_distance(p, 0, 1)
+        check(f"fill distance of {n} even probes", abs(h - 0.5 / n) < TOL, f"h = {h:.4f}")
+        for slope, e in ((2.5, 0.0), (1.0, 0.1)):
+            y = rng.uniform(0, 0.2, n) * slope / n      # readings a slope-limited f allows
+            lower, upper = lipschitz_envelope(p, y, slope)
+            lo2, up2 = lipschitz_envelope(p, y + rng.uniform(-e, e, n), slope)
+            gap = max(np.max(up2(grid) - lower(grid)), np.max(upper(grid) - lo2(grid)))
+            check(f"coverage bound n={n} L={slope} e={e}", gap <= e + 2 * slope * h + 1e-9,
+                  f"largest gap {gap:.4f} <= {e + 2 * slope * h:.4f}")
+            check(f"envelope meets the readings n={n} L={slope}",
+                  np.allclose(lower(p), y) and np.allclose(upper(p), y))
+    # Probes on one line: (1, 0) and (2, 0) read z = (0, 0) and z = (0, 1) alike.
+    z1, z2 = np.array([0.0, 0.0]), np.array([0.0, 1.0])
+    line = (np.array([1.0, 0.0]), np.array([2.0, 0.0]))
+    check("collinear probes", all(z1 @ x == z2 @ x for x in line)
+          and z1 @ np.array([0.0, 1.0]) != z2 @ np.array([0.0, 1.0]))
+    # A point that was not queried: the zero function and an indicator agree on probes.
+    probes_at, x_star = (np.arange(8) + 0.5) / 8, 0.5
+
+    def indicator(x):
+        return float(x == x_star)
+
+    check("unqueried point", all(indicator(x) == 0 for x in probes_at)
+          and indicator(0.5) == 1, "zero at all 8 probes, one at the point between them")
+
+
+def symmetries() -> None:
+    zero = np.zeros(4)
+    for u, v in ((0.5, 0.5), (0.0, 1.0), (0.3, 0.8)):
+        c = bil_coeffs(u, v)
+        mean_c, mean_last = mean_of_orderings(c)
+        check(f"mean of the two orderings, z=({u}, {v})",
+              np.allclose(mean_c, c) and mean_last == 0.0
+              and bil_value(c, zero, 1.0) == 0.5 and bil_value(mean_c, zero, 1.0, mean_last) == 0,
+              "target 1/2, mean 0 at the zero matrix and t = 1")
+    x = np.linspace(-1, 1, 41)
+    for s in (0.25, 1.0, 3.0, 40.0):
+        check(f"rescaled unit s={s}",
+              np.allclose(rescaled_unit(s, x), relu(x))
+              and abs(balanced_energy(s, 0.0, 1 / s) - 1) < 1e-9
+              and abs(raw_size(s) - (s * s + 1 / (s * s))) < TOL,
+              f"raw size {raw_size(s):.3f}, balanced energy 1")
+    check("raw size is unbounded", raw_size(1e3) > 1e5)
+
+
+def stability() -> None:
+    w = np.array([0.25, -0.25])
+    check("(1/4, -1/4) rounds to zero", np.all(round_to_grid(w) == 0))
+    check("probe (1, 1) sees no change", observed_error(w, [1.0, 1.0]) == 0)
+    check("probe (1, -1) sees 1/2", abs(observed_error(w, [1.0, -1.0]) - 0.5) < TOL)
+    rng = np.random.default_rng(4)
+    for _ in range(200):          # the identity |E H^T|^2 = sum E (H^T H) E
+        wm, hm = rng.normal(0, 1, (3, 4)), rng.normal(0, 1, (5, 4))
+        e = round_to_grid(wm, 0.5) - wm
+        lhs = np.sum((e @ hm.T) ** 2)
+        rhs = np.einsum("ij,jk,ik->", e, hm.T @ hm, e)
+        if abs(lhs - rhs) > 1e-9 or np.max(np.abs(e)) > 0.25 + TOL:
+            check("probe Gram identity", False)
+    check("probe Gram identity", True, "200 random matrices")
+    start = np.zeros(2)
+    check("A then B", np.array_equal(edit_shear(edit_shift(start)), [1.0, 1.0]))
+    check("B then A", np.array_equal(edit_shift(edit_shear(start)), [1.0, 0.0]))
+    for deg in (90, 75, 45, 17, 5):
+        a = np.deg2rad(deg)
+        u, v = np.array([np.cos(a), np.sin(a), 0.0]), np.array([1.0, 0.0, 0.0])
+        c, delta = float(u @ v), 1.0
+        edit = min_norm_edit(u, v, delta)
+        ok = (abs(edit @ v) < 1e-9 and abs(edit @ u - delta) < 1e-9
+              and abs(edit @ edit - protection_cost(c, delta)) < 1e-6 * protection_cost(c))
+        for _ in range(50):       # in three dimensions other edits meet both conditions
+            other = edit + rng.normal() * np.cross(u, v)
+            ok = (ok and abs(other @ v) < 1e-9 and abs(other @ u - delta) < 1e-9
+                  and other @ other >= edit @ edit - 1e-9)
+        check(f"smallest protected edit, angle {deg}", ok,
+              f"overlap {c:.3f}, cost {protection_cost(c):.3f}")
+
+
+def subspace() -> None:
+    rng = np.random.default_rng(5)
+    for n, k in ((2, 1), (5, 2), (12, 3), (12, 11)):
+        worst = 1.0
+        for _ in range(300):
+            res = basis_residuals(rng.normal(0, 1, (n, k)))
+            worst = min(worst, float(res.max()))
+            if abs(res.sum() - (n - k)) > 1e-8:
+                check("residuals sum to N - K", False)
+        check(f"subspace floor N={n} K={k}", worst >= 1 - k / n - 1e-9,
+              f"smallest largest residual {worst:.4f} >= {1 - k / n:.4f}")
+    for deg in (0, 25, 45, 72, 90):
+        a = np.deg2rad(deg)
+        res = basis_residuals(np.array([[np.cos(a)], [np.sin(a)]]))
+        check(f"line at {deg} degrees", abs(res.sum() - 1) < 1e-9 and res.max() >= 0.5 - 1e-9,
+              f"misses {res[0]:.3f} and {res[1]:.3f}")
+    for setup, direct, later in ((3.0, 1.0, 0.25), (10.0, 2.0, 1.5)):
+        n_star = break_even(setup, direct, later)
+        ok = all((setup + n * later < n * direct) == (n > n_star)
+                 for n in np.linspace(0.1, 3 * n_star, 300) if abs(n - n_star) > 1e-6)
+        check(f"break-even A={setup} b={direct} c0={later}", ok, f"n above {n_star:g}")
 
 
 def necessity() -> None:
@@ -96,30 +211,27 @@ def necessity() -> None:
         check(f"unbounded input, m={m}",
               all(abs(bil_value(w, t * e01, 0) - t) < TOL for t in (0.5, 3.0, 40.0))
               and bil_value(bil_coeffs(0, 0), 40 * e01, 0) == 0)
-        a, b = ray_decoder(m, 0.3, -1.0)
-        check(f"singular request q=-1, m={m}",
-              ray_receiver(a, b, 0, 1) == 0 and ray_subject(-1, 1, 0, 1) == 1)
-        w = bil_decoder(m, 2.0, 0.0)
-        check(f"clipped subject v=2, m={m}",
-              bil_value(w, e01, 0) == 1 and bil_value(bil_coeffs(0, 2), e01, 0) == 2)
-    check("lost second coordinate", ray_subject(0, 0, 0, 1) == 0 and ray_subject(0, 1, 0, 1) == 1
-          and min(max(abs(y), abs(y - 1)) for y in np.linspace(-1, 2, 301)) >= 0.5 - TOL)
+    # One reading (the sum of the coordinates): (0, 1) and (1, 0) share it, at distance one.
+    za, zb = np.array([0.0, 1.0]), np.array([1.0, 0.0])
+    check("one scalar reading", za.sum() == zb.sum() and np.max(np.abs(za - zb)) == 1
+          and bil_value(bil_coeffs(*za), e10, 0) == 0 and bil_value(bil_coeffs(*zb), e10, 0) == 1)
     plus, minus = np.array([1.0, 1, 1, 1]), np.array([1.0, 1, 1, -1])
     check("interaction sign",
           bil_value(plus, e11, 0) == 1 and bil_value(minus, e11, 0) == 0
           and all(bil_value(plus, p, 0) == bil_value(minus, p, 0) for p in (e10, e01))
           and bil_value(plus, e00 + e11, 0) == 2 and bil_value(minus, e00 + e11, 0) == 0)
-    vee = [bil_value(bil_coeffs(0.4, 0.7), np.zeros(4), t) for t in (-1.0, 0.0, 1.0)]
-    check("one unit: the target on X = 0 is a V", vee == [0.5, 0.0, 0.5], str(vee))
-    # Any monotone triple misses (1/2, 0, 1/2) by at least 1/4 somewhere.
-    rng = np.random.default_rng(1)
+    vee = [bil_value(bil_coeffs(0.5, 0.5), np.zeros(4), t) for t in (-1.0, 0.0, 1.0)]
+    check("one unit: the target on the zero matrix is a V", vee == [0.5, 0.0, 0.5], str(vee))
+    shown = [0.25 + 0.25 * relu(t) for t in (-1.0, 0.0, 1.0)]
+    check("one unit: the candidate on screen is off by 1/4",
+          max(abs(a - b) for a, b in zip(shown, vee)) == 0.25)
+    rng = np.random.default_rng(1)       # any monotone triple misses the V by 1/4 somewhere
     best = 1.0
     for _ in range(20000):
         c, amp, n, b = rng.normal(0, 1, 4)
         g = [c + amp * relu(n * t + b) for t in (-1.0, 0.0, 1.0)]
         best = min(best, max(abs(g[0] - 0.5), abs(g[1]), abs(g[2] - 0.5)))
     check("one unit: error at least 1/4", best >= 0.25 - TOL, f"best found {best:.4f}")
-    check("discrete weights", ray_subject(0, 0, 1, 0) == 0 and ray_subject(1, 0, 1, 0) == 1)
 
 
 def table() -> None:
@@ -132,6 +244,10 @@ def table() -> None:
 if __name__ == "__main__":
     lemma()
     theorem()
+    probes()
+    symmetries()
+    stability()
+    subspace()
     necessity()
     table()
     print(f"\n{passed} checks passed")

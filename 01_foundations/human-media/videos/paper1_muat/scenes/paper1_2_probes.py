@@ -1,0 +1,274 @@
+"""Part 2: what a finite set of probes determines.
+
+Source: the section "What finite observations determine". Proposition (coverage and
+ambiguity): two functions with slope at most L that agree within e at every probe
+differ by at most e + 2Lh, where h is the largest distance from an input to its
+nearest probe. Then two of the paper's examples of what probes miss: a value at a
+point that was not queried, and probes that lie on one line.
+
+The subject curve is an arbitrary function chosen to respect the slope limit.
+"""
+from paper1_kit import *
+
+SLOPE = 2.5
+Y_LO, Y_HI = -0.2, 1.4
+
+
+def subject(x):
+    return 0.6 + 0.22 * np.sin(6 * x + 0.4) + 0.08 * np.sin(13 * x + 1.0)
+
+
+def probes_for(n: int) -> np.ndarray:
+    return (np.arange(n) + 0.5) / n
+
+
+class Main(NarratedScene):
+    def construct(self):
+        self.chapter(2, "What probes can see")
+        self.coverage()
+        self.unseen_point()
+        self.one_line()
+
+    # -------------------------------------------------------------------- coverage
+    def coverage(self):
+        ax = axes([0, 1, 0.5], [Y_LO, Y_HI, 0.4], 8.2, 4.0, numbers=False)
+        ax.move_to([-2.0, 0.35, 0])
+        x_lab = T("input", size=22, color=C_DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.15)
+        curve = ax.plot(subject, x_range=[0, 1, 0.004], color=WHITE, stroke_width=4)
+        grid = np.linspace(0, 1, 481)
+
+        def picture(n):
+            p = probes_for(n)
+            y = subject(p)
+            lower, upper = lipschitz_envelope(p, y, SLOPE)
+            region = band(ax, lower, upper, 0, 1, C_S, 0.22, n=481).set_z_index(-1)
+            radius = 0.085 if n <= 6 else 0.06 if n <= 12 else 0.045
+            dots = VGroup(*[Dot(ax.c2p(a, b), radius=radius, color=C_S).set_z_index(3)
+                            for a, b in zip(p, y)])
+            stems = VGroup(*[Line(ax.c2p(a, 0), ax.c2p(a, b), color=C_S, stroke_width=1.5,
+                                  stroke_opacity=0.55) for a, b in zip(p, y)])
+            other = polyline(ax, [(x, 0.2 * float(upper(x)) + 0.8 * float(lower(x)))
+                                  for x in grid], color=C_ALT, stroke_width=3.5)
+            mids = (p[:-1] + p[1:]) / 2      # each is h away from the probes beside it
+            k = int(np.argmax(upper(mids) - lower(mids)))
+            return {"region": region, "dots": dots, "stems": stems, "other": other,
+                    "widest": (float(mids[k]), float(lower(mids[k])), float(upper(mids[k])),
+                               float(p[k])),
+                    "h": fill_distance(p, 0, 1)}
+
+        def counter(n, h):
+            rows = VGroup(
+                VGroup(T("probes", size=24, color=C_DIM), M(str(n), size=36, color=C_S)),
+                VGroup(T("largest gap possible", size=24, color=C_DIM),
+                       M(f"{2 * SLOPE * h:.2f}", size=36)),
+            )
+            for r in rows:
+                r.arrange(DOWN, buff=0.12)
+            return rows.arrange(DOWN, buff=0.4).move_to([4.75, -1.25, 0])
+
+        def legend_row(symbol, text, y):
+            sym = M(symbol, size=36).move_to([3.15, y, 0])
+            return VGroup(sym, T(text, size=24, color=C_DIM).next_to(sym, RIGHT, buff=0.3))
+
+        pic = picture(3)
+        legend = VGroup(legend_row("L", "steepest slope allowed", 2.0),
+                        legend_row("h", "farthest gap to a probe", 1.35),
+                        legend_row("e", "error in a reading", 0.7))
+        with self.voice(
+            "Begin with the reading step. The decoder never sees the subject itself. It "
+            "sees a handful of readings. How much do they pin down?"
+        ) as v:
+            self.play(Create(ax), FadeIn(x_lab), run_time=0.9)
+            self.play(Create(curve), run_time=1.3)
+            v.until(0.48)
+            self.play(LaggedStart(*[AnimationGroup(Create(s), FadeIn(d, scale=2.0))
+                                    for s, d in zip(pic["stems"], pic["dots"])],
+                                  lag_ratio=0.3), run_time=1.3)
+            v.until(0.74)
+            self.play(curve.animate.set_stroke(opacity=0.12), run_time=0.9)
+
+        cones = VGroup()
+        for a, b in zip(probes_for(3), subject(probes_for(3))):
+            for sign in (1, -1):
+                d = 0.11
+                cones.add(Line(ax.c2p(a - d, b - sign * SLOPE * d),
+                               ax.c2p(a + d, b + sign * SLOPE * d), color=C_S,
+                               stroke_width=2.5))
+        with self.voice(
+            "If the subject can only change so fast, each reading pins down its "
+            "neighborhood. Everything consistent with the readings lies inside this "
+            "shaded region."
+        ) as v:
+            self.play(LaggedStart(*[Create(c) for c in cones], lag_ratio=0.12), run_time=1.6)
+            v.until(0.55)
+            self.play(FadeIn(pic["region"]), run_time=1.2)
+
+        xw, lo, hi, p0 = pic["widest"]
+        span = DoubleArrow(ax.c2p(xw, lo), ax.c2p(xw, hi), buff=0, color=WHITE,
+                           stroke_width=3, tip_length=0.16,
+                           max_tip_length_to_length_ratio=0.2)
+        reach = DoubleArrow(ax.c2p(p0, -0.1), ax.c2p(xw, -0.1), buff=0, color=WHITE,
+                            stroke_width=2.5, tip_length=0.12,
+                            max_tip_length_to_length_ratio=0.3)
+        reach_lab = M("h", size=30).next_to(reach, DOWN, buff=0.08)
+        with self.voice(
+            "Two subjects with the same readings can differ by the height of that "
+            "region, and no more. That height is set by the slope limit, L, and by h, "
+            "the distance from the farthest input to its nearest probe."
+        ) as v:
+            self.play(curve.animate.set_stroke(opacity=1.0), FadeOut(cones), run_time=0.8)
+            self.play(Create(pic["other"]), run_time=1.1)
+            v.until(0.28)
+            self.play(GrowFromCenter(span), run_time=0.8)
+            v.until(0.58)
+            self.play(FadeIn(legend[0], shift=LEFT * 0.15), run_time=0.6)
+            v.until(0.74)
+            self.play(GrowFromCenter(reach), FadeIn(reach_lab),
+                      FadeIn(legend[1], shift=LEFT * 0.15), run_time=0.8)
+
+        formula = M(r"\bigl|f(x)-g(x)\bigr|", r"\ \le\ ", "e", "+", "2", "L", "h", size=46)
+        formula.move_to([-2.0, -2.95, 0])
+        frame = boxed(formula)
+        with self.voice(
+            "Allow each reading an error e, and you get the first formula of this video. "
+            "The gap is at most e, plus two L h."
+        ) as v:
+            self.play(FadeIn(legend[2], shift=LEFT * 0.15), run_time=0.6)
+            v.until(0.5)
+            self.play(Write(formula), run_time=1.5)
+            self.play(Create(frame), run_time=0.7)
+
+        count = counter(3, pic["h"])
+        with self.voice("Add probes, and the region closes in on the truth.") as v:
+            self.play(FadeOut(span), FadeOut(reach), FadeOut(reach_lab), FadeIn(count),
+                      run_time=0.7)
+            for n in (6, 12, 24):
+                new = picture(n)
+                new_count = counter(n, new["h"])
+                self.play(Transform(pic["region"], new["region"]),
+                          Transform(pic["other"], new["other"]),
+                          FadeOut(pic["dots"]), FadeOut(pic["stems"]),
+                          FadeIn(new["dots"]), FadeIn(new["stems"]),
+                          FadeOut(count), FadeIn(new_count), run_time=1.2)
+                pic["dots"], pic["stems"], count = new["dots"], new["stems"], new_count
+                self.wait(0.45)
+        self.wait(0.4)
+        self.wipe()
+
+    # ------------------------------------------------------- a point nobody probed
+    def unseen_point(self):
+        ax = axes([0, 1, 0.5], [0, 1.2, 1.0], 8.6, 3.0, numbers=False)
+        ax.move_to([0, 0.45, 0])
+        p = probes_for(8)
+        x_star = 0.5
+        flat = Line(ax.c2p(0, 0), ax.c2p(1, 0), color=WHITE, stroke_width=4)
+        dots = VGroup(*[Dot(ax.c2p(a, 0), radius=0.085, color=C_S).set_z_index(3) for a in p])
+        zeros = VGroup(*[M("0", size=30, color=C_S).move_to(ax.c2p(a, 0) + DOWN * 0.55)
+                         for a in p])
+        read_lab = T("readings", size=24, color=C_S).next_to(zeros, LEFT, buff=0.45)
+        one = M("1", size=26, color=C_DIM).next_to(ax.c2p(0, 1), LEFT, buff=0.15)
+        hole = Circle(radius=0.085, stroke_color=C_ALT, stroke_width=3, fill_color=BG,
+                      fill_opacity=1.0).move_to(ax.c2p(x_star, 0)).set_z_index(4)
+        jump = Dot(ax.c2p(x_star, 0), radius=0.1, color=C_ALT).set_z_index(5)
+        rise = DashedLine(ax.c2p(x_star, 0), ax.c2p(x_star, 1), color=C_ALT, stroke_width=2)
+        note = T("off by one, at an input no probe touched", size=26, color=C_ALT)
+        note.next_to(ax.c2p(x_star, 1), RIGHT, buff=0.3)
+        same = T("every reading unchanged", size=26, color=C_OK)
+        same.next_to(zeros, DOWN, buff=0.4)
+
+        with self.voice(
+            "But that guarantee rests entirely on the slope limit. Without it, a subject "
+            "can differ at a single point that no probe happens to touch, and every "
+            "reading stays the same."
+        ) as v:
+            self.play(Create(ax), FadeIn(one), Create(flat), run_time=1.0)
+            self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in dots], lag_ratio=0.08),
+                      FadeIn(zeros), FadeIn(read_lab), run_time=1.1)
+            v.until(0.42)
+            self.play(jump.animate.move_to(ax.c2p(x_star, 1)), Create(rise),
+                      FadeIn(hole), run_time=1.0)
+            self.play(FadeIn(note), run_time=0.6)
+            v.until(0.8)
+            self.play(Indicate(zeros, color=C_OK, scale_factor=1.12), FadeIn(same),
+                      run_time=1.1)
+        self.wipe()
+
+    # ---------------------------------------------------------- probes on one line
+    def one_line(self):
+        side, span = 3.2, 2.4
+        centers = {"one": np.array([-3.4, 0.75, 0]), "two": np.array([3.4, 0.75, 0])}
+        strips_n = 24
+
+        def spot(center, x1, x2):
+            return center + np.array([(x1 / span - 0.5) * side, x2 / span * side, 0.0])
+
+        def field(center, slope):
+            strips = VGroup()
+            for k in range(strips_n):
+                value = slope * ((k + 0.5) / strips_n - 0.5) * span
+                t = float(np.clip(abs(value) / 1.2, 0, 1))
+                color = interpolate_color(ManimColor(PANEL),
+                                          ManimColor(C_EDIT if value > 0 else C_W), t)
+                strip = Rectangle(width=side, height=side / strips_n, stroke_width=0,
+                                  fill_color=color, fill_opacity=1.0)
+                strip.move_to(center + UP * ((k + 0.5) / strips_n - 0.5) * side)
+                strips.add(strip)
+            frame = Square(side_length=side, color=C_DIM, stroke_width=2).move_to(center)
+            return VGroup(strips, frame)
+
+        def probes(center):
+            line = DashedLine(spot(center, 0, 0), spot(center, span, 0), color=C_S,
+                              stroke_width=2, dash_length=0.08)
+            dots = VGroup(*[Dot(spot(center, x1, 0), radius=0.1, color=C_S).set_z_index(3)
+                            for x1 in (1.0, 2.0)])
+            return VGroup(line, dots)
+
+        fields = {"one": field(centers["one"], 0.0), "two": field(centers["two"], 1.0)}
+        marks = {k: probes(c) for k, c in centers.items()}
+        names = {
+            "one": T("subject one: zero everywhere", size=24, color=C_DIM),
+            "two": T("subject two: grows across the line", size=24, color=C_DIM),
+        }
+        reads = {}
+        for k, c in centers.items():
+            names[k].move_to(c + UP * (side / 2 + 0.32))
+            reads[k] = T("readings: 0 and 0", size=26, color=C_S)
+            reads[k].move_to(c + DOWN * (side / 2 + 0.4))
+        differ = M(r"\neq", size=56, color=C_DIM).move_to([0, centers["one"][1], 0])
+        agree = M("=", size=56, color=C_OK).move_to([0, reads["one"].get_center()[1], 0])
+        grow = Arrow(centers["two"] + RIGHT * (side / 2 + 0.35) + DOWN * 0.9,
+                     centers["two"] + RIGHT * (side / 2 + 0.35) + UP * 0.9, buff=0,
+                     color=C_DIM, stroke_width=3, tip_length=0.18)
+
+        with self.voice(
+            "Direction matters as well. If every probe lies along one line, the probes "
+            "are blind to anything that varies across it. These two subjects are "
+            "different, and their readings are identical."
+        ) as v:
+            self.play(FadeIn(fields["one"]), FadeIn(fields["two"]), FadeIn(names["one"]),
+                      FadeIn(names["two"]), run_time=1.0)
+            v.until(0.16)
+            self.play(Create(marks["one"][0]), Create(marks["two"][0]),
+                      FadeIn(marks["one"][1], scale=2.0), FadeIn(marks["two"][1], scale=2.0),
+                      run_time=1.0)
+            v.until(0.48)
+            self.play(GrowArrow(grow), run_time=0.7)
+            v.until(0.66)
+            self.play(FadeIn(differ, scale=1.4), run_time=0.6)
+            v.until(0.84)
+            self.play(FadeIn(reads["one"]), FadeIn(reads["two"]), FadeIn(agree, scale=1.4),
+                      run_time=0.8)
+
+        cover = chip("cover the inputs", color=C_S, size=28, pad=0.6, height=0.8)
+        aim = chip("aim where candidates disagree", color=C_S, size=28, pad=0.6, height=0.8)
+        VGroup(cover, aim).arrange(RIGHT, buff=0.7).move_to([0, -2.95, 0])
+        with self.voice(
+            "So good probes do two things. They cover the inputs, and they land where "
+            "candidate subjects disagree."
+        ) as v:
+            v.until(0.32)
+            self.play(FadeIn(cover, shift=UP * 0.15), run_time=0.7)
+            v.until(0.62)
+            self.play(FadeIn(aim, shift=UP * 0.15), run_time=0.7)
+        self.wait(0.3)
+        self.wipe(run_time=0.9)

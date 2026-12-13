@@ -1,358 +1,415 @@
-"""Paper 1 film, part 4: the theorem.
+"""Part 4: the theorem.
 
-Source: `05_papers/paper1_muat/main.tex`, Theorem 2 and Corollary 3. Errors drawn or
-printed here are computed from the decoders of the paper: at single subjects and
-requests in the first and third scenes, and as the worst case found on a grid of
-subjects and requests in the chart (`ray_worst_error`, `bil_worst_error`).
+Source: the section "Constructive approximation on two families". The two-ray family,
+its two probes and the request; the spline lemma (the interpolant of r^2 with mesh 1/m
+lies within 1/(4m^2) of it); the theorem's bound eta + 5/(4m^2) on the two rays; the
+corollary's order of choice; and the second family with its protected inputs.
+
+"Largest error found" is a maximum over a finite grid of subjects, requests and
+inputs, so it is a lower estimate of the supremum that the bound controls.
 """
 from paper1_kit import *
 
-U0, V0, Q0 = 0.3, 0.9, 0.45
-MESHES = (1, 2, 4, 8, 16, 32, 64)
-ETA = 0.15
+MESHES = (1, 2, 4, 8, 16)
 
 
-def tip_error(m: int, v: float, q: float, s2: float | None = None) -> float:
-    """|G - F_{q,v}| at the tip of ray 2, where it is largest."""
-    a, b = ray_decoder(m, v if s2 is None else s2, q)
-    return float(abs(relu(a * b - 1) - v))
+def bound(m: int, eta: float = 0.0) -> float:
+    return eta + 5 / (4 * m * m)
 
 
-class Main(SilentScene):
+def square_gap(m: int) -> float:
+    """Largest distance between the spline S_m and r^2 on [-1, 2], on a fine grid."""
+    r = np.linspace(-1, 2, 96 * m + 1)
+    return float(np.max(square_spline(m)(r) - r * r))
+
+
+class Main(NarratedScene):
     def construct(self):
         self.chapter(4, "The theorem")
-        self.demo()
-        self.chart()
-        self.noise()
+        self.family()
+        self.bending()
         self.statement()
-        self.corollary()
+        self.in_action()
+        self.order()
+        self.second_family()
 
-    # ------------------------------------------------------------------------- demo
-    def demo(self):
-        rays = Rays([2.0, -0.5, 0])
+    # ------------------------------------------------------------------ the family
+    def family(self):
+        rays = Rays([-3.5, -1.0, 0], reach=3.3, rise=2.3)
         floor = rays.floor()
-        info = VGroup(M(rf"(u,v)=({U0:.2f},\,{V0:.2f})", size=32, color=C_S),
-                      M(rf"q={Q0:.2f}", size=32, color=C_EDIT), M("m=1", size=32))
-        info.arrange(DOWN, buff=0.22, aligned_edge=LEFT).move_to([-4.75, 2.05, 0])
-        before = rays.fin(1, 1 + U0, color=WHITE, opacity=0.0, width=2.5)
-        before[1].set_stroke(opacity=0.55)
-        goal1 = rays.fin(1, 1 + Q0, color=C_EDIT, opacity=0.0, width=4, dashed=True)
-        goal2 = rays.fin(2, 1 + V0, color=C_OK, opacity=0.0, width=4, dashed=True)
-        a0, b0 = (float(x) for x in ray_decoder(1, V0, Q0))
-        b = ValueTracker(b0)
-        g1 = rays.fin(1, a0, color=C_W, opacity=0.25)
-        g2 = always_redraw(lambda: rays.fin(2, a0 * b.get_value(), color=C_W, opacity=0.25))
+        u, v, q = ValueTracker(0.35), ValueTracker(0.6), 0.9
+        fins = always_redraw(lambda: VGroup(rays.fin(2, 1 + v.get_value()),
+                                            rays.fin(1, 1 + u.get_value())))
+        d_labs = VGroup(
+            T("direction 1", size=22, color=C_DIM).next_to(rays.p(1, 0.85), DOWN, buff=0.22),
+            T("direction 2", size=22, color=C_DIM).next_to(rays.p(2, 1.0), DOWN, buff=0.22))
 
-        def gap():
-            top, want = rays.tip(2, a0 * b.get_value()), rays.tip(2, 1 + V0)
-            if abs(top[1] - want[1]) < 0.025:
-                return VGroup()
-            return VGroup(Line(want, top, color=C_BAD, stroke_width=8))
+        sq = ParamSquare([4.2, 0.15, 0], side=2.8)
+        sq_title = T("the family: one point per subject", size=24, color=C_DIM)
+        sq_title.next_to(sq.box, UP, buff=0.3)
+        sq_labs = VGroup(
+            T("first coordinate", size=22, color=C_DIM).next_to(sq.box, DOWN, buff=0.2),
+            T("second coordinate", size=22, color=C_DIM).rotate(PI / 2).next_to(
+                sq.box, LEFT, buff=0.2))
+        dot = always_redraw(lambda: Dot(sq.p(u.get_value(), v.get_value()), radius=0.1,
+                                        color=WHITE).set_z_index(4))
 
-        err = always_redraw(gap)
-        same = M(r"G=F_{q,v}", size=30, color=C_OK).next_to(rays.tip(1, 1 + Q0), UP, buff=0.2)
-        cols = (-5.95, -4.7, -3.3)
-        head = VGroup(M("m", size=28, color=C_DIM), T("error", size=24, color=C_DIM),
-                      M(r"\tfrac{5}{4m^2}", size=30, color=C_DIM))
-        for x, item in zip(cols, head):
-            item.move_to([x, 0.55, 0])
-        rule = Line([cols[0] - 0.35, 0.2, 0], [cols[2] + 0.75, 0.2, 0], color=GREY_D,
-                    stroke_width=1.5)
-
-        def row(k, m):
-            vals = (str(m), f"{tip_error(m, V0, Q0):.4f}", f"{5 / (4 * m * m):.4f}")
-            out = VGroup(*[M(val, size=30).move_to([x, -0.2 - 0.52 * k, 0])
-                           for x, val in zip(cols, vals)])
-            out[1].set_color(C_BAD)
+        def probe_marks():
+            out = VGroup()
+            for ray, tr in ((1, u), (2, v)):
+                tip = rays.tip(ray, 1 + tr.get_value())
+                out.add(Line(rays.p(ray, 1), tip, color=C_S, stroke_width=4),
+                        Dot(tip, radius=0.085, color=C_S),
+                        DecimalNumber(tr.get_value(), num_decimal_places=2, font_size=26,
+                                      color=C_S).next_to(tip, UR if ray == 1 else UL,
+                                                         buff=0.1))
+            here = sq.p(u.get_value(), v.get_value())
+            out.add(DashedLine(here, sq.p(u.get_value(), 0), color=C_S, stroke_width=2),
+                    DashedLine(here, sq.p(0, v.get_value()), color=C_S, stroke_width=2))
             return out
 
-        self.cap(r"Run it: a subject $(u, v)$, a request $q$, and the coarsest mesh, $m = 1$.",
-                 FadeIn(floor), FadeIn(info), run_time=1.0)
-        self.play(FadeIn(before), Create(goal1[1]), Create(goal2[1]), run_time=1.3)
-        first = rays.fin(2, a0 * b0, color=C_W, opacity=0.25)
-        self.play(FadeIn(g1), FadeIn(first), run_time=1.2)
-        self.remove(first)
-        self.add(g2)
-        self.cap("On the edited ray the decoded network matches the request exactly.")
-        self.play(ShowPassingFlash(g1[1].copy().set_stroke(C_OK, width=9), time_width=0.6),
-                  FadeIn(same), run_time=1.5)
-        self.cap(r"On the protected ray it is off, by no more than $5/(4m^2)$.")
-        self.add(err)
-        self.play(FadeIn(head), Create(rule), FadeIn(row(0, 1)), run_time=1.0)
-        self.cap("Refine the mesh: the same two weights, a better answer.")
-        m_lab = info[2]
-        for k, m in enumerate((2, 4, 8), start=1):
-            new_lab = M(f"m={m}", size=32).move_to(m_lab, aligned_edge=LEFT)
-            self.play(b.animate.set_value(float(ray_decoder(m, V0, Q0)[1])),
-                      FadeOut(m_lab), FadeIn(new_lab), FadeIn(row(k, m), shift=UP * 0.1),
-                      run_time=1.5)
-            m_lab = new_lab
-            self.wait(0.6)
+        marks = always_redraw(probe_marks)
 
-        # Every subject and every request, at m = 2.
-        self.wipe(floor)
+        with self.voice(
+            "Now the theorem. To prove something airtight, the paper works with small "
+            "families where every step can be checked. Here is the first: a single "
+            "ReLU unit, watched along two directions."
+        ) as v_:
+            v_.until(0.52)
+            self.play(Create(floor), FadeIn(d_labs), run_time=1.1)
+            self.play(FadeIn(fins), run_time=0.9)
 
-        mesh = 2
-        u, v, q = ValueTracker(U0), ValueTracker(V0), ValueTracker(Q0)
-        sq = ParamSquare([-4.75, 1.15, 0], side=2.1)
-        sq_dot = always_redraw(lambda: Dot(sq.p(u.get_value(), v.get_value()), radius=0.1,
-                                           color=C_S))
-        sl_q = slider("q", q, 0.0, 1.0, length=2.1, color=C_EDIT).move_to([-4.75, -0.8, 0])
-        mesh_lab = M(f"m={mesh}", size=32).move_to([-4.75, 2.75, 0])
+        with self.voice(
+            "Every subject in the family is a point in this square. Two probes, one at "
+            "the end of each direction, read off its two coordinates."
+        ) as v_:
+            self.play(FadeIn(sq.box), FadeIn(sq_title), FadeIn(sq_labs), FadeIn(dot),
+                      run_time=0.9)
+            for uu, vv in ((0.15, 0.9), (0.85, 0.25), (0.35, 0.6)):
+                self.play(u.animate.set_value(uu), v.animate.set_value(vv), run_time=1.0)
+            v_.until(0.55)
+            self.play(FadeIn(marks), run_time=0.8)
+            self.play(u.animate.set_value(0.7), v.animate.set_value(0.4), run_time=1.1)
+            self.play(u.animate.set_value(0.35), v.animate.set_value(0.6), run_time=1.1)
 
-        def scene_fins():
-            uu, vv, qq = u.get_value(), v.get_value(), q.get_value()
-            a, bb = (float(x) for x in ray_decoder(mesh, vv, qq))
-            faint = rays.fin(1, 1 + uu, color=WHITE, opacity=0.0, width=2.5)
-            faint[1].set_stroke(opacity=0.55)
-            return VGroup(
-                faint,
-                rays.fin(1, 1 + qq, color=C_EDIT, opacity=0.0, width=4, dashed=True)[1],
-                rays.fin(2, 1 + vv, color=C_OK, opacity=0.0, width=4, dashed=True)[1],
-                rays.fin(1, a, color=C_W, opacity=0.25),
-                rays.fin(2, a * bb, color=C_W, opacity=0.25),
-            )
-
-        fins = always_redraw(scene_fins)
-        bound = 5 / (4 * mesh * mesh)
-        g_left, g_len = np.array([-6.1, -2.0, 0.0]), 2.9
-        track = Line(g_left, g_left + RIGHT * g_len, color=GREY_D, stroke_width=4)
-        stop = Line(UP * 0.16, DOWN * 0.16, color=C_OK, stroke_width=4).move_to(track.get_end())
-        stop_lab = M(rf"\tfrac{{5}}{{4m^2}}={bound:.4f}", size=26, color=C_OK)
-        stop_lab.next_to(stop, UP, buff=0.12).shift(LEFT * 0.4)
-        g_title = T("error on the protected ray", size=22, color=C_DIM)
-        g_title.next_to(track, DOWN, buff=0.22)
-
-        def now_error() -> float:
-            return tip_error(mesh, v.get_value(), q.get_value())
-
-        bar = always_redraw(lambda: Line(
-            g_left, g_left + RIGHT * max(0.02, g_len * now_error() / bound), color=C_BAD,
-            stroke_width=10))
-        self.cap("The bound holds for every subject in the square and every request.",
-                 FadeIn(sq.frame), FadeIn(sl_q), FadeIn(mesh_lab), FadeIn(track), FadeIn(stop),
-                 FadeIn(stop_lab), FadeIn(g_title), run_time=1.0)
-        self.add(fins, sq_dot, bar)
-        tau = ValueTracker(0.0)
-
-        def drive(_):
-            s = tau.get_value()
-            u.set_value(0.5 + 0.44 * np.sin(TAU * s + 4.2))
-            v.set_value(0.5 + 0.44 * np.sin(2 * TAU * s + 1.1))
-            q.set_value(0.5 - 0.46 * np.cos(1.5 * TAU * s + 0.2))
-
-        # The driver is a separate object: an animated tracker pauses its own updaters.
-        driver = VMobject()
-        driver.add_updater(drive)
-        self.add(driver)
-        self.bring_to_back(driver)
-        self.play(tau.animate.set_value(1.0), run_time=9.0, rate_func=linear)
-        driver.clear_updaters()
+        goal_dot = Dot(sq.p(q, 0.6), radius=0.1, color=C_EDIT).set_z_index(4)
+        move = Arrow(sq.p(0.35, 0.6), sq.p(q, 0.6), buff=0.14, color=C_EDIT, stroke_width=4,
+                     tip_length=0.18)
+        goal_fin = rays.fin(1, 1 + q, color=C_EDIT, opacity=0.1, dashed=True)
+        wanted = T("requested", size=22, color=C_EDIT).next_to(rays.tip(1, 1 + q), UP,
+                                                               buff=0.15)
+        keep_fin = rays.fin(2, 1.6, color=C_OK)
+        keep_lab = T("must not change", size=22, color=C_OK).next_to(rays.tip(2, 1.6), UP,
+                                                                     buff=0.62)
+        with self.voice(
+            "The request is to move the first coordinate to a new value, while the "
+            "behavior along the second direction stays exactly as it was."
+        ) as v_:
+            v_.until(0.1)
+            self.play(GrowArrow(move), FadeIn(goal_dot), run_time=0.9)
+            self.play(FadeIn(goal_fin), FadeIn(wanted), run_time=0.9)
+            v_.until(0.6)
+            self.play(FadeIn(keep_fin), FadeIn(keep_lab), run_time=0.9)
+        for m in (fins, dot, marks):
+            m.clear_updaters()
         self.wipe()
 
-    # ------------------------------------------------------------------------ chart
-    def chart(self):
-        w, h, lo, hi = 6.4, 4.3, -5.0, 0.5
-        org = np.array([-5.5, -2.3, 0.0])
+    # ------------------------------------------------- what a ReLU network can do
+    def bending(self):
+        ops = VGroup(*[chip(tex, size=64, pad=0.7, height=1.5, math=True)
+                       for tex in (r"\times", r"\div")]).arrange(RIGHT, buff=0.6)
+        ops.move_to([-3.3, 0.3, 0])
+        ops_lab = T("what the weights call for", size=24, color=C_DIM).next_to(ops, UP,
+                                                                               buff=0.3)
+        strikes = VGroup(*[Line(c.get_corner(DL), c.get_corner(UR), color=C_BAD,
+                                stroke_width=5).scale(0.8) for c in ops])
+        hinge = VMobject(color=C_W, stroke_width=6).set_points_as_corners(
+            [[2.0, -0.35, 0], [3.5, -0.35, 0], [4.9, 1.05, 0]])
+        knee = Dot([3.5, -0.35, 0], radius=0.09, color=C_W)
+        hinge_lab = T("what a ReLU unit does: one bend", size=24, color=C_DIM)
+        hinge_lab.move_to([3.45, 1.75, 0])
+        with self.voice(
+            "Weights that do this exist. But computing them from the readings takes a "
+            "product and a division, and a ReLU network can do neither exactly. All it "
+            "can do is bend straight lines."
+        ) as v:
+            v.until(0.32)
+            self.play(FadeIn(ops, shift=UP * 0.15), FadeIn(ops_lab), run_time=0.9)
+            v.until(0.6)
+            self.play(LaggedStart(*[Create(s) for s in strikes], lag_ratio=0.3), run_time=0.9)
+            v.until(0.8)
+            self.play(Create(hinge), FadeIn(knee), FadeIn(hinge_lab), run_time=1.1)
+        self.wipe()
 
-        def pt(m, val):
-            return org + np.array([w * np.log2(m) / np.log2(MESHES[-1]),
-                                   h * (np.log10(val) - lo) / (hi - lo), 0.0])
+        ax = axes([-1, 2, 1], [0, 4, 1], 6.8, 4.3).move_to([-2.4, -0.2, 0])
+        curve = ax.plot(lambda r: r * r, x_range=[-1, 2, 0.01], color=WHITE, stroke_width=4)
+        curve_lab = T("squaring", size=24).next_to(ax.c2p(1.55, 1.55 ** 2), LEFT, buff=0.3)
 
-        grid, ticks = VGroup(), VGroup()
-        for e in range(-5, 1):
-            y = pt(1, 10.0 ** e)[1]
-            grid.add(Line([org[0], y, 0], [org[0] + w, y, 0], color=C_DIM if e == -5 else GRID,
-                          stroke_width=2 if e == -5 else 1.5))
-            ticks.add(M(rf"10^{{{e}}}", size=24, color=C_DIM).next_to([org[0], y, 0], LEFT,
-                                                                      buff=0.15))
-        for m in MESHES:
-            x = pt(m, 1.0)[0]
-            ticks.add(Line([x, org[1], 0], [x, org[1] - 0.09, 0], color=C_DIM, stroke_width=2))
-            ticks.add(M(str(m), size=24, color=C_DIM).move_to([x, org[1] - 0.32, 0]))
-        ticks.add(T("mesh $m$", size=22, color=C_DIM).move_to([org[0] + w + 0.75, org[1] - 0.32,
-                                                               0]))
-        title = T("largest error", size=22, color=C_DIM)
-        title.move_to([org[0] + 0.6, org[1] + h + 0.22, 0])
+        def chords(m):
+            knots = -1 + np.arange(3 * m + 1) / m
+            return polyline(ax, [(k, k * k) for k in knots], color=C_W, stroke_width=3.5)
 
-        def series(fn_bound, fn_found, color):
-            line = Line(pt(1, fn_bound(1)), pt(MESHES[-1], fn_bound(MESHES[-1])), color=color,
-                        stroke_width=2.5)
-            dots = VGroup(*[
-                Dot(pt(m, fn_found(m)), radius=0.085, color=color, stroke_color=BG,
-                    stroke_width=2).set_z_index(4) for m in MESHES
-            ])
-            return line, dots
+        def gaps(m):
+            return band(ax, lambda r: r * r, square_spline(m), -1, 2, C_BAD, 0.6, n=601)
 
-        ray_line, ray_dots = series(lambda m: 5 / (4 * m * m), ray_worst_error, S_W)
-        bil_line, bil_dots = series(lambda m: 1 / (8 * m * m), bil_worst_error, S_B)
-
-        def key(color, name, bound_tex):
-            swatch_l = Line(LEFT * 0.3, RIGHT * 0.3, color=color, stroke_width=2.5)
-            swatch_d = Dot(radius=0.085, color=color)
+        def readout(m):
             rows = VGroup(
-                T(name, size=26),
-                VGroup(swatch_l, M(r"\text{bound}\ \ " + bound_tex, size=26, color=C_DIM))
-                .arrange(RIGHT, buff=0.25),
-                VGroup(swatch_d, T("worst case found", size=22, color=C_DIM))
-                .arrange(RIGHT, buff=0.25),
-            ).arrange(DOWN, buff=0.2, aligned_edge=LEFT)
-            rows[2].shift(RIGHT * 0.2)
-            return rows
+                VGroup(T("straight pieces per unit", size=24, color=C_DIM),
+                       M(str(m), size=40, color=C_W)),
+                VGroup(T("largest gap", size=24, color=C_DIM),
+                       M(f"{square_gap(m):.4f}", size=40, color=C_BAD)),
+            )
+            for r in rows:
+                r.arrange(DOWN, buff=0.14)
+            return rows.arrange(DOWN, buff=0.6).move_to([4.2, 0.2, 0])
 
-        keys = VGroup(key(S_W, "two rays", r"\tfrac{5}{4m^2}"),
-                      key(S_B, "bilinear", r"\tfrac{1}{8m^2}"))
-        keys.arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to([4.4, 0.75, 0])
-        step = VGroup(
-            Line(pt(4, 5 / 64), pt(8, 5 / 64), color=WHITE, stroke_width=2),
-            Line(pt(8, 5 / 64), pt(8, 5 / 256), color=WHITE, stroke_width=2),
-        )
-        step_lab = M(r"\times\tfrac14", size=28).next_to(step[1], RIGHT, buff=0.12)
-        step_note = M(r"m\to 2m:\quad\text{bound}\to\tfrac14\,\text{bound}", size=28)
-        step_note.move_to([4.4, -1.75, 0])
-
-        self.cap("The worst case found on a grid of subjects and requests, against the bounds.",
-                 FadeIn(grid), FadeIn(ticks), FadeIn(title), run_time=1.0)
-        self.play(Create(ray_line), Create(bil_line), FadeIn(keys), run_time=1.5)
-        self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in ray_dots], lag_ratio=0.12),
-                  LaggedStart(*[FadeIn(d, scale=2.0) for d in bil_dots], lag_ratio=0.12),
-                  run_time=2.0)
-        self.cap(r"Both fall like $1/m^2$: fourfold for every doubling of the mesh.")
-        self.play(Create(step), FadeIn(step_lab), FadeIn(step_note), run_time=1.3)
+        m = 1
+        ch, gp, rd = chords(m), gaps(m), readout(m)
+        with self.voice(
+            "So the decoder approximates. It trades each curve for m straight pieces per "
+            "unit. Here is squaring, the building block for products. Each time m "
+            "doubles, the gap falls by a factor of four."
+        ) as v:
+            self.play(Create(ax), Create(curve), FadeIn(curve_lab), run_time=1.2)
+            v.until(0.2)
+            self.play(Create(ch), FadeIn(rd[0]), run_time=1.1)
+            self.play(FadeIn(gp), FadeIn(rd[1]), run_time=0.8)
+            v.until(0.62)
+            for m in (2, 4, 8):
+                new_rd = readout(m)
+                self.play(Transform(ch, chords(m)), Transform(gp, gaps(m)), FadeOut(rd),
+                          FadeIn(new_rd), run_time=1.1)
+                rd = new_rd
+                self.wait(0.45)
+        self.wait(0.3)
         self.wipe()
 
-    # ------------------------------------------------------------------------ noise
-    def noise(self):
-        mesh, vv, qq = 8, 0.6, Q0
-        rays = Rays([2.0, -0.5, 0])
-        floor = rays.floor()
-        goal1 = rays.fin(1, 1 + qq, color=C_EDIT, opacity=0.0, width=4, dashed=True)[1]
-        goal2 = rays.fin(2, 1 + vv, color=C_OK, opacity=0.0, width=4, dashed=True)[1]
-        d1, d2 = ValueTracker(0.0), ValueTracker(0.0)
-
-        def decoded():
-            a, b = (float(x) for x in ray_decoder(mesh, vv + d2.get_value(), qq))
-            return VGroup(rays.fin(1, a, color=C_W, opacity=0.25),
-                          rays.fin(2, a * b, color=C_W, opacity=0.25))
-
-        fins = always_redraw(decoded)
-        lo, hi = rays.p(2, 1, vv - ETA), rays.p(2, 1, vv + ETA)
-        strip = Polygon(lo + LEFT * 0.2, lo + RIGHT * 0.2, hi + RIGHT * 0.2, hi + LEFT * 0.2,
-                        stroke_color=C_OK, stroke_width=1.5, fill_color=C_OK, fill_opacity=0.25)
-        strip.set_z_index(-1)
-        strip_lab = M(r"v\pm\eta", size=28, color=C_OK).next_to(strip, LEFT, buff=0.2)
-        read = always_redraw(lambda: Dot(rays.p(2, 1, vv + d2.get_value()), radius=0.1,
-                                         color=C_S).set_z_index(5))
-
-        rows = VGroup(
-            VGroup(M(r"s_1=u+\delta_1=", size=32, color=C_S),
-                   live_number(lambda: U0 + d1.get_value(), places=2, size=32, color=C_S)),
-            VGroup(M(r"s_2=v+\delta_2=", size=32, color=C_S),
-                   live_number(lambda: vv + d2.get_value(), places=2, size=32, color=C_S)),
-            VGroup(M(rf"\eta={ETA:.2f},\quad m={mesh}", size=30, color=C_DIM)),
-        )
-        for k, r in enumerate(rows):
-            r[0].move_to([-4.9, 1.9 - 0.75 * k, 0], aligned_edge=LEFT)
-            r[0].shift(LEFT * 1.4)
-            if len(r) > 1:
-                anchor = r[0]
-                r[1].next_to(anchor, RIGHT, buff=0.15)
-                r[1].add_updater(lambda d, anchor=anchor: d.next_to(anchor, RIGHT, buff=0.15))
-        bound = M(r"\|G-F_{q,v}\|_D\ \le\ ", r"\eta", r"+\frac{5}{4m^2}", size=38)
-        bound.move_to([-4.2, -1.3, 0])
-        bound[1].set_color(C_OK)
-        free = M(r"\delta_1\in\mathbb{R}", size=34, color=C_S).next_to(bound, DOWN, buff=0.4)
-
-        self.cap(r"Now let the second reading be off by up to $\eta$.", FadeIn(floor),
-                 Create(goal1), Create(goal2), FadeIn(rows[1]), FadeIn(rows[2]), run_time=1.2)
-        self.add(fins, read)
-        self.play(FadeIn(strip), FadeIn(strip_lab), run_time=0.8)
-        for val, rt in ((ETA, 1.5), (-ETA, 2.2), (0.09, 1.4)):
-            self.play(d2.animate.set_value(val), run_time=rt)
-        self.cap(r"The error grows by $\eta$, and no more.")
-        self.play(Write(bound), run_time=1.6)
-        for val, rt in ((ETA, 1.3), (-0.05, 1.5)):
-            self.play(d2.animate.set_value(val), run_time=rt)
-        self.cap("The first reading may be anything at all. The request overrides it.",
-                 FadeIn(rows[0]))
-        for val in (6.95, -3.4, 0.66, 40.7, -0.3, 0.0):
-            d1.set_value(val)
-            self.wait(0.55)
-        self.play(FadeIn(free), run_time=0.7)
-        self.wipe()
-
-    # -------------------------------------------------------------------- statement
+    # --------------------------------------------------------------- the statement
     def statement(self):
-        head = T("Theorem", size=40).move_to(UP * 2.95)
-        every = M(r"\text{for every}\quad (u,v)\in[0,1]^2,\quad q\in[0,1],\quad m\ge 1,\quad"
-                  r"\delta_1\in\mathbb{R},\quad |\delta_2|\le\eta", size=30, color=C_DIM)
-        every.next_to(head, DOWN, buff=0.3)
+        head = T("one fixed decoder", size=38).move_to(UP * 2.45)
+        every = VGroup(*[chip(text, color=C_DIM, size=28, pad=0.6, height=0.8)
+                         for text in ("every subject", "every request", "every input")])
+        every.arrange(RIGHT, buff=0.5).move_to(UP * 1.25)
+        formula = M(r"\bigl|\ \text{written network}-\text{target}\ \bigr|", r"\ \le\ ",
+                    r"\eta", r"\ +\ ", r"\frac{5}{4m^{2}}", size=54).move_to(DOWN * 0.55)
+        formula[2].set_color(C_S)
+        formula[4].set_color(C_W)
+        frame = boxed(formula, buff=0.3)
+        # Two rows of notes: the reading error on the upper one, the mesh cost below it.
+        eta_note = pointer("error in the reading it relies on", formula[2], DOWN, color=C_S,
+                           size=26, length=0.95)
+        m_note = pointer("cost of using $m$ pieces", formula[4], DOWN, color=C_W, size=26,
+                         length=1.25)
+        eta_note[1].shift(LEFT * 1.9)
+        m_note[1].align_to(frame, RIGHT)
 
-        def panel_of(title, lines, x):
-            box = RoundedRectangle(width=6.3, height=3.0, corner_radius=0.14,
-                                   stroke_color=GREY_D, stroke_width=1.5,
-                                   fill_color="#141a22", fill_opacity=1.0).move_to([x, 0.0, 0])
-            name = T(title, size=26, color=C_S).next_to(box.get_top(), DOWN, buff=0.2)
-            body = VGroup(*[M(t, size=32) for t in lines]).arrange(DOWN, buff=0.3)
-            body.move_to(box.get_center() + DOWN * 0.3)
-            return VGroup(box, name, body)
+        with self.voice(
+            "Put the pieces together, and here is the theorem. One fixed decoder. For "
+            "every subject in the square, every request, and every input, the network "
+            "it writes stays this close to the target."
+        ) as v:
+            v.until(0.28)
+            self.play(FadeIn(head, shift=UP * 0.15), run_time=0.7)
+            v.until(0.4)
+            self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in every],
+                                  lag_ratio=0.5), run_time=2.4)
+            v.until(0.74)
+            self.play(Write(formula), run_time=1.6)
+            self.play(Create(frame), run_time=0.7)
 
-        ray = panel_of("two rays", (
-            r"G=F_{q,v}\quad\text{on ray 1}",
-            r"\|G-F_{u,v}\|_{D_2}\ \le\ \eta+\tfrac{5}{4m^2}",
-            r"\|G-F_{q,v}\|_{D}\ \le\ \eta+\tfrac{5}{4m^2}",
-        ), -3.35)
-        bil = panel_of("bilinear coefficient", (
-            r"\|N-B_{u,v}\|_{P_0}\ \le\ \eta",
-            r"\|N-B_{q,v}\|_{P}\ \le\ 2\eta+\tfrac{1}{8m^2}",
-        ), 3.35)
-        copy = M(r"\text{copy:}\quad |\delta_1|\le\eta,\ \ q=c(s_1)\quad\Longrightarrow\quad"
-                 r"\|N-B_{u,v}\|_{P}\ \le\ 4\eta+\tfrac{1}{8m^2}", size=32)
-        copy.move_to(DOWN * 2.15)
-
-        self.cap("The full statement, for both families.", FadeIn(head), FadeIn(every),
-                 run_time=1.0)
-        self.play(FadeIn(ray, shift=UP * 0.15), run_time=1.0)
-        self.wait(2.2)
-        self.play(FadeIn(bil, shift=UP * 0.15), run_time=1.0)
-        self.wait(2.2)
-        self.cap("A copy uses the first reading as its request. Both must be accurate.")
-        self.play(Write(copy), run_time=1.8)
-        self.wait(1.5)
+        with self.voice(
+            "Eta is the error in the reading the decoder relies on. The second term is "
+            "the cost of approximating with m pieces, and that one is ours to choose."
+        ) as v:
+            self.play(FadeIn(eta_note), Indicate(formula[2], color=C_S, scale_factor=1.3),
+                      run_time=1.0)
+            v.until(0.42)
+            self.play(FadeIn(m_note), Indicate(formula[4], color=C_W, scale_factor=1.2),
+                      run_time=1.0)
+        self.wait(0.3)
         self.wipe()
 
-    # -------------------------------------------------------------------- corollary
-    def corollary(self):
-        def row_of(items, y, colors):
-            chips = VGroup(*[chip(text, color=col, size=26, pad=0.5, height=0.78)
-                             for text, col in zip(items, colors)])
-            chips.arrange(RIGHT, buff=0.75).move_to([0.75, y, 0])
-            arrows = VGroup(*[flow_arrow(chips[k].get_right(), chips[k + 1].get_left())
-                              for k in range(len(chips) - 1)])
-            return chips, arrows
+    # ------------------------------------------------------------------ in action
+    def in_action(self):
+        rays = Rays([-3.75, -0.5, 0], reach=3.0, rise=2.1)
+        floor = rays.floor()
+        v, q = ValueTracker(0.5), ValueTracker(0.5)
+        mesh = {"m": 1}
 
-        meta, meta_arrows = row_of(
-            (r"tolerance $\epsilon$", r"mesh $m>5/\epsilon$", r"decoder $H_m$",
-             "every subject, request, input"), 0.1, (C_OK, WHITE, WHITE, C_S))
-        classic, classic_arrows = row_of(
-            (r"function $f$,\ tolerance $\epsilon$", r"weights $\theta$", "every input $x$"),
-            2.1, (GREY_D, GREY_D, GREY_D))
-        tags = VGroup(T("classical", size=22, color=C_DIM).next_to(classic, LEFT, buff=0.35),
-                      T("one level up", size=22, color=C_DIM).next_to(meta, UP, buff=0.3))
-        tags[1].align_to(meta, LEFT)
-        table = VGroup(*[
-            M(rf"\epsilon={eps:g}\ \ \Rightarrow\ \ m={int(5 / eps) + 1}", size=32)
-            for eps in (0.5, 0.1, 0.01)
-        ]).arrange(RIGHT, buff=0.9).move_to(DOWN * 1.7)
-        table.set_color(C_DIM)
+        def fins():
+            a, b = ray_decoder(mesh["m"], v.get_value(), q.get_value())
+            return VGroup(
+                rays.fin(2, 1 + v.get_value(), color=C_OK, opacity=0.14),
+                rays.fin(1, 1 + q.get_value(), color=C_EDIT, opacity=0.14),
+                rays.fin(2, float(a * b), color=C_W, opacity=0.0, width=3),
+                rays.fin(1, float(a), color=C_W, opacity=0.0, width=3))
 
-        self.cap("So the tolerance fixes the mesh, and the mesh fixes the decoder,",
-                 FadeIn(meta[0]), FadeIn(tags[1]), run_time=0.9)
-        self.play(GrowArrow(meta_arrows[0]), FadeIn(meta[1], shift=RIGHT * 0.2), run_time=1.0)
-        self.play(FadeIn(table), run_time=0.8)
-        self.play(GrowArrow(meta_arrows[1]), FadeIn(meta[2], shift=RIGHT * 0.2), run_time=1.0)
-        self.cap("before any subject or request is seen.")
-        self.play(GrowArrow(meta_arrows[2]), FadeIn(meta[3], shift=RIGHT * 0.2), run_time=1.2)
-        self.cap("The same order of choice as the classical theorem, one level up.")
-        self.play(FadeIn(classic), FadeIn(classic_arrows), FadeIn(tags[0]), run_time=1.4)
-        self.wipe(run_time=1.0)
+        picture = always_redraw(fins)
+
+        def key(color, text):
+            mark = Line(ORIGIN, RIGHT * 0.45, color=color, stroke_width=5)
+            return VGroup(mark, T(text, size=22, color=C_DIM)).arrange(RIGHT, buff=0.14)
+
+        legend = VGroup(key(C_EDIT, "requested"), key(C_OK, "protected"),
+                        key(C_W, "written by the decoder")).arrange(RIGHT, buff=0.45)
+        legend.move_to([-3.45, -2.2, 0])
+        knobs = VGroup(slider("subject", v, 0, 1, length=1.5, math=False),
+                       slider("request", q, 0, 1, length=1.5, color=C_EDIT, math=False))
+        knobs.arrange(RIGHT, buff=0.5).move_to([-2.85, -3.05, 0])
+
+        col_l, col_r = 2.1, 6.3
+
+        def table(m):
+            pieces = M(str(m), size=36, color=C_W)
+            limit = M(f"{bound(m):.4f}", size=36)
+            for mob, y in ((pieces, 2.45), (limit, 1.05)):
+                mob.move_to([col_r, y, 0], aligned_edge=RIGHT)
+            return pieces, limit
+
+        labels = VGroup(*[
+            T(text, size=26, color=C_DIM).move_to([col_l, y, 0], aligned_edge=LEFT)
+            for text, y in (("pieces per unit", 2.45), ("error right now", 1.75),
+                            ("bound", 1.05))])
+        pieces, limit = table(1)
+        now = live_number(lambda: ray_error(mesh["m"], v.get_value(), q.get_value()),
+                          places=4, size=36, color=C_BAD)
+        now.add_updater(lambda d: d.move_to([col_r, 1.75, 0], aligned_edge=RIGHT))
+        now.move_to([col_r, 1.75, 0], aligned_edge=RIGHT)
+
+        path = ((1.0, 1.0), (0.0, 1.0), (1.0, 0.0), (0.3, 0.75))
+        with self.voice(
+            "Here it is in action, at the coarsest setting, with one piece per unit. As "
+            "the subject and the request sweep across their ranges, the error stays "
+            "under the bound."
+        ) as line:
+            self.play(Create(floor), FadeIn(picture), FadeIn(legend), FadeIn(knobs),
+                      run_time=1.1)
+            self.play(FadeIn(labels), FadeIn(pieces), FadeIn(now), FadeIn(limit),
+                      run_time=0.8)
+            line.until(0.42)
+            for vv, qq in path:
+                self.play(v.animate.set_value(vv), q.animate.set_value(qq), run_time=1.25)
+
+        # A log scale drawn by hand: column k holds mesh MESHES[k], height is log10.
+        ax = Axes(x_range=[0, 4.8, 1], y_range=[0, 3.8, 1], x_length=4.3, y_length=2.6,
+                  tips=False, axis_config={"color": C_DIM, "stroke_width": 2,
+                                           "include_numbers": False, "include_ticks": False})
+        ax.move_to([4.25, -1.75, 0])
+
+        def spot(k, value):
+            return ax.c2p(k + 0.4, np.log10(value) + 3.2)
+
+        decades = ((1.0, "1"), (0.1, "0.1"), (0.01, "0.01"), (0.001, "0.001"))
+        rules = VGroup(*[Line(ax.c2p(0, np.log10(val) + 3.2), ax.c2p(4.8, np.log10(val) + 3.2),
+                              color=GREY_E, stroke_width=1.5) for val, _ in decades])
+        y_ticks = VGroup(*[M(text, size=20, color=C_DIM).next_to(spot(-0.4, val), LEFT,
+                                                                 buff=0.12)
+                           for val, text in decades])
+        x_ticks = VGroup(*[M(str(m), size=20, color=C_DIM).next_to(ax.c2p(k + 0.4, 0), DOWN,
+                                                                   buff=0.12)
+                           for k, m in enumerate(MESHES)])
+        x_name = T("pieces per unit", size=20, color=C_DIM).next_to(x_ticks, DOWN, buff=0.1)
+        limit_line = VMobject(color=WHITE, stroke_width=3).set_points_as_corners(
+            [spot(k, bound(m)) for k, m in enumerate(MESHES)])
+        found = VGroup(*[Dot(spot(k, ray_worst_error(m)), radius=0.08, color=C_BAD)
+                         for k, m in enumerate(MESHES)])
+        chart_key = VGroup(key(WHITE, "bound"),
+                           VGroup(Dot(radius=0.08, color=C_BAD),
+                                  T("largest error found", size=22, color=C_DIM)).arrange(
+                                      RIGHT, buff=0.14)).arrange(RIGHT, buff=0.4)
+        chart_key.next_to(ax, UP, buff=0.12)
+        with self.voice(
+            "Refine the decoder, and both fall together. The bound drops four times "
+            "with every doubling."
+        ):
+            self.play(Create(ax), FadeIn(rules), FadeIn(y_ticks), FadeIn(x_ticks), FadeIn(x_name),
+                      FadeIn(chart_key), Create(limit_line), FadeIn(found[0], scale=2.0),
+                      run_time=1.2)
+            for k, m in enumerate(MESHES[1:4], start=1):
+                new_pieces, new_limit = table(m)
+                mesh["m"] = m
+                self.play(Transform(pieces, new_pieces), Transform(limit, new_limit),
+                          FadeIn(found[k], scale=2.0),
+                          v.animate.set_value(path[k % 4][0]),
+                          q.animate.set_value(path[k % 4][1]), run_time=1.3)
+            self.play(FadeIn(found[4], scale=2.0), run_time=0.5)
+        for mob in (picture, now, *knobs):
+            for sub in mob.get_family():
+                sub.clear_updaters()
+        self.wipe()
+
+    # --------------------------------------------------------------- order of choice
+    def order(self):
+        cols = (-3.9, 0.0, 4.1)
+        heads = VGroup(*[T(text, size=24, color=GREY_C).move_to([x, 2.35, 0])
+                         for x, text in zip(cols, ("chosen first", "fixed next",
+                                                   "arrives last"))])
+
+        def row(y, items, tag):
+            chips = VGroup(*[chip(text, color=color, size=28, pad=0.6, height=0.85,
+                                  text_color=color).move_to([x, y, 0])
+                             for x, (text, color) in zip(cols, items)])
+            arrows = VGroup(*[flow_arrow(a.get_right(), b.get_left())
+                              for a, b in itertools.pairwise(chips)])
+            name = T(tag, size=24, color=C_DIM).move_to([-5.95, y, 0])
+            return VGroup(chips, arrows, name)
+
+        classic = row(1.25, (("accuracy", C_OK), ("weights", C_W), ("every input", WHITE)),
+                      "classical")
+        meta = row(-0.55, (("accuracy", C_OK), ("decoder", C_W),
+                           ("every subject and request", WHITE)), "one level up")
+        with self.voice(
+            "Notice the order. You name the accuracy first. That fixes the decoder. "
+            "Only then do the subject and the request arrive. It is the classical "
+            "theorem's order of choice, one level up."
+        ) as v:
+            v.until(0.12)
+            self.play(FadeIn(heads[0]), FadeIn(meta[0][0], shift=UP * 0.12), FadeIn(meta[2]),
+                      run_time=0.8)
+            v.until(0.32)
+            self.play(FadeIn(heads[1]), GrowArrow(meta[1][0]),
+                      FadeIn(meta[0][1], shift=UP * 0.12), run_time=0.8)
+            v.until(0.48)
+            self.play(FadeIn(heads[2]), GrowArrow(meta[1][1]),
+                      FadeIn(meta[0][2], shift=UP * 0.12), run_time=0.8)
+            v.until(0.72)
+            self.play(FadeIn(classic, shift=DOWN * 0.15), run_time=1.0)
+        self.wait(0.3)
+        self.wipe()
+
+    # ---------------------------------------------------------------- second family
+    def second_family(self):
+        side = 1.05
+        entries = ("1", "v", "u", "u\\,v")
+        cells = VGroup()
+        for k, tex in enumerate(entries):
+            i, j = divmod(k, 2)
+            product = k == 3
+            sq = Square(side_length=side, stroke_color=C_EDIT if product else C_DIM,
+                        stroke_width=3 if product else 2, fill_color=PANEL, fill_opacity=1.0)
+            sq.move_to([-4.3 + (j - 0.5) * side, 0.3 + (0.5 - i) * side, 0])
+            cells.add(VGroup(sq, M(tex, size=36, color=C_EDIT if product else WHITE).move_to(sq)))
+        cells_lab = T("a second family, built on a product", size=24, color=C_DIM)
+        cells_lab.next_to(cells, UP, buff=0.3)
+        rows = VGroup(
+            VGroup(T("the edited behavior", size=30),
+                   T("a bound of the same kind", size=26, color=C_DIM)),
+            VGroup(T("inputs the edit should not touch", size=30, color=C_OK),
+                   T(r"disturbed by at most $\eta$, the reading error", size=26,
+                     color=C_DIM)),
+        )
+        for r in rows:
+            r.arrange(DOWN, buff=0.14, aligned_edge=LEFT)
+        rows.arrange(DOWN, buff=0.7, aligned_edge=LEFT).move_to([2.3, 0.25, 0])
+        with self.voice(
+            "The paper proves the same kind of bound for a second family, built around a "
+            "product of two coordinates. There it adds a guarantee: inputs that the edit "
+            "should not touch are disturbed by no more than the reading error."
+        ) as v:
+            self.play(FadeIn(cells, shift=UP * 0.15), FadeIn(cells_lab), run_time=0.9)
+            v.until(0.3)
+            self.play(FadeIn(rows[0], shift=LEFT * 0.15), run_time=0.8)
+            v.until(0.58)
+            self.play(FadeIn(rows[1], shift=LEFT * 0.15), run_time=0.8)
+        self.wait(0.3)
+        self.wipe(run_time=0.9)
