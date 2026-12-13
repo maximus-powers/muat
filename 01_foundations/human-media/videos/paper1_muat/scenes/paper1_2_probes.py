@@ -1,10 +1,14 @@
-"""Part 2: what a finite set of probes determines.
+"""Section 2.1: what external probes can see.
 
-Source: the section "What finite observations determine". Proposition (coverage and
-ambiguity): two functions with slope at most L that agree within e at every probe
-differ by at most e + 2Lh, where h is the largest distance from an input to its
-nearest probe. Then two of the paper's examples of what probes miss: a value at a
-point that was not queried, and probes that lie on one line.
+Source: the subsection "What External Probes Can See". The paragraph "From all
+observations to a finite panel": Cayley, Yoneda and Lawvere each identify a thing by
+its complete profile of responses, and Proposition (resolution of a distance panel)
+prices a finite panel: two points with equal readings at a landmark within h of one
+of them are at most 2h apart, and the points -h and h with the landmark 0 attain it.
+Proposition (coverage and ambiguity): two functions with slope at most L that agree
+within e at every probe differ by at most e + 2Lh, where h is the largest distance
+from an input to its nearest probe. Then two of the paper's examples of what probes
+miss: a value at a point that was not queried, and probes that lie on one line.
 
 The subject curve is an arbitrary function chosen to respect the slope limit.
 """
@@ -24,13 +28,87 @@ def probes_for(n: int) -> np.ndarray:
 
 class Main(NarratedScene):
     def construct(self):
-        self.chapter(2, "What probes can see")
+        self.chapter("2.1", "What external probes can see",
+                     parent="2\\ \\ $\\cdot$\\ \\ Observing a model from the outside")
         self.coverage()
         self.unseen_point()
         self.one_line()
+        self.outside()
+
+    # ------------------------------------------------- known by how it responds
+    def outside(self):
+        self.beat("from all observations to a finite panel")
+        head = T("known by how it responds", size=36, color=C_S).move_to([0, 2.6, 0])
+        notes = (("Cayley, 1854", "an element of a group,", "by how it acts"),
+                 ("Yoneda, 1954", "any mathematical object,", "by the maps into it"),
+                 ("Lawvere, 1973", "a point,", "by its distances"))
+        cards = VGroup()
+        for x, (who, what, how) in zip((-4.5, 0.0, 4.5), notes):
+            box = card(3.9, 1.75).move_to([x, 1.0, 0])
+            name = T(who, size=28).move_to(box.get_top() + DOWN * 0.42)
+            body = lines([what, how], size=24).move_to(box.get_center() + DOWN * 0.3)
+            cards.add(VGroup(box, name, body))
+
+        with self.voice(
+            "Knowing a thing by how it responds is an old idea in mathematics, and a "
+            "deep one. In 1854, Cayley showed that an element of a group is known by "
+            "how it acts. A century later, Yoneda showed the same for any mathematical "
+            "object: it is known by how everything else maps into it. And Lawvere "
+            "carried the idea over to distances."
+        ) as v:
+            self.play(FadeIn(head, shift=UP * 0.12), run_time=0.8)
+            v.until(0.27)
+            self.play(FadeIn(cards[0], shift=UP * 0.12), run_time=0.8)
+            v.until(0.52)
+            self.play(FadeIn(cards[1], shift=UP * 0.12), run_time=0.8)
+            v.until(0.86)
+            self.play(FadeIn(cards[2], shift=UP * 0.12), run_time=0.8)
+
+        y, reach = -1.55, 2.6
+        axis = Line([-5.2, y, 0], [5.2, y, 0], color=C_DIM, stroke_width=2)
+        mark = Dot([0, y, 0], radius=0.11, color=C_S).set_z_index(3)
+        mark_lab = T("one landmark", size=24, color=C_S).next_to(mark, DOWN, buff=0.25)
+        spots = [np.array([sign * reach, y, 0.0]) for sign in (-1, 1)]
+        pair = VGroup(Dot(spots[0], radius=0.11, color=WHITE),
+                      Dot(spots[1], radius=0.11, color=C_ALT)).set_z_index(3)
+        pair_labs = VGroup(*[T(f"subject {k + 1}", size=24, color=c).next_to(d, DOWN, buff=0.25)
+                             for k, (d, c) in enumerate(zip(pair, (WHITE, C_ALT)))])
+        arms = VGroup(*[DoubleArrow([0, y + 0.42, 0], spot + UP * 0.42, buff=0.05, color=C_S,
+                                    stroke_width=2.5, tip_length=0.14,
+                                    max_tip_length_to_length_ratio=0.2) for spot in spots])
+        arm_labs = VGroup(*[M("h", size=32, color=C_S).next_to(arm, UP, buff=0.08)
+                            for arm in arms])
+        same = T("the same reading", size=26, color=C_S).move_to([0, y + 1.3, 0])
+        span = DoubleArrow(spots[0] + DOWN * 1.05, spots[1] + DOWN * 1.05, buff=0, color=C_BAD,
+                           stroke_width=3, tip_length=0.16,
+                           max_tip_length_to_length_ratio=0.1)
+        gap = landmark_readings(reach, [0.0])[0] + landmark_readings(-reach, [0.0])[0]
+        span_lab = VGroup(T("as far apart as", size=26, color=C_BAD),
+                          M(f"{gap / reach:g}h", size=34, color=C_BAD)).arrange(RIGHT, buff=0.2)
+        span_lab.next_to(span, DOWN, buff=0.12)
+
+        with self.voice(
+            "A finite set of probes takes a sample of that complete picture, and the "
+            "sampling has an exact price. Take one landmark. Two subjects, each at "
+            "distance h from it, give the same reading. They can be as far as two h "
+            "apart, and no farther. It is the same two h as in the formula a moment ago."
+        ) as v:
+            v.until(0.24)
+            self.play(Create(axis), FadeIn(mark, scale=2.0), FadeIn(mark_lab), run_time=0.9)
+            v.until(0.36)
+            self.play(FadeIn(pair, scale=2.0), FadeIn(pair_labs), run_time=0.7)
+            self.play(GrowFromCenter(arms[0]), GrowFromCenter(arms[1]), FadeIn(arm_labs),
+                      run_time=0.8)
+            v.until(0.54)
+            self.play(FadeIn(same, shift=UP * 0.1), run_time=0.6)
+            v.until(0.64)
+            self.play(GrowFromCenter(span), FadeIn(span_lab), run_time=0.9)
+        self.wait(0.4)
+        self.wipe(run_time=0.9)
 
     # -------------------------------------------------------------------- coverage
     def coverage(self):
+        self.beat("Proposition: coverage and ambiguity")
         ax = axes([0, 1, 0.5], [Y_LO, Y_HI, 0.4], 8.2, 4.0, numbers=False)
         ax.move_to([-2.0, 0.35, 0])
         x_lab = T("input", size=22, color=C_DIM).next_to(ax.c2p(1, 0), DOWN, buff=0.15)
@@ -75,16 +153,18 @@ class Main(NarratedScene):
                         legend_row("h", "farthest gap to a probe", 1.35),
                         legend_row("e", "error in a reading", 0.7))
         with self.voice(
-            "Begin with the reading step. The decoder never sees the subject itself. It "
-            "sees a handful of readings. How much do they pin down?"
+            "First, reading. Can you know a model purely by how it responds, without "
+            "ever opening it up? The decoder never sees the subject itself. It sees a "
+            "handful of readings. How much do they pin down?"
         ) as v:
+            v.until(0.08)
             self.play(Create(ax), FadeIn(x_lab), run_time=0.9)
             self.play(Create(curve), run_time=1.3)
-            v.until(0.48)
+            v.until(0.66)
             self.play(LaggedStart(*[AnimationGroup(Create(s), FadeIn(d, scale=2.0))
                                     for s, d in zip(pic["stems"], pic["dots"])],
                                   lag_ratio=0.3), run_time=1.3)
-            v.until(0.74)
+            v.until(0.84)
             self.play(curve.animate.set_stroke(opacity=0.12), run_time=0.9)
 
         cones = VGroup()
@@ -157,6 +237,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------------- a point nobody probed
     def unseen_point(self):
+        self.beat("examples of what probes miss")
         ax = axes([0, 1, 0.5], [0, 1.2, 1.0], 8.6, 3.0, numbers=False)
         ax.move_to([0, 0.45, 0])
         p = probes_for(8)

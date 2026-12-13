@@ -1,7 +1,8 @@
-"""Part 5: rounding and repeated edits.
+"""Section 4.1: quantization and protected sequential edits.
 
-Source: the sections "Quantized observations and perturbation of a decoder" and
-"Sequential edits and protected directions". Weights in one grid cell round to the
+Source: the subsection "Quantization and Protected Sequential Edits" with its
+paragraphs on sequential edits, protected directions and the cost of exact
+protection. Weights in one grid cell round to the
 same stored value; the change a probe sees is the rounding error measured along that
 probe, so (1/4, -1/4) rounds to zero unseen by the probe (1, 1). The maps
 A(x, y) = (x + 1, y) and B(x, y) = (x, y + x) give different results in the two
@@ -26,14 +27,38 @@ def turned_probe(degrees: float) -> np.ndarray:
 
 class Main(NarratedScene):
     def construct(self):
-        self.chapter(5, "Rounding and repeated edits")
+        self.chapter("4.1", "Quantization and protected sequential edits",
+                     parent="4\\ \\ $\\cdot$\\ \\ Operating laws")
+        self.promise()
         self.grid()
         self.one_cell()
         self.order()
         self.protection()
 
+    # --------------------------------------------------------- the third capability
+    def promise(self):
+        goal = VGroup(T("change a model", size=46, color=C_EDIT),
+                      T("and protect the rest", size=46, color=C_OK)).arrange(DOWN, buff=0.3)
+        goal.move_to([0, 1.0, 0])
+        laws = VGroup(chip("law 1: quantization", color=C_S, size=28, pad=0.6, height=0.8),
+                      chip("law 2: edits in sequence", color=C_S, size=28, pad=0.6,
+                           height=0.8)).arrange(RIGHT, buff=0.6).move_to([0, -1.3, 0])
+        with self.voice(
+            "Now the third capability: changing a model while protecting what it "
+            "already does. The theorem showed that it can be done. This section gives "
+            "the laws for doing it in practice, and there are two."
+        ) as v:
+            self.play(FadeIn(goal[0], shift=UP * 0.12), run_time=0.8)
+            v.until(0.2)
+            self.play(FadeIn(goal[1], shift=UP * 0.12), run_time=0.8)
+            v.until(0.82)
+            self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in laws],
+                                  lag_ratio=0.5), run_time=1.2)
+        self.wipe()
+
     # ------------------------------------------------------------------- the grid
     def grid(self):
+        self.beat("quantization: what rounding hides")
         unit, center = 1.5, np.array([-3.3, -0.3, 0.0])
 
         def at(w):
@@ -64,16 +89,15 @@ class Main(NarratedScene):
         ).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to([3.5, -1.0, 0])
 
         with self.voice(
-            "Real systems add complications, and the paper takes up two. The first is "
-            "rounding. Stored weights are snapped to a grid, so weights that start out "
-            "different can end up identical."
+            "The first concerns quantization. Stored weights are rounded to a grid, so "
+            "weights that start out different can end up identical."
         ) as v:
-            v.until(0.3)
+            v.until(0.1)
             self.play(Create(borders), FadeIn(nodes), FadeIn(plane_lab), FadeIn(notes[1]),
                       run_time=1.1)
             self.play(LaggedStart(*[FadeIn(d, scale=2.0) for d in dots], lag_ratio=0.1),
                       FadeIn(notes[0]), FadeIn(tally[0]), run_time=1.1)
-            v.until(0.62)
+            v.until(0.55)
             self.play(*[d.animate.move_to(at(s)) for d, s in zip(dots, stored)],
                       run_time=1.5)
             self.play(FadeIn(tally[1]), run_time=0.6)
@@ -187,6 +211,7 @@ class Main(NarratedScene):
 
     # --------------------------------------------------------------- order of edits
     def order(self):
+        self.beat("sequential edits and protected directions")
         unit = 1.7
         start = np.zeros(2)
         after_a = edit_shift(start)
@@ -237,7 +262,7 @@ class Main(NarratedScene):
         verdict.move_to([0, -2.85, 0])
 
         with self.voice(
-            "The second complication is editing more than once. Edits do not simply add "
+            "The second law concerns editing more than once. Edits do not simply add "
             "up. Apply edit A and then edit B, and you can land somewhere different from "
             "B and then A."
         ) as v:
@@ -255,6 +280,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------------ the price of protection
     def protection(self):
+        self.beat("cost of exact protection")
         unit, origin = 1.5, np.array([-3.9, -2.35, 0.0])
         phi = ValueTracker(75.0)
         low = 17.0

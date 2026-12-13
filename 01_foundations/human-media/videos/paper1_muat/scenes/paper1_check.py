@@ -3,8 +3,9 @@
 Tests the functions in `paper1_math.py` against the statements of the paper
 (`05_papers/paper1_muat`): the spline lemma and both bounds of the theorem, the
 coverage bound and its counterexamples, the symmetry examples, the rounding and
-editing examples, the subspace floor, the break-even condition and the
-counterexamples of the necessity section. Run it with
+editing examples, the other activations and the attention logits, the behavioral
+complexity example, the subspace floor and the counterexamples of the necessity
+section. Run it with
 
     modal run render_app.py --selfcheck
 
@@ -124,6 +125,22 @@ def probes() -> None:
 
     check("unqueried point", all(indicator(x) == 0 for x in probes_at)
           and indicator(0.5) == 1, "zero at all 8 probes, one at the point between them")
+    # A distance panel: d(x, y) = sup_p |s_p(x) - s_p(y)|, and d <= delta + 2h.
+    for h in (0.25, 1.0, 2.6):
+        same = landmark_readings(-h, [0.0]) == landmark_readings(h, [0.0])
+        check(f"one landmark, two subjects at distance h={h}", bool(same.all()),
+              f"equal readings, {2 * h:g} apart")
+    worst = 0.0
+    for _ in range(2000):
+        x, y = rng.uniform(-3, 3, 2)
+        panel = rng.uniform(-3, 3, 5)
+        h = float(np.min(np.abs(x - panel)))
+        delta = float(np.max(np.abs(landmark_readings(x, panel) - landmark_readings(y, panel))))
+        full = float(np.max(np.abs(landmark_readings(x, [x, y]) - landmark_readings(y, [x, y]))))
+        if abs(x - y) > delta + 2 * h + 1e-9 or abs(full - abs(x - y)) > 1e-9:
+            check("distance panel", False)
+        worst = max(worst, abs(x - y) - delta - 2 * h)
+    check("distance panel", True, f"2000 random panels, largest d - (delta + 2h) = {worst:.3f}")
 
 
 def symmetries() -> None:
@@ -143,6 +160,54 @@ def symmetries() -> None:
               and abs(raw_size(s) - (s * s + 1 / (s * s))) < TOL,
               f"raw size {raw_size(s):.3f}, balanced energy 1")
     check("raw size is unbounded", raw_size(1e3) > 1e5)
+
+
+def activations() -> None:
+    x = np.linspace(-4, 4, 161)
+    check("tanh layer: the sign flip keeps every output",
+          np.max(np.abs(tanh_layer(-1.0, -1.0, x) - tanh_layer(1.0, 1.0, x))) < TOL
+          and np.all(tanh_layer(0.0, 0.0, x) == 0) and tanh_layer(1.0, 1.0, 1.0) != 0,
+          "the midpoint (0, 0) realizes zero")
+    t = math.tanh(1.0)
+    check("tanh has no positive rescaling",
+          abs(math.tanh(2.0) - 2 * t / (1 + t * t)) < TOL and math.tanh(2.0) < 2 * t,
+          f"tanh(2) = {math.tanh(2.0):.4f}, 2 tanh(1) = {2 * t:.4f}")
+    check("sigmoid unit: s(2) > 2 s(1)", silu(2.0) > 2 * silu(1.0),
+          f"{float(silu(2.0)):.4f} > {float(2 * silu(1.0)):.4f}")
+    check("Gaussian unit: g(2) > 2 g(1)", gelu(2.0) > 2 * gelu(1.0),
+          f"{float(gelu(2.0)):.4f} > {float(2 * gelu(1.0)):.4f}")
+    check("Gaussian unit matches x Phi(x) at 1", abs(float(gelu(1.0)) - 0.8413447460685429) < 1e-12)
+    for a in (0.25, 0.5, 2.0, 3.0, 10.0):
+        xs = np.linspace(0, 60, 6001)
+        slack = tail_envelope(a, xs) - rescale_gap(silu, a, xs)
+        check(f"sigmoid unit: gap under the envelope, a={a}", slack.min() >= 0,
+              f"largest gap {rescale_gap(silu, a, xs).max():.4f}")
+        xs = xs[(xs >= 2) & (a * xs >= 2)]
+        slack = tail_envelope(a, xs) - rescale_gap(gelu, a, xs)
+        check(f"Gaussian unit: gap under the envelope, a={a}", slack.min() >= 0,
+              f"largest gap {rescale_gap(gelu, a, xs).max():.4f}")
+    for act, name in ((silu, "sigmoid"), (gelu, "Gaussian")):
+        gap = rescale_gap(act, 2.0, np.array([2.0, 3.0, 4.0, 5.0, 6.0]))
+        check(f"{name} unit: the gap dies off",
+              bool(np.all(np.diff(gap) < 0)) and gap[-1] < gap[0] / 10,
+              f"{gap[0]:.4f} at 2, {gap[-1]:.1e} at 6")
+    rng = np.random.default_rng(6)
+    for _ in range(100):
+        w_q, w_k, m = rng.normal(0, 1, (3, 4, 4))
+        q, k = rng.normal(0, 1, (2, 4))
+        if abs(np.linalg.det(m)) < 0.05:
+            continue
+        new_q, new_k = change_basis(w_q, w_k, m)
+        before, after = attention_logit(q, k, w_q, w_k), attention_logit(q, k, new_q, new_k)
+        if abs(before - after) > 1e-8 * (1 + abs(before)):
+            check("attention: change of basis keeps the logit", False)
+    check("attention: change of basis keeps the logit", True, "100 random bases")
+    turn, eye = np.array([[0.0, -1.0], [1.0, 0.0]]), np.eye(2)
+    new_q, new_k = change_basis(eye, eye, np.diag([2.0, 1.0]))
+    e1, e2 = eye
+    check("attention: a matrix in between can break it",
+          attention_logit(e1, e2, eye, eye, turn) == -1
+          and attention_logit(e1, e2, new_q, new_k, turn) == -2, "logit -1 becomes -2")
 
 
 def stability() -> None:
@@ -193,11 +258,24 @@ def subspace() -> None:
         res = basis_residuals(np.array([[np.cos(a)], [np.sin(a)]]))
         check(f"line at {deg} degrees", abs(res.sum() - 1) < 1e-9 and res.max() >= 0.5 - 1e-9,
               f"misses {res[0]:.3f} and {res[1]:.3f}")
-    for setup, direct, later in ((3.0, 1.0, 0.25), (10.0, 2.0, 1.5)):
-        n_star = break_even(setup, direct, later)
-        ok = all((setup + n * later < n * direct) == (n > n_star)
-                 for n in np.linspace(0.1, 3 * n_star, 300) if abs(n - n_star) > 1e-6)
-        check(f"break-even A={setup} b={direct} c0={later}", ok, f"n above {n_star:g}")
+    # f_theta(t) = (sum of theta) t: any number of weights, one slope.
+    t = np.linspace(0, 1, 101)
+    for count in (1, 4, 64, 4096):
+        theta, other = rng.dirichlet(np.ones(count)) * rng.uniform(0, 1, 2)[:, None]
+        gap = float(np.max(np.abs(sum_slope(theta) * t - sum_slope(other) * t)))
+        check(f"sum of {count} weights: distance is the slope difference",
+              abs(gap - abs(sum_slope(theta) - sum_slope(other))) < TOL
+              and abs(sum_slope(theta) * 1.0 - theta.sum()) < TOL,
+              "one evaluation at t = 1 returns the slope")
+    for eps, cells, bits in ((0.25, 2, 1), (0.125, 4, 2), (0.0625, 8, 3), (0.1, 5, 3),
+                             (0.4, 2, 1), (0.03125, 16, 4)):
+        centers = slope_centers(eps)
+        slopes = np.linspace(0, 1, 2001)
+        reach = float(np.max(np.min(np.abs(slopes[:, None] - centers), axis=1)))
+        check(f"bits for the slope at eps={eps:g}",      # one cell fewer cannot cover [0, 1]
+              slope_cells(eps) == cells and slope_bits(eps) == bits and reach <= eps + TOL
+              and (cells - 1) * 2 * eps < 1 and 2 ** (bits - 1) < cells <= 2 ** bits,
+              f"{cells} cells, {bits} bits, farthest slope {reach:.4f} from a center")
 
 
 def necessity() -> None:
@@ -246,6 +324,7 @@ if __name__ == "__main__":
     theorem()
     probes()
     symmetries()
+    activations()
     stability()
     subspace()
     necessity()

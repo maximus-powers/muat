@@ -1,4 +1,4 @@
-"""Part 1: the idea.
+"""Section 1: lifting universal approximation one level higher.
 
 Source: the introduction and Figure 1 of the paper. The classical recipe (a target
 function, then weights, then every input) is placed next to the same recipe one level
@@ -89,10 +89,12 @@ def recipe_row(xs=(-4.2, 0.0, 4.2), y: float = 0.0) -> VGroup:
 class Main(NarratedScene):
     def construct(self):
         self.cold_open()
+        self.chapter("1", "Introduction",
+                     sub="Lifting universal approximation one level higher")
         self.classical()
         self.one_level_up()
         self.two_rows()
-        self.three_jobs()
+        self.capabilities()
 
     # ---------------------------------------------------------------- the promise
     def cold_open(self):
@@ -136,6 +138,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------------------- classical recap
     def classical(self):
+        self.beat("the classical theorem")
         ax = axes([0, 1, 0.5], [0, 1.2, 0.4], 7.4, 3.9, places=1, xplaces=1)
         ax.move_to(LEFT * 2.3 + DOWN * 0.2)
         curve = ax.plot(target, x_range=[0, 1, 0.005], color=WHITE, stroke_width=4)
@@ -196,7 +199,7 @@ class Main(NarratedScene):
 
         plot = VGroup(ax, curve, tb, fit)
         row = recipe_row(y=-2.3)
-        name = T("the universal approximation theorem", size=34).move_to(UP * 3.45)
+        name = T("the universal approximation theorem", size=34).move_to(UP * 3.0)
         credit = T("Cybenko 1989; Hornik, Stinchcombe and White 1989", size=22, color=GREY_C)
         credit.next_to(name, DOWN, buff=0.16)
         with self.voice(
@@ -204,7 +207,7 @@ class Main(NarratedScene):
             "target function goes in. A set of weights comes out. And those weights "
             "answer for every input."
         ) as v:
-            self.play(FadeOut(rd), plot.animate.scale(0.62).move_to(UP * 0.95),
+            self.play(FadeOut(rd), plot.animate.scale(0.62).move_to(UP * 0.7),
                       FadeIn(name), FadeIn(credit), run_time=1.2)
             v.until(0.36)
             self.play(FadeIn(row[0][0], shift=UP * 0.15),
@@ -215,11 +218,12 @@ class Main(NarratedScene):
             v.until(0.75)
             self.play(GrowArrow(row[1][1]), FadeIn(row[0][2], shift=UP * 0.15), run_time=0.9)
         self.play(FadeOut(plot), FadeOut(name), FadeOut(credit),
-                  row.animate.scale(0.6).move_to(UP * 3.25), run_time=0.9)
+                  row.animate.scale(0.6).move_to(UP * 2.9), run_time=0.9)
         self.strip = row
 
     # ---------------------------------------------------------------- one level up
     def one_level_up(self):
+        self.beat("one level higher")
         y0 = -0.55
         f, g = kinked(0.9, 0.7), kinked(1.5, 0.7)
         yr, pw, ph = (0.0, 1.25), 2.0, 1.1
@@ -268,9 +272,9 @@ class Main(NarratedScene):
         a_out = flow_arrow(cells.get_right(), recv_card[0].get_left())
 
         with self.voice(
-            "But that recipe hands back weights for one function. Much of machine "
-            "learning now starts from a network that already exists, and wants to edit "
-            "it, repair it, or adapt it."
+            "That recipe hands back weights for one function. Now raise it one level. "
+            "Let a whole network be the thing you start from, and a new network be the "
+            "thing you ask for."
         ) as v:
             self.play(Indicate(self.strip[0][1], color=C_W, scale_factor=1.25), run_time=1.3)
             v.until(0.3)
@@ -281,8 +285,8 @@ class Main(NarratedScene):
                       Create(goal), FadeIn(wanted), run_time=1.2)
 
         with self.voice(
-            "So picture a second network, a decoder, that does this for us. It looks at "
-            "the subject, takes a request, and writes out the weights of a new network."
+            "Picture a second network, a decoder, standing in between. It looks at the "
+            "subject, takes a request, and writes out the weights of a new network."
         ) as v:
             v.until(0.1)
             self.play(FadeIn(dec, scale=0.9), run_time=0.9)
@@ -314,8 +318,8 @@ class Main(NarratedScene):
     def two_rows(self):
         xs, y1, y2 = (-5.45, -2.6, 3.2), 2.0, -1.3
         row1 = recipe_row(xs=xs, y=y1)
-        tag1 = T("classical", size=24, color=GREY_C).move_to([xs[0], y1 + 1.35, 0])
-        tag2 = T("one level up", size=24, color=GREY_C).move_to([xs[0], y2 + 1.35, 0])
+        tag1 = T("classical", size=24, color=GREY_C).move_to([xs[0], y1 + 1.12, 0])
+        tag2 = T("one level up", size=24, color=GREY_C).move_to([xs[0], y2 + 1.12, 0])
 
         small = {"width": 0.62, "height": 0.5, "node": 0.045}
         op_icon = VGroup(net_icon(color=WHITE, **small),
@@ -368,15 +372,17 @@ class Main(NarratedScene):
                       TransformFromCopy(self.strip[0][2], inner[2]), run_time=1.0)
 
         with self.voice(
-            "The paper behind this video proves a theorem of exactly that shape, for "
-            "two small families of networks, and then maps out where it has to fail."
+            "The paper behind this video proves that this can be done. It is a theorem "
+            "of exactly that shape, for two small families of networks, with the laws "
+            "it operates under worked out alongside."
         ) as v:
             v.until(0.12)
             self.play(Write(title), run_time=1.6)
         self.wipe()
 
-    # --------------------------------------------------------------- three jobs
-    def three_jobs(self):
+    # ------------------------------------------------- what one fixed decoder can do
+    def capabilities(self):
+        self.beat("what a fixed decoder can do")
         cy = 0.55
 
         def frame(x, title, sub):
@@ -401,8 +407,8 @@ class Main(NarratedScene):
         r_b = reading_bars().move_to([x1 + 0.95, cy - 0.7, 0])
         equal = M("=", size=40, color=C_OK).move_to([x1, cy - 0.7, 0])
         unequal = M(r"\neq", size=40, color=C_DIM).move_to([x1, cy + 0.55, 0])
-        compare = VGroup(frame(x1, "compare models", "by what they do"), w_a, w_b, unequal,
-                         r_a, r_b, equal)
+        compare = VGroup(frame(x1, "read a model", "from its behavior alone"), w_a, w_b,
+                         unequal, r_a, r_b, equal)
 
         # generate: readings in, weights out
         x2 = 0.0
@@ -410,7 +416,8 @@ class Main(NarratedScene):
         box = card(0.95, 0.8, color=WHITE, stroke=2).move_to([x2, cy - 0.05, 0])
         w_out = weight_cells(rng.uniform(0.15, 0.95, 9), cols=3, side=0.22)
         w_out.move_to([x2 + 1.35, cy - 0.05, 0])
-        generate = VGroup(frame(x2, "generate weights", "for a new model"), r_in, box,
+        generate = VGroup(frame(x2, "write a model", "as weights for a new network"),
+                          r_in, box,
                           flow_arrow(r_in.get_right(), box.get_left()),
                           flow_arrow(box.get_right(), w_out.get_left()), w_out)
 
@@ -431,31 +438,32 @@ class Main(NarratedScene):
         after = piece(edited, 0.6, 1.0, C_EDIT, 5)
         kept_lab = T("kept", size=22, color=C_OK).move_to([x3 - 1.0, cy - 0.2, 0])
         edit_lab = T("edited", size=22, color=C_EDIT).move_to([x3 + 0.3, cy + 0.5, 0])
-        edit = VGroup(frame(x3, "edit a model", "and protect the rest"), kept, before,
+        edit = VGroup(frame(x3, "change a model", "and protect the rest"), kept, before,
                       after, kept_lab, edit_lab)
 
         with self.voice(
-            "Why care? Because reading behavior and writing weights sits underneath "
-            "three practical jobs. Comparing models by what they do, however their "
-            "weights are arranged. Generating weights for a new model. And editing a "
-            "model while protecting what it already does well."
+            "So what can one fixed decoder do, from behavior alone? Three things. Read "
+            "a model: a few probe readings pin it down, however its weights happen to "
+            "be arranged. Write a model: turn those readings into weights for a new "
+            "network. And change a model, while the behavior you want kept stays in "
+            "place."
         ) as v:
-            v.until(0.3)
+            v.until(0.24)
             self.play(FadeIn(compare, shift=UP * 0.15), run_time=0.9)
-            v.until(0.58)
+            v.until(0.55)
             self.play(FadeIn(generate, shift=UP * 0.15), run_time=0.9)
-            v.until(0.73)
+            v.until(0.76)
             self.play(FadeIn(edit, shift=UP * 0.15), run_time=0.9)
 
-        yes = T("when is it possible?", size=32, color=C_OK).move_to([-2.6, -2.45, 0])
-        no = T("when is it not?", size=32, color=C_BAD).move_to([2.9, -2.45, 0])
+        yes = T("what it can do", size=32, color=C_OK).move_to([-2.6, -2.45, 0])
+        no = T("the laws it obeys", size=32, color=C_S).move_to([2.9, -2.45, 0])
         with self.voice(
-            "A theorem will not do those jobs for you. It can say exactly when they "
-            "are possible, and when they are not."
+            "The rest of this video takes those one at a time, following the paper "
+            "section by section: first what becomes possible, then the laws it obeys."
         ) as v:
-            v.until(0.55)
+            v.until(0.62)
             self.play(FadeIn(yes, shift=UP * 0.1), run_time=0.7)
-            v.until(0.8)
+            v.until(0.82)
             self.play(FadeIn(no, shift=UP * 0.1), run_time=0.7)
         self.wait(0.3)
         self.wipe(run_time=0.9)

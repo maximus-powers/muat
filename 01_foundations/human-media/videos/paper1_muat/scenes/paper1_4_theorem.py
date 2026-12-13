@@ -1,9 +1,11 @@
-"""Part 4: the theorem.
+"""Section 3: constructive weight synthesis.
 
-Source: the section "Constructive approximation on two families". The two-ray family,
-its two probes and the request; the spline lemma (the interpolant of r^2 with mesh 1/m
-lies within 1/(4m^2) of it); the theorem's bound eta + 5/(4m^2) on the two rays; the
-corollary's order of choice; and the second family with its protected inputs.
+Source: the section "Constructive Weight Synthesis: A Meta Universal Approximation
+Theorem". The two-ray family, its two probes and the request; the spline lemma (the
+interpolant of r^2 with mesh 1/m lies within 1/(4m^2) of it); the theorem's bound
+eta + 5/(4m^2) on the two rays; the corollary's order of choice; and the second family
+with its protected inputs and its copy estimate 4 eta + 1/(8m^2), which holds when
+both readings are within eta and the first reading is used as the request.
 
 "Largest error found" is a maximum over a finite grid of subjects, requests and
 inputs, so it is a lower estimate of the supremum that the bound controls.
@@ -25,7 +27,8 @@ def square_gap(m: int) -> float:
 
 class Main(NarratedScene):
     def construct(self):
-        self.chapter(4, "The theorem")
+        self.chapter("3", "Constructive weight synthesis",
+                     sub="A meta universal approximation theorem")
         self.family()
         self.bending()
         self.statement()
@@ -35,6 +38,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------------------------ the family
     def family(self):
+        self.beat("the first family: two rays")
         rays = Rays([-3.5, -1.0, 0], reach=3.3, rise=2.3)
         floor = rays.floor()
         u, v, q = ValueTracker(0.35), ValueTracker(0.6), 0.9
@@ -71,9 +75,9 @@ class Main(NarratedScene):
         marks = always_redraw(probe_marks)
 
         with self.voice(
-            "Now the theorem. To prove something airtight, the paper works with small "
-            "families where every step can be checked. Here is the first: a single "
-            "ReLU unit, watched along two directions."
+            "Now writing, and the theorem itself. To prove something airtight, the paper "
+            "works with small families where every step can be checked. Here is the "
+            "first: a single ReLU unit, watched along two directions."
         ) as v_:
             v_.until(0.52)
             self.play(Create(floor), FadeIn(d_labs), run_time=1.1)
@@ -116,6 +120,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------- what a ReLU network can do
     def bending(self):
+        self.beat("the spline construction")
         ops = VGroup(*[chip(tex, size=64, pad=0.7, height=1.5, math=True)
                        for tex in (r"\times", r"\div")]).arrange(RIGHT, buff=0.6)
         ops.move_to([-3.3, 0.3, 0])
@@ -186,6 +191,7 @@ class Main(NarratedScene):
 
     # --------------------------------------------------------------- the statement
     def statement(self):
+        self.beat("Theorem: meta universal approximation on two families")
         head = T("one fixed decoder", size=38).move_to(UP * 2.45)
         every = VGroup(*[chip(text, color=C_DIM, size=28, pad=0.6, height=0.8)
                          for text in ("every subject", "every request", "every input")])
@@ -279,7 +285,7 @@ class Main(NarratedScene):
         path = ((1.0, 1.0), (0.0, 1.0), (1.0, 0.0), (0.3, 0.75))
         with self.voice(
             "Here it is in action, at the coarsest setting, with one piece per unit. As "
-            "the subject and the request sweep across their ranges, the error stays "
+            "the subject and the request move across their ranges, the error stays "
             "under the bound."
         ) as line:
             self.play(Create(floor), FadeIn(picture), FadeIn(legend), FadeIn(knobs),
@@ -340,6 +346,7 @@ class Main(NarratedScene):
 
     # --------------------------------------------------------------- order of choice
     def order(self):
+        self.beat("Corollary: one mesh for every subject and request")
         cols = (-3.9, 0.0, 4.1)
         heads = VGroup(*[T(text, size=24, color=GREY_C).move_to([x, 2.35, 0])
                          for x, text in zip(cols, ("chosen first", "fixed next",
@@ -379,6 +386,7 @@ class Main(NarratedScene):
 
     # ---------------------------------------------------------------- second family
     def second_family(self):
+        self.beat("the second family: a bilinear coefficient")
         side = 1.05
         entries = ("1", "v", "u", "u\\,v")
         cells = VGroup()
@@ -397,10 +405,13 @@ class Main(NarratedScene):
             VGroup(T("inputs the edit should not touch", size=30, color=C_OK),
                    T(r"disturbed by at most $\eta$, the reading error", size=26,
                      color=C_DIM)),
+            VGroup(T("a copy: the request is the subject's own reading", size=30, color=C_W),
+                   T(r"within $4\eta+\dfrac{1}{8m^{2}}$ of the subject", size=26,
+                     color=C_DIM)),
         )
         for r in rows:
             r.arrange(DOWN, buff=0.14, aligned_edge=LEFT)
-        rows.arrange(DOWN, buff=0.7, aligned_edge=LEFT).move_to([2.3, 0.25, 0])
+        rows.arrange(DOWN, buff=0.55, aligned_edge=LEFT).move_to([2.3, 0.2, 0])
         with self.voice(
             "The paper proves the same kind of bound for a second family, built around a "
             "product of two coordinates. There it adds a guarantee: inputs that the edit "
@@ -411,5 +422,12 @@ class Main(NarratedScene):
             self.play(FadeIn(rows[0], shift=LEFT * 0.15), run_time=0.8)
             v.until(0.58)
             self.play(FadeIn(rows[1], shift=LEFT * 0.15), run_time=0.8)
+        with self.voice(
+            "And one more thing falls out. Hand the decoder the subject's own reading "
+            "as the request, and it writes a copy of the subject, in the weights of the "
+            "receiving network."
+        ) as v:
+            v.until(0.22)
+            self.play(FadeIn(rows[2], shift=LEFT * 0.15), run_time=0.8)
         self.wait(0.3)
         self.wipe(run_time=0.9)

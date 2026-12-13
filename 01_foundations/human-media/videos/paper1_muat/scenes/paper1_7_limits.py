@@ -1,6 +1,6 @@
-"""Part 7: where the result has to fail, and the summary.
+"""Section 4.3: sharp obstructions and necessity of the hypotheses.
 
-Source: the section "Necessity of the hypotheses" and the appendix. Proposition (one
+Source: the subsection "Sharp Obstructions and Necessity of the Hypotheses". Proposition (one
 continuous scalar observation): some two subjects at distance one share the reading,
 so the error is at least 1/2 for one of them. Proposition (an unknown interaction):
 two laws that differ only in the sign of the product term give the same two probe
@@ -28,10 +28,9 @@ def target_v(t: float) -> float:
 
 class Main(NarratedScene):
     def construct(self):
-        self.chapter(7, "Where it has to fail")
+        self.chapter("4.3", "Sharp obstructions and necessity of the hypotheses",
+                     parent="4\\ \\ $\\cdot$\\ \\ Operating laws")
         self.obstacles()
-        self.recap()
-        self.credits()
 
     def panel(self, k: int, title: str, floor: str) -> VGroup:
         box = card(4.35, 4.9).move_to([COLUMNS[k], CY, 0])
@@ -102,13 +101,15 @@ class Main(NarratedScene):
         unit_lab = T("one unit", size=20, color=C_W).move_to(spot(0.65, 0.09))
 
         with self.voice(
-            "A theorem is only as trustworthy as its failure cases, so the paper proves "
-            "those as well. Three things can break the result."
+            "The last law is about the theorem's own conditions. Each one is there for a "
+            "reason, and the paper proves it. Take away any of three things, and the "
+            "result fails by a definite amount."
         ) as v:
-            v.until(0.62)
+            v.until(0.56)
             self.play(LaggedStart(*[FadeIn(f[0]) for f in frames], lag_ratio=0.25),
                       run_time=1.2)
 
+        self.beat("Proposition: one continuous scalar observation")
         with self.voice(
             "First, the probes can lose information. Give the decoder one reading in "
             "place of two, and some pair of very different subjects looks identical. "
@@ -120,6 +121,7 @@ class Main(NarratedScene):
             v.until(0.72)
             self.play(FadeIn(frames[0][2], shift=UP * 0.1), run_time=0.7)
 
+        self.beat("Proposition: an unknown interaction")
         with self.voice(
             "Second, the family can be ambiguous. If two candidate rules agree at every "
             "probe, no decoder can know which one it is facing."
@@ -130,6 +132,7 @@ class Main(NarratedScene):
             v.until(0.6)
             self.play(FadeIn(unseen), FadeIn(frames[1][2], shift=UP * 0.1), run_time=0.8)
 
+        self.beat("Proposition: two restrictions on the receiving network")
         with self.voice(
             "Third, the receiving network can be too small. A single ReLU unit cannot "
             "make this V shape, whatever weights it is given. It is always off by at "
@@ -141,93 +144,5 @@ class Main(NarratedScene):
             self.play(Create(unit), FadeIn(unit_lab), run_time=1.0)
             v.until(0.72)
             self.play(FadeIn(misses), FadeIn(frames[2][2], shift=UP * 0.1), run_time=0.8)
-        self.wait(0.4)
-        self.wipe()
-
-    # --------------------------------------------------------------------- recap
-    def recap(self):
-        def row(y, items, tag):
-            chips = VGroup(*[chip(text, color=color, size=24, pad=0.55, height=0.8,
-                                  text_color=color) for text, color in items])
-            chips.arrange(RIGHT, buff=0.8).move_to([0, y, 0])
-            arrows = VGroup(*[flow_arrow(a.get_right(), b.get_left())
-                              for a, b in itertools.pairwise(chips)])
-            name = T(tag, size=22, color=GREY_C).next_to(chips[0], UP, buff=0.14,
-                                                         aligned_edge=LEFT)
-            return VGroup(chips, arrows, name)
-
-        classic = row(1.95, (("a function", WHITE), ("weights", C_W), ("every input", WHITE)),
-                      "classical")
-        meta = row(0.4, (("an operation on networks", WHITE), ("decoder weights", C_W),
-                         ("every subject and request", WHITE)), "this paper")
-        how = VGroup(*[chip(text, color=color, size=24, pad=0.55, height=0.8,
-                            text_color=color)
-                       for text, color in (("reads behavior through probes", C_S),
-                                           ("writes weights", C_W),
-                                           ("error chosen in advance", C_OK))])
-        how.arrange(RIGHT, buff=0.4).move_to([0, -1.05, 0])
-
-        with self.voice(
-            "So here is the whole picture. The classical theorem says a network can "
-            "stand in for a function. This one says that, under explicit conditions, a "
-            "network can stand in for an operation on networks. It reads behavior "
-            "through a few probes, and writes weights, to an accuracy chosen in advance."
-        ) as v:
-            v.until(0.12)
-            self.play(FadeIn(classic, shift=UP * 0.12), run_time=0.9)
-            v.until(0.36)
-            self.play(FadeIn(meta, shift=UP * 0.12), run_time=0.9)
-            v.until(0.66)
-            self.play(LaggedStart(*[FadeIn(c, shift=UP * 0.12) for c in how],
-                                  lag_ratio=0.6), run_time=2.6)
-
-        proved = VGroup(T(r"$\checkmark$", size=34, color=C_OK),
-                        T("proved for two small families, with explicit bounds and limits",
-                          size=26)).arrange(RIGHT, buff=0.25)
-        open_q = VGroup(T("?", size=34, color=C_S),
-                        T("how far it stretches on large models: a separate, empirical question",
-                          size=26, color=C_DIM)).arrange(RIGHT, buff=0.25)
-        VGroup(proved, open_q).arrange(DOWN, buff=0.3, aligned_edge=LEFT).move_to(
-            [0, -2.65, 0])
-        with self.voice(
-            "It is proved for two small families, with explicit bounds and explicit "
-            "limits. How far it stretches on large models is an empirical question, and "
-            "a separate one."
-        ) as v:
-            self.play(FadeIn(proved, shift=UP * 0.12), run_time=0.8)
-            v.until(0.5)
-            self.play(FadeIn(open_q, shift=UP * 0.12), run_time=0.8)
-        self.wait(0.3)
-        self.wipe()
-
-    # ------------------------------------------------------------------- credits
-    def credits(self):
-        title = T("A Meta Universal Approximation Theorem", size=50)
-        rule = Line(LEFT * 2.6, RIGHT * 2.6, color=C_S, stroke_width=3)
-        lean = VGroup(T(r"$\checkmark$", size=34, color=C_OK),
-                      T("36 named results, machine-checked in Lean 4", size=30))
-        lean.arrange(RIGHT, buff=0.25)
-        short = VGroup(
-            M(r"e+2Lh", size=34), M(r"\eta+\frac{5}{4m^{2}}", size=34),
-            M(r"\frac{\delta^{2}}{1-c^{2}}", size=34), M(r"1-\frac{K}{N}", size=34),
-        ).arrange(RIGHT, buff=1.0).set_color(C_DIM)
-        paper = T("full statements and proofs: in the paper", size=28, color=C_DIM)
-        VGroup(title, rule, lean, short, paper).arrange(DOWN, buff=0.5).move_to(UP * 0.1)
-
-        with self.voice(
-            "The paper's results, thirty six named statements in all, have been checked "
-            "by machine in the Lean proof assistant. The formulas you saw here are the "
-            "short list. The full statements and proofs are in the paper."
-        ) as v:
-            self.play(Write(title), Create(rule), run_time=1.5)
-            v.until(0.2)
-            self.play(FadeIn(lean, shift=UP * 0.12), run_time=0.8)
-            v.until(0.58)
-            self.play(LaggedStart(*[FadeIn(f, shift=UP * 0.1) for f in short],
-                                  lag_ratio=0.25), run_time=1.4)
-            v.until(0.8)
-            self.play(FadeIn(paper), run_time=0.7)
-        self.wait(2.5)
-        self._marks.append(self.now() - 0.05)
-        self.wipe(run_time=1.2)
-        self.wait(0.3)
+        self.wait(0.5)
+        self.wipe(run_time=0.9)

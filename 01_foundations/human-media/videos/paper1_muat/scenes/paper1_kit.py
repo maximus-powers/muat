@@ -6,13 +6,12 @@ animations inside the `with` block play while it is spoken. The maths lives in
 `paper1_math.py`.
 """
 import contextlib
-import hashlib
 import json
 import os
-import re
 
 from manim import *
 from paper1_math import *
+from paper1_speech import cache_key, is_kokoro, spoken
 
 BG = "#0d1117"
 PANEL = "#141a22"
@@ -66,29 +65,26 @@ def axes(x_range, y_range, x_length, y_length, numbers: bool = True, places: int
 
 # -------------------------------------------------------------------------- narration
 
-# Words the speech model needs spelled in phonemes: (pattern, replacement). The
-# captions keep the original spelling.
-SAY: list[tuple[str, str]] = [(r"\bReLU\b", "[ReLU](/ɹˈɛlu/)")]
 _PIPE: dict = {}
 
 
 def synthesize(text: str, voice: str, speed: float = 1.0) -> tuple[str, float]:
-    """Text to a cached 48 kHz WAV with the local Kokoro speech model.
+    """The cached 48 kHz recording of one narration line, as (path, seconds).
 
-    Returns (path, seconds). With MUAT_TTS=off nothing is synthesized and the length
-    is estimated from the word count, which is enough to preview layout."""
+    Orpheus voices are recorded beforehand by the speech step of `render_app.py`.
+    Kokoro voices are synthesized here on first use. With MUAT_TTS=off nothing is
+    read and the length is estimated from the word count, which is enough to
+    preview layout."""
     if os.environ.get("MUAT_TTS", "on") == "off":
         return "", max(1.2, len(text.split()) / 2.6)
     import soundfile as sf
 
     cache_dir = os.environ.get("MUAT_TTS_CACHE", "/tmp/muat_tts")
     os.makedirs(cache_dir, exist_ok=True)
-    spoken = text
-    for pattern, replacement in SAY:
-        spoken = re.sub(pattern, replacement, spoken)
-    key = hashlib.sha1(f"{voice}|{speed}|{spoken}".encode()).hexdigest()[:20]
-    wav = os.path.join(cache_dir, f"{key}.wav")
+    wav = os.path.join(cache_dir, f"{cache_key(text, voice, speed)}.wav")
     if not os.path.exists(wav):
+        if not is_kokoro(voice):
+            raise RuntimeError(f"no recording for voice {voice} of the line: {text[:70]}")
         from kokoro import KPipeline
         from scipy.signal import resample_poly
 
@@ -96,7 +92,7 @@ def synthesize(text: str, voice: str, speed: float = 1.0) -> tuple[str, float]:
         if lang not in _PIPE:
             _PIPE[lang] = KPipeline(lang_code=lang)
         chunks = []
-        for _, _, audio in _PIPE[lang](spoken, voice=voice, speed=speed):
+        for _, _, audio in _PIPE[lang](spoken(text, voice), voice=voice, speed=speed):
             if hasattr(audio, "detach"):
                 audio = audio.detach().cpu().numpy()
             chunks.append(np.asarray(audio, dtype=np.float32))
@@ -127,13 +123,15 @@ class _Line:
 class NarratedScene(Scene):
     """A Scene whose pacing is driven by spoken narration."""
 
-    voice_name = os.environ.get("MUAT_VOICE", "am_michael")
+    voice_name = os.environ.get("MUAT_VOICE", "zac")
 
     def setup(self):
         super().setup()
         self._cues: list[dict] = []
         self._marks: list[float] = []
+        self._beats: list[dict] = []
         self._keep: list[Mobject] = []
+        self._beat: Mobject | None = None
 
     def now(self) -> float:
         return float(self.renderer.time)
@@ -153,7 +151,7 @@ class NarratedScene(Scene):
 
     def wipe(self, *keep: Mobject, run_time: float = 0.7) -> None:
         """Fade everything out except `keep` and the chapter mark."""
-        stay = list(keep) + self._keep
+        stay = [*keep, *self._keep, *([self._beat] if self._beat is not None else [])]
         gone = [m for m in self.mobjects if not any(m is k for k in stay)]
         for m in gone:
             for sub in m.get_family():
@@ -161,21 +159,49 @@ class NarratedScene(Scene):
         if gone:
             self.play(*[FadeOut(m) for m in gone], run_time=run_time)
 
-    def chapter(self, number: int, title: str) -> None:
-        """Chapter card that shrinks into a mark in the top left corner."""
+    def chapter(self, number: str, title: str, parent: str = "", sub: str = "",
+                hold: float = 1.3, mark_width: float = 6.0) -> None:
+        """Chapter card carrying the paper's section number and title. `parent` names
+        the enclosing section above the title and `sub` adds a line below it. The
+        title then shrinks into a mark in the top left corner."""
         big = T(f"{number}\\ \\ $\\cdot$\\ \\ {title}", size=50)
-        self.play(FadeIn(big, shift=UP * 0.2), run_time=0.7)
-        self.wait(1.0)
+        if big.width > 12.4:
+            big.scale_to_fit_width(12.4)
+        extra = VGroup()
+        if parent:
+            extra.add(T(parent, size=30, color=C_DIM).next_to(big, UP, buff=0.45))
+        if sub:
+            extra.add(T(sub, size=32, color=C_DIM).next_to(big, DOWN, buff=0.4))
+        self.play(FadeIn(big, shift=UP * 0.2), FadeIn(extra), run_time=0.7)
+        self.wait(hold)
         self._marks.append(self.now() - 0.05)
-        self.play(big.animate.scale(0.48).to_corner(UL, buff=0.3).set_color(C_DIM),
-                  run_time=0.8)
+        small = big.copy().scale(0.48).set_color(C_DIM)
+        if small.width > mark_width:
+            small.scale_to_fit_width(mark_width)
+        small.to_corner(UL, buff=0.3)
+        self.play(Transform(big, small), FadeOut(extra), run_time=0.8)
         self._keep.append(big)
+
+    def beat(self, name: str, plain: str = "") -> None:
+        """Name the paragraph or statement of the paper that is now on screen. The
+        name sits beside the chapter mark and goes into the section breakdown, where
+        `plain` replaces a name that contains TeX."""
+        label = VGroup(M(r"\triangleright", size=22, color=C_S), T(name, size=22, color=C_DIM))
+        label.arrange(RIGHT, buff=0.14)
+        if self._keep:
+            label.next_to(self._keep[-1], RIGHT, buff=0.3)
+        else:
+            label.to_corner(UL, buff=0.3)
+        self._beats.append({"t": self.now(), "name": plain or name})
+        old, self._beat = self._beat, label
+        self.play(FadeIn(label), *([FadeOut(old)] if old is not None else []), run_time=0.3)
 
     def tear_down(self):
         path = os.environ.get("MUAT_CUES")
         if path:
             with open(path, "w") as f:
-                json.dump({"cues": self._cues, "marks": self._marks}, f)
+                json.dump({"cues": self._cues, "marks": self._marks,
+                           "beats": self._beats}, f)
         super().tear_down()
 
 

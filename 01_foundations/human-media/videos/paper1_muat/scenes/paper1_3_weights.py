@@ -1,10 +1,17 @@
-"""Part 3: why raw weights mislead.
+"""Section 2.2: why raw weights mislead.
 
-Source: the section "Choosing representatives". Proposition (ordering a pair): the two
-orderings of the exact bilinear rows realize the same function, and their entrywise
+Source: the subsection "Why Raw Weights Mislead". Proposition (ordering a pair): the
+two orderings of the exact bilinear rows realize the same function, and their entrywise
 mean realizes zero at the zero matrix with unit scalar, where the target is 1/2. Then
 the scaling paragraph: replacing (a, b, c) by (s a, s b, c / s) preserves every output
 and the balanced energy, while the raw squared sum s^2 + s^-2 is unbounded.
+
+The paragraphs "Sign and scaling fibers", "Gaussian gating" and "Change of basis in
+attention logits" give the four cases of the comparison scene. For v tanh(w x) the
+sign flip keeps every output and the midpoint of the two weight pairs realizes zero.
+For the sigmoid and Gaussian linear units the rescaling is not exact, and the change
+|act(a x) / a - act(x)| is at most (4 / b) exp(-b x / 2) with b = min(a, 1), drawn
+here for a = 2. Replacing (W_Q, W_K) by (W_Q M, W_K M^-T) keeps every attention logit.
 
 The opening network with two hidden units is an illustration of the same symmetry:
 exchanging the units permutes the weight array and leaves every output alone. The
@@ -52,14 +59,17 @@ def array_rows(lasts, center) -> VGroup:
 
 class Main(NarratedScene):
     def construct(self):
-        self.chapter(3, "Why raw weights mislead")
+        self.chapter("2.2", "Why raw weights mislead",
+                     parent="2\\ \\ $\\cdot$\\ \\ Observing a model from the outside")
         self.swap()
         self.average()
         self.rescale()
+        self.fibers()
         self.answer()
 
     # ------------------------------------------------- one function, two weight arrays
     def swap(self):
+        self.beat("one function, many weight arrays")
         dy = -0.8
         pin, pout = np.array([-6.1, 0.55 + dy, 0]), np.array([-3.3, 0.55 + dy, 0])
         spot = {"A": np.array([-4.7, 1.55 + dy, 0]), "B": np.array([-4.7, -0.45 + dy, 0])}
@@ -105,9 +115,9 @@ class Main(NarratedScene):
         reads.next_to(same, DOWN, buff=0.2)
 
         with self.voice(
-            "Next, the writing step, and a trap that catches many methods. Raw weights "
-            "are a poor description of what a network does. Swap two hidden units, and "
-            "the weight array changes."
+            "There is another reason to work from behavior. Raw weights are a poor "
+            "description of what a network does. Swap two hidden units, and the weight "
+            "array changes."
         ) as v:
             v.until(0.12)
             self.play(FadeIn(ends), FadeIn(end_labs), FadeIn(hid["A"]), FadeIn(hid["B"]),
@@ -137,6 +147,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------- the mean of two right answers
     def average(self):
+        self.beat("Proposition: ordering a pair")
         x = -4.3
         one = array_rows((1, -1), np.array([x, 1.75, 0]))
         two = array_rows((-1, 1), np.array([x, -1.95, 0]))
@@ -213,6 +224,7 @@ class Main(NarratedScene):
 
     # ------------------------------------------------------------ the scaling symmetry
     def rescale(self):
+        self.beat("sign and scaling fibers")
         s = ValueTracker(1.0)
         y = 1.35
         spots = [np.array([x, y, 0.0]) for x in (-6.0, -4.0, -2.0)]
@@ -292,8 +304,132 @@ class Main(NarratedScene):
             m.clear_updaters()
         self.wipe()
 
+    # ------------------------------------------- the symmetry depends on the activation
+    def fibers(self):
+        self.beat("fibers for tanh, GELU, SiLU and attention")
+        cy, width, height = -0.3, 3.25, 4.7
+        xs = (-5.16, -1.72, 1.72, 5.16)
+        pic_y = cy + 0.75
+
+        def panel(x, title):
+            box = card(width, height).move_to([x, cy, 0])
+            return VGroup(box, T(title, size=28).move_to(box.get_top() + DOWN * 0.4))
+
+        def notes(x, first, second, colors):
+            top = lines(first, size=22, color=colors[0]).move_to([x, cy - 0.75, 0])
+            low = lines(second, size=22, color=colors[1]).move_to([x, cy - 1.65, 0])
+            return VGroup(top, low)
+
+        def base(x):
+            return Line([x - 1.3, pic_y, 0], [x + 1.3, pic_y, 0], color=GREY_D, stroke_width=2)
+
+        head = T("which symmetries a network has depends on its activation", size=30)
+        head.move_to([1.2, 2.85, 0])
+        frames = VGroup(panel(xs[0], "tanh"), panel(xs[1], "ReLU"),
+                        panel(xs[2], "GELU and SiLU"), panel(xs[3], "attention"))
+
+        # tanh: the sign flip is exact, and the midpoint of the two settings is zero.
+        def tanh_curve(v, w, color, stroke):
+            return mini_curve(lambda x: tanh_layer(v, w, x), 2.6, 1.5, x_range=(-3, 3),
+                              y_range=(-1.15, 1.15), color=color, stroke=stroke).move_to(
+                                  [xs[0], pic_y, 0])
+
+        tanh_one = tanh_curve(1.0, 1.0, WHITE, 5)
+        tanh_two = tanh_curve(-1.0, -1.0, C_ALT, 2.5)
+        tanh_mid = tanh_curve(0.0, 0.0, C_BAD, 4)
+        tanh_notes = notes(xs[0], ["flip both signs:", "the same function"],
+                           ["average the two:", "the zero function"], (C_OK, C_BAD))
+
+        # ReLU: the rescaling is exact.
+        relu_curve = VMobject(color=WHITE, stroke_width=5).set_points_as_corners(
+            [[xs[1] - 1.3, pic_y - 0.55, 0], [xs[1], pic_y - 0.55, 0],
+             [xs[1] + 1.1, pic_y + 0.55, 0]])
+        relu_notes = notes(xs[1], ["scale in by $s$, out by $1/s$:", "the same function"],
+                           ["raw weight size:", "unbounded"], (C_OK, C_BAD))
+
+        # GELU and SiLU: the same rescaling changes the output, less and less.
+        scale, reach, top = 2.0, 10.0, 0.25
+        ax = axes([0, reach, 5], [0, top, top], 2.5, 1.5, numbers=False)
+        ax.move_to([xs[2], pic_y, 0])
+        grid = np.linspace(0, reach, 201)
+        gaps = VGroup(
+            polyline(ax, [(x, float(rescale_gap(silu, scale, x))) for x in grid], color=WHITE,
+                     stroke_width=4),
+            polyline(ax, [(x, float(rescale_gap(gelu, scale, x))) for x in grid], color=C_ALT,
+                     stroke_width=4))
+        tail = [x for x in grid if tail_envelope(scale, x) <= top]
+        bound = DashedVMobject(polyline(ax, [(x, float(tail_envelope(scale, x))) for x in tail],
+                                        color=C_DIM, stroke_width=2.5), num_dashes=14)
+        bound_lab = T("bound", size=18, color=C_DIM).next_to(
+            ax.c2p(tail[0], top), RIGHT, buff=0.3).shift(DOWN * 0.12)
+        ax_lab = T("input to the unit", size=18, color=C_DIM).next_to(ax, DOWN, buff=0.08)
+        gap_labs = VGroup(*[
+            VGroup(Line(ORIGIN, RIGHT * 0.3, color=color, stroke_width=4),
+                   T(name, size=18, color=color)).arrange(RIGHT, buff=0.1)
+            for name, color in (("SiLU", WHITE), ("GELU", C_ALT))
+        ]).arrange(RIGHT, buff=0.35).next_to(ax_lab, DOWN, buff=0.1)
+        smooth_notes = notes(xs[2], ["the same rescaling:", "no longer exact"],
+                             ["on large inputs the change", "dies off exponentially"],
+                             (C_BAD, C_OK))
+        smooth_notes[0].shift(DOWN * 0.2)
+        smooth_notes[1].shift(DOWN * 0.1)
+
+        # Attention: queries and keys change basis together.
+        rng = np.random.default_rng(12)
+        blocks = VGroup(*[weight_cells(rng.uniform(0.15, 0.95, 9), cols=3, side=0.26)
+                          for _ in range(2)])
+        blocks[0].move_to([xs[3] - 0.85, pic_y - 0.05, 0])
+        blocks[1].move_to([xs[3] + 0.85, pic_y - 0.05, 0])
+        block_labs = VGroup(T("queries", size=20, color=C_DIM).next_to(blocks[0], UP, buff=0.12),
+                            T("keys", size=20, color=C_DIM).next_to(blocks[1], UP, buff=0.12))
+        turn = VGroup(
+            M("\\times\\,M", size=28, color=C_EDIT).next_to(blocks[0], DOWN, buff=0.14),
+            M("\\times\\,M^{-\\top}", size=28, color=C_EDIT).next_to(blocks[1], DOWN, buff=0.1))
+        attn_notes = notes(xs[3], ["change basis in both:", "every score unchanged"],
+                           ["any invertible", "matrix $M$ works"], (C_OK, C_DIM))
+        attn_notes.shift(DOWN * 0.12)
+
+        with self.voice(
+            "Which symmetries a network has depends on its activation, and the paper "
+            "works through four cases. With the hyperbolic tangent, flip the sign of the "
+            "weights on both sides of one unit, and nothing changes. Yet the average of "
+            "those two settings is the zero function."
+        ) as v:
+            self.play(FadeIn(head), LaggedStart(*[FadeIn(f[0]) for f in frames],
+                                                 lag_ratio=0.2), run_time=1.2)
+            v.until(0.3)
+            self.play(FadeIn(frames[0][1]), Create(base(xs[0])), Create(tanh_one),
+                      run_time=1.0)
+            v.until(0.52)
+            self.play(Create(tanh_two), FadeIn(tanh_notes[0]), run_time=1.0)
+            v.until(0.8)
+            self.play(ReplacementTransform(tanh_one.copy(), tanh_mid), FadeIn(tanh_notes[1]),
+                      run_time=1.1)
+
+        with self.voice(
+            "With ReLU, the rescaling is exact, as you just saw. With the smoother units "
+            "of modern networks, GELU and SiLU, it is no longer exact, but on large "
+            "inputs its effect dies off exponentially. And in attention, the queries and "
+            "the keys can change basis together, and every score stays the same."
+        ) as v:
+            self.play(FadeIn(frames[1][1]), Create(base(xs[1]).shift(DOWN * 0.55)),
+                      Create(relu_curve), FadeIn(relu_notes), run_time=1.0)
+            v.until(0.2)
+            self.play(FadeIn(frames[2][1]), Create(ax), FadeIn(ax_lab), run_time=0.8)
+            self.play(Create(gaps[0]), Create(gaps[1]), FadeIn(gap_labs),
+                      FadeIn(smooth_notes[0]), run_time=1.4)
+            v.until(0.48)
+            self.play(Create(bound), FadeIn(bound_lab), FadeIn(smooth_notes[1]), run_time=1.0)
+            v.until(0.66)
+            self.play(FadeIn(frames[3][1]), FadeIn(blocks), FadeIn(block_labs), run_time=0.8)
+            v.until(0.8)
+            self.play(FadeIn(turn, shift=UP * 0.1), FadeIn(attn_notes), run_time=0.9)
+        self.wait(0.4)
+        self.wipe()
+
     # ----------------------------------------------------------- what the paper does
     def answer(self):
+        self.beat("compare by behavior, write one representative")
         cy = 0.25
         rng = np.random.default_rng(11)
 

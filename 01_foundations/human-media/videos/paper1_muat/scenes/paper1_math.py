@@ -5,6 +5,7 @@ Everything the film draws or prints is computed here from the statements of the 
 can test it on its own.
 """
 import itertools
+import math
 from functools import cache
 
 import numpy as np
@@ -163,6 +164,11 @@ def lipschitz_envelope(probes, values, slope: float):
     return lower, upper
 
 
+def landmark_readings(x: float, landmarks) -> np.ndarray:
+    """s_p(x) = |x - p|: the distance from a point of the line to each landmark."""
+    return np.abs(float(x) - np.asarray(landmarks, dtype=float))
+
+
 # ------------------------------------------------------ symmetries of the weight array
 
 
@@ -187,6 +193,54 @@ def raw_size(s: float) -> float:
 def balanced_energy(a: float, b: float, c: float) -> float:
     """|c|^2 (|a|^2 + b^2) for incoming weight a, bias b and outgoing weight c."""
     return c * c * (a * a + b * b)
+
+
+# ------------------------------------------------- other activations, and attention
+
+
+def tanh_layer(v: float, w: float, x):
+    """v * tanh(w * x): a bias-free layer with one hidden unit."""
+    return v * np.tanh(w * np.asarray(x, dtype=float))
+
+
+def silu(x):
+    """The sigmoid linear unit s(x) = x / (1 + exp(-x))."""
+    x = np.asarray(x, dtype=float)
+    return x / (1.0 + np.exp(-x))
+
+
+def gelu(x):
+    """The Gaussian error linear unit g(x) = x * Phi(x), Phi the standard normal
+    distribution function."""
+    x = np.asarray(x, dtype=float)
+    return x * 0.5 * (1.0 + np.vectorize(math.erf)(x / math.sqrt(2.0)))
+
+
+def rescale_gap(act, a: float, x):
+    """|act(a x) / a - act(x)|: what a unit's output changes by when the weight going
+    in is scaled by a and the weight coming out by 1/a."""
+    x = np.asarray(x, dtype=float)
+    return np.abs(act(a * x) / a - act(x))
+
+
+def tail_envelope(a: float, x):
+    """(4 / b) exp(-b x / 2) with b = min(a, 1): the paper's bound on `rescale_gap`
+    (for the sigmoid unit when x >= 0, for the Gaussian unit when x and a x >= 2)."""
+    b = min(a, 1.0)
+    return 4.0 / b * np.exp(-b * np.asarray(x, dtype=float) / 2.0)
+
+
+def attention_logit(q, k, w_q, w_k, between=None) -> float:
+    """q^T W_Q J W_K^T k, with J the identity unless `between` is given."""
+    w_q, w_k = np.asarray(w_q, dtype=float), np.asarray(w_k, dtype=float)
+    j = np.eye(w_q.shape[1]) if between is None else np.asarray(between, dtype=float)
+    return float(np.asarray(q, dtype=float) @ w_q @ j @ w_k.T @ np.asarray(k, dtype=float))
+
+
+def change_basis(w_q, w_k, m) -> tuple[np.ndarray, np.ndarray]:
+    """(W_Q M, W_K N^T) for the invertible matrix M and N = M^-1."""
+    m = np.asarray(m, dtype=float)
+    return np.asarray(w_q, dtype=float) @ m, np.asarray(w_k, dtype=float) @ np.linalg.inv(m).T
 
 
 # ----------------------------------------------------------- rounding and repeated edits
@@ -226,15 +280,33 @@ def protection_cost(c: float, delta: float = 1.0) -> float:
     return delta * delta / (1 - c * c)
 
 
-# ------------------------------------------------------------- subspaces and break-even
+# ------------------------------------------------- behavioral complexity and subspaces
+
+
+def sum_slope(theta) -> float:
+    """The slope of f_theta(t) = (theta_1 + ... + theta_P) t."""
+    return float(np.sum(np.asarray(theta, dtype=float)))
+
+
+def slope_cells(eps: float) -> int:
+    """ceil(1 / (2 eps)): the least number of intervals of radius eps covering the
+    slopes in [0, 1]."""
+    return math.ceil(1.0 / (2.0 * eps) - 1e-9)
+
+
+def slope_bits(eps: float) -> int:
+    """ceil(log2(ceil(1 / (2 eps)))): the bits a binary description of the slope needs
+    for uniform error eps."""
+    return math.ceil(math.log2(slope_cells(eps)) - 1e-9)
+
+
+def slope_centers(eps: float) -> np.ndarray:
+    """Midpoints of the equal cells that attain `slope_cells`."""
+    n = slope_cells(eps)
+    return (np.arange(n) + 0.5) / n
 
 
 def basis_residuals(basis) -> np.ndarray:
     """Squared distance from each standard basis vector to the span of the columns."""
     q, _ = np.linalg.qr(np.asarray(basis, dtype=float))
     return 1.0 - np.sum(q * q, axis=1)
-
-
-def break_even(setup: float, direct: float, later: float) -> float:
-    """n above which setup + n * later < n * direct (needs direct > later)."""
-    return setup / (direct - later)

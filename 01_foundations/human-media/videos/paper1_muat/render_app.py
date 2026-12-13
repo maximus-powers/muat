@@ -1,41 +1,57 @@
 """Render the narrated film of "A Meta Universal Approximation Theorem" on Modal (CPU only).
 
 Each part is a Manim scene in `scenes/<part>.py` exposing a `Main` class. The
-narration is synthesized inside the container with the open-source Kokoro speech
-model, so no text leaves it. Speech is cached on a Modal Volume and mixed in with
-ffmpeg.
+narration is synthesized inside the container with an open-source speech model, so
+no text leaves it. The default voice is the Orpheus preset `zac`: every line is
+recorded first, checked against its script with Whisper, and cached on a Modal
+Volume; the scenes are then timed to those recordings and mixed with ffmpeg.
 
 Usage (from the directory containing this file):
     modal run render_app.py --selfcheck
     modal run render_app.py --parts paper1_2_probes --quality l
     modal run render_app.py --quality h --fetch --check
+    modal run render_app.py --say "One line to audition.|And a second one."
 
-Without `--parts`, the seven parts render in parallel and are joined into `paper1.mp4`
+Without `--parts`, the eight parts render in parallel and are joined into `paper1.mp4`
 with captions and a chapter list. `--check` transcribes the result with Whisper and
 prints every place where the speech differs from the script. `--voice` picks one of
-`VOICES`. `--selfcheck` runs `scenes/paper1_check.py` and prints its output.
+`VOICES`; the Kokoro voices need no recording step. `--record-only` stops after the
+recording step and `--redo-speech` records every line again. `--selfcheck` runs
+`scenes/paper1_check.py` and prints its output.
 """
 from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import modal
 
 HERE = Path(__file__).parent
 SCENES_REMOTE = "/root/scenes"
-VOICES = ("am_michael", "am_fenrir", "bm_george")   # male Kokoro voices; the first is used
+ORPHEUS_VOICES = ("zac", "leo", "dan")
+KOKORO_VOICES = ("am_michael", "am_fenrir", "bm_george")
+VOICES = (*ORPHEUS_VOICES, *KOKORO_VOICES)   # the first is used
+# The Orpheus checkpoint in llama.cpp format, and the codec that turns its tokens
+# into sound.
+ORPHEUS_REPO = "unsloth/orpheus-3b-0.1-ft-GGUF"
+ORPHEUS_FILE = "orpheus-3b-0.1-ft-Q8_0.gguf"
+ORPHEUS_CODEC = "hubertsiuzdak/snac_24khz"
+SPEECH_CPU = 16
 
-# Parts of the film in running order, with the titles used for the chapter list.
+# Parts of the film in running order: scene file, the paper's section number, and the
+# title used for the chapter list.
 PARTS = (
-    ("paper1_1_idea", "The idea"),
-    ("paper1_2_probes", "What probes can see"),
-    ("paper1_3_weights", "Why raw weights mislead"),
-    ("paper1_4_theorem", "The theorem"),
-    ("paper1_5_stability", "Rounding and repeated edits"),
-    ("paper1_6_subspace", "Shared subspaces and cost"),
-    ("paper1_7_limits", "Where it has to fail"),
+    ("paper1_1_idea", "1", "Introduction: lifting universal approximation one level higher"),
+    ("paper1_2_probes", "2.1", "What external probes can see"),
+    ("paper1_3_weights", "2.2", "Why raw weights mislead"),
+    ("paper1_4_theorem", "3",
+     "Constructive weight synthesis: a meta universal approximation theorem"),
+    ("paper1_5_stability", "4.1", "Quantization and protected sequential edits"),
+    ("paper1_6_subspace", "4.2", "Behavioral complexity, subspaces, and scaling ratios"),
+    ("paper1_7_limits", "4.3", "Sharp obstructions and necessity of the hypotheses"),
+    ("paper1_8_outlook", "5", "Related literature and outlook"),
 )
 
 app = modal.App("paper1-film")
@@ -47,7 +63,7 @@ def _warm() -> None:
     from faster_whisper import WhisperModel
     from kokoro import KPipeline
 
-    for voice in VOICES:
+    for voice in KOKORO_VOICES:
         pipe = KPipeline(lang_code=voice[0])
         for _ in pipe("Warming up the narration voice.", voice=voice):
             pass
@@ -70,6 +86,31 @@ image = (
     .run_function(_warm)
     # Manim 0.19.0 draws images through a Pillow call that Pillow 13 rejects.
     .pip_install("pillow==11.2.1")
+    .env({"PYTHONPATH": SCENES_REMOTE})
+    .add_local_dir(str(HERE / "scenes"), SCENES_REMOTE, ignore=["__pycache__"])
+)
+
+
+def _warm_speech(repo: str, file: str, codec: str) -> None:
+    """Bake the Orpheus, SNAC and Whisper weights into the image."""
+    from faster_whisper import WhisperModel
+    from huggingface_hub import hf_hub_download
+    from snac import SNAC
+
+    hf_hub_download(repo, file)
+    SNAC.from_pretrained(codec)
+    WhisperModel("small.en", device="cpu", compute_type="int8")
+
+
+speech_image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("build-essential", "cmake", "git", "ffmpeg")
+    .pip_install("torch", index_url="https://download.pytorch.org/whl/cpu")
+    .pip_install("llama-cpp-python",
+                 extra_index_url="https://abetlen.github.io/llama-cpp-python/whl/cpu")
+    .pip_install("snac", "soundfile", "numpy", "scipy", "huggingface_hub", "faster-whisper")
+    .run_function(_warm_speech, args=(ORPHEUS_REPO, ORPHEUS_FILE, ORPHEUS_CODEC))
+    .env({"PYTHONPATH": SCENES_REMOTE})
     .add_local_dir(str(HERE / "scenes"), SCENES_REMOTE, ignore=["__pycache__"])
 )
 
@@ -186,6 +227,43 @@ def _contact_sheets(video: str, marks: list[float], part: str) -> list[bytes]:
     return sheets
 
 
+@app.function(image=speech_image, cpu=SPEECH_CPU, memory=16384, timeout=5400,
+              volumes={"/vol": vol})
+def speak(texts: list[str], voice: str, redo: bool = False) -> list[dict]:
+    """Record narration lines with Orpheus into the speech cache on the volume.
+
+    A line that is already recorded is left alone unless `redo` is set. Returns one
+    report per line: its length and, for each piece, what Whisper heard."""
+    import soundfile as sf
+    from huggingface_hub import hf_hub_download
+    from paper1_speech import SAMPLE_RATE as rate
+    from paper1_speech import Listener, Orpheus, cache_key, read_line
+
+    cache = Path("/vol/tts")
+    cache.mkdir(parents=True, exist_ok=True)
+    engine = listener = None
+    reports = []
+    for text in texts:
+        key = cache_key(text, voice)
+        wav, note = cache / f"{key}.wav", cache / f"{key}.json"
+        if wav.exists() and note.exists() and not redo:
+            reports.append(json.loads(note.read_text()))
+            continue
+        if engine is None:
+            model = hf_hub_download(ORPHEUS_REPO, ORPHEUS_FILE)
+            engine, listener = Orpheus(model, ORPHEUS_CODEC, SPEECH_CPU), Listener()
+        pcm, pieces = read_line(engine, listener, text, voice)
+        tmp = cache / f"{key}.tmp.wav"
+        sf.write(tmp, pcm, rate, subtype="PCM_16")
+        tmp.replace(wav)
+        report = {"text": text, "key": key, "seconds": round(len(pcm) / rate, 2),
+                  "pieces": pieces}
+        note.write_text(json.dumps(report))
+        vol.commit()
+        reports.append(report)
+    return reports
+
+
 @app.function(image=image, cpu=4, memory=8192, timeout=3600, volumes={"/vol": vol})
 def render(part: str, quality: str = "l", voice: str = VOICES[0], fetch: bool = False,
            speech: bool = True, frames: str = "") -> dict:
@@ -243,7 +321,8 @@ def render(part: str, quality: str = "l", voice: str = VOICES[0], fetch: bool = 
     outdir = Path(f"/vol/out/{quality}")
     outdir.mkdir(parents=True, exist_ok=True)
     (outdir / f"{part}.mp4").write_bytes(Path(final).read_bytes())
-    (outdir / f"{part}.json").write_text(json.dumps({"cues": cues, "duration": total}))
+    (outdir / f"{part}.json").write_text(json.dumps(
+        {"cues": cues, "beats": meta.get("beats", []), "duration": total}))
     vol.commit()
     result = {"part": part, "ok": True, "duration": total, "lines": len(cues),
               "words": sum(len(c["text"].split()) for c in cues),
@@ -267,14 +346,17 @@ def stitch(quality: str = "l", fetch: bool = False) -> dict:
     """Join the rendered parts into one video with captions and a chapter list."""
     vol.reload()
     outdir = Path(f"/vol/out/{quality}")
-    listing, blocks, marks, offset = [], [], [], 0.0
-    for part, title in PARTS:
+    listing, blocks, marks, detail, offset = [], [], [], [], 0.0
+    for part, number, title in PARTS:
         mp4 = outdir / f"{part}.mp4"
         if not mp4.exists():
             return {"ok": False, "log": f"missing part {part}"}
         listing.append(f"file '{mp4}'\n")
-        marks.append((offset, title))
+        marks.append((offset, f"{number} {title}"))
         meta = json.loads((outdir / f"{part}.json").read_text())
+        detail.append({"t": round(offset, 2), "number": number, "title": title,
+                       "beats": [{"t": round(offset + b["t"], 2), "name": b["name"]}
+                                 for b in meta.get("beats", [])]})
         blocks += _captions(meta["cues"], offset)
         offset += _duration(str(mp4))
     Path("/tmp/parts.txt").write_text("".join(listing))
@@ -284,13 +366,23 @@ def stitch(quality: str = "l", fetch: bool = False) -> dict:
                 final])
     if proc.returncode != 0:
         return {"ok": False, "log": proc.stderr[-3000:]}
-    chapters = "".join(f"{int(t // 60)}:{int(t % 60):02d} {title}\n" for t, title in marks)
+    def clock(t: float) -> str:
+        return f"{int(t // 60)}:{int(t % 60):02d}"
+
+    chapters = "".join(f"{clock(t)} {title}\n" for t, title in marks)
+    breakdown = "".join(
+        f"{clock(sec['t'])} {sec['number']} {sec['title']}\n"
+        + "".join(f"    {clock(b['t'])} {b['name']}\n" for b in sec["beats"])
+        for sec in detail)
     (outdir / "paper1.mp4").write_bytes(Path(final).read_bytes())
     (outdir / "paper1.srt").write_text(_srt(blocks))
     (outdir / "paper1.vtt").write_text(_vtt(blocks))
     (outdir / "paper1_chapters.txt").write_text(chapters)
+    (outdir / "paper1_breakdown.txt").write_text(breakdown)
+    (outdir / "paper1_breakdown.json").write_text(json.dumps(detail, indent=1))
     vol.commit()
     result = {"ok": True, "duration": _duration(final), "chapters": chapters,
+              "breakdown": breakdown, "detail": detail,
               "streams": _streams(final), "sum_parts": offset, "srt": _srt(blocks),
               "vtt": _vtt(blocks), "starts": [round(t, 2) for t, _ in marks]}
     if fetch:
@@ -302,21 +394,17 @@ def stitch(quality: str = "l", fetch: bool = False) -> dict:
 def check_narration(quality: str = "l") -> dict:
     """Transcribe the joined film with Whisper and compare it with the script."""
     import difflib
-    import re
 
     from faster_whisper import WhisperModel
+    from paper1_speech import words
 
     vol.reload()
     outdir = Path(f"/vol/out/{quality}")
-    script = " ".join(cue["text"] for part, _ in PARTS
+    script = " ".join(cue["text"] for part, *_ in PARTS
                       for cue in json.loads((outdir / f"{part}.json").read_text())["cues"])
     model = WhisperModel("base.en", device="cpu", compute_type="int8")
     segments, _ = model.transcribe(str(outdir / "paper1.mp4"), beam_size=5)
     heard = " ".join(s.text.strip() for s in segments)
-
-    def words(text: str) -> list[str]:
-        return re.sub(r"[^a-z0-9 ]", " ", text.lower()).split()
-
     a, b = words(script), words(heard)
     match = difflib.SequenceMatcher(None, a, b, autojunk=False)
     diffs = [(" ".join(a[max(i1 - 3, 0):i2 + 3]), " ".join(b[max(j1 - 3, 0):j2 + 3]))
@@ -336,19 +424,47 @@ def selfcheck_remote() -> str:
     return f"$ python scenes/paper1_check.py\nexit={proc.returncode}\n{proc.stdout[-9000:]}{tail}"
 
 
+def _print_speech(name: str, report: list[dict], every: bool = False) -> None:
+    """One line per recorded part, then each piece Whisper heard differently."""
+    pieces = [p for line in report for p in line["pieces"]]
+    off = [p for p in pieces if p["match"] < 1.0]
+    print(f"-- speech {name}: {len(report)} lines, {sum(r['seconds'] for r in report):.1f}s, "
+          f"{len(pieces)} pieces, {len(off)} not heard word for word")
+    for p in pieces if every else off:
+        print(f"     match {p['match']} on take {p['take']}: {p['text']!r}\n"
+              f"       heard {p['heard']!r} {p['diffs']}")
+
+
 @app.local_entrypoint()
 def main(parts: str = "all", quality: str = "l", voice: str = VOICES[0],
          fetch: bool = False, check: bool = False, selfcheck: bool = False,
-         speech: bool = True, frames: str = "", outdir: str = str(HERE / "out")) -> None:
+         speech: bool = True, frames: str = "", outdir: str = str(HERE / "out"),
+         say: str = "", record_only: bool = False, redo_speech: bool = False) -> None:
     if selfcheck:
         print(selfcheck_remote.remote())
         return
     if voice not in VOICES:
         raise SystemExit(f"--voice must be one of {', '.join(VOICES)}")
+    if say:
+        _print_speech("say", speak.remote([s for s in say.split("|") if s], voice, True),
+                      every=True)
+        return
     whole = parts == "all"
-    names = [name for name, _ in PARTS] if whole else [p for p in parts.split(",") if p]
+    names = [name for name, *_ in PARTS] if whole else [p for p in parts.split(",") if p]
     out = Path(outdir)
     (out / "sheets").mkdir(parents=True, exist_ok=True)
+    if speech and voice in ORPHEUS_VOICES:
+        sys.path.insert(0, str(HERE / "scenes"))
+        from paper1_speech import narration
+
+        scripts = [narration((HERE / "scenes" / f"{n}.py").read_text()) for n in names]
+        jobs = [(script, voice, redo_speech) for script in scripts]
+        reports = dict(zip(names, speak.starmap(jobs), strict=True))
+        (out / f"speech_{voice}.json").write_text(json.dumps(reports, indent=1))
+        for name, report in reports.items():
+            _print_speech(name, report)
+    if record_only:
+        return
     failed = []
     jobs = [(n, quality, voice, fetch and not whole, speech, frames) for n in names]
     for res in render.starmap(jobs, return_exceptions=True):
@@ -380,8 +496,11 @@ def main(parts: str = "all", quality: str = "l", voice: str = VOICES[0],
     print(f"== paper1: {res['duration']:.1f}s ({res['duration'] / 60:.1f} min), "
           f"parts sum {res['sum_parts']:.1f}s, streams {res['streams']}")
     print(res["chapters"])
+    print(res["breakdown"])
     print(f"   part starts in seconds: {res['starts']}")
     (out / "paper1_chapters.txt").write_text(res["chapters"])
+    (out / "paper1_breakdown.txt").write_text(res["breakdown"])
+    (out / "paper1_breakdown.json").write_text(json.dumps(res["detail"], indent=1))
     (out / "paper1.srt").write_text(res["srt"])
     (out / "paper1.vtt").write_text(res["vtt"])
     if fetch:
