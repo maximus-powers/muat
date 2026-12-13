@@ -1,6 +1,37 @@
 # Learning representations of weights
 
-SANE reconstructs tokenized network weights. Text-to-LoRA predicts adapter weights from a task description. Each motivates a different test of conditioning.
+Predicting a capability score, reconstructing parameter tensors and emitting working adapter weights solve different problems. In the last case, the receiving architecture, its parameterization and the requested behavior all enter the specification. The early library preserved the HyperNetworks paper. The author’s subsequent notes proposed comparing a signature-conditioned decoder with a fixed parameter update. [Archived HyperNetworks paper](../../docs/related_works/8_hypernetworks.pdf) · [Original literature notes](../../docs/literature_weight_space_activation_steering_notes.md) · [SANE and Text-to-LoRA reproductions](../D_reproduced_medium_experiments/)
 
-- [2024 Schurholt SANE Scalable Versatile Weight Space Learning](2024_Schurholt_SANE_Scalable_Versatile_Weight_Space_Learning.pdf)
-- [2025 SakanaAI Text to LoRA Instant Transformer Adaption](2025_SakanaAI_Text_to_LoRA_Instant_Transformer_Adaption.pdf)
+## Mathematical foundations
+
+- Tianping Chen, Hong Chen (1995). *Universal Approximation to Nonlinear Operators by Neural Networks with Arbitrary Activation Functions and Its Application to Dynamical Systems*. IEEE Transactions on Neural Networks. The operator theorem assumes continuity, compactness and an appropriate activation. Evaluating an approximate output function at query points gives a different output type from emitting one admissible set of receiving weights that realizes the function on its entire domain. [Source](https://doi.org/10.1109/72.392253)
+- Peter H. Schönemann (1966). *A Generalized Solution of the Orthogonal Procrustes Problem*. Psychometrika. Use paired observations to fit an orthogonal alignment and record held-out residuals against an unconstrained linear baseline. [Source](https://doi.org/10.1007/BF02289451)
+
+## Weight-space learning and modern representation geometry
+
+- David Ha, Andrew M. Dai, Quoc V. Le (2017). *HyperNetworks*. ICLR. First circulated in 2016, this paper established the architecture of one network generating another network’s weights. Behavioral approximation requires additional hypotheses on the function family and its receiver. [Source](https://openreview.net/forum?id=rkpACe1lx)
+- Lu Lu, Pengzhan Jin, Guofei Pang, Zhongqiang Zhang, George Em Karniadakis (2021). *Learning Nonlinear Operators via DeepONet Based on the Universal Approximation Theorem of Operators*. Nature Machine Intelligence. DeepONet separates the sampled input function from the query location using branch and trunk networks. It supplies a function-valued comparator for weight-valued decoding. [Source](https://doi.org/10.1038/s42256-021-00302-5)
+- Aviv Navon, Aviv Shamsian, Idan Achituve, Ethan Fetaya, Gal Chechik, Haggai Maron (2023). *Equivariant Architectures for Learning in Deep Weight Spaces*. ICML. DWSNets implement permutation-equivariant maps on deep weight spaces. Distinguish invariance of a scalar prediction from equivariance of a weight-valued prediction. [Source](https://proceedings.mlr.press/v202/navon23a.html)
+- Allan Zhou, Kaien Yang, Kaylee Burns, Adriano Cardace, Yiding Jiang, Samuel Sokota, J. Zico Kolter, Chelsea Finn (2023). *Permutation Equivariant Neural Functionals*. NeurIPS. Neural functionals exploit layerwise permutation structure. Record the allowed reparameterizations for each graph and parameter axis. [Source](https://doi.org/10.52202/075280-1085)
+- Derek Lim, Haggai Maron, Marc T. Law, Jonathan Lorraine, James Lucas (2024). *Graph Metanetworks for Processing Diverse Neural Architectures*. ICLR. Graph metanetworks encode parameters and computational relations as a graph. Hold out architectures with different connectivity. [Source](https://proceedings.iclr.cc/paper_files/paper/2024/hash/2feafd84b23a52b3fa434bc6d7682256-Abstract-Conference.html)
+- Konstantin Schürholt, Michael W. Mahoney, Damian Borth (2024). *Towards Scalable and Versatile Weight Space Learning*. ICML. SANE tokenizes network weights. Evaluate reconstruction of the tensor and the function obtained by installing it in its original network. [Source](https://proceedings.mlr.press/v235/schurholt24a.html)
+- Rujikorn Charakorn, Edoardo Cetin, Yujin Tang, Robert Tjarko Lange (2025). *Text-to-LoRA: Instant Transformer Adaption*. ICML. Text-conditioned adapter generation provides a fixed receiving model. Shuffle task descriptions and compare with one unconditional adapter. [Source](https://proceedings.mlr.press/v267/charakorn25a.html)
+- Prakhar Kaushik, Shravan Chaudhari, Ankit Vaidya, Rama Chellappa, Alan Yuille (2025). *The Universal Weight Subspace Hypothesis*. arXiv:2512.05117v1. Reported shared spectral subspaces motivate measuring projection residuals on held-out families. Captured weight variance alone gives no behavioral error bound. [Source](https://arxiv.org/abs/2512.05117v1)
+- Marco Fumero, Marco Pegoraro, Valentino Maiorca, Francesco Locatello, Emanuele Rodolà (2024). *Latent Functional Maps: A Spectral Framework for Representation Alignment*. NeurIPS. Latent functional maps align representations in spectral coordinates. Recheck the alignment on fresh inputs and after rotating bases inside repeated eigenspaces. [Source](https://proceedings.neurips.cc/paper_files/paper/2024/hash/79be41d858841037987964e3f5caf76d-Abstract-Conference.html)
+- Damian Smith, Harvey Mannering, Antonia Marcu (2025). *Functional Alignment Can Mislead: Examining Model Stitching*. ICML. Successful model stitching can mask differences between representations. Restrict stitching-map capacity and compare against random correspondences. [Source](https://proceedings.mlr.press/v267/smith25a.html)
+
+## Control-theoretic connections
+
+- L. S. Pontryagin, V. G. Boltyanskii, R. V. Gamkrelidze, E. F. Mishchenko (1962). *The Mathematical Theory of Optimal Processes*. Interscience, English translation. Adjoint variables express sensitivities along specified controlled trajectories. Measure how a predicted parameter change affects the receiving function along a particular input trajectory. [Source](https://ci.nii.ac.jp/ncid/BA0461291X?l=en)
+- Ricky T. Q. Chen, Yulia Rubanova, Jesse Bettencourt, David K. Duvenaud (2018). *Neural Ordinary Differential Equations*. NeurIPS. Neural ODEs train continuous-depth models using sensitivities of the dynamics. Compare directional derivatives with finite differences at several step sizes before interpreting first-order sensitivity as a faithful edit estimate. [Source](https://papers.neurips.cc/paper_files/paper/2018/hash/69386f6bb1dfed68692a24c8686939b9-Abstract.html)
+
+## A discriminating experiment
+
+Fit the bridge and choose rank on training anchors. Break out same-family, cross-architecture, cross-family and cross-modal transfer wherever a receiving parameterization is defined. Test sign flips and rotations inside repeated-singular-value blocks, compare the transformed weight tensors, and evaluate held-out realized functions. Report projection residual, adapter rank and behavioral error separately. Low reconstruction error alone gives little information about a poorly represented but behaviorally important direction.
+
+## Local reading copies
+
+- [Towards Scalable and Versatile Weight Space Learning](2024_Schurholt_SANE_Scalable_Versatile_Weight_Space_Learning.pdf)
+- [Text-to-LoRA: Instant Transformer Adaption](2025_SakanaAI_Text_to_LoRA_Instant_Transformer_Adaption.pdf)
+
+The [archived PDF](2025_Smith_Functional_Alignment_Can_Mislead.pdf) is the unmodified paper by Damian Smith, Harvey Mannering, Antonia Marcu (2025), *Functional Alignment Can Mislead: Examining Model Stitching*, ICML. [Publication record](https://proceedings.mlr.press/v267/smith25a.html) · [PMLR publication agreement](https://proceedings.mlr.press/pmlr-license-agreement.html) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
