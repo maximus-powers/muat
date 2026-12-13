@@ -34,26 +34,66 @@ def local_command(repo: str) -> str:
     )
 
 
-def _near(vector, rows, key):
+def viewer_family_map(atlas: dict) -> dict[str, str]:
+    folds = {
+        row["slug"]: row["fold"]
+        for row in atlas.get("metrics", {}).get("out_of_fold", [])
+        if "slug" in row and "fold" in row
+    }
+    return {
+        row["slug"]: folds.get(row["slug"], row["family"])
+        for row in atlas["models"]
+    }
+
+
+def _near(vector, rows, key, families=None):
     def distance(row):
         pairs = zip(vector, row[key], strict=True)
         return math.sqrt(sum((x - y) ** 2 for x, y in pairs) / len(vector))
 
     return [
-        [r["slug"], r["family"], r["specialist_tag"], r["quantization"], distance(r)]
+        [
+            r["slug"],
+            families[r["slug"]] if families else r["family"],
+            r["specialist_tag"],
+            r["quantization"],
+            distance(r),
+        ]
         for r in sorted(rows, key=distance)[:8]
     ]
 
 
 def match(scores):
+    atlas = load_atlas()
+    families = viewer_family_map(atlas)
     candidates = []
-    for row in load_atlas()["models"]:
+    for row in atlas["models"]:
         if "byte_nll" in row:
             flat = [x for group in row["byte_nll"] for x in group]
             candidates.append({**row, "flat": flat})
     if not candidates:
         raise ValueError("Load a measured atlas to compare diagnostic losses.")
-    return _near([x for group in scores for x in group], candidates, "flat")
+    return _near([x for group in scores for x in group], candidates, "flat", families)
+
+
+def inspect_condition(atlas: dict, slug: str, cross: bool, subset: str):
+    rows = atlas["models"]
+    by_slug = {row["slug"]: row for row in rows}
+    families = viewer_family_map(atlas)
+    item = by_slug[slug]
+    item_family = families[slug]
+    others = [
+        r for r in rows if r["slug"] != slug
+        and (not cross or families[r["slug"]] != item_family)
+        and subset in ("All", r["specialist_tag"], r["quantization"])
+    ]
+    metadata = {
+        k: v for k, v in item.items()
+        if k not in ("embedding", "byte_nll", "family")
+    }
+    metadata["family"] = item_family
+    metadata["roster_group"] = item["family"]
+    return metadata, _near(item["embedding"], others, "embedding", families)
 
 
 def build():
@@ -76,16 +116,7 @@ def build():
         ).update_traces(marker_size=11)
 
     def inspector(slug, cross, subset):
-        item = by_slug[slug]
-        others = [
-            r for r in rows if r["slug"] != slug
-            and (not cross or r["family"] != item["family"])
-            and subset in ("All", r["specialist_tag"], r["quantization"])
-        ]
-        metadata = {
-            k: v for k, v in item.items() if k not in ("embedding", "byte_nll")
-        }
-        return metadata, _near(item["embedding"], others, "embedding")
+        return inspect_condition(atlas, slug, cross, subset)
 
     def curve(tier, metric):
         selected = [

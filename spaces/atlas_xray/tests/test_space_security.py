@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import security
-from app import load_atlas, local_command
+from app import inspect_condition, load_atlas, local_command, viewer_family_map
 
 
 class SpaceTests(unittest.TestCase):
@@ -84,6 +84,35 @@ class SpaceTests(unittest.TestCase):
     def test_sample(self):
         atlas = load_atlas()
         self.assertEqual(len({m["modality"] for m in atlas["models"]}), 4)
+
+    def test_smollm2_llama_family_lookup_and_cross_filter(self):
+        atlas = load_atlas()
+        families = viewer_family_map(atlas)
+        smol = "HuggingFaceTB--SmolLM2-1.7B-Instruct-llm-bf16"
+        llama = "unsloth--Llama-3.2-1B-llm-bf16"
+        phi = "microsoft--Phi-3.5-mini-instruct-llm-bf16"
+        if smol not in families:
+            return
+        self.assertEqual(families[smol], "llama")
+        self.assertEqual(families[llama], "llama")
+        self.assertEqual(families[phi], "phi3_olmo")
+        meta, matches = inspect_condition(atlas, smol, True, "All")
+        self.assertEqual(meta["family"], "llama")
+        self.assertEqual(meta["roster_group"], "phi3_olmo")
+        self.assertTrue(all(row[1] != "llama" for row in matches))
+        self.assertNotIn(llama, [row[0] for row in matches])
+        eligible = [
+            r["slug"] for r in atlas["models"]
+            if r["slug"] != smol and families[r["slug"]] != families[smol]
+        ]
+        self.assertNotIn(llama, eligible)
+        self.assertIn(phi, eligible)
+        eligible_from_llama = [
+            r["slug"] for r in atlas["models"]
+            if r["slug"] != llama and families[r["slug"]] != families[llama]
+        ]
+        self.assertNotIn(smol, eligible_from_llama)
+        self.assertIn(phi, eligible_from_llama)
 
     def test_aggregate_parameter_ceiling_and_pinned_ranges(self):
         names = [f"model-{i:05d}-of-00002.safetensors" for i in (1, 2)]

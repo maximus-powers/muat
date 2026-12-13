@@ -22,7 +22,11 @@ If the measured summary is absent, the app loads the illustrative
 `sample_atlas_data.json` fallback and disables live and uploaded comparisons.
 
 The map uses two PCA coordinates for display. Neighbor searches use the
-full embedding.
+full embedding. The viewer maps language models to their leave-one-family-out
+native architecture fold from `metrics.out_of_fold` (grouping SmolLM2 with
+Llama and displaying the stored `roster_group` separately), whereas the
+all-model downstream viewer fit uses the stored roster groups as auxiliary
+labels.
 A diagnostic upload instead compares all 512 byte losses. Proximity alone
 does not identify model ancestry, distillation, safety behavior or damage.
 
