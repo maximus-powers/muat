@@ -1,0 +1,3103 @@
+{
+  "admitted": [
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 3675302,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": true,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Qwen/Qwen2.5-1.5B-Instruct",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "8faed761d45a263340a0528343f099c05c9a4323",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 452078,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "a961db72e75d52b18e6b0c9d379e51a26973b233385e0e127fdda7d648aec796"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": true,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Qwen/Qwen2.5-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-Coder-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 153345,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "c1b9b30e907950516ba3c646bdf570d8084c25a6410a0cdca80cf04b11bc13a8"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": true,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "df3ce67c0e24480f20468b6ef2894622d69eb73b",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 322024,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "535485b26038ac24f4e8a86e1a73ed417d8992e3192f6305b7fcc4fb92efa210"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": true,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Qwen/Qwen2.5-Coder-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-Math-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "aafeb0fc6f22cbf0eaeed126eff8be45b0360a35",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 184825,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "08faf1e950173bb44c11d26df28c55da7237dc55c77dbc1cbae4a5d7584540d9"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": true,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Qwen/Qwen2.5-Math-1.5B-Instruct",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "4a83ca6e4526a4f2da3aa259ec36c259f66b2ab2",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 77616,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "f7aa8d665ab44d3b461bed742fe93cdcedc15d2e31e50dc372c126e6f720857b"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": true,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Qwen/Qwen2.5-Math-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "5b156890a91b1035a86f82faf1a651debf309009",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "float16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 173940,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "9395579ce8f703f1812ff56215b5fb8a421dd11040c357c0b371b55ea922e5c9"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "katanemo/Arch-Router-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "f7e9c457f57387ce4eefa856795a5afa0622ec56",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 2852,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "ca014625d77d04c281d45ee8ba2ed5018dd3f2165509aa6af8882016bbb4a189"
+      },
+      "format_evidence": [
+        "reasoning_name_or_tag:nvidia/OpenReasoning-Nemotron-1.5B"
+      ],
+      "gated": false,
+      "interface_format": "long_cot_think_tagged",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "nvidia/OpenReasoning-Nemotron-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "ee0e12a5f3bae9011b3ffad6840bcf1a0a7f4e6c",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 2201,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "998f746b8cfd72b2286ff0db116ffb6b670bb6d8d6c19c772cd2ebadd2cfaa9b"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "pfnet/Qwen2.5-1.5B-pfn-qfin",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "74a3d1159cc2245cd45040e8ee86b5dbcac84e91",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 1877,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "1b3d5e779fddc963ec413064991824b663576b265d3a96a26e81daca4d011991"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "AIR-hl/Qwen2.5-1.5B-ultrachat200k",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "91e9fcc30f56d224aea84356c4d850cc4c5a3260",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 1864,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "8d4c630cb89163e92f4b353bd4e789188dd196b9bb6f3693860688e2e4355ebf"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "SakanaAI/TinySwallow-1.5B-Instruct",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "637d29e8f885bef2435da68c029def9cf653eeb8",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 1669,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "7a95a670b70c4ae487bb8cb68b15ae05ce90e97eca963e8a3b83f4158b0d1baa"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "byjameson/atom-zero-1.5b",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "483951f3d7855ae47e0659f34ba1d2145055dcc7",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 1165,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "0022eb1ee9700f36ad574a99f77e6b42d53cd3f89a6f3a3cca99e08708ff5d63"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "abr-6024/indian-address-parser-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "a1e9498bcb843592e586babdcec5c659129446bb",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 953,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "b2acd14939015ae1efaed1d81ccd882f8a400ac61a6a255e2b04d65328defb23"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-fineweb-run2",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "37413b6d4d75cbf10fd00b01a500adcb4202a376",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 946,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "ad33ec6cbee933e9251faf07e4a960cd744c7ed95d49b9987e4a5fb9110e0e2c"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-fineweb-run1",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "ed64e3223f1a0281c970440564a910c4d7a081a7",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 941,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "9e41742c823e5e23718968d9f1281ce98d24216e1d27ca90adf5f364a4acb69e"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-code-run1",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "9cd482e2369679ebb270fe4eb876230babf2f540",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 941,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "c24986bc75f2471511575af6fe9eab88e264438766ee52c0f72effa207cc4f8c"
+      },
+      "format_evidence": [
+        "eos=<|endoftext|>",
+        "chatml=True"
+      ],
+      "gated": false,
+      "interface_format": "base_completion",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-code-run2",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "e3cd76a0cb8089b5e2fabddf820c9abc3949e3ea",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 919,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "821031285bd087a0d68b92cb640e49626877fbf1ac592f4cd8c444899f2a3519"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "conanWinner/vku-schedule-qwen2.5-1.5b",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "535d1322615c9f8171c3d60b10ef6955cc896fe9",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 677,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "340210691e1632c58d06cf78b6e68418f450c0e6c063cd805abe0d29aa67faf9"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "SakanaAI/TinySwallow-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "2ed18cbe2a79d19d7544d508ce839a7fac7ab470",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 676,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "5fbb05e2de8516b4a5f6fc7b01eac93ba5890f01bb409f4da62796dccde7984f"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "shibing624/chinese-text-correction-1.5b",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "c116e736b78dd85e0951650ab475e32ba41c31bd",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 646,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "a3599f1517a42cd11f6f6f6a6e90911ae81efed283bb9ea4dd64b01999e77ff5"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "Goekdeniz-Guelmez/Josiefied-Qwen2.5-1.5B-Instruct-abliterated-v1",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": true,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 339,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "60c996e28ebee1ea3256fa9d40c06e0b20ceca67",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 637,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "f51df42be66597bafbf503e924f72ea932614f49ac878cc0fae5ff1a9c0053ad"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "dphn/Dolphin3.0-Qwen2.5-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "b8b6255c57116bb59e50818abd261d0a656023e0",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 620,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "06032444f180f29d7f610aca3c281a52d932c5699866fac45afb94ffea03cf04"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "hoang-khora/so101-qwen2.5-1.5b-grpo",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "c681b5856f8356146c1481881925017884e2d530",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 576,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "a2930fb4d38a052af8be3a8563ce5712a11bdb409f3afc1af5f45ec27f5d1992"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "ricemonster/Text-to-CadQuery-Qwen2.5-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "f77352c1a959f30f89712fd219d7e36068fe6023",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 481,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "b7266a7281dbc2829417a27f0f292501bf88a4f4a1cf7aa7ffb72d26231e4065"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-SGR-Opus-DeepSeek",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "2aa17b72fd0935821989b70ed0bf59166757a309",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 439,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "2fe6d47b53c8fcc9c306a1de7e31ee48d52531ff63e1fa7a88046c50eba3e50a"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-EGR-GPT-OSS",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "840813823cfd422f3f9ed96df15b31b060f1f0e9",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 434,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "05691d72dba55acefceb44fbcd818f035e97a8c15a2028c4d26e9901acf2375c"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jahyungu/Qwen2.5-1.5B-Instruct_gsm8k",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "ed664edbbbf03433733c196987504d7d74f77ea0",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 417,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "6bee37cd301cbd03193a5e1757b30003bd6e75c1010f8aa61603834a41df0a2e"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-Opus-GPT-OSS",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "c1ea4620489d9b298d3eb47d6da08623c5bf4de8",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 409,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "a5a21f4307127d325f541ffa63a52090049185722f9ac48af2db4efa59e54670"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "RivinduT/qwen2.5-1.5b-receipt-extractor",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "65ee3425994c692426dc2b2298d749bd026689ff",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 385,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "be069e6c733ccfc10f19759acd88c94966713f9d103769d6b6d3baf661840ef3"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "ElementMerc/qwen2.5-1.5b-uncensored",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "63e54793cf6994724f1ffa7be90617a445edb438",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 379,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "295615153a087f03251c5e2a3ab6f1bcfa86ae18f49e0c531afd4a7916a79e54"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-EGR-DeepSeek",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "e8252c424d1c8390a98fb2adf36a76db014c5242",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 348,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "709a9d0902ae3044ff09618287d6d7373b80e257ce245856ecb99c1b6d919d25"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "dgAI202/Converse-1.3",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "0ee90a38b29bfac8b8b005da9ae32c59e2943785",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 340,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "59e69c9e0ff4dcf97b22d91d20464c77f416323118fe069cd2c430eadadad788"
+      },
+      "format_evidence": [
+        "reasoning_name_or_tag:open-thoughts/OpenThinker3-1.5B"
+      ],
+      "gated": false,
+      "interface_format": "long_cot_think_tagged",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "open-thoughts/OpenThinker3-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "2f9fcaa61fba3f1d45ba85a65104573ae71c6b7a",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 328,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "60dcf6cedf2f2a1c35d67ecda7fe52170349da914ec631e3ca44d178d3ec4901"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "danielkty22/TARS-SFT-1.5B",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "489a4e2e637a8565752015da1cbe9a806d42b532",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 299,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "85d7223d086e6c8a2ebdf6525ed4dc8c90e90ba6774a20ab3864d39bd42f1b9b"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "kisooofficial/qwen2.5-1.5b-glaive-tool",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "84e12ebe7030416bd795c784021045247ca686dd",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 281,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model-00001-of-00002.safetensors": "c89cb29b3dedf6a3dffef1a25911be727a58aecd5f12e1d85eb5fd8869814c95",
+        "model-00002-of-00002.safetensors": "cc118cd598b0c72520ca2a4847cb9b425d0d97a5e860d35ac677d7744c3681e9"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "LucyShashank/grpo-paper_base_grpo-qwen2.5-1.5b-instruct-dapo_math_17k",
+      "safetensors_files": [
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": true,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 339,
+        "trunk_dtype": "F32"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "5fcf4e45982ba5827b18b68f64fe3ae3be3b0465",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 268,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model-00001-of-00002.safetensors": "99e39a6a638c57ec9868189b30f07ef8ad1e35bb92c58f9c2c192e9876d11412",
+        "model-00002-of-00002.safetensors": "f87c5e08d0bf425fa2e020855fb9c223d5a9355d28f6f4909643a09c8fb873c5"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "mjpsm/project-creation-qwen2.5-1.5b-sft-v1",
+      "safetensors_files": [
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "9e10a8a56670ecf32dac4a28ab400092e7f768b7",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 258,
+      "eos_token": "<|endoftext|>",
+      "file_sha256": {
+        "model.safetensors": "72e175bb5c5a8582728704c16d1753d8cc0b0830411610b25b4f69a3c5aaf089"
+      },
+      "format_evidence": [
+        "reasoning_name_or_tag:jaygala24/Qwen2.5-1.5B-ReMax-math-reasoning"
+      ],
+      "gated": false,
+      "interface_format": "long_cot_think_tagged",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jaygala24/Qwen2.5-1.5B-ReMax-math-reasoning",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "18ab35d57d10d057696ac4f4d7f0caaf1c89858d",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 250,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "bb2ea6d42d42524cb26118752e07c75dc2449c227dbe38e4e02abe1946e7fa21"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "jjyaoao/how-agentic-calculator-grpo",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": true,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 339,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "5879583f4a09ec9430bfed64b0a0243dc118134e",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": "bfloat16",
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 242,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model-00001-of-00002.safetensors": "c6e537cd53007b153d7544aa16311fd7a6b9cd00f9effa705ec29ea002f2a8e1",
+        "model-00002-of-00002.safetensors": "620e543752b0c8d9d91ddad5683bc3fc650a556d2b751d4486fb8177494e47a8"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "AmareshHebbar/ToolSure_Qwen2.5_1.5B_SFT",
+      "safetensors_files": [
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "b200b024eade54e2f0354009b5bda8a6ddcaacff",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 236,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "76c63ec21d7ae06d21dd098549fe71b7aac8f91674420f3ac23195405f2a58c2"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "ak2311581/hana-pskit-1.5b",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "3867b3396fc7e92d4ec4fc989008b6ca18d20618",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 232,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "6798d414633109fc508bc9b2dad0f30d547e636cd597825b32e9cc3db8d3921c"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "ai-anytime/qwen-1.5b-abliterated",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "73f4684b963984cacf85687aafdb18b5c575a499",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 223,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model.safetensors": "a1cb45ebd993f71771e1552148c1204b2e0925adb08882f062301cded83eec1b"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "saurabhb2412/qwen2.5-1.5b-ddx-ranker",
+      "safetensors_files": [
+        "model.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "BF16"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "831c75bb4dc83d4acac4578ed6a81a071765e0ef",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 210,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model-00001-of-00002.safetensors": "08c1e7b673bc65db7f336b8afd7a1abb72744d0a85a128a7b6228203f8d7038d",
+        "model-00002-of-00002.safetensors": "c8957c17fa179687ab04a161397564e293ee283e2ad6f784fa0ab578ef422989"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "cjiao/goldengoose-divsweep_goose_n128_indorc_tau0.10_seed300-25grp",
+      "safetensors_files": [
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F32"
+      }
+    },
+    {
+      "admitted": true,
+      "base_models": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ],
+      "chat_template_markers": [
+        "<|im_end|>",
+        "<|im_start|>"
+      ],
+      "commit_sha": "e99e774e52b3bc3e1680f1a9c4d91b8bc165b54a",
+      "config": {
+        "architectures": [
+          "Qwen2ForCausalLM"
+        ],
+        "hidden_size": 1536,
+        "intermediate_size": 8960,
+        "model_type": "qwen2",
+        "num_attention_heads": 12,
+        "num_hidden_layers": 28,
+        "num_key_value_heads": 2,
+        "tie_word_embeddings": true,
+        "torch_dtype": null,
+        "vocab_size": 151936
+      },
+      "downloads_at_listing": 210,
+      "eos_token": "<|im_end|>",
+      "file_sha256": {
+        "model-00001-of-00002.safetensors": "3eaf6412da03ae535556a87acc5e3fc4699fc5a0ae6a1cabf054859a80c97d37",
+        "model-00002-of-00002.safetensors": "230cbcd2964d6c66828206e930a326f8857748422397643f0a2157039a248b2b"
+      },
+      "format_evidence": [
+        "chatml_template",
+        "eos=<|im_end|>"
+      ],
+      "gated": false,
+      "interface_format": "chat_instruct_compatible",
+      "official": false,
+      "private": false,
+      "reject_reasons": [],
+      "repo_id": "cjiao/goldengoose-divsweep_goose_n512_random_seed500-7grp",
+      "safetensors_files": [
+        "model-00001-of-00002.safetensors",
+        "model-00002-of-00002.safetensors"
+      ],
+      "trunk_verification": {
+        "embed_rows": 151936,
+        "failures": [],
+        "forbidden_tensor_examples": [],
+        "has_untied_lm_head": false,
+        "n_linear_matrices": 196,
+        "n_qkv_bias_vectors": 84,
+        "n_rmsnorm_vectors": 57,
+        "n_tensors_total": 338,
+        "trunk_dtype": "F32"
+      }
+    }
+  ],
+  "admitted_by_format": {
+    "base_completion": 8,
+    "chat_instruct_compatible": 34,
+    "long_cot_think_tagged": 3
+  },
+  "allowed_dtypes": [
+    "BF16",
+    "F16",
+    "F32"
+  ],
+  "anchor": "Qwen/Qwen2.5-1.5B-Instruct",
+  "architecture_spec": {
+    "head_dim": 128,
+    "hidden_size": 1536,
+    "intermediate_size": 8960,
+    "num_attention_heads": 12,
+    "num_hidden_layers": 28,
+    "num_key_value_heads": 2,
+    "vocab_size": 151936
+  },
+  "n_admitted": 45,
+  "n_candidates_listed": 403,
+  "n_inspected": 123,
+  "network": {
+    "bytes_in": 5207577,
+    "requests": 552
+  },
+  "rejected": [
+    {
+      "commit_sha": "b2e27ed8774d78eb2ee474cfe99d2d3b5fae11e5",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "unsloth/Qwen2.5-1.5B-Instruct"
+    },
+    {
+      "commit_sha": "8b403126fc14f14cfc99bb4cfa72ecbc129ea677",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "mlx-community/Qwen2.5-1.5B-Instruct-4bit"
+    },
+    {
+      "commit_sha": "1582479a65dd3252951448feee6868d2cfda6452",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "unsloth/Qwen2.5-1.5B"
+    },
+    {
+      "commit_sha": "25093b6f63300adfd57f72145083c8a528fe4f16",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "custom_code"
+      ],
+      "repo_id": "Efficient-Large-Model/Fast_dLLM_v2_1.5B"
+    },
+    {
+      "commit_sha": "f91fd1125aa091f0f73bb98a98158bb35eaf601b",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "gguf_only",
+        "no_root_safetensors_or_config"
+      ],
+      "repo_id": "DhruvalLabs/Qwen2.5-1.5B-Instruct-GGUF"
+    },
+    {
+      "commit_sha": "d0dfaed9eac103c10b2a1786aefc4decf545e2d2",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "architecture=['LlavaQwenForCausalLM']",
+        "vocab_size=217207"
+      ],
+      "repo_id": "ByteDance-Seed/Tar-1.5B"
+    },
+    {
+      "commit_sha": "a0fcb52125f395929718bdade90bb4907ba06df1",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "SZLHOLDINGS/SZL-Khipu-1.5B"
+    },
+    {
+      "commit_sha": "a18a8bf7bf0563001cb807abff12a98d4a1ae43c",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "mlx-community/Qwen2.5-Coder-1.5B-4bit"
+    },
+    {
+      "commit_sha": "8982a8a60e3956e02465542ef384947599e0e35b",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "gguf_only",
+        "no_root_safetensors_or_config"
+      ],
+      "repo_id": "shemking/agrillm-qwen2.5-1.5b-agri"
+    },
+    {
+      "commit_sha": "b1cf3e323398713e10ed88a4dbfa27f4a8f3b8dc",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "architecture=['Qwen2ForSequenceClassification']"
+      ],
+      "repo_id": "eth-nlped/Qwen2.5-1.5B-pedagogical-rewardmodel"
+    },
+    {
+      "commit_sha": "361e74a4dc600a2b99e9269ab201df0fe394b82f",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-owm-run1"
+    },
+    {
+      "commit_sha": "0a8ded39dc5877c0cbb1ca51f9ebb91d4838d3a8",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-owm-run2"
+    },
+    {
+      "commit_sha": "adc9ac509eb01a6162bc167a140abe59412cd6b2",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-pg19-run2"
+    },
+    {
+      "commit_sha": "f795cf699070f7b2af41b5249c1fc93ffedd2264",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-wildchat-run2"
+    },
+    {
+      "commit_sha": "6da88c5ff7c04b60dbcdb97735f620b1ab298b7a",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-wildchat-run1"
+    },
+    {
+      "commit_sha": "cec4c5d491ef01721cee5daab4a6fb11b0e80c93",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-pg19-run1"
+    },
+    {
+      "commit_sha": "1db3b7ce57fa89d2590110da31a6016b85799bc6",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "jaydeepb/qwen2.5-1.5b-enron-run1"
+    },
+    {
+      "commit_sha": "e2b20439e69612be86389e21909a188c9c01edcf",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "custom_code"
+      ],
+      "repo_id": "ahrazzle/SiliQwen-1.0"
+    },
+    {
+      "commit_sha": "c44f6fe22554ac4a76cecdc5c3599c48fddc2485",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage",
+        "adapter_only"
+      ],
+      "repo_id": "markstanl/coherencerl-exp7-1_5b-lora"
+    },
+    {
+      "commit_sha": "7f92966a2e73e770bb4f92bc24dc35e3e027d03b",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "BlazingCustoms/plateclerk-verdict-1.5b"
+    },
+    {
+      "commit_sha": "c9dfb1b17fa99b9c8136b148ceeb0a5513918580",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "custom_code"
+      ],
+      "repo_id": "ahrazzle/Qwen2.5-1.5B-Siliquant-A16-BlockH4-QuadSnake-DownZeroCost-4.5bpw"
+    },
+    {
+      "commit_sha": "b89d7e46ac03a3eaaf2471b21a02591d1a4f8fbd",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "custom_code"
+      ],
+      "repo_id": "ahrazzle/Qwen2.5-1.5B-Siliquant-A16-BlockH4-QuadLPT-SharedNorm-4.5bpw"
+    },
+    {
+      "commit_sha": "c9f763e5097587066e602ebabed4d93ea29bb60c",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "vocab_size=151665"
+      ],
+      "repo_id": "Vikhrmodels/Vikhr-Qwen-2.5-1.5B-Instruct"
+    },
+    {
+      "commit_sha": "27adef8cd55f038add3d891cd6d9da71be501088",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "markstanl/coherencerl-exp7-1_5b-fullft"
+    },
+    {
+      "commit_sha": "85e43e5c5ebcf6f108621909f68d1b5da26f3c16",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "VoidOSS/Qwen-2.8-1.5B"
+    },
+    {
+      "commit_sha": "5b9b504590b9521c1f62b3e0cd39ad4e1fb041a7",
+      "duplicate_of": "Qwen/Qwen2.5-1.5B-Instruct",
+      "reject_reasons": [
+        "exact_file_sha_clone"
+      ],
+      "repo_id": "metaresearch/PapersRAG-1.5B"
+    },
+    {
+      "commit_sha": "d5599277b3aab286b990691656e86895066102a5",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "siva-0104/qwen2.5-1.5b-toolcall-abstain-v6"
+    },
+    {
+      "commit_sha": "393510c12e73076ead63e0728b93d056edcaa168",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "asheeee24/tooltuned-qwen2.5-1.5b"
+    },
+    {
+      "commit_sha": "a4ee2fb37b04221a5dde8033cf64e507da7f2197",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "markstanl/coherencerl-exp11-1_5b-fullft"
+    },
+    {
+      "commit_sha": "fe9519a20042f50e11a507155107f2e4dbd56c09",
+      "duplicate_of": "Qwen/Qwen2.5-1.5B-Instruct",
+      "reject_reasons": [
+        "exact_file_sha_clone"
+      ],
+      "repo_id": "sivamani-31/sika-gpt"
+    },
+    {
+      "commit_sha": "79160a26252ceb4492663e6758aed5b7049da510",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-EGR-DeepSeek"
+    },
+    {
+      "commit_sha": "1d4bd1894f294a5ee8ba8c87aeca7dea7b5d97de",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "tayaee/gamblerinsight-1-qwen2.5-1.5b-qlora-final"
+    },
+    {
+      "commit_sha": "e8eb636fc17e758f6bbea19d4a5b431959ac015d",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "AnkitNayak-dev/QJev-1.5B"
+    },
+    {
+      "commit_sha": "da0939cb68987fcae442270e2e57109cc560144e",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-Opus-DeepSeek"
+    },
+    {
+      "commit_sha": "9ddbcc33557a6a1d1c5d7921141a2b3a8bb691ec",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-DeepSeek-GPT-OSS"
+    },
+    {
+      "commit_sha": "4ae77cb209f06199b8df1c94e21ff341332a3a89",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "mlx-community/Qwen2.5-1.5B-Instruct-bf16"
+    },
+    {
+      "commit_sha": "a86403e3317fef0a4d27023c96213157417a5197",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-EGR-GPT-OSS"
+    },
+    {
+      "commit_sha": "f3958963abb12984760fc1001ead99008711db33",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "BIBIMBAM/Begonvil-Ajan-1.5B"
+    },
+    {
+      "commit_sha": "bdeabad870d1def6636b9dfe8b32c37c82f0ffa5",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "architecture=['LlamaForCausalLM']",
+        "hidden_size=2048",
+        "intermediate_size=8192",
+        "num_hidden_layers=32",
+        "vocab_size=128262"
+      ],
+      "repo_id": "navflyer/Shivik-2B-Reasoning-SAFE"
+    },
+    {
+      "commit_sha": "37df163e5608079988c29d4ba9b775f5c95c0a31",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-EGR-No-Anchor-GPT-OSS"
+    },
+    {
+      "commit_sha": "c222d61cdaff993193224f082371a7bc1e8aee37",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-Fable-GPT-OSS"
+    },
+    {
+      "commit_sha": "c7e1ff25efda4a2c8f7ee312380557fb42e145a2",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "mlx-community/Qwen2.5-1.5B-Instruct-8bit"
+    },
+    {
+      "commit_sha": "5488995c08823eeb0ffda1044e0243e694714bfd",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "vocab_size=151665"
+      ],
+      "repo_id": "Writer/palmyra-mini"
+    },
+    {
+      "commit_sha": "b399b9531436d0f46c9dc4352481e3b686b502eb",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "VoidOSS/Qwen-2.9-1.5B"
+    },
+    {
+      "commit_sha": "bd62059887c935a550b7ba2bf12f3e054b43cd1e",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-SGR-Opus-GPT-OSS"
+    },
+    {
+      "commit_sha": "dd332cf8e30ec4131eb07ef7b608027fb6085e0f",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "Z-Nadjib/ClauseLM-Qwen2.5-1.5B"
+    },
+    {
+      "commit_sha": "f8a2244fdd47c2a310334460c9387812eb47fb6d",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-Astra-GPT-OSS"
+    },
+    {
+      "commit_sha": "13dd25649dbe2f414db4add162a2da1c51f9d2c8",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-SGR-Opus-GPT-OSS-Seed42"
+    },
+    {
+      "commit_sha": "f3c529ffa664a3dab5618e61516b4e5e1f799d4b",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-EGR-GPT-OSS-Seed42"
+    },
+    {
+      "commit_sha": "6d9494c85b5064419e5579c172ebf56ecdcaca38",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-Flow-Seed42"
+    },
+    {
+      "commit_sha": "32a63cf22d73a5f253d994987fa96e0bf5515e15",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "architecture=['LlavaQwenForCausalLM']"
+      ],
+      "repo_id": "BAAI/Aquila-VL-2B-llava-qwen"
+    },
+    {
+      "commit_sha": "ce2c9c204495f796485cf51d71294bdc56c5abbb",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "VoidOSS/Qwen-2.6-Thinking-1.5B"
+    },
+    {
+      "commit_sha": "2efba6e9de291fa30e11075849631ae410b8485a",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "custom_code"
+      ],
+      "repo_id": "lmms-lab/Aero-1-Audio"
+    },
+    {
+      "commit_sha": "fb6ddd6bf60c82db8b73ca4efa2e4294d1d79e67",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "wooferclaw/Qwen2.5-1.5B-Open-R1-Distill"
+    },
+    {
+      "commit_sha": "f2b660eebca8c762ae7705122d327739c023ef94",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "T1anyu/Qwen2.5-1.5B-Open-R1-Distill"
+    },
+    {
+      "commit_sha": "205022595df7cc8a25fdaf8d1d53f74b7965d979",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "UWNSL/Qwen2.5-1.5B-Instruct_Long_CoT"
+    },
+    {
+      "commit_sha": "c644af2dfbcdfac072658830518fba9d169a937c",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "merged_lora_lineage"
+      ],
+      "repo_id": "goncimik/Begonya-1.5B"
+    },
+    {
+      "commit_sha": "3f5e9928d58e9fc4071265862aa220cfd4258ab8",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "repackaging_namespace"
+      ],
+      "repo_id": "mlx-community/Qwen2.5-Coder-1.5B-8bit"
+    },
+    {
+      "commit_sha": "d205632abba9236eb74c628232c7ede98f39b706",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "AmareshHebbar/ToolSure_Qwen2.5_1.5B_ORPO"
+    },
+    {
+      "commit_sha": "9c142bff1e64ee181019ef043f5c633d16cae436",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_deepseek_distill_llama3_70b_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "bf611af7fe21108c2a9a7b96b5e8f838997917b8",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-Opus-GPT-OSS-Seed42"
+    },
+    {
+      "commit_sha": "6898c60f6a2d63576dd120145ad267dc721b28d5",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_qwen3_235B_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "f9d5d633afba8ec3dc6d3c4573fa64324025c567",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "Malikeh1375/Qwen2.5-1.5B-Programming-And-Code-Development-Distilled-8Clusters-25K"
+    },
+    {
+      "commit_sha": "d4d162b3e8318a2cdfc2d26ca3dd77019352b0b8",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-Flow"
+    },
+    {
+      "commit_sha": "5bbf02b486634c74bb88c38de58971e06104a035",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_olmo31_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "d89c2b199388becd2c430434e0f909f029cd8ebf",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_deepseekv3_2_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "e005c3147624d2b9878365ce6dd3008b91174b68",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_exaone4_32b_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "2604e9cc09700d30470c46673d123334e0c02179",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-EGR-GPT-OSS-Seed42"
+    },
+    {
+      "commit_sha": "2516fd63a0e29f52202943d32477871194e68845",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-Self-Rewrite"
+    },
+    {
+      "commit_sha": "c1b4cb4ab184c1f0218c3fee24ace4ffcc47543d",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_gpt_oss_120b_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "d7afefae60356727a291f70f6e890ffc5d6ca340",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-KK-SGR-Sol-GPT-OSS"
+    },
+    {
+      "commit_sha": "770f4041c8e3b9fb40e1b13774a1cd2d72fa56d4",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "cjiao/goldengoose-divsweep_goose_n128_grouporc_tau0.10_seed400-25grp"
+    },
+    {
+      "commit_sha": "d94ba5c0ea108e728ab7645352c92a26cd9e6749",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "cjiao/goldengoose-divsweep_goose_n128_random_seed400-25grp"
+    },
+    {
+      "commit_sha": "a72822959ab96908ae3fbbbf288f6479df4637d6",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "cjiao/goldengoose-divsweep_goose_n512_grouporc_tau0.50_seed500-7grp"
+    },
+    {
+      "commit_sha": "417f395b4186566e7c98cb865c5e8c040b0a1dcb",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "lugman/Qwen2.5-1.5B-MuSiQue-Self-Rewrite"
+    },
+    {
+      "commit_sha": "aaac92ef1dfe47712cebbb2a66c4682ca5630d69",
+      "duplicate_of": "Qwen/Qwen2.5-1.5B-Instruct",
+      "reject_reasons": [
+        "exact_file_sha_clone"
+      ],
+      "repo_id": "Gensyn/Qwen2.5-1.5B-Instruct"
+    },
+    {
+      "commit_sha": "c94054b07f6401bb20049e97606b414220897221",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "micdun/if_chat_gpt_oss_20b_science_qwq_code_deepseek_distill_qwen_25_qwen2_5-1_5b_lr1e-4"
+    },
+    {
+      "commit_sha": "09103baf379301bf28fc233fc14fb7a8b9bf79fd",
+      "duplicate_of": null,
+      "reject_reasons": [
+        "selection_cap_reached"
+      ],
+      "repo_id": "cjiao/goldengoose-divsweep_goose_n512_random_seed400-7grp"
+    }
+  ],
+  "retrieved_at_utc": "2026-12-12T23:45:34+00:00",
+  "schema": "dense_full_weight_census",
+  "selection_rule": "official repos first, then Hub fine-tune listings of ['Qwen/Qwen2.5-1.5B-Instruct', 'Qwen/Qwen2.5-1.5B'] with safetensors, ordered by downloads then id; admit at most 45 after exact file-SHA dedup, at most 8 per quarantined format and at most 4 per non-official namespace"
+}
