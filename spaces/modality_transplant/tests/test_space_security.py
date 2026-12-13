@@ -86,7 +86,25 @@ class ReportTests(unittest.TestCase):
         sample = ROOT / "sample_graft_data.json"
         data = json.loads(sample.read_text())
         self.assertTrue(data["sample"])
-        self.assertEqual(len({r["arm"] for r in data["results"]}), 7)
+        self.assertEqual(len({r["arm"] for r in data["results"]}), 8)
+        for row in data["results"]:
+            prompt = row["arm"] == "Prompt-Only-Frozen-LLM"
+            self.assertEqual(row["r1"] is None, prompt)
+            self.assertEqual(row["r5"] is None, prompt)
+            if row["task"] == "speech_commands":
+                self.assertEqual(row["unseen_commands"], ["left", "off"])
+                self.assertEqual(row["seen_commands_n"], 160)
+                self.assertEqual(row["unseen_commands_n"], 40)
+        for case in data["qa"]:
+            self.assertIn("Prompt-Only-Frozen-LLM", case["answers"])
+            self.assertIn("Mean-Latent-Prefix-Control", case["answers"])
+        paired = {}
+        for row in data["geometry"]:
+            key = tuple(row[k] for k in ("tier", "source", "target", "k", "fold"))
+            paired.setdefault(key, []).append(row["arm"])
+        self.assertEqual(len(paired), 7 * 4 * 4)
+        for arms in paired.values():
+            self.assertCountEqual(arms, app.LADDER_ARMS)
         self.assertEqual({r["tier"] for r in data["geometry"]}, {1, 2, 3, 4})
         self.assertIn("Illustrative sample only", app.BANNER)
         with tempfile.TemporaryDirectory() as directory:
@@ -105,6 +123,12 @@ class ReportTests(unittest.TestCase):
         self.assertIsNotNone(app.build())
         data = app.load()
         for k in (16, 32, 64, 96):
-            _, _, table = app.geometry(data, k, "cosine")
-            self.assertEqual(len(table), 7)
-            self.assertEqual(sum(row[-1] != "—" for row in table), 1)
+            for arm in app.LADDER_ARMS:
+                _, _, table = app.geometry(data, k, "cosine", arm)
+                self.assertEqual(len(table), 7)
+                self.assertEqual(sum(row[-1] != "—" for row in table), 1)
+        for metric, count in (("accuracy", 8), ("r1", 7), ("r5", 7)):
+            bars = app.comparisons(data, "speech_commands", metric)
+            for trace in bars.data:
+                self.assertEqual(len(trace.x), count)
+                self.assertNotIn(None, trace.x)

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent
 TITLE = "Yoneda Modality Transplant & Graft Geometry Explorer"
 BANNER = "Illustrative sample only. No measured results loaded."
 Row = dict[str, Any]
+LADDER_ARMS = ("Yoneda-SpectralGraft", "AnchorBridge-Ridge")
 
 
 def load(root: Path = ROOT) -> Row:
@@ -30,7 +31,9 @@ def comparisons(data: Row, task: str, metric: str) -> Any:
     import plotly.graph_objects as go
 
     fig = go.Figure()
-    rows = [r for r in data["results"] if r["task"] == task]
+    rows = [
+        r for r in data["results"] if r["task"] == task and r[metric] is not None
+    ]
     for source in sorted({r["source"] for r in rows}):
         scores = [r for r in rows if r["source"] == source]
         fig.add_bar(
@@ -52,11 +55,13 @@ def pair(row: Row) -> str:
     return f"Tier {row['tier']} · {a} → {b}"
 
 
-def geometry(data: Row, count: int, metric: str) -> tuple[Any, Any, list[list[Any]]]:
+def geometry(
+    data: Row, count: int, metric: str, arm: str = LADDER_ARMS[0],
+) -> tuple[Any, Any, list[list[Any]]]:
     import plotly.graph_objects as go
 
     spectra, curve, table = go.Figure(), go.Figure(), []
-    rows = data["geometry"]
+    rows = [r for r in data["geometry"] if r["arm"] == arm]
     for name in sorted({pair(r) for r in rows}):
         group = [r for r in rows if pair(r) == name]
         selected = [r for r in group if r["k"] == int(count)]
@@ -80,7 +85,7 @@ def geometry(data: Row, count: int, metric: str) -> tuple[Any, Any, list[list[An
     ):
         fig.update_layout(
             xaxis_title=x, yaxis_title=y, height=560, legend={"orientation": "h"},
-            title="Illustrative" if data["sample"] else "Four-fold mean",
+            title=f"Illustrative · {arm}" if data["sample"] else f"Fold mean · {arm}",
         )
     curve.update_xaxes(tickvals=ks)
     return spectra, curve, table
@@ -105,8 +110,10 @@ def build() -> Any:
             gr.Markdown("## ⚠ " + BANNER)
         with gr.Tab("Zero-Shot Modality Transplant"):
             gr.Markdown(
-                "Unseen Audio → LLM and Pure-SSL Vision → LLM · Accuracy uses frozen "
-                "prefix likelihoods. Retrieval ranks label embeddings by cosine."
+                "Fresh audio and images after 128 paired calibration anchors. "
+                "The Whisper support activations are reused from the micro-gate. "
+                "Accuracy uses frozen label likelihoods. Prompt-only decoding has "
+                "no latent retrieval score."
             )
             with gr.Row():
                 task = gr.Dropdown(tasks, value=tasks[0], label="Held-out set")
@@ -115,7 +122,22 @@ def build() -> Any:
             bars = gr.Plot(comparisons(data, tasks[0], "accuracy"))
             gr.on([task.change, metric.change],
                   lambda t, m: comparisons(data, t, m), [task, metric], bars)
+            command_rows = [
+                [r["source"], r["arm"], round(r["seen_commands_accuracy"], 4),
+                 round(r["unseen_commands_accuracy"], 4)]
+                for r in data["results"] if r["task"] == "speech_commands"
+            ]
+            with gr.Accordion("Command accuracy by calibration exposure", open=False):
+                gr.Markdown(
+                    "Seen words cover 160 recordings. The 40 recordings of **left** "
+                    "and **off** use words absent from calibration."
+                )
+                gr.Dataframe(
+                    value=command_rows, interactive=False,
+                    headers=["Encoder", "Arm", "Seen words", "Unseen words"],
+                )
         with gr.Tab("4-Tier Graft Geometry Ladder & Singular Spectra"):
+            arm = gr.Radio(list(LADDER_ARMS), value=LADDER_ARMS[0], label="Mapping")
             with gr.Row():
                 count = gr.Radio([16, 32, 64, 96], value=96, label="Support size")
                 key = gr.Dropdown(
@@ -131,8 +153,11 @@ def build() -> Any:
                 headers=["Pair", "Rank", "Residual", "Cosine", "R@1", "Norm ratio",
                          "‖W − I‖F / √d (Tier 1 only)"],
             )
-            gr.on([count.change, key.change], lambda k, m: geometry(data, k, m),
-                  [count, key], [left, right, grid])
+            gr.on(
+                [count.change, key.change, arm.change],
+                lambda k, m, a: geometry(data, k, m, a),
+                [count, key, arm], [left, right, grid],
+            )
         with gr.Tab("Transplanted Prefix QA Inspector"):
             gr.Markdown("Greedy short answers from frozen Qwen2.5-3B-Instruct")
             choices = [

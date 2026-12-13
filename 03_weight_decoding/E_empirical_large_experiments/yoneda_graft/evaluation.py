@@ -18,6 +18,7 @@ from .grafter import (
 )
 from .inverter import TextOnlySelfPrefixInverter, classify, generate
 
+PROMPT_ONLY = "Prompt-Only-Frozen-LLM"
 QUESTIONS = {
     MINDS: "What banking service is requested?",
     SETS[1]: "What command was spoken?",
@@ -32,9 +33,24 @@ def score(scores: Tensor, truth: Tensor, k: int) -> float:
     return float(hits.float().mean())
 
 
+def command_scores(
+    scores: Tensor, truth: Tensor, labels: list[str],
+    groups: tuple[list[str], list[str]],
+) -> Row:
+    report = {}
+    for key, words in zip(("seen", "unseen"), groups, strict=True):
+        indices = truth.new_tensor([labels.index(word) for word in words])
+        mask = torch.isin(truth, indices)
+        report[f"{key}_commands"] = words
+        report[f"{key}_commands_n"] = int(mask.sum())
+        report[f"{key}_commands_accuracy"] = score(scores[mask], truth[mask], 1)
+    return report
+
+
 @torch.no_grad()
 def evaluate(
     bank: Bank, sensory: Bank, tables: dict[str, list[Row]],
+    vocabularies: dict[str, list[str]], groups: tuple[list[str], list[str]],
     grafter: SpectralAnchorGrafter, ablation: CoordinateAblation,
     model: Any, proc: Any, inverter: TextOnlySelfPrefixInverter,
 ) -> tuple[list[Row], list[Row], list[Row]]:
@@ -47,7 +63,7 @@ def evaluate(
             rows = tables[task]
             x = sensory[source][offset:offset + len(rows)]
             offset += len(rows)
-            labels = sorted({row["label"] for row in rows})
+            labels = vocabularies[task]
             truth = torch.tensor(
                 [labels.index(row["label"]) for row in rows], device=model.device
             )
@@ -64,22 +80,32 @@ def evaluate(
                 "input": rows[j]["description"], "label": rows[j]["label"],
                 "index": rows[j]["index"], "answers": {},
             } for j in selected]
-            for name, mapping in arms.items():
-                h = mapping(x).float().to(model.device)
-                prefix = inverter(h)
+            for name in (*arms, PROMPT_ONLY):
+                if name == PROMPT_ONLY:
+                    prefix = prototypes.new_empty((len(rows), 0, prototypes.size(1)))
+                    sim = None
+                else:
+                    h = arms[name](x).float().to(model.device)
+                    prefix = inverter(h)
+                    sim = F.normalize(h) @ F.normalize(prototypes).T
                 scores = classify(model, proc, prefix, labels, prompt)
-                sim = F.normalize(h) @ F.normalize(prototypes).T
+                extra = {}
+                if task == SETS[1]:
+                    extra = command_scores(scores, truth, labels, groups)
                 results.append({
                     "source": source, "task": task, "arm": name, "n": len(rows),
                     "accuracy": score(scores, truth, 1),
-                    "r1": score(sim, truth, 1), "r5": score(sim, truth, 5),
+                    "r1": None if sim is None else score(sim, truth, 1),
+                    "r5": None if sim is None else score(sim, truth, 5),
+                    **extra,
                 })
                 predictions.append({
                     "source": source, "task": task, "arm": name, "labels": labels,
-                    "log_likelihood": scores.tolist(), "cosine": sim.tolist(),
+                    "log_likelihood": scores.tolist(),
+                    "cosine": None if sim is None else sim.tolist(),
                     "truth": truth.tolist(), "indices": [row["index"] for row in rows],
                 })
-                if name in (ARMS[0], ARMS[4], ARMS[6]):
+                if name in (ARMS[0], ARMS[4], ARMS[6], PROMPT_ONLY):
                     answers = generate(model, proc, prefix[selected], prompt)
                     for case, answer in zip(cases, answers, strict=True):
                         case["answers"][name] = answer

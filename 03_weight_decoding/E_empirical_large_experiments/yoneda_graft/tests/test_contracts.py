@@ -2,9 +2,12 @@
 
 import ast
 import random
+import tempfile
 import unittest
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from yoneda_graft.anchors import (
     COMMANDS,
@@ -12,10 +15,15 @@ from yoneda_graft.anchors import (
     MINDS,
     SEED,
     balanced,
+    bank,
     check_disjoint,
+    command_groups,
     concepts,
     select_commands,
+    vocabularies,
 )
+from yoneda_graft.revisions import PINNED_REVISIONS, fingerprint
+from yoneda_graft.splits import assignments, partitions
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +37,63 @@ class RosettaTests(unittest.TestCase):
         self.assertEqual([r["audio_index"] for r in rows[::2]], list(range(64)))
         self.assertIn("crab", {r["label"] for r in rows})
         self.assertNotIn("test", {r["audio_split"] for r in rows})
+
+    def test_global_bijections(self) -> None:
+        folds = list(partitions())
+        indices = list(range(128))
+        self.assertEqual(sorted(i for _, test in folds for i in test), indices)
+        for train, test in folds:
+            self.assertEqual(len(test), 32)
+            self.assertEqual(sum(i % 2 for i in test), 16)
+            self.assertEqual(sorted(train + test), indices)
+            for k in (16, 32, 64, 96):
+                self.assertEqual(sum(i % 2 for i in train[:k]), k // 2)
+        observed, *draws = assignments(999)
+        self.assertEqual(observed, indices)
+        self.assertEqual(len(draws), 999)
+        self.assertNotEqual(observed, draws[0])
+        self.assertEqual(list(assignments(1))[1], draws[0])
+        for perm in (observed, *draws):
+            self.assertEqual(sorted(perm), indices)
+            self.assertTrue(all(i % 2 == perm[i] % 2 for i in indices))
+            for train, test in folds:
+                self.assertEqual({perm[i] for i in train}, set(train))
+                self.assertEqual({perm[i] for i in test}, set(test))
+
+    def test_missing_or_modified_atlas(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            volume = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                bank(volume)
+            atlas = volume / "atlas_v1"
+            (atlas / "media").mkdir(parents=True)
+            (atlas / "rosetta_meta.json").write_text("{}")
+            with self.assertRaisesRegex(ValueError, "manifest digest"):
+                bank(volume)
+            self.assertFalse((volume / "graft_v1").exists())
+
+    def test_stamp(self) -> None:
+        self.assertEqual(len(PINNED_REVISIONS), 13)
+        stamp = fingerprint("media")
+        self.assertNotEqual(stamp, fingerprint("other"))
+        for name, sha in PINNED_REVISIONS.copy().items():
+            self.assertRegex(sha, "^[0-9a-f]{40}$")
+            with patch.dict(PINNED_REVISIONS, {name: "changed"}):
+                self.assertNotEqual(stamp, fingerprint("media"))
+        for name in ("WIKITEXT_REVISION", "ATLAS_ROSETTA_META_SHA256"):
+            with patch("yoneda_graft.revisions." + name, "changed"):
+                self.assertNotEqual(stamp, fingerprint("media"))
+
+    def test_schema_order(self) -> None:
+        names = SimpleNamespace(names=["z_label", "a_label"])
+        speech = SimpleNamespace(features={"intent_class": names})
+        images = SimpleNamespace(features={"coarse_label": names})
+        labels = vocabularies(speech, images)
+        self.assertEqual(labels[MINDS], ["z label", "a label"])
+        self.assertEqual(labels["speech_commands"], sorted(CORE))
+        words = sorted(set(CORE) - {"left", "off"})
+        rows = [{"audio_cue": words[(j // 2) % 8]} for j in range(128)]
+        self.assertEqual(command_groups(rows), (words, ["left", "off"]))
 
     def test_commands(self) -> None:
         files = {f"{c}/{i}_nohash_0.wav" for c in CORE for i in range(50)}

@@ -11,6 +11,7 @@ from yoneda_graft.geometry_ladder import (
     DINO,
     META_SOURCES,
     folds,
+    local_indices,
     measure,
     permutation_gate,
     retrieval,
@@ -21,10 +22,13 @@ from yoneda_graft.grafter import (
     SEED,
     CoordinateAblation,
     SpectralAnchorGrafter,
+    Spectrum,
     comparisons,
+    procrustes,
     ridge,
     spectra,
 )
+from yoneda_graft.splits import assignments
 
 
 def normal(n: int, d: int) -> Tensor:
@@ -89,6 +93,56 @@ class GraftTests(unittest.TestCase):
         torch.testing.assert_close(arms[ARMS[0]].weight.norm(),
                                    arms[ARMS[5]].weight.norm())
 
+    def test_partial_polar(self) -> None:
+        basis = torch.eye(6, dtype=torch.float64)
+        side = torch.eye(3, dtype=torch.float64)
+        s = side.new_tensor([3, 2, 1])
+        a = Spectrum(s * 0, basis[:, :3], s, side, s.norm())
+        b = a._replace(u=basis[:, [0, 3, 4]])
+        w = procrustes(a, b).weight
+        self.assertGreater(w[0, 0], 0)
+        self.assertEqual(torch.count_nonzero(w[:, 1:]), 0)
+        self.assertEqual(torch.count_nonzero(w[1:, :]), 0)
+        rotated = torch.block_diag(side[:1, :1], orthogonal(2))
+        changed = procrustes(
+            a._replace(v=a.v @ rotated), b._replace(v=b.v @ rotated.T)
+        )
+        torch.testing.assert_close(changed.weight, w, atol=0, rtol=0)
+        zero = procrustes(a, b._replace(u=basis[:, 3:]))
+        self.assertEqual(torch.count_nonzero(zero.weight), 0)
+
+    def test_assignment_reuse(self) -> None:
+        perms = torch.tensor(list(assignments(999)))
+        views = []
+        for support, test in folds():
+            targets = torch.full_like(perms, -1)
+            for ids in (support, test):
+                targets[:, ids] = ids[local_indices(ids, perms)]
+            views.append(targets)
+        self.assertTrue(all(torch.equal(view, perms) for view in views))
+        x, y = normal(128, 4), normal(128, 6)
+        arms = comparisons(self.model, CoordinateAblation(), x, y)
+        ref = self.model(x, y[perms[1]])
+        torch.testing.assert_close(arms[ARMS[4]].weight, ref.weight)
+
+    @torch.no_grad()
+    def test_draw_one_matches_direct_refits(self) -> None:
+        x, y = normal(128, 7), normal(128, 9)
+        result = permutation_gate(x, y, draws=1)
+        model = SpectralAnchorGrafter()
+        _, perm = assignments(1)
+        shuffled = y[perm]
+        cosines, hits = [], []
+        for support, test in folds():
+            mapping = model(x[support], shuffled[support])
+            pred = mapping(x[test])
+            truth = shuffled[test]
+            cosines.append(torch.cosine_similarity(pred, truth))
+            hits.append(retrieval(pred, truth))
+        mean_cosine = float(torch.cat(cosines).mean())
+        self.assertAlmostEqual(result["cosine_control"], mean_cosine)
+        self.assertEqual(result["r1_control"], float(torch.cat(hits).mean()))
+
     def test_leave_one_out(self) -> None:
         x, y = normal(12, 4), normal(12, 6)
         scale = (x - x.mean(0)).square().sum() / len(x)
@@ -128,8 +182,22 @@ class GraftTests(unittest.TestCase):
         result = permutation_gate(x, x, draws=199)
         self.assertEqual(result["r1"], 1.0)
         self.assertLess(result["cosine_p"], 0.01)
-        with self.assertRaises(ValueError):
-            permutation_gate(x, torch.ones_like(x), draws=199)
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["failed_conditions"], [])
+
+    def test_corpus_only_null(self) -> None:
+        x = torch.zeros(128, 5, dtype=torch.float64)
+        x[::2, 0], x[1::2, 0] = 1, -1
+        report = permutation_gate(x, x.clone(), draws=199)
+        self.assertFalse(report["passed"])
+        self.assertTrue(report["failed_conditions"])
+        self.assertEqual(set(report["per_corpus"]), {"minds14", "speech_commands"})
+        for row in (report, *report["per_corpus"].values()):
+            self.assertEqual(row["cosine_p"], 1.0)
+            self.assertEqual(row["r1_p"], 1.0)
+            self.assertEqual(row["r1"], 1 / 16)
+            self.assertEqual(row["cosine_hits"], 200)
+            self.assertEqual(row["r1_hits"], 200)
 
     def test_splits_and_geometry(self) -> None:
         self.assertFalse(set(META_SOURCES) & {*AUDIO, DINO})
@@ -140,6 +208,13 @@ class GraftTests(unittest.TestCase):
         for support, test in folds():
             self.assertFalse(torch.isin(test, support).any())
             tests.extend(test.tolist())
+            baseline = measure(self.model, 1, x, x, support, test, ARMS[1])
+            self.assertEqual(baseline["arm"], ARMS[1])
+            w = ridge(x[support], x[support]).weight
+            s = torch.linalg.svdvals(w)
+            torch.testing.assert_close(
+                torch.tensor(baseline["spectrum"], dtype=s.dtype), s / s.norm()
+            )
             for tier in range(1, 5):
                 row = measure(self.model, tier, x, x, support, test)
                 self.assertEqual(row["identity_departure_frob"] is None, tier != 1)

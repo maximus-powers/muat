@@ -69,11 +69,12 @@ def likelihood(
     ids, mask = targets.input_ids, targets.attention_mask.bool()
     tokens = model.get_input_embeddings()(torch.cat((q, ids), dim=1))
     x = torch.cat((prefix.to(tokens.dtype), tokens), dim=1)
+    prefix_len = prefix.size(1)
     output = model.base_model(
         inputs_embeds=x, output_hidden_states=align, use_cache=False,
-        attention_mask=F.pad(mask, (PREFIX + q.size(1), 0), value=True),
+        attention_mask=F.pad(mask, (prefix_len + q.size(1), 0), value=True),
     )
-    start = PREFIX + q.size(1) - 1
+    start = prefix_len + q.size(1) - 1
     states = output.last_hidden_state[:, start:-1][mask]
     logits = model.get_output_embeddings()(states).float()
     nll = F.cross_entropy(logits, ids[mask], reduction="none")
@@ -126,6 +127,11 @@ def fit(
 def classify(
     model: Any, proc: Any, prefix: Tensor, labels: list[str], prompt: str,
 ) -> Tensor:
+    if prefix.size(1) == 0:
+        # Identical text-only inputs give the same scores on every recording.
+        empty = prefix[:1].expand(len(labels), -1, -1)
+        scores, _ = likelihood(model, proc, empty, labels, prompt)
+        return scores.expand(len(prefix), -1)
     batch = max(1, 128 // len(labels))
     rows = []
     for chunk in prefix.split(batch):
@@ -138,11 +144,20 @@ def classify(
 @torch.no_grad()
 def generate(model: Any, proc: Any, prefix: Tensor, prompt: str) -> list[str]:
     ids = prompt_ids(model, proc, prompt, len(prefix))
-    tokens = model.get_input_embeddings()(ids)
-    inputs = torch.cat((prefix.to(tokens.dtype), tokens), dim=1)
-    result = model.generate(
-        inputs_embeds=inputs, attention_mask=torch.ones_like(inputs[:, :, 0]).long(),
-        max_new_tokens=24, do_sample=False, pad_token_id=proc.pad_token_id,
-        temperature=None, top_p=None, top_k=None,
-    )
+    options = {
+        "max_new_tokens": 24, "do_sample": False, "pad_token_id": proc.pad_token_id,
+        "temperature": None, "top_p": None, "top_k": None,
+    }
+    if prefix.size(1) == 0:
+        result = model.generate(
+            input_ids=ids, attention_mask=torch.ones_like(ids), **options
+        )[:, ids.size(1):]
+    else:
+        tokens = model.get_input_embeddings()(ids)
+        inputs = torch.cat((prefix.to(tokens.dtype), tokens), dim=1)
+        result = model.generate(
+            inputs_embeds=inputs,
+            attention_mask=torch.ones_like(inputs[:, :, 0]).long(),
+            **options,
+        )
     return proc.batch_decode(result, skip_special_tokens=True)

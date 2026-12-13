@@ -16,9 +16,12 @@ Without it, every chart and answer is illustrative. The bundled sample
 has `sample: true` and the app displays **Illustrative sample only. No
 measured results loaded.** A measured report must declare `sample: false`.
 
-- Compare seven mappings by teacher-forced label accuracy and cosine
-  retrieval at ranks one and five.
-- Select an anchor count to compare normalized spectra and fold means.
+- Compare eight arms by teacher-forced label accuracy. The mean-latent
+  control uses eight prefix tokens. Prompt-only decoding uses none, so
+  its retrieval bars are omitted. The command table separates words
+  present in calibration from the two absent words, left and off.
+- Select the spectral graft or ridge and an anchor count to compare
+  normalized spectra and means on the same four folds.
   The identity metric is meaningful only for Tier 1.
 - Inspect matched greedy answers and their references. Treat generated
   answers as model outputs that can be incorrect.

@@ -6,7 +6,8 @@ from typing import NamedTuple
 import torch
 from torch import Tensor, nn
 
-SEED = 20260413
+from .splits import SEED, assignments
+
 EPS = 1e-12
 ARMS = (
     "Yoneda-SpectralGraft",
@@ -15,7 +16,7 @@ ARMS = (
     "NonEquivariant-SVD-MLP",
     "Permuted-Anchor-Control",
     "Random-Orthogonal-Control",
-    "Blind-Deaf-LLM-Origin",
+    "Mean-Latent-Prefix-Control",
 )
 
 
@@ -141,8 +142,14 @@ def ridge(a: Tensor, b: Tensor) -> Affine:
 def procrustes(a: Spectrum, b: Spectrum) -> Affine:
     cross = b.sigma[:, None] * (b.u.T @ a.u) * a.sigma
     u, s, vt = torch.linalg.svd(cross)
-    scale = s.sum() / a.sigma.square().sum().clamp_min(EPS)
-    return affine(a, b, scale * (b.v @ u @ vt @ a.v.T))
+    tol = (
+        torch.finfo(cross.dtype).eps * max(cross.shape) * s[0]
+        if s.numel() and s[0] > 0 else 0.0
+    )
+    keep = s > tol
+    polar = u[:, keep] @ vt[keep, :] if keep.any() else torch.zeros_like(cross)
+    scale = s[keep].sum() / a.sigma.square().sum().clamp_min(EPS)
+    return affine(a, b, scale * (b.v @ polar @ a.v.T))
 
 
 def random_projection(w: Tensor, seed: int) -> Tensor:
@@ -161,8 +168,7 @@ def comparisons(
 ) -> dict[str, Affine]:
     a, b = spectra(x, y)
     learned = model.assemble(a, b)
-    rng = torch.Generator().manual_seed(SEED)
-    perm = torch.randperm(len(y), generator=rng)
+    _, perm = assignments(1, len(y))
     return dict(zip(ARMS, (
         learned,
         ridge(x, y),

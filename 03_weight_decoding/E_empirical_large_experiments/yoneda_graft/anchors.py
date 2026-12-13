@@ -1,4 +1,4 @@
-"""Read the frozen Rosetta bank or reconstruct it with the original samplers."""
+"""Read the frozen Rosetta bank and prepare disjoint downstream samples."""
 
 import hashlib
 import io
@@ -12,9 +12,10 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+from .revisions import ATLAS_ROSETTA_META_SHA256, verify_roster
 from .scenes import SCENES
+from .splits import SEED
 
-SEED = 20260413
 CIFAR = "uoft-cs/cifar100"
 MINDS = "PolyAI/minds14"
 COMMANDS = "google/speech_commands"
@@ -122,59 +123,14 @@ def write_clip(path: Path, clip: bytes) -> None:
     sf.write(path, resample_poly(wave, 16000, sr)[:29 * 16000], 16000)
 
 
-def stage(root: Path) -> None:
-    from huggingface_hub import HfApi
-
-    dest = root / "media"
-    dest.mkdir(parents=True, exist_ok=True)
-    api = HfApi(token=False)
-    revisions = {r: api.dataset_info(r).sha for r in (CIFAR, MINDS, COMMANDS)}
-    images = dataset(CIFAR, revisions[CIFAR], "train")
-    fine = images.features["fine_label"]
-    pools: dict[tuple[str, int], list[int]] = {}
-    for i, (label, coarse) in enumerate(zip(
-        images["fine_label"], images["coarse_label"], strict=True
-    )):
-        name = fine.int2str(label)
-        pools.setdefault(("crab" if name == "cra" else name, coarse), []).append(i)
-    speech = dataset(MINDS, revisions[MINDS], "train")
-    minds = random.Random(SEED).sample(range(len(speech)), 64)
-    clips = commands()
-    rng = random.Random(SEED)
-    rows = list(concepts())
-    for row in rows:
-        pool = pools[row["label"], row["coarse"]]
-        idx = pool.pop(rng.randrange(len(pool)))
-        path = dest / str(row["anchor_id"])
-        images[idx]["img"].save(path.with_suffix(".png"))
-        j = row["audio_index"]
-        if row["audio_repo"] == MINDS:
-            record = speech[minds[j]]
-            source = record["path"]
-            clip = record["audio"]["bytes"]
-            cue = record["transcription"]
-        else:
-            source, clip = clips[row["audio_split"]][j]
-            cue = source.split("/")[0]
-        write_clip(path.with_suffix(".wav"), clip)
-        row.update(image_index=idx, audio_source=source, audio_cue=cue,
-                   audio_sha256=digest(clip))
-    save_json(root / "rosetta_meta.json", {
-        "version": "yoneda_rosetta_v1", "seed": SEED, "anchors": rows,
-        "revisions": revisions, "speech_commands_sha256": DIGEST,
-        "image_split": "train",
-    })
-
-
-def bank(volume: Path, *, allow_stage: bool = True) -> tuple[Path, Row, str]:
+def bank(volume: Path) -> tuple[Path, Row, str]:
     root = volume / "atlas_v1"
-    if not (root / "rosetta_meta.json").is_file() or not (root / "media").is_dir():
-        root = volume / "graft_v1"
-        if not (root / "rosetta_meta.json").is_file():
-            if not allow_stage:
-                raise PermissionError("Missing gated anchors")
-            stage(root)
     raw = (root / "rosetta_meta.json").read_bytes()
+    if not (root / "media").is_dir():
+        raise FileNotFoundError(root / "media")
+    if digest(raw) != ATLAS_ROSETTA_META_SHA256:
+        raise ValueError("Unexpected Rosetta manifest digest")
+    verify_roster(root)
     meta = json.loads(raw)
     if (meta["seed"], meta["speech_commands_sha256"], meta["image_split"]) != (
         SEED, DIGEST, "train"
@@ -208,18 +164,39 @@ def check_disjoint(rows: list[Row], indices: set[str], hashes: set[str]) -> None
         seen.add(row["index"])
 
 
+def vocabularies(speech: Any, images: Any) -> dict[str, list[str]]:
+    return {
+        MINDS: [n.replace("_", " ") for n in speech.features["intent_class"].names],
+        SETS[1]: sorted(CORE),
+        SETS[2]: [n.replace("_", " ") for n in images.features["coarse_label"].names],
+    }
+
+
+def command_groups(anchors: list[Row]) -> tuple[list[str], list[str]]:
+    seen = {row["audio_cue"] for row in anchors[1::2]} & set(CORE)
+    unseen = sorted(set(CORE) - seen)
+    if unseen != ["left", "off"]:
+        raise ValueError("Unexpected command calibration split")
+    return sorted(seen), unseen
+
+
 def validate_sets(
-    tables: dict[str, list[Row]], indices: set[str], hashes: set[str],
+    tables: dict[str, list[Row]], labels: dict[str, list[str]],
+    indices: set[str], hashes: set[str],
 ) -> None:
     for task, groups, count in zip(SETS, (14, 10, 20), (10, 20, 10), strict=True):
         rows = tables[task]
         counts = Counter(row["label"] for row in rows)
         if len(counts) != groups or set(counts.values()) != {count}:
             raise ValueError(f"Unexpected class balance for {task}")
+        if len(labels[task]) != groups or set(labels[task]) != set(counts):
+            raise ValueError(f"Labels outside frozen schema for {task}")
         check_disjoint(rows, indices, hashes)
 
 
-def held_out(root: Path, media: Path, meta: Row, stamp: str) -> dict[str, list[Row]]:
+def held_out(
+    root: Path, media: Path, meta: Row, stamp: str,
+) -> tuple[dict[str, list[Row]], dict[str, list[str]]]:
     from PIL import Image
 
     path = root / "held_out.json"
@@ -236,15 +213,20 @@ def held_out(root: Path, media: Path, meta: Row, stamp: str) -> dict[str, list[R
     if path.is_file():
         cached = json.loads(path.read_text())
         if cached["stamp"] == stamp:
-            validate_sets(cached["sets"], indices | set(cached["excluded"]), hashes)
+            validate_sets(
+                cached["sets"], cached["vocabularies"],
+                indices | set(cached["excluded"]), hashes,
+            )
             for rows in cached["sets"].values():
                 for row in rows:
                     if digest((dest / row["file"]).read_bytes()) != row["file_sha"]:
                         raise ValueError("Evaluation file changed")
-            return cached["sets"]
+            return cached["sets"], cached["vocabularies"]
 
     rev = meta["revisions"]
     speech = dataset(MINDS, rev[MINDS], "train")
+    images = dataset(CIFAR, rev[CIFAR], "test")
+    labels = vocabularies(speech, images)
     excluded = random.Random(SEED).sample(range(len(speech)), 64)
     for row in anchors[::2]:
         audio = speech[excluded[row["audio_index"]]]["audio"]["bytes"]
@@ -275,7 +257,6 @@ def held_out(root: Path, media: Path, meta: Row, stamp: str) -> dict[str, list[R
             "index": name, "sha256": digest(clip), "file": file,
             "label": label, "description": label,
         })
-    images = dataset(CIFAR, rev[CIFAR], "test")
     for i in balanced(images["coarse_label"], 20, 10, set()):
         image = images[i]["img"].convert("RGB")
         file = f"test_{i}.png"
@@ -287,9 +268,11 @@ def held_out(root: Path, media: Path, meta: Row, stamp: str) -> dict[str, list[R
             "label": label.replace("_", " "),
             "description": "crab" if fine == "cra" else fine.replace("_", " "),
         })
-    validate_sets(tables, indices, hashes)
+    validate_sets(tables, labels, indices, hashes)
     for rows in tables.values():
         for row in rows:
             row["file_sha"] = digest((dest / row["file"]).read_bytes())
-    save_json(path, {"stamp": stamp, "sets": tables, "excluded": reserved})
-    return tables
+    save_json(path, {
+        "stamp": stamp, "sets": tables, "excluded": reserved, "vocabularies": labels,
+    })
+    return tables, labels

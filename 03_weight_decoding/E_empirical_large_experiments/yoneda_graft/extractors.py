@@ -164,6 +164,7 @@ def matches(path: Path, stamp: str) -> bool:
 def extract(
     root: Path, media: Path, anchors: list[Row], repo: str, revision: str,
     stamp: str, commit: Callable[[], None], tests: dict[str, list[Row]] | None = None,
+    *, require_cached: bool = False,
 ) -> dict[str, Tensor]:
     """Cache support and downstream splits independently under revision stamps."""
     key = repo.replace("/", "_")
@@ -172,6 +173,8 @@ def extract(
     items = [row for s in splits for row in tests[s]] if tests else []
     tag = json.dumps([stamp, revision, [row["file_sha"] for row in items]])
     cached = matches(file, tag)
+    if require_cached and not cached:
+        raise FileNotFoundError(f"Missing matching support cache for {repo}")
     if cached:
         tensors = load_file(file)
     else:

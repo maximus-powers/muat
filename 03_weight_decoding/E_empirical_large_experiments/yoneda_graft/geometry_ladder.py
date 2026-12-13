@@ -8,13 +8,16 @@ from torch import Tensor
 from torch.nn import functional as F
 
 from .grafter import (
+    ARMS,
     EPS,
     SEED,
     CoordinateAblation,
     SpectralAnchorGrafter,
     effective_rank,
+    ridge,
     spectra,
 )
+from .splits import assignments, partitions
 
 TARGET = "Qwen/Qwen2.5-3B-Instruct"
 BASE = "Qwen/Qwen2.5-3B"
@@ -41,11 +44,8 @@ Bank = dict[str, Tensor]
 
 
 def folds() -> Iterator[tuple[Tensor, Tensor]]:
-    rng = torch.Generator().manual_seed(SEED)
-    order = torch.randperm(128, generator=rng)
-    for test in order.chunk(4):
-        train = order[~torch.isin(order, test)]
-        yield train[torch.randperm(96, generator=rng)], test
+    for support, test in partitions():
+        yield torch.tensor(support), torch.tensor(test)
 
 
 def train(
@@ -87,23 +87,33 @@ def retrieval(pred: Tensor, reference: Tensor) -> Tensor:
 @torch.no_grad()
 def measure(
     model: SpectralAnchorGrafter, tier: int, x: Tensor, y: Tensor,
-    support: Tensor, test: Tensor,
+    support: Tensor, test: Tensor, arm: str = ARMS[0],
 ) -> dict[str, Any]:
-    a, b = spectra(x[support], y[support])
-    core = model.core(a, b)
-    sv = torch.linalg.svdvals(core)
+    if arm == ARMS[0]:
+        a, b = spectra(x[support], y[support])
+        mapping = model.assemble(a, b)
+        sv = torch.linalg.svdvals(model.core(a, b))
+    elif arm == ARMS[1]:
+        mapping = ridge(x[support], y[support])
+        # The ridge row space lies in the span of the centered source.
+        z = x[support].double()
+        basis = torch.linalg.qr((z - z.mean(0)).T, mode="reduced").Q
+        sv = torch.linalg.svdvals(mapping.weight @ basis)
+    else:
+        raise ValueError("Unknown ladder arm")
     width = min(32, x.size(1), y.size(1))
     normalized = sv / sv.norm().clamp_min(EPS)
     # The remaining singular values of the ambient operator are zero.
     spectrum = F.pad(normalized[:width], (0, max(0, width - len(sv))))
-    pred = model.assemble(a, b)(x[test])
+    pred = mapping(x[test])
     truth = y[test].double()
     departure = None
     if tier == 1:
         d = x.size(1)
-        trace = (core * (b.v.T @ a.v)).sum()
+        trace = mapping.weight.trace()
         departure = float(((sv.square().sum() + d - 2 * trace) / d).sqrt())
     return {
+        "arm": arm,
         "relative_residual": float((pred - truth).norm() / truth.norm()),
         "cosine": float(F.cosine_similarity(pred, truth).mean()),
         "r1": float(retrieval(pred, truth).mean()),
@@ -123,42 +133,76 @@ def ladder(bank: Bank) -> list[dict[str, Any]]:
             model, _ = train(sources, bank[TARGET], support)
             for tier, src, dst in PAIRS:
                 y = bank[SPEECH_TARGET if src in AUDIO else dst]
-                results.append({
-                    "tier": tier, "source": src, "target": dst, "k": k, "fold": fold,
-                    **measure(model, tier, bank[src], y, support, test),
-                })
+                for arm in ARMS[:2]:
+                    results.append({
+                        "tier": tier, "source": src, "target": dst,
+                        "k": k, "fold": fold,
+                        **measure(model, tier, bank[src], y, support, test, arm),
+                    })
     return results
 
 
+def local_indices(ids: Tensor, permutations: Tensor) -> Tensor:
+    """Translate global assignments to indices within one fixed split."""
+    inverse = torch.full((128,), -1, dtype=torch.long)
+    inverse[ids] = torch.arange(len(ids))
+    local = inverse[permutations[:, ids]]
+    if (local < 0).any():
+        raise ValueError("Assignment crossed a fold boundary")
+    return local
+
+
+def diagnostics(values: Tensor) -> dict[str, float | int]:
+    result = {}
+    for name, scores in zip(("cosine", "r1"), values.mean(1).T, strict=True):
+        hits = int((scores >= scores[0]).sum())
+        result.update({
+            name: float(scores[0]), name + "_control": float(scores[1]),
+            name + "_hits": hits, name + "_p": hits / len(scores),
+        })
+    return result
+
+
 @torch.no_grad()
-def permutation_gate(x: Tensor, y: Tensor, draws: int = 999) -> dict[str, float]:
-    """Refit the fixed initial kernel on independently permuted support rows."""
+def permutation_gate(x: Tensor, y: Tensor, draws: int = 999) -> dict[str, Any]:
+    """Use one global assignment per draw for all fits and query targets."""
+    if len(x) != 128 or len(y) != 128 or draws < 1:
+        raise ValueError("Expected 128 anchor pairs and at least one null draw")
     model = SpectralAnchorGrafter().to(x.device)
-    rng = torch.Generator().manual_seed(SEED)
-    values = x.new_zeros((draws + 1, 2), dtype=torch.float64)
+    permutations = torch.tensor(list(assignments(draws)))
+    values = x.new_empty((draws + 1, 128, 2), dtype=torch.float64)
     for train_ids, test in folds():
+        local_tr = local_indices(train_ids, permutations).to(x.device)
+        local_te = local_indices(test, permutations).to(x.device)
         a, b = spectra(x[train_ids], y[train_ids])
         z = (x[test].double() - a.mean) @ a.v
         truth = F.normalize(y[test].double())
         factor = model.kernel(a, b) * (b.norm / (a.norm + EPS))
-        perms = torch.stack([torch.arange(96)] + [
-            torch.randperm(96, generator=rng) for _ in range(draws)
-        ])
         for start in range(0, draws + 1, 32):
-            rows = b.u[perms[start:start + 32]]
+            batch = slice(start, start + 32)
+            rows = b.u[local_tr[batch]]
             core = factor * (rows.transpose(1, 2) @ a.u)
             pred = (z @ core.transpose(1, 2)) @ b.v.T + b.mean
-            sim = F.normalize(pred, dim=-1) @ truth.T
+            permuted = truth[local_te[batch]]
+            sim = F.normalize(pred, dim=-1) @ permuted.transpose(1, 2)
             diag = sim.diagonal(dim1=1, dim2=2)
-            ties = (sim >= diag.unsqueeze(-1)).sum(2).double()
-            r1 = (diag == sim.amax(2)).double() / ties
-            values[start:start + len(rows), 0] += diag.mean(1) / 4
-            values[start:start + len(rows), 1] += r1.mean(1) / 4
-    result = {}
-    for name, scores in zip(("cosine", "r1"), values.T, strict=True):
-        score, control = float(scores[0]), float(scores[1])
-        p = float((scores >= scores[0]).double().mean())
-        if not (score > control and p < 0.01):
-            raise ValueError(f"Gate failed for {name}: {score=} {control=} {p=}")
-        result.update({name: score, name + "_control": control, name + "_p": p})
-    return result
+            best = sim.amax(2, keepdim=True)
+            ties = (sim == best).sum(2).double()
+            values[batch, test, 0] = diag
+            values[batch, test, 1] = (diag == best.squeeze(2)).double() / ties
+    if not values.isfinite().all():
+        raise ValueError("Nonfinite permutation scores")
+    overall = diagnostics(values)
+    failed = []
+    for metric in ("cosine", "r1"):
+        if overall[metric] <= overall[metric + "_control"]:
+            failed.append(f"{metric} did not beat draw 1")
+        if overall[metric + "_p"] >= 0.01:
+            failed.append(f"{metric} p >= 0.01")
+    return {
+        **overall, "draws": draws, "passed": not failed, "failed_conditions": failed,
+        "per_corpus": {
+            "minds14": diagnostics(values[:, ::2]),
+            "speech_commands": diagnostics(values[:, 1::2]),
+        },
+    }
