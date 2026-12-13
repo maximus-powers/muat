@@ -154,7 +154,13 @@ def _build_modal_image() -> Any:
         modal.Image.debian_slim(python_version="3.12")
         .apt_install("git")
         .uv_pip_install(*PIP_PINS, EVALPLUS_PIN)
-        .env({"TOKENIZERS_PARALLELISM": "false", "WANDB_MODE": "disabled"})
+        .env(
+            {
+                "PYTHONHASHSEED": "0",
+                "TOKENIZERS_PARALLELISM": "false",
+                "WANDB_MODE": "disabled",
+            }
+        )
         .add_local_dir(
             str(REPO_ROOT / "model_zoo"),
             remote_path=str(REMOTE_REPO_ROOT / "model_zoo"),
