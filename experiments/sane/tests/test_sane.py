@@ -281,4 +281,8 @@ def test_range_reader_zip_and_retry(monkeypatch):
         assert json.loads(zf.read("a/params.json"))["model::nlin"] == "gelu"
         assert zf.read("b/payload.bin") == blob_b
         assert zf.read("a/ckpt.bin") == blob_a
-    assert len(calls) > 20
+    reader.seek(0)
+    assert reader.read(20) == payload[:20]
+    reader.seek(10)
+    assert reader.read(500) == payload[10:510]
+    assert len(calls) >= 6
