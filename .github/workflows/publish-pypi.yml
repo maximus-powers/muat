@@ -1,0 +1,60 @@
+name: Publish tagged Python package
+on:
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the release environment requires review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/environments/pypi" |
+            jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and (.reviewers | length > 0))'
+      - uses: astral-sh/setup-uv@v6
+      - name: Match tag to distribution and build
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_TYPE" = tag
+          case "$GITHUB_REF_NAME" in
+            behavioral-fingerprinting-v*) cd 02_behavioral_fingerprinting/behavioral-fingerprinting ;;
+            weight-decoding-v*) cd 03_weight_decoding/weight-decoding ;;
+            weight-editing-v*) cd 04_weight_editing/weight-editing ;;
+            *) exit 1 ;;
+          esac
+          python - <<'PY'
+          import os, tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          expected = f"{project['name']}-v{project['version']}"
+          if os.environ["GITHUB_REF_NAME"] != expected:
+              raise SystemExit(f"Expected release tag {expected}")
+          PY
+          uv build --out-dir "$GITHUB_WORKSPACE/dist"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distribution
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: distribution
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

@@ -20,12 +20,12 @@ pnpm zoo:encoder      # Train encoder-decoder
 pnpm zoo:rep-eng      # Run representation engineering
 
 # Development
-pnpm dev              # Run docs site in dev mode
+pnpm check            # Check the three domain packages
 pnpm build            # Build all
 pnpm lint             # Lint all (TypeScript + Python)
 ```
 
->If you're looking for the experiments directory, go to [`/model_zoo/`](/model_zoo/). This readme describes the work, there is a readme in the model zoo which explains how to run experiments.
+The research domains cover [behavioral fingerprinting](02_behavioral_fingerprinting/human-media/README.md), [weight decoding](03_weight_decoding/human-media/README.md), and [weight editing](04_weight_editing/human-media/README.md). See the [workspace instructions](AGENTS.md) for editable installs and the existing [model zoo](model_zoo/readme.md) for CLI experiments.
 
 ---
 

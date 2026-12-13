@@ -1,3 +1,6 @@
 packages:
   - "packages/*"
   - "model_zoo"
+  - "02_behavioral_fingerprinting"
+  - "03_weight_decoding"
+  - "04_weight_editing"

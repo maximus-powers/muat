@@ -2,7 +2,9 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"]
+      "dependsOn": [
+        "^build"
+      ]
     },
     "dev": {
       "cache": false,
@@ -31,6 +33,9 @@
       "cache": false
     },
     "rep-eng": {
+      "cache": false
+    },
+    "check": {
       "cache": false
     }
   }

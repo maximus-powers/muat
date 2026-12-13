@@ -1,0 +1,7 @@
+{
+  "name": "@muat/weight-decoding",
+  "private": true,
+  "scripts": {
+    "check": "ruff check weight-decoding/src weight-decoding/tests C_controlled_small_experiments && python -m pytest -q weight-decoding/tests && python C_controlled_small_experiments/adapter_reconstruction.py"
+  }
+}

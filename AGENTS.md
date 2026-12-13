@@ -7,20 +7,25 @@ A successful experiment alone establishes no theorem.
 
 ## Where to work today
 
-The Python implementation lives in `model_zoo/`. Start at `model_zoo/cli.py`
-for commands, `model_zoo/muat_lib/` for shared research code and
-`milestones/` for existing studies. Turborepo coordinates workspace tasks.
-Keep active experiments in place until all three current studies have landed.
-When paths change, update their consumers in the same change.
+Start at the numbered domain for its package, experiments, proofs and results.
+Shared dataset generation, harnesses and metrics live in `tooling/`.
+The existing CLI is `model_zoo/cli.py`. Historical `experiments/` and
+`model_zoo/` paths continue to resolve for existing callers and receipts.
 
-Use Python 3.10 or later with PyTorch, Hugging Face and the YAML configs.
-Install the workspace dependencies and run lint from the repository root.
+Install the workspace and its three empirical packages from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
-python -m pip install -r model_zoo/requirements.txt pytest matplotlib
+python -m pip install -r model_zoo/requirements.txt pytest matplotlib modal \
+  -e 02_behavioral_fingerprinting/behavioral-fingerprinting \
+  -e 03_weight_decoding/weight-decoding -e 04_weight_editing/weight-editing
+pnpm check
 pnpm lint
 ```
+
+To enable the optional pre-push check, run `git config core.hooksPath .githooks`.
+A release requires a manual workflow dispatch on the matching package version tag,
+a protected `pypi` environment with required reviewers, and PyPI Trusted Publishing.
 
 Some tests verify hashes of intermediate manifests and receipts that now
 live in Git history. A clean checkout alone lacks these fixtures. Run the
@@ -49,10 +54,9 @@ python cli.py experiment representation-engineering --config configs/rep_eng/my_
 
 ## Phase 2 layout
 
-This is the migration target after the current experiments land. Preserve
-`docs/` intact. Move shared infrastructure into `tooling/`, including the
-synthetic model zoo generator, experiment harness and shared metrics.
-Keep that directory private to the repository and exclude it from distributions.
+Preserve `docs/` intact. The shared Lean libraries live in the foundations.
+Each domain builds against them via a Lake path dependency. Keep the synthetic
+model zoo generator, experiment harness and shared metrics private in `tooling/`.
 
 ```text
 docs/

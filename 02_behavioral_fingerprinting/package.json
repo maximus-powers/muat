@@ -1,0 +1,7 @@
+{
+  "name": "@muat/behavioral-fingerprinting",
+  "private": true,
+  "scripts": {
+    "check": "ruff check behavioral-fingerprinting/src behavioral-fingerprinting/tests C_controlled_small_experiments && python -m pytest -q behavioral-fingerprinting/tests && python C_controlled_small_experiments/output_permutation.py"
+  }
+}
