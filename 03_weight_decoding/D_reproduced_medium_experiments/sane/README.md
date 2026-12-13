@@ -5,6 +5,54 @@ over the upstream arm. It also improved one-epoch warm starts, although freshly
 sampled networks performed worse. On CIFAR-100, the training-mean probe code
 gave the highest warm-start accuracy.
 
+## Functional decoding protocol (0.2.0)
+
+The tables below describe the previous comparison. The new `functional`
+mode has no reported results yet. It checks the same split digests and
+autoencoder parameter counts before accepting scores.
+
+Each zoo runs SANE first, then MUAT-Functional, MUAT-RealProbes,
+Functional-Only, Task-Shuffled, Constant-Code and Train-Fold Mean.
+MUAT-Functional is the primary comparison. MUAT-RealProbes keeps the
+conditioning alone. Functional-Only keeps the additional objective alone.
+The final three controls retain the objective while replacing the code with
+a different trajectory's code at the same epoch, ones or the training mean.
+
+The [package settings](../../weight-decoding/configs/) fix a bank of 100
+normalized CIFAR training images, ten per class for CNN3 and one per class
+for ResNet-18. The projector fits only training-network logits. It combines
+standardized logits, entropy, probability margins and classwise mean confidence.
+The 128 coordinates have a target RMS of 0.25 and zero padding beyond the
+observed rank. Joint KDE receives the paired training codes once, before
+sampling. The sampler decodes directly, so an encoder hook alone cannot
+change its draws.
+
+All arms keep the original two-view training schedule and contrastive head.
+The head requires 64 CNN tokens or 256 ResNet tokens. An auxiliary pass
+through the same encoder and decoder adds KL at temperature 2 with weight
+0.1. For CNN3 this pass decodes all 93 tokens (10,853 weights and biases)
+and executes the reconstructed classifier in evaluation mode. For ResNet-18
+it decodes all 200 classifier tokens and uses the teacher's pooled features.
+The ResNet loss also measures activation-weighted error on complete rows
+in the sampled window, using up to 32 real input patches per layer.
+These passes add computation without adding trainable parameters.
+
+Property prediction still uses all held-out checkpoints. Direct reconstruction
+scores one final checkpoint per held-out trajectory (11 networks, epoch 25
+or 60). After training-image BatchNorm refresh where applicable, the runner
+reports mean CIFAR test accuracy and top-1 agreement with the original
+network before any SGD on the reconstruction. Each completed arm replaces
+`sane-functional-<zoo>.partial.json` in the run directory and commits the volume.
+
+From the repository root, run the CPU checks first. Each GPU command
+requires approval.
+
+```sh
+modal run experiments/sane/modal_app.py --experiment sane --mode preflight
+modal run experiments/sane/modal_app.py --experiment sane --mode functional --zoo cnn --confirm-gpu-approved
+modal run experiments/sane/modal_app.py --experiment sane --mode functional --zoo resnet --confirm-gpu-approved
+```
+
 ## Reading the results
 
 This is an adapted bounded-slice use of upstream SANE kernels. Each zoo has

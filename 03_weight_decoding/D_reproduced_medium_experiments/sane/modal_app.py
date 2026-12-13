@@ -15,14 +15,15 @@ ROOT = Path(__file__).resolve().parents[3] if modal.is_local() else REMOTE
 CPU_SECONDS = 600
 GPU_SECONDS = 12600
 TREES = ("sane", "probex")
-GPU_MODES = ("reproduce", "muat", "ablations", "confirmatory")
+GPU_MODES = ("reproduce", "muat", "ablations", "confirmatory", "functional")
+DECODING = Path("03_weight_decoding/weight-decoding")
 SANE_ZOOS = ("cnn", "resnet")
 PINS = {
     "sane": "888543c3edccd97c3e113907f4988abe6efb1a83",
     "probex": "e0b29aa590a04a2443040a2704b7fdbfdcd06a68",
 }
 BUNDLES = {
-    "sane": "b4b3fd2cf9efbd4452413a587d34897ac86869df09d2f386b9d952952c006e28",
+    "sane": "0b4635b780fe7c150174f3192d31164a86dc1587706742c808c8284b5b2d37ad",
     "probex": "2aa5195a4c2f102c0e6bfe9e0e3ae2d7f8fe798c06c1b3697196a3897711a236",
 }
 
@@ -55,14 +56,21 @@ image = (
     )
 )
 for package in (
-    "02_behavioral_fingerprinting/behavioral-fingerprinting/src/behavioral_fingerprinting",
+    "02_behavioral_fingerprinting/behavioral-fingerprinting/src/"
+    "behavioral_fingerprinting",
     "03_weight_decoding/weight-decoding/src/weight_decoding",
 ):
     image = image.add_local_dir(
         str(ROOT / package), remote_path=str(REMOTE / Path(package).name),
         ignore=["**/__pycache__/**", "**/*.pyc"],
     )
-for source in ("model_zoo/muat_lib", "experiments/sane", "experiments/probex"):
+for source in (
+    "model_zoo/muat_lib",
+    "experiments/sane",
+    "experiments/probex",
+    DECODING / "configs",
+    DECODING / "tests",
+):
     image = image.add_local_dir(
         str(ROOT / source),
         remote_path=str(REMOTE / source),
@@ -123,8 +131,10 @@ def inspect_sources(root):
 def preflight():
     started = time.monotonic()
     authored, sources = inspect_sources(REMOTE)
+    functional_tests = str(DECODING / "tests/test_functional_decoding.py")
+    decoding = ["weight_decoding", functional_tests]
     commands = [
-        ["ruff", "check", "--extend-select", "E501", *authored],
+        ["ruff", "check", "--extend-select", "E501", *authored, *decoding],
         [sys.executable, "-m", "py_compile", *sources],
         [
             sys.executable,
@@ -135,6 +145,7 @@ def preflight():
             "error::RuntimeWarning",
             "experiments/sane/tests",
             "experiments/probex/tests",
+            functional_tests,
         ],
     ]
     for cmd in commands:
@@ -161,6 +172,8 @@ def evaluate(
     started = time.monotonic()
     if not confirm_gpu_approved or mode not in GPU_MODES:
         raise ValueError("Approved GPU run required")
+    if mode == "functional" and experiment != "sane":
+        raise ValueError("Functional mode requires --experiment sane")
     if mode == "confirmatory" and experiment != "probex":
         raise ValueError("Confirmatory mode requires --experiment probex")
     if zoo not in (*SANE_ZOOS, "all"):
@@ -180,7 +193,7 @@ def evaluate(
     zoos = SANE_ZOOS if zoo == "all" else (zoo,)
     for name in TREES if experiment == "both" else (experiment,):
         records = (
-            sane(mode, folder, zoos=zoos)
+            sane(mode, folder, zoos=zoos, on_commit=volume.commit)
             if name == "sane"
             else probex(mode, folder)
         )
@@ -198,6 +211,8 @@ def main(
 ):
     if experiment not in (*TREES, "both"):
         raise ValueError(experiment)
+    if mode == "functional" and experiment != "sane":
+        raise ValueError("Functional mode requires --experiment sane")
     if mode == "confirmatory" and experiment != "probex":
         raise ValueError("Confirmatory mode requires --experiment probex")
     if zoo not in (*SANE_ZOOS, "all"):

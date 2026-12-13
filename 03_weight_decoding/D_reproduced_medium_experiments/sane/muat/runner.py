@@ -9,6 +9,10 @@ import torch
 from SANE.models.def_downstream_module import DownstreamTaskLearner
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
+from weight_decoding import (
+    build_stratified_cifar_probe_bank,
+    reconstruct_subject_weights,
+)
 
 from .evaluation import (
     MODES,
@@ -20,11 +24,14 @@ from .evaluation import (
     table,
     validate_partitions,
 )
+from .protocol import FUNCTIONAL_ARMS, atomic_json, settings
 from .training import configuration, encode_subjects, generate, pretrain, summarize
 from .zoo import ARCHIVES, align, archive, index, read_subjects
 
 
 def variants(mode):
+    if mode == "functional":
+        return list(FUNCTIONAL_ARMS)
     arms = ["SANE"]
     if mode in ("muat", "ablations"):
         arms.append("MUAT")
@@ -84,19 +91,55 @@ def accuracy(model, loader, device):
     return correct / total
 
 
+@torch.no_grad()
+def refresh_bn(model, training, device):
+    if any(isinstance(m, torch.nn.BatchNorm2d) for m in model.modules()):
+        model.train()
+        for i, (x, _) in enumerate(training):
+            model(x.to(device))
+            if i == 31:
+                break
+    model.eval()
+
+
+@torch.no_grad()
+def direct_metrics(module, inputs, subjects, training, test, device):
+    """One final checkpoint per held-out trajectory, without optimizer updates."""
+    check_split("test")
+    final_epoch = max(subject.epoch for subject in subjects)
+    scores = []
+    for idx, subject in enumerate(subjects):
+        if subject.epoch != final_epoch:
+            continue
+        state = reconstruct_subject_weights(module, inputs, idx, subject.state)
+        teacher = subject.network().to(device).eval()
+        decoded = subject.network().to(device)
+        decoded.load_state_dict(state, strict=True)
+        refresh_bn(decoded, training, device)
+        correct = agreement = total = 0
+        for images, labels in test:
+            images = images.to(device)
+            output, target = decoded(images), teacher(images)
+            if not output.isfinite().all() or not target.isfinite().all():
+                raise ValueError("Nonfinite direct reconstruction or teacher")
+            prediction = output.argmax(1)
+            correct += (prediction.cpu() == labels).sum().item()
+            agreement += (prediction == target.argmax(1)).sum().item()
+            total += len(labels)
+        scores.append((correct / total, agreement / total))
+    acc, agree = np.mean(scores, axis=0)
+    return {
+        "reconstructed accuracy": float(acc),
+        "teacher agreement": float(agree),
+    }
+
+
 def warm_start(network, states, training, test, device):
     raw, tuned = [], []
     for state in states:
         model = network().to(device)
         model.load_state_dict(state, strict=True)
-        model.train()
-        # Refresh generated BN buffers only on training images.
-        if any(isinstance(m, torch.nn.BatchNorm2d) for m in model.modules()):
-            with torch.no_grad():
-                for i, (x, _) in enumerate(training):
-                    model(x.to(device))
-                    if i == 31:
-                        break
+        refresh_bn(model, training, device)
         raw.append(accuracy(model, test, device))
         model.train()
         optimizer = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9)
@@ -142,9 +185,9 @@ def fit_properties(features, train, held, val):
     return predict
 
 
-def fit_arm(train, val, arm, config):
+def fit_arm(train, val, arm, config, probes=None):
     seed_all()
-    data = encode_subjects(train, arm, config)
+    data = encode_subjects(train, arm, config, probes=probes)
     module = pretrain(data, config, arm)
     features, anchors = summarize(module, data, anchors=8)
     validation = encode_subjects(val, arm, config, data)
@@ -154,10 +197,16 @@ def fit_arm(train, val, arm, config):
     return module, data, ridge, samples
 
 
-def run_zoo(data, name, mode, folder, device):
+def run_zoo(data, name, mode, folder, device, on_commit=None):
     resnet = name == "resnet"
     config = configuration(resnet, device)
+    functional = mode == "functional"
     files, parts = index(data, name)
+    split = validate_partitions(parts)
+    if functional:
+        config["functional"] = spec = settings(name)
+        if split != spec["split_sha256"]:
+            raise ValueError("Unexpected trajectory split")
     seed_all()
     train = read_subjects(data, files, parts, "train")
     val = read_subjects(data, files, parts, "val")
@@ -166,6 +215,16 @@ def run_zoo(data, name, mode, folder, device):
     training = cifar(folder, resnet, True)
     test = []
     counts, scores = {}, {}
+    probes = None
+
+    def fit():
+        nonlocal probes
+        if functional and arm != "SANE" and probes is None:
+            probes, _, bank_hash = build_stratified_cifar_probe_bank(
+                training.dataset, spec["per_class"], spec["num_classes"], spec["seed"]
+            )
+            config["bank_sha256"] = bank_hash
+        return fit_arm(train, val, arm, config, probes)
 
     def score(frozen):
         module, tokens, ridge, states = frozen
@@ -181,12 +240,17 @@ def run_zoo(data, name, mode, folder, device):
             values = regression(targets[:, i], predictions[:, i])
             metrics.update({f"{label} {k}": v for k, v in values.items()})
         counts[arm] = sum(p.numel() for p in module.parameters())
+        if functional and counts[arm] != spec["parameters"]:
+            raise ValueError("Unexpected SANE capacity")
         seed_all()
-        metrics.update(
-            warm_start(
-                train[0].network, states, training, cifar(folder, resnet, False), device
+        loader = cifar(folder, resnet, False)
+        metrics.update(warm_start(train[0].network, states, training, loader, device))
+        if functional:
+            seed_all()
+            metrics.update(
+                direct_metrics(module, inputs, test, training, loader, device)
             )
-        )
+
         return metrics
 
     has_gauge = resnet or any(
@@ -194,6 +258,19 @@ def run_zoo(data, name, mode, folder, device):
     )
     meta_varies = len({tuple(s.metadata()) for s in train}) > 1
     skipped = {}
+    primary = "MUAT-Functional" if functional else "MUAT"
+
+    def record():
+        return {
+            "table": table(published(name), scores, "SANE", primary),
+            "parameters": counts,
+            "skipped_arms": skipped,
+            "config": config,
+            "subjects": parts,
+            "split_sha256": split,
+            "source": ARCHIVES[name],
+        }
+
     for arm in variants(mode):
         if arm == "M2" and not has_gauge:
             skipped[arm] = "non-homogeneous GELU activation"
@@ -201,29 +278,25 @@ def run_zoo(data, name, mode, folder, device):
         if arm == "Hyperparameter Metadata" and not meta_varies:
             skipped[arm] = "constant metadata across single-epoch seed zoo"
             continue
-        scores[arm] = fit_then_score(lambda: fit_arm(train, val, arm, config), score)
+        scores[arm] = fit_then_score(fit, score)
+        partial = Path(folder) / f"sane-{mode}-{name}.partial.json"
+        atomic_json(partial, {name: record()})
+        if on_commit is not None:
+            on_commit()
         gc.collect()
         torch.cuda.empty_cache()
     if len(set(counts.values())) != 1:
         raise ValueError("Unmatched SANE capacity")
-    return {
-        "table": table(published(name), scores, "SANE", "MUAT"),
-        "parameters": counts,
-        "skipped_arms": skipped,
-        "config": config,
-        "subjects": parts,
-        "split_sha256": validate_partitions(parts),
-        "source": ARCHIVES[name],
-    }
+    return record()
 
 
-def run(mode, folder, device="cuda", zoos=("cnn", "resnet")):
+def run(mode, folder, device="cuda", zoos=("cnn", "resnet"), on_commit=None):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     results = {}
     for name in zoos:
         with archive(name, folder) as data:
-            results[name] = run_zoo(data, name, mode, folder, device)
+            results[name] = run_zoo(data, name, mode, folder, device, on_commit)
         save_report(folder, f"sane-{mode}", results)
     return results
 

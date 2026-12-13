@@ -10,6 +10,7 @@ from SANE.sampling.sample_models import sample_models
 from torch.distributed.algorithms._checkpoint.checkpoint_wrapper import (
     checkpoint_wrapper,
 )
+from weight_decoding import conditioned_sample_models
 
 from experiments.sane.muat_dropin import (
     canonicalize,
@@ -21,6 +22,7 @@ from experiments.sane.muat_dropin import (
 )
 
 from .evaluation import panel
+from .functional import Observations, calibrate, functional_penalty
 from .zoo import permuted
 
 
@@ -58,6 +60,7 @@ class Tokens:
     factors: list
     stats: tuple
     augmented: torch.Tensor | None = None
+    observations: Observations | None = None
 
 
 def normalize(x, mask, pos, stats=None):
@@ -75,10 +78,23 @@ def normalize(x, mask, pos, stats=None):
     return ((x - mu[layers, None]) / sigma[layers, None]) * mask, stats
 
 
-def encode_subjects(subjects, arm, config, train=None):
+def encode_subjects(subjects, arm, config, train=None, probes=None):
     width = config["ae:i_dim"]
     rng = torch.Generator().manual_seed(32)
-    images = panel(count=16).to(config["device"])
+    functional = "functional" in config
+    pooled = []
+    capture = (
+        functional
+        and train is None
+        and arm not in ("SANE", "MUAT-RealProbes")
+        and "fc.weight" in subjects[0].state
+    )
+    if not functional:
+        images = panel(count=16).to(config["device"])
+    elif arm != "SANE":
+        images = (
+            probes.to(config["device"]) if train is None else train.observations.images
+        )
     tokens, alternate, outputs, factors = [], [], [], []
     for item in subjects:
         model = item.network()
@@ -86,7 +102,10 @@ def encode_subjects(subjects, arm, config, train=None):
             canonicalize(model)
         if arm != "SANE":
             logits, inputs = sense(
-                model.to(images.device), images, arm == "Pullback" and train is None
+                model.to(images.device),
+                images,
+                capture or (arm == "Pullback" and train is None),
+                penultimate=pooled if capture else None,
             )
             outputs.append(logits)
             factors.append(inputs)
@@ -103,7 +122,12 @@ def encode_subjects(subjects, arm, config, train=None):
     if alternate:
         augmented, _ = normalize(torch.stack(alternate), mask, pos, stats)
     code = None
-    if outputs:
+    observations = None
+    if outputs and functional:
+        observations, code = calibrate(
+            subjects, arm, config, train, images, outputs, pooled
+        )
+    elif outputs:
         code = project(torch.stack(outputs), config["ae:lat_dim"])
         if arm == "Constant-Code":
             code = torch.ones_like(code)
@@ -116,7 +140,7 @@ def encode_subjects(subjects, arm, config, train=None):
         elif arm == "Hyperparameter Metadata":
             metadata = torch.tensor([s.metadata() for s in subjects]).float()
             code = project(metadata, config["ae:lat_dim"])
-    return Tokens(x, mask, pos, code, factors, stats, augmented)
+    return Tokens(x, mask, pos, code, factors, stats, augmented, observations)
 
 
 def pretrain(data, config, arm):
@@ -149,7 +173,12 @@ def pretrain(data, config, arm):
 
             code = None if data.code is None else data.code[indices]
             penalty = None
-            if arm == "Pullback":
+            clean_target = None
+            if data.observations is not None and arm != "MUAT-RealProbes":
+                penalty = partial(functional_penalty, module, data, indices, starts)
+                if data.observations.penultimate is not None:
+                    clean_target = data.x[indices[:, None], rows].to(module.device)
+            elif arm == "Pullback":
                 penalty = partial(
                     window_loss,
                     positions=data.pos,
@@ -157,7 +186,9 @@ def pretrain(data, config, arm):
                     scales=data.stats[1],
                     starts=starts.tolist(),
                 )
-            with condition(module, code), reconstruction(module, penalty):
+            with condition(module, code), reconstruction(
+                module, penalty, clean_target=clean_target
+            ):
                 perf = module.train_step(
                     view(data.augmented), mask, pos, view(data.x), mask, pos
                 )
@@ -169,10 +200,10 @@ def pretrain(data, config, arm):
 
 
 @torch.no_grad()
-def embedding(module, data, index):
+def embedding(module, data, index, *, raw=False):
     """Encode every weight, including the final partial window."""
     window = module.config["training::windowsize"]
-    code = None if data.code is None else data.code[index : index + 1]
+    code = None if raw or data.code is None else data.code[index : index + 1]
     result = []
     with condition(module, code):
         for x, pos in zip(
@@ -198,9 +229,12 @@ def embedding(module, data, index):
 def summarize(module, data, anchors=0):
     summaries, samples = [], []
     for i in range(len(data.x)):
-        z = embedding(module, data, i)
+        raw = i < anchors and data.code is not None and data.observations is not None
+        z = embedding(module, data, i, raw=raw)
         if i < anchors:
             samples.append(z)
+        if raw:
+            z = z + data.code[i]
         summaries.append(z.mean(0))
     return torch.stack(summaries), samples
 
@@ -211,8 +245,13 @@ def generate(module, data, anchors, reference):
     stride = window // 2
     remainder = len(data.pos) % stride
     halo = min(window // 4, remainder or stride)
-    states = sample_models(
-        ae_model=module,
+    gen_code = None
+    if data.observations is not None and data.code is not None:
+        gen_code = data.code[: len(anchors)]
+    states = conditioned_sample_models(
+        module,
+        gen_code,
+        sampler=sample_models,
         checkpoint_ref=reference,
         repetitions=2,
         anchor_z=torch.stack(anchors),

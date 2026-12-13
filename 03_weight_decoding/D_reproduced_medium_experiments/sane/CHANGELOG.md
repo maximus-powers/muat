@@ -2,6 +2,10 @@
 
 ## 0.2.0
 
+- Added an opt-in functional decoding comparison with real CIFAR training
+  probes, train-only calibration, direct reconstruction metrics and an
+  atomic progress receipt after each arm. Results are pending.
+
 - Completed the bounded upstream SANE evaluation on 64 CIFAR-100 ResNet-18
   trajectories (44 / 9 / 11). Two KDE draws per arm were scored after
   BatchNorm refresh and again after one SGD epoch. Train-Fold Mean fixes
