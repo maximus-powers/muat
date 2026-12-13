@@ -263,7 +263,6 @@ def compute_answer_only_kl_and_nll(
 
     Fails closed if any example in the batch has zero valid response tokens.
     """
-    import torch
     import torch.nn.functional as F
 
     # Standard causal LM shift: logits[..., :-1, :] predict labels[..., 1:].
