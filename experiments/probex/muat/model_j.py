@@ -12,6 +12,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -113,14 +114,18 @@ def select(rows, family, split, count):
     return sorted(rows, key=lambda r: digest([REVISION, r["hf_model_id"]]))[:count]
 
 
-def official_rows(family, split):
+def parquet_rows(family, split):
     import pyarrow.parquet as pq
 
     check_split(split)
     path = f"{family}/{split}-00000-of-00001.parquet"
     url = f"{HUB}/datasets/ProbeX/Model-J/resolve/{REVISION}/{path}"
     raw = read_url_bytes(url, timeout=60, max_bytes=PARQUET_LIMIT)
-    rows = pq.read_table(io.BytesIO(raw)).to_pylist()
+    return pq.read_table(io.BytesIO(raw)).to_pylist()
+
+
+def official_rows(family, split):
+    rows = parquet_rows(family, split)
     return select(rows, family, split, COUNTS[split])
 
 
@@ -175,6 +180,12 @@ def extract(model, state, layer, family, images, device):
         raise ValueError("Expected a complete discriminative model")
     model.load_state_dict(state, strict=True)
     model.to(device).eval()
+    response = generic_response(model, images, device)
+    return matrix(state[layer], family), response
+
+
+@torch.no_grad()
+def generic_response(model, images, device):
     logits = []
     for x in images.split(16):
         output = model(x.to(device))
@@ -183,7 +194,7 @@ def extract(model, state, layer, family, images, device):
     response = torch.cat(logits).sort(dim=-1).values
     if not response.isfinite().all():
         raise ValueError("Nonfinite panel responses")
-    return matrix(state[layer], family), response
+    return response
 
 
 @torch.no_grad()
@@ -210,7 +221,7 @@ def extract_all(model, state, layer, family, images, banks, device):
 
 @functools.lru_cache(maxsize=1)
 def probe_banks(per_class=PER_CLASS, size=224):
-    """Concept images and the matched noise control, built once per process."""
+    """Cache the concept images and matched noise control."""
     concept, metadata = load_concept_probe_bank(per_class, size)
     noise = noise_concept_panel(size, count=len(concept))
     metadata = {
@@ -220,7 +231,8 @@ def probe_banks(per_class=PER_CLASS, size=224):
     return {"concept": concept, "noise": noise}, metadata
 
 
-def read_subject(row, images, device, banks=None):
+@contextmanager
+def verified_subject(row):
     from transformers import (
         ResNetConfig,
         ResNetForImageClassification,
@@ -244,16 +256,16 @@ def read_subject(row, images, device, banks=None):
     with tempfile.TemporaryDirectory(dir="/tmp") as tmp:
         path = Path(tmp) / "model.safetensors"
         download(f"{prefix}/{path.name}", path, lfs["size"], lfs["sha256"])
+        record = {"id": repo, "revision": revision, "sha256": lfs["sha256"]}
+        yield cls(cfg.from_dict(config)), load_file(path), record
+
+
+def read_subject(row, images, device, banks=None):
+    family = row["subset"]
+    with verified_subject(row) as (model, state, record):
         w, response, prints = extract_all(
-            cls(cfg.from_dict(config)),
-            load_file(path),
-            LAYERS[family],
-            family,
-            images,
-            banks or {},
-            device,
+            model, state, LAYERS[family], family, images, banks or {}, device
         )
-    record = {"id": repo, "revision": revision, "sha256": lfs["sha256"]}
     return w, response, prints, record
 
 

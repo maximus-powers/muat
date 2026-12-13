@@ -92,8 +92,10 @@ Both receipts are named `sane-ablations.json`. Each digest below is SHA-256.
 
 Before the first client disconnected, in-memory ResNet test scoring had begun
 for at least SANE, MUAT, M2 and Pullback. No ResNet results from that invocation
-were persisted, returned or used. The second invocation changed only the zoo
-selector and completed ResNet evaluation under the unchanged protocol.
+were persisted, returned or used. For the second invocation, commit
+`335ddc38` added the `--zoo` CLI selector and raised the Modal worker timeout
+(`GPU_SECONDS`) from 7,200 to 12,600 seconds. All scientific settings, splits,
+arms and seeds stayed unchanged.
 
 ---
 
