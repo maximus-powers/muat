@@ -132,11 +132,17 @@ def restore_conditioning(
     }
 
 
-def restore_hypermod(model: Any, seed: int, path: Path) -> Any:
+def restore_hypermod(
+    model: Any, seed: int, path: Path, *, bind_head_order: bool = False
+) -> Any:
     state = _load_state(path)
-    hypermod = create_model(model, seed)
     order = checkpoint_module_order(state)
-    if {name: i for i, name in enumerate(order)} != dict(hypermod.module_to_int):
+    saved = {name: i for i, name in enumerate(order)}
+    if bind_head_order:
+        hypermod = create_model(model, seed, module_order=saved)
+    else:
+        hypermod = create_model(model, seed)
+    if saved != dict(hypermod.module_to_int):
         raise ValueError(f"Checkpoint head order mismatch in {path}.")
     hypermod.load_state_dict(state, strict=True)
     return hypermod.eval()
