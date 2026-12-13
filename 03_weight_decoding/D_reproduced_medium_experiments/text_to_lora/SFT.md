@@ -2,7 +2,9 @@
 
 This protocol tests whether the generated adapters distinguish unseen task
 families. The [previous experiment](README.md#functional-sft-medium-swap-020)
-did not clear the development gate. This protocol has no reported results yet.
+did not clear the development gate. The [0.3.0 development results](README.md#behavioral-probes-in-functional-sft-030)
+cover five evaluated arms. The decision arm failed the assignment test,
+and no downstream items were scored.
 
 ## What changes
 
