@@ -11,10 +11,14 @@ This local Space is staged for review. Launch `python app.py` in an
 environment with the dependencies from `requirements.txt`. No model,
 dataset, token or GPU is required.
 
-The viewer checks its own directory for `yoneda_graft_summary.json`.
-Without it, every chart and answer is illustrative. The bundled sample
-has `sample: true` and the app displays **Illustrative sample only. No
-measured results loaded.** A measured report must declare `sample: false`.
+The viewer loads the bundled measured report
+[`yoneda_graft_summary.json`](yoneda_graft_summary.json) (`sample: false`,
+SHA-256 `cc69626519e54383e5f08700f7795fe8ff536ada275f8e2e95ac48573f06ece5`)
+by default; see the [study report](../../03_weight_decoding/E_empirical_large_experiments/yoneda_graft/)
+for the 128-anchor paired calibration protocol and findings. If the
+measured summary is removed, the app falls back to `sample_graft_data.json`
+(`sample: true`) and displays **Illustrative sample only. No measured
+results loaded.**
 
 - Compare eight arms by teacher-forced label accuracy. The mean-latent
   control uses eight prefix tokens. Prompt-only decoding uses none, so
