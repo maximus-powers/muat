@@ -1,0 +1,94 @@
+--- a/README.md
++++ b/README.md
+@@ -1,3 +1,12 @@
++# SANE on CIFAR model zoos
++
++See [the full-weight experiment protocol](UPSTREAM_ORIGIN.md) for the pinned
++source, setup, commands and interpretation of published results. The shared
++[driver](../sane/modal_app.py) writes Markdown tables and JSON manifests to
++the experiment volume. Use the protocol for this source-only snapshot.
++
++---
++
+ ![Overview of the SANE approach](assets/approach_overview.png)
+ 
+ # SANE: Scalable and Versatile Weight Space Learning
+--- a/experiments/cnn-cifar10/pretrain_sane_cifar10_cnn.py
++++ b/experiments/cnn-cifar10/pretrain_sane_cifar10_cnn.py
+@@ -1,3 +1,11 @@
++import sys
++
++if __name__ == "__main__" and "--mode" in sys.argv:
++    from experiments.sane.muat.runner import main as run_experiment
++
++    run_experiment('cnn')
++    raise SystemExit
++
+ import logging
+ 
+ logging.basicConfig(level=logging.INFO)
+--- a/experiments/cnn-cifar10/property_prediction_cifar10_cnn.py
++++ b/experiments/cnn-cifar10/property_prediction_cifar10_cnn.py
+@@ -172,7 +172,7 @@
+ ds_test = torch.load(ds_path.joinpath("dataset_test.pt"))
+ ds_val = torch.load(ds_path.joinpath("dataset_val.pt"))
+ 
+-%%
++# %%
+ ## Baseline 1: lq
+ logging.info("compute LQ baseline")
+ dstk = DownstreamTaskLearner()
+@@ -191,7 +191,7 @@
+ update_json_with_results(results_json_path, performance_lq)
+ 
+ 
+-%%
++# %%
+ # AE
+ logging.info("compute AE performance")
+ 
+--- a/experiments/resnet18-cifar100/pretrain_sane_cifar100_resnet18.py
++++ b/experiments/resnet18-cifar100/pretrain_sane_cifar100_resnet18.py
+@@ -1,3 +1,11 @@
++import sys
++
++if __name__ == "__main__" and "--mode" in sys.argv:
++    from experiments.sane.muat.runner import main as run_experiment
++
++    run_experiment('resnet')
++    raise SystemExit
++
+ import logging
+ 
+ logging.basicConfig(level=logging.INFO)
+--- a/experiments/resnet18-cifar100/property_prediction_cifar100_resnet18.py
++++ b/experiments/resnet18-cifar100/property_prediction_cifar100_resnet18.py
+@@ -172,7 +172,7 @@
+ ds_test = torch.load(ds_path.joinpath("dataset_test.pt"))
+ ds_val = torch.load(ds_path.joinpath("dataset_val.pt"))
+ 
+-%%
++# %%
+ ## Baseline 1: lq
+ logging.info("compute LQ baseline")
+ dstk = DownstreamTaskLearner()
+@@ -191,7 +191,7 @@
+ update_json_with_results(results_json_path, performance_lq)
+ 
+ 
+-%%
++# %%
+ # AE
+ logging.info("compute AE performance")
+ 
+--- a/src/SANE/datasets/dataset_auxiliaries.py
++++ b/src/SANE/datasets/dataset_auxiliaries.py
+@@ -2,8 +2,6 @@
+ import copy
+ import collections
+ 
+-import ray
+-from .progress_bar import ProgressBar
+ import json
+ 
+ import logging
