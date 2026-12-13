@@ -1,0 +1,39 @@
+{
+  "bank": "yoneda_rosetta_v1",
+  "sample": true,
+  "metrics": {},
+  "models": [
+    {
+      "slug": "Example vision", "family": "ViT", "modality": "vision",
+      "x": 0.5, "y": 0.7, "embedding": [0.5, 0.7],
+      "quantization": "fp32", "specialist_tag": "base"
+    },
+    {
+      "slug": "Example text", "family": "BERT", "modality": "text",
+      "x": 0.3, "y": 0.4, "embedding": [0.3, 0.4],
+      "quantization": "fp32", "specialist_tag": "base"
+    },
+    {
+      "slug": "Example speech", "family": "Whisper", "modality": "audio",
+      "x": -0.4, "y": 0.3, "embedding": [-0.4, 0.3],
+      "quantization": "fp32", "specialist_tag": "base"
+    },
+    {
+      "slug": "Example language", "family": "Qwen", "modality": "llm",
+      "x": -0.5, "y": 0.8, "embedding": [-0.5, 0.8],
+      "quantization": "nf4", "specialist_tag": "instruct"
+    }
+  ],
+  "curves": [
+    {
+      "tier": "all", "k": 8, "strategy": "d_optimal", "mode": "dual",
+      "rho": 0.2, "partial_r2": -0.2, "effective_rank": 5,
+      "max_concept_to_panel_distance": 2.5
+    },
+    {
+      "tier": "all", "k": 256, "strategy": "d_optimal", "mode": "dual",
+      "rho": 0.3, "partial_r2": 0.1, "effective_rank": 90,
+      "max_concept_to_panel_distance": 0.0
+    }
+  ]
+}

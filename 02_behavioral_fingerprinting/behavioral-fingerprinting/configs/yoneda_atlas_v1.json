@@ -1,0 +1,12 @@
+{
+  "bank": "yoneda_rosetta_v1",
+  "seed": 20260413,
+  "probe_counts": [8, 16, 32, 64, 128, 256],
+  "modes": ["relational_only", "absolute_only", "dual"],
+  "selectors": ["random", "stratified", "d_optimal"],
+  "random_seeds": 10,
+  "permutations": 10000,
+  "training_steps": 24,
+  "ridge": 0.01,
+  "minimum_conditions": 120
+}
