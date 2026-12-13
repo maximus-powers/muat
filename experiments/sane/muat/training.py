@@ -133,10 +133,11 @@ def pretrain(data, config, arm):
     rng = torch.Generator().manual_seed(config["seed"])
     for _ in range(config["training::epochs_train"]):
         order = torch.randperm(len(data.x), generator=rng)
-        padded = order.repeat(1 + batch // len(order))[: steps * batch]
+        repeats = (steps * batch + len(order) - 1) // len(order)
+        padded = order.repeat(repeats)[: steps * batch]
         for indices in padded.split(batch):
             starts = torch.randint(
-                data.x.size(1) - window + 1, (batch,), generator=rng
+                data.x.size(1) - window + 1, (len(indices),), generator=rng
             )
             rows = starts[:, None] + torch.arange(window)
             mask = data.mask[rows].to(module.device)

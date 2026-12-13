@@ -177,7 +177,8 @@ def archive(name, folder):
     url = "https://zenodo.org/records/" + path
     size = verify_zenodo_record(path, expected)
     if size > FULL_DOWNLOAD_LIMIT:
-        with ZipFile(RangeReader(url, size)) as data:
+        chunk = RANGE_CHUNK if size > 10 * 1024**3 else 512 * 1024
+        with ZipFile(RangeReader(url, size, chunk_size=chunk)) as data:
             yield data
         return
     with tempfile.TemporaryDirectory(dir="/tmp") as tmp:

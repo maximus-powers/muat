@@ -70,9 +70,11 @@ def test_token_round_trip(resnet):
 
 @pytest.mark.parametrize("arm", ["SANE", "MUAT", "M2", "Pullback"])
 def test_real_training_step(subjects, config, arm):
-    data = training.encode_subjects(subjects, arm, config)
-    initial = training.AEModule({**config, "training::steps_per_epoch": 2})
-    module = training.pretrain(data, config, arm)
+    five = subjects + [subjects[0]]
+    data = training.encode_subjects(five, arm, config)
+    cfg = {**config, "trainset::batchsize": 4}
+    initial = training.AEModule({**cfg, "training::steps_per_epoch": 2})
+    module = training.pretrain(data, cfg, arm)
     assert isinstance(module.model, AE)
     assert not torch.equal(
         initial.model.tokenizer.weight, module.model.tokenizer.weight
@@ -82,7 +84,7 @@ def test_real_training_step(subjects, config, arm):
     )
     assert module.scheduler.last_epoch == 4
     features, _ = training.summarize(module, data)
-    assert features.shape == (4, 8) and features.isfinite().all()
+    assert features.shape == (5, 8) and features.isfinite().all()
 
 
 def test_sampling_and_warm_start(subjects, config):
