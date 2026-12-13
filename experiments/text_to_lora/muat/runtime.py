@@ -84,13 +84,54 @@ def install_optional_import_stubs() -> list[str]:
     return installed
 
 
-def prefer_sdpa_attention() -> None:
-    """Load vendored models with SDPA attention instead of `flash_attention_2`.
+GTE_ENCODER_REPO = "Alibaba-NLP/gte-large-en-v1.5"
+# Pre-2026-11-21 revision matching Sakana's 2024-2025 training & transformers 4.46.2
+# (`64398e60` on 2026-11-21 changed main to a transformers>=5.23 `gte` model_type).
+GTE_ENCODER_REVISION = "104333d6af6f97649377c2afbde10a7704870c7b"
+GTE_REMOTE_CODE_REVISION = "40ced75c3017eb27626c9d4ea981bde21a2662f4"
 
-    The vendored `get_model_and_tokenizer` defaults to flash attention, which
-    needs a separately compiled wheel. Wrapping the bound names keeps every
-    other loader argument unchanged.
-    """
+
+def pin_gte_encoder_revision() -> None:
+    """Pin `Alibaba-NLP/gte-large-en-v1.5` to its 2024-2025 `NewModel` revision."""
+    import torch
+    from hyper_llm_modulator import hyper_modulator
+    from hyper_llm_modulator.utils import model_loading
+    from hyper_llm_modulator.utils.pooling import get_pooling_fn
+    from hyper_llm_modulator.utils.preprocessing import add_full_stop
+    from transformers import AutoModel, AutoTokenizer
+
+    original = model_loading.get_emb_model_and_fns
+    if getattr(original, "_muat_gte_pinned", False):
+        return
+
+    @functools.wraps(original)
+    def _emb_loader(emb_model_name: str, device: Any) -> Any:
+        if emb_model_name != GTE_ENCODER_REPO:
+            return original(emb_model_name, device)
+        emb_model = AutoModel.from_pretrained(
+            emb_model_name,
+            revision=GTE_ENCODER_REVISION,
+            code_revision=GTE_REMOTE_CODE_REVISION,
+            device_map=device,
+            torch_dtype=torch.float32,
+            trust_remote_code=True,
+        ).eval()
+        emb_tokenizer = AutoTokenizer.from_pretrained(
+            emb_model_name,
+            revision=GTE_ENCODER_REVISION,
+        )
+        if emb_tokenizer.pad_token_id is None:
+            emb_tokenizer.pad_token_id = emb_tokenizer.eos_token_id
+        return emb_model, emb_tokenizer, add_full_stop, get_pooling_fn("cls")
+
+    _emb_loader._muat_gte_pinned = True  # type: ignore[attr-defined]
+    model_loading.get_emb_model_and_fns = _emb_loader
+    hyper_modulator.get_emb_model_and_fns = _emb_loader
+
+
+def prefer_sdpa_attention() -> None:
+    """Load vendored models with SDPA attention and pinned GTE revision."""
+    pin_gte_encoder_revision()
     from hyper_llm_modulator import hyper_modulator
     from hyper_llm_modulator import utils as hlm_utils
     from hyper_llm_modulator.utils import model_loading

@@ -202,11 +202,42 @@ def test_verified_scorers_reject_overlap_false_positives() -> None:
     assert score_verified(
         KIND_NUMERIC, r"\boxed{\frac{1}{2}}", {"reference": "0.5"}
     ) == 1.0
+    assert score_verified(
+        KIND_NUMERIC, r"\boxed{\frac{1}{2}", {"reference": "2"}
+    ) == 0.0
+    assert score_verified(
+        KIND_NUMERIC, r"\boxed{\frac{1}{2}", {"reference": "0.5"}
+    ) == 0.0
     assert score_verified(KIND_NUMERIC, "1,2", {"reference": "12"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "1 2", {"reference": "12"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "1+2", {"reference": "2"}) == 0.0
+    assert score_verified(KIND_NUMERIC, "1+2", {"reference": "3"}) == 0.0
+    assert score_verified(
+        KIND_NUMERIC, "Answer: 12 or 13", {"reference": "13"}
+    ) == 0.0
+    assert score_verified(
+        KIND_NUMERIC, "The answer is -5", {"reference": "+5"}
+    ) == 0.0
+    assert score_verified(
+        KIND_NUMERIC, "The answer is -5", {"reference": "-5"}
+    ) == 1.0
+    assert score_verified(
+        KIND_NUMERIC, "Final answer: -5", {"reference": "-5"}
+    ) == 1.0
+    assert score_verified(KIND_NUMERIC, "worked\n####", {"reference": "5"}) == 0.0
     assert score_verified(KIND_NUMERIC, "1,234", {"reference": "1234"}) == 1.0
     assert score_verified(
         KIND_EXACT, "return x", {"reference": "return x()"}
     ) == 0.0
+    assert score_verified(
+        KIND_EXACT, "worked\n####", {"reference": "worked"}
+    ) == 0.0
+    assert score_verified(
+        KIND_EXACT, "The answer is -5", {"reference": "+5"}
+    ) == 0.0
+    assert score_verified(
+        KIND_EXACT, "The answer is -5", {"reference": "-5"}
+    ) == 1.0
     exact_gold = {"reference": "return x + y"}
     assert score_verified(KIND_EXACT, "return x - y", exact_gold) == 0.0
     code_gold = {

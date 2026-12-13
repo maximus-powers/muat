@@ -186,6 +186,35 @@ def _verify_real_sni_default_configs() -> dict[str, Any]:
     return checked
 
 
+def _verify_pinned_gte_config_and_tokenizer() -> dict[str, Any]:
+    """Verify pinned GTE `NewModel` config + tokenizer load under transformers 4.46."""
+    from transformers import AutoConfig, AutoTokenizer
+
+    from .runtime import (
+        GTE_ENCODER_REPO,
+        GTE_ENCODER_REVISION,
+        GTE_REMOTE_CODE_REVISION,
+    )
+
+    cfg = AutoConfig.from_pretrained(
+        GTE_ENCODER_REPO,
+        revision=GTE_ENCODER_REVISION,
+        code_revision=GTE_REMOTE_CODE_REVISION,
+        trust_remote_code=True,
+    )
+    tok = AutoTokenizer.from_pretrained(GTE_ENCODER_REPO, revision=GTE_ENCODER_REVISION)
+    if int(cfg.hidden_size) != 1024:
+        raise RuntimeError(f"Unexpected GTE hidden_size: {cfg.hidden_size}")
+    return {
+        "repo": GTE_ENCODER_REPO,
+        "revision": GTE_ENCODER_REVISION,
+        "code_revision": GTE_REMOTE_CODE_REVISION,
+        "model_type": str(cfg.model_type),
+        "hidden_size": int(cfg.hidden_size),
+        "vocab_size": len(tok),
+    }
+
+
 def vllm_preflight_job() -> dict[str, Any]:
     """Python 3.11 `vllm==0.5.4` stack, upstream loader, and real asset checks."""
     import tempfile
@@ -224,6 +253,7 @@ def vllm_preflight_job() -> dict[str, Any]:
     )
     with tempfile.TemporaryDirectory(prefix="t2l_py311_check_", dir="/tmp") as tmp:
         meta_check = _verify_real_released_checkpoint_meta(Path(tmp))
+    gte_check = _verify_pinned_gte_config_and_tokenizer()
     sni_check = _verify_real_sni_default_configs()
     return {
         "python": f"{sys.version_info.major}.{sys.version_info.minor}",
@@ -235,6 +265,7 @@ def vllm_preflight_job() -> dict[str, Any]:
         },
         "py311_pytest_summary": pytest_out.splitlines()[-1] if pytest_out else "",
         "released_checkpoint_meta": meta_check,
+        "pinned_gte_encoder": gte_check,
         "sni_default_config_fit_smoke": sni_check,
         "elapsed_sec": round(time.time() - t0, 3),
     }

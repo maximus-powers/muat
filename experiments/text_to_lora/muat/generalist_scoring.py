@@ -84,17 +84,17 @@ FAMILY_SCORER_BINDINGS: dict[str, str] = {
     "knowledge_work_if:torque": KIND_EXACT,
 }
 
-_INT_GROUPED = r"(?:\d{1,3}(?:,\d{3})+|\d+)"
-_RAT_BODY = rf"[-+]?{_INT_GROUPED}(?:\.\d+)?(?:/[-+]?{_INT_GROUPED})?"
-_NUM_TOKEN_RE = re.compile(rf"(?<!\d\.)(?<![\w,])({_RAT_BODY})(?!\.\d)(?![\w,])")
 _GROUPED_PART = r"[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"
-_GROUPED_RAT_RE = re.compile(rf"^{_GROUPED_PART}(?:\s*/\s*{_GROUPED_PART})?$")
+_GROUPED_RAT_RE = re.compile(rf"^{_GROUPED_PART}(?:/{_GROUPED_PART})?$")
+_SIMPLE_LHS_ASSIGN_RE = re.compile(r"^[A-Za-z_]\w*\s*=\s*(.+)$")
 _ANSWER_SPAN_RE = re.compile(
-    r"(?:final\s+answer(?:\s+is)?|the\s+answer\s+is|answer)\s*[:=\-]\s*(.+)",
+    r"\b(?:(?:final\s+|the\s+)?answer\s+is\s*[:=]?\s*"
+    r"|(?:final\s+)?answer\s*[:=]\s*)(.*)",
     re.IGNORECASE,
 )
 _ANSWER_PREFIX_RE = re.compile(
-    r"^\s*(?:final\s+answer(?:\s+is)?|the\s+answer\s+is|answer)\s*[:=\-]\s*",
+    r"^\s*(?:(?:final\s+|the\s+)?answer\s+is\s*[:=]?\s*"
+    r"|(?:final\s+)?answer\s*[:=]\s*)",
     re.IGNORECASE,
 )
 _CODE_SYNTAX_RE = re.compile(
@@ -121,20 +121,24 @@ def extract_boxed(text: str) -> str | None:
 
 
 def _explicit_final_span(text: str) -> str | None:
+    """Explicit marker payload, `""` when truncated/malformed, else `None`."""
     if "####" in text:
-        tail = text.rsplit("####", 1)[1].splitlines()[0].strip()
-        return tail or ""
-    boxed = extract_boxed(text)
-    if boxed is not None:
-        return boxed
+        tail = text.rsplit("####", 1)[1]
+        lines = tail.splitlines()
+        return lines[0].strip() if lines else ""
+    if "\\boxed{" in text:
+        boxed = extract_boxed(text)
+        return "" if boxed is None else boxed
     hits = list(_ANSWER_SPAN_RE.finditer(text))
     if hits:
-        return hits[-1].group(1).splitlines()[0].strip()
+        raw = hits[-1].group(1) or ""
+        lines = raw.splitlines()
+        return lines[0].strip() if lines else ""
     return None
 
 
 def parse_number(text: str) -> Fraction | None:
-    """Exact rational value (`1,234`, `-0.5`, `+5`, `1/7`, `\\frac{1}{2}`)."""
+    """One complete rational (`1,234`, `-0.5`, `+5`, `1 / 7`, `\\frac{1}{2}`)."""
     s = text.strip()
     s = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", s)
     s = re.sub(r"\\text\{[^{}]*\}", "", s)
@@ -143,9 +147,10 @@ def parse_number(text: str) -> Fraction | None:
         s = s[:-1].strip()
     if not s:
         return None
-    if "," in s and not _GROUPED_RAT_RE.fullmatch(s):
+    s = re.sub(r"\s*/\s*", "/", s)
+    if not _GROUPED_RAT_RE.fullmatch(s):
         return None
-    token = s.replace(",", "").replace(" ", "")
+    token = s.replace(",", "")
     if not re.fullmatch(r"[-+]?\d+(?:\.\d+)?(?:/[-+]?\d+)?", token):
         return None
     try:
@@ -159,40 +164,36 @@ def parse_number(text: str) -> Fraction | None:
         return None
 
 
-def _single_or_last_standalone_number(span: str) -> Fraction | None:
+def _parse_single_answer_span(span: str) -> Fraction | None:
+    if not span:
+        return None
     direct = parse_number(span)
     if direct is not None:
         return direct
-    if "," in span:
-        cleaned = re.sub(_INT_GROUPED, "", span)
-        if (re.search(r"\d\s*,\s*\d", span) or "," in cleaned) and any(
-            not _GROUPED_RAT_RE.fullmatch(tok.strip("$. "))
-            for tok in span.split()
-            if "," in tok and any(c.isdigit() for c in tok)
-        ):
-            return None
-    matches = _NUM_TOKEN_RE.findall(span)
-    return parse_number(matches[-1]) if matches else None
+    assign = _SIMPLE_LHS_ASSIGN_RE.fullmatch(span.strip())
+    if assign is not None:
+        return parse_number(assign.group(1))
+    return None
 
 
 def extract_final_number(text: str) -> Fraction | None:
-    """`#### x`, balanced `\\boxed{x}`, or `answer: x`; no fallback past markers."""
+    """`#### x`, balanced `\\boxed{x}`, or `answer: x`; requires one complete value."""
     span = _explicit_final_span(text)
     if span is not None:
-        return _single_or_last_standalone_number(span)
+        return _parse_single_answer_span(span)
     lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
     if not lines:
         return None
-    return _single_or_last_standalone_number(lines[-1])
+    return _parse_single_answer_span(lines[-1])
 
 
 def reference_number(reference: str) -> Fraction | None:
     """A reference counts as numeric only when it is (or ends in) one number."""
     if "####" in reference:
         return parse_number(reference.rsplit("####", 1)[1])
-    boxed = extract_boxed(reference)
-    if boxed is not None:
-        return parse_number(boxed)
+    if "\\boxed{" in reference:
+        boxed = extract_boxed(reference)
+        return None if boxed is None else parse_number(boxed)
     return parse_number(reference)
 
 

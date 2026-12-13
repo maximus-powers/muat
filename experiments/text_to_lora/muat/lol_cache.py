@@ -22,13 +22,21 @@ from pathlib import Path
 from typing import Any
 
 from .probes import (
+    GTE_REMOTE_CODE_REVISION,
     GTE_TEXT_ENCODER_REPO,
+    GTE_TEXT_ENCODER_REVISION,
     clip_condition_text_shared_span,
     extract_active_probe_contrast_features,
     extract_passive_backbone_features,
     verify_flop_matched_schedule,
 )
-from .runtime import EXPERIMENT_ROOT, sha256_file, stable_digest, write_json_atomic
+from .runtime import (
+    EXPERIMENT_ROOT,
+    pin_gte_encoder_revision,
+    sha256_file,
+    stable_digest,
+    write_json_atomic,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -163,9 +171,17 @@ def gte_embeddings(
     device: str,
 ) -> dict[str, Any]:
     """Upstream `gte-large-en-v1.5` CLS embeddings via the vendored `embed_texts`."""
-    key = stable_digest({"repo": GTE_TEXT_ENCODER_REPO, "texts": clipped})
+    key = stable_digest(
+        {
+            "repo": GTE_TEXT_ENCODER_REPO,
+            "revision": GTE_TEXT_ENCODER_REVISION,
+            "code_revision": GTE_REMOTE_CODE_REVISION,
+            "texts": clipped,
+        }
+    )
 
     def _build() -> dict[str, Any]:
+        pin_gte_encoder_revision()
         from hyper_llm_modulator.utils.model_loading import get_emb_model_and_fns
         from hyper_llm_modulator.utils.utils import embed_texts
 
