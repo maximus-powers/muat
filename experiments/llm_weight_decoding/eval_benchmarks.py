@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import os
 import re
 import subprocess
@@ -23,9 +22,16 @@ import sys
 import tempfile
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
-from .splits import dedup_against_exposed, prompt_digest
+from .answers import extract_boxed as extract_boxed  # re-exported
+from .answers import extract_choice, grade_bbh, grade_gsm8k, grade_math
+from .answers import extract_gsm8k as extract_gsm8k  # re-exported
+from .answers import grade_theoremqa
+from .answers import normalize_math as normalize_math  # re-exported
+from .splits import dedup_against_exposed, item_stem, prompt_digest, stem_digest
 
 
 @dataclass(frozen=True)
@@ -73,17 +79,45 @@ EXPOSED_ALIASES = {
     "IFEval": "ifeval",
     "BBH": "bbh",
 }
+# Earlier BBH items were rows 0-31 of two subtasks, numbered 0-63 in order.
+LEGACY_BBH_CONFIGS = ("boolean_expressions", "logical_deduction_three_objects")
+LEGACY_BBH_ROWS = 32
+PILLARS = {
+    "code": ("livecodebench", "humaneval", "mbpp"),
+    "math": ("math500", "theoremqa", "gsm8k"),
+    "knowledge": ("mmlu_pro", "arc_challenge"),
+    "chat": ("ifeval", "bbh"),
+}
+EXPOSED_HISTORY = Path(__file__).resolve().parent / "exposed_history.json"
 
 
 def canonical_item_id(raw: str) -> str:
-    """`MATH-500-64:abc` -> `math500:abc`; panel ids pass through."""
+    """Normalize every legacy id format to `<panel name>:<source id>`.
+
+    `MATH-500-64:x` -> `math500:x`, `TheoremQA-64:theoremqa_007` ->
+    `theoremqa:7`, `BBH-64:40` -> `bbh:logical_deduction_three_objects:8`,
+    `Mbpp/12` or `MBPP-TestList-64:12` -> `mbpp:12`. Panel ids pass through.
+    """
+    raw = raw.strip()
+    if raw.startswith("Mbpp/"):
+        return f"mbpp:{int(raw.split('/', 1)[1])}"
     prefix, _, source = raw.partition(":")
     base = re.sub(r"-\d+$", "", prefix)
-    return f"{EXPOSED_ALIASES.get(base, base)}:{source}"
+    name = EXPOSED_ALIASES.get(base, base)
+    if base == "TheoremQA":
+        source = str(int(source.rsplit("_", 1)[-1]))
+    elif base == "BBH" and source.isdigit():
+        k = int(source)
+        source = f"{LEGACY_BBH_CONFIGS[k // LEGACY_BBH_ROWS]}:{k % LEGACY_BBH_ROWS}"
+    elif name == "mbpp" and source.startswith("Mbpp/"):
+        source = source.split("/", 1)[1]
+    if name == "mbpp" and source.isdigit():
+        source = str(int(source))
+    return f"{name}:{source}"
 
 
 def collect_exposed_ids(doc: Any) -> set[str]:
-    """Every `item_ids` list anywhere in a results document, canonicalised."""
+    """Every `item_ids` / `per_item_results` id in a results document."""
     out: set[str] = set()
     stack = [doc]
     while stack:
@@ -92,11 +126,88 @@ def collect_exposed_ids(doc: Any) -> set[str]:
             for key, val in node.items():
                 if key == "item_ids" and isinstance(val, list):
                     out.update(canonical_item_id(str(v)) for v in val)
+                elif key == "per_item_results" and isinstance(val, list):
+                    out.update(canonical_item_id(str(v[0])) for v in val
+                               if isinstance(v, list | tuple) and v)
                 else:
                     stack.append(val)
         elif isinstance(node, list):
             stack.extend(node)
     return out
+
+
+def load_exposed_history(path: Path = EXPOSED_HISTORY) -> dict[str, Any]:
+    """Committed exposure manifest; refuses a missing or empty file."""
+    if not path.is_file():
+        raise FileNotFoundError(f"exposure manifest missing: {path}")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    raw = list(doc.get("raw_item_ids") or [])
+    ids = set(doc.get("canonical_item_ids") or [])
+    if not raw or not ids:
+        raise ValueError("exposure manifest lists no items")
+    derived = {canonical_item_id(r) for r in raw}
+    if derived != ids:
+        raise ValueError("canonical_item_ids do not match raw_item_ids")
+    unknown = {i.split(":", 1)[0] for i in ids} - set(PANEL_BY_NAME)
+    if unknown:
+        raise ValueError(f"exposure manifest names unknown benchmarks {unknown}")
+    return {
+        "ids": ids,
+        "configs": {k: set(v) for k, v in (doc.get("exposed_configs") or {}).items()},
+        "stem_digests": set(doc.get("stem_digests") or []),
+        "n_items": len(ids),
+    }
+
+
+def exposed_stem_digests(
+    items_by_benchmark: Mapping[str, Sequence[Mapping[str, Any]]],
+    exposed_ids: Iterable[str],
+    exposed_configs: Mapping[str, Iterable[str]] = MappingProxyType({}),
+) -> set[str]:
+    """Problem-stem digests of every exposed item present in the loaded pools.
+
+    An item is exposed when its id is listed or, for BBH, when its subtask
+    was used before. Any other item sharing one of these stems is then
+    removed too, whatever its id or prompt wrapper.
+    """
+    ids = set(exposed_ids)
+    out: set[str] = set()
+    for name, items in items_by_benchmark.items():
+        configs = set(exposed_configs.get(name, ()))
+        for it in items:
+            sub = str(it["item_id"]).split(":")[1] if configs else None
+            if it["item_id"] in ids or sub in configs:
+                out.add(stem_digest(item_stem(it)))
+    return out
+
+
+def aggregate_scores(scores: Mapping[str, float]) -> dict[str, Any]:
+    """Both panel aggregates, labelled separately.
+
+    `ten_benchmark_item_mean`: unweighted mean over every scored item (equal
+    to the mean of benchmark accuracies when benchmarks have equal counts).
+    `four_pillar_macro_mean`: mean over code, math, knowledge and chat of the
+    mean benchmark accuracy within each pillar.
+    """
+    by_bench: dict[str, list[float]] = {}
+    for item, val in scores.items():
+        by_bench.setdefault(item.split(":", 1)[0], []).append(float(val))
+    acc = {b: sum(v) / len(v) for b, v in by_bench.items()}
+    pillars = {
+        p: sum(acc[b] for b in names if b in acc) / sum(b in acc for b in names)
+        for p, names in PILLARS.items()
+        if any(b in acc for b in names)
+    }
+    return {
+        "ten_benchmark_item_mean": sum(map(float, scores.values())) / len(scores),
+        "four_pillar_macro_mean": (
+            sum(pillars.values()) / len(PILLARS) if len(pillars) == len(PILLARS)
+            else None
+        ),
+        "pillar_means": pillars,
+        "benchmark_accuracy": acc,
+        "n_items": len(scores),
+    }
 
 
 def reserve_panel(
@@ -145,67 +256,11 @@ def reserve_panel(
     }
 
 
-_NUM = re.compile(r"-?\d[\d,]*(?:\.\d+)?(?:[eE][-+]?\d+)?|-?\.\d+")
-
-
-def extract_boxed(text: str) -> str | None:
-    """Content of the last `\\boxed{...}` with balanced braces."""
-    start = text.rfind("\\boxed{")
-    if start < 0:
-        return None
-    i, depth, out = start + len("\\boxed{"), 1, []
-    while i < len(text):
-        ch = text[i]
-        depth += (ch == "{") - (ch == "}")
-        if depth == 0:
-            return "".join(out).strip()
-        out.append(ch)
-        i += 1
-    return None
-
-
-def extract_number(text: str) -> float | None:
-    boxed = extract_boxed(text)
-    m = re.search(r"####\s*(" + _NUM.pattern + ")", text)
-    source = boxed if boxed is not None else (m.group(1) if m else text)
-    hits = _NUM.findall(source)
-    if not hits:
-        return None
-    try:
-        return float(hits[-1].replace(",", ""))
-    except ValueError:
-        return None
-
-
-def normalize_math(ans: str) -> str:
-    s = ans.strip().strip("$")
-    for token in ("\\!", "\\left", "\\right"):
-        s = s.replace(token, "")
-    s = s.replace("dfrac", "frac").replace("tfrac", "frac").replace(" ", "")
-    s = re.sub(r"\\text\{([^}]*)\}", r"\1", s)
-    s = re.sub(r"\.0+$", "", s)
-    return s.rstrip(".")
-
-
-def extract_choice(text: str, n_options: int) -> str | None:
-    letters = "ABCDEFGHIJ"[:n_options]
-    pat = re.compile(rf"(?:answer is|answer:)\s*\(?([{letters}])\)?", re.I)
-    m = pat.findall(text)
-    if m:
-        return m[-1].upper()
-    m = re.findall(rf"\b([{letters}])\b", text)
-    return m[-1] if m else None
-
-
 def extract_code(text: str) -> str | None:
     blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.S)
     if blocks:
         return max(blocks, key=len)
     return text if "def " in text or "import " in text else None
-
-
-def numeric_equal(a: float, b: float, rel: float = 1e-2) -> bool:
-    return math.isclose(a, b, rel_tol=rel, abs_tol=1e-6)
 
 
 def run_python(code: str, stdin: str = "", timeout: float = 6.0) -> tuple[int, str]:
@@ -346,31 +401,17 @@ def score_completion(
     """Score one completion; `extracted` is False when no answer was found."""
     extracted: Any = None
     correct = False
-    if spec.kind == "numeric":
-        gold = item["answer"]
-        if _is_num(gold):
-            extracted = extract_number(completion)
-            correct = extracted is not None and numeric_equal(
-                extracted, float(str(gold).replace(",", ""))
-            )
-        else:
-            lines = completion.strip().splitlines()
-            extracted = extract_boxed(completion) or (lines[-1] if lines else None)
-            correct = extracted is not None and (
-                normalize_math(str(gold)).lower() in normalize_math(extracted).lower()
-            )
+    if spec.name == "gsm8k":
+        extracted, correct = grade_gsm8k(item["answer"], completion)
+    elif spec.name == "theoremqa":
+        extracted, correct = grade_theoremqa(item["answer"], completion)
     elif spec.kind == "math":
-        extracted = extract_boxed(completion)
-        correct = extracted is not None and normalize_math(extracted) == normalize_math(
-            str(item["answer"])
-        )
+        extracted, correct = grade_math(item["answer"], completion)
     elif spec.kind == "choice":
         extracted = extract_choice(completion, int(item["n_options"]))
         correct = extracted == item["answer"]
     elif spec.kind == "exact":
-        lines = completion.strip().splitlines()
-        extracted = lines[-1].strip() if lines else None
-        correct = extracted is not None and str(item["answer"]).strip() in extracted
+        extracted, correct = grade_bbh(item["answer"], completion)
     elif spec.kind in ("code_lcb", "code_assert"):
         extracted = extract_code(completion)
         if extracted is not None:
@@ -391,14 +432,6 @@ def score_completion(
         "extracted": extracted is not None,
         "cap_hit": hit_cap,
     }
-
-
-def _is_num(x: Any) -> bool:
-    try:
-        float(str(x).replace(",", ""))
-        return not isinstance(x, bool)
-    except ValueError:
-        return False
 
 
 def summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, float]]:

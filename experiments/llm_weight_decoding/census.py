@@ -352,6 +352,60 @@ def run_census(per_listing: int = 200, max_total: int = MAX_TOTAL) -> dict[str, 
     }
 
 
+ROOT_SNAPSHOT_FILES = (
+    "config.json",
+    "generation_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json",
+    "merges.txt",
+    "special_tokens_map.json",
+    "added_tokens.json",
+    "chat_template.jinja",
+    "model.safetensors.index.json",
+)
+SAFETENSORS_INDEX = "model.safetensors.index.json"
+
+
+def _root_name(name: str) -> str:
+    if "/" in name or "\\" in name or any(c in name for c in "*?[]") or not name:
+        raise ValueError(f"not an exact root-level file name: {name!r}")
+    return name
+
+
+def snapshot_files(record: dict[str, Any]) -> list[str]:
+    """Exact root-level files to download for one census record.
+
+    Only the root `.safetensors` shards recorded by the census plus the
+    tokenizer and config files; nested folders (training checkpoints,
+    adapters) never match because every entry is an exact root path.
+    """
+    shards = [_root_name(f) for f in record["safetensors_files"]]
+    if not shards or not all(f.endswith(".safetensors") for f in shards):
+        raise ValueError(f"{record['repo_id']}: no root safetensors shards")
+    return [*ROOT_SNAPSHOT_FILES, *shards]
+
+
+def root_shard_files(directory: Path) -> list[Path]:
+    """Root-level shards of a snapshot, following the index `weight_map`.
+
+    Never descends into sub-folders. With an index, exactly the shards it
+    names are returned (each must be a root file that exists); without one,
+    every `*.safetensors` file directly inside `directory`.
+    """
+    directory = Path(directory)
+    index = directory / SAFETENSORS_INDEX
+    if index.is_file():
+        weight_map = json.loads(index.read_text(encoding="utf-8"))["weight_map"]
+        names = sorted({_root_name(str(v)) for v in weight_map.values()})
+        paths = [directory / n for n in names]
+        missing = [p.name for p in paths if not p.is_file()]
+        if missing:
+            raise FileNotFoundError(f"index names missing shards: {missing}")
+        return paths
+    return sorted(p for p in directory.glob("*.safetensors") if p.is_file())
+
+
 def verify_census_document(doc: dict[str, Any]) -> dict[str, Any]:
     """Re-check a census file offline; raises on any violation."""
     admitted = doc["admitted"]

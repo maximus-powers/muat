@@ -93,3 +93,39 @@ def test_routed_target_and_hull_controls() -> None:
     assert not torch.equal(ctl["task_shuffled"][0], w)
     third = torch.full((3,), 1 / 3, dtype=torch.float64)
     assert torch.allclose(ctl["constant_mean"][0], third)
+
+
+def test_inner_cv_uses_training_groups_only_and_prefers_signal() -> None:
+    from llm_weight_decoding.selection import choose_protected, select_lambda
+
+    scores = {}
+    for signal in (True, False):
+        bank, b, groups = synthetic_bank(signal=signal)
+        train = list(range(12))
+        poisoned = b.clone()
+        poisoned[12:] = float("nan")  # any read of held-out rows would show up
+        sel = select_lambda(bank, poisoned, train, groups, (1e-3, 1e-1))
+        assert sel["lambda"] in (1e-3, 1e-1)
+        assert all(len(t["per_group"]) == 12 for t in sel["trials"])
+        scores[signal] = sel["inner_cv_mean_m_ii"]
+    assert scores[True] > scores[False] and scores[True] > 0
+    picked = choose_protected({
+        "dense": {"inner_cv_mean_m_ii": 9.0},
+        "protected_tau0.5": {"inner_cv_mean_m_ii": 0.2},
+        "protected_tau1": {"inner_cv_mean_m_ii": 0.4},
+    })
+    assert picked == "protected_tau1"
+
+
+def test_subset_atoms_and_matched_roster_gate() -> None:
+    from llm_weight_decoding.selection import freeze_and_gate
+
+    bank, b, groups = synthetic_bank()
+    sub = dc.subset_atoms(bank, [0, 3, 5])
+    assert sub.G.shape[1:] == (3, 3) and sub.H.shape[1] == 3
+    assert torch.equal(sub.G[0], bank.G[0][[0, 3, 5]][:, [0, 3, 5]])
+    fit = freeze_and_gate(bank, b, list(range(12)), list(range(12, 24)), groups,
+                          1e-3, atoms=[0, 3, 5])
+    assert fit["decoder"].A.shape[1] == 3 and "passed" in fit["gate"]
+    perm = fit["gate"]["heldout"]["permutation"]
+    assert perm["n_groups"] == 12 and perm["method"] == "monte_carlo"

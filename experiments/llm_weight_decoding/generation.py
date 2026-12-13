@@ -15,10 +15,10 @@ import torch
 from .eval_benchmarks import PANEL_BY_NAME, extract_code, score_completion
 from .operators import INPUT_GROUP, CovarianceAccumulator
 from .panel_data import chat_messages
-from .probes import Example, build_example, collate
+from .probes import IGNORE, Example, build_example, collate
+from .tokens import chat_token_ids, text_token_ids
 
 Judge = Callable[[list[dict[str, Any]]], dict[str, bool]]
-CHAT_KWARGS = {"enable_thinking": False}
 
 
 def load_model(path: str | Path, device: str = "cuda"):
@@ -39,33 +39,31 @@ def load_tokenizer(path: str | Path):
 
 
 def _template(tok, messages: list[dict[str, str]]) -> list[int]:
-    try:
-        return tok.apply_chat_template(
-            messages, add_generation_prompt=True, tokenize=True, **CHAT_KWARGS
-        )
-    except TypeError:
-        return tok.apply_chat_template(
-            messages, add_generation_prompt=True, tokenize=True
-        )
+    return chat_token_ids(tok, messages)
 
 
 def encode_pair(tok, prompt: str, response: str, max_len: int) -> Example:
     """Chat-format a `(prompt, response)` pair; labels cover the response."""
     prompt_ids = _template(tok, [{"role": "user", "content": prompt}])
     end_id = tok.convert_tokens_to_ids("<|im_end|>")
-    response_ids = tok(response, add_special_tokens=False).input_ids + [end_id]
+    response_ids = text_token_ids(tok, response) + [end_id]
     return build_example(prompt_ids, response_ids[: max_len // 2], max_len)
 
 
 def make_batches(
     tok, pairs: Sequence[Mapping[str, str]], *, max_len: int = 1024, batch_size: int = 8
 ) -> list[dict[str, torch.Tensor]]:
+    """Collated prompt-answer batches; every batch must supervise tokens."""
     examples = [encode_pair(tok, p["prompt"], p["response"], max_len) for p in pairs]
     pad = tok.pad_token_id
-    return [
+    out = [
         collate(examples[i : i + batch_size], pad)
         for i in range(0, len(examples), batch_size)
     ]
+    for b in out:
+        if int((b["labels"] != IGNORE).sum()) <= 0:
+            raise ValueError("a prompt-answer batch has no supervised tokens")
+    return out
 
 
 @torch.no_grad()

@@ -74,31 +74,36 @@ def load_benchmark(name: str) -> list[dict[str, Any]]:
     for i, row in enumerate(ds):
         if name == "gsm8k":
             item = {"item_id": f"gsm8k:{i}", "prompt": row["question"],
+                    "stem": row["question"],
                     "answer": row["answer"].split("####")[-1].strip()}
         elif name == "math500":
             item = {"item_id": f"math500:{row['unique_id']}", "prompt": row["problem"],
+                    "stem": row["problem"],
                     "answer": row["answer"]}
         elif name == "theoremqa":
             if row.get("Picture"):
                 continue
             item = {"item_id": f"theoremqa:{i}", "prompt": row["Question"],
+                    "stem": row["Question"],
                     "answer": row["Answer"]}
         elif name == "humaneval":
             item = {"item_id": f"humaneval:{row['task_id']}", "prompt": row["prompt"],
+                    "stem": row["prompt"],
                     "test_code": row["test"], "entry_point": row["entry_point"]}
         elif name == "mbpp":
-            tests = "\n".join([*row["test_imports"], *row["test_list"]])
-            item = {"item_id": f"mbpp:{row['task_id']}",
-                    "prompt": f"{row['prompt']}\nYour code should pass:\n{tests}",
-                    "test_code": tests}
+            item = mbpp_item(row)
+            if item is None:
+                continue
         elif name == "ifeval":
             item = {"item_id": f"ifeval:{row['key']}", "prompt": row["prompt"],
+                    "stem": row["prompt"],
                     "instruction_id_list": row["instruction_id_list"],
                     "kwargs": row["kwargs"]}
         elif name == "mmlu_pro":
             opts = list(row["options"])
             item = {"item_id": f"mmlu_pro:{row['question_id']}",
                     "prompt": _choice_prompt(row["question"], opts),
+                    "stem": row["question"],
                     "answer": row["answer"], "n_options": len(opts)}
         elif name == "arc_challenge":
             labels = list(row["choices"]["label"])
@@ -107,11 +112,39 @@ def load_benchmark(name: str) -> list[dict[str, Any]]:
             ans = _letters(len(labels))[labels.index(key)]
             item = {"item_id": f"arc_challenge:{row['id']}",
                     "prompt": _choice_prompt(row["question"], texts),
+                    "stem": row["question"],
                     "answer": ans, "n_options": len(texts)}
         else:
             raise KeyError(name)
         out.append(item)
     return out
+
+
+MBPP_MIN_HIDDEN = 2
+
+
+def mbpp_item(row: Mapping[str, Any]) -> dict[str, Any] | None:
+    """MBPP item with one signature example shown and the rest hidden.
+
+    The prompt shows only `test_list[0]` (function name and argument order).
+    Scoring runs `test_list[1:] + challenge_test_list`, none of which appear
+    in the prompt. Items with fewer than two hidden assertions are skipped.
+    """
+    shown = [str(t) for t in row.get("test_list") or [] if str(t).strip()]
+    hidden = shown[1:] + [
+        str(t) for t in row.get("challenge_test_list") or [] if str(t).strip()
+    ]
+    if not shown or len(hidden) < MBPP_MIN_HIDDEN:
+        return None
+    imports = [str(t) for t in row.get("test_imports") or [] if str(t).strip()]
+    text = str(row.get("prompt") or row.get("text") or "")
+    return {
+        "item_id": f"mbpp:{int(row['task_id'])}",
+        "prompt": f"{text}\nYour function must satisfy, for example:\n{shown[0]}",
+        "stem": text,
+        "test_code": "\n".join([*imports, *hidden]),
+        "n_hidden_tests": len(hidden),
+    }
 
 
 def _load_lcb() -> list[dict[str, Any]]:
@@ -132,6 +165,7 @@ def _load_lcb() -> list[dict[str, Any]]:
             out.append({
                 "item_id": f"livecodebench:{row['question_id']}",
                 "prompt": prompt,
+                "stem": row["question_content"],
                 "public_test_cases": json.loads(row["public_test_cases"]),
                 "private_test_cases": decode_lcb_private(row["private_test_cases"]),
                 "metadata": json.loads(row.get("metadata") or "{}"),
@@ -146,7 +180,7 @@ def _load_bbh() -> list[dict[str, Any]]:
     for cfg in sorted(get_dataset_config_names("lukaemon/bbh")):
         for i, row in enumerate(load_dataset("lukaemon/bbh", cfg, split="test")):
             out.append({"item_id": f"bbh:{cfg}:{i}", "prompt": row["input"],
-                        "answer": row["target"]})
+                        "stem": row["input"], "answer": row["target"]})
     return out
 
 

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 import torch
 from torch import nn
 
-from .stats import diagonal_permutation_test
+from .stats import group_permutation_test
 
 
 @dataclass
@@ -159,6 +159,44 @@ def action_errors(
     }
 
 
+def subset_atoms(bank: GramBank, keep: list[int]) -> GramBank:
+    """The same targets against a sub-dictionary of atoms `keep`."""
+    return GramBank(bank.names, bank.G[:, keep][:, :, keep], bank.H[:, keep], bank.T)
+
+
+def inner_cv_score(
+    bank: GramBank,
+    b_all: torch.Tensor,
+    train_idx: list[int],
+    groups: list[str],
+    atom_groups: list[str],
+    lam: float,
+) -> dict[str, object]:
+    """Leave-one-lineage-group-out score on training checkpoints only.
+
+    For each training group `h` the decoder is fit on the other training
+    groups with every atom built from `h` removed, then scored by the mean
+    `M_ii` on the checkpoints of `h`. The score is the equal-weight mean over
+    groups. No validation or test checkpoint is touched.
+    """
+    per_group: dict[str, float] = {}
+    for held in sorted({groups[i] for i in train_idx}):
+        fit_idx = [i for i in train_idx if groups[i] != held]
+        out_idx = [i for i in train_idx if groups[i] == held]
+        keep = [k for k, g in enumerate(atom_groups) if g != held]
+        if not fit_idx or not keep:
+            continue
+        sub = subset_atoms(bank, keep)
+        dec = fit_ridge_decoder(sub, b_all[fit_idx], fit_idx, lam=lam)
+        with torch.no_grad():
+            m = cosine_matrix(sub, dec(b_all[out_idx]), out_idx)
+        per_group[held] = float(m.diagonal().mean())
+    if not per_group:
+        raise ValueError("inner CV needs at least two training lineage groups")
+    return {"mean_m_ii": sum(per_group.values()) / len(per_group),
+            "per_group": per_group, "lambda": lam}
+
+
 def anti_collapse_gate(
     bank: GramBank,
     decoder: ZeroOriginDecoder,
@@ -167,12 +205,17 @@ def anti_collapse_gate(
     train_idx: list[int],
     heldout_idx: list[int],
     groups: list[str],
-    n_perm: int = 2000,
+    n_perm: int = 10_000,
     alpha_level: float = 0.01,
     collapse_cos: float = 0.99,
     seed: int = 0,
 ) -> dict[str, object]:
-    """Hard gate evaluated before any held-out benchmark is scored."""
+    """Hard gate evaluated once per frozen decoder before any benchmark.
+
+    The permutation test averages `M` to independent lineage groups and ranks
+    the matched statistic against all bijections of `S_G` (exact for
+    `G <= 8`). A group count too small to reach `p < alpha_level` fails.
+    """
     report: dict[str, object] = {}
     checks: dict[str, bool] = {}
     with torch.no_grad():
@@ -181,11 +224,11 @@ def anti_collapse_gate(
             m = cosine_matrix(bank, alpha, idx)
             sub_groups = [groups[i] for i in idx]
             try:
-                perm = diagonal_permutation_test(
+                perm = group_permutation_test(
                     m.tolist(), sub_groups, n_perm=n_perm, seed=seed
                 )
             except ValueError as exc:
-                perm = {"error": str(exc), "p_row": 1.0, "p_col": 1.0}
+                perm = {"error": str(exc), "p_value": 1.0, "group_contrast": 0.0}
             errs = action_errors(bank, alpha, idx, train_idx)
             outc = output_cosines(bank, alpha)
             off = outc[~torch.eye(len(idx), dtype=torch.bool)]
@@ -198,8 +241,10 @@ def anti_collapse_gate(
                 "m": m.tolist(),
             }
             checks[f"{split}_positive_m_ii"] = mean_diag > 0
-            checks[f"{split}_beats_deranged_target"] = perm["p_row"] < alpha_level
-            checks[f"{split}_beats_shuffled_condition"] = perm["p_col"] < alpha_level
+            checks[f"{split}_beats_group_permutations"] = (
+                float(perm["p_value"]) < alpha_level
+                and float(perm["group_contrast"]) > 0
+            )
             if split == "heldout":
                 dec_err = float(errs["decoder"].mean())
                 checks["heldout_beats_noop"] = dec_err < 1.0

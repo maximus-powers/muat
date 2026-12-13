@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 
 from llm_weight_decoding import splits, stats
@@ -26,15 +27,55 @@ def test_lineage_splits_keep_groups_whole() -> None:
         "Qwen/Qwen2.5-1.5B-Instruct",
         "Qwen/Qwen2.5-Coder-1.5B-Instruct",
         "Qwen/Qwen2.5-Math-1.5B-Instruct",
-        *[f"ns{i}/m{j}" for i in range(8) for j in range(2)],
+        *[f"big/m{j}" for j in range(4)],
+        *[f"ns{i}/m" for i in range(22)],
     ]
     out = splits.assign_lineage_splits(repos, anchor=repos[0], seed=3)
     assert repos[0] not in out
     assert out["Qwen/Qwen2.5-Coder-1.5B-Instruct"] == "train"
     assert out["Qwen/Qwen2.5-Math-1.5B-Instruct"] == "train"
-    for i in range(8):
-        assert out[f"ns{i}/m0"] == out[f"ns{i}/m1"]
-    assert {"train", "val", "test"} <= set(out.values())
+    assert {out[f"big/m{j}"] for j in range(4)} == {"train"}
+    counts = splits.split_group_counts(out)
+    assert counts == {"train": 12, "val": 7, "test": 6}
+
+
+def test_committed_census_split_has_enough_groups() -> None:
+    from llm_weight_decoding.census import ANCHOR_REPO
+    from llm_weight_decoding.tests.test_census import CENSUS_PATH
+
+    doc = json.loads(CENSUS_PATH.read_text())
+    pool = [r["repo_id"] for r in doc["admitted"]
+            if r["interface_format"] == "chat_instruct_compatible"]
+    out = splits.assign_lineage_splits(pool, anchor=ANCHOR_REPO, seed=0)
+    counts = splits.split_group_counts(out)
+    assert counts["val"] >= 7 and counts["test"] >= 6 and counts["train"] >= 10
+    val_groups = [splits.lineage_group(r) for r, s in out.items() if s == "val"]
+    assert len(val_groups) == len(set(val_groups))  # one checkpoint per group
+    assert all(out[r] == "train" for r in pool if r.startswith("lugman/"))
+
+
+def test_group_floors_fail_closed() -> None:
+    splits.require_group_floors({"train": 10, "val": 6, "test": 5})
+    for bad in ({"train": 10, "val": 5, "test": 5}, {"train": 10, "val": 6, "test": 4}):
+        try:
+            splits.require_group_floors(bad)
+        except RuntimeError:
+            pass
+        else:
+            raise AssertionError(f"accepted {bad}")
+    out = {"a/x": "val", "b/x": "val", "c/x": "test"}
+    assert splits.split_group_counts(out, keep=["a/x", "c/x"]) == {
+        "train": 0, "val": 1, "test": 1}
+
+
+def test_too_few_singleton_groups_raise() -> None:
+    repos = ["Qwen/Qwen2.5-1.5B-Instruct", *[f"ns{i}/m" for i in range(12)]]
+    try:
+        splits.assign_lineage_splits(repos, anchor=repos[0])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("13 groups cannot hold 7 val + 6 test + 10 train")
 
 
 def test_largest_remainder_allocation() -> None:
@@ -63,6 +104,17 @@ def test_dedup_against_exposed_by_id_and_digest() -> None:
     assert [k["item_id"] for k in kept] == ["gsm8k:3"] and removed == 2
 
 
+def test_stem_digest_ignores_wrappers() -> None:
+    raw = "Janet has 3 apples; she eats one. How many remain?"
+    wrapped = f"Solve this math problem and end with #### <number>.\n\n{raw}\nAnswer:"
+    assert splits.stem_digest(raw) == splits.stem_digest(f"  {raw.upper()}!! ")
+    assert splits.stem_digest(raw) != splits.stem_digest(wrapped)
+    items = [{"item_id": "other:9", "prompt": wrapped, "stem": raw}]
+    kept, removed = splits.dedup_against_exposed(items, set(),
+                                                 {splits.stem_digest(raw)})
+    assert kept == [] and removed == 1
+
+
 def test_regression_metrics() -> None:
     y = [1.0, 2.0, 3.0, 4.0]
     assert stats.r2(y, y) == 1.0 and stats.mae(y, [2, 3, 4, 5]) == 1.0
@@ -76,42 +128,66 @@ def test_iut_passes_only_when_all_comparators_lose() -> None:
     clusters = {i: i for i in ids}
     cand = {i: 1.0 if rng.random() < 0.8 else 0.0 for i in ids}
     weak = {i: 1.0 if rng.random() < 0.3 else 0.0 for i in ids}
-    rep = stats.paired_bootstrap_iut(cand, {"weak": weak}, clusters, n_boot=2000)
+    rep = stats.paired_discordance_iut(cand, {"weak": weak}, clusters, n_boot=2000)
     assert rep["passed"] and rep["p_iut"] < 0.01
+    lo, hi = rep["per_comparator"]["weak"]["ci99"]
+    assert lo <= rep["per_comparator"]["weak"]["mean_diff"] <= hi
     both = {"weak": weak, "same": dict(cand)}
-    rep2 = stats.paired_bootstrap_iut(cand, both, clusters, n_boot=2000)
-    assert not rep2["passed"]
+    rep2 = stats.paired_discordance_iut(cand, both, clusters, n_boot=2000)
+    assert not rep2["passed"] and rep2["per_comparator"]["same"]["p_value"] == 1.0
 
 
-def test_iut_rejects_unpaired_items() -> None:
-    try:
-        stats.paired_bootstrap_iut(
-            {"a": 1.0, "b": 0.0}, {"c": {"a": 0.0}}, {"a": "a", "b": "b"}
-        )
-    except ValueError as exc:
-        assert "not paired" in str(exc)
-    else:
-        raise AssertionError("unpaired comparator accepted")
+def test_iut_rejects_unpaired_and_non_binary_items() -> None:
+    for cand, comp in (({"a": 1.0, "b": 0.0}, {"a": 0.0}),
+                       ({"a": 0.5, "b": 0.0}, {"a": 0.0, "b": 0.0})):
+        try:
+            stats.paired_discordance_iut(cand, {"c": comp}, {"a": "a", "b": "b"})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad IUT input accepted")
 
 
-def test_permutation_test_detects_strong_diagonal() -> None:
-    n = 10
-    m = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
-    groups = [f"g{i // 2}" for i in range(n)]
-    rep = stats.diagonal_permutation_test(m, groups, n_perm=2000)
-    assert rep["p_row"] < 0.01 and rep["p_col"] < 0.01
+def test_exact_discordance_witness_five_wins_635_ties() -> None:
+    cand = [1.0] * 5 + [0.0] * 300 + [1.0] * 335
+    comp = [0.0] * 5 + [0.0] * 300 + [1.0] * 335
+    rep = stats.exact_paired_discordance_pvalue(cand, comp)
+    assert (rep["wins"], rep["losses"], rep["ties"]) == (5, 0, 635)
+    assert rep["p_one_sided"] == 0.03125  # 0.5 ** 5 > 0.01: not significant
+    ids = [f"x:{i}" for i in range(640)]
+    clusters = {i: i for i in ids}
+    iut = stats.paired_discordance_iut(dict(zip(ids, cand, strict=True)),
+                                       {"c": dict(zip(ids, comp, strict=True))},
+                                       clusters, n_boot=2000)
+    assert iut["p_iut"] == 0.03125 and not iut["passed"]
+    assert stats.exact_paired_discordance_pvalue([1, 0], [1, 0])["p_one_sided"] == 1.0
+    seven = stats.exact_paired_discordance_pvalue([1] * 8 + [0], [0] * 8 + [1])
+    assert abs(seven["p_one_sided"] - 10 / 512) < 1e-15  # P(X >= 8 | n = 9)
 
 
-def test_permutations_are_cross_group_and_enough() -> None:
-    groups = ["a", "a", "b", "b", "c", "c"]
-    rng = random.Random(0)
-    for _ in range(50):
-        pi = stats.cross_group_permutation(groups, rng)
-        assert sorted(pi) == list(range(6))
-        assert all(groups[pi[i]] != groups[i] for i in range(6))
-    try:
-        stats.diagonal_permutation_test([[1.0]], ["a"], n_perm=100)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("fewer than 2000 permutations accepted")
+def test_group_permutation_witness_singleton_plus_five_identical() -> None:
+    types = ["x"] + ["y"] * 5
+    m = [[1.0 if a == b else 0.0 for b in types] for a in types]
+    rep = stats.group_permutation_test(m, [f"g{i}" for i in range(6)])
+    assert rep["method"] == "exact" and rep["n_permutations"] == 720
+    assert abs(rep["p_value"] - 120 / 720) < 1e-12  # exact 1/6, not ~1/2001
+    assert rep["descriptive_derangement_contrast"] > 0
+
+
+def test_group_permutation_exact_and_monte_carlo_detect_diagonal() -> None:
+    for g, method in ((7, "exact"), (10, "monte_carlo")):
+        m = [[1.0 if i == j else 0.0 for j in range(g)] for i in range(g)]
+        rep = stats.group_permutation_test(m, [f"g{i}" for i in range(g)])
+        assert rep["method"] == method and rep["p_value"] < 0.01
+        assert rep["group_contrast"] > 0
+    m4 = [[1.0 if i == j else 0.0 for j in range(4)] for i in range(4)]
+    assert stats.group_permutation_test(m4, list("abcd"))["p_value"] == 1 / 24
+
+
+def test_group_matrix_weights_groups_equally() -> None:
+    m = [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]
+    labels, mg = stats.group_matrix(m, ["a", "a", "b"])
+    assert labels == ["a", "b"]
+    assert mg == [[3.0, 4.5], [7.5, 9.0]]
+    rep = stats.group_permutation_test(m, ["a", "a", "b"])
+    assert rep["n_groups"] == 2 and rep["n_permutations"] == 2

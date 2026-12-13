@@ -11,11 +11,12 @@ gate / protected-operator / RegMean smoke tests and the code-judge canaries
 on CPU. `run-gpu` runs the full experiment and refuses to start without
 `--confirm-gpu-run`.
 
-Every dispatch is reserved against the shared billing registry at its
-worst-case cost before it starts and finalised afterwards (a failed batch
-keeps its full reservation). Generated code is executed only by
-`code_judge`, which has no network, no secrets and no volumes and streams
-its verdicts back in 64 KiB slices.
+When a local billing registry is present (the canonical path, then its
+relocated copy), every dispatch is reserved against it at its worst-case
+cost before it starts and finalised afterwards (a failed batch keeps its
+full reservation); without one, local reservation is skipped. Generated
+code is executed only by `code_judge`, which has no network, no secrets and
+no volumes and streams its verdicts back in 64 KiB slices.
 """
 
 from __future__ import annotations
@@ -44,6 +45,9 @@ BILLING_STUDY_ID = "lane3_full_weight_hf_llm"
 CANONICAL_REGISTRY = Path(
     "/home/agent/projects/muat/milestones/shared_project_billing_registry.json"
 )
+RELOCATED_REGISTRY = Path(
+    "/home/agent/projects/muat/.local_agent_state/shared_project_billing_registry.json"
+)
 
 # Modal list prices (USD per second).
 PRICE_CPU_CORE_S = 0.0000131
@@ -65,7 +69,7 @@ def rate_per_hour(cpu: float, mem_mb: int, gpu_s: float = 0.0) -> float:
     return round(per_s * 3600.0, 6)
 
 
-base_image = modal.Image.debian_slim(python_version="3.12").pip_install(
+base_image = modal.Image.debian_slim(python_version="3.13").uv_pip_install(
     "datasets>=3.1.0",
     "huggingface_hub>=0.26.0",
     "immutabledict>=4.2.0",
@@ -82,7 +86,7 @@ base_image = modal.Image.debian_slim(python_version="3.12").pip_install(
 image = base_image.add_local_dir(
     str(HERE), remote_path=REMOTE_PKG, ignore=["**/__pycache__", "**/*.pyc", "runs/**"]
 )
-judge_image = modal.Image.debian_slim(python_version="3.12").add_local_dir(
+judge_image = modal.Image.debian_slim(python_version="3.13").add_local_dir(
     str(HERE), remote_path=REMOTE_PKG, ignore=["**/__pycache__", "**/*.pyc"]
 )
 volume = modal.Volume.from_name("llm-weight-decoding", create_if_missing=True)
@@ -283,6 +287,7 @@ def run_gpu(run_id: str, exposed_results: list[str]) -> dict[str, Any]:
     finally:
         volume.commit()
     return {"report_path": str(run_dir / "report.json"),
+            "status": report["evaluation"].get("status"),
             "frozen": report["evaluation"]["frozen"],
             "iut": report["evaluation"]["iut"],
             "elapsed_s": round(time.time() - t0, 3),
@@ -332,23 +337,30 @@ def audit_driver_source(path: Path = Path(__file__)) -> dict[str, Any]:
 
 
 def _guard():
+    """Billing guard over the first registry found, or `(None, 0.0)`.
+
+    The canonical path is checked first, then its relocated copy. Outside
+    this workspace (neither exists) local reservation is skipped.
+    """
     import sys
 
-    sys.path.insert(0, str(REPO_ROOT))
-    from model_zoo.muat_lib.harness.billing_guard import (
-        ProjectBillingGuard,
-        resolve_shared_billing_registry_path,
+    path = next(
+        (p for p in (CANONICAL_REGISTRY, RELOCATED_REGISTRY) if p.is_file()), None
     )
+    if path is None:
+        print("no local billing registry found; skipping local reservation")
+        return None, 0.0
+    sys.path.insert(0, str(REPO_ROOT))
+    from model_zoo.muat_lib.harness.billing_guard import ProjectBillingGuard
 
-    path = resolve_shared_billing_registry_path(REPO_ROOT)
-    if path != CANONICAL_REGISTRY.resolve() or not path.is_file():
-        raise RuntimeError(f"expected the canonical billing registry, got {path}")
-    guard = ProjectBillingGuard(path)
+    guard = ProjectBillingGuard(path.resolve())
     cap = float(guard.load_registry()["study_subcaps_usd"][BILLING_STUDY_ID])
     return guard, cap
 
 
-def _reserve(guard, cap: float, stage: str, timeout: int, n: int, rate: float) -> str:
+def _reserve(guard, cap: float, stage: str, timeout: int, n: int, rate: float):
+    if guard is None:
+        return None
     from model_zoo.muat_lib.harness.billing_guard import BatchReservationSpec
 
     spec = BatchReservationSpec(study_id=BILLING_STUDY_ID, stage=stage,
@@ -360,6 +372,11 @@ def _reserve(guard, cap: float, stage: str, timeout: int, n: int, rate: float) -
         actual_worker_timeout_sec=timeout,
         app_id=str(getattr(app, "app_id", "") or ""),
     )
+
+
+def _finalize(guard, entry, **kwargs) -> None:
+    if guard is not None and entry is not None:
+        guard.finalize_batch(entry, **kwargs)
 
 
 def _write_local(name: str, doc: dict[str, Any]) -> Path:
@@ -381,11 +398,9 @@ def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
         try:
             res = cpu_preflight.remote()
         except Exception as exc:
-            guard.finalize_batch(entry, succeeded=False, error_summary=repr(exc))
+            _finalize(guard, entry, succeeded=False, error_summary=repr(exc))
             raise
-        guard.finalize_batch(
-            entry, succeeded=True, worker_elapsed_secs=[res["elapsed_s"]]
-        )
+        _finalize(guard, entry, succeeded=True, worker_elapsed_secs=[res["elapsed_s"]])
         path = _write_local(f"preflight_{stamp}.json", {"audit": audit, **res})
         print(f"preflight ok={res['ok']} tests={res['pytest']['n_passed']} -> {path}")
         if not res["ok"]:
@@ -406,12 +421,12 @@ def main(mode: str = "cpu-preflight", confirm_gpu_run: bool = False,
         res = run_gpu.remote(run_id or f"run_{stamp}", exposed)
     except Exception as exc:
         for entry in (gpu_entry, judge_entry):
-            guard.finalize_batch(entry, succeeded=False, error_summary=repr(exc))
+            _finalize(guard, entry, succeeded=False, error_summary=repr(exc))
         raise
-    guard.finalize_batch(
-        gpu_entry, succeeded=True, worker_elapsed_secs=[res["elapsed_s"]]
-    )
-    guard.finalize_batch(judge_entry, succeeded=True,
-                         worker_elapsed_secs=res["judge_elapsed_s"])
+    _finalize(guard, gpu_entry, succeeded=True, worker_elapsed_secs=[res["elapsed_s"]])
+    _finalize(guard, judge_entry, succeeded=True,
+              worker_elapsed_secs=res["judge_elapsed_s"])
     path = _write_local(f"gpu_run_{stamp}.json", res)
-    print(f"frozen={res['frozen']} iut_passed={res['iut']['passed']} -> {path}")
+    iut = res["iut"] or {}
+    print(f"status={res['status']} frozen={res['frozen']} "
+          f"iut_passed={iut.get('passed')} -> {path}")

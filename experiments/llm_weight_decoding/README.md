@@ -5,6 +5,10 @@ probes, carries enough information to predict and to synthesize its full
 weights. It works on real, public, dense fine-tunes of `Qwen2.5-1.5B` from the
 Hugging Face Hub. There are no adapters anywhere: every checkpoint, every
 dictionary atom and every exported model is a full-rank dense tensor set.
+The `.safetensors` header check guarantees dense full-weight storage without
+adapter sidecars or quantization; it does not show how a checkpoint was
+trained before upload (an adapter merged before upload is stored densely
+too).
 
 Two questions are tested side by side with published baselines:
 
@@ -57,8 +61,11 @@ architecture, 3 exact file clones, 2 GGUF only, 2 non-standard vocabulary,
 |---|---|
 | `qwen2_spec.py` | tensor inventory, dense-trunk check, interface tags |
 | `census.py` | Hub census (stdlib) and offline census verification |
-| `splits.py` | prompt normalization, disjointness, lineage splits, stratified sampling |
-| `stats.py` | R2, MAE, Spearman, cluster bootstrap IUT, group permutations |
+| `splits.py` | prompt and stem digests, disjointness, lineage-group splits |
+| `stats.py` | R2, MAE, Spearman, exact discordance IUT, `S_G` group permutations |
+| `tokens.py` | token-id normalization, shared-tokenizer packet check |
+| `screening.py` | root-only snapshots, tokenizer and dense screens, group floors |
+| `selection.py` | train-only inner-CV selection, one val gate per decoder |
 | `operators.py` | streaming deltas, covariances, protected operators, screens |
 | `weightspace.py` | covariance store, atom sources, Gram banks, per-tensor arms |
 | `baselines.py` | Task Arithmetic, TIES, DARE, DARE-TIES, RegMean |
@@ -68,7 +75,10 @@ architecture, 3 exact file clones, 2 GGUF only, 2 non-standard vocabulary,
 | `refine.py` | behavioral KL refinement over the strongest atoms |
 | `export.py` | FP32-add then BF16 export, bit-exact reload |
 | `pipeline.py` | dev selection, single freeze, one test pass |
-| `eval_benchmarks.py` | ten-benchmark panel, extraction, code judge (stdlib) |
+| `generalists.py` | Study B candidates, matched-roster comparators |
+| `eval_benchmarks.py` | ten-benchmark panel, exposure manifest, code judge (stdlib) |
+| `answers.py` | exact final-answer extraction and grading (stdlib) |
+| `exposed_history.json` | items scored in earlier evaluations, always excluded |
 | `panel_data.py`, `generation.py` | dataset adapters, generation and scoring |
 | `runner.py` | end-to-end GPU experiment |
 | `modal_app.py` | Modal entry point with billing reservations |
@@ -84,10 +94,15 @@ python experiments/llm_weight_decoding/census.py \
 # CPU preflight: tests, ruff, compile, census checks, smoke tests, canaries
 modal run experiments/llm_weight_decoding/modal_app.py --mode cpu-preflight
 
-# Full GPU run (refuses to start without the flag)
+# Full GPU run (refuses to start without the flag); exposed_history.json is
+# always applied, --exposed-results only adds further result files
 modal run experiments/llm_weight_decoding/modal_app.py --mode run-gpu \
     --confirm-gpu-run --exposed-results path/to/earlier_results.json
 ```
+
+If no decoded candidate passes its validation gate, the run still writes
+`report.json` (Study A, gates, inner-CV selection) to the volume and exits
+with `evaluation.status = skipped_no_candidate_passed_val_gate`.
 
 Local receipts are written to `model_zoo/runs/llm_weight_decoding/`
 (ignored by git); GPU outputs go to the `llm-weight-decoding` Modal Volume.

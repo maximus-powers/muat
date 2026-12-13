@@ -15,6 +15,7 @@ from pathlib import Path
 
 import torch
 
+from .census import root_shard_files
 from .qwen2_spec import (
     QWEN2P5_1P5B,
     trunk_bias_entries,
@@ -38,7 +39,11 @@ INPUT_GROUP = {
 
 
 class SafetensorsReader:
-    """Lazy tensor reader over the shards of one checkpoint directory."""
+    """Lazy tensor reader over the root-level shards of one checkpoint.
+
+    Sub-folders (training checkpoints, adapters) are never opened; a
+    `model.safetensors.index.json` weight map is followed when present.
+    """
 
     def __init__(self, directory: str | Path) -> None:
         from safetensors import safe_open
@@ -46,7 +51,7 @@ class SafetensorsReader:
         self.directory = Path(directory)
         self._index: dict[str, Path] = {}
         self._handles: dict[Path, object] = {}
-        for shard in sorted(self.directory.glob("*.safetensors")):
+        for shard in root_shard_files(self.directory):
             handle = safe_open(str(shard), framework="pt", device="cpu")
             self._handles[shard] = handle
             for name in handle.keys():

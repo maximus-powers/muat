@@ -10,24 +10,68 @@ that enforces it is named in brackets.
   anchor `W0` is `Qwen/Qwen2.5-1.5B-Instruct`. The 8 `base_completion` and 3
   `long_cot_think_tagged` checkpoints never enter target synthesis.
   [`census.py`, `runner.py`]
+* Provenance scope: the census reads every `.safetensors` header and admits
+  only checkpoints stored as dense full-weight tensors with no adapter
+  sidecars, packed or quantized tensors. That guarantees the storage format,
+  not the training history before upload: an adapter merged into the base
+  weights before upload looks like a dense fine-tune here (the low-rank
+  screen below catches only merges that are low rank on every matrix).
+* Snapshots download exact root-level files only: the root `.safetensors`
+  shards recorded in the census plus config and tokenizer files. Nested
+  folders (training checkpoints, adapters) are never fetched or opened, and
+  the reader follows `model.safetensors.index.json` when present.
+  [`census.snapshot_files`, `census.root_shard_files`, `screening.fetch`]
+* Tokenizer pre-screen, before any weights are fetched: every checkpoint's
+  own tokenizer must give the anchor's ids on a fixed 8-string text, code and
+  math packet, map every base token (`id < 151643`) the anchor uses and the
+  `<|im_start|>` / `<|im_end|>` delimiters to the same ids, and its chat
+  template must yield a flat id list. Failures are recorded as
+  `tokenizer_mismatch` and dropped. [`tokens.tokenizer_compatibility`]
 * In-container screen at layer 14 on all seven linear roles: a checkpoint
   whose delta is below `1e-6` relative norm everywhere is a numerical clone;
   one whose top-64 singular values hold more than 99.9% of the energy on
   every matrix is a merged low-rank delta. Both are dropped before fitting.
   [`operators.delta_screen`]
-* Splits: whole lineage groups (Hub namespace; official Qwen repos grouped
-  by family) go to train, val or test at 60/20/20 by checkpoint count, with
-  a seeded order. Coder-Instruct and Math-Instruct are pinned to train.
-  [`splits.assign_lineage_splits`]
+* Splits are counted in independent lineage groups (Hub namespace; official
+  Qwen repos grouped by family), assigned on the census pool before any
+  screen so screening can only remove checkpoints. Coder-Instruct,
+  Math-Instruct and every multi-member group go to train; the singleton
+  groups, in a seeded order, give 7 groups to val, 6 to test and the rest to
+  train (at least 10). With seed 0 this is 15 / 7 / 6 groups (20 / 7 / 6
+  checkpoints). After screening the run stops unless at least 6 val and 5
+  test groups survive; the `p < 0.01` threshold is never relaxed.
+  [`splits.assign_lineage_splits`, `splits.require_group_floors`,
+  `screening.screen_pool`]
 
 ## 2. Prompt sets
 
-* Test panel reserved first: 64 items per benchmark from ten benchmarks,
-  after removing items exposed in earlier evaluations (by item id) and any
-  replication slice (by normalized prompt digest). Dev (32 per benchmark)
-  is drawn from the remainder and also excludes test prompt digests. Only
-  digests of the reserved panel are recorded in the report.
+* Exposure: `exposed_history.json` is committed and loaded on every run;
+  the run refuses to start if it is missing or empty. It lists the 640
+  items (64 per benchmark) scored in an earlier ten-benchmark evaluation in
+  this repository, with legacy ids normalized (`TheoremQA-64:theoremqa_007`
+  to `theoremqa:7`, `MATH-500-64:x` to `math500:x`, `Mbpp/12` and
+  `MBPP-TestList-64:12` to `mbpp:12`, `BBH-64:k` to its subtask row). The two
+  BBH subtasks used before are excluded whole. Extra result files passed
+  with `--exposed-results` only add to it. The earlier knowledge-editing
+  evaluation used no panel items. [`eval_benchmarks.load_exposed_history`]
+* Every exposed item's raw problem stem is digested (SHA-256 of its
+  case-folded alphanumeric characters, so prompt wrappers do not matter) and
+  any item sharing a stem is removed from both the test and the dev
+  reservation, whatever its id. [`splits.stem_digest`,
+  `eval_benchmarks.exposed_stem_digests`]
+* Test panel reserved first: 64 items per benchmark from ten benchmarks
+  after the exposure removal. Dev (32 per benchmark) is drawn from the
+  remainder and also excludes test prompt and stem digests. Only digests of
+  the reserved panel are recorded in the report.
   [`eval_benchmarks.reserve_panel`]
+* All ten benchmarks are fresh, previously unscored confirmatory slices; no
+  slice is a public replication. The tight case is HumanEval (164 items):
+  rows 0-63 were exposed, and the 64 test plus 32 dev items fit inside the
+  100 unexposed ones.
+* MBPP prompts show only the first assertion (`test_list[0]`, which fixes
+  the function name and argument order); scoring runs only the hidden
+  `test_list[1:] + challenge_test_list`, and items with fewer than two
+  hidden assertions are skipped. [`panel_data.mbpp_item`]
 * Probe (48 per domain) and fit (128 per domain) prompts come from training
   splits only (GSM8K train, MBPP train, ARC-Easy train, UltraChat SFT), after
   removing panel prompts and repeated prompts. Domains: code, math,
@@ -62,19 +106,30 @@ that enforces it is named in brackets.
   per tensor (layer and role aware), no bias, frozen positive scale `s` held
   as a buffer. `b = 0` gives exactly the anchor. [`decoder.ZeroOriginDecoder`]
 * Closed-form ridge initialisation from each training target's metric
-  projection onto the atom span; ridge `lam in {1e-3, 1e-2, 1e-1, 1}` chosen
-  on val checkpoints. [`decoder.fit_ridge_decoder`, `runner.fit_and_gate`]
-* Gate, computed before any benchmark is scored, with
+  projection onto the atom span. [`decoder.fit_ridge_decoder`]
+* Selection on train only: ridge `lam in {1e-3, 1e-2, 1e-1, 1}` per
+  dictionary, and the single protected `tau`, maximise the mean held-out
+  `M_ii` of leave-one-lineage-group-out cross-validation inside the training
+  split (the held-out group's atoms are removed from the dictionary too; no
+  val or test checkpoint is touched). [`decoder.inner_cv_score`,
+  `selection.select_lambda`, `selection.choose_protected`]
+* Gate, evaluated once on val for the frozen dense decoder and once for the
+  frozen protected decoder, before any benchmark is scored, with
   `M_ij = cos_S(dW_hat(b_i), dW_j)` aggregated over all decoded tensors:
   1. mean `M_ii > 0` in sample and on held-out checkpoints;
-  2. `M_ii` beats deranged targets `M_{i,pi(i)}` and shuffled conditions
-     `M_{pi(i),i}` at `p < 0.01`, with at least 2,000 permutations of whole
-     checkpoints that never pair a checkpoint with its own lineage group;
+  2. `M` is averaged to an equal-weight `G x G` lineage-group matrix and
+     `T(pi) = mean_g M_group[g, pi(g)]`; `T(id)` must exceed the null mean
+     and reach `p < 0.01` against all bijections of `S_G` (identity and
+     fixed points included): exact over all `G!` when `G <= 8`, otherwise
+     `(1 + count) / (1 + 10,000)` uniform draws. Row and column
+     permutations are the same test up to `pi -> pi^-1`, so there is one.
+     The mean off-diagonal contrast is reported as a description only;
   3. held-out normalized action error below the no-op (1.0) and below the
      training-mean delta;
   4. mean off-diagonal cosine between decoded outputs below 0.99.
   Arms whose dictionary fails the gate keep their dev scores in the report
-  but cannot be frozen. [`decoder.anti_collapse_gate`, `stats`]
+  but cannot be frozen. [`decoder.anti_collapse_gate`,
+  `stats.group_permutation_test`]
 
 ## 5. Study A: capability prediction and reconstruction
 
@@ -88,6 +143,9 @@ that enforces it is named in brackets.
 * Report R2, MAE and Spearman on test checkpoints, and held-out mean `M_ii`
   for reconstruction from each conditioning family.
   [`capability`, `runner.capability_study`]
+* Study A and the gate results are written to `report.json` even when every
+  gate fails. Study B then does not run (no refinement, no test pass) and
+  the report records `skipped_no_candidate_passed_val_gate`. [`runner.run`]
 
 ## 6. Study B: generalist synthesis
 
@@ -95,18 +153,30 @@ that enforces it is named in brackets.
   training checkpoint with the highest mean coordinate in that domain.
   Convex weights `w* = argmin_{w in simplex} ||B w - b*||`.
   [`decoder.routed_target_behavior`, `decoder.simplex_least_squares`]
-* Candidates: closed-form decoded models for the dense dictionary and for
-  the protected dictionary with the best gate result, and each refined for
-  400 Adam steps on fit prompts only (routed best-teacher KL plus 0.5 x
-  anchor-retention KL, response tokens only, top-64 teacher caches, top-8
-  atoms per tensor trainable, the rest frozen). Supervised token counts are
-  logged and an empty response mask raises. [`refine`, `probes`]
+* Candidates, for the dense dictionary and the inner-CV protected one:
+  the closed-form decoded model over all training atoms, the same rule over
+  only the merge constituents' atoms (`decoded_teachers_*`, gated on val
+  separately), and, for a dictionary that passed its gate, a version
+  refined for 400 Adam steps on fit prompts only (routed best-teacher KL
+  plus 0.5 x anchor-retention KL, response tokens only, top-64 teacher
+  caches, top-8 atoms per tensor trainable, the rest frozen). Supervised
+  token counts are logged and an empty response mask raises.
+  [`generalists.study_b`, `refine`, `probes`]
+* Refinement memory: FP32 log-softmax only at response positions, batches
+  split into microbatches of 2 with token-weighted gradient accumulation
+  (the full-batch gradient, up to BF16 rounding of partial sums) and
+  activation checkpointing recomputed under the edited weights.
+  [`refine.batch_gradient`]
 * Comparators: the anchor; the domain teachers plus Coder-Instruct and
   Math-Instruct; `Qwen/Qwen3-1.7B` as an external reference (thinking off);
   full-rank Task Arithmetic, TIES, DARE-TIES and RegMean of the domain
-  teachers (RegMean with each teacher's own input moments), each tuned on 80
-  dev items; static hull sum `sum_k w*_k delta_k`, a task-shuffled
-  derangement of `w*` and the constant mean of training deltas.
+  teachers (RegMean with each teacher's own input moments), the same atom
+  roster as `decoded_teachers_*`; `full_pool_task_arithmetic` over every
+  training checkpoint, the same roster as the full decoder (its scale grid
+  is the Task Arithmetic grid times constituents / training checkpoints);
+  every merge tuned on 80 dev items; static hull sum
+  `sum_k w*_k delta_k`, a task-shuffled derangement of `w*` and the
+  constant mean of training deltas.
 * Every arm is merged as `(W0.float() + delta.float()).to(bfloat16)`,
   exported as one `model.safetensors` and reloaded bit-exactly; all scores
   come from the reloaded file. [`export`]
@@ -123,19 +193,37 @@ that enforces it is named in brackets.
   LiveCodeBench tests are routed per test to stdin/stdout or to the
   functional interface; good and bad canaries on both interfaces must
   behave correctly before any job is graded. [`eval_benchmarks`, `modal_app`]
+* Final answers are read from one explicit span and compared exactly.
+  GSM8K: `####`, else the last `\boxed{}`, else a `final answer` phrase,
+  else the last number; exact rational equality, no tolerance. MATH-500:
+  last balanced `\boxed{}` or a `Final Answer:` line, `\frac{a}{b}` read
+  as `a/b`, rational equality when both sides are rational, else exact
+  normalized string. TheoremQA: boxed or `Answer:` span only; rationals
+  exactly or within relative `1e-6`, lists elementwise, booleans and
+  options as exact words. BBH: boxed, `Answer:` line or last line; choice
+  letters only as `(X)` or a bare letter, boolean words only as whole
+  words. [`answers`]
 * Confirmatory claim: the frozen candidate beats every comparator except
   the task-shuffled and constant-mean controls and the external reference
-  (reported, not tested), under a 99% paired bootstrap intersection-union
-  test with item-level clusters (10,000 resamples, IUT `p < 0.01`).
-  [`stats.paired_bootstrap_iut`]
+  (reported, not tested). Per comparator the p-value is the exact one-sided
+  sign test on discordant items, `P(Binomial(wins + losses, 1/2) >= wins)`;
+  the claim holds when the largest p-value is below 0.01 and the observed
+  gain is positive against every comparator. Cluster-bootstrap 99% and 95%
+  intervals (10,000 resamples) are reported and do not enter the decision.
+  [`stats.paired_discordance_iut`]
+* Two aggregates are reported separately for every arm:
+  `ten_benchmark_item_mean` (unweighted over all items, the dev selection
+  statistic) and `four_pillar_macro_mean` (code, math, knowledge and chat,
+  each the mean of its benchmarks). Neither is the four-pillar table of
+  earlier reports. [`eval_benchmarks.aggregate_scores`]
 
 ## 8. Compute and billing
 
 * CPU preflight: 4 vCPU, 8 GiB, 900 s. GPU run: 1 x A100-80GB, 8 vCPU,
   64 GiB, 9,000 s. Code judge: 2 vCPU, 4 GiB, 600 s per call, at most 100
   calls. Worst case about USD 10.7 for a GPU run, reserved against the
-  study's sub-cap in the shared billing registry before dispatch; a failed
-  batch keeps its full reservation. `retries=0` on every non-streaming
+  study's sub-cap in the shared billing registry before dispatch when that
+  registry exists locally; a failed batch keeps its full reservation. `retries=0` on every non-streaming
   function. [`modal_app`]
 * Known risk: generation for about 70 panel passes may not fit in 9,000 s.
   The run then fails closed with its reservation retained; raising the

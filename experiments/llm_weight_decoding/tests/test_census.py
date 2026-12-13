@@ -164,3 +164,50 @@ def test_candidate_order_officials_then_downloads() -> None:
     order = [c["repo_id"] for c in census.list_candidates(_FakeClient(rows), 10)]
     assert order[: len(census.OFFICIAL_REPOS)] == list(census.OFFICIAL_REPOS)
     assert order[len(census.OFFICIAL_REPOS):] == ["u/high", "u/mid", "u/low"]
+
+
+def test_snapshot_files_are_exact_root_paths() -> None:
+    doc = json.loads(CENSUS_PATH.read_text())
+    for rec in doc["admitted"]:
+        files = census.snapshot_files(rec)
+        assert all("/" not in f and "*" not in f for f in files), rec["repo_id"]
+        assert set(rec["safetensors_files"]) <= set(files)
+        assert {"config.json", "tokenizer.json", "tokenizer_config.json"} <= set(files)
+    bad = {"repo_id": "x/y", "safetensors_files": ["checkpoint-9/model.safetensors"]}
+    try:
+        census.snapshot_files(bad)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("nested shard accepted")
+
+
+def test_root_shard_files_never_descend_and_follow_index(tmp_path=None) -> None:
+    import tempfile
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "checkpoint-5").mkdir()
+        (root / "checkpoint-5" / "model.safetensors").write_bytes(b"x")
+        (root / "adapter").mkdir()
+        (root / "adapter" / "adapter_model.safetensors").write_bytes(b"x")
+        (root / "model.safetensors").write_bytes(b"x")
+        assert [p.name for p in census.root_shard_files(root)] == ["model.safetensors"]
+        (root / "model.safetensors").unlink()
+        for k in (1, 2):
+            (root / f"model-0000{k}-of-00002.safetensors").write_bytes(b"x")
+        (root / "stray.safetensors").write_bytes(b"x")
+        index = {"weight_map": {"a": "model-00001-of-00002.safetensors",
+                                "b": "model-00002-of-00002.safetensors"}}
+        (root / census.SAFETENSORS_INDEX).write_text(json.dumps(index))
+        names = [p.name for p in census.root_shard_files(root)]
+        assert names == ["model-00001-of-00002.safetensors",
+                         "model-00002-of-00002.safetensors"]
+        index["weight_map"]["c"] = "checkpoint-5/model.safetensors"
+        (root / census.SAFETENSORS_INDEX).write_text(json.dumps(index))
+        try:
+            census.root_shard_files(root)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("nested index entry accepted")

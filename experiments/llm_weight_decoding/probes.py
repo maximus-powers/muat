@@ -17,6 +17,8 @@ from dataclasses import dataclass
 import torch
 import torch.nn.functional as F
 
+from .tokens import normalize_token_ids
+
 IGNORE = -100
 
 
@@ -35,11 +37,12 @@ def build_example(
 ) -> Example:
     """Concatenate prompt and response; truncate the prompt from the left.
 
-    Response tokens are kept whole. Raises if the response is empty or alone
-    exceeds `max_len`.
+    Response tokens are kept whole. Either input may be a `BatchEncoding` or
+    a nested `[[ids]]`; both are normalized to flat `list[int]` first. Raises
+    if the response is empty or alone exceeds `max_len`.
     """
-    if not response_ids:
-        raise ValueError("empty response")
+    prompt_ids = normalize_token_ids(prompt_ids)
+    response_ids = normalize_token_ids(response_ids)  # raises when empty
     if len(response_ids) > max_len:
         raise ValueError(f"response of {len(response_ids)} tokens exceeds {max_len}")
     room = max_len - len(response_ids)
@@ -60,6 +63,8 @@ def collate(examples: Sequence[Example], pad_id: int) -> dict[str, torch.Tensor]
         ids[i, :n] = torch.tensor(e.input_ids)
         labels[i, :n] = torch.tensor(e.labels)
         attn[i, :n] = 1
+    if int((labels != IGNORE).sum()) == 0:
+        raise ValueError("collated batch has no supervised response tokens")
     return {"input_ids": ids, "labels": labels, "attention_mask": attn}
 
 
@@ -73,17 +78,31 @@ def shifted_response_mask(labels: torch.Tensor) -> tuple[torch.Tensor, torch.Ten
     return targets, mask
 
 
+def response_log_softmax(
+    logits: torch.Tensor, mask: torch.Tensor
+) -> torch.Tensor:
+    """FP32 log-softmax of `logits[:, :-1]` at response positions only.
+
+    Positions are selected before the FP32 cast, so no `[B, T, V]` FP32
+    tensor is ever allocated for prompt or padding tokens.
+    """
+    return F.log_softmax(logits[:, :-1][mask].float(), dim=-1)
+
+
 def response_logprobs(
     logits: torch.Tensor, labels: torch.Tensor
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Per-example mean response log-prob and response token counts."""
     targets, mask = shifted_response_mask(labels)
-    logp = F.log_softmax(logits[:, :-1].float(), dim=-1)
-    tok = logp.gather(-1, targets.clamp_min(0).unsqueeze(-1)).squeeze(-1)
     counts = mask.sum(dim=1)
     if (counts == 0).any():
         raise ValueError("an example has no response tokens")
-    return (tok * mask).sum(dim=1) / counts, counts
+    logp = response_log_softmax(logits, mask)
+    tok = logp.gather(-1, targets[mask].unsqueeze(-1)).squeeze(-1)
+    rows = torch.arange(mask.shape[0], device=mask.device)[:, None].expand_as(mask)
+    sums = torch.zeros(mask.shape[0], dtype=tok.dtype, device=tok.device)
+    sums.index_add_(0, rows[mask], tok)
+    return sums / counts, counts
 
 
 @torch.no_grad()
@@ -116,7 +135,7 @@ def teacher_topk(
 ) -> dict[str, torch.Tensor]:
     """Top-`k` teacher log-probs at response positions only."""
     _, mask = shifted_response_mask(labels)
-    logp = F.log_softmax(logits[:, :-1].float(), dim=-1)[mask]
+    logp = response_log_softmax(logits, mask)
     vals, idx = logp.topk(k, dim=-1)
     n_tokens = torch.tensor(int(mask.sum()))
     return {"idx": idx.cpu(), "logp": vals.cpu(), "n_tokens": n_tokens}
@@ -134,7 +153,7 @@ def sparse_topk_kl(
     the number of supervised tokens.
     """
     _, mask = shifted_response_mask(labels)
-    s_logp = F.log_softmax(student_logits[:, :-1].float(), dim=-1)[mask]
+    s_logp = response_log_softmax(student_logits, mask)
     n_tok = s_logp.shape[0]
     if n_tok != int(teacher["n_tokens"]):
         raise ValueError("teacher cache does not match this batch's response mask")
@@ -154,9 +173,29 @@ def full_kl(
 ) -> tuple[torch.Tensor, int]:
     """Exact `KL(teacher || student)` over response tokens (same vocabulary)."""
     _, mask = shifted_response_mask(labels)
-    s = F.log_softmax(student_logits[:, :-1].float(), dim=-1)[mask]
-    t = F.log_softmax(teacher_logits[:, :-1].float(), dim=-1)[mask]
+    s = response_log_softmax(student_logits, mask)
+    t = response_log_softmax(teacher_logits, mask)
     return (t.exp() * (t - s)).sum(-1).mean(), int(mask.sum())
+
+
+def slice_teacher(
+    teacher: dict[str, torch.Tensor], labels: torch.Tensor, start: int, stop: int
+) -> dict[str, torch.Tensor]:
+    """Top-k teacher cache restricted to batch rows `start:stop`.
+
+    Cache rows are the response positions in row-major order, so each batch
+    row owns a contiguous block of them.
+    """
+    _, mask = shifted_response_mask(labels)
+    counts = mask.sum(dim=1).tolist()
+    lo, hi = sum(counts[:start]), sum(counts[:stop])
+    if sum(counts) != int(teacher["n_tokens"]):
+        raise ValueError("teacher cache does not match this batch's response mask")
+    return {
+        "idx": teacher["idx"][lo:hi],
+        "logp": teacher["logp"][lo:hi],
+        "n_tokens": torch.tensor(hi - lo),
+    }
 
 
 def qr_select(coords: torch.Tensor, r: int) -> list[int]:

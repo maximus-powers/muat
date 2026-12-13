@@ -8,8 +8,11 @@ Order enforced in code:
    recorded). All dev scores, including arms that lose or fail a gate, are
    kept in the report.
 3. Only then does the test split open. The frozen file and every comparator
-   are scored on `test` once each, and the paired cluster bootstrap IUT is
-   run against every listed comparator.
+   are scored on `test` once each, and the exact discordance IUT (with
+   cluster-bootstrap intervals) is run against every listed comparator.
+
+If no candidate passed its pre-benchmark gate, nothing is frozen, the test
+split is never opened and the result says so instead of raising.
 """
 
 from __future__ import annotations
@@ -22,11 +25,13 @@ from typing import Any
 import torch
 
 from .export import export_checkpoint, reload_and_verify
-from .stats import paired_bootstrap_iut
+from .eval_benchmarks import aggregate_scores
+from .stats import paired_discordance_iut
 
 _TLS = threading.local()
 
 Scorer = Callable[[Path, str], Mapping[str, float]]
+SKIPPED = "skipped_no_candidate_passed_val_gate"
 
 
 class EvalSplitAccessGuard:
@@ -119,7 +124,14 @@ def run_frozen_evaluation(
             exports[arm] = {**digests, "reload": reload, "dir": str(arm_dir)}
         pool = [a for a in reg.dev if eligible(a)]
         if not pool:
-            raise RuntimeError("no candidate passed the pre-benchmark gate")
+            return {
+                "status": SKIPPED,
+                "dev_scores": dict(reg.dev),
+                "gate_eligible": {a: False for a in reg.dev},
+                "frozen": None,
+                "exports": exports,
+                "iut": None,
+            }
         chosen = max(pool, key=lambda a: (reg.dev[a], a))
         reg.freeze(chosen, exports[chosen]["state_sha256"], exports[chosen]["dir"])
 
@@ -132,7 +144,7 @@ def run_frozen_evaluation(
     for name, path in comparators.items():
         reg.claim_test(name)
         comp_test[name] = dict(score(path, "test"))
-    iut = paired_bootstrap_iut(
+    iut = paired_discordance_iut(
         cand_test,
         {c: comp_test[c] for c in iut_against},
         clusters,
@@ -141,13 +153,19 @@ def run_frozen_evaluation(
         seed=seed,
     )
     return {
+        "status": "evaluated",
         "dev_scores": dict(reg.dev),
+        "dev_selection_statistic": "ten_benchmark_item_mean",
         "gate_eligible": {a: bool(eligible(a)) for a in reg.dev},
         "frozen": reg.frozen,
         "exports": exports,
         "test_means": {
             "candidate": _mean(cand_test),
             **{k: _mean(v) for k, v in comp_test.items()},
+        },
+        "test_aggregates": {
+            "candidate": aggregate_scores(cand_test),
+            **{k: aggregate_scores(v) for k, v in comp_test.items()},
         },
         "iut": iut,
     }

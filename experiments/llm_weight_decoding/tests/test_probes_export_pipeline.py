@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections import UserDict
 from pathlib import Path
+from types import SimpleNamespace
 
 import torch
 
@@ -14,7 +16,7 @@ from llm_weight_decoding.export import (
     merge_fp32_to_bf16,
     reload_and_verify,
 )
-from llm_weight_decoding.refine import AtomMaterializer
+from llm_weight_decoding.refine import AtomMaterializer, refine
 
 
 def _raises(fn, exc=Exception) -> bool:
@@ -149,3 +151,123 @@ def test_end_to_end_select_export_reload_compare(tmp_path: Path) -> None:
     assert set(rep["dev_scores"]) == {"good", "bad"}
     assert opened.index("test") == 2  # two dev passes, then test
     assert rep["iut"]["passed"]
+
+
+class _BatchEncoding(UserDict):
+    """Stand-in for the mapping `apply_chat_template` returns in transformers 5."""
+
+
+class _ChatTok:
+    pad_token_id = 0
+
+    def _ids(self, text: str) -> list[int]:
+        return [10 + ord(c) % 50 for c in text]
+
+    def apply_chat_template(self, messages, **kwargs):
+        ids = [5, *self._ids(messages[0]["content"]), 6]
+        return _BatchEncoding({"input_ids": ids, "attention_mask": [1] * len(ids)})
+
+    def __call__(self, text: str, add_special_tokens: bool = False):
+        ids = self._ids(text)
+        return _BatchEncoding({"input_ids": ids, "attention_mask": [1] * len(ids)})
+
+    def convert_tokens_to_ids(self, token: str) -> int:
+        return 7
+
+
+def test_batch_encoding_reaches_probes_and_make_batches() -> None:
+    from llm_weight_decoding.generation import make_batches
+
+    enc = _BatchEncoding({"input_ids": [1, 2, 3], "attention_mask": [1, 1, 1]})
+    ex = pr.build_example(enc, [9, 9], max_len=8)
+    assert ex.input_ids == [1, 2, 3, 9, 9] and ex.n_response == 2
+    batch = pr.collate([ex], pad_id=0)
+    assert batch["input_ids"].dtype == torch.long
+    pairs = [{"prompt": "ab", "response": "cd"}] * 3
+    batches = make_batches(_ChatTok(), pairs, max_len=32)
+    assert len(batches) == 1 and batches[0]["input_ids"].shape == (3, 7)
+    assert int((batches[0]["labels"] != -100).sum()) == 9  # "cd" + <|im_end|>
+    no_resp = pr.Example([1, 2], [-100, -100])
+    assert _raises(lambda: pr.collate([no_resp], 0), ValueError)
+
+
+class _TinyLM(torch.nn.Module):
+    def __init__(self, vocab: int = 11, dim: int = 6) -> None:
+        super().__init__()
+        torch.manual_seed(0)
+        self.embed = torch.nn.Embedding(vocab, dim).double()
+        self.head = torch.nn.Linear(dim, vocab, bias=False).double()
+
+    def forward(self, input_ids, attention_mask=None, use_cache=None):
+        return SimpleNamespace(logits=self.head(self.embed(input_ids)))
+
+
+def _tiny_setup(kind: str = "routed"):
+    model = _TinyLM()
+    g = torch.Generator().manual_seed(5)
+    anchor = {"head.weight": model.head.weight.detach().clone()}
+    atoms = {"head.weight": torch.randn(3, 11, 6, generator=g, dtype=torch.float64)}
+    mat = AtomMaterializer(
+        ["head.weight"], anchor.__getitem__, atoms.__getitem__,
+        torch.randn(1, 3, 2, generator=g, dtype=torch.float64),
+        FeatureScale(torch.ones(2)), torch.tensor([1.0, -0.5]), top_m=2,
+        dtype=torch.float64,
+    )
+    ids = torch.randint(0, 11, (8, 9), generator=g)
+    labels = ids.clone()
+    for r in range(8):
+        labels[r, : 3 + r % 4] = -100
+    teacher = pr.teacher_topk(torch.randn(8, 9, 11, generator=g), labels, k=5)
+    batch = {"input_ids": ids, "attention_mask": torch.ones_like(ids),
+             "labels": labels, "teacher": teacher, "kind": kind}
+    return mat, model, batch
+
+
+def test_microbatched_gradient_matches_full_batch() -> None:
+    from llm_weight_decoding.refine import batch_gradient
+
+    mat, model, batch = _tiny_setup()
+    loss8, n8 = batch_gradient(mat, model, batch, microbatch_size=8)
+    full = mat.A_top.grad.detach().clone()
+    mat.A_top.grad = None
+    loss2, n2 = batch_gradient(mat, model, batch, microbatch_size=2)
+    micro = mat.A_top.grad.detach().clone()
+    assert n8 == n2 == int(batch["teacher"]["n_tokens"])
+    assert abs(loss8 - loss2) <= 1e-6 * max(1.0, abs(loss8))
+    assert float((micro - full).abs().max()) <= 1e-6 * float(full.abs().max())
+    assert float(full.abs().max()) > 0
+
+
+def test_refine_restores_model_state() -> None:
+    mat, model, batch = _tiny_setup()
+    retention = {**batch, "kind": "retention"}
+    model.eval()
+    log = refine(mat, model, [batch, retention], steps=400, microbatch_size=2)
+    assert not model.training and log["microbatch_size"] == 2
+    assert min(log["supervised_tokens"].values()) > 0
+
+
+def test_teacher_slices_partition_the_cache() -> None:
+    _, _, batch = _tiny_setup()
+    parts = [pr.slice_teacher(batch["teacher"], batch["labels"], r, r + 2)
+             for r in range(0, 8, 2)]
+    assert sum(int(p["n_tokens"]) for p in parts) == int(batch["teacher"]["n_tokens"])
+    assert torch.equal(torch.cat([p["idx"] for p in parts]), batch["teacher"]["idx"])
+
+
+def test_frozen_evaluation_skips_cleanly_without_eligible_arm(tmp_path: Path) -> None:
+    name = "model.layers.0.mlp.up_proj.weight"
+    opened: list[str] = []
+
+    def score(path: Path, split: str) -> dict[str, float]:
+        opened.append(split)
+        return {"a:1": 1.0, "a:2": 0.0}
+
+    state = {name: merge_fp32_to_bf16(torch.zeros(1, 4), torch.ones(1, 4))}
+    rep = pl.run_frozen_evaluation(
+        candidates={"x": lambda: state}, comparators={}, iut_against=[],
+        score=score, clusters={"a:1": "a:1", "a:2": "a:2"},
+        work_dir=tmp_path, eligible=lambda a: False,
+    )
+    assert rep["status"] == pl.SKIPPED and rep["frozen"] is None
+    assert rep["iut"] is None and "test" not in opened

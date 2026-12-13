@@ -84,46 +84,80 @@ def _unit_hash(text: str, seed: int) -> float:
     return int.from_bytes(digest[:8], "big") / 2.0**64
 
 
+MIN_VAL_GROUPS = 7
+MIN_TEST_GROUPS = 6
+MIN_TRAIN_GROUPS = 10
+
+
 def assign_lineage_splits(
     repo_ids: Sequence[str],
     *,
     anchor: str,
-    fractions: tuple[float, float, float] = (0.6, 0.2, 0.2),
+    n_val_groups: int = MIN_VAL_GROUPS,
+    n_test_groups: int = MIN_TEST_GROUPS,
+    min_train_groups: int = MIN_TRAIN_GROUPS,
     seed: int = 0,
 ) -> dict[str, str]:
     """Assign whole lineage groups to train, val or test.
 
-    The anchor is excluded. Pinned specialists and their whole group go to
-    train. Remaining groups are ordered by a seeded hash and filled greedily
-    towards the target checkpoint fractions, so every group lands in exactly
-    one split.
+    The anchor is excluded. Splits are counted in independent lineage groups,
+    not checkpoints: the validation permutation test runs over groups, and
+    `G!` must exceed `1 / 0.01` with margin (`7! = 5040`). Pinned specialists
+    and every multi-member group go to train, so no single group dominates
+    val or test. The remaining singleton groups are ordered by a seeded hash;
+    the first `n_val_groups` go to val, the next `n_test_groups` to test and
+    the rest to train. Raises if train would keep fewer than
+    `min_train_groups` groups.
     """
     groups: dict[str, list[str]] = {}
     for rid in repo_ids:
         if rid != anchor:
             groups.setdefault(lineage_group(rid), []).append(rid)
     pinned = {lineage_group(r) for r in PINNED_TRAIN if r in repo_ids}
-    total = sum(len(v) for v in groups.values())
-    target = {
-        "train": fractions[0] * total,
-        "val": fractions[1] * total,
-        "test": fractions[2] * total,
+    forced = pinned | {g for g, members in groups.items() if len(members) > 1}
+    free = sorted((g for g in groups if g not in forced),
+                  key=lambda g: (_unit_hash(g, seed), g))
+    if len(free) < n_val_groups + n_test_groups:
+        raise ValueError(
+            f"{len(free)} singleton lineage groups < {n_val_groups} val + "
+            f"{n_test_groups} test"
+        )
+    split_of_group = dict.fromkeys(forced, "train")
+    for k, grp in enumerate(free):
+        if k < n_val_groups:
+            split_of_group[grp] = "val"
+        elif k < n_val_groups + n_test_groups:
+            split_of_group[grp] = "test"
+        else:
+            split_of_group[grp] = "train"
+    n_train = sum(1 for s in split_of_group.values() if s == "train")
+    if n_train < min_train_groups:
+        raise ValueError(f"only {n_train} train lineage groups < {min_train_groups}")
+    return {rid: split_of_group[g] for g, members in groups.items() for rid in members}
+
+
+def split_group_counts(
+    split_of: Mapping[str, str], keep: Iterable[str] | None = None
+) -> dict[str, int]:
+    """Distinct lineage groups per split, optionally over surviving repos only."""
+    kept = set(split_of) if keep is None else set(keep) & set(split_of)
+    out: dict[str, set[str]] = {"train": set(), "val": set(), "test": set()}
+    for rid in kept:
+        out[split_of[rid]].add(lineage_group(rid))
+    return {s: len(v) for s, v in out.items()}
+
+
+def require_group_floors(
+    counts: Mapping[str, int], *, val: int = 6, test: int = 5, train: int = 2
+) -> None:
+    """Fail closed when screening leaves too few independent groups."""
+    short = {
+        s: (counts.get(s, 0), need)
+        for s, need in (("val", val), ("test", test), ("train", train))
+        if counts.get(s, 0) < need
     }
-    filled = {"train": 0, "val": 0, "test": 0}
-    out: dict[str, str] = {}
-    for grp in sorted(pinned):
-        for rid in groups[grp]:
-            out[rid] = "train"
-        filled["train"] += len(groups[grp])
-    rest = sorted(
-        (g for g in groups if g not in pinned), key=lambda g: _unit_hash(g, seed)
-    )
-    for grp in rest:
-        split = max(target, key=lambda s: (target[s] - filled[s], s == "train"))
-        for rid in groups[grp]:
-            out[rid] = split
-        filled[split] += len(groups[grp])
-    return out
+    if short:
+        raise RuntimeError(f"too few lineage groups after screening: {short}")
 
 
 def allocate_largest_remainder(weights: Mapping[str, float], k: int) -> dict[str, int]:
@@ -164,17 +198,34 @@ def stratified_sample(
     return out
 
 
+def stem_digest(text: str) -> str:
+    """SHA-256 of the case-folded alphanumeric characters of a problem stem.
+
+    Wrapper-agnostic: punctuation, whitespace and markup differences between
+    prompt templates do not change the digest.
+    """
+    body = "".join(c for c in unicodedata.normalize("NFKC", text).casefold()
+                   if c.isalnum())
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def item_stem(item: Mapping[str, Any]) -> str:
+    return str(item.get("stem") or item["prompt"])
+
+
 def dedup_against_exposed(
     items: Sequence[Mapping[str, Any]],
     exposed_ids: Iterable[str],
-    exposed_prompt_digests: Iterable[str] = (),
+    exposed_digests: Iterable[str] = (),
 ) -> tuple[list[Mapping[str, Any]], int]:
-    """Drop items whose `item_id` or normalized prompt digest was exposed."""
+    """Drop items whose id, prompt digest or problem-stem digest was exposed."""
     ids = set(exposed_ids)
-    digests = set(exposed_prompt_digests)
+    digests = set(exposed_digests)
     kept = [
         it
         for it in items
-        if it["item_id"] not in ids and prompt_digest(str(it["prompt"])) not in digests
+        if it["item_id"] not in ids
+        and prompt_digest(str(it["prompt"])) not in digests
+        and stem_digest(item_stem(it)) not in digests
     ]
     return kept, len(items) - len(kept)

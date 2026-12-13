@@ -11,6 +11,9 @@ from .baselines import regmean_linear, ties_merge
 from .decoder import GramBank, anti_collapse_gate, fit_ridge_decoder
 from .export import export_checkpoint, merge_fp32_to_bf16, reload_and_verify
 from .operators import gram_block, protected_operator
+from .probes import build_example, collate
+from .stats import exact_paired_discordance_pvalue, group_permutation_test
+from .tokens import normalize_token_ids
 
 
 def synthetic_bank(
@@ -100,6 +103,25 @@ def export_smoke() -> bool:
     return rep["dtypes"] == ["torch.bfloat16"]
 
 
+def token_ids_smoke() -> bool:
+    """A `BatchEncoding`-style mapping is unwrapped before collation."""
+    enc = {"input_ids": [1, 2, 3], "attention_mask": [1, 1, 1]}
+    ex = build_example(enc, [7, 8], max_len=8)
+    batch = collate([ex], pad_id=0)
+    return normalize_token_ids([[4, 5]]) == [4, 5] and batch["input_ids"].tolist() == [
+        [1, 2, 3, 7, 8]
+    ]
+
+
+def calibration_smoke() -> bool:
+    """Exact witnesses: `p = 1/6` over `S_6` and `p = 1/32` for 5-0 discordance."""
+    types = ["x"] + ["y"] * 5
+    m = [[1.0 if a == b else 0.0 for b in types] for a in types]
+    perm = group_permutation_test(m, [f"g{i}" for i in range(6)])
+    sign = exact_paired_discordance_pvalue([1.0] * 5 + [0.0] * 635, [0.0] * 640)
+    return abs(perm["p_value"] - 120 / 720) < 1e-12 and sign["p_one_sided"] == 0.03125
+
+
 def run_all() -> dict[str, object]:
     gate = gate_smoke()
     res = {
@@ -108,6 +130,8 @@ def run_all() -> dict[str, object]:
         "regmean_matches_closed_form": regmean_smoke(),
         "ties_sign_election": ties_smoke(),
         "export_reload_bit_exact": export_smoke(),
+        "token_ids_normalized": token_ids_smoke(),
+        "exact_null_calibration": calibration_smoke(),
     }
     res["all_ok"] = all(gate.values()) and all(
         v for k, v in res.items() if k != "gate" and isinstance(v, bool)
