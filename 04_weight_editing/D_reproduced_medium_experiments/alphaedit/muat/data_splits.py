@@ -1,3 +1,5 @@
+import hashlib
+import json
 import math
 import re
 import unicodedata
@@ -25,7 +27,16 @@ def validate(dev, test):
         raise ValueError("Subject overlap")
 
 
-def partition(rows, dev_size, test_size, reserved_prefix=1000):
+DEV_HASH = "c9f64fafbd10de26669f0ff07491bd926889252b1d282ae609b3c3ff2b2ac231"
+
+
+def ordered_digest(values: list | tuple) -> str:
+    """Hash the ordered JSON array, independent of whitespace."""
+    data = json.dumps(values, separators=(",", ":")).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def partition(rows, dev_size, test_size, reserved_prefix=1000, *, metadata=None):
     """Keep the v5 development bank independent of confirmation length."""
     # Retain the keyword for older callers. The v5 reservation is immutable.
     if dev_size < 0 or test_size < 1:
@@ -45,8 +56,11 @@ def partition(rows, dev_size, test_size, reserved_prefix=1000):
     if test_size > 1000:
         taken = {str(r["case_id"]) for r in dev + reserved}
         excluded = set(map(subject, dev))
-        for row in rows[cursor:]:
-            if str(row["case_id"]) in taken or subject(row) in excluded:
+        start_index = max(cursor, 1475)
+        for idx in range(start_index, len(rows)):
+            row = rows[idx]
+            if (str(row["case_id"]) in taken or subject(row) in excluded
+                    or int(row["case_id"]) <= 1474):
                 continue
             test.append(row)
             if len(test) == test_size:
@@ -54,7 +68,33 @@ def partition(rows, dev_size, test_size, reserved_prefix=1000):
     if len(test) != test_size:
         raise ValueError("Insufficient confirmation cases")
     validate(dev, test)
+    if metadata is not None:
+        metadata["test_ids_sha256"] = ordered_digest([r["case_id"] for r in test])
+        if test_size > 1000:
+            metadata.update(
+                extension_start_index=start_index,
+                extension_first_case_id=int(test[1000]["case_id"]),
+            )
     return dev, test
+
+
+def screen_panel(dev: list, test: list) -> tuple[int, ...]:
+    """Keep every canonical diagnostic with zero whole-target overlap."""
+    from behavioral_fingerprinting import RosettaProbeBank
+
+    banned = exclusions(dev, test)
+    ids = []
+    for probe in RosettaProbeBank.diagnostics:
+        try:
+            check_anchor(probe.prompt, banned)
+            for choice in probe.choices:
+                check_anchor(probe.prompt + choice, banned)
+        except ValueError:
+            continue
+        ids.append(probe.anchor_id)
+    if len(ids) < 32:
+        raise ValueError("Fewer than 32 uncontaminated diagnostic probes")
+    return tuple(sorted(ids))
 
 
 def validate_probes(*groups) -> None:

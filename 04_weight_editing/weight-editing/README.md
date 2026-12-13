@@ -15,5 +15,15 @@ largest absolute discrepancy divided by the largest absolute reference entry.
 `YonedaBehavioralSensor(model, tokenizer).measure()` requires an evaluation-mode
 causal LM. It returns a normalized centered Gram, 64 × 4 continuation losses
 in nats per UTF-8 byte, canonical margins and entropy effective rank.
-`AdaptiveRefreshPolicy(threshold).should_refresh(batch, state)` consumes
-pre-batch observations in order. Reuse the clean projector at batch one.
+This 64-item raw observation is a companion diagnostic only.
+
+Install the `yoneda` extra with the matching behavioral-fingerprinting
+0.2.0 package. `YonedaSharedTrunkSensor(path, panel_ids).measure(model, tok)`
+loads the frozen encoder and builds dual-channel tokens on the active
+Rosetta panel. `AdaptiveRefreshPolicy(threshold).should_refresh(batch, state)`
+uses only the Euclidean distance between shared codes. The clean first
+batch and each triggered build reset the reference.
+
+The study's `KeySketch` verifies `WoodburyGramAccumulator` on a 64-coordinate
+block of the first edited layer (GPT-2 XL layer 13). This diagnostic does
+not establish parity of the full projected solver.

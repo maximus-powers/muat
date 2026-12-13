@@ -17,7 +17,13 @@ separate environment. Run `python -m unittest discover -s tests` for
 the dependency-free boundary checks. No deployment is required.
 
 The first three tabs show quality and retention, adaptive refresh decisions,
-and inverse errors on a 64-coordinate sketch. The last tab downloads a
+and inverse errors. Only encoded drift since the last build drives refresh.
+Clean distance and the raw 64-probe heuristic are diagnostic. KeySketch
+checks WoodburyGramAccumulator on a 64-coordinate block of the first
+edited layer (GPT-2 XL layer 13). The full projected solver is outside
+this parity check.
+
+The last tab downloads a
 native GPT-2 or GPT-2 Medium safetensors model on demand. Each request
 uses a fresh model. Inputs are limited to 256 characters per field.
 The demonstration targets one token with a rank-one update in the last

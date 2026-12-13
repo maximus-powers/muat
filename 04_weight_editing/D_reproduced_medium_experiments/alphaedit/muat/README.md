@@ -289,3 +289,12 @@ the archived JSON records relative to the volume root.
 - `frozen_snapshots/d4353680f80f49bb9ba00b7bcea0cbd5/alphaedit-hillclimb.json`
 - `frozen_snapshots/d4353680f80f49bb9ba00b7bcea0cbd5_after_shard1/alphaedit-hillclimb.json`
 - `frozen_snapshots/d4353680f80f49bb9ba00b7bcea0cbd5_triad_complete/alphaedit-hillclimb.json`
+
+## Scope of subsequent diagnostics
+
+The [extended protocol](../PROTOCOL.md) stages a frozen Yoneda encoder
+and a separate raw control. Only the encoded distance to the last build
+drives refresh. `KeySketch` verifies `WoodburyGramAccumulator` on a
+64-coordinate block of the first edited layer (GPT-2 XL layer 13).
+The full projected solver is outside this parity check. The historical
+measurements above predate these diagnostics.

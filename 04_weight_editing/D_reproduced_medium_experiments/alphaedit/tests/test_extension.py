@@ -21,15 +21,15 @@ class Extension(unittest.TestCase):
     def test_long_stream(self):
         rows = list(map(row, range(3500)))
         rows[1001]["requested_rewrite"]["subject"] = "Subject 1"
-        rows[1401]["requested_rewrite"]["subject"] = "Ｓubject  1000"
-        rows[1402]["case_id"] = "1"
-        rows[1403]["case_id"] = "1000"
+        rows[1475]["requested_rewrite"]["subject"] = "Ｓubject  1000"
+        rows[1476]["case_id"] = "1"
+        rows[1477]["case_id"] = "1000"
         dev, short = partition(rows, 400, 1000)
         longer_dev, long = partition(rows, 400, 3000)
         self.assertEqual(longer_dev, dev)
         self.assertEqual(long[:1000], short)
         self.assertEqual(dev[-1]["case_id"], 1400)
-        self.assertEqual(long[1000:], rows[1404:3404])
+        self.assertEqual(long[1000:], rows[1478:3478])
         validate(dev, long)
         validate_probes(dev, long)
         long[-1]["requested_rewrite"]["target_new"]["str"] = "sleepy"
@@ -55,7 +55,7 @@ class Extension(unittest.TestCase):
             for rel in paths:
                 (source / rel).parent.mkdir()
                 (source / rel).write_bytes(b"original")
-            config = dict(config, num_batches=30, skip_dev=True)
+            config = dict(config, num_batches=10, skip_dev=True, arms="AlphaEdit")
             fork = fork_run(base, old, new, config, TREE)
             self.assertEqual(fork["source_pool"]["total"], 8192)
             self.assertEqual(fork["frozen"], report["frozen"])
@@ -94,7 +94,7 @@ class Extension(unittest.TestCase):
     def test_calibration_uses_only_development(self):
         from muat.data_splits import Setting, calibrate_threshold
 
-        rows = list(map(row, range(3400)))
+        rows = list(map(row, range(3500)))
         dev, test = partition(rows, 400, 3000, reserved_prefix=3000)
         self.assertEqual(dev, rows[1000:1400])
         self.assertEqual(test[:1000], rows[:1000])
@@ -111,3 +111,39 @@ class Extension(unittest.TestCase):
         self.assertAlmostEqual(threshold, 0.375)
         with self.assertRaises(ValueError):
             calibrate_threshold(test, 100, trajectory, Setting(0), {}, lambda: None)
+
+    def test_gapped_ids_and_floor(self):
+        from muat.data_splits import ordered_digest
+
+        rows = list(map(row, range(3550)))
+        for index, item in enumerate(rows):
+            item["case_id"] = index + (55 if index < 1409 else 65)
+        for i in range(10):
+            rows[1001 + i]["requested_rewrite"]["subject"] = "Subject 0"
+        metadata = {}
+        dev, test = partition(rows, 400, 3000, metadata=metadata)
+        self.assertEqual(rows[999]["case_id"], 1054)
+        self.assertEqual(dev[0]["case_id"], 1055)
+        self.assertIs(dev[-1], rows[1409])
+        self.assertEqual(dev[-1]["case_id"], 1474)
+        self.assertIs(test[1000], rows[1475])
+        self.assertEqual(metadata["extension_start_index"], 1475)
+        self.assertEqual(metadata["extension_first_case_id"], 1540)
+        self.assertEqual(
+            metadata["test_ids_sha256"], ordered_digest([r["case_id"] for r in test])
+        )
+        rows[1475]["case_id"] = 1473
+        self.assertIs(partition(rows, 400, 3000)[1][1000], rows[1476])
+
+    def test_screen_panel(self):
+        from muat.data_splits import screen_panel
+
+        banned = row(1)
+        banned["requested_rewrite"]["target_new"]["str"] = "subtract"
+        ids = screen_panel([], [banned])
+        self.assertEqual(ids, tuple(range(160, 256)))
+        banned["requested_rewrite"]["target_true"]["str"] = "the"
+        with self.assertRaises(ValueError):
+            extra = row(2)
+            extra["requested_rewrite"]["target_true"]["str"] = "box"
+            screen_panel([banned, extra], [])

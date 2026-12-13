@@ -235,7 +235,7 @@ def cached_statistics(root, tok, model_revision, samples, count, banned, revisio
 
 
 def statistics(root, model, tok, names, samples, count, banned, revision,
-               receipt=None):
+               receipt=None, *, require_cache=False):
     import torch
 
     from .nullspace import moments
@@ -245,6 +245,8 @@ def statistics(root, model, tok, names, samples, count, banned, revision,
     )
     if cached is not None:
         return cached
+    if require_cache:
+        raise FileNotFoundError(f"Required v5 statistics missing at {path}")
     source = articles(revision)
     general, anchors = banks(source, tok, banned, count)
     reserved = {tuple(x.tolist()) for x in torch.cat([general, anchors])}
@@ -266,14 +268,21 @@ def prepare_pool(root: Path, revision: str, model_revision: str) -> dict:
     from transformers import AutoTokenizer
 
     from .checkpoints import digest
-    from .data_splits import partition, validate_probes
+    from .data_splits import (
+        DEV_HASH, ordered_digest, partition, screen_panel, validate_probes,
+    )
 
     rows, _, _ = benchmark(root, 0)
-    dev, test = partition(rows, 400, 3000)
-    expected = "c9f64fafbd10de26669f0ff07491bd926889252b1d282ae609b3c3ff2b2ac231"
-    if hashlib.sha256(json.dumps(dev, sort_keys=True).encode()).hexdigest() != expected:
+    result = {}
+    dev, test = partition(rows, 400, 3000, metadata=result)
+    if hashlib.sha256(json.dumps(dev, sort_keys=True).encode()).hexdigest() != DEV_HASH:
         raise ValueError("Development bank changed")
     validate_probes(dev, test)
+    panel = screen_panel(dev, test)
+    result.update(
+        dev_hash=DEV_HASH, panel_anchor_ids=list(panel), panel_count=len(panel),
+        panel_sha256=ordered_digest(panel),
+    )
     banned = exclusions(dev)
     tok = AutoTokenizer.from_pretrained("gpt2-xl", revision=model_revision)
     tok.pad_token = tok.eos_token
@@ -291,7 +300,9 @@ def prepare_pool(root: Path, revision: str, model_revision: str) -> dict:
     if len(pool) != 16384 or digest(pool[:8192]) != prefix:
         raise ValueError("Candidate pool prefix changed")
     texts = [tok.decode(row) for row in pool.tolist()]
-    result = dict(pool_sha256=digest(pool), pool_total=len(pool))
+    result.update(pool_sha256=digest(pool), pool_total=len(pool), cache_hit=True,
+                  pool_prefix_sha256=prefix)
+    digests = []
     batch_ten = "d85804622f5a31ee1563e16fd3c970df05fcb622cf16013bc22b2a124b75a93c"
     survivors = list(range(len(pool)))
     for end in range(100, 3001, 100):
@@ -300,11 +311,13 @@ def prepare_pool(root: Path, revision: str, model_revision: str) -> dict:
         survivors = [i for i in survivors if not contains_target(texts[i], banned)]
         if len(survivors) < 2048:
             raise ValueError(f"Only {len(survivors)} surviving windows at {end}")
+        selected = digest(pool[survivors[:1024]])
+        digests.append(selected)
         if end == 1000:
             result["surviving_at_1000"] = len(survivors)
-            selected = digest(pool[survivors[:1024]])
             if selected != batch_ten:
                 raise ValueError("Batch 10 anchors changed")
             result["anchor_digest_batch_10"] = selected
+    result["anchor_digests_30_sha256"] = ordered_digest(digests)
     result["surviving_at_3000"] = len(survivors)
     return result

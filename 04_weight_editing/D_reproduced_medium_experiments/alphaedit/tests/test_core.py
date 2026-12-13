@@ -83,11 +83,11 @@ class Splits(unittest.TestCase):
         self.assertEqual(dev, [row(1001)])
 
     def test_timing_reservation(self):
-        rows = list(map(row, range(1500)))
+        rows = list(map(row, range(1600)))
         for size in (1, 100, 1000, 1100):
             dev, test = splits.partition(rows, 400, size)
             self.assertEqual(dev, rows[1000:1400])
-            self.assertEqual(test, rows[:min(size, 1000)] + rows[1400:400 + size])
+            self.assertEqual(test, rows[:min(size, 1000)] + rows[1475:475 + size])
 
     def test_causal_indices(self):
         rows = list(map(row, range(10)))

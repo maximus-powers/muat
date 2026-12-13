@@ -44,6 +44,8 @@ def worker_module():
     module.preflight = MagicMock()
     module.extend_pool_worker = MagicMock()
     module.extend_pool_worker.remote.return_value = {}
+    module.micro_gate_worker = MagicMock()
+    module.micro_gate_worker.remote.return_value = {}
     module.evaluate = MagicMock()
     module.preflight.remote.return_value = {}
     module.evaluate.remote.return_value = {}
@@ -100,12 +102,21 @@ class Entrypoint(unittest.TestCase):
 
     def test_missing_registry(self):
         with patch("pathlib.Path.is_file", return_value=False):
-            self.module.main()
-        self.module.preflight.remote.assert_called_once_with()
+            with self.assertRaisesRegex(FileNotFoundError, "billing registry"):
+                self.module.main()
+        self.module.preflight.remote.assert_not_called()
         self.guard.reserve_batch.assert_not_called()
 
     def test_hard_resource_caps(self):
-        preflight_cfg, pool, evaluate_cfg = self.module.function_calls
+        preflight_cfg, pool, evaluate_cfg, gate = self.module.function_calls
+        self.assertEqual(gate["timeout"], 660)
+        for worker in (gate, evaluate_cfg):
+            self.assertEqual(worker["gpu"], "L40S")
+            self.assertEqual(worker["cpu"], (8, 8))
+            self.assertEqual(worker["memory"], (49152, 49152))
+            self.assertEqual(worker["startup_timeout"], 300)
+            self.assertEqual(worker["retries"], 0)
+            self.assertIn("/vol_yoneda", worker["volumes"])
         self.assertNotIn("gpu", pool)
         self.assertEqual(pool["timeout"], 1800)
         self.assertEqual(pool["startup_timeout"], 300)
@@ -138,3 +149,28 @@ class Entrypoint(unittest.TestCase):
                 resume_run="a" * 32, fork_from_run="b" * 32,
             )
         self.guard.reserve_batch.assert_not_called()
+
+    def test_gate_reservation_and_caller_bound_deadline(self):
+        with patch.object(self.module.time, "time", return_value=1000):
+            self.module.main(mode="micro-gate", study_id="study",
+                             confirm_gpu_approved=True, run_id="a" * 32)
+        spec = self.guard.reserve_batch.call_args.args[0]
+        self.assertEqual(spec.decorated_timeout_sec, 660)
+        self.assertEqual(spec.container_overhead_sec, 300)
+        self.assertLess(960 * spec.rate_usd_per_hr / 3600, 0.75)
+        args = self.module.micro_gate_worker.remote.call_args.kwargs
+        self.assertEqual(args["target_run_id"], "a" * 32)
+        self.assertEqual(args["wall_deadline_unix"], 1645)
+        self.module.evaluate.remote.assert_not_called()
+
+    def test_caller_bound_fork(self):
+        with patch.object(self.module.time, "time", return_value=1000):
+            self.module.main(
+                mode="hillclimb", study_id="study", confirm_gpu_approved=True,
+                fork_from_run="a" * 32, calibration_run="b" * 32,
+            )
+        args = self.module.evaluate.remote.call_args.kwargs
+        self.assertRegex(args["target_run_id"], "^[0-9a-f]{32}$")
+        self.assertEqual(args["wall_deadline_unix"], 7900)
+        self.assertEqual(args["fork_from_run"], "a" * 32)
+        self.assertEqual(args["calibration_run"], "b" * 32)

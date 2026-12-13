@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -116,6 +118,80 @@ def behavioral_drift(reference_state: State, live_state: State) -> dict[str, flo
     )
 
 
+class YonedaSharedTrunkSensor:
+    """Build active-panel tokens and encode with a pinned, frozen shared trunk."""
+
+    def __init__(self, trunk_path: str | Path, panel_anchor_ids: tuple[int, ...]):
+        path = Path(trunk_path)
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        from behavioral_fingerprinting import (
+            BANK_VERSION, DualChannelAnchorExtractor, RosettaProbeBank,
+            load_yoneda_trunk,
+        )
+
+        bank = {p.anchor_id: p for p in RosettaProbeBank.diagnostics}
+        if (len(panel_anchor_ids) < 32 or not set(panel_anchor_ids) <= bank.keys()
+                or tuple(sorted(set(panel_anchor_ids))) != panel_anchor_ids):
+            raise ValueError("Expected ordered, unique diagnostic IDs")
+        self.panel_anchor_ids = panel_anchor_ids
+        self.active_probes = tuple(bank[i] for i in panel_anchor_ids)
+        self.trunk_sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+        self.trunk = load_yoneda_trunk(path).eval().requires_grad_(False)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != self.trunk_sha256:
+            raise ValueError("Shared trunk changed during load")
+        self.extractor = DualChannelAnchorExtractor()
+        self.provenance = dict(
+            bank_version=BANK_VERSION, trunk_sha256=self.trunk_sha256,
+            panel_anchor_ids=list(panel_anchor_ids), reference_rule="last_build",
+        )
+
+    def encode(self, raw: torch.Tensor, byte_nll: torch.Tensor,
+               device: Any = "cpu") -> torch.Tensor:
+        """Rebuild the Gram and all tokens from the screened rows alone."""
+        import torch
+
+        ids = torch.tensor(self.panel_anchor_ids, dtype=torch.long)
+        with torch.inference_mode():
+            tokens = self.extractor.from_gram(raw @ raw.T, ids, byte_nll)[None]
+            z, _ = self.trunk.to(device)(tokens.to(device), ids[None].to(device))
+            if z.shape != (1, 128) or not z.isfinite().all():
+                raise ValueError("Invalid shared code")
+            return z[0].double().cpu()
+
+    def measure(self, model: Any, tokenizer: Any) -> State:
+        """Return the shared code and an independent raw control observation."""
+        import torch
+        from behavioral_fingerprinting.scoring import score_sequences
+
+        if model.training:
+            raise ValueError("Sensor requires evaluation mode")
+        prompts = [p.prompt for p in self.active_probes]
+        previous = tokenizer.padding_side
+        try:
+            tokenizer.padding_side = "right"
+            batch = tokenizer(prompts, padding=True, return_tensors="pt")
+            batch = batch.to(model.device)
+        finally:
+            tokenizer.padding_side = previous
+        with torch.inference_mode():
+            base = getattr(model, "base_model", None)
+            if base is None:
+                base = model.transformer
+            hidden = base(**batch, use_cache=False).last_hidden_state
+            pos = batch["attention_mask"].sum(-1) - 1
+            rows = torch.arange(len(prompts), device=pos.device)
+            raw = hidden[rows, pos].float().cpu()
+            scores = score_sequences(model, tokenizer, self.active_probes)
+            z = self.encode(raw, scores, model.device)
+        return dict(z=z, raw=YonedaBehavioralSensor(model, tokenizer).measure())
+
+
+def encoded_drift(reference: State, live: State) -> float:
+    """Euclidean distance in the shared 128-dimensional code space."""
+    return float((live["z"] - reference["z"]).norm().item())
+
+
 class AdaptiveRefreshPolicy:
     """Compare each pre-edit observation to the last projector build."""
 
@@ -129,7 +205,7 @@ class AdaptiveRefreshPolicy:
         self.reference: State | None = None
         self.last_build = 1
         self.refresh_count = 0
-        self.composite_drift = 0.0
+        self.yoneda_encoded_drift = 0.0
 
     def should_refresh(self, batch: int, live_state: State) -> bool:
         """Batch one seeds the reference for the existing clean projector."""
@@ -137,17 +213,15 @@ class AdaptiveRefreshPolicy:
             self.reference = live_state
             self.last_build = 1
             self.refresh_count = 0
-            self.composite_drift = 0.0
+            self.yoneda_encoded_drift = 0.0
             return False
         if self.reference is None or batch <= self.last_build:
             raise ValueError("Missing or out-of-order projector reference")
-        self.composite_drift = behavioral_drift(
-            self.reference, live_state
-        )["composite_drift"]
-        if not math.isfinite(self.composite_drift):
+        self.yoneda_encoded_drift = encoded_drift(self.reference, live_state)
+        if not math.isfinite(self.yoneda_encoded_drift):
             raise ValueError("Nonfinite sensor drift")
         if (batch - self.last_build >= self.interval
-                and self.composite_drift > self.drift_threshold):
+                and self.yoneda_encoded_drift > self.drift_threshold):
             self.reference = live_state
             self.last_build = batch
             self.refresh_count += 1

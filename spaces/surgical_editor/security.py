@@ -20,7 +20,8 @@ METRICS = {
 }
 PARITY = {"woodbury_max_rel_diff", "woodbury_frobenius_rel_diff"}
 FEEDBACK = {
-    "refresh_triggered", "refresh_count", "yoneda_composite_drift", "yoneda_probe_sec",
+    "raw_heuristic_drift", "yoneda_clean_drift",
+    "refresh_triggered", "refresh_count", "yoneda_encoded_drift", "yoneda_probe_sec",
 }
 
 
@@ -86,9 +87,10 @@ def _validate_arm(name: str, arm: dict) -> None:
         for key in fields - {"batch", "refresh_triggered"}:
             _number(step[key])
         if adaptive:
-            drift = step["yoneda_composite_drift"]
+            drift = step["yoneda_encoded_drift"]
             fired = step["refresh_triggered"]
-            if index != step["batch"] or (index == 1 and drift != 0):
+            initial = (drift, step["yoneda_clean_drift"], step["raw_heuristic_drift"])
+            if index != step["batch"] or (index == 1 and any(initial)):
                 raise ValueError("Incomplete sensor history")
             if fired is not (drift > arm["drift_threshold"]):
                 raise ValueError("Inconsistent refresh")
@@ -111,6 +113,8 @@ def validate_summary(data: dict) -> dict:
         raise ValueError("Missing sample label")
     provenance = data["provenance"]
     required = {"tree", "dev_hash", "pool_sha256", "anchors", "general", "test_hash"}
+    if isinstance(data["arms"], dict) and ADAPTIVE in data["arms"]:
+        required.update(("trunk_sha256", "panel_sha256"))
     _fields(provenance, set() if data["sample"] else required)
     for value in provenance.values():
         if not isinstance(value, str) or not re.fullmatch("[a-f0-9]{64}", value):

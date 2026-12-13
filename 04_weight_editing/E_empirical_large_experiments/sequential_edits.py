@@ -13,8 +13,6 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from weight_editing.behavioral_sensor import YonedaBehavioralSensor
-
 from AlphaEdit import AlphaEdit_main as alpha
 from memit import memit_seq_main as memit
 from nse import nse_main as nse
@@ -22,19 +20,17 @@ from nse import nse_main as nse
 from . import metrics
 from .checkpoints import (
     check_budget, digest, load_state, precompute_nse, restore, save_tensor,
+    verify_reload,
 )
 from .corpus import benchmark, extend_anchor_pool, prefix_indices, statistics
-from .data_splits import (
-    Setting, calibrate_threshold, contains_target, exclusions, objective, partition,
-    select, validate_probes,
-)
+from .data_splits import DEV_HASH, Setting, contains_target, exclusions
 from .monitor import Feedback, KeySketch, record_dev_step
 from .nullspace import (
-    ADAPTIVE,
-    CASCADE, INTER, RANDOM, SPECTRAL, STATIC, STATIC_ANCHOR, Projectors, diagnostics,
+    ADAPTIVE, CASCADE, RANDOM, STATIC, STATIC_ANCHOR, Projectors, diagnostics,
     clock, project, refresh,
 )
-from .reporting import BASELINES, selected_arms
+from .reporting import selected_arms
+from .study import freeze, micro_gate, study_inputs
 
 WIKI_REVISION = "b04c8d1ceb2f5cd4588862100d08de323dccfbaa"
 MODEL_REVISIONS = {"gpt2-xl": "15ea56dee5df4983c59b2538573817e1667135e2"}
@@ -73,7 +69,8 @@ def apply(model, tok, rows, params, arm, cache, projections, template=None):
 
 class Experiment:
     def __init__(self, model, tok, params, names, stats, resources, config,
-                 root, deadline, banks):
+                 root, deadline, banks, sensor=None):
+        self.sensor = sensor
         self.root, self.deadline, self.banks = root, deadline, banks
         self.model, self.tok, self.params = model, tok, params
         self.names, self.resources, self.config = names, resources, config
@@ -99,6 +96,11 @@ class Experiment:
             module.COV_CACHE = {
                 (model_id, name): cov for name, cov in zip(names, self.clean)
             }
+
+    def observe(self) -> dict:
+        if self.sensor is None:
+            raise ValueError("Missing shared trunk sensor")
+        return self.sensor.measure(self.model, self.tok)
 
     def measure(self, names):
         return refresh(self.model, names, self.anchors)
@@ -190,6 +192,9 @@ class Experiment:
         key = f"{arm}_{setting.beta}_{setting.gamma}_{setting.power}"
         path = self.root / "state" / f"{phase}_{key}.pt"
         identity = dict(arm=arm, setting=asdict(setting), banks=self.banks)
+        if self.sensor is not None:
+            identity["yoneda_sensor"] = self.sensor.provenance
+        gate = self.config.get("mode") == "micro-gate"
         if arm == ADAPTIVE:
             identity["drift_threshold"] = drift_threshold
         if calibrate:
@@ -218,17 +223,16 @@ class Experiment:
         feedback = sketch = None
         if arm == ADAPTIVE:
             feedback = Feedback(self, drift_threshold, runtime, output)
-        if calibrate:
-            sensor = YonedaBehavioralSensor(self.model, self.tok)
-            if not output["completed_batch"]:
-                runtime["dev_sensor_state"] = sensor.measure()
-        if not dev and (arm.startswith(STATIC) or feedback):
+        if calibrate and not output["completed_batch"]:
+            runtime["dev_sensor_state"] = self.observe()
+            runtime["z_clean"] = runtime["dev_sensor_state"]["z"]
+        if calibrate or (not dev and (arm.startswith(STATIC) or feedback)):
             sketch = KeySketch(self.clean[0], cache[0], runtime)
         for batch in range(output["completed_batch"] + 1, total + 1):
             score = batch == total or (
                 not dev and batch in (1, 2, 5, 10, 15, 20, 25, 30)
             )
-            estimate = max(300, output.get("elapsed_sec", 0) * 1.15)
+            estimate = max(45 if gate else 300, output.get("elapsed_sec", 0) * 1.15)
             if score:
                 last = output.get("evaluation_sec", 0)
                 previous = output["checkpoints"][-1]["batch"] if last else 1
@@ -271,7 +275,7 @@ class Experiment:
             if sketch:
                 trace.update(sketch.finish(cache[0]))
             if calibrate:
-                record_dev_step(sensor, runtime, output)
+                trace.update(record_dev_step(self, runtime, output))
             completed = dict(
                 output, completed_batch=batch, batch_sec=clock(self.device) - editing,
                 cov_refresh_sec=projections.cov_refresh_sec if projections else 0,
@@ -285,7 +289,7 @@ class Experiment:
             )
             completed["trace"] = [*output.get("trace", []), trace]
             completed.update({k: v for k, v in trace.items() if k != "batch"})
-            if score:
+            if score and not gate:
                 evaluation = time.monotonic()
                 result = self.evaluate(records[:end], projections, dev)
                 completed["evaluation_sec"] = time.monotonic() - evaluation
@@ -301,6 +305,12 @@ class Experiment:
             ))
             output.update(completed)
             persist()
+        if gate:
+            verify_reload(
+                path, identity, output, self, cache, runtime,
+                lambda b: self.set_anchors(records, b * size),
+            )
+            return {}
         return output["checkpoints"][-1]
 
 
@@ -321,7 +331,7 @@ def time_dev(experiment, dev, report, persist):
         persist()
 
 
-def run(config, root, report, persist, run_root, deadline):
+def run(config, root, report, persist, run_root, deadline, trunk_path):
     from huggingface_hub import HfApi
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -330,24 +340,21 @@ def run(config, root, report, persist, run_root, deadline):
     hp = params[STATIC]
     names = [hp.rewrite_module_tmp.format(i) for i in hp.layers]
     timing = config["mode"] == "dev-timing"
-    dev_only = timing or config["stop_before_test"]
+    gate = config["mode"] == "micro-gate"
+    dev_only = gate or timing or config["stop_before_test"]
     generation = 0 if dev_only else config["generation_cases"]
     data, resources, hashes = benchmark(root, generation)
-    size = config["num_edits"]
-    dev, test = partition(
-        data, size * config["dev_batches"], size * config["num_batches"]
-    )
-    if dev_only:
-        test = []
+    dev, test, sensor = study_inputs(data, config, report, trunk_path)
     del data
     banned = exclusions(dev)
-    validate_probes(dev)
     revision = report.get("wiki_revision") or WIKI_REVISION
     model_revision = (
         report.get("model_revision") or MODEL_REVISIONS.get(config["model"])
         or HfApi().model_info(model_id).sha
     )
     dev_hash = hashlib.sha256(json.dumps(dev, sort_keys=True).encode()).hexdigest()
+    if len(dev) == 400 and dev_hash != DEV_HASH:
+        raise ValueError("Pinned development bank changed")
     if report.get("dev_hash", dev_hash) != dev_hash:
         raise ValueError("Development data changed")
     report.update(
@@ -355,6 +362,7 @@ def run(config, root, report, persist, run_root, deadline):
         layers=names, dev_ids=[r["case_id"] for r in dev],
     )
     persist()
+    check_budget(deadline)
     tok = AutoTokenizer.from_pretrained(model_id, revision=model_revision)
     tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(
@@ -365,13 +373,14 @@ def run(config, root, report, persist, run_root, deadline):
     stats = statistics(
         root, model, tok, names, config["mom2_samples"] or hp.mom2_n_samples,
         config["anchor_count"] + 512, banned, revision, receipt=report,
+        require_cache=gate,
     )
     if timing:
         report.setdefault("timing", {}).setdefault(
             "clean_stats_sec", clock(model.device) - started
         )
     persist()
-    check_budget(deadline, 300)
+    check_budget(deadline, 45 if gate else 300)
     fingerprints = {
         key: digest(x)
         for key, x in zip(("general", "anchors"), stats[:2])
@@ -380,7 +389,7 @@ def run(config, root, report, persist, run_root, deadline):
         raise ValueError("Evaluation banks changed")
     report["banks"] = fingerprints
     general, base_anchors, clean = stats
-    factor = 16 if config["num_batches"] > 10 else 8
+    factor = 0 if gate else (16 if config["num_batches"] > 10 else 8)
     pool = extend_anchor_pool(
         root, revision, tok, banned, general, base_anchors,
         target_size=max(len(base_anchors), config["anchor_count"] * factor),
@@ -398,7 +407,7 @@ def run(config, root, report, persist, run_root, deadline):
     persist()
     experiment = Experiment(
         model, tok, params, names, (general, pool, clean), resources, config,
-        run_root, deadline, fingerprints,
+        run_root, deadline, fingerprints, sensor,
     )
     if report.get("templates", experiment.templates) != experiment.templates:
         raise ValueError("Context templates changed")
@@ -408,56 +417,11 @@ def run(config, root, report, persist, run_root, deadline):
     persist()
     if timing:
         return time_dev(experiment, dev, report, persist)
-    roster = dict.fromkeys(BASELINES, Setting(0))
-    if config.get("skip_dev") and not report.get("frozen"):
-        raise ValueError("Skipping selection requires frozen development settings")
-    if config["mode"] == "hillclimb" and not report.get("frozen"):
-        for arm in (CASCADE, SPECTRAL):
-            def trial(rows, setting, name=arm):
-                trials = report["development"]
-                for output in trials:
-                    if output["arm"] == name and output["setting"] == asdict(setting):
-                        if output["checkpoints"]:
-                            result = output["checkpoints"][-1]
-                            output["objective"] = objective(result)
-                            return result
-                        break
-                else:
-                    output = dict(arm=name, setting=asdict(setting), checkpoints=[])
-                    trials.append(output)
-                result = experiment.trajectory(
-                    rows, name, setting, output, persist, dev=True
-                )
-                output["objective"] = objective(result)
-                return result
-
-            roster[arm] = select(dev, trial, arm == SPECTRAL)
-        roster[STATIC_ANCHOR] = roster[CASCADE]
-        roster[INTER] = Setting(0)
-        roster[RANDOM] = roster[CASCADE]
-        frozen = {k: asdict(s) for k, s in roster.items()}
-        report["frozen"] = frozen
-        persist()
-    threshold = None
-    if config["mode"] == "hillclimb":
-        frozen = report["frozen"]
-        roster = {k: Setting(**v) for k, v in frozen.items() if k != ADAPTIVE}
-        if ADAPTIVE in selected_arms(config):
-            if ADAPTIVE not in frozen:
-                threshold = calibrate_threshold(
-                    dev, size, experiment.trajectory, roster[STATIC],
-                    report.setdefault("calibration", {}), persist,
-                )
-                frozen[ADAPTIVE] = dict(frozen[SPECTRAL], drift_threshold=threshold)
-                persist()
-            adaptive = dict(frozen[ADAPTIVE])
-            threshold = adaptive.pop("drift_threshold")
-            if adaptive != frozen[SPECTRAL]:
-                raise ValueError("Inconsistent spectral settings")
-            roster[ADAPTIVE] = roster[SPECTRAL]
-        if config["stop_before_test"]:
-            return
-    validate_probes(dev, test)
+    if gate:
+        return micro_gate(experiment, dev, report, persist)
+    roster, threshold = freeze(experiment, dev, report, persist)
+    if config["stop_before_test"]:
+        return
     if report.get("files", hashes) != hashes:
         raise ValueError("Benchmark data changed")
     report["files"] = hashes

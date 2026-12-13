@@ -1467,8 +1467,10 @@
           "woodbury_frobenius_rel_diff": 1e-15,
           "refresh_triggered": false,
           "refresh_count": 0,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.0,
+          "raw_heuristic_drift": 0.0
         },
         {
           "batch": 2,
@@ -1478,8 +1480,10 @@
           "woodbury_frobenius_rel_diff": 2e-15,
           "refresh_triggered": false,
           "refresh_count": 0,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.018,
+          "raw_heuristic_drift": 0.0057
         },
         {
           "batch": 3,
@@ -1489,8 +1493,10 @@
           "woodbury_frobenius_rel_diff": 3.0000000000000002e-15,
           "refresh_triggered": false,
           "refresh_count": 0,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.036,
+          "raw_heuristic_drift": 0.0114
         },
         {
           "batch": 4,
@@ -1500,8 +1506,10 @@
           "woodbury_frobenius_rel_diff": 4e-15,
           "refresh_triggered": true,
           "refresh_count": 1,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.054,
+          "raw_heuristic_drift": 0.0171
         },
         {
           "batch": 5,
@@ -1511,8 +1519,10 @@
           "woodbury_frobenius_rel_diff": 5.000000000000001e-15,
           "refresh_triggered": false,
           "refresh_count": 1,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.072,
+          "raw_heuristic_drift": 0.0012
         },
         {
           "batch": 6,
@@ -1522,8 +1532,10 @@
           "woodbury_frobenius_rel_diff": 6.0000000000000005e-15,
           "refresh_triggered": false,
           "refresh_count": 1,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.09,
+          "raw_heuristic_drift": 0.0069
         },
         {
           "batch": 7,
@@ -1533,8 +1545,10 @@
           "woodbury_frobenius_rel_diff": 7e-15,
           "refresh_triggered": false,
           "refresh_count": 1,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.108,
+          "raw_heuristic_drift": 0.0126
         },
         {
           "batch": 8,
@@ -1544,8 +1558,10 @@
           "woodbury_frobenius_rel_diff": 8e-15,
           "refresh_triggered": true,
           "refresh_count": 2,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.126,
+          "raw_heuristic_drift": 0.0183
         },
         {
           "batch": 9,
@@ -1555,8 +1571,10 @@
           "woodbury_frobenius_rel_diff": 9.000000000000001e-15,
           "refresh_triggered": false,
           "refresh_count": 2,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.144,
+          "raw_heuristic_drift": 0.0024
         },
         {
           "batch": 10,
@@ -1566,8 +1584,10 @@
           "woodbury_frobenius_rel_diff": 1.0000000000000002e-14,
           "refresh_triggered": false,
           "refresh_count": 2,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.162,
+          "raw_heuristic_drift": 0.0081
         },
         {
           "batch": 11,
@@ -1577,8 +1597,10 @@
           "woodbury_frobenius_rel_diff": 1.1e-14,
           "refresh_triggered": false,
           "refresh_count": 2,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.18,
+          "raw_heuristic_drift": 0.0138
         },
         {
           "batch": 12,
@@ -1588,8 +1610,10 @@
           "woodbury_frobenius_rel_diff": 1.2000000000000001e-14,
           "refresh_triggered": true,
           "refresh_count": 3,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.198,
+          "raw_heuristic_drift": 0.0195
         },
         {
           "batch": 13,
@@ -1599,8 +1623,10 @@
           "woodbury_frobenius_rel_diff": 1.3000000000000001e-14,
           "refresh_triggered": false,
           "refresh_count": 3,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.216,
+          "raw_heuristic_drift": 0.0036
         },
         {
           "batch": 14,
@@ -1610,8 +1636,10 @@
           "woodbury_frobenius_rel_diff": 1.4e-14,
           "refresh_triggered": false,
           "refresh_count": 3,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.234,
+          "raw_heuristic_drift": 0.0093
         },
         {
           "batch": 15,
@@ -1621,8 +1649,10 @@
           "woodbury_frobenius_rel_diff": 1.5000000000000002e-14,
           "refresh_triggered": false,
           "refresh_count": 3,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.252,
+          "raw_heuristic_drift": 0.015
         },
         {
           "batch": 16,
@@ -1632,8 +1662,10 @@
           "woodbury_frobenius_rel_diff": 1.6e-14,
           "refresh_triggered": true,
           "refresh_count": 4,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.27,
+          "raw_heuristic_drift": 0.0207
         },
         {
           "batch": 17,
@@ -1643,8 +1675,10 @@
           "woodbury_frobenius_rel_diff": 1.7e-14,
           "refresh_triggered": false,
           "refresh_count": 4,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.288,
+          "raw_heuristic_drift": 0.0048
         },
         {
           "batch": 18,
@@ -1654,8 +1688,10 @@
           "woodbury_frobenius_rel_diff": 1.8000000000000002e-14,
           "refresh_triggered": false,
           "refresh_count": 4,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.306,
+          "raw_heuristic_drift": 0.0105
         },
         {
           "batch": 19,
@@ -1665,8 +1701,10 @@
           "woodbury_frobenius_rel_diff": 1.9e-14,
           "refresh_triggered": false,
           "refresh_count": 4,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.324,
+          "raw_heuristic_drift": 0.0162
         },
         {
           "batch": 20,
@@ -1676,8 +1714,10 @@
           "woodbury_frobenius_rel_diff": 2.0000000000000003e-14,
           "refresh_triggered": true,
           "refresh_count": 5,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.342,
+          "raw_heuristic_drift": 0.0219
         },
         {
           "batch": 21,
@@ -1687,8 +1727,10 @@
           "woodbury_frobenius_rel_diff": 2.1000000000000002e-14,
           "refresh_triggered": false,
           "refresh_count": 5,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.36,
+          "raw_heuristic_drift": 0.006
         },
         {
           "batch": 22,
@@ -1698,8 +1740,10 @@
           "woodbury_frobenius_rel_diff": 2.2e-14,
           "refresh_triggered": false,
           "refresh_count": 5,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.378,
+          "raw_heuristic_drift": 0.0117
         },
         {
           "batch": 23,
@@ -1709,8 +1753,10 @@
           "woodbury_frobenius_rel_diff": 2.3000000000000003e-14,
           "refresh_triggered": false,
           "refresh_count": 5,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.396,
+          "raw_heuristic_drift": 0.0174
         },
         {
           "batch": 24,
@@ -1720,8 +1766,10 @@
           "woodbury_frobenius_rel_diff": 2.4000000000000002e-14,
           "refresh_triggered": true,
           "refresh_count": 6,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.414,
+          "raw_heuristic_drift": 0.0231
         },
         {
           "batch": 25,
@@ -1731,8 +1779,10 @@
           "woodbury_frobenius_rel_diff": 2.5e-14,
           "refresh_triggered": false,
           "refresh_count": 6,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.432,
+          "raw_heuristic_drift": 0.0072
         },
         {
           "batch": 26,
@@ -1742,8 +1792,10 @@
           "woodbury_frobenius_rel_diff": 2.6000000000000003e-14,
           "refresh_triggered": false,
           "refresh_count": 6,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.45,
+          "raw_heuristic_drift": 0.0129
         },
         {
           "batch": 27,
@@ -1753,8 +1805,10 @@
           "woodbury_frobenius_rel_diff": 2.7000000000000002e-14,
           "refresh_triggered": false,
           "refresh_count": 6,
-          "yoneda_composite_drift": 0.036,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.036,
+          "yoneda_clean_drift": 0.468,
+          "raw_heuristic_drift": 0.0186
         },
         {
           "batch": 28,
@@ -1764,8 +1818,10 @@
           "woodbury_frobenius_rel_diff": 2.8e-14,
           "refresh_triggered": true,
           "refresh_count": 7,
-          "yoneda_composite_drift": 0.054,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.054,
+          "yoneda_clean_drift": 0.486,
+          "raw_heuristic_drift": 0.0243
         },
         {
           "batch": 29,
@@ -1775,8 +1831,10 @@
           "woodbury_frobenius_rel_diff": 2.9e-14,
           "refresh_triggered": false,
           "refresh_count": 7,
-          "yoneda_composite_drift": 0,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0,
+          "yoneda_clean_drift": 0.504,
+          "raw_heuristic_drift": 0.0084
         },
         {
           "batch": 30,
@@ -1786,8 +1844,10 @@
           "woodbury_frobenius_rel_diff": 3.0000000000000005e-14,
           "refresh_triggered": false,
           "refresh_count": 7,
-          "yoneda_composite_drift": 0.018,
-          "yoneda_probe_sec": 0.9
+          "yoneda_probe_sec": 0.9,
+          "yoneda_encoded_drift": 0.018,
+          "yoneda_clean_drift": 0.522,
+          "raw_heuristic_drift": 0.0141
         }
       ],
       "drift_threshold": 0.05,

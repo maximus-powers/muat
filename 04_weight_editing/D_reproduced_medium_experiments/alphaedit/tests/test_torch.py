@@ -388,12 +388,6 @@ class TinyModel(unittest.TestCase):
         rows = self.requests()[:3]
         setting = Setting(0.25, 0.01, 2)
 
-        def observation(level):
-            return dict(
-                gram=torch.zeros(2, 2), byte_nll=torch.full((2, 4), float(level)),
-                effective_rank=1.0,
-            )
-
         with tempfile.TemporaryDirectory() as tmp, cpu_solver():
             exp = self.experiment(tmp)
             output = {}
@@ -404,14 +398,25 @@ class TinyModel(unittest.TestCase):
 
             def run_arm():
                 exp.trajectory(
-                    rows, ns.ADAPTIVE, setting, output, stop, drift_threshold=0.5
+                    rows, ns.ADAPTIVE, setting, output, stop, drift_threshold=threshold
                 )
 
-            states = [observation(x) for x in (0, 2, 2, 0, 2, 2)]
+            from behavioral_fingerprinting import YonedaEncoder, save_yoneda_trunk
+            from weight_editing.behavioral_sensor import YonedaSharedTrunkSensor
+
+            path = Path(tmp) / "trunk.safetensors"
+            save_yoneda_trunk(YonedaEncoder(), path)
+            exp.sensor = YonedaSharedTrunkSensor(path, tuple(range(128, 192)))
+            hidden = torch.randn(64, 12)
+            clean, shifted = observation(0), observation(2)
+            clean["z"] = exp.sensor.encode(hidden, torch.zeros(64, 4))
+            shifted["z"] = exp.sensor.encode(hidden, torch.ones(64, 4))
+            threshold = (clean["z"] - shifted["z"]).norm().item() / 2
+            self.assertGreater(threshold, 0)
+            states = [clean, shifted, shifted] * 2
             with (
                 patch.object(exp, "evaluate", return_value={}),
-                patch.object(runner.YonedaBehavioralSensor, "measure",
-                             side_effect=states),
+                patch.object(exp, "observe", side_effect=states),
             ):
                 with self.assertRaises(PauseRun):
                     run_arm()
@@ -436,29 +441,33 @@ class TinyModel(unittest.TestCase):
                 exp.root = Path(tmp) / "full"
                 full = {}
                 exp.trajectory(
-                    rows, ns.ADAPTIVE, setting, full, lambda: None, drift_threshold=0.5
+                    rows, ns.ADAPTIVE, setting, full, lambda: None,
+                    drift_threshold=threshold
                 )
                 for w, expected in zip(exp.weights, resumed, strict=True):
                     self.assertTrue(torch.equal(w, expected))
-                self.assertEqual(
-                    full["woodbury_max_rel_diff"], output["woodbury_max_rel_diff"]
-                )
+                for left, right in zip(output["trace"], full["trace"], strict=True):
+                    for k, value in left.items():
+                        if not k.endswith("_sec"):
+                            self.assertEqual(value, right[k])
+                exp.root = Path(tmp)
+                for key in ("trunk_sha256", "panel_anchor_ids", "bank_version"):
+                    bad = dict(state["yoneda_sensor"], **{key: "changed"})
+                    torch.save(dict(state, yoneda_sensor=bad), state_path)
+                    with self.assertRaisesRegex(ValueError, "Incompatible batch"):
+                        run_arm()
                 state["anchor_digests"][0] = "changed"
                 torch.save(state, state_path)
-                exp.root = Path(tmp)
                 with self.assertRaisesRegex(ValueError, "anchor selection"):
                     exp.trajectory(
                         rows, ns.ADAPTIVE, setting, {}, lambda: None,
-                        drift_threshold=0.5,
+                        drift_threshold=threshold,
                     )
 
     def test_calibration_resume(self):
         rows = self.requests()[:4]
         output = {}
-        states = [
-            dict(gram=torch.eye(2), byte_nll=torch.tensor([level]), effective_rank=2)
-            for level in (0.0, 2.0, 6.0, 12.0, 20.0)
-        ]
+        states = [observation(level) for level in (0, 1, 3, 6, 10, 10)]
 
         def pause():
             if output["completed_batch"] == 2:
@@ -466,10 +475,10 @@ class TinyModel(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp, cpu_solver():
             exp = self.experiment(tmp)
+            exp.config["mode"] = "micro-gate"
             with (
-                patch.object(exp, "evaluate", return_value={}),
-                patch.object(runner.YonedaBehavioralSensor, "measure",
-                             side_effect=states) as observe,
+                patch.object(exp, "evaluate", side_effect=AssertionError),
+                patch.object(exp, "observe", side_effect=states) as observe,
             ):
                 with self.assertRaises(PauseRun):
                     exp.trajectory(
@@ -479,5 +488,11 @@ class TinyModel(unittest.TestCase):
                 exp.trajectory(
                     rows, ns.STATIC, Setting(0), output, pause, dev=True, calibrate=True
                 )
-                self.assertEqual(observe.call_count, 5)
+                self.assertEqual(observe.call_count, 6)
+                self.assertTrue(output["reload_verified"])
                 self.assertEqual(output["dev_drifts"], [1, 2, 3, 4])
+
+
+def observation(level):
+    raw = dict(gram=torch.eye(2), byte_nll=torch.zeros(2, 4), effective_rank=2)
+    return dict(z=torch.tensor([float(level)]), raw=raw)

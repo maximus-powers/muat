@@ -27,13 +27,13 @@ class Probes(unittest.TestCase):
         policy = AdaptiveRefreshPolicy(0.5, 2)
         states = [{} for _ in range(5)]
         self.assertFalse(policy.should_refresh(1, states[0]))
-        with patch("weight_editing.behavioral_sensor.behavioral_drift") as drift:
-            drift.return_value = {"composite_drift": 0.6}
+        with patch("weight_editing.behavioral_sensor.encoded_drift") as drift:
+            drift.return_value = 0.6
             self.assertFalse(policy.should_refresh(2, states[1]))
             self.assertTrue(policy.should_refresh(3, states[2]))
             self.assertIs(policy.reference, states[2])
             self.assertFalse(policy.should_refresh(4, states[3]))
-            drift.return_value = {"composite_drift": 0.5}
+            drift.return_value = 0.5
             self.assertFalse(policy.should_refresh(5, states[4]))
             self.assertIs(drift.call_args.args[0], states[2])
             self.assertEqual(policy.refresh_count, 1)

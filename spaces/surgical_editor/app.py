@@ -39,9 +39,10 @@ def curves(data: dict, metric: str) -> Any:
     return fig
 
 
-def feedback(data: dict) -> tuple[Any, Any]:
+def feedback(data: dict) -> tuple[Any, Any, Any]:
     """Plot pre-batch drift and compare cost only for fully observed prefixes."""
-    drift = chart("Pre-edit behavioral drift", "Batch", "Composite drift")
+    drift = chart("Frozen Yoneda encoder", "Batch", "Code distance")
+    control = chart("Raw 64-probe diagnostic", "Batch", "CKA + ½ RMS byte loss")
     cost = chart("Refresh cost vs retention", "Covariance + SVD (s)", "Retention")
     for name, color in zip(ARMS, COLORS, strict=True):
         if name not in data["arms"]:
@@ -49,13 +50,20 @@ def feedback(data: dict) -> tuple[Any, Any]:
         arm = data["arms"][name]
         trace = arm["trace"]
         if name == ADAPTIVE:
-            for label, events, mode in (
-                ("Drift", trace, "lines+markers"),
-                ("Refresh", [r for r in trace if r["refresh_triggered"]], "markers"),
+            control.add_scatter(
+                x=[r["batch"] for r in trace],
+                y=[r["raw_heuristic_drift"] for r in trace],
+                name="Diagnostic only", mode="lines+markers",
+            )
+            fired = [r for r in trace if r["refresh_triggered"]]
+            for label, events, key, mode in (
+                ("Last build", trace, "yoneda_encoded_drift", "lines+markers"),
+                ("Clean model", trace, "yoneda_clean_drift", "lines"),
+                ("Refresh", fired, "yoneda_encoded_drift", "markers"),
             ):
                 drift.add_scatter(
                     x=[r["batch"] for r in events],
-                    y=[r["yoneda_composite_drift"] for r in events],
+                    y=[r[key] for r in events],
                     name=label, mode=mode, marker_size=11 if mode == "markers" else 5,
                 )
             drift.add_hline(
@@ -76,7 +84,7 @@ def feedback(data: dict) -> tuple[Any, Any]:
                 text=[f"{p['edits']} edits" for p in points],
                 name=name, line_color=color, mode="lines+markers",
             )
-    return drift, cost
+    return drift, control, cost
 
 
 def parity(data: dict) -> Any:
@@ -166,11 +174,19 @@ def build() -> Any:
                 gr.Markdown(f"**{arm['refresh_count']} refreshes** since batch 1")
             else:
                 gr.Markdown("No adaptive observations yet.")
+            gr.Markdown(
+                "Only encoded distance from the last projector build triggers a "
+                "refresh. Clean distance and the raw heuristic are diagnostics."
+            )
             for fig in feedback(data):
                 gr.Plot(value=fig)
             gr.Markdown("Cost requires a complete timing history from batch 1.")
         with gr.Tab("Woodbury / Sherman-Morrison Solver Parity"):
-            gr.Markdown("Select a legend entry to toggle its error series.")
+            gr.Markdown(
+                "KeySketch checks WoodburyGramAccumulator on the 64-coordinate "
+                "block of the first edited layer (GPT-2 XL layer 13). "
+                "Parity here does not verify the full projected solver."
+            )
             gr.Plot(value=parity(data))
         with gr.Tab("Live Small-Model Surgical Step-Through"):
             gr.Markdown(

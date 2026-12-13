@@ -70,7 +70,8 @@ class Security(unittest.TestCase):
             with self.assertRaises(ValueError):
                 security.load_summary(root)
             sample.update(sample=False, provenance=dict.fromkeys(
-                ("tree", "dev_hash", "pool_sha256", "test_hash", "anchors", "general"),
+                ("tree", "dev_hash", "pool_sha256", "test_hash", "anchors", "general",
+                 "trunk_sha256", "panel_sha256"),
                 "f" * 64,
             ))
             path.write_text(json.dumps(sample))
@@ -87,6 +88,8 @@ class Security(unittest.TestCase):
             with self.assertRaises(ValueError):
                 security.validate_summary(sample)
         for key, value in (
+            ("yoneda_encoded_drift", -1), ("raw_heuristic_drift", -1),
+            ("yoneda_clean_drift", float("inf")),
             ("refresh_triggered", True), ("refresh_count", 1), ("svd_sec", 1),
             ("woodbury_max_rel_diff", -1), ("yoneda_probe_sec", float("inf")),
         ):
@@ -94,3 +97,14 @@ class Security(unittest.TestCase):
             sample["arms"][security.ADAPTIVE]["trace"][0][key] = value
             with self.assertRaises(ValueError):
                 security.validate_summary(sample)
+
+
+    def test_only_encoded_drift_triggers(self):
+        sample = self.sample()
+        arm = sample["arms"][security.ADAPTIVE]
+        step = arm["trace"][1]
+        step.update(raw_heuristic_drift=100, yoneda_clean_drift=100)
+        security.validate_summary(sample)
+        step["yoneda_encoded_drift"] = 100
+        with self.assertRaises(ValueError):
+            security.validate_summary(sample)

@@ -1,10 +1,10 @@
 """Export only public aggregate curves, timings and provenance hashes."""
 
-import hashlib
-import json
 from statistics import mean
 
 from spaces.surgical_editor.security import ADAPTIVE, ARMS, METRICS, validate_summary
+
+from .data_splits import ordered_digest
 
 
 def curve_point(checkpoint: dict) -> dict:
@@ -39,12 +39,17 @@ def space_summary(report: dict) -> dict | None:
         arms[name] = arm
     if not arms:
         return None
-    ids = json.dumps(report["test_ids"], separators=(",", ":")).encode()
     provenance = dict(
         tree=report["tree"], dev_hash=report["dev_hash"],
-        pool_sha256=report["pool_sha256"], test_hash=hashlib.sha256(ids).hexdigest(),
+        pool_sha256=report["pool_sha256"], test_hash=ordered_digest(report["test_ids"]),
         **report["banks"],
     )
+    if ADAPTIVE in arms:
+        sensor = report["yoneda_sensor"]
+        provenance.update(
+            trunk_sha256=sensor["trunk_sha256"],
+            panel_sha256=ordered_digest(sensor["panel_anchor_ids"]),
+        )
     return validate_summary(dict(
         schema_version=1, sample=False, provenance=provenance, arms=arms
     ))

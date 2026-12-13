@@ -5,7 +5,7 @@ from typing import Any
 import torch
 
 from weight_editing.behavioral_sensor import (
-    AdaptiveRefreshPolicy, YonedaBehavioralSensor, behavioral_drift,
+    AdaptiveRefreshPolicy, behavioral_drift, encoded_drift,
 )
 from weight_editing.projection import clock
 from weight_editing.woodbury import WoodburyGramAccumulator
@@ -15,7 +15,7 @@ class Feedback:
     """Retain the last build observation and projectors across worker boundaries."""
 
     def __init__(self, experiment: Any, threshold: float, runtime: dict, output: dict):
-        self.sensor = YonedaBehavioralSensor(experiment.model, experiment.tok)
+        self.experiment = experiment
         self.device = experiment.device
         self.policy = AdaptiveRefreshPolicy(threshold)
         self.runtime = runtime
@@ -28,30 +28,47 @@ class Feedback:
 
     def before(self, batch: int) -> dict:
         start = clock(self.device)
-        triggered = self.policy.should_refresh(batch, self.sensor.measure())
+        live = self.experiment.observe()
+        if batch == 1:
+            self.runtime["z_clean"] = live["z"]
+        previous = self.policy.reference or live
+        raw = behavioral_drift(previous["raw"], live["raw"])["composite_drift"]
+        triggered = self.policy.should_refresh(batch, live)
         self.runtime.update(
             last_refresh_sensor_state=self.policy.reference,
             last_build=self.policy.last_build,
         )
         return dict(
             yoneda_probe_sec=clock(self.device) - start,
-            yoneda_composite_drift=self.policy.composite_drift,
+            yoneda_encoded_drift=self.policy.yoneda_encoded_drift,
+            yoneda_clean_drift=encoded_drift({"z": self.runtime["z_clean"]}, live),
+            raw_heuristic_drift=raw,
             refresh_triggered=triggered, refresh_count=self.policy.refresh_count,
         )
 
 
 def record_dev_step(
-    sensor: YonedaBehavioralSensor, runtime: dict, output: dict
-) -> None:
+    experiment: Any, runtime: dict, output: dict
+) -> dict:
     """Measure one edit batch relative to its immediate predecessor."""
-    live = sensor.measure()
-    drift = behavioral_drift(runtime["dev_sensor_state"], live)
-    output["dev_drifts"] = [*output.get("dev_drifts", []), drift["composite_drift"]]
+    previous = runtime["dev_sensor_state"]
+    start = clock(experiment.device)
+    live = experiment.observe()
+    drift = encoded_drift(previous, live)
+    output["dev_drifts"] = [*output.get("dev_drifts", []), drift]
     runtime["dev_sensor_state"] = live
+    return dict(
+        yoneda_probe_sec=clock(experiment.device) - start,
+        yoneda_encoded_drift=drift,
+        yoneda_clean_drift=encoded_drift({"z": runtime["z_clean"]}, live),
+        raw_heuristic_drift=behavioral_drift(
+            previous["raw"], live["raw"]
+        )["composite_drift"],
+    )
 
 
 class KeySketch:
-    """Observe the final layer-zero key pass that updates upstream cache_c."""
+    """Observe 64 coordinates of the first edited layer's final key pass."""
 
     def __init__(self, clean: torch.Tensor, cache: torch.Tensor, runtime: dict):
         self.runtime = runtime
@@ -80,7 +97,7 @@ class KeySketch:
 
     def finish(self, cache: torch.Tensor) -> dict[str, float]:
         if self.keys is None:
-            raise ValueError("Missing layer-zero key observation")
+            raise ValueError("Missing first-layer key observation")
         self.acc.update(self.keys)
         self.runtime.update(
             woodbury_gram=self.acc.gram, woodbury_inverse=self.acc.inverse
