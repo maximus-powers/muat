@@ -11,8 +11,10 @@
   0.000914 lead over `gte` (1.185442) is descriptive.
 - Off-family pairings retained 99.60% of the NLL reduction from `origin`
   (11.485731). Shared adaptation could explain much of the gain. The
-  decision arm missed $p < 0.05$, so development stopped before training
-  or evaluating `shuffled` and `constant`. The seven-arm comparison remains
+  decision arm missed $p < 0.05$. Neither control completed training or was
+  evaluated (`shuffled`, `constant`). The original worker timed out without
+  saving either control, and the continuation stopped before training either
+  control. The seven-arm comparison remains
   incomplete. No downstream items were opened or scored, including OpenBookQA.
 
 See the [development results and checkpoint digests](README.md#functional-sft-medium-swap-020).

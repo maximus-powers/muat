@@ -260,8 +260,10 @@ alongside the margin and diversity checks.
 
 `resume-sft` recorded `status = "early_dev_stop_necessary_condition_failed"`,
 `completed_seven_arm_comparison = false` and `benchmarks_opened = false`.
-**Neither `shuffled` nor `constant` was trained or evaluated**
-(`unevaluated_controls = ["shuffled", "constant"]`). Their performance
+**Neither control completed training or was evaluated**
+(`unevaluated_controls = ["shuffled", "constant"]`). The original worker
+timed out without saving either control. The continuation stopped before
+training either control. Their performance
 remains unknown. A longer training budget with both controls would help
 separate the explanations above. **Zero downstream benchmark items were
 opened or scored in 0.2.0**, including OpenBookQA.
