@@ -1,6 +1,13 @@
 /* The first section is time-based, so scrubbing and offline rendering agree.
    The two-branch example is f(x) = a max(-x,0) + b max(x,0) on [-1,1]. */
-function drawIntro(k, p, g) {
+function drawIntro(cue, progress, g, edit=false) {
+  // Leave the fourth cell open for the identity argument. The following
+  // three lines retrace the same path in both cells with a shared clock.
+  const path = cue>=12 && cue<=15 ? [0,.33,.62,.86,1] :
+    cue>=16 && cue<=18 ? [0,.41,.86,1] : null;
+  const step = cue < 16 ? cue-12 : cue-16;
+  const k = cue<12 ? cue : cue<=15 ? 12 : cue<=18 ? 13 : cue-5;
+  const p = path ? g.mix(path[step],path[step+1],progress) : progress;
   const {bg, ink, dim, grid, gold, orange, blue, green, red, serif, label, text,
     eq, title, note, column, line, rect, dot, curve, arrow, group, mix, ease, num, raw} = g;
   const cyan = "#68d5e8", lemon = "#f6ec66", panel = "#16202b";
@@ -152,9 +159,9 @@ function drawIntro(k, p, g) {
   // Figure 1. The direct and probe routes share endpoints in both rows.
   if (k<=13) {
     const left=82, right=465, top=99, bottom=395, w=355, W=779, h=255;
-    const reveal=show(13,.06,.12);
+    const reveal=edit?1:show(13,.015,.09);
     label(55,39,"MUAT    /    PAPER 1",gold);
-    text(255,39,"§ 1     Figure 1.  Functions and external probes",23,dim);
+    text(255,39,edit?"§ 10     Change the request":"§ 1     Figure 1.  Functions and external probes",23,dim);
     middle(left+w/2,81,"Functions",28,k<=10?cyan:ink,700);
     middle(right+W/2,81,"External probes",28,k>10?lemon:ink,700);
     const cell=(x,y,width,c=grid)=>{
@@ -249,21 +256,21 @@ function drawIntro(k, p, g) {
         const end=X-(model?45:62);
         line(x+44,a,end,a,c,2.3,"8 9");
         for(const s of [-1,1]) line(end-11,a+6*s,end,a,c,2.3);
-        middle(852,a-13,model?"Target behavior  T(f)":"A  ↦  F(A)",22,c);
-        group(model?1:show(12,.24,.13),()=>{
+        middle(852,a-13,model?(edit?(progress<.38?"Copy    (u, v)":"Edit    (q, v)"):"Target behavior  T(f)"):"A  ↦  F(A)",22,c);
+        group(model?1:show(12,.32,.10),()=>{
           arrow(x,a+30,x,b-30,lemon,2.7);
           text(x+16,a+55,model?"Responses":"Probe views",20,lemon);
           box(x,b,110,model?"S(f)":"yA",28,lemon);
           const dest=X-(model?49:85);
           arrow(x+62,b,dest,b,c,2.6);
-          middle(857,b+30,model?"f(p₁),  f(p₂)":"Consistent assignments",21,c);
+          middle(857,b+30,model?(edit && progress>.58?"v alone":"f(p₁),  f(p₂)"):"Consistent assignments",21,c);
           if(model){
             net(X,b,.54,green,.93);
             middle(X,b+51,"Hypernetwork",20,green,700);
             arrow(1210,b,X+50,b,green,2.6);
             middle(1167,b-12,"Request q",19,green);
           } else box(X,b,156,"Nat(yA, F)",25);
-          group(model?1:show(12,.61,.13),()=>{
+          group(model?1:show(12,.62,.10),()=>{
             arrow(X,b-(model?36:29),X,a+31,model?green:c,2.7);
             if(model) text(X-51,a+55,"Weights",19,green,"end",700);
             eq(X-29,a+56,model?"≈":"≅",c,28,"middle");
@@ -276,13 +283,25 @@ function drawIntro(k, p, g) {
             point(mix(x1,x2,t),mix(y1,y2,t),color);
           });
         };
-        pulse(.18,.39,x+47,a,X-66,a,gold);
-        pulse(.42,.53,x,a+29,x,b-30,lemon);
-        pulse(.53,.75,x+62,b,X-85,b,lemon);
-        pulse(.75,.85,X,b-36,X,a+31,model?green:lemon);
+        if (k<12) return;
+        pulse(.14,.32,x+47,a,X-66,a,gold);
+        pulse(.39,.49,x,a+29,x,b-30,lemon);
+        pulse(.49,.67,x+62,b,X-85,b,lemon);
+        pulse(.67,.83,X,b-36,X,a+31,model?green:lemon);
       });
     }
-    group(k<11?.65:1,()=>square(top,false));
+    group(k<11?.40:edit?.50:1,()=>square(top,false));
+    // At the identity, the assignment gives the original value back.
+    // Keep the probe fan in sight and draw attention to the return arrow.
+    if(cue===14 || cue===15) {
+      const glow=cue===14?show(12,.62,.08):1-ease(progress/.4);
+      group(glow,()=>{
+        rect(482,top+123,119,41,panel,4);
+        math(541,top+152,"id : A → A",22,lemon);
+        arrow(488,top+98,617,top+98,lemon,4);
+        arrow(1063,top+164,1063,top+129,lemon,4);
+      });
+    }
     group(1-reveal,()=>{
       stroke(right,bottom,W,h,lemon,"12 11");
       math(right+W/2,bottom+160,"?",88,lemon);
@@ -299,10 +318,15 @@ function drawIntro(k, p, g) {
       "A wide enough ReLU network can follow any continuous curve on this interval.",
       "What if the function is known only through observations?",
       "Each arrow into the object is a probe.",
-      "The value at the identity probe determines the whole assignment.",
-      "How closely can the route through the probes match the target?",
+      "One value gives an answer to every probe.",
+      "A probe gives the same answer whether we take one step or two.",
+      "The identity probe gives the original value back.",
+      "What would close the loop in the fourth corner?",
+      "The dashed arrow specifies the behavior we want.",
+      "Read the subject. Generate weights. Run the output model.",
+      "The two routes agree exactly above. How close can they get below?",
     ];
-    middle(640,694,prompts[k-7],25,k===13?gold:ink,700);
+    middle(640,694,edit?"Which reading does the request replace?":prompts[cue-7],25,cue>=15?gold:ink,700);
     return;
   }
   if (k<=18) {

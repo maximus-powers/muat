@@ -2,44 +2,46 @@
 
 *A Meta Universal Approximation Theorem* · MUAT Paper 1
 
-[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/435f449361ee00db5235e3a883bc1c3b3d2ed4db/05_papers/paper1_muat/main.pdf) · [Previous introduction](https://github.com/maximus-powers/muat/tree/1eece8f0c645e7ed4624760d2710900d8cd772b9/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
+[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/95d5d593818dbfa86e09dc4657dd1f98ba69e404/05_papers/paper1_muat/main.pdf) · [Previous introduction](https://github.com/maximus-powers/muat/tree/1eece8f0c645e7ed4624760d2710900d8cd772b9/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
 
 How many questions would you have to ask a neural network before you
 could build a working copy? Could editing it take fewer questions?
 
-The opening grid connects universal approximation with the Yoneda lemma.
-A hypernetwork reads the subject model’s responses and writes the weights
-of the output model. The half-turn shows how this can fail even with
-perfect readings. Section 3 asks what an output architecture must allow
-for the readings to be the only limit. Sections 6 and 7 compute the cost
-of two particular constraints.
+Follow one input through a function and then through a network. On the
+other side of the grid, follow a probe to its answer. The identity probe
+explains why the top loop closes exactly. The lower loop asks how close
+we can come with just two probes and a hypernetwork that writes weights.
+
+The same line and its two possible directions reappear in Sections 1, 5,
+7 and 8. The film returns to the grid in Section 10 with a new request.
+Both edits save a measurement. Only one lowers the worst error.
 
 ## Review by section
 
-The twelve chapters follow the paper in order. Orpheus **Zac** narrates
-the film. Times below follow the revised script, rounded to the nearest
-second. Only Section 1 has been rendered with the new introduction.
-The previous full cut runs 20m 44s.
+The animated film runs 23m 10s. Orpheus **Zac** narrates all 12 sections.
+The chapter starts below are rounded to the nearest second. Each chapter
+also has its own player with a clock starting at zero.
 
-In the standalone introduction, choose **Theorem** for the proposal,
-**Figure 1** for the grid or **Both routes** to replay both diagrams together.
-The Yoneda correspondence is exact. In the two-probe example the
-comparison is between the requested and generated behaviors.
+In Section 1 choose **Theorem** for the proposal, **Figure 1** for the
+grid or **Both routes** to compare the two loops. To try the argument
+yourself, pause at 01:56 with the fourth cell still empty. What takes
+the place of the object? Which arrow specifies the desired behavior?
+What would count as agreement between the two routes?
 
 | Start | Section | Question to review |
 | --- | --- | --- |
 | 00:00 | 1. When can one network generate another? | Does the grid explain the question behind the half-turn? |
-| 04:22 | 2. Three errors for one task | Which constraint raises the error? |
-| 05:32 | 3. The finite mixture criterion | Why do finite lists suffice, and what does the sharp penalty compare? |
-| 07:57 | 4. When two tasks settle the question | What probe separation survives measurement noise? |
-| 09:22 | 5. When continuous weights cost nothing | When can we blend weights safely? |
-| 10:46 | 6. How many probes and weights? | Why might one code coordinate require 99 probes? |
-| 12:30 | 7. The exact cost of mixing squares | Why can three lines cost more than any pair alone? |
-| 14:15 | 8. The cost of generating a factor | How does the number of squared responses change the best error? |
-| 16:23 | 9. What an average can hide | How can a hundred tests miss the entire failure region? |
-| 17:51 | 10. A probe needed for copying can be discarded for editing | Which part of the answer does the edit supply? |
-| 19:20 | 11. Relation to earlier work and scope | Which conclusions use earlier results? |
-| 20:16 | 12. What a guarantee requires | What can we decide before training? |
+| 05:06 | 2. Three errors for one task | Which constraint raises the error? |
+| 06:19 | 3. The finite mixture criterion | Why do finite lists suffice, and what does the sharp penalty compare? |
+| 09:02 | 4. When two tasks settle the question | What probe separation survives measurement noise? |
+| 10:28 | 5. When continuous weights cost nothing | When can we blend weights safely? |
+| 11:57 | 6. How many probes and weights? | Why might one code coordinate require 99 probes? |
+| 13:52 | 7. The exact cost of mixing squares | Why can three lines cost more than any pair alone? |
+| 15:49 | 8. The cost of generating a factor | How does the number of squared responses change the best error? |
+| 18:00 | 9. What an average can hide | Why can 100 random tests miss every failure, and when do 299 suffice? |
+| 19:41 | 10. A probe needed for copying can be discarded for editing | Which part of the answer does the edit supply? |
+| 21:27 | 11. Relation to earlier work and scope | Which conclusions use earlier results? |
+| 22:29 | 12. What a guarantee requires | What can we decide before training? |
 
 Section 3 compares infima. A single architecture must handle all mixtures
 of a given list at a given tolerance. The family may supply another
@@ -77,7 +79,7 @@ figure, supplied as `figure.png` in its output directory or via an
 absolute `PAPER_PDF` environment variable.
 
 The private `paper1-film` volume holds the recordings for this cut in
-`tts/intro-four-corners/takes.tar`. Extract into a writable directory.
+`tts/probes-95d5d59/takes.tar`. Extract into a writable directory.
 Each file is keyed by voice and pronunciation. An unchanged line reuses
 its existing audio. During review, `PREVIEW_ONLY=1` plays the drawings
 against the section audio and skips the MP4 render.
@@ -86,8 +88,8 @@ against the section audio and skips the MP4 render.
 section=1
 takes="$PWD/out/takes"
 mkdir -p "$takes"
-tar -xf /vol/tts/intro-four-corners/takes.tar -C "$takes"
-paper=435f449361ee00db5235e3a883bc1c3b3d2ed4db
+tar -xf /vol/tts/probes-95d5d59/takes.tar -C "$takes"
+paper=95d5d593818dbfa86e09dc4657dd1f98ba69e404
 git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
 export PAPER_PDF="$PWD/out/manuscript.pdf"
 # For an edit with new words, first generate the missing recordings.
@@ -133,7 +135,11 @@ node selection/package.cjs out/full
 python selection/sections.py out/full
 ```
 
-The private Section 1 review is under `out/intro-four-corners/`.
+The private volume stores the current animated review in
+`out/probes-95d5d59/full/`, the individual players under
+`out/probes-95d5d59/chaps/` and the captioned introduction in
+`out/probes-95d5d59/chaps/01/paper1.mp4`.
+The earlier Section 1 review is under `out/intro-four-corners/`.
 The previous twelve-section review is under `out/mixtures-435f449/`.
 The prior full MP4 and per-section players remain in
 `out/selection-zac/` on the volume. The eight-section film with

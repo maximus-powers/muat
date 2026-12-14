@@ -9,7 +9,7 @@ mkdir -p "$root"
 out="$(realpath "$root")/$(printf %02d "$section")"
 mkdir -p "$out"
 cd "$(dirname "$0")"
-if [[ $section == 2 && ! -f $out/figure.png ]]; then
+if [[ $section == 2 && ( -n ${PAPER_PDF:-} || ! -f $out/figure.png ) ]]; then
   python figure.py "${PAPER_PDF:?Section 2 needs the absolute path of the paper PDF}" "$out/figure.png"
 fi
 python narrate.py "$takes" --section "$section" --out "$out"

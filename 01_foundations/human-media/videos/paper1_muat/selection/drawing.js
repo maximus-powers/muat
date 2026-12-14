@@ -404,7 +404,7 @@ const film = (() => {
     }
     title(
       k === 1
-        ? "How much do we need to observe?"
+        ? "What failed on the circle?"
         : k === 8
           ? "Count the squares in the output model"
           : "Three versions of the same task",
@@ -435,7 +435,7 @@ const film = (() => {
     }
     note(
       k === 8
-        ? "The first two tests can pass while the third fails."
+        ? "One more row changes only the cost of choosing weights continuously."
         : "Best worst-case error can only increase as requirements tighten.",
     );
   }
@@ -462,6 +462,20 @@ const film = (() => {
     });
     dot(...xy, 15, ink, bg, 3);
     dot(...xy, 6, ink);
+  }
+  function drawBlend(x, q) {
+    triangle(q);
+    label(683, 232, "Proportions at this reading", dim);
+    for (let i = 0; i < 3; i++) {
+      const y = 304 + i * 76;
+      text(684, y, "ABC"[i], 30, color[i], "start", 700);
+      rect(736, y - 21, 290, 19, grid, 6);
+      if (q[i]) rect(736, y - 21, 290 * q[i], 19, color[i], 6);
+      eq(1140, y, Math.round(100 * q[i]) + "%", color[i], 31, "end");
+    }
+    line(685, 528, 1140, 528, dim);
+    dot(mix(685, 1140, (x - 77) / 1127), 528, 8, ink);
+    note("The reading gives proportions. The mixture rule turns them into weights.");
   }
   function mixtures() {
     const a = [1, 0, 0],
@@ -558,11 +572,11 @@ const film = (() => {
     if (k === 6 || k === 7) {
       title("The Meta Universal Approximation Theorem");
       label(90, 212, "For every finite list and every positive tolerance", gold);
-      text(90, 268, "One architecture can generate all its mixtures continuously.", 34, ink, "start", 700);
+      text(90, 268, "One architecture approximates every blend with continuous weights.", 34, ink, "start", 700);
       group(k === 7 ? ease(p * 4) : 0.17, () => {
         eq(640, 354, "⇕", blue, 62, "middle");
         label(90, 430, "For every compact problem with continuous readings and targets", green);
-        text(90, 486, "The best weight generator matches the information limit.", 34, ink, "start", 700);
+        text(90, 486, "Continuous weight generation has the same infimum as free prediction.", 31, ink, "start", 700);
         eq(640, 558, "selection  =  observation", green, 32, "middle");
       });
       note(
@@ -574,7 +588,7 @@ const film = (() => {
     }
     if (k <= 12) {
       title(
-        k < 11 ? "One answer can work for nearby readings" : "Blend answers where the neighborhoods overlap",
+        k < 11 ? "One answer can work for nearby readings" : k === 11 ? "Blend answers where the neighborhoods overlap" : "The blend is a point in the same triangle",
       );
       const y = 399,
         centers = [235, 620, 1005],
@@ -586,9 +600,15 @@ const film = (() => {
             ? 235 + 140 * ease(p)
             : k === 11
               ? mix(235, 805, ease(p))
-              : mix(805, 1100, ease(p));
+              : mix(805, 1100, ease((p - .2) / .58));
       const weights = centers.map((z) => max(0, 1 - abs(x - z) / wid)),
         sum = weights.reduce((a, b) => a + b);
+      // Preserve the three colors and project the moving reading into
+      // the very same simplex that specified the original mixture test.
+      if (k === 12) {
+        drawBlend(x, weights.map(w => w / sum));
+        return;
+      }
       for (let i = 0; i < 3; i++) {
         const cx = centers[i],
           left = max(77, cx - wid),
@@ -720,8 +740,8 @@ const film = (() => {
         k === 8
           ? 0
           : k === 9
-            ? Math.round(75 * ease((p - 0.32) / 0.58))
-            : Math.round(75 + 24 * ease(p / 0.76));
+            ? Math.round(99 * ease((p - 0.32) / 0.58))
+            : p < .29 || p >= .65 ? 99 : 98;
       for (let i = 0; i < 100; i++) {
         const x = 117 + (i % 10) * 36,
           y = 204 + Math.floor(i / 10) * 36;
@@ -731,7 +751,7 @@ const film = (() => {
       eq(607, 287, "(u₁ + ⋯ + u₁₀₀) / 10", ink, 38);
       label(607, 369, k === 8 ? "One direct measurement" : n + " observed coordinates", green);
       eq(607, 437, k === 8 ? "Error = 0" : "√(1 − " + n + " / 100)", ink, 40);
-      if (k !== 8) eq(607, 521, "= " + num(sqrt(1 - n / 100)), n === 99 ? green : orange, 40);
+      if (k !== 8) eq(607, 521, (n === 99 || n === 0 ? "= " : "≈ ") + num(sqrt(1 - n / 100)), n === 99 ? green : orange, 40);
       note(
         k === 8
           ? "The output needs one number."
@@ -933,13 +953,14 @@ const film = (() => {
         to = xy(flip === 1 ? -a : a + PI);
       seg(from, to, red, 4, "6 5");
       if (k === 9) {
-        const v = pointOn(from, to, ease((p - 0.43) / 0.46)),
+        const v = pointOn(from, to, ease((p - 0.59) / 0.40)),
           h = [x, v[1]];
         line(x, y - r, x, y + r, dim, 2, "5 5");
         seg([x, y], v, ink, 3);
         seg(v, h, dim, 2, "4 4");
         dot(...v, 8, ink);
         dot(...h, 7, gold);
+        eq(x - 18, y + 9, "0", gold, 24, "end");
       }
     }
     if (k <= 9) {
@@ -966,7 +987,7 @@ const film = (() => {
             ? "The long edge changes places. It never disappears."
             : k === 8
               ? "Choose the signs that minimize the longest chord."
-              : "Theorem 3    ·    Average the signed vectors to attain the bound.",
+              : "On the chord direction, the target stays at ¾ while the response crosses zero.",
       );
       return;
     }
@@ -1152,6 +1173,24 @@ const film = (() => {
     dot(x, y + r, 4, dim);
   }
   function means() {
+    if (k === 7) {
+      title("How many tests give a 95% chance of a hit?");
+      band(284, 370, 168, .01);
+      label(284, 576, "One percent of directions", gold, "middle");
+      const n = Math.round(mix(100,299,ease((p-.35)/.43)));
+      const hit = 1 - .99 ** n;
+      label(594, 237, "Independent uniform directions", dim);
+      eq(594, 311, "N = " + n, ink, 40);
+      eq(594, 383, "1 − 0.99ᴺ ≈ " + (100*hit).toFixed(2) + "%", ink, 35);
+      rect(594, 433, 520, 23, grid, 5);
+      rect(594, 433, 520*hit, 23, hit>=.95 ? green : blue, 5);
+      line(1088,420,1088,475,gold,3);
+      text(1088,511,"95%",27,gold,"middle");
+      note(n===299 ? "298 tests give 94.996%. The 299th takes us over 95%." :
+        "A hit means any positive error for this fixed rule.");
+      return;
+    }
+    if (k > 7) k--;
     if (k <= 7) {
       title(
         k <= 2
@@ -1345,6 +1384,28 @@ const film = (() => {
       );
       return;
     }
+    if (k === 9) {
+      title("Can three distances span the gap?");
+      const parts = [
+        [0, .1, gold, "ε", "0.10"],
+        [.1, .9, blue, "L g", "8 × 0.10"],
+        [.9, 1, orange, "ε", "0.10"],
+      ];
+      const X = a => 204 + 872 * a;
+      line(X(0), 375, X(1), 375, grid, 4);
+      parts.forEach(([a,b,c,s,v], i) => {
+        const f = ease((p - [.12,.36,.60][i])/.15);
+        group(f, () => {
+          line(X(a),375,X(mix(a,b,f)),375,c,7);
+          for (const x of [a,b]) dot(X(x),375,8,c);
+          eq(X((a+b)/2),312,s,c,36,"middle");
+          eq(X((a+b)/2),451,v,c,30,"middle");
+        });
+      });
+      group(ease((p-.77)*6),()=>eq(640,546,"Δ  ≤  ε  +  L g  +  ε",ink,39,"middle"));
+      note("The same unit gap. Two allowed errors and one change in prediction.");
+      return;
+    }
     title("A test before training");
     eq(640, 266, "Δ  ≤  2ε  +  Lg", ink, 56, "middle");
     const labels = [
@@ -1422,6 +1483,10 @@ const film = (() => {
       const x = 640,
         y = 371,
         r = 166;
+      column(87,289,"Mix the answers","(1 + 1) / 2",green,34);
+      column(934,289,"Mix the arrows","(u − u) / 2",red,34);
+      eq(87,463,"Output  1",green,32);
+      group(ease((p-.49)*6),()=>eq(934,463,"Output  0",red,32));
       ring(x, y, r);
       for (const sign of [-1, 1]) {
         unit(x, y, r, sign === 1 ? 0 : PI, blue);
@@ -1429,7 +1494,7 @@ const film = (() => {
       }
       dot(x + r * (1 - ease(p / 0.62)), y, 10, red);
       group(ease((p - 0.48) * 5), () => text(x, y + 91, "Zero vector", 27, red, "middle", 700));
-      note("Two perfect weight vectors can have a useless midpoint.", red);
+      note("At input u both arrows give one. Their midpoint gives zero.", red);
       return;
     }
     if (k === 10) {
@@ -1483,10 +1548,6 @@ const film = (() => {
     );
   }
   function editing() {
-    if (k === 1) {
-      panel(2);
-      return;
-    }
     if (k <= 6) {
       title(
         k === 2
@@ -1511,6 +1572,11 @@ const film = (() => {
         const ray = (a, col, w = 4) =>
           curve((x) => [X + x * W, Y - H * max(0, (1 + a) * x - 1)], 0, 1, col, w);
         if (!j && edited) ray(0.9, grid, 3);
+        if (j && k === 6) {
+          ray(v - .1, dim, 2);
+          ray(v + .1, dim, 2);
+          text(X + W - 92, Y - H * (v+.1) - 18, "± 0.10", 24, green);
+        }
         if (!j && k === 3) {
           ray(1, orange);
           ray(0, blue);
@@ -1546,7 +1612,7 @@ const film = (() => {
               ? "The request supplies q = 0.50. Only the second reading is needed."
               : k === 5
                 ? "Output = max(0, α(x₁ + βx₂) − 1)"
-                : "Both weights can change while the second response stays fixed.",
+                : "Two segments    ·    Copy 0.10    /    Edit 0.10    /    The second reading still matters.",
         k === 3 ? red : ink,
       );
       return;
@@ -1558,7 +1624,19 @@ const film = (() => {
           ? "How much uncertainty survives a copy?"
           : "An edit removes one source of uncertainty",
     );
-    const edit = k >= 10,
+    if (k === 11) {
+      for (const [x,s,c] of [[91,"Subject",dim],[605,"Copy",gold],[921,"Edit",green]]) label(x,242,s,c);
+      for (const [y,name,copy,edit] of [[334,"Two segments","0.10","0.10"],[451,"With the product","0.38","0.15"]]) {
+        text(91,y,name,36,ink);
+        eq(605,y,copy,gold,39);
+        eq(921,y,edit,green,39);
+      }
+      line(90,382,1170,382,grid);
+      eq(921,518,"0.10 + 0.05",green,27);
+      note("Both edits drop one probe. Only the product makes the two errors add.");
+      return;
+    }
+    const edit = k === 10 && p >= .48,
       first = edit ? 0.5 : 0.8;
     if (k === 7) {
       column(96, 238, "Copy coefficients", "(v, u, uv)", gold, 42);
@@ -1598,7 +1676,7 @@ const film = (() => {
         : k === 9
           ? "The distance is 0.76. Any shared answer must lose at least 0.38."
           : k === 10
-            ? "Here the first value comes from the request. Only v can vary."
+            ? edit ? "The request fixes u. Only v can vary." : "Center the product itself. The midpoint of [0.64, 1] is 0.82."
             : "Theorem 6    ·    Copy 0.38    /    Edit 0.15    /    No first probe needed for the edit.",
       k >= 10 ? green : ink,
     );
@@ -1687,7 +1765,7 @@ const film = (() => {
         X = 348,
         Y = 368,
         R = 165;
-      title("What would you change?");
+      title("One line, two directions");
       ring(X, Y, R);
       axis(X, Y, R, a);
       unit(X, Y, R, a);
@@ -1727,11 +1805,15 @@ const film = (() => {
     svg =
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" width="1280" height="720">';
     rect(0, 0, 1280, 720, bg);
-    if (chapter === 1 && k <= 21) {
+    if (chapter === 1 && k <= 26) {
       introduction(k, p, tools);
       return svg + "</svg>";
     }
-    if (chapter === 1) k -= 21;
+    if (chapter === 1) k -= 26;
+    if (chapter === 10 && k === 1) {
+      introduction(18, p, tools, true);
+      return svg + "</svg>";
+    }
     label(66, 50, "MUAT    /    PAPER 1", gold);
     text(257, 50, "§ " + chapter + "    " + cue.title, 22, dim, "start", 700);
     for (let j = 1; j <= 12; j++)

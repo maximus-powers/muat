@@ -19,6 +19,7 @@ audio { display:block; width:100%; height:38px; margin:6px 0 0 }
 #tools,#actions,#transport,.controls {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #tools { margin:10px 0 7px }
 nav { display:flex; flex-wrap:wrap; gap:4px; margin:6px 0 }
+nav[hidden] {display:none}
 nav button { flex:1 0 auto; color:var(--info,#2369a0); font-variant-numeric:tabular-nums }
 #chapters { flex:1 1 100px; min-width:0;max-width:100% }
 #speed {max-width:89px}
@@ -121,6 +122,8 @@ function follow(value) {
 function edit() {media.pause();follow(false);}
 function show(n) {
   if(chapter===n) return;
+  const highlights=document.querySelector('nav[aria-label="Introduction highlights"]');
+  if (highlights) highlights.hidden=n!==1;
   chapter=n;$("chapters").value=n;$("notes").value=notes[n]||"";mark();
   scriptBox.replaceChildren();
   for (const turn of turns.filter(t=>t.chapter===n)) {
@@ -237,10 +240,11 @@ if(chapters.length===1) {
   nameplate.style.flex="1 1 170px";
   $("chapters").hidden=true;
   $("tools").prepend(nameplate);
-  if(chapters[0].chapter===1) {
+}
+if(chapters[0].chapter===1) {
     const links=document.createElement("nav");
     links.setAttribute("aria-label","Introduction highlights");
-    for(const [id,title] of [["1.06","Theorem"],["1.07","Figure 1"],["1.13","Both routes"]]) {
+    for(const [id,title] of [["1.06","Theorem"],["1.07","Figure 1"],["1.16","Both routes"]]) {
       const cue=turns.find(t=>t.id===id);
       const button=document.createElement("button");
       button.type="button";
@@ -249,7 +253,6 @@ if(chapters.length===1) {
       links.append(button);
     }
     $("tools").after(links);
-  }
 }
 if(resume>0&&resume<turns.at(-1).end-1) media.currentTime=resume;
 show(turns[0].chapter);sync(true);status();

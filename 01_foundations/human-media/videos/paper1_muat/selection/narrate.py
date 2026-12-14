@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 RATE = 24000
 FPS = 24
 STEP = RATE // FPS
-TURN_COUNTS = (36, 8, 18, 11, 10, 14, 13, 15, 11, 11, 6, 4)
+TURN_COUNTS = (41, 8, 18, 11, 10, 14, 13, 15, 12, 11, 6, 4)
 SECTIONS = range(1, len(TURN_COUNTS) + 1)
 VOICE = "orpheus/zac"
 # Written forms stay in the subtitles and transcript.

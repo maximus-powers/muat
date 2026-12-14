@@ -108,6 +108,7 @@ def check_examples() -> None:
         assert math.isclose(sum(values) / len(values), 0.5)
     assert round(100 * (1 - 0.01) ** 100) == 37
     assert math.isclose((1 - 2 * 0.1) / 0.01, 80)
+    assert 0.99**299 <= 0.05 < 0.99**298
     assert 0.01 - 2 * 0.005 == 0
     assert math.isclose((1 - 2 * 0.1) / (0.11 - 2 * 0.005), 8)
     for low, high, expected in [(1.8, 2, 0.38), (1.5, 1.5, 0.15)]:
