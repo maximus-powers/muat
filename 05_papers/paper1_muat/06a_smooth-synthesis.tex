@@ -1,0 +1,107 @@
+\subsection*{Synthesis through a continuous weight map}
+The two routes in Figure~\ref{fig:lift} can agree to arbitrary accuracy
+even when neither network uses a rectifier. Here the decoder ranges over
+a specified class \(\mathcal H\). Write \(j=(f,q)\) for a
+subject and request, \(z_j=(S(f),q)\in K\) for the information available
+to the decoder, and \(T_j=T_q(f)\) for the target function on \(X\).
+A continuous map \(w^*:K\to W\) selects receiving weights if
+\(R_*(w^*(z_j))=T_j\) for every \(j\). All distances in \(W\) below
+refer to its given metric.
+
+\begin{theorem}[Activation-agnostic pullback synthesis]\label{thm:pullback-synthesis}
+Let \(K\) be compact and \(w^*\) a continuous selection as above.
+Suppose \(\mathcal H\) uniformly approximates every continuous map
+\(K\to W\) to arbitrary accuracy. Let \(B\subset W\) contain every
+weight at distance less than \(\rho>0\) from some \(w^*(z)\), \(z\in K\).
+If \(R_*\) is uniformly continuous on \(B\) into the bounded continuous
+functions on \(X\) with the sup metric, then for every \(\varepsilon>0\)
+there is one \(H\in\mathcal H\) such that
+\[
+  \sup_{j,x}\bigl|R_*(H(z_j))(x)-T_j(x)\bigr|<\varepsilon .
+\]
+In the Lipschitz case, if each evaluation of \(R_*\) on \(B\) is
+\(L\)-Lipschitz with the same \(L\ge0\), then for \(w,v\in B\)
+\[
+  \sup_{x\in X}|R_*(w)(x)-R_*(v)(x)|\le L\,d(w,v).
+\]
+\end{theorem}
+\begin{proof}
+Choose a uniform continuity radius for output error \(\varepsilon/2\)
+and reduce it to at most \(\rho\). Uniform density gives \(H\) within
+this radius of \(w^*\) throughout \(K\). Thus every \(H(z)\) lies in
+\(B\), and every output error is bounded by \(\varepsilon/2\), including
+after taking the supremum. For the quantitative assertion take the
+supremum of the pointwise Lipschitz inequality. A weight accuracy strictly
+below \(\min\{\rho,\varepsilon/(2(L+1))\}\) suffices in this case.
+\end{proof}
+
+The density hypothesis has a classical source. For a compact set of
+Euclidean readouts and requests and \(W=\R^k\), apply scalar universal
+approximation to each of the \(k\) coordinates. Networks with one hidden layer of
+arbitrary finite width, biases, a linear output and any fixed continuous
+nonpolynomial activation, including
+sigmoids, \(\tanh\), SiLU and GELU, supply the required
+class~\cite{cybenko,hornik,leshno}. Lean verifies the transfer from
+density. The explicit ReLU weights and mesh rate in
+Theorem~\ref{thm:main} come from the spline construction.
+
+\begin{corollary}[Two external probes for three smooth receivers]\label{cor:smooth-probes}
+Fix \(M\ge 0\). Define \(R_\sigma(a,b)(x)=a\sigma(bx)\) on \(\R\) and
+measure error on \([-M,M]\). For the indicated probe pair put
+\(S_\sigma(a,b)=S(R_\sigma(a,b))\).
+Let \(P\) be a compact source parameter box. For \(\tanh\) take
+\(a,b>0\) throughout \(P\), and for SiLU and exact Gaussian GELU take
+\(ab\neq 0\) throughout \(P\). For a compact request set \(Q\), let
+\(F:P\times Q\to\R^2\) be any continuous change of parameters.
+For every \(\varepsilon>0\), any uniformly dense decoder class on
+\(S_\sigma(P)\times Q\) with values in \(\R^2\) contains one \(H\) such that
+\[
+  \sup_{\substack{(a,b)\in P,\,q\in Q\\ |x|\le M}}
+  \bigl|R_\sigma(H(S_\sigma(a,b),q))(x)-R_\sigma(F((a,b),q))(x)\bigr|
+  <\varepsilon .
+\]
+\end{corollary}
+\begin{proof}
+For \(\tanh\), take \(y_1=a\tanh b\), \(y_2=a\tanh(2b)\) at inputs
+\(1,2\). The double-angle identity gives \(y_2=2at/(1+t^2)\) for
+\(t=\tanh b\). On the positive branch \(0<t<1\), hence
+\[
+ t=\sqrt{(2y_1-y_2)/y_2},\qquad
+ b=\tfrac12\log\!\frac{1+t}{1-t},\qquad a=y_1/t .
+\]
+The choice of sign selects one representative of the sign symmetry in
+Section~\ref{sec:representatives}.
+
+For SiLU and GELU take \(y_+,y_-\) at \(1,-1\) and put
+\(d=y_+-y_-\). Write \(\sigma(t)=tG(t)\), where \(G\) is the logistic
+function or the standard normal distribution function \(\Phi\).
+In both cases \(G(-b)=1-G(b)\), so \(d=ab\ne0\) and \(a=d/b\).
+The remaining coordinate follows from
+\[
+ \begin{array}{ll}
+  \mathrm{SiLU}: & -y_+/y_-=\exp b,\qquad b=\log(-y_+/y_-),\\[2pt]
+  \mathrm{GELU}: & y_+/d=\Phi(b),\qquad b=\Phi^{-1}(y_+/d).
+ \end{array}
+\]
+The Gaussian distribution function is continuous and strictly increasing.
+Its inverse is continuous at every value attained at finite \(b\).
+Thus each recovery map is continuous at every admissible reading, and
+composing it with \(F\) gives the required continuous weight selection.
+
+To check stability, bound the exact target weights and enlarge the box
+by one unit on each side. Write \(A,B_0\ge0\) for the enlarged absolute
+bounds on amplitude and stretch, and \(C=B_0M\). On this box a change
+of weights of maximum norm \(r\) changes any output by at most
+\((U+A M D)r\), where \(U\) bounds \(|\sigma|\) and \(D\) bounds its
+Lipschitz constant on \([-C,C]\). Admissible pairs \((U,D)\) are
+\[
+   (1,1)\quad\text{for }\tanh,\qquad
+   (C,1+C/4)\quad\text{for SiLU},\qquad
+   (C,1+C)\quad\text{for GELU}.
+\]
+Indeed, vary the amplitude and then the stretch and apply the triangle
+inequality. The tanh derivative is at most one in absolute value; the
+logistic derivative is at most \(1/4\), and the standard normal density is
+bounded by one. The enlarged box contains the required tube, so
+Theorem~\ref{thm:pullback-synthesis} applies.
+\end{proof}

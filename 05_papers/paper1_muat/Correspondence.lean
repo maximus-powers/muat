@@ -158,4 +158,59 @@ example {a t : ℝ} (ha : 0 < a) (ht : 2 ≤ t) (hat : 2 ≤ a*t) :
   gelu_rescaling_exp_bound ha ht hat
 
 end Activations
+
+-- The paper indexes 105 results, including these 33 transfer and smooth receiver theorems.
+section SmoothReceivers
+
+-- Check recovery using evaluations of the realized networks at the stated inputs.
+example {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    tanhWeights (unitPanel Real.tanh 1 2 (a, b)) = (a, b) := by
+  rw [← tanh_panel_evaluations]
+  exact tanh_two_probe_inverse ha hb
+
+example {w : ScalarWeights} (ha : w.1 ≠ 0) (hb : w.2 ≠ 0) :
+    siluInverse (unitPanel silu 1 (-1) w) = w := by
+  rw [← silu_panel_evaluations]
+  exact silu_inverse_readout ha hb
+
+example {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    geluProbeInverse (unitPanel gelu 1 (-1) (a, b)) = (a, b) := by
+  rw [← gelu_panel_evaluations]
+  exact gelu_two_probe_inverse ha hb
+
+#print axioms realization_lipschitz_transfer
+#print axioms decoder_pullback_synthesis
+#print axioms uniform_decoder_pullback
+#print axioms lipschitz_decoder_pullback
+#print axioms scalar_unit_box_transfer
+#print axioms recovered_section_continuous
+#print axioms two_probe_decoder_synthesis
+#print axioms tanh_double_angle
+#print axioms tanh_two_probe_inverse
+#print axioms tanh_weights_continuousAt
+#print axioms tanh_abs_sub_le
+#print axioms tanh_abs_le_one
+#print axioms silu_readout_identities
+#print axioms silu_inverse_readout
+#print axioms silu_inverse_continuousAt
+#print axioms silu_abs_le
+#print axioms silu_lipschitz_on_box
+#print axioms gaussian_cdf_strictMono
+#print axioms gaussian_cdf_neg
+#print axioms gelu_readout_identities
+#print axioms gelu_two_probe_inverse
+#print axioms geluProbeInverse_continuousAt
+#print axioms gelu_abs_le
+#print axioms gelu_scalar_lipschitz
+#print axioms tanh_panel_evaluations
+#print axioms silu_panel_evaluations
+#print axioms tanh_receiver_box_lipschitz
+#print axioms silu_receiver_box_lipschitz
+#print axioms tanh_two_probe_synthesis
+#print axioms silu_two_probe_synthesis
+#print axioms gelu_panel_evaluations
+#print axioms gelu_receiver_box_lipschitz
+#print axioms gelu_two_probe_synthesis
+
+end SmoothReceivers
 end Muat.PaperOne
