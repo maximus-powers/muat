@@ -8,14 +8,14 @@ import subprocess
 import wave
 from pathlib import Path
 
-from narrate import FPS, HERE, RATE, read_script, stamp
+from narrate import FPS, HERE, RATE, SECTIONS, read_script, script_for, stamp
 
 
-def check(out: Path) -> None:
+def check(out: Path, section: int | None) -> None:
     script = (out / "SCRIPT.md").read_text()
     turns = json.loads((out / "turns.json").read_text())
-    original = read_script((HERE / "SCRIPT.md").read_text())
-    assert read_script(script) == original
+    original = read_script(script_for(HERE / "SCRIPT.md", section), section)
+    assert read_script(script, section) == original
     times = re.findall(r"(?m)^- \x60([0-9:.]+)\x60 ", script)
     cursor = 0.0
     for source, cue, time in zip(original, turns, times, strict=True):
@@ -52,11 +52,13 @@ def check(out: Path) -> None:
         assert abs(float(chapter["start_time"]) - cue["start"]) < 0.001
         assert chapter["tags"]["title"] == f"{cue['chapter']}. {cue['title']}"
     text = " ".join(turn["text"] for turn in turns)
-    for role in ("subject model", "hypernetwork", "output model"):
-        assert role in text.lower(), role
+    if section in (None, 1):
+        for role in ("subject model", "hypernetwork", "output model"):
+            assert role in text.lower(), role
     assert not re.search(r"\b(?:first|second) (?:model|network)\b", text, re.IGNORECASE)
-    assert [cue["chapter"] for cue in starts] == list(range(1, 10))
-    assert round(turns[4]["start"] * FPS) == int((out / "intro.txt").read_text())
+    assert [cue["chapter"] for cue in starts] == (
+        [section] if section else list(SECTIONS)
+    )
     embedded = subprocess.check_output(
         ["ffmpeg", "-v", "error", "-i", movie, "-map", "0:s:0", "-f", "srt", "-"],
         text=True,
@@ -73,7 +75,8 @@ def check(out: Path) -> None:
         words.extend(lines)
     assert " ".join(words) == text
     print(
-        f"{len(turns)} turns, {len(starts)} chapters, {len(captions)} captions, "
+        f"{len(turns)} turns, {len(starts)} chapter{'s' if len(starts) != 1 else ''}, "
+        f"{len(captions)} captions, "
         f"{video['nb_frames']} frames, {cursor:.3f} s of video and audio"
     )
 
@@ -94,6 +97,7 @@ def check_examples() -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--section", type=int, choices=SECTIONS)
     args = parser.parse_args()
     check_examples()
-    check(args.out)
+    check(args.out, args.section)

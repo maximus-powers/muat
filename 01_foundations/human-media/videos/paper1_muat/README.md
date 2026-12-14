@@ -2,106 +2,117 @@
 
 *The Cost of Continuous Weight Selection* · MUAT Paper 1
 
-[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6/05_papers/paper1_muat/main.pdf) · [Earlier Manim source](MANIM.md)
+[Timed script](selection/SCRIPT.md) · [Manuscript](https://github.com/maximus-powers/muat/blob/ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6/05_papers/paper1_muat/main.pdf) · [Earlier full cut](https://github.com/maximus-powers/muat/tree/4e9d7847c96b10fc512e376ff50ae20d0abd6257/01_foundations/human-media/videos/paper1_muat) · [Manim source](MANIM.md)
 
-Why is the lower-right corner of the grid empty? Follow a function down
-to its neural approximation and across to the Yoneda lemma. The fourth
-cell asks what happens when a hypernetwork reads a few responses from a
-subject model and writes the weights of an output model. A line rotating
-through half a turn shows why even complete information can fall short.
+How many questions would you have to ask a neural network before you
+could build a working copy? Could editing it take fewer questions?
 
-The opening uses the first four recordings and animation from the earlier
-eight-section review. The lower-right cell, half-turn argument and remaining
-sections follow the revised paper. The voice is Orpheus **Zac** throughout.
-Section 1 uses “hypernetwork” for the paper's decoder in this neural example.
-Section 2 shows Figure 1 from the paper, including its original notation.
+The opening grid connects universal approximation and the Yoneda lemma.
+In the lower right, a hypernetwork reads the subject model's responses
+and generates weights for the output model. The two slopes illustrate
+how a request can change which probes matter. The half-turn then shows
+why even perfect observations can leave a continuous generator unable
+to choose a single weight vector. Orpheus **Zac** narrates the film.
 
-| Start | Section | Question |
-| --- | --- | --- |
-| 00:00 | 1 | Can knowing every answer still leave the weights out of reach? |
-| 04:35 | 2 | Which errors come from observation, representation and continuous selection? |
-| 05:45 | 3 | How many rows does the output model need? |
-| 07:52 | 4 | How can a hundred tests miss the worst error? |
-| 09:20 | 5 | Which probe makes a given tolerance attainable? |
-| 10:44 | 6 | When can we blend weights without extra error? |
-| 11:58 | 7 | Why can an edit need fewer probes than a copy? |
-| 13:26 | 8 | Which conclusions follow from earlier work? |
-| 14:13 | 9 | What should we change before training? |
+## Review Section 1
 
-## Review a section
+This standalone cut runs 4 minutes 14 seconds. The timecodes for Sections
+2–9 in the script still refer to the previous full recording.
 
-The private review bundle includes a full MP4, a single-file player with
-an editable script, and numbered folders under `sections/`. Open a section's
-`paper1_review.html` for its own video, relative timestamps and notes. The
-full-length player uses the time from the beginning of the entire film.
+| Start | Topic |
+| --- | --- |
+| 00:00 | How many questions would it take to make a copy? |
+| 00:28 | The Meta Universal Approximation Theorem |
+| 00:40 | Functions and external probes |
+| 01:33 | Two independent slopes, two different requests |
+| 02:06 | A test before training |
+| 02:31 | What changes when we generate different weights? |
+| 02:47 | A half-turn on the unit circle |
 
-Tap a line's time to play it. Editing pauses the video and shows the
-recorded wording. Clear the line to propose a cut or use **Restore** to
-undo it. Add comments under **Notes**. **Copy feedback** and **Save edits**
-include the original lines and times. **Save script** exports the edited
-text. Export changes before switching devices. Autosave is local to the
-browser and may be disabled in a private or embedded viewer.
+Open `animation.html` for the smaller review copy or `paper1_review.html`
+for the 1080p MP4 with captions. Tap a timestamp to play a line.
+Editing pauses the narration. Clear a line to suggest a cut or choose
+**Restore** to undo it. Add section comments under **Notes**.
 
-## Rebuild from the archived opening and approved takes
+Edits stay in the current browser. Use **Copy feedback for chat** and
+paste the result in the conversation, or attach the Markdown file from
+**Save edits**. **Save script** exports the revised narration alone.
+Export before switching devices or closing a private or embedded viewer.
 
-The source for the eight-section edition is commit `bc28703`. The original
-section video and its cue sheet are in the private Modal volume
-`paper1-film`, under `out/h_reworded/`. The renderer verifies both files'
-SHA-256 digests and checks that the four opening lines match. The newer
-takes are 24 kHz mono 16-bit WAV files keyed by the voice and pronunciation.
-Reuse the saved takes to reproduce this cut. Fresh sampling changes the
-pace and requires a new review.
+## Build a single section
 
-In this directory use Python 3.12, Node 20, FFmpeg with libx264 and libopus,
-Lato, Nimbus Roman and DejaVu Sans. Mount the volume at `/vol` and keep
-models and renders outside Git. Fetch the manuscript revision first in a
-shallow clone.
+Run these commands here with Python 3.12, Node 20, FFmpeg with libx264
+and AAC, Lato, Nimbus Roman and DejaVu Sans. Keep rendered media, model
+checkpoints and recordings outside Git.
 
 ```bash
 mkdir -p out/node
 export NODE_PATH="$PWD/out/node/node_modules"
 npm install --prefix out/node --no-audit --no-fund @resvg/resvg-js@2.6.2 puppeteer-core@24.19.0
 python -m pip install numpy pillow pymupdf==1.26.6
-paper=ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6
-git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
-python selection/figure.py out/manuscript.pdf out/figure.png
-archive=/vol/out/h_reworded
-python selection/narrate.py "$archive" /vol/tts/selection-zac --out out
-cp out/SCRIPT.md selection/SCRIPT.md
-bash selection/encode.sh "$PWD/out" "$archive"
-python selection/verify.py out
-node selection/package.cjs out
-python selection/sections.py out
 ```
 
-For a changed script, use an editable copy of the takes and run
-`python selection/record.py /path/to/orpheus-3b-0.1-ft-Q8_0.gguf /path/to/takes`
-before narrating. The optional recorder uses the [earlier speech module](scenes/paper1_speech.py),
-[Orpheus Q8](https://huggingface.co/unsloth/orpheus-3b-0.1-ft-GGUF),
-[SNAC](https://huggingface.co/hubertsiuzdak/snac_24khz), CPU PyTorch,
-SciPy, llama-cpp-python and faster-whisper. The reviewed takes were sampled
-in batches and checked against Whisper. This single-line recorder uses
-the same preset and selects from multiple readings. Inspect both sound and
-transcripts before accepting a replacement. Keep the four original lines
-paired with their source video. For added or removed turns, update the cue
-indices in the renderer and the counts in the parser and player tests.
+Edit the selected heading in [the script](selection/SCRIPT.md). The
+renderer reads the text under that heading and computes local timecodes
+from the recordings. For a new or removed line, update the scene cues
+and the matching entry in `TURN_COUNTS`. Only Section 2 needs the paper
+figure, supplied as `figure.png` in its output directory or via an
+absolute `PAPER_PDF` environment variable.
 
-## Smaller players and verification
+The private `paper1-film` volume contains the earlier recordings in
+`tts/selection-zac` and the selected opening takes in `tts/intro-probes`.
+Use a writable copy of the takes. Each file is keyed by voice and
+pronunciation. An unchanged line reuses its existing audio.
 
 ```bash
-ffmpeg -v error -y -i out/narration.wav -c:a libopus -b:a 22k -vbr on -application voip -ac 1 -ar 24000 out/voice.ogg
-ffmpeg -v error -y -i "$archive/paper1_1_idea.mp4" -t 118.208333 -an -vf 'fps=15,scale=864:486:flags=lanczos' -c:v libx264 -crf 23 -g 45 -preset veryfast -movflags +faststart out/opening.mp4
-ffmpeg -v error -y -i out/grid.png -vf scale=1120:-2 -frames:v 1 -q:v 3 out/grid.jpg
-node selection/package.cjs out --animated
-ffmpeg -v error -y -i out/paper1.mp4 -map 0:v:0 -map 0:a:0 -vf 'scale=854:480:flags=lanczos,setsar=1' -c:v libx264 -crf 23 -preset veryfast -g 48 -c:a aac -b:a 48k -ac 1 -movflags +faststart out/mobile.mp4
-node selection/package.cjs out --compact
-export CHROMIUM=/usr/bin/chromium-headless-shell
-node selection/test_review.cjs out/animation.html
-node selection/test_review.cjs out/paper1_review.html
-node selection/test_review.cjs out/inline.html
+section=1
+takes="$PWD/out/takes"
+mkdir -p "$takes"
+cp /vol/tts/intro-probes/* "$takes/"
+# For an edit with new words, first generate the missing recordings.
+# python selection/record.py "$MODEL" "$takes" --section "$section"
+PREVIEW_ONLY=1 bash selection/section.sh "$section" "$takes" out/sections
 ```
 
-The smallest player synchronizes the archived grid clip to the narration,
-then draws the remaining scenes from the MP4 renderer's SVG functions.
-The MP4 editions include selectable English captions. The original Manim
-renders and the earlier review copies remain separate.
+The preview writes the narration, local script, captions and a
+self-contained animated player in `out/sections/01`. Omit
+`PREVIEW_ONLY=1` for the MP4 and its editable player. Each section has
+its own directory, and rendered frames are reused by image hash.
+
+```bash
+bash selection/section.sh "$section" "$takes" out/sections
+python selection/test_sections.py
+export CHROMIUM=/usr/bin/chromium-headless-shell
+node selection/test_review.cjs out/sections/01/animation.html
+node selection/test_review.cjs out/sections/01/paper1_review.html
+```
+
+The optional recorder uses the [speech module](scenes/paper1_speech.py),
+[Orpheus Q8](https://huggingface.co/unsloth/orpheus-3b-0.1-ft-GGUF),
+[SNAC](https://huggingface.co/hubertsiuzdak/snac_24khz), CPU PyTorch,
+SciPy, llama-cpp-python and faster-whisper. Fresh sampling changes timing.
+Check pronunciation and pacing before accepting a replacement.
+
+## Assemble the full film after section review
+
+Use a separate output directory and combine the cached takes for all
+sections. The narrator recomputes the global timeline. The paper PDF
+comes from the revision shown above.
+
+```bash
+mkdir -p out/full
+cp /vol/tts/selection-zac/* "$takes/"
+cp /vol/tts/intro-probes/* "$takes/"
+paper=ae472b1055d83c8e9d3dc1f6bd0b6af6ed68d0d6
+git show "$paper:05_papers/paper1_muat/main.pdf" > out/manuscript.pdf
+python selection/figure.py out/manuscript.pdf out/full/figure.png
+python selection/narrate.py "$takes" --out out/full
+bash selection/encode.sh "$PWD/out/full"
+python selection/verify.py out/full
+node selection/package.cjs out/full
+python selection/sections.py out/full
+```
+
+The prior full MP4 and per-section players remain in
+`out/selection-zac/` on the volume. The eight-section film with
+the original grid is in `out/h_reworded/`.

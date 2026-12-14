@@ -9,8 +9,9 @@ const folder = process.argv[2] || "../out";
 const width = Number(process.env.WIDTH || 1920);
 const fps = 24;
 const turns = JSON.parse(readFileSync(join(folder, "turns.json"), "utf8"));
-const figure = "data:image/png;base64," + readFileSync(join(folder, "figure.png"), "base64");
-const still = "data:image/png;base64," + readFileSync(join(folder, "grid.png"), "base64");
+const figure = turns.some(t => t.chapter === 2)
+  ? "data:image/png;base64," + readFileSync(join(folder, "figure.png"), "base64")
+  : "";
 const dir = join(folder, "frames");
 mkdirSync(dir, { recursive: true });
 const font = { defaultFontFamily: "Lato" };
@@ -19,7 +20,7 @@ function paint(svg, file) {
   const resvg = new Resvg(svg, { fitTo: { mode: "width", value: width }, font });
   writeFileSync(file, resvg.render().asPng());
 }
-let frames = Number(readFileSync(join(folder, "intro.txt"), "utf8")),
+let frames = 0,
   unique = 0,
   previous = "",
   held = 0,
@@ -36,17 +37,17 @@ function flush() {
     "\n";
   held = 0;
 }
-for (const turn of turns.slice(4)) {
+for (const turn of turns) {
   if (process.env.STILLS) {
     for (const part of process.env.STILLS.split(",")) {
-      const svg = draw(turn, turn.start + Number(part) * (turn.end - turn.start), figure, still);
+      const svg = draw(turn, turn.start + Number(part) * (turn.end - turn.start), figure);
       paint(svg, join(dir, turn.id + "-" + part + ".png"));
     }
     continue;
   }
   if (Math.round(turn.start * fps) !== frames) throw Error("Gap at " + turn.id);
   for (; frames < Math.round(turn.end * fps); frames++) {
-    const svg = draw(turn, frames / fps, figure, still);
+    const svg = draw(turn, frames / fps, figure);
     const hash = createHash("sha256")
       .update(width + svg)
       .digest("hex")

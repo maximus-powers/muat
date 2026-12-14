@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import re
-import subprocess
 import wave
 from pathlib import Path
 from typing import Any
@@ -17,9 +16,8 @@ HERE = Path(__file__).resolve().parent
 RATE = 24000
 FPS = 24
 STEP = RATE // FPS
-GRID = "paper1_1_idea"
-GRID_HASH = "ceefca77a956ffe0adea9d1db529ab4811bf0ff12586ee0f157cd2eefc010a98"
-TIMING_HASH = "5e29dc3085d076383e4444290747deaf29cde0cbb01863325fed38fef9338482"
+TURN_COUNTS = (36, 8, 15, 11, 11, 9, 11, 5, 3)
+SECTIONS = range(1, len(TURN_COUNTS) + 1)
 VOICE = "orpheus/zac"
 # Written forms stay in the subtitles and transcript.
 SAY = {
@@ -47,7 +45,18 @@ def take_id(text: str) -> str:
     return hashlib.sha256(f"{VOICE}-v1|{pronounce(text)}".encode()).hexdigest()[:20]
 
 
-def read_script(script: str) -> list[dict[str, Any]]:
+def script_for(source: Path, section: int | None) -> str:
+    """Extract a single section before parsing, timing or looking up audio."""
+    script = source.read_text()
+    if section is None:
+        return script
+    for block in re.split(r"(?m)(?=^## )", script):
+        if block.startswith(f"## {section}. "):
+            return block.rstrip() + "\n"
+    raise ValueError(f"Missing section {section}")
+
+
+def read_script(script: str, section: int | None = None) -> list[dict[str, Any]]:
     turns = []
     chapter = index = 0
     title = ""
@@ -68,17 +77,10 @@ def read_script(script: str) -> list[dict[str, Any]]:
             )
         elif chapter and line.strip():
             raise ValueError(f"Unrecognized script line {line!r}")
-    if [sum(t["chapter"] == i for t in turns) for i in range(1, 10)] != [
-        26,
-        8,
-        15,
-        11,
-        11,
-        9,
-        11,
-        5,
-        3,
-    ] or len(turns) != 99:
+    expected = [section] if section is not None else SECTIONS
+    if [t["chapter"] for t in turns] != [
+        number for number in expected for _ in range(TURN_COUNTS[number - 1])
+    ]:
         raise ValueError("Update scene cues when adding or removing turns")
     return turns
 
@@ -125,47 +127,10 @@ def read_audio(path: Path) -> np.ndarray:
         return np.frombuffer(take.readframes(take.getnframes()), dtype="<i2")
 
 
-def record(archive: Path, takes: Path, out: Path, source: Path) -> None:
-    script = source.read_text()
-    turns = read_script(script)
+def record(takes: Path, out: Path, source: Path, section: int | None) -> None:
+    script = script_for(source, section)
+    turns = read_script(script, section)
     out.mkdir(exist_ok=True, parents=True)
-    files = [archive / f"{GRID}.{ext}" for ext in ("mp4", "json")]
-    for path, digest in zip(files, (GRID_HASH, TIMING_HASH), strict=True):
-        with path.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
-                raise ValueError(f"Unexpected opening asset {path}")
-    cues = json.loads(files[1].read_text())["cues"]
-    if [turn["text"] for turn in turns[:4]] != [cue["text"] for cue in cues[:4]]:
-        raise ValueError("The four original grid lines must match the source clip")
-    # Preserve the original sound, pauses and pictures until the fourth square opens.
-    frames = round(cues[4]["t"] * FPS)
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-y",
-            "-threads",
-            "2",
-            "-i",
-            str(files[0]),
-            "-t",
-            str(frames / FPS),
-            "-ac",
-            "1",
-            "-ar",
-            str(RATE),
-            str(out / "grid.wav"),
-            "-ss",
-            str(cues[4]["t"] - 0.4),
-            "-frames:v",
-            "1",
-            str(out / "grid.png"),
-        ],
-        check=True,
-    )
-    intro = read_audio(out / "grid.wav")
-    (out / "intro.txt").write_text(str(frames))
     cursor = 0
     meta = [";FFMETADATA1", "title=From Observations to Weights"]
     vtt = ["WEBVTT\n"]
@@ -174,27 +139,18 @@ def record(archive: Path, takes: Path, out: Path, source: Path) -> None:
         audio.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         for i, turn in enumerate(turns):
             key = take_id(turn["text"])
-            if i < 4:
-                cue = cues[i]
-                start = max(cursor + 1, round(cue["t"] * RATE))
-                end = round((cue["t"] + cue["dur"]) * RATE)
-                boundary = round(cues[i + 1]["t"] * FPS) * STEP
-                if not start < end < boundary or len(intro) < boundary:
-                    raise ValueError("Invalid archival timing")
-                samples = intro[start:end]
-                audio.writeframes(intro[cursor:boundary].tobytes())
-                tail = boundary - end
-            else:
-                samples = read_audio(takes / f"{key}.wav")
-                lead = 12 * STEP if turn["id"].endswith(".01") else STEP
-                last = i + 1 == len(turns) or turns[i + 1]["chapter"] != turn["chapter"]
-                tail = (45 if i + 1 == len(turns) else 20 if last else 9) * STEP
-                tail += (-len(samples)) % STEP
-                start = cursor + lead
-                end = start + len(samples)
-                audio.writeframes(b"\0" * (2 * lead))
-                audio.writeframes(samples.tobytes())
-                audio.writeframes(b"\0" * (2 * tail))
+            samples = read_audio(takes / f"{key}.wav")
+            lead = 12 * STEP if turn["id"].endswith(".01") else STEP
+            last = i + 1 == len(turns) or turns[i + 1]["chapter"] != turn["chapter"]
+            tail = (
+                45 if last and turn["chapter"] == SECTIONS[-1] else 20 if last else 9
+            ) * STEP
+            tail += (-len(samples)) % STEP
+            start = cursor + lead
+            end = start + len(samples)
+            audio.writeframes(b"\0" * (2 * lead))
+            audio.writeframes(samples.tobytes())
+            audio.writeframes(b"\0" * (2 * tail))
             turn.update(
                 start=cursor / RATE,
                 speech=start / RATE,
@@ -233,9 +189,12 @@ def record(archive: Path, takes: Path, out: Path, source: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("archive", type=Path)
+    parser.add_argument("--section", type=int, choices=SECTIONS)
     parser.add_argument("takes", type=Path)
-    parser.add_argument("--out", type=Path, default=HERE.parent / "out")
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--script", type=Path, default=HERE / "SCRIPT.md")
     args = parser.parse_args()
-    record(args.archive, args.takes, args.out, args.script)
+    default = HERE.parent / "out"
+    if args.section is not None:
+        default = default / "sections" / f"{args.section:02}"
+    record(args.takes, args.out or default, args.script, args.section)

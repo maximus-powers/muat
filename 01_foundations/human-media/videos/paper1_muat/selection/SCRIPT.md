@@ -4,32 +4,42 @@
 
 ## 1. A hypernetwork that knows the answer
 
-- `00:00.000` You've probably heard of the universal approximation theorem, proved by Cybenko and Hornik back in 1989. And you may also have heard of the Yoneda lemma from category theory. Normally they live in completely different worlds, but if you place them on the same grid, one corner is left empty. Filling in that corner is what this video is all about.
-- `00:24.417` Let's start in the top left with the simplest idea in all of mathematics: a function. In category theory, a function between sets is just an arrow, and it's completely defined by the rule that sends each input to its output.
-- `00:39.792` Now step down a row, from exact mathematics to neural networks. A neural network is just a function built out of many tunable numbers called weights. The classical universal approximation theorem tells us that a network like this can stand in for that arrow. Pick any continuous function on the unit cube and any error tolerance you like, and a single hidden layer made wide enough with the right weights will stay within that tolerance everywhere.
-- `01:07.583` Now hop back to the top row and move one column to the right. On the left, the function itself was the arrow. Here, the object we care about sits still while arrows flow into it from the outside. That's the Yoneda lemma, from 1954. Imagine you never open the object up; instead, you treat every incoming arrow as a probe, and collect everything those probes can see. Now pick any property defined on objects. You can look it up directly along the top, or take the detour along the bottom using only what the probes revealed. Yoneda's lemma says those two paths match one to one, so the square closes. And any two objects that look identical to every probe must be isomorphic, meaning interchangeable for every mathematical purpose.
-- `01:58.208` That leaves the lower right corner. What would it take to make those two routes agree for neural networks?
-- `02:03.958` Take a subject model from a family where two probe responses determine its behavior. The paper gives a concrete example.
-- `02:11.708` The top arrow tells us what the output model should do. For now, let’s ask it to copy the subject model.
-- `02:17.375` Along the bottom, the hypernetwork reads those two responses and writes the weights of the output model.
-- `02:24.208` If the output model gives the right answer on every input, the square closes. Allow a small error, and we can ask how close the two routes come.
-- `02:33.208` For Yoneda, the probes have to fit together in a precise way. Here, we have just two measurements. Why should those two be enough?
-- `02:41.500` Here’s the puzzle. Could we predict every answer correctly, and still be unable to choose the weights continuously?
-- `02:48.750` Suppose you know exactly how the subject model will answer every question you could ask.
-- `02:53.833` Could a hypernetwork use that information to write the weights of an output model that gives the same answers?
-- `03:00.083` For any one of the models I’m about to show you, it’s easy. The surprise comes when the same hypernetwork has to work continuously across the whole family.
-- `03:08.833` Here’s the family. Pick a direction on the unit circle. Project an input onto that direction, and square the result.
-- `03:16.625` Flip the arrow. The projection changes sign, and the square stays exactly the same.
-- `03:22.750` We give the hypernetwork the entire projection matrix. It knows the line, so it can predict the subject model’s answer for every input.
-- `03:30.875` All we want back is one weight vector for the output model. Watch what happens as the arrow makes half a turn.
-- `03:37.458` The matrix comes back to where it started. The hypernetwork sees exactly the same input, so it has to return the same vector.
-- `03:44.750` Take the dot product of that weight vector with the moving arrow. Whatever value you start with, you finish with its negative.
-- `03:52.042` If the weights vary continuously, that dot product has to pass through zero somewhere along the way.
-- `03:58.708` Stop right there. Use the arrow itself as the input. The subject model gives one. The output model gives zero.
-- `04:06.833` That’s as bad, in the worst case, as giving up and returning zero every time.
-- `04:12.750` Now let the output model add two squares. The hypernetwork can simply return the two rows of the projection matrix.
-- `04:20.208` The squared responses add up to the squared length of the projection. That’s exactly the answer we wanted, all the way around.
-- `04:29.083` We kept every measurement the same. We gave the output model one more row, and the obstruction disappeared.
+- `00:00.000` How many questions would you have to ask a neural network before you could build a working copy?
+- `00:06.000` What if editing it took even fewer questions?
+- `00:08.875` Imagine I give you a subject model. You can try any input you like, but you can’t see its weights.
+- `00:15.417` A hypernetwork combines those answers with your request, then writes the weights of an output model.
+- `00:21.208` Then I take the subject model away. How well does the output model work on inputs you never tried?
+- `00:28.125` The Meta Universal Approximation Theorem tells us when one hypernetwork can reproduce or transform behavior across a whole family of models, to any accuracy we choose.
+- `00:39.583` There are two questions here. How do we turn a function into weights? And how do we know which function to build?
+- `00:46.542` Start on the left. A function assigns an output to each input. Suppose we want a neural network to draw this curve.
+- `00:53.917` By the universal approximation theorem, a sufficiently wide neural network can approximate any continuous function on this interval, to any accuracy we choose.
+- `01:05.250` That gives us weights for a function we already know. What if all we have are observations?
+- `01:10.625` In category theory, we can study an object through the arrows that point into it. Think of each arrow as a probe.
+- `01:17.750` One consequence of the Yoneda lemma is that all those probes, and the ways they fit together, determine the object up to isomorphism.
+- `01:27.167` That leaves one corner. If we only get a finite number of probes, what do they need to tell us?
+- `01:33.083` Here’s a family of subject models. Each graph has two straight segments that meet at the origin. The slopes can vary independently.
+- `01:41.083` To copy the model, probe it at minus one and at one. Each answer pins down one side of the graph.
+- `01:47.917` Take away the probe on the right. All of these models look identical to the hypernetwork. Which one should it copy?
+- `01:54.792` Now change the request. Keep the left side, and make the right side flat.
+- `02:00.542` One probe is enough. Every model that agrees on the left now calls for exactly the same output.
+- `02:06.333` That gives us a test we can run before training. For the same request, two models that agree on our probes must get the same weights.
+- `02:14.042` To keep the error below epsilon on both, their requested outputs must differ by less than twice epsilon, everywhere.
+- `02:21.375` For compact families and continuous transformations, that test is also sufficient if we can choose a rich enough set of features and generate the final layer.
+- `02:30.917` What happens if we change the way the output model represents a function?
+- `02:35.292` A continuous hypernetwork has to turn small changes in what it observes into small changes in the weights it writes.
+- `02:41.833` That one constraint can make the task impossible, even when we know every answer.
+- `02:47.083` Here’s the family. Pick a direction on the unit circle. Project an input onto that direction, and square the result.
+- `02:54.875` Flip the arrow. The projection changes sign, and the square stays exactly the same.
+- `03:01.000` We give the hypernetwork the entire projection matrix. It knows the line, so it can predict the subject model’s answer for every input.
+- `03:09.125` All we want back is one weight vector for the output model. Watch what happens as the arrow makes half a turn.
+- `03:15.708` The matrix comes back to where it started. The hypernetwork sees exactly the same input, so it has to return the same vector.
+- `03:23.000` Take the dot product of that weight vector with the moving arrow. Whatever value you start with, you finish with its negative.
+- `03:30.292` If the weights vary continuously, that dot product has to pass through zero somewhere along the way.
+- `03:36.958` Stop right there. Use the arrow itself as the input. The subject model gives one. The output model gives zero.
+- `03:45.083` That’s as bad, in the worst case, as giving up and returning zero every time.
+- `03:51.000` Now let the output model add two squares. The hypernetwork can simply return the two rows of the projection matrix.
+- `03:58.458` The squared responses add up to the squared length of the projection. That’s exactly the answer we wanted, all the way around.
+- `04:07.333` We kept every measurement the same. We gave the output model one more row, and the obstruction disappeared.
 
 ## 2. Three errors for one task
 

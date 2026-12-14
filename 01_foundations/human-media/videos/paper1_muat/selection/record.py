@@ -10,13 +10,13 @@ import wave
 from pathlib import Path
 
 import numpy as np
-from narrate import HERE, RATE, pronounce, read_script, take_id
+from narrate import HERE, RATE, SECTIONS, pronounce, read_script, script_for, take_id
 
 MODEL_DIGEST = "9a01ea76b66dd66d08a0952ed72932f0ecce59db3d5c9b1a33621ff7200ba531"
 
 
-def record(model: Path, takes: Path, threads: int) -> None:
-    turns = read_script((HERE / "SCRIPT.md").read_text())[4:]
+def record(model: Path, takes: Path, threads: int, section: int | None) -> None:
+    turns = read_script(script_for(HERE / "SCRIPT.md", section), section)
     takes.mkdir(parents=True, exist_ok=True)
     pending = [t for t in turns if not (takes / (take_id(t["text"]) + ".wav")).exists()]
     if not pending:
@@ -46,6 +46,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("takes", type=Path)
+    parser.add_argument("--section", type=int, choices=SECTIONS)
     parser.add_argument("--threads", default=4, type=int)
     args = parser.parse_args()
-    record(args.model, args.takes, args.threads)
+    record(args.model, args.takes, args.threads, args.section)

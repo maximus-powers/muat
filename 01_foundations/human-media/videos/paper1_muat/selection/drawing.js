@@ -207,88 +207,12 @@ const film = (() => {
       focus === 1 ? blue : orange,
     );
   }
-  // The dashed cell in the original 16:9 grid occupies (469,418) to (1248,698).
-  // Fill it in place before expanding the diagram to show how the routes differ.
-  function corner(still) {
-    const zoom = k === 5 ? 0 : k === 6 ? ease(t / 1.8) : 1;
-    const w = 776, h = 276;
-    const scale = mix(1, 1.42, zoom);
-    const left = mix(470, 640 - w * 0.71, zoom), top = mix(419, 179, zoom);
-    const cyan = "#60c7db", lemon = "#f2ed42";
-    if (zoom < 1) {
-      group(1 - zoom, () => {
-        svg += '<image width="1280" height="720" xlink:href="' + still + '"/>';
-      });
-    }
-    if (zoom > 0) group(zoom, () => {
-      title(k === 10 ? "What survives a finite panel?" : k === 11 ? "What could still go wrong?" : "Two routes to the same behavior");
-      note([
-        "Can the responses identify the subject model within its family?",
-        "The top route specifies the target behavior for every input.",
-        "The hypernetwork sees the responses and writes the weights.",
-        "Compare the two routes at the output, on the same input.",
-        "Yoneda uses all probes and compatible maps. This finite example needs its own proof.",
-        "Even perfect observations can leave a choice of weights unresolved.",
-      ][k - 6], k === 11 ? gold : ink);
-    });
-    svg += '<g transform="translate(' + left + " " + top + ") scale(" + scale + ')">';
-    if (k === 5 && t < 1.4) {
-      rect(-2, -2, w + 4, h + 4, "#0c1015", 12, ease(t / 1.4));
-      text(w / 2, 165, "?", 85, lemon, "middle", 400, serif);
-    } else {
-      rect(-6, -6, w + 12, h + 12, "#0c1015", 9);
-      rect(-2, -2, w + 4, h + 4, cyan, 12);
-      rect(0, 0, w, h, "#161d26", 10);
-      text(24, 35, "Meta universal approximation", 24, cyan, "start", 400, serif);
-      text(w - 22, 33, "A two-probe example", 17, dim, "end");
-      function net(x, y, name, col, rows) {
-        rect(x - 55, y - 29, 110, 58, col, 9);
-        rect(x - 53, y - 27, 106, 54, bg, 7);
-        const layer = (i, n) => Array.from({length: n}, (_, j) => [x + (i - 1) * 36, y + 12 * (j - (n - 1) / 2)]);
-        const pts = rows.map((n, i) => layer(i, n));
-        for (let i = 1; i < 3; i++) for (const a of pts[i-1]) for (const b of pts[i]) line(...a, ...b, grid, 1.9);
-        for (const a of pts.flat()) dot(a[0], a[1], 3.5, col);
-        text(x, y + 52, name, 18, ink, "middle", 700);
-      }
-      const show = (n, at = 0) => k > n ? 1 : k < n ? 0 : ease((t - at) / 0.85);
-      if (k === 5) text(388, 178, "?", 82, lemon, "middle", 400, serif);
-      group(show(6), () => net(162, 88, "Subject model", cyan, [2,3,1]));
-      group(show(6, 2), () => {
-        arrow(38, 70, 99, 80, lemon, 2);
-        arrow(38, 106, 99, 96, lemon, 2);
-        text(29, 75, "p₁", 17, lemon, "end");
-        text(29, 111, "p₂", 17, lemon, "end");
-        arrow(162, 148, 162, 177, lemon, 2);
-        rect(86, 186, 152, 49, "#303622", 24);
-        eq(162, 216, "S(f)", lemon, 22, "middle");
-        text(162, 259, "Probe responses", 18, ink, "middle");
-      });
-      group(show(7), () => {
-        arrow(226, 88, 548, 88, dim, 2);
-        text(388, 75, "Requested behavior", 17, dim, "middle");
-        net(613, 88, "Output model", cyan, [2,3,1]);
-      });
-      group(show(8), () => {
-        arrow(248, 208, 547, 208, cyan, 2);
-        text(388, 195, "Read both responses", 17, dim, "middle");
-        net(613, 208, "Hypernetwork", green, [3,4,3]);
-      });
-      group(show(8, 2.5), () => {
-        line(673, 208, 704, 208, green, 2);
-        line(704, 208, 704, 88, green, 2);
-        arrow(704, 88, 676, 88, green, 2);
-        text(711, 156, "weights", 14, green);
-      });
-      if (k === 9 || k === 11) {
-        const a = clamp(t / 3);
-        dot(mix(226, 548, a), 88, 5, gold);
-        dot(mix(248, 547, a), 208, 5, green);
-        group(ease((t - 3) / .7), () => eq(388, 149, k === 9 ? "R(H(S(f))) ≈ f" : "H continuous?", k === 9 ? green : gold, 24, "middle"));
-      }
-      if (k === 10) eq(388, 149, "S(f) = S(g) ⇒ f = g ?", lemon, 21, "middle");
-    }
-    svg += "</g>";
-  }
+  const introduction = typeof module === "undefined" ? drawIntro : require("./intro.js");
+  const tools = {
+    bg, ink, grid, dim, gold, orange, blue, green, red, serif,
+    label, text, eq, title, note, column, line, rect, dot, curve, arrow, group, mix, ease, clamp, num,
+    raw: markup => { svg += markup; },
+  };
 
   function opening() {
     if (k <= 3) {
@@ -297,10 +221,10 @@ const film = (() => {
         r = 175,
         a = (k - 1 + p) * PI * 0.75,
         b = PI / 5;
-      label(72, 205, "Meta Universal Approximation Theory", gold);
-      text(68, 309, "From Observations", 72, ink, "start", 400, serif);
-      text(68, 384, "to Weights", 72, ink, "start", 400, serif);
-      text(73, 456, "The Cost of Continuous Weight Selection", 31, dim);
+      label(72, 205, "The cost of continuous weight selection", gold);
+      text(68, 307, ["","Change the","A small change","Suppose we know"][k], 62, ink, "start", 400, serif);
+      text(68, 378, ["","output model","in the readings","every answer"][k], 62, ink, "start", 400, serif);
+      text(73, 470, ["","Generate one vector instead.","The weights must stay close.","The observation error is zero."][k], 31, dim);
       ring(x, y, r);
       curve((q) => [x + r * cos(q), y - r * sin(q)], a - 1.2, a, dim, 3);
       axis(x, y, r, b);
@@ -313,9 +237,9 @@ const film = (() => {
       note(
         [
           "",
-          "Suppose you know every output.",
-          "Can you give me the weights?",
-          "Can one continuous hypernetwork do it for the whole family?",
+          "Does it matter how the output model represents the function?",
+          "Nearby observations must lead to nearby weights.",
+          "Can we know every answer and still fail to generate the weights?",
         ][k],
         k === 2 ? blue : ink,
       );
@@ -1229,7 +1153,7 @@ const film = (() => {
     );
   }
 
-  function draw(cue, seconds, picture = "", still = "") {
+  function draw(cue, seconds, picture = "") {
     chapter = cue.chapter;
     k = Number(cue.id.split(".")[1]);
     figure = picture;
@@ -1239,12 +1163,11 @@ const film = (() => {
     svg =
       '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 720" width="1280" height="720">';
     rect(0, 0, 1280, 720, bg);
-    if (chapter === 1 && k <= 11) {
-      if (k < 5) throw Error("The first four lines use the original grid footage");
-      corner(still);
+    if (chapter === 1 && k <= 21) {
+      introduction(k, p, tools);
       return svg + "</svg>";
     }
-    if (chapter === 1) k -= 11;
+    if (chapter === 1) k -= 21;
     label(66, 50, "MUAT    /    PAPER 1", gold);
     text(257, 50, "§ " + chapter + "    " + cue.title, 22, dim, "start", 700);
     for (let j = 1; j <= 9; j++)
