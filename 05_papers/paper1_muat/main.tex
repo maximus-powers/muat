@@ -10,6 +10,7 @@
 \usepackage{float}
 \usepackage[hidelinks,pdftitle={A Meta Universal Approximation Theorem},pdfauthor={Maximus Powers}]{hyperref}
 \usepackage{enumitem,tikz,longtable}
+\usetikzlibrary{shapes.geometric}
 \usepackage{titlesec}
 \titleformat*{\section}{\normalfont\Large\bfseries\raggedright}
 \newcommand{\leanname}[1]{{\small\nolinkurl{#1}}}
@@ -28,44 +29,53 @@
 \date{}
 \begin{document}
 \maketitle
+\vspace{-1.5\baselineskip}
 \begin{abstract}
-Two evaluations of a subject network suffice to construct the weights of a
-second network that carries out a requested edit. We prove this for two
-families parametrized by the unit square. For each family and accuracy, one
-fixed rectified linear decoder serves every subject and every requested
-value of the edited coordinate. The receiving weights have fixed dimension.
-With exact observations, the error is uniform of order \(m^{-2}\) on a
-mesh of width \(1/m\). In the bilinear family the edit preserves a specified
-set of inputs exactly, and feeding back a measured coordinate gives a copy
-in the receiving architecture. We give explicit bounds for noisy observations.
-Three quantities delimit these constructions: the diameter of an observation
-fiber, the capacity of the receiver, and the angle between an edit and a
-protected direction.
+Classical universal approximation chooses weights for one target function.
+Can one network synthesize weights for a whole family from external probes?
+For each of two explicit two-parameter families and each mesh width \(1/m\),
+we construct a fixed rectified linear decoder. From two evaluations of
+\(f_{u,v}\) and a target coordinate \(q\), it produces fixed-dimensional
+weights in a prescribed architecture approximating \(f_{q,v}\) uniformly
+in \(u,v,q\) and the input, with error \(O(m^{-2})\) for exact probes.
+We bound finite-probe resolution and sensitivity to noise, and examine activation symmetries, coordinate
+alignment, and behavioral dimension. Sharp obstructions arise from probe
+collisions and insufficient receiver width. A subspace approximation bound
+quantifies the cost of restricting the receiving weights. The appendix
+indexes 72 machine-checked results in Lean~4.
 \end{abstract}
 
 \section{Introduction: Lifting Universal Approximation One Level Higher}
-A network can itself be the input to an approximation problem. Suppose we
-can evaluate a subject at two points and ask that one aspect of its behavior
-be changed while another is preserved. Can a fixed map send those two values
-and the request directly to weights that realize the edit? Theorem~\ref{thm:main}
-constructs such a map for two explicit families. Its weights depend on the
-desired accuracy. Once chosen, they serve every subject in the family.
-
-The order of these choices comes from classical universal approximation.
-Cybenko \cite{cybenko} proved uniform density of finite sums of sigmoidal
-ridge functions on the unit cube. Hornik, Stinchcombe and White \cite{hornik}
-proved approximation results for feedforward networks with one hidden
-layer. Given a function \(f\) and precision \(\epsilon\), the approximating
-weights must serve every input \(x\). Here one first fixes an operator \(F\)
-and an accuracy. The decoder chosen at that stage must serve every
-subject \(f\), request \(q\), and evaluation point \(x\) in the stated domains.
+Classical approximation chooses weights for a continuous function on the
+unit cube, uniformly over its inputs \cite{cybenko,hornik}. If the input
+is itself a function, which external observations suffice to synthesize
+weights in a prescribed receiving architecture?
 
 \input{figure}
 
-The lower map in Figure~\ref{fig:lift} has two obligations. Its input must
-identify the behavior needed for the edit, even when different weights
-realize the same function. Its output must belong to the parameter space
-of a prescribed receiver. Classical operator approximation already uses
+In the left column of Figure~\ref{fig:lift}, a rule on points specifies
+a function. In the upper right, an object \(A\) of a locally small category
+\(\mathcal C\) gives a presheaf \(yA=\mathcal C(-,A)\). Its values record
+all arrows \(g:P\to A\) as \(P\) varies, with precomposition giving the
+maps between them. For a presheaf \(F:\mathcal C^{\mathrm{op}}\to\mathbf{Set}\),
+the Yoneda bijection sends each natural transformation \(\alpha:yA\to F\)
+to \(\alpha_A(\mathrm{id}_A)\in F(A)\). The presheaf \(yA\) determines
+\(A\) up to isomorphism \cite{yoneda}.
+
+In the symmetric metric instance of Lawvere's enriched formulation, distances
+to all landmarks recover the distance between two points \cite{lawvere}.
+Section~\ref{sec:probes} gives the finite-panel result: if the landmarks form
+an \(h\)-net, two points with identical distance readings can be at most
+\(2h\) apart, and this bound is sharp.
+
+The lower right uses two function evaluations. In each family they give
+\(S(f_{u,v})=(u,v)\). The request \(q\) specifies the target \(f_{q,v}\).
+At mesh width \(1/m\), the fixed decoder \(H_m\) takes \(S(f_{u,v})\)
+and \(q\) to weights \(w\) of the prescribed receiver.
+Theorem~\ref{thm:main} bounds the error of \(R_*(w)\) uniformly over
+subjects, requests, and inputs in each of the two families.
+
+Classical operator approximation already uses
 finite input evaluations \cite{chen,lu}. The extra realization requirement
 has consequences: in our bilinear example two rectifiers realize the target
 exactly, while one incurs uniform error at least \(1/4\).
@@ -79,18 +89,18 @@ Section~4 quantifies preservation and the sharp costs of losing a coordinate,
 a receiving unit, or a protected direction.
 
 \section{Observing a Model From the Outside: Quotients, Fibers, and Probes}
-Which coordinates of a network can an observer recover from its values?
-For the two families below the answer is explicit: two probes read out two
-coordinates exactly. We first give the coordinates and then examine what
-a finite panel can determine for a general family.
+Two parameter vectors can give identical answers at every input. To see
+what this permits, fix an input domain \(D\) and a realization map
+\(R:\Theta\to\R^D\). Write \(\theta\sim\theta'\) when they realize the
+same function on \(D\). Each symmetry preserving \(R\) moves a parameter
+within its realization fiber.
+
+\input{observations}
 
 \subsection{What External Probes Can See}\label{sec:probes}
-Fix an input domain \(D\). For a bounded real function \(h\) on \(D\), write
-\(\err{h}{D}=\sup_{x\in D}|h(x)|\). Let \(R:\Theta\to\R^D\) be the
-realization map of a network family.
-Write \(\theta\sim\theta'\) when \(R(\theta)=R(\theta')\) on \(D\).
-If a group acts on \(\Theta\) and preserves \(R\), every orbit lies in
-an equivalence class. For points
+An evaluation depends only on the class of a subject in \(\Theta/{\sim}\).
+For a bounded real function \(h\) on \(D\), write
+\(\err{h}{D}=\sup_{x\in D}|h(x)|\). For points
 \(p_1,p_2\in D\), write \(S(f)=(f(p_1),f(p_2))\).
 Then \(S\circ R\) is constant on each equivalence class, by evaluation at
 the two points. In each family below \(S(f_{u,v})=(u,v)\), so
@@ -134,7 +144,7 @@ For matrix units \(E_{ij}\), the probes \((E_{10},0),(E_{01},0)\) again
 read out \(u,v\). On \(P_0=\{(X,t)\in P:X_{10}=X_{11}=0\}\), the value
 depends only on \(v\).
 
-\input{observations}
+\input{probe-coverage}
 
 \input{observation-figure}
 
