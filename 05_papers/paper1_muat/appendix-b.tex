@@ -109,8 +109,8 @@ The original columns are orthogonal; the rounded columns \((2,-1)^\top\)
 and \((0,1)^\top\) have nonzero inner product. In a ridge fit on both
 columns the coefficient on \(e_2\) changes from zero to nonzero for each
 \(\lambda>0\). The observed first column is unchanged, so fitting only that
-column gives identical ridge predictions. Ordinary least squares on it
-recovers \(w_{\rm test}\cdot e_1\) exactly.
+column gives identical ridge predictions. The one-column least-squares coefficient
+is \(1\), so the prediction for any test row \(w\in\R^2\) is \(w\cdot e_1\).
 
 \paragraph{When a rank-one update is reversible.}
 The rank-one inverse formula extends the elementary matrix update studied by Sherman and Morrison \cite{sherman}. For an update of the identity \(z\mapsto z+v(z)u\) with \(v\)
@@ -187,7 +187,7 @@ weight \(\theta_*\), and target \(f_*\), the triangle inequality gives
 \]
 The three terms separate coefficient error, error from the chosen subspace
 representative, and error already present at the reference. The comparison
-holds for any \(c\). When \(\psi:\R^K\to\R^K\) fixes zero, a zero request
+holds for any \(c\). When \(\psi:\R^k\to\R^K\) fixes zero, a zero request
 returns \(\theta_0\). (For setup cost \(A>0\), per-use costs \(b>c_0\)
 and \(n\) uses, the algebraic break-even condition is \(n>A/(b-c_0)\).)
 

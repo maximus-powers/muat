@@ -6,7 +6,7 @@ decoder represents that selection exactly.
 \input{03_certificate}
 
 \begin{corollary}[Activation-agnostic pullback synthesis]\label{thm:pullback-synthesis}
-Let \(Y\) be a compact metric space of readings and requests, let \(W\)
+Let \(Y\) be a topological space of readings and requests, let \(W\)
 be a metric weight space, and let \(w^*:Y\to W\) be continuous with
 \(R_*(w^*(Oj))=T_j\) for every subject and request \(j\).
 Suppose \(R_*\) is uniformly continuous into bounded continuous functions
@@ -26,10 +26,10 @@ inputs gives \(\|R_*(w)-R_*(v)\|_\infty\le Ld(w,v)\) there. A weight
 accuracy strictly below \(\min\{\rho,\varepsilon/(2(L+1))\}\) suffices.
 \end{proof}
 
-On a compact Euclidean observation domain, one hidden layer of arbitrary
-finite width with biases, linear readout and a fixed continuous
-nonpolynomial activation supplies the density hypothesis, by applying
-classical approximation coordinatewise \cite{cybenko,hornik,leshno}.
+For compact \(Y\subseteq\R^n\) and \(W=\R^m\), one-hidden-layer networks
+of arbitrary finite width with biases, a linear readout and a fixed
+continuous nonpolynomial activation are uniformly dense in \(C(Y,W)\)
+by coordinatewise classical approximation \cite{cybenko,hornik,leshno}.
 Table~\ref{tab:receivers} gives six receivers with two external
 evaluations. In the first two, the construction also gives explicit
 weights and a rate.
