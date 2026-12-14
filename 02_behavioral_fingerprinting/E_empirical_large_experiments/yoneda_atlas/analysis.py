@@ -23,6 +23,7 @@ def fold(row: dict) -> str:
         "llama": "llama", "qwen2": "qwen2", "mistral": "mistral",
         "gemma2": "gemma2", "phi3": "phi3_olmo", "olmo2": "phi3_olmo",
         "gpt_neox": "pythia",
+        "olmoe": "phi3_olmo", "qwen2_moe": "qwen2",
     }[row["architecture"]]
 
 

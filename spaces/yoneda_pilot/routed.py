@@ -201,8 +201,11 @@ def surgical(name, model, tok, block, keys, last, requests, baseline_hash):
     successful = (top[:8] != y) & (top[8:16] != y) & (pred[8:16] == y)
     touched = z.reshape(8, n, -1).abs().sum((0, 2)).nonzero().flatten().tolist()
     rows = []
+
+    def decode(t):
+        return tok.decode([int(t)])
+
     for i, r in enumerate(requests):
-        decode = lambda t: tok.decode([int(t)])
         rows.append(
             dict(
                 **r,
@@ -230,7 +233,7 @@ def surgical(name, model, tok, block, keys, last, requests, baseline_hash):
         ).sum(1)
         variants[str(mask)] = {
             "kl": divergence.tolist(),
-            "drift": relative(change[16:], last[16:]),
+            "drift": relative(last[16:].float() + change[16:], last[16:]),
             "outputs": [tok.decode([i]) for i in new[:16].argmax(1).tolist()],
             "touched": sub.reshape(len(indexes), n, -1)
             .abs()
@@ -254,6 +257,6 @@ def surgical(name, model, tok, block, keys, last, requests, baseline_hash):
         "protected_kl": kl,
         "successes": int(successful.sum()),
         "pass_gate": bool(successful.sum() >= 6 and kl <= 0.01),
-        "drift": relative(delta[16:], last[16:]),
+        "drift": relative(last[16:].float() + delta[16:], last[16:]),
         "router_frozen": True,
     }

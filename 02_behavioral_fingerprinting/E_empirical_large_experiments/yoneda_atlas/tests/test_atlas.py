@@ -37,6 +37,8 @@ class AtlasTests(unittest.TestCase):
     def test_folds(self):
         row = {"family": "phi3_olmo", "architecture": "llama"}
         self.assertEqual(fold(row), "llama")
+        self.assertEqual(fold({"architecture": "olmoe"}), "phi3_olmo")
+        self.assertEqual(fold({"architecture": "qwen2_moe"}), "qwen2")
         self.assertEqual(tier(7_500_000_000), "7B–9B")
         self.assertEqual(tier(950_000_000), "<1B")
 

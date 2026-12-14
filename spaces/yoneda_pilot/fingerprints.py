@@ -1,23 +1,15 @@
 import json
-import sys
 from pathlib import Path
 
 import torch
 from safetensors.torch import load_file
 from torch.nn.functional import cosine_similarity
 
-OUT = Path("/pilot/release")
-if Path("../../02_behavioral_fingerprinting").exists():
-    sys.path.insert(
-        0,
-        str(
-            Path(
-                "../../02_behavioral_fingerprinting/behavioral-fingerprinting/src"
-            ).resolve()
-        ),
-    )
 from behavioral_fingerprinting import DualChannelAnchorExtractor
 from behavioral_fingerprinting.yoneda_encoder import YonedaEncoder
+
+
+OUT = Path("/pilot/release")
 
 
 def trunk():
