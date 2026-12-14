@@ -65,8 +65,10 @@ we construct a fixed rectified linear decoder. From two evaluations of
 \(f_{u,v}\) and a target coordinate \(q\), it produces fixed-dimensional
 weights in a prescribed architecture approximating \(f_{q,v}\) uniformly
 in \(u,v,q\) and the input, with error \(O(m^{-2})\) for exact probes.
-A continuous weight selection transfers decoder density to uniform synthesis.
-Two probes recover weights for smooth tanh, SiLU and Gaussian GELU receivers.
+For a receiver uniformly continuous near the selected weights, a continuous
+weight selection transfers decoder density to uniform synthesis. Two probes
+recover the weights of \(a\sigma(bx)\) for \(\tanh\) with \(a,b>0\), and
+for SiLU and exact Gaussian GELU with \(ab\neq 0\).
 We bound probe resolution, stability and behavioral dimension. Sharp obstructions arise from probe
 collisions and insufficient receiver width. A subspace approximation bound
 quantifies the cost of restricting the receiving weights. The appendix
@@ -140,9 +142,8 @@ Then \(S\circ R\) is constant on each equivalence class, by evaluation at
 the two points. In each family below \(S(f_{u,v})=(u,v)\), so
 \(T_q f_{u,v}=f_{q,v}\) is a well-defined operator on its realized functions.
 
-A decoder is a finite composition of affine maps and coordinatewise
-rectifications from the observations and request to the weights of the
-receiving network. Denote its output by \(H_m(S(f),q)\) and the receiving
+For Theorem~\ref{thm:main}, the decoder \(H_m\) is a finite composition of
+affine maps and coordinatewise rectifications. Denote its output by \(H_m(S(f),q)\) and the receiving
 realization by \(R_*\). For exact observations the uniform edit criterion is
 \[
  \sup_{(u,v)\in I^2,\ q\in I}

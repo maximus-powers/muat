@@ -1,6 +1,7 @@
 \subsection*{Synthesis through a continuous weight map}
 The two routes in Figure~\ref{fig:lift} can agree to arbitrary accuracy
-even when neither network uses a rectifier. Write \(j=(f,q)\) for a
+even when neither network uses a rectifier. Here the decoder ranges over
+a specified class \(\mathcal H\). Write \(j=(f,q)\) for a
 subject and request, \(z_j=(S(f),q)\in K\) for the information available
 to the decoder, and \(T_j=T_q(f)\) for the target function on \(X\).
 A continuous map \(w^*:K\to W\) selects receiving weights if
@@ -36,22 +37,29 @@ below \(\min\{\rho,\varepsilon/(2(L+1))\}\) suffices in this case.
 
 The density hypothesis has a classical source. For a compact set of
 Euclidean readouts and requests and \(W=\R^k\), apply scalar universal
-approximation to each of the \(k\) coordinates. Networks with biases,
-linear output and any continuous nonpolynomial activation, including
+approximation to each of the \(k\) coordinates. Networks with one hidden layer of
+arbitrary finite width, biases, a linear output and any fixed continuous
+nonpolynomial activation, including
 sigmoids, \(\tanh\), SiLU and GELU, supply the required
 class~\cite{cybenko,hornik,leshno}. Lean verifies the transfer from
 density. The explicit ReLU weights and mesh rate in
 Theorem~\ref{thm:main} come from the spline construction.
 
 \begin{corollary}[Two external probes for three smooth receivers]\label{cor:smooth-probes}
-Consider \(R_\sigma(a,b)(x)=a\,\sigma(bx)\), \(|x|\le M\), and a compact
-source parameter box \(P\). Allow probe evaluations at the inputs specified
-below. For \(\tanh\) take \(a,b>0\) throughout \(P\); for SiLU and
-Gaussian GELU take \(ab\ne0\) throughout \(P\). For a compact request
-set \(Q\), let \(F:P\times Q\to\R^2\) be any continuous change of
-parameters. In each case two evaluations suffice for a decoder from any
-uniformly dense class on \(S(P)\times Q\) to approximate
-\(R_\sigma(F((a,b),q))\) uniformly in \((a,b),q,x\).
+Fix \(M\ge 0\). Define \(R_\sigma(a,b)(x)=a\sigma(bx)\) on \(\R\) and
+measure error on \([-M,M]\). For the indicated probe pair put
+\(S_\sigma(a,b)=S(R_\sigma(a,b))\).
+Let \(P\) be a compact source parameter box. For \(\tanh\) take
+\(a,b>0\) throughout \(P\), and for SiLU and exact Gaussian GELU take
+\(ab\neq 0\) throughout \(P\). For a compact request set \(Q\), let
+\(F:P\times Q\to\R^2\) be any continuous change of parameters.
+For every \(\varepsilon>0\), any uniformly dense decoder class on
+\(S_\sigma(P)\times Q\) with values in \(\R^2\) contains one \(H\) such that
+\[
+  \sup_{\substack{(a,b)\in P,\,q\in Q\\ |x|\le M}}
+  \bigl|R_\sigma(H(S_\sigma(a,b),q))(x)-R_\sigma(F((a,b),q))(x)\bigr|
+  <\varepsilon .
+\]
 \end{corollary}
 \begin{proof}
 For \(\tanh\), take \(y_1=a\tanh b\), \(y_2=a\tanh(2b)\) at inputs
