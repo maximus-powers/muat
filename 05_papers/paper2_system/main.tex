@@ -1,0 +1,499 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tgschola,microtype,amsmath,amssymb,booktabs,array,tabularx}
+\usepackage[letterpaper,textwidth=6.12in,top=.98in,bottom=.95in,headheight=15pt,headsep=17pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,
+  maxbibnames=4,minbibnames=2,doi=false,url=false,isbn=false]{biblatex}
+\addbibresource{references.bib}
+\renewcommand*{\bibfont}{\normalfont\small}
+\AtBeginBibliography{\raggedright}
+\DeclareFieldFormat*{title}{\iffieldundef{doi}
+  {\href{\thefield{url}}{#1}}{\href{https://doi.org/\thefield{doi}}{#1}}}
+\usepackage{fancyhdr,titlesec,caption}
+\usepackage[hidelinks,pdftitle={What Can a Model Fingerprint Reconstruct?},pdfauthor={Maximus Powers}]{hyperref}
+\definecolor{slate}{HTML}{143D45}
+\definecolor{ink}{HTML}{123043}
+\definecolor{sea}{HTML}{005963}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape What Can a Model Fingerprint Reconstruct?}
+\fancyhead[R]{\footnotesize\scshape Empirical study}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}[block]{\large\scshape\color{ink}}{\thesection.}{.55em}{}
+\titleformat{\subsection}[hang]{\normalsize\itshape\color{slate}}{\thesubsection.}{.55em}{}
+\titlespacing*{\section}{0pt}{2ex}{1ex}
+\titlespacing*{\subsection}{0pt}{1.5ex}{.7ex}
+\captionsetup{labelsep=period,labelfont=sc,font=small,justification=raggedright,singlelinecheck=false}
+\newcommand{\scorecell}[2]{\ifnum#1>40\cellcolor{sea!90}\color{white}\bfseries#2\else\cellcolor{sea!#1}#2\fi}
+\newcommand{\pathstudy}[2]{\href{https://github.com/maximus-powers/muat/tree/2c05e3600b75feb0025a95968caeb8270dedbd30/#1}{\textit{#2}}}
+\newcommand{\studydecode}{\pathstudy{03_weight_decoding/E_empirical_large_experiments/yoneda_decode}{weight synthesis}}
+\newcommand{\studyatlas}{\pathstudy{02_behavioral_fingerprinting/E_empirical_large_experiments/yoneda_atlas}{model atlas}}
+\newcommand{\studygraft}{\pathstudy{03_weight_decoding/E_empirical_large_experiments/yoneda_graft}{cross-modal alignment}}
+\newcommand{\studyedit}{\pathstudy{04_weight_editing/D_reproduced_medium_experiments/alphaedit/muat}{sequential editing}}
+\newcommand{\topic}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\input{evidence}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\color{ink}What Can a Model Fingerprint Reconstruct?\par}\medskip
+  {\large From probe responses to executable weights\par}\medskip
+  {\normalsize\scshape Maximus Powers\par}\smallskip
+  {\small Working draft \enspace$\cdot$\enspace December 2026}
+\end{center}
+\begin{quotation}\small
+\noindent\textsc{Abstract.}\enspace
+Give eight vision transformers the same 256 images. None of the images
+belongs to a class the transformers specialize in. From each table of
+responses, a hypernetwork produces the weights of a ResNet-18.
+Across eight held-out ten-class tasks, the resulting models achieve
+\Matched\% accuracy with the corresponding responses and \Cyclic\% under a
+cyclic reassignment. Even the weakest correct pairing beats the best
+mismatch. Yet the recorded correct counts alone imply at least
+\Disagreements{} disagreements with the subject models in 8,000 decisions.
+A blockwise training control also exceeds the joint objective by
+\WindowGain{} percentage points. On symbolic language tasks, matched
+responses fail to improve on constant responses at all three ranks tested.
+These results motivate separate tests of task identification, predictive
+fidelity and the value of generating weights throughout a network.
+\end{quotation}
+
+\section{What should count as reconstruction?}
+
+Suppose two classifiers make exactly the same number of mistakes.
+Do they make them on the same images? A system that learns which ten
+classes matter and in what order can score well without learning which
+individual examples confuse a particular classifier. A system that
+faithfully copies a poor classifier can score badly. The distinction
+between accuracy and fidelity is familiar in distillation~\cite{kd,fidelity}.
+It becomes especially important when one system learns to imitate many
+different models.
+
+Let \(f\) be a \emph{subject model}. On an ordered panel \(P=(p_i)_{i=1}^m\),
+we observe its response table \(S_P(f)=(f(p_i))_{i=1}^m\). A
+\emph{hypernetwork} \(H\) maps this table to weights. The \emph{output
+model} has a fixed architecture and evaluates inputs by
+\[
+    g_f(x)=R\!\left(H(S_P(f)),x\right).
+\]
+The same \(H\) serves all test subjects. Once the weights are loaded,
+the output model can run without the subject, the panel or the hypernetwork.
+
+We study how much of this behavior survives a simultaneous change of
+architecture and label set. Our principal evidence is a complete
+cross-evaluation of generated classifiers. We then use separate studies
+of language, model profiling, alignment and editing to examine which
+inferences survive a change of task. Each study has its own training
+procedure and access assumptions.
+
+\newpage
+\section{What prior systems observe and return}
+
+A fingerprint is an observation rule. To compare two systems we need to
+know which quantities are available for a new subject, which can be used
+only during fitting, and what object the system ultimately delivers.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.306\linewidth}
+>{\raggedright\arraybackslash}p{.321\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+System & Information at use time & Result \\
+\midrule
+Policy evaluation~\cite{pvn}, ProbeGen~\cite{probe} &
+Actions on learned states or outputs on learned probes & Return distribution or a model attribute \\
+Herrmann et al.~\cite{rnn} & Fixed or interactive queries to an RNN & Code conditioning a shared emulator of the RNN \\
+DeepONet~\cite{lu}, HyperDeepONet~\cite{hyperdeeponet} &
+Values of an input function at sensors & Output function via learned features or generated network weights \\
+HyperTransformer~\cite{hypertransformer}, Text-to-LoRA~\cite{charakorn2025texttolora} &
+Labeled support examples or a task description & Classifier weights or adapter parameters \\
+SANE~\cite{schurholt2024sane}, Meynent et al.~\cite{meynent} &
+Subject parameters for reconstruction & Reconstructed parameters, with behavioral loss in the latter study \\
+Sarangi et al.~\cite{sarangi}, App.~B.1 &
+Full activation traces in known layer coordinates & Original weights for generic MLPs under the stated assumptions \\
+\textbf{Our vision study} &
+Ordered scores on a shared image panel & Standalone classifier with a different architecture \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\topic{From samples to weights.}
+Operator approximation~\cite{chen,lu} and hypernetworks~\cite{ha2017hypernetworks}
+supply both ingredients. HyperDeepONet explicitly interprets branch
+outputs as final-layer weights and extends generation through the target
+network~\cite[Secs.~3.3--4]{hyperdeeponet}. Thus even the step from function
+values to executable weights has a direct precedent. Conditional neural
+processes~\cite{cnp} and the RNN emulator~\cite{rnn} suggest a distinct
+control. Give a shared predictor the same table and a new input and ask
+whether it predicts just as well.
+
+\topic{Which object is identified?}
+For a jointly analytic family with \(q\) real parameters, Sarangi et
+al.~\cite[Thm.~1]{sarangi} give an almost-everywhere sufficient panel of
+\(2q+1\) probes for identifying the realized function. Their Theorem~9 and
+Algorithm~1 use much richer observations to recover parameters. For
+generic fully connected networks with injective, nonpolynomial analytic
+activations, one can invert each observed layer and solve a full-rank
+linear system. Neither argument guarantees recovery of a vision
+transformer from our 256 output vectors. An output model of a different
+architecture also has no canonical entrywise parameter target.
+
+\newpage
+\section{Cross-architecture synthesis from a fixed panel}
+
+\topic{What the hypernetwork sees.}
+We reserve one fine class per superclass of CIFAR-100~\cite{cifar}. This
+gives 80 seen and 20 held-out classes. From the seen training images we
+select 256 probes, stratified by superclass. The labels inform panel
+construction. Only the ordered \(256\times10\) table of logits enters
+the hypernetwork. We remove the probe images before fitting either
+backbone or any specialist. Both backbones train on the remaining
+39,744 seen images. In particular, the subjects and the output template
+share a pretraining distribution.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrlll@{}}
+\toprule
+Use & Tasks & Classes & \multicolumn{1}{l}{Subject architecture} & Inputs per task \\
+\midrule
+Fit hypernetwork & 32 & Seen & ResNet-18 & 256 probes \\
+Validation & 8 & Seen & Vision transformer & 256 probes \\
+Cross-architecture test & 8 & Held out & Vision transformer & 1,000 test images \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each task assigns ten distinct classes to ten ordered output positions.
+Each test subject has trained on 5,000 labeled training images for its
+own classes. At deployment we query this specialist and perform one
+forward pass through the hypernetwork. No output model receives an
+optimization step on its new task. The subject models are CIFAR variants
+of residual networks and vision transformers~\cite{resnet,vit}.
+
+\topic{How the weights depend on the responses.}
+The encoder compares probes using normalized, centered Gram matrices
+of logit contrasts and class probabilities, related to representation
+alignment~\cite{gram}. It combines their alignment, entropy and the
+top-two margin with a shared map on each output column. Permuting the
+columns permutes the generated classifier rows. The shared code controls
+channel scales, additive normalization changes and matrix updates of rank
+at most 16 around a pretrained ResNet-18 with a zeroed ten-way head.
+The system emits all 11,173,962 named parameter entries. The template
+supplies persistent buffers. The number of entries counts the values
+written, many of which depend on the same latent coordinates.
+
+\topic{How the hypernetwork is fit.}
+For a training subject we minimize the average divergence on the
+\emph{same} probes used to condition the hypernetwork,
+\[
+  \frac{1}{256}\sum_{p\in P}
+      D_{\rm KL}\!\left(\mathrm{softmax}(f(p)/2)\,\middle\|\,
+                         \mathrm{softmax}(g_f(p)/2)\right),
+\]
+up to temperature scaling. Backpropagation through the assembled
+output model gives the derivative for each parameter tensor. Replaying
+one tensor at a time propagates those derivatives into the hypernetwork.
+The recorded run uses 36 epochs of AdamW. Evaluation uses the official
+test images and their labels, disjoint from conditioning and fitting.
+
+\newpage
+\section{Which task did the weights recover?}
+
+Hold an evaluation task fixed. Replace its response table by each of the
+other seven tables in turn. This changes which weights the hypernetwork
+emits while leaving the test images, their labels and the scoring rule fixed.
+
+\begin{figure}[h!]
+\centering\small
+\renewcommand{\arraystretch}{1.32}
+\setlength{\tabcolsep}{5.2pt}
+\begin{tabular}{@{}r*{8}{c}r@{}}
+\toprule
+& \multicolumn{8}{c}{Subject supplying the response table} & Own \\
+Task & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & subject\\
+\midrule
+\MatrixRows
+\bottomrule
+\end{tabular}
+\caption{Test accuracy in percent. Each shaded cell evaluates a generated
+ResNet-18. Dark cells use the matched table. The final column gives the
+vision transformer's own accuracy on its task. Each row uses the same
+1,000 task-specific test images throughout.}
+\label{fig:matrix}
+\end{figure}
+
+\noindent The weakest match (\WeakestMatch\%) exceeds the strongest mismatch
+(\BestMismatch\%). Consequently, the correct assignment uniquely maximizes
+mean accuracy over all \(8!=40{,}320\) bijections. This is an exact ordering
+of this matrix. The tasks reuse classes, images and a single trained
+hypernetwork. Treating those assignments as independent replications
+would exaggerate the evidence.
+
+\subsection{Could class ordering explain some of the contrast?}
+
+\noindent\begin{minipage}[t]{.55\linewidth}
+Two tasks can share a class yet assign it to different columns.
+For each off-diagonal cell we counted how many classes occupied exactly
+the same position in both tasks. Accuracy rises with that count.
+The last group consists of the two directions of one task pair.
+\end{minipage}\hfill
+\begin{minipage}[t]{.41\linewidth}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrr@{}}
+\toprule
+Shared slots & Cells & Mean (\%) \\
+\midrule
+\SlotRows
+\bottomrule
+\end{tabular*}
+\end{minipage}
+
+\medskip
+This retrospective grouping illustrates how much a mismatched code can
+change at once. Compare, for instance, tasks 3 and 4. Two positions
+retain their meaning, and both cross-scores exceed 23\%. Changing the
+table simultaneously changes the subject, the class set and the label
+order. Even a perfect assignment score leaves open whether the
+hypernetwork recovered anything specific to a particular training run.
+
+A sharper test would train several subjects with the same ten classes in
+the same order. On the images where two such subjects disagree, we can
+then ask whether swapping their fingerprints switches the output model's
+answer in the predicted direction.
+
+\newpage
+\section{How often could the models agree?}
+
+For a task with \(N\) test images, let \(t\) and \(s\) be the numbers of
+correct predictions by the subject and output models. Let \(A\) count the
+images on which they predict the same class, including shared mistakes.
+The archive retains \(t\) and \(s\) for each matched pair. Even without the
+individual predictions, it follows that
+\[
+   \boxed{\max(0,t+s-N)\ \leq\ A\ \leq\ N-|t-s|.}
+\]
+At least \(t+s-N\) images must be correct for both. At least \(|t-s|\)
+must be correct for just one. These bounds are sharp given only the
+counts and at least three labels. For the lower endpoint, minimize the
+overlap of the correct sets and give different answers wherever both
+are wrong. For the upper endpoint, nest the smaller correct set in the
+larger one and match all shared mistakes.
+
+Across the eight matched rows the subjects answer \TeacherTotal{} cases
+correctly and the output models answer \StudentTotal{} correctly. Summing
+the row bounds gives
+\[
+    \AgreeLow \ \leq\ \sum_{i=1}^{8} A_i\ \leq\ \AgreeHigh
+    \qquad (\AgreementRange).
+\]
+There are 8,000 task--image evaluations across 2,000 distinct test images.
+This interval describes the logical possibilities left by the counts.
+Its endpoints need not be attainable by the fitted architecture. In
+particular, \Matched\% task accuracy supplies no estimate of the fraction
+of subject decisions that were copied.
+
+\subsection{Which training comparison survives?}
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+Condition on the same eight tasks & Accuracy (\%)\\
+\midrule
+Vision transformer subject & \MeanTeacher \\
+ResNet subject, joint training of the hypernetwork & \SameArch \\
+Vision transformer subject, five-block training control & \Window \\
+Vision transformer subject, joint training & \Matched \\
+Direct distillation on the probes, 100 SGD steps & \Direct \\
+Cyclic reassignment of response tables & \Cyclic \\
+Mean weights of training specialists & \WeightMean \\
+Mean response table of training specialists & \Constant \\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The five-block control trains each block around a fixed template, using
+subject-specific ridge readouts for hidden blocks. It matches the optimizer
+schedule and improves accuracy by \WindowGain{} points. Auxiliary readouts
+and the objective both change. Direct distillation uses a pretrained
+backbone in evaluation mode with a fresh zero head. Emission takes
+\Emission{} ms on average in that comparison, excluding probe acquisition
+and all prior training. The comparisons establish neither a general
+speed advantage nor a benefit from joint training.
+
+\newpage
+\section{What transfers beyond the vision tasks?}
+
+\subsection{A language task with weak subjects}
+
+We trained Pythia-70M specialists~\cite{pythia} on 32 four-choice symbolic
+rules. Each base function supplies two variants. We kept variants together
+when splitting 20, 6 and 6 rules for training, validation and testing.
+Each rule uses the same partition of 512 input triples into 64 probes,
+320 labeled fitting examples and 128 test cases. The hypernetwork pools
+choice features and emits all 70,426,624 parameters, including the
+vocabulary matrices.
+
+\begin{center}\small
+\begin{tabular*}{.9\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+Rank limit & Matched (\%) & Reassigned (\%) & Constant (\%) \\
+\midrule
+\RuleRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+On the six test rules the subjects average \RuleTeacher\% after 160 training
+steps, close to the 25\% random-choice reference. The base model scores
+\RuleBase\%. Matching loses to both controls at every tested rank.
+These six rules represent only three base functions. Low label accuracy
+also leaves open the possibility of copying a weak subject faithfully.
+A study of useful transfer first needs subjects that reliably outperform
+a task-independent baseline. A study of imitation needs their predictions.
+
+\subsection{Predicting behavior in an unseen model family}
+
+A different use of a fingerprint is to predict a score. ProbeX, MVProbe
+and displacement probing read parameter matrices or their transformations
+~\cite{horwitz2025probex,mvprobe,dsprobe}. ProbeLog asks which model
+recognizes a concept~\cite{probelog}. EmbedLLM, LOCUS and BULLPEN learn
+model representations from question-level evaluations or answers
+~\cite{embed,locus,bull}. Small evaluation panels and cross-task scaling
+~\cite{tiny,scaling} offer alternatives when only a score is needed.
+
+The \studyatlas{} study covers 131 extraction conditions from 100
+repositories, including repeated towers and precisions. Its 63 language
+conditions use hidden representations as well as response diagnostics.
+Each of six folds holds out an architecture group. On the other groups
+we fit the encoder, regress accuracy on log parameter count, then fit
+ridge regression to the residuals using the embedding. The bank has
+128 shared anchors and 128 diagnostics. The separate outcome comprises
+96 synthetic four-choice items scored by negative log likelihood per
+UTF-8 byte, with fractional credit for ties.
+
+Pooled out-of-fold squared error exceeds the size baseline by \ExtraSSE\%
+(partial \(R^2=\Partial\)). Spearman correlation is \(\Rho\), against
+\(\SizeRho\) for size alone. A smaller panel improved squared error in an
+ablation. Selecting it on these outcomes requires a fresh evaluation.
+
+\newpage
+\section{What changes when the output is an intervention?}
+
+\subsection{Retrieval and execution}
+
+Relative representations~\cite{relative} use common anchors to communicate
+between latent spaces. Stitching experiments~\cite{stitching} show how
+much can depend on the map connecting two models. We separate nearest
+label retrieval after alignment from the choice made by a frozen language
+model after the aligned vector is converted to a soft prefix.
+
+The \studygraft{} study fits a spectral map on 240 text and vision episodes.
+It then uses 128 paired anchors for calibration with a previously excluded
+audio encoder. On 200 fresh Speech Commands recordings~\cite{speech} we
+evaluate Whisper-small and frozen Qwen2.5-3B-Instruct~\cite{whisper,qwen}.
+The two columns count correct answers among ten alternatives.
+
+\begin{center}\small
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Alignment & Nearest label & Soft-prefix choice \\
+\midrule
+\AudioRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+All 157 spectral retrieval hits come from the 160 clips whose command
+was present at calibration. The two absent words, \emph{left} and
+\emph{off}, account for the other 40 clips. The language model always
+chooses \emph{no}. The ridge tie and the failure on both absent words
+limit any claim about transfer to new concepts.
+
+\subsection{Deciding when to update an editor}
+
+ROME and MEMIT localize and write factual associations
+~\cite{meng2022rome,meng2023memit}. AlphaEdit projects changes into an
+estimated null space~\cite{fang2025alphaedit}. EvoEdit updates protected
+directions over a sequence~\cite{evo}. In our \studyedit{} study, drift in
+a probe embedding triggers recalculation of a spectral projector. We
+compare four policies on the same 30 batches of 100 MultiCounterFact
+edits to GPT-2 XL.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Policy & First 200 retained (\%) & Harmonic score & Wikipedia perplexity\\
+\midrule
+\EditRows
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Retention counts the first 200 rewrites still completed exactly. The
+harmonic score combines efficacy, paraphrase accuracy and neighborhood
+specificity, requiring each desired token to win given its correct prefix.
+After initialization the adaptive policy refreshes \Refreshes{} times in
+29 opportunities. Its retention ties a covariance update. Its harmonic
+score falls just below that of refreshing the spectral projector every
+batch. One sequence cannot isolate a benefit from the drift signal.
+
+\newpage
+\section{A test of subject-specific reconstruction}
+
+The strongest positive finding here is that the response table tells
+the hypernetwork which task to perform in a particular family of vision
+classifiers. The sharpest unresolved question is whether it also tells
+the hypernetwork \emph{which solution to that task} the subject learned.
+
+\topic{Hold the task fixed.}
+Train subjects \(a,b\) independently with identical classes and label
+order. Reserve both subjects from fitting and model selection. On a
+fresh test set, let \(D\) be the cases where their predictions \(a(x)\)
+and \(b(x)\) differ. Let \(g_a,g_b\) denote class predictions from the two
+sets of generated weights. For nonempty \(D\) report
+\[
+\frac{1}{2|D|}\sum_{x\in D}
+\left[
+ \mathbf{1}_{g_a(x)=a(x)}-\mathbf{1}_{g_b(x)=a(x)}
++\mathbf{1}_{g_b(x)=b(x)}-\mathbf{1}_{g_a(x)=b(x)}
+\right].
+\]
+Perfect imitation scores one. Any pair of identical predictions scores
+zero. Report \(|D|\) and full-set agreement, predictive divergence and
+accuracy alongside it. Retain all pairs, identifying those with empty
+\(D\) separately. Fix thresholds and task splits before evaluation and
+replicate over independently trained subjects and hypernetworks.
+
+\topic{Hold the information fixed.}
+Compare a shared conditional emulator, a least-squares readout on frozen
+features as suggested by function encoders~\cite{function}, a
+HyperDeepONet-style hypernetwork and direct distillation. Use the same
+ordered responses, backbone access, validation budget and test subjects.
+Separate the cost of training across tasks from the cost per new subject.
+ADAPT~\cite{adapt} shares distillation work across model sizes and variants
+using weight changes. It is a useful comparator when related checkpoint
+weights are available. None of these proposed comparisons has been run
+under the full matched protocol.
+
+\topic{Hold the intervention fixed.}
+Ok and Lee~\cite[Table~5]{ok} remove entries from a writable fact table.
+For a learned editor, suppressing a stored update and refitting with one
+request omitted can produce different effects. Measure both on the target,
+its implications and unrelated controls~\cite{ripple}. Experiments on
+weight-space programming also motivate testing for layout cues and for
+readout changes that improve a proxy without improving the skill
+~\cite{layout,readout}. For the drift policy, compare schedules with the
+same number of refreshes in several edit orders.
+
+\topic{Scope and records.}
+These are retrospective analyses of archived runs. The linked records
+for \studydecode{}, \studyatlas{}, \studygraft{} and \studyedit{} give the
+protocols, unsuccessful controls and execution histories. The slot analysis
+and agreement bounds were added after the outcomes were known. No
+population error bound or guarantee about training follows from these runs.
+
+\clearpage
+\printbibliography
+\end{document}

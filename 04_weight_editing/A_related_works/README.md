@@ -26,6 +26,12 @@ Specify the requested change, the behaviors that should follow from it, and a se
 - Stefano Fusi, Patrick J. Drew, L. F. Abbott (2005). *Cascade Models of Synaptically Stored Memories*. Neuron. A cascade of synaptic states trades acquisition against retention across timescales. Measure earlier edits at several lags within shuffled sequences. [Source](https://doi.org/10.1016/j.neuron.2005.02.001)
 - Gina G. Turrigiano (2008). *The Self-Tuning Neuron: Synaptic Scaling of Excitatory Synapses*. Cell. Homeostatic synaptic scaling uses slower feedback to stabilize activity. The analogous experimental control compares fixed and refreshed preservation statistics at matched edit schedules. This comparison concerns feedback timescales. [Source](https://doi.org/10.1016/j.cell.2008.10.008)
 
+## Which change was responsible?
+
+[EvoEdit](https://arxiv.org/abs/2510.13851) adapts protected directions over successive edits. To evaluate an adaptive refresh signal, match the number of refreshes and vary their timing across several orders of the same requests.
+
+[Ok and Lee](https://arxiv.org/abs/2611.22055) delete individual rows in an explicit fact table. Distinguish removing one stored update from refitting the remaining requests, which can redistribute their contributions. Test the intended change, consequences on related facts and damage to unrelated responses separately. [Goworek et al.](https://arxiv.org/abs/2611.21449) motivate layout controls and [Hennara et al.](https://arxiv.org/abs/2611.39858) motivate private outcome tests that separate a change of readout from a change of skill.
+
 ## A discriminating experiment
 
 For the measured linearization $J$, the pullback form has kernel exactly $\ker J$. A direction can be invisible to the selected measurements even with trivial gauge symmetry. Preserving the bank therefore needs an independent behavioral check. [Pullback kernel and counterexample](../../01_foundations/B_theory/ClassicalGeometry/Pullback.lean) · [Rank-one inverse formula](../../01_foundations/B_theory/ClassicalGeometry/Kernel.lean)
