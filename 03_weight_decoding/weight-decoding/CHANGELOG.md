@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+Add fixed-panel streaming, sequential mixture evaluation and exact
+blockwise gradient replay with optional boundary bisection.
+
 ## 0.3.0
 
 - Added a slot-equivariant behavioral encoder, channel-aligned operator decoder,

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+Add fixed and adaptive prefix transcripts, path likelihoods and a binary
+word uncertainty bound.
+
 ## 0.2.0
 
 Added the Yoneda anchor bank, independent capability panel, byte scoring,
